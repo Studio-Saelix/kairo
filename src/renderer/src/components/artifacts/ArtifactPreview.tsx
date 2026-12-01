@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, Loader2 } from 'lucide-react'
+import { ARTIFACT_PREVIEW_PARTITION } from '../../../../shared/artifacts/artifact-preview-partition'
 import { ORCA_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE } from '../../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 import { moveFocusToRendererBeforeWebviewDetach } from '@/components/browser-pane/host-guest/webview-registry'
 import { translate } from '@/i18n/i18n'
@@ -67,7 +68,6 @@ export function ArtifactPreview({ shareUrl }: { shareUrl: string }): React.JSX.E
   const [state, setState] = useState<PreviewState>('loading')
 
   useEffect(() => {
-    let disposed = false
     let detachPreview: (() => void) | undefined
     let cancelLoadTimeout: (() => void) | undefined
     let loadFailed = false
@@ -104,36 +104,22 @@ export function ArtifactPreview({ shareUrl }: { shareUrl: string }): React.JSX.E
 
     setState('loading')
     startLoadTimeout()
-    void window.api.browser
-      .sessionResolvePartition({ profileId: null })
-      .then((partition) => {
-        if (disposed || !partition || !containerRef.current) {
-          if (!disposed) {
-            clearLoadTimeout()
-            setState('unavailable')
-          }
-          return
-        }
-
-        detachPreview = attachArtifactWebview({
-          container: containerRef.current,
-          partition,
-          shareUrl,
-          onLoadStarted,
-          onLoadStopped,
-          onLoadFailed
-        })
-        startLoadTimeout()
+    // Untrusted artifact HTML: its own in-memory session, never the user's browsing partition.
+    if (containerRef.current) {
+      detachPreview = attachArtifactWebview({
+        container: containerRef.current,
+        partition: ARTIFACT_PREVIEW_PARTITION,
+        shareUrl,
+        onLoadStarted,
+        onLoadStopped,
+        onLoadFailed
       })
-      .catch(() => {
-        if (!disposed) {
-          clearLoadTimeout()
-          setState('unavailable')
-        }
-      })
+    } else {
+      clearLoadTimeout()
+      setState('unavailable')
+    }
 
     return () => {
-      disposed = true
       clearLoadTimeout()
       detachPreview?.()
     }

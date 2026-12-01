@@ -7,6 +7,7 @@ import {
 } from '../../browser/guest-lifecycle/browser-page-memory'
 import { app, session, type BrowserWindow } from 'electron'
 import { join } from 'node:path'
+import { ARTIFACT_PREVIEW_PARTITION } from '../../../shared/artifacts/artifact-preview-partition'
 import { ORCA_BROWSER_GUEST_WEB_PREFERENCES } from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 import { normalizeBrowserNavigationUrl } from '../../../shared/browser/navigation/browser-url'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
@@ -31,6 +32,11 @@ import {
   revokeAllDocPreviewGrants
 } from '../../browser/document-preview/doc-preview-grant-registry'
 import { isDocPreviewSession } from '../../browser/document-preview/doc-preview-protocol'
+import {
+  hardenArtifactPreviewGuestPreferences,
+  isAdmissibleArtifactPreviewAttach,
+  isArtifactPreviewPartition
+} from './artifact-preview-attach'
 import { registerHostFrameNavigationGuard } from './host-frame-navigation-guard'
 import { installPrivilegedWindowNavigationPolicy } from './privileged-window-navigation'
 import { parseChromeExtensionUrl } from '../../../shared/browser/extensions/browser-extension-url'
@@ -125,6 +131,18 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     let attachArgument: string | null = null
     const normalizedSrc = normalizeBrowserNavigationUrl(src)
     const partition = typeof webPreferences.partition === 'string' ? webPreferences.partition : ''
+    // Artifact previews are untrusted shared pages in their own in-memory session: no preload, no
+    // profile storage, no profile/extension policy.
+    if (isArtifactPreviewPartition(partition)) {
+      if (!isAdmissibleArtifactPreviewAttach(partition, src)) {
+        event.preventDefault()
+        return
+      }
+      hardenArtifactPreviewGuestPreferences(webPreferences, partition)
+      delete params.preload
+      delete params.allowpopups
+      return
+    }
     // Plugin partitions are their own rule: never a browser guest, never another plugin's origin.
     if (isPluginFramePartition(partition)) {
       if (!admitPluginFrameAttach(partition, src)) {
@@ -218,6 +236,11 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
   })
 
   mainWindow.webContents.on('did-attach-webview', (_event, guest) => {
+    if (guest.session === session.fromPartition(ARTIFACT_PREVIEW_PARTITION)) {
+      // No passwords, extensions, browser tabs or popups for a published page; its CSP bounds egress.
+      guest.setWindowOpenHandler(() => ({ action: 'deny' }))
+      return
+    }
     if (attachPluginFrameGuest(guest, mainWindow.webContents)) {
       return
     }
