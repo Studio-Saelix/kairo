@@ -10,8 +10,12 @@ import {
 // The CLI names itself in these one-release compatibility fields, so a receipt can quote the
 // command the caller used. Upstream's names stay accepted; Kairo's are added because the CLI now
 // sends `kairo`, and refusing it broke every `orchestration check`/`ask` from a Kairo terminal.
-const COMPATIBILITY_CLI_COMMAND = z.enum(['orca', 'orca-ide', 'orca-dev', 'kairo', 'kairo-dev'])
-const COMPATIBILITY_WINDOWS_COMMAND = z.enum(['orca', 'orca-ide', 'kairo'])
+// Lazy: these are module-level schemas, so building them eagerly would retain closures and Sets in
+// the V8 heap on every start even when no orchestration call is parsed (zod-prefer-lazy ratchet).
+const COMPATIBILITY_CLI_COMMAND = lazyZodSchema(() =>
+  z.enum(['orca', 'orca-ide', 'orca-dev', 'kairo', 'kairo-dev'])
+)
+const COMPATIBILITY_WINDOWS_COMMAND = lazyZodSchema(() => z.enum(['orca', 'orca-ide', 'kairo']))
 
 export type DispatchMutationMessageType =
   | 'worker_done'
