@@ -134,6 +134,8 @@ export const SourceTriggerEventSchema = z.object({
   place: FilterText.optional(),
   url: z.string().url().max(2048).optional(),
   text: z.string().max(CONNECTOR_LIMITS.maxTriggerTextLength).optional(),
+  // The label a GitHub issue or pull request was given, for the run's quoted block.
+  label: FilterText.optional(),
   webhook: z.never().optional()
 })
 

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { CONNECTOR_LIMITS } from '@orca-cloud/connector-contract'
 import { z } from 'zod'
 
@@ -21,7 +22,10 @@ const PullRequestSchema = z.object({
   title: z.string().optional(),
   html_url: z.string().optional(),
   merged: z.boolean().nullish(),
+  created_at: z.string().optional(),
   updated_at: z.string().optional(),
+  closed_at: z.string().nullish(),
+  merged_at: z.string().nullish(),
   head: z
     .object({
       ref: z.string().min(1).max(256),
@@ -60,7 +64,8 @@ const CheckRunSchema = z.object({
   status: z.string().optional(),
   conclusion: z.string().nullish(),
   html_url: z.string().optional(),
-  completed_at: z.string().optional()
+  completed_at: z.string().optional(),
+  pull_requests: z.array(z.object({ number: z.number().int().positive() })).optional()
 })
 
 const CheckSuiteSchema = z.object({
@@ -71,7 +76,8 @@ const CheckSuiteSchema = z.object({
   conclusion: z.string().nullish(),
   app: z.object({ name: z.string().min(1).max(200) }).nullish(),
   html_url: z.string().optional(),
-  updated_at: z.string().optional()
+  updated_at: z.string().optional(),
+  pull_requests: z.array(z.object({ number: z.number().int().positive() })).optional()
 })
 
 const EnvelopeSchema = z.object({
@@ -170,7 +176,37 @@ function safeUrl(value: string | undefined): string | undefined {
 function occurredAt(value: string | undefined, fallback: number): number {
   if (value === undefined) return fallback
   const parsed = Date.parse(value)
-  return Number.isFinite(parsed) && parsed >= 0 ? Math.trunc(parsed) : fallback
+  // A payload clock ahead of receipt must not make the event look newer than it is.
+  return Number.isFinite(parsed) && parsed >= 0 ? Math.min(Math.trunc(parsed), fallback) : fallback
+}
+
+const stateDigest = (parts: readonly (string | number)[]): string =>
+  createHash('sha256').update(parts.join('\u0000')).digest('hex').slice(0, 32)
+
+// Lifecycle events get the same signed-content treatment as delivery events: the action plus a
+// digest of the state the payload asserts. A captured body replayed under a fresh GUID collapses.
+export function installationContentKey(
+  event: 'installation' | 'installation_repositories',
+  payload: InstallationLifecyclePayload
+): string {
+  const id = String(payload.installation.id)
+  if (event === 'installation') {
+    if (payload.action === 'created' || payload.action === 'deleted') {
+      return `installation.${id}:${payload.action}:${stateDigest([
+        payload.installation.account?.login ?? '',
+        payload.installation.account?.type ?? '',
+        payload.installation.repository_selection ?? '',
+        ...(payload.repositories ?? []).map((repo) => repo.id)
+      ])}`
+    }
+    return `installation.${id}:${payload.action}`
+  }
+  const repositories =
+    payload.action === 'added' ? payload.repositories_added : payload.repositories_removed
+  return `installation.${id}:repositories.${payload.action}:${stateDigest([
+    payload.repository_selection ?? payload.installation.repository_selection ?? '',
+    ...(repositories ?? []).map((repo) => repo.id)
+  ])}`
 }
 
 function pullRequestRef(
@@ -260,18 +296,31 @@ export function normalizeGitHubEvent(
     if (sha === undefined || !SHA.test(sha)) return { kind: 'unsupported', reason: 'shape' }
     const subject = `${fullName}#${pullRequest.number}`
     const pr = pullRequestRef(pullRequest, repoId)
+    const label = payload.label ? clean(payload.label.name, MAX_DISPLAY) : undefined
+    // A label is part of the signed content: two labels on one head sha are two events.
+    const contentKey =
+      action === 'labeled' && label !== undefined
+        ? `${pullRequest.id}:labeled:${label}:${sha}`
+        : `${pullRequest.id}:${action}:${sha}`
+    // Opened/closed carry their own instant; updated_at is the object's latest modification.
+    const instant =
+      action === 'opened' || action === 'reopened'
+        ? (pullRequest.created_at ?? pullRequest.updated_at)
+        : action === 'closed'
+          ? (pullRequest.closed_at ?? pullRequest.merged_at ?? pullRequest.updated_at)
+          : pullRequest.updated_at
     return {
       kind: 'event',
       event: {
         ...base,
         event: kind,
-        contentKey: `${pullRequest.id}:${action}:${sha}`,
-        occurredAt: occurredAt(pullRequest.updated_at, now),
+        contentKey,
+        occurredAt: occurredAt(instant, now),
         subject,
         subjectRef: `${inRef}:${pullRequest.number}`,
         url: safeUrl(pullRequest.html_url),
         text: clean(pullRequest.title ?? '', MAX_TEXT),
-        ...(payload.label ? { label: clean(payload.label.name, MAX_DISPLAY) } : {}),
+        ...(label === undefined ? {} : { label }),
         ...(pr === undefined ? {} : { pr })
       }
     }
@@ -365,7 +414,11 @@ export function normalizeGitHubEvent(
       checkRun !== undefined
         ? checkRun.name
         : (checkSuite?.app?.name ?? checkSuite?.head_branch ?? 'check suite')
-    const subject = `${fullName}@${sha}`
+    // A check that names a pull request belongs to that PR's conversation; only a PR-less check
+    // falls back to the head sha.
+    const pullRequestNumber = check.pull_requests?.[0]?.number
+    const subject =
+      pullRequestNumber === undefined ? `${fullName}@${sha}` : `${fullName}#${pullRequestNumber}`
     return {
       kind: 'event',
       event: {
@@ -378,7 +431,7 @@ export function normalizeGitHubEvent(
           now
         ),
         subject,
-        subjectRef: `${inRef}:${sha}`,
+        subjectRef: `${inRef}:${pullRequestNumber ?? sha}`,
         url: safeUrl(check.html_url ?? repository.html_url),
         text: clean(name, MAX_TEXT)
       }

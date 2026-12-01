@@ -29,7 +29,7 @@ const MAPPINGS: Array<[string, string, string, string, string, string]> = [
   ['review-comment.json', 'pull_request_review_comment', 'review_comment', '70001:created:81001', 'saelix/kairo#7', '5001'],
   ['check-run-failure.json', 'check_run', 'ci_failed', `9001:completed:${SHA}`, `saelix/kairo@${SHA}`, '5001'],
   ['check-suite-failure.json', 'check_suite', 'ci_failed', `9001:completed:${SHA}`, `saelix/kairo@${SHA}`, '5001'],
-  ['labeled.json', 'pull_request', 'labeled', `70001:labeled:${SHA}`, 'saelix/kairo#7', '5001'],
+  ['labeled.json', 'pull_request', 'labeled', `70001:labeled:ready-for-review:${SHA}`, 'saelix/kairo#7', '5001'],
   ['issue-comment.json', 'issue_comment', 'comment', '70001:created:84001', 'saelix/kairo#7', '5001']
 ]
 
@@ -91,5 +91,43 @@ describe('GitHub webhook normalization', () => {
     const payload = load('pr-opened-owner.json')
     ;(payload.pull_request as Record<string, unknown>).html_url = 'http://example.test/evil'
     expect(normalize('pr-opened-owner.json', 'pull_request', payload).url).toBeUndefined()
+  })
+
+  it('keys labeled events by label so two labels on one sha never fold', () => {
+    const bug = load('labeled.json')
+    ;(bug.label as Record<string, unknown>).name = 'bug'
+    const p1 = load('labeled.json')
+    ;(p1.label as Record<string, unknown>).name = 'p1'
+    expect(normalize('labeled.json', 'pull_request', bug).contentKey).toBe(
+      `70001:labeled:bug:${SHA}`
+    )
+    expect(normalize('labeled.json', 'pull_request', p1).contentKey).toBe(
+      `70001:labeled:p1:${SHA}`
+    )
+  })
+
+  it('uses the check PR for the conversation and falls back to the head sha', () => {
+    const withPr = load('check-run-failure.json')
+    ;(withPr.check_run as Record<string, unknown>).pull_requests = [{ number: 7 }]
+    const pr = normalize('check-run-failure.json', 'check_run', withPr)
+    expect(pr.subject).toBe('saelix/kairo#7')
+    expect(pr.subjectRef).toBe('github:42:9001:7')
+
+    const withoutPr = normalize('check-run-failure.json', 'check_run')
+    expect(withoutPr.subject).toBe(`saelix/kairo@${SHA}`)
+    expect(withoutPr.subjectRef).toBe(`github:42:9001:${SHA}`)
+  })
+
+  it('uses the event instant, not a later modification time', () => {
+    const payload = load('pr-opened-owner.json')
+    const pullRequest = payload.pull_request as Record<string, unknown>
+    pullRequest.created_at = '2026-11-30T09:00:00Z'
+    pullRequest.updated_at = '2026-11-30T19:00:00Z'
+    expect(normalize('pr-opened-owner.json', 'pull_request', payload).occurredAt).toBe(
+      Date.parse('2026-11-30T09:00:00Z')
+    )
+
+    pullRequest.created_at = '2026-12-01T00:00:00Z'
+    expect(normalize('pr-opened-owner.json', 'pull_request', payload).occurredAt).toBe(NOW)
   })
 })
