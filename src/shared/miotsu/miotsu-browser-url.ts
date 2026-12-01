@@ -1,6 +1,6 @@
 import type { SaelixConnectManifest } from '../saelix-connect/discovery-manifest'
 
-const MAX_URL_LENGTH = 2000
+export const MIOTSU_URL_MAX_LENGTH = 2000
 const COMMENT_FRAGMENT = /^#comment-[A-Za-z0-9._~-]+$/
 
 export type MiotsuUrlPolicy = Readonly<{
@@ -8,6 +8,8 @@ export type MiotsuUrlPolicy = Readonly<{
   webOrigin?: string
   allowQuery?: boolean
   allowCommentFragment?: boolean
+  /** Pull-request URLs are untrusted data but may carry any fragment. */
+  allowFragment?: boolean
 }>
 
 /**
@@ -18,7 +20,7 @@ export function normalizeMiotsuHttpsUrl(
   value: unknown,
   policy: MiotsuUrlPolicy = {}
 ): string | null {
-  if (typeof value !== 'string' || value.length === 0 || value.length > MAX_URL_LENGTH) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > MIOTSU_URL_MAX_LENGTH) {
     return null
   }
   let url: URL
@@ -39,7 +41,7 @@ export function normalizeMiotsuHttpsUrl(
   if (policy.allowQuery !== true && url.search !== '') {
     return null
   }
-  if (url.hash !== '') {
+  if (url.hash !== '' && policy.allowFragment !== true) {
     if (policy.allowCommentFragment !== true || !COMMENT_FRAGMENT.test(url.hash)) {
       return null
     }

@@ -38,7 +38,11 @@ export type MiotsuCredentialError = {
   status?: number
   /** Discovery or API error code, never a response body. */
   detail?: string
+  /** The issue version the server holds after a 412 conflict, from a re-read. */
+  currentVersion?: number
   retryable?: boolean
+  /** The server's `Retry-After` delay for a 429, in seconds. */
+  retryAfterSeconds?: number
   confirmations?: readonly MiotsuPendingConfirmation[]
 }
 

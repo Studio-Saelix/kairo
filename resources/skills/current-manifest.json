@@ -116,16 +116,16 @@
     {
       "name": "kairo-miotsu",
       "sourcePath": "skills/kairo-miotsu",
-      "packageDigest": "5515c4babeeb19916ee125944c9df9b89d30855f843b9e8a3907b76091aaf87a",
+      "packageDigest": "c1d125e1b92df4756c77b300fbc74c8149f03325a597605ff74dc0a06946ed95",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3227,
+          "size": 3431,
           "executable": false,
           "classification": "text",
-          "exactSha256": "9ae8b53238dbb4fbaaa68c2b212704aa70c44a4935bf5a6511c248a00958dbc7",
-          "textNormalizedSha256": "9ae8b53238dbb4fbaaa68c2b212704aa70c44a4935bf5a6511c248a00958dbc7",
-          "identitySha256": "9ae8b53238dbb4fbaaa68c2b212704aa70c44a4935bf5a6511c248a00958dbc7"
+          "exactSha256": "b4268d706d142b3b3efae7c5a58295e2aad73143879628accfcc4d64c6403f3c",
+          "textNormalizedSha256": "b4268d706d142b3b3efae7c5a58295e2aad73143879628accfcc4d64c6403f3c",
+          "identitySha256": "b4268d706d142b3b3efae7c5a58295e2aad73143879628accfcc4d64c6403f3c"
         }
       ]
     },

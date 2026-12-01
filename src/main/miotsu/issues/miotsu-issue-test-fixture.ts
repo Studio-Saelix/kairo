@@ -17,6 +17,7 @@ export type RecordedIssueRequest = Readonly<{
   url: string
   method: string
   headers: Record<string, string>
+  body: string | null
 }>
 
 export type IssueTestServer = Readonly<{
@@ -72,7 +73,8 @@ export function issueTestServer(responder: IssueTestResponder): IssueTestServer 
           path: `${parsed.pathname}${parsed.search}`,
           url,
           method: init.method ?? 'GET',
-          headers: Object.fromEntries(new Headers(init.headers).entries())
+          headers: Object.fromEntries(new Headers(init.headers).entries()),
+          body: typeof init.body === 'string' ? init.body : null
         }
         requests.push(request)
         return responder(request) ?? jsonResponse({ error: { code: 'not_found' } }, 404)

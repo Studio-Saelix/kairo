@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { MiotsuIssue } from '../../shared/miotsu/miotsu-issue-types'
 import type { RuntimeClient } from '../runtime/client'
+import { RuntimeClientError } from '../runtime/connection/types'
 import { formatMiotsuIssueResult } from './miotsu-issue-format'
 import { MIOTSU_HANDLERS } from './miotsu'
 
@@ -201,6 +202,134 @@ describe('Miotsu issue CLI', () => {
     })
     expect(output).not.toContain(rawPath)
     expect(output).toContain('[redacted]')
+  })
+
+  it('passes write flags to their RPC methods without printing a token', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    const createCalls: unknown[] = []
+    await MIOTSU_HANDLERS['miotsu issue create']!({
+      flags: new Map<string, string | boolean>([
+        ['project', 'acme.MKT'],
+        ['title', 'Ship it'],
+        ['description', 'Write the contract.'],
+        ['state-id', '3'],
+        ['label-ids', '5, 8']
+      ]),
+      client: clientReturning({ ok: true, connection: CONNECTION, issue: ISSUE }, createCalls),
+      cwd: '/',
+      json: true
+    })
+    expect(createCalls[0]).toEqual({
+      method: 'miotsu.issue.create',
+      params: {
+        project: 'acme.MKT',
+        title: 'Ship it',
+        description: 'Write the contract.',
+        stateId: '3',
+        labelIds: ['5', '8']
+      }
+    })
+    expect(String(log.mock.calls[0]?.[0] ?? '')).not.toMatch(/sct_|x-api-key/)
+
+    const transitionCalls: unknown[] = []
+    await MIOTSU_HANDLERS['miotsu issue transition']!({
+      flags: new Map<string, string | boolean>([
+        ['issue', 'MKT-42'],
+        ['to-state-id', '4'],
+        ['comment', 'Moved after review.'],
+        ['version', '4']
+      ]),
+      client: clientReturning({ ok: true, connection: CONNECTION, issue: ISSUE }, transitionCalls),
+      cwd: '/',
+      json: true
+    })
+    expect(transitionCalls[0]).toEqual({
+      method: 'miotsu.issue.transition',
+      params: {
+        issue: 'MKT-42',
+        toStateId: '4',
+        comment: 'Moved after review.',
+        version: 4
+      }
+    })
+
+    const linkCalls: unknown[] = []
+    await MIOTSU_HANDLERS['miotsu issue link-pr']!({
+      flags: new Map([
+        ['issue', 'MKT-42'],
+        ['url', 'https://code.example.test/acme/app/pull/17']
+      ]),
+      client: clientReturning(
+        {
+          ok: true,
+          connection: CONNECTION,
+          pullRequest: {
+            id: '21',
+            url: 'https://code.example.test/acme/app/pull/17',
+            title: null,
+            provider: null,
+            state: 'unknown'
+          },
+          created: true
+        },
+        linkCalls
+      ),
+      cwd: '/',
+      json: true
+    })
+    expect(linkCalls[0]).toEqual({
+      method: 'miotsu.issue.linkPr',
+      params: {
+        issue: 'MKT-42',
+        url: 'https://code.example.test/acme/app/pull/17'
+      }
+    })
+
+    const unlinkCalls: unknown[] = []
+    await MIOTSU_HANDLERS['miotsu issue unlink-pr']!({
+      flags: new Map([
+        ['issue', 'MKT-42'],
+        ['link-id', '21']
+      ]),
+      client: clientReturning({ ok: true, connection: CONNECTION }, unlinkCalls),
+      cwd: '/',
+      json: true
+    })
+    expect(unlinkCalls[0]).toEqual({
+      method: 'miotsu.issue.unlinkPr',
+      params: { issue: 'MKT-42', linkId: '21' }
+    })
+    log.mockRestore()
+  })
+
+  it('keeps retryAfterSeconds in the final CLI error and message', async () => {
+    let caught: unknown
+    try {
+      await MIOTSU_HANDLERS['miotsu issue create']!({
+        flags: new Map([
+          ['project', 'acme.MKT'],
+          ['title', 'Ship it']
+        ]),
+        client: clientReturning({
+          ok: false,
+          error: {
+            code: 'rate_limited',
+            message: 'Miotsu rate-limited this request.',
+            retryable: true,
+            retryAfterSeconds: 3600
+          }
+        }),
+        cwd: '/',
+        json: false
+      })
+    } catch (error) {
+      caught = error
+    }
+    expect(caught).toBeInstanceOf(RuntimeClientError)
+    if (caught instanceof RuntimeClientError) {
+      expect(caught.message).toContain('3600')
+      expect(caught.data).toMatchObject({ retryAfterSeconds: 3600, retryable: true })
+    }
   })
 
   it('surfaces a revoked token as an actionable error', async () => {
