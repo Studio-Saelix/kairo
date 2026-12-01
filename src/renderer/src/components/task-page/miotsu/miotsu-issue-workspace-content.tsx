@@ -278,7 +278,7 @@ export function MiotsuIssueWorkspaceContent({
               <Input
                 value={prUrl}
                 onChange={(event) => setPrUrl(event.target.value)}
-                placeholder="https://code.example.test/acme/app/pull/17"
+                placeholder={t('taskPage.miotsu.prUrlPlaceholder', 'Paste a pull-request URL')}
                 density="compact"
                 aria-label={t('taskPage.miotsu.prUrl', 'Pull-request URL')}
               />

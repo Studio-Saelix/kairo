@@ -47,24 +47,28 @@ export function MiotsuIssueCreateDialog({
   const [assigneeUserId, setAssigneeUserId] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const keyRef = useRef<string | null>(null)
+  const keyRef = useRef<{ key: string; title: string } | null>(null)
 
   const submit = async (): Promise<void> => {
     if (title.trim().length === 0 || submitting) {
       return
     }
     // One key for this draft: a retry after a dropped response cannot create a second issue.
-    keyRef.current ??= newMiotsuIdempotencyKey()
+    const trimmedTitle = title.trim()
+    // One key per logical draft: editing the title starts a new create; a retry reuses the key.
+    const key =
+      keyRef.current?.title === trimmedTitle ? keyRef.current.key : newMiotsuIdempotencyKey()
+    keyRef.current = { key, title: trimmedTitle }
     setSubmitting(true)
     setError(null)
     const result = await createMiotsuIssue(target, selection, {
       project,
-      title: title.trim(),
+      title: trimmedTitle,
       ...(description.trim().length > 0 ? { description } : {}),
       ...(stateId.length > 0 ? { stateId } : {}),
       ...(priority.trim().length > 0 ? { priority: priority.trim() } : {}),
       ...(assigneeUserId.trim().length > 0 ? { assigneeUserId: assigneeUserId.trim() } : {}),
-      idempotencyKey: keyRef.current
+      idempotencyKey: key
     })
     setSubmitting(false)
     if (!result.ok) {

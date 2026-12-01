@@ -26,6 +26,7 @@ export function TaskPageMiotsuContent({
     miotsuTarget,
     miotsuSelection,
     miotsuProjectCatalog,
+    miotsuProjectsError,
     miotsuIssues,
     miotsuIssuesLoading,
     miotsuIssuesLoadingMore,
@@ -46,7 +47,7 @@ export function TaskPageMiotsuContent({
   const pageState = resolveMiotsuPageState({
     statusReady: miotsuStatusReady,
     connection: miotsuConnection,
-    listError: miotsuIssuesError
+    listError: miotsuIssuesError ?? miotsuProjectsError
   })
 
   const openSettings = (): void => {
@@ -113,7 +114,9 @@ export function TaskPageMiotsuContent({
           error={
             miotsuIssuesError && miotsuIssuesError.code !== 'reauth_required'
               ? miotsuIssuesError.message
-              : null
+              : miotsuProjectsError
+                ? miotsuProjectsError.message
+                : null
           }
           loading={miotsuIssuesLoading}
           loadingMore={miotsuIssuesLoadingMore}

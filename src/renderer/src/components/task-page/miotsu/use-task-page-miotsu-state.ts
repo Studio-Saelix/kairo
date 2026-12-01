@@ -64,8 +64,11 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
   const [createIssueOpen, setCreateIssueOpen] = useState(false)
   const nextCursorRef = useRef<string | null>(null)
   const requestRef = useRef(0)
-
-  useEffect(() => {
+  // A connection switch must drop the previous instance's rows before the new fetch resolves.
+  // Adjusting in render (the documented prop-change pattern) avoids showing stale data for a frame.
+  const [scopedConnectionKey, setScopedConnectionKey] = useState(connectionKey)
+  if (scopedConnectionKey !== connectionKey) {
+    setScopedConnectionKey(connectionKey)
     setProjects([])
     setSelectedProjectRef(null)
     setProjectCatalog(null)
@@ -73,7 +76,7 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
     setSelectedIssue(null)
     setIssuesError(null)
     setProjectsError(null)
-  }, [connectionKey])
+  }
 
   useEffect(() => {
     if (taskSource !== 'miotsu' || !taskResumeApplied || !statusReady) {
@@ -236,7 +239,9 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
     return result
   }, [miotsuTarget, selection, verifyMiotsuConnection])
 
-  return Object.assign(model, {
+  return {
+    ...model,
+
     miotsuStatusReady: statusReady,
     miotsuSelection: selection,
     miotsuProjects: projects,
@@ -268,7 +273,7 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
     handleMiotsuIssueUpdated: issueUpdated,
     handleMiotsuIssueCreated: issueCreated,
     verifyMiotsuAccess: verify
-  })
+  }
 }
 
 function firstProjectRef(projects: readonly MiotsuProjectCatalog[]): string | null {

@@ -29,8 +29,7 @@ import {
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
-import { getSettingsFocusedExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
+import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
 import { findMiotsuTaskConnection } from './miotsu/miotsu-provider-availability'
 export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
@@ -47,7 +46,8 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     miotsuConnections,
     miotsuStatusChecked,
     miotsuStatusContextKey,
-    checkMiotsuConnection
+    checkMiotsuConnection,
+    providerRuntimeContextKey
   } = model
   const eligibleRepos = useMemo(() => getTaskEligibleRepos(repos), [repos])
 
@@ -130,9 +130,12 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     selectedJiraSiteId && selectedJiraSiteId !== 'all'
       ? (jiraSites.find((site) => site.id === selectedJiraSiteId) ?? null)
       : null
+  const miotsuEnvironmentId = providerRuntimeContextKey.startsWith('runtime:')
+    ? providerRuntimeContextKey.slice('runtime:'.length).split('#')[0]
+    : null
   const miotsuTarget = useMemo(
-    () => ipcOrRuntimeTargetForHostId(getSettingsFocusedExecutionHostId(settings)),
-    [settings]
+    () => runtimeTargetForOwnerEnvironment(miotsuEnvironmentId),
+    [miotsuEnvironmentId]
   )
   const miotsuContextKey = miotsuTarget ? miotsuTargetKey(miotsuTarget) : null
   const miotsuStatusCurrent =
@@ -215,6 +218,7 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   )
 
   // Seed preset/query synchronously to avoid a throwaway initial empty-query request.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every added field is assigned below before the model is returned.
   const nextModel = model as typeof model & {
     eligibleRepos: typeof eligibleRepos
     resolvedInitialSelection: typeof resolvedInitialSelection
@@ -269,11 +273,6 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   nextModel.jiraSites = jiraSites
   nextModel.selectedJiraSiteId = selectedJiraSiteId
   nextModel.selectedJiraSite = selectedJiraSite
-  nextModel.miotsuTarget = miotsuTarget
-  nextModel.miotsuContextKey = miotsuContextKey
-  nextModel.miotsuStatusCurrent = miotsuStatusCurrent
-  nextModel.miotsuConnection = miotsuConnection
-  nextModel.miotsuConnected = miotsuConnected
   nextModel.preferredVisibleTaskProviders = preferredVisibleTaskProviders
   nextModel.defaultTaskSource = defaultTaskSource
   nextModel.visibleTaskProviders = visibleTaskProviders
@@ -289,6 +288,13 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   nextModel.linearDisplayPropertyOptions = linearDisplayPropertyOptions
   nextModel.visibleSourceOptions = visibleSourceOptions
   nextModel.hideTaskSource = hideTaskSource
-  return nextModel
+  return {
+    ...nextModel,
+    miotsuTarget,
+    miotsuContextKey,
+    miotsuStatusCurrent,
+    miotsuConnection,
+    miotsuConnected
+  }
 }
 export type TaskPageRepoSelectionModel = ReturnType<typeof useTaskPageRepoSelection>

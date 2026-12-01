@@ -35,7 +35,5 @@ export function miotsuActionBlockedLabel(
         'This token does not carry the scope Miotsu needs for {{capability}}. Add it in Miotsu.',
         { capability }
       )
-    default:
-      return t('taskPage.miotsu.blocked', 'This Miotsu action is unavailable.')
   }
 }
