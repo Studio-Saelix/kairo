@@ -29,6 +29,9 @@ import {
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
+import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
+import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
+import { useMiotsuTaskConnection } from './miotsu/use-miotsu-task-connection'
 export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   const {
     settings,
@@ -39,7 +42,12 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     preflightStatus,
     jiraStatus,
     preflightStatusCurrent,
-    linearConnected
+    linearConnected,
+    miotsuConnections,
+    miotsuStatusChecked,
+    miotsuStatusContextKey,
+    checkMiotsuConnection,
+    providerRuntimeContextKey
   } = model
   const eligibleRepos = useMemo(() => getTaskEligibleRepos(repos), [repos])
 
@@ -122,6 +130,24 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     selectedJiraSiteId && selectedJiraSiteId !== 'all'
       ? (jiraSites.find((site) => site.id === selectedJiraSiteId) ?? null)
       : null
+  const miotsuEnvironmentId = providerRuntimeContextKey.startsWith('runtime:')
+    ? providerRuntimeContextKey.slice('runtime:'.length).split('#')[0]
+    : null
+  const miotsuTarget = useMemo(
+    () => runtimeTargetForOwnerEnvironment(miotsuEnvironmentId),
+    [miotsuEnvironmentId]
+  )
+  const miotsuContextKey = miotsuTarget ? miotsuTargetKey(miotsuTarget) : null
+  const miotsuStatusCurrent =
+    miotsuTarget !== null && miotsuStatusChecked && miotsuStatusContextKey === miotsuContextKey
+  // A revoked token keeps the chip; more than one verified account is a choice, not a silent find.
+  const { miotsuTaskConnections, miotsuConnection, miotsuConnected, selectMiotsuConnection } =
+    useMiotsuTaskConnection(miotsuConnections, miotsuStatusCurrent)
+  useEffect(() => {
+    if (miotsuTarget) {
+      void checkMiotsuConnection(miotsuTarget)
+    }
+  }, [checkMiotsuConnection, miotsuTarget])
   const preferredVisibleTaskProviders = useMemo(
     () => normalizeVisibleTaskProviders(settings?.visibleTaskProviders),
     [settings?.visibleTaskProviders]
@@ -133,13 +159,15 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
         preferredVisibleTaskProviders,
         {
           gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
-          linearConnected: linearConnected === true
+          linearConnected: linearConnected === true,
+          miotsuConnected
         },
         defaultTaskSource
       ),
     [
       defaultTaskSource,
       linearConnected,
+      miotsuConnected,
       preferredVisibleTaskProviders,
       preflightStatusCurrent,
       preflightStatus?.glab?.installed
@@ -186,6 +214,7 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   )
 
   // Seed preset/query synchronously to avoid a throwaway initial empty-query request.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every added field is assigned below before the model is returned.
   const nextModel = model as typeof model & {
     eligibleRepos: typeof eligibleRepos
     resolvedInitialSelection: typeof resolvedInitialSelection
@@ -203,6 +232,13 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     jiraSites: typeof jiraSites
     selectedJiraSiteId: typeof selectedJiraSiteId
     selectedJiraSite: typeof selectedJiraSite
+    miotsuTarget: typeof miotsuTarget
+    miotsuContextKey: typeof miotsuContextKey
+    miotsuStatusCurrent: typeof miotsuStatusCurrent
+    miotsuTaskConnections: typeof miotsuTaskConnections
+    miotsuConnection: typeof miotsuConnection
+    miotsuConnected: typeof miotsuConnected
+    selectMiotsuConnection: typeof selectMiotsuConnection
     preferredVisibleTaskProviders: typeof preferredVisibleTaskProviders
     defaultTaskSource: typeof defaultTaskSource
     visibleTaskProviders: typeof visibleTaskProviders
@@ -250,6 +286,15 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   nextModel.linearDisplayPropertyOptions = linearDisplayPropertyOptions
   nextModel.visibleSourceOptions = visibleSourceOptions
   nextModel.hideTaskSource = hideTaskSource
-  return nextModel
+  return {
+    ...nextModel,
+    miotsuTarget,
+    miotsuContextKey,
+    miotsuStatusCurrent,
+    miotsuTaskConnections,
+    miotsuConnection,
+    miotsuConnected,
+    selectMiotsuConnection
+  }
 }
 export type TaskPageRepoSelectionModel = ReturnType<typeof useTaskPageRepoSelection>

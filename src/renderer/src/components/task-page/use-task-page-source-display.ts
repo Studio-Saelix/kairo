@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import type { GitHubTaskKind } from '../../../../shared/work-items/task-github-search'
 import { buildGitHubRepoUrl } from '../../../../shared/github/repositories/links'
 import { getTaskSourceContextSummary } from './source-selection/task-source-context-summary'
+import { isAccountBackedTaskSource } from '../../../../shared/work-items/task-providers'
 import { getGitHubProjectSourceSummary } from './task-page-source-context'
 
 type TaskPageSourceDisplayInput = TaskPageLinearCreationStateModel & {
@@ -26,6 +27,7 @@ export function useTaskPageSourceDisplay<Model extends TaskPageSourceDisplayInpu
     hostLabelById,
     selectedLinearWorkspace,
     selectedJiraSite,
+    miotsuConnection,
     activeGithubTaskKind
   } = model
   // Why strict kind: Issues and PRs resolve independently; the other kind's repo is not this list's source.
@@ -51,7 +53,7 @@ export function useTaskPageSourceDisplay<Model extends TaskPageSourceDisplayInpu
         hostLabelById
       })
     }
-    if (taskSource === 'linear' || taskSource === 'jira' || taskSource === 'miotsu') {
+    if (isAccountBackedTaskSource(taskSource)) {
       return getTaskSourceContextSummary({
         provider: taskSource,
         providerLabel,
@@ -59,7 +61,8 @@ export function useTaskPageSourceDisplay<Model extends TaskPageSourceDisplayInpu
         accountHostId: accountBackedTaskSourceHostId,
         hostLabelById,
         linearWorkspaceName,
-        jiraSiteName
+        jiraSiteName,
+        miotsuOriginName: miotsuConnection?.apiOrigin ?? null
       })
     }
     return getTaskSourceContextSummary({
@@ -86,6 +89,7 @@ export function useTaskPageSourceDisplay<Model extends TaskPageSourceDisplayInpu
     hostRegistryById,
     jiraSiteName,
     linearWorkspaceName,
+    miotsuConnection?.apiOrigin,
     selectedRepos.length,
     sourceOptions,
     taskSource,

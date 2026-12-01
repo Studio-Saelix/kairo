@@ -703,6 +703,8 @@ import {
   MiotsuIssueSearch,
   MiotsuIssueTransition,
   MiotsuIssueUnlinkPullRequest,
+  MiotsuProjectGet,
+  MiotsuProjectList,
   MiotsuSelection,
   MiotsuStatus
 } from './miotsu/miotsu-params'
@@ -2006,6 +2008,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'miotsu.issue.search': MiotsuIssueSearch,
   'miotsu.issue.transition': MiotsuIssueTransition,
   'miotsu.issue.unlinkPr': MiotsuIssueUnlinkPullRequest,
+  'miotsu.projects.get': MiotsuProjectGet,
+  'miotsu.projects.list': MiotsuProjectList,
   'miotsu.status': MiotsuStatus,
   'miotsu.verify': MiotsuSelection,
   'mobileRelay.hosts.list': null,

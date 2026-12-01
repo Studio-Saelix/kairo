@@ -1,4 +1,3 @@
-import type { SaelixConnectCapability } from '../saelix-connect/discovery-manifest'
 import type {
   MiotsuCapabilityDecision,
   MiotsuRefusedCapability,
@@ -80,7 +79,7 @@ export const MIOTSU_DEFERRED_CAPABILITIES: ReadonlySet<string> = new Set([
  * error. REQ-015, REQ-018 and REQ-115.
  */
 export function evaluateMiotsuCapabilities(
-  capabilities: readonly SaelixConnectCapability[],
+  capabilities: readonly Readonly<{ name: string; version: number }>[],
   implemented: Readonly<Record<string, number>> = MIOTSU_IMPLEMENTED_CAPABILITIES
 ): MiotsuCapabilityDecision {
   const enabled: { name: string; version: number }[] = []

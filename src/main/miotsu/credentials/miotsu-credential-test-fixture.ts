@@ -57,10 +57,26 @@ export type FakeMiotsuServer = {
   requests: FakeRequest[]
 }
 
+/** The default token snapshot: a read-only token with no project restriction and no expiry. */
+export function tokenSnapshot(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    id: 'token-1',
+    prefix: 'sct_test',
+    scopes: ['project:read'],
+    projectIds: [],
+    createdAt: '2026-06-01T00:00:00.000Z',
+    expiresAt: null,
+    lastUsedAt: null,
+    revokedAt: null,
+    ...overrides
+  }
+}
+
 export function fakeMiotsuServer(options: {
   manifest?: unknown
   verify?: (request: FakeRequest) => Response
   revoke?: (request: FakeRequest) => Response
+  introspect?: (request: FakeRequest) => Response
 }): FakeMiotsuServer {
   const requests: FakeRequest[] = []
   const manifestText = JSON.stringify(options.manifest ?? manifestFromFixture())
@@ -77,6 +93,9 @@ export function fakeMiotsuServer(options: {
       }
       if (url.includes('/projects?limit=1')) {
         return options.verify?.(request) ?? jsonResponse(JSON.stringify({ items: [] }))
+      }
+      if (url.endsWith('/tokens/current') && request.method === 'GET') {
+        return options.introspect?.(request) ?? jsonResponse(JSON.stringify(tokenSnapshot()))
       }
       if (url.endsWith('/tokens/current') && request.method === 'DELETE') {
         return options.revoke?.(request) ?? new Response(null, { status: 204 })

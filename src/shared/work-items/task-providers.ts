@@ -1,5 +1,14 @@
 export type TaskProvider = 'github' | 'gitlab' | 'linear' | 'jira' | 'miotsu'
 
+export type AccountBackedTaskProvider = Extract<TaskProvider, 'linear' | 'jira' | 'miotsu'>
+
+/** Providers whose list lives on one focused account host rather than on selected repositories. */
+export function isAccountBackedTaskSource(
+  provider: TaskProvider
+): provider is AccountBackedTaskProvider {
+  return provider === 'linear' || provider === 'jira' || provider === 'miotsu'
+}
+
 export const TASK_PROVIDERS: readonly TaskProvider[] = [
   'github',
   'gitlab',

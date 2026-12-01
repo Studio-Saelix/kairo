@@ -212,3 +212,39 @@ export async function readMiotsuProject(
     ? invalidResponse('The Miotsu API did not return a project catalog Kairo can render.')
     : { ok: true, value: project }
 }
+
+export type MiotsuProjectListOptions = Readonly<{
+  limit?: number
+  cursor?: string
+  maxPages?: number
+  maxItems?: number
+}>
+
+/** The project picker's page; the provider service absorbs Miotsu's cursor. REQ-127. */
+export async function listMiotsuProjects(
+  access: MiotsuReaderAccess,
+  options: MiotsuProjectListOptions = {},
+  counter?: MiotsuRequestCounter
+): Promise<MiotsuIssueReadResult<MiotsuPage<MiotsuProjectCatalog>>> {
+  if (!miotsuConnectionAdvertises(access.connection, 'projects.read')) {
+    return missingCapability('projects.read')
+  }
+  const limit = pageSize(
+    options.limit,
+    access.connection.manifest.limits.defaultPageSize,
+    access.connection.manifest.limits.maxPageSize
+  )
+  if (limit === null) {
+    return invalidRequest('The page limit is invalid.')
+  }
+  return scanPages(access, '/projects', {
+    query: new URLSearchParams({ limit: String(limit) }),
+    limit,
+    ...(options.cursor === undefined ? {} : { cursor: options.cursor }),
+    ...(options.maxPages === undefined ? {} : { maxPages: options.maxPages }),
+    ...(options.maxItems === undefined ? {} : { maxItems: options.maxItems }),
+    ...(counter === undefined ? {} : { counter }),
+    parse: (value) => parseMiotsuProject(value, access.connection.manifest),
+    itemKey: (project) => project.ref ?? project.key ?? project.id ?? ''
+  })
+}

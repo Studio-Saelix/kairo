@@ -30,6 +30,11 @@ const pageFields = {
   maxItems: OptionalPositiveInteger
 }
 
+const idempotencyKeyField = {
+  /** The renderer's key for one logical create, reused when it retries after an ambiguous failure. */
+  idempotencyKey: OptionalString
+}
+
 export const MiotsuConnect = lazyZodSchema(() =>
   z.object({
     baseUrl: requiredString('Miotsu URL is required'),
@@ -122,6 +127,7 @@ export const MiotsuIssueCreate = lazyZodSchema(() =>
     priority: OptionalString,
     parentId: OptionalString,
     labelIds: z.array(z.string().min(1)).max(200).optional(),
+    ...idempotencyKeyField,
     ...selectionFields
   })
 )
@@ -131,6 +137,7 @@ export const MiotsuIssueComment = lazyZodSchema(() =>
     issue: requiredString('A Miotsu issue id or identifier is required'),
     body: requiredString('A comment body is required'),
     replyToId: OptionalString,
+    ...idempotencyKeyField,
     ...selectionFields
   })
 )
@@ -160,6 +167,20 @@ export const MiotsuIssueUnlinkPullRequest = lazyZodSchema(() =>
   z.object({
     issue: requiredString('A Miotsu issue id or identifier is required'),
     linkId: requiredString('A pull-request link id is required'),
+    ...selectionFields
+  })
+)
+
+export const MiotsuProjectList = lazyZodSchema(() =>
+  z.object({
+    ...pageFields,
+    ...selectionFields
+  })
+)
+
+export const MiotsuProjectGet = lazyZodSchema(() =>
+  z.object({
+    project: requiredString('A Miotsu project route reference is required'),
     ...selectionFields
   })
 )

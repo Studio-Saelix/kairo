@@ -70,7 +70,14 @@ export type MiotsuConnectionStatus = Readonly<{
   /** The manifest web base, used to build the Miotsu token-settings link. */
   webBaseUrl: string
   level: MiotsuLevel
+  /** The token's introspected scopes; write gating reads them, never the manifest's. */
   scopes: readonly string[]
+  /** The projects the introspected token is restricted to; empty means every visible project. */
+  projectIds: readonly string[]
+  /** The capabilities the instance's manifest advertises; gating reads them, never infers them. */
+  capabilities: readonly Readonly<{ name: string; version: number }>[]
+  /** True when the manifest advertises the planning profile a task page needs. REQ-018. */
+  planningProfilePresent: boolean
   /** A short display prefix; never the token, and null when the token was too short to show. */
   tokenPrefix: string | null
   expiresAt: string | null
@@ -89,6 +96,7 @@ export type MiotsuVerification = Readonly<{
     applicationName: string
   }>
   scopes: readonly string[]
+  projectIds: readonly string[]
   level: MiotsuLevel
   expiresAt: string | null
   capabilities: readonly Readonly<{ name: string; version: number }>[]
@@ -158,7 +166,10 @@ export type MiotsuStoredConnection = Readonly<{
   authentication: MiotsuAuthenticationPin
   pinnedAddresses: Readonly<Record<string, readonly string[]>>
   level: MiotsuLevel
+  /** The scopes `/tokens/current` reported at connect or the last verify. */
   scopes: readonly string[]
+  /** The projects `/tokens/current` restricted the token to; empty means unrestricted. */
+  projectIds: readonly string[]
   tokenPrefix: string | null
   expiresAt: string | null
   connectedAt: string

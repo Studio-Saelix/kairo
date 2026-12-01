@@ -14,6 +14,7 @@ import type {
 import { parseOrigin } from '../../../shared/saelix-connect/discovery-url'
 import { requestMiotsuApi } from './miotsu-api-client'
 import { toMiotsuConnectionStatus } from './miotsu-connection-records'
+import { introspectMiotsuToken, type MiotsuTokenSnapshot } from './miotsu-token-introspection'
 import { verifiedAccessFromProjectsPage } from './miotsu-verified-access'
 import {
   confirmationMessage,
@@ -162,6 +163,18 @@ export async function connectMiotsu(
       }
     }
   }
+  const introspection = await introspectMiotsuToken(
+    {
+      apiBaseUrl: connection.apiBaseUrl,
+      pinnedAddresses: connection.pinnedAddresses,
+      authentication: authentication.pin
+    },
+    token,
+    context.apiTransport
+  )
+  if (!introspection.ok) {
+    return introspection
+  }
 
   const now = new Date(context.now()).toISOString()
   const record = storedConnection(
@@ -172,6 +185,7 @@ export async function connectMiotsu(
     expiresAt,
     miotsuTokenDisplayPrefix(token),
     access,
+    introspection.snapshot,
     connection.apiOrigin === connection.manifestOrigin || args.confirmApiOrigin === true
   )
   try {
@@ -196,6 +210,7 @@ function storedConnection(
   expiresAt: string | null,
   tokenPrefix: string | null,
   access: MiotsuVerifiedAccess,
+  snapshot: MiotsuTokenSnapshot,
   confirmedApiOrigin: boolean
 ): { key: MiotsuCredentialKey; connection: MiotsuStoredConnection } {
   const key = miotsuCredentialKey(connection.key.installationId, connection.apiOrigin, account)
@@ -214,9 +229,11 @@ function storedConnection(
       authentication: pin,
       pinnedAddresses: connection.pinnedAddresses,
       level: access.level,
-      scopes: access.scopes,
+      scopes: snapshot.scopes,
+      projectIds: snapshot.projectIds,
       tokenPrefix,
-      expiresAt,
+      // The snapshot's expiry wins, including an explicit null; only an absent field falls back.
+      expiresAt: snapshot.expiresAt === undefined ? expiresAt : snapshot.expiresAt,
       connectedAt: now,
       lastVerifiedAt: now,
       manifest: connection.manifest

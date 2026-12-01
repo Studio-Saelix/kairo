@@ -24,6 +24,8 @@ export type ScanOptions<T> = Readonly<{
   maxItems?: number
   counter?: MiotsuRequestCounter
   parse: (value: unknown) => T | null
+  /** Dedupe key; defaults to the item's durable `id`. Projects fall back to their route ref. */
+  itemKey?: (value: T) => string
 }>
 
 /**
@@ -83,7 +85,7 @@ export async function scanPages<T>(
         invalid += 1
         continue
       }
-      const id = itemId(parsed)
+      const id = options.itemKey ? options.itemKey(parsed) : itemId(parsed)
       if (id === '' || seenIds.has(id)) {
         duplicates += 1
         continue

@@ -11,7 +11,8 @@ import { MiotsuCredentialStoreError } from './miotsu-credential-store'
 import { toMiotsuConnectionStatus } from './miotsu-connection-records'
 
 export const MIOTSU_VERIFY_PATH = '/projects?limit=1'
-export const MIOTSU_REVOKE_PATH = '/tokens/current'
+export const MIOTSU_TOKEN_PATH = '/tokens/current'
+export const MIOTSU_REVOKE_PATH = MIOTSU_TOKEN_PATH
 const MAX_TOKEN_LENGTH = 4096
 
 export function normalizeMiotsuToken(value: string): string {
@@ -119,6 +120,7 @@ export function verificationOf(connection: MiotsuStoredConnection): MiotsuVerifi
       applicationName: connection.manifest.application.name
     },
     scopes: connection.scopes,
+    projectIds: connection.projectIds,
     level: connection.level,
     expiresAt: connection.expiresAt,
     capabilities: connection.manifest.capabilities.map(({ name, version }) => ({

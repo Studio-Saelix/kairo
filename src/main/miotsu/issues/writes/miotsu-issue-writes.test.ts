@@ -503,6 +503,19 @@ describe('Miotsu writes', () => {
     }
   })
 
+  it('sends the caller-supplied version as If-Match instead of re-reading a newer one', async () => {
+    const fake = fakeMiotsu()
+    const result = await transitionMiotsuIssue(access(fake.server), {
+      issue: '42',
+      toStateId: '4',
+      version: 4
+    })
+    expect(result.ok).toBe(true)
+    const transition = fake.server.requests.find((request) => request.path.endsWith('/transitions'))
+    expect(transition?.headers['if-match']).toBe('"4"')
+    expect(fake.server.requests.some((request) => request.method === 'GET')).toBe(false)
+  })
+
   it('rejects a non-HTTPS, userinfo or relative pull-request URL before sending', async () => {
     const fake = fakeMiotsu()
     for (const url of [

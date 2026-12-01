@@ -7,6 +7,7 @@ import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-sou
 import { getTaskSourceHostAvailabilityForHost } from './task-page-source-context'
 import type { TaskSourceHostAvailability } from './source-selection/task-source-context-summary'
 import { getRepoBackedProviderAvailability } from '@/components/task-page/source-selection/task-source-provider-availability'
+import { isAccountBackedTaskSource } from '../../../../shared/work-items/task-providers'
 import {
   getSettingsFocusedExecutionHostId,
   parseExecutionHostId
@@ -171,7 +172,7 @@ export function useTaskPageSourceAvailabilityPrelude(model: TaskPageRuntimeHosts
     ? getTaskSourceCacheScope(jiraTaskSourceContext)
     : providerRuntimeContextKey
   const accountBackedTaskSourceHostAvailability = useMemo<TaskSourceHostAvailability[]>(() => {
-    if (taskSource !== 'linear' && taskSource !== 'jira') {
+    if (!isAccountBackedTaskSource(taskSource)) {
       return []
     }
     const host = hostRegistryById.get(accountBackedTaskSourceHostId)

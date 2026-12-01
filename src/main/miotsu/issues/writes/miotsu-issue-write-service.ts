@@ -39,24 +39,45 @@ export class MiotsuIssueWriteService {
   }
 
   async createIssue(
-    args: MiotsuIssueCreateArgs & MiotsuSelectionArgs
+    args: MiotsuIssueCreateArgs & MiotsuSelectionArgs & Readonly<{ idempotencyKey?: string }>
   ): Promise<MiotsuIssueWriteResult> {
     const opened = await openMiotsuIssueAccess(this.options, args)
     if (!opened.ok) {
       return opened
     }
-    const result = await createMiotsuIssue(opened.access, args)
+    const result = await createMiotsuIssue(
+      opened.access,
+      {
+        project: args.project,
+        title: args.title,
+        ...(args.description === undefined ? {} : { description: args.description }),
+        ...(args.stateId === undefined ? {} : { stateId: args.stateId }),
+        ...(args.assigneeUserId === undefined ? {} : { assigneeUserId: args.assigneeUserId }),
+        ...(args.priority === undefined ? {} : { priority: args.priority }),
+        ...(args.parentId === undefined ? {} : { parentId: args.parentId }),
+        ...(args.labelIds === undefined ? {} : { labelIds: args.labelIds })
+      },
+      args.idempotencyKey === undefined ? {} : { key: args.idempotencyKey }
+    )
     return result.ok ? { ok: true, connection: opened.connection, issue: result.value } : result
   }
 
   async createComment(
-    args: MiotsuIssueCommentArgs & MiotsuSelectionArgs
+    args: MiotsuIssueCommentArgs & MiotsuSelectionArgs & Readonly<{ idempotencyKey?: string }>
   ): Promise<MiotsuCommentWriteResult> {
     const opened = await openMiotsuIssueAccess(this.options, args)
     if (!opened.ok) {
       return opened
     }
-    const result = await createMiotsuComment(opened.access, args)
+    const result = await createMiotsuComment(
+      opened.access,
+      {
+        issue: args.issue,
+        body: args.body,
+        ...(args.replyToId === undefined ? {} : { replyToId: args.replyToId })
+      },
+      args.idempotencyKey === undefined ? {} : { key: args.idempotencyKey }
+    )
     return result.ok ? { ok: true, connection: opened.connection, comment: result.value } : result
   }
 

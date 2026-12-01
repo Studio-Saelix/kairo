@@ -22,6 +22,7 @@ import {
   verificationOf
 } from './miotsu-connection-input'
 import { resolveMiotsuTarget } from './miotsu-connection-target'
+import { introspectMiotsuToken } from './miotsu-token-introspection'
 import { verifiedAccessFromProjectsPage } from './miotsu-verified-access'
 import type { MiotsuServiceContext } from './miotsu-service-context'
 
@@ -235,11 +236,21 @@ export async function verifyMiotsu(
       }
     }
   }
-  const verifiedAt = context.now()
-  const recordedExpiry = target.connection.expiresAt
-  // The verify read has no expiry source; a 200 disproves an expiry that already passed.
-  const expiresAt =
-    recordedExpiry !== null && Date.parse(recordedExpiry) <= verifiedAt ? null : recordedExpiry
+  const introspection = await introspectMiotsuToken(
+    {
+      apiBaseUrl: refreshed.apiBaseUrl,
+      pinnedAddresses: refreshed.pinnedAddresses,
+      authentication: refreshed.authentication.pin
+    },
+    token,
+    context.apiTransport
+  )
+  if (!introspection.ok) {
+    if (introspection.error.code === 'reauth_required') {
+      await context.store.deleteToken(key).catch(() => undefined)
+    }
+    return introspection
+  }
   const updated: MiotsuStoredConnection = {
     ...target.connection,
     apiBaseUrl: refreshed.apiBaseUrl,
@@ -249,11 +260,15 @@ export async function verifyMiotsu(
     authentication: refreshed.authentication.pin,
     pinnedAddresses: refreshed.pinnedAddresses,
     manifest: refreshed.manifest,
-    scopes: access.scopes,
+    scopes: introspection.snapshot.scopes,
+    projectIds: introspection.snapshot.projectIds,
     level: access.level,
     tokenPrefix: target.connection.tokenPrefix ?? miotsuTokenDisplayPrefix(token),
-    expiresAt,
-    lastVerifiedAt: new Date(verifiedAt).toISOString()
+    expiresAt:
+      introspection.snapshot.expiresAt === undefined
+        ? target.connection.expiresAt
+        : introspection.snapshot.expiresAt,
+    lastVerifiedAt: new Date(context.now()).toISOString()
   }
   try {
     await context.store.saveConnection(updated)
