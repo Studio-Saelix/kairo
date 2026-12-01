@@ -1,8 +1,31 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ARTIFACT_WIRE_KEYS } from '../../../cloud/apps/kairo-cloud/src/artifacts/artifact-wire'
 import type * as ArtifactCloudConfig from './artifact-cloud-config'
 import type * as ArtifactCloudRequest from './artifact-cloud-request'
 
 const KAIRO_ORIGIN = 'https://cloud.kairo.example.test'
+
+type WireKey = (typeof ARTIFACT_WIRE_KEYS)[number]
+
+// Exhaustive by construction: a server field rename changes ARTIFACT_WIRE_KEYS and breaks this file
+// at typecheck time, so the stub cannot keep passing against a contract the server no longer serves.
+const ARTIFACT_WIRE_VALUES: Record<WireKey, unknown> = {
+  byteSize: 8,
+  createdAt: '2026-12-01T00:00:00.000Z',
+  deletedAt: null,
+  expiresAt: '2026-12-31T00:00:00.000Z',
+  originalFileName: 'x.html',
+  renderedContentType: 'text/html',
+  slug: 'a'.repeat(26),
+  sourceContentType: 'text/html',
+  title: null,
+  updatedAt: '2026-12-01T00:00:00.000Z',
+  version: 1
+}
+
+function artifactWire(overrides: Partial<Record<WireKey, unknown>> = {}): Record<WireKey, unknown> {
+  return { ...ARTIFACT_WIRE_VALUES, ...overrides }
+}
 
 // The seam reads its compile-time flags when the module is first evaluated, so the build is set
 // once here and the modules are imported after it; each case then only varies env and fetch.
@@ -45,14 +68,19 @@ afterEach(() => {
 describe('artifact API wire contract', () => {
   it('lists with a bearer GET and an encoded cursor, and parses the page', async () => {
     const calls = stubFetch(
-      new Response(JSON.stringify({ artifacts: [], nextCursor: 'next' }), { status: 200 })
+      new Response(
+        JSON.stringify({
+          artifacts: [{ artifact: artifactWire(), shareUrl: 'u' }],
+          nextCursor: 'next'
+        }),
+        { status: 200 }
+      )
     )
 
-    const page = await artifactRequest<unknown>(
-      KAIRO_ORIGIN,
-      'access-token',
-      `?cursor=${encodeURIComponent('a b/c')}`
-    )
+    const page = await artifactRequest<{
+      artifacts: { artifact: Record<string, unknown> }[]
+      nextCursor?: string
+    }>(KAIRO_ORIGIN, 'access-token', `?cursor=${encodeURIComponent('a b/c')}`)
 
     const { url, init } = onlyCall(calls)
     expect(url).toBe(`${KAIRO_ORIGIN}/v1/artifacts?cursor=a%20b%2Fc`)
@@ -60,18 +88,28 @@ describe('artifact API wire contract', () => {
     expect(headersOf(init)).toEqual({ authorization: 'Bearer access-token' })
     expect(init.body).toBeUndefined()
     expect(init.redirect).toBe('error')
-    expect(page).toEqual({ artifacts: [], nextCursor: 'next' })
+    expect(Object.keys(page.artifacts[0]?.artifact ?? {}).sort()).toEqual(
+      [...ARTIFACT_WIRE_KEYS].sort()
+    )
+    expect(page.nextCursor).toBe('next')
   })
 
   it('creates with an idempotency key and returns the edit token only in that response', async () => {
     const calls = stubFetch(
       new Response(
-        JSON.stringify({ artifact: { slug: 'a'.repeat(26) }, shareUrl: 'u', editToken: 'edit' }),
+        JSON.stringify({
+          artifact: artifactWire({ slug: 'a'.repeat(26) }),
+          shareUrl: 'u',
+          editToken: 'edit'
+        }),
         { status: 201 }
       )
     )
 
-    const created = await artifactRequest<{ editToken: string }>(KAIRO_ORIGIN, 'access-token', '', {
+    const created = await artifactRequest<{
+      editToken: string
+      artifact: Record<string, unknown>
+    }>(KAIRO_ORIGIN, 'access-token', '', {
       method: 'POST',
       idempotencyKey: 'intent-1',
       body: { content: '<p>x</p>', contentType: 'text/html', fileName: 'x.html' }
@@ -90,6 +128,7 @@ describe('artifact API wire contract', () => {
       contentType: 'text/html',
       fileName: 'x.html'
     })
+    expect(Object.keys(created.artifact).sort()).toEqual([...ARTIFACT_WIRE_KEYS].sort())
     expect(created.editToken).toBe('edit')
   })
 
