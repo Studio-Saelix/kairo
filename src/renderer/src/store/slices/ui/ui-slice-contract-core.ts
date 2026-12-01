@@ -105,7 +105,7 @@ export type NewWorkspaceDraft = {
   note: string
   attachments: string[]
   linkedWorkItem: {
-    provider?: 'github' | 'gitlab' | 'linear' | 'jira'
+    provider?: 'github' | 'gitlab' | 'linear' | 'jira' | 'miotsu'
     type: 'issue' | 'pr' | 'mr'
     number: number
     title: string
@@ -113,6 +113,12 @@ export type NewWorkspaceDraft = {
     linearIdentifier?: string
     linearBranchName?: string
     jiraIdentifier?: string
+    miotsuIdentifier?: string
+    miotsuIssueId?: string
+    miotsuInstallationId?: string
+    miotsuApiOrigin?: string
+    miotsuProjectId?: string
+    miotsuProjectRef?: string
     repoId?: string
   } | null
   /** Preserve where provider data came from, separately from the host chosen to run the workspace. */

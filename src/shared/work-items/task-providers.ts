@@ -1,6 +1,12 @@
-export type TaskProvider = 'github' | 'gitlab' | 'linear' | 'jira'
+export type TaskProvider = 'github' | 'gitlab' | 'linear' | 'jira' | 'miotsu'
 
-export const TASK_PROVIDERS: readonly TaskProvider[] = ['github', 'gitlab', 'linear', 'jira']
+export const TASK_PROVIDERS: readonly TaskProvider[] = [
+  'github',
+  'gitlab',
+  'linear',
+  'jira',
+  'miotsu'
+]
 
 const TASK_PROVIDER_SET = new Set<TaskProvider>(TASK_PROVIDERS)
 
@@ -52,6 +58,8 @@ export function normalizeVisibleTaskProviders(value: unknown): TaskProvider[] {
 export type TaskProviderAvailability = {
   gitlabInstalled: boolean
   linearConnected: boolean
+  /** Undefined on older hosts, which must hide Miotsu rather than claim it is available. */
+  miotsuConnected?: boolean
 }
 
 export function filterAvailableTaskProviders(
@@ -99,6 +107,9 @@ function isTaskProviderAvailable(
   // Disconnected Jira must remain visible as its own first-time setup entry point.
   if (provider === 'jira') {
     return true
+  }
+  if (provider === 'miotsu') {
+    return availability.miotsuConnected === true
   }
   return availability.linearConnected
 }

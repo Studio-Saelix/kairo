@@ -3,6 +3,8 @@ import { branchRefLabel } from '../git/refs/branch-ref-label'
 import type { WorkspaceLinkedItem as FolderWorkspaceLinkedTask } from '../worktree/types'
 import type { JiraIssue } from '../jira/jira-types'
 import type { LinearIssue } from '../linear/issue-types'
+import type { MiotsuConnectionIdentity, MiotsuIssue } from '../miotsu/miotsu-issue-types'
+import { normalizeMiotsuHttpsUrl } from '../miotsu/miotsu-browser-url'
 import {
   getLinkedWorkItemSuggestedName,
   getLinkedWorkItemWorkspaceName,
@@ -38,6 +40,15 @@ export type JiraWorkspaceSource = WorkspaceSourceLinkedItem & {
   type: 'issue'
 }
 
+export type MiotsuWorkspaceSource = WorkspaceSourceLinkedItem & {
+  provider: 'miotsu'
+  type: 'issue'
+  miotsuIssueId: string
+  miotsuInstallationId: string
+  miotsuApiOrigin: string
+  miotsuIdentifier: string
+}
+
 export type WorkspaceSourceItemLike = Omit<WorkspaceSourceLinkedItem, 'provider'> & {
   provider?: WorkspaceSourceProvider
 }
@@ -50,6 +61,7 @@ export type WorkspaceSourceSelectionKind =
   | 'branch'
   | 'linear'
   | 'jira'
+  | 'miotsu'
 
 export type WorkspaceSourceSelection = {
   kind: WorkspaceSourceSelectionKind
@@ -85,6 +97,9 @@ export function getWorkspaceSourceProvider(item: WorkspaceSourceItemLike): Works
   }
   if (item.linearIdentifier) {
     return 'linear'
+  }
+  if (item.miotsuIdentifier || item.miotsuIssueId) {
+    return 'miotsu'
   }
   if (item.jiraIdentifier || isJiraIssueUrl(item.url)) {
     return 'jira'
@@ -157,6 +172,31 @@ export function buildJiraWorkspaceSource(
   }
 }
 
+/** Only an HTTPS web URL without userinfo may enter workspace metadata. */
+export function miotsuIssueWebUrl(value: string | null): string | null {
+  return normalizeMiotsuHttpsUrl(value)
+}
+
+export function buildMiotsuWorkspaceSource(
+  issue: Pick<MiotsuIssue, 'id' | 'title' | 'identifier' | 'projectId' | 'projectRef' | 'webUrl'>,
+  connection: MiotsuConnectionIdentity
+): MiotsuWorkspaceSource {
+  return {
+    provider: 'miotsu',
+    type: 'issue',
+    // Why: Miotsu uses a string identifier; numeric issue metadata must stay empty.
+    number: 0,
+    title: issue.title,
+    url: miotsuIssueWebUrl(issue.webUrl) ?? '',
+    miotsuIdentifier: issue.identifier,
+    miotsuIssueId: issue.id,
+    miotsuInstallationId: connection.installationId,
+    miotsuApiOrigin: connection.apiOrigin,
+    miotsuProjectId: issue.projectId,
+    ...(issue.projectRef ? { miotsuProjectRef: issue.projectRef } : {})
+  }
+}
+
 export function shouldApplyWorkspaceSourceAutoName(args: {
   currentName: string
   lastAutoName: string
@@ -200,17 +240,22 @@ export function buildWorkspaceSourceSelection(args: {
       ? 'linear'
       : provider === 'jira'
         ? 'jira'
-        : provider === 'gitlab'
-          ? linkedWorkItem.type === 'mr'
-            ? 'gitlab-mr'
-            : 'gitlab-issue'
-          : linkedWorkItem.type === 'pr'
-            ? 'github-pr'
-            : 'github-issue'
+        : provider === 'miotsu'
+          ? 'miotsu'
+          : provider === 'gitlab'
+            ? linkedWorkItem.type === 'mr'
+              ? 'gitlab-mr'
+              : 'gitlab-issue'
+            : linkedWorkItem.type === 'pr'
+              ? 'github-pr'
+              : 'github-issue'
   return {
     kind,
     label:
-      provider === 'linear' || provider === 'jira' || linkedWorkItem.number === 0
+      provider === 'linear' ||
+      provider === 'jira' ||
+      provider === 'miotsu' ||
+      linkedWorkItem.number === 0
         ? linkedWorkItem.title
         : `#${linkedWorkItem.number} ${linkedWorkItem.title}`,
     url: linkedWorkItem.url
@@ -224,5 +269,5 @@ export function shouldPreserveWorkspaceSourceOnRepoChange(
     return false
   }
   const provider = getWorkspaceSourceProvider(item)
-  return provider === 'linear' || provider === 'jira'
+  return provider === 'linear' || provider === 'jira' || provider === 'miotsu'
 }
