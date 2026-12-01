@@ -790,6 +790,28 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
     expect(eventOf(rows[0]?.payload ?? {}).subject).toBe(`saelix/kairo@${SHA}`)
   })
 
+  it('delivers a ghost check_suite with the sha conversation', async () => {
+    await storeRule(rule({ event: 'ci_failed' }))
+    const response = await postFixture('check-suite-failure.json', {
+      transform: (payload) => ({ ...payload, sender: { id: 10137, login: 'ghost' } })
+    })
+    expect(response.status).toBe(204)
+    const rows = await deliveries()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.conversationKey).toBe(`github:saelix/kairo@${SHA}`)
+  })
+
+  it('still routes an event for a repo removed from the installation repository list', async () => {
+    await storeRule(rule())
+    await db.query(
+      'UPDATE github_installations SET repositories = $2::jsonb WHERE installation_id = $1',
+      [INSTALLATION_ID, JSON.stringify([])]
+    )
+    // Known gap: the ingest does not consult the repository list yet.
+    expect((await postFixture('pr-opened-owner.json')).status).toBe(204)
+    expect(await deliveries()).toHaveLength(1)
+  })
+
   it('drops a check for an installation it no longer knows', async () => {
     await storeRule(rule({ event: 'ci_failed' }))
     await db.query('DELETE FROM github_installations')
