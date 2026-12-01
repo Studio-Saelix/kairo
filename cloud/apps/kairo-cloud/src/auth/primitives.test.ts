@@ -8,6 +8,7 @@ import {
   ACCESS_AUDIENCE,
   JwtVerificationError,
   SESSION_PURPOSE,
+  SigningKeyError,
   loadSigningKeys,
   publicJwks,
   signJwt,
@@ -212,5 +213,23 @@ describe('JWTs and JWKS', () => {
     expect(() =>
       loadSigningKeys({ kid: 'bad', material: Buffer.alloc(40).toString('base64') }, undefined, now)
     ).toThrow(/PKCS8|EC P-256/)
+  })
+
+  it('refuses to sign once the current key passes not_after', async () => {
+    const retiring = loadSigningKeys(
+      { kid: 'current', material: p256(), notAfter: now + 1_000 },
+      undefined,
+      now
+    )
+    const options = {
+      audience: ACCESS_AUDIENCE,
+      purpose: SESSION_PURPOSE,
+      subject: 'account-1',
+      issuer: 'https://kairo.test',
+      expiresInSeconds: 900
+    }
+    await expect(signJwt(retiring, { ...options, now: now + 2_000 })).rejects.toBeInstanceOf(
+      SigningKeyError
+    )
   })
 })

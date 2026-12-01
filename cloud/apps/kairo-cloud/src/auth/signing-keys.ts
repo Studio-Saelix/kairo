@@ -130,7 +130,16 @@ export async function signJwt(
   keys: SigningKeys,
   options: SignOptions
 ): Promise<{ token: string; expiresAt: number; jti: string }> {
-  const issuedAt = Math.floor((options.now ?? Date.now()) / 1000)
+  const now = options.now ?? Date.now()
+  // A retired key is no longer published or accepted, so signing with it would mint a token that
+  // every verifier rejects. Fail loudly instead of waiting for the next restart check.
+  if (keys.current.notAfter !== undefined && keys.current.notAfter <= now) {
+    throw new SigningKeyError(
+      `current signing key ${keys.current.kid} is retired (not_after has passed); rotating a key ` +
+        'requires promoting a live current key and setting not_after only on the previous key'
+    )
+  }
+  const issuedAt = Math.floor(now / 1000)
   const expiresAt = issuedAt + options.expiresInSeconds
   const jti = randomUUID()
   const token = await new SignJWT({ ...options.extraClaims, purpose: options.purpose })
