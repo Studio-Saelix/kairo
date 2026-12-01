@@ -1,13 +1,16 @@
 import { net } from 'electron'
 import { parse } from 'yaml'
+import {
+  getKairoReleaseDownloadUrl,
+  KAIRO_RELEASES_DOWNLOAD_BASE
+} from '../../../shared/releases/kairo-releases'
 import { WINDOWS_ARM64_UPDATE_CHANNEL } from '../../../shared/updater/release-channel'
 import { isWindowsArm64 } from '../../windows-arm64'
 
-const RELEASES_DOWNLOAD_BASE = 'https://github.com/stablyai/orca/releases/download'
 export const FETCH_TIMEOUT_MS = 5000
 
 export function getReleaseDownloadUrl(tag: string): string {
-  return `${RELEASES_DOWNLOAD_BASE}/${encodeURIComponent(tag)}`
+  return getKairoReleaseDownloadUrl(tag)
 }
 
 function getPlatformManifestName(): string {
@@ -108,8 +111,7 @@ async function getReleaseAssetReadiness(tag: string, assetName: string): Promise
   const isRelativeAsset = !/^https?:\/\//i.test(assetName)
   const isGitHubReleaseAsset =
     process.platform === 'win32' &&
-    (isRelativeAsset ||
-      /^https:\/\/github\.com\/stablyai\/orca\/releases\/download\//i.test(assetName))
+    (isRelativeAsset || assetName.startsWith(`${KAIRO_RELEASES_DOWNLOAD_BASE}/`))
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, assetName.split('/').findLast(Boolean) ?? assetName)
     : assetName

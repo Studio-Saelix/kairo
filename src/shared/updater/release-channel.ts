@@ -1,4 +1,10 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
+import {
+  KAIRO_ADHOC_RELEASES_REPOSITORY,
+  KAIRO_DAILY_RELEASES_REPOSITORY,
+  KAIRO_HOURLY_RELEASES_REPOSITORY,
+  KAIRO_RELEASES_REPOSITORY
+} from '../releases/kairo-releases'
 
 export type ReleaseChannel = 'stable' | 'rc' | 'hourly' | 'daily' | 'adhoc'
 
@@ -19,10 +25,10 @@ export const RELEASE_CHANNEL_LABELS: Readonly<Record<ReleaseChannel, string>> = 
 }
 
 /** Keep dev tags out of the 10-entry main releases feed, where hourlies would evict stable/RC updates. */
-export const HOURLY_RELEASE_REPO = 'stablyai/orca-hourly'
-export const DAILY_RELEASE_REPO = 'stablyai/orca-daily'
-export const ADHOC_RELEASE_REPO = 'stablyai/orca-adhoc'
-export const MAIN_RELEASE_REPO = 'stablyai/orca'
+export const HOURLY_RELEASE_REPO = KAIRO_HOURLY_RELEASES_REPOSITORY
+export const DAILY_RELEASE_REPO = KAIRO_DAILY_RELEASES_REPOSITORY
+export const ADHOC_RELEASE_REPO = KAIRO_ADHOC_RELEASES_REPOSITORY
+export const MAIN_RELEASE_REPO = KAIRO_RELEASES_REPOSITORY
 
 /** The dev channels, each published to its own repo rather than the main one. */
 const DEDICATED_REPO_CHANNELS = ['hourly', 'daily', 'adhoc'] as const
