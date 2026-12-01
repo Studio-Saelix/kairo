@@ -14,6 +14,8 @@ import {
   MiotsuIssueSearch,
   MiotsuIssueTransition,
   MiotsuIssueUnlinkPullRequest,
+  MiotsuProjectGet,
+  MiotsuProjectList,
   MiotsuSelection,
   MiotsuStatus
 } from '../../../../../../shared/rpc-contract/miotsu/miotsu-params'
@@ -178,6 +180,7 @@ export const MIOTSU_METHODS = [
         ...(params.priority === undefined ? {} : { priority: params.priority }),
         ...(params.parentId === undefined ? {} : { parentId: params.parentId }),
         ...(params.labelIds === undefined ? {} : { labelIds: params.labelIds }),
+        ...(params.idempotencyKey === undefined ? {} : { idempotencyKey: params.idempotencyKey }),
         ...selectionOf(params)
       })
   }),
@@ -190,6 +193,7 @@ export const MIOTSU_METHODS = [
         issue: params.issue,
         body: params.body,
         ...(params.replyToId === undefined ? {} : { replyToId: params.replyToId }),
+        ...(params.idempotencyKey === undefined ? {} : { idempotencyKey: params.idempotencyKey }),
         ...selectionOf(params)
       })
   }),
@@ -228,6 +232,29 @@ export const MIOTSU_METHODS = [
       getMiotsuIssueWriteService().unlinkPullRequest({
         issue: params.issue,
         linkId: params.linkId,
+        ...selectionOf(params)
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.projects.list',
+    permission: 'workspace',
+    params: MiotsuProjectList,
+    handler: async (params) =>
+      getMiotsuIssueService().listProjects({
+        ...(params.limit === undefined ? {} : { limit: params.limit }),
+        ...(params.cursor === undefined ? {} : { cursor: params.cursor }),
+        ...(params.maxPages === undefined ? {} : { maxPages: params.maxPages }),
+        ...(params.maxItems === undefined ? {} : { maxItems: params.maxItems }),
+        ...selectionOf(params)
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.projects.get',
+    permission: 'workspace',
+    params: MiotsuProjectGet,
+    handler: async (params) =>
+      getMiotsuIssueService().getProject({
+        project: params.project,
         ...selectionOf(params)
       })
   })

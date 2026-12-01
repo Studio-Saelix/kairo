@@ -29,6 +29,10 @@ import {
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
+import { getSettingsFocusedExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
+import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
+import { findMiotsuTaskConnection } from './miotsu/miotsu-provider-availability'
 export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   const {
     settings,
@@ -39,7 +43,11 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     preflightStatus,
     jiraStatus,
     preflightStatusCurrent,
-    linearConnected
+    linearConnected,
+    miotsuConnections,
+    miotsuStatusChecked,
+    miotsuStatusContextKey,
+    checkMiotsuConnection
   } = model
   const eligibleRepos = useMemo(() => getTaskEligibleRepos(repos), [repos])
 
@@ -122,6 +130,25 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     selectedJiraSiteId && selectedJiraSiteId !== 'all'
       ? (jiraSites.find((site) => site.id === selectedJiraSiteId) ?? null)
       : null
+  const miotsuTarget = useMemo(
+    () => ipcOrRuntimeTargetForHostId(getSettingsFocusedExecutionHostId(settings)),
+    [settings]
+  )
+  const miotsuContextKey = miotsuTarget ? miotsuTargetKey(miotsuTarget) : null
+  const miotsuStatusCurrent =
+    miotsuTarget !== null && miotsuStatusChecked && miotsuStatusContextKey === miotsuContextKey
+  // The switcher needs a verified planning connection; a revoked token keeps the chip so the page
+  // can explain the state instead of vanishing, while a disconnected host hides it.
+  const miotsuConnection = useMemo(
+    () => (miotsuStatusCurrent ? findMiotsuTaskConnection(miotsuConnections) : null),
+    [miotsuConnections, miotsuStatusCurrent]
+  )
+  const miotsuConnected = miotsuConnection !== null
+  useEffect(() => {
+    if (miotsuTarget) {
+      void checkMiotsuConnection(miotsuTarget)
+    }
+  }, [checkMiotsuConnection, miotsuTarget])
   const preferredVisibleTaskProviders = useMemo(
     () => normalizeVisibleTaskProviders(settings?.visibleTaskProviders),
     [settings?.visibleTaskProviders]
@@ -133,13 +160,15 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
         preferredVisibleTaskProviders,
         {
           gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
-          linearConnected: linearConnected === true
+          linearConnected: linearConnected === true,
+          miotsuConnected
         },
         defaultTaskSource
       ),
     [
       defaultTaskSource,
       linearConnected,
+      miotsuConnected,
       preferredVisibleTaskProviders,
       preflightStatusCurrent,
       preflightStatus?.glab?.installed
@@ -203,6 +232,11 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     jiraSites: typeof jiraSites
     selectedJiraSiteId: typeof selectedJiraSiteId
     selectedJiraSite: typeof selectedJiraSite
+    miotsuTarget: typeof miotsuTarget
+    miotsuContextKey: typeof miotsuContextKey
+    miotsuStatusCurrent: typeof miotsuStatusCurrent
+    miotsuConnection: typeof miotsuConnection
+    miotsuConnected: typeof miotsuConnected
     preferredVisibleTaskProviders: typeof preferredVisibleTaskProviders
     defaultTaskSource: typeof defaultTaskSource
     visibleTaskProviders: typeof visibleTaskProviders
@@ -235,6 +269,11 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   nextModel.jiraSites = jiraSites
   nextModel.selectedJiraSiteId = selectedJiraSiteId
   nextModel.selectedJiraSite = selectedJiraSite
+  nextModel.miotsuTarget = miotsuTarget
+  nextModel.miotsuContextKey = miotsuContextKey
+  nextModel.miotsuStatusCurrent = miotsuStatusCurrent
+  nextModel.miotsuConnection = miotsuConnection
+  nextModel.miotsuConnected = miotsuConnected
   nextModel.preferredVisibleTaskProviders = preferredVisibleTaskProviders
   nextModel.defaultTaskSource = defaultTaskSource
   nextModel.visibleTaskProviders = visibleTaskProviders

@@ -133,6 +133,9 @@ export function toMiotsuConnectionStatus(
     webBaseUrl: connection.manifest.web.baseUrl,
     level: connection.level,
     scopes: connection.scopes,
+    capabilities: connection.manifest.capabilities.map(({ name, version }) => ({ name, version })),
+    planningProfilePresent:
+      connection.manifest.profiles?.some((profile) => profile.id === 'planning') ?? false,
     tokenPrefix: connection.tokenPrefix,
     expiresAt: connection.expiresAt,
     connectedAt: connection.connectedAt,

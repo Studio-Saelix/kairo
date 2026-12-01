@@ -14,6 +14,12 @@ const STATUS: MiotsuConnectionStatus = {
   webBaseUrl: 'https://miotsu.example.test',
   level: 4,
   scopes: ['project:read', 'issue:read'],
+  capabilities: [
+    { name: 'projects.read', version: 1 },
+    { name: 'issues.read', version: 1 },
+    { name: 'issues.list', version: 1 }
+  ],
+  planningProfilePresent: true,
   tokenPrefix: 'sct_0123…',
   expiresAt: '2026-09-01T00:00:00.000Z',
   connectedAt: '2026-06-01T12:00:00.000Z',

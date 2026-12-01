@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest'
+import type { MiotsuConnectionStatus } from '../../../../../shared/miotsu/miotsu-credential-types'
+import { findMiotsuTaskConnection } from './miotsu-provider-availability'
+
+const CONNECTION: MiotsuConnectionStatus = {
+  installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+  apiOrigin: 'https://miotsu.example.test',
+  account: 'work',
+  application: { id: 'miotsu', name: 'Miotsu' },
+  apiBaseUrl: 'https://miotsu.example.test/api/integrations/saelix-connect/v1',
+  webOrigin: 'https://miotsu.example.test',
+  webBaseUrl: 'https://miotsu.example.test',
+  level: 4,
+  scopes: ['project:read'],
+  capabilities: [],
+  planningProfilePresent: true,
+  tokenPrefix: null,
+  expiresAt: null,
+  connectedAt: '2026-12-01T00:00:00.000Z',
+  lastVerifiedAt: '2026-12-01T00:00:00.000Z',
+  credentialPresent: true
+}
+
+describe('Miotsu provider switcher availability', () => {
+  it('shows the provider for a verified connection that advertises planning', () => {
+    expect(findMiotsuTaskConnection([CONNECTION])).toBe(CONNECTION)
+  })
+
+  it('hides the provider when the manifest has no planning profile', () => {
+    expect(findMiotsuTaskConnection([{ ...CONNECTION, planningProfilePresent: false }])).toBeNull()
+  })
+
+  it('hides the provider when no connection was ever verified', () => {
+    expect(findMiotsuTaskConnection([{ ...CONNECTION, lastVerifiedAt: null }])).toBeNull()
+  })
+
+  it('keeps a revoked token visible so the page can explain it', () => {
+    expect(
+      findMiotsuTaskConnection([{ ...CONNECTION, credentialPresent: false }])?.credentialPresent
+    ).toBe(false)
+  })
+
+  it('disappears cleanly with no connections', () => {
+    expect(findMiotsuTaskConnection([])).toBeNull()
+  })
+})

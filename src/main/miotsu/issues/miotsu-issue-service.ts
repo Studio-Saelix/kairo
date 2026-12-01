@@ -3,7 +3,9 @@ import type {
   MiotsuIssueCommentsResult,
   MiotsuIssueContextResult,
   MiotsuIssueGetResult,
-  MiotsuIssueListResult
+  MiotsuIssueListResult,
+  MiotsuProjectGetResult,
+  MiotsuProjectListResult
 } from '../../../shared/miotsu/miotsu-issue-types'
 import type { MiotsuApiTransport } from '../credentials/miotsu-api-client'
 import type { MiotsuCredentialStore } from '../credentials/miotsu-credential-store'
@@ -13,11 +15,14 @@ import { openMiotsuIssueAccess } from './miotsu-issue-access'
 import {
   listMiotsuComments,
   listMiotsuIssues,
+  listMiotsuProjects,
   readMiotsuIssue,
+  readMiotsuProject,
   searchMiotsuIssues,
   type MiotsuCommentListOptions,
   type MiotsuIssueListOptions,
-  type MiotsuIssueSearchOptions
+  type MiotsuIssueSearchOptions,
+  type MiotsuProjectListOptions
 } from './miotsu-issue-reader'
 
 export type MiotsuIssueGetArgs = MiotsuSelectionArgs & Readonly<{ issue: string }>
@@ -32,6 +37,10 @@ export type MiotsuIssueCommentsArgs = MiotsuSelectionArgs &
 
 export type MiotsuIssueContextArgs = MiotsuSelectionArgs &
   Readonly<{ issue: string; project?: string }>
+
+export type MiotsuProjectListArgs = MiotsuSelectionArgs & MiotsuProjectListOptions
+
+export type MiotsuProjectGetArgs = MiotsuSelectionArgs & Readonly<{ project: string }>
 
 export type MiotsuIssueServiceOptions = Readonly<{
   store: MiotsuCredentialStore
@@ -104,6 +113,29 @@ export class MiotsuIssueService {
       args.project === undefined ? {} : { project: args.project }
     )
     return result.ok ? { ok: true, connection: resolved.connection, context: result.value } : result
+  }
+
+  async listProjects(args: MiotsuProjectListArgs): Promise<MiotsuProjectListResult> {
+    const resolved = await this.open(args)
+    if (!resolved.ok) {
+      return resolved
+    }
+    const result = await listMiotsuProjects(resolved.access, {
+      ...(args.limit === undefined ? {} : { limit: args.limit }),
+      ...(args.cursor === undefined ? {} : { cursor: args.cursor }),
+      ...(args.maxPages === undefined ? {} : { maxPages: args.maxPages }),
+      ...(args.maxItems === undefined ? {} : { maxItems: args.maxItems })
+    })
+    return result.ok ? { ok: true, connection: resolved.connection, page: result.value } : result
+  }
+
+  async getProject(args: MiotsuProjectGetArgs): Promise<MiotsuProjectGetResult> {
+    const resolved = await this.open(args)
+    if (!resolved.ok) {
+      return resolved
+    }
+    const result = await readMiotsuProject(resolved.access, args.project)
+    return result.ok ? { ok: true, connection: resolved.connection, project: result.value } : result
   }
 
   private open(args: MiotsuSelectionArgs) {

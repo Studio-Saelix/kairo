@@ -129,6 +129,15 @@ export type MiotsuIssueCommentsResult =
   | { ok: true; connection: MiotsuConnectionIdentity; page: MiotsuPage<MiotsuComment> }
   | { ok: false; error: MiotsuCredentialError }
 
+/** The project picker's page; each item is the catalog the filters and transition picker read. */
+export type MiotsuProjectListResult =
+  | { ok: true; connection: MiotsuConnectionIdentity; page: MiotsuPage<MiotsuProjectCatalog> }
+  | { ok: false; error: MiotsuCredentialError }
+
+export type MiotsuProjectGetResult =
+  | { ok: true; connection: MiotsuConnectionIdentity; project: MiotsuProjectCatalog }
+  | { ok: false; error: MiotsuCredentialError }
+
 export type MiotsuIssueContextResult =
   | { ok: true; connection: MiotsuConnectionIdentity; context: MiotsuAgentContext }
   | { ok: false; error: MiotsuCredentialError }

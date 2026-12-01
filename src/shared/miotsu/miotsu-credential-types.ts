@@ -71,6 +71,10 @@ export type MiotsuConnectionStatus = Readonly<{
   webBaseUrl: string
   level: MiotsuLevel
   scopes: readonly string[]
+  /** The capabilities the instance's manifest advertises; gating reads them, never infers them. */
+  capabilities: readonly Readonly<{ name: string; version: number }>[]
+  /** True when the manifest advertises the planning profile a task page needs. REQ-018. */
+  planningProfilePresent: boolean
   /** A short display prefix; never the token, and null when the token was too short to show. */
   tokenPrefix: string | null
   expiresAt: string | null

@@ -76,6 +76,12 @@ export function useTaskPageStoreBindings() {
   const searchJiraIssues = useAppStore((s) => s.searchJiraIssues)
   const listJiraIssues = useAppStore((s) => s.listJiraIssues)
   const checkJiraConnection = useAppStore((s) => s.checkJiraConnection)
+  const miotsuConnections = useAppStore((s) => s.miotsuConnections)
+  const miotsuStatusError = useAppStore((s) => s.miotsuStatusError)
+  const miotsuStatusChecked = useAppStore((s) => s.miotsuStatusChecked)
+  const miotsuStatusContextKey = useAppStore((s) => s.miotsuStatusContextKey)
+  const checkMiotsuConnection = useAppStore((s) => s.checkMiotsuConnection)
+  const verifyMiotsuConnection = useAppStore((s) => s.verifyMiotsuConnection)
   const providerRuntimeContextKey = getProviderRuntimeContextKey(settings)
   const providerRuntimeContextKeyRef = useRef(providerRuntimeContextKey)
   // Submit handlers must fence against the current provider context immediately.
@@ -150,6 +156,12 @@ export function useTaskPageStoreBindings() {
     searchJiraIssues,
     listJiraIssues,
     checkJiraConnection,
+    miotsuConnections,
+    miotsuStatusError,
+    miotsuStatusChecked,
+    miotsuStatusContextKey,
+    checkMiotsuConnection,
+    verifyMiotsuConnection,
     providerRuntimeContextKey,
     providerRuntimeContextKeyRef,
     linearStatusCurrent,
