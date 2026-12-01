@@ -7,7 +7,7 @@ import path from 'node:path'
 import { deriveUpdateSigningKey, signUpdateMessage } from './update-signing-key.mjs'
 
 const SIGNATURE_PREFIX = 'kairo-update-v1'
-const DEFAULT_KID = 'kairo-2026-01'
+const DEFAULT_KID = 'kairo-1'
 const KEYRING_PATH = path.join(
   import.meta.dirname,
   '../../../src/shared/updater/update-signing-keys.json'

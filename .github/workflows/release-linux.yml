@@ -20,7 +20,7 @@ permissions:
 env:
   KAIRO_CLOUD_CONFIGURED: '1'
   KAIRO_CLOUD_API_URL: https://kairo.saelix.com
-  KAIRO_UPDATE_KID: kairo-2026-01
+  KAIRO_UPDATE_KID: kairo-1
 
 jobs:
   build-linux:
