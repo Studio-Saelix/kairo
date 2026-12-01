@@ -2,9 +2,11 @@ import { createHmac, randomBytes, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { ConnectorDeliverySchema } from '@orca-cloud/connector-contract'
+import { enqueueDeliveryIn } from '../connector/connector-queue.js'
 import { latestVersion, loadMigrations, migrate } from '../db/migrate.js'
 import { createDatabase, type Database } from '../db/pool.js'
 import { createLogger, type Logger } from '../logger.js'
+import { runRetention } from '../maintenance/retention.js'
 import { createApp } from '../server.js'
 import {
   createGitHubWebhookRoutes,
@@ -21,6 +23,8 @@ const INSTALLATION_ID = '42'
 const REPO_ID = '9001'
 const PR_ID = 70001
 const SHA = 'a'.repeat(40)
+// Deterministic receipt time so occurredAt clamping and expiry do not depend on the wall clock.
+const TEST_NOW = Date.parse('2026-11-30T21:00:00Z')
 
 const FIXTURES = {
   'pr-opened-owner.json': { event: 'pull_request', kind: 'pr_opened' },
@@ -103,6 +107,7 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
   const buildApp = (
     overrides: {
       enqueue?: Parameters<typeof createGitHubWebhookRoutes>[0]['enqueue']
+      appBot?: Parameters<typeof createGitHubWebhookRoutes>[0]['appBot']
       counters?: WebhookCounters
     } = {}
   ): ReturnType<typeof createApp> =>
@@ -116,7 +121,9 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
         logger,
         secret: SECRET,
         ...(overrides.enqueue ? { enqueue: overrides.enqueue } : {}),
-        ...(overrides.counters ? { counters: overrides.counters } : {})
+        ...(overrides.appBot ? { appBot: overrides.appBot } : {}),
+        ...(overrides.counters ? { counters: overrides.counters } : {}),
+        now: () => TEST_NOW
       })
     })
 
@@ -601,6 +608,317 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
     const deleted = await db.query('SELECT count(*)::int AS count FROM github_installations')
     expect(Number(deleted.rows[0]?.count)).toBe(0)
     expect(await deliveries()).toHaveLength(0)
+    // Lifecycle deliveries are recorded for signed-content replay protection, even when unknown.
+    expect(await webhookRows()).toBe(6)
+  })
+
+  it('dedupes lifecycle bodies and never clears a suspension on created', async () => {
+    const created = {
+      action: 'created',
+      installation: {
+        id: 42,
+        account: { login: 'saelix-owner', type: 'User' },
+        repository_selection: 'selected'
+      },
+      repositories: [{ id: 9001, full_name: 'saelix/kairo' }]
+    }
+    expect((await postJson(created, { event: 'installation' })).status).toBe(204)
+    expect(
+      (await postJson({ action: 'suspend', installation: { id: 42 } }, { event: 'installation' }))
+        .status
+    ).toBe(204)
+
+    // A captured created replayed after the suspension must not resurrect the installation.
+    expect((await postJson(created, { event: 'installation' })).status).toBe(204)
+    let row = await db.query(
+      'SELECT suspended_at FROM github_installations WHERE installation_id = $1',
+      [INSTALLATION_ID]
+    )
+    expect(row.rows[0]?.suspended_at).not.toBeNull()
+
+    // Even a distinct created body leaves the suspension alone; only unsuspend clears it.
+    const recreated = {
+      ...created,
+      installation: { ...created.installation, repository_selection: 'all' }
+    }
+    expect((await postJson(recreated, { event: 'installation' })).status).toBe(204)
+    row = await db.query(
+      'SELECT suspended_at FROM github_installations WHERE installation_id = $1',
+      [INSTALLATION_ID]
+    )
+    expect(row.rows[0]?.suspended_at).not.toBeNull()
+
+    // The same signed body twice is one row.
+    expect((await postJson(recreated, { event: 'installation' })).status).toBe(204)
+    const rows = await db.query(
+      `SELECT count(*)::int AS count FROM webhook_deliveries
+        WHERE content_key LIKE 'installation.42:created:%'`
+    )
+    expect(Number(rows.rows[0]?.count)).toBe(2)
+  })
+
+  it('removes bindings once and a replayed deleted body cannot unlink a re-bound installation', async () => {
+    const deleted = {
+      action: 'deleted',
+      installation: { id: 42, account: { login: 'saelix-owner', type: 'User' } }
+    }
+    expect((await postJson(deleted, { event: 'installation' })).status).toBe(204)
+    expect(
+      Number(
+        (await db.query('SELECT count(*)::int AS count FROM github_installations')).rows[0]?.count
+      )
+    ).toBe(0)
+
+    // The same body twice changes nothing beyond the first apply.
+    expect((await postJson(deleted, { event: 'installation' })).status).toBe(204)
+    expect(
+      Number(
+        (await db.query('SELECT count(*)::int AS count FROM github_installations')).rows[0]?.count
+      )
+    ).toBe(0)
+
+    // Re-bind, then replay the captured deletion: the signed-content row stops the unlink.
+    await db.query(
+      `INSERT INTO github_installations
+         (installation_id, account_id, target_type, target_login, github_user_id,
+          repository_selection, repositories)
+       VALUES ($1, $2, 'User', 'saelix-owner', $3, 'selected', $4::jsonb)`,
+      [INSTALLATION_ID, accountId, OWNER_ID, JSON.stringify([{ fullName: 'saelix/kairo' }])]
+    )
+    expect((await postJson(deleted, { event: 'installation' })).status).toBe(204)
+    expect(
+      Number(
+        (await db.query('SELECT count(*)::int AS count FROM github_installations')).rows[0]?.count
+      )
+    ).toBe(1)
+    const rows = await db.query(
+      `SELECT count(*)::int AS count FROM webhook_deliveries
+        WHERE content_key LIKE 'installation.42:deleted:%'`
+    )
+    expect(Number(rows.rows[0]?.count)).toBe(1)
+  })
+
+  it('gates a rule on its own bot members, never a union across bots', async () => {
+    const twoBots = {
+      ...hello,
+      bots: [
+        {
+          ...hello.bots[0],
+          id: 'b-1',
+          sharedAppWorkspaces: [{ source: 'github', workspaceId: INSTALLATION_ID, members: [] }]
+        },
+        {
+          ...hello.bots[0],
+          id: 'b-2',
+          sharedAppWorkspaces: [
+            { source: 'github', workspaceId: INSTALLATION_ID, members: [MEMBER_ID] }
+          ]
+        }
+      ]
+    }
+    await db.query('UPDATE connector_hosts SET hello = $1::jsonb', [JSON.stringify(twoBots)])
+    const asMember = (payload: Record<string, unknown>): Record<string, unknown> => ({
+      ...payload,
+      sender: { id: Number(MEMBER_ID), login: 'saelix-member' }
+    })
+
+    await storeRule(rule({ botId: 'b-1' }))
+    expect(
+      (await postFixture('pr-opened-owner.json', { transform: asMember })).status
+    ).toBe(204)
+    expect(await deliveries()).toHaveLength(0)
+
+    await db.query('DELETE FROM host_triggers')
+    await db.query('DELETE FROM webhook_deliveries')
+    await storeRule(rule({ botId: 'b-2' }))
+    expect(
+      (await postFixture('pr-opened-owner.json', { transform: asMember })).status
+    ).toBe(204)
+    const rows = await deliveries()
+    expect(rows).toHaveLength(1)
+    expect(eventOf(rows[0]?.payload ?? {}).actorId).toBe(MEMBER_ID)
+  })
+
+  it('keys labeled deliveries by label so two labels on one sha both run', async () => {
+    await storeRule(rule({ event: 'labeled' }))
+    const label = (name: string) => (payload: Record<string, unknown>) => ({
+      ...payload,
+      label: { name }
+    })
+    expect((await postFixture('labeled.json', { transform: label('bug') })).status).toBe(204)
+    expect((await postFixture('labeled.json', { transform: label('p1') })).status).toBe(204)
+
+    const rows = await deliveries()
+    expect(rows).toHaveLength(2)
+    expect(rows.map((row) => eventOf(row.payload).label)).toEqual(['bug', 'p1'])
+    expect(rows.map((row) => eventOf(row.payload).key)).toEqual([
+      `70001:labeled:bug:${SHA}`,
+      `70001:labeled:p1:${SHA}`
+    ])
+
+    // Repeating one label on the same sha is the same signed content.
+    expect((await postFixture('labeled.json', { transform: label('bug') })).status).toBe(204)
+    expect(await deliveries()).toHaveLength(2)
+    expect(await webhookRows()).toBe(2)
+  })
+
+  it('delivers ci_failed from the ghost sender and follows the check PR', async () => {
+    await storeRule(rule({ event: 'ci_failed' }))
+    const ghost = (payload: Record<string, unknown>): Record<string, unknown> => ({
+      ...payload,
+      sender: { id: 10137, login: 'ghost' }
+    })
+    const withPr = (payload: Record<string, unknown>): Record<string, unknown> => {
+      const check = payload.check_run as Record<string, unknown>
+      return ghost({ ...payload, check_run: { ...check, pull_requests: [{ number: 7 }] } })
+    }
+    expect((await postFixture('check-run-failure.json', { transform: withPr })).status).toBe(204)
+    let rows = await deliveries()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.conversationKey).toBe('github:saelix/kairo#7')
+    expect(eventOf(rows[0]?.payload ?? {})).toMatchObject({
+      subject: 'saelix/kairo#7',
+      actorId: '10137'
+    })
+
+    await db.query('DELETE FROM deliveries')
+    await db.query('DELETE FROM webhook_deliveries')
+    expect((await postFixture('check-run-failure.json', { transform: ghost })).status).toBe(204)
+    rows = await deliveries()
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.conversationKey).toBe(`github:saelix/kairo@${SHA}`)
+    expect(eventOf(rows[0]?.payload ?? {}).subject).toBe(`saelix/kairo@${SHA}`)
+  })
+
+  it('drops a check for an installation it no longer knows', async () => {
+    await storeRule(rule({ event: 'ci_failed' }))
+    await db.query('DELETE FROM github_installations')
+    const response = await postFixture('check-run-failure.json', {
+      transform: (payload) => ({ ...payload, sender: { id: 10137, login: 'ghost' } })
+    })
+    expect(response.status).toBe(204)
+    expect(await deliveries()).toHaveLength(0)
     expect(await webhookRows()).toBe(0)
+  })
+
+  it('resolves the App bot id in the ingest path and answers 503 when it cannot', async () => {
+    await storeRule(rule())
+    await db.query('DELETE FROM github_app_settings')
+    let resolves = 0
+    const resolving = buildApp({
+      appBot: {
+        async resolve() {
+          resolves += 1
+          await db.query(
+            `INSERT INTO github_app_settings (singleton, app_bot_user_id) VALUES (true, 50001)`
+          )
+          return '50001'
+        }
+      }
+    })
+    expect(
+      (await postFixture('pr-opened-owner.json', { target: resolving })).status
+    ).toBe(204)
+    expect(resolves).toBe(1)
+    expect(await deliveries()).toHaveLength(1)
+    expect(await webhookRows()).toBe(1)
+
+    await db.query('DELETE FROM deliveries')
+    await db.query('DELETE FROM webhook_deliveries')
+    const failing = buildApp({ appBot: { resolve: async () => null } })
+    const response = await postFixture('pr-opened-owner.json', { target: failing })
+    expect(response.status).toBe(503)
+    expect(await deliveries()).toHaveLength(0)
+    expect(await webhookRows()).toBe(0)
+  })
+
+  it('skips a full host and still delivers to a healthy one', async () => {
+    await storeRule(rule({ id: 't-1' }), { machineId: 'm-a' })
+    await storeRule(rule({ id: 't-2' }), { machineId: 'm-a2' })
+    const oneFull = buildApp({
+      enqueue: async (tx, input) =>
+        input.machineId === 'm-a'
+          ? { kind: 'full', queued: 1_000, bytes: 1 }
+          : enqueueDeliveryIn(tx, input)
+    })
+    const response = await postFixture('pr-opened-owner.json', { target: oneFull })
+    expect(response.status).toBe(204)
+    const rows = await deliveries()
+    expect(rows.map((row) => row.machineId)).toEqual(['m-a2'])
+    const audit = await db.query(
+      `SELECT machine_id, detail FROM audit_events WHERE kind = 'github_trigger_skipped'`
+    )
+    expect(audit.rows[0]).toMatchObject({
+      machine_id: 'm-a',
+      detail: { reason: 'queue_full' }
+    })
+  })
+
+  it('answers 503 and rolls back when no host accepts the event', async () => {
+    await storeRule(rule({ id: 't-1' }), { machineId: 'm-a' })
+    await storeRule(rule({ id: 't-2' }), { machineId: 'm-a2' })
+    const allFull = buildApp({
+      enqueue: async () => ({ kind: 'full', queued: 1_000, bytes: 1 })
+    })
+    const response = await postFixture('pr-opened-owner.json', { target: allFull })
+    expect(response.status).toBe(503)
+    expect(await deliveries()).toHaveLength(0)
+    expect(await webhookRows()).toBe(0)
+  })
+
+  it('never marks a non-pr_opened event fromOwner', async () => {
+    await storeRule(rule({ event: 'review', fromOwner: true }))
+    expect((await postFixture('review-changes-requested.json')).status).toBe(204)
+    const rows = await deliveries()
+    expect(rows).toHaveLength(1)
+    expect(eventOf(rows[0]?.payload ?? {})).not.toHaveProperty('fromOwner')
+  })
+
+  it('audits a rejected webhook with aggregate fields only', async () => {
+    const response = await postFixture('pr-opened-owner.json', {
+      signature: `sha256=${'0'.repeat(64)}`
+    })
+    expect(response.status).toBe(401)
+    const audit = await db.query(
+      `SELECT detail FROM audit_events WHERE kind = 'github_webhook_rejected'`
+    )
+    expect(audit.rows).toHaveLength(1)
+    expect(audit.rows[0]?.detail).toEqual({ event: 'pull_request', reason: 'invalid_signature' })
+  })
+
+  it('refuses a chunked body over the cap', async () => {
+    const payload = JSON.parse(fixture('pr-opened-owner.json')) as Record<string, unknown>
+    const oversized = JSON.stringify({ ...payload, padding: 'x'.repeat(5 * 1024 * 1024) })
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(oversized))
+        controller.close()
+      }
+    })
+    const response = await app.request('/webhooks/github', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-github-event': 'pull_request',
+        'x-github-delivery': randomUUID(),
+        'x-hub-signature-256': sign(oversized),
+        'transfer-encoding': 'chunked'
+      },
+      body,
+      duplex: 'half'
+    } as RequestInit)
+    expect(response.status).toBe(413)
+    expect(await webhookRows()).toBe(0)
+  })
+
+  it('prunes webhook deliveries older than 30 days', async () => {
+    await db.query(
+      `INSERT INTO webhook_deliveries (provider, content_key, outcome, received_at)
+       VALUES ('github', 'old', 'ignored', now() - interval '31 days'),
+              ('github', 'fresh', 'ignored', now())`
+    )
+    const counts = await runRetention(db)
+    expect(counts.webhookDeliveries).toBe(1)
+    expect(await webhookRows()).toBe(1)
   })
 })
