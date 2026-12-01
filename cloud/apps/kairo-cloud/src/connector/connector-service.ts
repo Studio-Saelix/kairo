@@ -195,7 +195,7 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
 
   const auditRejection = async (c: Context, next: () => Promise<void>): Promise<void> => {
     await next()
-    if (c.res.status < 400) return
+    if (![400, 401, 403, 409, 413].includes(c.res.status)) return
     const { sub, mid } = identity(c)
     await safeAudit({
       accountId: sub,
