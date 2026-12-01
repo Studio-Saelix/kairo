@@ -1,5 +1,5 @@
-// Single source of truth for Kairo-owned release endpoints. The updater is dormant, but every
-// consumer must resolve here so a future flag flip can never install an upstream Orca binary.
+// Single source of truth for Kairo-owned release endpoints. The updater is release-only today, but
+// every consumer must resolve here so a flag flip can never install an upstream Orca binary.
 
 export const KAIRO_RELEASES_OWNER = 'Studio-Saelix'
 export const KAIRO_RELEASES_REPO = 'kairo'

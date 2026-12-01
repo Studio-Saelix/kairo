@@ -29,7 +29,12 @@ function readUpdaterSources(): UpdaterSource[] {
       const path = join(directory, entry.name)
       if (entry.isDirectory()) {
         visit(path)
-      } else if (entry.isFile() && path.endsWith('.ts')) {
+      } else if (
+        entry.isFile() &&
+        path.endsWith('.ts') &&
+        // Production only: test files legitimately name upstream hosts as negative fixtures.
+        !path.endsWith('.test.ts')
+      ) {
         sources.push({ path, text: readFileSync(path, 'utf8') })
       }
     }
@@ -60,7 +65,9 @@ describe('Kairo release endpoints', () => {
     )
   })
 
-  it('keeps upstream release coordinates out of the updater path', () => {
+  it('keeps upstream release coordinates out of production updater sources', () => {
+    // Test fixtures may reference the upstream repository to prove it is refused; production
+    // sources must never name it, so a copy-pasted upstream endpoint fails this guard.
     const sources = readUpdaterSources()
     expect(sources.length).toBeGreaterThan(0)
     for (const { path, text } of sources) {
