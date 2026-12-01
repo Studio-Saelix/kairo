@@ -11,8 +11,10 @@ import { ArtifactsPageSkeleton } from './ArtifactsPageSkeleton'
 import {
   ArtifactsPageAuthState,
   ArtifactsPageEmptyState,
-  ArtifactsPageErrorBanner
+  ArtifactsPageErrorBanner,
+  ArtifactsPageUnavailableState
 } from './ArtifactsPageStates'
+import { resolveArtifactsPageState } from './artifacts-page-state'
 import { useArtifactPagination } from './useArtifactPagination'
 import { useArtifactDeletion } from './use-artifact-deletion'
 
@@ -30,8 +32,6 @@ export default function ArtifactsPage(): React.JSX.Element {
   )
   const publishingBlocked = settings ? settings.artifactSharingEnabled !== true : false
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
-  const signedIn = authStatus?.state === 'connected'
-  const needsReconnect = authStatus?.state === 'reconnect-required'
   const {
     accountIdentity,
     artifacts,
@@ -40,11 +40,14 @@ export default function ArtifactsPage(): React.JSX.Element {
     loading,
     loadingMore,
     nextCursor,
+    serviceUnavailable,
     loadArtifacts,
     loadMoreArtifacts,
     removeArtifact,
     setError
   } = useArtifactPagination(authStatus, refreshAuth)
+  const pageState = resolveArtifactsPageState(authStatus, serviceUnavailable)
+  const signedIn = pageState.kind === 'signed-in'
   const { deletingSlugs, deleteArtifacts } = useArtifactDeletion({
     accountIdentity,
     refreshAuth,
@@ -126,14 +129,16 @@ export default function ArtifactsPage(): React.JSX.Element {
           ) : null
         }
       />
-      {!signedIn ? (
+      {pageState.kind === 'signed-out' ? (
         <>
           {errorNotice}
           <ArtifactsPageAuthState
-            needsReconnect={needsReconnect}
-            configured={authStatus?.configured === true}
+            needsReconnect={pageState.needsReconnect}
+            configured={pageState.configured}
           />
         </>
+      ) : pageState.kind === 'unavailable' ? (
+        <ArtifactsPageUnavailableState />
       ) : loading && artifacts.length === 0 ? (
         <>
           {errorNotice}
