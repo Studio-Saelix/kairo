@@ -46,6 +46,7 @@ const REQUIRED_TABLES = [
   'webhook_deliveries',
   'github_links',
   'github_installations',
+  'github_pending_links',
   'github_app_settings',
   'audit_events'
 ] as const
