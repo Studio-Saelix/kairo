@@ -1,7 +1,7 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { ORCA_HOSTED_CLOUD_CONFIGURED } from '../../shared/orca-cloud-policy'
+import { KAIRO_CLOUD_CONFIGURED, resolveKairoCloudApiUrl } from '../../shared/kairo-cloud-policy'
 
-const PRODUCTION_ARTIFACTS_API_URL = 'https://share.onorca.dev'
+const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '[::1]']
 
 function isPackaged(): boolean {
   try {
@@ -11,22 +11,23 @@ function isPackaged(): boolean {
   }
 }
 
+// The artifact API lives on the Kairo Cloud origin. A separate origin is only accepted for local
+// development, where it is loopback; an Orca or third-party host is always refused.
 export function resolveArtifactCloudApiUrl(
   override?: string,
   env: NodeJS.ProcessEnv = process.env,
   packaged = isPackaged()
 ): string {
-  const candidate = override?.trim() || env.ORCA_ARTIFACTS_API_URL?.trim()
-  const url = new URL(candidate || PRODUCTION_ARTIFACTS_API_URL)
-  const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)
-  const firstParty = ['onorca.dev', 'orca.dev'].some(
-    (domain) => url.hostname === domain || url.hostname.endsWith(`.${domain}`)
-  )
-  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback && !packaged)) {
+  const kairoOrigin = resolveKairoCloudApiUrl(env, packaged)
+  const candidate = override?.trim() || env.KAIRO_ARTIFACTS_API_URL?.trim()
+  const url = new URL(candidate || kairoOrigin)
+  const loopback = LOOPBACK_HOSTS.includes(url.hostname)
+  const devLoopback = loopback && !packaged
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && devLoopback)) {
     throw new Error('Artifact API URLs must use HTTPS; local development may use loopback HTTP.')
   }
-  if (!firstParty && !loopback) {
-    throw new Error('Artifact API URLs must use an onorca.dev, orca.dev, or loopback host.')
+  if (url.host !== new URL(kairoOrigin).host && !devLoopback) {
+    throw new Error('Artifact API URLs must use the Kairo Cloud origin; only loopback may differ.')
   }
   if (url.username || url.password || url.search || url.hash || url.pathname !== '/') {
     throw new Error('Artifact API URL must be an origin without credentials, paths, or parameters.')
@@ -38,5 +39,5 @@ export function allowsArtifactCloudAuthOverride(
   env: NodeJS.ProcessEnv = process.env,
   packaged = isPackaged()
 ): boolean {
-  return ORCA_HOSTED_CLOUD_CONFIGURED && env.NODE_ENV !== 'production' && !packaged
+  return KAIRO_CLOUD_CONFIGURED && env.NODE_ENV !== 'production' && !packaged
 }

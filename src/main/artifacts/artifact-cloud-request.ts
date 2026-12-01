@@ -7,9 +7,9 @@ import { OrcaCloudRequestError } from '../orca-profiles/cloud-auth/profile-cloud
 import { readArtifactRateLimitResponse } from './artifact-cloud-rate-limit'
 import type { ArtifactRateLimitReplay } from './artifact-cloud-auth-context'
 import {
-  ORCA_HOSTED_CLOUD_CONFIGURED,
-  ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
-} from '../../shared/orca-cloud-policy'
+  KAIRO_CLOUD_CONFIGURED,
+  KAIRO_CLOUD_UNAVAILABLE_MESSAGE
+} from '../../shared/kairo-cloud-policy'
 
 export type ArtifactWriteBody = {
   content: string
@@ -42,14 +42,14 @@ function sendArtifactRequest(
   path: string,
   options: ArtifactRequestOptions
 ): Promise<Response> {
-  if (!ORCA_HOSTED_CLOUD_CONFIGURED) {
-    return Promise.reject(new Error(ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE))
+  if (!KAIRO_CLOUD_CONFIGURED) {
+    return Promise.reject(new Error(KAIRO_CLOUD_UNAVAILABLE_MESSAGE))
   }
   return fetch(`${apiUrl}/v1/artifacts${path}`, {
     method: options.method ?? 'GET',
     headers: {
       authorization: `Bearer ${token}`,
-      ...(options.editToken ? { 'x-orca-edit-token': options.editToken } : {}),
+      ...(options.editToken ? { 'x-kairo-edit-token': options.editToken } : {}),
       ...(options.idempotencyKey ? { 'idempotency-key': options.idempotencyKey } : {}),
       ...(options.body ? { 'content-type': 'application/json' } : {})
     },

@@ -11,6 +11,9 @@ export const KAIRO_CLOUD_CLIENT_ID = 'orca-desktop'
 
 export const KAIRO_CLOUD_SCOPE = 'openid profile email offline_access'
 
+/** Shown when a Cloud surface is used by a build with no Kairo Cloud service behind it. */
+export const KAIRO_CLOUD_UNAVAILABLE_MESSAGE = 'Kairo Cloud is not configured in this build.'
+
 type KairoCloudBuild = {
   configured?: boolean
   apiUrl?: string

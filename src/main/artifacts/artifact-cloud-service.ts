@@ -28,9 +28,9 @@ import { ArtifactPublisher } from './artifact-publisher'
 import { OrcaCloudRequestError } from '../orca-profiles/cloud-auth/profile-cloud-client'
 import { isTeamFeatureBlocked } from '../orca-profiles/cloud-auth/active-team-capabilities'
 import {
-  ORCA_HOSTED_CLOUD_CONFIGURED,
-  ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
-} from '../../shared/orca-cloud-policy'
+  KAIRO_CLOUD_CONFIGURED,
+  KAIRO_CLOUD_UNAVAILABLE_MESSAGE
+} from '../../shared/kairo-cloud-policy'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
 
 import {
@@ -225,8 +225,8 @@ export class ArtifactCloudService {
     options: ArtifactCloudOptions,
     operation: (token: string, apiUrl: string, auth: ArtifactAuthContext) => Promise<T>
   ): Promise<ArtifactCloudOperation<T>> {
-    if (!ORCA_HOSTED_CLOUD_CONFIGURED) {
-      return { status: 'unconfigured', message: ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE }
+    if (!KAIRO_CLOUD_CONFIGURED) {
+      return { status: 'unconfigured', message: KAIRO_CLOUD_UNAVAILABLE_MESSAGE }
     }
     const apiUrl = resolveArtifactCloudApiUrl(options.apiUrl)
     const active = ensureActiveOrcaProfile(this.userDataPath)

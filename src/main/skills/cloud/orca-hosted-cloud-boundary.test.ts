@@ -5,6 +5,7 @@ import { skillCloudRequest } from './skill-cloud-request'
 import { uploadSkillPackageToSignedPolicy } from './skill-cloud-direct-upload'
 import { runSkillCloudOperation } from './skill-cloud-auth'
 import { ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE } from '../../../shared/orca-cloud-policy'
+import { KAIRO_CLOUD_UNAVAILABLE_MESSAGE } from '../../../shared/kairo-cloud-policy'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -14,7 +15,7 @@ describe('Orca-hosted sharing', () => {
     vi.stubGlobal('fetch', fetch)
 
     await expect(artifactRequest('https://share.onorca.dev', 'token', '/slug')).rejects.toThrow(
-      ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
+      KAIRO_CLOUD_UNAVAILABLE_MESSAGE
     )
     await expect(
       skillCloudRequest({
@@ -58,7 +59,7 @@ describe('Orca-hosted sharing', () => {
 
     await expect(service.list({})).resolves.toEqual({
       status: 'unconfigured',
-      message: ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
+      message: KAIRO_CLOUD_UNAVAILABLE_MESSAGE
     })
     expect(fetch).not.toHaveBeenCalled()
   })
