@@ -47,7 +47,8 @@ export function MiotsuIntegrationCard({
   const [revokeTarget, setRevokeTarget] = useState<MiotsuConnectionStatus | null>(null)
   const [revokeBusy, setRevokeBusy] = useState(false)
   const [revokeError, setRevokeError] = useState<MiotsuCredentialError | null>(null)
-  const connectedCount = card.kind === 'connected' ? card.connections.length : 0
+  const connectedCount =
+    card.kind === 'connected' || card.kind === 'keychain-unavailable' ? card.connections.length : 0
 
   useEffect(() => {
     if (checking) {
@@ -137,10 +138,37 @@ export function MiotsuIntegrationCard({
             <p className="min-w-0 text-xs leading-snug">
               {t(
                 'settings.integrations.miotsu.keychainUnavailable',
-                'Kairo cannot save a Miotsu token on this host: {{reason}} Install and unlock a system keychain, then try again.',
+                'Kairo cannot save a Miotsu token: {{reason}} Install and unlock a system keychain, then try again.',
                 { reason: card.reason }
               )}
             </p>
+          </div>
+        ) : null}
+
+        {card.kind === 'failed' ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-destructive"
+          >
+            <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+            <p className="min-w-0 flex-1 text-xs leading-snug">{card.error.message}</p>
+            <Button
+              variant="ghost-destructive"
+              size="sm"
+              onClick={() => void checkMiotsuConnection(hostTarget, true)}
+            >
+              {t('settings.integrations.miotsu.retry', 'Retry')}
+            </Button>
+          </div>
+        ) : null}
+
+        {statusError && card.kind !== 'failed' ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-destructive"
+          >
+            <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+            <p className="min-w-0 text-xs leading-snug">{statusError.message}</p>
           </div>
         ) : null}
 
@@ -156,10 +184,26 @@ export function MiotsuIntegrationCard({
 
         {card.kind === 'connected' || card.kind === 'keychain-unavailable' ? (
           <div className="space-y-2">
-            {card.connections.map(({ connection }) => (
+            {card.connections.map(({ connection, shortInstallationId, tokenLabel, canVerify }) => (
               <MiotsuConnectionRow
                 key={connectionKey(connection)}
                 connection={connection}
+                shortInstallationId={shortInstallationId}
+                tokenLabel={tokenLabel}
+                canVerify={canVerify}
+                verifyBlockedReason={
+                  canVerify
+                    ? null
+                    : card.kind === 'keychain-unavailable'
+                      ? t(
+                          'settings.integrations.miotsu.verifyKeychainUnavailable',
+                          'Kairo cannot read the token while the OS keychain is unavailable.'
+                        )
+                      : t(
+                          'settings.integrations.miotsu.verifyTokenMissing',
+                          'Kairo has no sealed token to verify. Reconnect or revoke this connection.'
+                        )
+                }
                 verifyEntry={verifyByConnection[connectionKey(connection)]}
                 onVerify={() => void verify(connection)}
                 onRevoke={() => setRevokeTarget(connection)}
@@ -169,11 +213,10 @@ export function MiotsuIntegrationCard({
         ) : !checking && card.kind === 'disconnected' ? (
           <>
             <p className="text-xs text-muted-foreground">
-              {card.reason ??
-                t(
-                  'settings.integrations.miotsu.emptyBody',
-                  'Add a scoped integration token from your Miotsu settings. Kairo stores it in the OS keychain, verifies it with a read-only request and never shows it again.'
-                )}
+              {t(
+                'settings.integrations.miotsu.emptyBody',
+                'Add a scoped integration token from your Miotsu settings. Kairo stores it in the OS keychain, verifies it with a read-only request and never shows it again.'
+              )}
             </p>
             <p className="text-[11px] text-muted-foreground/70">
               {t(

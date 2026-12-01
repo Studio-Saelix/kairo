@@ -40,8 +40,7 @@ export function MiotsuRevokeDialog({
           <DialogDescription>
             {t(
               'settings.integrations.miotsu.revokeDescription',
-              'Kairo calls DELETE /tokens/current on {{origin}}, then deletes the sealed local copy. The token stops working; the connection record stays if revocation fails.',
-              { origin: target?.apiOrigin ?? '' }
+              'Kairo asks Miotsu to revoke this token, then deletes the sealed local copy. If Miotsu does not confirm, the connection record stays and Kairo tells you to revoke manually.'
             )}
           </DialogDescription>
         </DialogHeader>

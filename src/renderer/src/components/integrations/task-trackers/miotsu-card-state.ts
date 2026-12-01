@@ -4,13 +4,14 @@ import type {
   MiotsuCredentialProtection
 } from '../../../../../shared/miotsu/miotsu-credential-types'
 
-export type MiotsuTokenState = 'connected' | 'revoked' | 'expired' | 'missing'
+export type MiotsuTokenState = 'connected' | 'rejected' | 'expired' | 'missing'
 
 export type MiotsuConnectionCard = Readonly<{
   connection: MiotsuConnectionStatus
-  state: MiotsuTokenState
   shortInstallationId: string
   tokenLabel: string
+  /** False when there is no readable sealed token, including an unavailable keychain. */
+  canVerify: boolean
 }>
 
 export type MiotsuCardState =
@@ -20,7 +21,8 @@ export type MiotsuCardState =
       reason: string
       connections: readonly MiotsuConnectionCard[]
     }
-  | { kind: 'disconnected'; reason: string | null }
+  | { kind: 'failed'; error: MiotsuCredentialError }
+  | { kind: 'disconnected' }
   | { kind: 'connected'; connections: readonly MiotsuConnectionCard[] }
 
 export function resolveMiotsuCardState(input: {
@@ -28,39 +30,47 @@ export function resolveMiotsuCardState(input: {
   connections: readonly MiotsuConnectionStatus[]
   protection: MiotsuCredentialProtection | null
   statusError?: MiotsuCredentialError | null
-  verifyError?: MiotsuCredentialError | null
-  now?: number
 }): MiotsuCardState {
   if (input.checking) {
     return { kind: 'checking' }
   }
+  const keychainUnavailable = input.protection?.kind === 'unavailable'
   const connections = input.connections.map((connection) => ({
     connection,
-    state: resolveMiotsuTokenState(connection, input.verifyError, input.now),
     shortInstallationId: shortMiotsuInstallationId(connection.installationId),
-    tokenLabel: connection.tokenPrefix ?? 'Not recorded'
+    tokenLabel: connection.tokenPrefix ?? 'Not recorded',
+    canVerify: !keychainUnavailable && connection.credentialPresent
   }))
   if (input.protection?.kind === 'unavailable') {
     return { kind: 'keychain-unavailable', reason: input.protection.reason, connections }
   }
+  if (input.statusError && connections.length === 0) {
+    return { kind: 'failed', error: input.statusError }
+  }
   if (connections.length === 0) {
-    return { kind: 'disconnected', reason: input.statusError?.message ?? null }
+    return { kind: 'disconnected' }
   }
   return { kind: 'connected', connections }
 }
 
 /**
  * A 401 cannot distinguish a revoked token from an expired one, so an explicit expiry settles it and
- * everything else is reported as revoked. The connection record survives either state. REQ-037.
+ * everything else is reported as rejected rather than claiming evidence Kairo does not have. A
+ * successful verify outranks a stale recorded expiry. REQ-037.
  */
 export function resolveMiotsuTokenState(
   connection: MiotsuConnectionStatus,
   error?: MiotsuCredentialError | null,
-  now: number = Date.now()
+  verified = false
 ): MiotsuTokenState {
-  const expired = connection.expiresAt !== null && Date.parse(connection.expiresAt) <= now
+  if (verified) {
+    return 'connected'
+  }
+  const reference = connection.lastVerifiedAt ?? connection.connectedAt
+  const expired =
+    connection.expiresAt !== null && Date.parse(connection.expiresAt) <= Date.parse(reference)
   if (error?.code === 'reauth_required') {
-    return expired ? 'expired' : 'revoked'
+    return expired ? 'expired' : 'rejected'
   }
   if (!connection.credentialPresent) {
     return 'missing'

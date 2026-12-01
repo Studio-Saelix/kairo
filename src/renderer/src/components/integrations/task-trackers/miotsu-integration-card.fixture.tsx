@@ -1,5 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { MiotsuConnectionStatus } from '../../../../../shared/miotsu/miotsu-credential-types'
+import { translate } from '@/i18n/i18n'
 import { MiotsuIntegrationCard } from './miotsu-integration-card'
 
 const CONNECTION: MiotsuConnectionStatus = {
@@ -39,11 +40,26 @@ export const keychainUnavailable = defineFixture({
   width: 760,
   store: {
     ...connectedStore,
-    miotsuConnections: [],
     miotsuCredentialProtection: {
       kind: 'unavailable',
       code: 'keychain_unavailable',
       reason: 'the OS keychain is unavailable on this host.'
+    }
+  },
+  render: () => <MiotsuIntegrationCard hostTarget={hostTarget} />
+})
+
+export const statusFailed = defineFixture({
+  width: 760,
+  store: {
+    ...connectedStore,
+    miotsuConnections: [],
+    miotsuStatusError: {
+      code: 'transport',
+      message: translate(
+        'settings.integrations.miotsu.statusTransportError',
+        'Kairo could not read Miotsu connections from this runtime.'
+      )
     }
   },
   render: () => <MiotsuIntegrationCard hostTarget={hostTarget} />

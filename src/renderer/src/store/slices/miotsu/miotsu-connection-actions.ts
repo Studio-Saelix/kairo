@@ -1,4 +1,5 @@
 import type { MiotsuConnectionStatus } from '../../../../../shared/miotsu/miotsu-credential-types'
+import { translate } from '@/i18n/i18n'
 import {
   miotsuConnect,
   miotsuRevoke,
@@ -53,7 +54,17 @@ export function createMiotsuConnectionActions(
         if (read !== statusRead) {
           return
         }
-        set({ miotsuStatusChecked: true, miotsuStatusContextKey: contextKey })
+        set({
+          miotsuStatusError: {
+            code: 'transport',
+            message: translate(
+              'settings.integrations.miotsu.statusTransportError',
+              'Kairo could not read Miotsu connections from this runtime.'
+            )
+          },
+          miotsuStatusChecked: true,
+          miotsuStatusContextKey: contextKey
+        })
       }
     },
 

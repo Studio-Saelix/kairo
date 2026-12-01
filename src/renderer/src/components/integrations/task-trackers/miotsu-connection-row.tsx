@@ -19,11 +19,19 @@ export type MiotsuVerifyEntry =
 
 export function MiotsuConnectionRow({
   connection,
+  shortInstallationId,
+  tokenLabel,
+  canVerify,
+  verifyBlockedReason,
   verifyEntry,
   onVerify,
   onRevoke
 }: {
   connection: MiotsuConnectionStatus
+  shortInstallationId: string
+  tokenLabel: string
+  canVerify: boolean
+  verifyBlockedReason: string | null
   verifyEntry: MiotsuVerifyEntry | undefined
   onVerify: () => void
   onRevoke: () => void
@@ -33,7 +41,8 @@ export function MiotsuConnectionRow({
   const rowClass = useIntegrationSubordinateRowClass('space-y-2')
   const state = resolveMiotsuTokenState(
     connection,
-    verifyEntry?.state === 'error' ? verifyEntry.error : null
+    verifyEntry?.state === 'error' ? verifyEntry.error : null,
+    verifyEntry?.state === 'ok'
   )
   const tokensUrl = buildMiotsuTokenSettingsUrl({
     webBaseUrl: connection.webBaseUrl,
@@ -56,7 +65,8 @@ export function MiotsuConnectionRow({
           variant="outline"
           size="sm"
           onClick={onVerify}
-          disabled={verifyEntry?.state === 'verifying'}
+          disabled={!canVerify || verifyEntry?.state === 'verifying'}
+          title={canVerify ? undefined : (verifyBlockedReason ?? undefined)}
         >
           {verifyEntry?.state === 'verifying' ? (
             <LoaderCircle className="size-3.5 animate-spin" />
@@ -74,9 +84,7 @@ export function MiotsuConnectionRow({
           {t('settings.integrations.miotsu.installation', 'Installation')}
         </dt>
         <dd className="truncate font-mono" title={connection.installationId}>
-          {connection.installationId.length <= 8
-            ? connection.installationId
-            : connection.installationId.slice(0, 8)}
+          {shortInstallationId}
         </dd>
         <dt className="text-muted-foreground">
           {t('settings.integrations.miotsu.apiOrigin', 'API origin')}
@@ -85,9 +93,7 @@ export function MiotsuConnectionRow({
         <dt className="text-muted-foreground">
           {t('settings.integrations.miotsu.tokenPrefix', 'Token')}
         </dt>
-        <dd className="truncate font-mono">
-          {connection.tokenPrefix ?? t('settings.integrations.miotsu.notRecorded', 'Not recorded')}
-        </dd>
+        <dd className="truncate font-mono">{tokenLabel}</dd>
         <dt className="text-muted-foreground">
           {t('settings.integrations.miotsu.scopes', 'Proven scopes')}
         </dt>
@@ -118,7 +124,7 @@ export function MiotsuConnectionRow({
         </dd>
       </dl>
 
-      {state === 'revoked' || state === 'expired' || state === 'missing' ? (
+      {state === 'rejected' || state === 'expired' || state === 'missing' ? (
         <p role="alert" className="text-xs text-destructive">
           {tokenStateMessage(state, t)}
         </p>
@@ -194,8 +200,8 @@ function TokenStateBadge({ state }: { state: MiotsuTokenState }): React.JSX.Elem
       ? t('settings.integrations.miotsu.stateConnected', 'Token active')
       : state === 'expired'
         ? t('settings.integrations.miotsu.stateExpired', 'Expired')
-        : state === 'revoked'
-          ? t('settings.integrations.miotsu.stateRevoked', 'Revoked')
+        : state === 'rejected'
+          ? t('settings.integrations.miotsu.stateRejected', 'Rejected')
           : t('settings.integrations.miotsu.stateMissing', 'Token missing')
   const tone =
     state === 'connected'
@@ -213,10 +219,10 @@ function tokenStateMessage(state: MiotsuTokenState, t: Translate): string {
       'This token expired. Create a new token in Miotsu, then connect again. Kairo kept the connection.'
     )
   }
-  if (state === 'revoked') {
+  if (state === 'rejected') {
     return t(
-      'settings.integrations.miotsu.revokedMessage',
-      'Miotsu rejected this token as revoked. Create a new token in Miotsu, then connect again. Kairo kept the connection.'
+      'settings.integrations.miotsu.rejectedMessage',
+      'Miotsu rejected this token (revoked or expired). Create a new token in Miotsu, then connect again. Kairo kept the connection.'
     )
   }
   return t(

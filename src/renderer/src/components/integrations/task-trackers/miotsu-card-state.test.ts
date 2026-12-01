@@ -5,7 +5,6 @@ import type {
 } from '../../../../../shared/miotsu/miotsu-credential-types'
 import { resolveMiotsuCardState, resolveMiotsuTokenState } from './miotsu-card-state'
 
-const NOW = Date.parse('2026-06-01T12:00:00.000Z')
 const CONNECTION: MiotsuConnectionStatus = {
   installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
   apiOrigin: 'https://miotsu.example.test',
@@ -29,60 +28,88 @@ describe('miotsu settings card state', () => {
     const state = resolveMiotsuCardState({
       checking: false,
       connections: [CONNECTION],
-      protection: { kind: 'os-keychain' },
-      now: NOW
+      protection: { kind: 'os-keychain' }
     })
     expect(state).toMatchObject({ kind: 'connected' })
     if (state.kind === 'connected') {
       expect(state.connections[0]).toMatchObject({
-        state: 'connected',
         shortInstallationId: '3f2504e0',
-        tokenLabel: 'sct_0123…'
+        tokenLabel: 'sct_0123…',
+        canVerify: true
       })
     }
   })
 
-  it('surfaces a keychain-unavailable host before any connection state', () => {
-    expect(
-      resolveMiotsuCardState({
-        checking: false,
-        connections: [CONNECTION],
-        protection: {
-          kind: 'unavailable',
-          code: 'keychain_unavailable',
-          reason: 'no OS keychain is available'
-        },
-        now: NOW
-      })
-    ).toMatchObject({ kind: 'keychain-unavailable', reason: 'no OS keychain is available' })
+  it('surfaces a keychain-unavailable host and disables verify for its saved connection', () => {
+    const state = resolveMiotsuCardState({
+      checking: false,
+      connections: [CONNECTION],
+      protection: {
+        kind: 'unavailable',
+        code: 'keychain_unavailable',
+        reason: 'no OS keychain is available'
+      }
+    })
+    expect(state).toMatchObject({
+      kind: 'keychain-unavailable',
+      reason: 'no OS keychain is available'
+    })
+    if (state.kind === 'keychain-unavailable') {
+      expect(state.connections).toHaveLength(1)
+      expect(state.connections[0].canVerify).toBe(false)
+    }
   })
 
-  it('reports a rejected token as revoked when it has not expired', () => {
-    expect(resolveMiotsuTokenState(CONNECTION, REAUTH, NOW)).toBe('revoked')
+  it('reports a rejected token without claiming it was revoked', () => {
+    expect(resolveMiotsuTokenState(CONNECTION, REAUTH)).toBe('rejected')
     expect(
       resolveMiotsuCardState({
         checking: false,
         connections: [CONNECTION],
-        protection: { kind: 'os-keychain' },
-        verifyError: REAUTH,
-        now: NOW
+        protection: { kind: 'os-keychain' }
       })
     ).toMatchObject({ kind: 'connected' })
   })
 
   it('reports a rejected token as expired when its recorded expiry passed', () => {
     expect(
-      resolveMiotsuTokenState({ ...CONNECTION, expiresAt: '2026-05-31T00:00:00.000Z' }, REAUTH, NOW)
+      resolveMiotsuTokenState({ ...CONNECTION, expiresAt: '2026-04-01T00:00:00.000Z' }, REAUTH)
     ).toBe('expired')
     expect(
-      resolveMiotsuTokenState({ ...CONNECTION, expiresAt: '2026-05-31T00:00:00.000Z' }, null, NOW)
+      resolveMiotsuTokenState({ ...CONNECTION, expiresAt: '2026-04-01T00:00:00.000Z' }, null)
     ).toBe('expired')
   })
 
+  it('keeps a successful verify connected even when the recorded expiry is stale', () => {
+    expect(
+      resolveMiotsuTokenState({ ...CONNECTION, expiresAt: '2026-04-01T00:00:00.000Z' }, null, true)
+    ).toBe('connected')
+  })
+
   it('reports a missing sealed credential separately from a rejected token', () => {
-    expect(resolveMiotsuTokenState({ ...CONNECTION, credentialPresent: false }, null, NOW)).toBe(
+    expect(resolveMiotsuTokenState({ ...CONNECTION, credentialPresent: false }, null)).toBe(
       'missing'
     )
+    const state = resolveMiotsuCardState({
+      checking: false,
+      connections: [{ ...CONNECTION, credentialPresent: false }],
+      protection: { kind: 'os-keychain' }
+    })
+    expect(state.kind === 'connected' && state.connections[0].canVerify).toBe(false)
+  })
+
+  it('reports a status read failure instead of the empty add-token state', () => {
+    expect(
+      resolveMiotsuCardState({
+        checking: false,
+        connections: [],
+        protection: { kind: 'os-keychain' },
+        statusError: { code: 'transport', message: 'Could not read Miotsu status.' }
+      })
+    ).toEqual({
+      kind: 'failed',
+      error: { code: 'transport', message: 'Could not read Miotsu status.' }
+    })
   })
 
   it('reports the disconnected card when no connection is saved', () => {
@@ -90,9 +117,8 @@ describe('miotsu settings card state', () => {
       resolveMiotsuCardState({
         checking: false,
         connections: [],
-        protection: { kind: 'os-keychain' },
-        now: NOW
+        protection: { kind: 'os-keychain' }
       })
-    ).toEqual({ kind: 'disconnected', reason: null })
+    ).toEqual({ kind: 'disconnected' })
   })
 })

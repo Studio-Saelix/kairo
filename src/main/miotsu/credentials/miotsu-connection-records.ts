@@ -83,6 +83,14 @@ export function parseStoredMiotsuConnection(value: unknown): MiotsuStoredConnect
   if (manifest === null) {
     return null
   }
+  const manifestWebOrigin = parseOrigin(manifest.web.baseUrl)
+  if (
+    manifestWebOrigin === null ||
+    manifestWebOrigin !== value.webOrigin ||
+    value.webOrigin !== value.manifestOrigin
+  ) {
+    return null
+  }
   return {
     version: 1,
     installationId: value.installationId,
@@ -121,7 +129,7 @@ export function toMiotsuConnectionStatus(
         : { version: connection.manifest.application.version })
     },
     apiBaseUrl: connection.apiBaseUrl,
-    webOrigin: connection.webOrigin,
+    webOrigin: new URL(connection.manifest.web.baseUrl).origin,
     webBaseUrl: connection.manifest.web.baseUrl,
     level: connection.level,
     scopes: connection.scopes,
