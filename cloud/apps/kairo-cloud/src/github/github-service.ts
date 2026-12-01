@@ -16,17 +16,16 @@ import { AUTH_PAGE_HEADERS, renderErrorPage } from '../identity/authorize-page.j
 import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
 import { createGitHubApi, type GitHubApi, type GitHubInstallation, type GitHubUser } from './github-api.js'
+import { createAppBotUserIdResolver } from './github-app-bot.js'
 import {
   claimTripByState,
   completeTrip,
   findTripForStart,
   insertPendingTrip,
-  loadAppBotUserId,
   loadLinks,
   redeemTrip,
   setDefaultBot,
   setTripState,
-  storeAppBotUserId,
   unlinkGitHub
 } from './github-store.js'
 
@@ -102,7 +101,14 @@ export function createGitHubHandlers(deps: GitHubServiceDeps): Readonly<{
   const api = deps.api ?? createGitHubApi(config, deps.fetch ?? fetch)
   const redirectUri = new URL(GITHUB_CALLBACK_PATH, publicBaseUrl).toString()
   const appSlug = config.appSlug ?? AppSlug
-  let appBotUserId: string | null | undefined
+  const appBot = createAppBotUserIdResolver({
+    db,
+    logger,
+    config,
+    api,
+    now,
+    ...(deps.fetch ? { fetch: deps.fetch } : {})
+  })
 
   const audit = async (event: {
     accountId: string | null
@@ -126,24 +132,7 @@ export function createGitHubHandlers(deps: GitHubServiceDeps): Readonly<{
   const notLinked = (c: GitHubContext): Response => c.json({ error: 'not_linked' }, 404)
   const unavailable = (c: GitHubContext): Response => c.json({ error: 'github_unavailable' }, 502)
 
-  const resolveAppBotUserId = async (): Promise<string | null> => {
-    if (appBotUserId !== undefined) return appBotUserId
-    const stored = await loadAppBotUserId(db)
-    if (stored) {
-      appBotUserId = stored
-      return stored
-    }
-    try {
-      const resolved = await api.getAppBotUserId(appSlug)
-      await storeAppBotUserId(db, resolved)
-      appBotUserId = resolved
-      return resolved
-    } catch (caught) {
-      appBotUserId = null
-      logger.warn('github app bot account unresolved', errorFields(caught))
-      return null
-    }
-  }
+  const resolveAppBotUserId = (): Promise<string | null> => appBot.resolve()
 
   const authorizeUrl = (state: string): string => {
     const url = new URL('/login/oauth/authorize', config.oauthBaseUrl)

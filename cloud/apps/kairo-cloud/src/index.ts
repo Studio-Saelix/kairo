@@ -10,6 +10,7 @@ import { createConnectorRoutes } from './connector/connector-service.js'
 import { createDeliveryNotifier } from './connector/connector-notifier.js'
 import { runConnectorMaintenance } from './connector/connector-queue.js'
 import { createGitHubWebhookRoutes } from './webhooks/github-webhook-service.js'
+import { createAppBotUserIdResolver } from './github/github-app-bot.js'
 import { createApp } from './server.js'
 
 function readVersion(): string {
@@ -92,7 +93,13 @@ maintenance.unref()
 const webhooks =
   config.github.webhookSecret === undefined
     ? undefined
-    : createGitHubWebhookRoutes({ db, logger, secret: config.github.webhookSecret })
+    : createGitHubWebhookRoutes({
+        db,
+        logger,
+        secret: config.github.webhookSecret,
+        // Resolve the App bot id in the ingest path so a fresh deployment does not drop events.
+        appBot: createAppBotUserIdResolver({ db, logger, config: config.github })
+      })
 const server = createAdaptorServer(
   createApp({
     version,

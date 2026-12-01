@@ -2,7 +2,9 @@ import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import type { Database } from '../db/pool.js'
 import type { enqueueDeliveryIn } from '../connector/connector-queue.js'
+import type { AppBotUserIdResolver } from '../github/github-app-bot.js'
 import { loadAppBotUserId } from '../github/github-store.js'
+import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
 import { verifyGitHubSignature } from './github-signature.js'
 import {
@@ -42,6 +44,8 @@ export type GitHubWebhookDeps = Readonly<{
   counters?: WebhookCounters
   // Injected so a failing queue can prove the rollback.
   enqueue?: typeof enqueueDeliveryIn
+  // The ingest path resolves the App bot id itself; absent means stored-id-only (tests, older wiring).
+  appBot?: AppBotUserIdResolver
   now?: () => number
 }>
 
@@ -49,10 +53,25 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
   const { db, logger, secret } = deps
   const counters = deps.counters ?? createWebhookCounters()
   const now = deps.now ?? (() => Date.now())
+  const appBot = deps.appBot ?? { resolve: () => loadAppBotUserId(db) }
   const router = new Hono()
 
-  const reject = (c: Context, reason: string, status: 401 | 413): Response => {
+  // Aggregate-safe rejection record: event and reason only, never the body, signature or address.
+  const auditRejection = async (c: Context, reason: string): Promise<void> => {
+    try {
+      await insertAuditEvent(db, {
+        accountId: null,
+        kind: 'github_webhook_rejected',
+        detail: { event: (c.req.header('x-github-event') ?? '').slice(0, 64), reason }
+      })
+    } catch (error) {
+      logger.warn('github webhook rejection audit failed', errorFields(error))
+    }
+  }
+
+  const reject = async (c: Context, reason: string, status: 401 | 413): Promise<Response> => {
     counters.hit(reason)
+    await auditRejection(c, reason)
     logger.info('github webhook rejected', {
       reason,
       count: counters.snapshot()[reason]
@@ -60,7 +79,7 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
     return c.json({ error: reason }, status)
   }
 
-  const tooLarge = (c: Context): Response => reject(c, 'payload_too_large', 413)
+  const tooLarge = (c: Context): Promise<Response> => reject(c, 'payload_too_large', 413)
 
   router.post(
     '/webhooks/github',
@@ -82,6 +101,7 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
         payload = JSON.parse(raw.toString('utf8'))
       } catch {
         counters.hit('invalid_payload')
+        await auditRejection(c, 'invalid_payload')
         return c.json({ error: 'invalid_payload' }, 400)
       }
 
@@ -97,13 +117,15 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
         const parsed = InstallationLifecycleSchema.safeParse(payload)
         if (!parsed.success) {
           counters.hit('invalid_payload')
+          await auditRejection(c, 'invalid_payload')
           return c.json({ error: 'invalid_payload' }, 400)
         }
-        const touched = await applyInstallationLifecycle(db, {
+        const outcome = await applyInstallationLifecycle(db, {
           event: githubEvent,
-          payload: parsed.data
+          payload: parsed.data,
+          deliveryId
         })
-        counters.hit(touched ? 'lifecycle' : 'lifecycle_unknown')
+        counters.hit(outcome === 'applied' ? 'lifecycle' : `lifecycle_${outcome}`)
         return c.body(null, 204)
       }
 
@@ -117,19 +139,21 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
       const installation = await resolveInstallation(db, event.installationId)
       if (installation.kind !== 'known') {
         counters.hit(`${installation.kind}_installation`)
+        await auditRejection(c, `${installation.kind}_installation`)
         return c.body(null, 204)
       }
 
-      const appBotUserId = await loadAppBotUserId(db)
+      const appBotUserId = await appBot.resolve()
       if (appBotUserId === null) {
-        // No App bot account means the matcher's self-trigger guard cannot be applied; matching
-        // would be unsafe, and GitHub retries cannot resolve it. Drop with a counter.
+        // Without the App's own id the matcher cannot tell the App's events from a person's; 503
+        // lets GitHub retry instead of acknowledging an event that is then lost.
         counters.hit('app_bot_unresolved')
-        logger.warn('github webhook dropped: App bot account unresolved', {
+        await auditRejection(c, 'app_bot_unresolved')
+        logger.warn('github webhook retry: App bot account unresolved', {
           event: event.githubEvent,
           installationId: event.installationId
         })
-        return c.body(null, 204)
+        return c.json({ error: 'retry' }, 503)
       }
 
       try {
