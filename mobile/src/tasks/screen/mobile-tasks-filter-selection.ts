@@ -1,5 +1,5 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
+import type { MobileTaskProvider } from '../mobile-task-providers'
 import type { JiraIssueFilter } from '../../../../src/shared/jira/jira-types'
 import { translate } from '../../i18n/mobile-i18n'
 import {
@@ -23,7 +23,10 @@ import type {
 } from '../mobile-tasks-view-state-types'
 
 // Restores the provider's last view and query so switching sources round-trips.
-export function selectMobileTasksProvider(model: ConnectionPresentationModel, next: TaskProvider) {
+export function selectMobileTasksProvider(
+  model: ConnectionPresentationModel,
+  next: MobileTaskProvider
+) {
   const {
     githubPreset,
     persistTaskSource,
