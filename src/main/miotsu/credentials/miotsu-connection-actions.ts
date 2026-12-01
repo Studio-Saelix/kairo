@@ -1,5 +1,4 @@
 import type {
-  MiotsuCredentialError,
   MiotsuDisconnectResult,
   MiotsuSelectionArgs,
   MiotsuStatusArgs,
@@ -18,10 +17,10 @@ import {
   MIOTSU_REVOKE_PATH,
   MIOTSU_VERIFY_PATH,
   normalizeMiotsuAccount,
-  normalizeSelectionOrigin,
   storeFailure,
   verificationOf
 } from './miotsu-connection-input'
+import { resolveMiotsuTarget } from './miotsu-connection-target'
 import { verifiedAccessFromProjectsPage } from './miotsu-verified-access'
 import type { MiotsuServiceContext } from './miotsu-service-context'
 
@@ -61,7 +60,7 @@ export async function disconnectMiotsu(
   context: MiotsuServiceContext,
   args: MiotsuSelectionArgs = {}
 ): Promise<MiotsuDisconnectResult> {
-  const target = await resolveTarget(context, args)
+  const target = await resolveMiotsuTarget(context, args)
   if (!target.ok) {
     return { ok: false, error: target.error, connectionKept: true, tokenDeleted: false }
   }
@@ -124,7 +123,7 @@ export async function verifyMiotsu(
   context: MiotsuServiceContext,
   args: MiotsuSelectionArgs = {}
 ): Promise<MiotsuVerifyResult> {
-  const target = await resolveTarget(context, args)
+  const target = await resolveMiotsuTarget(context, args)
   if (!target.ok) {
     return { ok: false, error: target.error }
   }
@@ -254,52 +253,4 @@ export async function verifyMiotsu(
     return { ok: false, error: storeFailure(error) }
   }
   return { ok: true, verification: verificationOf(updated) }
-}
-
-async function resolveTarget(
-  context: MiotsuServiceContext,
-  args: MiotsuSelectionArgs
-): Promise<
-  { ok: true; connection: MiotsuStoredConnection } | { ok: false; error: MiotsuCredentialError }
-> {
-  let account: string | undefined
-  let apiOrigin: string | undefined
-  try {
-    account = args.account === undefined ? undefined : normalizeMiotsuAccount(args.account)
-    apiOrigin = args.apiOrigin === undefined ? undefined : normalizeSelectionOrigin(args.apiOrigin)
-  } catch (error) {
-    return { ok: false, error: invalidRequest(error) }
-  }
-  let connections: MiotsuStoredConnection[]
-  try {
-    connections = await context.store.listConnections()
-  } catch (error) {
-    return { ok: false, error: storeFailure(error) }
-  }
-  const matches = connections.filter(
-    (connection) =>
-      (args.installationId === undefined || connection.installationId === args.installationId) &&
-      (apiOrigin === undefined || connection.apiOrigin === apiOrigin) &&
-      (account === undefined || connection.account === account)
-  )
-  if (matches.length === 1) {
-    return { ok: true, connection: matches[0] }
-  }
-  if (matches.length === 0) {
-    return {
-      ok: false,
-      error: {
-        code: 'connection_not_found',
-        message: 'Kairo has no saved Miotsu connection matching that selection.'
-      }
-    }
-  }
-  return {
-    ok: false,
-    error: {
-      code: 'ambiguous_connection',
-      message:
-        'More than one Miotsu connection matches. Name the installation, API origin or account.'
-    }
-  }
 }
