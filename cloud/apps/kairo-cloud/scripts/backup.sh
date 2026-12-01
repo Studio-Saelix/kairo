@@ -85,6 +85,25 @@ mv -- "$partial" "$target"
 chmod 600 -- "$target" "$target.sha256"
 printf 'backup: wrote %s (%s bytes)\n' "$target" "$(wc -c <"$target" | tr -d ' ')" >&2
 
+# Artifacts live as blobs on a volume; the database only holds their metadata, so a dump alone
+# would restore links to missing files. Archive them with the same stamp and the same recipient.
+artifacts_dir="${ARTIFACTS_DIR:-}"
+artifacts_name="kairo-$stamp.artifacts.tar.age"
+if [ -n "$artifacts_dir" ] && [ -d "$artifacts_dir" ]; then
+  artifacts_target="$backup_dir/$artifacts_name"
+  artifacts_partial="$artifacts_target.partial"
+  trap 'rm -f "$partial" "$artifacts_partial"' EXIT
+  tar -C "$artifacts_dir" -cf - . |
+    age --encrypt --recipient "$recipient" --output "$artifacts_partial"
+  mv -- "$artifacts_partial" "$artifacts_target"
+  (
+    cd -- "$backup_dir"
+    sha256sum -- "$artifacts_name" >"$artifacts_name.sha256"
+  )
+  chmod 600 -- "$artifacts_target" "$artifacts_target.sha256"
+  printf 'backup: wrote %s (%s bytes)\n' "$artifacts_target" "$(wc -c <"$artifacts_target" | tr -d ' ')" >&2
+fi
+
 shopt -s nullglob
 dumps=("$backup_dir"/kairo-*.dump.age)
 if [ "${#dumps[@]}" -eq 0 ]; then
@@ -114,6 +133,12 @@ done
 for file in "${sorted[@]}"; do
   if [ -z "${keep[$file]:-}" ]; then
     rm -f -- "$file" "$file.sha256"
+    # The artifacts archive for the same stamp goes with its dump.
+    stamp_of=${file##*/}
+    stamp_of=${stamp_of#kairo-}
+    stamp_of=${stamp_of%.dump.age}
+    rm -f -- "$backup_dir/kairo-$stamp_of.artifacts.tar.age" \
+      "$backup_dir/kairo-$stamp_of.artifacts.tar.age.sha256"
     printf 'backup: pruned %s\n' "${file##*/}" >&2
   fi
 done

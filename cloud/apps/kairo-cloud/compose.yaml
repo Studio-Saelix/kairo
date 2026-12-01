@@ -183,6 +183,7 @@ services:
       dockerfile: Dockerfile.backup
     restart: 'no'
     environment:
+      ARTIFACTS_DIR: /artifacts
       PGHOST: postgres
       PGPORT: '5432'
       # Read-only dump through the backup role; never the schema owner and never the app role.
@@ -193,6 +194,7 @@ services:
       BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?set BACKUP_AGE_RECIPIENT in .env}
       BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-30}
     volumes:
+      - artifacts:/artifacts:ro
       - ./backups:/backups
       - ./scripts:/scripts:ro
     entrypoint: ['/bin/bash']
