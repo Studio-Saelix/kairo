@@ -623,8 +623,6 @@ async function main() {
     .privateKey.export({ format: 'der', type: 'pkcs8' })
     .toString('base64')
   const encryptionKey = randomBytes(32).toString('base64')
-    .privateKey.export({ format: 'pem', type: 'pkcs8' })
-    .toString()
 
   const codeVerifier = randomBytes(32).toString('base64url')
   const codeChallenge = createHash('sha256').update(codeVerifier).digest('base64url')
