@@ -9,6 +9,7 @@ export type AccountRow = Readonly<{
   disabledAt: Date | null
   createdAt: Date
   lastLoginAt: Date | null
+  totpLastStep: number | null
 }>
 
 export type AuthCodeRow = Readonly<{
@@ -33,6 +34,7 @@ export type RefreshTokenRow = Readonly<{
   expiresAt: Date
   usedAt: Date | null
   successorId: string | null
+  graceReplayedAt: Date | null
   familyCreatedAt: Date
   familyRevokedAt: Date | null
 }>
@@ -59,27 +61,42 @@ function toAccount(row: Record<string, unknown>): AccountRow {
     totpSecret: Buffer.from(row.totp_secret as Buffer),
     disabledAt: asDateOrNull(row.disabled_at),
     createdAt: asDate(row.created_at),
-    lastLoginAt: asDateOrNull(row.last_login_at)
+    lastLoginAt: asDateOrNull(row.last_login_at),
+    totpLastStep: row.totp_last_step === null || row.totp_last_step === undefined ? null : Number(row.totp_last_step)
   }
 }
+
+const ACCOUNT_COLUMNS =
+  'id, email, display_name, password_hash, totp_secret, disabled_at, created_at, last_login_at, totp_last_step'
 
 export async function findAccountByEmail(
   db: Queryable,
   email: string
 ): Promise<AccountRow | null> {
-  const result = await db.query(
-    'SELECT id, email, display_name, password_hash, totp_secret, disabled_at, created_at, last_login_at FROM accounts WHERE email = $1',
-    [email]
-  )
+  const result = await db.query(`SELECT ${ACCOUNT_COLUMNS} FROM accounts WHERE email = $1`, [email])
   return result.rows[0] ? toAccount(result.rows[0]) : null
 }
 
 export async function findAccountById(db: Queryable, id: string): Promise<AccountRow | null> {
-  const result = await db.query(
-    'SELECT id, email, display_name, password_hash, totp_secret, disabled_at, created_at, last_login_at FROM accounts WHERE id = $1',
-    [id]
-  )
+  const result = await db.query(`SELECT ${ACCOUNT_COLUMNS} FROM accounts WHERE id = $1`, [id])
   return result.rows[0] ? toAccount(result.rows[0]) : null
+}
+
+// Serialises per-account key-count and first-bind decisions; refreshed on every connector mint.
+export async function lockAccount(tx: Queryable, id: string): Promise<boolean> {
+  const result = await tx.query('SELECT id FROM accounts WHERE id = $1 FOR UPDATE', [id])
+  return result.rows.length > 0
+}
+
+// True when `step` is newer than every step already accepted for the account.
+export async function advanceTotpStep(db: Queryable, accountId: string, step: number): Promise<boolean> {
+  const result = await db.query(
+    `UPDATE accounts SET totp_last_step = $2
+      WHERE id = $1 AND (totp_last_step IS NULL OR totp_last_step < $2)
+      RETURNING id`,
+    [accountId, step]
+  )
+  return result.rows.length > 0
 }
 
 export async function markAccountLogin(db: Queryable, id: string): Promise<void> {
@@ -234,7 +251,7 @@ export async function loadRefreshTokenForUpdate(
 ): Promise<RefreshTokenRow | null> {
   const result = await tx.query(
     `SELECT rt.id, rt.family_id, rt.token_ciphertext, rt.created_at, rt.expires_at, rt.used_at,
-            rt.successor_id, sf.account_id, sf.created_at AS family_created_at,
+            rt.successor_id, rt.grace_replayed_at, sf.account_id, sf.created_at AS family_created_at,
             sf.revoked_at AS family_revoked_at
        FROM refresh_tokens rt
        JOIN session_families sf ON sf.id = rt.family_id
@@ -251,7 +268,7 @@ export async function loadRefreshTokenById(
 ): Promise<RefreshTokenRow | null> {
   const result = await tx.query(
     `SELECT rt.id, rt.family_id, rt.token_ciphertext, rt.created_at, rt.expires_at, rt.used_at,
-            rt.successor_id, sf.account_id, sf.created_at AS family_created_at,
+            rt.successor_id, rt.grace_replayed_at, sf.account_id, sf.created_at AS family_created_at,
             sf.revoked_at AS family_revoked_at
        FROM refresh_tokens rt
        JOIN session_families sf ON sf.id = rt.family_id
@@ -272,6 +289,7 @@ function toRefreshRow(row: Record<string, unknown>): RefreshTokenRow {
     expiresAt: asDate(row.expires_at),
     usedAt: asDateOrNull(row.used_at),
     successorId: asStringOrNull(row.successor_id),
+    graceReplayedAt: asDateOrNull(row.grace_replayed_at),
     familyCreatedAt: asDate(row.family_created_at),
     familyRevokedAt: asDateOrNull(row.family_revoked_at)
   }
@@ -279,6 +297,10 @@ function toRefreshRow(row: Record<string, unknown>): RefreshTokenRow {
 
 export async function markRefreshUsed(tx: Queryable, id: string): Promise<void> {
   await tx.query('UPDATE refresh_tokens SET used_at = now() WHERE id = $1', [id])
+}
+
+export async function markGraceReplayed(tx: Queryable, id: string): Promise<void> {
+  await tx.query('UPDATE refresh_tokens SET grace_replayed_at = now() WHERE id = $1', [id])
 }
 
 export async function insertRefreshToken(
@@ -307,12 +329,26 @@ export async function touchSession(
   tx: Queryable,
   input: { familyId: string; accessJti: string; accessExpiresAt: Date }
 ): Promise<void> {
+  // Only a token at least as new as the current one may become current (never an older replay).
   await tx.query(
     `UPDATE sessions
         SET access_jti = $2, expires_at = $3, last_used_at = now()
-      WHERE family_id = $1`,
+      WHERE family_id = $1 AND (expires_at IS NULL OR expires_at <= $3)`,
     [input.familyId, input.accessJti, input.accessExpiresAt]
   )
+}
+
+export async function findSessionForFamily(
+  tx: Queryable,
+  familyId: string
+): Promise<{ userAgent: string | null; ip: string | null } | null> {
+  const result = await tx.query(
+    'SELECT user_agent, ip FROM sessions WHERE family_id = $1',
+    [familyId]
+  )
+  const row = result.rows[0]
+  if (!row) return null
+  return { userAgent: asStringOrNull(row.user_agent), ip: asStringOrNull(row.ip) }
 }
 
 export async function revokeFamily(tx: Queryable, familyId: string, reason: string): Promise<void> {
@@ -355,12 +391,12 @@ export async function findLiveRefreshForAccount(
 ): Promise<RefreshTokenRow | null> {
   const result = await db.query(
     `SELECT rt.id, rt.family_id, rt.token_ciphertext, rt.created_at, rt.expires_at, rt.used_at,
-            rt.successor_id, sf.account_id, sf.created_at AS family_created_at,
+            rt.successor_id, rt.grace_replayed_at, sf.account_id, sf.created_at AS family_created_at,
             sf.revoked_at AS family_revoked_at
        FROM refresh_tokens rt
        JOIN session_families sf ON sf.id = rt.family_id
       WHERE rt.token_hash = $1 AND sf.account_id = $2
-        AND sf.revoked_at IS NULL AND rt.expires_at > now()`,
+        AND sf.revoked_at IS NULL AND rt.used_at IS NULL AND rt.expires_at > now()`,
     [tokenHash, accountId]
   )
   return result.rows[0] ? toRefreshRow(result.rows[0]) : null
@@ -384,22 +420,26 @@ export async function lockMachine(
   }
 }
 
+// Returns null when another transaction created the row first; the caller re-reads it under lock.
 export async function insertMachine(
   tx: Queryable,
   accountId: string,
   machineId: string,
   metadata: { name?: string; platform?: string }
-): Promise<MachineRow> {
+): Promise<MachineRow | null> {
   const result = await tx.query(
     `INSERT INTO machines (account_id, machine_id, name, platform)
      VALUES ($1, $2, $3, $4)
+     ON CONFLICT (account_id, machine_id) DO NOTHING
      RETURNING id, machine_id, revoked_at`,
     [accountId, machineId, metadata.name ?? null, metadata.platform ?? null]
   )
+  const row = result.rows[0]
+  if (!row) return null
   return {
-    id: String(result.rows[0]?.id),
-    machineId: String(result.rows[0]?.machine_id),
-    revokedAt: asDateOrNull(result.rows[0]?.revoked_at)
+    id: String(row.id),
+    machineId: String(row.machine_id),
+    revokedAt: asDateOrNull(row.revoked_at)
   }
 }
 
@@ -460,6 +500,7 @@ export async function countLiveHostKeys(tx: Queryable, accountId: string): Promi
   return Number(result.rows[0]?.count ?? 0)
 }
 
+// A key that was revoked earlier may be re-bound; it must not collide with the kept row.
 export async function insertHostKey(
   tx: Queryable,
   input: { accountId: string; machineId: string; publicKey: string }
@@ -467,6 +508,8 @@ export async function insertHostKey(
   const result = await tx.query(
     `INSERT INTO host_keys (account_id, machine_id, public_key, last_used_at)
      VALUES ($1, $2, $3, now())
+     ON CONFLICT (account_id, machine_id, public_key)
+       DO UPDATE SET revoked_at = NULL, last_used_at = now()
      RETURNING id`,
     [input.accountId, input.machineId, input.publicKey]
   )

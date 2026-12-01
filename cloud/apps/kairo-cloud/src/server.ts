@@ -64,22 +64,9 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
 
   app.get('/readyz', async (c) => {
     const readiness = await checkReadiness(db, expectedMigration, logger)
-    if (readiness.ready) {
-      return c.json({
-        status: 'ready',
-        db: 'up',
-        migrations: { current: readiness.current, expected: expectedMigration }
-      })
-    }
-    return c.json(
-      {
-        status: 'not_ready',
-        db: readiness.db,
-        reason: readiness.reason,
-        migrations: { current: readiness.current ?? null, expected: expectedMigration }
-      },
-      503
-    )
+    // Unauthenticated callers learn only whether traffic should be routed here.
+    if (readiness.ready) return c.json({ ready: true, version })
+    return c.json({ ready: false, version }, 503)
   })
 
   if (deps.identity) app.route('/', deps.identity)
