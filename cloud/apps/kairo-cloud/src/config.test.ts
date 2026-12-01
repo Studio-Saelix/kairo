@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest'
+import { ConfigError, describeConfig, parseConfig } from './config.js'
+
+const SIGNING_KEY = Buffer.alloc(32, 7).toString('base64')
+const DB_PASSWORD = 's3cret-db-password'
+
+const valid = {
+  PUBLIC_BASE_URL: 'https://kairo.example.test',
+  DATABASE_URL: `postgres://kairo:${DB_PASSWORD}@db:5432/kairo`,
+  SESSION_SIGNING_KEY: SIGNING_KEY,
+  SESSION_SIGNING_KEY_ID: 'k1'
+}
+
+function problemsOf(env: Record<string, string | undefined>): readonly string[] {
+  try {
+    parseConfig(env)
+  } catch (error) {
+    if (error instanceof ConfigError) return error.problems
+    throw error
+  }
+  throw new Error('expected parseConfig to reject')
+}
+
+describe('parseConfig', () => {
+  it('lists every missing required variable at once', () => {
+    expect(problemsOf({})).toEqual([
+      'PUBLIC_BASE_URL: is required',
+      'DATABASE_URL: is required',
+      'SESSION_SIGNING_KEY: is required',
+      'SESSION_SIGNING_KEY_ID: is required'
+    ])
+  })
+
+  it('rejects invalid values without echoing them', () => {
+    const shortKey = Buffer.alloc(16, 9).toString('base64')
+    const badDatabaseUrl = `mysql://root:${DB_PASSWORD}@db/kairo`
+    let message = ''
+    try {
+      parseConfig({
+        ...valid,
+        PUBLIC_BASE_URL: 'http://kairo.example.test',
+        DATABASE_URL: badDatabaseUrl,
+        SESSION_SIGNING_KEY: shortKey,
+        GITHUB_WEBHOOK_SECRET: 'whsec-value',
+        GITHUB_APP_PRIVATE_KEY: 'not-a-pem-private-key-value'
+      })
+    } catch (error) {
+      message = error instanceof Error ? error.message : ''
+    }
+    expect(message).toContain('PUBLIC_BASE_URL: must use https')
+    expect(message).toContain('DATABASE_URL: must be a postgres:// or postgresql:// URL')
+    expect(message).toContain('SESSION_SIGNING_KEY: must decode to at least 32 bytes')
+    expect(message).toContain('GITHUB_APP_PRIVATE_KEY: must be PEM text')
+    for (const secret of [shortKey, DB_PASSWORD, 'not-a-pem-private-key-value', 'whsec-value']) {
+      expect(message).not.toContain(secret)
+    }
+  })
+
+  it('rejects a signing key that is not base64', () => {
+    expect(problemsOf({ ...valid, SESSION_SIGNING_KEY: '!'.repeat(64) })).toEqual([
+      'SESSION_SIGNING_KEY: must be standard base64'
+    ])
+  })
+
+  it('applies defaults and returns a frozen config', () => {
+    const config = parseConfig({ ...valid, LOG_LEVEL: '' })
+    expect(config.port).toBe(8080)
+    expect(config.logLevel).toBe('info')
+    expect(config.publicBaseUrl).toBe('https://kairo.example.test')
+    expect(Object.isFrozen(config) && Object.isFrozen(config.session)).toBe(true)
+  })
+
+  it('allows plain http only on loopback', () => {
+    expect(parseConfig({ ...valid, PUBLIC_BASE_URL: 'http://127.0.0.1:8080' }).publicBaseUrl).toBe(
+      'http://127.0.0.1:8080'
+    )
+  })
+
+  it('describes secrets by presence only', () => {
+    const described = JSON.stringify(describeConfig(parseConfig(valid)))
+    expect(described).not.toContain(SIGNING_KEY)
+    expect(described).not.toContain(DB_PASSWORD)
+    expect(described).toContain('"SESSION_SIGNING_KEY":"present"')
+    expect(described).toContain('"GITHUB_WEBHOOK_SECRET":"absent"')
+  })
+})
