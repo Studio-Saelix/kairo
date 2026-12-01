@@ -9,7 +9,13 @@ function appWith(db: Queryable, lines: string[] = []) {
 }
 
 const migratedTo = (version: number): Queryable => ({
-  query: async () => ({ rows: [{ version }] })
+  query: async (sql: string) =>
+    sql.includes('unnest') ? { rows: [] } : { rows: [{ version }] }
+})
+
+const missingTable = (name: string): Queryable => ({
+  query: async (sql: string) =>
+    sql.includes('unnest') ? { rows: [{ name }] } : { rows: [{ version: 1 }] }
 })
 
 const unreachable: Queryable = {
@@ -22,25 +28,46 @@ describe('health surface', () => {
   it('/healthz answers without touching the database', async () => {
     const response = await appWith(unreachable).request('/healthz')
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ status: 'ok', version: '1.2.3' })
+    expect(await response.json()).toEqual({ status: 'ok' })
   })
 
   it('/readyz is 503 when the database is down', async () => {
     const response = await appWith(unreachable).request('/readyz')
     expect(response.status).toBe(503)
-    expect(await response.json()).toEqual({ ready: false, version: '1.2.3' })
+    expect(await response.json()).toEqual({ ready: false })
   })
 
   it('/readyz is 503 until the database reaches the expected migration', async () => {
     const response = await appWith(migratedTo(0)).request('/readyz')
     expect(response.status).toBe(503)
-    expect(await response.json()).toEqual({ ready: false, version: '1.2.3' })
+    expect(await response.json()).toEqual({ ready: false })
+  })
+
+  it('/readyz logs the reason and both migration versions, but not in the response', async () => {
+    const lines: string[] = []
+    const response = await appWith(migratedTo(0), lines).request('/readyz')
+    expect(await response.text()).not.toContain('migrations_pending')
+    const entry = lines
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((line) => line.msg === 'readiness failed')
+    expect(entry).toMatchObject({ reason: 'migrations_pending', current: 0, expected: 1 })
+  })
+
+  it('/readyz is 503 and logs missing tables when the ledger matches', async () => {
+    const lines: string[] = []
+    const response = await appWith(missingTable('host_keys'), lines).request('/readyz')
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({ ready: false })
+    const entry = lines
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((line) => line.msg === 'readiness failed')
+    expect(entry).toMatchObject({ reason: 'schema_incomplete', missingTables: ['host_keys'] })
   })
 
   it('/readyz is 200 when the database matches the build', async () => {
     const response = await appWith(migratedTo(1)).request('/readyz')
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ ready: true, version: '1.2.3' })
+    expect(await response.json()).toEqual({ ready: true })
   })
 
   it('answers unknown routes, including /v1, with a not_found body', async () => {
