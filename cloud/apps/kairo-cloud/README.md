@@ -204,22 +204,38 @@ dependencies.
 
 ### Compose
 
-From this directory:
+`compose.yaml` is the production stack: Caddy on 80/443, the app and PostgreSQL unpublished,
+one-shot `migrate`, and an on-demand `backup` profile. `compose.dev.yaml` is the no-TLS development
+stack that publishes the app on `127.0.0.1:8080`.
 
 ```sh
 cp .env.example .env      # replace every placeholder; the service refuses to start otherwise
+
+# Production (Caddy needs a real hostname with DNS and ports 80/443)
 docker compose up -d --build
-docker compose ps         # migrate: exited (0); app and postgres: healthy
+docker compose ps         # migrate: exited (0); app, postgres and caddy: running/healthy
+
+# Development only
+docker compose -f compose.dev.yaml up -d --build
 ```
 
-Compose starts PostgreSQL, waits for it to be healthy, runs the one-shot `migrate` service, and
-starts `app` only when that succeeded. PostgreSQL publishes no port. The app is published on
-`127.0.0.1:8080` by default (`KAIRO_CLOUD_BIND`, `KAIRO_CLOUD_HOST_PORT`) for a reverse proxy on
-the same host. All images are multi-arch, so the file runs unchanged on ARM64.
+The production file starts PostgreSQL, waits for it to be healthy, runs `migrate` through
+`scripts/migrate-once.sh`, and starts `app` only when that exited 0. Caddy obtains the certificate
+for `KAIRO_CLOUD_HOST`; only it publishes ports. Every service has log rotation and a memory limit
+that fits a 4 GB VM.
 
-Upgrade: build or pull the new image, `docker compose up -d` (migrations run first), and keep the
-previous image tag for rollback. A rollback cannot undo an applied migration; an older image
-against a newer schema reports `database_ahead_of_build` on `/readyz`.
+Backup and restore are one-shot containers built from `Dockerfile.backup`:
+
+```sh
+docker compose --profile backup run --rm backup
+# Restore runs where the age identity is, not on the server; see cloud/docs/deployment.md.
+```
+
+Upgrade: pull or build the new image, `docker compose run --rm migrate`, then
+`docker compose up -d --no-deps app caddy`; keep the previous image tag for rollback. A rollback
+cannot undo an applied migration; an older image against a newer schema reports
+`database_ahead_of_build` on `/readyz`. The full runbook, including backups, the restore drill,
+firewall and troubleshooting, is [`cloud/docs/deployment.md`](../../docs/deployment.md).
 
 ## Operational invariants
 

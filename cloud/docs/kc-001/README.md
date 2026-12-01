@@ -13,7 +13,10 @@ review, not an approved design.
 | `architecture.md` | Decisions, topology, data model, delivery semantics, security, deployment, phases, owner gates |
 | `adr/` | One decision per file, with the alternatives and their cost |
 | `github-app-requirements.md` | Exact GitHub App registration sheet for the owner |
+| `deployment-evidence.md` | KC-H1 local and ARM64 deployment verification, with commands and outputs |
 | `discovery/` | Read-only audits (KC-A1…A5) that the architecture is built on |
+
+The deployment runbook lives at [`../deployment.md`](../deployment.md).
 
 Evidence baseline: `Studio-Saelix/kairo` `a18a39dd45d`, upstream
 `stablyai/orca` `8e3b3eb6363`, 2026-11-30.
