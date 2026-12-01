@@ -72,6 +72,18 @@ describe('Miotsu credential store', () => {
     })
   })
 
+  it('refuses a mock keychain as well as a missing one', async () => {
+    const { store } = await temporaryCredentialStore({
+      ...memorySecretStore(),
+      mockKeychain: () => true
+    })
+    const key = miotsuCredentialKey(TEST_INSTALLATION, TEST_MANIFEST_ORIGIN)
+
+    await expect(store.saveToken(key, testToken())).rejects.toMatchObject({
+      code: 'keychain_unavailable'
+    })
+  })
+
   it('writes connection metadata without ever writing the token', async () => {
     const { store, directory } = await temporaryCredentialStore()
     const key = miotsuCredentialKey(TEST_INSTALLATION, TEST_MANIFEST_ORIGIN, 'work')

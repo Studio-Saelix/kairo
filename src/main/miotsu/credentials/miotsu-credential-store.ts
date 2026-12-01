@@ -58,6 +58,9 @@ export class MiotsuCredentialStore {
       return 'this host has no credential store.'
     }
     const sealing = store.describeSealing?.()
+    if (store.mockKeychain?.() === true) {
+      return 'this host uses a mock keychain, not the OS keychain.'
+    }
     if (sealing?.kind === 'none') {
       return sealing.reason
     }
