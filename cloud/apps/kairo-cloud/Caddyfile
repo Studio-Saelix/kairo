@@ -22,6 +22,15 @@
 		reverse_proxy app:8080
 	}
 
+	# Artifact pages live on their own host. Never serve uploader HTML from the identity origin:
+	# the auth cookie is Path=/ there, so artifact script would run beside it.
+	@artifactPages {
+		path /a/*
+	}
+	handle @artifactPages {
+		respond `{"code":"artifact_not_found"}` 404
+	}
+
 	handle {
 		request_body {
 			max_size 6MB
@@ -44,6 +53,46 @@
 	# JSON access log, rotated at 50 MB and pruned after 14 days.
 	log {
 		output file /data/access.log {
+			roll_size 50MiB
+			roll_keep 14
+			roll_keep_for 336h
+		}
+		format json
+	}
+}
+
+# Public artifact origin. KAIRO_ARTIFACTS_PUBLIC_URL must be https:// plus exactly this hostname, and
+# it must differ from KAIRO_CLOUD_HOST. Only published pages exist here: no API, no cookies, no
+# sign-in. The app also refuses /a/* on the identity host and /v1/artifacts here, so both edges and a
+# tunnel deployment enforce the same separation.
+{$KAIRO_ARTIFACTS_HOST} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# 12 MB: one 11 MiB request plus proxy overhead, matching the app's own cap.
+	@pages {
+		method GET HEAD
+		path /a/*
+	}
+	handle @pages {
+		request_body {
+			max_size 12MB
+		}
+		reverse_proxy app:8080
+	}
+
+	# No handle_errors block here: the app's own 404/410 codes and bodies must reach the viewer.
+	handle {
+		respond `{"code":"artifact_not_found"}` 404
+	}
+
+	log {
+		output file /data/artifacts-access.log {
 			roll_size 50MiB
 			roll_keep 14
 			roll_keep_for 336h

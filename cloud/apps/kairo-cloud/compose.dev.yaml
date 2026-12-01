@@ -28,6 +28,10 @@ x-app-env: &app-env
   DATABASE_URL: postgres://kairo_app:${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
   PORT: '8080'
   PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in .env}
+  # A different host (not just a different path) keeps uploader HTML off the identity origin. On
+  # 127.0.0.1 both names are loopback but the app compares the Host header, so use localhost here.
+  KAIRO_ARTIFACTS_PUBLIC_URL: ${KAIRO_ARTIFACTS_PUBLIC_URL:-http://localhost:${KAIRO_CLOUD_HOST_PORT:-8080}}
+  ARTIFACTS_DIR: /var/lib/kairo/artifacts
   LOG_LEVEL: ${LOG_LEVEL:-info}
   SHUTDOWN_TIMEOUT_MS: ${SHUTDOWN_TIMEOUT_MS:-75000}
   SESSION_SIGNING_KEY: ${SESSION_SIGNING_KEY:?set SESSION_SIGNING_KEY in .env}
@@ -90,6 +94,8 @@ services:
   app:
     <<: *app
     environment: *app-env
+    volumes:
+      - artifacts:/var/lib/kairo/artifacts
     ports:
       - '${KAIRO_CLOUD_BIND:-127.0.0.1}:${KAIRO_CLOUD_HOST_PORT:-8080}:8080'
     depends_on:
@@ -103,3 +109,4 @@ services:
 
 volumes:
   pgdata:
+  artifacts:
