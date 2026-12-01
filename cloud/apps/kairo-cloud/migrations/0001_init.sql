@@ -42,8 +42,10 @@ CREATE TABLE auth_codes (
   -- SHA-256 of the code handed to the browser.
   code_hash bytea PRIMARY KEY CHECK (octet_length(code_hash) = 32),
   account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
-  -- The desktop's per-install id; not a foreign key because the machine row is created at token mint.
-  machine_id text NOT NULL CHECK (machine_id <> ''),
+  -- The desktop's per-install id, when the request carried one. Authorize does not (only the
+  -- paired-host sign-in does), and the machine row is created later at connector-token mint, so
+  -- this is nullable and deliberately not a foreign key.
+  machine_id text CHECK (machine_id IS NULL OR machine_id <> ''),
   -- S256 PKCE challenge; the verifier must hash to it at redemption.
   code_challenge text NOT NULL,
   redirect_uri text NOT NULL,
@@ -145,17 +147,22 @@ CREATE INDEX deliveries_open_expiry_idx ON deliveries (expires_at)
 -- Retention pruning of settled rows.
 CREATE INDEX deliveries_settled_idx ON deliveries (settled_at) WHERE settled_at IS NOT NULL;
 
--- Webhook replay protection: a repeated (provider, delivery id) is acknowledged and ignored.
+-- Webhook replay protection. The key is derived from SIGNED payload content
+-- (`<object>.id:<action>:<sha or review id>`), never from the unsigned delivery header: a captured
+-- body replayed under a fresh GUID must still collapse onto the same row (architecture.md §8).
 CREATE TABLE webhook_deliveries (
   provider text NOT NULL,
-  delivery_id text NOT NULL,
+  -- Signed-content key. The provider's delivery id is audit metadata only.
+  content_key text NOT NULL,
+  delivery_id text,
   -- NULL when the delivery could not be resolved to an account (unknown installation).
   account_id uuid REFERENCES accounts (id) ON DELETE SET NULL,
   received_at timestamptz NOT NULL DEFAULT now(),
   outcome text NOT NULL,
-  PRIMARY KEY (provider, delivery_id)
+  PRIMARY KEY (provider, content_key)
 );
 CREATE INDEX webhook_deliveries_received_idx ON webhook_deliveries (received_at);
+CREATE INDEX webhook_deliveries_delivery_id_idx ON webhook_deliveries (provider, delivery_id);
 
 -- A GitHub user identity linked to an account through the App's user authorization. GitHub user
 -- tokens are deliberately absent: the connect trip discards them once the id and login are known
