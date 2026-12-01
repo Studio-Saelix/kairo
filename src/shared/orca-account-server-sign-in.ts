@@ -1,5 +1,6 @@
 import type { HostAccountSignInPhase } from './agent-accounts/host-account-sign-in-types'
 import type { OrcaCloudOrgSummary } from './orca-profiles/orca-profiles'
+import { resolveKairoCloudApiUrl } from './kairo-cloud-policy'
 
 /** Where the host saves its sign-in; sign-in is refused unless it is sealed. */
 export type OrcaAccountStorage =
@@ -63,10 +64,20 @@ export type OrcaAccountApprovalPrompt = {
 // parser. The computer always sends the normalized link, so its text starts with the origin and `/`.
 // Keep in step with PRODUCTION_API_BASE_URL in profile-cloud-auth-config.ts if the sign-in host moves.
 const ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES: readonly string[] = ['https://login.onorca.dev/']
+// Kairo Cloud's own sign-in page lives on its compiled API origin, never an Orca host.
+const KAIRO_CLOUD_SIGN_IN_PAGE_PREFIX = `${resolveKairoCloudApiUrl({ NODE_ENV: 'production' }, true)}/`
+
+/** Whether `url` is an https page of Kairo Cloud's own sign-in site. */
+export function isKairoCloudSignInPage(url: string): boolean {
+  return url.startsWith(KAIRO_CLOUD_SIGN_IN_PAGE_PREFIX)
+}
 
 /** Whether `url` is an https page of Orca Cloud's own sign-in site. */
 export function isOrcaCloudSignInPage(url: string): boolean {
-  return ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
+  return (
+    isKairoCloudSignInPage(url) ||
+    ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
+  )
 }
 
 export type OrcaAccountSignInPrompt = OrcaAccountAuthorizeRequest | OrcaAccountApprovalPrompt
