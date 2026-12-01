@@ -8,6 +8,12 @@ import {
   ORCA_HOSTED_CLOUD_CONFIGURED,
   ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
 } from '../../../shared/orca-cloud-policy'
+import {
+  KAIRO_CLOUD_CLIENT_ID,
+  KAIRO_CLOUD_CONFIGURED,
+  KAIRO_CLOUD_SCOPE,
+  resolveKairoCloudApiUrl
+} from '../../../shared/kairo-cloud-policy'
 
 export type OrcaCloudAuthConfig = {
   apiBaseUrl: string
@@ -40,10 +46,34 @@ function endpoint(baseUrl: string, path: string): string {
   return new URL(path, `${baseUrl}/`).toString()
 }
 
+function kairoCloudAuthConfig(apiBaseUrl: string): OrcaCloudAuthConfig {
+  return {
+    apiBaseUrl,
+    authorizeEndpoint: endpoint(apiBaseUrl, '/v1/desktop/auth/authorize'),
+    sessionEndpoint: endpoint(apiBaseUrl, '/v1/desktop/auth/session'),
+    refreshEndpoint: endpoint(apiBaseUrl, '/v1/desktop/auth/refresh'),
+    capabilitiesEndpoint: endpoint(apiBaseUrl, '/v1/desktop/auth/capabilities'),
+    profileEndpoint: endpoint(apiBaseUrl, '/v1/desktop/auth/profile'),
+    orgEndpoint: endpoint(apiBaseUrl, '/v1/desktop/auth/org'),
+    logoutEndpoint: endpoint(apiBaseUrl, '/v1/desktop/auth/logout'),
+    relayTokenEndpoint: endpoint(apiBaseUrl, '/v1/desktop/auth/relay-token'),
+    connectorTokenEndpoint: endpoint(apiBaseUrl, '/v1/desktop/auth/connector-token'),
+    relayDirectorUrl: new URL(apiBaseUrl).origin,
+    clientId: KAIRO_CLOUD_CLIENT_ID,
+    scope: KAIRO_CLOUD_SCOPE
+  }
+}
+
 export function getOrcaCloudAuthConfig(
   env: NodeJS.ProcessEnv = process.env,
   packaged: boolean = isPackagedOrcaBuild()
 ): { configured: true; config: OrcaCloudAuthConfig } | { configured: false; setupMessage: string } {
+  if (KAIRO_CLOUD_CONFIGURED) {
+    return {
+      configured: true,
+      config: kairoCloudAuthConfig(resolveKairoCloudApiUrl(env, packaged))
+    }
+  }
   if (!ORCA_HOSTED_CLOUD_CONFIGURED) {
     return { configured: false, setupMessage: ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE }
   }
