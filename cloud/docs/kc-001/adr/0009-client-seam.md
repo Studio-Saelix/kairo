@@ -14,12 +14,13 @@ Add a separate, explicit policy for **our** cloud:
 
 - `src/shared/kairo-cloud-policy.ts` exports `KAIRO_CLOUD_CONFIGURED` (build-time) and resolves `KAIRO_CLOUD_API_URL` / `KAIRO_CLOUD_CONNECTOR_URL` (https only, honoured in packaged builds).
 - `getOrcaCloudAuthConfig()` consults `KAIRO_CLOUD_CONFIGURED` and the Kairo endpoints.
-- `ORCA_HOSTED_CLOUD_CONFIGURED` stays `false`, and keeps gating telemetry, diagnostics, feedback, artifact/skill sharing, plugin stats, nudges, crash upload and the updater.
-- `resolveConnectorOrigin()` prefers the Kairo connector URL.
+- `ORCA_HOSTED_CLOUD_CONFIGURED` stays `false`, and keeps gating exactly what reads it today: artifacts, skills (three modules), relay, push and team policy. Telemetry, diagnostics, feedback and the updater have their **own** compile-time flags and do not read this constant — an earlier draft of this ADR claimed otherwise.
+- `resolveConnectorOrigin()` prefers the Kairo connector URL; it must be wired, because it reads only `ORCA_CONNECTOR_URL` today.
+- `isOrcaCloudSignInPage()` must accept our origin, or phone/paired-host sign-in refuses it.
 
 ## Consequences
 
 - "No Orca-operated service in the path" is preserved literally: the Orca policy is still false.
-- Exactly one policy file plus two call sites change; the protocol path is untouched.
+- One policy file plus three call sites change (`getOrcaCloudAuthConfig`, `resolveConnectorOrigin`, and the sign-in page allowlist); the protocol path is untouched.
 - Self-hosters can point a release build at their own instance without rebuilding, because the URL override is env-based and https-only.
 - The two policies can drift; a boundary test asserts that enabling `KAIRO_CLOUD_CONFIGURED` never enables an Orca-only feature.

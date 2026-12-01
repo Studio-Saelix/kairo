@@ -34,7 +34,7 @@ The bot does **not** need the App to write: an automation run acts as the owner 
 |---|---|---|
 | Repository → Metadata | Read | Mandatory for an App; gives repo id/name/owner |
 | Repository → Pull requests | Read | `pull_request`, `pull_request_review*` payloads, `owner/name#N` subjects |
-| Repository → Checks | Read | `check_run` / `check_suite` for `ci_failed` |
+| Repository → Checks | Read | Only to subscribe to `check_run`/`check_suite`; the payload carries the conclusion, so no API read is performed |
 | Organization → Members | Read | Optional; only if org-wide "who can ask" is enabled later. Skip in v1 if the install is personal |
 
 Deliberately **not** requested: `contents: read` (automations read repos with the owner's local `gh`), `actions: read` (`workflow_run` is deferred), `contents: write`, `pull_requests: write`, `issues: write`, `administration`, `secrets`, `packages`, `deployments`. A v1 that needs a bot to comment as the App adds `pull_requests: write` and `issues: write` behind an explicit owner decision.
@@ -62,12 +62,15 @@ Deferred: `issue_comment` (needs `issues: read`), `workflow_run`, `issues`, `rel
 | `check_suite.completed` (failure) | `ci_failed` | `owner/name@sha` | same | Dedupe against the matching `check_run` by key |
 | `issue_comment.created` (deferred) | `comment` | `owner/name#N` | same | |
 
-Rules the mapping must honour, all enforced by `matchesTrigger`:
+Rules the mapping must honour:
 
-- `actorId` = sender's numeric id, as a string; never the bot's own id.
+- `actorId` = sender's numeric id, as a string; it can be the owner's id, never the App's bot id.
+- `botUserId` for the matcher is the **App's bot account** (`<app-slug>[bot]`), not the linked owner. Using the owner for both makes every owner-opened PR fail the matcher's self-trigger check before `fromOwner` is applied.
 - `inRef` = `github:<installationId>:<repoId>`; legacy `in` = `owner/name`.
-- `subjectRef` = the PR/issue ref; legacy `subject` = `owner/name#N`.
+- `subjectRef` = `github:<installationId>:<repoId>:<number>`; legacy `subject` = `owner/name#N`.
+- `event.key` is the run-ledger id and must identify the event in signed content: `<object>.id:<action>:<sha or review id>`, and for CI one key per failing head SHA so `check_run` and `check_suite` fold into one run instead of two. The webhook dedupe store uses the same key.
 - `text` is capped at `CONNECTOR_LIMITS.maxTriggerTextLength` (4096) by the matcher; truncate before storing.
+- `conversation.externalId` for a trigger is `owner/name#N`, the client fixture's shape.
 - The bot never triggers itself: the matcher compares `actorId` to `botUserId`.
 
 ## Installation binding (security-critical)

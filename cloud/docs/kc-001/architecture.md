@@ -108,10 +108,10 @@ Explicitly rejected: Redis, Kafka, RabbitMQ (Postgres `SKIP LOCKED` + `NOTIFY` c
 Single-tenant by construction; multi-account capable by schema, not by feature.
 
 - **Account** — one Studio Saelix owner initially. Fields: id, email, display name, password hash (scrypt), **mandatory** TOTP secret, disabled flag, created/last-login timestamps. Accounts are created by an operator CLI inside the container (`kairo-cloud account create`), never by a public sign-up form.
-- **Session** — OAuth2 authorization-code + PKCE, exactly the parameters the desktop sends (`client_id`, `response_type=code`, `redirect_uri`, `scope`, `nonce`, `state`, `code_challenge`, `code_challenge_method`, `local_profile_id`, `machine_label`, `machine_platform`, `sign_in_from`). One-use codes, 60 s lifetime, bound to `client_id`, redirect URI, nonce, state and the PKCE challenge.
+- **Session** — OAuth2 authorization-code + PKCE. The desktop sends `client_id`, `response_type=code`, `redirect_uri`, `scope`, `nonce`, `state`, `code_challenge`, `code_challenge_method=S256` and `local_profile_id` (`profile-cloud-pkce.ts:106-118`). `machine_label`, `machine_platform` and `sign_in_from` appear **only** on the paired-host sign-in builder and must be optional (`orca-account-server-sign-in.ts:108-126`); requiring them rejects desktop sign-in. Accept `client_id` `orca-desktop` with scope `openid profile email offline_access`, and the loopback `http://127.0.0.1:<port>/auth/callback`. One-use codes, 60 s lifetime, bound to `client_id`, redirect URI, nonce, state and the PKCE challenge.
 - **Redirect policy** — a per-client allowlist, `http://127.0.0.1:<port>/auth/callback` only for the desktop client. Any other `redirect_uri` renders an error page, never a redirect. `local_profile_id` and `machine_label` are display-only, escaped untrusted text.
-- **Approval** — every authorize requires an interactive step that shows the machine label and a short user code; a browser cookie alone never completes a flow (RFC 8252 §8.5). Sign-in itself requires password + TOTP.
-- **Tokens** — access token: ES256 JWT, 15 min, `aud=kairo-cloud-api`, `iss` checked, algorithm pinned; refresh token: opaque 32-byte random, hashed (SHA-256) at rest, rotating. **Reuse within 60 s returns the same successor** (the client retries an ambiguous failure); any other reuse revokes the session family. Session response shape is fixed by the client (`profile-cloud-client.ts:166`).
+- **Approval** — every authorize requires an interactive step that shows whatever label the request carries and a short user code; a browser cookie alone never completes a flow (RFC 8252 §8.5). Sign-in itself requires password + TOTP.
+- **Tokens** — access token: ES256 JWT, 15 min, `aud=kairo-cloud-api`, `iss` checked, algorithm pinned; refresh token: opaque 32-byte random, hashed (SHA-256) at rest, rotating. **Reuse within 60 s returns the same successor** — the client replays once after an ambiguous failure and only a successor session keeps it signed in (`profile-cloud-session-refresh.ts:133-134`); any other reuse revokes the session family and answers `401 {error:'invalid_refresh_token'}`. Session response shape is the client's (`profile-cloud-client.ts:159-171`): `expiresAt`, `cloud.linkedAt` and `capabilities.refreshedAt` are **epoch milliseconds**; `cloud.userId` and `cloud.cloudProfileId` are stable across refresh, and `cloud.userId` is the same string as the connector token's `sub` (`connector-token-mint.ts:106-108`).
 - **Revocation** — disabling an account, signing out or unlinking revokes its session families and machines. Connector requests join `accounts.disabled_at` and `machines.revoked_at`; a held poll re-checks before handing out a delivery, so revocation outlives neither the hold nor the token window silently.
 - **Machine** — `(account_id, machine_id)` where `machine_id` is the desktop's per-install id. Registered at first connector-token mint; carries name, platform, created/last-seen, revoked flag.
 - **Host key proof (mandatory in v1)** — capabilities advertise `connector.hostKey`, so the client signs an Ed25519 proof over `orca-connector-host-proof/v1\nuserId\nmachineId\npublicKey\nsignedAt\nnonce\nmint|reset` (`connector-host-key.ts:121`). The mint verifies the signature, a ±120 s window (answering `host_proof_stale` with `serverTime` so the client learns the offset), a single-use nonce store of at least that window, and a first-use (TOFU) binding of public key → `(account, machine)`. A different key is `host_key_mismatch`; per-account key count is capped (`host_key_limit`); `reset` is accepted only within a short window after a fresh sign-in, else `recent_sign_in_required`. This costs no client change and removes the "any session holder can be any machine" hole.
@@ -137,15 +137,15 @@ All routes take `Authorization: Bearer <connector token>`. Errors are `{error, r
 | `POST /v1/connector/acks` | `received` stops the 30 s lease; `done` settles (first `done` wins) and releases the conversation's next delivery. |
 | `POST /v1/connector/events` | Accept batches, keep only the `snapshot` high-water mark per `helloRev`, return 204. Event bodies are not retained. |
 | `POST /v1/connector/replies` | Accept and keep only settlement fields (delivery id, outcome, counts). Agent prose is **not** stored: it can contain code or secrets, and "source code never leaves the host" must stay true. |
-| `POST /v1/connector/actions` | Return `{ok:false,error:'unsupported'}` for v1 verbs we do not implement, so a bot degrades instead of hanging. |
+| `POST /v1/connector/actions` | v1 does not implement `find`, so it is **not advertised** and rules keep `owner/name` places. Every unimplemented route answers the client's error JSON (`{error:'unsupported'}`) or 204/404 as its reader expects — never 500 and never a hang. |
 | `GET /v1/connector/github/state` | `{installUrl, account, installations[], defaultBotId}` from stored links. |
 | `POST /v1/connector/github/connect` | Create a one-use trip, return `{authorizeUrl}` pointing at our OAuth start. |
 | `POST /v1/connector/github/connect/redeem` | Finish the trip: exchange our code, store the identity link, return `{identity, install}`. |
-| `DELETE /v1/connector/github/link`, `PUT /github/default-bot`, `GET /github/users` | Implemented against stored links. |
-| `PUT /v1/connector/bot-pages` | Store staged pages (10 min TTL) for accounts with more than 20 bots. Deferred to phase 2; harmless for ≤ 20 bots. |
+| `DELETE /v1/connector/github/link`, `PUT /github/default-bot`, `GET /github/users` | Implemented against stored links; the client parses link/default-bot answers as `undefined`, so both answer **204**. |
+| `PUT /v1/connector/bot-pages` | Not built in v1: answers 404 so the client stages nothing. Only relevant above 20 bots on one machine. |
 | Slack, Linear, access requests, shares, links, webhooks | Not in v1. Return the contract's `unknown`/`unsupported` shape so the client disables the affordance rather than erroring. |
 
-**Feature negotiation.** The hello answer's `features[]` gates what the client sends: `triggers.own`, `triggers.github2`, `places`, `refs`, `botPages`, `wake`. v1 advertises only what it implements — `triggers.own` and `refs` — so a newer client degrades instead of sending fields we cannot match.
+**Feature negotiation.** The hello answer's `features[]` gates what the client sends: `triggers.own`, `triggers.github2`, `places`, `refs`, `botPages`, `wake`. v1 advertises **`triggers.own` only**. `refs` is withheld deliberately: the client writes ref-shaped places only when the hello lists both `refs` and `actions`, and it resolves them through `POST /v1/connector/actions` with verb `find` (`connector-cloud.ts:320-330`), which v1 does not implement. Without `refs` the client writes `owner/name`, which the matcher compares to the payload-derived name. `triggers.github2` is withheld too, so the UI does not offer `pr_closed`, `pr_ready` or `labeled`; `ci_failed` needs no feature.
 
 ---
 
@@ -156,6 +156,7 @@ One table, `deliveries`, with the contract's semantics encoded as constraints ra
 - `(account_id, machine_id, conversation_key, seq)` unique; per-conversation FIFO by `seq`.
 - State machine `queued → received → done | expired`; a row is eligible when `lease_until IS NULL OR lease_until < now()`.
 - 30 s lease on handout (`leaseMs`), 30 s grace after `expiresAt` (`leasedExpiryGraceMs`), trigger TTL `min(graceMinutes, 24 h)`.
+- **Release rule** (contract, `connector-delivery-acks.ts:47-56`): a conversation's next delivery is released by `received`, or by `done` on a delivery that was never `received`. Triggers never send `received`, so a leased trigger is re-offered every 30 s until `done`; it must **not** appear in `unsettled`, which is only for rows that were `received` and never `done`, and only in the first poll after a hello (`delivery-messages.ts:287-290`). Listing a trigger as unsettled makes the restarted host answer `unknown` and the contract stops resending it.
 - Idempotency: unique `(machine_id, dedupe_key)` where `dedupe_key` derives from **signed** source content, never from a request header. A webhook redelivery, or a captured body replayed with a fresh delivery id, cannot create a second run.
 - A `PUT hello` that removes a rule expires that rule's queued deliveries in the same transaction, so a deleted automation cannot be woken by a stale match.
 - Poll uses `FOR UPDATE SKIP LOCKED` for handoff and `LISTEN/NOTIFY` (`kairo_delivery`) to wake a held poll instead of a busy loop; the hold also re-checks at 1 s for revocation and new work. Held polls per machine are capped (one), and a shared listener connection is used rather than one per waiting request.
@@ -163,7 +164,7 @@ One table, `deliveries`, with the contract's semantics encoded as constraints ra
 
 Ordering guarantee stated precisely: **per conversation, at most one unsettled delivery**, same as the client assumes (`connector-delivery-acks.ts:47-56`). No global ordering, no cross-conversation fairness promise beyond FIFO by `created_at`.
 
-Failure behaviour: a delivery that is never `done` is re-leased (triggers are `done`-only on the client). Expired rows are retained 7 days for audit, then pruned by a maintenance job.
+Failure behaviour: a delivery that is never `done` is re-leased (triggers are `done`-only on the client). Expired rows are retained 7 days for audit, then pruned by a maintenance job. A poll never holds a pooled connection or a transaction while it waits: it leases rows, commits, then waits on `NOTIFY`, so a webhook burst cannot starve the polls.
 
 ---
 
@@ -173,7 +174,11 @@ Failure behaviour: a delivery that is never `done` is re-leased (triggers are `d
 
 **Installation binding.** An installation belongs to the account only because an owner-started trip proved it: `/oauth/github/callback` is a no-op for a stranger, and the installation list is read from `GET /user/installations` with that trip's user token. `installation_id` or `setup_action` arriving on the query string is never trusted. `installation` and `installation_repositories` webhooks update suspended/removed state for known installations only.
 
-**Connect trip.** `POST /github/connect` mints a one-use trip bound to `(sub, mid)`, TTL 10 minutes, and returns our `/oauth/github/start?trip=…`. The start URL carries an OAuth `state` and PKCE challenge and is cookie-bound, so a pasted or historical URL cannot attach someone else's GitHub identity. The browser goes to GitHub, returns to `/oauth/github/callback`, where the code is exchanged **at redeem, not before**; only then is `github_links` written, the user's identity read, installations confirmed, and the stored user/refresh tokens discarded (the numeric id, login and installation ids are what the service keeps). The callback redirects to the desktop's loopback `http://127.0.0.1:<port>/connector/done?r=<code>&n=<nonce>`; the redeem route verifies the one-use code and nonce and returns `{identity, install}`.
+**Connect trip.** The client posts `{v:1, loopbackPort, loopbackNonce}` to `/v1/connector/github/connect` and gets `{authorizeUrl}` (`connect-messages.ts:31-44`). Our start page binds a one-use trip to `(sub, mid)` for 10 minutes, carries an OAuth `state` and PKCE challenge, and is cookie-bound, so a pasted or historical URL cannot attach someone else's GitHub identity. GitHub returns to `/oauth/github/callback`; the code is exchanged **there**, installations are confirmed with `GET /user/installations`, and only then is `github_links` written and the stored user/refresh tokens discarded (numeric id, login and installation ids are what the service keeps). The browser is then sent to exactly `http://127.0.0.1:<loopbackPort>/connector/done?r=<43-char base64url>&n=<loopbackNonce>` — the client rejects any other shape (`connector-connect.ts:168-189`). The client then posts `{v:1, result}` to `/connect/redeem`, **without** a nonce, and expects `{identity:{userId,name,handle,email?}, install:'installed'|'needs_admin'|'requested'|'none'}` (`connect-messages.ts:56-75`). `addAccess:true` in the start body must still open the install page (`connect-messages.ts:28-30`).
+
+**State shape the client parses.** `GET /github/state` must satisfy `ConnectorGitHubState` from `src/shared/connector-bot-github-contract.ts` — the **client's** schema, which is a superset of `cloud/packages/connector-contract/src/github-messages.ts`: `{installUrl, account:{userId,login}|null, accounts:[{userId,login,installations[],defaultBotId}], installations:[{installationId,accountLogin,repositories:[{fullName}]|null}], defaultBotId}`. The contract file lacks `accounts`; the client reads it entry by entry and treats an absent list as one link.
+
+**Matcher identity (breaks the acceptance scenario if wrong).** `matchesTrigger` refuses `event.actorId === bot.botUserId` and requires `actorId === ownerUserId` for `fromOwner` (`trigger-messages.ts:206-231`). One redeem returns one user, so `botUserId` must be the **App's own bot account** (`<app-slug>[bot]`, obtained once from `GET /users/<app-slug>[bot]`), never the linked owner — otherwise every owner-opened PR fails the self-trigger check before `fromOwner` is evaluated. `ownerUserId` is the linked user's numeric id, and the webhook sets `fromOwner:true` exactly when `sender.id === ownerUserId`.
 
 **Webhook ingest.** `POST /webhooks/github`:
 1. Read the raw body; verify `X-Hub-Signature-256` (HMAC-SHA256, constant-time) before parsing. Reject over 5 MB.
@@ -225,7 +230,7 @@ backup        cron sidecar                  pg_dump → age-encrypted → off-ho
 
 Minimum resources: 2 vCPU / 4 GB RAM / 40 GB disk for the service + Postgres; the app itself idles under 150 MB. ARM64 verification is a build-time gate (`docker buildx build --platform linux/arm64` plus a smoke run), not an assumption.
 
-Operational requirements: `/healthz` (process), `/readyz` (DB + migration version), structured JSON logs with request ids and no bodies, graceful shutdown draining in-flight polls, migrations as an explicit one-shot command (`kairo-cloud migrate`) that the Compose start depends on, backup/restore rehearsal, upgrade = pull image + migrate + restart with the previous image kept for rollback.
+Operational requirements: `/healthz` (process), `/readyz` (DB + migration version), structured JSON logs with request ids and no bodies, graceful shutdown draining in-flight polls, migrations **only** as an explicit one-shot command (`kairo-cloud migrate`) that Compose runs before the app — never on boot — backup/restore rehearsal, upgrade = pull image + migrate + restart with the previous image kept for rollback. One migration set means a bad auth migration takes delivery down with it; accepted on a single VM and stated rather than hidden.
 
 Reverse proxy: Caddy terminates TLS with one explicit trusted hop, and the app reads client IPs only from that hop's `X-Forwarded-For` entry (`TRUSTED_PROXY_HOPS=1`), never from the last value in the header. Caddy access logs hold trip ids, OAuth codes and IPs, so they get a short retention (14 days) and are excluded from backups.
 
@@ -238,12 +243,14 @@ Ingress: HTTPS only, one hostname (`kairo.saelix.com` provisional), HSTS, no dir
 The single policy seam changes, nothing else in the protocol path:
 
 - Add `src/shared/kairo-cloud-policy.ts` with `KAIRO_CLOUD_CONFIGURED` (build-time, true for Kairo releases) and endpoint resolution: `KAIRO_CLOUD_API_URL`, `KAIRO_CLOUD_CONNECTOR_URL` (https only, packaged builds included).
-- `getOrcaCloudAuthConfig()` consults the Kairo policy instead of `ORCA_HOSTED_CLOUD_CONFIGURED`. The Orca policy keeps gating telemetry, diagnostics, feedback, artifacts, skills, updater — those stay **off**.
-- `resolveConnectorOrigin()` prefers the Kairo connector URL.
+- `getOrcaCloudAuthConfig()` consults the Kairo policy. `ORCA_HOSTED_CLOUD_CONFIGURED` stays `false` and keeps gating exactly its current readers: artifacts (`artifact-cloud-request.ts:45`), skills (`skill-cloud-auth.ts:22`, `skill-cloud-request.ts:20`, `skill-cloud-direct-upload.ts:57`), relay (`relay-host-install.ts:39`), push (`push-gateway-origin.ts:5`) and team policy (`initialize-team-capabilities.ts:11`). Telemetry, diagnostics, feedback and the updater do **not** read that constant — they have their own compile-time flags — so the "flipping it would turn telemetry on" claim in earlier drafts was wrong.
+- Two callers of `getOrcaCloudAuthConfig()` become reachable once the gate opens and must answer the client's error JSON rather than 500: org-member reads (`profile-cloud-org-members-service.ts:118`) and profile creation (`profile-cloud-service.ts:224-228`).
+- `resolveConnectorOrigin()` must read `KAIRO_CLOUD_CONNECTOR_URL`; today it reads only `ORCA_CONNECTOR_URL` (`connector-origin.ts:7-8`), so a packaged build would otherwise stay on `https://connector.orca.dev`.
+- `isOrcaCloudSignInPage()` still accepts only `https://login.onorca.dev/` (`orca-account-server-sign-in.ts:65`). Phone/paired-host sign-in will refuse our origin until that list includes it; desktop PKCE does not use the check.
 - No change to the OAuth flow, the connector client, the delivery protocol, the automation engine, or the Add Apps UI.
 - `GITHUB_BOT_MENTION` stays a constant in v1 (`@kairo-bots` is a copy change, not a protocol change) — the App's handle is a display detail we set at registration.
 
-This keeps the fork's divergence at ~4 files for C3, and keeps `ORCA_HOSTED_CLOUD_CONFIGURED=false` meaning "no Orca-operated service", which is the intent the original policy was protecting.
+This keeps the fork's divergence to a policy file plus three call sites for C3 (not the two earlier drafts claimed), and keeps `ORCA_HOSTED_CLOUD_CONFIGURED=false` meaning "no Orca-operated service".
 
 ---
 
@@ -267,6 +274,8 @@ Exit path (recorded, not executed): when the service stabilises or a second cons
 ---
 
 ## 14. Phases and acceptance mapping
+
+Payloads are not invented here: every request and response body comes from `cloud/packages/connector-contract` (and the client's mirror under `src/shared/connectors/`), which is why the phases below cite schemas rather than prose.
 
 | Phase | Deliverable | Acceptance criterion (§18) |
 |---|---|---|
