@@ -9,6 +9,15 @@ const emptyAsUndefined = (value: unknown): unknown => (value === '' ? undefined 
 
 const optionalText = z.preprocess(emptyAsUndefined, z.string().min(1).optional())
 
+// Epoch milliseconds or an ISO-8601 instant, for an optional key retirement deadline.
+const optionalInstant = z.preprocess(emptyAsUndefined, z.string().min(1).optional())
+
+function parseInstant(value: string): number {
+  const parsed = /^\d+$/.test(value) ? Number(value) : Date.parse(value)
+  if (!Number.isFinite(parsed)) throw new Error('must be epoch milliseconds or an ISO-8601 instant')
+  return parsed
+}
+
 function base64Key(minBytes: number) {
   return z
     .string()
@@ -55,6 +64,19 @@ const EnvSchema = z.object({
   SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(10_000),
   SESSION_SIGNING_KEY: base64Key(32),
   SESSION_SIGNING_KEY_ID: z.string().regex(KEY_ID, 'must be 1-64 of [A-Za-z0-9._-]'),
+  // An overlapping key keeps tokens signed before a rotation verifiable. Retire it with not_after.
+  SESSION_SIGNING_KEY_PREVIOUS: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
+  SESSION_SIGNING_KEY_PREVIOUS_ID: z.preprocess(
+    emptyAsUndefined,
+    z.string().regex(KEY_ID, 'must be 1-64 of [A-Za-z0-9._-]').optional()
+  ),
+  SESSION_SIGNING_KEY_NOT_AFTER: optionalInstant,
+  SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER: optionalInstant,
+  // Identity surface. Single-tenant: one client and one organization per deployment.
+  AUTH_ALLOWED_CLIENT_IDS: z.preprocess(emptyAsUndefined, z.string().default('orca-desktop')),
+  AUTH_ORG_ID: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('kairo')),
+  AUTH_ORG_NAME: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('Kairo')),
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   // Later phases (identity, GitHub ingress) read these; absent is valid until then.
   TOKEN_ENCRYPTION_KEY: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
   GITHUB_APP_ID: z.preprocess(
@@ -68,6 +90,42 @@ const EnvSchema = z.object({
     z.string().includes('-----BEGIN', { message: 'must be PEM text' }).optional()
   ),
   GITHUB_WEBHOOK_SECRET: optionalText
+}).superRefine((env, ctx) => {
+  if (env.SESSION_SIGNING_KEY_PREVIOUS !== undefined && env.SESSION_SIGNING_KEY_PREVIOUS_ID === undefined) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['SESSION_SIGNING_KEY_PREVIOUS_ID'],
+      message: 'is required when SESSION_SIGNING_KEY_PREVIOUS is set'
+    })
+  }
+  if (env.SESSION_SIGNING_KEY_PREVIOUS_ID !== undefined && env.SESSION_SIGNING_KEY_PREVIOUS === undefined) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['SESSION_SIGNING_KEY_PREVIOUS'],
+      message: 'is required when SESSION_SIGNING_KEY_PREVIOUS_ID is set'
+    })
+  }
+  if (env.SESSION_SIGNING_KEY_PREVIOUS_ID !== undefined &&
+      env.SESSION_SIGNING_KEY_PREVIOUS_ID === env.SESSION_SIGNING_KEY_ID) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['SESSION_SIGNING_KEY_PREVIOUS_ID'],
+      message: 'must differ from SESSION_SIGNING_KEY_ID'
+    })
+  }
+  for (const key of ['SESSION_SIGNING_KEY_NOT_AFTER', 'SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER'] as const) {
+    const value = env[key]
+    if (value === undefined) continue
+    try {
+      parseInstant(value)
+    } catch (error) {
+      ctx.addIssue({
+        code: 'custom',
+        path: [key],
+        message: error instanceof Error ? error.message : 'must be an instant'
+      })
+    }
+  }
 })
 
 export type Config = Readonly<{
@@ -76,8 +134,21 @@ export type Config = Readonly<{
   databaseUrl: string
   logLevel: LogLevel
   shutdownTimeoutMs: number
-  session: Readonly<{ signingKey: string; signingKeyId: string }>
+  session: Readonly<{
+    signingKey: string
+    signingKeyId: string
+    previousSigningKey: string | undefined
+    previousSigningKeyId: string | undefined
+    signingKeyNotAfter: number | undefined
+    previousSigningKeyNotAfter: number | undefined
+  }>
   tokenEncryptionKey: string | undefined
+  auth: Readonly<{
+    allowedClientIds: readonly string[]
+    organizationId: string
+    organizationName: string
+    trustedProxyHops: number
+  }>
   github: Readonly<{
     appId: string | undefined
     clientId: string | undefined
@@ -118,9 +189,29 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     shutdownTimeoutMs: e.SHUTDOWN_TIMEOUT_MS,
     session: Object.freeze({
       signingKey: e.SESSION_SIGNING_KEY,
-      signingKeyId: e.SESSION_SIGNING_KEY_ID
+      signingKeyId: e.SESSION_SIGNING_KEY_ID,
+      previousSigningKey: e.SESSION_SIGNING_KEY_PREVIOUS,
+      previousSigningKeyId: e.SESSION_SIGNING_KEY_PREVIOUS_ID,
+      signingKeyNotAfter:
+        e.SESSION_SIGNING_KEY_NOT_AFTER === undefined
+          ? undefined
+          : parseInstant(e.SESSION_SIGNING_KEY_NOT_AFTER),
+      previousSigningKeyNotAfter:
+        e.SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER === undefined
+          ? undefined
+          : parseInstant(e.SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER)
     }),
     tokenEncryptionKey: e.TOKEN_ENCRYPTION_KEY,
+    auth: Object.freeze({
+      allowedClientIds: Object.freeze(
+        e.AUTH_ALLOWED_CLIENT_IDS.split(',')
+          .map((value) => value.trim())
+          .filter((value) => value.length > 0)
+      ),
+      organizationId: e.AUTH_ORG_ID,
+      organizationName: e.AUTH_ORG_NAME,
+      trustedProxyHops: e.TRUSTED_PROXY_HOPS
+    }),
     github: Object.freeze({
       appId: e.GITHUB_APP_ID,
       clientId: e.GITHUB_APP_CLIENT_ID,
@@ -148,9 +239,16 @@ export function describeConfig(config: Config): Record<string, unknown> {
     publicBaseUrl: config.publicBaseUrl,
     logLevel: config.logLevel,
     sessionSigningKeyId: config.session.signingKeyId,
+    sessionSigningKeyPreviousId: config.session.previousSigningKeyId ?? null,
+    auth: {
+      allowedClientIds: config.auth.allowedClientIds,
+      organizationId: config.auth.organizationId,
+      trustedProxyHops: config.auth.trustedProxyHops
+    },
     secrets: {
       DATABASE_URL: presence(config.databaseUrl),
       SESSION_SIGNING_KEY: presence(config.session.signingKey),
+      SESSION_SIGNING_KEY_PREVIOUS: presence(config.session.previousSigningKey),
       TOKEN_ENCRYPTION_KEY: presence(config.tokenEncryptionKey),
       GITHUB_APP_CLIENT_SECRET: presence(config.github.clientSecret),
       GITHUB_APP_PRIVATE_KEY: presence(config.github.privateKey),

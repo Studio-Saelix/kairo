@@ -9,6 +9,8 @@ export type AppDeps = {
   // The newest migration this build ships; /readyz holds traffic until the database matches it.
   expectedMigration: number
   logger: Logger
+  // The identity surface is mounted when configured; the health surface works without it.
+  identity?: Hono
 }
 
 type Readiness =
@@ -79,6 +81,8 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
       503
     )
   })
+
+  if (deps.identity) app.route('/', deps.identity)
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404))
 

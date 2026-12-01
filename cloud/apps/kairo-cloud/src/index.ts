@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { createAdaptorServer } from '@hono/node-server'
 import { ConfigError, describeConfig, parseConfig, type Config } from './config.js'
+import { loadSigningKeys } from './auth/signing-keys.js'
 import { latestVersion, loadMigrations } from './db/migrate.js'
 import { createDatabase } from './db/pool.js'
 import { createLogger, errorFields } from './logger.js'
+import { createIdentityRoutes, encryptionKeyFrom } from './identity/identity-service.js'
 import { createApp } from './server.js'
 
 function readVersion(): string {
@@ -23,9 +25,44 @@ try {
 
 const logger = createLogger(config.logLevel)
 const version = readVersion()
+
+// Refuse to boot on malformed key material or a duplicate kid; a bad JWKS is worse than downtime.
+let keys: ReturnType<typeof loadSigningKeys>
+let encryptionKey: Buffer
+try {
+  const previous =
+    config.session.previousSigningKey === undefined
+      ? undefined
+      : {
+          kid: config.session.previousSigningKeyId as string,
+          material: config.session.previousSigningKey,
+          ...(config.session.previousSigningKeyNotAfter === undefined
+            ? {}
+            : { notAfter: config.session.previousSigningKeyNotAfter })
+        }
+  keys = loadSigningKeys(
+    {
+      kid: config.session.signingKeyId,
+      material: config.session.signingKey,
+      ...(config.session.signingKeyNotAfter === undefined
+        ? {}
+        : { notAfter: config.session.signingKeyNotAfter })
+    },
+    previous
+  )
+  encryptionKey = encryptionKeyFrom(config)
+} catch (error) {
+  if (!(error instanceof Error)) throw error
+  process.stderr.write(`Invalid identity configuration: ${error.message}\n`)
+  process.exit(1)
+}
+
 const expectedMigration = latestVersion(loadMigrations())
 const db = createDatabase(config.databaseUrl, logger)
-const server = createAdaptorServer(createApp({ version, db, expectedMigration, logger }))
+const identity = createIdentityRoutes({ db, logger, config, keys, encryptionKey })
+const server = createAdaptorServer(
+  createApp({ version, db, expectedMigration, logger, identity })
+)
 
 server.on('error', (error) => {
   logger.error('server failed', errorFields(error))
@@ -37,6 +74,7 @@ server.listen(config.port, () => {
     version,
     node: process.version,
     expectedMigration,
+    signingKeys: keys.all.map((key) => key.kid),
     ...describeConfig(config)
   })
 })
