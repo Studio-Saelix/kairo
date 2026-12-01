@@ -8,14 +8,15 @@ The stack is in [`cloud/apps/kairo-cloud`](../apps/kairo-cloud):
 
 | Service    | Role                                                                 |
 | ---------- | -------------------------------------------------------------------- |
-| `caddy`    | Public 80/443, automatic HTTPS, HSTS, 6 MB body cap, access log       |
-| `app`      | Node 24 service, non-root, read-only rootfs, `/healthz` healthcheck   |
-| `postgres` | PostgreSQL 17, named volume, no published port                        |
-| `migrate`  | One-shot forward-only migrations; `app` waits for it to exit 0        |
-| `backup`   | One-shot `pg_dump` + `age`, only with `--profile backup`              |
+| `caddy`    | Public 80/443, automatic HTTPS, HSTS, 6 MB body cap, JSON error shape |
+| `app`      | Node 24 service as `kairo_app` (no DDL), `/healthz` healthcheck       |
+| `postgres` | PostgreSQL 17, owner role, named volume, no published port            |
+| `migrate`  | One-shot forward-only migrations as the owner; `app` waits for exit 0 |
+| `backup`   | One-shot `pg_dump` as `kairo_app` + `age`, only with `--profile backup` |
 
 Only Caddy publishes ports. `postgres` lives on an internal network with no gateway; the app is on
-that network and on the edge network, which is also its only egress path to GitHub.
+that network and on the edge network, which is also its only egress path to GitHub. The app never
+holds the owner credential: migrations DDL as `POSTGRES_USER`, runtime DML as `kairo_app`.
 
 ## 1. Prerequisites
 
@@ -66,7 +67,7 @@ need to be installed on the VM. For the restore drill, the operator workstation 
 `createdb`) so the archive version matches the server. Ubuntu 24.04's default client is 16; install
 17 from the PostgreSQL PGDG repository if your archive tools are older.
 
-## 2. Get the code and image
+## 2. Get the code
 
 ```sh
 sudo mkdir -p /opt/kairo && sudo chown "$USER" /opt/kairo
@@ -75,6 +76,61 @@ cd /opt/kairo
 git checkout <release-tag-or-commit>
 cd cloud/apps/kairo-cloud
 ```
+
+Nothing is built yet: the first build interpolates `.env`, so configure it next.
+
+## 3. Configure `.env`
+
+```sh
+cd /opt/kairo/cloud/apps/kairo-cloud
+umask 077
+cp .env.example .env
+chmod 600 .env
+```
+
+Edit `.env`. At minimum set:
+
+- `KAIRO_CLOUD_HOST` — hostname only, no scheme or path.
+- `PUBLIC_BASE_URL` — `https://` plus the same hostname.
+- `POSTGRES_PASSWORD` — `openssl rand -hex 24` for the owner role. It is URL-safe because it is
+  embedded in the migrate `DATABASE_URL`.
+- `KAIRO_APP_PASSWORD` — `openssl rand -hex 24` for `kairo_app`, the restricted runtime role. The
+  app gets this one, never `POSTGRES_PASSWORD`.
+- `TRUSTED_PROXY_HOPS=1` — exactly one proxy (Caddy) is in front. Use `0` only if the app is reached
+  directly; `0` ignores `X-Forwarded-For` and keys rate limits on the socket address.
+- `SESSION_SIGNING_KEY` — base64 PKCS8 DER of an EC P-256 key:
+  ```sh
+  openssl ecparam -name prime256v1 -genkey -noout \
+    | openssl pkcs8 -topk8 -nocrypt -outform DER | base64 -w0
+  ```
+  `SESSION_SIGNING_KEY_NOT_AFTER` belongs to the **previous** key only. The service refuses to sign
+  with a current key past its deadline, so never retire the key that is still current.
+- `TOKEN_ENCRYPTION_KEY` — `openssl rand -base64 32`.
+- `GITHUB_WEBHOOK_SECRET` — `openssl rand -base64 48` once the GitHub App exists.
+- `BACKUP_AGE_RECIPIENT` — an `age1…` public key. Keep the identity file off the VM.
+  ```sh
+  # On the operator workstation, once:
+  age-keygen -o ~/kairo-backup.key
+  sed -n 's/^# public key: //p' ~/kairo-backup.key   # paste only the age1… value
+  ```
+- `KAIRO_CLOUD_IMAGE` — the tag built or pulled below.
+
+The service refuses to start on a missing or malformed value and lists every problem without
+printing a secret. `docker compose config --quiet` validates the Compose file and interpolation.
+
+**Database roles.** `POSTGRES_USER` owns the database and is used only by the one-shot `migrate`
+service. On a fresh volume the `postgres` container runs [`initdb/10-kairo-app-role.sh`](../apps/kairo-cloud/initdb/10-kairo-app-role.sh),
+which creates `kairo_app` with `CONNECT`/`USAGE`, DML on the schema, `INSERT` only on
+`audit_events`, and no `CREATE`. Migration `0008` reasserts the grants and adds the
+`kairo_prune_audit_events` function the app calls for audit retention. Init hooks run only on a
+fresh `pgdata`; for an existing volume run the same script once and then migrate:
+
+```sh
+docker compose exec -T postgres sh /docker-entrypoint-initdb.d/10-kairo-app-role.sh
+docker compose run --rm migrate
+```
+
+## 4. Build the images
 
 Build the multi-arch image on the VM (about 5–10 minutes on 2 vCPU), or pull a pinned image from
 your registry and skip the build:
@@ -93,40 +149,7 @@ docker compose build backup
 `KAIRO_CLOUD_BACKUP_IMAGE`. The previous app tag stays on the VM after an upgrade; that is the
 rollback image.
 
-## 3. Configure `.env`
-
-```sh
-cd /opt/kairo/cloud/apps/kairo-cloud
-umask 077
-cp .env.example .env
-chmod 600 .env
-```
-
-Edit `.env`. At minimum set:
-
-- `KAIRO_CLOUD_HOST` — hostname only, no scheme or path.
-- `PUBLIC_BASE_URL` — `https://` plus the same hostname.
-- `POSTGRES_PASSWORD` — `openssl rand -hex 24` (must be URL-safe because it is embedded in
-  `DATABASE_URL`).
-- `SESSION_SIGNING_KEY` — base64 PKCS8 DER of an EC P-256 key:
-  ```sh
-  openssl ecparam -name prime256v1 -genkey -noout \
-    | openssl pkcs8 -topk8 -nocrypt -outform DER | base64 -w0
-  ```
-- `TOKEN_ENCRYPTION_KEY` — `openssl rand -base64 32`.
-- `GITHUB_WEBHOOK_SECRET` — `openssl rand -base64 48` once the GitHub App exists.
-- `BACKUP_AGE_RECIPIENT` — an `age1…` public key. Keep the identity file off the VM.
-  ```sh
-  # On the operator workstation, once:
-  age-keygen -o ~/kairo-backup.key
-  grep '^# public key:' ~/kairo-backup.key
-  ```
-- `KAIRO_CLOUD_IMAGE` — the tag built or pulled above.
-
-The service refuses to start on a missing or malformed value and lists every problem without
-printing a secret. `docker compose config --quiet` validates the Compose file and interpolation.
-
-## 4. First start
+## 5. First start
 
 ```sh
 cd /opt/kairo/cloud/apps/kairo-cloud
@@ -146,7 +169,7 @@ docker compose run --rm -T app \
   node dist/cli/account.js create --email owner@example.com --password-stdin
 ```
 
-## 5. Verify
+## 6. Verify
 
 ```sh
 HOST=$(grep '^KAIRO_CLOUD_HOST=' .env | cut -d= -f2-)
@@ -167,11 +190,17 @@ AUTH="$AUTH&local_profile_id=smoke"
 curl -fsS -o /dev/null -w '%{http_code}\n' "$AUTH"   # 200
 ```
 
-`/healthz` touches only the process; `/readyz` returns `200` only when the database is reachable and
-its newest applied migration matches the image. Put `/readyz` behind load-balancer or Sencho health
-checks.
+`/healthz` touches only the process and answers `{status:'ok'}`. `/readyz` answers
+`{ready:true}` or `{ready:false}` only: the reason, the observed/expected migration versions and any
+missing core table are logged by the app (the response never discloses them). It returns `200` only
+when the database is reachable, its newest applied migration matches the image **and** the core
+tables exist, so a structurally broken restore fails readiness. Put `/readyz` behind load-balancer
+or Sencho health checks.
 
-## 6. Backups
+`TRUSTED_PROXY_HOPS` is the proxy rule: one Caddy in front → `1`; the app reached directly → `0`
+(ignore `X-Forwarded-For`, key rate limits on the socket address).
+
+## 7. Backups
 
 Backups are encrypted with `age` before they touch disk. Only the public recipient is on the VM.
 
@@ -186,8 +215,9 @@ ls -lh backups
 ```
 
 Each run writes `kairo-YYYYMMDDTHHMMSSZ.dump.age` and a `.sha256` beside it. Retention is 30 daily
-dumps plus the last dump of every month (`BACKUP_KEEP_DAILY`, or `--keep N`). A failed `pg_dump` or
-`age` exits non-zero, removes the partial file and leaves earlier dumps untouched.
+dumps plus the last dump of each of the most recent 12 months (`BACKUP_KEEP_DAILY`, or `--keep N`).
+A failed `pg_dump` or `age` exits non-zero, removes the partial file and leaves earlier dumps
+untouched; the next run also deletes stale `*.partial` files left by a killed process.
 
 Schedule it daily with cron (adjust the path and time):
 
@@ -195,12 +225,24 @@ Schedule it daily with cron (adjust the path and time):
 15 3 * * * cd /opt/kairo/cloud/apps/kairo-cloud && docker compose --profile backup run --rm backup >> "$HOME/kairo-backup.log" 2>&1
 ```
 
+### Retention sweep
+
+The app's own daily interval (one app instance per database) runs the same sweep as the CLI: expired
+authorization codes, expired refresh tokens and their used-token ciphertext, expired host-key
+nonces, expired GitHub pending links, webhook dedupe rows older than 30 days and audit rows older
+than 90 days. Audit pruning goes through the `kairo_prune_audit_events` function because the app
+role may only `INSERT` audit rows. Run it by hand after an incident or before a migration:
+
+```sh
+docker compose run --rm --no-deps app node dist/cli/maintenance.js
+```
+
 Copy `backups/` off the VM regularly (`rsync`, object storage, or a backup host). The files are
 encrypted, but the retention window lives on the same disk as PostgreSQL, so the copy is what makes
 the backup real. Rotate `~/kairo-backup.log` with `/etc/logrotate.d/kairo-backup` or let it truncate
 on a schedule.
 
-## 7. Restore drill
+## 8. Restore drill
 
 The identity never goes on the VM. Restore from the operator workstation, reaching PostgreSQL
 through an SSH tunnel to the container's internal address (no published port):
@@ -224,22 +266,32 @@ PGHOST=127.0.0.1 PGPORT=15432 PGUSER=kairo PGPASSWORD='<from .env>' \
 ```
 
 `restore.sh` refuses a missing or mismatched `.sha256`, refuses a non-empty target, creates the
-database when absent and restores in one transaction with `--exit-on-error`. It prints the exact
-command for the next step; run it **on the VM**:
+database when absent and restores in one transaction with `--exit-on-error`. Verify the restored
+copy **without repointing the live app at it**: the live service keeps serving the live database
+throughout the drill, and writes made during the drill would otherwise be stranded in the copy.
 
 ```sh
-HOST=$(grep '^KAIRO_CLOUD_HOST=' .env | cut -d= -f2-)
-POSTGRES_DB=kairo_restore_YYYYMMDD docker compose up -d --no-deps app
-curl -fsS "https://$HOST/readyz"
+cd /opt/kairo/cloud/apps/kairo-cloud
+OWNER_USER=$(grep '^POSTGRES_USER=' .env | cut -d= -f2-)
+RESTORED=kairo_restore_YYYYMMDD
+docker compose exec -T postgres psql -U "$OWNER_USER" -d "$RESTORED" \
+  -c 'SELECT max(version) FROM schema_migrations' \
+  -c 'SELECT count(*) AS accounts FROM accounts'
+docker compose exec -T postgres psql -U "$OWNER_USER" -d "$RESTORED" <<'SQL'
+SELECT t AS missing
+  FROM unnest(ARRAY['accounts', 'deliveries', 'audit_events']) AS t
+ WHERE to_regclass(t) IS NULL;
+SQL
 ```
 
-`POSTGRES_DB` on the command line overrides `.env` for Compose interpolation, so the app points at
-the restored database without editing `.env`. `--no-deps` keeps the running PostgreSQL container
-and its volume untouched. If `/readyz` reports migrations pending, run
-`POSTGRES_DB=<restored> docker compose run --rm --no-deps migrate`. To return to the live database,
-run `docker compose up -d --no-deps app` again with the original `.env`.
+The ledger must match the image's newest migration, the row counts must look sane and the missing
+count must be `0`; `/readyz` applies the same checks, but only against the database the app is
+pointed at. Do not run `docker compose up -d app` with `POSTGRES_DB=<restored>`: that leaves the live
+service writing to a copy. If you must smoke-test the restored copy over HTTP, start a throwaway app
+container with a different name and port on the Compose backend network, then remove it; the live
+service and `.env` stay untouched. Drop the restored database when the drill is done.
 
-## 8. Upgrade
+## 9. Upgrade
 
 Migrations are forward-only. Back up first, keep the previous image tag, and apply migrations
 before the new app starts.
@@ -265,7 +317,7 @@ docker compose ps
 curl -fsS "https://$HOST/readyz"
 ```
 
-## 9. Rollback
+## 10. Rollback
 
 ```sh
 cd /opt/kairo/cloud/apps/kairo-cloud
@@ -279,14 +331,14 @@ A rollback cannot undo a migration. An older image against a newer schema answer
 restore the pre-upgrade backup into a separate database, point `POSTGRES_DB` at it and run that
 image; do not edit applied migration files.
 
-## 10. Logs and health
+## 11. Logs and health
 
 ```sh
 docker compose ps
 docker compose logs -f app caddy postgres
 docker compose logs migrate
 docker compose exec caddy tail -f /data/access.log     # JSON, 14-day rotation
-docker compose exec postgres pg_isready -U kairo -d kairo
+docker compose exec postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 journalctl -u docker --since '1 hour ago'
 ```
 
@@ -295,21 +347,24 @@ Compose writes every container's stdout to the `json-file` driver with `max-size
 Caddy's certificates and access log in `kairo-cloud_caddy_data`. Nothing else is writable because
 the app and Caddy root filesystems are read-only.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Symptom | Check | Fix |
 | --- | --- | --- |
-| `/readyz` 503, log says `database_unavailable` | `docker compose ps postgres`, `docker compose logs postgres`, `docker compose exec postgres pg_isready -U kairo -d kairo` | Start/restart postgres, free disk, check the password in `.env` matches `POSTGRES_PASSWORD`. The app retries the pool; no restart needed if only the DB was down. |
-| `/readyz` 503, log says `migrations_pending` | `docker compose logs migrate`; compare the image's newest file in `migrations/` with `SELECT max(version) FROM schema_migrations` | Run `docker compose run --rm migrate`. Never edit an applied migration; add the next number. |
-| `/readyz` 503, log says `database_ahead_of_build` | The image is older than the schema (rollback after a migration) | Roll forward to the image that shipped the migration, or restore a pre-migration backup into a separate database. |
-| Caddy returns 502 | `docker compose ps app`, `docker compose logs app`, `docker compose exec caddy wget -qO- http://app:8080/healthz` | The app is down or unhealthy. Check the config error printed at startup (it lists every invalid variable). `caddy` starts before the app is ready on a cold boot and answers 502 until then. |
+| `/readyz` 503 with `"msg":"readiness failed","reason":"database_unavailable"` | `docker compose ps postgres`, `docker compose logs postgres`, `docker compose exec postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` | Start/restart postgres, free disk, check `POSTGRES_PASSWORD` matches the owner role. The app retries the pool; no restart needed if only the DB was down. |
+| `/readyz` 503, `"reason":"migrations_pending"` with `current`/`expected` in the log | `docker compose logs migrate`; compare `current` with the image's newest `migrations/NNNN_*.sql` | Run `docker compose run --rm migrate`. Never edit an applied migration; add the next number. |
+| `/readyz` 503, `"reason":"database_ahead_of_build"` | `current` is higher than `expected`; the image is older than the schema (rollback after a migration) | Roll forward to the image that shipped the migration, or restore a pre-migration backup into a separate database. |
+| `/readyz` 503, `"reason":"schema_incomplete"` with `missingTables` | A restore or manual change dropped a core table while `schema_migrations` still matches | Restore the missing table from a backup; do not fake the ledger. |
+| `/readyz` 503, `"reason":"migrations_not_applied"` | The ledger table itself is absent (empty database) | Run `docker compose run --rm migrate`. |
+| Caddy returns 502 (JSON `proxy_error`) | `docker compose ps app`, `docker compose logs app`, `docker compose exec caddy wget -qO- http://app:8080/healthz` | The app is down or unhealthy. Check the config error printed at startup (it lists every invalid variable). `caddy` starts before the app is ready on a cold boot and answers 502 until then. |
 | No certificate / TLS errors | `docker compose logs caddy`, DNS `A`/`AAAA`, `ufw status`, ports 80/443 reachable from outside | Point DNS at the VM first, open 80/443, remove a stale `Caddyfile` override, then `docker compose restart caddy`. |
-| GitHub webhook returns 401 | The App's webhook secret vs `GITHUB_WEBHOOK_SECRET`; the secret must be at least 32 bytes | Set the same value in GitHub and `.env`, then `docker compose up -d --no-deps app`. A bad signature is logged without the secret. |
-| Auth fails with `host_proof_stale`, JWT `invalid_token`, or certificate renewal errors | `timedatectl`, `systemctl status systemd-timesyncd` | Correct the clock (`sudo timedatectl set-ntp true`); large skew breaks host proofs, JWTs and ACME. |
-| Container exits with "Invalid configuration" | `docker compose logs app` (the list has no secret values) | Fix the named variables in `.env`. Common causes: placeholder `SESSION_SIGNING_KEY`, non-URL-safe `POSTGRES_PASSWORD`, `PUBLIC_BASE_URL` not matching `KAIRO_CLOUD_HOST`. |
+| GitHub webhook returns 401 or 429 | The App's webhook secret vs `GITHUB_WEBHOOK_SECRET` (at least 32 bytes); `"msg":"github webhook rejected"` is aggregated per reason, not per attempt | 401: set the same secret in GitHub and `.env`, then `docker compose up -d --no-deps app`. 429: a per-IP bucket is saturated; GitHub retries; check for a flood in the Caddy access log. |
+| App restart logs "shutdown timed out" and exits 1 | `docker compose logs app`; `SHUTDOWN_TIMEOUT_MS` vs `CONNECTOR_LIMITS.pollTimeoutMs` | Keep `SHUTDOWN_TIMEOUT_MS` above 70 s (default 75 s) and Compose `stop_grace_period` above it (90 s). Held polls are woken first; a timeout here is a bug, not a quota to raise casually. |
+| Auth fails with `host_proof_stale`, JWT `invalid_token`, or certificate renewal errors | `timedatectl`, `systemctl status systemd-timesyncd`; if tokens stopped at a rotation deadline, check `SESSION_SIGNING_KEY_NOT_AFTER` | Correct the clock (`sudo timedatectl set-ntp true`). A current key past `not_after` refuses to sign by design; set the deadline on the previous key only and promote a live current key. |
+| Container exits with "Invalid configuration" | `docker compose logs app` (the list has no secret values) | Fix the named variables in `.env`. Common causes: placeholder `SESSION_SIGNING_KEY`, non-URL-safe `POSTGRES_PASSWORD`/`KAIRO_APP_PASSWORD`, `PUBLIC_BASE_URL` not matching `KAIRO_CLOUD_HOST`. |
 | Disk full | `df -h`, `docker system df`, `du -sh backups` | Prune old images (`docker image prune`), copy backups off-box, check retention. Never delete the `pgdata` volume to reclaim space. |
 
-## 12. Sencho
+## 13. Sencho
 
 Sencho owns the lifecycle once the app is registered; this runbook only names the values to
 register. Use Sencho's own documentation for the registration syntax and API—do not duplicate it

@@ -204,7 +204,7 @@ Ordering: persist, then answer 2xx. If enqueue fails, answer 503 so GitHub retri
 
 ## 9. Security model
 
-Trust boundaries: browser ↔ auth; desktop ↔ connector (TLS + bearer JWT); GitHub ↔ webhook (HMAC); service ↔ Postgres (private network); service ↔ GitHub API (App JWT, installation tokens).
+Trust boundaries: browser ↔ auth; desktop ↔ connector (TLS + bearer JWT); GitHub ↔ webhook (HMAC); service ↔ Postgres (private network); service ↔ GitHub API (OAuth client secret and an unauthenticated public bot lookup; no App JWT or installation token exists in v1).
 
 Controls required in v1:
 
@@ -238,9 +238,9 @@ backup        cron sidecar                  pg_dump → age-encrypted → off-ho
 
 Minimum resources: 2 vCPU / 4 GB RAM / 40 GB disk for the service + Postgres; the app is expected to idle under 150 MB and serve tens of requests per second — both are **estimates to measure at P1**, not measurements. ARM64 verification is a build-time gate (`docker buildx build --platform linux/arm64` plus a smoke run), not an assumption.
 
-Operational requirements: `/healthz` (process), `/readyz` (DB + migration version), structured JSON logs with request ids and no bodies, graceful shutdown draining in-flight polls, migrations **only** as an explicit one-shot command (`kairo-cloud migrate`) that Compose runs before the app — never on boot — backup/restore rehearsal, upgrade = pull image + migrate + restart with the previous image kept for rollback. One migration set means a bad auth migration takes delivery down with it; accepted on a single VM and stated rather than hidden.
+Operational requirements: `/healthz` (process), `/readyz` (DB + migration version + core tables, reason logged server-side), structured JSON logs with request ids and no bodies, graceful shutdown that wakes held polls and exits 0 within `SHUTDOWN_TIMEOUT_MS` (75 s default, above the 70 s maximum hold), a daily retention sweep in the app (expired codes/tokens/nonces/pending links, 30-day webhook dedupe rows, 90-day audit) with the CLI kept for one-off runs, migrations **only** as an explicit one-shot command (`kairo-cloud migrate`) that Compose runs before the app — never on boot — backup/restore rehearsal, upgrade = pull image + migrate + restart with the previous image kept for rollback. One migration set means a bad auth migration takes delivery down with it; accepted on a single VM and stated rather than hidden.
 
-Reverse proxy: Caddy terminates TLS with one explicit trusted hop, and the app reads client IPs only from that hop's `X-Forwarded-For` entry (`TRUSTED_PROXY_HOPS=1`), never from the last value in the header. Caddy access logs hold trip ids, OAuth codes and IPs, so they get a short retention (14 days) and are excluded from backups.
+Reverse proxy: Caddy terminates TLS with one explicit trusted hop (`TRUSTED_PROXY_HOPS=1`); the app reads the entry one hop from the right (the value Caddy appended), never the caller-supplied leftmost value, and uses `0` when reached directly. Caddy access logs hold trip ids, OAuth codes and IPs, so they get a short retention (14 days) and are excluded from backups.
 
 Ingress: HTTPS only, one hostname (`kairo.saelix.com`, **approved by the owner on 2026-11-30 as the endpoint baked into client builds**), HSTS, no directory listing, webhook path rate-limited but not authenticated by cookie. Approving the host is not approving exposure: no DNS change, certificate or public listener happens until the owner authorizes the deployment.
 

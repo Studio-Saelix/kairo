@@ -14,7 +14,10 @@
 	}
 
 	# Probes stay cheap and bypass the body cap; no request body is expected.
-	@healthz path /healthz
+	@healthz {
+		method GET HEAD
+		path /healthz
+	}
 	handle @healthz {
 		reverse_proxy app:8080
 	}
@@ -24,6 +27,18 @@
 			max_size 6MB
 		}
 		reverse_proxy app:8080
+	}
+
+	# Proxy-generated errors (413, 502, ...) keep the client's JSON shape and the security headers
+	# above; -Server in the site block does not apply to errors Caddy generates itself.
+	handle_errors {
+		header {
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			X-Content-Type-Options "nosniff"
+			Content-Type "application/json"
+			-Server
+		}
+		respond `{"error":"proxy_error","status":{http.error.status_code}}` {http.error.status_code}
 	}
 
 	# JSON access log, rotated at 50 MB and pruned after 14 days.

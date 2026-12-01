@@ -63,9 +63,12 @@ and v1 accepts the risk rather than inventing one.
 
 `POST /webhooks/github` takes GitHub's raw body with no bearer. It verifies `X-Hub-Signature-256`
 (HMAC-SHA256, constant time) before parsing, refuses a body over 5 MiB with `413`, and answers `401`
-for a bad signature. `ping` and `installation`/`installation_repositories` lifecycle events answer
-`204`; lifecycle events only update installations a connect trip already bound and never enqueue.
-An unknown or suspended installation answers `204` with no row.
+for a bad signature. A per-IP token bucket (`429` + `Retry-After`) and a cap on concurrent body
+buffers bound an unauthenticated flood; unsigned and oversized rejections are counted and logged at
+most once per reason per interval, never written as an audit row per attempt. `ping` and
+`installation`/`installation_repositories` lifecycle events answer `204`; lifecycle events only
+update installations a connect trip already bound and never enqueue. An unknown or suspended
+installation answers `204` with no row.
 
 A signed event is reduced to the fields the contract needs, matched with the shared
 `matchesTrigger` against the account's stored `host_triggers`, and queued as a `trigger` delivery
@@ -107,6 +110,7 @@ docker run -d --rm --name kairo-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_USER=kai
 
 export DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo
 export PUBLIC_BASE_URL=http://127.0.0.1:8080
+export TRUSTED_PROXY_HOPS=0          # direct run: no proxy, ignore X-Forwarded-For
 export SESSION_SIGNING_KEY_ID=dev-1
 # Base64 PKCS8 DER of an EC P-256 key (the service refuses to boot on malformed material):
 export SESSION_SIGNING_KEY="$(node -e "console.log(require('node:crypto').generateKeyPairSync('ec',{namedCurve:'P-256'}).privateKey.export({format:'der',type:'pkcs8'}).toString('base64'))")"
@@ -148,8 +152,9 @@ docker compose run --rm migrate node dist/db/migrate.js --dry-run   # same, insi
 ## Retention
 
 Expired authorization codes, expired refresh tokens (including their encrypted grace value),
-expired host-key nonces and `audit_events` older than 90 days are pruned by a one-shot command.
-There is no bundled scheduler; run it from the deployment's timer:
+expired host-key nonces, expired GitHub pending links, webhook dedupe rows older than 30 days and
+`audit_events` older than 90 days are pruned by one sweep. The app runs it once a day on its own
+single-instance interval; the CLI is for one-off runs and prints rows removed per table:
 
 ```sh
 pnpm --filter @kairo-cloud/app build
@@ -158,14 +163,15 @@ pnpm --filter @kairo-cloud/app maintenance
 docker compose run --rm app node dist/cli/maintenance.js
 ```
 
-It prints the number of rows removed per table.
+The runtime role has `INSERT` only on `audit_events`, so the audit prune goes through the
+`kairo_prune_audit_events` function created by migration `0008`.
 
 ## Health
 
 | Path       | Answers                                                                              |
 | ---------- | ------------------------------------------------------------------------------------ |
-| `/healthz` | `200 {status:'ok', version}` while the process serves requests. No database access.   |
-| `/readyz`  | `200 {ready:true, version}` when the database answers and its newest applied migration equals the newest file in the image; otherwise `503 {ready:false, version}`. The reason and migration numbers are logged, never returned to an unauthenticated caller. |
+| `/healthz` | `200 {status:'ok'}` while the process serves requests. No database access.            |
+| `/readyz`  | `200 {ready:true}` when the database answers, its newest applied migration equals the newest file in the image and the core tables exist; otherwise `503 {ready:false}`. The reason, observed/expected migration versions and any missing tables are logged, never returned to an unauthenticated caller. |
 
 The image's `HEALTHCHECK` uses `/healthz`. A reverse proxy or orchestrator should route traffic on
 `/readyz`. Probe requests are logged at `debug`; all others at `info` with method, path (no query
@@ -179,11 +185,13 @@ pnpm --filter @kairo-cloud/app test
 pnpm --filter @kairo-cloud/app typecheck
 ```
 
-`src/db/migrate.postgres.test.ts`, `src/identity/identity.postgres.test.ts`,
-`src/connector/connector.postgres.test.ts`, `src/github/github-service.postgres.test.ts` and
-`src/webhooks/github-webhook.postgres.test.ts` exercise the real migrations, identity endpoints,
-connector queue, GitHub links and webhook ingest against PostgreSQL when `TEST_DATABASE_URL` is set,
-inside throwaway schemas they drop afterwards; without the variable they are skipped.
+`src/db/migrate.postgres.test.ts`, `src/db/app-role.postgres.test.ts`,
+`src/identity/identity.postgres.test.ts`, `src/connector/connector.postgres.test.ts`,
+`src/github/github-service.postgres.test.ts`, `src/webhooks/github-webhook.postgres.test.ts` and
+`src/index.shutdown.postgres.test.ts` exercise the real migrations, the restricted app role,
+identity endpoints, connector queue, GitHub links, webhook ingest and a held-poll shutdown against
+PostgreSQL when `TEST_DATABASE_URL` is set, inside throwaway schemas they drop afterwards; without
+the variable they are skipped.
 
 ```sh
 TEST_DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo pnpm --filter @kairo-cloud/app test
@@ -269,5 +277,10 @@ firewall and troubleshooting, is [`cloud/docs/deployment.md`](../../docs/deploym
   says otherwise.
 - Secrets come from the environment only. TOTP secrets are stored encrypted with
   `TOKEN_ENCRYPTION_KEY`; GitHub user tokens are not stored at all.
-- SIGTERM/SIGINT stop accepting connections, drain in-flight requests, close the pool, and exit;
-  `SHUTDOWN_TIMEOUT_MS` (default 10 s) is the hard limit. Compose's `stop_grace_period` is longer.
+- SIGTERM/SIGINT wake held polls (abort + notifier close), stop accepting connections, drain
+  in-flight requests, close the pool, and exit 0; `SHUTDOWN_TIMEOUT_MS` (default 75 s, above the
+  70 s maximum hold) is the hard limit. Compose's `stop_grace_period` is 90 s.
+- The app runs as `kairo_app`: DML only, no DDL, `INSERT` only on `audit_events`. Migrations run as
+  the owner role in the one-shot `migrate` service; the owner credential never reaches the app.
+- The app's daily retention interval is the only scheduler (one instance per database); the
+  maintenance CLI remains for one-off runs.

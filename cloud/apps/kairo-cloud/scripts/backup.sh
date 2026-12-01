@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Dump PostgreSQL with pg_dump -Fc, encrypt the stream with age, keep 30 daily dumps plus the
-# last dump of every month. Requires: pg_dump (PostgreSQL 17 client), age, sha256sum, sort.
+# Dump PostgreSQL with pg_dump -Fc, encrypt the stream with age, keep 30 daily dumps plus the last
+# dump of each of the most recent 12 months. Requires: pg_dump (PostgreSQL 17 client), age, sha256sum, sort.
 set -Eeuo pipefail
 umask 077
 
@@ -47,6 +47,8 @@ command -v sha256sum >/dev/null || die "sha256sum is not installed"
 
 mkdir -p "$backup_dir"
 backup_dir=$(cd -- "$backup_dir" && pwd)
+# A killed run leaves a partial ciphertext; it is never restorable and must not accumulate.
+rm -f -- "$backup_dir"/kairo-*.dump.age.partial
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 name="kairo-$stamp.dump.age"
@@ -85,15 +87,16 @@ for ((i = ${#sorted[@]} - 1; i >= 0 && i >= ${#sorted[@]} - keep_daily; i--)); d
   keep["${sorted[$i]}"]=1
 done
 
-# The last dump of each calendar month survives independent of the daily window.
+# The last dump of each calendar month survives the daily window, bounded to the most recent year.
 declare -A month_last=()
 for file in "${sorted[@]}"; do
   base=${file##*/}
   month=${base:6:6}
   month_last["$month"]=$file
 done
-for file in "${month_last[@]}"; do
-  keep["$file"]=1
+mapfile -t months < <(printf '%s\n' "${!month_last[@]}" | sort -r)
+for ((i = 0; i < ${#months[@]} && i < 12; i++)); do
+  keep["${month_last[${months[$i]}]}"]=1
 done
 
 for file in "${sorted[@]}"; do

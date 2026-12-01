@@ -542,6 +542,8 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     expect(wake.status).toBe(404)
     const shares = await call('/v1/shares/mine', { method: 'GET', token: tokenA })
     expect(shares.status).toBe(404)
+    const sharesWithoutToken = await call('/v1/shares/mine', { method: 'GET' })
+    expect(sharesWithoutToken.status).toBe(401)
   })
 
   it('requires a connector token and treats a token for another machine as that machine', async () => {

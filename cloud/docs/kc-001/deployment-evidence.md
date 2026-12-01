@@ -237,7 +237,9 @@ $ docker inspect --format '{{.State.ExitCode}}' kairo-arm64-app
 0
 ```
 
-The shutdown logs show the drain completing before the process exits:
+The shutdown logs show the drain completing before the process exits. This run predates the I5
+hardening: the current default is 75 s, above the 70 s maximum poll hold, and held polls are woken
+before `server.close()`.
 
 ```console
 {"level":"info","msg":"shutdown requested","signal":"SIGTERM","timeoutMs":10000}

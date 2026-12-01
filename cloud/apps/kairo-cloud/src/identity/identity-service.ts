@@ -89,7 +89,7 @@ const DUMMY_PASSWORD_HASH =
 
 const CONTROL = /[\u0000-\u001f\u007f]/
 const CONTROL_GLOBAL = /[\u0000-\u001f\u007f]/g
-const AUTH_COOKIE = 'kairo_auth'
+const AUTH_COOKIE = '__Host-kairo_auth'
 
 export type IdentityDeps = Readonly<{
   db: Database
@@ -171,7 +171,6 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
   const { db, logger, config, keys } = deps
   const now = deps.now ?? (() => Date.now())
   const pageSecret = derivePageSecret(config.session.signingKey)
-  const origin = config.publicBaseUrl
   const issuer = config.publicBaseUrl
   const backoff =
     deps.backoff ??
@@ -513,10 +512,10 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     target.searchParams.set('code', code)
     target.searchParams.set('state', request.state)
     noStore(c)
-    const secure = origin.startsWith('https:') ? '; Secure' : ''
+    // __Host- requires Secure, Path=/ and no Domain: a sibling host cannot overwrite the cookie.
     c.header(
       'Set-Cookie',
-      `${AUTH_COOKIE}=${encodeURIComponent(authCookieValue(account.id, now() + 12 * 60 * 60_000))}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200${secure}`
+      `${AUTH_COOKIE}=${encodeURIComponent(authCookieValue(account.id, now() + 12 * 60 * 60_000))}; Path=/; HttpOnly; SameSite=Lax; Max-Age=43200; Secure`
     )
     return c.redirect(target.toString(), 302)
   })

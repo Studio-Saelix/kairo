@@ -365,9 +365,13 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
 
   it('still requires approval when a browser cookie is present', async () => {
     const signedIn = await signIn()
-    const cookie = signedIn.approval.headers.get('set-cookie')?.split(';')[0]
-    expect(cookie).toBeTruthy()
-    const { response, page } = await fetchPage(authorizeParams(), { cookie: cookie as string })
+    const setCookie = signedIn.approval.headers.get('set-cookie') ?? ''
+    const cookie = setCookie.split(';')[0] ?? ''
+    expect(cookie.startsWith('__Host-kairo_auth=')).toBe(true)
+    expect(setCookie).toMatch(/; Secure/)
+    expect(setCookie).toMatch(/; Path=\//)
+    expect(setCookie.toLowerCase()).not.toContain('domain=')
+    const { response, page } = await fetchPage(authorizeParams(), { cookie })
     expect(response.status).toBe(200)
     expect(response.headers.get('location')).toBeNull()
     expect(page).toContain('Approve sign-in')

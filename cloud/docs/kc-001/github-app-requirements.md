@@ -94,12 +94,13 @@ Rules the mapping must honour:
 
 | Secret | Where it lives | Rotation |
 |---|---|---|
-| App private key (`.pem`) | server secret store / env, `0400`, never in git | 90 days, or immediately on suspicion |
+| App private key (`.pem`) | **not used in v1**: no App JWT or installation token is minted, so the service does not read one. Add it only when an App-authenticated call exists. | — |
 | Webhook secret | server env | 180 days; GitHub allows one active secret |
 | Client secret | server env | 180 days |
 | GitHub user tokens | **not stored**: discarded in the callback once the numeric id, login and installations are read | revoke on unlink is unnecessary because none is kept |
 
-Losing the App private key means regenerating it and redeploying; webhook delivery pauses until then.
+There is no App private key to lose in v1; the bot id is read from GitHub's public `/users/<slug>[bot]`
+route and the OAuth exchange uses the client secret.
 
 ## Data the service stores (and does not)
 
