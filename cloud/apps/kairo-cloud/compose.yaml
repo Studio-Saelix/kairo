@@ -19,16 +19,6 @@ x-app: &app
   build:
     context: ../..
     dockerfile: apps/kairo-cloud/Dockerfile
-  env_file:
-    - path: .env
-      required: true
-  environment:
-    # Compose owns the database address; DATABASE_URL in .env is for running outside Compose.
-    # POSTGRES_PASSWORD must be URL-safe (for example: openssl rand -hex 24).
-    DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
-    PORT: '8080'
-    # One reverse proxy (Caddy) in front. 0 disables per-IP buckets and X-Forwarded-For.
-    TRUSTED_PROXY_HOPS: '1'
   read_only: true
   tmpfs:
     - /tmp:size=64m,mode=1777
@@ -38,6 +28,36 @@ x-app: &app
     - no-new-privileges:true
   pids_limit: 256
   logging: *logging
+
+# Only what the service reads. Compose still loads .env for interpolation, but the app never gets
+# POSTGRES_PASSWORD, the backup recipient or the image tags.
+x-app-env: &app-env
+  # Compose owns the database address; DATABASE_URL in .env is for running outside Compose.
+  # The app connects as the restricted role created by initdb/10-kairo-app-role.sh.
+  DATABASE_URL: postgres://kairo_app:${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+  PORT: '8080'
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in .env}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  SHUTDOWN_TIMEOUT_MS: ${SHUTDOWN_TIMEOUT_MS:-75000}
+  SESSION_SIGNING_KEY: ${SESSION_SIGNING_KEY:?set SESSION_SIGNING_KEY in .env}
+  SESSION_SIGNING_KEY_ID: ${SESSION_SIGNING_KEY_ID:?set SESSION_SIGNING_KEY_ID in .env}
+  SESSION_SIGNING_KEY_PREVIOUS: ${SESSION_SIGNING_KEY_PREVIOUS:-}
+  SESSION_SIGNING_KEY_PREVIOUS_ID: ${SESSION_SIGNING_KEY_PREVIOUS_ID:-}
+  SESSION_SIGNING_KEY_NOT_AFTER: ${SESSION_SIGNING_KEY_NOT_AFTER:-}
+  SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER: ${SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER:-}
+  AUTH_ALLOWED_CLIENT_IDS: ${AUTH_ALLOWED_CLIENT_IDS:-orca-desktop}
+  AUTH_ORG_ID: ${AUTH_ORG_ID:-kairo}
+  AUTH_ORG_NAME: ${AUTH_ORG_NAME:-Kairo}
+  TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY in .env}
+  # Exactly one reverse proxy (Caddy) in front. Direct exposure uses 0.
+  TRUSTED_PROXY_HOPS: '1'
+  GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+  GITHUB_APP_SLUG: ${GITHUB_APP_SLUG:-}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+  GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+  GITHUB_API_BASE_URL: ${GITHUB_API_BASE_URL:-https://api.github.com}
+  GITHUB_OAUTH_BASE_URL: ${GITHUB_OAUTH_BASE_URL:-https://github.com}
 
 services:
   caddy:
@@ -73,11 +93,15 @@ services:
     image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
     restart: unless-stopped
     environment:
+      # Owner role: migrations only. The app logs in as kairo_app (created by the init hook).
       POSTGRES_USER: ${POSTGRES_USER:-kairo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-kairo}
+      KAIRO_APP_PASSWORD: ${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Fresh-volume init only: creates kairo_app with DML and INSERT-only audit access.
+      - ./initdb:/docker-entrypoint-initdb.d:ro
     # No published port: only this project's backend network reaches the database.
     shm_size: 256mb
     healthcheck:
@@ -97,7 +121,9 @@ services:
     <<: *app
     command: ['/scripts/migrate-once.sh']
     environment:
+      # Owner role: the only one allowed to DDL. The app never gets this credential.
       DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
       APP_DIR: /app/apps/kairo-cloud
     volumes:
       - ./scripts:/scripts:ro
@@ -113,6 +139,7 @@ services:
 
   app:
     <<: *app
+    environment: *app-env
     expose:
       - '8080'
     healthcheck:
@@ -123,8 +150,8 @@ services:
       start_period: 20s
     restart: unless-stopped
     mem_limit: 1g
-    # Longer than SHUTDOWN_TIMEOUT_MS so the app's own drain finishes before SIGKILL.
-    stop_grace_period: 20s
+    # Longer than the default SHUTDOWN_TIMEOUT_MS (75 s) so the app's own drain finishes before SIGKILL.
+    stop_grace_period: 90s
     depends_on:
       postgres:
         condition: service_healthy
@@ -133,7 +160,7 @@ services:
     networks: [edge, backend]
 
   # On demand only: docker compose --profile backup run --rm backup
-  # Retention is 30 daily dumps plus the last dump of every month.
+  # Retention is 30 daily dumps plus the last dump of each of the most recent 12 months.
   backup:
     profiles: ['backup']
     image: ${KAIRO_CLOUD_BACKUP_IMAGE:-kairo-cloud-backup:local}
@@ -144,8 +171,9 @@ services:
     environment:
       PGHOST: postgres
       PGPORT: '5432'
-      PGUSER: ${POSTGRES_USER:-kairo}
-      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # Read-only dump through the restricted role; never the schema owner.
+      PGUSER: kairo_app
+      PGPASSWORD: ${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}
       PGDATABASE: ${POSTGRES_DB:-kairo}
       BACKUP_DIR: /backups
       BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?set BACKUP_AGE_RECIPIENT in .env}

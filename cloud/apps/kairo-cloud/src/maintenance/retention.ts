@@ -46,11 +46,11 @@ export async function runRetention(db: Database): Promise<RetentionCounts> {
       tx,
       `DELETE FROM webhook_deliveries WHERE received_at < now() - interval '30 days'`
     )
-    const auditEvents = await affected(
-      tx,
-      `DELETE FROM audit_events WHERE created_at < now() - $1 * interval '1 day'`,
-      [AUDIT_RETENTION_DAYS]
-    )
+    // The runtime role has INSERT only on audit_events; this SECURITY DEFINER function does the prune.
+    const audit = await tx.query('SELECT kairo_prune_audit_events(current_schema(), $1) AS count', [
+      AUDIT_RETENTION_DAYS
+    ])
+    const auditEvents = Number(audit.rows[0]?.count ?? 0)
     return {
       authCodes,
       refreshTokens,

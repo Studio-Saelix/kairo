@@ -15,16 +15,6 @@ x-app: &app
   build:
     context: ../..
     dockerfile: apps/kairo-cloud/Dockerfile
-  env_file:
-    - path: .env
-      required: true
-  environment:
-    # Compose owns the database address; DATABASE_URL in .env is for running outside Compose.
-    # POSTGRES_PASSWORD must be URL-safe (for example: openssl rand -hex 24).
-    DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
-    PORT: '8080'
-    # One reverse proxy (Caddy) in front; keep 0 only when the app is directly reachable.
-    TRUSTED_PROXY_HOPS: '1'
   read_only: true
   tmpfs:
     - /tmp
@@ -33,6 +23,33 @@ x-app: &app
     - no-new-privileges:true
   logging: *logging
 
+# Only what the service reads; .env still supplies Compose interpolation.
+x-app-env: &app-env
+  DATABASE_URL: postgres://kairo_app:${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+  PORT: '8080'
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in .env}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  SHUTDOWN_TIMEOUT_MS: ${SHUTDOWN_TIMEOUT_MS:-75000}
+  SESSION_SIGNING_KEY: ${SESSION_SIGNING_KEY:?set SESSION_SIGNING_KEY in .env}
+  SESSION_SIGNING_KEY_ID: ${SESSION_SIGNING_KEY_ID:?set SESSION_SIGNING_KEY_ID in .env}
+  SESSION_SIGNING_KEY_PREVIOUS: ${SESSION_SIGNING_KEY_PREVIOUS:-}
+  SESSION_SIGNING_KEY_PREVIOUS_ID: ${SESSION_SIGNING_KEY_PREVIOUS_ID:-}
+  SESSION_SIGNING_KEY_NOT_AFTER: ${SESSION_SIGNING_KEY_NOT_AFTER:-}
+  SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER: ${SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER:-}
+  AUTH_ALLOWED_CLIENT_IDS: ${AUTH_ALLOWED_CLIENT_IDS:-orca-desktop}
+  AUTH_ORG_ID: ${AUTH_ORG_ID:-kairo}
+  AUTH_ORG_NAME: ${AUTH_ORG_NAME:-Kairo}
+  TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY in .env}
+  # The dev stack publishes the app directly: no proxy hop, so X-Forwarded-For is ignored.
+  TRUSTED_PROXY_HOPS: '0'
+  GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+  GITHUB_APP_SLUG: ${GITHUB_APP_SLUG:-}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+  GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+  GITHUB_API_BASE_URL: ${GITHUB_API_BASE_URL:-https://api.github.com}
+  GITHUB_OAUTH_BASE_URL: ${GITHUB_OAUTH_BASE_URL:-https://github.com}
+
 services:
   postgres:
     image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
@@ -40,8 +57,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-kairo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-kairo}
+      KAIRO_APP_PASSWORD: ${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
     # No published port: only services on this project's network can reach the database.
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
@@ -57,6 +76,9 @@ services:
   migrate:
     <<: *app
     command: ['node', 'dist/db/migrate.js']
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
     restart: 'no'
     healthcheck:
       disable: true
@@ -66,6 +88,7 @@ services:
 
   app:
     <<: *app
+    environment: *app-env
     ports:
       - '${KAIRO_CLOUD_BIND:-127.0.0.1}:${KAIRO_CLOUD_HOST_PORT:-8080}:8080'
     depends_on:
@@ -74,8 +97,8 @@ services:
       migrate:
         condition: service_completed_successfully
     restart: unless-stopped
-    # Longer than SHUTDOWN_TIMEOUT_MS so the app's own drain finishes before SIGKILL.
-    stop_grace_period: 20s
+    # Longer than the default SHUTDOWN_TIMEOUT_MS (75 s) so the app's own drain finishes before SIGKILL.
+    stop_grace_period: 90s
 
 volumes:
   pgdata:

@@ -427,7 +427,7 @@ export async function runConnectorMaintenance(
       "DELETE FROM deliveries WHERE settled_at IS NOT NULL AND settled_at < now() - interval '7 days'"
     )
     await tx.query('DELETE FROM host_key_nonces WHERE expires_at < now()')
-    await tx.query("DELETE FROM audit_events WHERE created_at < now() - interval '90 days'")
+    await tx.query('SELECT kairo_prune_audit_events(current_schema(), 90)')
     const result = { expired: expired.rows.length, pruned: pruned.rows.length }
     if (result.expired > 0 || result.pruned > 0) {
       logger.info('connector maintenance', result)
