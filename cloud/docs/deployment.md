@@ -12,11 +12,14 @@ The stack is in [`cloud/apps/kairo-cloud`](../apps/kairo-cloud):
 | `app`      | Node 24 service as `kairo_app` (no DDL), `/healthz` healthcheck       |
 | `postgres` | PostgreSQL 17, owner role, named volume, no published port            |
 | `migrate`  | One-shot forward-only migrations as the owner; `app` waits for exit 0 |
-| `backup`   | One-shot `pg_dump` as `kairo_app` + `age`, only with `--profile backup` |
+| `backup`   | One-shot `pg_dump` as `kairo_backup` (read-only) + `age`, `--profile backup` |
+| `maintenance` | One-shot audit pruning as the owner, `--profile maintenance`        |
 
 Only Caddy publishes ports. `postgres` lives on an internal network with no gateway; the app is on
-that network and on the edge network, which is also its only egress path to GitHub. The app never
-holds the owner credential: migrations DDL as `POSTGRES_USER`, runtime DML as `kairo_app`.
+that network and on the edge network, which is also its only egress path to GitHub. Three roles:
+`POSTGRES_USER` owns the database and runs migrations; `kairo_app` is the runtime DML role;
+`kairo_backup` may only read, so a dump includes `audit_events` while a stolen backup credential
+cannot write.
 
 ## 1. Prerequisites
 
@@ -96,8 +99,11 @@ Edit `.env`. At minimum set:
   embedded in the migrate `DATABASE_URL`.
 - `KAIRO_APP_PASSWORD` — `openssl rand -hex 24` for `kairo_app`, the restricted runtime role. The
   app gets this one, never `POSTGRES_PASSWORD`.
-- `TRUSTED_PROXY_HOPS=1` — exactly one proxy (Caddy) is in front. Use `0` only if the app is reached
-  directly; `0` ignores `X-Forwarded-For` and keys rate limits on the socket address.
+- `KAIRO_BACKUP_PASSWORD` — `openssl rand -hex 24` for `kairo_backup`, the read-only dump role. Only
+  the one-shot backup container gets it.
+- `TRUSTED_PROXY_HOPS=1` — exactly one proxy (Caddy) is in front. The Compose file reads this value
+  and defaults to `1`. Use `0` only if the app is reached directly; `0` ignores `X-Forwarded-For`
+  and keys rate limits on the socket address.
 - `SESSION_SIGNING_KEY` — base64 PKCS8 DER of an EC P-256 key:
   ```sh
   openssl ecparam -name prime256v1 -genkey -noout \
@@ -119,14 +125,19 @@ The service refuses to start on a missing or malformed value and lists every pro
 printing a secret. `docker compose config --quiet` validates the Compose file and interpolation.
 
 **Database roles.** `POSTGRES_USER` owns the database and is used only by the one-shot `migrate`
-service. On a fresh volume the `postgres` container runs [`initdb/10-kairo-app-role.sh`](../apps/kairo-cloud/initdb/10-kairo-app-role.sh),
-which creates `kairo_app` with `CONNECT`/`USAGE`, DML on the schema, `INSERT` only on
-`audit_events`, and no `CREATE`. Migration `0008` reasserts the grants and adds the
-`kairo_prune_audit_events` function the app calls for audit retention. Init hooks run only on a
-fresh `pgdata`; for an existing volume run the same script once and then migrate:
+and `maintenance` services. The init hook [`initdb/10-kairo-roles.sh`](../apps/kairo-cloud/initdb/10-kairo-roles.sh)
+creates **roles only** — `kairo_app` and `kairo_backup` with `CONNECT` and schema `USAGE`. Every
+table privilege lives in migrations: `0008` gives the app DML with `INSERT` only on `audit_events`
+and no ledger writes, and `0009` gives the backup role `SELECT` on every table (including
+`audit_events`) and nothing else. Because the init script never grants table privileges, re-running
+it cannot undo the role separation.
+
+Init hooks run only on a fresh `pgdata`. On an existing volume, run the same role-creation script
+once and then migrate. Nothing is re-granted: migrations that already applied are skipped, and the
+script only creates/updates the two roles.
 
 ```sh
-docker compose exec -T postgres sh /docker-entrypoint-initdb.d/10-kairo-app-role.sh
+docker compose exec -T postgres sh /docker-entrypoint-initdb.d/10-kairo-roles.sh
 docker compose run --rm migrate
 ```
 
@@ -203,6 +214,10 @@ or Sencho health checks.
 ## 7. Backups
 
 Backups are encrypted with `age` before they touch disk. Only the public recipient is on the VM.
+The backup container connects as `kairo_backup`, which may `SELECT` every table — including
+`audit_events` — and has no DML or DDL, so a dump is complete and a stolen backup credential cannot
+write. The app role is deliberately **not** the dump identity: it cannot read `audit_events`, so
+`pg_dump` as `kairo_app` aborts with `permission denied for table audit_events`.
 
 ```sh
 cd /opt/kairo/cloud/apps/kairo-cloud
@@ -227,15 +242,26 @@ Schedule it daily with cron (adjust the path and time):
 
 ### Retention sweep
 
-The app's own daily interval (one app instance per database) runs the same sweep as the CLI: expired
-authorization codes, expired refresh tokens and their used-token ciphertext, expired host-key
-nonces, expired GitHub pending links, webhook dedupe rows older than 30 days and audit rows older
-than 90 days. Audit pruning goes through the `kairo_prune_audit_events` function because the app
-role may only `INSERT` audit rows. Run it by hand after an incident or before a migration:
+Two sweeps with different privileges:
+
+- **The app's daily interval** (one app instance per database) prunes expired authorization codes,
+  expired refresh tokens and their used-token ciphertext, expired host-key nonces, expired GitHub
+  pending links and webhook dedupe rows older than 30 days. It never touches `audit_events`: the
+  runtime role has `INSERT` only, so the app has no delete path to the audit log.
+- **The owner-run maintenance one-shot** prunes `audit_events` older than 90 days, a fixed value in
+  `src/maintenance/retention.ts`; no caller or environment variable supplies it. Run it daily from
+  cron or by hand after an incident:
 
 ```sh
-docker compose run --rm --no-deps app node dist/cli/maintenance.js
+docker compose --profile maintenance run --rm maintenance
 ```
+
+```cron
+30 3 * * * cd /opt/kairo/cloud/apps/kairo-cloud && docker compose --profile maintenance run --rm maintenance >> "$HOME/kairo-maintenance.log" 2>&1
+```
+
+Audit pruning is a plain `DELETE` as the owner; the `SECURITY DEFINER` function from `0008` was
+removed by `0009` so a compromised app cannot call it.
 
 Copy `backups/` off the VM regularly (`rsync`, object storage, or a backup host). The files are
 encrypted, but the retention window lives on the same disk as PostgreSQL, so the copy is what makes
@@ -304,9 +330,11 @@ docker compose --profile backup run --rm backup
 # Keep the current image for rollback (name it with today's date)
 docker tag "$(grep '^KAIRO_CLOUD_IMAGE=' .env | cut -d= -f2-)" kairo-cloud:rollback-$(date -u +%Y%m%d)
 
-# 1. Pull the new image from the registry, then update KAIRO_CLOUD_IMAGE in .env.
-#    If you build on the VM instead, run `docker compose build app migrate` here.
-docker compose pull app migrate caddy
+# 1. Get the new image. `pull` only works for a registry tag; the default local tag must be built.
+#    Local build (KAIRO_CLOUD_IMAGE=kairo-cloud:local):
+docker compose build app migrate
+#    Published tag instead (KAIRO_CLOUD_IMAGE=registry.example/kairo-cloud:<tag>):
+# docker compose pull app migrate caddy
 
 # 2. Migrate explicitly and read the output
 docker compose run --rm migrate
@@ -356,6 +384,8 @@ the app and Caddy root filesystems are read-only.
 | `/readyz` 503, `"reason":"database_ahead_of_build"` | `current` is higher than `expected`; the image is older than the schema (rollback after a migration) | Roll forward to the image that shipped the migration, or restore a pre-migration backup into a separate database. |
 | `/readyz` 503, `"reason":"schema_incomplete"` with `missingTables` | A restore or manual change dropped a core table while `schema_migrations` still matches | Restore the missing table from a backup; do not fake the ledger. |
 | `/readyz` 503, `"reason":"migrations_not_applied"` | The ledger table itself is absent (empty database) | Run `docker compose run --rm migrate`. |
+| Backup exits with `permission denied for table audit_events` | The backup container must connect as `kairo_backup`; `docker compose config` shows `PGUSER` and `PGPASSWORD` | Never point the dump at `kairo_app` (it cannot read audit) or at the owner. Re-run `docker compose run --rm migrate` so `0009` grants the backup role `SELECT`. |
+| `maintenance` exits with `permission denied for table audit_events` | It must run as the owner (`--profile maintenance`), not the app role | Use `docker compose --profile maintenance run --rm maintenance`; the app role has no delete path to the audit log by design. |
 | Caddy returns 502 (JSON `proxy_error`) | `docker compose ps app`, `docker compose logs app`, `docker compose exec caddy wget -qO- http://app:8080/healthz` | The app is down or unhealthy. Check the config error printed at startup (it lists every invalid variable). `caddy` starts before the app is ready on a cold boot and answers 502 until then. |
 | No certificate / TLS errors | `docker compose logs caddy`, DNS `A`/`AAAA`, `ufw status`, ports 80/443 reachable from outside | Point DNS at the VM first, open 80/443, remove a stale `Caddyfile` override, then `docker compose restart caddy`. |
 | GitHub webhook returns 401 or 429 | The App's webhook secret vs `GITHUB_WEBHOOK_SECRET` (at least 32 bytes); `"msg":"github webhook rejected"` is aggregated per reason, not per attempt | 401: set the same secret in GitHub and `.env`, then `docker compose up -d --no-deps app`. 429: a per-IP bucket is saturated; GitHub retries; check for a flood in the Caddy access log. |
@@ -379,7 +409,8 @@ here.
 | Health URL | `https://<KAIRO_CLOUD_HOST>/readyz` (200 only when DB and schema match) |
 | Migrate command | `docker compose run --rm migrate` |
 | Backup command | `docker compose --profile backup run --rm backup` |
-| Upgrade | `docker compose pull` → `docker compose run --rm migrate` → `docker compose up -d --no-deps app caddy` |
+| Maintenance command | `docker compose --profile maintenance run --rm maintenance` |
+| Upgrade | get the image (`docker compose build app migrate` for the local tag, `docker compose pull` for a registry tag) → `docker compose run --rm migrate` → `docker compose up -d --no-deps app caddy` |
 | Rollback | re-run `app` with the kept `kairo-cloud:rollback-YYYYMMDD` tag |
 
 Sencho should treat `migrate` as a precondition, not a long-running service, and should alert on

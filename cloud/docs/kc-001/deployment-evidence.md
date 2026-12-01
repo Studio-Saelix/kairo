@@ -261,3 +261,101 @@ worked around in the runbook:
    the runtime layer.
 
 No application source changed.
+
+## KC-I5VF role, backup and init drill
+
+Recorded 2026-12-01 UTC on x86_64 Linux (Docker, `postgres:17.12-alpine` with
+`initdb/10-kairo-roles.sh` mounted and `postgres:17-client` + `age` from `Dockerfile.backup`). The
+container was created with the production environment names (`POSTGRES_USER`, `KAIRO_APP_PASSWORD`,
+`KAIRO_BACKUP_PASSWORD`) and migrations `1..9` ran as the owner.
+
+### N1 — the backup identity can dump and the app identity cannot
+
+```console
+$ pg_dump -Fc --no-owner --no-privileges -U kairo_backup -d kairo > kairo.dump
+exit=0 bytes=46732
+
+$ pg_dump -Fc --no-owner --no-privileges -U kairo_app -d kairo > kairo-app.dump
+pg_dump: error: query failed: ERROR:  permission denied for table audit_events
+pg_dump: detail: Query was: COPY public.audit_events (...) TO stdout;
+exit=1
+
+$ PGUSER=kairo ... scripts/backup.sh          # owner identity
+backup: the backup role can write audit_events; connect as the read-only kairo_backup role
+
+$ PGUSER=kairo_backup ... scripts/backup.sh
+backup: dumping database and encrypting to /backups/kairo-20261201T062032Z.dump.age
+backup: wrote /backups/kairo-20261201T062032Z.dump.age (46932 bytes)
+```
+
+The encrypted dump restored into a fresh database with `restore.sh` (owner identity, checksum
+verified, `--single-transaction`). An app process pointed at the restored database answered:
+
+```console
+$ curl -s -w '%{http_code}\n' http://127.0.0.1:18099/readyz
+200
+{"ready":true}
+$ curl -s -w '%{http_code}\n' http://127.0.0.1:18099/healthz
+{"status":"ok"} 200
+```
+
+### N2 — the app cannot delete audit rows
+
+```console
+$ psql -U kairo_app -d kairo
+INSERT INTO audit_events (kind) VALUES ('drill_row');   -- INSERT 0 1
+DELETE FROM audit_events;                                -- ERROR: permission denied for table audit_events
+SELECT count(*) FROM audit_events;                       -- ERROR: permission denied for table audit_events
+UPDATE audit_events SET kind='x';                        -- ERROR: permission denied for table audit_events
+TRUNCATE audit_events;                                   -- ERROR: permission denied for table audit_events
+SELECT kairo_prune_audit_events('public', 1);            -- ERROR: function ... does not exist
+INSERT INTO schema_migrations (version,name,checksum) VALUES (9999,'x','x');
+                                                         -- ERROR: permission denied for table schema_migrations
+```
+
+The owner-run one-shot keeps its fixed retention:
+
+```console
+$ node dist/cli/maintenance.js      # owner DATABASE_URL
+{"pruned":{"authCodes":0,...,"webhookDeliveries":0,"auditEvents":1}}
+$ psql -U kairo -d kairo -tAc "select count(*) from audit_events where kind='old_audit'"
+0
+
+$ DATABASE_URL=postgres://kairo_app:... node dist/cli/maintenance.js
+permission denied for table audit_events
+```
+
+### N4 — the init sequence is safe on both volume states
+
+Already migrated (ledger at 9), rerun the role-creation script and then migrate:
+
+```console
+$ docker exec postgres sh /docker-entrypoint-initdb.d/10-kairo-roles.sh
+$ node dist/db/migrate.js
+{"level":"info","msg":"migrations complete","applied":[],"latest":9}
+app: audit SELECT=f DELETE=f ledger INSERT=f audit INSERT=t accounts UPDATE=t
+```
+
+Pre-`0008` (ledger at 7), same sequence:
+
+```console
+$ node dist/db/migrate.js            # only 0001..0007 present
+{"level":"info","msg":"migrations complete","applied":[1,2,3,4,5,6,7],"latest":7}
+$ docker exec postgres sh /docker-entrypoint-initdb.d/10-kairo-roles.sh
+$ node dist/db/migrate.js
+{"level":"info","msg":"migrations complete","applied":[8,9],"latest":9}
+app: audit SELECT=f DELETE=f ledger INSERT=f audit INSERT=t
+backup: audit SELECT=t INSERT=f
+```
+
+### N5 — fresh-database suite
+
+Fifteen fresh databases on one cluster, full suite in parallel per database:
+
+```console
+failures: 0 / 15
+```
+
+The deterministic reproduction (a concurrent database-level `REVOKE` committed while `0008` waits on
+its `GRANT CONNECT`) fails with `XX000 tuple concurrently updated` without the retry and succeeds
+with it. `scripts/e2e-protocol.mjs`: **17/17 PASS**, migrations `1..9`.

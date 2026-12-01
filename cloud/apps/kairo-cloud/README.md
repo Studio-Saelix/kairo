@@ -152,20 +152,22 @@ docker compose run --rm migrate node dist/db/migrate.js --dry-run   # same, insi
 
 ## Retention
 
-Expired authorization codes, expired refresh tokens (including their encrypted grace value),
-expired host-key nonces, expired GitHub pending links, webhook dedupe rows older than 30 days and
-`audit_events` older than 90 days are pruned by one sweep. The app runs it once a day on its own
-single-instance interval; the CLI is for one-off runs and prints rows removed per table:
+Two sweeps with different privileges. The app's daily interval prunes expired authorization codes,
+expired refresh tokens (including their encrypted grace value), expired host-key nonces, expired
+GitHub pending links and webhook dedupe rows older than 30 days; it never touches `audit_events`.
+The owner-run one-shot prunes `audit_events` older than 90 days (a fixed constant in
+`src/maintenance/retention.ts`) and prints rows removed per table:
 
 ```sh
 pnpm --filter @kairo-cloud/app build
-pnpm --filter @kairo-cloud/app maintenance
-# or inside Compose, against the running database:
-docker compose run --rm app node dist/cli/maintenance.js
+DATABASE_URL=postgres://owner:...@127.0.0.1:5432/kairo \
+  pnpm --filter @kairo-cloud/app maintenance
+# or inside Compose, as the owner:
+docker compose --profile maintenance run --rm maintenance
 ```
 
-The runtime role has `INSERT` only on `audit_events`, so the audit prune goes through the
-`kairo_prune_audit_events` function created by migration `0008`.
+The runtime role has `INSERT` only on `audit_events` and no `EXECUTE` on any prune helper (migration
+`0009` drops the `0008` function), so the app has no path to delete audit rows.
 
 ## Health
 
@@ -238,8 +240,8 @@ dependencies.
 ### Compose
 
 `compose.yaml` is the production stack: Caddy on 80/443, the app and PostgreSQL unpublished,
-one-shot `migrate`, and an on-demand `backup` profile. `compose.dev.yaml` is the no-TLS development
-stack that publishes the app on `127.0.0.1:8080`.
+one-shot `migrate`, an on-demand `backup` profile and an owner-run `maintenance` profile.
+`compose.dev.yaml` is the no-TLS development stack that publishes the app on `127.0.0.1:8080`.
 
 ```sh
 cp .env.example .env      # replace every placeholder; the service refuses to start otherwise
@@ -281,7 +283,9 @@ firewall and troubleshooting, is [`cloud/docs/deployment.md`](../../docs/deploym
 - SIGTERM/SIGINT wake held polls (abort + notifier close), stop accepting connections, drain
   in-flight requests, close the pool, and exit 0; `SHUTDOWN_TIMEOUT_MS` (default 75 s, above the
   70 s maximum hold) is the hard limit. Compose's `stop_grace_period` is 90 s.
-- The app runs as `kairo_app`: DML only, no DDL, `INSERT` only on `audit_events`. Migrations run as
-  the owner role in the one-shot `migrate` service; the owner credential never reaches the app.
-- The app's daily retention interval is the only scheduler (one instance per database); the
-  maintenance CLI remains for one-off runs.
+- The app runs as `kairo_app`: DML only, no DDL, `INSERT` only on `audit_events` and no path to
+  delete audit rows. The backup container runs as `kairo_backup`: `SELECT` on every table including
+  `audit_events`, no DML and no DDL. Migrations run as the owner role in the one-shot `migrate`
+  service; the owner credential never reaches the app or the backup container.
+- The app's daily retention interval is the only scheduler (one instance per database) and it never
+  prunes audit rows; audit retention is the owner-run `maintenance` one-shot.
