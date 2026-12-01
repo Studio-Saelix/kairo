@@ -123,8 +123,9 @@ curl -s 127.0.0.1:8080/readyz
 ```
 
 The signing key can also be rotated with an overlapping previous key
-(`SESSION_SIGNING_KEY_PREVIOUS[_ID]`) and retired with `..._NOT_AFTER`; a retired key is never
-served in the JWKS again. A full manual sign-in → session → refresh → connector-token run is
+(`SESSION_SIGNING_KEY_PREVIOUS[_ID]`); retire the **previous** key with
+`SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER`, and a retired key is never served again. The service
+refuses to sign with a current key whose `not_after` has passed. A full manual sign-in → session → refresh → connector-token run is
 documented in [`cloud/docs/kc-001/identity-manual-flow.md`](../../docs/kc-001/identity-manual-flow.md).
 
 Every variable is listed with its rules in [`.env.example`](.env.example). Startup fails with the
