@@ -63,8 +63,12 @@ export type MiotsuConnectionStatus = Readonly<{
   application: Readonly<{ id: string; name: string; version?: string }>
   apiBaseUrl: string
   webOrigin: string
+  /** The manifest web base, used to build the Miotsu token-settings link. */
+  webBaseUrl: string
   level: MiotsuLevel
   scopes: readonly string[]
+  /** A short display prefix; never the token, and null when the token was too short to show. */
+  tokenPrefix: string | null
   expiresAt: string | null
   connectedAt: string
   lastVerifiedAt: string | null
@@ -151,6 +155,7 @@ export type MiotsuStoredConnection = Readonly<{
   pinnedAddresses: Readonly<Record<string, readonly string[]>>
   level: MiotsuLevel
   scopes: readonly string[]
+  tokenPrefix: string | null
   expiresAt: string | null
   connectedAt: string
   lastVerifiedAt: string | null

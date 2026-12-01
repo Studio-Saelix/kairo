@@ -7,6 +7,7 @@ import type {
   MiotsuVerifyResult
 } from '../../../shared/miotsu/miotsu-credential-types'
 import { MIOTSU_IMPLEMENTED_CAPABILITIES } from '../../../shared/miotsu/miotsu-capabilities'
+import { miotsuTokenDisplayPrefix } from '../../../shared/miotsu/miotsu-token-prefix'
 import { requestMiotsuApi } from './miotsu-api-client'
 import { toMiotsuConnectionStatus } from './miotsu-connection-records'
 import {
@@ -245,6 +246,7 @@ export async function verifyMiotsu(
     manifest: refreshed.manifest,
     scopes: access.scopes,
     level: access.level,
+    tokenPrefix: target.connection.tokenPrefix ?? miotsuTokenDisplayPrefix(token),
     lastVerifiedAt: new Date(context.now()).toISOString()
   }
   try {

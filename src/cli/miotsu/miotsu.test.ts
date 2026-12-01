@@ -11,8 +11,10 @@ const STATUS: MiotsuConnectionStatus = {
   application: { id: 'miotsu', name: 'Miotsu', version: '0.1.0' },
   apiBaseUrl: 'https://miotsu.example.test/api/integrations/saelix-connect/v1',
   webOrigin: 'https://miotsu.example.test',
+  webBaseUrl: 'https://miotsu.example.test',
   level: 4,
   scopes: ['project:read', 'issue:read'],
+  tokenPrefix: 'sct_0123…',
   expiresAt: '2026-09-01T00:00:00.000Z',
   connectedAt: '2026-06-01T12:00:00.000Z',
   lastVerifiedAt: '2026-06-01T12:00:00.000Z',
@@ -28,7 +30,7 @@ describe('Miotsu CLI status output', () => {
     expect(output).toContain('level: 4')
     expect(output).toContain('scopes: project:read, issue:read')
     expect(output).toContain('expires: 2026-09-01T00:00:00.000Z')
-    expect(output).toContain('token: stored in the OS keychain')
+    expect(output).toContain('token: sct_0123… stored in the OS keychain')
   })
 
   it('prints a clear empty and keychain-unavailable result', () => {

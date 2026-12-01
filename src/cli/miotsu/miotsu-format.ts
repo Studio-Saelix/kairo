@@ -14,7 +14,7 @@ export function formatMiotsuStatus(status: MiotsuConnectionStatus): string {
     `  expires: ${status.expiresAt ?? 'unknown'}`,
     `  connected: ${status.connectedAt}`,
     `  last verified: ${status.lastVerifiedAt ?? 'never'}`,
-    `  token: ${status.credentialPresent ? 'stored in the OS keychain' : 'missing; connect again'}`
+    `  token: ${status.credentialPresent ? tokenDescription(status.tokenPrefix) : 'missing; connect again'}`
   ].join('\n')
 }
 
@@ -54,4 +54,8 @@ export function formatMiotsuDisconnect(
 
 function formatScopes(scopes: readonly string[]): string {
   return scopes.length === 0 ? 'none' : scopes.join(', ')
+}
+
+function tokenDescription(prefix: string | null): string {
+  return prefix === null ? 'stored in the OS keychain' : `${prefix} stored in the OS keychain`
 }
