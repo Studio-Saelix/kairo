@@ -20,6 +20,7 @@ const CANONICAL_GUIDE_NAMES = [
   'kairo-emulator-android',
   'kairo-jira',
   'kairo-linear',
+  'kairo-miotsu',
   'kairo-orchestration',
   'kairo-per-workspace-env',
   'kairo-plugin-authoring'
@@ -34,6 +35,7 @@ const GUIDE_ALIASES = {
   'kairo-emulator-android': [],
   'kairo-jira': [],
   'kairo-linear': [],
+  'kairo-miotsu': [],
   'kairo-orchestration': [],
   'kairo-per-workspace-env': [],
   'kairo-plugin-authoring': []
@@ -49,6 +51,7 @@ const STUB_TOPICS = [
   'kairo-emulator-android',
   'kairo-jira',
   'kairo-linear',
+  'kairo-miotsu',
   'kairo-orchestration',
   'kairo-per-workspace-env',
   'kairo-plugin-authoring'
