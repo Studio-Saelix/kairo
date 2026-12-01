@@ -101,7 +101,10 @@ export const InstallationLifecycleSchema = z.object({
     account: z
       .object({ login: z.string().min(1).max(100), type: z.string().min(1).max(32) })
       .optional(),
-    repository_selection: z.enum(['all', 'selected']).optional()
+    repository_selection: z.enum(['all', 'selected']).optional(),
+    // Signed state: a later suspend/unsuspend carries a newer updated_at, so the key differs.
+    suspended_at: z.string().nullish(),
+    updated_at: z.string().optional()
   }),
   repositories: z
     .array(z.object({ id: z.number().int().positive(), full_name: z.string().min(1) }))
@@ -184,27 +187,39 @@ const stateDigest = (parts: readonly (string | number)[]): string =>
   createHash('sha256').update(parts.join('\u0000')).digest('hex').slice(0, 32)
 
 // Lifecycle events get the same signed-content treatment as delivery events: the action plus a
-// digest of the state the payload asserts. A captured body replayed under a fresh GUID collapses.
+// digest of the state the payload asserts, including the signed instant. A captured body replayed
+// under a fresh GUID collapses, while a later genuine suspend/unsuspend (or repo removal) differs.
 export function installationContentKey(
   event: 'installation' | 'installation_repositories',
   payload: InstallationLifecyclePayload
 ): string {
   const id = String(payload.installation.id)
+  // GitHub always sends updated_at; older fakes may not, so fall back to the action alone there.
+  const signedState = stateDigest([
+    payload.installation.suspended_at ?? '',
+    payload.installation.updated_at ?? ''
+  ])
+  const hasSignedState =
+    payload.installation.suspended_at !== undefined || payload.installation.updated_at !== undefined
   if (event === 'installation') {
     if (payload.action === 'created' || payload.action === 'deleted') {
       return `installation.${id}:${payload.action}:${stateDigest([
         payload.installation.account?.login ?? '',
         payload.installation.account?.type ?? '',
         payload.installation.repository_selection ?? '',
+        payload.installation.updated_at ?? '',
         ...(payload.repositories ?? []).map((repo) => repo.id)
       ])}`
     }
-    return `installation.${id}:${payload.action}`
+    return hasSignedState
+      ? `installation.${id}:${payload.action}:${signedState}`
+      : `installation.${id}:${payload.action}`
   }
   const repositories =
     payload.action === 'added' ? payload.repositories_added : payload.repositories_removed
   return `installation.${id}:repositories.${payload.action}:${stateDigest([
     payload.repository_selection ?? payload.installation.repository_selection ?? '',
+    payload.installation.updated_at ?? '',
     ...(repositories ?? []).map((repo) => repo.id)
   ])}`
 }

@@ -109,6 +109,11 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
       enqueue?: Parameters<typeof createGitHubWebhookRoutes>[0]['enqueue']
       appBot?: Parameters<typeof createGitHubWebhookRoutes>[0]['appBot']
       counters?: WebhookCounters
+      logger?: Logger
+      rateLimit?: Parameters<typeof createGitHubWebhookRoutes>[0]['rateLimit']
+      maxConcurrentBodies?: number
+      trustedProxyHops?: number
+      rejectionLogIntervalMs?: number
     } = {}
   ): ReturnType<typeof createApp> =>
     createApp({
@@ -118,11 +123,21 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
       logger,
       webhooks: createGitHubWebhookRoutes({
         db,
-        logger,
+        logger: overrides.logger ?? logger,
         secret: SECRET,
         ...(overrides.enqueue ? { enqueue: overrides.enqueue } : {}),
         ...(overrides.appBot ? { appBot: overrides.appBot } : {}),
         ...(overrides.counters ? { counters: overrides.counters } : {}),
+        ...(overrides.rateLimit ? { rateLimit: overrides.rateLimit } : {}),
+        ...(overrides.maxConcurrentBodies === undefined
+          ? {}
+          : { maxConcurrentBodies: overrides.maxConcurrentBodies }),
+        ...(overrides.trustedProxyHops === undefined
+          ? {}
+          : { trustedProxyHops: overrides.trustedProxyHops }),
+        ...(overrides.rejectionLogIntervalMs === undefined
+          ? {}
+          : { rejectionLogIntervalMs: overrides.rejectionLogIntervalMs }),
         now: () => TEST_NOW
       })
     })
@@ -134,6 +149,7 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
       signature?: string | null
       deliveryId?: string
       target?: ReturnType<typeof createApp>
+      headers?: Record<string, string>
     }
   ): Promise<Response> =>
     Promise.resolve(
@@ -143,7 +159,8 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
           'content-type': 'application/json',
           'x-github-event': options.event,
           'x-github-delivery': options.deliveryId ?? randomUUID(),
-          ...(options.signature === null ? {} : { 'x-hub-signature-256': options.signature ?? sign(raw) })
+          ...(options.signature === null ? {} : { 'x-hub-signature-256': options.signature ?? sign(raw) }),
+          ...options.headers
         },
         body: raw
       })
@@ -155,6 +172,7 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
       signature?: string | null
       deliveryId?: string
       target?: ReturnType<typeof createApp>
+      headers?: Record<string, string>
       transform?: (payload: Record<string, unknown>) => Record<string, unknown>
     } = {}
   ): Promise<Response> => {
@@ -657,6 +675,78 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
     expect(Number(rows.rows[0]?.count)).toBe(2)
   })
 
+  it('applies a later suspend/unsuspend and collapses only a replay of the same signed state', async () => {
+    const at = (minute: number): string => new Date(TEST_NOW + minute * 60_000).toISOString()
+    const suspend = (minute: number) => ({
+      action: 'suspend',
+      installation: { id: 42, suspended_at: at(minute), updated_at: at(minute) }
+    })
+    const unsuspend = (minute: number) => ({
+      action: 'unsuspend',
+      installation: { id: 42, suspended_at: null, updated_at: at(minute) }
+    })
+
+    const firstSuspend = suspend(1)
+    expect((await postJson(firstSuspend, { event: 'installation' })).status).toBe(204)
+    expect(
+      (await db.query('SELECT suspended_at FROM github_installations')).rows[0]?.suspended_at
+    ).not.toBeNull()
+
+    expect((await postJson(unsuspend(2), { event: 'installation' })).status).toBe(204)
+    expect(
+      (await db.query('SELECT suspended_at FROM github_installations')).rows[0]?.suspended_at
+    ).toBeNull()
+
+    // The second suspension is a distinct signed state, not a duplicate of the first.
+    expect((await postJson(suspend(3), { event: 'installation' })).status).toBe(204)
+    expect(
+      (await db.query('SELECT suspended_at FROM github_installations')).rows[0]?.suspended_at
+    ).not.toBeNull()
+
+    // Replaying either captured body collapses and must not flip the current state.
+    expect((await postJson(firstSuspend, { event: 'installation' })).status).toBe(204)
+    expect((await postJson(unsuspend(2), { event: 'installation' })).status).toBe(204)
+    expect(
+      (await db.query('SELECT suspended_at FROM github_installations')).rows[0]?.suspended_at
+    ).not.toBeNull()
+
+    // An older transition that arrives late is ignored; the signed timestamp orders them.
+    expect((await postJson(unsuspend(0), { event: 'installation' })).status).toBe(204)
+    expect(
+      (await db.query('SELECT suspended_at FROM github_installations')).rows[0]?.suspended_at
+    ).not.toBeNull()
+  })
+
+  it('applies remove/add/remove for the same repository and collapses replays', async () => {
+    const at = (minute: number): string => new Date(TEST_NOW + minute * 60_000).toISOString()
+    const lifecycle = (action: 'added' | 'removed', minute: number) =>
+      postJson(
+        {
+          action,
+          installation: { id: 42, updated_at: at(minute) },
+          repository_selection: 'selected',
+          ...(action === 'added'
+            ? { repositories_added: [{ id: 9001, full_name: 'saelix/kairo' }] }
+            : { repositories_removed: [{ id: 9001, full_name: 'saelix/kairo' }] })
+        },
+        { event: 'installation_repositories' }
+      )
+    const repositories = async (): Promise<unknown> =>
+      (await db.query('SELECT repositories FROM github_installations')).rows[0]?.repositories
+
+    expect((await lifecycle('removed', 1)).status).toBe(204)
+    expect(await repositories()).toEqual([])
+    expect((await lifecycle('added', 2)).status).toBe(204)
+    expect(await repositories()).toEqual([{ fullName: 'saelix/kairo' }])
+    expect((await lifecycle('removed', 3)).status).toBe(204)
+    expect(await repositories()).toEqual([])
+
+    // Replaying the first removal or the add must not change the later signed state.
+    expect((await lifecycle('removed', 1)).status).toBe(204)
+    expect((await lifecycle('added', 2)).status).toBe(204)
+    expect(await repositories()).toEqual([])
+  })
+
   it('removes bindings once and a replayed deleted body cannot unlink a re-bound installation', async () => {
     const deleted = {
       action: 'deleted',
@@ -896,16 +986,73 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
     expect(eventOf(rows[0]?.payload ?? {})).not.toHaveProperty('fromOwner')
   })
 
-  it('audits a rejected webhook with aggregate fields only', async () => {
-    const response = await postFixture('pr-opened-owner.json', {
-      signature: `sha256=${'0'.repeat(64)}`
+  it('counts unsigned rejections without an audit row or a log line per attempt', async () => {
+    const lines: string[] = []
+    const routeLogger = createLogger('info', (line) => lines.push(line))
+    const counters = createWebhookCounters()
+    const instrumented = buildApp({
+      counters,
+      logger: routeLogger,
+      trustedProxyHops: 1,
+      rejectionLogIntervalMs: 60_000
     })
-    expect(response.status).toBe(401)
+    const attempts = 25
+    const responses: Response[] = []
+    for (let index = 0; index < attempts; index += 1) {
+      responses.push(
+        await postFixture('pr-opened-owner.json', {
+          signature: `sha256=${'0'.repeat(64)}`,
+          target: instrumented,
+          headers: { 'x-forwarded-for': '203.0.113.77' }
+        })
+      )
+    }
+    expect(responses.every((response) => response.status === 401)).toBe(true)
+    expect(counters.snapshot()).toMatchObject({ invalid_signature: attempts })
+    const audit = await db.query(
+      `SELECT count(*)::int AS count FROM audit_events WHERE kind = 'github_webhook_rejected'`
+    )
+    expect(Number(audit.rows[0]?.count)).toBe(0)
+    expect(lines.filter((line) => line.includes('github webhook rejected')).length).toBeLessThanOrEqual(1)
+  })
+
+  it('rate-limits one address while a valid delivery from another still lands', async () => {
+    const counters = createWebhookCounters()
+    const instrumented = buildApp({
+      counters,
+      trustedProxyHops: 1,
+      rateLimit: { capacity: 4, refillPerMs: 1 / 60_000 },
+      maxConcurrentBodies: 16
+    })
+    const flood = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        postFixture('pr-opened-owner.json', {
+          signature: `sha256=${'0'.repeat(64)}`,
+          target: instrumented,
+          headers: { 'x-forwarded-for': '203.0.113.10' }
+        })
+      )
+    )
+    expect(flood.filter((response) => response.status === 429).length).toBeGreaterThan(0)
+    expect(counters.snapshot().rate_limited).toBeGreaterThan(0)
+
+    await storeRule(rule())
+    const valid = await postFixture('pr-opened-owner.json', {
+      target: instrumented,
+      headers: { 'x-forwarded-for': '198.51.100.20' }
+    })
+    expect(valid.status).toBe(204)
+    expect(await deliveries()).toHaveLength(1)
+  })
+
+  it('cleans the unsigned event header before it reaches the audit row', async () => {
+    const response = await postRaw('{', { event: 'pull\u007f_request' })
+    expect(response.status).toBe(400)
     const audit = await db.query(
       `SELECT detail FROM audit_events WHERE kind = 'github_webhook_rejected'`
     )
     expect(audit.rows).toHaveLength(1)
-    expect(audit.rows[0]?.detail).toEqual({ event: 'pull_request', reason: 'invalid_signature' })
+    expect(audit.rows[0]?.detail).toEqual({ event: 'pull _request', reason: 'invalid_payload' })
   })
 
   it('refuses a chunked body over the cap', async () => {

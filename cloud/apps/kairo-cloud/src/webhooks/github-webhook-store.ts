@@ -366,29 +366,56 @@ export async function applyInstallationLifecycle(
   })
 }
 
+// GitHub's signed updated_at orders lifecycle transitions; an absent or unparseable value is
+// treated as "no ordering information" rather than a reason to reject the event.
+function signedInstant(payload: InstallationLifecyclePayload): string | null {
+  const value = payload.installation.updated_at
+  if (value === undefined) return null
+  const parsed = Date.parse(value)
+  return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null
+}
+
+async function rowExists(tx: Queryable, installationId: string): Promise<boolean> {
+  const result = await tx.query(
+    'SELECT 1 FROM github_installations WHERE installation_id = $1 LIMIT 1',
+    [installationId]
+  )
+  return result.rows.length > 0
+}
+
 async function applyLifecycleIn(
   tx: Queryable,
   event: 'installation' | 'installation_repositories',
   payload: InstallationLifecyclePayload,
   installationId: string
 ): Promise<Exclude<LifecycleOutcome, 'duplicate'>> {
+  const orderBy = signedInstant(payload)
   if (event === 'installation') {
     if (payload.action === 'deleted') {
       const removed = await tx.query(
-        'DELETE FROM github_installations WHERE installation_id = $1 RETURNING installation_id',
-        [installationId]
+        `DELETE FROM github_installations
+          WHERE installation_id = $1
+            AND ($2::timestamptz IS NULL OR installation_updated_at IS NULL
+                 OR installation_updated_at <= $2::timestamptz)
+          RETURNING installation_id`,
+        [installationId, orderBy]
       )
-      return (removed.rowCount ?? 0) > 0 ? 'applied' : 'unknown'
+      if ((removed.rowCount ?? 0) > 0) return 'applied'
+      return (await rowExists(tx, installationId)) ? 'ignored' : 'unknown'
     }
     if (payload.action === 'suspend' || payload.action === 'unsuspend') {
       const updated = await tx.query(
         `UPDATE github_installations
-            SET suspended_at = CASE WHEN $2 THEN now() ELSE NULL END
+            SET suspended_at = CASE WHEN $2 THEN now() ELSE NULL END,
+                installation_updated_at = COALESCE($3::timestamptz, installation_updated_at)
           WHERE installation_id = $1
+            AND ($3::timestamptz IS NULL OR installation_updated_at IS NULL
+                 OR installation_updated_at <= $3::timestamptz)
           RETURNING installation_id`,
-        [installationId, payload.action === 'suspend']
+        [installationId, payload.action === 'suspend', orderBy]
       )
-      return (updated.rowCount ?? 0) > 0 ? 'applied' : 'unknown'
+      if ((updated.rowCount ?? 0) > 0) return 'applied'
+      return (await rowExists(tx, installationId)) ? 'ignored' : 'unknown'
     }
     if (payload.action === 'created') {
       // created must never clear a suspension: only an explicit unsuspend does.
@@ -396,8 +423,11 @@ async function applyLifecycleIn(
         `UPDATE github_installations
             SET target_login = COALESCE($2, target_login),
                 target_type = COALESCE($3, target_type),
-                repository_selection = COALESCE($4, repository_selection)
+                repository_selection = COALESCE($4, repository_selection),
+                installation_updated_at = COALESCE($5::timestamptz, installation_updated_at)
           WHERE installation_id = $1
+            AND ($5::timestamptz IS NULL OR installation_updated_at IS NULL
+                 OR installation_updated_at <= $5::timestamptz)
           RETURNING installation_id`,
         [
           installationId,
@@ -407,10 +437,13 @@ async function applyLifecycleIn(
             : payload.installation.account.type === 'Organization'
               ? 'Organization'
               : 'User',
-          payload.installation.repository_selection ?? null
+          payload.installation.repository_selection ?? null,
+          orderBy
         ]
       )
-      if ((updated.rowCount ?? 0) === 0) return 'unknown'
+      if ((updated.rowCount ?? 0) === 0) {
+        return (await rowExists(tx, installationId)) ? 'ignored' : 'unknown'
+      }
       if (payload.repositories !== undefined) {
         await tx.query(
           'UPDATE github_installations SET repositories = $2::jsonb WHERE installation_id = $1',
@@ -429,17 +462,24 @@ async function applyLifecycleIn(
 
   if (payload.action !== 'added' && payload.action !== 'removed') return 'ignored'
   const known = await tx.query(
-    'SELECT repositories FROM github_installations WHERE installation_id = $1 LIMIT 1',
+    `SELECT repositories, installation_updated_at
+       FROM github_installations WHERE installation_id = $1 LIMIT 1`,
     [installationId]
   )
   if (known.rows.length === 0) return 'unknown'
+  const storedAt = known.rows[0]?.installation_updated_at
+  if (orderBy !== null && storedAt !== null && storedAt !== undefined) {
+    const stored = new Date(String(storedAt)).getTime()
+    if (Number.isFinite(stored) && stored > Date.parse(orderBy)) return 'ignored'
+  }
   const selection = payload.repository_selection ?? payload.installation.repository_selection
   if (selection === 'all') {
     await tx.query(
       `UPDATE github_installations
-          SET repositories = NULL, repository_selection = $2
+          SET repositories = NULL, repository_selection = $2,
+              installation_updated_at = COALESCE($3::timestamptz, installation_updated_at)
         WHERE installation_id = $1`,
-      [installationId, 'all']
+      [installationId, 'all', orderBy]
     )
     return 'applied'
   }
@@ -453,9 +493,10 @@ async function applyLifecycleIn(
   for (const repo of payload.repositories_removed ?? []) next.delete(repo.full_name)
   await tx.query(
     `UPDATE github_installations
-        SET repositories = $2::jsonb, repository_selection = $3
+        SET repositories = $2::jsonb, repository_selection = $3,
+            installation_updated_at = COALESCE($4::timestamptz, installation_updated_at)
       WHERE installation_id = $1`,
-    [installationId, JSON.stringify([...next.values()]), 'selected']
+    [installationId, JSON.stringify([...next.values()]), 'selected', orderBy]
   )
   return 'applied'
 }
