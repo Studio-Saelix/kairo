@@ -56,6 +56,7 @@ const { MOBILE_WEB_BUNDLE_DIR: defaultOutDir } = createRequire(import.meta.url)(
 const { turnedOnDarkBuildDefines } = createRequire(import.meta.url)(
   '../../../dark-build-switches.cjs'
 )
+const { kairoCloudBuildDefines } = createRequire(import.meta.url)('../kairo-cloud-defines.cjs')
 
 // Tie each Metro/RN-Web shim to the option implementing it so missing options fail with the shim’s name.
 export const MOBILE_WEB_APP_SHIMS = [
@@ -349,6 +350,7 @@ export function mobileWebAppBuildOptions(
       'process.env.NODE_ENV': '"production"',
       'process.env.EXPO_OS': '"web"',
       'process.env.EXPO_ROUTER_IMPORT_MODE': '"sync"',
+      ...kairoCloudBuildDefines(),
       // Only a switch asked for: an off build stays byte-identical, and its switch reads off.
       ...turnedOnDarkBuildDefines()
     }

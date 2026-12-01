@@ -9,8 +9,10 @@ import {
 } from '../../integrations/source-control/cli-source-control-integration-cards'
 import { JiraIntegrationCard } from '../../integrations/task-trackers/jira-integration-card'
 import { LinearIntegrationCard } from '../../integrations/task-trackers/linear-integration-card'
+import { MiotsuIntegrationCard } from '../../integrations/task-trackers/miotsu-integration-card'
 import { IntegrationCardPresentationProvider } from '../../integrations/presentation/integration-card-presentation'
 import { useIntegrationProviderStatusRefresh } from '../../../runtime/hosts/observations/use-integration-provider-status-refresh'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { INTEGRATION_SETTING_TARGET_IDS } from './integrations-search'
 import { useTranslate } from '@/i18n/use-translate'
@@ -31,7 +33,12 @@ function ProviderRow({
   )
 }
 
-export function IntegrationsPane(): React.JSX.Element {
+export function IntegrationsPane({
+  hostTarget
+}: {
+  /** The settings page's host; Miotsu credentials live on the runtime that owns them. */
+  hostTarget: RuntimeClientTarget
+}): React.JSX.Element {
   const t = useTranslate()
   useIntegrationProviderStatusRefresh()
 
@@ -74,6 +81,9 @@ export function IntegrationsPane(): React.JSX.Element {
           </ProviderRow>
           <ProviderRow>
             <JiraIntegrationCard />
+          </ProviderRow>
+          <ProviderRow>
+            <MiotsuIntegrationCard hostTarget={hostTarget} />
           </ProviderRow>
         </SettingsGroup>
       </div>

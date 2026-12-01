@@ -8,6 +8,9 @@ export function cleanCloudServiceUrl(
   }
   try {
     const parsed = new URL(trimmed)
+    if (parsed.username || parsed.password) {
+      return null
+    }
     const loopbackHost =
       parsed.hostname === '127.0.0.1' ||
       parsed.hostname === 'localhost' ||

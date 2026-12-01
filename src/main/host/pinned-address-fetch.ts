@@ -5,6 +5,11 @@ import { isIP } from 'node:net'
 
 export type PinnedEndpoint = { address: string }
 
+export type PinnedRequestOptions = {
+  /** Extra trust anchors; certificate validation itself is never optional. */
+  ca?: string[]
+}
+
 function pinnedLookup(endpoints: PinnedEndpoint[]): LookupFunction {
   const addresses = endpoints.map(({ address }) => ({
     address,
@@ -23,7 +28,8 @@ function pinnedLookup(endpoints: PinnedEndpoint[]): LookupFunction {
 export function fetchWithPinnedAddresses(
   url: string,
   init: RequestInit,
-  endpoints: PinnedEndpoint[]
+  endpoints: PinnedEndpoint[],
+  options: PinnedRequestOptions = {}
 ): Promise<Response> {
   const { signal } = init
   if (signal?.aborted) {
@@ -31,10 +37,28 @@ export function fetchWithPinnedAddresses(
   }
   const target = new URL(url)
   const client = target.protocol === 'https:' ? https : http
+  const body = requestBody(init.body)
+  const headers = requestHeaders(init.headers)
+  if (
+    body !== undefined &&
+    headers['content-length'] === undefined &&
+    headers['transfer-encoding'] === undefined
+  ) {
+    headers['content-length'] = String(Buffer.byteLength(body))
+  }
   return new Promise((resolve, reject) => {
-    const request = client.get(
+    const request = client.request(
       target,
-      { agent: false, lookup: pinnedLookup(endpoints), ...(signal ? { signal } : {}) },
+      {
+        agent: false,
+        lookup: pinnedLookup(endpoints),
+        method: init.method ?? 'GET',
+        headers,
+        // A pinned fetch must validate the certificate even if the process disabled it.
+        rejectUnauthorized: true,
+        ...(options.ca === undefined ? {} : { ca: options.ca }),
+        ...(signal ? { signal } : {})
+      },
       (response) => {
         try {
           resolve(toResponse(response, request))
@@ -46,7 +70,28 @@ export function fetchWithPinnedAddresses(
       }
     )
     request.on('error', reject)
+    request.end(body)
   })
+}
+
+function requestHeaders(headers: RequestInit['headers']): Record<string, string> {
+  return Object.fromEntries(new Headers(headers).entries())
+}
+
+function requestBody(body: RequestInit['body']): string | Buffer | undefined {
+  if (body === null || body === undefined) {
+    return undefined
+  }
+  if (typeof body === 'string') {
+    return body
+  }
+  if (Buffer.isBuffer(body)) {
+    return body
+  }
+  if (body instanceof Uint8Array) {
+    return Buffer.from(body)
+  }
+  throw new TypeError('fetchWithPinnedAddresses supports only string or byte request bodies')
 }
 
 function toResponse(response: http.IncomingMessage, request: http.ClientRequest): Response {
