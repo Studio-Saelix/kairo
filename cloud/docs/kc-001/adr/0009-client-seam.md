@@ -4,7 +4,7 @@ Status: proposed, 2026-11-30.
 
 ## Context
 
-`src/shared/orca-cloud-policy.ts` sets `ORCA_HOSTED_CLOUD_CONFIGURED = false` and its comment says to keep it compile-time false and never derive availability from settings, saved credentials or environment. That policy exists to stop Kairo from accidentally contacting **Orca's** services. Flipping it would also re-enable Orca telemetry, diagnostics, feedback, artifacts, skills and the updater in one stroke — which contradicts the objective.
+`src/shared/orca-cloud-policy.ts` sets `ORCA_HOSTED_CLOUD_CONFIGURED = false` and its comment says to keep it compile-time false and never derive availability from settings, saved credentials or environment. That policy exists to stop Kairo from accidentally contacting **Orca's** services. Flipping it would re-enable the services that read it — artifacts, skills, relay, push and team policy — which contradicts the objective; telemetry, diagnostics, feedback and the updater are gated by their own constants and are unaffected either way.
 
 At the same time, `getOrcaCloudAuthConfig()` is the single choke point every hosted feature passes through, and the connector client is otherwise untouched.
 

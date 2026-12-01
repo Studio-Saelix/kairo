@@ -120,7 +120,7 @@ Single-tenant by construction; multi-account capable by schema, not by feature.
 - **Concurrency limits** — scrypt runs under a small global semaphore (a 32 MiB hash per attempt is a memory-exhaustion lever on a 4 GB host), plus per-account and per-IP backoff.
 - **Server sign-in** — the device-code surface (`/v1/desktop/auth/clients/orca-server`, `/v1/server-sign-in/requests*`) is **not** built in v1 and answers 404. It is the strongest phishing path and would need its own design before existing.
 
-Authorization: every connector request is scoped by the token's `(sub, mid)`. There is no route that takes a machine id from the body. GitHub links are account-scoped; installations are account-scoped and filtered by `bot.sharedAppWorkspaces` sent in the hello — the hello may narrow access, never extend it.
+Authorization: every connector request is scoped by the token's `(sub, mid)`. There is no route that takes a machine id from the body. GitHub links are account-scoped; installations are account-scoped and filtered by `bot.sharedAppWorkspaces` sent in the hello — the hello may narrow access, never extend it. When an account links several GitHub identities, the **oldest link** is `ownerUserId` for `fromOwner`; the others are members.
 
 Why not an off-the-shelf IdP (Zitadel/Keycloak/Authentik/Ory): the desktop expects Orca-specific endpoints, an Orca-shaped session object, a connector-token mint with `(sub, mid)` semantics, and capability flags. An external IdP would still need a bespoke adapter service in front — that adapter is 80% of the work and adds an operational dependency, a second database, and a second upgrade path. We do use standard primitives (OAuth2 code+PKCE, JWT/JWKS, scrypt, TOTP), so replacing the auth module with an OIDC provider later stays possible behind the same endpoints. This is recorded as ADR-0004 and is a decision the owner may overrule at the gate.
 
@@ -134,11 +134,11 @@ All routes take `Authorization: Bearer <connector token>`. Errors are `{error, r
 |---|---|
 | `PUT /v1/connector/hello` | Replace the host's bot and rule snapshot atomically; allocate a new monotonically increasing `helloRev`; return `{helloRev, features:[...]}`. Unknown rule fields are dropped, never the hello. |
 | `POST /v1/connector/poll` | Long poll (hold ≤ 50 s). Return queued deliveries for `(sub, mid)`, at most 20 and ≤ 8 MiB; `unsettled` only in the first poll after a hello; `serverNow`; `holdMs`. |
-| `POST /v1/connector/acks` | `received` stops the 30 s lease; `done` settles (first `done` wins) and releases the conversation's next delivery. |
+| `POST /v1/connector/acks` | `received` stops the 30 s lease; `done` settles (first `done` wins) and releases the conversation's next delivery. Answers **204**; the client parses its answer as `undefined`. |
 | `POST /v1/connector/events` | Accept batches, keep only the `snapshot` high-water mark per `helloRev`, return 204. Event bodies are not retained. |
 | `POST /v1/connector/replies` | Accept and keep only settlement fields (delivery id, outcome, counts). Agent prose is **not** stored: it can contain code or secrets, and "source code never leaves the host" must stay true. |
 | `POST /v1/connector/actions` | v1 does not implement `find`, so it is **not advertised** and rules keep `owner/name` places. Every unimplemented route answers the client's error JSON (`{error:'unsupported'}`) or 204/404 as its reader expects — never 500 and never a hang. |
-| `GET /v1/connector/github/state` | `{installUrl, account, installations[], defaultBotId}` from stored links. |
+| `GET /v1/connector/github/state` | The client's shape from §8 (it includes `accounts[]`) from stored links. `GET /github/users?q=` must match `GITHUB_LOGIN_PATTERN` **before** the login reaches a GitHub API path. |
 | `POST /v1/connector/github/connect` | Create a one-use trip, return `{authorizeUrl}` pointing at our OAuth start. |
 | `POST /v1/connector/github/connect/redeem` | Finish the trip: exchange our code, store the identity link, return `{identity, install}`. |
 | `DELETE /v1/connector/github/link`, `PUT /github/default-bot`, `GET /github/users` | Implemented against stored links; the client parses link/default-bot answers as `undefined`, so both answer **204**. |
@@ -162,7 +162,9 @@ One table, `deliveries`, with the contract's semantics encoded as constraints ra
 - Poll uses `FOR UPDATE SKIP LOCKED` for handoff and `LISTEN/NOTIFY` (`kairo_delivery`) to wake a held poll instead of a busy loop; the hold also re-checks at 1 s for revocation and new work. Held polls per machine are capped (one), and a shared listener connection is used rather than one per waiting request.
 - Ack of `done` releases the conversation's next row in the same transaction.
 
-Ordering guarantee stated precisely: **per conversation, at most one unsettled delivery**, same as the client assumes (`connector-delivery-acks.ts:47-56`). No global ordering, no cross-conversation fairness promise beyond FIFO by `created_at`.
+Payloads and limits are the contract's, not this document's: `ConnectorPollResponseSchema` requires `v:1`, `serverNow` stamped as the answer is written, `holdMs` in `[0, 70 000)`, at most 20 deliveries (`connector-limits.ts:9-15`); a trigger carries `deliveryId`, `seq`, `expiresAt`, `conversation`, `automationId`, `triggerId`, `botId`, and `event.{key,actorId,occurredAt}`.
+
+Ordering guarantee stated precisely: **per conversation, at most one unsettled delivery**, same as the client assumes. No global ordering, no cross-conversation fairness promise beyond FIFO by `created_at`.
 
 Failure behaviour: a delivery that is never `done` is re-leased (triggers are `done`-only on the client). Expired rows are retained 7 days for audit, then pruned by a maintenance job. A poll never holds a pooled connection or a transaction while it waits: it leases rows, commits, then waits on `NOTIFY`, so a webhook burst cannot starve the polls.
 
@@ -174,7 +176,7 @@ Failure behaviour: a delivery that is never `done` is re-leased (triggers are `d
 
 **Installation binding.** An installation belongs to the account only because an owner-started trip proved it: `/oauth/github/callback` is a no-op for a stranger, and the installation list is read from `GET /user/installations` with that trip's user token. `installation_id` or `setup_action` arriving on the query string is never trusted. `installation` and `installation_repositories` webhooks update suspended/removed state for known installations only.
 
-**Connect trip.** The client posts `{v:1, loopbackPort, loopbackNonce}` to `/v1/connector/github/connect` and gets `{authorizeUrl}` (`connect-messages.ts:31-44`). Our start page binds a one-use trip to `(sub, mid)` for 10 minutes, carries an OAuth `state` and PKCE challenge, and is cookie-bound, so a pasted or historical URL cannot attach someone else's GitHub identity. GitHub returns to `/oauth/github/callback`; the code is exchanged **there**, installations are confirmed with `GET /user/installations`, and only then is `github_links` written and the stored user/refresh tokens discarded (numeric id, login and installation ids are what the service keeps). The browser is then sent to exactly `http://127.0.0.1:<loopbackPort>/connector/done?r=<43-char base64url>&n=<loopbackNonce>` — the client rejects any other shape (`connector-connect.ts:168-189`). The client then posts `{v:1, result}` to `/connect/redeem`, **without** a nonce, and expects `{identity:{userId,name,handle,email?}, install:'installed'|'needs_admin'|'requested'|'none'}` (`connect-messages.ts:56-75`). `addAccess:true` in the start body must still open the install page (`connect-messages.ts:28-30`).
+**Connect trip.** The client posts `{v:1, loopbackPort, loopbackNonce}` to `/v1/connector/github/connect` and gets `{authorizeUrl}` (`connect-messages.ts:31-44`). Our start page binds a one-use trip to `(sub, mid)` for 10 minutes, carries an OAuth `state` and PKCE challenge, and is cookie-bound, so a pasted or historical URL cannot attach someone else's GitHub identity. GitHub returns to `/oauth/github/callback`; the code is exchanged there, installations are confirmed with `GET /user/installations`, and the result is held as a **pending** link for the trip (`github_pending_links`, 10-minute TTL), with the stored user/refresh tokens discarded immediately (numeric id, login and installation ids are what the service keeps). The link becomes real only when the client redeems, so an abandoned trip leaves no link behind. The browser is then sent to exactly `http://127.0.0.1:<loopbackPort>/connector/done?r=<43-char base64url>&n=<loopbackNonce>` — the client rejects any other shape (`connector-connect.ts:168-189`). The client then posts `{v:1, result}` to `/connect/redeem`, **without** a nonce, and expects `{identity:{userId,name,handle,email?}, install:'installed'|'needs_admin'|'requested'|'none'}` (`connect-messages.ts:56-75`). When the start request carries `addAccess` (an object, `{workspace?}`, not a boolean — `connect-messages.ts:39`), the trip must still open GitHub's install page, and the redeem answer reflects `install`.
 
 **State shape the client parses.** `GET /github/state` must satisfy `ConnectorGitHubState` from `src/shared/connector-bot-github-contract.ts` — the **client's** schema, which is a superset of `cloud/packages/connector-contract/src/github-messages.ts`: `{installUrl, account:{userId,login}|null, accounts:[{userId,login,installations[],defaultBotId}], installations:[{installationId,accountLogin,repositories:[{fullName}]|null}], defaultBotId}`. The contract file lacks `accounts`; the client reads it entry by entry and treats an absent list as one link.
 
@@ -182,7 +184,7 @@ Failure behaviour: a delivery that is never `done` is re-leased (triggers are `d
 
 **Webhook ingest.** `POST /webhooks/github`:
 1. Read the raw body; verify `X-Hub-Signature-256` (HMAC-SHA256, constant-time) before parsing. Reject over 5 MB.
-2. Reject an unknown or suspended installation **before any write**; rejection counters are aggregate only.
+2. Reject an unknown or suspended installation **before any write**: those rejections increment aggregate counters only, never a row. Rejections for a known installation may be audited.
 3. Compute the idempotency key from **signed content** (`<object>.id:<action>:<head sha or review id>`), not from the unsigned `X-GitHub-Delivery` header, so a captured body replayed under a fresh GUID cannot create a second run. The header is kept for audit only.
 4. Normalize to `ConnectorSourceEvent` per the mapping table in `github-app-requirements.md` (`pr_opened`, `pr_pushed`, `pr_merged`, `pr_closed`, `pr_ready`, `review`, `review_comment`, `ci_failed`, `labeled`).
 5. Apply the actor filter: drop an event whose actor is neither the owner nor a member listed for that installation in the bot's `sharedAppWorkspaces`, unless the rule names `from` explicitly. Catch-all rules must not let a stranger start an owner-authority run.
@@ -191,7 +193,7 @@ Failure behaviour: a delivery that is never `done` is re-leased (triggers are `d
 
 Ordering: persist, then answer 2xx. If enqueue fails, answer 503 so GitHub retries.
 
-**Acceptance scenario.** PR opened → `pr_opened` → rule `{source:'github', event:'pr_opened', in:['github:<inst>:<repoId>'], fromOwner:true}` → delivery to the host → existing automation → existing bot → local agent → result in the bot's chat. Duplicate protection: signed-content key with a unique index, then the client's own `event.key` run ledger. A compromised service can still inject a delivery for a stored rule id — that is an accepted residual risk, not a guarantee.
+**Acceptance scenario.** PR opened → `pr_opened` → rule `{source:'github', event:'pr_opened', in:['owner/name'], fromOwner:true}` (name-shaped, because v1 withholds `refs`) → delivery to the host → existing automation → existing bot → local agent → result in the bot's chat. Duplicate protection: signed-content key with a unique index, then the client's own `event.key` run ledger. A compromised service can still inject a delivery for a stored rule id — that is an accepted residual risk, not a guarantee.
 
 ---
 
@@ -209,7 +211,7 @@ Controls required in v1:
 - **Rate limits and quotas**: per-token poll/mint, per-IP and per-account auth backoff, a global scrypt semaphore, machines per account, queued deliveries per machine and total storage caps; `Retry-After` honoured.
 - **Prompt-injection exposure**: event text is attacker-controlled by definition. The service truncates to the contract's 4096 chars, strips control/bidi characters from `text`, `actor`, `place`, `url`, and restricts `url` to `https://github.com/`. The client fences it; the fence is a mitigation, not a boundary.
 - **Audit**: append-only `audit_events` (runtime role has `INSERT` only) for sign-in, token mint, link/unlink, hello, delivery outcome and webhook reject; readable by the owner, retained 90 days.
-- **Secrets**: env/`docker secret` only; no secret in the repo, in logs, or in the database in plaintext. GitHub user tokens are not retained at all; the age key for backups is kept off the VM, with a stated retention.
+- **Secrets**: env/`docker secret` only; no secret in the repo, in logs, or in the database in plaintext. TOTP secrets are encrypted at rest with `TOKEN_ENCRYPTION_KEY`. GitHub user tokens are not retained at all; the age key for backups is kept off the VM, with 30 daily snapshots plus the last of each month for a year.
 - **Database roles**: the app runs without DDL; migrations run as a separate one-shot role.
 - **Failure closed**: no route works without a valid token except `/healthz`, `/readyz`, `/.well-known/jwks.json`, the OAuth endpoints and the webhook (which verifies HMAC).
 
@@ -223,12 +225,12 @@ Target: one ARM64 Ubuntu VM (OCI), Docker Compose, Sencho-managed lifecycle.
 
 ```
 caddy        :443 → kairo-cloud:8080        TLS, HSTS, body limits
-kairo-cloud  :8080  (internal only)         app, migrations on start (opt-in)
+kairo-cloud  :8080  (internal only)         app; a one-shot migrate job runs first
 postgres     :5432  (internal only)         volume pgdata
 backup        cron sidecar                  pg_dump → age-encrypted → off-host bucket
 ```
 
-Minimum resources: 2 vCPU / 4 GB RAM / 40 GB disk for the service + Postgres; the app itself idles under 150 MB. ARM64 verification is a build-time gate (`docker buildx build --platform linux/arm64` plus a smoke run), not an assumption.
+Minimum resources: 2 vCPU / 4 GB RAM / 40 GB disk for the service + Postgres; the app is expected to idle under 150 MB and serve tens of requests per second — both are **estimates to measure at P1**, not measurements. ARM64 verification is a build-time gate (`docker buildx build --platform linux/arm64` plus a smoke run), not an assumption.
 
 Operational requirements: `/healthz` (process), `/readyz` (DB + migration version), structured JSON logs with request ids and no bodies, graceful shutdown draining in-flight polls, migrations **only** as an explicit one-shot command (`kairo-cloud migrate`) that Compose runs before the app — never on boot — backup/restore rehearsal, upgrade = pull image + migrate + restart with the previous image kept for rollback. One migration set means a bad auth migration takes delivery down with it; accepted on a single VM and stated rather than hidden.
 
@@ -268,14 +270,14 @@ Exit path (recorded, not executed): when the service stabilises or a second cons
 
 - Contract: we import Kairo's `cloud/packages/connector-contract` at the fork point `a18a39dd45d`. Upstream is 11 files ahead in `cloud/` and 488 commits ahead overall. We pin the contract version in the service (`contract: 1` in hello) and re-run the contract fixtures before any upstream merge.
 - Our server code never imports from `src/`, so a desktop rebase cannot break it.
-- The client change is confined to one policy file plus two call sites, so an upstream merge of `profile-cloud-auth-config.ts` stays a small conflict.
+- The client change is confined to one policy file plus three call sites, so an upstream merge of `profile-cloud-auth-config.ts` stays a small conflict.
 - A monthly upstream sync task compares `cloud/packages/connector-contract` and `src/main/connector-cloud` and files drift.
 
 ---
 
 ## 14. Phases and acceptance mapping
 
-Payloads are not invented here: every request and response body comes from `cloud/packages/connector-contract` (and the client's mirror under `src/shared/connectors/`), which is why the phases below cite schemas rather than prose.
+Payloads are not invented here: every request and response body comes from `cloud/packages/connector-contract` (and the client's mirror under `src/shared/connectors/`), which is why the phases below cite schemas rather than prose. **Gates 1–3 block P2–P4**: no identity code before the identity decision, no GitHub work before the App registration decision, and no repository move without the placement decision; gates 4–5 block only deployment.
 
 | Phase | Deliverable | Acceptance criterion (§18) |
 |---|---|---|

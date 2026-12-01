@@ -6,7 +6,7 @@ Status: proposed, 2026-11-30. **Owner decision requested** (architecture.md §15
 
 The desktop expects a specific identity surface it cannot be talked out of without client changes:
 
-- `GET …/authorize` with `client_id, response_type=code, redirect_uri, scope, nonce, state, code_challenge, code_challenge_method, local_profile_id, machine_label, machine_platform, sign_in_from` (`buildOrcaAccountAuthorizeUrl`).
+- `GET …/authorize` with `client_id, response_type=code, redirect_uri, scope, nonce, state, code_challenge, code_challenge_method, local_profile_id`; `machine_label`, `machine_platform` and `sign_in_from` are optional and only the paired-host builder sends them (`buildOrcaAccountAuthorizeUrl`).
 - `POST …/session` with `{code, codeVerifier, nonce, redirectUri, state, localProfileId}` returning a fixed session object (`profile-cloud-client.ts:166`).
 - `POST …/refresh`, `…/capabilities`, `…/profile`, `…/org`, `…/logout`.
 - `POST …/connector-token` returning a 5-minute token carrying `(sub, mid)`.

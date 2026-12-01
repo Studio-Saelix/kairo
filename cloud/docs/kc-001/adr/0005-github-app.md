@@ -24,7 +24,7 @@ Installations are bound to the account only through an owner-started trip: the c
 
 - A compromised cloud cannot write to repositories, which materially lowers the value of attacking it.
 - Some future capabilities (bot comments as the App, review submission by the App) require a new owner decision and a permission change, which forces reinstalls.
-- `ownerUserId`/`botUserId` are GitHub numeric ids obtained at connect time; a user who never connects GitHub cannot be the subject of a GitHub rule, which matches today's behaviour.
+- `ownerUserId` is the linked user's GitHub numeric id; `botUserId` is the App's own bot account (`<app-slug>[bot]`), not the owner — using one id for both makes every owner-opened PR fail the matcher's self-trigger check. A user who never connects GitHub cannot be the subject of a GitHub rule, which matches today's behaviour. GitHub user tokens are discarded once the identity is recorded.
 - Installation scope is the owner's choice at install time; the service never enumerates beyond what the installation grants.
 
 Full registration sheet: `cloud/docs/kc-001/github-app-requirements.md`.
