@@ -74,10 +74,7 @@ export function isKairoCloudSignInPage(url: string): boolean {
 
 /** Whether `url` is an https page of Orca Cloud's own sign-in site. */
 export function isOrcaCloudSignInPage(url: string): boolean {
-  return (
-    isKairoCloudSignInPage(url) ||
-    ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
-  )
+  return ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
 }
 
 export type OrcaAccountSignInPrompt = OrcaAccountAuthorizeRequest | OrcaAccountApprovalPrompt

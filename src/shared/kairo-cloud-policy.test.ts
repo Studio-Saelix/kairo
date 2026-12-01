@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import {
   KAIRO_CLOUD_CONFIGURED,
@@ -24,10 +24,14 @@ import {
 } from './observability/application-observability-policy'
 import { APPLICATION_FEEDBACK_CONFIGURED } from './application-external-services-policy'
 import { APPLICATION_UPDATES_CONFIGURED } from './updater/application-updates-capability'
-import type { OrcaProfileSummary } from './orca-profiles/orca-profiles'
+import { createDefaultLocalOrcaProfile } from './orca-profiles/orca-profiles'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from './orca-profiles/orca-cloud-team-policy'
+import type { OrcaProfileAuthStatus, OrcaProfileSummary } from './orca-profiles/orca-profiles'
 import type * as KairoCloudPolicy from './kairo-cloud-policy'
 import type * as ProfileCloudAuthConfig from '../main/orca-profiles/cloud-auth/profile-cloud-auth-config'
 import type * as ConnectorOrigin from '../main/connector-cloud/connector-origin'
+import type * as ActiveTeamCapabilities from '../main/orca-profiles/cloud-auth/active-team-capabilities'
+import type * as OrcaCloudTeamPolicy from './orca-profiles/orca-cloud-team-policy'
 
 type BuildOverrides = {
   configured?: boolean
@@ -47,24 +51,33 @@ async function loadWithKairoCloud(): Promise<{
   policy: typeof KairoCloudPolicy
   auth: typeof ProfileCloudAuthConfig
   connector: typeof ConnectorOrigin
+  activeTeam: typeof ActiveTeamCapabilities
+  teamPolicy: typeof OrcaCloudTeamPolicy
 }> {
   setBuild({ configured: true })
   vi.resetModules()
-  const [policy, auth, connector] = await Promise.all([
+  const [policy, auth, connector, activeTeam, teamPolicy] = await Promise.all([
     import('./kairo-cloud-policy'),
     import('../main/orca-profiles/cloud-auth/profile-cloud-auth-config'),
-    import('../main/connector-cloud/connector-origin')
+    import('../main/connector-cloud/connector-origin'),
+    import('../main/orca-profiles/cloud-auth/active-team-capabilities'),
+    import('./orca-profiles/orca-cloud-team-policy')
   ])
-  return { policy, auth, connector }
+  return { policy, auth, connector, activeTeam, teamPolicy }
 }
 
 afterEach(() => {
   clearBuild()
+  vi.restoreAllMocks()
   vi.resetModules()
   installFakeAppEnvironment()
 })
 
 describe('Kairo Cloud endpoint resolution', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+  })
+
   it('defaults the API and connector to the one compiled origin', () => {
     expect(resolveKairoCloudApiUrl({}, false)).toBe(KAIRO_CLOUD_DEFAULT_ORIGIN)
     expect(resolveKairoCloudConnectorUrl({}, false)).toBe(KAIRO_CLOUD_DEFAULT_ORIGIN)
@@ -96,6 +109,15 @@ describe('Kairo Cloud endpoint resolution', () => {
       env: {
         KAIRO_CLOUD_API_URL: 'http://kairo.example.test',
         KAIRO_CLOUD_CONNECTOR_URL: 'ftp://connector.kairo.example.test'
+      },
+      api: KAIRO_CLOUD_DEFAULT_ORIGIN,
+      connector: KAIRO_CLOUD_DEFAULT_ORIGIN
+    },
+    {
+      name: 'rejects credential-bearing overrides',
+      env: {
+        KAIRO_CLOUD_API_URL: 'https://user:pass@staging.kairo.example.test',
+        KAIRO_CLOUD_CONNECTOR_URL: 'https://user:pass@connector.kairo.example.test'
       },
       api: KAIRO_CLOUD_DEFAULT_ORIGIN,
       connector: KAIRO_CLOUD_DEFAULT_ORIGIN
@@ -173,6 +195,39 @@ describe('Kairo Cloud endpoint resolution', () => {
     const policy = await import('./kairo-cloud-policy')
 
     expect(policy.resolveKairoCloudConnectorUrl({}, true)).toBe('https://build.kairo.example.test')
+  })
+
+  it('normalises a compiled connector URL down to its origin', async () => {
+    setBuild({
+      apiUrl: 'https://build.kairo.example.test',
+      connectorUrl: 'https://build-connector.kairo.example.test/connector?x=1'
+    })
+    const policy = await import('./kairo-cloud-policy')
+
+    expect(policy.resolveKairoCloudConnectorUrl({}, true)).toBe('https://build.kairo.example.test')
+  })
+
+  it('fails an invalid development override closed to the compiled endpoint and warns once', async () => {
+    setBuild({
+      apiUrl: 'https://build.kairo.example.test',
+      connectorUrl: 'https://build-connector.kairo.example.test'
+    })
+    const policy = await import('./kairo-cloud-policy')
+    const warn = vi.mocked(console.warn)
+
+    expect(
+      policy.resolveKairoCloudApiUrl(
+        { KAIRO_CLOUD_API_URL: 'http://build.kairo.example.test' },
+        false
+      )
+    ).toBe('https://build.kairo.example.test')
+    expect(
+      policy.resolveKairoCloudConnectorUrl(
+        { KAIRO_CLOUD_CONNECTOR_URL: 'https://build-connector.kairo.example.test/path' },
+        false
+      )
+    ).toBe('https://build-connector.kairo.example.test')
+    expect(warn).toHaveBeenCalledTimes(2)
   })
 })
 
@@ -290,12 +345,52 @@ describe('Orca-only features stay gated when the Kairo policy is on', () => {
     expect(APPLICATION_FEEDBACK_CONFIGURED).toBe(false)
     expect(APPLICATION_UPDATES_CONFIGURED).toBe(false)
   })
+
+  it('never arms an Orca team policy from a capability refresh while the Kairo policy is on', async () => {
+    const { activeTeam, teamPolicy } = await loadWithKairoCloud()
+    const cloud = {
+      userId: 'user_a',
+      cloudProfileId: 'cloud_a',
+      email: 'a@example.test',
+      linkedAt: 1
+    }
+    const profile = { ...createDefaultLocalOrcaProfile(1), cloud }
+    const capabilities = {
+      flags: { team_settings: true, 'relay.use': false },
+      teamPolicy: { orgIds: ['org_a'] },
+      refreshedAt: 2
+    }
+    const finish = activeTeam.initializeActiveTeamProfile('/tmp/kairo-cloud-policy-test', profile)
+    finish({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      expiresAt: 2,
+      identity: cloud,
+      capabilities
+    })
+
+    expect(activeTeam.getActiveTeamCapabilities()).toBeUndefined()
+    expect(activeTeam.isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)).toBe(false)
+
+    const auth = {
+      activeProfileId: profile.id,
+      configured: true,
+      state: 'connected',
+      persistence: 'encrypted',
+      cloud,
+      capabilities
+    } satisfies OrcaProfileAuthStatus
+    expect(teamPolicy.getOrcaCloudTeamCapabilities(auth)).toBeUndefined()
+    expect(
+      teamPolicy.isOrcaCloudTeamFeatureBlocked(auth, ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
+    ).toBe(false)
+  })
 })
 
 describe('Kairo Cloud sign-in page check', () => {
   it('accepts both cloud origins and nothing else', () => {
     expect(isOrcaCloudSignInPage('https://login.onorca.dev/auth')).toBe(true)
-    expect(isOrcaCloudSignInPage(`${KAIRO_CLOUD_DEFAULT_ORIGIN}/auth`)).toBe(true)
+    expect(isOrcaCloudSignInPage(`${KAIRO_CLOUD_DEFAULT_ORIGIN}/auth`)).toBe(false)
     expect(isKairoCloudSignInPage(`${KAIRO_CLOUD_DEFAULT_ORIGIN}/auth`)).toBe(true)
     expect(isKairoCloudSignInPage('https://login.onorca.dev/auth')).toBe(false)
 

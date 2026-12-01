@@ -1,10 +1,11 @@
-import { cleanCloudServiceUrl } from './network/cloud-service-url'
+import kairoCloudDefaultOrigin from './kairo-cloud-default-origin.json'
+import { cleanCloudServiceOrigin, cleanCloudServiceUrl } from './network/cloud-service-url'
 
 /**
  * Kairo Cloud is Studio Saelix's own service; these endpoints are placeholders until the owner
  * approves the host. Nothing here may resolve to an Orca-operated endpoint.
  */
-export const KAIRO_CLOUD_DEFAULT_ORIGIN = 'https://kairo.saelix.com'
+export const KAIRO_CLOUD_DEFAULT_ORIGIN = kairoCloudDefaultOrigin.origin
 
 export const KAIRO_CLOUD_CLIENT_ID = 'orca-desktop'
 
@@ -17,42 +18,63 @@ type KairoCloudBuild = {
 }
 
 declare global {
-  // Injected by electron.vite.config.ts; absent in tests and other hosts.
+  // Injected by every production bundler; absent in tests and other hosts.
   var KAIRO_CLOUD_CONFIGURED_BUILD: boolean | undefined
   var KAIRO_CLOUD_API_URL_BUILD: string | undefined
   var KAIRO_CLOUD_CONNECTOR_URL_BUILD: string | undefined
+  // True only in the test runner, so production bundles never read the global override.
+  var KAIRO_CLOUD_TEST_BUILD_OVERRIDE_BUILD: boolean | undefined
   // Vitest fallback: test transforms do not apply the build defines.
   var __KAIRO_CLOUD_BUILD__: KairoCloudBuild | undefined
+}
+
+function testBuild(): KairoCloudBuild | undefined {
+  return typeof KAIRO_CLOUD_TEST_BUILD_OVERRIDE_BUILD !== 'undefined' &&
+    KAIRO_CLOUD_TEST_BUILD_OVERRIDE_BUILD === true
+    ? globalThis.__KAIRO_CLOUD_BUILD__
+    : undefined
 }
 
 function readBuildFlag(): boolean {
   if (typeof KAIRO_CLOUD_CONFIGURED_BUILD !== 'undefined') {
     return KAIRO_CLOUD_CONFIGURED_BUILD === true
   }
-  return globalThis.__KAIRO_CLOUD_BUILD__?.configured === true
+  return testBuild()?.configured === true
 }
 
 function readBuildEndpoint(name: 'api' | 'connector'): string | undefined {
   if (name === 'api') {
     return typeof KAIRO_CLOUD_API_URL_BUILD !== 'undefined'
       ? KAIRO_CLOUD_API_URL_BUILD
-      : globalThis.__KAIRO_CLOUD_BUILD__?.apiUrl
+      : testBuild()?.apiUrl
   }
   return typeof KAIRO_CLOUD_CONNECTOR_URL_BUILD !== 'undefined'
     ? KAIRO_CLOUD_CONNECTOR_URL_BUILD
-    : globalThis.__KAIRO_CLOUD_BUILD__?.connectorUrl
+    : testBuild()?.connectorUrl
 }
 
 function buildEndpoint(name: 'api' | 'connector'): string {
-  const compiled = cleanCloudServiceUrl(readBuildEndpoint('api'), false)
+  const compiledApi = cleanCloudServiceUrl(readBuildEndpoint('api'), false)
   if (name === 'api') {
-    return compiled ?? KAIRO_CLOUD_DEFAULT_ORIGIN
+    return compiledApi ?? KAIRO_CLOUD_DEFAULT_ORIGIN
   }
   // Unless the connector has its own compiled endpoint, it shares the API's origin.
   return (
-    cleanCloudServiceUrl(readBuildEndpoint('connector'), false) ??
-    compiled ??
+    cleanCloudServiceOrigin(readBuildEndpoint('connector'), false) ??
+    cleanCloudServiceOrigin(readBuildEndpoint('api'), false) ??
     KAIRO_CLOUD_DEFAULT_ORIGIN
+  )
+}
+
+const warnedInvalidOverrides = new Set<'api' | 'connector'>()
+
+function warnInvalidOverride(name: 'api' | 'connector', value: string): void {
+  if (warnedInvalidOverrides.has(name)) {
+    return
+  }
+  warnedInvalidOverrides.add(name)
+  console.warn(
+    `[kairo-cloud] Ignoring invalid ${name} override ${JSON.stringify(value)}; using the compiled endpoint.`
   )
 }
 
@@ -65,7 +87,17 @@ function resolveEndpoint(
   if (packaged) {
     return compiled
   }
-  return cleanCloudServiceUrl(envValue, true) ?? compiled
+  if (!envValue?.trim()) {
+    return compiled
+  }
+  const cleaned =
+    name === 'connector'
+      ? cleanCloudServiceOrigin(envValue, true)
+      : cleanCloudServiceUrl(envValue, true)
+  if (!cleaned) {
+    warnInvalidOverride(name, envValue)
+  }
+  return cleaned ?? compiled
 }
 
 /**
