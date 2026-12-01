@@ -293,10 +293,12 @@ Payloads are not invented here: every request and response body comes from `clou
 | P4 | GitHub App: connect trip, link state, webhook ingest, matcher | GitHub configurable; events authenticated and processed |
 | P5 | Client seam (C3) + end-to-end fixture → live automation | Existing automation invokes existing bot on the host |
 | P6 | Ops: backup/restore drill, restart/recovery test, docs | Restart and recovery verified |
-| P7 | Independent security + reliability review, remediation | Reviewers verified; CI green |
+| P7 | Independent security + reliability review, remediation | Reviewers verified; CI green where CI exists |
 | P8 | Live OCI deployment after owner approval | Operational completion (not claimed before) |
 
 ---
+
+**CI note.** GitHub Actions is disabled for `Studio-Saelix/kairo` by owner decision (2026-11-30), so no pull request produces check runs. The evidence standard for every change is therefore a reproducible local run: `build`, `typecheck`, the full vitest suite against a throwaway `postgres:17-alpine`, `pnpm check:changed`, and an ARM64 QEMU smoke for deployment changes. "CI green" is never claimed; the limitation is recorded rather than hidden.
 
 ## 15. Owner decisions required
 
