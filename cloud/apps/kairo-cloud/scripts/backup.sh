@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Dump PostgreSQL with pg_dump -Fc, encrypt the stream with age, keep 30 daily dumps plus the
+# last dump of every month. Requires: pg_dump (PostgreSQL 17 client), age, sha256sum, sort.
+set -Eeuo pipefail
+umask 077
+
+usage() {
+  cat <<'EOF'
+Usage: backup.sh [--keep N] [--recipient AGE_RECIPIENT] [--dir DIR]
+
+  --keep N        daily dumps to keep (default: BACKUP_KEEP_DAILY or 30)
+  --recipient K   age recipient (default: BACKUP_AGE_RECIPIENT; required)
+  --dir DIR       output directory (default: BACKUP_DIR or ./backups)
+
+Connection: DATABASE_URL, or the libpq variables PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE.
+The age identity is never needed here and must not live on the server.
+EOF
+}
+
+die() {
+  printf 'backup: %s\n' "$*" >&2
+  exit 1
+}
+
+keep_daily="${BACKUP_KEEP_DAILY:-30}"
+recipient="${BACKUP_AGE_RECIPIENT:-}"
+backup_dir="${BACKUP_DIR:-./backups}"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --keep) keep_daily="${2:?--keep needs a value}"; shift 2 ;;
+    --keep=*) keep_daily="${1#*=}"; shift ;;
+    --recipient) recipient="${2:?--recipient needs a value}"; shift 2 ;;
+    --recipient=*) recipient="${1#*=}"; shift ;;
+    --dir) backup_dir="${2:?--dir needs a value}"; shift 2 ;;
+    --dir=*) backup_dir="${1#*=}"; shift ;;
+    -h | --help) usage; exit 0 ;;
+    *) usage >&2; die "unknown argument: $1" ;;
+  esac
+done
+
+[[ "$keep_daily" =~ ^[1-9][0-9]*$ ]] || die "--keep must be a positive integer"
+[ -n "$recipient" ] || die "set BACKUP_AGE_RECIPIENT or pass --recipient"
+command -v pg_dump >/dev/null || die "pg_dump is not installed"
+command -v age >/dev/null || die "age is not installed"
+command -v sha256sum >/dev/null || die "sha256sum is not installed"
+
+mkdir -p "$backup_dir"
+backup_dir=$(cd -- "$backup_dir" && pwd)
+
+stamp=$(date -u +%Y%m%dT%H%M%SZ)
+name="kairo-$stamp.dump.age"
+target="$backup_dir/$name"
+partial="$target.partial"
+trap 'rm -f "$partial"' EXIT
+
+db_args=()
+if [ -n "${DATABASE_URL:-}" ]; then
+  db_args=("$DATABASE_URL")
+fi
+
+printf 'backup: dumping database and encrypting to %s\n' "$target" >&2
+# pipefail turns a pg_dump failure into a failed backup even though age exits 0.
+pg_dump --format=custom --no-owner --no-privileges --compress=9 "${db_args[@]}" |
+  age --encrypt --recipient "$recipient" --output "$partial"
+mv -- "$partial" "$target"
+(
+  cd -- "$backup_dir"
+  sha256sum -- "$name" >"$name.sha256"
+)
+chmod 600 -- "$target" "$target.sha256"
+printf 'backup: wrote %s (%s bytes)\n' "$target" "$(wc -c <"$target" | tr -d ' ')" >&2
+
+shopt -s nullglob
+dumps=("$backup_dir"/kairo-*.dump.age)
+if [ "${#dumps[@]}" -eq 0 ]; then
+  exit 0
+fi
+
+# Fixed-width UTC names sort chronologically.
+mapfile -t sorted < <(printf '%s\n' "${dumps[@]}" | sort)
+
+declare -A keep=()
+for ((i = ${#sorted[@]} - 1; i >= 0 && i >= ${#sorted[@]} - keep_daily; i--)); do
+  keep["${sorted[$i]}"]=1
+done
+
+# The last dump of each calendar month survives independent of the daily window.
+declare -A month_last=()
+for file in "${sorted[@]}"; do
+  base=${file##*/}
+  month=${base:6:6}
+  month_last["$month"]=$file
+done
+for file in "${month_last[@]}"; do
+  keep["$file"]=1
+done
+
+for file in "${sorted[@]}"; do
+  if [ -z "${keep[$file]:-}" ]; then
+    rm -f -- "$file" "$file.sha256"
+    printf 'backup: pruned %s\n' "${file##*/}" >&2
+  fi
+done

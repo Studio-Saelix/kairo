@@ -20,3 +20,6 @@ override.tf.json
 
 # Contains development signing keys and personal data.
 data/
+
+# Runtime database dumps; never commit plaintext or encrypted backups.
+apps/kairo-cloud/backups/
