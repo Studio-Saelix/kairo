@@ -26211,7 +26211,13 @@
       "rateLimitedInMinutes_other": "GitHub rate limit reached. Try again in about {{count}} minutes.",
       "rateLimitedInMinutesSignedOut_one": "GitHub rate limit reached. Try again in about {{count}} minute, or run `gh auth login` so Kairo can use your account's higher limit.",
       "rateLimitedInMinutesSignedOut_other": "GitHub rate limit reached. Try again in about {{count}} minutes, or run `gh auth login` so Kairo can use your account's higher limit.",
-      "teamUpdatePolicy": "Your team manages Kairo updates."
+      "teamUpdatePolicy": "Your team manages Kairo updates.",
+      "updateSignatureMissing": "Kairo could not download this update's signature, so it was not installed. Check for updates again, or download the update from the official release page.",
+      "updateSignatureInvalid": "Kairo could not verify this update's signature, so it was not installed. Download the update from the official release page.",
+      "updateSignatureUnknownKey": "This update was signed with a key this Kairo build does not trust, so it was not installed. Download the update from the official release page.",
+      "updateSignatureUnreadable": "Kairo could not read the downloaded update to verify its signature. Download the update again, or get it from the official release page.",
+      "updateSignatureNotNewer": "This update is not newer than the running version, so Kairo did not install it.",
+      "updateSignatureUntrustedFeed": "Kairo refused an update from outside its own release feed. Download the update from the official release page."
     },
     "automatic": {
       "downloading": "Downloading Kairo {{version}}…",

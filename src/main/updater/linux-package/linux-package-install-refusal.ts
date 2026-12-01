@@ -1,7 +1,7 @@
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
-import { getLinuxPackageType } from './linux-update-package-type'
+import type { LinuxPackageType } from './linux-update-package-type'
 
 export type LinuxPackageInstallRefusal = {
   status?: UpdateStatus
@@ -11,8 +11,10 @@ export type LinuxPackageInstallRefusal = {
  * A .deb/.rpm install needs a package manager and elevation, so Kairo hands it to the user;
  * an unusable package marker must likewise never reach the native AppImage install path.
  */
-export function getLinuxPackageInstallRefusal(version: string): LinuxPackageInstallRefusal | null {
-  const packageType = getLinuxPackageType()
+export function getLinuxPackageInstallRefusal(
+  packageType: LinuxPackageType,
+  version: string
+): LinuxPackageInstallRefusal | null {
   if (packageType === 'deb' || packageType === 'rpm') {
     recordUpdaterLifecycle('linux_package_manual_install_required', {
       packageType,

@@ -11,6 +11,7 @@ import { getMacUpdateRunningInstances } from '../mac-install/macos-update-runnin
 import { commitServeSupervisorPark } from './serve-supervisor-install-park'
 import { armUpdateInstallExitWatchdog } from '../update-install-exit-watchdog'
 import { getLinuxPackageInstallRefusal } from '../linux-package/linux-package-install-refusal'
+import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { requestServeUpdateHandoff, failServeUpdateHandoff } from '../serve-update-handoff'
 import { UpdaterMacInstallPreflight } from '../mac-install/updater-mac-install-preflight'
@@ -52,7 +53,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     if (this.deferHeadlessServeInstall('install', pendingVersion)) {
       return
     }
-    const linuxRefusal = getLinuxPackageInstallRefusal(pendingVersion)
+    const linuxRefusal = getLinuxPackageInstallRefusal(getLinuxPackageType(), pendingVersion)
     if (linuxRefusal) {
       // The preload prepares renderer state before invoking; explicitly release it when main refuses.
       this.sendToMainWindow('updater:quitAndInstallAborted')

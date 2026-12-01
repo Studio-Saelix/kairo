@@ -63,6 +63,10 @@ export type UpdateSignatureEnvelope = {
   signature: Uint8Array
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
 /** `<artifact>.sig` is a single JSON envelope so the app learns the kid before verifying. */
 export function parseUpdateSignatureEnvelope(text: string): UpdateSignatureEnvelope | null {
   let value: unknown
@@ -71,10 +75,10 @@ export function parseUpdateSignatureEnvelope(text: string): UpdateSignatureEnvel
   } catch {
     return null
   }
-  if (typeof value !== 'object' || value === null) {
+  if (!isRecord(value)) {
     return null
   }
-  const { kid, signature } = value as Record<string, unknown>
+  const { kid, signature } = value
   if (typeof kid !== 'string' || !kid.trim() || typeof signature !== 'string') {
     return null
   }
