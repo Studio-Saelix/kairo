@@ -4,6 +4,7 @@ import type { WorkspaceLinkedItem as FolderWorkspaceLinkedTask } from '../worktr
 import type { JiraIssue } from '../jira/jira-types'
 import type { LinearIssue } from '../linear/issue-types'
 import type { MiotsuConnectionIdentity, MiotsuIssue } from '../miotsu/miotsu-issue-types'
+import { normalizeMiotsuHttpsUrl } from '../miotsu/miotsu-browser-url'
 import {
   getLinkedWorkItemSuggestedName,
   getLinkedWorkItemWorkspaceName,
@@ -171,16 +172,9 @@ export function buildJiraWorkspaceSource(
   }
 }
 
-/** Only an HTTPS web URL may enter workspace metadata; a missing or invalid one stays null. */
+/** Only an HTTPS web URL without userinfo may enter workspace metadata. */
 export function miotsuIssueWebUrl(value: string | null): string | null {
-  if (!value) {
-    return null
-  }
-  try {
-    return new URL(value).protocol === 'https:' ? value : null
-  } catch {
-    return null
-  }
+  return normalizeMiotsuHttpsUrl(value)
 }
 
 export function buildMiotsuWorkspaceSource(

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { buildMiotsuWorkspaceAssociation, readMiotsuWorkspaceLink } from './miotsu-workspace-link'
 import type { MiotsuConnectionIdentity, MiotsuIssue } from './miotsu-issue-types'
+import { workspaceAttachmentIdentity } from '../workspace-attachments/workspace-attachment-identity'
+import {
+  normalizeWorkspaceAttachment,
+  normalizeWorkspaceAttachments
+} from '../workspace-attachments/workspace-attachment-normalization'
 
 const CONNECTION: MiotsuConnectionIdentity = {
   installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
@@ -31,17 +36,21 @@ const ISSUE: MiotsuIssue = {
   updatedAt: '2026-11-30T12:00:00Z'
 }
 
+function association() {
+  return buildMiotsuWorkspaceAssociation({
+    issue: ISSUE,
+    connection: CONNECTION,
+    repoId: 'repo-1'
+  })
+}
+
 describe('Miotsu workspace association', () => {
   it('stores the durable issue, installation, API origin, project and source context', () => {
-    const association = buildMiotsuWorkspaceAssociation({
-      issue: ISSUE,
-      connection: CONNECTION,
-      repoId: 'repo-1'
-    })
+    const stored = association()
     const link = readMiotsuWorkspaceLink({
-      linkedItems: association.linkedItems,
-      linkedWorkItem: association.linkedWorkItem,
-      linkedTaskSourceContext: association.linkedTaskSourceContext
+      linkedItems: stored.linkedItems,
+      linkedWorkItem: stored.linkedWorkItem,
+      linkedTaskSourceContext: stored.linkedTaskSourceContext
     })
 
     expect(link).toMatchObject({
@@ -67,35 +76,90 @@ describe('Miotsu workspace association', () => {
     })
   })
 
-  it('never stores a credential or token in workspace metadata', () => {
-    const token = 'miotsu_pat_this_must_not_be_stored'
-    const association = buildMiotsuWorkspaceAssociation({ issue: ISSUE, connection: CONNECTION })
-    const stored = JSON.stringify(association)
+  it('stores exactly the link keys and drops injected credential fields', () => {
+    const stored = association()
+    const item = stored.linkedItems[0]!
+    const raw = {
+      ...item,
+      token: 'miotsu_pat_this_must_not_be_stored',
+      authorization: 'Bearer miotsu_pat_this_must_not_be_stored',
+      headers: { 'x-api-key': 'miotsu_pat_this_must_not_be_stored' }
+    }
+    const normalized = normalizeWorkspaceAttachment(raw)
+    const serialized = JSON.stringify(normalized)
 
-    expect(stored).not.toContain(token)
-    expect(stored).not.toContain('token')
-    expect(stored).not.toContain('authorization')
-    expect(stored).not.toContain('x-api-key')
+    expect(Object.keys(stored).sort()).toEqual([
+      'linkedItems',
+      'linkedTaskSourceContext',
+      'linkedWorkItem'
+    ])
+    expect(Object.keys(item).sort()).toEqual([
+      'identifier',
+      'miotsuApiOrigin',
+      'miotsuIdentifier',
+      'miotsuInstallationId',
+      'miotsuIssueId',
+      'miotsuProjectId',
+      'miotsuProjectRef',
+      'number',
+      'provider',
+      'taskSourceContext',
+      'title',
+      'type',
+      'url'
+    ])
+    expect(serialized).not.toContain('miotsu_pat_this_must_not_be_stored')
+    expect(serialized).not.toContain('authorization')
+    expect(serialized).not.toContain('x-api-key')
+    expect(normalized).not.toHaveProperty('token')
   })
 
-  it('drops a web URL that is not HTTPS', () => {
-    const association = buildMiotsuWorkspaceAssociation({
-      issue: { ...ISSUE, webUrl: 'http://miotsu.example.test/acme/issue/MKT-42' },
-      connection: CONNECTION
-    })
-    const link = readMiotsuWorkspaceLink({ linkedItems: association.linkedItems })
+  it('drops a web URL that is not HTTPS or carries userinfo', () => {
+    for (const webUrl of [
+      'http://miotsu.example.test/acme/issue/MKT-42',
+      'https://user:pass@miotsu.example.test/acme/issue/MKT-42'
+    ]) {
+      const stored = buildMiotsuWorkspaceAssociation({
+        issue: { ...ISSUE, webUrl },
+        connection: CONNECTION
+      })
+      const link = readMiotsuWorkspaceLink({ linkedItems: stored.linkedItems })
 
-    expect(link?.webUrl).toBeNull()
-    expect(association.linkedItems[0]?.url).toBeUndefined()
+      expect(link?.webUrl).toBeNull()
+      expect(stored.linkedItems[0]?.url).toBeUndefined()
+    }
   })
 
   it('rejects a stored link whose identifier is not tied to the durable identity', () => {
-    const association = buildMiotsuWorkspaceAssociation({ issue: ISSUE, connection: CONNECTION })
-    const [item] = association.linkedItems
+    const stored = association()
+    const [item] = stored.linkedItems
     const link = readMiotsuWorkspaceLink({
       linkedItems: [{ ...item, miotsuIssueId: undefined }]
     })
 
     expect(link).toBeNull()
+  })
+
+  it('keeps the attachment identity stable across an identifier move', () => {
+    const [item] = association().linkedItems
+    const moved = {
+      ...item!,
+      identifier: 'OTH-1',
+      miotsuIdentifier: 'OTH-1'
+    }
+
+    expect(workspaceAttachmentIdentity(moved)).toBe(workspaceAttachmentIdentity(item!))
+  })
+
+  it('preserves a Miotsu attachment on a host that knows the provider', () => {
+    expect(normalizeWorkspaceAttachments(association().linkedItems)).toHaveLength(1)
+  })
+
+  it('drops an unknown provider without crashing, as an older host drops Miotsu', () => {
+    const [item] = association().linkedItems
+
+    // Why: an older host lacks the provider and hides the attachment; the raw JSON is lost only
+    // when that host rewrites the workspace metadata.
+    expect(normalizeWorkspaceAttachments([{ ...item, provider: 'miotsu-unknown' }])).toEqual([])
   })
 })

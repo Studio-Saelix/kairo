@@ -10,7 +10,6 @@ import {
 } from '../../../../../shared/work-items/task-providers'
 import { JiraIcon } from '@/components/icons/JiraIcon'
 import { LinearIcon } from '@/components/icons/LinearIcon'
-import { MiotsuIcon } from '@/components/icons/MiotsuIcon'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store/index'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
@@ -38,8 +37,10 @@ type TasksPaneProps = {
   updateSettings: (updates: Partial<GlobalSettings>) => void
 }
 
+type SettingsTaskProvider = Exclude<TaskProvider, 'miotsu'>
+
 const PROVIDER_META: Record<
-  TaskProvider,
+  SettingsTaskProvider,
   {
     label: string
     description: string
@@ -93,23 +94,13 @@ const PROVIDER_META: Record<
       )
     },
     Icon: ({ className }) => <JiraIcon className={className} />
-  },
-  miotsu: {
-    get label() {
-      return translate('auto.components.settings.TasksPane.miotsuLabel', 'Miotsu')
-    },
-    get description() {
-      return translate(
-        'auto.components.settings.TasksPane.miotsuDescription',
-        'Connect a Miotsu instance and link issues to workspaces.'
-      )
-    },
-    Icon: ({ className }) => <MiotsuIcon className={className} />
   }
 }
 
 // Miotsu setup lives with its integration card; Tasks only lists browsing providers here.
-const TASK_SETTINGS_PROVIDERS = TASK_PROVIDERS.filter((provider) => provider !== 'miotsu')
+const TASK_SETTINGS_PROVIDERS = TASK_PROVIDERS.filter(
+  (provider): provider is SettingsTaskProvider => provider !== 'miotsu'
+)
 
 export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.JSX.Element {
   const t = useTranslate()

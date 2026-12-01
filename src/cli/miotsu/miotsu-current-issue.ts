@@ -2,10 +2,9 @@ import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtim
 import type { MiotsuIssueGetResult } from '../../shared/miotsu/miotsu-issue-types'
 import {
   readMiotsuWorkspaceLink,
-  updateMiotsuWorkspaceLink,
-  type MiotsuWorkspaceLink
+  updateMiotsuWorkspaceLink
 } from '../../shared/miotsu/miotsu-workspace-link'
-import { miotsuIssueWebUrl } from '../../shared/new-workspace/workspace-source'
+import { reconcileMiotsuWorkspaceLink } from '../../shared/miotsu/miotsu-workspace-reconcile'
 import { resolveCurrentWorktreeSelector } from '../workspace-selection/workspace-selector'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
@@ -47,55 +46,34 @@ export async function resolveCurrentMiotsuIssue(
       apiOrigin: link.apiOrigin
     })
   ).result
-  if (!result.ok) {
-    if (result.error.status === 404 || result.error.code === 'not_visible') {
-      throw new RuntimeClientError(
-        'miotsu_link_broken',
-        `The linked Miotsu issue ${link.identifier} (id ${link.issueId}) no longer exists or is not visible. Link a different issue or remove this workspace link.`
-      )
-    }
-    throw new RuntimeClientError(result.error.code, result.error.message)
+  const reconciliation = reconcileMiotsuWorkspaceLink(link, result)
+  if (reconciliation.status === 'broken') {
+    throw new RuntimeClientError('miotsu_link_broken', reconciliation.message)
   }
-  if (result.issue.id !== link.issueId) {
+  if (reconciliation.status === 'unavailable') {
     throw new RuntimeClientError(
-      'miotsu_link_broken',
-      `Miotsu returned issue ${result.issue.identifier} (id ${result.issue.id}) for the stored durable id ${link.issueId}. Link the issue again.`
+      reconciliation.error?.code ?? 'miotsu_link_unavailable',
+      reconciliation.message
     )
   }
-  if (result.issue.identifier === link.identifier) {
+  if (reconciliation.status === 'moved') {
+    const update = updateMiotsuWorkspaceLink(worktree, reconciliation.link)
+    await client.call('worktree.set', {
+      worktree: `id:${worktree.id}`,
+      ...update
+    })
     return {
       issueId: link.issueId,
       installationId: link.installationId,
       apiOrigin: link.apiOrigin,
-      identifier: link.identifier
+      identifier: reconciliation.link.identifier,
+      notice: reconciliation.notice
     }
   }
-
-  const moved = movedLink(link, result.issue)
-  const update = updateMiotsuWorkspaceLink(worktree, moved)
-  await client.call('worktree.set', {
-    worktree: `id:${worktree.id}`,
-    ...update
-  })
   return {
     issueId: link.issueId,
     installationId: link.installationId,
     apiOrigin: link.apiOrigin,
-    identifier: moved.identifier,
-    notice: `The linked Miotsu issue moved from ${link.identifier} to ${moved.identifier}; Kairo updated the workspace link and kept the durable issue id.`
-  }
-}
-
-function movedLink(
-  link: MiotsuWorkspaceLink,
-  issue: Extract<MiotsuIssueGetResult, { ok: true }>['issue']
-): MiotsuWorkspaceLink {
-  return {
-    ...link,
-    identifier: issue.identifier,
-    title: issue.title,
-    projectId: issue.projectId,
-    projectRef: issue.projectRef,
-    webUrl: miotsuIssueWebUrl(issue.webUrl)
+    identifier: reconciliation.link.identifier
   }
 }

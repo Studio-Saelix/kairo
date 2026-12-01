@@ -136,18 +136,6 @@ export function updateMiotsuWorkspaceLink(
   meta: WorkspaceAttachmentMetadata,
   link: MiotsuWorkspaceLink
 ): Pick<WorkspaceAttachmentMetadata, 'linkedItems' | 'linkedWorkItem' | 'linkedTaskSourceContext'> {
-  const items = getWorkspaceAttachments(meta).map((item) =>
-    item.provider === 'miotsu' && item.type === 'issue'
-      ? {
-          ...item,
-          identifier: link.identifier,
-          title: link.title,
-          ...(link.webUrl ? { url: link.webUrl } : { url: undefined }),
-          ...(link.projectRef ? { miotsuProjectRef: link.projectRef } : {}),
-          miotsuIdentifier: link.identifier
-        }
-      : item
-  )
   const taskSourceContext: TaskSourceContext = {
     ...link.taskSourceContext,
     projectId: link.projectId,
@@ -156,6 +144,20 @@ export function updateMiotsuWorkspaceLink(
         ? { ...link.taskSourceContext.providerIdentity, projectId: link.projectId }
         : link.taskSourceContext.providerIdentity
   }
+  const items = getWorkspaceAttachments(meta).map((item) =>
+    item.provider === 'miotsu' && item.type === 'issue'
+      ? {
+          ...item,
+          identifier: link.identifier,
+          title: link.title,
+          ...(link.webUrl ? { url: link.webUrl } : { url: undefined }),
+          miotsuProjectId: link.projectId,
+          miotsuProjectRef: link.projectRef ?? undefined,
+          miotsuIdentifier: link.identifier,
+          taskSourceContext
+        }
+      : item
+  )
   return {
     linkedItems: items,
     linkedWorkItem: normalizeWorkspaceLinkedItem(
@@ -163,8 +165,4 @@ export function updateMiotsuWorkspaceLink(
     ),
     linkedTaskSourceContext: taskSourceContext
   }
-}
-
-export function miotsuLinkIdentity(link: MiotsuWorkspaceLink): string {
-  return JSON.stringify([link.installationId, link.apiOrigin, link.issueId])
 }

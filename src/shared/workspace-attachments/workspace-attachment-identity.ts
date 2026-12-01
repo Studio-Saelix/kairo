@@ -1,15 +1,15 @@
 import type { WorkspaceAttachment } from '../worktree/types'
 
 export function workspaceAttachmentIdentity(item: WorkspaceAttachment): string {
-  return JSON.stringify([
-    item.provider,
-    item.type,
-    item.provider === 'linear' || item.provider === 'jira' || item.provider === 'miotsu'
-      ? (item.identifier ??
-        item.linearIdentifier ??
-        item.jiraIdentifier ??
-        item.miotsuIdentifier ??
-        item.number)
-      : item.number
-  ])
+  const reference =
+    item.provider === 'miotsu'
+      ? [
+          item.miotsuIssueId ?? item.identifier ?? item.number,
+          item.miotsuInstallationId ?? '',
+          item.miotsuApiOrigin ?? ''
+        ]
+      : item.provider === 'linear' || item.provider === 'jira'
+        ? (item.identifier ?? item.linearIdentifier ?? item.jiraIdentifier ?? item.number)
+        : item.number
+  return JSON.stringify([item.provider, item.type, reference])
 }

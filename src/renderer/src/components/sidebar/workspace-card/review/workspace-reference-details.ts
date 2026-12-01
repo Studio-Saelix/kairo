@@ -126,16 +126,25 @@ export function matchWorkspaceReferenceReview(
   )
 }
 
+type ReviewAttachmentProvider = Exclude<HostedReviewProvider, 'unsupported'>
+
+function isReviewAttachmentProvider(
+  provider: WorkspaceAttachment['provider']
+): provider is ReviewAttachmentProvider {
+  return (
+    provider === 'github' ||
+    provider === 'gitlab' ||
+    provider === 'bitbucket' ||
+    provider === 'azure-devops' ||
+    provider === 'gitea'
+  )
+}
+
 export function workspaceReferenceReview(
   item: WorkspaceAttachment,
   details: WorkspaceReferenceDetails | undefined
 ): WorktreeCardPrDisplay | null {
-  if (
-    item.provider === 'linear' ||
-    item.provider === 'jira' ||
-    item.provider === 'miotsu' ||
-    item.type === 'issue'
-  ) {
+  if (item.type === 'issue' || !isReviewAttachmentProvider(item.provider)) {
     return null
   }
   return (

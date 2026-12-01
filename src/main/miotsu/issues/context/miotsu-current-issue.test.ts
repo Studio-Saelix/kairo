@@ -68,13 +68,16 @@ describe('Miotsu --current resolution', () => {
     })
   })
 
-  it('reports a moved identifier once and persists the new display form', async () => {
+  it('reports a moved identifier once and persists the new project and display forms', async () => {
     const meta = storedMeta()
     const moved = {
       ...ISSUE,
       id: '42',
-      identifier: 'MKT-99',
-      webUrl: 'https://miotsu.example.test/acme/issue/MKT-99'
+      projectId: '8',
+      projectRef: 'acme.OTH',
+      projectKey: 'OTH',
+      identifier: 'OTH-1',
+      webUrl: 'https://miotsu.example.test/acme/issue/OTH-1'
     }
 
     const first = await resolveMiotsuCurrentIssueFromMeta(meta, async () => found(moved))
@@ -84,18 +87,54 @@ describe('Miotsu --current resolution', () => {
       return
     }
     expect(first.previousIdentifier).toBe('MKT-42')
-    expect(first.link.issueId).toBe('42')
-    expect(first.link.identifier).toBe('MKT-99')
+    expect(first.link).toMatchObject({
+      issueId: '42',
+      projectId: '8',
+      projectRef: 'acme.OTH',
+      identifier: 'OTH-1'
+    })
     expect(first.notice).toContain('MKT-42')
-    expect(first.notice).toContain('MKT-99')
+    expect(first.notice).toContain('OTH-1')
 
     const update = applyMiotsuCurrentIssueResolution(meta, first)
     expect(update).not.toBeNull()
     const updatedMeta = { ...meta, ...update }
-    expect(readMiotsuWorkspaceLink(updatedMeta)?.identifier).toBe('MKT-99')
+    expect(readMiotsuWorkspaceLink(updatedMeta)).toMatchObject({
+      issueId: '42',
+      projectId: '8',
+      projectRef: 'acme.OTH',
+      identifier: 'OTH-1'
+    })
+    expect(updatedMeta.linkedItems?.[0]).toMatchObject({
+      miotsuIssueId: '42',
+      miotsuProjectId: '8',
+      miotsuProjectRef: 'acme.OTH',
+      identifier: 'OTH-1',
+      taskSourceContext: {
+        projectId: '8',
+        providerIdentity: { provider: 'miotsu', issueId: '42', projectId: '8' }
+      }
+    })
+    expect(updatedMeta.linkedTaskSourceContext).toMatchObject({ projectId: '8' })
 
     const second = await resolveMiotsuCurrentIssueFromMeta(updatedMeta, async () => found(moved))
     expect(second.status).toBe('resolved')
+  })
+
+  it('clears a stored project reference when the issue no longer has one', async () => {
+    const meta = storedMeta()
+    const moved = { ...ISSUE, identifier: 'MKT-99', projectRef: null }
+
+    const first = await resolveMiotsuCurrentIssueFromMeta(meta, async () => found(moved))
+    expect(first.status).toBe('moved')
+    if (first.status !== 'moved') {
+      return
+    }
+    const update = applyMiotsuCurrentIssueResolution(meta, first)
+    const updatedMeta = { ...meta, ...update }
+
+    expect(updatedMeta.linkedItems?.[0]?.miotsuProjectRef).toBeUndefined()
+    expect(readMiotsuWorkspaceLink(updatedMeta)?.projectRef).toBeNull()
   })
 
   it('marks the link broken with an actionable message when the durable issue is deleted', async () => {
