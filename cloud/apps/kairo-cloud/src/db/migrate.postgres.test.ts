@@ -42,6 +42,9 @@ describe.skipIf(!databaseUrl)('migrations against PostgreSQL', () => {
     )
     expect(tables.rows.map((row) => row.table_name)).toEqual([
       'accounts',
+      'artifact_edit_tokens',
+      'artifact_idempotency',
+      'artifacts',
       'audit_events',
       'auth_codes',
       'connector_hosts',

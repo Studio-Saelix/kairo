@@ -15,6 +15,8 @@ export type AppDeps = {
   connector?: Hono
   // The GitHub webhook surface is mounted when a webhook secret is configured.
   webhooks?: Hono
+  // The artifact surface (/v1/artifacts and /a/{slug}) is mounted when a public origin is set.
+  artifacts?: Hono
 }
 
 type Readiness =
@@ -48,7 +50,10 @@ const REQUIRED_TABLES = [
   'github_installations',
   'github_pending_links',
   'github_app_settings',
-  'audit_events'
+  'audit_events',
+  'artifacts',
+  'artifact_edit_tokens',
+  'artifact_idempotency'
 ] as const
 
 async function checkReadiness(db: Queryable, expected: number, logger: Logger): Promise<Readiness> {
@@ -145,6 +150,7 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
   if (deps.identity) app.route('/', deps.identity)
   if (deps.connector) app.route('/', deps.connector)
   if (deps.webhooks) app.route('/', deps.webhooks)
+  if (deps.artifacts) app.route('/', deps.artifacts)
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404))
 
