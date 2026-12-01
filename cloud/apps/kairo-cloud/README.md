@@ -2,10 +2,11 @@
 
 The service that replaces the hosted Orca identity, connector and GitHub backends for Kairo
 (design: [`cloud/docs/kc-001/architecture.md`](../../docs/kc-001/architecture.md)). It currently
-ships the foundation, the identity surface (phase 2) and the connector queue (phase 3): OAuth2 +
+ships the foundation, the identity surface (phase 2), the connector queue (phase 3) and the GitHub
+App connect trips and webhook ingest (phase 4). OAuth2 +
 PKCE sign-in for the desktop, session and refresh-token rotation, connector-token mint with Ed25519
 host proofs, a JWKS, an operator CLI for accounts, and `/v1/connector/hello|poll|acks|events`.
-GitHub ingress and the client-seam routes are not built yet.
+The client seam that runs a matched trigger on the host is not built yet.
 
 One image, one PostgreSQL database. Node 24, TypeScript, Hono, `pg`, `zod`, `jose`. No imports
 from the desktop app (`src/`), so the service can be extracted to its own repository later.
@@ -57,6 +58,23 @@ reject a source or trigger the machine's hello did not list. Idempotency is
 late hello can replace the current snapshot and force a `409`/re-hello cycle. `replaceHello` bumps
 `helloRev` exactly once per accepted hello; the protocol has no field to fence the older snapshot,
 and v1 accepts the risk rather than inventing one.
+
+## GitHub webhook (phase 4b)
+
+`POST /webhooks/github` takes GitHub's raw body with no bearer. It verifies `X-Hub-Signature-256`
+(HMAC-SHA256, constant time) before parsing, refuses a body over 5 MiB with `413`, and answers `401`
+for a bad signature. `ping` and `installation`/`installation_repositories` lifecycle events answer
+`204`; lifecycle events only update installations a connect trip already bound and never enqueue.
+An unknown or suspended installation answers `204` with no row.
+
+A signed event is reduced to the fields the contract needs, matched with the shared
+`matchesTrigger` against the account's stored `host_triggers`, and queued as a `trigger` delivery
+for each rule's host. The signed-content key (`<object id>:<action>:<sha or review/comment id>`, one
+key per failing head SHA for CI) is the `event.key` and the `webhook_deliveries` primary key, so a
+redelivery or a replayed body with a fresh `X-GitHub-Delivery` cannot enqueue twice. The dedupe row
+and its deliveries commit in one transaction; a queue failure rolls both back and answers `503` so
+GitHub retries. A sender who is neither the oldest linked user nor a member listed for the
+installation in a hello may only reach a rule whose `from` names them.
 
 ## Accounts (operator CLI)
 
@@ -161,10 +179,11 @@ pnpm --filter @kairo-cloud/app test
 pnpm --filter @kairo-cloud/app typecheck
 ```
 
-`src/db/migrate.postgres.test.ts`, `src/identity/identity.postgres.test.ts` and
-`src/connector/connector.postgres.test.ts` exercise the real migrations, identity endpoints and
-connector queue against PostgreSQL when `TEST_DATABASE_URL` is set, inside throwaway schemas they
-drop afterwards; without the variable they are skipped.
+`src/db/migrate.postgres.test.ts`, `src/identity/identity.postgres.test.ts`,
+`src/connector/connector.postgres.test.ts`, `src/github/github-service.postgres.test.ts` and
+`src/webhooks/github-webhook.postgres.test.ts` exercise the real migrations, identity endpoints,
+connector queue, GitHub links and webhook ingest against PostgreSQL when `TEST_DATABASE_URL` is set,
+inside throwaway schemas they drop afterwards; without the variable they are skipped.
 
 ```sh
 TEST_DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo pnpm --filter @kairo-cloud/app test
