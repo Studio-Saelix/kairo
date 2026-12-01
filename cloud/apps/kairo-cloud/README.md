@@ -2,9 +2,10 @@
 
 The service that replaces the hosted Orca identity, connector and GitHub backends for Kairo
 (design: [`cloud/docs/kc-001/architecture.md`](../../docs/kc-001/architecture.md)). It currently
-ships the foundation plus the identity surface (phase 2): OAuth2 + PKCE sign-in for the desktop,
-session and refresh-token rotation, connector-token mint with Ed25519 host proofs, a JWKS, and an
-operator CLI for accounts. Connector, GitHub ingress and client-seam routes are not built yet.
+ships the foundation, the identity surface (phase 2) and the connector queue (phase 3): OAuth2 +
+PKCE sign-in for the desktop, session and refresh-token rotation, connector-token mint with Ed25519
+host proofs, a JWKS, an operator CLI for accounts, and `/v1/connector/hello|poll|acks|events`.
+GitHub ingress and the client-seam routes are not built yet.
 
 One image, one PostgreSQL database. Node 24, TypeScript, Hono, `pg`, `zod`, `jose`. No imports
 from the desktop app (`src/`), so the service can be extracted to its own repository later.
@@ -27,6 +28,35 @@ from the desktop app (`src/`), so the service can be extracted to its own reposi
 Every auth response is `Cache-Control: no-store`; tokens, codes, passwords and TOTP secrets are
 never logged. Errors use the desktop's vocabulary (`invalid_token`, `machine_mismatch`,
 `invalid_refresh_token`, `host_proof_stale` + `serverTime`, and so on).
+
+## Connector (phase 3)
+
+All connector routes take `Authorization: Bearer <connector token>`, whose `(sub, mid)` scopes every
+row. Request bodies are capped at 1 MiB with a `Content-Length` pre-check and a streaming limit, so
+a chunked body is refused with `413` before it is buffered. `hello` and `poll` also have a small
+per-machine token bucket and answer `429` with `Retry-After` when it is empty.
+
+| Method | Path                        | Behaviour                                                        |
+| ------ | --------------------------- | ---------------------------------------------------------------- |
+| PUT    | `/v1/connector/hello`       | Replace the snapshot atomically; one `helloRev` bump per hello   |
+| POST   | `/v1/connector/poll`        | Held poll; at most 20 deliveries and 8 MiB                       |
+| POST   | `/v1/connector/acks`        | `received` stops the lease; `done` settles (first `done` wins)    |
+| POST   | `/v1/connector/events`      | Keep only the `snapshot` high-water mark per `helloRev`          |
+| POST   | `/v1/connector/replies`     | Accept settlement fields only and answer `{status:'queued'}`     |
+| POST   | `/v1/connector/actions`     | `{ok:false, refusal:'unsupported', message}`                     |
+
+**Queue contract.** Per conversation the head is the lowest `queued` `seq`; a leased-but-unreceived
+head hands out nothing, while `received` releases the next row and `done` settles. The head rule is
+deliberate: the client never carries `seq`, so it relies on one outstanding delivery per
+conversation. Rows the 8 MiB poll cap withholds are released immediately, and a payload the cloud
+cannot parse is settled `expired` with `{refused:'unsupported'}` and audited. Enqueue and the lease
+reject a source or trigger the machine's hello did not list. Idempotency is
+`INSERT … ON CONFLICT DO NOTHING`, and a full queue is a distinct `full` outcome, not a duplicate.
+
+**Known limitation — stale hello.** Hellos have no client instance counter, so a retired process's
+late hello can replace the current snapshot and force a `409`/re-hello cycle. `replaceHello` bumps
+`helloRev` exactly once per accepted hello; the protocol has no field to fence the older snapshot,
+and v1 accepts the risk rather than inventing one.
 
 ## Accounts (operator CLI)
 
@@ -116,9 +146,10 @@ pnpm --filter @kairo-cloud/app test
 pnpm --filter @kairo-cloud/app typecheck
 ```
 
-`src/db/migrate.postgres.test.ts` and `src/identity/identity.postgres.test.ts` exercise the real
-migrations and identity endpoints against PostgreSQL when `TEST_DATABASE_URL` is set, inside
-throwaway schemas they drop afterwards; without the variable they are skipped.
+`src/db/migrate.postgres.test.ts`, `src/identity/identity.postgres.test.ts` and
+`src/connector/connector.postgres.test.ts` exercise the real migrations, identity endpoints and
+connector queue against PostgreSQL when `TEST_DATABASE_URL` is set, inside throwaway schemas they
+drop afterwards; without the variable they are skipped.
 
 ```sh
 TEST_DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo pnpm --filter @kairo-cloud/app test
