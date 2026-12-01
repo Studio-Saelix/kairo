@@ -8,9 +8,10 @@ import type { Database, Queryable } from '../db/pool.js'
 import { enqueueDeliveryIn, triggerExpiresAt } from '../connector/connector-queue.js'
 import { insertAuditEvent } from '../identity/identity-store.js'
 import type { Logger } from '../logger.js'
-import type {
-  InstallationLifecyclePayload,
-  NormalizedGitHubEvent
+import {
+  installationContentKey,
+  type InstallationLifecyclePayload,
+  type NormalizedGitHubEvent
 } from './github-webhook-payload.js'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -65,24 +66,28 @@ async function loadOwners(
   return owners
 }
 
-// The people a hello lists for this installation, across every bot the account's hosts list.
+// The people a hello lists for this installation, per bot: a rule owned by one bot must never see
+// another bot's members.
 async function loadMembers(
   db: Queryable,
   accountIds: readonly string[],
   installationId: string
-): Promise<Map<string, Set<string>>> {
+): Promise<Map<string, Map<string, Set<string>>>> {
   const result = await db.query(
     'SELECT account_id, hello FROM connector_hosts WHERE account_id = ANY($1::uuid[])',
     [accountIds]
   )
-  const members = new Map<string, Set<string>>()
+  const members = new Map<string, Map<string, Set<string>>>()
   for (const row of result.rows) {
     const accountId = String(row.account_id)
-    const set = members.get(accountId) ?? new Set<string>()
+    const byBot = members.get(accountId) ?? new Map<string, Set<string>>()
     const hello = row.hello
     if (isRecord(hello) && Array.isArray(hello.bots)) {
       for (const bot of hello.bots) {
-        if (!isRecord(bot) || !Array.isArray(bot.sharedAppWorkspaces)) continue
+        if (!isRecord(bot) || typeof bot.id !== 'string' || !Array.isArray(bot.sharedAppWorkspaces)) {
+          continue
+        }
+        const set = byBot.get(bot.id) ?? new Set<string>()
         for (const workspace of bot.sharedAppWorkspaces) {
           if (!isRecord(workspace) || workspace.source !== 'github') continue
           if (String(workspace.workspaceId) !== installationId) continue
@@ -91,9 +96,10 @@ async function loadMembers(
             if (typeof member === 'string') set.add(member)
           }
         }
+        byBot.set(bot.id, set)
       }
     }
-    members.set(accountId, set)
+    members.set(accountId, byBot)
   }
   return members
 }
@@ -168,7 +174,8 @@ function triggerEventOf(
     actor: event.actor,
     place: event.place,
     ...(event.url === undefined ? {} : { url: event.url }),
-    ...(event.text === undefined ? {} : { text: event.text })
+    ...(event.text === undefined ? {} : { text: event.text }),
+    ...(event.label === undefined ? {} : { label: event.label })
   }
 }
 
@@ -201,18 +208,27 @@ export async function ingestGitHubEvent(
     const rules = await loadRules(tx, accounts, event.event)
     const sourceEvent = sourceEventOf(event)
     const matched: string[] = []
+    const fullHosts = new Set<string>()
+    let accepted = 0
     let enqueued = 0
     let deliveryDuplicates = 0
 
     for (const stored of rules) {
       const ownerUserId = owners.get(stored.accountId)
       if (ownerUserId === undefined) continue
-      const fromOwner = event.actorId === ownerUserId
-      const privileged =
-        fromOwner || (members.get(stored.accountId)?.has(event.actorId) ?? false)
-      // A stranger may only reach a rule that names them; a catch-all rule is not a stranger's way
-      // into an owner-authority run.
-      if (!privileged && !(stored.rule.from?.includes(event.actorId) ?? false)) continue
+      const isOwner = event.actorId === ownerUserId
+      // fromOwner is legal only on pr_opened; the contract says other owner events must not carry it.
+      const fromOwner = event.event === 'pr_opened' && isOwner
+      const member =
+        members.get(stored.accountId)?.get(stored.rule.botId)?.has(event.actorId) ?? false
+      const privileged = isOwner || member
+      // A check belongs to the installation and repo, not to a person: ci_failed bypasses the person
+      // gate. Every other event still needs the owner, the rule bot's member, or an explicit `from`.
+      const personGate =
+        event.event === 'ci_failed' ||
+        privileged ||
+        (stored.rule.from?.includes(event.actorId) ?? false)
+      if (!personGate) continue
       if (
         !matchesTrigger(stored.rule, sourceEvent, {
           botUserId: appBotUserId,
@@ -240,7 +256,22 @@ export async function ingestGitHubEvent(
         logger
       })
       if (result.kind === 'full') {
-        throw new Error('connector queue is full')
+        const host = `${stored.accountId}:${stored.machineId}`
+        if (!fullHosts.has(host)) {
+          fullHosts.add(host)
+          await insertAuditEvent(tx, {
+            accountId: stored.accountId,
+            machineId: stored.machineId,
+            kind: 'github_trigger_skipped',
+            detail: {
+              reason: 'queue_full',
+              triggerId: stored.rule.id,
+              queued: result.queued,
+              bytes: result.bytes
+            }
+          })
+        }
+        continue
       }
       if (result.kind === 'refused') {
         logger.warn('github trigger refused by host', {
@@ -251,12 +282,23 @@ export async function ingestGitHubEvent(
         })
         continue
       }
+      accepted += 1
       if (result.kind === 'enqueued') enqueued += 1
       if (result.kind === 'duplicate') deliveryDuplicates += 1
     }
 
+    // A full host is transient and skippable while another host took the event. Only an event no
+    // host accepted fails the request, so GitHub retries and the dedupe row rolls back with it.
+    if (accepted === 0 && fullHosts.size > 0) {
+      throw new Error('connector queue is full')
+    }
+
     const outcome: IngestOutcome =
-      enqueued > 0 ? 'enqueued' : matched.length > 0 ? 'delivery_duplicate' : 'ignored'
+      enqueued > 0
+        ? 'enqueued'
+        : matched.length > 0 && accepted > 0
+          ? 'delivery_duplicate'
+          : 'ignored'
     await tx.query(
       `UPDATE webhook_deliveries SET outcome = $2
         WHERE provider = 'github' AND content_key = $1`,
@@ -288,103 +330,132 @@ export async function ingestGitHubEvent(
   })
 }
 
+export type LifecycleOutcome = 'applied' | 'duplicate' | 'ignored' | 'unknown'
+
 // installation and installation_repositories only keep known installations current; they never
-// create a binding and never produce a delivery.
+// create a binding and never produce a delivery. The signed-content row commits with the state
+// change, so a replay is a no-op and a captured `created` cannot resurrect a suspension.
 export async function applyInstallationLifecycle(
   db: Database,
   input: Readonly<{
     event: 'installation' | 'installation_repositories'
     payload: InstallationLifecyclePayload
+    deliveryId: string | null
   }>
-): Promise<boolean> {
-  const { event, payload } = input
+): Promise<LifecycleOutcome> {
+  const { event, payload, deliveryId } = input
   const installationId = String(payload.installation.id)
+  const contentKey = installationContentKey(event, payload)
   return await db.withTransaction(async (tx) => {
-    if (event === 'installation') {
-      if (payload.action === 'deleted') {
-        const removed = await tx.query(
-          'DELETE FROM github_installations WHERE installation_id = $1 RETURNING installation_id',
-          [installationId]
-        )
-        return (removed.rowCount ?? 0) > 0
-      }
-      if (payload.action === 'suspend' || payload.action === 'unsuspend') {
-        const updated = await tx.query(
-          `UPDATE github_installations
-              SET suspended_at = CASE WHEN $2 THEN now() ELSE NULL END
-            WHERE installation_id = $1
-            RETURNING installation_id`,
-          [installationId, payload.action === 'suspend']
-        )
-        return (updated.rowCount ?? 0) > 0
-      }
-      if (payload.action === 'created') {
-        const updated = await tx.query(
-          `UPDATE github_installations
-              SET target_login = COALESCE($2, target_login),
-                  target_type = COALESCE($3, target_type),
-                  repository_selection = COALESCE($4, repository_selection),
-                  suspended_at = NULL
-            WHERE installation_id = $1
-            RETURNING installation_id`,
+    const inserted = await tx.query(
+      `INSERT INTO webhook_deliveries (provider, content_key, delivery_id, account_id, outcome)
+       VALUES ('github', $1, $2, NULL, 'processing')
+       ON CONFLICT (provider, content_key) DO NOTHING
+       RETURNING provider`,
+      [contentKey, deliveryId]
+    )
+    if (inserted.rows.length === 0) return 'duplicate'
+
+    const outcome = await applyLifecycleIn(tx, event, payload, installationId)
+    await tx.query(
+      `UPDATE webhook_deliveries SET outcome = $2
+        WHERE provider = 'github' AND content_key = $1`,
+      [contentKey, outcome]
+    )
+    return outcome
+  })
+}
+
+async function applyLifecycleIn(
+  tx: Queryable,
+  event: 'installation' | 'installation_repositories',
+  payload: InstallationLifecyclePayload,
+  installationId: string
+): Promise<Exclude<LifecycleOutcome, 'duplicate'>> {
+  if (event === 'installation') {
+    if (payload.action === 'deleted') {
+      const removed = await tx.query(
+        'DELETE FROM github_installations WHERE installation_id = $1 RETURNING installation_id',
+        [installationId]
+      )
+      return (removed.rowCount ?? 0) > 0 ? 'applied' : 'unknown'
+    }
+    if (payload.action === 'suspend' || payload.action === 'unsuspend') {
+      const updated = await tx.query(
+        `UPDATE github_installations
+            SET suspended_at = CASE WHEN $2 THEN now() ELSE NULL END
+          WHERE installation_id = $1
+          RETURNING installation_id`,
+        [installationId, payload.action === 'suspend']
+      )
+      return (updated.rowCount ?? 0) > 0 ? 'applied' : 'unknown'
+    }
+    if (payload.action === 'created') {
+      // created must never clear a suspension: only an explicit unsuspend does.
+      const updated = await tx.query(
+        `UPDATE github_installations
+            SET target_login = COALESCE($2, target_login),
+                target_type = COALESCE($3, target_type),
+                repository_selection = COALESCE($4, repository_selection)
+          WHERE installation_id = $1
+          RETURNING installation_id`,
+        [
+          installationId,
+          payload.installation.account?.login ?? null,
+          payload.installation.account === undefined
+            ? null
+            : payload.installation.account.type === 'Organization'
+              ? 'Organization'
+              : 'User',
+          payload.installation.repository_selection ?? null
+        ]
+      )
+      if ((updated.rowCount ?? 0) === 0) return 'unknown'
+      if (payload.repositories !== undefined) {
+        await tx.query(
+          'UPDATE github_installations SET repositories = $2::jsonb WHERE installation_id = $1',
           [
             installationId,
-            payload.installation.account?.login ?? null,
-            payload.installation.account === undefined
+            payload.installation.repository_selection === 'all'
               ? null
-              : payload.installation.account.type === 'Organization'
-                ? 'Organization'
-                : 'User',
-            payload.installation.repository_selection ?? null
+              : JSON.stringify(payload.repositories.map((repo) => ({ fullName: repo.full_name })))
           ]
         )
-        if ((updated.rowCount ?? 0) === 0) return false
-        if (payload.repositories !== undefined) {
-          await tx.query(
-            'UPDATE github_installations SET repositories = $2::jsonb WHERE installation_id = $1',
-            [
-              installationId,
-              payload.installation.repository_selection === 'all'
-                ? null
-                : JSON.stringify(payload.repositories.map((repo) => ({ fullName: repo.full_name })))
-            ]
-          )
-        }
-        return true
       }
-      return false
+      return 'applied'
     }
+    return 'ignored'
+  }
 
-    if (payload.action !== 'added' && payload.action !== 'removed') return false
-    const known = await tx.query(
-      'SELECT repositories FROM github_installations WHERE installation_id = $1 LIMIT 1',
-      [installationId]
-    )
-    if (known.rows.length === 0) return false
-    const selection = payload.repository_selection ?? payload.installation.repository_selection
-    if (selection === 'all') {
-      await tx.query(
-        `UPDATE github_installations
-            SET repositories = NULL, repository_selection = $2
-          WHERE installation_id = $1`,
-        [installationId, 'all']
-      )
-      return true
-    }
-    const current = Array.isArray(known.rows[0]?.repositories)
-      ? (known.rows[0]?.repositories as { fullName: string }[])
-      : []
-    const next = new Map(current.map((repo) => [repo.fullName, repo]))
-    for (const repo of payload.repositories_added ?? []) {
-      next.set(repo.full_name, { fullName: repo.full_name })
-    }
-    for (const repo of payload.repositories_removed ?? []) next.delete(repo.full_name)
+  if (payload.action !== 'added' && payload.action !== 'removed') return 'ignored'
+  const known = await tx.query(
+    'SELECT repositories FROM github_installations WHERE installation_id = $1 LIMIT 1',
+    [installationId]
+  )
+  if (known.rows.length === 0) return 'unknown'
+  const selection = payload.repository_selection ?? payload.installation.repository_selection
+  if (selection === 'all') {
     await tx.query(
       `UPDATE github_installations
-          SET repositories = $2::jsonb, repository_selection = $3
+          SET repositories = NULL, repository_selection = $2
         WHERE installation_id = $1`,
-      [installationId, JSON.stringify([...next.values()]), 'selected']
+      [installationId, 'all']
     )
-    return true
-  })
+    return 'applied'
+  }
+  const current = Array.isArray(known.rows[0]?.repositories)
+    ? (known.rows[0]?.repositories as { fullName: string }[])
+    : []
+  const next = new Map(current.map((repo) => [repo.fullName, repo]))
+  for (const repo of payload.repositories_added ?? []) {
+    next.set(repo.full_name, { fullName: repo.full_name })
+  }
+  for (const repo of payload.repositories_removed ?? []) next.delete(repo.full_name)
+  await tx.query(
+    `UPDATE github_installations
+        SET repositories = $2::jsonb, repository_selection = $3
+      WHERE installation_id = $1`,
+    [installationId, JSON.stringify([...next.values()]), 'selected']
+  )
+  return 'applied'
 }
