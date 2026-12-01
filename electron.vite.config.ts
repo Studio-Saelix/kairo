@@ -41,16 +41,11 @@ const ORCA_BUILD_IDENTITY_LITERAL =
 const ORCA_POSTHOG_WRITE_KEY_LITERAL = 'null'
 const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL = 'null'
 
-// Kairo Cloud is on in Kairo release builds; a distributor ships it off with KAIRO_CLOUD_CONFIGURED=0.
-const kairoCloudConfiguredEnv = process.env.KAIRO_CLOUD_CONFIGURED
-const KAIRO_CLOUD_CONFIGURED_LITERAL =
-  kairoCloudConfiguredEnv === '0'
-    ? 'false'
-    : kairoCloudConfiguredEnv === '1' ||
-        orcaBuildIdentity === 'stable' ||
-        orcaBuildIdentity === 'rc'
-      ? 'true'
-      : 'false'
+// Kairo Cloud is compiled off by default: the service is not deployed yet, and a release that
+// pointed users at a host with nothing behind it would turn a working connector UI into a sign-in
+// wall plus retry traffic. A build turns it on explicitly with KAIRO_CLOUD_CONFIGURED=1, which the
+// release workflow sets only after the owner approves the endpoint and the service is live.
+const KAIRO_CLOUD_CONFIGURED_LITERAL = process.env.KAIRO_CLOUD_CONFIGURED === '1' ? 'true' : 'false'
 // Endpoints are compiled in; packaged builds never read KAIRO_CLOUD_API_URL/CONNECTOR_URL at runtime.
 const KAIRO_CLOUD_API_URL_LITERAL = JSON.stringify(
   process.env.KAIRO_CLOUD_API_URL || KAIRO_CLOUD_DEFAULT_ORIGIN

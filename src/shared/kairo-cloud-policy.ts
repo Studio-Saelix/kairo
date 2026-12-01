@@ -68,7 +68,11 @@ function resolveEndpoint(
   return cleanCloudServiceUrl(envValue, true) ?? compiled
 }
 
-/** Build-time on in Kairo release builds; a distributor ships it off with KAIRO_CLOUD_CONFIGURED=0. */
+/**
+ * Compile-time switch, off in every build until a release sets KAIRO_CLOUD_CONFIGURED=1 after the
+ * service is deployed and the owner has approved the endpoint. Off means the desktop behaves exactly
+ * as it does today: no Kairo sign-in, no connector traffic, Orca features still gated off.
+ */
 export const KAIRO_CLOUD_CONFIGURED = readBuildFlag()
 
 export function resolveKairoCloudApiUrl(env: NodeJS.ProcessEnv, packaged: boolean): string {
