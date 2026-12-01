@@ -155,9 +155,15 @@ export class JwtVerificationError extends Error {
 export async function verifyJwt(
   keys: SigningKeys,
   token: string,
-  options: { audience: string; purpose: string; issuer: string }
+  options: { audience: string; purpose: string; issuer: string; now?: number }
 ): Promise<VerifiedJwt> {
-  const byKid = new Map(keys.all.map((key) => [key.kid, key]))
+  const now = options.now ?? Date.now()
+  // A retired key is never accepted, even if its private material still signs a valid JWT.
+  const byKid = new Map(
+    keys.all
+      .filter((key) => key.notAfter === undefined || key.notAfter > now)
+      .map((key) => [key.kid, key])
+  )
   let payload: Record<string, unknown>
   try {
     const result = await jwtVerify(
@@ -173,7 +179,8 @@ export async function verifyJwt(
         algorithms: [SIGNING_ALGORITHM],
         issuer: options.issuer,
         audience: options.audience,
-        clockTolerance: 0
+        clockTolerance: 0,
+        currentDate: new Date(now)
       }
     )
     payload = result.payload as Record<string, unknown>

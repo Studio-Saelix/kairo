@@ -50,12 +50,27 @@ export class FailureBackoff {
   }
 }
 
-// Bounds concurrent 32 MiB scrypt hashes; the queue is unbounded but requests are cheap to hold.
+export class SemaphoreBusyError extends Error {
+  override name = 'SemaphoreBusyError'
+}
+
+type Waiter = { grant: () => void; reject: (error: Error) => void; timer: NodeJS.Timeout }
+
+// Bounds concurrent 32 MiB scrypt hashes. The waiter queue is capped and timed so a burst cannot
+// pin an unbounded number of sockets behind hashing.
 export class Semaphore {
   private active = 0
-  private readonly waiters: Array<() => void> = []
+  private readonly waiters: Waiter[] = []
+  private readonly maxQueue: number
+  private readonly timeoutMs: number
 
-  constructor(private readonly limit: number) {}
+  constructor(
+    private readonly limit: number,
+    options: { maxQueue?: number; timeoutMs?: number } = {}
+  ) {
+    this.maxQueue = options.maxQueue ?? 64
+    this.timeoutMs = options.timeoutMs ?? 5_000
+  }
 
   async run<T>(work: () => Promise<T>): Promise<T> {
     await this.acquire()
@@ -71,17 +86,31 @@ export class Semaphore {
       this.active += 1
       return Promise.resolve()
     }
-    return new Promise((resolve) => {
-      this.waiters.push(() => {
-        this.active += 1
-        resolve()
-      })
+    if (this.waiters.length >= this.maxQueue) {
+      return Promise.reject(new SemaphoreBusyError('scrypt queue is full'))
+    }
+    return new Promise((resolve, reject) => {
+      const waiter: Waiter = {
+        grant: () => {
+          clearTimeout(waiter.timer)
+          this.active += 1
+          resolve()
+        },
+        reject,
+        timer: setTimeout(() => {
+          const index = this.waiters.indexOf(waiter)
+          if (index >= 0) this.waiters.splice(index, 1)
+          reject(new SemaphoreBusyError('scrypt queue timed out'))
+        }, this.timeoutMs)
+      }
+      waiter.timer.unref()
+      this.waiters.push(waiter)
     })
   }
 
   private release(): void {
     this.active -= 1
     const next = this.waiters.shift()
-    if (next) next()
+    if (next) next.grant()
   }
 }

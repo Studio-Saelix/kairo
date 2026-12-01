@@ -65,20 +65,25 @@ export function totpAt(secretBase32: string, epochMs: number): string | null {
   return hotp(secret, Math.floor(epochMs / 1000 / TOTP_STEP_SECONDS))
 }
 
-export function verifyTotp(secretBase32: string, code: string, epochMs: number): boolean {
-  if (!/^\d{6}$/.test(code)) return false
+// Returns the matched step so the caller can refuse a code whose step was already accepted.
+export function verifyTotpStep(secretBase32: string, code: string, epochMs: number): number | null {
+  if (!/^\d{6}$/.test(code)) return null
   const secret = base32Decode(secretBase32)
-  if (!secret) return false
+  if (!secret) return null
   const step = Math.floor(epochMs / 1000 / TOTP_STEP_SECONDS)
-  let valid = false
+  let matched: number | null = null
   for (let delta = -TOTP_WINDOW_STEPS; delta <= TOTP_WINDOW_STEPS; delta += 1) {
     const counter = step + delta
     if (counter < 0) continue
     const expected = Buffer.from(hotp(secret, counter))
     // Compare every candidate so the timing does not reveal which step matched.
-    if (timingSafeEqual(expected, Buffer.from(code))) valid = true
+    if (timingSafeEqual(expected, Buffer.from(code)) && matched === null) matched = counter
   }
-  return valid
+  return matched
+}
+
+export function verifyTotp(secretBase32: string, code: string, epochMs: number): boolean {
+  return verifyTotpStep(secretBase32, code, epochMs) !== null
 }
 
 export function totpUri(secretBase32: string, accountEmail: string): string {

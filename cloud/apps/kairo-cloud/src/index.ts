@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { createAdaptorServer } from '@hono/node-server'
-import { ConfigError, describeConfig, parseConfig, type Config } from './config.js'
+import { ConfigError, describeConfig, isLoopbackOrigin, parseConfig, type Config } from './config.js'
 import { loadSigningKeys } from './auth/signing-keys.js'
 import { latestVersion, loadMigrations } from './db/migrate.js'
 import { createDatabase } from './db/pool.js'
@@ -28,6 +28,12 @@ try {
 
 const logger = createLogger(config.logLevel)
 const version = readVersion()
+
+if (config.auth.trustedProxyHops === 0 && !isLoopbackOrigin(config.publicBaseUrl)) {
+  logger.warn(
+    'TRUSTED_PROXY_HOPS=0 with a public origin: X-Forwarded-For is ignored and per-IP rate limiting is disabled'
+  )
+}
 
 // Refuse to boot on malformed key material or a duplicate kid; a bad JWKS is worse than downtime.
 let keys: ReturnType<typeof loadSigningKeys>

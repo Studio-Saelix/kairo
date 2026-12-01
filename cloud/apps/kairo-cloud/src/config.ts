@@ -76,7 +76,7 @@ const EnvSchema = z.object({
   AUTH_ALLOWED_CLIENT_IDS: z.preprocess(emptyAsUndefined, z.string().default('orca-desktop')),
   AUTH_ORG_ID: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('kairo')),
   AUTH_ORG_NAME: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('Kairo')),
-  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   // Later phases (identity, GitHub ingress) read these; absent is valid until then.
   TOKEN_ENCRYPTION_KEY: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
   GITHUB_APP_ID: z.preprocess(
@@ -175,6 +175,14 @@ function formatIssues(
     const missing = issue.code === 'invalid_type' && env[key] === undefined
     return `${key}: ${missing ? 'is required' : issue.message}`
   })
+}
+
+export function isLoopbackOrigin(origin: string): boolean {
+  try {
+    return LOOPBACK_HOSTS.has(new URL(origin).hostname)
+  } catch {
+    return false
+  }
 }
 
 export function parseConfig(env: Record<string, string | undefined>): Config {

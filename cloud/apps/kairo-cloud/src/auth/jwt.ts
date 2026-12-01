@@ -11,7 +11,12 @@ import {
 
 export type BearerKind = 'session' | 'connector'
 
-export type BearerIdentity = Readonly<{ sub: string; mid: string | undefined }>
+export type BearerIdentity = Readonly<{
+  sub: string
+  mid: string | undefined
+  sessionFamilyId: string | undefined
+  sessionCreatedAt: Date | undefined
+}>
 
 // The client's error vocabulary, so the desktop never has to translate a 500 (architecture.md §9).
 export class BearerError extends Error {
@@ -37,7 +42,8 @@ export async function verifyBearer(
   keys: SigningKeys,
   authorization: string | undefined,
   kind: BearerKind,
-  issuer: string
+  issuer: string,
+  now: number = Date.now()
 ): Promise<BearerIdentity> {
   const token = bearerToken(authorization)
   if (!token) throw new BearerError(401, 'invalid_token')
@@ -47,7 +53,8 @@ export async function verifyBearer(
     verified = await verifyJwt(keys, token, {
       audience: kind === 'session' ? ACCESS_AUDIENCE : CONNECTOR_AUDIENCE,
       purpose: kind === 'session' ? SESSION_PURPOSE : CONNECTOR_PURPOSE,
-      issuer
+      issuer,
+      now
     })
   } catch (error) {
     if (error instanceof JwtVerificationError) throw new BearerError(401, 'invalid_token')
@@ -68,7 +75,26 @@ export async function verifyBearer(
     if (!machineRow || machineRow.revoked_at !== null) {
       throw new BearerError(403, 'machine_mismatch')
     }
+    return { sub: verified.sub, mid: verified.mid, sessionFamilyId: undefined, sessionCreatedAt: undefined }
   }
 
-  return { sub: verified.sub, mid: verified.mid }
+  // Access tokens are only valid while their session row is live and still names this jti.
+  const session = await db.query(
+    `SELECT s.family_id, s.created_at, s.revoked_at, sf.revoked_at AS family_revoked_at
+       FROM sessions s
+       JOIN session_families sf ON sf.id = s.family_id
+      WHERE s.account_id = $1 AND s.access_jti = $2`,
+    [verified.sub, verified.jti]
+  )
+  const sessionRow = session.rows[0]
+  if (!sessionRow || sessionRow.revoked_at !== null || sessionRow.family_revoked_at !== null) {
+    throw new BearerError(401, 'invalid_token')
+  }
+
+  return {
+    sub: verified.sub,
+    mid: verified.mid,
+    sessionFamilyId: String(sessionRow.family_id),
+    sessionCreatedAt: new Date(String(sessionRow.created_at))
+  }
 }

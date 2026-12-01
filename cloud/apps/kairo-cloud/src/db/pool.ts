@@ -6,7 +6,7 @@ export type Row = Record<string, unknown>
 
 // The query surface the app and the migration runner depend on; a PoolClient satisfies it.
 export type Queryable = {
-  query(text: string, values?: readonly unknown[]): Promise<{ rows: Row[] }>
+  query(text: string, values?: readonly unknown[]): Promise<{ rows: Row[]; rowCount?: number }>
 }
 
 export type Database = Queryable & {
@@ -28,7 +28,7 @@ export function createDatabase(connectionString: string, logger: Logger): Databa
   const asQueryable = (client: pg.Pool | pg.PoolClient): Queryable => ({
     async query(text, values) {
       const result = await client.query<Row>(text, values === undefined ? undefined : [...values])
-      return { rows: result.rows }
+      return { rows: result.rows, rowCount: result.rowCount ?? 0 }
     }
   })
 
