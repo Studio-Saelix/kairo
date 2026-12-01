@@ -1,0 +1,38 @@
+# One site, automatic HTTPS from the public hostname. KAIRO_CLOUD_HOST is required.
+# The app owns its own input limits; 6 MB is the proxy's backstop for non-app paths too.
+{
+	admin off
+}
+
+{$KAIRO_CLOUD_HOST} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# Probes stay cheap and bypass the body cap; no request body is expected.
+	@healthz path /healthz
+	handle @healthz {
+		reverse_proxy app:8080
+	}
+
+	handle {
+		request_body {
+			max_size 6MB
+		}
+		reverse_proxy app:8080
+	}
+
+	# JSON access log, rotated at 50 MB and pruned after 14 days.
+	log {
+		output file /data/access.log {
+			roll_size 50MiB
+			roll_keep 14
+			roll_keep_for 336h
+		}
+		format json
+	}
+}

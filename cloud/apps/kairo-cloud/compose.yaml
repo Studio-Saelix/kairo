@@ -1,16 +1,20 @@
-# Kairo Cloud: one app instance, one migration job, one PostgreSQL. Run from this directory:
-#   cp .env.example .env   # then fill in the secrets
-#   docker compose up -d --build
-# Every image is multi-arch (linux/amd64, linux/arm64), so this file runs unchanged on ARM64.
+# Kairo Cloud production stack for one ARM64 Ubuntu VM.
+# Caddy terminates TLS; app and PostgreSQL are reachable only on Compose networks.
+# Run from this directory:
+#   cp .env.example .env   # replace every placeholder; see cloud/docs/deployment.md
+#   docker compose up -d
+# The backup container runs on demand:
+#   docker compose --profile backup run --rm backup
 name: kairo-cloud
 
 x-logging: &logging
   driver: json-file
   options:
-    max-size: 10m
+    max-size: '10m'
     max-file: '5'
 
 x-app: &app
+  # Prefer a pinned multi-arch tag in production. `build` is the fallback for a fresh clone.
   image: ${KAIRO_CLOUD_IMAGE:-kairo-cloud:local}
   build:
     context: ../..
@@ -23,59 +27,158 @@ x-app: &app
     # POSTGRES_PASSWORD must be URL-safe (for example: openssl rand -hex 24).
     DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
     PORT: '8080'
-    # One reverse proxy (Caddy) in front; keep 0 only when the app is directly reachable.
+    # One reverse proxy (Caddy) in front. 0 disables per-IP buckets and X-Forwarded-For.
     TRUSTED_PROXY_HOPS: '1'
   read_only: true
   tmpfs:
-    - /tmp
+    - /tmp:size=64m,mode=1777
+  user: '1000:1000'
   cap_drop: [ALL]
   security_opt:
     - no-new-privileges:true
+  pids_limit: 256
   logging: *logging
 
 services:
+  caddy:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      KAIRO_CLOUD_HOST: ${KAIRO_CLOUD_HOST:?set KAIRO_CLOUD_HOST in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    pids_limit: 128
+    logging: *logging
+    # Start after the app. Caddy answers 502 during a cold app boot, never a stale socket.
+    depends_on:
+      app:
+        condition: service_started
+    networks: [edge]
+
   postgres:
     image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-kairo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-kairo}
     volumes:
       - pgdata:/var/lib/postgresql/data
-    # No published port: only services on this project's network can reach the database.
+    # No published port: only this project's backend network reaches the database.
+    shm_size: 256mb
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
       timeout: 5s
       retries: 12
       start_period: 10s
-    restart: unless-stopped
     stop_grace_period: 30s
+    mem_limit: 1g
+    pids_limit: 256
     logging: *logging
+    networks: [backend]
 
   # One-shot, forward-only. Safe to rerun: applied files are skipped, edited ones abort the run.
   migrate:
     <<: *app
-    command: ['node', 'dist/db/migrate.js']
+    command: ['/scripts/migrate-once.sh']
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+      APP_DIR: /app/apps/kairo-cloud
+    volumes:
+      - ./scripts:/scripts:ro
     restart: 'no'
     healthcheck:
       disable: true
+    mem_limit: 512m
+    pids_limit: 128
     depends_on:
       postgres:
         condition: service_healthy
+    networks: [backend]
 
   app:
     <<: *app
-    ports:
-      - '${KAIRO_CLOUD_BIND:-127.0.0.1}:${KAIRO_CLOUD_HOST_PORT:-8080}:8080'
+    expose:
+      - '8080'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    mem_limit: 1g
+    # Longer than SHUTDOWN_TIMEOUT_MS so the app's own drain finishes before SIGKILL.
+    stop_grace_period: 20s
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-    restart: unless-stopped
-    # Longer than SHUTDOWN_TIMEOUT_MS so the app's own drain finishes before SIGKILL.
-    stop_grace_period: 20s
+    networks: [edge, backend]
+
+  # On demand only: docker compose --profile backup run --rm backup
+  # Retention is 30 daily dumps plus the last dump of every month.
+  backup:
+    profiles: ['backup']
+    image: ${KAIRO_CLOUD_BACKUP_IMAGE:-kairo-cloud-backup:local}
+    build:
+      context: .
+      dockerfile: Dockerfile.backup
+    restart: 'no'
+    environment:
+      PGHOST: postgres
+      PGPORT: '5432'
+      PGUSER: ${POSTGRES_USER:-kairo}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:-kairo}
+      BACKUP_DIR: /backups
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?set BACKUP_AGE_RECIPIENT in .env}
+      BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-30}
+    volumes:
+      - ./backups:/backups
+      - ./scripts:/scripts:ro
+    entrypoint: ['/bin/bash']
+    command: ['/scripts/backup.sh']
+    # Same uid as the app: the host backup directory stays 0700 and the container needs no root.
+    user: '1000:1000'
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 64
+    logging: *logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+
+networks:
+  # Public side: Caddy and the app. Also the app's only egress path to GitHub.
+  edge:
+  # Database side: internal means no gateway and no egress from PostgreSQL.
+  backend:
+    internal: true
 
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:

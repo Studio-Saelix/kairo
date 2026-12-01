@@ -1,0 +1,81 @@
+# Kairo Cloud development stack: app published on loopback, no TLS, no Caddy. Run from this directory:
+#   cp .env.example .env   # then fill in the secrets
+#   docker compose -f compose.dev.yaml up -d --build
+# Every image is multi-arch (linux/amd64, linux/arm64), so this file runs unchanged on ARM64.
+name: kairo-cloud
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '5'
+
+x-app: &app
+  image: ${KAIRO_CLOUD_IMAGE:-kairo-cloud:local}
+  build:
+    context: ../..
+    dockerfile: apps/kairo-cloud/Dockerfile
+  env_file:
+    - path: .env
+      required: true
+  environment:
+    # Compose owns the database address; DATABASE_URL in .env is for running outside Compose.
+    # POSTGRES_PASSWORD must be URL-safe (for example: openssl rand -hex 24).
+    DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+    PORT: '8080'
+    # One reverse proxy (Caddy) in front; keep 0 only when the app is directly reachable.
+    TRUSTED_PROXY_HOPS: '1'
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  logging: *logging
+
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kairo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-kairo}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # No published port: only services on this project's network can reach the database.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging: *logging
+
+  # One-shot, forward-only. Safe to rerun: applied files are skipped, edited ones abort the run.
+  migrate:
+    <<: *app
+    command: ['node', 'dist/db/migrate.js']
+    restart: 'no'
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    ports:
+      - '${KAIRO_CLOUD_BIND:-127.0.0.1}:${KAIRO_CLOUD_HOST_PORT:-8080}:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    # Longer than SHUTDOWN_TIMEOUT_MS so the app's own drain finishes before SIGKILL.
+    stop_grace_period: 20s
+
+volumes:
+  pgdata:
