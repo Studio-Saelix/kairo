@@ -41,8 +41,7 @@ export function MiotsuConnectionRow({
   const rowClass = useIntegrationSubordinateRowClass('space-y-2')
   const state = resolveMiotsuTokenState(
     connection,
-    verifyEntry?.state === 'error' ? verifyEntry.error : null,
-    verifyEntry?.state === 'ok'
+    verifyEntry?.state === 'error' ? verifyEntry.error : null
   )
   const tokensUrl = buildMiotsuTokenSettingsUrl({
     webBaseUrl: connection.webBaseUrl,

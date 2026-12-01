@@ -54,21 +54,16 @@ export function resolveMiotsuCardState(input: {
 }
 
 /**
- * A 401 cannot distinguish a revoked token from an expired one, so an explicit expiry settles it and
- * everything else is reported as rejected rather than claiming evidence Kairo does not have. A
- * successful verify outranks a stale recorded expiry. REQ-037.
+ * A 401 cannot distinguish a revoked token from an expired one, so an expiry that has passed
+ * settles it and everything else is reported as rejected rather than claiming evidence Kairo does
+ * not have. A successful verify clears a contradicted expiry before this runs. REQ-037.
  */
 export function resolveMiotsuTokenState(
   connection: MiotsuConnectionStatus,
   error?: MiotsuCredentialError | null,
-  verified = false
+  now: number = Date.now()
 ): MiotsuTokenState {
-  if (verified) {
-    return 'connected'
-  }
-  const reference = connection.lastVerifiedAt ?? connection.connectedAt
-  const expired =
-    connection.expiresAt !== null && Date.parse(connection.expiresAt) <= Date.parse(reference)
+  const expired = connection.expiresAt !== null && Date.parse(connection.expiresAt) <= now
   if (error?.code === 'reauth_required') {
     return expired ? 'expired' : 'rejected'
   }

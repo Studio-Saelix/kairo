@@ -161,6 +161,42 @@ describe('Miotsu connection service', () => {
     }
   })
 
+  it('clears a recorded expiry that a successful verify contradicts', async () => {
+    const { store } = await trackStore()
+    const server = fakeMiotsuServer({})
+    expect(
+      (
+        await new MiotsuConnectionService({
+          store,
+          discoveryTransport: server.transport,
+          apiTransport: server.transport,
+          now: () => Date.parse('2026-06-01T12:00:00.000Z')
+        }).connect({
+          baseUrl: TEST_MANIFEST_ORIGIN,
+          token: testToken(),
+          account: 'work',
+          expiresAt: '2026-06-02T00:00:00.000Z'
+        })
+      ).ok
+    ).toBe(true)
+
+    const service = new MiotsuConnectionService({
+      store,
+      discoveryTransport: server.transport,
+      apiTransport: server.transport,
+      now: () => Date.parse('2026-07-01T12:00:00.000Z')
+    })
+    const verified = await service.verify({ account: 'work' })
+    expect(verified.ok).toBe(true)
+    if (verified.ok) {
+      expect(verified.verification.status.expiresAt).toBeNull()
+      expect(verified.verification.status.lastVerifiedAt).toBe('2026-07-01T12:00:00.000Z')
+    }
+
+    const status = await service.status()
+    expect(status.ok && status.connections[0].expiresAt).toBeNull()
+  })
+
   it('isolates a second account on the same instance', async () => {
     const { store } = await trackStore()
     const server = fakeMiotsuServer({})

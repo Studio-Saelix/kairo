@@ -21,6 +21,7 @@ const CONNECTION: MiotsuConnectionStatus = {
   lastVerifiedAt: '2026-05-01T12:00:00.000Z',
   credentialPresent: true
 }
+const NOW = Date.parse('2026-06-01T12:00:00.000Z')
 const REAUTH: MiotsuCredentialError = { code: 'reauth_required', message: 'Token rejected' }
 
 describe('miotsu settings card state', () => {
@@ -61,7 +62,7 @@ describe('miotsu settings card state', () => {
   })
 
   it('reports a rejected token without claiming it was revoked', () => {
-    expect(resolveMiotsuTokenState(CONNECTION, REAUTH)).toBe('rejected')
+    expect(resolveMiotsuTokenState(CONNECTION, REAUTH, NOW)).toBe('rejected')
     expect(
       resolveMiotsuCardState({
         checking: false,
@@ -71,23 +72,26 @@ describe('miotsu settings card state', () => {
     ).toMatchObject({ kind: 'connected' })
   })
 
-  it('reports a rejected token as expired when its recorded expiry passed', () => {
-    expect(
-      resolveMiotsuTokenState({ ...CONNECTION, expiresAt: '2026-04-01T00:00:00.000Z' }, REAUTH)
-    ).toBe('expired')
-    expect(
-      resolveMiotsuTokenState({ ...CONNECTION, expiresAt: '2026-04-01T00:00:00.000Z' }, null)
-    ).toBe('expired')
+  it('reports an expired token once its recorded expiry genuinely passes', () => {
+    const elapsed = { ...CONNECTION, expiresAt: '2026-05-31T00:00:00.000Z' }
+    expect(resolveMiotsuTokenState(elapsed, REAUTH, NOW)).toBe('expired')
+    expect(resolveMiotsuTokenState(elapsed, null, NOW)).toBe('expired')
   })
 
-  it('keeps a successful verify connected even when the recorded expiry is stale', () => {
+  it('renders connected after a successful verify clears the stale recorded expiry', () => {
+    const stale = { ...CONNECTION, expiresAt: '2026-05-31T00:00:00.000Z' }
+    expect(resolveMiotsuTokenState(stale, null, NOW)).toBe('expired')
     expect(
-      resolveMiotsuTokenState({ ...CONNECTION, expiresAt: '2026-04-01T00:00:00.000Z' }, null, true)
+      resolveMiotsuTokenState(
+        { ...stale, expiresAt: null, lastVerifiedAt: '2026-06-01T12:00:00.000Z' },
+        null,
+        NOW
+      )
     ).toBe('connected')
   })
 
   it('reports a missing sealed credential separately from a rejected token', () => {
-    expect(resolveMiotsuTokenState({ ...CONNECTION, credentialPresent: false }, null)).toBe(
+    expect(resolveMiotsuTokenState({ ...CONNECTION, credentialPresent: false }, null, NOW)).toBe(
       'missing'
     )
     const state = resolveMiotsuCardState({
