@@ -1,0 +1,19 @@
+{
+  "zen": "Non-blocking is better than blocking.",
+  "hook_id": 90001,
+  "hook": {
+    "id": 90001,
+    "type": "App",
+    "events": [
+      "pull_request"
+    ]
+  },
+  "installation": {
+    "id": 42
+  },
+  "sender": {
+    "id": 5001,
+    "login": "saelix-owner",
+    "type": "User"
+  }
+}

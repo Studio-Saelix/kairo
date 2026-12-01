@@ -1,0 +1,28 @@
+{
+  "action": "completed",
+  "installation": {
+    "id": 42
+  },
+  "repository": {
+    "id": 9001,
+    "full_name": "saelix/kairo",
+    "html_url": "https://github.com/saelix/kairo"
+  },
+  "sender": {
+    "id": 5001,
+    "login": "saelix-owner",
+    "type": "User"
+  },
+  "check_suite": {
+    "id": 83001,
+    "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "head_branch": "feat/webhooks",
+    "status": "completed",
+    "conclusion": "failure",
+    "app": {
+      "name": "GitHub Actions"
+    },
+    "html_url": "https://github.com/saelix/kairo/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/checks",
+    "updated_at": "2026-11-30T16:01:00Z"
+  }
+}
