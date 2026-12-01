@@ -7,6 +7,7 @@ import {
   MiotsuIssueContext,
   MiotsuIssueGet,
   MiotsuIssueList,
+  MiotsuIssueSearch,
   MiotsuSelection,
   MiotsuStatus
 } from '../../../../../../shared/rpc-contract/miotsu/miotsu-params'
@@ -96,6 +97,28 @@ export const MIOTSU_METHODS = [
             ? {}
             : { includeArchived: params.includeArchived })
         },
+        ...(params.limit === undefined ? {} : { limit: params.limit }),
+        ...(params.cursor === undefined ? {} : { cursor: params.cursor }),
+        ...(params.maxPages === undefined ? {} : { maxPages: params.maxPages }),
+        ...(params.maxItems === undefined ? {} : { maxItems: params.maxItems }),
+        ...(params.installationId === undefined ? {} : { installationId: params.installationId }),
+        ...(params.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
+        ...(params.account === undefined ? {} : { account: params.account })
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.search',
+    permission: 'workspace',
+    params: MiotsuIssueSearch,
+    handler: async (params) =>
+      getMiotsuIssueService().searchIssues({
+        project: params.project,
+        query: params.query,
+        ...(params.stateId === undefined ? {} : { stateId: params.stateId }),
+        ...(params.assigneeUserId === undefined ? {} : { assigneeUserId: params.assigneeUserId }),
+        ...(params.includeArchived === undefined
+          ? {}
+          : { includeArchived: params.includeArchived }),
         ...(params.limit === undefined ? {} : { limit: params.limit }),
         ...(params.cursor === undefined ? {} : { cursor: params.cursor }),
         ...(params.maxPages === undefined ? {} : { maxPages: params.maxPages }),

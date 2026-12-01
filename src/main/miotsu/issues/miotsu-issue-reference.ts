@@ -5,7 +5,7 @@ import type {
 import type { MiotsuIssueReference } from '../../../shared/miotsu/miotsu-issue-types'
 import { requestMiotsuApi, type MiotsuApiTransport } from '../credentials/miotsu-api-client'
 import { MIOTSU_READ_RESPONSE_LIMITS } from './miotsu-response-guard'
-import { isMiotsuRouteValue } from './miotsu-issue-url'
+import { isMiotsuRouteSegment } from '../../../shared/miotsu/miotsu-identity'
 
 const IDENTIFIER = /^([A-Z][A-Z0-9]{0,9})-([1-9][0-9]*)$/
 const RFC_3339_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
@@ -44,7 +44,7 @@ export function parseMiotsuIssueReference(value: string): MiotsuIssueReference |
       identifier: trimmed
     }
   }
-  if (isMiotsuRouteValue(trimmed)) {
+  if (isMiotsuRouteSegment(trimmed)) {
     return { kind: 'id', id: trimmed }
   }
   return null

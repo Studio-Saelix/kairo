@@ -22,14 +22,18 @@ import {
   listMiotsuComments,
   listMiotsuIssues,
   readMiotsuIssue,
+  searchMiotsuIssues,
   type MiotsuCommentListOptions,
   type MiotsuIssueListOptions,
+  type MiotsuIssueSearchOptions,
   type MiotsuReaderAccess
 } from './miotsu-issue-reader'
 
 export type MiotsuIssueGetArgs = MiotsuSelectionArgs & Readonly<{ issue: string }>
 
 export type MiotsuIssueListArgs = MiotsuSelectionArgs & MiotsuIssueListOptions
+
+export type MiotsuIssueSearchArgs = MiotsuSelectionArgs & MiotsuIssueSearchOptions
 
 export type MiotsuIssueCommentsArgs = MiotsuSelectionArgs &
   MiotsuCommentListOptions &
@@ -77,6 +81,15 @@ export class MiotsuIssueService {
       return resolved
     }
     const result = await listMiotsuIssues(resolved.access, args)
+    return result.ok ? { ok: true, connection: resolved.connection, page: result.value } : result
+  }
+
+  async searchIssues(args: MiotsuIssueSearchArgs): Promise<MiotsuIssueListResult> {
+    const resolved = await this.open(args)
+    if (!resolved.ok) {
+      return resolved
+    }
+    const result = await searchMiotsuIssues(resolved.access, args)
     return result.ok ? { ok: true, connection: resolved.connection, page: result.value } : result
   }
 

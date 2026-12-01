@@ -91,6 +91,8 @@ export function issueFixture(overrides: Record<string, unknown> = {}): Record<st
   return {
     id: TEST_ISSUE_ID,
     projectId: '7',
+    projectRef: 'acme.MKT',
+    projectKey: 'MKT',
     identifier: TEST_ISSUE_IDENTIFIER,
     title: 'Ship the integration contract',
     description: 'Write the portable specification and its fixtures.',

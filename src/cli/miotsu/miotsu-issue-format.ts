@@ -2,31 +2,34 @@ import type {
   MiotsuAgentContext,
   MiotsuComment,
   MiotsuIssue,
+  MiotsuIssueCommentsResult,
   MiotsuIssueGetResult,
   MiotsuIssueListResult,
-  MiotsuIssueCommentsResult,
   MiotsuPage
 } from '../../shared/miotsu/miotsu-issue-types'
+import { redactMiotsuAttachmentUrls } from '../../shared/miotsu/miotsu-text-redaction'
 
 export function formatMiotsuIssueResult(result: MiotsuIssueGetResult): string {
-  return result.ok ? formatMiotsuIssue(result.issue) : ''
+  return result.ok ? redactMiotsuAttachmentUrls(formatMiotsuIssue(result.issue)) : ''
 }
 
 export function formatMiotsuIssueListResult(result: MiotsuIssueListResult): string {
   if (!result.ok) {
     return ''
   }
-  return formatMiotsuPage(result.page, (issue) => {
-    const state = issue.stateId === '' ? '' : ` [state ${issue.stateId}]`
-    return `${issue.identifier}  ${singleLine(issue.title)}${state}`
-  })
+  return redactMiotsuAttachmentUrls(
+    formatMiotsuPage(result.page, (issue) => {
+      const state = issue.stateId === '' ? '' : ` [state ${issue.stateId}]`
+      return `${issue.identifier}  ${singleLine(issue.title)}${state}`
+    })
+  )
 }
 
 export function formatMiotsuCommentsResult(result: MiotsuIssueCommentsResult): string {
   if (!result.ok) {
     return ''
   }
-  return formatMiotsuPage(result.page, formatMiotsuComment)
+  return redactMiotsuAttachmentUrls(formatMiotsuPage(result.page, formatMiotsuComment))
 }
 
 export function formatMiotsuContext(result: { ok: true; context: MiotsuAgentContext }): string {
@@ -35,18 +38,20 @@ export function formatMiotsuContext(result: { ok: true; context: MiotsuAgentCont
     context.project === null
       ? 'unavailable'
       : context.project.states.map((state) => `${state.name} (${state.id})`).join(', ') || 'none'
-  return [
-    `${context.issue.identifier} — ${singleLine(context.issue.title)}`,
-    `  id: ${context.issue.id}`,
-    `  project: ${context.issue.projectId}`,
-    `  state: ${context.issue.stateId}`,
-    `  states: ${states}`,
-    `  comments: ${context.comments.length}${context.commentsNextCursor === null ? '' : ' (more available)'}`,
-    `  attachments: ${context.attachments.length}`,
-    `  requests: ${context.requests}/${context.requestBudget}`,
-    ...(context.truncated ? ['  truncated: yes'] : []),
-    ...context.notices.map((notice) => `  notice: ${notice}`)
-  ].join('\n')
+  return redactMiotsuAttachmentUrls(
+    [
+      `${context.issue.identifier} — ${singleLine(context.issue.title)}`,
+      `  id: ${context.issue.id}`,
+      `  project: ${context.issue.projectId}`,
+      `  state: ${context.issue.stateId}`,
+      `  states: ${states}`,
+      `  comments: ${context.commentCount}${context.commentsNextCursor === null ? '' : ' (more available)'}`,
+      `  attachments: ${context.attachments.length}`,
+      `  requests: ${context.requests}/${context.requestBudget}`,
+      ...(context.truncated ? ['  truncated: yes'] : []),
+      ...context.notices.map((notice) => `  notice: ${notice}`)
+    ].join('\n')
+  )
 }
 
 function formatMiotsuIssue(issue: MiotsuIssue): string {
@@ -54,6 +59,7 @@ function formatMiotsuIssue(issue: MiotsuIssue): string {
     `${issue.identifier} — ${singleLine(issue.title)}`,
     `  id: ${issue.id}`,
     `  project: ${issue.projectId}`,
+    `  project ref: ${issue.projectRef ?? issue.projectKey ?? 'not available'}`,
     `  state: ${issue.stateId}`,
     `  version: ${issue.version}`,
     `  web: ${issue.webUrl ?? 'not available'}`,

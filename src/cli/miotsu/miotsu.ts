@@ -107,11 +107,27 @@ export const MIOTSU_HANDLERS: Record<string, CommandHandler> = {
     throwOnFailure(response.result)
     printResult(response, json, formatMiotsuIssueListResult)
   },
+  'miotsu issue search': async ({ client, flags, json }) => {
+    const response = await client.call<MiotsuIssueListResult>('miotsu.issue.search', {
+      project: getRequiredStringFlag(flags, 'project'),
+      query: getRequiredStringFlag(flags, 'query'),
+      ...stringArg(flags, 'state-id', 'stateId'),
+      ...stringArg(flags, 'assignee-user-id', 'assigneeUserId'),
+      ...(flags.get('include-archived') === true ? { includeArchived: true } : {}),
+      ...numberArg(flags, 'limit'),
+      ...stringArg(flags, 'cursor'),
+      ...numberArg(flags, 'max-pages', 'maxPages'),
+      ...selection(flags)
+    })
+    throwOnFailure(response.result)
+    printResult(response, json, formatMiotsuIssueListResult)
+  },
   'miotsu issue comments': async ({ client, flags, json }) => {
     const response = await client.call<MiotsuIssueCommentsResult>('miotsu.issue.comments', {
       issue: getRequiredStringFlag(flags, 'issue'),
       ...stringArg(flags, 'since', 'createdSince'),
       ...numberArg(flags, 'limit'),
+      ...stringArg(flags, 'cursor'),
       ...numberArg(flags, 'max-pages', 'maxPages'),
       ...selection(flags)
     })

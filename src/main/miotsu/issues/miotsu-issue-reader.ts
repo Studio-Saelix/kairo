@@ -5,7 +5,8 @@ import type {
   MiotsuPage,
   MiotsuProjectCatalog
 } from '../../../shared/miotsu/miotsu-issue-types'
-import { parseMiotsuComment, parseMiotsuIssue } from './miotsu-issue-model'
+import { parseMiotsuComment, type MiotsuCommentModelContext } from './miotsu-comment-model'
+import { parseMiotsuIssue } from './miotsu-issue-model'
 import { parseMiotsuProject } from './miotsu-project-model'
 import {
   invalidRequest,
@@ -19,11 +20,20 @@ import {
   type MiotsuReaderAccess,
   type MiotsuRequestCounter
 } from './miotsu-issue-reference'
-import { issueListQuery, type MiotsuIssueListOptions } from './miotsu-issue-filters'
+import {
+  issueListQuery,
+  issueSearchQuery,
+  type MiotsuIssueListOptions,
+  type MiotsuIssueSearchOptions
+} from './miotsu-issue-filters'
 import { scanPages } from './miotsu-page-scan'
-import { isMiotsuRouteValue } from './miotsu-issue-url'
+import { isMiotsuRouteSegment } from '../../../shared/miotsu/miotsu-identity'
 
-export type { MiotsuIssueListFilters, MiotsuIssueListOptions } from './miotsu-issue-filters'
+export type {
+  MiotsuIssueListFilters,
+  MiotsuIssueListOptions,
+  MiotsuIssueSearchOptions
+} from './miotsu-issue-filters'
 export { miotsuConnectionAdvertises, parseMiotsuIssueReference } from './miotsu-issue-reference'
 export { MiotsuRequestCounter, type MiotsuReaderAccess } from './miotsu-issue-reference'
 
@@ -71,7 +81,7 @@ export async function listMiotsuIssues(
   if (!miotsuConnectionAdvertises(access.connection, 'issues.list')) {
     return missingCapability('issues.list')
   }
-  if (!isMiotsuRouteValue(options.project)) {
+  if (!isMiotsuRouteSegment(options.project)) {
     return invalidRequest('The project route reference is not a valid Miotsu projectRef.')
   }
   const query = issueListQuery(options, access.connection.manifest.limits)
@@ -79,6 +89,32 @@ export async function listMiotsuIssues(
     return query
   }
   return scanPages(access, `/projects/${encodeURIComponent(options.project)}/issues`, {
+    query: query.value,
+    ...(options.cursor === undefined ? {} : { cursor: options.cursor }),
+    limit: query.limit,
+    ...(options.maxPages === undefined ? {} : { maxPages: options.maxPages }),
+    ...(options.maxItems === undefined ? {} : { maxItems: options.maxItems }),
+    ...(counter === undefined ? {} : { counter }),
+    parse: (value) => parseMiotsuIssue(value, { manifest: access.connection.manifest })
+  })
+}
+
+export async function searchMiotsuIssues(
+  access: MiotsuReaderAccess,
+  options: MiotsuIssueSearchOptions,
+  counter?: MiotsuRequestCounter
+): Promise<MiotsuIssueReadResult<MiotsuPage<MiotsuIssue>>> {
+  if (!miotsuConnectionAdvertises(access.connection, 'issues.search')) {
+    return missingCapability('issues.search')
+  }
+  if (!isMiotsuRouteSegment(options.project)) {
+    return invalidRequest('The project route reference is not a valid Miotsu projectRef.')
+  }
+  const query = issueSearchQuery(options, access.connection.manifest.limits)
+  if (!query.ok) {
+    return query
+  }
+  return scanPages(access, `/projects/${encodeURIComponent(options.project)}/issues/search`, {
     query: query.value,
     ...(options.cursor === undefined ? {} : { cursor: options.cursor }),
     limit: query.limit,
@@ -103,7 +139,12 @@ export async function listMiotsuComments(
     return invalidRequest('Issue must be a durable id or an identifier such as MKT-42.')
   }
   let issueId: string
-  let issueWebUrl: string | null = null
+  let issueIdentity: MiotsuCommentModelContext['issue'] = {
+    webUrl: null,
+    identifier: '',
+    projectRef: null,
+    projectKey: null
+  }
   if (parsed.kind === 'id') {
     issueId = parsed.id
   } else {
@@ -112,7 +153,12 @@ export async function listMiotsuComments(
       return issue
     }
     issueId = issue.value.id
-    issueWebUrl = issue.value.webUrl
+    issueIdentity = {
+      webUrl: issue.value.webUrl,
+      identifier: issue.value.identifier,
+      projectRef: issue.value.projectRef,
+      projectKey: issue.value.projectKey
+    }
   }
   const query = new URLSearchParams()
   if (options.createdSince !== undefined) {
@@ -138,7 +184,7 @@ export async function listMiotsuComments(
     ...(options.maxItems === undefined ? {} : { maxItems: options.maxItems }),
     ...(counter === undefined ? {} : { counter }),
     parse: (value) =>
-      parseMiotsuComment(value, { manifest: access.connection.manifest, issueWebUrl })
+      parseMiotsuComment(value, { manifest: access.connection.manifest, issue: issueIdentity })
   })
 }
 
@@ -150,7 +196,7 @@ export async function readMiotsuProject(
   if (!miotsuConnectionAdvertises(access.connection, 'projects.read')) {
     return missingCapability('projects.read')
   }
-  if (!isMiotsuRouteValue(projectRef)) {
+  if (!isMiotsuRouteSegment(projectRef)) {
     return invalidRequest('The project route reference is not a valid Miotsu projectRef.')
   }
   const response = await requestMiotsuJson(

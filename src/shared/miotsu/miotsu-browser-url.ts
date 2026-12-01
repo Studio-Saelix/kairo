@@ -1,5 +1,52 @@
 import type { SaelixConnectManifest } from '../saelix-connect/discovery-manifest'
 
+const MAX_URL_LENGTH = 2000
+const COMMENT_FRAGMENT = /^#comment-[A-Za-z0-9._~-]+$/
+
+export type MiotsuUrlPolicy = Readonly<{
+  /** When set, the parsed origin must equal it. REQ-110. */
+  webOrigin?: string
+  allowQuery?: boolean
+  allowCommentFragment?: boolean
+}>
+
+/**
+ * Parses one read-model URL with the WHATWG parser and requires `https:` with no userinfo. A value
+ * that fails is ignored rather than rendered or opened. REQ-109 and REQ-110.
+ */
+export function normalizeMiotsuHttpsUrl(
+  value: unknown,
+  policy: MiotsuUrlPolicy = {}
+): string | null {
+  if (typeof value !== 'string' || value.length === 0 || value.length > MAX_URL_LENGTH) {
+    return null
+  }
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'https:') {
+    return null
+  }
+  if (url.username !== '' || url.password !== '') {
+    return null
+  }
+  if (policy.webOrigin !== undefined && url.origin !== policy.webOrigin) {
+    return null
+  }
+  if (policy.allowQuery !== true && url.search !== '') {
+    return null
+  }
+  if (url.hash !== '') {
+    if (policy.allowCommentFragment !== true || !COMMENT_FRAGMENT.test(url.hash)) {
+      return null
+    }
+  }
+  return url.toString()
+}
+
 export type MiotsuBrowserUrlTarget =
   | { kind: 'project'; projectKey: string; teamRef?: string }
   | { kind: 'issue'; projectKey: string; teamRef?: string; identifier: string }
@@ -75,29 +122,21 @@ function trustedServerWebUrl(
   webBase: URL,
   target: MiotsuBrowserUrlTarget
 ): URL | null {
-  try {
-    const url = new URL(value)
-    if (
-      url.protocol !== 'https:' ||
-      url.username !== '' ||
-      url.password !== '' ||
-      url.search !== '' ||
-      url.origin !== webBase.origin
-    ) {
-      return null
-    }
-    if (target.kind === 'comment') {
-      const expected = `#comment-${target.commentId}`
-      if (url.hash !== '' && url.hash !== expected) {
-        return null
-      }
-    } else if (url.hash !== '') {
-      return null
-    }
-    return url
-  } catch {
+  const normalized = normalizeMiotsuHttpsUrl(value, {
+    webOrigin: webBase.origin,
+    ...(target.kind === 'comment' ? { allowCommentFragment: true } : {})
+  })
+  if (normalized === null) {
     return null
   }
+  const url = new URL(normalized)
+  if (target.kind === 'comment') {
+    const expected = `#comment-${target.commentId}`
+    if (url.hash !== '' && url.hash !== expected) {
+      return null
+    }
+  }
+  return url
 }
 
 function replaceTemplate(
@@ -145,18 +184,14 @@ function parseDerivedUrl(
   webBase: URL,
   target: MiotsuBrowserUrlTarget
 ): { ok: true; url: string } | { ok: false; reason: string } {
-  let url: URL
-  try {
-    url = new URL(value)
-  } catch {
-    return { ok: false, reason: 'derived URL is not absolute' }
+  const normalized = normalizeMiotsuHttpsUrl(value, {
+    webOrigin: webBase.origin,
+    ...(target.kind === 'comment' ? { allowCommentFragment: true } : {})
+  })
+  if (normalized === null) {
+    return { ok: false, reason: 'derived URL is not HTTPS on the web origin' }
   }
-  if (url.protocol !== 'https:' || url.origin !== webBase.origin) {
-    return { ok: false, reason: 'derived URL is not on the web origin' }
-  }
-  if (url.username !== '' || url.password !== '' || url.search !== '') {
-    return { ok: false, reason: 'derived URL carries userinfo or a query' }
-  }
+  const url = new URL(normalized)
   if (!pathStaysUnder(url.pathname, webBase.pathname)) {
     return { ok: false, reason: 'derived URL leaves the web base path' }
   }

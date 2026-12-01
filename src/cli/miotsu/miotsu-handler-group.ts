@@ -9,6 +9,7 @@ export const MIOTSU_HANDLER_GROUP: HandlerGroup = {
     'miotsu verify',
     'miotsu issue get',
     'miotsu issue list',
+    'miotsu issue search',
     'miotsu issue comments',
     'miotsu issue context'
   ],

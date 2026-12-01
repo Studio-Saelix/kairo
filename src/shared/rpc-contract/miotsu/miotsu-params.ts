@@ -78,6 +78,18 @@ export const MiotsuIssueList = lazyZodSchema(() =>
   })
 )
 
+export const MiotsuIssueSearch = lazyZodSchema(() =>
+  z.object({
+    project: requiredString('A Miotsu project route reference is required'),
+    query: requiredString('A Miotsu search query is required'),
+    stateId: OptionalString,
+    assigneeUserId: OptionalString,
+    includeArchived: OptionalBoolean,
+    ...pageFields,
+    ...selectionFields
+  })
+)
+
 export const MiotsuIssueComments = lazyZodSchema(() =>
   z.object({
     issue: requiredString('A Miotsu issue id or identifier is required'),

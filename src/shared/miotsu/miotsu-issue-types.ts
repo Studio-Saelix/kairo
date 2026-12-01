@@ -31,6 +31,10 @@ export type MiotsuIssueAttachment = Readonly<{
 export type MiotsuIssue = Readonly<{
   id: string
   projectId: string
+  /** Route reference when the read model exposes it; never an opaque project id. */
+  projectRef: string | null
+  /** Human project key from the read model or derived from the identifier prefix. */
+  projectKey: string | null
   identifier: string
   title: string
   description: string
@@ -90,6 +94,8 @@ export type MiotsuAgentContext = Readonly<{
   issue: MiotsuIssue
   project: MiotsuProjectCatalog | null
   comments: readonly MiotsuComment[]
+  /** Number of comments included after the context byte cap; compare with `commentsNextCursor`. */
+  commentCount: number
   commentsNextCursor: string | null
   attachments: readonly MiotsuIssueAttachment[]
   /** False when the instance does not advertise `attachments.read`. */

@@ -1,5 +1,5 @@
 import type { MiotsuCredentialError } from '../../../shared/miotsu/miotsu-credential-types'
-import { isMiotsuRouteValue } from './miotsu-issue-url'
+import { isMiotsuRouteSegment } from '../../../shared/miotsu/miotsu-identity'
 import { invalidRequest, isRfc3339DateTime, pageSize } from './miotsu-issue-reference'
 
 export type MiotsuIssueListFilters = Readonly<{
@@ -22,12 +22,22 @@ export type MiotsuIssueListOptions = Readonly<{
   maxItems?: number
 }>
 
+export type MiotsuIssueSearchOptions = Readonly<{
+  project: string
+  query: string
+  stateId?: string
+  assigneeUserId?: string
+  includeArchived?: boolean
+  limit?: number
+  cursor?: string
+  maxPages?: number
+  maxItems?: number
+}>
+
 export function issueListQuery(
   options: MiotsuIssueListOptions,
   limits: Readonly<{ defaultPageSize: number; maxPageSize: number }>
-):
-  | { ok: true; value: URLSearchParams; limit: number }
-  | { ok: false; error: MiotsuCredentialError } {
+): QueryResult {
   const query = new URLSearchParams()
   const filters = options.filters ?? {}
   for (const [name, value] of [
@@ -39,7 +49,7 @@ export function issueListQuery(
     if (value === undefined) {
       continue
     }
-    if (!isMiotsuRouteValue(value)) {
+    if (!isMiotsuRouteSegment(value)) {
       return invalidRequest(`The ${name} filter is not a valid Miotsu id.`)
     }
     query.set(name, value)
@@ -65,7 +75,47 @@ export function issueListQuery(
   if (filters.includeArchived === true) {
     query.set('includeArchived', 'true')
   }
-  const limit = pageSize(options.limit, limits.defaultPageSize, limits.maxPageSize)
+  return withLimit(query, options.limit, limits)
+}
+
+export function issueSearchQuery(
+  options: MiotsuIssueSearchOptions,
+  limits: Readonly<{ defaultPageSize: number; maxPageSize: number }>
+): QueryResult {
+  const query = new URLSearchParams()
+  const text = options.query.trim()
+  if (text.length === 0 || text.length > 500 || /[\p{Cc}]/u.test(text)) {
+    return invalidRequest('The search query must be 1 to 500 printable characters.')
+  }
+  query.set('q', text)
+  if (options.stateId !== undefined) {
+    if (!isMiotsuRouteSegment(options.stateId)) {
+      return invalidRequest('The stateId filter is not a valid Miotsu id.')
+    }
+    query.set('stateId', options.stateId)
+  }
+  if (options.assigneeUserId !== undefined) {
+    if (!isMiotsuRouteSegment(options.assigneeUserId)) {
+      return invalidRequest('The assigneeUserId filter is not a valid Miotsu id.')
+    }
+    query.set('assigneeUserId', options.assigneeUserId)
+  }
+  if (options.includeArchived === true) {
+    query.set('includeArchived', 'true')
+  }
+  return withLimit(query, options.limit, limits)
+}
+
+type QueryResult =
+  | { ok: true; value: URLSearchParams; limit: number }
+  | { ok: false; error: MiotsuCredentialError }
+
+function withLimit(
+  query: URLSearchParams,
+  requested: number | undefined,
+  limits: Readonly<{ defaultPageSize: number; maxPageSize: number }>
+): QueryResult {
+  const limit = pageSize(requested, limits.defaultPageSize, limits.maxPageSize)
   if (limit === null) {
     return invalidRequest('The page limit must be a positive integer.')
   }

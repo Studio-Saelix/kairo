@@ -5,7 +5,12 @@ import {
   issueTestServer,
   jsonResponse
 } from './miotsu-issue-test-fixture'
-import { listMiotsuIssues, parseMiotsuIssueReference, readMiotsuIssue } from './miotsu-issue-reader'
+import {
+  listMiotsuIssues,
+  parseMiotsuIssueReference,
+  readMiotsuIssue,
+  searchMiotsuIssues
+} from './miotsu-issue-reader'
 
 const BASE = '/api/integrations/saelix-connect/v1'
 
@@ -37,6 +42,8 @@ describe('Miotsu issue reader', () => {
     expect(result.ok).toBe(true)
     if (result.ok) {
       expect(result.value.identifier).toBe('MKT-42')
+      expect(result.value.projectRef).toBe('acme.MKT')
+      expect(result.value.projectKey).toBe('MKT')
       expect(result.value.webUrl).toBe('https://miotsu.example.test/acme/issue/MKT-42')
       expect(result.value.pullRequests[0]?.url).toBe(
         'https://code.example.test/acme/miotsu/pull/17'
@@ -73,7 +80,8 @@ describe('Miotsu issue reader', () => {
     const result = await readMiotsuIssue(access(server), '42')
     expect(result.ok).toBe(true)
     if (result.ok) {
-      expect(result.value.webUrl).toBeNull()
+      // The bad server URL is ignored; the manifest template supplies a safe URL.
+      expect(result.value.webUrl).toBe('https://miotsu.example.test/acme/issue/MKT-42')
       expect(result.value.pullRequests.map((entry) => entry.url)).toEqual([
         null,
         null,
@@ -91,7 +99,7 @@ describe('Miotsu issue reader', () => {
     const result = await readMiotsuIssue(access(server), '42')
     expect(result.ok).toBe(true)
     if (result.ok) {
-      expect(result.value.webUrl).toBeNull()
+      expect(result.value.webUrl).toBe('https://miotsu.example.test/acme/issue/MKT-42')
     }
   })
 
@@ -137,6 +145,35 @@ describe('Miotsu issue reader', () => {
       expect(result.error.detail).toBe('repeated_cursor')
     }
     expect(server.requests).toHaveLength(2)
+  })
+
+  it('searches with q and the documented search filters', async () => {
+    const server = issueTestServer((request) =>
+      request.path.startsWith(`${BASE}/projects/MKT/issues/search?`)
+        ? jsonResponse({ items: [issueFixture()], nextCursor: null })
+        : undefined
+    )
+    const result = await searchMiotsuIssues(access(server), {
+      project: 'MKT',
+      query: 'integration contract',
+      stateId: '3',
+      includeArchived: true,
+      limit: 25
+    })
+    expect(result.ok).toBe(true)
+    expect(server.requests[0]?.path).toContain(`${BASE}/projects/MKT/issues/search?`)
+    const url = new URL(server.requests[0]!.url)
+    expect(url.searchParams.get('q')).toBe('integration contract')
+    expect(url.searchParams.get('stateId')).toBe('3')
+    expect(url.searchParams.get('includeArchived')).toBe('true')
+    expect(url.searchParams.get('limit')).toBe('25')
+  })
+
+  it('rejects an empty search query', async () => {
+    const server = issueTestServer(() => jsonResponse({ items: [], nextCursor: null }))
+    const result = await searchMiotsuIssues(access(server), { project: 'MKT', query: '   ' })
+    expect(result.ok).toBe(false)
+    expect(server.requests).toHaveLength(0)
   })
 
   it('sends the documented filters and rejects a date-only filter', async () => {

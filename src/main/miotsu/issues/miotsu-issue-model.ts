@@ -1,22 +1,28 @@
 import type { SaelixConnectManifest } from '../../../shared/saelix-connect/discovery-manifest'
 import type {
-  MiotsuComment,
   MiotsuIssue,
   MiotsuIssueAttachment,
   MiotsuIssueLink,
   MiotsuIssuePullRequest
 } from '../../../shared/miotsu/miotsu-issue-types'
 import {
-  deriveMiotsuCommentWebUrl,
-  deriveMiotsuIssueWebUrl,
-  normalizeMiotsuHttpsUrl
-} from './miotsu-issue-url'
+  normalizeMiotsuHttpsUrl,
+  resolveMiotsuBrowserUrl
+} from '../../../shared/miotsu/miotsu-browser-url'
+import { isMiotsuAttachmentRawUrl } from '../../../shared/miotsu/miotsu-text-redaction'
+import {
+  display,
+  isPositiveInteger,
+  isRecord,
+  nullableText,
+  routeText,
+  stringArray,
+  teamRefOf,
+  text
+} from './miotsu-model-values'
 
 export type MiotsuModelContext = Readonly<{
   manifest: SaelixConnectManifest
-  /** Project ref when the caller already knows it, so a missing server `webUrl` can be derived. */
-  projectRef?: string | null
-  projectKey?: string | null
 }>
 
 export type MiotsuPageEnvelope = Readonly<{
@@ -50,8 +56,8 @@ export function parseMiotsuIssue(value: unknown, context: MiotsuModelContext): M
   const id = text(value.id)
   const projectId = text(value.projectId)
   const identifier = text(value.identifier)
-  const title = text(value.title)
-  const description = text(value.description)
+  const title = display(value.title)
+  const description = display(value.description)
   const stateId = text(value.stateId)
   const version = value.version
   const createdAt = text(value.createdAt)
@@ -69,11 +75,16 @@ export function parseMiotsuIssue(value: unknown, context: MiotsuModelContext): M
   ) {
     return null
   }
-  const webOrigin = context.manifest.web.baseUrl
-  const serverWebUrl = normalizeMiotsuHttpsUrl(value.webUrl, { webOrigin })
+  const projectRef = routeText(value.projectRef)
+  const projectKey =
+    routeText(value.projectKey) ??
+    projectKeyFromRef(projectRef) ??
+    projectKeyFromIdentifier(identifier)
   return {
     id,
     projectId,
+    projectRef,
+    projectKey,
     identifier,
     title,
     description,
@@ -85,13 +96,11 @@ export function parseMiotsuIssue(value: unknown, context: MiotsuModelContext): M
     links: issueLinks(value.links),
     pullRequests: pullRequests(value.pullRequests),
     attachments: attachments(value.attachments),
-    webUrl:
-      serverWebUrl ??
-      deriveMiotsuIssueWebUrl(context.manifest, {
-        identifier,
-        projectRef: context.projectRef ?? null,
-        projectKey: context.projectKey ?? null
-      }),
+    webUrl: issueWebUrl(context.manifest, value.webUrl, {
+      identifier,
+      projectRef,
+      projectKey
+    }),
     version,
     archived: value.archived === true,
     createdAt,
@@ -99,49 +108,29 @@ export function parseMiotsuIssue(value: unknown, context: MiotsuModelContext): M
   }
 }
 
-export function parseMiotsuComment(
-  value: unknown,
-  context: Readonly<{ manifest: SaelixConnectManifest; issueWebUrl: string | null }>
-): MiotsuComment | null {
-  if (!isRecord(value)) {
+function issueWebUrl(
+  manifest: SaelixConnectManifest,
+  serverWebUrl: unknown,
+  identity: Readonly<{ identifier: string; projectRef: string | null; projectKey: string | null }>
+): string | null {
+  const server = normalizeMiotsuHttpsUrl(serverWebUrl, { webOrigin: manifest.web.baseUrl })
+  if (server !== null && !isMiotsuAttachmentRawUrl(server)) {
+    return server
+  }
+  if (identity.projectKey === null) {
     return null
   }
-  const id = text(value.id)
-  const issueId = text(value.issueId)
-  const body = text(value.body)
-  const author = readAuthor(value.author)
-  const createdAt = text(value.createdAt)
-  const updatedAt = text(value.updatedAt)
-  const version = value.version
-  if (
-    id === null ||
-    issueId === null ||
-    body === null ||
-    author === null ||
-    createdAt === null ||
-    updatedAt === null ||
-    !isPositiveInteger(version)
-  ) {
-    return null
-  }
-  const deleted = value.deleted === true
-  const webUrl =
-    normalizeMiotsuHttpsUrl(value.webUrl, {
-      webOrigin: context.manifest.web.baseUrl,
-      allowCommentFragment: true
-    }) ?? deriveMiotsuCommentWebUrl(context.issueWebUrl, id)
-  return {
-    id,
-    issueId,
-    body: deleted ? '' : body,
-    author,
-    replyToId: nullableText(value.replyToId),
-    createdAt,
-    updatedAt,
-    version,
-    deleted,
-    webUrl
-  }
+  const teamRef = teamRefOf(identity.projectRef)
+  const resolved = resolveMiotsuBrowserUrl({
+    manifest,
+    target: {
+      kind: 'issue',
+      projectKey: identity.projectKey,
+      ...(teamRef === undefined ? {} : { teamRef }),
+      identifier: identity.identifier
+    }
+  })
+  return resolved.ok ? resolved.url : null
 }
 
 function issueLinks(value: unknown): readonly MiotsuIssueLink[] {
@@ -185,8 +174,8 @@ function pullRequests(value: unknown): readonly MiotsuIssuePullRequest[] {
     pullRequests.push({
       id,
       url: normalizeMiotsuHttpsUrl(entry.url, { allowQuery: true }),
-      title: text(entry.title),
-      provider: text(entry.provider),
+      title: display(entry.title),
+      provider: display(entry.provider),
       state:
         state === 'open' || state === 'merged' || state === 'closed' || state === 'unknown'
           ? state
@@ -206,7 +195,7 @@ function attachments(value: unknown): readonly MiotsuIssueAttachment[] {
       continue
     }
     const id = text(entry.id)
-    const filename = text(entry.filename)
+    const filename = display(entry.filename)
     const contentType = text(entry.contentType)
     const sizeBytes = entry.sizeBytes
     if (
@@ -224,34 +213,14 @@ function attachments(value: unknown): readonly MiotsuIssueAttachment[] {
   return metadata
 }
 
-function readAuthor(value: unknown): Readonly<{ id: string; name: string }> | null {
-  if (!isRecord(value)) {
+function projectKeyFromIdentifier(identifier: string): string | null {
+  const dash = identifier.lastIndexOf('-')
+  return dash > 0 ? routeText(identifier.slice(0, dash)) : null
+}
+
+function projectKeyFromRef(projectRef: string | null): string | null {
+  if (projectRef === null) {
     return null
   }
-  const id = text(value.id)
-  const name = text(value.name)
-  return id === null || name === null ? null : { id, name }
-}
-
-function stringArray(value: unknown): readonly string[] {
-  if (!Array.isArray(value)) {
-    return []
-  }
-  return value.filter((entry): entry is string => typeof entry === 'string' && entry.length > 0)
-}
-
-function text(value: unknown): string | null {
-  return typeof value === 'string' ? value : null
-}
-
-function nullableText(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null
-}
-
-function isPositiveInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
+  return routeText(projectRef.includes('.') ? projectRef.split('.').slice(1).join('.') : projectRef)
 }

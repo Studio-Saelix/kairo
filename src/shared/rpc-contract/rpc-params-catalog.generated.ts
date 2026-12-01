@@ -697,6 +697,7 @@ import {
   MiotsuIssueContext,
   MiotsuIssueGet,
   MiotsuIssueList,
+  MiotsuIssueSearch,
   MiotsuSelection,
   MiotsuStatus
 } from './miotsu/miotsu-params'
@@ -1994,6 +1995,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'miotsu.issue.context': MiotsuIssueContext,
   'miotsu.issue.get': MiotsuIssueGet,
   'miotsu.issue.list': MiotsuIssueList,
+  'miotsu.issue.search': MiotsuIssueSearch,
   'miotsu.status': MiotsuStatus,
   'miotsu.verify': MiotsuSelection,
   'mobileRelay.hosts.list': null,
