@@ -242,7 +242,7 @@ Operational requirements: `/healthz` (process), `/readyz` (DB + migration versio
 
 Reverse proxy: Caddy terminates TLS with one explicit trusted hop, and the app reads client IPs only from that hop's `X-Forwarded-For` entry (`TRUSTED_PROXY_HOPS=1`), never from the last value in the header. Caddy access logs hold trip ids, OAuth codes and IPs, so they get a short retention (14 days) and are excluded from backups.
 
-Ingress: HTTPS only, one hostname (`kairo.saelix.com` provisional), HSTS, no directory listing, webhook path rate-limited but not authenticated by cookie. No public exposure until the owner authorizes it.
+Ingress: HTTPS only, one hostname (`kairo.saelix.com`, **approved by the owner on 2026-11-30 as the endpoint baked into client builds**), HSTS, no directory listing, webhook path rate-limited but not authenticated by cookie. Approving the host is not approving exposure: no DNS change, certificate or public listener happens until the owner authorizes the deployment.
 
 ---
 
@@ -302,7 +302,7 @@ Payloads are not invented here: every request and response body comes from `clou
 
 1. **Repo placement**: approve development in `cloud/apps/kairo-cloud` for v1, with `Studio-Saelix/kairo-cloud` deferred (recommended), or require the separate repo now.
 2. **Identity**: approve the bespoke OAuth2 service (recommended for contract fit) or mandate an external IdP behind an adapter.
-3. **GitHub App**: org-owned under Studio-Saelix (recommended, so an owner departure does not take the integration with it) or personal; registration restricted to *Only on this account*; approve the provisional webhook/redirect host before registration; confirm no write and no `contents`/`actions` permissions in v1.
+3. **GitHub App**: org-owned under Studio-Saelix (recommended, so an owner departure does not take the integration with it) or personal; registration restricted to *Only on this account*; the webhook/redirect host is the approved `https://kairo.saelix.com`; confirm no write and no `contents`/`actions` permissions in v1.
 4. **Repo visibility / hosting**: where the service's releases and deployment manifests live; who may read them.
 5. **First live deployment**: OCI host, DNS change and public exposure are separate approvals.
 
