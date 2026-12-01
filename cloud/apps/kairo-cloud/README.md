@@ -1,13 +1,49 @@
 # Kairo Cloud
 
 The service that replaces the hosted Orca identity, connector and GitHub backends for Kairo
-(design: [`cloud/docs/kc-001/architecture.md`](../../docs/kc-001/architecture.md)). This is the
-phase 1 foundation: configuration, logging, the database pool, migrations, the initial schema and
-the health surface. There are no `/v1/*` routes yet; every unknown path answers
-`404 {"error":"not_found"}`.
+(design: [`cloud/docs/kc-001/architecture.md`](../../docs/kc-001/architecture.md)). It currently
+ships the foundation plus the identity surface (phase 2): OAuth2 + PKCE sign-in for the desktop,
+session and refresh-token rotation, connector-token mint with Ed25519 host proofs, a JWKS, and an
+operator CLI for accounts. Connector, GitHub ingress and client-seam routes are not built yet.
 
-One image, one PostgreSQL database. Node 24, TypeScript, Hono, `pg`, `zod`. No imports from the
-desktop app (`src/`), so the service can be extracted to its own repository later.
+One image, one PostgreSQL database. Node 24, TypeScript, Hono, `pg`, `zod`, `jose`. No imports
+from the desktop app (`src/`), so the service can be extracted to its own repository later.
+
+## Endpoints
+
+| Method | Path                                | Purpose                                              |
+| ------ | ----------------------------------- | ---------------------------------------------------- |
+| GET    | `/v1/desktop/auth/authorize`        | Sign-in and approval page (never redirects on error) |
+| POST   | `/v1/desktop/auth/authorize`        | Approve or deny the request                          |
+| POST   | `/v1/desktop/auth/session`          | Exchange the one-use code + PKCE verifier            |
+| POST   | `/v1/desktop/auth/refresh`          | Rotate a refresh token (60 s replay grace)           |
+| POST   | `/v1/desktop/auth/capabilities`     | Capability flags for a live access token             |
+| POST   | `/v1/desktop/auth/profile`          | Profile/session refresh                              |
+| POST   | `/v1/desktop/auth/org`              | Select the configured organization                   |
+| POST   | `/v1/desktop/auth/logout`           | Revoke the refresh-token family (idempotent)         |
+| POST   | `/v1/desktop/auth/connector-token`  | Mint a 5-minute connector token (Ed25519 proof)      |
+| GET    | `/.well-known/jwks.json`            | ES256 public keys, current and previous              |
+
+Every auth response is `Cache-Control: no-store`; tokens, codes, passwords and TOTP secrets are
+never logged. Errors use the desktop's vocabulary (`invalid_token`, `machine_mismatch`,
+`invalid_refresh_token`, `host_proof_stale` + `serverTime`, and so on).
+
+## Accounts (operator CLI)
+
+Accounts are created by an operator, never by public sign-up. Passwords and TOTP secrets are read
+from stdin, never from argv:
+
+```sh
+node dist/cli/account.js create --email owner@example.test --password-stdin --totp-stdin
+node dist/cli/account.js reset-password --email owner@example.test --password-stdin
+node dist/cli/account.js disable --email owner@example.test
+node dist/cli/account.js list
+```
+
+TOTP is mandatory. With `--totp-stdin` the first stdin line is the password and the second the
+base32 secret; without it a secret is generated and printed once together with its `otpauth://`
+URI. `reset-password` and `disable` revoke the account's refresh-token families; `disable` also
+revokes its machines.
 
 ## Run locally
 
@@ -23,12 +59,21 @@ docker run -d --rm --name kairo-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_USER=kai
 
 export DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo
 export PUBLIC_BASE_URL=http://127.0.0.1:8080
-export SESSION_SIGNING_KEY="$(openssl rand -base64 32)" SESSION_SIGNING_KEY_ID=dev-1
+export SESSION_SIGNING_KEY_ID=dev-1
+# Base64 PKCS8 DER of an EC P-256 key (the service refuses to boot on malformed material):
+export SESSION_SIGNING_KEY="$(node -e "console.log(require('node:crypto').generateKeyPairSync('ec',{namedCurve:'P-256'}).privateKey.export({format:'der',type:'pkcs8'}).toString('base64'))")"
+export TOKEN_ENCRYPTION_KEY="$(openssl rand -base64 32)"
 
 pnpm --filter @kairo-cloud/app migrate          # apply migrations
+pnpm --filter @kairo-cloud/app build            # dist/, including dist/cli/account.js
 pnpm --filter @kairo-cloud/app dev              # tsx watch, or `start` for the built output
 curl -s 127.0.0.1:8080/readyz
 ```
+
+The signing key can also be rotated with an overlapping previous key
+(`SESSION_SIGNING_KEY_PREVIOUS[_ID]`) and retired with `..._NOT_AFTER`; a retired key is never
+served in the JWKS again. A full manual sign-in → session → refresh → connector-token run is
+documented in [`cloud/docs/kc-001/identity-manual-flow.md`](../../docs/kc-001/identity-manual-flow.md).
 
 Every variable is listed with its rules in [`.env.example`](.env.example). Startup fails with the
 full list of problems when the configuration is invalid; secret values are never printed, only
@@ -71,9 +116,9 @@ pnpm --filter @kairo-cloud/app test
 pnpm --filter @kairo-cloud/app typecheck
 ```
 
-`src/db/migrate.postgres.test.ts` applies the real migrations to PostgreSQL when
-`TEST_DATABASE_URL` is set, inside a throwaway schema it drops afterwards; without the variable it
-is skipped.
+`src/db/migrate.postgres.test.ts` and `src/identity/identity.postgres.test.ts` exercise the real
+migrations and identity endpoints against PostgreSQL when `TEST_DATABASE_URL` is set, inside
+throwaway schemas they drop afterwards; without the variable they are skipped.
 
 ```sh
 TEST_DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo pnpm --filter @kairo-cloud/app test
