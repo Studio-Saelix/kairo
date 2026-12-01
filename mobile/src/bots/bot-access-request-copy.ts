@@ -200,7 +200,7 @@ export function accessDecideFailureLine(
     case 'signed_out':
       return t(
         'bots.accessDecide.signedOut',
-        'Sign in to Orca on your computer to answer requests.'
+        'Sign in to Kairo on your computer to answer requests.'
       )
     default:
       return mobileBotAccessCopy(t, 'decideFailed')

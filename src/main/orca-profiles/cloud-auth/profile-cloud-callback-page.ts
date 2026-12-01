@@ -157,14 +157,14 @@ export function orcaCloudCallbackOutcome(outcome: OrcaCloudCallbackOutcome): str
   if (outcome.status === 'connected') {
     return orcaCallbackOutcome({
       ok: true,
-      heading: 'Signed in to Orca',
+      heading: 'Signed in to Kairo',
       line: 'You can close this tab and return to the app.'
     })
   }
   if (outcome.status === 'cancelled') {
     return orcaCallbackOutcome({
       ok: null,
-      heading: 'Orca sign-in was cancelled',
+      heading: 'Kairo sign-in was cancelled',
       line: 'Kairo stopped waiting for this sign-in. Return to Kairo to sign in again.'
     })
   }

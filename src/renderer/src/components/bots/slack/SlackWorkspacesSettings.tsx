@@ -233,12 +233,12 @@ export function SlackWorkspacesSettings({
           account
             ? t(
                 'bots.slack.workspaces.descriptionFor',
-                'Orca Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.',
+                'Kairo Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.',
                 { account }
               )
             : t(
                 'bots.slack.workspaces.description',
-                'For Slack, Orca Cloud keeps one encrypted token per workspace to create each bot’s app.'
+                'For Slack, Kairo Cloud keeps one encrypted token per workspace to create each bot’s app.'
               )
         }
       />

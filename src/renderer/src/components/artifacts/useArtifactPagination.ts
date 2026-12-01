@@ -8,6 +8,7 @@ import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orc
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store'
+import { classifyArtifactListResult } from './artifact-list-outcome'
 
 const LOCAL_RUNTIME = { kind: 'local' } as const
 const EMPTY_ARTIFACTS: readonly ArtifactListItem[] = []
@@ -48,6 +49,7 @@ export function useArtifactPagination(
   loading: boolean
   loadingMore: boolean
   nextCursor?: string
+  serviceUnavailable: boolean
   loadArtifacts: () => Promise<void>
   loadMoreArtifacts: () => Promise<void>
   removeArtifact: (identity: string, slug: string) => void
@@ -61,6 +63,7 @@ export function useArtifactPagination(
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [serviceUnavailable, setServiceUnavailable] = useState(false)
   const loadSequence = useRef(0)
   const loadingCursor = useRef<string | null>(null)
   const currentPage = artifactState.identity === accountIdentity ? artifactState.page : null
@@ -73,6 +76,7 @@ export function useArtifactPagination(
     if (!accountIdentity) {
       setArtifactState({ identity: null, page: { artifacts: [] } })
       setError(null)
+      setServiceUnavailable(false)
       setLoading(false)
       return
     }
@@ -87,8 +91,12 @@ export function useArtifactPagination(
       if (!artifactRequestIsCurrent(sequence, loadSequence.current, accountIdentity)) {
         return
       }
-      if (result.status === 'ok') {
+      const outcome = classifyArtifactListResult(result.status)
+      if (outcome === 'ok' && result.status === 'ok') {
         setArtifactState({ identity: accountIdentity, page: result.value })
+        setServiceUnavailable(false)
+      } else if (outcome === 'service-unavailable') {
+        setServiceUnavailable(true)
       } else {
         await refreshAuth()
         if (!artifactRequestIsCurrent(sequence, loadSequence.current, accountIdentity)) {
@@ -97,7 +105,7 @@ export function useArtifactPagination(
         setError(
           translate(
             'auto.components.artifacts.ArtifactsPage.signInAgain',
-            'Sign in to Orca again to load artifacts.'
+            'Sign in to Kairo again to load artifacts.'
           )
         )
       }
@@ -141,7 +149,10 @@ export function useArtifactPagination(
       if (!artifactRequestIsCurrent(sequence, loadSequence.current, accountIdentity)) {
         return
       }
-      if (result.status !== 'ok') {
+      const outcome = classifyArtifactListResult(result.status)
+      if (outcome === 'service-unavailable') {
+        setServiceUnavailable(true)
+      } else if (outcome === 'sign-in-required') {
         await refreshAuth()
         if (!artifactRequestIsCurrent(sequence, loadSequence.current, accountIdentity)) {
           return
@@ -149,9 +160,11 @@ export function useArtifactPagination(
         setError(
           translate(
             'auto.components.artifacts.ArtifactsPage.signInAgain',
-            'Sign in to Orca again to load artifacts.'
+            'Sign in to Kairo again to load artifacts.'
           )
         )
+      }
+      if (result.status !== 'ok') {
         return
       }
       setArtifactState((current) =>
@@ -212,6 +225,7 @@ export function useArtifactPagination(
     loading,
     loadingMore,
     nextCursor: currentPage?.nextCursor,
+    serviceUnavailable,
     loadArtifacts,
     loadMoreArtifacts,
     removeArtifact,

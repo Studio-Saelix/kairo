@@ -114,7 +114,7 @@ export function ShareSkillsSettingsPane(): React.JSX.Element {
                     )
                   : t(
                       'auto.components.settings.shareSkills.signInDescription',
-                      'Use your Orca account to publish bundles and manage their links. Recipients do not need an account.'
+                      'Use your Kairo account to publish bundles and manage their links. Recipients do not need an account.'
                     )}
               </p>
             </div>
@@ -122,7 +122,7 @@ export function ShareSkillsSettingsPane(): React.JSX.Element {
               <OrcaSignInButton size="sm" disabled={authStatus?.configured !== true}>
                 {authStatus?.state === 'reconnect-required'
                   ? t('auto.components.settings.shareSkills.signInAgain', 'Sign in again')
-                  : t('auto.components.settings.shareSkills.signIn', 'Sign in to Orca')}
+                  : t('auto.components.settings.shareSkills.signIn', 'Sign in to Kairo')}
               </OrcaSignInButton>
             ) : null}
             {!isWebClient ? <OrcaSignInWaitNotice className="basis-full" /> : null}

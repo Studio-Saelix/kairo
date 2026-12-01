@@ -82,7 +82,7 @@ export async function publishArtifactFromSurface(
       toast.error(
         translate(
           'auto.components.artifacts.artifact-publish-flow.bba20daa6d',
-          'Sign in to Orca and try again.'
+          'Sign in to Kairo and try again.'
         )
       )
       return null

@@ -90,7 +90,7 @@ export function SkillSharedLinkRow({
         toast.error(
           t(
             'auto.components.skills.SkillSharedLinkRow.deleteFailed',
-            'Could not delete this from Orca Cloud.'
+            'Could not delete this from Kairo Cloud.'
           )
         )
         return

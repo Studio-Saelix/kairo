@@ -83,7 +83,7 @@ export function MobileBotComputerPage(props: {
         />
         <ListRow
           leading={icon(CircleUserRound)}
-          title={t('bots.settings.orcaAccount', 'Orca account')}
+          title={t('bots.settings.orcaAccount', 'Kairo account')}
           value={accountLine}
         />
         {folderPath ? (

@@ -325,7 +325,7 @@ export function MobileHomeScreen() {
                     ? null
                     : t(
                         'home.screen.sameNetworkOnly',
-                        'Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Orca on your computer and pair again.'
+                        'Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Kairo on your computer and pair again.'
                       )
                 ]
                   .filter(Boolean)

@@ -192,7 +192,7 @@ export function LinearAccountSettings({
             )
           : t(
               'bots.linear.account.linkHelp',
-              'To link your Linear account, or move it here from another Orca account, connect Linear from a bot’s Connectors.'
+              'To link your Linear account, or move it here from another Kairo account, connect Linear from a bot’s Connectors.'
             )}
       </p>
     </section>

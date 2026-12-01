@@ -21,7 +21,7 @@ export function slackErrorMessage(code: string, hostName: string, t: Translate):
     case 'signed_out':
       return t(
         'bots.host.errors.signedOut',
-        'Sign {{host}} in to Orca Cloud to connect {{service}}.',
+        'Sign {{host}} in to Kairo Cloud to connect {{service}}.',
         {
           host: hostName,
           service: 'Slack'
@@ -50,7 +50,7 @@ export function slackErrorMessage(code: string, hostName: string, t: Translate):
     case 'unknown_bot':
       return t(
         'bots.slack.errors.unknownBot',
-        'Orca Cloud has not seen this bot yet. Try again in a minute.'
+        'Kairo Cloud has not seen this bot yet. Try again in a minute.'
       )
     case 'wrong_workspace':
       return t(
@@ -62,7 +62,7 @@ export function slackErrorMessage(code: string, hostName: string, t: Translate):
     case 'cloud_unreachable':
       return t(
         'bots.slack.errors.unreachable',
-        'Orca Cloud could not be reached. Check your connection and try again.'
+        'Kairo Cloud could not be reached. Check your connection and try again.'
       )
     default:
       return t('bots.errors.generic', 'Something went wrong. Try again.')

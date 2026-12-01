@@ -1882,7 +1882,7 @@
       },
       "notifyCouldNotFinishOnHostDescription": "An automation run or worker fails. Only phones paired to {{host}} hear of it.",
       "group": {
-        "noAccount": "Orca account",
+        "noAccount": "Kairo account",
         "notSignedIn": "Not signed in · {{computers}}",
         "yourAccount": "your account · {{computers}}",
         "signedOut": "Signed out of Orca",
@@ -2117,7 +2117,7 @@
       "info": "About automatic updates"
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay is turned off by your team. Use LAN."
+      "teamDisabledRelay": "Kairo Relay is turned off by your team. Use LAN."
     },
     "computerUse": {
       "teamDisabled": "Computer Use is turned off by your team."
@@ -2706,7 +2706,7 @@
             "319d7cf39b": "Cloud profile created",
             "d6e764e7db": "Reconnect this profile",
             "f0c9e11a6d": "Failed to create cloud profile",
-            "8b8fa73174": "Orca Cloud sign-in is not configured",
+            "8b8fa73174": "Kairo Cloud sign-in is not configured",
             "33290e88ed": "Failed to connect profile",
             "9fcb07a796": "Profile connected",
             "2f6c78a039": "Failed to refresh profile auth",
@@ -7003,8 +7003,8 @@
           "connectHost": "Connect the SSH host"
         },
         "SkillShareDialog": {
-          "reconnect": "Reconnect your Orca account before sharing.",
-          "unconfigured": "Connect an Orca Cloud account before sharing.",
+          "reconnect": "Reconnect your Kairo account before sharing.",
+          "unconfigured": "Connect a Kairo Cloud account before sharing.",
           "prepareFailed": "Could not prepare this skill for sharing.",
           "publishCancelled": "Upload cancelled. The prepared copy is still available to retry.",
           "publishFailed": "Could not publish this skill. The prepared copy is still available to retry.",
@@ -7085,7 +7085,7 @@
           "0142581727": "Uploading…",
           "bf02d6ed9e": "What changed in this version?",
           "f0c0411549": "Release notes",
-          "c15d90c10b": "A connected Orca Cloud account is required.",
+          "c15d90c10b": "A connected Kairo Cloud account is required.",
           "b3b1d4b911": "SHA-256",
           "2dca0b720b": "Publish new skill version",
           "bundleReady": "Skill bundle link ready",
@@ -7212,7 +7212,7 @@
           "installing": "Downloading, verifying, and installing…",
           "selectSkill": "Select at least one skill.",
           "chooseWorkspace": "Choose a workspace.",
-          "reconnectBeforeInstalling": "Reconnect your Orca account before installing.",
+          "reconnectBeforeInstalling": "Reconnect your Kairo account before installing.",
           "bundleVerificationFailed": "Installation failed before Kairo could verify the requested bundle.",
           "destinationAlreadyFinished": "The destination had already finished this installation.",
           "enterShareLink": "Enter a Kairo skill share link.",
@@ -7220,10 +7220,10 @@
           "requestedVersionVerificationFailed": "Installation failed before Kairo could verify the requested version.",
           "versionVerificationFailed": "Kairo could not verify the requested version.",
           "inspectManagedFailed": "Kairo could not inspect managed installs on this machine.",
-          "reconnectForVersionHistory": "Reconnect your Orca account to load version history.",
+          "reconnectForVersionHistory": "Reconnect your Kairo account to load version history.",
           "versionHistoryUnavailable": "Version history is unavailable for this skill.",
           "bundleSkillsMissing": "This version does not contain any of the installed bundle skills.",
-          "reconnectBeforeVersionChange": "Reconnect your Orca account before changing versions.",
+          "reconnectBeforeVersionChange": "Reconnect your Kairo account before changing versions.",
           "removeFailed": "Kairo could not safely remove this skill.",
           "agentsLabel": "Agents",
           "agentNotInstalled": "Not installed",
@@ -7276,7 +7276,7 @@
         "SkillSharedLinkRow": {
           "contentsUnavailable": "Could not load what this link contains.",
           "loading": "Loading contents…",
-          "deleteFailed": "Could not delete this from Orca Cloud.",
+          "deleteFailed": "Could not delete this from Kairo Cloud.",
           "deleted": "Deleted from the Cloud",
           "moreActions": "More actions for {{name}}",
           "deletePackage": "Delete from the Cloud"
@@ -13293,13 +13293,13 @@
           "notificationPlayground": "Notification playground",
           "notificationPlaygroundDescription": "Dev-only triggers for checking toast layout, recovery actions, and long-copy wrapping.",
           "devOnly": "Dev only",
-          "orcaCloud": "Orca Cloud",
+          "orcaCloud": "Kairo Cloud",
           "orcaCloudDescription": "Dev-only preview of first-party cloud sign-in. Hidden in production; in dev it also appears in the sidebar account switcher once ORCA_CLOUD_API_URL and ORCA_CLOUD_CLIENT_ID are set.",
           "orcaCloudStatus": "Status",
           "orcaCloudSignOut": "Sign out",
           "orcaCloudConnect": "Connect profile",
           "orcaCloudRefresh": "Refresh status",
-          "orcaCloudNotConfigured": "Set ORCA_CLOUD_API_URL and ORCA_CLOUD_CLIENT_ID to preview Orca Cloud sign-in in this dev build.",
+          "orcaCloudNotConfigured": "Set ORCA_CLOUD_API_URL and ORCA_CLOUD_CLIENT_ID to preview Kairo Cloud sign-in in this dev build.",
           "deleteAnywayClicked": "Delete Anyway clicked"
         },
         "EphemeralVmRecipeRow": {
@@ -13448,16 +13448,16 @@
           "reconnecting": "Reconnecting",
           "unavailable": "Unavailable",
           "pathGroup": "How the phone reaches this computer",
-          "anywhereTitle": "Orca Relay",
+          "anywhereTitle": "Kairo Relay",
           "anywhereDescription": "Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.",
-          "relayUnavailable": "Orca Relay isn’t available in this build. Use LAN.",
+          "relayUnavailable": "Kairo Relay isn’t available in this build. Use LAN.",
           "signIn": "Sign in for Relay",
           "signInAgain": "Sign in again",
           "localTitle": "LAN",
           "localDescription": "Phone must be on this Wi‑Fi or connected through Tailscale. No account needed.",
           "retrying": "Retrying",
           "relayCell": "Relay cell",
-          "relaySignInDetail": "Signs this desktop in to Orca and routes the phone through Orca’s servers. LAN does not need an account."
+          "relaySignInDetail": "Signs this desktop in to Kairo and routes the phone through Kairo’s servers. LAN does not need an account."
         },
         "MobilePairingSetupSection": {
           "title": "Pair a phone",
@@ -13494,7 +13494,7 @@
           "manageConnectionLink": "Integrations"
         },
         "MobileRelayBetaNotice": {
-          "notice": "Orca Relay is in beta."
+          "notice": "Kairo Relay is in beta."
         },
         "EditorFontFamilySetting": {
           "description": "Font used by file editors and diff views, and by Markdown code when set. Leave empty to follow the terminal font.",
@@ -13942,7 +13942,7 @@
           "63b8513f1e": "Open manage sessions"
         },
         "artifacts": {
-          "signIn": "Sign in to Orca",
+          "signIn": "Sign in to Kairo",
           "title": "Artifacts",
           "description": "Share HTML and Markdown files with your team and manage their public links.",
           "howToTitle": "How to use Artifacts",
@@ -13956,7 +13956,7 @@
           "showButtonDescription": "Show the Artifacts shortcut in the sidebar.",
           "openArtifactsDescriptionV2": "Preview, copy, and manage links shared through your account.",
           "signInTitle": "Sign in to share artifacts",
-          "signInDescription": "Use your Orca account to upload artifacts and manage their public links.",
+          "signInDescription": "Use your Kairo account to upload artifacts and manage their public links.",
           "signInAgain": "Sign in again",
           "enableStepTitle": "Enable artifact sharing",
           "enableStepWebDescription": "Open Settings → Artifacts in the Kairo desktop app on the host device and enable publishing.",
@@ -14037,9 +14037,9 @@
           "linkDescription": "Shared bundles are not searchable or listed in Kairo. The link is the credential, so send it only to people you trust.",
           "signInTitle": "Sign in to share skills",
           "signInWebDescription": "Publishing and link management are available in the Kairo desktop app.",
-          "signInDescription": "Use your Orca account to publish bundles and manage their links. Recipients do not need an account.",
+          "signInDescription": "Use your Kairo account to publish bundles and manage their links. Recipients do not need an account.",
           "signInAgain": "Sign in again",
-          "signIn": "Sign in to Orca",
+          "signIn": "Sign in to Kairo",
           "howToTitle": "How to share skills",
           "howToDescription": "Publish one skill or a bundle such as a collection of 30 skills behind one link.",
           "openSkillsDescription": "Publish a bundle, install from a link, or manage installed and shared skills.",
@@ -17320,11 +17320,11 @@
           "blocked-title": "Windows may be blocking Orca Mobile",
           "blocked-description": "An existing inbound Block rule can override the pairing exception. Repair removes conflicting TCP rules for this Kairo app, then allows port {{port}} on Private networks.",
           "repair": "Repair firewall access",
-          "relay-note": "Pairing still works over Orca Relay — allowing this only adds the faster local connection."
+          "relay-note": "Pairing still works over Kairo Relay — allowing this only adds the faster local connection."
         },
         "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Retrying Orca Relay…",
-          "unavailableTitle": "Orca Relay isn’t available on this desktop.",
+          "retryingTitle": "Retrying Kairo Relay…",
+          "unavailableTitle": "Kairo Relay isn’t available on this desktop.",
           "title": "Couldn’t create a Relay pairing code.",
           "retryingBody": "Creating a new pairing code. This can take a moment over a remote connection.",
           "unavailableBody": "Use LAN to pair over Tailscale or the same Wi‑Fi.",
@@ -17333,10 +17333,10 @@
           "retrying": "Retrying…",
           "retry": "Retry Relay",
           "copyDiagnostics": "Copy diagnostics",
-          "reconnectTitle": "Your Orca account session expired.",
-          "reconnectBody": "Sign in again to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
-          "notEntitledTitle": "Orca Relay isn’t included with this Orca account.",
-          "rateLimitedBody": "Orca Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi."
+          "reconnectTitle": "Your Kairo account session expired.",
+          "reconnectBody": "Sign in again to use Kairo Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.",
+          "notEntitledTitle": "Kairo Relay isn’t included with this Kairo account.",
+          "rateLimitedBody": "Kairo Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi."
         },
         "relayClockSkewMessage": {
           "message": "Your computer's clock is off by about {{seconds}} seconds. Turn on automatic time, then retry."
@@ -20452,7 +20452,7 @@
       },
       "artifacts": {
         "ArtifactsPage": {
-          "signInAgain": "Sign in to Orca again to load artifacts.",
+          "signInAgain": "Sign in to Kairo again to load artifacts.",
           "loadFailed": "Could not load artifacts.",
           "deleteDescription": "“{{name}}” will no longer be available at its public link.",
           "delete": "Delete",
@@ -20460,8 +20460,8 @@
           "title": "Artifacts",
           "refresh": "Refresh",
           "shareSignInHeading": "Sign in to share artifacts",
-          "shareSignInCopy": "Use your Orca account to upload artifacts and manage their public links.",
-          "signIn": "Sign in to Orca",
+          "shareSignInCopy": "Use your Kairo account to upload artifacts and manage their public links.",
+          "signIn": "Sign in to Kairo",
           "empty": "No shared artifacts",
           "emptyCopy": "Open an HTML or Markdown file and select Share as artifact, or ask your agent to share it.",
           "deleteArtifact": "Delete artifact",
@@ -20472,15 +20472,17 @@
           "publishingOffCopy": "Nothing on this device can create a public artifact link yet. Allow publishing in Settings → Artifacts, then share from an open HTML or Markdown file or ask your agent.",
           "openArtifactsSettings": "Artifact settings",
           "retry": "Retry",
-          "reconnectHeading": "Sign in to Orca again",
+          "reconnectHeading": "Sign in to Kairo again",
           "reconnectCopy": "Sign in again to view and manage the artifacts shared through your account.",
           "signInAgainAction": "Sign in again",
-          "unconfiguredCopy": "Orca account sign-in is not configured on this machine yet.",
+          "unconfiguredCopy": "Kairo account sign-in is not configured on this machine yet.",
           "deleteManyDescription_one": "{{count}} artifact will no longer be available at its public link.",
           "deleteManyDescription_other": "{{count}} artifacts will no longer be available at their public links.",
           "deleteNamedFailed": "Could not delete “{{name}}”.",
           "deleteBatchStopped_one": "Could not delete “{{name}}”. {{count}} more was not deleted.",
-          "deleteBatchStopped_other": "Could not delete “{{name}}”. {{count}} more were not deleted."
+          "deleteBatchStopped_other": "Could not delete “{{name}}”. {{count}} more were not deleted.",
+          "unavailableHeading": "Artifacts are not available in this build",
+          "unavailableCopy": "Artifact sharing is served by a separate service that Kairo Cloud does not provide yet."
         },
         "copySuccess": "Artifact link copied",
         "copyFailed": "Could not copy artifact link",
@@ -20510,7 +20512,7 @@
           "a4a49da6af": "Share as artifact",
           "confirmTitle": "Share as artifact",
           "confirmDescription": "This publishes the current file at a link anyone with the URL can view.",
-          "accountTitle": "Orca account",
+          "accountTitle": "Kairo account",
           "accountDescription": "Sign in to create and manage this link.",
           "signInAgain": "Sign in again",
           "signIn": "Sign in",
@@ -20526,7 +20528,7 @@
         },
         "artifact-publish-flow": {
           "9a078a0c65": "Artifact sharing is unavailable",
-          "bba20daa6d": "Sign in to Orca and try again.",
+          "bba20daa6d": "Sign in to Kairo and try again.",
           "54b1805328": "Could not share artifact",
           "430019efd0": "Artifact shared",
           "2fc727c831": "Artifact updated",
@@ -27337,7 +27339,7 @@
       "resultsToChannelNeedsSlack": "A channel (connect Slack first)",
       "resultsToThread": "The event's thread",
       "resultsToThreadNeedsEvents": "The event's thread (only events, new conversation)",
-      "resultsToThreadUnsupported": "The event's thread (Orca Cloud doesn't support this yet)",
+      "resultsToThreadUnsupported": "The event's thread (Kairo Cloud doesn't support this yet)",
       "resultsToNone": "Nowhere",
       "channelPlaceholder": "#channel or a Slack link",
       "channelLabel": "Channel",
@@ -27407,8 +27409,8 @@
     },
     "wontFire": "Won’t run: needs the {{connectors}} connector",
     "eventsWontFire": "Runs on its schedule only: needs the {{connectors}} connector",
-    "webhooksOff": "Won’t run: Orca Cloud doesn’t support webhooks yet",
-    "webhooksOffScheduled": "Runs on its schedule only: Orca Cloud doesn’t support webhooks yet",
+    "webhooksOff": "Won’t run: Kairo Cloud doesn’t support webhooks yet",
+    "webhooksOffScheduled": "Runs on its schedule only: Kairo Cloud doesn’t support webhooks yet",
     "openConnectors": "Open connectors",
     "hostUnreachable": "Couldn't reach {{host}}. Try again once it's back."
   },
@@ -27819,7 +27821,7 @@
       "colorGraphite": "Graphite",
       "colorInk": "Ink",
       "computer": "Computer",
-      "computerAccountHint": "Where the bot runs, signed in to Orca as {{account}}.",
+      "computerAccountHint": "Where the bot runs, signed in to Kairo as {{account}}.",
       "useChatDefaults": "Use chat defaults",
       "chatDefault": "Chat default",
       "usingChatDefault": "Using your chat default. Background runs use your Agents setting.",
@@ -27980,7 +27982,7 @@
         "step1": "In Slack app settings, find “Your App Configuration Tokens” and choose Generate Token.",
         "step2": "Select the workspace for your bot.",
         "step3": "Copy the Refresh Token and paste it below.",
-        "kept": "Orca Cloud keeps this token encrypted, so your next bots in this workspace need one click.",
+        "kept": "Kairo Cloud keeps this token encrypted, so your next bots in this workspace need one click.",
         "label": "Configuration refresh token",
         "accessPasted": "That is the Access Token. Copy the Refresh Token, the one next to it.",
         "openSettings": "Open Slack app settings",
@@ -27994,10 +27996,10 @@
         "reconnectFor": "Workspace {{teamId}}",
         "reconnect": "Reconnect",
         "forgotten": "Forgotten. Bots already there stay in Slack; new bots there need a new token.",
-        "description": "For Slack, Orca Cloud keeps one encrypted token per workspace to create each bot’s app.",
+        "description": "For Slack, Kairo Cloud keeps one encrypted token per workspace to create each bot’s app.",
         "forget": "Forget",
         "title": "Slack workspaces",
-        "descriptionFor": "Orca Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.",
+        "descriptionFor": "Kairo Cloud keeps one encrypted token per workspace for {{account}}. The Slack user who connected it owns the bots it installs.",
         "installedBy": "{{bot}}, installed by @{{user}}"
       },
       "errors": {
@@ -28006,19 +28008,19 @@
         "rateLimited": "Too many tries. Wait a minute, then try again.",
         "slackUnavailable": "Slack did not answer. Try again.",
         "slackRefused": "Slack refused to set up the app.",
-        "unknownBot": "Orca Cloud has not seen this bot yet. Try again in a minute.",
+        "unknownBot": "Kairo Cloud has not seen this bot yet. Try again in a minute.",
         "wrongWorkspace": "This bot’s Slack app is in another workspace. Remove it from Slack first.",
         "notInstalled": "Add this bot to Slack first.",
-        "signedOut": "Sign in to Orca Cloud to connect Slack.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
+        "signedOut": "Sign in to Kairo Cloud to connect Slack.",
+        "unreachable": "Kairo Cloud could not be reached. Check your connection and try again.",
         "handOffExpired": "That hand-off expired or was already used. Try again."
       },
       "howToAsk": "Mention <code>@{{name}}</code> in a channel, or send it a direct message.",
       "handOff": {
         "confirmMac": "Kairo on this Mac creates the Slack app with {{email}}’s token. {{host}} gets only this bot’s app.",
         "confirm": "Kairo on this computer creates the Slack app with {{email}}’s token. {{host}} gets only this bot’s app.",
-        "offerMac": "This Mac is signed in to Orca as {{email}}, which already has a token for {{workspace}}.",
-        "offer": "This computer is signed in to Orca as {{email}}, which already has a token for {{workspace}}.",
+        "offerMac": "This Mac is signed in to Kairo as {{email}}, which already has a token for {{workspace}}.",
+        "offer": "This computer is signed in to Kairo as {{email}}, which already has a token for {{workspace}}.",
         "use": "Use it →",
         "question": "Use your {{device}}’s Slack sign-in instead?",
         "firstQuestion": "Your {{device}} is already signed in to Slack. Use that sign-in?",
@@ -28049,7 +28051,7 @@
         "why": "Slack stopped accepting this workspace’s saved token.",
         "submit": "Reconnect",
         "about": "About Slack tokens",
-        "kept": "Orca Cloud keeps the new token encrypted, so your next bots here need one click.",
+        "kept": "Kairo Cloud keeps the new token encrypted, so your next bots here need one click.",
         "mineMac": "This Mac’s token expired. Paste a new one.",
         "mine": "This computer’s token expired. Paste a new one.",
         "paste": "Paste a new token to reconnect.",
@@ -28077,8 +28079,8 @@
         "reconnectFailed": "Kairo still can’t reach {{host}}."
       },
       "approve": {
-        "noteUntil": "Works once, until {{time}}. Sign in to Slack as yourself there; Orca Cloud passes the approval back to {{host}}.",
-        "note": "Works once. Sign in to Slack as yourself there; Orca Cloud passes the approval back to {{host}}.",
+        "noteUntil": "Works once, until {{time}}. Sign in to Slack as yourself there; Kairo Cloud passes the approval back to {{host}}.",
+        "note": "Works once. Sign in to Slack as yourself there; Kairo Cloud passes the approval back to {{host}}.",
         "noteUntilHere": "Works once, until {{time}}. Sign in to Slack as yourself there.",
         "noteHere": "Works once. Sign in to Slack as yourself there.",
         "openOn": "Open Slack on {{host}}",
@@ -28314,7 +28316,7 @@
         "description": "Your Linear account in each workspace, so Linear knows your requests are yours.",
         "linkedAs": "Linked as {{name}}",
         "unlink": "Unlink",
-        "linkHelp": "To link your Linear account, or move it here from another Orca account, connect Linear from a bot’s Connectors.",
+        "linkHelp": "To link your Linear account, or move it here from another Kairo account, connect Linear from a bot’s Connectors.",
         "descriptionOnHost": "The Linear user {{host}}’s bots act as and are owned by. {{host}} keeps its sign-in.",
         "reconnect": "Reconnect",
         "linkFromApp": "Link Linear from Kairo on a computer paired to {{host}}."
@@ -28322,13 +28324,13 @@
       "errors": {
         "off": "Linear is coming soon.",
         "notLinked": "Connect Linear from a bot’s Connectors to link your account.",
-        "alreadyLinked": "This Orca account is linked to another Linear user in that workspace. Unlink it in Settings › Bots › Linear first.",
+        "alreadyLinked": "This Kairo account is linked to another Linear user in that workspace. Unlink it in Settings › Bots › Linear first.",
         "notAMember": "Only full members of the Linear workspace can pick people from it.",
         "rateLimited": "Too many tries. Wait a minute, then try again.",
         "unavailable": "Linear did not answer. Try again.",
-        "signedOut": "Sign in to Orca Cloud to connect Linear.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Connect Linear again from this one.",
+        "signedOut": "Sign in to Kairo Cloud to connect Linear.",
+        "unreachable": "Kairo Cloud could not be reached. Check your connection and try again.",
+        "wrongAccount": "This sign-in was started from another Kairo account. Connect Linear again from this one.",
         "replaced": "Linear didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again."
       },
       "howToAsk": "Mention <code>@Kairo {{handle}}</code> on an issue, or add the label <code>bot:{{handle}}</code>.",
@@ -28414,7 +28416,7 @@
         "otherComputer": "A bot on another computer",
         "title": "GitHub",
         "description": "Your GitHub account, so your bots know which comments are yours.",
-        "linked": "Linked to this Orca account",
+        "linked": "Linked to this Kairo account",
         "unlink": "Unlink",
         "unlinked": "Add GitHub from a bot’s Connectors to link your account.",
         "descriptionOnHost": "The GitHub user {{host}}’s bots work as and are owned by.",
@@ -28423,16 +28425,16 @@
         "linkedAs": "Linked as {{login}}",
         "reconnect": "Reconnect",
         "linkFromApp": "Link GitHub from Kairo on a computer paired to {{host}}.",
-        "linkedOnHost": "Linked to {{host}}’s Orca account"
+        "linkedOnHost": "Linked to {{host}}’s Kairo account"
       },
       "errors": {
         "off": "GitHub is coming soon.",
         "rateLimited": "Too many tries. Wait a minute, then try again.",
         "unavailable": "GitHub did not answer. Try again.",
-        "signedOut": "Sign in to Orca Cloud to connect GitHub.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Sign in with GitHub again from this one.",
-        "alreadyLinked": "This Orca account is linked to another GitHub user. Unlink it in Settings › Bots › GitHub first.",
+        "signedOut": "Sign in to Kairo Cloud to connect GitHub.",
+        "unreachable": "Kairo Cloud could not be reached. Check your connection and try again.",
+        "wrongAccount": "This sign-in was started from another Kairo account. Sign in with GitHub again from this one.",
+        "alreadyLinked": "This Kairo account is linked to another GitHub user. Unlink it in Settings › Bots › GitHub first.",
         "replaced": "GitHub didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again."
       },
       "howToAsk": "Mention <code>{{mention}} {{handle}} …</code> on an issue or pull request.",
@@ -29986,8 +29988,8 @@
       "warnings": "{{count}} warnings",
       "nothingFound": "Nothing found",
       "whereLine": "{{where}}, line {{line}}",
-      "reconnect": "Sign in to Orca again to share.",
-      "signIn": "Sign in to Orca to share.",
+      "reconnect": "Sign in to Kairo again to share.",
+      "signIn": "Sign in to Kairo to share.",
       "receive": {
         "fromLinkMenu": "From a link…",
         "fromLink": "From a link",
@@ -30040,8 +30042,8 @@
         "prepareAgain": "This bot was shared from another window meanwhile. Open Share bot again.",
         "stopped": "This link was stopped. Publish to make a new link.",
         "moved": "This link was updated somewhere else. Open Share bot again to see it.",
-        "unavailable": "Orca Cloud doesn't accept bot shares yet.",
-        "avatarRefused": "Orca Cloud refused the bot's picture. Pick another picture, then try again.",
+        "unavailable": "Kairo Cloud doesn't accept bot shares yet.",
+        "avatarRefused": "Kairo Cloud refused the bot's picture. Pick another picture, then try again.",
         "tooLarge": "This bot is too large to share. Leave out some memory or skills, then try again."
       },
       "duplicateSkill": "Same name, in {{folder}} · not shared"
@@ -30365,7 +30367,7 @@
     },
     "host": {
       "errors": {
-        "signedOut": "Sign {{host}} in to Orca Cloud to connect {{service}}.",
+        "signedOut": "Sign {{host}} in to Kairo Cloud to connect {{service}}.",
         "accountChanged": "{{host}}’s Orca sign-in changed. Start again.",
         "accountChangedHere": "This computer’s Orca sign-in changed. Start again.",
         "notRouted": "{{service}}’s page has to open in Kairo’s browser for {{host}}. Reconnect {{host}}, then start again."
@@ -30374,7 +30376,7 @@
       "pageUnrouted": "Can’t reach {{host}} to open this page in its browser. Reconnect {{host}}, then try again.",
       "botWorkspaceUnavailable": "This agent’s workspace isn’t available here now, so the page can’t open in it.",
       "signIn": {
-        "waitingFirst": "Log in with the Orca account {{host}} should use, in Kairo’s browser for {{host}}. Check the page shows {{code}}.",
+        "waitingFirst": "Log in with the Kairo account {{host}} should use, in Kairo’s browser for {{host}}. Check the page shows {{code}}.",
         "waiting": "Approve in Kairo’s browser for {{host}}. Check the page shows {{code}}.",
         "copied": "Link copied.",
         "copyLink": "Copy link",
@@ -30383,7 +30385,7 @@
         "start": "Sign in on {{host}}",
         "trust": "Anyone paired to {{host}} can use its account’s connectors.",
         "updateFirst": "Update Kairo on {{host}}, then sign it in from here.",
-        "unconfigured": "Kairo on {{host}} was built without Orca Cloud sign-in. Install Kairo’s release build there to sign it in.",
+        "unconfigured": "Kairo on {{host}} was built without Kairo Cloud sign-in. Install Kairo’s release build there to sign it in.",
         "unread": "Couldn’t read {{host}}’s Orca sign-in.",
         "readAgain": "Try again"
       },
@@ -30391,7 +30393,7 @@
         "notReachingHost": "Slack, Linear and GitHub aren’t reaching bots on {{host}}.",
         "notReaching": "Slack, Linear and GitHub aren’t reaching {{name}}.",
         "updateNeeded": "Update Kairo on {{host}} to set up {{name}}’s connectors from here.",
-        "unreachable": "{{host}} can’t reach Orca Cloud.",
+        "unreachable": "{{host}} can’t reach Kairo Cloud.",
         "cantSave": "{{host}} can’t save an Orca sign-in: {{reason}}",
         "cantSaveNext": "Unlock or set up a keychain on {{host}} and restart Kairo there, then sign it in here.",
         "lapsed": "{{host}}’s Orca sign-in for {{email}} changed.",
@@ -30399,7 +30401,7 @@
         "signedOut": "{{host}} is signed out of Orca.",
         "linksBelong": "{{name}}’s connectors belong to {{email}}.",
         "signedOutFirst": "{{host}} is signed out of Orca, so {{name}} can’t use Slack, Linear or GitHub yet.",
-        "linksBelongElsewhere": "{{name}}’s connectors belong to another Orca account."
+        "linksBelongElsewhere": "{{name}}’s connectors belong to another Kairo account."
       }
     },
     "chats": {
@@ -30462,20 +30464,20 @@
       "botOff": "Signed out of Orca · Slack, events, sharing off",
       "accessRequests": "Access requests need Orca sign-in.",
       "signIn": "Sign in",
-      "slack": "Slack connects through Orca Cloud. Sign in to Orca to continue.",
-      "github": "GitHub connects through Orca Cloud. Sign in to Orca to continue.",
-      "linear": "Linear connects through Orca Cloud. Sign in to Orca to continue.",
+      "slack": "Slack connects through Kairo Cloud. Sign in to Kairo to continue.",
+      "github": "GitHub connects through Kairo Cloud. Sign in to Kairo to continue.",
+      "linear": "Linear connects through Kairo Cloud. Sign in to Kairo to continue.",
       "cancel": "Cancel",
       "paused": "Paused while signed out",
       "needsSignIn": "Needs sign-in",
-      "toldBot": "I’m signed in to Orca Cloud now.",
-      "signedIn": "Signed in to Orca",
+      "toldBot": "I’m signed in to Kairo Cloud now.",
+      "signedIn": "Signed in to Kairo",
       "continue": "Continue",
-      "webhooksChat": "Webhooks need Orca Cloud sign-in. I’ll make it once you’re in.",
-      "eventsChat": "{{source}} events need Orca Cloud sign-in. I’ll save this rule once you’re in.",
-      "webhooksHostChat": "Webhooks need {{host}} signed in to Orca Cloud. I’ll make it once it is.",
-      "eventsHostChat": "{{source}} events need {{host}} signed in to Orca Cloud. I’ll save this rule once it is.",
-      "webhooksNotReaching": "Orca Cloud isn’t reaching {{name}}, so it can’t make webhooks yet."
+      "webhooksChat": "Webhooks need Kairo Cloud sign-in. I’ll make it once you’re in.",
+      "eventsChat": "{{source}} events need Kairo Cloud sign-in. I’ll save this rule once you’re in.",
+      "webhooksHostChat": "Webhooks need {{host}} signed in to Kairo Cloud. I’ll make it once it is.",
+      "eventsHostChat": "{{source}} events need {{host}} signed in to Kairo Cloud. I’ll save this rule once it is.",
+      "webhooksNotReaching": "Kairo Cloud isn’t reaching {{name}}, so it can’t make webhooks yet."
     },
     "tabs": {
       "homeDetail": "Home: the bot's main chat. Its memory, automations and requests from others land here.",
@@ -30489,7 +30491,7 @@
       "computerFoot": "Its connectors, tools and files live on this computer.",
       "pairedServer": "Paired server · runs this bot’s chats, tools and automations",
       "thisComputerDetail": "This computer",
-      "orcaAccount": "Orca account",
+      "orcaAccount": "Kairo account",
       "folder": "Folder",
       "copyPath": "Copy path",
       "topicFiles": "Topic files",

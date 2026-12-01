@@ -129,12 +129,12 @@ function SlackHandOffLine({
       {isMac
         ? t(
             'bots.slack.handOff.offerMac',
-            'This Mac is signed in to Orca as {{email}}, which already has a token for {{workspace}}.',
+            'This Mac is signed in to Kairo as {{email}}, which already has a token for {{workspace}}.',
             { email, workspace }
           )
         : t(
             'bots.slack.handOff.offer',
-            'This computer is signed in to Orca as {{email}}, which already has a token for {{workspace}}.',
+            'This computer is signed in to Kairo as {{email}}, which already has a token for {{workspace}}.',
             { email, workspace }
           )}{' '}
       <Button type="button" variant="link" size="inlineText" onClick={() => onUse(teamId)}>
