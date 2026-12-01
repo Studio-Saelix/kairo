@@ -9,6 +9,7 @@ import { createIdentityRoutes, encryptionKeyFrom } from './identity/identity-ser
 import { createConnectorRoutes } from './connector/connector-service.js'
 import { createDeliveryNotifier } from './connector/connector-notifier.js'
 import { runConnectorMaintenance } from './connector/connector-queue.js'
+import { createGitHubWebhookRoutes } from './webhooks/github-webhook-service.js'
 import { createApp } from './server.js'
 
 function readVersion(): string {
@@ -87,8 +88,21 @@ const maintenance = setInterval(() => {
   )
 }, 10 * 60_000)
 maintenance.unref()
+// The webhook route exists only when a secret can verify it; without one GitHub has no entry point.
+const webhooks =
+  config.github.webhookSecret === undefined
+    ? undefined
+    : createGitHubWebhookRoutes({ db, logger, secret: config.github.webhookSecret })
 const server = createAdaptorServer(
-  createApp({ version, db, expectedMigration, logger, identity, connector })
+  createApp({
+    version,
+    db,
+    expectedMigration,
+    logger,
+    identity,
+    connector,
+    ...(webhooks ? { webhooks } : {})
+  })
 )
 
 server.on('error', (error) => {

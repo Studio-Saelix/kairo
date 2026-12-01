@@ -120,88 +120,100 @@ export async function enqueueDelivery(
     logger?: Logger
   }
 ): Promise<EnqueueResult> {
+  return await db.withTransaction(async (tx) => enqueueDeliveryIn(tx, input))
+}
+
+// The same enqueue on a transaction the caller already holds, so a webhook can persist its dedupe
+// row and its deliveries together.
+export async function enqueueDeliveryIn(
+  tx: Queryable,
+  input: {
+    accountId: string
+    machineId: string
+    delivery: NewDelivery
+    logger?: Logger
+  }
+): Promise<EnqueueResult> {
   const { accountId, machineId, delivery } = input
   const key = conversationKey(delivery.conversation)
-  return await db.withTransaction(async (tx) => {
-    // Serializes seq allocation for one conversation without holding a connection across a wait.
-    await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
-      `${accountId}:${machineId}:${key}`
-    ])
+  // Serializes seq allocation for one conversation without holding a connection across a wait.
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+    `${accountId}:${machineId}:${key}`
+  ])
 
-    const host = await tx.query(
-      'SELECT hello FROM connector_hosts WHERE account_id = $1 AND machine_id = $2',
-      [accountId, machineId]
-    )
-    const hello = host.rows[0]?.hello
-    if (hello === undefined) return { kind: 'refused' as const, reason: 'no_hello' as const }
-    const refusal = capabilityRefusal(
-      capabilitiesOf(hello),
-      kindOf(delivery.payload),
-      delivery.conversation.source
-    )
-    if (refusal !== null) return { kind: 'refused' as const, reason: refusal }
+  const host = await tx.query(
+    'SELECT hello FROM connector_hosts WHERE account_id = $1 AND machine_id = $2',
+    [accountId, machineId]
+  )
+  const hello = host.rows[0]?.hello
+  if (hello === undefined) return { kind: 'refused' as const, reason: 'no_hello' as const }
+  const refusal = capabilityRefusal(
+    capabilitiesOf(hello),
+    kindOf(delivery.payload),
+    delivery.conversation.source
+  )
+  if (refusal !== null) return { kind: 'refused' as const, reason: refusal }
 
-    // The fast duplicate path also keeps a duplicate from being reported as full.
-    const duplicate = await tx.query(
-      `SELECT 1 FROM deliveries WHERE account_id = $1 AND machine_id = $2 AND dedupe_key = $3`,
-      [accountId, machineId, delivery.dedupeKey]
-    )
-    if (duplicate.rows.length > 0) return { kind: 'duplicate' as const }
+  // The fast duplicate path also keeps a duplicate from being reported as full.
+  const duplicate = await tx.query(
+    `SELECT 1 FROM deliveries WHERE account_id = $1 AND machine_id = $2 AND dedupe_key = $3`,
+    [accountId, machineId, delivery.dedupeKey]
+  )
+  if (duplicate.rows.length > 0) return { kind: 'duplicate' as const }
 
-    const capacity = await tx.query(
-      `SELECT count(*)::int AS queued,
-              COALESCE(sum(pg_column_size(payload)), 0)::bigint AS bytes
-         FROM deliveries
-        WHERE account_id = $1 AND machine_id = $2 AND state IN ${OPEN_STATES}
-          AND expires_at > now() - ($3::bigint * interval '1 millisecond')`,
-      [accountId, machineId, DELIVERY_GRACE_MS]
-    )
-    const queued = asNumber(capacity.rows[0]?.queued)
-    const bytes = asNumber(capacity.rows[0]?.bytes)
-    if (queued >= MAX_OPEN_DELIVERIES_PER_MACHINE || bytes >= MAX_DELIVERY_STORAGE_BYTES) {
-      input.logger?.warn('connector enqueue rejected: capacity', {
-        accountId,
-        machineId,
-        queued,
-        bytes
-      })
-      return { kind: 'full' as const, queued, bytes }
-    }
+  const capacity = await tx.query(
+    `SELECT count(*)::int AS queued,
+            COALESCE(sum(pg_column_size(payload)), 0)::bigint AS bytes
+       FROM deliveries
+      WHERE account_id = $1 AND machine_id = $2 AND state IN ${OPEN_STATES}
+        AND expires_at > now() - ($3::bigint * interval '1 millisecond')`,
+    [accountId, machineId, DELIVERY_GRACE_MS]
+  )
+  const queued = asNumber(capacity.rows[0]?.queued)
+  const bytes = asNumber(capacity.rows[0]?.bytes)
+  if (queued >= MAX_OPEN_DELIVERIES_PER_MACHINE || bytes >= MAX_DELIVERY_STORAGE_BYTES) {
+    input.logger?.warn('connector enqueue rejected: capacity', {
+      accountId,
+      machineId,
+      queued,
+      bytes
+    })
+    return { kind: 'full' as const, queued, bytes }
+  }
 
-    const next = await tx.query(
-      `SELECT COALESCE(max(seq), 0) + 1 AS seq
-         FROM deliveries
-        WHERE account_id = $1 AND machine_id = $2 AND conversation_key = $3`,
-      [accountId, machineId, key]
-    )
-    const seq = asNumber(next.rows[0]?.seq)
-    const id = randomUUID()
-    const inserted = await tx.query(
-      `INSERT INTO deliveries
-         (id, account_id, machine_id, conversation_key, seq, kind, dedupe_key, payload, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9)
-       ON CONFLICT (account_id, machine_id, dedupe_key) DO NOTHING
-       RETURNING id, seq`,
-      [
-        id,
-        accountId,
-        machineId,
-        key,
-        seq,
-        String(delivery.payload.kind ?? 'unknown'),
-        delivery.dedupeKey,
-        JSON.stringify({ ...delivery.payload, conversation: delivery.conversation }),
-        new Date(delivery.expiresAt)
-      ]
-    )
-    const row = inserted.rows[0]
-    if (!row) return { kind: 'duplicate' as const }
-    await tx.query('SELECT pg_notify($1, $2)', [
-      'kairo_delivery',
-      `${accountId}:${machineId}`
-    ])
-    return { kind: 'enqueued' as const, id: String(row.id), seq: asNumber(row.seq) }
-  })
+  const next = await tx.query(
+    `SELECT COALESCE(max(seq), 0) + 1 AS seq
+       FROM deliveries
+      WHERE account_id = $1 AND machine_id = $2 AND conversation_key = $3`,
+    [accountId, machineId, key]
+  )
+  const seq = asNumber(next.rows[0]?.seq)
+  const id = randomUUID()
+  const inserted = await tx.query(
+    `INSERT INTO deliveries
+       (id, account_id, machine_id, conversation_key, seq, kind, dedupe_key, payload, expires_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9)
+     ON CONFLICT (account_id, machine_id, dedupe_key) DO NOTHING
+     RETURNING id, seq`,
+    [
+      id,
+      accountId,
+      machineId,
+      key,
+      seq,
+      String(delivery.payload.kind ?? 'unknown'),
+      delivery.dedupeKey,
+      JSON.stringify({ ...delivery.payload, conversation: delivery.conversation }),
+      new Date(delivery.expiresAt)
+    ]
+  )
+  const row = inserted.rows[0]
+  if (!row) return { kind: 'duplicate' as const }
+  await tx.query('SELECT pg_notify($1, $2)', [
+    'kairo_delivery',
+    `${accountId}:${machineId}`
+  ])
+  return { kind: 'enqueued' as const, id: String(row.id), seq: asNumber(row.seq) }
 }
 
 export async function leaseDeliveries(

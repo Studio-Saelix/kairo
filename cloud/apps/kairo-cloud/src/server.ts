@@ -13,6 +13,8 @@ export type AppDeps = {
   identity?: Hono
   // The connector surface is mounted when configured; the health surface works without it.
   connector?: Hono
+  // The GitHub webhook surface is mounted when a webhook secret is configured.
+  webhooks?: Hono
 }
 
 type Readiness =
@@ -73,6 +75,7 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
 
   if (deps.identity) app.route('/', deps.identity)
   if (deps.connector) app.route('/', deps.connector)
+  if (deps.webhooks) app.route('/', deps.webhooks)
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404))
 
