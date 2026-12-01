@@ -17,6 +17,7 @@ import {
 import { isExternallyManagedLinuxInstall } from './linux-package/linux-update-package-type'
 import * as linuxPackageRecovery from './linux-package/linux-package-update-recovery'
 import { preExtractDownloadedAppImageUpdate } from '../cli/appimage/appimage-copy-pre-extraction'
+import { rejectUnverifiedDownloadStatus } from './signed-update/updater-signature-gate'
 
 const AUTO_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
 const AUTO_UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000
@@ -54,6 +55,7 @@ export function registerAutoUpdaterHandlers({
   watchMacStaging,
   shouldDeferMacQuitForInstall,
   recordCompletedUpdateCheck,
+  verifyDownloadedUpdateSignature,
   restoreReleaseUpdateSource,
   sendCheckFailureStatus,
   sendErrorStatus,
@@ -258,25 +260,39 @@ export function registerAutoUpdaterHandlers({
       sendStatus({ state: 'not-available' })
       return
     }
-    const macInstallerReady = process.platform === 'darwin' ? isMacInstallerReady() : true
-    recordUpdaterLifecycle('update_downloaded', { version: info.version, macInstallerReady })
-    // Launch the updated daemon from its unpacked runtime, not the mounted AppImage.
-    void preExtractDownloadedAppImageUpdate(info.downloadedFile, (filePath) =>
-      linuxPackageRecovery.isInUpdaterPendingCache(filePath)
-    )
-    const linuxPackageStatus = resolveLinuxPackageDownloadedStatus(info)
-    if (linuxPackageStatus) {
-      sendStatus(linuxPackageStatus)
-      return
-    }
-    // Squirrel must finish staging before macOS can install.
-    if (process.platform === 'darwin' && !macInstallerReady && !isMacStagingDeferredToInstall()) {
-      recordUpdaterLifecycle('macos_waiting_for_squirrel', { version: info.version })
-      watchMacStaging(info.version)
-      sendStatus({ state: 'downloading', percent: 100, version: info.version })
-      return
-    }
-    sendStatus({ state: 'downloaded', version: info.version, releaseUrl: getKnownReleaseUrl() })
+
+    // Fail closed until the signature verifies; otherwise quitting could install unverified bytes.
+    const restoreAutoInstallOnAppQuit = autoUpdater.autoInstallOnAppQuit
+    autoUpdater.autoInstallOnAppQuit = false
+
+    void (async () => {
+      const signature = await verifyDownloadedUpdateSignature(info.version, info.downloadedFile)
+      if (!signature.ok) {
+        linuxPackageRecovery.clearTrackedLinuxPackageArtifact()
+        rejectUnverifiedDownloadStatus(sendStatus, info.version, signature)
+        return
+      }
+      autoUpdater.autoInstallOnAppQuit = restoreAutoInstallOnAppQuit
+      const macInstallerReady = process.platform === 'darwin' ? isMacInstallerReady() : true
+      recordUpdaterLifecycle('update_downloaded', { version: info.version, macInstallerReady })
+      // Launch the updated daemon from its unpacked runtime, not the mounted AppImage.
+      void preExtractDownloadedAppImageUpdate(info.downloadedFile, (filePath) =>
+        linuxPackageRecovery.isInUpdaterPendingCache(filePath)
+      )
+      const linuxPackageStatus = resolveLinuxPackageDownloadedStatus(info)
+      if (linuxPackageStatus) {
+        sendStatus(linuxPackageStatus)
+        return
+      }
+      // Squirrel must finish staging before macOS can install.
+      if (process.platform === 'darwin' && !macInstallerReady && !isMacStagingDeferredToInstall()) {
+        recordUpdaterLifecycle('macos_waiting_for_squirrel', { version: info.version })
+        watchMacStaging(info.version)
+        sendStatus({ state: 'downloading', percent: 100, version: info.version })
+        return
+      }
+      sendStatus({ state: 'downloaded', version: info.version, releaseUrl: getKnownReleaseUrl() })
+    })()
   })
 
   autoUpdater.on('error', (err) => {

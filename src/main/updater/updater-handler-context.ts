@@ -1,5 +1,6 @@
 import type { UpdateStatus } from '../../shared/updater/update-status-types'
 import type { ElectronAutoUpdater } from './electron-updater-loader'
+import type { UpdateSignatureVerdict } from './signed-update/update-signature'
 
 export type UpdaterHandlerContext = {
   autoUpdater: ElectronAutoUpdater
@@ -34,6 +35,10 @@ export type UpdaterHandlerContext = {
   watchMacStaging: (version: string) => void
   shouldDeferMacQuitForInstall: () => boolean
   recordCompletedUpdateCheck: () => void
+  verifyDownloadedUpdateSignature: (
+    version: string,
+    downloadedFile?: string | null
+  ) => Promise<UpdateSignatureVerdict>
   restoreReleaseUpdateSource: () => void
   sendCheckFailureStatus: (
     message: string,

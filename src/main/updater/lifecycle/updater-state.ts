@@ -134,6 +134,10 @@ export abstract class UpdaterState {
   protected quittingForUpdate = false
   protected autoUpdater: ElectronAutoUpdater | null = null
   protected activeUpdateSource: 'release' | UpdateSource = 'release'
+  // Feed base last applied to electron-updater; signatures live beside artifacts on the same base.
+  protected activeUpdateFeedUrl: string | null = null
+  // Native updater's pending artifact, captured at update-downloaded for the install-time gate.
+  protected downloadedArtifactPath: string | null = null
   protected activeLocalBuildFeed: LocalBuildFeed | null = null
   protected localBuildSelectionInProgress = false
   // Dev-channel/tag jumps permit intentional downgrade from the real release feed.

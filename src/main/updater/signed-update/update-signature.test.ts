@@ -1,0 +1,252 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import nacl from 'tweetnacl'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import {
+  canonicalUpdateSignatureMessage,
+  encodeUpdateSignatureEnvelope,
+  getUpdateSignatureUrl,
+  sha512Hex,
+  verifyKairoUpdateSignature
+} from './update-signature'
+
+const KID = 'kairo-test-key'
+const ARTIFACT_NAME = 'kairo-linux.AppImage'
+const FEED_URL = 'https://github.com/Studio-Saelix/kairo/releases/download/v1.4.215'
+
+type Fixture = { publicKeyBase64: string; envelope: string; sha512Hex: string }
+
+function signArtifact(input: {
+  kid: string
+  sha512Hex: string
+  filename: string
+  publicKey?: Uint8Array
+  secretKey?: Uint8Array
+}): { publicKeyBase64: string; envelope: string } {
+  const pair =
+    input.publicKey && input.secretKey
+      ? { publicKey: input.publicKey, secretKey: input.secretKey }
+      : nacl.sign.keyPair()
+  const message = canonicalUpdateSignatureMessage(input)
+  const signature = nacl.sign.detached(new TextEncoder().encode(message), pair.secretKey)
+  return {
+    publicKeyBase64: Buffer.from(pair.publicKey).toString('base64'),
+    envelope: encodeUpdateSignatureEnvelope(input.kid, signature)
+  }
+}
+
+function verifierInput(overrides: {
+  artifactPath: string
+  artifactFilename?: string
+  envelope?: string | null
+  publicKeyBase64?: string
+  kid?: string
+  targetVersion?: string
+  runningVersion?: string
+  allowDowngrade?: boolean
+  feedUrl?: string | null
+}) {
+  const { envelope = null, publicKeyBase64 = '', kid = KID } = overrides
+  return {
+    artifactPath: overrides.artifactPath,
+    artifactFilename: overrides.artifactFilename ?? path.basename(overrides.artifactPath),
+    feedUrl: overrides.feedUrl === undefined ? FEED_URL : overrides.feedUrl,
+    targetVersion: overrides.targetVersion ?? '1.4.215',
+    runningVersion: overrides.runningVersion ?? '1.4.214',
+    allowDowngrade: overrides.allowDowngrade,
+    keys: [{ kid, publicKeyBase64 }],
+    fetchSignature: async () => envelope
+  }
+}
+
+describe('Kairo update signature', () => {
+  let workDir: string
+
+  beforeAll(async () => {
+    workDir = await mkdtemp(path.join(tmpdir(), 'kairo-update-signature-'))
+  })
+
+  afterAll(async () => {
+    await rm(workDir, { recursive: true, force: true })
+  })
+
+  async function artifact(name: string, bytes: string): Promise<{ filePath: string }> {
+    const filePath = path.join(workDir, name)
+    await writeFile(filePath, bytes)
+    return { filePath }
+  }
+
+  function fixtureFor(sha512Hex: string, filename = ARTIFACT_NAME): Fixture {
+    const signed = signArtifact({ kid: KID, sha512Hex, filename })
+    return { ...signed, sha512Hex }
+  }
+
+  it('accepts an artifact signed by a trusted key', async () => {
+    const bytes = 'trusted update bytes'
+    const artifactFile = await artifact('trusted.AppImage', bytes)
+    const fixture = fixtureFor(sha512Hex(Buffer.from(bytes)), path.basename(artifactFile.filePath))
+
+    const verdict = await verifyKairoUpdateSignature(
+      verifierInput({
+        artifactPath: artifactFile.filePath,
+        envelope: fixture.envelope,
+        publicKeyBase64: fixture.publicKeyBase64
+      })
+    )
+
+    expect(verdict).toEqual({ ok: true, kid: KID })
+  })
+
+  it('rejects a tampered artifact', async () => {
+    const artifactFile = await artifact('tampered.AppImage', 'original bytes')
+    const fixture = fixtureFor(
+      sha512Hex(Buffer.from('original bytes')),
+      path.basename(artifactFile.filePath)
+    )
+    await writeFile(artifactFile.filePath, 'tampered bytes')
+
+    const verdict = await verifyKairoUpdateSignature(
+      verifierInput({
+        artifactPath: artifactFile.filePath,
+        envelope: fixture.envelope,
+        publicKeyBase64: fixture.publicKeyBase64
+      })
+    )
+
+    expect(verdict).toMatchObject({ ok: false, reason: 'signature-mismatch' })
+  })
+
+  it('rejects a missing signature', async () => {
+    const artifactFile = await artifact('missing.AppImage', 'bytes')
+    const verdict = await verifyKairoUpdateSignature(
+      verifierInput({ artifactPath: artifactFile.filePath, envelope: null })
+    )
+    expect(verdict).toMatchObject({ ok: false, reason: 'missing-signature' })
+  })
+
+  it('rejects an unknown kid', async () => {
+    const bytes = 'bytes'
+    const artifactFile = await artifact('unknown-kid.AppImage', bytes)
+    const fixture = fixtureFor(sha512Hex(Buffer.from(bytes)), path.basename(artifactFile.filePath))
+
+    const verdict = await verifyKairoUpdateSignature(
+      verifierInput({
+        artifactPath: artifactFile.filePath,
+        envelope: fixture.envelope,
+        publicKeyBase64: fixture.publicKeyBase64,
+        kid: 'rotated-away'
+      })
+    )
+
+    expect(verdict).toMatchObject({ ok: false, reason: 'unknown-signing-key' })
+  })
+
+  it('rejects a signature made by a different key', async () => {
+    const bytes = 'bytes'
+    const artifactFile = await artifact('wrong-key.AppImage', bytes)
+    const trusted = signArtifact({
+      kid: KID,
+      sha512Hex: sha512Hex(Buffer.from(bytes)),
+      filename: path.basename(artifactFile.filePath)
+    })
+    const attacker = nacl.sign.keyPair()
+    const forgedEnvelope = signArtifact({
+      kid: KID,
+      sha512Hex: sha512Hex(Buffer.from(bytes)),
+      filename: path.basename(artifactFile.filePath),
+      publicKey: attacker.publicKey,
+      secretKey: attacker.secretKey
+    })
+
+    const verdict = await verifyKairoUpdateSignature(
+      verifierInput({
+        artifactPath: artifactFile.filePath,
+        envelope: forgedEnvelope.envelope,
+        publicKeyBase64: trusted.publicKeyBase64
+      })
+    )
+
+    expect(verdict).toMatchObject({ ok: false, reason: 'signature-mismatch' })
+  })
+
+  it('rejects a downgrade without reading the artifact', async () => {
+    const verdict = await verifyKairoUpdateSignature({
+      artifactPath: path.join(workDir, 'absent.AppImage'),
+      artifactFilename: ARTIFACT_NAME,
+      feedUrl: FEED_URL,
+      targetVersion: '1.4.214',
+      runningVersion: '1.4.214',
+      fetchSignature: async () => {
+        throw new Error('must not fetch a downgrade')
+      }
+    })
+    expect(verdict).toMatchObject({ ok: false, reason: 'version-not-newer' })
+  })
+
+  it('allows an explicit pinned downgrade', async () => {
+    const bytes = 'pinned bytes'
+    const artifactFile = await artifact('pinned.AppImage', bytes)
+    const fixture = fixtureFor(sha512Hex(Buffer.from(bytes)), path.basename(artifactFile.filePath))
+
+    const verdict = await verifyKairoUpdateSignature({
+      ...verifierInput({
+        artifactPath: artifactFile.filePath,
+        envelope: fixture.envelope,
+        publicKeyBase64: fixture.publicKeyBase64,
+        targetVersion: '1.4.100',
+        runningVersion: '1.4.214',
+        allowDowngrade: true
+      })
+    })
+    expect(verdict).toEqual({ ok: true, kid: KID })
+  })
+
+  it('rejects a feed outside the Kairo releases', async () => {
+    const artifactFile = await artifact('upstream.AppImage', 'bytes')
+    const verdict = await verifyKairoUpdateSignature({
+      ...verifierInput({
+        artifactPath: artifactFile.filePath,
+        envelope: '{}',
+        feedUrl: 'https://github.com/stablyai/orca/releases/download/v1.4.215'
+      })
+    })
+    expect(verdict).toMatchObject({ ok: false, reason: 'untrusted-feed' })
+  })
+
+  it('rejects a malformed signature envelope', async () => {
+    const artifactFile = await artifact('malformed.AppImage', 'bytes')
+    const verdict = await verifyKairoUpdateSignature({
+      ...verifierInput({ artifactPath: artifactFile.filePath, envelope: 'not-json' })
+    })
+    expect(verdict).toMatchObject({ ok: false, reason: 'malformed-signature' })
+  })
+
+  it('builds the canonical line and signature URLs for stable and dev feeds', () => {
+    expect(
+      canonicalUpdateSignatureMessage({
+        kid: 'k',
+        sha512Hex: 'a'.repeat(128),
+        filename: 'f.AppImage'
+      })
+    ).toBe(`kairo-update-v1 k ${'a'.repeat(128)} f.AppImage`)
+
+    expect(getUpdateSignatureUrl(FEED_URL, 'kairo-linux.AppImage')).toBe(
+      `${FEED_URL}/kairo-linux.AppImage.sig`
+    )
+    expect(
+      getUpdateSignatureUrl(
+        'https://github.com/Studio-Saelix/kairo-hourly/releases/download/v1.4.214-hourly.202612011200',
+        'kairo-linux.AppImage'
+      )
+    ).toBe(
+      'https://github.com/Studio-Saelix/kairo-hourly/releases/download/v1.4.214-hourly.202612011200/kairo-linux.AppImage.sig'
+    )
+    expect(
+      getUpdateSignatureUrl(
+        'https://github.com/stablyai/orca/releases/download/v1.4.215',
+        'x.AppImage'
+      )
+    ).toBeNull()
+  })
+})

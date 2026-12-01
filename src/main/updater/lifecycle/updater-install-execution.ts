@@ -10,8 +10,7 @@ import {
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
 import { commitServeSupervisorPark } from './serve-supervisor-install-park'
 import { armUpdateInstallExitWatchdog } from '../update-install-exit-watchdog'
-import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import { getLinuxPackageInstallRefusal } from '../linux-package/linux-package-install-refusal'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { requestServeUpdateHandoff, failServeUpdateHandoff } from '../serve-update-handoff'
 import { UpdaterMacInstallPreflight } from '../mac-install/updater-mac-install-preflight'
@@ -53,32 +52,22 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     if (this.deferHeadlessServeInstall('install', pendingVersion)) {
       return
     }
-    const linuxPackageType = getLinuxPackageType()
-    if (linuxPackageType === 'deb' || linuxPackageType === 'rpm') {
-      recordUpdaterLifecycle('linux_package_manual_install_required', {
-        packageType: linuxPackageType,
-        version: pendingVersion || null
-      })
+    const linuxRefusal = getLinuxPackageInstallRefusal(pendingVersion)
+    if (linuxRefusal) {
       // The preload prepares renderer state before invoking; explicitly release it when main refuses.
       this.sendToMainWindow('updater:quitAndInstallAborted')
-      return
-    }
-    if (linuxPackageType === 'unusable') {
-      recordUpdaterLifecycle(
-        'linux_package_marker_unusable',
-        { version: pendingVersion || null },
-        { level: 'warn', message: 'Linux package marker is unusable; native install blocked' }
-      )
-      // The preload prepares renderer state before invoking; release it when the marker is unknown.
-      this.sendToMainWindow('updater:quitAndInstallAborted')
-      this.sendInstallFailureStatus({
-        state: 'error',
-        ...updaterCodedMessage('linuxPackageMarkerUnusable'),
-        ...(pendingVersion ? { version: pendingVersion } : {})
-      })
+      if (linuxRefusal.status) {
+        this.sendInstallFailureStatus(linuxRefusal.status)
+      }
       return
     }
     if (!canProceed()) {
+      return
+    }
+    // Verify before any native install path, including automatic and install-on-quit handoffs.
+    const signature = await this.verifyDownloadedUpdateSignature(pendingVersion)
+    if (!signature.ok) {
+      this.rejectUnverifiedInstall(pendingVersion, signature)
       return
     }
     this.finishActiveUpdateCheckAttempt()

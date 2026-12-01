@@ -35,7 +35,6 @@ import type {
   UpdateInstallMode,
   UpdateInstallTrigger
 } from './updater-state'
-import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
 import { KAIRO_RELEASES_LATEST_DOWNLOAD_BASE } from '../../../shared/releases/kairo-releases'
 
 export type UpdaterSetupOptions = {
@@ -204,7 +203,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (this.activeUpdateSource === 'release') {
-      autoUpdater.setFeedURL(getGenericUpdateFeedOptions(KAIRO_RELEASES_LATEST_DOWNLOAD_BASE))
+      this.applyUpdateFeed(KAIRO_RELEASES_LATEST_DOWNLOAD_BASE)
     }
     if (this.autoUpdaterInitialized) {
       return
@@ -275,6 +274,8 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       watchMacStaging: (version) => this.watchMacStaging(version),
       shouldDeferMacQuitForInstall: () => this.updateInstallMode === 'interactive',
       recordCompletedUpdateCheck: () => this.recordCompletedUpdateCheck(),
+      verifyDownloadedUpdateSignature: (version, downloadedFile) =>
+        this.verifyDownloadedUpdateSignature(version, downloadedFile),
       restoreReleaseUpdateSource: () => this.restoreReleaseUpdateSource(),
       sendCheckFailureStatus: (message, userInitiated, source, sourceError) =>
         this.sendCheckFailureStatus(message, userInitiated, source, sourceError),
