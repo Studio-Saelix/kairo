@@ -15,7 +15,7 @@ The stack is in [`cloud/apps/kairo-cloud`](../apps/kairo-cloud):
 | `backup`   | One-shot `pg_dump` as `kairo_backup` (read-only) + `age`, `--profile backup` |
 | `maintenance` | One-shot audit pruning as the owner, `--profile maintenance`        |
 
-Only Caddy publishes ports (or nothing, with the Cloudflare Tunnel edge described in §3a). `postgres` lives on an internal network with no gateway; the app is on
+Only Caddy publishes ports. `postgres` lives on an internal network with no gateway; the app is on
 that network and on the edge network, which is also its only egress path to GitHub. Three roles:
 `POSTGRES_USER` owns the database and runs migrations; `kairo_app` is the runtime DML role;
 `kairo_backup` may only read, so a dump includes `audit_events` while a stolen backup credential
@@ -377,24 +377,6 @@ journalctl -u docker --since '1 hour ago'
 
 Compose writes every container's stdout to the `json-file` driver with `max-size: 10m` and
 `max-file: 5` (50 MB per service). PostgreSQL data lives in the `kairo-cloud_pgdata` volume,
-### 3a. Edge without public ports (Cloudflare Tunnel)
-
-When the node must not listen on 80/443 at all, use the tunnel overlay instead of Caddy. It works on a
-node behind NAT and needs no certificate on the host.
-
-1. In Cloudflare Zero Trust → Networks → Tunnels, create a tunnel for this host and add a public
-   hostname `kairo.saelix.com` with service `http://app:8080`.
-2. Put the tunnel credential in `.env` as `TUNNEL_TOKEN`, alongside the rest of the configuration.
-3. Start with both files:
-   `docker compose -f compose.yaml -f compose.tunnel.yaml up -d`
-4. Verify: `curl -sS https://kairo.saelix.com/readyz` → `{"ready":true}`.
-
-Caddy is excluded by a profile in the overlay, so the host publishes no ports; `TRUSTED_PROXY_HOPS=1`
-still describes exactly one proxy, because cloudflared appends the caller's address to
-`X-Forwarded-For`. Cloudflare terminates TLS and therefore sees request bodies in clear — sign-in
-credentials, connector tokens and webhook payloads. Accept that knowingly or keep Caddy with a
-certificate on the host.
-
 Caddy's certificates and access log in `kairo-cloud_caddy_data`. Nothing else is writable because
 the app and Caddy root filesystems are read-only.
 
