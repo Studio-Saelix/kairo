@@ -691,7 +691,16 @@ import {
   McpServerUpdate,
   McpServersList
 } from './mcp-servers-params'
-import { MiotsuConnect, MiotsuSelection, MiotsuStatus } from './miotsu/miotsu-params'
+import {
+  MiotsuConnect,
+  MiotsuIssueComments,
+  MiotsuIssueContext,
+  MiotsuIssueGet,
+  MiotsuIssueList,
+  MiotsuIssueSearch,
+  MiotsuSelection,
+  MiotsuStatus
+} from './miotsu/miotsu-params'
 import { NativeChatSession, NativeChatUnsubscribe } from './native-chat/native-chat-params'
 import {
   NotificationGetMissedSinceParams,
@@ -1982,6 +1991,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'mcpServers.update': McpServerUpdate,
   'miotsu.connect': MiotsuConnect,
   'miotsu.disconnect': MiotsuSelection,
+  'miotsu.issue.comments': MiotsuIssueComments,
+  'miotsu.issue.context': MiotsuIssueContext,
+  'miotsu.issue.get': MiotsuIssueGet,
+  'miotsu.issue.list': MiotsuIssueList,
+  'miotsu.issue.search': MiotsuIssueSearch,
   'miotsu.status': MiotsuStatus,
   'miotsu.verify': MiotsuSelection,
   'mobileRelay.hosts.list': null,

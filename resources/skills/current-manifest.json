@@ -114,6 +114,22 @@
       ]
     },
     {
+      "name": "kairo-miotsu",
+      "sourcePath": "skills/kairo-miotsu",
+      "packageDigest": "5515c4babeeb19916ee125944c9df9b89d30855f843b9e8a3907b76091aaf87a",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "size": 3227,
+          "executable": false,
+          "classification": "text",
+          "exactSha256": "9ae8b53238dbb4fbaaa68c2b212704aa70c44a4935bf5a6511c248a00958dbc7",
+          "textNormalizedSha256": "9ae8b53238dbb4fbaaa68c2b212704aa70c44a4935bf5a6511c248a00958dbc7",
+          "identitySha256": "9ae8b53238dbb4fbaaa68c2b212704aa70c44a4935bf5a6511c248a00958dbc7"
+        }
+      ]
+    },
+    {
       "name": "kairo-orchestration",
       "sourcePath": "skills/kairo-orchestration",
       "packageDigest": "dc76cd95d567480aba225110547705f2f94bbc4bf35cadb3f2543461d78418f4",
