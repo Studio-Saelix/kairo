@@ -944,6 +944,9 @@ jobs:
       - name: Build package inputs
         env:
           ORCA_CI_MAIN_SOURCEMAPS: '0'
+          # Kairo Cloud stays off in PR builds. A release build sets KAIRO_CLOUD_CONFIGURED=1 (and
+          # KAIRO_CLOUD_API_URL when staging) only after the owner approves the endpoint and the
+          # service is live; electron.vite.config.ts turns them into the compiled switch and origins.
         run: |
           status=0
           pnpm run build:packages || exit 1
