@@ -2,6 +2,7 @@ import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto'
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Hono } from 'hono'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   ACCESS_AUDIENCE,
@@ -22,6 +23,7 @@ import { createArtifactBlobStore, sweepArtifactBlobs } from './artifact-blob-sto
 import type { ArtifactLimitOverrides } from './artifact-limits.js'
 import { createArtifactRoutes, type ArtifactServiceDeps } from './artifact-service.js'
 import { newArtifactSlug } from './artifact-slug.js'
+import { ARTIFACT_WIRE_KEYS } from './artifact-wire.js'
 
 const databaseUrl = process.env.TEST_DATABASE_URL
 const ISSUER = 'http://127.0.0.1:8080'
@@ -29,19 +31,15 @@ const PUBLIC = 'http://127.0.0.1:8081'
 const silent = createLogger('error', () => {})
 const DAY_MS = 24 * 60 * 60_000
 
-const ARTIFACT_WIRE_KEYS = [
-  'byteSize',
-  'createdAt',
-  'deletedAt',
-  'expiresAt',
-  'originalFileName',
-  'renderedContentType',
-  'slug',
-  'sourceContentType',
-  'title',
-  'updatedAt',
-  'version'
-].sort()
+const ARTIFACT_PAGE_CSP = [
+  'sandbox allow-scripts',
+  "default-src 'none'",
+  'img-src data:',
+  "style-src 'unsafe-inline'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "connect-src 'none'"
+].join('; ')
 
 function sha256(value: string | Buffer): Buffer {
   return createHash('sha256').update(value).digest()
@@ -75,6 +73,24 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
       expectedMigration: latestVersion(loadMigrations()),
       logger: silent,
       artifacts: createArtifactRoutes({ ...deps, limits })
+    })
+
+  // A stand-in identity route proves which origin reaches it without needing the real sign-in stack.
+  const identityStub = new Hono().get('/v1/desktop/auth/authorize', (c) => c.text('sign-in'))
+
+  const appWithHosts = (trustedProxyHops = 0): ReturnType<typeof createApp> =>
+    createApp({
+      version: 'test',
+      db,
+      expectedMigration: latestVersion(loadMigrations()),
+      logger: silent,
+      identity: identityStub,
+      artifacts: createArtifactRoutes({ ...deps, trustedProxyHops }),
+      hosts: {
+        identity: new URL(ISSUER).host,
+        artifacts: new URL(PUBLIC).host,
+        trustedProxyHops
+      }
     })
 
   // app.request() does not add a Host header, so tests set the one a proxy would forward.
@@ -195,8 +211,7 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
       keys,
       issuer: ISSUER,
       publicUrl: PUBLIC,
-      blobs,
-      editTokenSecret: randomBytes(32)
+      blobs
     }
     // The suite exercises behaviour, not the hour budget; the limit tests build their own app.
     app = appWith({ writeLimitPerHour: 10_000, readLimitPerHour: 10_000, maxArtifactsPerAccount: 1_000 })
@@ -237,7 +252,7 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     expect(created.headers.get('cache-control')).toBe('no-store')
     const createdBody = (await created.json()) as Json
     expect(Object.keys(createdBody).sort()).toEqual(['artifact', 'editToken', 'shareUrl'])
-    expect(Object.keys(createdBody.artifact).sort()).toEqual(ARTIFACT_WIRE_KEYS)
+    expect(Object.keys(createdBody.artifact).sort()).toEqual([...ARTIFACT_WIRE_KEYS].sort())
     const slug = createdBody.artifact.slug as string
     expect(slug).toMatch(/^[a-z2-7]{26}$/)
     expect(createdBody.artifact).toMatchObject({
@@ -278,7 +293,7 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     expect((await page(slug)).status).toBe(404)
   })
 
-  it('replays an identical Idempotency-Key as the same row with the same edit token', async () => {
+  it('replays an identical Idempotency-Key as the same row with a usable edit token', async () => {
     const key = randomBytes(12).toString('hex')
     const body = html('<p>once</p>')
     const first = (await (await post(app, tokenA, body, key)).json()) as Json
@@ -286,9 +301,31 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     expect(second.status).toBe(201)
     const replayBody = (await second.json()) as Json
     expect(replayBody.artifact.slug).toBe(first.artifact.slug)
-    expect(replayBody.editToken).toBe(first.editToken)
+    // Only the hash is stored, so the retry minted a new token; the original was never delivered.
+    expect(replayBody.editToken).not.toBe(first.editToken)
+    expect(
+      (await put(app, tokenA, replayBody.editToken as string, replayBody.artifact.slug as string, html('<p>replayed</p>')))
+        .status
+    ).toBe(200)
     const rows = await db.query('SELECT count(*)::int AS n FROM artifacts')
     expect(rows.rows[0]?.n).toBe(1)
+  })
+
+  it('keeps an outstanding edit token valid when the deployment encryption key rotates', async () => {
+    const created = (await (await post(app, tokenA, html('<p>before rotation</p>'))).json()) as Json
+    const slug = created.artifact.slug as string
+    // A routes instance still carrying the old derivation input must ignore it: the token is random
+    // and only its hash is stored, so TOKEN_ENCRYPTION_KEY rotation cannot strand an outstanding one.
+    const rotated = createApp({
+      version: 'test',
+      db,
+      expectedMigration: latestVersion(loadMigrations()),
+      logger: silent,
+      artifacts: createArtifactRoutes({ ...deps, editTokenSecret: randomBytes(32) } as ArtifactServiceDeps)
+    })
+    const updated = await put(rotated, tokenA, created.editToken as string, slug, html('<p>after rotation</p>'))
+    expect(updated.status).toBe(200)
+    expect(await (await page(slug)).text()).toContain('after rotation')
   })
 
   it('refuses the same key with a different body and keeps the original', async () => {
@@ -446,11 +483,16 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
       .slug as string
     const response = await page(slug, '?embed=1')
     expect(response.status).toBe(200)
-    expect(response.headers.get('content-security-policy')).toBe('sandbox allow-scripts')
+    expect(response.headers.get('content-security-policy')).toBe(ARTIFACT_PAGE_CSP)
+    expect(response.headers.get('content-security-policy')).not.toContain('allow-same-origin')
     expect(response.headers.get('x-content-type-options')).toBe('nosniff')
     expect(response.headers.get('referrer-policy')).toBe('no-referrer')
     expect(response.headers.get('cache-control')).toBe('private, max-age=60')
     expect(response.headers.get('set-cookie')).toBeNull()
+
+    // ?embed=1 is the desktop preview's marker; the server treats it like any other page request.
+    const plain = await page(slug)
+    expect(plain.headers.get('content-security-policy')).toBe(ARTIFACT_PAGE_CSP)
 
     // Artifact HTML is never served from the identity origin (the auth cookie is Path=/).
     const sameOrigin = await app.request(
@@ -465,6 +507,84 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     expect(apiOnPublicHost.status).toBe(404)
     const apiOnIdentityHost = await list(app, tokenA)
     expect(apiOnIdentityHost.status).toBe(200)
+  })
+
+  it('serves identity routes only on the identity host and pages only on the artifacts host', async () => {
+    const gated = appWithHosts()
+    const slug = ((await (await post(app, tokenA, html('<p>hi</p>'))).json()) as Json).artifact
+      .slug as string
+    const identityOnArtifactsHost = await gated.request(
+      new URL('/v1/desktop/auth/authorize', PUBLIC),
+      withHost('127.0.0.1:8081')
+    )
+    expect(identityOnArtifactsHost.status).toBe(404)
+    expect(await identityOnArtifactsHost.json()).toEqual({ error: 'not_found' })
+    const identityOnIdentityHost = await gated.request(
+      new URL('/v1/desktop/auth/authorize', ISSUER),
+      withHost('127.0.0.1:8080')
+    )
+    expect(identityOnIdentityHost.status).toBe(200)
+
+    const pageOnArtifactsHost = await gated.request(
+      new URL(`/a/${slug}`, PUBLIC),
+      withHost('127.0.0.1:8081')
+    )
+    expect(pageOnArtifactsHost.status).toBe(200)
+    expect(
+      (
+        await gated.request(new URL(`/a/${slug}`, ISSUER), withHost('127.0.0.1:8080'))
+      ).status
+    ).toBe(404)
+
+    // No Host and no trusted forwarded host is a miss in both directions, never an implicit identity.
+    const headerlessPage = await gated.request(new URL(`/a/${slug}`, PUBLIC))
+    expect(headerlessPage.status).toBe(404)
+    expect(await headerlessPage.json()).toEqual({ code: 'artifact_not_found' })
+    expect(
+      (await gated.request(new URL('/v1/artifacts', ISSUER), { headers: authHeaders(tokenA) })).status
+    ).toBe(404)
+    expect(
+      (await gated.request(new URL('/v1/desktop/auth/authorize', ISSUER))).status
+    ).toBe(404)
+
+    // A third hostname pointed at the same process reaches neither surface.
+    expect(
+      (
+        await gated.request(
+          new URL('/v1/desktop/auth/authorize', ISSUER),
+          withHost('other.example.test')
+        )
+      ).status
+    ).toBe(404)
+    expect(
+      (await gated.request(new URL(`/a/${slug}`, PUBLIC), withHost('other.example.test'))).status
+    ).toBe(404)
+  })
+
+  it('trusts X-Forwarded-Host only from the configured proxy hop', async () => {
+    const slug = ((await (await post(app, tokenA, html('<p>tunnel</p>'))).json()) as Json).artifact
+      .slug as string
+    const tunnel = appWithHosts(1)
+    const forwardedPage = await tunnel.request(new URL(`/a/${slug}`, PUBLIC), {
+      headers: { 'x-forwarded-host': '127.0.0.1:8081' }
+    })
+    expect(forwardedPage.status).toBe(200)
+    const forwardedWrongHost = await tunnel.request(new URL(`/a/${slug}`, PUBLIC), {
+      headers: { 'x-forwarded-host': '127.0.0.1:8080' }
+    })
+    expect(forwardedWrongHost.status).toBe(404)
+    const forwardedIdentity = await tunnel.request(
+      new URL('/v1/desktop/auth/authorize', ISSUER),
+      { headers: { 'x-forwarded-host': '127.0.0.1:8080' } }
+    )
+    expect(forwardedIdentity.status).toBe(200)
+
+    // With no trusted proxy configured, the same header is caller-controlled and ignored.
+    const direct = appWithHosts(0)
+    const spoofed = await direct.request(new URL(`/a/${slug}`, PUBLIC), {
+      headers: { 'x-forwarded-host': '127.0.0.1:8081' }
+    })
+    expect(spoofed.status).toBe(404)
   })
 
   it('sanitises Markdown and HTML so no handler or script survives', async () => {

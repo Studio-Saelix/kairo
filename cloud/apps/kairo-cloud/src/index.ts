@@ -105,9 +105,18 @@ const artifacts =
         issuer: config.publicBaseUrl,
         publicUrl: config.artifacts.publicUrl,
         blobs: artifactBlobs,
-        editTokenSecret: encryptionKey,
         trustedProxyHops: config.auth.trustedProxyHops
       })
+// With two public origins configured, neither host reaches the other's surface — even when a tunnel
+// forwards every Host to this process and Caddy is not in front.
+const hosts =
+  config.artifacts.publicUrl === undefined
+    ? undefined
+    : {
+        identity: new URL(config.publicBaseUrl).host,
+        artifacts: new URL(config.artifacts.publicUrl).host,
+        trustedProxyHops: config.auth.trustedProxyHops
+      }
 const maintenance = setInterval(() => {
   void runConnectorMaintenance(db, logger).catch((error: unknown) =>
     logger.warn('connector maintenance failed', errorFields(error))
@@ -148,7 +157,8 @@ const server = createAdaptorServer(
     identity,
     connector,
     ...(webhooks ? { webhooks } : {}),
-    ...(artifacts ? { artifacts } : {})
+    ...(artifacts ? { artifacts } : {}),
+    ...(hosts ? { hosts } : {})
   })
 )
 

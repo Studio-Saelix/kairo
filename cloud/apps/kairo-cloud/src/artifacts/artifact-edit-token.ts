@@ -1,9 +1,9 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 
-// The database stores only a hash. The token itself is derived from the deployment secret and the
-// artifact id, so a same-key create replay can return the same token without keeping plaintext.
-export function artifactEditToken(secret: Buffer, artifactId: string): string {
-  return createHmac('sha256', secret).update(`artifact-edit:${artifactId}`).digest('base64url')
+// A fresh secret per artifact, unrelated to any deployment key: rotating TOKEN_ENCRYPTION_KEY cannot
+// invalidate an outstanding token. The database stores only its hash.
+export function newArtifactEditToken(): string {
+  return randomBytes(32).toString('base64url')
 }
 
 export function artifactEditTokenHash(token: string): Buffer {

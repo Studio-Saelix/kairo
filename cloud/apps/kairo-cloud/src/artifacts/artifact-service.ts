@@ -5,12 +5,13 @@ import { z } from 'zod'
 import { BearerError, verifyBearer } from '../auth/jwt.js'
 import type { SigningKeys } from '../auth/signing-keys.js'
 import type { Database } from '../db/pool.js'
+import { hostKey, requestHostKey } from '../host-routing.js'
 import { clientIpFrom } from '../identity/client-ip.js'
 import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
 import type { ArtifactBlobStore } from './artifact-blob-store.js'
 import { decodeArtifactCursor, encodeArtifactCursor } from './artifact-cursor.js'
-import { artifactEditToken, artifactEditTokenHash, editTokenMatches } from './artifact-edit-token.js'
+import { artifactEditTokenHash, editTokenMatches, newArtifactEditToken } from './artifact-edit-token.js'
 import { ARTIFACT_LIMITS, HourlyRateLimiter, type ArtifactLimitOverrides, type RateLimitScope } from './artifact-limits.js'
 import { renderArtifactPage } from './artifact-render.js'
 import { isArtifactSlug, newArtifactSlug } from './artifact-slug.js'
@@ -33,6 +34,20 @@ import {
 
 export const ARTIFACT_PAGE_SIZE = 50
 
+// Sandbox keeps the page in an opaque origin (no cookie, storage, forms, popups or top navigation);
+// the rest bounds egress so a rendered document cannot beacon the viewer. `frame-ancestors` is absent
+// on purpose: the desktop preview loads the page in an Electron <webview> guest, which is a framed
+// context and would be blocked by it. No iframe in the client embeds /a/*.
+export const ARTIFACT_PAGE_CSP = [
+  'sandbox allow-scripts',
+  "default-src 'none'",
+  'img-src data:',
+  "style-src 'unsafe-inline'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "connect-src 'none'"
+].join('; ')
+
 const CONTROL = /[\u0000-\u001f\u007f]/
 const IDEMPOTENCY_KEY = /^[\x21-\x7e]{1,255}$/
 const SLUG_CONSTRAINT = 'artifacts_slug_key'
@@ -46,8 +61,6 @@ export type ArtifactServiceDeps = Readonly<{
   /** Public artifacts origin: where /a/{slug} is served from, never the identity origin. */
   publicUrl: string
   blobs: ArtifactBlobStore
-  /** HMAC key for the deterministic edit token (the deployment's token encryption key). */
-  editTokenSecret: Buffer
   now?: () => number
   trustedProxyHops?: number
   limits?: ArtifactLimitOverrides
@@ -108,11 +121,12 @@ function shareUrlFor(publicUrl: string, slug: string): string {
 }
 
 export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
-  const { db, logger, keys, issuer, publicUrl, blobs, editTokenSecret } = deps
+  const { db, logger, keys, issuer, publicUrl, blobs } = deps
   const now = deps.now ?? (() => Date.now())
   const limits = { ...ARTIFACT_LIMITS, ...deps.limits }
-  const identityHost = new URL(issuer).host
-  const publicHost = new URL(publicUrl).host
+  const trustedProxyHops = deps.trustedProxyHops ?? 0
+  const identityHost = hostKey(issuer)
+  const publicHost = hostKey(publicUrl)
   const limiter = new HourlyRateLimiter({ windowMs: limits.windowMs, now })
   const router = new Hono()
 
@@ -217,15 +231,13 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
   }
 
   // Artifact HTML must never run on the identity origin: the auth cookie is Path=/, so same-origin
-  // uploader script could drive /v1/desktop/auth/*. A request arriving on the wrong host is a miss.
+  // uploader script could drive /v1/desktop/auth/*. An unrecognised or absent host is a miss.
   const pageHostOnly = async (c: Context, next: () => Promise<void>): Promise<Response | void> => {
-    const host = c.req.header('host')
-    if (host !== undefined && host !== publicHost) return notFound(c)
+    if (requestHostKey(c, trustedProxyHops) !== publicHost) return notFound(c)
     await next()
   }
   const apiHostOnly = async (c: Context, next: () => Promise<void>): Promise<Response | void> => {
-    const host = c.req.header('host')
-    if (host !== undefined && host !== identityHost) return notFound(c)
+    if (requestHostKey(c, trustedProxyHops) !== identityHost) return notFound(c)
     await next()
   }
 
@@ -241,13 +253,13 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
     )
   }
 
-  const created = (c: Context, row: ArtifactRow): Response => {
+  const created = (c: Context, row: ArtifactRow, editToken: string): Response => {
     c.header('Cache-Control', 'no-store')
     return c.json(
       {
         artifact: toWireArtifact(row),
         shareUrl: shareUrlFor(publicUrl, row.slug),
-        editToken: artifactEditToken(editTokenSecret, row.id)
+        editToken
       },
       201
     )
@@ -267,7 +279,12 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
     if (!artifact || artifact.accountId !== accountId || artifact.deletedAt !== null) {
       return notFound(c)
     }
-    return created(c, artifact)
+    // Only the hash is stored, so a retry mints a fresh token and replaces it. The original
+    // response's token was never delivered — that is what a replay means — and no long-lived key
+    // participates, so rotating the deployment encryption key cannot strand one.
+    const editToken = newArtifactEditToken()
+    await saveEditToken(db, artifact.id, artifactEditTokenHash(editToken))
+    return created(c, artifact, editToken)
   }
 
   router.use('/v1/artifacts', apiHostOnly)
@@ -368,14 +385,15 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
             byteSize,
             lifetimeMs: limits.lifetimeMs
           })
-          await saveEditToken(tx, artifact.id, artifactEditTokenHash(artifactEditToken(editTokenSecret, artifact.id)))
+          const editToken = newArtifactEditToken()
+          await saveEditToken(tx, artifact.id, artifactEditTokenHash(editToken))
           const recorded = await recordIdempotency(tx, {
             accountId,
             key,
             requestSha256: requestHash,
             artifactId: artifact.id
           })
-          if (recorded) return { kind: 'created' as const, artifact }
+          if (recorded) return { kind: 'created' as const, artifact, editToken }
           // A concurrent request owns this key: drop this attempt's row in the same transaction.
           await tx.query('DELETE FROM artifacts WHERE id = $1', [artifact.id])
           return { kind: 'conflict' as const }
@@ -386,7 +404,7 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
             kind: 'artifact_created',
             detail: { slug: outcome.artifact.slug, byteSize, contentType: file.sourceContentType }
           })
-          return created(c, outcome.artifact)
+          return created(c, outcome.artifact, outcome.editToken)
         }
         await blobs.removeArtifact({ accountId, slug }).catch(() => {})
         if (outcome.kind === 'quota') throw new ArtifactHttpError(413, 'artifact_quota_exceeded')
@@ -526,7 +544,7 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
     }
     // allow-scripts lets a published document keep its own behaviour; without allow-same-origin it
     // runs in an opaque origin and can reach neither this service's cookies nor its APIs.
-    c.header('Content-Security-Policy', 'sandbox allow-scripts')
+    c.header('Content-Security-Policy', ARTIFACT_PAGE_CSP)
     c.header('Content-Type', 'text/html; charset=utf-8')
     c.header('X-Content-Type-Options', 'nosniff')
     c.header('Referrer-Policy', 'no-referrer')
