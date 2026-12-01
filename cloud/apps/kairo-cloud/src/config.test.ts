@@ -83,4 +83,24 @@ describe('parseConfig', () => {
     expect(described).toContain('"SESSION_SIGNING_KEY":"present"')
     expect(described).toContain('"GITHUB_WEBHOOK_SECRET":"absent"')
   })
+
+  it('defaults the identity surface to the single desktop client and organization', () => {
+    const config = parseConfig(valid)
+    expect(config.auth.allowedClientIds).toEqual(['orca-desktop'])
+    expect(config.auth.organizationId).toBe('kairo')
+    expect(config.auth.trustedProxyHops).toBe(0)
+    expect(config.session.previousSigningKey).toBeUndefined()
+  })
+
+  it('refuses a previous key without an id and a malformed retirement instant', () => {
+    expect(problemsOf({ ...valid, SESSION_SIGNING_KEY_PREVIOUS: SIGNING_KEY })).toEqual([
+      'SESSION_SIGNING_KEY_PREVIOUS_ID: is required when SESSION_SIGNING_KEY_PREVIOUS is set'
+    ])
+    expect(problemsOf({ ...valid, SESSION_SIGNING_KEY_PREVIOUS_ID: 'k2' })).toEqual([
+      'SESSION_SIGNING_KEY_PREVIOUS: is required when SESSION_SIGNING_KEY_PREVIOUS_ID is set'
+    ])
+    expect(problemsOf({ ...valid, SESSION_SIGNING_KEY_NOT_AFTER: 'not-a-date' })).toEqual([
+      'SESSION_SIGNING_KEY_NOT_AFTER: must be epoch milliseconds or an ISO-8601 instant'
+    ])
+  })
 })

@@ -49,9 +49,13 @@ describe.skipIf(!databaseUrl)('migrations against PostgreSQL', () => {
       'github_installations',
       'github_links',
       'host_bots',
+      'host_key_nonces',
+      'host_keys',
       'host_triggers',
       'machines',
+      'refresh_tokens',
       'schema_migrations',
+      'session_families',
       'sessions',
       'webhook_deliveries'
     ])
