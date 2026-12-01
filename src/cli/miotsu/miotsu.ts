@@ -238,12 +238,17 @@ function listArg(flags: Flags, name: string, key = name): Record<string, string[
 
 function throwOnFailure(result: { ok: true } | { ok: false; error: MiotsuCredentialError }): void {
   if (!result.ok) {
-    const { status, detail, retryable, currentVersion } = result.error
-    throw new RuntimeClientError(result.error.code, result.error.message, {
+    const { status, detail, retryable, currentVersion, retryAfterSeconds } = result.error
+    const message =
+      retryAfterSeconds === undefined
+        ? result.error.message
+        : `${result.error.message} Retry after ${retryAfterSeconds} seconds.`
+    throw new RuntimeClientError(result.error.code, message, {
       ...(status === undefined ? {} : { status }),
       ...(detail === undefined ? {} : { detail }),
       ...(retryable === undefined ? {} : { retryable }),
-      ...(currentVersion === undefined ? {} : { currentVersion })
+      ...(currentVersion === undefined ? {} : { currentVersion }),
+      ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds })
     })
   }
 }

@@ -225,9 +225,14 @@ export async function unlinkMiotsuPullRequest(
     path: `/issues/${encodeURIComponent(target.id)}/pull-requests/${encodeURIComponent(args.linkId)}`,
     method: 'DELETE'
   })
-  if (response.ok || response.error.status === 404) {
-    // A retried DELETE that finds the link gone has reached the requested state.
+  if (response.ok) {
     return { ok: true, value: true }
+  }
+  if (response.error.status === 404) {
+    // A retried DELETE that finds the link gone has reached the requested state, but only when
+    // the issue itself is still visible; an unknown issue must stay not_visible.
+    const issue = await readMiotsuIssue(access, target.id)
+    return issue.ok ? { ok: true, value: true } : issue
   }
   return response
 }

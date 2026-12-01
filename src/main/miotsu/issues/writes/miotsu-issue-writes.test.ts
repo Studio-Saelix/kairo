@@ -12,6 +12,7 @@ import {
 import {
   createMiotsuIdempotencyKey,
   isMiotsuIdempotencyKey,
+  miotsuRetryDelayMs,
   runMiotsuIdempotentWrite
 } from './miotsu-idempotency'
 import { sendMiotsuWrite } from './miotsu-write-request'
@@ -558,6 +559,15 @@ describe('Miotsu writes', () => {
       linkId: first.value.pullRequest.id
     })
     expect(alreadyGone.ok).toBe(true)
+
+    const unknownIssue = await unlinkMiotsuPullRequest(reader, {
+      issue: '999',
+      linkId: '999'
+    })
+    expect(unknownIssue.ok).toBe(false)
+    if (!unknownIssue.ok) {
+      expect(unknownIssue.error.code).toBe('not_visible')
+    }
   })
 
   it('treats prompt injection in issue text and comments as data and issues no write', async () => {
@@ -597,6 +607,36 @@ describe('Miotsu idempotency helper', () => {
     expect(a).not.toBe(b)
     expect(isMiotsuIdempotencyKey(a)).toBe(true)
     expect(a.length).toBeGreaterThanOrEqual(16)
+  })
+
+  it('computes the Retry-After delay and refuses to clamp a longer request', () => {
+    expect(miotsuRetryDelayMs(0, 2)).toBe(2_000)
+    expect(miotsuRetryDelayMs(0, 300)).toBe(300_000)
+    expect(miotsuRetryDelayMs(0, 3600)).toBeNull()
+  })
+
+  it('does not retry when Retry-After exceeds the documented cap', async () => {
+    let attempts = 0
+    const result = await runMiotsuIdempotentWrite(
+      async () => {
+        attempts += 1
+        return {
+          ok: false,
+          error: {
+            code: 'rate_limited',
+            message: 'wait',
+            retryable: true,
+            retryAfterSeconds: 3600
+          }
+        }
+      },
+      { wait: async () => undefined }
+    )
+    expect(attempts).toBe(1)
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      expect(result.error.retryAfterSeconds).toBe(3600)
+    }
   })
 
   it('retries a rate-limited write only after the reported Retry-After', async () => {

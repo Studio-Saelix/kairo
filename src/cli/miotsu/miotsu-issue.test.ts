@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { MiotsuIssue } from '../../shared/miotsu/miotsu-issue-types'
 import type { RuntimeClient } from '../runtime/client'
+import { RuntimeClientError } from '../runtime/connection/types'
 import { formatMiotsuIssueResult } from './miotsu-issue-format'
 import { MIOTSU_HANDLERS } from './miotsu'
 
@@ -299,6 +300,36 @@ describe('Miotsu issue CLI', () => {
       params: { issue: 'MKT-42', linkId: '21' }
     })
     log.mockRestore()
+  })
+
+  it('keeps retryAfterSeconds in the final CLI error and message', async () => {
+    let caught: unknown
+    try {
+      await MIOTSU_HANDLERS['miotsu issue create']!({
+        flags: new Map([
+          ['project', 'acme.MKT'],
+          ['title', 'Ship it']
+        ]),
+        client: clientReturning({
+          ok: false,
+          error: {
+            code: 'rate_limited',
+            message: 'Miotsu rate-limited this request.',
+            retryable: true,
+            retryAfterSeconds: 3600
+          }
+        }),
+        cwd: '/',
+        json: false
+      })
+    } catch (error) {
+      caught = error
+    }
+    expect(caught).toBeInstanceOf(RuntimeClientError)
+    if (caught instanceof RuntimeClientError) {
+      expect(caught.message).toContain('3600')
+      expect(caught.data).toMatchObject({ retryAfterSeconds: 3600, retryable: true })
+    }
   })
 
   it('surfaces a revoked token as an actionable error', async () => {

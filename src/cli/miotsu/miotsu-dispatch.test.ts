@@ -34,6 +34,23 @@ const ISSUE: MiotsuIssue = {
   updatedAt: '2026-11-30T12:00:00Z'
 }
 
+const EXPECTED_METHOD: Record<string, string> = {
+  'miotsu connect': 'miotsu.connect',
+  'miotsu status': 'miotsu.status',
+  'miotsu disconnect': 'miotsu.disconnect',
+  'miotsu verify': 'miotsu.verify',
+  'miotsu issue get': 'miotsu.issue.get',
+  'miotsu issue list': 'miotsu.issue.list',
+  'miotsu issue search': 'miotsu.issue.search',
+  'miotsu issue comments': 'miotsu.issue.comments',
+  'miotsu issue context': 'miotsu.issue.context',
+  'miotsu issue create': 'miotsu.issue.create',
+  'miotsu issue comment': 'miotsu.issue.comment',
+  'miotsu issue transition': 'miotsu.issue.transition',
+  'miotsu issue link-pr': 'miotsu.issue.linkPr',
+  'miotsu issue unlink-pr': 'miotsu.issue.unlinkPr'
+}
+
 const REQUIRED_FLAGS: Record<string, Map<string, string | boolean>> = {
   'miotsu connect': new Map([['url', 'https://miotsu.example.test']]),
   'miotsu issue get': new Map([['issue', '42']]),
@@ -74,7 +91,8 @@ describe('Miotsu CLI dispatch', () => {
     try {
       for (const spec of MIOTSU_COMMAND_SPECS) {
         const key = spec.path.join(' ')
-        expect(HANDLER_COMMAND_KEYS.has(key)).toBe(true)
+        expect(HANDLER_COMMAND_KEYS.has(key), key).toBe(true)
+        expect(EXPECTED_METHOD[key], key).toBeDefined()
         const before = calls.length
         let failed = false
         try {
@@ -93,6 +111,7 @@ describe('Miotsu CLI dispatch', () => {
         }
         expect(failed, key).toBe(true)
         expect(calls.length, key).toBe(before + 1)
+        expect(calls.at(-1), key).toBe(EXPECTED_METHOD[key])
       }
     } finally {
       if (token === undefined) {

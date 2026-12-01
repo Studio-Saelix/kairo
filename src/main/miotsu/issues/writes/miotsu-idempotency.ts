@@ -7,7 +7,8 @@ const PRINTABLE = /^[\x20-\x7e]+$/
 const KEY_BYTES = 24
 const BASE_DELAY_MS = 500
 const MAX_DELAY_MS = 10_000
-const MAX_RETRY_AFTER_MS = 30_000
+/** `Retry-After` above five minutes is surfaced instead of hidden behind a short wait. */
+export const MAX_RETRY_AFTER_SECONDS = 300
 
 export type MiotsuWriteResult<T> =
   | { ok: true; value: T }
@@ -44,8 +45,21 @@ export type MiotsuIdempotentOptions = Readonly<{
   key?: string
   attempts?: number
   /** Test seam; production waits with bounded exponential backoff and jitter. */
-  wait?: (attempt: number, retryAfterSeconds?: number) => Promise<void>
+  wait?: (attempt: number, retryAfterSeconds?: number, delayMs?: number) => Promise<void>
 }>
+
+/**
+ * The delay before the next attempt, or null when `Retry-After` exceeds the documented cap and the
+ * write must surface its typed error instead of retrying.
+ */
+export function miotsuRetryDelayMs(attempt: number, retryAfterSeconds?: number): number | null {
+  if (retryAfterSeconds !== undefined && retryAfterSeconds > MAX_RETRY_AFTER_SECONDS) {
+    return null
+  }
+  const ceiling = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** attempt)
+  const jittered = Math.floor(ceiling / 2 + randomInt(0, Math.floor(ceiling / 2) + 1))
+  return Math.max(jittered, (retryAfterSeconds ?? 0) * 1000)
+}
 
 /**
  * Runs one logical create under a single key. A transient failure retries the same key, so a
@@ -64,7 +78,11 @@ export async function runMiotsuIdempotentWrite<T>(
     if (last.ok || !retryableWriteError(last.error) || attempt === attempts - 1) {
       return last
     }
-    await wait(attempt, last.error.retryAfterSeconds)
+    const delayMs = miotsuRetryDelayMs(attempt, last.error.retryAfterSeconds)
+    if (delayMs === null) {
+      return last
+    }
+    await wait(attempt, last.error.retryAfterSeconds, delayMs)
   }
   return last
 }
@@ -88,10 +106,10 @@ function invalidKeyError(): MiotsuCredentialError {
 }
 
 /** Bounded exponential backoff with jitter, and never shorter than `Retry-After`. REQ-025. */
-async function defaultWait(attempt: number, retryAfterSeconds?: number): Promise<void> {
-  const ceiling = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** attempt)
-  const jittered = Math.floor(ceiling / 2 + randomInt(0, Math.floor(ceiling / 2) + 1))
-  const retryAfterMs =
-    retryAfterSeconds === undefined ? 0 : Math.min(MAX_RETRY_AFTER_MS, retryAfterSeconds * 1000)
-  await new Promise((resolve) => setTimeout(resolve, Math.max(jittered, retryAfterMs)))
+async function defaultWait(
+  _attempt: number,
+  _retryAfterSeconds?: number,
+  delayMs?: number
+): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, delayMs ?? BASE_DELAY_MS))
 }
