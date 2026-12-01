@@ -1,3 +1,4 @@
+import { createPrivateKey } from 'node:crypto'
 import { z } from 'zod'
 import { LOG_LEVELS, type LogLevel } from './logger.js'
 
@@ -56,6 +57,24 @@ const databaseUrlSchema = z.string().refine((value) => {
   }
 }, 'must be a postgres:// or postgresql:// URL')
 
+// GitHub's API and OAuth origins are configurable so tests can point at a local fake. Production
+// uses https; loopback http is allowed only for the same local-test reason as PUBLIC_BASE_URL.
+const githubBaseUrl = z.string().superRefine((value, ctx) => {
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    ctx.addIssue({ code: 'custom', message: 'must be an absolute URL' })
+    return
+  }
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname))) {
+    ctx.addIssue({ code: 'custom', message: 'must use https (http is allowed on loopback only)' })
+  }
+  if (url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
+    ctx.addIssue({ code: 'custom', message: 'must be an origin with no path, query or credentials' })
+  }
+})
+
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(8080),
   PUBLIC_BASE_URL: publicBaseUrl,
@@ -83,13 +102,26 @@ const EnvSchema = z.object({
     emptyAsUndefined,
     z.string().regex(/^\d+$/, 'must be numeric').optional()
   ),
-  GITHUB_APP_CLIENT_ID: optionalText,
-  GITHUB_APP_CLIENT_SECRET: optionalText,
+  GITHUB_APP_SLUG: z.preprocess(
+    emptyAsUndefined,
+    z.string().regex(/^[A-Za-z0-9-]{1,100}$/, 'must be an App slug').optional()
+  ),
+  GITHUB_CLIENT_ID: optionalText,
+  GITHUB_CLIENT_SECRET: optionalText,
   GITHUB_APP_PRIVATE_KEY: z.preprocess(
     emptyAsUndefined,
     z.string().includes('-----BEGIN', { message: 'must be PEM text' }).optional()
   ),
-  GITHUB_WEBHOOK_SECRET: optionalText
+  GITHUB_WEBHOOK_SECRET: optionalText,
+  // Pointed at a local fake in tests; github.com in production.
+  GITHUB_API_BASE_URL: z.preprocess(
+    emptyAsUndefined,
+    githubBaseUrl.default('https://api.github.com')
+  ),
+  GITHUB_OAUTH_BASE_URL: z.preprocess(
+    emptyAsUndefined,
+    githubBaseUrl.default('https://github.com')
+  )
 }).superRefine((env, ctx) => {
   if (env.SESSION_SIGNING_KEY_PREVIOUS !== undefined && env.SESSION_SIGNING_KEY_PREVIOUS_ID === undefined) {
     ctx.addIssue({
@@ -126,6 +158,35 @@ const EnvSchema = z.object({
       })
     }
   }
+  // An App without a usable OAuth client or key would fail on the first connect trip instead of at
+  // startup, so refuse that combination now. Messages never include the value.
+  if (env.GITHUB_APP_ID !== undefined) {
+    if (env.GITHUB_CLIENT_ID === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GITHUB_CLIENT_ID'],
+        message: 'is required when GITHUB_APP_ID is set'
+      })
+    }
+    if (env.GITHUB_CLIENT_SECRET === undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GITHUB_CLIENT_SECRET'],
+        message: 'is required when GITHUB_APP_ID is set'
+      })
+    }
+  }
+  if (env.GITHUB_APP_PRIVATE_KEY !== undefined) {
+    try {
+      createPrivateKey(env.GITHUB_APP_PRIVATE_KEY)
+    } catch {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GITHUB_APP_PRIVATE_KEY'],
+        message: 'must be a parseable PEM private key'
+      })
+    }
+  }
 })
 
 export type Config = Readonly<{
@@ -151,10 +212,13 @@ export type Config = Readonly<{
   }>
   github: Readonly<{
     appId: string | undefined
+    appSlug: string | undefined
     clientId: string | undefined
     clientSecret: string | undefined
     privateKey: string | undefined
     webhookSecret: string | undefined
+    apiBaseUrl: string
+    oauthBaseUrl: string
   }>
 }>
 
@@ -222,10 +286,13 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
     }),
     github: Object.freeze({
       appId: e.GITHUB_APP_ID,
-      clientId: e.GITHUB_APP_CLIENT_ID,
-      clientSecret: e.GITHUB_APP_CLIENT_SECRET,
+      appSlug: e.GITHUB_APP_SLUG,
+      clientId: e.GITHUB_CLIENT_ID,
+      clientSecret: e.GITHUB_CLIENT_SECRET,
       privateKey: e.GITHUB_APP_PRIVATE_KEY,
-      webhookSecret: e.GITHUB_WEBHOOK_SECRET
+      webhookSecret: e.GITHUB_WEBHOOK_SECRET,
+      apiBaseUrl: new URL(e.GITHUB_API_BASE_URL).origin,
+      oauthBaseUrl: new URL(e.GITHUB_OAUTH_BASE_URL).origin
     })
   })
 }
@@ -258,10 +325,16 @@ export function describeConfig(config: Config): Record<string, unknown> {
       SESSION_SIGNING_KEY: presence(config.session.signingKey),
       SESSION_SIGNING_KEY_PREVIOUS: presence(config.session.previousSigningKey),
       TOKEN_ENCRYPTION_KEY: presence(config.tokenEncryptionKey),
-      GITHUB_APP_CLIENT_SECRET: presence(config.github.clientSecret),
+      GITHUB_CLIENT_SECRET: presence(config.github.clientSecret),
       GITHUB_APP_PRIVATE_KEY: presence(config.github.privateKey),
       GITHUB_WEBHOOK_SECRET: presence(config.github.webhookSecret)
     },
-    github: { appId: config.github.appId ?? null, clientId: config.github.clientId ?? null }
+    github: {
+      appId: config.github.appId ?? null,
+      appSlug: config.github.appSlug ?? null,
+      clientId: config.github.clientId ?? null,
+      apiBaseUrl: config.github.apiBaseUrl,
+      oauthBaseUrl: config.github.oauthBaseUrl
+    }
   }
 }

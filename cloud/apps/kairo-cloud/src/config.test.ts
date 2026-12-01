@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { ConfigError, describeConfig, parseConfig } from './config.js'
 
@@ -106,5 +107,34 @@ describe('parseConfig', () => {
     expect(problemsOf({ ...valid, SESSION_SIGNING_KEY_NOT_AFTER: 'not-a-date' })).toEqual([
       'SESSION_SIGNING_KEY_NOT_AFTER: must be epoch milliseconds or an ISO-8601 instant'
     ])
+  })
+
+  it('refuses an App without OAuth client credentials', () => {
+    const problems = problemsOf({ ...valid, GITHUB_APP_ID: '123456' })
+    expect(problems).toContain('GITHUB_CLIENT_ID: is required when GITHUB_APP_ID is set')
+    expect(problems).toContain('GITHUB_CLIENT_SECRET: is required when GITHUB_APP_ID is set')
+  })
+
+  it('refuses a private key that does not parse, without echoing it', () => {
+    const broken = '-----BEGIN RSA PRIVATE KEY-----\nnot-a-key\n-----END RSA PRIVATE KEY-----'
+    const problems = problemsOf({ ...valid, GITHUB_APP_PRIVATE_KEY: broken })
+    expect(problems).toContain('GITHUB_APP_PRIVATE_KEY: must be a parseable PEM private key')
+    expect(problems.join('\n')).not.toContain('not-a-key')
+  })
+
+  it('accepts an RSA App private key and defaults GitHub origins', () => {
+    const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
+    const pem = privateKey.export({ format: 'pem', type: 'pkcs1' }).toString()
+    const config = parseConfig({
+      ...valid,
+      GITHUB_APP_ID: '123456',
+      GITHUB_APP_SLUG: 'kairo-connect',
+      GITHUB_CLIENT_ID: 'client-id',
+      GITHUB_CLIENT_SECRET: 'client-secret',
+      GITHUB_APP_PRIVATE_KEY: pem
+    })
+    expect(config.github.privateKey).toBe(pem)
+    expect(config.github.apiBaseUrl).toBe('https://api.github.com')
+    expect(config.github.oauthBaseUrl).toBe('https://github.com')
   })
 })
