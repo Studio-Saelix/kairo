@@ -1,12 +1,17 @@
 import { defineMethod } from '../../../core'
 import { getMiotsuConnectionService } from '../../../../../miotsu/credentials/miotsu-service'
+import { getMiotsuIssueService } from '../../../../../miotsu/issues/miotsu-issue-service'
 import {
   MiotsuConnect,
+  MiotsuIssueComments,
+  MiotsuIssueContext,
+  MiotsuIssueGet,
+  MiotsuIssueList,
   MiotsuSelection,
   MiotsuStatus
 } from '../../../../../../shared/rpc-contract/miotsu/miotsu-params'
 
-/** Miotsu's credential surface for the CLI, agents, mobile and remote hosts. */
+/** Miotsu's credential and read surface for the CLI, agents, mobile and remote hosts. */
 export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.connect',
@@ -58,6 +63,76 @@ export const MIOTSU_METHODS = [
         ...(params?.installationId === undefined ? {} : { installationId: params.installationId }),
         ...(params?.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
         ...(params?.account === undefined ? {} : { account: params.account })
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.get',
+    permission: 'workspace',
+    params: MiotsuIssueGet,
+    handler: async (params) =>
+      getMiotsuIssueService().getIssue({
+        issue: params.issue,
+        ...(params.installationId === undefined ? {} : { installationId: params.installationId }),
+        ...(params.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
+        ...(params.account === undefined ? {} : { account: params.account })
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.list',
+    permission: 'workspace',
+    params: MiotsuIssueList,
+    handler: async (params) =>
+      getMiotsuIssueService().listIssues({
+        project: params.project,
+        filters: {
+          ...(params.stateId === undefined ? {} : { stateId: params.stateId }),
+          ...(params.assigneeUserId === undefined ? {} : { assigneeUserId: params.assigneeUserId }),
+          ...(params.labelId === undefined ? {} : { labelId: params.labelId }),
+          ...(params.parentId === undefined ? {} : { parentId: params.parentId }),
+          ...(params.priority === undefined ? {} : { priority: params.priority }),
+          ...(params.createdSince === undefined ? {} : { createdSince: params.createdSince }),
+          ...(params.updatedSince === undefined ? {} : { updatedSince: params.updatedSince }),
+          ...(params.includeArchived === undefined
+            ? {}
+            : { includeArchived: params.includeArchived })
+        },
+        ...(params.limit === undefined ? {} : { limit: params.limit }),
+        ...(params.cursor === undefined ? {} : { cursor: params.cursor }),
+        ...(params.maxPages === undefined ? {} : { maxPages: params.maxPages }),
+        ...(params.maxItems === undefined ? {} : { maxItems: params.maxItems }),
+        ...(params.installationId === undefined ? {} : { installationId: params.installationId }),
+        ...(params.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
+        ...(params.account === undefined ? {} : { account: params.account })
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.comments',
+    permission: 'workspace',
+    params: MiotsuIssueComments,
+    handler: async (params) =>
+      getMiotsuIssueService().listComments({
+        issue: params.issue,
+        ...(params.createdSince === undefined ? {} : { createdSince: params.createdSince }),
+        ...(params.limit === undefined ? {} : { limit: params.limit }),
+        ...(params.cursor === undefined ? {} : { cursor: params.cursor }),
+        ...(params.maxPages === undefined ? {} : { maxPages: params.maxPages }),
+        ...(params.maxItems === undefined ? {} : { maxItems: params.maxItems }),
+        ...(params.installationId === undefined ? {} : { installationId: params.installationId }),
+        ...(params.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
+        ...(params.account === undefined ? {} : { account: params.account })
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.context',
+    permission: 'workspace',
+    params: MiotsuIssueContext,
+    handler: async (params) =>
+      getMiotsuIssueService().getContext({
+        issue: params.issue,
+        ...(params.project === undefined ? {} : { project: params.project }),
+        ...(params.installationId === undefined ? {} : { installationId: params.installationId }),
+        ...(params.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
+        ...(params.account === undefined ? {} : { account: params.account })
       })
   })
 ]
