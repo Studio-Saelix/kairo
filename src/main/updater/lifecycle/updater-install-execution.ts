@@ -69,6 +69,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     const signature = await this.verifyDownloadedUpdateSignature(pendingVersion)
     if (!signature.ok) {
       this.rejectUnverifiedInstall(pendingVersion, signature)
+      this.resetQuitForUpdateState()
       return
     }
     this.finishActiveUpdateCheckAttempt()
