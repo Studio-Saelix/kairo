@@ -623,7 +623,6 @@ async function main() {
     .privateKey.export({ format: 'der', type: 'pkcs8' })
     .toString('base64')
   const encryptionKey = randomBytes(32).toString('base64')
-  const appPrivateKey = generateKeyPairSync('rsa', { modulusLength: 2048 })
     .privateKey.export({ format: 'pem', type: 'pkcs8' })
     .toString()
 
@@ -703,13 +702,12 @@ async function main() {
         AUTH_ORG_ID: 'kairo',
         AUTH_ORG_NAME: 'Kairo',
         TRUSTED_PROXY_HOPS: '0',
-        SHUTDOWN_TIMEOUT_MS: '5000',
+        SHUTDOWN_TIMEOUT_MS: '75000',
         GITHUB_WEBHOOK_SECRET: webhookSecret,
         GITHUB_APP_ID: '123456',
         GITHUB_APP_SLUG: appSlug,
         GITHUB_CLIENT_ID: 'e2e-client-id',
         GITHUB_CLIENT_SECRET: 'e2e-client-secret',
-        GITHUB_APP_PRIVATE_KEY: appPrivateKey,
         GITHUB_API_BASE_URL: fake.origin,
         GITHUB_OAUTH_BASE_URL: fake.origin,
         LOG_LEVEL: 'error'

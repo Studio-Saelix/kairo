@@ -1,4 +1,3 @@
-import { generateKeyPairSync } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { ConfigError, describeConfig, parseConfig } from './config.js'
 
@@ -42,8 +41,7 @@ describe('parseConfig', () => {
         PUBLIC_BASE_URL: 'http://kairo.example.test',
         DATABASE_URL: badDatabaseUrl,
         SESSION_SIGNING_KEY: shortKey,
-        GITHUB_WEBHOOK_SECRET: 'whsec-value',
-        GITHUB_APP_PRIVATE_KEY: 'not-a-pem-private-key-value'
+        GITHUB_WEBHOOK_SECRET: 'whsec-value'
       })
     } catch (error) {
       message = error instanceof Error ? error.message : ''
@@ -51,8 +49,7 @@ describe('parseConfig', () => {
     expect(message).toContain('PUBLIC_BASE_URL: must use https')
     expect(message).toContain('DATABASE_URL: must be a postgres:// or postgresql:// URL')
     expect(message).toContain('SESSION_SIGNING_KEY: must decode to at least 32 bytes')
-    expect(message).toContain('GITHUB_APP_PRIVATE_KEY: must be PEM text')
-    for (const secret of [shortKey, DB_PASSWORD, 'not-a-pem-private-key-value', 'whsec-value']) {
+    for (const secret of [shortKey, DB_PASSWORD, 'whsec-value']) {
       expect(message).not.toContain(secret)
     }
   })
@@ -98,12 +95,12 @@ describe('parseConfig', () => {
     const config = parseConfig(valid)
     expect(config.auth.allowedClientIds).toEqual(['orca-desktop'])
     expect(config.auth.organizationId).toBe('kairo')
-    expect(config.auth.trustedProxyHops).toBe(1)
+    expect(config.auth.trustedProxyHops).toBe(0)
     expect(config.session.previousSigningKey).toBeUndefined()
   })
 
-  it('allows an explicit zero proxy hop for direct exposure', () => {
-    expect(parseConfig({ ...valid, TRUSTED_PROXY_HOPS: '0' }).auth.trustedProxyHops).toBe(0)
+  it('accepts one trusted proxy hop for the deployed stack', () => {
+    expect(parseConfig({ ...valid, TRUSTED_PROXY_HOPS: '1' }).auth.trustedProxyHops).toBe(1)
   })
 
   it('refuses a previous key without an id and a malformed retirement instant', () => {
@@ -124,25 +121,15 @@ describe('parseConfig', () => {
     expect(problems).toContain('GITHUB_CLIENT_SECRET: is required when GITHUB_APP_ID is set')
   })
 
-  it('refuses a private key that does not parse, without echoing it', () => {
-    const broken = '-----BEGIN RSA PRIVATE KEY-----\nnot-a-key\n-----END RSA PRIVATE KEY-----'
-    const problems = problemsOf({ ...valid, GITHUB_APP_PRIVATE_KEY: broken })
-    expect(problems).toContain('GITHUB_APP_PRIVATE_KEY: must be a parseable PEM private key')
-    expect(problems.join('\n')).not.toContain('not-a-key')
-  })
 
-  it('accepts an RSA App private key and defaults GitHub origins', () => {
-    const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
-    const pem = privateKey.export({ format: 'pem', type: 'pkcs1' }).toString()
+  it('accepts an App with OAuth credentials and defaults the GitHub origins', () => {
     const config = parseConfig({
       ...valid,
       GITHUB_APP_ID: '123456',
       GITHUB_APP_SLUG: 'kairo-connect',
       GITHUB_CLIENT_ID: 'client-id',
-      GITHUB_CLIENT_SECRET: 'client-secret',
-      GITHUB_APP_PRIVATE_KEY: pem
+      GITHUB_CLIENT_SECRET: 'client-secret'
     })
-    expect(config.github.privateKey).toBe(pem)
     expect(config.github.apiBaseUrl).toBe('https://api.github.com')
     expect(config.github.oauthBaseUrl).toBe('https://github.com')
   })

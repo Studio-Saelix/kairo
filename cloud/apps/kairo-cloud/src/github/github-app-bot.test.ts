@@ -11,7 +11,6 @@ const config = {
   appSlug: 'kairo-connect',
   clientId: null,
   clientSecret: null,
-  privateKey: null,
   webhookSecret: null,
   apiBaseUrl: 'https://api.github.test',
   oauthBaseUrl: 'https://github.test'
