@@ -831,7 +831,7 @@
       "pairingCheckFailed": "Could not check pairing",
       "tryAgain": "Please try again.",
       "removeComputerFailed": "Couldn’t remove computer",
-      "sameNetworkOnly": "Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Orca on your computer and pair again.",
+      "sameNetworkOnly": "Connects on the same Wi-Fi or Tailscale. To connect from anywhere, sign in to Kairo on your computer and pair again.",
       "removeComputerTitle": "Remove computer",
       "removeComputerMessage": "Remove “{{name}}”? You can pair it again later."
     },
@@ -1172,7 +1172,7 @@
   "connection": {
     "connectionHealth": {
       "signInRequired": "Sign-in required on {{host}}",
-      "signInDetail": "Sign in to Orca on your desktop to reconnect",
+      "signInDetail": "Sign in to Kairo on your desktop to reconnect",
       "hostOffline": "{{host}} is offline",
       "hostOfflineDetail": "Check it's awake, Orca is running, and you're signed in",
       "relayAccessRefused": "Relay refused access for {{host}}",
@@ -5676,7 +5676,7 @@
       "signedOut": "Signed out of Orca",
       "computerFoot": "Its connectors, tools and files live on {{host}}.",
       "computerDetail": "Runs this bot’s chats, tools and automations",
-      "orcaAccount": "Orca account",
+      "orcaAccount": "Kairo account",
       "folder": "Folder",
       "copyPath": "Copy path",
       "pathCopied": "Path copied",
@@ -5809,7 +5809,7 @@
       "takesOverList": "Takes over {{names}}. Their agents keep running.",
       "runsOn": "Runs on",
       "cantReach": "Can’t reach {{host}}. Pick another computer.",
-      "otherAccount": "{{host}} uses its own Orca account ({{email}}). Its bots post and connect as that account.",
+      "otherAccount": "{{host}} uses its own Kairo account ({{email}}). Its bots post and connect as that account.",
       "agent": "Agent",
       "computer": "Computer",
       "computerMessage": "Where the bot runs.",
@@ -6808,7 +6808,7 @@
     "accessDecide": {
       "expired": "This request was already answered or has expired.",
       "grantedNotAdded": "Access was given, but {{person}} isn’t listed yet. Orca will add them.",
-      "signedOut": "Sign in to Orca on your computer to answer requests.",
+      "signedOut": "Sign in to Kairo on your computer to answer requests.",
       "whatTheyCanDoMany": "What they can do"
     },
     "tabs": {
@@ -7270,7 +7270,7 @@
     },
     "host": {
       "errors": {
-        "signedOut": "Sign {{host}} in to Orca Cloud to connect {{service}}.",
+        "signedOut": "Sign {{host}} in to Kairo Cloud to connect {{service}}.",
         "accountChanged": "{{host}}’s Orca sign-in changed. Start again.",
         "notRouted": "{{service}}’s page has to open in Orca’s browser for {{host}}. Reconnect {{host}}, then start again."
       }
@@ -7282,10 +7282,10 @@
         "rateLimited": "Too many tries. Wait a minute, then try again.",
         "slackUnavailable": "Slack did not answer. Try again.",
         "slackRefused": "Slack refused to set up the app.",
-        "unknownBot": "Orca Cloud has not seen this bot yet. Try again in a minute.",
+        "unknownBot": "Kairo Cloud has not seen this bot yet. Try again in a minute.",
         "wrongWorkspace": "This bot’s Slack app is in another workspace. Remove it from Slack first.",
         "notInstalled": "Add this bot to Slack first.",
-        "unreachable": "Orca Cloud could not be reached. Check your connection and try again."
+        "unreachable": "Kairo Cloud could not be reached. Check your connection and try again."
       },
       "setup": {
         "checking": "Checking Slack…",
@@ -7348,7 +7348,7 @@
         "label": "Configuration refresh token",
         "paste": "Paste",
         "accessPasted": "That is the Access Token. Copy the Refresh Token, the one next to it.",
-        "kept": "Orca Cloud keeps this token encrypted, so your next bots in this workspace need one click.",
+        "kept": "Kairo Cloud keeps this token encrypted, so your next bots in this workspace need one click.",
         "step2Title": "Pick the workspace",
         "step3Title": "Paste the Refresh Token"
       },
@@ -7573,7 +7573,7 @@
       "waitingSignIn": "Waiting for sign-in in your browser",
       "signInFor": "Signs {{host}} in to Orca.",
       "cancelSignIn": "Cancel sign-in",
-      "signIn": "Sign in to Orca to share.",
+      "signIn": "Sign in to Kairo to share.",
       "signInToPublish": "Sign in to publish",
       "reload": "Reload",
       "updateLink": "Update link",
@@ -7628,11 +7628,11 @@
         "prepareAgain": "This bot was shared from another window meanwhile. Open Share bot again.",
         "stopped": "This link was stopped. Publish to make a new link.",
         "moved": "This link was updated somewhere else. Open Share bot again to see it.",
-        "unavailable": "Orca Cloud doesn’t accept bot shares yet.",
-        "avatarRefused": "Orca Cloud refused the bot’s picture. Pick another picture, then try again.",
+        "unavailable": "Kairo Cloud doesn’t accept bot shares yet.",
+        "avatarRefused": "Kairo Cloud refused the bot’s picture. Pick another picture, then try again.",
         "tooLarge": "This bot is too large to share. Leave out some memory or skills, then try again."
       },
-      "reconnect": "Sign in to Orca again to share.",
+      "reconnect": "Sign in to Kairo again to share.",
       "flag": {
         "secret": "Secret",
         "pipeToShell": "Runs a downloaded script",
@@ -7754,8 +7754,8 @@
       "errors": {
         "off": "Linear is coming soon.",
         "replaced": "Linear didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Connect Linear again from this one.",
-        "alreadyLinked": "This Orca account is linked to another Linear user in that workspace. Unlink it from ⋯ on the Linear page first.",
+        "wrongAccount": "This sign-in was started from another Kairo account. Connect Linear again from this one.",
+        "alreadyLinked": "This Kairo account is linked to another Linear user in that workspace. Unlink it from ⋯ on the Linear page first.",
         "notAMember": "Only full members of the Linear workspace can pick people from it.",
         "rateLimited": "Too many tries. Wait a minute, then try again.",
         "unavailable": "Linear did not answer. Try again."
@@ -7805,8 +7805,8 @@
       "errors": {
         "off": "GitHub is coming soon.",
         "replaced": "GitHub didn’t finish. A newer Linear or GitHub connect may have replaced it. Start again.",
-        "wrongAccount": "This sign-in was started from another Orca account. Sign in with GitHub again from this one.",
-        "alreadyLinked": "This Orca account is linked to another GitHub user. Unlink it from ⋯ on the GitHub page first.",
+        "wrongAccount": "This sign-in was started from another Kairo account. Sign in with GitHub again from this one.",
+        "alreadyLinked": "This Kairo account is linked to another GitHub user. Unlink it from ⋯ on the GitHub page first.",
         "unavailable": "GitHub did not answer. Try again."
       },
       "setup": {

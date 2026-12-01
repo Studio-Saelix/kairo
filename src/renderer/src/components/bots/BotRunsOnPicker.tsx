@@ -76,9 +76,13 @@ export function BotRunsOnPicker({
     computerError ??
     botCreateHostBlockedHint(host, canUpdate, t) ??
     (otherAccount
-      ? t('bots.new.computerAccountHint', 'Where the bot runs, signed in to Orca as {{account}}.', {
-          account: otherAccount
-        })
+      ? t(
+          'bots.new.computerAccountHint',
+          'Where the bot runs, signed in to Kairo as {{account}}.',
+          {
+            account: otherAccount
+          }
+        )
       : null)
   const noAgents = model.state === 'settled' && choices.length === 0
   const computerRef = useRef<HTMLDivElement>(null)

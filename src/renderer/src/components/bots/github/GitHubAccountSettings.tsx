@@ -128,10 +128,10 @@ function GitHubLoginRow({
         ) : (
           <p className="truncate text-xs text-muted-foreground">
             {hostName
-              ? t('bots.github.account.linkedOnHost', 'Linked to {{host}}’s Orca account', {
+              ? t('bots.github.account.linkedOnHost', 'Linked to {{host}}’s Kairo account', {
                   host: hostName
                 })
-              : t('bots.github.account.linked', 'Linked to this Orca account')}
+              : t('bots.github.account.linked', 'Linked to this Kairo account')}
           </p>
         )}
       </div>

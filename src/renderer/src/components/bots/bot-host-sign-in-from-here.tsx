@@ -69,7 +69,7 @@ export function BotHostSignInBlocked({
       <p>
         {t(
           'bots.host.signIn.unconfigured',
-          'Kairo on {{host}} was built without Orca Cloud sign-in. Install Kairo’s release build there to sign it in.',
+          'Kairo on {{host}} was built without Kairo Cloud sign-in. Install Kairo’s release build there to sign it in.',
           { host }
         )}
       </p>

@@ -172,7 +172,7 @@ const RELAY_DIAL_ADVICE: Record<
   'host-offline': {
     likelyCause: (code) =>
       `Relay answered, but the desktop is not connected to it (close code ${code}, host offline).`,
-    nextStep: 'Check the desktop is awake, Orca is running, and it is signed in to Orca Cloud.'
+    nextStep: 'Check the desktop is awake, Orca is running, and it is signed in to Kairo Cloud.'
   },
   'credential-refused': {
     likelyCause: (code) => `Relay refused this device’s relay credential (close code ${code}).`,

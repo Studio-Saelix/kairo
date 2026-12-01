@@ -117,7 +117,7 @@ export function SkillInstallManagementDialog({
           operation.status === 'reconnect-required'
             ? t(
                 'auto.components.skills.install.reconnectForVersionHistory',
-                'Reconnect your Orca account to load version history.'
+                'Reconnect your Kairo account to load version history.'
               )
             : operation.message
         )
@@ -201,7 +201,7 @@ export function SkillInstallManagementDialog({
             operation.status === 'reconnect-required'
               ? t(
                   'auto.components.skills.install.reconnectBeforeVersionChange',
-                  'Reconnect your Orca account before changing versions.'
+                  'Reconnect your Kairo account before changing versions.'
                 )
               : operation.message
           )
@@ -230,7 +230,7 @@ export function SkillInstallManagementDialog({
           operation.status === 'reconnect-required'
             ? t(
                 'auto.components.skills.install.reconnectBeforeVersionChange',
-                'Reconnect your Orca account before changing versions.'
+                'Reconnect your Kairo account before changing versions.'
               )
             : operation.message
         )

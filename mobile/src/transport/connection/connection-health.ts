@@ -34,7 +34,7 @@ function relayHostCopy(
         }),
       detail: t(
         'connection.connectionHealth.signInDetail',
-        'Sign in to Orca on your desktop to reconnect'
+        'Sign in to Kairo on your desktop to reconnect'
       )
     },
     'host-offline': {

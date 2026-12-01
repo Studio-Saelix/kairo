@@ -3,7 +3,7 @@ import type { MobileConnectionPath } from './stable-logical-rpc-client'
 
 export function mobileConnectionPathLabel(path: MobileConnectionPath, t: Translate): string {
   if (path === 'relay') {
-    return 'Orca Relay'
+    return 'Kairo Relay'
   }
   return path === 'tailscale'
     ? t('connection.connectionPathLabel.directTailscale', 'Direct · Tailscale')
@@ -15,7 +15,7 @@ export function mobileConnectionPathAccessibilityLabel(
   t: Translate
 ): string {
   if (path === 'relay') {
-    return 'Orca Relay'
+    return 'Kairo Relay'
   }
   return path === 'tailscale'
     ? t('connection.connectionPathLabel.directViaTailscale', 'Direct via Tailscale')

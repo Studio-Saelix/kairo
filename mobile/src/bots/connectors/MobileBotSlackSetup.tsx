@@ -194,7 +194,7 @@ export function MobileBotSlackSetup(props: {
                       )
                   : t(
                       'bots.slack.token.kept',
-                      'Orca Cloud keeps this token encrypted, so your next bots in this workspace need one click.'
+                      'Kairo Cloud keeps this token encrypted, so your next bots in this workspace need one click.'
                     )
               }
             >

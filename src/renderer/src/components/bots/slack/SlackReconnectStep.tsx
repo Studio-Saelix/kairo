@@ -184,7 +184,7 @@ export function SlackReconnectStep({
   }, [offered, pasting])
   const kept = t(
     'bots.slack.reconnect.kept',
-    'Orca Cloud keeps the new token encrypted, so your next bots here need one click.'
+    'Kairo Cloud keeps the new token encrypted, so your next bots here need one click.'
   )
 
   // One form at one place in the tree for both versions: an offer that arrives or goes while the

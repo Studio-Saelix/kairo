@@ -84,7 +84,7 @@ export function BotComputerPage({
       />
       <SettingsInsetRow
         icon={<UserRound />}
-        title={t('bots.settingsView.orcaAccount', 'Orca account')}
+        title={t('bots.settingsView.orcaAccount', 'Kairo account')}
         detail={accountLine()}
       />
       <SettingsInsetRow

@@ -93,7 +93,7 @@ export function BotAccountGroup({ account }: { account: BotSettingsAccount }): R
   return (
     <SettingsGroup
       icon={UserRound}
-      title={account.email ?? t('settings.bots.group.noAccount', 'Orca account')}
+      title={account.email ?? t('settings.bots.group.noAccount', 'Kairo account')}
       detail={
         !account.email
           ? t('settings.bots.group.notSignedIn', 'Not signed in · {{computers}}', { computers })

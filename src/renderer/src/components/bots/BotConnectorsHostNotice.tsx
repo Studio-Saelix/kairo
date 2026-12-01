@@ -141,7 +141,7 @@ function SignInWaiting({
           {firstSignIn
             ? t(
                 'bots.host.signIn.waitingFirst',
-                'Log in with the Orca account {{host}} should use, in Kairo’s browser for {{host}}. Check the page shows {{code}}.',
+                'Log in with the Kairo account {{host}} should use, in Kairo’s browser for {{host}}. Check the page shows {{code}}.',
                 { host, code }
               )
             : t(
@@ -305,7 +305,9 @@ function ServerNotice({
           </>
         )
       case 'unreachable':
-        return line(t('bots.host.notice.unreachable', '{{host}} can’t reach Orca Cloud.', { host }))
+        return line(
+          t('bots.host.notice.unreachable', '{{host}} can’t reach Kairo Cloud.', { host })
+        )
       case 'cant-save':
         return (
           <>
@@ -351,7 +353,7 @@ function ServerNotice({
                       state.linkedTo?.email === null
                         ? t(
                             'bots.host.notice.linksBelongElsewhere',
-                            '{{name}}’s connectors belong to another Orca account.',
+                            '{{name}}’s connectors belong to another Kairo account.',
                             { name }
                           )
                         : state.linkedTo?.email

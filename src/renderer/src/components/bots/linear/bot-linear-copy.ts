@@ -26,12 +26,12 @@ export function botLinearErrorMessage(code: string, hostName: string | null): st
     case 'wrong_account':
       return translate(
         'bots.linear.errors.wrongAccount',
-        'This sign-in was started from another Orca account. Connect Linear again from this one.'
+        'This sign-in was started from another Kairo account. Connect Linear again from this one.'
       )
     case 'already_linked':
       return translate(
         'bots.linear.errors.alreadyLinked',
-        'This Orca account is linked to another Linear user in that workspace. Unlink it in Settings › Bots › Linear first.'
+        'This Kairo account is linked to another Linear user in that workspace. Unlink it in Settings › Bots › Linear first.'
       )
     case 'not_a_member':
       return translate(
@@ -46,11 +46,11 @@ export function botLinearErrorMessage(code: string, hostName: string | null): st
     case 'linear_unavailable':
       return translate('bots.linear.errors.unavailable', 'Linear did not answer. Try again.')
     case 'signed_out':
-      return translate('bots.linear.errors.signedOut', 'Sign in to Orca Cloud to connect Linear.')
+      return translate('bots.linear.errors.signedOut', 'Sign in to Kairo Cloud to connect Linear.')
     case 'cloud_unreachable':
       return translate(
         'bots.linear.errors.unreachable',
-        'Orca Cloud could not be reached. Check your connection and try again.'
+        'Kairo Cloud could not be reached. Check your connection and try again.'
       )
     default:
       return translate('bots.errors.generic', 'Something went wrong. Try again.')

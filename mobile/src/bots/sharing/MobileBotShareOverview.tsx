@@ -305,8 +305,8 @@ export function ShareFoot(props: {
         ) : (
           <Text style={[styles.hint, signIn.view.phase === 'failed' && styles.secret]}>
             {signIn.view.phase === 'failed'
-              ? signIn.view.error || t('bots.share.signIn', 'Sign in to Orca to share.')
-              : t('bots.share.signIn', 'Sign in to Orca to share.')}
+              ? signIn.view.error || t('bots.share.signIn', 'Sign in to Kairo to share.')
+              : t('bots.share.signIn', 'Sign in to Kairo to share.')}
           </Text>
         )}
         {waiting ? null : (
