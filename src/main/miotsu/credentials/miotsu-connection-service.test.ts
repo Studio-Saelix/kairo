@@ -43,7 +43,8 @@ describe('Miotsu connection service', () => {
         installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
         apiOrigin: TEST_MANIFEST_ORIGIN,
         account: 'work',
-        level: 4,
+        level: 2,
+        scopes: ['project:read'],
         expiresAt: '2026-09-01T00:00:00.000Z',
         credentialPresent: true
       })
@@ -70,6 +71,57 @@ describe('Miotsu connection service', () => {
     const files = await readTree(directory)
     expect(files.some((file) => file.text.includes(token))).toBe(false)
     expect(files.some((file) => file.path.endsWith('.enc'))).toBe(false)
+  })
+
+  it('reports only the scope the authenticated read proves, not the manifest write scopes', async () => {
+    const { store } = await trackStore()
+    const server = fakeMiotsuServer({
+      verify: () =>
+        jsonResponse(
+          {
+            items: [
+              {
+                projectId: '1',
+                projectRef: 'acme.MKT',
+                projectKey: 'MKT',
+                name: 'Marketing',
+                description: '',
+                status: 'active',
+                archived: false,
+                webUrl: `${TEST_MANIFEST_ORIGIN}/acme/MKT`,
+                createdAt: '2026-01-01T00:00:00.000Z',
+                archivedAt: null
+              }
+            ],
+            nextCursor: null
+          },
+          200
+        )
+    })
+    const service = new MiotsuConnectionService({
+      store,
+      discoveryTransport: server.transport,
+      apiTransport: server.transport
+    })
+
+    const connected = await service.connect({ baseUrl: TEST_MANIFEST_ORIGIN, token: testToken() })
+    expect(connected.ok).toBe(true)
+    if (connected.ok) {
+      expect(connected.status.scopes).toEqual(['project:read'])
+      expect(connected.status.level).toBe(2)
+    }
+
+    const verified = await service.verify()
+    expect(verified.ok).toBe(true)
+    if (verified.ok) {
+      expect(verified.verification.scopes).toEqual(['project:read'])
+      expect(verified.verification.level).toBe(2)
+      expect(verified.verification.identity.account).toBe('default')
+    }
+
+    const status = await service.status()
+    expect(status.ok && status.connections[0].scopes).toEqual(['project:read'])
+    expect(status.ok && status.connections[0].level).toBe(2)
   })
 
   it('isolates a second account on the same instance', async () => {
@@ -226,7 +278,7 @@ describe('Miotsu connection service', () => {
     }
   })
 
-  it('keeps the local connection when remote revocation fails', async () => {
+  it('keeps the connection record and deletes the sealed copy when revocation fails', async () => {
     const { store } = await trackStore()
     const server = fakeMiotsuServer({
       revoke: () => jsonResponse({ error: { code: 'server_error' } }, 500)
@@ -244,12 +296,14 @@ describe('Miotsu connection service', () => {
     expect(disconnected.ok).toBe(false)
     if (!disconnected.ok) {
       expect(disconnected.error.code).toBe('revocation_failed')
-      expect(disconnected.kept).toBe(true)
+      expect(disconnected.error.message).toContain('may still be valid on the server')
+      expect(disconnected.connectionKept).toBe(true)
+      expect(disconnected.tokenDeleted).toBe(true)
     }
 
     const status = await service.status()
     expect(status.ok && status.connections).toHaveLength(1)
-    expect(status.ok && status.connections[0].credentialPresent).toBe(true)
+    expect(status.ok && status.connections[0].credentialPresent).toBe(false)
   })
 
   it('maps a network or TLS failure to a typed transport error and keeps the connection', async () => {
@@ -332,6 +386,15 @@ describe('Miotsu connection service', () => {
     }
     expect(server.requests).toHaveLength(0)
     expect(await readTree(directory)).toHaveLength(0)
+    const status = await service.status()
+    expect(status).toMatchObject({
+      ok: true,
+      credentialProtection: {
+        kind: 'unavailable',
+        code: 'keychain_unavailable',
+        reason: 'no OS keychain is available'
+      }
+    })
   })
 })
 

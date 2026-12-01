@@ -13,7 +13,8 @@ import type {
 } from '../../../shared/miotsu/miotsu-connection-types'
 import { parseOrigin } from '../../../shared/saelix-connect/discovery-url'
 import { requestMiotsuApi } from './miotsu-api-client'
-import { toMiotsuConnectionStatus, miotsuLevelForManifest } from './miotsu-connection-records'
+import { toMiotsuConnectionStatus } from './miotsu-connection-records'
+import { verifiedAccessFromProjectsPage } from './miotsu-verified-access'
 import {
   confirmationMessage,
   invalidRequest,
@@ -24,6 +25,7 @@ import {
   storeFailure
 } from './miotsu-connection-input'
 import type { MiotsuServiceContext } from './miotsu-service-context'
+import type { MiotsuVerifiedAccess } from './miotsu-verified-access'
 
 export async function connectMiotsu(
   context: MiotsuServiceContext,
@@ -148,9 +150,28 @@ export async function connectMiotsu(
   if (!probe.ok) {
     return { ok: false, error: probe.error }
   }
+  const access = verifiedAccessFromProjectsPage(connection.manifest, probe.json)
+  if (access === null) {
+    return {
+      ok: false,
+      error: {
+        code: 'invalid_response',
+        message: 'The Miotsu API did not return the project page verification expects.',
+        status: probe.status
+      }
+    }
+  }
 
   const now = new Date(context.now()).toISOString()
-  const record = storedConnection(connection, account, authentication.pin, now, expiresAt)
+  const record = storedConnection(
+    connection,
+    account,
+    authentication.pin,
+    now,
+    expiresAt,
+    access,
+    connection.apiOrigin === connection.manifestOrigin || args.confirmApiOrigin === true
+  )
   try {
     await context.store.saveToken(record.key, token)
     try {
@@ -170,7 +191,9 @@ function storedConnection(
   account: string,
   pin: MiotsuAuthenticationPin,
   now: string,
-  expiresAt: string | null
+  expiresAt: string | null,
+  access: MiotsuVerifiedAccess,
+  confirmedApiOrigin: boolean
 ): { key: MiotsuCredentialKey; connection: MiotsuStoredConnection } {
   const key = miotsuCredentialKey(connection.key.installationId, connection.apiOrigin, account)
   return {
@@ -184,10 +207,11 @@ function storedConnection(
       manifestOrigin: connection.manifestOrigin,
       webOrigin: connection.webOrigin,
       loopbackHttp: connection.loopbackHttp,
+      confirmedApiOrigin,
       authentication: pin,
       pinnedAddresses: connection.pinnedAddresses,
-      level: miotsuLevelForManifest(connection.manifest),
-      scopes: connection.scopes.accepted,
+      level: access.level,
+      scopes: access.scopes,
       expiresAt,
       connectedAt: now,
       lastVerifiedAt: now,

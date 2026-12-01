@@ -11,6 +11,27 @@ const ERROR_BODY_MAX_BYTES = 64 * 1024
 const SUCCESS_BODY_MAX_BYTES = 1024 * 1024
 const DEFAULT_TIMEOUT_MS = 30_000
 
+/** Protocol error codes that are safe to surface; anything else is dropped. */
+const KNOWN_ERROR_CODES = new Set([
+  'unauthenticated',
+  'forbidden',
+  'insufficient_scope',
+  'not_found',
+  'conflict',
+  'idempotency_key_reuse',
+  'idempotency_in_progress',
+  'precondition_failed',
+  'precondition_required',
+  'payload_too_large',
+  'invalid_request',
+  'unprocessable',
+  'rate_limited',
+  'internal',
+  'upstream_error',
+  'unavailable',
+  'timeout'
+])
+
 export type MiotsuApiTransport = {
   request(url: string, init: RequestInit, addresses: readonly string[]): Promise<Response>
 }
@@ -33,6 +54,16 @@ export type MiotsuApiResponse =
  * a credential must not reach an address discovery did not pin. REQ-039, REQ-043 and REQ-052.
  */
 export async function requestMiotsuApi(request: MiotsuApiRequest): Promise<MiotsuApiResponse> {
+  if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
+    return {
+      ok: false,
+      error: {
+        code: 'transport',
+        message: 'Kairo refuses to send a Miotsu token while certificate validation is disabled.',
+        detail: 'tls_untrusted'
+      }
+    }
+  }
   const resolved = resolveMiotsuApiRequestUrl(
     request.connection.apiBaseUrl,
     request.path,
@@ -83,7 +114,7 @@ export async function requestMiotsuApi(request: MiotsuApiRequest): Promise<Miots
   if (response.status < 200 || response.status >= 300) {
     const body = await readBody(response, ERROR_BODY_MAX_BYTES)
     await cancelBody(response)
-    return { ok: false, error: mapStatusFailure(response.status, body) }
+    return { ok: false, error: mapStatusFailure(response.status, body, request.token) }
   }
   if (method === 'DELETE' || response.status === 204) {
     await cancelBody(response)
@@ -114,7 +145,11 @@ export async function requestMiotsuApi(request: MiotsuApiRequest): Promise<Miots
   }
 }
 
-export function mapStatusFailure(status: number, body: string | null): MiotsuCredentialError {
+export function mapStatusFailure(
+  status: number,
+  body: string | null,
+  token?: string
+): MiotsuCredentialError {
   if (status === 401) {
     return {
       code: 'reauth_required',
@@ -123,7 +158,7 @@ export function mapStatusFailure(status: number, body: string | null): MiotsuCre
     }
   }
   if (status === 403) {
-    const code = errorCode(body)
+    const code = errorCode(body, token)
     if (code === 'insufficient_scope') {
       return {
         code: 'insufficient_scope',
@@ -147,7 +182,7 @@ export function mapStatusFailure(status: number, body: string | null): MiotsuCre
     }
   }
   if (status === 409) {
-    const code = errorCode(body)
+    const code = errorCode(body, token)
     return {
       code: 'conflict',
       message: 'Miotsu reported a conflict for this action.',
@@ -201,7 +236,7 @@ export function authenticationHeader(
     : { 'x-api-key': token }
 }
 
-function errorCode(body: string | null): string | null {
+function errorCode(body: string | null, token?: string): string | null {
   if (body === null) {
     return null
   }
@@ -216,7 +251,15 @@ function errorCode(body: string | null): string | null {
       'code' in parsed.error &&
       typeof parsed.error.code === 'string'
     ) {
-      return parsed.error.code
+      const code = parsed.error.code
+      if (
+        !KNOWN_ERROR_CODES.has(code) ||
+        code.length > 64 ||
+        (token !== undefined && code.includes(token))
+      ) {
+        return null
+      }
+      return code
     }
   } catch {}
   return null

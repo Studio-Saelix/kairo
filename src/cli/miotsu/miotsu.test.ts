@@ -34,7 +34,11 @@ describe('Miotsu CLI status output', () => {
   it('prints a clear empty and keychain-unavailable result', () => {
     expect(formatMiotsuStatusList([], { kind: 'os-keychain' })).toBe('No saved Miotsu connections.')
     expect(
-      formatMiotsuStatusList([], { kind: 'unavailable', reason: 'no OS keychain is available' })
+      formatMiotsuStatusList([], {
+        kind: 'unavailable',
+        reason: 'no OS keychain is available',
+        code: 'keychain_unavailable'
+      })
     ).toBe('No saved Miotsu connections. no OS keychain is available')
   })
 
@@ -65,5 +69,33 @@ describe('Miotsu CLI status output', () => {
     expect(output).toContain('account: work')
     expect(output).not.toMatch(/sct_[0-9a-f]{16,}/)
     log.mockRestore()
+  })
+
+  it('surfaces a partial revocation failure with manual recovery', async () => {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler only calls `call`, which this fake implements with the failure envelope.
+    const client = {
+      call: async () => ({
+        id: '2',
+        ok: true,
+        result: {
+          ok: false,
+          error: {
+            code: 'revocation_failed',
+            message:
+              'Miotsu did not confirm revocation. Kairo deleted the local sealed copy, but the token may still be valid on the server; revoke it manually.'
+          }
+        },
+        _meta: { runtimeId: 'runtime' }
+      })
+    } as unknown as RuntimeClient
+
+    await expect(
+      MIOTSU_HANDLERS['miotsu disconnect']({
+        flags: new Map(),
+        client,
+        cwd: '/',
+        json: false
+      })
+    ).rejects.toThrow('may still be valid on the server')
   })
 })

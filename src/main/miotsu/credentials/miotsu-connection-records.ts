@@ -88,6 +88,7 @@ export function parseStoredMiotsuConnection(value: unknown): MiotsuStoredConnect
     manifestOrigin: value.manifestOrigin,
     webOrigin: value.webOrigin,
     loopbackHttp: value.loopbackHttp,
+    confirmedApiOrigin: value.confirmedApiOrigin === true,
     authentication: value.authentication,
     pinnedAddresses: value.pinnedAddresses,
     level: value.level,

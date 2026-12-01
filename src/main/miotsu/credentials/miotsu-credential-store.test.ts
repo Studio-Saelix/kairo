@@ -68,7 +68,8 @@ describe('Miotsu credential store', () => {
     expect(await readdir(directory)).toEqual([])
     expect(store.protection()).toEqual({
       kind: 'unavailable',
-      reason: 'no OS keychain is available'
+      reason: 'no OS keychain is available',
+      code: 'keychain_unavailable'
     })
   })
 
@@ -81,6 +82,17 @@ describe('Miotsu credential store', () => {
 
     await expect(store.saveToken(key, testToken())).rejects.toMatchObject({
       code: 'keychain_unavailable'
+    })
+  })
+
+  it('refuses to unseal a token when the host cannot prove OS-keychain sealing', async () => {
+    const { store } = await temporaryCredentialStore(
+      memorySecretStore({ kind: 'host-key', warning: 'a local key' })
+    )
+    const key = miotsuCredentialKey(TEST_INSTALLATION, TEST_MANIFEST_ORIGIN)
+
+    await expect(store.readToken(key)).rejects.toMatchObject({
+      code: 'credential_unreadable'
     })
   })
 
@@ -128,6 +140,7 @@ function storedConnection(account: string): MiotsuStoredConnection {
     manifestOrigin: TEST_MANIFEST_ORIGIN,
     webOrigin: TEST_MANIFEST_ORIGIN,
     loopbackHttp: false,
+    confirmedApiOrigin: false,
     authentication: { type: 'api-key', header: 'x-api-key' },
     pinnedAddresses: { 'miotsu.example.test': ['93.184.216.34'] },
     level: 4,

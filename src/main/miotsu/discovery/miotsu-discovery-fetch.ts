@@ -279,14 +279,16 @@ function manifestUrl(base: URL): string {
 
 /** Connect has its own 5 second cap inside the chain's remaining total budget. */
 function requestSignal(remainingMs: number): { signal: AbortSignal; connected: () => void } {
+  // Electron's Node rejects a fractional AbortSignal.timeout delay with RangeError.
+  const delayMs = Math.max(1, Math.floor(remainingMs))
   const connect = new AbortController()
   const timer = setTimeout(
     () => connect.abort(new Error('connect timeout')),
-    Math.min(MIOTSU_MANIFEST_CONNECT_TIMEOUT_MS, remainingMs)
+    Math.min(MIOTSU_MANIFEST_CONNECT_TIMEOUT_MS, delayMs)
   )
   timer.unref()
   return {
-    signal: AbortSignal.any([connect.signal, AbortSignal.timeout(remainingMs)]),
+    signal: AbortSignal.any([connect.signal, AbortSignal.timeout(delayMs)]),
     connected: () => clearTimeout(timer)
   }
 }

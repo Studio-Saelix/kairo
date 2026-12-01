@@ -114,6 +114,7 @@ export function verificationOf(connection: MiotsuStoredConnection): MiotsuVerifi
     identity: {
       installationId: connection.installationId,
       apiOrigin: connection.apiOrigin,
+      account: connection.account,
       applicationId: connection.manifest.application.id,
       applicationName: connection.manifest.application.name
     },

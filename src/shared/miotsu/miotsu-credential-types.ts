@@ -54,7 +54,7 @@ export type MiotsuLevel = 1 | 2 | 3 | 4
 
 export type MiotsuCredentialProtection =
   | { kind: 'os-keychain' }
-  | { kind: 'unavailable'; reason: string }
+  | { kind: 'unavailable'; reason: string; code: 'keychain_unavailable' }
 
 export type MiotsuConnectionStatus = Readonly<{
   installationId: string
@@ -76,6 +76,7 @@ export type MiotsuVerification = Readonly<{
   identity: Readonly<{
     installationId: string
     apiOrigin: string
+    account: string
     applicationId: string
     applicationName: string
   }>
@@ -122,7 +123,14 @@ export type MiotsuDisconnectResult =
       revoked: boolean
       connection: Readonly<{ installationId: string; apiOrigin: string; account: string }>
     }
-  | { ok: false; error: MiotsuCredentialError; kept: true }
+  | {
+      ok: false
+      error: MiotsuCredentialError
+      /** The connection record remains so the user can reconnect. */
+      connectionKept: true
+      /** The sealed local copy was deleted even though the server did not confirm revocation. */
+      tokenDeleted: boolean
+    }
 
 export type MiotsuVerifyResult =
   | { ok: true; verification: MiotsuVerification }
@@ -137,6 +145,8 @@ export type MiotsuStoredConnection = Readonly<{
   manifestOrigin: string
   webOrigin: string
   loopbackHttp: boolean
+  /** True when the user confirmed a cross-origin API at connect time. */
+  confirmedApiOrigin: boolean
   authentication: MiotsuAuthenticationPin
   pinnedAddresses: Readonly<Record<string, readonly string[]>>
   level: MiotsuLevel

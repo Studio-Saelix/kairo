@@ -48,7 +48,7 @@ export const MIOTSU_COMMAND_SPECS: CommandSpec[] = [
     destructive: true,
     notes: [
       'Calls DELETE /tokens/current on the Miotsu instance, then deletes the local credential.',
-      'If revocation fails, the local connection is kept and the command reports the partial failure.'
+      'If revocation fails, Kairo still deletes the sealed local copy and reports that the token may still be valid on the server; revoke it manually.'
     ],
     examples: ['kairo miotsu disconnect', 'kairo miotsu disconnect --account work --json']
   },

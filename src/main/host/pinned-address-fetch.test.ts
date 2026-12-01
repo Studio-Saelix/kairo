@@ -32,6 +32,36 @@ describe('fetchWithPinnedAddresses', () => {
     expect(seenHost).toBe(`rebind.invalid:${port}`)
   })
 
+  it('sends the method, headers and body through the pinned socket', async () => {
+    let seenMethod = ''
+    let seenHeader = ''
+    let seenBody = ''
+    server = http.createServer((req, res) => {
+      seenMethod = req.method ?? ''
+      seenHeader = String(req.headers['x-api-key'] ?? '')
+      let body = ''
+      req.on('data', (chunk: Buffer) => {
+        body += chunk.toString()
+      })
+      req.on('end', () => {
+        seenBody = body
+        res.writeHead(204).end()
+      })
+    })
+    await new Promise<void>((r) => server!.listen(0, '127.0.0.1', r))
+
+    const response = await fetchWithPinnedAddresses(
+      `http://rebind.invalid:${portOf(server)}/tokens/current`,
+      { method: 'DELETE', headers: { 'x-api-key': 'secret' }, body: 'payload' },
+      [{ address: '127.0.0.1' }]
+    )
+
+    expect(response.status).toBe(204)
+    expect(seenMethod).toBe('DELETE')
+    expect(seenHeader).toBe('secret')
+    expect(seenBody).toBe('payload')
+  })
+
   it('hands a redirect back unfollowed', async () => {
     server = http.createServer((_req, res) => {
       res.writeHead(302, { location: 'http://10.0.0.1/x' }).end()

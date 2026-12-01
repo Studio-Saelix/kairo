@@ -49,7 +49,9 @@ export class MiotsuCredentialStore {
 
   protection(): MiotsuCredentialProtection {
     const refusal = this.storageRefusal()
-    return refusal === null ? { kind: 'os-keychain' } : { kind: 'unavailable', reason: refusal }
+    return refusal === null
+      ? { kind: 'os-keychain' }
+      : { kind: 'unavailable', reason: refusal, code: 'keychain_unavailable' }
   }
 
   storageRefusal(): string | null {
@@ -164,6 +166,13 @@ export class MiotsuCredentialStore {
   }
 
   async readToken(key: MiotsuCredentialKey): Promise<string | null> {
+    const refusal = this.storageRefusal()
+    if (refusal !== null) {
+      throw new MiotsuCredentialStoreError(
+        'credential_unreadable',
+        `Kairo cannot unseal the saved Miotsu token: ${refusal}`
+      )
+    }
     let sealed: Buffer
     try {
       sealed = await readFile(this.credentialPath(key))
@@ -179,8 +188,8 @@ export class MiotsuCredentialStore {
     const store = this.secretStore()
     if (store === null || !store.isEncryptionAvailable()) {
       throw new MiotsuCredentialStoreError(
-        'keychain_unavailable',
-        'Kairo cannot read the saved Miotsu token because the OS keychain is unavailable.'
+        'credential_unreadable',
+        'Kairo cannot unseal the saved Miotsu token because the OS keychain is unavailable.'
       )
     }
     try {
