@@ -48,6 +48,8 @@ type ConnectorDeps = Readonly<{
   notifier?: DeliveryNotifier
   pollHoldMs?: number
   recheckMs?: number
+  // Aborted on SIGTERM after the notifier wakes its waiters, so a held poll returns before close().
+  shutdown?: AbortSignal
   now?: () => number
   throttle?: { hello?: TokenBucketOptions; poll?: TokenBucketOptions }
   // Absent when the deployment has no GitHub App; the routes then keep answering as unsupported.
@@ -386,7 +388,8 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     machineId: string,
     helloRev: number,
     holdMs: number,
-    signal: AbortSignal
+    signal: AbortSignal,
+    shutdown: AbortSignal | undefined
   ): Promise<
     | { kind: 'ok'; first: boolean; deliveries: unknown[] }
     | Exclude<HostState, { kind: 'ok' }>
@@ -395,8 +398,8 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     let first = false
     let markPoll = true
     for (;;) {
-      // A closed socket frees the machine's poll slot now, not when the hold would have ended.
-      if (signal.aborted) return { kind: 'ok', first, deliveries: [] }
+      // A closed socket or a shutdown frees the machine's poll slot now, not when the hold ends.
+      if (signal.aborted || shutdown?.aborted === true) return { kind: 'ok', first, deliveries: [] }
       const state = await hostState(db, accountId, machineId, helloRev)
       if (state.kind !== 'ok') return state
       const leased = await leaseDeliveries(db, { accountId, machineId, helloRev, markPoll })
@@ -447,9 +450,11 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
       await new Promise<void>((resolve) => {
         const finish = (): void => {
           signal.removeEventListener('abort', finish)
+          shutdown?.removeEventListener('abort', finish)
           resolve()
         }
         signal.addEventListener('abort', finish, { once: true })
+        shutdown?.addEventListener('abort', finish, { once: true })
         void work.then(finish, finish)
       })
     }
@@ -470,7 +475,14 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     }
     activePolls.add(key)
     try {
-      const result = await collectPoll(sub, mid, parsed.data.helloRev, holdMs, c.req.raw.signal)
+      const result = await collectPoll(
+        sub,
+        mid,
+        parsed.data.helloRev,
+        holdMs,
+        c.req.raw.signal,
+        deps.shutdown
+      )
       if (result.kind !== 'ok') return hostError(c, result)
       const unsettled = result.first ? await listUnsettled(db, { accountId: sub, machineId: mid }) : []
       return c.json({
@@ -582,6 +594,9 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     router.all(`/v1/connector/${prefix}`, deferConnector)
     router.all(`/v1/connector/${prefix}/*`, deferConnector)
   }
+  // Deferred shares still sit behind a connector token: 401/403 before 404, never an open probe.
+  router.use('/v1/shares', requireConnector)
+  router.use('/v1/shares/*', requireConnector)
   router.all('/v1/shares', refuse)
   router.all('/v1/shares/*', refuse)
   router.all('/v1/connector/*', deferConnector)

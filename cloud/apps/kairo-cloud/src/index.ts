@@ -9,6 +9,7 @@ import { createIdentityRoutes, encryptionKeyFrom } from './identity/identity-ser
 import { createConnectorRoutes } from './connector/connector-service.js'
 import { createDeliveryNotifier } from './connector/connector-notifier.js'
 import { runConnectorMaintenance } from './connector/connector-queue.js'
+import { runRetention } from './maintenance/retention.js'
 import { createGitHubWebhookRoutes } from './webhooks/github-webhook-service.js'
 import { createAppBotUserIdResolver } from './github/github-app-bot.js'
 import { createApp } from './server.js'
@@ -33,7 +34,8 @@ const version = readVersion()
 
 if (config.auth.trustedProxyHops === 0 && !isLoopbackOrigin(config.publicBaseUrl)) {
   logger.warn(
-    'TRUSTED_PROXY_HOPS=0 with a public origin: X-Forwarded-For is ignored and per-IP rate limiting is disabled'
+    'TRUSTED_PROXY_HOPS=0 with a public origin: X-Forwarded-For is ignored and rate limits use ' +
+      'the socket address; set 1 only behind exactly one trusted proxy'
   )
 }
 
@@ -72,12 +74,14 @@ const expectedMigration = latestVersion(loadMigrations())
 const db = createDatabase(config.databaseUrl, logger)
 const identity = createIdentityRoutes({ db, logger, config, keys, encryptionKey })
 const notifier = createDeliveryNotifier(config.databaseUrl, logger)
+const shutdownSignal = new AbortController()
 const connector = createConnectorRoutes({
   db,
   logger,
   keys,
   issuer: config.publicBaseUrl,
   notifier,
+  shutdown: shutdownSignal.signal,
   // GitHub routes exist only once an App is configured; until then they stay unsupported.
   ...(config.github.appId === undefined
     ? {}
@@ -89,6 +93,14 @@ const maintenance = setInterval(() => {
   )
 }, 10 * 60_000)
 maintenance.unref()
+// The same database owner (this single instance) runs the daily retention sweep that the CLI also
+// offers for one-off use. Used-token ciphertext and webhook dedupe rows are pruned here.
+const retention = setInterval(() => {
+  void runRetention(db)
+    .then((counts) => logger.info('retention complete', counts))
+    .catch((error: unknown) => logger.warn('retention failed', errorFields(error)))
+}, 24 * 60 * 60_000)
+retention.unref()
 // The webhook route exists only when a secret can verify it; without one GitHub has no entry point.
 const webhooks =
   config.github.webhookSecret === undefined
@@ -97,6 +109,7 @@ const webhooks =
         db,
         logger,
         secret: config.github.webhookSecret,
+        trustedProxyHops: config.auth.trustedProxyHops,
         // Resolve the App bot id in the ingest path so a fresh deployment does not drop events.
         appBot: createAppBotUserIdResolver({ db, logger, config: config.github })
       })
@@ -137,15 +150,22 @@ function shutdown(signal: NodeJS.Signals): void {
     process.exit(1)
   }, config.shutdownTimeoutMs)
   deadline.unref()
-  // close() stops accepting, drops idle keep-alive sockets and resolves once in-flight requests end.
-  new Promise<void>((resolve, reject) =>
-    server.close((error) => (error ? reject(error) : resolve()))
-  )
-    .then(() => notifier.close())
+  // Wake held polls first: aborting makes the collector return, and closing the notifier releases
+  // the shared LISTEN client and every waiter. Only then can server.close() finish draining.
+  shutdownSignal.abort()
+  notifier
+    .close()
+    .then(
+      () =>
+        new Promise<void>((resolve, reject) =>
+          server.close((error) => (error ? reject(error) : resolve()))
+        )
+    )
     .then(() => db.close())
     .then(() => {
       clearTimeout(deadline)
       clearInterval(maintenance)
+      clearInterval(retention)
       logger.info('shutdown complete')
     })
     .catch((error: unknown) => {

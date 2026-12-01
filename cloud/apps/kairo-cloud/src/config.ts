@@ -1,4 +1,3 @@
-import { createPrivateKey } from 'node:crypto'
 import { z } from 'zod'
 import { LOG_LEVELS, type LogLevel } from './logger.js'
 
@@ -90,7 +89,9 @@ const EnvSchema = z.object({
   PUBLIC_BASE_URL: publicBaseUrl,
   DATABASE_URL: databaseUrlSchema,
   LOG_LEVEL: z.preprocess(emptyAsUndefined, z.enum(LOG_LEVELS).default('info')),
-  SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(10_000),
+  // Above CONNECTOR_LIMITS.pollTimeoutMs (70 s): a held poll is woken on shutdown, but the hard
+  // deadline must still outlast the longest contract hold.
+  SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(75_000),
   SESSION_SIGNING_KEY: base64Key(32),
   SESSION_SIGNING_KEY_ID: z.string().regex(KEY_ID, 'must be 1-64 of [A-Za-z0-9._-]'),
   // An overlapping key keeps tokens signed before a rotation verifiable. Retire it with not_after.
@@ -105,7 +106,7 @@ const EnvSchema = z.object({
   AUTH_ALLOWED_CLIENT_IDS: z.preprocess(emptyAsUndefined, z.string().default('orca-desktop')),
   AUTH_ORG_ID: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('kairo')),
   AUTH_ORG_NAME: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('Kairo')),
-  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   // Later phases (identity, GitHub ingress) read these; absent is valid until then.
   TOKEN_ENCRYPTION_KEY: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
   GITHUB_APP_ID: z.preprocess(
@@ -118,10 +119,6 @@ const EnvSchema = z.object({
   ),
   GITHUB_CLIENT_ID: optionalText,
   GITHUB_CLIENT_SECRET: optionalText,
-  GITHUB_APP_PRIVATE_KEY: z.preprocess(
-    emptyAsUndefined,
-    z.string().includes('-----BEGIN', { message: 'must be PEM text' }).optional()
-  ),
   GITHUB_WEBHOOK_SECRET: webhookSecret,
   // Pointed at a local fake in tests; github.com in production.
   GITHUB_API_BASE_URL: z.preprocess(
@@ -186,17 +183,6 @@ const EnvSchema = z.object({
       })
     }
   }
-  if (env.GITHUB_APP_PRIVATE_KEY !== undefined) {
-    try {
-      createPrivateKey(env.GITHUB_APP_PRIVATE_KEY)
-    } catch {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['GITHUB_APP_PRIVATE_KEY'],
-        message: 'must be a parseable PEM private key'
-      })
-    }
-  }
 })
 
 export type Config = Readonly<{
@@ -225,7 +211,6 @@ export type Config = Readonly<{
     appSlug: string | undefined
     clientId: string | undefined
     clientSecret: string | undefined
-    privateKey: string | undefined
     webhookSecret: string | undefined
     apiBaseUrl: string
     oauthBaseUrl: string
@@ -299,7 +284,6 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
       appSlug: e.GITHUB_APP_SLUG,
       clientId: e.GITHUB_CLIENT_ID,
       clientSecret: e.GITHUB_CLIENT_SECRET,
-      privateKey: e.GITHUB_APP_PRIVATE_KEY,
       webhookSecret: e.GITHUB_WEBHOOK_SECRET,
       apiBaseUrl: new URL(e.GITHUB_API_BASE_URL).origin,
       oauthBaseUrl: new URL(e.GITHUB_OAUTH_BASE_URL).origin
@@ -336,7 +320,6 @@ export function describeConfig(config: Config): Record<string, unknown> {
       SESSION_SIGNING_KEY_PREVIOUS: presence(config.session.previousSigningKey),
       TOKEN_ENCRYPTION_KEY: presence(config.tokenEncryptionKey),
       GITHUB_CLIENT_SECRET: presence(config.github.clientSecret),
-      GITHUB_APP_PRIVATE_KEY: presence(config.github.privateKey),
       GITHUB_WEBHOOK_SECRET: presence(config.github.webhookSecret)
     },
     github: {

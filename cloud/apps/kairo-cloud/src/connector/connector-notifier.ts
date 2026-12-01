@@ -15,6 +15,7 @@ export function createDeliveryNotifier(
 ): DeliveryNotifier {
   let client: pg.Client | null = null
   let connecting: Promise<void> | null = null
+  let closed = false
   const waiters = new Map<string, Set<() => void>>()
 
   const resolveKey = (key: string): void => {
@@ -31,7 +32,7 @@ export function createDeliveryNotifier(
   }
 
   const connect = async (): Promise<void> => {
-    if (client) return
+    if (closed || client) return
     if (!connecting) {
       connecting = (async () => {
         const next = new pg.Client({
@@ -43,10 +44,16 @@ export function createDeliveryNotifier(
         })
         next.on('error', (error) => {
           logger.warn('delivery listener failed', errorFields(error))
-          client = null
+          if (client === next) client = null
           resolveAll()
+          // Drop the broken socket instead of leaking it for the life of the process.
+          void next.end().catch(() => undefined)
         })
         await next.connect()
+        if (closed) {
+          await next.end().catch(() => undefined)
+          return
+        }
         await next.query(`LISTEN ${DELIVERY_CHANNEL}`)
         client = next
       })().finally(() => {
@@ -62,7 +69,9 @@ export function createDeliveryNotifier(
 
   return {
     async wait(key, timeoutMs) {
+      if (closed) return
       await connect()
+      if (closed) return
       await new Promise<void>((resolve) => {
         const set = waiters.get(key) ?? new Set<() => void>()
         waiters.set(key, set)
@@ -78,6 +87,7 @@ export function createDeliveryNotifier(
       })
     },
     async close() {
+      closed = true
       resolveAll()
       const current = client
       client = null
