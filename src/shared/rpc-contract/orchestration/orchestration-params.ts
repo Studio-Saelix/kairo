@@ -7,6 +7,12 @@ import {
   requiredString
 } from '../rpc-param-primitives'
 
+// The CLI names itself in these one-release compatibility fields, so a receipt can quote the
+// command the caller used. Upstream's names stay accepted; Kairo's are added because the CLI now
+// sends `kairo`, and refusing it broke every `orchestration check`/`ask` from a Kairo terminal.
+const COMPATIBILITY_CLI_COMMAND = z.enum(['orca', 'orca-ide', 'orca-dev', 'kairo', 'kairo-dev'])
+const COMPATIBILITY_WINDOWS_COMMAND = z.enum(['orca', 'orca-ide', 'kairo'])
+
 export type DispatchMutationMessageType =
   | 'worker_done'
   | 'heartbeat'
@@ -47,7 +53,7 @@ export const CheckParams = lazyZodSchema(() =>
       ack: OptionalString,
       compatibilityAck: OptionalString,
       compatibilityQuestionAck: OptionalString,
-      compatibilityCliCommand: z.enum(['orca', 'orca-ide', 'orca-dev']).optional(),
+      compatibilityCliCommand: COMPATIBILITY_CLI_COMMAND.optional(),
       run: OptionalString,
       wait: OptionalBoolean,
       timeoutMs: OptionalFiniteNumber
@@ -171,8 +177,8 @@ export const AskParams = lazyZodSchema(() =>
       wait: OptionalBoolean,
       from: OptionalString,
       run: OptionalString,
-      compatibilityCliCommand: z.enum(['orca', 'orca-ide', 'orca-dev']).optional(),
-      compatibilityWindowsCommand: z.enum(['orca', 'orca-ide']).optional()
+      compatibilityCliCommand: COMPATIBILITY_CLI_COMMAND.optional(),
+      compatibilityWindowsCommand: COMPATIBILITY_WINDOWS_COMMAND.optional()
     })
     .superRefine((params, ctx) => {
       if ((params.question ? 1 : 0) + (params.resume ? 1 : 0) !== 1) {
