@@ -27,7 +27,6 @@ import {
 import { reactPluginOptions } from './config/build-plugins/react-compiler'
 import { BUNDLED_MAIN_DEPENDENCIES } from './config/build-plugins/bundled-main-dependencies'
 import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-source-commit.mjs'
-import { KAIRO_CLOUD_DEFAULT_ORIGIN } from './src/shared/kairo-cloud-policy'
 
 // Official CI alone injects ORCA_BUILD_IDENTITY (stable|rc) and ORCA_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
 // Compile-time substitution gates telemetry at module load without runtime env fallback; declarations live in src/types/build-constants.d.ts.
@@ -43,16 +42,11 @@ const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL = 'null'
 
 // Kairo Cloud is compiled off by default: the service is not deployed yet, and a release that
 // pointed users at a host with nothing behind it would turn a working connector UI into a sign-in
-// wall plus retry traffic. A build turns it on explicitly with KAIRO_CLOUD_CONFIGURED=1, which the
-// release workflow sets only after the owner approves the endpoint and the service is live.
-const KAIRO_CLOUD_CONFIGURED_LITERAL = process.env.KAIRO_CLOUD_CONFIGURED === '1' ? 'true' : 'false'
-// Endpoints are compiled in; packaged builds never read KAIRO_CLOUD_API_URL/CONNECTOR_URL at runtime.
-const KAIRO_CLOUD_API_URL_LITERAL = JSON.stringify(
-  process.env.KAIRO_CLOUD_API_URL || KAIRO_CLOUD_DEFAULT_ORIGIN
-)
-const KAIRO_CLOUD_CONNECTOR_URL_LITERAL = JSON.stringify(
-  process.env.KAIRO_CLOUD_CONNECTOR_URL || KAIRO_CLOUD_DEFAULT_ORIGIN
-)
+// wall plus retry traffic. A release turns it on explicitly with KAIRO_CLOUD_CONFIGURED=1, which it
+// sets only after the owner approves the endpoint and the service is live.
+const KAIRO_CLOUD_BUILD_DEFINES = createRequire(import.meta.url)(
+  './config/scripts/build/kairo-cloud-defines.cjs'
+).kairoCloudBuildDefines(process.env)
 
 const darkBuildSwitches: {
   darkBuildDefines: () => Record<string, string>
@@ -239,9 +233,7 @@ export const electronViteConfig: UserConfig = {
       ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
-      KAIRO_CLOUD_CONFIGURED_BUILD: KAIRO_CLOUD_CONFIGURED_LITERAL,
-      KAIRO_CLOUD_API_URL_BUILD: KAIRO_CLOUD_API_URL_LITERAL,
-      KAIRO_CLOUD_CONNECTOR_URL_BUILD: KAIRO_CLOUD_CONNECTOR_URL_LITERAL,
+      ...KAIRO_CLOUD_BUILD_DEFINES,
       ...DARK_BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.
@@ -265,9 +257,7 @@ export const electronViteConfig: UserConfig = {
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
-      KAIRO_CLOUD_CONFIGURED_BUILD: KAIRO_CLOUD_CONFIGURED_LITERAL,
-      KAIRO_CLOUD_API_URL_BUILD: KAIRO_CLOUD_API_URL_LITERAL,
-      KAIRO_CLOUD_CONNECTOR_URL_BUILD: KAIRO_CLOUD_CONNECTOR_URL_LITERAL,
+      ...KAIRO_CLOUD_BUILD_DEFINES,
       ...DARK_BUILD_DEFINES
     },
     resolve: {
