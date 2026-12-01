@@ -5,7 +5,7 @@ import {
   parseDiscoveryManifestJson,
   type SaelixConnectManifest
 } from '../saelix-connect/discovery-manifest'
-import { resolveMiotsuBrowserUrl } from './miotsu-browser-url'
+import { resolveMiotsuBrowserUrl, buildMiotsuTokenSettingsUrl } from './miotsu-browser-url'
 
 const MANIFEST_ORIGIN = 'https://miotsu.example.test'
 
@@ -135,5 +135,52 @@ describe('miotsu browser URL derivation', () => {
         serverWebUrl: 'https://attacker.example/acme/issue/MKT-42'
       }).ok
     ).toBe(false)
+  })
+})
+
+describe('miotsu token settings link', () => {
+  it('points at the token page on the manifest web origin', () => {
+    expect(
+      buildMiotsuTokenSettingsUrl({
+        webBaseUrl: 'https://miotsu.example.test',
+        webOrigin: 'https://miotsu.example.test'
+      })
+    ).toBe('https://miotsu.example.test/settings/integrations/tokens')
+  })
+
+  it('keeps a web base path prefix', () => {
+    expect(
+      buildMiotsuTokenSettingsUrl({
+        webBaseUrl: 'https://miotsu.example.test/app',
+        webOrigin: 'https://miotsu.example.test'
+      })
+    ).toBe('https://miotsu.example.test/app/settings/integrations/tokens')
+  })
+
+  it('refuses HTTP, userinfo, a query and a cross-origin base', () => {
+    expect(
+      buildMiotsuTokenSettingsUrl({
+        webBaseUrl: 'http://miotsu.example.test',
+        webOrigin: 'http://miotsu.example.test'
+      })
+    ).toBeNull()
+    expect(
+      buildMiotsuTokenSettingsUrl({
+        webBaseUrl: 'https://user:secret@miotsu.example.test',
+        webOrigin: 'https://miotsu.example.test'
+      })
+    ).toBeNull()
+    expect(
+      buildMiotsuTokenSettingsUrl({
+        webBaseUrl: 'https://miotsu.example.test/?token=secret',
+        webOrigin: 'https://miotsu.example.test'
+      })
+    ).toBeNull()
+    expect(
+      buildMiotsuTokenSettingsUrl({
+        webBaseUrl: 'https://attacker.example',
+        webOrigin: 'https://miotsu.example.test'
+      })
+    ).toBeNull()
   })
 })

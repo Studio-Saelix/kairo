@@ -7,6 +7,7 @@ import type {
   MiotsuVerifyResult
 } from '../../../shared/miotsu/miotsu-credential-types'
 import { MIOTSU_IMPLEMENTED_CAPABILITIES } from '../../../shared/miotsu/miotsu-capabilities'
+import { miotsuTokenDisplayPrefix } from '../../../shared/miotsu/miotsu-token-prefix'
 import { requestMiotsuApi } from './miotsu-api-client'
 import { toMiotsuConnectionStatus } from './miotsu-connection-records'
 import {
@@ -234,6 +235,11 @@ export async function verifyMiotsu(
       }
     }
   }
+  const verifiedAt = context.now()
+  const recordedExpiry = target.connection.expiresAt
+  // The verify read has no expiry source; a 200 disproves an expiry that already passed.
+  const expiresAt =
+    recordedExpiry !== null && Date.parse(recordedExpiry) <= verifiedAt ? null : recordedExpiry
   const updated: MiotsuStoredConnection = {
     ...target.connection,
     apiBaseUrl: refreshed.apiBaseUrl,
@@ -245,7 +251,9 @@ export async function verifyMiotsu(
     manifest: refreshed.manifest,
     scopes: access.scopes,
     level: access.level,
-    lastVerifiedAt: new Date(context.now()).toISOString()
+    tokenPrefix: target.connection.tokenPrefix ?? miotsuTokenDisplayPrefix(token),
+    expiresAt,
+    lastVerifiedAt: new Date(verifiedAt).toISOString()
   }
   try {
     await context.store.saveConnection(updated)

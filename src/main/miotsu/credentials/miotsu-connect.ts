@@ -26,6 +26,7 @@ import {
 } from './miotsu-connection-input'
 import type { MiotsuServiceContext } from './miotsu-service-context'
 import type { MiotsuVerifiedAccess } from './miotsu-verified-access'
+import { miotsuTokenDisplayPrefix } from '../../../shared/miotsu/miotsu-token-prefix'
 
 export async function connectMiotsu(
   context: MiotsuServiceContext,
@@ -169,6 +170,7 @@ export async function connectMiotsu(
     authentication.pin,
     now,
     expiresAt,
+    miotsuTokenDisplayPrefix(token),
     access,
     connection.apiOrigin === connection.manifestOrigin || args.confirmApiOrigin === true
   )
@@ -192,6 +194,7 @@ function storedConnection(
   pin: MiotsuAuthenticationPin,
   now: string,
   expiresAt: string | null,
+  tokenPrefix: string | null,
   access: MiotsuVerifiedAccess,
   confirmedApiOrigin: boolean
 ): { key: MiotsuCredentialKey; connection: MiotsuStoredConnection } {
@@ -212,6 +215,7 @@ function storedConnection(
       pinnedAddresses: connection.pinnedAddresses,
       level: access.level,
       scopes: access.scopes,
+      tokenPrefix,
       expiresAt,
       connectedAt: now,
       lastVerifiedAt: now,

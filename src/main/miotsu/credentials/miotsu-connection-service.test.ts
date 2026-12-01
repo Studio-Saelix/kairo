@@ -45,6 +45,7 @@ describe('Miotsu connection service', () => {
         account: 'work',
         level: 2,
         scopes: ['project:read'],
+        tokenPrefix: expect.stringMatching(/^sct_.{4}…$/),
         expiresAt: '2026-09-01T00:00:00.000Z',
         credentialPresent: true
       })
@@ -122,6 +123,78 @@ describe('Miotsu connection service', () => {
     const status = await service.status()
     expect(status.ok && status.connections[0].scopes).toEqual(['project:read'])
     expect(status.ok && status.connections[0].level).toBe(2)
+  })
+
+  it('refreshes the manifest identity and verification time on verify', async () => {
+    const { store } = await trackStore()
+    const first = fakeMiotsuServer({})
+    const connected = await new MiotsuConnectionService({
+      store,
+      discoveryTransport: first.transport,
+      apiTransport: first.transport,
+      now: () => Date.parse('2026-06-01T12:00:00.000Z')
+    }).connect({ baseUrl: TEST_MANIFEST_ORIGIN, token: testToken(), account: 'work' })
+    expect(connected.ok).toBe(true)
+
+    const changedManifest = manifestFromFixture()
+    const application = changedManifest.application
+    if (typeof application !== 'object' || application === null || Array.isArray(application)) {
+      throw new Error('the manifest fixture has no application object')
+    }
+    changedManifest.application = { ...application, version: '0.2.0' }
+    const changed = fakeMiotsuServer({ manifest: changedManifest })
+    const verified = await new MiotsuConnectionService({
+      store,
+      discoveryTransport: changed.transport,
+      apiTransport: changed.transport,
+      now: () => Date.parse('2026-06-02T12:00:00.000Z')
+    }).verify({ account: 'work' })
+
+    expect(verified.ok).toBe(true)
+    if (verified.ok) {
+      expect(verified.verification.status.application.version).toBe('0.2.0')
+      expect(verified.verification.status.lastVerifiedAt).toBe('2026-06-02T12:00:00.000Z')
+      expect(verified.verification.status.tokenPrefix).toMatch(/^sct_.{4}…$/)
+      expect(verified.verification.scopes).toEqual(['project:read'])
+      expect(verified.verification.level).toBe(2)
+      expect(verified.verification.capabilities.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('clears a recorded expiry that a successful verify contradicts', async () => {
+    const { store } = await trackStore()
+    const server = fakeMiotsuServer({})
+    expect(
+      (
+        await new MiotsuConnectionService({
+          store,
+          discoveryTransport: server.transport,
+          apiTransport: server.transport,
+          now: () => Date.parse('2026-06-01T12:00:00.000Z')
+        }).connect({
+          baseUrl: TEST_MANIFEST_ORIGIN,
+          token: testToken(),
+          account: 'work',
+          expiresAt: '2026-06-02T00:00:00.000Z'
+        })
+      ).ok
+    ).toBe(true)
+
+    const service = new MiotsuConnectionService({
+      store,
+      discoveryTransport: server.transport,
+      apiTransport: server.transport,
+      now: () => Date.parse('2026-07-01T12:00:00.000Z')
+    })
+    const verified = await service.verify({ account: 'work' })
+    expect(verified.ok).toBe(true)
+    if (verified.ok) {
+      expect(verified.verification.status.expiresAt).toBeNull()
+      expect(verified.verification.status.lastVerifiedAt).toBe('2026-07-01T12:00:00.000Z')
+    }
+
+    const status = await service.status()
+    expect(status.ok && status.connections[0].expiresAt).toBeNull()
   })
 
   it('isolates a second account on the same instance', async () => {

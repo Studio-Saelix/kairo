@@ -51,6 +51,7 @@ export function issueTestConnection(
     pinnedAddresses: { 'miotsu.example.test': ['93.184.216.34'] },
     level: 4,
     scopes: ['project:read', 'issue:read', 'comment:read', 'agent-context:read'],
+    tokenPrefix: null,
     expiresAt: null,
     connectedAt: '2026-12-01T00:00:00.000Z',
     lastVerifiedAt: null,

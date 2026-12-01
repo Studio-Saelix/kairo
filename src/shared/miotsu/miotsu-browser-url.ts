@@ -47,6 +47,29 @@ export function normalizeMiotsuHttpsUrl(
   return url.toString()
 }
 
+const TOKEN_SETTINGS_PATH = '/settings/integrations/tokens'
+
+/**
+ * The only external link the card opens. It is built from the manifest web base, so it cannot carry
+ * a token, and it is parsed again as HTTPS on the manifest web origin before it is returned.
+ * REQ-053 and REQ-109.
+ */
+export function buildMiotsuTokenSettingsUrl(input: {
+  webBaseUrl: string
+  webOrigin: string
+}): string | null {
+  const normalized = normalizeMiotsuHttpsUrl(input.webBaseUrl, { webOrigin: input.webOrigin })
+  if (normalized === null) {
+    return null
+  }
+  const url = new URL(normalized)
+  const basePath = url.pathname.replace(/\/+$/, '')
+  url.pathname = `${basePath}${TOKEN_SETTINGS_PATH}`
+  url.search = ''
+  url.hash = ''
+  return normalizeMiotsuHttpsUrl(url.toString(), { webOrigin: input.webOrigin })
+}
+
 export type MiotsuBrowserUrlTarget =
   | { kind: 'project'; projectKey: string; teamRef?: string }
   | { kind: 'issue'; projectKey: string; teamRef?: string; identifier: string }

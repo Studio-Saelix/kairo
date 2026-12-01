@@ -1,4 +1,5 @@
 import { rm } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it } from 'vitest'
 import { registerMiotsuHandlers } from './miotsu-ipc'
 import { MiotsuConnectionService } from '../../miotsu/credentials/miotsu-connection-service'
@@ -47,6 +48,18 @@ describe('Miotsu IPC', () => {
     expect(connected).toMatchObject({ ok: true })
     expect(status).toMatchObject({ ok: true, credentialProtection: { kind: 'os-keychain' } })
     expect(verified).toMatchObject({ ok: true })
+
+    // The renderer gets a bounded display prefix and no token or digest material.
+    const payload = JSON.stringify({ connected, status, verified })
+    const digest = createHash('sha256').update(token).digest('hex')
+    expect(payload).not.toContain(digest)
+    expect(payload).not.toMatch(/[a-f0-9]{64}/)
+    expect(payload).not.toMatch(/token(Hash|Digest)/)
+    expect(payload).not.toContain('"token":')
+    expect(connected).toMatchObject({
+      ok: true,
+      status: { tokenPrefix: `${token.slice(0, 8)}…` }
+    })
   })
 
   it('rejects a connect payload without a token', async () => {

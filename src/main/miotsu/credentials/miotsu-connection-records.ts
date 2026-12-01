@@ -2,6 +2,7 @@ import type { SaelixConnectManifest } from '../../../shared/saelix-connect/disco
 import { parseDiscoveryManifestJson } from '../../../shared/saelix-connect/discovery-manifest'
 import { parseOrigin } from '../../../shared/saelix-connect/discovery-url'
 import { isMiotsuInstallationId } from '../../../shared/miotsu/miotsu-identity'
+import { isMiotsuTokenPrefix } from '../../../shared/miotsu/miotsu-token-prefix'
 import type {
   MiotsuConnectionStatus,
   MiotsuLevel,
@@ -69,6 +70,9 @@ export function parseStoredMiotsuConnection(value: unknown): MiotsuStoredConnect
     !isPinnedAddresses(value.pinnedAddresses) ||
     !isLevel(value.level) ||
     !isStringArray(value.scopes) ||
+    (value.tokenPrefix !== undefined &&
+      value.tokenPrefix !== null &&
+      !isMiotsuTokenPrefix(value.tokenPrefix)) ||
     !isNullableString(value.expiresAt) ||
     typeof value.connectedAt !== 'string' ||
     !isNullableString(value.lastVerifiedAt)
@@ -77,6 +81,14 @@ export function parseStoredMiotsuConnection(value: unknown): MiotsuStoredConnect
   }
   const manifest = readManifest(value.manifest, value.manifestOrigin, value.loopbackHttp)
   if (manifest === null) {
+    return null
+  }
+  const manifestWebOrigin = parseOrigin(manifest.web.baseUrl)
+  if (
+    manifestWebOrigin === null ||
+    manifestWebOrigin !== value.webOrigin ||
+    value.webOrigin !== value.manifestOrigin
+  ) {
     return null
   }
   return {
@@ -93,6 +105,7 @@ export function parseStoredMiotsuConnection(value: unknown): MiotsuStoredConnect
     pinnedAddresses: value.pinnedAddresses,
     level: value.level,
     scopes: value.scopes,
+    tokenPrefix: isMiotsuTokenPrefix(value.tokenPrefix) ? value.tokenPrefix : null,
     expiresAt: value.expiresAt,
     connectedAt: value.connectedAt,
     lastVerifiedAt: value.lastVerifiedAt,
@@ -116,9 +129,11 @@ export function toMiotsuConnectionStatus(
         : { version: connection.manifest.application.version })
     },
     apiBaseUrl: connection.apiBaseUrl,
-    webOrigin: connection.webOrigin,
+    webOrigin: new URL(connection.manifest.web.baseUrl).origin,
+    webBaseUrl: connection.manifest.web.baseUrl,
     level: connection.level,
     scopes: connection.scopes,
+    tokenPrefix: connection.tokenPrefix,
     expiresAt: connection.expiresAt,
     connectedAt: connection.connectedAt,
     lastVerifiedAt: connection.lastVerifiedAt,
