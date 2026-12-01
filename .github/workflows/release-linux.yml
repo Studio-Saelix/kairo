@@ -194,7 +194,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
-      contents: read
+      # Draft releases are only visible to tokens with push access, so this read-only job needs the
+      # write scope to download assets the release job just created. It never mutates the release.
+      contents: write
 
     steps:
       - name: Checkout
