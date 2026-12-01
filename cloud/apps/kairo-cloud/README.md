@@ -97,12 +97,27 @@ docker compose run --rm migrate node dist/db/migrate.js --dry-run   # same, insi
 - A file runs inside a transaction, so it cannot use `CREATE INDEX CONCURRENTLY` or its own
   `BEGIN`/`COMMIT`.
 
+## Retention
+
+Expired authorization codes, expired refresh tokens (including their encrypted grace value),
+expired host-key nonces and `audit_events` older than 90 days are pruned by a one-shot command.
+There is no bundled scheduler; run it from the deployment's timer:
+
+```sh
+pnpm --filter @kairo-cloud/app build
+pnpm --filter @kairo-cloud/app maintenance
+# or inside Compose, against the running database:
+docker compose run --rm app node dist/cli/maintenance.js
+```
+
+It prints the number of rows removed per table.
+
 ## Health
 
 | Path       | Answers                                                                              |
 | ---------- | ------------------------------------------------------------------------------------ |
 | `/healthz` | `200 {status:'ok', version}` while the process serves requests. No database access.   |
-| `/readyz`  | `200 {status:'ready', db:'up', migrations}` when the database answers and its newest applied migration equals the newest file in the image; otherwise `503` with `db` and `reason` (`database_unavailable`, `migrations_not_applied`, `migrations_pending`, `database_ahead_of_build`). |
+| `/readyz`  | `200 {ready:true, version}` when the database answers and its newest applied migration equals the newest file in the image; otherwise `503 {ready:false, version}`. The reason and migration numbers are logged, never returned to an unauthenticated caller. |
 
 The image's `HEALTHCHECK` uses `/healthz`. A reverse proxy or orchestrator should route traffic on
 `/readyz`. Probe requests are logged at `debug`; all others at `info` with method, path (no query

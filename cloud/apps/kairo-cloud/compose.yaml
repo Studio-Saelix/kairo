@@ -23,6 +23,8 @@ x-app: &app
     # POSTGRES_PASSWORD must be URL-safe (for example: openssl rand -hex 24).
     DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
     PORT: '8080'
+    # One reverse proxy (Caddy) in front; keep 0 only when the app is directly reachable.
+    TRUSTED_PROXY_HOPS: '1'
   read_only: true
   tmpfs:
     - /tmp
