@@ -12,7 +12,7 @@ import {
 } from '../../../shared/updater/update-signature-keyring'
 import { compareVersions } from '../releases/updater-fallback'
 
-export const KAIRO_UPDATE_SIGNATURE_PREFIX = 'kairo-update-v1'
+export const KAIRO_UPDATE_SIGNATURE_PREFIX = 'kairo-update-v2'
 
 const ED25519_SIGNATURE_BYTES = 64
 const ED25519_PUBLIC_KEY_BYTES = 32
@@ -38,10 +38,24 @@ export type UpdateSignatureVerdict =
 /** The exact bytes a release signs, one line per artifact. */
 export function canonicalUpdateSignatureMessage(input: {
   kid: string
+  /** Manifest version; must match the running app's strictly-newer expectation. */
+  version: string
+  /** Artifact platform token such as `linux-x64` or `linux-arm64`. */
+  platform: string
   sha512Hex: string
   filename: string
 }): string {
-  return `${KAIRO_UPDATE_SIGNATURE_PREFIX} ${input.kid} ${input.sha512Hex} ${input.filename}`
+  // Every release reuses the same filename, so version and platform must be inside the signature
+  // or a feed attacker could replay an older signed artifact as a newer release.
+  return `${KAIRO_UPDATE_SIGNATURE_PREFIX} ${input.kid} ${input.version} ${input.platform} ${input.sha512Hex} ${input.filename}`
+}
+
+/** Platform token for the running artifact; Linux releases only ship x64 and arm64. */
+export function resolveUpdatePlatform(
+  platform: string = process.platform,
+  arch: string = process.arch
+): string {
+  return `${platform}-${arch === 'arm64' ? 'arm64' : 'x64'}`
 }
 
 export function sha512Hex(data: Uint8Array): string {
@@ -145,8 +159,11 @@ export type VerifyKairoUpdateSignatureInput = {
   artifactFilename: string
   /** Active electron-updater feed base; must be a Kairo release download URL. */
   feedUrl: string | null
+  /** Manifest version; the signed line must carry exactly this value. */
   targetVersion: string
   runningVersion: string
+  /** Artifact platform baked into the signed line; defaults to this runtime. */
+  platform?: string
   /** Explicit pinned-build jumps may intentionally downgrade from the release feed. */
   allowDowngrade?: boolean
   fetchSignature: (url: string) => Promise<string | null>
@@ -160,6 +177,11 @@ export type VerifyKairoUpdateSignatureInput = {
 export async function verifyKairoUpdateSignature(
   input: VerifyKairoUpdateSignatureInput
 ): Promise<UpdateSignatureVerdict> {
+  const platform = input.platform ?? resolveUpdatePlatform()
+  // The manifest version is signed, so a missing/blank one cannot be matched to a release line.
+  if (!input.targetVersion.trim() || !platform.trim()) {
+    return failure('version-not-newer', updaterCodedMessage(FAILURE_COPY['version-not-newer']))
+  }
   if (!input.allowDowngrade && compareVersions(input.targetVersion, input.runningVersion) <= 0) {
     return failure('version-not-newer', updaterCodedMessage(FAILURE_COPY['version-not-newer']))
   }
@@ -205,6 +227,8 @@ export async function verifyKairoUpdateSignature(
 
   const message = canonicalUpdateSignatureMessage({
     kid: envelope.kid,
+    version: input.targetVersion,
+    platform: input.platform ?? resolveUpdatePlatform(),
     sha512Hex: artifactSha512,
     filename: input.artifactFilename
   })
