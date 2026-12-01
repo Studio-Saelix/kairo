@@ -14,6 +14,8 @@ review, not an approved design.
 | `adr/` | One decision per file, with the alternatives and their cost |
 | `github-app-requirements.md` | Exact GitHub App registration sheet for the owner |
 | `discovery/` | Read-only audits (KC-A1…A5) that the architecture is built on |
+| `../deployment.md` | Deployment runbook for the ARM64 Compose stack (Caddy, Postgres, backups) |
+| `identity-manual-flow.md` | The identity endpoints exercised by hand, as the service implements them |
 
 Evidence baseline: `Studio-Saelix/kairo` `a18a39dd45d`, upstream
 `stablyai/orca` `8e3b3eb6363`, 2026-11-30.
