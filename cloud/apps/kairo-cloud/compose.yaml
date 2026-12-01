@@ -39,6 +39,10 @@ x-app-env: &app-env
   DATABASE_URL: postgres://kairo_app:${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
   PORT: '8080'
   PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in .env}
+  # Artifact pages are served from a host distinct from the identity origin. The app refuses /a/*
+  # on the identity host, so this must be set for artifact sharing to work at all.
+  KAIRO_ARTIFACTS_PUBLIC_URL: ${KAIRO_ARTIFACTS_PUBLIC_URL:?set KAIRO_ARTIFACTS_PUBLIC_URL in .env}
+  ARTIFACTS_DIR: /var/lib/kairo/artifacts
   LOG_LEVEL: ${LOG_LEVEL:-info}
   SHUTDOWN_TIMEOUT_MS: ${SHUTDOWN_TIMEOUT_MS:-75000}
   SESSION_SIGNING_KEY: ${SESSION_SIGNING_KEY:?set SESSION_SIGNING_KEY in .env}
@@ -72,6 +76,8 @@ services:
       - '443:443/udp'
     environment:
       KAIRO_CLOUD_HOST: ${KAIRO_CLOUD_HOST:?set KAIRO_CLOUD_HOST in .env}
+      # Second site block: the artifact origin. Its certificate is issued for this hostname too.
+      KAIRO_ARTIFACTS_HOST: ${KAIRO_ARTIFACTS_HOST:?set KAIRO_ARTIFACTS_HOST in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -145,6 +151,9 @@ services:
   app:
     <<: *app
     environment: *app-env
+    # Uploaded sources and rendered pages. The only writable path in an otherwise read-only app.
+    volumes:
+      - artifacts:/var/lib/kairo/artifacts
     expose:
       - '8080'
     healthcheck:
@@ -236,5 +245,7 @@ networks:
 
 volumes:
   pgdata:
+  # Artifact blobs. Not part of the database dump: a restore must also restore this volume.
+  artifacts:
   caddy_data:
   caddy_config:

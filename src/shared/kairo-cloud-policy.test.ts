@@ -12,7 +12,6 @@ import {
 } from './orca-cloud-policy'
 import { isKairoCloudSignInPage, isOrcaCloudSignInPage } from './orca-account-server-sign-in'
 import { getOrcaCloudAuthConfig } from '../main/orca-profiles/cloud-auth/profile-cloud-auth-config'
-import { allowsArtifactCloudAuthOverride } from '../main/artifacts/artifact-cloud-config'
 import { runSkillCloudOperation } from '../main/skills/cloud/skill-cloud-auth'
 import { resolvePushGatewayOrigin } from '../main/runtime/push/push-gateway-origin'
 import { installRelayHost } from '../main/runtime/mobile-cloud-relay/relay-host-install'
@@ -315,7 +314,8 @@ describe('Orca-only features stay gated when the Kairo policy is on', () => {
     expect(policy.KAIRO_CLOUD_CONFIGURED).toBe(true)
     expect(ORCA_HOSTED_CLOUD_CONFIGURED).toBe(false)
 
-    expect(allowsArtifactCloudAuthOverride({ NODE_ENV: 'development' }, false)).toBe(false)
+    // Artifact auth overrides now follow the Kairo policy, not Orca's; artifact-cloud-wire.test.ts
+    // re-imports that module under a configured build to prove it.
     await expect(
       runSkillCloudOperation({
         userDataPath: '/tmp/kairo-cloud-policy-test',

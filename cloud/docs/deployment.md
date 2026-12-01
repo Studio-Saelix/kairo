@@ -95,6 +95,11 @@ Edit `.env`. At minimum set:
 
 - `KAIRO_CLOUD_HOST` — hostname only, no scheme or path.
 - `PUBLIC_BASE_URL` — `https://` plus the same hostname.
+- `KAIRO_ARTIFACTS_HOST` — a **different** hostname for published artifact pages, with DNS pointing
+  at this VM. Caddy obtains a second certificate for it.
+- `KAIRO_ARTIFACTS_PUBLIC_URL` — `https://` plus that artifact hostname. It must differ from
+  `PUBLIC_BASE_URL`: the sign-in cookie is `Path=/`, so uploader HTML never shares its origin. The
+  app refuses `/a/*` on the identity host and `/v1/artifacts` on the artifact host.
 - `POSTGRES_PASSWORD` — `openssl rand -hex 24` for the owner role. It is URL-safe because it is
   embedded in the migrate `DATABASE_URL`.
 - `KAIRO_APP_PASSWORD` — `openssl rand -hex 24` for `kairo_app`, the restricted runtime role. The

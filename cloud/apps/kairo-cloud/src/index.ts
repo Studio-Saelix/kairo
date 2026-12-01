@@ -10,6 +10,8 @@ import { createConnectorRoutes } from './connector/connector-service.js'
 import { createDeliveryNotifier } from './connector/connector-notifier.js'
 import { runConnectorMaintenance } from './connector/connector-queue.js'
 import { runRetention } from './maintenance/retention.js'
+import { createArtifactRoutes } from './artifacts/artifact-service.js'
+import { createArtifactBlobStore, sweepArtifactBlobs } from './artifacts/artifact-blob-store.js'
 import { createGitHubWebhookRoutes } from './webhooks/github-webhook-service.js'
 import { createAppBotUserIdResolver } from './github/github-app-bot.js'
 import { createApp } from './server.js'
@@ -87,6 +89,34 @@ const connector = createConnectorRoutes({
     ? {}
     : { github: { config: config.github, publicBaseUrl: config.publicBaseUrl } })
 })
+// Artifacts are optional only in configuration terms: without a public origin there is nowhere to
+// serve uploader HTML that is not the identity origin, so the routes are not mounted at all.
+const artifactBlobs =
+  config.artifacts.publicUrl === undefined
+    ? undefined
+    : createArtifactBlobStore(config.artifacts.directory)
+const artifacts =
+  config.artifacts.publicUrl === undefined || artifactBlobs === undefined
+    ? undefined
+    : createArtifactRoutes({
+        db,
+        logger,
+        keys,
+        issuer: config.publicBaseUrl,
+        publicUrl: config.artifacts.publicUrl,
+        blobs: artifactBlobs,
+        trustedProxyHops: config.auth.trustedProxyHops
+      })
+// With two public origins configured, neither host reaches the other's surface — even when a tunnel
+// forwards every Host to this process and Caddy is not in front.
+const hosts =
+  config.artifacts.publicUrl === undefined
+    ? undefined
+    : {
+        identity: new URL(config.publicBaseUrl).host,
+        artifacts: new URL(config.artifacts.publicUrl).host,
+        trustedProxyHops: config.auth.trustedProxyHops
+      }
 const maintenance = setInterval(() => {
   void runConnectorMaintenance(db, logger).catch((error: unknown) =>
     logger.warn('connector maintenance failed', errorFields(error))
@@ -99,6 +129,11 @@ const retention = setInterval(() => {
   void runRetention(db)
     .then((counts) => logger.info('retention complete', counts))
     .catch((error: unknown) => logger.warn('retention failed', errorFields(error)))
+  if (artifactBlobs !== undefined) {
+    void sweepArtifactBlobs(db, artifactBlobs)
+      .then((counts) => logger.info('artifact sweep complete', counts))
+      .catch((error: unknown) => logger.warn('artifact sweep failed', errorFields(error)))
+  }
 }, 24 * 60 * 60_000)
 retention.unref()
 // The webhook route exists only when a secret can verify it; without one GitHub has no entry point.
@@ -121,7 +156,9 @@ const server = createAdaptorServer(
     logger,
     identity,
     connector,
-    ...(webhooks ? { webhooks } : {})
+    ...(webhooks ? { webhooks } : {}),
+    ...(artifacts ? { artifacts } : {}),
+    ...(hosts ? { hosts } : {})
   })
 )
 

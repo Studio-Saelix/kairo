@@ -38,7 +38,7 @@ function base64Key(minBytes: number) {
     )
 }
 
-const publicBaseUrl = z.string().superRefine((value, ctx) => {
+const origin = z.string().superRefine((value, ctx) => {
   let url: URL
   try {
     url = new URL(value)
@@ -86,7 +86,7 @@ const githubBaseUrl = z.string().superRefine((value, ctx) => {
 
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65_535).default(8080),
-  PUBLIC_BASE_URL: publicBaseUrl,
+  PUBLIC_BASE_URL: origin,
   DATABASE_URL: databaseUrlSchema,
   LOG_LEVEL: z.preprocess(emptyAsUndefined, z.enum(LOG_LEVELS).default('info')),
   // Above CONNECTOR_LIMITS.pollTimeoutMs (70 s): a held poll is woken on shutdown, but the hard
@@ -109,6 +109,18 @@ const EnvSchema = z.object({
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   // Later phases (identity, GitHub ingress) read these; absent is valid until then.
   TOKEN_ENCRYPTION_KEY: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
+  // Public origin for /a/{slug}. Artifact HTML/JS never shares an origin with the identity cookie.
+  // Unset disables the artifact surface entirely instead of serving pages from PUBLIC_BASE_URL.
+  KAIRO_ARTIFACTS_PUBLIC_URL: z.preprocess(emptyAsUndefined, origin.optional()),
+  // Named rw volume mounted where blobs live; the app container is otherwise read-only.
+  ARTIFACTS_DIR: z.preprocess(
+    emptyAsUndefined,
+    z
+      .string()
+      .min(1)
+      .refine((value) => value.startsWith('/'), 'must be an absolute path')
+      .default('/var/lib/kairo/artifacts')
+  ),
   GITHUB_APP_ID: z.preprocess(
     emptyAsUndefined,
     z.string().regex(/^\d+$/, 'must be numeric').optional()
@@ -165,6 +177,17 @@ const EnvSchema = z.object({
       })
     }
   }
+  // Serving artifact pages from the identity origin would put uploader JS next to the auth cookie.
+  if (
+    env.KAIRO_ARTIFACTS_PUBLIC_URL !== undefined &&
+    new URL(env.KAIRO_ARTIFACTS_PUBLIC_URL).origin === new URL(env.PUBLIC_BASE_URL).origin
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['KAIRO_ARTIFACTS_PUBLIC_URL'],
+      message: 'must differ from PUBLIC_BASE_URL'
+    })
+  }
   // An App without a usable OAuth client or key would fail on the first connect trip instead of at
   // startup, so refuse that combination now. Messages never include the value.
   if (env.GITHUB_APP_ID !== undefined) {
@@ -200,6 +223,10 @@ export type Config = Readonly<{
     previousSigningKeyNotAfter: number | undefined
   }>
   tokenEncryptionKey: string | undefined
+  artifacts: Readonly<{
+    publicUrl: string | undefined
+    directory: string
+  }>
   auth: Readonly<{
     allowedClientIds: readonly string[]
     organizationId: string
@@ -269,6 +296,13 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
           : parseInstant(e.SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER)
     }),
     tokenEncryptionKey: e.TOKEN_ENCRYPTION_KEY,
+    artifacts: Object.freeze({
+      publicUrl:
+        e.KAIRO_ARTIFACTS_PUBLIC_URL === undefined
+          ? undefined
+          : new URL(e.KAIRO_ARTIFACTS_PUBLIC_URL).origin,
+      directory: e.ARTIFACTS_DIR
+    }),
     auth: Object.freeze({
       allowedClientIds: Object.freeze(
         e.AUTH_ALLOWED_CLIENT_IDS.split(',')
@@ -307,6 +341,10 @@ export function describeConfig(config: Config): Record<string, unknown> {
     port: config.port,
     publicBaseUrl: config.publicBaseUrl,
     logLevel: config.logLevel,
+    artifacts: {
+      publicUrl: config.artifacts.publicUrl ?? null,
+      directory: config.artifacts.directory
+    },
     sessionSigningKeyId: config.session.signingKeyId,
     sessionSigningKeyPreviousId: config.session.previousSigningKeyId ?? null,
     auth: {

@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { requestId, type RequestIdVariables } from 'hono/request-id'
 import type { Queryable } from './db/pool.js'
+import { hostKey, requestHostKey } from './host-routing.js'
 import { errorFields, type Logger } from './logger.js'
 
 export type AppDeps = {
@@ -15,6 +16,11 @@ export type AppDeps = {
   connector?: Hono
   // The GitHub webhook surface is mounted when a webhook secret is configured.
   webhooks?: Hono
+  // The artifact surface (/v1/artifacts and /a/{slug}) is mounted when a public origin is set.
+  artifacts?: Hono
+  // Both public origins, when artifact pages exist. Every non-probe request must name one of them:
+  // /a/* answers only on the artifact origin and everything else only on the identity origin.
+  hosts?: Readonly<{ identity: string; artifacts: string; trustedProxyHops: number }>
 }
 
 type Readiness =
@@ -48,7 +54,10 @@ const REQUIRED_TABLES = [
   'github_installations',
   'github_pending_links',
   'github_app_settings',
-  'audit_events'
+  'audit_events',
+  'artifacts',
+  'artifact_edit_tokens',
+  'artifact_idempotency'
 ] as const
 
 async function checkReadiness(db: Queryable, expected: number, logger: Logger): Promise<Readiness> {
@@ -132,6 +141,25 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
     })
   })
 
+  // Why before every router: a tunnel forwards every Host straight to this process, so Caddy is
+  // not the separation. A third hostname or a missing Host is a miss, never an implicit identity.
+  if (deps.hosts) {
+    const identityHost = hostKey(deps.hosts.identity)
+    const artifactsHost = hostKey(deps.hosts.artifacts)
+    const hops = deps.hosts.trustedProxyHops
+    app.use('*', async (c, next) => {
+      if (PROBE_PATHS.has(c.req.path)) return next()
+      const host = requestHostKey(c, hops)
+      if (c.req.path.startsWith('/a/')) {
+        if (artifactsHost !== null && host === artifactsHost) return next()
+        c.header('Cache-Control', 'no-store')
+        return c.json({ code: 'artifact_not_found' }, 404)
+      }
+      if (identityHost !== null && host === identityHost) return next()
+      return c.json({ error: 'not_found' }, 404)
+    })
+  }
+
   app.get('/healthz', (c) => c.json({ status: 'ok' }))
 
   app.get('/readyz', async (c) => {
@@ -145,6 +173,7 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
   if (deps.identity) app.route('/', deps.identity)
   if (deps.connector) app.route('/', deps.connector)
   if (deps.webhooks) app.route('/', deps.webhooks)
+  if (deps.artifacts) app.route('/', deps.artifacts)
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404))
 

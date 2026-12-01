@@ -30,6 +30,40 @@ Every auth response is `Cache-Control: no-store`; tokens, codes, passwords and T
 never logged. Errors use the desktop's vocabulary (`invalid_token`, `machine_mismatch`,
 `invalid_refresh_token`, `host_proof_stale` + `serverTime`, and so on).
 
+## Artifacts
+
+Published documents. The API stays on the identity origin; `/a/{slug}` is only served on
+`KAIRO_ARTIFACTS_PUBLIC_URL`, a distinct host, because the sign-in cookie is `Path=/` and uploader
+HTML must never run beside it. Both directions are refused by the app itself, not only by Caddy.
+
+| Method | Path                        | Auth                                    |
+| ------ | --------------------------- | --------------------------------------- |
+| GET    | `/v1/artifacts?cursor=`     | Bearer session                          |
+| POST   | `/v1/artifacts`             | Bearer session + `Idempotency-Key`      |
+| PUT    | `/v1/artifacts/{slug}`      | Bearer session + `X-Kairo-Edit-Token`   |
+| DELETE | `/v1/artifacts/{slug}`      | Bearer session                          |
+| GET    | `/a/{slug}`                 | none (`?embed=1` accepted)              |
+
+- List pages are 50 rows, ordered `created_at DESC, id DESC`, with an opaque base64url keyset cursor
+  carrying Postgres' microsecond timestamp text so a burst of same-millisecond inserts cannot be
+  skipped.
+- Create is idempotent per `(account, Idempotency-Key)`: the same key and body return the same row
+  and the same edit token; the same key with a different body is `409 idempotency_conflict`.
+- The edit token is derived from `TOKEN_ENCRYPTION_KEY` and the artifact id, so only its SHA-256 is
+  stored and a create replay can still hand back a working token.
+- Markdown is rendered with `marked` and every page (Markdown or HTML) is passed through
+  `sanitize-html`; the server never fetches a URL while rendering.
+- `GET /a/{slug}` sends `Content-Security-Policy: sandbox allow-scripts`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: private,
+  max-age=60` and no cookie.
+- Limits: 10 MiB content / 11 MiB request, `text/html` or `text/markdown` only, 200 artifacts and
+  256 MiB per account, 60 writes and 600 reads per hour (429 with `Retry-After`), 30-day lifetime.
+  Expired links answer `410`, unknown, foreign and deleted ones `404`.
+- Blobs live in the `artifacts` volume (`ARTIFACTS_DIR`, default `/var/lib/kairo/artifacts`) as
+  `<account>/<slug>/v<N>/{source,page.html}`. Writes are temp + fsync + rename before the row
+  commits; the daily sweep removes superseded versions, deleted artifacts and crash orphans after a
+  7-day grace. Rows are soft-deleted so a slug is never reused.
+
 ## Connector (phase 3)
 
 All connector routes take `Authorization: Bearer <connector token>`, whose `(sub, mid)` scopes every
@@ -190,11 +224,12 @@ pnpm --filter @kairo-cloud/app typecheck
 
 `src/db/migrate.postgres.test.ts`, `src/db/app-role.postgres.test.ts`,
 `src/identity/identity.postgres.test.ts`, `src/connector/connector.postgres.test.ts`,
-`src/github/github-service.postgres.test.ts`, `src/webhooks/github-webhook.postgres.test.ts` and
-`src/index.shutdown.postgres.test.ts` exercise the real migrations, the restricted app role,
-identity endpoints, connector queue, GitHub links, webhook ingest and a held-poll shutdown against
-PostgreSQL when `TEST_DATABASE_URL` is set, inside throwaway schemas they drop afterwards; without
-the variable they are skipped.
+`src/github/github-service.postgres.test.ts`, `src/webhooks/github-webhook.postgres.test.ts`,
+`src/artifacts/artifacts.postgres.test.ts` and `src/index.shutdown.postgres.test.ts` exercise the
+real migrations, the restricted app role, identity endpoints, connector queue, GitHub links, webhook
+ingest, artifact upload/paging/limits and a held-poll shutdown against PostgreSQL when
+`TEST_DATABASE_URL` is set, inside throwaway schemas they drop afterwards; without the variable they
+are skipped. The artifact suite writes blobs to a `mkdtemp` directory it removes afterwards.
 
 ```sh
 TEST_DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo pnpm --filter @kairo-cloud/app test

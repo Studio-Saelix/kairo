@@ -24,12 +24,15 @@
     "@orca-cloud/connector-contract": "workspace:*",
     "hono": "^4.13.17",
     "jose": "^6.2.16",
+    "marked": "^18.3.0",
     "pg": "^8.23.1",
+    "sanitize-html": "^2.18.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
     "@types/pg": "^8.23.1",
+    "@types/sanitize-html": "^2.16.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"
