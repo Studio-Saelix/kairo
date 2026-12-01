@@ -89,7 +89,7 @@ describe.skipIf(!databaseUrl)('migrations against PostgreSQL', () => {
   it('enforces the delivery queue invariants', async () => {
     const [account] = (
       await db.query(
-        "INSERT INTO accounts (email, password_hash) VALUES ('Owner@Example.test', 'x') RETURNING id"
+        "INSERT INTO accounts (email, password_hash, totp_secret) VALUES ('Owner@Example.test', 'x', '\\x00') RETURNING id"
       )
     ).rows
     await db.query('INSERT INTO machines (account_id, machine_id) VALUES ($1, $2)', [
@@ -109,7 +109,9 @@ describe.skipIf(!databaseUrl)('migrations against PostgreSQL', () => {
       db.query("UPDATE deliveries SET state = 'done' WHERE dedupe_key = 'github:a'")
     ).rejects.toMatchObject({ code: '23514' })
     await expect(
-      db.query("INSERT INTO accounts (email, password_hash) VALUES ('owner@example.TEST', 'x')")
+      db.query(
+        "INSERT INTO accounts (email, password_hash, totp_secret) VALUES ('owner@example.TEST', 'x', '\\x00')"
+      )
     ).rejects.toMatchObject({ code: '23505' })
   })
 })

@@ -117,7 +117,7 @@ against a newer schema reports `database_ahead_of_build` on `/readyz`.
 - **One app instance per database in v1.** The service is designed and tested for a single
   instance; running more than one against the same database is unsupported until a later phase
   says otherwise.
-- Secrets come from the environment only. Provider tokens and TOTP secrets are stored encrypted
-  with `TOKEN_ENCRYPTION_KEY`, never in plaintext.
+- Secrets come from the environment only. TOTP secrets are stored encrypted with
+  `TOKEN_ENCRYPTION_KEY`; GitHub user tokens are not stored at all.
 - SIGTERM/SIGINT stop accepting connections, drain in-flight requests, close the pool, and exit;
   `SHUTDOWN_TIMEOUT_MS` (default 10 s) is the hard limit. Compose's `stop_grace_period` is longer.

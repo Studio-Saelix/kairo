@@ -12,8 +12,8 @@ CREATE TABLE accounts (
   display_name text,
   -- scrypt hash in a self-describing string (algorithm, parameters, salt, hash).
   password_hash text NOT NULL,
-  -- Encrypted with TOKEN_ENCRYPTION_KEY; never stored in plaintext. NULL means TOTP is not enrolled.
-  totp_secret bytea,
+  -- TOTP is mandatory (architecture.md §5). Encrypted with TOKEN_ENCRYPTION_KEY, never plaintext.
+  totp_secret bytea NOT NULL,
   disabled_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   last_login_at timestamptz
@@ -157,16 +157,14 @@ CREATE TABLE webhook_deliveries (
 );
 CREATE INDEX webhook_deliveries_received_idx ON webhook_deliveries (received_at);
 
--- A GitHub user identity linked to an account through the App's user authorization.
+-- A GitHub user identity linked to an account through the App's user authorization. GitHub user
+-- tokens are deliberately absent: the connect trip discards them once the id and login are known
+-- (architecture.md §8).
 CREATE TABLE github_links (
   account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
   github_user_id bigint NOT NULL,
   login text NOT NULL,
   email text,
-  -- Encrypted with TOKEN_ENCRYPTION_KEY; never stored in plaintext.
-  access_token_enc bytea,
-  refresh_token_enc bytea,
-  token_expires_at timestamptz,
   linked_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (account_id, github_user_id)
 );
