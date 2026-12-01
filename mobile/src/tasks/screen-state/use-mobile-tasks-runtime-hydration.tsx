@@ -16,9 +16,9 @@ import { MOBILE_TASKS_CAPABILITY } from './mobile-tasks-capability'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   filterAvailableTaskProviders,
-  normalizeVisibleTaskProviders,
-  resolveVisibleTaskProvider
+  normalizeVisibleTaskProviders
 } from '../../../../src/shared/work-items/task-providers'
+import { resolveMobileTaskProvider, toMobileTaskProviders } from '../mobile-task-providers'
 
 import { translate } from '../../i18n/mobile-i18n'
 import { EMPTY_GITHUB_PROJECT_SETTINGS } from '../task-list/mobile-tasks-options'
@@ -94,12 +94,16 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     const resume = hydration.ui?.taskResumeState ?? {}
     setGithubProjectHiddenFieldIdsByView(resume.githubProjectHiddenFieldIdsByView ?? {})
 
-    const preferredProviders = normalizeVisibleTaskProviders(settings.visibleTaskProviders)
+    const preferredProviders = toMobileTaskProviders(
+      normalizeVisibleTaskProviders(settings.visibleTaskProviders)
+    )
     const linearIsConnected = hydration.linearConnected
-    const availableProviders = filterAvailableTaskProviders(preferredProviders, {
-      gitlabInstalled: hydration.glabInstalled,
-      linearConnected: linearIsConnected
-    })
+    const availableProviders = toMobileTaskProviders(
+      filterAvailableTaskProviders(preferredProviders, {
+        gitlabInstalled: hydration.glabInstalled,
+        linearConnected: linearIsConnected
+      })
+    )
     const nextVisibleProviders =
       preferredProviders.includes('linear') && !availableProviders.includes('linear')
         ? [...availableProviders, 'linear' as const]
@@ -322,7 +326,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     if (visibleProviders.includes(provider)) {
       return
     }
-    setProvider(resolveVisibleTaskProvider(provider, visibleProviders))
+    setProvider(resolveMobileTaskProvider(provider, visibleProviders))
   }, [provider, visibleProviders])
 
   return {

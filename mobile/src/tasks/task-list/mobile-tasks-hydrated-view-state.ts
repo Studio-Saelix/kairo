@@ -1,8 +1,9 @@
+import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
 import {
-  isTaskProvider,
-  resolveVisibleTaskProvider,
-  type TaskProvider
-} from '../../../../src/shared/work-items/task-providers'
+  isMobileTaskProvider,
+  resolveMobileTaskProvider,
+  type MobileTaskProvider
+} from '../mobile-task-providers'
 import { normalizeJiraFilter } from '../providers/jira/mobile-jira-issue-filters'
 import type { RuntimeTaskSettings, TaskResumeState } from '../mobile-tasks-view-state-types'
 import {
@@ -14,7 +15,7 @@ import { getTaskPresetQuery } from '../../../../src/shared/work-items/task-prese
 import { scopeGitHubTaskSearch } from '../../../../src/shared/work-items/task-github-search'
 
 export type HydratedTaskViewState = {
-  provider: TaskProvider
+  provider: MobileTaskProvider
   githubPreset: ReturnType<typeof normalizeGitHubPreset>
   defaultGithubPreset: ReturnType<typeof normalizeGitHubPreset>
   githubKind: ReturnType<typeof githubKindFromQuery>
@@ -28,16 +29,16 @@ export function resolveHydratedTaskViewState(args: {
   settings: RuntimeTaskSettings
   resume: TaskResumeState
   requestedTaskSource: TaskProvider | undefined
-  visibleProviders: TaskProvider[]
+  visibleProviders: readonly MobileTaskProvider[]
 }): HydratedTaskViewState {
   const { settings, resume, requestedTaskSource, visibleProviders } = args
-  const provider =
-    requestedTaskSource && visibleProviders.includes(requestedTaskSource)
+  // A requested Miotsu source has no mobile list, so it falls back like an unavailable one.
+  const provider = resolveMobileTaskProvider(
+    requestedTaskSource && isMobileTaskProvider(requestedTaskSource)
       ? requestedTaskSource
-      : resolveVisibleTaskProvider(
-          isTaskProvider(settings.defaultTaskSource) ? settings.defaultTaskSource : undefined,
-          visibleProviders
-        )
+      : settings.defaultTaskSource,
+    visibleProviders
+  )
   // A cleared preset preserves the typed query; an absent preset uses the host default.
   const githubPreset =
     resume.githubItemsPreset === null

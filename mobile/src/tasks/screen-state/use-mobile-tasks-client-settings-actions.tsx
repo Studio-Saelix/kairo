@@ -7,7 +7,7 @@ import {
 } from '../../new-workspace/creation/setup-hook-trust'
 import type { OrcaHookTrustPrompt } from '../../components/hook-trust/OrcaHookTrustDrawer'
 import { useCallback, useLayoutEffect, useState } from 'react'
-import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
+import type { MobileTaskProvider } from '../mobile-task-providers'
 import type { GitHubPreset, TaskResumeState } from '../mobile-tasks-view-state-types'
 import type { RepoSummary } from '../mobile-tasks-provider-detail-types'
 import { taskSettingsWrite, taskUiStateWrite } from './mobile-task-runtime-operations'
@@ -151,7 +151,7 @@ export function useMobileTasksClientSettingsActions(model: ProjectRepositoryReso
   )
 
   const persistTaskSource = useCallback(
-    (nextProvider: TaskProvider) => {
+    (nextProvider: MobileTaskProvider) => {
       if (!client || !taskUiReady) {
         return
       }

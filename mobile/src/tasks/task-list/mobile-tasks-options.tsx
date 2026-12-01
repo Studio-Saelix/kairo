@@ -6,7 +6,7 @@ import {
   resolveWorkItemAutoName
 } from '../../new-workspace/source-selection/composer-linked-work-item'
 import type { GitHubProjectSettings } from '../project-board/github-project-reference'
-import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
+import type { MobileTaskProvider } from '../mobile-task-providers'
 import type { GitHubProjectSortDirection } from '../../../../src/shared/github/projects/project-types'
 import type { ProjectGroup } from '../../../../src/shared/github/projects/project-group-sort'
 import type {
@@ -30,7 +30,7 @@ import type { MobilePalette } from '../../theme/mobile-theme'
 export function taskProviderOptions(
   t: Translate,
   colors: MobilePalette
-): PickerOption<TaskProvider>[] {
+): PickerOption<MobileTaskProvider>[] {
   return [
     {
       value: 'github',

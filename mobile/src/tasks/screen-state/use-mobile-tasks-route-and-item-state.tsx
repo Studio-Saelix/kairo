@@ -17,10 +17,8 @@ import {
 import { useLocalSearchParams } from 'expo-router'
 import { useRouteHandoff as useRouter } from '../../navigation/route-handoff'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import {
-  type TaskProvider,
-  normalizeVisibleTaskProviders
-} from '../../../../src/shared/work-items/task-providers'
+import { normalizeVisibleTaskProviders } from '../../../../src/shared/work-items/task-providers'
+import { toMobileTaskProviders, type MobileTaskProvider } from '../mobile-task-providers'
 import { newTabRepoListRead } from '../../session/agent-launch/mobile-runtime-repo-operations'
 import { useHostProtocolGates } from '../../components/host-connection/host-protocol-gates-context'
 import { useTaskHostRepos } from '../repositories/use-task-host-repos'
@@ -94,9 +92,9 @@ export function useMobileTasksRouteAndItemState() {
       hostCapabilities,
       desktopRepoList: repoList
     })
-  const [provider, setProvider] = useState<TaskProvider>('github')
-  const [visibleProviders, setVisibleProviders] = useState<TaskProvider[]>(() =>
-    normalizeVisibleTaskProviders(undefined)
+  const [provider, setProvider] = useState<MobileTaskProvider>('github')
+  const [visibleProviders, setVisibleProviders] = useState<MobileTaskProvider[]>(() =>
+    toMobileTaskProviders(normalizeVisibleTaskProviders(undefined))
   )
   const [linearConnected, setLinearConnected] = useState(false)
   const [jiraConnection, setJiraConnection] = useMobileJiraConnectionState(client, connState)

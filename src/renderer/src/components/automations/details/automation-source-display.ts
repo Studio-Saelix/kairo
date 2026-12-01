@@ -75,6 +75,8 @@ function getSourceIdentityLabel(sourceContext: TaskSourceContext): string | null
         return identity.workspaceName ?? identity.workspaceId ?? null
       case 'jira':
         return identity.siteUrl ?? identity.siteId ?? null
+      case 'miotsu':
+        return identity.apiOrigin ?? identity.installationId
     }
   }
   return sourceContext.accountLabel ?? sourceContext.repoId ?? null

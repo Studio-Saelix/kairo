@@ -1,17 +1,17 @@
 import type { JiraIssueFilter } from '../../../../src/shared/jira/jira-types'
-import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
 import type { PickerOption } from '../../components/sheets/PickerModal'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { JIRA_FILTER_LABELS } from '../providers/jira/mobile-jira-issue-filters'
+import type { MobileTaskProvider } from '../mobile-task-providers'
 
-export const PROVIDER_LABELS: Record<TaskProvider, string> = {
+export const PROVIDER_LABELS: Record<MobileTaskProvider, string> = {
   github: 'GitHub',
   gitlab: 'GitLab',
   linear: 'Linear',
   jira: 'Jira'
 }
 
-export function providerEmptyLabel(t: Translate, provider: TaskProvider): string {
+export function providerEmptyLabel(t: Translate, provider: MobileTaskProvider): string {
   switch (provider) {
     case 'github':
       return t('tasks.taskViewOptions.noGitHubTasks', 'No GitHub tasks')
