@@ -1,13 +1,16 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { Hono, type Context } from 'hono'
+import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod'
 import {
+  CONNECTOR_CONTRACT_VERSION,
   CONNECTOR_LIMITS,
   ConnectorAcksRequestSchema,
   ConnectorDeliverySchema,
   ConnectorEventsRequestSchema,
   ConnectorHelloRequestSchema,
-  ConnectorPollRequestSchema
+  ConnectorPollRequestSchema,
+  ConnectorReplyRequestSchema
 } from '@orca-cloud/connector-contract'
 import type { ConnectorHelloRequest } from '@orca-cloud/connector-contract'
 import { BearerError, verifyBearer, type BearerIdentity } from '../auth/jwt.js'
@@ -18,14 +21,19 @@ import { errorFields, type Logger } from '../logger.js'
 import {
   leaseDeliveries,
   listUnsettled,
+  releaseDeliveryLeases,
   settleAcks,
+  settleUnsupportedDeliveries,
   type Ack,
   type QueuedDelivery
 } from './connector-queue.js'
 import type { DeliveryNotifier } from './connector-notifier.js'
+import { TokenBucket, type TokenBucketOptions } from './connector-throttle.js'
 
 export const CONNECTOR_V1_FEATURES = ['triggers.own'] as const
-const MAX_ACKS_PER_REQUEST = 100
+const MAX_ACKS_PER_REQUEST = 200
+const DEFAULT_HELLO_THROTTLE = { capacity: 10, refillPerMs: 1 / 1_000 } as const
+const DEFAULT_POLL_THROTTLE = { capacity: 5, refillPerMs: 1 / 1_000 } as const
 
 type ConnectorVariables = { connector: BearerIdentity & { mid: string } }
 
@@ -38,6 +46,7 @@ type ConnectorDeps = Readonly<{
   pollHoldMs?: number
   recheckMs?: number
   now?: () => number
+  throttle?: { hello?: TokenBucketOptions; poll?: TokenBucketOptions }
 }>
 
 type HostState =
@@ -144,11 +153,46 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   const maxHoldMs = CONNECTOR_LIMITS.pollTimeoutMs - 1
   const recheckMs = deps.recheckMs ?? 1_000
   const activePolls = new Set<string>()
+  const helloThrottle = new TokenBucket({ ...DEFAULT_HELLO_THROTTLE, ...deps.throttle?.hello, now })
+  const pollThrottle = new TokenBucket({ ...DEFAULT_POLL_THROTTLE, ...deps.throttle?.poll, now })
 
   const router = new Hono<{ Variables: ConnectorVariables }>()
 
   const error = (c: Context, status: number, code: string, extra?: Record<string, unknown>) =>
     c.json({ error: code, ...extra }, status as 200)
+
+  const payloadTooLarge = (c: Context): Response => error(c, 413, 'request_too_large')
+
+  // A Content-Length pre-check refuses an announced oversized body before it is read; the
+  // streaming bodyLimit covers chunked requests and a missing or bogus header.
+  const streamingLimit = bodyLimit({
+    maxSize: CONNECTOR_LIMITS.maxRequestBytes,
+    onError: payloadTooLarge
+  })
+  const limitedBody = async (c: Context, next: () => Promise<void>): Promise<Response | void> => {
+    const header = c.req.header('content-length')
+    if (header !== undefined) {
+      const length = Number(header)
+      if (!Number.isSafeInteger(length) || length < 0 || length > CONNECTOR_LIMITS.maxRequestBytes) {
+        return payloadTooLarge(c)
+      }
+    }
+    return streamingLimit(c, next)
+  }
+
+  const throttle = (
+    bucket: TokenBucket,
+    route: string
+  ): ((c: Context, next: () => Promise<void>) => Promise<Response | void>) =>
+    async (c, next) => {
+      const { sub, mid } = identity(c)
+      const retryAfterMs = bucket.take(`${sub}:${mid}`)
+      if (retryAfterMs > 0) {
+        c.header('Retry-After', String(Math.max(1, Math.ceil(retryAfterMs / 1_000))))
+        return error(c, 429, 'rate_limited', { route, retryAfterMs })
+      }
+      await next()
+    }
 
   const identity = (c: Context): { sub: string; mid: string } => {
     const { sub, mid } = c.get('connector')
@@ -195,7 +239,7 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
 
   const auditRejection = async (c: Context, next: () => Promise<void>): Promise<void> => {
     await next()
-    if (![400, 401, 403, 409, 413].includes(c.res.status)) return
+    if (![400, 401, 403, 409, 413, 429].includes(c.res.status)) return
     const { sub, mid } = identity(c)
     await safeAudit({
       accountId: sub,
@@ -207,6 +251,7 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
 
   router.use('/v1/connector/*', requireConnector)
   router.use('/v1/connector/*', auditRejection)
+  router.use('/v1/connector/*', limitedBody)
 
   const clampHold = (requested: number | undefined): number => {
     const value = requested ?? pollHoldMs
@@ -225,6 +270,7 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     hello: ConnectorHelloRequest
   ): Promise<number> =>
     await db.withTransaction(async (tx) => {
+      // One accepted hello is one revision: the insert starts at 1 and every conflict bumps once.
       const inserted = await tx.query(
         `INSERT INTO connector_hosts (account_id, machine_id, hello_rev, hello_received_at, hello)
          VALUES ($1, $2, 1, now(), $3::jsonb)
@@ -312,10 +358,13 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
       return helloRev
     })
 
-  router.put('/v1/connector/hello', async (c) => {
+  router.put('/v1/connector/hello', throttle(helloThrottle, 'hello'), async (c) => {
     const { sub, mid } = identity(c)
     const parsed = ConnectorHelloRequestSchema.safeParse(await readJson(c))
     if (!parsed.success) return error(c, 400, 'invalid_request')
+    if (parsed.data.contract !== CONNECTOR_CONTRACT_VERSION) {
+      return error(c, 426, 'client_too_old')
+    }
     if (parsed.data.botPages !== undefined) return error(c, 404, 'bot_pages_missing')
     const helloRev = await replaceHello(sub, mid, parsed.data)
     return c.json({ helloRev, features: [...CONNECTOR_V1_FEATURES] })
@@ -325,53 +374,92 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     accountId: string,
     machineId: string,
     helloRev: number,
-    holdMs: number
+    holdMs: number,
+    signal: AbortSignal
   ): Promise<
     | { kind: 'ok'; first: boolean; deliveries: unknown[] }
     | Exclude<HostState, { kind: 'ok' }>
   > => {
     const deadline = now() + holdMs
     let first = false
+    let markPoll = true
     for (;;) {
+      // A closed socket frees the machine's poll slot now, not when the hold would have ended.
+      if (signal.aborted) return { kind: 'ok', first, deliveries: [] }
       const state = await hostState(db, accountId, machineId, helloRev)
       if (state.kind !== 'ok') return state
-      const leased = await leaseDeliveries(db, { accountId, machineId, helloRev })
+      const leased = await leaseDeliveries(db, { accountId, machineId, helloRev, markPoll })
+      markPoll = false
       if (leased.kind !== 'ok') return { kind: 'missing' }
       first = first || leased.first
       if (leased.deliveries.length > 0) {
         const deliveries: unknown[] = []
+        const returned = new Set<string>()
+        const unparseable: string[] = []
         let bytes = 0
         for (const row of leased.deliveries) {
           const delivery = deliveryOf(row)
-          if (delivery === null) continue
+          if (delivery === null) {
+            unparseable.push(row.id)
+            continue
+          }
           const size = Buffer.byteLength(JSON.stringify(delivery), 'utf8')
           if (deliveries.length > 0 && bytes + size > CONNECTOR_LIMITS.maxPollDeliveryBytes) break
           deliveries.push(delivery)
+          returned.add(row.id)
           bytes += size
         }
-        return { kind: 'ok', first, deliveries }
+        const unreturned = leased.deliveries
+          .map((row) => row.id)
+          .filter((id) => !returned.has(id) && !unparseable.includes(id))
+        // A malformed row is settled so it cannot become a sticky head; what the byte cap withheld
+        // goes back to the queue now instead of waiting out its lease.
+        if (unparseable.length > 0) {
+          await settleUnsupportedDeliveries(db, {
+            accountId,
+            machineId,
+            ids: unparseable,
+            reason: 'unparseable'
+          })
+        }
+        if (unreturned.length > 0) {
+          await releaseDeliveryLeases(db, { accountId, machineId, ids: unreturned })
+        }
+        if (deliveries.length > 0) return { kind: 'ok', first, deliveries }
       }
       const remaining = deadline - now()
       if (remaining <= 0) return { kind: 'ok', first, deliveries: [] }
       const waitMs = Math.min(recheckMs, remaining)
-      if (deps.notifier) await deps.notifier.wait(`${accountId}:${machineId}`, waitMs)
-      else await delay(waitMs)
+      const work = deps.notifier
+        ? deps.notifier.wait(`${accountId}:${machineId}`, waitMs)
+        : delay(waitMs)
+      await new Promise<void>((resolve) => {
+        const finish = (): void => {
+          signal.removeEventListener('abort', finish)
+          resolve()
+        }
+        signal.addEventListener('abort', finish, { once: true })
+        void work.then(finish, finish)
+      })
     }
   }
 
-  router.post('/v1/connector/poll', async (c) => {
+  router.post('/v1/connector/poll', throttle(pollThrottle, 'poll'), async (c) => {
     const { sub, mid } = identity(c)
     const parsed = ConnectorPollRequestSchema.safeParse(await readJson(c))
     if (!parsed.success) return error(c, 400, 'invalid_request')
     const holdMs = clampHold(parsed.data.holdMs)
     const key = `${sub}:${mid}`
-    // One held poll per machine: a second returns at once rather than queueing behind the first.
+    // One held poll per machine: a second returns at once rather than queueing behind the first,
+    // after the same state and hello checks the held poll would have made.
     if (activePolls.has(key)) {
-      return c.json({ v: 1 as const, serverNow: now(), holdMs, deliveries: [] })
+      const state = await hostState(db, sub, mid, parsed.data.helloRev)
+      if (state.kind !== 'ok') return hostError(c, state)
+      return c.json({ v: 1 as const, serverNow: now(), holdMs: 0, deliveries: [] })
     }
     activePolls.add(key)
     try {
-      const result = await collectPoll(sub, mid, parsed.data.helloRev, holdMs)
+      const result = await collectPoll(sub, mid, parsed.data.helloRev, holdMs, c.req.raw.signal)
       if (result.kind !== 'ok') return hostError(c, result)
       const unsettled = result.first ? await listUnsettled(db, { accountId: sub, machineId: mid }) : []
       return c.json({
@@ -422,7 +510,10 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
 
   router.post('/v1/connector/replies', async (c) => {
     const { sub, mid } = identity(c)
-    const settlement = replySettlement(await readJson(c))
+    const parsed = ConnectorReplyRequestSchema.safeParse(await readJson(c))
+    if (!parsed.success) return error(c, 400, 'invalid_request')
+    // Keep only settlement fields: agent prose is never stored.
+    const settlement = replySettlement(parsed.data)
     if (settlement) {
       await insertAuditEvent(db, {
         accountId: sub,
@@ -431,10 +522,16 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
         detail: settlement
       })
     }
-    return c.body(null, 204)
+    return c.json({ status: 'queued' as const })
   })
 
-  router.post('/v1/connector/actions', (c) => c.json({ ok: false as const, error: 'unsupported' }))
+  router.post('/v1/connector/actions', (c) =>
+    c.json({
+      ok: false as const,
+      refusal: 'unsupported',
+      message: 'This connector service does not implement bot actions yet.'
+    })
+  )
 
   const refuse = (c: Context) => error(c, 404, 'unsupported')
   const deferConnector = (c: Context) =>
