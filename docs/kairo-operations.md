@@ -220,3 +220,5 @@ pgrep -af '/opt/Kairo/kairo --type=renderer'
 ```
 
 For an isolated acceptance profile, also confirm that `~/.config/Kairo` is not created, that `~/.config/orca` and `~/.config/orca-dev` keep their original contents, and that no updater or telemetry endpoint appears in a fresh network capture.
+
+<!-- KC-001 live delivery test 2026-12-01T19:51:37Z -->
