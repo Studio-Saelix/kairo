@@ -1,6 +1,6 @@
 import type { SaelixConnectManifest } from '../saelix-connect/discovery-manifest'
 
-const MAX_URL_LENGTH = 2000
+export const MIOTSU_URL_MAX_LENGTH = 2000
 const COMMENT_FRAGMENT = /^#comment-[A-Za-z0-9._~-]+$/
 
 export type MiotsuUrlPolicy = Readonly<{
@@ -20,7 +20,7 @@ export function normalizeMiotsuHttpsUrl(
   value: unknown,
   policy: MiotsuUrlPolicy = {}
 ): string | null {
-  if (typeof value !== 'string' || value.length === 0 || value.length > MAX_URL_LENGTH) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > MIOTSU_URL_MAX_LENGTH) {
     return null
   }
   let url: URL

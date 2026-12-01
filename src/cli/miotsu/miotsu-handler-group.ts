@@ -11,7 +11,12 @@ export const MIOTSU_HANDLER_GROUP: HandlerGroup = {
     'miotsu issue list',
     'miotsu issue search',
     'miotsu issue comments',
-    'miotsu issue context'
+    'miotsu issue context',
+    'miotsu issue create',
+    'miotsu issue comment',
+    'miotsu issue transition',
+    'miotsu issue link-pr',
+    'miotsu issue unlink-pr'
   ],
   load: async () => (await import('./miotsu.js')).MIOTSU_HANDLERS
 }

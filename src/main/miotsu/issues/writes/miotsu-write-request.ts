@@ -79,10 +79,6 @@ export async function sendMiotsuWrite(
     : { ok: false, error: response.error }
 }
 
-export function clientRequestError(message: string): MiotsuCredentialError {
-  return { code: 'invalid_request', message }
-}
-
 function invalidPrecondition(): MiotsuCredentialError {
   return {
     code: 'precondition_required',

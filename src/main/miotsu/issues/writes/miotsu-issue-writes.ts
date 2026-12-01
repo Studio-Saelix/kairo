@@ -225,7 +225,11 @@ export async function unlinkMiotsuPullRequest(
     path: `/issues/${encodeURIComponent(target.id)}/pull-requests/${encodeURIComponent(args.linkId)}`,
     method: 'DELETE'
   })
-  return response.ok ? { ok: true, value: true } : response
+  if (response.ok || response.error.status === 404) {
+    // A retried DELETE that finds the link gone has reached the requested state.
+    return { ok: true, value: true }
+  }
+  return response
 }
 
 type IssueTarget =

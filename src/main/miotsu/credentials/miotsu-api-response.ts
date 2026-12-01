@@ -35,7 +35,8 @@ export function authenticationHeader(
 export function mapStatusFailure(
   status: number,
   body: string | null,
-  token?: string
+  token?: string,
+  retryAfter?: string | null
 ): MiotsuCredentialError {
   if (status === 400) {
     const code = errorCode(body, token)
@@ -101,11 +102,13 @@ export function mapStatusFailure(
     }
   }
   if (status === 429) {
+    const retryAfterSeconds = parseRetryAfterSeconds(retryAfter)
     return {
       code: 'rate_limited',
       message: 'Miotsu rate-limited this request. Try again shortly.',
       status,
-      retryable: true
+      retryable: true,
+      ...(retryAfterSeconds === undefined ? {} : { retryAfterSeconds })
     }
   }
   if (status >= 500) {
@@ -149,6 +152,23 @@ export function mapTransportFailure(error: unknown): MiotsuCredentialError {
     message: 'Kairo could not reach the Miotsu API.',
     retryable: true
   }
+}
+
+/** `Retry-After` is either delta-seconds or an HTTP date; the typed error carries seconds. */
+function parseRetryAfterSeconds(value: string | null | undefined): number | undefined {
+  const trimmed = value?.trim() ?? ''
+  if (trimmed === '') {
+    return undefined
+  }
+  if (/^\d+$/.test(trimmed)) {
+    const seconds = Number(trimmed)
+    return Number.isSafeInteger(seconds) ? seconds : undefined
+  }
+  const date = Date.parse(trimmed)
+  if (Number.isNaN(date)) {
+    return undefined
+  }
+  return Math.max(0, Math.ceil((date - Date.now()) / 1000))
 }
 
 function errorCode(body: string | null, token?: string): string | null {

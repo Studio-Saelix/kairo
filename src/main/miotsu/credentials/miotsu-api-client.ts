@@ -112,8 +112,12 @@ export async function requestMiotsuApi(request: MiotsuApiRequest): Promise<Miots
   }
   if (response.status < 200 || response.status >= 300) {
     const body = await readBody(response, ERROR_BODY_MAX_BYTES)
+    const retryAfter = response.headers.get('retry-after')
     await cancelBody(response)
-    return { ok: false, error: mapStatusFailure(response.status, body, request.token) }
+    return {
+      ok: false,
+      error: mapStatusFailure(response.status, body, request.token, retryAfter)
+    }
   }
   if (method === 'DELETE' || response.status === 204) {
     await cancelBody(response)

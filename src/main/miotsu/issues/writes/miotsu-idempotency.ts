@@ -1,10 +1,13 @@
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomInt } from 'node:crypto'
 import type { MiotsuCredentialError } from '../../../../shared/miotsu/miotsu-credential-types'
 
 const MIN_KEY_LENGTH = 16
 const MAX_KEY_LENGTH = 255
 const PRINTABLE = /^[\x20-\x7e]+$/
 const KEY_BYTES = 24
+const BASE_DELAY_MS = 500
+const MAX_DELAY_MS = 10_000
+const MAX_RETRY_AFTER_MS = 30_000
 
 export type MiotsuWriteResult<T> =
   | { ok: true; value: T }
@@ -40,8 +43,8 @@ export type MiotsuIdempotentOptions = Readonly<{
   /** The key is generated once when omitted and reused for every attempt. */
   key?: string
   attempts?: number
-  /** Test seam: return 0 to retry immediately. */
-  wait?: (attempt: number) => Promise<void>
+  /** Test seam; production waits with bounded exponential backoff and jitter. */
+  wait?: (attempt: number, retryAfterSeconds?: number) => Promise<void>
 }>
 
 /**
@@ -61,7 +64,7 @@ export async function runMiotsuIdempotentWrite<T>(
     if (last.ok || !retryableWriteError(last.error) || attempt === attempts - 1) {
       return last
     }
-    await wait(attempt)
+    await wait(attempt, last.error.retryAfterSeconds)
   }
   return last
 }
@@ -84,6 +87,11 @@ function invalidKeyError(): MiotsuCredentialError {
   }
 }
 
-async function defaultWait(attempt: number): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 0 : 50 * 2 ** attempt))
+/** Bounded exponential backoff with jitter, and never shorter than `Retry-After`. REQ-025. */
+async function defaultWait(attempt: number, retryAfterSeconds?: number): Promise<void> {
+  const ceiling = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** attempt)
+  const jittered = Math.floor(ceiling / 2 + randomInt(0, Math.floor(ceiling / 2) + 1))
+  const retryAfterMs =
+    retryAfterSeconds === undefined ? 0 : Math.min(MAX_RETRY_AFTER_MS, retryAfterSeconds * 1000)
+  await new Promise((resolve) => setTimeout(resolve, Math.max(jittered, retryAfterMs)))
 }

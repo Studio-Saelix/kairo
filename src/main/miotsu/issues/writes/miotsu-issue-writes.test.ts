@@ -391,7 +391,7 @@ describe('Miotsu writes', () => {
 
   it('rejects a missing or malformed idempotency key before sending the request', async () => {
     const fake = fakeMiotsu()
-    for (const key of ['', 'short', 'has a newline\n']) {
+    for (const key of ['', 'short', 'abcdefghijklmnop\nqrstuvwxyz']) {
       const result = await sendMiotsuWrite(access(fake.server), {
         path: '/projects/acme.MKT/issues',
         method: 'POST',
@@ -431,6 +431,29 @@ describe('Miotsu writes', () => {
         expect(result.error.code).toBe(entry.expected)
         expect(result.error.status).toBe(entry.status)
       }
+    }
+  })
+
+  it('surfaces Retry-After on a 429 so the retry loop can wait', async () => {
+    const server = issueTestServer(
+      () =>
+        new Response(JSON.stringify({ error: { code: 'rate_limited', retryable: true } }), {
+          status: 429,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'retry-after': '2'
+          }
+        })
+    )
+    const result = await sendMiotsuWrite(access(server), {
+      path: '/issues/42/pull-requests',
+      method: 'POST',
+      body: { url: 'https://code.example.test/acme/app/pull/17' }
+    })
+    expect(result.ok).toBe(false)
+    if (!result.ok) {
+      expect(result.error.code).toBe('rate_limited')
+      expect(result.error.retryAfterSeconds).toBe(2)
     }
   })
 
@@ -493,6 +516,14 @@ describe('Miotsu writes', () => {
         expect(result.error.code).toBe('invalid_request')
       }
     }
+    const tooLong = await linkMiotsuPullRequest(access(fake.server), {
+      issue: '42',
+      url: `https://code.example.test/${'a'.repeat(2_100)}`
+    })
+    expect(tooLong.ok).toBe(false)
+    if (!tooLong.ok) {
+      expect(tooLong.error.message).toContain('2000')
+    }
     expect(fake.server.requests).toHaveLength(0)
   })
 
@@ -521,6 +552,12 @@ describe('Miotsu writes', () => {
     })
     expect(unlinked.ok).toBe(true)
     expect(fake.pullRequests).toHaveLength(0)
+
+    const alreadyGone = await unlinkMiotsuPullRequest(reader, {
+      issue: '42',
+      linkId: first.value.pullRequest.id
+    })
+    expect(alreadyGone.ok).toBe(true)
   })
 
   it('treats prompt injection in issue text and comments as data and issues no write', async () => {
@@ -560,6 +597,34 @@ describe('Miotsu idempotency helper', () => {
     expect(a).not.toBe(b)
     expect(isMiotsuIdempotencyKey(a)).toBe(true)
     expect(a.length).toBeGreaterThanOrEqual(16)
+  })
+
+  it('retries a rate-limited write only after the reported Retry-After', async () => {
+    const waits: (readonly [number, number | undefined])[] = []
+    let attempts = 0
+    const result = await runMiotsuIdempotentWrite(
+      async () => {
+        attempts += 1
+        return attempts === 1
+          ? {
+              ok: false,
+              error: {
+                code: 'rate_limited',
+                message: 'wait',
+                retryable: true,
+                retryAfterSeconds: 2
+              }
+            }
+          : { ok: true, value: 'created' }
+      },
+      {
+        wait: async (attempt, retryAfterSeconds) => {
+          waits.push([attempt, retryAfterSeconds])
+        }
+      }
+    )
+    expect(result).toEqual({ ok: true, value: 'created' })
+    expect(waits).toEqual([[0, 2]])
   })
 
   it('stops retrying a non-retryable typed error', async () => {
