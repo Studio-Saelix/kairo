@@ -26,24 +26,22 @@ The bot does **not** need the App to write: an automation run acts as the owner 
 | Content type | `application/json` | |
 | Request user authorization (OAuth) during installation | **Enabled** | Gives user access + refresh tokens |
 | Redirect URL | `https://kairo.saelix.com/oauth/github/callback` | |
-| Where can it be installed | Any account | Restrict later if desired |
+| Where can it be installed | **Only on this account** | Any-account installs would let a stranger's events match catch-all rules |
 
 ## Permissions (least privilege)
 
 | Permission | Level | Why |
 |---|---|---|
 | Repository → Metadata | Read | Mandatory for an App; gives repo id/name/owner |
-| Repository → Contents | Read | Needed to resolve PR head refs and to read changed files only if an automation asks |
 | Repository → Pull requests | Read | `pull_request`, `pull_request_review*` payloads, `owner/name#N` subjects |
 | Repository → Checks | Read | `check_run` / `check_suite` for `ci_failed` |
-| Repository → Actions | Read | `workflow_run` for `workflow_finished` |
 | Organization → Members | Read | Optional; only if org-wide "who can ask" is enabled later. Skip in v1 if the install is personal |
 
-Deliberately **not** requested: `contents: write`, `pull_requests: write`, `issues: write`, `administration`, `secrets`, `packages`, `deployments`. A v1 that needs a bot to comment as the App adds `pull_requests: write` and `issues: write` behind an explicit owner decision.
+Deliberately **not** requested: `contents: read` (automations read repos with the owner's local `gh`), `actions: read` (`workflow_run` is deferred), `contents: write`, `pull_requests: write`, `issues: write`, `administration`, `secrets`, `packages`, `deployments`. A v1 that needs a bot to comment as the App adds `pull_requests: write` and `issues: write` behind an explicit owner decision.
 
 ## Webhook events (v1 set)
 
-`pull_request`, `pull_request_review`, `pull_request_review_comment`, `check_run`, `check_suite`.
+`pull_request`, `pull_request_review`, `pull_request_review_comment`, `check_run`, `check_suite`, plus `installation` and `installation_repositories` (lifecycle only; they never start a run).
 
 Deferred: `issue_comment` (needs `issues: read`), `workflow_run`, `issues`, `release`, `deployment_status`, `security_alert`.
 
@@ -72,11 +70,18 @@ Rules the mapping must honour, all enforced by `matchesTrigger`:
 - `text` is capped at `CONNECTOR_LIMITS.maxTriggerTextLength` (4096) by the matcher; truncate before storing.
 - The bot never triggers itself: the matcher compares `actorId` to `botUserId`.
 
+## Installation binding (security-critical)
+
+- The App is registered **Only on this account**. A callback that arrives without a live owner-started trip changes nothing and is not an error worth logging with payload data.
+- Installations are read from `GET /user/installations` with the trip's user token. An `installation_id` or `setup_action` on the query string is never trusted; a forged install callback cannot bind anything.
+- `installation` and `installation_repositories` webhooks only update state for installations already bound; an unknown one is ignored (aggregate counter, no row).
+- Only the installation ids the owner's linked GitHub user can see are advertised in `GET /v1/connector/github/state`.
+
 ## Webhook handling requirements
 
 - Verify `X-Hub-Signature-256` (HMAC-SHA256 over the raw body) in constant time before parsing.
 - Reject unknown `installation.id` for the account; never trust payload-supplied repo names for routing.
-- Dedupe on `X-GitHub-Delivery` for at least 7 days; a redelivery must not create a second run (the run itself also dedupes on `event.key`).
+- Dedupe on **signed content** (`<object>.id:<action>:<head sha or review id>`) for at least 7 days; `X-GitHub-Delivery` is audit metadata only, because a captured body replayed under a fresh GUID would otherwise pass. The run also dedupes on `event.key`.
 - Bound body size (GitHub caps at 25 MB; accept ≤ 5 MB and 413 beyond), parse with a schema, drop unknown fields.
 - Queue durably before acking GitHub; 2xx only after the event is persisted.
 - Backoff and retry on downstream failure; GitHub retries deliveries on non-2xx.

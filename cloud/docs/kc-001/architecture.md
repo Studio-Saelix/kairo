@@ -107,15 +107,20 @@ Explicitly rejected: Redis, Kafka, RabbitMQ (Postgres `SKIP LOCKED` + `NOTIFY` c
 
 Single-tenant by construction; multi-account capable by schema, not by feature.
 
-- **Account** — one Studio Saelix owner initially. Fields: id, email, display name, password hash (scrypt), optional TOTP secret, disabled flag, created/last-login timestamps. Accounts are created by an operator CLI inside the container (`kairo-cloud account create`), never by a public sign-up form.
-- **Session** — OAuth2 authorization-code + PKCE, exactly the parameters the desktop sends (`client_id`, `response_type=code`, `redirect_uri`, `scope`, `nonce`, `state`, `code_challenge`, `code_challenge_method`, `local_profile_id`, `machine_label`, `machine_platform`, `sign_in_from`). One-use codes, 60 s lifetime, bound to the PKCE challenge and redirect URI.
-- **Tokens** — access token: ES256 JWT, 15 min, `aud=kairo-cloud-api`; refresh token: opaque 32-byte random, hashed (SHA-256) at rest, rotating with reuse detection (a reused refresh token revokes the session). Session response shape is fixed by the client: `{accessToken, refreshToken, expiresAt, cloud:{cloudProfileId,userId,email,displayName?,activeOrgId?,activeOrgName?,linkedAt?}, organizations[], capabilities:{flags,refreshedAt}}` (`profile-cloud-client.ts:166`).
-- **Machine** — `(account_id, machine_id)` where `machine_id` is the desktop's per-install id. Registered on first connector-token mint; carries name, platform, created/last-seen, revoked flag.
-- **Connector token** — ES256 JWT, 5 min, claims `{sub: accountId, mid: machineId, aud: 'kairo-connector', iss, iat, exp, jti}`. Minted only against a live session and a registered, non-revoked machine. The connector service verifies signature, `aud`, `exp` and that `(sub, mid)` is still registered — this is the only identity the connector routes trust.
-- **Host key proof** — optional capability. We do **not** advertise `connector.hostKey` in v1; the client then sends `{machineId}` only (`connector-token-mint.ts:209`). The Ed25519 proof context (`orca-connector-host-proof/v1`) is implemented later behind the same capability flag, without a client change.
-- **Capabilities** — `flags: {}` plus `refreshedAt` in v1. No team policy, no console origin, no `relay.use`. Rationale: every flag we set is a promise; an absent flag is the client's existing default.
+- **Account** — one Studio Saelix owner initially. Fields: id, email, display name, password hash (scrypt), **mandatory** TOTP secret, disabled flag, created/last-login timestamps. Accounts are created by an operator CLI inside the container (`kairo-cloud account create`), never by a public sign-up form.
+- **Session** — OAuth2 authorization-code + PKCE, exactly the parameters the desktop sends (`client_id`, `response_type=code`, `redirect_uri`, `scope`, `nonce`, `state`, `code_challenge`, `code_challenge_method`, `local_profile_id`, `machine_label`, `machine_platform`, `sign_in_from`). One-use codes, 60 s lifetime, bound to `client_id`, redirect URI, nonce, state and the PKCE challenge.
+- **Redirect policy** — a per-client allowlist, `http://127.0.0.1:<port>/auth/callback` only for the desktop client. Any other `redirect_uri` renders an error page, never a redirect. `local_profile_id` and `machine_label` are display-only, escaped untrusted text.
+- **Approval** — every authorize requires an interactive step that shows the machine label and a short user code; a browser cookie alone never completes a flow (RFC 8252 §8.5). Sign-in itself requires password + TOTP.
+- **Tokens** — access token: ES256 JWT, 15 min, `aud=kairo-cloud-api`, `iss` checked, algorithm pinned; refresh token: opaque 32-byte random, hashed (SHA-256) at rest, rotating. **Reuse within 60 s returns the same successor** (the client retries an ambiguous failure); any other reuse revokes the session family. Session response shape is fixed by the client (`profile-cloud-client.ts:166`).
+- **Revocation** — disabling an account, signing out or unlinking revokes its session families and machines. Connector requests join `accounts.disabled_at` and `machines.revoked_at`; a held poll re-checks before handing out a delivery, so revocation outlives neither the hold nor the token window silently.
+- **Machine** — `(account_id, machine_id)` where `machine_id` is the desktop's per-install id. Registered at first connector-token mint; carries name, platform, created/last-seen, revoked flag.
+- **Host key proof (mandatory in v1)** — capabilities advertise `connector.hostKey`, so the client signs an Ed25519 proof over `orca-connector-host-proof/v1\nuserId\nmachineId\npublicKey\nsignedAt\nnonce\nmint|reset` (`connector-host-key.ts:121`). The mint verifies the signature, a ±120 s window (answering `host_proof_stale` with `serverTime` so the client learns the offset), a single-use nonce store of at least that window, and a first-use (TOFU) binding of public key → `(account, machine)`. A different key is `host_key_mismatch`; per-account key count is capped (`host_key_limit`); `reset` is accepted only within a short window after a fresh sign-in, else `recent_sign_in_required`. This costs no client change and removes the "any session holder can be any machine" hole.
+- **Connector token** — ES256 JWT, 5 min, claims `{sub: accountId, mid: machineId, aud: 'kairo-connector', purpose: 'connector', iss, iat, exp, jti}`. Minted only against a live session, a registered machine and a verified host proof. The connector service verifies signature, `iss`, `aud`, `purpose`, `exp` and current machine state — this is the only identity the connector routes trust.
+- **Capabilities** — `flags: { 'connector.hostKey': true }` plus `refreshedAt`. No team policy, no console origin, no `relay.use`. Every flag we set is a promise; an absent flag is the client's existing default.
+- **Concurrency limits** — scrypt runs under a small global semaphore (a 32 MiB hash per attempt is a memory-exhaustion lever on a 4 GB host), plus per-account and per-IP backoff.
+- **Server sign-in** — the device-code surface (`/v1/desktop/auth/clients/orca-server`, `/v1/server-sign-in/requests*`) is **not** built in v1 and answers 404. It is the strongest phishing path and would need its own design before existing.
 
-Authorization: every connector request is scoped by the token's `(sub, mid)`. There is no route that takes a machine id from the body. GitHub links are account-scoped; installations are account-scoped and filtered by `bot.sharedAppWorkspaces` sent in the hello.
+Authorization: every connector request is scoped by the token's `(sub, mid)`. There is no route that takes a machine id from the body. GitHub links are account-scoped; installations are account-scoped and filtered by `bot.sharedAppWorkspaces` sent in the hello — the hello may narrow access, never extend it.
 
 Why not an off-the-shelf IdP (Zitadel/Keycloak/Authentik/Ory): the desktop expects Orca-specific endpoints, an Orca-shaped session object, a connector-token mint with `(sub, mid)` semantics, and capability flags. An external IdP would still need a bespoke adapter service in front — that adapter is 80% of the work and adds an operational dependency, a second database, and a second upgrade path. We do use standard primitives (OAuth2 code+PKCE, JWT/JWKS, scrypt, TOTP), so replacing the auth module with an OIDC provider later stays possible behind the same endpoints. This is recorded as ADR-0004 and is a decision the owner may overrule at the gate.
 
@@ -130,8 +135,8 @@ All routes take `Authorization: Bearer <connector token>`. Errors are `{error, r
 | `PUT /v1/connector/hello` | Replace the host's bot and rule snapshot atomically; allocate a new monotonically increasing `helloRev`; return `{helloRev, features:[...]}`. Unknown rule fields are dropped, never the hello. |
 | `POST /v1/connector/poll` | Long poll (hold ≤ 50 s). Return queued deliveries for `(sub, mid)`, at most 20 and ≤ 8 MiB; `unsettled` only in the first poll after a hello; `serverNow`; `holdMs`. |
 | `POST /v1/connector/acks` | `received` stops the 30 s lease; `done` settles (first `done` wins) and releases the conversation's next delivery. |
-| `POST /v1/connector/events` | Accept batches, persist `snapshot` high-water mark, return 204. Nothing downstream in v1. |
-| `POST /v1/connector/replies` | Accept and persist; return 204. Results still reach the user through the bot's local chat. |
+| `POST /v1/connector/events` | Accept batches, keep only the `snapshot` high-water mark per `helloRev`, return 204. Event bodies are not retained. |
+| `POST /v1/connector/replies` | Accept and keep only settlement fields (delivery id, outcome, counts). Agent prose is **not** stored: it can contain code or secrets, and "source code never leaves the host" must stay true. |
 | `POST /v1/connector/actions` | Return `{ok:false,error:'unsupported'}` for v1 verbs we do not implement, so a bot degrades instead of hanging. |
 | `GET /v1/connector/github/state` | `{installUrl, account, installations[], defaultBotId}` from stored links. |
 | `POST /v1/connector/github/connect` | Create a one-use trip, return `{authorizeUrl}` pointing at our OAuth start. |
@@ -151,8 +156,9 @@ One table, `deliveries`, with the contract's semantics encoded as constraints ra
 - `(account_id, machine_id, conversation_key, seq)` unique; per-conversation FIFO by `seq`.
 - State machine `queued → received → done | expired`; a row is eligible when `lease_until IS NULL OR lease_until < now()`.
 - 30 s lease on handout (`leaseMs`), 30 s grace after `expiresAt` (`leasedExpiryGraceMs`), trigger TTL `min(graceMinutes, 24 h)`.
-- Idempotency: unique `(machine_id, dedupe_key)` where `dedupe_key = source:event.key`. A webhook redelivery cannot create a second run.
-- Poll uses `FOR UPDATE SKIP LOCKED` for handoff and `LISTEN/NOTIFY` (`kairo_delivery`) to wake a held poll instead of a busy loop; the hold also re-checks at 1 s.
+- Idempotency: unique `(machine_id, dedupe_key)` where `dedupe_key` derives from **signed** source content, never from a request header. A webhook redelivery, or a captured body replayed with a fresh delivery id, cannot create a second run.
+- A `PUT hello` that removes a rule expires that rule's queued deliveries in the same transaction, so a deleted automation cannot be woken by a stale match.
+- Poll uses `FOR UPDATE SKIP LOCKED` for handoff and `LISTEN/NOTIFY` (`kairo_delivery`) to wake a held poll instead of a busy loop; the hold also re-checks at 1 s for revocation and new work. Held polls per machine are capped (one), and a shared listener connection is used rather than one per waiting request.
 - Ack of `done` releases the conversation's next row in the same transaction.
 
 Ordering guarantee stated precisely: **per conversation, at most one unsettled delivery**, same as the client assumes (`connector-delivery-acks.ts:47-56`). No global ordering, no cross-conversation fairness promise beyond FIFO by `created_at`.
@@ -163,21 +169,24 @@ Failure behaviour: a delivery that is never `done` is re-leased (triggers are `d
 
 ## 8. GitHub integration
 
-**Identity and permissions.** A Studio Saelix-owned GitHub App with user authorization enabled; least-privilege permissions and the exact registration sheet are in `cloud/docs/kc-001/github-app-requirements.md`. The bot does not post as the App in v1 — automation runs use the owner's local `gh`, exactly as today. Write permissions are therefore not requested.
+**Identity, installation scope and permissions.** A Studio Saelix-owned GitHub App, **installed only on the owner's account** ("Only on this account" at registration), with user authorization enabled. Permissions are the minimum the v1 mapping needs: metadata read, pull requests read, checks read. `contents: read` and `actions: read` are **not** requested — automations read repositories with the owner's local `gh`, and `workflow_run` is deferred. The bot never posts as the App in v1, so no write permission is requested. Exact sheet: `cloud/docs/kc-001/github-app-requirements.md`.
 
-**Connect trip.** `POST /github/connect` mints a trip id bound to `(sub, mid)`, with a 10-minute TTL, and returns our `/oauth/github/start?trip=…`. The browser goes to GitHub (App user authorization), returns to `/oauth/github/callback`, where we exchange the code, read `/user`, upsert `github_links`, record installation access, and redirect to the desktop's loopback `http://127.0.0.1:<port>/connector/done?r=<code>&n=<nonce>`. The redeem route verifies the one-use code and nonce and returns `{identity:{userId,name,handle,email?}, install}`.
+**Installation binding.** An installation belongs to the account only because an owner-started trip proved it: `/oauth/github/callback` is a no-op for a stranger, and the installation list is read from `GET /user/installations` with that trip's user token. `installation_id` or `setup_action` arriving on the query string is never trusted. `installation` and `installation_repositories` webhooks update suspended/removed state for known installations only.
+
+**Connect trip.** `POST /github/connect` mints a one-use trip bound to `(sub, mid)`, TTL 10 minutes, and returns our `/oauth/github/start?trip=…`. The start URL carries an OAuth `state` and PKCE challenge and is cookie-bound, so a pasted or historical URL cannot attach someone else's GitHub identity. The browser goes to GitHub, returns to `/oauth/github/callback`, where the code is exchanged **at redeem, not before**; only then is `github_links` written, the user's identity read, installations confirmed, and the stored user/refresh tokens discarded (the numeric id, login and installation ids are what the service keeps). The callback redirects to the desktop's loopback `http://127.0.0.1:<port>/connector/done?r=<code>&n=<nonce>`; the redeem route verifies the one-use code and nonce and returns `{identity, install}`.
 
 **Webhook ingest.** `POST /webhooks/github`:
 1. Read the raw body; verify `X-Hub-Signature-256` (HMAC-SHA256, constant-time) before parsing. Reject over 5 MB.
-2. Dedupe on `X-GitHub-Delivery` for 7 days; a duplicate returns 204 and does nothing.
-3. Resolve `installation.id` → account; drop unknown or suspended installations.
+2. Reject an unknown or suspended installation **before any write**; rejection counters are aggregate only.
+3. Compute the idempotency key from **signed content** (`<object>.id:<action>:<head sha or review id>`), not from the unsigned `X-GitHub-Delivery` header, so a captured body replayed under a fresh GUID cannot create a second run. The header is kept for audit only.
 4. Normalize to `ConnectorSourceEvent` per the mapping table in `github-app-requirements.md` (`pr_opened`, `pr_pushed`, `pr_merged`, `pr_closed`, `pr_ready`, `review`, `review_comment`, `ci_failed`, `labeled`).
-5. Match against the account's stored rules with the shared `matchesTrigger`, including `TriggerBot{botUserId, ownerUserId}` from the account's GitHub link.
-6. Enqueue one `trigger` delivery per matched rule for the host that listed it, with `expiresAt = now + min(graceMinutes, 24h)`.
+5. Apply the actor filter: drop an event whose actor is neither the owner nor a member listed for that installation in the bot's `sharedAppWorkspaces`, unless the rule names `from` explicitly. Catch-all rules must not let a stranger start an owner-authority run.
+6. Match against the account's stored rules with the shared `matchesTrigger`, including `TriggerBot{botUserId, ownerUserId}` from the account's GitHub link.
+7. Enqueue one `trigger` delivery per matched rule for the host that listed it, with `expiresAt = now + min(graceMinutes, 24h)`.
 
 Ordering: persist, then answer 2xx. If enqueue fails, answer 503 so GitHub retries.
 
-**Acceptance scenario.** PR opened → `pr_opened` → rule `{source:'github', event:'pr_opened', in:['github:<inst>:<repoId>'], fromOwner:true}` → delivery to the host → existing automation → existing bot → local agent → result in the bot's chat. Duplicate protection exists at three layers: GitHub delivery id, `(machine, dedupe_key)`, and the client's `event.key` run ledger.
+**Acceptance scenario.** PR opened → `pr_opened` → rule `{source:'github', event:'pr_opened', in:['github:<inst>:<repoId>'], fromOwner:true}` → delivery to the host → existing automation → existing bot → local agent → result in the bot's chat. Duplicate protection: signed-content key with a unique index, then the client's own `event.key` run ledger. A compromised service can still inject a delivery for a stored rule id — that is an accepted residual risk, not a guarantee.
 
 ---
 
@@ -187,17 +196,19 @@ Trust boundaries: browser ↔ auth; desktop ↔ connector (TLS + bearer JWT); Gi
 
 Controls required in v1:
 
-- **Tokens**: ES256, short-lived, `aud`-checked, `jti` for revocation, key rotation with a JWKS `kid` overlap window.
-- **Session storage**: refresh tokens hashed; access tokens never logged; `Authorization` headers redacted in request logs.
-- **Webhook**: HMAC verify, replay dedupe window, size cap, JSON schema parse, unknown installation rejected; no user-controlled URL is fetched (no SSRF surface in v1).
-- **Isolation**: every query keyed by `(account_id, machine_id)` from the token; integration tests must prove host A cannot poll host B's deliveries and cannot ack them.
-- **Rate limits**: per-token on poll/mint, per-IP on auth endpoints, max body sizes; `Retry-After` honoured.
-- **Prompt-injection exposure**: event text is attacker-controlled by definition. The service truncates to 4096 chars, strips control/bidi characters from `text`, `actor`, `place`, `url`, and never merges provider text into system instructions. The client already fences it; we do not rely on the fence alone.
-- **Audit**: append-only `audit_events` for sign-in, token mint, link/unlink, hello, delivery outcome, webhook reject; readable by the owner, retained 90 days.
-- **Secrets**: env/`docker secret` only; no secret in the repo, in logs, or in the database in plaintext (provider tokens encrypted with a key from env).
+- **Tokens**: ES256, short-lived, `iss`/`aud`/`purpose` checked, algorithm pinned, `jti` for revocation, key rotation with an overlapping JWKS `kid` and an explicit `not-after` for retired keys (a revoked key is never served again, even from a stale cache).
+- **Revocation**: account disable, sign-out and unlink revoke session families and machines; connector requests join account and machine state; a held poll re-checks before handing out work.
+- **Session storage**: refresh tokens hashed; access tokens never logged; request bodies never logged (they carry refresh and claim tokens); `Authorization` headers redacted.
+- **Webhook**: HMAC verify before parse, signed-content dedupe, size cap, schema parse, unknown installation rejected before any write; no user-controlled URL is fetched (no SSRF surface in v1).
+- **Isolation**: every query keyed by `(account_id, machine_id)` from the token, with a TOFU host-key binding so a token cannot be minted for someone else's machine. Integration tests must prove host A cannot poll, ack or re-hello host B.
+- **Rate limits and quotas**: per-token poll/mint, per-IP and per-account auth backoff, a global scrypt semaphore, machines per account, queued deliveries per machine and total storage caps; `Retry-After` honoured.
+- **Prompt-injection exposure**: event text is attacker-controlled by definition. The service truncates to the contract's 4096 chars, strips control/bidi characters from `text`, `actor`, `place`, `url`, and restricts `url` to `https://github.com/`. The client fences it; the fence is a mitigation, not a boundary.
+- **Audit**: append-only `audit_events` (runtime role has `INSERT` only) for sign-in, token mint, link/unlink, hello, delivery outcome and webhook reject; readable by the owner, retained 90 days.
+- **Secrets**: env/`docker secret` only; no secret in the repo, in logs, or in the database in plaintext. GitHub user tokens are not retained at all; the age key for backups is kept off the VM, with a stated retention.
+- **Database roles**: the app runs without DDL; migrations run as a separate one-shot role.
 - **Failure closed**: no route works without a valid token except `/healthz`, `/readyz`, `/.well-known/jwks.json`, the OAuth endpoints and the webhook (which verifies HMAC).
 
-Residual risks accepted for v1 and documented: no per-delivery signature beyond TLS (contract has none); owner-authority automation runs on untrusted PR text (existing Kairo behaviour, mitigated by fence + permission mode); single-account tenancy means a compromise is total.
+Residual risks accepted for v1 and documented: deliveries are unsigned, so a compromised service can inject a `trigger` for a stored rule and the owner's host will act with the owner's `gh` authority; the host trusts the cloud's `fromOwner`; owner-authority automation runs on untrusted PR text (mitigated by fence and permission mode, not prevented); single-account tenancy means a compromise is total.
 
 ---
 
@@ -214,7 +225,9 @@ backup        cron sidecar                  pg_dump → age-encrypted → off-ho
 
 Minimum resources: 2 vCPU / 4 GB RAM / 40 GB disk for the service + Postgres; the app itself idles under 150 MB. ARM64 verification is a build-time gate (`docker buildx build --platform linux/arm64` plus a smoke run), not an assumption.
 
-Operational requirements: `/healthz` (process), `/readyz` (DB + migration version), structured JSON logs with request ids, graceful shutdown draining in-flight polls, migrations as an explicit one-shot command (`kairo-cloud migrate`) that the Compose start depends on, backup/restore rehearsal, upgrade = pull image + migrate + restart with the previous image kept for rollback.
+Operational requirements: `/healthz` (process), `/readyz` (DB + migration version), structured JSON logs with request ids and no bodies, graceful shutdown draining in-flight polls, migrations as an explicit one-shot command (`kairo-cloud migrate`) that the Compose start depends on, backup/restore rehearsal, upgrade = pull image + migrate + restart with the previous image kept for rollback.
+
+Reverse proxy: Caddy terminates TLS with one explicit trusted hop, and the app reads client IPs only from that hop's `X-Forwarded-For` entry (`TRUSTED_PROXY_HOPS=1`), never from the last value in the header. Caddy access logs hold trip ids, OAuth codes and IPs, so they get a short retention (14 days) and are excluded from backups.
 
 Ingress: HTTPS only, one hostname (`kairo.saelix.com` provisional), HSTS, no directory listing, webhook path rate-limited but not authenticated by cookie. No public exposure until the owner authorizes it.
 
@@ -272,7 +285,7 @@ Exit path (recorded, not executed): when the service stabilises or a second cons
 
 1. **Repo placement**: approve development in `cloud/apps/kairo-cloud` for v1, with `Studio-Saelix/kairo-cloud` deferred (recommended), or require the separate repo now.
 2. **Identity**: approve the bespoke OAuth2 service (recommended for contract fit) or mandate an external IdP behind an adapter.
-3. **GitHub App**: org vs personal ownership; approve the provisional webhook/redirect host before registration; confirm no write permissions in v1.
+3. **GitHub App**: org-owned under Studio-Saelix (recommended, so an owner departure does not take the integration with it) or personal; registration restricted to *Only on this account*; approve the provisional webhook/redirect host before registration; confirm no write and no `contents`/`actions` permissions in v1.
 4. **Repo visibility / hosting**: where the service's releases and deployment manifests live; who may read them.
 5. **First live deployment**: OCI host, DNS change and public exposure are separate approvals.
 

@@ -16,7 +16,9 @@ The directive also says: evaluate existing open-source identity infrastructure, 
 
 ## Decision
 
-Implement these endpoints ourselves using standard primitives: OAuth2 authorization code + PKCE, ES256 JWTs with a JWKS, opaque rotating refresh tokens (hashed at rest), scrypt password hashing, optional TOTP. No custom cryptography, no custom token format.
+Implement these endpoints ourselves using standard primitives: OAuth2 authorization code + PKCE, ES256 JWTs with a JWKS, opaque rotating refresh tokens (hashed at rest), scrypt password hashing, and **mandatory TOTP**. No custom cryptography, no custom token format.
+
+Two properties are part of the decision because the security review showed the design was unsafe without them: every authorize requires an interactive approval step (a cookie alone never completes a flow), and the connector-token mint verifies the client's Ed25519 host proof so a machine id is not a bearer value.
 
 ## Options considered
 

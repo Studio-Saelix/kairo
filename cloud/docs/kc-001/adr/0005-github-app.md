@@ -10,12 +10,15 @@ GitHub is the first production connector. Two things are needed from GitHub: rep
 
 Create one GitHub App with:
 
-- permissions: metadata read, contents read, pull requests read, checks read, actions read;
-- webhook events: `pull_request`, `pull_request_review`, `pull_request_review_comment`, `check_run`, `check_suite`;
-- user authorization enabled (needed for identity and for `fromOwner`);
-- no write permissions in v1.
+- permissions: metadata read, pull requests read, checks read;
+- webhook events: `pull_request`, `pull_request_review`, `pull_request_review_comment`, `check_run`, `check_suite`, plus `installation` and `installation_repositories` for lifecycle state;
+- installed only on the owner's account ("Only on this account");
+- user authorization enabled (needed to prove identity and to list installations during a trip);
+- no write permissions, and no `contents`/`actions` read, in v1.
 
 Bots continue to act as the owner locally. The App is an event and identity source, not an actor.
+
+Installations are bound to the account only through an owner-started trip: the callback confirms `GET /user/installations` with that trip's user token, and never trusts an `installation_id` from the query string. Stored GitHub user tokens are discarded once the numeric id, login and installation ids are recorded.
 
 ## Consequences
 
