@@ -75,7 +75,11 @@ const connector = createConnectorRoutes({
   logger,
   keys,
   issuer: config.publicBaseUrl,
-  notifier
+  notifier,
+  // GitHub routes exist only once an App is configured; until then they stay unsupported.
+  ...(config.github.appId === undefined
+    ? {}
+    : { github: { config: config.github, publicBaseUrl: config.publicBaseUrl } })
 })
 const maintenance = setInterval(() => {
   void runConnectorMaintenance(db, logger).catch((error: unknown) =>

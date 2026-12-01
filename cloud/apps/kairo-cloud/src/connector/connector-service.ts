@@ -15,7 +15,10 @@ import {
 import type { ConnectorHelloRequest } from '@orca-cloud/connector-contract'
 import { BearerError, verifyBearer, type BearerIdentity } from '../auth/jwt.js'
 import type { SigningKeys } from '../auth/signing-keys.js'
+import type { Config } from '../config.js'
 import type { Database } from '../db/pool.js'
+import { createGitHubHandlers } from '../github/github-service.js'
+import type { GitHubApi } from '../github/github-api.js'
 import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
 import {
@@ -47,6 +50,14 @@ type ConnectorDeps = Readonly<{
   recheckMs?: number
   now?: () => number
   throttle?: { hello?: TokenBucketOptions; poll?: TokenBucketOptions }
+  // Absent when the deployment has no GitHub App; the routes then keep answering as unsupported.
+  github?: Readonly<{
+    config: Config['github']
+    publicBaseUrl: string
+    api?: GitHubApi
+    fetch?: typeof fetch
+    now?: () => number
+  }>
 }>
 
 type HostState =
@@ -537,10 +548,37 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   const deferConnector = (c: Context) =>
     c.req.method === 'PUT' || c.req.method === 'DELETE' ? c.body(null, 204) : refuse(c)
 
+  const github = deps.github
+    ? createGitHubHandlers({
+        db,
+        logger,
+        config: deps.github.config,
+        publicBaseUrl: deps.github.publicBaseUrl,
+        ...(deps.github.api ? { api: deps.github.api } : {}),
+        ...(deps.github.fetch ? { fetch: deps.github.fetch } : {}),
+        ...(deps.github.now ? { now: deps.github.now } : {})
+      })
+    : null
+
+  if (github) {
+    router.post('/v1/connector/github/connect', github.connect)
+    router.post('/v1/connector/github/connect/redeem', github.redeem)
+    router.get('/v1/connector/github/state', github.state)
+    router.delete('/v1/connector/github/link', github.unlink)
+    router.put('/v1/connector/github/default-bot', github.defaultBot)
+    router.get('/v1/connector/github/users', github.users)
+    // Browser-bound: no bearer, the trip and its state cookie are the authority.
+    router.get('/oauth/github/start', github.start)
+    router.get('/oauth/github/callback', github.callback)
+  }
+
   // bot-pages is deliberately absent: a 404 keeps the client from staging a partial inventory.
   router.all('/v1/connector/bot-pages', refuse)
   router.get('/v1/connector/wake', refuse)
-  for (const prefix of ['github', 'slack', 'linear', 'links', 'access-requests', 'bots']) {
+  const deferred = github
+    ? ['slack', 'linear', 'links', 'access-requests', 'bots']
+    : ['github', 'slack', 'linear', 'links', 'access-requests', 'bots']
+  for (const prefix of deferred) {
     router.all(`/v1/connector/${prefix}`, deferConnector)
     router.all(`/v1/connector/${prefix}/*`, deferConnector)
   }
