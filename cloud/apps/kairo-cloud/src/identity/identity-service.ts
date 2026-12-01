@@ -37,6 +37,7 @@ import {
   consumeAuthCode,
   consumeHostProofNonce,
   countLiveHostKeys,
+  countLiveMachines,
   createSessionFamily,
   findAccountByEmail,
   findAccountById,
@@ -69,6 +70,7 @@ export const REFRESH_REUSE_GRACE_MS = 60_000
 export const HOST_PROOF_NONCE_TTL_SECONDS = 15 * 60
 export const HOST_KEY_RESET_WINDOW_MS = 10 * 60_000
 export const MAX_HOST_KEYS_PER_ACCOUNT = 20
+export const MAX_MACHINES_PER_ACCOUNT = 20
 const SIGN_IN_PAGE_TTL_MS = 10 * 60_000
 
 const CONTROL = /[\u0000-\u001f\u007f]/
@@ -83,6 +85,7 @@ export type IdentityDeps = Readonly<{
   encryptionKey: Buffer
   now?: () => number
   maxHostKeysPerAccount?: number
+  maxMachinesPerAccount?: number
   backoff?: FailureBackoff
 }>
 
@@ -161,6 +164,7 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     new FailureBackoff({ threshold: 5, baseDelayMs: 30_000, maxDelayMs: 15 * 60_000, now })
   const scryptSemaphore = new Semaphore(2)
   const maxHostKeys = deps.maxHostKeysPerAccount ?? MAX_HOST_KEYS_PER_ACCOUNT
+  const maxMachines = deps.maxMachinesPerAccount ?? MAX_MACHINES_PER_ACCOUNT
   let dummyHash: Promise<string> | null = null
 
   const router = new Hono()
@@ -709,7 +713,12 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     const outcome = await db.withTransaction(async (tx) => {
       let machine = await lockMachine(tx, account.id, machineId)
       if (machine?.revokedAt) return 'machine_mismatch' as const
-      if (!machine) machine = await insertMachine(tx, account.id, machineId, {})
+      if (!machine) {
+        if ((await countLiveMachines(tx, account.id)) >= maxMachines) {
+          return 'machine_limit' as const
+        }
+        machine = await insertMachine(tx, account.id, machineId, {})
+      }
 
       const boundKeys = await liveHostKeys(tx, account.id, machineId)
       if (proof.reset === true) {

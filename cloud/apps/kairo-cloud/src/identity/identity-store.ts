@@ -384,6 +384,14 @@ export async function lockMachine(
   }
 }
 
+export async function countLiveMachines(tx: Queryable, accountId: string): Promise<number> {
+  const result = await tx.query(
+    'SELECT count(*)::int AS count FROM machines WHERE account_id = $1 AND revoked_at IS NULL',
+    [accountId]
+  )
+  return Number(result.rows[0]?.count ?? 0)
+}
+
 export async function insertMachine(
   tx: Queryable,
   accountId: string,
