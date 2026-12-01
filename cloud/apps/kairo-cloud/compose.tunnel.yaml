@@ -1,0 +1,41 @@
+# Cloudflare Tunnel edge for the same stack. Use this *instead of* the bundled Caddy when the node
+# must not listen on 80/443 at all (no public ports, no certificates on the host).
+#
+#   TUNNEL_TOKEN=... docker compose -f compose.yaml -f compose.tunnel.yaml up -d
+#
+# The tunnel terminates TLS at Cloudflare's edge and forwards plain HTTP to `app:8080` over the
+# outbound connection, so `app` stays internal and the host publishes nothing. `TRUSTED_PROXY_HOPS=1`
+# in the base file stays correct: cloudflared appends the caller's address to `X-Forwarded-For`, which
+# is the single hop this service trusts.
+#
+# Trade-off to accept knowingly: Cloudflare is the TLS endpoint, so it sees request bodies in clear
+# (sign-in credentials, connector tokens, webhook payloads). That is true of any Cloudflare-proxied
+# deployment, not only a tunnel.
+
+services:
+  # The base stack publishes 80/443 through Caddy. With a tunnel, Caddy must not run: this profile is
+  # never enabled, so `docker compose up` starts every service except this one.
+  caddy:
+    profiles: ['caddy-disabled-by-tunnel']
+
+  cloudflared:
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    restart: unless-stopped
+    command: ['tunnel', '--no-autoupdate', 'run']
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN to the tunnel credential from Cloudflare}
+      TUNNEL_LOGLEVEL: ${TUNNEL_LOGLEVEL:-warn}
+    depends_on:
+      app:
+        condition: service_healthy
+    # Same public-facing network as the app; the DB network stays unreachable from the edge.
+    networks: [edge]
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
