@@ -1,5 +1,6 @@
 import type { Database, Queryable } from '../db/pool.js'
 
+// The only place the audit retention is defined. Nothing outside this module supplies a number.
 export const AUDIT_RETENTION_DAYS = 90
 // A used token's ciphertext is only needed for the 60 s grace; keep a small margin.
 export const TOKEN_CIPHERTEXT_GRACE_MINUTES = 2
@@ -11,8 +12,9 @@ export type RetentionCounts = Readonly<{
   hostKeyNonces: number
   githubPendingLinks: number
   webhookDeliveries: number
-  auditEvents: number
 }>
+
+export type MaintenanceCounts = RetentionCounts & Readonly<{ auditEvents: number }>
 
 async function affected(
   tx: Queryable,
@@ -23,8 +25,9 @@ async function affected(
   return result.rowCount ?? result.rows.length
 }
 
-// One-shot: expired one-use codes, expired refresh tokens (with their ciphertext), expired nonce
-// rows and audit rows past the documented 90-day retention.
+// Runs as the app role on its daily interval: expired one-use codes, expired refresh tokens (with
+// their ciphertext), expired nonce rows, expired pending links and old webhook dedupe rows. It never
+// touches audit_events, which the app role may only append to.
 export async function runRetention(db: Database): Promise<RetentionCounts> {
   return db.withTransaction(async (tx) => {
     const authCodes = await affected(tx, 'DELETE FROM auth_codes WHERE expires_at < now()')
@@ -46,19 +49,27 @@ export async function runRetention(db: Database): Promise<RetentionCounts> {
       tx,
       `DELETE FROM webhook_deliveries WHERE received_at < now() - interval '30 days'`
     )
-    // The runtime role has INSERT only on audit_events; this SECURITY DEFINER function does the prune.
-    const audit = await tx.query('SELECT kairo_prune_audit_events(current_schema(), $1) AS count', [
-      AUDIT_RETENTION_DAYS
-    ])
-    const auditEvents = Number(audit.rows[0]?.count ?? 0)
     return {
       authCodes,
       refreshTokens,
       tokenCiphertexts,
       hostKeyNonces,
       githubPendingLinks,
-      webhookDeliveries,
-      auditEvents
+      webhookDeliveries
     }
   })
+}
+
+// Owner-only: audit rows are append-only for the runtime role, so this must run with the owner
+// credential from the maintenance one-shot. The app's interval never calls it.
+export async function runAuditRetention(db: Database): Promise<number> {
+  return db.withTransaction((tx) =>
+    affected(tx, `DELETE FROM audit_events WHERE created_at < now() - $1 * interval '1 day'`, [
+      AUDIT_RETENTION_DAYS
+    ])
+  )
+}
+
+export async function runMaintenance(db: Database): Promise<MaintenanceCounts> {
+  return { ...(await runRetention(db)), auditEvents: await runAuditRetention(db) }
 }

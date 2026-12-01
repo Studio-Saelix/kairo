@@ -93,8 +93,8 @@ const maintenance = setInterval(() => {
   )
 }, 10 * 60_000)
 maintenance.unref()
-// The same database owner (this single instance) runs the daily retention sweep that the CLI also
-// offers for one-off use. Used-token ciphertext and webhook dedupe rows are pruned here.
+// The app's own daily interval prunes everything except audit rows, which the runtime role may not
+// delete. Audit retention is the owner-run maintenance one-shot (Compose `maintenance` profile).
 const retention = setInterval(() => {
   void runRetention(db)
     .then((counts) => logger.info('retention complete', counts))

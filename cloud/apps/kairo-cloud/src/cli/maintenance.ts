@@ -1,8 +1,10 @@
 import { ConfigError, parseDatabaseUrl } from '../config.js'
 import { createDatabase } from '../db/pool.js'
-import { runRetention } from '../maintenance/retention.js'
+import { runMaintenance } from '../maintenance/retention.js'
 
-// One-shot retention sweep. No scheduler: run it from the deployment's cron/systemd timer.
+// One-shot retention sweep, including audit pruning. Run it as the database owner (the Compose
+// `maintenance` profile): the app role has no delete path to audit_events. No scheduler here; run
+// it from the deployment's cron/systemd timer or by hand.
 async function main(): Promise<number> {
   let databaseUrl: string
   try {
@@ -19,7 +21,7 @@ async function main(): Promise<number> {
     error: (message) => process.stderr.write(`${message}\n`)
   })
   try {
-    const counts = await runRetention(db)
+    const counts = await runMaintenance(db)
     process.stdout.write(`${JSON.stringify({ pruned: counts }, null, 2)}\n`)
     return 0
   } catch (error) {

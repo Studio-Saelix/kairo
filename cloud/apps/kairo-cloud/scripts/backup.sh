@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Dump PostgreSQL with pg_dump -Fc, encrypt the stream with age, keep 30 daily dumps plus the last
-# dump of each of the most recent 12 months. Requires: pg_dump (PostgreSQL 17 client), age, sha256sum, sort.
+# dump of each of the most recent 12 months. Requires: pg_dump and psql (PostgreSQL 17 client), age,
+# sha256sum, sort.
 set -Eeuo pipefail
 umask 077
 
@@ -13,6 +14,8 @@ Usage: backup.sh [--keep N] [--recipient AGE_RECIPIENT] [--dir DIR]
   --dir DIR       output directory (default: BACKUP_DIR or ./backups)
 
 Connection: DATABASE_URL, or the libpq variables PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE.
+Connect as the read-only kairo_backup role: it can SELECT every table including audit_events. The
+app role cannot read audit_events (pg_dump aborts) and the owner must not be used for dumps.
 The age identity is never needed here and must not live on the server.
 EOF
 }
@@ -42,6 +45,7 @@ done
 [[ "$keep_daily" =~ ^[1-9][0-9]*$ ]] || die "--keep must be a positive integer"
 [ -n "$recipient" ] || die "set BACKUP_AGE_RECIPIENT or pass --recipient"
 command -v pg_dump >/dev/null || die "pg_dump is not installed"
+command -v psql >/dev/null || die "psql is not installed"
 command -v age >/dev/null || die "age is not installed"
 command -v sha256sum >/dev/null || die "sha256sum is not installed"
 
@@ -59,6 +63,14 @@ trap 'rm -f "$partial"' EXIT
 db_args=()
 if [ -n "${DATABASE_URL:-}" ]; then
   db_args=("$DATABASE_URL")
+fi
+
+# Refuse a dump identity that can write: kairo_backup is SELECT-only, so a stolen credential cannot
+# alter the database. Skipped when the table does not exist yet (nothing to dump).
+writable=$(psql -X -v ON_ERROR_STOP=1 -tAc \
+  "SELECT has_table_privilege(current_user, 'audit_events', 'INSERT')" 2>/dev/null || echo unknown)
+if [ "$writable" = "t" ]; then
+  die "the backup role can write audit_events; connect as the read-only kairo_backup role"
 fi
 
 printf 'backup: dumping database and encrypting to %s\n' "$target" >&2

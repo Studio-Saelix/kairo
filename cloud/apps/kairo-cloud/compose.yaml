@@ -5,6 +5,8 @@
 #   docker compose up -d
 # The backup container runs on demand:
 #   docker compose --profile backup run --rm backup
+# The owner-run retention one-shot (audit pruning) runs on demand or from cron:
+#   docker compose --profile maintenance run --rm maintenance
 name: kairo-cloud
 
 x-logging: &logging
@@ -33,7 +35,7 @@ x-app: &app
 # POSTGRES_PASSWORD, the backup recipient or the image tags.
 x-app-env: &app-env
   # Compose owns the database address; DATABASE_URL in .env is for running outside Compose.
-  # The app connects as the restricted role created by initdb/10-kairo-app-role.sh.
+  # The app connects as the restricted role created by initdb/10-kairo-roles.sh.
   DATABASE_URL: postgres://kairo_app:${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
   PORT: '8080'
   PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in .env}
@@ -49,8 +51,9 @@ x-app-env: &app-env
   AUTH_ORG_ID: ${AUTH_ORG_ID:-kairo}
   AUTH_ORG_NAME: ${AUTH_ORG_NAME:-Kairo}
   TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY in .env}
-  # Exactly one reverse proxy (Caddy) in front. Direct exposure uses 0.
-  TRUSTED_PROXY_HOPS: '1'
+  # Exactly one reverse proxy (Caddy) in front. Set TRUSTED_PROXY_HOPS=0 in .env only when the app
+  # is reached directly; the default here is the single-proxy deployment.
+  TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
   GITHUB_APP_ID: ${GITHUB_APP_ID:-}
   GITHUB_APP_SLUG: ${GITHUB_APP_SLUG:-}
   GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
@@ -98,9 +101,11 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-kairo}
       KAIRO_APP_PASSWORD: ${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}
+      KAIRO_BACKUP_PASSWORD: ${KAIRO_BACKUP_PASSWORD:?set KAIRO_BACKUP_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Fresh-volume init only: creates kairo_app with DML and INSERT-only audit access.
+      # Fresh-volume init only: creates kairo_app and kairo_backup. Every table privilege is granted
+      # by migrations 0008/0009, so re-running the script on an existing volume re-grants nothing.
       - ./initdb:/docker-entrypoint-initdb.d:ro
     # No published port: only this project's backend network reaches the database.
     shm_size: 256mb
@@ -171,9 +176,9 @@ services:
     environment:
       PGHOST: postgres
       PGPORT: '5432'
-      # Read-only dump through the restricted role; never the schema owner.
-      PGUSER: kairo_app
-      PGPASSWORD: ${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}
+      # Read-only dump through the backup role; never the schema owner and never the app role.
+      PGUSER: kairo_backup
+      PGPASSWORD: ${KAIRO_BACKUP_PASSWORD:?set KAIRO_BACKUP_PASSWORD in .env}
       PGDATABASE: ${POSTGRES_DB:-kairo}
       BACKUP_DIR: /backups
       BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?set BACKUP_AGE_RECIPIENT in .env}
@@ -197,6 +202,29 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    networks: [backend]
+
+  # Owner-run retention one-shot. The app's own interval prunes everything except audit rows; this
+  # command runs as the owner so it can prune audit_events too. Run by hand or from cron:
+  #   docker compose --profile maintenance run --rm maintenance
+  maintenance:
+    <<: *app
+    profiles: ['maintenance']
+    command: ['node', 'dist/cli/maintenance.js']
+    environment:
+      # Owner role: the only one with DELETE on audit_events.
+      DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    restart: 'no'
+    healthcheck:
+      disable: true
+    mem_limit: 256m
+    pids_limit: 64
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     networks: [backend]
 
 networks:

@@ -8,14 +8,18 @@ const databaseUrl = process.env.TEST_DATABASE_URL
 const logger = createLogger('error', () => {})
 
 // Proves the production split: migrations run as the owner, the app role is DML-only and may only
-// append audit rows. The role name is injected through `kairo.app_role` so tests never collide.
-describe.skipIf(!databaseUrl)('restricted app database role', () => {
+// append audit rows, and the backup role is read-only (a role that can write must not be able to
+// dump). Role names are injected through `kairo.*_role` so tests never collide.
+describe.skipIf(!databaseUrl)('restricted database roles', () => {
   const schema = `kairo_role_test_${randomBytes(6).toString('hex')}`
-  const role = `kairo_app_test_${randomBytes(6).toString('hex')}`
-  const password = randomBytes(18).toString('base64url')
+  const appRole = `kairo_app_test_${randomBytes(6).toString('hex')}`
+  const backupRole = `kairo_backup_test_${randomBytes(6).toString('hex')}`
+  const appPassword = randomBytes(18).toString('base64url')
+  const backupPassword = randomBytes(18).toString('base64url')
   let admin: Database
   let db: Database
   let appDb: Database
+  let backupDb: Database
   let accountId: string
 
   const withOptions = (url: URL, options: string): URL => {
@@ -28,18 +32,27 @@ describe.skipIf(!databaseUrl)('restricted app database role', () => {
     const url = new URL(databaseUrl as string)
     admin = createDatabase(url.href, logger)
     await admin.query(`CREATE SCHEMA ${schema}`)
-    await admin.query(`CREATE ROLE ${role} LOGIN PASSWORD '${password}'`)
+    await admin.query(`CREATE ROLE ${appRole} LOGIN PASSWORD '${appPassword}'`)
+    await admin.query(`CREATE ROLE ${backupRole} LOGIN PASSWORD '${backupPassword}'`)
     db = createDatabase(
-      withOptions(url, `-c search_path=${schema},public -c kairo.app_role=${role}`).href,
+      withOptions(
+        url,
+        `-c search_path=${schema},public -c kairo.app_role=${appRole} -c kairo.backup_role=${backupRole}`
+      ).href,
       logger
     )
     await migrate(db, loadMigrations())
-    expect(latestVersion(loadMigrations())).toBeGreaterThanOrEqual(8)
+    expect(latestVersion(loadMigrations())).toBeGreaterThanOrEqual(9)
 
     const appUrl = new URL(url.href)
-    appUrl.username = role
-    appUrl.password = password
+    appUrl.username = appRole
+    appUrl.password = appPassword
     appDb = createDatabase(withOptions(appUrl, `-c search_path=${schema},public`).href, logger)
+
+    const backupUrl = new URL(url.href)
+    backupUrl.username = backupRole
+    backupUrl.password = backupPassword
+    backupDb = createDatabase(withOptions(backupUrl, `-c search_path=${schema},public`).href, logger)
 
     const inserted = await db.query(
       `INSERT INTO accounts (email, password_hash, totp_secret)
@@ -50,14 +63,16 @@ describe.skipIf(!databaseUrl)('restricted app database role', () => {
 
   afterAll(async () => {
     await appDb?.close()
+    await backupDb?.close()
     await db?.close()
     try {
+      const database = new URL(databaseUrl as string).pathname.slice(1)
       await admin?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`)
-      await admin?.query(`DROP OWNED BY ${role}`)
-      await admin?.query(
-        `REVOKE ALL ON DATABASE ${new URL(databaseUrl as string).pathname.slice(1)} FROM ${role}`
-      )
-      await admin?.query(`DROP ROLE IF EXISTS ${role}`)
+      for (const role of [appRole, backupRole]) {
+        await admin?.query(`DROP OWNED BY ${role}`)
+        await admin?.query(`REVOKE ALL ON DATABASE ${database} FROM ${role}`)
+        await admin?.query(`DROP ROLE IF EXISTS ${role}`)
+      }
     } catch {
       // A leftover test role is harmless; the next run uses a fresh name.
     }
@@ -94,9 +109,19 @@ describe.skipIf(!databaseUrl)('restricted app database role', () => {
     await expect(
       appDb.query(`UPDATE ${schema}.audit_events SET kind = 'rewritten'`)
     ).rejects.toMatchObject({ code: '42501' })
+    await expect(
+      appDb.query(`TRUNCATE ${schema}.audit_events`)
+    ).rejects.toMatchObject({ code: '42501' })
+  })
 
-    const pruned = await appDb.query('SELECT kairo_prune_audit_events($1, 90) AS count', [schema])
-    expect(Number(pruned.rows[0]?.count)).toBe(0)
+  it('has no path to audit deletion: the prune function is gone', async () => {
+    const present = await appDb.query(
+      `SELECT to_regprocedure('${schema}.kairo_prune_audit_events(text,integer)') AS present`
+    )
+    expect(present.rows[0]?.present).toBeNull()
+    await expect(
+      appDb.query(`SELECT ${schema}.kairo_prune_audit_events('${schema}', 1)`)
+    ).rejects.toThrow()
   })
 
   it('cannot rewrite the migration ledger', async () => {
@@ -110,5 +135,36 @@ describe.skipIf(!databaseUrl)('restricted app database role', () => {
     await expect(
       appDb.query(`SELECT max(version) AS version FROM ${schema}.schema_migrations`)
     ).resolves.toBeDefined()
+  })
+
+  it('gives the backup role a complete read-only view', async () => {
+    // SELECT everywhere, including audit_events, so pg_dump --no-privileges is complete.
+    await expect(
+      backupDb.query(`SELECT count(*)::int AS count FROM ${schema}.audit_events`)
+    ).resolves.toBeDefined()
+    await expect(
+      backupDb.query(`SELECT count(*)::int AS count FROM ${schema}.accounts`)
+    ).resolves.toBeDefined()
+    await expect(backupDb.query('SELECT max(version) FROM schema_migrations')).resolves.toBeDefined()
+
+    // ...and no way to write, change the schema or the ledger.
+    await expect(
+      backupDb.query(`INSERT INTO ${schema}.audit_events (kind) VALUES ('backup_row')`)
+    ).rejects.toMatchObject({ code: '42501' })
+    await expect(
+      backupDb.query(`DELETE FROM ${schema}.audit_events`)
+    ).rejects.toMatchObject({ code: '42501' })
+    await expect(
+      backupDb.query(`UPDATE ${schema}.accounts SET display_name = 'backup' WHERE id = $1`, [
+        accountId
+      ])
+    ).rejects.toMatchObject({ code: '42501' })
+    await expect(
+      backupDb.query(`CREATE TABLE ${schema}.backup_ddl (id integer)`)
+    ).rejects.toMatchObject({ code: '42501' })
+    await expect(
+      backupDb.query(`INSERT INTO ${schema}.schema_migrations (version, name, checksum)
+                   VALUES (9998, 'forged', 'x')`)
+    ).rejects.toMatchObject({ code: '42501' })
   })
 })

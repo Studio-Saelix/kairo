@@ -10,7 +10,7 @@ import { parseConfig, type Config } from '../config.js'
 import { latestVersion, loadMigrations, migrate } from '../db/migrate.js'
 import { createDatabase, type Database } from '../db/pool.js'
 import { createLogger, type Logger } from '../logger.js'
-import { runRetention } from '../maintenance/retention.js'
+import { runAuditRetention, runRetention } from '../maintenance/retention.js'
 import { createApp } from '../server.js'
 import { hostProofMessage } from './host-proof.js'
 import { createIdentityRoutes } from './identity-service.js'
@@ -912,7 +912,7 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     expect((await refresh(rotated.refreshToken as string, agent)).status).toBe(401)
   })
 
-  it('prunes expired identity rows and audit events past retention', async () => {
+  it('prunes expired identity rows; audit retention is owner-only', async () => {
     await db.query(
       `INSERT INTO auth_codes (code_hash, account_id, client_id, code_challenge, redirect_uri, scope, expires_at)
        VALUES ($1, $2, 'orca-desktop', 'challenge', $3, 'openid', now() - interval '1 minute')`,
@@ -939,7 +939,10 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     expect(counts.authCodes).toBe(1)
     expect(counts.refreshTokens).toBe(1)
     expect(counts.hostKeyNonces).toBe(1)
-    expect(counts.auditEvents).toBe(1)
+    // The app's daily sweep never touches audit rows, even as the owner connection.
+    expect((await db.query('SELECT count(*)::int AS count FROM audit_events')).rows[0]?.count).toBe(2)
+    // The owner-run one-shot prunes them at the fixed 90-day retention.
+    expect(await runAuditRetention(db)).toBe(1)
     expect((await db.query('SELECT count(*)::int AS count FROM audit_events')).rows[0]?.count).toBe(1)
     expect((await db.query("SELECT count(*)::int AS count FROM audit_events WHERE kind = 'fresh_event'")).rows[0]?.count).toBe(1)
   })

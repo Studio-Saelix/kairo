@@ -58,6 +58,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-kairo}
       KAIRO_APP_PASSWORD: ${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}
+      KAIRO_BACKUP_PASSWORD: ${KAIRO_BACKUP_PASSWORD:?set KAIRO_BACKUP_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./initdb:/docker-entrypoint-initdb.d:ro
