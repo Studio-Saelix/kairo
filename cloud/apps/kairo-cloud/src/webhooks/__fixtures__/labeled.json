@@ -1,0 +1,44 @@
+{
+  "action": "labeled",
+  "installation": {
+    "id": 42
+  },
+  "repository": {
+    "id": 9001,
+    "full_name": "saelix/kairo",
+    "html_url": "https://github.com/saelix/kairo"
+  },
+  "sender": {
+    "id": 5001,
+    "login": "saelix-owner",
+    "type": "User"
+  },
+  "label": {
+    "name": "ready-for-review"
+  },
+  "pull_request": {
+    "id": 70001,
+    "number": 7,
+    "title": "Add GitHub webhook ingest",
+    "state": "open",
+    "merged": false,
+    "html_url": "https://github.com/saelix/kairo/pull/7",
+    "updated_at": "2026-11-30T17:00:00Z",
+    "head": {
+      "ref": "feat/webhooks",
+      "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "repo": {
+        "id": 9001,
+        "full_name": "saelix/kairo"
+      }
+    },
+    "base": {
+      "ref": "main",
+      "sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "repo": {
+        "id": 9001,
+        "full_name": "saelix/kairo"
+      }
+    }
+  }
+}

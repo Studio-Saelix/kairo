@@ -1,0 +1,291 @@
+# Kairo Cloud
+
+The service that replaces the hosted Orca identity, connector and GitHub backends for Kairo
+(design: [`cloud/docs/kc-001/architecture.md`](../../docs/kc-001/architecture.md)). It currently
+ships the foundation, the identity surface (phase 2), the connector queue (phase 3) and the GitHub
+App connect trips and webhook ingest (phase 4). OAuth2 +
+PKCE sign-in for the desktop, session and refresh-token rotation, connector-token mint with Ed25519
+host proofs, a JWKS, an operator CLI for accounts, and `/v1/connector/hello|poll|acks|events`.
+The client seam that runs a matched trigger on the host is not built yet.
+
+One image, one PostgreSQL database. Node 24, TypeScript, Hono, `pg`, `zod`, `jose`. No imports
+from the desktop app (`src/`), so the service can be extracted to its own repository later.
+
+## Endpoints
+
+| Method | Path                                | Purpose                                              |
+| ------ | ----------------------------------- | ---------------------------------------------------- |
+| GET    | `/v1/desktop/auth/authorize`        | Sign-in and approval page (never redirects on error) |
+| POST   | `/v1/desktop/auth/authorize`        | Approve or deny the request                          |
+| POST   | `/v1/desktop/auth/session`          | Exchange the one-use code + PKCE verifier            |
+| POST   | `/v1/desktop/auth/refresh`          | Rotate a refresh token (60 s replay grace)           |
+| POST   | `/v1/desktop/auth/capabilities`     | Capability flags for a live access token             |
+| POST   | `/v1/desktop/auth/profile`          | Profile/session refresh                              |
+| POST   | `/v1/desktop/auth/org`              | Select the configured organization                   |
+| POST   | `/v1/desktop/auth/logout`           | Revoke the refresh-token family (idempotent)         |
+| POST   | `/v1/desktop/auth/connector-token`  | Mint a 5-minute connector token (Ed25519 proof)      |
+| GET    | `/.well-known/jwks.json`            | ES256 public keys, current and previous              |
+
+Every auth response is `Cache-Control: no-store`; tokens, codes, passwords and TOTP secrets are
+never logged. Errors use the desktop's vocabulary (`invalid_token`, `machine_mismatch`,
+`invalid_refresh_token`, `host_proof_stale` + `serverTime`, and so on).
+
+## Connector (phase 3)
+
+All connector routes take `Authorization: Bearer <connector token>`, whose `(sub, mid)` scopes every
+row. Request bodies are capped at 1 MiB with a `Content-Length` pre-check and a streaming limit, so
+a chunked body is refused with `413` before it is buffered. `hello` and `poll` also have a small
+per-machine token bucket and answer `429` with `Retry-After` when it is empty.
+
+| Method | Path                        | Behaviour                                                        |
+| ------ | --------------------------- | ---------------------------------------------------------------- |
+| PUT    | `/v1/connector/hello`       | Replace the snapshot atomically; one `helloRev` bump per hello   |
+| POST   | `/v1/connector/poll`        | Held poll; at most 20 deliveries and 8 MiB                       |
+| POST   | `/v1/connector/acks`        | `received` stops the lease; `done` settles (first `done` wins)    |
+| POST   | `/v1/connector/events`      | Keep only the `snapshot` high-water mark per `helloRev`          |
+| POST   | `/v1/connector/replies`     | Accept settlement fields only and answer `{status:'queued'}`     |
+| POST   | `/v1/connector/actions`     | `{ok:false, refusal:'unsupported', message}`                     |
+
+**Queue contract.** Per conversation the head is the lowest `queued` `seq`; a leased-but-unreceived
+head hands out nothing, while `received` releases the next row and `done` settles. The head rule is
+deliberate: the client never carries `seq`, so it relies on one outstanding delivery per
+conversation. Rows the 8 MiB poll cap withholds are released immediately, and a payload the cloud
+cannot parse is settled `expired` with `{refused:'unsupported'}` and audited. Enqueue and the lease
+reject a source or trigger the machine's hello did not list. Idempotency is
+`INSERT … ON CONFLICT DO NOTHING`, and a full queue is a distinct `full` outcome, not a duplicate.
+
+**Known limitation — stale hello.** Hellos have no client instance counter, so a retired process's
+late hello can replace the current snapshot and force a `409`/re-hello cycle. `replaceHello` bumps
+`helloRev` exactly once per accepted hello; the protocol has no field to fence the older snapshot,
+and v1 accepts the risk rather than inventing one.
+
+## GitHub webhook (phase 4b)
+
+`POST /webhooks/github` takes GitHub's raw body with no bearer. It verifies `X-Hub-Signature-256`
+(HMAC-SHA256, constant time) before parsing, refuses a body over 5 MiB with `413`, and answers `401`
+for a bad signature. A per-IP token bucket (`429` + `Retry-After`) and a cap on concurrent body
+buffers bound an unauthenticated flood; unsigned and oversized rejections are counted and logged at
+most once per reason per interval, never written as an audit row per attempt. `ping` and
+`installation`/`installation_repositories` lifecycle events answer `204`; lifecycle events only
+update installations a connect trip already bound and never enqueue. An unknown or suspended
+installation answers `204` with no row.
+
+A signed event is reduced to the fields the contract needs, matched with the shared
+`matchesTrigger` against the account's stored `host_triggers`, and queued as a `trigger` delivery
+for each rule's host. The signed-content key (`<object id>:<action>:<sha or review/comment id>`, one
+key per failing head SHA for CI) is the `event.key` and the `webhook_deliveries` primary key, so a
+redelivery or a replayed body with a fresh `X-GitHub-Delivery` cannot enqueue twice. The dedupe row
+and its deliveries commit in one transaction; a queue failure rolls both back and answers `503` so
+GitHub retries. A sender who is neither the oldest linked user nor a member listed for the
+installation in a hello may only reach a rule whose `from` names them.
+
+## Accounts (operator CLI)
+
+Accounts are created by an operator, never by public sign-up. Passwords and TOTP secrets are read
+from stdin, never from argv:
+
+```sh
+node dist/cli/account.js create --email owner@example.test --password-stdin --totp-stdin
+node dist/cli/account.js reset-password --email owner@example.test --password-stdin
+node dist/cli/account.js disable --email owner@example.test
+node dist/cli/account.js list
+```
+
+TOTP is mandatory. With `--totp-stdin` the first stdin line is the password and the second the
+base32 secret; without it a secret is generated and printed once together with its `otpauth://`
+URI. `reset-password` and `disable` revoke the account's refresh-token families; `disable` also
+revokes its machines.
+
+## Run locally
+
+Commands run from `cloud/` unless noted.
+
+```sh
+pnpm install
+pnpm --filter @kairo-cloud/app build
+
+# A throwaway database:
+docker run -d --rm --name kairo-pg -e POSTGRES_PASSWORD=dev -e POSTGRES_USER=kairo \
+  -e POSTGRES_DB=kairo -p 127.0.0.1:5432:5432 postgres:17.12-alpine
+
+export DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo
+export PUBLIC_BASE_URL=http://127.0.0.1:8080
+export TRUSTED_PROXY_HOPS=0          # direct run: no proxy, ignore X-Forwarded-For
+export SESSION_SIGNING_KEY_ID=dev-1
+# Base64 PKCS8 DER of an EC P-256 key (the service refuses to boot on malformed material):
+export SESSION_SIGNING_KEY="$(node -e "console.log(require('node:crypto').generateKeyPairSync('ec',{namedCurve:'P-256'}).privateKey.export({format:'der',type:'pkcs8'}).toString('base64'))")"
+export TOKEN_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+
+pnpm --filter @kairo-cloud/app migrate          # apply migrations
+pnpm --filter @kairo-cloud/app build            # dist/, including dist/cli/account.js
+pnpm --filter @kairo-cloud/app dev              # tsx watch, or `start` for the built output
+curl -s 127.0.0.1:8080/readyz
+```
+
+The signing key can also be rotated with an overlapping previous key
+(`SESSION_SIGNING_KEY_PREVIOUS[_ID]`); retire the **previous** key with
+`SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER`, and a retired key is never served again. The service
+refuses to sign with a current key whose `not_after` has passed. A full manual sign-in → session → refresh → connector-token run is
+documented in [`cloud/docs/kc-001/identity-manual-flow.md`](../../docs/kc-001/identity-manual-flow.md).
+
+Every variable is listed with its rules in [`.env.example`](.env.example). Startup fails with the
+full list of problems when the configuration is invalid; secret values are never printed, only
+whether each is present.
+
+## Migrations
+
+```sh
+pnpm --filter @kairo-cloud/app migrate --dry-run   # print the plan, change nothing
+pnpm --filter @kairo-cloud/app migrate             # apply pending files
+docker compose run --rm migrate node dist/db/migrate.js --dry-run   # same, inside Compose
+```
+
+- Files live in `migrations/` as `NNNN_lower_snake.sql`, applied in numeric order, each in its own
+  transaction, and recorded in `schema_migrations(version, name, checksum, applied_at)`.
+- **Forward-only.** Never edit a file that has been applied anywhere; add the next number. The
+  runner refuses to continue when an applied file's SHA-256 changed, or when the database holds a
+  version this build does not ship.
+- Running it twice is safe: applied files are skipped, and concurrent runners serialize on an
+  advisory lock.
+- A file runs inside a transaction, so it cannot use `CREATE INDEX CONCURRENTLY` or its own
+  `BEGIN`/`COMMIT`.
+
+## Retention
+
+Two sweeps with different privileges. The app's daily interval prunes expired authorization codes,
+expired refresh tokens (including their encrypted grace value), expired host-key nonces, expired
+GitHub pending links and webhook dedupe rows older than 30 days; it never touches `audit_events`.
+The owner-run one-shot prunes `audit_events` older than 90 days (a fixed constant in
+`src/maintenance/retention.ts`) and prints rows removed per table:
+
+```sh
+pnpm --filter @kairo-cloud/app build
+DATABASE_URL=postgres://owner:...@127.0.0.1:5432/kairo \
+  pnpm --filter @kairo-cloud/app maintenance
+# or inside Compose, as the owner:
+docker compose --profile maintenance run --rm maintenance
+```
+
+The runtime role has `INSERT` only on `audit_events` and no `EXECUTE` on any prune helper (migration
+`0009` drops the `0008` function), so the app has no path to delete audit rows.
+
+## Health
+
+| Path       | Answers                                                                              |
+| ---------- | ------------------------------------------------------------------------------------ |
+| `/healthz` | `200 {status:'ok'}` while the process serves requests. No database access.            |
+| `/readyz`  | `200 {ready:true}` when the database answers, its newest applied migration equals the newest file in the image and the core tables exist; otherwise `503 {ready:false}`. The reason, observed/expected migration versions and any missing tables are logged, never returned to an unauthenticated caller. |
+
+The image's `HEALTHCHECK` uses `/healthz`. A reverse proxy or orchestrator should route traffic on
+`/readyz`. Probe requests are logged at `debug`; all others at `info` with method, path (no query
+string), status, duration, request id and `authorization: present|absent`. No other header is
+logged.
+
+## Test
+
+```sh
+pnpm --filter @kairo-cloud/app test
+pnpm --filter @kairo-cloud/app typecheck
+```
+
+`src/db/migrate.postgres.test.ts`, `src/db/app-role.postgres.test.ts`,
+`src/identity/identity.postgres.test.ts`, `src/connector/connector.postgres.test.ts`,
+`src/github/github-service.postgres.test.ts`, `src/webhooks/github-webhook.postgres.test.ts` and
+`src/index.shutdown.postgres.test.ts` exercise the real migrations, the restricted app role,
+identity endpoints, connector queue, GitHub links, webhook ingest and a held-poll shutdown against
+PostgreSQL when `TEST_DATABASE_URL` is set, inside throwaway schemas they drop afterwards; without
+the variable they are skipped.
+
+```sh
+TEST_DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo pnpm --filter @kairo-cloud/app test
+```
+
+## Protocol end-to-end harness
+
+`node scripts/e2e-protocol.mjs` (or `pnpm --filter @kairo-cloud/app e2e`) drives the whole client
+path against the real process and a disposable database: migrations, the operator CLI, the desktop
+authorize page with a TOTP code, the PKCE session exchange, an Ed25519 connector-token proof, a
+GitHub App connect trip against a local fake, a hello with a trigger rule, a signed
+`pull_request.opened` webhook, the trigger poll, a second machine's isolation, an app restart
+mid-lease, the `done` ack, and the duplicate-webhook dedupe. It prints a PASS/FAIL table with the
+status codes and ids it observed, and exits non-zero when a step fails or is skipped.
+
+It needs `pnpm install` in `cloud/` and Node 24+. With no `KAIRO_E2E_PG_URL` it starts a throwaway
+`postgres:17-alpine` container and removes it afterwards; with it set, it creates and drops a
+temporary database on that server:
+
+```sh
+KAIRO_E2E_PG_URL=postgres://user:pass@127.0.0.1:5432/postgres \
+  pnpm --filter @kairo-cloud/app e2e
+```
+
+`KAIRO_E2E_KEEP=1` keeps the database and container and prints how to reach them. `--break=signature`
+and `--break=ack` deliberately corrupt those steps to prove the harness fails. The harness is not
+part of `pnpm test`, and it makes no network calls outside `127.0.0.1`: GitHub OAuth and its API are
+a local fake.
+
+## Container
+
+The build context is `cloud/`:
+
+```sh
+docker build -f apps/kairo-cloud/Dockerfile -t kairo-cloud:local .
+docker buildx build --platform linux/arm64 -f apps/kairo-cloud/Dockerfile -t kairo-cloud:arm64 --load .
+```
+
+The base image is pinned to a multi-arch index digest. The runtime layer runs as `node`, has no
+package manager or build toolchain, and contains only `dist/`, `migrations/` and production
+dependencies.
+
+### Compose
+
+`compose.yaml` is the production stack: Caddy on 80/443, the app and PostgreSQL unpublished,
+one-shot `migrate`, an on-demand `backup` profile and an owner-run `maintenance` profile.
+`compose.dev.yaml` is the no-TLS development stack that publishes the app on `127.0.0.1:8080`.
+
+```sh
+cp .env.example .env      # replace every placeholder; the service refuses to start otherwise
+
+# Production (Caddy needs a real hostname with DNS and ports 80/443)
+docker compose up -d --build
+docker compose ps         # migrate: exited (0); app, postgres and caddy: running/healthy
+
+# Development only
+docker compose -f compose.dev.yaml up -d --build
+```
+
+The production file starts PostgreSQL, waits for it to be healthy, runs `migrate` through
+`scripts/migrate-once.sh`, and starts `app` only when that exited 0. Caddy obtains the certificate
+for `KAIRO_CLOUD_HOST`; only it publishes ports. Every service has log rotation and a memory limit
+that fits a 4 GB VM.
+
+Backup and restore are one-shot containers built from `Dockerfile.backup`:
+
+```sh
+docker compose --profile backup run --rm backup
+# Restore runs where the age identity is, not on the server; see cloud/docs/deployment.md.
+```
+
+Upgrade: pull or build the new image, `docker compose run --rm migrate`, then
+`docker compose up -d --no-deps app caddy`; keep the previous image tag for rollback. A rollback
+cannot undo an applied migration; an older image against a newer schema reports
+`database_ahead_of_build` on `/readyz`. The full runbook, including backups, the restore drill,
+firewall and troubleshooting, is [`cloud/docs/deployment.md`](../../docs/deployment.md).
+
+## Operational invariants
+
+- **Migrations are forward-only** and are never edited after they are applied.
+- **One app instance per database in v1.** The service is designed and tested for a single
+  instance; running more than one against the same database is unsupported until a later phase
+  says otherwise.
+- Secrets come from the environment only. TOTP secrets are stored encrypted with
+  `TOKEN_ENCRYPTION_KEY`; GitHub user tokens are not stored at all.
+- SIGTERM/SIGINT wake held polls (abort + notifier close), stop accepting connections, drain
+  in-flight requests, close the pool, and exit 0; `SHUTDOWN_TIMEOUT_MS` (default 75 s, above the
+  70 s maximum hold) is the hard limit. Compose's `stop_grace_period` is 90 s.
+- The app runs as `kairo_app`: DML only, no DDL, `INSERT` only on `audit_events` and no path to
+  delete audit rows. The backup container runs as `kairo_backup`: `SELECT` on every table including
+  `audit_events`, no DML and no DDL. Migrations run as the owner role in the one-shot `migrate`
+  service; the owner credential never reaches the app or the backup container.
+- The app's daily retention interval is the only scheduler (one instance per database) and it never
+  prunes audit rows; audit retention is the owner-run `maintenance` one-shot.

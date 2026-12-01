@@ -1,0 +1,40 @@
+{
+  "name": "@kairo-cloud/app",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "dev": "tsx watch src/index.ts",
+    "e2e": "node scripts/e2e-protocol.mjs",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "migrate": "node dist/db/migrate.js",
+    "maintenance": "node dist/cli/maintenance.js",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prebuild": "pnpm --filter @orca-cloud/connector-contract... build",
+    "pretypecheck": "pnpm --filter @orca-cloud/connector-contract... build",
+    "pretest": "pnpm --filter @orca-cloud/connector-contract... build"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.6",
+    "@orca-cloud/connector-contract": "workspace:*",
+    "hono": "^4.13.17",
+    "jose": "^6.2.16",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  },
+  "engines": {
+    "node": ">=24 <27"
+  }
+}

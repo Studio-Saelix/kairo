@@ -13,6 +13,8 @@ coverage/
 .env.local.generated
 **/.env
 **/.env.*
+# Runtime backup dumps are data, never build context.
+apps/kairo-cloud/backups/
 *.log
 *.tfplan
 *.tfstate

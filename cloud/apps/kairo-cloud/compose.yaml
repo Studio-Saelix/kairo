@@ -1,0 +1,240 @@
+# Kairo Cloud production stack for one ARM64 Ubuntu VM.
+# Caddy terminates TLS; app and PostgreSQL are reachable only on Compose networks.
+# Run from this directory:
+#   cp .env.example .env   # replace every placeholder; see cloud/docs/deployment.md
+#   docker compose up -d
+# The backup container runs on demand:
+#   docker compose --profile backup run --rm backup
+# The owner-run retention one-shot (audit pruning) runs on demand or from cron:
+#   docker compose --profile maintenance run --rm maintenance
+name: kairo-cloud
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '5'
+
+x-app: &app
+  # Prefer a pinned multi-arch tag in production. `build` is the fallback for a fresh clone.
+  image: ${KAIRO_CLOUD_IMAGE:-kairo-cloud:local}
+  build:
+    context: ../..
+    dockerfile: apps/kairo-cloud/Dockerfile
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  user: '1000:1000'
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 256
+  logging: *logging
+
+# Only what the service reads. Compose still loads .env for interpolation, but the app never gets
+# POSTGRES_PASSWORD, the backup recipient or the image tags.
+x-app-env: &app-env
+  # Compose owns the database address; DATABASE_URL in .env is for running outside Compose.
+  # The app connects as the restricted role created by initdb/10-kairo-roles.sh.
+  DATABASE_URL: postgres://kairo_app:${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+  PORT: '8080'
+  PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in .env}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  SHUTDOWN_TIMEOUT_MS: ${SHUTDOWN_TIMEOUT_MS:-75000}
+  SESSION_SIGNING_KEY: ${SESSION_SIGNING_KEY:?set SESSION_SIGNING_KEY in .env}
+  SESSION_SIGNING_KEY_ID: ${SESSION_SIGNING_KEY_ID:?set SESSION_SIGNING_KEY_ID in .env}
+  SESSION_SIGNING_KEY_PREVIOUS: ${SESSION_SIGNING_KEY_PREVIOUS:-}
+  SESSION_SIGNING_KEY_PREVIOUS_ID: ${SESSION_SIGNING_KEY_PREVIOUS_ID:-}
+  SESSION_SIGNING_KEY_NOT_AFTER: ${SESSION_SIGNING_KEY_NOT_AFTER:-}
+  SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER: ${SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER:-}
+  AUTH_ALLOWED_CLIENT_IDS: ${AUTH_ALLOWED_CLIENT_IDS:-orca-desktop}
+  AUTH_ORG_ID: ${AUTH_ORG_ID:-kairo}
+  AUTH_ORG_NAME: ${AUTH_ORG_NAME:-Kairo}
+  TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY in .env}
+  # Exactly one reverse proxy (Caddy) in front. Set TRUSTED_PROXY_HOPS=0 in .env only when the app
+  # is reached directly; the default here is the single-proxy deployment.
+  TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+  GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+  GITHUB_APP_SLUG: ${GITHUB_APP_SLUG:-}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+  GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+  GITHUB_API_BASE_URL: ${GITHUB_API_BASE_URL:-https://api.github.com}
+  GITHUB_OAUTH_BASE_URL: ${GITHUB_OAUTH_BASE_URL:-https://github.com}
+
+services:
+  caddy:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      KAIRO_CLOUD_HOST: ${KAIRO_CLOUD_HOST:?set KAIRO_CLOUD_HOST in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    pids_limit: 128
+    logging: *logging
+    # Start after the app. Caddy answers 502 during a cold app boot, never a stale socket.
+    depends_on:
+      app:
+        condition: service_started
+    networks: [edge]
+
+  postgres:
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    environment:
+      # Owner role: migrations only. The app logs in as kairo_app (created by the init hook).
+      POSTGRES_USER: ${POSTGRES_USER:-kairo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-kairo}
+      KAIRO_APP_PASSWORD: ${KAIRO_APP_PASSWORD:?set KAIRO_APP_PASSWORD in .env}
+      KAIRO_BACKUP_PASSWORD: ${KAIRO_BACKUP_PASSWORD:?set KAIRO_BACKUP_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Fresh-volume init only: creates kairo_app and kairo_backup. Every table privilege is granted
+      # by migrations 0008/0009, so re-running the script on an existing volume re-grants nothing.
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    # No published port: only this project's backend network reaches the database.
+    shm_size: 256mb
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    stop_grace_period: 30s
+    mem_limit: 1g
+    pids_limit: 256
+    logging: *logging
+    networks: [backend]
+
+  # One-shot, forward-only. Safe to rerun: applied files are skipped, edited ones abort the run.
+  migrate:
+    <<: *app
+    command: ['/scripts/migrate-once.sh']
+    environment:
+      # Owner role: the only one allowed to DDL. The app never gets this credential.
+      DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_DIR: /app/apps/kairo-cloud
+    volumes:
+      - ./scripts:/scripts:ro
+    restart: 'no'
+    healthcheck:
+      disable: true
+    mem_limit: 512m
+    pids_limit: 128
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+
+  app:
+    <<: *app
+    environment: *app-env
+    expose:
+      - '8080'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    mem_limit: 1g
+    # Longer than the default SHUTDOWN_TIMEOUT_MS (75 s) so the app's own drain finishes before SIGKILL.
+    stop_grace_period: 90s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks: [edge, backend]
+
+  # On demand only: docker compose --profile backup run --rm backup
+  # Retention is 30 daily dumps plus the last dump of each of the most recent 12 months.
+  backup:
+    profiles: ['backup']
+    image: ${KAIRO_CLOUD_BACKUP_IMAGE:-kairo-cloud-backup:local}
+    build:
+      context: .
+      dockerfile: Dockerfile.backup
+    restart: 'no'
+    environment:
+      PGHOST: postgres
+      PGPORT: '5432'
+      # Read-only dump through the backup role; never the schema owner and never the app role.
+      PGUSER: kairo_backup
+      PGPASSWORD: ${KAIRO_BACKUP_PASSWORD:?set KAIRO_BACKUP_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:-kairo}
+      BACKUP_DIR: /backups
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?set BACKUP_AGE_RECIPIENT in .env}
+      BACKUP_KEEP_DAILY: ${BACKUP_KEEP_DAILY:-30}
+    volumes:
+      - ./backups:/backups
+      - ./scripts:/scripts:ro
+    entrypoint: ['/bin/bash']
+    command: ['/scripts/backup.sh']
+    # Same uid as the app: the host backup directory stays 0700 and the container needs no root.
+    user: '1000:1000'
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    pids_limit: 64
+    logging: *logging
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+
+  # Owner-run retention one-shot. The app's own interval prunes everything except audit rows; this
+  # command runs as the owner so it can prune audit_events too. Run by hand or from cron:
+  #   docker compose --profile maintenance run --rm maintenance
+  maintenance:
+    <<: *app
+    profiles: ['maintenance']
+    command: ['node', 'dist/cli/maintenance.js']
+    environment:
+      # Owner role: the only one with DELETE on audit_events.
+      DATABASE_URL: postgres://${POSTGRES_USER:-kairo}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-kairo}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    restart: 'no'
+    healthcheck:
+      disable: true
+    mem_limit: 256m
+    pids_limit: 64
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks: [backend]
+
+networks:
+  # Public side: Caddy and the app. Also the app's only egress path to GitHub.
+  edge:
+  # Database side: internal means no gateway and no egress from PostgreSQL.
+  backend:
+    internal: true
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

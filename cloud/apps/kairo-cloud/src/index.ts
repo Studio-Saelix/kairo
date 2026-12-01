@@ -1,0 +1,177 @@
+import { readFileSync } from 'node:fs'
+import { createAdaptorServer } from '@hono/node-server'
+import { ConfigError, describeConfig, isLoopbackOrigin, parseConfig, type Config } from './config.js'
+import { loadSigningKeys } from './auth/signing-keys.js'
+import { latestVersion, loadMigrations } from './db/migrate.js'
+import { createDatabase } from './db/pool.js'
+import { createLogger, errorFields } from './logger.js'
+import { createIdentityRoutes, encryptionKeyFrom } from './identity/identity-service.js'
+import { createConnectorRoutes } from './connector/connector-service.js'
+import { createDeliveryNotifier } from './connector/connector-notifier.js'
+import { runConnectorMaintenance } from './connector/connector-queue.js'
+import { runRetention } from './maintenance/retention.js'
+import { createGitHubWebhookRoutes } from './webhooks/github-webhook-service.js'
+import { createAppBotUserIdResolver } from './github/github-app-bot.js'
+import { createApp } from './server.js'
+
+function readVersion(): string {
+  const raw: unknown = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+  const version = (raw as { version?: unknown }).version
+  return typeof version === 'string' ? version : 'unknown'
+}
+
+let config: Config
+try {
+  config = parseConfig(process.env)
+} catch (error) {
+  if (!(error instanceof ConfigError)) throw error
+  process.stderr.write(`${error.message}\n`)
+  process.exit(1)
+}
+
+const logger = createLogger(config.logLevel)
+const version = readVersion()
+
+if (config.auth.trustedProxyHops === 0 && !isLoopbackOrigin(config.publicBaseUrl)) {
+  logger.warn(
+    'TRUSTED_PROXY_HOPS=0 with a public origin: X-Forwarded-For is ignored and rate limits use ' +
+      'the socket address; set 1 only behind exactly one trusted proxy'
+  )
+}
+
+// Refuse to boot on malformed key material or a duplicate kid; a bad JWKS is worse than downtime.
+let keys: ReturnType<typeof loadSigningKeys>
+let encryptionKey: Buffer
+try {
+  const previous =
+    config.session.previousSigningKey === undefined
+      ? undefined
+      : {
+          kid: config.session.previousSigningKeyId as string,
+          material: config.session.previousSigningKey,
+          ...(config.session.previousSigningKeyNotAfter === undefined
+            ? {}
+            : { notAfter: config.session.previousSigningKeyNotAfter })
+        }
+  keys = loadSigningKeys(
+    {
+      kid: config.session.signingKeyId,
+      material: config.session.signingKey,
+      ...(config.session.signingKeyNotAfter === undefined
+        ? {}
+        : { notAfter: config.session.signingKeyNotAfter })
+    },
+    previous
+  )
+  encryptionKey = encryptionKeyFrom(config)
+} catch (error) {
+  if (!(error instanceof Error)) throw error
+  process.stderr.write(`Invalid identity configuration: ${error.message}\n`)
+  process.exit(1)
+}
+
+const expectedMigration = latestVersion(loadMigrations())
+const db = createDatabase(config.databaseUrl, logger)
+const identity = createIdentityRoutes({ db, logger, config, keys, encryptionKey })
+const notifier = createDeliveryNotifier(config.databaseUrl, logger)
+const shutdownSignal = new AbortController()
+const connector = createConnectorRoutes({
+  db,
+  logger,
+  keys,
+  issuer: config.publicBaseUrl,
+  notifier,
+  shutdown: shutdownSignal.signal,
+  // GitHub routes exist only once an App is configured; until then they stay unsupported.
+  ...(config.github.appId === undefined
+    ? {}
+    : { github: { config: config.github, publicBaseUrl: config.publicBaseUrl } })
+})
+const maintenance = setInterval(() => {
+  void runConnectorMaintenance(db, logger).catch((error: unknown) =>
+    logger.warn('connector maintenance failed', errorFields(error))
+  )
+}, 10 * 60_000)
+maintenance.unref()
+// The app's own daily interval prunes everything except audit rows, which the runtime role may not
+// delete. Audit retention is the owner-run maintenance one-shot (Compose `maintenance` profile).
+const retention = setInterval(() => {
+  void runRetention(db)
+    .then((counts) => logger.info('retention complete', counts))
+    .catch((error: unknown) => logger.warn('retention failed', errorFields(error)))
+}, 24 * 60 * 60_000)
+retention.unref()
+// The webhook route exists only when a secret can verify it; without one GitHub has no entry point.
+const webhooks =
+  config.github.webhookSecret === undefined
+    ? undefined
+    : createGitHubWebhookRoutes({
+        db,
+        logger,
+        secret: config.github.webhookSecret,
+        trustedProxyHops: config.auth.trustedProxyHops,
+        // Resolve the App bot id in the ingest path so a fresh deployment does not drop events.
+        appBot: createAppBotUserIdResolver({ db, logger, config: config.github })
+      })
+const server = createAdaptorServer(
+  createApp({
+    version,
+    db,
+    expectedMigration,
+    logger,
+    identity,
+    connector,
+    ...(webhooks ? { webhooks } : {})
+  })
+)
+
+server.on('error', (error) => {
+  logger.error('server failed', errorFields(error))
+  process.exit(1)
+})
+
+server.listen(config.port, () => {
+  logger.info('kairo-cloud started', {
+    version,
+    node: process.version,
+    expectedMigration,
+    signingKeys: keys.all.map((key) => key.kid),
+    ...describeConfig(config)
+  })
+})
+
+let stopping = false
+function shutdown(signal: NodeJS.Signals): void {
+  if (stopping) return
+  stopping = true
+  logger.info('shutdown requested', { signal, timeoutMs: config.shutdownTimeoutMs })
+  const deadline = setTimeout(() => {
+    logger.error('shutdown timed out; exiting with requests still open')
+    process.exit(1)
+  }, config.shutdownTimeoutMs)
+  deadline.unref()
+  // Wake held polls first: aborting makes the collector return, and closing the notifier releases
+  // the shared LISTEN client and every waiter. Only then can server.close() finish draining.
+  shutdownSignal.abort()
+  notifier
+    .close()
+    .then(
+      () =>
+        new Promise<void>((resolve, reject) =>
+          server.close((error) => (error ? reject(error) : resolve()))
+        )
+    )
+    .then(() => db.close())
+    .then(() => {
+      clearTimeout(deadline)
+      clearInterval(maintenance)
+      clearInterval(retention)
+      logger.info('shutdown complete')
+    })
+    .catch((error: unknown) => {
+      logger.error('shutdown failed', errorFields(error))
+      process.exitCode = 1
+    })
+}
+process.once('SIGTERM', shutdown)
+process.once('SIGINT', shutdown)
