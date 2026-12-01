@@ -12,10 +12,14 @@
     "migrate": "node dist/db/migrate.js",
     "start": "node dist/index.js",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prebuild": "pnpm --filter @orca-cloud/connector-contract... build",
+    "pretypecheck": "pnpm --filter @orca-cloud/connector-contract... build",
+    "pretest": "pnpm --filter @orca-cloud/connector-contract... build"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.6",
+    "@orca-cloud/connector-contract": "workspace:*",
     "hono": "^4.13.17",
     "jose": "^6.2.16",
     "pg": "^8.23.1",
