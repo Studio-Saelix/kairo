@@ -17,9 +17,11 @@ import {
   getOptionalStringFlag,
   getRequiredStringFlag
 } from '../arguments/flags'
+import { resolveCurrentMiotsuIssue } from './miotsu-current-issue'
 import { readApiKeyFromStdin } from '../arguments/stdin-api-key'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
+import type { RuntimeClient } from '../runtime/client'
 import {
   formatMiotsuDisconnect,
   formatMiotsuStatus,
@@ -80,10 +82,12 @@ export const MIOTSU_HANDLERS: Record<string, CommandHandler> = {
       result.ok ? formatMiotsuVerification(result.verification) : ''
     )
   },
-  'miotsu issue get': async ({ client, flags, json }) => {
+  'miotsu issue get': async ({ client, flags, json, cwd }) => {
+    const target = await issueTarget(client, flags, cwd)
     const response = await client.call<MiotsuIssueGetResult>('miotsu.issue.get', {
-      issue: getRequiredStringFlag(flags, 'issue'),
-      ...selection(flags)
+      issue: target.issue,
+      ...selection(flags),
+      ...target.selection
     })
     throwOnFailure(response.result)
     printResult(response, json, formatMiotsuIssueResult)
@@ -122,9 +126,12 @@ export const MIOTSU_HANDLERS: Record<string, CommandHandler> = {
     throwOnFailure(response.result)
     printResult(response, json, formatMiotsuIssueListResult)
   },
-  'miotsu issue comments': async ({ client, flags, json }) => {
+  'miotsu issue comments': async ({ client, flags, json, cwd }) => {
+    const target = await issueTarget(client, flags, cwd)
     const response = await client.call<MiotsuIssueCommentsResult>('miotsu.issue.comments', {
-      issue: getRequiredStringFlag(flags, 'issue'),
+      issue: target.issue,
+      ...selection(flags),
+      ...target.selection,
       ...stringArg(flags, 'since', 'createdSince'),
       ...numberArg(flags, 'limit'),
       ...stringArg(flags, 'cursor'),
@@ -134,15 +141,41 @@ export const MIOTSU_HANDLERS: Record<string, CommandHandler> = {
     throwOnFailure(response.result)
     printResult(response, json, formatMiotsuCommentsResult)
   },
-  'miotsu issue context': async ({ client, flags, json }) => {
+  'miotsu issue context': async ({ client, flags, json, cwd }) => {
+    const target = await issueTarget(client, flags, cwd)
     const response = await client.call<MiotsuIssueContextResult>('miotsu.issue.context', {
-      issue: getRequiredStringFlag(flags, 'issue'),
-      ...stringArg(flags, 'project'),
-      ...selection(flags)
+      issue: target.issue,
+      ...selection(flags),
+      ...target.selection,
+      ...stringArg(flags, 'project')
     })
     throwOnFailure(response.result)
     printResult(response, json, (result) => (result.ok ? formatMiotsuContext(result) : ''))
   }
+}
+
+async function issueTarget(
+  client: RuntimeClient,
+  flags: Flags,
+  cwd: string
+): Promise<{
+  issue: string
+  selection: { installationId?: string; apiOrigin?: string }
+}> {
+  if (flags.get('current') === true) {
+    if (getOptionalStringFlag(flags, 'issue') !== undefined) {
+      throw new RuntimeClientError('invalid_argument', 'Pass either <id> or --current, not both')
+    }
+    const resolved = await resolveCurrentMiotsuIssue(client, cwd)
+    if (resolved.notice) {
+      process.stderr.write(`${resolved.notice}\n`)
+    }
+    return {
+      issue: resolved.issueId,
+      selection: { installationId: resolved.installationId, apiOrigin: resolved.apiOrigin }
+    }
+  }
+  return { issue: getRequiredStringFlag(flags, 'issue'), selection: {} }
 }
 
 function stringArg(flags: Flags, name: string, key = name): Record<string, string> {

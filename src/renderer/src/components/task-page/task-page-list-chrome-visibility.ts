@@ -29,5 +29,8 @@ export function shouldHideTaskPageListChrome({
       return hasJiraDetail
     case 'linear':
       return hasLinearIssueDetail || hasLinearProjectContext || hasLinearViewContext
+    case 'miotsu':
+      // Miotsu has no task-page list detail yet, so its list chrome stays visible.
+      return false
   }
 }

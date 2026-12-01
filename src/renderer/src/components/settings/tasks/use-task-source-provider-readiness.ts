@@ -98,6 +98,11 @@ export function useTaskSourceProviderReadiness(
         connected: jiraConnected,
         checking: jiraChecking,
         visible: visible.has('jira')
+      },
+      miotsu: {
+        connected: false,
+        checking: false,
+        visible: visible.has('miotsu')
       }
     }
   }, [

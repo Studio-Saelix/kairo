@@ -1,4 +1,5 @@
 import { githubRepoIdentityKey } from '../github/repositories/repository-identity-key'
+import { parseOrigin } from '../saelix-connect/discovery-url'
 import type { TaskProvider } from './task-providers'
 import type { ProjectProviderIdentity } from '../project/project-types'
 
@@ -29,11 +30,21 @@ export type JiraTaskProviderIdentity = {
   projectKey?: string | null
 }
 
+/** Miotsu identity is the S5 connection pair plus the durable issue id; identifiers are display only. */
+export type MiotsuTaskProviderIdentity = {
+  provider: 'miotsu'
+  installationId: string
+  apiOrigin: string
+  issueId: string
+  projectId?: string | null
+}
+
 export type TaskProviderIdentity =
   | GitHubTaskProviderIdentity
   | GitLabTaskProviderIdentity
   | LinearTaskProviderIdentity
   | JiraTaskProviderIdentity
+  | MiotsuTaskProviderIdentity
 
 export function normalizeTaskProviderIdentity(
   provider: TaskProvider,
@@ -79,6 +90,22 @@ export function normalizeTaskProviderIdentity(
         siteUrl: normalizeNonEmptyString(raw.siteUrl),
         projectKey: normalizeNonEmptyString(raw.projectKey)
       }
+    case 'miotsu': {
+      const installationId = normalizeNonEmptyString(raw.installationId)
+      const rawOrigin = normalizeNonEmptyString(raw.apiOrigin)
+      const apiOrigin = rawOrigin === null ? null : parseOrigin(rawOrigin)
+      const issueId = normalizeNonEmptyString(raw.issueId)
+      if (!installationId || !apiOrigin || !issueId) {
+        return null
+      }
+      return {
+        provider,
+        installationId,
+        apiOrigin,
+        issueId,
+        projectId: normalizeNonEmptyString(raw.projectId)
+      }
+    }
   }
 }
 
@@ -112,6 +139,16 @@ export function isStoredTaskProviderIdentity(provider: TaskProvider, identity: u
       )
     case 'jira':
       return ['siteId', 'siteUrl', 'projectKey'].every((key) => isNullableOptionalString(raw[key]))
+    case 'miotsu':
+      return (
+        typeof raw.installationId === 'string' &&
+        raw.installationId.trim().length > 0 &&
+        typeof raw.apiOrigin === 'string' &&
+        raw.apiOrigin.trim().length > 0 &&
+        typeof raw.issueId === 'string' &&
+        raw.issueId.trim().length > 0 &&
+        isNullableOptionalString(raw.projectId)
+      )
   }
 }
 
@@ -119,7 +156,8 @@ const TASK_PROVIDER_IDENTITY_FIELDS: Record<TaskProvider, readonly string[]> = {
   github: ['owner', 'repo', 'host'],
   gitlab: ['projectId', 'namespace', 'project', 'webUrl'],
   linear: ['workspaceId', 'workspaceName', 'teamId', 'teamKey'],
-  jira: ['siteId', 'siteUrl', 'projectKey']
+  jira: ['siteId', 'siteUrl', 'projectKey'],
+  miotsu: ['installationId', 'apiOrigin', 'issueId', 'projectId']
 }
 
 export function areTaskProviderIdentitiesEqual(
@@ -157,6 +195,8 @@ export function taskProviderIdentityCachePart(
       return [identity.workspaceId, identity.teamId ?? identity.teamKey].filter(Boolean).join('/')
     case 'jira':
       return [identity.siteId ?? identity.siteUrl, identity.projectKey].filter(Boolean).join('/')
+    case 'miotsu':
+      return [identity.installationId, identity.apiOrigin, identity.issueId].join('/')
   }
 }
 

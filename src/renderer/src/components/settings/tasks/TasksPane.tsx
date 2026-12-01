@@ -10,6 +10,7 @@ import {
 } from '../../../../../shared/work-items/task-providers'
 import { JiraIcon } from '@/components/icons/JiraIcon'
 import { LinearIcon } from '@/components/icons/LinearIcon'
+import { MiotsuIcon } from '@/components/icons/MiotsuIcon'
 import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store/index'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
@@ -92,8 +93,23 @@ const PROVIDER_META: Record<
       )
     },
     Icon: ({ className }) => <JiraIcon className={className} />
+  },
+  miotsu: {
+    get label() {
+      return translate('auto.components.settings.TasksPane.miotsuLabel', 'Miotsu')
+    },
+    get description() {
+      return translate(
+        'auto.components.settings.TasksPane.miotsuDescription',
+        'Connect a Miotsu instance and link issues to workspaces.'
+      )
+    },
+    Icon: ({ className }) => <MiotsuIcon className={className} />
   }
 }
+
+// Miotsu setup lives with its integration card; Tasks only lists browsing providers here.
+const TASK_SETTINGS_PROVIDERS = TASK_PROVIDERS.filter((provider) => provider !== 'miotsu')
 
 export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.JSX.Element {
   const t = useTranslate()
@@ -106,11 +122,14 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
   useIntegrationProviderStatusRefresh()
 
   // Warn only about started-then-stalled setup; untouched providers are the default.
-  const stalledVisible = getStalledVisibleTaskProviders(TASK_PROVIDERS, readinessByProvider)
+  const stalledVisible = getStalledVisibleTaskProviders(
+    TASK_SETTINGS_PROVIDERS,
+    readinessByProvider
+  )
   // Claim sticky expansion through render state before passive effects; rechecks must preserve open install terminals without impure ref writes.
   const [previousAutoExpanded, setPreviousAutoExpanded] = useState<TaskProvider | null>(null)
   const autoExpandedProvider = resolveStickyAutoExpandedTaskProvider({
-    providers: TASK_PROVIDERS,
+    providers: TASK_SETTINGS_PROVIDERS,
     readinessByProvider,
     previousAutoExpanded
   })
@@ -126,7 +145,9 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
 
     const nextProviders = isVisible
       ? visibleProviders.filter((entry) => entry !== provider)
-      : TASK_PROVIDERS.filter((entry) => entry === provider || visibleProviders.includes(entry))
+      : TASK_SETTINGS_PROVIDERS.filter(
+          (entry) => entry === provider || visibleProviders.includes(entry)
+        )
 
     updateSettings({
       visibleTaskProviders: nextProviders,
@@ -182,7 +203,7 @@ export function TasksPane({ settings, updateSettings }: TasksPaneProps): React.J
         keywords={getTasksPaneSearchKeywords()}
         className="divide-y divide-border"
       >
-        {TASK_PROVIDERS.map((provider) => {
+        {TASK_SETTINGS_PROVIDERS.map((provider) => {
           const meta = PROVIDER_META[provider]
           const readiness = readinessByProvider[provider]
           const Icon = meta.Icon

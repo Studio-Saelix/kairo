@@ -21,7 +21,15 @@ export type WorkspaceAttachmentOrigin = {
 }
 
 export type WorkspaceAttachment = {
-  provider: 'github' | 'gitlab' | 'linear' | 'jira' | 'bitbucket' | 'azure-devops' | 'gitea'
+  provider:
+    | 'github'
+    | 'gitlab'
+    | 'linear'
+    | 'jira'
+    | 'miotsu'
+    | 'bitbucket'
+    | 'azure-devops'
+    | 'gitea'
   type: 'issue' | 'pr' | 'mr'
   number: number
   identifier?: string
@@ -32,18 +40,31 @@ export type WorkspaceAttachment = {
   jiraIdentifier?: string
   linearWorkspaceId?: string
   linearOrganizationUrlKey?: string
+  /** Miotsu durable issue id; the human identifier is never the association key. */
+  miotsuIssueId?: string
+  miotsuInstallationId?: string
+  miotsuApiOrigin?: string
+  miotsuProjectId?: string
+  miotsuProjectRef?: string
+  miotsuIdentifier?: string
   taskSourceContext?: TaskSourceContext
   origins?: WorkspaceAttachmentOrigin[]
 }
 
 export type WorkspaceLinkedItem = {
-  provider: 'github' | 'gitlab' | 'linear' | 'jira'
+  provider: 'github' | 'gitlab' | 'linear' | 'jira' | 'miotsu'
   type: 'issue' | 'pr' | 'mr'
   number: number
   title: string
   url: string
   linearIdentifier?: string
   jiraIdentifier?: string
+  miotsuIdentifier?: string
+  miotsuIssueId?: string
+  miotsuInstallationId?: string
+  miotsuApiOrigin?: string
+  miotsuProjectId?: string
+  miotsuProjectRef?: string
   repoId?: string
 }
 

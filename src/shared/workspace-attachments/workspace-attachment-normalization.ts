@@ -8,6 +8,11 @@ import {
   normalizeStoredTaskSourceContext
 } from '../work-items/task-source-context'
 import { normalizeWorkspaceLinkedItem } from './workspace-linked-item'
+import {
+  isMiotsuAttachmentSourceContextMatch,
+  normalizeMiotsuAttachmentFields
+} from './workspace-attachment-miotsu'
+import { workspaceAttachmentIdentity } from './workspace-attachment-identity'
 import { getProvenWorkspaceReferenceIdentity } from './workspace-reference-identity'
 import { isWorkspaceLinkedItemSourceContextMatch } from './workspace-linked-item-source-context'
 
@@ -30,6 +35,7 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
     provider !== 'gitlab' &&
     provider !== 'linear' &&
     provider !== 'jira' &&
+    provider !== 'miotsu' &&
     provider !== 'bitbucket' &&
     provider !== 'azure-devops' &&
     provider !== 'gitea'
@@ -40,7 +46,7 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
   if (type !== 'issue' && type !== 'pr' && type !== 'mr') {
     return null
   }
-  if ((provider === 'linear' || provider === 'jira') && type !== 'issue') {
+  if ((provider === 'linear' || provider === 'jira' || provider === 'miotsu') && type !== 'issue') {
     return null
   }
   if (type === 'mr' && provider !== 'gitlab') {
@@ -50,8 +56,18 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
     return null
   }
   const identifier =
-    nonEmpty(raw.identifier) ?? nonEmpty(raw.linearIdentifier) ?? nonEmpty(raw.jiraIdentifier)
-  if (raw.number === 0 && (!identifier || (provider !== 'linear' && provider !== 'jira'))) {
+    nonEmpty(raw.identifier) ??
+    nonEmpty(raw.linearIdentifier) ??
+    nonEmpty(raw.jiraIdentifier) ??
+    nonEmpty(raw.miotsuIdentifier)
+  if (
+    raw.number === 0 &&
+    (!identifier || (provider !== 'linear' && provider !== 'jira' && provider !== 'miotsu'))
+  ) {
+    return null
+  }
+  const miotsu = provider === 'miotsu' ? normalizeMiotsuAttachmentFields(raw) : null
+  if (provider === 'miotsu' && (!identifier || !miotsu)) {
     return null
   }
   if (raw.url !== undefined) {
@@ -82,38 +98,31 @@ export function normalizeWorkspaceAttachment(value: unknown): WorkspaceAttachmen
       : {}),
     ...(nonEmpty(raw.linearOrganizationUrlKey)
       ? { linearOrganizationUrlKey: nonEmpty(raw.linearOrganizationUrlKey) }
-      : {})
+      : {}),
+    ...miotsu
   }
   const context = normalizeStoredTaskSourceContext(raw.taskSourceContext)
   const linkedItem = normalizeWorkspaceLinkedItem({
     ...item,
     title: item.title ?? identifier ?? String(item.number),
-    jiraIdentifier: item.jiraIdentifier ?? (provider === 'jira' ? identifier : undefined)
+    jiraIdentifier: item.jiraIdentifier ?? (provider === 'jira' ? identifier : undefined),
+    miotsuIdentifier: item.miotsuIdentifier ?? (provider === 'miotsu' ? identifier : undefined)
   })
   if (
     context &&
     context.provider === provider &&
     (provider !== 'jira' ||
-      (linkedItem && isWorkspaceLinkedItemSourceContextMatch(linkedItem, context)))
+      (linkedItem && isWorkspaceLinkedItemSourceContextMatch(linkedItem, context))) &&
+    (provider !== 'miotsu' || isMiotsuAttachmentSourceContextMatch(item, context))
   ) {
     item.taskSourceContext = context
   }
   return item
 }
 
-function attachmentIdentity(item: WorkspaceAttachment): string {
-  return JSON.stringify([
-    item.provider,
-    item.type,
-    item.provider === 'linear' || item.provider === 'jira'
-      ? (item.identifier ?? item.linearIdentifier ?? item.jiraIdentifier ?? item.number)
-      : item.number
-  ])
-}
-
 export function getWorkspaceAttachmentKey(item: WorkspaceAttachment): string {
   return JSON.stringify([
-    attachmentIdentity(item),
+    workspaceAttachmentIdentity(item),
     item.taskSourceContext ? getTaskSourceCacheScope(item.taskSourceContext) : '',
     item.repoId ?? '',
     item.linearWorkspaceId ?? '',
@@ -180,7 +189,7 @@ export function normalizeWorkspaceAttachments(value: unknown): WorkspaceAttachme
   const normalized = [...items.values()]
   const groups = new Map<string, WorkspaceAttachment[]>()
   for (const item of normalized) {
-    const identity = attachmentIdentity(item)
+    const identity = workspaceAttachmentIdentity(item)
     const group = groups.get(identity)
     if (group) {
       group.push(item)
@@ -268,7 +277,7 @@ export function matchesWorkspaceAttachmentIdentity(
   item: WorkspaceAttachment,
   legacy: WorkspaceAttachment
 ): boolean {
-  if (attachmentIdentity(item) !== attachmentIdentity(legacy)) {
+  if (workspaceAttachmentIdentity(item) !== workspaceAttachmentIdentity(legacy)) {
     return false
   }
   if (legacy.taskSourceContext) {
@@ -298,6 +307,8 @@ export function toWorkspaceLinkedItem(
     ...item,
     linearIdentifier:
       item.linearIdentifier ?? (item.provider === 'linear' ? item.identifier : undefined),
-    jiraIdentifier: item.jiraIdentifier ?? (item.provider === 'jira' ? item.identifier : undefined)
+    jiraIdentifier: item.jiraIdentifier ?? (item.provider === 'jira' ? item.identifier : undefined),
+    miotsuIdentifier:
+      item.miotsuIdentifier ?? (item.provider === 'miotsu' ? item.identifier : undefined)
   })
 }
