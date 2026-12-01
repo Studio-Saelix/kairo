@@ -104,6 +104,26 @@ function page<T>(items: T[]) {
   }
 }
 
+const PROJECT = {
+  id: 'p1',
+  ref: 'acme.MKT',
+  key: 'MKT',
+  name: 'Marketing',
+  states: [
+    { id: 's1', name: 'To do' },
+    { id: 's2', name: 'In progress' }
+  ],
+  labels: [],
+  issueTypes: [],
+  webUrl: null
+}
+
+const WRITE_CONNECTION: MiotsuConnectionStatus = {
+  ...CONNECTION,
+  scopes: [...CONNECTION.scopes, 'issue:transition'],
+  capabilities: [...CONNECTION.capabilities, { name: 'issues.transition', version: 1 }]
+}
+
 const READ_ONLY_CONNECTION: MiotsuConnectionStatus = {
   ...CONNECTION,
   scopes: ['project:read'],
@@ -146,6 +166,62 @@ it('keeps every write closed for a read-only token even when the manifest advert
   expect(screen.queryByLabelText('Write a comment…')).toBeNull()
   expect(screen.queryByLabelText('Pull-request URL')).toBeNull()
   expect(client.transitionMiotsuIssue).not.toHaveBeenCalled()
+})
+
+it('turns a stale displayed version into a 412 conflict re-read without a second write', async () => {
+  const current = { ...ISSUE, stateId: 's1', version: 4 }
+  client.getMiotsuIssue
+    .mockResolvedValueOnce({
+      ok: true,
+      connection: page([]).connection,
+      issue: ISSUE
+    })
+    .mockResolvedValueOnce({
+      ok: true,
+      connection: page([]).connection,
+      issue: current
+    })
+  client.listMiotsuIssueComments.mockResolvedValue(page([]))
+  client.transitionMiotsuIssue.mockResolvedValue({
+    ok: false,
+    error: { code: 'precondition_failed', message: 'The issue changed since it was read.' }
+  })
+  const onIssueUpdated = vi.fn()
+
+  render(
+    <MiotsuIssueWorkspace
+      connection={WRITE_CONNECTION}
+      issue={ISSUE}
+      open
+      project={PROJECT}
+      selection={{
+        installationId: WRITE_CONNECTION.installationId,
+        apiOrigin: WRITE_CONNECTION.apiOrigin,
+        account: WRITE_CONNECTION.account
+      }}
+      target={{ kind: 'local' }}
+      onClose={() => {}}
+      onIssueUpdated={onIssueUpdated}
+    />
+  )
+
+  const state = await screen.findByRole('combobox')
+  fireEvent.keyDown(state, { key: 'Enter' })
+  const todo = await screen.findByRole('option', { name: 'To do' })
+  fireEvent.keyDown(todo, { key: 'Enter' })
+
+  await waitFor(() => expect(client.transitionMiotsuIssue).toHaveBeenCalledTimes(1))
+  expect(client.transitionMiotsuIssue).toHaveBeenCalledWith({ kind: 'local' }, expect.anything(), {
+    issue: '42',
+    toStateId: 's1',
+    version: 3
+  })
+  expect(await screen.findByRole('alert')).toBeTruthy()
+  expect(screen.getByRole('alert').textContent).toMatch(/now To do \(version 4\)/)
+  expect(screen.getByRole('button', { name: 'Retry with version 4' })).toBeTruthy()
+  expect(client.getMiotsuIssue).toHaveBeenCalledTimes(2)
+  expect(client.transitionMiotsuIssue).toHaveBeenCalledTimes(1)
+  expect(onIssueUpdated).toHaveBeenCalledWith(current)
 })
 
 it('shows a posted comment once after refresh, never as an optimistic duplicate', async () => {

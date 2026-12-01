@@ -73,7 +73,7 @@ function parseMiotsuTokenSnapshot(value: unknown): ParsedTokenSnapshot | null {
     return null
   }
   const scopes = readStringList(value.scopes)
-  const projectIds = value.projectIds === undefined ? [] : readStringList(value.projectIds)
+  const projectIds = value.projectIds === undefined ? [] : readProjectIds(value.projectIds)
   const expiresAt = readTimestamp(value.expiresAt)
   const revokedAt = readTimestamp(value.revokedAt)
   if (!scopes || !projectIds || !expiresAt.ok || !revokedAt.ok) {
@@ -85,6 +85,31 @@ function parseMiotsuTokenSnapshot(value: unknown): ParsedTokenSnapshot | null {
     ...(expiresAt.value === undefined ? {} : { expiresAt: expiresAt.value }),
     revokedAt: revokedAt.value ?? null
   }
+}
+
+/** Miotsu's TokenDto emits integer project ids; the record keeps their string form. */
+function readProjectIds(value: unknown): string[] | null {
+  if (!Array.isArray(value)) {
+    return null
+  }
+  const result: string[] = []
+  for (const entry of value) {
+    let id: string
+    if (typeof entry === 'number') {
+      if (!Number.isSafeInteger(entry) || entry < 0) {
+        return null
+      }
+      id = String(entry)
+    } else if (typeof entry === 'string' && entry.length > 0 && entry.length <= 200) {
+      id = entry
+    } else {
+      return null
+    }
+    if (!result.includes(id)) {
+      result.push(id)
+    }
+  }
+  return result
 }
 
 function readStringList(value: unknown): string[] | null {

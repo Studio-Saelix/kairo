@@ -161,6 +161,51 @@ describe('Miotsu connection service', () => {
     expect(status.ok && status.connections).toHaveLength(0)
   })
 
+  it.each([
+    { projectIds: [17], expected: ['17'] },
+    { projectIds: [17, 'project-2', 17], expected: ['17', 'project-2'] },
+    { projectIds: undefined, expected: [] }
+  ])('normalises introspected project ids $projectIds', async ({ projectIds, expected }) => {
+    const { store } = await trackStore()
+    const server = fakeMiotsuServer({
+      introspect: () => jsonResponse(tokenSnapshot({ projectIds }), 200)
+    })
+    const connected = await new MiotsuConnectionService({
+      store,
+      discoveryTransport: server.transport,
+      apiTransport: server.transport
+    }).connect({ baseUrl: TEST_MANIFEST_ORIGIN, token: testToken() })
+    expect(connected.ok).toBe(true)
+    if (connected.ok) {
+      expect(connected.status.projectIds).toEqual(expected)
+    }
+  })
+
+  it.each([[{ projectIds: [-1] }], [{ projectIds: [1.5] }], [{ projectIds: [''] }]])(
+    'rejects an introspection with an invalid project id %#',
+    async ({ projectIds }) => {
+      const { store } = await trackStore()
+      const server = fakeMiotsuServer({
+        introspect: () => jsonResponse(tokenSnapshot({ projectIds }), 200)
+      })
+      const service = new MiotsuConnectionService({
+        store,
+        discoveryTransport: server.transport,
+        apiTransport: server.transport
+      })
+      const connected = await service.connect({
+        baseUrl: TEST_MANIFEST_ORIGIN,
+        token: testToken()
+      })
+      expect(connected.ok).toBe(false)
+      if (!connected.ok) {
+        expect(connected.error.code).toBe('invalid_response')
+      }
+      const status = await service.status()
+      expect(status.ok && status.connections).toHaveLength(0)
+    }
+  )
+
   it('refreshes the manifest identity and verification time on verify', async () => {
     const { store } = await trackStore()
     const first = fakeMiotsuServer({})
