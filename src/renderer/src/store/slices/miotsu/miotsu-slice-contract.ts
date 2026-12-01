@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   MiotsuConnectArgs,
   MiotsuConnectResult,
@@ -18,10 +19,19 @@ export type MiotsuSlice = {
   miotsuStatusChecked: boolean
   miotsuStatusContextKey: string | null
 
-  checkMiotsuConnection: (force?: boolean) => Promise<void>
-  connectMiotsu: (args: MiotsuConnectArgs) => Promise<MiotsuConnectResult>
-  verifyMiotsuConnection: (selection?: MiotsuSelectionArgs) => Promise<MiotsuVerifyResult>
-  revokeMiotsuConnection: (selection?: MiotsuSelectionArgs) => Promise<MiotsuDisconnectResult>
+  checkMiotsuConnection: (target: RuntimeClientTarget, force?: boolean) => Promise<void>
+  connectMiotsu: (
+    target: RuntimeClientTarget,
+    args: MiotsuConnectArgs
+  ) => Promise<MiotsuConnectResult>
+  verifyMiotsuConnection: (
+    target: RuntimeClientTarget,
+    selection?: MiotsuSelectionArgs
+  ) => Promise<MiotsuVerifyResult>
+  revokeMiotsuConnection: (
+    target: RuntimeClientTarget,
+    selection?: MiotsuSelectionArgs
+  ) => Promise<MiotsuDisconnectResult>
 }
 
 export type MiotsuSliceStateCreator = StateCreator<AppState, [], [], MiotsuSlice>

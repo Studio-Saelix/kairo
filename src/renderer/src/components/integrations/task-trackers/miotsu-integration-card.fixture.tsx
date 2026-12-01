@@ -1,6 +1,4 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
-import { useAppStore } from '@/store/index'
 import type { MiotsuConnectionStatus } from '../../../../../shared/miotsu/miotsu-credential-types'
 import { MiotsuIntegrationCard } from './miotsu-integration-card'
 
@@ -25,20 +23,16 @@ const connectedStore = {
   miotsuConnections: [CONNECTION],
   miotsuCredentialProtection: { kind: 'os-keychain' as const },
   miotsuStatusChecked: true,
+  miotsuStatusContextKey: 'local',
   miotsuStatusError: null
 }
 
-function pinStatusContextKey(): void {
-  useAppStore.setState({
-    miotsuStatusContextKey: getProviderRuntimeContextKey(useAppStore.getState().settings)
-  })
-}
+const hostTarget = { kind: 'local' as const }
 
 export const connected = defineFixture({
   width: 760,
   store: connectedStore,
-  setup: pinStatusContextKey,
-  render: () => <MiotsuIntegrationCard />
+  render: () => <MiotsuIntegrationCard hostTarget={hostTarget} />
 })
 
 export const keychainUnavailable = defineFixture({
@@ -52,6 +46,5 @@ export const keychainUnavailable = defineFixture({
       reason: 'the OS keychain is unavailable on this host.'
     }
   },
-  setup: pinStatusContextKey,
-  render: () => <MiotsuIntegrationCard />
+  render: () => <MiotsuIntegrationCard hostTarget={hostTarget} />
 })

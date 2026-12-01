@@ -8,6 +8,7 @@ import { buildMiotsuTokenSettingsUrl } from '../../../../../shared/miotsu/miotsu
 import type { Translate } from '@/i18n/use-translate'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { Button } from '@/components/ui/button'
+import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { useIntegrationSubordinateRowClass } from '../presentation/integration-card-presentation'
 import { resolveMiotsuTokenState, type MiotsuTokenState } from './miotsu-card-state'
 
@@ -157,9 +158,11 @@ export function MiotsuConnectionRow({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() =>
-            tokensUrl === null ? undefined : void window.api.shell.openUrl(tokensUrl)
-          }
+          onClick={() => {
+            if (tokensUrl !== null) {
+              openAppHttpLink(tokensUrl, { destination: 'system' })
+            }
+          }}
           disabled={tokensUrl === null}
           title={
             tokensUrl === null

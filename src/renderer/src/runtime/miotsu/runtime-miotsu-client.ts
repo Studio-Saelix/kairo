@@ -7,21 +7,19 @@ import type {
   MiotsuVerifyResult
 } from '../../../../shared/miotsu/miotsu-credential-types'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { runtimeTargetEnvironmentId } from '../rpc/targets/runtime-client-target'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
-import { rowLessSourceTarget } from '../hosts/selection/default-creation-host'
-import type { RowLessSource as RuntimeMiotsuSettings } from '../hosts/selection/default-creation-host'
 
 const STATUS_TIMEOUT_MS = 15_000
 const MUTATION_TIMEOUT_MS = 30_000
 
-/** Miotsu settings read and act on the selected runtime's keychain, never a renderer copy. */
-export async function miotsuStatus(settings: RuntimeMiotsuSettings): Promise<MiotsuStatusResult> {
-  return miotsuStatusForTarget(rowLessSourceTarget(settings))
+/** Stable scope key for status reads, matching how the settings host is addressed. */
+export function miotsuTargetKey(target: RuntimeClientTarget): string {
+  return runtimeTargetEnvironmentId(target) ?? 'local'
 }
 
-export async function miotsuStatusForTarget(
-  target: RuntimeClientTarget
-): Promise<MiotsuStatusResult> {
+/** Miotsu settings read and act on the selected runtime's keychain, never a renderer copy. */
+export async function miotsuStatus(target: RuntimeClientTarget): Promise<MiotsuStatusResult> {
   return target.kind === 'environment'
     ? callRuntimeRpc<MiotsuStatusResult>(target, 'miotsu.status', undefined, {
         timeoutMs: STATUS_TIMEOUT_MS
@@ -30,10 +28,9 @@ export async function miotsuStatusForTarget(
 }
 
 export async function miotsuConnect(
-  settings: RuntimeMiotsuSettings,
+  target: RuntimeClientTarget,
   args: MiotsuConnectArgs
 ): Promise<MiotsuConnectResult> {
-  const target = rowLessSourceTarget(settings)
   return target.kind === 'environment'
     ? callRuntimeRpc<MiotsuConnectResult>(target, 'miotsu.connect', args, {
         timeoutMs: MUTATION_TIMEOUT_MS
@@ -42,10 +39,9 @@ export async function miotsuConnect(
 }
 
 export async function miotsuVerify(
-  settings: RuntimeMiotsuSettings,
+  target: RuntimeClientTarget,
   selection: MiotsuSelectionArgs
 ): Promise<MiotsuVerifyResult> {
-  const target = rowLessSourceTarget(settings)
   return target.kind === 'environment'
     ? callRuntimeRpc<MiotsuVerifyResult>(target, 'miotsu.verify', selection, {
         timeoutMs: MUTATION_TIMEOUT_MS
@@ -54,10 +50,9 @@ export async function miotsuVerify(
 }
 
 export async function miotsuRevoke(
-  settings: RuntimeMiotsuSettings,
+  target: RuntimeClientTarget,
   selection: MiotsuSelectionArgs
 ): Promise<MiotsuDisconnectResult> {
-  const target = rowLessSourceTarget(settings)
   return target.kind === 'environment'
     ? callRuntimeRpc<MiotsuDisconnectResult>(target, 'miotsu.disconnect', selection, {
         timeoutMs: MUTATION_TIMEOUT_MS

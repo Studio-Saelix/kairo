@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AlertCircle } from 'lucide-react'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   MiotsuConnectionStatus,
   MiotsuCredentialError
@@ -8,13 +9,8 @@ import { MiotsuIcon } from '@/components/icons/MiotsuIcon'
 import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
-import { recomputeOn } from '@/lib/recompute-on'
-import {
-  getProviderRuntimeContextKey,
-  useProviderRuntimeSessionGeneration
-} from '@/runtime/hosts/observations/provider-runtime-context'
-import { defaultScopeHost } from '@/runtime/hosts/selection/default-creation-host'
 import { useAppStore } from '@/store/index'
+import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
 import {
   IntegrationCardDetails,
   IntegrationCardShell
@@ -25,22 +21,24 @@ import { resolveMiotsuCardState } from './miotsu-card-state'
 import { MiotsuRevokeDialog } from './miotsu-revoke-dialog'
 import { MIOTSU_INTEGRATION_SECTION_ID } from './task-provider-integration-section-ids'
 
-export function MiotsuIntegrationCard(): React.JSX.Element {
+export function MiotsuIntegrationCard({
+  hostTarget
+}: {
+  /** The settings page's host: the keychain and RPC target the card reads and acts on. */
+  hostTarget: RuntimeClientTarget
+}): React.JSX.Element {
   const t = useTranslate()
   const connections = useAppStore((state) => state.miotsuConnections)
   const protection = useAppStore((state) => state.miotsuCredentialProtection)
   const statusError = useAppStore((state) => state.miotsuStatusError)
   const statusChecked = useAppStore((state) => state.miotsuStatusChecked)
   const statusContextKey = useAppStore((state) => state.miotsuStatusContextKey)
-  const settings = useAppStore((state) => state.settings)
+  const checkMiotsuConnection = useAppStore((state) => state.checkMiotsuConnection)
   const verifyMiotsuConnection = useAppStore((state) => state.verifyMiotsuConnection)
   const revokeMiotsuConnection = useAppStore((state) => state.revokeMiotsuConnection)
   const mountedRef = useMountedRef()
-  const providerRuntimeSessionGeneration = useProviderRuntimeSessionGeneration()
-  const expectedContextKey = recomputeOn([providerRuntimeSessionGeneration], () =>
-    getProviderRuntimeContextKey(settings)
-  )
-  const checking = !statusChecked || statusContextKey !== expectedContextKey
+  const contextKey = miotsuTargetKey(hostTarget)
+  const checking = !statusChecked || statusContextKey !== contextKey
   const card = resolveMiotsuCardState({ checking, connections, protection, statusError })
   const [connectOpen, setConnectOpen] = useState(false)
   const [verifyByConnection, setVerifyByConnection] = useState<Record<string, MiotsuVerifyEntry>>(
@@ -51,10 +49,16 @@ export function MiotsuIntegrationCard(): React.JSX.Element {
   const [revokeError, setRevokeError] = useState<MiotsuCredentialError | null>(null)
   const connectedCount = card.kind === 'connected' ? card.connections.length : 0
 
+  useEffect(() => {
+    if (checking) {
+      void checkMiotsuConnection(hostTarget)
+    }
+  }, [checkMiotsuConnection, checking, hostTarget])
+
   const verify = async (connection: MiotsuConnectionStatus): Promise<void> => {
     const key = connectionKey(connection)
     setVerifyByConnection((current) => ({ ...current, [key]: { state: 'verifying' } }))
-    const result = await verifyMiotsuConnection(selectionOf(connection))
+    const result = await verifyMiotsuConnection(hostTarget, selectionOf(connection))
     if (!mountedRef.current) {
       return
     }
@@ -72,7 +76,7 @@ export function MiotsuIntegrationCard(): React.JSX.Element {
     }
     setRevokeBusy(true)
     setRevokeError(null)
-    const result = await revokeMiotsuConnection(selectionOf(revokeTarget))
+    const result = await revokeMiotsuConnection(hostTarget, selectionOf(revokeTarget))
     if (!mountedRef.current) {
       return
     }
@@ -182,15 +186,16 @@ export function MiotsuIntegrationCard(): React.JSX.Element {
 
         <p className="text-[11px] text-muted-foreground/70">
           {t('settings.integrations.miotsu.scopeNote', 'Connections are stored on {{host}}.', {
-            host:
-              defaultScopeHost(settings).kind === 'environment'
-                ? 'the selected host'
-                : 'this computer'
+            host: hostTarget.kind === 'environment' ? 'the selected host' : 'this computer'
           })}
         </p>
       </IntegrationCardDetails>
 
-      <MiotsuConnectDialog open={connectOpen} onOpenChange={setConnectOpen} />
+      <MiotsuConnectDialog
+        open={connectOpen}
+        onOpenChange={setConnectOpen}
+        hostTarget={hostTarget}
+      />
       <MiotsuRevokeDialog
         target={revokeTarget}
         busy={revokeBusy}

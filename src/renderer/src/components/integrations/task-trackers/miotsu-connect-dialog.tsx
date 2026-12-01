@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { MiotsuCredentialError } from '../../../../../shared/miotsu/miotsu-credential-types'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
@@ -22,11 +23,13 @@ type ConnectState = 'idle' | 'connecting' | 'error' | 'confirm'
 export function MiotsuConnectDialog({
   open,
   onOpenChange,
-  onConnected
+  onConnected,
+  hostTarget
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onConnected?: () => void
+  hostTarget: RuntimeClientTarget
 }): React.JSX.Element {
   const t = useTranslate()
   const connectMiotsu = useAppStore((state) => state.connectMiotsu)
@@ -63,7 +66,7 @@ export function MiotsuConnectDialog({
     }
     setConnectState('connecting')
     setError(null)
-    const result = await connectMiotsu({
+    const result = await connectMiotsu(hostTarget, {
       baseUrl: url,
       token: secret,
       ...(account.trim() === '' ? {} : { account: account.trim() }),

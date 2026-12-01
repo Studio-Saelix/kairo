@@ -1,10 +1,9 @@
-import { getProviderRuntimeContextKey } from '@/runtime/hosts/observations/provider-runtime-context'
-import { defaultScopeSource } from '@/runtime/hosts/selection/default-creation-host'
 import type { MiotsuConnectionStatus } from '../../../../../shared/miotsu/miotsu-credential-types'
 import {
   miotsuConnect,
   miotsuRevoke,
   miotsuStatus,
+  miotsuTargetKey,
   miotsuVerify
 } from '@/runtime/miotsu/runtime-miotsu-client'
 import type { MiotsuSlice, MiotsuSliceGet, MiotsuSliceSet } from './miotsu-slice-contract'
@@ -20,12 +19,9 @@ export function createMiotsuConnectionActions(
 ): MiotsuConnectionActions {
   let statusRead = 0
 
-  const isCurrentContext = (contextKey: string): boolean =>
-    getProviderRuntimeContextKey(get().settings) === contextKey
-
   return {
-    checkMiotsuConnection: async (force = false) => {
-      const contextKey = getProviderRuntimeContextKey(get().settings)
+    checkMiotsuConnection: async (target, force = false) => {
+      const contextKey = miotsuTargetKey(target)
       if (!force && get().miotsuStatusChecked && get().miotsuStatusContextKey === contextKey) {
         return
       }
@@ -34,8 +30,8 @@ export function createMiotsuConnectionActions(
         set({ miotsuStatusChecked: false })
       }
       try {
-        const result = await miotsuStatus(defaultScopeSource(get().settings))
-        if (read !== statusRead || !isCurrentContext(contextKey)) {
+        const result = await miotsuStatus(target)
+        if (read !== statusRead) {
           return
         }
         set(
@@ -54,45 +50,37 @@ export function createMiotsuConnectionActions(
               }
         )
       } catch {
-        if (read !== statusRead || !isCurrentContext(contextKey)) {
+        if (read !== statusRead) {
           return
         }
         set({ miotsuStatusChecked: true, miotsuStatusContextKey: contextKey })
       }
     },
 
-    connectMiotsu: async (args) => {
-      const contextKey = getProviderRuntimeContextKey(get().settings)
-      const result = await miotsuConnect(defaultScopeSource(get().settings), args)
-      if (result.ok && isCurrentContext(contextKey)) {
-        await get().checkMiotsuConnection(true)
+    connectMiotsu: async (target, args) => {
+      const result = await miotsuConnect(target, args)
+      if (result.ok) {
+        await get().checkMiotsuConnection(target, true)
       }
       return result
     },
 
-    verifyMiotsuConnection: async (selection = {}) => {
-      const contextKey = getProviderRuntimeContextKey(get().settings)
-      const result = await miotsuVerify(defaultScopeSource(get().settings), selection)
-      if (!isCurrentContext(contextKey)) {
-        return result
-      }
+    verifyMiotsuConnection: async (target, selection = {}) => {
+      const result = await miotsuVerify(target, selection)
       if (result.ok) {
         const refreshed = result.verification.status
         set((state) => ({
           miotsuConnections: replaceConnection(state.miotsuConnections, refreshed)
         }))
       } else {
-        await get().checkMiotsuConnection(true)
+        await get().checkMiotsuConnection(target, true)
       }
       return result
     },
 
-    revokeMiotsuConnection: async (selection = {}) => {
-      const contextKey = getProviderRuntimeContextKey(get().settings)
-      const result = await miotsuRevoke(defaultScopeSource(get().settings), selection)
-      if (isCurrentContext(contextKey)) {
-        await get().checkMiotsuConnection(true)
-      }
+    revokeMiotsuConnection: async (target, selection = {}) => {
+      const result = await miotsuRevoke(target, selection)
+      await get().checkMiotsuConnection(target, true)
       return result
     }
   }
