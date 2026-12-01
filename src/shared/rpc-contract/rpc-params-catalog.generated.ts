@@ -693,11 +693,16 @@ import {
 } from './mcp-servers-params'
 import {
   MiotsuConnect,
+  MiotsuIssueComment,
   MiotsuIssueComments,
   MiotsuIssueContext,
+  MiotsuIssueCreate,
   MiotsuIssueGet,
+  MiotsuIssueLinkPullRequest,
   MiotsuIssueList,
   MiotsuIssueSearch,
+  MiotsuIssueTransition,
+  MiotsuIssueUnlinkPullRequest,
   MiotsuSelection,
   MiotsuStatus
 } from './miotsu/miotsu-params'
@@ -1991,11 +1996,16 @@ export const RPC_PARAMS_BY_METHOD = {
   'mcpServers.update': McpServerUpdate,
   'miotsu.connect': MiotsuConnect,
   'miotsu.disconnect': MiotsuSelection,
+  'miotsu.issue.comment': MiotsuIssueComment,
   'miotsu.issue.comments': MiotsuIssueComments,
   'miotsu.issue.context': MiotsuIssueContext,
+  'miotsu.issue.create': MiotsuIssueCreate,
   'miotsu.issue.get': MiotsuIssueGet,
+  'miotsu.issue.linkPr': MiotsuIssueLinkPullRequest,
   'miotsu.issue.list': MiotsuIssueList,
   'miotsu.issue.search': MiotsuIssueSearch,
+  'miotsu.issue.transition': MiotsuIssueTransition,
+  'miotsu.issue.unlinkPr': MiotsuIssueUnlinkPullRequest,
   'miotsu.status': MiotsuStatus,
   'miotsu.verify': MiotsuSelection,
   'mobileRelay.hosts.list': null,

@@ -37,6 +37,15 @@ export function mapStatusFailure(
   body: string | null,
   token?: string
 ): MiotsuCredentialError {
+  if (status === 400) {
+    const code = errorCode(body, token)
+    return {
+      code: 'invalid_request',
+      message: 'Miotsu rejected this request as invalid.',
+      status,
+      ...(code === null ? {} : { detail: code })
+    }
+  }
   if (status === 401) {
     return {
       code: 'reauth_required',

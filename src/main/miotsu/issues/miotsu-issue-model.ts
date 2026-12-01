@@ -163,26 +163,34 @@ function pullRequests(value: unknown): readonly MiotsuIssuePullRequest[] {
   }
   const pullRequests: MiotsuIssuePullRequest[] = []
   for (const entry of value) {
-    if (!isRecord(entry)) {
-      continue
+    const pullRequest = parseMiotsuPullRequestLink(entry)
+    if (pullRequest !== null) {
+      pullRequests.push(pullRequest)
     }
-    const id = text(entry.id)
-    if (id === null) {
-      continue
-    }
-    const state = entry.state
-    pullRequests.push({
-      id,
-      url: normalizeMiotsuHttpsUrl(entry.url, { allowQuery: true }),
-      title: display(entry.title),
-      provider: display(entry.provider),
-      state:
-        state === 'open' || state === 'merged' || state === 'closed' || state === 'unknown'
-          ? state
-          : 'unknown'
-    })
   }
   return pullRequests
+}
+
+/** One pull-request link DTO from a read model or a `pullRequests.link` response. REQ-123. */
+export function parseMiotsuPullRequestLink(value: unknown): MiotsuIssuePullRequest | null {
+  if (!isRecord(value)) {
+    return null
+  }
+  const id = text(value.id)
+  if (id === null) {
+    return null
+  }
+  const state = value.state
+  return {
+    id,
+    url: normalizeMiotsuHttpsUrl(value.url, { allowQuery: true, allowFragment: true }),
+    title: display(value.title),
+    provider: display(value.provider),
+    state:
+      state === 'open' || state === 'merged' || state === 'closed' || state === 'unknown'
+        ? state
+        : 'unknown'
+  }
 }
 
 function attachments(value: unknown): readonly MiotsuIssueAttachment[] {

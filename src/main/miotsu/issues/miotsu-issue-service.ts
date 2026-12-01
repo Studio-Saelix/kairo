@@ -1,10 +1,5 @@
+import type { MiotsuSelectionArgs } from '../../../shared/miotsu/miotsu-credential-types'
 import type {
-  MiotsuCredentialError,
-  MiotsuSelectionArgs,
-  MiotsuStoredConnection
-} from '../../../shared/miotsu/miotsu-credential-types'
-import type {
-  MiotsuConnectionIdentity,
   MiotsuIssueCommentsResult,
   MiotsuIssueContextResult,
   MiotsuIssueGetResult,
@@ -12,12 +7,9 @@ import type {
 } from '../../../shared/miotsu/miotsu-issue-types'
 import type { MiotsuApiTransport } from '../credentials/miotsu-api-client'
 import type { MiotsuCredentialStore } from '../credentials/miotsu-credential-store'
-import {
-  resolveMiotsuTarget,
-  type MiotsuConnectionLookup
-} from '../credentials/miotsu-connection-target'
 import { getMiotsuCredentialStore } from '../credentials/miotsu-service'
 import { readMiotsuAgentContext } from './miotsu-agent-context'
+import { openMiotsuIssueAccess } from './miotsu-issue-access'
 import {
   listMiotsuComments,
   listMiotsuIssues,
@@ -25,8 +17,7 @@ import {
   searchMiotsuIssues,
   type MiotsuCommentListOptions,
   type MiotsuIssueListOptions,
-  type MiotsuIssueSearchOptions,
-  type MiotsuReaderAccess
+  type MiotsuIssueSearchOptions
 } from './miotsu-issue-reader'
 
 export type MiotsuIssueGetArgs = MiotsuSelectionArgs & Readonly<{ issue: string }>
@@ -42,10 +33,6 @@ export type MiotsuIssueCommentsArgs = MiotsuSelectionArgs &
 export type MiotsuIssueContextArgs = MiotsuSelectionArgs &
   Readonly<{ issue: string; project?: string }>
 
-type Access =
-  | { ok: true; access: MiotsuReaderAccess; connection: MiotsuConnectionIdentity }
-  | { ok: false; error: MiotsuCredentialError }
-
 export type MiotsuIssueServiceOptions = Readonly<{
   store: MiotsuCredentialStore
   apiTransport?: MiotsuApiTransport
@@ -58,12 +45,10 @@ export type MiotsuIssueServiceOptions = Readonly<{
 export class MiotsuIssueService {
   private readonly store: MiotsuCredentialStore
   private readonly apiTransport: MiotsuApiTransport | undefined
-  private readonly lookup: MiotsuConnectionLookup
 
   constructor(options: MiotsuIssueServiceOptions) {
     this.store = options.store
     this.apiTransport = options.apiTransport
-    this.lookup = { store: options.store }
   }
 
   async getIssue(args: MiotsuIssueGetArgs): Promise<MiotsuIssueGetResult> {
@@ -121,45 +106,14 @@ export class MiotsuIssueService {
     return result.ok ? { ok: true, connection: resolved.connection, context: result.value } : result
   }
 
-  private async open(args: MiotsuSelectionArgs): Promise<Access> {
-    const target = await resolveMiotsuTarget(this.lookup, args)
-    if (!target.ok) {
-      return target
-    }
-    let token: string | null
-    try {
-      token = await this.store.readToken({
-        installationId: target.connection.installationId,
-        apiOrigin: target.connection.apiOrigin,
-        account: target.connection.account
-      })
-    } catch {
-      return {
-        ok: false,
-        error: {
-          code: 'storage_failed',
-          message: 'Kairo could not read the Miotsu token from the credential store.'
-        }
-      }
-    }
-    if (token === null) {
-      return {
-        ok: false,
-        error: {
-          code: 'credential_missing',
-          message: 'Kairo has no saved token for this Miotsu connection. Connect again.'
-        }
-      }
-    }
-    return {
-      ok: true,
-      connection: identityOf(target.connection),
-      access: {
-        connection: target.connection,
-        token,
-        ...(this.apiTransport === undefined ? {} : { transport: this.apiTransport })
-      }
-    }
+  private open(args: MiotsuSelectionArgs) {
+    return openMiotsuIssueAccess(
+      {
+        store: this.store,
+        ...(this.apiTransport === undefined ? {} : { apiTransport: this.apiTransport })
+      },
+      args
+    )
   }
 }
 
@@ -173,12 +127,4 @@ export function getMiotsuIssueService(): MiotsuIssueService {
 
 export function _resetMiotsuIssueServiceForTests(): void {
   service = null
-}
-
-function identityOf(connection: MiotsuStoredConnection): MiotsuConnectionIdentity {
-  return {
-    installationId: connection.installationId,
-    apiOrigin: connection.apiOrigin,
-    account: connection.account
-  }
 }

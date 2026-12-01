@@ -8,6 +8,8 @@ export type MiotsuUrlPolicy = Readonly<{
   webOrigin?: string
   allowQuery?: boolean
   allowCommentFragment?: boolean
+  /** Pull-request URLs are untrusted data but may carry any fragment. */
+  allowFragment?: boolean
 }>
 
 /**
@@ -39,7 +41,7 @@ export function normalizeMiotsuHttpsUrl(
   if (policy.allowQuery !== true && url.search !== '') {
     return null
   }
-  if (url.hash !== '') {
+  if (url.hash !== '' && policy.allowFragment !== true) {
     if (policy.allowCommentFragment !== true || !COMMENT_FRAGMENT.test(url.hash)) {
       return null
     }

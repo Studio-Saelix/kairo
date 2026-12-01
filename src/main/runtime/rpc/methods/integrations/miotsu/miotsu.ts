@@ -1,13 +1,19 @@
 import { defineMethod } from '../../../core'
 import { getMiotsuConnectionService } from '../../../../../miotsu/credentials/miotsu-service'
 import { getMiotsuIssueService } from '../../../../../miotsu/issues/miotsu-issue-service'
+import { getMiotsuIssueWriteService } from '../../../../../miotsu/issues/writes/miotsu-issue-write-service'
 import {
   MiotsuConnect,
+  MiotsuIssueComment,
   MiotsuIssueComments,
   MiotsuIssueContext,
+  MiotsuIssueCreate,
   MiotsuIssueGet,
+  MiotsuIssueLinkPullRequest,
   MiotsuIssueList,
   MiotsuIssueSearch,
+  MiotsuIssueTransition,
+  MiotsuIssueUnlinkPullRequest,
   MiotsuSelection,
   MiotsuStatus
 } from '../../../../../../shared/rpc-contract/miotsu/miotsu-params'
@@ -157,5 +163,84 @@ export const MIOTSU_METHODS = [
         ...(params.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
         ...(params.account === undefined ? {} : { account: params.account })
       })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.create',
+    permission: 'workspace',
+    params: MiotsuIssueCreate,
+    handler: async (params) =>
+      getMiotsuIssueWriteService().createIssue({
+        project: params.project,
+        title: params.title,
+        ...(params.description === undefined ? {} : { description: params.description }),
+        ...(params.stateId === undefined ? {} : { stateId: params.stateId }),
+        ...(params.assigneeUserId === undefined ? {} : { assigneeUserId: params.assigneeUserId }),
+        ...(params.priority === undefined ? {} : { priority: params.priority }),
+        ...(params.parentId === undefined ? {} : { parentId: params.parentId }),
+        ...(params.labelIds === undefined ? {} : { labelIds: params.labelIds }),
+        ...selectionOf(params)
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.comment',
+    permission: 'workspace',
+    params: MiotsuIssueComment,
+    handler: async (params) =>
+      getMiotsuIssueWriteService().createComment({
+        issue: params.issue,
+        body: params.body,
+        ...(params.replyToId === undefined ? {} : { replyToId: params.replyToId }),
+        ...selectionOf(params)
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.transition',
+    permission: 'workspace',
+    params: MiotsuIssueTransition,
+    handler: async (params) =>
+      getMiotsuIssueWriteService().transitionIssue({
+        issue: params.issue,
+        toStateId: params.toStateId,
+        ...(params.comment === undefined ? {} : { comment: params.comment }),
+        ...(params.version === undefined ? {} : { version: params.version }),
+        ...(params.ifMatch === undefined ? {} : { ifMatch: params.ifMatch }),
+        ...selectionOf(params)
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.linkPr',
+    permission: 'workspace',
+    params: MiotsuIssueLinkPullRequest,
+    handler: async (params) =>
+      getMiotsuIssueWriteService().linkPullRequest({
+        issue: params.issue,
+        url: params.url,
+        ...(params.title === undefined ? {} : { title: params.title }),
+        ...(params.provider === undefined ? {} : { provider: params.provider }),
+        ...selectionOf(params)
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.issue.unlinkPr',
+    permission: 'workspace',
+    params: MiotsuIssueUnlinkPullRequest,
+    handler: async (params) =>
+      getMiotsuIssueWriteService().unlinkPullRequest({
+        issue: params.issue,
+        linkId: params.linkId,
+        ...selectionOf(params)
+      })
   })
 ]
+
+function selectionOf(params: { installationId?: string; apiOrigin?: string; account?: string }): {
+  installationId?: string
+  apiOrigin?: string
+  account?: string
+} {
+  return {
+    ...(params.installationId === undefined ? {} : { installationId: params.installationId }),
+    ...(params.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
+    ...(params.account === undefined ? {} : { account: params.account })
+  }
+}

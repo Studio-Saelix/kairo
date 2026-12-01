@@ -27,7 +27,11 @@ export type MiotsuApiRequest = {
   connection: Pick<MiotsuStoredConnection, 'apiBaseUrl' | 'pinnedAddresses' | 'authentication'>
   token: string
   path: string
-  method?: 'GET' | 'DELETE'
+  method?: 'GET' | 'DELETE' | 'POST'
+  /** Write-only headers such as `Idempotency-Key` and `If-Match`. The credential pin wins. */
+  headers?: Readonly<Record<string, string>>
+  /** Serialized as JSON with the profile Content-Type. Never carries a token. */
+  body?: unknown
   transport?: MiotsuApiTransport
   timeoutMs?: number
   /** When set, the body is read inside the decoded-byte, depth, array and decompression caps. */
@@ -69,16 +73,22 @@ export async function requestMiotsuApi(request: MiotsuApiRequest): Promise<Miots
   }
   const transport = request.transport ?? systemMiotsuDiscoveryTransport
   const method = request.method ?? 'GET'
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    ...request.headers,
+    ...authenticationHeader(request.connection.authentication, request.token)
+  }
+  if (request.body !== undefined) {
+    headers['Content-Type'] = 'application/json; charset=utf-8'
+  }
   let response: Response
   try {
     response = await transport.request(
       resolved.url,
       {
         method,
-        headers: {
-          Accept: 'application/json',
-          ...authenticationHeader(request.connection.authentication, request.token)
-        },
+        headers,
+        ...(request.body === undefined ? {} : { body: JSON.stringify(request.body) }),
         redirect: 'manual',
         signal: AbortSignal.timeout(request.timeoutMs ?? DEFAULT_TIMEOUT_MS)
       },

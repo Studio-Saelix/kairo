@@ -1,6 +1,11 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { OptionalBoolean, OptionalString, requiredString } from '../rpc-param-primitives'
+import {
+  OptionalBoolean,
+  OptionalPlainString,
+  OptionalString,
+  requiredString
+} from '../rpc-param-primitives'
 
 const OptionalPositiveInteger = lazyZodSchema(() =>
   z
@@ -103,6 +108,58 @@ export const MiotsuIssueContext = lazyZodSchema(() =>
   z.object({
     issue: requiredString('A Miotsu issue id or identifier is required'),
     project: OptionalString,
+    ...selectionFields
+  })
+)
+
+export const MiotsuIssueCreate = lazyZodSchema(() =>
+  z.object({
+    project: requiredString('A Miotsu project route reference is required'),
+    title: requiredString('An issue title is required'),
+    description: OptionalPlainString,
+    stateId: OptionalString,
+    assigneeUserId: OptionalString,
+    priority: OptionalString,
+    parentId: OptionalString,
+    labelIds: z.array(z.string().min(1)).max(200).optional(),
+    ...selectionFields
+  })
+)
+
+export const MiotsuIssueComment = lazyZodSchema(() =>
+  z.object({
+    issue: requiredString('A Miotsu issue id or identifier is required'),
+    body: requiredString('A comment body is required'),
+    replyToId: OptionalString,
+    ...selectionFields
+  })
+)
+
+export const MiotsuIssueTransition = lazyZodSchema(() =>
+  z.object({
+    issue: requiredString('A Miotsu issue id or identifier is required'),
+    toStateId: requiredString('A target state id is required'),
+    comment: OptionalPlainString,
+    version: OptionalPositiveInteger,
+    ifMatch: OptionalPlainString,
+    ...selectionFields
+  })
+)
+
+export const MiotsuIssueLinkPullRequest = lazyZodSchema(() =>
+  z.object({
+    issue: requiredString('A Miotsu issue id or identifier is required'),
+    url: requiredString('A pull-request URL is required'),
+    title: OptionalString,
+    provider: OptionalString,
+    ...selectionFields
+  })
+)
+
+export const MiotsuIssueUnlinkPullRequest = lazyZodSchema(() =>
+  z.object({
+    issue: requiredString('A Miotsu issue id or identifier is required'),
+    linkId: requiredString('A pull-request link id is required'),
     ...selectionFields
   })
 )

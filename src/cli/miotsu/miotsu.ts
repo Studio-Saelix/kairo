@@ -11,6 +11,12 @@ import type {
   MiotsuIssueGetResult,
   MiotsuIssueListResult
 } from '../../shared/miotsu/miotsu-issue-types'
+import type {
+  MiotsuCommentWriteResult,
+  MiotsuIssueWriteResult,
+  MiotsuPullRequestLinkResult,
+  MiotsuPullRequestUnlinkResult
+} from '../../shared/miotsu/miotsu-write-types'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getOptionalPositiveIntegerFlag,
@@ -32,6 +38,12 @@ import {
   formatMiotsuIssueListResult,
   formatMiotsuIssueResult
 } from './miotsu-issue-format'
+import {
+  formatMiotsuCommentWriteResult,
+  formatMiotsuIssueWriteResult,
+  formatMiotsuPullRequestLinkResult,
+  formatMiotsuPullRequestUnlinkResult
+} from './miotsu-write-format'
 
 const TOKEN_ENV = 'KAIRO_MIOTSU_TOKEN'
 const MAX_TOKEN_LENGTH = 4096
@@ -142,6 +154,63 @@ export const MIOTSU_HANDLERS: Record<string, CommandHandler> = {
     })
     throwOnFailure(response.result)
     printResult(response, json, (result) => (result.ok ? formatMiotsuContext(result) : ''))
+  },
+  'miotsu issue create': async ({ client, flags, json }) => {
+    const response = await client.call<MiotsuIssueWriteResult>('miotsu.issue.create', {
+      project: getRequiredStringFlag(flags, 'project'),
+      title: getRequiredStringFlag(flags, 'title'),
+      ...stringArg(flags, 'description'),
+      ...stringArg(flags, 'state-id', 'stateId'),
+      ...stringArg(flags, 'assignee-user-id', 'assigneeUserId'),
+      ...stringArg(flags, 'priority'),
+      ...stringArg(flags, 'parent-id', 'parentId'),
+      ...listArg(flags, 'label-ids', 'labelIds'),
+      ...selection(flags)
+    })
+    throwOnFailure(response.result)
+    printResult(response, json, formatMiotsuIssueWriteResult)
+  },
+  'miotsu issue comment': async ({ client, flags, json }) => {
+    const response = await client.call<MiotsuCommentWriteResult>('miotsu.issue.comment', {
+      issue: getRequiredStringFlag(flags, 'issue'),
+      body: getRequiredStringFlag(flags, 'body'),
+      ...stringArg(flags, 'reply-to-id', 'replyToId'),
+      ...selection(flags)
+    })
+    throwOnFailure(response.result)
+    printResult(response, json, formatMiotsuCommentWriteResult)
+  },
+  'miotsu issue transition': async ({ client, flags, json }) => {
+    const response = await client.call<MiotsuIssueWriteResult>('miotsu.issue.transition', {
+      issue: getRequiredStringFlag(flags, 'issue'),
+      toStateId: getRequiredStringFlag(flags, 'to-state-id'),
+      ...stringArg(flags, 'comment'),
+      ...numberArg(flags, 'version'),
+      ...stringArg(flags, 'if-match', 'ifMatch'),
+      ...selection(flags)
+    })
+    throwOnFailure(response.result)
+    printResult(response, json, formatMiotsuIssueWriteResult)
+  },
+  'miotsu issue link-pr': async ({ client, flags, json }) => {
+    const response = await client.call<MiotsuPullRequestLinkResult>('miotsu.issue.linkPr', {
+      issue: getRequiredStringFlag(flags, 'issue'),
+      url: getRequiredStringFlag(flags, 'url'),
+      ...stringArg(flags, 'title'),
+      ...stringArg(flags, 'provider'),
+      ...selection(flags)
+    })
+    throwOnFailure(response.result)
+    printResult(response, json, formatMiotsuPullRequestLinkResult)
+  },
+  'miotsu issue unlink-pr': async ({ client, flags, json }) => {
+    const response = await client.call<MiotsuPullRequestUnlinkResult>('miotsu.issue.unlinkPr', {
+      issue: getRequiredStringFlag(flags, 'issue'),
+      linkId: getRequiredStringFlag(flags, 'link-id'),
+      ...selection(flags)
+    })
+    throwOnFailure(response.result)
+    printResult(response, json, formatMiotsuPullRequestUnlinkResult)
   }
 }
 
@@ -155,9 +224,27 @@ function numberArg(flags: Flags, name: string, key = name): Record<string, numbe
   return value === undefined ? {} : { [key]: value }
 }
 
+function listArg(flags: Flags, name: string, key = name): Record<string, string[]> {
+  const value = getOptionalStringFlag(flags, name)
+  if (value === undefined) {
+    return {}
+  }
+  const items = value
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0)
+  return items.length === 0 ? {} : { [key]: items }
+}
+
 function throwOnFailure(result: { ok: true } | { ok: false; error: MiotsuCredentialError }): void {
   if (!result.ok) {
-    throw new RuntimeClientError(result.error.code, result.error.message)
+    const { status, detail, retryable, currentVersion } = result.error
+    throw new RuntimeClientError(result.error.code, result.error.message, {
+      ...(status === undefined ? {} : { status }),
+      ...(detail === undefined ? {} : { detail }),
+      ...(retryable === undefined ? {} : { retryable }),
+      ...(currentVersion === undefined ? {} : { currentVersion })
+    })
   }
 }
 
