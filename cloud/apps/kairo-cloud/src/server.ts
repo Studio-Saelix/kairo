@@ -11,6 +11,8 @@ export type AppDeps = {
   logger: Logger
   // The identity surface is mounted when configured; the health surface works without it.
   identity?: Hono
+  // The connector surface is mounted when configured; the health surface works without it.
+  connector?: Hono
 }
 
 type Readiness =
@@ -83,6 +85,7 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
   })
 
   if (deps.identity) app.route('/', deps.identity)
+  if (deps.connector) app.route('/', deps.connector)
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404))
 

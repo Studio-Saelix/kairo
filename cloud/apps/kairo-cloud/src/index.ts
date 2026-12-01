@@ -6,6 +6,9 @@ import { latestVersion, loadMigrations } from './db/migrate.js'
 import { createDatabase } from './db/pool.js'
 import { createLogger, errorFields } from './logger.js'
 import { createIdentityRoutes, encryptionKeyFrom } from './identity/identity-service.js'
+import { createConnectorRoutes } from './connector/connector-service.js'
+import { createDeliveryNotifier } from './connector/connector-notifier.js'
+import { runConnectorMaintenance } from './connector/connector-queue.js'
 import { createApp } from './server.js'
 
 function readVersion(): string {
@@ -60,8 +63,22 @@ try {
 const expectedMigration = latestVersion(loadMigrations())
 const db = createDatabase(config.databaseUrl, logger)
 const identity = createIdentityRoutes({ db, logger, config, keys, encryptionKey })
+const notifier = createDeliveryNotifier(config.databaseUrl, logger)
+const connector = createConnectorRoutes({
+  db,
+  logger,
+  keys,
+  issuer: config.publicBaseUrl,
+  notifier
+})
+const maintenance = setInterval(() => {
+  void runConnectorMaintenance(db, logger).catch((error: unknown) =>
+    logger.warn('connector maintenance failed', errorFields(error))
+  )
+}, 10 * 60_000)
+maintenance.unref()
 const server = createAdaptorServer(
-  createApp({ version, db, expectedMigration, logger, identity })
+  createApp({ version, db, expectedMigration, logger, identity, connector })
 )
 
 server.on('error', (error) => {
@@ -93,9 +110,11 @@ function shutdown(signal: NodeJS.Signals): void {
   new Promise<void>((resolve, reject) =>
     server.close((error) => (error ? reject(error) : resolve()))
   )
+    .then(() => notifier.close())
     .then(() => db.close())
     .then(() => {
       clearTimeout(deadline)
+      clearInterval(maintenance)
       logger.info('shutdown complete')
     })
     .catch((error: unknown) => {
