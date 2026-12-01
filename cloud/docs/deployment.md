@@ -245,6 +245,27 @@ Schedule it daily with cron (adjust the path and time):
 15 3 * * * cd /opt/kairo/cloud/apps/kairo-cloud && docker compose --profile backup run --rm backup >> "$HOME/kairo-backup.log" 2>&1
 ```
 
+### Artifact blobs
+
+An artifact's metadata lives in PostgreSQL but its bytes live on the `artifacts` volume, so a dump
+alone would restore links to missing files. Each run therefore also writes
+`kairo-YYYYMMDDTHHMMSSZ.artifacts.tar.age` from the volume, encrypted to the same recipient and with
+its own `.sha256`. Restore the dump and the archive **from the same timestamp**:
+
+```sh
+# database, as usual
+docker compose --profile backup run --rm backup /scripts/restore.sh \
+  /backups/kairo-20261201T030000Z.dump.age --database kairo_restored
+
+# blobs, into an empty directory or the volume mount point
+docker compose --profile backup run --rm backup /scripts/restore-artifacts.sh \
+  /backups/kairo-20261201T030000Z.artifacts.tar.age --target /artifacts-restore --force
+```
+
+`restore-artifacts.sh` verifies the checksum before decrypting and refuses a non-empty target without
+`--force`, so a truncated archive cannot half-extract over live blobs. The archive preserves the
+`<account>/<slug>/v<N>/` layout, so extracting it into the artifacts volume directory is enough.
+
 ### Retention sweep
 
 Two sweeps with different privileges:
