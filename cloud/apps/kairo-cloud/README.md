@@ -189,6 +189,30 @@ inside throwaway schemas they drop afterwards; without the variable they are ski
 TEST_DATABASE_URL=postgres://kairo:dev@127.0.0.1:5432/kairo pnpm --filter @kairo-cloud/app test
 ```
 
+## Protocol end-to-end harness
+
+`node scripts/e2e-protocol.mjs` (or `pnpm --filter @kairo-cloud/app e2e`) drives the whole client
+path against the real process and a disposable database: migrations, the operator CLI, the desktop
+authorize page with a TOTP code, the PKCE session exchange, an Ed25519 connector-token proof, a
+GitHub App connect trip against a local fake, a hello with a trigger rule, a signed
+`pull_request.opened` webhook, the trigger poll, a second machine's isolation, an app restart
+mid-lease, the `done` ack, and the duplicate-webhook dedupe. It prints a PASS/FAIL table with the
+status codes and ids it observed, and exits non-zero when a step fails or is skipped.
+
+It needs `pnpm install` in `cloud/` and Node 24+. With no `KAIRO_E2E_PG_URL` it starts a throwaway
+`postgres:17-alpine` container and removes it afterwards; with it set, it creates and drops a
+temporary database on that server:
+
+```sh
+KAIRO_E2E_PG_URL=postgres://user:pass@127.0.0.1:5432/postgres \
+  pnpm --filter @kairo-cloud/app e2e
+```
+
+`KAIRO_E2E_KEEP=1` keeps the database and container and prints how to reach them. `--break=signature`
+and `--break=ack` deliberately corrupt those steps to prove the harness fails. The harness is not
+part of `pnpm test`, and it makes no network calls outside `127.0.0.1`: GitHub OAuth and its API are
+a local fake.
+
 ## Container
 
 The build context is `cloud/`:
