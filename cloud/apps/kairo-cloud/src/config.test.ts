@@ -57,6 +57,15 @@ describe('parseConfig', () => {
     }
   })
 
+  it('refuses a webhook secret shorter than 32 bytes', () => {
+    expect(problemsOf({ ...valid, GITHUB_WEBHOOK_SECRET: 'short' })).toEqual([
+      'GITHUB_WEBHOOK_SECRET: must be at least 32 bytes'
+    ])
+    expect(
+      parseConfig({ ...valid, GITHUB_WEBHOOK_SECRET: 's'.repeat(32) }).github.webhookSecret
+    ).toBe('s'.repeat(32))
+  })
+
   it('rejects a signing key that is not base64', () => {
     expect(problemsOf({ ...valid, SESSION_SIGNING_KEY: '!'.repeat(64) })).toEqual([
       'SESSION_SIGNING_KEY: must be standard base64'

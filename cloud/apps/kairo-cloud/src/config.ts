@@ -10,6 +10,16 @@ const emptyAsUndefined = (value: unknown): unknown => (value === '' ? undefined 
 
 const optionalText = z.preprocess(emptyAsUndefined, z.string().min(1).optional())
 
+// GitHub signs with the secret's raw bytes; anything shorter than 32 is guessable.
+const webhookSecret = z.preprocess(
+  emptyAsUndefined,
+  z
+    .string()
+    .min(1)
+    .refine((value) => Buffer.byteLength(value, 'utf8') >= 32, 'must be at least 32 bytes')
+    .optional()
+)
+
 // Epoch milliseconds or an ISO-8601 instant, for an optional key retirement deadline.
 const optionalInstant = z.preprocess(emptyAsUndefined, z.string().min(1).optional())
 
@@ -112,7 +122,7 @@ const EnvSchema = z.object({
     emptyAsUndefined,
     z.string().includes('-----BEGIN', { message: 'must be PEM text' }).optional()
   ),
-  GITHUB_WEBHOOK_SECRET: optionalText,
+  GITHUB_WEBHOOK_SECRET: webhookSecret,
   // Pointed at a local fake in tests; github.com in production.
   GITHUB_API_BASE_URL: z.preprocess(
     emptyAsUndefined,

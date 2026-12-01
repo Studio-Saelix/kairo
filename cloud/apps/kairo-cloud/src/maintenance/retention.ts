@@ -10,6 +10,7 @@ export type RetentionCounts = Readonly<{
   tokenCiphertexts: number
   hostKeyNonces: number
   githubPendingLinks: number
+  webhookDeliveries: number
   auditEvents: number
 }>
 
@@ -41,6 +42,10 @@ export async function runRetention(db: Database): Promise<RetentionCounts> {
       tx,
       'DELETE FROM github_pending_links WHERE expires_at < now()'
     )
+    const webhookDeliveries = await affected(
+      tx,
+      `DELETE FROM webhook_deliveries WHERE received_at < now() - interval '30 days'`
+    )
     const auditEvents = await affected(
       tx,
       `DELETE FROM audit_events WHERE created_at < now() - $1 * interval '1 day'`,
@@ -52,6 +57,7 @@ export async function runRetention(db: Database): Promise<RetentionCounts> {
       tokenCiphertexts,
       hostKeyNonces,
       githubPendingLinks,
+      webhookDeliveries,
       auditEvents
     }
   })
