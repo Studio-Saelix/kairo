@@ -118,6 +118,9 @@ const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
 const isWinDevChannel = isWinHourly || isWinDaily || isWinAdhoc
 const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacDaily || isMacAdhoc
 const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
+// A release build names the Kairo feed so electron-builder writes app-update.yml and the
+// latest-linux.yml manifest; --publish never still keeps uploads in the release job.
+const kairoUpdateFeedUrl = process.env.KAIRO_UPDATE_FEED_URL?.trim() || null
 const localBuildVersion =
   isMacRelease || isWinDevChannel ? undefined : process.env.ORCA_LOCAL_BUILD_VERSION
 const isHourlyChannel = isMacHourly || isWinHourly
@@ -884,9 +887,9 @@ module.exports = {
   // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
   // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
   npmRebuild: true,
-  // Kairo has no Studio Saelix-owned release feed yet. Never let packaging embed Orca's publish
-  // provider or app-update.yml; restore a Kairo-owned provider when release distribution is ready.
-  publish: null
+  // Kairo never embeds Orca's publish provider. A release build opts into the Kairo generic feed
+  // through KAIRO_UPDATE_FEED_URL; uploads still happen only in the release job.
+  publish: kairoUpdateFeedUrl ? [{ provider: 'generic', url: kairoUpdateFeedUrl }] : null
 }
 
 // Stamp the effective channel version where node-mode CLI code can read it.

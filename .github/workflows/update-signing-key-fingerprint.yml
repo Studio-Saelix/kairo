@@ -1,0 +1,27 @@
+name: Update signing key fingerprint
+
+# Prints the public half of KAIRO_UPDATE_SIGNING_KEY so the owner can commit it. The seed itself
+# is never printed and the job builds nothing.
+on:
+  push:
+    tags:
+      - 'keycheck-*'
+
+permissions:
+  contents: read
+
+jobs:
+  print:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Print derived public key
+        env:
+          KAIRO_UPDATE_SIGNING_KEY: ${{ secrets.KAIRO_UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          node --input-type=module -e "import { deriveUpdateSigningKey } from './config/scripts/release/update-signing-key.mjs'; console.log('KAIRO_UPDATE_PUBLIC_KEY=' + deriveUpdateSigningKey(process.env.KAIRO_UPDATE_SIGNING_KEY).publicKeyBase64)"
