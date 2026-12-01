@@ -33,9 +33,11 @@ export function MiotsuUnavailable({
         ? t('taskPage.miotsu.tokenExpired', 'This Miotsu token has expired')
         : tokenState === 'rejected'
           ? t('taskPage.miotsu.tokenRejected', 'Miotsu rejected this token')
-          : error?.code === 'insufficient_scope'
-            ? t('taskPage.miotsu.missingScope', 'This token is missing a Miotsu scope')
-            : t('taskPage.miotsu.notConnected', 'Miotsu is not connected')
+          : error?.code === 'forbidden'
+            ? t('taskPage.miotsu.forbidden', 'Miotsu denied access to this project')
+            : error?.code === 'insufficient_scope'
+              ? t('taskPage.miotsu.missingScope', 'This token is missing a Miotsu scope')
+              : t('taskPage.miotsu.notConnected', 'Miotsu is not connected')
   return (
     <div className="mt-4 flex flex-col items-center justify-center rounded-md border border-border/50 bg-muted/50 px-6 py-14 text-center shadow-sm">
       <MiotsuIcon className="mb-4 size-8 text-muted-foreground/60" />
@@ -49,7 +51,7 @@ export function MiotsuUnavailable({
       </p>
       {actionError ? <p className="mt-2 text-xs text-destructive">{actionError}</p> : null}
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-        {tokenState !== 'missing' && tokenState !== null ? (
+        {tokenState !== 'missing' && (tokenState !== null || error !== null) ? (
           <Button variant="outline" onClick={onRefresh}>
             <RefreshCw className="size-4" />
             {t('taskPage.miotsu.retry', 'Retry')}

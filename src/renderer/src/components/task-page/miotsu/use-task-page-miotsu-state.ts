@@ -76,6 +76,9 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
     setSelectedIssue(null)
     setIssuesError(null)
     setProjectsError(null)
+    setStateFilter(null)
+    setSearchInput('')
+    setAppliedSearch('')
   }
 
   useEffect(() => {
@@ -151,7 +154,8 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
             project: selectedProjectRef,
             query,
             stateId: stateFilter,
-            includeArchived
+            includeArchived,
+            limit: MIOTSU_PAGE_LIMIT
           })
         : await listMiotsuIssuePage(miotsuTarget, selection, {
             project: selectedProjectRef,
@@ -253,7 +257,8 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
     miotsuIssuesLoading: issuesLoading,
     miotsuIssuesLoadingMore: issuesLoadingMore,
     miotsuIssuesError: issuesError,
-    miotsuIssuesNextCursor: issuesNextCursor,
+    // Search results are one page; the provider's Load more cursor belongs to the unfiltered list.
+    miotsuIssuesNextCursor: appliedSearch.trim() === '' ? issuesNextCursor : null,
     miotsuIssuesTruncated: issuesTruncated,
     miotsuStateFilter: stateFilter,
     miotsuIncludeArchived: includeArchived,

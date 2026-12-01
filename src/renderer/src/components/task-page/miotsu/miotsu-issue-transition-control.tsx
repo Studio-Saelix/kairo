@@ -72,25 +72,25 @@ export function MiotsuIssueTransitionControl({
         </SelectContent>
       </Select>
       {!allowed && blockedReason ? (
-        <span className="truncate text-[10px] text-muted-foreground" title={blockedReason}>
+        <span className="truncate text-3xs text-muted-foreground" title={blockedReason}>
           {blockedReason}
         </span>
       ) : current === undefined ? (
-        <span className="truncate text-[10px] text-muted-foreground" title={displayed.stateId}>
+        <span className="truncate text-3xs text-muted-foreground" title={displayed.stateId}>
           {t('taskPage.miotsu.stateUnknown', 'State {{stateId}}', { stateId: displayed.stateId })}
         </span>
       ) : null}
       {pending ? (
-        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1 text-3xs text-muted-foreground">
           <LoaderCircle className="size-2.5 animate-spin" />
           {t('taskPage.miotsu.transitionPending', 'Changing state…')}
         </span>
       ) : null}
-      {error ? <span className="text-[10px] text-destructive">{error}</span> : null}
+      {error ? <span className="text-3xs text-destructive">{error}</span> : null}
       {conflict ? (
         <div
           role="alert"
-          className="mt-1 rounded-md border border-status-warning-border bg-status-warning-background px-2.5 py-2 text-[11px] text-status-warning"
+          className="mt-1 rounded-md border border-status-warning-border bg-status-warning-background px-2.5 py-2 text-2xs text-status-warning"
         >
           <div className="flex items-start gap-1.5">
             <AlertTriangle className="mt-0.5 size-3 shrink-0" />

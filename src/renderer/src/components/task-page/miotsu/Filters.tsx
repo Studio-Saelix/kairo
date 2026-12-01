@@ -14,6 +14,7 @@ import { resolveMiotsuActionAvailability } from '../../../../../shared/miotsu/mi
 import { TaskPageListBands } from '../ListBands'
 import { RailPagePrimaryButton, RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
 import { miotsuActionBlockedLabel } from './miotsu-action-labels'
+import { miotsuConnectionKey } from './miotsu-connection-selection'
 
 export function TaskPageMiotsuFilters({
   model
@@ -23,6 +24,7 @@ export function TaskPageMiotsuFilters({
   const t = useTranslate()
   const {
     miotsuConnection,
+    miotsuTaskConnections,
     miotsuProjectCatalog,
     miotsuProjects,
     miotsuProjectsLoading,
@@ -38,6 +40,7 @@ export function TaskPageMiotsuFilters({
     setMiotsuSearchInput,
     setMiotsuCreateIssueOpen,
     selectMiotsuProject,
+    selectMiotsuConnection,
     applyMiotsuSearch,
     clearMiotsuSearch,
     refreshMiotsuIssues
@@ -56,6 +59,29 @@ export function TaskPageMiotsuFilters({
       model={model}
       scope={
         <div className="flex min-w-0 items-center gap-1.5">
+          {miotsuTaskConnections.length > 1 && miotsuConnection ? (
+            <Select
+              value={miotsuConnectionKey(miotsuConnection)}
+              onValueChange={selectMiotsuConnection}
+            >
+              <SelectTrigger size="xs" className="max-w-48 min-w-0">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {miotsuTaskConnections.map((connection) => (
+                  <SelectItem
+                    key={miotsuConnectionKey(connection)}
+                    value={miotsuConnectionKey(connection)}
+                  >
+                    {t('taskPage.miotsu.connectionOption', '{{account}} — {{origin}}', {
+                      account: connection.account,
+                      origin: new URL(connection.apiOrigin).host
+                    })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null}
           <Select
             value={miotsuSelectedProjectRef ?? undefined}
             onValueChange={selectMiotsuProject}

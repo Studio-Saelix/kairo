@@ -48,7 +48,7 @@ export function MiotsuIssueRow({
         selected && 'bg-accent'
       )}
     >
-      <span className="w-16 shrink-0 truncate pt-0.5 font-mono text-[11px] text-muted-foreground">
+      <span className="w-16 shrink-0 truncate pt-0.5 font-mono text-2xs text-muted-foreground">
         {issue.identifier}
       </span>
       <span className="min-w-0 flex-1">
@@ -57,12 +57,12 @@ export function MiotsuIssueRow({
             {issue.title}
           </span>
           {issue.archived ? (
-            <span className="shrink-0 rounded-sm border border-border px-1 text-[10px] text-muted-foreground">
+            <span className="shrink-0 rounded-sm border border-border px-1 text-3xs text-muted-foreground">
               {t('taskPage.miotsu.archived', 'Archived')}
             </span>
           ) : null}
         </span>
-        <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground">
+        <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-2xs text-muted-foreground">
           <span className="truncate">{state}</span>
           {issue.assigneeUserId ? <span>@{issue.assigneeUserId}</span> : null}
           {labels.map((label) => (
@@ -179,7 +179,7 @@ export function MiotsuIssueList({
         </div>
       ) : null}
       {truncated ? (
-        <p className="px-4 py-2 text-center text-[11px] text-muted-foreground">
+        <p className="px-4 py-2 text-center text-2xs text-muted-foreground">
           {t(
             'taskPage.miotsu.truncated',
             'Miotsu returned more issues than this page loads at once. Narrow the filters to see the rest.'

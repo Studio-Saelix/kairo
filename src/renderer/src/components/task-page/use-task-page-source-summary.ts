@@ -1,6 +1,9 @@
 import type { TaskPageSourceAvailabilityPreludeModel } from './use-task-page-source-availability'
 import { useMemo } from 'react'
-import type { TaskProvider } from '../../../../shared/work-items/task-providers'
+import {
+  isAccountBackedTaskSource,
+  type TaskProvider
+} from '../../../../shared/work-items/task-providers'
 import type {
   TaskSourceAvailabilityNotice,
   TaskSourceHostAvailability
@@ -121,14 +124,12 @@ export function useTaskPageSourceSummary(model: TaskPageSourceAvailabilityPrelud
       sourceOptions.find((source) => source.id === taskSource)?.label ?? taskSource
     return getTaskSourceAvailabilityNotice({
       providerLabel,
-      sourceCount:
-        taskSource === 'linear' || taskSource === 'jira' || taskSource === 'miotsu'
-          ? 1
-          : Math.max(1, taskSourceRepoContexts.length),
-      hostAvailability:
-        taskSource === 'linear' || taskSource === 'jira' || taskSource === 'miotsu'
-          ? accountBackedTaskSourceHostAvailability
-          : taskSourceHostAvailability,
+      sourceCount: isAccountBackedTaskSource(taskSource)
+        ? 1
+        : Math.max(1, taskSourceRepoContexts.length),
+      hostAvailability: isAccountBackedTaskSource(taskSource)
+        ? accountBackedTaskSourceHostAvailability
+        : taskSourceHostAvailability,
       hostLabelById
     })
   }, [

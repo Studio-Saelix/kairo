@@ -93,7 +93,13 @@ export async function listMiotsuIssuePage(
 export async function searchMiotsuIssuePage(
   target: RuntimeClientTarget,
   selection: MiotsuSelection,
-  args: { project: string; query: string; stateId?: string | null; includeArchived?: boolean }
+  args: {
+    project: string
+    query: string
+    stateId?: string | null
+    includeArchived?: boolean
+    limit?: number
+  }
 ): Promise<MiotsuIssueListResult> {
   return callMiotsuRpc<MiotsuIssueListResult>(
     target,
@@ -103,6 +109,7 @@ export async function searchMiotsuIssuePage(
       query: args.query,
       ...(args.stateId ? { stateId: args.stateId } : {}),
       ...(args.includeArchived === true ? { includeArchived: true } : {}),
+      ...(args.limit === undefined ? {} : { limit: args.limit }),
       ...selection
     },
     READ_TIMEOUT_MS

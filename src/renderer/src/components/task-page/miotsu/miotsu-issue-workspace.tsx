@@ -26,6 +26,7 @@ import {
 import { miotsuActionBlockedLabel } from './miotsu-action-labels'
 import { MiotsuIssueWorkspaceContent } from './miotsu-issue-workspace-content'
 import type { MiotsuTransitionConflict } from './miotsu-issue-transition-control'
+import { runMiotsuTransition } from './miotsu-issue-transition-runner'
 
 export function MiotsuIssueWorkspace({
   connection,
@@ -154,35 +155,33 @@ export function MiotsuIssueWorkspace({
     }
   }
 
-  const runTransition = async (toStateId: string, version?: number): Promise<void> => {
+  const runTransition = async (toStateId: string, version: number): Promise<void> => {
     if (transitionPending) {
       return
     }
     setTransitionPending(true)
     setTransitionError(null)
-    const result = await transitionMiotsuIssue(target, selection, {
-      issue: displayed.id,
-      toStateId,
-      ...(version === undefined ? {} : { version })
-    })
+    const outcome = await runMiotsuTransition(
+      { target, selection, issue: displayed, toStateId, version },
+      { getIssue: getMiotsuIssue, transition: transitionMiotsuIssue }
+    )
     setTransitionPending(false)
-    if (result.ok) {
+    if (outcome.kind === 'applied') {
       setConflict(null)
-      applyIssue(result.issue)
-      void loadComments(result.issue.id)
+      applyIssue(outcome.issue)
+      void loadComments(outcome.issue.id)
       return
     }
-    if (result.error.code === 'precondition_failed') {
-      const current = await getMiotsuIssue(target, selection, displayed.id)
-      if (current.ok) {
-        applyIssue(current.issue)
-        setConflict({ toStateId, version: current.issue.version, stateId: current.issue.stateId })
-      } else {
-        setTransitionError(result.error.message)
-      }
+    if (outcome.kind === 'conflict') {
+      applyIssue(outcome.issue)
+      setConflict({
+        toStateId: outcome.toStateId,
+        version: outcome.issue.version,
+        stateId: outcome.issue.stateId
+      })
       return
     }
-    setTransitionError(result.error.message)
+    setTransitionError(outcome.error.message)
   }
 
   const submitPullRequestLink = async (): Promise<void> => {
@@ -271,7 +270,7 @@ export function MiotsuIssueWorkspace({
               : miotsuActionBlockedLabel(linkGate.reason, linkGate.capability, t)
           }
           loading={loading}
-          onChangeState={(stateId) => void runTransition(stateId)}
+          onChangeState={(stateId) => void runTransition(stateId, displayed.version)}
           onDismissConflict={() => setConflict(null)}
           onLinkPullRequest={() => void submitPullRequestLink()}
           onRefresh={() => setRefreshNonce((value) => value + 1)}

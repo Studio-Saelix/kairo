@@ -31491,7 +31491,9 @@
       "unavailableBody": "Verify the connection, or manage the integration token in Miotsu, before browsing its issues.",
       "verify": "Verify connection",
       "manageTokens": "Manage tokens in Miotsu",
-      "openSettings": "Open Miotsu settings"
+      "openSettings": "Open Miotsu settings",
+      "connectionOption": "{{account}} — {{origin}}",
+      "forbidden": "Miotsu denied access to this project"
     }
   }
 }

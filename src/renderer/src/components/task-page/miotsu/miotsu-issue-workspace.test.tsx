@@ -33,6 +33,7 @@ const CONNECTION: MiotsuConnectionStatus = {
   webBaseUrl: 'https://miotsu.example.test',
   level: 4,
   scopes: ['project:read', 'comment:read', 'comment:create'],
+  projectIds: [],
   capabilities: [
     { name: 'issues.read', version: 1 },
     { name: 'comments.read', version: 1 },
@@ -102,6 +103,50 @@ function page<T>(items: T[]) {
     }
   }
 }
+
+const READ_ONLY_CONNECTION: MiotsuConnectionStatus = {
+  ...CONNECTION,
+  scopes: ['project:read'],
+  projectIds: [],
+  capabilities: [
+    ...CONNECTION.capabilities,
+    { name: 'issues.transition', version: 1 },
+    { name: 'pullRequests.link', version: 1 }
+  ]
+}
+
+it('keeps every write closed for a read-only token even when the manifest advertises it', async () => {
+  client.getMiotsuIssue.mockResolvedValue({
+    ok: true,
+    connection: page([]).connection,
+    issue: ISSUE
+  })
+  client.listMiotsuIssueComments.mockResolvedValue(page([]))
+
+  render(
+    <MiotsuIssueWorkspace
+      connection={READ_ONLY_CONNECTION}
+      issue={ISSUE}
+      open
+      project={null}
+      selection={{
+        installationId: READ_ONLY_CONNECTION.installationId,
+        apiOrigin: READ_ONLY_CONNECTION.apiOrigin,
+        account: READ_ONLY_CONNECTION.account
+      }}
+      target={{ kind: 'local' }}
+      onClose={() => {}}
+      onIssueUpdated={() => {}}
+    />
+  )
+
+  const state = await screen.findByRole('combobox')
+  expect(state.hasAttribute('disabled')).toBe(true)
+  expect(state.getAttribute('title')).toMatch(/does not carry the scope/)
+  expect(screen.queryByLabelText('Write a comment…')).toBeNull()
+  expect(screen.queryByLabelText('Pull-request URL')).toBeNull()
+  expect(client.transitionMiotsuIssue).not.toHaveBeenCalled()
+})
 
 it('shows a posted comment once after refresh, never as an optimistic duplicate', async () => {
   const first = comment('c1', 'First comment')

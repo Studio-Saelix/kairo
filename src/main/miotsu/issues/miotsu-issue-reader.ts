@@ -238,7 +238,7 @@ export async function listMiotsuProjects(
     return invalidRequest('The page limit is invalid.')
   }
   return scanPages(access, '/projects', {
-    query: new URLSearchParams(),
+    query: new URLSearchParams({ limit: String(limit) }),
     limit,
     ...(options.cursor === undefined ? {} : { cursor: options.cursor }),
     ...(options.maxPages === undefined ? {} : { maxPages: options.maxPages }),

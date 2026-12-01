@@ -2,18 +2,13 @@ import type { SaelixConnectManifest } from '../../../shared/saelix-connect/disco
 import type { MiotsuLevel } from '../../../shared/miotsu/miotsu-credential-types'
 import { miotsuLevelForManifest } from './miotsu-connection-records'
 
-/** The scope the verification read exercises. */
-export const MIOTSU_VERIFIED_READ_SCOPE = 'project:read'
-
 export type MiotsuVerifiedAccess = Readonly<{
-  scopes: readonly string[]
   level: MiotsuLevel
 }>
 
 /**
- * The protocol has no token-introspection route, so verification can only prove the scope of the
- * read it performs. A successful project page proves `project:read`; the effective level is the
- * highest level that read supports, never the manifest's advertised write scopes.
+ * The project read proves the token reaches the API; scopes come from `/tokens/current`. The
+ * manifest decides the level this read supports, never the manifest's advertised write scopes.
  */
 export function verifiedAccessFromProjectsPage(
   manifest: SaelixConnectManifest,
@@ -23,7 +18,6 @@ export function verifiedAccessFromProjectsPage(
     return null
   }
   return {
-    scopes: [MIOTSU_VERIFIED_READ_SCOPE],
     level: miotsuLevelForManifest(manifest) === 1 ? 1 : 2
   }
 }

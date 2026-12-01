@@ -31,7 +31,7 @@ import { translate } from '@/i18n/i18n'
 import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
-import { findMiotsuTaskConnection } from './miotsu/miotsu-provider-availability'
+import { useMiotsuTaskConnection } from './miotsu/use-miotsu-task-connection'
 export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   const {
     settings,
@@ -140,13 +140,9 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   const miotsuContextKey = miotsuTarget ? miotsuTargetKey(miotsuTarget) : null
   const miotsuStatusCurrent =
     miotsuTarget !== null && miotsuStatusChecked && miotsuStatusContextKey === miotsuContextKey
-  // The switcher needs a verified planning connection; a revoked token keeps the chip so the page
-  // can explain the state instead of vanishing, while a disconnected host hides it.
-  const miotsuConnection = useMemo(
-    () => (miotsuStatusCurrent ? findMiotsuTaskConnection(miotsuConnections) : null),
-    [miotsuConnections, miotsuStatusCurrent]
-  )
-  const miotsuConnected = miotsuConnection !== null
+  // A revoked token keeps the chip; more than one verified account is a choice, not a silent find.
+  const { miotsuTaskConnections, miotsuConnection, miotsuConnected, selectMiotsuConnection } =
+    useMiotsuTaskConnection(miotsuConnections, miotsuStatusCurrent)
   useEffect(() => {
     if (miotsuTarget) {
       void checkMiotsuConnection(miotsuTarget)
@@ -239,8 +235,10 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     miotsuTarget: typeof miotsuTarget
     miotsuContextKey: typeof miotsuContextKey
     miotsuStatusCurrent: typeof miotsuStatusCurrent
+    miotsuTaskConnections: typeof miotsuTaskConnections
     miotsuConnection: typeof miotsuConnection
     miotsuConnected: typeof miotsuConnected
+    selectMiotsuConnection: typeof selectMiotsuConnection
     preferredVisibleTaskProviders: typeof preferredVisibleTaskProviders
     defaultTaskSource: typeof defaultTaskSource
     visibleTaskProviders: typeof visibleTaskProviders
@@ -293,8 +291,10 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     miotsuTarget,
     miotsuContextKey,
     miotsuStatusCurrent,
+    miotsuTaskConnections,
     miotsuConnection,
-    miotsuConnected
+    miotsuConnected,
+    selectMiotsuConnection
   }
 }
 export type TaskPageRepoSelectionModel = ReturnType<typeof useTaskPageRepoSelection>

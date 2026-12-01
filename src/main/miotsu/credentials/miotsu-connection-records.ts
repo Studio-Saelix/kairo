@@ -105,6 +105,8 @@ export function parseStoredMiotsuConnection(value: unknown): MiotsuStoredConnect
     pinnedAddresses: value.pinnedAddresses,
     level: value.level,
     scopes: value.scopes,
+    // Older records predate introspection; they keep no project restriction until re-verified.
+    projectIds: isStringArray(value.projectIds) ? value.projectIds : [],
     tokenPrefix: isMiotsuTokenPrefix(value.tokenPrefix) ? value.tokenPrefix : null,
     expiresAt: value.expiresAt,
     connectedAt: value.connectedAt,
@@ -133,6 +135,7 @@ export function toMiotsuConnectionStatus(
     webBaseUrl: connection.manifest.web.baseUrl,
     level: connection.level,
     scopes: connection.scopes,
+    projectIds: connection.projectIds,
     capabilities: connection.manifest.capabilities.map(({ name, version }) => ({ name, version })),
     planningProfilePresent:
       connection.manifest.profiles?.some((profile) => profile.id === 'planning') ?? false,

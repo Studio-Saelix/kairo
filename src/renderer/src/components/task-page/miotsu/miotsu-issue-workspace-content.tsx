@@ -96,7 +96,7 @@ export function MiotsuIssueWorkspaceContent({
       <header className="flex-none border-b border-border/50 bg-muted/30 px-4 py-3">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs text-muted-foreground">
               <span className="font-mono">{displayed.identifier}</span>
               <span>{project?.key ?? displayed.projectKey ?? displayed.projectRef}</span>
               <span>
@@ -148,13 +148,13 @@ export function MiotsuIssueWorkspaceContent({
           onDismissConflict={onDismissConflict}
           onRetryConflict={onRetryConflict}
         />
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-2xs text-muted-foreground">
           {t('taskPage.miotsu.assignee', 'Assignee')}: {displayed.assigneeUserId ?? '—'}
         </span>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-2xs text-muted-foreground">
           {t('taskPage.miotsu.priority', 'Priority')}: {displayed.priority ?? '—'}
         </span>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-2xs text-muted-foreground">
           {miotsuStateName(project, displayed.stateId) ?? displayed.stateId}
         </span>
         {displayed.labelIds.length > 0 ? (
@@ -162,7 +162,7 @@ export function MiotsuIssueWorkspaceContent({
             {displayed.labelIds.map((labelId) => (
               <span
                 key={labelId}
-                className="rounded-sm border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground"
+                className="rounded-sm border border-border px-1.5 py-0.5 text-3xs text-muted-foreground"
               >
                 {miotsuLabelName(project, labelId)}
               </span>
@@ -209,7 +209,7 @@ export function MiotsuIssueWorkspaceContent({
               {displayed.links.map((link) => (
                 <li
                   key={link.id}
-                  className="rounded-sm border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground"
+                  className="rounded-sm border border-border px-1.5 py-0.5 text-2xs text-muted-foreground"
                 >
                   {link.kind} · {link.targetIssueId}
                 </li>
@@ -221,10 +221,7 @@ export function MiotsuIssueWorkspaceContent({
             <span className="text-[13px] font-medium text-foreground">
               {t('taskPage.miotsu.pullRequests', 'Pull requests')}
             </span>
-            <span
-              className="text-[10px] text-muted-foreground"
-              title={linkBlockedReason ?? undefined}
-            >
+            <span className="text-3xs text-muted-foreground" title={linkBlockedReason ?? undefined}>
               {linkAllowed
                 ? t('taskPage.miotsu.linkPrHint', 'Paste an HTTPS pull-request URL')
                 : linkBlockedReason}
@@ -241,7 +238,7 @@ export function MiotsuIssueWorkspaceContent({
                   <span className="min-w-0 flex-1 truncate">
                     {pullRequest.title ?? pullRequest.url ?? pullRequest.id}
                   </span>
-                  <span className="shrink-0 text-[10px] uppercase text-muted-foreground">
+                  <span className="shrink-0 text-3xs uppercase text-muted-foreground">
                     {pullRequest.state}
                   </span>
                   {pullRequest.url ? (
@@ -292,7 +289,7 @@ export function MiotsuIssueWorkspaceContent({
               </Button>
             </div>
           ) : null}
-          {prError ? <p className="mt-1 text-[11px] text-destructive">{prError}</p> : null}
+          {prError ? <p className="mt-1 text-2xs text-destructive">{prError}</p> : null}
         </section>
 
         <section className="border-b border-border/40 px-4 py-4">

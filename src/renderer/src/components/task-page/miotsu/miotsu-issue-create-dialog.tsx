@@ -15,6 +15,13 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   createMiotsuIssue,
@@ -120,19 +127,28 @@ export function MiotsuIssueCreateDialog({
             aria-label={t('taskPage.miotsu.newIssueBody', 'Description')}
           />
           <div className="grid grid-cols-2 gap-2">
-            <select
-              value={stateId}
-              onChange={(event) => setStateId(event.target.value)}
-              className="h-9 rounded-md border border-input bg-background px-2 text-xs"
-              aria-label={t('taskPage.miotsu.state', 'State')}
+            <Select
+              value={stateId === '' ? undefined : stateId}
+              onValueChange={(value) => setStateId(value === 'default' ? '' : value)}
             >
-              <option value="">{t('taskPage.miotsu.defaultState', 'Default state')}</option>
-              {(projectCatalog?.states ?? []).map((state) => (
-                <option key={state.id} value={state.id}>
-                  {state.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                size="sm"
+                className="w-full"
+                aria-label={t('taskPage.miotsu.state', 'State')}
+              >
+                <SelectValue placeholder={t('taskPage.miotsu.defaultState', 'Default state')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">
+                  {t('taskPage.miotsu.defaultState', 'Default state')}
+                </SelectItem>
+                {(projectCatalog?.states ?? []).map((state) => (
+                  <SelectItem key={state.id} value={state.id}>
+                    {state.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Input
               value={priority}
               onChange={(event) => setPriority(event.target.value)}
@@ -148,7 +164,7 @@ export function MiotsuIssueCreateDialog({
               className="col-span-2"
             />
           </div>
-          {error ? <p className="text-[11px] text-destructive">{error}</p> : null}
+          {error ? <p className="text-2xs text-destructive">{error}</p> : null}
         </div>
         <DialogFooter>
           <Button

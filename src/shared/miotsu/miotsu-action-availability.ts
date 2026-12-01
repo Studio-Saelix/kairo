@@ -61,9 +61,9 @@ export type MiotsuActionAvailability =
 
 /**
  * An action appears only when the instance advertises a capability Kairo implements and the token
- * has been verified. A connection that records its write scopes must also hold the action's scope;
- * v1 verification only proves the read scope, so an otherwise verified token is gated by the
- * advertised capability and any 403 the server returns is shown as a scope error. REQ-018/REQ-115.
+ * has been verified. A write additionally needs its own introspected scope: an empty or read-only
+ * scope list never unlocks a write, and there is no fallback to the advertised capability.
+ * REQ-018/REQ-115.
  */
 export function resolveMiotsuActionAvailability(
   status: Pick<
@@ -93,12 +93,7 @@ export function resolveMiotsuActionAvailability(
       requiredScope
     }
   }
-  const provenWriteScopes = status.scopes.filter((scope) => WRITE_SCOPE_SET.has(scope))
-  if (
-    requiredScope !== null &&
-    provenWriteScopes.length > 0 &&
-    !status.scopes.includes(requiredScope)
-  ) {
+  if (requiredScope !== null && !status.scopes.includes(requiredScope)) {
     return { available: false, reason: 'scope-not-granted', capability, requiredScope }
   }
   return { available: true, capability }

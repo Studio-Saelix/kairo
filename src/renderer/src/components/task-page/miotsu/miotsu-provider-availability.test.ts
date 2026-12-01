@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MiotsuConnectionStatus } from '../../../../../shared/miotsu/miotsu-credential-types'
-import { findMiotsuTaskConnection } from './miotsu-provider-availability'
+import { findMiotsuTaskConnections } from './miotsu-provider-availability'
 
 const CONNECTION: MiotsuConnectionStatus = {
   installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
@@ -12,6 +12,7 @@ const CONNECTION: MiotsuConnectionStatus = {
   webBaseUrl: 'https://miotsu.example.test',
   level: 4,
   scopes: ['project:read'],
+  projectIds: [],
   capabilities: [],
   planningProfilePresent: true,
   tokenPrefix: null,
@@ -23,24 +24,31 @@ const CONNECTION: MiotsuConnectionStatus = {
 
 describe('Miotsu provider switcher availability', () => {
   it('shows the provider for a verified connection that advertises planning', () => {
-    expect(findMiotsuTaskConnection([CONNECTION])).toBe(CONNECTION)
+    expect(findMiotsuTaskConnections([CONNECTION])).toEqual([CONNECTION])
   })
 
   it('hides the provider when the manifest has no planning profile', () => {
-    expect(findMiotsuTaskConnection([{ ...CONNECTION, planningProfilePresent: false }])).toBeNull()
+    expect(findMiotsuTaskConnections([{ ...CONNECTION, planningProfilePresent: false }])).toEqual(
+      []
+    )
   })
 
   it('hides the provider when no connection was ever verified', () => {
-    expect(findMiotsuTaskConnection([{ ...CONNECTION, lastVerifiedAt: null }])).toBeNull()
+    expect(findMiotsuTaskConnections([{ ...CONNECTION, lastVerifiedAt: null }])).toEqual([])
   })
 
   it('keeps a revoked token visible so the page can explain it', () => {
     expect(
-      findMiotsuTaskConnection([{ ...CONNECTION, credentialPresent: false }])?.credentialPresent
+      findMiotsuTaskConnections([{ ...CONNECTION, credentialPresent: false }])[0]?.credentialPresent
     ).toBe(false)
   })
 
   it('disappears cleanly with no connections', () => {
-    expect(findMiotsuTaskConnection([])).toBeNull()
+    expect(findMiotsuTaskConnections([])).toEqual([])
+  })
+
+  it('returns both verified planning connections so the page can offer a selector', () => {
+    const second = { ...CONNECTION, account: 'personal' }
+    expect(findMiotsuTaskConnections([CONNECTION, second])).toEqual([CONNECTION, second])
   })
 })

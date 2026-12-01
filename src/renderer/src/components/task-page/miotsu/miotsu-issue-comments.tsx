@@ -71,7 +71,7 @@ export function MiotsuIssueComments({
               key={comment.id}
               className="rounded-md border border-border/50 bg-muted/30 px-3 py-2"
             >
-              <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-2 text-2xs text-muted-foreground">
                 <span className="truncate font-medium text-foreground">{comment.author.name}</span>
                 <span>
                   {formatUiRelativeTimeFromDate(comment.createdAt, undefined, intlLocale)}
@@ -94,9 +94,7 @@ export function MiotsuIssueComments({
             placeholder={t('taskPage.miotsu.commentPlaceholder', 'Write a comment…')}
             aria-label={t('taskPage.miotsu.commentPlaceholder', 'Write a comment…')}
           />
-          {commentError ? (
-            <p className="mt-1 text-[11px] text-destructive">{commentError}</p>
-          ) : null}
+          {commentError ? <p className="mt-1 text-2xs text-destructive">{commentError}</p> : null}
           <div className="mt-2 flex justify-end">
             <Button
               size="sm"

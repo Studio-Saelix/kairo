@@ -46,6 +46,17 @@ it('explains a rejected token and offers verify plus token management', () => {
   expect(screen.getByRole('button', { name: 'Manage tokens in Miotsu' })).toBeTruthy()
 })
 
+it('titles a forbidden list explicitly and offers Retry and Verify', () => {
+  renderUnavailable({
+    canVerify: true,
+    error: { code: 'forbidden', message: 'Miotsu denied this project.' }
+  })
+  expect(screen.getByText('Miotsu denied access to this project')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Verify connection' })).toBeTruthy()
+  expect(screen.queryByText('Miotsu is not connected')).toBeNull()
+})
+
 it('names a missing token without offering a useless retry', () => {
   renderUnavailable({ canManageTokens: true, tokenState: 'missing' })
   expect(screen.getByText('Kairo has no saved Miotsu token')).toBeTruthy()

@@ -96,7 +96,8 @@ export function TaskPageMiotsuContent({
         error={error}
         actionError={actionError}
         canVerify={
-          pageState.kind === 'token-unusable' && miotsuConnection?.credentialPresent === true
+          (pageState.kind === 'token-unusable' || pageState.kind === 'list-error') &&
+          miotsuConnection?.credentialPresent === true
         }
         canManageTokens={pageState.kind === 'token-unusable'}
         onVerify={() => void verify()}

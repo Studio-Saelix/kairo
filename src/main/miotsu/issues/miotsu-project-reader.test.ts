@@ -16,10 +16,10 @@ describe('Miotsu project list', () => {
     const project = base.project as Record<string, unknown>
     const withoutId = { ...base, project: { ...project, id: undefined } }
     const server = issueTestServer((request) => {
-      if (request.path === `${BASE}/projects`) {
+      if (request.path === `${BASE}/projects?limit=50`) {
         return jsonResponse({ items: [withoutId], nextCursor: 'p2' })
       }
-      if (request.path === `${BASE}/projects?cursor=p2`) {
+      if (request.path === `${BASE}/projects?limit=50&cursor=p2`) {
         return jsonResponse({ items: [projectFixture()], nextCursor: null })
       }
       return undefined

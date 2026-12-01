@@ -20,11 +20,38 @@ const VERIFIED = {
 }
 
 describe('Miotsu task-page action availability', () => {
-  it('shows a write action when the manifest advertises it and the token is verified', () => {
-    expect(resolveMiotsuActionAvailability(VERIFIED, 'comment')).toEqual({
-      available: true,
-      capability: 'comments.create'
+  it('hides a write the introspected token scopes do not grant', () => {
+    expect(resolveMiotsuActionAvailability(VERIFIED, 'comment')).toMatchObject({
+      available: false,
+      reason: 'scope-not-granted',
+      requiredScope: 'comment:create'
     })
+  })
+
+  it('never treats an empty scope list as permission to write', () => {
+    expect(
+      resolveMiotsuActionAvailability({ ...VERIFIED, scopes: [] }, 'createIssue')
+    ).toMatchObject({
+      available: false,
+      reason: 'scope-not-granted',
+      requiredScope: 'issue:create'
+    })
+  })
+
+  it('keeps a read action available when the token has no write scopes', () => {
+    expect(resolveMiotsuActionAvailability({ ...VERIFIED, scopes: [] }, 'readIssues')).toEqual({
+      available: true,
+      capability: 'issues.list'
+    })
+  })
+
+  it('shows a write only when both the token scope and the advertised capability are present', () => {
+    expect(
+      resolveMiotsuActionAvailability(
+        { ...VERIFIED, scopes: ['project:read', 'comment:create'] },
+        'comment'
+      )
+    ).toEqual({ available: true, capability: 'comments.create' })
   })
 
   it('hides an action the manifest does not advertise', () => {

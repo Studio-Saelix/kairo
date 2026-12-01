@@ -53,6 +53,13 @@ describe('Miotsu credential flow over the production pinned transport', () => {
       expect(read.method).toBe('GET')
       expect(read.headers['x-api-key']).toBe(token)
     }
+    const introspections = requests.filter(
+      (request) => request.method === 'GET' && request.url.endsWith('/tokens/current')
+    )
+    expect(introspections.length).toBeGreaterThanOrEqual(2)
+    for (const introspection of introspections) {
+      expect(introspection.headers['x-api-key']).toBe(token)
+    }
     const revoke = requests.find(
       (request) => request.method === 'DELETE' && request.url.endsWith('/tokens/current')
     )
@@ -91,6 +98,22 @@ async function startServer(): Promise<{ port: number; requests: SeenRequest[] }>
       if (url.includes('/projects?limit=1')) {
         response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
         response.end(JSON.stringify({ items: [], nextCursor: null }))
+        return
+      }
+      if (url.endsWith('/tokens/current') && request.method === 'GET') {
+        response.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+        response.end(
+          JSON.stringify({
+            id: 'token-1',
+            prefix: 'sct_test',
+            scopes: ['project:read'],
+            projectIds: [],
+            createdAt: '2026-06-01T00:00:00.000Z',
+            expiresAt: null,
+            lastUsedAt: null,
+            revokedAt: null
+          })
+        )
         return
       }
       if (url.endsWith('/tokens/current') && request.method === 'DELETE') {

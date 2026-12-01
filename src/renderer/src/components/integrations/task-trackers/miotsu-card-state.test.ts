@@ -15,6 +15,7 @@ const CONNECTION: MiotsuConnectionStatus = {
   webBaseUrl: 'https://miotsu.example.test',
   level: 2,
   scopes: ['project:read'],
+  projectIds: [],
   capabilities: [
     { name: 'projects.read', version: 1 },
     { name: 'issues.read', version: 1 },
