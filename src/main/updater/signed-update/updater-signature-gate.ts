@@ -4,10 +4,16 @@ import { isKairoReleaseDownloadUrl } from '../../../shared/releases/kairo-releas
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import { UpdaterCheckState } from '../lifecycle/updater-check-state'
+import { clearTrackedLinuxPackageArtifact } from '../linux-package/linux-package-update-recovery'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
 import { fetchUpdateSignature } from './update-signature-fetch'
-import { verifyKairoUpdateSignature, type UpdateSignatureVerdict } from './update-signature'
+import {
+  resolveUpdatePlatform,
+  verifyKairoUpdateSignature,
+  type UpdateSignatureVerdict
+} from './update-signature'
+import { isVerifiedUpdateArtifactForInstall } from './verified-update-artifact'
 
 /**
  * Every Kairo release feed (stable, RC and dev channels) must sign its artifacts. Local build
@@ -23,15 +29,74 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
     this.getAutoUpdater().setFeedURL(getGenericUpdateFeedOptions(url))
   }
 
+  /** A new check or download invalidates the previous artifact's verdict before any install. */
+  protected clearDownloadedUpdateArtifact(): void {
+    this.downloadedArtifactPath = null
+    this.verifiedUpdateArtifact = null
+    clearTrackedLinuxPackageArtifact()
+    if (this.autoUpdater) {
+      this.autoUpdater.autoInstallOnAppQuit = false
+    }
+  }
+
+  /**
+   * electron-updater registers its quit handler synchronously after update-downloaded. Expose the
+   * flag only for that registration, then fail closed until the async gate passes.
+   */
+  protected armQuitInstallHandler(): void {
+    if (!this.autoUpdater) {
+      return
+    }
+    this.autoUpdater.autoInstallOnAppQuit = true
+    queueMicrotask(() => {
+      if (this.autoUpdater) {
+        this.autoUpdater.autoInstallOnAppQuit = false
+      }
+    })
+  }
+
+  /** Remember the artifact electron-updater just produced, dropping any verdict for the old one. */
+  protected rememberDownloadedUpdateArtifact(downloadedFile: string | null | undefined): void {
+    this.downloadedArtifactPath = downloadedFile ?? null
+    this.verifiedUpdateArtifact = null
+    if (this.autoUpdater) {
+      this.autoUpdater.autoInstallOnAppQuit = false
+    }
+  }
+
+  /** Only a verified artifact matching the pending version may install on a normal quit. */
+  protected hasVerifiedPendingArtifact(version: string): boolean {
+    return isVerifiedUpdateArtifactForInstall(
+      this.verifiedUpdateArtifact,
+      version,
+      this.downloadedArtifactPath
+    )
+  }
+
+  /** Event-handler callbacks that keep the pending artifact and its verdict in one place. */
+  protected updateSignatureHandlerContext() {
+    return {
+      clearDownloadedUpdateArtifact: () => this.clearDownloadedUpdateArtifact(),
+      rememberDownloadedUpdateArtifact: (downloadedFile) =>
+        this.rememberDownloadedUpdateArtifact(downloadedFile),
+      armQuitInstallHandler: () => this.armQuitInstallHandler(),
+      allowQuitInstallAfterVerification: () => this.implicitInstallOnQuit
+    }
+  }
+
   protected async verifyDownloadedUpdateSignature(
     version: string,
     downloadedFile?: string | null
   ): Promise<UpdateSignatureVerdict> {
-    this.downloadedArtifactPath = downloadedFile ?? this.downloadedArtifactPath
+    if (downloadedFile) {
+      this.downloadedArtifactPath = downloadedFile
+    }
+    // Re-verification always replaces the cached verdict, including when the file was swapped.
+    this.verifiedUpdateArtifact = null
+    const artifactPath = this.downloadedArtifactPath
     if (this.activeUpdateSource === 'local') {
       return { ok: true, kid: 'local-build' }
     }
-    const artifactPath = this.downloadedArtifactPath
     if (!artifactPath) {
       return {
         ok: false,
@@ -39,21 +104,27 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
         coded: updaterCodedMessage('updateSignatureUnreadable')
       }
     }
-    return verifyKairoUpdateSignature({
+    const verdict = await verifyKairoUpdateSignature({
       artifactPath,
       artifactFilename: path.basename(artifactPath),
       feedUrl: this.activeUpdateFeedUrl,
       targetVersion: version,
       runningVersion: app.getVersion(),
+      platform: resolveUpdatePlatform(),
       allowDowngrade: this.isPinnedBuildActive,
       fetchSignature: fetchUpdateSignature
     })
+    if (verdict.ok) {
+      this.verifiedUpdateArtifact = { version, path: artifactPath, kid: verdict.kid }
+    }
+    return verdict
   }
 
   protected rejectUnverifiedInstall(version: string, verdict: UpdateSignatureVerdict): void {
     if (verdict.ok) {
       return
     }
+    this.clearDownloadedUpdateArtifact()
     recordUpdaterLifecycle(
       'update_signature_rejected',
       { version: version || null, reason: verdict.reason },

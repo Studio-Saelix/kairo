@@ -63,15 +63,22 @@ export abstract class UpdaterRequiredRestart extends UpdaterRemoteStatus {
   }
 
   applyTeamPolicyBeforeQuit(): void {
-    if (this.autoUpdater && this.implicitInstallOnQuit) {
-      const version = this.getPendingInstallVersion()
-      this.autoUpdater.autoInstallOnAppQuit =
-        !this.isMacStagingDeferredToInstall() &&
-        !this.shouldDeferTeamMacStaging() &&
-        this.lastTeamDownload !== version &&
-        !this.isRequiredTeamUpdate(version) &&
-        this.allowsCurrentTeamUpdate(version)
+    if (!this.autoUpdater) {
+      return
     }
+    if (!this.implicitInstallOnQuit) {
+      this.autoUpdater.autoInstallOnAppQuit = false
+      return
+    }
+    const version = this.getPendingInstallVersion()
+    // Never quit-install bytes the gate has not verified for this exact artifact and version.
+    this.autoUpdater.autoInstallOnAppQuit =
+      this.hasVerifiedPendingArtifact(version) &&
+      !this.isMacStagingDeferredToInstall() &&
+      !this.shouldDeferTeamMacStaging() &&
+      this.lastTeamDownload !== version &&
+      !this.isRequiredTeamUpdate(version) &&
+      this.allowsCurrentTeamUpdate(version)
   }
 
   protected requiredUpdateStatusFields(): { requiredByTeam: true; requiredByOrca?: true } {

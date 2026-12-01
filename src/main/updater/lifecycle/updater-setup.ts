@@ -269,8 +269,8 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       },
       isAwaitingMacStaging: () => this.isAwaitingMacStaging(),
       isMacStagingDeferredToInstall: () => this.isMacStagingDeferredToInstall(),
-      shouldAcceptDownloadedUpdate: (version, obsolete) =>
-        this.shouldAcceptDownloadedUpdate(version, obsolete),
+      ...this.updateSignatureHandlerContext(),
+      shouldAcceptDownloadedUpdate: this.shouldAcceptDownloadedUpdate.bind(this),
       watchMacStaging: (version) => this.watchMacStaging(version),
       shouldDeferMacQuitForInstall: () => this.updateInstallMode === 'interactive',
       recordCompletedUpdateCheck: () => this.recordCompletedUpdateCheck(),
