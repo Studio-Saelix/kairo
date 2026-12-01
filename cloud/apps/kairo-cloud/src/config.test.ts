@@ -88,8 +88,12 @@ describe('parseConfig', () => {
     const config = parseConfig(valid)
     expect(config.auth.allowedClientIds).toEqual(['orca-desktop'])
     expect(config.auth.organizationId).toBe('kairo')
-    expect(config.auth.trustedProxyHops).toBe(0)
+    expect(config.auth.trustedProxyHops).toBe(1)
     expect(config.session.previousSigningKey).toBeUndefined()
+  })
+
+  it('allows an explicit zero proxy hop for direct exposure', () => {
+    expect(parseConfig({ ...valid, TRUSTED_PROXY_HOPS: '0' }).auth.trustedProxyHops).toBe(0)
   })
 
   it('refuses a previous key without an id and a malformed retirement instant', () => {

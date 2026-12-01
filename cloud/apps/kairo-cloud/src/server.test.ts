@@ -28,28 +28,19 @@ describe('health surface', () => {
   it('/readyz is 503 when the database is down', async () => {
     const response = await appWith(unreachable).request('/readyz')
     expect(response.status).toBe(503)
-    expect(await response.json()).toEqual({
-      status: 'not_ready',
-      db: 'down',
-      reason: 'database_unavailable',
-      migrations: { current: null, expected: 1 }
-    })
+    expect(await response.json()).toEqual({ ready: false, version: '1.2.3' })
   })
 
   it('/readyz is 503 until the database reaches the expected migration', async () => {
     const response = await appWith(migratedTo(0)).request('/readyz')
     expect(response.status).toBe(503)
-    expect(await response.json()).toMatchObject({ db: 'up', reason: 'migrations_pending' })
+    expect(await response.json()).toEqual({ ready: false, version: '1.2.3' })
   })
 
   it('/readyz is 200 when the database matches the build', async () => {
     const response = await appWith(migratedTo(1)).request('/readyz')
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({
-      status: 'ready',
-      db: 'up',
-      migrations: { current: 1, expected: 1 }
-    })
+    expect(await response.json()).toEqual({ ready: true, version: '1.2.3' })
   })
 
   it('answers unknown routes, including /v1, with a not_found body', async () => {

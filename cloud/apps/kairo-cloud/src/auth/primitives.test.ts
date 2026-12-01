@@ -1,9 +1,9 @@
 import { generateKeyPairSync, randomBytes } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { hashPassword, parsePasswordHash, verifyPassword } from './password.js'
-import { base32Decode, base32Encode, generateTotpSecret, totpAt, verifyTotp } from './totp.js'
+import { base32Decode, base32Encode, generateTotpSecret, totpAt, verifyTotp, verifyTotpStep } from './totp.js'
 import { decodeEncryptionKey, openSecretText, sealSecret } from './secret-box.js'
-import { FailureBackoff } from './rate-limit.js'
+import { FailureBackoff, Semaphore, SemaphoreBusyError } from './rate-limit.js'
 import {
   ACCESS_AUDIENCE,
   JwtVerificationError,
@@ -11,7 +11,8 @@ import {
   loadSigningKeys,
   publicJwks,
   signJwt,
-  verifyJwt
+  verifyJwt,
+  type SigningKey
 } from './signing-keys.js'
 
 function p256(): string {
@@ -46,6 +47,12 @@ describe('TOTP', () => {
     expect(verifyTotp(secret, totpAt(secret, 59_000) as string, 29_000)).toBe(true)
     expect(verifyTotp(secret, totpAt(secret, 59_000) as string, 149_000)).toBe(false)
     expect(verifyTotp(secret, '0000000', 59_000)).toBe(false)
+  })
+
+  it('reports the matched step so a spent step can be refused', () => {
+    const step = verifyTotpStep(secret, totpAt(secret, 59_000) as string, 59_000)
+    expect(step).toBe(1)
+    expect(verifyTotpStep(secret, '000000', 59_000)).toBeNull()
   })
 
   it('generates a base32 secret that decodes to 20 bytes', () => {
@@ -85,6 +92,28 @@ describe('failure backoff', () => {
     expect(backoff.retryAfterMs('a')).toBe(0)
     backoff.recordSuccess('never-seen')
     expect(backoff.retryAfterMs('never-seen')).toBe(0)
+  })
+})
+
+describe('scrypt semaphore', () => {
+  it('rejects when the waiter queue is full', async () => {
+    const gate = new Semaphore(1, { maxQueue: 1, timeoutMs: 1_000 })
+    let release!: () => void
+    const active = gate.run(() => new Promise<void>((resolve) => (release = resolve)))
+    const queued = gate.run(async () => {})
+    await expect(gate.run(async () => {})).rejects.toBeInstanceOf(SemaphoreBusyError)
+    release()
+    await active
+    await queued
+  })
+
+  it('times out a waiter that never gets a slot', async () => {
+    const gate = new Semaphore(1, { maxQueue: 4, timeoutMs: 5 })
+    let release!: () => void
+    const active = gate.run(() => new Promise<void>((resolve) => (release = resolve)))
+    await expect(gate.run(async () => {})).rejects.toBeInstanceOf(SemaphoreBusyError)
+    release()
+    await active
   })
 })
 
@@ -145,6 +174,35 @@ describe('JWTs and JWKS', () => {
     )
     expect(publicJwks(rotation, now).keys.map((key) => key.kid).sort()).toEqual(['new', 'old'])
     expect(publicJwks(rotation, now + 120_000).keys.map((key) => key.kid)).toEqual(['new'])
+  })
+
+  it('rejects a token signed by a key past its not_after', async () => {
+    const material = p256()
+    const rotation = loadSigningKeys(
+      { kid: 'new', material: p256() },
+      { kid: 'old', material, notAfter: now + 60_000 },
+      now
+    )
+    const oldKey = rotation.all.find((key) => key.kid === 'old') as SigningKey
+    const signed = await signJwt(
+      { current: oldKey, all: rotation.all },
+      {
+        audience: ACCESS_AUDIENCE,
+        purpose: SESSION_PURPOSE,
+        subject: 'account-1',
+        issuer: 'https://kairo.test',
+        expiresInSeconds: 900,
+        now
+      }
+    )
+    await expect(
+      verifyJwt(rotation, signed.token, {
+        audience: ACCESS_AUDIENCE,
+        purpose: SESSION_PURPOSE,
+        issuer: 'https://kairo.test',
+        now: now + 120_000
+      })
+    ).rejects.toBeInstanceOf(JwtVerificationError)
   })
 
   it('refuses a duplicate kid with different material and malformed key material', () => {

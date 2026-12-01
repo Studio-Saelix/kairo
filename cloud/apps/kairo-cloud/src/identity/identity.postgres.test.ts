@@ -10,9 +10,11 @@ import { parseConfig, type Config } from '../config.js'
 import { latestVersion, loadMigrations, migrate } from '../db/migrate.js'
 import { createDatabase, type Database } from '../db/pool.js'
 import { createLogger, type Logger } from '../logger.js'
+import { runRetention } from '../maintenance/retention.js'
 import { createApp } from '../server.js'
 import { hostProofMessage } from './host-proof.js'
 import { createIdentityRoutes } from './identity-service.js'
+import { revokeFamiliesForAccount, updatePasswordHash } from './identity-store.js'
 
 const databaseUrl = process.env.TEST_DATABASE_URL
 const EMAIL = 'owner@example.test'
@@ -27,6 +29,10 @@ function p256Material(): string {
 
 function base64urlSha256(value: string): string {
   return createHash('sha256').update(value).digest('base64url')
+}
+
+function sha256(value: string): Buffer {
+  return createHash('sha256').update(value).digest()
 }
 
 function hostKeyPair(): { privateKey: ReturnType<typeof generateKeyPairSync>['privateKey']; x: string } {
@@ -137,7 +143,8 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
   async function postApproval(
     params: URLSearchParams,
     csrf: string,
-    options: { decision?: string; email?: string; password?: string; totp?: string } = {}
+    options: { decision?: string; email?: string; password?: string; totp?: string } = {},
+    headers: Record<string, string> = {}
   ) {
     const form = new URLSearchParams({
       ...Object.fromEntries(params),
@@ -149,18 +156,21 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     })
     return app.request('/v1/desktop/auth/authorize', {
       method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      headers: { 'content-type': 'application/x-www-form-urlencoded', ...headers },
       body: form.toString()
     })
   }
 
-  async function obtainCode(overrides: Record<string, string> = {}) {
+  async function obtainCode(
+    overrides: Record<string, string> = {},
+    headers: Record<string, string> = {}
+  ) {
     const verifier = randomBytes(32).toString('base64url')
     const params = authorizeParams({ code_challenge: base64urlSha256(verifier), ...overrides })
-    const { response, page, csrf } = await fetchPage(params)
+    const { response, page, csrf } = await fetchPage(params, headers)
     expect(response.status).toBe(200)
     expect(csrf).toBeTruthy()
-    const approval = await postApproval(params, csrf as string)
+    const approval = await postApproval(params, csrf as string, {}, headers)
     const location = approval.headers.get('location')
     return {
       verifier,
@@ -181,22 +191,27 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
 
   function exchange(
     obtained: { verifier: string; params: URLSearchParams; code: string | null },
-    overrides: Record<string, string> = {}
+    overrides: Record<string, string> = {},
+    headers: Record<string, string> = {}
   ) {
-    return post('/v1/desktop/auth/session', {
-      code: obtained.code,
-      codeVerifier: obtained.verifier,
-      nonce: obtained.params.get('nonce'),
-      redirectUri: obtained.params.get('redirect_uri'),
-      state: obtained.params.get('state'),
-      localProfileId: obtained.params.get('local_profile_id'),
-      ...overrides
-    })
+    return post(
+      '/v1/desktop/auth/session',
+      {
+        code: obtained.code,
+        codeVerifier: obtained.verifier,
+        nonce: obtained.params.get('nonce'),
+        redirectUri: obtained.params.get('redirect_uri'),
+        state: obtained.params.get('state'),
+        localProfileId: obtained.params.get('local_profile_id'),
+        ...overrides
+      },
+      headers
+    )
   }
 
-  async function signIn() {
-    const obtained = await obtainCode()
-    const response = await exchange(obtained)
+  async function signIn(headers: Record<string, string> = {}) {
+    const obtained = await obtainCode({}, headers)
+    const response = await exchange(obtained, {}, headers)
     expect(response.status).toBe(200)
     const json = (await response.json()) as Json
     return { ...obtained, response, session: json }
@@ -206,8 +221,8 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     return { authorization: `Bearer ${token}` }
   }
 
-  function refresh(refreshToken: string) {
-    return post('/v1/desktop/auth/refresh', { refreshToken })
+  function refresh(refreshToken: string, headers: Record<string, string> = {}) {
+    return post('/v1/desktop/auth/refresh', { refreshToken }, headers)
   }
 
   function proof(
@@ -316,6 +331,7 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
       { localProfileId: 'other-profile' }
     ]
     for (const mismatch of mismatches) {
+      clock += 30_000
       const obtained = await obtainCode()
       const response = await exchange(obtained, mismatch)
       expect(response.status).toBe(400)
@@ -526,6 +542,9 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
       'machine-1'
     ])
     expect(machine.rows[0]?.last_seen_at).not.toBeNull()
+    const bound = await db.query("SELECT detail FROM audit_events WHERE kind = 'host_key_bound'")
+    expect(bound.rows).toHaveLength(1)
+    expect((bound.rows[0]?.detail as Json).reset).toBe(false)
   })
 
   it('answers a stale host proof with serverTime', async () => {
@@ -567,21 +586,25 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     expect(((await withoutProof.json()) as Json).error).toBe('host_proof_required')
   })
 
-  it('refuses a host-key reset without a fresh sign-in and accepts it after one', async () => {
+  it('authorises a host-key reset only from the requesting session, not the account last login', async () => {
     const signedIn = await signIn()
     const first = hostKeyPair()
     const replacement = hostKeyPair()
     expect((await mint(signedIn.session, 'machine-1', proof(first, 'machine-1'))).status).toBe(200)
 
-    await db.query("UPDATE accounts SET last_login_at = now() - interval '1 hour' WHERE id = $1", [accountId])
+    // An unrelated sign-in refreshes accounts.last_login_at but must not make this old session fresh.
+    await db.query("UPDATE sessions SET created_at = now() - interval '11 minutes' WHERE account_id = $1", [accountId])
+    clock += 30_000
+    await signIn()
     const stale = await mint(signedIn.session, 'machine-1', proof(replacement, 'machine-1', { mode: 'reset' }))
     expect(stale.status).toBe(403)
     expect(((await stale.json()) as Json).error).toBe('recent_sign_in_required')
 
-    await db.query('UPDATE accounts SET last_login_at = now() WHERE id = $1', [accountId])
-    const reset = await mint(signedIn.session, 'machine-1', proof(replacement, 'machine-1', { mode: 'reset' }))
+    clock += 30_000
+    const fresh = await signIn()
+    const reset = await mint(fresh.session, 'machine-1', proof(replacement, 'machine-1', { mode: 'reset' }))
     expect(reset.status).toBe(200)
-    expect((await mint(signedIn.session, 'machine-1', proof(replacement, 'machine-1'))).status).toBe(200)
+    expect((await mint(fresh.session, 'machine-1', proof(replacement, 'machine-1'))).status).toBe(200)
   })
 
   it('refuses a machine revoked mid-session', async () => {
@@ -611,13 +634,16 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
       bearer(session.accessToken)
     )
     expect(profile.status).toBe(200)
-    expect(((await profile.json()) as Json).cloud.displayName).toBe('Renamed Owner')
+    const updated = (await profile.json()) as Json
+    expect(updated.cloud.displayName).toBe('Renamed Owner')
+    // Profile rotates the access token; the previous jti is no longer current for this family.
+    expect((await post('/v1/desktop/auth/capabilities', {}, bearer(session.accessToken))).status).toBe(401)
 
-    const unknownOrg = await post('/v1/desktop/auth/org', { orgId: 'org-unknown' }, bearer(session.accessToken))
+    const unknownOrg = await post('/v1/desktop/auth/org', { orgId: 'org-unknown' }, bearer(updated.accessToken))
     expect(unknownOrg.status).toBe(404)
     expect(await unknownOrg.json()).toEqual({ error: 'unknown_org' })
 
-    const org = await post('/v1/desktop/auth/org', { orgId: 'org-1' }, bearer(session.accessToken))
+    const org = await post('/v1/desktop/auth/org', { orgId: 'org-1' }, bearer(updated.accessToken))
     expect(org.status).toBe(200)
     expect(((await org.json()) as Json).cloud.activeOrgId).toBe('org-1')
 
@@ -668,6 +694,15 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
         now: rotationClock
       }
     )
+    // A live session row must name the token's jti (M2), even in this key-rotation probe.
+    const family = await db.query(
+      'INSERT INTO session_families (account_id) VALUES ($1) RETURNING id',
+      [accountId]
+    )
+    await db.query(
+      'INSERT INTO sessions (account_id, family_id, access_jti, expires_at) VALUES ($1, $2, $3, $4)',
+      [accountId, String(family.rows[0]?.id), signedByOld.jti, new Date(rotationClock + 900_000)]
+    )
     const accepted = await rotationApp.request('/v1/desktop/auth/capabilities', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...bearer(signedByOld.token) },
@@ -678,6 +713,231 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     rotationClock += 120_000
     const after = (await (await rotationApp.request('/.well-known/jwks.json')).json()) as Json
     expect(after.keys.map((key: Json) => key.kid)).toEqual(['new'])
+
+    // The same unexpired token signed by the now-retired key is refused, not just hidden from JWKS.
+    const retired = await rotationApp.request('/v1/desktop/auth/capabilities', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...bearer(signedByOld.token) },
+      body: '{}'
+    })
+    expect(retired.status).toBe(401)
+    expect(await retired.json()).toEqual({ error: 'invalid_token' })
+  })
+
+  it('redeems one authorization code exactly once under concurrency', async () => {
+    const obtained = await obtainCode()
+    const responses = await Promise.all([exchange(obtained), exchange(obtained)])
+    const statuses = responses.map((response) => response.status).sort()
+    expect(statuses).toEqual([200, 400])
+  })
+
+  it('answers concurrent refreshes with one rotation and one unspent grace successor', async () => {
+    const signedIn = await signIn()
+    const first = signedIn.session.refreshToken as string
+    const responses = await Promise.all([refresh(first), refresh(first)])
+    expect(responses.map((response) => response.status)).toEqual([200, 200])
+    const bodies = (await Promise.all(responses.map((response) => response.json()))) as Json[]
+    expect(bodies[0]?.refreshToken).toBe(bodies[1]?.refreshToken)
+    const successor = bodies[0]?.refreshToken as string
+
+    const stored = await db.query('SELECT used_at FROM refresh_tokens WHERE token_hash = $1', [sha256(successor)])
+    expect(stored.rows[0]?.used_at).toBeNull()
+    const family = await db.query('SELECT revoked_at FROM session_families ORDER BY created_at DESC LIMIT 1')
+    expect(family.rows[0]?.revoked_at).toBeNull()
+  })
+
+  it('revokes the family when the oldest token in a three-token chain is replayed', async () => {
+    const signedIn = await signIn()
+    const first = signedIn.session.refreshToken as string
+    const second = ((await (await refresh(first)).json()) as Json).refreshToken as string
+    const third = ((await (await refresh(second)).json()) as Json).refreshToken as string
+    expect(third).not.toBe(second)
+
+    const replay = await refresh(first)
+    expect(replay.status).toBe(401)
+    expect(await replay.json()).toEqual({ error: 'invalid_refresh_token' })
+    const family = await db.query('SELECT revoked_at, revoked_reason FROM session_families ORDER BY created_at DESC LIMIT 1')
+    expect(family.rows[0]?.revoked_at).not.toBeNull()
+    expect(family.rows[0]?.revoked_reason).toBe('refresh_reuse')
+  })
+
+  it('grants grace only once to the immediate predecessor and revokes on a second replay', async () => {
+    const signedIn = await signIn()
+    const first = signedIn.session.refreshToken as string
+    const second = ((await (await refresh(first)).json()) as Json).refreshToken as string
+    const third = ((await (await refresh(second)).json()) as Json).refreshToken as string
+
+    const grace = await refresh(second)
+    expect(grace.status).toBe(200)
+    expect(((await grace.json()) as Json).refreshToken).toBe(third)
+
+    const replay = await refresh(second)
+    expect(replay.status).toBe(401)
+    const family = await db.query('SELECT revoked_at FROM session_families ORDER BY created_at DESC LIMIT 1')
+    expect(family.rows[0]?.revoked_at).not.toBeNull()
+    expect((await refresh(third)).status).toBe(401)
+
+    const audited = await db.query(
+      "SELECT detail FROM audit_events WHERE kind = 'refresh_grace_replayed' ORDER BY id"
+    )
+    expect(audited.rows.map((row) => (row.detail as Json).outcome)).toEqual(['accepted', 'rejected'])
+  })
+
+  it('refuses a first host-key bind from a session older than ten minutes', async () => {
+    const signedIn = await signIn()
+    await db.query("UPDATE sessions SET created_at = now() - interval '11 minutes' WHERE account_id = $1", [accountId])
+    const key = hostKeyPair()
+    const response = await mint(signedIn.session, 'machine-unseen', proof(key, 'machine-unseen'))
+    expect(response.status).toBe(403)
+    expect(((await response.json()) as Json).error).toBe('recent_sign_in_required')
+    const keys = await db.query('SELECT count(*)::int AS count FROM host_keys')
+    expect(keys.rows[0]?.count).toBe(0)
+  })
+
+  it('invalidates access tokens on logout and password reset', async () => {
+    const first = await signIn()
+    expect((await post('/v1/desktop/auth/logout', { refreshToken: first.session.refreshToken })).status).toBe(204)
+    expect((await post('/v1/desktop/auth/capabilities', {}, bearer(first.session.accessToken))).status).toBe(401)
+    expect((await refresh(first.session.refreshToken)).status).toBe(401)
+
+    clock += 30_000
+    const second = await signIn()
+    await db.withTransaction(async (tx) => {
+      await updatePasswordHash(tx, accountId, passwordHash)
+      await revokeFamiliesForAccount(tx, accountId, 'password_reset')
+    })
+    expect((await post('/v1/desktop/auth/capabilities', {}, bearer(second.session.accessToken))).status).toBe(401)
+    expect((await refresh(second.session.refreshToken)).status).toBe(401)
+  })
+
+  it('answers an oversized body on every unauthenticated route with 413', async () => {
+    const oversized = 'x'.repeat(1024 * 1024)
+    const attempts: Array<[string, string]> = [
+      ['/v1/desktop/auth/refresh', 'application/json'],
+      ['/v1/desktop/auth/session', 'application/json'],
+      ['/v1/desktop/auth/authorize', 'application/x-www-form-urlencoded']
+    ]
+    for (const [path, contentType] of attempts) {
+      const response = await app.request(path, {
+        method: 'POST',
+        headers: { 'content-type': contentType },
+        body: oversized
+      })
+      expect(response.status).toBe(413)
+      expect(await response.json()).toEqual({ error: 'payload_too_large' })
+    }
+  })
+
+  it('resets back to a previously revoked key without a unique violation', async () => {
+    const signedIn = await signIn()
+    const first = hostKeyPair()
+    const second = hostKeyPair()
+    expect((await mint(signedIn.session, 'machine-1', proof(first, 'machine-1'))).status).toBe(200)
+    expect((await mint(signedIn.session, 'machine-1', proof(second, 'machine-1', { mode: 'reset' }))).status).toBe(200)
+    expect((await mint(signedIn.session, 'machine-1', proof(first, 'machine-1', { mode: 'reset' }))).status).toBe(200)
+    expect((await mint(signedIn.session, 'machine-1', proof(first, 'machine-1'))).status).toBe(200)
+  })
+
+  it('does not burn a nonce when the first proof with it is forged', async () => {
+    const signedIn = await signIn()
+    const key = hostKeyPair()
+    const nonce = randomBytes(12).toString('base64url')
+    const valid = proof(key, 'machine-1', { nonce })
+    const forged = { ...valid, signature: Buffer.alloc(64).toString('base64url') }
+    const rejected = await mint(signedIn.session, 'machine-1', forged)
+    expect(rejected.status).toBe(403)
+    expect(((await rejected.json()) as Json).error).toBe('host_proof_invalid')
+
+    const accepted = await mint(signedIn.session, 'machine-1', valid)
+    expect(accepted.status).toBe(200)
+  })
+
+  it('does not answer concurrent first mints for one machine with a 500', async () => {
+    const signedIn = await signIn()
+    const key = hostKeyPair()
+    const responses = await Promise.all([
+      mint(signedIn.session, 'machine-race', proof(key, 'machine-race')),
+      mint(signedIn.session, 'machine-race', proof(key, 'machine-race'))
+    ])
+    expect(responses.map((response) => response.status)).toEqual([200, 200])
+    const keys = await db.query('SELECT count(*)::int AS count FROM host_keys WHERE machine_id = $1', [
+      'machine-race'
+    ])
+    expect(keys.rows[0]?.count).toBe(1)
+  })
+
+  it('refuses a TOTP code whose step was already accepted', async () => {
+    const params = authorizeParams()
+    const { csrf } = await fetchPage(params)
+    const code = totpAt(TOTP_SECRET, clock) as string
+    expect((await postApproval(params, csrf as string, { totp: code })).status).toBe(302)
+    expect((await postApproval(params, csrf as string, { totp: code })).status).toBe(401)
+  })
+
+  it('rejects a rotated-away refresh token at profile', async () => {
+    const signedIn = await signIn()
+    const first = signedIn.session.refreshToken as string
+    const rotated = (await (await refresh(first)).json()) as Json
+    const response = await post(
+      '/v1/desktop/auth/profile',
+      { refreshToken: first },
+      bearer(rotated.accessToken)
+    )
+    expect(response.status).toBe(401)
+    expect(await response.json()).toEqual({ error: 'invalid_refresh_token' })
+  })
+
+  it('rejects an authorization code whose stored client is no longer allowed', async () => {
+    const obtained = await obtainCode()
+    await db.query("UPDATE auth_codes SET client_id = 'other-client' WHERE code_hash = $1", [sha256(obtained.code as string)])
+    const response = await exchange(obtained)
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'invalid_grant' })
+  })
+
+  it('revokes the family when a grace replay changes the user agent', async () => {
+    const agent = { 'user-agent': 'kairo-desktop/1.0' }
+    const signedIn = await signIn(agent)
+    const first = signedIn.session.refreshToken as string
+    const rotated = (await (await refresh(first, agent)).json()) as Json
+
+    const mismatch = await refresh(first, { 'user-agent': 'someone-else/1.0' })
+    expect(mismatch.status).toBe(401)
+    const family = await db.query('SELECT revoked_at FROM session_families ORDER BY created_at DESC LIMIT 1')
+    expect(family.rows[0]?.revoked_at).not.toBeNull()
+    expect((await refresh(rotated.refreshToken as string, agent)).status).toBe(401)
+  })
+
+  it('prunes expired identity rows and audit events past retention', async () => {
+    await db.query(
+      `INSERT INTO auth_codes (code_hash, account_id, client_id, code_challenge, redirect_uri, scope, expires_at)
+       VALUES ($1, $2, 'orca-desktop', 'challenge', $3, 'openid', now() - interval '1 minute')`,
+      [randomBytes(32), accountId, REDIRECT]
+    )
+    const family = await db.query('INSERT INTO session_families (account_id) VALUES ($1) RETURNING id', [accountId])
+    await db.query(
+      `INSERT INTO refresh_tokens (family_id, token_hash, token_ciphertext, created_at, expires_at, used_at)
+       VALUES ($1, $2, $3, now() - interval '10 minutes', now() - interval '1 minute', now() - interval '5 minutes')`,
+      [String(family.rows[0]?.id), randomBytes(32), sealSecret(encryptionKey, 'expired-token')]
+    )
+    await db.query(
+      `INSERT INTO host_key_nonces (nonce, account_id, machine_id, used_at, expires_at)
+       VALUES ($1, $2, 'machine-1', now() - interval '2 hours', now() - interval '1 hour')`,
+      [randomBytes(12).toString('base64url'), accountId]
+    )
+    await db.query(
+      "INSERT INTO audit_events (account_id, kind, created_at) VALUES ($1, 'old_event', now() - interval '100 days')",
+      [accountId]
+    )
+    await db.query("INSERT INTO audit_events (account_id, kind) VALUES ($1, 'fresh_event')", [accountId])
+
+    const counts = await runRetention(db)
+    expect(counts.authCodes).toBe(1)
+    expect(counts.refreshTokens).toBe(1)
+    expect(counts.hostKeyNonces).toBe(1)
+    expect(counts.auditEvents).toBe(1)
+    expect((await db.query('SELECT count(*)::int AS count FROM audit_events')).rows[0]?.count).toBe(1)
+    expect((await db.query("SELECT count(*)::int AS count FROM audit_events WHERE kind = 'fresh_event'")).rows[0]?.count).toBe(1)
   })
 
   it('keeps tokens, codes, passwords and TOTP secrets out of logs', async () => {
@@ -685,7 +945,7 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     const first = signedIn.session.refreshToken as string
     const rotated = (await (await refresh(first)).json()) as Json
     const key = hostKeyPair()
-    const minted = (await (await mint(signedIn.session, 'machine-1', proof(key, 'machine-1'))).json()) as Json
+    const minted = (await (await mint(rotated, 'machine-1', proof(key, 'machine-1'))).json()) as Json
 
     const joined = logs.join('\n')
     for (const secret of [
