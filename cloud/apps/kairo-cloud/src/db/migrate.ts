@@ -11,6 +11,8 @@ export const MIGRATIONS_DIR = fileURLToPath(new URL('../../migrations/', import.
 const FILE_NAME = /^(\d{4})_([a-z0-9_]+)\.sql$/
 // Arbitrary constant shared by every runner so concurrent `migrate` calls serialize.
 const MIGRATION_LOCK_KEY = '7318046219504417'
+// A migration transaction that loses a catalog race is retried whole; see `isRetryable`.
+const MIGRATION_ATTEMPTS = 8
 
 export type Migration = { version: number; name: string; checksum: string; sql: string }
 export type AppliedMigration = { version: number; name: string; checksum: string }
@@ -99,6 +101,21 @@ const CREATE_LEDGER = `CREATE TABLE IF NOT EXISTS schema_migrations (
 
 export type MigrateResult = { plan: MigrationPlan; appliedNow: number[] }
 
+// Postgres aborts a statement that updates a catalog row another session changed concurrently with
+// `XX000 tuple concurrently updated`, and reports serialization/deadlock failures as 40001/40P01.
+// The advisory lock serializes runners, but not every catalog writer: `GRANT ... ON DATABASE` in
+// 0008 updates the shared pg_database ACL tuple, and an operator or test cleanup that REVOKEs the
+// same tuple aborts one side. Retrying is safe because each attempt is one transaction that either
+// applies the file and its ledger row or rolls back completely.
+function isRetryable(error: unknown): boolean {
+  const code = (error as { code?: unknown }).code
+  if (code === '40001' || code === '40P01') return true
+  return (
+    code === 'XX000' &&
+    /tuple concurrently updated|deadlock detected/i.test(String((error as Error).message))
+  )
+}
+
 // Each file runs in its own transaction under a transaction-scoped advisory lock, and the ledger is
 // re-read under that lock, so a second runner (or a rerun) skips what the first already applied.
 export async function migrate(
@@ -115,20 +132,7 @@ export async function migrate(
 
   const appliedNow: number[] = []
   for (const migration of plan.pending) {
-    const ran = await db.withTransaction(async (tx) => {
-      await tx.query('SELECT pg_advisory_xact_lock($1)', [MIGRATION_LOCK_KEY])
-      planMigrations(files, await readApplied(tx))
-      const existing = await tx.query('SELECT 1 FROM schema_migrations WHERE version = $1', [
-        migration.version
-      ])
-      if (existing.rows.length > 0) return false
-      await tx.query(migration.sql)
-      await tx.query(
-        'INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)',
-        [migration.version, migration.name, migration.checksum]
-      )
-      return true
-    })
+    const ran = await applyOnce(db, files, migration, options.logger)
     if (ran) {
       appliedNow.push(migration.version)
       options.logger?.info('migration applied', {
@@ -138,6 +142,42 @@ export async function migrate(
     }
   }
   return { plan, appliedNow }
+}
+
+async function applyOnce(
+  db: Pick<Database, 'withTransaction'>,
+  files: readonly Migration[],
+  migration: Migration,
+  logger?: Logger
+): Promise<boolean> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await db.withTransaction(async (tx) => {
+        await tx.query('SELECT pg_advisory_xact_lock($1)', [MIGRATION_LOCK_KEY])
+        planMigrations(files, await readApplied(tx))
+        const existing = await tx.query('SELECT 1 FROM schema_migrations WHERE version = $1', [
+          migration.version
+        ])
+        if (existing.rows.length > 0) return false
+        await tx.query(migration.sql)
+        // ON CONFLICT keeps the ledger write idempotent even if a lock is ever bypassed.
+        const ledger = await tx.query(
+          `INSERT INTO schema_migrations (version, name, checksum) VALUES ($1, $2, $3)
+           ON CONFLICT (version) DO NOTHING`,
+          [migration.version, migration.name, migration.checksum]
+        )
+        return (ledger.rowCount ?? 0) > 0
+      })
+    } catch (error) {
+      if (attempt >= MIGRATION_ATTEMPTS || !isRetryable(error)) throw error
+      logger?.warn('migration retried after a concurrent catalog change', {
+        version: migration.version,
+        attempt
+      })
+      // Backoff with jitter so two retrying runners do not collide again in lockstep.
+      await new Promise((resolve) => setTimeout(resolve, 20 * attempt + Math.random() * 40))
+    }
+  }
 }
 
 const label = (m: { version: number; name: string }): string =>
