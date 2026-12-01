@@ -131,7 +131,7 @@ describe('artifact API wire contract', () => {
       new Response(
         JSON.stringify({
           retryAfterSeconds: 12,
-          resetAt: new Date(Date.now() + 12_000).toISOString(),
+          resetAt: '2026-12-01T00:00:12.000Z',
           scope: 'account',
           limit: 60,
           windowSeconds: 3600,
