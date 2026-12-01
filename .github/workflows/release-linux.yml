@@ -13,6 +13,11 @@ on:
         description: Existing tag to package as a dry run
         required: true
         type: string
+      allow_uncommitted_key:
+        description: Sign with a key the repository has not committed yet (dry run only)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -98,9 +103,9 @@ jobs:
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          # A dry-run tag may sign before the owner commits the derived public key.
+          # Only an explicit dispatch input may sign before the owner commits the derived key.
           extra=()
-          if [[ "$TAG" == *dryrun* ]]; then
+          if [[ "${{ inputs.allow_uncommitted_key }}" == "true" ]]; then
             extra+=(--allow-uncommitted-key)
           fi
           node config/scripts/release/sign-linux-artifacts.mjs "${extra[@]}" dist/*.AppImage dist/*.deb
@@ -182,3 +187,43 @@ jobs:
               --title "$TAG" \
               --notes "Kairo Linux packages for $TAG. Signed with the Kairo update key; the release stays draft until an owner publishes it."
           fi
+
+  verify-release:
+    name: Verify published signatures
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: none
+          cache-dependency-path: pnpm-lock.yaml
+
+      # Draft assets are only readable with an authenticated token; this job holds no write scope.
+      - name: Download draft release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          rm -rf verify-dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir verify-dist
+          ls -l verify-dist
+
+      # The same bundled verifier the app installs through; any artifact without a valid .sig fails.
+      - name: Verify signatures against the committed key
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          node config/scripts/release/verify-linux-artifacts.mjs verify-dist "$TAG"
