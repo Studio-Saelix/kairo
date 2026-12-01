@@ -12,7 +12,7 @@ At the same time, `getOrcaCloudAuthConfig()` is the single choke point every hos
 
 Add a separate, explicit policy for **our** cloud:
 
-- `src/shared/kairo-cloud-policy.ts` exports `KAIRO_CLOUD_CONFIGURED` (build-time) and resolves `KAIRO_CLOUD_API_URL` / `KAIRO_CLOUD_CONNECTOR_URL` (https only, honoured in packaged builds).
+- `src/shared/kairo-cloud-policy.ts` exports `KAIRO_CLOUD_CONFIGURED` (build-time) and resolves `KAIRO_CLOUD_API_URL` / `KAIRO_CLOUD_CONNECTOR_URL` (https only). Packaged builds take the endpoint from the build, never from the environment: an env var that redirects a packaged app's sign-in is a phishing lever. Self-hosters set it when they build.
 - `getOrcaCloudAuthConfig()` consults `KAIRO_CLOUD_CONFIGURED` and the Kairo endpoints.
 - `ORCA_HOSTED_CLOUD_CONFIGURED` stays `false`, and keeps gating exactly what reads it today: artifacts, skills (three modules), relay, push and team policy. Telemetry, diagnostics, feedback and the updater have their **own** compile-time flags and do not read this constant — an earlier draft of this ADR claimed otherwise.
 - `resolveConnectorOrigin()` prefers the Kairo connector URL; it must be wired, because it reads only `ORCA_CONNECTOR_URL` today.
