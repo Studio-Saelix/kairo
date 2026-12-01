@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { isOrcaCloudSignInPage } from '../../../../src/shared/orca-account-server-sign-in'
+import { isKairoCloudSignInPage } from '../../../../src/shared/orca-account-server-sign-in'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
@@ -104,8 +104,8 @@ export function useHostOrcaSignIn(
         setView({ phase: 'failed', error: '' })
         return
       }
-      if (url && !isOrcaCloudSignInPage(url)) {
-        // Only Orca Cloud's own page: anything else the computer sends is never opened here.
+      if (url && !isKairoCloudSignInPage(url)) {
+        // Only Kairo Cloud's own page: anything else the computer sends is never opened here.
         flowRef.current = null
         void signInCancel.request(host, { flowId: flow.flowId }).catch(() => undefined)
         setView({ phase: 'failed', error: otherSite.current })

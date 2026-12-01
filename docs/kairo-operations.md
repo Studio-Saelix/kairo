@@ -157,6 +157,24 @@ Use the key the provider documents for other terminal agents (commonly Escape), 
 
 Kairo has provider-aware cancellation for structured chat sessions, but `terminal send --interrupt` does not select it per pane. Provider-aware terminal interruption is recorded as a Phase III gap; until it exists, the commands above are the supported procedure.
 
+## Kairo Cloud Builds
+
+Kairo Cloud is compiled off in every build. A release enables it only after the owner approves
+the service endpoint and the service is live, by building with:
+
+```bash
+KAIRO_CLOUD_CONFIGURED=1 \
+KAIRO_CLOUD_API_URL=https://<approved-kairo-cloud-host> \
+pnpm build
+```
+
+`electron.vite.config.ts` turns those variables into the compile-time switch and endpoints. When
+`KAIRO_CLOUD_CONNECTOR_URL` is unset the connector is compiled to the same origin as
+`KAIRO_CLOUD_API_URL`; a staging build therefore needs only the API variable. Do not set
+`KAIRO_CLOUD_CONFIGURED` for development, PR, or test builds, and do not ship a build whose
+`KAIRO_CLOUD_API_URL` still points at the placeholder host. Mobile release builds read the same
+variables through Metro and the mobile-web bundler.
+
 ## Known Linux Limitations
 
 - Linux has no system tray by design. `createSystemTray` returns `null` on Linux; Windows and macOS use the tray. The app window closes the desktop process.

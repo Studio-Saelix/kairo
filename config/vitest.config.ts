@@ -105,6 +105,8 @@ const transforms = {
     ORCA_FEATURE_WALL_ENABLED: 'true',
     // Why: tests only interpolate it; they must not depend on the checkout's HEAD.
     ORCA_BUILD_COMMIT: JSON.stringify('0'.repeat(40)),
+    // The seam's test builds set globalThis.__KAIRO_CLOUD_BUILD__; production defines this false.
+    KAIRO_CLOUD_TEST_BUILD_OVERRIDE_BUILD: 'true',
     // A dark switch set to 'main' in the env (`ORCA_LAYOUT_OWNER=main pnpm vitest`) is on in tests.
     ...createRequire(import.meta.url)('./dark-build-switches.cjs').turnedOnDarkBuildDefines()
   },

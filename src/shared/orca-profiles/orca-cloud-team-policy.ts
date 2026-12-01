@@ -4,6 +4,7 @@ import { validRange } from 'semver'
 import { pluginMarketplaceGitSourceSchema } from '../plugins/catalog/plugin-marketplace'
 import { isQualifiedPluginKey } from '../plugins/manifest/plugin-manifest'
 import { isValidAppVersion } from '../app-lifecycle/identity/app-version'
+import { KAIRO_CLOUD_CONFIGURED } from '../kairo-cloud-policy'
 import type { OrcaCloudCapabilities } from './orca-cloud-capabilities'
 import type { OrcaProfileAuthStatus } from './orca-profiles'
 
@@ -28,6 +29,10 @@ export type OrcaCloudTeamFeatureFlag =
 export function getGoverningTeamCapabilities(
   capabilities: OrcaCloudCapabilities | undefined
 ): OrcaCloudCapabilities | undefined {
+  // Kairo Cloud owns the session; no Orca-shaped team policy may gate local features.
+  if (KAIRO_CLOUD_CONFIGURED) {
+    return undefined
+  }
   return capabilities?.flags[ORCA_CLOUD_TEAM_SETTINGS] === true &&
     capabilities.teamPolicy?.orgIds?.length
     ? capabilities

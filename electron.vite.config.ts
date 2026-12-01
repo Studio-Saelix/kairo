@@ -40,6 +40,14 @@ const ORCA_BUILD_IDENTITY_LITERAL =
 const ORCA_POSTHOG_WRITE_KEY_LITERAL = 'null'
 const ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL = 'null'
 
+// Kairo Cloud is compiled off by default: the service is not deployed yet, and a release that
+// pointed users at a host with nothing behind it would turn a working connector UI into a sign-in
+// wall plus retry traffic. A release turns it on explicitly with KAIRO_CLOUD_CONFIGURED=1, which it
+// sets only after the owner approves the endpoint and the service is live.
+const KAIRO_CLOUD_BUILD_DEFINES = createRequire(import.meta.url)(
+  './config/scripts/build/kairo-cloud-defines.cjs'
+).kairoCloudBuildDefines(process.env)
+
 const darkBuildSwitches: {
   darkBuildDefines: () => Record<string, string>
   darkBuildMarkers: () => { fileName: string; text: string }[]
@@ -225,6 +233,7 @@ export const electronViteConfig: UserConfig = {
       ORCA_POSTHOG_WRITE_KEY: ORCA_POSTHOG_WRITE_KEY_LITERAL,
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      ...KAIRO_CLOUD_BUILD_DEFINES,
       ...DARK_BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.
@@ -248,6 +257,7 @@ export const electronViteConfig: UserConfig = {
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
+      ...KAIRO_CLOUD_BUILD_DEFINES,
       ...DARK_BUILD_DEFINES
     },
     resolve: {
