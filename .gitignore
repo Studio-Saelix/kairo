@@ -110,6 +110,8 @@ docs/**
 !docs/agent-skill-sharing-implementation-checklist.md
 !docs/kairo-integration-architecture.md
 !docs/mobile-terminal-shortcut-bar.md
+!docs/releases/
+!docs/releases/**
 
 .stably/*
 !.stably/docs/

@@ -1,23 +1,13 @@
-import { parse } from 'semver'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import {
-  compareAppVersions,
   isPrereleaseAppVersion,
   isValidAppVersion
 } from '../../../shared/app-lifecycle/identity/app-version'
-
-function parseComparableSemver(value: string) {
-  const parsed = parse(value.trim().replace(/^V/, 'v'))
-  // Keep numeric identifiers outside the safe integer range exact.
-  return parsed?.prerelease.some((id) => typeof id === 'string' && /^\d+$/.test(id)) ? null : parsed
-}
+import { compareKairoAppVersions } from '../../../shared/app-lifecycle/identity/kairo-version'
 
 export function compareVersions(left: string, right: string): number {
-  const leftSemver = parseComparableSemver(left)
-  const rightSemver = parseComparableSemver(right)
-  return leftSemver && rightSemver
-    ? leftSemver.compare(rightSemver)
-    : compareAppVersions(left, right)
+  // Release ordering is Kairo line first: an inherited 1.4.x release is older than any Kairo release.
+  return compareKairoAppVersions(left, right)
 }
 export const isPrereleaseVersion = isPrereleaseAppVersion
 export const isValidVersion = isValidAppVersion

@@ -50,6 +50,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      # The tag names the release; package.json names the artifact. They must agree before signing.
+      - name: Verify release tag matches package version
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: node config/scripts/release/versioning/assert-release-tag.mjs "$TAG"
+
       - uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: electron

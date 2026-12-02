@@ -1,7 +1,5 @@
-import {
-  compareAppVersions,
-  isValidAppVersion
-} from '../../../shared/app-lifecycle/identity/app-version'
+import { isValidAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
+import { compareKairoAppVersions } from '../../../shared/app-lifecycle/identity/kairo-version'
 import type { OrcadManagedPastLiveTerminals } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import type { OrcadActivationRecord } from '../activation/orcad-activation-record'
 import type { OrcadUpdateForce } from '../activation/orcad-update-plan'
@@ -130,7 +128,7 @@ export function availableManagedOrcadUpdate(input: {
     return null
   }
   const ordered = hostAppVersion
-    ? isValidAppVersion(hostAppVersion) && compareAppVersions(appVersion, hostAppVersion) >= 0
+    ? isValidAppVersion(hostAppVersion) && compareKairoAppVersions(appVersion, hostAppVersion) >= 0
     : input.deferredCandidateVersion === candidateVersion
   if (!ordered) {
     return null

@@ -1,0 +1,13 @@
+import { expect, it } from 'vitest'
+import { profileStateBuildCompatibilityError } from './profile-state-build-compatibility'
+
+it('allows the Kairo reset over an inherited SQLite profile', () => {
+  expect(profileStateBuildCompatibilityError('1.4.214', '1.0.0')).toBeNull()
+  expect(profileStateBuildCompatibilityError('1.0.0', '1.0.1')).toBeNull()
+})
+
+it('refuses a build before SQLite profile storage', () => {
+  expect(profileStateBuildCompatibilityError('1.0.0', '0.9.0')).toMatch(/predates SQLite/)
+  expect(profileStateBuildCompatibilityError('1.4.214', '0.9.0')).toMatch(/predates SQLite/)
+  expect(profileStateBuildCompatibilityError('1.4.214', '1.4.213')).toMatch(/predates SQLite/)
+})

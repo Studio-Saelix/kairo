@@ -1,0 +1,15 @@
+{
+  "scheme": "kairo-semver",
+  "firstKairoVersion": "1.0.0",
+  "upstream": {
+    "repository": "stablyai/orca",
+    "baseTag": "v1.4.286",
+    "baseVersion": "1.4.286"
+  },
+  "versionReset": {
+    "inheritedVersionRange": {
+      "minimum": "1.4.0",
+      "maximum": "1.4.286"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import {
   KAIRO_INITIAL_COMPATIBILITY_BASELINE,
   selectLatestStableReleaseTag
 } from '../../../../config/scripts/release/versioning/stable-release-tags.mjs'
+import { listKairoStableReleaseTags } from '../../../../config/scripts/release/versioning/kairo-release-tags.mjs'
 import {
   populateReleaseCheckoutSource,
   resolveSharedReleaseCacheRoot
@@ -53,7 +54,7 @@ export function resolveBaselineReleaseRef(): string {
   }
   let tags: string[]
   try {
-    tags = git(['tag', '--list', 'v[0-9]*']).split('\n').filter(Boolean)
+    tags = listKairoStableReleaseTags(REPO_ROOT)
   } catch (error) {
     throw new Error(
       `Cross-version harness could not list git tags in ${REPO_ROOT}: ${String(error)}. ` +
@@ -66,7 +67,7 @@ export function resolveBaselineReleaseRef(): string {
 
 /** The newest `count` stable desktop releases, newest first: the ones a downgrade can reach. */
 export function resolveRecentStableReleaseRefs(count: number): string[] {
-  let tags = git(['tag', '--list', 'v[0-9]*']).split('\n').filter(Boolean)
+  let tags = listKairoStableReleaseTags(REPO_ROOT)
   const recent: string[] = []
   while (recent.length < count) {
     const latest = selectLatestStableReleaseTag(tags)
