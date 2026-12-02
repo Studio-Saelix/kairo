@@ -95,8 +95,11 @@ export function readObjectiveEvidenceAuthority(
         `Issue ${issueId} is paused; it cannot report evidence until the pause is resolved.`
       )
     }
-    if (binding.gateState === 'failed') {
-      return refuse('gate_failed', `Issue ${issueId} has failed its completion gate.`)
+    if (binding.gateState !== 'passed') {
+      return refuse(
+        binding.gateState === 'failed' ? 'gate_failed' : 'gate_pending',
+        `Issue ${issueId} has not passed its completion gate (${binding.gateState}); no evidence is written.`
+      )
     }
     return null
   })

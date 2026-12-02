@@ -57,7 +57,21 @@ export async function advanceMiotsuObjectiveExecution(
   const pausedIssues: number[] = []
   let receiptPending = false
   for (const binding of snapshot.bindings) {
-    if (binding.gateState !== 'pending' || binding.paused) {
+    if (binding.gateState === 'failed' || binding.paused) {
+      continue
+    }
+    // A passed gate with verified evidence is done; a passed gate with collected evidence retries.
+    const evidence = db.getMiotsuObjectiveIssueEvidence(
+      {
+        installationId: association.installationId,
+        apiOrigin: association.apiOrigin,
+        account: association.account,
+        objectiveId: association.objectiveId,
+        revision: association.revision
+      },
+      binding.issueId
+    )
+    if (binding.gateState === 'passed' && evidence?.state === 'verified') {
       continue
     }
     const task = db.getTask(binding.taskId)

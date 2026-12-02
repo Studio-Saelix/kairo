@@ -45,10 +45,15 @@ export async function runObjectiveIssueGate(
   if (afterProbe !== 'live') {
     return 'paused'
   }
-  if (db.getMiotsuObjectiveIssueBinding(key, binding.issueId)?.gateState !== 'pending') {
+  const recorded = db.getMiotsuObjectiveIssueEvidence(key, binding.issueId)
+  const current = db.getMiotsuObjectiveIssueBinding(key, binding.issueId)
+  if (current?.gateState === 'failed') {
     return 'pending'
   }
-  const recorded = db.getMiotsuObjectiveIssueEvidence(key, binding.issueId)
+  // A passed gate with unverified evidence is a lost receipt: retry the receipt, not the work.
+  if (current?.gateState === 'passed' && recorded?.state === 'verified') {
+    return 'pending'
+  }
   const evidence = reuseRecordedEvidence(recorded, observed.evidence)
   let snapshot: MiotsuObjectiveIssueGateSnapshot =
     evidence === undefined ? observed : { ...observed, evidence }
@@ -212,6 +217,8 @@ export async function runObjectiveIssueGate(
       pause
     )
   }
+  // The local gate has passed; the evidence RPC may now submit the receipt for this binding.
+  db.setMiotsuObjectiveIssueGate(key, binding.issueId, 'passed')
   const reported = await ports.reportEvidence({
     association,
     objective,

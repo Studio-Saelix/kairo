@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { MiotsuObjectiveRunResult } from '../../../shared/miotsu/miotsu-objective-types'
 import { createObjectiveTestContext } from './miotsu-objective-test-fixture'
 import { observedFromResult } from './miotsu-objective-observed-evidence.test-fixture'
+import {
+  BRANCH,
+  bindings,
+  objective as objectiveRecord,
+  ports
+} from './miotsu-objective-executor-test-data'
 
 let cleanup: (() => Promise<void>) | null = null
 
@@ -72,6 +78,69 @@ function completePosts(context: Awaited<ReturnType<typeof createObjectiveTestCon
 }
 
 describe('Miotsu objective completion authority', () => {
+  it('refuses evidence and completion for an issue paused at the merge gate', async () => {
+    const pausedObjective = objectiveRecord({
+      merge: { authorized: false, method: 'squash', requiredChecks: [], requireReview: true }
+    })
+    const context = await createObjectiveTestContext({
+      objective: pausedObjective,
+      execution: ports()
+    })
+    cleanup = context.cleanup
+    const claimed = await context.service.claim({
+      objective: pausedObjective.objectiveId,
+      branch: BRANCH
+    })
+    expect(claimed.ok).toBe(true)
+    if (!claimed.ok) {
+      return
+    }
+    expect(
+      (
+        await context.service.start({
+          objective: pausedObjective.objectiveId,
+          runId: claimed.association.runId
+        })
+      ).ok
+    ).toBe(true)
+    const binding = bindings(context, claimed.association.runId).find(
+      (entry) => entry.issueId === 101
+    )!
+    context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result()))
+    const advanced = await context.service.executor.advance(
+      context.db.getMiotsuObjectiveRunByRunId(claimed.association.runId)!,
+      context.server.objective
+    )
+    expect(advanced.pausedIssues).toEqual([101])
+    const evidencePosts = () =>
+      context.server.requests.filter(
+        (request) => request.method === 'POST' && request.url.includes('/evidence')
+      )
+    expect(evidencePosts()).toHaveLength(0)
+
+    const reported = await context.service.evidence({
+      objective: pausedObjective.objectiveId,
+      runId: claimed.association.runId,
+      issueId: 101,
+      taskId: binding.taskId
+    })
+    expect(reported.ok).toBe(false)
+    if (!reported.ok) {
+      expect(reported.error.detail).toBe('issue_paused')
+    }
+    expect(evidencePosts()).toHaveLength(0)
+
+    const completed = await context.service.complete({
+      objective: pausedObjective.objectiveId,
+      runId: claimed.association.runId
+    })
+    expect(completed.ok).toBe(false)
+    if (!completed.ok) {
+      expect(completed.error.detail).toBe('issue_paused')
+    }
+    expect(completePosts(context)).toHaveLength(0)
+  })
+
   it('refuses completion for a paused issue that still has verified evidence', async () => {
     const context = await createObjectiveTestContext()
     cleanup = context.cleanup
