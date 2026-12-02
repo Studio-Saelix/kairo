@@ -1,1 +1,2 @@
 (^|/)cloud/apps/relay/src/database/postgres-idle-client-error\.test\.ts$
+(^|/)cloud/apps/kairo-cloud/src/identity/authorize-request\.test\.ts$
