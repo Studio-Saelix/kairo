@@ -3,6 +3,7 @@ import { installFakeAppEnvironment } from '../../config/scripts/test-runtime/env
 import {
   KAIRO_CLOUD_CONFIGURED,
   KAIRO_CLOUD_DEFAULT_ORIGIN,
+  KAIRO_CLOUD_UNAVAILABLE_MESSAGE,
   resolveKairoCloudApiUrl,
   resolveKairoCloudConnectorUrl
 } from './kairo-cloud-policy'
@@ -314,8 +315,8 @@ describe('Orca-only features stay gated when the Kairo policy is on', () => {
     expect(policy.KAIRO_CLOUD_CONFIGURED).toBe(true)
     expect(ORCA_HOSTED_CLOUD_CONFIGURED).toBe(false)
 
-    // Artifact auth overrides now follow the Kairo policy, not Orca's; artifact-cloud-wire.test.ts
-    // re-imports that module under a configured build to prove it.
+    // Artifact auth overrides and the skill cloud gate now follow the Kairo policy, not Orca's;
+    // artifact-cloud-wire.test.ts re-imports that module under a configured build to prove it.
     await expect(
       runSkillCloudOperation({
         userDataPath: '/tmp/kairo-cloud-policy-test',
@@ -324,7 +325,7 @@ describe('Orca-only features stay gated when the Kairo policy is on', () => {
       })
     ).resolves.toEqual({
       status: 'unconfigured',
-      message: ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
+      message: KAIRO_CLOUD_UNAVAILABLE_MESSAGE
     })
     expect(
       resolvePushGatewayOrigin({ ORCA_PUSH_GATEWAY_URL: 'https://push.orca.test' }, false)

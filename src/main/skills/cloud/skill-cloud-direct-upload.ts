@@ -3,9 +3,9 @@ import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import {
-  ORCA_HOSTED_CLOUD_CONFIGURED,
-  ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
-} from '../../../shared/orca-cloud-policy'
+  KAIRO_CLOUD_CONFIGURED,
+  KAIRO_CLOUD_UNAVAILABLE_MESSAGE
+} from '../../../shared/kairo-cloud-policy'
 import { createSkillCloudDeadline } from './skill-cloud-deadline'
 
 type SignedPostPolicy = {
@@ -54,8 +54,8 @@ export async function uploadSkillPackageToSignedPolicy(input: {
   fetcher?: typeof fetch
   timeoutMs?: number
 }): Promise<void> {
-  if (!ORCA_HOSTED_CLOUD_CONFIGURED) {
-    throw new Error(ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE)
+  if (!KAIRO_CLOUD_CONFIGURED) {
+    throw new Error(KAIRO_CLOUD_UNAVAILABLE_MESSAGE)
   }
   const policyUrl = new URL(input.policy.url)
   if (policyUrl.protocol !== 'https:' || policyUrl.username || policyUrl.password) {

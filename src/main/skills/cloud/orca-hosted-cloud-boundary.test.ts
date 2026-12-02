@@ -4,12 +4,11 @@ import { ArtifactCloudService } from '../../artifacts/artifact-cloud-service'
 import { skillCloudRequest } from './skill-cloud-request'
 import { uploadSkillPackageToSignedPolicy } from './skill-cloud-direct-upload'
 import { runSkillCloudOperation } from './skill-cloud-auth'
-import { ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE } from '../../../shared/orca-cloud-policy'
 import { KAIRO_CLOUD_UNAVAILABLE_MESSAGE } from '../../../shared/kairo-cloud-policy'
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('Orca-hosted sharing', () => {
+describe('Skill cloud sharing without Kairo Cloud', () => {
   it('refuses artifacts, skill requests, and uploads without calling fetch', async () => {
     const fetch = vi.fn()
     vi.stubGlobal('fetch', fetch)
@@ -23,14 +22,14 @@ describe('Orca-hosted sharing', () => {
         authToken: 'token',
         path: '/v1/skill-shares'
       })
-    ).rejects.toThrow(ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE)
+    ).rejects.toThrow(KAIRO_CLOUD_UNAVAILABLE_MESSAGE)
     await expect(
       uploadSkillPackageToSignedPolicy({
         policy: { url: 'https://bucket.example.test/upload', fields: {} },
         archivePath: '/nonexistent',
         expectedBytes: 0
       })
-    ).rejects.toThrow(ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE)
+    ).rejects.toThrow(KAIRO_CLOUD_UNAVAILABLE_MESSAGE)
     expect(fetch).not.toHaveBeenCalled()
   })
 
@@ -47,7 +46,7 @@ describe('Orca-hosted sharing', () => {
 
     expect(result).toEqual({
       status: 'unconfigured',
-      message: ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
+      message: KAIRO_CLOUD_UNAVAILABLE_MESSAGE
     })
     expect(operation).not.toHaveBeenCalled()
   })

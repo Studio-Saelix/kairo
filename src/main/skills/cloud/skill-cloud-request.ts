@@ -1,8 +1,8 @@
 import { resolveArtifactCloudApiUrl } from '../../artifacts/artifact-cloud-config'
 import {
-  ORCA_HOSTED_CLOUD_CONFIGURED,
-  ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
-} from '../../../shared/orca-cloud-policy'
+  KAIRO_CLOUD_CONFIGURED,
+  KAIRO_CLOUD_UNAVAILABLE_MESSAGE
+} from '../../../shared/kairo-cloud-policy'
 import { createSkillCloudDeadline } from './skill-cloud-deadline'
 import { SKILL_CLOUD_UNCODED_ERROR, SkillCloudRequestError } from './skill-cloud-request-error'
 
@@ -17,8 +17,8 @@ export async function skillCloudRequest<T>(input: {
   fetcher?: typeof fetch
   timeoutMs?: number
 }): Promise<T> {
-  if (!ORCA_HOSTED_CLOUD_CONFIGURED) {
-    throw new Error(ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE)
+  if (!KAIRO_CLOUD_CONFIGURED) {
+    throw new Error(KAIRO_CLOUD_UNAVAILABLE_MESSAGE)
   }
   const apiUrl = resolveArtifactCloudApiUrl(input.apiUrl)
   const url = new URL(input.path, `${apiUrl}/`)
