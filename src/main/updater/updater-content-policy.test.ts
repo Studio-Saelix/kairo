@@ -42,7 +42,7 @@ it('reads the tracked Kairo changelog and rejects upstream links', async () => {
     releasesBehind: null
   })
   expect(netFetch).toHaveBeenCalledWith(
-    'https://raw.githubusercontent.com/Studio-Saelix/kairo/main/content-feeds/changelog.json',
+    'https://raw.githubusercontent.com/Studio-Saelix/kairo/main/src/shared/content-feeds/changelog.json',
     expect.anything()
   )
 
