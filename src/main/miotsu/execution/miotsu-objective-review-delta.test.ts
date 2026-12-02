@@ -226,6 +226,31 @@ describe('Miotsu objective review delta', () => {
     expect(postRequests(context.server, '/start')).toHaveLength(0)
   })
 
+  it('refuses a work report for a Run that does not own the objective', async () => {
+    const context = await createObjectiveTestContext()
+    cleanup = context.cleanup
+    const claimed = await context.service.claim({
+      objective: OBJECTIVE,
+      branch: 'feat/objective-endpoint'
+    })
+    expect(claimed.ok).toBe(true)
+    if (!claimed.ok) {
+      return
+    }
+    const before = context.db.getMiotsuObjectiveRunByRunId(claimed.association.runId)
+    const evidence = await context.service.evidence({
+      objective: OBJECTIVE,
+      runId: 'run-someone-else',
+      issueId: 42
+    })
+    expect(evidence.ok).toBe(false)
+    if (evidence.ok) {
+      return
+    }
+    expect(evidence.error.detail).toBe('run_mismatch')
+    expect(context.db.getMiotsuObjectiveRunByRunId(claimed.association.runId)).toEqual(before)
+  })
+
   it('reuses the stored pending intent after a lost claim reply', async () => {
     const context = await createObjectiveTestContext()
     cleanup = context.cleanup
