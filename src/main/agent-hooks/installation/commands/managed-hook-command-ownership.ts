@@ -159,8 +159,12 @@ function isManagedPowerShellEncodedCommand(
   return isManagedPowerShellScript(rest, scriptNames)
 }
 
+// Fork builds before the native exe wrote this exact guard before the script-path branch.
+const HISTORICAL_KAIRO_HOOK_GUARD =
+  /^if\s*\(\s*\$env:KAIRO_AGENT_HOOK\s+-ne\s+'1'\s*\)\s*\{\s*exit\s+0\s*\}\s*;?\s*/i
+
 function isManagedPowerShellScript(script: string, scriptNames: ReadonlySet<string>): boolean {
-  const trimmed = script.trim()
+  const trimmed = script.trim().replace(HISTORICAL_KAIRO_HOOK_GUARD, '').trimStart()
   const literalMatch = trimmed.match(POWERSHELL_TEST_PATH_BRANCH)
   if (literalMatch) {
     const firstPath = literalMatch[1].replaceAll("''", "'")

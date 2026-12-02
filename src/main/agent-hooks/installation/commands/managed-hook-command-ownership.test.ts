@@ -135,6 +135,26 @@ describe('createManagedCommandMatcher ownership across Kairo hook builders', () 
     expect(isCursorManagedCommand(`${windowsPromptDirect} & echo user`)).toBe(false)
   })
 
+  it('recognises the historical Kairo Claude PowerShell launcher, raw and encoded', () => {
+    const historical = String.raw`if ($env:KAIRO_AGENT_HOOK -ne '1') { exit 0 }; $scriptPath = Join-Path $env:USERPROFILE '.kairo\agent-hooks\kairo-claude-hook.cmd'; if (Test-Path -LiteralPath $scriptPath -PathType Leaf) { & $scriptPath; exit $LASTEXITCODE }; [Console]::In.ReadToEnd() | Out-Null; Write-Output '{}'; exit 0`
+    const encoded = wrapWindowsPowerShellEncodedCommand(historical)
+    const matches = createManagedCommandMatcher('claude-hook.cmd')
+    const user = { hooks: [{ type: 'command' as const, command: 'C:/tools/user-hook.cmd' }] }
+
+    expect(matches(historical)).toBe(true)
+    expect(matches(encoded)).toBe(true)
+    expect(
+      removeManagedCommands(
+        [
+          { hooks: [{ type: 'command', command: historical }] },
+          { hooks: [{ type: 'command', command: encoded }] },
+          user
+        ],
+        matches
+      )
+    ).toEqual([user])
+  })
+
   it('matches Copilot, Kiro, Claude, and Antigravity managed hook commands', () => {
     const matchesCopilot = createManagedCommandMatcher('copilot-hook.sh')
     expect(
