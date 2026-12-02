@@ -1,4 +1,4 @@
-// `orca bot reply --leave-thread`: the bot stops being woken in its Slack thread until someone
+// `kairo bot reply --leave-thread`: the bot stops being woken in its Slack thread until someone
 // @mentions it. Orca checks who asked and posts the confirmation; this only says how it went.
 import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { HandlerContext } from '../dispatch/dispatch'

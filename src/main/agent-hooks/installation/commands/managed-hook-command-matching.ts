@@ -1,6 +1,11 @@
 import { kairoAgentHookFileName } from '../../../../shared/app-lifecycle/identity/application-home'
 import { getWindowsNativeHookAgent } from './windows-native-hook-executable'
-import { isOwnedManagedHookCommand, NATIVE_EXE_SUFFIX } from './managed-hook-command-ownership'
+import { parseWindowsNativeHookGuard } from './windows-native-hook-guard-command'
+import {
+  isManagedScriptPathValue,
+  isOwnedManagedHookCommand,
+  NATIVE_EXE_SUFFIX
+} from './managed-hook-command-ownership'
 
 import type { HookCommandConfig, HookDefinition } from '../configuration/hook-config-schema'
 import { isPlainObject } from '../configuration/hooks-json-read'
@@ -9,9 +14,14 @@ const POSIX_SIMPLE_SHELL_EXECUTABLE = /^(?:\/bin\/sh|sh|bash|cmd|cmd\.exe)$/i
 const CMD_EXECUTABLE = /^cmd(?:\.exe)?$/i
 const POWERSHELL_EXECUTABLE = /(?:^|\/)(?:powershell(?:\.exe)?|pwsh(?:\.exe)?)$/i
 
+/** `execForm` matches an exec-form native exe entry's argv, which must not be re-split. */
+export type ManagedCommandPredicate = ((command: string | undefined) => boolean) & {
+  readonly execForm?: (nativeExecutableArgs: readonly string[]) => boolean
+}
+
 // Match only commands whose ownership by Orca is established, so user-maintained or composite
 // commands that merely reference an Orca hook are never removed.
-export function createManagedCommandMatcher(scriptFileName: string): (command: unknown) => boolean {
+export function createManagedCommandMatcher(scriptFileName: string): ManagedCommandPredicate {
   const managedScriptFileName = kairoAgentHookFileName(scriptFileName)
   const scriptStem = managedScriptFileName.replace(/\.(?:cmd|ps1|sh)$/, '')
   // Sweep every platform suffix after a platform switch.
@@ -23,15 +33,21 @@ export function createManagedCommandMatcher(scriptFileName: string): (command: u
   ])
   const agentName = getWindowsNativeHookAgent(scriptFileName)
   // hooks.json is user-editable, so a command may not be a string.
-  return (command) =>
+  const matches = (command: unknown): boolean =>
     typeof command === 'string' &&
     command.trim().length > 0 &&
     isOwnedManagedHookCommand(command, scriptNames, agentName)
+  // Kept off the call signature so point-free `.filter(matcher)` never passes an index as argv.
+  const execForm = ([agent, scriptPath, ...extra]: readonly string[]): boolean =>
+    agent === agentName &&
+    extra.length === 0 &&
+    (scriptPath === undefined || isManagedScriptPathValue(scriptPath, scriptNames))
+  return Object.assign(matches, { execForm })
 }
 
 export function removeManagedCommands(
   definitions: HookDefinition[],
-  isManagedCommand: (command: string | undefined) => boolean
+  isManagedCommand: ManagedCommandPredicate
 ): HookDefinition[] {
   return definitions.flatMap((definition) => {
     // hooks.json is user-editable, so an entry may not be an object; keep it untouched.
@@ -76,7 +92,7 @@ export function removeManagedCommands(
   })
 }
 
-function hookHasManagedCommand(hook: HookCommandConfig, matches: (value?: string) => boolean) {
+function hookHasManagedCommand(hook: HookCommandConfig, matches: ManagedCommandPredicate) {
   if (!isPlainObject(hook) || typeof hook.command !== 'string') {
     return false
   }
@@ -86,6 +102,13 @@ function hookHasManagedCommand(hook: HookCommandConfig, matches: (value?: string
   }
   if (!args.every((arg): arg is string => typeof arg === 'string')) {
     return false
+  }
+  const guard = parseWindowsNativeHookGuard(hook.command, args)
+  if (guard) {
+    return (
+      NATIVE_EXE_SUFFIX.test(guard.exePath.replaceAll('\\', '/')) &&
+      matches.execForm?.([guard.agent]) === true
+    )
   }
   const normalizedCommand = hook.command.trim().replaceAll('\\', '/')
   if (POSIX_SIMPLE_SHELL_EXECUTABLE.test(normalizedCommand)) {
@@ -101,7 +124,12 @@ function hookHasManagedCommand(hook: HookCommandConfig, matches: (value?: string
     }
     return false
   }
-  if (POWERSHELL_EXECUTABLE.test(normalizedCommand) || NATIVE_EXE_SUFFIX.test(normalizedCommand)) {
+  const isNativeExecutable = NATIVE_EXE_SUFFIX.test(normalizedCommand)
+  if (isNativeExecutable && matches.execForm) {
+    // A spaced exe or script path cannot survive joining and re-splitting.
+    return matches.execForm(args)
+  }
+  if (isNativeExecutable || POWERSHELL_EXECUTABLE.test(normalizedCommand)) {
     // Joining is only faithful when each configured argument is a single token.
     return args.every((arg) => /^\S+$/.test(arg)) && matches(`${hook.command} ${args.join(' ')}`)
   }
@@ -112,7 +140,7 @@ function hookHasManagedCommand(hook: HookCommandConfig, matches: (value?: string
 export function withPreviousManagedAsync(
   hook: HookCommandConfig,
   definitions: HookDefinition[],
-  matches: (command: string | undefined) => boolean
+  matches: ManagedCommandPredicate
 ): HookCommandConfig {
   const async = definitions
     .flatMap((definition) => (Array.isArray(definition.hooks) ? definition.hooks : []))
@@ -122,7 +150,7 @@ export function withPreviousManagedAsync(
 
 export function hookDefinitionHasManagedCommand(
   definition: HookDefinition,
-  isManagedCommand: (command: string | undefined) => boolean
+  isManagedCommand: ManagedCommandPredicate
 ): boolean {
   return (
     isPlainObject(definition) &&

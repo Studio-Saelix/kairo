@@ -60,7 +60,7 @@ export async function refuseCurrentForRemoval(
       nextSteps: [
         ...flagsFor.map((flag) => `orca worktree rm ${flag}`),
         ...(resolution === 'unresolved'
-          ? ['Find the workspace with `orca worktree ps --json` and pass its `address.worktree`.']
+          ? ['Find the workspace with `kairo worktree ps --json` and pass its `address.worktree`.']
           : [])
       ]
     }

@@ -13,7 +13,7 @@ import { getOptionalStringFlag } from '../arguments/flags'
 import { mayNameFolderWorkspace } from '../workspace-selection/folder-workspace-selector'
 import { isLocalEnvironmentSelector, LOCAL_ENVIRONMENT } from '../hosts/local-environment-selector'
 import { RuntimeClient } from '../runtime/client'
-import { RuntimeClientError } from '../runtime/connection/types'
+import { RuntimeClientError, type RuntimeCallOptions } from '../runtime/connection/types'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { describeClientEnvironment, environmentLabel } from './workspace-address'
@@ -94,7 +94,7 @@ export async function resolveParentEnvironment(
       {
         nextSteps: [
           `Drop --parent-environment, or pass --parent-environment local.`,
-          `For a workspace in ${named.name}, list it with \`orca worktree ps --environment ${quoteCliCommandArgument(named.route)} --json\` and pass its address.worktree as --parent-worktree.`
+          `For a workspace in ${named.name}, list it with \`kairo worktree ps --environment ${quoteCliCommandArgument(named.route)} --json\` and pass its address.worktree as --parent-worktree.`
         ]
       }
     )
@@ -175,13 +175,13 @@ function searchedEnvironmentData(
   extraSteps: readonly string[] = []
 ): Record<string, unknown> {
   const list = environment.route
-    ? `orca worktree ps --environment ${quoteCliCommandArgument(environment.route)} --json`
+    ? `kairo worktree ps --environment ${quoteCliCommandArgument(environment.route)} --json`
     : undefined
   const listStep = list
     ? code === 'LINEAGE_PARENT_AMBIGUOUS'
       ? `Compare the choices with \`${list}\`, then pass one as --parent-worktree.`
       : list
-    : 'This one-off connection has no listing route; save it with `orca environment add --name <name> --pairing-code <code>`, then run `orca worktree ps --environment <name> --json`.'
+    : 'This one-off connection has no listing route; save it with `kairo environment add --name <name> --pairing-code <code>`, then run `kairo worktree ps --environment <name> --json`.'
   return {
     ...(error.data && typeof error.data === 'object' ? error.data : {}),
     environment: environment.route,
@@ -223,7 +223,7 @@ export async function resolveCrossEnvironmentParent(
       ? ((await getOptionalParentSelector(flags, cwd, parentClient)) ?? raw)
       : raw
     const parent = await parentClient
-      .call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', {
+      .call<{ worktree: RuntimeWorktreeRecord; botOwned?: true }>('worktree.show', {
         worktree: selector,
         ...(mayNameFolderWorkspace(selector) ? { matchFolderWorkspaces: true } : {})
       })
@@ -250,7 +250,7 @@ export async function resolveCrossEnvironmentParent(
         "Couldn't confirm the parent's workspace identity. Refresh it in the Orca app and try again."
       )
     }
-    return ref
+    return parent.result.botOwned ? { ...ref, botOwned: true } : ref
   } catch (error) {
     throw unavailableError(error, environment)
   }
@@ -265,10 +265,13 @@ export async function callNamingParentEnvironment<
 >(
   client: RuntimeClient,
   method: 'worktree.create' | 'worktree.set',
-  params: Params
+  params: Params,
+  options?: RuntimeCallOptions
 ): Promise<RuntimeRpcSuccess<T>> {
   try {
-    return await client.call<T>(method, params)
+    return options
+      ? await client.call<T>(method, params, options)
+      : await client.call<T>(method, params)
   } catch (error) {
     const parentSelector = params.parentWorktree ?? params.parentWorkspace
     // A selector_* error here may be the child's own selector; only lineage codes name the parent.
@@ -290,7 +293,7 @@ export async function callNamingParentEnvironment<
         { route: environment.id, name: environmentLabel(environment) },
         code === 'LINEAGE_PARENT_NOT_FOUND'
           ? [
-              `Only ${environmentLabel(environment)} was searched for "${parentSelector}". For a parent in another environment, add --parent-environment <local|environment-id> (a row's address.environment from \`orca worktree ps --environment <id> --json\`).`
+              `Only ${environmentLabel(environment)} was searched for "${parentSelector}". For a parent in another environment, add --parent-environment <local|environment-id> (a row's address.environment from \`kairo worktree ps --environment <id> --json\`).`
             ]
           : []
       )

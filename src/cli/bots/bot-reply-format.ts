@@ -1,4 +1,4 @@
-// What `orca bot reply` prints for each thing it did.
+// What `kairo bot reply` prints for each thing it did.
 import type { ActionResult } from '../slack/slack-action-format'
 
 // notices: why the reply can't wake an Orca bot it mentions.

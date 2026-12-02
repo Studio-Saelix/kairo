@@ -21,7 +21,7 @@ export const McpServersList = lazyZodSchema(() => z.object({}))
 
 // A server's URL or start command, an mcpServers block, or `claude/codex mcp add` lines.
 const PasteSource = lazyZodSchema(() =>
-  z.string().trim().min(1, 'Paste a URL or the command that starts the server').max(4096)
+  z.string().trim().min(1, 'Paste a URL or the command that starts the server').max(65_536)
 )
 
 // `workspaces`: where it's on from the start, in the same write (a repo's "Add a server for this
@@ -108,7 +108,7 @@ export const McpServerAgentFilesAllow = lazyZodSchema(() =>
   })
 )
 
-// `orca mcp connect` in an agent's own MCP file: the workspace its session runs in (null for none),
+// `kairo mcp connect` in an agent's own MCP file: the workspace its session runs in (null for none),
 // its folder (whose own MCP files may name the server too), and who is calling, so a Look around or a
 // bot that hasn't opted in gets nothing.
 export const McpServerConnect = lazyZodSchema(() =>

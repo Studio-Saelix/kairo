@@ -3,6 +3,7 @@ import type React from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 import classicIconUrl from '../../../../../../resources/icon.png?url'
+
 import {
   APP_ICON_OPTIONS,
   CUSTOM_APP_ICON_ID,

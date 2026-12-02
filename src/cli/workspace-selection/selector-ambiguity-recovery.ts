@@ -15,7 +15,7 @@ const EXACT_FORMS = {
   worktree: {
     forms:
       'identity:<identity.key> (host-qualified), id:<repo-id>::<absolute-path> when only one host has that checkout, or folder:<folder-id> for a folder workspace',
-    list: 'orca worktree ps --json',
+    list: 'kairo worktree ps --json',
     noun: 'workspace'
   }
 } as const
