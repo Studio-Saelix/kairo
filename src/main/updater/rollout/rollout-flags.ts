@@ -249,11 +249,10 @@ export function recordRolloutPayload(payload: unknown, meta: RolloutFeedMeta): P
   }
   const usable = readRolloutMeta(meta)
   const issued = usable ? Date.parse(usable.issuedAt) : Number.NaN
-  const fresh = usable !== null && Date.parse(usable.expiresAt) > Date.now()
   const older =
     (loaded && issued < lastIssuedAt) ||
     (pendingMeta !== null && issued < Date.parse(pendingMeta.issuedAt))
-  if (patch && fresh && !older) {
+  if (patch && usable !== null && Date.parse(usable.expiresAt) > Date.now() && !older) {
     pending = pending ? foldRolloutPatches(pending, patch) : patch
     pendingMeta = usable
     saving ??= drainRolloutSaves()
