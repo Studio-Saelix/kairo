@@ -42,6 +42,13 @@ async function dispatchObjectiveTask(
       message: `no workspace has the claimed branch ${task.branch}; dispatch cannot select the repository.`
     }
   }
+  if (task.workerClass !== 'agent' || task.modelClass !== 'standard') {
+    return {
+      ok: false,
+      code: 'unsupported_capability',
+      message: `Kairo cannot launch the ${task.workerClass}/${task.modelClass} worker here.`
+    }
+  }
   const agent = runtime.getClientSettings().defaultTuiAgent
   if (agent === null || agent.length === 0) {
     return {
