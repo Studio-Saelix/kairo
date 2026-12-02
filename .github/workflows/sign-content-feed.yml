@@ -40,6 +40,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: content-feed-signature
-          path: src/shared/content-feeds/nudge.json.sig
+          path: src/shared/content-feeds/*.sig
           if-no-files-found: error
           retention-days: 7
