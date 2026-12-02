@@ -237,9 +237,15 @@ function parseFindings(value: unknown): MiotsuObjectiveEvidenceFinding[] {
 /** Real worker reports carry findings in prose; a line that opens a finding must not be dropped. */
 function parseFindingsFromText(body: string): MiotsuObjectiveEvidenceFinding[] {
   const findings: MiotsuObjectiveEvidenceFinding[] = []
-  const line =
-    /^\s*(?:[-*]\s*)?(?:finding\s+)?([A-Za-z][\w.-]*)\s*:?\s*(?:\(|\[)?\s*(blocking|non[_-]?blocking)\s*[, ]+\s*(open|resolved)\s*(?:\)|\])?\s*[:—-]?\s*(.+)$/gim
-  for (const match of body.matchAll(line)) {
+  for (const rawLine of body.split('\n')) {
+    const line = rawLine.replace(/[[\]()]/g, ' ')
+    const match =
+      /^\s*(?:[-*]\s*)?(?:finding\s+)?([A-Za-z][\w.-]*)\s*:?\s*(blocking|non[_-]?blocking)\s*[\s,|]+\s*(open|resolved)\s*[:|—-]?\s*(.+)$/i.exec(
+        line
+      )
+    if (match === null) {
+      continue
+    }
     findings.push({
       id: match[1],
       severity: match[2].toLowerCase().startsWith('non') ? 'non_blocking' : 'blocking',
