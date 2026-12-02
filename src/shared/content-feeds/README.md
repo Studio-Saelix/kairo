@@ -60,10 +60,13 @@ The script writes `src/shared/content-feeds/nudge.json.sig` and prints the publi
 set `APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED` to true in a one line change. Set an `expiresAt`
 on every campaign so an old file cannot be replayed indefinitely.
 
-Owner step: the private seed exists only in the `KAIRO_UPDATE_SIGNING_KEY` GitHub Actions secret.
-Run the signing command in an environment that already has that secret, or add a small
-workflow_dispatch that signs and uploads the signature. This change does not create or rotate the
-secret and leaves the feed disabled until the signature is committed.
+Owner step: the private seed exists only as the `KAIRO_UPDATE_SIGNING_KEY` GitHub Actions secret
+and cannot be read back. After this branch merges, dispatch the `Sign content feed` workflow on
+`main`. The job signs the tracked feed, verifies the signature against the committed keyring, and
+uploads the resulting `.sig` as the `content-feed-signature` artifact. Download it, commit it beside
+the feed, then flip the flag. The workflow is manual only, runs only on `main` in this repository,
+has read-only contents permission, and never prints the seed. It does not create or rotate the
+secret.
 
 ## Pending verification
 

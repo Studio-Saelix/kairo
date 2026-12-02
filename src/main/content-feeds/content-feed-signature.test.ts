@@ -1,6 +1,11 @@
 import nacl from 'tweetnacl'
 import { describe, expect, it } from 'vitest'
-import { encodeUpdateSignatureEnvelope, sha512Hex } from '../updater/signed-update/update-signature'
+import {
+  canonicalUpdateSignatureMessage,
+  encodeUpdateSignatureEnvelope,
+  sha512Hex,
+  verifyEd25519
+} from '../updater/signed-update/update-signature'
 import {
   canonicalContentFeedSignatureMessage,
   verifyKairoContentFeedSignature
@@ -71,5 +76,35 @@ describe('Kairo content feed signature', () => {
     expect(canonicalContentFeedSignatureMessage('nudge', 'a'.repeat(128))).toBe(
       `kairo-content-feed-v1 nudge ${'a'.repeat(128)}`
     )
+  })
+
+  it('keeps feed and update signatures in separate domains', () => {
+    const feedMessage = canonicalContentFeedSignatureMessage(
+      'nudge',
+      sha512Hex(Buffer.from(text, 'utf8'))
+    )
+    const updateMessage = canonicalUpdateSignatureMessage({
+      kid: 'kairo-test',
+      version: '1.4.215',
+      platform: 'linux-x64',
+      sha512Hex: sha512Hex(Buffer.from(text, 'utf8')),
+      filename: 'nudge.json'
+    })
+
+    const feedSignature = nacl.sign.detached(new TextEncoder().encode(feedMessage), pair.secretKey)
+    const updateSignature = nacl.sign.detached(
+      new TextEncoder().encode(updateMessage),
+      pair.secretKey
+    )
+
+    expect(verifyEd25519(updateMessage, feedSignature, pair.publicKey)).toBe(false)
+    expect(
+      verifyKairoContentFeedSignature({
+        kind: 'nudge',
+        text,
+        envelopeText: encodeUpdateSignatureEnvelope('kairo-test', updateSignature),
+        keys
+      })
+    ).toBe(false)
   })
 })

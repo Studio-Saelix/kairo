@@ -5,7 +5,11 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { deriveUpdateSigningKey, signUpdateMessage } from './update-signing-key.mjs'
+import {
+  deriveUpdateSigningKey,
+  signUpdateMessage,
+  verifyUpdateMessage
+} from './update-signing-key.mjs'
 
 const SIGNATURE_PREFIX = 'kairo-content-feed-v1'
 const KEYRING_PATH = path.join(
@@ -19,9 +23,16 @@ function fail(message) {
 }
 
 function parseOptions(argv) {
-  const options = { file: null, kind: 'nudge', kid: process.env.KAIRO_UPDATE_KID || undefined }
+  const options = {
+    file: null,
+    kind: 'nudge',
+    kid: process.env.KAIRO_UPDATE_KID || undefined,
+    verifyOnly: false
+  }
   for (const arg of argv) {
-    if (arg.startsWith('--kind=')) {
+    if (arg === '--verify') {
+      options.verifyOnly = true
+    } else if (arg.startsWith('--kind=')) {
       options.kind = arg.slice('--kind='.length)
     } else if (arg.startsWith('--kid=')) {
       options.kid = arg.slice('--kid='.length)
@@ -36,16 +47,47 @@ function canonicalMessage(kind, bytes) {
   return `${SIGNATURE_PREFIX} ${kind} ${createHash('sha512').update(bytes).digest('hex')}`
 }
 
+/** Checks a detached signature against the committed keyring without the private seed. */
+function verifySignature(file, kind, keyring) {
+  let envelope
+  try {
+    envelope = JSON.parse(readFileSync(`${file}.sig`, 'utf8'))
+  } catch {
+    fail(`signature envelope is missing or unreadable at ${file}.sig`)
+  }
+  if (!envelope || typeof envelope.kid !== 'string' || typeof envelope.signature !== 'string') {
+    fail('signature envelope must contain a kid and a base64 signature')
+  }
+  const committed = keyring.keys.find((key) => key.kid === envelope.kid)
+  if (!committed) {
+    fail(`signature kid ${envelope.kid} is not committed in the keyring`)
+  }
+  const signature = Buffer.from(envelope.signature, 'base64')
+  if (signature.length !== 64) {
+    fail('signature must be 64 bytes')
+  }
+  const bytes = readFileSync(file)
+  if (!verifyUpdateMessage(committed.publicKey, canonicalMessage(kind, bytes), signature)) {
+    fail(`signature does not verify against committed kid ${envelope.kid}`)
+  }
+  console.log(`[content-feed-signing] verified ${file} with ${envelope.kid}`)
+}
+
 function main() {
   const options = parseOptions(process.argv.slice(2))
   if (!options.file) {
-    fail('usage: sign-content-feed.mjs [--kind=nudge] <feed.json>')
+    fail('usage: sign-content-feed.mjs [--kind=nudge] [--verify] <feed.json>')
   }
   if (options.kind !== 'nudge') {
     fail(`unsupported feed kind ${options.kind}`)
   }
 
   const keyring = JSON.parse(readFileSync(KEYRING_PATH, 'utf8'))
+  if (options.verifyOnly) {
+    verifySignature(options.file, options.kind, keyring)
+    return
+  }
+
   const kid = options.kid || keyring.keys.find((key) => key.status === 'current')?.kid
   if (!kid) {
     fail('no current kid is committed in src/shared/updater/update-signing-keys.json')
