@@ -111,8 +111,14 @@ export function planMiotsuObjectiveTasks(
       }
     }
     const unique = [...new Set(dependencies)]
-    const criteria =
-      objective.acceptanceCriteria.find((item) => item.issueId === entry.issueId)?.criteria ?? []
+    // The gate and receipt judge both lists; the brief must not omit a criterion the worker is held to.
+    const criteria = [
+      ...new Set([
+        ...(objective.acceptanceCriteria.find((item) => item.issueId === entry.issueId)?.criteria ??
+          []),
+        ...objective.verification.criteria
+      ])
+    ]
     planned.push({
       issueId: entry.issueId,
       issueKind: entry.issueKind,
