@@ -325,6 +325,11 @@ describe('discovery manifest URL and origin rules', () => {
     const manifest = validManifest()
     manifest.api.baseUrl = 'http://127.0.0.1:3000/api/integrations/saelix-connect/v1'
     manifest.web.baseUrl = 'http://127.0.0.1:3000'
+    const identifiers = manifest.identifiers
+    if (identifiers === undefined) {
+      throw new Error('the valid fixture manifest must carry identifiers')
+    }
+    identifiers.example.browserUrl = 'http://127.0.0.1:3000/team/PROJ'
     expect(
       validate(manifest, {
         manifestOrigin: 'http://127.0.0.1:3000',
