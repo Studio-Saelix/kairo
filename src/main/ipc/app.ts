@@ -186,9 +186,9 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
     if (process.platform !== 'linux') {
       return null
     }
-    const { getLinuxPackageType } =
+    const { getLinuxPackageTypeAsync } =
       await import('../updater/linux-package/linux-update-package-type')
-    return getLinuxPackageType()
+    return getLinuxPackageTypeAsync()
   })
 
   ipcMain.handle('app:getIdentity', (): AppIdentity => {
