@@ -7,6 +7,20 @@ const KEY_ID = /^[A-Za-z0-9._-]{1,64}$/
 
 const emptyAsUndefined = (value: unknown): unknown => (value === '' ? undefined : value)
 
+// A kill switch: only the exact spellings turn the surface on, so a typo fails closed.
+const skillSharingEnabled = z.preprocess(
+  emptyAsUndefined,
+  z
+    .enum(['true', 'false', '1', '0'])
+    .default('false')
+    .transform((value) => value === 'true' || value === '1')
+)
+
+const absolutePath = z
+  .string()
+  .min(1)
+  .refine((value) => value.startsWith('/'), 'must be an absolute path')
+
 const optionalText = z.preprocess(emptyAsUndefined, z.string().min(1).optional())
 
 // GitHub signs with the secret's raw bytes; anything shorter than 32 is guessable.
@@ -131,6 +145,22 @@ const EnvSchema = z.object({
       .refine((value) => value.startsWith('/'), 'must be an absolute path')
       .default('/var/lib/kairo/artifacts')
   ),
+  // Skill sharing is fail-closed: off (the default) mounts none of the routes at all.
+  SKILL_SHARING_ENABLED: skillSharingEnabled,
+  // Blob and quarantine prefix; defaults to a skills/ directory under the artifacts volume.
+  SKILL_STORAGE_ROOT: z.preprocess(emptyAsUndefined, absolutePath.optional()),
+  SKILL_MAX_PACKAGES_PER_ACCOUNT: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(10_000)
+    .default(100),
+  SKILL_MAX_BYTES_PER_ACCOUNT: z.coerce
+    .number()
+    .int()
+    .min(1024 * 1024)
+    .max(1024 * 1024 * 1024 * 1024)
+    .default(1024 * 1024 * 1024),
   GITHUB_APP_ID: z.preprocess(
     emptyAsUndefined,
     z.string().regex(/^\d+$/, 'must be numeric').optional()
@@ -237,6 +267,12 @@ export type Config = Readonly<{
     publicUrl: string | undefined
     directory: string
   }>
+  skills: Readonly<{
+    enabled: boolean
+    directory: string
+    maxPackagesPerAccount: number
+    maxBytesPerAccount: number
+  }>
   auth: Readonly<{
     allowedClientIds: readonly string[]
     organizationId: string
@@ -317,6 +353,12 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
           : new URL(e.KAIRO_ARTIFACTS_PUBLIC_URL).origin,
       directory: e.ARTIFACTS_DIR
     }),
+    skills: Object.freeze({
+      enabled: e.SKILL_SHARING_ENABLED,
+      directory: e.SKILL_STORAGE_ROOT ?? `${e.ARTIFACTS_DIR.replace(/\/+$/, '')}/skills`,
+      maxPackagesPerAccount: e.SKILL_MAX_PACKAGES_PER_ACCOUNT,
+      maxBytesPerAccount: e.SKILL_MAX_BYTES_PER_ACCOUNT
+    }),
     auth: Object.freeze({
       allowedClientIds: Object.freeze(
         e.AUTH_ALLOWED_CLIENT_IDS.split(',')
@@ -366,6 +408,12 @@ export function describeConfig(config: Config): Record<string, unknown> {
     artifacts: {
       publicUrl: config.artifacts.publicUrl ?? null,
       directory: config.artifacts.directory
+    },
+    skills: {
+      enabled: config.skills.enabled,
+      directory: config.skills.directory,
+      maxPackagesPerAccount: config.skills.maxPackagesPerAccount,
+      maxBytesPerAccount: config.skills.maxBytesPerAccount
     },
     sessionSigningKeyId: config.session.signingKeyId,
     sessionSigningKeyPreviousId: config.session.previousSigningKeyId ?? null,

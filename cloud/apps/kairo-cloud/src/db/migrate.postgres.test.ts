@@ -63,6 +63,11 @@ describe.skipIf(!databaseUrl)('migrations against PostgreSQL', () => {
       'schema_migrations',
       'session_families',
       'sessions',
+      'skill_idempotency',
+      'skill_package_uploads',
+      'skill_package_versions',
+      'skill_packages',
+      'skill_shares',
       'webhook_deliveries'
     ])
 

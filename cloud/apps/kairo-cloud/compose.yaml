@@ -44,6 +44,11 @@ x-app-env: &app-env
   # on the identity host, so this must be set for artifact sharing to work at all.
   KAIRO_ARTIFACTS_PUBLIC_URL: ${KAIRO_ARTIFACTS_PUBLIC_URL:?set KAIRO_ARTIFACTS_PUBLIC_URL in .env}
   ARTIFACTS_DIR: /var/lib/kairo/artifacts
+  # Fail-closed skill sharing: off (the default) mounts none of the /v1/skill-* routes.
+  SKILL_SHARING_ENABLED: ${SKILL_SHARING_ENABLED:-false}
+  SKILL_STORAGE_ROOT: ${SKILL_STORAGE_ROOT:-/var/lib/kairo/artifacts/skills}
+  SKILL_MAX_PACKAGES_PER_ACCOUNT: ${SKILL_MAX_PACKAGES_PER_ACCOUNT:-100}
+  SKILL_MAX_BYTES_PER_ACCOUNT: ${SKILL_MAX_BYTES_PER_ACCOUNT:-1073741824}
   LOG_LEVEL: ${LOG_LEVEL:-info}
   SHUTDOWN_TIMEOUT_MS: ${SHUTDOWN_TIMEOUT_MS:-75000}
   SESSION_SIGNING_KEY: ${SESSION_SIGNING_KEY:?set SESSION_SIGNING_KEY in .env}

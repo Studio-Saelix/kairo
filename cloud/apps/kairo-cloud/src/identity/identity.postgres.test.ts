@@ -510,12 +510,17 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     })
     const foreignToken = await forge({})
 
+    // Flip the first signature character. The last base64url character carries only 4 significant
+    // bits, so changing it can decode to the same signature bytes; the first one cannot.
+    const [header, payload, signature] = signedIn.session.accessToken.split('.')
+    const tamperedToken = `${header}.${payload}.${signature![0] === 'A' ? 'B' : 'A'}${signature!.slice(1)}`
+
     const tokens = [
       foreignToken.token,
       (await forge({ now: clock - 3_600_000 })).token,
       expiredByOwner.token,
       wrongAudience.token,
-      `${signedIn.session.accessToken.slice(0, -2)}xx`
+      tamperedToken
     ]
     for (const token of tokens) {
       const response = await post('/v1/desktop/auth/capabilities', {}, bearer(token))

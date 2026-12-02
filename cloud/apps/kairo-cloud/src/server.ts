@@ -6,6 +6,7 @@ import { hostKey, requestHostKey } from './host-routing.js'
 import { errorFields, type Logger } from './logger.js'
 import { formatCloudMetrics } from './monitoring/cloud-metrics.js'
 import { readCloudStatus } from './monitoring/cloud-status.js'
+import { redactSkillRequestPath } from './skills/skill-request-path.js'
 import { createWebhookCounters, type WebhookCounters } from './webhooks/webhook-counters.js'
 
 export type AppDeps = {
@@ -23,6 +24,8 @@ export type AppDeps = {
   webhookCounters?: WebhookCounters
   // The artifact surface (/v1/artifacts and /a/{slug}) is mounted when a public origin is set.
   artifacts?: Hono
+  // The skill surface is mounted only when SKILL_SHARING_ENABLED is on: off means no route exists.
+  skills?: Hono
   // The console (/admin) is mounted when identity is configured. It answers only on the identity
   // host, like every non-/a surface.
   console?: Hono<any>
@@ -84,7 +87,7 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
     log('request', {
       requestId: c.get('requestId'),
       method: c.req.method,
-      path: c.req.path,
+      path: redactSkillRequestPath(c.req.path),
       status: c.res.status,
       durationMs: Math.round((performance.now() - started) * 10) / 10,
       authorization: c.req.header('authorization') === undefined ? 'absent' : 'present'
@@ -146,6 +149,7 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
   if (deps.connector) app.route('/', deps.connector)
   if (deps.webhooks) app.route('/', deps.webhooks)
   if (deps.artifacts) app.route('/', deps.artifacts)
+  if (deps.skills) app.route('/', deps.skills)
   if (deps.console) app.route('/', deps.console)
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404))

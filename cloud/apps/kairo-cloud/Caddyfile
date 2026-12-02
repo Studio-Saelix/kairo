@@ -1,5 +1,5 @@
 # One site, automatic HTTPS from the public hostname. KAIRO_CLOUD_HOST is required.
-# The app owns its own input limits; 6 MB is the proxy's backstop for non-app paths too.
+# The app owns its own input limits; the proxy cap only stops a body the app would refuse anyway.
 {
 	admin off
 }
@@ -43,7 +43,10 @@
 
 	handle {
 		request_body {
-			max_size 6MB
+			# The app owns every per-route cap (64 KiB JSON, 11 MiB artifacts, 40 MiB skill
+			# archives plus the multipart envelope); this only stops a body the app would refuse
+			# from reaching it. 45 MB is above 40 MiB plus the envelope.
+			max_size 45MB
 		}
 		reverse_proxy app:8080
 	}
@@ -57,17 +60,37 @@
 			Content-Type "application/json"
 			-Server
 		}
+		@tooLarge expression {http.error.status_code} == 413
+		respond @tooLarge `{"error":"proxy_error","status":413,"code":"payload_too_large"}` 413
 		respond `{"error":"proxy_error","status":{http.error.status_code}}` {http.error.status_code}
 	}
 
-	# JSON access log, rotated at 50 MB and pruned after 14 days.
+	# JSON access log, rotated at 50 MB and pruned after 14 days. A capability is never persisted:
+	# a share id, a grant token and a signed policy query are rewritten to a placeholder, and
+	# credentials and source addresses are dropped. The app logs the exact route template for the
+	# same requests (Caddy cannot match a request to a logger, so redaction is the only selective
+	# option here).
 	log {
 		output file /data/access.log {
 			roll_size 50MiB
 			roll_keep 14
 			roll_keep_for 336h
 		}
-		format json
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "((?:/v1/skill-shares/|/v1/skill-grants/|/skills/share/)|(?:[?&]policy=))[^/?&]+" "$1:redacted"
+				request>headers>Authorization delete
+				request>headers>Proxy-Authorization delete
+				request>headers>Cookie delete
+				request>headers>Referer delete
+				request>headers>X-Forwarded-For delete
+				request>headers>X-Real-Ip delete
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+			}
+		}
 	}
 }
 
@@ -102,12 +125,28 @@
 		respond `{"code":"artifact_not_found"}` 404
 	}
 
+	# Artifact slugs are capabilities too: the same rewrite and deletion as the identity log, so a
+	# slug never reaches the log directly or through a Referer.
 	log {
 		output file /data/artifacts-access.log {
 			roll_size 50MiB
 			roll_keep 14
 			roll_keep_for 336h
 		}
-		format json
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "(/a/)[^/?&]+" "$1:redacted"
+				request>headers>Authorization delete
+				request>headers>Proxy-Authorization delete
+				request>headers>Cookie delete
+				request>headers>Referer delete
+				request>headers>X-Forwarded-For delete
+				request>headers>X-Real-Ip delete
+				request>remote_ip delete
+				request>remote_port delete
+				request>client_ip delete
+			}
+		}
 	}
 }

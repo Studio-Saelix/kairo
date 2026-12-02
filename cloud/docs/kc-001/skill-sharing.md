@@ -53,7 +53,7 @@ Owner routes carry the Cloud access token. Ids match `^[A-Za-z0-9_-]{1,128}$`. J
 
 Version fields the client reads: `packageId`, `versionId`, `name`, `description`, `packageDigest`, `archiveSha256`, `compressedBytes`, `createdAt`, `releaseNotes`, and the **full manifest**. Package fields: `id`, `name`, `description`, `createdAt`, `canManage`, `versions[]`, and optional `management.shares[]`. Share fields: `id`, `url`, `packageId`, `name`, `description`, `createdAt`, optional `expiresAt`.
 
-Versions are ordered newest first with a stable tie-break; the newest active share is listed first. Route 10 returns every owned share, no paging.
+Versions are ordered newest first with a stable tie-break; the newest active share is listed first. Route 10 returns every live owned share, no paging. The client's owned-share type has no revoked field, so a revoked share is omitted rather than shown as a live link; the revoked row is kept for the audit trail.
 
 ### Errors
 
@@ -91,7 +91,7 @@ New `skill_*` tables; the artifacts table is the wrong shape (one blob, fixed sl
 
 Blobs live under a dedicated prefix of the existing artifacts volume, content-addressed by `archive_sha256`, with a quarantine prefix for pending uploads. A blob is deleted only when no live version references it. Package delete revokes its shares first, then sweeps the blob. Removed ids are tombstoned and never reused.
 
-Uploads and finalize are transactional: reserve pending count and bytes against the quota at mint, then check ownership, live-name uniqueness and the embedded ids at finalize before committing. A competing package id returns a coded conflict. A lost finalize response must replay to the same version.
+Uploads and finalize are transactional: reserve pending count and bytes against the quota at mint, then check package ownership, live-name uniqueness and id reuse at finalize before committing. The archive is authoritative for `packageId` and `versionId`: route 1 carries no ids, so the server cannot bind them at mint. At finalize the ids come from the archive; a package that already exists must be owned by the caller, the name must be unique among live packages, and neither id may be reused. A competing package id returns a coded conflict. A lost finalize response must replay to the same version.
 
 ## Untrusted content
 
@@ -102,8 +102,10 @@ There is no signature scheme. Integrity is transport plus digest, and publisher 
 The server must add, at finalize:
 
 - parse the tar itself, rejecting absolute paths, `..`, NUL, backslashes, depth over 16, path over 1024 bytes, case-fold collisions, and any entry that is not a regular file (no symlinks, hardlinks or devices);
+- reject non-zero bytes after the NUL in a tar name or prefix field, OS metadata entries the installer would skip, and reserved skill names;
 - require the tar entries to match the manifest exactly, with no extras and no missing files;
 - recompute every sha256 and the bundle digest, and check declared sizes against actual;
+- require each `SKILL.md` frontmatter name to equal the manifest's skill name, in both layouts;
 - apply the decompressed and file caps to the real stream;
 - store bytes verbatim and never execute or transform them.
 

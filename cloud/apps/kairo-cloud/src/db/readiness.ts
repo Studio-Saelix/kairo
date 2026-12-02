@@ -36,7 +36,12 @@ export const REQUIRED_TABLES = [
   'artifacts',
   'artifact_edit_tokens',
   'artifact_idempotency',
-  'console_sessions'
+  'console_sessions',
+  'skill_packages',
+  'skill_package_versions',
+  'skill_package_uploads',
+  'skill_shares',
+  'skill_idempotency'
 ] as const
 
 export async function checkReadiness(

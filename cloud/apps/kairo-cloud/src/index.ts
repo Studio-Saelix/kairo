@@ -12,6 +12,9 @@ import { runConnectorMaintenance } from './connector/connector-queue.js'
 import { runRetention } from './maintenance/retention.js'
 import { createArtifactRoutes } from './artifacts/artifact-service.js'
 import { createArtifactBlobStore, sweepArtifactBlobs } from './artifacts/artifact-blob-store.js'
+import { createSkillBlobStore } from './skills/skill-storage.js'
+import { createSkillRoutes, sweepSkillStorage } from './skills/skill-service.js'
+import { deriveSkillSecrets } from './skills/skill-signing.js'
 import { createConsoleRoutes } from './console/console-service.js'
 import { createGitHubWebhookRoutes } from './webhooks/github-webhook-service.js'
 import { createWebhookCounters } from './webhooks/webhook-counters.js'
@@ -110,7 +113,28 @@ const artifacts =
         trustedProxyHops: config.auth.trustedProxyHops
       })
 // The console is part of the identity origin. Blob deletion is reused when the artifact surface
-// exists; without it the action still soft-deletes the row and the daily sweep removes the blobs.
+// exists; without it the action still soft-deletes the row and the daily sweep removes the blobs.// Skill sharing is a kill switch: off means the router is never mounted, so every skill path is a
+// plain 404 from the app's notFound handler and nothing touches the skill tables or volume.
+const skillBlobs = config.skills.enabled ? createSkillBlobStore(config.skills.directory) : undefined
+const skills =
+  skillBlobs === undefined
+    ? undefined
+    : createSkillRoutes({
+        db,
+        logger,
+        keys,
+        issuer: config.publicBaseUrl,
+        blobs: skillBlobs,
+        quota: {
+          maxPackagesPerAccount: config.skills.maxPackagesPerAccount,
+          maxBytesPerAccount: config.skills.maxBytesPerAccount
+        },
+        secrets: deriveSkillSecrets(config.session.signingKey),
+        trustedProxyHops: config.auth.trustedProxyHops
+      })
+void skillBlobs?.prepare().catch((error: unknown) =>
+  logger.warn('skill storage not prepared', errorFields(error))
+)
 const consoleRoutes = createConsoleRoutes({
   db,
   logger,
@@ -146,8 +170,24 @@ const retention = setInterval(() => {
       .then((counts) => logger.info('artifact sweep complete', counts))
       .catch((error: unknown) => logger.warn('artifact sweep failed', errorFields(error)))
   }
+  if (skillBlobs !== undefined) {
+    void sweepSkillStorage(db, skillBlobs)
+      .then((counts) => logger.info('skill sweep complete', counts))
+      .catch((error: unknown) => logger.warn('skill sweep failed', errorFields(error)))
+  }
 }, 24 * 60 * 60_000)
 retention.unref()
+// Expired uploads and their quarantine files are swept hourly: the policy lives 15 minutes and a
+// retained quarantine file is the only state an abandoned upload leaves behind.
+const skillSweep =
+  skillBlobs === undefined
+    ? undefined
+    : setInterval(() => {
+        void sweepSkillStorage(db, skillBlobs)
+          .then((counts) => logger.info('skill sweep complete', counts))
+          .catch((error: unknown) => logger.warn('skill sweep failed', errorFields(error)))
+      }, 60 * 60_000)
+skillSweep?.unref()
 // The webhook route exists only when a secret can verify it; without one GitHub has no entry point.
 const webhookCounters = createWebhookCounters()
 const webhooks =
@@ -173,6 +213,7 @@ const server = createAdaptorServer(
     connector,
     ...(webhooks ? { webhooks } : {}),
     ...(artifacts ? { artifacts } : {}),
+    ...(skills ? { skills } : {}),
     console: consoleRoutes,
     ...(hosts ? { hosts } : {})
   })
@@ -219,6 +260,7 @@ function shutdown(signal: NodeJS.Signals): void {
       clearTimeout(deadline)
       clearInterval(maintenance)
       clearInterval(retention)
+      if (skillSweep !== undefined) clearInterval(skillSweep)
       logger.info('shutdown complete')
     })
     .catch((error: unknown) => {
