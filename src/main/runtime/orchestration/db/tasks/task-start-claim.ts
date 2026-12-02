@@ -9,6 +9,8 @@ import {
   getRemoteDispatch,
   isRemoteAttemptSettledForRetry
 } from '../remote-owned/remote-dispatch-records'
+import { assertObjectiveTaskAdmissible } from '../miotsu-objectives/miotsu-objective-task-admission'
+import { getMiotsuObjectiveIssueBindingByTask } from '../miotsu-objectives/miotsu-objective-issue-binding-store'
 
 /**
  * The one claim every start of a Task passes, inside its caller's write transaction: a start here,
@@ -20,6 +22,18 @@ export function claimTaskForStart(
   task: TaskRow,
   start: { retryOf?: string; onServer?: string; retriesAttemptHere?: boolean }
 ): { priorFailures: number } {
+  assertObjectiveTaskAdmissible(db, task.id, start.retryOf === undefined ? 'start' : 'retry')
+  if (
+    start.onServer !== undefined &&
+    getMiotsuObjectiveIssueBindingByTask.call(db, task.id) !== null
+  ) {
+    // The remote store has no binding, control or lease, so it cannot recheck an objective.
+    throw taskNotStartableError(
+      db,
+      `Task ${task.id} belongs to an objective and cannot start on a remote server; its gate and lease are local.`,
+      task
+    )
+  }
   const placement = getLiveRemotePlacement(db, task.id)
   if (placement?.state === 'reserved') {
     throw taskNotStartableError(

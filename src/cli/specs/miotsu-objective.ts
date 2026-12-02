@@ -108,7 +108,7 @@ export const MIOTSU_OBJECTIVE_COMMAND_SPECS: CommandSpec[] = [
       'kairo miotsu objective evidence --objective <id> --run <run-id> --issue <id> [--task <id>] [--json]',
     allowedFlags: [...SELECTION_FLAGS, 'objective', 'run', 'issue', 'task'],
     notes: [
-      'Evidence comes only from a completed orchestration task recorded in the pinned Run; absent evidence refuses rather than inventing a receipt.',
+      'Evidence comes only from independently observed facts persisted for the issue in the pinned Run; a worker success message is not evidence, and absent evidence refuses rather than inventing a receipt.',
       'A completed code receipt needs a pull request, an implementation SHA and either a merge SHA or a merge disposition with a reason; a merge additionally needs the objective merge authorization, an observed approving review and passed required checks at the implementation SHA.',
       'Changed files are checked against the objective allowedPaths and maxFilesChanged; CI evidence must be a passed recorded check, never any HTTPS URL.'
     ],

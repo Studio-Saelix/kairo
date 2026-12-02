@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest'
+import { objectiveDiffViolation, pathAllowedByObjective } from './miotsu-objective-path-allowlist'
+
+describe('objective path allowlist', () => {
+  it('accepts files under a declared prefix and rejects every other changed file', () => {
+    const allowed = ['src/**', 'docs/guide.md']
+    expect(pathAllowedByObjective('src/main/app.ts', allowed)).toBe(true)
+    expect(pathAllowedByObjective('docs/guide.md', allowed)).toBe(true)
+    expect(pathAllowedByObjective('docs/other.md', allowed)).toBe(false)
+    expect(pathAllowedByObjective('package.json', allowed)).toBe(false)
+    // No allowlist means the objective declares no path restriction.
+    expect(pathAllowedByObjective('anything.ts', [])).toBe(true)
+  })
+
+  it('rejects an observed diff outside the allowlist or over the file budget', () => {
+    expect(objectiveDiffViolation(['src/a.ts'], ['src/**'], 2)).toBeNull()
+    expect(objectiveDiffViolation(['src/a.ts', 'package.json'], ['src/**'], 2)).toContain(
+      'package.json'
+    )
+    expect(objectiveDiffViolation(['src/a.ts', 'src/b.ts', 'src/c.ts'], ['src/**'], 2)).toContain(
+      'files_limit'
+    )
+  })
+})

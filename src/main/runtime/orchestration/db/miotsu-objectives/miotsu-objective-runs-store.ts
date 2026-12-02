@@ -61,11 +61,14 @@ export type MiotsuObjectiveRunPatch = Readonly<{
   claimVersion?: number | null
   consumerId?: string | null
   credentialFingerprint?: string
+  executionOwnerId?: string | null
   started?: boolean
   connectionState?: MiotsuObjectiveRunConnectionState
   lastReportedState?: MiotsuObjectiveStatusReportState | null
   lastStatusKey?: string | null
   lastStatusHash?: string | null
+  lastStatusState?: MiotsuObjectiveStatusReportState | null
+  lastStatusMessage?: string | null
   lastCompletionKey?: string | null
   lastCompletionReceipts?: string | null
   lastSuccessfulSyncAt?: string | null
@@ -82,11 +85,14 @@ const PATCH_COLUMNS: Readonly<Record<keyof MiotsuObjectiveRunPatch, string>> = {
   claimVersion: 'claim_version',
   consumerId: 'consumer_id',
   credentialFingerprint: 'credential_fingerprint',
+  executionOwnerId: 'execution_owner_id',
   started: 'started',
   connectionState: 'connection_state',
   lastReportedState: 'last_reported_state',
   lastStatusKey: 'last_status_key',
   lastStatusHash: 'last_status_hash',
+  lastStatusState: 'last_status_state',
+  lastStatusMessage: 'last_status_message',
   lastCompletionKey: 'last_completion_key',
   lastCompletionReceipts: 'last_completion_receipts',
   lastSuccessfulSyncAt: 'last_successful_sync_at',
@@ -146,9 +152,9 @@ export function adoptMiotsuObjectiveRun(
            installation_id, api_origin, account, objective_id, revision, graph_version,
            principal_id, run_id, claim_id, execution_ref, claim_key, branch, repository,
            base_branch, execution_target, objective_version, objective_status, claim_state,
-           claim_version, consumer_id, credential_fingerprint, started, connection_state,
-           created_at, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, 0, 'connected', ?, ?)`
+           claim_version, consumer_id, credential_fingerprint, execution_owner_id,
+           started, connection_state, created_at, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, NULL, 0, 'connected', ?, ?)`
       )
       .run(
         input.installationId,
@@ -198,9 +204,10 @@ export function updateMiotsuObjectiveRun(
   this.db
     .prepare(
       `UPDATE miotsu_objective_runs SET ${assignments.join(', ')}
-       WHERE installation_id = ? AND objective_id = ? AND revision = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ?`
     )
-    .run(...values, key.installationId, key.objectiveId, key.revision)
+    .run(...values, key.installationId, key.apiOrigin, key.account, key.objectiveId, key.revision)
   return this.getMiotsuObjectiveRun(key)
 }
 
@@ -223,13 +230,16 @@ export function updateMiotsuObjectiveRunIfClaim(
   this.db
     .prepare(
       `UPDATE miotsu_objective_runs SET ${assignments.join(', ')}
-       WHERE installation_id = ? AND objective_id = ? AND revision = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ?
          AND claim_id IS ?
          AND (claim_version IS NULL OR claim_version <= ?)`
     )
     .run(
       ...values,
       key.installationId,
+      key.apiOrigin,
+      key.account,
       key.objectiveId,
       key.revision,
       expected.claimId,

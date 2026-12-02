@@ -12,6 +12,7 @@ CREATE TRIGGER IF NOT EXISTS trg_tasks_delete_additive_lifecycle
 AFTER DELETE ON tasks
 BEGIN
   DELETE FROM attempt_observation_facts WHERE task_id = OLD.id;
+  DELETE FROM task_completion_gates WHERE task_id = OLD.id;
 END;
 
 CREATE TRIGGER IF NOT EXISTS trg_dispatches_delete_additive_lifecycle
@@ -173,6 +174,27 @@ CREATE TABLE IF NOT EXISTS tasks (
 
 CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);
 CREATE INDEX IF NOT EXISTS idx_tasks_parent ON tasks(parent_id);
+
+-- A Task with a row here is complete only for dependency promotion when its gate is 'passed'.
+-- Tasks without a row keep the pre-existing behaviour: completion alone promotes dependents.
+CREATE TABLE IF NOT EXISTS task_completion_gates (
+  task_id     TEXT PRIMARY KEY,
+  gate_state  TEXT NOT NULL DEFAULT 'pending'
+    CHECK(gate_state IN ('pending', 'passed', 'failed')),
+  reason      TEXT,
+  satisfied_at TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_task_completion_gates_state
+  ON task_completion_gates(gate_state);
+
+CREATE TRIGGER IF NOT EXISTS trg_tasks_delete_task_gates
+AFTER DELETE ON tasks
+BEGIN
+  DELETE FROM task_completion_gates WHERE task_id = OLD.id;
+END;
 
 -- Deletes are recorded in removed_orchestration_work (removed-orchestration-work-store.ts).
 CREATE TABLE IF NOT EXISTS dispatch_contexts (

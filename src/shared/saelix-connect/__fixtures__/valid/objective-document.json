@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "graphVersion": "8f14e45fceea167a5a36dedd4bea2543f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3",
+  "previewedAt": "2026-12-02T09:00:00Z",
+  "source": {
+    "projectKey": "MKT",
+    "actorId": "user-7"
+  },
+  "targets": [
+    {
+      "issueId": 42,
+      "identifier": "MKT-42",
+      "number": 42
+    }
+  ],
+  "nodes": [
+    {
+      "issueId": 43,
+      "identifier": "MKT-43",
+      "number": 43,
+      "title": "Add the objective endpoint",
+      "projectKey": "MKT",
+      "stateType": "completed",
+      "statusName": "Done",
+      "role": "prerequisite",
+      "readiness": "completed",
+      "dependsOn": []
+    },
+    {
+      "issueId": 42,
+      "identifier": "MKT-42",
+      "number": 42,
+      "title": "Ship the integration contract",
+      "projectKey": "MKT",
+      "stateType": "unstarted",
+      "statusName": "Todo",
+      "role": "target",
+      "readiness": "ready",
+      "dependsOn": [43]
+    }
+  ],
+  "layers": [[43], [42]],
+  "ready": [42],
+  "blocked": [],
+  "completed": [43],
+  "canceled": [],
+  "invalid": [],
+  "context": [],
+  "warnings": [],
+  "errors": []
+}

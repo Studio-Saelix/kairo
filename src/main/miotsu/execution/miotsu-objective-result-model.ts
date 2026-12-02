@@ -5,6 +5,7 @@ import {
   nonNegativeInteger,
   optionalBoundedText,
   optionalStringArray,
+  optionalTextAllowingEmpty,
   positiveInteger,
   textIn,
   timestamp
@@ -94,7 +95,7 @@ function readResultCriteria(value: unknown): MiotsuObjectiveRunResult['criteria'
       return null
     }
     const criterion = boundedText(item.criterion, 2000)
-    const note = optionalBoundedText(item.note, 2000)
+    const note = optionalTextAllowingEmpty(item.note, 2000)
     if (criterion === null || typeof item.verified !== 'boolean' || note === undefined) {
       return null
     }
@@ -121,7 +122,7 @@ function readResultTests(value: unknown): MiotsuObjectiveRunResult['tests'] | nu
       item.status,
       new Set(['passed', 'failed', 'skipped'])
     )
-    const ref = optionalBoundedText(item.ref, 2000)
+    const ref = optionalTextAllowingEmpty(item.ref, 2000)
     if (name === null || status === null || ref === undefined) {
       return null
     }
@@ -142,8 +143,8 @@ function readResultReview(value: unknown): MiotsuObjectiveRunResult['review'] | 
     value.outcome,
     new Set(['approved', 'changes_requested', 'none'])
   )
-  const ref = optionalBoundedText(value.ref, 2000)
-  if (outcome === null || ref === undefined || (ref !== null && !isHttpsUrl(ref))) {
+  const ref = optionalTextAllowingEmpty(value.ref, 2000)
+  if (outcome === null || ref === undefined) {
     return null
   }
   return {
@@ -155,7 +156,7 @@ function readResultReview(value: unknown): MiotsuObjectiveRunResult['review'] | 
 function readPrRefs(
   value: unknown
 ): readonly Readonly<{ url: string; number?: number; headSha?: string }>[] | null | undefined {
-  if (value === undefined || value === null) {
+  if (value === undefined) {
     return null
   }
   if (!Array.isArray(value)) {
@@ -182,7 +183,7 @@ function readPrRefs(
 }
 
 function readResultChecks(value: unknown): MiotsuObjectiveRunResult['checks'] | null | undefined {
-  if (value === undefined || value === null) {
+  if (value === undefined) {
     return null
   }
   if (!Array.isArray(value)) {
@@ -225,14 +226,14 @@ function readResultChecks(value: unknown): MiotsuObjectiveRunResult['checks'] | 
 }
 
 function optionalSha(value: unknown): string | null | undefined {
-  if (value === undefined || value === null) {
+  if (value === undefined) {
     return null
   }
   return typeof value === 'string' && /^[0-9a-f]{7,64}$/.test(value) ? value : undefined
 }
 
 function readOptionalHttpsUrls(value: unknown): string[] | null | undefined {
-  if (value === undefined || value === null) {
+  if (value === undefined) {
     return null
   }
   if (!Array.isArray(value)) {

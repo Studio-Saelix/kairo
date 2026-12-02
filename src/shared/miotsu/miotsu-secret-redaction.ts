@@ -32,12 +32,20 @@ const SIGNED_QUERY_KEYS = new Set([
 
 /** Removes credential-shaped material from text Kairo stores, prints or reports. REQ-228. */
 export function redactMiotsuSecretText(text: string): string {
-  return text
-    .replace(TOKEN_PATTERN, '[redacted-token]')
-    .replace(BEARER_PATTERN, 'Bearer [redacted]')
-    .replace(FIELD_SECRET_PATTERN, (_match, name: string, separator: string) => {
-      return `${name}${separator}[redacted]`
-    })
+  return redactSignedUrls(
+    text
+      .replace(TOKEN_PATTERN, '[redacted-token]')
+      .replace(BEARER_PATTERN, 'Bearer [redacted]')
+      .replace(FIELD_SECRET_PATTERN, (_match, name: string, separator: string) => {
+        return `${name}${separator}[redacted]`
+      })
+  )
+}
+
+function redactSignedUrls(text: string): string {
+  return text.replace(/https?:\/\/[^\s"'<>]+/gi, (url) =>
+    isSignedMiotsuUrl(url) ? '[redacted-url]' : url
+  )
 }
 
 /** A URL that carries a bearer capability rather than a public link. */

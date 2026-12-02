@@ -10,6 +10,8 @@ import type {
 
 export type MiotsuObjectiveRunKey = Readonly<{
   installationId: string
+  apiOrigin: string
+  account: string
   objectiveId: string
   revision: number
 }>
@@ -36,11 +38,14 @@ export type MiotsuObjectiveRunRow = {
   claim_version: number | null
   consumer_id: string | null
   credential_fingerprint: string
+  execution_owner_id: string | null
   started: number
   connection_state: string
   last_reported_state: string | null
   last_status_key: string | null
   last_status_hash: string | null
+  last_status_state: string | null
+  last_status_message: string | null
   last_completion_key: string | null
   last_completion_receipts: string | null
   last_successful_sync_at: string | null
@@ -57,9 +62,12 @@ export function getMiotsuObjectiveRun(
   const row = this.db
     .prepare(
       `SELECT * FROM miotsu_objective_runs
-       WHERE installation_id = ? AND objective_id = ? AND revision = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ?`
     )
-    .get(key.installationId, key.objectiveId, key.revision) as MiotsuObjectiveRunRow | undefined
+    .get(key.installationId, key.apiOrigin, key.account, key.objectiveId, key.revision) as
+    | MiotsuObjectiveRunRow
+    | undefined
   return row === undefined ? null : exposeMiotsuObjectiveRun(row)
 }
 
@@ -77,16 +85,18 @@ export function getMiotsuObjectiveRunByRunId(
 export function getLatestMiotsuObjectiveRun(
   this: OrchestrationDb,
   installationId: string,
+  apiOrigin: string,
+  account: string,
   objectiveId: string
 ): MiotsuObjectiveRunAssociation | null {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
   const row = this.db
     .prepare(
       `SELECT * FROM miotsu_objective_runs
-       WHERE installation_id = ? AND objective_id = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ? AND objective_id = ?
        ORDER BY revision DESC LIMIT 1`
     )
-    .get(installationId, objectiveId) as MiotsuObjectiveRunRow | undefined
+    .get(installationId, apiOrigin, account, objectiveId) as MiotsuObjectiveRunRow | undefined
   return row === undefined ? null : exposeMiotsuObjectiveRun(row)
 }
 
@@ -133,6 +143,10 @@ export function exposeMiotsuObjectiveRun(
     claimVersion: row.claim_version,
     consumerId: row.consumer_id,
     credentialFingerprint: row.credential_fingerprint,
+    executionOwnerId:
+      row.execution_owner_id === null || row.execution_owner_id === ''
+        ? null
+        : row.execution_owner_id,
     started: row.started !== 0,
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
     connectionState: row.connection_state as MiotsuObjectiveRunConnectionState,
@@ -140,6 +154,9 @@ export function exposeMiotsuObjectiveRun(
     lastReportedState: row.last_reported_state as MiotsuObjectiveStatusReportState | null,
     lastStatusKey: row.last_status_key,
     lastStatusHash: row.last_status_hash,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this module writes the state values.
+    lastStatusState: row.last_status_state as MiotsuObjectiveStatusReportState | null,
+    lastStatusMessage: row.last_status_message,
     lastCompletionKey: row.last_completion_key,
     lastCompletionReceipts: row.last_completion_receipts,
     lastSuccessfulSyncAt: row.last_successful_sync_at,

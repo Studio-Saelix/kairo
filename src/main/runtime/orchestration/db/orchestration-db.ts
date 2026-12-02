@@ -101,7 +101,12 @@ class OrchestrationDbCore {
       // reply_to: the message a reply answers, when its sender named one.
       ['messages', ['answer_sender_snapshot', 'reply_to', 'whole_offer_operation_id']],
       ['federation_relay_items', ['answer_sender_report']],
-      ['message_dispatch_provenance', ['sender_snapshot']]
+      ['message_dispatch_provenance', ['sender_snapshot']],
+      ['miotsu_objective_runs', ['execution_owner_id', 'last_status_state', 'last_status_message']],
+      ['miotsu_objective_receipts', ['api_origin', 'account']],
+      ['miotsu_objective_issue_bindings', ['api_origin', 'account']],
+      ['miotsu_objective_execution_controls', ['api_origin', 'account', 'used_action_keys']],
+      ['miotsu_objective_issue_evidence', ['api_origin', 'account']]
     ] as const) {
       const existing = new Set(
         this.db

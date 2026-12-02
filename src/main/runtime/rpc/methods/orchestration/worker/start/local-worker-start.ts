@@ -9,7 +9,7 @@ import type {
 } from '../../../../../orchestration/db/orchestration-records'
 import type { OrchestrationEntryCaller } from '../../../../../orchestration/addressing/orchestration-caller-identity'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
-import { resolveDispatchCallerWorktreeId } from '../../orchestration-caller-workspace'
+import { resolveStartWorktreeId } from './worker-start-coordinator-worktree'
 import {
   refuseUnmatchedWorkerSelector,
   workerStartTargetLabel
@@ -69,6 +69,7 @@ export async function startLocalWorker(args: {
   /** Set when a worker starts its own helper; the helper reports to this Dispatch. */
   helperCreator?: DispatchContextRow
   followUp?: WorkerFollowUp
+  objectiveSlotLimit?: number | undefined
 }): Promise<unknown> {
   const { runtime, db, coordinator, callerSession, orchestrationMutation } = args
   const recordStart = prepareWorkerStartCard(runtime, callerSession)
@@ -87,10 +88,7 @@ export async function startLocalWorker(args: {
       callerWorktreeId,
       crossStoreParent: params.crossStoreParent
     })
-  const coordinatorWorktreeId = await refuseUnmatchedWorkerSelector(
-    { flag: '--from', value: params.from },
-    () => resolveDispatchCallerWorktreeId(runtime, params.from, callerSession)
-  )
+  const coordinatorWorktreeId = await resolveStartWorktreeId(runtime, params, callerSession)
   const existingWorktree =
     requestedWorktree === 'current' ? `id:${coordinatorWorktreeId}` : requestedWorktree
   const targetLabel = workerStartTargetLabel({ ...args.params, createsWorktree, requestedWorktree })
@@ -143,7 +141,8 @@ export async function startLocalWorker(args: {
     resolvedWorktreeId: resolvedWorktree?.id,
     repoSelector: creationTarget?.repoSelector,
     agent,
-    launchReceipt: launch.receipt
+    launchReceipt: launch.receipt,
+    objectiveSlotLimit: args.objectiveSlotLimit
   })
   releaseRetriedWorkerTerminal(runtime, db, params)
   const task = started.task
