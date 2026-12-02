@@ -9,6 +9,7 @@ import { cancelMiotsuObjectiveClaimApi } from './miotsu-objective-write-api'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import { revokeForCredentialChange, startObjective } from './miotsu-objective-intake-operations'
 import { reportObjectiveStatus } from './miotsu-objective-status-operations'
+import { retryAcceptedObjectiveCompletion } from './miotsu-objective-completion-transition'
 import {
   connectionMatches,
   error,
@@ -139,6 +140,29 @@ export async function syncObjective(
   }
   const reconciled = reconcileMiotsuObjective(association, read.objective)
   if (!reconciled.ok) {
+    if (
+      reconciled.reason === 'completed' &&
+      read.objective.revision === association.revision &&
+      read.objective.document.graphVersion === association.graphVersion
+    ) {
+      const retried = await retryAcceptedObjectiveCompletion({
+        runtime,
+        opened,
+        association,
+        objective: read.objective,
+        etagVersion: read.etagVersion
+      })
+      if (retried !== null) {
+        return retried.ok
+          ? {
+              ok: true,
+              association: retried.association,
+              objective: retried.objective,
+              action: 'stopped'
+            }
+          : retried
+      }
+    }
     markStopped(
       runtime,
       association,

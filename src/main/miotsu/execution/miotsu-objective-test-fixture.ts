@@ -9,6 +9,7 @@ import {
 } from '../credentials/miotsu-credential-test-fixture'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { MiotsuObjectiveService } from './miotsu-objective-service'
+import type { MiotsuObjectiveRuntime } from './miotsu-objective-service-context'
 import { FakeObjectiveServer } from './miotsu-objective-test-server'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import type { MiotsuObjectiveRecord } from '../../../shared/miotsu/miotsu-objective-types'
@@ -31,6 +32,7 @@ export async function createObjectiveTestContext(
     executionRef?: string
     execution?: MiotsuObjectiveExecutionPorts
     ownerId?: string
+    transitionIssue?: MiotsuObjectiveRuntime['transitionIssue']
   } = {}
 ): Promise<{
   service: MiotsuObjectiveService
@@ -68,7 +70,8 @@ export async function createObjectiveTestContext(
         'objectives:claim',
         'objectives:status',
         'objectives:cancel',
-        'evidence:write'
+        'evidence:write',
+        'issue:transition'
       ])
     ],
     projectIds: [],
@@ -85,6 +88,18 @@ export async function createObjectiveTestContext(
     apiTransport: server.transport,
     ...(options.execution === undefined ? {} : { execution: options.execution }),
     ...(options.ownerId === undefined ? {} : { ownerId: options.ownerId }),
+    transitionIssue:
+      options.transitionIssue ??
+      (async ({ issueId }) => ({
+        ok: true as const,
+        transition: {
+          issueId,
+          toStateId: 'done',
+          stateId: 'done',
+          stateName: 'Done',
+          transitionedAt: new Date().toISOString()
+        }
+      })),
     createExecutionRef: () => options.executionRef ?? 'kairo-execution-ref-1',
     createKey: (() => {
       let count = 0

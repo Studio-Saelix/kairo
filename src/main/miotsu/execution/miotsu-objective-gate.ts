@@ -24,7 +24,7 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
 }): MiotsuObjectiveIssueGateEvaluation {
   const { objective, claim, binding, dependencies, snapshot } = input
   if (snapshot.observationError !== undefined) {
-    return refuse('evidence_missing', snapshot.observationError)
+    return refuse(snapshot.observationCode ?? 'evidence_missing', snapshot.observationError)
   }
   if (snapshot.evidence === undefined) {
     return refuse(

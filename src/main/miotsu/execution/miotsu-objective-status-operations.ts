@@ -10,6 +10,7 @@ import { canonicalJson } from './miotsu-objective-receipt'
 import { readMiotsuObjectiveApi } from './miotsu-objective-api'
 import { reportMiotsuObjectiveStatusApi } from './miotsu-objective-write-api'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
+import { retryAcceptedStatus } from './miotsu-objective-completion-transition'
 import { acquireOwnerLease, revokeForCredentialChange } from './miotsu-objective-intake-operations'
 import {
   connectionMatches,
@@ -72,6 +73,10 @@ export async function reportObjectiveStatus(
   }
   const reconciled = reconcileMiotsuObjective(pinned, read.objective)
   if (!reconciled.ok) {
+    const accepted = await retryAcceptedStatus(runtime, opened, pinned, read, reconciled.reason)
+    if (accepted !== null) {
+      return accepted
+    }
     // A retained key proves a request may have reached Miotsu; let it replay the exact body,
     // but never into a revised or re-graphed objective.
     const replayed =
@@ -89,18 +94,12 @@ export async function reportObjectiveStatus(
       reconRejection(reconciled.reason),
       reconciled.message
     )
-    runtime.db.releaseMiotsuObjectiveLease({
-      ...pinned,
-      ownerId: resolvedOwnerId(runtime, pinned)
-    })
+    runtime.db.releaseMiotsuObjectiveLease({ ...pinned, ownerId: resolvedOwnerId(runtime, pinned) })
     return error('objective_state', reconciled.message, reconciled.reason)
   }
   if (reconciled.phase !== 'active') {
     observeAssociation(runtime, pinned, read.objective)
-    runtime.db.releaseMiotsuObjectiveLease({
-      ...pinned,
-      ownerId: resolvedOwnerId(runtime, pinned)
-    })
+    runtime.db.releaseMiotsuObjectiveLease({ ...pinned, ownerId: resolvedOwnerId(runtime, pinned) })
     return error(
       'objective_state',
       'The claim is not started; start it before reporting status.',
