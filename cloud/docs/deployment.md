@@ -227,11 +227,14 @@ one callback, `<PUBLIC_BASE_URL>/admin/callback`.
 
 The browser holds `__Host-kairo-console` (HttpOnly, Secure, `Path=/`, SameSite=Strict) and the
 server holds a `console_sessions` row tied to a `session_families` row. It expires after 12 hours.
-The token is rotated on every authenticated request: the same row receives a new hash and the value
-just presented stops working immediately, so a copied cookie is useful only once. End the session
-with the console's sign-out, by disabling the account (`node dist/cli/account.js disable`, which
-revokes the account's families and machines), or by revoking every live console session for the
-account and their families:
+The token rotates on a schedule, not on every request: `CONSOLE_TOKEN_ROTATE_AFTER_MS` (default
+600000, 10 minutes) after issue the next authenticated request mints a replacement, and between
+rotations the same cookie is accepted with no `Set-Cookie`, so a page may fan out across the read
+API. A replaced hash stays accepted for 60 seconds so a request already in flight with the old
+cookie still succeeds. A replay after that grace is refused, and a second replay revokes the
+session. End the session with the console's sign-out, by disabling the account
+(`node dist/cli/account.js disable`, which revokes the account's families and machines), or by
+revoking every live console session for the account and their families:
 
 ```sh
 docker compose exec postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "
