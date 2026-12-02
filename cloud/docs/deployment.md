@@ -8,7 +8,7 @@ The stack is in [`cloud/apps/kairo-cloud`](../apps/kairo-cloud):
 
 | Service    | Role                                                                 |
 | ---------- | -------------------------------------------------------------------- |
-| `caddy`    | Public 80/443, automatic HTTPS, HSTS, 6 MB body cap, JSON error shape |
+| `caddy`    | Public 80/443, automatic HTTPS, HSTS, 45 MB body cap, JSON error shape |
 | `app`      | Node 24 service as `kairo_app` (no DDL), `/healthz` healthcheck       |
 | `postgres` | PostgreSQL 17, owner role, named volume, no published port            |
 | `migrate`  | One-shot forward-only migrations as the owner; `app` waits for exit 0 |

@@ -93,29 +93,40 @@ Another account's id (or a tombstoned one) is an identical `404` with a code, ne
 - **Transport.** One deterministic `tar.gz`. Both layouts install: the bundle layout
   (`plugin.json`, `dev.orca.skill-sharing/manifest.json`, `skills/<name>/…`) and the legacy layout
   (`manifest.json`, `skill/…`). `plugin.json` must exist and agree with the bundle manifest.
-- **Upload.** The mint returns a signed policy URL on this origin, good for 15 minutes and one post.
-  The policy binds the upload id, the account, the expected sha256 and the expected compressed
-  bytes. The body is `multipart/form-data` with `file` last, filename `package.tar.gz`, type
-  `application/vnd.orca.skill+tar+gzip`. The archive streams into `skills/quarantine/`; the actual
-  size and sha256 are recomputed and a mismatch marks the upload failed (`skill_package_upload_mismatch`,
-  or `skill_package_compressed_size_limit` past 40 MiB).
+- **Upload.** The mint returns a signed policy URL on this origin, good for 15 minutes and one
+  accepted body. The policy binds the upload id, the account, the expected sha256 and the expected
+  compressed bytes. The body is strict `multipart/form-data` — exactly one `policy` field, then
+  `file` last, filename `package.tar.gz`, type `application/vnd.orca.skill+tar+gzip`; fields after
+  the file or a repeated file part are refused. The archive streams into `skills/quarantine/`; the
+  actual size and sha256 are recomputed and a mismatch marks the upload failed
+  (`skill_package_upload_mismatch`, or `skill_package_compressed_size_limit` past 40 MiB). A replay
+  of the same policy is verified and discarded (the stored quarantine is never rewritten or
+  removed), so a client that lost the upload response can retry; mint replay returns the stored
+  policy verbatim — same URL, same expiry — and re-checks the quota.
 - **Finalize.** The server does not trust any client digest. It streams the quarantined archive,
   gunzips it under a 40 MiB output cap, parses the tar itself and refuses absolute paths, `..`, NUL,
-  backslashes, over 1024 bytes, deeper than 16 segments, case-folded collisions, duplicate names and
-  any entry that is not a regular file. Tar entries must match the manifest exactly (no extras, no
-  missing files, equal sizes and mode bits); every file sha256, identity sha256, skill digest and the
-  bundle digest are recomputed; `SKILL.md` is required per skill; ids and names must be unique. Caps
-  are applied to the real stream: 40 MiB compressed, 40 MiB decompressed, 32 MiB payload, 4 MiB per
-  file, 512 files, 1 MiB per manifest JSON. The version's `packageId`/`versionId` must match the
-  archive's embedded ids (the upload row chooses the account, and a competing id is a coded `409`).
-  Bytes are promoted by an atomic rename into a content-addressed key *before* the version row
-  commits, so a failure leaves no version and releases the reservation.
+  non-zero bytes after a name/prefix NUL, backslashes, over 1024 bytes, deeper than 16 segments,
+  case-folded collisions, duplicate names, OS metadata entries and any entry that is not a regular
+  file. Tar entries must match the manifest exactly (no extras, no missing files, equal sizes and
+  mode bits); every file sha256, identity sha256, skill digest and the bundle digest are recomputed;
+  `SKILL.md` is required per skill and its frontmatter name must equal the manifest name; ids and
+  names must be unique and not Windows-reserved. Caps are applied to the real stream: 40 MiB
+  compressed, 40 MiB decompressed, 32 MiB payload, 4 MiB per file, 512 files, 1 MiB per manifest
+  JSON. The archive is authoritative for `packageId`/`versionId` (route 1 carries none): an existing
+  package must be owned by the caller, the name must be unique among live packages, and neither id
+  may be reused; anything else is a coded `409`. Every refusal that needs the package id is decided
+  before the first write, so a refusal can never leave an empty live package. Bytes are promoted by
+  an atomic rename into a content-addressed key *before* the version row commits, under an advisory
+  lock shared with the blob sweeper, so a failure leaves no version and releases the reservation.
 - **Storage.** `SKILL_STORAGE_ROOT` (default `skills/` under `ARTIFACTS_DIR`) holds
   `blobs/<first two hex>/<sha256>.tar.gz` and `quarantine/<uploadId>`. Version rows are immutable
   (a trigger rejects `UPDATE`; the runtime role also has no `UPDATE` grant). Blobs are swept only
   when no live version references them and every grant minted before the package's deletion has
-  expired; that is at least 5 minutes after a delete. Upload expiry and quarantine cleanup run hourly
-  and daily.
+  expired; the tombstone timestamp is taken after the delete commits and the unlink re-checks for a
+  live version inside the same transaction that holds the publish's advisory lock, so a concurrent
+  publish can never lose its blob. Upload expiry, quarantine cleanup and the blob sweep run hourly
+  and daily; a refused upload's quarantine file is removed only by that sweep, never by another
+  request.
 - **Quota.** `SKILL_MAX_PACKAGES_PER_ACCOUNT` (100) and `SKILL_MAX_BYTES_PER_ACCOUNT` (1 GiB).
   Minting reserves the declared bytes and a package slot transactionally against the account row;
   finalize settles the actual bytes and releases on failure or expiry. Exceeding either answers
@@ -125,17 +136,29 @@ Another account's id (or a tombstoned one) is an identical `404` with a code, ne
   never reused, and a deleted package's name becomes free again while its old id stays reserved.
 - **Anonymity.** Share ids are 192 random bits; no token is accepted on routes 8, 9 and 13; those
   answers are `Cache-Control: no-store`. Missing, revoked, deleted and expired shares are one
-  identical `404 {code:'skill_share_not_found'}`. Request logs keep only the path shape
-  (`/v1/skill-shares/:id`, `/v1/skill-grants/:id`), and no raw address is stored or logged; anonymous
-  throttling keys a memory-only salted hash of the source.
+  identical `404 {code:'skill_share_not_found'}`, and route 9 resolves the current target under
+  shared locks on the share and package rows — a stale `versionId` is `409 skill_grant_target_moved`,
+  never a grant for arbitrary bytes; revocation, share creation and deletion serialize against grant
+  issuance. Request logs keep only the path shape (`/v1/skill-shares/:id`, `/v1/skill-grants/:id`),
+  the proxy access log rewrites capability segments and signed policy queries to a placeholder and
+  drops credential headers and source addresses, and anonymous throttling keys a memory-only salted
+  hash of the source.
+- **Route 10** lists live owned shares only, newest first. The client's owned-share type has no
+  revoked field, so a revoked share is omitted rather than shown as a live link; the row stays for
+  the audit trail. It is unpaged by contract.
+- **Share links.** `GET /skills/share/{id}` serves a static page telling the reader to open the link
+  in Kairo; it never resolves or echoes the capability.
 
 Coded refusals the client understands: `skill_package_name_taken`, `skill_package_id_conflict`,
 `skill_package_version_conflict`, `skill_package_compressed_size_limit`,
 `skill_package_expanded_size_limit`, `skill_package_total_size_limit`,
 `skill_package_file_size_limit`, `skill_package_storage_quota_exceeded`,
 `skill_package_archive_invalid`, `skill_package_upload_mismatch`, `skill_grant_target_moved`,
+`skill_version_not_found` (also for an inaccessible share pin, which is a `404`), `skill_upload_*`,
 `skill_package_not_found`, `skill_share_not_found`, `skill_grant_not_found`, and
-`skill_package_name_free` (route 6 only, where a 404 is a normal answer).
+`skill_package_name_free` (route 6 only, where a 404 is a normal answer). An unmatched skill path
+while the feature is on also answers a coded `404`, and an upload id that cannot be a UUID never
+reaches the uuid column.
 
 ## Connector (phase 3)
 
