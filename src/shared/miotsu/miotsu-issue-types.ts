@@ -66,7 +66,12 @@ export type MiotsuComment = Readonly<{
   webUrl: string | null
 }>
 
-export type MiotsuProjectState = Readonly<{ id: string; name: string }>
+export type MiotsuProjectState = Readonly<{
+  id: string
+  name: string
+  /** The Planning Profile's state type, such as `completed`; a display name is not authoritative. */
+  stateType?: string | null
+}>
 
 export type MiotsuProjectCatalog = Readonly<{
   id: string | null

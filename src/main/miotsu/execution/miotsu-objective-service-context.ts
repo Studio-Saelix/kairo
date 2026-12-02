@@ -19,6 +19,7 @@ import type {
   MiotsuObjectiveRunAssociation,
   MiotsuObjectiveSelection
 } from '../../../shared/miotsu/miotsu-objective-types'
+import type { ObjectiveIssueTransitionResult } from './miotsu-objective-issue-transition'
 
 export type MiotsuObjectiveRuntime = Readonly<{
   store: MiotsuCredentialStore
@@ -41,6 +42,12 @@ export type MiotsuObjectiveRuntime = Readonly<{
     association: MiotsuObjectiveRunAssociation,
     objective: MiotsuObjectiveRecord
   ) => Promise<unknown>
+  /** Transitions a completed issue with the completion's own credential; injectable for tests. */
+  transitionIssue?: (input: {
+    access: MiotsuReaderAccess
+    issueId: number
+    principalId: string
+  }) => Promise<ObjectiveIssueTransitionResult>
 }>
 
 export type MiotsuObjectiveOpened = {

@@ -12,6 +12,7 @@ import type { NativeChatDefaultSettings } from '../../../../shared/agent-launch/
 export type RuntimeClientSettings = Pick<
   GlobalSettings,
   | 'defaultTuiAgent'
+  | 'objectiveReviewerAgent'
   | 'newWorkspaceSetupOnly'
   | 'disabledTuiAgents'
   | 'agentCmdOverrides'
@@ -117,6 +118,7 @@ export type RuntimeClientSettingsUpdate = Pick<
   | 'claudeSubagentNavigationEnabled'
   | 'botsEnabled'
   | 'defaultTuiAgent'
+  | 'objectiveReviewerAgent'
   | 'disabledTuiAgents'
   | 'agentDefaultArgs'
   | 'agentDefaultEnv'

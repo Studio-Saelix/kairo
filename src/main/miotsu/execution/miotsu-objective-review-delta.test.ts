@@ -559,7 +559,7 @@ describe('Miotsu objective review delta', () => {
     )
   })
 
-  it('replays a lost completion instead of trusting the local receipt', async () => {
+  it('recovers a lost completion from the authoritative read, not by trusting the local receipt', async () => {
     const context = await createObjectiveTestContext()
     cleanup = context.cleanup
     const claimed = await context.service.claim({
@@ -601,7 +601,9 @@ describe('Miotsu objective review delta', () => {
       receiptIds: [evidence.receipt.receiptId]
     })
     expect(replayed.ok).toBe(true)
-    expect(postRequests(context.server, '/complete')).toHaveLength(2)
+    // The read proves Miotsu accepted the completion, so the retry resumes the transition
+    // instead of sending a second completion. A locally stored receipt alone would not pass.
+    expect(postRequests(context.server, '/complete')).toHaveLength(1)
   })
 
   it('replays a release that committed before its reply was lost', async () => {

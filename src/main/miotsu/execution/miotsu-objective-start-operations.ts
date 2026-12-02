@@ -7,6 +7,7 @@ import type {
 import { readMiotsuObjectiveApi } from './miotsu-objective-api'
 import { startMiotsuObjectiveApi } from './miotsu-objective-write-api'
 import { checkMiotsuObjectiveExecutable } from './miotsu-objective-execution-constraints'
+import { checkObjectiveTransitionCapability } from './miotsu-objective-issue-transition'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import {
   associationForRun,
@@ -70,6 +71,14 @@ export async function startObjective(
   )
   if (!executable.ok) {
     return error('unsupported_capability', executable.message, executable.code)
+  }
+  const transition = checkObjectiveTransitionCapability({
+    scopes: opened.connection.scopes,
+    planningProfilePresent:
+      opened.connection.manifest.profiles?.some((profile) => profile.id === 'planning') ?? false
+  })
+  if (!transition.ok) {
+    return error('unsupported_capability', transition.message, transition.code)
   }
   if (!acquireOwnerLease(runtime, association)) {
     return error(
