@@ -12,6 +12,14 @@ export const SKILL_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/
 const BUNDLE_NAME = /^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$/
 const SHA256 = /^[a-f0-9]{64}$/
 const WINDOWS_RESERVED_SEGMENT = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i
+// The installer skips these while observing a package, so a manifest that declares one can never
+// round-trip: the extracted tree would be missing a file the manifest lists.
+const OS_METADATA_NAMES = new Set(['.ds_store', 'thumbs.db', 'ehthumbs.db', 'desktop.ini'])
+
+function isOsMetadataSegment(segment: string): boolean {
+  const folded = segment.toLocaleLowerCase('en-US')
+  return OS_METADATA_NAMES.has(folded) || folded.startsWith('._')
+}
 
 const FileSchema = z
   .object({
@@ -95,6 +103,10 @@ function refuse(reason: string): never {
 }
 
 // Mirrors the client's installer rules so anything accepted here also installs on a stock client.
+export function validateSkillName(name: string): void {
+  if (!SKILL_NAME.test(name) || WINDOWS_RESERVED_SEGMENT.test(name)) refuse('skill_name_invalid')
+}
+
 export function validateSkillPath(path: string): void {
   if (path !== path.normalize('NFC') || Buffer.byteLength(path, 'utf8') > SKILL_LIMITS.maxPathBytes) {
     refuse('path_invalid')
@@ -114,7 +126,8 @@ export function validateSkillPath(path: string): void {
       /[\u0000-\u001f]/.test(segment) ||
       ':*?"<>|'.split('').some((character) => segment.includes(character)) ||
       /[ .]$/.test(segment) ||
-      WINDOWS_RESERVED_SEGMENT.test(segment)
+      WINDOWS_RESERVED_SEGMENT.test(segment) ||
+      isOsMetadataSegment(segment)
     ) {
       refuse('path_invalid')
     }
@@ -163,6 +176,7 @@ function validateFileList(files: readonly SkillPackageFile[], seen: Set<string>)
 export function parseLegacyManifest(value: unknown): LegacyManifest {
   const parsed = LegacyManifestSchema.safeParse(value)
   if (!parsed.success) refuse('manifest_invalid')
+  validateSkillName(parsed.data.name)
   const seen = new Set<string>()
   const total = validateFileList(parsed.data.files, seen)
   if (total.bytes > SKILL_LIMITS.maxPayloadBytes) refuse('payload_limit')
@@ -182,6 +196,7 @@ export function parseBundleManifest(value: unknown): BundleManifest {
   for (const skill of parsed.data.skills) {
     if (previousName !== null && skill.name <= previousName) refuse('skill_order_invalid')
     previousName = skill.name
+    validateSkillName(skill.name)
     const key = folded(skill.name)
     if (names.has(key) || ids.has(skill.id)) refuse('skill_collision')
     names.add(key)
@@ -253,4 +268,47 @@ export function assertFileMatches(expected: SkillPackageFile, observed: Observed
   ) {
     refuse('file_identity_mismatch')
   }
+}
+
+function stripQuotePair(value: string): string {
+  const trimmed = value.trim()
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1)
+  }
+  return trimmed
+}
+
+// The same name resolution the installer uses: a `name:` frontmatter value (plain, quoted or block
+// scalar) or the first level-one heading. A package whose SKILL.md disagrees would be refused at
+// install time, so the server refuses it at finalize.
+export function skillMarkdownName(markdown: string): string | null {
+  const normalized = markdown.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r$/, '')
+  const frontmatter = /^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/.exec(normalized)
+  if (frontmatter !== null) {
+    const lines = (frontmatter[1] ?? '').split('\n')
+    for (let index = 0; index < lines.length; index += 1) {
+      const match = /^name:\s*(.*)$/.exec(lines[index] ?? '')
+      if (match === null) continue
+      const value = (match[1] ?? '').trim()
+      if (value === '|' || value === '|-' || value === '>' || value === '>-') {
+        const block: string[] = []
+        for (index += 1; index < lines.length; index += 1) {
+          const line = lines[index] ?? ''
+          if (!/^(?:\s{2,}|\s*$)/.test(line)) break
+          block.push(line.replace(/^\s{2}/, ''))
+        }
+        const joined = block.join(value.startsWith('>') ? ' ' : '\n').replace(/\s+/g, ' ').trim()
+        return joined.length > 0 ? joined : null
+      }
+      const name = stripQuotePair(value)
+      return name.length > 0 ? name : null
+    }
+  }
+  const body = frontmatter === null ? normalized : normalized.slice(frontmatter[0].length)
+  const heading = /^#\s+(.+)$/m.exec(body)
+  const name = heading?.[1]?.trim() ?? ''
+  return name.length > 0 ? name : null
 }

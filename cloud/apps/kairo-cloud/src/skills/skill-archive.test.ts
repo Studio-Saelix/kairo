@@ -26,7 +26,7 @@ async function refusal(bytes: Buffer): Promise<string> {
   throw new Error('expected the archive to be refused')
 }
 
-const files = skillFiles([{ path: 'README.md', bytes: Buffer.from('# readme\n', 'utf8') }])
+const files = skillFiles('demo', [{ path: 'README.md', bytes: Buffer.from('# readme\n', 'utf8') }])
 const LEGACY = {
   packageId: 'pkg-legacy-1',
   versionId: 'ver-legacy-1',
@@ -40,17 +40,19 @@ const BUNDLE = {
   bundleName: 'demo-bundle',
   description: 'Two demos',
   skills: [
-    { id: 'skill-a', name: 'alpha', description: 'alpha', files },
+    { id: 'skill-a', name: 'alpha', description: 'alpha', files: skillFiles('alpha') },
     {
       id: 'skill-b',
       name: 'beta',
       description: 'beta',
-      files: skillFiles([{ path: 'scripts/run.sh', bytes: Buffer.from('#!/bin/sh\necho hi\n'), executable: true }])
+      files: skillFiles('beta', [
+        { path: 'scripts/run.sh', bytes: Buffer.from('#!/bin/sh\necho hi\n'), executable: true }
+      ])
     }
   ]
 }
 
-const ONE_FILE = { path: 'SKILL.md', bytes: Buffer.from('# demo\n') }
+const ONE_FILE = { path: 'SKILL.md', bytes: Buffer.from('---\nname: demo\n---\n\n# demo\n') }
 
 // A legacy envelope whose declared file list is fixed, so an entry's path, type, size or mode can
 // be tampered with independently of the manifest.
@@ -92,7 +94,7 @@ describe('inspectSkillArchive', () => {
     const summary = await inspect(
       skillArchive({
         ...LEGACY,
-        files: skillFiles([{ path: 'notes.txt', bytes: Buffer.from('one\r\ntwo\r\n', 'utf8') }])
+        files: skillFiles('demo', [{ path: 'notes.txt', bytes: Buffer.from('one\r\ntwo\r\n', 'utf8') }])
       })
     )
     expect(summary.layout).toBe('legacy')
@@ -159,7 +161,7 @@ describe('inspectSkillArchive', () => {
       name: 'a path deeper than 16 segments',
       archive: skillArchive({
         ...LEGACY,
-        files: skillFiles([{ path: `${'a/'.repeat(16)}file.txt`, bytes: Buffer.from('deep') }])
+        files: skillFiles('demo', [{ path: `${'a/'.repeat(16)}file.txt`, bytes: Buffer.from('deep') }])
       }),
       reason: 'path_invalid'
     },
@@ -167,8 +169,11 @@ describe('inspectSkillArchive', () => {
       name: 'a manifest path longer than 1024 bytes',
       archive: skillArchive({
         ...LEGACY,
-        files: skillFiles([
-          { path: `${'a'.repeat(300)}/${'b'.repeat(300)}/${'c'.repeat(300)}/${'d'.repeat(200)}`, bytes: Buffer.from('x') }
+        files: skillFiles('demo', [
+          {
+            path: `${'a'.repeat(300)}/${'b'.repeat(300)}/${'c'.repeat(300)}/${'d'.repeat(200)}`,
+            bytes: Buffer.from('x')
+          }
         ])
       }),
       reason: 'manifest_invalid'
@@ -177,7 +182,7 @@ describe('inspectSkillArchive', () => {
       name: 'a file larger than 4 MiB',
       archive: skillArchive({
         ...LEGACY,
-        files: skillFiles([{ path: 'big.bin', bytes: Buffer.alloc(4 * 1024 * 1024 + 1) }])
+        files: skillFiles('demo', [{ path: 'big.bin', bytes: Buffer.alloc(4 * 1024 * 1024 + 1) }])
       }),
       reason: 'manifest_invalid'
     },
@@ -193,7 +198,7 @@ describe('inspectSkillArchive', () => {
       name: 'a case-folded duplicate path',
       archive: skillArchive({
         ...LEGACY,
-        files: skillFiles([
+        files: skillFiles('demo', [
           { path: 'README.md', bytes: Buffer.from('one') },
           { path: 'readme.md', bytes: Buffer.from('two') }
         ])
@@ -251,6 +256,162 @@ describe('inspectSkillArchive', () => {
       ])
     )
     expect(await refusal(archive)).toBe('manifest_invalid')
+  })
+
+  it('refuses a tar name with non-zero bytes after its NUL', async () => {
+    const archive = rawLegacy([
+      {
+        path: 'skill/SKILL.md',
+        nameOverride: Buffer.from('skill/SKILL.md\0junk', 'latin1'),
+        bytes: ONE_FILE.bytes
+      }
+    ])
+    expect(await refusal(archive)).toBe('tar_field_padding_invalid')
+    const longPath = `skill/${'a'.repeat(95)}`
+    const prefixed = rawLegacy([
+      {
+        path: longPath,
+        prefixOverride: Buffer.from('skill\0junk', 'latin1'),
+        bytes: Buffer.from('x')
+      }
+    ])
+    expect(await refusal(prefixed)).toBe('tar_field_padding_invalid')
+  })
+
+  it('refuses a backslash in a tar entry path', async () => {
+    expect(await refusal(rawLegacy([{ path: 'skill/SKILL\\md', bytes: ONE_FILE.bytes }]))).toBe(
+      'path_invalid'
+    )
+  })
+
+  it('refuses a path over 1024 bytes even when it has fewer characters', async () => {
+    const multibyte = 'é'.repeat(600)
+    const archive = skillArchive({
+      ...LEGACY,
+      files: skillFiles('demo', [{ path: multibyte, bytes: Buffer.from('x') }])
+    })
+    expect(await refusal(archive)).toBe('path_invalid')
+  })
+
+  it('refuses an exactly duplicated tar entry', async () => {
+    const second = { path: 'ZZZ.txt', bytes: Buffer.from('last') }
+    const manifest = legacyManifest({ ...LEGACY, files: [ONE_FILE, second] })
+    const archive = gzip(
+      Buffer.concat([
+        rawTar([
+          { path: 'manifest.json', bytes: Buffer.from(JSON.stringify(manifest)) },
+          { path: 'skill/SKILL.md', bytes: ONE_FILE.bytes },
+          { path: 'skill/SKILL.md', bytes: ONE_FILE.bytes },
+          { path: 'skill/ZZZ.txt', bytes: second.bytes }
+        ]),
+        TAR_END
+      ])
+    )
+    expect(await refusal(archive)).toBe('path_collision')
+  })
+
+  it('refuses a device entry and a link with descendants', async () => {
+    const device = rawLegacy([{ path: 'skill/SKILL.md', type: '3', bytes: Buffer.from('') }])
+    expect(await refusal(device)).toBe('tar_entry_type_invalid')
+    const linkWithDescendant = rawLegacy([
+      { path: 'skill/SKILL.md', type: '2', bytes: Buffer.from('target') },
+      { path: 'skill/SKILL.md/inner', bytes: Buffer.from('x') }
+    ])
+    expect(await refusal(linkWithDescendant)).toBe('tar_entry_type_invalid')
+  })
+
+  it('refuses a gzip stream with a forged ISIZE trailer', async () => {
+    const archive = skillArchive(LEGACY)
+    const forged = Buffer.from(archive)
+    const last = forged.length - 4
+    forged[last] = (forged[last] ?? 0) ^ 0xff
+    expect(await refusal(forged)).toBe('gzip_invalid')
+  })
+
+  it('refuses a manifest whose file sha256 does not match the bytes', async () => {
+    const manifest = legacyManifest({ ...LEGACY, files: [ONE_FILE] }) as {
+      files: { sha256: string }[]
+    }
+    manifest.files[0]!.sha256 = '0'.repeat(64)
+    const archive = gzip(
+      Buffer.concat([
+        rawTar([
+          { path: 'manifest.json', bytes: Buffer.from(JSON.stringify(manifest)) },
+          { path: 'skill/SKILL.md', bytes: ONE_FILE.bytes }
+        ]),
+        TAR_END
+      ])
+    )
+    expect(await refusal(archive)).toBe('file_identity_mismatch')
+  })
+
+  it('refuses an archive missing a declared file', async () => {
+    const second = { path: 'ZZZ.txt', bytes: Buffer.from('last') }
+    const manifest = legacyManifest({ ...LEGACY, files: [ONE_FILE, second] })
+    const archive = gzip(
+      Buffer.concat([
+        rawTar([
+          { path: 'manifest.json', bytes: Buffer.from(JSON.stringify(manifest)) },
+          { path: 'skill/SKILL.md', bytes: ONE_FILE.bytes }
+        ]),
+        TAR_END
+      ])
+    )
+    expect(await refusal(archive)).toBe('tar_trailing_entry')
+  })
+
+  it('refuses duplicate skill ids and duplicate skill names', async () => {
+    const shared = { id: 'same-id', name: 'alpha', files: skillFiles('alpha') }
+    expect(
+      await refusal(
+        bundleArchive({
+          packageId: 'dupe-ids',
+          versionId: 'dupe-ids-1',
+          bundleName: 'dupe-ids',
+          skills: [shared, { ...shared, name: 'beta', files: skillFiles('beta') }]
+        })
+      )
+    ).toBe('skill_collision')
+    expect(
+      await refusal(
+        bundleArchive({
+          packageId: 'dupe-names',
+          versionId: 'dupe-names-1',
+          bundleName: 'dupe-names',
+          skills: [
+            { id: 'one', name: 'alpha', files: skillFiles('alpha') },
+            { id: 'two', name: 'alpha', files: skillFiles('alpha') }
+          ]
+        })
+      )
+    ).toBe('skill_order_invalid')
+  })
+
+  it('requires SKILL.md to declare the manifest skill name in both layouts', async () => {
+    const legacy = skillArchive({
+      ...LEGACY,
+      files: skillFiles('another-name', [{ path: 'README.md', bytes: Buffer.from('x') }])
+    })
+    expect(await refusal(legacy)).toBe('skill_markdown_name_mismatch')
+    const bundle = bundleArchive({
+      ...BUNDLE,
+      skills: [{ id: 'skill-a', name: 'alpha', files: skillFiles('beta') }]
+    })
+    expect(await refusal(bundle)).toBe('skill_markdown_name_mismatch')
+  })
+
+  it('refuses OS metadata entries and reserved skill names', async () => {
+    const metadata = skillArchive({
+      ...LEGACY,
+      files: skillFiles('demo', [{ path: '._SKILL.md', bytes: Buffer.from('x') }])
+    })
+    expect(await refusal(metadata)).toBe('path_invalid')
+    const reserved = skillArchive({
+      ...LEGACY,
+      name: 'con',
+      files: skillFiles('con')
+    })
+    expect(await refusal(reserved)).toBe('skill_name_invalid')
   })
 })
 

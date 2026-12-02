@@ -14,6 +14,7 @@ import {
   parseBundleManifest,
   parseLegacyManifest,
   parsePluginManifest,
+  skillMarkdownName,
   validateSkillPath,
   type BundleManifest,
   type SkillPackageFile
@@ -83,15 +84,27 @@ class ExpandedReader {
 
 type TarEntry = Readonly<{ path: string; size: number; executable: boolean }>
 
+// A NUL terminates a name or prefix; anything but zeroes after it is data a strict reader would
+// reject, and the installer's own reader would see a different name or prefix.
 function readString(header: Buffer, offset: number, length: number): string {
+  const limit = offset + length
   const end = header.indexOf(0, offset)
-  return header
-    .subarray(offset, end === -1 || end > offset + length ? offset + length : end)
-    .toString('utf8')
+  if (end === -1 || end >= limit) return header.subarray(offset, limit).toString('utf8')
+  for (let index = end; index < limit; index += 1) {
+    if (header[index] !== 0) refuse('tar_field_padding_invalid')
+  }
+  return header.subarray(offset, end).toString('utf8')
+}
+
+// Numeric fields use the classic `digits NUL space` spelling, so they are read leniently.
+function readField(header: Buffer, offset: number, length: number): string {
+  const limit = offset + length
+  const end = header.indexOf(0, offset)
+  return header.subarray(offset, end === -1 || end > limit ? limit : end).toString('utf8')
 }
 
 function readOctal(header: Buffer, offset: number, length: number): number {
-  const value = readString(header, offset, length).trim()
+  const value = readField(header, offset, length).trim()
   if (!/^[0-7]+$/.test(value)) refuse('tar_header_invalid')
   const parsed = Number.parseInt(value, 8)
   if (!Number.isSafeInteger(parsed)) refuse('tar_header_invalid')
@@ -187,18 +200,24 @@ export type SkillArchiveSummary = Readonly<{
   compressedBytes: number
 }>
 
-type ExpectedFile = Readonly<{ path: string; file: SkillPackageFile }>
+type ExpectedFile = Readonly<{ path: string; file: SkillPackageFile; skillName: string }>
 
 function expectedFiles(layout: 'bundle' | 'legacy', manifest: unknown): ExpectedFile[] {
   if (layout === 'legacy') {
-    return (manifest as ReturnType<typeof parseLegacyManifest>).files.map((file) => ({
+    const legacy = manifest as ReturnType<typeof parseLegacyManifest>
+    return legacy.files.map((file) => ({
       path: `skill/${file.path}`,
-      file
+      file,
+      skillName: legacy.name
     }))
   }
   const bundle = manifest as BundleManifest
   return bundle.skills.flatMap((skill) =>
-    skill.files.map((file) => ({ path: `skills/${skill.name}/${file.path}`, file }))
+    skill.files.map((file) => ({
+      path: `skills/${skill.name}/${file.path}`,
+      file,
+      skillName: skill.name
+    }))
   )
 }
 
@@ -294,6 +313,9 @@ export async function inspectSkillArchive(source: Readable): Promise<SkillArchiv
       payloadBytes += bytes.length
       if (payloadBytes > SKILL_LIMITS.maxPayloadBytes) refuse('payload_limit')
       assertFileMatches(item.file, describeFile(item.file.path, bytes, entry.executable))
+      if (item.file.path === 'SKILL.md' && skillMarkdownName(bytes.toString('utf8')) !== item.skillName) {
+        refuse('skill_markdown_name_mismatch')
+      }
     }
     // Anything after the last manifest file is an extra entry, never silently ignored.
     await readArchiveEnd(reader)

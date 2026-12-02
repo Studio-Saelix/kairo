@@ -65,6 +65,10 @@ export type RawTarEntry = Readonly<{
   bytes?: Buffer
   /** Overrides the size field, for a manifest that lies about its payload. */
   sizeOverride?: number
+  /** Raw name-field bytes, for padding and NUL cases the path string cannot express. */
+  nameOverride?: Buffer
+  /** Raw prefix-field bytes, for padding and NUL cases the path string cannot express. */
+  prefixOverride?: Buffer
   type?: string
   mode?: number
 }>
@@ -80,10 +84,11 @@ function header(entry: RawTarEntry): Buffer {
     name = path.subarray(slash + 1)
   }
   const block = Buffer.alloc(BLOCK)
-  name.copy(block, 0)
+  ;(entry.nameOverride ?? name).copy(block, 0)
   octal(entry.mode ?? 0o644, 8).copy(block, 100)
   octal(0, 8).copy(block, 108)
   octal(0, 8).copy(block, 116)
+  ;(entry.prefixOverride ?? prefix).copy(block, 345)
   octal(entry.sizeOverride ?? entry.bytes?.length ?? 0, 12).copy(block, 124)
   octal(0, 12).copy(block, 136)
   block.fill(0x20, 148, 156)
@@ -92,7 +97,6 @@ function header(entry: RawTarEntry): Buffer {
   Buffer.from('00', 'latin1').copy(block, 263)
   Buffer.from('kairo', 'latin1').copy(block, 265)
   Buffer.from('kairo', 'latin1').copy(block, 297)
-  prefix.copy(block, 345)
   let sum = 0
   for (const byte of block) sum += byte
   Buffer.from(`${sum.toString(8).padStart(6, '0')}\0 `, 'latin1').copy(block, 148)
@@ -286,11 +290,14 @@ export function policyMultipart(
   }
 }
 
-export function skillFiles(extra: readonly FixtureFile[] = []): FixtureFile[] {
+export function skillFiles(name = 'demo', extra: readonly FixtureFile[] = []): FixtureFile[] {
   return [
     {
       path: 'SKILL.md',
-      bytes: Buffer.from('---\nname: demo\ndescription: demo skill\n---\n\n# Demo\n', 'utf8')
+      bytes: Buffer.from(
+        `---\nname: ${name}\ndescription: ${name} skill\n---\n\n# ${name}\n`,
+        'utf8'
+      )
     },
     ...extra
   ]
