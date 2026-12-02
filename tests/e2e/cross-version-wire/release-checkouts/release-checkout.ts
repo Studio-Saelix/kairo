@@ -67,18 +67,34 @@ export function resolveBaselineReleaseRef(): string {
 
 /** The newest `count` stable desktop releases, newest first: the ones a downgrade can reach. */
 export function resolveRecentStableReleaseRefs(count: number): string[] {
-  let tags = listKairoStableReleaseTags(REPO_ROOT)
   const recent: string[] = []
-  while (recent.length < count) {
-    const latest = selectLatestStableReleaseTag(tags)
-    if (!latest) {
-      throw new Error(
-        `Cross-version harness found ${recent.length} of ${count} stable desktop release tags; ` +
-          'a shallow CI clone needs `fetch-depth: 0`.'
-      )
+  const takeNewest = (pool: string[]): void => {
+    const remaining = [...pool]
+    while (recent.length < count) {
+      const latest = selectLatestStableReleaseTag(remaining)
+      if (!latest) {
+        return
+      }
+      recent.push(latest)
+      remaining.splice(remaining.indexOf(latest), 1)
     }
-    recent.push(latest)
-    tags = tags.filter((tag) => tag !== latest)
+  }
+  // Kairo releases first; inherited upstream tags fill the rest until enough Kairo tags exist.
+  const kairoTags = listKairoStableReleaseTags(REPO_ROOT)
+  takeNewest(kairoTags)
+  if (recent.length < count) {
+    const kairoTagSet = new Set(kairoTags)
+    takeNewest(
+      git(['tag', '--list', 'v[0-9]*'])
+        .split('\n')
+        .filter((tag) => !kairoTagSet.has(tag))
+    )
+  }
+  if (recent.length < count) {
+    throw new Error(
+      `Cross-version harness found ${recent.length} of ${count} stable desktop release tags; ` +
+        'a shallow CI clone needs `fetch-depth: 0`.'
+    )
   }
   return recent
 }
