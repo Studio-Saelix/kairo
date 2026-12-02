@@ -82,31 +82,6 @@ export const test = electronTest.extend<{
   }
 })
 
-// Kairo disables Orca's hosted-cloud dev auth, so the fixture signs in the Kairo Cloud
-// account these specs were written for. Tests still assert the same UI and network behavior.
-test.beforeEach(async ({ orcaPage }) => {
-  await orcaPage.evaluate(() => {
-    const store = window.__store!
-    const auth = {
-      activeProfileId: 'workbench-example-account',
-      configured: true,
-      state: 'connected' as const,
-      persistence: 'memory-only' as const
-    }
-    store.setState({
-      connectCurrentOrcaProfile: async () => {
-        store.setState({ orcaProfileAuthStatus: auth })
-        return {
-          status: 'connected',
-          auth,
-          activeProfileId: auth.activeProfileId,
-          profiles: []
-        }
-      }
-    })
-  })
-})
-
 export async function enter(
   page: Page,
   destination: Destination,
