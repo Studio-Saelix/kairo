@@ -7,6 +7,7 @@ import {
   SKILL_UPLOAD_CHUNK_MAX_BYTES,
   SkillUploadBeginResultSchema
 } from '../../../shared/skills/sharing/skill-upload-session-contract'
+import { KAIRO_CLOUD_CONFIGURED, resolveKairoCloudApiUrl } from '../../../shared/kairo-cloud-policy'
 import { callRuntimeEnvironment } from '../../ipc/runtime-environments/requests/runtime-environment-transport-routing'
 import { downloadSkillPackageGrant } from '../package-download/skill-package-download'
 import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
@@ -16,8 +17,14 @@ const REMOTE_TRANSFER_TIMEOUT_MS = 5 * 60_000
 const REMOTE_TRANSFER_CLEANUP_TIMEOUT_MS = 15_000
 
 /** Where a skill or bot package may be downloaded from; a dev build adds the configured test origins. */
-export function skillPackageDownloadOrigins(allowConfiguredOrigins: boolean): string[] {
+export function skillPackageDownloadOrigins(
+  allowConfiguredOrigins: boolean,
+  packaged = !allowConfiguredOrigins
+): string[] {
   const origins = ['https://storage.googleapis.com']
+  if (KAIRO_CLOUD_CONFIGURED) {
+    origins.push(resolveKairoCloudApiUrl(process.env, packaged))
+  }
   if (allowConfiguredOrigins && process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS) {
     origins.push(
       ...process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS.split(',')
@@ -69,7 +76,7 @@ async function transferSkillPackageToRuntimeUnobserved(
     expectedArchiveSha256: input.package.archiveSha256,
     expectedCompressedBytes: input.package.compressedBytes,
     temporaryRoot: join(input.userDataPath, 'skill-installs', 'client-transfers'),
-    allowedOrigins: skillPackageDownloadOrigins(!input.requireHttps),
+    allowedOrigins: skillPackageDownloadOrigins(!input.requireHttps, input.requireHttps),
     requireHttps: input.requireHttps,
     signal: input.signal
   })

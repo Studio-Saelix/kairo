@@ -28,6 +28,7 @@ import {
   executeLocalBundledSkills,
   planLocalBundledSkills
 } from './runtime-bundled-skill-install'
+import { skillPackageDownloadOrigins } from '../../../skills/runtime-transfer/skill-client-mediated-transfer'
 import {
   createSkillInstallAuthority,
   folderExecutionHostId,
@@ -86,14 +87,7 @@ export class RuntimeSkillInstallCommands {
   ): Promise<SkillInstallResult> {
     await this.refuseSshDestination(request.destination)
     await this.host.skillTransactionRecovery
-    const origins = ['https://storage.googleapis.com']
-    if (!this.host.isPackaged() && process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS) {
-      origins.push(
-        ...process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS.split(',')
-          .map((value) => value.trim())
-          .filter(Boolean)
-      )
-    }
+    const origins = skillPackageDownloadOrigins(!this.host.isPackaged(), this.host.isPackaged())
     return executeSkillInstallRequest(request, {
       authority: this.authority(),
       stateDirectory: this.userDataPath(),
@@ -154,14 +148,7 @@ export class RuntimeSkillInstallCommands {
     try {
       await this.refuseSshDestination(request.destination)
       await this.host.skillTransactionRecovery
-      const origins = ['https://storage.googleapis.com']
-      if (!this.host.isPackaged() && process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS) {
-        origins.push(
-          ...process.env.ORCA_SKILL_PACKAGE_DOWNLOAD_ORIGINS.split(',')
-            .map((value) => value.trim())
-            .filter(Boolean)
-        )
-      }
+      const origins = skillPackageDownloadOrigins(!this.host.isPackaged(), this.host.isPackaged())
       return await executeSkillBundleInstallRequest(request, {
         authority: this.authority(),
         stateDirectory: this.userDataPath(),
