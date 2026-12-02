@@ -181,7 +181,7 @@ function searchedEnvironmentData(
     ? code === 'LINEAGE_PARENT_AMBIGUOUS'
       ? `Compare the choices with \`${list}\`, then pass one as --parent-worktree.`
       : list
-    : 'This one-off connection has no listing route; save it with `orca environment add --name <name> --pairing-code <code>`, then run `kairo worktree ps --environment <name> --json`.'
+    : 'This one-off connection has no listing route; save it with `kairo environment add --name <name> --pairing-code <code>`, then run `kairo worktree ps --environment <name> --json`.'
   return {
     ...(error.data && typeof error.data === 'object' ? error.data : {}),
     environment: environment.route,
