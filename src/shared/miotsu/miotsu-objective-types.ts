@@ -1,6 +1,7 @@
 import type { MiotsuCredentialError } from './miotsu-credential-types'
 import type { MiotsuObjectiveEvidenceReceipt } from './miotsu-objective-evidence-types'
 import type { MiotsuObjectiveConnectionIdentity } from './miotsu-objective-filter-types'
+import type { MiotsuObjectiveDocument } from './miotsu-objective-execution-types'
 
 export type { MiotsuObjectiveClaimIntent } from './miotsu-objective-claim-intent-types'
 export type {
@@ -17,6 +18,25 @@ export type {
   MiotsuObjectiveMergeDisposition,
   MiotsuObjectiveRunResult
 } from './miotsu-objective-evidence-types'
+
+export type {
+  MiotsuObjectiveDocument,
+  MiotsuObjectiveExecutionAdvance,
+  MiotsuObjectiveExecutionBinding,
+  MiotsuObjectiveExecutionBindingResult,
+  MiotsuObjectiveExecutionControl,
+  MiotsuObjectiveExecutionFailure,
+  MiotsuObjectiveExecutionGateState,
+  MiotsuObjectiveExecutionRefusal,
+  MiotsuObjectiveExecutionSnapshot,
+  MiotsuObjectiveIssueBinding,
+  MiotsuObjectiveIssueGateEvaluation,
+  MiotsuObjectiveIssueGateSnapshot,
+  MiotsuObjectiveNode,
+  MiotsuObjectiveNodeReadiness,
+  MiotsuObjectiveNodeRole,
+  MiotsuObjectiveTaskDispatch
+} from './miotsu-objective-execution-types'
 
 /** Execution Profile v1 record states. See `profiles/execution-v1/01-identity.md`. */
 export const MIOTSU_OBJECTIVE_STATUSES = [
@@ -127,7 +147,7 @@ export type MiotsuObjectiveRecord = Readonly<{
   desiredOutcome: string
   status: MiotsuObjectiveStatus
   executionTarget: Readonly<{ requested: MiotsuObjectiveRequestedTarget }>
-  document: Readonly<{ schemaVersion: 1; graphVersion: string }>
+  document: MiotsuObjectiveDocument
   requiredWork: readonly MiotsuObjectiveRequiredWork[]
   acceptanceCriteria: readonly MiotsuObjectiveAcceptanceCriteria[]
   approvedPrerequisites: readonly MiotsuObjectiveApprovedPrerequisite[]

@@ -1,0 +1,514 @@
+import { join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
+import {
+  MiotsuObjectiveExecutor,
+  type MiotsuObjectiveExecutionPorts
+} from './miotsu-objective-executor'
+import { createObjectiveTestContext } from './miotsu-objective-test-fixture'
+import type {
+  MiotsuObjectiveDocument,
+  MiotsuObjectiveRecord,
+  MiotsuObjectiveRunAssociation,
+  MiotsuObjectiveRunResult
+} from '../../../shared/miotsu/miotsu-objective-types'
+
+const INSTALLATION = '3f2504e0-4f89-41d3-9a0c-0305e82c3301'
+const OBJECTIVE_ID = 'obj-binding-example'
+const BRANCH = 'feat/objective-binding'
+const SHA = 'a'.repeat(40)
+const MERGE_SHA = 'b'.repeat(40)
+let cleanup: (() => Promise<void>) | null = null
+
+afterEach(async () => {
+  await cleanup?.()
+  cleanup = null
+})
+
+function document(issues = [101, 102, 103, 104]): MiotsuObjectiveDocument {
+  const deps: Record<number, number[]> = {
+    101: [],
+    102: [101],
+    103: [101],
+    104: [102, 103]
+  }
+  return {
+    schemaVersion: 1,
+    graphVersion: 'binding-graph-1',
+    previewedAt: '2026-12-02T08:00:00Z',
+    nodes: issues.map((issueId) => ({
+      issueId,
+      identifier: `MKT-${issueId}`,
+      number: issueId,
+      title: `Issue ${issueId}`,
+      projectKey: 'MKT',
+      stateType: 'started' as const,
+      statusName: 'In Progress',
+      role: 'target' as const,
+      readiness: 'ready' as const,
+      dependsOn: deps[issueId] ?? []
+    })),
+    targets: issues,
+    layers: [[101], [102, 103], [104]],
+    ready: [101],
+    blocked: [],
+    completed: [],
+    canceled: [],
+    invalid: [],
+    context: [],
+    warnings: [],
+    errors: []
+  }
+}
+
+function objective(
+  overrides: Partial<MiotsuObjectiveRecord> = {},
+  issues = [101, 102, 103, 104]
+): MiotsuObjectiveRecord {
+  return {
+    objectiveId: OBJECTIVE_ID,
+    revision: 7,
+    principalId: 'user-7',
+    desiredOutcome: 'Bind the objective graph to the existing orchestration Run.',
+    status: 'available',
+    executionTarget: { requested: 'interactive' },
+    document: document(issues),
+    requiredWork: issues.map((issueId) => ({ issueId, issueKind: 'code' as const })),
+    acceptanceCriteria: issues.map((issueId) => ({
+      issueId,
+      criteria: [`Acceptance ${issueId}`]
+    })),
+    approvedPrerequisites: [],
+    repositories: [
+      {
+        repositoryRef: 'acme/miotsu',
+        baseBranch: 'main',
+        allowedPaths: ['src/**'],
+        issueIds: issues
+      }
+    ],
+    policy: {
+      repositoryScope: 'single',
+      allowAdditionalRepositories: false,
+      maxConcurrentIssues: 2,
+      maxFilesChanged: 200
+    },
+    verification: { criteria: ['Tests pass'], requiredTests: ['unit'], requireCi: false },
+    merge: {
+      authorized: true,
+      method: 'squash',
+      requiredChecks: ['ci'],
+      requireReview: true
+    },
+    constraints: {
+      maxConcurrentWorkers: 2,
+      workerClass: 'agent',
+      modelClass: 'standard',
+      timeoutSeconds: 3600
+    },
+    claims: [],
+    createdAt: '2026-12-02T08:00:00Z',
+    updatedAt: '2026-12-02T08:00:00Z',
+    version: 7,
+    ...overrides
+  }
+}
+
+function result(
+  issueId: number,
+  overrides: Partial<MiotsuObjectiveRunResult> = {}
+): MiotsuObjectiveRunResult {
+  return {
+    issueId,
+    identifier: `MKT-${issueId}`,
+    issueKind: 'code',
+    repository: 'acme/miotsu',
+    branch: BRANCH,
+    changedFiles: [`src/issue-${issueId}.ts`],
+    prRefs: [
+      {
+        url: `https://code.example.test/acme/miotsu/pull/${issueId}`,
+        number: issueId,
+        headSha: SHA
+      }
+    ],
+    implementationSha: SHA,
+    criteria: [
+      { criterion: 'Tests pass', verified: true },
+      { criterion: `Acceptance ${issueId}`, verified: true }
+    ],
+    tests: [{ name: 'unit', status: 'passed' }],
+    checks: [{ name: 'ci', status: 'passed', headSha: SHA, url: 'https://ci.example.test/runs/7' }],
+    ciRefs: [],
+    review: { outcome: 'approved' },
+    limitations: [],
+    completedAt: '2026-12-02T12:00:00Z',
+    outcome: 'completed',
+    ...overrides
+  }
+}
+
+async function startedObjective(
+  overrides: Partial<MiotsuObjectiveRecord> = {},
+  issues = [101, 102, 103, 104]
+): Promise<{
+  context: Awaited<ReturnType<typeof createObjectiveTestContext>>
+  association: MiotsuObjectiveRunAssociation
+  objective: MiotsuObjectiveRecord
+}> {
+  const context = await createObjectiveTestContext({ objective: objective(overrides, issues) })
+  cleanup = context.cleanup
+  const claimed = await context.service.claim({ objective: OBJECTIVE_ID, branch: BRANCH })
+  if (!claimed.ok) {
+    throw new Error(`claim failed: ${claimed.error.code}`)
+  }
+  const started = await context.service.start({
+    objective: OBJECTIVE_ID,
+    runId: claimed.association.runId
+  })
+  if (!started.ok) {
+    throw new Error(`start failed: ${started.error.code}`)
+  }
+  return { context, association: started.association, objective: context.server.objective }
+}
+
+function ports(
+  overrides: Partial<MiotsuObjectiveExecutionPorts> = {}
+): MiotsuObjectiveExecutionPorts {
+  return {
+    merge: async () => ({ ok: true, mergeSha: MERGE_SHA }),
+    ...overrides
+  }
+}
+
+function bindings(context: Awaited<ReturnType<typeof createObjectiveTestContext>>, runId: string) {
+  return context.db
+    .listMiotsuObjectiveIssueBindings({
+      installationId: INSTALLATION,
+      objectiveId: OBJECTIVE_ID,
+      revision: 7
+    })
+    .filter((binding) => binding.runId === runId)
+}
+
+describe('Miotsu objective binding and constrained execution', () => {
+  it('maps a branching graph with convergence to one Task per required issue', async () => {
+    const { context, association } = await startedObjective()
+    const mapped = bindings(context, association.runId)
+    expect(mapped.map((binding) => binding.issueId).sort()).toEqual([101, 102, 103, 104])
+    const byIssue = new Map(mapped.map((binding) => [binding.issueId, binding]))
+    const deps = (issueId: number) => {
+      const binding = byIssue.get(issueId)!
+      return context.db.getTask(binding.taskId)!.deps
+    }
+    expect(JSON.parse(deps(101))).toEqual([])
+    expect(JSON.parse(deps(102))).toEqual([byIssue.get(101)!.taskId])
+    expect(JSON.parse(deps(103))).toEqual([byIssue.get(101)!.taskId])
+    expect(JSON.parse(deps(104))).toEqual([byIssue.get(102)!.taskId, byIssue.get(103)!.taskId])
+    expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
+    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
+    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
+  })
+
+  it('unlocks dependents only when the prerequisite issue gate passes, not when a worker reports done', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    const firstTask = context.db.getTask(byIssue.get(101)!.taskId)!
+    context.db.updateTaskStatus(firstTask.id, 'completed', JSON.stringify(result(101)))
+    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
+    expect(context.db.getTask(byIssue.get(103)!.taskId)!.status).toBe('pending')
+
+    const executor = new MiotsuObjectiveExecutor(context.db, ports())
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.passedIssues).toEqual([101])
+    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
+    expect(context.db.getTask(byIssue.get(103)!.taskId)!.status).toBe('ready')
+    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
+  })
+
+  it('hands ready tasks to the dispatcher with the objective constraints', async () => {
+    const dispatch = vi.fn(async () => undefined)
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const executor = new MiotsuObjectiveExecutor(context.db, ports({ dispatch }))
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.dispatched.map((task) => task.issueId)).toEqual([101])
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({
+        issueId: 101,
+        repository: 'acme/miotsu',
+        baseBranch: 'main',
+        branch: BRANCH,
+        allowedPaths: ['src/**'],
+        maxFilesChanged: 200,
+        timeoutSeconds: 3600,
+        workerClass: 'agent',
+        modelClass: 'standard',
+        maxConcurrentWorkers: 2
+      })
+    )
+  })
+
+  it('adopts the same mapping after a restart and creates nothing on a duplicate start', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const before = context.db.listTasks({ runId: association.runId }).length
+    const duplicate = context.db.adoptMiotsuObjectiveRun({
+      installationId: association.installationId,
+      objectiveId: association.objectiveId,
+      revision: association.revision,
+      apiOrigin: association.apiOrigin,
+      account: association.account,
+      graphVersion: association.graphVersion,
+      principalId: association.principalId,
+      objectiveVersion: association.objectiveVersion,
+      objectiveStatus: association.objectiveStatus,
+      executionRef: association.executionRef,
+      claimKey: association.claimKey,
+      branch: association.branch,
+      repository: association.repository,
+      baseBranch: association.baseBranch,
+      executionTarget: association.executionTarget,
+      desiredOutcome: 'ignored',
+      credentialFingerprint: association.credentialFingerprint
+    })
+    expect(duplicate.runId).toBe(association.runId)
+    expect(context.db.listTasks({ runId: association.runId })).toHaveLength(before)
+    const duplicateStart = await context.service.start({
+      objective: OBJECTIVE_ID,
+      runId: association.runId
+    })
+    expect(duplicateStart.ok).toBe(true)
+    expect(context.db.listTasks({ runId: association.runId })).toHaveLength(before)
+
+    context.db.close()
+    const reopened = new OrchestrationDb(join(context.directory, 'orchestration.db'))
+    const recovered = reopened.getMiotsuObjectiveRun({
+      installationId: INSTALLATION,
+      objectiveId: OBJECTIVE_ID,
+      revision: 7
+    })!
+    const executor = new MiotsuObjectiveExecutor(reopened, ports())
+    const adopted = executor.bind(recovered, objectiveRecord)
+    expect(adopted.ok).toBe(true)
+    if (adopted.ok) {
+      expect(adopted.adopted).toBe(true)
+    }
+    expect(reopened.listTasks({ runId: association.runId })).toHaveLength(before)
+    reopened.close()
+    context.db = reopened
+  })
+
+  it('pauses, resumes, retries and cancels idempotently in the real store', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const executor = new MiotsuObjectiveExecutor(context.db, ports())
+    executor.pause(association, 'operator paused the run', 'pause-1')
+    expect((await executor.advance(association, objectiveRecord)).paused).toBe(true)
+    executor.pause(association, 'operator paused the run', 'pause-1')
+    expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.paused).toBe(
+      true
+    )
+    executor.resume(association, 'resume-1')
+    const resumed = await executor.advance(association, objectiveRecord)
+    expect(resumed.paused).toBe(false)
+    expect(resumed.dispatched.map((dispatch) => dispatch.issueId)).toEqual([101])
+
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    context.db.updateTaskStatus(
+      byIssue.get(101)!.taskId,
+      'failed',
+      JSON.stringify({ code: 'gate_failed', message: 'bad path' })
+    )
+    const retried = executor.retry(association, 101)
+    expect(retried?.bindings.find((binding) => binding.issueId === 101)?.attempts).toBe(1)
+    expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
+
+    await executor.cancel(association, 'principal cancelled', 'cancel-1')
+    const cancelled = await executor.advance(association, objectiveRecord)
+    expect(cancelled.cancelled).toBe(true)
+    expect(cancelled.dispatched).toEqual([])
+    expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.cancelled).toBe(
+      true
+    )
+  })
+
+  it('pauses instead of widening scope when the same revision changes its authorized mapping', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const widened: MiotsuObjectiveRecord = {
+      ...objectiveRecord,
+      repositories: [
+        ...objectiveRecord.repositories,
+        {
+          repositoryRef: 'acme/another',
+          baseBranch: 'main',
+          issueIds: [101]
+        }
+      ]
+    }
+    const executor = new MiotsuObjectiveExecutor(context.db, ports())
+    const bound = executor.bind(association, widened)
+    expect(bound.ok).toBe(false)
+    if (bound.ok) {
+      return
+    }
+    expect(bound.code).toBe('objective_scope_expanded')
+    expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.paused).toBe(
+      true
+    )
+    expect((await executor.advance(association, widened)).paused).toBe(true)
+  })
+
+  it('refuses an unenforceable constraint before dispatching and reports unsupported_capability', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const reportUnsupported = vi.fn(async (input: { message: string }) => {
+      return input
+    })
+    const executor = new MiotsuObjectiveExecutor(context.db, {
+      ...ports(),
+      capabilities: {
+        workerClasses: ['agent'],
+        modelClasses: ['standard'],
+        mergeMethods: ['squash'],
+        maxTimeoutSeconds: 30,
+        enforcements: {
+          repositoryAllowlist: true,
+          baseBranch: true,
+          allowedPaths: true,
+          changedFileLimit: true,
+          parallelism: true,
+          timeout: true,
+          workerClass: true,
+          modelClass: true
+        }
+      },
+      reportUnsupported
+    })
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.dispatched).toEqual([])
+    expect(advanced.paused).toBe(true)
+    expect(reportUnsupported).toHaveBeenCalledTimes(1)
+    expect(reportUnsupported.mock.calls[0][0].message).toContain('unsupported_capability')
+  })
+
+  it('merges only when authorized and the pinned head, checks and review satisfy policy', async () => {
+    const merge = vi.fn(async () => ({ ok: true as const, mergeSha: MERGE_SHA }))
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    const executor = new MiotsuObjectiveExecutor(context.db, ports({ merge }))
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.passedIssues).toEqual([101])
+    expect(merge).toHaveBeenCalledWith(
+      expect.objectContaining({
+        issueId: 101,
+        prUrl: 'https://code.example.test/acme/miotsu/pull/101',
+        implementationSha: SHA,
+        method: 'squash',
+        requiredChecks: ['ci']
+      })
+    )
+    expect(context.db.getTask(byIssue.get(101)!.taskId)!.result).toContain(MERGE_SHA)
+  })
+
+  it('pauses and reports when the objective does not authorize a merge', async () => {
+    const merge = vi.fn(async () => ({ ok: true as const, mergeSha: MERGE_SHA }))
+    const reportStatus = vi.fn(async () => undefined)
+    const {
+      context,
+      association,
+      objective: objectiveRecord
+    } = await startedObjective({
+      merge: {
+        authorized: false,
+        method: 'squash',
+        requiredChecks: [],
+        requireReview: true
+      }
+    })
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    context.db.updateTaskStatus(
+      byIssue.get(101)!.taskId,
+      'completed',
+      JSON.stringify(
+        result(101, {
+          mergeDisposition: 'not_authorized',
+          mergeReason: 'The objective does not authorize a merge.'
+        })
+      )
+    )
+    const executor = new MiotsuObjectiveExecutor(context.db, ports({ merge, reportStatus }))
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.passedIssues).toEqual([101])
+    expect(advanced.paused).toBe(true)
+    expect(merge).not.toHaveBeenCalled()
+    expect(reportStatus).toHaveBeenCalledWith(expect.objectContaining({ state: 'blocked' }))
+    expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.paused).toBe(
+      true
+    )
+  })
+
+  it('makes a crashed worker task retryable and recovers a lost lease only for its owner', async () => {
+    const { context, association } = await startedObjective()
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    context.db.updateTaskStatus(
+      byIssue.get(101)!.taskId,
+      'failed',
+      JSON.stringify({ code: 'worker_crashed', message: 'process exited' })
+    )
+    const executor = new MiotsuObjectiveExecutor(context.db, ports())
+    const retried = executor.retry(association, 101)
+    expect(retried?.bindings.find((binding) => binding.issueId === 101)?.gateState).toBe('pending')
+    expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
+
+    const leaseNow = Date.now() + 31 * 60 * 1000
+    const lease = {
+      installationId: INSTALLATION,
+      apiOrigin: association.apiOrigin,
+      account: association.account,
+      objectiveId: OBJECTIVE_ID,
+      revision: 7,
+      ownerRunId: 'owner-a',
+      leaseToken: 'token-a',
+      nowMs: leaseNow,
+      ttlMs: 60_000
+    }
+    expect(context.db.acquireMiotsuObjectiveLease(lease)).toBe(true)
+    expect(
+      context.db.acquireMiotsuObjectiveLease({
+        ...lease,
+        ownerRunId: 'owner-b',
+        leaseToken: 'token-b'
+      })
+    ).toBe(false)
+    context.db.releaseMiotsuObjectiveLease({ ...lease, ownerId: 'owner-b' })
+    expect(context.db.acquireMiotsuObjectiveLease({ ...lease, nowMs: leaseNow + 1 })).toBe(true)
+  })
+
+  it('stops a superseded revision and never builds a second Run for it', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const tasksBefore = context.db.listTasks({ runId: association.runId }).length
+    const superseded = { ...objectiveRecord, revision: 8, version: 8 }
+    const executor = new MiotsuObjectiveExecutor(context.db, ports())
+    const advanced = await executor.advance(association, superseded)
+    expect(advanced.cancelled).toBe(true)
+    expect(advanced.dispatched).toEqual([])
+    expect(context.db.listTasks({ runId: association.runId })).toHaveLength(tasksBefore)
+    expect(context.db.getLatestMiotsuObjectiveRun(INSTALLATION, OBJECTIVE_ID)?.revision).toBe(7)
+  })
+})
+
+function bindingKey(association: MiotsuObjectiveRunAssociation) {
+  return {
+    installationId: association.installationId,
+    objectiveId: association.objectiveId,
+    revision: association.revision
+  }
+}

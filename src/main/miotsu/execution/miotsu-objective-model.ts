@@ -9,7 +9,6 @@ import {
   readAcceptanceCriteria,
   readApprovedPrerequisites,
   readConstraints,
-  readGraphVersion,
   readMerge,
   readPolicy,
   readRepositories,
@@ -17,6 +16,7 @@ import {
   readRequiredWork,
   readVerification
 } from './miotsu-objective-field-readers'
+import { readObjectiveDocument } from './miotsu-objective-document-reader'
 import { parseMiotsuObjectiveClaim } from './miotsu-objective-claim-model'
 import {
   boundedText,
@@ -72,8 +72,8 @@ export function parseMiotsuObjective(value: unknown): MiotsuObjectiveRecord | nu
     return null
   }
   const executionTarget = readRequestedTarget(value.executionTarget)
-  const graphVersion = readGraphVersion(value.document)
-  if (executionTarget === null || graphVersion === null) {
+  const document = readObjectiveDocument(value.document)
+  if (executionTarget === null || document === null) {
     return null
   }
   const requiredWork = readRequiredWork(value.requiredWork)
@@ -105,7 +105,7 @@ export function parseMiotsuObjective(value: unknown): MiotsuObjectiveRecord | nu
     desiredOutcome,
     status,
     executionTarget: { requested: executionTarget },
-    document: { schemaVersion: 1, graphVersion },
+    document,
     requiredWork,
     acceptanceCriteria,
     approvedPrerequisites,

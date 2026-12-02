@@ -155,7 +155,7 @@ describe('Miotsu objective intake and lifecycle', () => {
       context.server.objective = {
         ...context.server.objective,
         revision: 4,
-        document: { schemaVersion: 1, graphVersion: 'graph-2' },
+        document: { ...context.server.objective.document, graphVersion: 'graph-2' },
         version: 5
       }
     }
@@ -350,7 +350,7 @@ describe('Miotsu objective intake and lifecycle', () => {
     context.server.objective = {
       ...context.server.objective,
       revision: 4,
-      document: { schemaVersion: 1, graphVersion: 'graph-2' }
+      document: { ...context.server.objective.document, graphVersion: 'graph-2' }
     }
     const status = await context.service.status({
       objective: 'obj-01J0EXAMPLE',

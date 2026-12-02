@@ -79,6 +79,7 @@ export async function startObjective(
       lastSuccessfulSyncAt: new Date().toISOString(),
       lastError: null
     })
+    runtime.bindExecution?.(updated ?? association, read.objective)
     return {
       ok: true,
       association: updated ?? association,
@@ -198,5 +199,6 @@ async function startWithCurrentRead(
     lastSuccessfulSyncAt: new Date().toISOString(),
     lastError: null
   })
+  runtime.bindExecution?.(updated ?? association, started.objective)
   return { ok: true, association: updated ?? association, objective: started.objective, resumed }
 }

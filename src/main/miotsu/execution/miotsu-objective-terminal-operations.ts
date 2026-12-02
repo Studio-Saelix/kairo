@@ -15,6 +15,7 @@ import {
   associationForRun,
   connectionMatches,
   error,
+  executionCancelled,
   markFailure,
   markFailureByIdentity,
   markOpenFailure,
@@ -111,6 +112,13 @@ export async function failObjectiveClaim(
   }
   if (!connectionMatches(association, opened.connection, opened.access)) {
     return revokeForCredentialChange(runtime, association)
+  }
+  if (executionCancelled(runtime.db, association)) {
+    return error(
+      'objective_state',
+      'The objective execution was cancelled locally; the claim is not failed remotely.',
+      'execution_cancelled'
+    )
   }
   const reconciled = reconcileMiotsuObjective(association, read.objective)
   if (!reconciled.ok) {

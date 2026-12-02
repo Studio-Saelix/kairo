@@ -19,13 +19,6 @@ import {
 const REQUESTED_TARGETS: ReadonlySet<string> = new Set(['any', 'interactive', 'ci'])
 const ISSUE_KINDS: ReadonlySet<string> = new Set(['code', 'non_code'])
 
-export function readGraphVersion(value: unknown): string | null {
-  if (!isRecord(value) || value.schemaVersion !== 1) {
-    return null
-  }
-  return boundedText(value.graphVersion, 200)
-}
-
 export function readRequestedTarget(value: unknown): 'any' | 'interactive' | 'ci' | null {
   if (!isRecord(value)) {
     return null

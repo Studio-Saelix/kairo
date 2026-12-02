@@ -15,6 +15,7 @@ import {
   associationForRun,
   connectionMatches,
   error,
+  executionCancelled,
   markFailure,
   markFailureByIdentity,
   markOpenFailure,
@@ -52,6 +53,13 @@ export async function reportObjectiveStatus(
   }
   if (!connectionMatches(association, opened.connection, opened.access)) {
     return revokeForCredentialChange(runtime, association)
+  }
+  if (executionCancelled(runtime.db, association)) {
+    return error(
+      'objective_state',
+      'The objective execution was cancelled locally; no status is written.',
+      'execution_cancelled'
+    )
   }
   if (!acquireOwnerLease(runtime, association)) {
     return error(

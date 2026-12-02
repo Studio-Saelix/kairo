@@ -13,6 +13,7 @@ import {
   associationForRun,
   connectionMatches,
   error,
+  executionCancelled,
   latestAssociation,
   markFailure,
   markFailureByIdentity,
@@ -126,6 +127,9 @@ export async function syncObjective(
     lastSuccessfulSyncAt: new Date().toISOString(),
     lastError: null
   })
+  if (reconciled.phase === 'active') {
+    runtime.bindExecution?.(updated ?? association, read.objective)
+  }
   return {
     ok: true,
     association: updated ?? association,
@@ -140,6 +144,9 @@ export async function renewActiveObjectiveStatuses(runtime: MiotsuObjectiveRunti
     if (!association.started && association.claimState !== 'stale') {
       continue
     }
+    if (executionCancelled(runtime.db, association)) {
+      continue
+    }
     const selection = {
       installationId: association.installationId,
       apiOrigin: association.apiOrigin,
@@ -152,7 +159,13 @@ export async function renewActiveObjectiveStatuses(runtime: MiotsuObjectiveRunti
         ...selection,
         state: association.lastReportedState ?? 'executing'
       })
-      if (status.ok || status.error.detail !== 'inactive_claim') {
+      if (status.ok) {
+        if (status.association.started) {
+          await runtime.advanceExecution?.(status.association, status.objective)
+        }
+        continue
+      }
+      if (status.error.detail !== 'inactive_claim') {
         continue
       }
       // A stale claim resumes only as the same credential and execution reference.

@@ -1,0 +1,143 @@
+import type {
+  MiotsuObjectiveExecutionFailure,
+  MiotsuObjectiveRecord,
+  MiotsuObjectiveTaskDispatch
+} from '../../../shared/miotsu/miotsu-objective-types'
+import { isMiotsuWorkBranch } from '../../../shared/miotsu/miotsu-objective-scope'
+import type { MiotsuObjectiveIssueBinding } from '../../../shared/miotsu/miotsu-objective-execution-types'
+
+export type MiotsuObjectiveExecutionCapabilities = Readonly<{
+  workerClasses: readonly ('agent' | 'human')[]
+  modelClasses: readonly ('economy' | 'standard' | 'frontier')[]
+  mergeMethods: readonly ('merge' | 'squash' | 'rebase')[]
+  maxTimeoutSeconds: number
+  /** A dispatcher that cannot enforce a constraint must be refused here, before any worker starts. */
+  enforcements: Readonly<{
+    repositoryAllowlist: boolean
+    baseBranch: boolean
+    allowedPaths: boolean
+    changedFileLimit: boolean
+    parallelism: boolean
+    timeout: boolean
+    workerClass: boolean
+    modelClass: boolean
+  }>
+}>
+
+export const KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES: MiotsuObjectiveExecutionCapabilities = {
+  workerClasses: ['agent'],
+  modelClasses: ['economy', 'standard', 'frontier'],
+  mergeMethods: ['merge', 'squash', 'rebase'],
+  maxTimeoutSeconds: 86_400,
+  enforcements: {
+    repositoryAllowlist: true,
+    baseBranch: true,
+    allowedPaths: true,
+    changedFileLimit: true,
+    parallelism: true,
+    timeout: true,
+    workerClass: true,
+    modelClass: true
+  }
+}
+
+export type MiotsuObjectiveConstraintCheck =
+  | { ok: true; dispatch: MiotsuObjectiveTaskDispatch }
+  | MiotsuObjectiveExecutionFailure
+
+/** Every unsupported constraint is refused before dispatch; nothing is silently narrowed. REQ-239. */
+export function checkMiotsuObjectiveDispatchConstraints(
+  objective: MiotsuObjectiveRecord,
+  binding: MiotsuObjectiveIssueBinding,
+  branch: string,
+  capabilities: MiotsuObjectiveExecutionCapabilities = KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES
+): MiotsuObjectiveConstraintCheck {
+  if (!capabilities.enforcements.repositoryAllowlist) {
+    return unsupported('The executor cannot enforce the repository allowlist.')
+  }
+  if (!capabilities.enforcements.baseBranch) {
+    return unsupported('The executor cannot enforce the objective base branch.')
+  }
+  if (!capabilities.enforcements.allowedPaths) {
+    return unsupported('The executor cannot enforce the objective path allowlist.')
+  }
+  if (!capabilities.enforcements.changedFileLimit) {
+    return unsupported('The executor cannot enforce the objective changed-file limit.')
+  }
+  if (!capabilities.enforcements.parallelism) {
+    return unsupported('The executor cannot enforce the objective parallelism limit.')
+  }
+  if (!capabilities.enforcements.timeout) {
+    return unsupported('The executor cannot enforce the objective timeout.')
+  }
+  if (!capabilities.enforcements.workerClass) {
+    return unsupported('The executor cannot enforce the objective worker class.')
+  }
+  if (!capabilities.enforcements.modelClass) {
+    return unsupported('The executor cannot enforce the objective model class.')
+  }
+  if (!capabilities.workerClasses.includes(objective.constraints.workerClass)) {
+    return unsupported(
+      `This executor cannot dispatch the ${objective.constraints.workerClass} worker class.`
+    )
+  }
+  if (!capabilities.modelClasses.includes(objective.constraints.modelClass)) {
+    return unsupported(
+      `This executor cannot dispatch the ${objective.constraints.modelClass} model class.`
+    )
+  }
+  if (objective.constraints.timeoutSeconds > capabilities.maxTimeoutSeconds) {
+    return unsupported('The objective timeout exceeds what this executor can enforce.')
+  }
+  if (!capabilities.mergeMethods.includes(objective.merge.method)) {
+    return unsupported(`This executor cannot merge with the ${objective.merge.method} method.`)
+  }
+  if (binding.repository !== repositoryForIssue(objective, binding.issueId)) {
+    return unsupported(`Issue ${binding.issueId} is not mapped to ${binding.repository}.`)
+  }
+  if (binding.baseBranch !== baseBranchForIssue(objective, binding.issueId)) {
+    return unsupported(
+      `Issue ${binding.issueId} is not mapped to base branch ${binding.baseBranch}.`
+    )
+  }
+  if (!isMiotsuWorkBranch(branch, binding.baseBranch)) {
+    return unsupported('The claimed branch is not a safe work branch for the mapped base branch.')
+  }
+  return {
+    ok: true,
+    dispatch: {
+      runId: binding.runId,
+      taskId: binding.taskId,
+      issueId: binding.issueId,
+      issueKind: binding.issueKind,
+      repository: binding.repository,
+      baseBranch: binding.baseBranch,
+      branch,
+      allowedPaths: binding.allowedPaths,
+      maxFilesChanged: objective.policy.maxFilesChanged,
+      timeoutSeconds: objective.constraints.timeoutSeconds,
+      workerClass: objective.constraints.workerClass,
+      modelClass: objective.constraints.modelClass,
+      maxConcurrentWorkers: Math.min(
+        objective.constraints.maxConcurrentWorkers,
+        objective.policy.maxConcurrentIssues
+      )
+    }
+  }
+}
+
+function repositoryForIssue(objective: MiotsuObjectiveRecord, issueId: number): string | null {
+  return (
+    objective.repositories.find((entry) => entry.issueIds.includes(issueId))?.repositoryRef ?? null
+  )
+}
+
+function baseBranchForIssue(objective: MiotsuObjectiveRecord, issueId: number): string | null {
+  return (
+    objective.repositories.find((entry) => entry.issueIds.includes(issueId))?.baseBranch ?? null
+  )
+}
+
+function unsupported(message: string): MiotsuObjectiveExecutionFailure {
+  return { ok: false, code: 'unsupported_capability', message }
+}

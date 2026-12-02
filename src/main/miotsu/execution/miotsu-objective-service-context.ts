@@ -28,6 +28,16 @@ export type MiotsuObjectiveRuntime = Readonly<{
   ownerId: string
   createExecutionRef: () => string
   createKey: () => string
+  /** Creates the objective's Tasks and gates once the claim is started; never a second Run. */
+  bindExecution?: (
+    association: MiotsuObjectiveRunAssociation,
+    objective: MiotsuObjectiveRecord
+  ) => unknown
+  /** Advances gates and dispatch after a status read; the scheduler calls this, not a new loop. */
+  advanceExecution?: (
+    association: MiotsuObjectiveRunAssociation,
+    objective: MiotsuObjectiveRecord
+  ) => Promise<unknown>
 }>
 
 export type MiotsuObjectiveOpened = {
@@ -90,6 +100,20 @@ export function latestAssociation(
   objectiveId: string
 ): MiotsuObjectiveRunAssociation | null {
   return db.getLatestMiotsuObjectiveRun(connection.installationId, objectiveId)
+}
+
+/** A locally cancelled association performs no further Miotsu writes, even before its lease lapses. */
+export function executionCancelled(
+  db: OrchestrationDb,
+  association: MiotsuObjectiveRunAssociation
+): boolean {
+  return (
+    db.getMiotsuObjectiveExecutionControl({
+      installationId: association.installationId,
+      objectiveId: association.objectiveId,
+      revision: association.revision
+    })?.cancelled ?? false
+  )
 }
 
 /**

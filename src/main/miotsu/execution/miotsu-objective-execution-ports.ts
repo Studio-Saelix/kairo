@@ -1,0 +1,52 @@
+import type {
+  MiotsuObjectiveIssueBinding,
+  MiotsuObjectiveIssueGateSnapshot,
+  MiotsuObjectiveRecord,
+  MiotsuObjectiveRunAssociation,
+  MiotsuObjectiveTaskDispatch
+} from '../../../shared/miotsu/miotsu-objective-types'
+import type { MiotsuObjectiveExecutionCapabilities } from './miotsu-objective-execution-constraints'
+
+export type MiotsuObjectiveMergeRequest = Readonly<{
+  objectiveId: string
+  issueId: number
+  repository: string
+  baseBranch: string
+  branch: string
+  method: 'merge' | 'squash' | 'rebase'
+  prUrl: string
+  implementationSha: string
+  requiredChecks: readonly string[]
+}>
+
+export type MiotsuObjectiveExecutionPorts = Readonly<{
+  capabilities?: MiotsuObjectiveExecutionCapabilities
+  /** Observes the repository and issue for one completed Task; never trusts the worker's words. */
+  probe?: (input: {
+    association: MiotsuObjectiveRunAssociation
+    objective: MiotsuObjectiveRecord
+    binding: MiotsuObjectiveIssueBinding
+    taskResult: string | null
+  }) => Promise<MiotsuObjectiveIssueGateSnapshot>
+  dispatch?: (task: MiotsuObjectiveTaskDispatch) => Promise<void>
+  reportEvidence?: (input: {
+    association: MiotsuObjectiveRunAssociation
+    objective: MiotsuObjectiveRecord
+    issueId: number
+    taskId: string
+  }) => Promise<{ ok: boolean; error?: Readonly<{ message: string }> }>
+  reportStatus?: (input: {
+    association: MiotsuObjectiveRunAssociation
+    objective: MiotsuObjectiveRecord
+    state: 'executing' | 'blocked' | 'waiting' | 'failed'
+    message: string
+  }) => Promise<unknown>
+  reportUnsupported?: (input: {
+    association: MiotsuObjectiveRunAssociation
+    objective: MiotsuObjectiveRecord
+    message: string
+  }) => Promise<unknown>
+  merge?: (
+    request: MiotsuObjectiveMergeRequest
+  ) => Promise<{ ok: true; mergeSha: string } | { ok: false; message: string }>
+}>

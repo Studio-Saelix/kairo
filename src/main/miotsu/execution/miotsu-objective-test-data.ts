@@ -1,5 +1,37 @@
 import type { MiotsuObjectiveRecord } from '../../../shared/miotsu/miotsu-objective-types'
 
+const GRAPH_VERSION = '8f14e45fceea167a5a36dedd4bea2543f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3'
+
+export const objectiveDocument = {
+  schemaVersion: 1 as const,
+  graphVersion: GRAPH_VERSION,
+  previewedAt: '2026-12-02T08:00:00Z',
+  nodes: [
+    {
+      issueId: 42,
+      identifier: 'MKT-42',
+      number: 42,
+      title: 'Ship the objective endpoint',
+      projectKey: 'MKT',
+      stateType: 'started' as const,
+      statusName: 'In Progress',
+      role: 'target' as const,
+      readiness: 'ready' as const,
+      dependsOn: []
+    }
+  ],
+  targets: [42],
+  layers: [[42]],
+  ready: [42],
+  blocked: [],
+  completed: [],
+  canceled: [],
+  invalid: [],
+  context: [],
+  warnings: [],
+  errors: []
+}
+
 export function objectiveFixture(
   overrides: Partial<MiotsuObjectiveRecord> = {}
 ): MiotsuObjectiveRecord {
@@ -10,10 +42,7 @@ export function objectiveFixture(
     desiredOutcome: 'Ship the objective endpoint with tested conformance.',
     status: 'available',
     executionTarget: { requested: 'interactive' },
-    document: {
-      schemaVersion: 1,
-      graphVersion: '8f14e45fceea167a5a36dedd4bea2543f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3'
-    },
+    document: objectiveDocument,
     requiredWork: [{ issueId: 42, issueKind: 'code' }],
     acceptanceCriteria: [
       { issueId: 42, criteria: ['The endpoint returns the objective document'] }

@@ -63,6 +63,10 @@ export function createTask(
            WHERE dependency.id IS NULL
               OR dependency.run_id <> ?
               OR dependency.status <> 'completed'
+              OR EXISTS (
+                SELECT 1 FROM task_completion_gates gate
+                WHERE gate.task_id = dependency.id AND gate.gate_state <> 'passed'
+              )
          ) THEN 'pending' ELSE 'ready' END,
          ?
        )`
@@ -221,7 +225,7 @@ export function promoteReadyTasks(this: OrchestrationDb, completedTaskId: string
 
     const allDepsCompleted = deps.every((depId) => {
       const dep = this.getTask(depId)
-      return dep?.status === 'completed'
+      return dep?.status === 'completed' && dependencyGatePassed(this, depId)
     })
     if (allDepsCompleted) {
       transitionLifecycleWithDb(this.db, {
@@ -234,12 +238,52 @@ export function promoteReadyTasks(this: OrchestrationDb, completedTaskId: string
   }
 }
 
+/** A gate row blocks only while it is not passed; Tasks outside Miotsu objectives have none. */
+export function dependencyGatePassed(db: OrchestrationDb, taskId: string): boolean {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query.
+  const row = db.db
+    .prepare('SELECT gate_state FROM task_completion_gates WHERE task_id = ?')
+    .get(taskId) as { gate_state: string } | undefined
+  return row === undefined || row.gate_state === 'passed'
+}
+
 export type TaskStoreMethods = {
   createTask: typeof createTask
   getTask: typeof getTask
   listTasks: typeof listTasks
   listTasksWithDispatch: typeof listTasksWithDispatch
   promoteReadyTasks: typeof promoteReadyTasks
+  reopenTask: typeof reopenTask
+  recordTaskResult: typeof recordTaskResult
+}
+
+/** Reopens one failed or blocked Task for a retry without touching its dependency graph. */
+export function reopenTask(
+  this: OrchestrationDb,
+  id: string,
+  status: 'pending' | 'ready'
+): TaskRow | undefined {
+  const task = this.getTask(id)
+  if (!task) {
+    return undefined
+  }
+  this.db
+    .prepare('UPDATE tasks SET status = ?, result = NULL, completed_at = NULL WHERE id = ?')
+    .run(status, id)
+  return this.getTask(id)
+}
+
+/** Stores a verified result on a Task whose worker already reported completion. */
+export function recordTaskResult(
+  this: OrchestrationDb,
+  id: string,
+  result: string
+): TaskRow | undefined {
+  if (!this.getTask(id)) {
+    return undefined
+  }
+  this.db.prepare('UPDATE tasks SET result = ? WHERE id = ?').run(result, id)
+  return this.getTask(id)
 }
 
 export function attachTaskStore(ctor: { prototype: object }): void {
@@ -248,6 +292,8 @@ export function attachTaskStore(ctor: { prototype: object }): void {
     getTask,
     listTasks,
     listTasksWithDispatch,
-    promoteReadyTasks
+    promoteReadyTasks,
+    reopenTask,
+    recordTaskResult
   })
 }
