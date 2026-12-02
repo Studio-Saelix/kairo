@@ -77,5 +77,28 @@ describe.skipIf(process.platform === 'win32')(
         expect(existsSync(sessionRan)).toBe(false)
       }
     })
+
+    it('delegates to the session CLI named by KAIRO_CLI_COMMAND', () => {
+      const ran = path.join(root, 'kairo-session-ran')
+      const sessionCli = path.join(root, 'kairo-session-bin', 'kairo')
+      mkdirSync(path.dirname(sessionCli), { recursive: true })
+      writeFileSync(sessionCli, `#!/bin/sh\ntouch "${ran}"\nprintf delegated\n`)
+      chmodSync(sessionCli, 0o755)
+
+      const result = spawnSync(nodeExecutable, [launcher, 'status'], {
+        env: {
+          PATH: `${path.dirname(sessionCli)}${path.delimiter}/usr/bin${path.delimiter}/bin`,
+          HOME: path.join(root, 'home'),
+          KAIRO_CLI_COMMAND: sessionCli,
+          ORCA_DEV_USER_DATA_PATH: profile,
+          ORCA_APP_EXECUTABLE: path.join(root, 'Electron')
+        },
+        encoding: 'utf8'
+      })
+
+      expect(result.status).toBe(0)
+      expect(result.stdout).toBe('delegated')
+      expect(existsSync(ran)).toBe(true)
+    })
   }
 )

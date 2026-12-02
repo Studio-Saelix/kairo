@@ -12,6 +12,8 @@ const repoRoot = path.resolve(scriptDir, '..', '..', '..', '..')
 const cliEntry =
   process.env.ORCA_DEV_CLI_ENTRY_PATH ?? path.join(repoRoot, 'out', 'cli', 'index.js')
 
+handOffToSessionCli()
+
 // Why: a production `orca` launcher marks its hop with this; it means nothing to the dev CLI.
 delete process.env.ORCA_CLI_HANDOFF
 
@@ -58,6 +60,32 @@ if (result.signal) {
   process.kill(process.pid, result.signal)
 }
 process.exit(result.status ?? (result.error ? 1 : 0))
+
+// A Kairo session names its CLI in KAIRO_CLI_COMMAND; run that one when this launcher is first on PATH.
+// ORCA_CLI_HANDOFF marks the hop so the session CLI never hands back. Windows shells keep the
+// session's directory first, and a .cmd target would need cmd.exe.
+function handOffToSessionCli() {
+  const sessionCli = process.env.KAIRO_CLI_COMMAND
+  const handOff =
+    process.platform !== 'win32' &&
+    sessionCli &&
+    path.isAbsolute(sessionCli) &&
+    process.env.ORCA_CLI_HANDOFF !== sessionCli &&
+    isRunnableFile(sessionCli) &&
+    realpathSync(sessionCli) !== scriptPath
+  delete process.env.ORCA_CLI_HANDOFF
+  if (!handOff) {
+    return
+  }
+  const result = spawnSync(sessionCli, process.argv.slice(2), {
+    stdio: 'inherit',
+    env: { ...process.env, ORCA_CLI_HANDOFF: sessionCli }
+  })
+  if (result.signal) {
+    process.kill(process.pid, result.signal)
+  }
+  process.exit(result.status ?? (result.error ? 1 : 0))
+}
 
 function getElectronExecutable() {
   if (process.platform === 'win32') {
