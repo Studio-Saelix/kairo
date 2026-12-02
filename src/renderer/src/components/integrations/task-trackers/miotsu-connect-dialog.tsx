@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { MiotsuCredentialError } from '../../../../../shared/miotsu/miotsu-credential-types'
+import { isMiotsuLoopbackHttpUrl } from '../../../../../shared/miotsu/miotsu-connection-url'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
 import { useAppStore } from '@/store/index'
@@ -70,6 +71,7 @@ export function MiotsuConnectDialog({
       baseUrl: url,
       token: secret,
       ...(account.trim() === '' ? {} : { account: account.trim() }),
+      ...(isMiotsuLoopbackHttpUrl(url) ? { allowLoopbackHttp: true } : {}),
       ...(confirm ? { confirmApiOrigin: true, confirmAuthentication: true } : {})
     })
     if (!mountedRef.current) {

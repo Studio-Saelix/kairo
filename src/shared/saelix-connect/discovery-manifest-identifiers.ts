@@ -198,7 +198,7 @@ function readExample(
     return undefined
   }
   const parsedBrowserUrl = parseDiscoveryUrl(browserUrl, {
-    allowLoopbackHttp: false,
+    allowLoopbackHttp: context.allowLoopbackHttp,
     allowQueryAndFragment: true
   })
   if (!parsedBrowserUrl.ok) {

@@ -16,8 +16,8 @@ export function parseMiotsuProject(
   const project = isRecord(value.project) ? value.project : value
   return {
     id: idText(project.id ?? value.projectId),
-    ref: routeText(project.ref) ?? routeText(value.ref),
-    key: routeText(project.key) ?? routeText(value.key),
+    ref: routeText(project.ref) ?? routeText(value.ref) ?? routeText(value.projectRef),
+    key: routeText(project.key) ?? routeText(value.key) ?? routeText(value.projectKey),
     name: display(project.name) ?? display(value.name),
     states: readCatalogEntries(value.states ?? project.states ?? value.columns ?? project.columns),
     labels: readCatalogEntries(value.labels ?? project.labels),
