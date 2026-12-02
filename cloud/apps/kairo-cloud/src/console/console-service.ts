@@ -12,17 +12,23 @@ import {
   type AuthorizationRedemptionInput
 } from '../identity/identity-service.js'
 import { derivePageSecret } from '../identity/request-token.js'
-import { clientIpFrom } from '../identity/client-ip.js'
 import { TOTP_STEP_SECONDS, verifyTotpStep } from '../auth/totp.js'
 import { errorFields, type Logger } from '../logger.js'
 import type { ArtifactBlobStore } from '../artifacts/artifact-blob-store.js'
 import { isArtifactSlug } from '../artifacts/artifact-slug.js'
 import { markArtifactDeleted } from '../artifacts/artifact-store.js'
-import { CONSOLE_HEADERS, renderConsoleError, renderConsoleShell } from './console-page.js'
 import {
+  CONSOLE_HEADERS,
+  CONSOLE_STYLESHEET,
+  renderConsoleError,
+  renderConsoleShell
+} from './console-page.js'
+import {
+  consumeConsoleSession,
   insertConsoleFamily,
   insertConsoleSession,
-  loadLiveConsoleSession,
+  liveArtifactExists,
+  liveMachineExists,
   revokeConsoleSession,
   revokeMachine,
   type ConsoleSessionRow
@@ -49,7 +55,7 @@ export const STEP_UP_WINDOW_MS = 5 * 60_000
 const MAX_ACTION_BODY_BYTES = 8 * 1024
 const CONTROL = /[\u0000-\u001f\u007f]/
 
-type ConsoleSession = ConsoleSessionRow & Readonly<{ rawToken: string }>
+type ConsoleSession = ConsoleSessionRow
 
 export type ConsoleDeps = Readonly<{
   db: Database
@@ -60,7 +66,6 @@ export type ConsoleDeps = Readonly<{
   // The artifact blob store is optional: without the artifact surface, rows are still soft-deleted.
   blobs?: ArtifactBlobStore
   now?: () => number
-  trustedProxyHops?: number
 }>
 
 const sha256 = (value: string | Buffer): Buffer => createHash('sha256').update(value).digest()
@@ -99,7 +104,6 @@ function asRecord(value: unknown): Record<string, unknown> {
 export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { consoleSession: ConsoleSession } }> {
   const { db, logger, config } = deps
   const now = deps.now ?? (() => Date.now())
-  const trustedProxyHops = deps.trustedProxyHops ?? 0
   const pageSecret = derivePageSecret(config.session.signingKey)
   const callbackUrl = `${config.publicBaseUrl}/admin/callback`
   const router = new Hono<{ Variables: { consoleSession: ConsoleSession } }>()
@@ -125,8 +129,10 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     for (const [name, value] of Object.entries(CONSOLE_HEADERS)) c.header(name, value)
   }
 
-  const consoleCsrf = (rawToken: string): string =>
-    createHmac('sha256', pageSecret).update(`kairo-console-csrf/v1\n${rawToken}`).digest('base64url')
+  // Bound to the session row rather than the rotating cookie, so a used token's replacement does
+  // not invalidate the CSRF value already rendered in the page.
+  const consoleCsrf = (sessionId: string): string =>
+    createHmac('sha256', pageSecret).update(`kairo-console-csrf/v1\n${sessionId}`).digest('base64url')
 
   const consoleCookie = (token: string): string =>
     `${CONSOLE_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${CONSOLE_SESSION_TTL_SECONDS}; Secure`
@@ -165,16 +171,6 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     }
   }
 
-  const clientIp = (c: Context): string | null => {
-    const incoming = (c.env as { incoming?: { socket?: { remoteAddress?: string } } } | undefined)
-      ?.incoming
-    return clientIpFrom(
-      c.req.header('x-forwarded-for'),
-      incoming?.socket?.remoteAddress,
-      trustedProxyHops
-    )
-  }
-
   const audit = async (event: {
     accountId: string | null
     machineId?: string | null
@@ -200,11 +196,31 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     c,
     next
   ) => {
-    const raw = cookieValue(c, CONSOLE_COOKIE)
-    if (!raw) return unauthorized(c)
-    const session = await loadLiveConsoleSession(db, sha256(raw), CONSOLE_SESSION_TTL_SECONDS)
+    const presented = cookieValue(c, CONSOLE_COOKIE)
+    if (!presented) return unauthorized(c)
+    const nextToken = randomToken()
+    const session = await consumeConsoleSession(
+      db,
+      sha256(presented),
+      sha256(nextToken),
+      CONSOLE_SESSION_TTL_SECONDS
+    )
     if (!session) return unauthorized(c)
-    c.set('consoleSession', { ...session, rawToken: raw })
+    // Same row, new hash, unchanged expiry: the value just presented is dead once this commits.
+    c.header('Set-Cookie', consoleCookie(nextToken), { append: true })
+    c.set('consoleSession', session)
+    await next()
+  }
+
+  // Deployment-wide data has no owning account, so it is gated on the configured operator list.
+  // An empty list fails closed rather than treating every signed-in account as an operator.
+  const requireOperator: MiddlewareHandler<{ Variables: { consoleSession: ConsoleSession } }> = async (
+    c,
+    next
+  ) => {
+    if (!config.console.operatorAccountIds.includes(c.get('consoleSession').accountId)) {
+      return json(c, 403, { error: 'operator_only' })
+    }
     await next()
   }
 
@@ -215,7 +231,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     const session = c.get('consoleSession')
     const origin = c.req.header('origin')
     const presented = c.req.header('x-kairo-csrf') ?? ''
-    const expected = consoleCsrf(session.rawToken)
+    const expected = consoleCsrf(session.id)
     if (!origin || origin !== config.publicBaseUrl || !presented || !safeEqual(presented, expected)) {
       // The rejection is the only write; the requested action does not run.
       await audit({ accountId: session.accountId, kind: 'console_csrf_rejected' })
@@ -315,7 +331,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
       state,
       localProfileId: CONSOLE_PROFILE_ID
     }
-    const redeemed = await redeemAuthorizationCode({ db, config, now }, redemption, CONSOLE_CLIENT_ID)
+    const redeemed = await redeemAuthorizationCode({ db, now }, redemption, CONSOLE_CLIENT_ID)
     if (!redeemed.ok) {
       return html(
         c,
@@ -332,8 +348,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
         familyId,
         tokenHash: sha256(token),
         ttlSeconds: CONSOLE_SESSION_TTL_SECONDS,
-        userAgent: c.req.header('user-agent') ?? null,
-        ip: clientIp(c)
+        userAgent: c.req.header('user-agent') ?? null
       })
     })
     await audit({ accountId: redeemed.account.id, kind: 'console_session_created' })
@@ -367,7 +382,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
       renderConsoleShell({
         email: session.email,
         displayName: session.displayName,
-        csrfToken: consoleCsrf(session.rawToken)
+        csrfToken: consoleCsrf(session.id)
       })
     )
   }
@@ -378,6 +393,10 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     const session = c.get('consoleSession')
     const slug = c.req.param('slug') ?? ''
     if (!isArtifactSlug(slug)) return json(c, 404, { error: 'artifact_not_found' })
+    // Authorise the target first: a stale slug must not consume the operator's TOTP step.
+    if (!(await liveArtifactExists(db, session.accountId, slug))) {
+      return json(c, 404, { error: 'artifact_not_found' })
+    }
     const fields = await readActionFields(c)
     const refusal = await requireStepUp(c, session.accountId, fields.totp)
     if (refusal) return refusal
@@ -402,6 +421,10 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     const session = c.get('consoleSession')
     const machineId = c.req.param('machineId') ?? ''
     if (machineId.length === 0 || machineId.length > 200 || CONTROL.test(machineId)) {
+      return json(c, 404, { error: 'machine_not_found' })
+    }
+    // Authorise the target first: an unknown id must not consume the operator's TOTP step.
+    if (!(await liveMachineExists(db, session.accountId, machineId))) {
       return json(c, 404, { error: 'machine_not_found' })
     }
     const fields = await readActionFields(c)
@@ -430,6 +453,10 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   router.get('/admin/login', startSignIn)
   router.get('/admin/sign-in', startSignIn)
   router.get('/admin/callback', callback)
+  router.get('/admin/console.css', (c) => {
+    noStore(c)
+    return c.body(CONSOLE_STYLESHEET, 200, { 'Content-Type': 'text/css; charset=utf-8' })
+  })
 
   router.post('/admin/sign-out', requireSession, csrfGuard, signOut)
   router.get('/admin', requireSession, page)
@@ -463,7 +490,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   router.get('/admin/api/audit', requireSession, async (c) =>
     json(c, 200, { events: await listAuditRows(db, accountIdOf(c)) })
   )
-  router.get('/admin/api/readiness', requireSession, async (c) =>
+  router.get('/admin/api/readiness', requireSession, requireOperator, async (c) =>
     json(c, 200, {
       readiness: await checkReadiness(db, deps.expectedMigration, logger)
     })

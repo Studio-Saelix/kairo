@@ -1,15 +1,16 @@
 import { escapeHtml } from '../identity/authorize-page.js'
 
-// The console shell loads nothing: no images, fonts or CDNs. Inline styles are allowed so the
-// placeholder needs no asset pipeline; scripts must come from this origin.
+// Exactly the policy in dashboard-design.md §6; the stylesheet is served from this origin, so no
+// inline style or image exception is needed.
 export const CONSOLE_CSP = [
   "default-src 'none'",
-  "style-src 'self' 'unsafe-inline'",
   "script-src 'self'",
+  "style-src 'self'",
   "connect-src 'self'",
+  "img-src 'self'",
+  "frame-ancestors 'none'",
   "base-uri 'none'",
-  "form-action 'self'",
-  "frame-ancestors 'none'"
+  "form-action 'self'"
 ].join('; ')
 
 export const CONSOLE_HEADERS: Record<string, string> = {
@@ -20,7 +21,7 @@ export const CONSOLE_HEADERS: Record<string, string> = {
   'Cache-Control': 'no-store'
 }
 
-const STYLE = `
+export const CONSOLE_STYLESHEET = `
   :root { color-scheme: light dark; }
   body { font: 15px/1.5 system-ui, sans-serif; margin: 0; min-height: 100vh; background: #101418; color: #e8edf2; }
   main { width: min(760px, calc(100vw - 48px)); margin: 48px auto; background: #171d24; border: 1px solid #2a333d; border-radius: 12px; padding: 28px; }
@@ -43,7 +44,7 @@ export function renderConsoleShell(options: {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="${escapeHtml(options.csrfToken)}">
 <title>Kairo Cloud console</title>
-<style>${STYLE}</style>
+<link rel="stylesheet" href="/admin/console.css">
 </head>
 <body>
 <main>
@@ -63,7 +64,7 @@ export function renderConsoleError(message: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kairo Cloud console</title>
-<style>${STYLE}</style>
+<link rel="stylesheet" href="/admin/console.css">
 </head>
 <body>
 <main>

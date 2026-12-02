@@ -116,8 +116,7 @@ const consoleRoutes = createConsoleRoutes({
   config,
   encryptionKey,
   expectedMigration,
-  ...(artifactBlobs === undefined ? {} : { blobs: artifactBlobs }),
-  trustedProxyHops: config.auth.trustedProxyHops
+  ...(artifactBlobs === undefined ? {} : { blobs: artifactBlobs })
 })
 // With two public origins configured, neither host reaches the other's surface — even when a tunnel
 // forwards every Host to this process and Caddy is not in front.

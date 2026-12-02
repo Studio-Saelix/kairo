@@ -12,6 +12,7 @@ export type RetentionCounts = Readonly<{
   hostKeyNonces: number
   githubPendingLinks: number
   webhookDeliveries: number
+  consoleSessions: number
 }>
 
 export type MaintenanceCounts = RetentionCounts & Readonly<{ auditEvents: number }>
@@ -49,13 +50,19 @@ export async function runRetention(db: Database): Promise<RetentionCounts> {
       tx,
       `DELETE FROM webhook_deliveries WHERE received_at < now() - interval '30 days'`
     )
+    // Expired or revoked browser sessions accumulate forever otherwise; no IP is stored at all.
+    const consoleSessions = await affected(
+      tx,
+      'DELETE FROM console_sessions WHERE expires_at < now() OR revoked_at IS NOT NULL'
+    )
     return {
       authCodes,
       refreshTokens,
       tokenCiphertexts,
       hostKeyNonces,
       githubPendingLinks,
-      webhookDeliveries
+      webhookDeliveries,
+      consoleSessions
     }
   })
 }
