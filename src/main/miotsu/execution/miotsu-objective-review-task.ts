@@ -33,8 +33,9 @@ export function objectiveReviewTaskSpec(input: {
     'Reply with exactly:',
     'Verdict: approve | approved-with-findings-resolved | changes_requested',
     `Commit: ${input.headSha}`,
-    'Findings: one per line as `<id> blocking open: <summary>` or `<id> non_blocking open: <summary>`; mark a resolved finding resolved.',
-    'An open blocking finding prevents completion unless the principal records an acceptance with a reason.'
+    'Findings: a fenced ```json block holding an array of {"id","severity","status","text"} objects;',
+    'severity is blocking or non_blocking, status is open or resolved, and use [] when none exist.',
+    'Prose finding lines are not accepted; an open blocking finding prevents completion unless the principal records an acceptance with a reason.'
   ].join('\n')
 }
 

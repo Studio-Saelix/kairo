@@ -40,6 +40,7 @@ export function observedFromResult(
             ? 'changes_requested'
             : 'none',
       ...(result.review.ref === undefined ? {} : { ref: result.review.ref }),
+      findingsRecorded: true,
       findings: []
     },
     ...(result.mergeSha === undefined

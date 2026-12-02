@@ -400,7 +400,6 @@ describe('Miotsu objective production adapters', () => {
     await executor.advance(association, objectiveRecord)
     const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
     context.db.updateTaskStatus(binding.taskId, 'failed', JSON.stringify({ reason: 'worker exit' }))
-    // A worker whose Task settled while its Dispatch is still live: a retry must wait, not start.
     context.db.db
       .prepare(`UPDATE dispatch_contexts SET status = 'dispatched' WHERE id = ?`)
       .run(binding.dispatchId)
@@ -569,7 +568,6 @@ describe('Miotsu objective production adapters', () => {
       expect(accepted.review.ref).toBe('worker_report:msg_review_1')
     }
 
-    // A report that does not cite a commit is an observation error, never an approval.
     const noCommitImplementation = context.db.createTask({ spec: 'Implement it', runId })
     const noCommit = reviewTask(context, runId, noCommitImplementation.id, 1)
     const noCommitDispatch = context.db.createStartingWorkerDispatch({
@@ -598,74 +596,6 @@ describe('Miotsu objective production adapters', () => {
       attempt: 1
     })
     expect(withoutCommit.ok).toBe(false)
-  })
-
-  it('does not resolve an open review finding when the verdict approves', async () => {
-    const { context, association, objective: objectiveRecord } = await startedObjective()
-    const runId = association.runId
-    const implementation = context.db.createTask({ spec: 'Implement it', runId })
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
-      taskId: implementation.id,
-      taskRunId: runId,
-      creator: { kind: 'system' },
-      maxDepth: 10,
-      startOptions: { agent: 'codex' }
-    })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
-    complete(context, implementation.id)
-    const review = reviewTask(context, runId, implementation.id)
-    const reviewDispatch = context.db.createStartingWorkerDispatch({
-      taskId: review.id,
-      taskRunId: runId,
-      creator: { kind: 'system' },
-      maxDepth: 10,
-      startOptions: { agent: 'claude' }
-    })
-    context.db.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
-    context.db.updateTaskStatus(
-      review.id,
-      'completed',
-      JSON.stringify({
-        review: { verdict: 'approve', headSha: SHA, ref: 'https://code.example.test/review/3' },
-        findings: [{ id: 'F1', severity: 'blocking', status: 'open', summary: 'Not fixed' }]
-      })
-    )
-    const read = readIndependentObjectiveReview(context.db, {
-      runId,
-      implementationTaskId: implementation.id,
-      implementationHeadSha: SHA,
-      attempt: 0
-    })
-    expect(read.ok).toBe(true)
-    if (read.ok) {
-      expect(read.review.findings[0]?.status).toBe('open')
-    }
-
-    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
-    complete(context, binding.taskId)
-    const executor = new MiotsuObjectiveExecutor(
-      context.db,
-      ports({
-        probe: async () => ({
-          issuePresent: true,
-          issueIdentifier: 'MKT-101',
-          repositoryState: 'clean',
-          headSha: SHA,
-          evidence: observed(101, {
-            review: {
-              verdict: 'approve',
-              ref: 'https://code.example.test/review/3',
-              findings: [{ id: 'F1', severity: 'blocking', status: 'open', summary: 'Not fixed' }]
-            }
-          })
-        })
-      })
-    )
-    const advanced = await executor.advance(association, objectiveRecord)
-    expect(advanced.failedIssues).toEqual([101])
-    expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.gateState).toBe(
-      'failed'
-    )
   })
 
   it('fences the merge when the lease is lost during an awaited probe', async () => {

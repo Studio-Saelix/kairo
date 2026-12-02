@@ -4,6 +4,11 @@ import type {
   MiotsuObjectiveObservedReview
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
+import {
+  failClosedFindings,
+  parseStructuredFindings,
+  parseStructuredFindingsFromText
+} from './miotsu-objective-review-findings'
 import { findObjectiveReviewTask, objectiveReviewTaskHead } from './miotsu-objective-review-task'
 
 export type MiotsuObjectiveReviewReport = Readonly<{
@@ -11,6 +16,7 @@ export type MiotsuObjectiveReviewReport = Readonly<{
   headSha: string
   ref: string
   reviewer: string
+  findingsRecorded: boolean
   findings: readonly MiotsuObjectiveEvidenceFinding[]
 }>
 
@@ -71,7 +77,9 @@ function readObjectiveReview(
     attempt: input.attempt
   })
   const noReview = (message: string): MiotsuObjectiveReviewRead =>
-    missingIsNone ? { ok: true, review: { verdict: 'none', findings: [] } } : { ok: false, message }
+    missingIsNone
+      ? { ok: true, review: { verdict: 'none', findingsRecorded: false, findings: [] } }
+      : { ok: false, message }
   if (reviewTask === null) {
     return noReview(
       `review unavailable: no review Task exists for implementation ${input.implementationTaskId} attempt ${input.attempt}.`
@@ -115,6 +123,7 @@ function readObjectiveReview(
       verdict: report.verdict,
       ref: report.ref,
       reviewer,
+      findingsRecorded: report.findingsRecorded,
       findings: report.findings
     }
   }
@@ -150,12 +159,18 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
     if (verdict === null || headSha === null || ref === null) {
       return null
     }
+    const body = typeof parsed.body === 'string' ? parsed.body : ''
+    const structured =
+      parseStructuredFindings(source.findings) ??
+      parseStructuredFindings(parsed.findings) ??
+      parseStructuredFindingsFromText(body)
     return {
       verdict,
       headSha,
       ref,
       reviewer: typeof source.reviewer === 'string' ? source.reviewer : '',
-      findings: parseFindings(source.findings ?? parsed.findings)
+      findingsRecorded: structured !== null,
+      findings: structured ?? failClosedFindings(body)
     }
   }
   // A real worker report is written by settleWorkerReport as provenance/body, with no review object.
@@ -170,12 +185,15 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
   if (headSha === null || verdict === null || messageId.length === 0) {
     return null
   }
+  const structured =
+    parseStructuredFindings(parsed.findings) ?? parseStructuredFindingsFromText(body)
   return {
     verdict,
     headSha,
     ref: `worker_report:${messageId}`,
     reviewer: '',
-    findings: dedupeFindings([...parseFindings(parsed.findings), ...parseFindingsFromText(body)])
+    findingsRecorded: structured !== null,
+    findings: structured ?? failClosedFindings(body)
   }
 }
 
@@ -209,69 +227,6 @@ function citedVerdict(text: string): MiotsuObjectiveReviewReport['verdict'] | nu
     return 'approved-with-findings-resolved'
   }
   return value === 'approve' ? 'approve' : 'changes_requested'
-}
-
-function parseFindings(value: unknown): MiotsuObjectiveEvidenceFinding[] {
-  if (!Array.isArray(value)) {
-    return []
-  }
-  const findings: MiotsuObjectiveEvidenceFinding[] = []
-  for (const entry of value) {
-    if (!isRecord(entry) || typeof entry.id !== 'string' || typeof entry.summary !== 'string') {
-      continue
-    }
-    findings.push({
-      id: entry.id,
-      severity: entry.severity === 'blocking' ? 'blocking' : 'non_blocking',
-      status: entry.status === 'resolved' ? 'resolved' : 'open',
-      summary: entry.summary,
-      ...(typeof entry.acceptedBy === 'string' && entry.acceptedBy.length > 0
-        ? { acceptedBy: entry.acceptedBy }
-        : {}),
-      ...(typeof entry.acceptedReason === 'string' ? { acceptedReason: entry.acceptedReason } : {})
-    })
-  }
-  return findings
-}
-
-/** Real worker reports carry findings in prose; a line that opens a finding must not be dropped. */
-function parseFindingsFromText(body: string): MiotsuObjectiveEvidenceFinding[] {
-  const findings: MiotsuObjectiveEvidenceFinding[] = []
-  for (const rawLine of body.split('\n')) {
-    const line = rawLine.replace(/[[\]()]/g, ' ')
-    const match =
-      /^\s*(?:[-*]\s*)?(?:finding\s+)?([A-Za-z][\w.-]*)\s*:?\s*(blocking|non[_-]?blocking)\s*[\s,|]+\s*(open|resolved)\s*[:|—-]?\s*(.+)$/i.exec(
-        line
-      )
-    if (match === null) {
-      continue
-    }
-    findings.push({
-      id: match[1],
-      severity: match[2].toLowerCase().startsWith('non') ? 'non_blocking' : 'blocking',
-      status: match[3].toLowerCase() === 'resolved' ? 'resolved' : 'open',
-      summary: match[4].trim()
-    })
-  }
-  const accepted =
-    /^\s*accepted(?:\s+finding)?\s+([A-Za-z][\w.-]*)\s+by\s+([^\s:—-]+)\s*[:—-]\s*(.+)$/gim
-  for (const match of body.matchAll(accepted)) {
-    const finding = findings.find((entry) => entry.id === match[1])
-    if (finding !== undefined) {
-      findings[findings.indexOf(finding)] = {
-        ...finding,
-        acceptedBy: match[2],
-        acceptedReason: match[3].trim()
-      }
-    }
-  }
-  return findings
-}
-
-function dedupeFindings(
-  findings: readonly MiotsuObjectiveEvidenceFinding[]
-): MiotsuObjectiveEvidenceFinding[] {
-  return [...new Map(findings.map((finding) => [finding.id, finding])).values()]
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

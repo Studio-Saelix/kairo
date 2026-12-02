@@ -165,6 +165,7 @@ function seedEvidence(
       review: {
         verdict: 'approve',
         ref: value.review.ref!,
+        findingsRecorded: true,
         findings: []
       },
       criteria: value.criteria,

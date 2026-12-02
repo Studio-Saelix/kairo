@@ -173,6 +173,7 @@ export function observed(
     review: {
       verdict: 'approve',
       ref: 'https://code.example.test/acme/miotsu/pull/17#review',
+      findingsRecorded: true,
       findings: []
     },
     criteria: [

@@ -73,6 +73,8 @@ export type MiotsuObjectiveObservedReview = Readonly<{
   verdict: 'approve' | 'approved-with-findings-resolved' | 'changes_requested' | 'none'
   ref?: string
   reviewer?: string
+  /** True only when the reviewer recorded a machine-readable findings array; prose cannot approve. */
+  findingsRecorded: boolean
   findings: readonly MiotsuObjectiveEvidenceFinding[]
 }>
 

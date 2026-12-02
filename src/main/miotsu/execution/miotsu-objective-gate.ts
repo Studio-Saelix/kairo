@@ -163,6 +163,13 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
       `The independent review left blocking findings unresolved: ${blocking.map((finding) => finding.id).join(', ')}.`
     )
   }
+  // Prose is never an approval: the reviewer must record the machine-readable findings array.
+  if (!evidence.review.findingsRecorded) {
+    return refuse(
+      'review_unrecorded',
+      'The independent review did not record a structured findings array, so its approval cannot be trusted.'
+    )
+  }
 
   for (const requiredTest of objective.verification.requiredTests) {
     const observed = evidence.tests.find((test) => test.command === requiredTest)
