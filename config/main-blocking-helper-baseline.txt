@@ -1412,7 +1412,8 @@
 1 src/main/updater/linux-package/updater-package-recovery.ts
 8 src/main/updater/serve-update-handoff.ts
 1 src/main/updater/update-install-exit-watchdog.ts
-1 src/main/updater/updater-events.ts
+2 src/main/updater/updater-downloaded-event.ts # TEMPORARY: removed by the updater staging PR
+2 src/main/updater/updater-events.ts # TEMPORARY: removed by the updater staging PR
 6 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 1 src/main/warp-themes/auto-discovered-theme-files.ts
 6 src/main/warp-themes/discovery.ts

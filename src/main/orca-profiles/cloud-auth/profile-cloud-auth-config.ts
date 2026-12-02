@@ -160,8 +160,8 @@ export function isOrcaCloudDevAuthEnabled(
   packaged: boolean = isPackagedOrcaBuild()
 ): boolean {
   return (
-    ORCA_HOSTED_CLOUD_CONFIGURED &&
-    env.ORCA_CLOUD_DEV_AUTH === '1' &&
+    ((ORCA_HOSTED_CLOUD_CONFIGURED && env.ORCA_CLOUD_DEV_AUTH === '1') ||
+      (KAIRO_CLOUD_CONFIGURED && env.KAIRO_CLOUD_DEV_AUTH === '1')) &&
     env.NODE_ENV !== 'production' &&
     !packaged
   )
