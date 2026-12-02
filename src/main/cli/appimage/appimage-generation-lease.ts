@@ -1,6 +1,6 @@
 // Process identities in <cache>/leases survive payload deletion; pre-lease builds ignore them.
 import { randomUUID } from 'node:crypto'
-import { readFileSync, unlinkSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { lstat, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import type { ProcessLivenessVerdict } from '../../daemon/endpoint/identity/daemon-incarnation-evidence-types'
@@ -103,9 +103,8 @@ export async function leaseAppImageGenerationForCurrentProcess(
   }
   if (pid === process.pid) {
     process.once('exit', () => {
-      try {
-        unlinkSync(leasePath)
-      } catch {}
+      // Liveness checks reclaim a lease that outlives exit; never block the exit path on disk.
+      void unlink(leasePath).catch(() => {})
     })
   }
   return leasePath

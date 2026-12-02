@@ -8,13 +8,10 @@ import type { LinuxPackageInstallRecovery } from '../../../shared/updater/update
 import type { LinuxPackageArtifact } from './linux-package-update-recovery'
 import type * as RecoveryModule from './linux-package-update-recovery'
 
-const { getPackageTypeMock, buildCommandMock, hashPasses } = vi.hoisted(() => ({
-  getPackageTypeMock: vi.fn(),
+const { buildCommandMock, hashPasses } = vi.hoisted(() => ({
   buildCommandMock: vi.fn(),
   hashPasses: { count: 0 }
 }))
-
-vi.mock('./linux-update-package-type', () => ({ getLinuxRootPackageType: getPackageTypeMock }))
 
 vi.mock('./linux-package-install-command', () => ({
   buildLinuxPackageInstallCommand: buildCommandMock
@@ -66,18 +63,20 @@ function capture(overrides: Record<string, unknown> = {}): LinuxPackageArtifact 
     typeof overrides.downloadedFile === 'string'
       ? overrides.downloadedFile
       : path.join(downloadDir, 'orca.deb')
-  return recovery.captureLinuxPackageArtifact({
-    version: VERSION,
-    files: [{ url: path.basename(downloadedFile), sha512: SHA512 }],
-    ...overrides,
-    downloadedFile
-  })
+  return recovery.captureLinuxPackageArtifact(
+    {
+      version: VERSION,
+      files: [{ url: path.basename(downloadedFile), sha512: SHA512 }],
+      ...overrides,
+      downloadedFile
+    },
+    'deb'
+  )
 }
 
 beforeEach(async () => {
   vi.resetModules()
   hashPasses.count = 0
-  getPackageTypeMock.mockReset().mockReturnValue('deb')
   buildCommandMock.mockReset().mockReturnValue({ ok: true, command: 'installed command' })
   tempRoot = await fsp.mkdtemp(path.join(os.tmpdir(), 'orca-recovery-'))
   cacheRoot = path.join(tempRoot, 'cache')

@@ -1,5 +1,5 @@
 import { lstatSync, readlinkSync } from 'node:fs'
-import { mkdir, mkdtemp, rename, rm, rmdir, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, mkdtemp, rename, rm, rmdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { runProcess } from '@orca/process-host'
@@ -141,9 +141,9 @@ export async function ensureAppImageExtractedRoot(
       return null
     }
     const complete =
-      isAppImageExtractionComplete(root) || (await extractAppImageGeneration(options, root))
+      (await hasLauncherAsync(root.rootPath)) || (await extractAppImageGeneration(options, root))
     if (isCurrentGeneration(options, root)) {
-      if (!complete || !isAppImageExtractionComplete(root)) {
+      if (!complete || !(await hasLauncherAsync(root.rootPath))) {
         await cleanFailedEndpointPublication(root)
         continue
       }
@@ -171,12 +171,12 @@ export async function stageAppImageExtractedRoot(
   if (!root) {
     return null
   }
-  if (!isAppImageExtractionComplete(root)) {
+  if (!(await hasLauncherAsync(root.rootPath))) {
     await extractAppImageGeneration(options, root)
     // Staging never publishes a launcher, so it needs no publication marker.
     await rm(getAppImageActiveExtractionPath(root.rootPath), { force: true }).catch(() => {})
   }
-  if (!isAppImageExtractionComplete(root)) {
+  if (!(await hasLauncherAsync(root.rootPath))) {
     return null
   }
   await recordAppImageSource(dirname(root.rootPath), installedPathOf(options))
@@ -203,14 +203,14 @@ async function extractAppImageGeneration(
     }
     await (options.runExtract ?? runAppImageExtract)(options.appImagePath, stagingPath, timeoutMs)
     const extractedPath = join(stagingPath, EXTRACT_OUTPUT_DIR)
-    if (!hasPayloadLauncher(extractedPath) || !isCurrentGeneration(options, root)) {
+    if (!(await hasLauncherAsync(extractedPath)) || !isCurrentGeneration(options, root)) {
       return false
     }
     await writeFile(getAppImageActiveExtractionPath(root.rootPath), '')
     return await publishExtractedRoot(extractedPath, root)
   } catch {
     // A concurrent extractor may have published the same payload first.
-    return isAppImageExtractionComplete(root)
+    return await hasLauncherAsync(root.rootPath)
   } finally {
     stopTracking()
     await removeExtractedAppImagePayload(stagingPath).catch(() => {})
@@ -273,20 +273,22 @@ async function publishExtractedRoot(
   extractedPath: string,
   root: AppImageExtractedRoot
 ): Promise<boolean> {
-  if ((await renameRoot(extractedPath, root.rootPath)) || isAppImageExtractionComplete(root)) {
+  const publish = async (source: string): Promise<boolean> =>
+    (await renameRoot(source, root.rootPath)) || (await hasLauncherAsync(root.rootPath))
+  if (await publish(extractedPath)) {
     return true
   }
 
   // Claim the destination atomically so a raced complete winner can be restored.
   const displacedPath = `${extractedPath}.displaced`
   if (!(await renameRoot(root.rootPath, displacedPath))) {
-    return (await renameRoot(extractedPath, root.rootPath)) || isAppImageExtractionComplete(root)
+    return await publish(extractedPath)
   }
-  if (hasPayloadLauncher(displacedPath)) {
-    return (await renameRoot(displacedPath, root.rootPath)) || isAppImageExtractionComplete(root)
+  if (await hasLauncherAsync(displacedPath)) {
+    return await publish(displacedPath)
   }
   await removeExtractedAppImagePayload(displacedPath)
-  return (await renameRoot(extractedPath, root.rootPath)) || isAppImageExtractionComplete(root)
+  return await publish(extractedPath)
 }
 
 function hasPayloadLauncher(rootPath: string): boolean {
@@ -296,6 +298,12 @@ function hasPayloadLauncher(rootPath: string): boolean {
   } catch {
     return false
   }
+}
+
+async function hasLauncherAsync(rootPath: string): Promise<boolean> {
+  const launcherPath = join(rootPath, 'resources', 'bin', LINUX_CLI_COMMAND_NAME)
+  const stats = await lstat(launcherPath).catch(() => null)
+  return stats?.isFile() === true && (stats.mode & 0o111) !== 0
 }
 
 async function renameRoot(sourcePath: string, destinationPath: string): Promise<boolean> {

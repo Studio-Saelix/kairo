@@ -1,8 +1,7 @@
 // Prepare daemon copies in the background so a disappearing FUSE mount cannot sever them.
-import { existsSync } from 'node:fs'
-import { lstat, stat } from 'node:fs/promises'
+import { access, lstat, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join } from 'node:path'
-import { resolveAppImageRuntimeIdentity } from '../../updater/linux-package/appimage-runtime-identity'
+import { resolveAppImageRuntimeIdentityAsync } from '../../updater/linux-package/appimage-runtime-identity-async'
 import { CLI_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
 import {
   isAppImageExtractionComplete,
@@ -36,14 +35,35 @@ export type AppImageCopyPreExtractionOptions = {
 
 let currentCopy: Promise<boolean> | null = null
 
-const runAppImageExtractInBackground: AppImageExtractRunner = (appImagePath, cwd, timeoutMs) =>
-  runAppImageExtract(appImagePath, cwd, timeoutMs, NICE_PROGRAM_PATHS.find(existsSync))
+let niceProgram: Promise<string | undefined> | null = null
+
+function findNiceProgram(): Promise<string | undefined> {
+  niceProgram ??= (async () => {
+    for (const candidate of NICE_PROGRAM_PATHS) {
+      try {
+        await access(candidate)
+        return candidate
+      } catch {
+        // Try the next conventional location.
+      }
+    }
+    return undefined
+  })()
+  return niceProgram
+}
+
+const runAppImageExtractInBackground: AppImageExtractRunner = async (
+  appImagePath,
+  cwd,
+  timeoutMs
+) => runAppImageExtract(appImagePath, cwd, timeoutMs, await findNiceProgram())
 
 /** At launch: unpack this AppImage's copy when there is none yet. Null when nothing needs doing. */
-export function startAppImageCopyPreExtraction(
+export async function startAppImageCopyPreExtraction(
   options: AppImageCopyPreExtractionOptions = {}
-): Promise<boolean> | null {
-  const appImagePath = options.appImagePath ?? resolveAppImageRuntimeIdentity()?.appImagePath
+): Promise<boolean | null> {
+  const appImagePath =
+    options.appImagePath ?? (await resolveAppImageRuntimeIdentityAsync())?.appImagePath
   if (!appImagePath || currentCopy) {
     return currentCopy
   }
@@ -91,7 +111,8 @@ export async function preExtractDownloadedAppImageUpdate(
   isUpdateDownload: (filePath: string) => Promise<boolean>,
   options: AppImageCopyPreExtractionOptions = {}
 ): Promise<boolean> {
-  const appImagePath = options.appImagePath ?? resolveAppImageRuntimeIdentity()?.appImagePath
+  const appImagePath =
+    options.appImagePath ?? (await resolveAppImageRuntimeIdentityAsync())?.appImagePath
   if (!appImagePath || typeof downloadedFile !== 'string' || !isAbsolute(downloadedFile)) {
     return false
   }

@@ -7,7 +7,7 @@ import { getUnsupportedSystemUpdate } from './releases/updater-system-requiremen
 import type { UpdaterHandlerContext } from './updater-handler-context'
 import { handleUpdateDownloaded } from './updater-downloaded-event'
 import { getRetainedLinuxPackageManualInstallStatus } from './linux-package/linux-package-downloaded-status'
-import { isExternallyManagedLinuxInstall } from './linux-package/linux-update-package-type'
+import { detectExternallyManagedLinuxInstall } from './linux-package/linux-update-package-type'
 import * as linuxPackageRecovery from './linux-package/linux-package-update-recovery'
 
 const AUTO_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
@@ -168,7 +168,7 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
             version: info.version,
             changelog,
             // Tell clients this host cannot self-update before offering a download.
-            ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
+            ...((await detectExternallyManagedLinuxInstall()) ? { externallyManaged: true } : {})
           },
           {
             eligible:

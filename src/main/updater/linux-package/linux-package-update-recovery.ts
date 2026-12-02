@@ -7,7 +7,6 @@ import type {
   LinuxPackageInstallRecovery,
   LinuxRootPackageType
 } from '../../../shared/updater/update-status-types'
-import { getLinuxRootPackageType } from './linux-update-package-type'
 import { buildLinuxPackageInstallCommand } from './linux-package-install-command'
 
 const SHA512_BYTE_LENGTH = 64
@@ -109,8 +108,10 @@ function resolveExpectedSha512(
 }
 
 /** Trust only the release event’s digest; retain the download for manual recovery. */
-export function captureLinuxPackageArtifact(event: unknown): LinuxPackageArtifact | null {
-  const packageType = getLinuxRootPackageType()
+export function captureLinuxPackageArtifact(
+  event: unknown,
+  packageType: LinuxRootPackageType | null
+): LinuxPackageArtifact | null {
   if (!packageType) {
     return null
   }

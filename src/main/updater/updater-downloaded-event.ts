@@ -64,7 +64,7 @@ export function handleUpdateDownloaded(
     void preExtractDownloadedAppImageUpdate(info.downloadedFile, (filePath) =>
       linuxPackageRecovery.isInUpdaterPendingCache(filePath)
     )
-    const linuxPackageStatus = resolveLinuxPackageDownloadedStatus(info)
+    const linuxPackageStatus = await resolveLinuxPackageDownloadedStatus(info)
     if (linuxPackageStatus) {
       context.sendStatus(linuxPackageStatus)
       return

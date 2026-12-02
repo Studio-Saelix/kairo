@@ -10,9 +10,9 @@ import {
 } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
-const APPIMAGE_HEADER_LENGTH = 11
-const ORCA_PACKAGE_MARKER_MAX_BYTES = 1_024
-const PACKAGE_TYPE_MARKER_MAX_BYTES = 32
+export const APPIMAGE_HEADER_LENGTH = 11
+export const ORCA_PACKAGE_MARKER_MAX_BYTES = 1_024
+export const PACKAGE_TYPE_MARKER_MAX_BYTES = 32
 
 export type AppImageRuntimeIdentity = {
   appImagePath: string
@@ -25,8 +25,86 @@ export type AppImageRuntimeIdentityInput = {
   resourcesPath?: unknown
 }
 
+export type AppImageIdentityPaths = {
+  appImagePath: string
+  runtimeRoot: string
+  execPath: string
+  resourcesPath: string
+  appRunPath: string
+}
+
 function isAbsolutePath(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && !value.includes('\0') && isAbsolute(value)
+}
+
+export function isInside(rootPath: string, candidatePath: string): boolean {
+  const candidateRelative = relative(rootPath, candidatePath)
+  return (
+    candidateRelative.length > 0 &&
+    candidateRelative !== '..' &&
+    !candidateRelative.startsWith(`..${sep}`) &&
+    !isAbsolute(candidateRelative)
+  )
+}
+
+export function isAppImageHeaderBytes(header: Buffer | null, mode: number): boolean {
+  return (
+    (mode & 0o111) !== 0 &&
+    header?.subarray(0, 4).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46])) === true &&
+    header.subarray(8, 11).equals(Buffer.from([0x41, 0x49, 0x02]))
+  )
+}
+
+export function isKairoPackageMarkerContent(content: string | null): boolean {
+  try {
+    const marker: unknown = JSON.parse(content ?? '')
+    return (
+      typeof marker === 'object' &&
+      marker !== null &&
+      'name' in marker &&
+      marker.name === 'kairo-compiled-output' &&
+      'type' in marker &&
+      marker.type === 'commonjs'
+    )
+  } catch {
+    return false
+  }
+}
+
+/** Shape and path agreement shared by the sync and async verifiers. */
+export function resolveAppImageIdentityPaths(
+  input: AppImageRuntimeIdentityInput = {}
+): AppImageIdentityPaths | null {
+  if ((input.platform ?? process.platform) !== 'linux') {
+    return null
+  }
+  const environment = input.environment ?? process.env
+  const appImagePath = environment.APPIMAGE
+  const appDirPath = environment.APPDIR
+  const execPath = input.execPath ?? process.execPath
+  const resourcesPath = input.resourcesPath ?? process.resourcesPath
+  if (
+    !isAbsolutePath(appImagePath) ||
+    !isAbsolutePath(appDirPath) ||
+    !isAbsolutePath(execPath) ||
+    !isAbsolutePath(resourcesPath)
+  ) {
+    return null
+  }
+  const runtimeRoot = resolve(appDirPath)
+  if (
+    resolve(dirname(execPath)) !== runtimeRoot ||
+    resolve(resourcesPath) !== resolve(join(runtimeRoot, 'resources'))
+  ) {
+    return null
+  }
+  return {
+    appImagePath,
+    runtimeRoot,
+    execPath,
+    resourcesPath,
+    appRunPath: join(runtimeRoot, 'AppRun')
+  }
 }
 
 function readExact(fd: number, length: number): Buffer | null {
@@ -66,24 +144,9 @@ function inspectRegularFile<T>(
 
 function hasAppImageHeader(appImagePath: string): boolean {
   return (
-    inspectRegularFile(appImagePath, (fd, stats) => {
-      const header = readExact(fd, APPIMAGE_HEADER_LENGTH)
-      return (
-        (stats.mode & 0o111) !== 0 &&
-        header?.subarray(0, 4).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46])) === true &&
-        header.subarray(8, 11).equals(Buffer.from([0x41, 0x49, 0x02]))
-      )
-    }) === true
-  )
-}
-
-function isInside(rootPath: string, candidatePath: string): boolean {
-  const candidateRelative = relative(rootPath, candidatePath)
-  return (
-    candidateRelative.length > 0 &&
-    candidateRelative !== '..' &&
-    !candidateRelative.startsWith(`..${sep}`) &&
-    !isAbsolute(candidateRelative)
+    inspectRegularFile(appImagePath, (fd, stats) =>
+      isAppImageHeaderBytes(readExact(fd, APPIMAGE_HEADER_LENGTH), stats.mode)
+    ) === true
   )
 }
 
@@ -118,33 +181,20 @@ function readPayloadMarker(
 }
 
 function hasAppImagePackageEvidence(runtimeRoot: string, resourcesPath: string): boolean {
-  const packageType = readPayloadMarker(
-    runtimeRoot,
-    join(resourcesPath, 'package-type'),
-    PACKAGE_TYPE_MARKER_MAX_BYTES
-  )
-  if (packageType === 'AppImage') {
-    return true
-  }
-
-  const content = readPayloadMarker(
-    runtimeRoot,
-    join(resourcesPath, 'app.asar.unpacked', 'out', 'package.json'),
-    ORCA_PACKAGE_MARKER_MAX_BYTES
-  )
-  try {
-    const marker: unknown = JSON.parse(content ?? '')
-    return (
-      typeof marker === 'object' &&
-      marker !== null &&
-      'name' in marker &&
-      marker.name === 'kairo-compiled-output' &&
-      'type' in marker &&
-      marker.type === 'commonjs'
+  return (
+    readPayloadMarker(
+      runtimeRoot,
+      join(resourcesPath, 'package-type'),
+      PACKAGE_TYPE_MARKER_MAX_BYTES
+    ) === 'AppImage' ||
+    isKairoPackageMarkerContent(
+      readPayloadMarker(
+        runtimeRoot,
+        join(resourcesPath, 'app.asar.unpacked', 'out', 'package.json'),
+        ORCA_PACKAGE_MARKER_MAX_BYTES
+      )
     )
-  } catch {
-    return false
-  }
+  )
 }
 
 export function hasAppImagePathEnvironment(environment: NodeJS.ProcessEnv = process.env): boolean {
@@ -154,46 +204,22 @@ export function hasAppImagePathEnvironment(environment: NodeJS.ProcessEnv = proc
 export function resolveAppImageRuntimeIdentity(
   input: AppImageRuntimeIdentityInput = {}
 ): AppImageRuntimeIdentity | null {
-  if ((input.platform ?? process.platform) !== 'linux') {
+  const paths = resolveAppImageIdentityPaths(input)
+  if (!paths || !hasAppImageHeader(paths.appImagePath)) {
     return null
   }
-
-  const environment = input.environment ?? process.env
-  const appImagePath = environment.APPIMAGE
-  const appDirPath = environment.APPDIR
-  const execPath = input.execPath ?? process.execPath
-  const resourcesPath = input.resourcesPath ?? process.resourcesPath
-  if (
-    !isAbsolutePath(appImagePath) ||
-    !isAbsolutePath(appDirPath) ||
-    !isAbsolutePath(execPath) ||
-    !isAbsolutePath(resourcesPath)
-  ) {
-    return null
-  }
-
-  const runtimeRoot = resolve(appDirPath)
-  if (
-    resolve(dirname(execPath)) !== runtimeRoot ||
-    resolve(resourcesPath) !== resolve(join(runtimeRoot, 'resources')) ||
-    !hasAppImageHeader(appImagePath)
-  ) {
-    return null
-  }
-
   try {
-    const realRuntimeRoot = realpathSync(runtimeRoot)
+    const realRuntimeRoot = realpathSync(paths.runtimeRoot)
     if (
-      realpathSync(resourcesPath) !== join(realRuntimeRoot, 'resources') ||
-      !isExecutablePayloadFile(realRuntimeRoot, execPath) ||
-      !isExecutablePayloadFile(realRuntimeRoot, join(runtimeRoot, 'AppRun')) ||
-      !hasAppImagePackageEvidence(realRuntimeRoot, resourcesPath)
+      realpathSync(paths.resourcesPath) !== join(realRuntimeRoot, 'resources') ||
+      !isExecutablePayloadFile(realRuntimeRoot, paths.execPath) ||
+      !isExecutablePayloadFile(realRuntimeRoot, paths.appRunPath) ||
+      !hasAppImagePackageEvidence(realRuntimeRoot, paths.resourcesPath)
     ) {
       return null
     }
   } catch {
     return null
   }
-
-  return { appImagePath }
+  return { appImagePath: paths.appImagePath }
 }
