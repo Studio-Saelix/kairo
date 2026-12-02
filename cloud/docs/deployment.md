@@ -468,12 +468,41 @@ the app and Caddy root filesystems are read-only.
 | Container exits with "Invalid configuration" | `docker compose logs app` (the list has no secret values) | Fix the named variables in `.env`. Common causes: placeholder `SESSION_SIGNING_KEY`, non-URL-safe `POSTGRES_PASSWORD`/`KAIRO_APP_PASSWORD`, `PUBLIC_BASE_URL` not matching `KAIRO_CLOUD_HOST`. |
 | Disk full | `df -h`, `docker system df`, `du -sh backups` | Prune old images (`docker image prune`), copy backups off-box, check retention. Never delete the `pgdata` volume to reclaim space. |
 
+## 12a. Skill sharing
+
+Off by default: with `SKILL_SHARING_ENABLED` unset or `0` the skill routes are not mounted, so every
+`/v1/skill-*` path answers the same plain 404 as an unknown route. Set it to `1` and restart the app
+to serve them.
+
+- **Storage.** Archives live under `SKILL_STORAGE_ROOT`, default
+  `<ARTIFACTS_DIR>/skills` inside the artifacts volume. They are content addressed, so the volume
+  needs room for every published version until its package is deleted.
+- **Quota.** `SKILL_MAX_PACKAGES_PER_ACCOUNT` (default 100) and `SKILL_MAX_BYTES_PER_ACCOUNT`
+  (default 1 GiB) cap one account.
+- **Schema.** Migration `0014_skill_sharing.sql` adds five `skill_*` tables. It is additive; the
+  migrate service applies it on start.
+- **Anonymous surface.** `/v1/skill-shares/<id>` and `/v1/skill-grants/<token>` need no account. The
+  share id is the capability, so never paste one into an issue, a log or this document.
+- **Logs.** The Caddy access log rewrites share ids, grant tokens and signed policy queries to
+  `:redacted` and deletes address and credential fields, including `Referer`. Verify after a change:
+  request a share, then `docker compose exec caddy tail -1 /data/access.log` and confirm no
+  capability string appears.
+- **Enable check.** With the flag on, an unknown share answers `404 {"code":"skill_share_not_found"}`
+  and an owner route without a token answers `401 {"code":"invalid_token"}`. With the flag off both
+  answer a plain 404. The desktop client only uses the feature in a build with Kairo Cloud compiled in.
+
 ## 13. Monitoring and alerts
 
 Only the app and containers that can reach its Compose network can read `GET /status` and
 `GET /metrics`. Both Caddy origins return `404` for these paths. On an existing installation,
-recreate `caddy` to load the updated Caddyfile and verify both public origins before enabling the
-monitor. Keep the app port unpublished in production. From the Compose project directory, run:
+`docker compose up -d` does **not** reload Caddy when only the bind-mounted `Caddyfile` changed,
+because the container definition is unchanged. Restart it explicitly, then verify both public
+origins before enabling the monitor:
+
+```sh
+docker compose restart caddy
+curl -s -o /dev/null -w '%{http_code}\n' https://$KAIRO_CLOUD_HOST/status   # 404
+``` Keep the app port unpublished in production. From the Compose project directory, run:
 
 ```sh
 docker compose exec -T app wget -qO- http://127.0.0.1:8080/status
