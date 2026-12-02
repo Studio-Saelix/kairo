@@ -8,7 +8,7 @@ Paths are relative to `cloud/apps/kairo-cloud/` unless they start with `cloud/` 
 
 - The cloud owns identity, machines, GitHub bindings, the delivery queue, artifacts and the audit log. A console can **show** all of it and **act** on the parts the cloud is the source of truth for.
 - The cloud only sees a copy of each host's bots and event rules, refreshed by every hello. Automations, schedules, chats, agents, runs and permission modes never reach it, so "manage bots and agents" cannot be built without a new cloud→host command channel (option C).
-- Recommended: build option A (read-only console) on the identity origin, signed in through the existing authorize page and TOTP, with a revocable server-side browser session. Add two cloud-only actions from option B (delete an artifact, revoke a machine). Defer option C.
+- **Owner decision (2026-12-01): the recommended scope.** A read-only console on the identity origin, signed in through the existing authorize page and TOTP, with a revocable server-side browser session, plus exactly two cloud-side actions (delete an artifact, revoke a machine), both audited and behind a fresh TOTP. Option C stays out of scope.
 
 ## 1. What the cloud owns
 
@@ -145,7 +145,7 @@ Routing and middleware:
 
 **Never displayed, never logged:** `password_hash`, `totp_secret`, any token or token hash, `token_ciphertext`, `refresh_tokens`, `artifact_edit_tokens`, host public keys, the PKCE verifier, the console cookie, the CSRF token, client IPs, user agents of other accounts, and the webhook secret. A pre-existing case to fix during the build: artifact deletion logs the slug on blob failure (`src/artifacts/artifact-service.ts:521-523`).
 
-## 8. Minimal build plan (A plus the safe slice of B)
+## 8. Minimal build plan (option A plus the two approved actions)
 
 | # | Change | Proof |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ Routing and middleware:
 | 3 | CSRF and Origin middleware, TOTP step-up helper | Test: a non-GET without the token or with a foreign Origin gets 403 and writes nothing |
 | 4 | Read API `GET /admin/api/{hosts,bots,installations,deliveries,artifacts,audit,readiness}`, owner-scoped; operator-only counters, rejections and readiness | Postgres test: account A cannot read account B's rows through any endpoint (one table-driven invariant) |
 | 5 | Static console UI on the identity origin, with CSP | CDP screenshots of each page against seeded data; `/admin` on the artifacts host gets 404 |
-| 6 | B safe slice: delete artifact, revoke machine, both behind CSRF and step-up, both audited | Postgres test: a revoked machine cannot mint a connector token; a deleted slug answers 404 |
+| 6 | Two approved actions: delete an artifact, revoke a machine, CSRF plus fresh TOTP, both audited | Postgres test: a revoked machine cannot mint a connector token; a deleted slug answers 404; neither action works without step-up |
 | 7 | Runbook rows in `cloud/docs/deployment.md` that point each §3 incident at its console card | Doc review |
 
 Per `AGENTS.md`, tests cover only security boundaries and persistence; screenshots prove the UI.

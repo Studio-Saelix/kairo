@@ -1,6 +1,6 @@
 # ADR-0011: A read-only console on the identity origin; no host control
 
-Status: proposed, 2026-12-01. Design: [`dashboard-design.md`](../dashboard-design.md).
+Status: accepted by the owner, 2026-12-01: the recommended scope, a read-only console plus two cloud-side actions (delete an artifact, revoke a machine); host control deferred. Design: [`dashboard-design.md`](../dashboard-design.md).
 
 ## Context
 
@@ -10,10 +10,10 @@ The only browser credential today, `__Host-kairo_auth`, is a stateless hash that
 
 ## Decision
 
-1. Build a **read-only console first** (option A). Add two cloud-only actions next: delete an artifact and revoke a machine. Reject requeueing deliveries and suspending installations from the cloud.
+1. Build a **read-only console** (option A), plus exactly two cloud-side actions from option B: delete an artifact and revoke a machine. Both are audited and require a fresh TOTP. Reject requeueing deliveries and suspending installations from the cloud: the first would run an agent again on the host, the second becomes a second source of truth the next webhook overwrites.
 2. Serve it from the **same app on the identity origin** under `/admin`, behind the existing host guard. It is never served from the artifacts origin. Caddy stays unchanged; the app sets a strict CSP and `no-store`.
 3. Sign in through the **existing authorize page, password and TOTP** as a second client (`kairo-console`). That client may use exactly one same-origin callback. The result is a server-side `console_sessions` row tied to a `session_families` row, carried in a `__Host-` cookie that is HttpOnly and SameSite=Strict. Disabling an account or revoking a family ends it. Every non-GET needs a CSRF token plus a matching Origin; destructive actions also need a fresh TOTP.
-4. Show nothing the console does not need: no delivery payloads, no audit `detail` (the app gets a column-level grant without it), no third-party member lists, and no secrets, tokens or IPs.
+4. Show nothing the console does not need: no delivery payloads, no audit `detail` (the app gets a column-level grant without it), no third-party member lists, and no secrets, tokens or IPs. Every route is a GET except the console's own sign-in plumbing and those two actions.
 5. **No host control** (option C) without a separate ADR. That ADR must define a cloud→host command channel the host can refuse, an authorization model and a revocation story.
 
 ## Consequences
