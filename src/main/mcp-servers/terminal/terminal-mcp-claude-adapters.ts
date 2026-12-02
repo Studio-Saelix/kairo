@@ -7,6 +7,7 @@ import {
 } from '../../../shared/app-lifecycle/identity/product-identity'
 import {
   claudeRefusesMcpConfig,
+  launchFileBasename,
   launchFilePath,
   NOT_PLAIN,
   platformOf,
@@ -34,7 +35,10 @@ async function deliverToClaude(
   const command =
     path &&
     withArgs(launch, adapter.executables, [`--mcp-config=${path}`], adapter.launcher?.subcommand)
-  return command ? { delivered: true, command, tokenInEnv: true } : skip(NOT_PLAIN)
+  const launchFile = launchFileBasename(path)
+  return command
+    ? { delivered: true, command, tokenInEnv: true, ...(launchFile ? { launchFile } : {}) }
+    : skip(NOT_PLAIN)
 }
 
 export const claude: TerminalMcpAdapter = {

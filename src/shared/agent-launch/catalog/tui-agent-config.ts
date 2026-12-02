@@ -3,10 +3,7 @@ import {
   getOrcaCliCommandNameForPlatform,
   skipsLinuxOrcaCliRename
 } from '../../cli/orca-cli-command-name'
-import {
-  CLI_COMMAND_NAME,
-  CLI_DEV_COMMAND_NAME
-} from '../../app-lifecycle/identity/product-identity'
+import { CLI_COMMAND_NAME } from '../../app-lifecycle/identity/product-identity'
 import type { TuiAgentConfig, TuiAgentConfigSource } from './tui-agent-config-types'
 
 function resolveTuiAgentConfig(source: TuiAgentConfigSource): TuiAgentConfig {
@@ -36,7 +33,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   'claude-agent-teams': {
     // This launch mode uses Kairo’s CLI wrapper rather than a separate agent binary.
     detectCmd: CLI_COMMAND_NAME,
-    detectCmdAliases: [CLI_DEV_COMMAND_NAME],
+    detectCmdAliases: [`${CLI_COMMAND_NAME}-dev`],
     // Kairo’s always-present shim alone must not report installed Agent Teams without Claude.
     detectRequiredCommands: ['claude'],
     // Windows/WSL use Claude’s in-process fallback, not this native-pane/tmux wrapper.
@@ -176,7 +173,8 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     draftPasteReadySignal: 'antigravity-composer-prompt',
     draftPasteReadyTimeoutMs: 20_000,
     // agy 1.2.x expands collapsed multiline pastes over seconds; byte ingest finishing does not prove submit readiness.
-    submitLineSettleMsPerLine: 45
+    submitLineSettleMsPerLine: 45,
+    suppressOscColorQueryReplies: true
   },
   aider: {
     detectCmd: 'aider',
@@ -334,18 +332,21 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   // prettier-ignore
   devin: { detectCmd: 'devin', promptInjectionMode: 'argv', argvPromptSeparator: '--' },
   // prettier-ignore
-  jcode: { detectCmd: 'jcode', launchCmd: 'jcode', expectedProcess: 'jcode', promptInjectionMode: 'stdin-after-start' }
+  jcode: { detectCmd: 'jcode', launchCmd: 'jcode', expectedProcess: 'jcode', promptInjectionMode: 'stdin-after-start', suppressOscColorQueryReplies: true }
 }
 
+// oxlint-disable typescript/consistent-type-assertions -- SAFETY: Object.fromEntries cannot infer the union-key record shape from its entries.
 export const TUI_AGENT_CONFIG: Record<TuiAgent, TuiAgentConfig> = Object.fromEntries(
-  Object.entries(TUI_AGENT_CONFIG_SOURCE).map(([agent, source]) => [
-    agent,
-    resolveTuiAgentConfig(source)
-  ])
+  Object.entries(TUI_AGENT_CONFIG_SOURCE).map(([id, source]) => [id, resolveTuiAgentConfig(source)])
 ) as Record<TuiAgent, TuiAgentConfig>
+// oxlint-enable typescript/consistent-type-assertions
 
 export function isTuiAgent(value: unknown): value is TuiAgent {
   return typeof value === 'string' && Object.hasOwn(TUI_AGENT_CONFIG, value)
+}
+
+export function agentSuppressesOscColorQueryReplies(agent: unknown): boolean {
+  return isTuiAgent(agent) && TUI_AGENT_CONFIG[agent].suppressOscColorQueryReplies === true
 }
 
 export function getTuiAgentDetectCommands(config: TuiAgentConfig): string[] {

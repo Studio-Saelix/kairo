@@ -65,7 +65,7 @@ async function assertUniqueIdMutationSupported(client: RuntimeClient): Promise<R
 function folderGone(folderId: string): RuntimeClientError {
   return new RuntimeClientError(
     'selector_not_found',
-    `Folder workspace ${folderWorkspaceKey(folderId)} no longer exists. Run orca worktree ps --json to list workspaces.`
+    `Folder workspace ${folderWorkspaceKey(folderId)} no longer exists. Run kairo worktree ps --json to list workspaces.`
   )
 }
 
@@ -101,7 +101,14 @@ async function setFolderWorkspace(
       `does not apply to a folder workspace. Link it with orca reference add <url> --worktree ${key}.`
     ])
   ])
-  const displayName = getOptionalStringFlag(flags, 'display-name')
+  const displayName = getOptionalStringFlagAllowingEmpty(flags, 'display-name')
+  // A folder workspace has no automatic name, so a blank name would be a silent no-op.
+  if (displayName !== undefined && displayName.trim() === '') {
+    throw new RuntimeClientError(
+      'invalid_argument',
+      '--display-name cannot be blank for a folder workspace: it has no automatic name to return to. Pass the name to show.'
+    )
+  }
   const comment = getOptionalStringFlagAllowingEmpty(flags, 'comment')
   const workspaceStatus = getOptionalStringFlag(flags, 'workspace-status')
   const { isUnread } = getWorktreeReadFlags(flags)

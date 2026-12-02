@@ -1,4 +1,4 @@
-// The SDK's Server would bundle its JSON Schema validator (ajv) into `orca mcp connect`; a server
+// The SDK's Server would bundle its JSON Schema validator (ajv) into `kairo mcp connect`; a server
 // with no tools needs only these answers.
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 import {

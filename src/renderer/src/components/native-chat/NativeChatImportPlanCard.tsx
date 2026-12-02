@@ -1,4 +1,4 @@
-// The plan a bot shows with `orca bot import plan`: what comes over from the old bot, what changes, and what
+// The plan a bot shows with `kairo bot import plan`: what comes over from the old bot, what changes, and what
 // stays behind, one checkbox per item that comes. The owner's answer goes back as an ordinary message.
 import { useNativeChatViewState } from './pane/ownership/native-chat-view-memory'
 import { Check, Download } from 'lucide-react'

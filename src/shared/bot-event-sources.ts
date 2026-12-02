@@ -70,7 +70,7 @@ export function unheardEventTriggers<Rule extends EventRule>(
 }
 
 const googleOff = (bot: BotConnectors) =>
-  `Google is off for ${bot.name}; its owner can turn it on with \`orca google bot "${bot.name}" --on\``
+  `Google is off for ${bot.name}; its owner can turn it on with \`kairo google bot "${bot.name}" --on\``
 
 // "Slack", "Slack or GitHub", "Slack, GitHub or Linear".
 function connectorNames(

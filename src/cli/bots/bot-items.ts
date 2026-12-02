@@ -1,4 +1,4 @@
-// `orca bot item …`: a bot's items over `bots.items.*`. Writes run from the bot's own chat, which the
+// `kairo bot item …`: a bot's items over `bots.items.*`. Writes run from the bot's own chat, which the
 // host checks.
 import { z } from 'zod'
 import type { BotItemStatus } from '../../shared/bots/bot-items'

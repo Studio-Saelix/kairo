@@ -1,4 +1,4 @@
-// `orca bot google-setup …`: the bot moves its Google setup run; Orca draws the cards from it.
+// `kairo bot google-setup …`: the bot moves its Google setup run; Orca draws the cards from it.
 import {
   readInjectedAgentSessionId,
   readInjectedBotToken

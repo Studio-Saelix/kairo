@@ -606,18 +606,18 @@
         "orcadUnanswered": "O servidor Kairo na distribuição não respondeu.",
         "restartGaveUp_one": "Não foi possível reiniciar o servidor Kairo em {{distro}} após {{count}} tentativa",
         "restartGaveUp_other": "Não foi possível reiniciar o servidor Kairo em {{distro}} após {{count}} tentativas",
-        "restartGaveUp_many": "Não foi possível reiniciar o servidor Orca em {{distro}} após {{count}} tentativas",
+        "restartGaveUp_many": "Não foi possível reiniciar o servidor Kairo em {{distro}} após {{count}} tentativas",
         "serviceUnconfirmed": "O serviço WSL não confirmou se a distribuição está em execução.",
         "peerCheckFailed": "O Kairo não conseguiu consultar o host WSL para saber se outro Kairo neste computador ainda o usa: {{detail}}",
         "removalUnrecorded": "O Kairo não conseguiu registrar o que continuou em execução após esta remoção: {{detail}}",
         "serverIdentityReset": "A distribuição executa um servidor redefinido ou reinstalado, e não aquele com o qual este computador foi pareado. Adicione o host novamente para pareá-lo.",
         "runsAsOtherUser": "Executa como {{user}}. Para usar {{defaultUser}}, remova o host e adicione-o novamente.",
         "installLockWait_one": "Aguardando outra instalação do Kairo nesta distribuição terminar. Se não terminar, o Kairo assume em cerca de {{count}} minuto.",
-        "installLockWait_many": "Aguardando outra instalação do Orca nesta distribuição terminar. Se não terminar, o Orca assume em cerca de {{count}} minutos.",
         "installLockWait_other": "Aguardando outra instalação do Kairo nesta distribuição terminar. Se não terminar, o Kairo assume em cerca de {{count}} minutos.",
+        "installLockWait_many": "Aguardando outra instalação do Kairo nesta distribuição terminar. Se não terminar, o Kairo assume em cerca de {{count}} minutos.",
         "installLockWaitGivesUp_one": "Aguardando outra instalação do Kairo nesta distribuição terminar. Se não terminar, o Kairo para de esperar em cerca de {{count}} minuto.",
-        "installLockWaitGivesUp_many": "Aguardando outra instalação do Orca nesta distribuição terminar. Se não terminar, o Orca para de esperar em cerca de {{count}} minutos.",
         "installLockWaitGivesUp_other": "Aguardando outra instalação do Kairo nesta distribuição terminar. Se não terminar, o Kairo para de esperar em cerca de {{count}} minutos.",
+        "installLockWaitGivesUp_many": "Aguardando outra instalação do Kairo nesta distribuição terminar. Se não terminar, o Kairo para de esperar em cerca de {{count}} minutos.",
         "installLockWaitHolderGone": "A outra instalação do Kairo nesta distribuição parou. O Kairo assume em alguns segundos."
       }
     },
@@ -1536,8 +1536,8 @@
         "failed": "Não foi possível importar cookies: {{reason}}",
         "importedCount_one": "Cookies importados: {{countLabel}}",
         "importedCount_other": "Cookies importados: {{countLabel}}",
-        "reload": "Recarregar",
-        "importedCount_many": "Cookies importados: {{countLabel}}"
+        "importedCount_many": "Cookies importados: {{countLabel}}",
+        "reload": "Recarregar"
       },
       "routedPage": {
         "label": "Navegadores neste dispositivo",
@@ -2056,7 +2056,8 @@
         "turnOn": "Ativar",
         "turnOff": "Desativar",
         "toggle": "Usar a interface de chat por padrão"
-      }
+      },
+      "permissionsAgentList": "Permissões para novos chats, por agente"
     },
     "terminal": {
       "optionLayoutAlt": "ABC ou U.S. — Option envia sequências Alt/Esc",
@@ -2214,11 +2215,11 @@
       "defaultSurfaceNowChat": "Os agentes agora abrem como chats",
       "defaultSurfaceNowTerminal": "Os agentes agora abrem no terminal",
       "defaultSurfaceKeptTerminal_one": "{{agents}} continua no terminal, como você definiu.",
-      "defaultSurfaceKeptTerminal_many": "{{agents}} continuam no terminal, como você definiu.",
       "defaultSurfaceKeptTerminal_other": "{{agents}} continuam no terminal, como você definiu.",
+      "defaultSurfaceKeptTerminal_many": "{{agents}} continuam no terminal, como você definiu.",
       "defaultSurfaceKeptChat_one": "{{agents}} continua como chat, como você definiu.",
-      "defaultSurfaceKeptChat_many": "{{agents}} continuam como chats, como você definiu.",
       "defaultSurfaceKeptChat_other": "{{agents}} continuam como chats, como você definiu.",
+      "defaultSurfaceKeptChat_many": "{{agents}} continuam como chats, como você definiu.",
       "defaultSurfaceSetAllChat": "Definir todos como Chat",
       "defaultSurfaceSetAllTerminal": "Definir todos como Terminal",
       "modelListFallback": "Lista integrada. O Kairo não conseguiu obter uma lista de modelos deste host.",
@@ -3072,10 +3073,10 @@
         "staleTerminalsOnHost_many": "{{count}} terminais de agente em {{host}} usam uma configuração de MCP mais antiga",
         "staleTerminalsRestart_one": "Reinicie-o para reconectar os servidores MCP do Kairo.",
         "staleTerminalsRestart_other": "Reinicie-os para reconectar os servidores MCP do Kairo.",
-        "staleTerminalsRestart_many": "Reinicie-os para reconectar os servidores MCP do Orca.",
+        "staleTerminalsRestart_many": "Reinicie-os para reconectar os servidores MCP do Kairo.",
         "staleTerminalsRestartManual_one": "Reinicie-o você mesmo para reconectar os servidores MCP do Kairo.",
         "staleTerminalsRestartManual_other": "Reinicie-os você mesmo para reconectar os servidores MCP do Kairo.",
-        "staleTerminalsRestartManual_many": "Reinicie-os você mesmo para reconectar os servidores MCP do Orca.",
+        "staleTerminalsRestartManual_many": "Reinicie-os você mesmo para reconectar os servidores MCP do Kairo.",
         "staleTerminalsRestartSome_one": "É possível retomar {{restartable}} aqui. Reinicie manualmente o terminal restante.",
         "staleTerminalsRestartSome_other": "É possível retomar {{restartable}} aqui. Reinicie manualmente os {{count}} terminais restantes.",
         "staleTerminalsRestartSome_many": "É possível retomar {{restartable}} aqui. Reinicie manualmente os {{count}} terminais restantes.",
@@ -3181,8 +3182,7 @@
         "add": "Adicionar um servidor para este repositório",
         "files": "Dos arquivos deste repositório",
         "open": "Abrir {{file}}"
-      },
-      "unreadable": "O login ou a chave salvos não podem ser abertos neste computador"
+      }
     }
   },
   "auto": {
@@ -4700,7 +4700,6 @@
             "946d9f94d0": "Cancelar",
             "67c4ecda49": "Força o encerramento deste terminal. Qualquer trabalho não salvo no painel é perdido. Isso não pode ser desfeito.",
             "92924a14e3": "Limpar espaços de trabalho",
-            "27a74f91f0": "Nada em execução agora",
             "298f4be7f2": "CPU",
             "2aa2de6cb9": "Nome",
             "e7cf14ec78": "Sessões de terminal indisponíveis. A lista pode estar desatualizada.",
@@ -4728,16 +4727,9 @@
             "0f9e50eb07": "Outro",
             "d406915b78": "Renderer",
             "81cd37af99": "Principal",
-            "fa6d36758d": "Encerrar sessão {{value0}}",
             "e9a5d3c2b1f0": "Encerrar {{value0}}?",
             "8a0472ab54": "Não foi possível acessar {{value0}}; seus recursos são desconhecidos.",
-            "1ea066b73f": "Atualize {{value0}} para ver seus recursos.",
-            "endOrphanTerminals_one": "Encerrar {{count}} terminal órfão",
-            "endOrphanTerminals_other": "Encerrar {{count}} terminais órfãos",
-            "endOrphanTerminals_many": "Encerrar {{count}} terminais órfãos",
-            "orphanCount_one": "{{count}} órfão",
-            "orphanCount_other": "{{count}} órfãos",
-            "orphanCount_many": "{{count}} órfãos"
+            "1ea066b73f": "Atualize {{value0}} para ver seus recursos."
           },
           "SshStatusSegment": {
             "3ad70e0365": "Gerenciar Hosts Remotos…",
@@ -4819,9 +4811,9 @@
             "rateLimitResetsAvailable_many": "{{count}} redefinições de limite de taxa disponíveis",
             "staleCodexSessions_one": "{{count}} sessão do Codex ainda está na conta antiga.",
             "staleCodexSessions_other": "{{count}} sessões do Codex ainda estão na conta antiga.",
+            "staleCodexSessions_many": "{{count}} sessões do Codex ainda estão na conta antiga.",
             "windowWeeks": "{{value0}}sem",
             "museUsageMenu": "Uso do Muse",
-            "staleCodexSessions_many": "{{count}} sessões do Codex ainda estão na conta antiga.",
             "signedOutAccounts": "Desconectado",
             "addAnotherAccount": "Adicionar outra conta…"
           },
@@ -4839,24 +4831,17 @@
           "SkillUpdateStatusSegment": {
             "runningLabel": "Atualizando skills",
             "runningOne": "Atualizando {{value0}}…",
-            "runningAria": "Skills sendo atualizadas. Clique para abrir os detalhes.",
             "successLabel": "Skills atualizadas",
-            "successAria": "Skills atualizadas. Clique para abrir os detalhes.",
-            "attentionAria": "Algumas atualizações de skills foram ignoradas. Clique para abrir os detalhes.",
-            "attentionLabel": "Skills precisam de atenção",
             "attentionTooltip": "Algumas atualizações de skills foram ignoradas — clique para ver os detalhes",
             "runningSkills_one": "Atualizando {{count}} skill…",
             "runningSkills_other": "Atualizando {{count}} skills…",
             "runningSkills_many": "Atualizando {{count}} skills…"
           },
           "UpdateStatusSegment": {
-            "5cd13105a3": "Falha na atualização. Clique para expandir.",
             "2201df6987": "Falha na atualização — clique para ver os detalhes",
             "8533c12c3c": "Falha na atualização",
-            "962404f68e": "Atualização pronta para instalar. Clique para expandir.",
             "248ee5d8ef": "Kairo v{{value0}} baixando… {{value1}}%",
             "57a29c3b0e": "Atualização pronta",
-            "fd1d3b3a1d": "Atualização baixando, {{value0}} por cento. Clique para expandir.",
             "9d13213a56": "Kairo v{{value0}} pronto para instalar"
           },
           "WorkspaceSpaceCompactPanel": {
@@ -4866,7 +4851,6 @@
             "c361440dc0": "Beta",
             "8ff597593d": "Espaço",
             "0582df6d2e": "Verificar",
-            "f5e1a84d79": "Atualizar",
             "2af2174d6d": "Cancelar",
             "5691353a21": "Interrompendo",
             "0583c806ac": "O uso de disco dos espaços de trabalho não foi verificado.",
@@ -5052,8 +5036,8 @@
             "notYetUpdated": "Ainda não atualizado",
             "rateLimitResetsAvailable_one": "{{count}} redefinição de limite de taxa disponível",
             "rateLimitResetsAvailable_other": "{{count}} redefinições de limite de taxa disponíveis",
-            "unsupportedOwner": "Uso indisponível para {{server}}",
-            "rateLimitResetsAvailable_many": "{{count}} redefinições de limite de taxa disponíveis"
+            "rateLimitResetsAvailable_many": "{{count}} redefinições de limite de taxa disponíveis",
+            "unsupportedOwner": "Uso indisponível para {{server}}"
           },
           "SshTargetStatusRow": {
             "sshHost": "Host SSH"
@@ -5119,9 +5103,7 @@
                   "sessionsGroupedByWorkspace": "As sessões de terminal são agrupadas por espaço de trabalho.",
                   "noTerminalSessions": "Nenhuma sessão de terminal ainda.",
                   "ariaLabel": "Gerenciador de Recursos, {{sessions}}",
-                  "ariaLabelWithSpaceScan": "Gerenciador de Recursos, {{sessions}}, {{spaceScan}}",
-                  "appMemory": "Memória do app Kairo: {{memory}}",
-                  "appMemoryAndSessions": "memória do app Kairo {{memory}} (processos do próprio Kairo, sem terminais nem CLIs de agentes), {{sessions}}"
+                  "ariaLabelWithSpaceScan": "Gerenciador de Recursos, {{sessions}}, {{spaceScan}}"
                 }
               }
             }
@@ -5170,37 +5152,19 @@
             }
           },
           "NativeChatResumeStatusSegment": {
-            "tooltip": "Abrir agentes interrompidos disponíveis para retomar",
-            "failedTooltip": "Agentes que o Kairo não conseguiu retomar após reiniciar. Clique para ver detalhes.",
-            "checkTooltip": "Agentes que o Kairo não conseguiu retomar, ou cuja retomada não conseguiu confirmar, após a reinicialização. Clique para ver os detalhes.",
-            "resumingTooltip": "Restaurando agentes interrompidos e pedindo que continuem…",
             "resumingProgressLabel": "Retomando agentes {{value0}}/{{value1}}",
-            "resumingProgressAria": "Retomando agentes, {{value0}} de {{value1}} concluídos. Clique para abrir os detalhes.",
-            "resumedTooltip": "Agentes que o Kairo retomou após a reinicialização. Clique para vê-los.",
             "chatsFailedLabel_one": "Não foi possível retomar {{count}} agente",
             "chatsFailedLabel_other": "Não foi possível retomar {{count}} agentes",
             "chatsFailedLabel_many": "Não foi possível retomar {{count}} agentes",
-            "chatsFailedAria_one": "Não foi possível retomar {{count}} agente. Clique para ver os detalhes.",
-            "chatsFailedAria_other": "Não foi possível retomar {{count}} agentes. Clique para ver os detalhes.",
-            "chatsFailedAria_many": "Não foi possível retomar {{count}} agentes. Clique para ver os detalhes.",
             "resumedLabelCount_one": "{{count}} agente retomado",
             "resumedLabelCount_other": "{{count}} agentes retomados",
             "resumedLabelCount_many": "{{count}} agentes retomados",
-            "resumedAriaCount_one": "{{count}} agente retomado. Clique para vê-lo.",
-            "resumedAriaCount_other": "{{count}} agentes retomados. Clique para vê-los.",
-            "resumedAriaCount_many": "{{count}} agentes retomados. Clique para vê-los.",
             "checkLabelCount_one": "{{count}} agente para verificar",
             "checkLabelCount_other": "{{count}} agentes para verificar",
             "checkLabelCount_many": "{{count}} agentes para verificar",
-            "checkAriaCount_one": "{{count}} agente para verificar após a retomada. Clique para ver os detalhes.",
-            "checkAriaCount_other": "{{count}} agentes para verificar após a retomada. Clique para ver os detalhes.",
-            "checkAriaCount_many": "{{count}} agentes para verificar após a retomada. Clique para ver os detalhes.",
             "labelCount_one": "{{count}} agente para retomar",
             "labelCount_other": "{{count}} agentes para retomar",
-            "labelCount_many": "{{count}} agentes para retomar",
-            "ariaLabelCount_one": "{{count}} agente disponível para retomar",
-            "ariaLabelCount_other": "{{count}} agentes disponíveis para retomar",
-            "ariaLabelCount_many": "{{count}} agentes disponíveis para retomar"
+            "labelCount_many": "{{count}} agentes para retomar"
           },
           "StatusBarUsageChangeNotices": {
             "compactTitle": "A exibição de uso agora é compacta",
@@ -5301,6 +5265,11 @@
           "UsageDisplayToggle": {
             "showRemaining": "Mostrar uso restante",
             "showUsed": "Mostrar uso consumido"
+          },
+          "AntigravityUsageNoticeRow": {
+            "notShownCompact": "Não exibido",
+            "notShown": "Não exibido, conforme as orientações do Google",
+            "why": "Para seguir as orientações do Google, o Orca não lê a cota em tempo real do Antigravity. Você ainda verá um aviso quando ela acabar."
           }
         }
       },
@@ -5947,7 +5916,7 @@
             "4355f18ac6": "memória",
             "9c4d5f0894": "gerenciador",
             "c690a15849": "recurso",
-            "81ef5abc2f": "Mostra CPU, memória, sessões de terminal e uso de disco do espaço de trabalho na barra de status.",
+            "81ef5abc2f": "Abra o Gerenciador de Recursos pela barra de status para ver o uso de CPU, memória e disco do espaço de trabalho, além das sessões de terminal.",
             "fe192b060e": "host",
             "f4997e0f8a": "conexão",
             "a278406ed5": "remoto",
@@ -6055,10 +6024,6 @@
             "96e32c1118": "Uso do MiniMax",
             "e8d2710689": "Uso do Muse",
             "aff6e6afdf": "Fonte do IDE",
-            "statusBarMemory": {
-              "title": "Mostrar memória na barra de status",
-              "description": "Mostra a memória do app Kairo ao lado do ícone do Gerenciador de Recursos. Atualiza a cada 30 segundos enquanto a janela está em foco."
-            },
             "statusBarUsageFormat": {
               "title": "Formato de uso",
               "description": "Personalize, com marcadores, como o uso de cada provedor aparece na barra de status.",
@@ -9016,8 +8981,6 @@
           "rcDescription": "Versões candidatas publicadas antes de uma versão estável.",
           "hourlyLabel": "Por hora",
           "hourlyDescription": "Versão gerada a cada hora a partir de main.",
-          "dailyLabel": "Diário",
-          "dailyDescription": "Versão gerada uma vez por dia a partir de main.",
           "adhocLabel": "Pontual",
           "adhocDescription": "Versões pontuais de uma branch para experimentar alterações antes de integrá-las.",
           "devChannelPlatforms": "macOS e Windows",
@@ -9476,7 +9439,8 @@
           "b4e9d3f2a1c5": "{{value0}} cookies importados de {{value1}} para {{value2}}.",
           "c5a273a809": "De {{value0}}",
           "80bffd32bf": "Importar Cookies",
-          "bd7d68f138": "De um Arquivo…"
+          "bd7d68f138": "De um Arquivo…",
+          "removeProfile": "Remover perfil"
         },
         "GhosttyImportModal": {
           "f96688b6bc": "Cancelar",
@@ -10656,7 +10620,7 @@
           "refusedLeaveBehindUnnamed": "Alguns itens salvos deste host não podem ser movidos para o servidor do Kairo. “Mover mesmo assim” conecta o host e os mantém neste computador.",
           "automationsLeftDisabled_one": "O servidor do Kairo deste host assumiu {{count}} automação, mas não conseguiu reativá-la. Ative-a em Automações.",
           "automationsLeftDisabled_other": "O servidor do Kairo deste host assumiu {{count}} automações, mas não conseguiu reativá-las. Ative-as em Automações.",
-          "automationsLeftDisabled_many": "O servidor do Orca deste host assumiu {{count}} automações, mas não conseguiu reativá-las. Ative-as em Automações.",
+          "automationsLeftDisabled_many": "O servidor do Kairo deste host assumiu {{count}} automações, mas não conseguiu reativá-las. Ative-as em Automações.",
           "windowsBuildUnsupported": "Este host executa uma versão do Windows anterior ao Windows 10 e ao Windows Server 2016, então não consegue executar o servidor do Kairo. Use um host com uma versão mais recente do Windows, ou um host Linux ou macOS.",
           "windowsNoExtractor": "Este host Windows não tem tar.exe nem o Expand-Archive do PowerShell, então o Kairo não consegue descompactar o servidor nele. Instale o Windows PowerShell 5.1 no host e conecte novamente.",
           "linkedProjects": "O servidor Kairo deste host já tinha {{paths}}, então este computador agora usa a cópia do servidor. As abas e {{count}} automações deste computador nesse host não foram movidas, e os worktrees que ele criou lá aparecem como worktrees externos.",
@@ -10911,12 +10875,12 @@
           "defaultHostWebHelp": "Este navegador abre novos projetos no servidor escolhido.",
           "updateAll": "Atualizar todos",
           "updatesCount_other": "{{count}} atualizações disponíveis",
+          "updatesCount_many": "{{count}} atualizações disponíveis",
           "shareRowHint": "Permita que outro Kairo se conecte aqui.",
           "manageShare": "Gerenciar",
           "share": "Compartilhar",
           "serversCaption": "Servidores",
           "updatesCount_one": "{{count}} atualização disponível",
-          "updatesCount_many": "{{count}} atualizações disponíveis",
           "addServer": "Adicionar servidor",
           "moreWaysToAdd": "Mais formas de adicionar um servidor",
           "pasteAccessLink": "Colar link de acesso",
@@ -11465,8 +11429,8 @@
           "declaredByline": "Publicador declarado: {{publisher}}",
           "shownPluginCount_one": "{{count}} plugin correspondente exibido, incluindo este",
           "shownPluginCount_other": "{{count}} plugins correspondentes exibidos, incluindo este",
-          "samePublisher": "Mais itens listados como {{value0}}",
-          "shownPluginCount_many": "{{count}} plugins correspondentes exibidos, incluindo este"
+          "shownPluginCount_many": "{{count}} plugins correspondentes exibidos, incluindo este",
+          "samePublisher": "Mais itens listados como {{value0}}"
         },
         "editorTypography": {
           "fontSizeUnit": "px",
@@ -11807,8 +11771,10 @@
             "rebaseAbortLabel": "Abortar rebase",
             "scopeFileCount_one": "{{count}} arquivo",
             "scopeFileCount_other": "{{count}} arquivos",
+            "scopeFileCount_many": "{{count}} arquivos",
             "scopeCommitCount_one": "{{count}} commit",
             "scopeCommitCount_other": "{{count}} commits",
+            "scopeCommitCount_many": "{{count}} commits",
             "scopeUncommitted": "Não commitadas",
             "scopeAllChanges": "Todas as alterações",
             "scopeNone": "Nenhuma",
@@ -11830,8 +11796,6 @@
             "scopeNoUncommitted": "Nenhuma alteração não commitada.",
             "scopeCommitFiles": "Arquivos",
             "gitGraphButton": "Grafo",
-            "scopeFileCount_many": "{{count}} arquivos",
-            "scopeCommitCount_many": "{{count}} commits",
             "compareLoadingAgainst": "Comparando com {{base}}",
             "operationResolve": "Resolver",
             "operationResolveLabel": "Resolver conflitos com IA",
@@ -12218,6 +12182,7 @@
                   "titleUnpublishedForcePushBranch": "Faça force push com lease desta branch e defina um upstream se necessário.",
                   "titleUnpublishedForcePushCount_one": "Faça force push com lease de {{count}} commit da branch e defina um upstream se necessário.",
                   "titleUnpublishedForcePushCount_other": "Faça force push com lease de {{count}} commits da branch e defina um upstream se necessário.",
+                  "titleUnpublishedForcePushCount_many": "Faça force push com lease de {{count}} commits da branch e defina um upstream se necessário.",
                   "statusConflicts": "Conflitos",
                   "statusNothingStaged": "Nada no stage",
                   "statusNeedsMessage": "Falta mensagem",
@@ -12238,7 +12203,6 @@
                   "statusForcePushFirst": "Faça force push antes",
                   "statusSyncFirst": "Sincronize antes",
                   "statusUnsupported": "Não suportado",
-                  "titleUnpublishedForcePushCount_many": "Faça force push com lease de {{count}} commits da branch e defina um upstream se necessário.",
                   "checkingBranchStatus": "Verificando o status da branch…",
                   "titleCheckingPrStatus": "Verificando o status do PR…",
                   "titlePrAlreadyMerged": "O PR já foi mergeado",
@@ -12525,10 +12489,6 @@
             "653c105ecc": "Mais ações de PR",
             "f316a8ca2b": "Nenhum comentário não resolvido selecionado.",
             "d00ebdc402": "Resolver {{value0}} Comentários Com IA",
-            "5eb2163b6b": "Revise o prompt antes de iniciar um agente. Depois que o prompt for entregue, o Kairo resolve as threads do host selecionadas e responde aos comentários que não conseguir resolver.",
-            "f273f2271c": "Agente iniciado. Marcados {{value0}} como resolvidos, respondidos {{value1}}, ignorados {{value2}}, falharam {{value3}}.{{value4}}",
-            "aa95b81a3a": "Agente iniciado. Marcados {{value0}} como resolvidos, respondidos {{value1}}, ignorados {{value2}}, falharam {{value3}}.",
-            "495b2f8c4b": "Agente iniciado, mas não foi possível resolver ou responder os comentários selecionados.",
             "review": {
               "auto_retry": "O Kairo vai tentar novamente às {{time}}.",
               "open_review": "Abrir Review",
@@ -12538,12 +12498,16 @@
               "pending": "Sincronizando…",
               "branch": "Sincronizar Branch"
             },
-            "7e4b2a19c0": "Não foi possível resolver o PR do GitHub para responder.",
             "430f1a62d4": "Não foi possível resolver a thread selecionada no host.",
             "updateReactionFailed": "Falha ao atualizar a reação.",
             "gitlabMoreActions": "Mais ações de MR",
             "gitlabLinkAnother": "Vincular outro MR",
-            "reviewUpdatedAt": "{{review}} atualizado {{time}}"
+            "reviewUpdatedAt": "{{review}} atualizado {{time}}",
+            "5c1e8f0a7d": "Revise o prompt antes de iniciar um agente. Depois que o prompt for entregue, o Orca resolve as threads do host selecionadas.",
+            "3b7d0e95c2": "Agente iniciado. Threads resolvidas: {{value0}}, com falha: {{value1}}.{{value2}}",
+            "9e41c7a6d8": "Agente iniciado. Threads resolvidas: {{value0}}.",
+            "6f2a8d13b4": "Agente iniciado.",
+            "d84c2f0e61": "Agente iniciado, mas não foi possível resolver as threads selecionadas."
           },
           "FileExplorerRow": {
             "addc01145f": "Excluir",
@@ -13040,7 +13004,8 @@
             "selectedCount_other": "{{count}} selecionados",
             "selectedCount_many": "{{count}} selecionados",
             "stageCount": "Adicionar ao stage ({{count}})",
-            "unstageCount": "Remover do stage ({{count}})"
+            "unstageCount": "Remover do stage ({{count}})",
+            "clearSelection": "Limpar seleção"
           },
           "AiVaultSessionDeleteDialog": {
             "description": "\"{{value0}}\" será excluída. Depois de excluída, ela também não poderá mais ser retomada pela própria linha de comando de {{value1}}.",
@@ -13383,9 +13348,9 @@
           "projectGroupRefreshIncomplete": "A verificação da pasta parou cedo; alguns novos projetos podem não ter sido encontrados",
           "projectGroupRefreshSuccess_one": "Adicionado {{count}} projeto a {{group}}",
           "projectGroupRefreshSuccess_other": "Adicionados {{count}} projetos a {{group}}",
+          "projectGroupRefreshSuccess_many": "Adicionados {{count}} projetos a {{group}}",
           "refreshProjectGroup": "Atualizar projetos",
-          "projectGroupRefreshing": "Atualizando {{group}}…",
-          "projectGroupRefreshSuccess_many": "Adicionados {{count}} projetos a {{group}}"
+          "projectGroupRefreshing": "Atualizando {{group}}…"
         },
         "WorktreeCardMeta": {
           "3e65e11cc6": "Metadados do espaço de trabalho",
@@ -13804,10 +13769,10 @@
           "wslHostEndsTerminalsUnlessShared": "Remove {{value0}} do Kairo. A menos que outro Kairo aberto neste computador o esteja usando, também encerra seus terminais abertos e para o servidor do Kairo nessa distro. Os arquivos da distro não são alterados.",
           "hostKeepsWorkspaces_one": "Remove {{host}} e suas credenciais deste computador. Seu {{count}} espaço de trabalho permanece no Kairo — os arquivos remotos não são alterados.",
           "hostKeepsWorkspaces_other": "Remove {{host}} e suas credenciais deste computador. Seus {{count}} espaços de trabalho permanecem no Kairo — os arquivos remotos não são alterados.",
-          "hostKeepsWorkspaces_many": "Remove {{host}} e suas credenciais deste computador. Seus {{count}} espaços de trabalho permanecem no Orca — os arquivos remotos não são alterados.",
+          "hostKeepsWorkspaces_many": "Remove {{host}} e suas credenciais deste computador. Seus {{count}} espaços de trabalho permanecem no Kairo — os arquivos remotos não são alterados.",
           "alsoRemoveWorkspaces_one": "Também remover este espaço de trabalho do Kairo",
           "alsoRemoveWorkspaces_other": "Também remover estes {{count}} espaços de trabalho do Kairo",
-          "alsoRemoveWorkspaces_many": "Também remover estes {{count}} espaços de trabalho do Orca"
+          "alsoRemoveWorkspaces_many": "Também remover estes {{count}} espaços de trabalho do Kairo"
         },
         "AddRepoSteps": {
           "569326d9cc": "Escolher pasta",
@@ -13911,7 +13876,9 @@
           "issueCommand": "Comando de issue",
           "newVmRecipe": "Nova receita de VM",
           "vmRecipe": "Receita de VM",
-          "thisRepository": "este repositório"
+          "thisRepository": "este repositório",
+          "archiveSharedFolderRunBody": "Todos os espaços de trabalho deste projeto compartilham a pasta <folder/>. O script de arquivamento do <code>orca.yaml</code> deste projeto é executado nela ao remover este espaço de trabalho. Execute somente se você confiar em <repo/>.",
+          "archiveSharedFolderChangedBody": "<code>orca.yaml</code> mudou desde sua última aprovação. Todos os espaços de trabalho deste projeto compartilham a pasta <folder/>, e o script de arquivamento é executado nela ao remover este espaço de trabalho."
         },
         "ProjectGroupDeleteDialog": {
           "ca65b78f78": "Cancelar",
@@ -14047,7 +14014,7 @@
                   "4a18052018": "{{value0}} local está atrás de {{value1}}",
                   "staleLocalBranch_one": "Sua nova worktree está atualizada, mas a branch local {{branch}} está {{count}} commit atrás, então os diffs da IA podem usar um histórico desatualizado na comparação. Deixe o Kairo mantê-la atualizada automaticamente. Altere isso a qualquer momento em <settings>Configurações › {{setting}}</settings>",
                   "staleLocalBranch_other": "Sua nova worktree está atualizada, mas a branch local {{branch}} está {{count}} commits atrás, então os diffs da IA podem usar um histórico desatualizado na comparação. Deixe o Kairo mantê-la atualizada automaticamente. Altere isso a qualquer momento em <settings>Configurações › {{setting}}</settings>",
-                  "staleLocalBranch_many": "Sua nova worktree está atualizada, mas a branch local {{branch}} está {{count}} commits atrás, então os diffs da IA podem usar um histórico desatualizado na comparação. Deixe o Orca mantê-la atualizada automaticamente. Altere isso a qualquer momento em <settings>Configurações › {{setting}}</settings>"
+                  "staleLocalBranch_many": "Sua nova worktree está atualizada, mas a branch local {{branch}} está {{count}} commits atrás, então os diffs da IA podem usar um histórico desatualizado na comparação. Deixe o Kairo mantê-la atualizada automaticamente. Altere isso a qualquer momento em <settings>Configurações › {{setting}}</settings>"
                 }
               }
             }
@@ -14063,19 +14030,19 @@
           "gitBlocksMainWorktree": "O Git não permite remover a worktree principal.",
           "removeBatchFolder_one": "Remover <target>{{count}} espaço de trabalho</target> do Kairo. As pastas dos projetos no disco não serão excluídas.",
           "removeBatchFolder_other": "Remover <target>{{count}} espaços de trabalho</target> do Kairo. As pastas dos projetos no disco não serão excluídas.",
-          "removeBatchFolder_many": "Remover <target>{{count}} espaços de trabalho</target> do Orca. As pastas dos projetos no disco não serão excluídas.",
+          "removeBatchFolder_many": "Remover <target>{{count}} espaços de trabalho</target> do Kairo. As pastas dos projetos no disco não serão excluídas.",
           "removeBatchMixed_one": "Remover <target>{{count}} espaço de trabalho</target> do Kairo. Os worktrees Git também serão removidos do git e do disco; nos espaços de trabalho de pasta, apenas a entrada no Kairo será removida.",
           "removeBatchMixed_other": "Remover <target>{{count}} espaços de trabalho</target> do Kairo. Os worktrees Git também serão removidos do git e do disco; nos espaços de trabalho de pasta, apenas a entrada no Kairo será removida.",
-          "removeBatchMixed_many": "Remover <target>{{count}} espaços de trabalho</target> do Orca. Os worktrees Git também serão removidos do git e do disco; nos espaços de trabalho de pasta, apenas a entrada no Orca será removida.",
+          "removeBatchMixed_many": "Remover <target>{{count}} espaços de trabalho</target> do Kairo. Os worktrees Git também serão removidos do git e do disco; nos espaços de trabalho de pasta, apenas a entrada no Kairo será removida.",
           "removeBatchGit_one": "Exclui {{count}} worktree e sua branch (a branch é mantida se não tiver sido mesclada).",
           "removeBatchGit_other": "Exclui {{count}} worktrees e suas branches (as branches não mescladas são mantidas).",
           "removeBatchGit_many": "Exclui {{count}} worktrees e suas branches (as branches não mescladas são mantidas).",
           "removeWithChildrenFolder_one": "Remover <target/> e <descendants>{{count}} espaço de trabalho filho</descendants> do Kairo. As pastas dos projetos no disco não serão excluídas.",
           "removeWithChildrenFolder_other": "Remover <target/> e <descendants>{{count}} espaços de trabalho filhos</descendants> do Kairo. As pastas dos projetos no disco não serão excluídas.",
-          "removeWithChildrenFolder_many": "Remover <target/> e <descendants>{{count}} espaços de trabalho filhos</descendants> do Orca. As pastas dos projetos no disco não serão excluídas.",
+          "removeWithChildrenFolder_many": "Remover <target/> e <descendants>{{count}} espaços de trabalho filhos</descendants> do Kairo. As pastas dos projetos no disco não serão excluídas.",
           "removeWithChildrenMixed_one": "Remover <target/> e <descendants>{{count}} espaço de trabalho filho</descendants> do Kairo. Os worktrees Git também serão removidos do git e do disco; nos espaços de trabalho de pasta, apenas a entrada no Kairo será removida.",
           "removeWithChildrenMixed_other": "Remover <target/> e <descendants>{{count}} espaços de trabalho filhos</descendants> do Kairo. Os worktrees Git também serão removidos do git e do disco; nos espaços de trabalho de pasta, apenas a entrada no Kairo será removida.",
-          "removeWithChildrenMixed_many": "Remover <target/> e <descendants>{{count}} espaços de trabalho filhos</descendants> do Orca. Os worktrees Git também serão removidos do git e do disco; nos espaços de trabalho de pasta, apenas a entrada no Orca será removida.",
+          "removeWithChildrenMixed_many": "Remover <target/> e <descendants>{{count}} espaços de trabalho filhos</descendants> do Kairo. Os worktrees Git também serão removidos do git e do disco; nos espaços de trabalho de pasta, apenas a entrada no Kairo será removida.",
           "removeWithChildrenGit_one": "Remover <target/> e <descendants>{{count}} espaço de trabalho filho</descendants> do git e excluir suas pastas de espaço de trabalho.",
           "removeWithChildrenGit_other": "Remover <target/> e <descendants>{{count}} espaços de trabalho filhos</descendants> do git e excluir suas pastas de espaço de trabalho.",
           "removeWithChildrenGit_many": "Remover <target/> e <descendants>{{count}} espaços de trabalho filhos</descendants> do git e excluir suas pastas de espaço de trabalho.",
@@ -14223,7 +14190,9 @@
           "inputLabel": "Filtro ou caminho",
           "fileHint": "Arquivos não podem ser abertos como projeto",
           "invalidPathRepeatedSeparators": "Caminho inválido: separadores repetidos",
-          "invalidPathControlCharacters": "Caminho inválido: caracteres de controle não são permitidos"
+          "invalidPathControlCharacters": "Caminho inválido: caracteres de controle não são permitidos",
+          "parentFolder": "Pasta pai",
+          "homeFolder": "Pasta pessoal"
         },
         "SetupScriptPromptCard": {
           "ff1e819a11": "Adicionar um script de configuração",
@@ -14255,7 +14224,7 @@
           "removeDescriptionVmRecipe": "Isso remove {{name}} do Kairo. A receita de VM determina se o ambiente e seus arquivos são excluídos permanentemente.",
           "linkedWorkspaceWarning_one": "{{count}} espaço de trabalho deste projeto também será removido do Kairo.",
           "linkedWorkspaceWarning_other": "{{count}} espaços de trabalho deste projeto também serão removidos do Kairo.",
-          "linkedWorkspaceWarning_many": "{{count}} espaços de trabalho deste projeto também serão removidos do Orca.",
+          "linkedWorkspaceWarning_many": "{{count}} espaços de trabalho deste projeto também serão removidos do Kairo.",
           "openTerminalWarning_one": "{{count}} terminal aberto neste projeto será fechado.",
           "openTerminalWarning_other": "{{count}} terminais abertos neste projeto serão fechados.",
           "openTerminalWarning_many": "{{count}} terminais abertos neste projeto serão fechados."
@@ -15627,6 +15596,11 @@
           "open": "Abrir com o app padrão",
           "downloadOpen": "Baixar e abrir",
           "openFailed": "Nenhum app neste computador abriu este arquivo."
+        },
+        "MarkdownImageCarousel": {
+          "label": "Carrossel de imagens",
+          "roledescription": "carrossel",
+          "unavailable": "Imagem indisponível"
         }
       },
       "skills": {
@@ -15731,8 +15705,8 @@
           "updateServer": "Atualize o Kairo no servidor para atualizar as skills do Kairo.",
           "connectHost": "Conecte-se a este host SSH para verificar as skills do Kairo.",
           "upToDate_other": "{{count}} skills estão atualizadas.",
-          "upToDate_one": "{{count}} skills estão atualizadas.",
           "upToDate_many": "{{count}} skills estão atualizadas.",
+          "upToDate_one": "{{count}} skills estão atualizadas.",
           "update_one": "{{count}} atualização disponível",
           "update_other": "{{count}} atualizações disponíveis",
           "update_many": "{{count}} atualizações disponíveis",
@@ -15832,8 +15806,8 @@
           "placementJoin": " e ",
           "retainedSource": "A própria skill permanece em {{path}}.",
           "nothing_other": "Nenhuma das {{count}} skills selecionadas pode ser excluída daqui.",
-          "nothing_one": "Nenhuma das {{count}} skills selecionadas pode ser excluída daqui.",
-          "nothing_many": "Nenhuma das {{count}} skills selecionadas pode ser excluída daqui."
+          "nothing_many": "Nenhuma das {{count}} skills selecionadas pode ser excluída daqui.",
+          "nothing_one": "Nenhuma das {{count}} skills selecionadas pode ser excluída daqui."
         },
         "SkillShareDialog": {
           "reconnect": "Reconecte sua conta do Orca antes de compartilhar.",
@@ -16009,8 +15983,8 @@
           "updateOne": "Atualizar skill",
           "updateMany": "Atualizar skills",
           "title_other": "{{count}} skills do Kairo instaladas estão desatualizadas",
-          "title_one": "{{count}} skills do Kairo instaladas estão desatualizadas",
-          "title_many": "{{count}} skills do Orca instaladas estão desatualizadas"
+          "title_many": "{{count}} skills do Kairo instaladas estão desatualizadas",
+          "title_one": "{{count}} skills do Kairo instaladas estão desatualizadas"
         },
         "SkillBundleInstallFlow": {
           "01c5a13e01": "Fechar",
@@ -16352,8 +16326,8 @@
           "execution": "Execução",
           "notRunYet": "Ainda não executada",
           "usageDetail_one": "{{tokens}} tokens · {{known}}/{{count}} execução relatada",
-          "usageDetail_many": "{{tokens}} tokens · {{known}}/{{count}} execuções relatadas",
           "usageDetail_other": "{{tokens}} tokens · {{known}}/{{count}} execuções relatadas",
+          "usageDetail_many": "{{tokens}} tokens · {{known}}/{{count}} execuções relatadas",
           "createdBy": "Criado por",
           "createdByPluginTitle": "Plugin {{plugin}}",
           "createdByEnded": "Plugin removido ou desativado; ele precisa pedir permissão antes de alterar esta automação",
@@ -16401,8 +16375,8 @@
           "remote": "Remoto",
           "historyUnavailable_one": "O histórico de execuções está indisponível para {{count}} automação. As contagens incluem apenas o histórico disponível.",
           "historyUnavailable_other": "O histórico de execuções está indisponível para {{count}} automações. As contagens incluem apenas o histórico disponível.",
-          "searchLabel": "Pesquisar execuções",
-          "historyUnavailable_many": "O histórico de execuções está indisponível para {{count}} automações. As contagens incluem apenas o histórico disponível."
+          "historyUnavailable_many": "O histórico de execuções está indisponível para {{count}} automações. As contagens incluem apenas o histórico disponível.",
+          "searchLabel": "Pesquisar execuções"
         },
         "AutomationEditorDialog": {
           "fb1896a5e7": "Cancelar",
@@ -16576,10 +16550,14 @@
           "874b72195b": "Quando esta automação criar um espaço de trabalho, prepare-o da mesma forma que criar uma worktree manualmente faz — execute a configuração do projeto e abra suas abas de terminal."
         },
         "externalScope": {
-          "uncheckedHost": "Os gerenciadores de automação externa em {{hostLabel}} não puderam ser verificados.",
-          "uncheckedHostCount_one": "Não foi possível verificar os gerenciadores de automações externos em {{count}} host.",
-          "uncheckedHostCount_other": "Não foi possível verificar os gerenciadores de automações externos em {{count}} hosts.",
-          "uncheckedHostCount_many": "Não foi possível verificar os gerenciadores de automações externos em {{count}} hosts."
+          "uncheckedHost": "Não foi possível verificar {{host}}",
+          "uncheckedHostCount_one": "Não foi possível verificar {{count}} host",
+          "uncheckedHostCount_other": "Não foi possível verificar {{count}} hosts",
+          "uncheckedHostCount_many": "Não foi possível verificar {{count}} hosts",
+          "retryUncheckedHosts": "Tentar novamente",
+          "uncheckedHostActions": "Ações do host",
+          "removeNamedUncheckedHost": "Remover {{host}}…",
+          "removeUncheckedHost": "Remover host…"
         },
         "AutomationPromptDisclosure": {
           "showLess": "Mostrar menos",
@@ -18891,16 +18869,13 @@
         "6ad2c1ab9c": "Nenhum arquivo alterado.",
         "filesUnavailable": "Não foi possível carregar os arquivos alterados.",
         "filesRetry": "Tentar novamente",
-        "4d18310d55": "Arquivos alterados",
         "94d95cf1f7": "Verificações",
         "9e8d45700e": "Conversa",
-        "dd5d9a4f17": "atualizado {{value0}}",
         "71a3c0f9d2": "Iniciar espaço de trabalho",
         "00b7b82329": "branch head",
         "c44b70352b": "branch base",
         "8ecda455a0": "Abrir no GitHub",
         "1a2570e18e": "Iniciar novo espaço de trabalho",
-        "57c13a5aa4": "Mais ações de espaço de trabalho do PR",
         "25690a3855": "Iniciar espaço de trabalho a partir do PR",
         "a459866967": "Retomar espaço de trabalho anexado ao PR",
         "347034903a": "Copiar link do GitHub",
@@ -18943,7 +18918,6 @@
         "c057f2fcb0": "Não é possível atualizar as verificações sem um caminho de repositório.",
         "6591b1fa82": "Cancelar",
         "7df8d5fc60": "Abrir a caixa de merge do GitHub",
-        "1939d0f663": "Pull request",
         "973ef2fac9": "Falha ao desativar o merge automático",
         "d31f4b508c": "Falha ao ativar o merge automático",
         "0f5821b035": "Merge automático desativado",
@@ -18995,22 +18969,16 @@
         "dace0d1a9f": "Digite um revisor",
         "77d9388fb0": "desconhecido",
         "c9e7094a7b": "Retomar espaço de trabalho",
-        "3b6886b2ee": "Copiado",
         "35a0573f41": "Anotação",
-        "a4541fd3db": "Corrigir verificações com falha",
         "c808db1dd1": "Corrigir verificações",
         "c4c02ea23e": "Não foi possível criar um espaço de trabalho de correção automaticamente.",
         "f119e5f5ef": "Responder",
         "894cfd884b": "Publicando…",
-        "9d5425918e": "Reabrir PR",
         "96d013ed28": "Fechar pull request",
-        "eca289e593": "O merge requer um repositório local registrado",
         "31a7b202f2": "Responder a @{{value0}}",
         "408e634fbb": "Responder nesta thread de revisão",
         "34b9f7c264": ":L{{value0}}",
         "5821aab360": "Falha ao publicar a resposta.",
-        "1378d79e83": "Lado a Lado",
-        "e5f4a24f78": "Inline",
         "dd94111c18": "Recolher Tudo",
         "eb722a5a8c": "Expandir Tudo",
         "19628e058d": "Falha ao adicionar o comentário de revisão.",
@@ -19027,9 +18995,6 @@
         "closePullRequestFailed": "Falha ao fechar o pull request",
         "reopenPullRequestFailed": "Falha ao reabrir o pull request",
         "diffLoadTimedOut": "Tempo esgotado ao carregar este diff.",
-        "filesViewed_one": "{{viewed}} / {{count}} arquivo visualizado",
-        "filesViewed_other": "{{viewed}} / {{count}} arquivos visualizados",
-        "filesViewed_many": "{{viewed}} / {{count}} arquivos visualizados",
         "updatedRelativeTime": "atualizado {{time}}",
         "resolvedThreadBy": "Thread resolvida de {{author}}",
         "resolvedCommentBy": "Comentário resolvido de {{author}}",
@@ -19622,8 +19587,8 @@
           "unconfiguredCopy": "O login da conta do Orca ainda não está configurado nesta máquina.",
           "deleteManyDescription_one": "{{count}} artefato não estará mais disponível em seu link público.",
           "deleteManyDescription_other": "{{count}} artefatos não estarão mais disponíveis em seus links públicos.",
-          "deleteNamedFailed": "Não foi possível excluir \"{{name}}\".",
           "deleteManyDescription_many": "{{count}} artefatos não estarão mais disponíveis em seus links públicos.",
+          "deleteNamedFailed": "Não foi possível excluir \"{{name}}\".",
           "deleteBatchStopped_one": "Não foi possível excluir \"{{name}}\". {{count}} outro não foi excluído.",
           "deleteBatchStopped_other": "Não foi possível excluir \"{{name}}\". {{count}} outros não foram excluídos.",
           "deleteBatchStopped_many": "Não foi possível excluir \"{{name}}\". {{count}} outros não foram excluídos."
@@ -20470,7 +20435,8 @@
           "statusDownloaded": "Atualização pronta para instalar",
           "statusError": "Erro na atualização"
         },
-        "b3b02a9d84": "Tentar Novamente"
+        "b3b02a9d84": "Tentar Novamente",
+        "2d6c3703a9": "Suas sessões de terminal e a maioria dos chats não serão interrompidas durante a atualização."
       },
       "LinearIssueWorkspace": {
         "ad5dec37b7": "Pré-visualize, edite e comece a trabalhar a partir da issue selecionada.",
@@ -21981,17 +21947,17 @@
       },
       "NativeChatResumeToast": {
         "resuming_one": "Retomando {{count}} agente…",
-        "resuming_many": "Retomando {{count}} agentes…",
         "resuming_other": "Retomando {{count}} agentes…",
+        "resuming_many": "Retomando {{count}} agentes…",
         "stoppedOn_one": "{{count}} agente parado em {{machine}}.",
-        "stoppedOn_many": "{{count}} agentes parados em {{machine}}.",
         "stoppedOn_other": "{{count}} agentes parados em {{machine}}.",
+        "stoppedOn_many": "{{count}} agentes parados em {{machine}}.",
         "stoppedUpdate_one": "{{count}} agente parado na atualização do Kairo.",
-        "stoppedUpdate_many": "{{count}} agentes parados na atualização do Orca.",
         "stoppedUpdate_other": "{{count}} agentes parados na atualização do Kairo.",
+        "stoppedUpdate_many": "{{count}} agentes parados na atualização do Kairo.",
         "stoppedRestart_one": "{{count}} agente parado ao fechar o Kairo.",
-        "stoppedRestart_many": "{{count}} agentes parados ao fechar o Orca.",
         "stoppedRestart_other": "{{count}} agentes parados ao fechar o Kairo.",
+        "stoppedRestart_many": "{{count}} agentes parados ao fechar o Kairo.",
         "promptsNotResent": "Retomar não reenviará seus prompts.",
         "resume": "Retomar",
         "details": "Detalhes",
@@ -22011,18 +21977,18 @@
         "resumingOne": "Retomando {{name}}…",
         "failedOne": "Não foi possível retomar {{name}}",
         "failedSome_one": "Não foi possível retomar {{count}} de {{total}}",
-        "failedSome_many": "Não foi possível retomar {{count}} de {{total}}",
         "failedSome_other": "Não foi possível retomar {{count}} de {{total}}",
+        "failedSome_many": "Não foi possível retomar {{count}} de {{total}}",
         "resumedOne": "Retomado: {{name}}",
         "resumedMany_one": "Retomado: {{count}} agente",
-        "resumedMany_many": "Retomados: {{count}} agentes",
         "resumedMany_other": "Retomados: {{count}} agentes",
+        "resumedMany_many": "Retomados: {{count}} agentes",
         "needYou_one": "{{count}} aguarda você",
-        "needYou_many": "{{count}} aguardam você",
         "needYou_other": "{{count}} aguardam você",
+        "needYou_many": "{{count}} aguardam você",
         "resumedCount_one": "Retomado: {{count}}",
-        "resumedCount_many": "Retomados: {{count}}",
-        "resumedCount_other": "Retomados: {{count}}"
+        "resumedCount_other": "Retomados: {{count}}",
+        "resumedCount_many": "Retomados: {{count}}"
       },
       "RunTargetCombobox": {
         "noWslDistros": "Nenhuma distribuição WSL encontrada",
@@ -22037,7 +22003,15 @@
         "ownershipUnknownShort": "Ainda não está pronto para retomar.",
         "notAttachedShort": "Não reconectou.",
         "dispatchRejectedShort": "O agente se recusou a continuar.",
-        "unsupportedShort": "O Kairo não pode retomar este agente."
+        "unsupportedShort": "O Kairo não pode retomar este agente.",
+        "mayStillRunShort": "O agente pode ainda estar em execução.",
+        "notSignedInShort": "Sem sessão iniciada.",
+        "notInstalledShort": "O agente não está instalado.",
+        "conversationGoneShort": "A conversa salva não existe mais.",
+        "otherAccountShort": "A conversa está em outra conta.",
+        "folderGoneShort": "A pasta não existe mais.",
+        "startFailedShort": "O agente não iniciou.",
+        "commandNotRunnableShort": "O comando nas Configurações não iniciou o agente."
       }
     },
     "startup": {
@@ -22253,7 +22227,11 @@
         "accountNotMoved": "Não foi possível mover este chat para {{to}}: {{reason}}",
         "forkedFrom": "Ramificado de",
         "modelFallback": "Claude mudou de modelo: {{from}} → {{to}}.",
-        "forkedFromUnknown": "Ramificado de outro chat"
+        "forkedFromUnknown": "Ramificado de outro chat",
+        "antigravityOutdated": "Sua Antigravity CLI é anterior à versão 1.5.15. Um subagente em segundo plano pode ser interrompido quando este chat fica ocioso, e um comando em segundo plano concluído pode não aparecer até a sua próxima mensagem. Execute \"agy update\" e inicie um novo chat.",
+        "antigravityUpdated": "Antigravity CLI atualizada. Inicie um novo chat para usar a nova versão.",
+        "orcaStopReboot": "{{machine}} reiniciou enquanto esta resposta estava em andamento.",
+        "orcaStopRebootUnnamed": "O servidor remoto reiniciou enquanto esta resposta estava em andamento."
       },
       "composer": {
         "planMode": "Planejar",
@@ -22485,8 +22463,8 @@
         "runWebSearch_other": "Buscou na web {{count}} vezes",
         "runWebSearch_many": "Buscou na web {{count}} vezes",
         "runBrowser_other": "Usou o navegador {{count}} vezes",
-        "runBrowser_one": "Usou o navegador {{count}} vezes",
         "runBrowser_many": "Usou o navegador {{count}} vezes",
+        "runBrowser_one": "Usou o navegador {{count}} vezes",
         "runIntegration_one": "Usou {{count}} integração",
         "runIntegration_other": "Usou {{count}} integrações",
         "runIntegration_many": "Usou {{count}} integrações",
@@ -22494,8 +22472,8 @@
         "runAgent_other": "Executou {{count}} agentes",
         "runAgent_many": "Executou {{count}} agentes",
         "runPlan_other": "Atualizou o plano {{count}} vezes",
-        "runPlan_one": "Atualizou o plano {{count}} vezes",
         "runPlan_many": "Atualizou o plano {{count}} vezes",
+        "runPlan_one": "Atualizou o plano {{count}} vezes",
         "runTool_one": "Usou {{count}} ferramenta",
         "runTool_other": "Usou {{count}} ferramentas",
         "runTool_many": "Usou {{count}} ferramentas",
@@ -22518,8 +22496,8 @@
         "runLiveWebSearch_other": "Buscando na web {{count}} vezes",
         "runLiveWebSearch_many": "Buscando na web {{count}} vezes",
         "runLiveBrowser_other": "Usando o navegador {{count}} vezes",
-        "runLiveBrowser_one": "Usando o navegador {{count}} vezes",
         "runLiveBrowser_many": "Usando o navegador {{count}} vezes",
+        "runLiveBrowser_one": "Usando o navegador {{count}} vezes",
         "runLiveIntegration_one": "Usando {{count}} integração",
         "runLiveIntegration_other": "Usando {{count}} integrações",
         "runLiveIntegration_many": "Usando {{count}} integrações",
@@ -22527,8 +22505,8 @@
         "runLiveAgent_other": "Executando {{count}} agentes",
         "runLiveAgent_many": "Executando {{count}} agentes",
         "runLivePlan_other": "Atualizando o plano {{count}} vezes",
-        "runLivePlan_one": "Atualizando o plano {{count}} vezes",
         "runLivePlan_many": "Atualizando o plano {{count}} vezes",
+        "runLivePlan_one": "Atualizando o plano {{count}} vezes",
         "runLiveTool_one": "Usando {{count}} ferramenta",
         "runLiveTool_other": "Usando {{count}} ferramentas",
         "runLiveTool_many": "Usando {{count}} ferramentas"
@@ -23600,7 +23578,8 @@
       "offerCard": {
         "notNow": "Agora não",
         "dismiss": "Dispensar",
-        "notSent": "Não foi possível enviar isso ao bot. Tente novamente."
+        "notSent": "Não foi possível enviar isso ao bot. Tente novamente.",
+        "maybeSent": "Não foi possível confirmar se o bot recebeu isso, mas ele pode já ter recebido."
       },
       "memoryUpdated": {
         "added": "Adicionado",
@@ -23892,22 +23871,12 @@
         "statusCanContinueAtAuto": "Você pode continuar em {{time}}. O Kairo continuará este chat em {{autoTime}}.",
         "statusCanContinueAtNoAuto": "Você pode continuar em {{time}}. O Kairo não continuará este chat automaticamente.",
         "statusCanContinueAt": "Você pode continuar em {{time}}.",
-        "resetUnknown": "Horário de redefinição desconhecido",
-        "continuesAt": "Continua em {{time}}",
-        "autoContinuesAt": "Continua automaticamente em {{time}}",
         "srSummary": "{{sentence}} {{status}}",
         "accountOutOfQuota": "{{account}} está sem cota até {{time}}",
         "statusAccountOutOfQuota": "{{account}} está sem cota até {{time}}.",
         "unnamedAccountOutOfQuota": "Essa conta está sem cota até {{time}}",
         "statusUnnamedAccountOutOfQuota": "Essa conta está sem cota até {{time}}.",
-        "canContinueAt": "Pode continuar em {{time}}",
-        "titleWeeklyReached": "{{agent}} atingiu o limite semanal",
-        "titleExtraUsageReached": "{{agent}} atingiu o limite de uso extra",
-        "titleUsageReached": "{{agent}} atingiu o limite de uso",
-        "statusHasUsageAuto": "{{agent}} tem uso disponível novamente. O Kairo continuará este chat em {{time}}.",
         "statusHasUsage": "{{agent}} tem uso disponível novamente.",
-        "titleHasUsage": "{{agent}} tem uso disponível novamente",
-        "statusCanContinueNowAuto": "{{agent}} já pode continuar. O Kairo continuará este chat em {{time}}.",
         "statusCanContinueNow": "{{agent}} já pode continuar.",
         "titleCanContinueNow": "{{agent}} já pode continuar",
         "turnOnAutoContinue": "Continuar automaticamente na redefinição"
@@ -23946,7 +23915,7 @@
         "staysDefault": "{{email}} continua como padrão"
       },
       "workerDock": {
-        "commandOutputPending": "A saída do comando ainda não está disponível.",
+        "commandOutputPending": "Ainda sem saída.",
         "notNow": "Agora não",
         "retry": "Tentar novamente",
         "dismiss": "Dispensar",
@@ -24003,18 +23972,38 @@
         "unreadDetail": "Os workers aparecerão aqui quando forem carregados",
         "chipLabel": "{{label}}, mais recente: {{title}}",
         "backgroundCommandCount_one": "{{count}} comando em segundo plano",
-        "backgroundCommandCount_many": "{{count}} comandos em segundo plano",
         "backgroundCommandCount_other": "{{count}} comandos em segundo plano",
+        "backgroundCommandCount_many": "{{count}} comandos em segundo plano",
         "commandCount_one": "{{count}} comando",
-        "commandCount_many": "{{count}} comandos",
         "commandCount_other": "{{count}} comandos",
+        "commandCount_many": "{{count}} comandos",
         "mixedRegion": "Workers e comandos em segundo plano",
         "commandsRegion": "Comandos em segundo plano",
         "stopSubagentsAndCommands": "Parar subagentes e comandos",
         "workersKeepRunning": "Os workers continuam em execução",
         "clearFailedWorkers": "Limpar workers com falha",
         "mixedCount": "{{workers}} · {{commands}}",
-        "mixedCountSpoken": "{{workers}}, {{commands}}"
+        "mixedCountSpoken": "{{workers}}, {{commands}}",
+        "elsewhereChip_one": "{{count}} em outro chat",
+        "elsewhereChip_other": "{{count}} em outros chats",
+        "elsewhereChip_many": "{{count}} em outros chats",
+        "elsewhereSpoken_one": "{{count}} worker em execução em outros chats",
+        "elsewhereSpoken_other": "{{count}} workers em execução em outros chats",
+        "elsewhereSpoken_many": "{{count}} workers em execução em outros chats",
+        "elsewhereMoreSpoken_one": "mais {{count}} em execução em outros chats",
+        "elsewhereMoreSpoken_other": "mais {{count}} em execução em outros chats",
+        "elsewhereMoreSpoken_many": "mais {{count}} em execução em outros chats",
+        "elsewhereRow_one": "{{chat}}, {{count}} em execução, abre o chat",
+        "elsewhereRowStatic_one": "{{chat}}, {{count}} em execução",
+        "elsewhereRow_other": "{{chat}}, {{count}} em execução, abre o chat",
+        "elsewhereRow_many": "{{chat}}, {{count}} em execução, abre o chat",
+        "elsewhereRowStatic_other": "{{chat}}, {{count}} em execução",
+        "elsewhereRowStatic_many": "{{chat}}, {{count}} em execução",
+        "moreChats_one": "+{{count}} chat",
+        "moreChats_other": "+{{count}} chats",
+        "moreChats_many": "+{{count}} chats",
+        "otherChats": "Outros chats",
+        "untitledChat": "Chat sem título"
       },
       "webhookSetup": {
         "heading": "Configurar um webhook",
@@ -24073,9 +24062,9 @@
           "needsAuth": "Login necessário",
           "needsAuthAfterSend": "Login necessário. Envie uma mensagem para entrar aqui.",
           "pending": "Conectando…",
-          "tools_many": "{{count}} ferramentas",
           "tools_one": "{{count}} ferramenta",
           "tools_other": "{{count}} ferramentas",
+          "tools_many": "{{count}} ferramentas",
           "orcaRemoved": "Removido: reinicia na próxima mensagem",
           "orcaChanged": "Alterado: reinicia na próxima mensagem"
         },
@@ -24097,7 +24086,6 @@
         "close": "Fechar",
         "loading": "Carregando…",
         "notRunning": "Conectam ao enviar sua próxima mensagem",
-        "unsupported": "Atualize o Kairo no host deste chat para gerenciá-los aqui",
         "readFailed": "Erro ao carregar",
         "retry": "Recarregar",
         "empty": "Nenhum configurado para este chat",
@@ -24110,9 +24098,9 @@
           "connected": "Conectados: {{count}}",
           "needsAuth_one": "{{count}} precisa de login",
           "needsAuth_other": "{{count}} precisam de login",
+          "needsAuth_many": "{{count}} precisam de login",
           "failed": "Com falha: {{count}}",
-          "signingIn": "entrando em {{name}}",
-          "needsAuth_many": "{{count}} precisam de login"
+          "signingIn": "entrando em {{name}}"
         },
         "source": {
           "project": "Projeto",
@@ -24371,11 +24359,11 @@
           "gitNotChecked": "Não verificado",
           "workspaceCount_one": "{{count}} espaço de trabalho",
           "workspaceCount_other": "{{count}} espaços de trabalho",
+          "workspaceCount_many": "{{count}} espaços de trabalho",
           "restoreFailed": "Não foi possível parar de ignorar {{value0}}",
           "ignoreTooltip": "Ignorar: não incluir na exclusão em massa",
           "stopIgnoring": "Parar de ignorar",
           "stopIgnoringNamed": "Parar de ignorar {{value0}}",
-          "workspaceCount_many": "{{count}} espaços de trabalho",
           "sortAscending": "crescente",
           "sortDescending": "decrescente"
         },
@@ -24424,8 +24412,8 @@
         },
         "confirm": {
           "title_one": "Excluir {{count}} espaço de trabalho?",
-          "title_many": "Excluir {{count}} espaços de trabalho?",
           "title_other": "Excluir {{count}} espaços de trabalho?",
+          "title_many": "Excluir {{count}} espaços de trabalho?",
           "localFilesSection": "Os arquivos locais serão perdidos",
           "back": "Voltar",
           "deletePermanently": "Excluir permanentemente",
@@ -24448,8 +24436,8 @@
           "unreachable": "Não foi possível acessar {{host}}. Reconecte para excluir ou remova do Kairo.",
           "mainCheckout": "Não é possível excluir o checkout principal do projeto.",
           "uncommittedFiles_one": "{{count}} arquivo não confirmado",
-          "uncommittedFiles_many": "{{count}} arquivos não confirmados",
           "uncommittedFiles_other": "{{count}} arquivos não confirmados",
+          "uncommittedFiles_many": "{{count}} arquivos não confirmados",
           "couldntCheck": "Não foi possível verificar alterações"
         },
         "group": {
@@ -24462,8 +24450,8 @@
         },
         "footer": {
           "delete_one": "Excluir {{count}} espaço de trabalho",
-          "delete_many": "Excluir {{count}} espaços de trabalho",
           "delete_other": "Excluir {{count}} espaços de trabalho",
+          "delete_many": "Excluir {{count}} espaços de trabalho",
           "selected": "{{count}} selecionados",
           "waitForDelete": "Aguarde a exclusão atual terminar."
         },
@@ -24479,16 +24467,16 @@
         },
         "done": {
           "failedLine_one": "Não foi possível excluir {{count}}.",
-          "failedLine_many": "Não foi possível excluir {{count}}.",
           "failedLine_other": "Não foi possível excluir {{count}}.",
+          "failedLine_many": "Não foi possível excluir {{count}}.",
           "title": "{{deleted}} de {{total}} espaços de trabalho excluídos",
           "singleTitle": "{{deleted}} de {{total}} espaço de trabalho excluído",
           "button": "Concluído"
         },
         "deleting": {
           "title_one": "Excluindo {{count}} espaço de trabalho",
-          "title_many": "Excluindo {{count}} espaços de trabalho",
           "title_other": "Excluindo {{count}} espaços de trabalho",
+          "title_many": "Excluindo {{count}} espaços de trabalho",
           "runInBackground": "Executar em segundo plano",
           "progress": "{{done}} de {{total}} excluídos",
           "statusDeleted": "Excluído",
@@ -24642,7 +24630,10 @@
           "bottom": "final",
           "scrollback": "histórico",
           "snap": "encaixar",
-          "position": "posição"
+          "position": "posição",
+          "bold": "negrito",
+          "bright": "brilhante",
+          "ansi": "ansi"
         },
         "claudeCodeThemeSync": {
           "description": "O Claude Code neste computador usa as cores do seu terminal e acompanha as mudanças de tema em tempo real, inclusive fora do Kairo. Desativar isso restaura seu tema anterior do Claude Code. Escolher um tema no Claude Code interrompe a sincronização.",
@@ -25183,12 +25174,8 @@
           "updateFailed": "Não foi possível atualizar a configuração em {{host}}.",
           "recommended": "Recomendado",
           "unsupported": "Atualize o Kairo em {{host}} para usar esta configuração lá.",
-          "confirmTitle": "Excluir o histórico de agentes dos espaços de trabalho excluídos?",
-          "confirmDescription": "O Kairo vai excluir os chats do Kairo, do Claude Code e do Codex de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados.",
           "cancel": "Cancelar",
           "turnOn": "Ativar",
-          "title": "Excluir o histórico de agentes quando um espaço de trabalho for excluído",
-          "description": "Os chats do Kairo, do Claude Code e do Codex de espaços de trabalho excluídos são removidos automaticamente para liberar espaço em disco. Eles não podem ser recuperados.",
           "codexHistoryBadge": "Histórico do Codex: {{size}}",
           "codexHistoryBadgeAtLeast": "Histórico do Codex: {{size}}+",
           "codexHistoryTooltip": "Espaço que o Codex usa para o próprio histórico de chats em {{host}}, incluindo chats de espaços de trabalho que você ainda tem.",
@@ -25197,7 +25184,19 @@
           "transcripts": "transcrições",
           "diskSpace": "espaço em disco",
           "cleanup": "limpeza",
-          "chatHistory": "excluir histórico de chats"
+          "chatHistory": "excluir histórico de chats",
+          "orcaConfirmTitle": "Excluir os chats do Orca dos espaços de trabalho excluídos?",
+          "orcaConfirmDescription": "O Orca vai excluir os chats dele de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados.",
+          "cliConfirmTitle": "Excluir o histórico do Claude Code e do Codex dos espaços de trabalho excluídos?",
+          "cliConfirmDescription": "O Orca vai excluir os chats do Claude Code e do Codex de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados.",
+          "cliTitle": "Excluir o histórico do Claude Code e do Codex quando um espaço de trabalho for excluído",
+          "cliDescription": "As transcrições do Claude Code e do Codex de espaços de trabalho excluídos são removidas automaticamente para liberar espaço em disco. Elas não podem ser recuperadas.",
+          "orcaTitle": "Excluir os chats do Orca quando um espaço de trabalho for excluído",
+          "orcaDescription": "Os chats do Orca de espaços de trabalho excluídos são removidos automaticamente para liberar espaço em disco. Eles não podem ser recuperados.",
+          "legacyTitle": "Excluir o histórico de agentes quando um espaço de trabalho for excluído",
+          "legacyDescription": "Os chats do Orca, do Claude Code e do Codex de espaços de trabalho excluídos são removidos automaticamente para liberar espaço em disco. Eles não podem ser recuperados.",
+          "legacyConfirmTitle": "Excluir o histórico de agentes dos espaços de trabalho excluídos?",
+          "legacyConfirmDescription": "O Orca vai excluir os chats do Orca, do Claude Code e do Codex de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados."
         }
       },
       "notifications": {
@@ -25217,6 +25216,15 @@
       },
       "git": {
         "branchPrefixHostGitUsername": "Nome de usuário do Git em {{host}}"
+      },
+      "TerminalRendering": {
+        "boldBrightTitle": "Texto em negrito com cores brilhantes",
+        "boldBrightDescription": "Desenha o texto em negrito com a variante brilhante das oito cores ANSI básicas. Desative para manter as cores normais."
+      },
+      "terminalThemes": {
+        "serverDescription": "Temas de terminal usados por {{host}} para celulares e terminais sem interface.",
+        "serverLoadFailed": "Não foi possível carregar os temas de terminal de {{host}}.",
+        "retry": "Tentar novamente"
       }
     },
     "jiraIssueAssigneeField": {
@@ -25443,6 +25451,7 @@
       "sendingUnavailable": "Envio indisponível",
       "workers_one": "{{count}} agente executor",
       "workers_other": "{{count}} agentes executores",
+      "workers_many": "{{count}} agentes executores",
       "managedBy": "Gerenciado por",
       "managing": "Gerenciando",
       "talkingWith": "Conversando com",
@@ -25451,6 +25460,7 @@
       "summary": "Orquestração: {{counts}}",
       "needsYou_one": "{{count}} precisa de você",
       "needsYou_other": "{{count}} precisam de você",
+      "needsYou_many": "{{count}} precisam de você",
       "waitingPrefix": "Aguardando você · ",
       "noTask": "Nenhuma tarefa compartilhada",
       "open": "Abrir {{name}}",
@@ -25470,9 +25480,7 @@
       "mentionTip": "Mencionar {{name}}",
       "mentionAgent": "Mencione {{name}}:",
       "more": "Mais para {{name}}",
-      "openFailed": "{{name}}: {{detail}}",
-      "workers_many": "{{count}} agentes executores",
-      "needsYou_many": "{{count}} precisam de você"
+      "openFailed": "{{name}}: {{detail}}"
     },
     "dictation": {
       "stoppedAfterSilenceSeconds": "Parado após {{seconds}} segundos de silêncio",
@@ -25588,24 +25596,24 @@
     "notes": {
       "sendButton": {
         "sendCommentsToAgent_one": "Enviar {{count}} comentário a um agente",
-        "sendNotes_many": "Enviar {{count}} notas",
-        "sendComments_many": "Enviar {{count}} comentários",
         "sendCommentsToAgent_other": "Enviar {{count}} comentários a um agente",
+        "sendCommentsToAgent_many": "Enviar {{count}} comentários a um agente",
         "sendNotes_one": "Enviar {{count}} nota",
         "clearPageNotes_one": "Limpar {{count}} nota desta página?",
         "sendShort": "Enviar {{count}}",
         "clearNotes": "Limpar notas…",
         "sendNotes_other": "Enviar {{count}} notas",
-        "sendNotesToAgent_many": "Enviar {{count}} notas a um agente",
+        "sendNotes_many": "Enviar {{count}} notas",
         "sendComments_one": "Enviar {{count}} comentário",
         "copyNotes": "Copiar notas",
-        "clearPageNotes_many": "Limpar {{count}} notas desta página?",
         "sendComments_other": "Enviar {{count}} comentários",
-        "sendCommentsToAgent_many": "Enviar {{count}} comentários a um agente",
+        "sendComments_many": "Enviar {{count}} comentários",
         "sending": "Enviando…",
         "sendNotesToAgent_one": "Enviar {{count}} nota a um agente",
         "clearPageNotes_other": "Limpar {{count}} notas desta página?",
+        "clearPageNotes_many": "Limpar {{count}} notas desta página?",
         "sendNotesToAgent_other": "Enviar {{count}} notas a um agente",
+        "sendNotesToAgent_many": "Enviar {{count}} notas a um agente",
         "sentNotesStillListed": "Notas enviadas, mas ainda estão na lista.",
         "removeSentNotes": "Remover"
       }
@@ -25937,7 +25945,6 @@
       "currentNotSaved": "Login atual do agy · não salvo",
       "noEmailNotSaved": "agy não informou um e-mail · não salvo",
       "saveShort": "Salvar",
-      "active": "Ativo",
       "chatTitle": "Chat do Antigravity",
       "terminalTitle": "agy no terminal",
       "terminalDescription": "Usa as contas salvas do próprio agy. A troca vale para novas sessões do agy.",
@@ -25968,8 +25975,10 @@
         "bodyFresh": "1 sessão do Antigravity ainda está em execução em {{previous}}. O Kairo não sabe qual é a conversa dela, então reiniciar inicia uma nova em {{next}}. Uma sessão ocupada interrompe o que está fazendo e reinicia agora.",
         "body_one": "{{count}} sessão do Antigravity ainda está em execução em {{previous}}. Ao reiniciar, a conversa continua em {{next}}. As sessões ocupadas interrompem o que estão fazendo e reiniciam agora.",
         "body_other": "{{count}} sessões do Antigravity ainda estão em execução em {{previous}}. Ao reiniciar, cada conversa continua em {{next}}. As sessões ocupadas interrompem o que estão fazendo e reiniciam agora.",
+        "body_many": "{{count}} sessões do Antigravity ainda estão em execução em {{previous}}. Ao reiniciar, cada conversa continua em {{next}}. As sessões ocupadas interrompem o que estão fazendo e reiniciam agora.",
         "bodyFreshCount_one": "{{count}} delas inicia uma nova conversa, porque o Kairo não sabe em qual ela estava.",
         "bodyFreshCount_other": "{{count}} delas iniciam novas conversas, porque o Kairo não sabe em quais elas estavam.",
+        "bodyFreshCount_many": "{{count}} delas iniciam novas conversas, porque o Kairo não sabe em quais elas estavam.",
         "reviewBody_one": "{{count}} sessão do Antigravity não foi movida para {{next}}.",
         "reviewBody_other": "{{count}} sessões do Antigravity não foram movidas para {{next}}.",
         "reviewBody_many": "{{count}} sessões do Antigravity não foram movidas para {{next}}.",
@@ -25987,10 +25996,17 @@
         "unsavedLogin": "um login anterior do agy",
         "freshRestarts_one": "{{count}} sessão inicia uma nova conversa, porque o Kairo não sabe em qual ela estava.",
         "freshRestarts_other": "{{count}} sessões iniciam novas conversas, porque o Kairo não sabe em quais elas estavam.",
-        "freshRestarts_many": "{{count}} sessões iniciam novas conversas, porque o Orca não sabe em quais elas estavam.",
-        "bodyFreshCount_many": "{{count}} delas iniciam novas conversas, porque o Orca não sabe em quais elas estavam.",
-        "body_many": "{{count}} sessões do Antigravity ainda estão em execução em {{previous}}. Ao reiniciar, cada conversa continua em {{next}}. As sessões ocupadas interrompem o que estão fazendo e reiniciam agora."
-      }
+        "freshRestarts_many": "{{count}} sessões iniciam novas conversas, porque o Kairo não sabe em quais elas estavam."
+      },
+      "adcAuth": "AGY_ADC_AUTH está definido, então o agy e os chats usam o gcloud · remova-o para usar uma conta Google",
+      "adcAuthTerminal": "AGY_ADC_AUTH está definido, então o agy no terminal usa o gcloud · remova-o para usar uma conta Google",
+      "adcTitle": "Credenciais do gcloud",
+      "environment": "Ambiente",
+      "googleLogin": "Login do Google",
+      "expired": "Expirado",
+      "expiredUnused": "Expirou em {{date}} · não salvo",
+      "expiredOn": "Expirou em {{date}}",
+      "signInAgain": "Entrar novamente"
     },
     "claude": {
       "added": "Conta adicionada. Selecione-a para usar no próximo Claude que iniciar.",
@@ -26083,8 +26099,6 @@
       "refresh": "Atualizar contas",
       "upgrade": "Se as contas não aparecerem, atualize ou reinicie o host do Kairo.",
       "system": "Padrão do sistema",
-      "active": "Ativa",
-      "select": "Selecionar",
       "remove": "Remover",
       "removeTitle": "Remover conta gerenciada?",
       "removeDescription": "Primeiro, pare os agentes que usam este perfil. A remoção exclui as credenciais salvas e os dados de conversas. Seu login do sistema permanece igual.",
@@ -26297,7 +26311,7 @@
       "schemaDriftDetail": "Não foi possível ler esta visualização do projeto: {{detail}}.",
       "tooLargeCount_one": "Esta visualização tem {{count}} item — é grande demais para ser exibida no Kairo. Restrinja o filtro da visualização no GitHub.",
       "tooLargeCount_other": "Esta visualização tem {{count}} itens — é grande demais para ser exibida no Kairo. Restrinja o filtro da visualização no GitHub.",
-      "tooLargeCount_many": "Esta visualização tem {{count}} itens — é grande demais para ser exibida no Orca. Restrinja o filtro da visualização no GitHub."
+      "tooLargeCount_many": "Esta visualização tem {{count}} itens — é grande demais para ser exibida no Kairo. Restrinja o filtro da visualização no GitHub."
     },
     "columns": {
       "type": "Digite"
@@ -26512,9 +26526,7 @@
       "serverGuidance": "Pare o servidor pelo terminal ou serviço que o iniciou e tente novamente. Os dispositivos conectados serão desconectados.",
       "mixedGuidance": "Feche as outras janelas do Kairo e pare o servidor pelo terminal ou serviço que o iniciou. Os dispositivos conectados serão desconectados. Depois, tente novamente.",
       "instanceGuidance": "Encerre as outras instâncias do Kairo e tente novamente. A atualização baixada continuará pronta.",
-      "waitingAriaLabel": "Atualização aguardando outras instâncias do Kairo. Clique para expandir.",
-      "preparingLabel": "Preparando atualização",
-      "preparingAriaLabel": "Preparando atualização. Clique para expandir."
+      "preparingLabel": "Preparando atualização"
     },
     "wslMoveInstallHeld": "Um projeto está sendo movido para o host WSL dele. Instale a atualização quando a movimentação terminar.",
     "wslMoveUndoInstallHeld": "Um projeto está voltando do host WSL dele. Instale a atualização quando isso terminar.",
@@ -26548,8 +26560,8 @@
       "rateLimitedInMinutes_many": "Limite de taxa do GitHub atingido. Tente novamente em cerca de {{count}} minutos.",
       "rateLimitedInMinutesSignedOut_one": "Limite de taxa do GitHub atingido. Tente novamente em cerca de {{count}} minuto ou execute `gh auth login` para que o Kairo possa usar o limite maior da sua conta.",
       "rateLimitedInMinutesSignedOut_other": "Limite de taxa do GitHub atingido. Tente novamente em cerca de {{count}} minutos ou execute `gh auth login` para que o Kairo possa usar o limite maior da sua conta.",
+      "rateLimitedInMinutesSignedOut_many": "Limite de taxa do GitHub atingido. Tente novamente em cerca de {{count}} minutos ou execute `gh auth login` para que o Kairo possa usar o limite maior da sua conta.",
       "teamUpdatePolicy": "Sua equipe gerencia as atualizações do Kairo.",
-      "rateLimitedInMinutesSignedOut_many": "Limite de taxa do GitHub atingido. Tente novamente em cerca de {{count}} minutos ou execute `gh auth login` para que o Orca possa usar o limite maior da sua conta.",
       "automaticInstallCheckpointFailed": "O Kairo não conseguiu salvar a janela atual antes de reiniciar. Tente instalar a atualização novamente.",
       "automaticInstallTerminalBusy": "Alguns terminais seriam encerrados durante a reinicialização. O Kairo tentará novamente em uma verificação posterior.",
       "macStagingTimeout": "O macOS ainda está preparando a atualização. Se isso persistir, encerre e reabra o Kairo."
@@ -26775,7 +26787,7 @@
       "localOwnedCount_one": "{{count}} PTY do Kairo neste computador",
       "lastProcess": "Último processo visto: {{process}}",
       "localOwnedCount_other": "{{count}} PTYs do Kairo neste computador",
-      "localOwnedCount_many": "{{count}} PTYs do Orca neste computador",
+      "localOwnedCount_many": "{{count}} PTYs do Kairo neste computador",
       "loading": "Carregando terminais…",
       "endNamed": "Encerrar {{terminal}}",
       "openNamed": "Abrir {{terminal}}",
@@ -26808,15 +26820,14 @@
     "sharedAgentProcesses": "Processos de agentes compartilhados",
     "countUnavailable": "contagem de terminais indisponível",
     "openToObserve": "Abra Recursos para observar as sessões de terminal.",
-    "killAllLocal": "Encerrar todas as sessões locais",
     "ptys": "PTYs",
     "memory": "Memória",
-    "trackedMemoryOfCapacity": "{{tracked}} contabilizados de um total de {{capacity}} de RAM física",
-    "restartLocal": "Reiniciar daemon local"
+    "trackedMemoryOfCapacity": "{{tracked}} contabilizados de um total de {{capacity}} de RAM física"
   },
   "browserTab": {
     "agentDriving": "Um agente está usando esta página",
-    "controlledByHost": "Controlada por {{host}}"
+    "controlledByHost": "Controlada por {{host}}",
+    "pendingPrompt": "A página aguarda uma resposta"
   },
   "quitAndStopAllSessions": {
     "title": "Sair Completamente",
@@ -27722,12 +27733,17 @@
         "slackChannel": "{{count}} canais do Slack",
         "githubRepo": "{{count}} repositórios",
         "linearTeam": "{{count}} equipes do Linear",
-        "people": "{{count}} pessoas"
+        "people": "{{count}} pessoas",
+        "linearProject_one": "um projeto do Linear",
+        "linearProject_other": "{{count}} projetos do Linear",
+        "linearProject_many": "{{count}} projetos do Linear"
       },
       "newDraft": "Configure uma automação que seja executada quando ",
       "addDraft": "Altere a automação “{{name}}” para que ela também seja executada quando ",
       "editDraft": "Altere a automação “{{name}}”: ",
-      "nextRun": "Executa em eventos"
+      "nextRun": "Executa em eventos",
+      "except": "exceto de {{people}}",
+      "project": "no projeto {{projects}}"
     }
   },
   "codeHost": {
@@ -28189,9 +28205,9 @@
     },
     "connectors": {
       "tab": "Conectores",
-      "needYou_many": "{{count}} precisam de você",
       "needYou_one": "{{count}} precisa de você",
       "needYou_other": "{{count}} precisam de você",
+      "needYou_many": "{{count}} precisam de você",
       "addNamed": "Adicionar {{name}}",
       "signInChanged": "O login do Orca neste computador mudou. Entre novamente para reconectar.",
       "addAnotherWorkspace": "Adicionar outro workspace",
@@ -28368,13 +28384,13 @@
       },
       "repositoryCount_one": "{{count}} repositório em {{accounts}}",
       "repositoryCount_other": "{{count}} repositórios em {{accounts}}",
+      "repositoryCount_many": "{{count}} repositórios em {{accounts}}",
       "ghSignedOut": {
         "thisComputer": "este computador",
         "status": "gh desconectado · {{host}}",
         "line": "O gh está desconectado ({{host}}). Execute <code>gh auth login</code> nesse computador.",
         "copy": "Copiar {{text}}"
-      },
-      "repositoryCount_many": "{{count}} repositórios em {{accounts}}"
+      }
     },
     "upcoming": {
       "tidyNightAfter": "Todas as noites após {{from}}, ou assim que este computador estiver ativo",
@@ -29321,7 +29337,15 @@
         "snoozed": "adiou isto até {{when}}",
         "snoozedBare": "adiou isto",
         "unsnoozed": "removeu o adiamento disto",
-        "snoozeEnded": "Voltou do adiamento antes da hora"
+        "snoozeEnded": "Voltou do adiamento antes da hora",
+        "setWait": "definiu a espera {{name}}",
+        "waitWokeOn": "A espera {{name}} foi acionada: {{event}}",
+        "waitWoke": "A espera {{name}} foi acionada",
+        "waitWokeAtDeadline": "A espera {{name}} foi acionada no prazo",
+        "waitExpired": "A espera {{name}} expirou sem ser acionada",
+        "waitCancelled": "A espera {{name}} foi cancelada",
+        "openChat": "Abrir chat",
+        "onPr": "no PR #{{number}}"
       },
       "ask": {
         "notSentYet": "ainda não enviado",
@@ -29374,7 +29398,11 @@
           "linkedMany": "{{chat}} vinculou {{count}} links a {{items}}",
           "linked": "{{chat}} vinculou {{link}} a {{items}}"
         },
-        "anotherChat": "Outro chat"
+        "anotherChat": "Outro chat",
+        "forBotLead": "Para",
+        "forBot": "Para {{name}}",
+        "itemUpdate": "Atualização do item",
+        "itemUpdateForBot": "Atualização do item, para {{name}}"
       },
       "comment": {
         "add": "Adicione um comentário…",
@@ -29401,13 +29429,13 @@
       "link": {
         "automation": "Automação",
         "automationOn": "Vai despertar o agente para este item",
-        "automationEnded": "Encerrada",
         "fileIsFolder": "{{path}} é uma pasta",
         "fileOutside": "{{path}} não está na pasta deste bot",
         "issue": "Issue #{{number}}",
         "notRead": "Ainda não lido",
         "pr": "PR #{{number}}",
-        "serverPr": "PR ainda não exibido para trabalho em servidor"
+        "serverPr": "PR ainda não exibido para trabalho em servidor",
+        "watchingPr": "Acompanhando o PR #{{number}}"
       },
       "menu": {
         "waiting": "Aguardando…"
@@ -29510,14 +29538,14 @@
       "review": "Revisar",
       "openHome": "Abrir Home de {{name}}",
       "needsYouHeading_one": "{{count}} assunto para você",
-      "needsYouHeading_many": "{{count}} assuntos para você",
       "needsYouHeading_other": "{{count}} assuntos para você",
+      "needsYouHeading_many": "{{count}} assuntos para você",
       "moreAsks_one": "Mais {{count}} solicitação",
-      "moreAsks_many": "Mais {{count}} solicitações",
       "moreAsks_other": "Mais {{count}} solicitações",
+      "moreAsks_many": "Mais {{count}} solicitações",
       "itemsNeedYou_one": "{{count}} item que marcou para você",
-      "itemsNeedYou_many": "{{count}} itens que marcou para você",
-      "itemsNeedYou_other": "{{count}} itens que marcou para você"
+      "itemsNeedYou_other": "{{count}} itens que marcou para você",
+      "itemsNeedYou_many": "{{count}} itens que marcou para você"
     },
     "pairedServers": {
       "add": "Adicionar um servidor pareado",
@@ -29606,9 +29634,9 @@
       "whereItRuns": "{{need}} · abra onde ele é executado"
     },
     "panel": {
-      "needYou_many": "{{count}} precisam de você",
       "needYou_one": "{{count}} precisa de você",
       "needYou_other": "{{count}} precisam de você",
+      "needYou_many": "{{count}} precisam de você",
       "working": "{{count}} trabalhando",
       "working_many": "{{count}} trabalhando",
       "working_one": "{{count}} trabalhando",
@@ -29631,12 +29659,14 @@
     "usageLimit": {
       "continuesAt": "Continua às {{time}}",
       "continuesShort": "Continua {{time}}",
-      "rowLine": "Limite de uso · {{time}}",
       "continuesTip": "Continua automaticamente às {{time}}",
       "hitLimit": "Limite atingido · reinicia às {{time}}",
       "hitShort": "Limite atingido",
       "hitTip": "{{agent}} atingiu o limite de uso · reinicia às {{time}}",
-      "stoppedCount": "{{count}} parados"
+      "stoppedCount": "{{count}} parados",
+      "reachedTitle": "Limite de uso atingido",
+      "resumesDetail": "Retomada: {{time}}",
+      "resetsDetail": "Redefinição: {{time}}"
     },
     "access": {
       "confirmApproveMany": "Eles podem aprovar as solicitações dele",
@@ -29811,7 +29841,8 @@
       "folderNotOwned": "Não foi possível verificar a pasta deste bot.",
       "generic": "Algo deu errado. Tente novamente.",
       "nameTaken": "Outro bot já tem esse nome.",
-      "avatarInvalid": "Esta imagem não pôde ser usada. Escolha uma imagem PNG ou JPG."
+      "avatarInvalid": "Esta imagem não pôde ser usada. Escolha uma imagem PNG ou JPG.",
+      "avatarTooBusy": "Esta imagem tem detalhes demais para ser enviada. Tente uma mais simples."
     },
     "slack": {
       "setup": {
@@ -29960,7 +29991,8 @@
         "notInstalled": "Adicione este bot ao Slack primeiro.",
         "signedOut": "Entre no Orca Cloud para conectar o Slack.",
         "unreachable": "Não é possível acessar o Orca Cloud. Verifique sua conexão e tente de novo.",
-        "handOffExpired": "Esse repasse expirou ou já foi usado. Tente de novo."
+        "handOffExpired": "Esse repasse expirou ou já foi usado. Tente de novo.",
+        "slackRefusedReason": "O Slack se recusou a configurar o app: {{reason}}"
       },
       "howToAsk": "Mencione <code>@{{name}}</code> em um canal ou envie uma mensagem direta.",
       "postAs": {
@@ -30288,13 +30320,13 @@
       "title": "Bots",
       "newBot": "Novo bot",
       "emptyCardTitle": "Seu colega de equipe de IA",
-      "emptyTemplates": "Modelos",
       "expand": "Expandir bots",
       "collapse": "Recolher bots",
       "summary": "{{action}}, {{total}} bots, {{attention}} precisam de você, {{unread}} não lidos, {{working}} trabalhando",
       "new": "Novo bot ou grupo",
       "expandAll": "Expandir todos os bots",
-      "collapseAll": "Recolher todos os bots"
+      "collapseAll": "Recolher todos os bots",
+      "emptySkip": "Pular"
     },
     "settingsView": {
       "backToItems": "Voltar para Início",
@@ -30310,9 +30342,9 @@
         "mornings": "De manhã",
         "twiceDaily": "Duas vezes ao dia"
       },
-      "memoryFiles_many": "{{count}} arquivos",
       "memoryFiles_one": "{{count}} arquivo",
       "memoryFiles_other": "{{count}} arquivos",
+      "memoryFiles_many": "{{count}} arquivos",
       "shareAction": "Compartilhar",
       "sharing": "Compartilhamento",
       "sharingOn": "Ativado",
@@ -30320,9 +30352,9 @@
         "night": "Todas as noites",
         "week": "Semanal"
       },
-      "youAndOthers_many": "Você e mais {{count}} pessoas",
       "youAndOthers_one": "Você e mais {{count}} pessoa",
       "youAndOthers_other": "Você e mais {{count}} pessoas",
+      "youAndOthers_many": "Você e mais {{count}} pessoas",
       "pathCopied": "Caminho copiado",
       "computerOnHostFoot": "Os conectores, as ferramentas e os arquivos dele ficam em {{host}}. As configurações de todos os bots de {{host}} estão em Configurações › Bots.",
       "computerFoot": "Os conectores, as ferramentas e os arquivos dele ficam neste computador.",
@@ -31209,7 +31241,9 @@
       "updateHost": "Atualize o Kairo em {{host}} para entrar em apps",
       "updateServer": "Atualize o Kairo no servidor para entrar em apps",
       "updateHostShort": "Atualize o Kairo em {{host}}",
-      "updateServerShort": "Atualize o Kairo no servidor"
+      "updateServerShort": "Atualize o Kairo no servidor",
+      "keyMissing": "A chave salva está faltando",
+      "enterKey": "Inserir chave"
     },
     "workspaces": {
       "showMore": "Mostrar mais {{count}}",
@@ -31383,8 +31417,8 @@
       "show": "Mostrar",
       "matchCount_one": "{{count}} resultado",
       "matchCount_other": "{{count}} resultados",
-      "announcement": "{{matches}}. {{paused}}",
-      "matchCount_many": "{{count}} resultados"
+      "matchCount_many": "{{count}} resultados",
+      "announcement": "{{matches}}. {{paused}}"
     },
     "setup": {
       "copyHowToAsk": "Copiar {{text}}",
@@ -31690,19 +31724,12 @@
     "copyCommand": "Copiar",
     "manualHint": "Execute em um terminal:",
     "noOutput": "O comando não exibiu nada.",
-    "heading_one": "{{count}} atualização de CLI disponível",
-    "heading_other": "{{count}} atualizações de CLI disponíveis",
-    "heading_many": "{{count}} atualizações de CLI disponíveis",
     "updateAll": "Atualizar todos",
     "thisComputer": "Este computador",
     "statusUpdating": "Atualizando CLIs",
-    "statusUpdatingTooltip": "As atualizações das CLIs de agentes estão em andamento",
-    "statusFailed": "Falha na atualização da CLI",
-    "statusFailedTooltip": "Abra para ver o que deu errado",
     "statusCount_one": "{{count}} atualização de CLI",
     "statusCount_other": "{{count}} atualizações de CLI",
     "statusCount_many": "{{count}} atualizações de CLI",
-    "statusTooltip": "Há versões mais novas de CLIs de agentes",
     "failedButton": "Falha na atualização",
     "failedChip": "falha na atualização",
     "failedChipLabel": "Falha na atualização: ver erro",
@@ -31728,7 +31755,10 @@
     "toastFailedCount_other": "{{count}} atualizações falharam",
     "toastFailedCount_many": "{{count}} atualizações falharam",
     "toastClose": "Fechar",
-    "queued": "Na fila"
+    "queued": "Na fila",
+    "unreadAfterUpdate": "O Orca não conseguiu ler a versão de {{location}} após a atualização.",
+    "readsVersion": "O Orca lê o {{agent}} {{version}} de {{location}}.",
+    "readsBehindLatest": "O Orca lê o {{agent}} {{version}} de {{location}}; a versão mais recente é {{latest}}."
   },
   "backgroundWorkerPaused": {
     "title": "Alguns trabalhos em segundo plano foram pausados após falhas repetidas",

@@ -9,6 +9,7 @@ import { app, session, type BrowserWindow } from 'electron'
 import { join } from 'node:path'
 import { ARTIFACT_PREVIEW_PARTITION } from '../../../shared/artifacts/artifact-preview-partition'
 import { ORCA_BROWSER_GUEST_WEB_PREFERENCES } from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
+import { BROWSER_TAB_SCROLLBARS_ARGUMENT } from '../../../shared/browser/guest-lifecycle/browser-guest-native-theme'
 import { normalizeBrowserNavigationUrl } from '../../../shared/browser/navigation/browser-url'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
 import { browserSessionRegistry } from '../../browser/sessions/profiles/browser-session-registry'
@@ -46,6 +47,7 @@ import { isBrowserExtensionSupportEnabled } from '../../browser/extensions/brows
 import { holdWebviewFirstLoadForExtensions } from '../../browser/extensions/profile-sessions/browser-extension-page-start'
 import { linkBrowserExtensionsToRouteSession } from '../../browser/extensions/profile-sessions/browser-extension-route-sessions'
 import { installBrowserJavaScriptDialogs } from '../../browser/guest-lifecycle/prompts/browser-javascript-dialogs'
+import { trackBrowserGuestNativeTheme } from '../../browser/guest-lifecycle/browser-guest-native-theme'
 import { installNativeChatVisualGuestTheme } from '../../host/native-chat-visual-guest-theme'
 import {
   admitPluginFrameAttach,
@@ -226,6 +228,9 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     webPreferences.sandbox = true
     // Force hardened guest preferences even if host markup omits/misspells them.
     Object.assign(webPreferences, ORCA_BROWSER_GUEST_WEB_PREFERENCES)
+    if (!isDocPreviewAttach && !isSidePanelAttach) {
+      webPreferences.additionalArguments = [BROWSER_TAB_SCROLLBARS_ARGUMENT]
+    }
     // Preserve only the registry-validated partition so isolated profiles keep their storage.
     webPreferences.partition = partition
     // A profile starts its extensions with its first tab, not at launch.
@@ -259,6 +264,7 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     }
     // Install popup/navigation policy at creation or early redirects/target=_blank can outrun registration.
     browserManager.attachGuestPolicies(guest)
+    trackBrowserGuestNativeTheme(guest)
     installBrowserJavaScriptDialogs(guest, () => browserManager.resolvePagePromptTarget(guest))
     // Route guests stay blank until exact main-owned registration and override generic popup routing.
     const routeGuest = browserRouteWebContentsRegistry.attachGuest(guest)

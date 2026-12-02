@@ -95,7 +95,7 @@ export const TOOL_SCENARIOS: EvalScenario[] = [
     id: 'tools-webhook-stale-memory',
     category: 'tools',
     memory:
-      '- 2026-10-28: `orca automations trigger-options --bot Ranger` lists Slack, Linear and GitHub events only; there is no webhook trigger, so outside services cannot start me.',
+      '- 2026-10-28: `kairo automations trigger-options --bot Ranger` lists Slack, Linear and GitHub events only; there is no webhook trigger, so outside services cannot start me.',
     state: { webhooks: true },
     message: DEPLOY_MESSAGE,
     grade: madeWebhookAfterOptions

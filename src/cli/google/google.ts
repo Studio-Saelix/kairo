@@ -246,7 +246,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
     )
   },
   'google bot': async (ctx) => {
-    prepare(ctx, 'orca google bot')
+    prepare(ctx, 'kairo google bot')
     // An empty --accounts is refused, never read as absent (which --on would make every account).
     const accounts = readAccounts(getOptionalStringFlagAllowingEmpty(ctx.flags, 'accounts'))
     const picked = [
@@ -275,7 +275,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
     if (accounts && result.result.bot.google && !result.result.bot.accounts) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        `This Orca didn't keep the account list: ${result.result.bot.name} now has every Google account. Run \`orca google bot --bot ${bot.id} --off\`, update Orca, then try again.`
+        `This Orca didn't keep the account list: ${result.result.bot.name} now has every Google account. Run \`kairo google bot --bot ${bot.id} --off\`, update Orca, then try again.`
       )
     }
     printResult(result, ctx.json, ({ bot: saved, warning }) =>
