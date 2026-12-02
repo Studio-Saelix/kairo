@@ -10,7 +10,12 @@ CREATE TABLE skill_packages (
   -- Client-generated (it is part of archive identity), so never a uuid default.
   id text PRIMARY KEY CHECK (id ~ '^[A-Za-z0-9_-]{1,128}$'),
   account_id uuid NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
-  name text NOT NULL CHECK (name ~ '^[a-z0-9][a-z0-9-]{0,63}$'),
+  -- The archive's bundle-name grammar: the server must accept every name the installer accepts.
+  name text NOT NULL CHECK (
+    name ~ '^[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$'
+    AND position('--' in name) = 0
+    AND position('..' in name) = 0
+  ),
   description text NOT NULL DEFAULT '' CHECK (char_length(description) <= 4096),
   created_at timestamptz NOT NULL DEFAULT now(),
   deleted_at timestamptz
@@ -80,6 +85,32 @@ CREATE INDEX skill_package_uploads_account_idx
 CREATE INDEX skill_package_uploads_expiry_idx
   ON skill_package_uploads (expires_at)
   WHERE state = 'pending';
+
+-- One state machine: a row leaves `pending` exactly once, for finalized, failed or expired, and
+-- never leaves a terminal state. Receipt is the only in-place update a pending row accepts.
+CREATE FUNCTION skill_package_uploads_transition() RETURNS trigger
+LANGUAGE plpgsql AS $transition$
+BEGIN
+  IF OLD.state <> 'pending' AND NEW.state <> OLD.state THEN
+    RAISE EXCEPTION 'skill upload % is already %', OLD.id, OLD.state
+      USING ERRCODE = 'restrict_violation';
+  END IF;
+  IF NEW.state <> 'pending' AND NEW.state NOT IN ('finalized', 'failed', 'expired') THEN
+    RAISE EXCEPTION 'skill upload % has no state %', OLD.id, NEW.state
+      USING ERRCODE = 'restrict_violation';
+  END IF;
+  IF NEW.received_at IS NOT NULL AND OLD.received_at IS NOT NULL
+     AND NEW.received_at IS DISTINCT FROM OLD.received_at THEN
+    RAISE EXCEPTION 'skill upload % was already received', OLD.id
+      USING ERRCODE = 'restrict_violation';
+  END IF;
+  RETURN NEW;
+END
+$transition$;
+
+CREATE TRIGGER skill_package_uploads_transition
+  BEFORE UPDATE ON skill_package_uploads
+  FOR EACH ROW EXECUTE FUNCTION skill_package_uploads_transition();
 
 CREATE TABLE skill_shares (
   -- 192 random bits, base64url: the id is the whole capability.

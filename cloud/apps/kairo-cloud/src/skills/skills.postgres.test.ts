@@ -35,6 +35,14 @@ const ISSUER = 'http://127.0.0.1:8080'
 const silent = createLogger('error', () => {})
 const PASSWORD = 'x'
 
+function deferred(): { promise: Promise<void>; resolve: () => void } {
+  let resolve!: () => void
+  const promise = new Promise<void>((done) => {
+    resolve = done
+  })
+  return { promise, resolve }
+}
+
 function p256Material(): string {
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
   return privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64')
@@ -114,8 +122,8 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     return access.token
   }
 
-  const mint = (token: string, archive: Buffer, key = randomBytes(12).toString('hex')) =>
-    api('/v1/skill-packages/uploads', {
+  const mintWith = (target: ReturnType<typeof createApp>, token: string, archive: Buffer, key = randomBytes(12).toString('hex')) =>
+    call(target, '/v1/skill-packages/uploads', {
       method: 'POST',
       headers: { ...auth(token), 'content-type': 'application/json', 'idempotency-key': key },
       body: JSON.stringify({
@@ -124,38 +132,53 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
       })
     })
 
-  const uploadToPolicy = async (policy: { url: string; fields: Record<string, string> }, archive: Buffer) => {
+  const mint = (token: string, archive: Buffer, key?: string) => mintWith(app, token, archive, key)
+
+  const uploadWith = async (
+    target: ReturnType<typeof createApp>,
+    policy: { url: string; fields: Record<string, string> },
+    archive: Buffer
+  ) => {
     const { body, contentType } = policyMultipart(policy.fields, archive)
-    return api(policy.url, {
+    return call(target, policy.url, {
       method: 'POST',
       headers: { 'content-type': contentType, 'content-length': String(body.length) },
       body
     })
   }
 
-  const finalize = (
+  const uploadToPolicy = (policy: { url: string; fields: Record<string, string> }, archive: Buffer) =>
+    uploadWith(app, policy, archive)
+
+  const finalizeWith = (
+    target: ReturnType<typeof createApp>,
     token: string,
     uploadId: string,
     releaseNotes = '',
     key: string = uploadId
   ) =>
-    api(`/v1/skill-packages/uploads/${uploadId}/finalize`, {
+    call(target, `/v1/skill-packages/uploads/${uploadId}/finalize`, {
       method: 'POST',
       headers: { ...auth(token), 'content-type': 'application/json', 'idempotency-key': key },
       body: JSON.stringify({ releaseNotes })
     })
 
-  const publish = async (
+  const finalize = (token: string, uploadId: string, releaseNotes = '', key?: string) =>
+    finalizeWith(app, token, uploadId, releaseNotes, key)
+
+  const publishWith = async (
+    target: ReturnType<typeof createApp>,
     token: string,
     archive: Buffer,
-    options: { releaseNotes?: string; idempotencyKey?: string } = {}
+    options: { releaseNotes?: string; idempotencyKey?: string; key?: string } = {}
   ) => {
-    const minted = await mint(token, archive)
+    const minted = await mintWith(target, token, archive, options.key)
     expect(minted.status).toBe(201)
     const mintedBody = (await minted.json()) as Json
-    const uploaded = await uploadToPolicy(mintedBody.upload.policy, archive)
+    const uploaded = await uploadWith(target, mintedBody.upload.policy, archive)
     expect(uploaded.status).toBe(200)
-    const finalized = await finalize(
+    const finalized = await finalizeWith(
+      target,
       token,
       mintedBody.upload.id as string,
       options.releaseNotes ?? 'first',
@@ -163,6 +186,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     )
     return { uploadId: mintedBody.upload.id as string, response: finalized }
   }
+
+  const publish = (token: string, archive: Buffer, options: Parameters<typeof publishWith>[3] = {}) =>
+    publishWith(app, token, archive, options)
 
   const archiveFor = (name: string, packageId = randomUUID(), versionId = randomUUID()) =>
     bundleArchive({
@@ -175,20 +201,69 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
           id: 'skill-1',
           name: 'demo',
           description: 'demo',
-          files: skillFiles([{ path: 'README.md', bytes: Buffer.from(`# ${name}\n`, 'utf8') }])
+          files: skillFiles('demo', [{ path: 'README.md', bytes: Buffer.from(`# ${name}\n`, 'utf8') }])
         }
       ]
     })
 
-  const createShare = (token: string, packageId: string, key = randomBytes(12).toString('hex')) =>
+  const createShare = (
+    token: string,
+    packageId: string,
+    options: { key?: string; body?: Json } = {}
+  ) =>
     api(`/v1/skill-packages/${packageId}/shares`, {
       method: 'POST',
-      headers: { ...auth(token), 'content-type': 'application/json', 'idempotency-key': key },
-      body: JSON.stringify({})
+      headers: {
+        ...auth(token),
+        'content-type': 'application/json',
+        'idempotency-key': options.key ?? randomBytes(12).toString('hex')
+      },
+      body: JSON.stringify(options.body ?? {})
     })
 
   const shareVersion = async (shareId: string) =>
     api(`/v1/skill-shares/${shareId}`, { headers: {} })
+
+  const multipartBody = (
+    boundary: string,
+    fields: readonly { name: string; value: string }[],
+    files: readonly Buffer[],
+    trailingField?: { name: string; value: string }
+  ): { body: Buffer; contentType: string } => {
+    const chunks: Buffer[] = []
+    for (const field of fields) {
+      chunks.push(
+        Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="${field.name}"\r\n\r\n${field.value}\r\n`,
+          'utf8'
+        )
+      )
+    }
+    for (const file of files) {
+      chunks.push(
+        Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="package.tar.gz"\r\n` +
+            `Content-Type: application/vnd.orca.skill+tar+gzip\r\n\r\n`,
+          'utf8'
+        )
+      )
+      chunks.push(file)
+      chunks.push(Buffer.from('\r\n'))
+    }
+    if (trailingField !== undefined) {
+      chunks.push(
+        Buffer.from(
+          `--${boundary}\r\nContent-Disposition: form-data; name="${trailingField.name}"\r\n\r\n${trailingField.value}\r\n`,
+          'utf8'
+        )
+      )
+    }
+    chunks.push(Buffer.from(`--${boundary}--\r\n`))
+    return {
+      body: Buffer.concat(chunks),
+      contentType: `multipart/form-data; boundary=${boundary}`
+    }
+  }
 
   const shareGrant = (shareId: string, body: Json = {}) =>
     api(`/v1/skill-shares/${shareId}/download-grants`, {
@@ -323,7 +398,7 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
   })
 
   it('publishes the legacy manifest.json + skill/ layout too', async () => {
-    const files = skillFiles([{ path: 'README.md', bytes: Buffer.from('# legacy\n', 'utf8') }])
+    const files = skillFiles('legacy-skill', [{ path: 'README.md', bytes: Buffer.from('# legacy\n', 'utf8') }])
     const archive = skillArchive({
       packageId: 'legacy-package',
       versionId: 'legacy-version',
@@ -487,7 +562,6 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     const version = ((await published.response.json()) as Json).version as Json
     const share = ((await (await createShare(tokenA, version.packageId as string)).json()) as Json).share as Json
 
-    clock += 30_000
     const granted = (await (await shareGrant(share.id)).json()) as Json
     const grantPath = new URL(granted.grant.url as string).pathname
     const storageKey = (
@@ -513,12 +587,13 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     expect(stillThere.status).toBe(200)
     expect(Buffer.from(await stillThere.arrayBuffer()).equals(archive)).toBe(true)
 
-    // A sweep inside the grant lifetime keeps the bytes.
-    await sweepSkillStorage(db, blobs, clock + 60_000)
+    // Retention is bounded by the grant's own expiry, not by a fixed delay: one second before it
+    // the blob stays, one second after it the unreferenced blob goes.
+    const grantExpiry = Date.parse(granted.grant.expiresAt as string)
+    await sweepSkillStorage(db, blobs, grantExpiry - 1_000)
     expect((await api(grantPath, {})).status).toBe(200)
 
-    // Past the grant lifetime the blob is unreferenced and the same URL is a coded 404.
-    clock += 6 * 60_000
+    clock = grantExpiry + 1_000
     const swept = await sweepSkillStorage(db, blobs, clock)
     expect(swept.blobs).toBeGreaterThanOrEqual(1)
     const gone = await api(grantPath, {})
@@ -608,7 +683,8 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     expect(replay.status).toBe(201)
     const replayBody = (await replay.json()) as Json
     expect(replayBody.upload.id).toBe(firstBody.upload.id)
-    expect(replayBody.upload.policy.url).not.toBe(firstBody.upload.policy.url)
+    // The stored policy is replayed verbatim: same URL, same expiry, no revival.
+    expect(replayBody.upload.policy).toEqual(firstBody.upload.policy)
     expect((await uploadToPolicy(replayBody.upload.policy, archive)).status).toBe(200)
 
     const conflict = await mint(tokenA, archiveFor('other-skill'), key)
@@ -630,8 +706,8 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     expect(await changed.json()).toEqual({ code: 'idempotency_conflict' })
 
     const shareKey = 'share-key-1'
-    const one = (await (await createShare(tokenA, version.packageId as string, shareKey)).json()) as Json
-    const two = (await (await createShare(tokenA, version.packageId as string, shareKey)).json()) as Json
+    const one = (await (await createShare(tokenA, version.packageId as string, { key: shareKey })).json()) as Json
+    const two = (await (await createShare(tokenA, version.packageId as string, { key: shareKey })).json()) as Json
     expect(two.share.id).toBe(one.share.id)
   })
 
@@ -729,7 +805,7 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
       packageId: 'hostile-package',
       versionId: 'hostile-version',
       name: 'hostile',
-      files: [{ path: 'SKILL.md', bytes: Buffer.from('# demo\n') }],
+      files: [{ path: 'SKILL.md', bytes: Buffer.from('---\nname: hostile\n---\n') }],
       mutate: (tar) => Buffer.concat([tar, Buffer.alloc(90 * 1024 * 1024)])
     })
     const noSkillMarkdown = skillArchive({
@@ -759,6 +835,10 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     // Nothing escaped the storage root, and no hostile file name exists in it.
     const shallow = await readdir(root)
     expect(shallow.sort()).toEqual(['blobs', 'quarantine'])
+    // The quarantine copies of the refused uploads stay until cleanup, and cleanup is the only
+    // thing that removes them.
+    expect(await readdir(join(root, 'quarantine'))).toHaveLength(cases.length)
+    await sweepSkillStorage(db, blobs, clock + 2 * 60 * 60_000)
     await expect(readdir(join(root, 'quarantine'))).resolves.toEqual([])
     const outside = await readdir(join(root, '..'))
     expect(outside).not.toContain('escape')
@@ -790,6 +870,10 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
       state: 'failed',
       failure_code: 'skill_package_archive_invalid'
     })
+    // A refused upload keeps its quarantine file until the cleanup sweep, so a failed request can
+    // never delete a file another request owns.
+    expect(await readdir(join(root, 'quarantine'))).toHaveLength(1)
+    await sweepSkillStorage(db, blobs, clock + 2 * 60 * 60_000)
     await expect(readdir(join(root, 'quarantine'))).resolves.toEqual([])
   })
 
@@ -870,8 +954,8 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
       versionId: randomUUID(),
       bundleName: 'two-skills',
       skills: [
-        { id: 'one', name: 'alpha', files: skillFiles() },
-        { id: 'two', name: 'beta', files: skillFiles() }
+        { id: 'one', name: 'alpha', files: skillFiles('alpha') },
+        { id: 'two', name: 'beta', files: skillFiles('beta') }
       ]
     })
     const published = await publish(tokenA, archive)
@@ -894,14 +978,15 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     const minted = (await (await mint(tokenA, archive)).json()) as Json
     expect((await uploadToPolicy(minted.upload.policy, archive)).status).toBe(200)
 
+    // A second post of the same policy is a verified replay of the same bytes: it is accepted
+    // without rewriting or removing the stored quarantine, so a lost upload response retries.
     const second = await uploadToPolicy(minted.upload.policy, archive)
-    expect(second.status).toBe(409)
-    expect(((await second.json()) as Json).code).toBe('skill_upload_already_received')
+    expect(second.status).toBe(200)
 
     expect((await finalize(tokenA, minted.upload.id as string, '')).status).toBe(201)
-    const afterFinalize = await uploadToPolicy(minted.upload.policy, archive)
-    expect(afterFinalize.status).toBe(409)
-    expect(((await afterFinalize.json()) as Json).code).toBe('skill_upload_not_pending')
+    // After finalize the same policy post is still a verified replay, so a client that lost the
+    // finalize response can reach finalize again.
+    expect((await uploadToPolicy(minted.upload.policy, archive)).status).toBe(200)
 
     const other = (await (await mint(tokenA, archiveFor('malformed-skill'))).json()) as Json
     const malformed = await api(other.upload.policy.url as string, {
@@ -932,5 +1017,509 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
       minted.upload.id
     ])
     expect(row.rows[0]?.state).toBe('expired')
+  })
+
+  it('re-checks quota on a mint replay and replays the stored policy verbatim', async () => {
+    const archive = archiveFor('replay-quota')
+    const key = 'replay-quota-key'
+    const first = (await (await mint(tokenA, archive, key)).json()) as Json
+    clock += 60_000
+    const replay = await mint(tokenA, archive, key)
+    expect(replay.status).toBe(201)
+    const replayBody = (await replay.json()) as Json
+    expect(replayBody.upload.id).toBe(first.upload.id)
+    expect(replayBody.upload.policy).toEqual(first.upload.policy)
+
+    // A replay cannot revive a reservation the account no longer has room for.
+    const strict = buildApp({ quota: { maxPackagesPerAccount: 100, maxBytesPerAccount: 1 } })
+    const refused = await mintWith(strict, tokenA, archive, key)
+    expect(refused.status).toBe(413)
+    expect(await refused.json()).toEqual({ code: 'skill_package_storage_quota_exceeded' })
+  })
+
+  it('accepts a full publish retry after a lost upload or finalize response', async () => {
+    const archive = archiveFor('retry-skill')
+    const mintKey = 'retry-mint-key'
+    const first = await publish(tokenA, archive, {
+      key: mintKey,
+      idempotencyKey: 'retry-finalize-key'
+    })
+    expect(first.response.status).toBe(201)
+    const version = ((await first.response.json()) as Json).version as Json
+
+    // The desktop retries the whole flow: the mint replays the stored policy, the policy post is a
+    // verified replay, and finalize replays the original version.
+    const replayMint = (await (await mint(tokenA, archive, mintKey)).json()) as Json
+    expect(replayMint.upload.policy).toEqual(
+      ((await (await mint(tokenA, archive, mintKey)).json()) as Json).upload.policy
+    )
+    expect((await uploadToPolicy(replayMint.upload.policy, archive)).status).toBe(200)
+    const replayFinalize = await finalize(
+      tokenA,
+      replayMint.upload.id as string,
+      'first',
+      'retry-finalize-key'
+    )
+    expect(replayFinalize.status).toBe(201)
+    expect(((await replayFinalize.json()) as Json).version.versionId).toBe(version.versionId)
+    const count = await db.query('SELECT count(*)::int AS n FROM skill_package_versions')
+    expect(count.rows[0]?.n).toBe(1)
+  })
+
+  it('refuses a reused version id', async () => {
+    const packageId = randomUUID()
+    const versionId = randomUUID()
+    const published = await publish(tokenA, archiveFor('reused-version', packageId, versionId))
+    expect(published.response.status).toBe(201)
+    // Different bytes, same version id, same package.
+    const differentBytes = bundleArchive({
+      packageId,
+      versionId,
+      bundleName: 'reused-version',
+      description: 'different bytes',
+      skills: [
+        {
+          id: 'skill-1',
+          name: 'demo',
+          files: skillFiles('demo', [{ path: 'NOTES.md', bytes: Buffer.from('# notes\n') }])
+        }
+      ]
+    })
+    const reused = await publish(tokenA, differentBytes)
+    expect(reused.response.status).toBe(409)
+    expect(((await reused.response.json()) as Json).code).toBe('skill_package_version_conflict')
+
+    const otherPackage = randomUUID()
+    const crossPackage = await publish(tokenA, archiveFor('other-version', otherPackage, versionId))
+    expect(crossPackage.response.status).toBe(409)
+    expect(((await crossPackage.response.json()) as Json).code).toBe('skill_package_version_conflict')
+  })
+
+  it('resolves the current share target and refuses a stale version id', async () => {
+    const packageId = randomUUID()
+    const first = await publish(tokenA, archiveFor('target-skill', packageId))
+    const second = await publish(tokenA, archiveFor('target-skill', packageId))
+    const v1 = ((await first.response.json()) as Json).version.versionId as string
+    const v2 = ((await second.response.json()) as Json).version.versionId as string
+
+    const share = ((await (await createShare(tokenA, packageId)).json()) as Json).share as Json
+    const stale = await shareGrant(share.id, { versionId: v1 })
+    expect(stale.status).toBe(409)
+    expect(await stale.json()).toEqual({ code: 'skill_grant_target_moved' })
+    const current = await shareGrant(share.id, { versionId: v2 })
+    expect(current.status).toBe(201)
+    expect(((await current.json()) as Json).version.versionId).toBe(v2)
+    const unpinned = await shareGrant(share.id)
+    expect(((await unpinned.json()) as Json).version.versionId).toBe(v2)
+
+    const pinned = ((await (
+      await createShare(tokenA, packageId, { body: { pinnedVersionId: v1 } })
+    ).json()) as Json).share as Json
+    const third = await publish(tokenA, archiveFor('target-skill', packageId))
+    const v3 = ((await third.response.json()) as Json).version.versionId as string
+    const pinnedGrant = await shareGrant(pinned.id, { versionId: v1 })
+    expect(pinnedGrant.status).toBe(201)
+    expect(((await pinnedGrant.json()) as Json).version.versionId).toBe(v1)
+    const moved = await shareGrant(pinned.id, { versionId: v3 })
+    expect(moved.status).toBe(409)
+    expect(await moved.json()).toEqual({ code: 'skill_grant_target_moved' })
+    const pinnedDefault = await shareGrant(pinned.id)
+    expect(((await pinnedDefault.json()) as Json).version.versionId).toBe(v1)
+  })
+
+  it('answers 404 for an inaccessible share pin', async () => {
+    const packageId = randomUUID()
+    await publish(tokenA, archiveFor('pin-skill', packageId))
+    const missing = await createShare(tokenA, packageId, {
+      body: { pinnedVersionId: 'not-a-version' }
+    })
+    expect(missing.status).toBe(404)
+    expect(await missing.json()).toEqual({ code: 'skill_version_not_found' })
+
+    const otherPackage = randomUUID()
+    const other = await publish(tokenA, archiveFor('pin-other', otherPackage))
+    const otherVersion = ((await other.response.json()) as Json).version.versionId as string
+    const foreignPin = await createShare(tokenA, packageId, {
+      body: { pinnedVersionId: otherVersion }
+    })
+    expect(foreignPin.status).toBe(404)
+    expect(await foreignPin.json()).toEqual({ code: 'skill_version_not_found' })
+  })
+
+  it('codes an oversized mint, a bad digest and a non-uuid upload id', async () => {
+    const oversized = await api('/v1/skill-packages/uploads', {
+      method: 'POST',
+      headers: {
+        ...auth(tokenA),
+        'content-type': 'application/json',
+        'idempotency-key': 'oversized-mint'
+      },
+      body: JSON.stringify({
+        expectedArchiveSha256: 'a'.repeat(64),
+        expectedCompressedBytes: 40 * 1024 * 1024 + 1
+      })
+    })
+    expect(oversized.status).toBe(400)
+    expect(await oversized.json()).toEqual({ code: 'skill_package_compressed_size_limit' })
+
+    const badDigest = await api('/v1/skill-packages/uploads', {
+      method: 'POST',
+      headers: {
+        ...auth(tokenA),
+        'content-type': 'application/json',
+        'idempotency-key': 'bad-digest-mint'
+      },
+      body: JSON.stringify({ expectedArchiveSha256: 'not-a-digest', expectedCompressedBytes: 10 })
+    })
+    expect(badDigest.status).toBe(400)
+    expect(await badDigest.json()).toEqual({ code: 'invalid_request' })
+
+    // A wire id that cannot be a uuid must never reach the uuid column (and 500).
+    const notUuid = await api('/v1/skill-packages/uploads/not-a-uuid/finalize', {
+      method: 'POST',
+      headers: {
+        ...auth(tokenA),
+        'content-type': 'application/json',
+        'idempotency-key': 'not-a-uuid'
+      },
+      body: JSON.stringify({ releaseNotes: '' })
+    })
+    expect(notUuid.status).toBe(404)
+    expect(await notUuid.json()).toEqual({ code: 'skill_upload_not_found' })
+  })
+
+  it('accepts dotted bundle names and validates the optional install target', async () => {
+    const dotted = await publish(tokenA, archiveFor('my.dotted-skill'))
+    expect(dotted.response.status).toBe(201)
+    const found = await api('/v1/skill-packages/by-name/my.dotted-skill', {
+      headers: auth(tokenA)
+    })
+    expect(found.status).toBe(200)
+    const free = await api('/v1/skill-packages/by-name/other.dotted-name', {
+      headers: auth(tokenA)
+    })
+    expect(free.status).toBe(404)
+    expect(await free.json()).toEqual({ code: 'skill_package_name_free' })
+
+    const version = ((await dotted.response.json()) as Json).version as Json
+    const grantPath = `/v1/skill-packages/${version.packageId}/versions/${version.versionId}/download-grants`
+    const invalid = await api(grantPath, {
+      method: 'POST',
+      headers: { ...auth(tokenA), 'content-type': 'application/json' },
+      body: JSON.stringify({ installTarget: 'elsewhere' })
+    })
+    expect(invalid.status).toBe(400)
+    expect(await invalid.json()).toEqual({ code: 'invalid_request' })
+    const valid = await api(grantPath, {
+      method: 'POST',
+      headers: { ...auth(tokenA), 'content-type': 'application/json' },
+      body: JSON.stringify({ installTarget: 'remote' })
+    })
+    expect(valid.status).toBe(201)
+  })
+
+  it('requires the signed multipart fields exactly', async () => {
+    const archive = archiveFor('fields-skill')
+    const cases: { name: string; build: (policy: Json) => { body: Buffer; contentType: string } }[] = [
+      {
+        name: 'missing policy',
+        build: () => multipartBody('strict-boundary', [], [archive])
+      },
+      {
+        name: 'wrong policy',
+        build: () =>
+          multipartBody('strict-boundary', [{ name: 'policy', value: 'wrong' }], [archive])
+      },
+      {
+        name: 'field after the file',
+        build: (policy) =>
+          multipartBody(
+            'strict-boundary',
+            [{ name: 'policy', value: policy.fields.policy as string }],
+            [archive],
+            { name: 'extra', value: 'x' }
+          )
+      },
+      {
+        name: 'two file parts',
+        build: (policy) =>
+          multipartBody(
+            'strict-boundary',
+            [{ name: 'policy', value: policy.fields.policy as string }],
+            [archive, archive]
+          )
+      }
+    ]
+    for (const testCase of cases) {
+      const minted = (await (await mint(tokenA, archive)).json()) as Json
+      const { body, contentType } = testCase.build(minted.upload.policy as Json)
+      const response = await api(minted.upload.policy.url as string, {
+        method: 'POST',
+        headers: { 'content-type': contentType, 'content-length': String(body.length) },
+        body
+      })
+      expect(response.status, testCase.name).toBe(400)
+      expect(((await response.json()) as Json).code).toBe('invalid_request')
+    }
+  })
+
+  it('answers coded 404s for unmatched skill paths and serves the share landing page', async () => {
+    const unmatched = await Promise.all([
+      api('/v1/skill-packages/x/y', { headers: auth(tokenA) }),
+      api('/v1/skill-shares/x/y', {}),
+      api('/v1/skill-grants/x/y', {}),
+      api('/v1/skill-shares', { method: 'PATCH', headers: auth(tokenA) })
+    ])
+    expect(unmatched.map((response) => response.status)).toEqual([404, 404, 404, 404])
+    const bodies = (await Promise.all(unmatched.map((response) => response.json()))) as Json[]
+    expect(bodies[0]?.code).toBe('skill_package_not_found')
+    expect(bodies[1]?.code).toBe('skill_share_not_found')
+    expect(bodies[2]?.code).toBe('skill_grant_not_found')
+    expect(bodies[3]?.code).toBe('skill_share_not_found')
+
+    const landing = await api(`/skills/share/${randomBytes(24).toString('base64url')}`, {})
+    expect(landing.status).toBe(200)
+    expect(landing.headers.get('cache-control')).toBe('no-store')
+    expect(landing.headers.get('content-type')).toBe('text/html; charset=utf-8')
+    expect(await landing.text()).toContain('Open this link in Kairo')
+  })
+
+  it('orders versions by id when timestamps tie', async () => {
+    const packageId = randomUUID()
+    const published = await publish(tokenA, archiveFor('tied-order', packageId))
+    expect(published.response.status).toBe(201)
+    const digest = 'a'.repeat(64)
+    const storageKey = `blobs/aa/${digest}.tar.gz`
+    await db.query(
+      `INSERT INTO skill_package_versions
+         (id, package_id, archive_sha256, compressed_bytes, package_digest, manifest,
+          release_notes, storage_key, created_at)
+       VALUES
+         ('tie-a', $1, $2, 1, $3, '{}'::jsonb, '', $4, '2026-01-01T00:00:00Z'),
+         ('tie-b', $1, $5, 1, $3, '{}'::jsonb, '', $4, '2026-01-01T00:00:00Z')`,
+      [packageId, 'b'.repeat(64), digest, storageKey, 'c'.repeat(64)]
+    )
+    const fetched = (await (await api(`/v1/skill-packages/${packageId}`, {
+      headers: auth(tokenA)
+    })).json()) as Json
+    const versions = fetched.package.versions as Json[]
+    const tied = versions.filter((version) => ['tie-a', 'tie-b'].includes(version.versionId as string))
+    expect(tied.map((version) => version.versionId)).toEqual(['tie-b', 'tie-a'])
+  })
+
+  it('settles two concurrent same-name publishes of the same bytes into one version', async () => {
+    const packageId = randomUUID()
+    const archive = archiveFor('combined-race', packageId)
+    const one = (await (await mint(tokenA, archive)).json()) as Json
+    const two = (await (await mint(tokenA, archive)).json()) as Json
+    expect((await uploadToPolicy(one.upload.policy, archive)).status).toBe(200)
+    expect((await uploadToPolicy(two.upload.policy, archive)).status).toBe(200)
+    const results = await Promise.all([
+      finalize(tokenA, one.upload.id as string, '', 'combined-one'),
+      finalize(tokenA, two.upload.id as string, '', 'combined-two')
+    ])
+    expect(results.map((response) => response.status)).toEqual([201, 201])
+    const bodies = (await Promise.all(results.map((response) => response.json()))) as Json[]
+    expect(bodies[0]?.version.versionId).toBe(bodies[1]?.version.versionId)
+    const count = await db.query(
+      'SELECT count(*)::int AS n FROM skill_package_versions WHERE package_id = $1',
+      [packageId]
+    )
+    expect(count.rows[0]?.n).toBe(1)
+  })
+
+  it('refuses an archive whose package id belongs to another account', async () => {
+    const packageId = randomUUID()
+    await publish(tokenA, archiveFor('owned-elsewhere', packageId))
+    const stolen = await publish(tokenB, archiveFor('stolen-name', packageId))
+    expect(stolen.response.status).toBe(409)
+    expect(((await stolen.response.json()) as Json).code).toBe('skill_package_id_conflict')
+  })
+
+  it('refuses to settle two uploads over the quota and releases both', async () => {
+    const archiveA = archiveFor('quota-race-a')
+    const archiveB = archiveFor('quota-race-b')
+    const one = (await (await mint(tokenA, archiveA)).json()) as Json
+    const two = (await (await mint(tokenA, archiveB)).json()) as Json
+    expect((await uploadToPolicy(one.upload.policy, archiveA)).status).toBe(200)
+    expect((await uploadToPolicy(two.upload.policy, archiveB)).status).toBe(200)
+
+    const cap = Math.max(archiveA.length, archiveB.length)
+    const small = buildApp({
+      quota: { maxPackagesPerAccount: 100, maxBytesPerAccount: cap }
+    })
+    const results = await Promise.all([
+      finalizeWith(small, tokenA, one.upload.id as string, '', 'quota-race-one'),
+      finalizeWith(small, tokenA, two.upload.id as string, '', 'quota-race-two')
+    ])
+    // Both reservations are held, so the first settlement sees both and refuses; the second sees
+    // only its own and fits. Exactly one version commits and the stored bytes stay under the cap.
+    expect(results.map((response) => response.status).sort()).toEqual([201, 413])
+    const refusedBody = (await Promise.all(results.map((response) => response.json()))).find(
+      (body) => (body as Json).code !== undefined
+    )
+    expect((refusedBody as Json).code).toBe('skill_package_storage_quota_exceeded')
+    const versions = await db.query('SELECT count(*)::int AS n FROM skill_package_versions')
+    expect(versions.rows[0]?.n).toBe(1)
+    const stored = await db.query(
+      'SELECT coalesce(sum(compressed_bytes), 0)::bigint AS bytes FROM skill_package_versions'
+    )
+    expect(Number(stored.rows[0]?.bytes)).toBeLessThanOrEqual(cap)
+
+    // The cap is now full, so a fresh mint is refused with the coded quota error.
+    const overCap = await mintWith(small, tokenA, archiveB)
+    expect(overCap.status).toBe(413)
+    expect(await overCap.json()).toEqual({ code: 'skill_package_storage_quota_exceeded' })
+  })
+
+  it('never unlinks a blob a concurrent publish just promoted', async () => {
+    const archive = archiveFor('sweep-race')
+    const minted = (await (await mint(tokenA, archive)).json()) as Json
+    expect((await uploadToPolicy(minted.upload.policy, archive)).status).toBe(200)
+
+    const promoted = deferred()
+    const release = deferred()
+    const hooked = createSkillBlobStore(root, {
+      afterPromote: async () => {
+        promoted.resolve()
+        await release.promise
+      }
+    })
+    const hookedApp = createApp({
+      version: 'test',
+      db,
+      expectedMigration: latestVersion(loadMigrations()),
+      logger: silent,
+      skills: createSkillRoutes({
+        db,
+        logger: silent,
+        keys,
+        issuer: ISSUER,
+        blobs: hooked,
+        quota: { maxPackagesPerAccount: 100, maxBytesPerAccount: 1024 * 1024 * 1024 },
+        secrets: deriveSkillSecrets(material),
+        now: () => clock
+      })
+    })
+
+    // The finalize promotes the blob and then stalls before its version row commits.
+    const publishing = finalizeWith(
+      hookedApp,
+      tokenA,
+      minted.upload.id as string,
+      '',
+      'sweep-race-finalize'
+    )
+    await promoted.promise
+
+    // Push the injected clock past the orphan grace so the uncommitted blob is a sweep candidate,
+    // then sweep while the publish still holds its transaction and the advisory lock.
+    clock += 2 * 60 * 60_000
+    const sweeping = sweepSkillStorage(db, hooked, clock)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    release.resolve()
+    const published = await publishing
+    expect(published.status).toBe(201)
+    await sweeping
+
+    // The sweeper must have re-checked under the lock after the commit and kept the blob.
+    tokenA = await sessionToken(accountA)
+    const version = ((await published.json()) as Json).version as Json
+    const grant = await call(
+      hookedApp,
+      `/v1/skill-packages/${version.packageId}/versions/${version.versionId}/download-grants`,
+      {
+        method: 'POST',
+        headers: { ...auth(tokenA), 'content-type': 'application/json' },
+        body: '{}'
+      }
+    )
+    expect(grant.status).toBe(201)
+    const url = ((await grant.json()) as Json).grant.url as string
+    const download = await call(hookedApp, url, {})
+    expect(download.status).toBe(200)
+    expect(Buffer.from(await download.arrayBuffer()).equals(archive)).toBe(true)
+  })
+
+  it('serializes share revocation against a concurrent grant', async () => {
+    const packageId = randomUUID()
+    const published = await publish(tokenA, archiveFor('revoke-race', packageId))
+    const version = ((await published.response.json()) as Json).version as Json
+    const share = ((await (await createShare(tokenA, packageId)).json()) as Json).share as Json
+
+    const locked = deferred()
+    const proceed = deferred()
+    const revoking = db.withTransaction(async (tx) => {
+      await tx.query('SELECT id FROM skill_shares WHERE id = $1 FOR UPDATE', [share.id])
+      locked.resolve()
+      await proceed.promise
+      await tx.query('UPDATE skill_shares SET revoked_at = now() WHERE id = $1', [share.id])
+    })
+    await locked.promise
+    const granting = shareGrant(share.id)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    proceed.resolve()
+    const [grant] = await Promise.all([granting, revoking])
+    // The grant waits for the revoke to commit and then answers the same coded 404 as an unknown
+    // share: it can never be minted after revocation.
+    expect(grant.status).toBe(404)
+    expect(await grant.json()).toEqual({ code: 'skill_share_not_found' })
+    expect(version.versionId).toBeTruthy()
+  })
+
+  it('refuses a share after a concurrent package tombstone', async () => {
+    const packageId = randomUUID()
+    await publish(tokenA, archiveFor('delete-race', packageId))
+    const locked = deferred()
+    const proceed = deferred()
+    const deleting = db.withTransaction(async (tx) => {
+      await tx.query('SELECT id FROM skill_packages WHERE id = $1 FOR UPDATE', [packageId])
+      await tx.query(
+        'UPDATE skill_shares SET revoked_at = now() WHERE package_id = $1 AND revoked_at IS NULL',
+        [packageId]
+      )
+      await tx.query('UPDATE skill_packages SET deleted_at = now() WHERE id = $1', [packageId])
+      locked.resolve()
+      await proceed.promise
+    })
+    await locked.promise
+    const creating = createShare(tokenA, packageId)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    proceed.resolve()
+    const [created] = await Promise.all([creating, deleting])
+    expect(created.status).toBe(404)
+    expect(await created.json()).toEqual({ code: 'skill_package_not_found' })
+    const rows = await db.query('SELECT count(*)::int AS n FROM skill_shares WHERE package_id = $1', [
+      packageId
+    ])
+    expect(rows.rows[0]?.n).toBe(0)
+  })
+
+  it('serializes package deletion against a concurrent owner grant', async () => {
+    const packageId = randomUUID()
+    const published = await publish(tokenA, archiveFor('delete-grant-race', packageId))
+    const version = ((await published.response.json()) as Json).version as Json
+    const locked = deferred()
+    const proceed = deferred()
+    const deleting = db.withTransaction(async (tx) => {
+      await tx.query('SELECT id FROM skill_packages WHERE id = $1 FOR UPDATE', [packageId])
+      await tx.query('UPDATE skill_packages SET deleted_at = now() WHERE id = $1', [packageId])
+      locked.resolve()
+      await proceed.promise
+    })
+    await locked.promise
+    const granting = api(
+      `/v1/skill-packages/${packageId}/versions/${version.versionId}/download-grants`,
+      {
+        method: 'POST',
+        headers: { ...auth(tokenA), 'content-type': 'application/json' },
+        body: '{}'
+      }
+    )
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    proceed.resolve()
+    const [grant] = await Promise.all([granting, deleting])
+    expect(grant.status).toBe(404)
+    expect(await grant.json()).toEqual({ code: 'skill_package_not_found' })
   })
 })

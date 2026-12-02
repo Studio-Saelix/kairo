@@ -26,9 +26,19 @@ export type SkillBlobStore = {
     deletedAtByKey: ReadonlyMap<string, number | null>
     cutoffMs: number
     orphanCutoffMs: number
+    /**
+     * Runs the unlink inside the caller's lock and reference re-check; it returns whether the file
+     * was removed. Without it the sweep unlinks directly (tests and standalone callers only).
+     */
+    gate?: (key: string, remove: () => Promise<void>) => Promise<boolean>
   }): Promise<number>
   sweepQuarantine(activeUploadIds: ReadonlySet<string>, cutoffMs: number): Promise<number>
 }
+
+export type SkillBlobStoreHooks = Readonly<{
+  /** Test seam: runs after the rename and before the version row commits. */
+  afterPromote?: (storageKey: string) => Promise<void>
+}>
 
 export function skillStorageKey(archiveSha256: string): string {
   if (!SHA256.test(archiveSha256)) throw new Error('skill archive digest is not a sha256')
@@ -73,7 +83,10 @@ async function isOlderThan(path: string, cutoffMs: number): Promise<boolean> {
   }
 }
 
-export function createSkillBlobStore(root: string): SkillBlobStore {
+export function createSkillBlobStore(
+  root: string,
+  hooks: SkillBlobStoreHooks = {}
+): SkillBlobStore {
   return {
     async prepare() {
       await mkdir(join(root, 'quarantine'), { recursive: true })
@@ -121,6 +134,7 @@ export function createSkillBlobStore(root: string): SkillBlobStore {
         await rename(source, target)
         await syncDirectory(join(root, 'blobs', archiveSha256.slice(0, 2)))
       }
+      if (hooks.afterPromote !== undefined) await hooks.afterPromote(key)
       return key
     },
 
@@ -139,7 +153,10 @@ export function createSkillBlobStore(root: string): SkillBlobStore {
       return { stream: createReadStream(path), size }
     },
 
-    async sweepBlobs({ keep, deletedAtByKey, cutoffMs, orphanCutoffMs }) {
+    async sweepBlobs({ keep, deletedAtByKey, cutoffMs, orphanCutoffMs, gate }) {
+      const removeBlob = async (path: string): Promise<void> => {
+        await rm(path, { force: true })
+      }
       const blobsRoot = join(root, 'blobs')
       let removed = 0
       let buckets: string[]
@@ -166,16 +183,19 @@ export function createSkillBlobStore(root: string): SkillBlobStore {
           if (keep.has(key)) continue
           const path = join(directory, name)
           const deletedAt = deletedAtByKey.get(key)
-          if (deletedAt !== undefined && deletedAt !== null) {
-            // A grant minted before the delete stays valid for its full 5 minutes.
-            if (deletedAt > cutoffMs) continue
-            await rm(path, { force: true })
+          const eligible =
+            deletedAt !== undefined && deletedAt !== null
+              ? // A grant minted before the delete stays valid for its full 5 minutes.
+                deletedAt <= cutoffMs
+              : await isOlderThan(path, orphanCutoffMs)
+          if (!eligible) continue
+          if (gate === undefined) {
+            await removeBlob(path)
             removed += 1
             continue
           }
-          if (!(await isOlderThan(path, orphanCutoffMs))) continue
-          await rm(path, { force: true })
-          removed += 1
+          const removedHere = await gate(key, () => removeBlob(path))
+          if (removedHere) removed += 1
         }
       }
       return removed

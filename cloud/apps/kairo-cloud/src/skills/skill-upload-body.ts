@@ -170,6 +170,8 @@ export async function readUploadMultipart(input: {
   let file: { bytes: number } | null = null
 
   for (;;) {
+    // The file must be the last part; a field or a second file after it is not the client's shape.
+    if (file !== null) refuse('multipart_order_invalid')
     const headerBlock = await reader.readUntil(Buffer.from('\r\n\r\n'), HEADER_LIMIT)
     if (headerBlock === null) refuse('body_truncated')
     const part = parsePartHeaders(headerBlock)

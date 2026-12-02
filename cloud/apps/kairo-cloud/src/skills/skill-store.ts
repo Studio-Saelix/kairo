@@ -153,8 +153,50 @@ export async function findOwnedLivePackage(
   return row === undefined ? null : asPackage(row)
 }
 
-export async function insertPackage(
-  tx: Queryable,
+const LOCK_MODE = { update: 'FOR UPDATE', share: 'FOR SHARE' } as const
+
+// Grant issuance takes the package row FOR SHARE; a delete takes it FOR UPDATE, so the two
+// serialize and a grant can never be minted after the package is tombstoned.
+export async function lockOwnedPackage(
+  db: Queryable,
+  accountId: string,
+  id: string,
+  mode: keyof typeof LOCK_MODE
+): Promise<SkillPackageRow | null> {
+  const result = await db.query(
+    `SELECT ${PACKAGE_COLUMNS} FROM skill_packages
+      WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL
+      ${LOCK_MODE[mode]}`,
+    [id, accountId]
+  )
+  const row = result.rows[0]
+  return row === undefined ? null : asPackage(row)
+}
+
+export async function lockPackageById(
+  db: Queryable,
+  id: string,
+  mode: keyof typeof LOCK_MODE
+): Promise<SkillPackageRow | null> {
+  const result = await db.query(
+    `SELECT ${PACKAGE_COLUMNS} FROM skill_packages WHERE id = $1 ${LOCK_MODE[mode]}`,
+    [id]
+  )
+  const row = result.rows[0]
+  return row === undefined ? null : asPackage(row)
+}
+
+// The share row is locked even when revoked, so the caller decides under the lock.
+export async function lockShare(db: Queryable, id: string): Promise<SkillShareRow | null> {
+  const result = await db.query(
+    `SELECT ${SHARE_COLUMNS} FROM skill_shares WHERE id = $1 FOR SHARE`,
+    [id]
+  )
+  const row = result.rows[0]
+  return row === undefined ? null : asShare(row)
+}
+
+export async function insertPackage(  tx: Queryable,
   input: { id: string; accountId: string; name: string; description: string }
 ): Promise<SkillPackageRow> {
   const result = await tx.query(
@@ -296,7 +338,9 @@ export async function findOwnedUpload(
   return row === undefined ? null : asUpload(row)
 }
 
-export async function markUploadReceived(
+// Receipt is the only in-place update a pending upload accepts; the transition trigger refuses a
+// second receipt and every transition out of a terminal state.
+export async function claimUploadReceipt(
   tx: Queryable,
   input: { id: string; bytes: number }
 ): Promise<boolean> {
@@ -321,18 +365,6 @@ export async function listSharesForPackage(
     [packageId]
   )
   return result.rows.map(asShare)
-}
-
-// A replay re-signs the policy, so the row's own expiry must move with it.
-export async function extendUploadExpiry(
-  tx: Queryable,
-  input: { id: string; expiresAt: Date }
-): Promise<void> {
-  await tx.query(
-    `UPDATE skill_package_uploads SET expires_at = $2
-      WHERE id = $1 AND state = 'pending' AND received_at IS NULL`,
-    [input.id, input.expiresAt]
-  )
 }
 
 export async function markUploadFinalized(tx: Queryable, id: string): Promise<void> {  await tx.query(`UPDATE skill_package_uploads SET state = 'finalized' WHERE id = $1`, [id])
@@ -472,10 +504,14 @@ export async function tombstonePackage(
   return result.rows.length > 0
 }
 
+// The reservation a row holds is its own expected_bytes. Settling excludes that row explicitly, so
+// a row that expires mid-finalize cannot make the query double-count or under-count it.
 export async function quotaUsage(
   db: Queryable,
-  accountId: string
+  accountId: string,
+  options: { excludeUploadId?: string } = {}
 ): Promise<{ packages: number; versionBytes: number; pendingUploads: number; pendingBytes: number }> {
+  const exclude = options.excludeUploadId ?? null
   const result = await db.query(
     `SELECT
        (SELECT count(*)::int FROM skill_packages p
@@ -485,10 +521,12 @@ export async function quotaUsage(
           JOIN skill_packages p ON p.id = v.package_id
          WHERE p.account_id = $1 AND p.deleted_at IS NULL) AS version_bytes,
        (SELECT count(*)::int FROM skill_package_uploads u
-         WHERE u.account_id = $1 AND u.state = 'pending' AND u.expires_at > now()) AS pending_uploads,
+         WHERE u.account_id = $1 AND u.state = 'pending' AND u.expires_at > now()
+           AND ($2::uuid IS NULL OR u.id <> $2::uuid)) AS pending_uploads,
        (SELECT coalesce(sum(u.expected_bytes), 0)::bigint FROM skill_package_uploads u
-         WHERE u.account_id = $1 AND u.state = 'pending' AND u.expires_at > now()) AS pending_bytes`,
-    [accountId]
+         WHERE u.account_id = $1 AND u.state = 'pending' AND u.expires_at > now()
+           AND ($2::uuid IS NULL OR u.id <> $2::uuid)) AS pending_bytes`,
+    [accountId, exclude]
   )
   const row = result.rows[0] ?? {}
   return {

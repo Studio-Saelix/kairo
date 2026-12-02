@@ -6,7 +6,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod'
 import { BearerError, verifyBearer } from '../auth/jwt.js'
 import type { SigningKeys } from '../auth/signing-keys.js'
-import type { Database } from '../db/pool.js'
+import type { Database, Queryable } from '../db/pool.js'
 import { hostKey, requestHostKey } from '../host-routing.js'
 import { clientIpFrom } from '../identity/client-ip.js'
 import { insertAuditEvent } from '../identity/identity-store.js'
@@ -15,6 +15,7 @@ import { HourlyRateLimiter, type RateLimitScope } from '../artifacts/artifact-li
 import { SKILL_LIMITS, type SkillLimitOverrides, type SkillQuota } from './skill-limits.js'
 import { SkillArchiveRefusal, inspectSkillArchive } from './skill-archive.js'
 import { SkillManifestRefusal } from './skill-manifest.js'
+import { redactSkillRequestPath } from './skill-request-path.js'
 import {
   signSkillGrant,
   signSkillPolicy,
@@ -24,8 +25,8 @@ import {
 } from './skill-signing.js'
 import {
   blobReferenceReport,
+  claimUploadReceipt,
   expireUploads,
-  extendUploadExpiry,
   findLivePackageByName,
   findLiveShare,
   findOwnedLivePackage,
@@ -46,9 +47,11 @@ import {
   listSharesForPackage,
   listVersions,
   lockAccount,
+  lockOwnedPackage,
+  lockPackageById,
+  lockShare,
   markUploadFailed,
   markUploadFinalized,
-  markUploadReceived as claimUploadReceived,
   quotaUsage,
   recordSkillIdempotency,
   revokeShare,
@@ -64,7 +67,9 @@ import { UploadBodyRefusal, readUploadMultipart } from './skill-upload-body.js'
 export const SKILL_SHARE_PATH = '/skills/share'
 
 const ID = /^[A-Za-z0-9_-]{1,128}$/
-const SKILL_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+// The archive's bundle-name grammar: route 6 must accept every name finalize can store.
+const BUNDLE_NAME = /^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$/
 const SHA256 = /^[a-f0-9]{64}$/
 const IDEMPOTENCY_KEY = /^[\x21-\x7e]{1,255}$/
 
@@ -104,10 +109,14 @@ class SkillRateLimited extends Error {
   }
 }
 
+class SkillIdempotencyRaced extends Error {
+  override name = 'SkillIdempotencyRaced'
+}
+
 const UploadRequest = z
   .object({
-    expectedArchiveSha256: z.string().regex(SHA256),
-    expectedCompressedBytes: z.number().int().min(1).max(SKILL_LIMITS.maxCompressedBytes)
+    expectedArchiveSha256: z.string(),
+    expectedCompressedBytes: z.number()
   })
   .strict()
 
@@ -119,6 +128,10 @@ const ShareRequest = z
   .object({ pinnedVersionId: z.string().regex(ID).optional() })
   .strict()
 
+const InstallTargetRequest = z
+  .object({ installTarget: z.enum(['local', 'remote']).optional() })
+  .strict()
+
 const AnonymousGrantRequest = z
   .object({
     versionId: z.string().regex(ID).optional(),
@@ -127,6 +140,14 @@ const AnonymousGrantRequest = z
   .strict()
 
 const JSON_BODY_BYTES = 64 * 1024
+
+// A browser that opens a share link gets an explanation, never a capability-bearing page. The id in
+// the URL is the only thing it sees; nothing is resolved and nothing is echoed.
+const SHARE_LANDING_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Kairo skill share</title></head><body>
+<h1>Open this link in Kairo</h1>
+<p>This link shares a Kairo skill package. Open it in Kairo to review and install the skill.</p>
+</body></html>`
 
 function sha256(value: string): Buffer {
   return createHash('sha256').update(value).digest()
@@ -146,6 +167,10 @@ function manifestSummary(manifest: unknown): { name: string; description: string
 
 export function shareLink(issuer: string, shareId: string): string {
   return `${issuer}${SKILL_SHARE_PATH}/${shareId}`
+}
+
+function constraintOf(error: unknown): string {
+  return String((error as { constraint?: unknown }).constraint ?? '')
 }
 
 export function createSkillRoutes(deps: SkillServiceDeps): Hono {
@@ -232,12 +257,21 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     return value
   }
 
-  // A refused upload releases its quota reservation and its quarantine file immediately.
-  const failUpload = async (id: string, code: string): Promise<void> => {
+  const requireUploadId = (c: Context): string => {
+    const value = c.req.param('uploadId')
+    // The column is a uuid; a wire id that cannot be one must not reach the query.
+    if (value === undefined || !UUID.test(value)) {
+      throw new SkillHttpError(404, 'skill_upload_not_found')
+    }
+    return value
+  }
+
+  // A refused upload releases its reservation immediately; its quarantine file is left for the
+  // sweep, so a failed request can never delete a file another request owns.
+  const failPending = async (id: string, code: string): Promise<void> => {
     await db
       .withTransaction((tx) => markUploadFailed(tx, { id, failureCode: code }))
       .catch(() => undefined)
-    await blobs.removeQuarantine(id).catch(() => undefined)
   }
 
   const audit = async (input: {
@@ -252,7 +286,11 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     }
   }
 
-  const ownedPackage = async (c: Context, accountId: string, packageId: string): Promise<SkillPackageRow> => {
+  const ownedPackage = async (
+    c: Context,
+    accountId: string,
+    packageId: string
+  ): Promise<SkillPackageRow> => {
     if (!ID.test(packageId)) throw new SkillPackageMissing()
     const row = await findOwnedLivePackage(db, accountId, packageId)
     if (row === null) throw new SkillPackageMissing()
@@ -282,15 +320,14 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     createdAt: share.createdAt.toISOString()
   })
 
-  const policyFor = (
-    upload: {
-      id: string
-      accountId: string
-      expectedSha256: string
-      expectedBytes: number
-    },
-    expiresAt: number = now() + limits.policyTtlMs
-  ) => {
+  // HMAC signing is deterministic, so re-signing with the row's own expiry reproduces the exact
+  // policy URL a replay already received: same URL, same expiry.
+  const policyFor = (upload: {
+    id: string
+    accountId: string
+    expectedSha256: string
+    expectedBytes: number
+  }, expiresAt: number) => {
     const token = signSkillPolicy(secrets, {
       uploadId: upload.id,
       accountId: upload.accountId,
@@ -320,26 +357,21 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
   }
 
   const resolveShareVersion = async (
+    source: Queryable,
     share: SkillShareRow
   ): Promise<SkillVersionRow | null> => {
-    if (share.pinnedVersionId !== null) {
-      return findVersion(db, share.packageId, share.pinnedVersionId)
-    }
-    const versions = await listVersions(db, share.packageId)
+    if (share.pinnedVersionId !== null) return findVersion(source, share.packageId, share.pinnedVersionId)
+    const versions = await listVersions(source, share.packageId)
     return versions[0] ?? null
   }
 
   // The policy post must answer on the identity origin, and no other host is a fallback.
   router.use('/v1/skill-packages', async (c, next) => {
-    if (requestHostKey(c, trustedProxyHops) !== hostKey(issuer)) {
-      return packageNotFound(c)
-    }
+    if (requestHostKey(c, trustedProxyHops) !== hostKey(issuer)) return packageNotFound(c)
     await next()
   })
   router.use('/v1/skill-packages/*', async (c, next) => {
-    if (requestHostKey(c, trustedProxyHops) !== hostKey(issuer)) {
-      return packageNotFound(c)
-    }
+    if (requestHostKey(c, trustedProxyHops) !== hostKey(issuer)) return packageNotFound(c)
     await next()
   })
   router.use('/v1/skill-shares/*', async (c, next) => {
@@ -367,81 +399,117 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     const accountId = await accountOf(c)
     allow(c, `skill:write:${accountId}`, limits.writeLimitPerHour, 'account')
     const key = idempotencyKey(c)
-    const body = await json(c, UploadRequest)
-    const hash = requestHash(['upload', body.expectedArchiveSha256, body.expectedCompressedBytes])
-    const existing = await findSkillIdempotency(db, accountId, key)
-    if (existing !== null) {
+    const raw = await json(c, UploadRequest)
+    if (!SHA256.test(raw.expectedArchiveSha256)) throw new SkillHttpError(400, 'invalid_request')
+    if (!Number.isSafeInteger(raw.expectedCompressedBytes) || raw.expectedCompressedBytes < 1) {
+      throw new SkillHttpError(400, 'invalid_request')
+    }
+    if (raw.expectedCompressedBytes > limits.maxCompressedBytes) {
+      throw new SkillHttpError(400, 'skill_package_compressed_size_limit')
+    }
+    const expected = {
+      expectedArchiveSha256: raw.expectedArchiveSha256,
+      expectedCompressedBytes: raw.expectedCompressedBytes
+    }
+    const hash = requestHash(['upload', expected.expectedArchiveSha256, expected.expectedCompressedBytes])
+
+    const replayMint = async (
+      existing: { requestSha256: Buffer; kind: string; resourceId: string }
+    ): Promise<Response> => {
       if (!existing.requestSha256.equals(hash) || existing.kind !== 'upload') {
         throw new SkillHttpError(409, 'idempotency_conflict')
       }
-      const replay = await findOwnedUpload(db, accountId, existing.resourceId)
-      if (replay === null) throw new SkillHttpError(409, 'idempotency_conflict')
-      // A replay re-signs a fresh policy, so the pending row's expiry moves with it.
-      const expiresAt = now() + limits.policyTtlMs
-      await db.withTransaction((tx) =>
-        extendUploadExpiry(tx, { id: replay.id, expiresAt: new Date(expiresAt) })
+      const outcome = await db.withTransaction(async (tx) => {
+        if (!(await lockAccount(tx, accountId))) return { kind: 'gone' as const }
+        const usage = await quotaUsage(tx, accountId)
+        if (
+          usage.packages + usage.pendingUploads > quota.maxPackagesPerAccount ||
+          usage.versionBytes + usage.pendingBytes > quota.maxBytesPerAccount
+        ) {
+          return { kind: 'quota' as const }
+        }
+        const upload = await findOwnedUpload(tx, accountId, existing.resourceId, { lock: true })
+        return upload === null ? { kind: 'conflict' as const } : { kind: 'replay' as const, upload }
+      })
+      if (outcome.kind === 'quota') throw new SkillHttpError(413, 'skill_package_storage_quota_exceeded')
+      if (outcome.kind === 'gone') throw new SkillHttpError(401, 'invalid_token')
+      if (outcome.kind === 'conflict') throw new SkillHttpError(409, 'idempotency_conflict')
+      return c.json(
+        {
+          upload: {
+            id: outcome.upload.id,
+            policy: policyFor(outcome.upload, outcome.upload.expiresAt.getTime())
+          }
+        },
+        201
       )
-      return c.json({ upload: { id: replay.id, policy: policyFor(replay, expiresAt) } }, 201)
     }
 
-    const outcome = await db.withTransaction(async (tx) => {
-      if (!(await lockAccount(tx, accountId))) return { kind: 'gone' as const }
-      const usage = await quotaUsage(tx, accountId)
-      if (usage.packages + usage.pendingUploads + 1 > quota.maxPackagesPerAccount) {
-        return { kind: 'quota' as const }
-      }
-      if (
-        usage.versionBytes + usage.pendingBytes + body.expectedCompressedBytes >
-        quota.maxBytesPerAccount
-      ) {
-        return { kind: 'quota' as const }
-      }
-      const id = randomUUID()
-      const upload = await insertUpload(tx, {
-        id,
-        accountId,
-        expectedSha256: body.expectedArchiveSha256,
-        expectedBytes: body.expectedCompressedBytes,
-        quarantineKey: `quarantine/${id}`,
-        expiresAt: new Date(now() + limits.policyTtlMs)
+    const existing = await findSkillIdempotency(db, accountId, key)
+    if (existing !== null) return replayMint(existing)
+
+    let outcome
+    try {
+      outcome = await db.withTransaction(async (tx) => {
+        if (!(await lockAccount(tx, accountId))) return { kind: 'gone' as const }
+        const usage = await quotaUsage(tx, accountId)
+        if (usage.packages + usage.pendingUploads + 1 > quota.maxPackagesPerAccount) {
+          return { kind: 'quota' as const }
+        }
+        if (
+          usage.versionBytes + usage.pendingBytes + expected.expectedCompressedBytes >
+          quota.maxBytesPerAccount
+        ) {
+          return { kind: 'quota' as const }
+        }
+        const id = randomUUID()
+        const upload = await insertUpload(tx, {
+          id,
+          accountId,
+          expectedSha256: expected.expectedArchiveSha256,
+          expectedBytes: expected.expectedCompressedBytes,
+          quarantineKey: `quarantine/${id}`,
+          expiresAt: new Date(now() + limits.policyTtlMs)
+        })
+        if (
+          !(await recordSkillIdempotency(tx, {
+            accountId,
+            key,
+            requestSha256: hash,
+            kind: 'upload',
+            resourceId: id
+          }))
+        ) {
+          throw new SkillIdempotencyRaced()
+        }
+        return { kind: 'created' as const, upload }
       })
-      const recorded = await recordSkillIdempotency(tx, {
-        accountId,
-        key,
-        requestSha256: hash,
-        kind: 'upload',
-        resourceId: id
-      })
-      if (!recorded) return { kind: 'conflict' as const }
-      return { kind: 'created' as const, upload }
-    })
+    } catch (caught) {
+      if (caught instanceof SkillIdempotencyRaced || constraintOf(caught) === 'skill_idempotency_pkey') {
+        const raced = await findSkillIdempotency(db, accountId, key)
+        if (raced === null) throw new SkillHttpError(409, 'idempotency_conflict')
+        return replayMint(raced)
+      }
+      throw caught
+    }
 
     if (outcome.kind === 'quota') throw new SkillHttpError(413, 'skill_package_storage_quota_exceeded')
     if (outcome.kind === 'gone') throw new SkillHttpError(401, 'invalid_token')
-    if (outcome.kind === 'conflict') {
-      const raced = await findSkillIdempotency(db, accountId, key)
-      if (raced === null || !raced.requestSha256.equals(hash) || raced.kind !== 'upload') {
-        throw new SkillHttpError(409, 'idempotency_conflict')
-      }
-      const upload = await findOwnedUpload(db, accountId, raced.resourceId)
-      if (upload === null) throw new SkillHttpError(409, 'idempotency_conflict')
-      const expiresAt = now() + limits.policyTtlMs
-      await db.withTransaction((tx) =>
-        extendUploadExpiry(tx, { id: upload.id, expiresAt: new Date(expiresAt) })
-      )
-      return c.json({ upload: { id: upload.id, policy: policyFor(upload, expiresAt) } }, 201)
-    }
-    return c.json({ upload: { id: outcome.upload.id, policy: policyFor(outcome.upload) } }, 201)
+    return c.json(
+      { upload: { id: outcome.upload.id, policy: policyFor(outcome.upload, outcome.upload.expiresAt.getTime()) } },
+      201
+    )
   })
 
   // 2. The signed policy post. It streams the archive, never buffering it.
   router.post('/v1/skill-packages/uploads/:uploadId/archive', async (c) => {
+    const uploadId = requireUploadId(c)
     const policyToken = c.req.query('policy')
     const claims = verifySkillPolicy(secrets, policyToken, now())
-    if (claims === null || claims.uploadId !== c.req.param('uploadId')) {
+    if (claims === null || claims.uploadId !== uploadId) {
       throw new SkillHttpError(403, 'skill_upload_policy_invalid')
     }
-    const upload = await findUpload(db, claims.uploadId)
+    const upload = await findUpload(db, uploadId)
     if (
       upload === null ||
       upload.accountId !== claims.accountId ||
@@ -451,19 +519,32 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
       throw new SkillHttpError(404, 'skill_upload_not_found')
     }
     if (upload.expiresAt.getTime() <= now()) throw new SkillHttpError(404, 'skill_upload_not_found')
-    if (upload.state !== 'pending') throw new SkillHttpError(409, 'skill_upload_not_pending')
-    if (upload.receivedAt !== null) throw new SkillHttpError(409, 'skill_upload_already_received')
+    // A finalized upload's policy post is the same verified replay as an already-received one: the
+    // client may be retrying after it lost the finalize response, so it must be able to reach
+    // finalize again.
+    if (upload.state === 'failed') {
+      throw new SkillHttpError(409, upload.failureCode ?? 'skill_package_archive_invalid')
+    }
+    if (upload.state === 'expired') throw new SkillHttpError(404, 'skill_upload_not_found')
+    // A second post of the same policy is a replay: the bytes are verified again and discarded, and
+    // the stored quarantine is never rewritten or removed.
+    const replaying = upload.receivedAt !== null
 
     const body = c.req.raw.body
     if (body === null) throw new SkillHttpError(400, 'invalid_request')
     const length = c.req.header('content-length')
     if (length !== undefined) {
       const announced = Number(length)
-      if (!Number.isSafeInteger(announced) || announced < 0 || announced > claims.expectedBytes + limits.uploadEnvelopeBytes) {
-        await failUpload(upload.id, 'skill_package_compressed_size_limit')
+      if (
+        !Number.isSafeInteger(announced) ||
+        announced < 0 ||
+        announced > claims.expectedBytes + limits.uploadEnvelopeBytes
+      ) {
+        if (!replaying) await failPending(upload.id, 'skill_package_compressed_size_limit')
         throw new SkillHttpError(413, 'skill_package_compressed_size_limit')
       }
     }
+
     await blobs.prepare()
     const temp = blobs.quarantineTempPath(upload.id)
     const handle = await open(temp, 'w', 0o600)
@@ -486,9 +567,9 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
           }
         }
       })
-      // The signed field, when present, must be the token the URL was signed with.
-      if (result.fields.policy !== undefined && result.fields.policy !== policyToken) {
-        throw new SkillHttpError(403, 'skill_upload_policy_invalid')
+      const keys = Object.keys(result.fields)
+      if (keys.length !== 1 || keys[0] !== 'policy' || result.fields.policy !== policyToken) {
+        throw new SkillHttpError(400, 'invalid_request')
       }
       bytes = result.bytes
       await handle.sync()
@@ -498,51 +579,63 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
           bytes > limits.maxCompressedBytes
             ? 'skill_package_compressed_size_limit'
             : 'skill_package_upload_mismatch'
-        await failUpload(upload.id, code)
+        if (!replaying) await failPending(upload.id, code)
         throw new SkillHttpError(409, code)
       }
     } catch (caught) {
       await handle.close().catch(() => undefined)
-      await removeFile(temp)
-      await blobs.removeQuarantine(upload.id).catch(() => undefined)
+      await rm(temp, { force: true }).catch(() => undefined)
       if (caught instanceof UploadBodyRefusal) {
         const code =
           caught.reason === 'file_too_large' || caught.reason === 'body_too_large'
             ? 'skill_package_compressed_size_limit'
             : 'invalid_request'
-        await failUpload(upload.id, code)
+        if (!replaying) await failPending(upload.id, code)
         throw new SkillHttpError(code === 'invalid_request' ? 400 : 413, code)
       }
       throw caught
     }
     await handle.close().catch(() => undefined)
 
-    const claimed = await claimUploadReceived(db, { id: upload.id, bytes })
+    if (replaying) {
+      await rm(temp, { force: true }).catch(() => undefined)
+      return c.json({ upload: { id: upload.id, bytes: upload.receivedBytes ?? bytes } }, 200)
+    }
+    const claimed = await claimUploadReceipt(db, { id: upload.id, bytes })
     if (!claimed) {
-      await removeFile(temp)
+      await rm(temp, { force: true }).catch(() => undefined)
+      const fresh = await findUpload(db, upload.id)
+      if (fresh?.receivedAt !== null && fresh?.state === 'pending') {
+        return c.json({ upload: { id: upload.id, bytes: fresh.receivedBytes ?? bytes } }, 200)
+      }
       throw new SkillHttpError(409, 'skill_upload_already_received')
     }
     try {
       await blobs.commitQuarantine(upload.id, temp)
     } catch (caught) {
-      await removeFile(temp)
-      await failUpload(upload.id, 'skill_package_upload_mismatch')
-      throw caught
+      await rm(temp, { force: true }).catch(() => undefined)
+      await failPending(upload.id, 'skill_package_upload_mismatch')
+      logger.warn('skill quarantine commit failed', errorFields(caught))
+      throw new SkillHttpError(503, 'skill_upload_retry')
     }
     return c.json({ upload: { id: upload.id, bytes } }, 200)
   })
 
-  // 3. Finalize: recompute everything from the quarantined bytes, then promote and commit.
+  // 3. Finalize: recompute everything from the quarantined bytes, then promote and commit. The
+  // upload's state is only decided inside the transaction that commits the version.
   router.post('/v1/skill-packages/uploads/:uploadId/finalize', smallBody, async (c) => {
     const accountId = await accountOf(c)
     allow(c, `skill:write:${accountId}`, limits.writeLimitPerHour, 'account')
     const key = idempotencyKey(c)
-    const uploadId = c.req.param('uploadId')
-    if (uploadId === undefined || !ID.test(uploadId)) throw new SkillHttpError(404, 'skill_upload_not_found')
+    const uploadId = requireUploadId(c)
     const body = await json(c, FinalizeRequest)
     const hash = requestHash(['finalize', uploadId, body.releaseNotes])
-    const existing = await findSkillIdempotency(db, accountId, key)
-    if (existing !== null) {
+
+    const replayFinalize = async (existing: {
+      requestSha256: Buffer
+      kind: string
+      resourceId: string
+    }): Promise<Response> => {
       if (!existing.requestSha256.equals(hash) || existing.kind !== 'finalize') {
         throw new SkillHttpError(409, 'idempotency_conflict')
       }
@@ -551,19 +644,24 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
       return c.json({ version: versionWire(version) }, 201)
     }
 
+    const existing = await findSkillIdempotency(db, accountId, key)
+    if (existing !== null) return replayFinalize(existing)
+
     const upload = await findOwnedUpload(db, accountId, uploadId)
-    if (upload === null || upload.state === 'expired' || upload.expiresAt.getTime() <= now()) {
-      throw new SkillHttpError(404, 'skill_upload_not_found')
-    }
+    if (upload === null) throw new SkillHttpError(404, 'skill_upload_not_found')
+    if (upload.expiresAt.getTime() <= now()) throw new SkillHttpError(404, 'skill_upload_not_found')
+    // Terminal states never revert (the transition trigger enforces it) and an unreceived row
+    // cannot have bytes, so these early refusals are stable. The transaction re-checks anyway.
     if (upload.state === 'finalized') throw new SkillHttpError(409, 'skill_upload_not_pending')
     if (upload.state === 'failed') {
       throw new SkillHttpError(409, upload.failureCode ?? 'skill_package_archive_invalid')
     }
+    if (upload.state === 'expired') throw new SkillHttpError(404, 'skill_upload_not_found')
     if (upload.receivedAt === null) throw new SkillHttpError(409, 'skill_upload_incomplete')
 
     const stream = await blobs.openQuarantine(upload.id)
     if (stream === null) {
-      await failUpload(upload.id, 'skill_package_upload_mismatch')
+      await failPending(upload.id, 'skill_package_upload_mismatch')
       throw new SkillHttpError(409, 'skill_package_upload_mismatch')
     }
     let summary
@@ -571,33 +669,79 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
       summary = await inspectSkillArchive(stream)
     } catch (caught) {
       const refusal = failureCodeOf(caught)
-      await failUpload(upload.id, refusal.code)
+      await failPending(upload.id, refusal.code)
       throw new SkillHttpError(refusal.status, refusal.code, { reason: refusal.reason })
     }
     if (
       summary.archiveSha256 !== upload.expectedSha256 ||
       summary.compressedBytes !== upload.expectedBytes
     ) {
-      await failUpload(upload.id, 'skill_package_upload_mismatch')
+      await failPending(upload.id, 'skill_package_upload_mismatch')
       throw new SkillHttpError(409, 'skill_package_upload_mismatch')
     }
+    const storageKey = skillStorageKey(summary.archiveSha256)
 
     let outcome
     try {
       outcome = await db.withTransaction(async (tx) => {
         if (!(await lockAccount(tx, accountId))) return { kind: 'gone' as const }
-        const usage = await quotaUsage(tx, accountId)
+        const locked = await findOwnedUpload(tx, accountId, uploadId, { lock: true })
+        if (locked === null) return { kind: 'missing' as const }
+        if (locked.state !== 'pending') return { kind: 'not_pending' as const }
+        if (locked.receivedAt === null) return { kind: 'incomplete' as const }
+
+        // The quota query excludes this upload's own reservation, so settling is exact even when
+        // the row has just passed its expiry.
+        const usage = await quotaUsage(tx, accountId, { excludeUploadId: uploadId })
         const live = await findLivePackageByName(tx, accountId, summary.name, { lock: true })
-        let pkg: SkillPackageRow
-        if (live !== null) {
+        let pkg: SkillPackageRow | null = live
+        let creating = false
+        // A terminal refusal releases this upload's reservation in the same transaction, so a
+        // competing finalize sees the released quota immediately.
+        const refuse = async <K extends RefusalKind>(kind: K): Promise<{ kind: K }> => {
+          await markUploadFailed(tx, { id: uploadId, failureCode: failureCodeFor(kind) })
+          return { kind }
+        }
+        if (pkg !== null) {
           // An existing name with a different id means this archive belongs to another package.
-          if (live.id !== summary.packageId) return { kind: 'name_taken' as const }
-          pkg = live
+          if (pkg.id !== summary.packageId) return refuse('name_taken')
         } else {
           const other = await findPackageById(tx, summary.packageId)
           // A tombstoned id is never reused, and another account's id is never adopted.
-          if (other !== null) return { kind: 'id_conflict' as const }
-          if (usage.packages >= quota.maxPackagesPerAccount) return { kind: 'quota' as const }
+          if (other !== null) return refuse('id_conflict')
+          creating = true
+          if (usage.packages >= quota.maxPackagesPerAccount) return refuse('quota')
+        }
+        if (
+          usage.versionBytes + usage.pendingBytes + summary.compressedBytes >
+          quota.maxBytesPerAccount
+        ) {
+          return refuse('quota')
+        }
+        // Every refusal that needs the package id is decided before the first write, so a refusal
+        // can never commit an empty live package.
+        if (pkg !== null) {
+          const duplicate = await findVersionByArchive(tx, pkg.id, summary.archiveSha256)
+          if (duplicate !== null) {
+            await markUploadFinalized(tx, uploadId)
+            if (
+              !(await recordSkillIdempotency(tx, {
+                accountId,
+                key,
+                requestSha256: hash,
+                kind: 'finalize',
+                resourceId: duplicate.id
+              }))
+            ) {
+              throw new SkillIdempotencyRaced()
+            }
+            return { kind: 'duplicate' as const, version: duplicate }
+          }
+        }
+        if ((await findVersionById(tx, summary.versionId)) !== null) {
+          return refuse('version_conflict')
+        }
+        if (pkg === null) {
           pkg = await insertPackage(tx, {
             id: summary.packageId,
             accountId,
@@ -605,27 +749,9 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
             description: summary.description
           })
         }
-        const settledBytes =
-          usage.versionBytes + usage.pendingBytes - upload.expectedBytes + summary.compressedBytes
-        if (settledBytes > quota.maxBytesPerAccount) return { kind: 'quota' as const }
-
-        const duplicate = await findVersionByArchive(tx, pkg.id, summary.archiveSha256)
-        if (duplicate !== null) {
-          await markUploadFinalized(tx, upload.id)
-          await recordSkillIdempotency(tx, {
-            accountId,
-            key,
-            requestSha256: hash,
-            kind: 'finalize',
-            resourceId: duplicate.id
-          })
-          return { kind: 'duplicate' as const, version: duplicate }
-        }
-        if ((await findVersionById(tx, summary.versionId)) !== null) {
-          return { kind: 'version_conflict' as const }
-        }
-        // Promote first: the row is only committed once the bytes sit at the content-addressed key.
-        const storageKey = await blobs.promote(upload.id, summary.archiveSha256)
+        // Serialize promotion with the sweeper's re-check-and-unlink for the same key.
+        await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [storageKey])
+        await blobs.promote(uploadId, summary.archiveSha256)
         const version = await insertVersion(tx, {
           id: summary.versionId,
           packageId: pkg.id,
@@ -636,62 +762,60 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
           releaseNotes: body.releaseNotes,
           storageKey
         })
-        await markUploadFinalized(tx, upload.id)
-        const recorded = await recordSkillIdempotency(tx, {
-          accountId,
-          key,
-          requestSha256: hash,
-          kind: 'finalize',
-          resourceId: version.id
-        })
-        if (!recorded) throw new SkillIdempotencyRaced()
+        await markUploadFinalized(tx, uploadId)
+        if (
+          !(await recordSkillIdempotency(tx, {
+            accountId,
+            key,
+            requestSha256: hash,
+            kind: 'finalize',
+            resourceId: version.id
+          }))
+        ) {
+          throw new SkillIdempotencyRaced()
+        }
         return { kind: 'created' as const, version }
       })
     } catch (caught) {
-      const constraint = String((caught as { constraint?: unknown }).constraint ?? '')
-      if (caught instanceof SkillIdempotencyRaced || constraint === 'skill_idempotency_pkey') {
+      if (caught instanceof SkillIdempotencyRaced || constraintOf(caught) === 'skill_idempotency_pkey') {
         const raced = await findSkillIdempotency(db, accountId, key)
-        const replayed = raced === null ? null : await findVersionById(db, raced.resourceId)
-        if (replayed === null) throw new SkillHttpError(409, 'idempotency_conflict')
-        return c.json({ version: versionWire(replayed) }, 201)
+        if (raced === null) throw new SkillHttpError(409, 'idempotency_conflict')
+        return replayFinalize(raced)
       }
-      // No version row is committed, so the reservation can be released immediately.
-      await failUpload(upload.id, 'skill_package_archive_invalid')
-      if (constraint === 'skill_packages_live_name_key') {
-        throw new SkillHttpError(409, 'skill_package_name_taken')
-      }
+      const constraint = constraintOf(caught)
       if (constraint === 'skill_package_versions_package_id_archive_sha256_key') {
-        const existingVersion = await findVersionByArchive(db, summary.packageId, summary.archiveSha256)
-        if (existingVersion !== null) return c.json({ version: versionWire(existingVersion) }, 201)
+        const duplicate = await findVersionByArchive(db, summary.packageId, summary.archiveSha256)
+        if (duplicate !== null) return c.json({ version: versionWire(duplicate) }, 201)
         throw new SkillHttpError(409, 'skill_package_version_conflict')
       }
       if (constraint === 'skill_package_versions_pkey') {
         throw new SkillHttpError(409, 'skill_package_version_conflict')
       }
+      if (constraint === 'skill_packages_pkey' || constraint === 'skill_packages_live_name_key') {
+        await failPending(upload.id, 'skill_package_id_conflict')
+        throw new SkillHttpError(409, 'skill_package_id_conflict')
+      }
+      await failPending(upload.id, 'skill_package_archive_invalid')
       throw caught
     }
 
     if (outcome.kind === 'gone') throw new SkillHttpError(401, 'invalid_token')
-    if (outcome.kind === 'name_taken') {
-      await failUpload(upload.id, 'skill_package_name_taken')
-      throw new SkillHttpError(409, 'skill_package_name_taken')
+    if (outcome.kind === 'missing') throw new SkillHttpError(404, 'skill_upload_not_found')
+    if (outcome.kind === 'not_pending') {
+      // A concurrent finalize with this key may have recorded the replay we need.
+      const raced = await findSkillIdempotency(db, accountId, key)
+      if (raced !== null && raced.requestSha256.equals(hash) && raced.kind === 'finalize') {
+        return replayFinalize(raced)
+      }
+      throw new SkillHttpError(409, 'skill_upload_not_pending')
     }
-    if (outcome.kind === 'id_conflict') {
-      await failUpload(upload.id, 'skill_package_id_conflict')
-      throw new SkillHttpError(409, 'skill_package_id_conflict')
-    }
+    if (outcome.kind === 'incomplete') throw new SkillHttpError(409, 'skill_upload_incomplete')
+    if (outcome.kind === 'name_taken') throw new SkillHttpError(409, 'skill_package_name_taken')
+    if (outcome.kind === 'id_conflict') throw new SkillHttpError(409, 'skill_package_id_conflict')
     if (outcome.kind === 'version_conflict') {
-      await failUpload(upload.id, 'skill_package_version_conflict')
       throw new SkillHttpError(409, 'skill_package_version_conflict')
     }
-    if (outcome.kind === 'quota') {
-      await failUpload(upload.id, 'skill_package_storage_quota_exceeded')
-      throw new SkillHttpError(413, 'skill_package_storage_quota_exceeded')
-    }
-    if (outcome.kind === 'duplicate') {
-      // The bytes are already stored under this digest; this upload's copy is not needed.
-      await blobs.removeQuarantine(upload.id).catch(() => undefined)
-    }
+    if (outcome.kind === 'quota') throw new SkillHttpError(413, 'skill_package_storage_quota_exceeded')
     await audit({
       accountId,
       kind: outcome.kind === 'duplicate' ? 'skill_package_version_reused' : 'skill_package_published',
@@ -700,22 +824,22 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     return c.json({ version: versionWire(outcome.version) }, 201)
   })
 
-  // 4. Create a share (the share id is the capability).
+  // 4. Create a share. The package row is locked so a concurrent package delete (which takes it
+  // for update, revokes every share and tombstones) cannot interleave: either we insert first and
+  // the delete revokes us, or the delete commits first and this is a 404.
   router.post('/v1/skill-packages/:packageId/shares', smallBody, async (c) => {
     const accountId = await accountOf(c)
     allow(c, `skill:write:${accountId}`, limits.writeLimitPerHour, 'account')
     const key = idempotencyKey(c)
     const packageId = requireId(c, 'packageId')
     const body = await json(c, ShareRequest)
-    const pkg = await ownedPackage(c, accountId, packageId)
-    if (body.pinnedVersionId !== undefined) {
-      if ((await findVersion(db, pkg.id, body.pinnedVersionId)) === null) {
-        throw new SkillHttpError(409, 'skill_share_pinned_version_not_found')
-      }
-    }
-    const hash = requestHash(['share', pkg.id, body.pinnedVersionId ?? null])
-    const existing = await findSkillIdempotency(db, accountId, key)
-    if (existing !== null) {
+    const hash = requestHash(['share', packageId, body.pinnedVersionId ?? null])
+
+    const replayShare = async (existing: {
+      requestSha256: Buffer
+      kind: string
+      resourceId: string
+    }): Promise<Response> => {
       if (!existing.requestSha256.equals(hash) || existing.kind !== 'share') {
         throw new SkillHttpError(409, 'idempotency_conflict')
       }
@@ -724,35 +848,53 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
       return c.json({ share: { id: share.id, url: share.url } }, 201)
     }
 
-    const outcome = await db.withTransaction(async (tx) => {
-      const id = randomBytes(24).toString('base64url')
-      const share = await insertShare(tx, {
-        id,
-        packageId: pkg.id,
-        pinnedVersionId: body.pinnedVersionId ?? null,
-        url: shareLink(issuer, id)
-      })
-      const recorded = await recordSkillIdempotency(tx, {
-        accountId,
-        key,
-        requestSha256: hash,
-        kind: 'share',
-        resourceId: share.id
-      })
-      if (!recorded) return { kind: 'conflict' as const }
-      return { kind: 'created' as const, share }
-    })
+    const existing = await findSkillIdempotency(db, accountId, key)
+    if (existing !== null) return replayShare(existing)
 
-    if (outcome.kind === 'conflict') {
-      const raced = await findSkillIdempotency(db, accountId, key)
-      if (raced === null || !raced.requestSha256.equals(hash) || raced.kind !== 'share') {
-        throw new SkillHttpError(409, 'idempotency_conflict')
+    let outcome
+    try {
+      outcome = await db.withTransaction(async (tx) => {
+        const pkg = await lockOwnedPackage(tx, accountId, packageId, 'update')
+        if (pkg === null) return { kind: 'missing' as const }
+        if (body.pinnedVersionId !== undefined) {
+          if ((await findVersion(tx, pkg.id, body.pinnedVersionId)) === null) {
+            return { kind: 'pin_missing' as const }
+          }
+        }
+        const id = randomBytes(24).toString('base64url')
+        const share = await insertShare(tx, {
+          id,
+          packageId: pkg.id,
+          pinnedVersionId: body.pinnedVersionId ?? null,
+          url: shareLink(issuer, id)
+        })
+        if (
+          !(await recordSkillIdempotency(tx, {
+            accountId,
+            key,
+            requestSha256: hash,
+            kind: 'share',
+            resourceId: share.id
+          }))
+        ) {
+          throw new SkillIdempotencyRaced()
+        }
+        return { kind: 'created' as const, share }
+      })
+    } catch (caught) {
+      if (caught instanceof SkillIdempotencyRaced || constraintOf(caught) === 'skill_idempotency_pkey') {
+        const raced = await findSkillIdempotency(db, accountId, key)
+        if (raced === null) throw new SkillHttpError(409, 'idempotency_conflict')
+        return replayShare(raced)
       }
-      const share = await findShare(db, raced.resourceId)
-      if (share === null) throw new SkillHttpError(409, 'idempotency_conflict')
-      return c.json({ share: { id: share.id, url: share.url } }, 201)
+      throw caught
     }
-    await audit({ accountId, kind: 'skill_share_created', detail: { packageId: pkg.id } })
+
+    if (outcome.kind === 'missing') return packageNotFound(c)
+    if (outcome.kind === 'pin_missing') {
+      throw new SkillHttpError(404, 'skill_version_not_found')
+    }
+    await audit({ accountId, kind: 'skill_share_created', detail: { packageId } })
     return c.json({ share: { id: outcome.share.id, url: outcome.share.url } }, 201)
   })
 
@@ -782,23 +924,31 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     const accountId = await accountOf(c)
     allow(c, `skill:read:${accountId}`, limits.readLimitPerHour, 'account')
     const name = c.req.param('name')
-    if (name === undefined || !SKILL_NAME.test(name)) throw new SkillHttpError(400, 'invalid_request')
+    if (name === undefined || !BUNDLE_NAME.test(name)) throw new SkillHttpError(400, 'invalid_request')
     const pkg = await findLivePackageByName(db, accountId, name)
     if (pkg === null) return fail(c, 404, 'skill_package_name_free')
     c.header('Cache-Control', 'no-store')
     return c.json({ package: { id: pkg.id } })
   })
 
-  // 7. Owner download grant.
+  // 7. Owner download grant. The package row is held for share, so a concurrent delete or share
+  // revocation either commits first (404) or waits until the grant is minted.
   router.post('/v1/skill-packages/:packageId/versions/:versionId/download-grants', smallBody, async (c) => {
     const accountId = await accountOf(c)
     allow(c, `skill:read:${accountId}`, limits.readLimitPerHour, 'account')
-    const pkg = await ownedPackage(c, accountId, requireId(c, 'packageId'))
+    await json(c, InstallTargetRequest)
+    const packageId = requireId(c, 'packageId')
     const versionId = requireId(c, 'versionId', 'skill_version_not_found')
-    const version = await findVersion(db, pkg.id, versionId)
-    if (version === null) throw new SkillHttpError(404, 'skill_version_not_found')
+    const outcome = await db.withTransaction(async (tx) => {
+      const pkg = await lockOwnedPackage(tx, accountId, packageId, 'share')
+      if (pkg === null) return { kind: 'missing' as const }
+      const version = await findVersion(tx, pkg.id, versionId)
+      return version === null ? { kind: 'version' as const } : { kind: 'ok' as const, version }
+    })
+    if (outcome.kind === 'missing') return packageNotFound(c)
+    if (outcome.kind === 'version') throw new SkillHttpError(404, 'skill_version_not_found')
     c.header('Cache-Control', 'no-store')
-    return c.json(grantResponse(version), 201)
+    return c.json(grantResponse(outcome.version), 201)
   })
 
   // 8. Anonymous share resolution: identical 404 for missing, revoked, deleted and expired.
@@ -808,34 +958,39 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     if (shareId === undefined || !ID.test(shareId)) return shareNotFound(c)
     const found = await findLiveShare(db, shareId)
     if (found === null) return shareNotFound(c)
-    const version = await resolveShareVersion(found.share)
+    const version = await resolveShareVersion(db, found.share)
     if (version === null) return shareNotFound(c)
     c.header('Cache-Control', 'no-store')
     return c.json({ share: { id: found.share.id, version: versionWire(version) } })
   })
 
-  // 9. Anonymous download grant for a live share.
+  // 9. Anonymous grant. The current target is resolved under shared locks on the share and package
+  // row; a stale version id is a coded 409, never a grant for arbitrary bytes.
   router.post('/v1/skill-shares/:shareId/download-grants', smallBody, async (c) => {
     allow(c, anonymousKey(c, 'share-grant'), limits.grantMintsPerHour, 'network')
     const shareId = c.req.param('shareId')
     if (shareId === undefined || !ID.test(shareId)) return shareNotFound(c)
-    const found = await findLiveShare(db, shareId)
-    if (found === null) return shareNotFound(c)
     const body = await json(c, AnonymousGrantRequest)
-    let version: SkillVersionRow | null
-    if (body.versionId !== undefined) {
-      version = await findVersion(db, found.share.packageId, body.versionId)
-      // The client re-previews on a moved target instead of installing different bytes.
-      if (version === null) throw new SkillHttpError(409, 'skill_grant_target_moved')
-    } else {
-      version = await resolveShareVersion(found.share)
-      if (version === null) return shareNotFound(c)
-    }
+    const outcome = await db.withTransaction(async (tx) => {
+      const share = await lockShare(tx, shareId)
+      if (share === null || share.revokedAt !== null) return { kind: 'missing' as const }
+      const pkg = await lockPackageById(tx, share.packageId, 'share')
+      if (pkg === null || pkg.deletedAt !== null) return { kind: 'missing' as const }
+      const current = await resolveShareVersion(tx, share)
+      if (current === null) return { kind: 'missing' as const }
+      if (body.versionId !== undefined && body.versionId !== current.id) {
+        return { kind: 'moved' as const }
+      }
+      return { kind: 'ok' as const, version: current }
+    })
+    if (outcome.kind === 'missing') return shareNotFound(c)
+    if (outcome.kind === 'moved') throw new SkillHttpError(409, 'skill_grant_target_moved')
     c.header('Cache-Control', 'no-store')
-    return c.json(grantResponse(version), 201)
+    return c.json(grantResponse(outcome.version), 201)
   })
 
-  // 10. Every owned live share, newest first.
+  // 10. Every live owned share, newest first. Revoked rows are kept but never listed: the client's
+  // owned-share type has no revoked field, so listing one would render a dead link as live.
   router.get('/v1/skill-shares', async (c) => {
     const accountId = await accountOf(c)
     allow(c, `skill:read:${accountId}`, limits.readLimitPerHour, 'account')
@@ -872,12 +1027,15 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     allow(c, `skill:write:${accountId}`, limits.writeLimitPerHour, 'account')
     const packageId = requireId(c, 'packageId')
     const removed = await db.withTransaction(async (tx) => {
-      const pkg = await findOwnedLivePackage(tx, accountId, packageId, { lock: true })
+      const pkg = await lockOwnedPackage(tx, accountId, packageId, 'update')
       if (pkg === null) return false
       await revokeSharesForPackage(tx, pkg.id)
       return tombstonePackage(tx, { accountId, packageId: pkg.id })
     })
     if (!removed) return packageNotFound(c)
+    // The grace window must start after the tombstone commits: a grant minted just before the
+    // delete expires at most one grant lifetime after this timestamp, never before it.
+    await db.query('UPDATE skill_packages SET deleted_at = now() WHERE id = $1', [packageId])
     await audit({ accountId, kind: 'skill_package_deleted', detail: { packageId } })
     await sweepSkillStorage(db, blobs, now()).catch((caught: unknown) =>
       logger.warn('skill blob sweep failed', errorFields(caught))
@@ -909,6 +1067,24 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     return c.body(Readable.toWeb(blob.stream) as ReadableStream)
   })
 
+  // A share link opened in a browser explains itself; it never resolves or echoes the capability.
+  router.get('/skills/share/:shareId', (c) => {
+    c.header('Cache-Control', 'no-store')
+    c.header('Content-Type', 'text/html; charset=utf-8')
+    c.header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'")
+    c.header('X-Content-Type-Options', 'nosniff')
+    return c.body(SHARE_LANDING_HTML, 200)
+  })
+
+  // The feature is on, so an unmatched skill path still answers with a code: a bare 404 would be a
+  // support ticket for the client.
+  router.all('/v1/skill-packages', (c) => packageNotFound(c))
+  router.all('/v1/skill-packages/*', (c) => packageNotFound(c))
+  router.all('/v1/skill-shares', (c) => shareNotFound(c))
+  router.all('/v1/skill-shares/*', (c) => shareNotFound(c))
+  router.all('/v1/skill-grants/*', (c) => fail(c, 404, 'skill_grant_not_found'))
+  router.all('/skills/share/*', (c) => shareNotFound(c))
+
   router.onError((caught, c) => {
     if (caught instanceof SkillRateLimited) {
       const { decision } = caught
@@ -926,7 +1102,11 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
     if (caught instanceof SkillHttpError) return fail(c, caught.status, caught.code, caught.extra)
     if (caught instanceof BearerError) return fail(c, caught.status, caught.code)
     if (caught instanceof z.ZodError) return fail(c, 400, 'invalid_request')
-    logger.error('skill request failed', { path: c.req.path, ...errorFields(caught) })
+    // A capability segment must never reach the log, not even on an unexpected error.
+    logger.error('skill request failed', {
+      path: redactSkillRequestPath(c.req.path),
+      ...errorFields(caught)
+    })
     return fail(c, 500, 'internal')
   })
 
@@ -937,13 +1117,19 @@ class SkillPackageMissing extends Error {
   override name = 'SkillPackageMissing'
 }
 
-class SkillIdempotencyRaced extends Error {
-  override name = 'SkillIdempotencyRaced'
-}
+type RefusalKind = 'name_taken' | 'id_conflict' | 'version_conflict' | 'quota'
 
-
-async function removeFile(path: string): Promise<void> {
-  await rm(path, { force: true }).catch(() => undefined)
+function failureCodeFor(kind: RefusalKind): string {
+  switch (kind) {
+    case 'name_taken':
+      return 'skill_package_name_taken'
+    case 'id_conflict':
+      return 'skill_package_id_conflict'
+    case 'version_conflict':
+      return 'skill_package_version_conflict'
+    case 'quota':
+      return 'skill_package_storage_quota_exceeded'
+  }
 }
 
 export function failureCodeOf(error: unknown): { status: number; code: string; reason: string } {
@@ -969,16 +1155,18 @@ export function failureCodeOf(error: unknown): { status: number; code: string; r
   }
 }
 
-/** Upload expiry, quarantine cleanup and blob sweeping; safe to run on a timer and on delete. */
+/**
+ * Upload expiry, quarantine cleanup and blob sweeping; safe to run on a timer and on delete.
+ * The unlink runs inside a transaction that holds the same advisory lock a publish takes, and
+ * re-checks for a live version after taking it, so a blob a concurrent publish just reused is
+ * never removed.
+ */
 export async function sweepSkillStorage(
   db: Database,
   blobs: SkillBlobStore,
   nowMs: number = Date.now()
 ): Promise<{ uploads: number; quarantine: number; blobs: number }> {
   const expired = await expireUploads(db, new Date(nowMs))
-  for (const upload of expired) {
-    await blobs.removeQuarantine(upload.id).catch(() => undefined)
-  }
   const pending = await listPendingUploadIds(db)
   const quarantine = await blobs.sweepQuarantine(
     new Set(pending),
@@ -989,7 +1177,21 @@ export async function sweepSkillStorage(
     keep: report.keep,
     deletedAtByKey: report.deletedAtByKey,
     cutoffMs: nowMs - SKILL_LIMITS.deletedBlobGraceMs,
-    orphanCutoffMs: nowMs - SKILL_LIMITS.orphanGraceMs
+    orphanCutoffMs: nowMs - SKILL_LIMITS.orphanGraceMs,
+    gate: (key, remove) =>
+      db.withTransaction(async (tx) => {
+        await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [key])
+        const live = await tx.query(
+          `SELECT 1 FROM skill_package_versions v
+             JOIN skill_packages p ON p.id = v.package_id
+            WHERE v.storage_key = $1 AND p.deleted_at IS NULL
+            LIMIT 1`,
+          [key]
+        )
+        if (live.rows.length > 0) return false
+        await remove()
+        return true
+      })
   })
   return { uploads: expired.length, quarantine, blobs: blobsRemoved }
 }
