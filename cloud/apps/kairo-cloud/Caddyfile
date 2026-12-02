@@ -83,6 +83,7 @@
 				request>headers>Authorization delete
 				request>headers>Proxy-Authorization delete
 				request>headers>Cookie delete
+				request>headers>Referer delete
 				request>headers>X-Forwarded-For delete
 				request>headers>X-Real-Ip delete
 				request>remote_ip delete
@@ -124,6 +125,8 @@
 		respond `{"code":"artifact_not_found"}` 404
 	}
 
+	# Artifact slugs are capabilities too: the same rewrite and deletion as the identity log, so a
+	# slug never reaches the log directly or through a Referer.
 	log {
 		output file /data/artifacts-access.log {
 			roll_size 50MiB
@@ -133,8 +136,11 @@
 		format filter {
 			wrap json
 			fields {
+				request>uri regexp "(/a/)[^/?&]+" "$1:redacted"
 				request>headers>Authorization delete
+				request>headers>Proxy-Authorization delete
 				request>headers>Cookie delete
+				request>headers>Referer delete
 				request>headers>X-Forwarded-For delete
 				request>headers>X-Real-Ip delete
 				request>remote_ip delete
