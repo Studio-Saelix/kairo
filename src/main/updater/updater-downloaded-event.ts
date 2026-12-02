@@ -46,11 +46,18 @@ export function handleUpdateDownloaded(
 
   context.armQuitInstallHandler()
 
+  const isCurrentArtifact = (): boolean =>
+    context.getDownloadedUpdateArtifact() === info.downloadedFile
+
   void (async () => {
     const signature = await context.verifyDownloadedUpdateSignature(
       info.version,
       info.downloadedFile
     )
+    // A newer update-downloaded event replaces the artifact while verification awaits.
+    if (!isCurrentArtifact()) {
+      return
+    }
     if (!signature.ok) {
       context.clearDownloadedUpdateArtifact()
       rejectUnverifiedDownloadStatus(context.sendStatus, info.version, signature)
@@ -60,11 +67,14 @@ export function handleUpdateDownloaded(
     context.autoUpdater.autoInstallOnAppQuit = context.allowQuitInstallAfterVerification()
     const macInstallerReady = process.platform === 'darwin' ? isMacInstallerReady() : true
     recordUpdaterLifecycle('update_downloaded', { version: info.version, macInstallerReady })
+    const linuxPackageStatus = await resolveLinuxPackageDownloadedStatus(info)
+    if (!isCurrentArtifact()) {
+      return
+    }
     // Launch the updated daemon from its unpacked runtime, not the mounted AppImage.
     void preExtractDownloadedAppImageUpdate(info.downloadedFile, (filePath) =>
       linuxPackageRecovery.isInUpdaterPendingCache(filePath)
     )
-    const linuxPackageStatus = await resolveLinuxPackageDownloadedStatus(info)
     if (linuxPackageStatus) {
       context.sendStatus(linuxPackageStatus)
       return

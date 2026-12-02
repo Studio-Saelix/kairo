@@ -146,6 +146,15 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
           return
         }
 
+        // A concurrent error or newer check during the probe must not overwrite newer state.
+        const externallyManaged = await detectExternallyManagedLinuxInstall()
+        if (!isActiveUpdateCheckAttempt(attemptId)) {
+          return
+        }
+        if (getCurrentStatus().state !== 'checking' && getCurrentStatus().state !== 'idle') {
+          return
+        }
+
         // A concurrent error during the fetch must not leave stale available state.
         setAvailableVersion(info.version)
         setAvailableReleaseUrl(null)
@@ -168,7 +177,7 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
             version: info.version,
             changelog,
             // Tell clients this host cannot self-update before offering a download.
-            ...((await detectExternallyManagedLinuxInstall()) ? { externallyManaged: true } : {})
+            ...(externallyManaged ? { externallyManaged: true } : {})
           },
           {
             eligible:

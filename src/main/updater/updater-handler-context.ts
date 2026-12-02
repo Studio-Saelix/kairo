@@ -34,6 +34,7 @@ export type UpdaterHandlerContext = {
   shouldAcceptDownloadedUpdate: (version: string, obsolete: boolean) => boolean
   clearDownloadedUpdateArtifact: () => void
   rememberDownloadedUpdateArtifact: (downloadedFile: string | null | undefined) => void
+  getDownloadedUpdateArtifact: () => string | null
   armQuitInstallHandler: () => void
   allowQuitInstallAfterVerification: () => boolean
   watchMacStaging: (version: string) => void

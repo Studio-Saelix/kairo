@@ -79,6 +79,7 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
       clearDownloadedUpdateArtifact: () => this.clearDownloadedUpdateArtifact(),
       rememberDownloadedUpdateArtifact: (downloadedFile) =>
         this.rememberDownloadedUpdateArtifact(downloadedFile),
+      getDownloadedUpdateArtifact: () => this.downloadedArtifactPath,
       armQuitInstallHandler: () => this.armQuitInstallHandler(),
       allowQuitInstallAfterVerification: () => this.implicitInstallOnQuit
     }
