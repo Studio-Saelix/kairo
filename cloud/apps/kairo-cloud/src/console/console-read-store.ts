@@ -16,6 +16,17 @@ const asObject = (value: unknown): Record<string, unknown> =>
 // 2 x CONNECTOR_LIMITS.pollTimeoutMs (70 s): a host that missed one held poll is still online.
 export const HOST_ONLINE_WINDOW_SECONDS = 140
 
+// Fixed, honest table limits. The console has no pagination: each page says how many it shows.
+export const HOST_LIMIT = 100
+export const BOT_LIMIT = 500
+export const TRIGGER_LIMIT = 500
+export const DELIVERY_BACKLOG_LIMIT = 100
+export const DELIVERY_OUTCOME_LIMIT = 50
+export const ARTIFACT_LIMIT = 100
+export const AUDIT_LIMIT = 100
+export const GITHUB_LINK_LIMIT = 100
+export const GITHUB_INSTALLATION_LIMIT = 100
+
 export type HostRow = Readonly<{
   machineId: string
   name: string | null
@@ -46,8 +57,9 @@ export async function listHosts(db: Queryable, accountId: string): Promise<HostR
        LEFT JOIN connector_hosts ch
          ON ch.account_id = m.account_id AND ch.machine_id = m.machine_id
       WHERE m.account_id = $1
-      ORDER BY m.machine_id`,
-    [accountId, HOST_ONLINE_WINDOW_SECONDS]
+      ORDER BY ch.last_poll_at DESC NULLS LAST, m.machine_id
+      LIMIT $3`,
+    [accountId, HOST_ONLINE_WINDOW_SECONDS, HOST_LIMIT]
   )
   return result.rows.map((row) => ({
     machineId: asString(row.machine_id),
@@ -80,8 +92,9 @@ export type BotRow = Readonly<{
 
 export async function listBots(db: Queryable, accountId: string): Promise<BotRow[]> {
   const result = await db.query(
-    'SELECT machine_id, bot_id, record FROM host_bots WHERE account_id = $1 ORDER BY machine_id, bot_id',
-    [accountId]
+    `SELECT machine_id, bot_id, record FROM host_bots
+      WHERE account_id = $1 ORDER BY machine_id, bot_id LIMIT $2`,
+    [accountId, BOT_LIMIT]
   )
   return result.rows.map((row) => {
     const record = asObject(row.record)
@@ -122,8 +135,9 @@ export async function listTriggers(db: Queryable, accountId: string): Promise<Tr
     `SELECT machine_id, trigger_id, automation_id, source, event, rule
        FROM host_triggers
       WHERE account_id = $1
-      ORDER BY machine_id, source, event, trigger_id`,
-    [accountId]
+      ORDER BY machine_id, source, event, trigger_id
+      LIMIT $2`,
+    [accountId, TRIGGER_LIMIT]
   )
   return result.rows.map((row) => {
     const { from, ...rule } = asObject(row.rule)
@@ -158,8 +172,8 @@ export type GitHubInstallationRow = Readonly<{
 export async function listGitHubLinks(db: Queryable, accountId: string): Promise<GitHubLinkRow[]> {
   const result = await db.query(
     `SELECT github_user_id, login, linked_at FROM github_links
-      WHERE account_id = $1 ORDER BY linked_at`,
-    [accountId]
+      WHERE account_id = $1 ORDER BY linked_at LIMIT $2`,
+    [accountId, GITHUB_LINK_LIMIT]
   )
   return result.rows.map((row) => ({
     githubUserId: String(row.github_user_id),
@@ -177,8 +191,9 @@ export async function listGitHubInstallations(
             repository_selection, repositories
        FROM github_installations
       WHERE account_id = $1
-      ORDER BY target_login, installation_id`,
-    [accountId]
+      ORDER BY target_login, installation_id
+      LIMIT $2`,
+    [accountId, GITHUB_INSTALLATION_LIMIT]
   )
   return result.rows.map((row) => ({
     installationId: String(row.installation_id),
@@ -206,6 +221,7 @@ export type DeliveryBacklogRow = Readonly<{
 
 export type DeliveryOutcomeRow = Readonly<{
   machineId: string
+  conversationKey: string
   kind: string
   state: string
   payloadBytes: number
@@ -228,8 +244,9 @@ export async function listDeliveryBacklog(
        FROM deliveries
       WHERE account_id = $1
       GROUP BY machine_id
-      ORDER BY machine_id`,
-    [accountId]
+      ORDER BY machine_id
+      LIMIT $2`,
+    [accountId, DELIVERY_BACKLOG_LIMIT]
   )
   return result.rows.map((row) => ({
     machineId: asString(row.machine_id),
@@ -246,16 +263,17 @@ export async function listDeliveryOutcomes(
   accountId: string
 ): Promise<DeliveryOutcomeRow[]> {
   const result = await db.query(
-    `SELECT machine_id, kind, state, pg_column_size(payload) AS payload_bytes,
+    `SELECT machine_id, conversation_key, kind, state, pg_column_size(payload) AS payload_bytes,
             created_at, settled_at
        FROM deliveries
       WHERE account_id = $1 AND state IN ('done', 'expired')
       ORDER BY COALESCE(settled_at, created_at) DESC
-      LIMIT 50`,
-    [accountId]
+      LIMIT $2`,
+    [accountId, DELIVERY_OUTCOME_LIMIT]
   )
   return result.rows.map((row) => ({
     machineId: asString(row.machine_id),
+    conversationKey: asString(row.conversation_key),
     kind: asString(row.kind),
     state: asString(row.state),
     payloadBytes: asNumber(row.payload_bytes),
@@ -286,8 +304,8 @@ export async function listConsoleArtifacts(
        FROM artifacts
       WHERE account_id = $1 AND deleted_at IS NULL
       ORDER BY created_at DESC
-      LIMIT 100`,
-    [accountId]
+      LIMIT $2`,
+    [accountId, ARTIFACT_LIMIT]
   )
   return result.rows.map((row) => ({
     slug: asString(row.slug),
@@ -310,8 +328,26 @@ export async function listAuditRows(db: Queryable, accountId: string): Promise<A
     `SELECT kind, created_at FROM audit_events
       WHERE account_id = $1
       ORDER BY created_at DESC
-      LIMIT 100`,
-    [accountId]
+      LIMIT $2`,
+    [accountId, AUDIT_LIMIT]
   )
   return result.rows.map((row) => ({ kind: asString(row.kind), createdAt: asDate(row.created_at) }))
+}
+
+export type ArtifactSummary = Readonly<{ count: number; totalBytes: number }>
+
+export async function summarizeArtifacts(
+  db: Queryable,
+  accountId: string
+): Promise<ArtifactSummary> {
+  const result = await db.query(
+    `SELECT count(*)::int AS count, COALESCE(sum(byte_size), 0)::bigint AS total_bytes
+       FROM artifacts
+      WHERE account_id = $1 AND deleted_at IS NULL`,
+    [accountId]
+  )
+  return {
+    count: asNumber(result.rows[0]?.count),
+    totalBytes: asNumber(result.rows[0]?.total_bytes)
+  }
 }
