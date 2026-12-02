@@ -216,6 +216,31 @@ or Sencho health checks.
 `TRUSTED_PROXY_HOPS` is the proxy rule: one Caddy in front → `1`; the app reached directly → `0`
 (ignore `X-Forwarded-For`, key rate limits on the socket address).
 
+### The console (`/admin`)
+
+The console is served by the same app on the identity origin, never on the artifacts origin.
+Caddy needs no change: `https://<KAIRO_CLOUD_HOST>/admin` is the entry point and redirects to
+`/admin/login` when there is no live session. Sign-in reuses the existing authorize page and needs
+the account's password and a current TOTP code. `AUTH_ALLOWED_CLIENT_IDS` must include
+`kairo-console` (the default is `orca-desktop,kairo-console`); the console client may use exactly
+one callback, `<PUBLIC_BASE_URL>/admin/callback`.
+
+The browser holds `__Host-kairo-console` (HttpOnly, Secure, `Path=/`, SameSite=Strict) and the
+server holds a `console_sessions` row tied to a `session_families` row. It expires after 12 hours.
+End it with the console's sign-out, by disabling the account (`node dist/cli/account.js disable`,
+which revokes the account's families and machines), or by revoking the family directly:
+
+```sh
+docker compose exec postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+  -c "UPDATE session_families SET revoked_at = now() WHERE id = (SELECT family_id FROM console_sessions WHERE account_id = '<account-uuid>' AND revoked_at IS NULL);"
+```
+
+Every non-GET needs `X-Kairo-CSRF` (the shell's `meta[name=csrf-token]`) and an `Origin` equal to
+`PUBLIC_BASE_URL`. The two destructive actions (`POST /admin/api/artifacts/:slug/delete`,
+`POST /admin/api/machines/:machineId/revoke`) additionally need a fresh TOTP in `totp` and are
+rejected when it is stale or replayed. Console responses carry a strict CSP and `no-store`; the
+artifacts origin answers `/admin` with `404`, and its Caddy site only proxies `/a/*`.
+
 ## 7. Backups
 
 Backups are encrypted with `age` before they touch disk. Only the public recipient is on the VM.
