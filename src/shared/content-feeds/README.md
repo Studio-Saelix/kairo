@@ -5,8 +5,8 @@ them; there is no content server, deployment, or app release involved.
 
 | Feed                       | Tracked file                                                  | App consumer                                                |
 | -------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
-| What's new changelog       | `content-feeds/changelog.json`                                | `src/main/updater/releases/updater-changelog.ts`            |
-| Nudge and rollout campaign | `content-feeds/nudge.json`                                    | `src/main/updater/nudges/nudge-campaign.ts`                 |
+| What's new changelog       | `src/shared/content-feeds/changelog.json`                     | `src/main/updater/releases/updater-changelog.ts`            |
+| Nudge and rollout campaign | `src/shared/content-feeds/nudge.json`                         | `src/main/updater/nudges/nudge-campaign.ts`                 |
 | Agent model requirements   | `src/main/agent-cli-update/agent-cli-model-requirements.json` | `src/main/agent-cli-update/agent-cli-model-requirements.ts` |
 
 ## Origins and trust
@@ -31,7 +31,7 @@ Feeds are untrusted input even though they live in this repository:
 
 - `APPLICATION_CHANGELOG_CONFIGURED` is on because the tracked changelog file exists.
 - `AGENT_CLI_REMOTE_REQUIREMENTS_CONFIGURED` is on because the tracked model list exists.
-- `APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED` stays off until `content-feeds/nudge.json.sig`
+- `APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED` stays off until `src/shared/content-feeds/nudge.json.sig`
   is published. Turning it on is a one line change after the signature is committed.
 
 ## Generating the changelog
@@ -44,7 +44,7 @@ node config/scripts/content-feeds/generate-changelog-feed.mjs
 
 The script reads `Studio-Saelix/kairo` releases from the GitHub API, keeps the newest 100 valid
 entries, takes the first image only when it is hosted in this repository, and writes
-`content-feeds/changelog.json`. Use `--check` to fail when the tracked file is stale. Commit the
+`src/shared/content-feeds/changelog.json`. Use `--check` to fail when the tracked file is stale. Commit the
 generated file on its own so the feed updates without an app release.
 
 ## Signing the nudge and rollout feed
@@ -53,10 +53,10 @@ The nudge feed can enable or kill features, so it uses the existing update signi
 repository write access alone. Sign it with the same Ed25519 key that signs update artifacts:
 
 ```sh
-KAIRO_UPDATE_SIGNING_KEY=... node config/scripts/release/sign-content-feed.mjs content-feeds/nudge.json
+KAIRO_UPDATE_SIGNING_KEY=... node config/scripts/release/sign-content-feed.mjs src/shared/content-feeds/nudge.json
 ```
 
-The script writes `content-feeds/nudge.json.sig` and prints the public key. Commit both files, then
+The script writes `src/shared/content-feeds/nudge.json.sig` and prints the public key. Commit both files, then
 set `APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED` to true in a one line change. Set an `expiresAt`
 on every campaign so an old file cannot be replayed indefinitely.
 
@@ -68,4 +68,4 @@ secret and leaves the feed disabled until the signature is committed.
 ## Pending verification
 
 The rendered what's new panel still needs a visual check in the release rehearsal, with a populated
-`content-feeds/changelog.json` and a real update offer.
+`src/shared/content-feeds/changelog.json` and a real update offer.

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates content-feeds/changelog.json from this repository's GitHub release notes.
+// Generates src/shared/content-feeds/changelog.json from this repository's GitHub release notes.
 // Release notes stay the source of truth; the tracked JSON is what the app reads.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 
 const REPO_ROOT = path.join(import.meta.dirname, '../../..')
 const PACKAGE_PATH = path.join(REPO_ROOT, 'package.json')
-const DEFAULT_OUTPUT = path.join(REPO_ROOT, 'content-feeds/changelog.json')
+const DEFAULT_OUTPUT = path.join(REPO_ROOT, 'src/shared/content-feeds/changelog.json')
 const MAX_ENTRIES = 100
 const MAX_TITLE_LENGTH = 200
 const MAX_DESCRIPTION_LENGTH = 4000

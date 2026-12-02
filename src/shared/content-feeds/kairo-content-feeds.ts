@@ -6,7 +6,7 @@ const GITHUB_RAW_ORIGIN = 'https://raw.githubusercontent.com'
 const KAIRO_REPOSITORY_PATH = `/${KAIRO_RELEASES_REPOSITORY}/`
 const DEFAULT_BRANCH = 'main'
 
-export const KAIRO_CONTENT_FEEDS_RAW_BASE = `${GITHUB_RAW_ORIGIN}${KAIRO_REPOSITORY_PATH}${DEFAULT_BRANCH}/content-feeds`
+export const KAIRO_CONTENT_FEEDS_RAW_BASE = `${GITHUB_RAW_ORIGIN}${KAIRO_REPOSITORY_PATH}${DEFAULT_BRANCH}/src/shared/content-feeds`
 
 export const KAIRO_CHANGELOG_FEED_URL = `${KAIRO_CONTENT_FEEDS_RAW_BASE}/changelog.json`
 export const KAIRO_NUDGE_FEED_URL = `${KAIRO_CONTENT_FEEDS_RAW_BASE}/nudge.json`

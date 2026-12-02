@@ -18,7 +18,7 @@ describe('changelog feed generator', () => {
       {
         tag_name: 'v1.2.3',
         name: 'Faster terminals',
-        body: '## Changes\n\n![demo](https://raw.githubusercontent.com/Studio-Saelix/kairo/main/content-feeds/demo.gif)',
+        body: '## Changes\n\n![demo](https://raw.githubusercontent.com/Studio-Saelix/kairo/main/src/shared/content-feeds/demo.gif)',
         html_url: 'https://github.com/Studio-Saelix/kairo/releases/tag/v1.2.3'
       },
       coordinates
@@ -27,8 +27,9 @@ describe('changelog feed generator', () => {
       version: '1.2.3',
       title: 'Faster terminals',
       description:
-        '## Changes\n\n![demo](https://raw.githubusercontent.com/Studio-Saelix/kairo/main/content-feeds/demo.gif)',
-      mediaUrl: 'https://raw.githubusercontent.com/Studio-Saelix/kairo/main/content-feeds/demo.gif',
+        '## Changes\n\n![demo](https://raw.githubusercontent.com/Studio-Saelix/kairo/main/src/shared/content-feeds/demo.gif)',
+      mediaUrl:
+        'https://raw.githubusercontent.com/Studio-Saelix/kairo/main/src/shared/content-feeds/demo.gif',
       releaseNotesUrl: 'https://github.com/Studio-Saelix/kairo/releases/tag/v1.2.3'
     })
   })

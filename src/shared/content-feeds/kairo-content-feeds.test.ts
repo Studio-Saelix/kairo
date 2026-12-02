@@ -11,8 +11,8 @@ import {
 
 const REPO_ROOT = join(__dirname, '../../..')
 const FEED_FILES = [
-  join(REPO_ROOT, 'content-feeds/changelog.json'),
-  join(REPO_ROOT, 'content-feeds/nudge.json')
+  join(REPO_ROOT, 'src/shared/content-feeds/changelog.json'),
+  join(REPO_ROOT, 'src/shared/content-feeds/nudge.json')
 ]
 const FEED_CONSUMER_DIRECTORIES = [
   join(REPO_ROOT, 'src/main/content-feeds'),
