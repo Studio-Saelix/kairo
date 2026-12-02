@@ -8,6 +8,39 @@ export type ObjectiveIssueTransitionResult =
   | { ok: true; transition: MiotsuObjectiveIssueTransition }
   | { ok: false; message: string }
 
+export const MIOTSU_PLANNING_TRANSITION_SCOPE = 'issue:transition'
+
+export type ObjectiveTransitionCapability =
+  | { ok: true }
+  | { ok: false; code: 'planning_profile_missing' | 'planning_scope_missing'; message: string }
+
+/**
+ * Completion moves every required issue to the project's completed state. That write needs the
+ * Planning Profile and its transition scope, so a claim is refused before any work starts rather
+ * than discovering the missing scope after Miotsu already reports the objective complete.
+ */
+export function checkObjectiveTransitionCapability(input: {
+  scopes: readonly string[]
+  planningProfilePresent: boolean
+}): ObjectiveTransitionCapability {
+  if (!input.planningProfilePresent) {
+    return {
+      ok: false,
+      code: 'planning_profile_missing',
+      message:
+        'planning_profile_missing: Miotsu does not advertise the Planning Profile, so a completed issue cannot be moved. Enable the Planning Profile before claiming; no work is started.'
+    }
+  }
+  if (!input.scopes.includes(MIOTSU_PLANNING_TRANSITION_SCOPE)) {
+    return {
+      ok: false,
+      code: 'planning_scope_missing',
+      message: `planning_scope_missing: the Miotsu token does not grant ${MIOTSU_PLANNING_TRANSITION_SCOPE}, so a completed issue cannot be moved to its completed state. Reconnect with a token that grants ${MIOTSU_PLANNING_TRANSITION_SCOPE} before claiming; no work is started.`
+    }
+  }
+  return { ok: true }
+}
+
 /**
  * Transitions one completed issue through the Planning Profile with the completion's own
  * credential. The resulting state is read back from the response and recorded with the objective.

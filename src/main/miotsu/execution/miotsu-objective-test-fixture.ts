@@ -70,7 +70,8 @@ export async function createObjectiveTestContext(
         'objectives:claim',
         'objectives:status',
         'objectives:cancel',
-        'evidence:write'
+        'evidence:write',
+        'issue:transition'
       ])
     ],
     projectIds: [],

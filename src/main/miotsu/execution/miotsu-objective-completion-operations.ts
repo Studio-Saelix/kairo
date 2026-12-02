@@ -11,7 +11,10 @@ import { completeMiotsuObjectiveApi } from './miotsu-objective-write-api'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import { revokeForCredentialChange } from './miotsu-objective-intake-operations'
 import { readObjectiveCompletionAuthority } from './miotsu-objective-completion-authority'
-import { finishObjectiveCompletion } from './miotsu-objective-completion-transition'
+import {
+  finishObjectiveCompletion,
+  retryAcceptedObjectiveCompletion
+} from './miotsu-objective-completion-transition'
 import {
   connectionMatches,
   error,
@@ -67,6 +70,22 @@ export async function completeObjective(
   }
   const reconciled = reconcileMiotsuObjective(pinned, read.objective)
   if (!reconciled.ok) {
+    if (
+      reconciled.reason === 'completed' &&
+      read.objective.revision === pinned.revision &&
+      read.objective.document.graphVersion === pinned.graphVersion
+    ) {
+      const retried = await retryAcceptedObjectiveCompletion({
+        runtime,
+        opened,
+        association: pinned,
+        objective: read.objective,
+        etagVersion: read.etagVersion
+      })
+      if (retried !== null) {
+        return retried
+      }
+    }
     const replayed =
       read.objective.revision === pinned.revision &&
       read.objective.document.graphVersion === pinned.graphVersion
