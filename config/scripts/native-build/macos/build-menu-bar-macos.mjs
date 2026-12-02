@@ -27,15 +27,42 @@ export function buildDevMenuBarApp(parentAppPath, parentBundleId) {
   })
 }
 
-export function buildMenuBarApp({
-  appPath,
-  bundleId = 'com.stablyai.orca.menu-bar',
-  singleArch = false
-} = {}) {
+/** A packaged helper belongs to the parent app's bundle family, never another product's. */
+export function menuBarBundleId(identity) {
+  return `${identity.applicationId}.menu-bar`
+}
+
+export function menuBarInfoPlist({ productName, bundleId, version }) {
+  const escape = (value) =>
+    String(value).replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]
+    )
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>orca-menu-bar</string>
+<key>CFBundleIdentifier</key><string>${escape(bundleId)}</string>
+<key>CFBundleName</key><string>${escape(`${productName} Menu Bar`)}</string>
+<key>CFBundleDisplayName</key><string>${escape(`${productName} Menu Bar`)}</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>${escape(version)}</string>
+<key>CFBundleShortVersionString</key><string>${escape(version)}</string>
+<key>LSMinimumSystemVersion</key><string>13.4</string>
+<key>LSUIElement</key><true/>
+</dict></plist>\n`
+}
+
+export function buildMenuBarApp({ appPath, bundleId, singleArch = false } = {}) {
   if (process.platform !== 'darwin') {
     return
   }
   const root = path.resolve(import.meta.dirname, '../../../..')
+  const identity = JSON.parse(
+    readFileSync(path.join(root, 'src/shared/app-lifecycle/identity/product-identity.json'), 'utf8')
+  )
+  const productName = identity.productName
+  bundleId ??= menuBarBundleId(identity)
   appPath ??= path.join(root, 'native/menu-bar-macos/.build/release/Orca Menu Bar.app')
   const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version.split(
     /[+-]/
@@ -48,26 +75,9 @@ export function buildMenuBarApp({
     argv: [...(singleArch ? ['--single-arch'] : []), '--output', executable]
   })
   mkdirSync(path.join(appPath, 'Contents'), { recursive: true })
-  const escape = (value) =>
-    String(value).replace(
-      /[&<>"']/g,
-      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]
-    )
   writeFileSync(
     path.join(appPath, 'Contents/Info.plist'),
-    `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0"><dict>
-<key>CFBundleExecutable</key><string>orca-menu-bar</string>
-<key>CFBundleIdentifier</key><string>${escape(bundleId)}</string>
-<key>CFBundleName</key><string>Orca Menu Bar</string>
-<key>CFBundleDisplayName</key><string>Orca Menu Bar</string>
-<key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>${escape(version)}</string>
-<key>CFBundleShortVersionString</key><string>${escape(version)}</string>
-<key>LSMinimumSystemVersion</key><string>13.4</string>
-<key>LSUIElement</key><true/>
-</dict></plist>\n`
+    menuBarInfoPlist({ productName, bundleId, version })
   )
 }
 
