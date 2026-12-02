@@ -45,7 +45,8 @@ export default function globalSetup(): void {
     // Use E2E mode to expose window.__store; retain the env flag for older local overrides.
     console.error('[e2e] Building Electron app with electron-vite build --mode e2e...')
     execSync('npx electron-vite build --mode e2e', {
-      env: { ...process.env, VITE_EXPOSE_STORE: 'true' },
+      // The workbench fixture exercises Kairo Cloud through its dev-auth seam.
+      env: { ...process.env, VITE_EXPOSE_STORE: 'true', KAIRO_CLOUD_CONFIGURED: '1' },
       cwd: root,
       stdio: 'inherit',
       // Allow healthy Windows renderer builds to outlast 120s before specs start.
