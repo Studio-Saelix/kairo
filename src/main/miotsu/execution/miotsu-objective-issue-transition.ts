@@ -57,11 +57,11 @@ export async function transitionCompletedObjectiveIssue(
     }
   }
   const project = await readProjectFor(access, issue.value)
-  const target = completedState(project)
+  const target = resolveCompletedProjectState(project)
   if (target === null) {
     return {
       ok: false,
-      message: `issue transition unavailable: the project has no completed state for issue ${input.issueId}.`
+      message: `issue transition unavailable: the project has no state with stateType completed, so issue ${input.issueId} cannot be moved. Kairo does not guess a completed column by name; add a completed state in Miotsu.`
     }
   }
   if (issue.value.stateId === target.id) {
@@ -117,13 +117,10 @@ async function readProjectFor(
   return project.ok ? project.value : null
 }
 
-/** Planning Profile states carry no type, so completion is the usual terminal name. */
-function completedState(
+/** Completion is the project's `stateType = completed` column; a display name is never the key. */
+export function resolveCompletedProjectState(
   project: MiotsuProjectCatalog | null
 ): Readonly<{ id: string; name: string }> | null {
-  return (
-    project?.states.find((state) =>
-      /(^|[\s_-])(done|completed?|closed|shipped|resolved|finished)([\s_-]|$)/i.test(state.name)
-    ) ?? null
-  )
+  const state = project?.states.find((entry) => entry.stateType?.toLowerCase() === 'completed')
+  return state === undefined ? null : { id: state.id, name: state.name }
 }

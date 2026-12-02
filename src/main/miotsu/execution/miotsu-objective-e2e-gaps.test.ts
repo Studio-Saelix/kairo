@@ -5,6 +5,7 @@ import {
   parseAttemptStartedAtUtc,
   selectAttemptPullRequest
 } from './miotsu-objective-pull-request-observation'
+import { resolveCompletedProjectState } from './miotsu-objective-issue-transition'
 import { verifyObjectiveCriteria } from './miotsu-objective-criteria-verification'
 import {
   objectiveReviewerReadiness,
@@ -226,6 +227,35 @@ describe('objective end-to-end gaps', () => {
         baseBranch: 'main',
         implementationHeadSha: SHA,
         attemptStartedAt: '2026-12-02 21:26:34'
+      })
+    ).toBeNull()
+  })
+
+  it('resolves the completed column by stateType, never by its display name', () => {
+    const shipped = resolveCompletedProjectState({
+      id: 'project-1',
+      ref: 'MKT',
+      key: 'MKT',
+      name: 'Marketing',
+      states: [
+        { id: '1', name: 'Todo', stateType: 'unstarted' },
+        { id: '2', name: 'Shipped', stateType: 'completed' }
+      ],
+      labels: [],
+      issueTypes: [],
+      webUrl: null
+    })
+    expect(shipped).toEqual({ id: '2', name: 'Shipped' })
+    expect(
+      resolveCompletedProjectState({
+        id: 'project-2',
+        ref: 'OPS',
+        key: 'OPS',
+        name: 'Operations',
+        states: [{ id: '1', name: 'Done', stateType: 'started' }],
+        labels: [],
+        issueTypes: [],
+        webUrl: null
       })
     ).toBeNull()
   })
