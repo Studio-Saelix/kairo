@@ -14,6 +14,7 @@ The stack is in [`cloud/apps/kairo-cloud`](../apps/kairo-cloud):
 | `migrate`  | One-shot forward-only migrations as the owner; `app` waits for exit 0 |
 | `backup`   | One-shot `pg_dump` as `kairo_backup` (read-only) + `age`, `--profile backup` |
 | `maintenance` | One-shot audit pruning as the owner, `--profile maintenance`        |
+| `watchdog` | One-shot readiness and alert check, `--profile monitor` |
 
 Only Caddy publishes ports. `postgres` lives on an internal network with no gateway; the app is on
 that network and on the edge network, which is also its only egress path to GitHub. Three roles:
@@ -467,7 +468,69 @@ the app and Caddy root filesystems are read-only.
 | Container exits with "Invalid configuration" | `docker compose logs app` (the list has no secret values) | Fix the named variables in `.env`. Common causes: placeholder `SESSION_SIGNING_KEY`, non-URL-safe `POSTGRES_PASSWORD`/`KAIRO_APP_PASSWORD`, `PUBLIC_BASE_URL` not matching `KAIRO_CLOUD_HOST`. |
 | Disk full | `df -h`, `docker system df`, `du -sh backups` | Prune old images (`docker image prune`), copy backups off-box, check retention. Never delete the `pgdata` volume to reclaim space. |
 
-## 13. Sencho
+## 13. Monitoring and alerts
+
+Only the app and containers that can reach its Compose network can read `GET /status` and
+`GET /metrics`. Both Caddy origins return `404` for these paths. On an existing installation,
+recreate `caddy` to load the updated Caddyfile and verify both public origins before enabling the
+monitor. Keep the app port unpublished in production. From the Compose project directory, run:
+
+```sh
+docker compose exec -T app wget -qO- http://127.0.0.1:8080/status
+docker compose exec -T app wget -qO- http://127.0.0.1:8080/metrics
+```
+
+`/status` returns JSON and answers `503` when readiness or the aggregate query fails. Read the app
+logs for the reason. `/metrics` returns Prometheus text with `kairo_ready 0` while unready and omits
+database gauges it cannot evaluate. The oldest queued age includes rows awaiting the expiry sweep.
+A conversation is blocked when a queued head with a current lease or an expired, uncollected head
+keeps another queued delivery from being leased. `received` releases the next delivery.
+
+Host counts describe enabled, non-revoked connector hosts that have sent a hello. The five-minute
+polling window excludes a poll exactly five minutes old. The oldest poll age excludes hosts that
+have never polled. Artifact bytes sum current source sizes for artifacts retained by the sweep
+policy. Use `du` on the artifacts volume for disk usage including rendered pages and files awaiting
+cleanup. Webhook totals and the rolling one-hour rejection window reset on app restart. The last
+accepted timestamp falls back to the retained webhook ledger after a restart. Pings, unsupported
+events and duplicate webhooks do not advance the accepted count.
+
+### Schedule the watchdog
+
+Set `ALERT_WEBHOOK_URL` in the deployment's `.env` to an HTTPS receiver that accepts JSON. The
+watchdog sends `fingerprint`, `status` (`firing` or `recovered`), `message` and `details`. Check that
+the receiver routes these messages to an operator. Leave the URL empty for log-only operation.
+
+Create the private state directory once and run a manual check. The lock serializes checks so
+overlapping invocations cannot send duplicate notifications. `--no-deps` lets the check report a
+stopped app without starting it.
+
+```sh
+sudo install -d -m 0700 -o 1000 -g 1000 /var/lib/kairo-cloud/watchdog
+sudo flock -n /var/lib/kairo-cloud/watchdog/lock docker compose --profile monitor run --rm --no-deps -T watchdog
+```
+
+Add this line to the host's root crontab. The watchdog writes one JSON line per check to the log
+and exits nonzero on a failing check or failed notification. Include the log in the host's log
+rotation.
+
+```cron
+* * * * * cd /opt/kairo/cloud/apps/kairo-cloud && flock -n /var/lib/kairo-cloud/watchdog/lock docker compose --progress quiet --profile monitor run --rm --no-deps -T watchdog >> /var/log/kairo-cloud-watchdog.log
+```
+
+| Fingerprint | When it fires | First check |
+| --- | --- | --- |
+| `kairo-cloud.unready` | Either `/readyz` or `/status` is unreachable, unready or returns unusable data | Check `docker compose ps app postgres migrate` and `docker compose logs --tail=100 app postgres migrate`. Check for failed migrations, storage pressure and DB connectivity. |
+| `kairo-cloud.queue_age` | A queued delivery is older than `ALERT_QUEUE_AGE_SECONDS` (900) | Check polling and blocked conversations in `/status`. On the expected bot host, check the connector logs for stale hellos, missing acknowledgements or a stopped connector. |
+| `kairo-cloud.host_silence` | An enabled host that previously polled has been silent longer than `ALERT_HOST_SILENCE_SECONDS` (600) | Check **Hosts** in the owning account's console for the last poll. Check the host's Kairo process, network and connector sign-in. Revoke decommissioned hosts through the console. |
+| `kairo-cloud.webhook_rejections` | The last hour contains more rejections than `ALERT_REJECTIONS_PER_HOUR` (50) | Check rejection counts by reason in `/status`, app logs and GitHub delivery history. Look for a webhook secret mismatch, a saturated rate limit or repeated ingest retries. |
+
+An alert repeats at most once per `ALERT_REPEAT_SECONDS` (3600). When an alerted condition clears,
+the watchdog sends a recovery with the same fingerprint. It leaves queue, host and rejection
+alerts open while status data is unavailable. Set `ALERT_MAINTENANCE=1` in `.env` during planned
+maintenance to mute notifications while keeping the checks, log and exit codes. Remove it after
+maintenance. Keep the state directory between deploys so the watchdog remembers open alerts.
+
+## 14. Sencho
 
 Sencho owns the lifecycle once the app is registered; this runbook only names the values to
 register. Use Sencho's own documentation for the registration syntax and API—do not duplicate it
@@ -486,9 +549,11 @@ here.
 | Upgrade | get the image (`docker compose build app migrate` for the local tag, `docker compose pull` for a registry tag) → `docker compose run --rm migrate` → `docker compose up -d --no-deps app caddy` |
 | Rollback | re-run `app` with the kept `kairo-cloud:rollback-YYYYMMDD` tag |
 
-Sencho should treat `migrate` as a precondition, not a long-running service, and should alert on
-`app` healthcheck failures and on a backup run that exits non-zero. Keep `backups/` out of Sencho's
-deploy artifact set; it is runtime data, not source.
+Enable Sencho's Docker **Container Crash Detected**, **Container OOM Kill** and **Healthcheck
+failed** notifications for the long-running services. The app container healthcheck uses `/healthz`.
+The watchdog also checks database and schema readiness, delivery backlog, connector polling and
+webhook rejection rates while containers are running. Treat `migrate` as a precondition and alert
+on a backup run that exits nonzero. Keep `backups/` out of Sencho's deploy artifact set.
 
 Local and ARM64 verification for this runbook is recorded in
 [`kc-001/deployment-evidence.md`](kc-001/deployment-evidence.md).

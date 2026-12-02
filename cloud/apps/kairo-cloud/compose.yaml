@@ -7,6 +7,7 @@
 #   docker compose --profile backup run --rm backup
 # The owner-run retention one-shot (audit pruning) runs on demand or from cron:
 #   docker compose --profile maintenance run --rm maintenance
+# Schedule the monitoring one-shot with --no-deps so it can report a stopped app.
 name: kairo-cloud
 
 x-logging: &logging
@@ -255,8 +256,32 @@ services:
         condition: service_completed_successfully
     networks: [backend]
 
+  watchdog:
+    <<: *app
+    profiles: ['monitor']
+    command: ['node', 'scripts/watchdog.mjs']
+    environment:
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      ALERT_QUEUE_AGE_SECONDS: ${ALERT_QUEUE_AGE_SECONDS:-900}
+      ALERT_HOST_SILENCE_SECONDS: ${ALERT_HOST_SILENCE_SECONDS:-600}
+      ALERT_REJECTIONS_PER_HOUR: ${ALERT_REJECTIONS_PER_HOUR:-50}
+      ALERT_REPEAT_SECONDS: ${ALERT_REPEAT_SECONDS:-3600}
+      ALERT_MAINTENANCE: ${ALERT_MAINTENANCE:-0}
+    volumes:
+      - type: bind
+        source: ${WATCHDOG_STATE_DIR:-/var/lib/kairo-cloud/watchdog}
+        target: /var/lib/kairo/watchdog
+        bind:
+          create_host_path: false
+    restart: 'no'
+    healthcheck:
+      disable: true
+    mem_limit: 128m
+    pids_limit: 64
+    networks: [edge]
+
 networks:
-  # Public side: Caddy and the app. Also the app's only egress path to GitHub.
+  # Caddy proxies the app here. The app and watchdog use this network for egress.
   edge:
   # Database side: internal means no gateway and no egress from PostgreSQL.
   backend:
