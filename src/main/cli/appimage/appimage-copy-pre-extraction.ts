@@ -1,7 +1,8 @@
 // Prepare daemon copies in the background so a disappearing FUSE mount cannot sever them.
-import { access, lstat, stat } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { lstat, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join } from 'node:path'
-import { resolveAppImageRuntimeIdentityAsync } from '../../updater/linux-package/appimage-runtime-identity-async'
+import { resolveAppImageRuntimeIdentity } from '../../updater/linux-package/appimage-runtime-identity'
 import { CLI_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
 import {
   isAppImageExtractionComplete,
@@ -27,10 +28,6 @@ const GENERATION_EXECUTABLE_NAME = CLI_COMMAND_NAME
 export type AppImageCopyPreExtractionOptions = {
   /** The running AppImage; defaults to this process's validated one. */
   appImagePath?: string
-  /** Predicted install destination when the extracted source is a private verified snapshot. */
-  installedAppImagePath?: string
-  /** The caller verified this exact file; skip electron-updater's pending-cache check. */
-  downloadVerified?: boolean
   cacheRootPath?: string
   runExtract?: AppImageExtractRunner
   probeCache?: (cacheRootPath: string, appImagePath: string) => Promise<string | null>
@@ -39,35 +36,14 @@ export type AppImageCopyPreExtractionOptions = {
 
 let currentCopy: Promise<boolean> | null = null
 
-let niceProgram: Promise<string | undefined> | null = null
-
-function findNiceProgram(): Promise<string | undefined> {
-  niceProgram ??= (async () => {
-    for (const candidate of NICE_PROGRAM_PATHS) {
-      try {
-        await access(candidate)
-        return candidate
-      } catch {
-        // Try the next conventional location.
-      }
-    }
-    return undefined
-  })()
-  return niceProgram
-}
-
-const runAppImageExtractInBackground: AppImageExtractRunner = async (
-  appImagePath,
-  cwd,
-  timeoutMs
-) => runAppImageExtract(appImagePath, cwd, timeoutMs, await findNiceProgram())
+const runAppImageExtractInBackground: AppImageExtractRunner = (appImagePath, cwd, timeoutMs) =>
+  runAppImageExtract(appImagePath, cwd, timeoutMs, NICE_PROGRAM_PATHS.find(existsSync))
 
 /** At launch: unpack this AppImage's copy when there is none yet. Null when nothing needs doing. */
-export async function startAppImageCopyPreExtraction(
+export function startAppImageCopyPreExtraction(
   options: AppImageCopyPreExtractionOptions = {}
-): Promise<boolean | null> {
-  const appImagePath =
-    options.appImagePath ?? (await resolveAppImageRuntimeIdentityAsync())?.appImagePath
+): Promise<boolean> | null {
+  const appImagePath = options.appImagePath ?? resolveAppImageRuntimeIdentity()?.appImagePath
   if (!appImagePath || currentCopy) {
     return currentCopy
   }
@@ -115,24 +91,18 @@ export async function preExtractDownloadedAppImageUpdate(
   isUpdateDownload: (filePath: string) => Promise<boolean>,
   options: AppImageCopyPreExtractionOptions = {}
 ): Promise<boolean> {
-  const appImagePath =
-    options.appImagePath ?? (await resolveAppImageRuntimeIdentityAsync())?.appImagePath
+  const appImagePath = options.appImagePath ?? resolveAppImageRuntimeIdentity()?.appImagePath
   if (!appImagePath || typeof downloadedFile !== 'string' || !isAbsolute(downloadedFile)) {
     return false
   }
   const log = options.log ?? ((line: string) => console.log(line))
   try {
-    // Extraction executes the file; accept only electron-updater's verified download unless the
-    // caller pinned and verified a private snapshot of these bytes.
+    // Extraction executes the file; accept only electron-updater's verified download.
     const download = await lstat(downloadedFile)
-    if (
-      !download.isFile() ||
-      (!options.downloadVerified && !(await isUpdateDownload(downloadedFile)))
-    ) {
+    if (!download.isFile() || !(await isUpdateDownload(downloadedFile))) {
       return false
     }
-    const installedAppImagePath =
-      options.installedAppImagePath ?? predictInstalledAppImagePath(appImagePath, downloadedFile)
+    const installedAppImagePath = predictInstalledAppImagePath(appImagePath, downloadedFile)
     // Why: the updater's `mv` keeps the file identity that keys the copy only within one filesystem.
     if (download.dev !== (await stat(dirname(installedAppImagePath))).dev) {
       log('[appimage-copy] Not unpacking the update: it installs onto another filesystem')

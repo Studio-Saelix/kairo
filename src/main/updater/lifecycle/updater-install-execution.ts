@@ -18,7 +18,6 @@ import { UpdaterMacInstallPreflight } from '../mac-install/updater-mac-install-p
 import { prepareThisProcessShipItStaging } from '../mac-install/shipit-leftover-recovery'
 import { MAC_DEFERRED_STAGING_TIMEOUT_MS, type UpdateInstallTrigger } from './updater-state'
 import { requiresTeamRelease } from '../releases/updater-release-policy'
-import { abortStaleInstall } from './updater-stale-install'
 
 export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight {
   protected isRequiredTeamUpdate(version: string): boolean {
@@ -68,13 +67,6 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     }
     // Verify before any native install path, including automatic and install-on-quit handoffs.
     const signature = await this.verifyDownloadedUpdateSignature(pendingVersion)
-    if (!signature) {
-      abortStaleInstall({
-        sendToMainWindow: (channel) => this.sendToMainWindow(channel),
-        resetQuitForUpdateState: () => this.resetQuitForUpdateState()
-      })
-      return
-    }
     if (!signature.ok) {
       this.rejectUnverifiedInstall(pendingVersion, signature)
       this.resetQuitForUpdateState()

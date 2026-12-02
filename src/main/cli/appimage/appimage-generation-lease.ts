@@ -1,9 +1,8 @@
 // Process identities in <cache>/leases survive payload deletion; pre-lease builds ignore them.
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, unlinkSync } from 'node:fs'
 import { lstat, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
-import { trackAppImageLeaseForExitCleanup } from './appimage-generation-lease-exit'
 import type { ProcessLivenessVerdict } from '../../daemon/endpoint/identity/daemon-incarnation-evidence-types'
 import {
   parseLinuxStartTicks,
@@ -103,7 +102,11 @@ export async function leaseAppImageGenerationForCurrentProcess(
     return null
   }
   if (pid === process.pid) {
-    trackAppImageLeaseForExitCleanup(leasePath)
+    process.once('exit', () => {
+      try {
+        unlinkSync(leasePath)
+      } catch {}
+    })
   }
   return leasePath
 }

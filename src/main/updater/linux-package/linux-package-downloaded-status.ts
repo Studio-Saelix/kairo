@@ -4,7 +4,7 @@ import {
   clearTrackedLinuxPackageArtifact,
   getTrackedLinuxPackageArtifact
 } from './linux-package-update-recovery'
-import { resolveLinuxPackageTypeAsync } from './linux-update-package-type'
+import { getLinuxPackageType } from './linux-update-package-type'
 import type { LinuxPackageArtifact } from './linux-package-update-recovery'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 
@@ -51,15 +51,10 @@ export function shouldIgnoreDownloadedUpdateEvent(
   )
 }
 
-export async function resolveLinuxPackageDownloadedStatus(
-  info: { version: string },
-  isCurrent: () => boolean = () => true
-): Promise<UpdateStatus | null> {
-  const packageType = await resolveLinuxPackageTypeAsync()
-  // A newer download owns the shared recovery state; leave it alone.
-  if (!isCurrent()) {
-    return null
-  }
+export function resolveLinuxPackageDownloadedStatus(info: {
+  version: string
+}): UpdateStatus | null {
+  const packageType = getLinuxPackageType()
   if (packageType === 'non-root') {
     return null
   }
@@ -72,7 +67,7 @@ export async function resolveLinuxPackageDownloadedStatus(
       retryable: false
     }
   }
-  const artifact = captureLinuxPackageArtifact(info, packageType)
+  const artifact = captureLinuxPackageArtifact(info)
   if (!artifact) {
     return {
       state: 'error',

@@ -34,8 +34,6 @@ export type UpdaterHandlerContext = {
   shouldAcceptDownloadedUpdate: (version: string, obsolete: boolean) => boolean
   clearDownloadedUpdateArtifact: () => void
   rememberDownloadedUpdateArtifact: (downloadedFile: string | null | undefined) => void
-  beginDownloadedUpdateEvent: () => number
-  isCurrentDownloadedUpdateEvent: (fence: number) => boolean
   armQuitInstallHandler: () => void
   allowQuitInstallAfterVerification: () => boolean
   watchMacStaging: (version: string) => void
@@ -43,10 +41,8 @@ export type UpdaterHandlerContext = {
   recordCompletedUpdateCheck: () => void
   verifyDownloadedUpdateSignature: (
     version: string,
-    downloadedFile?: string | null,
-    fence?: number,
-    sourcePath?: string
-  ) => Promise<UpdateSignatureVerdict | null>
+    downloadedFile?: string | null
+  ) => Promise<UpdateSignatureVerdict>
   restoreReleaseUpdateSource: () => void
   sendCheckFailureStatus: (
     message: string,

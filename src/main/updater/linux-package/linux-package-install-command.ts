@@ -1,6 +1,5 @@
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 import { statSync } from 'node:fs'
-import { stat } from 'node:fs/promises'
 import path from 'node:path'
 import type { LinuxRootPackageType } from '../../../shared/updater/update-status-types'
 
@@ -45,26 +44,6 @@ export function resolveTrustedExecutable(name: string): string | null {
 export function hasTrustedPackageManagerFor(packageType: LinuxRootPackageType): boolean {
   const candidates = packageType === 'deb' ? DEB_PACKAGE_MANAGERS : RPM_PACKAGE_MANAGERS
   return candidates.some((candidate) => resolveTrustedExecutable(candidate.name) !== null)
-}
-
-/** Async form for event-loop handlers; checks the same trusted directories. */
-export async function trustedPackageManagerAvailable(
-  packageType: LinuxRootPackageType
-): Promise<boolean> {
-  const candidates = packageType === 'deb' ? DEB_PACKAGE_MANAGERS : RPM_PACKAGE_MANAGERS
-  for (const candidate of candidates) {
-    for (const directory of TRUSTED_EXECUTABLE_DIRECTORIES) {
-      try {
-        const stats = await stat(path.posix.join(directory, candidate.name))
-        if (stats.isFile() && (stats.mode & 0o111) !== 0) {
-          return true
-        }
-      } catch {
-        // Try the next trusted directory.
-      }
-    }
-  }
-  return false
 }
 
 /** Produces a command for the user to run and confirm in their terminal. */

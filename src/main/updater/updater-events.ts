@@ -7,7 +7,7 @@ import { getUnsupportedSystemUpdate } from './releases/updater-system-requiremen
 import type { UpdaterHandlerContext } from './updater-handler-context'
 import { handleUpdateDownloaded } from './updater-downloaded-event'
 import { getRetainedLinuxPackageManualInstallStatus } from './linux-package/linux-package-downloaded-status'
-import { detectExternallyManagedLinuxInstall } from './linux-package/linux-update-package-type'
+import { isExternallyManagedLinuxInstall } from './linux-package/linux-update-package-type'
 import * as linuxPackageRecovery from './linux-package/linux-package-update-recovery'
 
 const AUTO_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
@@ -146,15 +146,6 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
           return
         }
 
-        // A concurrent error or newer check during the probe must not overwrite newer state.
-        const externallyManaged = await detectExternallyManagedLinuxInstall()
-        if (!isActiveUpdateCheckAttempt(attemptId)) {
-          return
-        }
-        if (getCurrentStatus().state !== 'checking' && getCurrentStatus().state !== 'idle') {
-          return
-        }
-
         // A concurrent error during the fetch must not leave stale available state.
         setAvailableVersion(info.version)
         setAvailableReleaseUrl(null)
@@ -177,7 +168,7 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
             version: info.version,
             changelog,
             // Tell clients this host cannot self-update before offering a download.
-            ...(externallyManaged ? { externallyManaged: true } : {})
+            ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
           },
           {
             eligible:

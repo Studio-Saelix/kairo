@@ -1,10 +1,5 @@
 import { app } from 'electron'
-import {
-  predictInstalledAppImagePath,
-  preExtractDownloadedAppImageUpdate
-} from '../cli/appimage/appimage-copy-pre-extraction'
-import { resolveAppImageRuntimeIdentityAsync } from './linux-package/appimage-runtime-identity-async'
-import { snapshotDownloadedUpdate } from './signed-update/updater-downloaded-snapshot'
+import { preExtractDownloadedAppImageUpdate } from '../cli/appimage/appimage-copy-pre-extraction'
 import {
   resolveLinuxPackageDownloadedStatus,
   shouldIgnoreDownloadedUpdateEvent
@@ -26,6 +21,7 @@ export function handleUpdateDownloaded(
   context: UpdaterHandlerContext,
   info: DownloadedUpdateInfo
 ): void {
+  context.rememberDownloadedUpdateArtifact(info.downloadedFile)
   // An older download can finish after a new target replaces it.
   const obsolete = shouldIgnoreDownloadedUpdateEvent(
     context.getCurrentStatus(),
@@ -33,11 +29,9 @@ export function handleUpdateDownloaded(
     context.getPendingInstallVersion()
   )
   if (!context.shouldAcceptDownloadedUpdate(info.version, obsolete)) {
-    // A rejected event must not clear a newer event's artifact or recovery state.
+    context.clearDownloadedUpdateArtifact()
     return
   }
-  const fence = context.beginDownloadedUpdateEvent()
-  context.rememberDownloadedUpdateArtifact(info.downloadedFile)
   context.clearBackgroundCheckLaunchPending()
   if (
     !context.isLocalBuildCheck() &&
@@ -53,30 +47,11 @@ export function handleUpdateDownloaded(
   context.armQuitInstallHandler()
 
   void (async () => {
-    const appImagePath =
-      process.platform === 'linux'
-        ? (await resolveAppImageRuntimeIdentityAsync())?.appImagePath
-        : undefined
-    const snapshot = appImagePath
-      ? await snapshotDownloadedUpdate(info.downloadedFile).catch(() => null)
-      : null
-    if (!context.isCurrentDownloadedUpdateEvent(fence)) {
-      await snapshot?.dispose()
-      return
-    }
     const signature = await context.verifyDownloadedUpdateSignature(
       info.version,
-      info.downloadedFile,
-      fence,
-      snapshot?.path
+      info.downloadedFile
     )
-    // A newer update-downloaded event supersedes this fence while verification awaits.
-    if (!signature || !context.isCurrentDownloadedUpdateEvent(fence)) {
-      await snapshot?.dispose()
-      return
-    }
     if (!signature.ok) {
-      await snapshot?.dispose()
       context.clearDownloadedUpdateArtifact()
       rejectUnverifiedDownloadStatus(context.sendStatus, info.version, signature)
       return
@@ -85,22 +60,11 @@ export function handleUpdateDownloaded(
     context.autoUpdater.autoInstallOnAppQuit = context.allowQuitInstallAfterVerification()
     const macInstallerReady = process.platform === 'darwin' ? isMacInstallerReady() : true
     recordUpdaterLifecycle('update_downloaded', { version: info.version, macInstallerReady })
-    const linuxPackageStatus = await resolveLinuxPackageDownloadedStatus(info, () =>
-      context.isCurrentDownloadedUpdateEvent(fence)
+    // Launch the updated daemon from its unpacked runtime, not the mounted AppImage.
+    void preExtractDownloadedAppImageUpdate(info.downloadedFile, (filePath) =>
+      linuxPackageRecovery.isInUpdaterPendingCache(filePath)
     )
-    if (!context.isCurrentDownloadedUpdateEvent(fence)) {
-      await snapshot?.dispose()
-      return
-    }
-    // Launch the updated daemon from the verified private snapshot, never the mutable pending path.
-    if (snapshot && appImagePath) {
-      const installedAppImagePath = predictInstalledAppImagePath(appImagePath, info.downloadedFile)
-      void preExtractDownloadedAppImageUpdate(
-        snapshot.path,
-        (filePath) => linuxPackageRecovery.isInUpdaterPendingCache(filePath),
-        { appImagePath, installedAppImagePath, downloadVerified: true }
-      ).finally(() => snapshot.dispose())
-    }
+    const linuxPackageStatus = resolveLinuxPackageDownloadedStatus(info)
     if (linuxPackageStatus) {
       context.sendStatus(linuxPackageStatus)
       return

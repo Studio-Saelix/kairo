@@ -214,8 +214,8 @@
 2 src/main/claude/transcripts/claude-rewind-transcript.ts
 1 src/main/claude/transcripts/claude-transcript-catch-up.ts
 1 src/main/claude/transcripts/claude-transcript-recovery.ts
-6 src/main/cli/appimage/appimage-copy-pre-extraction.ts
-17 src/main/cli/appimage/appimage-extracted-root.ts
+12 src/main/cli/appimage/appimage-copy-pre-extraction.ts
+29 src/main/cli/appimage/appimage-extracted-root.ts
 5 src/main/cli/appimage/appimage-extraction-pruning.ts
 1 src/main/cli/appimage/appimage-generation-residency.ts
 1 src/main/cli/appimage/appimage-generation-stable-launcher.ts
@@ -382,7 +382,7 @@
 6 src/main/daemon/admission/host-terminal-ledger.ts
 1 src/main/daemon/admission/host-terminal-policy.ts
 1 src/main/daemon/admission/legacy-restore-records.ts
-12 src/main/daemon/daemon-entry.ts
+13 src/main/daemon/daemon-entry.ts
 7 src/main/daemon/endpoint/identity/daemon-pid-identity.ts
 1 src/main/daemon/endpoint/identity/daemon-process-inspection.ts
 4 src/main/daemon/endpoint/identity/daemon-process-start-time.ts
@@ -553,7 +553,7 @@
 2 src/main/host/deferred-secret-protection-report.ts
 1 src/main/host/electron-speech-services.ts
 1 src/main/host/secret-protection-report.ts
-10 src/main/index.ts
+11 src/main/index.ts
 2 src/main/ipc/accounts/codex-accounts.ts
 1 src/main/ipc/accounts/codex-config-sync.ts
 1 src/main/ipc/accounts/cursor-accounts.ts
@@ -1402,15 +1402,18 @@
 1 src/main/updater/lifecycle/updater-download-install.ts
 5 src/main/updater/lifecycle/updater-install-execution.ts
 2 src/main/updater/lifecycle/updater-remote-status.ts
-3 src/main/updater/lifecycle/updater-setup.ts
+4 src/main/updater/lifecycle/updater-setup.ts
 1 src/main/updater/lifecycle/windows-update-install-directory.ts
 10 src/main/updater/linux-package/appimage-runtime-identity.ts
+2 src/main/updater/linux-package/linux-package-downloaded-status.ts
 3 src/main/updater/linux-package/linux-package-install-command.ts
-1 src/main/updater/linux-package/linux-package-update-recovery.ts
+2 src/main/updater/linux-package/linux-package-update-recovery.ts
 4 src/main/updater/linux-package/linux-update-package-type.ts
 1 src/main/updater/linux-package/updater-package-recovery.ts
 8 src/main/updater/serve-update-handoff.ts
 1 src/main/updater/update-install-exit-watchdog.ts
+2 src/main/updater/updater-downloaded-event.ts # TEMPORARY: removed by the updater staging PR
+2 src/main/updater/updater-events.ts # TEMPORARY: removed by the updater staging PR
 6 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 1 src/main/warp-themes/auto-discovered-theme-files.ts
 6 src/main/warp-themes/discovery.ts
