@@ -5531,7 +5531,7 @@
       "status": "Статус",
       "type": "Тип",
       "workspaceCreationRequirement": "Рабочие пространства можно создавать только на основе задач и пул-реквестов GitHub.",
-      "notInOrca": "Нет в Orca",
+      "notInOrca": "Нет в Kairo",
       "cloneTo": "Клонировать на {{host}}",
       "chooseItsFolder": "Выбрать папку…"
     },
@@ -5857,11 +5857,11 @@
       "renderProcessGone": "Рабочее пространство перестало отвечать.",
       "statusUnreadable": "Не удалось прочитать статус этого сервера. Вернитесь назад и откройте его снова.",
       "tryAgain": "Повторить попытку",
-      "isolationUnavailableAndroid": "Для Orca нужен Android System WebView или Chrome версии 99 или новее. Обновите его в Play Маркете или выберите более новый в «Параметры разработчика > Реализация WebView».",
+      "isolationUnavailableAndroid": "Для Kairo нужен Android System WebView или Chrome версии 99 или новее. Обновите его в Play Маркете или выберите более новый в «Параметры разработчика > Реализация WebView».",
       "webViewInUse": "На этом устройстве установлен {{name}} {{version}}.",
       "downloadingLatestApp": "Скачивание последней версии",
       "downloadProgressFromHost": "с {{host}} · {{progress}}",
-      "sameBuildFailed": "Ваш компьютер по-прежнему отдаёт ту же сборку приложения. Обновите Orca на компьютере или откройте диагностику.",
+      "sameBuildFailed": "Ваш компьютер по-прежнему отдаёт ту же сборку приложения. Обновите Kairo на компьютере или откройте диагностику.",
       "generationUnreadableDetail": "Не удалось прочитать кэшированные файлы приложения.",
       "pageFaultDetail": "При открытии приложения произошла ошибка.",
       "documentLoadTimeoutDetail": "Загрузка приложения заняла слишком много времени.",
@@ -5880,9 +5880,9 @@
       "megabytes": "{{received}} из {{total}} МБ"
     },
     "iosTooOld": {
-      "update": "Для Orca нужна iOS {{version}} или новее. Обновите её в «Настройки > Основные > Обновление ПО».",
-      "cannotUpdate": "Для Orca нужна iOS {{version}} или новее, но на это устройство её установить нельзя.",
-      "noUpdateOffered": "Если обновление не предлагается, Orca не сможет работать на этом устройстве."
+      "update": "Для Kairo нужна iOS {{version}} или новее. Обновите её в «Настройки > Основные > Обновление ПО».",
+      "cannotUpdate": "Для Kairo нужна iOS {{version}} или новее, но на это устройство её установить нельзя.",
+      "noUpdateOffered": "Если обновление не предлагается, Kairo не сможет работать на этом устройстве."
     }
   },
   "workspace": {

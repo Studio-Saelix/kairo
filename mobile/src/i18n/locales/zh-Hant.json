@@ -5278,7 +5278,7 @@
       "status": "狀態",
       "type": "類型",
       "workspaceCreationRequirement": "僅能從 GitHub 議題和 PR 建立工作區。",
-      "notInOrca": "不在 Orca 中",
+      "notInOrca": "不在 Kairo 中",
       "cloneTo": "複製到 {{host}}",
       "chooseItsFolder": "選擇其資料夾…"
     },
@@ -5537,13 +5537,13 @@
       "downloadingLatestApp": "正在下載最新版應用程式",
       "hostProfileUnreadable": "裝置無法讀取此主機的資料。請重試。",
       "isolationUnavailable": "此裝置的 WebView 版本過舊，無法安全開啟工作區。",
-      "isolationUnavailableAndroid": "Orca 需要 Android System WebView 或 Chrome 99 以上版本。請從 Play 商店更新，或在「開發人員選項」>「WebView 實作」中選擇較新的版本。",
+      "isolationUnavailableAndroid": "Kairo 需要 Android System WebView 或 Chrome 99 以上版本。請從 Play 商店更新，或在「開發人員選項」>「WebView 實作」中選擇較新的版本。",
       "webViewInUse": "此裝置使用的是 {{name}} {{version}}。",
       "openingWorkspace": "正在開啟工作區",
       "renderProcessGone": "工作區已停止回應。",
       "statusUnreadable": "無法讀取此主機的狀態。請返回後重新開啟。",
       "tryAgain": "重試",
-      "sameBuildFailed": "你的電腦仍在提供相同的應用程式建置版本。請在電腦上更新 Orca 或查看診斷資訊。",
+      "sameBuildFailed": "你的電腦仍在提供相同的應用程式建置版本。請在電腦上更新 Kairo 或查看診斷資訊。",
       "generationUnreadableDetail": "無法讀取已快取的應用程式檔案。",
       "pageFaultDetail": "開啟應用程式時發生錯誤。",
       "documentLoadTimeoutDetail": "應用程式載入時間過長。",
@@ -5559,9 +5559,9 @@
       "serverMessage": "你的手機無法透過 {{host}} 連線至此工作區的伺服器。"
     },
     "iosTooOld": {
-      "update": "Orca 需要 iOS {{version}} 以上版本。請在「設定」>「一般」>「軟體更新」中更新。",
-      "cannotUpdate": "Orca 需要 iOS {{version}} 以上版本，但此裝置無法安裝。",
-      "noUpdateOffered": "如果沒有顯示可用的更新，Orca 將無法在此裝置上執行。"
+      "update": "Kairo 需要 iOS {{version}} 以上版本。請在「設定」>「一般」>「軟體更新」中更新。",
+      "cannotUpdate": "Kairo 需要 iOS {{version}} 以上版本，但此裝置無法安裝。",
+      "noUpdateOffered": "如果沒有顯示可用的更新，Kairo 將無法在此裝置上執行。"
     }
   },
   "workspace": {

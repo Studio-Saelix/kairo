@@ -332,8 +332,8 @@
       "serverUpdateAnyway": "Update {{server}} anyway?",
       "updateAnyway": "Update anyway",
       "notNow": "Not now",
-      "updateAnywayUncounted": "Orca couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Orca’s server runs itself will end.",
-      "updateAnywayCounted": "Terminals are running on this host. They keep running through the update, and their panes reconnect when Orca’s server restarts.",
+      "updateAnywayUncounted": "Kairo couldn’t count the terminals on this host. The update goes ahead only if no terminal daemon is running there, and any terminals Kairo’s server runs itself will end.",
+      "updateAnywayCounted": "Terminals are running on this host. They keep running through the update, and their panes reconnect when Kairo’s server restarts.",
       "serverUpdatedTo": "{{server}} updated to {{version}}",
       "sshTerminal": "SSH terminal",
       "updateComputerFirst": "Update {{computer}} first"
@@ -1101,7 +1101,7 @@
   "webShell": {
     "shellStateScreen": {
       "isolationUnavailable": "This device's WebView is too old to open the workspace safely.",
-      "isolationUnavailableAndroid": "Orca needs Android System WebView or Chrome 99 or newer. Update it from the Play Store, or pick a newer one in Developer options > WebView implementation.",
+      "isolationUnavailableAndroid": "Kairo needs Android System WebView or Chrome 99 or newer. Update it from the Play Store, or pick a newer one in Developer options > WebView implementation.",
       "webViewInUse": "This device has {{name}} {{version}}.",
       "downloadFailed": "The latest app could not be downloaded from this host.",
       "hostProfileUnreadable": "Could not read this host on your device. Try again.",
@@ -1114,7 +1114,7 @@
       "checkingHost": "Checking host",
       "downloadingLatestApp": "Downloading the latest app",
       "downloadProgressFromHost": "from {{host}} · {{progress}}",
-      "sameBuildFailed": "Your computer is still serving the same app build. Update Orca on your computer or check diagnostics.",
+      "sameBuildFailed": "Your computer is still serving the same app build. Update Kairo on your computer or check diagnostics.",
       "generationUnreadableDetail": "The cached app files could not be read.",
       "pageFaultDetail": "The app ran into an error while opening.",
       "documentLoadTimeoutDetail": "The app took too long to load.",
@@ -1134,9 +1134,9 @@
       "megabytes": "{{received}} of {{total}} MB"
     },
     "iosTooOld": {
-      "update": "Orca needs iOS {{version}} or newer. Update it in Settings > General > Software Update.",
-      "cannotUpdate": "Orca needs iOS {{version}} or newer, which this device can’t install.",
-      "noUpdateOffered": "If no update is offered, Orca can’t run on this device."
+      "update": "Kairo needs iOS {{version}} or newer. Update it in Settings > General > Software Update.",
+      "cannotUpdate": "Kairo needs iOS {{version}} or newer, which this device can’t install.",
+      "noUpdateOffered": "If no update is offered, Kairo can’t run on this device."
     }
   },
   "navigation": {
@@ -1587,7 +1587,7 @@
       "refreshRecoveryNote": "If this message stays, remove this host and pair it again.",
       "updateRecoveryNote": "Already updated? Go back to Hosts and refresh the connection. If this message stays, remove this host and pair it again.",
       "backToHosts": "Back to hosts",
-      "desktopUpdateFeature": "This phone needs a newer Orca there. On the computer, open Orca and check for updates."
+      "desktopUpdateFeature": "This phone needs a newer Kairo there. On the computer, open Kairo and check for updates."
     },
     "setupHookTrustDrawer": {
       "scriptChangedTitle": "{{repoName}}'s setup script changed",
@@ -3306,7 +3306,7 @@
       "chatNotFound": "Orca can't find this chat.",
       "startNewChat": "Start a new chat to continue.",
       "tryAgain": "Try again.",
-      "requestLimit": "Orca hit a request limit."
+      "requestLimit": "Kairo hit a request limit."
     },
     "workerAutoClose": {
       "keepOpen": "Keep open",
@@ -5344,7 +5344,7 @@
       "closeItem": "Close item",
       "mergePullRequest": "Merge pull request",
       "mergeRepositoryRequirement": "Merge requires this repository in Orca.",
-      "notInOrca": "Not in Orca",
+      "notInOrca": "Not in Kairo",
       "cloneTo": "Clone to {{host}}",
       "chooseItsFolder": "Choose its folder…"
     },

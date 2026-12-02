@@ -115,7 +115,7 @@ function problemWords(
         }),
         next: t(
           'bots.slack.problem.reconnectingNext',
-          'Orca will check Slack again once {{host}} is back.',
+          'Kairo will check Slack again once {{host}} is back.',
           { host: hostName }
         )
       }

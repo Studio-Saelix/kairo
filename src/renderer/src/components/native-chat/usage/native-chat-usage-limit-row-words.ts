@@ -103,7 +103,7 @@ function accessibleStatus(input: UsageLimitRowWordsInput, t: Translate): string 
       if (input.limitedAccount) {
         return t(
           'components.native-chat.usageLimitActions.statusAccountOutOfQuotaAuto',
-          '{{account}} is out of quota until {{time}}. Orca will continue this chat at {{autoTime}}.',
+          '{{account}} is out of quota until {{time}}. Kairo will continue this chat at {{autoTime}}.',
           {
             account: input.limitedAccount,
             time: manualTimeFor(
@@ -117,7 +117,7 @@ function accessibleStatus(input: UsageLimitRowWordsInput, t: Translate): string 
       }
       return t(
         'components.native-chat.usageLimitActions.statusUnnamedAccountOutOfQuotaAuto',
-        'That account is out of quota until {{time}}. Orca will continue this chat at {{autoTime}}.',
+        'That account is out of quota until {{time}}. Kairo will continue this chat at {{autoTime}}.',
         {
           time: manualTimeFor(
             'components.native-chat.usageLimitActions.statusUnnamedAccountOutOfQuotaAuto'

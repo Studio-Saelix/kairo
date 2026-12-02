@@ -174,7 +174,7 @@ function DesktopUpdateWall({ reachable }: { reachable: boolean }) {
         computer
         feature={t(
           'components.protocolBlockScreen.desktopUpdateFeature',
-          'This phone needs a newer Orca there. On the computer, open Orca and check for updates.'
+          'This phone needs a newer Kairo there. On the computer, open Kairo and check for updates.'
         )}
         {...(reachable ? { recheck: back } : { unreachable: back })}
       />

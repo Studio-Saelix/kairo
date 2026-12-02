@@ -6510,7 +6510,7 @@
           "AntigravityUsageNoticeRow": {
             "notShownCompact": "Nicht angezeigt",
             "notShown": "Nicht angezeigt, gemäß Googles Vorgaben",
-            "why": "Um Googles Vorgaben zu folgen, liest Orca das aktuelle Kontingent von Antigravity nicht aus. Wenn es aufgebraucht ist, erhältst du trotzdem einen Hinweis."
+            "why": "Um Googles Vorgaben zu folgen, liest Kairo das aktuelle Kontingent von Antigravity nicht aus. Wenn es aufgebraucht ist, erhältst du trotzdem einen Hinweis."
           }
         }
       },
@@ -24031,18 +24031,18 @@
           "diskSpace": "Speicherplatz",
           "cleanup": "Bereinigung",
           "chatHistory": "Chatverlauf löschen",
-          "orcaConfirmTitle": "Orca-Chats aus gelöschten Arbeitsbereichen löschen?",
-          "orcaConfirmDescription": "Orca löscht seine Chats aus Arbeitsbereichen, die nicht mehr existieren, auch aus solchen, die vor heute gelöscht wurden. Chats aus Arbeitsbereichen, die du noch hast, bleiben erhalten. Gelöschte Chats lassen sich nicht wiederherstellen.",
+          "orcaConfirmTitle": "Kairo-Chats aus gelöschten Arbeitsbereichen löschen?",
+          "orcaConfirmDescription": "Kairo löscht seine Chats aus Arbeitsbereichen, die nicht mehr existieren, auch aus solchen, die vor heute gelöscht wurden. Chats aus Arbeitsbereichen, die du noch hast, bleiben erhalten. Gelöschte Chats lassen sich nicht wiederherstellen.",
           "cliConfirmTitle": "Claude-Code- und Codex-Verlauf aus gelöschten Arbeitsbereichen löschen?",
-          "cliConfirmDescription": "Orca löscht Claude-Code- und Codex-Chats aus Arbeitsbereichen, die nicht mehr existieren, auch aus solchen, die vor heute gelöscht wurden. Chats aus Arbeitsbereichen, die du noch hast, bleiben erhalten. Gelöschte Chats lassen sich nicht wiederherstellen.",
+          "cliConfirmDescription": "Kairo löscht Claude-Code- und Codex-Chats aus Arbeitsbereichen, die nicht mehr existieren, auch aus solchen, die vor heute gelöscht wurden. Chats aus Arbeitsbereichen, die du noch hast, bleiben erhalten. Gelöschte Chats lassen sich nicht wiederherstellen.",
           "cliTitle": "Claude-Code- und Codex-Verlauf beim Löschen eines Arbeitsbereichs löschen",
           "cliDescription": "Claude-Code- und Codex-Transkripte aus gelöschten Arbeitsbereichen werden automatisch entfernt, um Speicherplatz freizugeben. Sie lassen sich nicht wiederherstellen.",
-          "orcaTitle": "Orca-Chats beim Löschen eines Arbeitsbereichs löschen",
-          "orcaDescription": "Orca-Chats aus gelöschten Arbeitsbereichen werden automatisch entfernt, um Speicherplatz freizugeben. Sie lassen sich nicht wiederherstellen.",
+          "orcaTitle": "Kairo-Chats beim Löschen eines Arbeitsbereichs löschen",
+          "orcaDescription": "Kairo-Chats aus gelöschten Arbeitsbereichen werden automatisch entfernt, um Speicherplatz freizugeben. Sie lassen sich nicht wiederherstellen.",
           "legacyTitle": "Agentenverlauf beim Löschen eines Arbeitsbereichs löschen",
-          "legacyDescription": "Orca-, Claude-Code- und Codex-Chats aus gelöschten Arbeitsbereichen werden automatisch entfernt, um Speicherplatz freizugeben. Sie lassen sich nicht wiederherstellen.",
+          "legacyDescription": "Kairo-, Claude-Code- und Codex-Chats aus gelöschten Arbeitsbereichen werden automatisch entfernt, um Speicherplatz freizugeben. Sie lassen sich nicht wiederherstellen.",
           "legacyConfirmTitle": "Agentenverlauf aus gelöschten Arbeitsbereichen löschen?",
-          "legacyConfirmDescription": "Orca löscht Orca-, Claude-Code- und Codex-Chats aus Arbeitsbereichen, die nicht mehr existieren, auch aus solchen, die vor heute gelöscht wurden. Chats aus Arbeitsbereichen, die du noch hast, bleiben erhalten. Gelöschte Chats lassen sich nicht wiederherstellen."
+          "legacyConfirmDescription": "Kairo löscht Kairo-, Claude-Code- und Codex-Chats aus Arbeitsbereichen, die nicht mehr existieren, auch aus solchen, die vor heute gelöscht wurden. Chats aus Arbeitsbereichen, die du noch hast, bleiben erhalten. Gelöschte Chats lassen sich nicht wiederherstellen."
         }
       },
       "notifications": {
@@ -30841,9 +30841,9 @@
     "toastFailedCount_other": "{{count}} Updates fehlgeschlagen",
     "toastClose": "Schließen",
     "queued": "In der Warteschlange",
-    "unreadAfterUpdate": "Orca konnte nach dem Update die Version von {{location}} nicht lesen.",
-    "readsVersion": "Orca verwendet {{agent}} {{version}} aus {{location}}.",
-    "readsBehindLatest": "Orca verwendet {{agent}} {{version}} aus {{location}}; die neueste Version ist {{latest}}."
+    "unreadAfterUpdate": "Kairo konnte nach dem Update die Version von {{location}} nicht lesen.",
+    "readsVersion": "Kairo verwendet {{agent}} {{version}} aus {{location}}.",
+    "readsBehindLatest": "Kairo verwendet {{agent}} {{version}} aus {{location}}; die neueste Version ist {{latest}}."
   },
   "backgroundWorkerPaused": {
     "title": "Einige Hintergrundarbeiten wurden nach wiederholten Abstürzen pausiert",
