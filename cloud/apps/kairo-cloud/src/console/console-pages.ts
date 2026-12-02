@@ -413,20 +413,21 @@ export function renderHostsPage(input: {
       list.push(trigger)
       triggersByHost.set(trigger.machineId, list)
     }
-    body = table(
-      ['Machine', 'Platform', 'Last seen', 'Polling', 'Bots (hello copy)', 'Event rules (copy)', 'Action'],
-      input.hosts.value.map((host, index) => {
-        const rowId = `host-row-${index}`
-        const status = host.revokedAt
-          ? pill('danger', 'Revoked')
-          : host.online
-            ? pill('ok', 'Polling', true)
-            : pill('warn', 'Not polling', true)
-        const poll = host.lastPollAt === null ? 'No poll yet' : `Last poll ${formatTime(host.lastPollAt)}`
-        const action = host.revokedAt
-          ? pill('danger', 'Revoked')
-          : `<div class="actions"><button type="button" data-dialog-open="revoke-machine-${index}">Revoke machine…</button></div><p class="muted" data-row-status aria-live="polite"></p>`
-        return `<tr id="${rowId}" data-state="${host.revokedAt ? 'revoked' : 'live'}">
+    const dialogs: string[] = []
+    const rows = input.hosts.value.map((host, index) => {
+      const rowId = `host-row-${index}`
+      const status = host.revokedAt
+        ? pill('danger', 'Revoked')
+        : host.online
+          ? pill('ok', 'Polling', true)
+          : pill('warn', 'Not polling', true)
+      const poll =
+        host.lastPollAt === null ? 'No poll yet' : `Last poll ${formatTime(host.lastPollAt)}`
+      const action = host.revokedAt
+        ? pill('danger', 'Revoked')
+        : `<div class="actions"><button type="button" data-dialog-open="revoke-machine-${index}">Revoke machine…</button></div><p class="muted" data-row-status aria-live="polite"></p>`
+      dialogs.push(revokeDialog(host, index))
+      return `<tr id="${rowId}" data-state="${host.revokedAt ? 'revoked' : 'live'}">
 ${cell('Machine', `<span class="stack"><strong>${escapeHtml(hostLabel(host))}</strong><span class="mono muted">${escapeHtml(host.machineId)}</span>${host.orcaVersion === null ? '' : `<span class="muted">Kairo ${escapeHtml(host.orcaVersion)} · ${escapeHtml(host.runtime ?? '')}</span>`}</span>`)}
 ${cell('Platform', text(host.platform))}
 ${cell('Last seen', `${text(host.lastSeenAt === null ? null : formatTime(host.lastSeenAt))}<div class="muted">${escapeHtml(poll)}</div>`)}
@@ -434,10 +435,13 @@ ${cell('Polling', `${status}${host.revokedAt ? '' : `<div class="muted">${host.l
 ${cell('Bots (hello copy)', botList(botsByHost.get(host.machineId) ?? []))}
 ${cell('Event rules (copy)', triggerList(triggersByHost.get(host.machineId) ?? []))}
 ${cell('Action', action, 'cell-actions')}
-</tr>
-${revokeDialog(host, index)}`
-      })
-    )
+</tr>`
+    })
+    body = `${table(
+      ['Machine', 'Platform', 'Last seen', 'Polling', 'Bots (hello copy)', 'Event rules (copy)', 'Action'],
+      rows
+    )}
+${dialogs.join('\n')}`
   }
 
   return renderConsolePage({
@@ -607,12 +611,12 @@ export function renderArtifactsPage(input: {
   } else if (input.artifacts.value.length === 0) {
     body = panelEmpty('No artifacts have been uploaded yet.')
   } else {
-    body = table(
-      ['Slug', 'Title', 'Type', 'Size', 'Created', 'Expires', 'Action'],
-      input.artifacts.value.map((artifact, index) => {
-        const rowId = `artifact-row-${index}`
-        const title = artifact.title ?? artifact.originalFileName ?? artifact.slug
-        return `<tr id="${rowId}" data-state="live">
+    const dialogs: string[] = []
+    const rows = input.artifacts.value.map((artifact, index) => {
+      const rowId = `artifact-row-${index}`
+      const title = artifact.title ?? artifact.originalFileName ?? artifact.slug
+      dialogs.push(deleteDialog(artifact, index))
+      return `<tr id="${rowId}" data-state="live">
 ${cell('Slug', `<span class="stack"><code>${escapeHtml(artifact.slug)}</code><a href="${escapeHtml(publicArtifactUrl(input.publicUrl, artifact.slug))}" target="_blank" rel="noopener noreferrer">Open public page</a></span>`)}
 ${cell('Title', `<span class="stack"><strong>${escapeHtml(title)}</strong>${artifact.originalFileName === null || artifact.originalFileName === title ? '' : `<span class="muted">${escapeHtml(artifact.originalFileName)}</span>`}</span>`)}
 ${cell('Type', `<span class="mono">${escapeHtml(artifact.sourceContentType)}</span>`)}
@@ -620,10 +624,13 @@ ${cell('Size', formatBytes(artifact.byteSize))}
 ${cell('Created', formatTime(artifact.createdAt))}
 ${cell('Expires', formatTime(artifact.expiresAt))}
 ${cell('Action', `<div class="actions"><button type="button" class="danger" data-dialog-open="delete-artifact-${index}">Delete…</button></div><p class="muted" data-row-status aria-live="polite"></p>`, 'cell-actions')}
-</tr>
-${deleteDialog(artifact, index)}`
-      })
-    )
+</tr>`
+    })
+    body = `${table(
+      ['Slug', 'Title', 'Type', 'Size', 'Created', 'Expires', 'Action'],
+      rows
+    )}
+${dialogs.join('\n')}`
   }
 
   return renderConsolePage({
