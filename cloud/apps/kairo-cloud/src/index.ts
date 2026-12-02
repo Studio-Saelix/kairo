@@ -14,6 +14,7 @@ import { createArtifactRoutes } from './artifacts/artifact-service.js'
 import { createArtifactBlobStore, sweepArtifactBlobs } from './artifacts/artifact-blob-store.js'
 import { createConsoleRoutes } from './console/console-service.js'
 import { createGitHubWebhookRoutes } from './webhooks/github-webhook-service.js'
+import { createWebhookCounters } from './webhooks/webhook-counters.js'
 import { createAppBotUserIdResolver } from './github/github-app-bot.js'
 import { createApp } from './server.js'
 
@@ -148,12 +149,14 @@ const retention = setInterval(() => {
 }, 24 * 60 * 60_000)
 retention.unref()
 // The webhook route exists only when a secret can verify it; without one GitHub has no entry point.
+const webhookCounters = createWebhookCounters()
 const webhooks =
   config.github.webhookSecret === undefined
     ? undefined
     : createGitHubWebhookRoutes({
         db,
         logger,
+        counters: webhookCounters,
         secret: config.github.webhookSecret,
         trustedProxyHops: config.auth.trustedProxyHops,
         // Resolve the App bot id in the ingest path so a fresh deployment does not drop events.
@@ -165,6 +168,7 @@ const server = createAdaptorServer(
     db,
     expectedMigration,
     logger,
+    webhookCounters,
     identity,
     connector,
     ...(webhooks ? { webhooks } : {}),

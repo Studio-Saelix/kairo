@@ -4,6 +4,9 @@ import type { Queryable } from './db/pool.js'
 import { checkReadiness, type Readiness } from './db/readiness.js'
 import { hostKey, requestHostKey } from './host-routing.js'
 import { errorFields, type Logger } from './logger.js'
+import { formatCloudMetrics } from './monitoring/cloud-metrics.js'
+import { readCloudStatus } from './monitoring/cloud-status.js'
+import { createWebhookCounters, type WebhookCounters } from './webhooks/webhook-counters.js'
 
 export type AppDeps = {
   version: string
@@ -17,6 +20,7 @@ export type AppDeps = {
   connector?: Hono
   // The GitHub webhook surface is mounted when a webhook secret is configured.
   webhooks?: Hono
+  webhookCounters?: WebhookCounters
   // The artifact surface (/v1/artifacts and /a/{slug}) is mounted when a public origin is set.
   artifacts?: Hono
   // The console (/admin) is mounted when identity is configured. It answers only on the identity
@@ -27,10 +31,13 @@ export type AppDeps = {
   hosts?: Readonly<{ identity: string; artifacts: string; trustedProxyHops: number }>
 }
 
-const PROBE_PATHS = new Set(['/healthz', '/readyz'])
+const MONITORING_PATHS = new Set(['/status', '/metrics'])
+const PROBE_PATHS = new Set(['/healthz', '/readyz', ...MONITORING_PATHS])
+const MONITORING_HOST = /^(?:app|localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i
 
 export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }> {
   const { db, expectedMigration, logger } = deps
+  const counters = deps.webhookCounters ?? createWebhookCounters()
   const app = new Hono<{ Variables: RequestIdVariables }>()
   let lastReadinessProblem: string | null = null
 
@@ -57,6 +64,15 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
     })
   }
 
+  const readinessForProbe = async () => {
+    const readiness = await checkReadiness(db, expectedMigration, logger)
+    noteReadiness(readiness)
+    return readiness
+  }
+
+  const statusForProbe = async () =>
+    readCloudStatus(db, await readinessForProbe(), counters, deps.version, logger)
+
   app.use(requestId({ limitLength: 128 }))
 
   // Logs no headers except whether credentials were sent, and the path without its query string.
@@ -73,6 +89,19 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
       durationMs: Math.round((performance.now() - started) * 10) / 10,
       authorization: c.req.header('authorization') === undefined ? 'absent' : 'present'
     })
+  })
+
+  app.use('*', async (c, next) => {
+    if (MONITORING_PATHS.has(c.req.path)) {
+      c.header('Cache-Control', 'no-store')
+      if (
+        !MONITORING_HOST.test(c.req.header('host') ?? '') ||
+        c.req.header('x-forwarded-host') !== undefined
+      ) {
+        return c.json({ error: 'not_found' }, 404)
+      }
+    }
+    return next()
   })
 
   // Why before every router: a tunnel forwards every Host straight to this process, so Caddy is
@@ -97,11 +126,20 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
   app.get('/healthz', (c) => c.json({ status: 'ok' }))
 
   app.get('/readyz', async (c) => {
-    const readiness = await checkReadiness(db, expectedMigration, logger)
-    noteReadiness(readiness)
+    const readiness = await readinessForProbe()
     // Unauthenticated callers learn only whether traffic should be routed here; the reason and
     // versions are for the operator's log.
     return c.json({ ready: readiness.ready }, readiness.ready ? 200 : 503)
+  })
+
+  app.get('/status', async (c) => {
+    const status = await statusForProbe()
+    return c.json(status, status.ready ? 200 : 503)
+  })
+
+  app.get('/metrics', async (c) => {
+    c.header('Content-Type', 'text/plain; version=0.0.4; charset=utf-8')
+    return c.body(formatCloudMetrics(await statusForProbe()))
   })
 
   if (deps.identity) app.route('/', deps.identity)

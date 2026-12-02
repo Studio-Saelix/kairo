@@ -18,6 +18,11 @@ import {
   ingestGitHubEvent,
   resolveInstallation
 } from './github-webhook-store.js'
+import {
+  createWebhookCounters,
+  type WebhookCounters,
+  type WebhookRejectionReason
+} from './webhook-counters.js'
 
 export const GITHUB_WEBHOOK_MAX_BYTES = 5 * 1024 * 1024
 // A signed GitHub delivery is rare; a burst of unauthenticated bodies is not. This only needs to
@@ -27,24 +32,6 @@ export const WEBHOOK_RATE_LIMIT: TokenBucketOptions = { capacity: 120, refillPer
 export const WEBHOOK_MAX_CONCURRENT_BODIES = 8
 const REJECTION_LOG_INTERVAL_MS = 5_000
 const CONTROL_AND_BIDI = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g
-
-export type WebhookCounters = Readonly<{
-  hit(outcome: string): void
-  snapshot(): Readonly<Record<string, number>>
-}>
-
-// Aggregate only: one counter per outcome, never per delivery or actor.
-export function createWebhookCounters(): WebhookCounters {
-  const counts = new Map<string, number>()
-  return {
-    hit(outcome) {
-      counts.set(outcome, (counts.get(outcome) ?? 0) + 1)
-    },
-    snapshot() {
-      return Object.fromEntries(counts)
-    }
-  }
-}
 
 export type GitHubWebhookDeps = Readonly<{
   db: Database
@@ -65,8 +52,8 @@ export type GitHubWebhookDeps = Readonly<{
 
 export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
   const { db, logger, secret } = deps
-  const counters = deps.counters ?? createWebhookCounters()
   const now = deps.now ?? (() => Date.now())
+  const counters = deps.counters ?? createWebhookCounters(now)
   const appBot = deps.appBot ?? { resolve: () => loadAppBotUserId(db) }
   const trustedProxyHops = deps.trustedProxyHops ?? 0
   const limiter = new TokenBucket({ ...WEBHOOK_RATE_LIMIT, ...deps.rateLimit, now })
@@ -99,7 +86,7 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
     rejectionLogs.set(reason, { at, suppressed: 0 })
     logger.info('github webhook rejected', {
       reason,
-      count: counters.snapshot()[reason] ?? 0,
+      count: counters.count(reason),
       ...(suppressed > 0 ? { suppressed } : {}),
       ...extra
     })
@@ -126,11 +113,11 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
   // Unsigned and oversized requests are counted and logged only; they never reach the audit table.
   const reject = async (
     c: Context,
-    reason: string,
-    status: 401 | 413 | 429 | 503,
+    reason: WebhookRejectionReason,
+    status: 400 | 401 | 413 | 429 | 503,
     audit = false
   ): Promise<Response> => {
-    counters.hit(reason)
+    counters.reject(reason)
     logRejection(reason)
     if (audit) await auditRejection(c, reason)
     return c.json({ error: reason }, status)
@@ -178,9 +165,7 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
       try {
         payload = JSON.parse(raw.toString('utf8'))
       } catch {
-        counters.hit('invalid_payload')
-        await auditRejection(c, 'invalid_payload')
-        return c.json({ error: 'invalid_payload' }, 400)
+        return reject(c, 'invalid_payload', 400, true)
       }
 
       const githubEvent = c.req.header('x-github-event') ?? ''
@@ -194,29 +179,33 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
       if (githubEvent === 'installation' || githubEvent === 'installation_repositories') {
         const parsed = InstallationLifecycleSchema.safeParse(payload)
         if (!parsed.success) {
-          counters.hit('invalid_payload')
-          await auditRejection(c, 'invalid_payload')
-          return c.json({ error: 'invalid_payload' }, 400)
+          return reject(c, 'invalid_payload', 400, true)
         }
         const outcome = await applyInstallationLifecycle(db, {
           event: githubEvent,
           payload: parsed.data,
           deliveryId
+        }).catch((error: unknown) => {
+          counters.reject('lifecycle_failed')
+          throw error
         })
-        counters.hit(outcome === 'applied' ? 'lifecycle' : `lifecycle_${outcome}`)
+        if (outcome === 'unknown') counters.reject('lifecycle_unknown')
+        else if (outcome === 'duplicate') counters.hit('lifecycle_duplicate')
+        else counters.accept(outcome === 'applied' ? 'lifecycle' : 'lifecycle_ignored')
         return c.body(null, 204)
       }
 
       const normalized = normalizeGitHubEvent(githubEvent, payload, now())
       if (normalized.kind !== 'event') {
-        counters.hit(`unsupported_${normalized.reason}`)
+        if (normalized.reason === 'shape') counters.reject('unsupported_shape')
+        else counters.hit(`unsupported_${normalized.reason}`)
         return c.body(null, 204)
       }
       const event = normalized.event
 
       const installation = await resolveInstallation(db, event.installationId)
       if (installation.kind !== 'known') {
-        counters.hit(`${installation.kind}_installation`)
+        counters.reject(`${installation.kind}_installation`)
         await auditRejection(c, `${installation.kind}_installation`)
         return c.body(null, 204)
       }
@@ -225,7 +214,7 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
       if (appBotUserId === null) {
         // Without the App's own id the matcher cannot tell the App's events from a person's; 503
         // lets GitHub retry instead of acknowledging an event that is then lost.
-        counters.hit('app_bot_unresolved')
+        counters.reject('app_bot_unresolved')
         await auditRejection(c, 'app_bot_unresolved')
         logger.warn('github webhook retry: App bot account unresolved', {
           event: event.githubEvent,
@@ -249,7 +238,8 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
             deliveryId
           }
         )
-        counters.hit(outcome)
+        if (outcome === 'duplicate') counters.hit(outcome)
+        else counters.accept(outcome)
         logger.info('github webhook', {
           event: event.githubEvent,
           action: event.action,
@@ -259,7 +249,7 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
         })
         return c.body(null, 204)
       } catch (error) {
-        counters.hit('enqueue_failed')
+        counters.reject('enqueue_failed')
         logger.error('github webhook ingest failed', {
           event: event.githubEvent,
           action: event.action,
