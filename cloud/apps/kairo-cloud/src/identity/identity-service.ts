@@ -152,21 +152,18 @@ export type AuthorizationRedemption =
   | { ok: false; status: number; code: string }
 
 // Shared by POST /v1/desktop/auth/session and the console callback. The code is consumed first, so
-// a mismatch burns it rather than leaving it redeemable.
+// a mismatch burns it rather than leaving it redeemable. The caller must name the client it is
+// redeeming for: the allowlist alone would let a console code become a desktop refresh token.
 export async function redeemAuthorizationCode(
-  deps: Readonly<{ db: Database; config: Config; now: () => number }>,
+  deps: Readonly<{ db: Database; now: () => number }>,
   input: AuthorizationRedemptionInput,
-  expectedClientId?: string
+  expectedClientId: string
 ): Promise<AuthorizationRedemption> {
   const consumed = await consumeAuthCode(deps.db, sha256(input.code))
   if (!consumed) return { ok: false, status: 400, code: 'invalid_grant' }
-  const clientAllowed =
-    expectedClientId === undefined
-      ? deps.config.auth.allowedClientIds.includes(consumed.clientId)
-      : consumed.clientId === expectedClientId
   // The row is the source of truth for the client; every mismatch is one indistinguishable error.
   if (
-    !clientAllowed ||
+    consumed.clientId !== expectedClientId ||
     !safeEqual(pkceChallenge(input.codeVerifier), consumed.codeChallenge) ||
     consumed.redirectUri !== input.redirectUri ||
     consumed.state !== input.state ||
@@ -569,7 +566,8 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     const body = SessionBody.safeParse(await readJson(c))
     if (!body.success) return error(c, 400, 'invalid_request')
 
-    const redeemed = await redeemAuthorizationCode({ db, config, now }, body.data)
+    // The desktop endpoint only redeems codes it minted; a console code must use the console callback.
+    const redeemed = await redeemAuthorizationCode({ db, now }, body.data, 'orca-desktop')
     if (!redeemed.ok) return error(c, redeemed.status, redeemed.code)
     const account = redeemed.account
 
