@@ -54,6 +54,8 @@ x-app-env: &app-env
   AUTH_ALLOWED_CLIENT_IDS: ${AUTH_ALLOWED_CLIENT_IDS:-orca-desktop,kairo-console}
   AUTH_ORG_ID: ${AUTH_ORG_ID:-kairo}
   AUTH_ORG_NAME: ${AUTH_ORG_NAME:-Kairo}
+  # Empty fails closed: deployment-wide console data is denied to every account.
+  CONSOLE_OPERATOR_ACCOUNT_IDS: ${CONSOLE_OPERATOR_ACCOUNT_IDS:-}
   TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:?set TOKEN_ENCRYPTION_KEY in .env}
   # Exactly one reverse proxy (Caddy) in front. Set TRUSTED_PROXY_HOPS=0 in .env only when the app
   # is reached directly; the default here is the single-proxy deployment.

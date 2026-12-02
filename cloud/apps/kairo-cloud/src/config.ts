@@ -106,6 +106,9 @@ const EnvSchema = z.object({
   AUTH_ALLOWED_CLIENT_IDS: z.preprocess(emptyAsUndefined, z.string().default('orca-desktop,kairo-console')),
   AUTH_ORG_ID: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('kairo')),
   AUTH_ORG_NAME: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('Kairo')),
+  // Deployment-wide console data (readiness, rejection counters) has no owning account. An empty
+  // list denies it to everyone rather than treating every account as an operator.
+  CONSOLE_OPERATOR_ACCOUNT_IDS: z.preprocess(emptyAsUndefined, z.string().default('')),
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   // Later phases (identity, GitHub ingress) read these; absent is valid until then.
   TOKEN_ENCRYPTION_KEY: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
@@ -233,6 +236,9 @@ export type Config = Readonly<{
     organizationName: string
     trustedProxyHops: number
   }>
+  console: Readonly<{
+    operatorAccountIds: readonly string[]
+  }>
   github: Readonly<{
     appId: string | undefined
     appSlug: string | undefined
@@ -313,6 +319,13 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
       organizationName: e.AUTH_ORG_NAME,
       trustedProxyHops: e.TRUSTED_PROXY_HOPS
     }),
+    console: Object.freeze({
+      operatorAccountIds: Object.freeze(
+        e.CONSOLE_OPERATOR_ACCOUNT_IDS.split(',')
+          .map((value) => value.trim())
+          .filter((value) => value.length > 0)
+      )
+    }),
     github: Object.freeze({
       appId: e.GITHUB_APP_ID,
       appSlug: e.GITHUB_APP_SLUG,
@@ -351,6 +364,9 @@ export function describeConfig(config: Config): Record<string, unknown> {
       allowedClientIds: config.auth.allowedClientIds,
       organizationId: config.auth.organizationId,
       trustedProxyHops: config.auth.trustedProxyHops
+    },
+    console: {
+      operatorAccountCount: config.console.operatorAccountIds.length
     },
     secrets: {
       DATABASE_URL: presence(config.databaseUrl),
