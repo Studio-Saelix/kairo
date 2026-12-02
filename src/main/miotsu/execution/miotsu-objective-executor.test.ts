@@ -15,6 +15,8 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 
 const INSTALLATION = '3f2504e0-4f89-41d3-9a0c-0305e82c3301'
+const API_ORIGIN = 'https://miotsu.example.test'
+const ACCOUNT = 'work'
 const OBJECTIVE_ID = 'obj-binding-example'
 const BRANCH = 'feat/objective-binding'
 const SHA = 'a'.repeat(40)
@@ -141,7 +143,10 @@ function result(
     tests: [{ name: 'unit', status: 'passed' }],
     checks: [{ name: 'ci', status: 'passed', headSha: SHA, url: 'https://ci.example.test/runs/7' }],
     ciRefs: [],
-    review: { outcome: 'approved' },
+    review: {
+      outcome: 'approved',
+      ref: 'https://code.example.test/acme/miotsu/pull/17#review'
+    },
     limitations: [],
     completedAt: '2026-12-02T12:00:00Z',
     outcome: 'completed',
@@ -171,7 +176,11 @@ function observed(
     },
     checks: [{ name: 'ci', status: 'passed', headSha: SHA, url: 'https://ci.example.test/runs/7' }],
     tests: [{ command: 'unit', status: 'passed', exitCode: 0, headSha: SHA }],
-    review: { verdict: 'approve', findings: [] },
+    review: {
+      verdict: 'approve',
+      ref: 'https://code.example.test/acme/miotsu/pull/17#review',
+      findings: []
+    },
     criteria: [
       { criterion: 'Tests pass', verified: true },
       { criterion: `Acceptance ${issueId}`, verified: true }
@@ -227,6 +236,8 @@ function bindings(context: Awaited<ReturnType<typeof createObjectiveTestContext>
   return context.db
     .listMiotsuObjectiveIssueBindings({
       installationId: INSTALLATION,
+      apiOrigin: API_ORIGIN,
+      account: ACCOUNT,
       objectiveId: OBJECTIVE_ID,
       revision: 7
     })
@@ -327,6 +338,8 @@ describe('Miotsu objective binding and constrained execution', () => {
     const reopened = new OrchestrationDb(join(context.directory, 'orchestration.db'))
     const recovered = reopened.getMiotsuObjectiveRun({
       installationId: INSTALLATION,
+      apiOrigin: API_ORIGIN,
+      account: ACCOUNT,
       objectiveId: OBJECTIVE_ID,
       revision: 7
     })!
@@ -415,10 +428,14 @@ describe('Miotsu objective binding and constrained execution', () => {
         mergeMethods: ['squash'],
         maxTimeoutSeconds: 30,
         enforcements: {
+          workspaceSelection: true,
+          repositorySelection: true,
           repositoryAllowlist: true,
           baseBranch: true,
+          branchAncestry: true,
           allowedPaths: true,
           changedFileLimit: true,
+          changedFileTotal: true,
           parallelism: true,
           timeout: true,
           workerClass: true,
@@ -547,7 +564,10 @@ describe('Miotsu objective binding and constrained execution', () => {
     expect(advanced.cancelled).toBe(true)
     expect(advanced.dispatched).toEqual([])
     expect(context.db.listTasks({ runId: association.runId })).toHaveLength(tasksBefore)
-    expect(context.db.getLatestMiotsuObjectiveRun(INSTALLATION, OBJECTIVE_ID)?.revision).toBe(7)
+    expect(
+      context.db.getLatestMiotsuObjectiveRun(INSTALLATION, API_ORIGIN, ACCOUNT, OBJECTIVE_ID)
+        ?.revision
+    ).toBe(7)
   })
 
   it('progresses A to B to C to D only after evidence is accepted, then completes the objective', async () => {
@@ -559,13 +579,20 @@ describe('Miotsu objective binding and constrained execution', () => {
       async (input: { association: MiotsuObjectiveRunAssociation; issueId: number }) => {
         context.db.upsertMiotsuObjectiveReceipt({
           installationId: input.association.installationId,
+          apiOrigin: input.association.apiOrigin,
+          account: input.association.account,
           objectiveId: input.association.objectiveId,
           revision: input.association.revision,
           receiptId: `rcpt_${input.issueId}`,
           issueId: input.issueId,
           issueKind: 'code',
           outcome: 'completed',
-          payload: '{}'
+          payload: JSON.stringify({
+            objectiveId: input.association.objectiveId,
+            claimId: input.association.claimId,
+            executionRef: input.association.executionRef,
+            revision: input.association.revision
+          })
         })
         return { ok: true }
       }
@@ -792,6 +819,8 @@ describe('Miotsu objective binding and constrained execution', () => {
 function bindingKey(association: MiotsuObjectiveRunAssociation) {
   return {
     installationId: association.installationId,
+    apiOrigin: association.apiOrigin,
+    account: association.account,
     objectiveId: association.objectiveId,
     revision: association.revision
   }

@@ -16,6 +16,16 @@ export function promoteIntent(
   objective: MiotsuObjectiveRecord,
   opened: MiotsuObjectiveOpened
 ): MiotsuObjectiveRunAssociation | null {
+  const stored = runtime.db.getMiotsuObjectiveClaimIntent(intent)
+  if (
+    stored === null ||
+    stored.state === 'abandoned' ||
+    stored.executionRef !== intent.executionRef ||
+    stored.claimKey !== intent.claimKey
+  ) {
+    // A delayed response belongs to an intent that another attempt already replaced.
+    return null
+  }
   const already = runtime.db.getMiotsuObjectiveRun(intent)
   if (already !== null) {
     if (already.executionRef !== intent.executionRef) {
@@ -67,8 +77,11 @@ export function sameLogicalClaim(
   opened: MiotsuObjectiveOpened
 ): boolean {
   return (
+    next.objectiveId === previous.objectiveId &&
+    next.objectiveId === intent.objectiveId &&
     next.revision === previous.revision &&
     next.document.graphVersion === intent.graphVersion &&
+    previous.document.graphVersion === intent.graphVersion &&
     intent.apiOrigin === opened.connection.apiOrigin &&
     intent.account === opened.connection.account &&
     intent.installationId === opened.connection.installationId &&

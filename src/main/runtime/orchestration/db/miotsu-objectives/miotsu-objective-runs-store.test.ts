@@ -76,13 +76,51 @@ describe('Miotsu objective Run association', () => {
     expect(
       db.getMiotsuObjectiveRun({
         installationId: revisionThree.installationId,
+        apiOrigin: revisionThree.apiOrigin,
+        account: revisionThree.account,
         objectiveId: 'obj-01J0EXAMPLE',
         revision: 3
       })?.runId
     ).toBe(revisionThree.runId)
     expect(
-      db.getLatestMiotsuObjectiveRun(revisionThree.installationId, 'obj-01J0EXAMPLE')?.revision
+      db.getLatestMiotsuObjectiveRun(
+        revisionThree.installationId,
+        revisionThree.apiOrigin,
+        revisionThree.account,
+        'obj-01J0EXAMPLE'
+      )?.revision
     ).toBe(4)
+    db.close()
+  })
+
+  it('keys the same objective revision apart by API origin and account', async () => {
+    const path = await databasePath()
+    const db = new OrchestrationDb(path)
+    const work = db.adoptMiotsuObjectiveRun(adoptInput(3))
+    const personal = db.adoptMiotsuObjectiveRun({
+      ...adoptInput(3),
+      apiOrigin: 'https://miotsu-personal.example.test',
+      account: 'personal',
+      executionRef: 'kairo-ref-personal-3',
+      claimKey: 'claim-key-personal-3'
+    })
+    expect(personal.runId).not.toBe(work.runId)
+    expect(
+      db.getLatestMiotsuObjectiveRun(
+        work.installationId,
+        work.apiOrigin,
+        work.account,
+        'obj-01J0EXAMPLE'
+      )?.runId
+    ).toBe(work.runId)
+    expect(
+      db.getLatestMiotsuObjectiveRun(
+        personal.installationId,
+        personal.apiOrigin,
+        personal.account,
+        'obj-01J0EXAMPLE'
+      )?.runId
+    ).toBe(personal.runId)
     db.close()
   })
 })

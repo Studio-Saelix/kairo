@@ -8,6 +8,8 @@ import type { ObjectiveKey } from './miotsu-objective-issue-binding-store'
 
 type ControlRow = {
   installation_id: string
+  api_origin: string
+  account: string
   objective_id: string
   revision: number
   paused: number
@@ -32,9 +34,12 @@ export function getMiotsuObjectiveExecutionControl(
   const row = this.db
     .prepare(
       `SELECT * FROM miotsu_objective_execution_controls
-       WHERE installation_id = ? AND objective_id = ? AND revision = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ?`
     )
-    .get(key.installationId, key.objectiveId, key.revision) as ControlRow | undefined
+    .get(key.installationId, key.apiOrigin, key.account, key.objectiveId, key.revision) as
+    | ControlRow
+    | undefined
   return row === undefined ? null : exposeControl(row)
 }
 
@@ -47,11 +52,11 @@ export function adoptMiotsuObjectiveExecutionControl(
   this.db
     .prepare(
       `INSERT INTO miotsu_objective_execution_controls (
-         installation_id, objective_id, revision, created_at, updated_at
-       ) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(installation_id, objective_id, revision) DO NOTHING`
+         installation_id, api_origin, account, objective_id, revision, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(installation_id, api_origin, account, objective_id, revision) DO NOTHING`
     )
-    .run(key.installationId, key.objectiveId, key.revision, now, now)
+    .run(key.installationId, key.apiOrigin, key.account, key.objectiveId, key.revision, now, now)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the insert guarantees the row exists.
   return this.getMiotsuObjectiveExecutionControl(key) as MiotsuObjectiveExecutionControl
 }
@@ -114,9 +119,18 @@ export function updateMiotsuObjectiveExecutionControl(
     this.db
       .prepare(
         `UPDATE miotsu_objective_execution_controls SET ${assignments.join(', ')}, updated_at = ?
-         WHERE installation_id = ? AND objective_id = ? AND revision = ?`
+         WHERE installation_id = ? AND api_origin = ? AND account = ?
+           AND objective_id = ? AND revision = ?`
       )
-      .run(...values, new Date().toISOString(), key.installationId, key.objectiveId, key.revision)
+      .run(
+        ...values,
+        new Date().toISOString(),
+        key.installationId,
+        key.apiOrigin,
+        key.account,
+        key.objectiveId,
+        key.revision
+      )
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the row was adopted above.
   return this.getMiotsuObjectiveExecutionControl(key) as MiotsuObjectiveExecutionControl

@@ -11,6 +11,8 @@ import { miotsuObjectiveScopeDigest, planMiotsuObjectiveTasks } from './miotsu-o
 
 export type MiotsuObjectiveKey = Readonly<{
   installationId: string
+  apiOrigin: string
+  account: string
   objectiveId: string
   revision: number
 }>
@@ -20,6 +22,8 @@ export function objectiveBindingKey(
 ): MiotsuObjectiveKey {
   return {
     installationId: association.installationId,
+    apiOrigin: association.apiOrigin,
+    account: association.account,
     objectiveId: association.objectiveId,
     revision: association.revision
   }

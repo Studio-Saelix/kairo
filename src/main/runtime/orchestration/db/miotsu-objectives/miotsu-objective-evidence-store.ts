@@ -19,6 +19,8 @@ export type MiotsuObjectiveEvidenceRow = Readonly<{
 
 type EvidenceRow = {
   installation_id: string
+  api_origin: string
+  account: string
   objective_id: string
   revision: number
   issue_id: number
@@ -46,10 +48,11 @@ export function upsertMiotsuObjectiveIssueEvidence(
   this.db
     .prepare(
       `INSERT INTO miotsu_objective_issue_evidence (
-         installation_id, objective_id, revision, issue_id, task_id, attempt, state,
-         payload, observed_at, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(installation_id, objective_id, revision, issue_id) DO UPDATE SET
+         installation_id, api_origin, account, objective_id, revision, issue_id, task_id,
+         attempt, state, payload, observed_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(installation_id, api_origin, account, objective_id, revision, issue_id)
+       DO UPDATE SET
          task_id = excluded.task_id,
          attempt = excluded.attempt,
          state = excluded.state,
@@ -59,6 +62,8 @@ export function upsertMiotsuObjectiveIssueEvidence(
     )
     .run(
       input.installationId,
+      input.apiOrigin,
+      input.account,
       input.objectiveId,
       input.revision,
       input.issueId,
@@ -82,12 +87,15 @@ export function setMiotsuObjectiveIssueEvidenceState(
   this.db
     .prepare(
       `UPDATE miotsu_objective_issue_evidence SET state = ?, updated_at = ?
-       WHERE installation_id = ? AND objective_id = ? AND revision = ? AND issue_id = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
     )
     .run(
       state,
       new Date().toISOString(),
       key.installationId,
+      key.apiOrigin,
+      key.account,
       key.objectiveId,
       key.revision,
       issueId
@@ -104,9 +112,12 @@ export function getMiotsuObjectiveIssueEvidence(
   const row = this.db
     .prepare(
       `SELECT * FROM miotsu_objective_issue_evidence
-       WHERE installation_id = ? AND objective_id = ? AND revision = ? AND issue_id = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
     )
-    .get(key.installationId, key.objectiveId, key.revision, issueId) as EvidenceRow | undefined
+    .get(key.installationId, key.apiOrigin, key.account, key.objectiveId, key.revision, issueId) as
+    | EvidenceRow
+    | undefined
   return row === undefined ? null : exposeEvidence(row)
 }
 
@@ -114,14 +125,21 @@ export function listMiotsuObjectiveIssueEvidence(
   this: OrchestrationDb,
   key: ObjectiveKey
 ): MiotsuObjectiveEvidenceRow[] {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns rows selected by the fixed query.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query.
   const rows = this.db
     .prepare(
       `SELECT * FROM miotsu_objective_issue_evidence
-       WHERE installation_id = ? AND objective_id = ? AND revision = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ?
        ORDER BY issue_id`
     )
-    .all(key.installationId, key.objectiveId, key.revision) as EvidenceRow[]
+    .all(
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision
+    ) as EvidenceRow[]
   return rows.map(exposeEvidence)
 }
 

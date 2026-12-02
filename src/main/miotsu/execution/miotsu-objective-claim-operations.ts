@@ -10,7 +10,6 @@ import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import { revokeForCredentialChange, startObjective } from './miotsu-objective-intake-operations'
 import { reportObjectiveStatus } from './miotsu-objective-status-operations'
 import {
-  associationForRun,
   connectionMatches,
   error,
   executionCancelled,
@@ -20,7 +19,10 @@ import {
   markOpenFailure,
   markStopped,
   openMiotsuObjective,
+  pinnedAssociation,
   reconRejection,
+  resolvedOwnerId,
+  selectionOf,
   type MiotsuObjectiveRuntime
 } from './miotsu-objective-service-context'
 
@@ -28,17 +30,17 @@ export async function cancelObjectiveClaim(
   runtime: MiotsuObjectiveRuntime,
   args: MiotsuObjectiveSelection & { objective: string; runId: string; reason: string }
 ): Promise<MiotsuObjectiveCancelClaimResult> {
-  const opened = await openMiotsuObjective(runtime, args, 'claim')
+  const association = pinnedAssociation(runtime, args, args.objective, args.runId)
+  if (association === null) {
+    return error('objective_state', 'That Run does not own this objective.', 'run_mismatch')
+  }
+  const opened = await openMiotsuObjective(runtime, selectionOf(association), 'claim')
   if (!opened.ok) {
-    return markOpenFailure(runtime, args, opened.error)
+    return markOpenFailure(runtime, args, opened.error, association)
   }
   const read = await readMiotsuObjectiveApi(opened.access, args.objective)
   if (!read.ok) {
-    return markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
-  }
-  const association = associationForRun(runtime, opened.connection, args.objective, args.runId)
-  if (association === null) {
-    return error('objective_state', 'That Run does not own this objective.', 'run_mismatch')
+    return markFailure(runtime, association, read.error)
   }
   if (!connectionMatches(association, opened.connection, opened.access)) {
     return revokeForCredentialChange(runtime, association)
@@ -80,7 +82,10 @@ export async function cancelObjectiveClaim(
     lastSuccessfulSyncAt: new Date().toISOString(),
     lastError: null
   })
-  runtime.db.releaseMiotsuObjectiveLease({ ...association, ownerId: runtime.ownerId })
+  runtime.db.releaseMiotsuObjectiveLease({
+    ...association,
+    ownerId: resolvedOwnerId(runtime, association)
+  })
   return { ok: true, association: updated ?? association, objective: cancelled.objective }
 }
 
@@ -88,18 +93,26 @@ export async function syncObjective(
   runtime: MiotsuObjectiveRuntime,
   args: MiotsuObjectiveSelection & { objective: string; runId?: string }
 ): Promise<MiotsuObjectiveSyncResult> {
-  const opened = await openMiotsuObjective(runtime, args, 'read')
+  const pinned =
+    args.runId === undefined ? null : pinnedAssociation(runtime, args, args.objective, args.runId)
+  if (args.runId !== undefined && pinned === null) {
+    return error('objective_state', 'That Run does not own this objective.', 'run_mismatch')
+  }
+  const opened = await openMiotsuObjective(
+    runtime,
+    pinned === null ? args : selectionOf(pinned),
+    'read'
+  )
   if (!opened.ok) {
-    return markOpenFailure(runtime, args, opened.error)
+    return markOpenFailure(runtime, args, opened.error, pinned)
   }
   const read = await readMiotsuObjectiveApi(opened.access, args.objective)
   if (!read.ok) {
-    return markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
+    return pinned === null
+      ? markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
+      : markFailure(runtime, pinned, read.error)
   }
-  const association =
-    args.runId === undefined
-      ? latestAssociation(runtime.db, opened.connection, args.objective)
-      : associationForRun(runtime, opened.connection, args.objective, args.runId)
+  const association = pinned ?? latestAssociation(runtime.db, opened.connection, args.objective)
   if (association === null) {
     return error('objective_state', 'No Kairo Run is associated with that objective.')
   }

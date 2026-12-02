@@ -139,12 +139,14 @@ function formatObjective(objective: MiotsuObjectiveRecord, etagVersion: number):
   return [
     `${objective.objectiveId} revision ${objective.revision}`,
     `  status: ${objective.status}`,
-    `  principal: ${objective.principalId}`,
+    `  principal: ${redactMiotsuSecretText(objective.principalId)}`,
     `  desired outcome: ${redactMiotsuSecretText(singleLine(objective.desiredOutcome))}`,
-    `  graph: ${objective.document.graphVersion}`,
+    `  graph: ${redactMiotsuSecretText(objective.document.graphVersion)}`,
     `  target: ${objective.executionTarget.requested}`,
     `  version: ${etagVersion}`,
-    `  repositories: ${objective.repositories.map((entry) => entry.repositoryRef).join(', ')}`,
+    `  repositories: ${objective.repositories
+      .map((entry) => redactMiotsuSecretText(entry.repositoryRef))
+      .join(', ')}`,
     `  required work: ${objective.requiredWork
       .map((entry) => `${entry.issueId} (${entry.issueKind})`)
       .join(', ')}`,
@@ -152,7 +154,10 @@ function formatObjective(objective: MiotsuObjectiveRecord, etagVersion: number):
     `  merge: ${objective.merge.authorized ? `authorized (${objective.merge.method})` : 'not authorized'}`,
     `  claims: ${
       objective.claims
-        .map((claim) => `${claim.claimId} ${claim.state} ${claim.executionRef}`)
+        .map(
+          (claim) =>
+            `${redactMiotsuSecretText(claim.claimId)} ${claim.state} ${redactMiotsuSecretText(claim.executionRef)}`
+        )
         .join(', ') || 'none'
     }`
   ].join('\n')
@@ -160,9 +165,9 @@ function formatObjective(objective: MiotsuObjectiveRecord, etagVersion: number):
 
 function formatAssociation(association: MiotsuObjectiveRunAssociation): string {
   return [
-    `  run: ${association.runId}`,
-    `  executionRef: ${association.executionRef}`,
-    `  claim: ${association.claimId ?? 'none'}`,
+    `  run: ${redactMiotsuSecretText(association.runId)}`,
+    `  executionRef: ${redactMiotsuSecretText(association.executionRef)}`,
+    `  claim: ${association.claimId === null ? 'none' : redactMiotsuSecretText(association.claimId)}`,
     `  connection: ${association.connectionState}`,
     ...(association.lastError === null
       ? []

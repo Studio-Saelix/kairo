@@ -3,6 +3,8 @@ import type { OrchestrationDb } from '../orchestration-db'
 
 export type MiotsuObjectiveReceiptRow = {
   installation_id: string
+  api_origin: string
+  account: string
   objective_id: string
   revision: number
   receipt_id: string
@@ -26,10 +28,11 @@ export function upsertMiotsuObjectiveReceipt(
   this.db
     .prepare(
       `INSERT INTO miotsu_objective_receipts (
-         installation_id, objective_id, revision, receipt_id, issue_id, issue_kind,
-         outcome, payload, submitted_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(installation_id, objective_id, revision, receipt_id) DO UPDATE SET
+         installation_id, api_origin, account, objective_id, revision, receipt_id,
+         issue_id, issue_kind, outcome, payload, submitted_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(installation_id, api_origin, account, objective_id, revision, receipt_id)
+       DO UPDATE SET
          issue_id = excluded.issue_id,
          issue_kind = excluded.issue_kind,
          outcome = excluded.outcome,
@@ -38,6 +41,8 @@ export function upsertMiotsuObjectiveReceipt(
     )
     .run(
       input.installationId,
+      input.apiOrigin,
+      input.account,
       input.objectiveId,
       input.revision,
       input.receiptId,
@@ -48,28 +53,29 @@ export function upsertMiotsuObjectiveReceipt(
       new Date().toISOString()
     )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the receipt row selected by the fixed query.
-  return this.getMiotsuObjectiveReceipt(
-    input.installationId,
-    input.objectiveId,
-    input.revision,
-    input.receiptId
-  ) as MiotsuObjectiveReceiptRow
+  return this.getMiotsuObjectiveReceipt(input, input.receiptId) as MiotsuObjectiveReceiptRow
 }
 
 export function getMiotsuObjectiveReceipt(
   this: OrchestrationDb,
-  installationId: string,
-  objectiveId: string,
-  revision: number,
+  key: MiotsuObjectiveRunKey,
   receiptId: string
 ): MiotsuObjectiveReceiptRow | null {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the receipt row selected by the fixed query.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query.
   const row = this.db
     .prepare(
       `SELECT * FROM miotsu_objective_receipts
-       WHERE installation_id = ? AND objective_id = ? AND revision = ? AND receipt_id = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND receipt_id = ?`
     )
-    .get(installationId, objectiveId, revision, receiptId) as MiotsuObjectiveReceiptRow | undefined
+    .get(
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision,
+      receiptId
+    ) as MiotsuObjectiveReceiptRow | undefined
   return row ?? null
 }
 
@@ -81,10 +87,17 @@ export function listMiotsuObjectiveReceipts(
   return this.db
     .prepare(
       `SELECT * FROM miotsu_objective_receipts
-       WHERE installation_id = ? AND objective_id = ? AND revision = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ?
        ORDER BY submitted_at ASC, receipt_id ASC`
     )
-    .all(key.installationId, key.objectiveId, key.revision) as MiotsuObjectiveReceiptRow[]
+    .all(
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision
+    ) as MiotsuObjectiveReceiptRow[]
 }
 
 export type MiotsuObjectiveReceiptStoreMethods = {

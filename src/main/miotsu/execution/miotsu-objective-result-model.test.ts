@@ -36,6 +36,25 @@ describe('Miotsu recorded evidence model', () => {
     expect(parseMiotsuObjectiveRunResult({ ...base, limitations: [''] })).toBeNull()
   })
 
+  it('rejects explicit nulls for optional arrays instead of treating them as absent', () => {
+    expect(parseMiotsuObjectiveRunResult({ ...base, prRefs: null })).toBeNull()
+    expect(parseMiotsuObjectiveRunResult({ ...base, checks: null })).toBeNull()
+    expect(parseMiotsuObjectiveRunResult({ ...base, ciRefs: null })).toBeNull()
+    expect(parseMiotsuObjectiveRunResult({ ...base, changedFiles: null })).toBeNull()
+  })
+
+  it('keeps allowed empty criterion notes and test references', () => {
+    const parsed = parseMiotsuObjectiveRunResult({
+      ...base,
+      criteria: [{ criterion: 'Tests pass', verified: true, note: '' }],
+      tests: [{ name: 'unit', status: 'passed', ref: '' }],
+      review: { outcome: 'approved', ref: 'review-123' }
+    })
+    expect(parsed?.criteria[0].note).toBe('')
+    expect(parsed?.tests[0].ref).toBe('')
+    expect(parsed?.review.ref).toBe('review-123')
+  })
+
   it('keeps a recorded PR head and check evidence for verification', () => {
     const parsed = parseMiotsuObjectiveRunResult({
       ...base,

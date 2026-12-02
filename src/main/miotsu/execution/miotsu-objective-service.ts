@@ -35,6 +35,7 @@ import {
   type MiotsuObjectiveExecutionPorts
 } from './miotsu-objective-executor'
 import type { MiotsuObjectiveRuntime } from './miotsu-objective-service-context'
+import { KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES } from './miotsu-objective-execution-constraints'
 import { reportObjectiveStatus } from './miotsu-objective-status-operations'
 
 export type MiotsuObjectiveServiceOptions = Readonly<{
@@ -109,6 +110,9 @@ export class MiotsuObjectiveService {
       db: options.db,
       ...(options.apiTransport === undefined ? {} : { apiTransport: options.apiTransport }),
       ownerId: options.ownerId ?? randomBytes(16).toString('hex'),
+      ownerIdExplicit: options.ownerId !== undefined,
+      executionCapabilities:
+        options.execution?.capabilities ?? KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES,
       createExecutionRef:
         options.createExecutionRef ?? (() => `kairo-${randomBytes(16).toString('hex')}`),
       createKey: options.createKey ?? (() => randomBytes(24).toString('base64url')),
@@ -244,6 +248,8 @@ export class MiotsuObjectiveService {
       ? null
       : this.runtime.db.getMiotsuObjectiveExecutionSnapshot({
           installationId: association.installationId,
+          apiOrigin: association.apiOrigin,
+          account: association.account,
           objectiveId: association.objectiveId,
           revision: association.revision,
           runId: association.runId,

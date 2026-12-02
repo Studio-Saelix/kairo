@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto'
 import type { MiotsuObjectiveRunResult } from '../../../shared/miotsu/miotsu-objective-evidence-types'
-import { isSignedMiotsuUrl } from '../../../shared/miotsu/miotsu-secret-redaction'
+import {
+  isSignedMiotsuUrl,
+  redactMiotsuSecretText
+} from '../../../shared/miotsu/miotsu-secret-redaction'
 import type { MiotsuReceiptBuild, MiotsuReceiptRefusalCode } from './miotsu-objective-receipt'
 
 /** Stable across retries and restarts; a changed result is a new logical receipt. */
@@ -36,7 +39,7 @@ export function canonicalJson(value: unknown): string {
 
 export function containsSecretLike(value: unknown): boolean {
   if (typeof value === 'string') {
-    return /sct_[A-Za-z0-9_-]{16,}/.test(value) || /^Bearer\s+\S+/i.test(value)
+    return redactMiotsuSecretText(value) !== value
   }
   if (Array.isArray(value)) {
     return value.some(containsSecretLike)
@@ -49,7 +52,7 @@ export function containsSecretLike(value: unknown): boolean {
 
 export function containsSignedUrl(value: unknown): boolean {
   if (typeof value === 'string') {
-    return isHttpsUrl(value) && isSignedMiotsuUrl(value)
+    return redactMiotsuSecretText(value) !== value && isSignedMiotsuUrl(value)
   }
   if (Array.isArray(value)) {
     return value.some(containsSignedUrl)

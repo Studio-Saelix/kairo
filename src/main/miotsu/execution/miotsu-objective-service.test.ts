@@ -28,7 +28,13 @@ function result(overrides: Partial<MiotsuObjectiveRunResult> = {}): MiotsuObject
     repository: 'acme/miotsu',
     branch: 'feat/objective-endpoint',
     changedFiles: ['src/main/app.ts'],
-    prRefs: [{ url: 'https://code.example.test/acme/miotsu/pull/17', number: 17 }],
+    prRefs: [
+      {
+        url: 'https://code.example.test/acme/miotsu/pull/17',
+        number: 17,
+        headSha: '8f14e45fceea167a5a36dedd4bea2543f3f3f3f3'
+      }
+    ],
     implementationSha: '8f14e45fceea167a5a36dedd4bea2543f3f3f3f3',
     mergeDisposition: 'not_authorized',
     mergeReason: 'The objective does not authorize a merge.',
@@ -39,7 +45,7 @@ function result(overrides: Partial<MiotsuObjectiveRunResult> = {}): MiotsuObject
     tests: [{ name: 'unit', status: 'passed' }],
     checks: [],
     ciRefs: [],
-    review: { outcome: 'approved' },
+    review: { outcome: 'approved', ref: 'https://code.example.test/acme/miotsu/pull/17#review' },
     limitations: [],
     completedAt: '2026-12-02T12:00:00Z',
     outcome: 'completed',
@@ -65,6 +71,8 @@ function seedTaskEvidence(
       : context.db.getMiotsuObjectiveIssueBinding(
           {
             installationId: association.installationId,
+            apiOrigin: association.apiOrigin,
+            account: association.account,
             objectiveId: association.objectiveId,
             revision: association.revision
           },
@@ -78,6 +86,8 @@ function seedTaskEvidence(
   context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result))
   context.db.upsertMiotsuObjectiveIssueEvidence({
     installationId: association.installationId,
+    apiOrigin: association.apiOrigin,
+    account: association.account,
     objectiveId: association.objectiveId,
     revision: association.revision,
     issueId: result.issueId,
@@ -201,6 +211,8 @@ describe('Miotsu objective intake and lifecycle', () => {
     expect(
       context.db.getLatestMiotsuObjectiveRun(
         '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+        'https://miotsu.example.test',
+        'work',
         'obj-01J0EXAMPLE'
       )?.revision
     ).toBe(4)
@@ -392,6 +404,8 @@ describe('Miotsu objective intake and lifecycle', () => {
     expect(postRequests(context.server, '/status')).toHaveLength(before)
     const association = context.db.getLatestMiotsuObjectiveRun(
       '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+      'https://miotsu.example.test',
+      'work',
       'obj-01J0EXAMPLE'
     )
     expect(association?.connectionState).toBe('retired')
@@ -714,6 +728,8 @@ describe('Miotsu objective intake and lifecycle', () => {
     expect(status.error.code).toBe('credential_missing')
     const association = context.db.getLatestMiotsuObjectiveRun(
       '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+      'https://miotsu.example.test',
+      'work',
       'obj-01J0EXAMPLE'
     )
     expect(association?.connectionState).toBe('reauth_required')
@@ -752,6 +768,8 @@ describe('Miotsu objective intake and lifecycle', () => {
     expect(status.error.code).toBe('transport')
     const association = context.db.getLatestMiotsuObjectiveRun(
       '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+      'https://miotsu.example.test',
+      'work',
       'obj-01J0EXAMPLE'
     )
     expect(association?.connectionState).toBe('unreachable')
@@ -767,6 +785,8 @@ describe('Miotsu objective intake and lifecycle', () => {
     expect(retriedRequest?.headers['idempotency-key']).toBe(association?.lastStatusKey)
     const after = context.db.getLatestMiotsuObjectiveRun(
       '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+      'https://miotsu.example.test',
+      'work',
       'obj-01J0EXAMPLE'
     )
     expect(after?.lastStatusKey).toBeNull()

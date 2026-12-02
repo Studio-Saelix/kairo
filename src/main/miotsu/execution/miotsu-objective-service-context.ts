@@ -3,7 +3,7 @@ import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestrati
 import type { MiotsuApiTransport } from '../credentials/miotsu-api-client'
 import type { MiotsuCredentialStore } from '../credentials/miotsu-credential-store'
 import { toMiotsuConnectionStatus } from '../credentials/miotsu-connection-records'
-import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
+import type { MiotsuObjectiveExecutionCapabilities } from './miotsu-objective-execution-constraints'
 import { openMiotsuIssueAccess } from '../issues/miotsu-issue-access'
 import type { MiotsuReaderAccess } from '../issues/miotsu-issue-reference'
 import {
@@ -24,8 +24,11 @@ export type MiotsuObjectiveRuntime = Readonly<{
   store: MiotsuCredentialStore
   db: OrchestrationDb
   apiTransport?: MiotsuApiTransport
-  /** One process's execution-owner identity; a second handle must not share a lease with it. */
+  /** One process's execution-owner identity; a restart reuses the durable owner it stored. */
   ownerId: string
+  ownerIdExplicit: boolean
+  /** What the selected executor can actually enforce; a claim is refused when a constraint is missing. */
+  executionCapabilities: MiotsuObjectiveExecutionCapabilities
   createExecutionRef: () => string
   createKey: () => string
   /** Creates the objective's Tasks and gates once the claim is started; never a second Run. */
@@ -94,13 +97,19 @@ export async function openMiotsuObjective(
   }
 }
 
-export function latestAssociation(
-  db: OrchestrationDb,
-  connection: Pick<MiotsuStoredConnection, 'installationId'>,
-  objectiveId: string
-): MiotsuObjectiveRunAssociation | null {
-  return db.getLatestMiotsuObjectiveRun(connection.installationId, objectiveId)
-}
+export {
+  latestAssociation,
+  markFailure,
+  markFailureByIdentity,
+  markOpenFailure,
+  markStopped
+} from './miotsu-objective-run-health'
+export {
+  observeAssociation,
+  pinnedAssociation,
+  resolvedOwnerId,
+  selectionOf
+} from './miotsu-objective-run-selection'
 
 /** A locally cancelled association performs no further Miotsu writes, even before its lease lapses. */
 export function executionCancelled(
@@ -110,6 +119,8 @@ export function executionCancelled(
   return (
     db.getMiotsuObjectiveExecutionControl({
       installationId: association.installationId,
+      apiOrigin: association.apiOrigin,
+      account: association.account,
       objectiveId: association.objectiveId,
       revision: association.revision
     })?.cancelled ?? false
@@ -156,82 +167,6 @@ export function connectionMatches(
     association.account === connection.account &&
     association.credentialFingerprint === credentialFingerprint(access)
   )
-}
-
-export function markFailure(
-  runtime: MiotsuObjectiveRuntime,
-  association: MiotsuObjectiveRunAssociation,
-  failure: MiotsuCredentialError
-): { ok: false; error: MiotsuCredentialError } {
-  const connectionState =
-    failure.code === 'reauth_required' ||
-    failure.code === 'insufficient_scope' ||
-    failure.code === 'credential_missing' ||
-    failure.code === 'credential_unreadable'
-      ? 'reauth_required'
-      : failure.code === 'transport' ||
-          failure.code === 'server_error' ||
-          failure.code === 'rate_limited'
-        ? 'unreachable'
-        : association.connectionState
-  runtime.db.updateMiotsuObjectiveRun(association, {
-    connectionState,
-    lastError: redactMiotsuSecretText(failure.message)
-  })
-  return { ok: false, error: failure }
-}
-
-/** A credential can disappear before any connection is opened; still record the loss locally. */
-export function markOpenFailure(
-  runtime: MiotsuObjectiveRuntime,
-  args: MiotsuObjectiveSelection & { objective: string },
-  failure: MiotsuCredentialError
-): { ok: false; error: MiotsuCredentialError } {
-  const association =
-    args.installationId === undefined
-      ? (runtime.db
-          .listActiveMiotsuObjectiveRuns()
-          .find(
-            (row) =>
-              row.objectiveId === args.objective &&
-              (args.account === undefined || row.account === args.account)
-          ) ?? null)
-      : latestAssociation(runtime.db, { installationId: args.installationId }, args.objective)
-  if (association !== null) {
-    markFailure(runtime, association, failure)
-  }
-  return { ok: false, error: failure }
-}
-
-export function markFailureByIdentity(
-  runtime: MiotsuObjectiveRuntime,
-  connection: Pick<MiotsuStoredConnection, 'installationId'>,
-  objectiveId: string,
-  failure: MiotsuCredentialError
-): { ok: false; error: MiotsuCredentialError } {
-  const association = latestAssociation(runtime.db, connection, objectiveId)
-  if (association === null) {
-    return { ok: false, error: failure }
-  }
-  return markFailure(runtime, association, failure)
-}
-
-export function markStopped(
-  runtime: MiotsuObjectiveRuntime,
-  association: MiotsuObjectiveRunAssociation,
-  objective: MiotsuObjectiveRecord,
-  code: string,
-  message: string
-): void {
-  const claim = objective.claims.find((entry) => entry.claimId === association.claimId)
-  runtime.db.updateMiotsuObjectiveRun(association, {
-    objectiveVersion: objective.version,
-    objectiveStatus: objective.status,
-    claimState: claim?.state ?? association.claimState,
-    claimVersion: claim?.version ?? association.claimVersion,
-    connectionState: 'retired',
-    lastError: redactMiotsuSecretText(`${code}: ${message}`)
-  })
 }
 
 export function error(

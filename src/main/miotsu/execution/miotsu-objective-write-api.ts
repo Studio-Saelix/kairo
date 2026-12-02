@@ -134,7 +134,7 @@ export async function reportMiotsuObjectiveEvidenceApi(
   if (!response.ok) {
     return response
   }
-  const accepted = parseMiotsuEvidenceResponse(response.json, input.receipt.receiptId)
+  const accepted = parseMiotsuEvidenceResponse(response.json, input.receipt)
   if (!accepted) {
     return invalidResponse('evidence')
   }
@@ -148,13 +148,27 @@ export async function reportMiotsuObjectiveEvidenceApi(
 
 function parseMiotsuEvidenceResponse(
   value: unknown,
-  receiptId: string
+  submitted: MiotsuObjectiveEvidenceReceipt
 ): { objectiveVersion: number | null } | null {
   if (!isRecord(value)) {
     return null
   }
   const receipt = value.receipt
-  if (!isRecord(receipt) || receipt.receiptId !== receiptId) {
+  if (
+    !isRecord(receipt) ||
+    receipt.receiptId !== submitted.receiptId ||
+    receipt.objectiveId !== submitted.objectiveId ||
+    receipt.claimId !== submitted.claimId ||
+    receipt.executionRef !== submitted.executionRef ||
+    receipt.revision !== submitted.revision ||
+    receipt.graphVersion !== submitted.graphVersion ||
+    receipt.issueKind !== submitted.issueKind ||
+    receipt.outcome !== submitted.outcome ||
+    receipt.repository !== submitted.repository ||
+    receipt.branch !== submitted.branch ||
+    !isRecord(receipt.issueRef) ||
+    receipt.issueRef.issueId !== submitted.issueRef.issueId
+  ) {
     return null
   }
   const objectiveVersion = value.objectiveVersion

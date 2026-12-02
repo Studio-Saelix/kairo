@@ -6,6 +6,7 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { readMiotsuObjectiveApi } from './miotsu-objective-api'
 import { startMiotsuObjectiveApi } from './miotsu-objective-write-api'
+import { checkMiotsuObjectiveExecutable } from './miotsu-objective-execution-constraints'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import {
   associationForRun,
@@ -17,7 +18,10 @@ import {
   markOpenFailure,
   markStopped,
   openMiotsuObjective,
+  pinnedAssociation,
   reconRejection,
+  resolvedOwnerId,
+  selectionOf,
   type MiotsuObjectiveOpened,
   type MiotsuObjectiveRuntime
 } from './miotsu-objective-service-context'
@@ -30,15 +34,26 @@ export async function startObjective(
   runtime: MiotsuObjectiveRuntime,
   args: MiotsuObjectiveSelection & { objective: string; runId?: string }
 ): Promise<MiotsuObjectiveStartResult> {
-  const opened = await openMiotsuObjective(runtime, args, 'claim')
+  const pinned =
+    args.runId === undefined ? null : pinnedAssociation(runtime, args, args.objective, args.runId)
+  if (args.runId !== undefined && pinned === null) {
+    return error('objective_state', 'That Run does not own this objective.', 'run_mismatch')
+  }
+  const opened = await openMiotsuObjective(
+    runtime,
+    pinned === null ? args : selectionOf(pinned),
+    'claim'
+  )
   if (!opened.ok) {
-    return markOpenFailure(runtime, args, opened.error)
+    return markOpenFailure(runtime, args, opened.error, pinned)
   }
   const read = await readMiotsuObjectiveApi(opened.access, args.objective)
   if (!read.ok) {
-    return markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
+    return pinned === null
+      ? markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
+      : markFailure(runtime, pinned, read.error)
   }
-  const association = resolveAssociation(runtime, opened, args.objective, args.runId)
+  const association = pinned ?? resolveAssociation(runtime, opened, args.objective, args.runId)
   if (association === null) {
     return error(
       'objective_state',
@@ -47,6 +62,14 @@ export async function startObjective(
   }
   if (!connectionMatches(association, opened.connection, opened.access)) {
     return revokeForCredentialChange(runtime, association)
+  }
+  const executable = checkMiotsuObjectiveExecutable(
+    read.objective,
+    association.branch,
+    runtime.executionCapabilities
+  )
+  if (!executable.ok) {
+    return error('unsupported_capability', executable.message, executable.code)
   }
   if (!acquireOwnerLease(runtime, association)) {
     return error(
@@ -64,7 +87,10 @@ export async function startObjective(
       reconRejection(reconciled.reason),
       reconciled.message
     )
-    runtime.db.releaseMiotsuObjectiveLease({ ...association, ownerId: runtime.ownerId })
+    runtime.db.releaseMiotsuObjectiveLease({
+      ...association,
+      ownerId: resolvedOwnerId(runtime, association)
+    })
     return error('objective_state', reconciled.message, reconciled.reason)
   }
   if (reconciled.phase === 'active') {
@@ -112,17 +138,23 @@ export function acquireOwnerLease(
   runtime: MiotsuObjectiveRuntime,
   association: MiotsuObjectiveRunAssociation
 ): boolean {
-  return runtime.db.acquireMiotsuObjectiveLease({
+  const ownerId = resolvedOwnerId(runtime, association)
+  const acquired = runtime.db.acquireMiotsuObjectiveLease({
     installationId: association.installationId,
     apiOrigin: association.apiOrigin,
     account: association.account,
     objectiveId: association.objectiveId,
     revision: association.revision,
-    ownerRunId: runtime.ownerId,
+    ownerRunId: ownerId,
     leaseToken: runtime.createKey(),
     nowMs: Date.now(),
     ttlMs: 30 * 60 * 1000
   })
+  // Only a process's own durable owner survives a restart; an explicit competitor owner is not adopted.
+  if (acquired && !runtime.ownerIdExplicit && association.executionOwnerId !== ownerId) {
+    runtime.db.updateMiotsuObjectiveRun(association, { executionOwnerId: ownerId })
+  }
+  return acquired
 }
 
 export function revokeForCredentialChange(
@@ -167,6 +199,17 @@ async function startWithCurrentRead(
       }
       const retry = reconcileMiotsuObjective(association, reread.objective)
       if (!retry.ok) {
+        markStopped(
+          runtime,
+          association,
+          reread.objective,
+          reconRejection(retry.reason),
+          retry.message
+        )
+        runtime.db.releaseMiotsuObjectiveLease({
+          ...association,
+          ownerId: resolvedOwnerId(runtime, association)
+        })
         return error(
           'objective_state',
           'The objective changed before start and the claim is no longer live.'

@@ -14,7 +14,7 @@ import type {
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { printResult } from '../output/command-result-output'
+import { printMiotsuResult } from '../output/command-result-output'
 import { selection, stringArg, throwOnFailure } from './miotsu-command-args'
 import {
   formatMiotsuObjectiveCancelClaim,
@@ -41,7 +41,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveList)
+    printMiotsuResult(response, json, formatMiotsuObjectiveList)
   },
   'miotsu objective read': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -50,7 +50,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveRead)
+    printMiotsuResult(response, json, formatMiotsuObjectiveRead)
   },
   'miotsu objective claim': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -63,7 +63,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveClaim)
+    printMiotsuResult(response, json, formatMiotsuObjectiveClaim)
   },
   'miotsu objective start': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -73,7 +73,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveStart)
+    printMiotsuResult(response, json, formatMiotsuObjectiveStart)
   },
   'miotsu objective status': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -87,7 +87,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveStatus)
+    printMiotsuResult(response, json, formatMiotsuObjectiveStatus)
   },
   'miotsu objective complete': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -100,7 +100,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveComplete)
+    printMiotsuResult(response, json, formatMiotsuObjectiveComplete)
   },
   'miotsu objective evidence': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -117,7 +117,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveEvidence)
+    printMiotsuResult(response, json, formatMiotsuObjectiveEvidence)
   },
   'miotsu objective cancel-claim': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -133,7 +133,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       }
     )
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveCancelClaim)
+    printMiotsuResult(response, json, formatMiotsuObjectiveCancelClaim)
   },
   'miotsu objective release': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -146,7 +146,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveRelease)
+    printMiotsuResult(response, json, formatMiotsuObjectiveRelease)
   },
   'miotsu objective fail': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -159,7 +159,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveFail)
+    printMiotsuResult(response, json, formatMiotsuObjectiveFail)
   },
   'miotsu objective sync': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
@@ -169,7 +169,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
       ...selection(flags)
     })
     throwOnFailure(response.result)
-    printResult(response, json, formatMiotsuObjectiveSync)
+    printMiotsuResult(response, json, formatMiotsuObjectiveSync)
   }
 }
 

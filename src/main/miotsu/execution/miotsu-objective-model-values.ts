@@ -25,10 +25,24 @@ export function boundedText(value: unknown, maxLength: number): string | null {
 }
 
 export function optionalBoundedText(value: unknown, maxLength: number): string | null | undefined {
-  if (value === undefined || value === null) {
+  if (value === undefined) {
     return null
   }
   return boundedText(value, maxLength) ?? undefined
+}
+
+/** An optional text field whose contract allows an empty string but not an explicit null. */
+export function optionalTextAllowingEmpty(
+  value: unknown,
+  maxLength: number
+): string | null | undefined {
+  if (value === undefined) {
+    return null
+  }
+  if (typeof value !== 'string' || value.length > maxLength) {
+    return undefined
+  }
+  return value
 }
 
 export function timestamp(value: unknown): string | null {
@@ -73,7 +87,7 @@ export function optionalStringArray(
   maxLength: number,
   minItems: number
 ): string[] | null | undefined {
-  if (value === undefined || value === null) {
+  if (value === undefined) {
     return null
   }
   return stringArray(value, maxLength, minItems) ?? undefined

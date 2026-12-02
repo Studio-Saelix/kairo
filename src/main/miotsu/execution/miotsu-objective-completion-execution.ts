@@ -39,7 +39,8 @@ export async function completeObjectiveExecution(
       (row) =>
         row.issue_id === required.issueId &&
         row.issue_kind === required.issueKind &&
-        row.outcome === 'completed'
+        row.outcome === 'completed' &&
+        receiptMatchesClaim(row.payload, association)
     )
     if (receipt === undefined) {
       return { completed: false, pending: true }
@@ -76,4 +77,30 @@ export async function completeObjectiveExecution(
     completedAt: new Date().toISOString()
   })
   return { completed: true, pending: false }
+}
+
+function receiptMatchesClaim(
+  payload: string | null,
+  association: MiotsuObjectiveRunAssociation
+): boolean {
+  if (payload === null) {
+    return false
+  }
+  try {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Kairo wrote this payload from a receipt it built.
+    const receipt = JSON.parse(payload) as {
+      objectiveId?: string
+      claimId?: string
+      executionRef?: string
+      revision?: number
+    }
+    return (
+      receipt.objectiveId === association.objectiveId &&
+      receipt.claimId === association.claimId &&
+      receipt.executionRef === association.executionRef &&
+      receipt.revision === association.revision
+    )
+  } catch {
+    return false
+  }
 }

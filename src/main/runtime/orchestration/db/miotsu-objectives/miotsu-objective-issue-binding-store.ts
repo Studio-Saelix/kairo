@@ -7,6 +7,8 @@ import type { MiotsuObjectiveIssueKind } from '../../../../../shared/miotsu/miot
 
 export type ObjectiveKey = Readonly<{
   installationId: string
+  apiOrigin: string
+  account: string
   objectiveId: string
   revision: number
 }>
@@ -25,6 +27,8 @@ export type MiotsuObjectiveIssueBindingInput = ObjectiveKey &
 
 type BindingRow = {
   installation_id: string
+  api_origin: string
+  account: string
   objective_id: string
   revision: number
   issue_id: number
@@ -51,13 +55,17 @@ export function adoptMiotsuObjectiveIssueBinding(
   this.db
     .prepare(
       `INSERT INTO miotsu_objective_issue_bindings (
-         installation_id, objective_id, revision, issue_id, issue_kind, run_id, task_id,
-         repository, base_branch, allowed_paths, depends_on, gate_state, attempts, created_at, updated_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?)
-       ON CONFLICT(installation_id, objective_id, revision, issue_id) DO NOTHING`
+         installation_id, api_origin, account, objective_id, revision, issue_id, issue_kind,
+         run_id, task_id, repository, base_branch, allowed_paths, depends_on, gate_state,
+         attempts, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 0, ?, ?)
+       ON CONFLICT(installation_id, api_origin, account, objective_id, revision, issue_id)
+       DO NOTHING`
     )
     .run(
       input.installationId,
+      input.apiOrigin,
+      input.account,
       input.objectiveId,
       input.revision,
       input.issueId,
@@ -84,9 +92,12 @@ export function getMiotsuObjectiveIssueBinding(
   const row = this.db
     .prepare(
       `SELECT * FROM miotsu_objective_issue_bindings
-       WHERE installation_id = ? AND objective_id = ? AND revision = ? AND issue_id = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
     )
-    .get(key.installationId, key.objectiveId, key.revision, issueId) as BindingRow | undefined
+    .get(key.installationId, key.apiOrigin, key.account, key.objectiveId, key.revision, issueId) as
+    | BindingRow
+    | undefined
   return row === undefined ? null : exposeBinding(row)
 }
 
@@ -109,10 +120,17 @@ export function listMiotsuObjectiveIssueBindings(
   const rows = this.db
     .prepare(
       `SELECT * FROM miotsu_objective_issue_bindings
-       WHERE installation_id = ? AND objective_id = ? AND revision = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ?
        ORDER BY issue_id`
     )
-    .all(key.installationId, key.objectiveId, key.revision) as BindingRow[]
+    .all(
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision
+    ) as BindingRow[]
   return rows.map(exposeBinding)
 }
 
@@ -127,13 +145,16 @@ export function setMiotsuObjectiveIssueGate(
     .prepare(
       `UPDATE miotsu_objective_issue_bindings
        SET gate_state = ?, paused = 0, last_error = ?, updated_at = ?
-       WHERE installation_id = ? AND objective_id = ? AND revision = ? AND issue_id = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
     )
     .run(
       state,
       error ?? null,
       new Date().toISOString(),
       key.installationId,
+      key.apiOrigin,
+      key.account,
       key.objectiveId,
       key.revision,
       issueId
@@ -153,13 +174,16 @@ export function setMiotsuObjectiveIssuePaused(
     .prepare(
       `UPDATE miotsu_objective_issue_bindings
        SET paused = ?, last_error = ?, updated_at = ?
-       WHERE installation_id = ? AND objective_id = ? AND revision = ? AND issue_id = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
     )
     .run(
       paused ? 1 : 0,
       reason ?? null,
       new Date().toISOString(),
       key.installationId,
+      key.apiOrigin,
+      key.account,
       key.objectiveId,
       key.revision,
       issueId
@@ -176,9 +200,18 @@ export function incrementMiotsuObjectiveIssueAttempt(
     .prepare(
       `UPDATE miotsu_objective_issue_bindings
        SET attempts = attempts + 1, gate_state = 'pending', last_error = NULL, updated_at = ?
-       WHERE installation_id = ? AND objective_id = ? AND revision = ? AND issue_id = ?`
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
     )
-    .run(new Date().toISOString(), key.installationId, key.objectiveId, key.revision, issueId)
+    .run(
+      new Date().toISOString(),
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision,
+      issueId
+    )
   return this.getMiotsuObjectiveIssueBinding(key, issueId)
 }
 

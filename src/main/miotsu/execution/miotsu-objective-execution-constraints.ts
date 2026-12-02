@@ -5,6 +5,7 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { isMiotsuWorkBranch } from '../../../shared/miotsu/miotsu-objective-scope'
 import type { MiotsuObjectiveIssueBinding } from '../../../shared/miotsu/miotsu-objective-execution-types'
+import { planMiotsuObjectiveTasks } from './miotsu-objective-task-graph'
 
 export type MiotsuObjectiveExecutionCapabilities = Readonly<{
   workerClasses: readonly ('agent' | 'human')[]
@@ -13,10 +14,14 @@ export type MiotsuObjectiveExecutionCapabilities = Readonly<{
   maxTimeoutSeconds: number
   /** A dispatcher that cannot enforce a constraint must be refused here, before any worker starts. */
   enforcements: Readonly<{
+    workspaceSelection?: boolean
+    repositorySelection?: boolean
     repositoryAllowlist: boolean
     baseBranch: boolean
+    branchAncestry?: boolean
     allowedPaths: boolean
     changedFileLimit: boolean
+    changedFileTotal?: boolean
     parallelism: boolean
     timeout: boolean
     workerClass: boolean
@@ -30,10 +35,14 @@ export const KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES: MiotsuObjectiveExecutionCap
   mergeMethods: ['merge', 'squash', 'rebase'],
   maxTimeoutSeconds: 86_400,
   enforcements: {
+    workspaceSelection: true,
+    repositorySelection: true,
     repositoryAllowlist: true,
     baseBranch: true,
+    branchAncestry: true,
     allowedPaths: true,
     changedFileLimit: true,
+    changedFileTotal: true,
     parallelism: true,
     timeout: true,
     workerClass: true,
@@ -46,23 +55,76 @@ export type MiotsuObjectiveConstraintCheck =
   | MiotsuObjectiveExecutionFailure
 
 /** Every unsupported constraint is refused before dispatch; nothing is silently narrowed. REQ-239. */
+export function checkMiotsuObjectiveExecutable(
+  objective: MiotsuObjectiveRecord,
+  branch: string,
+  capabilities: MiotsuObjectiveExecutionCapabilities = KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES
+): MiotsuObjectiveExecutionFailure | { ok: true } {
+  const planned = planMiotsuObjectiveTasks(objective, branch)
+  if (!planned.ok) {
+    return { ok: false, code: 'unsupported_capability', message: planned.message }
+  }
+  for (const issue of planned.plan.issues) {
+    const checked = checkMiotsuObjectiveDispatchConstraints(
+      objective,
+      {
+        installationId: '',
+        objectiveId: objective.objectiveId,
+        revision: objective.revision,
+        issueId: issue.issueId,
+        issueKind: issue.issueKind,
+        runId: '',
+        taskId: '',
+        repository: issue.repository,
+        baseBranch: issue.baseBranch,
+        allowedPaths: issue.allowedPaths,
+        dependsOn: issue.dependsOn,
+        gateState: 'pending',
+        paused: false,
+        attempts: 0,
+        lastError: null,
+        createdAt: '',
+        updatedAt: ''
+      },
+      branch,
+      capabilities
+    )
+    if (!checked.ok) {
+      return checked
+    }
+  }
+  return { ok: true }
+}
+
 export function checkMiotsuObjectiveDispatchConstraints(
   objective: MiotsuObjectiveRecord,
   binding: MiotsuObjectiveIssueBinding,
   branch: string,
   capabilities: MiotsuObjectiveExecutionCapabilities = KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES
 ): MiotsuObjectiveConstraintCheck {
+  if (capabilities.enforcements.workspaceSelection === false) {
+    return unsupported('The executor has no selected workspace for this objective.')
+  }
+  if (capabilities.enforcements.repositorySelection === false) {
+    return unsupported('The executor cannot select the mapped repository.')
+  }
   if (!capabilities.enforcements.repositoryAllowlist) {
     return unsupported('The executor cannot enforce the repository allowlist.')
   }
   if (!capabilities.enforcements.baseBranch) {
     return unsupported('The executor cannot enforce the objective base branch.')
   }
+  if (capabilities.enforcements.branchAncestry === false) {
+    return unsupported('The executor cannot verify the work branch descends from the base branch.')
+  }
   if (!capabilities.enforcements.allowedPaths) {
     return unsupported('The executor cannot enforce the objective path allowlist.')
   }
   if (!capabilities.enforcements.changedFileLimit) {
     return unsupported('The executor cannot enforce the objective changed-file limit.')
+  }
+  if (capabilities.enforcements.changedFileTotal === false) {
+    return unsupported('The executor cannot enforce the changed-file total across the objective.')
   }
   if (!capabilities.enforcements.parallelism) {
     return unsupported('The executor cannot enforce the objective parallelism limit.')

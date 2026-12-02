@@ -58,8 +58,7 @@ let scheduler: MiotsuObjectiveStatusScheduler | null = null
 
 export function getMiotsuObjectiveService(db: OrchestrationDb): MiotsuObjectiveService {
   if (service === null || serviceDb !== db) {
-    scheduler?.stop()
-    scheduler = null
+    // Constructing the service must not stop the tick that asked for it.
     service = new MiotsuObjectiveService({
       store: getMiotsuCredentialStore(),
       db

@@ -5,6 +5,8 @@ import type {
   MiotsuObjectiveRunAssociation,
   MiotsuObjectiveSelection
 } from '../../../shared/miotsu/miotsu-objective-types'
+import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
+import { checkMiotsuObjectiveExecutable } from './miotsu-objective-execution-constraints'
 import { claimMiotsuObjectiveApi, readMiotsuObjectiveApi } from './miotsu-objective-api'
 import {
   admitMiotsuObjective,
@@ -121,19 +123,16 @@ export async function submitClaim(
       'execution_ref_conflict'
     )
   }
-  // A historical claim response must never move local state backwards. Re-read and condition the
-  // update on the claim and version this run already holds. REQ-204.
+  // A historical claim response must never move local authority backwards. Re-read and condition
+  // the update on the claim and version this run already holds. REQ-204.
   const fresh = await readMiotsuObjectiveApi(opened.access, args.objective)
-  const source = fresh.ok ? fresh.objective : claimResult.objective
-  const currentClaim = source.claims.find((entry) => entry.claimId === claim.claimId)
+  const currentClaim = fresh.ok
+    ? fresh.objective.claims.find((entry) => entry.claimId === claim.claimId)
+    : undefined
   const state = progressedClaimState(association.claimState, currentClaim?.state ?? claim.state)
   const claimVersion = Math.max(
     association.claimVersion ?? 0,
     currentClaim?.version ?? claim.version
-  )
-  const objectiveVersion = Math.max(
-    association.objectiveVersion,
-    fresh.ok ? fresh.etagVersion : (claimResult.etagVersion ?? read.etagVersion)
   )
   const updated = runtime.db.updateMiotsuObjectiveRunIfClaim(
     intent,
@@ -143,17 +142,21 @@ export async function submitClaim(
       claimVersion,
       claimState: state,
       consumerId: claim.consumerId,
-      objectiveVersion,
-      objectiveStatus: source.status,
-      connectionState: 'connected',
-      lastSuccessfulSyncAt: new Date().toISOString(),
-      lastError: null
+      ...(fresh.ok
+        ? {
+            objectiveVersion: Math.max(association.objectiveVersion, fresh.etagVersion),
+            objectiveStatus: fresh.objective.status,
+            connectionState: 'connected' as const,
+            lastSuccessfulSyncAt: new Date().toISOString(),
+            lastError: null
+          }
+        : {})
     }
   )
   return {
     ok: true,
     association: updated ?? association,
-    objective: source,
+    objective: fresh.ok ? fresh.objective : claimResult.objective,
     claimId: claim.claimId,
     replayed: claimResult.replayed
   }
@@ -174,8 +177,12 @@ export async function claimRevision(
   if (read.objective.objectiveId !== args.objective) {
     return error('invalid_response', 'Miotsu returned a different objective than requested.')
   }
+  const branch = redactMiotsuSecretText(args.branch)
+  if (branch.length === 0) {
+    return error('invalid_request', 'The claim branch is empty after secret filtering.')
+  }
   const admission = admitMiotsuObjective(read.objective, args.executionTarget, {
-    branch: args.branch,
+    branch,
     ...(args.repository === undefined ? {} : { repository: args.repository })
   })
   if (!admission.ok) {
@@ -187,11 +194,32 @@ export async function claimRevision(
       admission.code
     )
   }
+  const executable = checkMiotsuObjectiveExecutable(
+    read.objective,
+    branch,
+    runtime.executionCapabilities
+  )
+  if (!executable.ok) {
+    return error('unsupported_capability', executable.message, executable.code)
+  }
   const fingerprint = credentialFingerprint(opened.access)
   const key = {
     installationId: opened.connection.installationId,
+    apiOrigin: opened.connection.apiOrigin,
+    account: opened.connection.account,
     objectiveId: read.objective.objectiveId,
     revision: read.objective.revision
+  }
+  const pending = runtime.db.getMiotsuObjectiveClaimIntent({
+    ...key,
+    graphVersion: read.objective.document.graphVersion
+  })
+  if (pending?.state === 'pending' && pending.credentialFingerprint !== fingerprint) {
+    return error(
+      'objective_state',
+      'A pending claim intent belongs to a different Miotsu credential; it will not be reused.',
+      'connection_mismatch'
+    )
   }
   const latest = latestAssociation(runtime.db, opened.connection, args.objective)
   if (latest !== null && latest.revision > read.objective.revision) {
@@ -218,12 +246,10 @@ export async function claimRevision(
   }
   const intent = runtime.db.beginMiotsuObjectiveClaimIntent({
     ...key,
-    apiOrigin: opened.connection.apiOrigin,
-    account: opened.connection.account,
     graphVersion: read.objective.document.graphVersion,
     executionRef: existing?.executionRef ?? runtime.createExecutionRef(),
     claimKey: existing?.claimKey ?? runtime.createKey(),
-    branch: args.branch,
+    branch,
     repository: admission.repository.repositoryRef,
     baseBranch: admission.repository.baseBranch,
     executionTarget: admission.executionTarget,
@@ -253,8 +279,6 @@ export async function claimRevision(
       if (rotated !== null) {
         const refreshed = runtime.db.beginMiotsuObjectiveClaimIntent({
           ...key,
-          apiOrigin: opened.connection.apiOrigin,
-          account: opened.connection.account,
           graphVersion: read.objective.document.graphVersion,
           executionRef: rotated.executionRef,
           claimKey: rotated.claimKey,

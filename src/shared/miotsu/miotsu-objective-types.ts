@@ -202,11 +202,15 @@ export type MiotsuObjectiveRunAssociation = Readonly<{
   consumerId: string | null
   /** A local digest of the credential that established the claim; never the credential itself. */
   credentialFingerprint: string
+  /** The durable execution owner reused across restarts; a second handle must not share it. */
+  executionOwnerId: string | null
   started: boolean
   connectionState: MiotsuObjectiveRunConnectionState
   lastReportedState: MiotsuObjectiveStatusReportState | null
   lastStatusKey: string | null
   lastStatusHash: string | null
+  lastStatusState: MiotsuObjectiveStatusReportState | null
+  lastStatusMessage: string | null
   lastCompletionKey: string | null
   lastCompletionReceipts: string | null
   lastSuccessfulSyncAt: string | null
