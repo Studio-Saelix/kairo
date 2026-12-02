@@ -3,6 +3,8 @@ import type { Config } from '../config.js'
 export const AUTHORIZE_PATH = '/v1/desktop/auth/authorize'
 
 const REDIRECT_URI = /^http:\/\/127\.0\.0\.1:(\d{1,5})\/auth\/callback$/
+export const CONSOLE_CLIENT_ID = 'kairo-console'
+const CONSOLE_CALLBACK_PATH = '/admin/callback'
 const CODE_CHALLENGE = /^[A-Za-z0-9_-]{43,128}$/
 const ALLOWED_SCOPES = new Set(['openid', 'profile', 'email', 'offline_access'])
 const CONTROL = /[\u0000-\u001f\u007f]/
@@ -94,10 +96,18 @@ export function parseAuthorizeRequest(
   }
 
   const redirectUri = readSingle(source, 'redirect_uri')
-  const match = redirectUri ? REDIRECT_URI.exec(redirectUri) : null
-  const port = match?.[1] ? Number(match[1]) : 0
-  if (!match || port < 1 || port > 65_535) {
-    return invalid('The redirect address is not an allowed loopback callback.')
+  if (clientId === CONSOLE_CLIENT_ID) {
+    // The console is a browser client: exactly one same-origin callback, never loopback.
+    const expected = `${new URL(config.publicBaseUrl).origin}${CONSOLE_CALLBACK_PATH}`
+    if (redirectUri !== expected) {
+      return invalid('The redirect address is not the allowed console callback.')
+    }
+  } else {
+    const match = redirectUri ? REDIRECT_URI.exec(redirectUri) : null
+    const port = match?.[1] ? Number(match[1]) : 0
+    if (!match || port < 1 || port > 65_535) {
+      return invalid('The redirect address is not an allowed loopback callback.')
+    }
   }
 
   const scope = readSingle(source, 'scope')

@@ -91,9 +91,9 @@ describe('parseConfig', () => {
     expect(described).toContain('"GITHUB_WEBHOOK_SECRET":"absent"')
   })
 
-  it('defaults the identity surface to the single desktop client and organization', () => {
+  it('defaults the identity surface to the desktop and console clients and organization', () => {
     const config = parseConfig(valid)
-    expect(config.auth.allowedClientIds).toEqual(['orca-desktop'])
+    expect(config.auth.allowedClientIds).toEqual(['orca-desktop', 'kairo-console'])
     expect(config.auth.organizationId).toBe('kairo')
     expect(config.auth.trustedProxyHops).toBe(0)
     expect(config.session.previousSigningKey).toBeUndefined()

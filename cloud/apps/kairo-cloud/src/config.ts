@@ -103,7 +103,7 @@ const EnvSchema = z.object({
   SESSION_SIGNING_KEY_NOT_AFTER: optionalInstant,
   SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER: optionalInstant,
   // Identity surface. Single-tenant: one client and one organization per deployment.
-  AUTH_ALLOWED_CLIENT_IDS: z.preprocess(emptyAsUndefined, z.string().default('orca-desktop')),
+  AUTH_ALLOWED_CLIENT_IDS: z.preprocess(emptyAsUndefined, z.string().default('orca-desktop,kairo-console')),
   AUTH_ORG_ID: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('kairo')),
   AUTH_ORG_NAME: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('Kairo')),
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
