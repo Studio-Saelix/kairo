@@ -3,22 +3,27 @@ import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type {
   MiotsuObjectiveIssueBinding,
   MiotsuObjectiveObservedEvidence,
-  MiotsuObjectiveObservedTest,
   MiotsuObjectiveRecord,
   MiotsuObjectiveRunAssociation
 } from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
-import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
 import { readObjectiveReviewForProbe } from './miotsu-objective-review-provenance'
 import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
 import { getMiotsuIssueService } from '../issues/miotsu-issue-service'
 import {
+  readCheckedOutHead,
   readObservedRepositoryState,
   readPullRequestChecks,
+  readWorkingTreeState,
   runRepositoryChecks
 } from './miotsu-objective-github-repository'
 import { objectiveDiffViolation } from './miotsu-objective-path-allowlist'
+import { verifyObjectiveCriteria } from './miotsu-objective-criteria-verification'
+import {
+  readPullRequest,
+  type PullRequestObservation
+} from './miotsu-objective-pull-request-observation'
 
 /** Observes the issue's Task from the pinned repository, CI, the repository's own commands and review. */
 export async function probeObjectiveIssue(
@@ -39,13 +44,30 @@ export async function probeObjectiveIssue(
       `probe unavailable: no workspace has the claimed branch ${association.branch}.`
     )
   }
+  if ((await readCheckedOutHead(workspace.path)) === null) {
+    return observationError(
+      binding,
+      'repository unavailable: the workspace checkout is unreadable, so no implementation commit can be observed.'
+    )
+  }
+  const workingTree = await readWorkingTreeState(workspace.path)
+  if (workingTree.state !== 'clean') {
+    return observationError(
+      binding,
+      `implementation_incomplete: the implementation Task for issue ${binding.issueId} ended with uncommitted changes; a worker that does not commit, push and open a pull request has not finished.`,
+      'implementation_incomplete'
+    )
+  }
+  const attemptStartedAt = readAttemptStartedAt(db, binding)
   let pulledRequest: PullRequestObservation
   try {
+    // The provider's head is the implementation SHA; the local checkout is not the attempt's identity.
     pulledRequest = await readPullRequest(
       workspace.path,
       binding.repository,
       association.branch,
-      binding.baseBranch
+      binding.baseBranch,
+      attemptStartedAt
     )
   } catch (error) {
     return observationError(
@@ -56,7 +78,8 @@ export async function probeObjectiveIssue(
   if (pulledRequest.headSha.length === 0) {
     return observationError(
       binding,
-      `pull request unavailable: no pull request names head ${association.branch} in ${binding.repository}.`
+      `implementation_incomplete: no pull request for ${binding.repository} ${association.branch} was created after this attempt started; a worker that ends without its own pull request has not finished.`,
+      'implementation_incomplete'
     )
   }
   const issue = await readObservedIssue(association, binding.issueId)
@@ -142,7 +165,11 @@ export async function probeObjectiveIssue(
     checks,
     tests: tests.tests,
     review: review.review,
-    criteria: objectiveCriteria(objective, binding.issueId, tests.tests),
+    criteria: verifyObjectiveCriteria({
+      criteria: objectiveCriteria(objective, binding.issueId),
+      tests: tests.tests,
+      checks
+    }),
     limitations: [
       `Models: ${objective.constraints.modelClass} is launched through the configured agent default.`,
       'Allowed paths are constrained by the work instruction and the pre-launch workspace, and enforced on every observed diff; Kairo does not sandbox filesystem writes while the worker runs.'
@@ -157,118 +184,22 @@ export async function probeObjectiveIssue(
   }
 }
 
-type PullRequestObservation = Readonly<{
-  number: number
-  url: string
-  headSha: string
-  baseBranch: string
-  state: 'open' | 'merged' | 'closed' | 'draft' | 'unknown'
-}>
-
-async function readPullRequest(
-  repoPath: string,
-  repository: string,
-  branch: string,
-  baseBranch: string
-): Promise<PullRequestObservation> {
-  const { stdout } = await ghExecFileAsync(
-    [
-      'pr',
-      'list',
-      '--repo',
-      repository,
-      '--head',
-      branch,
-      '--state',
-      'all',
-      '--limit',
-      '20',
-      '--json',
-      'number,url,headRefOid,baseRefName,state,isDraft,mergeable'
-    ],
-    { cwd: repoPath, idempotent: true }
-  )
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the JSON shape is validated field by field below.
-  const rows = JSON.parse(stdout) as unknown
-  if (!Array.isArray(rows)) {
-    throw new Error('invalid pull request list response')
+function readAttemptStartedAt(db: OrchestrationDb, binding: MiotsuObjectiveIssueBinding): string {
+  if (binding.dispatchId !== null) {
+    const dispatch = db.getDispatchContextById(binding.dispatchId)
+    if (dispatch?.dispatched_at !== null && dispatch?.dispatched_at !== undefined) {
+      return dispatch.dispatched_at
+    }
   }
-  const candidates = rows.filter(
-    (
-      row
-    ): row is {
-      number: number
-      url: string
-      headRefOid: string
-      baseRefName: string
-      state: string
-    } =>
-      typeof row === 'object' &&
-      row !== null &&
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the check and read below inspect the same JSON field.
-      typeof (row as { number?: unknown }).number === 'number' &&
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the check and read below inspect the same JSON field.
-      typeof (row as { url?: unknown }).url === 'string' &&
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the check and read below inspect the same JSON field.
-      typeof (row as { headRefOid?: unknown }).headRefOid === 'string' &&
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the check and read below inspect the same JSON field.
-      typeof (row as { baseRefName?: unknown }).baseRefName === 'string'
-  )
-  // Only the pinned target branch can satisfy the objective's base constraint.
-  const matching = candidates.filter((row) => row.baseRefName === baseBranch)
-  const open = matching.find((row) => row.state === 'OPEN') ?? matching[0]
-  return open === undefined
-    ? { number: 0, url: '', headSha: '', baseBranch: '', state: 'unknown' }
-    : {
-        number: open.number,
-        url: open.url,
-        headSha: open.headRefOid,
-        baseBranch: open.baseRefName,
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: gh reports one of these pull request states.
-        state: pullRequestState(open.state)
-      }
+  return binding.createdAt
 }
 
-function pullRequestState(state: string): PullRequestObservation['state'] {
-  switch (state.toUpperCase()) {
-    case 'OPEN':
-      return 'open'
-    case 'MERGED':
-      return 'merged'
-    case 'CLOSED':
-      return 'closed'
-    case 'DRAFT':
-      return 'draft'
-    default:
-      return 'unknown'
-  }
-}
-
-/**
- * Criteria are not implied by a green test run. A criterion counts only when a passed command
- * names it; anything else is reported unverified.
- */
-function objectiveCriteria(
-  objective: MiotsuObjectiveRecord,
-  issueId: number,
-  tests: readonly MiotsuObjectiveObservedTest[]
-): MiotsuObjectiveObservedEvidence['criteria'] {
-  const required = [
+/** The criteria the objective requires for one issue; matching is a separate observation. */
+function objectiveCriteria(objective: MiotsuObjectiveRecord, issueId: number): string[] {
+  return [
     ...(objective.acceptanceCriteria.find((entry) => entry.issueId === issueId)?.criteria ?? []),
     ...objective.verification.criteria
   ]
-  return [...new Set(required)].map((criterion) => {
-    const verified = tests.some(
-      (test) =>
-        test.status === 'passed' &&
-        (test.command === criterion || test.command.toLowerCase().includes(criterion.toLowerCase()))
-    )
-    return {
-      criterion,
-      verified,
-      ...(verified ? {} : { note: 'No observed command reported this criterion.' })
-    }
-  })
 }
 
 type ObservedIssue = Readonly<{
@@ -312,9 +243,14 @@ async function readObservedIssue(
   }
 }
 
-function observationError(_binding: MiotsuObjectiveIssueBinding, message: string) {
+function observationError(_binding: MiotsuObjectiveIssueBinding, message: string, code?: string) {
   const observationError = redactMiotsuSecretText(message)
-  return { issuePresent: true, repositoryState: 'unavailable' as const, observationError }
+  return {
+    issuePresent: true,
+    repositoryState: 'unavailable' as const,
+    observationError,
+    ...(code === undefined ? {} : { observationCode: code })
+  }
 }
 
 function describe(error: unknown): string {

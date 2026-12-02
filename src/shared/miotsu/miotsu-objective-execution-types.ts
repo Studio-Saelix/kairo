@@ -159,6 +159,17 @@ export type MiotsuObjectiveExecutionOutcome =
   | 'failed'
   | 'cancelled'
 
+/** One Planning Profile issue transition recorded when completion is accepted. */
+export type MiotsuObjectiveIssueTransition = Readonly<{
+  issueId: number
+  identifier?: string
+  fromStateId?: string
+  toStateId: string
+  stateId: string
+  stateName?: string
+  transitionedAt: string
+}>
+
 export type MiotsuObjectiveExecutionControl = Readonly<{
   installationId: string
   objectiveId: string
@@ -173,6 +184,8 @@ export type MiotsuObjectiveExecutionControl = Readonly<{
   outcome: MiotsuObjectiveExecutionOutcome
   outcomeReason: string | null
   completedAt: string | null
+  /** Issue transitions recorded after Miotsu accepted completion. */
+  issueTransitions: readonly MiotsuObjectiveIssueTransition[]
   createdAt: string
   updatedAt: string
 }>
@@ -199,6 +212,8 @@ export type MiotsuObjectiveIssueGateSnapshot = Readonly<{
   evidence?: MiotsuObjectiveObservedEvidence
   mergeSha?: string
   observationError?: string
+  /** A named refusal such as `implementation_incomplete`, never a generic probe failure. */
+  observationCode?: string
 }>
 
 export type MiotsuObjectiveIssueGateEvaluation =

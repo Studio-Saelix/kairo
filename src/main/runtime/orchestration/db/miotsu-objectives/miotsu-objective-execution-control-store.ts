@@ -2,7 +2,8 @@ import type { OrchestrationDb } from '../orchestration-db'
 import type {
   MiotsuObjectiveExecutionControl,
   MiotsuObjectiveExecutionOutcome,
-  MiotsuObjectiveExecutionSnapshot
+  MiotsuObjectiveExecutionSnapshot,
+  MiotsuObjectiveIssueTransition
 } from '../../../../../shared/miotsu/miotsu-objective-execution-types'
 import type { ObjectiveKey } from './miotsu-objective-issue-binding-store'
 
@@ -21,6 +22,7 @@ type ControlRow = {
   outcome: string
   outcome_reason: string | null
   completed_at: string | null
+  issue_transitions: string
   created_at: string
   updated_at: string
 }
@@ -74,6 +76,7 @@ export function updateMiotsuObjectiveExecutionControl(
     outcome?: MiotsuObjectiveExecutionOutcome
     outcomeReason?: string | null
     completedAt?: string | null
+    issueTransitions?: readonly MiotsuObjectiveIssueTransition[]
   }>
 ): MiotsuObjectiveExecutionControl {
   this.adoptMiotsuObjectiveExecutionControl(key)
@@ -114,6 +117,10 @@ export function updateMiotsuObjectiveExecutionControl(
   if (patch.completedAt !== undefined) {
     assignments.push('completed_at = ?')
     values.push(patch.completedAt)
+  }
+  if (patch.issueTransitions !== undefined) {
+    assignments.push('issue_transitions = ?')
+    values.push(JSON.stringify(patch.issueTransitions))
   }
   if (assignments.length > 0) {
     this.db
@@ -170,9 +177,34 @@ function exposeControl(row: ControlRow): MiotsuObjectiveExecutionControl {
     outcome: row.outcome as MiotsuObjectiveExecutionOutcome,
     outcomeReason: row.outcome_reason,
     completedAt: row.completed_at,
+    issueTransitions: parseIssueTransitions(row.issue_transitions),
     createdAt: row.created_at,
     updatedAt: row.updated_at
   }
+}
+
+function parseIssueTransitions(value: string): readonly MiotsuObjectiveIssueTransition[] {
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed.filter(isIssueTransition) : []
+  } catch {
+    return []
+  }
+}
+
+function isIssueTransition(entry: unknown): entry is MiotsuObjectiveIssueTransition {
+  return (
+    typeof entry === 'object' &&
+    entry !== null &&
+    'issueId' in entry &&
+    typeof entry.issueId === 'number' &&
+    'toStateId' in entry &&
+    typeof entry.toStateId === 'string' &&
+    'stateId' in entry &&
+    typeof entry.stateId === 'string' &&
+    'transitionedAt' in entry &&
+    typeof entry.transitionedAt === 'string'
+  )
 }
 
 export type MiotsuObjectiveExecutionControlStoreMethods = {

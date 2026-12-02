@@ -18,8 +18,20 @@ import {
   agentCommandOverrideDetectionOptions,
   detectInstalledAgents
 } from '../../preflight/installed-agent-detection'
-import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import { pathAllowedByObjective } from './miotsu-objective-path-allowlist'
+import {
+  readObjectiveIssueText,
+  type ObjectiveIssueTextResult
+} from './miotsu-objective-issue-text'
+import { objectiveTaskSpecWithIssueText } from './miotsu-objective-task-graph'
+import {
+  selectObjectiveReviewAgent,
+  type ObjectiveReviewAgentSelection
+} from './miotsu-objective-reviewer-selection'
+
+export type ObjectiveExecutionAdapterOptions = Readonly<{
+  readIssueText?: (task: MiotsuObjectiveTaskDispatch) => Promise<ObjectiveIssueTextResult>
+}>
 
 /**
  * The real adapters. They use the orchestration worker-start placement path, the GitHub
@@ -27,10 +39,12 @@ import { pathAllowedByObjective } from './miotsu-objective-path-allowlist'
  */
 export function createMiotsuObjectiveExecutionPorts(
   runtime: OrcaRuntimeService,
-  db: OrchestrationDb
+  db: OrchestrationDb,
+  options: ObjectiveExecutionAdapterOptions = {}
 ): MiotsuObjectiveExecutionPorts {
+  const readIssueText = options.readIssueText ?? ((task) => readObjectiveIssueText(db, task))
   return {
-    dispatch: (task) => dispatchObjectiveTask(runtime, db, task),
+    dispatch: (task) => dispatchObjectiveTask(runtime, db, task, readIssueText),
     probe: (input) => probeObjectiveIssue(runtime, db, input),
     merge: (request) => mergeObjectivePullRequest(runtime, request)
   }
@@ -39,7 +53,8 @@ export function createMiotsuObjectiveExecutionPorts(
 async function dispatchObjectiveTask(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
-  task: MiotsuObjectiveTaskDispatch
+  task: MiotsuObjectiveTaskDispatch,
+  readIssueText: NonNullable<ObjectiveExecutionAdapterOptions['readIssueText']>
 ): Promise<MiotsuObjectiveDispatchResult> {
   const workspace = await resolveObjectiveWorkspace(runtime, task.branch)
   if (workspace === null) {
@@ -56,19 +71,41 @@ async function dispatchObjectiveTask(
       message: `Kairo cannot launch the ${task.workerClass}/${task.modelClass} worker here.`
     }
   }
-  const agent =
+  const settings = runtime.getClientSettings()
+  const implementationAgent =
     task.role === 'review'
-      ? await selectReviewAgent(runtime, db, task.reviewOfTaskId)
-      : runtime.getClientSettings().defaultTuiAgent
+      ? implementationAgentOf(db, task.reviewOfTaskId)
+      : (settings.defaultTuiAgent ?? null)
+  const reviewSelection =
+    task.issueKind === 'code'
+      ? await selectConfiguredReviewAgent(settings, implementationAgent)
+      : null
+  if (reviewSelection !== null && !reviewSelection.ok) {
+    return { ok: false, code: 'unsupported_capability', message: reviewSelection.message }
+  }
+  const agent =
+    task.role === 'review' && reviewSelection !== null ? reviewSelection.agent : implementationAgent
   if (agent === null || agent.length === 0) {
     return {
       ok: false,
       code: 'unsupported_capability',
-      message:
-        task.role === 'review'
-          ? 'no installed agent differs from the implementation agent, so the review cannot be independent.'
-          : 'no default agent is configured, so the agent worker class cannot be launched.'
+      message: 'no default agent is configured, so the agent worker class cannot be launched.'
     }
+  }
+  if (task.role !== 'review') {
+    const text = await readIssueText(task)
+    if (!text.ok) {
+      return { ok: false, code: 'unsupported_capability', message: text.message }
+    }
+    const brief = db.getTask(task.taskId)
+    if (brief === undefined) {
+      return {
+        ok: false,
+        code: 'not_admitted',
+        message: `Task ${task.taskId} is not in the orchestration store.`
+      }
+    }
+    db.setTaskSpec(task.taskId, objectiveTaskSpecWithIssueText(brief.spec, text.text))
   }
   const environment = await verifyDispatchEnvironment(workspace.path, task)
   if (!environment.ok) {
@@ -129,31 +166,35 @@ async function dispatchObjectiveTask(
   }
 }
 
-/** A review must run under an agent other than the one that implemented the change. */
-async function selectReviewAgent(
-  runtime: OrcaRuntimeService,
+/** The agent that implemented the change; a review must run under a different one. */
+function implementationAgentOf(
   db: OrchestrationDb,
   implementationTaskId: string | undefined
-): Promise<string | null> {
+): string | null {
   if (implementationTaskId === undefined) {
     return null
   }
   const dispatch = db.getDispatchContext(implementationTaskId)
   const options =
     dispatch === undefined ? undefined : db.getWorkerDispatch(dispatch.id)?.start_options
-  const implementationAgent = options === undefined ? null : workerStartOptionsAgent(options)
-  const settings = runtime.getClientSettings()
+  return options === undefined ? null : workerStartOptionsAgent(options)
+}
+
+/** Refuses before dispatch when the configured reviewer cannot run, rather than after the work. */
+async function selectConfiguredReviewAgent(
+  settings: ReturnType<OrcaRuntimeService['getClientSettings']>,
+  implementationAgent: string | null
+): Promise<ObjectiveReviewAgentSelection> {
   const installed = await detectInstalledAgents(
     undefined,
     agentCommandOverrideDetectionOptions(settings.agentCmdOverrides)
   )
-  const disabled = new Set(settings.disabledTuiAgents ?? [])
-  return (
-    installed.find(
-      (candidate): candidate is string =>
-        isTuiAgent(candidate) && candidate !== implementationAgent && !disabled.has(candidate)
-    ) ?? null
-  )
+  return selectObjectiveReviewAgent({
+    configured: settings.objectiveReviewerAgent,
+    installed,
+    disabled: settings.disabledTuiAgents ?? [],
+    implementationAgent
+  })
 }
 
 /**

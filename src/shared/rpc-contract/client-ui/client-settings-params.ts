@@ -126,6 +126,10 @@ export const SettingsUpdate = lazyZodSchema(() =>
           value === null || value === 'blank' || isTuiAgent(value) ? value : undefined
         )
         .optional(),
+      objectiveReviewerAgent: z
+        .unknown()
+        .transform((value) => (value === null || isTuiAgent(value) ? value : undefined))
+        .optional(),
       disabledTuiAgents: z
         .unknown()
         .transform((value) => normalizeDisabledTuiAgents(value))

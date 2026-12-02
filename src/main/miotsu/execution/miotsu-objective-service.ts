@@ -46,6 +46,7 @@ export type MiotsuObjectiveServiceOptions = Readonly<{
   createExecutionRef?: () => string
   createKey?: () => string
   execution?: MiotsuObjectiveExecutionPorts
+  transitionIssue?: MiotsuObjectiveRuntime['transitionIssue']
 }>
 
 /** The consumer side of Execution Profile v1. All writes go through the pinned API client. */
@@ -117,7 +118,8 @@ export class MiotsuObjectiveService {
         options.createExecutionRef ?? (() => `kairo-${randomBytes(16).toString('hex')}`),
       createKey: options.createKey ?? (() => randomBytes(24).toString('base64url')),
       bindExecution: (association, objective) => executor.bind(association, objective),
-      advanceExecution: (association, objective) => executor.advance(association, objective)
+      advanceExecution: (association, objective) => executor.advance(association, objective),
+      transitionIssue: options.transitionIssue
     }
   }
 

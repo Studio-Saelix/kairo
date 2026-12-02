@@ -49,7 +49,8 @@ export function createTables(this: OrchestrationDb): void {
   for (const [column, ddl] of [
     ['outcome', "TEXT NOT NULL DEFAULT 'running'"],
     ['outcome_reason', 'TEXT'],
-    ['completed_at', 'TEXT']
+    ['completed_at', 'TEXT'],
+    ['issue_transitions', "TEXT NOT NULL DEFAULT '[]'"]
   ] as const) {
     if (!this.hasColumn('miotsu_objective_execution_controls', column)) {
       this.db.exec(`ALTER TABLE miotsu_objective_execution_controls ADD COLUMN ${column} ${ddl}`)

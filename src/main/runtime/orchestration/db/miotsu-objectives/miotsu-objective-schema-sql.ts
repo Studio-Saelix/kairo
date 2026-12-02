@@ -140,6 +140,7 @@ CREATE TABLE IF NOT EXISTS miotsu_objective_execution_controls (
   outcome TEXT NOT NULL DEFAULT 'running',
   outcome_reason TEXT,
   completed_at TEXT,
+  issue_transitions TEXT NOT NULL DEFAULT '[]',
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   PRIMARY KEY (installation_id, api_origin, account, objective_id, revision)

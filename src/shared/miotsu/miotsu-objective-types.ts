@@ -34,6 +34,7 @@ export type {
   MiotsuObjectiveIssueBinding,
   MiotsuObjectiveIssueGateEvaluation,
   MiotsuObjectiveIssueRef,
+  MiotsuObjectiveIssueTransition,
   MiotsuObjectiveIssueGateSnapshot,
   MiotsuObjectiveNode,
   MiotsuObjectiveNodeReadiness,
