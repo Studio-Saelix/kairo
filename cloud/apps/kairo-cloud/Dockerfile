@@ -34,6 +34,7 @@ COPY --from=build /app/apps/kairo-cloud/dist apps/kairo-cloud/dist
 COPY --from=build /app/packages/connector-contract/dist packages/connector-contract/dist
 COPY --from=build /app/packages/push-contract/dist packages/push-contract/dist
 COPY apps/kairo-cloud/migrations apps/kairo-cloud/migrations
+COPY apps/kairo-cloud/scripts/watchdog.mjs apps/kairo-cloud/scripts/watchdog.mjs
 # pnpm and npm are removed once production dependencies are in place: no package manager or
 # build toolchain ships in the runtime layer.
 RUN pnpm install --prod --frozen-lockfile --filter @kairo-cloud/app... \

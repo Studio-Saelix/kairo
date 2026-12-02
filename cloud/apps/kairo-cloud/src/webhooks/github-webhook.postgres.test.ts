@@ -8,11 +8,8 @@ import { createDatabase, type Database } from '../db/pool.js'
 import { createLogger, type Logger } from '../logger.js'
 import { runRetention } from '../maintenance/retention.js'
 import { createApp } from '../server.js'
-import {
-  createGitHubWebhookRoutes,
-  createWebhookCounters,
-  type WebhookCounters
-} from './github-webhook-service.js'
+import { createGitHubWebhookRoutes } from './github-webhook-service.js'
+import { createWebhookCounters, type WebhookCounters } from './webhook-counters.js'
 
 const databaseUrl = process.env.TEST_DATABASE_URL
 const SECRET = 'kairo-test-webhook-secret'
@@ -121,6 +118,7 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
       db,
       expectedMigration: latestVersion(loadMigrations()),
       logger,
+      ...(overrides.counters ? { webhookCounters: overrides.counters } : {}),
       webhooks: createGitHubWebhookRoutes({
         db,
         logger: overrides.logger ?? logger,
@@ -1043,6 +1041,12 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
     })
     expect(valid.status).toBe(204)
     expect(await deliveries()).toHaveLength(1)
+    const status = await instrumented.request('/status', { headers: { host: 'app:8080' } })
+    expect(status.status).toBe(200)
+    expect(await status.json()).toMatchObject({
+      webhooks: { accepted: 1, lastAcceptedAt: expect.any(String) },
+      queue: { queued: 1 }
+    })
   })
 
   it('cleans the unsigned event header before it reaches the audit row', async () => {
