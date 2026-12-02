@@ -3,9 +3,12 @@ import path from 'node:path'
 import { app } from 'electron'
 import { hasTrustedPackageManagerFor } from './linux-package-install-command'
 import { CLI_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
-import type { LinuxRootPackageType } from '../../../shared/updater/update-status-types'
+import type {
+  LinuxPackageType,
+  LinuxRootPackageType
+} from '../../../shared/updater/update-status-types'
 
-export type LinuxPackageType = LinuxRootPackageType | 'non-root' | 'unusable'
+export type { LinuxPackageType } from '../../../shared/updater/update-status-types'
 
 let cachedPackageType: LinuxPackageType | undefined
 let cachedExternallyManaged: boolean | undefined
