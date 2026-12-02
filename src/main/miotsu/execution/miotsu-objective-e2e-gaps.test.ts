@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { planMiotsuObjectiveTasks, objectiveTaskSpec } from './miotsu-objective-task-graph'
 import { evaluateMiotsuObjectiveIssueGate } from './miotsu-objective-gate'
-import { selectAttemptPullRequest } from './miotsu-objective-pull-request-observation'
+import {
+  parseAttemptStartedAtUtc,
+  selectAttemptPullRequest
+} from './miotsu-objective-pull-request-observation'
 import { verifyObjectiveCriteria } from './miotsu-objective-criteria-verification'
 import { selectObjectiveReviewAgent } from './miotsu-objective-reviewer-selection'
 import { BRANCH, SHA, objective, observed } from './miotsu-objective-executor-test-data'
@@ -158,6 +161,7 @@ describe('objective end-to-end gaps', () => {
       headRefName: BRANCH,
       baseRefName: 'main',
       state: 'MERGED',
+      createdAt: '2026-12-02T21:15:00Z',
       mergedAt: '2026-12-02T21:21:42Z'
     }
     const current = {
@@ -165,6 +169,7 @@ describe('objective end-to-end gaps', () => {
       number: 8,
       headRefOid: SHA,
       state: 'OPEN',
+      createdAt: '2026-12-02T22:15:00Z',
       mergedAt: null
     }
     expect(
@@ -189,6 +194,28 @@ describe('objective end-to-end gaps', () => {
         baseBranch: 'main',
         implementationHeadSha: stale.headRefOid,
         attemptStartedAt: '2026-12-02T22:00:00Z'
+      })
+    ).toBeNull()
+  })
+
+  it('parses the stored dispatch time as UTC and rejects a prior open pull request by age', () => {
+    expect(parseAttemptStartedAtUtc('2026-12-02 21:26:34')).toBe(Date.parse('2026-12-02T21:26:34Z'))
+    const previous = {
+      number: 9,
+      url: 'https://github.example.test/acme/miotsu/pull/9',
+      headRefOid: SHA,
+      headRefName: BRANCH,
+      baseRefName: 'main',
+      state: 'OPEN',
+      createdAt: '2026-12-02T20:00:00Z',
+      mergedAt: null
+    }
+    expect(
+      selectAttemptPullRequest([previous], {
+        branch: BRANCH,
+        baseBranch: 'main',
+        implementationHeadSha: SHA,
+        attemptStartedAt: '2026-12-02 21:26:34'
       })
     ).toBeNull()
   })

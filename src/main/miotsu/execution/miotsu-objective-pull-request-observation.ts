@@ -15,6 +15,7 @@ export type PullRequestCandidate = Readonly<{
   headRefName: string
   baseRefName: string
   state: string
+  createdAt: string
   mergedAt: string | null
 }>
 
@@ -39,7 +40,7 @@ export async function readPullRequest(
       '--limit',
       '50',
       '--json',
-      'number,url,headRefOid,headRefName,baseRefName,state,isDraft,mergedAt'
+      'number,url,headRefOid,headRefName,baseRefName,state,isDraft,createdAt,mergedAt'
     ],
     { cwd: repoPath, idempotent: true }
   )
@@ -81,13 +82,17 @@ export function selectAttemptPullRequest(
     attemptStartedAt: string
   }>
 ): PullRequestCandidate | null {
-  const started = Date.parse(input.attemptStartedAt)
+  const started = parseAttemptStartedAtUtc(input.attemptStartedAt)
   const matching = candidates.filter((candidate) => {
     if (
       candidate.headRefOid !== input.implementationHeadSha ||
       candidate.headRefName !== input.branch ||
       candidate.baseRefName !== input.baseBranch
     ) {
+      return false
+    }
+    const created = Date.parse(candidate.createdAt)
+    if (!Number.isFinite(started) || !Number.isFinite(created) || created < started) {
       return false
     }
     // A merged pull request belongs to an earlier attempt unless it merged after this attempt began.
@@ -103,6 +108,21 @@ export function selectAttemptPullRequest(
   )
 }
 
+/**
+ * `dispatch_contexts.dispatched_at` is SQLite's naive UTC (`YYYY-MM-DD HH:MM:SS`). Parsing it
+ * directly makes Node read it as local time, so east of UTC an old merged pull request would fall
+ * inside the new attempt. A time without an offset is always UTC here.
+ */
+export function parseAttemptStartedAtUtc(value: string): number {
+  const trimmed = value.trim()
+  if (trimmed.length === 0) {
+    return Number.NaN
+  }
+  const hasTime = /[T ]/.test(trimmed)
+  const hasOffset = /(?:[zZ]|[+-]\d{2}:?\d{2})$/.test(trimmed)
+  return Date.parse(hasTime && !hasOffset ? `${trimmed.replace(' ', 'T')}Z` : trimmed)
+}
+
 function isPullRequestCandidate(row: unknown): row is PullRequestCandidate {
   if (typeof row !== 'object' || row === null) {
     return false
@@ -116,6 +136,7 @@ function isPullRequestCandidate(row: unknown): row is PullRequestCandidate {
     typeof value.headRefName === 'string' &&
     typeof value.baseRefName === 'string' &&
     typeof value.state === 'string' &&
+    typeof value.createdAt === 'string' &&
     (value.mergedAt === null || typeof value.mergedAt === 'string')
   )
 }
