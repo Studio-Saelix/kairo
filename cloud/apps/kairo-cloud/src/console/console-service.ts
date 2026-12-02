@@ -17,12 +17,19 @@ import { errorFields, type Logger } from '../logger.js'
 import type { ArtifactBlobStore } from '../artifacts/artifact-blob-store.js'
 import { isArtifactSlug } from '../artifacts/artifact-slug.js'
 import { markArtifactDeleted } from '../artifacts/artifact-store.js'
+import { CONSOLE_HEADERS } from './console-page.js'
+import { CONSOLE_ASSETS } from './console-assets.js'
 import {
-  CONSOLE_HEADERS,
-  CONSOLE_STYLESHEET,
+  renderArtifactsPage,
+  renderAuditPage,
+  renderConnectorsPage,
   renderConsoleError,
-  renderConsoleShell
-} from './console-page.js'
+  renderDeliveriesPage,
+  renderHostsPage,
+  renderOverviewPage,
+  type ConsoleSessionInfo,
+  type SectionResult
+} from './console-pages.js'
 import {
   CONSOLE_TOKEN_GRACE_MS,
   consumeConsoleSession,
@@ -43,7 +50,8 @@ import {
   listGitHubInstallations,
   listGitHubLinks,
   listHosts,
-  listTriggers
+  listTriggers,
+  summarizeArtifacts
 } from './console-read-store.js'
 
 export const CONSOLE_COOKIE = '__Host-kairo-console'
@@ -376,17 +384,114 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
 
   const accountIdOf = (c: Context): string => c.get('consoleSession').accountId
 
-  const page = (c: Context): Response => {
+  const isOperator = (session: ConsoleSession): boolean =>
+    config.console.operatorAccountIds.includes(session.accountId)
+
+  // A section never turns a failed query into an empty table: it carries the failure to the page.
+  const section = async <T>(run: () => Promise<T>): Promise<SectionResult<T>> => {
+    try {
+      return { ok: true, value: await run() }
+    } catch (caught) {
+      logger.warn('console page query failed', errorFields(caught))
+      return { ok: false }
+    }
+  }
+
+  const pageIdentity = (c: Context): {
+    session: ConsoleSessionInfo
+    csrfToken: string
+    operator: boolean
+  } => {
     const session = c.get('consoleSession')
+    return {
+      session: { email: session.email, displayName: session.displayName },
+      csrfToken: consoleCsrf(session.id),
+      operator: isOperator(session)
+    }
+  }
+
+  const overviewPage = async (c: Context): Promise<Response> => {
+    const identity = pageIdentity(c)
+    const accountId = accountIdOf(c)
+    const [hosts, outcomes, artifacts, audit] = await Promise.all([
+      section(() => listHosts(db, accountId)),
+      section(() => listDeliveryOutcomes(db, accountId)),
+      section(() => summarizeArtifacts(db, accountId)),
+      section(() => listAuditRows(db, accountId))
+    ])
+    const readiness = identity.operator
+      ? await section(() => checkReadiness(db, deps.expectedMigration, logger))
+      : ({ ok: false } as const)
     return html(
       c,
       200,
-      renderConsoleShell({
-        email: session.email,
-        displayName: session.displayName,
-        csrfToken: consoleCsrf(session.id)
+      renderOverviewPage({
+        ...identity,
+        expectedMigration: deps.expectedMigration,
+        readiness,
+        hosts,
+        outcomes,
+        artifacts,
+        audit
       })
     )
+  }
+
+  const hostsPage = async (c: Context): Promise<Response> => {
+    const identity = pageIdentity(c)
+    const accountId = accountIdOf(c)
+    const [hosts, bots, triggers] = await Promise.all([
+      section(() => listHosts(db, accountId)),
+      section(() => listBots(db, accountId)),
+      section(() => listTriggers(db, accountId))
+    ])
+    return html(c, 200, renderHostsPage({ ...identity, hosts, bots, triggers }))
+  }
+
+  const connectorsPage = async (c: Context): Promise<Response> => {
+    const identity = pageIdentity(c)
+    const accountId = accountIdOf(c)
+    const [links, installations] = await Promise.all([
+      section(() => listGitHubLinks(db, accountId)),
+      section(() => listGitHubInstallations(db, accountId))
+    ])
+    return html(c, 200, renderConnectorsPage({ ...identity, links, installations }))
+  }
+
+  const deliveriesPage = async (c: Context): Promise<Response> => {
+    const identity = pageIdentity(c)
+    const accountId = accountIdOf(c)
+    const [hosts, backlog, outcomes] = await Promise.all([
+      section(() => listHosts(db, accountId)),
+      section(() => listDeliveryBacklog(db, accountId)),
+      section(() => listDeliveryOutcomes(db, accountId))
+    ])
+    return html(c, 200, renderDeliveriesPage({ ...identity, hosts, backlog, outcomes }))
+  }
+
+  const artifactsPage = async (c: Context): Promise<Response> => {
+    const identity = pageIdentity(c)
+    const accountId = accountIdOf(c)
+    const [artifacts, summary] = await Promise.all([
+      section(() => listConsoleArtifacts(db, accountId)),
+      section(() => summarizeArtifacts(db, accountId))
+    ])
+    return html(
+      c,
+      200,
+      renderArtifactsPage({
+        ...identity,
+        artifacts,
+        summary,
+        publicUrl: config.artifacts.publicUrl ?? config.publicBaseUrl
+      })
+    )
+  }
+
+  const auditPage = async (c: Context): Promise<Response> => {
+    const identity = pageIdentity(c)
+    const audit = await section(() => listAuditRows(db, accountIdOf(c)))
+    return html(c, 200, renderAuditPage({ ...identity, audit }))
   }
 
   // ---- actions ---------------------------------------------------------------------------
@@ -455,13 +560,20 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   router.get('/admin/login', startSignIn)
   router.get('/admin/sign-in', startSignIn)
   router.get('/admin/callback', callback)
-  router.get('/admin/console.css', (c) => {
+  router.get('/admin/assets/:name', (c) => {
+    const asset = CONSOLE_ASSETS.get(c.req.param('name'))
+    if (!asset) return c.notFound()
     noStore(c)
-    return c.body(CONSOLE_STYLESHEET, 200, { 'Content-Type': 'text/css; charset=utf-8' })
+    return c.body(asset.body, 200, { 'Content-Type': asset.contentType })
   })
 
   router.post('/admin/sign-out', requireSession, csrfGuard, signOut)
-  router.get('/admin', requireSession, page)
+  router.get('/admin', requireSession, overviewPage)
+  router.get('/admin/hosts', requireSession, hostsPage)
+  router.get('/admin/connectors', requireSession, connectorsPage)
+  router.get('/admin/deliveries', requireSession, deliveriesPage)
+  router.get('/admin/artifacts', requireSession, artifactsPage)
+  router.get('/admin/audit', requireSession, auditPage)
 
   router.get('/admin/api/hosts', requireSession, async (c) =>
     json(c, 200, { hosts: await listHosts(db, accountIdOf(c)) })

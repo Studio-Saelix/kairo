@@ -973,12 +973,144 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     expect(shell.headers.get('x-frame-options')).toBe('DENY')
     expect(shell.headers.get('cache-control')).toBe('no-store')
     const html = await shell.text()
-    expect(html).toContain('<link rel="stylesheet" href="/admin/console.css">')
+    expect(html).toMatch(/<link rel="stylesheet" href="\/admin\/assets\/console-[0-9a-f]{12}\.css">/)
+    expect(html).toMatch(/<script src="\/admin\/assets\/console-[0-9a-f]{12}\.js" defer><\/script>/)
     expect(html).not.toContain('<style>')
+    expect(html).not.toMatch(/<script(?![^>]*src=)/)
 
-    const css = await request('/admin/console.css')
-    expect(css.status).toBe(200)
-    expect(css.headers.get('content-type')).toContain('text/css')
-    expect(css.headers.get('content-security-policy')).toBe(DESIGN_CSP)
+    const cssPath = /<link rel="stylesheet" href="([^"]+)">/.exec(html)?.[1] as string
+    const jsPath = /<script src="([^"]+)" defer><\/script>/.exec(html)?.[1] as string
+    for (const [path, type] of [
+      [cssPath, 'text/css'],
+      [jsPath, 'text/javascript']
+    ] as const) {
+      const asset = await request(path)
+      expect(asset.status).toBe(200)
+      expect(asset.headers.get('content-type')).toContain(type)
+      expect(asset.headers.get('content-security-policy')).toBe(DESIGN_CSP)
+    }
+    expect((await request('/admin/assets/console-deadbeef0000.css')).status).toBe(404)
+  })
+
+  const PAGES = [
+    '/admin',
+    '/admin/hosts',
+    '/admin/connectors',
+    '/admin/deliveries',
+    '/admin/artifacts',
+    '/admin/audit'
+  ] as const
+
+  it('answers every console page with a session and redirects every page without one', async () => {
+    for (const path of PAGES) {
+      const anonymous = await request(path)
+      expect(anonymous.status, path).toBe(302)
+      expect(anonymous.headers.get('location'), path).toBe('/admin/login')
+      expect(anonymous.headers.get('cache-control'), path).toBe('no-store')
+    }
+
+    const signed = await consoleSignIn('a@example.test', SECRET_A)
+    for (const path of PAGES) {
+      const page = await sessionGet(signed, path)
+      expect(page.status, path).toBe(200)
+      expect(page.headers.get('content-security-policy'), path).toBe(DESIGN_CSP)
+      expect(page.headers.get('x-frame-options'), path).toBe('DENY')
+      const html = await page.text()
+      expect(html, path).toContain('<meta name="csrf-token" content="')
+      expect(html, path).toMatch(/href="\/admin\/assets\/console-[0-9a-f]{12}\.css"/)
+      expect(html, path).toMatch(/src="\/admin\/assets\/console-[0-9a-f]{12}\.js"/)
+      expect(html, path).toContain('Skip to content')
+      expect(html, path).toContain('aria-current="page"')
+    }
+  })
+
+  it('shows the readiness panel to an operator only', async () => {
+    const operator = await consoleSignIn('a@example.test', SECRET_A)
+    const operatorPage = await sessionGet(operator, '/admin')
+    const operatorHtml = await operatorPage.text()
+    expect(operatorHtml).toContain('Deployment readiness')
+    expect(operatorHtml).toContain('data-operator="true"')
+
+    const other = await consoleSignIn('b@example.test', SECRET_B)
+    const otherPage = await sessionGet(other, '/admin')
+    expect(otherPage.status).toBe(200)
+    const otherHtml = await otherPage.text()
+    expect(otherHtml).not.toContain('Deployment readiness')
+    expect(otherHtml).not.toContain('data-operator="true"')
+    expect(otherHtml).toContain('data-operator="false"')
+  })
+
+  it('escapes hostile host, bot, rule and artifact text instead of rendering markup', async () => {
+    const hostileHost = '<script>alert("host")</script>'
+    const hostileBot = '<img src=x onerror=alert("bot")>'
+    const hostileRule = '"><script>alert("rule")</script>'
+    const hostileTitle = '<img src=x onerror=alert("title")>'
+    await insertMachine(accountA, 'machine-a')
+    await db.query(
+      `INSERT INTO connector_hosts (account_id, machine_id, hello_rev, hello_received_at, hello, last_poll_at)
+       VALUES ($1, 'machine-a', 1, now(), $2::jsonb, now())`,
+      [
+        accountA,
+        JSON.stringify({
+          hostName: hostileHost,
+          platform: 'linux',
+          runtime: 'serve',
+          orcaVersion: '1.0.0',
+          ownerName: 'Owner'
+        })
+      ]
+    )
+    await db.query(
+      `INSERT INTO host_bots (account_id, machine_id, bot_id, record)
+       VALUES ($1, 'machine-a', 'bot-a', $2::jsonb)`,
+      [accountA, JSON.stringify({ id: 'bot-a', name: hostileBot, agent: 'claude', paused: false })]
+    )
+    await db.query(
+      `INSERT INTO host_triggers (account_id, machine_id, trigger_id, automation_id, source, event, rule)
+       VALUES ($1, 'machine-a', 'trigger-a', 'automation-a', 'github', $2, $3::jsonb)`,
+      [accountA, hostileRule, JSON.stringify({ id: 'trigger-a', source: 'github', event: hostileRule })]
+    )
+    const slug = newArtifactSlug()
+    await insertArtifact(accountA, slug, hostileTitle)
+
+    const signed = await consoleSignIn('a@example.test', SECRET_A)
+    const hosts = await (await sessionGet(signed, '/admin/hosts')).text()
+    expect(hosts).toContain('&lt;script&gt;alert(&quot;host&quot;)&lt;/script&gt;')
+    expect(hosts).toContain('&lt;img src=x onerror=alert(&quot;bot&quot;)&gt;')
+    expect(hosts).toContain('&quot;&gt;&lt;script&gt;alert(&quot;rule&quot;)&lt;/script&gt;')
+    expect(hosts).not.toContain(hostileHost)
+    expect(hosts).not.toContain(hostileBot)
+
+    const artifacts = await (await sessionGet(signed, '/admin/artifacts')).text()
+    expect(artifacts).toContain('&lt;img src=x onerror=alert(&quot;title&quot;)&gt;')
+    expect(artifacts).not.toContain(hostileTitle)
+  })
+
+  it('renders step-up dialogs, the CSRF meta and no inline script or style', async () => {
+    const slug = newArtifactSlug()
+    await insertArtifact(accountA, slug, 'A titled artifact')
+    await insertMachine(accountA, 'machine-a')
+    const signed = await consoleSignIn('a@example.test', SECRET_A)
+
+    for (const [path, action] of [
+      ['/admin/artifacts', `/admin/api/artifacts/${slug}/delete`],
+      ['/admin/hosts', '/admin/api/machines/machine-a/revoke']
+    ] as const) {
+      const html = await (await sessionGet(signed, path)).text()
+      expect(html, path).toContain('<dialog')
+      expect(html, path).toContain(`action="${action}"`)
+      expect(html, path).toContain('name="totp"')
+      expect(html, path).toContain('required')
+      expect(html, path).toContain('Authenticator code')
+      expect(html, path).not.toMatch(/\son[a-z]+=/i)
+      expect(html, path).not.toMatch(/\sstyle=/i)
+    }
+
+    const shell = await (await sessionGet(signed, '/admin/hosts')).text()
+    const scriptPath = /<script src="([^"]+)" defer><\/script>/.exec(shell)?.[1] as string
+    const script = await (await request(scriptPath)).text()
+    expect(script).toContain("'x-kairo-csrf'")
+    expect(script).toContain('step_up_required')
+    expect(script).toContain('Try again')
   })
 })
