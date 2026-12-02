@@ -51,7 +51,9 @@ export function manualUpdateCopy(
       return DEB
     case 'rpm':
       return RPM
-    default:
+    case 'unusable':
+    case null:
+    case undefined:
       return GENERIC
   }
 }
