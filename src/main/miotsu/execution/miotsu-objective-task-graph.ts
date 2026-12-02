@@ -210,7 +210,7 @@ function objectiveTaskSpec(input: {
   const paths =
     input.allowedPaths.length === 0
       ? 'No path allowlist is declared; change only this issue and its tests.'
-      : `Changed files must match: ${input.allowedPaths.join(', ')}.`
+      : `Change only files matching: ${input.allowedPaths.join(', ')}. Any change outside this allowlist fails the objective gate.`
   return [
     `Objective ${input.objective.objectiveId} revision ${input.objective.revision}, issue ${input.issueId} (${input.issueKind}).`,
     `Repository ${input.repository}, base branch ${input.baseBranch}, work branch ${input.branch}.`,

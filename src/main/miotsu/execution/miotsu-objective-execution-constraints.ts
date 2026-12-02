@@ -38,6 +38,8 @@ export type MiotsuObjectiveExecutionCapabilities = Readonly<{
     workerClass: boolean
     modelClass: boolean
   }>
+  /** Constraints enforced around the work rather than by a filesystem sandbox. */
+  limitations?: readonly string[]
 }>
 
 export const KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES: MiotsuObjectiveExecutionCapabilities = {
@@ -59,7 +61,10 @@ export const KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES: MiotsuObjectiveExecutionCap
     timeout: true,
     workerClass: true,
     modelClass: true
-  }
+  },
+  limitations: [
+    'Allowed paths and the file budget are constrained in the work instruction and the pre-launch workspace, then enforced on every observed head; they are not a filesystem sandbox.'
+  ]
 }
 
 export type MiotsuObjectiveConstraintCheck =

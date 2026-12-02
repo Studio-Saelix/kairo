@@ -19,6 +19,7 @@ import {
   detectInstalledAgents
 } from '../../preflight/installed-agent-detection'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
+import { pathAllowedByObjective } from './miotsu-objective-path-allowlist'
 
 /**
  * The real adapters. They use the orchestration worker-start placement path, the GitHub
@@ -178,6 +179,19 @@ async function verifyDispatchEnvironment(
     }
   }
   try {
+    if (task.allowedPaths.length > 0) {
+      const status = await gitExecFileAsync(['status', '--porcelain'], { cwd: repoPath })
+      const outside = status.stdout
+        .split('\n')
+        .map((line) => line.slice(3).trim())
+        .filter((file) => file.length > 0 && !pathAllowedByObjective(file, task.allowedPaths))
+      if (outside.length > 0) {
+        return {
+          ok: false,
+          message: `The workspace already changes ${outside.slice(0, 5).join(', ')}, outside the objective's allowed paths.`
+        }
+      }
+    }
     const remote = await gitExecFileAsync(['remote', 'get-url', 'origin'], { cwd: repoPath })
     const identity = parseGitHubRemoteIdentity(remote.stdout)
     if (

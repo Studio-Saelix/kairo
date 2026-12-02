@@ -18,6 +18,7 @@ import {
   readRepositoryState,
   runRepositoryChecks
 } from './miotsu-objective-github-repository'
+import { objectiveDiffViolation } from './miotsu-objective-path-allowlist'
 
 /** Observes the issue's Task from the pinned repository, CI, the repository's own commands and review. */
 export async function probeObjectiveIssue(
@@ -74,6 +75,14 @@ export async function probeObjectiveIssue(
       binding,
       `repository unavailable: the local checkout could not be read (${describe(error)}).`
     )
+  }
+  const violation = objectiveDiffViolation(
+    repository.changedFiles,
+    binding.allowedPaths,
+    objective.policy.maxFilesChanged
+  )
+  if (violation !== null) {
+    return observationError(binding, violation)
   }
   let checks
   try {
@@ -133,7 +142,8 @@ export async function probeObjectiveIssue(
     review: review.review,
     criteria: objectiveCriteria(objective, binding.issueId, tests.tests),
     limitations: [
-      `Models: ${objective.constraints.modelClass} is launched through the configured agent default.`
+      `Models: ${objective.constraints.modelClass} is launched through the configured agent default.`,
+      'Allowed paths are constrained by the work instruction and the pre-launch workspace, and enforced on every observed diff; Kairo does not sandbox filesystem writes while the worker runs.'
     ]
   }
   return {
@@ -301,11 +311,8 @@ async function readObservedIssue(
 }
 
 function observationError(_binding: MiotsuObjectiveIssueBinding, message: string) {
-  return {
-    issuePresent: true,
-    repositoryState: 'unavailable' as const,
-    observationError: redactMiotsuSecretText(message)
-  }
+  const observationError = redactMiotsuSecretText(message)
+  return { issuePresent: true, repositoryState: 'unavailable' as const, observationError }
 }
 
 function describe(error: unknown): string {
