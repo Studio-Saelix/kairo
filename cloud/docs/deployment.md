@@ -227,19 +227,38 @@ one callback, `<PUBLIC_BASE_URL>/admin/callback`.
 
 The browser holds `__Host-kairo-console` (HttpOnly, Secure, `Path=/`, SameSite=Strict) and the
 server holds a `console_sessions` row tied to a `session_families` row. It expires after 12 hours.
-End it with the console's sign-out, by disabling the account (`node dist/cli/account.js disable`,
-which revokes the account's families and machines), or by revoking the family directly:
+The token is rotated on every authenticated request: the same row receives a new hash and the value
+just presented stops working immediately, so a copied cookie is useful only once. End the session
+with the console's sign-out, by disabling the account (`node dist/cli/account.js disable`, which
+revokes the account's families and machines), or by revoking every live console session for the
+account and their families:
 
 ```sh
-docker compose exec postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
-  -c "UPDATE session_families SET revoked_at = now() WHERE id = (SELECT family_id FROM console_sessions WHERE account_id = '<account-uuid>' AND revoked_at IS NULL);"
+docker compose exec postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "
+  UPDATE console_sessions SET revoked_at = now()
+   WHERE account_id = '<account-uuid>' AND revoked_at IS NULL;
+  UPDATE session_families SET revoked_at = now()
+   WHERE id IN (SELECT family_id FROM console_sessions WHERE account_id = '<account-uuid>');
+"
 ```
+
+`IN (SELECT …)` is deliberate: an account can hold several live sessions (one family per sign-in,
+for example two browsers), and `id = (SELECT …)` fails as soon as that subquery returns more than
+one row.
+
+Deployment-wide data has no owning account, so `CONSOLE_OPERATOR_ACCOUNT_IDS` (comma-separated
+account ids) gates readiness and the rejection counters. Leave it empty and those endpoints answer
+`403 {"error":"operator_only"}` for every account, and the shell omits their panels. A role column
+on `accounts` replaces the list when the owner settles the operator model. Separately, the daily
+retention sweep deletes expired and revoked `console_sessions` rows, and the table stores no client
+IP at all.
 
 Every non-GET needs `X-Kairo-CSRF` (the shell's `meta[name=csrf-token]`) and an `Origin` equal to
 `PUBLIC_BASE_URL`. The two destructive actions (`POST /admin/api/artifacts/:slug/delete`,
-`POST /admin/api/machines/:machineId/revoke`) additionally need a fresh TOTP in `totp` and are
-rejected when it is stale or replayed. Console responses carry a strict CSP and `no-store`; the
-artifacts origin answers `/admin` with `404`, and its Caddy site only proxies `/a/*`.
+`POST /admin/api/machines/:machineId/revoke`) resolve the target before a fresh TOTP in `totp` is
+verified, so a stale slug or id returns `404` without spending the code; a stale or replayed code is
+still rejected. Console responses carry the design's CSP and `no-store`; the artifacts origin
+answers `/admin` with `404`, and its Caddy site only proxies `/a/*`.
 
 ## 7. Backups
 
