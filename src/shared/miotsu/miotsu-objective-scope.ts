@@ -3,6 +3,12 @@ import type {
   MiotsuObjectiveRecord,
   MiotsuObjectiveRepository
 } from './miotsu-objective-types'
+import { matchesRepositoryGlob, normalizeRepositoryPath } from './miotsu-objective-path-scope'
+import { isMiotsuWorkBranch } from './miotsu-objective-branch-scope'
+
+export { isMiotsuWorkBranch } from './miotsu-objective-branch-scope'
+
+export { matchesRepositoryGlob } from './miotsu-objective-path-scope'
 
 /** Kairo's own hard ceilings. An objective above one is refused, never narrowed silently. */
 export const KAIRO_EXECUTION_MAX_CONCURRENT_ISSUES = 8
@@ -12,6 +18,8 @@ export const KAIRO_EXECUTION_MAX_TIMEOUT_SECONDS = 86_400
 export const KAIRO_EXECUTION_SUPPORTED_TARGETS: readonly MiotsuObjectiveExecutionTarget[] = [
   'interactive'
 ]
+export const KAIRO_EXECUTION_SUPPORTED_MODEL_CLASSES: readonly MiotsuObjectiveRecord['constraints']['modelClass'][] =
+  ['economy', 'standard', 'frontier']
 
 export type MiotsuObjectiveAdmissionRefusal =
   | 'objective_invalid'
@@ -25,12 +33,21 @@ export type MiotsuObjectiveAdmissionRefusal =
   | 'model_class_unsupported'
   | 'execution_target_unsupported'
   | 'timeout_unsupported'
+  | 'merge_unsupported'
+  | 'prerequisite_unsupported'
+  | 'branch_invalid'
+
+export type MiotsuObjectiveAdmissionOptions = Readonly<{
+  branch?: string
+  repository?: string
+}>
 
 export type MiotsuObjectiveAdmission =
   | {
       ok: true
       executionTarget: MiotsuObjectiveExecutionTarget
       mayMerge: boolean
+      repository: MiotsuObjectiveRepository
       repositories: readonly MiotsuObjectiveRepository[]
     }
   | { ok: false; code: MiotsuObjectiveAdmissionRefusal; message: string }
@@ -41,7 +58,8 @@ export type MiotsuObjectiveAdmission =
  */
 export function admitMiotsuObjective(
   objective: MiotsuObjectiveRecord,
-  requestedTarget?: MiotsuObjectiveExecutionTarget
+  requestedTarget?: MiotsuObjectiveExecutionTarget,
+  options: MiotsuObjectiveAdmissionOptions = {}
 ): MiotsuObjectiveAdmission {
   if (objective.repositories.length === 0) {
     return refuse('objective_invalid', 'The objective has no repository mapping.')
@@ -124,6 +142,12 @@ export function admitMiotsuObjective(
       'This objective requires a human worker; Kairo executes with agent workers.'
     )
   }
+  if (!KAIRO_EXECUTION_SUPPORTED_MODEL_CLASSES.includes(objective.constraints.modelClass)) {
+    return refuse(
+      'model_class_unsupported',
+      `Kairo cannot map the ${objective.constraints.modelClass} model class to its agents.`
+    )
+  }
   if (objective.constraints.timeoutSeconds > KAIRO_EXECUTION_MAX_TIMEOUT_SECONDS) {
     return refuse(
       'timeout_unsupported',
@@ -133,6 +157,31 @@ export function admitMiotsuObjective(
   if (objective.merge.requireReview !== true) {
     return refuse('objective_invalid', 'The objective does not require a review before merge.')
   }
+  if (objective.merge.authorized) {
+    return refuse(
+      'merge_unsupported',
+      'This objective authorizes a merge, which needs the executor that T04 adds.'
+    )
+  }
+  if (objective.approvedPrerequisites.length > 0) {
+    return refuse(
+      'prerequisite_unsupported',
+      'This objective has approved prerequisites whose ordering needs the executor that T04 adds.'
+    )
+  }
+  const repository = selectRepositoryForClaim(objective, options.repository)
+  if (!repository.ok) {
+    return repository
+  }
+  if (
+    options.branch !== undefined &&
+    !isMiotsuWorkBranch(options.branch, repository.repository.baseBranch)
+  ) {
+    return refuse(
+      'branch_invalid',
+      `Branch ${options.branch} is not a safe work branch derived from ${repository.repository.baseBranch}.`
+    )
+  }
   const target = resolveExecutionTarget(objective, requestedTarget)
   if (!target.ok) {
     return target
@@ -141,8 +190,34 @@ export function admitMiotsuObjective(
     ok: true,
     executionTarget: target.executionTarget,
     mayMerge: objective.merge.authorized,
+    repository: repository.repository,
     repositories: objective.repositories
   }
+}
+
+function selectRepositoryForClaim(
+  objective: MiotsuObjectiveRecord,
+  requested: string | undefined
+):
+  | { ok: true; repository: MiotsuObjectiveRepository }
+  | { ok: false; code: MiotsuObjectiveAdmissionRefusal; message: string } {
+  if (requested !== undefined) {
+    const repository = objective.repositories.find((entry) => entry.repositoryRef === requested)
+    if (repository === undefined) {
+      return refuse(
+        'repository_unmapped',
+        `Repository ${requested} is not in the objective's mapping.`
+      )
+    }
+    return { ok: true, repository }
+  }
+  if (objective.repositories.length === 1) {
+    return { ok: true, repository: objective.repositories[0] }
+  }
+  return refuse(
+    'repository_scope',
+    'This objective maps several repositories; name the repository this claim works in.'
+  )
 }
 
 export function resolveExecutionTarget(
@@ -151,10 +226,16 @@ export function resolveExecutionTarget(
 ):
   | { ok: true; executionTarget: MiotsuObjectiveExecutionTarget }
   | { ok: false; code: 'execution_target_unsupported'; message: string } {
-  const requested = requestedTarget ?? objective.executionTarget.requested
-  if (requested === 'any') {
-    return { ok: true, executionTarget: 'interactive' }
+  const required = objective.executionTarget.requested
+  if (required !== 'any' && requestedTarget !== undefined && requestedTarget !== required) {
+    return {
+      ok: false,
+      code: 'execution_target_unsupported',
+      message: `Miotsu requested the ${required} target; a local choice cannot replace it.`
+    }
   }
+  const requested: MiotsuObjectiveExecutionTarget =
+    required === 'any' ? (requestedTarget ?? 'interactive') : required
   if (!KAIRO_EXECUTION_SUPPORTED_TARGETS.includes(requested)) {
     return {
       ok: false,
@@ -198,79 +279,6 @@ export function miotsuObjectiveAllowsPath(
     return true
   }
   return patterns.some((pattern) => matchesRepositoryGlob(pattern, normalized))
-}
-
-export function matchesRepositoryGlob(pattern: string, filePath: string): boolean {
-  const normalizedPattern = normalizeRepositoryPath(pattern, { allowGlob: true })
-  const normalizedPath = normalizeRepositoryPath(filePath, { allowGlob: false })
-  if (normalizedPattern === null || normalizedPath === null) {
-    return false
-  }
-  return matchSegments(normalizedPattern.split('/'), normalizedPath.split('/'), 0, 0)
-}
-
-/** `*` matches within one segment and `**` matches any number of segments; case-sensitive. */
-function matchSegments(
-  pattern: readonly string[],
-  path: readonly string[],
-  patternIndex: number,
-  pathIndex: number
-): boolean {
-  if (patternIndex === pattern.length) {
-    return pathIndex === path.length
-  }
-  const segment = pattern[patternIndex]
-  if (segment === '**') {
-    if (matchSegments(pattern, path, patternIndex + 1, pathIndex)) {
-      return true
-    }
-    return pathIndex < path.length && matchSegments(pattern, path, patternIndex, pathIndex + 1)
-  }
-  if (pathIndex >= path.length) {
-    return false
-  }
-  return (
-    matchOneSegment(segment, path[pathIndex]) &&
-    matchSegments(pattern, path, patternIndex + 1, pathIndex + 1)
-  )
-}
-
-function matchOneSegment(pattern: string, value: string): boolean {
-  let expression = '^'
-  for (const character of pattern) {
-    if (character === '*') {
-      expression += '.*'
-    } else if (character === '?') {
-      expression += '.'
-    } else {
-      expression += character.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')
-    }
-  }
-  expression += '$'
-  return new RegExp(expression).test(value)
-}
-
-type NormalizeOptions = Readonly<{ allowGlob: boolean }>
-
-function normalizeRepositoryPath(value: string, options: NormalizeOptions): string | null {
-  if (value.length === 0 || value.length > 500 || value.startsWith('/') || value.includes('\\')) {
-    return null
-  }
-  const segments = value.split('/')
-  const normalized: string[] = []
-  for (const segment of segments) {
-    if (segment === '' || segment === '.') {
-      continue
-    }
-    if (segment === '..') {
-      return null
-    }
-    if (!options.allowGlob && (segment.includes('*') || segment.includes('?'))) {
-      return null
-    }
-    normalized.push(segment)
-  }
-  return normalized.length === 0 ? null : normalized.join('/')
 }
 
 function refuse(

@@ -25,6 +25,8 @@ export const MIOTSU_HANDLER_GROUP: HandlerGroup = {
     'miotsu objective complete',
     'miotsu objective evidence',
     'miotsu objective cancel-claim',
+    'miotsu objective release',
+    'miotsu objective fail',
     'miotsu objective sync'
   ],
   load: async () => (await import('./miotsu.js')).MIOTSU_HANDLERS

@@ -8,9 +8,12 @@ import type {
   MiotsuObjectiveClaimResult,
   MiotsuObjectiveCompleteResult,
   MiotsuObjectiveCancelClaimResult,
+  MiotsuObjectiveFailResult,
   MiotsuObjectiveRecord,
+  MiotsuObjectiveReleaseResult,
   MiotsuObjectiveSyncResult
 } from '../../shared/miotsu/miotsu-objective-types'
+import { redactMiotsuSecretText } from '../../shared/miotsu/miotsu-secret-redaction'
 
 export function formatMiotsuObjectiveList(result: MiotsuObjectiveListResult): string {
   if (!result.ok) {
@@ -41,7 +44,7 @@ export function formatMiotsuObjectiveClaim(result: MiotsuObjectiveClaimResult): 
     ...(result.replayed
       ? ['replayed: the server returned its stored claim; start still requires a fresh read.']
       : []),
-    `Next: kairo miotsu objective start ${result.objective.objectiveId}`
+    `Next: kairo miotsu objective start --objective ${result.objective.objectiveId} --run ${result.association.runId}`
   ].join('\n')
 }
 
@@ -98,6 +101,26 @@ export function formatMiotsuObjectiveCancelClaim(result: MiotsuObjectiveCancelCl
   ].join('\n')
 }
 
+export function formatMiotsuObjectiveRelease(result: MiotsuObjectiveReleaseResult): string {
+  if (!result.ok) {
+    return ''
+  }
+  return [
+    `Released ${result.objective.objectiveId} revision ${result.objective.revision}.`,
+    formatAssociation(result.association)
+  ].join('\n')
+}
+
+export function formatMiotsuObjectiveFail(result: MiotsuObjectiveFailResult): string {
+  if (!result.ok) {
+    return ''
+  }
+  return [
+    `Failed ${result.objective.objectiveId} revision ${result.objective.revision}.`,
+    formatAssociation(result.association)
+  ].join('\n')
+}
+
 export function formatMiotsuObjectiveSync(result: MiotsuObjectiveSyncResult): string {
   if (!result.ok) {
     return ''
@@ -117,7 +140,7 @@ function formatObjective(objective: MiotsuObjectiveRecord, etagVersion: number):
     `${objective.objectiveId} revision ${objective.revision}`,
     `  status: ${objective.status}`,
     `  principal: ${objective.principalId}`,
-    `  desired outcome: ${singleLine(objective.desiredOutcome)}`,
+    `  desired outcome: ${redactMiotsuSecretText(singleLine(objective.desiredOutcome))}`,
     `  graph: ${objective.document.graphVersion}`,
     `  target: ${objective.executionTarget.requested}`,
     `  version: ${etagVersion}`,
@@ -141,7 +164,9 @@ function formatAssociation(association: MiotsuObjectiveRunAssociation): string {
     `  executionRef: ${association.executionRef}`,
     `  claim: ${association.claimId ?? 'none'}`,
     `  connection: ${association.connectionState}`,
-    ...(association.lastError === null ? [] : [`  last error: ${association.lastError}`])
+    ...(association.lastError === null
+      ? []
+      : [`  last error: ${redactMiotsuSecretText(association.lastError)}`])
   ].join('\n')
 }
 

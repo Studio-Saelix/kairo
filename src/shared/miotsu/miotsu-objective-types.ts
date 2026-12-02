@@ -1,4 +1,22 @@
 import type { MiotsuCredentialError } from './miotsu-credential-types'
+import type { MiotsuObjectiveEvidenceReceipt } from './miotsu-objective-evidence-types'
+import type { MiotsuObjectiveConnectionIdentity } from './miotsu-objective-filter-types'
+
+export type { MiotsuObjectiveClaimIntent } from './miotsu-objective-claim-intent-types'
+export type {
+  MiotsuObjectiveConnectionIdentity,
+  MiotsuObjectiveListFilters,
+  MiotsuObjectiveSelection
+} from './miotsu-objective-filter-types'
+
+export type {
+  MiotsuObjectiveEvidenceCheck,
+  MiotsuObjectiveEvidenceCriterion,
+  MiotsuObjectiveEvidenceReceipt,
+  MiotsuObjectiveEvidenceTest,
+  MiotsuObjectiveMergeDisposition,
+  MiotsuObjectiveRunResult
+} from './miotsu-objective-evidence-types'
 
 /** Execution Profile v1 record states. See `profiles/execution-v1/01-identity.md`. */
 export const MIOTSU_OBJECTIVE_STATUSES = [
@@ -149,15 +167,23 @@ export type MiotsuObjectiveRunAssociation = Readonly<{
   executionRef: string
   claimKey: string
   branch: string
+  repository: string
+  baseBranch: string
   executionTarget: MiotsuObjectiveExecutionTarget
   objectiveVersion: number
   objectiveStatus: MiotsuObjectiveStatus
   claimState: MiotsuObjectiveClaimState | null
+  claimVersion: number | null
+  consumerId: string | null
+  /** A local digest of the credential that established the claim; never the credential itself. */
+  credentialFingerprint: string
   started: boolean
   connectionState: MiotsuObjectiveRunConnectionState
   lastReportedState: MiotsuObjectiveStatusReportState | null
   lastStatusKey: string | null
   lastStatusHash: string | null
+  lastCompletionKey: string | null
+  lastCompletionReceipts: string | null
   lastSuccessfulSyncAt: string | null
   lastError: string | null
   createdAt: string
@@ -165,83 +191,6 @@ export type MiotsuObjectiveRunAssociation = Readonly<{
 }>
 
 export type MiotsuObjectiveStatusReportState = 'executing' | 'blocked' | 'waiting' | 'failed'
-
-export type MiotsuObjectiveSelection = Readonly<{
-  installationId?: string
-  apiOrigin?: string
-  account?: string
-}>
-
-export type MiotsuObjectiveListFilters = Readonly<{
-  status?: MiotsuObjectiveStatus
-  updatedSince?: string
-  includeClosed?: boolean
-  limit?: number
-  cursor?: string
-}>
-
-export type MiotsuObjectiveEvidenceTest = Readonly<{
-  name: string
-  status: 'passed' | 'failed' | 'skipped'
-  ref?: string
-}>
-
-export type MiotsuObjectiveEvidenceCriterion = Readonly<{
-  criterion: string
-  verified: boolean
-  note?: string
-}>
-
-export type MiotsuObjectiveMergeDisposition = 'not_required' | 'not_authorized' | 'not_applicable'
-
-/**
- * What the run actually produced for one issue. The consumer validates this against the
- * objective's authoritative mapping and criteria before it builds a receipt.
- */
-export type MiotsuObjectiveRunResult = Readonly<{
-  issueId: number
-  identifier: string
-  issueKind: MiotsuObjectiveIssueKind
-  repository: string
-  branch: string
-  prRefs?: readonly Readonly<{ url: string; number?: number }>[]
-  implementationSha?: string
-  mergeSha?: string
-  mergeDisposition?: MiotsuObjectiveMergeDisposition
-  mergeReason?: string
-  criteria: readonly MiotsuObjectiveEvidenceCriterion[]
-  tests: readonly MiotsuObjectiveEvidenceTest[]
-  ciRefs?: readonly string[]
-  review: Readonly<{ outcome: 'approved' | 'changes_requested' | 'none'; ref?: string }>
-  limitations?: readonly string[]
-  completedAt: string
-  outcome: 'completed' | 'failed' | 'cancelled' | 'partial'
-}>
-
-export type MiotsuObjectiveEvidenceReceipt = Readonly<{
-  receiptId: string
-  objectiveId: string
-  claimId: string
-  executionRef: string
-  revision: number
-  graphVersion: string
-  issueRef: Readonly<{ issueId: number; identifier: string }>
-  issueKind: MiotsuObjectiveIssueKind
-  repository: string
-  branch: string
-  prRefs?: readonly Readonly<{ url: string; number?: number }>[]
-  implementationSha?: string
-  mergeSha?: string
-  mergeDisposition?: MiotsuObjectiveMergeDisposition
-  mergeReason?: string
-  criteria: readonly MiotsuObjectiveEvidenceCriterion[]
-  tests: readonly MiotsuObjectiveEvidenceTest[]
-  ciRefs: readonly string[]
-  review: Readonly<{ outcome: 'approved' | 'changes_requested' | 'none'; ref?: string }>
-  limitations: readonly string[]
-  completedAt: string
-  outcome: MiotsuObjectiveRunResult['outcome']
-}>
 
 type Failure = Readonly<{ ok: false; error: MiotsuCredentialError }>
 
@@ -308,6 +257,14 @@ export type MiotsuObjectiveCancelClaimResult =
   | { ok: true; association: MiotsuObjectiveRunAssociation; objective: MiotsuObjectiveRecord }
   | Failure
 
+export type MiotsuObjectiveReleaseResult =
+  | { ok: true; association: MiotsuObjectiveRunAssociation; objective: MiotsuObjectiveRecord }
+  | Failure
+
+export type MiotsuObjectiveFailResult =
+  | { ok: true; association: MiotsuObjectiveRunAssociation; objective: MiotsuObjectiveRecord }
+  | Failure
+
 export type MiotsuObjectiveSyncResult =
   | {
       ok: true
@@ -316,9 +273,3 @@ export type MiotsuObjectiveSyncResult =
       action: 'execute' | 'resume' | 'stopped'
     }
   | Failure
-
-export type MiotsuObjectiveConnectionIdentity = Readonly<{
-  installationId: string
-  apiOrigin: string
-  account: string
-}>

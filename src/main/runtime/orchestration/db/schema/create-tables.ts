@@ -19,6 +19,30 @@ export function createTables(this: OrchestrationDb): void {
   this.db.exec(
     `${createCoreTablesSql()}\n${createGraphTablesSql()}\n${REMOVED_WORK_SCHEMA_SQL}\n${BOT_REQUEST_SCHEMA_SQL}\n${BOT_REQUEST_OUTCOME_SCHEMA_SQL}\n${BOT_CONVERSATION_ACTS_FOR_SCHEMA_SQL}\n${BOT_RUN_RESEND_SCHEMA_SQL}\n${MAIL_WAKE_ATTEMPT_SCHEMA_SQL}\n${REMOTE_OWNED_SCHEMA_SQL}\n${PEER_RUN_SCHEMA_SQL}\n${WORKER_PRESENCE_SCHEMA_SQL}\n${PAIRED_SERVER_ASKS_SCHEMA_SQL}\n${WORKER_BOUND_TERMINAL_SCHEMA_SQL}\n${MIOTSU_OBJECTIVE_RUNS_SCHEMA_SQL}`
   )
+  // An unreleased build made the execution-ref index unconditional; abandoned intents no longer block.
+  this.db.exec(`
+    DROP INDEX IF EXISTS idx_miotsu_objective_claim_intents_ref;
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_miotsu_objective_claim_intents_ref
+      ON miotsu_objective_claim_intents(installation_id, execution_ref)
+      WHERE state <> 'abandoned';
+  `)
+  // Add columns that an unreleased build of the Miotsu objective slice did not create.
+  for (const [column, ddl] of [
+    ['repository', "TEXT NOT NULL DEFAULT ''"],
+    ['base_branch', "TEXT NOT NULL DEFAULT ''"],
+    ['claim_version', 'INTEGER'],
+    ['consumer_id', 'TEXT'],
+    ['credential_fingerprint', "TEXT NOT NULL DEFAULT ''"],
+    ['last_completion_key', 'TEXT'],
+    ['last_completion_receipts', 'TEXT']
+  ] as const) {
+    if (!this.hasColumn('miotsu_objective_runs', column)) {
+      this.db.exec(`ALTER TABLE miotsu_objective_runs ADD COLUMN ${column} ${ddl}`)
+    }
+  }
+  if (!this.hasColumn('miotsu_objective_receipts', 'payload')) {
+    this.db.exec('ALTER TABLE miotsu_objective_receipts ADD COLUMN payload TEXT')
+  }
   // Unreleased builds saved each send's fence as NOT NULL; nothing reads it, and new rows carry none.
   if (this.hasColumn('structured_mail_sends', 'fence')) {
     this.db.exec('ALTER TABLE structured_mail_sends DROP COLUMN fence')

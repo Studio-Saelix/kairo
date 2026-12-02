@@ -1,0 +1,272 @@
+import type {
+  MiotsuObjectiveClaimIntent,
+  MiotsuObjectiveClaimResult,
+  MiotsuObjectiveRecord,
+  MiotsuObjectiveRunAssociation,
+  MiotsuObjectiveSelection
+} from '../../../shared/miotsu/miotsu-objective-types'
+import { claimMiotsuObjectiveApi, readMiotsuObjectiveApi } from './miotsu-objective-api'
+import {
+  admitMiotsuObjective,
+  type MiotsuObjectiveAdmissionRefusal
+} from '../../../shared/miotsu/miotsu-objective-scope'
+import {
+  isAmbiguousClaimFailure,
+  previousClaimState,
+  progressedClaimState,
+  promoteIntent,
+  sameLogicalClaim
+} from './miotsu-objective-claim-intent-operations'
+import {
+  error,
+  markFailure,
+  connectionMatches,
+  credentialFingerprint,
+  latestAssociation,
+  type MiotsuObjectiveOpened,
+  type MiotsuObjectiveRuntime
+} from './miotsu-objective-service-context'
+
+const UNSUPPORTED_ADMISSION_CODES: ReadonlySet<MiotsuObjectiveAdmissionRefusal> = new Set([
+  'limit_unsupported',
+  'worker_class_unsupported',
+  'model_class_unsupported',
+  'execution_target_unsupported',
+  'timeout_unsupported',
+  'merge_unsupported',
+  'prerequisite_unsupported'
+])
+
+export async function submitClaim(
+  runtime: MiotsuObjectiveRuntime,
+  opened: MiotsuObjectiveOpened,
+  args: MiotsuObjectiveSelection & {
+    objective: string
+    branch: string
+    repository?: string
+    executionTarget?: 'interactive' | 'ci'
+  },
+  read: { objective: MiotsuObjectiveRecord; etagVersion: number },
+  intent: MiotsuObjectiveClaimIntent,
+  existing: MiotsuObjectiveRunAssociation | null,
+  attempt: number
+): Promise<MiotsuObjectiveClaimResult> {
+  let claimResult = await claimMiotsuObjectiveApi(opened.access, {
+    objectiveId: read.objective.objectiveId,
+    ifMatchVersion: read.etagVersion,
+    idempotencyKey: intent.claimKey,
+    executionRef: intent.executionRef,
+    branch: intent.branch,
+    executionTarget: intent.executionTarget
+  })
+  if (!claimResult.ok && claimResult.error.rejectionCode === 'stale_revision') {
+    const reread = await readMiotsuObjectiveApi(opened.access, args.objective)
+    if (!reread.ok) {
+      return existing === null ? reread : markFailure(runtime, existing, reread.error)
+    }
+    if (!sameLogicalClaim(reread.objective, read.objective, intent, opened)) {
+      if (intent.state === 'pending') {
+        runtime.db.abandonMiotsuObjectiveClaimIntent(intent)
+      }
+      if (attempt >= 1) {
+        return error(
+          'objective_state',
+          'The objective kept advancing while Kairo tried to claim it; re-read and claim again.',
+          'revision_superseded'
+        )
+      }
+      // A revised objective needs fresh admission and its own Run. REQ-204/REQ-241.
+      return claimRevision(runtime, opened, args, reread, attempt + 1)
+    }
+    claimResult = await claimMiotsuObjectiveApi(opened.access, {
+      objectiveId: reread.objective.objectiveId,
+      ifMatchVersion: reread.etagVersion,
+      idempotencyKey: intent.claimKey,
+      executionRef: intent.executionRef,
+      branch: intent.branch,
+      executionTarget: intent.executionTarget
+    })
+  }
+  if (!claimResult.ok) {
+    if (!isAmbiguousClaimFailure(claimResult.error)) {
+      runtime.db.abandonMiotsuObjectiveClaimIntent(intent)
+      if (existing !== null) {
+        markFailure(runtime, existing, claimResult.error)
+      }
+    }
+    return claimResult
+  }
+  const claim = claimResult.objective.claims.find((entry) => entry.claimId === claimResult.claimId)
+  if (
+    claim === undefined ||
+    claim.executionRef !== intent.executionRef ||
+    claim.revision !== intent.revision ||
+    claim.graphVersion !== intent.graphVersion ||
+    claim.branch !== intent.branch ||
+    claim.executionTarget !== intent.executionTarget ||
+    claimResult.objective.objectiveId !== intent.objectiveId
+  ) {
+    runtime.db.abandonMiotsuObjectiveClaimIntent(intent)
+    return error(
+      'invalid_response',
+      'The Miotsu claim response does not belong to this execution reference, branch and revision.'
+    )
+  }
+
+  const association = promoteIntent(runtime, intent, read.objective, opened)
+  if (association === null) {
+    return error(
+      'objective_state',
+      'This revision is already owned by a different execution reference; Kairo will not adopt it.',
+      'execution_ref_conflict'
+    )
+  }
+  // A historical claim response must never move local state backwards. Re-read and condition the
+  // update on the claim and version this run already holds. REQ-204.
+  const fresh = await readMiotsuObjectiveApi(opened.access, args.objective)
+  const source = fresh.ok ? fresh.objective : claimResult.objective
+  const currentClaim = source.claims.find((entry) => entry.claimId === claim.claimId)
+  const state = progressedClaimState(association.claimState, currentClaim?.state ?? claim.state)
+  const claimVersion = Math.max(
+    association.claimVersion ?? 0,
+    currentClaim?.version ?? claim.version
+  )
+  const objectiveVersion = Math.max(
+    association.objectiveVersion,
+    fresh.ok ? fresh.etagVersion : (claimResult.etagVersion ?? read.etagVersion)
+  )
+  const updated = runtime.db.updateMiotsuObjectiveRunIfClaim(
+    intent,
+    { claimId: association.claimId, claimVersion: association.claimVersion },
+    {
+      claimId: claim.claimId,
+      claimVersion,
+      claimState: state,
+      consumerId: claim.consumerId,
+      objectiveVersion,
+      objectiveStatus: source.status,
+      connectionState: 'connected',
+      lastSuccessfulSyncAt: new Date().toISOString(),
+      lastError: null
+    }
+  )
+  return {
+    ok: true,
+    association: updated ?? association,
+    objective: source,
+    claimId: claim.claimId,
+    replayed: claimResult.replayed
+  }
+}
+
+export async function claimRevision(
+  runtime: MiotsuObjectiveRuntime,
+  opened: MiotsuObjectiveOpened,
+  args: MiotsuObjectiveSelection & {
+    objective: string
+    branch: string
+    repository?: string
+    executionTarget?: 'interactive' | 'ci'
+  },
+  read: { objective: MiotsuObjectiveRecord; etagVersion: number },
+  attempt: number
+): Promise<MiotsuObjectiveClaimResult> {
+  if (read.objective.objectiveId !== args.objective) {
+    return error('invalid_response', 'Miotsu returned a different objective than requested.')
+  }
+  const admission = admitMiotsuObjective(read.objective, args.executionTarget, {
+    branch: args.branch,
+    ...(args.repository === undefined ? {} : { repository: args.repository })
+  })
+  if (!admission.ok) {
+    return error(
+      UNSUPPORTED_ADMISSION_CODES.has(admission.code)
+        ? 'unsupported_capability'
+        : 'objective_refused',
+      `Kairo refused this objective: ${admission.message}`,
+      admission.code
+    )
+  }
+  const fingerprint = credentialFingerprint(opened.access)
+  const key = {
+    installationId: opened.connection.installationId,
+    objectiveId: read.objective.objectiveId,
+    revision: read.objective.revision
+  }
+  const latest = latestAssociation(runtime.db, opened.connection, args.objective)
+  if (latest !== null && latest.revision > read.objective.revision) {
+    return error(
+      'objective_state',
+      'Kairo holds a newer revision for this objective; re-read before claiming.',
+      'revision_superseded'
+    )
+  }
+  const existing = runtime.db.getMiotsuObjectiveRun(key)
+  if (existing !== null && !connectionMatches(existing, opened.connection, opened.access)) {
+    return error(
+      'objective_state',
+      'This revision belongs to a different connection or credential; it will not be reused.',
+      'connection_mismatch'
+    )
+  }
+  if (existing !== null && existing.graphVersion !== read.objective.document.graphVersion) {
+    return error(
+      'objective_state',
+      'The graph version changed without a new revision; this Run will not claim it again.',
+      'graph_changed'
+    )
+  }
+  const intent = runtime.db.beginMiotsuObjectiveClaimIntent({
+    ...key,
+    apiOrigin: opened.connection.apiOrigin,
+    account: opened.connection.account,
+    graphVersion: read.objective.document.graphVersion,
+    executionRef: existing?.executionRef ?? runtime.createExecutionRef(),
+    claimKey: existing?.claimKey ?? runtime.createKey(),
+    branch: args.branch,
+    repository: admission.repository.repositoryRef,
+    baseBranch: admission.repository.baseBranch,
+    executionTarget: admission.executionTarget,
+    credentialFingerprint: fingerprint
+  })
+  if (existing !== null) {
+    const previousState = previousClaimState(read.objective, existing)
+    if (
+      previousState !== null &&
+      previousState !== 'claimed' &&
+      previousState !== 'started' &&
+      previousState !== 'stale'
+    ) {
+      if (previousState !== 'released' && previousState !== 'expired') {
+        return error(
+          'objective_state',
+          `The previous claim is ${previousState}; a released or expired claim is the only pre-start retry.`,
+          previousState
+        )
+      }
+      const rotated = runtime.db.updateMiotsuObjectiveRun(key, {
+        claimId: null,
+        claimKey: runtime.createKey(),
+        claimState: null,
+        claimVersion: null
+      })
+      if (rotated !== null) {
+        const refreshed = runtime.db.beginMiotsuObjectiveClaimIntent({
+          ...key,
+          apiOrigin: opened.connection.apiOrigin,
+          account: opened.connection.account,
+          graphVersion: read.objective.document.graphVersion,
+          executionRef: rotated.executionRef,
+          claimKey: rotated.claimKey,
+          branch: rotated.branch,
+          repository: rotated.repository,
+          baseBranch: rotated.baseBranch,
+          executionTarget: rotated.executionTarget,
+          credentialFingerprint: fingerprint
+        })
+        return submitClaim(runtime, opened, args, read, refreshed, rotated, attempt)
+      }
+    }
+  }
+  return submitClaim(runtime, opened, args, read, intent, existing, attempt)
+}

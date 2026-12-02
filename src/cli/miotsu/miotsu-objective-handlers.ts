@@ -3,18 +3,16 @@ import type {
   MiotsuObjectiveClaimResult,
   MiotsuObjectiveCompleteResult,
   MiotsuObjectiveEvidenceResult,
+  MiotsuObjectiveFailResult,
   MiotsuObjectiveListResult,
   MiotsuObjectiveReadResult,
+  MiotsuObjectiveReleaseResult,
   MiotsuObjectiveStartResult,
   MiotsuObjectiveStatusResult,
   MiotsuObjectiveSyncResult
 } from '../../shared/miotsu/miotsu-objective-types'
 import type { CommandHandler } from '../dispatch/dispatch'
-import {
-  getOptionalJsonFlag,
-  getOptionalStringFlag,
-  getRequiredStringFlag
-} from '../arguments/flags'
+import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { printResult } from '../output/command-result-output'
 import { selection, stringArg, throwOnFailure } from './miotsu-command-args'
@@ -23,8 +21,10 @@ import {
   formatMiotsuObjectiveClaim,
   formatMiotsuObjectiveComplete,
   formatMiotsuObjectiveEvidence,
+  formatMiotsuObjectiveFail,
   formatMiotsuObjectiveList,
   formatMiotsuObjectiveRead,
+  formatMiotsuObjectiveRelease,
   formatMiotsuObjectiveStart,
   formatMiotsuObjectiveStatus,
   formatMiotsuObjectiveSync
@@ -58,6 +58,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
     const response = await client.call<MiotsuObjectiveClaimResult>('miotsu.objective.claim', {
       objective,
       branch,
+      ...stringArg(flags, 'repository'),
       ...stringArg(flags, 'target', 'executionTarget'),
       ...selection(flags)
     })
@@ -68,6 +69,7 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
     const objective = getRequiredStringFlag(flags, 'objective')
     const response = await client.call<MiotsuObjectiveStartResult>('miotsu.objective.start', {
       objective,
+      ...stringArg(flags, 'run', 'runId'),
       ...selection(flags)
     })
     throwOnFailure(response.result)
@@ -75,9 +77,11 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
   },
   'miotsu objective status': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
+    const runId = getRequiredStringFlag(flags, 'run')
     const state = getRequiredStringFlag(flags, 'state')
     const response = await client.call<MiotsuObjectiveStatusResult>('miotsu.objective.status', {
       objective,
+      runId,
       state,
       ...stringArg(flags, 'message'),
       ...selection(flags)
@@ -87,9 +91,11 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
   },
   'miotsu objective complete': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
+    const runId = getRequiredStringFlag(flags, 'run')
     const receiptIds = receiptIdsOf(flags)
     const response = await client.call<MiotsuObjectiveCompleteResult>('miotsu.objective.complete', {
       objective,
+      runId,
       ...(receiptIds.length === 0 ? {} : { receiptIds }),
       ...selection(flags)
     })
@@ -98,10 +104,16 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
   },
   'miotsu objective evidence': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
-    const result = parseResult(flags)
+    const runId = getRequiredStringFlag(flags, 'run')
+    const issueId = Number(getRequiredStringFlag(flags, 'issue'))
+    if (!Number.isSafeInteger(issueId) || issueId < 0) {
+      throw new RuntimeClientError('invalid_argument', '--issue must be a non-negative integer')
+    }
     const response = await client.call<MiotsuObjectiveEvidenceResult>('miotsu.objective.evidence', {
       objective,
-      result,
+      runId,
+      issueId,
+      ...stringArg(flags, 'task', 'taskId'),
       ...selection(flags)
     })
     throwOnFailure(response.result)
@@ -109,11 +121,13 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
   },
   'miotsu objective cancel-claim': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
+    const runId = getRequiredStringFlag(flags, 'run')
     const reason = getRequiredStringFlag(flags, 'reason')
     const response = await client.call<MiotsuObjectiveCancelClaimResult>(
       'miotsu.objective.cancelClaim',
       {
         objective,
+        runId,
         reason,
         ...selection(flags)
       }
@@ -121,10 +135,37 @@ export const MIOTSU_OBJECTIVE_HANDLERS: Record<string, CommandHandler> = {
     throwOnFailure(response.result)
     printResult(response, json, formatMiotsuObjectiveCancelClaim)
   },
+  'miotsu objective release': async ({ client, flags, json }) => {
+    const objective = getRequiredStringFlag(flags, 'objective')
+    const runId = getRequiredStringFlag(flags, 'run')
+    const reason = getRequiredStringFlag(flags, 'reason')
+    const response = await client.call<MiotsuObjectiveReleaseResult>('miotsu.objective.release', {
+      objective,
+      runId,
+      reason,
+      ...selection(flags)
+    })
+    throwOnFailure(response.result)
+    printResult(response, json, formatMiotsuObjectiveRelease)
+  },
+  'miotsu objective fail': async ({ client, flags, json }) => {
+    const objective = getRequiredStringFlag(flags, 'objective')
+    const runId = getRequiredStringFlag(flags, 'run')
+    const reason = getRequiredStringFlag(flags, 'reason')
+    const response = await client.call<MiotsuObjectiveFailResult>('miotsu.objective.fail', {
+      objective,
+      runId,
+      reason,
+      ...selection(flags)
+    })
+    throwOnFailure(response.result)
+    printResult(response, json, formatMiotsuObjectiveFail)
+  },
   'miotsu objective sync': async ({ client, flags, json }) => {
     const objective = getRequiredStringFlag(flags, 'objective')
     const response = await client.call<MiotsuObjectiveSyncResult>('miotsu.objective.sync', {
       objective,
+      ...stringArg(flags, 'run', 'runId'),
       ...selection(flags)
     })
     throwOnFailure(response.result)
@@ -140,16 +181,4 @@ function receiptIdsOf(flags: Map<string, string | boolean>): string[] {
         .split(',')
         .map((entry) => entry.trim())
         .filter((entry) => entry.length > 0)
-}
-
-function parseResult(flags: Map<string, string | boolean>): unknown {
-  const value = getOptionalJsonFlag(flags, 'result')
-  if (value === undefined) {
-    throw new RuntimeClientError('invalid_argument', 'Missing required --result <json>')
-  }
-  try {
-    return JSON.parse(value)
-  } catch {
-    throw new RuntimeClientError('invalid_argument', '--result must be valid JSON')
-  }
 }

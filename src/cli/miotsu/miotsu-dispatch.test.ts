@@ -57,6 +57,8 @@ const EXPECTED_METHOD: Record<string, string> = {
   'miotsu objective complete': 'miotsu.objective.complete',
   'miotsu objective evidence': 'miotsu.objective.evidence',
   'miotsu objective cancel-claim': 'miotsu.objective.cancelClaim',
+  'miotsu objective release': 'miotsu.objective.release',
+  'miotsu objective fail': 'miotsu.objective.fail',
   'miotsu objective sync': 'miotsu.objective.sync'
 }
 
@@ -95,19 +97,38 @@ const REQUIRED_FLAGS: Record<string, Map<string, string | boolean>> = {
     ['objective', 'obj-01J0EXAMPLE'],
     ['branch', 'feat/objective-endpoint']
   ]),
-  'miotsu objective start': new Map([['objective', 'obj-01J0EXAMPLE']]),
+  'miotsu objective start': new Map([
+    ['objective', 'obj-01J0EXAMPLE'],
+    ['run', 'run_test']
+  ]),
   'miotsu objective status': new Map([
     ['objective', 'obj-01J0EXAMPLE'],
+    ['run', 'run_test'],
     ['state', 'executing']
   ]),
-  'miotsu objective complete': new Map([['objective', 'obj-01J0EXAMPLE']]),
+  'miotsu objective complete': new Map([
+    ['objective', 'obj-01J0EXAMPLE'],
+    ['run', 'run_test']
+  ]),
   'miotsu objective evidence': new Map([
     ['objective', 'obj-01J0EXAMPLE'],
-    ['result', '{}']
+    ['run', 'run_test'],
+    ['issue', '42']
   ]),
   'miotsu objective cancel-claim': new Map([
     ['objective', 'obj-01J0EXAMPLE'],
+    ['run', 'run_test'],
     ['reason', 'Workspace closed.']
+  ]),
+  'miotsu objective release': new Map([
+    ['objective', 'obj-01J0EXAMPLE'],
+    ['run', 'run_test'],
+    ['reason', 'Workspace closed.']
+  ]),
+  'miotsu objective fail': new Map([
+    ['objective', 'obj-01J0EXAMPLE'],
+    ['run', 'run_test'],
+    ['reason', 'Blocked.']
   ]),
   'miotsu objective sync': new Map([['objective', 'obj-01J0EXAMPLE']])
 }
@@ -225,15 +246,22 @@ const RECORDED_ASSOCIATION = {
   executionRef: 'kairo-ref',
   claimKey: 'claim-key',
   branch: 'feat/objective-endpoint',
+  repository: 'acme/miotsu',
+  baseBranch: 'main',
   executionTarget: 'interactive',
   objectiveVersion: 4,
   objectiveStatus: 'claimed',
   claimState: 'claimed',
+  claimVersion: 1,
+  consumerId: 'token-1',
+  credentialFingerprint: 'fingerprint-1',
   started: false,
   connectionState: 'connected',
   lastReportedState: null,
   lastStatusKey: null,
   lastStatusHash: null,
+  lastCompletionKey: null,
+  lastCompletionReceipts: null,
   lastSuccessfulSyncAt: null,
   lastError: null,
   createdAt: '2026-12-02T09:05:00Z',

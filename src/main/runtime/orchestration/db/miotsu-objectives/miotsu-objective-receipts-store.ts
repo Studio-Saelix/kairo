@@ -9,6 +9,7 @@ export type MiotsuObjectiveReceiptRow = {
   issue_id: number
   issue_kind: string
   outcome: string
+  payload: string | null
   submitted_at: string
 }
 
@@ -19,18 +20,20 @@ export function upsertMiotsuObjectiveReceipt(
     issueId: number
     issueKind: string
     outcome: string
+    payload?: string
   }
 ): MiotsuObjectiveReceiptRow {
   this.db
     .prepare(
       `INSERT INTO miotsu_objective_receipts (
          installation_id, objective_id, revision, receipt_id, issue_id, issue_kind,
-         outcome, submitted_at
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         outcome, payload, submitted_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(installation_id, objective_id, revision, receipt_id) DO UPDATE SET
          issue_id = excluded.issue_id,
          issue_kind = excluded.issue_kind,
          outcome = excluded.outcome,
+         payload = excluded.payload,
          submitted_at = excluded.submitted_at`
     )
     .run(
@@ -41,6 +44,7 @@ export function upsertMiotsuObjectiveReceipt(
       input.issueId,
       input.issueKind,
       input.outcome,
+      input.payload ?? null,
       new Date().toISOString()
     )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the receipt row selected by the fixed query.

@@ -127,7 +127,7 @@ export function readRepositories(value: unknown): readonly MiotsuObjectiveReposi
       baseBranch === null ||
       provider === undefined ||
       webUrl === undefined ||
-      allowedPaths === null
+      allowedPaths === undefined
     ) {
       return null
     }

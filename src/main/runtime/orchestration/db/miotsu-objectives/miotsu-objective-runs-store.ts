@@ -1,4 +1,19 @@
 import { generateId } from '../generated-id'
+import {
+  getLatestMiotsuObjectiveRun,
+  getMiotsuObjectiveRun,
+  type MiotsuObjectiveRunKey,
+  getMiotsuObjectiveRunByRunId,
+  listActiveMiotsuObjectiveRuns
+} from './miotsu-objective-run-reader'
+import {
+  abandonMiotsuObjectiveClaimIntent,
+  acquireMiotsuObjectiveLease,
+  beginMiotsuObjectiveClaimIntent,
+  commitMiotsuObjectiveClaimIntent,
+  getMiotsuObjectiveClaimIntent,
+  releaseMiotsuObjectiveLease
+} from './miotsu-objective-lease-store'
 import type { OrchestrationDb } from '../orchestration-db'
 import type {
   MiotsuObjectiveClaimState,
@@ -10,40 +25,13 @@ import type {
 } from '../../../../../shared/miotsu/miotsu-objective-types'
 
 export { MIOTSU_OBJECTIVE_RUNS_SCHEMA_SQL } from './miotsu-objective-schema-sql'
-
-export type MiotsuObjectiveRunRow = {
-  installation_id: string
-  api_origin: string
-  account: string
-  objective_id: string
-  revision: number
-  graph_version: string
-  principal_id: string
-  run_id: string
-  claim_id: string | null
-  execution_ref: string
-  claim_key: string
-  branch: string
-  execution_target: string
-  objective_version: number
-  objective_status: string
-  claim_state: string | null
-  started: number
-  connection_state: string
-  last_reported_state: string | null
-  last_status_key: string | null
-  last_status_hash: string | null
-  last_successful_sync_at: string | null
-  last_error: string | null
-  created_at: string
-  updated_at: string
-}
-
-export type MiotsuObjectiveRunKey = Readonly<{
-  installationId: string
-  objectiveId: string
-  revision: number
-}>
+export {
+  getMiotsuObjectiveRun,
+  getMiotsuObjectiveRunByRunId,
+  getLatestMiotsuObjectiveRun,
+  listActiveMiotsuObjectiveRuns
+} from './miotsu-objective-run-reader'
+export type { MiotsuObjectiveRunKey, MiotsuObjectiveRunRow } from './miotsu-objective-run-reader'
 
 export type AdoptMiotsuObjectiveRunInput = MiotsuObjectiveRunKey &
   Readonly<{
@@ -56,8 +44,11 @@ export type AdoptMiotsuObjectiveRunInput = MiotsuObjectiveRunKey &
     executionRef: string
     claimKey: string
     branch: string
+    repository: string
+    baseBranch: string
     executionTarget: MiotsuObjectiveExecutionTarget
     desiredOutcome: string
+    credentialFingerprint: string
   }>
 
 export type MiotsuObjectiveRunPatch = Readonly<{
@@ -67,11 +58,16 @@ export type MiotsuObjectiveRunPatch = Readonly<{
   objectiveVersion?: number
   objectiveStatus?: MiotsuObjectiveStatus
   claimState?: MiotsuObjectiveClaimState | null
+  claimVersion?: number | null
+  consumerId?: string | null
+  credentialFingerprint?: string
   started?: boolean
   connectionState?: MiotsuObjectiveRunConnectionState
   lastReportedState?: MiotsuObjectiveStatusReportState | null
   lastStatusKey?: string | null
   lastStatusHash?: string | null
+  lastCompletionKey?: string | null
+  lastCompletionReceipts?: string | null
   lastSuccessfulSyncAt?: string | null
   lastError?: string | null
 }>
@@ -83,43 +79,39 @@ const PATCH_COLUMNS: Readonly<Record<keyof MiotsuObjectiveRunPatch, string>> = {
   objectiveVersion: 'objective_version',
   objectiveStatus: 'objective_status',
   claimState: 'claim_state',
+  claimVersion: 'claim_version',
+  consumerId: 'consumer_id',
+  credentialFingerprint: 'credential_fingerprint',
   started: 'started',
   connectionState: 'connection_state',
   lastReportedState: 'last_reported_state',
   lastStatusKey: 'last_status_key',
   lastStatusHash: 'last_status_hash',
+  lastCompletionKey: 'last_completion_key',
+  lastCompletionReceipts: 'last_completion_receipts',
   lastSuccessfulSyncAt: 'last_successful_sync_at',
   lastError: 'last_error'
 }
 
-export function getMiotsuObjectiveRun(
-  this: OrchestrationDb,
-  key: MiotsuObjectiveRunKey
-): MiotsuObjectiveRunAssociation | null {
+function assignmentsFor(patch: MiotsuObjectiveRunPatch): {
+  assignments: string[]
+  values: (string | number | null)[]
+} {
+  const assignments: string[] = []
+  const values: (string | number | null)[] = []
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
-  const row = this.db
-    .prepare(
-      `SELECT * FROM miotsu_objective_runs
-       WHERE installation_id = ? AND objective_id = ? AND revision = ?`
-    )
-    .get(key.installationId, key.objectiveId, key.revision) as MiotsuObjectiveRunRow | undefined
-  return row === undefined ? null : exposeMiotsuObjectiveRun(row)
-}
-
-export function getLatestMiotsuObjectiveRun(
-  this: OrchestrationDb,
-  installationId: string,
-  objectiveId: string
-): MiotsuObjectiveRunAssociation | null {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
-  const row = this.db
-    .prepare(
-      `SELECT * FROM miotsu_objective_runs
-       WHERE installation_id = ? AND objective_id = ?
-       ORDER BY revision DESC LIMIT 1`
-    )
-    .get(installationId, objectiveId) as MiotsuObjectiveRunRow | undefined
-  return row === undefined ? null : exposeMiotsuObjectiveRun(row)
+  for (const [field, column] of Object.entries(PATCH_COLUMNS) as [
+    keyof MiotsuObjectiveRunPatch,
+    string
+  ][]) {
+    if (!(field in patch)) {
+      continue
+    }
+    const value = patch[field]
+    assignments.push(`${column} = ?`)
+    values.push(typeof value === 'boolean' ? (value ? 1 : 0) : (value ?? null))
+  }
+  return { assignments, values }
 }
 
 /**
@@ -152,10 +144,11 @@ export function adoptMiotsuObjectiveRun(
       .prepare(
         `INSERT INTO miotsu_objective_runs (
            installation_id, api_origin, account, objective_id, revision, graph_version,
-           principal_id, run_id, claim_id, execution_ref, claim_key, branch,
-           execution_target, objective_version, objective_status, claim_state, started,
-           connection_state, created_at, updated_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, NULL, 0, 'connected', ?, ?)`
+           principal_id, run_id, claim_id, execution_ref, claim_key, branch, repository,
+           base_branch, execution_target, objective_version, objective_status, claim_state,
+           claim_version, consumer_id, credential_fingerprint, started, connection_state,
+           created_at, updated_at
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?, 0, 'connected', ?, ?)`
       )
       .run(
         input.installationId,
@@ -169,9 +162,12 @@ export function adoptMiotsuObjectiveRun(
         input.executionRef,
         input.claimKey,
         input.branch,
+        input.repository,
+        input.baseBranch,
         input.executionTarget,
         input.objectiveVersion,
         input.objectiveStatus,
+        input.credentialFingerprint,
         now,
         now
       )
@@ -193,20 +189,7 @@ export function updateMiotsuObjectiveRun(
   key: MiotsuObjectiveRunKey,
   patch: MiotsuObjectiveRunPatch
 ): MiotsuObjectiveRunAssociation | null {
-  const assignments: string[] = []
-  const values: (string | number | null)[] = []
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
-  for (const [field, column] of Object.entries(PATCH_COLUMNS) as [
-    keyof MiotsuObjectiveRunPatch,
-    string
-  ][]) {
-    if (!(field in patch)) {
-      continue
-    }
-    const value = patch[field]
-    assignments.push(`${column} = ?`)
-    values.push(typeof value === 'boolean' ? (value ? 1 : 0) : (value ?? null))
-  }
+  const { assignments, values } = assignmentsFor(patch)
   if (assignments.length === 0) {
     return this.getMiotsuObjectiveRun(key)
   }
@@ -221,72 +204,70 @@ export function updateMiotsuObjectiveRun(
   return this.getMiotsuObjectiveRun(key)
 }
 
-/** Runs whose claim may still be live. Retired rows are never written again. */
-export function listActiveMiotsuObjectiveRuns(
-  this: OrchestrationDb
-): MiotsuObjectiveRunAssociation[] {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the rows selected by the fixed query.
-  const rows = this.db
-    .prepare(
-      `SELECT * FROM miotsu_objective_runs
-       WHERE connection_state <> 'retired'
-       ORDER BY updated_at DESC`
-    )
-    .all() as MiotsuObjectiveRunRow[]
-  return rows.map(exposeMiotsuObjectiveRun)
-}
-
-export function exposeMiotsuObjectiveRun(
-  row: MiotsuObjectiveRunRow
-): MiotsuObjectiveRunAssociation {
-  return {
-    installationId: row.installation_id,
-    apiOrigin: row.api_origin,
-    account: row.account,
-    objectiveId: row.objective_id,
-    revision: row.revision,
-    graphVersion: row.graph_version,
-    principalId: row.principal_id,
-    runId: row.run_id,
-    claimId: row.claim_id,
-    executionRef: row.execution_ref,
-    claimKey: row.claim_key,
-    branch: row.branch,
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
-    executionTarget: row.execution_target as MiotsuObjectiveExecutionTarget,
-    objectiveVersion: row.objective_version,
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
-    objectiveStatus: row.objective_status as MiotsuObjectiveStatus,
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
-    claimState: row.claim_state as MiotsuObjectiveClaimState | null,
-    started: row.started !== 0,
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
-    connectionState: row.connection_state as MiotsuObjectiveRunConnectionState,
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query or the value stored by this module.
-    lastReportedState: row.last_reported_state as MiotsuObjectiveStatusReportState | null,
-    lastStatusKey: row.last_status_key,
-    lastStatusHash: row.last_status_hash,
-    lastSuccessfulSyncAt: row.last_successful_sync_at,
-    lastError: row.last_error,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at
+/**
+ * A historical response may only move the stored claim forward, and only while the local row still
+ * carries the claim that response belongs to. REQ-204/REQ-241.
+ */
+export function updateMiotsuObjectiveRunIfClaim(
+  this: OrchestrationDb,
+  key: MiotsuObjectiveRunKey,
+  expected: Readonly<{ claimId: string | null; claimVersion?: number | null }>,
+  patch: MiotsuObjectiveRunPatch
+): MiotsuObjectiveRunAssociation | null {
+  const { assignments, values } = assignmentsFor(patch)
+  if (assignments.length === 0) {
+    return this.getMiotsuObjectiveRun(key)
   }
+  assignments.push('updated_at = ?')
+  values.push(new Date().toISOString())
+  this.db
+    .prepare(
+      `UPDATE miotsu_objective_runs SET ${assignments.join(', ')}
+       WHERE installation_id = ? AND objective_id = ? AND revision = ?
+         AND claim_id IS ?
+         AND (claim_version IS NULL OR claim_version <= ?)`
+    )
+    .run(
+      ...values,
+      key.installationId,
+      key.objectiveId,
+      key.revision,
+      expected.claimId,
+      expected.claimVersion ?? null
+    )
+  return this.getMiotsuObjectiveRun(key)
 }
 
 export type MiotsuObjectiveRunStoreMethods = {
   getMiotsuObjectiveRun: typeof getMiotsuObjectiveRun
+  getMiotsuObjectiveRunByRunId: typeof getMiotsuObjectiveRunByRunId
   getLatestMiotsuObjectiveRun: typeof getLatestMiotsuObjectiveRun
   adoptMiotsuObjectiveRun: typeof adoptMiotsuObjectiveRun
   updateMiotsuObjectiveRun: typeof updateMiotsuObjectiveRun
+  updateMiotsuObjectiveRunIfClaim: typeof updateMiotsuObjectiveRunIfClaim
+  getMiotsuObjectiveClaimIntent: typeof getMiotsuObjectiveClaimIntent
+  beginMiotsuObjectiveClaimIntent: typeof beginMiotsuObjectiveClaimIntent
+  commitMiotsuObjectiveClaimIntent: typeof commitMiotsuObjectiveClaimIntent
+  abandonMiotsuObjectiveClaimIntent: typeof abandonMiotsuObjectiveClaimIntent
+  acquireMiotsuObjectiveLease: typeof acquireMiotsuObjectiveLease
+  releaseMiotsuObjectiveLease: typeof releaseMiotsuObjectiveLease
   listActiveMiotsuObjectiveRuns: typeof listActiveMiotsuObjectiveRuns
 }
 
 export function attachMiotsuObjectiveRunStore(ctor: { prototype: object }): void {
   Object.assign(ctor.prototype, {
     getMiotsuObjectiveRun,
+    getMiotsuObjectiveRunByRunId,
     getLatestMiotsuObjectiveRun,
     adoptMiotsuObjectiveRun,
     updateMiotsuObjectiveRun,
+    updateMiotsuObjectiveRunIfClaim,
+    getMiotsuObjectiveClaimIntent,
+    beginMiotsuObjectiveClaimIntent,
+    commitMiotsuObjectiveClaimIntent,
+    abandonMiotsuObjectiveClaimIntent,
+    acquireMiotsuObjectiveLease,
+    releaseMiotsuObjectiveLease,
     listActiveMiotsuObjectiveRuns
   })
 }

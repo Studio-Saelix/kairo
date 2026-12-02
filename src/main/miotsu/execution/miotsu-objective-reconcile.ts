@@ -72,8 +72,17 @@ export function reconcileMiotsuObjective(
   if (claim === undefined) {
     return stop('claim_missing', 'The claimed record is not present on the objective any more.')
   }
-  if (claim.executionRef !== association.executionRef) {
-    return stop('claim_foreign', 'The claim carries a different execution reference.')
+  if (
+    claim.executionRef !== association.executionRef ||
+    claim.revision !== association.revision ||
+    claim.graphVersion !== association.graphVersion ||
+    claim.branch !== association.branch ||
+    (association.consumerId !== null && claim.consumerId !== association.consumerId)
+  ) {
+    return stop(
+      'claim_foreign',
+      'The live claim is not the credential, execution reference, branch and revision this run pinned.'
+    )
   }
   switch (claim.state) {
     case 'claimed':

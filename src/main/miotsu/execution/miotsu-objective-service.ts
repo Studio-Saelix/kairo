@@ -7,10 +7,11 @@ import type {
   MiotsuObjectiveClaimResult,
   MiotsuObjectiveCompleteResult,
   MiotsuObjectiveEvidenceResult,
+  MiotsuObjectiveFailResult,
   MiotsuObjectiveListFilters,
   MiotsuObjectiveListResult,
   MiotsuObjectiveReadResult,
-  MiotsuObjectiveRunResult,
+  MiotsuObjectiveReleaseResult,
   MiotsuObjectiveSelection,
   MiotsuObjectiveStartResult,
   MiotsuObjectiveStatusReportState,
@@ -22,6 +23,7 @@ import {
   renewActiveObjectiveStatuses,
   syncObjective
 } from './miotsu-objective-claim-operations'
+import { failObjectiveClaim, releaseObjectiveClaim } from './miotsu-objective-terminal-operations'
 import { completeObjective } from './miotsu-objective-completion-operations'
 import { reportObjectiveEvidence } from './miotsu-objective-evidence-operations'
 import { claimObjective, startObjective } from './miotsu-objective-intake-operations'
@@ -33,6 +35,7 @@ export type MiotsuObjectiveServiceOptions = Readonly<{
   store: MiotsuCredentialStore
   db: OrchestrationDb
   apiTransport?: MiotsuApiTransport
+  ownerId?: string
   createExecutionRef?: () => string
   createKey?: () => string
 }>
@@ -46,6 +49,7 @@ export class MiotsuObjectiveService {
       store: options.store,
       db: options.db,
       ...(options.apiTransport === undefined ? {} : { apiTransport: options.apiTransport }),
+      ownerId: options.ownerId ?? randomBytes(16).toString('hex'),
       createExecutionRef:
         options.createExecutionRef ?? (() => `kairo-${randomBytes(16).toString('hex')}`),
       createKey: options.createKey ?? (() => randomBytes(24).toString('base64url'))
@@ -66,6 +70,7 @@ export class MiotsuObjectiveService {
     args: MiotsuObjectiveSelection & {
       objective: string
       branch: string
+      repository?: string
       executionTarget?: 'interactive' | 'ci'
     }
   ): Promise<MiotsuObjectiveClaimResult> {
@@ -73,7 +78,7 @@ export class MiotsuObjectiveService {
   }
 
   start(
-    args: MiotsuObjectiveSelection & { objective: string }
+    args: MiotsuObjectiveSelection & { objective: string; runId?: string }
   ): Promise<MiotsuObjectiveStartResult> {
     return startObjective(this.runtime, args)
   }
@@ -81,6 +86,7 @@ export class MiotsuObjectiveService {
   status(
     args: MiotsuObjectiveSelection & {
       objective: string
+      runId: string
       state: MiotsuObjectiveStatusReportState
       message?: string
     }
@@ -89,24 +95,47 @@ export class MiotsuObjectiveService {
   }
 
   complete(
-    args: MiotsuObjectiveSelection & { objective: string; receiptIds?: readonly string[] }
+    args: MiotsuObjectiveSelection & {
+      objective: string
+      runId: string
+      receiptIds?: readonly string[]
+    }
   ): Promise<MiotsuObjectiveCompleteResult> {
     return completeObjective(this.runtime, args)
   }
 
   evidence(
-    args: MiotsuObjectiveSelection & { objective: string; result: MiotsuObjectiveRunResult }
+    args: MiotsuObjectiveSelection & {
+      objective: string
+      runId: string
+      issueId: number
+      taskId?: string
+    }
   ): Promise<MiotsuObjectiveEvidenceResult> {
     return reportObjectiveEvidence(this.runtime, args)
   }
 
   cancelClaim(
-    args: MiotsuObjectiveSelection & { objective: string; reason: string }
+    args: MiotsuObjectiveSelection & { objective: string; runId: string; reason: string }
   ): Promise<MiotsuObjectiveCancelClaimResult> {
     return cancelObjectiveClaim(this.runtime, args)
   }
 
-  sync(args: MiotsuObjectiveSelection & { objective: string }): Promise<MiotsuObjectiveSyncResult> {
+  release(
+    args: MiotsuObjectiveSelection & { objective: string; runId: string; reason: string }
+  ): Promise<MiotsuObjectiveReleaseResult> {
+    return releaseObjectiveClaim(this.runtime, args)
+  }
+
+  fail(
+    args: MiotsuObjectiveSelection & { objective: string; runId: string; reason: string }
+  ): Promise<MiotsuObjectiveFailResult> {
+    return failObjectiveClaim(this.runtime, args)
+  }
+
+  sync(
+    args: MiotsuObjectiveSelection & { objective: string; runId?: string }
+  ): Promise<MiotsuObjectiveSyncResult> {
     return syncObjective(this.runtime, args)
   }
 

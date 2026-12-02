@@ -24,6 +24,10 @@ export async function createObjectiveTestContext(
     capabilities?: readonly string[]
     profiles?: readonly { id: string; version: string }[]
     scopes?: readonly string[]
+    token?: string
+    server?: FakeObjectiveServer
+    dbDirectory?: string
+    executionRef?: string
   } = {}
 ): Promise<{
   service: MiotsuObjectiveService
@@ -33,13 +37,14 @@ export async function createObjectiveTestContext(
   directory: string
   cleanup: () => Promise<void>
 }> {
-  const directory = await mkdtemp(join(tmpdir(), 'kairo-miotsu-objective-service-'))
+  const directory =
+    options.dbDirectory ?? (await mkdtemp(join(tmpdir(), 'kairo-miotsu-objective-service-')))
   const { store } = await temporaryCredentialStore(memorySecretStore())
-  const server = new FakeObjectiveServer(options.objective)
+  const server = options.server ?? new FakeObjectiveServer(options.objective)
   const manifest = manifestWith(options)
   await store.saveToken(
     { installationId: INSTALLATION, apiOrigin: API_ORIGIN, account: 'work' },
-    'sct_test_token_value_for_execution_profile'
+    options.token ?? 'sct_test_token_value_for_execution_profile'
   )
   await store.saveConnection({
     version: 1,
@@ -75,7 +80,7 @@ export async function createObjectiveTestContext(
     store,
     db,
     apiTransport: server.transport,
-    createExecutionRef: () => 'kairo-execution-ref-1',
+    createExecutionRef: () => options.executionRef ?? 'kairo-execution-ref-1',
     createKey: (() => {
       let count = 0
       return () => `kairo-test-key-${++count}`

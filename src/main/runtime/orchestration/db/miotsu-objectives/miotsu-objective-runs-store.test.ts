@@ -32,8 +32,11 @@ function adoptInput(revision: number) {
     executionRef: `kairo-ref-${revision}`,
     claimKey: `claim-key-${revision}`,
     branch: 'feat/objective-endpoint',
+    repository: 'acme/miotsu',
+    baseBranch: 'main',
     executionTarget: 'interactive' as const,
-    desiredOutcome: 'Ship the objective endpoint.'
+    desiredOutcome: 'Ship the objective endpoint.',
+    credentialFingerprint: 'fingerprint-1'
   }
 }
 

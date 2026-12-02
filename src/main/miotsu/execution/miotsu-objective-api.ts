@@ -58,36 +58,68 @@ export type MiotsuObjectiveEvidenceApiResult =
   | { ok: false; error: MiotsuCredentialError }
 
 const OBJECTIVE_PATH = '/objectives'
+const DEFAULT_LIST_PAGE_CAP = 1
+const DEFAULT_LIST_ITEM_CAP = 500
 
 export async function listMiotsuObjectivesApi(
   access: MiotsuReaderAccess,
   filters: MiotsuObjectiveListFilters
 ): Promise<MiotsuObjectivePageApiResult> {
-  const query = new URLSearchParams()
-  if (filters.status !== undefined) {
-    query.set('status', filters.status)
+  const maxPages = Math.min(filters.maxPages ?? DEFAULT_LIST_PAGE_CAP, 100)
+  const maxItems = Math.min(filters.maxItems ?? DEFAULT_LIST_ITEM_CAP, 2000)
+  const seenCursors = new Set<string>()
+  const seenIds = new Set<string>()
+  const items: MiotsuObjectivePage['items'][number][] = []
+  let cursor = filters.cursor
+  let nextCursor: string | null = null
+  for (let pageIndex = 0; pageIndex < maxPages; pageIndex += 1) {
+    if (cursor !== undefined) {
+      if (seenCursors.has(cursor)) {
+        break
+      }
+      seenCursors.add(cursor)
+    }
+    const query = new URLSearchParams()
+    if (filters.status !== undefined) {
+      query.set('status', filters.status)
+    }
+    if (filters.updatedSince !== undefined) {
+      query.set('updatedSince', filters.updatedSince)
+    }
+    if (filters.includeClosed === true) {
+      query.set('includeClosed', 'true')
+    }
+    if (filters.limit !== undefined) {
+      query.set('limit', String(filters.limit))
+    }
+    if (cursor !== undefined) {
+      query.set('cursor', cursor)
+    }
+    const suffix = query.toString()
+    const response = await sendMiotsuObjectiveRequest(access, {
+      path: suffix.length === 0 ? OBJECTIVE_PATH : `${OBJECTIVE_PATH}?${suffix}`
+    })
+    if (!response.ok) {
+      return response
+    }
+    const page = parseMiotsuObjectivePage(response.json)
+    if (page === null) {
+      return invalidResponse('list')
+    }
+    for (const objective of page.items) {
+      if (seenIds.has(objective.objectiveId) || items.length >= maxItems) {
+        continue
+      }
+      seenIds.add(objective.objectiveId)
+      items.push(objective)
+    }
+    nextCursor = page.nextCursor
+    if (nextCursor === null || items.length >= maxItems) {
+      break
+    }
+    cursor = nextCursor
   }
-  if (filters.updatedSince !== undefined) {
-    query.set('updatedSince', filters.updatedSince)
-  }
-  if (filters.includeClosed === true) {
-    query.set('includeClosed', 'true')
-  }
-  if (filters.limit !== undefined) {
-    query.set('limit', String(filters.limit))
-  }
-  if (filters.cursor !== undefined) {
-    query.set('cursor', filters.cursor)
-  }
-  const suffix = query.toString()
-  const response = await sendMiotsuObjectiveRequest(access, {
-    path: suffix.length === 0 ? OBJECTIVE_PATH : `${OBJECTIVE_PATH}?${suffix}`
-  })
-  if (!response.ok) {
-    return response
-  }
-  const page = parseMiotsuObjectivePage(response.json)
-  return page === null ? invalidResponse('list') : { ok: true, page }
+  return { ok: true, page: { items, nextCursor } }
 }
 
 export async function readMiotsuObjectiveApi(
@@ -102,10 +134,17 @@ export async function readMiotsuObjectiveApi(
   if (objective === null) {
     return invalidResponse('read')
   }
+  // A conditional write needs the strong ETag the server just returned, not the body's version.
+  if (response.etagVersion === null || response.etagVersion !== objective.version) {
+    return error(
+      'invalid_response',
+      'Miotsu did not return a strong ETag matching the objective record.'
+    )
+  }
   return {
     ok: true,
     objective,
-    etagVersion: response.etagVersion ?? objective.version
+    etagVersion: response.etagVersion
   }
 }
 
@@ -211,4 +250,11 @@ function invalidResponse(operation: string): { ok: false; error: MiotsuCredentia
       message: `The Miotsu API did not return the objective record the ${operation} operation requires.`
     }
   }
+}
+
+function error(
+  code: MiotsuCredentialError['code'],
+  message: string
+): { ok: false; error: MiotsuCredentialError } {
+  return { ok: false, error: { code, message } }
 }

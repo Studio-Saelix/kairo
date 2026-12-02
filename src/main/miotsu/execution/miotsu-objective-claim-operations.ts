@@ -3,15 +3,20 @@ import type {
   MiotsuObjectiveSelection,
   MiotsuObjectiveSyncResult
 } from '../../../shared/miotsu/miotsu-objective-types'
+import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
 import { readMiotsuObjectiveApi } from './miotsu-objective-api'
 import { cancelMiotsuObjectiveClaimApi } from './miotsu-objective-write-api'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
+import { revokeForCredentialChange, startObjective } from './miotsu-objective-intake-operations'
 import { reportObjectiveStatus } from './miotsu-objective-status-operations'
 import {
+  associationForRun,
+  connectionMatches,
   error,
   latestAssociation,
   markFailure,
   markFailureByIdentity,
+  markOpenFailure,
   markStopped,
   openMiotsuObjective,
   reconRejection,
@@ -20,22 +25,28 @@ import {
 
 export async function cancelObjectiveClaim(
   runtime: MiotsuObjectiveRuntime,
-  args: MiotsuObjectiveSelection & { objective: string; reason: string }
+  args: MiotsuObjectiveSelection & { objective: string; runId: string; reason: string }
 ): Promise<MiotsuObjectiveCancelClaimResult> {
   const opened = await openMiotsuObjective(runtime, args, 'claim')
   if (!opened.ok) {
-    return opened
+    return markOpenFailure(runtime, args, opened.error)
   }
   const read = await readMiotsuObjectiveApi(opened.access, args.objective)
   if (!read.ok) {
     return markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
   }
-  const association = latestAssociation(runtime.db, opened.connection, args.objective)
+  const association = associationForRun(runtime, opened.connection, args.objective, args.runId)
   if (association === null) {
-    return error('objective_state', 'No Kairo Run is associated with that objective.')
+    return error('objective_state', 'That Run does not own this objective.', 'run_mismatch')
+  }
+  if (!connectionMatches(association, opened.connection, opened.access)) {
+    return revokeForCredentialChange(runtime, association)
   }
   const reconciled = reconcileMiotsuObjective(association, read.objective)
   if (!reconciled.ok) {
+    if (association.claimState === 'cancelled') {
+      return { ok: true, association, objective: read.objective }
+    }
     markStopped(
       runtime,
       association,
@@ -52,7 +63,7 @@ export async function cancelObjectiveClaim(
     revision: association.revision,
     graphVersion: association.graphVersion,
     executionRef: association.executionRef,
-    reason: args.reason
+    reason: redactMiotsuSecretText(args.reason)
   })
   if (!cancelled.ok) {
     markFailure(runtime, association, cancelled.error)
@@ -63,28 +74,36 @@ export async function cancelObjectiveClaim(
     objectiveVersion: cancelled.etagVersion ?? cancelled.objective.version,
     objectiveStatus: cancelled.objective.status,
     claimState: claim?.state ?? 'cancelled',
+    claimVersion: claim?.version ?? association.claimVersion,
     connectionState: 'retired',
     lastSuccessfulSyncAt: new Date().toISOString(),
     lastError: null
   })
+  runtime.db.releaseMiotsuObjectiveLease({ ...association, ownerId: runtime.ownerId })
   return { ok: true, association: updated ?? association, objective: cancelled.objective }
 }
 
 export async function syncObjective(
   runtime: MiotsuObjectiveRuntime,
-  args: MiotsuObjectiveSelection & { objective: string }
+  args: MiotsuObjectiveSelection & { objective: string; runId?: string }
 ): Promise<MiotsuObjectiveSyncResult> {
   const opened = await openMiotsuObjective(runtime, args, 'read')
   if (!opened.ok) {
-    return opened
+    return markOpenFailure(runtime, args, opened.error)
   }
   const read = await readMiotsuObjectiveApi(opened.access, args.objective)
   if (!read.ok) {
     return markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
   }
-  const association = latestAssociation(runtime.db, opened.connection, args.objective)
+  const association =
+    args.runId === undefined
+      ? latestAssociation(runtime.db, opened.connection, args.objective)
+      : associationForRun(runtime, opened.connection, args.objective, args.runId)
   if (association === null) {
     return error('objective_state', 'No Kairo Run is associated with that objective.')
+  }
+  if (!connectionMatches(association, opened.connection, opened.access)) {
+    return revokeForCredentialChange(runtime, association)
   }
   const reconciled = reconcileMiotsuObjective(association, read.objective)
   if (!reconciled.ok) {
@@ -101,6 +120,8 @@ export async function syncObjective(
     objectiveVersion: read.etagVersion,
     objectiveStatus: read.objective.status,
     claimState: reconciled.claim.state,
+    claimVersion: reconciled.claim.version,
+    consumerId: reconciled.claim.consumerId,
     connectionState: 'connected',
     lastSuccessfulSyncAt: new Date().toISOString(),
     lastError: null
@@ -116,15 +137,28 @@ export async function syncObjective(
 /** Lease renewal for every non-retired association; safe to call on a timer. */
 export async function renewActiveObjectiveStatuses(runtime: MiotsuObjectiveRuntime): Promise<void> {
   for (const association of runtime.db.listActiveMiotsuObjectiveRuns()) {
-    if (association.claimState !== 'started') {
+    if (!association.started && association.claimState !== 'stale') {
       continue
     }
-    await reportObjectiveStatus(runtime, {
+    const selection = {
       installationId: association.installationId,
       apiOrigin: association.apiOrigin,
       account: association.account,
       objective: association.objectiveId,
-      state: association.lastReportedState ?? 'executing'
-    })
+      runId: association.runId
+    }
+    try {
+      const status = await reportObjectiveStatus(runtime, {
+        ...selection,
+        state: association.lastReportedState ?? 'executing'
+      })
+      if (status.ok || status.error.detail !== 'inactive_claim') {
+        continue
+      }
+      // A stale claim resumes only as the same credential and execution reference.
+      await startObjective(runtime, selection)
+    } catch {
+      // A transient failure is retried on the next tick; one association never stops the loop.
+    }
   }
 }

@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import type { MiotsuApiTransport } from '../credentials/miotsu-api-client'
 import type { MiotsuCredentialStore } from '../credentials/miotsu-credential-store'
 import { toMiotsuConnectionStatus } from '../credentials/miotsu-connection-records'
+import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
 import { openMiotsuIssueAccess } from '../issues/miotsu-issue-access'
 import type { MiotsuReaderAccess } from '../issues/miotsu-issue-reference'
 import {
@@ -22,6 +24,8 @@ export type MiotsuObjectiveRuntime = Readonly<{
   store: MiotsuCredentialStore
   db: OrchestrationDb
   apiTransport?: MiotsuApiTransport
+  /** One process's execution-owner identity; a second handle must not share a lease with it. */
+  ownerId: string
   createExecutionRef: () => string
   createKey: () => string
 }>
@@ -88,13 +92,58 @@ export function latestAssociation(
   return db.getLatestMiotsuObjectiveRun(connection.installationId, objectiveId)
 }
 
+/**
+ * Resolves the Run a work report names. A caller may not write through the latest association:
+ * the Run id is the work identity and must exist for this objective and connection.
+ */
+export function associationForRun(
+  runtime: MiotsuObjectiveRuntime,
+  connection: MiotsuStoredConnection,
+  objectiveId: string,
+  runId: string
+): MiotsuObjectiveRunAssociation | null {
+  const association = runtime.db.getMiotsuObjectiveRunByRunId(runId)
+  if (association === null || association.objectiveId !== objectiveId) {
+    return null
+  }
+  if (
+    association.installationId !== connection.installationId ||
+    association.apiOrigin !== connection.apiOrigin ||
+    association.account !== connection.account
+  ) {
+    return null
+  }
+  return association
+}
+
+/** A local digest of the credential, used only to detect a switched token. */
+export function credentialFingerprint(access: { token: string }): string {
+  return createHash('sha256').update(access.token).digest('hex')
+}
+
+export function connectionMatches(
+  association: MiotsuObjectiveRunAssociation,
+  connection: MiotsuStoredConnection,
+  access: { token: string }
+): boolean {
+  return (
+    association.installationId === connection.installationId &&
+    association.apiOrigin === connection.apiOrigin &&
+    association.account === connection.account &&
+    association.credentialFingerprint === credentialFingerprint(access)
+  )
+}
+
 export function markFailure(
   runtime: MiotsuObjectiveRuntime,
   association: MiotsuObjectiveRunAssociation,
   failure: MiotsuCredentialError
 ): { ok: false; error: MiotsuCredentialError } {
   const connectionState =
-    failure.code === 'reauth_required' || failure.code === 'insufficient_scope'
+    failure.code === 'reauth_required' ||
+    failure.code === 'insufficient_scope' ||
+    failure.code === 'credential_missing' ||
+    failure.code === 'credential_unreadable'
       ? 'reauth_required'
       : failure.code === 'transport' ||
           failure.code === 'server_error' ||
@@ -103,8 +152,30 @@ export function markFailure(
         : association.connectionState
   runtime.db.updateMiotsuObjectiveRun(association, {
     connectionState,
-    lastError: failure.message
+    lastError: redactMiotsuSecretText(failure.message)
   })
+  return { ok: false, error: failure }
+}
+
+/** A credential can disappear before any connection is opened; still record the loss locally. */
+export function markOpenFailure(
+  runtime: MiotsuObjectiveRuntime,
+  args: MiotsuObjectiveSelection & { objective: string },
+  failure: MiotsuCredentialError
+): { ok: false; error: MiotsuCredentialError } {
+  const association =
+    args.installationId === undefined
+      ? (runtime.db
+          .listActiveMiotsuObjectiveRuns()
+          .find(
+            (row) =>
+              row.objectiveId === args.objective &&
+              (args.account === undefined || row.account === args.account)
+          ) ?? null)
+      : latestAssociation(runtime.db, { installationId: args.installationId }, args.objective)
+  if (association !== null) {
+    markFailure(runtime, association, failure)
+  }
   return { ok: false, error: failure }
 }
 
@@ -133,8 +204,9 @@ export function markStopped(
     objectiveVersion: objective.version,
     objectiveStatus: objective.status,
     claimState: claim?.state ?? association.claimState,
+    claimVersion: claim?.version ?? association.claimVersion,
     connectionState: 'retired',
-    lastError: `${code}: ${message}`
+    lastError: redactMiotsuSecretText(`${code}: ${message}`)
   })
 }
 

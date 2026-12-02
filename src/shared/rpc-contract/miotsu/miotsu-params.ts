@@ -189,6 +189,10 @@ const objectiveField = () => ({
   objective: requiredString('A Miotsu objective id is required')
 })
 
+const runField = () => ({
+  runId: requiredString('The originating Kairo Run id is required')
+})
+
 const executionTargetField = () => ({
   executionTarget: z.enum(['interactive', 'ci']).optional()
 })
@@ -203,6 +207,8 @@ export const MiotsuObjectiveList = lazyZodSchema(() =>
       includeClosed: OptionalBoolean,
       limit: OptionalPositiveInteger,
       cursor: OptionalString,
+      maxPages: OptionalPositiveInteger,
+      maxItems: OptionalPositiveInteger,
       ...selectionFields
     })
     .optional()
@@ -216,18 +222,20 @@ export const MiotsuObjectiveClaim = lazyZodSchema(() =>
   z.object({
     ...objectiveField(),
     branch: requiredString('A work branch is required'),
+    repository: OptionalString,
     ...executionTargetField(),
     ...selectionFields
   })
 )
 
 export const MiotsuObjectiveStart = lazyZodSchema(() =>
-  z.object({ ...objectiveField(), ...selectionFields })
+  z.object({ ...objectiveField(), runId: OptionalString, ...selectionFields })
 )
 
 export const MiotsuObjectiveStatus = lazyZodSchema(() =>
   z.object({
     ...objectiveField(),
+    ...runField(),
     state: z.enum(['executing', 'blocked', 'waiting', 'failed']),
     message: OptionalPlainString,
     ...selectionFields
@@ -237,6 +245,7 @@ export const MiotsuObjectiveStatus = lazyZodSchema(() =>
 export const MiotsuObjectiveComplete = lazyZodSchema(() =>
   z.object({
     ...objectiveField(),
+    ...runField(),
     receiptIds: z.array(z.string().min(16).max(200)).max(100).optional(),
     ...selectionFields
   })
@@ -245,7 +254,9 @@ export const MiotsuObjectiveComplete = lazyZodSchema(() =>
 export const MiotsuObjectiveEvidence = lazyZodSchema(() =>
   z.object({
     ...objectiveField(),
-    result: z.unknown(),
+    ...runField(),
+    issueId: z.number().int().nonnegative(),
+    taskId: OptionalString,
     ...selectionFields
   })
 )
@@ -253,11 +264,30 @@ export const MiotsuObjectiveEvidence = lazyZodSchema(() =>
 export const MiotsuObjectiveCancelClaim = lazyZodSchema(() =>
   z.object({
     ...objectiveField(),
+    ...runField(),
     reason: requiredString('A cancellation reason is required'),
     ...selectionFields
   })
 )
 
+export const MiotsuObjectiveRelease = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    ...runField(),
+    reason: requiredString('A release reason is required'),
+    ...selectionFields
+  })
+)
+
+export const MiotsuObjectiveFail = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    ...runField(),
+    reason: requiredString('A failure reason is required'),
+    ...selectionFields
+  })
+)
+
 export const MiotsuObjectiveSync = lazyZodSchema(() =>
-  z.object({ ...objectiveField(), ...selectionFields })
+  z.object({ ...objectiveField(), runId: OptionalString, ...selectionFields })
 )

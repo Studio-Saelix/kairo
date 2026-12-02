@@ -28,6 +28,7 @@ export const MIOTSU_CREDENTIAL_ERROR_CODES = [
   'revocation_failed',
   'storage_failed',
   'execution_unavailable',
+  'unsupported_capability',
   'objective_refused',
   'objective_state'
 ] as const

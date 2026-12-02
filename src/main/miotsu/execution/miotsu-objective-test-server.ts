@@ -17,13 +17,15 @@ export class FakeObjectiveServer {
   objective: MiotsuObjectiveRecord
   readonly receipts = new Map<string, Record<string, unknown>>()
   failNetwork = false
+  failPostNetwork = false
+  beforeClaim: (() => void) | null = null
   private readonly idempotent = new Map<string, StoredResponse>()
 
   constructor(objective?: MiotsuObjectiveRecord) {
     this.objective = structuredClone(objective ?? objectiveFixture())
     this.transport = {
       request: async (url: string, init: RequestInit): Promise<Response> => {
-        if (this.failNetwork) {
+        if (this.failNetwork || (this.failPostNetwork && init.method === 'POST')) {
           throw new Error('network down')
         }
         return this.handle(url, init)
@@ -54,6 +56,8 @@ export class FakeObjectiveServer {
       return this.json(200, this.objective)
     }
     if (route === `/objectives/${this.objective.objectiveId}/claims` && method === 'POST') {
+      this.beforeClaim?.()
+      this.beforeClaim = null
       if (key !== undefined) {
         const stored = this.idempotent.get(key)
         if (stored !== undefined) {
@@ -112,7 +116,7 @@ export class FakeObjectiveServer {
       return this.json(response.status, response.body)
     }
     const claimRoute = new RegExp(
-      `^/objectives/${this.objective.objectiveId}/claims/([^/]+)/(start|status|evidence|complete|cancel)$`
+      `^/objectives/${this.objective.objectiveId}/claims/([^/]+)/(start|status|evidence|complete|cancel|release|fail)$`
     ).exec(route)
     if (claimRoute !== null && method === 'POST') {
       const claimId = decodeURIComponent(claimRoute[1])
@@ -158,7 +162,7 @@ export class FakeObjectiveServer {
         }
         return this.json(200, this.objective)
       }
-      if (claim.state !== 'started') {
+      if (claim.state !== 'started' && operation !== 'release') {
         return this.rejection(409, 'inactive_claim')
       }
       if (operation === 'status') {
@@ -218,6 +222,34 @@ export class FakeObjectiveServer {
           ...this.objective,
           status: 'completed',
           version: this.objective.version + 1
+        }
+        return this.json(200, this.objective)
+      }
+      if (operation === 'release') {
+        if (claim.state !== 'claimed' && claim.state !== 'released') {
+          return this.rejection(409, 'inactive_claim')
+        }
+        if (claim.state === 'claimed') {
+          this.replaceClaim({ ...claim, state: 'released', active: false })
+          this.objective = {
+            ...this.objective,
+            status: 'available',
+            version: this.objective.version + 1
+          }
+        }
+        return this.json(200, this.objective)
+      }
+      if (operation === 'fail') {
+        if (claim.state !== 'started' && claim.state !== 'failed') {
+          return this.rejection(409, 'inactive_claim')
+        }
+        if (claim.state === 'started') {
+          this.replaceClaim({ ...claim, state: 'failed', active: false })
+          this.objective = {
+            ...this.objective,
+            status: 'failed',
+            version: this.objective.version + 1
+          }
         }
         return this.json(200, this.objective)
       }

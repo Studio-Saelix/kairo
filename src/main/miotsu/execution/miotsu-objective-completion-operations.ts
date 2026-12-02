@@ -8,11 +8,14 @@ import type {
 import { readMiotsuObjectiveApi } from './miotsu-objective-api'
 import { completeMiotsuObjectiveApi } from './miotsu-objective-write-api'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
+import { revokeForCredentialChange } from './miotsu-objective-intake-operations'
 import {
+  associationForRun,
+  connectionMatches,
   error,
-  latestAssociation,
   markFailure,
   markFailureByIdentity,
+  markOpenFailure,
   markStopped,
   openMiotsuObjective,
   reconRejection,
@@ -21,22 +24,40 @@ import {
 
 export async function completeObjective(
   runtime: MiotsuObjectiveRuntime,
-  args: MiotsuObjectiveSelection & { objective: string; receiptIds?: readonly string[] }
+  args: MiotsuObjectiveSelection & {
+    objective: string
+    runId: string
+    receiptIds?: readonly string[]
+  }
 ): Promise<MiotsuObjectiveCompleteResult> {
   const opened = await openMiotsuObjective(runtime, args, 'complete')
   if (!opened.ok) {
-    return opened
+    return markOpenFailure(runtime, args, opened.error)
   }
   const read = await readMiotsuObjectiveApi(opened.access, args.objective)
   if (!read.ok) {
     return markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
   }
-  const association = latestAssociation(runtime.db, opened.connection, args.objective)
+  const association = associationForRun(runtime, opened.connection, args.objective, args.runId)
   if (association === null) {
-    return error('objective_state', 'No Kairo Run is associated with that objective.')
+    return error(
+      'objective_state',
+      'That Run does not own this objective; completion must name its originating Run.',
+      'run_mismatch'
+    )
+  }
+  if (!connectionMatches(association, opened.connection, opened.access)) {
+    return revokeForCredentialChange(runtime, association)
   }
   const reconciled = reconcileMiotsuObjective(association, read.objective)
   if (!reconciled.ok) {
+    const retry =
+      read.objective.status === 'completed'
+        ? exactCompletionRetry(runtime, association, args.receiptIds)
+        : null
+    if (retry !== null) {
+      return { ok: true, association, objective: read.objective, receiptIds: retry }
+    }
     markStopped(
       runtime,
       association,
@@ -53,11 +74,12 @@ export async function completeObjective(
   if (!selected.ok) {
     return error('objective_state', selected.message, selected.code)
   }
+  const key = completionKey(association, selected.receiptIds)
   const completed = await completeMiotsuObjectiveApi(opened.access, {
     objectiveId: association.objectiveId,
     claimId: reconciled.claim.claimId,
     ifMatchVersion: read.etagVersion,
-    idempotencyKey: completionKey(association, selected.receiptIds),
+    idempotencyKey: key,
     revision: association.revision,
     graphVersion: association.graphVersion,
     executionRef: association.executionRef,
@@ -72,15 +94,43 @@ export async function completeObjective(
     objectiveVersion: completed.etagVersion ?? completed.objective.version,
     objectiveStatus: completed.objective.status,
     claimState: claim?.state ?? 'completed',
+    claimVersion: claim?.version ?? association.claimVersion,
+    lastCompletionKey: key,
+    lastCompletionReceipts: JSON.stringify(selected.receiptIds),
     connectionState: 'retired',
     lastSuccessfulSyncAt: new Date().toISOString(),
     lastError: null
   })
+  runtime.db.releaseMiotsuObjectiveLease({ ...association, ownerId: runtime.ownerId })
   return {
     ok: true,
     association: updated ?? association,
     objective: completed.objective,
     receiptIds: selected.receiptIds
+  }
+}
+
+function exactCompletionRetry(
+  runtime: MiotsuObjectiveRuntime,
+  association: MiotsuObjectiveRunAssociation,
+  requested: readonly string[] | undefined
+): string[] | null {
+  if (association.lastCompletionReceipts === null) {
+    return null
+  }
+  const known = runtime.db.listMiotsuObjectiveReceipts(association)
+  if (
+    requested !== undefined &&
+    requested.some((id) => !known.some((row) => row.receipt_id === id))
+  ) {
+    return null
+  }
+  try {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Kairo stored this JSON from its own completion request.
+    const stored = JSON.parse(association.lastCompletionReceipts) as string[]
+    return requested === undefined || sameSet(stored, requested) ? stored : null
+  } catch {
+    return null
   }
 }
 
@@ -91,23 +141,23 @@ function selectCompletionReceipts(
   requested: readonly string[] | undefined
 ): { ok: true; receiptIds: string[] } | { ok: false; code: string; message: string } {
   const receipts = runtime.db.listMiotsuObjectiveReceipts(association)
-  const accepted = new Set(requested ?? [])
+  const accepted = requested === undefined ? null : new Set(requested)
   const ids: string[] = []
   for (const required of objective.requiredWork) {
-    const candidates = receipts.filter(
-      (row) =>
-        row.issue_id === required.issueId &&
-        row.issue_kind === required.issueKind &&
-        (requested === undefined || accepted.has(row.receipt_id))
+    const allForIssue = receipts.filter(
+      (row) => row.issue_id === required.issueId && row.issue_kind === required.issueKind
     )
-    if (candidates.some((row) => row.outcome === 'failed')) {
+    // A failed required receipt blocks completion even when the caller omitted it. REQ-244.
+    if (allForIssue.some((row) => row.outcome === 'failed')) {
       return {
         ok: false,
         code: 'evidence_required',
         message: `Issue ${required.issueId} has an accepted failed receipt; report failed instead.`
       }
     }
-    const completed = candidates.find((row) => row.outcome === 'completed')
+    const completed = allForIssue.find(
+      (row) => row.outcome === 'completed' && (accepted === null || accepted.has(row.receipt_id))
+    )
     if (completed === undefined) {
       return {
         ok: false,
@@ -125,6 +175,12 @@ function selectCompletionReceipts(
     }
   }
   return { ok: true, receiptIds: [...new Set(ids)].sort() }
+}
+
+function sameSet(left: readonly string[], right: readonly string[]): boolean {
+  const a = [...new Set(left)].sort()
+  const b = [...new Set(right)].sort()
+  return a.length === b.length && a.every((value, index) => value === b[index])
 }
 
 function completionKey(

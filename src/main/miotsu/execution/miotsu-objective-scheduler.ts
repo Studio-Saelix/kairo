@@ -11,23 +11,22 @@ type Timer = ReturnType<typeof setInterval>
  * every tick re-reads the objective and stops when the revision, cancel or claim moved.
  */
 export class MiotsuObjectiveStatusScheduler {
-  private readonly service: MiotsuObjectiveService
   private timer: Timer | null = null
   private running = false
 
   constructor(
-    service: MiotsuObjectiveService,
+    private readonly db: OrchestrationDb,
     private readonly intervalMs = DEFAULT_RENEWAL_MS
-  ) {
-    this.service = service
-  }
+  ) {}
 
   start(): void {
     if (this.timer !== null) {
       return
     }
     this.timer = setInterval(() => {
-      void this.tick()
+      void this.tick().catch(() => {
+        // A failed tick is retried on the next interval; one association never stops the timer.
+      })
     }, this.intervalMs)
     this.timer.unref?.()
   }
@@ -45,7 +44,8 @@ export class MiotsuObjectiveStatusScheduler {
     }
     this.running = true
     try {
-      await this.service.renewActiveStatuses()
+      // Construct the credential-backed service only on the first tick, never at startup.
+      await getMiotsuObjectiveService(this.db).renewActiveStatuses()
     } finally {
       this.running = false
     }
@@ -53,18 +53,24 @@ export class MiotsuObjectiveStatusScheduler {
 }
 
 let service: MiotsuObjectiveService | null = null
+let serviceDb: OrchestrationDb | null = null
 let scheduler: MiotsuObjectiveStatusScheduler | null = null
 
 export function getMiotsuObjectiveService(db: OrchestrationDb): MiotsuObjectiveService {
-  service ??= new MiotsuObjectiveService({
-    store: getMiotsuCredentialStore(),
-    db
-  })
+  if (service === null || serviceDb !== db) {
+    scheduler?.stop()
+    scheduler = null
+    service = new MiotsuObjectiveService({
+      store: getMiotsuCredentialStore(),
+      db
+    })
+    serviceDb = db
+  }
   return service
 }
 
 export function startMiotsuObjectiveStatusScheduler(db: OrchestrationDb): void {
-  scheduler ??= new MiotsuObjectiveStatusScheduler(getMiotsuObjectiveService(db))
+  scheduler ??= new MiotsuObjectiveStatusScheduler(db)
   scheduler.start()
 }
 
@@ -77,4 +83,5 @@ export function _resetMiotsuObjectiveServiceForTests(): void {
   scheduler?.stop()
   scheduler = null
   service = null
+  serviceDb = null
 }

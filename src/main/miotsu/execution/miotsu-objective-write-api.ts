@@ -82,6 +82,36 @@ export async function cancelMiotsuObjectiveClaimApi(
   return writeObjective(access, input, 'cancel', { body: { reason: input.reason } })
 }
 
+export async function releaseMiotsuObjectiveClaimApi(
+  access: MiotsuReaderAccess,
+  input: Readonly<{
+    objectiveId: string
+    claimId: string
+    ifMatchVersion: number
+    revision: number
+    graphVersion: string
+    executionRef: string
+    reason: string
+  }>
+): Promise<MiotsuObjectiveWriteApiResult> {
+  return writeObjective(access, input, 'release', { body: { reason: input.reason } })
+}
+
+export async function failMiotsuObjectiveClaimApi(
+  access: MiotsuReaderAccess,
+  input: Readonly<{
+    objectiveId: string
+    claimId: string
+    ifMatchVersion: number
+    revision: number
+    graphVersion: string
+    executionRef: string
+    reason: string
+  }>
+): Promise<MiotsuObjectiveWriteApiResult> {
+  return writeObjective(access, input, 'fail', { body: { reason: input.reason } })
+}
+
 export async function reportMiotsuObjectiveEvidenceApi(
   access: MiotsuReaderAccess,
   input: Readonly<{
@@ -104,12 +134,39 @@ export async function reportMiotsuObjectiveEvidenceApi(
   if (!response.ok) {
     return response
   }
+  const accepted = parseMiotsuEvidenceResponse(response.json, input.receipt.receiptId)
+  if (!accepted) {
+    return invalidResponse('evidence')
+  }
   return {
     ok: true,
     receipt: input.receipt,
-    etagVersion: response.etagVersion,
+    etagVersion: accepted.objectiveVersion ?? response.etagVersion,
     replayed: response.replayed
   }
+}
+
+function parseMiotsuEvidenceResponse(
+  value: unknown,
+  receiptId: string
+): { objectiveVersion: number | null } | null {
+  if (!isRecord(value)) {
+    return null
+  }
+  const receipt = value.receipt
+  if (!isRecord(receipt) || receipt.receiptId !== receiptId) {
+    return null
+  }
+  const objectiveVersion = value.objectiveVersion
+  if (
+    objectiveVersion !== undefined &&
+    (typeof objectiveVersion !== 'number' ||
+      !Number.isSafeInteger(objectiveVersion) ||
+      objectiveVersion < 1)
+  ) {
+    return null
+  }
+  return { objectiveVersion: typeof objectiveVersion === 'number' ? objectiveVersion : null }
 }
 
 async function writeObjective(
@@ -122,7 +179,7 @@ async function writeObjective(
     graphVersion: string
     executionRef: string
   }>,
-  operation: 'start' | 'status' | 'complete' | 'cancel',
+  operation: 'start' | 'status' | 'complete' | 'cancel' | 'release' | 'fail',
   extra: Readonly<{ idempotencyKey?: string; body?: Record<string, unknown> }>
 ): Promise<MiotsuObjectiveWriteApiResult> {
   const headers: Record<string, string> = {
@@ -159,6 +216,10 @@ async function writeObjective(
     etagVersion: response.etagVersion,
     replayed: response.replayed
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function invalidResponse(operation: string): { ok: false; error: MiotsuCredentialError } {

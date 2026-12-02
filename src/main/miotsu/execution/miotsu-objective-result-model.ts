@@ -30,8 +30,10 @@ export function parseMiotsuObjectiveRunResult(value: unknown): MiotsuObjectiveRu
   const tests = readResultTests(value.tests)
   const review = readResultReview(value.review)
   const prRefs = readPrRefs(value.prRefs)
-  const ciRefs = optionalStringArray(value.ciRefs, 2000, 0)
+  const ciRefs = readOptionalHttpsUrls(value.ciRefs)
   const limitations = optionalStringArray(value.limitations, 2000, 0)
+  const changedFiles = optionalStringArray(value.changedFiles, 500, 0)
+  const checks = readResultChecks(value.checks)
   const implementationSha = optionalSha(value.implementationSha)
   const mergeSha = optionalSha(value.mergeSha)
   const mergeDisposition = optionalMergeDisposition(value.mergeDisposition)
@@ -47,9 +49,11 @@ export function parseMiotsuObjectiveRunResult(value: unknown): MiotsuObjectiveRu
     criteria === null ||
     tests === null ||
     review === null ||
-    prRefs === null ||
-    ciRefs === null ||
-    limitations === null ||
+    prRefs === undefined ||
+    ciRefs === undefined ||
+    limitations === undefined ||
+    changedFiles === undefined ||
+    checks === undefined ||
     implementationSha === undefined ||
     mergeSha === undefined ||
     mergeDisposition === undefined ||
@@ -71,6 +75,8 @@ export function parseMiotsuObjectiveRunResult(value: unknown): MiotsuObjectiveRu
     ...(prRefs === null ? {} : { prRefs }),
     ...(ciRefs === null ? {} : { ciRefs }),
     ...(limitations === null ? {} : { limitations }),
+    ...(changedFiles === null ? {} : { changedFiles }),
+    ...(checks === null ? {} : { checks }),
     ...(implementationSha === null ? {} : { implementationSha }),
     ...(mergeSha === null ? {} : { mergeSha }),
     ...(mergeDisposition === null ? {} : { mergeDisposition }),
@@ -137,7 +143,7 @@ function readResultReview(value: unknown): MiotsuObjectiveRunResult['review'] | 
     new Set(['approved', 'changes_requested', 'none'])
   )
   const ref = optionalBoundedText(value.ref, 2000)
-  if (outcome === null || ref === undefined) {
+  if (outcome === null || ref === undefined || (ref !== null && !isHttpsUrl(ref))) {
     return null
   }
   return {
@@ -146,26 +152,76 @@ function readResultReview(value: unknown): MiotsuObjectiveRunResult['review'] | 
   }
 }
 
-function readPrRefs(value: unknown): readonly Readonly<{ url: string; number?: number }>[] | null {
+function readPrRefs(
+  value: unknown
+): readonly Readonly<{ url: string; number?: number; headSha?: string }>[] | null | undefined {
   if (value === undefined || value === null) {
     return null
   }
   if (!Array.isArray(value)) {
-    return null
+    return undefined
   }
-  const refs: { url: string; number?: number }[] = []
+  const refs: { url: string; number?: number; headSha?: string }[] = []
   for (const item of value) {
     if (!isRecord(item)) {
-      return null
+      return undefined
     }
     const url = boundedText(item.url, 2000)
     const number = item.number === undefined ? null : positiveInteger(item.number)
-    if (url === null || number === undefined) {
-      return null
+    const headSha = optionalSha(item.headSha)
+    if (url === null || !isHttpsUrl(url) || number === undefined || headSha === undefined) {
+      return undefined
     }
-    refs.push({ url, ...(number === null ? {} : { number }) })
+    refs.push({
+      url,
+      ...(number === null ? {} : { number }),
+      ...(headSha === null ? {} : { headSha })
+    })
   }
   return refs
+}
+
+function readResultChecks(value: unknown): MiotsuObjectiveRunResult['checks'] | null | undefined {
+  if (value === undefined || value === null) {
+    return null
+  }
+  if (!Array.isArray(value)) {
+    return undefined
+  }
+  const checks: {
+    name: string
+    status: 'passed' | 'failed' | 'skipped'
+    headSha?: string
+    url?: string
+  }[] = []
+  for (const item of value) {
+    if (!isRecord(item)) {
+      return undefined
+    }
+    const name = boundedText(item.name, 500)
+    const status = textIn<'passed' | 'failed' | 'skipped'>(
+      item.status,
+      new Set(['passed', 'failed', 'skipped'])
+    )
+    const headSha = optionalSha(item.headSha)
+    const url = optionalBoundedText(item.url, 2000)
+    if (
+      name === null ||
+      status === null ||
+      headSha === undefined ||
+      url === undefined ||
+      (url !== null && !isHttpsUrl(url))
+    ) {
+      return undefined
+    }
+    checks.push({
+      name,
+      status,
+      ...(headSha === null ? {} : { headSha }),
+      ...(url === null ? {} : { url })
+    })
+  }
+  return checks
 }
 
 function optionalSha(value: unknown): string | null | undefined {
@@ -173,6 +229,33 @@ function optionalSha(value: unknown): string | null | undefined {
     return null
   }
   return typeof value === 'string' && /^[0-9a-f]{7,64}$/.test(value) ? value : undefined
+}
+
+function readOptionalHttpsUrls(value: unknown): string[] | null | undefined {
+  if (value === undefined || value === null) {
+    return null
+  }
+  if (!Array.isArray(value)) {
+    return undefined
+  }
+  const urls: string[] = []
+  for (const entry of value) {
+    const url = boundedText(entry, 2000)
+    if (url === null || !isHttpsUrl(url)) {
+      return undefined
+    }
+    urls.push(url)
+  }
+  return urls
+}
+
+function isHttpsUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.username === '' && url.password === ''
+  } catch {
+    return false
+  }
 }
 
 function optionalMergeDisposition(
