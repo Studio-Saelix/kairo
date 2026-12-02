@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type {
   MiotsuObjectiveObservedEvidence,
@@ -7,7 +6,7 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { execFileCaptureToTermination } from '../../git/command-runner/process-capture/exec-file-capture'
+import { runProcess } from '@orca/process-host'
 
 const CHECK_TIMEOUT_MS = 15 * 60 * 1000
 const OUTPUT_LIMIT = 8_000
@@ -70,13 +69,11 @@ export async function readPullRequestChecks(
   }
   const rows: unknown[] = []
   for (const page of pages) {
-    if (
-      typeof page === 'object' &&
-      page !== null &&
-      Array.isArray((page as { check_runs?: unknown }).check_runs)
-    ) {
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: check_runs was just narrowed to an array.
-      rows.push(...(page as { check_runs: unknown[] }).check_runs)
+    if (typeof page === 'object' && page !== null && 'check_runs' in page) {
+      const runs = page.check_runs
+      if (Array.isArray(runs)) {
+        rows.push(...runs)
+      }
     }
   }
   return rows.flatMap((row) => {
@@ -152,23 +149,23 @@ export async function runRepositoryChecks(
   const results: MiotsuObjectiveObservedTest[] = []
   for (const command of commands) {
     try {
-      const { stdout, stderr } = await execFileCaptureToTermination(
-        command.command,
-        [...command.args],
+      const result = await runProcess(
         {
+          program: command.command,
+          args: [...command.args],
           cwd: repoPath,
-          timeout: CHECK_TIMEOUT_MS,
-          maxBuffer: 4 * 1024 * 1024,
-          env: { ...process.env, CI: process.env.CI ?? '1' },
-          encoding: 'utf-8'
-        }
+          timeoutMs: CHECK_TIMEOUT_MS,
+          maxOutputBytes: 4 * 1024 * 1024,
+          env: { ...process.env, CI: process.env.CI ?? '1' }
+        },
+        'tail'
       )
       results.push({
         command: command.name,
-        status: 'passed',
-        exitCode: 0,
+        status: result.code === 0 && !result.timedOut ? 'passed' : 'failed',
+        ...(result.code === null ? {} : { exitCode: result.code }),
         headSha,
-        output: bounded(`${String(stdout)}${String(stderr)}`)
+        output: bounded(`${result.stdout}${result.stderr}`)
       })
     } catch (error) {
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a comparable exec error carries these optional fields.
@@ -186,7 +183,7 @@ export async function runRepositoryChecks(
 }
 
 async function repositoryCommands(repoPath: string): Promise<RepositoryCommand[]> {
-  if (!existsSync(join(repoPath, 'package.json'))) {
+  if (!(await fileExists(join(repoPath, 'package.json')))) {
     return []
   }
   let scripts: Record<string, string> = {}
@@ -202,9 +199,9 @@ async function repositoryCommands(repoPath: string): Promise<RepositoryCommand[]
   const selected = ['test', 'check:changed', 'check', 'lint', 'typecheck'].filter(
     (name, index, all) => scripts[name] !== undefined && all.indexOf(name) === index
   )
-  const packageManager = existsSync(join(repoPath, 'pnpm-lock.yaml'))
+  const packageManager = (await fileExists(join(repoPath, 'pnpm-lock.yaml')))
     ? 'pnpm'
-    : existsSync(join(repoPath, 'yarn.lock'))
+    : (await fileExists(join(repoPath, 'yarn.lock')))
       ? 'yarn'
       : 'npm'
   return selected.map((name) => ({
@@ -216,4 +213,13 @@ async function repositoryCommands(repoPath: string): Promise<RepositoryCommand[]
 
 function bounded(value: string): string {
   return value.length <= OUTPUT_LIMIT ? value : `${value.slice(0, OUTPUT_LIMIT)}…`
+}
+
+async function fileExists(path: string): Promise<boolean> {
+  try {
+    await access(path)
+    return true
+  } catch {
+    return false
+  }
 }

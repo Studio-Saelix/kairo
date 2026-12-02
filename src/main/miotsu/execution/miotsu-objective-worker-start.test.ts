@@ -1,3 +1,8 @@
+import { execFile } from 'node:child_process'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createOrchestrationRpcHarness } from '../../runtime/rpc/methods/orchestration/rpc-test-harness'
 import { createObjectiveTestContext } from './miotsu-objective-test-fixture'
@@ -11,6 +16,7 @@ import {
 } from './miotsu-objective-executor-test-data'
 import type { MiotsuObjectiveTaskDispatch } from '../../../shared/miotsu/miotsu-objective-types'
 
+const execFileAsync = promisify(execFile)
 const harness = createOrchestrationRpcHarness()
 let cleanup: (() => Promise<void>) | null = null
 
@@ -25,7 +31,6 @@ describe('Miotsu objective worker-start adapter', () => {
   it('launches a Task through the real worker-start placement and records its Dispatch', async () => {
     const { runtime } = harness.setup(false)
     const context = await createObjectiveTestContext({ objective: objective() })
-    cleanup = context.cleanup
     runtime.setOrchestrationDb(context.db)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture supplies the store fields readiness reads.
     ;(runtime as unknown as { store: unknown }).store = {
@@ -53,12 +58,27 @@ describe('Miotsu objective worker-start adapter', () => {
     const binding = bindings(context, started.association.runId).find(
       (entry) => entry.issueId === 101
     )!
+    const repoDirectory = await mkdtemp(join(tmpdir(), 'kairo-objective-worker-'))
+    const git = (...args: string[]) => execFileAsync('git', args, { cwd: repoDirectory })
+    await git('init', '-b', 'main')
+    await git('config', 'user.email', 'test@example.test')
+    await git('config', 'user.name', 'Test')
+    await writeFile(join(repoDirectory, 'README.md'), 'objective worker')
+    await git('add', 'README.md')
+    await git('commit', '-m', 'initial')
+    await git('remote', 'add', 'origin', 'https://github.com/acme/miotsu.git')
+    await git('checkout', '-b', BRANCH)
+    const baseCleanup = context.cleanup
+    cleanup = async () => {
+      await baseCleanup()
+      await rm(repoDirectory, { recursive: true, force: true })
+    }
     vi.spyOn(runtime, 'listWorkspaceReferences').mockResolvedValue(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the adapter reads only the worktree placement fields.
       {
         worktree: {
           id: 'repo::objective',
-          path: '/tmp/objective',
+          path: repoDirectory,
           branch: BRANCH,
           repo: 'acme/miotsu'
         },

@@ -289,6 +289,15 @@ describe('Miotsu objective dispatch admission', () => {
     )
   })
 
+  it('refuses to place an objective Task on a remote store that cannot recheck its gate', async () => {
+    const { context, association } = await startedObjective()
+    const binding = bindings(context, association.runId)[0]!
+    const task = context.db.getTask(binding.taskId)!
+    expect(() => claimTaskForStart(context.db, task, { onServer: 'server-a' })).toThrow(
+      /remote server/i
+    )
+  })
+
   it('adopts the mapping another connection persisted instead of creating surplus Tasks', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     const second = new OrchestrationDb(join(context.directory, 'orchestration.db'))

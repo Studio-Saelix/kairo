@@ -49,11 +49,12 @@ export function claimActionKey(
     | undefined
   let used: string[] = []
   try {
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Kairo stored this JSON from its own action ids.
-    const parsed =
-      row?.used_action_keys === null || row?.used_action_keys === undefined
-        ? []
-        : (JSON.parse(row.used_action_keys) as unknown)
+    const raw = row?.used_action_keys
+    let parsed: unknown = []
+    if (raw !== null && raw !== undefined) {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Kairo stored this JSON from its own action ids.
+      parsed = JSON.parse(raw) as unknown
+    }
     used = Array.isArray(parsed)
       ? parsed.filter((value): value is string => typeof value === 'string')
       : []

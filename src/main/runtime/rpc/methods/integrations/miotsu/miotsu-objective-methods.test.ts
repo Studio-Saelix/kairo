@@ -36,6 +36,19 @@ function call(name: string, params: Record<string, unknown>) {
   return handler(params, context)
 }
 
+function handlerOf(
+  name: string
+): (
+  input: Record<string, unknown>,
+  ctx: unknown
+) => Promise<{ ok: boolean; error?: { detail?: string } }> {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the test names the method whose result it reads.
+  return method(name).handler as unknown as (
+    input: Record<string, unknown>,
+    ctx: unknown
+  ) => Promise<{ ok: boolean; error?: { detail?: string } }>
+}
+
 describe('Miotsu objective control ingress', () => {
   it('routes pause, resume, retry and cancel to the executor controls', async () => {
     await call('miotsu.objective.pause', {
@@ -89,15 +102,8 @@ describe('Miotsu objective control ingress', () => {
       ...context,
       caller: { kind: 'local-cli' as const }
     }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler shape is fixed by the method name.
-    const evidenceHandler = method('miotsu.objective.evidence').handler as unknown as (
-      input: Record<string, unknown>,
-      ctx: unknown
-    ) => Promise<{ ok: boolean; error?: { detail?: string } }>
-    const completeHandler = method('miotsu.objective.complete').handler as unknown as (
-      input: Record<string, unknown>,
-      ctx: unknown
-    ) => Promise<{ ok: boolean; error?: { detail?: string } }>
+    const evidenceHandler = handlerOf('miotsu.objective.evidence')
+    const completeHandler = handlerOf('miotsu.objective.complete')
     const evidence = await evidenceHandler(
       { objective: 'obj-1', runId: 'run-1', issueId: 42 },
       worker

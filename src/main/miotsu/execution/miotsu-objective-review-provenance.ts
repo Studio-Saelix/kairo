@@ -164,9 +164,10 @@ function citedVerdict(text: string): MiotsuObjectiveReviewReport['verdict'] | nu
     return null
   }
   const value = match[1].toLowerCase().replace(/[ _]/g, '_')
-  return value === 'changes_requested'
-    ? 'changes_requested'
-    : (value as MiotsuObjectiveReviewReport['verdict'])
+  if (value === 'approved-with-findings-resolved') {
+    return 'approved-with-findings-resolved'
+  }
+  return value === 'approve' ? 'approve' : 'changes_requested'
 }
 
 function parseFindings(value: unknown): MiotsuObjectiveEvidenceFinding[] {
