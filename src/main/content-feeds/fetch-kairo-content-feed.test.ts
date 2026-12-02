@@ -8,14 +8,18 @@ import {
 
 function mockFetch(
   body: string,
-  init?: ResponseInit & { contentLength?: number }
+  init?: ResponseInit & { contentLength?: number; responseUrl?: string }
 ): ContentFeedFetch {
   return vi.fn(async () => {
     const headers = new Headers(init?.headers)
     if (init?.contentLength !== undefined) {
       headers.set('content-length', String(init.contentLength))
     }
-    return new Response(body, { ...init, headers })
+    const response = new Response(body, { ...init, headers })
+    if (init?.responseUrl) {
+      Object.defineProperty(response, 'url', { value: init.responseUrl })
+    }
+    return response
   })
 }
 
@@ -45,6 +49,14 @@ describe('Kairo content feed fetch', () => {
     const streamed = mockFetch('x'.repeat(64))
     await expect(
       fetchKairoContentFeedJson(KAIRO_CHANGELOG_FEED_URL, { fetchImpl: streamed, maxBytes: 32 })
+    ).resolves.toBeNull()
+  })
+
+  it('refuses a redirect that leaves the Kairo repository', async () => {
+    await expect(
+      fetchKairoContentFeedJson(KAIRO_CHANGELOG_FEED_URL, {
+        fetchImpl: mockFetch('[]', { responseUrl: 'https://orca.dev/whats-new/changelog.json' })
+      })
     ).resolves.toBeNull()
   })
 

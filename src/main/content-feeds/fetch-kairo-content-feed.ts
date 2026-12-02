@@ -29,6 +29,11 @@ export async function fetchKairoContentFeedText(
     await response.body?.cancel().catch(() => undefined)
     return null
   }
+  // A redirect must not carry a Kairo-owned request to another origin.
+  if (response.url && !isKairoContentFeedUrl(response.url)) {
+    await response.body?.cancel().catch(() => undefined)
+    return null
+  }
   const contentLength = Number(response.headers.get('content-length'))
   if (Number.isFinite(contentLength) && contentLength > maxBytes) {
     await response.body?.cancel().catch(() => undefined)
