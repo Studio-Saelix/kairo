@@ -24,7 +24,7 @@ describe('skill package download origins', () => {
     await expect(
       downloadSkillPackageGrant({
         url: 'https://attacker.test/package.tar.gz',
-        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        expiresAt: '2099-01-01T00:00:00.000Z',
         expectedArchiveSha256: 'a'.repeat(64),
         expectedCompressedBytes: 1,
         temporaryRoot: join(tmpdir(), 'kairo-skill-origin-test'),

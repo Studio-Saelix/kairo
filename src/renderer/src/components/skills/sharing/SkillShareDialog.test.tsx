@@ -39,7 +39,7 @@ const preview: SkillSharePreview = {
   compressedBytes: 10,
   scriptPaths: [],
   executablePaths: [],
-  expiresAt: new Date(Date.now() + 60_000).toISOString()
+  expiresAt: '2099-01-01T00:00:00.000Z'
 }
 
 it('copies the server share URL verbatim instead of rebuilding it from the share id', async () => {
