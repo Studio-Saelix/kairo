@@ -16,12 +16,16 @@ export function promoteIntent(
   objective: MiotsuObjectiveRecord,
   opened: MiotsuObjectiveOpened
 ): MiotsuObjectiveRunAssociation | null {
+  const fingerprint = credentialFingerprint(opened.access)
   const stored = runtime.db.getMiotsuObjectiveClaimIntent(intent)
   if (
     stored === null ||
     stored.state === 'abandoned' ||
     stored.executionRef !== intent.executionRef ||
-    stored.claimKey !== intent.claimKey
+    stored.claimKey !== intent.claimKey ||
+    // The intent belongs to the credential-derived consumer, not to whichever caller read it.
+    stored.credentialFingerprint !== fingerprint ||
+    intent.credentialFingerprint !== fingerprint
   ) {
     // A delayed response belongs to an intent that another attempt already replaced.
     return null
@@ -101,10 +105,11 @@ export function isAmbiguousClaimFailure(failure: { code: string }): boolean {
 export function abandonIntentForAmbiguity(
   runtime: MiotsuObjectiveRuntime,
   intent: MiotsuObjectiveClaimIntent,
-  failure: { code: string }
+  failure: { code: string },
+  credentialFingerprint: string
 ): void {
   if (!isAmbiguousClaimFailure(failure) && intent.state === 'pending') {
-    runtime.db.abandonMiotsuObjectiveClaimIntent(intent)
+    runtime.db.abandonMiotsuObjectiveClaimIntent(intent, credentialFingerprint)
   }
 }
 

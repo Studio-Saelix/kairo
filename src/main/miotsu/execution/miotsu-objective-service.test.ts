@@ -96,6 +96,8 @@ function seedTaskEvidence(
     state: 'verified',
     evidence: observedFromResult(result, binding.baseBranch)
   })
+  context.db.setMiotsuObjectiveIssueGate(association, result.issueId, 'passed')
+  context.db.setTaskCompletionGate(binding.taskId, 'passed')
   return binding.taskId
 }
 

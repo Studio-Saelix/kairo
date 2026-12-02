@@ -31,6 +31,7 @@ export function document(issues = ISSUES): MiotsuObjectiveDocument {
     schemaVersion: 1,
     graphVersion: 'binding-graph-1',
     previewedAt: '2026-12-02T08:00:00Z',
+    source: { projectKey: 'MKT', actorId: 'user-7' },
     nodes: issues.map((issueId) => ({
       issueId,
       identifier: `MKT-${issueId}`,

@@ -8,10 +8,11 @@ import type {
 import {
   boundedText,
   nonNegativeInteger,
-  optionalTimestamp,
   textIn,
+  timestamp,
   isRecord
 } from './miotsu-objective-model-values'
+import { depthExceedsLimit, readSource } from './miotsu-objective-document-graph'
 
 const NODE_READINESS: ReadonlySet<string> = new Set([
   'completed',
@@ -31,14 +32,13 @@ const NODE_STATE_TYPES: ReadonlySet<string> = new Set([
   'unknown'
 ])
 const CONTEXT_LINKS: ReadonlySet<string> = new Set(['relates', 'duplicates', 'child'])
-const MAX_NODES = 2000
-
 export function readObjectiveDocument(value: unknown): MiotsuObjectiveDocument | null {
   if (!isRecord(value) || value.schemaVersion !== 1) {
     return null
   }
   const graphVersion = boundedText(value.graphVersion, 200)
-  if (graphVersion === null) {
+  const source = readSource(value.source)
+  if (graphVersion === null || source === null) {
     return null
   }
   const nodes = readNodes(value.nodes)
@@ -52,7 +52,7 @@ export function readObjectiveDocument(value: unknown): MiotsuObjectiveDocument |
   const context = contextArray(value.context)
   const warnings = noticeArray(value.warnings)
   const errors = noticeArray(value.errors)
-  const previewedAt = optionalTimestamp(value.previewedAt)
+  const previewedAt = timestamp(value.previewedAt)
   if (
     nodes === null ||
     targets === null ||
@@ -65,14 +65,16 @@ export function readObjectiveDocument(value: unknown): MiotsuObjectiveDocument |
     context === null ||
     warnings === null ||
     errors === null ||
-    previewedAt === undefined
+    previewedAt === null ||
+    depthExceedsLimit(nodes)
   ) {
     return null
   }
   return {
     schemaVersion: 1,
     graphVersion,
-    ...(previewedAt === null ? {} : { previewedAt }),
+    previewedAt,
+    source,
     nodes,
     targets,
     layers,
@@ -91,17 +93,15 @@ function readNodes(value: unknown): MiotsuObjectiveNode[] | null {
   if (value === undefined) {
     return []
   }
-  if (!Array.isArray(value) || value.length > MAX_NODES) {
+  if (!Array.isArray(value)) {
     return null
   }
   const nodes: MiotsuObjectiveNode[] = []
-  const seen = new Set<number>()
   for (const item of value) {
     const node = readNode(item)
-    if (node === null || seen.has(node.issueId)) {
+    if (node === null) {
       return null
     }
-    seen.add(node.issueId)
     nodes.push(node)
   }
   return nodes
@@ -160,7 +160,7 @@ function readNode(value: unknown): MiotsuObjectiveNode | null {
 }
 
 function readIssueRefs(value: unknown): MiotsuObjectiveIssueRef[] | null {
-  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_NODES) {
+  if (!Array.isArray(value) || value.length === 0) {
     return null
   }
   const refs: MiotsuObjectiveIssueRef[] = []
@@ -183,7 +183,7 @@ function numberArray(value: unknown): number[] | null {
   if (value === undefined) {
     return []
   }
-  if (!Array.isArray(value) || value.length > MAX_NODES) {
+  if (!Array.isArray(value)) {
     return null
   }
   const result: number[] = []
@@ -201,7 +201,7 @@ function layerArray(value: unknown): number[][] | null {
   if (value === undefined) {
     return []
   }
-  if (!Array.isArray(value) || value.length > MAX_NODES) {
+  if (!Array.isArray(value)) {
     return null
   }
   const layers: number[][] = []
@@ -219,7 +219,7 @@ function blockedArray(value: unknown): { issueId: number; blockedBy: number[] }[
   if (value === undefined) {
     return []
   }
-  if (!Array.isArray(value) || value.length > MAX_NODES) {
+  if (!Array.isArray(value)) {
     return null
   }
   const result: { issueId: number; blockedBy: number[] }[] = []
@@ -241,7 +241,7 @@ function invalidArray(value: unknown): { issueId: number; reason: string }[] | n
   if (value === undefined) {
     return []
   }
-  if (!Array.isArray(value) || value.length > MAX_NODES) {
+  if (!Array.isArray(value)) {
     return null
   }
   const result: { issueId: number; reason: string }[] = []
@@ -265,7 +265,7 @@ function contextArray(
   if (value === undefined) {
     return []
   }
-  if (!Array.isArray(value) || value.length > MAX_NODES) {
+  if (!Array.isArray(value)) {
     return null
   }
   const result: { issueId: number; link: 'relates' | 'duplicates' | 'child' }[] = []
@@ -287,7 +287,7 @@ function noticeArray(value: unknown): { code: string; message: string }[] | null
   if (value === undefined) {
     return []
   }
-  if (!Array.isArray(value) || value.length > MAX_NODES) {
+  if (!Array.isArray(value)) {
     return null
   }
   const result: { code: string; message: string }[] = []

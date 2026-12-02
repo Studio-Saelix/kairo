@@ -45,7 +45,7 @@ export function readIndependentObjectiveReview(
     if (report === null || report.headSha !== input.implementationHeadSha) {
       continue
     }
-    const agent = workerAgentOfTask(db, task.id) ?? report.reviewer
+    const agent = workerAgentOfTask(db, task.id)
     if (agent === null || agent.length === 0 || agent === implementationAgent) {
       continue
     }
@@ -73,9 +73,8 @@ export function readIndependentObjectiveReview(
           : 'approve',
       ref: latest.ref,
       reviewer: latest.reviewer,
-      findings: changesRequested
-        ? findings
-        : findings.map((finding) => ({ ...finding, status: 'resolved' as const }))
+      // An approval never closes a finding the report left open; only an explicit resolution does.
+      findings
     }
   }
 }
@@ -102,25 +101,72 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
   if (!isRecord(parsed)) {
     return null
   }
-  const source = isRecord(parsed.review) ? parsed.review : parsed
-  const verdict =
-    source.verdict === 'approve' ||
-    source.verdict === 'approved-with-findings-resolved' ||
-    source.verdict === 'changes_requested'
-      ? source.verdict
-      : null
-  const headSha = typeof source.headSha === 'string' ? source.headSha : null
-  const ref = typeof source.ref === 'string' && source.ref.length > 0 ? source.ref : null
-  if (verdict === null || headSha === null || ref === null) {
+  if (isRecord(parsed.review)) {
+    const source = parsed.review
+    const verdict = reviewVerdict(source.verdict)
+    const headSha = typeof source.headSha === 'string' ? source.headSha : null
+    const ref = typeof source.ref === 'string' && source.ref.length > 0 ? source.ref : null
+    if (verdict === null || headSha === null || ref === null) {
+      return null
+    }
+    return {
+      verdict,
+      headSha,
+      ref,
+      reviewer: typeof source.reviewer === 'string' ? source.reviewer : '',
+      findings: parseFindings(source.findings ?? parsed.findings)
+    }
+  }
+  // A real worker report is written by settleWorkerReport as provenance/body, with no review object.
+  if (parsed.provenance !== 'worker_report') {
+    return null
+  }
+  const body = typeof parsed.body === 'string' ? parsed.body : ''
+  const subject = typeof parsed.subject === 'string' ? parsed.subject : ''
+  const messageId = typeof parsed.messageId === 'string' ? parsed.messageId : ''
+  const headSha = citedCommit(`${subject}\n${body}`)
+  const verdict = citedVerdict(`${subject}\n${body}`)
+  if (headSha === null || verdict === null || messageId.length === 0) {
     return null
   }
   return {
     verdict,
     headSha,
-    ref,
-    reviewer: typeof source.reviewer === 'string' ? source.reviewer : '',
-    findings: parseFindings(source.findings ?? parsed.findings)
+    ref: `worker_report:${messageId}`,
+    reviewer: '',
+    findings: parseFindings(parsed.findings)
   }
+}
+
+function reviewVerdict(value: unknown): MiotsuObjectiveReviewReport['verdict'] | null {
+  return value === 'approve' ||
+    value === 'approved-with-findings-resolved' ||
+    value === 'changes_requested'
+    ? value
+    : null
+}
+
+/** A review report must cite the exact commit it reviewed; nothing is inferred when it does not. */
+function citedCommit(text: string): string | null {
+  const labelled = /\b(?:commit|head|sha)\s*[:=]?\s*([0-9a-f]{40})\b/i.exec(text)
+  if (labelled !== null) {
+    return labelled[1]
+  }
+  return /\b([0-9a-f]{40})\b/i.exec(text)?.[1] ?? null
+}
+
+function citedVerdict(text: string): MiotsuObjectiveReviewReport['verdict'] | null {
+  const match =
+    /\bverdict\s*[:=]\s*(approved-with-findings-resolved|changes[ _]requested|approve)\b/i.exec(
+      text
+    )
+  if (match === null) {
+    return null
+  }
+  const value = match[1].toLowerCase().replace(/[ _]/g, '_')
+  return value === 'changes_requested'
+    ? 'changes_requested'
+    : (value as MiotsuObjectiveReviewReport['verdict'])
 }
 
 function parseFindings(value: unknown): MiotsuObjectiveEvidenceFinding[] {

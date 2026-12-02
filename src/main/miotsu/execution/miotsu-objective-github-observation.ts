@@ -12,6 +12,7 @@ import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-fil
 import { readIndependentObjectiveReview } from './miotsu-objective-review-provenance'
 import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
+import { getMiotsuIssueService } from '../issues/miotsu-issue-service'
 import {
   readPullRequestChecks,
   readRepositoryState,
@@ -39,7 +40,12 @@ export async function probeObjectiveIssue(
   }
   let pulledRequest: PullRequestObservation
   try {
-    pulledRequest = await readPullRequest(workspace.path, binding.repository, association.branch)
+    pulledRequest = await readPullRequest(
+      workspace.path,
+      binding.repository,
+      association.branch,
+      binding.baseBranch
+    )
   } catch (error) {
     return observationError(
       binding,
@@ -51,6 +57,10 @@ export async function probeObjectiveIssue(
       binding,
       `pull request unavailable: no pull request names head ${association.branch} in ${binding.repository}.`
     )
+  }
+  const issue = await readObservedIssue(association, binding.issueId)
+  if (!issue.ok) {
+    return observationError(binding, issue.message)
   }
   let repository
   try {
@@ -80,6 +90,9 @@ export async function probeObjectiveIssue(
     )
   }
   const tests = await runRepositoryChecks(workspace.path, pulledRequest.headSha)
+  if (!tests.ok) {
+    return observationError(binding, `repository unavailable: ${tests.message}`)
+  }
   const review = readIndependentObjectiveReview(db, {
     runId: association.runId,
     implementationTaskId: binding.taskId,
@@ -90,10 +103,14 @@ export async function probeObjectiveIssue(
   }
   const evidence: MiotsuObjectiveObservedEvidence = {
     observedAt: new Date().toISOString(),
-    issue: { present: true, identifier: String(binding.issueId), state: 'open' },
+    issue: {
+      present: true,
+      identifier: issue.issue.identifier,
+      state: issue.issue.state
+    },
     repository: {
       state: repository.state,
-      baseBranch: binding.baseBranch,
+      baseBranch: pulledRequest.baseBranch,
       ...(repository.baseSha === null ? {} : { baseSha: repository.baseSha }),
       headSha: pulledRequest.headSha
     },
@@ -105,14 +122,15 @@ export async function probeObjectiveIssue(
         {
           url: pulledRequest.url,
           number: pulledRequest.number,
-          headSha: pulledRequest.headSha
+          headSha: pulledRequest.headSha,
+          state: pulledRequest.state
         }
       ]
     },
     checks,
-    tests,
+    tests: tests.tests,
     review: review.review,
-    criteria: objectiveCriteria(objective, binding.issueId, tests, review.review.verdict),
+    criteria: objectiveCriteria(objective, binding.issueId, tests.tests),
     limitations: [
       `Models: ${objective.constraints.modelClass} is launched through the configured agent default.`
     ]
@@ -131,12 +149,14 @@ type PullRequestObservation = Readonly<{
   url: string
   headSha: string
   baseBranch: string
+  state: 'open' | 'merged' | 'closed' | 'draft' | 'unknown'
 }>
 
 async function readPullRequest(
   repoPath: string,
   repository: string,
-  branch: string
+  branch: string,
+  baseBranch: string
 ): Promise<PullRequestObservation> {
   const { stdout } = await ghExecFileAsync(
     [
@@ -181,36 +201,102 @@ async function readPullRequest(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the check and read below inspect the same JSON field.
       typeof (row as { baseRefName?: unknown }).baseRefName === 'string'
   )
-  const open = candidates.find((row) => row.state === 'OPEN') ?? candidates[0]
+  // Only the pinned target branch can satisfy the objective's base constraint.
+  const matching = candidates.filter((row) => row.baseRefName === baseBranch)
+  const open = matching.find((row) => row.state === 'OPEN') ?? matching[0]
   return open === undefined
-    ? { number: 0, url: '', headSha: '', baseBranch: '' }
+    ? { number: 0, url: '', headSha: '', baseBranch: '', state: 'unknown' }
     : {
         number: open.number,
         url: open.url,
         headSha: open.headRefOid,
-        baseBranch: open.baseRefName
+        baseBranch: open.baseRefName,
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: gh reports one of these pull request states.
+        state: pullRequestState(open.state)
       }
 }
 
+function pullRequestState(state: string): PullRequestObservation['state'] {
+  switch (state.toUpperCase()) {
+    case 'OPEN':
+      return 'open'
+    case 'MERGED':
+      return 'merged'
+    case 'CLOSED':
+      return 'closed'
+    case 'DRAFT':
+      return 'draft'
+    default:
+      return 'unknown'
+  }
+}
+
+/**
+ * Criteria are not implied by a green test run. A criterion counts only when a passed command
+ * names it; anything else is reported unverified.
+ */
 function objectiveCriteria(
   objective: MiotsuObjectiveRecord,
   issueId: number,
-  tests: readonly MiotsuObjectiveObservedTest[],
-  verdict: string
+  tests: readonly MiotsuObjectiveObservedTest[]
 ): MiotsuObjectiveObservedEvidence['criteria'] {
-  const verified =
-    tests.length > 0 &&
-    tests.every((test) => test.status === 'passed') &&
-    verdict !== 'changes_requested'
   const required = [
     ...(objective.acceptanceCriteria.find((entry) => entry.issueId === issueId)?.criteria ?? []),
     ...objective.verification.criteria
   ]
-  return [...new Set(required)].map((criterion) => ({
-    criterion,
-    verified,
-    ...(verified ? {} : { note: 'The observed checks or review did not verify this criterion.' })
-  }))
+  return [...new Set(required)].map((criterion) => {
+    const verified = tests.some(
+      (test) =>
+        test.status === 'passed' &&
+        (test.command === criterion || test.command.toLowerCase().includes(criterion.toLowerCase()))
+    )
+    return {
+      criterion,
+      verified,
+      ...(verified ? {} : { note: 'No observed command reported this criterion.' })
+    }
+  })
+}
+
+type ObservedIssue = Readonly<{
+  identifier: string
+  state: 'open' | 'completed' | 'canceled' | 'unknown'
+}>
+
+/** Reads the issue from Miotsu; the probe never reports a state it did not observe. */
+async function readObservedIssue(
+  association: MiotsuObjectiveRunAssociation,
+  issueId: number
+): Promise<{ ok: true; issue: ObservedIssue } | { ok: false; message: string }> {
+  const result = await getMiotsuIssueService().getContext({
+    installationId: association.installationId,
+    apiOrigin: association.apiOrigin,
+    account: association.account,
+    issue: String(issueId)
+  })
+  if (!result.ok) {
+    return {
+      ok: false,
+      message: `issue unavailable: Miotsu did not return issue ${issueId} (${result.error.message}).`
+    }
+  }
+  const issue = result.context.issue
+  const stateName =
+    result.context.project?.states.find((state) => state.id === issue.stateId)?.name ?? ''
+  const lower = stateName.toLowerCase()
+  return {
+    ok: true,
+    issue: {
+      identifier: issue.identifier,
+      state: issue.archived
+        ? 'canceled'
+        : /cancel/.test(lower)
+          ? 'canceled'
+          : /done|complete/.test(lower)
+            ? 'completed'
+            : 'open'
+    }
+  }
 }
 
 function observationError(binding: MiotsuObjectiveIssueBinding, message: string) {

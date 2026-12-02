@@ -6,12 +6,13 @@ import type {
   MiotsuObjectiveSelection
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
-import { checkMiotsuObjectiveExecutable } from './miotsu-objective-execution-constraints'
-import { claimMiotsuObjectiveApi, readMiotsuObjectiveApi } from './miotsu-objective-api'
 import {
-  admitMiotsuObjective,
-  type MiotsuObjectiveAdmissionRefusal
-} from '../../../shared/miotsu/miotsu-objective-scope'
+  checkMiotsuObjectiveExecutable,
+  UNSUPPORTED_ADMISSION_CODES
+} from './miotsu-objective-execution-constraints'
+import { claimMiotsuObjectiveApi, readMiotsuObjectiveApi } from './miotsu-objective-api'
+import { admitMiotsuObjective } from '../../../shared/miotsu/miotsu-objective-scope'
+import { MiotsuClaimIntentCredentialError } from '../../runtime/orchestration/db/miotsu-objectives/miotsu-objective-lease-store'
 import {
   isAmbiguousClaimFailure,
   previousClaimState,
@@ -28,17 +29,6 @@ import {
   type MiotsuObjectiveOpened,
   type MiotsuObjectiveRuntime
 } from './miotsu-objective-service-context'
-
-const UNSUPPORTED_ADMISSION_CODES: ReadonlySet<MiotsuObjectiveAdmissionRefusal> = new Set([
-  'limit_unsupported',
-  'worker_class_unsupported',
-  'model_class_unsupported',
-  'execution_target_unsupported',
-  'timeout_unsupported',
-  'merge_unsupported',
-  'prerequisite_unsupported'
-])
-
 export async function submitClaim(
   runtime: MiotsuObjectiveRuntime,
   opened: MiotsuObjectiveOpened,
@@ -53,6 +43,7 @@ export async function submitClaim(
   existing: MiotsuObjectiveRunAssociation | null,
   attempt: number
 ): Promise<MiotsuObjectiveClaimResult> {
+  const fingerprint = credentialFingerprint(opened.access)
   let claimResult = await claimMiotsuObjectiveApi(opened.access, {
     objectiveId: read.objective.objectiveId,
     ifMatchVersion: read.etagVersion,
@@ -68,7 +59,7 @@ export async function submitClaim(
     }
     if (!sameLogicalClaim(reread.objective, read.objective, intent, opened)) {
       if (intent.state === 'pending') {
-        runtime.db.abandonMiotsuObjectiveClaimIntent(intent)
+        runtime.db.abandonMiotsuObjectiveClaimIntent(intent, fingerprint)
       }
       if (attempt >= 1) {
         return error(
@@ -91,7 +82,7 @@ export async function submitClaim(
   }
   if (!claimResult.ok) {
     if (!isAmbiguousClaimFailure(claimResult.error)) {
-      runtime.db.abandonMiotsuObjectiveClaimIntent(intent)
+      runtime.db.abandonMiotsuObjectiveClaimIntent(intent, fingerprint)
       if (existing !== null) {
         markFailure(runtime, existing, claimResult.error)
       }
@@ -108,13 +99,12 @@ export async function submitClaim(
     claim.executionTarget !== intent.executionTarget ||
     claimResult.objective.objectiveId !== intent.objectiveId
   ) {
-    runtime.db.abandonMiotsuObjectiveClaimIntent(intent)
+    runtime.db.abandonMiotsuObjectiveClaimIntent(intent, fingerprint)
     return error(
       'invalid_response',
       'The Miotsu claim response does not belong to this execution reference, branch and revision.'
     )
   }
-
   const association = promoteIntent(runtime, intent, read.objective, opened)
   if (association === null) {
     return error(
@@ -161,7 +151,6 @@ export async function submitClaim(
     replayed: claimResult.replayed
   }
 }
-
 export async function claimRevision(
   runtime: MiotsuObjectiveRuntime,
   opened: MiotsuObjectiveOpened,
@@ -244,17 +233,25 @@ export async function claimRevision(
       'graph_changed'
     )
   }
-  const intent = runtime.db.beginMiotsuObjectiveClaimIntent({
-    ...key,
-    graphVersion: read.objective.document.graphVersion,
-    executionRef: existing?.executionRef ?? runtime.createExecutionRef(),
-    claimKey: existing?.claimKey ?? runtime.createKey(),
-    branch,
-    repository: admission.repository.repositoryRef,
-    baseBranch: admission.repository.baseBranch,
-    executionTarget: admission.executionTarget,
-    credentialFingerprint: fingerprint
-  })
+  let intent: MiotsuObjectiveClaimIntent
+  try {
+    intent = runtime.db.beginMiotsuObjectiveClaimIntent({
+      ...key,
+      graphVersion: read.objective.document.graphVersion,
+      executionRef: existing?.executionRef ?? runtime.createExecutionRef(),
+      claimKey: existing?.claimKey ?? runtime.createKey(),
+      branch,
+      repository: admission.repository.repositoryRef,
+      baseBranch: admission.repository.baseBranch,
+      executionTarget: admission.executionTarget,
+      credentialFingerprint: fingerprint
+    })
+  } catch (cause) {
+    if (cause instanceof MiotsuClaimIntentCredentialError) {
+      return error('objective_state', cause.message, 'connection_mismatch')
+    }
+    throw cause
+  }
   if (existing !== null) {
     const previousState = previousClaimState(read.objective, existing)
     if (
@@ -277,18 +274,25 @@ export async function claimRevision(
         claimVersion: null
       })
       if (rotated !== null) {
-        const refreshed = runtime.db.beginMiotsuObjectiveClaimIntent({
-          ...key,
-          graphVersion: read.objective.document.graphVersion,
-          executionRef: rotated.executionRef,
-          claimKey: rotated.claimKey,
-          branch: rotated.branch,
-          repository: rotated.repository,
-          baseBranch: rotated.baseBranch,
-          executionTarget: rotated.executionTarget,
-          credentialFingerprint: fingerprint
-        })
-        return submitClaim(runtime, opened, args, read, refreshed, rotated, attempt)
+        try {
+          const refreshed = runtime.db.beginMiotsuObjectiveClaimIntent({
+            ...key,
+            graphVersion: read.objective.document.graphVersion,
+            executionRef: rotated.executionRef,
+            claimKey: rotated.claimKey,
+            branch: rotated.branch,
+            repository: rotated.repository,
+            baseBranch: rotated.baseBranch,
+            executionTarget: rotated.executionTarget,
+            credentialFingerprint: fingerprint
+          })
+          return submitClaim(runtime, opened, args, read, refreshed, rotated, attempt)
+        } catch (beginError) {
+          if (beginError instanceof MiotsuClaimIntentCredentialError) {
+            return error('objective_state', beginError.message, 'connection_mismatch')
+          }
+          throw beginError
+        }
       }
     }
   }

@@ -51,7 +51,7 @@ export function parseMiotsuObjective(value: unknown): MiotsuObjectiveRecord | nu
   if (!isRecord(value)) {
     return null
   }
-  const objectiveId = identifier(value.objectiveId, 200)
+  const objectiveId = identifier(value.objectiveId)
   const revision = positiveInteger(value.revision)
   const principalId = boundedText(value.principalId, 200)
   const desiredOutcome = boundedText(value.desiredOutcome, 4000)

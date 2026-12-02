@@ -1,4 +1,6 @@
 import { defineMethod } from '../../../core'
+import type { RpcContext } from '../../../core'
+import { isAgentRpcCaller } from '../../../callers/rpc-caller-identity'
 import {
   getMiotsuObjectiveService,
   startMiotsuObjectiveStatusScheduler
@@ -105,74 +107,116 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     name: 'miotsu.objective.complete',
     permission: 'workspace',
     params: MiotsuObjectiveComplete,
-    handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).complete({
+    handler: async (params, ctx) => {
+      const refused = operatorOnly(ctx)
+      if (refused !== null) {
+        return refused
+      }
+      return getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).complete({
         objective: params.objective,
         runId: params.runId,
         ...(params.receiptIds === undefined ? {} : { receiptIds: params.receiptIds }),
         ...selectionOf(params)
       })
+    }
   }),
   defineMethod({
     name: 'miotsu.objective.evidence',
     permission: 'workspace',
     params: MiotsuObjectiveEvidence,
-    handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).evidence({
+    handler: async (params, ctx) => {
+      const refused = operatorOnly(ctx)
+      if (refused !== null) {
+        return refused
+      }
+      return getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).evidence({
         objective: params.objective,
         runId: params.runId,
         issueId: params.issueId,
         ...(params.taskId === undefined ? {} : { taskId: params.taskId }),
         ...selectionOf(params)
       })
+    }
   }),
   defineMethod({
     name: 'miotsu.objective.pause',
     permission: 'workspace',
     params: MiotsuObjectivePause,
-    handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).pauseExecution({
+    handler: async (params, ctx) => {
+      const refused = operatorOnly(ctx)
+      if (refused !== null) {
+        return refused
+      }
+      return getMiotsuObjectiveService(
+        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime
+      ).pauseExecution({
         objective: params.objective,
         runId: params.runId,
         reason: params.reason,
         ...(params.actionKey === undefined ? {} : { actionKey: params.actionKey })
       })
+    }
   }),
   defineMethod({
     name: 'miotsu.objective.resume',
     permission: 'workspace',
     params: MiotsuObjectiveResume,
-    handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).resumeExecution({
+    handler: async (params, ctx) => {
+      const refused = operatorOnly(ctx)
+      if (refused !== null) {
+        return refused
+      }
+      return getMiotsuObjectiveService(
+        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime
+      ).resumeExecution({
         objective: params.objective,
         runId: params.runId,
         ...(params.actionKey === undefined ? {} : { actionKey: params.actionKey })
       })
+    }
   }),
   defineMethod({
     name: 'miotsu.objective.retryTask',
     permission: 'workspace',
     params: MiotsuObjectiveRetryTask,
-    handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).retryExecutionTask({
+    handler: async (params, ctx) => {
+      const refused = operatorOnly(ctx)
+      if (refused !== null) {
+        return refused
+      }
+      return getMiotsuObjectiveService(
+        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime
+      ).retryExecutionTask({
         objective: params.objective,
         runId: params.runId,
         issueId: params.issueId,
         ...(params.actionKey === undefined ? {} : { actionKey: params.actionKey })
       })
+    }
   }),
   defineMethod({
     name: 'miotsu.objective.cancelClaim',
     permission: 'workspace',
     params: MiotsuObjectiveCancelClaim,
-    handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).cancelExecution({
+    handler: async (params, ctx) => {
+      const refused = operatorOnly(ctx)
+      if (refused !== null) {
+        return refused
+      }
+      return getMiotsuObjectiveService(
+        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime
+      ).cancelExecution({
         objective: params.objective,
         runId: params.runId,
         reason: params.reason,
         ...(params.actionKey === undefined ? {} : { actionKey: params.actionKey }),
         ...selectionOf(params)
       })
+    }
   }),
   defineMethod({
     name: 'miotsu.objective.release',
@@ -210,6 +254,24 @@ export const MIOTSU_OBJECTIVE_METHODS = [
       })
   })
 ]
+
+/** A worker agent may report work, but only the operator may complete, evidence or control a Run. */
+function operatorOnly(ctx: RpcContext): {
+  ok: false
+  error: { code: 'insufficient_scope'; message: string; detail: string }
+} | null {
+  if (!isAgentRpcCaller(ctx.caller)) {
+    return null
+  }
+  return {
+    ok: false,
+    error: {
+      code: 'insufficient_scope',
+      message: 'Only the operator who owns this Run may complete it or change its controls.',
+      detail: 'operator_required'
+    }
+  }
+}
 
 function selectionOf(params: { installationId?: string; apiOrigin?: string; account?: string }): {
   installationId?: string

@@ -52,60 +52,69 @@ async function resolveBaseSha(repoPath: string, baseBranch: string): Promise<str
   return null
 }
 
+/** Checks belong to the exact commit the caller pinned, never to whatever `gh pr checks` last saw. */
 export async function readPullRequestChecks(
   repoPath: string,
   repository: string,
-  number: number,
+  _number: number,
   headSha: string
 ): Promise<NonNullable<MiotsuObjectiveObservedEvidence['checks']>> {
   const { stdout } = await ghExecFileAsync(
-    [
-      'pr',
-      'checks',
-      String(number),
-      '--repo',
-      repository,
-      '--json',
-      'name,state,link,startedAt,completedAt'
-    ],
+    ['api', `repos/${repository}/commits/${headSha}/check-runs`, '--paginate', '--slurp'],
     { cwd: repoPath, idempotent: true }
-  ).catch((error: unknown) => {
-    if (/no checks reported/i.test(error instanceof Error ? error.message : String(error))) {
-      return { stdout: '[]', stderr: '' }
+  )
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the paginated payload is validated by the reads below.
+  const pages = JSON.parse(stdout) as unknown
+  if (!Array.isArray(pages)) {
+    throw new Error('invalid check-run response')
+  }
+  const rows: unknown[] = []
+  for (const page of pages) {
+    if (
+      typeof page === 'object' &&
+      page !== null &&
+      Array.isArray((page as { check_runs?: unknown }).check_runs)
+    ) {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: check_runs was just narrowed to an array.
+      rows.push(...(page as { check_runs: unknown[] }).check_runs)
     }
-    throw error
-  })
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the JSON shape is validated field by field below.
-  const rows = JSON.parse(stdout) as unknown
-  if (!Array.isArray(rows)) {
-    throw new Error('invalid check response')
   }
   return rows.flatMap((row) => {
     if (typeof row !== 'object' || row === null) {
       return []
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the JSON row is narrowed by the reads below.
-    const value = row as { name?: unknown; state?: unknown; link?: unknown }
-    if (typeof value.name !== 'string' || typeof value.state !== 'string') {
+    const value = row as {
+      name?: unknown
+      conclusion?: unknown
+      html_url?: unknown
+      head_sha?: unknown
+    }
+    if (typeof value.name !== 'string') {
+      return []
+    }
+    if (typeof value.head_sha === 'string' && value.head_sha !== headSha) {
       return []
     }
     return [
       {
         name: value.name,
-        status: checkStatus(value.state),
+        status: conclusionStatus(value.conclusion),
         headSha,
-        ...(typeof value.link === 'string' && value.link.length > 0 ? { url: value.link } : {})
+        ...(typeof value.html_url === 'string' && value.html_url.length > 0
+          ? { url: value.html_url }
+          : {})
       }
     ]
   })
 }
 
-function checkStatus(state: string): 'passed' | 'failed' | 'skipped' {
-  switch (state.toUpperCase()) {
-    case 'SUCCESS':
+function conclusionStatus(conclusion: unknown): 'passed' | 'failed' | 'skipped' {
+  switch (typeof conclusion === 'string' ? conclusion.toLowerCase() : '') {
+    case 'success':
       return 'passed'
-    case 'SKIPPED':
-    case 'NEUTRAL':
+    case 'neutral':
+    case 'skipped':
       return 'skipped'
     default:
       return 'failed'
@@ -114,10 +123,31 @@ function checkStatus(state: string): 'passed' | 'failed' | 'skipped' {
 
 type RepositoryCommand = Readonly<{ name: string; command: string; args: readonly string[] }>
 
+export type RepositoryChecksObservation =
+  | { ok: true; tests: MiotsuObjectiveObservedTest[] }
+  | { ok: false; message: string }
+
+/** Verifies the exact head is checked out before claiming any result was produced there. */
+export async function readCheckedOutHead(repoPath: string): Promise<string | null> {
+  try {
+    const { stdout } = await gitExecFileAsync(['rev-parse', 'HEAD'], { cwd: repoPath })
+    return stdout.trim()
+  } catch {
+    return null
+  }
+}
+
 export async function runRepositoryChecks(
   repoPath: string,
   headSha: string
-): Promise<MiotsuObjectiveObservedTest[]> {
+): Promise<RepositoryChecksObservation> {
+  const checkedOut = await readCheckedOutHead(repoPath)
+  if (checkedOut === null || checkedOut !== headSha) {
+    return {
+      ok: false,
+      message: `repository checkout is ${checkedOut ?? 'unreadable'}, not the pinned head ${headSha}; no command result is stamped.`
+    }
+  }
   const commands = await repositoryCommands(repoPath)
   const results: MiotsuObjectiveObservedTest[] = []
   for (const command of commands) {
@@ -152,7 +182,7 @@ export async function runRepositoryChecks(
       })
     }
   }
-  return results
+  return { ok: true, tests: results }
 }
 
 async function repositoryCommands(repoPath: string): Promise<RepositoryCommand[]> {

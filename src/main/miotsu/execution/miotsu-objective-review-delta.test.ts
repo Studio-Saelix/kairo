@@ -171,6 +171,8 @@ function seedEvidence(
       limitations: value.limitations ?? []
     }
   })
+  context.db.setMiotsuObjectiveIssueGate(association, value.issueId, 'passed')
+  context.db.setTaskCompletionGate(binding.taskId, 'passed')
 }
 
 describe('Miotsu objective review delta', () => {
@@ -302,7 +304,7 @@ describe('Miotsu objective review delta', () => {
       executionRef: 'ref-first',
       claimKey: 'key-first'
     })
-    context.db.abandonMiotsuObjectiveClaimIntent(first)
+    context.db.abandonMiotsuObjectiveClaimIntent(first, first.credentialFingerprint)
     const second = context.db.beginMiotsuObjectiveClaimIntent({
       ...base,
       executionRef: 'ref-second',

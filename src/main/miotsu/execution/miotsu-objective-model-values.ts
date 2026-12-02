@@ -3,18 +3,9 @@ export function textIn<T extends string>(value: unknown, allowed: ReadonlySet<st
   return typeof value === 'string' && allowed.has(value) ? (value as T) : null
 }
 
-export function identifier(value: unknown, maxLength: number): string | null {
-  if (
-    typeof value !== 'string' ||
-    value.length === 0 ||
-    value.length > maxLength ||
-    value === '.' ||
-    value === '..' ||
-    !/^[A-Za-z0-9._~-]+$/.test(value)
-  ) {
-    return null
-  }
-  return value
+/** Objective and claim ids are opaque in the profile: any non-empty string is valid. */
+export function identifier(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null
 }
 
 export function boundedText(value: unknown, maxLength: number): string | null {

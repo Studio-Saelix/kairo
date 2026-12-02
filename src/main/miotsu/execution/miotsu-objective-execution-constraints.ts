@@ -6,6 +6,17 @@ import type {
 import { isMiotsuWorkBranch } from '../../../shared/miotsu/miotsu-objective-scope'
 import type { MiotsuObjectiveIssueBinding } from '../../../shared/miotsu/miotsu-objective-execution-types'
 import { planMiotsuObjectiveTasks } from './miotsu-objective-task-graph'
+import type { MiotsuObjectiveAdmissionRefusal } from '../../../shared/miotsu/miotsu-objective-scope'
+
+export const UNSUPPORTED_ADMISSION_CODES: ReadonlySet<MiotsuObjectiveAdmissionRefusal> = new Set([
+  'limit_unsupported',
+  'worker_class_unsupported',
+  'model_class_unsupported',
+  'execution_target_unsupported',
+  'timeout_unsupported',
+  'merge_unsupported',
+  'prerequisite_unsupported'
+])
 
 export type MiotsuObjectiveExecutionCapabilities = Readonly<{
   workerClasses: readonly ('agent' | 'human')[]
@@ -31,7 +42,8 @@ export type MiotsuObjectiveExecutionCapabilities = Readonly<{
 
 export const KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES: MiotsuObjectiveExecutionCapabilities = {
   workerClasses: ['agent'],
-  modelClasses: ['economy', 'standard', 'frontier'],
+  // Kairo can only launch the configured agent default, which is the standard class.
+  modelClasses: ['standard'],
   mergeMethods: ['merge', 'squash', 'rebase'],
   maxTimeoutSeconds: 86_400,
   enforcements: {

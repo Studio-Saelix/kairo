@@ -10,6 +10,7 @@ import { readMiotsuObjectiveApi } from './miotsu-objective-api'
 import { completeMiotsuObjectiveApi } from './miotsu-objective-write-api'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import { revokeForCredentialChange } from './miotsu-objective-intake-operations'
+import { readObjectiveCompletionAuthority } from './miotsu-objective-completion-authority'
 import {
   connectionMatches,
   error,
@@ -60,6 +61,10 @@ export async function completeObjective(
       'execution_cancelled'
     )
   }
+  const authority = readObjectiveCompletionAuthority(runtime.db, pinned, read.objective)
+  if (authority !== null) {
+    return error('objective_state', authority.message, authority.code)
+  }
   const reconciled = reconcileMiotsuObjective(pinned, read.objective)
   if (!reconciled.ok) {
     const replayed =
@@ -92,6 +97,11 @@ export async function completeObjective(
     lastCompletionKey: key,
     lastCompletionReceipts: JSON.stringify(selected.receiptIds)
   })
+  // Re-read authority immediately before the remote write, after every awaited read.
+  const stillAuthorized = readObjectiveCompletionAuthority(runtime.db, pinned, read.objective)
+  if (stillAuthorized !== null) {
+    return error('objective_state', stillAuthorized.message, stillAuthorized.code)
+  }
   const completed = await completeMiotsuObjectiveApi(opened.access, {
     objectiveId: pinned.objectiveId,
     claimId: reconciled.claim.claimId,
@@ -129,6 +139,10 @@ async function replayCompletion(
   }
   if (requested !== undefined && !sameSet(stored, requested)) {
     return null
+  }
+  const authority = readObjectiveCompletionAuthority(runtime.db, association, read.objective)
+  if (authority !== null) {
+    return error('objective_state', authority.message, authority.code)
   }
   const completed = await completeMiotsuObjectiveApi(opened.access, {
     objectiveId: association.objectiveId,

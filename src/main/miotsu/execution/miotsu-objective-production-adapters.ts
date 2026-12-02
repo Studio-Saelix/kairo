@@ -10,6 +10,9 @@ import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-red
 import { probeObjectiveIssue } from './miotsu-objective-github-observation'
 import { mergeObjectivePullRequest } from './miotsu-objective-github-merge'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
+import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
+import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
+import { isAbsolute, normalize } from 'node:path'
 
 /**
  * The real adapters. They use the orchestration worker-start placement path, the GitHub
@@ -46,6 +49,10 @@ async function dispatchObjectiveTask(
       code: 'unsupported_capability',
       message: 'no default agent is configured, so the agent worker class cannot be launched.'
     }
+  }
+  const environment = await verifyDispatchEnvironment(workspace.path, task)
+  if (!environment.ok) {
+    return { ok: false, code: 'unsupported_capability', message: environment.message }
   }
   const run = db.getRun(task.runId)
   const existingTask = db.getTask(task.taskId)
@@ -100,6 +107,66 @@ async function dispatchObjectiveTask(
       message: redactMiotsuSecretText(`worker-start refused Task ${task.taskId}: ${detail}`)
     }
   }
+}
+
+/**
+ * The launch must be in the bound repository, on the claimed branch, descended from the pinned
+ * base and limited to relative allowed paths; otherwise it refuses before any worker starts.
+ */
+async function verifyDispatchEnvironment(
+  repoPath: string,
+  task: MiotsuObjectiveTaskDispatch
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  for (const allowedPath of task.allowedPaths) {
+    const normalized = normalize(allowedPath)
+    if (
+      allowedPath.length === 0 ||
+      isAbsolute(allowedPath) ||
+      normalized === '..' ||
+      normalized.startsWith(`..${'/'}`)
+    ) {
+      return {
+        ok: false,
+        message: `Allowed path ${allowedPath} escapes the workspace; the objective cannot be enforced.`
+      }
+    }
+  }
+  try {
+    const remote = await gitExecFileAsync(['remote', 'get-url', 'origin'], { cwd: repoPath })
+    const identity = parseGitHubRemoteIdentity(remote.stdout)
+    if (
+      identity === null ||
+      `${identity.owner}/${identity.repo}`.toLowerCase() !== task.repository.toLowerCase()
+    ) {
+      return {
+        ok: false,
+        message: `The workspace origin does not name the bound repository ${task.repository}.`
+      }
+    }
+    const branch = await gitExecFileAsync(['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: repoPath })
+    if (branch.stdout.trim() !== task.branch) {
+      return {
+        ok: false,
+        message: `The workspace is on ${branch.stdout.trim()}, not the claimed branch ${task.branch}.`
+      }
+    }
+    const base = await gitExecFileAsync(['rev-parse', '--verify', `${task.baseBranch}^{commit}`], {
+      cwd: repoPath
+    })
+    await gitExecFileAsync(['merge-base', '--is-ancestor', base.stdout.trim(), 'HEAD'], {
+      cwd: repoPath
+    })
+  } catch (error) {
+    return {
+      ok: false,
+      message: redactMiotsuSecretText(
+        `The workspace cannot prove the bound repository, branch and ancestry: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      )
+    }
+  }
+  return { ok: true }
 }
 
 function readStartedWorker(value: unknown): { dispatchId: string; state: string } | null {

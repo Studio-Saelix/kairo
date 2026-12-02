@@ -110,6 +110,12 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
         'No pull request at the observed head belongs to the bound repository.'
       )
     }
+    if (pullRequest.state === 'closed') {
+      return refuse(
+        'repository_state',
+        `The pull request at the observed head is closed, not open for this gate.`
+      )
+    }
     if (evidence.review.ref === undefined || evidence.review.ref.length === 0) {
       return refuse(
         'review_required',

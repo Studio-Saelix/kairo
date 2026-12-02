@@ -160,9 +160,6 @@ export function assertObjectiveTaskAdmissible(
       (run.execution_owner_id !== null && lease.owner_run_id !== run.execution_owner_id),
     `No live local execution owner holds issue ${binding.issue_id}.`
   )
-  if (mode === 'retry') {
-    return
-  }
   for (const dependencyId of readNumbers(binding.depends_on)) {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by this fixed query.
     const dependency = db.db

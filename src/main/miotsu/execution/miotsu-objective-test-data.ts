@@ -6,6 +6,7 @@ export const objectiveDocument = {
   schemaVersion: 1 as const,
   graphVersion: GRAPH_VERSION,
   previewedAt: '2026-12-02T08:00:00Z',
+  source: { projectKey: 'MKT', actorId: 'user-7' },
   nodes: [
     {
       issueId: 42,

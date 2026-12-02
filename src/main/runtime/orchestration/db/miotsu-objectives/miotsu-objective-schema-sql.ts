@@ -135,6 +135,7 @@ CREATE TABLE IF NOT EXISTS miotsu_objective_execution_controls (
   pause_reason TEXT,
   cancel_reason TEXT,
   last_action_key TEXT,
+  used_action_keys TEXT NOT NULL DEFAULT '[]',
   authorized_scope TEXT,
   outcome TEXT NOT NULL DEFAULT 'running',
   outcome_reason TEXT,

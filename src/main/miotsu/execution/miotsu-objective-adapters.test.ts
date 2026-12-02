@@ -207,6 +207,184 @@ describe('Miotsu objective production adapters', () => {
     }
   })
 
+  it('accepts a genuine worker review task and keeps an open finding open', async () => {
+    const { context, association } = await startedObjective()
+    const runId = association.runId
+    const implementation = context.db.createTask({ spec: 'Implement it', runId })
+    const implementationDispatch = context.db.createStartingWorkerDispatch({
+      taskId: implementation.id,
+      taskRunId: runId,
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      startOptions: { agent: 'codex' }
+    })
+    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    complete(context, implementation.id)
+    const review = context.db.createTask({ spec: 'Review it', runId })
+    const reviewDispatch = context.db.createStartingWorkerDispatch({
+      taskId: review.id,
+      taskRunId: runId,
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      startOptions: { agent: 'claude' }
+    })
+    context.db.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
+    context.db.updateTaskStatus(
+      review.id,
+      'completed',
+      JSON.stringify({
+        provenance: 'worker_report',
+        outcome: 'completed',
+        messageId: 'msg_review_1',
+        subject: 'Review done',
+        body: `Verdict: approve\nCommit: ${SHA}\nNo blocking findings.`
+      })
+    )
+    const accepted = readIndependentObjectiveReview(context.db, {
+      runId,
+      implementationTaskId: implementation.id,
+      implementationHeadSha: SHA
+    })
+    expect(accepted.ok).toBe(true)
+    if (accepted.ok) {
+      expect(accepted.review.verdict).toBe('approve')
+      expect(accepted.review.ref).toBe('worker_report:msg_review_1')
+    }
+
+    // A report that does not cite a commit is an observation error, never an approval.
+    const noCommit = context.db.createTask({ spec: 'Review without a commit', runId })
+    const noCommitDispatch = context.db.createStartingWorkerDispatch({
+      taskId: noCommit.id,
+      taskRunId: runId,
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      startOptions: { agent: 'claude' }
+    })
+    context.db.abandonWorkerDispatch(noCommitDispatch.dispatch.id, 'test-runtime')
+    context.db.updateTaskStatus(
+      noCommit.id,
+      'completed',
+      JSON.stringify({
+        provenance: 'worker_report',
+        outcome: 'completed',
+        messageId: 'msg_review_2',
+        subject: 'Review done',
+        body: 'Verdict: approve'
+      })
+    )
+    const withoutCommit = readIndependentObjectiveReview(context.db, {
+      runId,
+      implementationTaskId: noCommit.id,
+      implementationHeadSha: SHA
+    })
+    expect(withoutCommit.ok).toBe(false)
+  })
+
+  it('does not resolve an open review finding when the verdict approves', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const runId = association.runId
+    const review = context.db.createTask({ spec: 'Review it', runId })
+    const reviewDispatch = context.db.createStartingWorkerDispatch({
+      taskId: review.id,
+      taskRunId: runId,
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      startOptions: { agent: 'claude' }
+    })
+    context.db.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
+    context.db.updateTaskStatus(
+      review.id,
+      'completed',
+      JSON.stringify({
+        review: { verdict: 'approve', headSha: SHA, ref: 'https://code.example.test/review/3' },
+        findings: [{ id: 'F1', severity: 'blocking', status: 'open', summary: 'Not fixed' }]
+      })
+    )
+    const implementation = context.db.createTask({ spec: 'Implement it', runId })
+    const implementationDispatch = context.db.createStartingWorkerDispatch({
+      taskId: implementation.id,
+      taskRunId: runId,
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      startOptions: { agent: 'codex' }
+    })
+    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    complete(context, implementation.id)
+    const read = readIndependentObjectiveReview(context.db, {
+      runId,
+      implementationTaskId: implementation.id,
+      implementationHeadSha: SHA
+    })
+    expect(read.ok).toBe(true)
+    if (read.ok) {
+      expect(read.review.findings[0]?.status).toBe('open')
+    }
+
+    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+    complete(context, binding.taskId)
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports({
+        probe: async () => ({
+          issuePresent: true,
+          issueIdentifier: 'MKT-101',
+          repositoryState: 'clean',
+          headSha: SHA,
+          evidence: observed(101, {
+            review: {
+              verdict: 'approve',
+              ref: 'https://code.example.test/review/3',
+              findings: [{ id: 'F1', severity: 'blocking', status: 'open', summary: 'Not fixed' }]
+            }
+          })
+        })
+      })
+    )
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.failedIssues).toEqual([101])
+    expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.gateState).toBe(
+      'failed'
+    )
+  })
+
+  it('fences the merge when the lease is lost during an awaited probe', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+    complete(context, binding.taskId)
+    const merge = vi.fn(async () => ({ ok: true as const, mergeSha: MERGE_SHA }))
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports({
+        probe: async () => {
+          context.db.db
+            .prepare(
+              `UPDATE miotsu_objective_leases SET expires_at = 0
+               WHERE installation_id = ? AND api_origin = ? AND account = ?
+                 AND objective_id = ? AND revision = ?`
+            )
+            .run(
+              association.installationId,
+              association.apiOrigin,
+              association.account,
+              association.objectiveId,
+              association.revision
+            )
+          return {
+            issuePresent: true,
+            issueIdentifier: 'MKT-101',
+            repositoryState: 'clean',
+            headSha: SHA,
+            evidence: observed(101)
+          }
+        },
+        merge
+      })
+    )
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(merge).not.toHaveBeenCalled()
+    expect(advanced.pausedIssues).toEqual([101])
+  })
+
   it('re-probes a moved head instead of merging the stale one', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!

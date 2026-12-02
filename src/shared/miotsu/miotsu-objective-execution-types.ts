@@ -42,7 +42,8 @@ export type MiotsuObjectiveNode = Readonly<{
 export type MiotsuObjectiveDocument = Readonly<{
   schemaVersion: 1
   graphVersion: string
-  previewedAt?: string
+  previewedAt: string
+  source: Readonly<{ projectKey: string; actorId: string }>
   nodes: readonly MiotsuObjectiveNode[]
   targets: readonly MiotsuObjectiveIssueRef[]
   layers: readonly (readonly number[])[]
@@ -100,7 +101,12 @@ export type MiotsuObjectiveObservedEvidence = Readonly<{
     branch: string
     headSha: string
     changedFiles: readonly string[]
-    prRefs: readonly Readonly<{ url: string; number?: number; headSha?: string }>[]
+    prRefs: readonly Readonly<{
+      url: string
+      number?: number
+      headSha?: string
+      state?: 'open' | 'merged' | 'closed' | 'draft' | 'unknown'
+    }>[]
   }>
   checks: readonly MiotsuObjectiveEvidenceCheck[]
   tests: readonly MiotsuObjectiveObservedTest[]

@@ -239,6 +239,32 @@ describe('Miotsu objective dispatch admission', () => {
       2
     )
     expect(context.db.getTask(task.id)!.status).toBe('ready')
+    // A, B, then A again is still a replay of A, not a third retry.
+    context.db.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'third crash' }))
+    executor.retry(association, 101, 'retry-a')
+    expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.attempts).toBe(
+      2
+    )
+    expect(context.db.getTask(task.id)!.status).toBe('failed')
+  })
+
+  it('rechecks a prerequisite gate on retry instead of returning early', async () => {
+    const { context, association } = await startedObjective()
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    context.db.updateTaskStatus(
+      byIssue.get(102)!.taskId,
+      'failed',
+      JSON.stringify({ code: 'crash' })
+    )
+    const executor = new MiotsuObjectiveExecutor(context.db, ports())
+    expect(() => executor.retry(association, 102, 'retry-with-pending-dependency')).toThrow(
+      /completion gate of issue 101/i
+    )
+    expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 102)?.attempts).toBe(
+      0
+    )
   })
 
   it('refuses local, direct, retry and remote admission once the objective is paused', async () => {

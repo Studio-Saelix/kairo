@@ -5,7 +5,9 @@ const service = vi.hoisted(() => ({
   resumeExecution: vi.fn(() => ({ paused: false })),
   retryExecutionTask: vi.fn(() => ({ paused: false })),
   cancelExecution: vi.fn(async () => ({ ok: true })),
-  cancelClaim: vi.fn(async () => ({ ok: true }))
+  cancelClaim: vi.fn(async () => ({ ok: true })),
+  evidence: vi.fn(async () => ({ ok: true })),
+  complete: vi.fn(async () => ({ ok: true }))
 }))
 
 vi.mock('../../../../../miotsu/execution/miotsu-objective-scheduler', () => ({
@@ -80,5 +82,30 @@ describe('Miotsu objective control ingress', () => {
       expect.objectContaining({ actionKey: 'cancel-1', reason: 'stop' })
     )
     expect(service.cancelClaim).not.toHaveBeenCalled()
+  })
+
+  it('refuses evidence and completion from a worker agent that does not own the Run', async () => {
+    const worker = {
+      ...context,
+      caller: { kind: 'local-cli' as const }
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler shape is fixed by the method name.
+    const evidenceHandler = method('miotsu.objective.evidence').handler as unknown as (
+      input: Record<string, unknown>,
+      ctx: unknown
+    ) => Promise<{ ok: boolean; error?: { detail?: string } }>
+    const completeHandler = method('miotsu.objective.complete').handler as unknown as (
+      input: Record<string, unknown>,
+      ctx: unknown
+    ) => Promise<{ ok: boolean; error?: { detail?: string } }>
+    const evidence = await evidenceHandler(
+      { objective: 'obj-1', runId: 'run-1', issueId: 42 },
+      worker
+    )
+    const completed = await completeHandler({ objective: 'obj-1', runId: 'run-1' }, worker)
+    expect(evidence).toMatchObject({ ok: false, error: { detail: 'operator_required' } })
+    expect(completed).toMatchObject({ ok: false, error: { detail: 'operator_required' } })
+    expect(service.evidence).not.toHaveBeenCalled()
+    expect(service.complete).not.toHaveBeenCalled()
   })
 })
