@@ -120,6 +120,9 @@ jobs:
           VITE_EXPOSE_STORE: 'true'
           ORCA_CI_MAIN_SOURCEMAPS: '0'
           LAYOUT_OWNER: ${{ inputs.layout_owner }}
+          # Exercise Kairo Cloud's real build switch; the workbench fixture signs in against
+          # its loopback test service through the KAIRO_CLOUD_DEV_AUTH seam.
+          KAIRO_CLOUD_CONFIGURED: '1'
         run: |
           if [ -n "$LAYOUT_OWNER" ]; then
             export ORCA_LAYOUT_OWNER="$LAYOUT_OWNER"

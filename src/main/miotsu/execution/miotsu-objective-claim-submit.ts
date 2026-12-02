@@ -286,7 +286,7 @@ export async function claimRevision(
             executionTarget: rotated.executionTarget,
             credentialFingerprint: fingerprint
           })
-          return submitClaim(runtime, opened, args, read, refreshed, rotated, attempt)
+          return await submitClaim(runtime, opened, args, read, refreshed, rotated, attempt)
         } catch (beginError) {
           if (beginError instanceof MiotsuClaimIntentCredentialError) {
             return error('objective_state', beginError.message, 'connection_mismatch')
