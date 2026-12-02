@@ -48,6 +48,11 @@ const KAIRO_CLOUD_BUILD_DEFINES = createRequire(import.meta.url)(
   './config/scripts/build/kairo-cloud-defines.cjs'
 ).kairoCloudBuildDefines(process.env)
 
+// Signed auto-update stays off unless a release build opts in; the literal is the only switch.
+const KAIRO_UPDATE_BUILD_DEFINES = createRequire(import.meta.url)(
+  './config/scripts/build/kairo-update-defines.cjs'
+).kairoUpdateBuildDefines(process.env)
+
 const darkBuildSwitches: {
   darkBuildDefines: () => Record<string, string>
   darkBuildMarkers: () => { fileName: string; text: string }[]
@@ -234,6 +239,7 @@ export const electronViteConfig: UserConfig = {
       ORCA_DIAGNOSTICS_TOKEN_URL: ORCA_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
       ...KAIRO_CLOUD_BUILD_DEFINES,
+      ...KAIRO_UPDATE_BUILD_DEFINES,
       ...DARK_BUILD_DEFINES
     },
     // @xterm/headless declares exports:null; point Vite directly at its published CJS main to permit inlining.
@@ -258,6 +264,7 @@ export const electronViteConfig: UserConfig = {
     define: {
       ORCA_BUILD_COMMIT: ORCA_BUILD_COMMIT_LITERAL,
       ...KAIRO_CLOUD_BUILD_DEFINES,
+      ...KAIRO_UPDATE_BUILD_DEFINES,
       ...DARK_BUILD_DEFINES
     },
     resolve: {

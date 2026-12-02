@@ -119,6 +119,36 @@ const COPY: Record<UpdaterFailureCode, (param: Param, count: CountParam) => stri
       'updates.failure.linuxPackageMetadataUnusable',
       UPDATER_FAILURE_COPY.linuxPackageMetadataUnusable
     ),
+  updateSignatureMissing: () =>
+    translate(
+      'updates.failure.updateSignatureMissing',
+      "Kairo could not download this update's signature, so it was not installed. Check for updates again, or download the update from the official release page."
+    ),
+  updateSignatureInvalid: () =>
+    translate(
+      'updates.failure.updateSignatureInvalid',
+      "Kairo could not verify this update's signature, so it was not installed. Download the update from the official release page."
+    ),
+  updateSignatureUnknownKey: () =>
+    translate(
+      'updates.failure.updateSignatureUnknownKey',
+      'This update was signed with a key this Kairo build does not trust, so it was not installed. Download the update from the official release page.'
+    ),
+  updateSignatureUnreadable: () =>
+    translate(
+      'updates.failure.updateSignatureUnreadable',
+      'Kairo could not read the downloaded update to verify its signature. Download the update again, or get it from the official release page.'
+    ),
+  updateSignatureNotNewer: () =>
+    translate(
+      'updates.failure.updateSignatureNotNewer',
+      'This update is not newer than the running version, so Kairo did not install it.'
+    ),
+  updateSignatureUntrustedFeed: () =>
+    translate(
+      'updates.failure.updateSignatureUntrustedFeed',
+      'Kairo refused an update from outside its own release feed. Download the update from the official release page.'
+    ),
   teamUpdatePolicy: () =>
     translate('updates.failure.teamUpdatePolicy', 'Your team manages Kairo updates.'),
   unknownReleaseChannel: (param) => {

@@ -107,6 +107,8 @@ const transforms = {
     ORCA_BUILD_COMMIT: JSON.stringify('0'.repeat(40)),
     // The seam's test builds set globalThis.__KAIRO_CLOUD_BUILD__; production defines this false.
     KAIRO_CLOUD_TEST_BUILD_OVERRIDE_BUILD: 'true',
+    // Tests exercise the development default; release-build capability is covered by the resolver test.
+    KAIRO_UPDATES_ENABLED: 'false',
     // A dark switch set to 'main' in the env (`ORCA_LAYOUT_OWNER=main pnpm vitest`) is on in tests.
     ...createRequire(import.meta.url)('./dark-build-switches.cjs').turnedOnDarkBuildDefines()
   },

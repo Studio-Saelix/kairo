@@ -23,16 +23,15 @@ import {
   REQUIRED_PRE_QUIT_CLEANUP_TIMEOUT_MS,
   type UpdateInstallTrigger
 } from './updater-state'
-import { UpdaterCheckState } from './updater-check-state'
 import { releaseServeSupervisorPark } from './serve-supervisor-install-park'
 import {
   managesUpdates,
   teamAllowsUpdate,
   type TeamUpdatePolicy
 } from '../releases/updater-release-policy'
-import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
+import { UpdaterSignatureGate } from '../signed-update/updater-signature-gate'
 
-export abstract class UpdaterInstallSupport extends UpdaterCheckState {
+export abstract class UpdaterInstallSupport extends UpdaterSignatureGate {
   protected configureTeamReleaseChannel(
     team: TeamUpdatePolicy | undefined,
     includePrerelease: boolean
@@ -50,7 +49,7 @@ export abstract class UpdaterInstallSupport extends UpdaterCheckState {
     tags: readonly string[]
   ): void {
     this.teamUpdateApproval = { policy, tags }
-    this.getAutoUpdater().setFeedURL(getGenericUpdateFeedOptions(url))
+    this.applyUpdateFeed(url)
   }
 
   protected allowsCurrentTeamUpdate(version: string): boolean {

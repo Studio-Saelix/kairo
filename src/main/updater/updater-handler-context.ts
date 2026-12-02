@@ -1,5 +1,6 @@
 import type { UpdateStatus } from '../../shared/updater/update-status-types'
 import type { ElectronAutoUpdater } from './electron-updater-loader'
+import type { UpdateSignatureVerdict } from './signed-update/update-signature'
 
 export type UpdaterHandlerContext = {
   autoUpdater: ElectronAutoUpdater
@@ -31,9 +32,17 @@ export type UpdaterHandlerContext = {
   isAwaitingMacStaging: () => boolean
   isMacStagingDeferredToInstall: () => boolean
   shouldAcceptDownloadedUpdate: (version: string, obsolete: boolean) => boolean
+  clearDownloadedUpdateArtifact: () => void
+  rememberDownloadedUpdateArtifact: (downloadedFile: string | null | undefined) => void
+  armQuitInstallHandler: () => void
+  allowQuitInstallAfterVerification: () => boolean
   watchMacStaging: (version: string) => void
   shouldDeferMacQuitForInstall: () => boolean
   recordCompletedUpdateCheck: () => void
+  verifyDownloadedUpdateSignature: (
+    version: string,
+    downloadedFile?: string | null
+  ) => Promise<UpdateSignatureVerdict>
   restoreReleaseUpdateSource: () => void
   sendCheckFailureStatus: (
     message: string,

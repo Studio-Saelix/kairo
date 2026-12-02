@@ -33,6 +33,18 @@ export const UPDATER_FAILURE_COPY = {
   linuxPackageManualInstall: 'Quit Kairo before running the system package install command.',
   linuxPackageMetadataUnusable:
     'The downloaded package metadata could not be verified. Quit Kairo before downloading and installing the update from the official release page.',
+  updateSignatureMissing:
+    "Kairo could not download this update's signature, so it was not installed. Check for updates again, or download the update from the official release page.",
+  updateSignatureInvalid:
+    "Kairo could not verify this update's signature, so it was not installed. Download the update from the official release page.",
+  updateSignatureUnknownKey:
+    'This update was signed with a key this Kairo build does not trust, so it was not installed. Download the update from the official release page.',
+  updateSignatureUnreadable:
+    'Kairo could not read the downloaded update to verify its signature. Download the update again, or get it from the official release page.',
+  updateSignatureNotNewer:
+    'This update is not newer than the running version, so Kairo did not install it.',
+  updateSignatureUntrustedFeed:
+    'Kairo refused an update from outside its own release feed. Download the update from the official release page.',
   unknownReleaseChannel: 'Unknown release channel "{{channel}}".',
   teamUpdatePolicy: 'Your team manages Kairo updates.',
   invalidReleaseTag: '"{{tag}}" is not a valid release tag.',

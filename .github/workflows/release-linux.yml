@@ -1,7 +1,8 @@
 name: Release Linux
 
-# Kairo-owned Linux packages. Publishing stays manual: the release job creates a draft,
-# so a tag push never exposes a partially uploaded or unsigned build as the latest release.
+# Kairo-owned Linux packages. Publishing stays manual: the release job creates a draft, so a tag
+# push never exposes a partially uploaded or unsigned build as the latest release. AppImage is the
+# self-update target; debs stay the manual system-package install.
 on:
   push:
     tags:
@@ -12,6 +13,11 @@ on:
         description: Existing tag to package as a dry run
         required: true
         type: string
+      allow_uncommitted_key:
+        description: Sign with a key the repository has not committed yet (dry run only)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,10 +25,11 @@ permissions:
 env:
   KAIRO_CLOUD_CONFIGURED: '1'
   KAIRO_CLOUD_API_URL: https://kairo.saelix.com
+  KAIRO_UPDATE_KID: kairo-1
 
 jobs:
   build-linux:
-    name: Build ${{ matrix.arch }} deb
+    name: Build ${{ matrix.arch }} AppImage + deb
     strategy:
       fail-fast: false
       matrix:
@@ -70,33 +77,64 @@ jobs:
       - uses: ./.github/actions/prepare-wayland-clipboard
 
       - name: Build release inputs
+        env:
+          # Release artifacts carry the signed update gate; contributor builds compile it off.
+          KAIRO_UPDATES_ENABLED: '1'
         run: |
           pnpm run build:wsl-guest
           pnpm run build:release:javascript
 
-      - name: Package deb
+      - name: Package AppImage and deb
         env:
           ORCA_LINUX_ARM64_RELEASE: ${{ matrix.arch == 'arm64' && '1' || '' }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
+          set -euo pipefail
+          export KAIRO_UPDATE_FEED_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
           pnpm exec electron-builder \
             --config config/electron-builder.config.cjs \
-            --linux deb \
+            --linux AppImage deb \
             --${{ matrix.arch }} \
             --publish never
 
-      - name: Verify deb artifact
+      - name: Sign update artifacts
+        env:
+          KAIRO_UPDATE_SIGNING_KEY: ${{ secrets.KAIRO_UPDATE_SIGNING_KEY }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          # Only an explicit dispatch input may sign before the owner commits the derived key.
+          extra=()
+          if [[ "${{ inputs.allow_uncommitted_key }}" == "true" ]]; then
+            extra+=(--allow-uncommitted-key)
+          fi
+          node config/scripts/release/sign-linux-artifacts.mjs "${extra[@]}" dist/*.AppImage dist/*.deb
+
+      - name: Verify Linux update artifacts
         run: |
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
+          appimage="dist/${{ matrix.arch == 'x64' && 'kairo-linux.AppImage' || 'kairo-linux-arm64.AppImage' }}"
           deb="dist/kairo_${version}_${{ matrix.arch == 'x64' && 'amd64' || 'arm64' }}.deb"
+          manifest="dist/${{ matrix.arch == 'x64' && 'latest-linux.yml' || 'latest-linux-arm64.yml' }}"
+          test -s "$appimage"
+          test -s "$appimage.sig"
           test -s "$deb"
+          test -s "$deb.sig"
+          test -s "$manifest"
           dpkg-deb --info "$deb" >/dev/null
-          ls -l "$deb"
+          grep -q "sha512" "$manifest"
+          ls -l "$appimage" "$deb" "$manifest"
 
       - uses: actions/upload-artifact@v7
         with:
-          name: kairo-linux-deb-${{ matrix.arch }}
-          path: dist/kairo_*_${{ matrix.arch == 'x64' && 'amd64' || 'arm64' }}.deb
+          name: kairo-linux-${{ matrix.arch }}
+          path: |
+            dist/*.AppImage
+            dist/*.AppImage.sig
+            dist/*.deb
+            dist/*.deb.sig
+            dist/latest-linux*.yml
           if-no-files-found: error
           retention-days: 7
 
@@ -111,7 +149,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          pattern: kairo-linux-deb-*
+          pattern: kairo-linux-*
           path: dist
           merge-multiple: true
 
@@ -119,7 +157,7 @@ jobs:
         run: |
           set -euo pipefail
           cd dist
-          sha256sum ./*.deb | sed 's#  \./#  #' > SHA256SUMS
+          sha256sum ./*.AppImage ./*.deb ./*.sig ./*.yml | sed 's#  \./#  #' > SHA256SUMS
           cat SHA256SUMS
 
       - name: Create or update draft release
@@ -140,12 +178,54 @@ jobs:
               echo "::error::Release $TAG is already published; refusing to modify it."
               exit 1
             fi
-            gh release upload "$TAG" dist/*.deb dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" dist/*.AppImage dist/*.AppImage.sig dist/*.deb dist/*.deb.sig dist/latest-linux*.yml dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" dist/*.deb dist/SHA256SUMS \
+            gh release create "$TAG" dist/*.AppImage dist/*.AppImage.sig dist/*.deb dist/*.deb.sig dist/latest-linux*.yml dist/SHA256SUMS \
               --repo "$GITHUB_REPOSITORY" \
               --verify-tag \
               --draft \
               --title "$TAG" \
-              --notes "Kairo Linux packages for $TAG. Unsigned preview build; the release stays draft until an owner publishes it."
+              --notes "Kairo Linux packages for $TAG. Signed with the Kairo update key; the release stays draft until an owner publishes it."
           fi
+
+  verify-release:
+    name: Verify published signatures
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      # Draft releases are only visible to tokens with push access, so this read-only job needs the
+      # write scope to download assets the release job just created. It never mutates the release.
+      contents: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: none
+          cache-dependency-path: pnpm-lock.yaml
+
+      # Draft assets are only readable with an authenticated token; this job holds no write scope.
+      - name: Download draft release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          rm -rf verify-dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir verify-dist
+          ls -l verify-dist
+
+      # The same bundled verifier the app installs through; any artifact without a valid .sig fails.
+      - name: Verify signatures against the committed key
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          node config/scripts/release/verify-linux-artifacts.mjs verify-dist "$TAG"
