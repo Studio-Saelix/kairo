@@ -5,6 +5,7 @@ import { observedFromResult } from './miotsu-objective-observed-evidence.test-fi
 import {
   BRANCH,
   bindings,
+  completeObjectiveIssueTask,
   objective as objectiveRecord,
   ports
 } from './miotsu-objective-executor-test-data'
@@ -58,7 +59,7 @@ function seedTaskEvidence(
 ): void {
   const association = context.db.getMiotsuObjectiveRunByRunId(runId)!
   const binding = context.db.getMiotsuObjectiveIssueBinding(association, 42)!
-  context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result()))
+  completeObjectiveIssueTask(context, binding, result())
   context.db.upsertMiotsuObjectiveIssueEvidence({
     ...association,
     issueId: 42,
@@ -106,7 +107,7 @@ describe('Miotsu objective completion authority', () => {
     const binding = bindings(context, claimed.association.runId).find(
       (entry) => entry.issueId === 101
     )!
-    context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result()))
+    completeObjectiveIssueTask(context, binding, result())
     const advanced = await context.service.executor.advance(
       context.db.getMiotsuObjectiveRunByRunId(claimed.association.runId)!,
       context.server.objective

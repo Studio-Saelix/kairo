@@ -13,6 +13,12 @@ import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
 import { isAbsolute, normalize } from 'node:path'
+import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
+import {
+  agentCommandOverrideDetectionOptions,
+  detectInstalledAgents
+} from '../../preflight/installed-agent-detection'
+import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 
 /**
  * The real adapters. They use the orchestration worker-start placement path, the GitHub
@@ -49,12 +55,18 @@ async function dispatchObjectiveTask(
       message: `Kairo cannot launch the ${task.workerClass}/${task.modelClass} worker here.`
     }
   }
-  const agent = runtime.getClientSettings().defaultTuiAgent
+  const agent =
+    task.role === 'review'
+      ? await selectReviewAgent(runtime, db, task.reviewOfTaskId)
+      : runtime.getClientSettings().defaultTuiAgent
   if (agent === null || agent.length === 0) {
     return {
       ok: false,
       code: 'unsupported_capability',
-      message: 'no default agent is configured, so the agent worker class cannot be launched.'
+      message:
+        task.role === 'review'
+          ? 'no installed agent differs from the implementation agent, so the review cannot be independent.'
+          : 'no default agent is configured, so the agent worker class cannot be launched.'
     }
   }
   const environment = await verifyDispatchEnvironment(workspace.path, task)
@@ -114,6 +126,33 @@ async function dispatchObjectiveTask(
       message: redactMiotsuSecretText(`worker-start refused Task ${task.taskId}: ${detail}`)
     }
   }
+}
+
+/** A review must run under an agent other than the one that implemented the change. */
+async function selectReviewAgent(
+  runtime: OrcaRuntimeService,
+  db: OrchestrationDb,
+  implementationTaskId: string | undefined
+): Promise<string | null> {
+  if (implementationTaskId === undefined) {
+    return null
+  }
+  const dispatch = db.getDispatchContext(implementationTaskId)
+  const options =
+    dispatch === undefined ? undefined : db.getWorkerDispatch(dispatch.id)?.start_options
+  const implementationAgent = options === undefined ? null : workerStartOptionsAgent(options)
+  const settings = runtime.getClientSettings()
+  const installed = await detectInstalledAgents(
+    undefined,
+    agentCommandOverrideDetectionOptions(settings.agentCmdOverrides)
+  )
+  const disabled = new Set(settings.disabledTuiAgents ?? [])
+  return (
+    installed.find(
+      (candidate): candidate is string =>
+        isTuiAgent(candidate) && candidate !== implementationAgent && !disabled.has(candidate)
+    ) ?? null
+  )
 }
 
 /**

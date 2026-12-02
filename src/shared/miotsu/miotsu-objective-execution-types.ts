@@ -64,6 +64,9 @@ export type MiotsuObjectiveEvidenceFinding = Readonly<{
   severity: 'blocking' | 'non_blocking'
   status: 'open' | 'resolved'
   summary: string
+  /** An explicit principal acceptance, with a reason, is the only way an open blocking finding passes. */
+  acceptedBy?: string
+  acceptedReason?: string
 }>
 
 export type MiotsuObjectiveObservedReview = Readonly<{
@@ -221,6 +224,11 @@ export type MiotsuObjectiveTaskDispatch = Readonly<{
   workerClass: 'agent' | 'human'
   modelClass: 'economy' | 'standard' | 'frontier'
   maxConcurrentWorkers: number
+  /** Review work reads a pinned commit and never edits the implementation. */
+  role?: 'implementation' | 'review'
+  reviewOfTaskId?: string
+  reviewHeadSha?: string
+  reviewAttempt?: number
 }>
 
 export type MiotsuObjectiveExecutionRefusal =

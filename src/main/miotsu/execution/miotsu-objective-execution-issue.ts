@@ -12,11 +12,12 @@ import {
   objectiveBindingKey,
   pauseMiotsuObjectiveExecution
 } from './miotsu-objective-execution-binding'
-import { unobservedObjectiveGateSnapshot } from './miotsu-objective-execution-dispatch'
 import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
 import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failure'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { mergeObjectiveIssue } from './miotsu-objective-merge'
+import { advanceObjectiveReview } from './miotsu-objective-review-stage'
+import { observeObjectiveIssue, reuseRecordedEvidence } from './miotsu-objective-issue-observation'
 
 export type MiotsuObjectiveIssueGateEnvironment = Readonly<{
   db: OrchestrationDb
@@ -39,11 +40,24 @@ export async function runObjectiveIssueGate(
   const pause = (reason: string, actionKey: string): void => {
     pauseMiotsuObjectiveExecution(db, association, reason, actionKey)
   }
-  const observed = await observe(ports, association, objective, binding)
+  const observed = await observeObjectiveIssue(ports, association, objective, binding)
   // A cancel, pause or superseded revision during the awaited probe fences the merge.
   const afterProbe = readObjectiveExecutionFence(db, association)
   if (afterProbe !== 'live') {
     return 'paused'
+  }
+  if (binding.issueKind === 'code') {
+    const reviewOutcome = await advanceObjectiveReview(
+      environment,
+      association,
+      objective,
+      claim,
+      binding,
+      observed
+    )
+    if (reviewOutcome !== 'ready') {
+      return reviewOutcome
+    }
   }
   const recorded = db.getMiotsuObjectiveIssueEvidence(key, binding.issueId)
   const current = db.getMiotsuObjectiveIssueBinding(key, binding.issueId)
@@ -254,51 +268,4 @@ export async function runObjectiveIssueGate(
     throw error
   }
   return 'passed'
-}
-
-async function observe(
-  ports: MiotsuObjectiveExecutionPorts,
-  association: MiotsuObjectiveRunAssociation,
-  objective: MiotsuObjectiveRecord,
-  binding: MiotsuObjectiveIssueBinding
-): Promise<MiotsuObjectiveIssueGateSnapshot> {
-  if (ports.probe === undefined) {
-    return unobservedObjectiveGateSnapshot(
-      binding,
-      `probe unavailable: no independent evidence source observed issue ${binding.issueId}.`
-    )
-  }
-  try {
-    return await ports.probe({ association, objective, binding, taskResult: null })
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    return {
-      issuePresent: true,
-      repositoryState: 'unavailable',
-      observationError: `probe failed: the repository observation for issue ${binding.issueId} could not be read (${detail}).`
-    }
-  }
-}
-
-/**
- * A retry after a lost receipt reuses the verified observation, so the receipt id and body stay
- * identical and the merge Kairo already performed is never repeated. Rejected evidence is fresh.
- */
-function reuseRecordedEvidence(
-  recorded: {
-    state: 'collected' | 'verified' | 'rejected'
-    evidence: MiotsuObjectiveObservedEvidence | null
-  } | null,
-  observed: MiotsuObjectiveObservedEvidence | undefined
-): MiotsuObjectiveObservedEvidence | undefined {
-  if (observed === undefined || recorded?.evidence === null || recorded?.evidence === undefined) {
-    return observed
-  }
-  if (recorded.state === 'rejected') {
-    return observed
-  }
-  if (recorded.evidence.implementation?.headSha !== observed.implementation?.headSha) {
-    return observed
-  }
-  return recorded.evidence
 }

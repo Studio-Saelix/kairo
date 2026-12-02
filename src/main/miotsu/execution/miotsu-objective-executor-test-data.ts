@@ -9,6 +9,7 @@ import type {
   MiotsuObjectiveRunResult
 } from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
+import { objectiveReviewTaskSpec } from './miotsu-objective-review-task'
 
 export const INSTALLATION = '3f2504e0-4f89-41d3-9a0c-0305e82c3301'
 export const API_ORIGIN = 'https://miotsu.example.test'
@@ -230,4 +231,69 @@ export function bindingKey(association: MiotsuObjectiveRunAssociation) {
     objectiveId: association.objectiveId,
     revision: association.revision
   }
+}
+
+/** Creates the review Task the objective gate requires before it can consume a verdict. */
+export function completeObjectiveReview(
+  context: { db: OrchestrationDb },
+  binding: {
+    runId: string
+    objectiveId: string
+    revision: number
+    issueId: number
+    baseBranch: string
+    attempts: number
+  },
+  implementationTaskId: string
+): string {
+  const task = context.db.createTask({
+    runId: binding.runId,
+    parentId: implementationTaskId,
+    spec: objectiveReviewTaskSpec({
+      objectiveId: binding.objectiveId,
+      revision: binding.revision,
+      issueId: binding.issueId,
+      issueIdentifier: `MKT-${binding.issueId}`,
+      attempt: binding.attempts,
+      headSha: SHA,
+      repository: 'acme/miotsu',
+      branch: BRANCH,
+      baseBranch: binding.baseBranch
+    })
+  })
+  const dispatch = context.db.createStartingWorkerDispatch({
+    taskId: task.id,
+    taskRunId: binding.runId,
+    creator: { kind: 'system' },
+    maxDepth: 10,
+    startOptions: { agent: 'reviewer-test-agent' }
+  })
+  context.db.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
+  context.db.updateTaskStatus(
+    task.id,
+    'completed',
+    JSON.stringify({
+      review: { verdict: 'approve', headSha: SHA, ref: `test-review:${task.id}` },
+      findings: []
+    })
+  )
+  return task.id
+}
+
+/** Marks an implementation Task complete together with the review Task its gate now requires. */
+export function completeObjectiveIssueTask(
+  context: { db: OrchestrationDb },
+  binding: {
+    runId: string
+    objectiveId: string
+    revision: number
+    issueId: number
+    baseBranch: string
+    attempts: number
+    taskId: string
+  },
+  result: unknown
+): void {
+  context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result))
+  completeObjectiveReview(context, binding, binding.taskId)
 }

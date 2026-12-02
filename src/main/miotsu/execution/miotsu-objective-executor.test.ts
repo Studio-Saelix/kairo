@@ -14,6 +14,7 @@ import {
   SHA,
   bindingKey,
   bindings,
+  completeObjectiveIssueTask,
   observed,
   objective,
   ports,
@@ -80,8 +81,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    const firstTask = context.db.getTask(byIssue.get(101)!.taskId)!
-    context.db.updateTaskStatus(firstTask.id, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
     expect(context.db.getTask(byIssue.get(103)!.taskId)!.status).toBe('pending')
 
@@ -272,7 +272,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     const executor = new MiotsuObjectiveExecutor(context.db, ports({ merge }))
     const advanced = await executor.advance(association, objectiveRecord)
     expect(advanced.passedIssues).toEqual([101])
@@ -306,15 +306,13 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(
-      byIssue.get(101)!.taskId,
-      'completed',
-      JSON.stringify(
-        result(101, {
-          mergeDisposition: 'not_authorized',
-          mergeReason: 'The objective does not authorize a merge.'
-        })
-      )
+    completeObjectiveIssueTask(
+      context,
+      byIssue.get(101)!,
+      result(101, {
+        mergeDisposition: 'not_authorized',
+        mergeReason: 'The objective does not authorize a merge.'
+      })
     )
     const executor = new MiotsuObjectiveExecutor(context.db, ports({ merge, reportStatus }))
     const advanced = await executor.advance(association, objectiveRecord)
@@ -421,11 +419,7 @@ describe('Miotsu objective binding and constrained execution', () => {
       ports({ reportEvidence, completeObjective }, context.db)
     )
     const completeTask = (issueId: number) =>
-      context.db.updateTaskStatus(
-        byIssue.get(issueId)!.taskId,
-        'completed',
-        JSON.stringify(result(issueId))
-      )
+      completeObjectiveIssueTask(context, byIssue.get(issueId)!, result(issueId))
 
     completeTask(101)
     const first = await executor.advance(association, objectiveRecord)
@@ -470,7 +464,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     const executor = new MiotsuObjectiveExecutor(
       context.db,
       ports(
@@ -506,7 +500,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     const reportEvidence = vi.fn(async () => ({ ok: true }))
     const executor = new MiotsuObjectiveExecutor(
       context.db,
@@ -524,7 +518,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     const reportEvidence = vi.fn(async () => ({ ok: true }))
     const executor = new MiotsuObjectiveExecutor(
       context.db,
@@ -554,7 +548,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     let mergeCalls = 0
     let evidenceCalls = 0
     const executor = new MiotsuObjectiveExecutor(
@@ -597,7 +591,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     let mergeCalls = 0
     const firstExecutor = new MiotsuObjectiveExecutor(
       context.db,

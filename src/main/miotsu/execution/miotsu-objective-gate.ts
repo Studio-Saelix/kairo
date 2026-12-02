@@ -148,8 +148,20 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
   if (result.review.outcome !== 'approved') {
     return refuse('review_required', 'The independent review did not approve this work.')
   }
-  if (evidence.review.findings.some((finding) => finding.status !== 'resolved')) {
-    return refuse('review_findings_open', 'The independent review left findings unresolved.')
+  const blocking = evidence.review.findings.filter(
+    (finding) =>
+      finding.severity === 'blocking' &&
+      finding.status !== 'resolved' &&
+      !(
+        finding.acceptedBy === objective.principalId &&
+        (finding.acceptedReason ?? '').trim().length > 0
+      )
+  )
+  if (blocking.length > 0) {
+    return refuse(
+      'review_findings_open',
+      `The independent review left blocking findings unresolved: ${blocking.map((finding) => finding.id).join(', ')}.`
+    )
   }
 
   for (const requiredTest of objective.verification.requiredTests) {
@@ -174,11 +186,12 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
   if (evidence.checks.some((check) => check.status === 'failed')) {
     return refuse('ci_unverified', 'A recorded CI check failed.')
   }
+  const pinnedHead = implementation?.headSha ?? snapshot.headSha
   for (const check of evidence.checks) {
-    if (implementation !== undefined && check.headSha !== implementation.headSha) {
+    if (pinnedHead === undefined || check.headSha !== pinnedHead) {
       return refuse(
         'sha_mismatch',
-        `Check ${check.name} was recorded for ${check.headSha ?? 'no head'}, not the implementation head.`
+        `Check ${check.name} was recorded for ${check.headSha ?? 'no head'}, not the pinned head.`
       )
     }
   }
@@ -188,8 +201,8 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
       (check) =>
         check.name === name &&
         check.status === 'passed' &&
-        implementation !== undefined &&
-        check.headSha === implementation.headSha
+        pinnedHead !== undefined &&
+        check.headSha === pinnedHead
     )
     if (!passed) {
       return refuse(
@@ -203,8 +216,8 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
       (check) =>
         check.status === 'passed' &&
         check.url !== undefined &&
-        implementation !== undefined &&
-        check.headSha === implementation.headSha
+        pinnedHead !== undefined &&
+        check.headSha === pinnedHead
     )
     if (!passed) {
       return refuse('ci_required', 'The objective requires a passed CI check at the head.')

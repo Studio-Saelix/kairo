@@ -96,7 +96,8 @@ export async function probeObjectiveIssue(
   const review = readIndependentObjectiveReview(db, {
     runId: association.runId,
     implementationTaskId: binding.taskId,
-    implementationHeadSha: pulledRequest.headSha
+    implementationHeadSha: pulledRequest.headSha,
+    attempt: binding.attempts
   })
   if (!review.ok) {
     return observationError(binding, review.message)

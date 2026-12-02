@@ -4,6 +4,7 @@ import type {
   MiotsuObjectiveObservedReview
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
+import { findObjectiveReviewTask, objectiveReviewTaskHead } from './miotsu-objective-review-task'
 
 export type MiotsuObjectiveReviewReport = Readonly<{
   verdict: MiotsuObjectiveObservedReview['verdict']
@@ -18,8 +19,9 @@ export type MiotsuObjectiveReviewRead =
   | { ok: false; message: string }
 
 /**
- * A verdict counts only when a review Task, whose agent differs from the implementation worker,
- * reports the exact observed commit and names where the review can be read.
+ * A verdict counts only when the objective's own review Task, whose agent differs from the
+ * implementation worker, reports the exact commit the Task was pinned to. No other Task can
+ * supply a review, and an open blocking finding stays open unless explicitly accepted.
  */
 export function readIndependentObjectiveReview(
   db: OrchestrationDb,
@@ -27,6 +29,7 @@ export function readIndependentObjectiveReview(
     runId: string
     implementationTaskId: string
     implementationHeadSha: string
+    attempt: number
   }
 ): MiotsuObjectiveReviewRead {
   const implementationAgent = workerAgentOfTask(db, input.implementationTaskId)
@@ -36,45 +39,57 @@ export function readIndependentObjectiveReview(
       message: `review unavailable: the implementation worker for ${input.implementationTaskId} has no recorded agent, so independence cannot be proven.`
     }
   }
-  const reports: MiotsuObjectiveReviewReport[] = []
-  for (const task of db.listTasks({ runId: input.runId })) {
-    if (task.id === input.implementationTaskId || task.status !== 'completed') {
-      continue
-    }
-    const report = parseReviewReport(task.result)
-    if (report === null || report.headSha !== input.implementationHeadSha) {
-      continue
-    }
-    const agent = workerAgentOfTask(db, task.id)
-    if (agent === null || agent.length === 0 || agent === implementationAgent) {
-      continue
-    }
-    reports.push({ ...report, reviewer: agent })
-  }
-  if (reports.length === 0) {
+  const reviewTask = findObjectiveReviewTask(db, {
+    runId: input.runId,
+    implementationTaskId: input.implementationTaskId,
+    attempt: input.attempt
+  })
+  if (reviewTask === null) {
     return {
       ok: false,
-      message: `review unavailable: no independent review Task reported commit ${input.implementationHeadSha}.`
+      message: `review unavailable: no review Task exists for implementation ${input.implementationTaskId} attempt ${input.attempt}.`
     }
   }
-  const changesRequested = reports.some((report) => report.verdict === 'changes_requested')
-  const findings = dedupeFindings(reports.flatMap((report) => report.findings))
-  const resolvedAtReview = reports.some(
-    (report) => report.verdict === 'approved-with-findings-resolved'
-  )
-  const latest = reports.at(-1) ?? reports[0]
+  if (reviewTask.status !== 'completed') {
+    return {
+      ok: false,
+      message: `review unavailable: review Task ${reviewTask.id} is ${reviewTask.status}, not completed.`
+    }
+  }
+  const pinnedHead = objectiveReviewTaskHead(reviewTask)
+  if (pinnedHead !== input.implementationHeadSha) {
+    return {
+      ok: false,
+      message: `review unavailable: review Task ${reviewTask.id} is pinned to ${pinnedHead ?? 'no commit'}, not ${input.implementationHeadSha}.`
+    }
+  }
+  const report = parseReviewReport(reviewTask.result)
+  if (report === null || report.headSha !== input.implementationHeadSha) {
+    return {
+      ok: false,
+      message: `review unavailable: review Task ${reviewTask.id} did not report commit ${input.implementationHeadSha}.`
+    }
+  }
+  const reviewer = workerAgentOfTask(db, reviewTask.id)
+  if (reviewer === null || reviewer.length === 0) {
+    return {
+      ok: false,
+      message: `review unavailable: review Task ${reviewTask.id} has no recorded reviewer agent.`
+    }
+  }
+  if (reviewer === implementationAgent) {
+    return {
+      ok: false,
+      message: `review unavailable: ${reviewer} implemented and reviewed its own work.`
+    }
+  }
   return {
     ok: true,
     review: {
-      verdict: changesRequested
-        ? 'changes_requested'
-        : resolvedAtReview
-          ? 'approved-with-findings-resolved'
-          : 'approve',
-      ref: latest.ref,
-      reviewer: latest.reviewer,
-      // An approval never closes a finding the report left open; only an explicit resolution does.
-      findings
+      verdict: report.verdict,
+      ref: report.ref,
+      reviewer,
+      findings: report.findings
     }
   }
 }
@@ -134,7 +149,7 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
     headSha,
     ref: `worker_report:${messageId}`,
     reviewer: '',
-    findings: parseFindings(parsed.findings)
+    findings: dedupeFindings([...parseFindings(parsed.findings), ...parseFindingsFromText(body)])
   }
 }
 
@@ -183,8 +198,40 @@ function parseFindings(value: unknown): MiotsuObjectiveEvidenceFinding[] {
       id: entry.id,
       severity: entry.severity === 'blocking' ? 'blocking' : 'non_blocking',
       status: entry.status === 'resolved' ? 'resolved' : 'open',
-      summary: entry.summary
+      summary: entry.summary,
+      ...(typeof entry.acceptedBy === 'string' && entry.acceptedBy.length > 0
+        ? { acceptedBy: entry.acceptedBy }
+        : {}),
+      ...(typeof entry.acceptedReason === 'string' ? { acceptedReason: entry.acceptedReason } : {})
     })
+  }
+  return findings
+}
+
+/** Real worker reports carry findings in prose; a line that opens a finding must not be dropped. */
+function parseFindingsFromText(body: string): MiotsuObjectiveEvidenceFinding[] {
+  const findings: MiotsuObjectiveEvidenceFinding[] = []
+  const line =
+    /^\s*(?:[-*]\s*)?(?:finding\s+)?([A-Za-z][\w.-]*)\s*:?\s*(?:\(|\[)?\s*(blocking|non[_-]?blocking)\s*[, ]+\s*(open|resolved)\s*(?:\)|\])?\s*[:—-]?\s*(.+)$/gim
+  for (const match of body.matchAll(line)) {
+    findings.push({
+      id: match[1],
+      severity: match[2].toLowerCase().startsWith('non') ? 'non_blocking' : 'blocking',
+      status: match[3].toLowerCase() === 'resolved' ? 'resolved' : 'open',
+      summary: match[4].trim()
+    })
+  }
+  const accepted =
+    /^\s*accepted(?:\s+finding)?\s+([A-Za-z][\w.-]*)\s+by\s+([^\s:—-]+)\s*[:—-]\s*(.+)$/gim
+  for (const match of body.matchAll(accepted)) {
+    const finding = findings.find((entry) => entry.id === match[1])
+    if (finding !== undefined) {
+      findings[findings.indexOf(finding)] = {
+        ...finding,
+        acceptedBy: match[2],
+        acceptedReason: match[3].trim()
+      }
+    }
   }
   return findings
 }

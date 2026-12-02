@@ -13,6 +13,7 @@ import {
   SHA,
   bindingKey,
   bindings,
+  completeObjectiveIssueTask,
   observed,
   objective,
   ports,
@@ -116,7 +117,7 @@ describe('Miotsu objective dispatch admission', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     const dispatched: string[] = []
     const executor = new MiotsuObjectiveExecutor(
       context.db,
@@ -152,7 +153,7 @@ describe('Miotsu objective dispatch admission', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     const merge = vi.fn(async () => ({ ok: true as const, mergeSha: MERGE_SHA }))
     const executor = new MiotsuObjectiveExecutor(
       context.db,
@@ -187,7 +188,7 @@ describe('Miotsu objective dispatch admission', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(101)!.taskId, 'completed', JSON.stringify(result(101)))
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
     const reportEvidence = vi.fn(async () => ({ ok: true }))
     const executor = new MiotsuObjectiveExecutor(
       context.db,
@@ -214,7 +215,7 @@ describe('Miotsu objective dispatch admission', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(byIssue.get(102)!.taskId, 'completed', JSON.stringify(result(102)))
+    completeObjectiveIssueTask(context, byIssue.get(102)!, result(102))
     const executor = new MiotsuObjectiveExecutor(context.db, ports({ merge }))
     const advanced = await executor.advance(association, objectiveRecord)
     expect(merge).not.toHaveBeenCalled()

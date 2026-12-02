@@ -576,7 +576,7 @@ describe('Miotsu objective intake and lifecycle', () => {
     if (evidence.ok) {
       return
     }
-    expect(evidence.error.detail).toBe('evidence_missing')
+    expect(evidence.error.detail).toBe('gate_pending')
     expect(context.server.receipts.size).toBe(0)
   })
 
