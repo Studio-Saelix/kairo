@@ -216,6 +216,53 @@ or Sencho health checks.
 `TRUSTED_PROXY_HOPS` is the proxy rule: one Caddy in front → `1`; the app reached directly → `0`
 (ignore `X-Forwarded-For`, key rate limits on the socket address).
 
+### The console (`/admin`)
+
+The console is served by the same app on the identity origin, never on the artifacts origin.
+Caddy needs no change: `https://<KAIRO_CLOUD_HOST>/admin` is the entry point and redirects to
+`/admin/login` when there is no live session. Sign-in reuses the existing authorize page and needs
+the account's password and a current TOTP code. `AUTH_ALLOWED_CLIENT_IDS` must include
+`kairo-console` (the default is `orca-desktop,kairo-console`); the console client may use exactly
+one callback, `<PUBLIC_BASE_URL>/admin/callback`.
+
+The browser holds `__Host-kairo-console` (HttpOnly, Secure, `Path=/`, SameSite=Strict) and the
+server holds a `console_sessions` row tied to a `session_families` row. It expires after 12 hours.
+The token rotates on a schedule, not on every request: `CONSOLE_TOKEN_ROTATE_AFTER_MS` (default
+600000, 10 minutes) after issue the next authenticated request mints a replacement, and between
+rotations the same cookie is accepted with no `Set-Cookie`, so a page may fan out across the read
+API. A replaced hash stays accepted for 60 seconds so a request already in flight with the old
+cookie still succeeds. A replay after that grace is refused, and a second replay revokes the
+session. End the session with the console's sign-out, by disabling the account
+(`node dist/cli/account.js disable`, which revokes the account's families and machines), or by
+revoking every live console session for the account and their families:
+
+```sh
+docker compose exec postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "
+  UPDATE console_sessions SET revoked_at = now()
+   WHERE account_id = '<account-uuid>' AND revoked_at IS NULL;
+  UPDATE session_families SET revoked_at = now()
+   WHERE id IN (SELECT family_id FROM console_sessions WHERE account_id = '<account-uuid>');
+"
+```
+
+`IN (SELECT …)` is deliberate: an account can hold several live sessions (one family per sign-in,
+for example two browsers), and `id = (SELECT …)` fails as soon as that subquery returns more than
+one row.
+
+Deployment-wide data has no owning account, so `CONSOLE_OPERATOR_ACCOUNT_IDS` (comma-separated
+account ids) gates readiness and the rejection counters. Leave it empty and those endpoints answer
+`403 {"error":"operator_only"}` for every account, and the shell omits their panels. A role column
+on `accounts` replaces the list when the owner settles the operator model. Separately, the daily
+retention sweep deletes expired and revoked `console_sessions` rows, and the table stores no client
+IP at all.
+
+Every non-GET needs `X-Kairo-CSRF` (the shell's `meta[name=csrf-token]`) and an `Origin` equal to
+`PUBLIC_BASE_URL`. The two destructive actions (`POST /admin/api/artifacts/:slug/delete`,
+`POST /admin/api/machines/:machineId/revoke`) resolve the target before a fresh TOTP in `totp` is
+verified, so a stale slug or id returns `404` without spending the code; a stale or replayed code is
+still rejected. Console responses carry the design's CSP and `no-store`; the artifacts origin
+answers `/admin` with `404`, and its Caddy site only proxies `/a/*`.
+
 ## 7. Backups
 
 Backups are encrypted with `age` before they touch disk. Only the public recipient is on the VM.

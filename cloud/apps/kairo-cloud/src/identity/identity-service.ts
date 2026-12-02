@@ -138,6 +138,46 @@ function safeEqual(left: string, right: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
+export type AuthorizationRedemptionInput = Readonly<{
+  code: string
+  codeVerifier: string
+  nonce: string
+  redirectUri: string
+  state: string
+  localProfileId: string
+}>
+
+export type AuthorizationRedemption =
+  | { ok: true; account: AccountRow; clientId: string }
+  | { ok: false; status: number; code: string }
+
+// Shared by POST /v1/desktop/auth/session and the console callback. The code is consumed first, so
+// a mismatch burns it rather than leaving it redeemable. The caller must name the client it is
+// redeeming for: the allowlist alone would let a console code become a desktop refresh token.
+export async function redeemAuthorizationCode(
+  deps: Readonly<{ db: Database; now: () => number }>,
+  input: AuthorizationRedemptionInput,
+  expectedClientId: string
+): Promise<AuthorizationRedemption> {
+  const consumed = await consumeAuthCode(deps.db, sha256(input.code))
+  if (!consumed) return { ok: false, status: 400, code: 'invalid_grant' }
+  // The row is the source of truth for the client; every mismatch is one indistinguishable error.
+  if (
+    consumed.clientId !== expectedClientId ||
+    !safeEqual(pkceChallenge(input.codeVerifier), consumed.codeChallenge) ||
+    consumed.redirectUri !== input.redirectUri ||
+    consumed.state !== input.state ||
+    consumed.nonce !== input.nonce ||
+    consumed.localProfileId !== input.localProfileId
+  ) {
+    return { ok: false, status: 400, code: 'invalid_grant' }
+  }
+
+  const account = await findAccountById(deps.db, consumed.accountId)
+  if (!account || account.disabledAt) return { ok: false, status: 403, code: 'account_disabled' }
+  return { ok: true, account, clientId: consumed.clientId }
+}
+
 function sessionFlags(now: number) {
   return {
     flags: { 'connector.hostKey': true },
@@ -526,22 +566,10 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     const body = SessionBody.safeParse(await readJson(c))
     if (!body.success) return error(c, 400, 'invalid_request')
 
-    const consumed = await consumeAuthCode(db, sha256(body.data.code))
-    if (!consumed) return error(c, 400, 'invalid_grant')
-    // The row is the source of truth for the client; every mismatch is one indistinguishable error.
-    if (
-      !config.auth.allowedClientIds.includes(consumed.clientId) ||
-      !safeEqual(pkceChallenge(body.data.codeVerifier), consumed.codeChallenge) ||
-      consumed.redirectUri !== body.data.redirectUri ||
-      consumed.state !== body.data.state ||
-      consumed.nonce !== body.data.nonce ||
-      consumed.localProfileId !== body.data.localProfileId
-    ) {
-      return error(c, 400, 'invalid_grant')
-    }
-
-    const account = await findAccountById(db, consumed.accountId)
-    if (!account || account.disabledAt) return error(c, 403, 'account_disabled')
+    // The desktop endpoint only redeems codes it minted; a console code must use the console callback.
+    const redeemed = await redeemAuthorizationCode({ db, now }, body.data, 'orca-desktop')
+    if (!redeemed.ok) return error(c, redeemed.status, redeemed.code)
+    const account = redeemed.account
 
     const access = await issueAccessToken(account.id)
     const refreshToken = randomToken()

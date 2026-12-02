@@ -74,6 +74,7 @@ describe('parseConfig', () => {
     expect(config.port).toBe(8080)
     expect(config.logLevel).toBe('info')
     expect(config.publicBaseUrl).toBe('https://kairo.example.test')
+    expect(config.console.tokenRotateAfterMs).toBe(10 * 60_000)
     expect(Object.isFrozen(config) && Object.isFrozen(config.session)).toBe(true)
   })
 
@@ -91,9 +92,9 @@ describe('parseConfig', () => {
     expect(described).toContain('"GITHUB_WEBHOOK_SECRET":"absent"')
   })
 
-  it('defaults the identity surface to the single desktop client and organization', () => {
+  it('defaults the identity surface to the desktop and console clients and organization', () => {
     const config = parseConfig(valid)
-    expect(config.auth.allowedClientIds).toEqual(['orca-desktop'])
+    expect(config.auth.allowedClientIds).toEqual(['orca-desktop', 'kairo-console'])
     expect(config.auth.organizationId).toBe('kairo')
     expect(config.auth.trustedProxyHops).toBe(0)
     expect(config.session.previousSigningKey).toBeUndefined()
@@ -101,6 +102,13 @@ describe('parseConfig', () => {
 
   it('accepts one trusted proxy hop for the deployed stack', () => {
     expect(parseConfig({ ...valid, TRUSTED_PROXY_HOPS: '1' }).auth.trustedProxyHops).toBe(1)
+  })
+
+  it('defaults the console operator list to empty and parses a comma-separated one', () => {
+    expect(parseConfig(valid).console.operatorAccountIds).toEqual([])
+    expect(
+      parseConfig({ ...valid, CONSOLE_OPERATOR_ACCOUNT_IDS: ' a , b ,, ' }).console.operatorAccountIds
+    ).toEqual(['a', 'b'])
   })
 
   it('refuses a previous key without an id and a malformed retirement instant', () => {

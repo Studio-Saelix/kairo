@@ -12,6 +12,7 @@ import { runConnectorMaintenance } from './connector/connector-queue.js'
 import { runRetention } from './maintenance/retention.js'
 import { createArtifactRoutes } from './artifacts/artifact-service.js'
 import { createArtifactBlobStore, sweepArtifactBlobs } from './artifacts/artifact-blob-store.js'
+import { createConsoleRoutes } from './console/console-service.js'
 import { createGitHubWebhookRoutes } from './webhooks/github-webhook-service.js'
 import { createAppBotUserIdResolver } from './github/github-app-bot.js'
 import { createApp } from './server.js'
@@ -107,6 +108,16 @@ const artifacts =
         blobs: artifactBlobs,
         trustedProxyHops: config.auth.trustedProxyHops
       })
+// The console is part of the identity origin. Blob deletion is reused when the artifact surface
+// exists; without it the action still soft-deletes the row and the daily sweep removes the blobs.
+const consoleRoutes = createConsoleRoutes({
+  db,
+  logger,
+  config,
+  encryptionKey,
+  expectedMigration,
+  ...(artifactBlobs === undefined ? {} : { blobs: artifactBlobs })
+})
 // With two public origins configured, neither host reaches the other's surface — even when a tunnel
 // forwards every Host to this process and Caddy is not in front.
 const hosts =
@@ -158,6 +169,7 @@ const server = createAdaptorServer(
     connector,
     ...(webhooks ? { webhooks } : {}),
     ...(artifacts ? { artifacts } : {}),
+    console: consoleRoutes,
     ...(hosts ? { hosts } : {})
   })
 )

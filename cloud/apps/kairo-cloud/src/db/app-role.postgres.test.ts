@@ -114,6 +114,27 @@ describe.skipIf(!databaseUrl)('restricted database roles', () => {
     ).rejects.toMatchObject({ code: '42501' })
   })
 
+  it('can read the console audit columns but never detail', async () => {
+    await expect(
+      appDb.query(`INSERT INTO ${schema}.audit_events (kind) VALUES ('console_row')`)
+    ).resolves.toBeDefined()
+    await expect(
+      appDb.query(`SELECT count(*)::int AS count FROM ${schema}.console_sessions`)
+    ).resolves.toBeDefined()
+
+    await expect(
+      appDb.query(
+        `SELECT kind, created_at, account_id FROM ${schema}.audit_events ORDER BY created_at`
+      )
+    ).resolves.toBeDefined()
+    await expect(
+      appDb.query(`SELECT detail FROM ${schema}.audit_events`)
+    ).rejects.toMatchObject({ code: '42501' })
+    await expect(
+      appDb.query(`SELECT id, kind FROM ${schema}.audit_events`)
+    ).rejects.toMatchObject({ code: '42501' })
+  })
+
   it('has no path to audit deletion: the prune function is gone', async () => {
     const present = await appDb.query(
       `SELECT to_regprocedure('${schema}.kairo_prune_audit_events(text,integer)') AS present`
