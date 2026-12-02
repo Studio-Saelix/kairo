@@ -12,6 +12,10 @@ function cleanEnvString(value: string | undefined, fallback: string): string {
   return trimmed || fallback
 }
 
+function devIdentityEnv(kairoName: string, orcaName: string): string | undefined {
+  return process.env[kairoName] ?? process.env[orcaName]
+}
+
 function defaultDevOrganizations(): OrcaCloudOrgSummary[] {
   return [
     { orgId: 'dev-personal', name: 'Personal', role: 'Owner' },
@@ -57,9 +61,18 @@ export function createDevOrcaCloudSession(
     expiresAt: Date.now() + DEV_SESSION_TTL_MS,
     cloud: {
       cloudProfileId,
-      userId: cleanEnvString(process.env.ORCA_CLOUD_DEV_USER_ID, 'dev-user'),
-      email: cleanEnvString(process.env.ORCA_CLOUD_DEV_EMAIL, 'dev@orca.local'),
-      displayName: cleanEnvString(process.env.ORCA_CLOUD_DEV_DISPLAY_NAME, 'Orca Dev'),
+      userId: cleanEnvString(
+        devIdentityEnv('KAIRO_CLOUD_DEV_USER_ID', 'ORCA_CLOUD_DEV_USER_ID'),
+        'dev-user'
+      ),
+      email: cleanEnvString(
+        devIdentityEnv('KAIRO_CLOUD_DEV_EMAIL', 'ORCA_CLOUD_DEV_EMAIL'),
+        'dev@orca.local'
+      ),
+      displayName: cleanEnvString(
+        devIdentityEnv('KAIRO_CLOUD_DEV_DISPLAY_NAME', 'ORCA_CLOUD_DEV_DISPLAY_NAME'),
+        'Orca Dev'
+      ),
       activeOrgId: selectedOrg?.orgId,
       activeOrgName: selectedOrg?.name,
       linkedAt: Date.now()

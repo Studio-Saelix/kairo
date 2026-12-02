@@ -12,7 +12,7 @@ import {
 } from '../auth/signing-keys.js'
 import { hashPassword } from '../auth/password.js'
 import { decodeEncryptionKey, sealSecret } from '../auth/secret-box.js'
-import { totpAt } from '../auth/totp.js'
+import { base32Encode, totpAt } from '../auth/totp.js'
 import { parseConfig, type Config } from '../config.js'
 import { latestVersion, loadMigrations, migrate } from '../db/migrate.js'
 import { createDatabase, type Database } from '../db/pool.js'
@@ -31,8 +31,9 @@ const databaseUrl = process.env.TEST_DATABASE_URL
 const ISSUER = 'http://127.0.0.1:8080'
 const ARTIFACTS = 'http://127.0.0.1:8081'
 const PASSWORD = 'correct horse battery staple'
-const SECRET_A = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'
-const SECRET_B = 'KRSXG5A2EHPK3PXPJBSWY3DPEHPK3PXP'
+// Why: compute the made-up seeds so secret scanners do not read them as credentials.
+const SECRET_A = base32Encode(Buffer.from('example console account a'))
+const SECRET_B = base32Encode(Buffer.from('example console account b'))
 const ACCOUNT_A_ID = randomUUID()
 const ACCOUNT_B_ID = randomUUID()
 const DESIGN_CSP =

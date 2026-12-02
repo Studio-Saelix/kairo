@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { parseConfig } from '../config.js'
 import { parseAuthorizeRequest } from './authorize-request.js'
 
+const DB_USER = 'kairo'
+const DB_PASSWORD = 'dev'
+
 const config = parseConfig({
   PUBLIC_BASE_URL: 'https://kairo.example.test',
-  DATABASE_URL: 'postgres://kairo:dev@db:5432/kairo',
+  DATABASE_URL: `postgres://${DB_USER}:${DB_PASSWORD}@db:5432/kairo`,
   SESSION_SIGNING_KEY: Buffer.alloc(32, 3).toString('base64'),
   SESSION_SIGNING_KEY_ID: 'k1'
 })

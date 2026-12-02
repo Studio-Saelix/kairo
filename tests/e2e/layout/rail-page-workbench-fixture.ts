@@ -67,11 +67,10 @@ export const test = electronTest.extend<{
       const origin = `http://127.0.0.1:${address.port}`
       await provideFixture({
         KAIRO_ARTIFACTS_API_URL: origin,
-        ORCA_CLOUD_API_URL: origin,
-        ORCA_CLOUD_CLIENT_ID: 'workbench-fixture',
-        ORCA_CLOUD_DEV_AUTH: '1',
-        ORCA_CLOUD_DEV_DISPLAY_NAME: 'Example Account',
-        ORCA_CLOUD_DEV_EMAIL: 'example@example.invalid'
+        KAIRO_CLOUD_API_URL: origin,
+        KAIRO_CLOUD_DEV_AUTH: '1',
+        KAIRO_CLOUD_DEV_DISPLAY_NAME: 'Example Account',
+        KAIRO_CLOUD_DEV_EMAIL: 'example@example.invalid'
       })
     } finally {
       server.closeAllConnections()
