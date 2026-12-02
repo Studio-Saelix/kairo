@@ -274,8 +274,8 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       watchMacStaging: (version) => this.watchMacStaging(version),
       shouldDeferMacQuitForInstall: () => this.updateInstallMode === 'interactive',
       recordCompletedUpdateCheck: () => this.recordCompletedUpdateCheck(),
-      verifyDownloadedUpdateSignature: (version, downloadedFile, fence) =>
-        this.verifyDownloadedUpdateSignature(version, downloadedFile, fence),
+      verifyDownloadedUpdateSignature: (version, downloadedFile, fence, sourcePath) =>
+        this.verifyDownloadedUpdateSignature(version, downloadedFile, fence, sourcePath),
       restoreReleaseUpdateSource: () => this.restoreReleaseUpdateSource(),
       sendCheckFailureStatus: (message, userInitiated, source, sourceError) =>
         this.sendCheckFailureStatus(message, userInitiated, source, sourceError),

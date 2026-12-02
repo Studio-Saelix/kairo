@@ -44,7 +44,8 @@ export type UpdaterHandlerContext = {
   verifyDownloadedUpdateSignature: (
     version: string,
     downloadedFile?: string | null,
-    fence?: number
+    fence?: number,
+    sourcePath?: string
   ) => Promise<UpdateSignatureVerdict | null>
   restoreReleaseUpdateSource: () => void
   sendCheckFailureStatus: (

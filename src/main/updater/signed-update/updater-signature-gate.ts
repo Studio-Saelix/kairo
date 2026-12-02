@@ -103,18 +103,19 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
   protected async verifyDownloadedUpdateSignature(
     version: string,
     downloadedFile?: string | null,
-    fence: number = this.currentDownloadedUpdateEvent
+    fence: number = this.currentDownloadedUpdateEvent,
+    sourcePath?: string
   ): Promise<UpdateSignatureVerdict | null> {
     if (downloadedFile) {
       this.downloadedArtifactPath = downloadedFile
     }
     // Re-verification always replaces the cached verdict, including when the file was swapped.
     this.verifiedUpdateArtifact = null
-    const artifactPath = this.downloadedArtifactPath
+    const artifactPath = sourcePath ?? this.downloadedArtifactPath
     if (this.activeUpdateSource === 'local') {
       return this.isCurrentDownloadedUpdateEvent(fence) ? { ok: true, kid: 'local-build' } : null
     }
-    if (!artifactPath) {
+    if (!artifactPath || !this.downloadedArtifactPath) {
       return this.isCurrentDownloadedUpdateEvent(fence)
         ? {
             ok: false,
@@ -125,7 +126,7 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
     }
     const verdict = await verifyKairoUpdateSignature({
       artifactPath,
-      artifactFilename: path.basename(artifactPath),
+      artifactFilename: path.basename(this.downloadedArtifactPath),
       feedUrl: this.activeUpdateFeedUrl,
       targetVersion: version,
       runningVersion: app.getVersion(),
@@ -137,7 +138,11 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
       return null
     }
     if (verdict.ok) {
-      this.verifiedUpdateArtifact = { version, path: artifactPath, kid: verdict.kid }
+      this.verifiedUpdateArtifact = {
+        version,
+        path: this.downloadedArtifactPath,
+        kid: verdict.kid
+      }
     }
     return verdict
   }

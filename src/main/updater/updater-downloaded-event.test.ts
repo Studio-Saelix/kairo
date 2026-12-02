@@ -13,7 +13,21 @@ vi.mock('electron', () => ({
 }))
 
 vi.mock('../cli/appimage/appimage-copy-pre-extraction', () => ({
+  predictInstalledAppImagePath: (appImagePath: string) => appImagePath,
   preExtractDownloadedAppImageUpdate: vi.fn(async () => true)
+}))
+
+vi.mock('./linux-package/appimage-runtime-identity-async', () => ({
+  resolveAppImageRuntimeIdentityAsync: async () => ({
+    appImagePath: '/fixture/installed/Kairo-1.0.0.AppImage'
+  })
+}))
+
+vi.mock('./signed-update/updater-downloaded-snapshot', () => ({
+  snapshotDownloadedUpdate: vi.fn(async (path: string) => ({
+    path: `${path}.verified`,
+    dispose: vi.fn(async () => {})
+  }))
 }))
 
 vi.mock('./linux-package/linux-package-downloaded-status', async (importOriginal) => ({
@@ -95,11 +109,17 @@ describe('handleUpdateDownloaded', () => {
       version: '2.0.0',
       downloadedFile: '/fixture/pending.AppImage'
     })
+    await vi.waitFor(() => expect(verify).toHaveBeenCalled(), { timeout: 1000 })
     harness.startNewerEvent()
     resolveVerify({ ok: true, kid: 'release' })
     await flushAsync()
 
-    expect(verify).toHaveBeenCalledWith('2.0.0', '/fixture/pending.AppImage', 1)
+    expect(verify).toHaveBeenCalledWith(
+      '2.0.0',
+      '/fixture/pending.AppImage',
+      1,
+      '/fixture/pending.AppImage.verified'
+    )
     expect(harness.sendStatus).not.toHaveBeenCalled()
     expect(harness.clearDownloadedUpdateArtifact).not.toHaveBeenCalled()
     expect(preExtractDownloadedAppImageUpdate).not.toHaveBeenCalled()
@@ -145,8 +165,9 @@ describe('handleUpdateDownloaded', () => {
     await flushAsync()
 
     expect(preExtractDownloadedAppImageUpdate).toHaveBeenCalledWith(
-      '/fixture/current.AppImage',
-      expect.any(Function)
+      '/fixture/current.AppImage.verified',
+      expect.any(Function),
+      expect.objectContaining({ downloadVerified: true })
     )
     expect(harness.sendStatus).toHaveBeenCalledWith({
       state: 'downloaded',

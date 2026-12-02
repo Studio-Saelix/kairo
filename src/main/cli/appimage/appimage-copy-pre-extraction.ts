@@ -27,6 +27,10 @@ const GENERATION_EXECUTABLE_NAME = CLI_COMMAND_NAME
 export type AppImageCopyPreExtractionOptions = {
   /** The running AppImage; defaults to this process's validated one. */
   appImagePath?: string
+  /** Predicted install destination when the extracted source is a private verified snapshot. */
+  installedAppImagePath?: string
+  /** The caller verified this exact file; skip electron-updater's pending-cache check. */
+  downloadVerified?: boolean
   cacheRootPath?: string
   runExtract?: AppImageExtractRunner
   probeCache?: (cacheRootPath: string, appImagePath: string) => Promise<string | null>
@@ -118,12 +122,17 @@ export async function preExtractDownloadedAppImageUpdate(
   }
   const log = options.log ?? ((line: string) => console.log(line))
   try {
-    // Extraction executes the file; accept only electron-updater's verified download.
+    // Extraction executes the file; accept only electron-updater's verified download unless the
+    // caller pinned and verified a private snapshot of these bytes.
     const download = await lstat(downloadedFile)
-    if (!download.isFile() || !(await isUpdateDownload(downloadedFile))) {
+    if (
+      !download.isFile() ||
+      (!options.downloadVerified && !(await isUpdateDownload(downloadedFile)))
+    ) {
       return false
     }
-    const installedAppImagePath = predictInstalledAppImagePath(appImagePath, downloadedFile)
+    const installedAppImagePath =
+      options.installedAppImagePath ?? predictInstalledAppImagePath(appImagePath, downloadedFile)
     // Why: the updater's `mv` keeps the file identity that keys the copy only within one filesystem.
     if (download.dev !== (await stat(dirname(installedAppImagePath))).dev) {
       log('[appimage-copy] Not unpacking the update: it installs onto another filesystem')
