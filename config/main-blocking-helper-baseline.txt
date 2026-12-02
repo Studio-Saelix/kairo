@@ -382,7 +382,7 @@
 6 src/main/daemon/admission/host-terminal-ledger.ts
 1 src/main/daemon/admission/host-terminal-policy.ts
 1 src/main/daemon/admission/legacy-restore-records.ts
-13 src/main/daemon/daemon-entry.ts # +1: exit-only AppImage lease cleanup registered at daemon startup
+12 src/main/daemon/daemon-entry.ts
 7 src/main/daemon/endpoint/identity/daemon-pid-identity.ts
 1 src/main/daemon/endpoint/identity/daemon-process-inspection.ts
 4 src/main/daemon/endpoint/identity/daemon-process-start-time.ts
@@ -553,7 +553,7 @@
 2 src/main/host/deferred-secret-protection-report.ts
 1 src/main/host/electron-speech-services.ts
 1 src/main/host/secret-protection-report.ts
-11 src/main/index.ts # +1: exit-only AppImage lease cleanup registered at desktop startup
+10 src/main/index.ts
 2 src/main/ipc/accounts/codex-accounts.ts
 1 src/main/ipc/accounts/codex-config-sync.ts
 1 src/main/ipc/accounts/cursor-accounts.ts

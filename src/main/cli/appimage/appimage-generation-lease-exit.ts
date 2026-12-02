@@ -7,16 +7,14 @@ export function trackAppImageLeaseForExitCleanup(leasePath: string): void {
   pendingLeases.add(leasePath)
 }
 
-/** Exit handlers run after the event loop, so lease removal must be synchronous there. */
-export function installAppImageLeaseExitCleanup(): void {
-  process.once('exit', () => {
-    for (const leasePath of pendingLeases) {
-      try {
-        unlinkSync(leasePath)
-      } catch {
-        // Liveness checks reclaim any lease that outlives this process.
-      }
+// Exit handlers run after the event loop, so lease removal must be synchronous there.
+process.once('exit', () => {
+  for (const leasePath of pendingLeases) {
+    try {
+      unlinkSync(leasePath)
+    } catch {
+      // Liveness checks reclaim any lease that outlives this process.
     }
-    pendingLeases.clear()
-  })
-}
+  }
+  pendingLeases.clear()
+})
