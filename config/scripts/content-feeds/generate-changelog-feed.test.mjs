@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  MAX_OUTPUT_BYTES,
   buildChangelogEntries,
   isKairoContentUrl,
-  releaseToChangelogEntry
+  releaseToChangelogEntry,
+  serializeChangelog
 } from './generate-changelog-feed.mjs'
 
 const coordinates = {
@@ -13,7 +15,7 @@ const coordinates = {
 }
 
 describe('changelog feed generator', () => {
-  it('maps release notes to a strict changelog entry and keeps Kairo media', () => {
+  it('maps release notes to a strict text changelog entry without media', () => {
     const entry = releaseToChangelogEntry(
       {
         tag_name: 'v1.2.3',
@@ -28,13 +30,12 @@ describe('changelog feed generator', () => {
       title: 'Faster terminals',
       description:
         '## Changes\n\n![demo](https://raw.githubusercontent.com/Studio-Saelix/kairo/main/src/shared/content-feeds/demo.gif)',
-      mediaUrl:
-        'https://raw.githubusercontent.com/Studio-Saelix/kairo/main/src/shared/content-feeds/demo.gif',
       releaseNotesUrl: 'https://github.com/Studio-Saelix/kairo/releases/tag/v1.2.3'
     })
+    expect(entry).not.toHaveProperty('mediaUrl')
   })
 
-  it('drops drafts, malformed tags, empty notes, and media outside the repository', () => {
+  it('drops drafts, malformed tags, and empty notes', () => {
     const entry = releaseToChangelogEntry(
       {
         tag_name: 'v1.2.4',
@@ -44,12 +45,12 @@ describe('changelog feed generator', () => {
       },
       coordinates
     )
-    expect(entry).toMatchObject({
+    expect(entry).toEqual({
       version: '1.2.4',
       title: '1.2.4',
+      description: '![demo](https://orca.dev/tracker.gif)',
       releaseNotesUrl: 'https://github.com/Studio-Saelix/kairo/releases/tag/v1.2.4'
     })
-    expect(entry.mediaUrl).toBeUndefined()
     expect(
       releaseToChangelogEntry({ draft: true, tag_name: 'v1.2.5', body: 'x' }, coordinates)
     ).toBe(null)
@@ -67,6 +68,18 @@ describe('changelog feed generator', () => {
       coordinates
     )
     expect(entries.map((entry) => entry.version)).toEqual(['2.0.0', '1.9.0'])
+  })
+
+  it('stops before the serialized feed crosses the client byte cap', () => {
+    const releases = Array.from({ length: 200 }, (_, i) => ({
+      tag_name: `v1.${i}.0`,
+      name: 'Long release',
+      body: 'x'.repeat(4000)
+    }))
+    const entries = buildChangelogEntries(releases, coordinates)
+    const text = serializeChangelog(entries)
+    expect(entries.length).toBeLessThan(200)
+    expect(Buffer.byteLength(text, 'utf8')).toBeLessThanOrEqual(MAX_OUTPUT_BYTES)
   })
 
   it('accepts only repository-owned feed URLs', () => {

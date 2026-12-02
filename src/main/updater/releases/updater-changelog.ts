@@ -5,7 +5,8 @@ import { APPLICATION_CHANGELOG_CONFIGURED } from '../../../shared/application-ex
 import {
   KAIRO_CHANGELOG_FEED_URL,
   KAIRO_CHANGELOG_PAGE_URL,
-  isKairoContentFeedUrl
+  isKairoContentFeedUrl,
+  isKairoReleaseNotesUrl
 } from '../../../shared/content-feeds/kairo-content-feeds'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { fetchKairoContentFeedJson } from '../../content-feeds/fetch-kairo-content-feed'
@@ -17,6 +18,7 @@ const changelogEntrySchema = lazyZodSchema(() =>
       version: z.string().refine(isValidVersion),
       title: z.string().min(1).max(200),
       description: z.string().min(1).max(4000),
+      // Accepted for older publishers but never used: the unsigned changelog must not pick media.
       mediaUrl: z.string().url().max(2048).refine(isKairoContentFeedUrl).optional(),
       releaseNotesUrl: z.string().url().max(2048).refine(isKairoContentFeedUrl)
     })
@@ -45,7 +47,14 @@ export async function fetchChangelog(
   if (!parsed.success) {
     return null
   }
-  const entries = parsed.data
+  // An unsigned feed may not choose the link target or media: keep a release-tag URL for this
+  // version only, and drop media so the renderer never loads it with site credentials.
+  const entries = parsed.data.map(({ mediaUrl: _mediaUrl, ...entry }) => ({
+    ...entry,
+    releaseNotesUrl: isKairoReleaseNotesUrl(entry.releaseNotesUrl, entry.version)
+      ? entry.releaseNotesUrl
+      : KAIRO_CHANGELOG_PAGE_URL
+  }))
 
   const localIndex = entries.findIndex((e) => e.version === localVersion)
 

@@ -26,7 +26,9 @@ const nudgeFeedSchema = lazyZodSchema(() =>
       id: z.string().trim().min(1).max(128).optional(),
       minVersion: z.string().refine(isValidVersion).optional(),
       maxVersion: z.string().refine(isValidVersion).optional(),
-      expiresAt: z.iso.datetime({ offset: true }).optional(),
+      // Behaviour-changing content must say when it was issued and when it stops applying.
+      issuedAt: z.iso.datetime({ offset: true }),
+      expiresAt: z.iso.datetime({ offset: true }),
       rollout: z.unknown().optional()
     })
     .strict()
@@ -45,12 +47,17 @@ const nudgeFeedSchema = lazyZodSchema(() =>
       if (feed.id === undefined && feed.rollout === undefined) {
         ctx.addIssue({ code: 'custom', message: 'the feed changes nothing' })
       }
+      if (Date.parse(feed.issuedAt) >= Date.parse(feed.expiresAt)) {
+        ctx.addIssue({ code: 'custom', message: 'issuedAt must be before expiresAt' })
+      }
     })
 )
 
 export type ParsedNudgeFeed = {
   nudge: NudgeConfig | null
   payload: unknown
+  issuedAt: string
+  expiresAt: string
 }
 
 /** Strict parse shared by the fetcher and tests; an expired campaign changes nothing. */
@@ -60,7 +67,7 @@ export function parseNudgeFeed(payload: unknown, now = Date.now()): ParsedNudgeF
     return null
   }
   const feed = parsed.data
-  if (feed.expiresAt !== undefined && Date.parse(feed.expiresAt) <= now) {
+  if (Date.parse(feed.expiresAt) <= now) {
     return null
   }
   return {
@@ -68,7 +75,9 @@ export function parseNudgeFeed(payload: unknown, now = Date.now()): ParsedNudgeF
       feed.id === undefined
         ? null
         : { id: feed.id, minVersion: feed.minVersion, maxVersion: feed.maxVersion },
-    payload: feed
+    payload: feed,
+    issuedAt: feed.issuedAt,
+    expiresAt: feed.expiresAt
   }
 }
 
@@ -100,7 +109,10 @@ export async function fetchNudge(): Promise<NudgeConfig | null> {
       return null
     }
     // Rides the campaign poll, independent of whether a nudge is active.
-    void recordRolloutPayload(parsed.payload)
+    void recordRolloutPayload(parsed.payload, {
+      issuedAt: parsed.issuedAt,
+      expiresAt: parsed.expiresAt
+    })
     return parsed.nudge
   } catch {
     return null

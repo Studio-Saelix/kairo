@@ -1,15 +1,18 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import type * as FsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import {
+  cachedRolloutConfig,
   latestRolloutConfig,
+  loadCachedRolloutConfig,
   onRolloutConfigReceived,
   parseRolloutConfig,
   recordRolloutPayload,
   resetRolloutConfigForTests,
-  resolveRolloutFlag
+  resolveRolloutFlag,
+  type RolloutFeedMeta
 } from './rollout-flags'
 
 const userData = { dir: '/nonexistent' }
@@ -32,8 +35,19 @@ vi.mock('../../persistence/loading-store/user-data-path', () => ({
   getCanonicalUserDataPath: () => userData.dir
 }))
 
+const EXPIRES_AT = '2099-12-31T00:00:00Z'
+const ISSUED_AT = Date.parse('2026-12-01T00:00:00Z')
+let sequence = 0
+const meta = (at = ISSUED_AT + sequence++ * 1000): RolloutFeedMeta => ({
+  issuedAt: new Date(at).toISOString(),
+  expiresAt: EXPIRES_AT
+})
+
 const flags = (entry: unknown) =>
   parseRolloutConfig({ rollout: { version: 1, flags: { 'mac-menu-bar-helper': entry } } })
+
+const savedConfig = (): unknown =>
+  JSON.parse(readFileSync(join(userData.dir, 'rollout-flags.json'), 'utf8')).config
 
 describe('mac-menu-bar-helper rollout', () => {
   it('bakes the helper on for stable and prerelease builds and lets the kill switch win', () => {
@@ -87,13 +101,14 @@ it('saves the newest of two overlapping payloads, so a kill switch is not lost',
       }
     }
     // A save that throws must not stop the ones after it.
-    await recordRolloutPayload(throwing)
-    await recordRolloutPayload(payload('off'))
+    await recordRolloutPayload(throwing, meta())
+    await recordRolloutPayload(payload('off'), meta())
     // The newer 'off' matches the saved text while the older 'on' is still being written.
-    await Promise.all([recordRolloutPayload(payload('on')), recordRolloutPayload(payload('off'))])
-    expect(JSON.parse(readFileSync(join(userData.dir, 'rollout-flags.json'), 'utf8'))).toEqual({
-      'mac-menu-bar-helper': { state: 'off' }
-    })
+    await Promise.all([
+      recordRolloutPayload(payload('on'), meta()),
+      recordRolloutPayload(payload('off'), meta())
+    ])
+    expect(savedConfig()).toEqual({ 'mac-menu-bar-helper': { state: 'off' } })
   } finally {
     rmSync(userData.dir, { recursive: true, force: true })
     userData.dir = '/nonexistent'
@@ -107,8 +122,8 @@ it('keeps a received kill switch when its save failed and the next entry is unre
   const payload = (entry: unknown) => ({
     rollout: { version: 1, flags: { 'journal-stored-output-writes': entry } }
   })
-  await recordRolloutPayload(payload({ state: 'off' }))
-  await recordRolloutPayload(payload({ state: 'off', percent: 'invalid' }))
+  await recordRolloutPayload(payload({ state: 'off' }), meta())
+  await recordRolloutPayload(payload({ state: 'off', percent: 'invalid' }), meta())
   expect(latestRolloutConfig()).toEqual({ 'journal-stored-output-writes': { state: 'off' } })
   resetRolloutConfigForTests()
 })
@@ -123,20 +138,19 @@ it('keeps one write in flight and only the newest pending value while the disk s
   disk.stall = new Promise((resolve) => (release = resolve))
   disk.writes = 0
   try {
-    const first = recordRolloutPayload(payload('on', 1))
+    const first = recordRolloutPayload(payload('on', 1), meta())
     await vi.waitFor(() => expect(disk.writes).toBe(1))
     const saves = Array.from({ length: 1000 }, (_, i) =>
-      recordRolloutPayload(payload('on', i % 100))
+      recordRolloutPayload(payload('on', i % 100), meta())
     )
     // An unreadable entry keeps the newest pending one rather than the stalled write's.
-    saves.push(recordRolloutPayload(payload('off')), recordRolloutPayload(payload('bogus')))
+    saves.push(recordRolloutPayload(payload('off'), meta()))
+    saves.push(recordRolloutPayload(payload('bogus'), meta()))
     expect(disk.writes).toBe(1)
     release()
     await Promise.all([first, ...saves])
     expect(disk.writes).toBe(2)
-    expect(JSON.parse(readFileSync(join(userData.dir, 'rollout-flags.json'), 'utf8'))).toEqual({
-      'mac-menu-bar-helper': { state: 'off' }
-    })
+    expect(savedConfig()).toEqual({ 'mac-menu-bar-helper': { state: 'off' } })
   } finally {
     disk.stall = null
     rmSync(userData.dir, { recursive: true, force: true })
@@ -157,9 +171,9 @@ it('applies a block received during a stalled save at once, without waiting for 
   disk.stall = new Promise((resolve) => (release = resolve))
   disk.writes = 0
   try {
-    const first = recordRolloutPayload(payload('on'))
+    const first = recordRolloutPayload(payload('on'), meta())
     await vi.waitFor(() => expect(disk.writes).toBe(1))
-    const second = recordRolloutPayload(payload('off'))
+    const second = recordRolloutPayload(payload('off'), meta())
     // The first save is still stalled; the kill switch is already in force.
     expect(latestRolloutConfig()).toEqual({ 'journal-stored-output-writes': { state: 'off' } })
     await vi.waitFor(() =>
@@ -167,9 +181,7 @@ it('applies a block received during a stalled save at once, without waiting for 
     )
     release()
     await Promise.all([first, second])
-    expect(JSON.parse(readFileSync(join(userData.dir, 'rollout-flags.json'), 'utf8'))).toEqual({
-      'journal-stored-output-writes': { state: 'off' }
-    })
+    expect(savedConfig()).toEqual({ 'journal-stored-output-writes': { state: 'off' } })
   } finally {
     stop()
     disk.stall = null
@@ -192,13 +204,13 @@ it('leaves every listener on the newest block, even when one records a block or 
     onRolloutConfigReceived((config) => {
       last.a = config
       if (config['journal-stored-output-writes']?.state === 'on') {
-        void recordRolloutPayload(payload('off'))
+        void recordRolloutPayload(payload('off'), meta())
       }
     }),
     onRolloutConfigReceived((config) => (last.b = config))
   ]
   try {
-    await recordRolloutPayload(payload('on'))
+    await recordRolloutPayload(payload('on'), meta())
     await vi.waitFor(() =>
       expect(last).toEqual({
         a: { 'journal-stored-output-writes': { state: 'off' } },
@@ -222,13 +234,67 @@ it('delivers blocks recorded together once, as the newest', async () => {
   const seen: unknown[] = []
   const stop = onRolloutConfigReceived((config) => seen.push(config))
   try {
-    await recordRolloutPayload(payload('on'))
+    await recordRolloutPayload(payload('on'), meta())
     seen.length = 0
-    const both = [recordRolloutPayload(payload('off')), recordRolloutPayload(payload('on'))]
+    const both = [
+      recordRolloutPayload(payload('off'), meta()),
+      recordRolloutPayload(payload('on'), meta())
+    ]
     await Promise.all(both)
     expect(seen).toEqual([{ 'journal-stored-output-writes': { state: 'on' } }])
   } finally {
     stop()
+    resetRolloutConfigForTests()
+  }
+})
+
+it('refuses a payload older than the newest one seen', async () => {
+  userData.dir = mkdtempSync(join(tmpdir(), 'rollout-flags-'))
+  resetRolloutConfigForTests()
+  const payload = (state: string) => ({
+    rollout: { version: 1, flags: { 'mac-menu-bar-helper': { state } } }
+  })
+  const newer = { issuedAt: '2026-12-02T00:00:00Z', expiresAt: EXPIRES_AT }
+  const older = { issuedAt: '2026-12-01T00:00:00Z', expiresAt: EXPIRES_AT }
+  try {
+    await recordRolloutPayload(payload('off'), newer)
+    await recordRolloutPayload(payload('on'), older)
+    expect(latestRolloutConfig()).toEqual({ 'mac-menu-bar-helper': { state: 'off' } })
+    expect(savedConfig()).toEqual({ 'mac-menu-bar-helper': { state: 'off' } })
+  } finally {
+    rmSync(userData.dir, { recursive: true, force: true })
+    userData.dir = '/nonexistent'
+    resetRolloutConfigForTests()
+  }
+})
+
+it('ignores an expired payload and drops an expired cached override', async () => {
+  userData.dir = mkdtempSync(join(tmpdir(), 'rollout-flags-'))
+  resetRolloutConfigForTests()
+  const payload = (state: string) => ({
+    rollout: { version: 1, flags: { 'mac-menu-bar-helper': { state } } }
+  })
+  try {
+    await recordRolloutPayload(payload('off'), {
+      issuedAt: '2020-01-01T00:00:00Z',
+      expiresAt: '2021-01-01T00:00:00Z'
+    })
+    expect(latestRolloutConfig()).toBeNull()
+
+    writeFileSync(
+      join(userData.dir, 'rollout-flags.json'),
+      JSON.stringify({
+        issuedAt: '2020-01-01T00:00:00Z',
+        expiresAt: '2021-01-01T00:00:00Z',
+        config: { 'mac-menu-bar-helper': { state: 'off' } }
+      })
+    )
+    resetRolloutConfigForTests()
+    await loadCachedRolloutConfig()
+    expect(cachedRolloutConfig()).toBeNull()
+  } finally {
+    rmSync(userData.dir, { recursive: true, force: true })
+    userData.dir = '/nonexistent'
     resetRolloutConfigForTests()
   }
 })

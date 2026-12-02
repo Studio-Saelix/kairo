@@ -1,4 +1,6 @@
 {
+  "issuedAt": "2026-12-02T00:00:00Z",
+  "expiresAt": "2027-12-02T00:00:00Z",
   "rollout": {
     "version": 1,
     "flags": {}

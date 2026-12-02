@@ -96,9 +96,12 @@ it('stops compressed writes from the next row when an off block arrives mid-run'
   )
 
   write(tool('before', 10))
-  await recordRolloutPayload({
-    rollout: { version: 1, flags: { 'journal-stored-output-writes': { state: 'off' } } }
-  })
+  await recordRolloutPayload(
+    {
+      rollout: { version: 1, flags: { 'journal-stored-output-writes': { state: 'off' } } }
+    },
+    { issuedAt: '2026-12-01T00:00:00Z', expiresAt: '2099-12-31T00:00:00Z' }
+  )
   write(tool('after', 11))
 
   expect(applied).toEqual([false])

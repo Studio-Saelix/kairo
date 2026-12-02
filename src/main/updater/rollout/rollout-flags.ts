@@ -153,23 +153,79 @@ export function onRolloutConfigReceived(listener: RolloutConfigListener): () => 
 }
 
 const CACHE_FILE = 'rollout-flags.json'
+
+/** Freshness window a signed feed carries, stored beside the overrides it produced. */
+export type RolloutFeedMeta = {
+  issuedAt: string
+  expiresAt: string
+}
+
+type CachedRollout = RolloutFeedMeta & { config: RolloutConfig }
+
 let cachedConfig: RolloutConfig | null = null
 let cachedText: string | null = null
 let lastRecorded: RolloutConfig | null = null
+let lastIssuedAt = 0
 let loading: Promise<void> | null = null
 // Blocks wait only for the saved file to load, never for a save; one save runs at a time, of the newest.
 let pending: RolloutPatch | null = null
-let unsaved: RolloutConfig | null = null
+let pendingMeta: RolloutFeedMeta | null = null
+let unsaved: CachedRollout | null = null
 let loaded = false
 let saving: Promise<void> | null = null
 
-/** Launch-time flips read the last received block; a new block applies from the next launch. */
+function readRolloutMeta(value: unknown): RolloutFeedMeta | null {
+  if (!value || typeof value !== 'object') {
+    return null
+  }
+  const record = value as { issuedAt?: unknown; expiresAt?: unknown }
+  if (typeof record.issuedAt !== 'string' || typeof record.expiresAt !== 'string') {
+    return null
+  }
+  const issued = Date.parse(record.issuedAt)
+  const expires = Date.parse(record.expiresAt)
+  if (!Number.isFinite(issued) || !Number.isFinite(expires) || issued >= expires) {
+    return null
+  }
+  return { issuedAt: record.issuedAt, expiresAt: record.expiresAt }
+}
+
+/** The saved flag map, validated through the same entry parser as a received block. */
+function readCachedConfig(value: unknown): RolloutConfig | null {
+  if (!value || typeof value !== 'object') {
+    return null
+  }
+  return parseRolloutConfig({
+    rollout: { version: 1, flags: (value as { config?: unknown }).config }
+  })
+}
+
+/** Launch-time flips read the last unexpired block; an expired override is dropped, not applied. */
 export function loadCachedRolloutConfig(): Promise<void> {
   loading ??= readFile(join(getCanonicalUserDataPath(), CACHE_FILE), 'utf8').then(
     (text) => {
+      let parsed: unknown
+      try {
+        parsed = JSON.parse(text)
+      } catch {
+        return
+      }
+      const meta = readRolloutMeta(parsed)
+      if (!meta) {
+        return
+      }
+      // Remember an expired issuance too, so an older payload cannot roll it back.
+      lastIssuedAt = Date.parse(meta.issuedAt)
+      if (Date.parse(meta.expiresAt) <= Date.now()) {
+        return
+      }
+      const config = readCachedConfig(parsed)
+      if (!config) {
+        return
+      }
       cachedText = text
-      cachedConfig = parseRolloutConfig({ rollout: { version: 1, flags: JSON.parse(text) } })
-      lastRecorded = cachedConfig
+      cachedConfig = config
+      lastRecorded = config
     },
     () => {}
   )
@@ -187,8 +243,11 @@ export function latestRolloutConfig(): RolloutConfig | null {
   return receivedConfig ?? cachedConfig
 }
 
-/** Saves each readable block; a failed fetch or unreadable block keeps the last one so a kill switch can't lift. */
-export function recordRolloutPayload(payload: unknown): Promise<void> {
+/**
+ * Saves each readable block; a failed fetch or unreadable block keeps the last one so a kill switch
+ * can't lift. A payload older than the newest one seen is ignored, and an expired one changes nothing.
+ */
+export function recordRolloutPayload(payload: unknown, meta: RolloutFeedMeta): Promise<void> {
   let patch: RolloutPatch | null
   try {
     patch = parseRolloutPatch(payload)
@@ -196,8 +255,15 @@ export function recordRolloutPayload(payload: unknown): Promise<void> {
     console.warn('[rollout] could not read rollout flags', error)
     patch = null
   }
-  if (patch) {
+  const usable = readRolloutMeta(meta)
+  const issued = usable ? Date.parse(usable.issuedAt) : Number.NaN
+  const fresh = usable !== null && Date.parse(usable.expiresAt) > Date.now()
+  const older =
+    (loaded && issued < lastIssuedAt) ||
+    (pendingMeta !== null && issued < Date.parse(pendingMeta.issuedAt))
+  if (patch && fresh && !older) {
     pending = pending ? foldRolloutPatches(pending, patch) : patch
+    pendingMeta = usable
     saving ??= drainRolloutSaves()
     if (loaded) {
       applyReceivedRollout()
@@ -208,15 +274,24 @@ export function recordRolloutPayload(payload: unknown): Promise<void> {
 
 /** Applies what arrived at once, so a kill switch never waits behind a slow save. */
 function applyReceivedRollout(): void {
-  if (!pending) {
+  if (!pending || !pendingMeta) {
     return
   }
+  const issued = Date.parse(pendingMeta.issuedAt)
   // Against what this process last received, not last saved: a failed save must not lift a switch.
+  if (issued < lastIssuedAt) {
+    pending = null
+    pendingMeta = null
+    return
+  }
   const config = applyRolloutPatch(pending, receivedConfig ?? lastRecorded)
+  const meta = pendingMeta
   pending = null
+  pendingMeta = null
+  lastIssuedAt = issued
   // Held before notifying and whatever the save does, so a writer opened later starts from it.
   receivedConfig = config
-  unsaved = config
+  unsaved = { ...meta, config }
   queueRolloutDelivery()
 }
 
@@ -251,17 +326,18 @@ async function drainRolloutSaves(): Promise<void> {
     applyReceivedRollout()
     // One write at a time, newest last, so an older write can't land after a newer block.
     while (unsaved) {
-      const config = unsaved
+      const cached = unsaved
       unsaved = null
-      await saveRolloutConfig(config)
+      await saveRolloutConfig(cached)
     }
   } finally {
     saving = null
   }
 }
 
-async function saveRolloutConfig(config: RolloutConfig): Promise<void> {
-  const text = JSON.stringify(config)
+async function saveRolloutConfig(cached: CachedRollout): Promise<void> {
+  const { issuedAt, expiresAt, config } = cached
+  const text = JSON.stringify({ issuedAt, expiresAt, config })
   if (text === cachedText) {
     return
   }
@@ -271,6 +347,7 @@ async function saveRolloutConfig(config: RolloutConfig): Promise<void> {
     await writeFile(tmp, text, 'utf8')
     await rename(tmp, target)
     cachedText = text
+    cachedConfig = config
     lastRecorded = config
   } catch (error) {
     await rm(tmp, { force: true }).catch(() => {})
@@ -284,8 +361,10 @@ export function resetRolloutConfigForTests(): void {
   receivedConfig = null
   cachedText = null
   lastRecorded = null
+  lastIssuedAt = 0
   loading = null
   pending = null
+  pendingMeta = null
   unsaved = null
   loaded = false
   deliveryQueued = false

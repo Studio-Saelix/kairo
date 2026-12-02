@@ -6,6 +6,7 @@ import {
   sha512Hex,
   verifyEd25519
 } from '../updater/signed-update/update-signature'
+import { KAIRO_CONTENT_FEED_SIGNING_KEYS } from '../../shared/content-feeds/content-feed-signing-keyring'
 import {
   canonicalContentFeedSignatureMessage,
   verifyKairoContentFeedSignature
@@ -69,6 +70,13 @@ describe('Kairo content feed signature', () => {
         envelopeText: 'not-json',
         keys
       })
+    ).toBe(false)
+  })
+
+  it('has no default content-feed key yet, so nothing verifies', () => {
+    expect(KAIRO_CONTENT_FEED_SIGNING_KEYS).toEqual([])
+    expect(
+      verifyKairoContentFeedSignature({ kind: 'nudge', text, envelopeText: signedFeed(text) })
     ).toBe(false)
   })
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Signs a content feed with the same Ed25519 key that signs Kairo update artifacts.
-// The private seed is read from KAIRO_UPDATE_SIGNING_KEY; only the derived public key is printed.
+// Signs a content feed with a dedicated content-feed Ed25519 key. Never reuse the update signing
+// seed: that seed signs installable release artifacts. The private seed is read from
+// KAIRO_CONTENT_FEED_SIGNING_KEY; only the derived public key is printed.
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -12,9 +13,11 @@ import {
 } from './update-signing-key.mjs'
 
 const SIGNATURE_PREFIX = 'kairo-content-feed-v1'
+const SIGNING_KEY_ENV = 'KAIRO_CONTENT_FEED_SIGNING_KEY'
+const KID_ENV = 'KAIRO_CONTENT_FEED_KID'
 const KEYRING_PATH = path.join(
   import.meta.dirname,
-  '../../../src/shared/updater/update-signing-keys.json'
+  '../../../src/shared/content-feeds/content-feed-signing-keys.json'
 )
 
 function fail(message) {
@@ -26,7 +29,7 @@ function parseOptions(argv) {
   const options = {
     file: null,
     kind: 'nudge',
-    kid: process.env.KAIRO_UPDATE_KID || undefined,
+    kid: process.env[KID_ENV] || undefined,
     verifyOnly: false
   }
   for (const arg of argv) {
@@ -90,18 +93,22 @@ function main() {
 
   const kid = options.kid || keyring.keys.find((key) => key.status === 'current')?.kid
   if (!kid) {
-    fail('no current kid is committed in src/shared/updater/update-signing-keys.json')
+    fail(
+      'no current content-feed kid is committed in src/shared/content-feeds/content-feed-signing-keys.json; create a dedicated content-feed key first'
+    )
   }
 
   let keyPair
   try {
-    keyPair = deriveUpdateSigningKey(process.env.KAIRO_UPDATE_SIGNING_KEY)
+    keyPair = deriveUpdateSigningKey(process.env[SIGNING_KEY_ENV])
   } catch (error) {
-    fail(error instanceof Error ? error.message : String(error))
+    fail(
+      `${error instanceof Error ? error.message : String(error)}; set ${SIGNING_KEY_ENV} to a dedicated content-feed seed, never the update signing key`
+    )
   }
   const committed = keyring.keys.find((key) => key.kid === kid)
   if (committed && committed.publicKey !== keyPair.publicKeyBase64) {
-    fail(`KAIRO_UPDATE_SIGNING_KEY does not match committed kid ${kid}`)
+    fail(`${SIGNING_KEY_ENV} does not match committed content-feed kid ${kid}`)
   }
 
   const bytes = readFileSync(options.file)

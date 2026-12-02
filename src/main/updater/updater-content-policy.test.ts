@@ -6,6 +6,7 @@ vi.mock('electron', () => ({ net: { fetch: netFetch } }))
 import { fetchNudge } from './nudges/nudge-campaign'
 import { fetchChangelog } from './releases/updater-changelog'
 
+const CHANGELOG_PAGE = 'https://github.com/Studio-Saelix/kairo/releases'
 const ENTRY = {
   version: '1.1.0',
   title: 'Faster terminals',
@@ -30,13 +31,12 @@ it('does not fetch the unsigned rollout or nudge feed', async () => {
   expect(netFetch).not.toHaveBeenCalled()
 })
 
-it('reads the tracked Kairo changelog and rejects upstream links', async () => {
+it('reads the tracked Kairo changelog as text without media or an outside link', async () => {
   netFetch.mockResolvedValueOnce(respond([ENTRY]))
   await expect(fetchChangelog('1.1.0', '1.0.0')).resolves.toEqual({
     release: {
       title: 'Faster terminals',
       description: 'A new terminal renderer.',
-      mediaUrl: 'https://raw.githubusercontent.com/Studio-Saelix/kairo/main/content-feeds/demo.gif',
       releaseNotesUrl: 'https://github.com/Studio-Saelix/kairo/releases/tag/v1.1.0'
     },
     releasesBehind: null
@@ -50,6 +50,20 @@ it('reads the tracked Kairo changelog and rejects upstream links', async () => {
     respond([{ ...ENTRY, releaseNotesUrl: 'https://orca.dev/changelog' }])
   )
   await expect(fetchChangelog('1.1.0', '1.0.0')).resolves.toBeNull()
+})
+
+it('pins a repository link that is not this version release page to the changelog', async () => {
+  netFetch.mockResolvedValueOnce(
+    respond([
+      {
+        ...ENTRY,
+        releaseNotesUrl: 'https://github.com/Studio-Saelix/kairo/releases/download/v1.1.0/app.exe'
+      }
+    ])
+  )
+  await expect(fetchChangelog('1.1.0', '1.0.0')).resolves.toMatchObject({
+    release: { releaseNotesUrl: CHANGELOG_PAGE }
+  })
 })
 
 it('shows release notes even when the entry has no media', async () => {

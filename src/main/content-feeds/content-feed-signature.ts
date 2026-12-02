@@ -1,7 +1,7 @@
 import {
-  KAIRO_UPDATE_SIGNING_KEYS,
-  type KairoUpdateSigningKey
-} from '../../shared/updater/update-signature-keyring'
+  KAIRO_CONTENT_FEED_SIGNING_KEYS,
+  type KairoContentFeedSigningKey
+} from '../../shared/content-feeds/content-feed-signing-keyring'
 import {
   decodeUpdatePublicKey,
   parseUpdateSignatureEnvelope,
@@ -22,20 +22,21 @@ export function canonicalContentFeedSignatureMessage(
 }
 
 /**
- * A feed is used only when its detached signature verifies against the committed update keyring.
- * The kind in the signed message stops a signature for one feed being replayed for another.
+ * A feed is used only when its detached signature verifies against the committed content-feed
+ * keyring. The kind in the signed message stops a signature for one feed being replayed for
+ * another. The keyring is empty until a dedicated content-feed key exists, so nothing verifies.
  */
 export function verifyKairoContentFeedSignature(input: {
   kind: KairoContentFeedKind
   text: string
   envelopeText: string
-  keys?: readonly KairoUpdateSigningKey[]
+  keys?: readonly KairoContentFeedSigningKey[]
 }): boolean {
   const envelope = parseUpdateSignatureEnvelope(input.envelopeText)
   if (!envelope) {
     return false
   }
-  const key = (input.keys ?? KAIRO_UPDATE_SIGNING_KEYS).find(
+  const key = (input.keys ?? KAIRO_CONTENT_FEED_SIGNING_KEYS).find(
     (candidate) => candidate.kid === envelope.kid
   )
   if (!key) {

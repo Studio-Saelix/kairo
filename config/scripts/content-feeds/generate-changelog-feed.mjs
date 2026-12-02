@@ -12,9 +12,10 @@ const DEFAULT_OUTPUT = path.join(REPO_ROOT, 'src/shared/content-feeds/changelog.
 const MAX_ENTRIES = 100
 const MAX_TITLE_LENGTH = 200
 const MAX_DESCRIPTION_LENGTH = 4000
+// Must stay under the client's 256 KiB cap for the whole serialized feed.
+export const MAX_OUTPUT_BYTES = 256 * 1024
 const RELEASES_TIMEOUT_MS = 15_000
 const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/
-const MARKDOWN_IMAGE = /!\[[^\]]*\]\((https?:\/\/[^\s)]+)\)/g
 
 export function repositoryCoordinates() {
   const pkg = JSON.parse(readFileSync(PACKAGE_PATH, 'utf8'))
@@ -61,15 +62,6 @@ function releaseNotesUrl(release, tag, coordinates) {
   return `${coordinates.webUrl}/releases/tag/${encodeURIComponent(tag)}`
 }
 
-function firstKairoImage(body, coordinates) {
-  for (const match of body.matchAll(MARKDOWN_IMAGE)) {
-    if (isKairoContentUrl(match[1], coordinates)) {
-      return match[1]
-    }
-  }
-  return undefined
-}
-
 export function releaseToChangelogEntry(release, coordinates) {
   if (!release || typeof release !== 'object' || release.draft) {
     return null
@@ -84,17 +76,16 @@ export function releaseToChangelogEntry(release, coordinates) {
     return null
   }
   const name = typeof release.name === 'string' ? release.name.trim() : ''
-  const entry = {
+  return {
     version: tag,
     title: (name || tag).slice(0, MAX_TITLE_LENGTH),
     description: body.slice(0, MAX_DESCRIPTION_LENGTH),
     releaseNotesUrl: releaseNotesUrl(release, rawTag || tag, coordinates)
   }
-  const mediaUrl = firstKairoImage(body, coordinates)
-  if (mediaUrl) {
-    entry.mediaUrl = mediaUrl
-  }
-  return entry
+}
+
+export function serializeChangelog(entries) {
+  return `${JSON.stringify(entries, null, 2)}\n`
 }
 
 async function fetchReleases(coordinates) {
@@ -119,7 +110,7 @@ async function fetchReleases(coordinates) {
   return json
 }
 
-export function buildChangelogEntries(releases, coordinates) {
+export function buildChangelogEntries(releases, coordinates, maxBytes = MAX_OUTPUT_BYTES) {
   const seen = new Set()
   const entries = []
   for (const release of releases) {
@@ -129,6 +120,11 @@ export function buildChangelogEntries(releases, coordinates) {
     }
     seen.add(entry.version)
     entries.push(entry)
+    // Budget the serialized UTF-8 bytes, so the app never drops the whole feed on its size cap.
+    if (Buffer.byteLength(serializeChangelog(entries), 'utf8') > maxBytes) {
+      entries.pop()
+      break
+    }
     if (entries.length >= MAX_ENTRIES) {
       break
     }
@@ -161,7 +157,7 @@ async function main() {
   if (!Array.isArray(releases)) {
     throw new Error('release input must be a list')
   }
-  const text = `${JSON.stringify(buildChangelogEntries(releases, coordinates), null, 2)}\n`
+  const text = serializeChangelog(buildChangelogEntries(releases, coordinates))
   if (options.check) {
     const current = readFileSync(options.output, 'utf8')
     if (current !== text) {

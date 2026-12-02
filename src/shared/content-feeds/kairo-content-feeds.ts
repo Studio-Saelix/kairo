@@ -1,6 +1,10 @@
 // Kairo-owned content feed endpoints. Feeds are tracked files served by GitHub from this repo,
 // so publishing content never needs a server, a deployment, or an app release.
-import { KAIRO_RELEASES_REPOSITORY, KAIRO_RELEASES_URL } from '../releases/kairo-releases'
+import {
+  KAIRO_RELEASES_REPOSITORY,
+  KAIRO_RELEASES_TAG_PATH,
+  KAIRO_RELEASES_URL
+} from '../releases/kairo-releases'
 
 const GITHUB_RAW_ORIGIN = 'https://raw.githubusercontent.com'
 const KAIRO_REPOSITORY_PATH = `/${KAIRO_RELEASES_REPOSITORY}/`
@@ -36,6 +40,28 @@ export function isKairoContentFeedUrl(url: string): boolean {
       )
     }
     return false
+  } catch {
+    return false
+  }
+}
+
+/** True only for this repository's release-tag page for `version` (with or without a leading v). */
+export function isKairoReleaseNotesUrl(url: string, version: string): boolean {
+  try {
+    const parsed = new URL(url)
+    if (
+      !isKairoContentFeedUrl(url) ||
+      parsed.host !== 'github.com' ||
+      parsed.search !== '' ||
+      parsed.hash !== ''
+    ) {
+      return false
+    }
+    if (!parsed.pathname.startsWith(KAIRO_RELEASES_TAG_PATH)) {
+      return false
+    }
+    const tag = decodeURIComponent(parsed.pathname.slice(KAIRO_RELEASES_TAG_PATH.length))
+    return tag === version || tag === `v${version}`
   } catch {
     return false
   }

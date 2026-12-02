@@ -6,7 +6,8 @@ import {
   KAIRO_CHANGELOG_FEED_URL,
   KAIRO_NUDGE_FEED_SIGNATURE_URL,
   KAIRO_NUDGE_FEED_URL,
-  isKairoContentFeedUrl
+  isKairoContentFeedUrl,
+  isKairoReleaseNotesUrl
 } from './kairo-content-feeds'
 
 const REPO_ROOT = join(__dirname, '../../..')
@@ -66,6 +67,25 @@ describe('Kairo content feed guard', () => {
     ]) {
       expect(isKairoContentFeedUrl(url), url).toBe(false)
     }
+  })
+
+  it('accepts only this repository release-tag page for the entry version', () => {
+    expect(
+      isKairoReleaseNotesUrl('https://github.com/Studio-Saelix/kairo/releases/tag/v1.1.0', '1.1.0')
+    ).toBe(true)
+    expect(
+      isKairoReleaseNotesUrl('https://github.com/Studio-Saelix/kairo/releases/tag/1.1.0', '1.1.0')
+    ).toBe(true)
+    expect(
+      isKairoReleaseNotesUrl(
+        'https://github.com/Studio-Saelix/kairo/releases/download/v1.1.0/app.exe',
+        '1.1.0'
+      )
+    ).toBe(false)
+    expect(
+      isKairoReleaseNotesUrl('https://github.com/Studio-Saelix/kairo/releases/tag/v1.1.1', '1.1.0')
+    ).toBe(false)
+    expect(isKairoReleaseNotesUrl('https://orca.dev/releases/tag/v1.1.0', '1.1.0')).toBe(false)
   })
 
   it('keeps a tracked publisher file for every feed endpoint that is enabled', () => {
