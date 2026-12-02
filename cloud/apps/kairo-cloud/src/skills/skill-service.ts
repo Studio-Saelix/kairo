@@ -834,7 +834,8 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
         await failPending(upload.id, 'skill_package_id_conflict')
         throw new SkillHttpError(409, 'skill_package_id_conflict')
       }
-      await failPending(upload.id, 'skill_package_archive_invalid')
+      // Anything else is infrastructure or a crash: the transaction rolled back and the quarantine
+      // copy is still in place, so leave the upload pending and let the client retry.
       throw caught
     }
 
@@ -856,6 +857,9 @@ export function createSkillRoutes(deps: SkillServiceDeps): Hono {
       throw new SkillHttpError(409, 'skill_package_version_conflict')
     }
     if (outcome.kind === 'quota') throw new SkillHttpError(413, 'skill_package_storage_quota_exceeded')
+    await blobs.removeQuarantine(uploadId).catch((caught: unknown) =>
+      logger.warn('skill quarantine not removed', errorFields(caught))
+    )
     await audit({
       accountId,
       kind: outcome.kind === 'duplicate' ? 'skill_package_version_reused' : 'skill_package_published',

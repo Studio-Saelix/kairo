@@ -1573,7 +1573,8 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     const versions = await db.query('SELECT count(*)::int AS n FROM skill_package_versions')
     expect(versions.rows[0]?.n).toBe(1)
     expect(await readdir(join(root, 'blobs', digest.slice(0, 2)))).toEqual([`${digest}.tar.gz`])
-    expect(await readdir(join(root, 'quarantine', minted.upload.id as string))).toEqual([])
+    // The committed version is the owner now; the quarantine directory is gone.
+    expect(await readdir(join(root, 'quarantine', minted.upload.id as string)).catch(() => null)).toBeNull()
   })
 
   it('issues grants and deletes packages concurrently in both orders without deadlocking', async () => {
@@ -1642,5 +1643,54 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
 
     const packages = await db.query('SELECT count(*)::int AS n FROM skill_packages')
     expect(packages.rows[0]?.n).toBe(0)
+  })
+
+  it('retries a finalize that crashed between promotion and the version commit', async () => {
+    const archive = archiveFor('crash-finalize')
+    const minted = (await (await mint(tokenA, archive)).json()) as Json
+    expect((await uploadToPolicy(minted.upload.policy, archive)).status).toBe(200)
+    const uploadId = minted.upload.id as string
+    const digest = sha256Hex(archive)
+
+    let crashes = 1
+    const hooked = createSkillBlobStore(root, {
+      afterPromote: async () => {
+        if (crashes > 0) {
+          crashes -= 1
+          throw new Error('simulated crash after the blob link')
+        }
+      }
+    })
+    const hookedApp = createApp({
+      version: 'test',
+      db,
+      expectedMigration: latestVersion(loadMigrations()),
+      logger: silent,
+      skills: createSkillRoutes({
+        db,
+        logger: silent,
+        keys,
+        issuer: ISSUER,
+        blobs: hooked,
+        quota: { maxPackagesPerAccount: 100, maxBytesPerAccount: 1024 * 1024 * 1024 },
+        secrets: deriveSkillSecrets(material),
+        now: () => clock
+      })
+    })
+
+    const crashed = await finalizeWith(hookedApp, tokenA, uploadId, '', 'crash-finalize-key')
+    expect(crashed.status).toBe(500)
+    // The version transaction rolled back, and the quarantine copy is still there for a retry; the
+    // linked blob is a sweepable orphan, not a consumed source.
+    expect(await readdir(join(root, 'quarantine', uploadId))).toEqual([`${digest}.tar.gz`])
+    const before = await db.query('SELECT count(*)::int AS n FROM skill_package_versions')
+    expect(before.rows[0]?.n).toBe(0)
+
+    const retried = await finalize(tokenA, uploadId, '', 'crash-finalize-key')
+    expect(retried.status).toBe(201)
+    const versions = await db.query('SELECT count(*)::int AS n FROM skill_package_versions')
+    expect(versions.rows[0]?.n).toBe(1)
+    expect(await readdir(join(root, 'blobs', digest.slice(0, 2)))).toEqual([`${digest}.tar.gz`])
+    expect(await readdir(join(root, 'quarantine', uploadId)).catch(() => null)).toBeNull()
   })
 })

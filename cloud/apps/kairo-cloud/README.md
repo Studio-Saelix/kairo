@@ -121,9 +121,10 @@ Another account's id (or a tombstoned one) is an identical `404` with a code, ne
   JSON. The archive is authoritative for `packageId`/`versionId` (route 1 carries none): an existing
   package must be owned by the caller, the name must be unique among live packages, and neither id
   may be reused; anything else is a coded `409`. Every refusal that needs the package id is decided
-  before the first write, so a refusal can never leave an empty live package. Bytes are promoted by
-  an atomic rename into a content-addressed key *before* the version row commits, under an advisory
-  lock shared with the blob sweeper, so a failure leaves no version and releases the reservation.
+  before the first write, so a refusal can never leave an empty live package. Bytes are hard-linked
+  into a content-addressed key *before* the version row commits, under an advisory lock shared with
+  the blob sweeper, and the quarantine copy is removed only after the commit: a crash in between
+  leaves the upload retryable, and a failure leaves no version and releases the reservation.
 - **Storage.** `SKILL_STORAGE_ROOT` (default `skills/` under `ARTIFACTS_DIR`) holds
   `blobs/<first two hex>/<sha256>.tar.gz` and `quarantine/<uploadId>`. Version rows are immutable
   (a trigger rejects `UPDATE`; the runtime role also has no `UPDATE` grant). Blobs are swept only

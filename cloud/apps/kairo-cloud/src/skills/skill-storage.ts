@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { createReadStream } from 'node:fs'
-import { mkdir, open, readdir, rename, rm, stat } from 'node:fs/promises'
+import { copyFile, link, mkdir, open, readdir, rename, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Readable } from 'node:stream'
 import { SKILL_LIMITS } from './skill-limits.js'
@@ -27,7 +27,11 @@ export type SkillBlobStore = {
   ): Promise<void>
   openQuarantine(uploadId: string, archiveSha256: string): Promise<Readable | null>
   removeQuarantine(uploadId: string): Promise<void>
-  /** Atomic, content-addressed promotion; identical bytes already present are reused. */
+  /**
+   * Links the quarantined bytes to their content-addressed key without removing the quarantine
+   * copy. The caller removes the quarantine only after the version row commits, so a crash
+   * between the two leaves a retryable upload rather than a missing source and an orphan.
+   */
   promote(uploadId: string, archiveSha256: string): Promise<string>
   openBlob(storageKey: string): Promise<{ stream: Readable; size: number } | null>
   sweepBlobs(input: {
@@ -157,17 +161,25 @@ export function createSkillBlobStore(
     async promote(uploadId, archiveSha256) {
       const key = skillStorageKey(archiveSha256)
       const target = storagePath(root, key)
-      await mkdir(join(root, 'blobs', archiveSha256.slice(0, 2)), { recursive: true })
+      const bucket = join(root, 'blobs', archiveSha256.slice(0, 2))
+      await mkdir(bucket, { recursive: true })
       const source = quarantinePath(root, uploadId, archiveSha256)
       try {
-        // Identical bytes are already stored under their digest; nothing to replace.
-        await stat(target)
-        await rm(source, { force: true })
+        // Hard-link: the blob exists atomically, and the quarantine copy survives a crash until
+        // the caller removes it after the version commits.
+        await link(source, target)
       } catch (error) {
-        if ((error as { code?: unknown }).code !== 'ENOENT') throw error
-        await rename(source, target)
-        await syncDirectory(join(root, 'blobs', archiveSha256.slice(0, 2)))
+        const code = (error as { code?: unknown }).code
+        if (code === 'EEXIST') {
+          // Identical bytes (same digest) already at the key; the quarantine copy stays for retry.
+        } else if (code === 'EXDEV' || code === 'EPERM' || code === 'ENOTSUP') {
+          // Filesystems without hard links: a copy is still content-addressed and retryable.
+          await copyFile(source, target)
+        } else {
+          throw error
+        }
       }
+      await syncDirectory(bucket)
       if (hooks.afterPromote !== undefined) await hooks.afterPromote(key)
       return key
     },
