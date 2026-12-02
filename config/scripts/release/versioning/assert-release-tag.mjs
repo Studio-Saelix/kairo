@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fails a release before any build or signature when the tag, package version or tag annotation disagree.
+// Fails a release before any build or signature when the tag, package version, tag annotation or checkout disagree.
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -11,8 +11,8 @@ const POLICY_PATH = join(ROOT, 'src/shared/app-lifecycle/identity/kairo-version-
 
 export const KAIRO_RELEASE_TAG_SUBJECT_PREFIX = 'Kairo release'
 
-function readReservedLine() {
-  return JSON.parse(readFileSync(POLICY_PATH, 'utf8')).versionReset.upstreamReservedLine
+function readPolicy() {
+  return JSON.parse(readFileSync(POLICY_PATH, 'utf8'))
 }
 
 export function isReservedUpstreamVersion(version, reservedLine) {
@@ -24,11 +24,7 @@ export function isReservedUpstreamVersion(version, reservedLine) {
   )
 }
 
-export function assertReleaseTagMatchesPackage(
-  tag,
-  packageVersion,
-  reservedLine = readReservedLine()
-) {
+export function assertReleaseTagMatchesPackage(tag, packageVersion, policy = readPolicy()) {
   const normalized = (tag ?? '').trim()
   if (!normalized) {
     throw new Error('release tag is missing')
@@ -36,10 +32,22 @@ export function assertReleaseTagMatchesPackage(
   if (!/^v\d+\.\d+\.\d+$/.test(normalized)) {
     throw new Error(`release tag must be vX.Y.Z, found ${normalized}`)
   }
+  const versionMatch = /^v?(\d+)\.(\d+)\.\d+/.exec((packageVersion ?? '').trim())
+  if (versionMatch === null) {
+    throw new Error(`package.json version must be X.Y.Z, found ${packageVersion}`)
+  }
+  const reservedLine = policy.versionReset.upstreamReservedLine
   if (isReservedUpstreamVersion(packageVersion, reservedLine)) {
     throw new Error(
       `package.json version ${packageVersion} is inside the reserved inherited upstream ` +
         `${reservedLine.major}.${reservedLine.minor}.x line; choose a Kairo version outside that line`
+    )
+  }
+  const kairoLineMajor = policy.kairoLine.major
+  if (Number(versionMatch[1]) !== kairoLineMajor) {
+    throw new Error(
+      `package.json version ${packageVersion} is outside Kairo line ${kairoLineMajor}.x; ` +
+        'update the version policy before releasing a new major'
     )
   }
   const expected = `v${packageVersion}`
@@ -66,6 +74,15 @@ export function assertKairoReleaseAnnotation(tag, tagType, subject) {
   }
 }
 
+export function assertHeadMatchesTag(tag, headCommit, tagCommit) {
+  if (headCommit !== tagCommit) {
+    throw new Error(
+      `checked-out HEAD ${headCommit} is not release tag ${tag} (${tagCommit}); ` +
+        `check out refs/tags/${tag}`
+    )
+  }
+}
+
 function git(args) {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
 }
@@ -88,7 +105,14 @@ function main() {
     assertReleaseTagMatchesPackage(tag, version)
     const annotation = readTagAnnotation(tag ?? '')
     assertKairoReleaseAnnotation(tag, annotation.type, annotation.subject)
-    console.log(`[release-tag] ${tag} matches package.json version ${version} and is annotated`)
+    assertHeadMatchesTag(
+      tag,
+      git(['rev-parse', 'HEAD']),
+      git(['rev-parse', `refs/tags/${tag}^{commit}`])
+    )
+    console.log(
+      `[release-tag] ${tag} matches package.json version ${version}, is annotated and is HEAD`
+    )
   } catch (error) {
     console.error(`[release-tag] ${error instanceof Error ? error.message : String(error)}`)
     process.exitCode = 1

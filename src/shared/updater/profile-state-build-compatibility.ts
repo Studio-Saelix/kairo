@@ -1,7 +1,8 @@
 import { hasReachedAppVersion } from '../app-lifecycle/identity/app-version'
 import {
   KAIRO_FIRST_VERSION,
-  hasReachedKairoAppVersion
+  isInheritedUpstreamAppVersion,
+  isKairoLineAppVersion
 } from '../app-lifecycle/identity/kairo-version'
 
 /** The first inherited release with SQLite profile storage. Kairo's own line starts after it. */
@@ -10,10 +11,10 @@ export const INHERITED_SQLITE_PROFILE_RELEASE_FLOOR = '1.4.214'
 export const SQLITE_PROFILE_RELEASE_FLOOR = KAIRO_FIRST_VERSION
 
 function hasSqliteProfileStorage(version: string): boolean {
-  return (
-    hasReachedKairoAppVersion(version, KAIRO_FIRST_VERSION) ||
-    hasReachedAppVersion(version, INHERITED_SQLITE_PROFILE_RELEASE_FLOOR)
-  )
+  if (isInheritedUpstreamAppVersion(version)) {
+    return hasReachedAppVersion(version, INHERITED_SQLITE_PROFILE_RELEASE_FLOOR)
+  }
+  return isKairoLineAppVersion(version)
 }
 
 export function profileStateBuildCompatibilityError(

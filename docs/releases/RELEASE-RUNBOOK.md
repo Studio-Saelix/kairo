@@ -4,20 +4,21 @@ Kairo versions its own product line. The scheme is plain SemVer `MAJOR.MINOR.PAT
 line starts at `0.1.0` after the reset away from the inherited upstream `1.4.x` releases.
 
 The single tracked record of the upstream base is
-`src/shared/app-lifecycle/identity/kairo-version-policy.json`. It also records the reserved
-inherited upstream line (`1.4.x`, covering every patch and prerelease). Release ordering treats the
-whole `1.4.x` line as older than any Kairo line version, then compares SemVer inside a line.
-`package.json` is the only source of the version being released.
+`src/shared/app-lifecycle/identity/kairo-version-policy.json`. It also records Kairo's current
+product major (`kairoLine.major`, now `0`) and the reserved inherited upstream line (`1.4.x`,
+covering every patch and prerelease). Release ordering treats the whole `1.4.x` line as older than
+any Kairo line version, then compares SemVer inside a line. `package.json` is the only source of the
+version being released.
 
 Kairo's own line must never use the reserved `1.4.x` versions. The release guard refuses a package
-version inside that line, so the two lines cannot collide even after a later upstream `1.4.287` or
-`1.4.0-rc.1` tag.
+version inside that line, and refuses a package version outside `kairoLine.major`, so the two lines
+cannot collide even after a later upstream `1.4.287` or `1.4.0-rc.1` tag.
 
 ## Cut a release
 
 1. Open a version bump PR that changes `package.json` to the release version. Update
-   `firstKairoVersion` in the policy file only when starting a new product line, not for an ordinary
-   bump.
+   `firstKairoVersion` and `kairoLine.major` in the policy file only when starting a new product
+   line, not for an ordinary bump.
 2. Get the bump PR reviewed and merged to `main`. `main` must stay releasable.
 3. Tag the merge commit: `git tag -a v<version> -m "Kairo release <version>"` using exactly the
    `package.json` version, then push the tag. The annotation marker is what keeps Kairo tags
@@ -48,6 +49,12 @@ manually before relying on remote updates from it.
 The new build adopts the existing profile in place. SQLite profile storage arrived in `1.4.214` and
 is present in `0.1.0`, so no profile migration step is required.
 
+An older `1.4.x` desktop must not connect to a managed host that already runs a Kairo line server.
+That desktop predates the reset ordering, so it reads the Kairo server as older and can redeploy its
+own `1.4.x` bundle over the host. Update the desktop to the Kairo line first. If that is not
+possible, stop the Kairo server on the host and expect to redeploy it manually after the old
+desktop disconnects.
+
 ## Rollback limits
 
 - A published release cannot be replaced. Cut a new patch version instead.
@@ -77,7 +84,8 @@ history even when their version numbers are higher.
 
 The release guard has a unit test at
 `config/scripts/release/versioning/assert-release-tag.test.mjs`. It requires the tag to equal `v`
-plus `package.json`, requires an annotated tag whose message starts with `Kairo release`, and refuses
-a package version inside the reserved `1.4.x` line. The Kairo line ordering and the version gates
-that depend on it have tests next to their modules. Run `pnpm check:changed` before pushing, then
-let CI and the release workflow prove the rest.
+plus `package.json`, requires an annotated tag whose message starts with `Kairo release`, requires
+`HEAD` to be that tag's commit, and refuses a package version inside the reserved `1.4.x` line or
+outside `kairoLine.major`. The Kairo line ordering and the version gates that depend on it have
+tests next to their modules. Run `pnpm check:changed` before pushing, then let CI and the release
+workflow prove the rest.

@@ -1,6 +1,9 @@
 {
   "scheme": "kairo-semver",
   "firstKairoVersion": "0.1.0",
+  "kairoLine": {
+    "major": 0
+  },
   "upstream": {
     "repository": "stablyai/orca",
     "baseTag": "v1.4.286",

@@ -8,6 +8,7 @@ import { appVersionMajorMinor, compareAppVersions, isValidAppVersion } from './a
  * then compares semver inside a line.
  */
 export const KAIRO_FIRST_VERSION: string = policy.firstKairoVersion
+export const KAIRO_LINE_MAJOR: number = policy.kairoLine.major
 export const KAIRO_UPSTREAM_BASE_VERSION: string = policy.upstream.baseVersion
 export const KAIRO_UPSTREAM_BASE_TAG: string = policy.upstream.baseTag
 export const KAIRO_UPSTREAM_RESERVED_LINE: { major: number; minor: number } =
@@ -20,6 +21,17 @@ export function isInheritedUpstreamAppVersion(version: string): boolean {
     line !== null &&
     line.major === KAIRO_UPSTREAM_RESERVED_LINE.major &&
     line.minor === KAIRO_UPSTREAM_RESERVED_LINE.minor
+  )
+}
+
+/** True only for versions in Kairo's current product major, at or after its first release. */
+export function isKairoLineAppVersion(version: string): boolean {
+  const line = appVersionMajorMinor(version)
+  return (
+    line !== null &&
+    line.major === KAIRO_LINE_MAJOR &&
+    isValidAppVersion(version) &&
+    compareAppVersions(version, KAIRO_FIRST_VERSION) >= 0
   )
 }
 
