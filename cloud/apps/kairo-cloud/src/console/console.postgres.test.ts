@@ -110,7 +110,7 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
 
   type SignedIn = { cookie: string; csrf: string; callback: Response }
 
-  // Every authenticated response rotates the console token; keep the client's copy current.
+  // A scheduled rotation returns the replacement cookie; keep the client's copy current.
   function adoptCookie(signed: SignedIn, response: Response): void {
     const raw = response.headers
       .getSetCookie()
@@ -766,16 +766,57 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     }
   })
 
-  it('rotates the console token on use and rejects the old value', async () => {
-    const signed = await consoleSignIn('a@example.test', SECRET_A)
-    const before = signed.cookie
-    const first = await sessionGet(signed, '/admin/api/hosts')
-    expect(first.status).toBe(200)
-    expect(signed.cookie).not.toBe(before)
+  const consoleCookieOf = (response: Response): string | undefined =>
+    response.headers
+      .getSetCookie()
+      .find((value) => value.startsWith('__Host-kairo-console='))
 
-    const replay = await request('/admin/api/hosts', { headers: { cookie: before } })
-    expect(replay.status).toBe(401)
-    expect(await replay.json()).toEqual({ error: 'unauthorized' })
+  const storedTokenHash = async (): Promise<string> =>
+    String(
+      (await db.query("SELECT encode(token_hash, 'hex') AS hash FROM console_sessions")).rows[0]
+        ?.hash
+    )
+
+  it('accepts eight concurrent requests carrying one cookie without rotating it', async () => {
+    const signed = await consoleSignIn('a@example.test', SECRET_A)
+    const before = await storedTokenHash()
+    const responses = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        request('/admin/api/hosts', { headers: { cookie: signed.cookie } })
+      )
+    )
+    expect(responses.map((response) => response.status)).toEqual(Array(8).fill(200))
+    expect(responses.filter((response) => consoleCookieOf(response) !== undefined)).toHaveLength(0)
+    expect(await storedTokenHash()).toBe(before)
+  })
+
+  it('rotates once for a fan-out after the interval and serves the rest from the grace', async () => {
+    const signed = await consoleSignIn('a@example.test', SECRET_A)
+    const oldCookie = signed.cookie
+    await db.query(
+      `UPDATE console_sessions SET token_issued_at = now() - interval '11 minutes'
+        WHERE account_id = $1`,
+      [accountA]
+    )
+    const responses = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        request('/admin/api/hosts', { headers: { cookie: oldCookie } })
+      )
+    )
+    expect(responses.map((response) => response.status)).toEqual(Array(8).fill(200))
+    const issued = responses
+      .map(consoleCookieOf)
+      .filter((value): value is string => value !== undefined)
+    expect(issued).toHaveLength(1)
+    const newCookie = (issued[0] as string).split(';')[0] as string
+
+    const current = await request('/admin/api/hosts', { headers: { cookie: newCookie } })
+    expect(current.status).toBe(200)
+    expect(consoleCookieOf(current)).toBeUndefined()
+    // The previous value is still accepted inside the grace and does not rotate again.
+    const previous = await request('/admin/api/hosts', { headers: { cookie: oldCookie } })
+    expect(previous.status).toBe(200)
+    expect(consoleCookieOf(previous)).toBeUndefined()
 
     const lifetime = await db.query(
       `SELECT extract(epoch FROM expires_at - created_at)::int AS seconds
@@ -783,6 +824,40 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
       [accountA]
     )
     expect(lifetime.rows[0]?.seconds).toBe(12 * 60 * 60)
+  })
+
+  it('refuses a previous token past the grace and revokes the session on a second replay', async () => {
+    const signed = await consoleSignIn('a@example.test', SECRET_A)
+    const oldCookie = signed.cookie
+    await db.query(
+      `UPDATE console_sessions SET token_issued_at = now() - interval '11 minutes'
+        WHERE account_id = $1`,
+      [accountA]
+    )
+    const rotated = await sessionGet(signed, '/admin/api/hosts')
+    expect(rotated.status).toBe(200)
+    expect(signed.cookie).not.toBe(oldCookie)
+
+    await db.query(
+      `UPDATE console_sessions SET previous_token_valid_until = now() - interval '1 second'
+        WHERE account_id = $1`,
+      [accountA]
+    )
+    const firstReplay = await request('/admin/api/hosts', { headers: { cookie: oldCookie } })
+    expect(firstReplay.status).toBe(401)
+    expect(await firstReplay.json()).toEqual({ error: 'unauthorized' })
+    // One past-grace replay is a refusal, and the live token keeps working.
+    expect((await sessionGet(signed, '/admin/api/hosts')).status).toBe(200)
+
+    const secondReplay = await request('/admin/api/hosts', { headers: { cookie: oldCookie } })
+    expect(secondReplay.status).toBe(401)
+    const row = await db.query('SELECT revoked_at FROM console_sessions WHERE account_id = $1', [
+      accountA
+    ])
+    expect(row.rows[0]?.revoked_at).not.toBeNull()
+    expect((await request('/admin/api/hosts', { headers: { cookie: signed.cookie } })).status).toBe(
+      401
+    )
   })
 
   it('gates deployment-wide data on the configured operator list and fails closed', async () => {
