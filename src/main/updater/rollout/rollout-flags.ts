@@ -155,12 +155,7 @@ export function onRolloutConfigReceived(listener: RolloutConfigListener): () => 
 const CACHE_FILE = 'rollout-flags.json'
 
 /** Freshness window a signed feed carries, stored beside the overrides it produced. */
-export type RolloutFeedMeta = {
-  issuedAt: string
-  expiresAt: string
-}
-
-type CachedRollout = RolloutFeedMeta & { config: RolloutConfig }
+export type RolloutFeedMeta = { issuedAt: string; expiresAt: string }
 
 let cachedConfig: RolloutConfig | null = null
 let cachedText: string | null = null
@@ -170,34 +165,28 @@ let loading: Promise<void> | null = null
 // Blocks wait only for the saved file to load, never for a save; one save runs at a time, of the newest.
 let pending: RolloutPatch | null = null
 let pendingMeta: RolloutFeedMeta | null = null
-let unsaved: CachedRollout | null = null
+let unsaved: (RolloutFeedMeta & { config: RolloutConfig }) | null = null
 let loaded = false
 let saving: Promise<void> | null = null
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
 function readRolloutMeta(value: unknown): RolloutFeedMeta | null {
-  if (!value || typeof value !== 'object') {
+  if (!isRecord(value)) {
     return null
   }
-  const record = value as { issuedAt?: unknown; expiresAt?: unknown }
-  if (typeof record.issuedAt !== 'string' || typeof record.expiresAt !== 'string') {
+  const { issuedAt, expiresAt } = value
+  if (typeof issuedAt !== 'string' || typeof expiresAt !== 'string') {
     return null
   }
-  const issued = Date.parse(record.issuedAt)
-  const expires = Date.parse(record.expiresAt)
+  const issued = Date.parse(issuedAt)
+  const expires = Date.parse(expiresAt)
   if (!Number.isFinite(issued) || !Number.isFinite(expires) || issued >= expires) {
     return null
   }
-  return { issuedAt: record.issuedAt, expiresAt: record.expiresAt }
-}
-
-/** The saved flag map, validated through the same entry parser as a received block. */
-function readCachedConfig(value: unknown): RolloutConfig | null {
-  if (!value || typeof value !== 'object') {
-    return null
-  }
-  return parseRolloutConfig({
-    rollout: { version: 1, flags: (value as { config?: unknown }).config }
-  })
+  return { issuedAt, expiresAt }
 }
 
 /** Launch-time flips read the last unexpired block; an expired override is dropped, not applied. */
@@ -219,7 +208,10 @@ export function loadCachedRolloutConfig(): Promise<void> {
       if (Date.parse(meta.expiresAt) <= Date.now()) {
         return
       }
-      const config = readCachedConfig(parsed)
+      // The saved flag map goes through the same entry parser as a received block.
+      const config = isRecord(parsed)
+        ? parseRolloutConfig({ rollout: { version: 1, flags: parsed.config } })
+        : null
       if (!config) {
         return
       }
@@ -335,7 +327,9 @@ async function drainRolloutSaves(): Promise<void> {
   }
 }
 
-async function saveRolloutConfig(cached: CachedRollout): Promise<void> {
+async function saveRolloutConfig(
+  cached: RolloutFeedMeta & { config: RolloutConfig }
+): Promise<void> {
   const { issuedAt, expiresAt, config } = cached
   const text = JSON.stringify({ issuedAt, expiresAt, config })
   if (text === cachedText) {

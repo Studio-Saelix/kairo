@@ -10,7 +10,7 @@ export type KairoContentFeedSigningKey = {
 }
 
 type ContentFeedKeyFile = {
-  keys: Array<{ kid: string; publicKey: string; status?: string }>
+  keys: { kid: string; publicKey: string; status?: string }[]
 }
 
 const file: ContentFeedKeyFile = signingKeys
