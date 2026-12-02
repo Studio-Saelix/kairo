@@ -1522,4 +1522,125 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     expect(grant.status).toBe(404)
     expect(await grant.json()).toEqual({ code: 'skill_package_not_found' })
   })
+
+  it('retries an upload whose quarantine was promoted before the receipt commit', async () => {
+    const archive = archiveFor('crash-promote')
+    const minted = (await (await mint(tokenA, archive)).json()) as Json
+    let crashes = 1
+    const hooked = createSkillBlobStore(root, {
+      afterQuarantinePromote: async () => {
+        if (crashes > 0) {
+          crashes -= 1
+          throw new Error('simulated crash between promotion and receipt')
+        }
+      }
+    })
+    const hookedApp = createApp({
+      version: 'test',
+      db,
+      expectedMigration: latestVersion(loadMigrations()),
+      logger: silent,
+      skills: createSkillRoutes({
+        db,
+        logger: silent,
+        keys,
+        issuer: ISSUER,
+        blobs: hooked,
+        quota: { maxPackagesPerAccount: 100, maxBytesPerAccount: 1024 * 1024 * 1024 },
+        secrets: deriveSkillSecrets(material),
+        now: () => clock
+      })
+    })
+
+    const first = await uploadWith(hookedApp, minted.upload.policy, archive)
+    expect(first.status).toBe(503)
+    expect(await first.json()).toEqual({ code: 'skill_upload_retry' })
+    const row = await db.query(
+      'SELECT state, received_at FROM skill_package_uploads WHERE id = $1',
+      [minted.upload.id]
+    )
+    expect(row.rows[0]).toMatchObject({ state: 'pending', received_at: null })
+    // The verified bytes are already at their content-addressed quarantine path, so the retry does
+    // not need a new upload and the original policy still works.
+    const digest = sha256Hex(archive)
+    expect(await readdir(join(root, 'quarantine', minted.upload.id as string))).toEqual([
+      `${digest}.tar.gz`
+    ])
+
+    expect((await uploadToPolicy(minted.upload.policy, archive)).status).toBe(200)
+    const finalized = await finalize(tokenA, minted.upload.id as string, '', 'crash-retry-finalize')
+    expect(finalized.status).toBe(201)
+    const versions = await db.query('SELECT count(*)::int AS n FROM skill_package_versions')
+    expect(versions.rows[0]?.n).toBe(1)
+    expect(await readdir(join(root, 'blobs', digest.slice(0, 2)))).toEqual([`${digest}.tar.gz`])
+    expect(await readdir(join(root, 'quarantine', minted.upload.id as string))).toEqual([])
+  })
+
+  it('issues grants and deletes packages concurrently in both orders without deadlocking', async () => {
+    for (const grantFirst of [true, false]) {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        const packageId = randomUUID()
+        const published = await publish(tokenA, archiveFor('lock-order', packageId))
+        const version = ((await published.response.json()) as Json).version as Json
+        const share = ((await (await createShare(tokenA, packageId)).json()) as Json).share as Json
+
+        const grantRequest = () => shareGrant(share.id, { versionId: version.versionId as string })
+        const deleteRequest = () =>
+          api(`/v1/skill-packages/${packageId}`, { method: 'DELETE', headers: auth(tokenA) })
+
+        // Start the selected request first, let it reach the database, then start the other.
+        const firstStarted = grantFirst ? grantRequest() : deleteRequest()
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        const secondStarted = grantFirst ? deleteRequest() : grantRequest()
+        const pair = await Promise.all([firstStarted, secondStarted])
+        const grant = grantFirst ? pair[0]! : pair[1]!
+        const deleted = grantFirst ? pair[1]! : pair[0]!
+        expect(deleted.status).toBe(204)
+        expect([201, 404]).toContain(grant.status)
+        if (grant.status === 201) {
+          const body = (await grant.json()) as Json
+          const signedAt = Date.parse(body.grant.expiresAt as string) - 5 * 60_000
+          const stored = await db.query('SELECT deleted_at FROM skill_packages WHERE id = $1', [
+            packageId
+          ])
+          const deletedAt = new Date(String(stored.rows[0]?.deleted_at)).getTime()
+          // No signature after the delete committed: the grant was signed before its tombstone.
+          expect(signedAt).toBeLessThanOrEqual(deletedAt + 2_000)
+          const download = await api(new URL(body.grant.url as string).pathname, {})
+          expect(download.status).toBe(200)
+        } else {
+          expect(await grant.json()).toEqual({ code: 'skill_share_not_found' })
+        }
+      }
+    }
+  })
+
+  it('answers a coded 400 for a legacy- name and never a 500', async () => {
+    const lookup = await api('/v1/skill-packages/by-name/legacy-', { headers: auth(tokenA) })
+    expect(lookup.status).toBe(400)
+    expect(((await lookup.json()) as Json).code).toBe('invalid_request')
+
+    const legacy = skillArchive({
+      packageId: 'legacy-package',
+      versionId: 'legacy-version',
+      name: 'legacy-',
+      files: skillFiles('legacy-')
+    })
+    const published = await publish(tokenA, legacy)
+    expect(published.response.status).toBe(400)
+    expect(((await published.response.json()) as Json).code).toBe('skill_package_archive_invalid')
+
+    const bundle = bundleArchive({
+      packageId: randomUUID(),
+      versionId: randomUUID(),
+      bundleName: 'legacy-',
+      skills: [{ id: 'one', name: 'demo', files: skillFiles('demo') }]
+    })
+    const bundleResult = await publish(tokenA, bundle)
+    expect(bundleResult.response.status).toBe(400)
+    expect(((await bundleResult.response.json()) as Json).code).toBe('skill_package_archive_invalid')
+
+    const packages = await db.query('SELECT count(*)::int AS n FROM skill_packages')
+    expect(packages.rows[0]?.n).toBe(0)
+  })
 })

@@ -342,14 +342,15 @@ export async function findOwnedUpload(
 // second receipt and every transition out of a terminal state.
 export async function claimUploadReceipt(
   tx: Queryable,
-  input: { id: string; bytes: number }
+  input: { id: string; bytes: number; now: number }
 ): Promise<boolean> {
   const result = await tx.query(
     `UPDATE skill_package_uploads
         SET received_at = now(), received_bytes = $2
       WHERE id = $1 AND state = 'pending' AND received_at IS NULL
+        AND expires_at > $3
       RETURNING id`,
-    [input.id, input.bytes]
+    [input.id, input.bytes, new Date(input.now)]
   )
   return result.rows.length > 0
 }
@@ -377,6 +378,25 @@ export async function markUploadFailed(
   await tx.query(
     `UPDATE skill_package_uploads SET state = 'failed', failure_code = $2 WHERE id = $1 AND state = 'pending'`,
     [input.id, input.failureCode]
+  )
+}
+
+// A competing POST that failed verification must never fail a row another request already received.
+export async function markUploadFailedIfUnreceived(
+  tx: Queryable,
+  input: { id: string; failureCode: string }
+): Promise<void> {
+  await tx.query(
+    `UPDATE skill_package_uploads SET state = 'failed', failure_code = $2
+      WHERE id = $1 AND state = 'pending' AND received_at IS NULL`,
+    [input.id, input.failureCode]
+  )
+}
+
+export async function markUploadExpired(tx: Queryable, id: string): Promise<void> {
+  await tx.query(
+    `UPDATE skill_package_uploads SET state = 'expired' WHERE id = $1 AND state = 'pending'`,
+    [id]
   )
 }
 
@@ -496,7 +516,7 @@ export async function tombstonePackage(
   input: { accountId: string; packageId: string }
 ): Promise<boolean> {
   const result = await tx.query(
-    `UPDATE skill_packages SET deleted_at = now()
+    `UPDATE skill_packages SET deleted_at = clock_timestamp()
       WHERE id = $1 AND account_id = $2 AND deleted_at IS NULL
       RETURNING id`,
     [input.packageId, input.accountId]

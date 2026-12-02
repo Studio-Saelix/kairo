@@ -14,9 +14,18 @@ export type SkillBlobStore = {
   prepare(): Promise<void>
   /** A crash-safe temp path inside quarantine/ for the in-flight multipart body. */
   quarantineTempPath(uploadId: string): string
-  /** Durably renames the temp file to the upload's quarantine entry. */
-  commitQuarantine(uploadId: string, tempPath: string): Promise<void>
-  openQuarantine(uploadId: string): Promise<Readable | null>
+  /**
+   * Promotes the verified temp file to `quarantine/<uploadId>/<sha256>.tar.gz`. Content-addressed,
+   * so a retry after a crash between promotion and the receipt commit finds the same file and does
+   * not need to upload it again; a longer/shorter file at that name is corruption and is replaced.
+   */
+  promoteQuarantine(
+    uploadId: string,
+    archiveSha256: string,
+    expectedBytes: number,
+    tempPath: string
+  ): Promise<void>
+  openQuarantine(uploadId: string, archiveSha256: string): Promise<Readable | null>
   removeQuarantine(uploadId: string): Promise<void>
   /** Atomic, content-addressed promotion; identical bytes already present are reused. */
   promote(uploadId: string, archiveSha256: string): Promise<string>
@@ -38,6 +47,8 @@ export type SkillBlobStore = {
 export type SkillBlobStoreHooks = Readonly<{
   /** Test seam: runs after the rename and before the version row commits. */
   afterPromote?: (storageKey: string) => Promise<void>
+  /** Test seam: runs after the quarantine rename and before the receipt row commits. */
+  afterQuarantinePromote?: (uploadId: string) => Promise<void>
 }>
 
 export function skillStorageKey(archiveSha256: string): string {
@@ -57,9 +68,14 @@ function storagePath(root: string, storageKey: string): string {
   return join(root, 'blobs', match[1], `${match[2]}.tar.gz`)
 }
 
-function quarantinePath(root: string, uploadId: string): string {
+function quarantineDirectory(root: string, uploadId: string): string {
   assertUploadId(uploadId)
   return join(root, 'quarantine', uploadId)
+}
+
+function quarantinePath(root: string, uploadId: string, archiveSha256: string): string {
+  if (!SHA256.test(archiveSha256)) throw new Error('skill archive digest is not a sha256')
+  return join(quarantineDirectory(root, uploadId), `${archiveSha256}.tar.gz`)
 }
 
 async function syncDirectory(path: string): Promise<void> {
@@ -94,18 +110,36 @@ export function createSkillBlobStore(
     },
 
     quarantineTempPath(uploadId) {
-      quarantinePath(root, uploadId)
+      quarantineDirectory(root, uploadId)
       return join(root, 'quarantine', `${uploadId}.${randomBytes(6).toString('hex')}.tmp`)
     },
 
-    async commitQuarantine(uploadId, tempPath) {
-      const target = quarantinePath(root, uploadId)
-      await rename(tempPath, target)
-      await syncDirectory(join(root, 'quarantine'))
+    async promoteQuarantine(uploadId, archiveSha256, expectedBytes, tempPath) {
+      const directory = quarantineDirectory(root, uploadId)
+      const target = quarantinePath(root, uploadId, archiveSha256)
+      await mkdir(directory, { recursive: true })
+      let existing: number | null = null
+      try {
+        const info = await stat(target)
+        existing = info.isFile() ? info.size : null
+      } catch (error) {
+        if ((error as { code?: unknown }).code !== 'ENOENT') throw error
+      }
+      if (existing === expectedBytes) {
+        // The same bytes were already promoted (a retry after a crash, or a concurrent post).
+        await rm(tempPath, { force: true })
+      } else {
+        if (existing !== null) await rm(target, { force: true })
+        await rename(tempPath, target)
+        await syncDirectory(directory)
+      }
+      if (hooks.afterQuarantinePromote !== undefined) {
+        await hooks.afterQuarantinePromote(uploadId)
+      }
     },
 
-    async openQuarantine(uploadId) {
-      const path = quarantinePath(root, uploadId)
+    async openQuarantine(uploadId, archiveSha256) {
+      const path = quarantinePath(root, uploadId, archiveSha256)
       try {
         const info = await stat(path)
         if (!info.isFile()) return null
@@ -117,14 +151,14 @@ export function createSkillBlobStore(
     },
 
     async removeQuarantine(uploadId) {
-      await rm(quarantinePath(root, uploadId), { force: true })
+      await rm(quarantineDirectory(root, uploadId), { recursive: true, force: true })
     },
 
     async promote(uploadId, archiveSha256) {
       const key = skillStorageKey(archiveSha256)
       const target = storagePath(root, key)
       await mkdir(join(root, 'blobs', archiveSha256.slice(0, 2)), { recursive: true })
-      const source = quarantinePath(root, uploadId)
+      const source = quarantinePath(root, uploadId, archiveSha256)
       try {
         // Identical bytes are already stored under their digest; nothing to replace.
         await stat(target)
@@ -216,7 +250,7 @@ export function createSkillBlobStore(
         if (!(await isOlderThan(path, cutoffMs))) continue
         const uploadId = name.slice(0, 36)
         if (activeUploadIds.has(uploadId)) continue
-        await rm(path, { force: true })
+        await rm(path, { recursive: true, force: true })
         removed += 1
       }
       return removed

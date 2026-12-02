@@ -99,8 +99,11 @@ Another account's id (or a tombstoned one) is an identical `404` with a code, ne
   `file` last, filename `package.tar.gz`, type `application/vnd.orca.skill+tar+gzip`; fields after
   the file or a repeated file part are refused. The archive streams into `skills/quarantine/`; the
   actual size and sha256 are recomputed and a mismatch marks the upload failed
-  (`skill_package_upload_mismatch`, or `skill_package_compressed_size_limit` past 40 MiB). A replay
-  of the same policy is verified and discarded (the stored quarantine is never rewritten or
+  (`skill_package_upload_mismatch`, or `skill_package_compressed_size_limit` past 40 MiB). The
+  verified bytes are promoted to `quarantine/<uploadId>/<sha256>.tar.gz` *before* the receipt
+  commits and the promotion is idempotent by content hash, so a crash between the two leaves an
+  upload that retries with the same policy, never a consumed receipt without bytes or an orphan. A
+  replay of the same policy is verified and discarded (the stored quarantine is never rewritten or
   removed), so a client that lost the upload response can retry; mint replay returns the stored
   policy verbatim — same URL, same expiry — and re-checks the quota.
 - **Finalize.** The server does not trust any client digest. It streams the quarantined archive,
@@ -109,8 +112,11 @@ Another account's id (or a tombstoned one) is an identical `404` with a code, ne
   case-folded collisions, duplicate names, OS metadata entries and any entry that is not a regular
   file. Tar entries must match the manifest exactly (no extras, no missing files, equal sizes and
   mode bits); every file sha256, identity sha256, skill digest and the bundle digest are recomputed;
-  `SKILL.md` is required per skill and its frontmatter name must equal the manifest name; ids and
-  names must be unique and not Windows-reserved. Caps are applied to the real stream: 40 MiB
+  `SKILL.md` is required per skill and its frontmatter name must equal the manifest name, resolved
+  the way the installer's discovery resolves it (quoted values trimmed, an empty name falling back
+  to the first heading), with duplicate `name:` keys refused outright; ids and names must be unique
+  and not Windows-reserved, and the derived package name must satisfy the package grammar (so a
+  legacy `legacy-` name is a coded 400, not a 500 at insert). Caps are applied to the real stream: 40 MiB
   compressed, 40 MiB decompressed, 32 MiB payload, 4 MiB per file, 512 files, 1 MiB per manifest
   JSON. The archive is authoritative for `packageId`/`versionId` (route 1 carries none): an existing
   package must be owned by the caller, the name must be unique among live packages, and neither id
@@ -137,12 +143,14 @@ Another account's id (or a tombstoned one) is an identical `404` with a code, ne
 - **Anonymity.** Share ids are 192 random bits; no token is accepted on routes 8, 9 and 13; those
   answers are `Cache-Control: no-store`. Missing, revoked, deleted and expired shares are one
   identical `404 {code:'skill_share_not_found'}`, and route 9 resolves the current target under
-  shared locks on the share and package rows — a stale `versionId` is `409 skill_grant_target_moved`,
-  never a grant for arbitrary bytes; revocation, share creation and deletion serialize against grant
-  issuance. Request logs keep only the path shape (`/v1/skill-shares/:id`, `/v1/skill-grants/:id`),
-  the proxy access log rewrites capability segments and signed policy queries to a placeholder and
-  drops credential headers and source addresses, and anonymous throttling keys a memory-only salted
-  hash of the source.
+  shared locks taken in one order — account, then package, then share — so a stale `versionId` is
+  `409 skill_grant_target_moved` instead of a grant for arbitrary bytes, grant issuance cannot
+  deadlock with a package delete, and the grant is signed before its transaction commits, so a
+  revocation that commits first can never be followed by a signature. Request logs keep only the
+  path shape (`/v1/skill-shares/:id`, `/v1/skill-grants/:id`); the identity and artifact proxy logs
+  rewrite capability segments and signed policy queries to a placeholder and drop credential
+  headers, `Referer` and source addresses; anonymous throttling keys a memory-only salted hash of
+  the source.
 - **Route 10** lists live owned shares only, newest first. The client's owned-share type has no
   revoked field, so a revoked share is omitted rather than shown as a live link; the row stays for
   the audit trail. It is unpaged by contract.
