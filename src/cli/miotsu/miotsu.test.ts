@@ -21,6 +21,8 @@ const STATUS: MiotsuConnectionStatus = {
     { name: 'issues.list', version: 1 }
   ],
   planningProfilePresent: true,
+  executionProfilePresent: false,
+  executionProfileVersion: null,
   tokenPrefix: 'sct_0123…',
   expiresAt: '2026-09-01T00:00:00.000Z',
   connectedAt: '2026-06-01T12:00:00.000Z',

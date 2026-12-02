@@ -17,6 +17,7 @@ export const MIOTSU_CREDENTIAL_ERROR_CODES = [
   'conflict',
   'precondition_failed',
   'precondition_required',
+  'unprocessable',
   'rate_limited',
   'server_error',
   'transport',
@@ -25,7 +26,11 @@ export const MIOTSU_CREDENTIAL_ERROR_CODES = [
   'connection_not_found',
   'ambiguous_connection',
   'revocation_failed',
-  'storage_failed'
+  'storage_failed',
+  'execution_unavailable',
+  'unsupported_capability',
+  'objective_refused',
+  'objective_state'
 ] as const
 
 export type MiotsuCredentialErrorCode = (typeof MIOTSU_CREDENTIAL_ERROR_CODES)[number]
@@ -38,6 +43,8 @@ export type MiotsuCredentialError = {
   status?: number
   /** Discovery or API error code, never a response body. */
   detail?: string
+  /** The Execution Profile's `details.rejectionCode`, when the error envelope carries one. */
+  rejectionCode?: string
   /** The issue version the server holds after a 412 conflict, from a re-read. */
   currentVersion?: number
   retryable?: boolean
@@ -78,6 +85,10 @@ export type MiotsuConnectionStatus = Readonly<{
   capabilities: readonly Readonly<{ name: string; version: number }>[]
   /** True when the manifest advertises the planning profile a task page needs. REQ-018. */
   planningProfilePresent: boolean
+  /** True when the manifest advertises the Execution Profile; gating still reads capabilities. */
+  executionProfilePresent: boolean
+  /** The advertised execution profile version, or null when it is absent. */
+  executionProfileVersion: string | null
   /** A short display prefix; never the token, and null when the token was too short to show. */
   tokenPrefix: string | null
   expiresAt: string | null

@@ -139,6 +139,10 @@ export function toMiotsuConnectionStatus(
     capabilities: connection.manifest.capabilities.map(({ name, version }) => ({ name, version })),
     planningProfilePresent:
       connection.manifest.profiles?.some((profile) => profile.id === 'planning') ?? false,
+    executionProfilePresent:
+      connection.manifest.profiles?.some((profile) => profile.id === 'execution') ?? false,
+    executionProfileVersion:
+      connection.manifest.profiles?.find((profile) => profile.id === 'execution')?.version ?? null,
     tokenPrefix: connection.tokenPrefix,
     expiresAt: connection.expiresAt,
     connectedAt: connection.connectedAt,

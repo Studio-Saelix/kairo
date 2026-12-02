@@ -67,6 +67,8 @@ import type { StructuredMailSendStoreMethods } from './messages/structured-mail-
 import type { MailWakeAttemptStoreMethods } from './messages/mail-wake-attempt-store'
 import type { WorkerTerminalResourceStoreMethods } from './worker-terminal/worker-terminal-resource-store'
 import type { WorkerTerminalTransferMethods } from './worker-terminal/worker-terminal-transfer'
+import type { MiotsuObjectiveRunStoreMethods } from './miotsu-objectives/miotsu-objective-runs-store'
+import type { MiotsuObjectiveReceiptStoreMethods } from './miotsu-objectives/miotsu-objective-receipts-store'
 
 export type OrchestrationDbMethods = AttemptObservationStoreMethods &
   BotRequestStoreMethods &
@@ -136,4 +138,6 @@ export type OrchestrationDbMethods = AttemptObservationStoreMethods &
   WorkerReportSettlementMethods &
   DecisionGateStoreMethods &
   CoordinatorRunStoreMethods &
+  MiotsuObjectiveRunStoreMethods &
+  MiotsuObjectiveReceiptStoreMethods &
   OrchestrationResetMethods

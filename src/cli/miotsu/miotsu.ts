@@ -16,12 +16,14 @@ import {
 } from './miotsu-format'
 import { selection, stringArg, throwOnFailure } from './miotsu-command-args'
 import { MIOTSU_ISSUE_HANDLERS } from './miotsu-issue-handlers'
+import { MIOTSU_OBJECTIVE_HANDLERS } from './miotsu-objective-handlers'
 
 const TOKEN_ENV = 'KAIRO_MIOTSU_TOKEN'
 const MAX_TOKEN_LENGTH = 4096
 
 export const MIOTSU_HANDLERS: Record<string, CommandHandler> = {
   ...MIOTSU_ISSUE_HANDLERS,
+  ...MIOTSU_OBJECTIVE_HANDLERS,
   'miotsu connect': async ({ client, flags, json }) => {
     const baseUrl = getRequiredStringFlag(flags, 'url')
     const token = await readMiotsuToken()

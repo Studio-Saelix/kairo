@@ -60,7 +60,10 @@ export const MIOTSU_IMPLEMENTED_CAPABILITIES: Readonly<Record<string, number>> =
   'issues.search': 1,
   'attachments.read': 1,
   'audit.read': 1,
-  'sync.revisions': 1
+  'sync.revisions': 1,
+  'objectives.delegate': 1,
+  'objectives.claim': 1,
+  'evidence.report': 1
 }
 
 /** `profiles/planning-v1/02-capabilities.md` section 2: advertised is not usable with a v1 token. */

@@ -68,6 +68,8 @@ import { attachWorkerTerminalRelease } from './worker-terminal/worker-terminal-r
 import { attachWorkerTerminalResourceStore } from './worker-terminal/worker-terminal-resource-store'
 import { attachMailWakeAttemptStore } from './messages/mail-wake-attempt-store'
 import { attachWorkerTerminalTransfer } from './worker-terminal/worker-terminal-transfer'
+import { attachMiotsuObjectiveRunStore } from './miotsu-objectives/miotsu-objective-runs-store'
+import { attachMiotsuObjectiveReceiptStore } from './miotsu-objectives/miotsu-objective-receipts-store'
 
 export function attachOrchestrationDbMethods(ctor: { prototype: object }): void {
   attachAttemptObservationStore(ctor)
@@ -124,6 +126,8 @@ export function attachOrchestrationDbMethods(ctor: { prototype: object }): void 
   attachPeerRunStore(ctor)
   attachWorkerTerminalResourceStore(ctor)
   attachWorkerTerminalTransfer(ctor)
+  attachMiotsuObjectiveRunStore(ctor)
+  attachMiotsuObjectiveReceiptStore(ctor)
   attachWorkerTerminalRelease(ctor)
   attachWorkerTerminalArchive(ctor)
   attachWorkerTerminalAutoRelease(ctor)

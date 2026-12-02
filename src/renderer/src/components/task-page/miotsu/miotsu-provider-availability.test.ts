@@ -15,6 +15,8 @@ const CONNECTION: MiotsuConnectionStatus = {
   projectIds: [],
   capabilities: [],
   planningProfilePresent: true,
+  executionProfilePresent: false,
+  executionProfileVersion: null,
   tokenPrefix: null,
   expiresAt: null,
   connectedAt: '2026-12-01T00:00:00.000Z',

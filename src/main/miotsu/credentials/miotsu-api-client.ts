@@ -39,7 +39,13 @@ export type MiotsuApiRequest = {
 }
 
 export type MiotsuApiResponse =
-  | { ok: true; status: number; json: unknown }
+  | {
+      ok: true
+      status: number
+      json: unknown
+      /** Lowercased response header names; `etag` and `idempotent-replayed` are the used ones. */
+      headers: Readonly<Record<string, string>>
+    }
   | { ok: false; error: MiotsuCredentialError }
 
 /**
@@ -120,13 +126,15 @@ export async function requestMiotsuApi(request: MiotsuApiRequest): Promise<Miots
     }
   }
   if (method === 'DELETE' || response.status === 204) {
+    const responseHeadersValue = responseHeaders(response)
     await cancelBody(response)
-    return { ok: true, status: response.status, json: null }
+    return { ok: true, status: response.status, json: null, headers: responseHeadersValue }
   }
+  const responseHeadersValue = responseHeaders(response)
   if (request.limits !== undefined) {
     const body = await readMiotsuJsonBody(response, request.limits)
     return body.ok
-      ? { ok: true, status: response.status, json: body.json }
+      ? { ok: true, status: response.status, json: body.json, headers: responseHeadersValue }
       : { ok: false, error: body.error }
   }
   const body = await readBody(response, SUCCESS_BODY_MAX_BYTES)
@@ -141,7 +149,12 @@ export async function requestMiotsuApi(request: MiotsuApiRequest): Promise<Miots
     }
   }
   try {
-    return { ok: true, status: response.status, json: JSON.parse(body) }
+    return {
+      ok: true,
+      status: response.status,
+      json: JSON.parse(body),
+      headers: responseHeadersValue
+    }
   } catch {
     return {
       ok: false,
@@ -152,4 +165,12 @@ export async function requestMiotsuApi(request: MiotsuApiRequest): Promise<Miots
       }
     }
   }
+}
+
+function responseHeaders(response: Response): Readonly<Record<string, string>> {
+  const headers: Record<string, string> = {}
+  response.headers.forEach((value, name) => {
+    headers[name.toLowerCase()] = value
+  })
+  return headers
 }

@@ -59,7 +59,7 @@ describe('Miotsu API client production transport', () => {
       method: 'DELETE'
     })
 
-    expect(result).toEqual({ ok: true, status: 204, json: null })
+    expect(result).toMatchObject({ ok: true, status: 204, json: null })
     expect(seen.requests[0]).toMatchObject({ method: 'DELETE' })
     expect(seen.requests[0].headers['x-api-key']).toBe(token)
     expect(seen.requests[0].url).not.toContain(token)
