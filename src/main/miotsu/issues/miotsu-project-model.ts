@@ -42,7 +42,8 @@ function readCatalogEntries(value: unknown): readonly MiotsuProjectState[] {
     const id = idText(entry.id)
     const name = display(entry.name)
     if (id !== null && name !== null) {
-      entries.push({ id, name })
+      const stateType = display(entry.stateType) ?? display(entry.type)
+      entries.push({ id, name, ...(stateType === null ? {} : { stateType }) })
     }
   }
   return entries

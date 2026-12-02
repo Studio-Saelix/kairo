@@ -46,6 +46,19 @@ export async function runObjectiveIssueGate(
   if (afterProbe !== 'live') {
     return 'paused'
   }
+  // The observation refusal names what is actually missing; a review Task can never mask it.
+  if (observed.observationError !== undefined) {
+    return failObjectiveIssueGate(
+      environment,
+      association,
+      objective,
+      binding,
+      observed.observationCode ?? 'evidence_missing',
+      observed.observationError,
+      false,
+      pause
+    )
+  }
   if (binding.issueKind === 'code') {
     const reviewOutcome = await advanceObjectiveReview(
       environment,

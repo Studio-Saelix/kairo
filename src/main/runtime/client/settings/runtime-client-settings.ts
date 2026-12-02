@@ -78,7 +78,7 @@ export class RuntimeClientSettingsController {
     return {
       ...projectHostOwnedSettings(settings),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
-      newWorkspaceSetupOnly: false,
+      objectiveReviewerAgent: settings.objectiveReviewerAgent ?? null,
       disabledTuiAgents: settings.disabledTuiAgents ?? [],
       agentCmdOverrides: settings.agentCmdOverrides ?? {},
       agentDefaultArgs: launchProfile.agentDefaultArgs,
@@ -210,7 +210,6 @@ export class RuntimeClientSettingsController {
     }
     return this.store.getSettings().terminalQuickCommands ?? []
   }
-
   getAgentLaunch(): AgentLaunchSettings {
     if (!this.store?.getSettings) {
       throw new Error('runtime_unavailable')

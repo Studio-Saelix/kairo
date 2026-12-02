@@ -16,6 +16,11 @@ import {
 } from './miotsu-objective-executor-test-data'
 import type { MiotsuObjectiveTaskDispatch } from '../../../shared/miotsu/miotsu-objective-types'
 
+vi.mock('../../preflight/installed-agent-detection', () => ({
+  detectInstalledAgents: async () => ['codex', 'opencode'],
+  agentCommandOverrideDetectionOptions: () => ({})
+}))
+
 const execFileAsync = promisify(execFile)
 const harness = createOrchestrationRpcHarness()
 let cleanup: (() => Promise<void>) | null = null
@@ -37,7 +42,8 @@ describe('Miotsu objective worker-start adapter', () => {
       getSettings: () => ({
         disabledTuiAgents: [],
         agentCmdOverrides: {},
-        defaultTuiAgent: 'codex'
+        defaultTuiAgent: 'codex',
+        objectiveReviewerAgent: 'opencode'
       }),
       getRepos: () => [],
       getAllWorktreeMeta: () => ({})
@@ -86,8 +92,13 @@ describe('Miotsu objective worker-start adapter', () => {
       } as never
     )
     vi.spyOn(runtime, 'getClientSettings').mockReturnValue(
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the adapter reads only the default agent.
-      { defaultTuiAgent: 'codex' } as never
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the adapter reads only the agent settings.
+      {
+        defaultTuiAgent: 'codex',
+        objectiveReviewerAgent: 'opencode',
+        disabledTuiAgents: [],
+        agentCmdOverrides: {}
+      } as never
     )
     const paneKey = 'tab_objective:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
     vi.spyOn(runtime, 'showManagedTerminalWorkspace').mockResolvedValue(
@@ -164,7 +175,12 @@ describe('Miotsu objective worker-start adapter', () => {
       modelClass: 'standard',
       maxConcurrentWorkers: 2
     }
-    const ports = createMiotsuObjectiveExecutionPorts(runtime, context.db)
+    const ports = createMiotsuObjectiveExecutionPorts(runtime, context.db, {
+      readIssueText: async () => ({
+        ok: true,
+        text: { identifier: 'MKT-101', title: 'Issue 101', description: 'Add the helper.' }
+      })
+    })
     const launched = await ports.dispatch!(dispatch)
     if (!launched.ok) {
       const dispatchRow = context.db.getDispatchContext(binding.taskId)
