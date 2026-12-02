@@ -171,9 +171,11 @@ pnpm build
 `electron.vite.config.ts` turns those variables into the compile-time switch and endpoints. When
 `KAIRO_CLOUD_CONNECTOR_URL` is unset the connector is compiled to the same origin as
 `KAIRO_CLOUD_API_URL`; a staging build therefore needs only the API variable. Do not set
-`KAIRO_CLOUD_CONFIGURED` for development, PR, or test builds, and do not ship a build whose
-`KAIRO_CLOUD_API_URL` still points at the placeholder host. Mobile release builds read the same
-variables through Metro and the mobile-web bundler.
+`KAIRO_CLOUD_CONFIGURED` for ordinary development or PR builds. The E2E build sets it so the
+workbench fixture can exercise the real cloud configuration against a loopback service, and that
+build is never shipped. Do not ship a build whose `KAIRO_CLOUD_API_URL` still points at the
+placeholder host. Mobile release builds read the same variables through Metro and the mobile-web
+bundler.
 
 ## Known Linux Limitations
 

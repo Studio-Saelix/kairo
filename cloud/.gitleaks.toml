@@ -27,11 +27,16 @@ regexTarget = "secret"
 regexes = ['''^ORCA_CONNECTOR_DISCORD_[A-Z_]+$''']
 
 # Made-up console TOTP seeds are computed in code now; only this pre-fix commit still carries the literal.
-[[allowlists]]
+# Scoped to the one rule, commit, file and assignment shape; no matched value is stored here.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
 description = "Historical made-up console TOTP seed"
 condition = "AND"
 commits = ["905633ace4843e72d2bd3b8f749921b2fb81e812"]
 paths = ['''^cloud/apps/kairo-cloud/src/console/console\.postgres\.test\.ts$''']
+regexTarget = "line"
+regexes = ["SECRET_B = '[A-Z2-7]{32}'"]
 
 [[allowlists]]
 description = "Locally calculated webhook fixture signature"
