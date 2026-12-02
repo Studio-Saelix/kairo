@@ -1,7 +1,7 @@
 # Kairo release runbook
 
 Kairo versions its own product line. The scheme is plain SemVer `MAJOR.MINOR.PATCH`; the current
-line starts at `1.0.0` after the reset away from the inherited upstream `1.4.x` releases.
+line starts at `0.1.0` after the reset away from the inherited upstream `1.4.x` releases.
 
 The single tracked record of the upstream base is
 `src/shared/app-lifecycle/identity/kairo-version-policy.json`. It also records the immutable range
@@ -35,14 +35,14 @@ and are not the self update path.
 
 ## Existing 1.4.x installs
 
-A build already on `1.4.x` keeps working and keeps its profile. It will not auto update to `1.0.0`:
+A build already on `1.4.x` keeps working and keeps its profile. It will not auto update to `0.1.0`:
 the signed updater only installs a strictly newer version, and the old build predates the Kairo line
 ordering. The owner must install the first Kairo release manually once. The same applies to a paired
 remote server or managed runtime still on `1.4.x`; after the desktop moves, update that host
 manually before relying on remote updates from it.
 
 The new build adopts the existing profile in place. SQLite profile storage arrived in `1.4.214` and
-is present in `1.0.0`, so no profile migration step is required.
+is present in `0.1.0`, so no profile migration step is required.
 
 ## Rollback limits
 

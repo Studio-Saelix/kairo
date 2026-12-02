@@ -14,10 +14,10 @@ function record(activeAppVersion: string): OrcadActivationRecord {
 }
 
 it('does not refuse a Kairo build because an inherited host recorded 1.4.x', () => {
-  expect(refuseOrcadHostDowngrade(record('1.4.214'), 'server', '1.0.0')).toBeNull()
-  expect(refuseOrcadHostDowngrade(record('1.4.286'), 'server', '1.0.0')).toBeNull()
+  expect(refuseOrcadHostDowngrade(record('1.4.214'), 'server', '0.1.0')).toBeNull()
+  expect(refuseOrcadHostDowngrade(record('1.4.286'), 'server', '0.1.0')).toBeNull()
 })
 
 it('still refuses a real downgrade inside the Kairo line', () => {
-  expect(refuseOrcadHostDowngrade(record('1.0.1'), 'server', '1.0.0')).toBe('host-newer')
+  expect(refuseOrcadHostDowngrade(record('0.1.1'), 'server', '0.1.0')).toBe('host-newer')
 })
