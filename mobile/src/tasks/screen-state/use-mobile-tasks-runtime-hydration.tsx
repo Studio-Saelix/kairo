@@ -46,7 +46,12 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     setGithubProjectTable,
     setItems,
     setLinearConnected,
+    setLinearApiKeyDraft,
+    setLinearConnectError,
+    setLinearConnectState,
     setJiraConnection,
+    jiraAccountBindingRef,
+    linearAccountBindingRef,
     jiraStatusRequestIdRef,
     setJiraFilter,
     setLinearFilter,
@@ -72,6 +77,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     setShowCreateTask,
     setShowGitHubProjectPicker,
     setShowGitHubProjectViewPicker,
+    setShowJiraConnect,
     setShowLinearConnect,
     setSelectedRepoIds,
     setShowFilterSheet,
@@ -165,6 +171,16 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
   // Open items, the create sheet and the workspace form outlive reconnects so typed drafts survive; their drawers hide until Tasks is ready again.
   // A layout effect, so a revisit opens on the kept hydration before the first frame.
   useLayoutEffect(() => {
+    function clearPendingTrackerSetup(): void {
+      jiraAccountBindingRef.current = null
+      linearAccountBindingRef.current = null
+      setShowJiraConnect(false)
+      setShowLinearConnect(false)
+      setLinearApiKeyDraft('')
+      setLinearConnectState('idle')
+      setLinearConnectError('')
+    }
+
     // A read from this document: Tasks acts on it (launch settings, hook trust, resume writes).
     function applyHydration(hydration: TaskHydration): void {
       setRuntimeTaskSettings(hydration.settings)
@@ -182,7 +198,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
       setGithubProjectHiddenFieldIdsByView({})
       setTaskStateHydrated(false)
       setTasksSupportState({ kind: 'unknown', client: null })
-      setShowLinearConnect(false)
+      clearPendingTrackerSetup()
       setShowFilterSheet(false)
       setShowGitHubProjectPicker(false)
       setShowGitHubProjectViewPicker(false)
@@ -204,7 +220,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     let stale = false
     setTaskStateHydrated(false)
     setTasksSupportState({ kind: 'unknown', client })
-    setShowLinearConnect(false)
+    clearPendingTrackerSetup()
     setShowFilterSheet(false)
     setShowGitHubProjectPicker(false)
     setShowGitHubProjectViewPicker(false)
@@ -253,7 +269,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
         setItems([])
         resetGitHubItemsState()
         setGithubProjectTable(null)
-        setShowLinearConnect(false)
+        clearPendingTrackerSetup()
         setShowFilterSheet(false)
         setShowGitHubProjectPicker(false)
         setShowGitHubProjectViewPicker(false)
@@ -307,6 +323,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
       if (stale) {
         return
       }
+      clearPendingTrackerSetup()
       setError(
         err instanceof Error
           ? err.message
@@ -320,7 +337,7 @@ export function useMobileTasksRuntimeHydration(model: ClientSettingsActionsModel
     return () => {
       stale = true
     }
-  }, [client, connState, hydrationAttempt, requestedTaskSource])
+  }, [client, connState, hostId, hydrationAttempt, requestedTaskSource])
 
   useEffect(() => {
     if (visibleProviders.includes(provider)) {

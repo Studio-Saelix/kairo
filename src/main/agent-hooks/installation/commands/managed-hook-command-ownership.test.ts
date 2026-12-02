@@ -18,7 +18,11 @@ import {
   CODEX_EVENTS
 } from '../../../codex/hooks/definitions/codex-hook-definition'
 import { planRealHomeCodexHookEntries } from '../../../codex/hooks/reconciliation/codex-real-home-hook-entry-plan'
-import { getPosixManagedCommand as getCursorPosixManagedCommand } from '../../../cursor/hook-script'
+import {
+  getPosixManagedCommand as getCursorPosixManagedCommand,
+  getWindowsManagedCommand as getCursorWindowsManagedCommand,
+  isCursorManagedCommand
+} from '../../../cursor/hook-script'
 import { getPosixManagedCommand as getCopilotPosixManagedCommand } from '../../../copilot/copilot-managed-hook-definitions'
 import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
 import { quoteStartupArg } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
@@ -89,8 +93,7 @@ describe('createManagedCommandMatcher ownership across Kairo hook builders', () 
     }
   })
 
-  it('matches Cursor POSIX (portable sh -c quoting) and Windows (UTF-8 PowerShell) hook commands', () => {
-    const matchesCursor = createManagedCommandMatcher('cursor-hook.sh')
+  it('matches Cursor POSIX (portable sh -c quoting) and Windows (direct .cmd and UTF-8 PowerShell) hook commands', () => {
     const posixWrapped = `/bin/sh -c ${quoteStartupArg(
       getCursorPosixManagedCommand(
         '/Users/dev/.kairo/agent-hooks/kairo-cursor-hook.sh',
@@ -98,7 +101,11 @@ describe('createManagedCommandMatcher ownership across Kairo hook builders', () 
       ),
       'posix'
     )}`
-    const windowsPs = wrapWindowsPowerShellEncodedCommand(
+    const windowsPromptDirect = getCursorWindowsManagedCommand(
+      'C:\\Users\\dev\\.orca\\agent-hooks\\cursor-hook.cmd',
+      'beforeSubmitPrompt'
+    )
+    const legacyWindowsPs = wrapWindowsPowerShellEncodedCommand(
       `[Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; ${buildWindowsHookPowerShellCommand(
         'C:\\Users\\Jane Doe\\.kairo\\agent-hooks\\kairo-cursor-hook.cmd',
         { ORCA_CURSOR_HOOK_RESPONSE: '{"continue":true}' },
@@ -106,8 +113,26 @@ describe('createManagedCommandMatcher ownership across Kairo hook builders', () 
       )}`
     )
 
-    expect(matchesCursor(posixWrapped)).toBe(true)
-    expect(matchesCursor(windowsPs)).toBe(true)
+    expect(isCursorManagedCommand(posixWrapped)).toBe(true)
+    expect(isCursorManagedCommand(windowsPromptDirect)).toBe(true)
+    expect(
+      isCursorManagedCommand(
+        getCursorWindowsManagedCommand(
+          'C:\\Users\\dev\\.orca\\agent-hooks\\cursor-hook.cmd',
+          'stop'
+        )
+      )
+    ).toBe(true)
+    expect(
+      isCursorManagedCommand(
+        getCursorWindowsManagedCommand(
+          'C:\\Users\\Jane Doe\\.orca\\agent-hooks\\cursor-hook.cmd',
+          'beforeSubmitPrompt'
+        )
+      )
+    ).toBe(true)
+    expect(isCursorManagedCommand(legacyWindowsPs)).toBe(true)
+    expect(isCursorManagedCommand(`${windowsPromptDirect} & echo user`)).toBe(false)
   })
 
   it('matches Copilot, Kiro, Claude, and Antigravity managed hook commands', () => {

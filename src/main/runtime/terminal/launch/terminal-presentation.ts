@@ -11,7 +11,7 @@ export function createTerminalRevealWarning(handle: string, error?: unknown): st
       : `Kairo could not make it discoverable.${reason}`
   return [
     `Terminal ${handle} is running, but ${status}`,
-    `Run \`kairo terminal focus --terminal ${handle}\` to reveal and focus it.`
+    `Run \`kairo terminal switch --terminal ${handle}\` to ask Kairo to show it.`
   ].join(' ')
 }
 
