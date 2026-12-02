@@ -361,9 +361,9 @@ export function SkillInstallManagementDialog({
         onInstall={(discardLocal) => void installVersion(discardLocal)}
         onOpenChange={(group, next) => (next ? void selectInstall(group) : collapse())}
         onRemove={(discardLocal) => void remove(discardLocal)}
-        onSendToMachine={(shareId) => {
+        onSendToMachine={(link) => {
           close()
-          useAppStore.getState().openSkillShare(shareId)
+          useAppStore.getState().openSkillShare(link)
         }}
         onVersionChange={setVersionId}
       />

@@ -102,16 +102,16 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
       })),
     botTemplateSelected: null,
     selectBotTemplate: (templateId) => set({ botTemplateSelected: templateId }),
-    openSkillShare: (shareId) => {
+    openSkillShare: (link) => {
       get().recordViewVisit('skills')
       set((state) => ({
         activeView: 'skills',
         previousViewBeforeSkills:
           state.activeView === 'skills' ? state.previousViewBeforeSkills : state.activeView,
-        pendingSkillShareId: shareId
+        pendingSkillShareLink: link
       }))
     },
-    clearPendingSkillShare: () => set({ pendingSkillShareId: null }),
+    clearPendingSkillShare: () => set({ pendingSkillShareLink: null }),
     openSkillsSharedLinks: () => {
       get().recordViewVisit('skills')
       set((state) => ({

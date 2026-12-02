@@ -10,13 +10,14 @@ import {
 } from '../../shared/bot-deep-link'
 import {
   botShareIdFromArguments,
+  parseSkillShareId,
   skillShareIdFromArguments
 } from '../../shared/skills/sharing/skill-share-link'
 import { formatConnectorLinkDeepLink, parseConnectorLinkDeepLink } from './connector-link-deep-link'
 import { PendingDeepLinkState } from './open-routing/skill-share-deep-link-state'
 
 export type DeepLink =
-  | { kind: 'skill-share'; shareId: string }
+  | { kind: 'skill-share'; shareId: string; link: string }
   | { kind: 'bot-share'; shareId: string }
   | { kind: 'bot'; link: BotDeepLink }
   | { kind: 'connector-link'; link: ConnectorLinkDeepLink }
@@ -40,7 +41,7 @@ function deepLinkOf(value: string): DeepLink | null {
     return { kind: 'bot-share', shareId: botShareId }
   }
   const shareId = skillShareIdFromArguments([value])
-  return shareId ? { kind: 'skill-share', shareId } : null
+  return shareId ? { kind: 'skill-share', shareId, link: value.trim() } : null
 }
 
 /** Holds the latest link of each kind until the renderer pulls it. */
@@ -54,7 +55,7 @@ export class DeepLinkState {
   private pendingAccessRequest: BotAccessRequestDeepLink | null = null
 
   constructor(now?: () => number) {
-    this.skillShares = new PendingDeepLinkState(([shareId]) => shareId ?? null, now)
+    this.skillShares = new PendingDeepLinkState(([link]) => link ?? null, now)
     this.botShares = new PendingDeepLinkState(([shareId]) => shareId ?? null, now)
   }
 
@@ -68,7 +69,7 @@ export class DeepLinkState {
     const links = argv.flatMap((value) => deepLinkOf(value) ?? [])
     for (const link of links) {
       if (link.kind === 'skill-share') {
-        this.skillShares.capture([link.shareId], () => publish?.(link))
+        this.skillShares.capture([link.link], () => publish?.(link))
         continue
       }
       if (link.kind === 'bot-share') {
@@ -126,14 +127,20 @@ export class DeepLinkState {
 
   /** Pending links as launch arguments for another instance. */
   drainArguments(): string[] {
-    const shareId = this.consumeSkillShare()
+    const shareLink = this.consumeSkillShare()
     const bot = this.consumeBotLink()
     const connectorLinks = [...this.pendingConnectorLinks.values()]
     this.pendingConnectorLinks.clear()
     const accessRequest = this.consumeAccessRequest()
     const botShareId = this.consumeBotShare()
     return [
-      ...(shareId ? [`orca://skills/share/${shareId}`] : []),
+      ...(shareLink
+        ? [
+            parseSkillShareId(shareLink) === shareLink
+              ? `orca://skills/share/${shareLink}`
+              : shareLink
+          ]
+        : []),
       ...(bot ? [formatBotDeepLink(bot)] : []),
       ...connectorLinks.map(formatConnectorLinkDeepLink),
       ...(accessRequest ? [formatBotAccessRequestDeepLink(accessRequest)] : []),

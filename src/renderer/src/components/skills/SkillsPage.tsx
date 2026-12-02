@@ -72,7 +72,7 @@ type SkillScanState = {
 export default function SkillsPage(): React.JSX.Element {
   const t = useTranslate()
   const closeSkillsPage = useAppStore((s) => s.closeSkillsPage)
-  const pendingSkillShareId = useAppStore((s) => s.pendingSkillShareId)
+  const pendingSkillShareLink = useAppStore((s) => s.pendingSkillShareLink)
   const clearPendingSkillShare = useAppStore((s) => s.clearPendingSkillShare)
   const pendingSkillsSharedView = useAppStore((s) => s.pendingSkillsSharedView)
   const clearPendingSkillsSharedView = useAppStore((s) => s.clearPendingSkillsSharedView)
@@ -164,13 +164,14 @@ export default function SkillsPage(): React.JSX.Element {
   }, [clearPendingSkillsSharedView, pendingSkillsSharedView])
 
   useEffect(() => {
-    if (!pendingSkillShareId) {
+    if (!pendingSkillShareLink) {
       return
     }
-    setInstallLink(`https://app.orca.dev/skills/share/${pendingSkillShareId}`)
+    // Never rebuild a share link from its id: the server's URL is the capability.
+    setInstallLink(pendingSkillShareLink)
     setInstallOpen(true)
     clearPendingSkillShare()
-  }, [clearPendingSkillShare, pendingSkillShareId])
+  }, [clearPendingSkillShare, pendingSkillShareLink])
 
   const exitSelection = useCallback((): void => {
     setSelectionMode(null)

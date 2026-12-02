@@ -72,7 +72,7 @@ export function SkillManagedInstallRow({
   onVersionChange: (versionId: string) => void
   onInstall: (discardLocal?: boolean) => void
   onCancelInstall: () => void
-  onSendToMachine: (shareId: string) => void
+  onSendToMachine: (link: string) => void
   onRemove: (discardLocal?: boolean) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -159,7 +159,7 @@ export function SkillManagedInstallRow({
                 variant="outline"
                 size="sm"
                 disabled={busy}
-                onClick={() => onSendToMachine(activeShare.id)}
+                onClick={() => onSendToMachine(activeShare.url ?? activeShare.id)}
               >
                 <MonitorUp className="size-3.5" />
                 {t('auto.components.skills.managedInstall.installElsewhere', 'Install elsewhere…')}

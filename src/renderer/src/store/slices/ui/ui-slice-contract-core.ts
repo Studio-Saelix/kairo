@@ -244,8 +244,8 @@ export type UISliceCore = {
   /** The template Bot templates last showed; it reopens on it. Null shows the first. */
   botTemplateSelected: string | null
   selectBotTemplate: (templateId: string) => void
-  pendingSkillShareId: string | null
-  openSkillShare: (shareId: string) => void
+  pendingSkillShareLink: string | null
+  openSkillShare: (link: string) => void
   clearPendingSkillShare: () => void
   /** Set when another surface links straight to the page's shared-links view. */
   pendingSkillsSharedView: boolean
