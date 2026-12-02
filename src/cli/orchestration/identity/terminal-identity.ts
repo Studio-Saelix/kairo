@@ -204,32 +204,32 @@ function structuredSessionRefusal(flagName: 'from' | 'terminal'): RuntimeClientE
       `and no terminal handle names it — every live handle belongs to a different pane, and passing one ` +
       `would consume that pane's mailbox. To start other work, put its task in --prompt on ` +
       `agent launch or worktree create --agent and follow it with agent read; otherwise tell the ` +
-      `user this chat cannot send Orca mail.`
+      `user this chat cannot send Kairo mail.`
   )
 }
 
 export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'from'): never {
-  // A dropped foreign handle is not an env filter's doing; say which Orca the terminal belongs to.
+  // A dropped foreign handle is not an env filter's doing; say which Kairo the terminal belongs to.
   if (wasForeignTerminalHandleDropped()) {
     throw new RuntimeClientError(
       'no_active_sender_terminal',
-      'This terminal was opened by a different Orca than the one this command reached (for example, ' +
-        'a WSL shell started from a Windows Orca pane), so its terminal handle means nothing here. ' +
-        `Run the command from a terminal of the Orca you want to reach, or pass --${flagName} with ` +
-        "your own terminal's handle on that Orca."
+      'This terminal was opened by a different Kairo than the one this command reached (for example, ' +
+        'a WSL shell started from a Windows Kairo pane), so its terminal handle means nothing here. ' +
+        `Run the command from a terminal of the Kairo you want to reach, or pass --${flagName} with ` +
+        "your own terminal's handle on that Kairo."
     )
   }
   // Lifecycle sends can refuse before the structured guard; distinguish missing identity from stale handles.
   if (hasStructuredSessionMarker() && !process.env.KAIRO_TERMINAL_HANDLE) {
     throw structuredSessionRefusal(flagName)
   }
-  // Codex sets CODEX_THREAD_ID after the env filter that can drop Orca identity (#25775).
+  // Codex sets CODEX_THREAD_ID after the env filter that can drop Kairo identity (#25775).
   if (process.env.CODEX_THREAD_ID && !process.env.KAIRO_TERMINAL_HANDLE) {
     throw new RuntimeClientError(
       'no_active_sender_terminal',
       'Codex ran this orchestration command without KAIRO_TERMINAL_HANDLE. If Codex was started in ' +
-        'an Orca terminal, its shell_environment_policy removed it, and relaunching the same way ' +
-        'will not restore it. Start Codex by typing `codex` in an Orca terminal, or set ' +
+        'a Kairo terminal, its shell_environment_policy removed it, and relaunching the same way ' +
+        'will not restore it. Start Codex by typing `codex` in a Kairo terminal, or set ' +
         'inherit = "all" with include_only listing the variables to keep plus "ORCA_*". ' +
         `Pass --${flagName} only with your own terminal's handle — another pane's handle would act on ` +
         'its mailbox.'
@@ -239,6 +239,6 @@ export function throwNoActiveSenderTerminal(flagName: 'from' | 'terminal' = 'fro
     'no_active_sender_terminal',
     'Could not determine the calling terminal for this orchestration command. ' +
       `Pass --${flagName} with your own terminal's handle — another pane's handle would act on its mailbox — ` +
-      'or run the command inside a live Orca terminal with KAIRO_TERMINAL_HANDLE set.'
+      'or run the command inside a live Kairo terminal with KAIRO_TERMINAL_HANDLE set.'
   )
 }

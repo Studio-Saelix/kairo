@@ -20,7 +20,7 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
     ],
     notes: [
       'Starts the agent the way a new agent tab does: as a chat when your Chat | CLI choice for the agent is Chat and the agent and host support it, otherwise as a terminal. The result says which (`outcome.kind`) and why (`receipt.detail`).',
-      '--surface chat|terminal picks for this launch instead of your setting. --surface terminal always runs the agent CLI; --surface chat is refused when Orca can establish before starting anything that this agent cannot open as a chat there. If support cannot be checked, the launch can fall back to a terminal. If chat becomes unavailable after creating a workspace, Orca keeps the workspace, setup and default tabs, then opens a terminal; the receipt explains the fallback.',
+      '--surface chat|terminal picks for this launch instead of your setting. --surface terminal always runs the agent CLI; --surface chat is refused when Kairo can establish before starting anything that this agent cannot open as a chat there. If support cannot be checked, the launch can fall back to a terminal. If chat becomes unavailable after creating a workspace, Kairo keeps the workspace, setup and default tabs, then opens a terminal; the receipt explains the fallback.',
       '--worktree defaults to the native folder workspace or worktree containing the current directory. For a new checkout with its agent, use `kairo worktree create --agent`.',
       '--model takes a provider model id (OMP also takes its model roles and selectors) and --effort a reasoning effort for that model; --effort requires --model. Pi takes a `provider/id` model and maps --effort to `--thinking` (off, minimal, low, medium, high, xhigh, max). They apply to either surface.',
       'The tab opens without switching focus; pass --focus to switch to it.',
@@ -38,7 +38,7 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
     usage: 'kairo agent installed [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree'],
     notes: [
-      "Lists the agents Orca detects on the host that can start: ones turned off in Settings → Agents are left out, and ones set up there with a custom command are included. Each `id` is what `kairo agent launch --agent` and `kairo worktree create --agent` take; `default` marks the user's default agent.",
+      "Lists the agents Kairo detects on the host that can start: ones turned off in Settings → Agents are left out, and ones set up there with a custom command are included. Each `id` is what `kairo agent launch --agent` and `kairo worktree create --agent` take; `default` marks the user's default agent.",
       'This lists installed agent CLIs, not running agents; use `kairo agent list` for those.',
       '--worktree checks where that workspace runs agents, such as its SSH host or WSL distro. A stopped WSL distro is not started to check.'
     ],

@@ -6,14 +6,14 @@ import { BROWSER_WAIT_DEFAULT_TIMEOUT_MS } from '../../shared/browser/automation
 export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget([
   {
     path: ['browser', 'identity', 'get'],
-    summary: 'Show the browser identity configured on this Orca host',
+    summary: 'Show the browser identity configured on this Kairo host',
     usage: 'kairo browser identity get [--json]',
     aliases: [['browser', 'identity', 'show']],
     allowedFlags: [...GLOBAL_FLAGS]
   },
   {
     path: ['browser', 'identity', 'set'],
-    summary: 'Choose the browser identity for pages this Orca host renders',
+    summary: 'Choose the browser identity for pages this Kairo host renders',
     usage: 'kairo browser identity set --mode <clean|native> [--reset] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'mode', 'reset'],
     notes: ["Pages a paired desktop renders for this host use that desktop's identity."]
@@ -53,7 +53,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
       'kairo screenshot [--format <png|jpeg>] [--if-changed] [--annotate] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'format', 'if-changed', 'annotate', 'worktree'],
     notes: [
-      "In Orca's desktop browser the image is in CSS pixels, so its x/y match page coordinates for `kairo mouse`."
+      "In Kairo's desktop browser the image is in CSS pixels, so its x/y match page coordinates for `kairo mouse`."
     ]
   },
   {
@@ -239,7 +239,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     allowedFlags: [...GLOBAL_FLAGS, 'url', 'worktree', 'profile', 'split', 'headless', 'focus'],
     booleanFlags: ['headless'],
     notes: [
-      "The tab opens behind the visible one; --focus shows it in its worktree without switching worktrees. On a Linux server, WSL or SSH host, the tab opens on the Orca desktop that shows that host's tabs, and the command fails when none can. --headless opens it in the host's own headless browser instead, which no desktop or phone shows."
+      "The tab opens behind the visible one; --focus shows it in its worktree without switching worktrees. On a Linux server, WSL or SSH host, the tab opens on the Kairo desktop that shows that host's tabs, and the command fails when none can. --headless opens it in the host's own headless browser instead, which no desktop or phone shows."
     ]
   },
   {
