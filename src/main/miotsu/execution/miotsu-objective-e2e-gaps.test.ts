@@ -97,17 +97,17 @@ describe('objective end-to-end gaps', () => {
     expect(spec).toContain('Open a pull request targeting main with gh pr create.')
   })
 
-  it('refuses an unverified criterion instead of accepting a similar script name', () => {
+  it('refuses a criterion a worker-named CI check claims to satisfy', () => {
     const criteria = verifyObjectiveCriteria({
       criteria: ['Acceptance 101'],
       tests: [{ command: 'unit', status: 'passed', headSha: SHA }],
-      checks: [{ name: 'ci', status: 'passed', headSha: SHA }]
+      checks: [{ name: 'Acceptance 101', status: 'passed', headSha: SHA }]
     })
     expect(criteria).toEqual([
       {
         criterion: 'Acceptance 101',
         verified: false,
-        note: 'No observed script, test name or check matches "Acceptance 101" exactly.'
+        note: 'No probe-run command matches "Acceptance 101"; the CI check "Acceptance 101" is defined by the worker and cannot verify it.'
       }
     ])
     expect(
@@ -115,6 +115,13 @@ describe('objective end-to-end gaps', () => {
         criteria: ['unit'],
         tests: [{ command: 'unit', status: 'passed', headSha: SHA }],
         checks: []
+      })[0].verified
+    ).toBe(true)
+    expect(
+      verifyObjectiveCriteria({
+        criteria: ['Acceptance 101'],
+        tests: [],
+        probeRecorded: ['Acceptance 101']
       })[0].verified
     ).toBe(true)
     const refused = evaluateMiotsuObjectiveIssueGate({
