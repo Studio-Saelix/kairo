@@ -1,0 +1,233 @@
+import { describe, expect, it } from 'vitest'
+import { planMiotsuObjectiveTasks, objectiveTaskSpec } from './miotsu-objective-task-graph'
+import { evaluateMiotsuObjectiveIssueGate } from './miotsu-objective-gate'
+import { selectAttemptPullRequest } from './miotsu-objective-pull-request-observation'
+import { verifyObjectiveCriteria } from './miotsu-objective-criteria-verification'
+import { selectObjectiveReviewAgent } from './miotsu-objective-reviewer-selection'
+import { BRANCH, SHA, objective, observed } from './miotsu-objective-executor-test-data'
+import type {
+  MiotsuObjectiveClaim,
+  MiotsuObjectiveIssueBinding
+} from '../../../shared/miotsu/miotsu-objective-types'
+
+const claim: MiotsuObjectiveClaim = {
+  claimId: 'clm-gap',
+  objectiveId: 'obj-binding-example',
+  revision: 7,
+  graphVersion: 'binding-graph-1',
+  consumerId: 'consumer',
+  executionRef: 'kairo-gap',
+  branch: BRANCH,
+  executionTarget: 'interactive',
+  state: 'started',
+  active: true,
+  claimedAt: '2026-12-02T08:00:00Z',
+  expiresAt: '2026-12-02T09:00:00Z',
+  version: 1
+}
+
+const binding: MiotsuObjectiveIssueBinding = {
+  installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+  apiOrigin: 'https://miotsu.example.test',
+  account: 'work',
+  objectiveId: 'obj-binding-example',
+  revision: 7,
+  issueId: 101,
+  issueKind: 'code',
+  runId: 'run-gap',
+  taskId: 'task-gap',
+  repository: 'acme/miotsu',
+  baseBranch: 'main',
+  allowedPaths: ['src/**'],
+  dependsOn: [],
+  gateState: 'pending',
+  paused: false,
+  dispatchId: null,
+  attempts: 1,
+  lastError: null,
+  createdAt: '2026-12-02T08:00:00Z',
+  updatedAt: '2026-12-02T08:00:00Z'
+}
+
+describe('objective end-to-end gaps', () => {
+  it('builds a self-sufficient dispatch brief with issue text, criteria and delivery steps', () => {
+    const spec = objectiveTaskSpec({
+      objective: objective(),
+      branch: BRANCH,
+      issueId: 101,
+      issueKind: 'code',
+      identifier: 'MKT-101',
+      issueTitle: 'Issue 101',
+      issueDescription: 'Add subtract(a,b) to src/math.js and cover it.',
+      repository: 'acme/miotsu',
+      baseBranch: 'main',
+      allowedPaths: ['src/**'],
+      criteria: ['test']
+    })
+    expect(spec).toContain('Issue MKT-101: Issue 101')
+    expect(spec).toContain('Add subtract(a,b) to src/math.js and cover it.')
+    expect(spec).toContain('Acceptance criteria:\n- test')
+    expect(spec).toContain(
+      'Repository acme/miotsu, base branch main, work branch feat/objective-binding'
+    )
+    for (const step of [
+      'Implement',
+      'Run the repository',
+      'Commit',
+      'Push',
+      'Open a pull request'
+    ]) {
+      expect(spec).toContain(step)
+    }
+    expect(spec).toContain('Report the pull request number and the head SHA')
+  })
+
+  it('plans each issue spec with its title and the delivery steps', () => {
+    const planned = planMiotsuObjectiveTasks(objective(), BRANCH)
+    expect(planned.ok).toBe(true)
+    if (!planned.ok) {
+      return
+    }
+    const spec = planned.plan.byIssue.get(101)!.spec
+    expect(spec).toContain('Issue MKT-101: Issue 101')
+    expect(spec).toContain('Acceptance criteria:\n- Acceptance 101')
+    expect(spec).toContain('Open a pull request targeting main with gh pr create.')
+  })
+
+  it('refuses an unverified criterion instead of accepting a similar script name', () => {
+    const criteria = verifyObjectiveCriteria({
+      criteria: ['Acceptance 101'],
+      tests: [{ command: 'unit', status: 'passed', headSha: SHA }],
+      checks: [{ name: 'ci', status: 'passed', headSha: SHA }]
+    })
+    expect(criteria).toEqual([
+      {
+        criterion: 'Acceptance 101',
+        verified: false,
+        note: 'No observed script, test name or check matches "Acceptance 101" exactly.'
+      }
+    ])
+    expect(
+      verifyObjectiveCriteria({
+        criteria: ['unit'],
+        tests: [{ command: 'unit', status: 'passed', headSha: SHA }],
+        checks: []
+      })[0].verified
+    ).toBe(true)
+    const refused = evaluateMiotsuObjectiveIssueGate({
+      objective: objective(),
+      claim,
+      binding,
+      dependencies: new Map(),
+      snapshot: {
+        issuePresent: true,
+        issueIdentifier: 'MKT-101',
+        repositoryState: 'clean',
+        headSha: SHA,
+        evidence: observed(101, { criteria })
+      }
+    })
+    expect(refused).toMatchObject({
+      ok: false,
+      code: 'criteria_unverified'
+    })
+  })
+
+  it('refuses a worker that ended without a pull request with a named reason', () => {
+    const refused = evaluateMiotsuObjectiveIssueGate({
+      objective: objective(),
+      claim,
+      binding,
+      dependencies: new Map(),
+      snapshot: {
+        issuePresent: true,
+        repositoryState: 'unavailable',
+        observationCode: 'implementation_incomplete',
+        observationError:
+          'implementation_incomplete: no pull request at the observed implementation head.'
+      }
+    })
+    expect(refused).toMatchObject({ ok: false, code: 'implementation_incomplete' })
+  })
+
+  it('ignores a pull request another attempt merged before this one started', () => {
+    const stale = {
+      number: 7,
+      url: 'https://github.example.test/acme/miotsu/pull/7',
+      headRefOid: 'a'.repeat(40),
+      headRefName: BRANCH,
+      baseRefName: 'main',
+      state: 'MERGED',
+      mergedAt: '2026-12-02T21:21:42Z'
+    }
+    const current = {
+      ...stale,
+      number: 8,
+      headRefOid: SHA,
+      state: 'OPEN',
+      mergedAt: null
+    }
+    expect(
+      selectAttemptPullRequest([stale, current], {
+        branch: BRANCH,
+        baseBranch: 'main',
+        implementationHeadSha: SHA,
+        attemptStartedAt: '2026-12-02T22:00:00Z'
+      })?.number
+    ).toBe(8)
+    expect(
+      selectAttemptPullRequest([stale], {
+        branch: BRANCH,
+        baseBranch: 'main',
+        implementationHeadSha: SHA,
+        attemptStartedAt: '2026-12-02T22:00:00Z'
+      })
+    ).toBeNull()
+    expect(
+      selectAttemptPullRequest([stale], {
+        branch: BRANCH,
+        baseBranch: 'main',
+        implementationHeadSha: stale.headRefOid,
+        attemptStartedAt: '2026-12-02T22:00:00Z'
+      })
+    ).toBeNull()
+  })
+
+  it('selects only the configured non-claude reviewer', () => {
+    expect(
+      selectObjectiveReviewAgent({
+        configured: null,
+        installed: ['codex', 'claude'],
+        disabled: [],
+        implementationAgent: 'codex'
+      })
+    ).toMatchObject({ ok: false })
+    expect(
+      selectObjectiveReviewAgent({
+        configured: 'claude',
+        installed: ['codex', 'claude'],
+        disabled: [],
+        implementationAgent: 'codex'
+      }).ok
+    ).toBe(false)
+    expect(
+      selectObjectiveReviewAgent({
+        configured: 'claude',
+        installed: ['codex', 'claude'],
+        disabled: [],
+        implementationAgent: 'codex'
+      })
+    ).toMatchObject({
+      ok: false,
+      message: expect.stringContaining('Claude/Opus')
+    })
+    expect(
+      selectObjectiveReviewAgent({
+        configured: 'opencode',
+        installed: ['codex', 'opencode'],
+        disabled: [],
+        implementationAgent: 'codex'
+      })
+    ).toEqual({ ok: true, agent: 'opencode' })
+  })
+})

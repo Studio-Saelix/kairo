@@ -331,6 +331,8 @@ export type GlobalSettings = GlobalSettingsBase & {
   terminalModelQueryAuthority?: boolean
   /** New-workspace agent: null chooses first detected, blank launches no agent, otherwise select that TuiAgent. */
   defaultTuiAgent: TuiAgent | 'blank' | null
+  /** The independent reviewer for objective work; claude and Opus are refused by the owner's budget rule. */
+  objectiveReviewerAgent?: TuiAgent | null
   /** @deprecated Retained for older peers; setup-only is now a per-create choice. */
   newWorkspaceSetupOnly?: boolean
   /** Agents hidden from picker/auto-launch; detection stays a raw PATH snapshot. */

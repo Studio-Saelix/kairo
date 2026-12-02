@@ -255,6 +255,13 @@ export type TaskStoreMethods = {
   promoteReadyTasks: typeof promoteReadyTasks
   reopenTask: typeof reopenTask
   recordTaskResult: typeof recordTaskResult
+  setTaskSpec: typeof setTaskSpec
+}
+
+/** Replaces a Task brief before its worker starts; the Task identity and graph are untouched. */
+export function setTaskSpec(this: OrchestrationDb, id: string, spec: string): TaskRow | undefined {
+  this.db.prepare('UPDATE tasks SET spec = ? WHERE id = ?').run(spec, id)
+  return this.getTask(id)
 }
 
 /** Reopens one failed or blocked Task for a retry without touching its dependency graph. */
@@ -294,6 +301,7 @@ export function attachTaskStore(ctor: { prototype: object }): void {
     listTasksWithDispatch,
     promoteReadyTasks,
     reopenTask,
-    recordTaskResult
+    recordTaskResult,
+    setTaskSpec
   })
 }

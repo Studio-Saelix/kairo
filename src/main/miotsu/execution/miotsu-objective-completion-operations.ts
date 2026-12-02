@@ -11,6 +11,7 @@ import { completeMiotsuObjectiveApi } from './miotsu-objective-write-api'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import { revokeForCredentialChange } from './miotsu-objective-intake-operations'
 import { readObjectiveCompletionAuthority } from './miotsu-objective-completion-authority'
+import { finishObjectiveCompletion } from './miotsu-objective-completion-transition'
 import {
   connectionMatches,
   error,
@@ -21,7 +22,6 @@ import {
   openMiotsuObjective,
   pinnedAssociation,
   reconRejection,
-  resolvedOwnerId,
   selectionOf,
   type MiotsuObjectiveOpened,
   type MiotsuObjectiveRuntime
@@ -116,7 +116,7 @@ export async function completeObjective(
     markFailure(runtime, pinned, completed.error)
     return completed
   }
-  return finishCompletion(runtime, pinned, completed, selected.receiptIds)
+  return finishCompletion(runtime, opened, pinned, completed, selected.receiptIds, key)
 }
 
 async function replayCompletion(
@@ -154,41 +154,38 @@ async function replayCompletion(
     executionRef: association.executionRef,
     receiptIds: stored
   })
-  return completed.ok ? finishCompletion(runtime, association, completed, stored) : null
+  return completed.ok
+    ? await finishCompletion(
+        runtime,
+        opened,
+        association,
+        completed,
+        stored,
+        association.lastCompletionKey ?? completionKey(association, stored)
+      )
+    : null
 }
 
 function finishCompletion(
   runtime: MiotsuObjectiveRuntime,
+  opened: MiotsuObjectiveOpened,
   association: MiotsuObjectiveRunAssociation,
   completed: {
     objective: MiotsuObjectiveRecord
     etagVersion: number | null
     replayed: boolean
   },
-  receiptIds: readonly string[]
-): MiotsuObjectiveCompleteResult {
-  const claim = completed.objective.claims.find((entry) => entry.claimId === association.claimId)
-  const updated = runtime.db.updateMiotsuObjectiveRun(association, {
-    objectiveVersion: completed.etagVersion ?? completed.objective.version,
-    objectiveStatus: completed.objective.status,
-    claimState: claim?.state ?? 'completed',
-    claimVersion: claim?.version ?? association.claimVersion,
-    lastCompletionKey: association.lastCompletionKey ?? completionKey(association, receiptIds),
-    lastCompletionReceipts: JSON.stringify(receiptIds),
-    connectionState: 'retired',
-    lastSuccessfulSyncAt: new Date().toISOString(),
-    lastError: null
+  receiptIds: readonly string[],
+  key: string
+): Promise<MiotsuObjectiveCompleteResult> {
+  return finishObjectiveCompletion({
+    runtime,
+    opened,
+    association,
+    completed,
+    receiptIds,
+    completionKey: key
   })
-  runtime.db.releaseMiotsuObjectiveLease({
-    ...association,
-    ownerId: resolvedOwnerId(runtime, association)
-  })
-  return {
-    ok: true,
-    association: updated ?? association,
-    objective: completed.objective,
-    receiptIds
-  }
 }
 
 function parseReceiptIds(value: string): string[] | null {

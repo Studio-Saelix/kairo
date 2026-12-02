@@ -126,6 +126,8 @@ export function planMiotsuObjectiveTasks(
         branch,
         issueId: entry.issueId,
         issueKind: entry.issueKind,
+        identifier: node.identifier,
+        issueTitle: node.title,
         repository: repository.repositoryRef,
         baseBranch: repository.baseBranch,
         allowedPaths: repository.allowedPaths ?? [],
@@ -197,11 +199,19 @@ function topologicalOrder(
   return ordered
 }
 
-function objectiveTaskSpec(input: {
+/**
+ * The implementation Task's brief. It carries everything the worker needs to act without asking:
+ * the issue text the objective document owns, the objective's criteria and the delivery steps.
+ * REQ-205/REQ-235/REQ-236.
+ */
+export function objectiveTaskSpec(input: {
   objective: MiotsuObjectiveRecord
   branch: string
   issueId: number
   issueKind: 'code' | 'non_code'
+  identifier: string
+  issueTitle: string
+  issueDescription?: string
   repository: string
   baseBranch: string
   allowedPaths: readonly string[]
@@ -211,15 +221,42 @@ function objectiveTaskSpec(input: {
     input.allowedPaths.length === 0
       ? 'No path allowlist is declared; change only this issue and its tests.'
       : `Change only files matching: ${input.allowedPaths.join(', ')}. Any change outside this allowlist fails the objective gate.`
+  const description = input.issueDescription?.trim() ?? ''
   return [
     `Objective ${input.objective.objectiveId} revision ${input.objective.revision}, issue ${input.issueId} (${input.issueKind}).`,
+    `Issue ${input.identifier}: ${input.issueTitle}`,
+    ...(description.length === 0 ? [] : [`Issue description:\n${description}`]),
     `Repository ${input.repository}, base branch ${input.baseBranch}, work branch ${input.branch}.`,
     paths,
     `At most ${input.objective.policy.maxFilesChanged} changed files across the run.`,
     `Worker ${input.objective.constraints.workerClass}, model class ${input.objective.constraints.modelClass}, timeout ${input.objective.constraints.timeoutSeconds}s.`,
     input.criteria.length === 0
       ? 'No issue acceptance criteria were recorded.'
-      : `Acceptance criteria: ${input.criteria.join(' | ')}`
+      : `Acceptance criteria:\n${input.criteria.map((criterion) => `- ${criterion}`).join('\n')}`,
+    'Required steps:',
+    '1. Implement the issue described above.',
+    "2. Run the repository's tests and make them pass.",
+    `3. Commit the change on ${input.branch}.`,
+    `4. Push ${input.branch} to origin.`,
+    `5. Open a pull request targeting ${input.baseBranch} with gh pr create.`,
+    '6. Report the pull request number and the head SHA in your worker_done summary.',
+    'A worker_done without a pushed branch and an open pull request is incomplete; the gate will refuse it.'
+  ].join('\n')
+}
+
+/** Adds the issue text fetched at dispatch time so the brief is self-sufficient. */
+export function objectiveTaskSpecWithIssueText(
+  spec: string,
+  input: Readonly<{ identifier: string; title: string; description: string }>
+): string {
+  const description =
+    input.description.trim().length === 0
+      ? 'No issue description was provided; read the issue before starting.'
+      : input.description.trim()
+  return [
+    spec,
+    `Issue text (Miotsu ${input.identifier}: ${input.title})`,
+    `Issue description:\n${description}`
   ].join('\n')
 }
 
