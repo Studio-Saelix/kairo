@@ -7,12 +7,16 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import {
   boundedText,
-  nonNegativeInteger,
+  finiteNumber,
   textIn,
+  textWithBounds,
   timestamp,
   isRecord
 } from './miotsu-objective-model-values'
 import { depthExceedsLimit, readSource } from './miotsu-objective-document-graph'
+
+/** The published schema caps nodes at 2000; it imposes no cap on targets or references. */
+const MAX_NODES = 2000
 
 const NODE_READINESS: ReadonlySet<string> = new Set([
   'completed',
@@ -93,7 +97,7 @@ function readNodes(value: unknown): MiotsuObjectiveNode[] | null {
   if (value === undefined) {
     return []
   }
-  if (!Array.isArray(value)) {
+  if (!Array.isArray(value) || value.length > MAX_NODES) {
     return null
   }
   const nodes: MiotsuObjectiveNode[] = []
@@ -111,9 +115,9 @@ function readNode(value: unknown): MiotsuObjectiveNode | null {
   if (!isRecord(value)) {
     return null
   }
-  const issueId = nonNegativeInteger(value.issueId)
+  const issueId = finiteNumber(value.issueId)
   const identifier = boundedText(value.identifier, 100)
-  const number = nonNegativeInteger(value.number)
+  const number = finiteNumber(value.number)
   const title = typeof value.title === 'string' ? value.title : null
   const projectKey =
     typeof value.projectKey === 'string' && value.projectKey.length <= 100 ? value.projectKey : null
@@ -124,9 +128,9 @@ function readNode(value: unknown): MiotsuObjectiveNode | null {
   const role = textIn<MiotsuObjectiveNodeRole>(value.role, NODE_ROLES)
   const readiness = textIn<MiotsuObjectiveNodeReadiness>(value.readiness, NODE_READINESS)
   const dependsOn = numberArray(value.dependsOn)
-  const duplicateOf = value.duplicateOf === undefined ? null : nonNegativeInteger(value.duplicateOf)
+  const duplicateOf = value.duplicateOf === undefined ? null : finiteNumber(value.duplicateOf)
   const invalidReason =
-    value.invalidReason === undefined ? null : boundedText(value.invalidReason, 2000)
+    value.invalidReason === undefined ? null : textWithBounds(value.invalidReason, 0, 2000)
   if (
     issueId === null ||
     identifier === null ||
@@ -168,9 +172,9 @@ function readIssueRefs(value: unknown): MiotsuObjectiveIssueRef[] | null {
     if (!isRecord(item)) {
       return null
     }
-    const issueId = nonNegativeInteger(item.issueId)
+    const issueId = finiteNumber(item.issueId)
     const identifier = boundedText(item.identifier, 100)
-    const number = nonNegativeInteger(item.number)
+    const number = finiteNumber(item.number)
     if (issueId === null || identifier === null || number === null) {
       return null
     }
@@ -188,7 +192,7 @@ function numberArray(value: unknown): number[] | null {
   }
   const result: number[] = []
   for (const entry of value) {
-    const number = nonNegativeInteger(entry)
+    const number = finiteNumber(entry)
     if (number === null) {
       return null
     }
@@ -227,7 +231,7 @@ function blockedArray(value: unknown): { issueId: number; blockedBy: number[] }[
     if (!isRecord(item)) {
       return null
     }
-    const issueId = nonNegativeInteger(item.issueId)
+    const issueId = finiteNumber(item.issueId)
     const blockedBy = numberArray(item.blockedBy)
     if (issueId === null || blockedBy === null) {
       return null
@@ -249,8 +253,8 @@ function invalidArray(value: unknown): { issueId: number; reason: string }[] | n
     if (!isRecord(item)) {
       return null
     }
-    const issueId = nonNegativeInteger(item.issueId)
-    const reason = boundedText(item.reason, 2000)
+    const issueId = finiteNumber(item.issueId)
+    const reason = textWithBounds(item.reason, 0, 2000)
     if (issueId === null || reason === null) {
       return null
     }
@@ -273,7 +277,7 @@ function contextArray(
     if (!isRecord(item)) {
       return null
     }
-    const issueId = nonNegativeInteger(item.issueId)
+    const issueId = finiteNumber(item.issueId)
     const link = textIn<'relates' | 'duplicates' | 'child'>(item.link, CONTEXT_LINKS)
     if (issueId === null || link === null) {
       return null
@@ -295,8 +299,8 @@ function noticeArray(value: unknown): { code: string; message: string }[] | null
     if (!isRecord(item)) {
       return null
     }
-    const code = boundedText(item.code, 200)
-    const message = boundedText(item.message, 4000)
+    const code = textWithBounds(item.code, 1, 100)
+    const message = textWithBounds(item.message, 0, 2000)
     if (code === null || message === null) {
       return null
     }

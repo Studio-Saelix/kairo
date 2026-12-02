@@ -10,7 +10,7 @@ export function readSource(value: unknown): MiotsuObjectiveDocument['source'] | 
   if (!isRecord(value)) {
     return null
   }
-  const projectKey = boundedText(value.projectKey, 200)
+  const projectKey = boundedText(value.projectKey, 100)
   const actorId = boundedText(value.actorId, 200)
   return projectKey === null || actorId === null ? null : { projectKey, actorId }
 }

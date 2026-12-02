@@ -115,6 +115,58 @@ describe('objective document reader', () => {
     expect(duplicate?.nodes).toHaveLength(2)
   })
 
+  it('accepts the schema’s plain numbers and rejects more than 2000 nodes', () => {
+    const base = {
+      schemaVersion: 1,
+      graphVersion: 'graph',
+      previewedAt: '2026-12-02T09:00:00Z',
+      source: { projectKey: 'MKT', actorId: 'user-7' },
+      targets: [{ issueId: -1.5, identifier: 'MKT-1', number: -1.5 }],
+      nodes: [
+        {
+          issueId: -1.5,
+          identifier: 'MKT-1',
+          number: -1.5,
+          title: 'One',
+          projectKey: 'MKT',
+          stateType: 'started',
+          statusName: 'In Progress',
+          role: 'target',
+          readiness: 'ready',
+          dependsOn: [1.5],
+          duplicateOf: 2.5
+        }
+      ],
+      layers: [[1.5, -2]],
+      ready: [1.5],
+      blocked: [{ issueId: 1.5, blockedBy: [-3] }],
+      completed: [2.5],
+      canceled: [-2.5],
+      invalid: [{ issueId: 1.5, reason: '' }],
+      context: [{ issueId: 1.5, link: 'relates' }],
+      warnings: [],
+      errors: []
+    }
+    const parsed = readObjectiveDocument(base)
+    expect(parsed?.targets[0]?.issueId).toBe(-1.5)
+    expect(parsed?.nodes[0]?.duplicateOf).toBe(2.5)
+    expect(parsed?.ready).toEqual([1.5])
+    // The schema caps nodes at 2000; 2001 is invalid.
+    const node = base.nodes[0]
+    expect(
+      readObjectiveDocument({
+        ...base,
+        nodes: Array.from({ length: 2000 }, () => node)
+      })
+    ).not.toBeNull()
+    expect(
+      readObjectiveDocument({
+        ...base,
+        nodes: Array.from({ length: 2001 }, () => node)
+      })
+    ).toBeNull()
+  })
+
   it('requires the source and preview time and rejects a graph deeper than 100', () => {
     const base = {
       schemaVersion: 1,

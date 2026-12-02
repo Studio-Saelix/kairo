@@ -9,10 +9,24 @@ export function identifier(value: unknown): string | null {
 }
 
 export function boundedText(value: unknown, maxLength: number): string | null {
-  if (typeof value !== 'string' || value.length === 0 || value.length > maxLength) {
+  return textWithBounds(value, 1, maxLength)
+}
+
+/** A schema string with an explicit minimum; an empty value is valid when minLength is 0. */
+export function textWithBounds(
+  value: unknown,
+  minLength: number,
+  maxLength: number
+): string | null {
+  if (typeof value !== 'string' || value.length < minLength || value.length > maxLength) {
     return null
   }
   return value
+}
+
+/** The document schema declares its graph numbers as plain `number`, not integers. */
+export function finiteNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
 }
 
 export function optionalBoundedText(value: unknown, maxLength: number): string | null | undefined {
