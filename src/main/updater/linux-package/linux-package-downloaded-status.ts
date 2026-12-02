@@ -51,10 +51,15 @@ export function shouldIgnoreDownloadedUpdateEvent(
   )
 }
 
-export async function resolveLinuxPackageDownloadedStatus(info: {
-  version: string
-}): Promise<UpdateStatus | null> {
+export async function resolveLinuxPackageDownloadedStatus(
+  info: { version: string },
+  isCurrent: () => boolean = () => true
+): Promise<UpdateStatus | null> {
   const packageType = await resolveLinuxPackageTypeAsync()
+  // A newer download owns the shared recovery state; leave it alone.
+  if (!isCurrent()) {
+    return null
+  }
   if (packageType === 'non-root') {
     return null
   }

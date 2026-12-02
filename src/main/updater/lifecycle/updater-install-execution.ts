@@ -67,6 +67,10 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     }
     // Verify before any native install path, including automatic and install-on-quit handoffs.
     const signature = await this.verifyDownloadedUpdateSignature(pendingVersion)
+    if (!signature) {
+      this.resetQuitForUpdateState()
+      return
+    }
     if (!signature.ok) {
       this.rejectUnverifiedInstall(pendingVersion, signature)
       this.resetQuitForUpdateState()

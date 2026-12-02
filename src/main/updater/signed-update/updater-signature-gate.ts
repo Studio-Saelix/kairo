@@ -20,6 +20,19 @@ import { isVerifiedUpdateArtifactForInstall } from './verified-update-artifact'
  * switching serves a developer's own tree and stays outside the release trust boundary.
  */
 export abstract class UpdaterSignatureGate extends UpdaterCheckState {
+  private downloadedUpdateEventSequence = 0
+  private currentDownloadedUpdateEvent = 0
+
+  /** Each update-downloaded event gets a fence; production AppImages reuse one pending path. */
+  protected beginDownloadedUpdateEvent(): number {
+    this.currentDownloadedUpdateEvent = ++this.downloadedUpdateEventSequence
+    return this.currentDownloadedUpdateEvent
+  }
+
+  protected isCurrentDownloadedUpdateEvent(fence: number): boolean {
+    return this.currentDownloadedUpdateEvent === fence
+  }
+
   /** Record the base so the gate fetches `.sig` beside the artifact it just downloaded. */
   protected applyUpdateFeed(url: string): void {
     if (!isKairoReleaseDownloadUrl(url)) {
@@ -33,6 +46,7 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
   protected clearDownloadedUpdateArtifact(): void {
     this.downloadedArtifactPath = null
     this.verifiedUpdateArtifact = null
+    this.currentDownloadedUpdateEvent = 0
     clearTrackedLinuxPackageArtifact()
     if (this.autoUpdater) {
       this.autoUpdater.autoInstallOnAppQuit = false
@@ -79,7 +93,8 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
       clearDownloadedUpdateArtifact: () => this.clearDownloadedUpdateArtifact(),
       rememberDownloadedUpdateArtifact: (downloadedFile) =>
         this.rememberDownloadedUpdateArtifact(downloadedFile),
-      getDownloadedUpdateArtifact: () => this.downloadedArtifactPath,
+      beginDownloadedUpdateEvent: () => this.beginDownloadedUpdateEvent(),
+      isCurrentDownloadedUpdateEvent: (fence) => this.isCurrentDownloadedUpdateEvent(fence),
       armQuitInstallHandler: () => this.armQuitInstallHandler(),
       allowQuitInstallAfterVerification: () => this.implicitInstallOnQuit
     }
@@ -87,8 +102,9 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
 
   protected async verifyDownloadedUpdateSignature(
     version: string,
-    downloadedFile?: string | null
-  ): Promise<UpdateSignatureVerdict> {
+    downloadedFile?: string | null,
+    fence: number = this.currentDownloadedUpdateEvent
+  ): Promise<UpdateSignatureVerdict | null> {
     if (downloadedFile) {
       this.downloadedArtifactPath = downloadedFile
     }
@@ -96,14 +112,16 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
     this.verifiedUpdateArtifact = null
     const artifactPath = this.downloadedArtifactPath
     if (this.activeUpdateSource === 'local') {
-      return { ok: true, kid: 'local-build' }
+      return this.isCurrentDownloadedUpdateEvent(fence) ? { ok: true, kid: 'local-build' } : null
     }
     if (!artifactPath) {
-      return {
-        ok: false,
-        reason: 'artifact-unreadable',
-        coded: updaterCodedMessage('updateSignatureUnreadable')
-      }
+      return this.isCurrentDownloadedUpdateEvent(fence)
+        ? {
+            ok: false,
+            reason: 'artifact-unreadable',
+            coded: updaterCodedMessage('updateSignatureUnreadable')
+          }
+        : null
     }
     const verdict = await verifyKairoUpdateSignature({
       artifactPath,
@@ -115,6 +133,9 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
       allowDowngrade: this.isPinnedBuildActive,
       fetchSignature: fetchUpdateSignature
     })
+    if (!this.isCurrentDownloadedUpdateEvent(fence)) {
+      return null
+    }
     if (verdict.ok) {
       this.verifiedUpdateArtifact = { version, path: artifactPath, kid: verdict.kid }
     }

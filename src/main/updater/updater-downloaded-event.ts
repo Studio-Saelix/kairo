@@ -21,7 +21,6 @@ export function handleUpdateDownloaded(
   context: UpdaterHandlerContext,
   info: DownloadedUpdateInfo
 ): void {
-  context.rememberDownloadedUpdateArtifact(info.downloadedFile)
   // An older download can finish after a new target replaces it.
   const obsolete = shouldIgnoreDownloadedUpdateEvent(
     context.getCurrentStatus(),
@@ -29,9 +28,11 @@ export function handleUpdateDownloaded(
     context.getPendingInstallVersion()
   )
   if (!context.shouldAcceptDownloadedUpdate(info.version, obsolete)) {
-    context.clearDownloadedUpdateArtifact()
+    // A rejected event must not clear a newer event's artifact or recovery state.
     return
   }
+  const fence = context.beginDownloadedUpdateEvent()
+  context.rememberDownloadedUpdateArtifact(info.downloadedFile)
   context.clearBackgroundCheckLaunchPending()
   if (
     !context.isLocalBuildCheck() &&
@@ -46,16 +47,14 @@ export function handleUpdateDownloaded(
 
   context.armQuitInstallHandler()
 
-  const isCurrentArtifact = (): boolean =>
-    context.getDownloadedUpdateArtifact() === info.downloadedFile
-
   void (async () => {
     const signature = await context.verifyDownloadedUpdateSignature(
       info.version,
-      info.downloadedFile
+      info.downloadedFile,
+      fence
     )
-    // A newer update-downloaded event replaces the artifact while verification awaits.
-    if (!isCurrentArtifact()) {
+    // A newer update-downloaded event supersedes this fence while verification awaits.
+    if (!signature || !context.isCurrentDownloadedUpdateEvent(fence)) {
       return
     }
     if (!signature.ok) {
@@ -67,8 +66,10 @@ export function handleUpdateDownloaded(
     context.autoUpdater.autoInstallOnAppQuit = context.allowQuitInstallAfterVerification()
     const macInstallerReady = process.platform === 'darwin' ? isMacInstallerReady() : true
     recordUpdaterLifecycle('update_downloaded', { version: info.version, macInstallerReady })
-    const linuxPackageStatus = await resolveLinuxPackageDownloadedStatus(info)
-    if (!isCurrentArtifact()) {
+    const linuxPackageStatus = await resolveLinuxPackageDownloadedStatus(info, () =>
+      context.isCurrentDownloadedUpdateEvent(fence)
+    )
+    if (!context.isCurrentDownloadedUpdateEvent(fence)) {
       return
     }
     // Launch the updated daemon from its unpacked runtime, not the mounted AppImage.
