@@ -32,6 +32,32 @@ export function readIndependentObjectiveReview(
     attempt: number
   }
 ): MiotsuObjectiveReviewRead {
+  return readObjectiveReview(db, input, false)
+}
+
+/** The probe accepts a missing review as `none` so the executor can create the review Task first. */
+export function readObjectiveReviewForProbe(
+  db: OrchestrationDb,
+  input: {
+    runId: string
+    implementationTaskId: string
+    implementationHeadSha: string
+    attempt: number
+  }
+): MiotsuObjectiveReviewRead {
+  return readObjectiveReview(db, input, true)
+}
+
+function readObjectiveReview(
+  db: OrchestrationDb,
+  input: {
+    runId: string
+    implementationTaskId: string
+    implementationHeadSha: string
+    attempt: number
+  },
+  missingIsNone: boolean
+): MiotsuObjectiveReviewRead {
   const implementationAgent = workerAgentOfTask(db, input.implementationTaskId)
   if (implementationAgent === null) {
     return {
@@ -44,17 +70,17 @@ export function readIndependentObjectiveReview(
     implementationTaskId: input.implementationTaskId,
     attempt: input.attempt
   })
+  const noReview = (message: string): MiotsuObjectiveReviewRead =>
+    missingIsNone ? { ok: true, review: { verdict: 'none', findings: [] } } : { ok: false, message }
   if (reviewTask === null) {
-    return {
-      ok: false,
-      message: `review unavailable: no review Task exists for implementation ${input.implementationTaskId} attempt ${input.attempt}.`
-    }
+    return noReview(
+      `review unavailable: no review Task exists for implementation ${input.implementationTaskId} attempt ${input.attempt}.`
+    )
   }
   if (reviewTask.status !== 'completed') {
-    return {
-      ok: false,
-      message: `review unavailable: review Task ${reviewTask.id} is ${reviewTask.status}, not completed.`
-    }
+    return noReview(
+      `review unavailable: review Task ${reviewTask.id} is ${reviewTask.status}, not completed.`
+    )
   }
   const pinnedHead = objectiveReviewTaskHead(reviewTask)
   if (pinnedHead !== input.implementationHeadSha) {

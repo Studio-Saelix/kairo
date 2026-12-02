@@ -9,7 +9,7 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { ghExecFileAsync } from '../../git/command-runner/hosted-cli/gh-exec-file'
-import { readIndependentObjectiveReview } from './miotsu-objective-review-provenance'
+import { readObjectiveReviewForProbe } from './miotsu-objective-review-provenance'
 import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
 import { getMiotsuIssueService } from '../issues/miotsu-issue-service'
@@ -102,7 +102,7 @@ export async function probeObjectiveIssue(
   if (!tests.ok) {
     return observationError(binding, `repository unavailable: ${tests.message}`)
   }
-  const review = readIndependentObjectiveReview(db, {
+  const review = readObjectiveReviewForProbe(db, {
     runId: association.runId,
     implementationTaskId: binding.taskId,
     implementationHeadSha: pulledRequest.headSha,

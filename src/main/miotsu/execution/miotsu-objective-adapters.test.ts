@@ -19,8 +19,12 @@ import {
   completeObjectiveReview
 } from './miotsu-objective-executor-test-data'
 import { createRootDispatch } from '../../runtime/orchestration/db/root-dispatch-test-fixture'
-import { readIndependentObjectiveReview } from './miotsu-objective-review-provenance'
+import {
+  readIndependentObjectiveReview,
+  readObjectiveReviewForProbe
+} from './miotsu-objective-review-provenance'
 import { objectiveReviewTaskSpec } from './miotsu-objective-review-task'
+import { evaluateMiotsuObjectiveIssueGate } from './miotsu-objective-gate'
 
 let cleanup: (() => Promise<void>) | null = null
 
@@ -276,6 +280,91 @@ describe('Miotsu objective production adapters', () => {
       expect(read.review.findings).toEqual([
         expect.objectContaining({ id: 'F1', severity: 'blocking', status: 'open' })
       ])
+    }
+  })
+
+  it('lets the probe report a missing review as none and fails the gate on an open blocking finding', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+    const implementationDispatch = context.db.createStartingWorkerDispatch({
+      taskId: binding.taskId,
+      taskRunId: association.runId,
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      startOptions: { agent: 'codex' }
+    })
+    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    const none = readObjectiveReviewForProbe(context.db, {
+      runId: association.runId,
+      implementationTaskId: binding.taskId,
+      implementationHeadSha: SHA,
+      attempt: binding.attempts
+    })
+    expect(none.ok).toBe(true)
+    if (none.ok) {
+      expect(none.review.verdict).toBe('none')
+    }
+
+    const review = reviewTask(context, association.runId, binding.taskId, binding.attempts)
+    const reviewDispatch = context.db.createStartingWorkerDispatch({
+      taskId: review.id,
+      taskRunId: association.runId,
+      creator: { kind: 'system' },
+      maxDepth: 10,
+      startOptions: { agent: 'claude' }
+    })
+    context.db.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
+    context.db.updateTaskStatus(
+      review.id,
+      'completed',
+      JSON.stringify({
+        provenance: 'worker_report',
+        outcome: 'completed',
+        messageId: 'msg_open_gate',
+        subject: 'Review done',
+        body: `Verdict: approve\nCommit: ${SHA}\nF1 blocking open: Not fixed`
+      })
+    )
+    const read = readIndependentObjectiveReview(context.db, {
+      runId: association.runId,
+      implementationTaskId: binding.taskId,
+      implementationHeadSha: SHA,
+      attempt: binding.attempts
+    })
+    expect(read.ok).toBe(true)
+    if (!read.ok) {
+      return
+    }
+    const evaluation = evaluateMiotsuObjectiveIssueGate({
+      objective: objectiveRecord,
+      claim: {
+        claimId: association.claimId ?? 'claim',
+        objectiveId: objectiveRecord.objectiveId,
+        revision: objectiveRecord.revision,
+        graphVersion: objectiveRecord.document.graphVersion,
+        consumerId: 'kairo',
+        executionRef: association.executionRef,
+        branch: association.branch,
+        executionTarget: 'interactive',
+        state: 'started',
+        active: true,
+        claimedAt: '2026-12-02T08:00:00Z',
+        expiresAt: '2026-12-03T08:00:00Z',
+        version: 1
+      },
+      binding,
+      dependencies: new Map(),
+      snapshot: {
+        issuePresent: true,
+        issueIdentifier: 'MKT-101',
+        repositoryState: 'clean',
+        headSha: SHA,
+        evidence: observed(101, { review: read.review })
+      }
+    })
+    expect(evaluation.ok).toBe(false)
+    if (!evaluation.ok) {
+      expect(evaluation.code).toBe('review_findings_open')
     }
   })
 
