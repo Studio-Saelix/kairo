@@ -145,7 +145,7 @@ describe('miotsu token settings link', () => {
         webBaseUrl: 'https://miotsu.example.test',
         webOrigin: 'https://miotsu.example.test'
       })
-    ).toBe('https://miotsu.example.test/settings/integrations/tokens')
+    ).toBe('https://miotsu.example.test/account/integration-tokens')
   })
 
   it('keeps a web base path prefix', () => {
@@ -154,7 +154,7 @@ describe('miotsu token settings link', () => {
         webBaseUrl: 'https://miotsu.example.test/app',
         webOrigin: 'https://miotsu.example.test'
       })
-    ).toBe('https://miotsu.example.test/app/settings/integrations/tokens')
+    ).toBe('https://miotsu.example.test/app/account/integration-tokens')
   })
 
   it('refuses HTTP, userinfo, a query and a cross-origin base', () => {

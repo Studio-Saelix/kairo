@@ -49,7 +49,7 @@ export function normalizeMiotsuHttpsUrl(
   return url.toString()
 }
 
-const TOKEN_SETTINGS_PATH = '/settings/integrations/tokens'
+const TOKEN_SETTINGS_PATH = '/account/integration-tokens'
 
 /**
  * The only external link the card opens. It is built from the manifest web base, so it cannot carry
