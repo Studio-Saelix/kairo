@@ -11,6 +11,10 @@ import { committedHandBackTypes, type MailHandBack } from './messages/helper-mai
 import { existsSync } from 'node:fs'
 import { structuredMailboxCustody } from '../mailbox/routing/structured-session-mail-target'
 import { closeOrphanedTerminalApprovals } from '../workers/approvals/terminal-approval-orphans'
+import {
+  startMiotsuObjectiveStatusScheduler,
+  stopMiotsuObjectiveStatusScheduler
+} from '../../../miotsu/execution/miotsu-objective-scheduler'
 import { OrcaRuntimeWithAutomationApiOperations } from '../../workspaces/persisted-surfaces/automation-api-operations'
 
 export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWithAutomationApiOperations {
@@ -63,6 +67,8 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       // Recover deadlines armed before a restart.
       getWorkerTerminalAutoReleaseScheduler(this).rearm()
       this.continueRestoredWorkerMail(this._orchestrationDb)
+      // Recover persisted Miotsu objective owners: their renewal timer must rearm after a restart.
+      startMiotsuObjectiveStatusScheduler(this._orchestrationDb)
       // No terminal prompt's hold survives a restart; its card must not stay answerable.
       closeOrphanedTerminalApprovals(this._orchestrationDb)
     }
@@ -112,6 +118,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       // Never reopened: a write through a kept reference now fails instead of waiting on the VACUUM.
       this.orchestrationDbClosedForQuit = true
       this.workerTurnStopReportDeps.usageLimitStall?.dispose()
+      stopMiotsuObjectiveStatusScheduler()
       this._orchestrationDb = null
       const stopped = this.orchestrationDbMaintenance?.stop() ?? Promise.resolve()
       this.orchestrationDbMaintenance = undefined
@@ -131,6 +138,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
   setOrchestrationDb(db: OrchestrationDb): void {
     this.releaseUsageLimitStalls()
     void this.orchestrationDbMaintenance?.stop()
+    stopMiotsuObjectiveStatusScheduler()
     this.orchestrationDbMaintenance = undefined
     this.orchestrationFederation.resetForDatabaseChange()
     this.mailPointerRepointScheduler.clear()
@@ -140,6 +148,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     this.ensureOrchestrationFederationRelay()
     this.scheduleRestoredMessageRepoints()
     this.bindWorkerTerminalAutoRelease(db)
+    startMiotsuObjectiveStatusScheduler(db)
   }
 
   /** Whether anyone can still read this mailbox: a waiter, an open terminal or a reachable chat. */

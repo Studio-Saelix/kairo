@@ -34,6 +34,7 @@
 1 src/main/ipc/worktrees/git/worktree-git-common-narrow-watch.ts
 1 src/main/ipc/worktrees/git/worktree-git-common-native-upgrade-poll.ts
 1 src/main/ipc/wsl/wsl-host-automation-wake-wiring.ts
+1 src/main/miotsu/execution/miotsu-objective-scheduler.ts # why: five-minute claim lease heartbeat; it is unref'd and stops when the scheduler is stopped
 1 src/main/native-chat/agent-session-attachments/agent-session-attachment-sweep.ts
 1 src/main/native-chat/agent-session-wire/host/structured-agent-session-lease-renewer.ts
 1 src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-continue.ts
