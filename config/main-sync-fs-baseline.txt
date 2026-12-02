@@ -96,6 +96,7 @@
 3 src/main/cli/appimage/appimage-extracted-root.ts
 1 src/main/cli/appimage/appimage-extraction-pruning.ts
 1 src/main/cli/appimage/appimage-generation-lease.ts
+1 src/main/cli/appimage/appimage-generation-lease-exit.ts # exit-only unlink; exit handlers run after the event loop
 4 src/main/cli/appimage/appimage-generation-residency.ts
 16 src/main/cli/appimage/appimage-stable-launcher.ts
 1 src/main/cli/installation/cli-command-inspection.ts
