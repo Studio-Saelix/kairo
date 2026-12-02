@@ -27,6 +27,7 @@ use std::time::{Duration, Instant};
 const COALESCE_WINDOW_MS: u64 = 50;
 const DEFAULT_MAX_EVENTS_PER_BATCH: usize = 5000;
 /// Bounds overflow channel draining to one channel capacity so a busy producer cannot starve Overflow delivery.
+#[cfg(target_os = "linux")]
 const MAX_OVERFLOW_DRAIN_ITEMS: usize = 8_192;
 #[cfg(target_os = "macos")]
 const MAX_TRACKED_CREATED_PATHS: usize = 16_384;
