@@ -1,5 +1,5 @@
 // Grok's, Cursor's and Droid's terminal CLIs read MCP servers only from their own file, so once the
-// user allows it per agent, Orca keeps one `orca mcp connect` entry per server there (on for that
+// user allows it per agent, Orca keeps one `kairo mcp connect` entry per server there (on for that
 // agent), and takes them back out when the server goes, is turned off for the agent, or the consent
 // is withdrawn. Entries another Orca or the user owns are never touched.
 import { mkdir, writeFile } from 'node:fs/promises'

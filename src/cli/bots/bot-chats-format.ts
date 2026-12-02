@@ -1,5 +1,5 @@
 // `orca bot chats` as text: each chat's id first (all `--chat` takes), then its title, when it was
-// last active, and its last exchange, as `orca worktree ps` shows an agent's.
+// last active, and its last exchange, as `kairo worktree ps` shows an agent's.
 import { BOT_CHAT_ID_PREFIX, type BotChatRow } from '../../shared/bots/bot-chat-row'
 import { botAddressArgument } from '../../shared/bot-roster'
 import { ago, oneLine } from '../workspaces/worktree-ps-format'

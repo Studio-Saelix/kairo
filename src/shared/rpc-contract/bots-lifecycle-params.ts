@@ -99,7 +99,7 @@ export const BotCreate = lazyZodSchema(() =>
   })
 )
 
-/** `orca bot create --offer`: a card in the calling bot's chat proposing a new bot; Orca picks its mascot. */
+/** `kairo bot create --offer`: a card in the calling bot's chat proposing a new bot; Orca picks its mascot. */
 export const BotCreateOfferRequest = lazyZodSchema(() =>
   BotProposalSchema.omit({ mascot: true }).extend({
     callerSessionId: requiredString("Run this from a bot's chat.")

@@ -29,7 +29,7 @@ export type EvalHostState = {
   automations: Automation[]
   /** Whether the host's Orca Cloud takes webhooks, as bots.list says. */
   webhooks?: boolean
-  /** What `orca slack find` and automations' place lookups match: Slack channels, Linear teams and issues, GitHub repos. */
+  /** What `kairo slack find` and automations' place lookups match: Slack channels, Linear teams and issues, GitHub repos. */
   places?: {
     ref: string
     label: string

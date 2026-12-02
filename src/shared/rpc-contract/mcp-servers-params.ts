@@ -108,7 +108,7 @@ export const McpServerAgentFilesAllow = lazyZodSchema(() =>
   })
 )
 
-// `orca mcp connect` in an agent's own MCP file: the workspace its session runs in (null for none),
+// `kairo mcp connect` in an agent's own MCP file: the workspace its session runs in (null for none),
 // its folder (whose own MCP files may name the server too), and who is calling, so a Look around or a
 // bot that hasn't opted in gets nothing.
 export const McpServerConnect = lazyZodSchema(() =>

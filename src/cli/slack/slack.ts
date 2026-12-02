@@ -1,4 +1,4 @@
-// `orca slack find|check|read|post|react|edit|delete|attach`: a bot's Slack verbs, as its own app, through its host and Orca Cloud.
+// `kairo slack find|check|read|post|react|edit|delete|attach`: a bot's Slack verbs, as its own app, through its host and Orca Cloud.
 import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
@@ -21,7 +21,7 @@ const HOST_REFUSALS: Readonly<Record<string, string>> = {
 
 // GitHub and Linear are the owner's, through their own tools; only Slack is the bot's.
 const NOT_SLACK =
-  '`orca slack` works only in Slack. On GitHub use `gh`, on Linear `orca linear`; to answer where you were woken, `orca bot reply`.'
+  '`orca slack` works only in Slack. On GitHub use `gh`, on Linear `orca linear`; to answer where you were woken, `kairo bot reply`.'
 const OTHER_SOURCE =
   /^(?:linear|github):|^[\w.-]+\/[\w.-]+#\d+$|^[A-Z][A-Z0-9]*-\d+$|^https:\/\/(?:github\.com|linear\.app)\//
 
@@ -34,7 +34,7 @@ export function refuseOtherSource(input: string | undefined): void {
 const isSlackRef = (ref: string) => ref.startsWith('slack:')
 
 const FIND_FORMS =
-  'Look a channel or person up with `orca slack find <#channel, link or @name>`, or search messages with `orca slack find --search "<words>" [--workspace <name>]`.'
+  'Look a channel or person up with `kairo slack find <#channel, link or @name>`, or search messages with `kairo slack find --search "<words>" [--workspace <name>]`.'
 
 /** A search runs in a workspace, named by --workspace when no place is given; with neither, the host
  *  searches the workspace of the conversation the run answers. */

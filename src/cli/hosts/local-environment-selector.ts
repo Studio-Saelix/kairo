@@ -66,8 +66,8 @@ export function assertLocalCwdWorktreeSelector(selector: string, client: Runtime
     {
       nextSteps: [
         environment
-          ? `List that environment's workspaces: \`orca worktree ps --environment ${quoteCliCommandArgument(environment)} --json\`, then copy a row's address.`
-          : 'Save this connection with `orca environment add --name <name> --pairing-code <code>`, then list its workspaces with `orca worktree ps --environment <name> --json`.',
+          ? `List that environment's workspaces: \`kairo worktree ps --environment ${quoteCliCommandArgument(environment)} --json\`, then copy a row's address.`
+          : 'Save this connection with `orca environment add --name <name> --pairing-code <code>`, then list its workspaces with `kairo worktree ps --environment <name> --json`.',
         `For this machine's own workspace, rerun with --environment local.`
       ]
     }

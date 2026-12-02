@@ -1,4 +1,4 @@
-// `orca bot reply --react`: the calling bot's emoji on the message that woke its run, as the bot.
+// `kairo bot reply --react`: the calling bot's emoji on the message that woke its run, as the bot.
 import { ConnectorReact } from '../../../../shared/rpc-contract/connectors/connector-params'
 import { defineMethod } from '../core'
 import { ConnectorActError, actAsBot } from './connector-act'

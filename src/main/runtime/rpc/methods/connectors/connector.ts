@@ -40,7 +40,7 @@ export function requireSeam(
 }
 
 export const CONNECTOR_METHODS = [
-  // `orca bot reply`: the calling pane names its cloud conversation and turn; Orca Cloud posts it.
+  // `kairo bot reply`: the calling pane names its cloud conversation and turn; Orca Cloud posts it.
   defineMethod({
     name: 'connector.reply',
     permission: 'workspace',

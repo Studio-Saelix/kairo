@@ -4,7 +4,7 @@ import { BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY } from '../../shared/bot-run
 import type { RuntimeRequestSelection } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { BOT_CREATE_HANDLERS } from './bot-create'
 
-/** `orca bot create --offer --agent …` against a host advertising `capabilities`; what it sent, if anything. */
+/** `kairo bot create --offer --agent …` against a host advertising `capabilities`; what it sent, if anything. */
 async function offerOn(capabilities: string[], agent: string) {
   const sent: unknown[] = []
   const call = async (
@@ -45,7 +45,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('orca bot create --offer --agent', () => {
+describe('kairo bot create --offer --agent', () => {
   it('sends the agent to a host that keeps it on the card', async () => {
     const { sent, failure } = await offerOn([BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY], 'claude')
     expect(failure).toBeNull()

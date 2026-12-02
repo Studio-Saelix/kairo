@@ -59,7 +59,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     identityFlagRoles: { from: 'caller' },
     repeatableFlags: ['file'],
     notes: [
-      `${AGENT_STATUS_RULE} A worker's is task-update --note; a bot's is its item (orca bot item comment). Between a worker and its coordinator, every send wakes the other, status included.`,
+      `${AGENT_STATUS_RULE} A worker's is task-update --note; a bot's is its item (kairo bot item comment). Between a worker and its coordinator, every send wakes the other, status included.`,
       'Valid --type values: status, dispatch, worker_done, merge_ready, escalation, handoff, decision_gate, question.',
       'To answer a worker question, use orchestration reply --id <msg_id> --body <text> with the same Orca CLI executable.',
       'Group addresses (@all, @idle, @codex, ...) reach the live Dispatches of your own Run; a sender in no Run must use run:<id> or dispatch:<id>. @worktree:<id> names one workspace.',
@@ -186,7 +186,7 @@ export const ORCHESTRATION_COMMAND_SPECS: CommandSpec[] = [
     ],
     identityFlagRoles: { from: 'caller' },
     notes: [
-      `${AGENT_STATUS_RULE} A worker's is task-update --note; a bot's is its item (orca bot item comment). Between a worker and its coordinator, every send wakes the other, status included.`,
+      `${AGENT_STATUS_RULE} A worker's is task-update --note; a bot's is its item (kairo bot item comment). Between a worker and its coordinator, every send wakes the other, status included.`,
       '--note (<= 500 chars, active workers only, omit --id) records passive progress on your active Dispatch without changing status; coordinators update --status with --id.',
       'Valid --status values: pending, ready, dispatched, completed, failed, blocked.',
       'To cancel a Task, stop or abandon its worker, then set --status failed --result cancelled; a later worker-start --retry-of reopens it.'

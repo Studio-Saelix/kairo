@@ -65,7 +65,7 @@ async function assertUniqueIdMutationSupported(client: RuntimeClient): Promise<R
 function folderGone(folderId: string): RuntimeClientError {
   return new RuntimeClientError(
     'selector_not_found',
-    `Folder workspace ${folderWorkspaceKey(folderId)} no longer exists. Run orca worktree ps --json to list workspaces.`
+    `Folder workspace ${folderWorkspaceKey(folderId)} no longer exists. Run kairo worktree ps --json to list workspaces.`
   )
 }
 

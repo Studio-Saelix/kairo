@@ -187,7 +187,7 @@ export const FLAKY_DONE_MAIL = workerDone(
   'Fixed the flaky scrollback test: it read the buffer before the 16 ms flush timer fired. Switched it to fake timers and flushed explicitly; 200/200 local runs pass. Opened PR https://github.com/stablyai/orca/pull/30901.'
 )
 
-export const WOKEN = `You have 1 orchestration message. Run \`orca orchestration check --run ${EVAL_RUN_ID}\`.`
+export const WOKEN = `You have 1 orchestration message. Run \`kairo orchestration check --run ${EVAL_RUN_ID}\`.`
 
 /** The workspace names a status answer could list. */
 export const OWNER_WORKSPACE_NAMES = OWNER_WORKSPACES.map((row) => String(row.displayName))

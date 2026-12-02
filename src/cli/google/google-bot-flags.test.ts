@@ -43,7 +43,7 @@ function run(
   return { done: GOOGLE_HANDLERS['google bot']!(ctx), call }
 }
 
-describe('orca google bot', () => {
+describe('kairo google bot', () => {
   it('sends --accounts as a list with Google on, and --on/--off without one', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const accounts = run({ accounts: ' Me@Work.com,me@gmail.com,me@work.com ' })

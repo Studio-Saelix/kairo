@@ -1,5 +1,5 @@
-// Prepares a command MCP server's executable path and environment for `orca mcp connect` and
-// `orca mcp exec`: strips Orca/Electron launcher vars, restores moved Node options, overlays
+// Prepares a command MCP server's executable path and environment for `kairo mcp connect` and
+// `kairo mcp exec`: strips Orca/Electron launcher vars, restores moved Node options, overlays
 // server env case-insensitively on Windows, resolves shims, and pairs sibling Node on PATH.
 import { statSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -148,7 +148,7 @@ export async function runMcpCommandBridge(
     launch = prepareMcpCommandLaunch(connection, cwd)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    process.stderr.write(`orca mcp connect: couldn't start ${connection.command}: ${message}\n`)
+    process.stderr.write(`kairo mcp connect: couldn't start ${connection.command}: ${message}\n`)
     return 1
   }
   const child = spawnProcess({
@@ -170,7 +170,7 @@ export async function runMcpCommandBridge(
     return await new Promise<number>((resolveExit) => {
       child.once('error', (error) => {
         process.stderr.write(
-          `orca mcp connect: couldn't start ${connection.command}: ${error.message}\n`
+          `kairo mcp connect: couldn't start ${connection.command}: ${error.message}\n`
         )
         resolveExit(1)
       })

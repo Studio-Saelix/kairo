@@ -1,4 +1,4 @@
-// `orca bot connectors`: what a bot can use where, read live on this computer and from Orca Cloud.
+// `kairo bot connectors`: what a bot can use where, read live on this computer and from Orca Cloud.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import {

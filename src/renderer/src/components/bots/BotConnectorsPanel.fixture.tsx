@@ -275,7 +275,7 @@ export const googlePage = defineFixture({
   interact: () => openRow('Google')
 })
 
-/** Signed in, with a setup left open from before: no Setting up, as `orca bot connectors` says. */
+/** Signed in, with a setup left open from before: no Setting up, as `kairo bot connectors` says. */
 export const googlePageSetupLeftOpen = defineFixture({
   width: 720,
   setup: () => fresh({ linearLinked: true, composio: false, googleSetupRunning: true }),

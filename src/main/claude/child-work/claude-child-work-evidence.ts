@@ -37,7 +37,7 @@ export type DecodedClaudeTask = {
   description?: string
   toolUseId?: string
   parentTaskId?: string
-  /** Runs `orca orchestration check --wait`: waiting on worker agents, so agent work. */
+  /** Runs `kairo orchestration check --wait`: waiting on worker agents, so agent work. */
   awaitsAgents?: true
   /** A foreground command still live after the call that waited on it ended: maybe running, maybe
    *  its ending was lost. A later live frame from the provider clears it. */

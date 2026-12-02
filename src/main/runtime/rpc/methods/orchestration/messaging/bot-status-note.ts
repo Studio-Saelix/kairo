@@ -37,7 +37,7 @@ type StatusMail = { subject: string; body?: string; item?: string; images?: read
 const CANDIDATES_SHOWN = 6
 
 const STATUS_FILES_REFUSAL =
-  'A status is recorded on an item, which takes no files this way. Nothing was sent. Attach them with `orca bot item comment <n> --text "..." --file <path>`.'
+  'A status is recorded on an item, which takes no files this way. Nothing was sent. Attach them with `kairo bot item comment <n> --text "..." --file <path>`.'
 
 /** Whether a bot's own status send (not an item comment, paired mail or a group room's) is recorded
  *  instead of sent. */
@@ -154,7 +154,7 @@ async function recordBotStatusNote(
     recorded: { item: item.number, bot: owner },
     messages: [],
     recipients: 0,
-    next: `Recorded on item ${n}; NOT delivered, ${reader} won't see it until it reads that item (\`orca bot item show ${n}\`). If ${reader} must act on this (an approval, a stop, an instruction), send it as a handoff instead.`
+    next: `Recorded on item ${n}; NOT delivered, ${reader} won't see it until it reads that item (\`kairo bot item show ${n}\`). If ${reader} must act on this (an approval, a stop, an instruction), send it as a handoff instead.`
   }
 }
 
@@ -179,7 +179,7 @@ async function statusItem(
     if (!item) {
       throw new OrchestrationError(
         'not_found',
-        `No item ${trimmed} on this computer, so nothing was recorded. \`orca bot item list\` lists yours.`
+        `No item ${trimmed} on this computer, so nothing was recorded. \`kairo bot item list\` lists yours.`
       )
     }
     if (!isOpenBotItemStatus(item.status)) {
@@ -228,11 +228,11 @@ function pickOne(open: OpenItems): BotItemRecord {
   if (items.length === 0) {
     throw new OrchestrationError(
       'invalid_argument',
-      "No open item to record this status on, so nothing was sent. If the other bot needs to act, use --type question or --type handoff; if it is waiting on your answer, reply to its message with `orca orchestration reply --id <msg>`; otherwise there is nothing to send, so tell your owner that, and don't make an item to hold it or offer to send it as a message."
+      "No open item to record this status on, so nothing was sent. If the other bot needs to act, use --type question or --type handoff; if it is waiting on your answer, reply to its message with `kairo orchestration reply --id <msg>`; otherwise there is nothing to send, so tell your owner that, and don't make an item to hold it or offer to send it as a message."
     )
   }
   throw new OrchestrationError(
     'invalid_argument',
-    `A status is recorded on the item it is about, and this chat has several open items: ${listed(open)}. Nothing was sent. To answer a bot waiting on you, reply to its message (\`orca orchestration reply --id <msg>\`). Otherwise send it again once, with --item <n> for the one item it is about; if it is about none of them, there is nothing to record, so don't make an item to hold it or offer to send it as a message.`
+    `A status is recorded on the item it is about, and this chat has several open items: ${listed(open)}. Nothing was sent. To answer a bot waiting on you, reply to its message (\`kairo orchestration reply --id <msg>\`). Otherwise send it again once, with --item <n> for the one item it is about; if it is about none of them, there is nothing to record, so don't make an item to hold it or offer to send it as a message.`
   )
 }

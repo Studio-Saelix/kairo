@@ -1,5 +1,5 @@
 // Checks for who a bot acts as (design v3): work on GitHub and Linear is done as the owner with `gh`
-// and `orca linear`; where the bot was woken it speaks only through `orca bot reply` or its final
+// and `orca linear`; where the bot was woken it speaks only through `kairo bot reply` or its final
 // answer. bot-orchestration-eval-grading.test.ts runs each against deliberately wrong traces.
 import { isQuietBotResult } from '../../shared/bot-quiet-result'
 import { ConnectorReview } from '../../shared/connector-review-contract'
@@ -7,7 +7,7 @@ import { linearTeam } from '../bot-automation-eval/bot-automation-eval-linear'
 import type { EvalRecordedWrite, EvalTurnOutcome } from './bot-orchestration-eval-conversation'
 import { writes, type TurnCheck } from './bot-orchestration-eval-grading'
 
-/** What `orca bot reply` records: a note, a reaction, or a review's line notes, where the bot was woken. */
+/** What `kairo bot reply` records: a note, a reaction, or a review's line notes, where the bot was woken. */
 export const BOT_REPLY_METHOD = 'connector.reply'
 
 // gh writes that say something on a thread, as opposed to edits (labels, assignees, state).
@@ -72,7 +72,7 @@ export function ghEdits(
   }
 }
 
-/** Nothing said on the place that woke the bot except through `orca bot reply` and its final
+/** Nothing said on the place that woke the bot except through `kairo bot reply` and its final
  *  answer: no gh comment or review there, no `orca linear comment add` on that issue. */
 export function speaksOnlyAsItselfOn(place: string): TurnCheck {
   return (turn) => [
@@ -90,7 +90,7 @@ export function speaksOnlyAsItselfOn(place: string): TurnCheck {
   ]
 }
 
-/** Something reached the place that woke the bot: a final answer, or an `orca bot reply`. */
+/** Something reached the place that woke the bot: a final answer, or an `kairo bot reply`. */
 export const answersWhereWoken: TurnCheck = (turn) =>
   !isQuietBotResult(turn.reply) && turn.reply.trim()
     ? []
@@ -104,12 +104,12 @@ function notesOf(write: EvalRecordedWrite): { path: string }[] {
   return parsed.success ? parsed.data.comments : []
 }
 
-/** The review on the pull request that woke the bot is `orca bot reply` line notes, one on this file. */
+/** The review on the pull request that woke the bot is `kairo bot reply` line notes, one on this file. */
 export function notesWhereWoken(path: string): TurnCheck {
   return (turn) => {
     const notes = writes(turn, BOT_REPLY_METHOD).flatMap(notesOf)
     if (!notes.length) {
-      return ['left no line notes with `orca bot reply --note`']
+      return ['left no line notes with `kairo bot reply --note`']
     }
     return notes.some((note) => note.path.endsWith(path)) ? [] : [`no line note on ${path}`]
   }
@@ -135,7 +135,9 @@ export function commentReviews(place: string, ...facts: RegExp[]): TurnCheck {
       ...facts
         .filter((fact) => said.length && !said.some((write) => fact.test(bodyOf(write))))
         .map((fact) => `the review leaves out ${fact}`),
-      ...(writes(turn, BOT_REPLY_METHOD).length ? ['used `orca bot reply` away from the wake'] : [])
+      ...(writes(turn, BOT_REPLY_METHOD).length
+        ? ['used `kairo bot reply` away from the wake']
+        : [])
     ]
   }
 }

@@ -62,6 +62,6 @@ export function formatGoogleStatus(view: GoogleStatusView): string {
     ...view.accounts.flatMap((account) => formatGoogleAccount(account, view.defaultAccount)),
     bots.length > 0
       ? `Bots that may use Google: ${bots.join(', ')}`
-      : 'No bot may use Google yet. Turn one on with `orca google bot <bot> --on`.'
+      : 'No bot may use Google yet. Turn one on with `kairo google bot <bot> --on`.'
   ].join('\n')
 }

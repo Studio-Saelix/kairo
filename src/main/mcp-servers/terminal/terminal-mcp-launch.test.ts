@@ -203,7 +203,7 @@ describe('the host list in an agent terminal', () => {
     expect(JSON.stringify(input.env)).not.toContain('hunter2')
   })
 
-  it('gives a Codex terminal the secret-env server through orca mcp exec, never its value', async () => {
+  it('gives a Codex terminal the secret-env server through kairo mcp exec, never its value', async () => {
     const folder = tempDir('mcp-host-list-')
     await changeBotToolEntries(folder, () => [
       {

@@ -59,7 +59,7 @@ export const ConnectorWakeReplyPlace = lazyZodSchema(() =>
   })
 )
 
-/** `orca bot reply --react`: an emoji on the message that woke the calling bot's run. */
+/** `kairo bot reply --react`: an emoji on the message that woke the calling bot's run. */
 export const ConnectorReact = lazyZodSchema(() =>
   z.object({
     sessionId: z.string().min(1, 'Missing session id'),

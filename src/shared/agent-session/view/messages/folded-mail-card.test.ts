@@ -40,7 +40,7 @@ function buildFoldedPayload(
       lines.push(entry.body)
       bodyRange = [bodyStart, bodyStart + entry.body.length]
     }
-    lines.push(`[Reply: orca orchestration reply --id ${entry.id} --body "..."]`)
+    lines.push(`[Reply: kairo orchestration reply --id ${entry.id} --body "..."]`)
     lines.push('─'.repeat(60))
     text = `${text}\n\n${lines.join('\n')}`
     return {
@@ -267,7 +267,7 @@ describe('foldedMailCard', () => {
       [
         {
           type: 'text',
-          text: 'You have 2 orchestration messages (m1, m2). Run `orca orchestration check`.'
+          text: 'You have 2 orchestration messages (m1, m2). Run `kairo orchestration check`.'
         }
       ],
       from
