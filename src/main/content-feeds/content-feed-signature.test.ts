@@ -1,0 +1,75 @@
+import nacl from 'tweetnacl'
+import { describe, expect, it } from 'vitest'
+import { encodeUpdateSignatureEnvelope, sha512Hex } from '../updater/signed-update/update-signature'
+import {
+  canonicalContentFeedSignatureMessage,
+  verifyKairoContentFeedSignature
+} from './content-feed-signature'
+
+const pair = nacl.sign.keyPair()
+const keys = [
+  {
+    kid: 'kairo-test',
+    publicKeyBase64: Buffer.from(pair.publicKey).toString('base64'),
+    status: 'current' as const
+  }
+]
+
+function signedFeed(text: string, kid = 'kairo-test', secret = pair.secretKey): string {
+  const message = canonicalContentFeedSignatureMessage(
+    'nudge',
+    sha512Hex(Buffer.from(text, 'utf8'))
+  )
+  return encodeUpdateSignatureEnvelope(
+    kid,
+    nacl.sign.detached(new TextEncoder().encode(message), secret)
+  )
+}
+
+describe('Kairo content feed signature', () => {
+  const text = JSON.stringify({ rollout: { version: 1, flags: {} } })
+
+  it('accepts a feed signed by a committed key', () => {
+    expect(
+      verifyKairoContentFeedSignature({
+        kind: 'nudge',
+        text,
+        envelopeText: signedFeed(text),
+        keys
+      })
+    ).toBe(true)
+  })
+
+  it('refuses tampered bytes, unknown keys, and malformed envelopes', () => {
+    expect(
+      verifyKairoContentFeedSignature({
+        kind: 'nudge',
+        text: `${text} `,
+        envelopeText: signedFeed(text),
+        keys
+      })
+    ).toBe(false)
+    expect(
+      verifyKairoContentFeedSignature({
+        kind: 'nudge',
+        text,
+        envelopeText: signedFeed(text, 'unknown'),
+        keys
+      })
+    ).toBe(false)
+    expect(
+      verifyKairoContentFeedSignature({
+        kind: 'nudge',
+        text,
+        envelopeText: 'not-json',
+        keys
+      })
+    ).toBe(false)
+  })
+
+  it('binds the signed message to the feed kind', () => {
+    expect(canonicalContentFeedSignatureMessage('nudge', 'a'.repeat(128))).toBe(
+      `kairo-content-feed-v1 nudge ${'a'.repeat(128)}`
+    )
+  })
+})
