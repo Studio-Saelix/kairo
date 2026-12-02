@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, describe, expect, it } from 'vitest'
-import { runRepositoryChecks } from './miotsu-objective-github-repository'
+import { runRepositoryChecks, parsePullRequestChecks } from './miotsu-objective-github-repository'
 
 const run = promisify(execFile)
 let directory: string | null = null
@@ -29,6 +29,24 @@ async function commit(cwd: string, file: string, value: string): Promise<string>
 }
 
 describe('objective repository checks', () => {
+  it('does not attribute a check-run without the pinned head to this commit', () => {
+    const head = 'a'.repeat(40)
+    const checks = parsePullRequestChecks(
+      [
+        {
+          check_runs: [
+            { name: 'ci', conclusion: 'success', head_sha: head },
+            { name: 'unattributed', conclusion: 'success' },
+            { name: 'moved', conclusion: 'success', head_sha: 'b'.repeat(40) }
+          ]
+        }
+      ],
+      head
+    )
+    expect(checks.map((check) => check.name)).toEqual(['ci'])
+    expect(checks[0]?.headSha).toBe(head)
+  })
+
   it('refuses to stamp results at a head that is not checked out', async () => {
     directory = await mkdtemp(join(tmpdir(), 'kairo-objective-repo-'))
     await git(directory, 'init')

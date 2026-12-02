@@ -166,14 +166,10 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
     return refuse('ci_unverified', 'A recorded CI check failed.')
   }
   for (const check of evidence.checks) {
-    if (
-      check.headSha !== undefined &&
-      implementation !== undefined &&
-      check.headSha !== implementation.headSha
-    ) {
+    if (implementation !== undefined && check.headSha !== implementation.headSha) {
       return refuse(
         'sha_mismatch',
-        `Check ${check.name} was recorded for ${check.headSha}, not the implementation head.`
+        `Check ${check.name} was recorded for ${check.headSha ?? 'no head'}, not the implementation head.`
       )
     }
   }
@@ -183,9 +179,8 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
       (check) =>
         check.name === name &&
         check.status === 'passed' &&
-        (check.headSha === undefined ||
-          implementation === undefined ||
-          check.headSha === implementation.headSha)
+        implementation !== undefined &&
+        check.headSha === implementation.headSha
     )
     if (!passed) {
       return refuse(
@@ -199,9 +194,8 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
       (check) =>
         check.status === 'passed' &&
         check.url !== undefined &&
-        (check.headSha === undefined ||
-          implementation === undefined ||
-          check.headSha === implementation.headSha)
+        implementation !== undefined &&
+        check.headSha === implementation.headSha
     )
     if (!passed) {
       return refuse('ci_required', 'The objective requires a passed CI check at the head.')

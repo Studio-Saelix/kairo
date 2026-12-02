@@ -64,6 +64,14 @@ export async function readPullRequestChecks(
   )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the paginated payload is validated by the reads below.
   const pages = JSON.parse(stdout) as unknown
+  return parsePullRequestChecks(pages, headSha)
+}
+
+/** Only a check-run that names the pinned head is a CI result for that head. */
+export function parsePullRequestChecks(
+  pages: unknown,
+  headSha: string
+): NonNullable<MiotsuObjectiveObservedEvidence['checks']> {
   if (!Array.isArray(pages)) {
     throw new Error('invalid check-run response')
   }
@@ -90,7 +98,8 @@ export async function readPullRequestChecks(
     if (typeof value.name !== 'string') {
       return []
     }
-    if (typeof value.head_sha === 'string' && value.head_sha !== headSha) {
+    // A check-run without the provider's head is not this commit's CI result.
+    if (value.head_sha !== headSha) {
       return []
     }
     return [
