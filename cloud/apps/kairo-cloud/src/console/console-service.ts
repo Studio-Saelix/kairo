@@ -24,6 +24,7 @@ import {
   renderConsoleShell
 } from './console-page.js'
 import {
+  CONSOLE_TOKEN_GRACE_MS,
   consumeConsoleSession,
   insertConsoleFamily,
   insertConsoleSession,
@@ -199,16 +200,17 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     const presented = cookieValue(c, CONSOLE_COOKIE)
     if (!presented) return unauthorized(c)
     const nextToken = randomToken()
-    const session = await consumeConsoleSession(
-      db,
-      sha256(presented),
-      sha256(nextToken),
-      CONSOLE_SESSION_TTL_SECONDS
-    )
-    if (!session) return unauthorized(c)
-    // Same row, new hash, unchanged expiry: the value just presented is dead once this commits.
-    c.header('Set-Cookie', consoleCookie(nextToken), { append: true })
-    c.set('consoleSession', session)
+    const used = await consumeConsoleSession(db, {
+      presentedTokenHash: sha256(presented),
+      nextTokenHash: sha256(nextToken),
+      maxAgeSeconds: CONSOLE_SESSION_TTL_SECONDS,
+      rotateAfterMs: config.console.tokenRotateAfterMs,
+      graceMs: CONSOLE_TOKEN_GRACE_MS
+    })
+    if (!used) return unauthorized(c)
+    // Only a scheduled rotation replaces the cookie; parallel requests keep the one they have.
+    if (used.rotated) c.header('Set-Cookie', consoleCookie(nextToken), { append: true })
+    c.set('consoleSession', used.session)
     await next()
   }
 

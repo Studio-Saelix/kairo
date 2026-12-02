@@ -109,6 +109,13 @@ const EnvSchema = z.object({
   // Deployment-wide console data (readiness, rejection counters) has no owning account. An empty
   // list denies it to everyone rather than treating every account as an operator.
   CONSOLE_OPERATOR_ACCOUNT_IDS: z.preprocess(emptyAsUndefined, z.string().default('')),
+  // Scheduled rotation keeps parallel page loads on one cookie; 10 minutes bounds a copied cookie.
+  CONSOLE_TOKEN_ROTATE_AFTER_MS: z.coerce
+    .number()
+    .int()
+    .min(1_000)
+    .max(24 * 60 * 60 * 1000)
+    .default(10 * 60 * 1000),
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   // Later phases (identity, GitHub ingress) read these; absent is valid until then.
   TOKEN_ENCRYPTION_KEY: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
@@ -238,6 +245,7 @@ export type Config = Readonly<{
   }>
   console: Readonly<{
     operatorAccountIds: readonly string[]
+    tokenRotateAfterMs: number
   }>
   github: Readonly<{
     appId: string | undefined
@@ -324,7 +332,8 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
         e.CONSOLE_OPERATOR_ACCOUNT_IDS.split(',')
           .map((value) => value.trim())
           .filter((value) => value.length > 0)
-      )
+      ),
+      tokenRotateAfterMs: e.CONSOLE_TOKEN_ROTATE_AFTER_MS
     }),
     github: Object.freeze({
       appId: e.GITHUB_APP_ID,

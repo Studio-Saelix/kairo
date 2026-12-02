@@ -1,4 +1,7 @@
-import type { Queryable } from '../db/pool.js'
+import type { Database, Queryable, Row } from '../db/pool.js'
+
+// How long a replaced token stays usable for a request already in flight with the old cookie.
+export const CONSOLE_TOKEN_GRACE_MS = 60_000
 
 export type ConsoleSessionRow = Readonly<{
   id: string
@@ -42,33 +45,87 @@ export async function insertConsoleSession(
   )
 }
 
-// One statement validates the whole chain, slides last_used_at and rehashes the token: a revoked
-// family, a disabled account, an expired row or one older than the absolute max age return no row,
-// and the presented value stops working the moment this commits.
+export type ConsoleSessionUse = Readonly<{
+  session: ConsoleSessionRow
+  // True only when this request minted a replacement token the caller must set as a cookie.
+  rotated: boolean
+}>
+
+const LIVE_SESSION = `cs.revoked_at IS NULL
+  AND sf.revoked_at IS NULL
+  AND a.disabled_at IS NULL
+  AND cs.expires_at > now()`
+
+// Resolves one presentation against a locked row. Rotation is scheduled and a replaced hash stays
+// acceptable for a fixed grace, so parallel requests carrying one cookie neither invalidate each
+// other nor rotate twice. A past-grace replay is refused; the second one revokes the session.
 export async function consumeConsoleSession(
-  db: Queryable,
-  presentedTokenHash: Buffer,
-  nextTokenHash: Buffer,
-  maxAgeSeconds: number
-): Promise<ConsoleSessionRow | null> {
-  const result = await db.query(
-    `UPDATE console_sessions cs
-        SET last_used_at = now(), token_hash = $2
-       FROM session_families sf, accounts a
-      WHERE cs.token_hash = $1
-        AND sf.id = cs.family_id
-        AND a.id = cs.account_id
-        AND cs.revoked_at IS NULL
-        AND sf.revoked_at IS NULL
-        AND a.disabled_at IS NULL
-        AND cs.expires_at > now()
-        AND cs.created_at > now() - ($3::int) * interval '1 second'
-      RETURNING cs.id, cs.account_id, cs.family_id, cs.created_at, cs.last_used_at, cs.expires_at,
-                cs.user_agent, a.email, a.display_name`,
-    [presentedTokenHash, nextTokenHash, maxAgeSeconds]
-  )
-  const row = result.rows[0]
-  if (!row) return null
+  db: Database,
+  input: {
+    presentedTokenHash: Buffer
+    nextTokenHash: Buffer
+    maxAgeSeconds: number
+    rotateAfterMs: number
+    graceMs: number
+  }
+): Promise<ConsoleSessionUse | null> {
+  return db.withTransaction(async (tx) => {
+    const found = await tx.query(
+      `SELECT cs.id, cs.account_id, cs.family_id, cs.created_at, cs.last_used_at, cs.expires_at,
+              cs.user_agent, a.email, a.display_name,
+              (cs.token_hash = $1) AS is_current,
+              (cs.previous_token_hash = $1 AND cs.previous_token_valid_until > now()) AS in_grace,
+              cs.token_issued_at <= now() - ($2::int) * interval '1 millisecond' AS rotate_due
+         FROM console_sessions cs
+         JOIN session_families sf ON sf.id = cs.family_id
+         JOIN accounts a ON a.id = cs.account_id
+        WHERE (cs.token_hash = $1 OR cs.previous_token_hash = $1)
+          AND ${LIVE_SESSION}
+          AND cs.created_at > now() - ($3::int) * interval '1 second'
+        ORDER BY (cs.token_hash = $1) DESC
+        LIMIT 1
+        FOR UPDATE OF cs`,
+      [input.presentedTokenHash, input.rotateAfterMs, input.maxAgeSeconds]
+    )
+    const row = found.rows[0]
+    if (!row) return null
+
+    if (row.is_current !== true && row.in_grace !== true) {
+      // The presented value is the replaced token and its grace is over.
+      await tx.query(
+        `UPDATE console_sessions
+            SET previous_replay_count = previous_replay_count + 1,
+                revoked_at = CASE
+                  WHEN previous_replay_count + 1 >= 2 THEN now()
+                  ELSE revoked_at
+                END
+          WHERE id = $1`,
+        [row.id]
+      )
+      return null
+    }
+
+    const rotates = row.is_current === true && row.rotate_due === true
+    if (rotates) {
+      await tx.query(
+        `UPDATE console_sessions
+            SET token_hash = $2,
+                token_issued_at = now(),
+                previous_token_hash = token_hash,
+                previous_token_valid_until = now() + ($3::int) * interval '1 millisecond',
+                previous_replay_count = 0,
+                last_used_at = now()
+          WHERE id = $1`,
+        [row.id, input.nextTokenHash, input.graceMs]
+      )
+    } else {
+      await tx.query('UPDATE console_sessions SET last_used_at = now() WHERE id = $1', [row.id])
+    }
+    return { session: toSession(row), rotated: rotates }
+  })
+}
+
+function toSession(row: Row): ConsoleSessionRow {
   return {
     id: String(row.id),
     accountId: String(row.account_id),

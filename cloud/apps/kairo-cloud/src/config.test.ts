@@ -74,6 +74,7 @@ describe('parseConfig', () => {
     expect(config.port).toBe(8080)
     expect(config.logLevel).toBe('info')
     expect(config.publicBaseUrl).toBe('https://kairo.example.test')
+    expect(config.console.tokenRotateAfterMs).toBe(10 * 60_000)
     expect(Object.isFrozen(config) && Object.isFrozen(config.session)).toBe(true)
   })
 
