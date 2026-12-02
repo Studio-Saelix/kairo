@@ -232,6 +232,21 @@ describe('Kairo Cloud endpoint resolution', () => {
 })
 
 describe('Kairo Cloud auth config', () => {
+  it('enables the Kairo dev-auth seam only for an unpackaged development build', async () => {
+    const { auth } = await loadWithKairoCloud()
+
+    expect(
+      auth.isOrcaCloudDevAuthEnabled({ NODE_ENV: 'development', KAIRO_CLOUD_DEV_AUTH: '1' }, false)
+    ).toBe(true)
+    expect(
+      auth.isOrcaCloudDevAuthEnabled({ NODE_ENV: 'production', KAIRO_CLOUD_DEV_AUTH: '1' }, false)
+    ).toBe(false)
+    expect(
+      auth.isOrcaCloudDevAuthEnabled({ NODE_ENV: 'development', KAIRO_CLOUD_DEV_AUTH: '1' }, true)
+    ).toBe(false)
+    expect(auth.isOrcaCloudDevAuthEnabled({ NODE_ENV: 'development' }, false)).toBe(false)
+  })
+
   it('derives the desktop config from the Kairo API origin when the policy is on', async () => {
     const { policy, auth } = await loadWithKairoCloud()
     expect(policy.KAIRO_CLOUD_CONFIGURED).toBe(true)

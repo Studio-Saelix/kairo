@@ -173,7 +173,7 @@ const SEVERITY = /\b(non[\s_-]?blocking|blocking)\b/i
 const STATUS = /\b(unresolved|open|resolved|closed|fixed)\b/i
 const CONVENTIONAL_FINDING_ID = /\b(?:F|B|REV|FINDING)[\s_-]?\d+\b/gi
 const NEGATED_MARKER =
-  /^(?:(?:findings?|blockers?|issues?|problems?)\s*[:—-]?\s*)?(?:none|nothing|zero|n\/a)\b|^(?:no|zero)\s+(?:open\s+)?(?:blocking\s+)?(?:findings?|blockers?|issues?|problems?)\b/i
+  /^(?:(?:findings?|blockers?|issues?|problems?)\s*[:\u2014-]?\s*)?(?:none|nothing|zero|n\/a)\b|^(?:no|zero)\s+(?:open\s+)?(?:blocking\s+)?(?:findings?|blockers?|issues?|problems?)\b/i
 
 /** Real worker reports carry findings in prose; none of those markers may be dropped. */
 function parseProseFindings(body: string, knownIds: readonly string[]): ProseFinding[] {
