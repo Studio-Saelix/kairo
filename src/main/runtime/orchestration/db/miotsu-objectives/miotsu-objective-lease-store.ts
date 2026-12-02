@@ -29,6 +29,8 @@ export type BeginMiotsuObjectiveClaimIntentInput = ClaimIntentKey &
     credentialFingerprint: string
   }>
 
+export class MiotsuClaimIntentCredentialError extends Error {}
+
 export function getMiotsuObjectiveClaimIntent(
   this: OrchestrationDb,
   key: ClaimIntentKey
@@ -63,16 +65,13 @@ export function beginMiotsuObjectiveClaimIntent(
   this.db.exec('BEGIN IMMEDIATE')
   try {
     const existing = this.getMiotsuObjectiveClaimIntent(input)
-    if (
-      existing !== null &&
-      existing.state === 'pending' &&
-      existing.executionRef === input.executionRef &&
-      existing.claimKey === input.claimKey &&
-      existing.branch === input.branch &&
-      existing.repository === input.repository &&
-      existing.executionTarget === input.executionTarget &&
-      existing.credentialFingerprint === input.credentialFingerprint
-    ) {
+    if (existing !== null && existing.state === 'pending') {
+      // The pending intent owns the reference and key, but only for the credential that created it.
+      if (existing.credentialFingerprint !== input.credentialFingerprint) {
+        throw new MiotsuClaimIntentCredentialError(
+          'A pending claim intent belongs to a different credential.'
+        )
+      }
       this.db.exec('COMMIT')
       return existing
     }
@@ -149,7 +148,8 @@ export function commitMiotsuObjectiveClaimIntent(
       `UPDATE miotsu_objective_claim_intents
        SET state = 'committed', run_id = ?, updated_at = ?
        WHERE installation_id = ? AND api_origin = ? AND account = ?
-         AND objective_id = ? AND revision = ? AND graph_version = ?`
+         AND objective_id = ? AND revision = ? AND graph_version = ?
+         AND execution_ref = ? AND claim_key = ?`
     )
     .run(
       runId,
@@ -159,20 +159,25 @@ export function commitMiotsuObjectiveClaimIntent(
       intent.account,
       intent.objectiveId,
       intent.revision,
-      intent.graphVersion
+      intent.graphVersion,
+      intent.executionRef,
+      intent.claimKey
     )
 }
 
 export function abandonMiotsuObjectiveClaimIntent(
   this: OrchestrationDb,
-  intent: MiotsuObjectiveClaimIntent
+  intent: MiotsuObjectiveClaimIntent,
+  credentialFingerprint: string
 ): void {
   this.db
     .prepare(
       `UPDATE miotsu_objective_claim_intents
        SET state = 'abandoned', updated_at = ?
        WHERE installation_id = ? AND api_origin = ? AND account = ?
-         AND objective_id = ? AND revision = ? AND graph_version = ? AND state = 'pending'`
+         AND objective_id = ? AND revision = ? AND graph_version = ?
+         AND state = 'pending' AND execution_ref = ? AND claim_key = ?
+         AND credential_fingerprint = ?`
     )
     .run(
       new Date().toISOString(),
@@ -181,7 +186,10 @@ export function abandonMiotsuObjectiveClaimIntent(
       intent.account,
       intent.objectiveId,
       intent.revision,
-      intent.graphVersion
+      intent.graphVersion,
+      intent.executionRef,
+      intent.claimKey,
+      credentialFingerprint
     )
 }
 

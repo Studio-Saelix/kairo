@@ -43,6 +43,26 @@ export function createTables(this: OrchestrationDb): void {
   if (!this.hasColumn('miotsu_objective_receipts', 'payload')) {
     this.db.exec('ALTER TABLE miotsu_objective_receipts ADD COLUMN payload TEXT')
   }
+  if (!this.hasColumn('miotsu_objective_execution_controls', 'authorized_scope')) {
+    this.db.exec('ALTER TABLE miotsu_objective_execution_controls ADD COLUMN authorized_scope TEXT')
+  }
+  for (const [column, ddl] of [
+    ['outcome', "TEXT NOT NULL DEFAULT 'running'"],
+    ['outcome_reason', 'TEXT'],
+    ['completed_at', 'TEXT']
+  ] as const) {
+    if (!this.hasColumn('miotsu_objective_execution_controls', column)) {
+      this.db.exec(`ALTER TABLE miotsu_objective_execution_controls ADD COLUMN ${column} ${ddl}`)
+    }
+  }
+  if (!this.hasColumn('miotsu_objective_issue_bindings', 'paused')) {
+    this.db.exec(
+      'ALTER TABLE miotsu_objective_issue_bindings ADD COLUMN paused INTEGER NOT NULL DEFAULT 0'
+    )
+  }
+  if (!this.hasColumn('miotsu_objective_issue_bindings', 'dispatch_id')) {
+    this.db.exec('ALTER TABLE miotsu_objective_issue_bindings ADD COLUMN dispatch_id TEXT')
+  }
   // Unreleased builds saved each send's fence as NOT NULL; nothing reads it, and new rows carry none.
   if (this.hasColumn('structured_mail_sends', 'fence')) {
     this.db.exec('ALTER TABLE structured_mail_sends DROP COLUMN fence')

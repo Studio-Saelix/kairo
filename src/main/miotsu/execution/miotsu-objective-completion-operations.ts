@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type {
   MiotsuObjectiveCompleteResult,
+  MiotsuObjectiveEvidenceReceipt,
   MiotsuObjectiveRecord,
   MiotsuObjectiveRunAssociation,
   MiotsuObjectiveSelection
@@ -9,16 +10,20 @@ import { readMiotsuObjectiveApi } from './miotsu-objective-api'
 import { completeMiotsuObjectiveApi } from './miotsu-objective-write-api'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import { revokeForCredentialChange } from './miotsu-objective-intake-operations'
+import { readObjectiveCompletionAuthority } from './miotsu-objective-completion-authority'
 import {
-  associationForRun,
   connectionMatches,
   error,
+  executionCancelled,
   markFailure,
-  markFailureByIdentity,
   markOpenFailure,
   markStopped,
   openMiotsuObjective,
+  pinnedAssociation,
   reconRejection,
+  resolvedOwnerId,
+  selectionOf,
+  type MiotsuObjectiveOpened,
   type MiotsuObjectiveRuntime
 } from './miotsu-objective-service-context'
 
@@ -30,37 +35,49 @@ export async function completeObjective(
     receiptIds?: readonly string[]
   }
 ): Promise<MiotsuObjectiveCompleteResult> {
-  const opened = await openMiotsuObjective(runtime, args, 'complete')
-  if (!opened.ok) {
-    return markOpenFailure(runtime, args, opened.error)
-  }
-  const read = await readMiotsuObjectiveApi(opened.access, args.objective)
-  if (!read.ok) {
-    return markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
-  }
-  const association = associationForRun(runtime, opened.connection, args.objective, args.runId)
-  if (association === null) {
+  const pinned = pinnedAssociation(runtime, args, args.objective, args.runId)
+  if (pinned === null) {
     return error(
       'objective_state',
       'That Run does not own this objective; completion must name its originating Run.',
       'run_mismatch'
     )
   }
-  if (!connectionMatches(association, opened.connection, opened.access)) {
-    return revokeForCredentialChange(runtime, association)
+  const opened = await openMiotsuObjective(runtime, selectionOf(pinned), 'complete')
+  if (!opened.ok) {
+    return markOpenFailure(runtime, args, opened.error, pinned)
   }
-  const reconciled = reconcileMiotsuObjective(association, read.objective)
+  const read = await readMiotsuObjectiveApi(opened.access, args.objective)
+  if (!read.ok) {
+    return markFailure(runtime, pinned, read.error)
+  }
+  if (!connectionMatches(pinned, opened.connection, opened.access)) {
+    return revokeForCredentialChange(runtime, pinned)
+  }
+  if (executionCancelled(runtime.db, pinned)) {
+    return error(
+      'objective_state',
+      'The objective execution was cancelled locally; completion is not written.',
+      'execution_cancelled'
+    )
+  }
+  const authority = readObjectiveCompletionAuthority(runtime.db, pinned, read.objective)
+  if (authority !== null) {
+    return error('objective_state', authority.message, authority.code)
+  }
+  const reconciled = reconcileMiotsuObjective(pinned, read.objective)
   if (!reconciled.ok) {
-    const retry =
-      read.objective.status === 'completed'
-        ? exactCompletionRetry(runtime, association, args.receiptIds)
+    const replayed =
+      read.objective.revision === pinned.revision &&
+      read.objective.document.graphVersion === pinned.graphVersion
+        ? await replayCompletion(runtime, opened, pinned, read, args.receiptIds)
         : null
-    if (retry !== null) {
-      return { ok: true, association, objective: read.objective, receiptIds: retry }
+    if (replayed !== null) {
+      return replayed
     }
     markStopped(
       runtime,
-      association,
+      pinned,
       read.objective,
       reconRejection(reconciled.reason),
       reconciled.message
@@ -70,65 +87,115 @@ export async function completeObjective(
   if (reconciled.phase !== 'active') {
     return error('objective_state', 'Only a started claim can complete.', 'inactive_claim')
   }
-  const selected = selectCompletionReceipts(runtime, association, read.objective, args.receiptIds)
+  const selected = selectCompletionReceipts(runtime, pinned, read.objective, args.receiptIds)
   if (!selected.ok) {
     return error('objective_state', selected.message, selected.code)
   }
-  const key = completionKey(association, selected.receiptIds)
+  const key = completionKey(pinned, selected.receiptIds)
+  // Preserve the exact key and body before the first send; Miotsu replays them on a retry.
+  runtime.db.updateMiotsuObjectiveRun(pinned, {
+    lastCompletionKey: key,
+    lastCompletionReceipts: JSON.stringify(selected.receiptIds)
+  })
+  // Re-read authority immediately before the remote write, after every awaited read.
+  const stillAuthorized = readObjectiveCompletionAuthority(runtime.db, pinned, read.objective)
+  if (stillAuthorized !== null) {
+    return error('objective_state', stillAuthorized.message, stillAuthorized.code)
+  }
   const completed = await completeMiotsuObjectiveApi(opened.access, {
-    objectiveId: association.objectiveId,
+    objectiveId: pinned.objectiveId,
     claimId: reconciled.claim.claimId,
     ifMatchVersion: read.etagVersion,
     idempotencyKey: key,
-    revision: association.revision,
-    graphVersion: association.graphVersion,
-    executionRef: association.executionRef,
+    revision: pinned.revision,
+    graphVersion: pinned.graphVersion,
+    executionRef: pinned.executionRef,
     receiptIds: selected.receiptIds
   })
   if (!completed.ok) {
-    markFailure(runtime, association, completed.error)
+    markFailure(runtime, pinned, completed.error)
     return completed
   }
+  return finishCompletion(runtime, pinned, completed, selected.receiptIds)
+}
+
+async function replayCompletion(
+  runtime: MiotsuObjectiveRuntime,
+  opened: MiotsuObjectiveOpened,
+  association: MiotsuObjectiveRunAssociation,
+  read: { objective: MiotsuObjectiveRecord; etagVersion: number },
+  requested: readonly string[] | undefined
+): Promise<MiotsuObjectiveCompleteResult | null> {
+  if (
+    association.lastCompletionKey === null ||
+    association.lastCompletionReceipts === null ||
+    association.claimId === null
+  ) {
+    return null
+  }
+  const stored = parseReceiptIds(association.lastCompletionReceipts)
+  if (stored === null) {
+    return null
+  }
+  if (requested !== undefined && !sameSet(stored, requested)) {
+    return null
+  }
+  const authority = readObjectiveCompletionAuthority(runtime.db, association, read.objective)
+  if (authority !== null) {
+    return error('objective_state', authority.message, authority.code)
+  }
+  const completed = await completeMiotsuObjectiveApi(opened.access, {
+    objectiveId: association.objectiveId,
+    claimId: association.claimId,
+    ifMatchVersion: read.etagVersion,
+    idempotencyKey: association.lastCompletionKey,
+    revision: association.revision,
+    graphVersion: association.graphVersion,
+    executionRef: association.executionRef,
+    receiptIds: stored
+  })
+  return completed.ok ? finishCompletion(runtime, association, completed, stored) : null
+}
+
+function finishCompletion(
+  runtime: MiotsuObjectiveRuntime,
+  association: MiotsuObjectiveRunAssociation,
+  completed: {
+    objective: MiotsuObjectiveRecord
+    etagVersion: number | null
+    replayed: boolean
+  },
+  receiptIds: readonly string[]
+): MiotsuObjectiveCompleteResult {
   const claim = completed.objective.claims.find((entry) => entry.claimId === association.claimId)
   const updated = runtime.db.updateMiotsuObjectiveRun(association, {
     objectiveVersion: completed.etagVersion ?? completed.objective.version,
     objectiveStatus: completed.objective.status,
     claimState: claim?.state ?? 'completed',
     claimVersion: claim?.version ?? association.claimVersion,
-    lastCompletionKey: key,
-    lastCompletionReceipts: JSON.stringify(selected.receiptIds),
+    lastCompletionKey: association.lastCompletionKey ?? completionKey(association, receiptIds),
+    lastCompletionReceipts: JSON.stringify(receiptIds),
     connectionState: 'retired',
     lastSuccessfulSyncAt: new Date().toISOString(),
     lastError: null
   })
-  runtime.db.releaseMiotsuObjectiveLease({ ...association, ownerId: runtime.ownerId })
+  runtime.db.releaseMiotsuObjectiveLease({
+    ...association,
+    ownerId: resolvedOwnerId(runtime, association)
+  })
   return {
     ok: true,
     association: updated ?? association,
     objective: completed.objective,
-    receiptIds: selected.receiptIds
+    receiptIds
   }
 }
 
-function exactCompletionRetry(
-  runtime: MiotsuObjectiveRuntime,
-  association: MiotsuObjectiveRunAssociation,
-  requested: readonly string[] | undefined
-): string[] | null {
-  if (association.lastCompletionReceipts === null) {
-    return null
-  }
-  const known = runtime.db.listMiotsuObjectiveReceipts(association)
-  if (
-    requested !== undefined &&
-    requested.some((id) => !known.some((row) => row.receipt_id === id))
-  ) {
-    return null
-  }
+function parseReceiptIds(value: string): string[] | null {
   try {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Kairo stored this JSON from its own completion request.
-    const stored = JSON.parse(association.lastCompletionReceipts) as string[]
-    return requested === undefined || sameSet(stored, requested) ? stored : null
+    const stored = JSON.parse(value) as unknown
+    return Array.isArray(stored) && stored.every((id) => typeof id === 'string') ? stored : null
   } catch {
     return null
   }
@@ -145,7 +212,10 @@ function selectCompletionReceipts(
   const ids: string[] = []
   for (const required of objective.requiredWork) {
     const allForIssue = receipts.filter(
-      (row) => row.issue_id === required.issueId && row.issue_kind === required.issueKind
+      (row) =>
+        row.issue_id === required.issueId &&
+        row.issue_kind === required.issueKind &&
+        receiptMatchesClaim(row.payload, association)
     )
     // A failed required receipt blocks completion even when the caller omitted it. REQ-244.
     if (allForIssue.some((row) => row.outcome === 'failed')) {
@@ -175,6 +245,27 @@ function selectCompletionReceipts(
     }
   }
   return { ok: true, receiptIds: [...new Set(ids)].sort() }
+}
+
+function receiptMatchesClaim(
+  payload: string | null,
+  association: MiotsuObjectiveRunAssociation
+): boolean {
+  if (payload === null) {
+    return false
+  }
+  try {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Kairo wrote this payload from a receipt it built.
+    const receipt = JSON.parse(payload) as MiotsuObjectiveEvidenceReceipt
+    return (
+      receipt.objectiveId === association.objectiveId &&
+      receipt.claimId === association.claimId &&
+      receipt.executionRef === association.executionRef &&
+      receipt.revision === association.revision
+    )
+  } catch {
+    return false
+  }
 }
 
 function sameSet(left: readonly string[], right: readonly string[]): boolean {

@@ -1,6 +1,7 @@
 import type { MiotsuCredentialError } from './miotsu-credential-types'
 import type { MiotsuObjectiveEvidenceReceipt } from './miotsu-objective-evidence-types'
 import type { MiotsuObjectiveConnectionIdentity } from './miotsu-objective-filter-types'
+import type { MiotsuObjectiveDocument } from './miotsu-objective-execution-types'
 
 export type { MiotsuObjectiveClaimIntent } from './miotsu-objective-claim-intent-types'
 export type {
@@ -17,6 +18,31 @@ export type {
   MiotsuObjectiveMergeDisposition,
   MiotsuObjectiveRunResult
 } from './miotsu-objective-evidence-types'
+
+export type {
+  MiotsuObjectiveDocument,
+  MiotsuObjectiveEvidenceFinding,
+  MiotsuObjectiveExecutionAdvance,
+  MiotsuObjectiveExecutionBinding,
+  MiotsuObjectiveExecutionBindingResult,
+  MiotsuObjectiveExecutionControl,
+  MiotsuObjectiveExecutionFailure,
+  MiotsuObjectiveExecutionGateState,
+  MiotsuObjectiveExecutionOutcome,
+  MiotsuObjectiveExecutionRefusal,
+  MiotsuObjectiveExecutionSnapshot,
+  MiotsuObjectiveIssueBinding,
+  MiotsuObjectiveIssueGateEvaluation,
+  MiotsuObjectiveIssueRef,
+  MiotsuObjectiveIssueGateSnapshot,
+  MiotsuObjectiveNode,
+  MiotsuObjectiveNodeReadiness,
+  MiotsuObjectiveNodeRole,
+  MiotsuObjectiveObservedEvidence,
+  MiotsuObjectiveObservedReview,
+  MiotsuObjectiveObservedTest,
+  MiotsuObjectiveTaskDispatch
+} from './miotsu-objective-execution-types'
 
 /** Execution Profile v1 record states. See `profiles/execution-v1/01-identity.md`. */
 export const MIOTSU_OBJECTIVE_STATUSES = [
@@ -127,7 +153,7 @@ export type MiotsuObjectiveRecord = Readonly<{
   desiredOutcome: string
   status: MiotsuObjectiveStatus
   executionTarget: Readonly<{ requested: MiotsuObjectiveRequestedTarget }>
-  document: Readonly<{ schemaVersion: 1; graphVersion: string }>
+  document: MiotsuObjectiveDocument
   requiredWork: readonly MiotsuObjectiveRequiredWork[]
   acceptanceCriteria: readonly MiotsuObjectiveAcceptanceCriteria[]
   approvedPrerequisites: readonly MiotsuObjectiveApprovedPrerequisite[]
@@ -177,11 +203,15 @@ export type MiotsuObjectiveRunAssociation = Readonly<{
   consumerId: string | null
   /** A local digest of the credential that established the claim; never the credential itself. */
   credentialFingerprint: string
+  /** The durable execution owner reused across restarts; a second handle must not share it. */
+  executionOwnerId: string | null
   started: boolean
   connectionState: MiotsuObjectiveRunConnectionState
   lastReportedState: MiotsuObjectiveStatusReportState | null
   lastStatusKey: string | null
   lastStatusHash: string | null
+  lastStatusState: MiotsuObjectiveStatusReportState | null
+  lastStatusMessage: string | null
   lastCompletionKey: string | null
   lastCompletionReceipts: string | null
   lastSuccessfulSyncAt: string | null

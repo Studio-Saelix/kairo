@@ -26,7 +26,8 @@ export function createLocalWorkerStartDispatch(
     orchestrationMutation,
     helperCreator,
     followUp,
-    chatLineage
+    chatLineage,
+    objectiveSlotLimit
   }: Parameters<typeof startLocalWorker>[0],
   {
     params,
@@ -46,6 +47,8 @@ export function createLocalWorkerStartDispatch(
     repoSelector: string | undefined
     agent: TuiAgent | undefined
     launchReceipt: OrchestrationWorkerLaunchReceipt
+    /** An objective start keeps the Run under its parallel worker limit atomically. */
+    objectiveSlotLimit?: number
   }
 ) {
   const retainedRun = followUp?.retainedChat ? bindRun() : undefined
@@ -129,6 +132,7 @@ export function createLocalWorkerStartDispatch(
       : undefined,
     taskCreatedByRunGeneration: run.consumer_generation,
     retryOf: params.retryOf,
+    ...(objectiveSlotLimit === undefined ? {} : { objectiveSlotLimit }),
     startOptions,
     runtimeEpoch: runtime.getRuntimeId(),
     mutationReceipt: orchestrationMutation,

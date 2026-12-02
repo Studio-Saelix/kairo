@@ -3,32 +3,51 @@ export function textIn<T extends string>(value: unknown, allowed: ReadonlySet<st
   return typeof value === 'string' && allowed.has(value) ? (value as T) : null
 }
 
-export function identifier(value: unknown, maxLength: number): string | null {
-  if (
-    typeof value !== 'string' ||
-    value.length === 0 ||
-    value.length > maxLength ||
-    value === '.' ||
-    value === '..' ||
-    !/^[A-Za-z0-9._~-]+$/.test(value)
-  ) {
-    return null
-  }
-  return value
+/** Objective and claim ids are opaque in the profile: any non-empty string is valid. */
+export function identifier(value: unknown): string | null {
+  return typeof value === 'string' && value.length > 0 ? value : null
 }
 
 export function boundedText(value: unknown, maxLength: number): string | null {
-  if (typeof value !== 'string' || value.length === 0 || value.length > maxLength) {
+  return textWithBounds(value, 1, maxLength)
+}
+
+/** A schema string with an explicit minimum; an empty value is valid when minLength is 0. */
+export function textWithBounds(
+  value: unknown,
+  minLength: number,
+  maxLength: number
+): string | null {
+  if (typeof value !== 'string' || value.length < minLength || value.length > maxLength) {
     return null
   }
   return value
 }
 
+/** The document schema declares its graph numbers as plain `number`, not integers. */
+export function finiteNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
 export function optionalBoundedText(value: unknown, maxLength: number): string | null | undefined {
-  if (value === undefined || value === null) {
+  if (value === undefined) {
     return null
   }
   return boundedText(value, maxLength) ?? undefined
+}
+
+/** An optional text field whose contract allows an empty string but not an explicit null. */
+export function optionalTextAllowingEmpty(
+  value: unknown,
+  maxLength: number
+): string | null | undefined {
+  if (value === undefined) {
+    return null
+  }
+  if (typeof value !== 'string' || value.length > maxLength) {
+    return undefined
+  }
+  return value
 }
 
 export function timestamp(value: unknown): string | null {
@@ -73,7 +92,7 @@ export function optionalStringArray(
   maxLength: number,
   minItems: number
 ): string[] | null | undefined {
-  if (value === undefined || value === null) {
+  if (value === undefined) {
     return null
   }
   return stringArray(value, maxLength, minItems) ?? undefined

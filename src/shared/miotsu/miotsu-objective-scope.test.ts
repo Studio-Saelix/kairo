@@ -70,7 +70,7 @@ describe('Miotsu objective scope enforcement', () => {
     expect(admission.code).toBe('execution_target_unsupported')
   })
 
-  it('refuses work it cannot order or merge before claiming it', () => {
+  it('admits ordering and merge because the objective executor now owns them', () => {
     const prerequisites = admitMiotsuObjective(
       objectiveFixture({
         approvedPrerequisites: [
@@ -78,22 +78,18 @@ describe('Miotsu objective scope enforcement', () => {
         ]
       })
     )
-    expect(prerequisites.ok).toBe(false)
-    if (prerequisites.ok) {
-      return
-    }
-    expect(prerequisites.code).toBe('prerequisite_unsupported')
+    expect(prerequisites.ok).toBe(true)
 
     const merge = admitMiotsuObjective(
       objectiveFixture({
         merge: { authorized: true, method: 'squash', requiredChecks: [], requireReview: true }
       })
     )
-    expect(merge.ok).toBe(false)
-    if (merge.ok) {
+    expect(merge.ok).toBe(true)
+    if (!merge.ok) {
       return
     }
-    expect(merge.code).toBe('merge_unsupported')
+    expect(merge.mayMerge).toBe(true)
   })
 
   it('rejects a work branch that is not a safe ref or that is the base branch', () => {

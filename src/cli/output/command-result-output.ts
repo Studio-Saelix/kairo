@@ -6,13 +6,23 @@ import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-
 export function printResult<TResult>(
   response: RuntimeRpcSuccess<TResult>,
   json: boolean,
-  formatter: (value: TResult) => string
+  formatter: (value: TResult) => string,
+  redactMiotsuSecrets = false
 ): void {
   if (json) {
+    const value = prepareComputerCliJsonResult(response)
     console.log(
-      JSON.stringify(redactMiotsuSecretsDeep(prepareComputerCliJsonResult(response)), null, 2)
+      JSON.stringify(redactMiotsuSecrets ? redactMiotsuSecretsDeep(value) : value, null, 2)
     )
     return
   }
   console.log(formatter(response.result) + formatBrowserActionEffects(response.result))
+}
+
+export function printMiotsuResult<TResult>(
+  response: RuntimeRpcSuccess<TResult>,
+  json: boolean,
+  formatter: (value: TResult) => string
+): void {
+  printResult(response, json, formatter, true)
 }

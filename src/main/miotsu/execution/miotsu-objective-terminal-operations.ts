@@ -1,6 +1,9 @@
 import type {
+  MiotsuObjectiveClaim,
   MiotsuObjectiveFailResult,
+  MiotsuObjectiveRecord,
   MiotsuObjectiveReleaseResult,
+  MiotsuObjectiveRunAssociation,
   MiotsuObjectiveSelection
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
@@ -12,15 +15,18 @@ import {
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import { revokeForCredentialChange } from './miotsu-objective-intake-operations'
 import {
-  associationForRun,
   connectionMatches,
   error,
+  executionCancelled,
   markFailure,
-  markFailureByIdentity,
   markOpenFailure,
   markStopped,
   openMiotsuObjective,
+  pinnedAssociation,
   reconRejection,
+  resolvedOwnerId,
+  selectionOf,
+  type MiotsuObjectiveOpened,
   type MiotsuObjectiveRuntime
 } from './miotsu-objective-service-context'
 
@@ -29,67 +35,7 @@ export async function releaseObjectiveClaim(
   runtime: MiotsuObjectiveRuntime,
   args: MiotsuObjectiveSelection & { objective: string; runId: string; reason: string }
 ): Promise<MiotsuObjectiveReleaseResult> {
-  const opened = await openMiotsuObjective(runtime, args, 'claim')
-  if (!opened.ok) {
-    return markOpenFailure(runtime, args, opened.error)
-  }
-  const read = await readMiotsuObjectiveApi(opened.access, args.objective)
-  if (!read.ok) {
-    return markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
-  }
-  const association = associationForRun(runtime, opened.connection, args.objective, args.runId)
-  if (association === null) {
-    return error('objective_state', 'That Run does not own this objective.', 'run_mismatch')
-  }
-  if (!connectionMatches(association, opened.connection, opened.access)) {
-    return revokeForCredentialChange(runtime, association)
-  }
-  const reconciled = reconcileMiotsuObjective(association, read.objective)
-  if (!reconciled.ok) {
-    if (association.claimState === 'released') {
-      return { ok: true, association, objective: read.objective }
-    }
-    markStopped(
-      runtime,
-      association,
-      read.objective,
-      reconRejection(reconciled.reason),
-      reconciled.message
-    )
-    return error('objective_state', reconciled.message, reconciled.reason)
-  }
-  if (reconciled.phase !== 'pre_start') {
-    return error(
-      'objective_state',
-      'Only a claimed-but-not-started claim may be released; fail a started claim instead.',
-      'inactive_claim'
-    )
-  }
-  const released = await releaseMiotsuObjectiveClaimApi(opened.access, {
-    objectiveId: association.objectiveId,
-    claimId: reconciled.claim.claimId,
-    ifMatchVersion: read.etagVersion,
-    revision: association.revision,
-    graphVersion: association.graphVersion,
-    executionRef: association.executionRef,
-    reason: redactMiotsuSecretText(args.reason)
-  })
-  if (!released.ok) {
-    markFailure(runtime, association, released.error)
-    return released
-  }
-  const claim = released.objective.claims.find((entry) => entry.claimId === association.claimId)
-  const updated = runtime.db.updateMiotsuObjectiveRun(association, {
-    objectiveVersion: released.etagVersion ?? released.objective.version,
-    objectiveStatus: released.objective.status,
-    claimState: claim?.state ?? 'released',
-    claimVersion: claim?.version ?? association.claimVersion,
-    connectionState: 'connected',
-    lastSuccessfulSyncAt: new Date().toISOString(),
-    lastError: null
-  })
-  runtime.db.releaseMiotsuObjectiveLease({ ...association, ownerId: runtime.ownerId })
-  return { ok: true, association: updated ?? association, objective: released.objective }
+  return terminalClaim(runtime, args, 'release')
 }
 
 /** Explicitly fails a started claim with the current ETag and exact tuple. */
@@ -97,61 +43,138 @@ export async function failObjectiveClaim(
   runtime: MiotsuObjectiveRuntime,
   args: MiotsuObjectiveSelection & { objective: string; runId: string; reason: string }
 ): Promise<MiotsuObjectiveFailResult> {
-  const opened = await openMiotsuObjective(runtime, args, 'claim')
+  return terminalClaim(runtime, args, 'fail')
+}
+
+async function terminalClaim(
+  runtime: MiotsuObjectiveRuntime,
+  args: MiotsuObjectiveSelection & { objective: string; runId: string; reason: string },
+  operation: 'release' | 'fail'
+): Promise<MiotsuObjectiveReleaseResult | MiotsuObjectiveFailResult> {
+  const pinned = pinnedAssociation(runtime, args, args.objective, args.runId)
+  if (pinned === null) {
+    return error('objective_state', 'That Run does not own this objective.', 'run_mismatch')
+  }
+  const opened = await openMiotsuObjective(runtime, selectionOf(pinned), 'claim')
   if (!opened.ok) {
-    return markOpenFailure(runtime, args, opened.error)
+    return markOpenFailure(runtime, args, opened.error, pinned)
   }
   const read = await readMiotsuObjectiveApi(opened.access, args.objective)
   if (!read.ok) {
-    return markFailureByIdentity(runtime, opened.connection, args.objective, read.error)
+    return markFailure(runtime, pinned, read.error)
   }
-  const association = associationForRun(runtime, opened.connection, args.objective, args.runId)
-  if (association === null) {
-    return error('objective_state', 'That Run does not own this objective.', 'run_mismatch')
+  if (!connectionMatches(pinned, opened.connection, opened.access)) {
+    return revokeForCredentialChange(runtime, pinned)
   }
-  if (!connectionMatches(association, opened.connection, opened.access)) {
-    return revokeForCredentialChange(runtime, association)
-  }
-  const reconciled = reconcileMiotsuObjective(association, read.objective)
-  if (!reconciled.ok) {
-    if (association.claimState === 'failed') {
-      return { ok: true, association, objective: read.objective }
-    }
-    markStopped(
-      runtime,
-      association,
-      read.objective,
-      reconRejection(reconciled.reason),
-      reconciled.message
+  if (operation === 'fail' && executionCancelled(runtime.db, pinned)) {
+    return error(
+      'objective_state',
+      'The objective execution was cancelled locally; the claim is not failed remotely.',
+      'execution_cancelled'
     )
-    return error('objective_state', reconciled.message, reconciled.reason)
   }
-  if (reconciled.phase !== 'active') {
+  const reconciled = reconcileMiotsuObjective(pinned, read.objective)
+  const claim = read.objective.claims.find((entry) => entry.claimId === pinned.claimId)
+  const targetState = operation === 'release' ? 'released' : 'failed'
+  if (!reconciled.ok) {
+    const repeatable =
+      claim !== undefined &&
+      claim.state === targetState &&
+      sameClaimTuple(pinned, read.objective, claim)
+    if (!repeatable) {
+      markStopped(
+        runtime,
+        pinned,
+        read.objective,
+        reconRejection(reconciled.reason),
+        reconciled.message
+      )
+      return error('objective_state', reconciled.message, reconciled.reason)
+    }
+  } else if (operation === 'release' && reconciled.phase !== 'pre_start') {
+    return error(
+      'objective_state',
+      'Only a claimed-but-not-started claim may be released; fail a started claim instead.',
+      'inactive_claim'
+    )
+  } else if (operation === 'fail' && reconciled.phase !== 'active') {
     return error('objective_state', 'Only a started claim may fail.', 'inactive_claim')
   }
-  const failed = await failMiotsuObjectiveClaimApi(opened.access, {
+  if (claim === undefined && pinned.claimId === null) {
+    return error('objective_state', 'The claim is not present on the objective.', 'inactive_claim')
+  }
+  const claimId = claim?.claimId ?? pinned.claimId
+  if (claimId === null) {
+    return error('objective_state', 'The claim is not present on the objective.', 'inactive_claim')
+  }
+  const reason = redactMiotsuSecretText(args.reason)
+  const written = await writeTerminal(opened, pinned, read.etagVersion, claimId, operation, reason)
+  if (!written.ok) {
+    markFailure(runtime, pinned, written.error)
+    return written
+  }
+  return finishTerminal(runtime, pinned, written.objective, written.etagVersion, operation)
+}
+
+async function writeTerminal(
+  opened: MiotsuObjectiveOpened,
+  association: MiotsuObjectiveRunAssociation,
+  etagVersion: number,
+  claimId: string,
+  operation: 'release' | 'fail',
+  reason: string
+): Promise<Awaited<ReturnType<typeof releaseMiotsuObjectiveClaimApi>>> {
+  const input = {
     objectiveId: association.objectiveId,
-    claimId: reconciled.claim.claimId,
-    ifMatchVersion: read.etagVersion,
+    claimId,
+    ifMatchVersion: etagVersion,
     revision: association.revision,
     graphVersion: association.graphVersion,
     executionRef: association.executionRef,
-    reason: redactMiotsuSecretText(args.reason)
-  })
-  if (!failed.ok) {
-    markFailure(runtime, association, failed.error)
-    return failed
+    reason
   }
-  const claim = failed.objective.claims.find((entry) => entry.claimId === association.claimId)
+  return operation === 'release'
+    ? releaseMiotsuObjectiveClaimApi(opened.access, input)
+    : failMiotsuObjectiveClaimApi(opened.access, input)
+}
+
+function finishTerminal(
+  runtime: MiotsuObjectiveRuntime,
+  association: MiotsuObjectiveRunAssociation,
+  objective: MiotsuObjectiveRecord,
+  etagVersion: number | null,
+  operation: 'release' | 'fail'
+): MiotsuObjectiveReleaseResult | MiotsuObjectiveFailResult {
+  const claim = objective.claims.find((entry) => entry.claimId === association.claimId)
   const updated = runtime.db.updateMiotsuObjectiveRun(association, {
-    objectiveVersion: failed.etagVersion ?? failed.objective.version,
-    objectiveStatus: failed.objective.status,
-    claimState: claim?.state ?? 'failed',
+    objectiveVersion: etagVersion ?? objective.version,
+    objectiveStatus: objective.status,
+    claimState: claim?.state ?? (operation === 'release' ? 'released' : 'failed'),
     claimVersion: claim?.version ?? association.claimVersion,
-    connectionState: 'retired',
+    connectionState: operation === 'release' ? 'connected' : 'retired',
     lastSuccessfulSyncAt: new Date().toISOString(),
     lastError: null
   })
-  runtime.db.releaseMiotsuObjectiveLease({ ...association, ownerId: runtime.ownerId })
-  return { ok: true, association: updated ?? association, objective: failed.objective }
+  runtime.db.releaseMiotsuObjectiveLease({
+    ...association,
+    ownerId: resolvedOwnerId(runtime, association)
+  })
+  return { ok: true, association: updated ?? association, objective }
+}
+
+function sameClaimTuple(
+  association: MiotsuObjectiveRunAssociation,
+  objective: MiotsuObjectiveRecord,
+  claim: MiotsuObjectiveClaim
+): boolean {
+  return (
+    objective.revision === association.revision &&
+    objective.document.graphVersion === association.graphVersion &&
+    claim.claimId === association.claimId &&
+    claim.revision === association.revision &&
+    claim.graphVersion === association.graphVersion &&
+    claim.branch === association.branch &&
+    claim.executionRef === association.executionRef &&
+    (association.consumerId === null || claim.consumerId === association.consumerId)
+  )
 }

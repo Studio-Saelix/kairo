@@ -160,6 +160,14 @@ export const ORCHESTRATION_MESSAGE_METHODS = [
         recordMutationReceipt?.(receipt)
         return receipt
       }
+      if (
+        params.result !== undefined &&
+        db.getMiotsuObjectiveIssueBindingByTask(params.id!) !== null
+      ) {
+        throw new Error(
+          'A Miotsu objective task result is not evidence; only the objective gate may record one.'
+        )
+      }
       const task = db.updateTaskStatus(params.id!, params.status!, params.result)
       if (!task) {
         throw new Error(`Task not found: ${params.id}`)
