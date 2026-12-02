@@ -141,4 +141,43 @@ describe('parseConfig', () => {
     expect(config.github.apiBaseUrl).toBe('https://api.github.com')
     expect(config.github.oauthBaseUrl).toBe('https://github.com')
   })
+
+  it('keeps skill sharing off by default under a skills/ prefix of the artifacts volume', () => {
+    const config = parseConfig(valid)
+    expect(config.skills).toEqual({
+      enabled: false,
+      directory: '/var/lib/kairo/artifacts/skills',
+      maxPackagesPerAccount: 100,
+      maxBytesPerAccount: 1024 * 1024 * 1024
+    })
+    expect(JSON.stringify(describeConfig(config))).toContain('"skills":{"enabled":false')
+  })
+
+  it('turns skill sharing on only for an explicit boolean spelling', () => {
+    expect(parseConfig({ ...valid, SKILL_SHARING_ENABLED: 'true' }).skills.enabled).toBe(true)
+    expect(parseConfig({ ...valid, SKILL_SHARING_ENABLED: '1' }).skills.enabled).toBe(true)
+    expect(parseConfig({ ...valid, SKILL_SHARING_ENABLED: 'false' }).skills.enabled).toBe(false)
+    expect(problemsOf({ ...valid, SKILL_SHARING_ENABLED: 'yes' })).toEqual([
+      'SKILL_SHARING_ENABLED: Invalid option: expected one of "0"|"1"|"true"|"false"'
+    ])
+  })
+
+  it('accepts a skill storage root and quota overrides', () => {
+    const config = parseConfig({
+      ...valid,
+      SKILL_SHARING_ENABLED: 'true',
+      SKILL_STORAGE_ROOT: '/srv/kairo/skills',
+      SKILL_MAX_PACKAGES_PER_ACCOUNT: '5',
+      SKILL_MAX_BYTES_PER_ACCOUNT: String(64 * 1024 * 1024)
+    })
+    expect(config.skills).toEqual({
+      enabled: true,
+      directory: '/srv/kairo/skills',
+      maxPackagesPerAccount: 5,
+      maxBytesPerAccount: 64 * 1024 * 1024
+    })
+    expect(problemsOf({ ...valid, SKILL_STORAGE_ROOT: 'relative/path' })).toEqual([
+      'SKILL_STORAGE_ROOT: must be an absolute path'
+    ])
+  })
 })

@@ -43,7 +43,10 @@
 
 	handle {
 		request_body {
-			max_size 6MB
+			# The app owns every per-route cap (64 KiB JSON, 11 MiB artifacts, 40 MiB skill
+			# archives plus the multipart envelope); this only stops a body the app would refuse
+			# from reaching it. Keep it above the largest app limit.
+			max_size 41MB
 		}
 		reverse_proxy app:8080
 	}
