@@ -14,8 +14,8 @@ import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-red
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
 import { getMiotsuIssueService } from '../issues/miotsu-issue-service'
 import {
+  readObservedRepositoryState,
   readPullRequestChecks,
-  readRepositoryState,
   runRepositoryChecks
 } from './miotsu-objective-github-repository'
 import { objectiveDiffViolation } from './miotsu-objective-path-allowlist'
@@ -65,15 +65,17 @@ export async function probeObjectiveIssue(
   }
   let repository
   try {
-    repository = await readRepositoryState(
+    repository = await readObservedRepositoryState(
       workspace.path,
+      binding.repository,
+      pulledRequest.number,
       binding.baseBranch,
       pulledRequest.headSha
     )
   } catch (error) {
     return observationError(
       binding,
-      `repository unavailable: the local checkout could not be read (${describe(error)}).`
+      `repository unavailable: the pinned provider diff could not be read (${describe(error)}).`
     )
   }
   const violation = objectiveDiffViolation(

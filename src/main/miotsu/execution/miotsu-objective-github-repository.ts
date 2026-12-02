@@ -13,42 +13,126 @@ const OUTPUT_LIMIT = 8_000
 
 export type RepositoryObservation = Readonly<{
   state: 'clean' | 'dirty'
+}>
+
+/** Only the local working tree is observed locally; changed files always come from the provider. */
+export async function readWorkingTreeState(repoPath: string): Promise<RepositoryObservation> {
+  const status = await gitExecFileAsync(['status', '--porcelain'], { cwd: repoPath })
+  return { state: status.stdout.trim().length === 0 ? 'clean' : 'dirty' }
+}
+
+export type ProviderPullRequestDiff = Readonly<{
   baseSha: string | null
   changedFiles: readonly string[]
 }>
 
-export async function readRepositoryState(
+export type ObservedRepositoryState = Readonly<{
+  state: 'clean' | 'dirty'
+  baseSha: string | null
+  changedFiles: readonly string[]
+}>
+
+/** One observation needs the local working-tree state and the provider's pinned diff together. */
+export async function readObservedRepositoryState(
   repoPath: string,
+  repository: string,
+  number: number,
   baseBranch: string,
   headSha: string
-): Promise<RepositoryObservation> {
-  const status = await gitExecFileAsync(['status', '--porcelain'], { cwd: repoPath })
-  const base = await resolveBaseSha(repoPath, baseBranch)
-  const changed = await gitExecFileAsync(['diff', '--name-only', `${base}...${headSha}`], {
-    cwd: repoPath
-  })
+): Promise<ObservedRepositoryState> {
+  const workingTree = await readWorkingTreeState(repoPath)
+  const diff = await readProviderPullRequestDiff(repoPath, repository, number, baseBranch, headSha)
+  return { state: workingTree.state, baseSha: diff.baseSha, changedFiles: diff.changedFiles }
+}
+
+/**
+ * The changed-file list and budget are read from the provider's pull request at the pinned head.
+ * Rewriting local `origin/<base>` cannot hide files; an unreadable diff is an error, not [].
+ */
+export async function readProviderPullRequestDiff(
+  repoPath: string,
+  repository: string,
+  number: number,
+  baseBranch: string,
+  headSha: string
+): Promise<ProviderPullRequestDiff> {
+  const { stdout: viewStdout } = await ghExecFileAsync(
+    ['api', `repos/${repository}/pulls/${number}`],
+    { cwd: repoPath, idempotent: true }
+  )
+  const view = parsePullRequestIdentity(viewStdout)
+  if (view.headSha !== headSha) {
+    throw new Error(`the pull request head is ${view.headSha}, not the pinned ${headSha}`)
+  }
+  if (view.baseBranch !== baseBranch) {
+    throw new Error(`the pull request targets ${view.baseBranch}, not the pinned ${baseBranch}`)
+  }
+  const { stdout } = await ghExecFileAsync(
+    ['api', `repos/${repository}/pulls/${number}/files?per_page=100`, '--paginate', '--slurp'],
+    { cwd: repoPath, idempotent: true }
+  )
+  const changedFiles = parsePullRequestFiles(stdout)
+  // Re-read after the file pages so a head move during pagination cannot attribute another diff.
+  const { stdout: afterStdout } = await ghExecFileAsync(
+    ['api', `repos/${repository}/pulls/${number}`],
+    { cwd: repoPath, idempotent: true }
+  )
+  const after = parsePullRequestIdentity(afterStdout)
+  if (after.headSha !== headSha) {
+    throw new Error(`the pull request head moved to ${after.headSha} during the diff read`)
+  }
+  return { baseSha: view.baseSha, changedFiles }
+}
+
+function parsePullRequestIdentity(stdout: string): {
+  headSha: string
+  baseBranch: string
+  baseSha: string | null
+} {
+  const parsed: unknown = JSON.parse(stdout)
+  if (!isRecord(parsed)) {
+    throw new Error('invalid pull request response')
+  }
+  const head = parsed.head
+  const base = parsed.base
+  if (!isRecord(head)) {
+    throw new Error('pull request response names no head')
+  }
+  if (!isRecord(base)) {
+    throw new Error('pull request response names no base')
+  }
+  if (typeof head.sha !== 'string' || typeof base.ref !== 'string') {
+    throw new Error('pull request response has no head commit or base branch')
+  }
   return {
-    state: status.stdout.trim().length === 0 ? 'clean' : 'dirty',
-    baseSha: base,
-    changedFiles: changed.stdout
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0)
+    headSha: head.sha,
+    baseBranch: base.ref,
+    baseSha: typeof base.sha === 'string' ? base.sha : null
   }
 }
 
-async function resolveBaseSha(repoPath: string, baseBranch: string): Promise<string | null> {
-  for (const ref of [`origin/${baseBranch}`, baseBranch]) {
-    try {
-      const { stdout } = await gitExecFileAsync(['rev-parse', '--verify', `${ref}^{commit}`], {
-        cwd: repoPath
-      })
-      return stdout.trim()
-    } catch {
-      // Try the next ref; a missing remote-tracking branch is not a probe failure by itself.
+function parsePullRequestFiles(stdout: string): string[] {
+  const pages: unknown = JSON.parse(stdout)
+  if (!Array.isArray(pages)) {
+    throw new Error('invalid pull request files response')
+  }
+  const files: string[] = []
+  for (const page of pages) {
+    if (!Array.isArray(page)) {
+      throw new Error('invalid pull request files page')
+    }
+    for (const entry of page) {
+      if (!isRecord(entry) || typeof entry.filename !== 'string') {
+        throw new Error('pull request file has no filename')
+      }
+      files.push(entry.filename)
     }
   }
-  return null
+  return files
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** Checks belong to the exact commit the caller pinned, never to whatever `gh pr checks` last saw. */
