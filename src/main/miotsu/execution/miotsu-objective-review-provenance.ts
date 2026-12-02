@@ -5,7 +5,7 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
 import {
-  failClosedFindings,
+  mergeReviewFindings,
   parseStructuredFindings,
   parseStructuredFindingsFromText
 } from './miotsu-objective-review-findings'
@@ -170,7 +170,7 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
       ref,
       reviewer: typeof source.reviewer === 'string' ? source.reviewer : '',
       findingsRecorded: structured !== null,
-      findings: structured ?? failClosedFindings(body)
+      findings: mergeReviewFindings(structured, body)
     }
   }
   // A real worker report is written by settleWorkerReport as provenance/body, with no review object.
@@ -193,7 +193,7 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
     ref: `worker_report:${messageId}`,
     reviewer: '',
     findingsRecorded: structured !== null,
-    findings: structured ?? failClosedFindings(body)
+    findings: mergeReviewFindings(structured, body)
   }
 }
 

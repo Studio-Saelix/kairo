@@ -55,16 +55,22 @@ function structuredStatus(value: unknown): MiotsuObjectiveEvidenceFinding['statu
 export function parseStructuredFindingsFromText(
   body: string
 ): MiotsuObjectiveEvidenceFinding[] | null {
-  for (const match of body.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) {
-    const parsed = parseJson(match[1])
-    const structured = isRecord(parsed)
-      ? parseStructuredFindings(parsed.findings)
-      : parseStructuredFindings(parsed)
+  for (const match of body.matchAll(FENCED_BLOCK)) {
+    const structured = structuredFromBlock(match[1])
     if (structured !== null) {
       return structured
     }
   }
   return null
+}
+
+const FENCED_BLOCK = /```(?:json)?\s*([\s\S]*?)```/gi
+
+function structuredFromBlock(content: string): MiotsuObjectiveEvidenceFinding[] | null {
+  const parsed = parseJson(content)
+  return isRecord(parsed)
+    ? parseStructuredFindings(parsed.findings)
+    : parseStructuredFindings(parsed)
 }
 
 function parseJson(text: string): unknown {
@@ -75,63 +81,187 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** Prose is only a fallback: it can add blockers, never resolve or approve anything. */
-export function failClosedFindings(body: string): MiotsuObjectiveEvidenceFinding[] {
-  const { findings, unparsedMarker } = parseFindingsFromText(body)
-  if (!unparsedMarker) {
-    return findings
+/**
+ * Prose can add blockers, never resolve or approve anything. A structured array may confirm a
+ * prose finding but can never hide one: every prose finding must match an entry with the same id
+ * and status, or the review blocks.
+ */
+export function mergeReviewFindings(
+  structured: MiotsuObjectiveEvidenceFinding[] | null,
+  body: string
+): MiotsuObjectiveEvidenceFinding[] {
+  const prose = parseProseFindingsWithoutStructuredBlocks(body, structured)
+  if (structured === null) {
+    return prose.map((finding) => ({
+      id: finding.id ?? 'unrecorded',
+      severity: finding.severity,
+      status: finding.status,
+      summary: finding.summary
+    }))
   }
-  return [
-    ...findings,
-    {
-      id: 'unrecorded',
-      severity: 'blocking',
-      status: 'open',
-      summary:
-        'The review mentions a finding in prose without recording a structured findings array.'
-    }
-  ]
-}
-
-const FINDING_LINE =
-  /^(?:finding\s+)?([A-Za-z][\w.-]*)\s*(?:[:.,|]\s*)?(?:[—–-]\s*)?(blocking|non[\s_-]?blocking)\s*(?:[:.,|]\s*)?(?:[—–-]\s*)?(open|resolved)\b\s*(?:[:|—–-]\s*)?(.*)$/i
-
-const FINDING_MARKER = /\b(?:blocking|non[\s_-]?blocking)\b[\s,|:—–-]*\b(?:open|resolved)\b/i
-
-/** Real worker reports carry findings in prose; none of those markers may be dropped. */
-function parseFindingsFromText(body: string): {
-  findings: MiotsuObjectiveEvidenceFinding[]
-  unparsedMarker: boolean
-} {
-  const findings: MiotsuObjectiveEvidenceFinding[] = []
-  let unparsedMarker = false
-  for (const rawLine of body.split('\n')) {
-    const line = normalizeFindingLine(rawLine)
-    const match = FINDING_LINE.exec(line)
-    if (match === null) {
-      unparsedMarker = unparsedMarker || FINDING_MARKER.test(line)
+  const merged = [...structured]
+  for (const finding of prose) {
+    const id = finding.id
+    const recorded = id === null ? undefined : structured.find((entry) => sameId(entry.id, id))
+    if (recorded !== undefined && coversProseFinding(recorded, finding)) {
       continue
     }
-    findings.push({
-      id: match[1],
-      severity: match[2].toLowerCase().startsWith('non') ? 'non_blocking' : 'blocking',
-      status: match[3].toLowerCase() === 'resolved' ? 'resolved' : 'open',
-      summary: match[4].trim()
-    })
+    addUncoveredFinding(merged, finding, recorded)
   }
-  const accepted =
-    /^\s*accepted(?:\s+finding)?\s+([A-Za-z][\w.-]*)\s+by\s+([^\s:—-]+)\s*[:—-]\s*(.+)$/gim
-  for (const match of body.matchAll(accepted)) {
-    const finding = findings.find((entry) => entry.id === match[1])
-    if (finding !== undefined) {
-      findings[findings.indexOf(finding)] = {
-        ...finding,
-        acceptedBy: match[2],
-        acceptedReason: match[3].trim()
-      }
+  return merged
+}
+
+type ProseFinding = Readonly<{
+  id: string | null
+  severity: MiotsuObjectiveEvidenceFinding['severity']
+  status: MiotsuObjectiveEvidenceFinding['status']
+  explicitSeverity: boolean
+  summary: string
+}>
+
+function coversProseFinding(
+  recorded: MiotsuObjectiveEvidenceFinding,
+  prose: ProseFinding
+): boolean {
+  if (recorded.status !== prose.status) {
+    return false
+  }
+  // A structured non-blocking entry may never downgrade a prose blocking marker.
+  return !(
+    prose.explicitSeverity &&
+    prose.severity === 'blocking' &&
+    recorded.severity === 'non_blocking'
+  )
+}
+
+function addUncoveredFinding(
+  merged: MiotsuObjectiveEvidenceFinding[],
+  prose: ProseFinding,
+  recorded: MiotsuObjectiveEvidenceFinding | undefined
+): void {
+  const blocks = prose.severity === 'blocking' || prose.id !== null
+  const id = prose.id ?? 'unrecorded'
+  const summary =
+    recorded === undefined
+      ? `The review states ${id === 'unrecorded' ? 'a' : `${id}`} finding in prose, but the structured findings array does not record it.`
+      : `The review states ${id} is ${prose.status}, but the structured findings array records ${recorded.status}.`
+  const finding: MiotsuObjectiveEvidenceFinding = {
+    id,
+    severity: blocks ? 'blocking' : prose.severity,
+    status: blocks ? 'open' : prose.status,
+    summary
+  }
+  if (!merged.some((entry) => entry.id === finding.id && entry.status === finding.status)) {
+    merged.push(finding)
+  }
+}
+
+function parseProseFindingsWithoutStructuredBlocks(
+  body: string,
+  structured: MiotsuObjectiveEvidenceFinding[] | null
+): ProseFinding[] {
+  return parseProseFindings(
+    body.replace(FENCED_BLOCK, (block, content: string) =>
+      structuredFromBlock(content) === null ? block : ' '
+    ),
+    structured?.map((finding) => finding.id) ?? []
+  )
+}
+
+const SEVERITY_AT_START = /^(?:finding\s+)?(non[\s_-]?blocking|blocking)\b/i
+const SEVERITY = /\b(non[\s_-]?blocking|blocking)\b/i
+const STATUS = /\b(unresolved|open|resolved|closed|fixed)\b/i
+const CONVENTIONAL_FINDING_ID = /\b(?:F|B|REV|FINDING)[\s_-]?\d+\b/gi
+const NEGATED_MARKER =
+  /^(?:(?:findings?|blockers?|issues?|problems?)\s*[:—-]?\s*)?(?:none|nothing|zero|n\/a)\b|^(?:no|zero)\s+(?:open\s+)?(?:blocking\s+)?(?:findings?|blockers?|issues?|problems?)\b/i
+
+/** Real worker reports carry findings in prose; none of those markers may be dropped. */
+function parseProseFindings(body: string, knownIds: readonly string[]): ProseFinding[] {
+  const findings: ProseFinding[] = []
+  for (const rawLine of body.split('\n')) {
+    const line = normalizeFindingLine(rawLine)
+    if (line.length === 0) {
+      continue
+    }
+    const ids = namedFindingIds(line, knownIds)
+    if (ids.length === 0 && !SEVERITY_AT_START.test(line)) {
+      continue
+    }
+    const severityMatch = SEVERITY.exec(line)
+    const statusMatch = STATUS.exec(line)
+    if (ids.length === 0 && isNegatedMarker(line, severityMatch, statusMatch)) {
+      continue
+    }
+    const severity =
+      severityMatch !== null && severityMatch[1].toLowerCase().startsWith('non')
+        ? 'non_blocking'
+        : 'blocking'
+    const status = proseStatus(line, statusMatch)
+    const summary = line
+    if (ids.length === 0) {
+      findings.push({
+        id: null,
+        severity,
+        status,
+        explicitSeverity: severityMatch !== null,
+        summary
+      })
+      continue
+    }
+    for (const id of ids) {
+      findings.push({ id, severity, status, explicitSeverity: severityMatch !== null, summary })
     }
   }
-  return { findings, unparsedMarker }
+  return findings
+}
+
+function proseStatus(
+  line: string,
+  match: RegExpExecArray | null
+): MiotsuObjectiveEvidenceFinding['status'] {
+  if (match === null) {
+    return 'open'
+  }
+  const word = match[1].toLowerCase()
+  const before = line.slice(0, match.index)
+  const negated = /(?:\bnot|\bnever|\bun)\s*$/i.test(before)
+  if (word === 'open' || word === 'unresolved') {
+    return negated ? 'resolved' : 'open'
+  }
+  return negated ? 'open' : 'resolved'
+}
+
+function isNegatedMarker(
+  line: string,
+  severityMatch: RegExpExecArray | null,
+  statusMatch: RegExpExecArray | null
+): boolean {
+  if (severityMatch === null || statusMatch !== null) {
+    return false
+  }
+  return NEGATED_MARKER.test(line.slice(severityMatch.index + severityMatch[0].length).trim())
+}
+
+/** Known structured ids are authoritative; prose-only reports fall back to the F1/F-1 convention. */
+function namedFindingIds(line: string, knownIds: readonly string[]): string[] {
+  const ids = new Set<string>()
+  for (const id of knownIds) {
+    if (new RegExp(`\\b${escapeRegExp(id)}\\b`, 'i').test(line)) {
+      ids.add(id)
+    }
+  }
+  for (const match of line.matchAll(CONVENTIONAL_FINDING_ID)) {
+    ids.add(match[0])
+  }
+  return [...ids]
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function sameId(left: string, right: string): boolean {
+  return left.toLowerCase() === right.toLowerCase()
 }
 
 /** Strip list numbers, emphasis, code ticks, quotes and brackets so every common format matches. */

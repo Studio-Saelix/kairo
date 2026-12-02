@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type {
+  MiotsuObjectiveIssueBinding,
+  MiotsuObjectiveObservedReview,
   MiotsuObjectiveRecord,
   MiotsuObjectiveRunAssociation
 } from '../../../shared/miotsu/miotsu-objective-types'
@@ -109,6 +111,64 @@ function complete(
   }
 }
 
+async function reviewWithProse(body: string, messageId: string) {
+  const { context, association, objective: objectiveRecord } = await startedObjective()
+  const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+  const dispatch = context.db.createStartingWorkerDispatch({
+    taskId: binding.taskId,
+    taskRunId: association.runId,
+    creator: { kind: 'system' },
+    maxDepth: 10,
+    startOptions: { agent: 'codex' }
+  })
+  context.db.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
+  const review = reviewTask(context, association.runId, binding.taskId, binding.attempts)
+  completeReview(context, review.id, body, messageId)
+  const read = readIndependentObjectiveReview(context.db, {
+    runId: association.runId,
+    implementationTaskId: binding.taskId,
+    implementationHeadSha: SHA,
+    attempt: binding.attempts
+  })
+  return { context, association, objectiveRecord, binding, read }
+}
+
+function evaluateGate(
+  association: MiotsuObjectiveRunAssociation,
+  objectiveRecord: MiotsuObjectiveRecord,
+  binding: MiotsuObjectiveIssueBinding,
+  review: MiotsuObjectiveObservedReview
+) {
+  return evaluateMiotsuObjectiveIssueGate({
+    objective: objectiveRecord,
+    claim: {
+      claimId: association.claimId ?? 'claim',
+      objectiveId: objectiveRecord.objectiveId,
+      revision: objectiveRecord.revision,
+      graphVersion: objectiveRecord.document.graphVersion,
+      consumerId: 'kairo',
+      executionRef: association.executionRef,
+      branch: association.branch,
+      executionTarget: 'interactive',
+      state: 'started',
+      active: true,
+      claimedAt: '2026-12-02T08:00:00Z',
+      expiresAt: '2026-12-03T08:00:00Z',
+      version: 1
+    },
+    binding,
+    dependencies: new Map(),
+    snapshot: {
+      issuePresent: true,
+      issueIdentifier: 'MKT-101',
+      repositoryState: 'clean',
+      headSha: SHA,
+      evidence: observed(101, { review })
+    },
+    allowMissingMerge: true
+  })
+}
+
 describe('objective review finding formats', () => {
   it('does not drop a finding written in any common prose format and never trusts prose', async () => {
     const { context, association } = await startedObjective()
@@ -134,6 +194,8 @@ describe('objective review finding formats', () => {
       ['code', '`F1` blocking open: Not fixed', 'blocking'],
       ['parenthesized', 'F1 (blocking) — open: Not fixed', 'blocking'],
       ['bracketed bullet', '- [F1] blocking open: Not fixed', 'blocking'],
+      ['bracketed severity', '- [blocking] F1 Not fixed', 'blocking'],
+      ['fenced', '```\nF1 blocking open: Not fixed\n```', 'blocking'],
       ['separated', 'F1 — blocking, open: Not fixed', 'blocking'],
       ['non blocking', 'F1 non_blocking open: Needs a rename', 'non_blocking']
     ]
@@ -354,5 +416,137 @@ describe('objective review finding formats', () => {
     expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.gateState).toBe(
       'failed'
     )
+  })
+
+  it('blocks when an empty structured array hides a prose blocking finding', async () => {
+    const scenario = await reviewWithProse(
+      [
+        'Verdict: approve',
+        `Commit: ${SHA}`,
+        '**F1** blocking open: Not fixed',
+        '```json',
+        '{"findings":[]}',
+        '```'
+      ].join('\n'),
+      'msg_empty_structured_prose'
+    )
+    expect(scenario.read.ok).toBe(true)
+    if (!scenario.read.ok) {
+      return
+    }
+    expect(scenario.read.review.findingsRecorded).toBe(true)
+    expect(scenario.read.review.findings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'F1', severity: 'blocking', status: 'open' })
+      ])
+    )
+    const evaluation = evaluateGate(
+      scenario.association,
+      scenario.objectiveRecord,
+      scenario.binding,
+      scenario.read.review
+    )
+    expect(evaluation.ok).toBe(false)
+    if (!evaluation.ok) {
+      expect(evaluation.code).toBe('review_findings_open')
+      expect(evaluation.message).toContain('F1')
+    }
+  })
+
+  it('blocks when the structured array records only a non-blocking finding', async () => {
+    const scenario = await reviewWithProse(
+      [
+        'Verdict: approve',
+        `Commit: ${SHA}`,
+        '**F1** blocking open: Not fixed',
+        '```json',
+        '[{"id":"F2","severity":"non_blocking","status":"open","text":"Rename the helper"}]',
+        '```'
+      ].join('\n'),
+      'msg_non_blocking_structured_prose'
+    )
+    expect(scenario.read.ok).toBe(true)
+    if (!scenario.read.ok) {
+      return
+    }
+    expect(scenario.read.review.findingsRecorded).toBe(true)
+    expect(scenario.read.review.findings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'F1', severity: 'blocking', status: 'open' })
+      ])
+    )
+    const evaluation = evaluateGate(
+      scenario.association,
+      scenario.objectiveRecord,
+      scenario.binding,
+      scenario.read.review
+    )
+    expect(evaluation.ok).toBe(false)
+    if (!evaluation.ok) {
+      expect(evaluation.code).toBe('review_findings_open')
+      expect(evaluation.message).toContain('F1')
+    }
+  })
+
+  it('detects a numbered or dash blocking line even without a status word', async () => {
+    const forms = [
+      ['numbered', '1. Blocking: Not fixed'],
+      ['dash', '- Blocking — Not fixed']
+    ] as const
+    for (const [label, line] of forms) {
+      const scenario = await reviewWithProse(
+        `Verdict: approve\nCommit: ${SHA}\n${line}`,
+        `msg_bare_marker_${label}`
+      )
+      expect(scenario.read.ok, label).toBe(true)
+      if (!scenario.read.ok) {
+        continue
+      }
+      expect(scenario.read.review.findingsRecorded, label).toBe(false)
+      expect(scenario.read.review.findings, label).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'unrecorded', severity: 'blocking', status: 'open' })
+        ])
+      )
+      const evaluation = evaluateGate(
+        scenario.association,
+        scenario.objectiveRecord,
+        scenario.binding,
+        scenario.read.review
+      )
+      expect(evaluation.ok, label).toBe(false)
+      if (!evaluation.ok) {
+        expect(evaluation.code, label).toBe('review_findings_open')
+      }
+    }
+  })
+
+  it('passes when the structured array covers the prose finding as closed', async () => {
+    const scenario = await reviewWithProse(
+      [
+        'Verdict: approved-with-findings-resolved',
+        `Commit: ${SHA}`,
+        '**F1** blocking closed: Fixed in abc1234',
+        '```json',
+        '[{"id":"F1","severity":"blocking","status":"resolved","text":"Fixed"}]',
+        '```'
+      ].join('\n'),
+      'msg_covered_prose'
+    )
+    expect(scenario.read.ok).toBe(true)
+    if (!scenario.read.ok) {
+      return
+    }
+    expect(scenario.read.review.findingsRecorded).toBe(true)
+    expect(scenario.read.review.findings).toEqual([
+      expect.objectContaining({ id: 'F1', status: 'resolved' })
+    ])
+    const evaluation = evaluateGate(
+      scenario.association,
+      scenario.objectiveRecord,
+      scenario.binding,
+      scenario.read.review
+    )
+    expect(evaluation.ok).toBe(true)
   })
 })
