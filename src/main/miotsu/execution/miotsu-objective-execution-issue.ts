@@ -13,6 +13,7 @@ import {
   pauseMiotsuObjectiveExecution
 } from './miotsu-objective-execution-binding'
 import { unobservedObjectiveGateSnapshot } from './miotsu-objective-execution-dispatch'
+import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
 import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failure'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { mergeObjectiveIssue } from './miotsu-objective-merge'
@@ -30,7 +31,8 @@ export async function runObjectiveIssueGate(
   association: MiotsuObjectiveRunAssociation,
   objective: MiotsuObjectiveRecord,
   claim: MiotsuObjectiveClaim,
-  binding: MiotsuObjectiveIssueBinding
+  binding: MiotsuObjectiveIssueBinding,
+  mergeRetries = 0
 ): Promise<MiotsuObjectiveIssueOutcome> {
   const { db, ports } = environment
   const key = objectiveBindingKey(association)
@@ -38,13 +40,12 @@ export async function runObjectiveIssueGate(
     pauseMiotsuObjectiveExecution(db, association, reason, actionKey)
   }
   const observed = await observe(ports, association, objective, binding)
-  if (observed === null) {
-    await ports.reportStatus?.({
-      association,
-      objective,
-      state: 'blocked',
-      message: `Evidence observation failed for issue ${binding.issueId}; it will be retried.`
-    })
+  // A cancel, pause or superseded revision during the awaited probe fences the merge.
+  const afterProbe = readObjectiveExecutionFence(db, association)
+  if (afterProbe !== 'live') {
+    return 'paused'
+  }
+  if (db.getMiotsuObjectiveIssueBinding(key, binding.issueId)?.gateState !== 'pending') {
     return 'pending'
   }
   const recorded = db.getMiotsuObjectiveIssueEvidence(key, binding.issueId)
@@ -104,6 +105,10 @@ export async function runObjectiveIssueGate(
     return 'paused'
   }
   if (mergeAuthorized && evidence !== undefined && evidence.merge === undefined) {
+    // Re-read authority immediately before the irreversible side effect.
+    if (readObjectiveExecutionFence(db, association) !== 'live') {
+      return 'paused'
+    }
     const merged = await mergeObjectiveIssue(
       ports,
       association,
@@ -112,6 +117,16 @@ export async function runObjectiveIssueGate(
       preflight.result
     )
     if (!merged.ok) {
+      if (merged.code === 'head_moved' && mergeRetries < 1) {
+        // The observed head is stale: observe and evaluate again, never merge the stale head.
+        await ports.reportStatus?.({
+          association,
+          objective,
+          state: 'blocked',
+          message: `Issue ${binding.issueId} moved after review; re-observing before any merge.`
+        })
+        return runObjectiveIssueGate(environment, association, objective, claim, binding, 1)
+      }
       const conflict = /conflict/i.test(merged.message)
       return failObjectiveIssueGate(
         environment,
@@ -125,8 +140,7 @@ export async function runObjectiveIssueGate(
       )
     }
     // A pause or cancel after the merge await fences the rest of this side effect.
-    const freshControl = db.getMiotsuObjectiveExecutionControl(key)
-    if (freshControl?.cancelled === true || freshControl?.paused === true) {
+    if (readObjectiveExecutionFence(db, association) !== 'live') {
       return 'paused'
     }
     if (db.getMiotsuObjectiveIssueBinding(key, binding.issueId)?.gateState !== 'pending') {
@@ -214,8 +228,8 @@ export async function runObjectiveIssueGate(
     })
     return 'pending'
   }
-  const postSubmit = db.getMiotsuObjectiveExecutionControl(key)
-  if (postSubmit?.cancelled === true || postSubmit?.paused === true) {
+  const postSubmit = readObjectiveExecutionFence(db, association)
+  if (postSubmit !== 'live') {
     return 'paused'
   }
   db.db.exec('BEGIN IMMEDIATE')
@@ -240,14 +254,23 @@ async function observe(
   association: MiotsuObjectiveRunAssociation,
   objective: MiotsuObjectiveRecord,
   binding: MiotsuObjectiveIssueBinding
-): Promise<MiotsuObjectiveIssueGateSnapshot | null> {
+): Promise<MiotsuObjectiveIssueGateSnapshot> {
   if (ports.probe === undefined) {
-    return unobservedObjectiveGateSnapshot(binding)
+    return unobservedObjectiveGateSnapshot(
+      binding,
+      `probe unavailable: no independent evidence source observed issue ${binding.issueId}.`
+    )
   }
   try {
     return await ports.probe({ association, objective, binding, taskResult: null })
-  } catch {
-    return null
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error)
+    return {
+      issuePresent: true,
+      issueIdentifier: String(binding.issueId),
+      repositoryState: 'unavailable',
+      observationError: `probe failed: the repository observation for issue ${binding.issueId} could not be read (${detail}).`
+    }
   }
 }
 

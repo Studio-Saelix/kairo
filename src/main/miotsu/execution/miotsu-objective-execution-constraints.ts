@@ -83,6 +83,7 @@ export function checkMiotsuObjectiveExecutable(
         dependsOn: issue.dependsOn,
         gateState: 'pending',
         paused: false,
+        dispatchId: null,
         attempts: 0,
         lastError: null,
         createdAt: '',

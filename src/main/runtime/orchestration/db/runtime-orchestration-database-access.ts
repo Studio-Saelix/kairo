@@ -75,7 +75,8 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       getWorkerTerminalAutoReleaseScheduler(this).rearm()
       this.continueRestoredWorkerMail(this._orchestrationDb)
       // Recover persisted Miotsu objective owners: their renewal timer must rearm after a restart.
-      startMiotsuObjectiveStatusScheduler(this._orchestrationDb)
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this base is mixed into the runtime instance.
+      startMiotsuObjectiveStatusScheduler(this._orchestrationDb, undefined, this as never)
       // No terminal prompt's hold survives a restart; its card must not stay answerable.
       closeOrphanedTerminalApprovals(this._orchestrationDb)
     }
@@ -133,7 +134,8 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     this.ensureOrchestrationFederationRelay()
     this.scheduleRestoredMessageRepoints()
     this.bindWorkerTerminalAutoRelease(db)
-    startMiotsuObjectiveStatusScheduler(db)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this base is mixed into the runtime instance.
+    startMiotsuObjectiveStatusScheduler(db, undefined, this as never)
   }
 
   /** Whether anyone can still read this mailbox: a waiter, an open terminal or a reachable chat. */

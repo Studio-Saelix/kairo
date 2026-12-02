@@ -28,7 +28,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     params: MiotsuObjectiveList,
     handler: async (params, ctx) => {
       const p = params ?? {}
-      return getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).list({
+      return getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).list({
         ...(p.status === undefined ? {} : { status: p.status }),
         ...(p.updatedSince === undefined ? {} : { updatedSince: p.updatedSince }),
         ...(p.includeClosed === undefined ? {} : { includeClosed: p.includeClosed }),
@@ -45,7 +45,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveRead,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).read({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).read({
         objective: params.objective,
         ...selectionOf(params)
       })
@@ -56,7 +56,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     params: MiotsuObjectiveClaim,
     handler: async (params, ctx) => {
       const db = ctx.runtime.getOrchestrationDb()
-      const result = await getMiotsuObjectiveService(db).claim({
+      const result = await getMiotsuObjectiveService(db, ctx.runtime).claim({
         objective: params.objective,
         branch: params.branch,
         ...(params.repository === undefined ? {} : { repository: params.repository }),
@@ -66,7 +66,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
         ...selectionOf(params)
       })
       if (result.ok) {
-        startMiotsuObjectiveStatusScheduler(db)
+        startMiotsuObjectiveStatusScheduler(db, undefined, ctx.runtime)
       }
       return result
     }
@@ -77,13 +77,13 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     params: MiotsuObjectiveStart,
     handler: async (params, ctx) => {
       const db = ctx.runtime.getOrchestrationDb()
-      const result = await getMiotsuObjectiveService(db).start({
+      const result = await getMiotsuObjectiveService(db, ctx.runtime).start({
         objective: params.objective,
         ...(params.runId === undefined ? {} : { runId: params.runId }),
         ...selectionOf(params)
       })
       if (result.ok) {
-        startMiotsuObjectiveStatusScheduler(db)
+        startMiotsuObjectiveStatusScheduler(db, undefined, ctx.runtime)
       }
       return result
     }
@@ -93,7 +93,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveStatus,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).status({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).status({
         objective: params.objective,
         runId: params.runId,
         state: params.state,
@@ -106,7 +106,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveComplete,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).complete({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).complete({
         objective: params.objective,
         runId: params.runId,
         ...(params.receiptIds === undefined ? {} : { receiptIds: params.receiptIds }),
@@ -118,7 +118,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveEvidence,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).evidence({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).evidence({
         objective: params.objective,
         runId: params.runId,
         issueId: params.issueId,
@@ -131,7 +131,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectivePause,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).pauseExecution({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).pauseExecution({
         objective: params.objective,
         runId: params.runId,
         reason: params.reason,
@@ -143,7 +143,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveResume,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).resumeExecution({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).resumeExecution({
         objective: params.objective,
         runId: params.runId,
         ...(params.actionKey === undefined ? {} : { actionKey: params.actionKey })
@@ -154,7 +154,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveRetryTask,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).retryExecutionTask({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).retryExecutionTask({
         objective: params.objective,
         runId: params.runId,
         issueId: params.issueId,
@@ -166,7 +166,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveCancelClaim,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).cancelExecution({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).cancelExecution({
         objective: params.objective,
         runId: params.runId,
         reason: params.reason,
@@ -179,7 +179,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveRelease,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).release({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).release({
         objective: params.objective,
         runId: params.runId,
         reason: params.reason,
@@ -191,7 +191,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveFail,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).fail({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).fail({
         objective: params.objective,
         runId: params.runId,
         reason: params.reason,
@@ -203,7 +203,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     permission: 'workspace',
     params: MiotsuObjectiveSync,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).sync({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).sync({
         objective: params.objective,
         ...(params.runId === undefined ? {} : { runId: params.runId }),
         ...selectionOf(params)

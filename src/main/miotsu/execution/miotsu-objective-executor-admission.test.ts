@@ -108,7 +108,7 @@ describe('Miotsu objective dispatch admission', () => {
     expect(task.status).toBe('ready')
     expect(
       context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.pauseReason
-    ).toContain('No launch adapter')
+    ).toContain('dispatch unavailable')
   })
 
   it('holds distinct dispatch slots for two eligible siblings', async () => {
@@ -124,7 +124,8 @@ describe('Miotsu objective dispatch admission', () => {
         {
           dispatch: async (task) => {
             dispatched.push(task.taskId)
-            createRootDispatch(context.db, task.taskId, `agent-${task.issueId}`)
+            const dispatch = createRootDispatch(context.db, task.taskId, `agent-${task.issueId}`)
+            return { ok: true as const, dispatchId: dispatch.id }
           }
         },
         context.db

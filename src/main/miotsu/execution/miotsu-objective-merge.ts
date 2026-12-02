@@ -16,13 +16,14 @@ export async function mergeObjectiveIssue(
   result: MiotsuObjectiveRunResult
 ): Promise<
   | { ok: true; mergeSha: string; targetBranch?: string; mergedAt?: string }
-  | { ok: false; message: string }
+  | { ok: false; message: string; code?: 'head_moved' | 'merge_failed' | 'unsupported_capability' }
 > {
   const merge = ports.merge
   if (merge === undefined) {
     return {
       ok: false,
-      message: 'No merge executor can satisfy the objective merge authorization.'
+      message: 'merge unavailable: no executor can satisfy the objective merge authorization.',
+      code: 'unsupported_capability'
     }
   }
   const implementationSha = result.implementationSha

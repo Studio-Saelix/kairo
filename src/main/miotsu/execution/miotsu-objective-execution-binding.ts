@@ -9,6 +9,7 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { assertObjectiveTaskAdmissible } from '../../runtime/orchestration/db/miotsu-objectives/miotsu-objective-task-admission'
 import { withWriteTransaction } from './miotsu-objective-execution-write'
+import { dispatchIsInFlight } from './miotsu-objective-dispatch-state'
 import { miotsuObjectiveScopeDigest, planMiotsuObjectiveTasks } from './miotsu-objective-task-graph'
 
 export type MiotsuObjectiveKey = Readonly<{
@@ -267,6 +268,10 @@ export function retryMiotsuObjectiveExecutionTask(
     }
     const task = db.getTask(binding.taskId)
     if (task === undefined || (task.status !== 'failed' && task.status !== 'blocked')) {
+      return control
+    }
+    if (binding.dispatchId !== null && dispatchIsInFlight(db, binding.dispatchId)) {
+      // A retry never runs beside a live Dispatch on the same Task.
       return control
     }
     assertObjectiveTaskAdmissible(db, task.id, 'retry')

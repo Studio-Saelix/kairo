@@ -1,0 +1,164 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createOrchestrationRpcHarness } from '../../runtime/rpc/methods/orchestration/rpc-test-harness'
+import { createObjectiveTestContext } from './miotsu-objective-test-fixture'
+import { createMiotsuObjectiveExecutionPorts } from './miotsu-objective-production-adapters'
+import {
+  bindingKey,
+  bindings,
+  BRANCH,
+  OBJECTIVE_ID,
+  objective
+} from './miotsu-objective-executor-test-data'
+import type { MiotsuObjectiveTaskDispatch } from '../../../shared/miotsu/miotsu-objective-types'
+
+const harness = createOrchestrationRpcHarness()
+let cleanup: (() => Promise<void>) | null = null
+
+afterEach(async () => {
+  harness.cleanup()
+  await cleanup?.()
+  cleanup = null
+  vi.restoreAllMocks()
+})
+
+describe('Miotsu objective worker-start adapter', () => {
+  it('launches a Task through the real worker-start placement and records its Dispatch', async () => {
+    const { runtime } = harness.setup(false)
+    const context = await createObjectiveTestContext({ objective: objective() })
+    cleanup = context.cleanup
+    runtime.setOrchestrationDb(context.db)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture supplies the store fields readiness reads.
+    ;(runtime as unknown as { store: unknown }).store = {
+      getSettings: () => ({
+        disabledTuiAgents: [],
+        agentCmdOverrides: {},
+        defaultTuiAgent: 'codex'
+      }),
+      getRepos: () => [],
+      getAllWorktreeMeta: () => ({})
+    }
+    const claimed = await context.service.claim({ objective: OBJECTIVE_ID, branch: BRANCH })
+    expect(claimed.ok).toBe(true)
+    if (!claimed.ok) {
+      return
+    }
+    const started = await context.service.start({
+      objective: OBJECTIVE_ID,
+      runId: claimed.association.runId
+    })
+    expect(started.ok).toBe(true)
+    if (!started.ok) {
+      return
+    }
+    const binding = bindings(context, started.association.runId).find(
+      (entry) => entry.issueId === 101
+    )!
+    vi.spyOn(runtime, 'listWorkspaceReferences').mockResolvedValue(
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the adapter reads only the worktree placement fields.
+      {
+        worktree: {
+          id: 'repo::objective',
+          path: '/tmp/objective',
+          branch: BRANCH,
+          repo: 'acme/miotsu'
+        },
+        references: []
+      } as never
+    )
+    vi.spyOn(runtime, 'getClientSettings').mockReturnValue(
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the adapter reads only the default agent.
+      { defaultTuiAgent: 'codex' } as never
+    )
+    const paneKey = 'tab_objective:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    vi.spyOn(runtime, 'showManagedTerminalWorkspace').mockResolvedValue(
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: placement reads only workspace identifiers.
+      { id: 'repo::objective', repoId: 'repo' } as never
+    )
+    vi.spyOn(runtime, 'createTerminal').mockResolvedValue(
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: placement reads only the terminal handle and workspace.
+      {
+        handle: 'term_objective',
+        worktreeId: 'repo::objective',
+        title: 'objective worker'
+      } as never
+    )
+    vi.spyOn(runtime, 'getTerminalPaneKey').mockReturnValue(paneKey)
+    vi.spyOn(runtime, 'getTerminalProcessIncarnation').mockReturnValue('pty_objective:1')
+    vi.spyOn(runtime, 'getOrchestrationDispatchAuthority').mockReturnValue(
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: worker start reads only authority fields.
+      {
+        terminalHandle: 'term_objective',
+        paneKey,
+        processIncarnation: 'pty_objective:1',
+        hostScope: { kind: 'local', hostId: 'local' }
+      } as never
+    )
+    vi.spyOn(runtime, 'resolveOrchestrationAgentLauncher').mockImplementation((selector) =>
+      selector === 'codex' ? 'codex' : undefined
+    )
+    vi.spyOn(runtime, 'validateOrchestrationAgentLauncher').mockImplementation(() => undefined)
+    vi.spyOn(runtime, 'waitForTerminal').mockResolvedValue({
+      handle: 'term_objective',
+      condition: 'tui-idle',
+      satisfied: true,
+      status: 'running',
+      exitCode: null
+    })
+    vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
+      cliCommand: 'orca',
+      runsOnNativeWindows: false
+    })
+    vi.spyOn(runtime, 'sendTerminalAgentPrompt').mockResolvedValue({
+      handle: 'term_objective',
+      accepted: true,
+      bytesWritten: 1
+    })
+    vi.spyOn(runtime, 'isTerminalRunningAgent').mockResolvedValue(true)
+    vi.spyOn(runtime, 'getExactWorkerProviderSession').mockReturnValue(null)
+    vi.spyOn(runtime, 'readTerminal').mockResolvedValue({
+      handle: 'term_objective',
+      status: 'running',
+      tail: [],
+      truncated: false,
+      nextCursor: '0'
+    })
+    vi.spyOn(runtime, 'waitForFreshWorkerComposer').mockResolvedValue({
+      handle: 'term_objective',
+      condition: 'tui-idle',
+      satisfied: true,
+      status: 'running',
+      exitCode: null
+    })
+    const dispatch: MiotsuObjectiveTaskDispatch = {
+      runId: started.association.runId,
+      taskId: binding.taskId,
+      issueId: 101,
+      issueKind: 'code',
+      repository: 'acme/miotsu',
+      baseBranch: 'main',
+      branch: BRANCH,
+      allowedPaths: ['src/**'],
+      maxFilesChanged: 200,
+      timeoutSeconds: 3600,
+      workerClass: 'agent',
+      modelClass: 'standard',
+      maxConcurrentWorkers: 2
+    }
+    const ports = createMiotsuObjectiveExecutionPorts(runtime, context.db)
+    const launched = await ports.dispatch!(dispatch)
+    if (!launched.ok) {
+      const dispatchRow = context.db.getDispatchContext(binding.taskId)
+      expect(dispatchRow).toBeDefined()
+    }
+    expect(launched.ok).toBe(true)
+    if (!launched.ok) {
+      return
+    }
+    expect(context.db.getDispatchContextById(launched.dispatchId)?.task_id).toBe(binding.taskId)
+    expect(context.db.getTask(binding.taskId)?.status).toBe('dispatched')
+    expect(
+      context.db.getMiotsuObjectiveIssueBinding(bindingKey(started.association), 101)
+    ).toBeTruthy()
+    await context.db.abandonWorkerDispatch(launched.dispatchId, 'test-runtime')
+  })
+})

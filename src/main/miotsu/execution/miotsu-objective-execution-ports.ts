@@ -22,6 +22,23 @@ export type MiotsuObjectiveMergeRequest = Readonly<{
   requiredChecks: readonly string[]
 }>
 
+export type MiotsuObjectiveDispatchResult =
+  | { ok: true; dispatchId: string }
+  | {
+      ok: false
+      message: string
+      code?: 'unsupported_capability' | 'not_admitted' | 'launch_failed'
+    }
+
+export type MiotsuObjectiveMergeResult =
+  | { ok: true; mergeSha: string; targetBranch?: string; mergedAt?: string }
+  | {
+      ok: false
+      message: string
+      /** The PR head moved after the head the caller had observed; re-probe instead of merging. */
+      code?: 'head_moved' | 'merge_failed' | 'unsupported_capability'
+    }
+
 export type MiotsuObjectiveExecutionPorts = Readonly<{
   capabilities?: MiotsuObjectiveExecutionCapabilities
   /** Observes the repository and issue for one completed Task; never trusts the worker's words. */
@@ -31,7 +48,7 @@ export type MiotsuObjectiveExecutionPorts = Readonly<{
     binding: MiotsuObjectiveIssueBinding
     taskResult: string | null
   }) => Promise<MiotsuObjectiveIssueGateSnapshot>
-  dispatch?: (task: MiotsuObjectiveTaskDispatch) => Promise<void>
+  dispatch?: (task: MiotsuObjectiveTaskDispatch) => Promise<MiotsuObjectiveDispatchResult>
   reportEvidence?: (input: {
     association: MiotsuObjectiveRunAssociation
     objective: MiotsuObjectiveRecord
@@ -55,10 +72,5 @@ export type MiotsuObjectiveExecutionPorts = Readonly<{
     objective: MiotsuObjectiveRecord
     message: string
   }) => Promise<unknown>
-  merge?: (
-    request: MiotsuObjectiveMergeRequest
-  ) => Promise<
-    | { ok: true; mergeSha: string; targetBranch?: string; mergedAt?: string }
-    | { ok: false; message: string }
-  >
+  merge?: (request: MiotsuObjectiveMergeRequest) => Promise<MiotsuObjectiveMergeResult>
 }>

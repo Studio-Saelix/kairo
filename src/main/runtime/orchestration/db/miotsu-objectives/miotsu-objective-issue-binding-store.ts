@@ -41,6 +41,7 @@ type BindingRow = {
   depends_on: string
   gate_state: string
   paused: number
+  dispatch_id: string | null
   attempts: number
   last_error: string | null
   created_at: string
@@ -162,6 +163,35 @@ export function setMiotsuObjectiveIssueGate(
   return this.getMiotsuObjectiveIssueBinding(key, issueId)
 }
 
+/** Records the Dispatch that actually launched this Task, so a restart resumes it. */
+export function setMiotsuObjectiveIssueDispatch(
+  this: OrchestrationDb,
+  key: ObjectiveKey,
+  issueId: number,
+  dispatchId: string | null,
+  error?: string
+): MiotsuObjectiveIssueBinding | null {
+  this.db
+    .prepare(
+      `UPDATE miotsu_objective_issue_bindings
+       SET dispatch_id = ?, last_error = ?, updated_at = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
+    )
+    .run(
+      dispatchId,
+      error ?? null,
+      new Date().toISOString(),
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision,
+      issueId
+    )
+  return this.getMiotsuObjectiveIssueBinding(key, issueId)
+}
+
 /** Pauses one issue's work without pausing independent branches. */
 export function setMiotsuObjectiveIssuePaused(
   this: OrchestrationDb,
@@ -199,7 +229,8 @@ export function incrementMiotsuObjectiveIssueAttempt(
   this.db
     .prepare(
       `UPDATE miotsu_objective_issue_bindings
-       SET attempts = attempts + 1, gate_state = 'pending', last_error = NULL, updated_at = ?
+       SET attempts = attempts + 1, gate_state = 'pending', dispatch_id = NULL,
+           last_error = NULL, updated_at = ?
        WHERE installation_id = ? AND api_origin = ? AND account = ?
          AND objective_id = ? AND revision = ? AND issue_id = ?`
     )
@@ -234,6 +265,7 @@ function exposeBinding(row: BindingRow): MiotsuObjectiveIssueBinding {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the schema constrains the value to the gate states.
     gateState: row.gate_state as MiotsuObjectiveExecutionGateState,
     paused: row.paused !== 0,
+    dispatchId: row.dispatch_id,
     attempts: row.attempts,
     lastError: row.last_error,
     createdAt: row.created_at,
@@ -265,6 +297,7 @@ export type MiotsuObjectiveIssueBindingStoreMethods = {
   getMiotsuObjectiveIssueBindingByTask: typeof getMiotsuObjectiveIssueBindingByTask
   listMiotsuObjectiveIssueBindings: typeof listMiotsuObjectiveIssueBindings
   setMiotsuObjectiveIssueGate: typeof setMiotsuObjectiveIssueGate
+  setMiotsuObjectiveIssueDispatch: typeof setMiotsuObjectiveIssueDispatch
   setMiotsuObjectiveIssuePaused: typeof setMiotsuObjectiveIssuePaused
   incrementMiotsuObjectiveIssueAttempt: typeof incrementMiotsuObjectiveIssueAttempt
 }
@@ -276,6 +309,7 @@ export function attachMiotsuObjectiveIssueBindingStore(ctor: { prototype: object
     getMiotsuObjectiveIssueBindingByTask,
     listMiotsuObjectiveIssueBindings,
     setMiotsuObjectiveIssueGate,
+    setMiotsuObjectiveIssueDispatch,
     setMiotsuObjectiveIssuePaused,
     incrementMiotsuObjectiveIssueAttempt
   })

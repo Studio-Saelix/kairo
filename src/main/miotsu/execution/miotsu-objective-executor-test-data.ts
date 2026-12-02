@@ -191,7 +191,8 @@ export function ports(
       ? {}
       : {
           dispatch: async (task: { taskId: string; issueId: number }) => {
-            createRootDispatch(db, task.taskId, `agent-${task.issueId}`)
+            const dispatch = createRootDispatch(db, task.taskId, `agent-${task.issueId}`)
+            return { ok: true as const, dispatchId: dispatch.id }
           }
         }),
     probe: async ({ binding }) => ({

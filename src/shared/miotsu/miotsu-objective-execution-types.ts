@@ -133,6 +133,8 @@ export type MiotsuObjectiveIssueBinding = Readonly<{
   gateState: MiotsuObjectiveExecutionGateState
   /** Work that cannot proceed without an external authorization decision; dependents stay blocked. */
   paused: boolean
+  /** The orchestration Dispatch that started this Task; a restart resumes it instead of starting again. */
+  dispatchId: string | null
   attempts: number
   lastError: string | null
   createdAt: string

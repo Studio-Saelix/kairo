@@ -96,7 +96,8 @@ describe('Miotsu objective binding and constrained execution', () => {
   it('hands ready tasks to the dispatcher with the objective constraints', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     const dispatch = vi.fn(async (task: { taskId: string; issueId: number }) => {
-      createRootDispatch(context.db, task.taskId, `agent-${task.issueId}`)
+      const created = createRootDispatch(context.db, task.taskId, `agent-${task.issueId}`)
+      return { ok: true as const, dispatchId: created.id }
     })
     const executor = new MiotsuObjectiveExecutor(context.db, ports({ dispatch }))
     const advanced = await executor.advance(association, objectiveRecord)

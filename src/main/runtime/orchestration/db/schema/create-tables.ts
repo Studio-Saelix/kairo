@@ -60,6 +60,9 @@ export function createTables(this: OrchestrationDb): void {
       'ALTER TABLE miotsu_objective_issue_bindings ADD COLUMN paused INTEGER NOT NULL DEFAULT 0'
     )
   }
+  if (!this.hasColumn('miotsu_objective_issue_bindings', 'dispatch_id')) {
+    this.db.exec('ALTER TABLE miotsu_objective_issue_bindings ADD COLUMN dispatch_id TEXT')
+  }
   // Unreleased builds saved each send's fence as NOT NULL; nothing reads it, and new rows carry none.
   if (this.hasColumn('structured_mail_sends', 'fence')) {
     this.db.exec('ALTER TABLE structured_mail_sends DROP COLUMN fence')

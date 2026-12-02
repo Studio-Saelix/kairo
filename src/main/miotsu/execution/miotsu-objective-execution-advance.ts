@@ -113,6 +113,9 @@ export async function advanceMiotsuObjectiveExecution(
       pauseMiotsuObjectiveExecution(db, association, reason, actionKey)
     }
   )
+  if (!dispatches.ok && dispatches.cancelled) {
+    return cancelledAdvance(passed, failed, pausedIssues)
+  }
   const outcome: MiotsuObjectiveExecutionOutcome =
     failed.length > 0 || pausedIssues.length > 0 || receiptPending ? 'blocked' : 'running'
   return {
