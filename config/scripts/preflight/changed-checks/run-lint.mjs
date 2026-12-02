@@ -17,7 +17,6 @@ export const LINT_STEPS = [
   'check:code-quality:changed',
   'check:test-file-runners',
   'verify:localization-catalogs',
-  'verify:product-name',
   'verify:localization-coverage',
   'verify:startup-worktree-localization-coverage',
   'verify:mobile-localization',

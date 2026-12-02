@@ -36,15 +36,27 @@ import sys
 
 GIT = ["git"]
 
+# Never let a caller or a repository config run an external diff or textconv on
+# caller-supplied input: these reads must be pure Git.
+GIT_ENV = dict(os.environ)
+GIT_ENV.pop("GIT_EXTERNAL_DIFF", None)
+GIT_ENV["GIT_PAGER"] = "cat"
+
 
 def git(*args, check=True):
     p = subprocess.run(GIT + list(args), stdout=subprocess.PIPE,
-                       stderr=subprocess.PIPE)
+                       stderr=subprocess.PIPE, env=GIT_ENV)
     if check and p.returncode != 0:
         raise SystemExit(
             "git %s failed: %s" % (" ".join(args),
                                    p.stderr.decode("utf-8", "replace")[:400]))
     return p.stdout.decode("utf-8", "replace")
+
+
+def resolve_revision(rev):
+    """A caller-supplied revision as an immutable commit id."""
+    return git("rev-parse", "--verify", "--end-of-options",
+               "%s^{commit}" % rev).strip()
 
 
 def blob(rev, path):
@@ -57,14 +69,16 @@ def blob(rev, path):
 
 
 def changed_paths(a, b):
-    out = git("diff", "--no-renames", "--name-only", "-z", a, b)
+    out = git("diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+              "--name-only", "-z", a, b)
     return [p for p in out.split("\0") if p]
 
 
 def numstat(a, b):
     """path -> (added, deleted) for a..b."""
     res = {}
-    for line in git("diff", "--no-renames", "--numstat", a, b).splitlines():
+    for line in git("diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+                    "--numstat", a, b).splitlines():
         parts = line.split("\t")
         if len(parts) != 3:
             continue
@@ -141,6 +155,11 @@ def main():
     GIT = ["git", "-C", args.repo]
     os.makedirs(args.out, exist_ok=True)
 
+    # Resolve every caller-supplied revision to a commit id up front, so a
+    # value such as --output=/tmp/x can never be parsed by Git as an option.
+    for name in ("base", "upstream", "fork", "merge", "current"):
+        setattr(args, name, resolve_revision(getattr(args, name)))
+
     # ---------------------------------------------------------------- 1
     up_changed = changed_paths(args.base, args.upstream)
     up_stat = numstat(args.base, args.upstream)
@@ -189,7 +208,8 @@ def main():
             fh.write("\t".join(r) + "\n")
 
     # ---------------------------------------------------------------- 2
-    remerge = git("show", "--remerge-diff", args.merge, "--format=")
+    remerge = git("show", "--no-ext-diff", "--no-textconv", "--remerge-diff",
+                  args.merge, "--format=")
     files = parse_remerge(remerge)
     # line provenance needs the raw file contents
     cache = {}
@@ -248,10 +268,12 @@ def main():
     # ---------------------------------------------------------------- 4
     # Upstream additions that are absent from the merged file. Blocks of
     # consecutive added lines are matched as contiguous runs, so brace-only
-    # "matches" cannot fake presence. A file that was renamed or split will
-    # look bad here; sections 6 and 7 resolve those.
+    # "matches" cannot fake presence. A single added line is its own block, so
+    # a one-line guard dropped from a mixed merge still gets a content-loss row.
+    # A file that was renamed or split will look bad here; sections 6 and 7
+    # resolve those.
     def added_blocks(a, b, path):
-        patch = git("diff", "-U0", a, b, "--", path)
+        patch = git("diff", "--no-ext-diff", "--no-textconv", "-U0", a, b, "--", path)
         blocks, cur = [], []
         for line in patch.splitlines():
             if line.startswith("+++") or line.startswith("---"):
@@ -259,10 +281,10 @@ def main():
             if line.startswith("+"):
                 cur.append(line[1:].rstrip())
             else:
-                if len(cur) >= 2:
+                if cur:
                     blocks.append(cur)
                 cur = []
-        if len(cur) >= 2:
+        if cur:
             blocks.append(cur)
         return blocks
 
@@ -286,7 +308,7 @@ def main():
         fh.write("path\tup_added\tblocks\tblocks_missing\tmissing_sample\n")
         for p in sorted(up_changed):
             a, _ = up_stat.get(p, ("0", "0"))
-            if a in ("0", "-") or int(a) < 3:
+            if a in ("0", "-"):
                 continue
             m = blob(args.merge, p)
             if m is None:
@@ -322,7 +344,7 @@ def main():
     def doc_blocks(a, b, path):
         """Doc hunks are often one line, so docs keep every added line."""
         if path.endswith(".md"):
-            patch = git("diff", "-U0", a, b, "--", path)
+            patch = git("diff", "--no-ext-diff", "--no-textconv", "-U0", a, b, "--", path)
             return [[line[1:].rstrip()] for line in patch.splitlines()
                     if line.startswith("+") and not line.startswith("+++")]
         return added_blocks(a, b, path)

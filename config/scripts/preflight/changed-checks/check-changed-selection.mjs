@@ -144,6 +144,8 @@ export const VERIFY_CHECKS = [
       'src/renderer/',
       'src/shared/',
       LOCALES,
+      'config/product-name-baseline.txt',
+      'config/scripts/localization/catalog-validation/check-product-name.mjs',
       'config/scripts/verify-localization-catalog',
       'config/scripts/localization/catalog-validation/verify-localization-catalog'
     ]

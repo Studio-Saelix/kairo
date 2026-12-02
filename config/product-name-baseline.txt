@@ -1,4 +1,5 @@
-# English catalog values that still say Orca outside ALLOWED_REFERENCE_KEYS.
+# English catalog values that still say Orca outside ALLOWED_REFERENCE_VALUES.
+# Scope: desktop/runtime/mobile English catalogs, exact case-sensitive "Orca".
 # This is a RATCHET: the list may only SHRINK. Fix the copy, then prune with:
 #   pnpm verify:product-name -- --prune
 # <catalog>	<key>	sha256(value)

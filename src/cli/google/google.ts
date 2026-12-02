@@ -240,7 +240,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
           ? `Removed ${removed} from this computer. It is still allowed at Google; add --revoke to cancel it there too.`
           : revoked
             ? `Removed ${removed} from this computer and revoked it at Google.`
-            : `Removed ${removed} from this computer, but Google didn't confirm the revoke. Remove Kairo at https://myaccount.google.com/permissions.`,
+            : `Removed ${removed} from this computer, but Google didn't confirm the revoke. Remove the configured Google app at https://myaccount.google.com/permissions.`,
         ...(defaultAccount ? [`Default account: ${defaultAccount}.`] : [])
       ].join(' ')
     )
