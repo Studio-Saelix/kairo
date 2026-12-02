@@ -6,7 +6,10 @@ import {
   selectAttemptPullRequest
 } from './miotsu-objective-pull-request-observation'
 import { verifyObjectiveCriteria } from './miotsu-objective-criteria-verification'
-import { selectObjectiveReviewAgent } from './miotsu-objective-reviewer-selection'
+import {
+  objectiveReviewerReadiness,
+  selectObjectiveReviewAgent
+} from './miotsu-objective-reviewer-selection'
 import { BRANCH, SHA, objective, observed } from './miotsu-objective-executor-test-data'
 import type {
   MiotsuObjectiveClaim,
@@ -252,14 +255,22 @@ describe('objective end-to-end gaps', () => {
   })
 
   it('selects only the configured non-claude reviewer', () => {
-    expect(
-      selectObjectiveReviewAgent({
-        configured: null,
-        installed: ['codex', 'claude'],
-        disabled: [],
-        implementationAgent: 'codex'
-      })
-    ).toMatchObject({ ok: false })
+    const unconfigured = selectObjectiveReviewAgent({
+      configured: null,
+      installed: ['codex', 'claude'],
+      disabled: [],
+      implementationAgent: 'codex'
+    })
+    expect(unconfigured).toMatchObject({
+      ok: false,
+      message: expect.stringContaining('no objective reviewer is configured')
+    })
+    expect(unconfigured.ok ? '' : unconfigured.message).toContain('objectiveReviewerAgent')
+    expect(objectiveReviewerReadiness(null)).toEqual({
+      ready: false,
+      message:
+        'no objective reviewer is configured; set objectiveReviewerAgent to a non-Claude TUI agent.'
+    })
     expect(
       selectObjectiveReviewAgent({
         configured: 'claude',
