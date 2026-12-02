@@ -180,5 +180,14 @@ describe('Miotsu objective worker-start adapter', () => {
       context.db.getMiotsuObjectiveIssueBinding(bindingKey(started.association), 101)
     ).toBeTruthy()
     await context.db.abandonWorkerDispatch(launched.dispatchId, 'test-runtime')
+
+    const wrongRepository = await ports.dispatch!({
+      ...dispatch,
+      repository: 'other/repo'
+    })
+    expect(wrongRepository.ok).toBe(false)
+    if (!wrongRepository.ok) {
+      expect(wrongRepository.message).toContain('bound repository')
+    }
   })
 })
