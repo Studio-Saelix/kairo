@@ -48,6 +48,7 @@ describe.skipIf(!databaseUrl)('migrations against PostgreSQL', () => {
       'audit_events',
       'auth_codes',
       'connector_hosts',
+      'console_sessions',
       'deliveries',
       'github_app_settings',
       'github_installations',

@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { requestId, type RequestIdVariables } from 'hono/request-id'
 import type { Queryable } from './db/pool.js'
+import { checkReadiness, type Readiness } from './db/readiness.js'
 import { hostKey, requestHostKey } from './host-routing.js'
 import { errorFields, type Logger } from './logger.js'
 
@@ -18,82 +19,15 @@ export type AppDeps = {
   webhooks?: Hono
   // The artifact surface (/v1/artifacts and /a/{slug}) is mounted when a public origin is set.
   artifacts?: Hono
+  // The console (/admin) is mounted when identity is configured. It answers only on the identity
+  // host, like every non-/a surface.
+  console?: Hono<any>
   // Both public origins, when artifact pages exist. Every non-probe request must name one of them:
   // /a/* answers only on the artifact origin and everything else only on the identity origin.
   hosts?: Readonly<{ identity: string; artifacts: string; trustedProxyHops: number }>
 }
 
-type Readiness =
-  | { ready: true; current: number }
-  | {
-      ready: false
-      db: 'up' | 'down'
-      reason: string
-      current?: number | null
-      missing?: readonly string[]
-    }
-
-const UNDEFINED_TABLE = '42P01'
 const PROBE_PATHS = new Set(['/healthz', '/readyz'])
-// A restore can restore the ledger but omit a table; the version alone is not a working schema.
-const REQUIRED_TABLES = [
-  'accounts',
-  'auth_codes',
-  'sessions',
-  'session_families',
-  'refresh_tokens',
-  'machines',
-  'host_keys',
-  'host_key_nonces',
-  'connector_hosts',
-  'host_bots',
-  'host_triggers',
-  'deliveries',
-  'webhook_deliveries',
-  'github_links',
-  'github_installations',
-  'github_pending_links',
-  'github_app_settings',
-  'audit_events',
-  'artifacts',
-  'artifact_edit_tokens',
-  'artifact_idempotency'
-] as const
-
-async function checkReadiness(db: Queryable, expected: number, logger: Logger): Promise<Readiness> {
-  let current: number | null
-  try {
-    const result = await db.query('SELECT max(version) AS version FROM schema_migrations')
-    const value = result.rows[0]?.version
-    current = typeof value === 'number' ? value : null
-  } catch (error) {
-    if ((error as { code?: unknown }).code === UNDEFINED_TABLE) {
-      return { ready: false, db: 'up', reason: 'migrations_not_applied', current: null }
-    }
-    logger.warn('readiness database check failed', errorFields(error))
-    return { ready: false, db: 'down', reason: 'database_unavailable' }
-  }
-  if (current !== expected) {
-    const reason = (current ?? 0) < expected ? 'migrations_pending' : 'database_ahead_of_build'
-    return { ready: false, db: 'up', reason, current }
-  }
-  try {
-    const result = await db.query(
-      `SELECT t AS name FROM unnest($1::text[]) AS t WHERE to_regclass(t) IS NULL`,
-      [REQUIRED_TABLES]
-    )
-    const missing = result.rows
-      .map((row) => row.name)
-      .filter((name): name is string => typeof name === 'string' && name.length > 0)
-    if (missing.length > 0) {
-      return { ready: false, db: 'up', reason: 'schema_incomplete', current, missing }
-    }
-  } catch (error) {
-    logger.warn('readiness table check failed', errorFields(error))
-    return { ready: false, db: 'down', reason: 'database_unavailable', current }
-  }
-  return { ready: true, current }
-}
 
 export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }> {
   const { db, expectedMigration, logger } = deps
@@ -174,6 +108,7 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
   if (deps.connector) app.route('/', deps.connector)
   if (deps.webhooks) app.route('/', deps.webhooks)
   if (deps.artifacts) app.route('/', deps.artifacts)
+  if (deps.console) app.route('/', deps.console)
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404))
 
