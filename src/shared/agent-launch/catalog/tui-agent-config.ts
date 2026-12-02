@@ -3,7 +3,7 @@ import {
   getOrcaCliCommandNameForPlatform,
   skipsLinuxOrcaCliRename
 } from '../../cli/orca-cli-command-name'
-import { CLI_COMMAND_NAME, CLI_DEV_COMMAND_NAME } from '../../app-lifecycle/identity/product-identity'
+import { CLI_COMMAND_NAME } from '../../app-lifecycle/identity/product-identity'
 import type { TuiAgentConfig, TuiAgentConfigSource } from './tui-agent-config-types'
 
 function resolveTuiAgentConfig(source: TuiAgentConfigSource): TuiAgentConfig {
@@ -33,7 +33,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   'claude-agent-teams': {
     // This launch mode uses Kairo’s CLI wrapper rather than a separate agent binary.
     detectCmd: CLI_COMMAND_NAME,
-    detectCmdAliases: [CLI_DEV_COMMAND_NAME],
+    detectCmdAliases: [`${CLI_COMMAND_NAME}-dev`],
     // Kairo’s always-present shim alone must not report installed Agent Teams without Claude.
     detectRequiredCommands: ['claude'],
     // Windows/WSL use Claude’s in-process fallback, not this native-pane/tmux wrapper.
@@ -336,10 +336,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
 }
 
 export const TUI_AGENT_CONFIG: Record<TuiAgent, TuiAgentConfig> = Object.fromEntries(
-  Object.entries(TUI_AGENT_CONFIG_SOURCE).map(([agent, source]) => [
-    agent,
-    resolveTuiAgentConfig(source)
-  ])
+  Object.entries(TUI_AGENT_CONFIG_SOURCE).map(([id, source]) => [id, resolveTuiAgentConfig(source)])
 ) as Record<TuiAgent, TuiAgentConfig>
 
 export function isTuiAgent(value: unknown): value is TuiAgent {
