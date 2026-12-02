@@ -47,11 +47,3 @@ condition = "AND"
 regexTarget = "secret"
 paths = ['''^cloud/apps/connector/src/webhook-call-envelope\.test\.ts$''']
 regexes = ['''^(orcawh_Ab3-_xYz)(0123456789abcdefghijklmnopqrstuvwxy)$''']
-
-# The console Postgres test uses made-up 32-character base32 TOTP secrets; the generic key rule reads them as keys.
-[[allowlists]]
-description = "Made-up TOTP secrets in the console postgres test"
-condition = "AND"
-regexTarget = "secret"
-paths = ['''^cloud/apps/kairo-cloud/src/console/console\.postgres\.test\.ts$''']
-regexes = ['''^[A-Z2-7]{32}$''']
