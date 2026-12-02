@@ -10,17 +10,17 @@ import {
   resolveArtifactCloudApiUrl
 } from '../../artifacts/artifact-cloud-config'
 import {
-  ORCA_HOSTED_CLOUD_CONFIGURED,
-  ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
-} from '../../../shared/orca-cloud-policy'
+  KAIRO_CLOUD_CONFIGURED,
+  KAIRO_CLOUD_UNAVAILABLE_MESSAGE
+} from '../../../shared/kairo-cloud-policy'
 
 export async function runSkillCloudOperation<T>(input: {
   userDataPath: string
   options: SkillCloudOptions
   operation(token: string, apiUrl: string): Promise<T>
 }): Promise<SkillCloudOperation<T>> {
-  if (!ORCA_HOSTED_CLOUD_CONFIGURED) {
-    return { status: 'unconfigured', message: ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE }
+  if (!KAIRO_CLOUD_CONFIGURED) {
+    return { status: 'unconfigured', message: KAIRO_CLOUD_UNAVAILABLE_MESSAGE }
   }
   const apiUrl = resolveArtifactCloudApiUrl(input.options.apiUrl)
   const active = ensureActiveOrcaProfile(input.userDataPath)

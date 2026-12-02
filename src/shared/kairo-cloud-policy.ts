@@ -114,6 +114,11 @@ export function resolveKairoCloudApiUrl(env: NodeJS.ProcessEnv, packaged: boolea
   return resolveEndpoint('api', env.KAIRO_CLOUD_API_URL, packaged)
 }
 
+/** The compiled API origin. Shared code that runs without a process environment uses this. */
+export function compiledKairoCloudApiUrl(): string {
+  return buildEndpoint('api')
+}
+
 export function resolveKairoCloudConnectorUrl(env: NodeJS.ProcessEnv, packaged: boolean): string {
   return resolveEndpoint('connector', env.KAIRO_CLOUD_CONNECTOR_URL, packaged)
 }

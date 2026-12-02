@@ -44,7 +44,7 @@ type SkillInstallManagementDialogContentProps = {
   onInstall: (discardLocal?: boolean) => void
   onOpenChange: (group: SkillManagedInstallGroup, open: boolean) => void
   onRemove: (discardLocal?: boolean) => void
-  onSendToMachine: (shareId: string) => void
+  onSendToMachine: (link: string) => void
   onVersionChange: (versionId: string) => void
 }
 
