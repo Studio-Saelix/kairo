@@ -227,6 +227,30 @@ describe('objective end-to-end gaps', () => {
     ).toBeNull()
   })
 
+  it('takes the evidence head from the pull request the probe selected, not the checkout', () => {
+    const providerHead = 'b'.repeat(40)
+    const selected = selectAttemptPullRequest(
+      [
+        {
+          number: 10,
+          url: 'https://github.example.test/acme/miotsu/pull/10',
+          headRefOid: providerHead,
+          headRefName: BRANCH,
+          baseRefName: 'main',
+          state: 'OPEN',
+          createdAt: '2026-12-02T22:15:00Z',
+          mergedAt: null
+        }
+      ],
+      {
+        branch: BRANCH,
+        baseBranch: 'main',
+        attemptStartedAt: '2026-12-02T22:00:00Z'
+      }
+    )
+    expect(selected?.headRefOid).toBe(providerHead)
+  })
+
   it('selects only the configured non-claude reviewer', () => {
     expect(
       selectObjectiveReviewAgent({

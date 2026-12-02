@@ -24,8 +24,8 @@ export async function readPullRequest(
   repository: string,
   branch: string,
   baseBranch: string,
-  implementationHeadSha: string,
-  attemptStartedAt: string
+  attemptStartedAt: string,
+  implementationHeadSha?: string
 ): Promise<PullRequestObservation> {
   const { stdout } = await ghExecFileAsync(
     [
@@ -53,7 +53,7 @@ export async function readPullRequest(
   const selected = selectAttemptPullRequest(candidates, {
     branch,
     baseBranch,
-    implementationHeadSha,
+    ...(implementationHeadSha === undefined ? {} : { implementationHeadSha }),
     attemptStartedAt
   })
   return selected === null
@@ -78,14 +78,16 @@ export function selectAttemptPullRequest(
   input: Readonly<{
     branch: string
     baseBranch: string
-    implementationHeadSha: string
+    /** When a head was already observed it must match; the probe takes this head from the PR. */
+    implementationHeadSha?: string
     attemptStartedAt: string
   }>
 ): PullRequestCandidate | null {
   const started = parseAttemptStartedAtUtc(input.attemptStartedAt)
   const matching = candidates.filter((candidate) => {
     if (
-      candidate.headRefOid !== input.implementationHeadSha ||
+      (input.implementationHeadSha !== undefined &&
+        candidate.headRefOid !== input.implementationHeadSha) ||
       candidate.headRefName !== input.branch ||
       candidate.baseRefName !== input.baseBranch
     ) {

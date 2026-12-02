@@ -44,8 +44,7 @@ export async function probeObjectiveIssue(
       `probe unavailable: no workspace has the claimed branch ${association.branch}.`
     )
   }
-  const checkedOutHead = await readCheckedOutHead(workspace.path)
-  if (checkedOutHead === null) {
+  if ((await readCheckedOutHead(workspace.path)) === null) {
     return observationError(
       binding,
       'repository unavailable: the workspace checkout is unreadable, so no implementation commit can be observed.'
@@ -62,12 +61,12 @@ export async function probeObjectiveIssue(
   const attemptStartedAt = readAttemptStartedAt(db, binding)
   let pulledRequest: PullRequestObservation
   try {
+    // The provider's head is the implementation SHA; the local checkout is not the attempt's identity.
     pulledRequest = await readPullRequest(
       workspace.path,
       binding.repository,
       association.branch,
       binding.baseBranch,
-      checkedOutHead,
       attemptStartedAt
     )
   } catch (error) {
@@ -79,7 +78,7 @@ export async function probeObjectiveIssue(
   if (pulledRequest.headSha.length === 0) {
     return observationError(
       binding,
-      `implementation_incomplete: no pull request for ${binding.repository} ${association.branch} at the observed implementation head ${checkedOutHead}; a worker that ends without a pull request has not finished.`,
+      `implementation_incomplete: no pull request for ${binding.repository} ${association.branch} was created after this attempt started; a worker that ends without its own pull request has not finished.`,
       'implementation_incomplete'
     )
   }
