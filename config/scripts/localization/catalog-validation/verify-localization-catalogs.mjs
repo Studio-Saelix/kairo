@@ -15,7 +15,7 @@ export async function main(root = process.cwd()) {
     verifyCatalog(root, {}, references),
     verifyRuntimeCatalog(root, [], references),
     verifyProtectedCopyKeys(root, []),
-    verifyProductName(root, [])
+    Promise.resolve(verifyProductName(root, []))
   ])
   let exitCode = 0
   for (const result of results) {

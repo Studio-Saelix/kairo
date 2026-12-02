@@ -112,9 +112,7 @@ export function findProductNameProblems(valuesByCatalog, baseline, allowedValues
 /** Baseline rows that no longer match a current Orca value, so the list can only shrink. */
 export function findStaleBaselineEntries(valuesByCatalog, baseline) {
   const current = currentProductNameValues(valuesByCatalog)
-  return [...baseline.keys()]
-    .filter((id) => current.get(id)?.hash !== baseline.get(id))
-    .sort()
+  return [...baseline.keys()].filter((id) => current.get(id)?.hash !== baseline.get(id)).sort()
 }
 
 /** Rows in the working baseline that a prior baseline did not already allow. */
@@ -122,9 +120,7 @@ export function findBaselineGrowth(baseline, priorBaseline) {
   if (!priorBaseline) {
     return []
   }
-  return [...baseline.keys()]
-    .filter((id) => priorBaseline.get(id) !== baseline.get(id))
-    .sort()
+  return [...baseline.keys()].filter((id) => priorBaseline.get(id) !== baseline.get(id)).sort()
 }
 
 export function pruneBaseline(valuesByCatalog, baseline, allowedValues) {
