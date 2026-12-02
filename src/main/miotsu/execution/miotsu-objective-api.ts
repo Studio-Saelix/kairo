@@ -10,6 +10,8 @@ import type { MiotsuReaderAccess } from '../issues/miotsu-issue-reference'
 import { MIOTSU_READ_RESPONSE_LIMITS } from '../issues/miotsu-response-guard'
 import { formatMiotsuIfMatch } from '../issues/writes/miotsu-write-request'
 import { requireMiotsuIdempotencyKey } from '../issues/writes/miotsu-idempotency'
+import { pageSize } from '../issues/miotsu-issue-reference'
+import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
 import {
   parseMiotsuObjective,
   parseMiotsuObjectiveClaimResponse,
@@ -67,12 +69,24 @@ export async function listMiotsuObjectivesApi(
 ): Promise<MiotsuObjectivePageApiResult> {
   const maxPages = Math.min(filters.maxPages ?? DEFAULT_LIST_PAGE_CAP, 100)
   const maxItems = Math.min(filters.maxItems ?? DEFAULT_LIST_ITEM_CAP, 2000)
+  const limit = pageSize(
+    filters.limit,
+    access.connection.manifest.limits.defaultPageSize,
+    access.connection.manifest.limits.maxPageSize
+  )
+  if (limit === null) {
+    return error(
+      'invalid_request',
+      '--limit must be a positive integer within the manifest maximum.'
+    )
+  }
   const seenCursors = new Set<string>()
   const seenIds = new Set<string>()
   const items: MiotsuObjectivePage['items'][number][] = []
   let cursor = filters.cursor
   let nextCursor: string | null = null
   for (let pageIndex = 0; pageIndex < maxPages; pageIndex += 1) {
+    const pageCursor = cursor
     if (cursor !== undefined) {
       if (seenCursors.has(cursor)) {
         break
@@ -89,9 +103,7 @@ export async function listMiotsuObjectivesApi(
     if (filters.includeClosed === true) {
       query.set('includeClosed', 'true')
     }
-    if (filters.limit !== undefined) {
-      query.set('limit', String(filters.limit))
-    }
+    query.set('limit', String(limit))
     if (cursor !== undefined) {
       query.set('cursor', cursor)
     }
@@ -106,15 +118,21 @@ export async function listMiotsuObjectivesApi(
     if (page === null) {
       return invalidResponse('list')
     }
+    let truncated = false
     for (const objective of page.items) {
-      if (seenIds.has(objective.objectiveId) || items.length >= maxItems) {
+      if (seenIds.has(objective.objectiveId)) {
         continue
+      }
+      if (items.length >= maxItems && pageCursor !== undefined) {
+        truncated = true
+        break
       }
       seenIds.add(objective.objectiveId)
       items.push(objective)
     }
-    nextCursor = page.nextCursor
-    if (nextCursor === null || items.length >= maxItems) {
+    // A page cut short must resume at that same page, never skip its remaining items.
+    nextCursor = truncated ? (pageCursor ?? page.nextCursor) : page.nextCursor
+    if (nextCursor === null || (!truncated && items.length >= maxItems)) {
       break
     }
     cursor = nextCursor
@@ -169,7 +187,7 @@ export async function claimMiotsuObjectiveApi(
     headers: { 'Idempotency-Key': key, 'If-Match': formatMiotsuIfMatch(input.ifMatchVersion) },
     body: {
       executionRef: input.executionRef,
-      branch: input.branch,
+      branch: redactMiotsuSecretText(input.branch),
       executionTarget: input.executionTarget
     }
   })
@@ -230,7 +248,8 @@ export function parseEtagVersion(value: string | undefined): number | null {
   if (value === undefined) {
     return null
   }
-  const match = /^"?([1-9][0-9]*)"?$/.exec(value.trim())
+  // A strong ETag is exactly a quoted opaque value; weak, bare and single-quoted forms are refused.
+  const match = /^"([1-9][0-9]*)"$/.exec(value.trim())
   if (match === null) {
     return null
   }

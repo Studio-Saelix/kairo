@@ -261,11 +261,41 @@ export const MiotsuObjectiveEvidence = lazyZodSchema(() =>
   })
 )
 
+export const MiotsuObjectivePause = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    ...runField(),
+    reason: requiredString('A pause reason is required'),
+    actionKey: OptionalString,
+    ...selectionFields
+  })
+)
+
+export const MiotsuObjectiveResume = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    ...runField(),
+    actionKey: OptionalString,
+    ...selectionFields
+  })
+)
+
+export const MiotsuObjectiveRetryTask = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    ...runField(),
+    issueId: z.number().int().nonnegative(),
+    actionKey: OptionalString,
+    ...selectionFields
+  })
+)
+
 export const MiotsuObjectiveCancelClaim = lazyZodSchema(() =>
   z.object({
     ...objectiveField(),
     ...runField(),
     reason: requiredString('A cancellation reason is required'),
+    actionKey: OptionalString,
     ...selectionFields
   })
 )

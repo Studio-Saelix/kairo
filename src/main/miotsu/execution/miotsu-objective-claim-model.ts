@@ -32,8 +32,8 @@ export function parseMiotsuObjectiveClaim(value: unknown): MiotsuObjectiveClaim 
   if (!isRecord(value)) {
     return null
   }
-  const claimId = identifier(value.claimId, 200)
-  const objectiveId = identifier(value.objectiveId, 200)
+  const claimId = identifier(value.claimId)
+  const objectiveId = identifier(value.objectiveId)
   const revision = positiveInteger(value.revision)
   const graphVersion = boundedText(value.graphVersion, 200)
   const consumerId = boundedText(value.consumerId, 300)

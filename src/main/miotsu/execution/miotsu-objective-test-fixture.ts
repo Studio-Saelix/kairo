@@ -10,6 +10,7 @@ import {
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { MiotsuObjectiveService } from './miotsu-objective-service'
 import { FakeObjectiveServer } from './miotsu-objective-test-server'
+import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import type { MiotsuObjectiveRecord } from '../../../shared/miotsu/miotsu-objective-types'
 
 export { FakeObjectiveServer } from './miotsu-objective-test-server'
@@ -28,6 +29,8 @@ export async function createObjectiveTestContext(
     server?: FakeObjectiveServer
     dbDirectory?: string
     executionRef?: string
+    execution?: MiotsuObjectiveExecutionPorts
+    ownerId?: string
   } = {}
 ): Promise<{
   service: MiotsuObjectiveService
@@ -80,6 +83,8 @@ export async function createObjectiveTestContext(
     store,
     db,
     apiTransport: server.transport,
+    ...(options.execution === undefined ? {} : { execution: options.execution }),
+    ...(options.ownerId === undefined ? {} : { ownerId: options.ownerId }),
     createExecutionRef: () => options.executionRef ?? 'kairo-execution-ref-1',
     createKey: (() => {
       let count = 0

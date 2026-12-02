@@ -157,18 +157,6 @@ export function admitMiotsuObjective(
   if (objective.merge.requireReview !== true) {
     return refuse('objective_invalid', 'The objective does not require a review before merge.')
   }
-  if (objective.merge.authorized) {
-    return refuse(
-      'merge_unsupported',
-      'This objective authorizes a merge, which needs the executor that T04 adds.'
-    )
-  }
-  if (objective.approvedPrerequisites.length > 0) {
-    return refuse(
-      'prerequisite_unsupported',
-      'This objective has approved prerequisites whose ordering needs the executor that T04 adds.'
-    )
-  }
   const repository = selectRepositoryForClaim(objective, options.repository)
   if (!repository.ok) {
     return repository

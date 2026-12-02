@@ -18,6 +18,9 @@ export class FakeObjectiveServer {
   readonly receipts = new Map<string, Record<string, unknown>>()
   failNetwork = false
   failPostNetwork = false
+  failRead = false
+  tamperEvidenceResponse = false
+  loseReplyOnce: string | null = null
   beforeClaim: (() => void) | null = null
   private readonly idempotent = new Map<string, StoredResponse>()
 
@@ -28,7 +31,12 @@ export class FakeObjectiveServer {
         if (this.failNetwork || (this.failPostNetwork && init.method === 'POST')) {
           throw new Error('network down')
         }
-        return this.handle(url, init)
+        const response = await this.handle(url, init)
+        if (this.loseReplyOnce !== null && url.includes(this.loseReplyOnce)) {
+          this.loseReplyOnce = null
+          throw new Error('network down after the server committed')
+        }
+        return response
       }
     }
   }
@@ -53,6 +61,9 @@ export class FakeObjectiveServer {
     const key = headers['idempotency-key']
 
     if (route === `/objectives/${this.objective.objectiveId}` && method === 'GET') {
+      if (this.failRead) {
+        throw new Error('read unavailable')
+      }
       return this.json(200, this.objective)
     }
     if (route === `/objectives/${this.objective.objectiveId}/claims` && method === 'POST') {
@@ -121,11 +132,10 @@ export class FakeObjectiveServer {
     if (claimRoute !== null && method === 'POST') {
       const claimId = decodeURIComponent(claimRoute[1])
       const operation = claimRoute[2]
-      if (operation === 'evidence' && key !== undefined) {
-        const stored = this.idempotent.get(`evidence:${key}`)
-        if (stored !== undefined) {
-          return this.json(stored.status, stored.body, { 'idempotent-replayed': 'true' })
-        }
+      const replay =
+        operation === 'evidence' ? this.replay('evidence', key) : this.replay(operation, key)
+      if (replay !== null) {
+        return replay
       }
       const precondition = this.checkIfMatch(headers)
       if (precondition !== null) {
@@ -166,12 +176,6 @@ export class FakeObjectiveServer {
         return this.rejection(409, 'inactive_claim')
       }
       if (operation === 'status') {
-        if (key !== undefined) {
-          const stored = this.idempotent.get(key)
-          if (stored !== undefined) {
-            return this.json(stored.status, stored.body, { 'idempotent-replayed': 'true' })
-          }
-        }
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The fake has just parsed JSON it produced from the request body.
         const status = body as { state: 'executing' | 'blocked' | 'waiting' | 'failed' }
         this.replaceClaim({
@@ -191,20 +195,22 @@ export class FakeObjectiveServer {
         }
         const response: StoredResponse = { status: 200, body: this.objective }
         if (key !== undefined) {
-          this.idempotent.set(key, response)
+          this.idempotent.set(`status:${key}`, response)
         }
         return this.json(response.status, response.body)
       }
       if (operation === 'evidence') {
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The fake has just parsed JSON it produced from the request body.
-        const receiptId = (body as { receiptId: string }).receiptId
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: The fake has just parsed JSON it produced from the request body.
         const receipt = body as Record<string, unknown>
+        const receiptId = String(receipt.receiptId)
         this.receipts.set(receiptId, receipt)
         this.objective = { ...this.objective, version: this.objective.version + 1 }
+        const returned = this.tamperEvidenceResponse
+          ? { ...receipt, objectiveId: 'obj-other' }
+          : receipt
         const response: StoredResponse = {
           status: 201,
-          body: { receipt, objectiveVersion: this.objective.version }
+          body: { receipt: returned, objectiveVersion: this.objective.version }
         }
         if (key !== undefined) {
           this.idempotent.set(`evidence:${key}`, response)
@@ -223,7 +229,11 @@ export class FakeObjectiveServer {
           status: 'completed',
           version: this.objective.version + 1
         }
-        return this.json(200, this.objective)
+        const response: StoredResponse = { status: 200, body: this.objective }
+        if (key !== undefined) {
+          this.idempotent.set(`complete:${key}`, response)
+        }
+        return this.json(response.status, response.body)
       }
       if (operation === 'release') {
         if (claim.state !== 'claimed' && claim.state !== 'released') {
@@ -285,6 +295,13 @@ export class FakeObjectiveServer {
     return this.json(status, {
       error: { code, message: rejectionCode, details: { rejectionCode } }
     })
+  }
+
+  private replay(prefix: string, key: string | undefined): Response | null {
+    const stored = key === undefined ? undefined : this.idempotent.get(`${prefix}:${key}`)
+    return stored === undefined
+      ? null
+      : this.json(stored.status, stored.body, { 'idempotent-replayed': 'true' })
   }
 
   private json(status: number, body: unknown, extraHeaders: Record<string, string> = {}): Response {

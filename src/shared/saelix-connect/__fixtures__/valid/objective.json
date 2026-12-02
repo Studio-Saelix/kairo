@@ -1,0 +1,141 @@
+{
+  "objectiveId": "obj-01J0EXAMPLE",
+  "revision": 3,
+  "principalId": "user-7",
+  "desiredOutcome": "Ship the objective endpoint with tested conformance.",
+  "status": "claimed",
+  "executionTarget": {
+    "requested": "interactive"
+  },
+  "document": {
+    "schemaVersion": 1,
+    "graphVersion": "8f14e45fceea167a5a36dedd4bea2543f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3",
+    "previewedAt": "2026-12-02T09:00:00Z",
+    "source": {
+      "projectKey": "MKT",
+      "actorId": "user-7"
+    },
+    "targets": [
+      {
+        "issueId": 42,
+        "identifier": "MKT-42",
+        "number": 42
+      }
+    ],
+    "nodes": [
+      {
+        "issueId": 43,
+        "identifier": "MKT-43",
+        "number": 43,
+        "title": "Add the objective endpoint",
+        "projectKey": "MKT",
+        "stateType": "completed",
+        "statusName": "Done",
+        "role": "prerequisite",
+        "readiness": "completed",
+        "dependsOn": []
+      },
+      {
+        "issueId": 42,
+        "identifier": "MKT-42",
+        "number": 42,
+        "title": "Ship the integration contract",
+        "projectKey": "MKT",
+        "stateType": "unstarted",
+        "statusName": "Todo",
+        "role": "target",
+        "readiness": "ready",
+        "dependsOn": [43]
+      }
+    ],
+    "layers": [[43], [42]],
+    "ready": [42],
+    "blocked": [],
+    "completed": [43],
+    "canceled": [],
+    "invalid": [],
+    "context": [],
+    "warnings": [],
+    "errors": []
+  },
+  "requiredWork": [
+    {
+      "issueId": 43,
+      "issueKind": "code"
+    },
+    {
+      "issueId": 42,
+      "issueKind": "code"
+    }
+  ],
+  "acceptanceCriteria": [
+    {
+      "issueId": 42,
+      "criteria": ["The endpoint returns the objective document"]
+    },
+    {
+      "issueId": 43,
+      "criteria": ["The prerequisite endpoint is complete"]
+    }
+  ],
+  "approvedPrerequisites": [
+    {
+      "issueId": 43,
+      "approvedBy": "user-7",
+      "approvedAt": "2026-12-02T08:00:00Z"
+    }
+  ],
+  "repositories": [
+    {
+      "provider": "github",
+      "repositoryRef": "acme/miotsu",
+      "webUrl": "https://code.example.test/acme/miotsu",
+      "baseBranch": "main",
+      "allowedPaths": ["apps/api/**"],
+      "issueIds": [42, 43]
+    }
+  ],
+  "policy": {
+    "repositoryScope": "single",
+    "allowAdditionalRepositories": false,
+    "maxConcurrentIssues": 1,
+    "maxFilesChanged": 40
+  },
+  "verification": {
+    "criteria": ["The endpoint returns the objective document", "The format check passes"],
+    "requiredTests": ["api objectives"],
+    "requireCi": true
+  },
+  "merge": {
+    "authorized": true,
+    "method": "squash",
+    "requiredChecks": ["api objectives"],
+    "requireReview": true
+  },
+  "constraints": {
+    "maxConcurrentWorkers": 1,
+    "workerClass": "agent",
+    "modelClass": "standard",
+    "timeoutSeconds": 3600
+  },
+  "claims": [
+    {
+      "claimId": "clm-01J0EXAMPLE",
+      "objectiveId": "obj-01J0EXAMPLE",
+      "revision": 3,
+      "graphVersion": "8f14e45fceea167a5a36dedd4bea2543f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3",
+      "consumerId": "token-01J0EXAMPLE",
+      "executionRef": "kairo-run-01J0EXAMPLE",
+      "branch": "feat/objective-endpoint",
+      "executionTarget": "interactive",
+      "state": "claimed",
+      "active": true,
+      "claimedAt": "2026-12-02T09:05:00Z",
+      "expiresAt": "2026-12-02T09:35:00Z",
+      "version": 1
+    }
+  ],
+  "createdAt": "2026-12-02T09:00:00Z",
+  "updatedAt": "2026-12-02T09:05:00Z",
+  "version": 4
+}

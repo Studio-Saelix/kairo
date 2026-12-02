@@ -19,13 +19,6 @@ import {
 const REQUESTED_TARGETS: ReadonlySet<string> = new Set(['any', 'interactive', 'ci'])
 const ISSUE_KINDS: ReadonlySet<string> = new Set(['code', 'non_code'])
 
-export function readGraphVersion(value: unknown): string | null {
-  if (!isRecord(value) || value.schemaVersion !== 1) {
-    return null
-  }
-  return boundedText(value.graphVersion, 200)
-}
-
 export function readRequestedTarget(value: unknown): 'any' | 'interactive' | 'ci' | null {
   if (!isRecord(value)) {
     return null
@@ -43,10 +36,7 @@ export function readRequiredWork(value: unknown): MiotsuObjectiveRecord['require
       return null
     }
     const issueId = nonNegativeInteger(item.issueId)
-    const issueKind =
-      item.issueKind === undefined
-        ? 'code'
-        : textIn<MiotsuObjectiveIssueKind>(item.issueKind, ISSUE_KINDS)
+    const issueKind = textIn<MiotsuObjectiveIssueKind>(item.issueKind, ISSUE_KINDS)
     if (issueId === null || issueKind === null) {
       return null
     }

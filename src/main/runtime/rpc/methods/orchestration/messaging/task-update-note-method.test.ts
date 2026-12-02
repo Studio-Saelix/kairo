@@ -109,6 +109,50 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
     expect(db.db.prepare('SELECT COUNT(*) AS count FROM messages').get()).toEqual({ count: 1 })
   })
 
+  it('refuses a caller-written result for a Miotsu objective task', async () => {
+    const state = harness.setup()
+    const { db, runtime, ctx } = state
+    vi.spyOn(runtime, 'getTerminalPaneKey').mockImplementation((handle) =>
+      handle === 'term_coord' ? harness.coordinatorPaneKey : null
+    )
+    vi.spyOn(runtime, 'notifyMessageArrived').mockImplementation(() => {})
+    const task = db.createTask({ spec: 'Objective work' })
+    await harness.call(
+      'orchestration.dispatch',
+      { task: task.id, to: 'term_coord', from: 'term_coord' },
+      ctx
+    )
+    db.adoptMiotsuObjectiveIssueBinding({
+      installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+      apiOrigin: 'https://miotsu.example.test',
+      account: 'work',
+      objectiveId: 'obj-01J0EXAMPLE',
+      revision: 3,
+      issueId: 42,
+      issueKind: 'code',
+      runId: 'run-objective-1',
+      taskId: task.id,
+      repository: 'acme/miotsu',
+      baseBranch: 'main',
+      allowedPaths: ['src/main'],
+      dependsOn: []
+    })
+
+    await expect(
+      harness.call(
+        'orchestration.taskUpdate',
+        {
+          id: task.id,
+          status: 'completed',
+          result: '{"claimed":"passing"}',
+          callerTerminalHandle: 'term_coord'
+        },
+        ctx
+      )
+    ).rejects.toThrow(/not evidence/)
+    expect(db.getTask(task.id)?.status).toBe('dispatched')
+  })
+
   it('clears the note when the dispatch settles, by worker_done or by failure', async () => {
     const state = harness.setup()
     const { db, runtime, ctx } = state

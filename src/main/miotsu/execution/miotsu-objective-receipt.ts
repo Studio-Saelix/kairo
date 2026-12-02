@@ -8,6 +8,7 @@ import {
   miotsuObjectiveAllowsPath,
   miotsuObjectiveRepositoryForIssue
 } from '../../../shared/miotsu/miotsu-objective-scope'
+import { validateMiotsuReceiptChecks } from './miotsu-objective-receipt-ci'
 import {
   containsSecretLike,
   containsSignedUrl,
@@ -83,14 +84,14 @@ export function buildMiotsuObjectiveReceipt(
   if (!isRfc3339(result.completedAt)) {
     return refuse('invalid_value', 'completedAt must be an RFC 3339 date-time.')
   }
-  if (containsSecretLike(result)) {
-    return refuse('secret_in_receipt', 'A receipt must not carry a token or secret.')
-  }
   if (containsSignedUrl(result)) {
     return refuse(
       'signed_url',
       'A receipt must not carry a signed link or unsigned attachment URL.'
     )
+  }
+  if (containsSecretLike(result)) {
+    return refuse('secret_in_receipt', 'A receipt must not carry a token or secret.')
   }
 
   const changedFiles = result.changedFiles ?? []
@@ -136,41 +137,11 @@ export function buildMiotsuObjectiveReceipt(
   }
 
   const checks = result.checks ?? []
-  for (const check of checks) {
-    if (check.url !== undefined && !isHttpsUrl(check.url)) {
-      return refuse('invalid_value', 'A recorded check URL must be HTTPS.')
-    }
-    if (
-      check.headSha !== undefined &&
-      result.implementationSha !== undefined &&
-      check.headSha !== result.implementationSha
-    ) {
-      return refuse(
-        'sha_mismatch',
-        `Check ${check.name} was recorded for ${check.headSha}, not the implementation SHA.`
-      )
-    }
+  const ciCheck = validateMiotsuReceiptChecks(objective, result)
+  if (!ciCheck.ok) {
+    return refuse(ciCheck.code, ciCheck.message)
   }
-  const ciRefs: string[] = []
-  for (const check of checks) {
-    if (check.status === 'passed' && check.url !== undefined) {
-      ciRefs.push(check.url)
-    }
-  }
-  for (const url of result.ciRefs ?? []) {
-    if (!isHttpsUrl(url)) {
-      return refuse('invalid_value', 'CI references must be HTTPS URLs.')
-    }
-    if (!ciRefs.includes(url)) {
-      return refuse(
-        'ci_unverified',
-        `CI reference ${url} is not a passed check Kairo recorded for this run.`
-      )
-    }
-  }
-  if (result.outcome === 'completed' && objective.verification.requireCi && ciRefs.length === 0) {
-    return refuse('ci_required', 'The objective requires a passed CI check, and none was recorded.')
-  }
+  const ciRefs = ciCheck.ciRefs
 
   const implementationSha = result.implementationSha
   for (const reference of result.prRefs ?? []) {
@@ -196,12 +167,28 @@ export function buildMiotsuObjectiveReceipt(
     ) {
       return refuse('sha_mismatch', 'The recorded pull request head is not the implementation SHA.')
     }
-  }
-  if (result.review.ref !== undefined && !isHttpsUrl(result.review.ref)) {
-    return refuse('invalid_value', 'A review reference must be an HTTPS URL.')
+    if (
+      result.outcome === 'completed' &&
+      result.issueKind === 'code' &&
+      (reference.headSha === undefined || reference.headSha !== implementationSha)
+    ) {
+      return refuse(
+        'sha_mismatch',
+        'A completed pull-request reference must carry the observed implementation head.'
+      )
+    }
   }
   if (result.outcome === 'completed' && result.review.outcome === 'none') {
     return refuse('review_unobserved', 'A completed receipt needs an observed review outcome.')
+  }
+  if (
+    result.outcome === 'completed' &&
+    (result.review.ref === undefined || result.review.ref.length === 0)
+  ) {
+    return refuse(
+      'review_unobserved',
+      'A completed receipt needs a review reference, not only a review enum.'
+    )
   }
 
   const mergeSha = result.mergeSha

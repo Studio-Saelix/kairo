@@ -53,6 +53,7 @@ import { attachMigrateLegacyContractStorage } from './schema/migrate-legacy-cont
 import { attachSchemaMigrate } from './schema/migrate'
 import { attachSchemaColumnProbes } from './schema/schema-column-probes'
 import { attachTaskStore } from './tasks/task-store'
+import { attachTaskCompletionGates } from './tasks/task-completion-gates'
 import { attachTaskStatusTransition } from './tasks/task-status-transition'
 import { attachWorkerDispatchAbandon } from './worker-dispatch/worker-dispatch-abandon'
 import { attachWorkerDispatchAuthority } from './worker-dispatch/worker-dispatch-authority'
@@ -70,6 +71,7 @@ import { attachMailWakeAttemptStore } from './messages/mail-wake-attempt-store'
 import { attachWorkerTerminalTransfer } from './worker-terminal/worker-terminal-transfer'
 import { attachMiotsuObjectiveRunStore } from './miotsu-objectives/miotsu-objective-runs-store'
 import { attachMiotsuObjectiveReceiptStore } from './miotsu-objectives/miotsu-objective-receipts-store'
+import { attachMiotsuObjectiveExecutionStore } from './miotsu-objectives/miotsu-objective-execution-store'
 
 export function attachOrchestrationDbMethods(ctor: { prototype: object }): void {
   attachAttemptObservationStore(ctor)
@@ -111,6 +113,7 @@ export function attachOrchestrationDbMethods(ctor: { prototype: object }): void 
   attachForeignDirectMailboxRouting(ctor)
   attachQuestionThreads(ctor)
   attachTaskStore(ctor)
+  attachTaskCompletionGates(ctor)
   attachTaskStatusTransition(ctor)
   attachWorkerDispatchStart(ctor)
   attachWorkerDispatchStage(ctor)
@@ -128,6 +131,7 @@ export function attachOrchestrationDbMethods(ctor: { prototype: object }): void 
   attachWorkerTerminalTransfer(ctor)
   attachMiotsuObjectiveRunStore(ctor)
   attachMiotsuObjectiveReceiptStore(ctor)
+  attachMiotsuObjectiveExecutionStore(ctor)
   attachWorkerTerminalRelease(ctor)
   attachWorkerTerminalArchive(ctor)
   attachWorkerTerminalAutoRelease(ctor)

@@ -51,6 +51,7 @@ import type { MigrateLegacyContractStorageMethods } from './schema/migrate-legac
 import type { SchemaMigrateMethods } from './schema/migrate'
 import type { SchemaColumnProbesMethods } from './schema/schema-column-probes'
 import type { TaskStoreMethods } from './tasks/task-store'
+import type { TaskCompletionGateMethods } from './tasks/task-completion-gates'
 import type { TaskStatusTransitionMethods } from './tasks/task-status-transition'
 import type { WorkerDispatchAbandonMethods } from './worker-dispatch/worker-dispatch-abandon'
 import type { WorkerDispatchAuthorityMethods } from './worker-dispatch/worker-dispatch-authority'
@@ -69,6 +70,7 @@ import type { WorkerTerminalResourceStoreMethods } from './worker-terminal/worke
 import type { WorkerTerminalTransferMethods } from './worker-terminal/worker-terminal-transfer'
 import type { MiotsuObjectiveRunStoreMethods } from './miotsu-objectives/miotsu-objective-runs-store'
 import type { MiotsuObjectiveReceiptStoreMethods } from './miotsu-objectives/miotsu-objective-receipts-store'
+import type { MiotsuObjectiveExecutionStoreMethods } from './miotsu-objectives/miotsu-objective-execution-store'
 
 export type OrchestrationDbMethods = AttemptObservationStoreMethods &
   BotRequestStoreMethods &
@@ -108,6 +110,7 @@ export type OrchestrationDbMethods = AttemptObservationStoreMethods &
   ForeignDirectMailboxRoutingMethods &
   QuestionThreadsMethods &
   TaskStoreMethods &
+  TaskCompletionGateMethods &
   TaskStatusTransitionMethods &
   WorkerDispatchStartMethods &
   WorkerDispatchStageMethods &
@@ -140,4 +143,5 @@ export type OrchestrationDbMethods = AttemptObservationStoreMethods &
   CoordinatorRunStoreMethods &
   MiotsuObjectiveRunStoreMethods &
   MiotsuObjectiveReceiptStoreMethods &
+  MiotsuObjectiveExecutionStoreMethods &
   OrchestrationResetMethods

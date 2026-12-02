@@ -18,6 +18,7 @@ import {
   type RetainedWorkerAuthority
 } from '../worker-terminal/worker-terminal-transfer'
 import { RETAINED_CHAT_BEFORE_BRIEF_STAGE } from './restart-cut-worker-start'
+import { dispatchedTaskCount } from './objective-dispatched-task-count'
 
 export function createStartingWorkerDispatch(
   this: OrchestrationDb,
@@ -57,6 +58,8 @@ export function createStartingWorkerDispatch(
     requiredCreatorDispatchId?: string
     /** The settled Dispatch whose worker this follow-up continues; only one follow-up claims it. */
     followUpOf?: string
+    /** An objective Task may start only while fewer than this many run Tasks are dispatched. */
+    objectiveSlotLimit?: number
     retainedChat?: { authority: RetainedWorkerAuthority; worktreeId: string; effects: unknown[] }
     /** Another mutation's pending receipt (a send's follow-up), told what this start accepted. */
     acceptedBy?: { callerFingerprint: string; requestId: string }
@@ -140,6 +143,16 @@ export function createStartingWorkerDispatch(
       )
     }
     const { priorFailures } = claimTaskForStart(this, task, { retryOf: params.retryOf })
+    if (
+      params.objectiveSlotLimit !== undefined &&
+      dispatchedTaskCount(this.db, task.run_id) >= params.objectiveSlotLimit
+    ) {
+      throw new OrchestrationError(
+        'task_not_startable',
+        `Run ${task.run_id} already has ${params.objectiveSlotLimit} dispatched objective Tasks.`,
+        { taskId: task.id, effectsApplied: false }
+      )
+    }
 
     const id = generateId('ctx')
     const creatorDispatchId = this.resolveCreatorDispatchId(params.creator)

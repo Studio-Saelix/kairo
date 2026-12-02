@@ -1,0 +1,275 @@
+import type {
+  MiotsuObjectiveEvidenceCheck,
+  MiotsuObjectiveEvidenceCriterion,
+  MiotsuObjectiveMergeDisposition,
+  MiotsuObjectiveRunResult
+} from './miotsu-objective-evidence-types'
+import type { MiotsuObjectiveIssueKind } from './miotsu-objective-types'
+
+export type MiotsuObjectiveNodeReadiness =
+  | 'completed'
+  | 'canceled'
+  | 'ready'
+  | 'blocked'
+  | 'executing'
+  | 'invalid'
+
+export type MiotsuObjectiveNodeRole = 'target' | 'prerequisite'
+
+/** One issue reference in the compiled objective document. */
+export type MiotsuObjectiveIssueRef = Readonly<{
+  issueId: number
+  identifier: string
+  number: number
+}>
+
+/** One compiled objective graph node, mirrored from the profile document. */
+export type MiotsuObjectiveNode = Readonly<{
+  issueId: number
+  identifier: string
+  number: number
+  title: string
+  projectKey: string
+  stateType: 'backlog' | 'unstarted' | 'started' | 'completed' | 'canceled' | 'unknown'
+  statusName: string
+  role: MiotsuObjectiveNodeRole
+  readiness: MiotsuObjectiveNodeReadiness
+  dependsOn: readonly number[]
+  duplicateOf?: number
+  invalidReason?: string
+}>
+
+export type MiotsuObjectiveDocument = Readonly<{
+  schemaVersion: 1
+  graphVersion: string
+  previewedAt: string
+  source: Readonly<{ projectKey: string; actorId: string }>
+  nodes: readonly MiotsuObjectiveNode[]
+  targets: readonly MiotsuObjectiveIssueRef[]
+  layers: readonly (readonly number[])[]
+  ready: readonly number[]
+  blocked: readonly Readonly<{ issueId: number; blockedBy: readonly number[] }>[]
+  completed: readonly number[]
+  canceled: readonly number[]
+  invalid: readonly Readonly<{ issueId: number; reason: string }>[]
+  context: readonly Readonly<{ issueId: number; link: 'relates' | 'duplicates' | 'child' }>[]
+  warnings: readonly Readonly<{ code: string; message: string }>[]
+  errors: readonly Readonly<{ code: string; message: string }>[]
+}>
+
+export type MiotsuObjectiveExecutionGateState = 'pending' | 'passed' | 'failed'
+
+export type MiotsuObjectiveEvidenceFinding = Readonly<{
+  id: string
+  severity: 'blocking' | 'non_blocking'
+  status: 'open' | 'resolved'
+  summary: string
+  /** An explicit principal acceptance, with a reason, is the only way an open blocking finding passes. */
+  acceptedBy?: string
+  acceptedReason?: string
+}>
+
+export type MiotsuObjectiveObservedReview = Readonly<{
+  verdict: 'approve' | 'approved-with-findings-resolved' | 'changes_requested' | 'none'
+  ref?: string
+  reviewer?: string
+  /** True only when the reviewer recorded a machine-readable findings array; prose cannot approve. */
+  findingsRecorded: boolean
+  findings: readonly MiotsuObjectiveEvidenceFinding[]
+}>
+
+export type MiotsuObjectiveObservedTest = Readonly<{
+  command: string
+  status: 'passed' | 'failed' | 'skipped'
+  exitCode?: number
+  outputRef?: string
+  /** Bounded local output; it is persisted with the evidence and never copied into a receipt. */
+  output?: string
+  headSha?: string
+}>
+
+/** Facts Kairo observed for one issue; a worker's own success message never populates this. */
+export type MiotsuObjectiveObservedEvidence = Readonly<{
+  observedAt: string
+  issue: Readonly<{
+    present: boolean
+    identifier?: string
+    state?: 'open' | 'completed' | 'canceled' | 'unknown'
+  }>
+  repository: Readonly<{
+    state: 'clean' | 'dirty' | 'unavailable'
+    baseBranch: string
+    baseSha?: string
+    headSha?: string
+  }>
+  implementation?: Readonly<{
+    branch: string
+    headSha: string
+    changedFiles: readonly string[]
+    prRefs: readonly Readonly<{
+      url: string
+      number?: number
+      headSha?: string
+      state?: 'open' | 'merged' | 'closed' | 'draft' | 'unknown'
+    }>[]
+  }>
+  checks: readonly MiotsuObjectiveEvidenceCheck[]
+  tests: readonly MiotsuObjectiveObservedTest[]
+  review: MiotsuObjectiveObservedReview
+  merge?: Readonly<{
+    mergeSha: string
+    targetBranch: string
+    method: 'merge' | 'squash' | 'rebase'
+    mergedAt: string
+  }>
+  criteria: readonly MiotsuObjectiveEvidenceCriterion[]
+  limitations: readonly string[]
+}>
+
+/** One issue-level record: the mapping from a Miotsu issue to its orchestration Task and gate. */
+export type MiotsuObjectiveIssueBinding = Readonly<{
+  installationId: string
+  apiOrigin: string
+  account: string
+  objectiveId: string
+  revision: number
+  issueId: number
+  issueKind: MiotsuObjectiveIssueKind
+  runId: string
+  taskId: string
+  repository: string
+  baseBranch: string
+  allowedPaths: readonly string[]
+  dependsOn: readonly number[]
+  gateState: MiotsuObjectiveExecutionGateState
+  /** Work that cannot proceed without an external authorization decision; dependents stay blocked. */
+  paused: boolean
+  /** The orchestration Dispatch that started this Task; a restart resumes it instead of starting again. */
+  dispatchId: string | null
+  attempts: number
+  lastError: string | null
+  createdAt: string
+  updatedAt: string
+}>
+
+export type MiotsuObjectiveExecutionOutcome =
+  | 'running'
+  | 'blocked'
+  | 'completed'
+  | 'failed'
+  | 'cancelled'
+
+export type MiotsuObjectiveExecutionControl = Readonly<{
+  installationId: string
+  objectiveId: string
+  revision: number
+  paused: boolean
+  cancelled: boolean
+  pauseReason: string | null
+  cancelReason: string | null
+  lastActionKey: string | null
+  /** Immutable digest of the authorized scope at bind time; a change is a wider objective. */
+  authorizedScope: string | null
+  outcome: MiotsuObjectiveExecutionOutcome
+  outcomeReason: string | null
+  completedAt: string | null
+  createdAt: string
+  updatedAt: string
+}>
+
+export type MiotsuObjectiveExecutionSnapshot = Readonly<{
+  association: Readonly<{
+    installationId: string
+    objectiveId: string
+    revision: number
+    graphVersion: string
+    runId: string
+  }>
+  control: MiotsuObjectiveExecutionControl
+  bindings: readonly MiotsuObjectiveIssueBinding[]
+}>
+
+/** Facts the gate observes independently of the worker's own report. */
+export type MiotsuObjectiveIssueGateSnapshot = Readonly<{
+  issuePresent: boolean
+  issueIdentifier?: string
+  repositoryState: 'clean' | 'dirty' | 'unavailable'
+  headSha?: string
+  /** The observed evidence is the only input a receipt may be built from. */
+  evidence?: MiotsuObjectiveObservedEvidence
+  mergeSha?: string
+  observationError?: string
+}>
+
+export type MiotsuObjectiveIssueGateEvaluation =
+  | {
+      ok: true
+      result: MiotsuObjectiveRunResult
+      mergeDisposition: MiotsuObjectiveMergeDisposition
+      mergeReason?: string
+      mergeSha?: string
+      pauseForMerge: boolean
+    }
+  | { ok: false; code: string; message: string }
+
+export type MiotsuObjectiveTaskDispatch = Readonly<{
+  runId: string
+  taskId: string
+  issueId: number
+  issueKind: MiotsuObjectiveIssueKind
+  repository: string
+  baseBranch: string
+  branch: string
+  allowedPaths: readonly string[]
+  maxFilesChanged: number
+  timeoutSeconds: number
+  workerClass: 'agent' | 'human'
+  modelClass: 'economy' | 'standard' | 'frontier'
+  maxConcurrentWorkers: number
+  /** Review work reads a pinned commit and never edits the implementation. */
+  role?: 'implementation' | 'review'
+  reviewOfTaskId?: string
+  reviewHeadSha?: string
+  reviewAttempt?: number
+}>
+
+export type MiotsuObjectiveExecutionRefusal =
+  | 'objective_document_invalid'
+  | 'objective_graph_cycle'
+  | 'objective_issue_unmapped'
+  | 'objective_prerequisite_missing'
+  | 'objective_dependency_missing'
+  | 'execution_controls_cancelled'
+  | 'execution_not_started'
+  | 'execution_lease_conflict'
+  | 'objective_scope_expanded'
+  | 'unsupported_capability'
+
+export type MiotsuObjectiveExecutionFailure = Readonly<{
+  ok: false
+  code: MiotsuObjectiveExecutionRefusal
+  message: string
+}>
+
+export type MiotsuObjectiveExecutionBinding = Readonly<{
+  ok: true
+  snapshot: MiotsuObjectiveExecutionSnapshot
+  adopted: boolean
+}>
+
+export type MiotsuObjectiveExecutionBindingResult =
+  | MiotsuObjectiveExecutionBinding
+  | MiotsuObjectiveExecutionFailure
+
+export type MiotsuObjectiveExecutionAdvance = Readonly<{
+  ok: true
+  dispatched: readonly MiotsuObjectiveTaskDispatch[]
+  passedIssues: readonly number[]
+  failedIssues: readonly number[]
+  pausedIssues: readonly number[]
+  paused: boolean
+  cancelled: boolean
+  objectiveCompleted: boolean
+  completionPending: boolean
+  outcome: MiotsuObjectiveExecutionOutcome
+}>
