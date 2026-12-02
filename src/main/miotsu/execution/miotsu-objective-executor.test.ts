@@ -468,7 +468,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     expect(retried?.bindings.find((binding) => binding.issueId === 101)?.gateState).toBe('pending')
     expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
 
-    const leaseNow = Date.now() + 31 * 60 * 1000
+    const leaseNow = 1_800_000_000_000
     const lease = {
       installationId: INSTALLATION,
       apiOrigin: association.apiOrigin,
