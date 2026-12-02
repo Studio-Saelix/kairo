@@ -32,7 +32,7 @@ export function MiotsuRevokeDialog({
         }
       }}
     >
-      <DialogContent className="sm:max-w-md" overlayClassName="z-[110]" initialFocus="cancel">
+      <DialogContent className="sm:max-w-md" initialFocus="cancel">
         <DialogHeader>
           <DialogTitle>
             {t('settings.integrations.miotsu.revokeTitle', 'Revoke this token?')}

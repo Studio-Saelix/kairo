@@ -80,8 +80,24 @@ async function connectThroughSettings(
 
   const dialog = page.getByRole('dialog', { name: 'Connect Miotsu' })
   await expect(dialog).toBeVisible()
-  await dialog.getByLabel('Miotsu URL').fill(WEB_URL)
-  await dialog.getByLabel('Integration token').fill(token)
+  const urlInput = dialog.getByLabel('Miotsu URL')
+  const tokenInput = dialog.getByLabel('Integration token')
+  await expect(urlInput).toBeVisible()
+  await expect(tokenInput).toBeVisible()
+  const tokenBounds = await tokenInput.boundingBox()
+  if (tokenBounds === null) {
+    throw new Error('Integration token input has no rendered bounds')
+  }
+  // A real pointer click lets Chromium hit-test the scrim and form in a hidden window.
+  await page.mouse.click(
+    tokenBounds.x + tokenBounds.width / 2,
+    tokenBounds.y + tokenBounds.height / 2
+  )
+  await expect(dialog).toBeVisible()
+  await expect(tokenInput).toBeFocused()
+
+  await urlInput.fill(WEB_URL)
+  await tokenInput.fill(token)
   const connectButton = dialog.getByRole('button', { name: 'Connect', exact: true })
   await expect(connectButton).toBeEnabled()
   await dispatchClick(connectButton)
@@ -90,7 +106,7 @@ async function connectThroughSettings(
   const confirm = dialog.getByRole('button', { name: 'Confirm and connect', exact: true })
   await expect(confirm).toBeVisible({ timeout: 30_000 })
   await dispatchClick(confirm)
-  await clearPasswordField(dialog.getByLabel('Integration token'))
+  await clearPasswordField(tokenInput)
   await expect(dialog).toBeHidden({ timeout: 60_000 })
 
   await expect(card).toContainText('Connected', { timeout: 30_000 })

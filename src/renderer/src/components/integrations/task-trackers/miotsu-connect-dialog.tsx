@@ -104,11 +104,7 @@ export function MiotsuConnectDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        onPointerDownOutside={guardOutsideDismiss}
-        className="sm:max-w-md"
-        overlayClassName="z-[110]"
-      >
+      <DialogContent onPointerDownOutside={guardOutsideDismiss} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
             {t('settings.integrations.miotsu.connectTitle', 'Connect Miotsu')}
