@@ -1,9 +1,9 @@
 import { URL_SCHEME } from '../../app-lifecycle/identity/product-identity'
-import { resolveKairoCloudApiUrl } from '../../kairo-cloud-policy'
+import { compiledKairoCloudApiUrl } from '../../kairo-cloud-policy'
 
 const SHARE_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
 // Share links are served from the Cloud origin the client already trusts.
-const KAIRO_SHARE_HOST = new URL(resolveKairoCloudApiUrl({}, true)).hostname
+const KAIRO_SHARE_HOST = new URL(compiledKairoCloudApiUrl()).hostname
 const PRODUCTION_HOSTS = new Set([
   'app.orca.dev',
   'share.orca.dev',
