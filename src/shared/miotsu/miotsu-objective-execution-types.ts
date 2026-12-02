@@ -1,4 +1,6 @@
 import type {
+  MiotsuObjectiveEvidenceCheck,
+  MiotsuObjectiveEvidenceCriterion,
   MiotsuObjectiveMergeDisposition,
   MiotsuObjectiveRunResult
 } from './miotsu-objective-evidence-types'
@@ -49,6 +51,63 @@ export type MiotsuObjectiveDocument = Readonly<{
 
 export type MiotsuObjectiveExecutionGateState = 'pending' | 'passed' | 'failed'
 
+export type MiotsuObjectiveEvidenceFinding = Readonly<{
+  id: string
+  severity: 'blocking' | 'non_blocking'
+  status: 'open' | 'resolved'
+  summary: string
+}>
+
+export type MiotsuObjectiveObservedReview = Readonly<{
+  verdict: 'approve' | 'approved-with-findings-resolved' | 'changes_requested' | 'none'
+  ref?: string
+  reviewer?: string
+  findings: readonly MiotsuObjectiveEvidenceFinding[]
+}>
+
+export type MiotsuObjectiveObservedTest = Readonly<{
+  command: string
+  status: 'passed' | 'failed' | 'skipped'
+  exitCode?: number
+  outputRef?: string
+  /** Bounded local output; it is persisted with the evidence and never copied into a receipt. */
+  output?: string
+  headSha?: string
+}>
+
+/** Facts Kairo observed for one issue; a worker's own success message never populates this. */
+export type MiotsuObjectiveObservedEvidence = Readonly<{
+  observedAt: string
+  issue: Readonly<{
+    present: boolean
+    identifier?: string
+    state?: 'open' | 'completed' | 'canceled' | 'unknown'
+  }>
+  repository: Readonly<{
+    state: 'clean' | 'dirty' | 'unavailable'
+    baseBranch: string
+    baseSha?: string
+    headSha?: string
+  }>
+  implementation?: Readonly<{
+    branch: string
+    headSha: string
+    changedFiles: readonly string[]
+    prRefs: readonly Readonly<{ url: string; number?: number; headSha?: string }>[]
+  }>
+  checks: readonly MiotsuObjectiveEvidenceCheck[]
+  tests: readonly MiotsuObjectiveObservedTest[]
+  review: MiotsuObjectiveObservedReview
+  merge?: Readonly<{
+    mergeSha: string
+    targetBranch: string
+    method: 'merge' | 'squash' | 'rebase'
+    mergedAt: string
+  }>
+  criteria: readonly MiotsuObjectiveEvidenceCriterion[]
+  limitations: readonly string[]
+}>
+
 /** One issue-level record: the mapping from a Miotsu issue to its orchestration Task and gate. */
 export type MiotsuObjectiveIssueBinding = Readonly<{
   installationId: string
@@ -63,11 +122,20 @@ export type MiotsuObjectiveIssueBinding = Readonly<{
   allowedPaths: readonly string[]
   dependsOn: readonly number[]
   gateState: MiotsuObjectiveExecutionGateState
+  /** Work that cannot proceed without an external authorization decision; dependents stay blocked. */
+  paused: boolean
   attempts: number
   lastError: string | null
   createdAt: string
   updatedAt: string
 }>
+
+export type MiotsuObjectiveExecutionOutcome =
+  | 'running'
+  | 'blocked'
+  | 'completed'
+  | 'failed'
+  | 'cancelled'
 
 export type MiotsuObjectiveExecutionControl = Readonly<{
   installationId: string
@@ -80,6 +148,9 @@ export type MiotsuObjectiveExecutionControl = Readonly<{
   lastActionKey: string | null
   /** Immutable digest of the authorized scope at bind time; a change is a wider objective. */
   authorizedScope: string | null
+  outcome: MiotsuObjectiveExecutionOutcome
+  outcomeReason: string | null
+  completedAt: string | null
   createdAt: string
   updatedAt: string
 }>
@@ -102,9 +173,10 @@ export type MiotsuObjectiveIssueGateSnapshot = Readonly<{
   issueIdentifier?: string
   repositoryState: 'clean' | 'dirty' | 'unavailable'
   headSha?: string
-  /** The verified run result. A worker's unverified claim never reaches this field. */
-  result?: MiotsuObjectiveRunResult
+  /** The observed evidence is the only input a receipt may be built from. */
+  evidence?: MiotsuObjectiveObservedEvidence
   mergeSha?: string
+  observationError?: string
 }>
 
 export type MiotsuObjectiveIssueGateEvaluation =
@@ -167,6 +239,10 @@ export type MiotsuObjectiveExecutionAdvance = Readonly<{
   dispatched: readonly MiotsuObjectiveTaskDispatch[]
   passedIssues: readonly number[]
   failedIssues: readonly number[]
+  pausedIssues: readonly number[]
   paused: boolean
   cancelled: boolean
+  objectiveCompleted: boolean
+  completionPending: boolean
+  outcome: MiotsuObjectiveExecutionOutcome
 }>

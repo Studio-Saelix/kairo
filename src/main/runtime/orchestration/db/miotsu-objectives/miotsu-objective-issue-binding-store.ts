@@ -36,6 +36,7 @@ type BindingRow = {
   allowed_paths: string
   depends_on: string
   gate_state: string
+  paused: number
   attempts: number
   last_error: string | null
   created_at: string
@@ -125,12 +126,38 @@ export function setMiotsuObjectiveIssueGate(
   this.db
     .prepare(
       `UPDATE miotsu_objective_issue_bindings
-       SET gate_state = ?, last_error = ?, updated_at = ?
+       SET gate_state = ?, paused = 0, last_error = ?, updated_at = ?
        WHERE installation_id = ? AND objective_id = ? AND revision = ? AND issue_id = ?`
     )
     .run(
       state,
       error ?? null,
+      new Date().toISOString(),
+      key.installationId,
+      key.objectiveId,
+      key.revision,
+      issueId
+    )
+  return this.getMiotsuObjectiveIssueBinding(key, issueId)
+}
+
+/** Pauses one issue's work without pausing independent branches. */
+export function setMiotsuObjectiveIssuePaused(
+  this: OrchestrationDb,
+  key: ObjectiveKey,
+  issueId: number,
+  paused: boolean,
+  reason?: string
+): MiotsuObjectiveIssueBinding | null {
+  this.db
+    .prepare(
+      `UPDATE miotsu_objective_issue_bindings
+       SET paused = ?, last_error = ?, updated_at = ?
+       WHERE installation_id = ? AND objective_id = ? AND revision = ? AND issue_id = ?`
+    )
+    .run(
+      paused ? 1 : 0,
+      reason ?? null,
       new Date().toISOString(),
       key.installationId,
       key.objectiveId,
@@ -171,6 +198,7 @@ function exposeBinding(row: BindingRow): MiotsuObjectiveIssueBinding {
     dependsOn: readNumberArray(row.depends_on),
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the schema constrains the value to the gate states.
     gateState: row.gate_state as MiotsuObjectiveExecutionGateState,
+    paused: row.paused !== 0,
     attempts: row.attempts,
     lastError: row.last_error,
     createdAt: row.created_at,
@@ -202,6 +230,7 @@ export type MiotsuObjectiveIssueBindingStoreMethods = {
   getMiotsuObjectiveIssueBindingByTask: typeof getMiotsuObjectiveIssueBindingByTask
   listMiotsuObjectiveIssueBindings: typeof listMiotsuObjectiveIssueBindings
   setMiotsuObjectiveIssueGate: typeof setMiotsuObjectiveIssueGate
+  setMiotsuObjectiveIssuePaused: typeof setMiotsuObjectiveIssuePaused
   incrementMiotsuObjectiveIssueAttempt: typeof incrementMiotsuObjectiveIssueAttempt
 }
 
@@ -212,6 +241,7 @@ export function attachMiotsuObjectiveIssueBindingStore(ctor: { prototype: object
     getMiotsuObjectiveIssueBindingByTask,
     listMiotsuObjectiveIssueBindings,
     setMiotsuObjectiveIssueGate,
+    setMiotsuObjectiveIssuePaused,
     incrementMiotsuObjectiveIssueAttempt
   })
 }

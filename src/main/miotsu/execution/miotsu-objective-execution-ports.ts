@@ -35,6 +35,12 @@ export type MiotsuObjectiveExecutionPorts = Readonly<{
     issueId: number
     taskId: string
   }) => Promise<{ ok: boolean; error?: Readonly<{ message: string }> }>
+  /** The explicit `objectives.complete` operation, called only after every required receipt exists. */
+  completeObjective?: (input: {
+    association: MiotsuObjectiveRunAssociation
+    objective: MiotsuObjectiveRecord
+    receiptIds: readonly string[]
+  }) => Promise<{ ok: boolean; error?: Readonly<{ message: string }> }>
   reportStatus?: (input: {
     association: MiotsuObjectiveRunAssociation
     objective: MiotsuObjectiveRecord
@@ -48,5 +54,8 @@ export type MiotsuObjectiveExecutionPorts = Readonly<{
   }) => Promise<unknown>
   merge?: (
     request: MiotsuObjectiveMergeRequest
-  ) => Promise<{ ok: true; mergeSha: string } | { ok: false; message: string }>
+  ) => Promise<
+    | { ok: true; mergeSha: string; targetBranch?: string; mergedAt?: string }
+    | { ok: false; message: string }
+  >
 }>

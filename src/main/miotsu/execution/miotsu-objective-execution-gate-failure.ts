@@ -37,6 +37,10 @@ export async function failObjectiveIssueGate(
     )
     db.setTaskCompletionGate(binding.taskId, 'failed', reason)
     db.updateTaskStatus(binding.taskId, 'failed', JSON.stringify({ code, message }))
+    db.updateMiotsuObjectiveExecutionControl(objectiveBindingKey(association), {
+      outcome: 'blocked',
+      outcomeReason: reason
+    })
     db.db.exec('COMMIT')
   } catch (error) {
     if (db.db.isTransaction) {

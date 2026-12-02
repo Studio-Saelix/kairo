@@ -1,6 +1,7 @@
 import type { OrchestrationDb } from '../orchestration-db'
 import type {
   MiotsuObjectiveExecutionControl,
+  MiotsuObjectiveExecutionOutcome,
   MiotsuObjectiveExecutionSnapshot
 } from '../../../../../shared/miotsu/miotsu-objective-execution-types'
 import type { ObjectiveKey } from './miotsu-objective-issue-binding-store'
@@ -15,6 +16,9 @@ type ControlRow = {
   cancel_reason: string | null
   last_action_key: string | null
   authorized_scope: string | null
+  outcome: string
+  outcome_reason: string | null
+  completed_at: string | null
   created_at: string
   updated_at: string
 }
@@ -62,6 +66,9 @@ export function updateMiotsuObjectiveExecutionControl(
     cancelReason?: string | null
     lastActionKey?: string | null
     authorizedScope?: string | null
+    outcome?: MiotsuObjectiveExecutionOutcome
+    outcomeReason?: string | null
+    completedAt?: string | null
   }>
 ): MiotsuObjectiveExecutionControl {
   this.adoptMiotsuObjectiveExecutionControl(key)
@@ -90,6 +97,18 @@ export function updateMiotsuObjectiveExecutionControl(
   if (patch.authorizedScope !== undefined) {
     assignments.push('authorized_scope = ?')
     values.push(patch.authorizedScope)
+  }
+  if (patch.outcome !== undefined) {
+    assignments.push('outcome = ?')
+    values.push(patch.outcome)
+  }
+  if (patch.outcomeReason !== undefined) {
+    assignments.push('outcome_reason = ?')
+    values.push(patch.outcomeReason)
+  }
+  if (patch.completedAt !== undefined) {
+    assignments.push('completed_at = ?')
+    values.push(patch.completedAt)
   }
   if (assignments.length > 0) {
     this.db
@@ -133,6 +152,10 @@ function exposeControl(row: ControlRow): MiotsuObjectiveExecutionControl {
     cancelReason: row.cancel_reason,
     lastActionKey: row.last_action_key,
     authorizedScope: row.authorized_scope,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this module writes the outcome values.
+    outcome: row.outcome as MiotsuObjectiveExecutionOutcome,
+    outcomeReason: row.outcome_reason,
+    completedAt: row.completed_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at
   }

@@ -149,7 +149,9 @@ export function pauseMiotsuObjectiveExecution(
   const control = db.updateMiotsuObjectiveExecutionControl(objectiveBindingKey(association), {
     paused: true,
     pauseReason: reason,
-    lastActionKey: actionKey
+    lastActionKey: actionKey,
+    outcome: 'blocked',
+    outcomeReason: reason
   })
   return readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, control)
 }
@@ -171,7 +173,8 @@ export function resumeMiotsuObjectiveExecution(
   const control = db.updateMiotsuObjectiveExecutionControl(objectiveBindingKey(association), {
     paused: false,
     pauseReason: null,
-    lastActionKey: actionKey
+    lastActionKey: actionKey,
+    ...(current.outcome === 'completed' ? {} : { outcome: 'running' as const, outcomeReason: null })
   })
   return readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, control)
 }
@@ -191,7 +194,9 @@ export function cancelMiotsuObjectiveExecution(
     paused: true,
     cancelReason: reason,
     pauseReason: reason,
-    lastActionKey: actionKey
+    lastActionKey: actionKey,
+    outcome: 'cancelled',
+    outcomeReason: reason
   })
   return readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, control)
 }
@@ -226,7 +231,13 @@ export function retryMiotsuObjectiveExecutionTask(
     db.reopenTask(task.id, status)
     db.setTaskCompletionGate(task.id, 'pending')
     db.incrementMiotsuObjectiveIssueAttempt(key, issueId)
-    db.updateMiotsuObjectiveExecutionControl(key, { lastActionKey: actionKey })
+    db.setMiotsuObjectiveIssuePaused(key, issueId, false)
+    db.updateMiotsuObjectiveExecutionControl(key, {
+      lastActionKey: actionKey,
+      ...(control?.outcome === 'blocked'
+        ? { outcome: 'running' as const, outcomeReason: null }
+        : {})
+    })
     db.db.exec('COMMIT')
   } catch (error) {
     if (db.db.isTransaction) {

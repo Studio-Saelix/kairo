@@ -1,13 +1,15 @@
 import type {
   MiotsuObjectiveEvidenceReceipt,
   MiotsuObjectiveEvidenceResult,
+  MiotsuObjectiveRecord,
   MiotsuObjectiveRunAssociation,
   MiotsuObjectiveRunResult,
   MiotsuObjectiveSelection
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { readMiotsuObjectiveApi } from './miotsu-objective-api'
 import { buildMiotsuObjectiveReceipt, canonicalJson } from './miotsu-objective-receipt'
-import { parseMiotsuObjectiveRunResult } from './miotsu-objective-result-model'
+import { deriveObjectiveRunResult } from './miotsu-objective-evidence'
+import { objectiveBindingKey } from './miotsu-objective-execution-binding'
 import { reportMiotsuObjectiveEvidenceApi } from './miotsu-objective-write-api'
 import { reconcileMiotsuObjective } from './miotsu-objective-reconcile'
 import { revokeForCredentialChange } from './miotsu-objective-intake-operations'
@@ -25,8 +27,6 @@ import {
   type MiotsuObjectiveOpened,
   type MiotsuObjectiveRuntime
 } from './miotsu-objective-service-context'
-
-type RecordedTaskEvidence = Readonly<{ taskId: string; result: MiotsuObjectiveRunResult }>
 
 export async function reportObjectiveEvidence(
   runtime: MiotsuObjectiveRuntime,
@@ -90,15 +90,22 @@ export async function reportObjectiveEvidence(
   if (reconciled.phase !== 'active') {
     return error('objective_state', 'Only a started claim can append evidence.', 'inactive_claim')
   }
-  const recorded = findRecordedTaskEvidence(runtime, association, args.issueId, args.taskId)
+  const recorded = readObservedEvidence(
+    runtime,
+    association,
+    read.objective,
+    args.issueId,
+    args.taskId,
+    reconciled.claim.branch
+  )
   if (recorded === null) {
     return error(
       'objective_refused',
-      'Kairo has no completed task evidence for this issue in the pinned Run; it will not invent a receipt.',
+      'Kairo has no independently observed evidence for this issue in the pinned Run; it will not invent a receipt.',
       'evidence_missing'
     )
   }
-  const built = buildMiotsuObjectiveReceipt(read.objective, reconciled.claim, recorded.result)
+  const built = buildMiotsuObjectiveReceipt(read.objective, reconciled.claim, recorded)
   if (!built.ok) {
     return error('objective_refused', built.message, built.code)
   }
@@ -216,41 +223,26 @@ function historicalReceipt(
 }
 
 /**
- * Evidence comes only from a completed orchestration task Kairo recorded in the pinned Run. The
- * task result is untrusted data; the receipt builder still verifies it against the objective.
+ * Evidence comes only from what Kairo observed and persisted for this issue. A worker's task
+ * result is never read here; the receipt builder still validates the observed facts.
  */
-function findRecordedTaskEvidence(
+function readObservedEvidence(
   runtime: MiotsuObjectiveRuntime,
   association: MiotsuObjectiveRunAssociation,
+  objective: MiotsuObjectiveRecord,
   issueId: number,
-  taskId: string | undefined
-): RecordedTaskEvidence | null {
-  const params: (string | number)[] = [association.runId]
-  let sql = `SELECT id, result FROM tasks WHERE run_id = ? AND status = 'completed' AND result IS NOT NULL`
-  if (taskId !== undefined) {
-    sql += ` AND id = ?`
-    params.push(taskId)
+  taskId: string | undefined,
+  branch: string
+): MiotsuObjectiveRunResult | null {
+  const key = objectiveBindingKey(association)
+  const binding = runtime.db.getMiotsuObjectiveIssueBinding(key, issueId)
+  if (binding === null || (taskId !== undefined && binding.taskId !== taskId)) {
+    return null
   }
-  sql += ` ORDER BY completed_at DESC, rowid DESC`
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the task rows selected by the fixed query.
-  const rows = runtime.db.db.prepare(sql).all(...params) as {
-    id: string
-    result: string | null
-  }[]
-  for (const row of rows) {
-    if (row.result === null) {
-      continue
-    }
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(row.result)
-    } catch {
-      continue
-    }
-    const result = parseMiotsuObjectiveRunResult(parsed)
-    if (result !== null && result.issueId === issueId) {
-      return { taskId: row.id, result }
-    }
+  const row = runtime.db.getMiotsuObjectiveIssueEvidence(key, issueId)
+  if (row?.evidence === null || row?.evidence === undefined || row.taskId !== binding.taskId) {
+    return null
   }
-  return null
+  const derived = deriveObjectiveRunResult(objective, binding, row.evidence, branch)
+  return derived.ok ? derived.result : null
 }

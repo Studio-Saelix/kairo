@@ -21,12 +21,14 @@ export type {
 
 export type {
   MiotsuObjectiveDocument,
+  MiotsuObjectiveEvidenceFinding,
   MiotsuObjectiveExecutionAdvance,
   MiotsuObjectiveExecutionBinding,
   MiotsuObjectiveExecutionBindingResult,
   MiotsuObjectiveExecutionControl,
   MiotsuObjectiveExecutionFailure,
   MiotsuObjectiveExecutionGateState,
+  MiotsuObjectiveExecutionOutcome,
   MiotsuObjectiveExecutionRefusal,
   MiotsuObjectiveExecutionSnapshot,
   MiotsuObjectiveIssueBinding,
@@ -35,6 +37,9 @@ export type {
   MiotsuObjectiveNode,
   MiotsuObjectiveNodeReadiness,
   MiotsuObjectiveNodeRole,
+  MiotsuObjectiveObservedEvidence,
+  MiotsuObjectiveObservedReview,
+  MiotsuObjectiveObservedTest,
   MiotsuObjectiveTaskDispatch
 } from './miotsu-objective-execution-types'
 

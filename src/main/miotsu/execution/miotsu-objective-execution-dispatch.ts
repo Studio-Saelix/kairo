@@ -12,7 +12,6 @@ import {
   KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES
 } from './miotsu-objective-execution-constraints'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
-import { parseMiotsuObjectiveRunResult } from './miotsu-objective-result-model'
 
 export async function dispatchReadyObjectiveTasks(
   db: OrchestrationDb,
@@ -38,7 +37,7 @@ export async function dispatchReadyObjectiveTasks(
       break
     }
     const binding = bindingsByTask.get(task.id)
-    if (binding === undefined) {
+    if (binding === undefined || binding.paused) {
       continue
     }
     const checked = checkMiotsuObjectiveDispatchConstraints(
@@ -65,22 +64,14 @@ export async function dispatchReadyObjectiveTasks(
   return { ok: true, tasks: dispatched }
 }
 
-export function defaultObjectiveGateSnapshot(
-  taskResult: string | null,
+/** A missing observer blocks completion; it never falls back to the worker's task result. */
+export function unobservedObjectiveGateSnapshot(
   binding: MiotsuObjectiveIssueBinding
 ): MiotsuObjectiveIssueGateSnapshot {
-  let result: MiotsuObjectiveIssueGateSnapshot['result']
-  if (taskResult !== null) {
-    try {
-      result = parseMiotsuObjectiveRunResult(JSON.parse(taskResult)) ?? undefined
-    } catch {
-      result = undefined
-    }
-  }
   return {
     issuePresent: true,
-    issueIdentifier: result?.identifier ?? String(binding.issueId),
-    repositoryState: 'clean',
-    ...(result === undefined ? {} : { result })
+    issueIdentifier: String(binding.issueId),
+    repositoryState: 'unavailable',
+    observationError: `No independent evidence source observed issue ${binding.issueId}.`
   }
 }

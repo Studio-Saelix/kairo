@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS miotsu_objective_issue_bindings (
   depends_on TEXT NOT NULL DEFAULT '[]',
   gate_state TEXT NOT NULL DEFAULT 'pending'
     CHECK(gate_state IN ('pending', 'passed', 'failed')),
+  paused INTEGER NOT NULL DEFAULT 0,
   attempts INTEGER NOT NULL DEFAULT 0,
   last_error TEXT,
   created_at TEXT NOT NULL,
@@ -125,8 +126,27 @@ CREATE TABLE IF NOT EXISTS miotsu_objective_execution_controls (
   cancel_reason TEXT,
   last_action_key TEXT,
   authorized_scope TEXT,
+  outcome TEXT NOT NULL DEFAULT 'running',
+  outcome_reason TEXT,
+  completed_at TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   PRIMARY KEY (installation_id, objective_id, revision)
 );
+CREATE TABLE IF NOT EXISTS miotsu_objective_issue_evidence (
+  installation_id TEXT NOT NULL,
+  objective_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  issue_id INTEGER NOT NULL,
+  task_id TEXT NOT NULL,
+  attempt INTEGER NOT NULL DEFAULT 0,
+  state TEXT NOT NULL DEFAULT 'collected'
+    CHECK(state IN ('collected', 'verified', 'rejected')),
+  payload TEXT NOT NULL,
+  observed_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (installation_id, objective_id, revision, issue_id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_miotsu_objective_issue_evidence_task
+  ON miotsu_objective_issue_evidence(task_id);
 `

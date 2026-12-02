@@ -8,6 +8,7 @@ import {
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { join } from 'node:path'
 import type { MiotsuObjectiveRunResult } from '../../../shared/miotsu/miotsu-objective-types'
+import { observedFromResult } from './miotsu-objective-observed-evidence.test-fixture'
 
 let cleanup: (() => Promise<void>) | null = null
 let extraCleanup: (() => Promise<void>) | null = null
@@ -55,11 +56,37 @@ function postRequests(server: FakeObjectiveServer, suffix: string) {
 function seedTaskEvidence(
   context: Awaited<ReturnType<typeof createObjectiveTestContext>>,
   runId: string,
-  evidence: MiotsuObjectiveRunResult
+  result: MiotsuObjectiveRunResult
 ): string {
-  const task = context.db.createTask({ runId, spec: 'Record objective evidence' })
-  context.db.updateTaskStatus(task.id, 'completed', JSON.stringify(evidence))
-  return task.id
+  const association = context.db.getMiotsuObjectiveRunByRunId(runId)
+  const binding =
+    association === null
+      ? null
+      : context.db.getMiotsuObjectiveIssueBinding(
+          {
+            installationId: association.installationId,
+            objectiveId: association.objectiveId,
+            revision: association.revision
+          },
+          result.issueId
+        )
+  if (association === null || binding === null) {
+    const task = context.db.createTask({ runId, spec: 'Record objective evidence' })
+    context.db.updateTaskStatus(task.id, 'completed', JSON.stringify(result))
+    return task.id
+  }
+  context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result))
+  context.db.upsertMiotsuObjectiveIssueEvidence({
+    installationId: association.installationId,
+    objectiveId: association.objectiveId,
+    revision: association.revision,
+    issueId: result.issueId,
+    taskId: binding.taskId,
+    attempt: 0,
+    state: 'verified',
+    evidence: observedFromResult(result, binding.baseBranch)
+  })
+  return binding.taskId
 }
 
 describe('Miotsu objective intake and lifecycle', () => {
@@ -605,7 +632,7 @@ describe('Miotsu objective intake and lifecycle', () => {
     if (evidence.ok) {
       return
     }
-    expect(evidence.error.detail).toBe('ci_unverified')
+    expect(evidence.error.detail).toBe('ci_required')
   })
 
   it('refuses a scope narrowing instead of widening or downgrading it', async () => {

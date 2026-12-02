@@ -1,8 +1,8 @@
 import type {
   MiotsuObjectiveIssueBinding,
-  MiotsuObjectiveIssueGateSnapshot,
   MiotsuObjectiveRecord,
-  MiotsuObjectiveRunAssociation
+  MiotsuObjectiveRunAssociation,
+  MiotsuObjectiveRunResult
 } from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 
@@ -12,8 +12,11 @@ export async function mergeObjectiveIssue(
   association: MiotsuObjectiveRunAssociation,
   objective: MiotsuObjectiveRecord,
   binding: MiotsuObjectiveIssueBinding,
-  result: NonNullable<MiotsuObjectiveIssueGateSnapshot['result']>
-): Promise<{ ok: true; mergeSha: string } | { ok: false; message: string }> {
+  result: MiotsuObjectiveRunResult
+): Promise<
+  | { ok: true; mergeSha: string; targetBranch?: string; mergedAt?: string }
+  | { ok: false; message: string }
+> {
   const merge = ports.merge
   if (merge === undefined) {
     return {

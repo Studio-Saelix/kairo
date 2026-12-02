@@ -5,12 +5,13 @@ import type {
   MiotsuObjectiveIssueGateSnapshot,
   MiotsuObjectiveRecord
 } from '../../../shared/miotsu/miotsu-objective-types'
+import { deriveObjectiveRunResult } from './miotsu-objective-evidence'
 import { buildMiotsuObjectiveReceipt } from './miotsu-objective-receipt'
+import { isSha } from './miotsu-objective-receipt-values'
 
 /**
- * Evaluates one issue's completion gate from facts observed independently of the worker. The
- * receipt builder still enforces the objective mapping, paths, criteria, tests, CI, review and
- * merge authorization. REQ-229/REQ-236/REQ-237/REQ-238/REQ-243.
+ * Evaluates one issue's completion gate from evidence Kairo observed independently of the worker.
+ * A worker's success message is never an input. REQ-229/REQ-236/REQ-237/REQ-238/REQ-243.
  */
 export function evaluateMiotsuObjectiveIssueGate(input: {
   objective: MiotsuObjectiveRecord
@@ -20,11 +21,33 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
   snapshot: MiotsuObjectiveIssueGateSnapshot
 }): MiotsuObjectiveIssueGateEvaluation {
   const { objective, claim, binding, dependencies, snapshot } = input
-  if (!snapshot.issuePresent) {
+  if (snapshot.observationError !== undefined) {
+    return refuse('evidence_missing', snapshot.observationError)
+  }
+  if (snapshot.evidence === undefined) {
+    return refuse(
+      'evidence_missing',
+      `No independent observation exists for issue ${binding.issueId}; a worker report is not evidence.`
+    )
+  }
+  const evidence = snapshot.evidence
+  if (!snapshot.issuePresent || !evidence.issue.present) {
     return refuse(
       'issue_context_missing',
       `Issue ${binding.issueId} is no longer readable in Miotsu.`
     )
+  }
+  if (evidence.issue.state === 'canceled') {
+    return refuse(
+      'issue_cancelled',
+      `Issue ${binding.issueId} was cancelled in Miotsu and can never complete.`
+    )
+  }
+  if (
+    snapshot.issueIdentifier !== undefined &&
+    evidence.issue.identifier !== snapshot.issueIdentifier
+  ) {
+    return refuse('issue_context_missing', 'The issue identifier changed since the run started.')
   }
   for (const dependency of binding.dependsOn) {
     const state = dependencies.get(dependency)
@@ -35,69 +58,170 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
       )
     }
   }
-  if (snapshot.repositoryState !== 'clean') {
+  if (snapshot.repositoryState !== 'clean' || evidence.repository.state !== 'clean') {
     return refuse(
       'repository_state',
-      `The repository for issue ${binding.issueId} is ${snapshot.repositoryState}; a gate needs committed, verified work.`
+      `The repository for issue ${binding.issueId} is not clean; a gate needs committed work.`
     )
   }
-  const result = snapshot.result
-  if (result === undefined) {
-    return refuse(
-      'evidence_missing',
-      `Issue ${binding.issueId} has no verified run result for its Task yet.`
-    )
-  }
-  if (result.issueId !== binding.issueId || result.issueKind !== binding.issueKind) {
-    return refuse('evidence_mismatch', 'The run result does not match the bound issue and kind.')
-  }
-  if (snapshot.issueIdentifier !== undefined && result.identifier !== snapshot.issueIdentifier) {
-    return refuse('issue_context_missing', 'The issue identifier changed since the run result.')
-  }
-  if (
-    snapshot.headSha !== undefined &&
-    result.implementationSha !== undefined &&
-    snapshot.headSha !== result.implementationSha
-  ) {
+  if (evidence.repository.baseBranch !== binding.baseBranch) {
     return refuse(
       'repository_state',
-      'The observed repository head is not the implementation SHA the result names.'
+      `The observed base branch is ${evidence.repository.baseBranch}, not the pinned ${binding.baseBranch}.`
     )
+  }
+  const implementation = evidence.implementation
+  if (implementation !== undefined) {
+    if (implementation.branch !== claim.branch) {
+      return refuse(
+        'branch_mismatch',
+        `The implementation branch is ${implementation.branch}, not the claimed ${claim.branch}.`
+      )
+    }
+    const observedHead = evidence.repository.headSha ?? snapshot.headSha
+    if (observedHead !== undefined && observedHead !== implementation.headSha) {
+      return refuse(
+        'repository_state',
+        'The observed repository head is not the implementation head the evidence names.'
+      )
+    }
+    if (
+      implementation.headSha !== evidence.repository.headSha &&
+      evidence.repository.headSha !== undefined
+    ) {
+      return refuse(
+        'repository_state',
+        'The implementation head is not the observed repository head.'
+      )
+    }
   }
 
-  const mergeSha = snapshot.mergeSha ?? result.mergeSha
-  const mergeDisposition = result.mergeDisposition
-  if (objective.merge.authorized) {
-    if (result.review.outcome !== 'approved') {
-      return refuse('review_required', 'A merge needs an approving independent review.')
+  const derived = deriveObjectiveRunResult(objective, binding, evidence, claim.branch)
+  if (!derived.ok) {
+    return refuse(derived.code, derived.message)
+  }
+  const result = derived.result
+
+  if (result.review.outcome !== 'approved') {
+    return refuse('review_required', 'The independent review did not approve this work.')
+  }
+  if (evidence.review.findings.some((finding) => finding.status !== 'resolved')) {
+    return refuse('review_findings_open', 'The independent review left findings unresolved.')
+  }
+
+  for (const requiredTest of objective.verification.requiredTests) {
+    const observed = evidence.tests.find((test) => test.command === requiredTest)
+    if (observed === undefined || observed.status !== 'passed') {
+      return refuse('required_test_missing', `Required test did not pass: ${requiredTest}`)
     }
-    if (mergeSha === undefined) {
+    if (
+      observed.headSha !== undefined &&
+      implementation !== undefined &&
+      observed.headSha !== implementation.headSha
+    ) {
+      return refuse(
+        'sha_mismatch',
+        `Required test ${requiredTest} ran at ${observed.headSha}, not the implementation head.`
+      )
+    }
+  }
+  if (evidence.tests.some((test) => test.status === 'failed')) {
+    return refuse('required_test_missing', 'A recorded test or quality command failed.')
+  }
+  if (evidence.checks.some((check) => check.status === 'failed')) {
+    return refuse('ci_unverified', 'A recorded CI check failed.')
+  }
+  for (const check of evidence.checks) {
+    if (
+      check.headSha !== undefined &&
+      implementation !== undefined &&
+      check.headSha !== implementation.headSha
+    ) {
+      return refuse(
+        'sha_mismatch',
+        `Check ${check.name} was recorded for ${check.headSha}, not the implementation head.`
+      )
+    }
+  }
+  const requiredChecks = new Set(objective.merge.requiredChecks)
+  for (const name of requiredChecks) {
+    const passed = evidence.checks.some(
+      (check) =>
+        check.name === name &&
+        check.status === 'passed' &&
+        (check.headSha === undefined ||
+          implementation === undefined ||
+          check.headSha === implementation.headSha)
+    )
+    if (!passed) {
+      return refuse(
+        'ci_unverified',
+        `Required check did not pass at the implementation head: ${name}`
+      )
+    }
+  }
+  if (objective.verification.requireCi) {
+    const passed = evidence.checks.some(
+      (check) =>
+        check.status === 'passed' &&
+        check.url !== undefined &&
+        (check.headSha === undefined ||
+          implementation === undefined ||
+          check.headSha === implementation.headSha)
+    )
+    if (!passed) {
+      return refuse('ci_required', 'The objective requires a passed CI check at the head.')
+    }
+  }
+
+  const requiredCriteria = [
+    ...(objective.acceptanceCriteria.find((entry) => entry.issueId === binding.issueId)?.criteria ??
+      []),
+    ...objective.verification.criteria
+  ]
+  for (const criterion of new Set(requiredCriteria)) {
+    const reported = evidence.criteria.find((entry) => entry.criterion === criterion)
+    if (reported === undefined) {
+      return refuse('criteria_missing', `The evidence does not report criterion: ${criterion}`)
+    }
+    if (!reported.verified) {
+      return refuse('criteria_unverified', `Criterion was not verified: ${criterion}`)
+    }
+  }
+
+  const merge = evidence.merge
+  if (objective.merge.authorized) {
+    if (merge === undefined) {
       return refuse('merge_missing', 'The objective authorizes a merge, and none was recorded.')
     }
-  } else if (mergeSha !== undefined) {
+    if (!isSha(merge.mergeSha)) {
+      return refuse('invalid_value', 'The recorded merge is not a commit id.')
+    }
+    if (merge.targetBranch !== binding.baseBranch) {
+      return refuse(
+        'merge_target_mismatch',
+        `The merge targeted ${merge.targetBranch}, not the pinned ${binding.baseBranch}.`
+      )
+    }
+    if (merge.method !== objective.merge.method) {
+      return refuse('merge_method_mismatch', 'The merge method differs from the objective policy.')
+    }
+  } else if (merge !== undefined) {
     return refuse('merge_not_authorized', 'The objective does not authorize this merge.')
-  } else if (mergeDisposition !== 'not_authorized') {
-    return refuse(
-      'merge_not_authorized',
-      'Work without merge authorization must report mergeDisposition not_authorized.'
-    )
   }
 
-  const built = buildMiotsuObjectiveReceipt(objective, claim, {
-    ...result,
-    ...(mergeSha === undefined ? {} : { mergeSha })
-  })
+  const built = buildMiotsuObjectiveReceipt(objective, claim, result)
   if (!built.ok) {
     return { ok: false, code: built.code, message: built.message }
   }
   return {
     ok: true,
-    result: { ...result, ...(mergeSha === undefined ? {} : { mergeSha }) },
+    result,
     mergeDisposition:
-      mergeDisposition ?? (mergeSha === undefined ? 'not_authorized' : 'not_applicable'),
+      result.mergeDisposition ?? (merge === undefined ? 'not_authorized' : 'not_applicable'),
     ...(result.mergeReason === undefined ? {} : { mergeReason: result.mergeReason }),
-    ...(mergeSha === undefined ? {} : { mergeSha }),
-    pauseForMerge: objective.merge.authorized !== true
+    ...(merge === undefined ? {} : { mergeSha: merge.mergeSha }),
+    pauseForMerge: objective.merge.authorized !== true && binding.issueKind === 'code'
   }
 }
 
@@ -109,7 +233,7 @@ function refuse(code: string, message: string): MiotsuObjectiveIssueGateEvaluati
 export function verifyMiotsuObjectiveMergePreconditions(
   objective: MiotsuObjectiveRecord,
   claim: MiotsuObjectiveClaim,
-  result: NonNullable<MiotsuObjectiveIssueGateSnapshot['result']>
+  result: Parameters<typeof buildMiotsuObjectiveReceipt>[2]
 ): { ok: true } | { ok: false; code: string; message: string } {
   if (result.review.outcome !== 'approved') {
     return { ok: false, code: 'review_required', message: 'A merge needs an approving review.' }

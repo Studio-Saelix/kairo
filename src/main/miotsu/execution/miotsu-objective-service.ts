@@ -87,7 +87,20 @@ export class MiotsuObjectiveService {
             objective: input.objective.objectiveId,
             runId: input.association.runId,
             reason: `unsupported_capability: ${input.message}`
-          }))
+          })),
+      completeObjective:
+        options.execution?.completeObjective ??
+        (async (input) => {
+          const result = await completeObjective(this.runtime, {
+            ...selectionOf(input.association),
+            objective: input.objective.objectiveId,
+            runId: input.association.runId,
+            receiptIds: input.receiptIds
+          })
+          return result.ok
+            ? { ok: true as const }
+            : { ok: false as const, error: { message: result.error.message } }
+        })
     }
     const executor = new MiotsuObjectiveExecutor(options.db, execution)
     this.executor = executor
