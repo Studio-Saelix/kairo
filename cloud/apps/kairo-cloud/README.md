@@ -64,6 +64,79 @@ HTML must never run beside it. Both directions are refused by the app itself, no
   commits; the daily sweep removes superseded versions, deleted artifacts and crash orphans after a
   7-day grace. Rows are soft-deleted so a slug is never reused.
 
+## Skill sharing (KC-S1)
+
+Immutable skill package versions with pins and share links. Off by default: `SKILL_SHARING_ENABLED`
+must be `true` (or `1`), otherwise none of these routes exist and every one is a plain
+`404 {error:'not_found'}` from the app's not-found handler — it fails closed and touches neither the
+skill tables nor the storage volume.
+
+| Method | Path                                                          | Auth               |
+| ------ | ------------------------------------------------------------- | ------------------ |
+| POST   | `/v1/skill-packages/uploads`                                   | owner + key        |
+| POST   | `<policy.url>` (`/v1/skill-packages/uploads/{id}/archive`)     | signed policy      |
+| POST   | `/v1/skill-packages/uploads/{uploadId}/finalize`               | owner + key        |
+| POST   | `/v1/skill-packages/{packageId}/shares`                        | owner + key        |
+| GET    | `/v1/skill-packages/{packageId}`                               | owner              |
+| GET    | `/v1/skill-packages/by-name/{name}`                            | owner              |
+| POST   | `/v1/skill-packages/{packageId}/versions/{versionId}/download-grants` | owner      |
+| GET    | `/v1/skill-shares/{shareId}`                                   | anonymous          |
+| POST   | `/v1/skill-shares/{shareId}/download-grants`                   | anonymous          |
+| GET    | `/v1/skill-shares`                                             | owner              |
+| DELETE | `/v1/skill-shares/{shareId}`                                   | owner              |
+| DELETE | `/v1/skill-packages/{packageId}`                               | owner              |
+| GET    | `<grant.url>` (`/v1/skill-grants/{token}`)                     | signed grant, GET  |
+
+"owner + key" means a Cloud access token plus an `Idempotency-Key` header, scoped to the account.
+Another account's id (or a tombstoned one) is an identical `404` with a code, never a `403`.
+
+- **Transport.** One deterministic `tar.gz`. Both layouts install: the bundle layout
+  (`plugin.json`, `dev.orca.skill-sharing/manifest.json`, `skills/<name>/…`) and the legacy layout
+  (`manifest.json`, `skill/…`). `plugin.json` must exist and agree with the bundle manifest.
+- **Upload.** The mint returns a signed policy URL on this origin, good for 15 minutes and one post.
+  The policy binds the upload id, the account, the expected sha256 and the expected compressed
+  bytes. The body is `multipart/form-data` with `file` last, filename `package.tar.gz`, type
+  `application/vnd.orca.skill+tar+gzip`. The archive streams into `skills/quarantine/`; the actual
+  size and sha256 are recomputed and a mismatch marks the upload failed (`skill_package_upload_mismatch`,
+  or `skill_package_compressed_size_limit` past 40 MiB).
+- **Finalize.** The server does not trust any client digest. It streams the quarantined archive,
+  gunzips it under a 40 MiB output cap, parses the tar itself and refuses absolute paths, `..`, NUL,
+  backslashes, over 1024 bytes, deeper than 16 segments, case-folded collisions, duplicate names and
+  any entry that is not a regular file. Tar entries must match the manifest exactly (no extras, no
+  missing files, equal sizes and mode bits); every file sha256, identity sha256, skill digest and the
+  bundle digest are recomputed; `SKILL.md` is required per skill; ids and names must be unique. Caps
+  are applied to the real stream: 40 MiB compressed, 40 MiB decompressed, 32 MiB payload, 4 MiB per
+  file, 512 files, 1 MiB per manifest JSON. The version's `packageId`/`versionId` must match the
+  archive's embedded ids (the upload row chooses the account, and a competing id is a coded `409`).
+  Bytes are promoted by an atomic rename into a content-addressed key *before* the version row
+  commits, so a failure leaves no version and releases the reservation.
+- **Storage.** `SKILL_STORAGE_ROOT` (default `skills/` under `ARTIFACTS_DIR`) holds
+  `blobs/<first two hex>/<sha256>.tar.gz` and `quarantine/<uploadId>`. Version rows are immutable
+  (a trigger rejects `UPDATE`; the runtime role also has no `UPDATE` grant). Blobs are swept only
+  when no live version references them and every grant minted before the package's deletion has
+  expired; that is at least 5 minutes after a delete. Upload expiry and quarantine cleanup run hourly
+  and daily.
+- **Quota.** `SKILL_MAX_PACKAGES_PER_ACCOUNT` (100) and `SKILL_MAX_BYTES_PER_ACCOUNT` (1 GiB).
+  Minting reserves the declared bytes and a package slot transactionally against the account row;
+  finalize settles the actual bytes and releases on failure or expiry. Exceeding either answers
+  `413 skill_package_storage_quota_exceeded`, never a 500.
+- **Lifecycle.** Delete package = revoke its shares, tombstone the row, sweep unreferenced blobs.
+  Delete share = set `revoked_at`; the row is never erased. Tombstoned package and share ids are
+  never reused, and a deleted package's name becomes free again while its old id stays reserved.
+- **Anonymity.** Share ids are 192 random bits; no token is accepted on routes 8, 9 and 13; those
+  answers are `Cache-Control: no-store`. Missing, revoked, deleted and expired shares are one
+  identical `404 {code:'skill_share_not_found'}`. Request logs keep only the path shape
+  (`/v1/skill-shares/:id`, `/v1/skill-grants/:id`), and no raw address is stored or logged; anonymous
+  throttling keys a memory-only salted hash of the source.
+
+Coded refusals the client understands: `skill_package_name_taken`, `skill_package_id_conflict`,
+`skill_package_version_conflict`, `skill_package_compressed_size_limit`,
+`skill_package_expanded_size_limit`, `skill_package_total_size_limit`,
+`skill_package_file_size_limit`, `skill_package_storage_quota_exceeded`,
+`skill_package_archive_invalid`, `skill_package_upload_mismatch`, `skill_grant_target_moved`,
+`skill_package_not_found`, `skill_share_not_found`, `skill_grant_not_found`, and
+`skill_package_name_free` (route 6 only, where a 404 is a normal answer).
+
 ## Connector (phase 3)
 
 All connector routes take `Authorization: Bearer <connector token>`, whose `(sub, mid)` scopes every
