@@ -9,7 +9,7 @@ export const AGENT_PLUGIN_SCHEMA_V1 = 'https://agent-plugins.org/schemas/1.0.0/p
 
 export const SKILL_ID = /^[A-Za-z0-9_-]{1,128}$/
 export const SKILL_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/
-const BUNDLE_NAME = /^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$/
+export const BUNDLE_NAME = /^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$/
 const SHA256 = /^[a-f0-9]{64}$/
 const WINDOWS_RESERVED_SEGMENT = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?$/i
 // The installer skips these while observing a package, so a manifest that declares one can never
@@ -102,6 +102,13 @@ function refuse(reason: string): never {
   throw new SkillManifestRefusal(reason)
 }
 
+// The package name is the archive's bundleName, or the legacy manifest's name. It must satisfy the
+// same grammar the database and route 6 use, or a legacy name like `legacy-` would pass the archive
+// grammar (which allows a trailing hyphen) and fail the insert with a 500.
+export function validatePackageName(name: string): void {
+  if (!BUNDLE_NAME.test(name) || /[\r\n]/.test(name)) refuse('package_name_invalid')
+}
+
 // Mirrors the client's installer rules so anything accepted here also installs on a stock client.
 export function validateSkillName(name: string): void {
   if (!SKILL_NAME.test(name) || WINDOWS_RESERVED_SEGMENT.test(name)) refuse('skill_name_invalid')
@@ -177,6 +184,7 @@ export function parseLegacyManifest(value: unknown): LegacyManifest {
   const parsed = LegacyManifestSchema.safeParse(value)
   if (!parsed.success) refuse('manifest_invalid')
   validateSkillName(parsed.data.name)
+  validatePackageName(parsed.data.name)
   const seen = new Set<string>()
   const total = validateFileList(parsed.data.files, seen)
   if (total.bytes > SKILL_LIMITS.maxPayloadBytes) refuse('payload_limit')
@@ -188,6 +196,7 @@ export function parseLegacyManifest(value: unknown): LegacyManifest {
 export function parseBundleManifest(value: unknown): BundleManifest {
   const parsed = BundleManifestSchema.safeParse(value)
   if (!parsed.success) refuse('manifest_invalid')
+  validatePackageName(parsed.data.bundleName)
   const names = new Set<string>()
   const ids = new Set<string>()
   let previousName: string | null = null
@@ -281,17 +290,21 @@ function stripQuotePair(value: string): string {
   return trimmed
 }
 
-// The same name resolution the installer uses: a `name:` frontmatter value (plain, quoted or block
-// scalar) or the first level-one heading. A package whose SKILL.md disagrees would be refused at
-// install time, so the server refuses it at finalize.
+// The installer's discovery normalises a `name:` frontmatter value (plain, quoted or block scalar)
+// and falls back to the first level-one heading when it is empty. Duplicate `name:` keys are
+// ambiguous — the installer's map would silently keep the last — so they are refused outright.
 export function skillMarkdownName(markdown: string): string | null {
   const normalized = markdown.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r$/, '')
   const frontmatter = /^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/.exec(normalized)
+  let declared: string | null = null
   if (frontmatter !== null) {
     const lines = (frontmatter[1] ?? '').split('\n')
+    let seen = 0
     for (let index = 0; index < lines.length; index += 1) {
       const match = /^name:\s*(.*)$/.exec(lines[index] ?? '')
       if (match === null) continue
+      seen += 1
+      if (seen > 1) refuse('skill_markdown_name_duplicate')
       const value = (match[1] ?? '').trim()
       if (value === '|' || value === '|-' || value === '>' || value === '>-') {
         const block: string[] = []
@@ -301,12 +314,16 @@ export function skillMarkdownName(markdown: string): string | null {
           block.push(line.replace(/^\s{2}/, ''))
         }
         const joined = block.join(value.startsWith('>') ? ' ' : '\n').replace(/\s+/g, ' ').trim()
-        return joined.length > 0 ? joined : null
+        declared = joined.length > 0 ? joined : null
+        continue
       }
-      const name = stripQuotePair(value)
-      return name.length > 0 ? name : null
+      // Quoted values are unquoted first and trimmed again: `name: "  x  "` is `x`, as discovery
+      // resolves it.
+      const name = stripQuotePair(value).trim()
+      declared = name.length > 0 ? name : null
     }
   }
+  if (declared !== null) return declared
   const body = frontmatter === null ? normalized : normalized.slice(frontmatter[0].length)
   const heading = /^#\s+(.+)$/m.exec(body)
   const name = heading?.[1]?.trim() ?? ''

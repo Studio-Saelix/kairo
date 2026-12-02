@@ -426,4 +426,37 @@ describe('validateSkillPath', () => {
   it('accepts an ordinary relative path', () => {
     expect(() => validateSkillPath('scripts/run.sh')).not.toThrow()
   })
+
+  it('resolves SKILL.md names exactly as discovery does and refuses duplicates', async () => {
+    const quoted = skillArchive({
+      ...LEGACY,
+      files: [{ path: 'SKILL.md', bytes: Buffer.from('---\nname: "  demo  "\n---\n') }]
+    })
+    expect((await inspect(quoted)).name).toBe('demo')
+
+    const headingFallback = skillArchive({
+      ...LEGACY,
+      files: [{ path: 'SKILL.md', bytes: Buffer.from('---\nname:\n---\n\n# demo\n') }]
+    })
+    expect((await inspect(headingFallback)).name).toBe('demo')
+
+    const empty = skillArchive({
+      ...LEGACY,
+      files: [{ path: 'SKILL.md', bytes: Buffer.from('---\nname: ""\n---\n') }]
+    })
+    expect(await refusal(empty)).toBe('skill_markdown_name_mismatch')
+
+    const duplicate = skillArchive({
+      ...LEGACY,
+      files: [{ path: 'SKILL.md', bytes: Buffer.from('---\nname: demo\nname: other\n---\n') }]
+    })
+    expect(await refusal(duplicate)).toBe('skill_markdown_name_duplicate')
+  })
+
+  it('refuses a legacy package name the package grammar cannot store', async () => {
+    const trailingHyphen = skillArchive({ ...LEGACY, name: 'legacy-', files: skillFiles('legacy-') })
+    expect(await refusal(trailingHyphen)).toBe('package_name_invalid')
+    const dottedLegacy = skillArchive({ ...LEGACY, name: 'legacy.name', files: skillFiles('legacy.name') })
+    expect(await refusal(dottedLegacy)).toBe('manifest_invalid')
+  })
 })
