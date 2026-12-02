@@ -53,6 +53,41 @@ function complete(context: Awaited<ReturnType<typeof createObjectiveTestContext>
 }
 
 describe('Miotsu objective production adapters', () => {
+  it('refuses an observed identifier that differs from the pinned graph identifier', async () => {
+    const base = objective()
+    const {
+      context,
+      association,
+      objective: objectiveRecord
+    } = await startedObjective({
+      document: {
+        ...base.document,
+        nodes: base.document.nodes.map((node) =>
+          node.issueId === 101 ? { ...node, identifier: 'MKT-999' } : node
+        )
+      }
+    })
+    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+    complete(context, binding.taskId)
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports({
+        probe: async () => ({
+          issuePresent: true,
+          issueIdentifier: 'MKT-101',
+          repositoryState: 'clean',
+          headSha: SHA,
+          evidence: observed(101)
+        })
+      })
+    )
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.failedIssues).toEqual([101])
+    expect(
+      context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.lastError
+    ).toContain('MKT-101')
+  })
+
   it('dispatches a Task once and records the dispatch id durably', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     const dispatchIds: string[] = []

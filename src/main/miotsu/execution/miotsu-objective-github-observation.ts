@@ -137,7 +137,7 @@ export async function probeObjectiveIssue(
   }
   return {
     issuePresent: true,
-    issueIdentifier: String(binding.issueId),
+    issueIdentifier: issue.issue.identifier,
     repositoryState: repository.state,
     headSha: pulledRequest.headSha,
     evidence
@@ -299,10 +299,9 @@ async function readObservedIssue(
   }
 }
 
-function observationError(binding: MiotsuObjectiveIssueBinding, message: string) {
+function observationError(_binding: MiotsuObjectiveIssueBinding, message: string) {
   return {
     issuePresent: true,
-    issueIdentifier: String(binding.issueId),
     repositoryState: 'unavailable' as const,
     observationError: redactMiotsuSecretText(message)
   }

@@ -51,6 +51,15 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
   ) {
     return refuse('issue_context_missing', 'The issue identifier changed since the run started.')
   }
+  const pinnedIdentifier = objective.document.nodes.find(
+    (node) => node.issueId === binding.issueId
+  )?.identifier
+  if (pinnedIdentifier !== undefined && evidence.issue.identifier !== pinnedIdentifier) {
+    return refuse(
+      'issue_context_missing',
+      `Miotsu reported issue ${evidence.issue.identifier ?? 'unknown'}, not the pinned ${pinnedIdentifier}.`
+    )
+  }
   for (const dependency of binding.dependsOn) {
     const state = dependencies.get(dependency)
     if (state !== 'passed') {

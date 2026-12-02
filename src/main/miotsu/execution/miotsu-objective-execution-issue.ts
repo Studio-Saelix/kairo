@@ -267,7 +267,6 @@ async function observe(
     const detail = error instanceof Error ? error.message : String(error)
     return {
       issuePresent: true,
-      issueIdentifier: String(binding.issueId),
       repositoryState: 'unavailable',
       observationError: `probe failed: the repository observation for issue ${binding.issueId} could not be read (${detail}).`
     }

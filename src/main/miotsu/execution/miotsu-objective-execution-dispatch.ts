@@ -141,7 +141,6 @@ export function unobservedObjectiveGateSnapshot(
     `probe unavailable: no independent evidence source observed issue ${binding.issueId}.`
   return {
     issuePresent: true,
-    issueIdentifier: String(binding.issueId),
     repositoryState: 'unavailable',
     observationError: reason
   }
