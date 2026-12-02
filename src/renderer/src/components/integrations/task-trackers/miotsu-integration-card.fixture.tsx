@@ -21,6 +21,8 @@ const CONNECTION: MiotsuConnectionStatus = {
     { name: 'comments.read', version: 1 }
   ],
   planningProfilePresent: true,
+  executionProfilePresent: false,
+  executionProfileVersion: null,
   tokenPrefix: 'sct_0123…',
   expiresAt: '2027-03-01T00:00:00.000Z',
   connectedAt: '2026-12-01T09:00:00.000Z',

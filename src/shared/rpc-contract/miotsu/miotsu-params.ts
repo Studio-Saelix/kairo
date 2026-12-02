@@ -184,3 +184,80 @@ export const MiotsuProjectGet = lazyZodSchema(() =>
     ...selectionFields
   })
 )
+
+const objectiveField = () => ({
+  objective: requiredString('A Miotsu objective id is required')
+})
+
+const executionTargetField = () => ({
+  executionTarget: z.enum(['interactive', 'ci']).optional()
+})
+
+export const MiotsuObjectiveList = lazyZodSchema(() =>
+  z
+    .object({
+      status: z
+        .enum(['available', 'claimed', 'executing', 'stale', 'completed', 'failed', 'cancelled'])
+        .optional(),
+      updatedSince: OptionalString,
+      includeClosed: OptionalBoolean,
+      limit: OptionalPositiveInteger,
+      cursor: OptionalString,
+      ...selectionFields
+    })
+    .optional()
+)
+
+export const MiotsuObjectiveRead = lazyZodSchema(() =>
+  z.object({ ...objectiveField(), ...selectionFields })
+)
+
+export const MiotsuObjectiveClaim = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    branch: requiredString('A work branch is required'),
+    ...executionTargetField(),
+    ...selectionFields
+  })
+)
+
+export const MiotsuObjectiveStart = lazyZodSchema(() =>
+  z.object({ ...objectiveField(), ...selectionFields })
+)
+
+export const MiotsuObjectiveStatus = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    state: z.enum(['executing', 'blocked', 'waiting', 'failed']),
+    message: OptionalPlainString,
+    ...selectionFields
+  })
+)
+
+export const MiotsuObjectiveComplete = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    receiptIds: z.array(z.string().min(16).max(200)).max(100).optional(),
+    ...selectionFields
+  })
+)
+
+export const MiotsuObjectiveEvidence = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    result: z.unknown(),
+    ...selectionFields
+  })
+)
+
+export const MiotsuObjectiveCancelClaim = lazyZodSchema(() =>
+  z.object({
+    ...objectiveField(),
+    reason: requiredString('A cancellation reason is required'),
+    ...selectionFields
+  })
+)
+
+export const MiotsuObjectiveSync = lazyZodSchema(() =>
+  z.object({ ...objectiveField(), ...selectionFields })
+)

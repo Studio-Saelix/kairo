@@ -19,6 +19,7 @@ import {
   MiotsuSelection,
   MiotsuStatus
 } from '../../../../../../shared/rpc-contract/miotsu/miotsu-params'
+import { MIOTSU_OBJECTIVE_METHODS } from './miotsu-objective-methods'
 
 /** Miotsu's credential and read surface for the CLI, agents, mobile and remote hosts. */
 export const MIOTSU_METHODS = [
@@ -257,7 +258,8 @@ export const MIOTSU_METHODS = [
         project: params.project,
         ...selectionOf(params)
       })
-  })
+  }),
+  ...MIOTSU_OBJECTIVE_METHODS
 ]
 
 function selectionOf(params: { installationId?: string; apiOrigin?: string; account?: string }): {

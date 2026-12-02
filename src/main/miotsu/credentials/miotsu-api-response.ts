@@ -56,19 +56,22 @@ export function mapStatusFailure(
   }
   if (status === 403) {
     const code = errorCode(body, token)
+    const rejectionCode = errorRejectionCode(body, token)
     if (code === 'insufficient_scope') {
       return {
         code: 'insufficient_scope',
         message: 'The Miotsu token lacks the scope this action needs.',
         status,
-        detail: code
+        detail: code,
+        ...(rejectionCode === null ? {} : { rejectionCode })
       }
     }
     return {
       code: 'forbidden',
       message: 'Miotsu refused this action for the token owner. Check the account permission.',
       status,
-      ...(code === null ? {} : { detail: code })
+      ...(code === null ? {} : { detail: code }),
+      ...(rejectionCode === null ? {} : { rejectionCode })
     }
   }
   if (status === 404) {
@@ -80,18 +83,31 @@ export function mapStatusFailure(
   }
   if (status === 409) {
     const code = errorCode(body, token)
+    const rejectionCode = errorRejectionCode(body, token)
     return {
       code: 'conflict',
       message: 'Miotsu reported a conflict for this action.',
       status,
-      ...(code === null ? {} : { detail: code })
+      ...(code === null ? {} : { detail: code }),
+      ...(rejectionCode === null ? {} : { rejectionCode })
     }
   }
   if (status === 412) {
+    const rejectionCode = errorRejectionCode(body, token)
     return {
       code: 'precondition_failed',
       message: 'The Miotsu resource changed before this action; re-read it and try again.',
-      status
+      status,
+      ...(rejectionCode === null ? {} : { rejectionCode })
+    }
+  }
+  if (status === 422) {
+    const rejectionCode = errorRejectionCode(body, token)
+    return {
+      code: 'unprocessable',
+      message: 'Miotsu rejected the request as semantically invalid.',
+      status,
+      ...(rejectionCode === null ? {} : { rejectionCode })
     }
   }
   if (status === 428) {
@@ -172,6 +188,10 @@ function parseRetryAfterSeconds(value: string | null | undefined): number | unde
 }
 
 function errorCode(body: string | null, token?: string): string | null {
+  return errorField(body, 'code', token)
+}
+
+function errorRejectionCode(body: string | null, token?: string): string | null {
   if (body === null) {
     return null
   }
@@ -183,12 +203,15 @@ function errorCode(body: string | null, token?: string): string | null {
       'error' in parsed &&
       typeof parsed.error === 'object' &&
       parsed.error !== null &&
-      'code' in parsed.error &&
-      typeof parsed.error.code === 'string'
+      'details' in parsed.error &&
+      typeof parsed.error.details === 'object' &&
+      parsed.error.details !== null &&
+      'rejectionCode' in parsed.error.details &&
+      typeof parsed.error.details.rejectionCode === 'string'
     ) {
-      const code = parsed.error.code
+      const code = parsed.error.details.rejectionCode
       if (
-        !KNOWN_ERROR_CODES.has(code) ||
+        !KNOWN_REJECTION_CODES.has(code) ||
         code.length > 64 ||
         (token !== undefined && code.includes(token))
       ) {
@@ -198,6 +221,48 @@ function errorCode(body: string | null, token?: string): string | null {
     }
   } catch {}
   return null
+}
+
+const KNOWN_REJECTION_CODES = new Set([
+  'missing_scope',
+  'unauthorized',
+  'scope_conflict',
+  'revision_consumed',
+  'inactive_claim',
+  'terminal_objective',
+  'evidence_required',
+  'issue_kind_mismatch',
+  'issue_not_required',
+  'unsupported_capability',
+  'invalid_objective',
+  'stale_revision'
+])
+
+function errorField(body: string | null, field: string, token?: string): string | null {
+  if (body === null) {
+    return null
+  }
+  try {
+    const parsed: unknown = JSON.parse(body)
+    if (!isRecord(parsed) || !isRecord(parsed.error)) {
+      return null
+    }
+    const code = parsed.error[field]
+    if (
+      typeof code !== 'string' ||
+      !KNOWN_ERROR_CODES.has(code) ||
+      code.length > 64 ||
+      (token !== undefined && code.includes(token))
+    ) {
+      return null
+    }
+    return code
+  } catch {}
+  return null
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isTlsFailure(error: unknown): boolean {

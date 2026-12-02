@@ -40,6 +40,8 @@ const CONNECTION: MiotsuConnectionStatus = {
     { name: 'comments.create', version: 1 }
   ],
   planningProfilePresent: true,
+  executionProfilePresent: false,
+  executionProfileVersion: null,
   tokenPrefix: null,
   expiresAt: null,
   connectedAt: '2026-12-01T00:00:00.000Z',

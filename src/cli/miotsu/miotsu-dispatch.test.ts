@@ -48,7 +48,16 @@ const EXPECTED_METHOD: Record<string, string> = {
   'miotsu issue comment': 'miotsu.issue.comment',
   'miotsu issue transition': 'miotsu.issue.transition',
   'miotsu issue link-pr': 'miotsu.issue.linkPr',
-  'miotsu issue unlink-pr': 'miotsu.issue.unlinkPr'
+  'miotsu issue unlink-pr': 'miotsu.issue.unlinkPr',
+  'miotsu objective list': 'miotsu.objective.list',
+  'miotsu objective read': 'miotsu.objective.read',
+  'miotsu objective claim': 'miotsu.objective.claim',
+  'miotsu objective start': 'miotsu.objective.start',
+  'miotsu objective status': 'miotsu.objective.status',
+  'miotsu objective complete': 'miotsu.objective.complete',
+  'miotsu objective evidence': 'miotsu.objective.evidence',
+  'miotsu objective cancel-claim': 'miotsu.objective.cancelClaim',
+  'miotsu objective sync': 'miotsu.objective.sync'
 }
 
 const REQUIRED_FLAGS: Record<string, Map<string, string | boolean>> = {
@@ -80,7 +89,27 @@ const REQUIRED_FLAGS: Record<string, Map<string, string | boolean>> = {
   'miotsu issue unlink-pr': new Map([
     ['issue', '42'],
     ['link-id', '21']
-  ])
+  ]),
+  'miotsu objective read': new Map([['objective', 'obj-01J0EXAMPLE']]),
+  'miotsu objective claim': new Map([
+    ['objective', 'obj-01J0EXAMPLE'],
+    ['branch', 'feat/objective-endpoint']
+  ]),
+  'miotsu objective start': new Map([['objective', 'obj-01J0EXAMPLE']]),
+  'miotsu objective status': new Map([
+    ['objective', 'obj-01J0EXAMPLE'],
+    ['state', 'executing']
+  ]),
+  'miotsu objective complete': new Map([['objective', 'obj-01J0EXAMPLE']]),
+  'miotsu objective evidence': new Map([
+    ['objective', 'obj-01J0EXAMPLE'],
+    ['result', '{}']
+  ]),
+  'miotsu objective cancel-claim': new Map([
+    ['objective', 'obj-01J0EXAMPLE'],
+    ['reason', 'Workspace closed.']
+  ]),
+  'miotsu objective sync': new Map([['objective', 'obj-01J0EXAMPLE']])
 }
 
 describe('Miotsu CLI dispatch', () => {
@@ -137,7 +166,111 @@ describe('Miotsu CLI dispatch', () => {
     )
     log.mockRestore()
   })
+
+  it('invokes objective intake through the real CLI dispatch with the claim payload', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
+    const requests: { method: string; params: unknown }[] = []
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler only calls `call`, which this fake implements with the success envelope.
+    const client = {
+      call: async (method: string, params: unknown) => {
+        requests.push({ method, params })
+        return {
+          id: '3',
+          ok: true,
+          result: {
+            ok: true,
+            association: RECORDED_ASSOCIATION,
+            objective: RECORDED_OBJECTIVE,
+            claimId: 'clm-01J0EXAMPLE',
+            replayed: false
+          },
+          _meta: { runtimeId: 'runtime' }
+        }
+      }
+    } as unknown as RuntimeClient
+    await dispatch(['miotsu', 'objective', 'claim'], {
+      flags: new Map([
+        ['objective', 'obj-01J0EXAMPLE'],
+        ['branch', 'feat/objective-endpoint'],
+        ['target', 'interactive']
+      ]),
+      client,
+      cwd: '/',
+      json: true
+    })
+    expect(requests).toEqual([
+      {
+        method: 'miotsu.objective.claim',
+        params: {
+          objective: 'obj-01J0EXAMPLE',
+          branch: 'feat/objective-endpoint',
+          executionTarget: 'interactive'
+        }
+      }
+    ])
+    log.mockRestore()
+  })
 })
+
+const RECORDED_ASSOCIATION = {
+  installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
+  apiOrigin: 'https://miotsu.example.test',
+  account: 'work',
+  objectiveId: 'obj-01J0EXAMPLE',
+  revision: 3,
+  graphVersion: 'graph-1',
+  principalId: 'user-7',
+  runId: 'run_test',
+  claimId: 'clm-01J0EXAMPLE',
+  executionRef: 'kairo-ref',
+  claimKey: 'claim-key',
+  branch: 'feat/objective-endpoint',
+  executionTarget: 'interactive',
+  objectiveVersion: 4,
+  objectiveStatus: 'claimed',
+  claimState: 'claimed',
+  started: false,
+  connectionState: 'connected',
+  lastReportedState: null,
+  lastStatusKey: null,
+  lastStatusHash: null,
+  lastSuccessfulSyncAt: null,
+  lastError: null,
+  createdAt: '2026-12-02T09:05:00Z',
+  updatedAt: '2026-12-02T09:05:00Z'
+}
+
+const RECORDED_OBJECTIVE = {
+  objectiveId: 'obj-01J0EXAMPLE',
+  revision: 3,
+  principalId: 'user-7',
+  desiredOutcome: 'Ship the objective endpoint.',
+  status: 'claimed',
+  executionTarget: { requested: 'interactive' },
+  document: { schemaVersion: 1, graphVersion: 'graph-1' },
+  requiredWork: [{ issueId: 42, issueKind: 'code' }],
+  acceptanceCriteria: [],
+  approvedPrerequisites: [],
+  repositories: [],
+  policy: {
+    repositoryScope: 'single',
+    allowAdditionalRepositories: false,
+    maxConcurrentIssues: 1,
+    maxFilesChanged: 1
+  },
+  verification: { criteria: [], requiredTests: [], requireCi: false },
+  merge: { authorized: false, method: 'squash', requiredChecks: [], requireReview: true },
+  constraints: {
+    maxConcurrentWorkers: 1,
+    workerClass: 'agent',
+    modelClass: 'standard',
+    timeoutSeconds: 60
+  },
+  claims: [],
+  createdAt: '2026-12-02T09:05:00Z',
+  updatedAt: '2026-12-02T09:05:00Z',
+  version: 4
+}
 
 function failingClient(calls: string[]): RuntimeClient {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every handler only calls `call`, which this fake implements with the failure envelope.

@@ -1,6 +1,8 @@
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 
+import { MIOTSU_OBJECTIVE_COMMAND_SPECS } from './miotsu-objective'
+
 const SELECTION_FLAGS = [...GLOBAL_FLAGS, 'installation', 'origin', 'account']
 const PAGE_FLAGS = ['limit', 'max-pages']
 const ISSUE_FILTER_FLAGS = [
@@ -257,5 +259,6 @@ export const MIOTSU_COMMAND_SPECS: CommandSpec[] = [
       'A DELETE is safe to retry and a 404 means the link is already gone.'
     ],
     examples: ['kairo miotsu issue unlink-pr MKT-42 --link-id 21 --json']
-  }
+  },
+  ...MIOTSU_OBJECTIVE_COMMAND_SPECS
 ]

@@ -1,0 +1,172 @@
+import type { MiotsuCredentialError } from '../../../shared/miotsu/miotsu-credential-types'
+import type { MiotsuObjectiveEvidenceReceipt } from '../../../shared/miotsu/miotsu-objective-types'
+import { formatMiotsuIfMatch } from '../issues/writes/miotsu-write-request'
+import { requireMiotsuIdempotencyKey } from '../issues/writes/miotsu-idempotency'
+import type { MiotsuReaderAccess } from '../issues/miotsu-issue-reference'
+import { parseMiotsuObjective } from './miotsu-objective-model'
+import {
+  sendMiotsuObjectiveRequest,
+  objectivePath,
+  type MiotsuObjectiveEvidenceApiResult,
+  type MiotsuObjectiveWriteApiResult
+} from './miotsu-objective-api'
+
+export async function startMiotsuObjectiveApi(
+  access: MiotsuReaderAccess,
+  input: Readonly<{
+    objectiveId: string
+    claimId: string
+    ifMatchVersion: number
+    revision: number
+    graphVersion: string
+    executionRef: string
+  }>
+): Promise<MiotsuObjectiveWriteApiResult> {
+  return writeObjective(access, input, 'start', {})
+}
+
+export async function reportMiotsuObjectiveStatusApi(
+  access: MiotsuReaderAccess,
+  input: Readonly<{
+    objectiveId: string
+    claimId: string
+    ifMatchVersion: number
+    idempotencyKey: string
+    revision: number
+    graphVersion: string
+    executionRef: string
+    state: 'executing' | 'blocked' | 'waiting' | 'failed'
+    message?: string
+  }>
+): Promise<MiotsuObjectiveWriteApiResult> {
+  return writeObjective(access, input, 'status', {
+    idempotencyKey: input.idempotencyKey,
+    body: {
+      state: input.state,
+      ...(input.message === undefined ? {} : { message: input.message })
+    }
+  })
+}
+
+export async function completeMiotsuObjectiveApi(
+  access: MiotsuReaderAccess,
+  input: Readonly<{
+    objectiveId: string
+    claimId: string
+    ifMatchVersion: number
+    idempotencyKey: string
+    revision: number
+    graphVersion: string
+    executionRef: string
+    receiptIds: readonly string[]
+  }>
+): Promise<MiotsuObjectiveWriteApiResult> {
+  return writeObjective(access, input, 'complete', {
+    idempotencyKey: input.idempotencyKey,
+    body: { receiptIds: [...input.receiptIds] }
+  })
+}
+
+export async function cancelMiotsuObjectiveClaimApi(
+  access: MiotsuReaderAccess,
+  input: Readonly<{
+    objectiveId: string
+    claimId: string
+    ifMatchVersion: number
+    revision: number
+    graphVersion: string
+    executionRef: string
+    reason: string
+  }>
+): Promise<MiotsuObjectiveWriteApiResult> {
+  return writeObjective(access, input, 'cancel', { body: { reason: input.reason } })
+}
+
+export async function reportMiotsuObjectiveEvidenceApi(
+  access: MiotsuReaderAccess,
+  input: Readonly<{
+    objectiveId: string
+    claimId: string
+    ifMatchVersion: number
+    receipt: MiotsuObjectiveEvidenceReceipt
+  }>
+): Promise<MiotsuObjectiveEvidenceApiResult> {
+  const key = requireMiotsuIdempotencyKey(input.receipt.receiptId)
+  if (typeof key !== 'string') {
+    return { ok: false, error: key }
+  }
+  const response = await sendMiotsuObjectiveRequest(access, {
+    path: `${objectivePath(input.objectiveId)}/claims/${encodeURIComponent(input.claimId)}/evidence`,
+    method: 'POST',
+    headers: { 'Idempotency-Key': key, 'If-Match': formatMiotsuIfMatch(input.ifMatchVersion) },
+    body: input.receipt
+  })
+  if (!response.ok) {
+    return response
+  }
+  return {
+    ok: true,
+    receipt: input.receipt,
+    etagVersion: response.etagVersion,
+    replayed: response.replayed
+  }
+}
+
+async function writeObjective(
+  access: MiotsuReaderAccess,
+  input: Readonly<{
+    objectiveId: string
+    claimId: string
+    ifMatchVersion: number
+    revision: number
+    graphVersion: string
+    executionRef: string
+  }>,
+  operation: 'start' | 'status' | 'complete' | 'cancel',
+  extra: Readonly<{ idempotencyKey?: string; body?: Record<string, unknown> }>
+): Promise<MiotsuObjectiveWriteApiResult> {
+  const headers: Record<string, string> = {
+    'If-Match': formatMiotsuIfMatch(input.ifMatchVersion)
+  }
+  if (extra.idempotencyKey !== undefined) {
+    const key = requireMiotsuIdempotencyKey(extra.idempotencyKey)
+    if (typeof key !== 'string') {
+      return { ok: false, error: key }
+    }
+    headers['Idempotency-Key'] = key
+  }
+  const response = await sendMiotsuObjectiveRequest(access, {
+    path: `${objectivePath(input.objectiveId)}/claims/${encodeURIComponent(input.claimId)}/${operation}`,
+    method: 'POST',
+    headers,
+    body: {
+      revision: input.revision,
+      graphVersion: input.graphVersion,
+      executionRef: input.executionRef,
+      ...extra.body
+    }
+  })
+  if (!response.ok) {
+    return response
+  }
+  const objective = parseMiotsuObjective(response.json)
+  if (objective === null) {
+    return invalidResponse(operation)
+  }
+  return {
+    ok: true,
+    objective,
+    etagVersion: response.etagVersion,
+    replayed: response.replayed
+  }
+}
+
+function invalidResponse(operation: string): { ok: false; error: MiotsuCredentialError } {
+  return {
+    ok: false,
+    error: {
+      code: 'invalid_response',
+      message: `The Miotsu API did not return the objective record the ${operation} operation requires.`
+    }
+  }
+}
