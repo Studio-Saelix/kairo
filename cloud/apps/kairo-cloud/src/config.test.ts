@@ -103,6 +103,13 @@ describe('parseConfig', () => {
     expect(parseConfig({ ...valid, TRUSTED_PROXY_HOPS: '1' }).auth.trustedProxyHops).toBe(1)
   })
 
+  it('defaults the console operator list to empty and parses a comma-separated one', () => {
+    expect(parseConfig(valid).console.operatorAccountIds).toEqual([])
+    expect(
+      parseConfig({ ...valid, CONSOLE_OPERATOR_ACCOUNT_IDS: ' a , b ,, ' }).console.operatorAccountIds
+    ).toEqual(['a', 'b'])
+  })
+
   it('refuses a previous key without an id and a malformed retirement instant', () => {
     expect(problemsOf({ ...valid, SESSION_SIGNING_KEY_PREVIOUS: SIGNING_KEY })).toEqual([
       'SESSION_SIGNING_KEY_PREVIOUS_ID: is required when SESSION_SIGNING_KEY_PREVIOUS is set'
