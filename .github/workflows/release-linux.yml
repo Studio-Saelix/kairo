@@ -26,6 +26,8 @@ env:
   KAIRO_CLOUD_CONFIGURED: '1'
   KAIRO_CLOUD_API_URL: https://kairo.saelix.com
   KAIRO_UPDATE_KID: kairo-1
+  # The first releases ship with signed self update off. Flip this one line to '1' to compile it on.
+  KAIRO_UPDATES_ENABLED: '0'
 
 jobs:
   build-linux:
@@ -84,10 +86,8 @@ jobs:
       - uses: ./.github/actions/prepare-wayland-clipboard
 
       - name: Build release inputs
-        env:
-          # Release artifacts carry the signed update gate; contributor builds compile it off.
-          KAIRO_UPDATES_ENABLED: '1'
         run: |
+          # KAIRO_UPDATES_ENABLED comes from the workflow env; artifacts are signed either way.
           pnpm run build:wsl-guest
           pnpm run build:release:javascript
 

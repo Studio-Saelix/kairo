@@ -32,11 +32,16 @@ cannot collide even after a later upstream `1.4.287` or `1.4.0-rc.1` tag.
 
 ## First install and self update
 
-The AppImage is the self update target. A user installs the first Kairo release manually from the
-release page, marks it executable, and runs it. From then on the signed updater downloads later
-releases from the same repository, verifies the Ed25519 signature and the version in the signed
-line, and installs only a strictly newer version. The deb packages are for system package installs
-and are not the self update path.
+The AppImage is the install target. A user installs the first Kairo release manually from the
+release page, marks it executable, and runs it. The deb packages are for system package installs and
+are not the self update path.
+
+Release builds compile signed self update off while `KAIRO_UPDATES_ENABLED` is `'0'` in
+`release-linux.yml`. `0.1.0` and every release while the switch is off are installed by downloading
+the AppImage from the release page by hand. The first release with the switch on also needs one hand
+install; after that the signed updater downloads later releases from the same repository, verifies
+the Ed25519 signature and the version in the signed line, and installs only a strictly newer
+version. Artifact signing and signature verification stay on in both cases.
 
 ## Existing 1.4.x installs
 

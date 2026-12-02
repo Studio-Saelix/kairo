@@ -111,7 +111,7 @@ export function GeneralUpdateSettingsSection({
               )
             : t(
                 'settings.general.about.manualUpgrade',
-                'This build does not check for updates. Install newer Kairo versions manually from the Linux package.'
+                'This build does not check for updates. Download a newer Kairo AppImage from the release page and replace this one.'
               )
         }
         keywords={['about', 'update', 'version', 'release notes', 'download']}
@@ -227,7 +227,7 @@ export function GeneralUpdateSettingsSection({
           {!APPLICATION_UPDATES_CONFIGURED &&
             t(
               'settings.general.about.manualUpgradeStatus',
-              'Updates are installed manually from the Linux package; this build does not check for them.'
+              'Updates are installed by downloading the AppImage from the release page; this build does not check for them.'
             )}
           {APPLICATION_UPDATES_CONFIGURED &&
             updateStatus.state === 'idle' &&
