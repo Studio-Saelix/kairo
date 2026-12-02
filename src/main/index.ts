@@ -44,6 +44,7 @@ import { prepareEarlyMainUiLanguage, translateMain } from './i18n/main-i18n'
 import { ProfileStateRecoveryRequiredError } from './persistence/profile-state/recovery/profile-state-recovery-required'
 import { getProfileUserDataPath } from './orca-profiles/profile-storage-paths'
 import { leaseAppImageGenerationForCurrentProcess } from './cli/appimage/appimage-generation-lease'
+import { installAppImageLeaseExitCleanup } from './cli/appimage/appimage-generation-lease-exit'
 import { configureWslHostsGateFromDisk } from './wsl/host-lifecycle/wsl-host-gate-startup'
 import { configureRemoteRuntimeE2EEV2HostLatch } from '../shared/remote-runtime/e2ee/node/remote-runtime-e2ee-v2-host-latch'
 import { ignoreInheritedWslHostsGateState } from '../shared/remote-runtime/wsl-hosts/wsl-host-internal-gate'
@@ -168,6 +169,7 @@ const preflightReady =
 // Skip userData writes after losing the single-instance lock.
 if (preflightReady) {
   enableLinearRegexpFallback()
+  installAppImageLeaseExitCleanup()
   void leaseAppImageGenerationForCurrentProcess()
   // Before any gate check: saved WSL work keeps a closed gate serving it.
   const wslHostsGateReady = configureWslHostsGateFromDisk(app.getPath('userData'), app.getVersion())

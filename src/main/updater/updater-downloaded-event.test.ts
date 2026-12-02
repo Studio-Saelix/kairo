@@ -39,6 +39,8 @@ function createContext(options: {
     getKnownReleaseUrl: () => null
   }
   return {
+    // SAFETY: handleUpdateDownloaded only calls the members this test double supplies.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: partial test double for handler context.
     context: context as unknown as UpdaterHandlerContext,
     sendStatus,
     clearDownloadedUpdateArtifact,

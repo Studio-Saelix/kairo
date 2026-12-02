@@ -50,10 +50,9 @@ const UPDATE_INFO = {
 function createContext() {
   const autoUpdater = new EventEmitter()
   const publishUpdateOffer = vi.fn()
-  const state = { activeAttempt: 'attempt-1' as string | null }
+  const state: { activeAttempt: string | null } = { activeAttempt: 'attempt-1' }
   const context = {
     autoUpdater,
-    state,
     publishUpdateOffer,
     clearBackgroundCheckLaunchPending: vi.fn(),
     clearAvailableUpdateContext: vi.fn(),
@@ -94,6 +93,8 @@ function createContext() {
     setAvailableVersion: vi.fn(),
     setUserInitiatedCheck: vi.fn()
   }
+  // SAFETY: the handlers only call the members this test double supplies.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: partial test double for handler context.
   return { context: context as unknown as UpdaterHandlerContext, state, publishUpdateOffer }
 }
 
