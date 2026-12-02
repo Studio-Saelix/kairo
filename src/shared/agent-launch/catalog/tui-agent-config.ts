@@ -335,9 +335,11 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   jcode: { detectCmd: 'jcode', launchCmd: 'jcode', expectedProcess: 'jcode', promptInjectionMode: 'stdin-after-start', suppressOscColorQueryReplies: true }
 }
 
+// oxlint-disable typescript/consistent-type-assertions -- SAFETY: Object.fromEntries cannot infer the union-key record shape from its entries.
 export const TUI_AGENT_CONFIG: Record<TuiAgent, TuiAgentConfig> = Object.fromEntries(
   Object.entries(TUI_AGENT_CONFIG_SOURCE).map(([id, source]) => [id, resolveTuiAgentConfig(source)])
 ) as Record<TuiAgent, TuiAgentConfig>
+// oxlint-enable typescript/consistent-type-assertions
 
 export function isTuiAgent(value: unknown): value is TuiAgent {
   return typeof value === 'string' && Object.hasOwn(TUI_AGENT_CONFIG, value)

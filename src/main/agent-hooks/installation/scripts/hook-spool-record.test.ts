@@ -34,6 +34,7 @@ describe('POSIX hook spool record', () => {
             LC_ALL: 'en_US.UTF-8',
             ORCA_PANE_KEY: 'tab1:pa\nne\r',
             ORCA_WORKTREE_ID: 'w"\\x',
+            KAIRO_AGENT_HOOK: '1',
             ORCA_AGENT_HOOK_ENDPOINT: endpoint
           },
           input: '{\n  "hook_event_name": "Stop",\n  "msg": "a\\nb"\n}\n',

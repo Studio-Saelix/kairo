@@ -139,7 +139,7 @@ export function getManagedLifecycleHook(
   if (nativeCommand) {
     return {
       type: 'command',
-      command: `${nativeCommand} ${getWindowsNativeHookAgent(scriptPath)}`,
+      command: `if "%KAIRO_AGENT_HOOK%"=="1" ${nativeCommand} ${getWindowsNativeHookAgent(scriptPath)}`,
       timeout: MANAGED_HOOK_TIMEOUT_SECONDS
     }
   }

@@ -27,7 +27,7 @@ function makeFixture(platform?: NodeJS.Platform) {
   mkdirSync(join(store, 'sessions', DAY), { recursive: true })
   mkdirSync(join(account, 'sessions', DAY), { recursive: true })
   if (!platform && process.platform === 'win32') {
-    writeFileSync(join(account, '.orca-managed-home'), 'account-1\n')
+    writeFileSync(join(account, '.kairo-managed-home'), 'account-1\n')
   }
   const pending = join(root, 'index-pending')
   const warnings: unknown[] = []
@@ -126,11 +126,11 @@ describe('shareCodexAccountHistory fast-path', () => {
 
     rmSync(join(f.account, '.orca-unshare-pending'))
 
-    // On win32, an unlinked .orca-managed-home marker must not hit the fast-path; once linked, repeat pass does.
+    // On win32, an unlinked .kairo-managed-home marker must not hit the fast-path; once linked, repeat pass does.
     const win = makeFixture('win32')
-    writeFileSync(join(win.account, '.orca-managed-home'), 'account-1\n')
+    writeFileSync(join(win.account, '.kairo-managed-home'), 'account-1\n')
     expect(await win.share()).toBe('shared')
-    expect(lstatSync(join(win.account, '.orca-managed-home-linked')).isFile()).toBe(true)
+    expect(lstatSync(join(win.account, '.kairo-managed-home-linked')).isFile()).toBe(true)
 
     keepsSpy.mockClear()
     expect(await win.share()).toBe('shared')

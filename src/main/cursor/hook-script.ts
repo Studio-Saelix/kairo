@@ -24,6 +24,7 @@ import {
   buildPosixGrokReplayGuardLines,
   buildWindowsGrokReplayGuardLines
 } from '../agent-hooks/installation/scripts/grok-replay-guard'
+import { kairoAgentHookFileName } from '../../shared/app-lifecycle/identity/application-home'
 import { quoteStartupArg } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { getCursorHookResponse, type CursorEvent } from './hook-events'
 
@@ -34,8 +35,11 @@ export const CURSOR_WINDOWS_PROMPT_WRAPPER_FILE_NAME = 'cursor-before-submit-pro
 export function getWindowsPromptWrapperScriptPath(coreScriptPath: string): string {
   // Preserve Windows separators when called with win32 paths on a POSIX test host.
   return coreScriptPath.includes('\\')
-    ? win32.join(win32.dirname(coreScriptPath), CURSOR_WINDOWS_PROMPT_WRAPPER_FILE_NAME)
-    : join(dirname(coreScriptPath), CURSOR_WINDOWS_PROMPT_WRAPPER_FILE_NAME)
+    ? win32.join(
+        win32.dirname(coreScriptPath),
+        kairoAgentHookFileName(CURSOR_WINDOWS_PROMPT_WRAPPER_FILE_NAME)
+      )
+    : join(dirname(coreScriptPath), kairoAgentHookFileName(CURSOR_WINDOWS_PROMPT_WRAPPER_FILE_NAME))
 }
 
 export function getWindowsPromptWrapperScript(): string {
@@ -45,7 +49,7 @@ export function getWindowsPromptWrapperScript(): string {
     // Preserve literal ! characters in the percent-expanded core path.
     'setlocal DisableDelayedExpansion',
     `set "${CURSOR_HOOK_RESPONSE_ENV}=${response}"`,
-    'set "ORCA_CURSOR_HOOK_CORE=%~dp0cursor-hook.cmd"',
+    `set "ORCA_CURSOR_HOOK_CORE=%~dp0${kairoAgentHookFileName('cursor-hook.cmd')}"`,
     'if not exist "%ORCA_CURSOR_HOOK_CORE%" goto :missing_core',
     // Transfer control without CALL's second expansion of percent signs in the path.
     '"%ORCA_CURSOR_HOOK_CORE%"',

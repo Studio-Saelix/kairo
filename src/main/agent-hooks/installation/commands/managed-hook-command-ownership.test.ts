@@ -102,7 +102,7 @@ describe('createManagedCommandMatcher ownership across Kairo hook builders', () 
       'posix'
     )}`
     const windowsPromptDirect = getCursorWindowsManagedCommand(
-      'C:\\Users\\dev\\.orca\\agent-hooks\\cursor-hook.cmd',
+      'C:\\Users\\dev\\.kairo\\agent-hooks\\kairo-cursor-hook.cmd',
       'beforeSubmitPrompt'
     )
     const legacyWindowsPs = wrapWindowsPowerShellEncodedCommand(
@@ -118,7 +118,7 @@ describe('createManagedCommandMatcher ownership across Kairo hook builders', () 
     expect(
       isCursorManagedCommand(
         getCursorWindowsManagedCommand(
-          'C:\\Users\\dev\\.orca\\agent-hooks\\cursor-hook.cmd',
+          'C:\\Users\\dev\\.kairo\\agent-hooks\\kairo-cursor-hook.cmd',
           'stop'
         )
       )
@@ -126,7 +126,7 @@ describe('createManagedCommandMatcher ownership across Kairo hook builders', () 
     expect(
       isCursorManagedCommand(
         getCursorWindowsManagedCommand(
-          'C:\\Users\\Jane Doe\\.orca\\agent-hooks\\cursor-hook.cmd',
+          'C:\\Users\\Jane Doe\\.kairo\\agent-hooks\\kairo-cursor-hook.cmd',
           'beforeSubmitPrompt'
         )
       )

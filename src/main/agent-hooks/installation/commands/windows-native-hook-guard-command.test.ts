@@ -7,7 +7,7 @@ import {
 import { createManagedCommandMatcher, removeManagedCommands } from './managed-hook-command-matching'
 
 const ENV = { SystemRoot: 'C:\\Windows' }
-const exeIn = (home: string): string => `${home}\\.orca\\agent-hooks\\orca-agent-hook.exe`
+const exeIn = (home: string): string => `${home}\\.kairo\\agent-hooks\\kairo-agent-hook.exe`
 
 describe('Windows native hook guard', () => {
   it('spells paths for cmd and parses them back, refusing paths cmd cannot carry', () => {
