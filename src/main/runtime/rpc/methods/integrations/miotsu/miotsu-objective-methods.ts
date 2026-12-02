@@ -10,8 +10,11 @@ import {
   MiotsuObjectiveEvidence,
   MiotsuObjectiveFail,
   MiotsuObjectiveList,
+  MiotsuObjectivePause,
   MiotsuObjectiveRead,
   MiotsuObjectiveRelease,
+  MiotsuObjectiveResume,
+  MiotsuObjectiveRetryTask,
   MiotsuObjectiveStart,
   MiotsuObjectiveStatus,
   MiotsuObjectiveSync
@@ -124,14 +127,50 @@ export const MIOTSU_OBJECTIVE_METHODS = [
       })
   }),
   defineMethod({
+    name: 'miotsu.objective.pause',
+    permission: 'workspace',
+    params: MiotsuObjectivePause,
+    handler: async (params, ctx) =>
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).pauseExecution({
+        objective: params.objective,
+        runId: params.runId,
+        reason: params.reason,
+        ...(params.actionKey === undefined ? {} : { actionKey: params.actionKey })
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.objective.resume',
+    permission: 'workspace',
+    params: MiotsuObjectiveResume,
+    handler: async (params, ctx) =>
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).resumeExecution({
+        objective: params.objective,
+        runId: params.runId,
+        ...(params.actionKey === undefined ? {} : { actionKey: params.actionKey })
+      })
+  }),
+  defineMethod({
+    name: 'miotsu.objective.retryTask',
+    permission: 'workspace',
+    params: MiotsuObjectiveRetryTask,
+    handler: async (params, ctx) =>
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).retryExecutionTask({
+        objective: params.objective,
+        runId: params.runId,
+        issueId: params.issueId,
+        ...(params.actionKey === undefined ? {} : { actionKey: params.actionKey })
+      })
+  }),
+  defineMethod({
     name: 'miotsu.objective.cancelClaim',
     permission: 'workspace',
     params: MiotsuObjectiveCancelClaim,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).cancelClaim({
+      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb()).cancelExecution({
         objective: params.objective,
         runId: params.runId,
         reason: params.reason,
+        ...(params.actionKey === undefined ? {} : { actionKey: params.actionKey }),
         ...selectionOf(params)
       })
   }),

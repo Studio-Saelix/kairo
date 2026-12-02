@@ -5,6 +5,7 @@ import type {
   MiotsuObjectiveRunResult
 } from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
+import { urlNamesRepository } from './miotsu-objective-receipt-values'
 
 /** Merges only after the gate has checked authorization, review and required checks at the head. */
 export async function mergeObjectiveIssue(
@@ -24,9 +25,17 @@ export async function mergeObjectiveIssue(
       message: 'No merge executor can satisfy the objective merge authorization.'
     }
   }
-  const pullRequest = result.prRefs?.[0]
-  if (pullRequest === undefined || result.implementationSha === undefined) {
-    return { ok: false, message: 'A merge needs a pull request and an implementation SHA.' }
+  const implementationSha = result.implementationSha
+  const pullRequest = result.prRefs?.find(
+    (reference) =>
+      reference.headSha === implementationSha &&
+      urlNamesRepository(reference.url, binding.repository)
+  )
+  if (pullRequest === undefined || implementationSha === undefined) {
+    return {
+      ok: false,
+      message: 'A merge needs a pull request at the observed head in the bound repository.'
+    }
   }
   return merge({
     objectiveId: objective.objectiveId,
@@ -36,7 +45,8 @@ export async function mergeObjectiveIssue(
     branch: association.branch,
     method: objective.merge.method,
     prUrl: pullRequest.url,
-    implementationSha: result.implementationSha,
+    implementationSha,
+    expectedHeadSha: implementationSha,
     requiredChecks: objective.merge.requiredChecks
   })
 }

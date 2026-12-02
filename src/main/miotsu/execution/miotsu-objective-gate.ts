@@ -7,7 +7,7 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { deriveObjectiveRunResult } from './miotsu-objective-evidence'
 import { buildMiotsuObjectiveReceipt } from './miotsu-objective-receipt'
-import { isSha } from './miotsu-objective-receipt-values'
+import { isSha, urlNamesRepository } from './miotsu-objective-receipt-values'
 
 /**
  * Evaluates one issue's completion gate from evidence Kairo observed independently of the worker.
@@ -19,6 +19,8 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
   binding: MiotsuObjectiveIssueBinding
   dependencies: ReadonlyMap<number, 'pending' | 'passed' | 'failed'>
   snapshot: MiotsuObjectiveIssueGateSnapshot
+  /** Preflight: every non-merge precondition holds and the merge has not happened yet. */
+  allowMissingMerge?: boolean
 }): MiotsuObjectiveIssueGateEvaluation {
   const { objective, claim, binding, dependencies, snapshot } = input
   if (snapshot.observationError !== undefined) {
@@ -96,11 +98,37 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
     }
   }
 
+  if (binding.issueKind === 'code') {
+    const pullRequest = implementation?.prRefs.find(
+      (reference) =>
+        reference.headSha === implementation.headSha &&
+        urlNamesRepository(reference.url, binding.repository)
+    )
+    if (pullRequest === undefined) {
+      return refuse(
+        'repository_state',
+        'No pull request at the observed head belongs to the bound repository.'
+      )
+    }
+    if (evidence.review.ref === undefined || evidence.review.ref.length === 0) {
+      return refuse(
+        'review_required',
+        'An independent review must name the provider observation it came from.'
+      )
+    }
+    if (evidence.tests.length === 0) {
+      return refuse('required_test_missing', 'No test was executed for this code issue.')
+    }
+  }
+
   const derived = deriveObjectiveRunResult(objective, binding, evidence, claim.branch)
   if (!derived.ok) {
     return refuse(derived.code, derived.message)
   }
   const result = derived.result
+  if (result.outcome !== 'completed') {
+    return refuse('outcome_incomplete', 'Observed work did not complete successfully.')
+  }
 
   if (result.review.outcome !== 'approved') {
     return refuse('review_required', 'The independent review did not approve this work.')
@@ -190,26 +218,44 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
   }
 
   const merge = evidence.merge
-  if (objective.merge.authorized) {
+  if (binding.issueKind !== 'code') {
+    if (merge !== undefined) {
+      return refuse('merge_not_authorized', 'Non-code work completes without a merge artifact.')
+    }
+  } else if (objective.merge.authorized) {
     if (merge === undefined) {
-      return refuse('merge_missing', 'The objective authorizes a merge, and none was recorded.')
-    }
-    if (!isSha(merge.mergeSha)) {
-      return refuse('invalid_value', 'The recorded merge is not a commit id.')
-    }
-    if (merge.targetBranch !== binding.baseBranch) {
-      return refuse(
-        'merge_target_mismatch',
-        `The merge targeted ${merge.targetBranch}, not the pinned ${binding.baseBranch}.`
-      )
-    }
-    if (merge.method !== objective.merge.method) {
-      return refuse('merge_method_mismatch', 'The merge method differs from the objective policy.')
+      if (input.allowMissingMerge !== true) {
+        return refuse('merge_missing', 'The objective authorizes a merge, and none was recorded.')
+      }
+    } else {
+      if (!isSha(merge.mergeSha)) {
+        return refuse('invalid_value', 'The recorded merge is not a commit id.')
+      }
+      if (merge.targetBranch !== binding.baseBranch) {
+        return refuse(
+          'merge_target_mismatch',
+          `The merge targeted ${merge.targetBranch}, not the pinned ${binding.baseBranch}.`
+        )
+      }
+      if (merge.method !== objective.merge.method) {
+        return refuse(
+          'merge_method_mismatch',
+          'The merge method differs from the objective policy.'
+        )
+      }
     }
   } else if (merge !== undefined) {
     return refuse('merge_not_authorized', 'The objective does not authorize this merge.')
   }
 
+  if (input.allowMissingMerge === true) {
+    return {
+      ok: true,
+      result,
+      mergeDisposition: result.mergeDisposition ?? 'not_applicable',
+      pauseForMerge: false
+    }
+  }
   const built = buildMiotsuObjectiveReceipt(objective, claim, result)
   if (!built.ok) {
     return { ok: false, code: built.code, message: built.message }
@@ -227,22 +273,4 @@ export function evaluateMiotsuObjectiveIssueGate(input: {
 
 function refuse(code: string, message: string): MiotsuObjectiveIssueGateEvaluation {
   return { ok: false, code, message }
-}
-
-/** Every non-merge gate is checked before a merge request leaves the consumer. REQ-238. */
-export function verifyMiotsuObjectiveMergePreconditions(
-  objective: MiotsuObjectiveRecord,
-  claim: MiotsuObjectiveClaim,
-  result: Parameters<typeof buildMiotsuObjectiveReceipt>[2]
-): { ok: true } | { ok: false; code: string; message: string } {
-  if (result.review.outcome !== 'approved') {
-    return { ok: false, code: 'review_required', message: 'A merge needs an approving review.' }
-  }
-  const preflight = buildMiotsuObjectiveReceipt(objective, claim, {
-    ...result,
-    mergeSha: '0'.repeat(40)
-  })
-  return preflight.ok
-    ? { ok: true }
-    : { ok: false, code: preflight.code, message: preflight.message }
 }

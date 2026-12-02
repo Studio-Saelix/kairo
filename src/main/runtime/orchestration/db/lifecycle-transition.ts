@@ -4,6 +4,7 @@ import { workerDockSourcesFor } from './worker-dock-source-presence'
 import { OrchestrationError } from '../orchestration-error'
 import type { OrchestrationDb } from './orchestration-db'
 import { notifyPeerMailQueued } from '../federation/peer-mail/peer-mail-waiters'
+import { assertObjectiveTaskAdmissible } from './miotsu-objectives/miotsu-objective-task-admission'
 
 /** Callers own transactions so lifecycle projections and mailbox effects commit atomically together. */
 export type LifecycleEntity = 'task' | 'dispatch' | 'worker'
@@ -131,6 +132,9 @@ export function transitionLifecycleWithDb(
   params: LifecycleTransitionParams
 ): { changed: boolean } {
   const entity = ENTITY_TABLE[params.entity]
+  if (params.entity === 'task' && (params.to === 'dispatched' || params.to === 'ready')) {
+    assertObjectiveTaskAdmissible({ db }, params.id, 'start')
+  }
   const allowed = Array.isArray(params.from) ? params.from : [params.from]
   const current = db
     .prepare(`SELECT ${entity.state} AS state FROM ${entity.table} WHERE ${entity.id} = ?`)

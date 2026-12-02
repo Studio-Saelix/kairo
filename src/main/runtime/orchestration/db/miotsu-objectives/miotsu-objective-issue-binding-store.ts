@@ -218,6 +218,8 @@ export function incrementMiotsuObjectiveIssueAttempt(
 function exposeBinding(row: BindingRow): MiotsuObjectiveIssueBinding {
   return {
     installationId: row.installation_id,
+    apiOrigin: row.api_origin,
+    account: row.account,
     objectiveId: row.objective_id,
     revision: row.revision,
     issueId: row.issue_id,

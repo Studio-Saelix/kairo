@@ -1,5 +1,6 @@
 import type {
   MiotsuObjectiveDocument,
+  MiotsuObjectiveIssueRef,
   MiotsuObjectiveNode,
   MiotsuObjectiveNodeReadiness,
   MiotsuObjectiveNodeRole
@@ -41,7 +42,7 @@ export function readObjectiveDocument(value: unknown): MiotsuObjectiveDocument |
     return null
   }
   const nodes = readNodes(value.nodes)
-  const targets = numberArray(value.targets)
+  const targets = readIssueRefs(value.targets)
   const layers = layerArray(value.layers)
   const ready = numberArray(value.ready)
   const completed = numberArray(value.completed)
@@ -113,16 +114,13 @@ function readNode(value: unknown): MiotsuObjectiveNode | null {
   const issueId = nonNegativeInteger(value.issueId)
   const identifier = boundedText(value.identifier, 100)
   const number = nonNegativeInteger(value.number)
-  const title = typeof value.title === 'string' && value.title.length <= 4000 ? value.title : null
+  const title = typeof value.title === 'string' ? value.title : null
   const projectKey =
     typeof value.projectKey === 'string' && value.projectKey.length <= 100 ? value.projectKey : null
   const stateType = textIn<
     'backlog' | 'unstarted' | 'started' | 'completed' | 'canceled' | 'unknown'
   >(value.stateType, NODE_STATE_TYPES)
-  const statusName =
-    typeof value.statusName === 'string' && value.statusName.length <= 2000
-      ? value.statusName
-      : null
+  const statusName = typeof value.statusName === 'string' ? value.statusName : null
   const role = textIn<MiotsuObjectiveNodeRole>(value.role, NODE_ROLES)
   const readiness = textIn<MiotsuObjectiveNodeReadiness>(value.readiness, NODE_READINESS)
   const dependsOn = numberArray(value.dependsOn)
@@ -159,6 +157,26 @@ function readNode(value: unknown): MiotsuObjectiveNode | null {
     ...(duplicateOf === null ? {} : { duplicateOf }),
     ...(invalidReason === null ? {} : { invalidReason })
   }
+}
+
+function readIssueRefs(value: unknown): MiotsuObjectiveIssueRef[] | null {
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_NODES) {
+    return null
+  }
+  const refs: MiotsuObjectiveIssueRef[] = []
+  for (const item of value) {
+    if (!isRecord(item)) {
+      return null
+    }
+    const issueId = nonNegativeInteger(item.issueId)
+    const identifier = boundedText(item.identifier, 100)
+    const number = nonNegativeInteger(item.number)
+    if (issueId === null || identifier === null || number === null) {
+      return null
+    }
+    refs.push({ issueId, identifier, number })
+  }
+  return refs
 }
 
 function numberArray(value: unknown): number[] | null {

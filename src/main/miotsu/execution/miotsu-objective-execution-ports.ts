@@ -16,6 +16,9 @@ export type MiotsuObjectiveMergeRequest = Readonly<{
   method: 'merge' | 'squash' | 'rebase'
   prUrl: string
   implementationSha: string
+  /** The merge is conditional on this head; an adapter must refuse a moved head. */
+  expectedHeadSha: string
+  expectedBaseSha?: string
   requiredChecks: readonly string[]
 }>
 

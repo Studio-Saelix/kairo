@@ -20,7 +20,7 @@ export const objectiveDocument = {
       dependsOn: []
     }
   ],
-  targets: [42],
+  targets: [{ issueId: 42, identifier: 'MKT-42', number: 42 }],
   layers: [[42]],
   ready: [42],
   blocked: [],

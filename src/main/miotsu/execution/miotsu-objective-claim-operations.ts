@@ -34,6 +34,24 @@ export async function cancelObjectiveClaim(
   if (association === null) {
     return error('objective_state', 'That Run does not own this objective.', 'run_mismatch')
   }
+  // Retiring the association locally first makes pause/cancel take effect even if Miotsu fails.
+  runtime.db.updateMiotsuObjectiveExecutionControl(
+    {
+      installationId: association.installationId,
+      apiOrigin: association.apiOrigin,
+      account: association.account,
+      objectiveId: association.objectiveId,
+      revision: association.revision
+    },
+    {
+      cancelled: true,
+      paused: true,
+      cancelReason: redactMiotsuSecretText(args.reason),
+      pauseReason: redactMiotsuSecretText(args.reason),
+      outcome: 'cancelled',
+      outcomeReason: redactMiotsuSecretText(args.reason)
+    }
+  )
   const opened = await openMiotsuObjective(runtime, selectionOf(association), 'claim')
   if (!opened.ok) {
     return markOpenFailure(runtime, args, opened.error, association)

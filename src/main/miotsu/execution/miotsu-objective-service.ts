@@ -230,11 +230,16 @@ export class MiotsuObjectiveService {
 
   /** Cancels the claim through the profile and stops every later local dispatch and write. */
   async cancelExecution(
-    args: MiotsuObjectiveSelection & { objective: string; runId: string; reason: string }
+    args: MiotsuObjectiveSelection & {
+      objective: string
+      runId: string
+      reason: string
+      actionKey?: string
+    }
   ): Promise<MiotsuObjectiveCancelClaimResult> {
     const association = this.associationFor(args.runId, args.objective)
     if (association !== null) {
-      this.executor.cancel(association, args.reason, `cancel:${args.runId}`)
+      this.executor.cancel(association, args.reason, args.actionKey ?? `cancel:${args.runId}`)
     }
     return cancelObjectiveClaim(this.runtime, args)
   }

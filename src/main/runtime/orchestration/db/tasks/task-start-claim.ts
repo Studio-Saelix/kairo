@@ -9,6 +9,7 @@ import {
   getRemoteDispatch,
   isRemoteAttemptSettledForRetry
 } from '../remote-owned/remote-dispatch-records'
+import { assertObjectiveTaskAdmissible } from '../miotsu-objectives/miotsu-objective-task-admission'
 
 /**
  * The one claim every start of a Task passes, inside its caller's write transaction: a start here,
@@ -20,6 +21,7 @@ export function claimTaskForStart(
   task: TaskRow,
   start: { retryOf?: string; onServer?: string; retriesAttemptHere?: boolean }
 ): { priorFailures: number } {
+  assertObjectiveTaskAdmissible(db, task.id, start.retryOf === undefined ? 'start' : 'retry')
   const placement = getLiveRemotePlacement(db, task.id)
   if (placement?.state === 'reserved') {
     throw taskNotStartableError(

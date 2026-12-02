@@ -33,6 +33,7 @@ export type {
   MiotsuObjectiveExecutionSnapshot,
   MiotsuObjectiveIssueBinding,
   MiotsuObjectiveIssueGateEvaluation,
+  MiotsuObjectiveIssueRef,
   MiotsuObjectiveIssueGateSnapshot,
   MiotsuObjectiveNode,
   MiotsuObjectiveNodeReadiness,

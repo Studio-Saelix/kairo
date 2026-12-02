@@ -7,10 +7,7 @@ import type {
   MiotsuObjectiveRecord,
   MiotsuObjectiveRunAssociation
 } from '../../../shared/miotsu/miotsu-objective-types'
-import {
-  evaluateMiotsuObjectiveIssueGate,
-  verifyMiotsuObjectiveMergePreconditions
-} from './miotsu-objective-gate'
+import { evaluateMiotsuObjectiveIssueGate } from './miotsu-objective-gate'
 import {
   objectiveBindingKey,
   pauseMiotsuObjectiveExecution
@@ -18,7 +15,6 @@ import {
 import { unobservedObjectiveGateSnapshot } from './miotsu-objective-execution-dispatch'
 import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failure'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
-import { deriveObjectiveRunResult } from './miotsu-objective-evidence'
 import { mergeObjectiveIssue } from './miotsu-objective-merge'
 
 export type MiotsuObjectiveIssueGateEnvironment = Readonly<{
@@ -65,37 +61,49 @@ export async function runObjectiveIssueGate(
       evidence
     })
   }
-  if (
-    objective.merge.authorized &&
-    evidence?.implementation !== undefined &&
-    evidence.merge === undefined
-  ) {
-    const preflight = deriveObjectiveRunResult(objective, binding, evidence, claim.branch)
-    if (!preflight.ok) {
-      return failObjectiveIssueGate(
-        environment,
-        association,
-        objective,
-        binding,
-        preflight.code,
-        preflight.message,
-        false,
-        pause
-      )
-    }
-    const checked = verifyMiotsuObjectiveMergePreconditions(objective, claim, preflight.result)
-    if (!checked.ok) {
-      return failObjectiveIssueGate(
-        environment,
-        association,
-        objective,
-        binding,
-        checked.code,
-        checked.message,
-        false,
-        pause
-      )
-    }
+  const dependencies = new Map<number, 'pending' | 'passed' | 'failed'>()
+  for (const dependency of binding.dependsOn) {
+    const dependencyBinding = db.getMiotsuObjectiveIssueBinding(key, dependency)
+    dependencies.set(dependency, dependencyBinding?.gateState ?? 'pending')
+  }
+  const mergeAuthorized = binding.issueKind === 'code' && objective.merge.authorized
+  const preflight = evaluateMiotsuObjectiveIssueGate({
+    objective,
+    claim,
+    binding,
+    dependencies,
+    snapshot,
+    allowMissingMerge: mergeAuthorized && evidence?.merge === undefined
+  })
+  if (!preflight.ok) {
+    db.setMiotsuObjectiveIssueEvidenceState(key, binding.issueId, 'rejected')
+    return failObjectiveIssueGate(
+      environment,
+      association,
+      objective,
+      binding,
+      preflight.code,
+      preflight.message,
+      false,
+      pause
+    )
+  }
+  if (preflight.pauseForMerge) {
+    db.setMiotsuObjectiveIssuePaused(
+      key,
+      binding.issueId,
+      true,
+      'merge_not_authorized: the objective completed work it does not authorize a merge for.'
+    )
+    await ports.reportStatus?.({
+      association,
+      objective,
+      state: 'blocked',
+      message: `Issue ${binding.issueId} is complete but the objective does not authorize its merge.`
+    })
+    return 'paused'
+  }
+  if (mergeAuthorized && evidence !== undefined && evidence.merge === undefined) {
     const merged = await mergeObjectiveIssue(
       ports,
       association,
@@ -116,6 +124,14 @@ export async function runObjectiveIssueGate(
         pause
       )
     }
+    // A pause or cancel after the merge await fences the rest of this side effect.
+    const freshControl = db.getMiotsuObjectiveExecutionControl(key)
+    if (freshControl?.cancelled === true || freshControl?.paused === true) {
+      return 'paused'
+    }
+    if (db.getMiotsuObjectiveIssueBinding(key, binding.issueId)?.gateState !== 'pending') {
+      return 'pending'
+    }
     const withMerge: MiotsuObjectiveObservedEvidence = {
       ...evidence,
       merge: {
@@ -134,11 +150,6 @@ export async function runObjectiveIssueGate(
       evidence: withMerge
     })
     snapshot = { ...snapshot, evidence: withMerge, mergeSha: merged.mergeSha }
-  }
-  const dependencies = new Map<number, 'pending' | 'passed' | 'failed'>()
-  for (const dependency of binding.dependsOn) {
-    const dependencyBinding = db.getMiotsuObjectiveIssueBinding(key, dependency)
-    dependencies.set(dependency, dependencyBinding?.gateState ?? 'pending')
   }
   const evaluation = evaluateMiotsuObjectiveIssueGate({
     objective,
@@ -202,6 +213,10 @@ export async function runObjectiveIssueGate(
       message: `Issue ${binding.issueId} is verified locally; its receipt is waiting to be accepted.`
     })
     return 'pending'
+  }
+  const postSubmit = db.getMiotsuObjectiveExecutionControl(key)
+  if (postSubmit?.cancelled === true || postSubmit?.paused === true) {
+    return 'paused'
   }
   db.db.exec('BEGIN IMMEDIATE')
   try {

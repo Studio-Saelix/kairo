@@ -6,6 +6,7 @@ import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db
 import {
   MiotsuObjectiveStatusScheduler,
   _resetMiotsuObjectiveServiceForTests,
+  startMiotsuObjectiveStatusScheduler,
   stopMiotsuObjectiveStatusScheduler
 } from './miotsu-objective-scheduler'
 import { MiotsuObjectiveService } from './miotsu-objective-service'
@@ -38,5 +39,31 @@ describe('Miotsu objective status scheduler', () => {
     await vi.advanceTimersByTimeAsync(35)
     scheduler.stop()
     expect(renew.mock.calls.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('keeps a cold-started timer attached after the live database changes', async () => {
+    const firstDirectory = await mkdtemp(join(tmpdir(), 'kairo-miotsu-objective-scheduler-a-'))
+    const secondDirectory = await mkdtemp(join(tmpdir(), 'kairo-miotsu-objective-scheduler-b-'))
+    const firstDb = new OrchestrationDb(join(firstDirectory, 'orchestration.db'))
+    const secondDb = new OrchestrationDb(join(secondDirectory, 'orchestration.db'))
+    cleanup = async () => {
+      firstDb.close()
+      secondDb.close()
+      await rm(firstDirectory, { recursive: true, force: true })
+      await rm(secondDirectory, { recursive: true, force: true })
+    }
+    const renew = vi
+      .spyOn(MiotsuObjectiveService.prototype, 'renewActiveStatuses')
+      .mockResolvedValue(undefined)
+    vi.useFakeTimers()
+    startMiotsuObjectiveStatusScheduler(firstDb, 10)
+    await vi.advanceTimersByTimeAsync(35)
+    expect(renew.mock.calls.length).toBeGreaterThanOrEqual(2)
+
+    startMiotsuObjectiveStatusScheduler(secondDb, 10)
+    const beforeSwap = renew.mock.calls.length
+    await vi.advanceTimersByTimeAsync(35)
+    expect(renew.mock.calls.length).toBeGreaterThan(beforeSwap)
+    stopMiotsuObjectiveStatusScheduler()
   })
 })

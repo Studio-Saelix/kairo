@@ -304,7 +304,7 @@ function readObservedEvidence(
     return null
   }
   const row = runtime.db.getMiotsuObjectiveIssueEvidence(key, issueId)
-  if (row?.evidence === null || row?.evidence === undefined || row.taskId !== binding.taskId) {
+  if (row?.evidence == null || row.taskId !== binding.taskId || row.state === 'rejected') {
     return null
   }
   const derived = deriveObjectiveRunResult(objective, binding, row.evidence, branch)

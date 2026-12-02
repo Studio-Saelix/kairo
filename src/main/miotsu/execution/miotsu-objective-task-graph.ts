@@ -46,21 +46,10 @@ export function planMiotsuObjectiveTasks(
   branch: string
 ): MiotsuObjectiveTaskPlanResult {
   const document = objective.document
-  if (document.nodes.length === 0) {
-    return fail('objective_document_invalid', 'The objective document contains no graph nodes.')
-  }
   const nodes = new Map(document.nodes.map((node) => [node.issueId, node]))
   const required = new Set(objective.requiredWork.map((entry) => entry.issueId))
   const approved = new Set(objective.approvedPrerequisites.map((entry) => entry.issueId))
 
-  for (const entry of objective.requiredWork) {
-    if (!nodes.has(entry.issueId)) {
-      return fail(
-        'objective_document_invalid',
-        `Required issue ${entry.issueId} has no node in the objective document.`
-      )
-    }
-  }
   for (const issueId of approved) {
     if (!required.has(issueId)) {
       return fail(
@@ -72,7 +61,10 @@ export function planMiotsuObjectiveTasks(
 
   const planned: MiotsuObjectivePlannedIssue[] = []
   for (const entry of objective.requiredWork) {
-    const node = nodes.get(entry.issueId)
+    // An approved prerequisite is required work even when the compiler omitted its node.
+    const node =
+      nodes.get(entry.issueId) ??
+      (approved.has(entry.issueId) ? syntheticPrerequisite(entry.issueId) : undefined)
     if (node === undefined) {
       return fail('objective_document_invalid', `Required issue ${entry.issueId} has no node.`)
     }
@@ -112,9 +104,9 @@ export function planMiotsuObjectiveTasks(
         )
       }
     }
-    // An approved prerequisite outside the graph blocks every target, never just one edge.
-    for (const prerequisite of approved) {
-      if (prerequisite !== entry.issueId) {
+    // Every target waits for every approved prerequisite; prerequisites never wait for each other.
+    if (!approved.has(entry.issueId)) {
+      for (const prerequisite of approved) {
         dependencies.push(prerequisite)
       }
     }
@@ -153,6 +145,21 @@ export function planMiotsuObjectiveTasks(
       issues: order,
       byIssue: new Map(order.map((issue) => [issue.issueId, issue]))
     }
+  }
+}
+
+function syntheticPrerequisite(issueId: number): MiotsuObjectiveNode {
+  return {
+    issueId,
+    identifier: String(issueId),
+    number: issueId,
+    title: '',
+    projectKey: '',
+    stateType: 'unknown',
+    statusName: '',
+    role: 'prerequisite',
+    readiness: 'ready',
+    dependsOn: []
   }
 }
 

@@ -16,6 +16,13 @@ export type MiotsuObjectiveNodeReadiness =
 
 export type MiotsuObjectiveNodeRole = 'target' | 'prerequisite'
 
+/** One issue reference in the compiled objective document. */
+export type MiotsuObjectiveIssueRef = Readonly<{
+  issueId: number
+  identifier: string
+  number: number
+}>
+
 /** One compiled objective graph node, mirrored from the profile document. */
 export type MiotsuObjectiveNode = Readonly<{
   issueId: number
@@ -37,7 +44,7 @@ export type MiotsuObjectiveDocument = Readonly<{
   graphVersion: string
   previewedAt?: string
   nodes: readonly MiotsuObjectiveNode[]
-  targets: readonly number[]
+  targets: readonly MiotsuObjectiveIssueRef[]
   layers: readonly (readonly number[])[]
   ready: readonly number[]
   blocked: readonly Readonly<{ issueId: number; blockedBy: readonly number[] }>[]
@@ -111,6 +118,8 @@ export type MiotsuObjectiveObservedEvidence = Readonly<{
 /** One issue-level record: the mapping from a Miotsu issue to its orchestration Task and gate. */
 export type MiotsuObjectiveIssueBinding = Readonly<{
   installationId: string
+  apiOrigin: string
+  account: string
   objectiveId: string
   revision: number
   issueId: number

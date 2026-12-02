@@ -7,6 +7,8 @@ import type {
   MiotsuObjectiveRecord,
   MiotsuObjectiveRunAssociation
 } from '../../../shared/miotsu/miotsu-objective-types'
+import { assertObjectiveTaskAdmissible } from '../../runtime/orchestration/db/miotsu-objectives/miotsu-objective-task-admission'
+import { withWriteTransaction } from './miotsu-objective-execution-write'
 import { miotsuObjectiveScopeDigest, planMiotsuObjectiveTasks } from './miotsu-objective-task-graph'
 
 export type MiotsuObjectiveKey = Readonly<{
@@ -33,7 +35,8 @@ export function objectiveBindingKey(
 export function bindMiotsuObjectiveExecution(
   db: OrchestrationDb,
   association: MiotsuObjectiveRunAssociation,
-  objective: MiotsuObjectiveRecord
+  objective: MiotsuObjectiveRecord,
+  retried = false
 ): MiotsuObjectiveExecutionBindingResult {
   if (!association.started || association.claimState !== 'started') {
     return refuse('execution_not_started', 'The Miotsu claim has not started.')
@@ -45,6 +48,16 @@ export function bindMiotsuObjectiveExecution(
     return refuse(
       'execution_controls_cancelled',
       'The objective revision or graph version moved; this Run is retired.'
+    )
+  }
+  if (objective.status === 'cancelled' || objective.status === 'failed') {
+    return refuse('execution_controls_cancelled', `The objective is ${objective.status}.`)
+  }
+  const liveClaim = objective.claims.find((entry) => entry.claimId === association.claimId)
+  if (liveClaim === undefined || liveClaim.state !== 'started') {
+    return refuse(
+      'execution_not_started',
+      'The cached association is not the objective’s live started claim.'
     )
   }
   const key = objectiveBindingKey(association)
@@ -65,11 +78,14 @@ export function bindMiotsuObjectiveExecution(
   if (!planned.ok) {
     return refuse(planned.code, planned.message)
   }
-  const existing = db.listMiotsuObjectiveIssueBindings(key)
-  const existingByIssue = new Map(existing.map((binding) => [binding.issueId, binding]))
   let created = 0
   db.db.exec('BEGIN IMMEDIATE')
   try {
+    // The authoritative mapping is read inside the write transaction so two connections never
+    // each create a Task for the same issue.
+    const existingByIssue = new Map(
+      db.listMiotsuObjectiveIssueBindings(key).map((binding) => [binding.issueId, binding])
+    )
     const taskIds = new Map<number, string>()
     for (const issue of planned.plan.issues) {
       const inherited = existingByIssue.get(issue.issueId)
@@ -99,7 +115,7 @@ export function bindMiotsuObjectiveExecution(
         deps: dependencyTaskIds
       })
       db.setTaskCompletionGate(task.id, 'pending')
-      db.adoptMiotsuObjectiveIssueBinding({
+      const adopted = db.adoptMiotsuObjectiveIssueBinding({
         ...key,
         issueId: issue.issueId,
         issueKind: issue.issueKind,
@@ -110,6 +126,10 @@ export function bindMiotsuObjectiveExecution(
         allowedPaths: issue.allowedPaths,
         dependsOn: issue.dependsOn
       })
+      if (adopted.taskId !== task.id) {
+        // Another connection persisted the mapping first; its Task wins and ours rolls back.
+        throw new Error(`Issue ${issue.issueId} was already bound to Task ${adopted.taskId}.`)
+      }
       taskIds.set(issue.issueId, task.id)
       created += 1
     }
@@ -117,6 +137,10 @@ export function bindMiotsuObjectiveExecution(
   } catch (error) {
     if (db.db.isTransaction) {
       db.db.exec('ROLLBACK')
+    }
+    // A concurrent binder won the authoritative mapping; adopt it instead of keeping a surplus Task.
+    if (!retried && db.listMiotsuObjectiveIssueBindings(key).length > 0) {
+      return bindMiotsuObjectiveExecution(db, association, objective, true)
     }
     return refuse(
       'execution_lease_conflict',
@@ -150,12 +174,19 @@ export function pauseMiotsuObjectiveExecution(
   reason: string,
   actionKey: string = reason
 ): MiotsuObjectiveExecutionSnapshot {
-  const control = db.updateMiotsuObjectiveExecutionControl(objectiveBindingKey(association), {
-    paused: true,
-    pauseReason: reason,
-    lastActionKey: actionKey,
-    outcome: 'blocked',
-    outcomeReason: reason
+  const key = objectiveBindingKey(association)
+  const control = withWriteTransaction(db, () => {
+    const current = db.getMiotsuObjectiveExecutionControl(key)
+    if (current?.cancelled === true || current?.lastActionKey === actionKey) {
+      return current
+    }
+    return db.updateMiotsuObjectiveExecutionControl(key, {
+      paused: true,
+      pauseReason: reason,
+      lastActionKey: actionKey,
+      outcome: 'blocked',
+      outcomeReason: reason
+    })
   })
   return readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, control)
 }
@@ -165,22 +196,24 @@ export function resumeMiotsuObjectiveExecution(
   association: MiotsuObjectiveRunAssociation,
   actionKey = 'resume'
 ): MiotsuObjectiveExecutionSnapshot | null {
-  const current = db.getMiotsuObjectiveExecutionControl(objectiveBindingKey(association))
-  if (current === null || current.cancelled) {
-    return current === null
-      ? null
-      : readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, current)
-  }
-  if (!current.paused && current.lastActionKey === actionKey) {
-    return readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, current)
-  }
-  const control = db.updateMiotsuObjectiveExecutionControl(objectiveBindingKey(association), {
-    paused: false,
-    pauseReason: null,
-    lastActionKey: actionKey,
-    ...(current.outcome === 'completed' ? {} : { outcome: 'running' as const, outcomeReason: null })
+  const key = objectiveBindingKey(association)
+  const control = withWriteTransaction(db, () => {
+    const current = db.getMiotsuObjectiveExecutionControl(key)
+    if (current === null || current.cancelled || current.lastActionKey === actionKey) {
+      return current
+    }
+    return db.updateMiotsuObjectiveExecutionControl(key, {
+      paused: false,
+      pauseReason: null,
+      lastActionKey: actionKey,
+      ...(current.outcome === 'completed'
+        ? {}
+        : { outcome: 'running' as const, outcomeReason: null })
+    })
   })
-  return readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, control)
+  return control === null
+    ? null
+    : readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, control)
 }
 
 export function cancelMiotsuObjectiveExecution(
@@ -189,20 +222,28 @@ export function cancelMiotsuObjectiveExecution(
   reason: string,
   actionKey: string = reason
 ): MiotsuObjectiveExecutionSnapshot {
-  const current = db.getMiotsuObjectiveExecutionControl(objectiveBindingKey(association))
-  if (current?.cancelled === true) {
-    return readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, current)
-  }
-  const control = db.updateMiotsuObjectiveExecutionControl(objectiveBindingKey(association), {
-    cancelled: true,
-    paused: true,
-    cancelReason: reason,
-    pauseReason: reason,
-    lastActionKey: actionKey,
-    outcome: 'cancelled',
-    outcomeReason: reason
+  const key = objectiveBindingKey(association)
+  const control = withWriteTransaction(db, () => {
+    const current = db.getMiotsuObjectiveExecutionControl(key)
+    if (current?.cancelled === true || current?.lastActionKey === actionKey) {
+      return current
+    }
+    return db.updateMiotsuObjectiveExecutionControl(key, {
+      cancelled: true,
+      paused: true,
+      cancelReason: reason,
+      pauseReason: reason,
+      lastActionKey: actionKey,
+      outcome: 'cancelled',
+      outcomeReason: reason
+    })
   })
-  return readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, control)
+  return readMiotsuObjectiveExecutionSnapshot(
+    db,
+    association,
+    association.graphVersion,
+    control ?? undefined
+  )
 }
 
 export function retryMiotsuObjectiveExecutionTask(
@@ -212,44 +253,36 @@ export function retryMiotsuObjectiveExecutionTask(
   actionKey = `retry:${issueId}`
 ): MiotsuObjectiveExecutionSnapshot | null {
   const key = objectiveBindingKey(association)
-  const control = db.getMiotsuObjectiveExecutionControl(key)
-  if (control?.cancelled === true) {
-    return readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, control)
-  }
-  const binding = db.getMiotsuObjectiveIssueBinding(key, issueId)
-  if (binding === null) {
-    return null
-  }
-  const task = db.getTask(binding.taskId)
-  if (task === undefined || (task.status !== 'failed' && task.status !== 'blocked')) {
-    return readMiotsuObjectiveExecutionSnapshot(
-      db,
-      association,
-      association.graphVersion,
-      control ?? undefined
-    )
-  }
-  const status = dependenciesReady(db, key, binding) ? 'ready' : 'pending'
-  db.db.exec('BEGIN IMMEDIATE')
-  try {
+  const outcome = withWriteTransaction(db, () => {
+    const control = db.getMiotsuObjectiveExecutionControl(key)
+    if (control === null || control.cancelled) {
+      return null
+    }
+    if (control.lastActionKey === actionKey) {
+      return control
+    }
+    const binding = db.getMiotsuObjectiveIssueBinding(key, issueId)
+    if (binding === null) {
+      return null
+    }
+    const task = db.getTask(binding.taskId)
+    if (task === undefined || (task.status !== 'failed' && task.status !== 'blocked')) {
+      return control
+    }
+    assertObjectiveTaskAdmissible(db, task.id, 'retry')
+    const status = dependenciesReady(db, key, binding) ? 'ready' : 'pending'
     db.reopenTask(task.id, status)
     db.setTaskCompletionGate(task.id, 'pending')
     db.incrementMiotsuObjectiveIssueAttempt(key, issueId)
     db.setMiotsuObjectiveIssuePaused(key, issueId, false)
-    db.updateMiotsuObjectiveExecutionControl(key, {
+    return db.updateMiotsuObjectiveExecutionControl(key, {
       lastActionKey: actionKey,
-      ...(control?.outcome === 'blocked'
-        ? { outcome: 'running' as const, outcomeReason: null }
-        : {})
+      ...(control.outcome === 'blocked' ? { outcome: 'running' as const, outcomeReason: null } : {})
     })
-    db.db.exec('COMMIT')
-  } catch (error) {
-    if (db.db.isTransaction) {
-      db.db.exec('ROLLBACK')
-    }
-    throw error
-  }
-  return readMiotsuObjectiveExecutionSnapshot(db, association)
+  })
+  return outcome === null
+    ? null
+    : readMiotsuObjectiveExecutionSnapshot(db, association, association.graphVersion, outcome)
 }
 
 export function dependenciesReady(

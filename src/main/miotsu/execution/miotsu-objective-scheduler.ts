@@ -55,6 +55,7 @@ export class MiotsuObjectiveStatusScheduler {
 let service: MiotsuObjectiveService | null = null
 let serviceDb: OrchestrationDb | null = null
 let scheduler: MiotsuObjectiveStatusScheduler | null = null
+let schedulerDb: OrchestrationDb | null = null
 
 export function getMiotsuObjectiveService(db: OrchestrationDb): MiotsuObjectiveService {
   if (service === null || serviceDb !== db) {
@@ -68,19 +69,31 @@ export function getMiotsuObjectiveService(db: OrchestrationDb): MiotsuObjectiveS
   return service
 }
 
-export function startMiotsuObjectiveStatusScheduler(db: OrchestrationDb): void {
-  scheduler ??= new MiotsuObjectiveStatusScheduler(db)
+export function startMiotsuObjectiveStatusScheduler(
+  db: OrchestrationDb,
+  intervalMs?: number
+): void {
+  // Keep the only automatic advance path attached to the live database, including after a swap.
+  if (scheduler !== null && schedulerDb !== db) {
+    scheduler.stop()
+    scheduler = null
+    schedulerDb = null
+  }
+  scheduler ??= new MiotsuObjectiveStatusScheduler(db, intervalMs)
+  schedulerDb = db
   scheduler.start()
 }
 
 export function stopMiotsuObjectiveStatusScheduler(): void {
   scheduler?.stop()
   scheduler = null
+  schedulerDb = null
 }
 
 export function _resetMiotsuObjectiveServiceForTests(): void {
   scheduler?.stop()
   scheduler = null
+  schedulerDb = null
   service = null
   serviceDb = null
 }

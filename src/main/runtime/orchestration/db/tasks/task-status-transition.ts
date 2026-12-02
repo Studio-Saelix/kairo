@@ -10,6 +10,7 @@ import {
   rollbackLifecycleWriteTransaction,
   transitionLifecycleWithDb
 } from '../lifecycle-transition'
+import { assertObjectiveTaskAdmissible } from '../miotsu-objectives/miotsu-objective-task-admission'
 
 const UPDATE_TASK_STATUS_SAVEPOINT = 'update_task_status'
 
@@ -29,6 +30,9 @@ export function updateTaskStatus(
     if (!task) {
       commitLifecycleWriteTransaction(this.db, transaction)
       return undefined
+    }
+    if (status === 'dispatched' || status === 'ready') {
+      assertObjectiveTaskAdmissible(this, id, 'start')
     }
     const localActive = this.db
       .prepare(

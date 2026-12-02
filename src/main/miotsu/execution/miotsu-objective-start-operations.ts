@@ -105,7 +105,10 @@ export async function startObjective(
       lastSuccessfulSyncAt: new Date().toISOString(),
       lastError: null
     })
-    runtime.bindExecution?.(updated ?? association, read.objective)
+    const failed = persistBindFailure(runtime, updated ?? association, read.objective)
+    if (failed !== null) {
+      return failed
+    }
     return {
       ok: true,
       association: updated ?? association,
@@ -242,6 +245,47 @@ async function startWithCurrentRead(
     lastSuccessfulSyncAt: new Date().toISOString(),
     lastError: null
   })
-  runtime.bindExecution?.(updated ?? association, started.objective)
+  const failed = persistBindFailure(runtime, updated ?? association, started.objective)
+  if (failed !== null) {
+    return failed
+  }
   return { ok: true, association: updated ?? association, objective: started.objective, resumed }
+}
+
+/** A start Miotsu accepted must not report success when the local mapping could not be bound. */
+function persistBindFailure(
+  runtime: MiotsuObjectiveRuntime,
+  association: MiotsuObjectiveRunAssociation,
+  objective: MiotsuObjectiveRecord
+): { ok: false; error: { code: 'objective_state'; message: string; detail: string } } | null {
+  const bound = runtime.bindExecution?.(association, objective)
+  if (!isBindingFailure(bound)) {
+    return null
+  }
+  const message = `The started objective could not be bound locally: ${bound.message}`
+  runtime.db.updateMiotsuObjectiveRun(association, { lastError: message })
+  runtime.db.updateMiotsuObjectiveExecutionControl(
+    {
+      installationId: association.installationId,
+      apiOrigin: association.apiOrigin,
+      account: association.account,
+      objectiveId: association.objectiveId,
+      revision: association.revision
+    },
+    { paused: true, pauseReason: message, outcome: 'blocked', outcomeReason: message }
+  )
+  return { ok: false, error: { code: 'objective_state', message, detail: bound.code } }
+}
+
+function isBindingFailure(bound: unknown): bound is { ok: false; code: string; message: string } {
+  return (
+    typeof bound === 'object' &&
+    bound !== null &&
+    'ok' in bound &&
+    bound.ok === false &&
+    'code' in bound &&
+    typeof bound.code === 'string' &&
+    'message' in bound &&
+    typeof bound.message === 'string'
+  )
 }

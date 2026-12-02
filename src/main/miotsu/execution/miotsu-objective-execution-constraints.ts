@@ -69,6 +69,8 @@ export function checkMiotsuObjectiveExecutable(
       objective,
       {
         installationId: '',
+        apiOrigin: '',
+        account: '',
         objectiveId: objective.objectiveId,
         revision: objective.revision,
         issueId: issue.issueId,

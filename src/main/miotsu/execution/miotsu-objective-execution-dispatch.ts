@@ -25,15 +25,25 @@ export async function dispatchReadyObjectiveTasks(
   const ready = db
     .listTasks({ runId: association.runId, ready: true })
     .filter((task) => bindingsByTask.has(task.id))
-  const active = db.listTasks({ runId: association.runId, status: 'dispatched' }).length
+  if (ready.length > 0 && ports.dispatch === undefined) {
+    const message = 'No launch adapter can start an objective Task; nothing is dispatched.'
+    pause(message, 'dispatch_adapter_missing')
+    await ports.reportUnsupported?.({
+      association,
+      objective,
+      message: `unsupported_capability: ${message}`
+    })
+    return { ok: false }
+  }
   const capabilityLimit = Math.min(
     objective.constraints.maxConcurrentWorkers,
     objective.policy.maxConcurrentIssues
   )
-  let slots = capabilityLimit - active
   const dispatched: MiotsuObjectiveTaskDispatch[] = []
   for (const task of ready) {
-    if (slots <= 0) {
+    // Re-read the run's occupied slots for every Task so an awaited launch never over-reserves.
+    const active = db.listTasks({ runId: association.runId, status: 'dispatched' }).length
+    if (active >= capabilityLimit) {
       break
     }
     const binding = bindingsByTask.get(task.id)
@@ -55,11 +65,23 @@ export async function dispatchReadyObjectiveTasks(
       })
       return { ok: false }
     }
-    if (ports.dispatch !== undefined) {
-      await ports.dispatch(checked.dispatch)
+    const launch = ports.dispatch
+    if (launch === undefined) {
+      return { ok: false }
+    }
+    await launch(checked.dispatch)
+    // A launch that did not atomically admit the Task is not a dispatch.
+    if (db.getTask(task.id)?.status !== 'dispatched') {
+      const message = `Issue ${binding.issueId} was not admitted by the dispatch adapter.`
+      pause(message, `dispatch_not_admitted:${binding.issueId}`)
+      await ports.reportUnsupported?.({
+        association,
+        objective,
+        message: `unsupported_capability: ${message}`
+      })
+      return { ok: false }
     }
     dispatched.push(checked.dispatch)
-    slots -= 1
   }
   return { ok: true, tasks: dispatched }
 }
