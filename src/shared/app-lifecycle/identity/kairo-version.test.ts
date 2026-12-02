@@ -5,12 +5,17 @@ import {
   isInheritedUpstreamAppVersion
 } from './kairo-version'
 
-it('orders every Kairo line version after the inherited 1.4.x line', () => {
+it('orders every Kairo line version after the whole inherited 1.4.x line', () => {
   expect(compareKairoAppVersions('0.1.0', '1.4.286')).toBeGreaterThan(0)
+  expect(compareKairoAppVersions('0.1.0', '1.4.287')).toBeGreaterThan(0)
+  expect(compareKairoAppVersions('0.1.0', '1.4.0-rc.1')).toBeGreaterThan(0)
+  expect(compareKairoAppVersions('1.4.287', '0.1.0')).toBeLessThan(0)
   expect(compareKairoAppVersions('1.4.214', '0.1.0')).toBeLessThan(0)
   expect(compareKairoAppVersions('0.1.1', '0.1.0')).toBeGreaterThan(0)
-  expect(compareKairoAppVersions('0.1.0', '1.4.214')).toBeGreaterThan(0)
   expect(isInheritedUpstreamAppVersion('1.4.214')).toBe(true)
+  expect(isInheritedUpstreamAppVersion('1.4.287')).toBe(true)
+  expect(isInheritedUpstreamAppVersion('1.4.0-rc.1')).toBe(true)
+  expect(isInheritedUpstreamAppVersion('1.5.0')).toBe(false)
   expect(isInheritedUpstreamAppVersion('0.1.0')).toBe(false)
 })
 

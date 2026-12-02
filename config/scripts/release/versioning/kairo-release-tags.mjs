@@ -1,18 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
-const POLICY_PATH = join(
-  import.meta.dirname,
-  '../../../..',
-  'src/shared/app-lifecycle/identity/kairo-version-policy.json'
-)
-
-export const KAIRO_RELEASE_TAG_SUBJECT_PREFIX = 'Kairo release'
-
-export function readKairoVersionPolicy(path = POLICY_PATH) {
-  return JSON.parse(readFileSync(path, 'utf8'))
-}
+import { KAIRO_RELEASE_TAG_SUBJECT_PREFIX } from './assert-release-tag.mjs'
 
 /**
  * Kairo tags are annotated with a Kairo marker so inherited upstream tags, and future upstream tags

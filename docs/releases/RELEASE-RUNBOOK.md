@@ -4,10 +4,14 @@ Kairo versions its own product line. The scheme is plain SemVer `MAJOR.MINOR.PAT
 line starts at `0.1.0` after the reset away from the inherited upstream `1.4.x` releases.
 
 The single tracked record of the upstream base is
-`src/shared/app-lifecycle/identity/kairo-version-policy.json`. It also records the immutable range
-of inherited upstream versions (`1.4.0` through the base version at reset). Release ordering treats
-every inherited `1.4.x` version as older than any Kairo line version, then compares SemVer inside a
-line. `package.json` is the only source of the version being released.
+`src/shared/app-lifecycle/identity/kairo-version-policy.json`. It also records the reserved
+inherited upstream line (`1.4.x`, covering every patch and prerelease). Release ordering treats the
+whole `1.4.x` line as older than any Kairo line version, then compares SemVer inside a line.
+`package.json` is the only source of the version being released.
+
+Kairo's own line must never use the reserved `1.4.x` versions. The release guard refuses a package
+version inside that line, so the two lines cannot collide even after a later upstream `1.4.287` or
+`1.4.0-rc.1` tag.
 
 ## Cut a release
 
@@ -60,8 +64,9 @@ is present in `0.1.0`, so no profile migration step is required.
 2. Resolve conflicts once and enable `rerere` so later syncs replay the resolutions.
 3. Keep `package.json` on Kairo's version. Do not take the upstream package version.
 4. Update `upstream.baseTag` and `upstream.baseVersion` in the policy file to the tag just merged.
-   Leave `firstKairoVersion` and the inherited version range unchanged; they describe the reset, not
-   the current upstream base.
+   Leave `firstKairoVersion` unchanged and keep `upstreamReservedLine` covering the inherited
+   `1.4.x` line. Add a new reserved line only when upstream moves to a new major.minor and Kairo has
+   not started using it.
 5. Merge the sync branch to `main` with a merge commit.
 
 Release tag selection ignores inherited and future upstream tags. Only annotated tags whose message
@@ -71,6 +76,8 @@ history even when their version numbers are higher.
 ## Verification
 
 The release guard has a unit test at
-`config/scripts/release/versioning/assert-release-tag.test.mjs`. The Kairo line ordering and the
-version gates that depend on it have tests next to their modules. Run `pnpm check:changed` before
-pushing, then let CI and the release workflow prove the rest.
+`config/scripts/release/versioning/assert-release-tag.test.mjs`. It requires the tag to equal `v`
+plus `package.json`, requires an annotated tag whose message starts with `Kairo release`, and refuses
+a package version inside the reserved `1.4.x` line. The Kairo line ordering and the version gates
+that depend on it have tests next to their modules. Run `pnpm check:changed` before pushing, then
+let CI and the release workflow prove the rest.
