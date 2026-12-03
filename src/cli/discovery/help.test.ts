@@ -18,4 +18,11 @@ describe('formatGroupHelp', () => {
     expect(formatGroupHelp(COMMAND_SPECS, ['bot', 'look-around'])).toContain('  set ')
     expect(formatGroupHelp(COMMAND_SPECS, ['bot'])).not.toContain('  look-around set ')
   })
+
+  it('describes terminal switch as Kairo with the explicit fallback condition', () => {
+    const notes = findCommandSpec(COMMAND_SPECS, ['terminal', 'switch'])?.notes?.join('\n') ?? ''
+    expect(notes).toContain('Kairo')
+    expect(notes).not.toMatch(/\bOrca\b/)
+    expect(notes).toContain('navigated: false')
+  })
 })
