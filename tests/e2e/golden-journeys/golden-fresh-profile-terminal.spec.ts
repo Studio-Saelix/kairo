@@ -72,9 +72,13 @@ async function assertHydrationGuard(page: Page): Promise<void> {
   await page.keyboard.press('Escape')
   const skip = page.getByRole('button', { name: 'Skip', exact: true })
   await expect(skip).toBeVisible()
-  await page.evaluate(() => {
+  const settingsAfterNull = await page.evaluate(() => {
     const store = window.__store!
     store.setState({ settings: null })
+    return store.getState().settings
+  })
+  expect(settingsAfterNull).toBeNull()
+  await page.evaluate(() => {
     // Click before React can unmount the confirmation.
     Array.from(document.querySelectorAll('button'))
       .find((button) => button.textContent === 'Skip')
