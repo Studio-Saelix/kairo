@@ -15,9 +15,9 @@ it.each([100, 1000])(
   'parses once and stays linear in document size when refreshing %i stale entries',
   (count) => {
     const raw = JSON.stringify({
-      'orca-status': {
+      'kairo-status': {
         PreToolUse: Array.from({ length: count }, () => ({
-          hooks: [{ type: 'command', command: '/old/.orca/agent-hooks/antigravity-hook.sh' }]
+          hooks: [{ type: 'command', command: '/old/.kairo/agent-hooks/kairo-antigravity-hook.sh' }]
         }))
       },
       userData: 'x'.repeat(count * 1024)
@@ -48,6 +48,6 @@ it.each([100, 1000])(
     expect(parseTree).toHaveBeenCalledTimes(1)
     expect(copiedChars).toBeLessThanOrEqual(raw.length * 3)
     expect(refreshed).not.toContain('/old/')
-    expect(JSON.parse(refreshed)['orca-status'].PreToolUse).toHaveLength(count)
+    expect(JSON.parse(refreshed)['kairo-status'].PreToolUse).toHaveLength(count)
   }
 )

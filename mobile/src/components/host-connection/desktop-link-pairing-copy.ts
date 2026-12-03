@@ -7,7 +7,7 @@ export function useDesktopLinkPairingCopy() {
     title: t('components.desktopLinkPairing.title', 'Chats are hidden on this phone'),
     message: t(
       'components.desktopLinkPairing.message',
-      'This phone was paired with a link for another Orca app, so its chats are hidden. Pair again with the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.'
+      'This phone was paired with a link for another Kairo app, so its chats are hidden. Pair again with the code in Settings → Mobile on your computer, or run kairo pair --mobile on your server.'
     ),
     repair: t('components.desktopLinkPairing.repair', 'Pair again')
   }

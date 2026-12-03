@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import type React from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
-import classicIconUrl from '../../../../../../resources/icon.png?url'
 
 import {
   APP_ICON_OPTIONS,
@@ -20,10 +19,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { APP_ICON_URLS } from './app-icon-urls'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-
-const APP_ICON_URLS = {
-  classic: classicIconUrl
-} satisfies Record<BuiltInAppIconId, string>
 
 const BUILT_IN_APP_ICON_IDS: readonly AppIconId[] = APP_ICON_OPTIONS.map((option) => option.id)
 

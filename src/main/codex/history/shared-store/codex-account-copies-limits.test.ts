@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, truncateSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  truncateSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type * as NodeFs from 'node:fs'
@@ -33,6 +41,8 @@ let store: string
 function put(path: string, content: string): string {
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, content)
+  // Some developer umasks leave group-write on new files; the copy checker correctly keeps those.
+  chmodSync(path, 0o644)
   return path
 }
 
@@ -41,7 +51,7 @@ beforeEach(() => {
   home = join(root, 'codex-accounts', 'acct-1', 'home')
   store = join(root, 'codex')
   mkdirSync(home, { recursive: true })
-  writeFileSync(join(home, '.orca-managed-home'), 'acct-1\n')
+  writeFileSync(join(home, '.kairo-managed-home'), 'acct-1\n')
 })
 
 afterEach(() => {

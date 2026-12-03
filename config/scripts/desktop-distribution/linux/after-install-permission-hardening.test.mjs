@@ -51,34 +51,33 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
       mkdirSync(join(r, 'victim'))
       // chmod via execFileSync after mkdir: umask would otherwise clear the write bits under test.
       execFileSync('chmod', ['777', join(r, 'victim')])
-      symlinkSync(join(r, 'victim'), join(r, 'opt/Orca'))
+      symlinkSync(join(r, 'victim'), join(r, 'opt/Kairo'))
     })
     expect(mode(join(root, 'victim'))).toBe(0o777)
   })
 
   it('never sets setuid through a planted chrome-sandbox symlink', () => {
     const root = runRelocated((r) => {
-      mkdirSync(join(r, 'opt/orca-ide'))
+      mkdirSync(join(r, 'opt/kairo'))
       writeFileSync(join(r, 'victim-bin'), '#!/bin/sh\n')
-      symlinkSync(join(r, 'victim-bin'), join(r, 'opt/orca-ide/chrome-sandbox'))
+      symlinkSync(join(r, 'victim-bin'), join(r, 'opt/kairo/chrome-sandbox'))
     })
     expect(mode(join(root, 'victim-bin')) & 0o4000).toBe(0)
   })
 
   it('still strips group/world write bits and registers the CLI shim on a real tree', () => {
     const root = runRelocated((r) => {
-      mkdirSync(join(r, 'opt/orca/resources/bin'), { recursive: true })
-      writeFileSync(join(r, 'opt/orca/resources/bin/orca-ide'), '#!/bin/sh\n')
-      execFileSync('chmod', ['755', join(r, 'opt/orca/resources/bin/orca-ide')])
-      writeFileSync(join(r, 'opt/orca/resources/loose-file'), 'x')
-      execFileSync('chmod', ['777', join(r, 'opt/orca/resources')])
-      execFileSync('chmod', ['666', join(r, 'opt/orca/resources/loose-file')])
+      mkdirSync(join(r, 'opt/kairo/resources/bin'), { recursive: true })
+      writeFileSync(join(r, 'opt/kairo/resources/bin/kairo'), '#!/bin/sh\n')
+      execFileSync('chmod', ['755', join(r, 'opt/kairo/resources/bin/kairo')])
+      writeFileSync(join(r, 'opt/kairo/resources/loose-file'), 'x')
+      execFileSync('chmod', ['777', join(r, 'opt/kairo/resources')])
+      execFileSync('chmod', ['666', join(r, 'opt/kairo/resources/loose-file')])
     })
-    expect(mode(join(root, 'opt/orca/resources')) & 0o022).toBe(0)
-    expect(mode(join(root, 'opt/orca/resources/loose-file')) & 0o022).toBe(0)
-    // Case-insensitive: on macOS dev machines the /opt/Orca candidate matches this opt/orca tree first.
-    expect(readlinkSync(join(root, 'usr/bin/orca-ide')).toLowerCase()).toBe(
-      join(root, 'opt/orca/resources/bin/orca-ide').toLowerCase()
+    expect(mode(join(root, 'opt/kairo/resources')) & 0o022).toBe(0)
+    expect(mode(join(root, 'opt/kairo/resources/loose-file')) & 0o022).toBe(0)
+    expect(readlinkSync(join(root, 'usr/bin/kairo')).toLowerCase()).toBe(
+      join(root, 'opt/kairo/resources/bin/kairo').toLowerCase()
     )
   })
 

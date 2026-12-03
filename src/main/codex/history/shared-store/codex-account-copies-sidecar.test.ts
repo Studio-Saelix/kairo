@@ -43,7 +43,7 @@ describe('codex account copies sidecar link safety', () => {
     store = join(root, 'codex')
     mkdirSync(home, { recursive: true })
     mkdirSync(store, { recursive: true })
-    writeFileSync(join(home, '.orca-managed-home'), 'acct-1\n')
+    writeFileSync(join(home, '.kairo-managed-home'), 'acct-1\n')
   })
 
   afterEach(() => {

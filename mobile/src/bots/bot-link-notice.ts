@@ -63,7 +63,7 @@ export function botLinkUnreachableNoticeLine(
     ? botLinkUnreachableLine(t, [], intlLocale)
     : t(
         'bots.link.unreachableUnnamedMany',
-        'Couldn’t reach your computers. Make sure Orca is running on one, then try again.'
+        'Couldn’t reach your computers. Make sure Kairo is running on one, then try again.'
       )
 }
 

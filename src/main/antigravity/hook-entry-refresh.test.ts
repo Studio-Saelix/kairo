@@ -28,7 +28,7 @@ import { writeHooksJson } from '../agent-hooks/installation/configuration/hooks-
 import { AntigravityHookService } from './hook-service'
 
 const configPath = (): string => join(home.dir, '.gemini', 'config', 'hooks.json')
-const oldCommand = '/old/.orca/agent-hooks/antigravity-hook.sh'
+const oldCommand = '/old/.kairo/agent-hooks/kairo-antigravity-hook.sh'
 
 function seed(raw: string): void {
   mkdirSync(dirname(configPath()), { recursive: true })
@@ -39,15 +39,15 @@ function seedWindowsLaunchers(): void {
   if (process.platform !== 'win32') {
     return
   }
-  const dir = join(home.dir, '.orca', 'agent-hooks')
+  const dir = join(home.dir, '.kairo', 'agent-hooks')
   mkdirSync(dir, { recursive: true })
   for (const name of [
-    'antigravity-hook.cmd',
-    'antigravity-pre-invocation.cmd',
-    'antigravity-post-invocation.cmd',
-    'antigravity-stop.cmd',
-    'antigravity-pre-tool-use.cmd',
-    'antigravity-post-tool-use.cmd'
+    'kairo-antigravity-hook.cmd',
+    'kairo-antigravity-pre-invocation.cmd',
+    'kairo-antigravity-post-invocation.cmd',
+    'kairo-antigravity-stop.cmd',
+    'kairo-antigravity-pre-tool-use.cmd',
+    'kairo-antigravity-post-tool-use.cmd'
   ]) {
     writeFileSync(join(dir, name), '@echo off\r\n')
   }
@@ -64,13 +64,13 @@ afterEach(() => {
 })
 
 describe('Antigravity startup hook refresh', () => {
-  it('refreshes an existing script without writing config that has no Orca commands', async () => {
-    seed('{ "orca-status": { "Stop": [{"command":"echo user"}] }, "other": 1 }\n')
+  it('refreshes an existing script without writing config that has no Kairo commands', async () => {
+    seed('{ "kairo-status": { "Stop": [{"command":"echo user"}] }, "other": 1 }\n')
     const scriptPath = join(
       home.dir,
-      '.orca',
+      '.kairo',
       'agent-hooks',
-      process.platform === 'win32' ? 'antigravity-hook.cmd' : 'antigravity-hook.sh'
+      process.platform === 'win32' ? 'kairo-antigravity-hook.cmd' : 'kairo-antigravity-hook.sh'
     )
     mkdirSync(dirname(scriptPath), { recursive: true })
     writeFileSync(scriptPath, 'obsolete script')
@@ -79,14 +79,14 @@ describe('Antigravity startup hook refresh', () => {
 
     expect(readFileSync(scriptPath, 'utf8')).not.toBe('obsolete script')
     expect(readFileSync(configPath(), 'utf8')).toBe(
-      '{ "orca-status": { "Stop": [{"command":"echo user"}] }, "other": 1 }\n'
+      '{ "kairo-status": { "Stop": [{"command":"echo user"}] }, "other": 1 }\n'
     )
     expect(existsSync(`${configPath()}.bak`)).toBe(false)
   })
 
   it('refreshes stale owned commands in place and keeps user entries byte-for-byte', async () => {
     seedWindowsLaunchers()
-    seed(`{ "orca-status": {
+    seed(`{ "kairo-status": {
   "PreToolUse": [{"command":"echo shadowed user"}],
   "PreToolUse": [{ "matcher" : "*", "hooks": [
     { "type" : "command", "command" : "echo user", "timeout":1e1 },
@@ -105,12 +105,12 @@ describe('Antigravity startup hook refresh', () => {
     expect(raw).toContain('"Stop": [{ "command": "echo untouched", "label": "\\u0041" }]')
     expect(raw).toContain('"other-bundle": { "Stop" : [ {"command":"echo other"} ] }')
     const config = JSON.parse(raw)
-    expect(Object.keys(config['orca-status'])).toEqual(['PreToolUse', 'Stop'])
-    const hook = config['orca-status'].PreToolUse[0].hooks[1]
+    expect(Object.keys(config['kairo-status'])).toEqual(['PreToolUse', 'Stop'])
+    const hook = config['kairo-status'].PreToolUse[0].hooks[1]
     expect(hook.async).toBe(true)
     expect(hook.command).not.toContain('/old/')
-    expect(config['orca-status'].PreToolUse[0].hooks[2]).not.toHaveProperty('args')
-    expect(config['orca-status'].PreToolUse[0].hooks[2].command).not.toContain('/old/')
+    expect(config['kairo-status'].PreToolUse[0].hooks[2]).not.toHaveProperty('args')
+    expect(config['kairo-status'].PreToolUse[0].hooks[2].command).not.toContain('/old/')
     if (process.platform !== 'win32') {
       const result = spawnSync('/bin/sh', ['-c', hook.command], {
         input: '{}',
@@ -128,7 +128,7 @@ describe('Antigravity startup hook refresh', () => {
   it('rejects a concurrent edit instead of replacing the newer file', async () => {
     seedWindowsLaunchers()
     seed(
-      `{"orca-status":{"PreToolUse":[{"hooks":[{"type":"command","command":${JSON.stringify(oldCommand)}}]}]}}`
+      `{"kairo-status":{"PreToolUse":[{"hooks":[{"type":"command","command":${JSON.stringify(oldCommand)}}]}]}}`
     )
     const read = vi.mocked(fsPromises.readFile).getMockImplementation()!
     let changed = false
@@ -142,7 +142,7 @@ describe('Antigravity startup hook refresh', () => {
     })
 
     await expect(new AntigravityHookService().refreshManagedScripts()).rejects.toThrow(
-      'changed while Orca was updating it'
+      'changed while Kairo was updating it'
     )
 
     expect(readFileSync(configPath(), 'utf8')).toBe('{ "user saved": "newer configuration" }\n')
@@ -159,16 +159,16 @@ describe('Antigravity startup hook refresh', () => {
         rmSync(
           join(
             home.dir,
-            '.orca',
+            '.kairo',
             'agent-hooks',
-            missing === 'core' ? 'antigravity-hook.cmd' : 'antigravity-pre-tool-use.cmd'
+            missing === 'core' ? 'kairo-antigravity-hook.cmd' : 'kairo-antigravity-pre-tool-use.cmd'
           )
         )
         const guard =
-          "if (Test-Path -LiteralPath 'C:/old/.orca/agent-hooks/antigravity-hook.ps1' -PathType Leaf) { & 'C:/old/.orca/agent-hooks/antigravity-hook.ps1'; exit $LASTEXITCODE }; exit 0"
+          "if (Test-Path -LiteralPath 'C:/old/.kairo/agent-hooks/kairo-antigravity-hook.ps1' -PathType Leaf) { & 'C:/old/.kairo/agent-hooks/kairo-antigravity-hook.ps1'; exit $LASTEXITCODE }; exit 0"
         const command = `powershell -NoProfile -EncodedCommand ${Buffer.from(guard, 'utf16le').toString('base64')}`
         seed(
-          `{ "orca-status": { "PreToolUse": [{ "matcher": "*", "hooks": [{"type":"command", "command": ${JSON.stringify(command)}}] }] } }\n`
+          `{ "kairo-status": { "PreToolUse": [{ "matcher": "*", "hooks": [{"type":"command", "command": ${JSON.stringify(command)}}] }] } }\n`
         )
         const raw = readFileSync(configPath(), 'utf8')
         await new AntigravityHookService().refreshManagedScripts()

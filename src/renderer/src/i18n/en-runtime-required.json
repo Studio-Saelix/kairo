@@ -4372,7 +4372,14 @@
       }
     },
     "updateDelay": {
-      "ab7e864374": "About update delay"
+      "ab7e864374": "About update delay",
+      "availableOn": "Available to you {{date}} ({{relative}})",
+      "availableSoon": "Available to you {{relative}}",
+      "clearedTitle": "Kairo {{version}} is ready",
+      "ee1d96f74a": "Skip delay once",
+      "heldTitle": "Kairo {{version}} is on hold",
+      "progress": "Time until Kairo {{version}} is available",
+      "released": "Released {{released}}"
     }
   },
   "sidebar": {

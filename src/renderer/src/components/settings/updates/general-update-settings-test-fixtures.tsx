@@ -3,7 +3,6 @@ import { getDefaultSettings } from '../../../../../shared/orca-profiles/constant
 import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import type { ReleaseBuild } from '../../../../../shared/updater/release-channel'
 import type { RemoteServerUpdateEntry } from '../../../../../shared/remote-runtime/host-updates/remote-server-update-coordinator'
-import { GeneralSupportStarAction } from '../general/GeneralSupportSection'
 import { GeneralUpdateSettingsSection } from './GeneralUpdateSettingsSection'
 
 /** Shared setup for the About card fixtures: made-up versions, builds and servers. */
@@ -76,10 +75,6 @@ export function stubApi(version = VERSION): void {
     download: async () => {},
     quitAndInstall: async () => {}
   })
-  Reflect.set(window.api, 'gh', {
-    ...window.api.gh,
-    checkOrcaStarred: async () => false
-  })
 }
 
 export function about(
@@ -98,7 +93,7 @@ export function about(
     },
     render: () => (
       <div className="settings-view-shell bg-background p-8 text-foreground">
-        <GeneralUpdateSettingsSection headerAction={<GeneralSupportStarAction />} />
+        <GeneralUpdateSettingsSection />
       </div>
     ),
     ...options

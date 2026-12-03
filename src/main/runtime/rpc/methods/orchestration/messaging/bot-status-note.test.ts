@@ -101,7 +101,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     await expect(
       mail.send(RANGER_THREAD, { to: 'bot:Docs', type: 'status', body: 'b' })
     ).rejects.toThrow(
-      /No open item.*--type question or --type handoff.*orchestration reply --id <msg>.*--item <n>.*orca bot item comment/
+      /No open item.*--type question or --type handoff.*orchestration reply --id <msg>.*--item <n>.*kairo bot item comment/
     )
     const first = items.get(addItem('One').uid)!.number
     const second = items.get(addItem('Two').uid)!.number

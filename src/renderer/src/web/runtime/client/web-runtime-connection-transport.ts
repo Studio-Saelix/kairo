@@ -169,10 +169,6 @@ export class WebRuntimeConnectionTransport {
     this.heartbeat.clear()
     this.requestRegistry.rejectAll('Remote Kairo runtime connection interrupted.')
     this.subscriptionRegistry.handleInterrupted()
-    if (this.lifecycle.crewAttempt && !this.intentionallyClosed) {
-      this.failSetup(new Error('Remote Kairo runtime connection interrupted.'))
-      return
-    }
     if (this.intentionallyClosed || this.state === 'auth-failed') {
       this.setState(this.state === 'auth-failed' ? 'auth-failed' : 'disconnected')
       return

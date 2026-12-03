@@ -1,6 +1,6 @@
 import { getUpdateInstallBlockGuidance } from '../../maintenance/update-card/update-install-block-guidance'
 import type React from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Download, Loader2, Power, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '../../../store/index'
@@ -33,17 +33,22 @@ export function GeneralUpdateSettingsSection({
   const intlLocale = useIntlLocale()
   const updateStatus = useAppStore((s) => s.updateStatus)
   // Older hosts omit error versions; retain the target for accurate failure copy.
-  const updateVersionRef = useRef<string | null>(null)
-  if ('version' in updateStatus && updateStatus.version) {
-    updateVersionRef.current = updateStatus.version
-  } else if (
-    updateStatus.state === 'checking' ||
-    updateStatus.state === 'idle' ||
-    updateStatus.state === 'not-available'
-  ) {
-    // Clear old targets on clean/new cycles so later check failures cannot look like stale download failures.
-    updateVersionRef.current = null
-  }
+  const statusVersion =
+    'version' in updateStatus && updateStatus.version ? updateStatus.version : null
+  const [updateVersion, setUpdateVersion] = useState<string | null>(null)
+  useEffect(() => {
+    if (statusVersion !== null) {
+      setUpdateVersion(statusVersion)
+    } else if (
+      updateStatus.state === 'checking' ||
+      updateStatus.state === 'idle' ||
+      updateStatus.state === 'not-available'
+    ) {
+      // Clear old targets on clean/new cycles so later check failures cannot look like stale download failures.
+      setUpdateVersion(null)
+    }
+  }, [statusVersion, updateStatus.state])
+  const hasUpdateVersion = statusVersion !== null || updateVersion !== null
 
   const [appVersion, setAppVersion] = useState<string | null>(null)
   const [linuxPackageType, setLinuxPackageType] = useState<LinuxPackageType | null>(null)
@@ -363,7 +368,7 @@ export function GeneralUpdateSettingsSection({
               ? getUpdateInstallBlockGuidance(updateStatus.installBlock, t).explainer
               : updateStatus.recovery?.kind === 'linux-package-install'
                 ? updaterMessageText(updateStatus)
-                : updateVersionRef.current
+                : hasUpdateVersion
                   ? t(
                       'auto.components.settings.GeneralUpdateSettingsSection.b9ad70c30d',
                       'Update error. {{value0}}',

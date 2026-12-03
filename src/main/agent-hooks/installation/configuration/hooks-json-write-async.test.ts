@@ -82,7 +82,7 @@ it('preserves a concurrent save while a Windows publication retry yields', async
       {},
       { expectedRaw: '{ "orca":"old" }\n', serialized: '{ "orca":"new" }\n' }
     )
-  ).rejects.toThrow('changed while Orca was updating it')
+  ).rejects.toThrow('changed while Kairo was updating it')
 
   expect(readFileSync(target, 'utf8')).toBe('{ "user":"newer save" }\n')
 })

@@ -62,7 +62,10 @@ export async function createProfileStateStoreForStartup(
       onFailure:
         options.onPersistenceFailure ??
         ((error) =>
-          console.error('[persistence] Saving has stopped. Restart Kairo before continuing.', error))
+          console.error(
+            '[persistence] Saving has stopped. Restart Kairo before continuing.',
+            error
+          ))
     }
   )
 }
@@ -74,7 +77,7 @@ function getOnboardingAgentSurfaceAssignment(
     return undefined
   }
   const forced = getMainE2EConfig().enabled
-    ? parseOnboardingAgentSurfaceCohort(process.env.KAIRO_E2E_ONBOARDING_AGENT_SURFACE_ARM)
+    ? parseOnboardingAgentSurfaceCohort(process.env.ORCA_E2E_ONBOARDING_AGENT_SURFACE_ARM)
     : undefined
   if (forced) {
     return () => forced

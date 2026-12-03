@@ -158,7 +158,7 @@ describe('local base ref suggestion toast state machine', () => {
     flushMount()
 
     expect(screen.getByText('Auto-sync is on')).toBeTruthy()
-    expect(screen.getByText(/Orca updates main when you create a workspace\./)).toBeTruthy()
+    expect(screen.getByText(/Kairo updates main when you create a workspace\./)).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     settle()
