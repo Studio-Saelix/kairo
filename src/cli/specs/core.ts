@@ -207,8 +207,8 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     usage: 'kairo terminal switch [--terminal <handle>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal'],
     notes: [
-      'It asks an Orca window to show the terminal; agents should run it only when the user asked to switch.',
-      "With --environment, Orca asks that server's window, then this machine's desktop app only when the server reports navigated: false; a host that omits the field never triggers the local fallback."
+      'It asks a Kairo window to show the terminal; agents should run it only when the user asked to switch.',
+      "With --environment, Kairo asks that server's window, then this machine's desktop app only when the server reports navigated: false; a host that omits the field never triggers the local fallback."
     ],
     examples: ['kairo terminal switch --terminal term_abc123']
   },
