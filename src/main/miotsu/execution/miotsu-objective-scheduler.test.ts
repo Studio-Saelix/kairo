@@ -80,10 +80,16 @@ describe('production ports', () => {
       createMiotsuObjectiveExecutionPorts: () => forwarded
     }))
     const { lazyProductionPorts } = await import('./miotsu-objective-scheduler')
-    const ports = lazyProductionPorts({} as never, {} as never)
-    await ports.syncBranch!({} as never)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked adapters never touch the runtime or the database.
+    const unusedRuntime = {} as never
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the database is only passed through to the mocked adapter factory.
+    const unusedDb = {} as never
+    const ports = lazyProductionPorts(unusedRuntime, unusedDb)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mocked adapter ignores the request; the test asserts the forwarding.
+    const anyRequest = {} as never
+    await ports.syncBranch!(anyRequest)
     expect(forwarded.syncBranch).toHaveBeenCalledTimes(1)
-    await ports.dispatch!({} as never)
+    await ports.dispatch!(anyRequest)
     queueMicrotask(() => undefined)
     expect(forwarded.dispatch).toHaveBeenCalledTimes(1)
     vi.doUnmock('./miotsu-objective-production-adapters')
