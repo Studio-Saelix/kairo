@@ -8,6 +8,7 @@ import type {
 import { objectiveBindingKey } from './miotsu-objective-execution-binding'
 import {
   MIOTSU_PLANNING_TRANSITION_SCOPE,
+  retryObjectiveIssueTransition,
   transitionCompletedObjectiveIssue,
   type ObjectiveIssueTransitionResult
 } from './miotsu-objective-issue-transition'
@@ -37,12 +38,34 @@ export async function finishObjectiveCompletion(input: {
 }): Promise<MiotsuObjectiveCompleteResult> {
   const { runtime, opened, association, completed, receiptIds } = input
   const key = objectiveBindingKey(association)
+  const bindings = new Map(
+    runtime.db.listMiotsuObjectiveIssueBindings(key).map((binding) => [binding.issueId, binding])
+  )
   const recorded = runtime.db.getMiotsuObjectiveExecutionControl(key)?.issueTransitions ?? []
-  const transitions: MiotsuObjectiveIssueTransition[] = [...recorded]
-  const transitioned = new Set(recorded.map((transition) => transition.issueId))
+  const transitions: MiotsuObjectiveIssueTransition[] = []
+  const transitioned = new Set<number>()
+  // A gate records its transition on the binding; it wins over an older aggregate entry.
+  for (const binding of bindings.values()) {
+    if (binding.transition !== null) {
+      transitions.push(binding.transition)
+      transitioned.add(binding.issueId)
+    }
+  }
+  for (const entry of recorded) {
+    if (!transitioned.has(entry.issueId)) {
+      transitions.push(entry)
+      transitioned.add(entry.issueId)
+    }
+  }
   for (const required of completed.objective.requiredWork) {
-    // An issue already transitioned by an earlier attempt is not moved twice.
-    if (transitioned.has(required.issueId)) {
+    // An issue already transitioned by an earlier attempt or its own gate is not moved twice.
+    const binding = bindings.get(required.issueId)
+    const existing =
+      binding?.transition ?? transitions.find((entry) => entry.issueId === required.issueId)
+    if (existing !== undefined) {
+      if (binding !== undefined && binding.transition === null) {
+        runtime.db.setMiotsuObjectiveIssueTransition(key, required.issueId, existing)
+      }
       continue
     }
     const result = await transitionIssueWithRetry(runtime, opened, association, required.issueId)
@@ -55,6 +78,7 @@ export async function finishObjectiveCompletion(input: {
       })
       return error('objective_state', reason, 'completion_incomplete')
     }
+    runtime.db.setMiotsuObjectiveIssueTransition(key, required.issueId, result.transition)
     transitions.push(result.transition)
     transitioned.add(required.issueId)
   }
@@ -193,16 +217,11 @@ async function transitionIssueWithRetry(
         issueId: input.issueId,
         principalId: input.principalId
       }))
-  const request = {
-    access: opened.access,
-    issueId,
-    principalId: association.principalId
-  }
-  const first = await transition(request)
-  if (first.ok) {
-    return first
-  }
-  // The local gate stays incomplete; one retry covers a transient provider or lock failure.
-  await new Promise((resolve) => setTimeout(resolve, 100))
-  return transition(request)
+  return retryObjectiveIssueTransition(() =>
+    transition({
+      access: opened.access,
+      issueId,
+      principalId: association.principalId
+    })
+  )
 }

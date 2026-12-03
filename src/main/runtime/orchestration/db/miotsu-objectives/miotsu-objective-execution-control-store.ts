@@ -6,6 +6,7 @@ import type {
   MiotsuObjectiveIssueTransition
 } from '../../../../../shared/miotsu/miotsu-objective-execution-types'
 import type { ObjectiveKey } from './miotsu-objective-issue-binding-store'
+import { isMiotsuObjectiveIssueTransition } from './miotsu-objective-issue-transition-record'
 
 type ControlRow = {
   installation_id: string
@@ -186,25 +187,10 @@ function exposeControl(row: ControlRow): MiotsuObjectiveExecutionControl {
 function parseIssueTransitions(value: string): readonly MiotsuObjectiveIssueTransition[] {
   try {
     const parsed: unknown = JSON.parse(value)
-    return Array.isArray(parsed) ? parsed.filter(isIssueTransition) : []
+    return Array.isArray(parsed) ? parsed.filter(isMiotsuObjectiveIssueTransition) : []
   } catch {
     return []
   }
-}
-
-function isIssueTransition(entry: unknown): entry is MiotsuObjectiveIssueTransition {
-  return (
-    typeof entry === 'object' &&
-    entry !== null &&
-    'issueId' in entry &&
-    typeof entry.issueId === 'number' &&
-    'toStateId' in entry &&
-    typeof entry.toStateId === 'string' &&
-    'stateId' in entry &&
-    typeof entry.stateId === 'string' &&
-    'transitionedAt' in entry &&
-    typeof entry.transitionedAt === 'string'
-  )
 }
 
 export type MiotsuObjectiveExecutionControlStoreMethods = {

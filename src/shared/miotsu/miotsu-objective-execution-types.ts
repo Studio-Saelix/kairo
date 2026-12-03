@@ -151,6 +151,8 @@ export type MiotsuObjectiveIssueBinding = Readonly<{
   baseSha: string | null
   /** Set when the single automatic merge-conflict recovery ran; a second conflict is reported instead. */
   conflictRecoveryAt: string | null
+  /** The Planning transition recorded when this issue's own gate passed; a missing one is reconciled later. */
+  transition: MiotsuObjectiveIssueTransition | null
   lastError: string | null
   createdAt: string
   updatedAt: string

@@ -34,8 +34,12 @@ import {
   MiotsuObjectiveExecutor,
   type MiotsuObjectiveExecutionPorts
 } from './miotsu-objective-executor'
-import type { MiotsuObjectiveRuntime } from './miotsu-objective-service-context'
+import {
+  openMiotsuObjective,
+  type MiotsuObjectiveRuntime
+} from './miotsu-objective-service-context'
 import { KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES } from './miotsu-objective-execution-constraints'
+import { transitionCompletedObjectiveIssue } from './miotsu-objective-issue-transition'
 import { reportObjectiveStatus } from './miotsu-objective-status-operations'
 
 export type MiotsuObjectiveServiceOptions = Readonly<{
@@ -81,6 +85,30 @@ export class MiotsuObjectiveService {
               ? { ok: true as const }
               : { ok: false as const, error: { message: result.error.message } }
           )),
+      transitionIssue:
+        options.execution?.transitionIssue ??
+        (async (input) => {
+          const opened = await openMiotsuObjective(
+            this.runtime,
+            selectionOf(input.association),
+            'read'
+          )
+          if (!opened.ok) {
+            return { ok: false as const, message: opened.error.message }
+          }
+          const transition =
+            this.runtime.transitionIssue ??
+            ((request) =>
+              transitionCompletedObjectiveIssue(request.access, {
+                issueId: request.issueId,
+                principalId: request.principalId
+              }))
+          return transition({
+            access: opened.access,
+            issueId: input.issueId,
+            principalId: input.principalId
+          })
+        }),
       reportUnsupported:
         options.execution?.reportUnsupported ??
         ((input) =>
