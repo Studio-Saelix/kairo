@@ -5,10 +5,10 @@
 import { execFileSync } from 'node:child_process'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
+import { isReleaseBranchFor } from '../release-please/release-pr-identity.mjs'
 import { isOnFirstParentLine } from './first-parent-history.mjs'
 
 export const BOOTSTRAP_TAG = 'v0.1.0'
-const RELEASE_BRANCH = 'release-please--branches--main'
 
 export function isAuthorizedReleasePullRequest(
   pullRequests,
@@ -17,7 +17,7 @@ export function isAuthorizedReleasePullRequest(
   return (pullRequests ?? []).some(
     (pullRequest) =>
       pullRequest.mergedAt &&
-      pullRequest.headBranchName === `release-please--branches--${targetBranch}` &&
+      isReleaseBranchFor(pullRequest.headBranchName, targetBranch) &&
       pullRequest.baseBranchName === targetBranch &&
       pullRequest.headRepositoryFullName === headRepository &&
       pullRequest.authorLogin === appAuthor
@@ -52,9 +52,7 @@ export function assertAuthorizedReleaseCommit({
       headRepository
     })
   ) {
-    throw new Error(
-      `release commit ${sha} is not the merged ${RELEASE_BRANCH} pull request by ${appAuthor}`
-    )
+    throw new Error(`release commit ${sha} is not the merged release pull request by ${appAuthor}`)
   }
   return { bootstrap: false }
 }

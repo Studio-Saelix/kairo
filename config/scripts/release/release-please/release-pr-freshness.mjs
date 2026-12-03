@@ -1,5 +1,5 @@
 // release-please builds its branch from live main while its notes come from the event snapshot.
-// These helpers fail a run whose branch base differs and record the snapshot on the pull request.
+// These helpers fail a run whose branch base differs and render exactly one fresh snapshot marker.
 import { releaseSnapshotMarker } from '../versioning/release-snapshot.mjs'
 
 export async function assertReleaseBranchBase({ github, pullRequests, headSha }) {
@@ -27,12 +27,23 @@ export async function assertReleaseBranchBase({ github, pullRequests, headSha })
   }
 }
 
-export async function markReleaseSnapshot({ github, pullRequests, headSha }) {
+export function withFreshReleaseBody(body, headSha, footer = '') {
+  const withoutSnapshots = (body ?? '')
+    .replace(/\n*<!--\s*kairo-release-snapshot:\s*[0-9a-f]{40}\s*-->\n*/g, '\n')
+    .trimEnd()
+  const withFooter =
+    footer && !/^## Performance\s*$/m.test(withoutSnapshots)
+      ? `${withoutSnapshots}\n\n${footer.trim()}`
+      : withoutSnapshots
+  return `${withFooter}\n\n${releaseSnapshotMarker(headSha)}\n`
+}
+
+export async function markReleaseSnapshot({ github, pullRequests, headSha, footer = '' }) {
   const octokit = github.getGitHubApi().octokit
   for (const pullRequest of pullRequests.filter(
     (candidate) => candidate?.number > 0 && candidate?.body
   )) {
-    const body = `${pullRequest.body.trimEnd()}\n\n${releaseSnapshotMarker(headSha)}\n`
+    const body = withFreshReleaseBody(pullRequest.body, headSha, footer)
     await octokit.pulls.update({
       owner: github.repository.owner,
       repo: github.repository.repo,

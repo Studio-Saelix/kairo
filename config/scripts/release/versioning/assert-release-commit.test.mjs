@@ -46,6 +46,12 @@ it('requires the release commit on the first-parent main line', () => {
 })
 
 it('accepts the exact merged App release pull request for merge, squash and rebase', () => {
+  expect(
+    isAuthorizedReleasePullRequest(
+      [pullRequest({ headBranchName: 'release-please--branches--main--components--kairo' })],
+      { sha, appAuthor, headRepository }
+    )
+  ).toBe(true)
   for (const mergeCommitOid of [sha, null, 'last-rebased-commit']) {
     expect(
       isAuthorizedReleasePullRequest([pullRequest({ mergeCommitOid })], {

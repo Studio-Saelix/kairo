@@ -250,8 +250,17 @@ it('accepts only the exact App release branch, head repository, base and author'
     appAuthor: 'sencho-quartermaster[bot]'
   }
   expect(isReleaseAppPullRequest(releasePullRequest, options)).toBe(true)
+  expect(
+    isReleaseAppPullRequest(
+      {
+        ...releasePullRequest,
+        headBranchName: 'release-please--branches--main--components--kairo'
+      },
+      options
+    )
+  ).toBe(true)
   for (const rejected of [
-    { ...releasePullRequest, headBranchName: 'release-please--branches--main--components--kairo' },
+    { ...releasePullRequest, headBranchName: 'release-please--branches--main--components--' },
     { ...releasePullRequest, headBranchName: 'release-please--branches--main-copy' },
     { ...releasePullRequest, headRepositoryFullName: 'someone/fork' },
     { ...releasePullRequest, baseBranchName: 'release' },

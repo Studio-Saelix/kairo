@@ -12,9 +12,9 @@ import {
   isReleaseAppPullRequest,
   normalizeKairoReleaseCommit,
   parsePullRequestNumber,
+  isReleaseBranchFor,
   readFirstParentCommits,
-  releaseBoundaryForManifest,
-  releaseBranchFor
+  releaseBoundaryForManifest
 } from '../scripts/release/release-please/kairo-commit-filter.mjs'
 import {
   assertReleaseBranchBase,
@@ -166,7 +166,6 @@ export function filteredScm(
     targetBranch
   }
   const headRepositoryFullName = `${context.owner}/${context.repo}`
-  const expectedBranch = releaseBranchFor(targetBranch)
 
   const commitIterator = async function* () {
     for await (const commit of firstParentReleaseCommits({ github, cwd, boundary })) {
@@ -183,10 +182,7 @@ export function filteredScm(
       maxResults,
       includeFiles
     )) {
-      const isReleaseBranch =
-        pullRequest.headBranchName === expectedBranch ||
-        pullRequest.headBranchName?.startsWith('release-please--branches--')
-      if (!isReleaseBranch) {
+      if (!isReleaseBranchFor(pullRequest.headBranchName, targetBranch)) {
         yield pullRequest
         continue
       }
@@ -199,7 +195,7 @@ export function filteredScm(
       if (!trusted) {
         continue
       }
-      if (status !== 'OPEN' || pullRequest.headBranchName !== expectedBranch) {
+      if (status !== 'OPEN') {
         yield pullRequest
         continue
       }
@@ -267,7 +263,13 @@ export async function run(options, { log = console.log, cwd = process.cwd() } = 
   )
   const pullRequests = await manifest.createPullRequests()
   await assertReleaseBranchBase({ github, pullRequests, headSha })
-  await markReleaseSnapshot({ github, pullRequests, headSha })
+  const releaseConfig = JSON.parse(git(['show', `${headSha}:${options.configFile}`], cwd))
+  await markReleaseSnapshot({
+    github,
+    pullRequests,
+    headSha,
+    footer: releaseConfig['pull-request-footer']
+  })
   writeGithubOutputs(pullRequests)
   if (pullRequests.length === 0) {
     log('[release-please] no release pull request changes')

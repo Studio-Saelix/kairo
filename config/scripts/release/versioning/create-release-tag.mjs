@@ -11,6 +11,7 @@ import {
   assertReleaseTagMatchesPackage
 } from './assert-release-tag.mjs'
 import { isOnFirstParentLine } from './first-parent-history.mjs'
+import { isReleaseBranchFor, releaseBranchFor } from '../release-please/release-pr-identity.mjs'
 import { extractReleaseSnapshot } from './release-snapshot.mjs'
 import { listKairoStableReleaseTags } from './kairo-release-tags.mjs'
 
@@ -74,18 +75,15 @@ export function previousKairoTag(tags, version) {
   )
 }
 
-export function releaseBranchFor(targetBranch) {
-  return `release-please--branches--${targetBranch}`
-}
+export { releaseBranchFor }
 
 export function selectReleasePullRequests(
   pullRequests,
   { headRepository, appAuthor, targetBranch }
 ) {
-  const branch = releaseBranchFor(targetBranch)
   return (pullRequests ?? []).filter(
     (pullRequest) =>
-      pullRequest.headBranchName === branch &&
+      isReleaseBranchFor(pullRequest.headBranchName, targetBranch) &&
       pullRequest.baseBranchName === targetBranch &&
       pullRequest.headRepositoryFullName === headRepository &&
       pullRequest.authorLogin === appAuthor

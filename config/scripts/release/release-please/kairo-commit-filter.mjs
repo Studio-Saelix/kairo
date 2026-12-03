@@ -3,6 +3,7 @@
 // only, bounded by the latest annotated Kairo tag. This keeps sync history out deterministically.
 import { execFileSync } from 'node:child_process'
 import { isOnFirstParentLine } from '../versioning/first-parent-history.mjs'
+import { isReleaseBranchFor, releaseBranchFor } from './release-pr-identity.mjs'
 import { listKairoStableReleaseTags } from '../versioning/kairo-release-tags.mjs'
 
 const MERGE_PULL_REQUEST = /^Merge pull request #(\d+) from /
@@ -32,9 +33,7 @@ export function extractCommitOverride(body) {
   return override ? override : null
 }
 
-export function releaseBranchFor(targetBranch) {
-  return `release-please--branches--${targetBranch}`
-}
+export { isReleaseBranchFor, releaseBranchFor }
 
 // The open release pull request must be this repository's exact App branch. A fork branch with the
 // same name must never be selected for a release-please update.
@@ -43,7 +42,7 @@ export function isReleaseAppPullRequest(
   { headRepositoryFullName, targetBranch, appAuthor }
 ) {
   return (
-    pullRequest?.headBranchName === releaseBranchFor(targetBranch) &&
+    isReleaseBranchFor(pullRequest?.headBranchName, targetBranch) &&
     pullRequest?.baseBranchName === targetBranch &&
     pullRequest?.headRepositoryFullName === headRepositoryFullName &&
     pullRequest?.authorLogin === appAuthor

@@ -16,6 +16,8 @@ import {
 } from '../scripts/release/release-please/kairo-commit-filter.mjs'
 import { CommitSplit } from 'release-please/build/src/util/commit-split.js'
 import { filteredScm } from './run.mjs'
+import { withFreshReleaseBody } from '../scripts/release/release-please/release-pr-freshness.mjs'
+import { extractReleaseSnapshots } from '../scripts/release/versioning/release-snapshot.mjs'
 
 const silentLogger = { error() {}, warn() {}, info() {}, debug() {}, trace() {} }
 setLogger(silentLogger)
@@ -132,7 +134,11 @@ assert.match(untrusted.message, /chore: fork title/, 'a fork PR cannot override 
 const fakeGithub = {
   repository: { owner: 'Studio-Saelix', repo: 'kairo' },
   async *pullRequestIterator(_targetBranch, status) {
-    yield { number: 80, headBranchName: 'release-please--branches--main', labels: [] }
+    yield {
+      number: 80,
+      headBranchName: 'release-please--branches--main--components--kairo',
+      labels: []
+    }
     yield { number: 81, headBranchName: 'feature/vault', labels: [] }
     if (status === 'MERGED') {
       yield { number: 79, headBranchName: 'release-please--branches--main', labels: [] }
@@ -310,6 +316,11 @@ await simulationManifest.createPullRequests()
 assert.equal(simulatedPullRequests.length, 1, 'one release pull request for the sync')
 assert.equal(simulatedPullRequests[0].pullRequest.title, 'chore: release 0.1.1')
 assert.match(
+  simulatedPullRequests[0].pullRequest.body,
+  /## Performance\n\nNone, because a release pull request/,
+  'the release pull request body carries the configured Performance footer'
+)
+assert.match(
   simulatedPullRequests[0].pullRequest.headBranchName,
   /^release-please--branches--main/,
   'the synthetic open-PR label matches the release branch release-please creates'
@@ -322,6 +333,92 @@ const changelogContent = changelogUpdate.updater.updateContent('')
 assert.match(changelogContent, /## \[0\.1\.1\]/)
 assert.match(changelogContent, /sync upstream v1\.4\.287/)
 assert.doesNotMatch(changelogContent, /upstream feature/)
+
+// Existing open release PRs must be updated with a fresh body, not silently reused. This is the
+// path the first live release PR took, and it previously kept the old default footer and markers.
+const existingUpdates = []
+const existingPrBody = [
+  ':robot: I have created a release *beep* *boop*',
+  '---',
+  '',
+  '## [0.1.1](https://example.test) (2026-12-02)',
+  '',
+  '### Features',
+  '',
+  '* sync upstream v1.4.287',
+  '',
+  '---',
+  'This PR was generated with [Release Please](https://github.com/googleapis/release-please).',
+  '',
+  `<!-- kairo-release-snapshot: ${'a'.repeat(40)} -->`,
+  '',
+  `<!-- kairo-release-snapshot: ${'b'.repeat(40)} -->`
+].join('\n')
+const existingGithub = {
+  ...simulationGithub,
+  async *pullRequestIterator(_targetBranch, status) {
+    if (status === 'OPEN') {
+      yield {
+        number: 75,
+        headBranchName: 'release-please--branches--main--components--kairo',
+        baseBranchName: 'main',
+        title: 'chore: release 0.1.1',
+        body: existingPrBody,
+        labels: ['autorelease: pending'],
+        files: []
+      }
+    }
+  },
+  async createPullRequest() {
+    throw new Error('existing release pull request should be updated, not created')
+  },
+  async updatePullRequest(number, releasePullRequest, targetBranch) {
+    const body = releasePullRequest.body.toString()
+    existingUpdates.push({ number, title: releasePullRequest.title, body })
+    return {
+      number,
+      headBranchName: 'release-please--branches--main--components--kairo',
+      baseBranchName: targetBranch,
+      title: releasePullRequest.title.toString(),
+      body,
+      labels: [],
+      files: []
+    }
+  }
+}
+const existingManifest = await Manifest.fromManifest(
+  existingGithub,
+  'main',
+  configFile,
+  manifestFile,
+  {
+    skipLabeling: true,
+    labels: ['autorelease: pending'],
+    logger: { error() {}, warn() {}, info() {}, debug() {}, trace() {} }
+  }
+)
+await existingManifest.createPullRequests()
+assert.equal(existingUpdates.length, 1, 'an existing open release PR is updated')
+assert.match(
+  existingUpdates[0].body,
+  /## Performance\n\nNone, because a release pull request/,
+  'the existing release PR update carries the configured Performance footer'
+)
+assert.equal(
+  extractReleaseSnapshots(existingUpdates[0].body).length,
+  0,
+  'release-please body has no stale markers'
+)
+const repairedBody = withFreshReleaseBody(
+  existingUpdates[0].body,
+  'c'.repeat(40),
+  config['pull-request-footer']
+)
+assert.deepEqual(
+  extractReleaseSnapshots(repairedBody),
+  ['c'.repeat(40)],
+  'the wrapper leaves exactly one current snapshot marker'
+)
 
 // Real-history proof for the #58 sync merge: the first-parent range contributes the merge alone,
 // while the reachable history adds 588 upstream commits through its second parent.
