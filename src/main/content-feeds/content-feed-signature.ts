@@ -24,7 +24,7 @@ export function canonicalContentFeedSignatureMessage(
 /**
  * A feed is used only when its detached signature verifies against the committed content-feed
  * keyring. The kind in the signed message stops a signature for one feed being replayed for
- * another. The keyring is empty until a dedicated content-feed key exists, so nothing verifies.
+ * another. Only the dedicated content-feed key is trusted; a signature from any other key fails.
  */
 export function verifyKairoContentFeedSignature(input: {
   kind: KairoContentFeedKind

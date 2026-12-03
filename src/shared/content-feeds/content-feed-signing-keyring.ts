@@ -1,6 +1,6 @@
 // Committed trust anchors for signed content feeds. This keyring is deliberately separate from
 // update artifacts: the Linux update seed signs installable releases and must never sign content.
-// It is empty until the owner creates a dedicated content-feed key in a protected environment.
+// It trusts only the dedicated key created in the protected content-feed-signing environment.
 import signingKeys from './content-feed-signing-keys.json'
 
 export type KairoContentFeedSigningKey = {
