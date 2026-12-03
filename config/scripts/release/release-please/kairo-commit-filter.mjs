@@ -145,9 +145,7 @@ function changedFiles(sha, cwd) {
   } catch {
     output = git(['diff-tree', '--no-commit-id', '--name-only', '-r', '--root', sha], cwd)
   }
-  return output
-    .split('\n')
-    .filter(Boolean)
+  return output.split('\n').filter(Boolean)
 }
 
 // Newest first, exactly the order release-please expects. The range is bounded by the previous

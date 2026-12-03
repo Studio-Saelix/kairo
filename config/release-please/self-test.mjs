@@ -378,7 +378,11 @@ try {
     `[release-please] real first-parent commits since ${boundary.tag} pass CommitSplit (${realCommits.length})`
   )
 } catch (error) {
-  if (!/not on the first-parent line|no annotated Kairo tag|has no root package version/.test(error.message)) {
+  if (
+    !/not on the first-parent line|no annotated Kairo tag|has no root package version/.test(
+      error.message
+    )
+  ) {
     throw error
   }
   console.log('[release-please] real-history CommitSplit proof skipped outside main history')
