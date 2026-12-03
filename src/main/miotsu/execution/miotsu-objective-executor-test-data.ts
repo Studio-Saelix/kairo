@@ -208,6 +208,16 @@ export function ports(
     merge: async () => ({ ok: true, mergeSha: MERGE_SHA }),
     syncBranch: async () => ({ ok: true, baseSha: MERGE_SHA, headSha: SHA }),
     reportEvidence: async () => ({ ok: true }),
+    transitionIssue: async ({ issueId }) => ({
+      ok: true,
+      transition: {
+        issueId,
+        toStateId: 'done',
+        stateId: 'done',
+        stateName: 'Done',
+        transitionedAt: '2026-12-02T12:05:00Z'
+      }
+    }),
     completeObjective: async () => ({ ok: true }),
     ...overrides
   }

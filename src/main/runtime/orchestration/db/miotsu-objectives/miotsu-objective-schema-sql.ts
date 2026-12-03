@@ -117,6 +117,7 @@ CREATE TABLE IF NOT EXISTS miotsu_objective_issue_bindings (
   attempts INTEGER NOT NULL DEFAULT 0,
   base_sha TEXT,
   conflict_recovery_at TEXT,
+  transition TEXT,
   last_error TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,

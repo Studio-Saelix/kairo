@@ -1,5 +1,8 @@
 import type { OrchestrationDb } from '../orchestration-db'
-import type { MiotsuObjectiveIssueBinding } from '../../../../../shared/miotsu/miotsu-objective-execution-types'
+import type {
+  MiotsuObjectiveIssueBinding,
+  MiotsuObjectiveIssueTransition
+} from '../../../../../shared/miotsu/miotsu-objective-execution-types'
 import type { ObjectiveKey } from './miotsu-objective-issue-binding-store'
 
 /** Records the pinned base commit the worker's attempt starts from. */
@@ -44,6 +47,33 @@ export function setMiotsuObjectiveIssueBaseSha(
     )
     .run(
       recoveredAt,
+      new Date().toISOString(),
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision,
+      issueId
+    )
+  return this.getMiotsuObjectiveIssueBinding(key, issueId)
+}
+
+/** Records the Planning transition once, before the issue is marked complete and dependents unlock. */
+export function setMiotsuObjectiveIssueTransition(
+  this: OrchestrationDb,
+  key: ObjectiveKey,
+  issueId: number,
+  transition: MiotsuObjectiveIssueTransition
+): MiotsuObjectiveIssueBinding | null {
+  this.db
+    .prepare(
+      `UPDATE miotsu_objective_issue_bindings
+       SET transition = ?, updated_at = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
+    )
+    .run(
+      JSON.stringify(transition),
       new Date().toISOString(),
       key.installationId,
       key.apiOrigin,

@@ -8,6 +8,18 @@ export type ObjectiveIssueTransitionResult =
   | { ok: true; transition: MiotsuObjectiveIssueTransition }
   | { ok: false; message: string }
 
+/** One retry covers a transient provider or lock failure; a duplicate evaluation never moves an issue twice. */
+export async function retryObjectiveIssueTransition(
+  run: () => Promise<ObjectiveIssueTransitionResult>
+): Promise<ObjectiveIssueTransitionResult> {
+  const first = await run()
+  if (first.ok) {
+    return first
+  }
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  return run()
+}
+
 export const MIOTSU_PLANNING_TRANSITION_SCOPE = 'issue:transition'
 
 export type ObjectiveTransitionCapability =

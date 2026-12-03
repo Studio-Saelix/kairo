@@ -53,6 +53,7 @@ const binding: MiotsuObjectiveIssueBinding = {
   attempts: 1,
   baseSha: null,
   conflictRecoveryAt: null,
+  transition: null,
   lastError: null,
   createdAt: '2026-12-02T08:00:00Z',
   updatedAt: '2026-12-02T08:00:00Z'
