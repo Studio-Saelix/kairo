@@ -20,8 +20,9 @@ function step(workflowFile, jobId, name) {
 }
 
 function externalActions(workflowFile) {
+  const jobs = workflowFile.jobs ?? { composite: workflowFile.runs }
   const actions = []
-  for (const job of Object.values(workflowFile.jobs)) {
+  for (const job of Object.values(jobs)) {
     for (const candidate of job.steps ?? []) {
       if (typeof candidate.uses === 'string' && !candidate.uses.startsWith('./')) {
         actions.push(candidate.uses)
@@ -57,32 +58,36 @@ it('runs release-please on main with the org app from the release-automation env
   expect(step(file, 'release-please', 'Prove the upstream-sync filter').run).toContain(
     'config/release-please/self-test.mjs'
   )
-  expect(step(file, 'release-please', 'Create annotated release tag').run).toContain(
-    'create-release-tag.mjs'
-  )
-  expect(step(file, 'release-please', 'Update release pull request').run).toContain(
-    'config/release-please/run.mjs'
-  )
+  const tag = step(file, 'release-please', 'Tag the merged release pull request')
+  expect(tag.run).toContain('create-release-tag.mjs')
+  expect(tag.run).toContain('--app-author')
+  expect(tag.run).toContain('app-token.outputs.app-slug')
+  expect(tag.run).toContain('--manifest-file config/release-please/.release-please-manifest.json')
+  expect(tag.run).toContain('--changelog-path docs/releases/CHANGELOG.md')
+  const update = step(file, 'release-please', 'Update release pull request')
+  expect(update.run).toContain('config/release-please/run.mjs')
+  expect(update.run).toContain('--app-author')
   expect(JSON.stringify(file)).not.toContain('KAIRO_UPDATE_SIGNING_KEY')
 })
 
-it('creates the annotated tag itself and never lets release-please create one', () => {
+it('tags the merged release pull request before the next release-please pass', () => {
   const file = workflow('.github/workflows/release-please.yml')
   const names = file.jobs['release-please'].steps.map((candidate) => candidate.name)
-  expect(names.indexOf('Create annotated release tag')).toBeGreaterThan(-1)
-  expect(names.indexOf('Create annotated release tag')).toBeLessThan(
+  expect(names.indexOf('Tag the merged release pull request')).toBeGreaterThan(-1)
+  expect(names.indexOf('Tag the merged release pull request')).toBeLessThan(
     names.indexOf('Update release pull request')
   )
 
   const runner = readFileSync('config/release-please/run.mjs', 'utf8')
   expect(runner).toContain('createPullRequests')
   expect(runner).not.toContain('createReleases')
-  expect(runner).toContain('normalizeKairoReleaseCommit')
+  expect(runner).toContain('readFirstParentCommits')
   expect(runner).toContain('skipLabeling: true')
   expect(runner).toContain('autorelease: pending')
+  expect(runner).toContain('--app-author')
 })
 
-it('pins every third-party action in a job that holds a secret or write token', () => {
+it('pins every third-party action in a job or composite that holds a secret or write token', () => {
   for (const path of [
     '.github/workflows/release-please.yml',
     '.github/workflows/release-linux.yml'
@@ -91,9 +96,21 @@ it('pins every third-party action in a job that holds a secret or write token', 
       expect(action, `${path} must pin ${action}`).toMatch(PINNED_ACTION)
     }
   }
+  for (const path of [
+    '.github/actions/setup-pnpm/action.yml',
+    '.github/actions/install-node-dependencies/action.yml',
+    '.github/actions/install-mobile-dependencies/action.yml',
+    '.github/actions/prepare-native-runtime/action.yml',
+    '.github/actions/prepare-wayland-clipboard/action.yml',
+    '.github/actions/restore-pnpm-verification/action.yml'
+  ]) {
+    for (const action of externalActions(workflow(path))) {
+      expect(action, `${path} must pin ${action}`).toMatch(PINNED_ACTION)
+    }
+  }
 })
 
-it('keeps release-please configuration on Kairo version zero and a visible sync line', () => {
+it('keeps release-please configuration on Kairo version zero and a changelog outside the root', () => {
   const config = JSON.parse(
     readFileSync('config/release-please/release-please-config.json', 'utf8')
   )
@@ -106,32 +123,66 @@ it('keeps release-please configuration on Kairo version zero and a visible sync 
   expect(manifest['.']).toBe(packageVersion)
   expect(root['release-type']).toBe('node')
   expect(root['package-name']).toBe('kairo')
+  expect(root['changelog-path']).toBe('docs/releases/CHANGELOG.md')
   expect(root['include-component-in-tag']).toBe(false)
   expect(root['include-v-in-tag']).toBe(true)
   expect(root['bump-minor-pre-major']).toBe(true)
   expect(root['draft-pull-request']).toBe(false)
   expect(root['pull-request-title-pattern']).toBe('chore: release ${version}')
-  expect(config['commit-search-depth']).toBeGreaterThanOrEqual(1000)
   expect(root['changelog-sections']).toEqual(
     expect.arrayContaining([{ type: 'chore', section: 'Maintenance' }])
   )
 })
 
-it('publishes only after build, draft creation and signature verification', () => {
+it('builds unsigned dry runs and signs only a tag commit already on main', () => {
   const file = workflow('.github/workflows/release-linux.yml')
   expect(file.on.push.tags).toEqual(['v*'])
   expect(file.env.KAIRO_UPDATES_ENABLED).toBe('0')
+  expect(file.on.workflow_dispatch.inputs.allow_uncommitted_key).toBeUndefined()
 
-  expect(
-    file.jobs['build-linux'].steps.some((candidate) => candidate.name === 'Sign update artifacts')
-  ).toBe(true)
-  expect(file.jobs.release.needs).toBe('build-linux')
-  expect(file.jobs['verify-release'].needs).toBe('release')
-  expect(file.jobs['publish-release'].needs).toBe('verify-release')
+  const resolve = file.jobs['resolve-release']
+  expect(resolve.outputs.release_sha).toContain('steps.resolve.outputs.release_sha')
+  expect(step(file, 'resolve-release', 'Resolve and validate the tag').run).toContain('EVENT_SHA')
+
+  const build = file.jobs['build-linux']
+  expect(build.needs).toBe('resolve-release')
+  const checkout = build.steps.find((candidate) => candidate.uses?.startsWith('actions/checkout@'))
+  expect(checkout.with.ref).toContain('needs.resolve-release.outputs.release_sha')
+
+  const ancestry = step(file, 'build-linux', 'Require the release commit on main')
+  expect(ancestry.run).toContain('merge-base --is-ancestor')
+  expect(ancestry.run).toContain('refs/remotes/origin/main')
+
+  const sign = step(file, 'build-linux', 'Sign update artifacts')
+  expect(sign.if).toBe("github.event_name == 'push'")
+  expect(sign.env.KAIRO_UPDATE_SIGNING_KEY).toContain('secrets.KAIRO_UPDATE_SIGNING_KEY')
+  expect(JSON.stringify(file.jobs['build-linux'])).not.toContain('allow_uncommitted_key')
+})
+
+it('publishes only after build, draft creation, full verification and identity recording', () => {
+  const file = workflow('.github/workflows/release-linux.yml')
+  expect(file.jobs.release.needs).toEqual(['resolve-release', 'build-linux'])
+  expect(file.jobs['verify-release'].needs).toEqual(['resolve-release', 'release'])
+  expect(file.jobs['publish-release'].needs).toEqual(['resolve-release', 'verify-release'])
   expect(file.jobs['publish-release'].permissions.contents).toBe('write')
 
-  const publishStep = step(file, 'publish-release', 'Publish complete verified draft')
-  expect(publishStep.run).toContain('publish-verified-release.mjs')
+  const record = step(file, 'verify-release', 'Verify artifacts and record identity')
+  expect(record.env.VERIFICATION_RECORD).toContain('release-verification.json')
+  expect(record.run).toContain('verify-linux-artifacts.mjs')
+  expect(
+    file.jobs['verify-release'].steps.some(
+      (candidate) =>
+        candidate.uses === 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' &&
+        candidate.with?.name === 'release-verification'
+    )
+  ).toBe(true)
+
+  const publish = step(file, 'publish-release', 'Publish complete verified draft')
+  expect(publish.run).toContain('publish-verified-release.mjs')
+  expect(publish.run).toContain('--release-sha "$RELEASE_SHA"')
+  expect(publish.run).toContain('--verification-file "$VERIFICATION_RECORD"')
+  expect(publish.run).toContain('--asset-dir publish-dist')
+  expect(publish.run).toContain('refs/tags/${TAG}^{commit}')
   expect(JSON.stringify(file.jobs['publish-release'])).not.toContain('KAIRO_UPDATE_SIGNING_KEY')
 
   const draftStep = step(file, 'release', 'Create or update draft release')

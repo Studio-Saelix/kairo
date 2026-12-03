@@ -54,17 +54,23 @@ the same secret) may produce installable updates.
 
 ## Verification of a release
 
-`release-linux.yml` ends with a post-publish job that downloads the draft release's artifacts and
-runs `config/scripts/release/verify-linux-artifacts.mjs`. That script bundles
-`src/main/updater/signed-update/update-signature.ts` - the same gate the app installs through - and
-fails the workflow if any `.AppImage` or `.deb` is missing a `.sig` or does not verify against the
-committed key.
+`release-linux.yml` verifies the draft before publishing. The verify job downloads the draft
+release's artifacts and runs `config/scripts/release/verify-linux-artifacts.mjs`. That script
+bundles `src/main/updater/signed-update/update-signature.ts` - the same gate the app installs
+through - and fails the workflow if any `.AppImage` or `.deb` is missing a `.sig` or does not verify
+against the committed key. It also validates both update manifests, every listed hash and
+`SHA256SUMS`, then writes a verification record. The publish job downloads the release assets again
+and matches their release id, asset ids, sizes and SHA-256 hashes against that record before it
+flips the draft live.
 
 ## Residual risk
 
 The verifier keyring and the release workflow live in the same repository, so anyone who can
-commit to `main` can replace both, and anyone who can push a tag can run the signing step with the
-secret. The signature protects against a compromised feed or GitHub release assets, not against a
-repository compromise. That requires protected branches and tags, a protected signing environment
-with required reviewers, and ideally a signing workflow the app repository cannot modify. Treat a
+commit to `main` can replace both. The signing step now requires its commit to be on `main` and the
+repository ruleset rejects updating or deleting `v*` tags. The update signing key remains a
+repository secret rather than an environment-scoped secret; relocating it was declined, so
+same-repository workflow refs that can run on the protected tag lane can still reach it. That is an
+accepted limit. The signature protects against a compromised feed or GitHub release assets, not
+against a repository compromise. A stronger boundary needs a protected signing environment with
+required reviewers, and ideally a signing workflow the app repository cannot modify. Treat a
 repository compromise as equivalent to signing-key compromise, and rotate the key immediately.

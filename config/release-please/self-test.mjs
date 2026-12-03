@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Runtime proof, against the installed release-please, that the filter leaves one sync line and
-// drops the upstream commits a sync merge carries. Fails the release job before any PR or tag write.
+// Runtime proof, against the installed release-please, that the first-parent range leaves one sync
+// line and drops the upstream commits a sync merge carries. Fails the release job before any write.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { Manifest, setLogger } from 'release-please'
 import { parseConventionalCommits } from 'release-please/build/src/commit.js'
@@ -9,40 +10,35 @@ import { DefaultVersioningStrategy } from 'release-please/build/src/versioning-s
 import { Version } from 'release-please/build/src/version.js'
 import {
   filterKairoReleaseCommits,
-  isKairoReleaseCommit
+  normalizeKairoReleaseCommit
 } from '../scripts/release/release-please/kairo-commit-filter.mjs'
 import { filteredScm } from './run.mjs'
 
 const silentLogger = { error() {}, warn() {}, info() {}, debug() {}, trace() {} }
 setLogger(silentLogger)
 
+const context = { owner: 'Studio-Saelix', repo: 'kairo', targetBranch: 'main' }
+const pullRequest = (overrides) => ({
+  baseBranchName: 'main',
+  headRepositoryFullName: 'Studio-Saelix/kairo',
+  labels: [],
+  files: [],
+  body: '',
+  ...overrides
+})
+
 const syncMerge = {
   sha: 'main-sync-merge',
   message:
     'Merge pull request #71 from Studio-Saelix/sync/upstream-v1.4.287\n\n' +
     'chore(sync): sync upstream v1.4.287',
-  pullRequest: {
+  pullRequest: pullRequest({
     number: 71,
     title: 'chore(sync): sync upstream v1.4.287',
     mergeCommitOid: 'main-sync-merge',
-    body: ''
-  },
+    headBranchName: 'sync/upstream-v1.4.287'
+  }),
   files: ['src/upstream.ts']
-}
-const upstreamFeature = {
-  sha: 'upstream-feature',
-  message: 'feat(upstream): add an upstream feature',
-  files: ['src/upstream.ts']
-}
-const syncBranchCommit = {
-  sha: 'sync-branch-resolution',
-  message: 'fix(conflict): resolve a sync conflict',
-  pullRequest: {
-    number: 71,
-    title: 'chore(sync): sync upstream v1.4.287',
-    mergeCommitOid: 'main-sync-merge',
-    body: ''
-  }
 }
 const releaseTagCommit = {
   sha: 'release-tag-commit',
@@ -53,27 +49,22 @@ const releaseTagCommit = {
 const squashCommit = {
   sha: 'squash-commit',
   message: 'feat(vault): add a Kairo feature (#70)',
-  pullRequest: {
+  pullRequest: pullRequest({
     number: 70,
     title: 'feat(vault): add a Kairo feature',
     mergeCommitOid: 'squash-commit',
-    body: ''
-  },
+    headBranchName: 'feature/vault'
+  }),
   files: ['src/vault.ts']
 }
 
-const kairoTagShas = new Set([releaseTagCommit.sha])
-const kept = filterKairoReleaseCommits(
-  [syncMerge, upstreamFeature, syncBranchCommit, releaseTagCommit, squashCommit],
-  kairoTagShas
-)
+const kept = filterKairoReleaseCommits([syncMerge, releaseTagCommit, squashCommit], context)
 
 assert.deepEqual(
   kept.map((commit) => commit.sha),
   ['main-sync-merge', 'release-tag-commit', 'squash-commit'],
-  'upstream and sync-branch commits must not reach release-please'
+  'first-parent Kairo commits survive normalization'
 )
-assert.equal(isKairoReleaseCommit(upstreamFeature, kairoTagShas), false)
 
 const parsed = parseConventionalCommits(kept, silentLogger)
 assert.deepEqual(
@@ -86,15 +77,57 @@ assert.deepEqual(
   'a merge commit with a conventional PR title must parse as one conventional commit'
 )
 
+const breakingMerge = normalizeKairoReleaseCommit(
+  {
+    sha: 'breaking-merge',
+    message:
+      'Merge pull request #72 from Studio-Saelix/breaking\n\nfeat: drop the old protocol\n\nBREAKING CHANGE: old clients cannot connect',
+    pullRequest: pullRequest({
+      number: 72,
+      title: 'feat: drop the old protocol',
+      mergeCommitOid: 'breaking-merge',
+      headBranchName: 'feature/breaking'
+    })
+  },
+  context
+)
+assert.match(breakingMerge.message, /BREAKING CHANGE: old clients cannot connect/)
+
+const overridden = normalizeKairoReleaseCommit(
+  {
+    sha: 'override-merge',
+    message: 'Merge pull request #73 from Studio-Saelix/override\n\nchore: ignored title',
+    pullRequest: pullRequest({
+      number: 73,
+      title: 'chore: ignored title',
+      mergeCommitOid: 'override-merge',
+      headBranchName: 'feature/override',
+      body: '<!-- BEGIN_COMMIT_OVERRIDE -->\nfeat: release the documented override\n<!-- END_COMMIT_OVERRIDE -->'
+    })
+  },
+  context
+)
+assert.equal(overridden.message, 'feat: release the documented override')
+
+const untrusted = normalizeKairoReleaseCommit(
+  {
+    sha: 'fork-merge',
+    message: 'Merge pull request #74 from fork/feature\n\nchore: fork title',
+    pullRequest: pullRequest({
+      number: 74,
+      title: 'chore: fork title',
+      mergeCommitOid: 'fork-merge',
+      headBranchName: 'feature/fork',
+      headRepositoryFullName: 'someone/fork',
+      body: '<!-- BEGIN_COMMIT_OVERRIDE -->\nfeat!: hostile override\n<!-- END_COMMIT_OVERRIDE -->'
+    })
+  },
+  context
+)
+assert.match(untrusted.message, /chore: fork title/, 'a fork PR cannot override the message')
+
 const fakeGithub = {
   repository: { owner: 'Studio-Saelix', repo: 'kairo' },
-  async *mergeCommitIterator() {
-    yield syncMerge
-    yield upstreamFeature
-    yield syncBranchCommit
-    yield releaseTagCommit
-    yield squashCommit
-  },
   async *pullRequestIterator(_targetBranch, status) {
     yield { number: 80, headBranchName: 'release-please--branches--main', labels: [] }
     yield { number: 81, headBranchName: 'feature/vault', labels: [] }
@@ -102,16 +135,39 @@ const fakeGithub = {
       yield { number: 79, headBranchName: 'release-please--branches--main', labels: [] }
     }
   },
+  getGitHubApi() {
+    return {
+      octokit: {
+        pulls: {
+          async get({ pull_number }) {
+            if (pull_number === 80 || pull_number === 79) {
+              return {
+                data: {
+                  number: pull_number,
+                  title: 'chore: release 0.1.1',
+                  body: '',
+                  base: { ref: 'main' },
+                  head: {
+                    ref: 'release-please--branches--main',
+                    repo: { full_name: 'Studio-Saelix/kairo' }
+                  },
+                  user: { login: 'sencho-quartermaster[bot]' },
+                  merge_commit_sha: null,
+                  labels: []
+                }
+              }
+            }
+            throw new Error('not found')
+          }
+        }
+      }
+    }
+  },
   identity() {
     return this.repository.repo
   }
 }
-const scm = filteredScm(fakeGithub, kairoTagShas)
-const proxied = []
-for await (const commit of scm.mergeCommitIterator('main')) {
-  proxied.push(commit.sha)
-}
-assert.deepEqual(proxied, ['main-sync-merge', 'release-tag-commit', 'squash-commit'])
+const scm = filteredScm(fakeGithub, { appAuthor: 'sencho-quartermaster[bot]' })
 assert.equal(scm.identity(), 'kairo', 'non-iterator methods keep their receiver')
 
 const openPullRequests = []
@@ -124,7 +180,7 @@ assert.deepEqual(
     [80, ['autorelease: pending']],
     [81, []]
   ],
-  'the release branch is marked in memory so release-please finds it without writing labels'
+  'only the exact App release branch is marked in memory'
 )
 for await (const pullRequest of scm.pullRequestIterator('main', 'MERGED')) {
   assert.deepEqual(pullRequest.labels, [], 'merged PRs stay unlabelled so release-please can tag')
@@ -132,7 +188,7 @@ for await (const pullRequest of scm.pullRequestIterator('main', 'MERGED')) {
 
 const versioning = new DefaultVersioningStrategy({ bumpMinorPreMajor: true })
 const syncOnly = parseConventionalCommits(
-  filterKairoReleaseCommits([syncMerge, releaseTagCommit], kairoTagShas),
+  filterKairoReleaseCommits([syncMerge, releaseTagCommit], context),
   silentLogger
 )
 assert.equal(
@@ -140,17 +196,12 @@ assert.equal(
   '0.1.1',
   'a sync only cycle may only patch bump for the maintenance line'
 )
-const withUpstreamNoise = parseConventionalCommits([...kept, upstreamFeature], silentLogger)
-assert.equal(
-  versioning.bump(Version.parse('0.1.0'), withUpstreamNoise).toString(),
-  '0.2.0',
-  'without the filter an upstream feature would change the Kairo version'
-)
 
 const configFile = 'config/release-please/release-please-config.json'
 const manifestFile = 'config/release-please/.release-please-manifest.json'
 const config = JSON.parse(readFileSync(configFile, 'utf8'))
 const versions = JSON.parse(readFileSync(manifestFile, 'utf8'))
+assert.equal(config.packages['.']['changelog-path'], 'docs/releases/CHANGELOG.md')
 const configOnlyGithub = {
   repository: { owner: 'Studio-Saelix', repo: 'kairo', defaultBranch: 'main' },
   async getFileJson(path) {
@@ -182,7 +233,6 @@ assert.equal(parsedManifest.repositoryConfig['.'].bumpMinorPreMajor, true)
 assert.equal(parsedManifest.repositoryConfig['.'].includeComponentInTag, false)
 
 const simulatedPullRequests = []
-const simulationCommits = [syncMerge, upstreamFeature, releaseTagCommit]
 const simulationGithub = {
   repository: { owner: 'Studio-Saelix', repo: 'kairo', defaultBranch: 'main' },
   async getFileJson(path) {
@@ -218,7 +268,7 @@ const simulationGithub = {
     yield { name: 'v0.1.0', sha: releaseTagCommit.sha }
   },
   async *mergeCommitIterator() {
-    for (const commit of filterKairoReleaseCommits(simulationCommits, kairoTagShas)) {
+    for (const commit of filterKairoReleaseCommits([syncMerge, releaseTagCommit], context)) {
       yield commit
     }
   },
@@ -262,11 +312,54 @@ assert.match(
   'the synthetic open-PR label matches the release branch release-please creates'
 )
 const changelogUpdate = simulatedPullRequests[0].updates.find(
-  (update) => update.path === 'CHANGELOG.md'
+  (update) => update.path === 'docs/releases/CHANGELOG.md'
 )
+assert.ok(changelogUpdate, 'the changelog lives under an existing directory')
 const changelogContent = changelogUpdate.updater.updateContent('')
 assert.match(changelogContent, /## \[0\.1\.1\]/)
 assert.match(changelogContent, /sync upstream v1\.4\.287/)
 assert.doesNotMatch(changelogContent, /upstream feature/)
+
+// Real-history proof for the #58 sync merge: the first-parent range contributes the merge alone,
+// while the reachable history adds 588 upstream commits through its second parent.
+function gitCount(...args) {
+  return Number(execFileSync('git', args, { encoding: 'utf8' }).trim())
+}
+try {
+  execFileSync('git', ['cat-file', '-e', 'c871c648da88775fa9ffeb56c11b01f63032081e^{commit}'], {
+    stdio: 'ignore'
+  })
+  assert.equal(
+    gitCount(
+      'rev-list',
+      '--first-parent',
+      '--count',
+      '6f813beef8987400f980111b02f44436b9b862a1..c871c648da88775fa9ffeb56c11b01f63032081e'
+    ),
+    1
+  )
+  assert.equal(
+    gitCount(
+      'rev-list',
+      '--count',
+      '6f813beef8987400f980111b02f44436b9b862a1..c871c648da88775fa9ffeb56c11b01f63032081e'
+    ),
+    588
+  )
+  execFileSync('git', ['cat-file', '-e', 'af764a697f4^{commit}'], { stdio: 'ignore' })
+  assert.throws(() =>
+    execFileSync(
+      'git',
+      ['merge-base', '--is-ancestor', 'af764a697f4', '6f813beef8987400f980111b02f44436b9b862a1'],
+      {
+        stdio: 'ignore'
+      }
+    )
+  )
+} catch (error) {
+  if (error.status !== 128) {
+    throw error
+  }
+}
 
 console.log('[release-please] Kairo commit filter self-test passed')

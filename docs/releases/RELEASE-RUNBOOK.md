@@ -21,13 +21,19 @@ cannot collide even after a later upstream `1.4.287` or `1.4.0-rc.1` tag.
    with the next version, the changelog entry and the updated
    `config/release-please/.release-please-manifest.json`.
 3. An owner merges the release pull request. This is the only human release step.
-4. On that merge push, the same workflow reads the new `package.json` version, confirms the commit
-   is the merged release pull request, and creates the annotated tag `v<version>` with the message
-   `Kairo release <version>`. It refuses to move or reuse an existing tag.
-5. The tag push starts `Release Linux`. It checks the tag against `package.json`, builds x64 and
-   arm64 AppImage and deb packages, signs every artifact with the committed update key, verifies
-   the signatures, creates a draft GitHub release, verifies the downloaded drafts, and only then
-   publishes the release.
+4. On that merge push, the same workflow reconciles the version in
+   `config/release-please/.release-please-manifest.json` with the merged App release pull request
+   on `main`, then creates the annotated tag `v<version>` on that exact merge commit with the
+   message `Kairo release <version>`. It does not trust the message at the current `main` HEAD, so a
+   later merge does not strand the tag. An existing tag must already point at the same merge commit;
+   the workflow never moves or reuses it. A manual dispatch of the workflow repeats the same
+   reconciliation, so a missed event is recoverable.
+5. The tag push starts `Release Linux`. A small resolve job checks the tag against `package.json`
+   and records the tag's commit. Build, verify and publish all check out that immutable commit,
+   never the mutable tag ref. The build signs every artifact only after proving the commit is on
+   `main`, then verifies the signatures. The draft release is created, its downloaded assets are
+   validated against the manifests, hashes and `SHA256SUMS`, and only those exact assets are
+   published.
 6. The optional changelog feed refresh runs after publication. It cannot gate or fail the release.
 
 `KAIRO_UPDATES_ENABLED` stays `'0'` in `release-linux.yml`; signed self update is not enabled by
@@ -48,7 +54,10 @@ passed` workflow.
    - `APP_PRIVATE_KEY`: paste the complete PEM private key generated for the App, including the
      `BEGIN` and `END` lines.
 4. Keep `KAIRO_UPDATE_SIGNING_KEY` where it is today. Only the tag driven build job reads it, and
-   only for signing Linux artifacts.
+   only after the release commit is proven to be on `main`. Manual dispatches are unsigned dry runs
+   and never read it. The owner declined moving or replacing this repository secret, so it remains
+   reachable by same-repository workflow refs that can run on the protected tag ruleset. Treat that
+   as an accepted limit of the current setup, not as an environment-scoped secret.
 5. Do not enable "Allow GitHub Actions to create and approve pull requests". The App token replaces
    that repository setting.
 6. No release label setup is needed. The App has Issues read rather than write, so the runner
@@ -78,23 +87,37 @@ is minor while the major is `0`, a feature is minor, and every other parsed type
 
 ## Upstream syncs and upstream noise
 
-release-please walks the GraphQL commit history reachable from `main`. It does not follow first
-parents, and the upstream project documents that it does not support filtering merged branch
-commits or merge commits (`googleapis/release-please#2476`, `#1533`). A normal sync merge therefore
-exposes every upstream conventional commit to release-please.
+release-please normally walks every commit reachable from `main`. A sync merge brings the whole
+upstream branch in through its second parent, so that history is not the Kairo release line.
 
-Kairo runs release-please through `config/release-please/run.mjs`. Its commit iterator keeps only:
+Kairo runs release-please through `config/release-please/run.mjs`. It builds a deterministic
+`git log --first-parent` range from the peeled latest annotated Kairo tag to `HEAD`. Only commits on
+that first-parent line can reach the changelog or the version. The range has no fixed search-depth
+limit, and the run fails closed when the latest Kairo tag is missing, cannot be peeled, or is not an
+ancestor of `HEAD` instead of guessing a boundary.
 
-- the merge or squash commit of a Kairo pull request (`pullRequest.mergeCommitOid === sha`), and
-- commits pointed at by a Kairo annotated release tag with the `Kairo release` subject.
+For each commit that names a pull request, the runner reads the pull request from the REST API and
+uses its title and body only when the pull request targets `main` and its head repository is this
+repository. A squash or merge commit keeps its commit body, including `BREAKING CHANGE` footers. A
+`BEGIN_COMMIT_OVERRIDE` block in a verified pull request body still works: it replaces the commit
+message deliberately. A fork pull request, a different base or an unverified association cannot
+override the message.
 
-Upstream commits have no pull request in this repository. Commits made on a sync branch have the
-sync pull request association but are not its merge commit. The sync merge commit itself is kept,
-and the runner hands release-please its pull request title instead of the `Merge pull request` text.
-The title is one conventional commit line in the changelog, and it supports every allowed type,
-including a breaking `!`. A sync only cycle therefore records one `chore(sync)` maintenance line and
-at most a patch bump; upstream features and breaking changes cannot become Kairo features or a Kairo
-major bump.
+The real #58 sync merge proves the range. The merge is `c871c648da88775fa9ffeb56c11b01f63032081e`,
+its first parent is `6f813beef8987400f980111b02f44436b9b862a1`, and the full range between them adds
+588 commits while the first-parent range adds exactly 1, the sync merge itself. Upstream feature
+`af764a697f4` is in that 588 and never enters the Kairo line.
+
+Kairo fixes landed on a sync branch are not on the first-parent line, so they are not picked up
+automatically. Record them in one of two ways:
+
+1. Land the fix as its own pull request merged to `main` at or after the sync merge. It then has a
+   first-parent commit and reaches the changelog normally. This is the preferred path for a real
+   product fix.
+2. If the fix must stay inside the sync merge, add it to the sync pull request body under a
+   documented `BEGIN_COMMIT_OVERRIDE` block, or add the release note by hand when preparing the
+   release. The auto-generated line for the sync merge is only one entry, so a separate override or
+   manual note is required for anything beyond that.
 
 Use this sync shape:
 
@@ -104,11 +127,9 @@ Use this sync shape:
 4. Update `upstream.baseTag` and `upstream.baseVersion` in the policy file, and merge that change
    through the normal pull request path.
 
-`commit-search-depth` is not a fix for this. It only limits how far release-please walks; it does
-not remove the commits a merge brought in. It is raised to 1500 because a large sync can consume
-the default 500 before release-please reaches the last release commit. The filter itself is run by
-`config/release-please/self-test.mjs` against the installed release-please before the release job
-writes anything.
+The changelog lives at `docs/releases/CHANGELOG.md`, under an existing directory. release-please
+creates and updates that file, and the tagger reads the same configured path. A new root
+`CHANGELOG.md` would fail the root directory guard.
 
 ## Release tags and the guard
 
@@ -117,9 +138,11 @@ a message starting with `Kairo release`. It also requires the checkout to be tha
 refuses a version inside the reserved `1.4.x` line or outside `kairoLine.major`.
 
 release-please's default tags are lightweight and do not satisfy the guard. The `Release please`
-workflow creates the annotated tag itself after a merged release pull request, but only when
-`CHANGELOG.md` already has the version section. It never moves an existing tag, and it refuses an
-existing tag that is not an annotated `Kairo release` tag.
+workflow creates the annotated tag itself on the exact merged App release pull request commit for
+the manifest version, but only when `docs/releases/CHANGELOG.md` already has the version section.
+It checks an existing tag's peeled target against that same commit and never moves an existing tag.
+It also refuses an existing tag that is not an annotated `Kairo release` tag. The repository ruleset
+blocks updating or deleting `v*` tags.
 
 The compatibility selector counts only annotated tags whose message starts with `Kairo release`.
 Inherited and future upstream tags stay out of Kairo's release history even when their version
@@ -130,24 +153,43 @@ automation is merged. Do not merge the automation pull request before `v0.1.0` e
 
 ## Release Linux workflow
 
-`release-linux.yml` triggers on a pushed `v*` tag and on a manual dry run. The manual dry run needs
-an existing tag and may sign with an uncommitted key only when that option is explicit.
+`release-linux.yml` triggers on a pushed `v*` tag and on a manual dispatch. A manual dispatch is an
+unsigned dry run: it builds and packages, stops before the release job, and never reads
+`KAIRO_UPDATE_SIGNING_KEY`.
 
-- `build-linux` runs on native x64 and arm64 runners, builds and signs both architectures, and holds
-  `KAIRO_UPDATE_SIGNING_KEY`.
-- `release` uploads the signed artifacts to a draft GitHub release. If the release is already
-  published, it logs that and exits without changing it.
+- `resolve-release` validates the tag against `package.json`, records the tag commit, and checks the
+  push event still resolves to that commit. Every later job checks out that immutable commit.
+- `build-linux` runs on native x64 and arm64 runners, builds both architectures, proves the commit is
+  on `main`, signs, and checks the local package, deb and manifest. Only a tag push signs.
+- `release` uploads the signed artifacts to a draft GitHub release and generates `SHA256SUMS`. If the
+  release is already published, it logs that and exits without changing it.
 - `verify-release` downloads the draft assets with a write token because drafts are not readable
-  otherwise, and verifies each signature against the committed update key.
-- `publish-release` runs only after verification. It checks that every expected Linux asset is
-  present and uploaded, then flips the draft to published. It never touches an already published
-  release, so a rerun after publication is a no-op.
-- `refresh-changelog-feed` is optional. It depends on publication, never the reverse, and is marked
-  `continue-on-error`. A missing generator, a generator failure or an upload failure cannot block a
-  release. Publishing the feed to the app's content feed branch is separate content feed work.
+  otherwise. It validates both manifests, every listed hash, every `SHA256SUMS` entry and every
+  signature against the committed update key, then uploads a verification record containing the
+  release id, release commit and exact asset ids, sizes and SHA-256 hashes.
+- `publish-release` downloads the verification record and the build artifacts again. It checks the
+  tag still points at the verified commit, the release id and asset ids still match, and every hash
+  still matches the record before it flips the draft live. It sets the latest pointer only when the
+  tag is not older than the current latest published release.
+- `refresh-changelog-feed` is optional. It depends on publication, never the reverse, is marked
+  `continue-on-error`, and only produces a read-only workflow artifact. A missing generator, a
+  generator failure or an upload failure cannot block a release.
 
-A failed build, signature check or asset check leaves the release unpublished and fails the run.
-Rerun the same tag workflow after the fix; do not create a new tag or release for the same version.
+A failed build, signature check, hash check or asset check leaves the release unpublished and fails
+the run. A rerun of the same tag is safe: the publisher re-verifies the same record and bytes, and an
+already published release is left unchanged. A full rerun can still rebuild, sign and verify before
+publication decides there is nothing to do.
+
+Distinguish two retry cases:
+
+- A transient failure on an existing tag can be retried on the same tag. Re-run the original
+  workflow run, because a rerun uses the original workflow definition from that run.
+- A source or workflow fix needs a new version and a new tag. Do not move or delete the existing
+  tag, and do not try to republish the same version from changed source.
+
+The publisher reads only the first 100 releases when it checks the existing release and the latest
+pointer. That limit is sufficient for the current release cadence; it is documented here so a future
+release volume can revisit it.
 
 ## Changelog feed (optional)
 
@@ -208,12 +250,17 @@ The release automation properties are pinned by tests under `config/scripts/rele
 
 - `workflow/release-automation-workflows.test.mjs`: environment, token permissions, action pinning,
   tag creation, publish ordering, optional job isolation and title gating.
-- `versioning/create-release-tag.test.mjs`: annotated tag creation, idempotent rerun, refusal to
-  move an existing tag.
+- `versioning/create-release-tag.test.mjs`: reconciliation with the merged App release pull request,
+  exact head branch, head repository, base and author, tag creation on that commit, idempotent
+  rerun, and refusal to move an existing tag.
 - `release-please/kairo-commit-filter.test.mjs` and
-  `config/release-please/self-test.mjs`: upstream commits are dropped and a sync merge is one line.
-- `publication/publish-verified-release.test.mjs`: incomplete drafts stay private and published
-  releases are never modified.
+  `config/release-please/self-test.mjs`: the first-parent range bounded by the Kairo tag drops
+  upstream commits, the range fails closed without a usable tag, pull request overrides are scoped
+  to verified same-repository pull requests, and breaking footers survive.
+- `publication/release-asset-identity.test.mjs` and
+  `publication/publish-verified-release.test.mjs`: manifests, hashes, `SHA256SUMS`, release and
+  asset identity, re-verification on retry, no backwards latest pointer, incomplete drafts stay
+  private and published releases are never modified.
 - `pr-title/check-pr-title.test.mjs`: valid release and sync titles pass, unsafe titles fail.
 
 CI runs the heavy `pnpm check:changed` gate. The Kairo line ordering and the version gates that

@@ -1,20 +1,26 @@
 #!/usr/bin/env node
-// Runs release-please's release-PR pass against a filtered commit history. Kairo keeps upstream
-// syncs as merge commits, and release-please does not follow first parents, so the filter is what
-// keeps the upstream commits an ordinary sync brings in out of the Kairo changelog and version.
-import { execFileSync } from 'node:child_process'
+// Runs release-please's release-PR pass against the first-parent Kairo line. An upstream sync merge
+// contributes its second-parent history to Git but not to this range, so upstream commits cannot
+// reach the changelog or version. The range is bounded by the peeled latest annotated Kairo tag.
 import { appendFileSync } from 'node:fs'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { GitHub, Manifest } from 'release-please'
-import { normalizeKairoReleaseCommit } from '../scripts/release/release-please/kairo-commit-filter.mjs'
-import { parseKairoReleaseTags } from '../scripts/release/versioning/kairo-release-tags.mjs'
+import {
+  isReleaseAppPullRequest,
+  normalizeKairoReleaseCommit,
+  parsePullRequestNumber,
+  readFirstParentCommits,
+  releaseBranchFor
+} from '../scripts/release/release-please/kairo-commit-filter.mjs'
 
 const DEFAULTS = {
   configFile: 'config/release-please/release-please-config.json',
   manifestFile: 'config/release-please/.release-please-manifest.json',
   targetBranch: 'main'
 }
+
+const RELEASE_LABEL = 'autorelease: pending'
 
 export function parseArguments(argv) {
   const options = { ...DEFAULTS }
@@ -36,6 +42,9 @@ export function parseArguments(argv) {
       case '--manifest-file':
         options.manifestFile = argv[++index]
         break
+      case '--app-author':
+        options.appAuthor = argv[++index]
+        break
       default:
         throw new Error(`unknown argument: ${argument}`)
     }
@@ -46,63 +55,125 @@ export function parseArguments(argv) {
   if (!options.repo || !options.repo.includes('/')) {
     throw new Error('--repo must be owner/repo')
   }
+  if (!options.appAuthor) {
+    throw new Error('--app-author is required')
+  }
   return options
 }
 
-/** Release tag commit SHAs are allowed even when an older release predates the pull-request flow. */
-export function kairoTagCommitShas(repoRoot = process.cwd()) {
-  const refs = execFileSync(
-    'git',
-    ['for-each-ref', 'refs/tags', '--format=%(refname)%09%(objecttype)%09%(contents:subject)'],
-    { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
-  )
-  const shas = new Set()
-  for (const tag of parseKairoReleaseTags(refs)) {
-    const sha = execFileSync('git', ['rev-parse', `refs/tags/${tag}^{commit}`], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore']
-    }).trim()
-    shas.add(sha)
-  }
-  return shas
+function git(args, cwd) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
 }
 
-const RELEASE_BRANCH_PREFIX = 'release-please--branches'
-const RELEASE_LABEL = 'autorelease: pending'
+// REST, not the manifest's GraphQL history, so the head repository and merge SHA are explicit.
+export async function lookupPullRequest(github, number) {
+  const { data } = await github.getGitHubApi().octokit.pulls.get({
+    owner: github.repository.owner,
+    repo: github.repository.repo,
+    pull_number: number
+  })
+  return {
+    sha: data.merge_commit_sha ?? undefined,
+    number: data.number,
+    baseBranchName: data.base.ref,
+    headBranchName: data.head.ref,
+    headRepositoryFullName: data.head.repo?.full_name,
+    mergeCommitOid: data.merge_commit_sha ?? undefined,
+    title: data.title,
+    body: data.body ?? '',
+    labels: (data.labels ?? []).map((label) => label.name ?? '').filter(Boolean),
+    files: [],
+    authorLogin: data.user?.login
+  }
+}
 
-export function filteredScm(github, kairoTagShas) {
-  const filteredIterator = async function* (targetBranch, options) {
-    for await (const commit of github.mergeCommitIterator(targetBranch, options)) {
-      const normalized = normalizeKairoReleaseCommit(commit, kairoTagShas)
-      if (normalized) {
-        yield normalized
-      }
+export function commitIdentity(commit, pullRequest) {
+  if (!pullRequest || pullRequest.mergeCommitOid !== commit.sha) {
+    return commit
+  }
+  return { ...commit, pullRequest }
+}
+
+export async function* firstParentReleaseCommits({
+  github,
+  cwd = process.cwd(),
+  lookup = lookupPullRequest,
+  boundary
+}) {
+  const commits = readFirstParentCommits(cwd, boundary)
+  const cache = new Map()
+  for (const commit of commits) {
+    const number = parsePullRequestNumber(commit.message)
+    if (!number) {
+      yield commit
+      continue
+    }
+    if (!cache.has(number)) {
+      cache.set(
+        number,
+        lookup(github, number).catch(() => null)
+      )
+    }
+    const pullRequest = await cache.get(number)
+    yield pullRequest ? commitIdentity(commit, pullRequest) : commit
+  }
+}
+
+export function filteredScm(github, { appAuthor, cwd = process.cwd(), targetBranch = 'main' }) {
+  const context = {
+    owner: github.repository.owner,
+    repo: github.repository.repo,
+    targetBranch
+  }
+  const headRepositoryFullName = `${context.owner}/${context.repo}`
+  const expectedBranch = releaseBranchFor(targetBranch)
+
+  const commitIterator = async function* () {
+    for await (const commit of firstParentReleaseCommits({ github, cwd })) {
+      yield normalizeKairoReleaseCommit(commit, context)
     }
   }
+
   // The App has Issues read, not write. release-please uses a label only to find its own open PR,
-  // so mark the release branch in memory instead of writing a label it cannot add.
-  const filteredPullRequests = async function* (targetBranch, status, maxResults, includeFiles) {
+  // so mark the exact release branch in memory instead of writing a label it cannot add.
+  const filteredPullRequests = async function* (branch, status, maxResults, includeFiles) {
     for await (const pullRequest of github.pullRequestIterator(
-      targetBranch,
+      branch,
       status,
       maxResults,
       includeFiles
     )) {
+      const isReleaseBranch =
+        pullRequest.headBranchName === expectedBranch ||
+        pullRequest.headBranchName?.startsWith('release-please--branches--')
+      if (!isReleaseBranch) {
+        yield pullRequest
+        continue
+      }
+      const details = await lookupPullRequest(github, pullRequest.number).catch(() => null)
+      const trusted = isReleaseAppPullRequest(details, {
+        headRepositoryFullName,
+        targetBranch,
+        appAuthor
+      })
+      if (!trusted) {
+        continue
+      }
+      if (status !== 'OPEN' || pullRequest.headBranchName !== expectedBranch) {
+        yield pullRequest
+        continue
+      }
       const labels = pullRequest.labels ?? []
-      const isOpenReleasePullRequest =
-        status === 'OPEN' &&
-        pullRequest.headBranchName?.startsWith(RELEASE_BRANCH_PREFIX) &&
-        !labels.includes(RELEASE_LABEL)
-      yield isOpenReleasePullRequest
-        ? { ...pullRequest, labels: [...labels, RELEASE_LABEL] }
-        : pullRequest
+      yield labels.includes(RELEASE_LABEL)
+        ? pullRequest
+        : { ...pullRequest, labels: [...labels, RELEASE_LABEL] }
     }
   }
+
   return new Proxy(github, {
     get(target, property) {
       if (property === 'mergeCommitIterator') {
-        return filteredIterator
+        return commitIterator
       }
       if (property === 'pullRequestIterator') {
         return filteredPullRequests
@@ -132,7 +203,10 @@ export async function run(options, { log = console.log } = {}) {
     token: options.token,
     defaultBranch: options.targetBranch
   })
-  const scm = filteredScm(github, kairoTagCommitShas())
+  const scm = filteredScm(github, {
+    appAuthor: options.appAuthor,
+    targetBranch: options.targetBranch
+  })
   const manifest = await Manifest.fromManifest(
     scm,
     options.targetBranch,

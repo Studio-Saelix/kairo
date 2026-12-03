@@ -83,23 +83,35 @@ jobs:
 
       # release-please's own tag is lightweight and lacks the "Kairo release" annotation the guard
       # and compatibility selector require. Tag the merged release pull request ourselves.
-      - name: Create annotated release tag
+      - name: Tag the merged release pull request
         id: tag
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
-          output="$(node config/scripts/release/versioning/create-release-tag.mjs)"
+          output="$(node config/scripts/release/versioning/create-release-tag.mjs \
+            --repo "$GITHUB_REPOSITORY" \
+            --target-branch main \
+            --app-author "${{ steps.app-token.outputs.app-slug }}[bot]" \
+            --manifest-file config/release-please/.release-please-manifest.json \
+            --changelog-path docs/releases/CHANGELOG.md)"
           printf '%s\n' "$output"
           created="$(printf '%s\n' "$output" | sed -n 's/^created=//p')"
           tag="$(printf '%s\n' "$output" | sed -n 's/^tag=//p')"
+          commit="$(printf '%s\n' "$output" | sed -n 's/^commit=//p')"
           echo "created=$created" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
           if [ "$created" = "true" ]; then
             git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${tag}"
           fi
           if ! git rev-parse --verify "refs/tags/${tag}" >/dev/null 2>&1; then
-            echo "::error::release tag ${tag} does not exist; merge the release pull request with its generated title, or create the annotated tag manually"
+            echo "::error::release tag ${tag} does not exist; merge the release pull request or rerun this workflow from main"
+            exit 1
+          fi
+          resolved="$(git rev-parse "refs/tags/${tag}^{commit}")"
+          if [ "$resolved" != "$commit" ]; then
+            echo "::error::release tag ${tag} resolves to ${resolved}, not the merged release pull request ${commit}"
             exit 1
           fi
           # Tag push events are immediate, but release-please reads tags through the API. Wait, even
@@ -122,4 +134,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target-branch main \
             --config-file config/release-please/release-please-config.json \
-            --manifest-file config/release-please/.release-please-manifest.json
+            --manifest-file config/release-please/.release-please-manifest.json \
+            --app-author "${{ steps.app-token.outputs.app-slug }}[bot]"

@@ -4,7 +4,7 @@
     ".": {
       "release-type": "node",
       "package-name": "kairo",
-      "changelog-path": "CHANGELOG.md",
+      "changelog-path": "docs/releases/CHANGELOG.md",
       "include-component-in-tag": false,
       "include-v-in-tag": true,
       "bump-minor-pre-major": true,
@@ -63,6 +63,5 @@
         }
       ]
     }
-  },
-  "commit-search-depth": 1500
+  }
 }

@@ -6,16 +6,27 @@ The upstream project documents that it does not follow first parents and recomme
 instead (`googleapis/release-please#2476`, `#1533`); its commit iterator is the GraphQL commit
 history (`src/github.ts`, `mergeCommitsGraphQL`).
 
-`run.mjs` wraps that client and keeps only commits that
+`run.mjs` replaces that iterator with a deterministic `git log --first-parent` range from the peeled
+latest annotated Kairo tag to `HEAD`. It
 
-- are the merge or squash commit of a Kairo pull request (`pullRequest.mergeCommitOid === sha`), or
-- are pointed at by a Kairo annotated release tag (`Kairo release` subject).
+- fails closed when the tag is missing, cannot be peeled, or is not an ancestor of `HEAD`,
+- keeps the pull request title and the rest of the merge commit body, including breaking footers,
+- applies a `BEGIN_COMMIT_OVERRIDE` block only for a pull request that targets `main` and whose head
+  repository is this repository,
+- marks an open release pull request in memory only when its branch is exactly
+  `release-please--branches--main`, its head repository is this repository, and its author is the
+  release App.
 
-Upstream commits have no pull request in this repository. Commits made on a sync branch have the
-sync PR association but are not its merge commit. The sync merge commit itself is kept and its
-conventional pull-request title becomes one changelog line.
+Upstream commits and Kairo fixes made on a sync branch are on the second parent and stay out of the
+range. Land a Kairo fix as its own pull request on `main` if it needs a changelog entry. If it must
+stay inside the sync merge, record it in the sync pull request body override or add the release note
+by hand. `docs/releases/RELEASE-RUNBOOK.md` documents the full sync shape.
 
-`self-test.mjs` proves the split, the filter and the configured versioning against the installed
-release-please package before a release job is allowed to write. The workflow installs this package
-with `pnpm --dir config/release-please install --frozen-lockfile --ignore-scripts` so application
+The changelog path is `docs/releases/CHANGELOG.md`, under an existing directory, so the generated
+release pull request does not add a new root file. The tagger reads the same path.
+
+`self-test.mjs` proves the split, the filter, the configured versioning and the real #58 first-parent
+counts against the installed release-please package before a release job is allowed to write. The
+workflow installs this package with
+`pnpm --dir config/release-please install --frozen-lockfile --ignore-scripts` so application
 installs and release bundles do not acquire this dependency tree.
