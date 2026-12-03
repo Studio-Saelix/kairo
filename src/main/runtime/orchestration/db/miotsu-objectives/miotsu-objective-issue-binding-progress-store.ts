@@ -1,0 +1,74 @@
+import type { OrchestrationDb } from '../orchestration-db'
+import type { MiotsuObjectiveIssueBinding } from '../../../../../shared/miotsu/miotsu-objective-execution-types'
+import type { ObjectiveKey } from './miotsu-objective-issue-binding-store'
+
+/** Records the pinned base commit the worker's attempt starts from. */
+export function setMiotsuObjectiveIssueBaseSha(
+  this: OrchestrationDb,
+  key: ObjectiveKey,
+  issueId: number,
+  baseSha: string | null
+): MiotsuObjectiveIssueBinding | null {
+  this.db
+    .prepare(
+      `UPDATE miotsu_objective_issue_bindings
+       SET base_sha = ?, updated_at = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
+    )
+    .run(
+      baseSha,
+      new Date().toISOString(),
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision,
+      issueId
+    )
+  return this.getMiotsuObjectiveIssueBinding(key, issueId)
+}
+
+/** Records that the one automatic merge-conflict recovery ran for this attempt. */ export function setMiotsuObjectiveIssueConflictRecovery(
+  this: OrchestrationDb,
+  key: ObjectiveKey,
+  issueId: number,
+  recoveredAt: string | null
+): MiotsuObjectiveIssueBinding | null {
+  this.db
+    .prepare(
+      `UPDATE miotsu_objective_issue_bindings
+       SET conflict_recovery_at = ?, updated_at = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
+    )
+    .run(
+      recoveredAt,
+      new Date().toISOString(),
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision,
+      issueId
+    )
+  return this.getMiotsuObjectiveIssueBinding(key, issueId)
+}
+
+export function readStringArray(value: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return Array.isArray(parsed) && parsed.every((entry) => typeof entry === 'string') ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+export function readNumberArray(value: string): number[] {
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return Array.isArray(parsed) && parsed.every((entry) => typeof entry === 'number') ? parsed : []
+  } catch {
+    return []
+  }
+}

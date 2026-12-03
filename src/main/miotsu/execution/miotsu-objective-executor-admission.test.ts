@@ -133,6 +133,9 @@ describe('Miotsu objective dispatch admission', () => {
       )
     )
     await executor.advance(association, objectiveRecord)
+    // Dependents are not admitted in the tick that merged their prerequisite.
+    expect(dispatched).toEqual([])
+    await executor.advance(association, objectiveRecord)
     expect(dispatched.sort()).toEqual([byIssue.get(102)!.taskId, byIssue.get(103)!.taskId].sort())
     expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
   })
