@@ -72,23 +72,40 @@ async function assertHydrationGuard(page: Page): Promise<void> {
   await page.keyboard.press('Escape')
   const skip = page.getByRole('button', { name: 'Skip', exact: true })
   await expect(skip).toBeVisible()
+  // Kairo removed the null-unsafe Landing star block upstream used to reach this boundary.
+  // Provoke a real render error in the onboarding subtree instead; null-settings recovery
+  // is exercised by assertBoundaryRetryGuard below.
   await page.evaluate(() => {
     const store = window.__store!
-    store.setState({ settings: null })
-    // Click before React can unmount the confirmation.
-    Array.from(document.querySelectorAll('button'))
-      .find((button) => button.textContent === 'Skip')
-      ?.click()
+    const original = store.getState().preflightStatus!
+    let thrown = false
+    store.setState({
+      preflightStatus: {
+        ...original,
+        get gh() {
+          if (
+            !thrown &&
+            new Error('Locate the onboarding renderer').stack?.includes('OnboardingFlow')
+          ) {
+            thrown = true
+            throw new Error('Isolated onboarding hydration guard failure')
+          }
+          return original.gh
+        }
+      }
+    })
   })
-  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+  const boundary = page
+    .getByRole('alert', { includeHidden: true })
+    .filter({ hasText: 'Onboarding hit an error.' })
+  await expect(boundary).toBeVisible()
   await expect(skip).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
-  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
-  await page.getByRole('button', { name: 'Retry' }).click()
+  await page.getByRole('button', { name: 'Don’t send', exact: true }).click()
+  await boundary.getByRole('button', { name: 'Retry', exact: true }).click()
   await expect(
     page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
   ).toBeVisible()
+  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
 }
 
 async function assertBoundaryRetryGuard(page: Page): Promise<void> {
