@@ -78,6 +78,40 @@ function releaseMerge(cwd, { version = '0.1.1', stale = false, changelog = true 
   return release
 }
 
+function squashRelease(cwd, { version = '0.1.1', stale = false } = {}) {
+  write(cwd, 'feature.txt', `squash work ${version}\n`)
+  commitAll(cwd, 'feat(vault): work after the previous release')
+  const branch = 'release-please--branches--main'
+  git(cwd, 'checkout', '--quiet', '-b', branch)
+  setVersion(cwd, version)
+  commitAll(cwd, `chore: release ${version} (#80)`)
+  git(cwd, 'checkout', '--quiet', 'main')
+  if (stale) {
+    write(cwd, 'later.txt', 'landed after the branch was cut\n')
+    commitAll(cwd, 'feat(api): land after the release branch was cut')
+  }
+  git(cwd, 'merge', '--quiet', '--squash', '--no-edit', branch)
+  git(cwd, 'commit', '--quiet', '-m', `chore: release ${version} (#80)`)
+  const release = git(cwd, 'rev-parse', 'HEAD')
+  git(cwd, 'branch', '-D', branch)
+  return release
+}
+
+function rebaseRelease(cwd, { version = '0.1.1' } = {}) {
+  write(cwd, 'feature.txt', `rebase work ${version}\n`)
+  commitAll(cwd, 'feat(vault): work after the previous release')
+  const branch = 'release-please--branches--main'
+  git(cwd, 'checkout', '--quiet', '-b', branch)
+  setVersion(cwd, version)
+  commitAll(cwd, `chore: release ${version} (#80)`)
+  const original = git(cwd, 'rev-parse', 'HEAD')
+  git(cwd, 'checkout', '--quiet', 'main')
+  git(cwd, 'cherry-pick', '--quiet', original)
+  const release = git(cwd, 'rev-parse', 'HEAD')
+  git(cwd, 'branch', '-D', branch)
+  return release
+}
+
 function pullRequest(releaseCommit, overrides = {}) {
   return {
     number: 80,
@@ -168,6 +202,35 @@ it('checks the changelog at the release merge, not moving HEAD', () => {
   expect(() => reconcile(cwd, release)).toThrow(/has no 0\.1\.1 section/)
 })
 
+it('tags a squash merged release commit with one parent', () => {
+  const { cwd } = baseRepo()
+  const release = squashRelease(cwd)
+  expect(reconcile(cwd, release)).toMatchObject({ created: true, tag: 'v0.1.1', commit: release })
+})
+
+it('tags a rebase merged release commit whose PR reports no merge commit SHA', () => {
+  const { cwd } = baseRepo()
+  const release = rebaseRelease(cwd)
+  expect(
+    reconcile(cwd, release, {
+      listPullRequests: () => [
+        pullRequest(release, { mergeCommitOid: null, body: snapshotBody(cwd, release) })
+      ]
+    })
+  ).toMatchObject({ created: true, tag: 'v0.1.1', commit: release })
+})
+
+it('rejects a stale squash merge whose parent is newer than its notes snapshot', () => {
+  const { cwd } = baseRepo()
+  const release = squashRelease(cwd, { stale: true })
+  const branchBase = git(cwd, 'rev-parse', `${release}^1^`)
+  expect(() =>
+    reconcile(cwd, release, {
+      listPullRequests: () => [pullRequest(release, { body: releaseSnapshotMarker(branchBase) })]
+    })
+  ).toThrow(/notes snapshot/)
+})
+
 it('rejects a release pull request whose notes snapshot is not its merge base', () => {
   const { cwd } = baseRepo()
   const release = releaseMerge(cwd)
@@ -209,13 +272,14 @@ it('does not accept an existing tag without the authorized release pull request'
   ).toThrow(/refusing to tag/)
 })
 
-it('requires the version change to be a merge commit', () => {
+it('requires the version change to belong to the merged App release pull request', () => {
   const { cwd } = baseRepo()
   write(cwd, 'feature.txt', 'no release commit\n')
   commitAll(cwd, 'feat(api): no release commit')
   setVersion(cwd, '0.1.1')
   commitAll(cwd, 'chore: change version without a release pull request')
-  expect(() => reconcile(cwd, 'deadbeef')).toThrow(/not a merge commit/)
+  const release = git(cwd, 'rev-parse', 'HEAD')
+  expect(() => reconcile(cwd, release, { listPullRequests: () => [] })).toThrow(/refusing to tag/)
 })
 
 it('accepts the bootstrap v0.1.0 tag only when it is already on first-parent main', () => {

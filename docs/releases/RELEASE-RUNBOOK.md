@@ -83,10 +83,12 @@ again on title edits. A title must be a conventional commit, for example:
 
 The release pull request title `chore: release 0.2.0` is valid. Normal code pull requests may use
 squash or a merge commit; the filter records one line per pull request either way. Do not rebase
-merge a release-relevant pull request: a rebased PR has no single merge or squash commit for the
-filter to identify. Upstream sync pull requests use a merge commit, because the sync commit must
-stay a merge commit and must never be squashed. The title check does not depend on the merge
-method.
+merge a normal code pull request: a rebased PR has no single merge or squash commit for the filter
+to identify. Upstream sync pull requests use a merge commit, because the sync commit must stay a
+merge commit and must never be squashed. The release pull request itself may be merged with a merge
+commit, squash or rebase; the tagger proves the landed version commit is associated with the merged
+App pull request and applies the snapshot and changelog checks to that commit. The title check does
+not depend on the merge method.
 
 Version rules are release-please's default rules with `bump-minor-pre-major` on: a breaking change
 is minor while the major is `0`, a feature is minor, and every other parsed type is patch.
@@ -151,9 +153,10 @@ the version change in `package.json` and the manifest at that commit, the change
 commit, the release branch containing current `main`, and the merged App release pull request with
 the exact branch, head repository, base and author. It creates the annotated tag on that commit and
 checks an existing tag's peeled target against the same commit. It never moves an existing tag, and
-it refuses an existing tag that is not an annotated `Kairo release` tag. Release pull requests must
-be merged with a merge commit; a stale release branch fails the tag step. The repository ruleset
-blocks updating or deleting `v*` tags.
+it refuses an existing tag that is not an annotated `Kairo release` tag. Release pull requests may
+be merged with a merge commit, squash or rebase. A stale release branch or a landed version commit
+whose recorded snapshot is not its parent fails the tag step. The repository ruleset blocks updating
+or deleting `v*` tags.
 
 If a stale release pull request merges anyway, do not move or delete its tag. Revert the version
 change and changelog entry through a normal pull request so the manifest returns to the previous
@@ -273,7 +276,7 @@ The release automation properties are pinned by tests under `config/scripts/rele
 - `workflow/release-automation-workflows.test.mjs`: environment, token permissions, action pinning,
   tag creation, publish ordering, optional job isolation and title gating.
 - `versioning/create-release-tag.test.mjs`: the first-parent version change, stale release branch,
-  changelog at the merge commit, exact App pull request identity, existing tag authorization,
+  changelog at the landed release commit, exact App pull request identity, existing tag authorization,
   idempotent rerun, and refusal to move an existing tag.
 - `versioning/assert-release-commit.test.mjs` and `versioning/first-parent-history.mjs`:
   first-parent membership and the exact merged App release pull request, with the v0.1.0 bootstrap

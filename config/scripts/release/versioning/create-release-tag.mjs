@@ -88,16 +88,15 @@ export function selectReleasePullRequests(
       pullRequest.headBranchName === branch &&
       pullRequest.baseBranchName === targetBranch &&
       pullRequest.headRepositoryFullName === headRepository &&
-      pullRequest.authorLogin === appAuthor &&
-      typeof pullRequest.mergeCommitOid === 'string' &&
-      pullRequest.mergeCommitOid.length > 0
+      pullRequest.authorLogin === appAuthor
   )
 }
 
-export function authorizedReleaseMerge(pullRequests, options) {
+// The commit list came from `commits/{sha}/pulls`, so association is the merge-method-independent
+// proof. Merge, squash and rebase all associate the landed commit with the merged pull request.
+export function authorizedReleasePullRequest(pullRequests, options) {
   return selectReleasePullRequests(pullRequests, options).find(
-    (pullRequest) =>
-      pullRequest.mergeCommitOid === options.sha && typeof pullRequest.mergedAt === 'string'
+    (pullRequest) => typeof pullRequest.mergedAt === 'string'
   )
 }
 
@@ -170,7 +169,7 @@ export function findReleaseCommit({ version, cwd, manifestPath = DEFAULT_MANIFES
   return { commit: candidates[0], previous, previousSha }
 }
 
-export function verifyReleaseMerge({
+export function verifyReleaseCommit({
   releaseCommit,
   version,
   cwd,
@@ -178,13 +177,14 @@ export function verifyReleaseMerge({
   changelogPath = DEFAULT_CHANGELOG_PATH
 }) {
   const parents = git(['rev-list', '--parents', '-n', '1', releaseCommit], cwd).trim().split(/\s+/)
-  if (parents.length < 3) {
-    throw new Error(
-      `release commit ${releaseCommit} is not a merge commit; merge the release pull request with a merge commit`
-    )
+  if (parents.length < 2) {
+    throw new Error(`release commit ${releaseCommit} has no parent to compare`)
   }
   const [firstParent, secondParent] = parents.slice(1)
-  if (!isAncestor(firstParent, secondParent, cwd)) {
+  const mergeCommit = parents.length >= 3
+  // A merge commit must include current main. Squash and rebase land a single new commit, so their
+  // freshness is the snapshot marker check in reconcileReleaseTag.
+  if (mergeCommit && !isAncestor(firstParent, secondParent, cwd)) {
     throw new Error(
       `release pull request is behind main at ${firstParent}; rerun Release please to refresh it, then merge again`
     )
@@ -201,7 +201,7 @@ export function verifyReleaseMerge({
   if (!changelogMentionsVersion(changelog, version)) {
     throw new Error(`${changelogPath} at release commit ${releaseCommit} has no ${version} section`)
   }
-  return { changelog, firstParent, secondParent }
+  return { changelog, firstParent, secondParent, mergeCommit }
 }
 
 function existingTag(tag, cwd) {
@@ -368,7 +368,7 @@ export function reconcileReleaseTag({
   }
 
   const { commit: releaseCommit } = findReleaseCommit({ version, cwd, manifestPath })
-  const { changelog, firstParent } = verifyReleaseMerge({
+  const { changelog, firstParent } = verifyReleaseCommit({
     releaseCommit,
     version,
     cwd,
@@ -376,7 +376,7 @@ export function reconcileReleaseTag({
     changelogPath
   })
   const pullRequests = listPullRequests({ repo, sha: releaseCommit })
-  const authorized = authorizedReleaseMerge(pullRequests, {
+  const authorized = authorizedReleasePullRequest(pullRequests, {
     sha: releaseCommit,
     headRepository: repo,
     targetBranch,

@@ -12,12 +12,11 @@ const RELEASE_BRANCH = 'release-please--branches--main'
 
 export function isAuthorizedReleasePullRequest(
   pullRequests,
-  { sha, appAuthor, targetBranch = 'main', headRepository }
+  { appAuthor, targetBranch = 'main', headRepository }
 ) {
   return (pullRequests ?? []).some(
     (pullRequest) =>
       pullRequest.mergedAt &&
-      pullRequest.mergeCommitOid === sha &&
       pullRequest.headBranchName === `release-please--branches--${targetBranch}` &&
       pullRequest.baseBranchName === targetBranch &&
       pullRequest.headRepositoryFullName === headRepository &&

@@ -45,16 +45,21 @@ it('requires the release commit on the first-parent main line', () => {
   ).toEqual({ bootstrap: false, firstParentOnly: true })
 })
 
-it('accepts only the exact merged App release pull request', () => {
-  expect(isAuthorizedReleasePullRequest([pullRequest()], { sha, appAuthor, headRepository })).toBe(
-    true
-  )
+it('accepts the exact merged App release pull request for merge, squash and rebase', () => {
+  for (const mergeCommitOid of [sha, null, 'last-rebased-commit']) {
+    expect(
+      isAuthorizedReleasePullRequest([pullRequest({ mergeCommitOid })], {
+        sha,
+        appAuthor,
+        headRepository
+      })
+    ).toBe(true)
+  }
   for (const rejected of [
     pullRequest({ authorLogin: 'someone' }),
     pullRequest({ headRepositoryFullName: 'someone/fork' }),
     pullRequest({ headBranchName: 'release-please--branches--main-copy' }),
     pullRequest({ baseBranchName: 'release' }),
-    pullRequest({ mergeCommitOid: 'other-sha' }),
     pullRequest({ mergedAt: null })
   ]) {
     expect(isAuthorizedReleasePullRequest([rejected], { sha, appAuthor, headRepository })).toBe(
