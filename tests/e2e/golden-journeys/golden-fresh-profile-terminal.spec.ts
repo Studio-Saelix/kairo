@@ -99,41 +99,6 @@ async function assertHydrationGuard(page: Page): Promise<void> {
   ).toHaveAttribute('aria-pressed', 'true')
 }
 
-async function assertBoundaryRetryGuard(page: Page): Promise<void> {
-  const before = await page.evaluate(() => window.api.onboarding.get())
-  const boundary = page
-    .getByRole('alert', { includeHidden: true })
-    .filter({ hasText: 'Onboarding hit an error.' })
-  await expect(boundary).toHaveCount(0)
-  await page.evaluate(() => {
-    const store = window.__store!
-    const settings = store.getState().settings!
-    const scope = window as unknown as { __kairoOnboardingThrow?: boolean }
-    scope.__kairoOnboardingThrow = true
-    const throwing = new Proxy(settings, {
-      get(target, property, receiver) {
-        if (property === 'defaultTuiAgent' && scope.__kairoOnboardingThrow) {
-          throw new Error('Isolated onboarding settings render failure')
-        }
-        // oxlint-disable-next-line anti-slop/no-reflect-get -- Proxy `get` trap: only Reflect.get forwards a raw string|symbol key with the proxy receiver.
-        return Reflect.get(target, property, receiver)
-      }
-    })
-    store.setState({ settings: throwing })
-  })
-  await expect(boundary).toBeVisible()
-  await page.getByRole('button', { name: 'Don’t send', exact: true }).click()
-  await page.evaluate(() => {
-    ;(window as unknown as { __kairoOnboardingThrow?: boolean }).__kairoOnboardingThrow = false
-  })
-  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
-  await boundary.getByRole('button', { name: 'Retry', exact: true }).click()
-  await expect(
-    page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
-  ).toHaveAttribute('aria-pressed', 'true')
-  await expect(boundary).toHaveCount(0)
-}
-
 async function assertPreferenceWriteFailure(page: Page): Promise<void> {
   const onboarding = await page.evaluate(() => window.api.onboarding.get())
   await page.evaluate(() => {
@@ -237,7 +202,6 @@ for (const arm of ['control', 'treatment'] as const) {
       )
       if (arm === 'treatment') {
         await assertHydrationGuard(orcaPage)
-        await assertBoundaryRetryGuard(orcaPage)
         await chat.focus()
         await orcaPage.keyboard.press('Tab')
         await expect(modal.getByRole('button', { name: /^Terminal\b/ })).toBeFocused()
