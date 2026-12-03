@@ -17,6 +17,7 @@ import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failur
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { mergeObjectiveIssue } from './miotsu-objective-merge'
 import { recoverOrPauseObjectiveMergeConflict } from './miotsu-objective-merge-recovery'
+import { recordObjectiveIssueTransitionAtGate } from './miotsu-objective-gate-transition'
 import { advanceObjectiveReview } from './miotsu-objective-review-stage'
 import { observeObjectiveIssue, reuseRecordedEvidence } from './miotsu-objective-issue-observation'
 
@@ -279,6 +280,18 @@ export async function runObjectiveIssueGate(
   }
   const postSubmit = readObjectiveExecutionFence(db, association)
   if (postSubmit !== 'live') {
+    return 'paused'
+  }
+  // The receipt is accepted; move the issue before marking it complete or unlocking dependents.
+  const transitioned = await recordObjectiveIssueTransitionAtGate({
+    db,
+    ports,
+    association,
+    objective,
+    binding,
+    pause
+  })
+  if (!transitioned) {
     return 'paused'
   }
   db.db.exec('BEGIN IMMEDIATE')

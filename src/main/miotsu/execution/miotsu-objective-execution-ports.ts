@@ -6,6 +6,7 @@ import type {
   MiotsuObjectiveTaskDispatch
 } from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuObjectiveExecutionCapabilities } from './miotsu-objective-execution-constraints'
+import type { ObjectiveIssueTransitionResult } from './miotsu-objective-issue-transition'
 
 export type MiotsuObjectiveMergeRequest = Readonly<{
   objectiveId: string
@@ -83,6 +84,12 @@ export type MiotsuObjectiveExecutionPorts = Readonly<{
     issueId: number
     taskId: string
   }) => Promise<{ ok: boolean; error?: Readonly<{ message: string }> }>
+  /** Moves the issue to its completed Planning state with the Run principal's credential. */
+  transitionIssue?: (input: {
+    association: MiotsuObjectiveRunAssociation
+    issueId: number
+    principalId: string
+  }) => Promise<ObjectiveIssueTransitionResult>
   /** The explicit `objectives.complete` operation, called only after every required receipt exists. */
   completeObjective?: (input: {
     association: MiotsuObjectiveRunAssociation

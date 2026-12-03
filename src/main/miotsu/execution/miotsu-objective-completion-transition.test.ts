@@ -131,24 +131,71 @@ describe('objective completion issue transition', () => {
     expect(transitionIssue).toHaveBeenCalledWith(
       expect.objectContaining({ issueId: ISSUE, principalId: 'user-7' })
     )
-    expect(
-      context.db.getMiotsuObjectiveExecutionControl({
-        installationId: association.installationId,
-        apiOrigin: association.apiOrigin,
-        account: association.account,
-        objectiveId: association.objectiveId,
-        revision: association.revision
-      })?.issueTransitions
-    ).toEqual([
-      {
+    const key = {
+      installationId: association.installationId,
+      apiOrigin: association.apiOrigin,
+      account: association.account,
+      objectiveId: association.objectiveId,
+      revision: association.revision
+    }
+    const transition = {
+      issueId: ISSUE,
+      identifier: 'MKT-42',
+      fromStateId: '2',
+      toStateId: '4',
+      stateId: '4',
+      stateName: 'Done',
+      transitionedAt: '2026-12-02T21:30:00Z'
+    }
+    expect(context.db.getMiotsuObjectiveExecutionControl(key)?.issueTransitions).toEqual([
+      transition
+    ])
+    expect(context.db.getMiotsuObjectiveIssueBinding(key, ISSUE)?.transition).toEqual(transition)
+  })
+
+  it('reconciles a missed transition without moving an issue its gate already transitioned', async () => {
+    const transitionIssue = vi.fn(async () => ({
+      ok: true as const,
+      transition: {
         issueId: ISSUE,
-        identifier: 'MKT-42',
-        fromStateId: '2',
         toStateId: '4',
         stateId: '4',
         stateName: 'Done',
         transitionedAt: '2026-12-02T21:30:00Z'
       }
+    }))
+    const { context, association } = await startedContext(transitionIssue)
+    const receiptId = await completedEvidence(context, association.runId)
+    const key = {
+      installationId: association.installationId,
+      apiOrigin: association.apiOrigin,
+      account: association.account,
+      objectiveId: association.objectiveId,
+      revision: association.revision
+    }
+    const gateTransition = {
+      issueId: ISSUE,
+      identifier: 'MKT-42',
+      fromStateId: '2',
+      toStateId: '4',
+      stateId: '4',
+      stateName: 'Done',
+      transitionedAt: '2026-12-02T21:00:00Z'
+    }
+    context.db.setMiotsuObjectiveIssueTransition(key, ISSUE, gateTransition)
+
+    const completed = await context.service.complete({
+      objective: OBJECTIVE,
+      runId: association.runId,
+      receiptIds: [receiptId]
+    })
+    expect(completed.ok).toBe(true)
+    expect(transitionIssue).not.toHaveBeenCalled()
+    expect(context.db.getMiotsuObjectiveIssueBinding(key, ISSUE)?.transition).toEqual(
+      gateTransition
+    )
+    expect(context.db.getMiotsuObjectiveExecutionControl(key)?.issueTransitions).toEqual([
+      gateTransition
     ])
   })
 

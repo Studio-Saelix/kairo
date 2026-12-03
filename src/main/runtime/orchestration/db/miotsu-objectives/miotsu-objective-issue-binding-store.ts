@@ -8,8 +8,10 @@ import {
   readNumberArray,
   readStringArray,
   setMiotsuObjectiveIssueBaseSha,
-  setMiotsuObjectiveIssueConflictRecovery
+  setMiotsuObjectiveIssueConflictRecovery,
+  setMiotsuObjectiveIssueTransition
 } from './miotsu-objective-issue-binding-progress-store'
+import { readMiotsuObjectiveIssueTransition } from './miotsu-objective-issue-transition-record'
 
 export type ObjectiveKey = Readonly<{
   installationId: string
@@ -51,6 +53,7 @@ type BindingRow = {
   attempts: number
   base_sha: string | null
   conflict_recovery_at: string | null
+  transition: string | null
   last_error: string | null
   created_at: string
   updated_at: string
@@ -278,6 +281,7 @@ function exposeBinding(row: BindingRow): MiotsuObjectiveIssueBinding {
     attempts: row.attempts,
     baseSha: row.base_sha ?? null,
     conflictRecoveryAt: row.conflict_recovery_at ?? null,
+    transition: readMiotsuObjectiveIssueTransition(row.transition),
     lastError: row.last_error,
     createdAt: row.created_at,
     updatedAt: row.updated_at
@@ -290,6 +294,7 @@ export type MiotsuObjectiveIssueBindingStoreMethods = {
   getMiotsuObjectiveIssueBindingByTask: typeof getMiotsuObjectiveIssueBindingByTask
   listMiotsuObjectiveIssueBindings: typeof listMiotsuObjectiveIssueBindings
   setMiotsuObjectiveIssueGate: typeof setMiotsuObjectiveIssueGate
+  setMiotsuObjectiveIssueTransition: typeof setMiotsuObjectiveIssueTransition
   setMiotsuObjectiveIssueDispatch: typeof setMiotsuObjectiveIssueDispatch
   setMiotsuObjectiveIssueBaseSha: typeof setMiotsuObjectiveIssueBaseSha
   setMiotsuObjectiveIssueConflictRecovery: typeof setMiotsuObjectiveIssueConflictRecovery
@@ -304,6 +309,7 @@ export function attachMiotsuObjectiveIssueBindingStore(ctor: { prototype: object
     getMiotsuObjectiveIssueBindingByTask,
     listMiotsuObjectiveIssueBindings,
     setMiotsuObjectiveIssueGate,
+    setMiotsuObjectiveIssueTransition,
     setMiotsuObjectiveIssueDispatch,
     setMiotsuObjectiveIssueBaseSha,
     setMiotsuObjectiveIssueConflictRecovery,
