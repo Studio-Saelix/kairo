@@ -45,7 +45,6 @@ function settledTreeKill(ended: boolean): TreeKillHandle {
   return { wait: Promise.resolve(), settled: Promise.resolve(ended) }
 }
 
-
 /** A dead worker can no longer stop its children; end a still-running Windows tree whose PID it reported. True when the tree ended or its root already had. */
 export function killAbandonedWorkerChildTree(
   child: Pick<ChildProcess, 'pid' | 'exitCode' | 'signalCode' | 'kill'>

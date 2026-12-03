@@ -117,58 +117,6 @@ export class BackendIdleStopTimer {
   }
 }
 
-/** Admits a renderer port request, ensures the backend is ready, and delivers the bound MessagePort. */
-export async function handleBackendPortRequest(
-  event: Pick<IpcMainInvokeEvent, 'sender' | 'senderFrame'>,
-  token: unknown,
-  purpose: unknown,
-  deps: {
-    documents: Map<number, BackendDocument>
-    isDesiredRunning: () => boolean
-    onActivity: () => void
-    onDocumentRetired: (documentId: string) => void
-    acquireReady: (purpose: BackendConnectionPurpose) => {
-      ready: Promise<void> | null
-      child: UtilityProcess | null
-    }
-    getCurrentChild: () => UtilityProcess | null
-    getIncarnation: () => string | undefined
-  }
-): Promise<string> {
-  const admitted = admitBackendPortRequest(event, token, purpose)
-  const { sender, senderFrame, role } = admitted
-  deps.onActivity()
-  const document = trackBackendDocument(
-    deps.documents,
-    sender,
-    senderFrame,
-    { token: admitted.token, role },
-    deps.onDocumentRetired
-  )
-  if (!deps.isDesiredRunning()) {
-    throw new Error('Kairo is shutting down.')
-  }
-  const { ready, child } = deps.acquireReady(admitted.purpose)
-  if (!ready) {
-    throw new Error('Usage is unavailable. Try refreshing the usage view.')
-  }
-  await ready
-  const incarnation = deps.getIncarnation()
-  if (
-    deps.documents.get(sender.id) !== document ||
-    !deps.isDesiredRunning() ||
-    !child ||
-    deps.getCurrentChild() !== child ||
-    !incarnation ||
-    sender.isDestroyed() ||
-    sender.mainFrame !== senderFrame
-  ) {
-    throw new Error('The document was replaced before Kairo connected.')
-  }
-  deliverBackendDocumentPort(child, document, incarnation)
-  return document.token
-}
-
 /** Cleanly closes the control RPC channel and kills the backend child if it does not exit in time. */
 export async function stopBackendUtilityChild(args: {
   child: UtilityProcess | null

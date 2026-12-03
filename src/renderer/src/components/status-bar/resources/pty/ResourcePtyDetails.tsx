@@ -109,7 +109,6 @@ export function ResourcePtyDetails({
         </dd>
         {trailingFields.map(renderField)}
       </dl>
-
     </div>
   )
 }

@@ -23,7 +23,7 @@ const roots = []
 // The postinst hardcodes /opt and /usr/bin; relocating them into a temp root lets the
 // real script run unprivileged while keeping every guard and chmod under test.
 function runRelocated(setup) {
-  const root = mkdtempSync(join(tmpdir(), 'orca-after-install-'))
+  const root = mkdtempSync(join(tmpdir(), 'kairo-after-install-'))
   roots.push(root)
   mkdirSync(join(root, 'opt'), { recursive: true })
   mkdirSync(join(root, 'usr/bin'), { recursive: true })

@@ -1718,12 +1718,6 @@
   "auto.components.settings.GeneralPane.projectRuntimeDescription": {
     "ko": "별도로 재정의하지 않은 로컬 Windows 프로젝트의 기본 런타임입니다."
   },
-  "auto.components.settings.GeneralSupportSection.6922c1fa2b": {
-    "ko": "GitHub에서 Orca 스타 누르기"
-  },
-  "auto.components.settings.GeneralSupportSection.964acc6bb4": {
-    "ko": "스타"
-  },
   "auto.components.settings.GeneralWorkspaceSettingsSection.5567191a6e": {
     "ko": "찾아보기"
   },
@@ -2552,9 +2546,6 @@
   "auto.components.settings.general.search.2f42852568": {
     "ko": "트리"
   },
-  "auto.components.settings.general.search.36a72f0d9e": {
-    "ko": "GitHub에서 Orca에 스타 주기"
-  },
   "auto.components.settings.general.search.3a73054565": {
     "ko": "우회"
   },
@@ -2576,9 +2567,6 @@
   "auto.components.settings.general.search.93f6ec5e70": {
     "ko": "디렉터리"
   },
-  "auto.components.settings.general.search.bdfb6dc21b": {
-    "ko": "좋아요"
-  },
   "auto.components.settings.general.search.c56cb6f1c2": {
     "ko": "네트워크"
   },
@@ -2590,9 +2578,6 @@
   },
   "auto.components.settings.general.search.e1ee631696": {
     "ko": "편집기"
-  },
-  "auto.components.settings.general.search.e4fb4516d0": {
-    "ko": "스타"
   },
   "auto.components.settings.general.search.ebf8f056b5": {
     "ko": "zed"
@@ -3449,9 +3434,6 @@
   "auto.components.sidebar.ScrollToCurrentWorkspaceToolbarButton.23989bb663": {
     "ko": "활성 워크스페이스로 이동"
   },
-  "auto.components.sidebar.SidebarFeedbackDialog.3460258a54": {
-    "ko": "X에서 팔로우"
-  },
   "auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c": {
     "ko": "도움말"
   },
@@ -3620,30 +3602,6 @@
   "auto.components.source.control.SourceControlActionVariableChips.4bf6d88039": {
     "ko": "(비어 있음)"
   },
-  "auto.components.star.nag.StarNagToastHost.body": {
-    "ko": "Orca가 마음에 드신다면 GitHub 별표가 다른 개발자가 Orca를 발견하는 데 도움이 됩니다."
-  },
-  "auto.components.star.nag.StarNagToastHost.githubOpened": {
-    "ko": "GitHub 열림"
-  },
-  "auto.components.star.nag.StarNagToastHost.onboardingCompleted": {
-    "ko": "온보딩 완료!"
-  },
-  "auto.components.star.nag.StarNagToastHost.openGithub": {
-    "ko": "GitHub 열기"
-  },
-  "auto.components.star.nag.StarNagToastHost.opening": {
-    "ko": "여는 중…"
-  },
-  "auto.components.star.nag.StarNagToastHost.starOnGithub": {
-    "ko": "GitHub에서 별표 누르기"
-  },
-  "auto.components.star.nag.StarNagToastHost.starredThanks": {
-    "ko": "별표를 눌러주셔서 감사합니다!"
-  },
-  "auto.components.star.nag.StarNagToastHost.starring": {
-    "ko": "별표 누르는 중…"
-  },
   "auto.components.stats.ClaudeUsagePane.cfe2282ffa": {
     "ko": "알 수 없음"
   },
@@ -3712,12 +3670,6 @@
   },
   "auto.components.stats.UsageOverviewPane.e06d1baf5c": {
     "ko": "사용량 개요 새로고침"
-  },
-  "auto.components.stats.share.card.utils.19f4b4dc75": {
-    "ko": "github.com/stablyai/orca"
-  },
-  "auto.components.stats.share.card.utils.7080aeaebb": {
-    "ko": "추론"
   },
   "auto.components.stats.stats.search.26bb901fcd": {
     "ko": "Orca 통계, Claude/Codex/OpenCode 통합 사용량 분석, 토큰, 캐시, 모델, 세션"
@@ -5332,12 +5284,6 @@
   },
   "auto.components.settings.privacy.search.2b5a5c312f": {
     "ko": "PostHog"
-  },
-  "auto.components.settings.orcaAccount.keywordRelay": {
-    "ko": "릴레이"
-  },
-  "auto.components.settings.orcaAccount.keywordCloud": {
-    "ko": "클라우드"
   },
   "auto.components.skills.SkillFreshnessStatusPill.needsAttention": {
     "ko": "스킬 검토"

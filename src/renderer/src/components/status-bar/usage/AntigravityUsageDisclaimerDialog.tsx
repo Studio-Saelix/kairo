@@ -35,7 +35,7 @@ export function disableAntigravityUsageMeter(t: Translate): void {
   toast(t('antigravity.usage.toast.disabledTitle', 'Antigravity usage turned off'), {
     description: t(
       'antigravity.usage.toast.disabledDescription',
-      'Antigravity still works normally in Orca.'
+      'Antigravity still works normally in Kairo.'
     )
   })
 }
@@ -69,7 +69,7 @@ export function AntigravityUsageDisclaimerDialog({
         <p className="text-[13px] leading-normal text-muted-foreground">
           {t(
             'antigravity.usage.disclaimer.reassure',
-            'Antigravity still works normally in Orca with this off.'
+            'Antigravity still works normally in Kairo with this off.'
           )}
         </p>
 

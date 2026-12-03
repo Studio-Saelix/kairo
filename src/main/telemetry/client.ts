@@ -33,6 +33,7 @@ import { flushPickerAccepts, rollUpPickerAccept } from './picker-accept-rollup'
 import { saveDashboardActiveDay, trackedDashboardActiveDays } from './agent-dashboard-active-days'
 import { commonPropsSchema, validate } from './validator'
 import { APPLICATION_TELEMETRY_CONFIGURED } from '../../shared/observability/application-observability-policy'
+import { setRolloutInstallId } from '../updater/rollout/rollout-flags'
 
 export { shouldOptOutSdkAtInit } from './posthog-transport'
 
@@ -69,7 +70,9 @@ let appOpenedTrackedThisSession = false
 export function initTelemetry(store: Store, scheduleStart: postHogStart.StartScheduler): void {
   // Retain Store even for contributor builds so opt-out persists.
   storeRef = store
-  // Kairo has no authorized telemetry service: no startup work, scheduling or transport.
+  // Rollout cohorts bucket by install whatever telemetry consent says; nothing leaves the machine.
+  setRolloutInstallId(store.getSettings().telemetry?.installId ?? null)
+  // Kairo has no authorized telemetry service: no PostHog start, reset or other startup work.
   if (!APPLICATION_TELEMETRY_CONFIGURED || !TELEMETRY_ENABLED) {
     return
   }

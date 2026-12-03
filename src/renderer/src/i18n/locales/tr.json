@@ -862,8 +862,7 @@
         "administratorRestartSummary": "Yerel terminaller ve ajanlar kapanır. Windows onayınızı ister.",
         "orcaCouldNotRestart": "Kairo yeniden başlatılamadı.",
         "manualAdministratorSteps": "Elle yapılacak adımlar",
-        "restartOrca": "Yeniden başlat",
-        "administratorDocumentation": "Kılavuzu okuyun"
+        "restartOrca": "Yeniden başlat"
       },
       "limit": {
         "label": "Aynı anda çalışabilecek terminal sayısı",
@@ -1265,7 +1264,6 @@
       "defaultOpensAsChat": "Sohbet",
       "defaultOpensAsCli": "CLI",
       "save": "Kaydet",
-      "clearDefault": "Varsayılan ajanı temizle",
       "autoUnsupported": "“Benim yerime onayla” için bu ana makinede daha yeni bir Kairo sürümü gerekir.",
       "permissionsDescription": "Ajanların size sormadan ne kadar işlem yapabileceği. Özel başlatma argümanları olan ajanlar bunları korur.",
       "permissionsAutoDescription": "<agents>Desteklenen ajanlar</agents> güvenli işlemleri kendileri onaylar.",
@@ -1340,7 +1338,6 @@
       "agentActions": "{{agent}} işlemleri",
       "showAgentDetails": "{{agent}} ayrıntılarını göster",
       "hideAgentDetails": "{{agent}} ayrıntılarını gizle",
-      "defaultAutoBadge": "Varsayılan · Otomatik",
       "newAgentsTitle": "Yeni ajanlar",
       "defaultSurfaceServerDescription": "{{host}} cihazının CLI veya orkestrasyon işçileri üzerinden kendi başlattığı ajanlar için varsayılan ayar. Bu bilgisayardan açtığınız ajanlar, Bu bilgisayar seçeneğindeki ayarı kullanır."
     },
@@ -2091,7 +2088,6 @@
     "automaticUpdates": {
       "title": "Otomatik güncellemeler",
       "description": "Desteklenen masaüstü kurulumlarında Kairo, düzenli denetimler sırasında uygun güncellemeleri indirir ve bunları yüklemek için otomatik olarak yeniden başlatılır.",
-      "info": "Otomatik güncellemeler hakkında",
       "saveFailed": "Otomatik güncelleme ayarı kaydedilemedi."
     },
     "accounts": {
@@ -2301,19 +2297,10 @@
       }
     },
     "cloudConsole": {
-      "manageInBrowser": "Tarayıcıda yönet",
-      "openFailed": "Tarayıcı açılamadı. Yeniden deneyin.",
-      "teamAdmin": {
-        "title": "Ekip ve yönetici",
-        "description": "Ekibinizi tarayıcıda yönetin."
-      },
-      "signInFailed": "Konsolda oturumunuz açılamadı",
-      "signInFailedDetail": "Tarayıcınız konsolu yine de açtı. Devam etmek için orada oturum açın."
+      "teamAdmin": {}
     },
     "about": {
-      "star": {
-        "starred": "Yıldızlandı"
-      },
+      "star": {},
       "servers": {
         "readyCount": "{{value0}} hazır",
         "updateAll": "Tümünü güncelle",
@@ -3508,18 +3495,7 @@
       },
       "feedback": {
         "image": {
-          "attachments": {
-            "fallbackName": "Görsel eki",
-            "unsupportedType": "{{fileName}} desteklenen bir görsel türü değil.",
-            "empty": "{{fileName}} boş.",
-            "tooLarge": "{{fileName}}, {{maxSize}} boyutundan büyük.",
-            "tooMany": "En fazla {{maxCount}} görsel ekleyebilirsiniz.",
-            "totalTooLarge": "{{fileName}}, eklerin toplam boyutunun {{maxSize}} sınırını aşmasına neden olur.",
-            "dimensionsTooLarge": "{{fileName}}, güvenli önizleme için boyutları çok büyük.",
-            "invalidImage": "{{fileName}} geçerli, desteklenen bir görsel değil.",
-            "additionalErrors": "{{count}} ek görsel eklenemedi.",
-            "compressed": "{{fileName}}, ek boyutu sınırına uyması için {{originalSize}} boyutundan {{size}} boyutuna sıkıştırıldı."
-          }
+          "attachments": {}
         }
       }
     },
@@ -3714,8 +3690,7 @@
         "fc5cc29955": "Vazgeç",
         "958d2cc31b": "Hangi özellikleri kullandığınızın anonim sayıları, neyi öncelikli geliştireceğimize karar vermemize yardımcı olur. Dosya içeriği, istemler, terminal çıktısı veya sizi tanımlayan hiçbir şey gönderilmez. Ayarlar -> Gizlilik ve Telemetri'den istediğiniz zaman değiştirebilirsiniz.",
         "9784b4d7bc": "Sırada neyi geliştireceğimize karar vermemize yardımcı olun",
-        "fcbee32f08": "Telemetri bildirimi",
-        "d1deebb050": "Gizlilik politikası"
+        "fcbee32f08": "Telemetri bildirimi"
       },
       "GitHubItemDialog": {
         "3cd5ae5b7b": "Değiştirilen dosya yok.",
@@ -4027,11 +4002,7 @@
         "moveDownWorkspace": "Sonraki çalışma alanını seç",
         "installGit": "Git'i yükle",
         "installGitHubCli": "GitHub CLI'yi yükle",
-        "learnMore": "Daha fazla bilgi",
-        "c1cf168479": "Gizle",
-        "0d0ace8861": "GitHub'da yıldızla",
-        "ec43b38ba7": "GitHub'da yıldızlandı",
-        "157bb5ecbb": "GitHub'ı aç"
+        "learnMore": "Daha fazla bilgi"
       },
       "LinearIssueMarkdownDescriptionEditor": {
         "d9c47069ef": "Markdown",
@@ -4770,7 +4741,6 @@
         "f58b5c57a6": "Yeni:",
         "ec8fe71cfc": "Güncelle",
         "44324ef542": "Sürüm notları",
-        "fdd4a364fa": "Oturumlar kesintiye uğramayacak.",
         "05ad78a6d1": "Kairo v{{value0}} hazır.",
         "318d3b4bc7": "Güncellemeyi kapat",
         "9abc59f814": "Güncelleme Mevcut",
@@ -5940,15 +5910,12 @@
             "omniboxPlaceholderWithHistory": "Açık sekmelerde, geçmişte, dosyalarda, URL'lerde, ajanlarda ara…"
           },
           "TabBarQuickCommandsButton": {
-            "a2c7a33831": "Komut",
             "20bbd75896": "Komut yok",
             "b82e237a4b": "Daha fazla hızlı komut",
             "85482c57bc": "Hızlı komutu çalıştır",
             "b775303755": "Hızlı komutu çalıştır: {{value0}}",
             "196593b6a9": "{{value0}} öğesini kaldır",
             "15529ede69": "{{value0}} öğesini düzenle",
-            "1d411fb6a5": "Bu repo için bir hızlı komut kaydedin",
-            "8f1e971966": "Hızlı komut ekle",
             "3220e2da27": "Bu hızlı komut kaydedilenler listenizden kaldırılacak.",
             "37e1bb90ce": "Çalıştır: {{value0}}",
             "77ac113df0": "Başlat {{value0}}: {{value1}}",
@@ -6021,10 +5988,7 @@
           "TerminalTabLeadingIcon": {
             "7ab2964bea": "Okunmamış ajan tamamlanması"
           },
-          "TabBarQuickCommandAddActions": {
-            "45a2f36d51": "Komut",
-            "b856c833ae": "{{value0}} üzerinde komut"
-          },
+          "TabBarQuickCommandAddActions": {},
           "TabBarQuickCommandHostLoadStatus": {
             "82e294f3ca": "Ana bilgisayar kullanılamıyor",
             "7c129b08ff": "Ana bilgisayar yükleniyor…"
@@ -6639,9 +6603,6 @@
             "showUsed": "Kullanılan miktarı göster"
           },
           "AntigravityUsageNoticeRow": {
-            "notShownCompact": "Gösterilmiyor",
-            "notShown": "Google’ın yönergeleri gereği gösterilmiyor",
-            "why": "Google’ın yönergelerine uymak için Kairo, Antigravity’nin canlı kotasını okumaz. Kotanız bittiğinde yine de bir bildirim görürsünüz.",
             "aboutAria": "Antigravity kullanımı hakkında",
             "whyOptIn": "Kullanım denetimi varsayılan olarak kapalıdır. Bu kapalıyken de Antigravity, Orca içinde normal şekilde çalışır."
           }
@@ -6923,37 +6884,11 @@
           "tooOldTitle": "{{value0}} henüz kullanım bilgisi bildiremiyor",
           "tooOldBody": "Bu cihazda eski bir Kairo sürümü çalışıyor. Token kullanımını burada görmek için {{value0}} üzerindeki Kairo’yı güncelleyin."
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "X'te paylaş",
-          "b295c1c75d": "Görseli kopyala",
-          "bd82c76a70": "Kopyalandı",
-          "bce08eccb9": "Kullanımı paylaş",
-          "cecefa7c32": "Paylaş"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "oturum ·",
-          "66c83284cf": "Günlük token",
-          "b760c0b622": "En çok kullanılan model",
-          "2d9eb39264": "Toplam token",
-          "beb6f24f37": "Tahmini maliyet",
-          "da62578d9d": "Kullanım",
-          "0eb31e79ee": "Orca IDE",
-          "960324e9b8": "olay",
-          "6adac63cfe": "tur"
-        },
+        "ShareUsageButton": {},
+        "ShareUsageCard": {},
         "share": {
           "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
-              "d864fc5f98": "çıktı",
-              "5d66fdd7c2": "girdi",
-              "7080aeaebb": "Akıl yürütme",
-              "4ee864629a": "Önbelleğe alınmış girdi",
-              "33d38e2177": "Çıktı",
-              "c2d7b23d57": "Girdi",
-              "9d166247ee": "Önbelleğe yazma",
-              "cc28cb965e": "Önbellekten okuma"
-            }
+            "utils": {}
           }
         }
       },
@@ -7479,13 +7414,8 @@
             "ref": {
               "suggestion": {
                 "toast": {
-                  "670864ab52": "Yerel {{value0}} güncel tutuluyor",
                   "84c62e4d7f": "{{value0}} açılamadı",
                   "442552c656": "Ayarlar'ı açın ve tekrar deneyin.",
-                  "34a03a6565": "{{value0}} referansını güncel tut",
-                  "4a18052018": "Yerel {{value0}}, {{value1}} referansının gerisinde",
-                  "staleLocalBranch_other": "Yeni worktree'niz güncel, ancak yerel {{branch}} branch'i {{count}} commit geride olduğu için AI diff'leri güncel olmayan geçmişe dayanabilir. Kairo'nın bu branch'i otomatik olarak güncel tutmasını sağlayın. Bunu <settings>Ayarlar › {{setting}}</settings> bölümünden istediğiniz zaman değiştirebilirsiniz",
-                  "staleLocalBranch_one": "Yeni worktree'niz güncel, ancak yerel {{branch}} branch'i {{count}} commit geride olduğu için AI diff'leri güncel olmayan geçmişe dayanabilir. Kairo'nın bu branch'i otomatik olarak güncel tutmasını sağlayın. Bunu <settings>Ayarlar › {{setting}}</settings> bölümünden istediğiniz zaman değiştirebilirsiniz",
                   "dismiss": "Kapat",
                   "confirmedTitle": "Otomatik eşitleme açık",
                   "confirmedBody": "Çalışma alanı oluşturduğunuzda Orca {{branch}} dalını günceller. <settings>Ayarlar</settings>",
@@ -7907,12 +7837,7 @@
           "4e8f5710d3": "Kairo yeniden başlatılamadı.",
           "5161eef55d": "Kairo yeniden başlatılıyor…",
           "f8a2c91d4e": "Dönüm noktaları",
-          "b7e4d2a19c": "Başlangıç",
-          "eb9884e55b": "Discord",
-          "5f83d86d92": "Değişiklik Günlüğü",
-          "cdc87f897e": "Belgeler",
-          "4cf5b868d7": "Geri Bildirim Gönder",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Başlangıç"
         },
         "SidebarToolbar": {
           "87d0064026": "Çalışma alanı panosu alt çubuğa taşındı",
@@ -8780,11 +8705,6 @@
         "RepoScanUnavailableIndicator": {
           "title": "{{value0}} için worktree taraması başarısız oldu",
           "retry": "Taramayı yeniden dene",
-          "retained": "Tarama başarılı olana kadar mevcut worktree'ler korunur. Tekrar denemek için uyarı simgesine tıklayın.",
-          "xcodeLicense": "Git'in çalışabilmesi için önce Apple geliştirici araçlarının lisansını kabul etmeniz gerekir.",
-          "developerTools": "Apple komut satırı geliştirici araçları eksik veya kullanılamıyor.",
-          "architectureMismatch": "Bir Git ile ilgili çalıştırılabilir dosya, CPU mimarisi bu çalıştırma host'uyla uyumsuz olduğu için çalıştırılamadı. Git ve ilgili araçları host mimarisi için yükleyin.",
-          "copyDiagnostics": "Tanılamayı kopyala",
           "wslStoppedTitle": "WSL dağıtımı {{value0}} durduruldu",
           "wslUnverifiableTitle": "WSL dağıtımı {{value0}} öğesinin çalıştığı doğrulanamadı",
           "wslRetained": "Kairo'nın zaten bildiği worktree'ler gösteriliyor. Kairo dağıtımın çalıştığını gördüğünde yenilenirler.",
@@ -8984,36 +8904,8 @@
           "emptyName": "Ajan kullanılabilir bir ad döndürmedi",
           "unknown": "Adlandırma ajanı bir hatayla karşılaştı"
         },
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "İptal",
-          "8de03e23c5": "Yalnızca yazdığınız geri bildirimle gönderin veya GitHub kimliğinizi eklemek için `gh` bağlayın.",
-          "d20439c560": "GitHub kimliği kontrol ediliyor…",
-          "5b120b9634": "Anonim olarak gönder",
-          "c9e5ea0791": "GitHub:",
-          "d46ddd66fc": "Neyi geliştirebiliriz?",
-          "3460258a54": "X'te takip edin",
-          "26108d3699": "Discord'a katılın",
-          "d245c4ef6c": "GitHub issue'ları",
-          "9b33530b3d": "Bize ulaşmanın diğer yolları",
-          "a828fa4aee": "Neyin işe yaradığını, neyin bozuk olduğunu veya Orca'nın bundan sonra ne yapması gerektiğini paylaşın.",
-          "0eb643f07f": "Geri Bildirim Gönder",
-          "60b721e857": "Geri bildirim gönderilemedi. Lütfen tekrar deneyin.",
-          "7a46c228b8": "Geri bildiriminiz için teşekkürler.",
-          "a2fd890d9e": "Göndermeden önce lütfen geri bildirim girin.",
-          "f2e42e1307": "Gönder",
-          "69969ba364": "Gönderiliyor…",
-          "imageReadFailed": "Eklenen görseller okunamadı. Tekrar eklemeyi deneyin.",
-          "attachWhileSending": "Daha fazla görsel eklemeden önce mevcut geri bildirimin gönderilmesinin tamamlanmasını bekleyin.",
-          "imagesNotDelivered": "Geri bildirim gönderildi, ancak görsellerin iletildiği doğrulanamadı.",
-          "imagesRejected": "Geri bildirim gönderildi. Ekran görüntüleriniz yüklenemeyecek kadar büyük olduğundan eklenmedi.",
-          "imagesNotIncluded": "Geri bildirim gönderildi. Ekran görüntüleriniz yüklenemediği için eklenmedi."
-        },
-        "SidebarFeedbackImageAttachments": {
-          "screenshotsHint": "En fazla {{count}} ekran görüntüsü ekleyin; toplam {{maxSize}}",
-          "attachImages": "Ekle",
-          "preparing": "Ekler hazırlanıyor…",
-          "removeImage": "{{fileName}} kaldır"
-        }
+        "SidebarFeedbackDialog": {},
+        "SidebarFeedbackImageAttachments": {}
       },
       "shared": {
         "useDaemonActions": {
@@ -9288,8 +9180,6 @@
           "0d9e293a02": "Yenile",
           "c9b33eb5c0": "Yenileniyor…",
           "13647f9f80": "Kabuk PATH'inizi yeniden okuyun ve yüklü ajanları yeniden algılayın",
-          "24e032fa34": "Varsayılan",
-          "5f986a9b92": "Varsayılan olarak ayarla",
           "cfb3f35775": "Bağımsız değişkenler",
           "6f99bf5dd0": "Varsayılan bağımsız değişken yok",
           "8fbe1f37c1": "Ortam",
@@ -10204,8 +10094,7 @@
           "79a0f3c16c": "Telemetri şu nedenle devre dışı:",
           "e3970bbbf5": "Bir CI ortam değişkeni ayarlandığı için telemetri devre dışı. Değişkeni kaldırın ve yeniden başlatın.",
           "fe904ac984": "Anonim kullanım verilerini paylaş",
-          "8bfdd23a88": "Sırada neyi geliştireceğimizi belirlememize yardımcı olun. Kairo, hangi özellikleri kullandığınızın ve nerede sorun yaşandığının anonim sayımlarını gönderir.",
-          "77410e0566": "Gizlilik politikası"
+          "8bfdd23a88": "Sırada neyi geliştireceğimizi belirlememize yardımcı olun. Kairo, hangi özellikleri kullandığınızın ve nerede sorun yaşandığının anonim sayımlarını gönderir."
         },
         "QuickCommandsList": {
           "noSearchMatches": "Bu aramayla eşleşen komut yok."
@@ -10534,9 +10423,6 @@
           "repair": "Yeniden eşleştir…",
           "serverAccessRevoked": "Erişim iptal edildi",
           "pairedTwice": "{{value0}} ile aynı sunucu, iki kez eşleştirilmiş. Projelerinin düzenlenebilmesi için birini kaldırın.",
-          "removeDefaultServerDescription": "Bu sunucu yeni projeler için varsayılan ana makinedir. Kaldırmadan önce Yeni projelerin açılacağı yer bölümünden başka bir ana makine seçin. Ana makinedeki mevcut oturumlar değiştirilmez.",
-          "connectedNewProjectsHint": "{{value0}} sunucusuna bağlanıldı. Yeni projeleri varsayılan olarak orada oluşturmak için Yeni projelerin açılacağı yer bölümünden onu seçin.",
-          "removeDefaultServerBlocked": "Bu sunucu yeni projeler için varsayılan ana makinedir. Kaldırmadan önce Yeni projelerin açılacağı yer bölümünden başka bir ana makine seçin.",
           "serverReplaced": "{{value0}}, bu bilgisayarın eşleştiği Kairo sunucusu değil: Kairo ana makineye farklı bir SSH kullanıcısı olarak bağlanıyor veya sunucu yeniden yüklendi. Buradaki ⋯ menüsünü açıp Unut… seçeneğini seçin, ardından mevcut sunucuyla eşleştirmek için SSH ana makinesine bağlanın.",
           "6f303a89a3": "Sunucu Değiştir",
           "4ae8a4a381": "Sunucuyu Kaldır"
@@ -11567,8 +11453,6 @@
               "placeholder": "yer tutucu"
             },
             "e8d2710689": "Muse kullanımı",
-            "468448bba4": "suluboya",
-            "f586abfa35": "mavi",
             "ba1f9d39a6": "Antigravity kullanımı",
             "antigravityUsageDescription": "Durum çubuğunda Antigravity kullanımını göster (varsayılan olarak kapalı, isteğe bağlı).",
             "antigravityKeyword": "antigravity",
@@ -12075,14 +11959,7 @@
             "66395fb7ff": "Düzenleyici Yazı Tipi Ailesi",
             "aa1c06eb2c": "Varsayılan Diff Görünümü",
             "8ad175042b": "Zengin Markdown Yazım Denetimi",
-            "da5c42780e": "Birlikte Aç Uygulamaları",
-            "bdfb6dc21b": "beğen",
-            "e6b01c8e30": "geri bildirim",
-            "b65665703a": "destek",
-            "06ea5a69a6": "github",
-            "e4fb4516d0": "yıldız",
-            "e0b8c8bc25": "gh CLI üzerinden projeye GitHub yıldızı vererek destek olun.",
-            "36a72f0d9e": "Orca'yı GitHub'da Yıldızlayın"
+            "da5c42780e": "Birlikte Aç Uygulamaları"
           }
         },
         "git": {
@@ -13214,9 +13091,7 @@
         "providerAccountScope": {
           "remoteServer": "Uzak sunucu: {{value0}}",
           "remoteServerRateLimit": "{{value0}} API bütçesi bu uzak sunucudaki CLI'den alınır. Başka bir ana makinenin bütçesini görmek için Ayarlar'ın üst kısmındaki Ana Makine menüsünden onu seçin.",
-          "localRateLimit": "{{value0}} API bütçesi bu masaüstü istemcisindeki CLI'den alınır. Bir sunucunun bütçesini görmek için Ayarlar'ın üst kısmındaki Ana Makine menüsünden onu seçin.",
-          "remoteServerCredentialsNewProjects": "Bu sağlayıcının kimlik bilgileri ve hesap kontrolleri bu uzak sunucuya aittir. Başka bir ana makine kullanmak için Ayarlar > Uzak Kairo Sunucuları > Yeni projelerin açılacağı yer ayarını değiştirin.",
-          "localCredentialsNewProjects": "Bu sağlayıcının kimlik bilgileri ve hesap kontrolleri bu masaüstü istemcisine aittir. Bir sunucu kullanmak için Ayarlar > Uzak Kairo Sunucuları > Yeni projelerin açılacağı yer ayarını değiştirin."
+          "localRateLimit": "{{value0}} API bütçesi bu masaüstü istemcisindeki CLI'den alınır. Bir sunucunun bütçesini görmek için Ayarlar'ın üst kısmındaki Ana Makine menüsünden onu seçin."
         },
         "settingOwnership": {
           "clientDefault": "İstemci varsayılanı",
@@ -13599,15 +13474,12 @@
         },
         "GeneralRemoteServerUpdates": {
           "serverCount": "{{value0}} eşleştirilmiş sunucu",
-          "availableCount": "{{value0}} güncellemeye hazır",
           "currentCount": "{{value0}} güncel",
           "manualCount": "{{value0}} manuel",
           "offlineCount": "{{value0}} çevrimdışı",
           "description": "Bu istemciden eşleştirilmiş Kairo sunucularını kontrol edin ve güncelleyin.",
-          "updating": "Sunucular güncelleniyor…",
           "serverCountOne": "1 eşleştirilmiş sunucu",
           "fdd271abf0": "Uzak Kairo Sunucuları",
-          "e4e5937469": "Güncellemeleri Kontrol Et",
           "newerCount": "{{value0}} tanesi bu uygulamadan daha yeni"
         },
         "RemoteServerUpdateDialog": {
@@ -13646,8 +13518,7 @@
           "headlessServeHelp": "Uzaktan güncellemeler kapalı: Bu sunucu kairo serve komutunu bir güncelleme denetleyicisi olmadan çalıştırıyor, bu yüzden kendini yeni bir sürümle yeniden başlatamıyor. Kairo'yı sunucuda güncelleyin, ardından hizmetini yeniden başlatın.",
           "systemPackageHelp": "Uzaktan güncellemeler kapalı: Bu sunucudaki Kairo, onu güncellemesi gereken bir sistem paketi veya başka bir yükleyiciyle kuruldu. Kurulduğu şekilde güncelleyin, örneğin .deb veya .rpm için apt ya da dnf ile.",
           "devBuildHelp": "Uzaktan güncellemeler kapalı: Bu sunucu bir geliştirme derlemesi çalıştırıyor. Kaynak kodu kopyasından güncelleyin.",
-          "legacyHelp": "Bu sunucu uzaktan güncellenemiyor. Sunucunun ana makinesinde Kairo'yı güncelleyin.",
-          "managedOverSshHelp": "Bu masaüstü uygulaması bu sunucuyu SSH üzerinden günceller. Uzak Kairo sunucuları bölümünde sunucunun satırındaki Güncelle seçeneğini kullanın."
+          "legacyHelp": "Bu sunucu uzaktan güncellenemiyor. Sunucunun ana makinesinde Kairo'yı güncelleyin."
         },
         "BrowserLinkRoutingSetting": {
           "description": "Kairo'nın her yerindeki http(s) bağlantılarını yerleşik tarayıcıda açın. Oturum açma sayfaları ve {{shortcut}} her zaman sistem tarayıcınızı kullanır.",
@@ -13992,32 +13863,18 @@
         },
         "ReleaseChannelSection": {
           "switchFailed": "O sürüme geçilemedi.",
-          "title": "Güncelleme kanalı",
-          "description": "Güncelleme kanalını değiştirin veya daha eski sürümler de dahil olmak üzere yayımlanmış bir sürüme geçin. Doğrulanmamış sürümler çalışmayabilir.",
-          "devOnly": "Geliştirme için",
-          "adhocWarning": "Windows sürümleri imzasızdır. Sürümü hazırlayan kişi desteği bırakabilir. Elinizin altında kararlı bir sürüm bulundurun.",
           "loadingBuilds": "Sürümler yükleniyor…",
           "noBuilds": "Sürüm bulunamadı",
           "refresh": "Sürüm listesini yenile",
-          "cacheHint": "Sürüm listeleri 5 dakika önbelleğe alınır. Yeni sürümleri kontrol etmek için yenileyin.",
-          "switchTo": "Şu sürüme geç",
-          "alreadyRunning": "Şu anda çalıştırdığınız sürüm bu.",
           "willSwitch": "{{value0}} → {{value1}}",
           "webUnavailable": "Sürüm değiştirme yalnızca masaüstü uygulamasında kullanılabilir.",
-          "devChannelUnsupportedAria": "{{value0}} (yalnızca {{value1}})",
-          "devChannelUnsupported": "“{{value0}}” kanalındaki sürümler yalnızca {{value1}} için üretilir. Linux’ta {{stable}} ve {{rc}} kanallarını kullanabilirsiniz.",
           "downloadInstaller": "Yükleyiciyi indir",
           "manualInstallHint": "“{{value0}}” kanalındaki sürümler Windows'ta imzasızdır, bu yüzden uygulama içi güncelleyici bunu imzalı bir sürümün üzerine yükleyemez. İndirilen yükleyiciyi bir kez çalıştırın; Windows bilinmeyen bir yayımcı konusunda uyaracaktır ve “{{stable}}” kanalına dönüş dahil sonraki her geçiş buradan çalışır.",
           "stableLabel": "Kararlı",
-          "stableDescription": "Genel kullanım için kararlı sürümler.",
           "rcLabel": "RC",
-          "rcDescription": "Kararlı sürümden önce yayımlanan sürüm adayları.",
           "hourlyLabel": "Saatlik",
-          "hourlyDescription": "main dalından her saat derlenir.",
           "adhocLabel": "Tek seferlik",
-          "adhocDescription": "Değişiklikleri birleştirilmeden önce denemek için bir daldan üretilen tek seferlik sürümler.",
-          "devChannelPlatforms": "macOS ve Windows",
-          "scheduledWarning": "Bu sürümler zorunlu test olmadan yayımlanır. Windows sürümleri imzasızdır. Elinizin altında kararlı bir sürüm bulundurun."
+          "devChannelPlatforms": "macOS ve Windows"
         },
         "VoiceMicrophoneSetting": {
           "systemDefault": "Sistem varsayılanı",
@@ -14377,7 +14234,6 @@
             "stopIncomplete": "Tamamlanamadı: Kairo mevcut sunucunun kapandığını doğrulayamadığı için güncellemeyi başlatmadı. Yeniden denemeden önce ana makinede ~/.kairo-remote altındaki sunucu kurulum klasöründe bulunan orcad.log dosyasını kontrol edin.",
             "rollbackStopIncomplete": "Tamamlanamadı: Kairo mevcut sunucunun kapandığını doğrulayamadığı için önceki sürüme dönmedi. Yeniden denemeden önce ana makinede ~/.kairo-remote altındaki sunucu kurulum klasöründe bulunan orcad.log dosyasını kontrol edin.",
             "failed": "Kairo bu işlemi sunucuda tamamlayamadı. Yeniden deneyin.",
-            "defaultServer": "Tamamlanamadı: bu sunucu yeni projeler için varsayılan ana makine. Durdurmadan önce Yeni projelerin açılacağı yer bölümünden başka bir ana makine seçin.",
             "wslMoveRunning": "Tamamlanamadı: bu sunucuya bir proje taşınıyor. Taşıma bittiğinde Kairo sunucuyu günceller.",
             "recoveryRequired": "Tamamlanamadı: yarıda kesilen bir güncelleme veya durdurma işlemi bu ana makineyi kilitliyor. Kairo sunuyorsa Kurtar veya Durdurmayı iptal et seçeneğini kullanın, ardından yeniden deneyin.",
             "snapshotSpace": "Tamamlanamadı: bu ana makinede Kairo'nın güncellemeden önce aldığı kopya için yer yok. Ana makinede yer açın, ardından yeniden deneyin.",
@@ -14689,15 +14545,11 @@
           "sshTunnelChip": "SSH tüneli",
           "sshDialogTitle": "{{name}} sunucusuna SSH üzerinden bağlan",
           "sshDialogDescription": "Sunucuya doğrudan erişilemiyorsa bunu kullanın. Kairo bir SSH sunucusu üzerinden tünel açar.",
-          "defaultHostLabel": "Yeni projelerin açılacağı yer",
           "thisComputer": "Bu bilgisayar",
-          "defaultHostHelp": "Mevcut projeler bulundukları yerde kalır.",
-          "defaultHostWebHelp": "Bu tarayıcı yeni projeleri seçilen sunucuda açar.",
           "updateAll": "Tümünü güncelle",
           "updatesCount_other": "{{count}} güncelleme mevcut",
           "updatesCount_one": "{{count}} güncelleme mevcut",
           "addServer": "Sunucu ekle",
-          "moreWaysToAdd": "Sunucu eklemenin diğer yolları",
           "pasteAccessLink": "Erişim bağlantısını yapıştır",
           "checkForUpdates": "Güncellemeleri denetle",
           "movePaused": "Taşıma duraklatıldı",
@@ -14710,9 +14562,7 @@
           "loopbackTip": "127.0.0.1 adresi yalnızca bir SSH tüneli üzerinden çalışır.",
           "lastSeen": "Son görülme: {{when}}",
           "retry": "Yeniden dene",
-          "pasteAccessLinkHelp": "Başka bir makinede zaten çalışa Kairo ile eşleştirin.",
           "cloudVm": "Bulut sanal makinesi",
-          "cloudVmHelp": "Bir ortam tarifinden her çalışma alanı için oluşturulur.",
           "addDescriptionShort": "Diğer makinedeki Bu bilgisayarı paylaş bölümünden erişim bağlantısını alıp yapıştırın.",
           "installHostPlaceholder": "Kairo bulunmayan bir SSH sunucusu seçin",
           "oneActiveLink": "1 etkin bağlantı",
@@ -14721,11 +14571,9 @@
           "shownAs": "Diğer kullanıcılara {{name}} olarak görünür",
           "editName": "Düzenle",
           "close": "Kapat",
-          "noSavedServers": "Kayıtlı sunucu yok",
           "hideError": "Hatayı gizle",
           "showError": "Hatayı göster",
           "neverConnected": "Hiç bağlanılmadı",
-          "defaultHostEmptyLine": "Siz bir sunucu ekleyene kadar yeni projeler bu bilgisayarda açılır.",
           "installNamePlaceholder": "SSH sunucusuyla aynı",
           "setUpDone": "{{name}} üzerinde Kairo kuruldu.",
           "settingUpInBackground": "{{name}} üzerinde Kairo arka planda kuruluyor. Hazır olduğunda listede görünecek.",
@@ -14734,7 +14582,6 @@
           "overYourSsh": "SSH bağlantınız üzerinden",
           "installViaSsh": "SSH üzerinden yükle",
           "newerThanApp": "Bu uygulamadan daha yeni (v{{version}})",
-          "shareRowHint": "Başka bir Kairo'nın buraya bağlanmasına izin verin.",
           "manageShare": "Yönet",
           "share": "Paylaş",
           "serversCaption": "Sunucular"
@@ -15315,43 +15162,8 @@
             "namedUsagePools": "adlandırılmış kullanım havuzları, örn. Antigravity ve Cursor plan havuzları"
           }
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "Orca'yı GitHub'da Yıldızlayın",
-          "964acc6bb4": "Yıldızla"
-        },
-        "orcaAccount": {
-          "connected": "Bağlı",
-          "reconnectRequired": "Oturumunuzun süresi doldu. Bulut özelliklerini kullanmak için tekrar oturum açın.",
-          "unavailable": "Orca oturum açma bu sürümde kullanılamıyor.",
-          "signedOut": "Artifact'ler ve Orca Relay dahil bulut özellikleriyle Orca'yı genişletmek için oturum açın.",
-          "checking": "Hesap durumu kontrol ediliyor…",
-          "account": "Orca hesabı",
-          "signOut": "Oturumu kapat",
-          "signInAgain": "Tekrar oturum aç",
-          "signIn": "Orca'da oturum aç",
-          "title": "Orca Hesabı",
-          "description": "Çalışmanızı anında paylaşın ve nerede olursanız olun Orca Mobile'dan masaüstünüze ulaşın.",
-          "searchDescription": "Artifact'ler ve Orca Relay tarafından kullanılan hesapta oturum açın veya kapatın.",
-          "managed": "Orca ayarlarının bir kısmı ekibiniz tarafından yönetiliyor.",
-          "deviceReportNamedViewers": "{{teams}} içindeki sahipler ve yöneticiler bu cihazdan gelen raporları görüntüleyebilir.",
-          "deviceReportViewers": "Ekip sahipleri ve yöneticileri bu cihazdan gelen raporları görüntüleyebilir.",
-          "reportingDetails": "Cihaz raporlama ayrıntıları",
-          "reportingDisclosure": "Cihazlar görünümü; Orca sürümünüzü, yayın kanalını, cihaz adını, platformu, güncelleme durumunu, Orca'nın yükleyemediği gerekli eklentileri ve cihazın en son ne zaman rapor verdiğini gösterir.",
-          "benefitsTitle": "Hesabınıza dahil",
-          "artifactsTitle": "Artifact paylaşımı",
-          "artifactsDescription": "HTML ve Markdown dosyalarını yayınlayın, ardından paylaşılan her bağlantıyı Orca'dan yönetin.",
-          "relayTitle": "Orca Relay",
-          "relayDescription": "Orca Mobile'ı mobil veri veya herhangi bir Wi-Fi üzerinden bu masaüstüne bağlayın.",
-          "skillsTitle": "Beceri paylaşımı",
-          "skillsDescription": "Tek bir beceriyi veya bir beceri setinin tamamını listelenmeyen bir bağlantı üzerinden paylaşın ve kullandığınız her makineye yükleyin.",
-          "keywordAccount": "hesap",
-          "keywordLogin": "giriş",
-          "keywordLogout": "çıkış",
-          "keywordSignIn": "oturum aç",
-          "keywordSignOut": "oturumu kapat",
-          "keywordRelay": "relay",
-          "keywordCloud": "bulut"
-        }
+        "GeneralSupportSection": {},
+        "orcaAccount": {}
       },
       "right": {
         "sidebar": {
@@ -18178,7 +17990,6 @@
           "resolveConflictGuidance": "Yeniden açmadan önce çakışmayı Git'te çözün veya bir tarafı geri yükleyin."
         },
         "EditorPanelHeader": {
-          "fb8331694e": "Önizlemeyi Yana Aç",
           "4157f3cbf3": "Markdown Önizlemesini Aç",
           "269ce4842b": "Göreli Yolu Kopyala",
           "7c08a1f990": "Yolu Kopyala",
@@ -20625,8 +20436,7 @@
           "deleteManyDescription_other": "{{count}} artifact'e artık herkese açık bağlantıları üzerinden erişilemeyecek.",
           "deleteNamedFailed": "“{{name}}” silinemedi.",
           "deleteBatchStopped_one": "“{{name}}” silinemedi. Kalan {{count}} artifact silinmedi.",
-          "deleteBatchStopped_other": "“{{name}}” silinemedi. Kalan {{count}} artifact silinmedi.",
-          "openAccountSettings": "Hesap ayarlarını aç"
+          "deleteBatchStopped_other": "“{{name}}” silinemedi. Kalan {{count}} artifact silinmedi."
         },
         "copySuccess": "Artifact bağlantısı kopyalandı",
         "copyFailed": "Artifact bağlantısı kopyalanamadı",
@@ -21089,58 +20899,20 @@
       "NewWorkspaceComposerFooter": {
         "create": "Oluştur"
       },
-      "StarNagCard": {
-        "30c36231c1": "Orca açık kaynaktır. Bugün işinize yaradıysa, bir GitHub yıldızı diğer geliştiricilerin onu bulmasına yardımcı olur.",
-        "b5e685e4d9": "Kapat",
-        "5f6df21046": "Orca'yı beğendiniz mi?",
-        "2d67b6c849": "GitHub'da yıldızla",
-        "af3c9bbb37": "Yıldızlanıyor…",
-        "d32015fec7": "Açılıyor...",
-        "157bb5ecbb": "GitHub'ı aç",
-        "8c967b4d15": "Daha sonra"
-      },
+      "StarNagCard": {},
       "star": {
         "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "Yıldızlandı, teşekkürler!",
-            "githubOpened": "GitHub açıldı",
-            "opening": "Açılıyor…",
-            "starring": "Yıldızlanıyor…",
-            "openGithub": "GitHub'ı aç",
-            "starOnGithub": "GitHub'da yıldızla",
-            "onboardingCompleted": "Kurulum tamamlandı!",
-            "body": "Orca'yı şu ana kadar beğendiyseniz bir GitHub yıldızı, diğer geliştiricilerin onu keşfetmesine yardımcı olur.",
-            "dismiss": "Kapat",
-            "later": "Daha sonra"
-          }
+          "StarNagToastHost": {}
         }
       },
       "orca": {
         "profiles": {
           "signout": {
-            "confirm": {
-              "title": "Orca'dan çıkış yapılsın mı?",
-              "description": "Yeniden oturum açana kadar Artifact'ler ve Orca Relay kullanılamayacak. Yerel projeleriniz ve worktree'leriniz etkilenmeyecek.",
-              "cancel": "İptal",
-              "action": "Çıkış yap"
-            }
+            "confirm": {}
           }
         }
       },
-      "UnexpectedSignoutCard": {
-        "9f2c1a4b7d": "Oturumunuz kapatıldı",
-        "3e8f5c2a91": "Kapat",
-        "7b4d9e1f2a": "Artifact paylaşımını, Orca Relay'i ve beceri paylaşımını geri yüklemek için {{value0}} olarak yeniden oturum açın.",
-        "5a1c8d3e6f": "Artifact paylaşımını, Orca Relay'i ve beceri paylaşımını geri yüklemek için yeniden oturum açın.",
-        "1f6b2c9d4e": "Geri kazandıklarınız",
-        "8d2e4f7a1b": "Artifact paylaşımı",
-        "2c9a5b6e8d": "HTML ve Markdown dosyalarını yayınlayın ve tüm paylaşılan bağlantıları Orca'dan yönetin.",
-        "6e3f1a9c5b": "Orca Relay",
-        "4b7d2e8f1a": "Orca Mobile'ı mobil veri veya herhangi bir Wi-Fi üzerinden bu masaüstüne bağlayın.",
-        "9a4c6b2d7e": "Beceri paylaşımı",
-        "3d8e5f1b9c": "Becerileri listelenmemiş bir bağlantının arkasında paylaşın ve kullandığınız herhangi bir makineye kurun.",
-        "c5b3e8a17d": "Orca'da oturum aç"
-      }
+      "UnexpectedSignoutCard": {}
     },
     "i18n": {
       "hostedReview": {
@@ -21340,10 +21112,7 @@
           "slotLabel": "Düzenlenecek görünüm",
           "sourceBuiltIn": "Yerleşik",
           "sourceCommunity": "Terminal paleti",
-          "themes": "Tema",
-          "browsePlugins": "Eklentilere göz at",
-          "browseThemePlugins": "Tema eklentilerine göz at",
-          "moreThemes": "Daha fazla tema"
+          "themes": "Tema"
         },
         "changeAnyTime": "Bu seçimi istediğiniz zaman Ayarlar’dan değiştirebilirsiniz."
       },
@@ -22056,12 +21825,7 @@
         "stateUnverifiableCount": "Durum bilgisi alınamıyor: {{value0}}",
         "stateWaitingCount": "{{value0}} bekliyor",
         "stateWorkingCount": "{{value0}} çalışıyor",
-        "openAgent": "Aç: {{value0}}",
-        "needsAttention_one": "{{count}} ilgilenmenizi bekliyor",
-        "needsAttention_other": "{{count}} ilgilenmenizi bekliyor",
-        "workerBadge": "Çalışan",
-        "subagentBadge": "Alt ajan",
-        "nameInMessage": "Mesaja ekle: {{name}}"
+        "openAgent": "Aç: {{value0}}"
       },
       "jumpToLatest": "En son öğeye git",
       "newRowsAnnouncement": "Siz yokken yeni mesajlar geldi",
@@ -23193,18 +22957,12 @@
         "clearFailedWorkers": "Başarısız çalışanları temizle",
         "mixedCount": "{{workers}} · {{commands}}",
         "mixedCountSpoken": "{{workers}}, {{commands}}",
-        "elsewhereChip_one": "{{count}} başka sohbette",
-        "elsewhereChip_other": "{{count}} başka sohbette",
         "elsewhereSpoken_one": "Başka sohbetlerde {{count}} çalışan çalışıyor",
         "elsewhereSpoken_other": "Başka sohbetlerde {{count}} çalışan çalışıyor",
-        "elsewhereMoreSpoken_one": "Başka sohbetlerde {{count}} tane daha çalışıyor",
-        "elsewhereMoreSpoken_other": "Başka sohbetlerde {{count}} tane daha çalışıyor",
         "elsewhereRow_one": "{{chat}}, {{count}} çalışan çalışıyor, sohbeti açar",
         "elsewhereRowStatic_one": "{{chat}}, {{count}} çalışan çalışıyor",
         "elsewhereRow_other": "{{chat}}, {{count}} çalışan çalışıyor, sohbeti açar",
         "elsewhereRowStatic_other": "{{chat}}, {{count}} çalışan çalışıyor",
-        "moreChats_one": "+{{count}} sohbet daha",
-        "moreChats_other": "+{{count}} sohbet daha",
         "otherChats": "Diğer sohbetler",
         "untitledChat": "Adsız sohbet"
       },
@@ -24399,11 +24157,7 @@
         "retry": "Tekrar dene"
       },
       "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} üzerindeki botların Slack, GitHub, Linear ve webhook bağlantılarında kullanılan Orca hesabı.",
-          "unread": "{{host}} üzerindeki Orca hesabı okunamadı. {{host}} üzerindeki Orca’yı güncelleyin veya bağlantıyı yeniden kurun.",
-          "signInThere": "Oturum açmak için {{host}} üzerinde `orca auth login` komutunu çalıştırın."
-        }
+        "server": {}
       }
     },
     "agentChildRow": {
@@ -24684,41 +24438,10 @@
       "saveFailed": "Tarayıcı profili kaydedilemedi. Projenin bulunduğu bilgisayarda Kairo’yı güncellemeniz gerekebilir."
     },
     "orchestrationCrew": {
-      "mentionAll": "Herkesten bahset",
-      "mentionAgent": "{{name}} adlı kişiden bahset:",
-      "mentionInMessage": "Mesajda bahset",
-      "mentionRejected": "Terminal, ajan başvurusunu kabul etmedi. Yeniden deneyin.",
-      "title": "Orkestrasyon",
-      "sendingUnavailable": "Gönderilemiyor",
-      "workers_one": "{{count}} alt ajan",
-      "workers_other": "{{count}} alt ajan",
-      "managedBy": "Yöneten",
-      "managing": "Yönetiyor",
-      "talkingWith": "Görüştüğü kişi",
-      "collapse": "Orkestrasyon panelini daralt",
-      "show": "Orkestrasyonu göster: {{counts}}",
-      "summary": "Orkestrasyon: {{counts}}",
-      "needsYou_one": "{{count}} sizi bekliyor",
-      "needsYou_other": "{{count}} sizi bekliyor",
-      "waitingPrefix": "Sizi bekliyor · ",
-      "noTask": "Paylaşılan görev yok",
-      "open": "{{name}} öğesini aç",
-      "more": "{{name}} için diğer işlemler",
-      "openChat": "Sohbetini aç",
-      "copiedAddress": "{{name}} için adres kopyalandı",
-      "copyAddress": "Adresi kopyala",
-      "showDetails": "{{name}} için görevi ve yanıtı göster",
-      "task": "Görev",
       "openFailed": "{{name}}: {{detail}}",
       "terminalExited": "Bu terminal oturumu sona erdi.",
       "openOnHost": "Bu ajanı {{host}} üzerinde açın.",
-      "cannotLocate": "Bu bilgisayar ajanı bulamıyor. Yeniden deneyin.",
-      "reply": "Yanıtla",
-      "noReply": "Henüz yanıt yok",
-      "taskFailed": "Başarısız",
-      "youPreview": "Siz: {{preview}}",
-      "composerUnavailable": "Mesaj kutusuna şu anda bahsetme eklenemiyor",
-      "mentionTip": "{{name}} adlı kişiden bahset"
+      "cannotLocate": "Bu bilgisayar ajanı bulamıyor. Yeniden deneyin."
     },
     "bots": {
       "toolSignIn": {
@@ -26650,11 +26373,7 @@
       "title": "Görüntüleme dili",
       "settingsError": "Ayarlarınız yüklenemedi.",
       "loadingSettings": "Ayarlar yükleniyor…",
-      "loading": "Dil yükleniyor…",
-      "back": "Diller",
-      "requestPrompt": "Orca'nın hangi dili desteklemesini istersiniz?",
-      "requestError": "İsteğiniz kaydedilemedi. Tekrar deneyin.",
-      "requestAction": "Dil iste"
+      "loading": "Dil yükleniyor…"
     }
   },
   "resourceManager": {
@@ -26675,35 +26394,23 @@
       "pid": "PID",
       "idCopied": "Kairo oturum kimliği kopyalandı",
       "copyFailed": "Kairo oturum kimliği kopyalanamadı",
-      "detailsNamed": "{{terminal}} ayrıntıları",
       "goToTerminal": "Terminale git",
       "copyId": "Kairo oturum kimliğini kopyala",
       "refreshBeforeEnd": "PTY'ler yenilenene kadar sonlandırma yapılamaz.",
       "endUnsupported": "Bu terminal sonlandırılamaz. Çalıştığı makine gerekli güvenlik kontrollerini desteklemiyor. Sekmesinden veya çalıştığı makinede kapatın.",
       "checkingTabs": "Sekmeler kontrol ediliyor…",
-      "lastProcess": "Son görülen süreç: {{process}}",
       "ending": "Sonlandırılıyor…",
       "unassigned": "Atanmamış",
-      "thisComputer": "Bu bilgisayar",
-      "localOwnedCount_one": "Bu bilgisayarda {{count}} Kairo PTY'si",
-      "localOwnedCount_other": "Bu bilgisayarda {{count}} Kairo PTY'si",
-      "withoutTab": "{{count}} tanesinin sekmesi yok",
       "observedTime": "Son gözlem: {{time}}",
-      "failed": "Doğrulanamıyor: yerel terminaller yenilenemedi. Son gözlemlenen terminaller gösteriliyor.",
       "retry": "Yeniden dene",
       "loading": "Terminaller yükleniyor…",
-      "noLocalOrcaPtys": "Yerel Kairo PTY'si yok",
       "openNamed": "{{terminal}} terminalini aç",
       "endNamed": "{{terminal}} terminalini sonlandır",
       "endShort": "Sonlandır",
       "endHint": "Bu terminali ve alt süreçlerini sonlandırın.",
       "claimed": "Bu terminal artık bir ajana ait. Tekrar denemeden önce yenileyin.",
       "attached": "Bu terminale artık bir istemci bağlı. Tekrar denemeden önce yenileyin.",
-      "unverifiableEnd": "Doğrulanamıyor: terminalin çalıştığı makinede sonuç doğrulanamadı. Terminal hâlâ çalışıyor olabilir.",
-      "selectAll": "Tüm terminalleri seç",
-      "selectAllShort": "Tümünü seç",
-      "endSelected": "Seçilenleri sonlandır ({{count}})",
-      "selectNamed": "{{terminal}} terminalini seç"
+      "unverifiableEnd": "Doğrulanamıyor: terminalin çalıştığı makinede sonuç doğrulanamadı. Terminal hâlâ çalışıyor olabilir."
     },
     "resources": "Kaynaklar",
     "ptys": "PTY'ler",
@@ -29064,7 +28771,6 @@
       "moreMatches_one": "{{count}} eşleşme daha var. Sonuçları daraltmak için adın daha fazla harfini yazın.",
       "moreMatches_other": "{{count}} eşleşme daha var. Sonuçları daraltmak için adın daha fazla harfini yazın.",
       "searchFailed": "Bu botun sohbetlerinde arama yapılamadı.",
-      "showEightMoreWorkers": "8 alt ajan daha göster",
       "showMoreWorkers_one": "{{count}} çalışan daha göster",
       "showMoreWorkers_other": "{{count}} çalışan daha göster",
       "runningCount": "{{count}} çalışıyor",
@@ -30359,8 +30065,7 @@
         "update": "Slack’te güncelle",
         "installedBy": "Kuran: {{installer}}",
         "removeFromTitle": "{{name}}, {{place}} konumundan kaldırılsın mı?",
-        "updatePermissions": "Slack izinlerini güncelle…",
-        "signIn": "Oturum aç"
+        "updatePermissions": "Slack izinlerini güncelle…"
       },
       "token": {
         "open": "Yapılandırma belirteci al",
@@ -31487,13 +31192,7 @@
     "suggestionTitle": "Kairo: <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Yükle",
-    "suggestionUse": "Kullan",
-    "requestRecorded": "Dil isteği kaydedildi.",
-    "request": "Dil isteğinde bulun",
-    "requestPlaceholder": "Ör. Polski, Tiếng Việt",
-    "requestDescription": "Hangi dili eklememizi istediğinizi belirtin. Dileyen herkes topluluk çevirisi de yayımlayabilir.",
-    "browseOnline": "Gözat",
-    "browseOnlineLabel": "orca.dev üzerinde topluluk çevirilerine göz atın (tarayıcınızda açılır)"
+    "suggestionUse": "Kullan"
   },
   "backgroundWorkerPaused": {
     "title": "Bazı arka plan işleri art arda çöktüğü için duraklatıldı",
@@ -31530,9 +31229,7 @@
     "customize": "Özelleştir",
     "pageRegion": "Sayfa",
     "activity": "Etkinlik",
-    "activityNew": "Yeni etkinlik",
-    "account": "Hesap",
-    "signIn": "Oturum aç"
+    "activityNew": "Yeni etkinlik"
   },
   "chats": {
     "delete": {

@@ -118,8 +118,7 @@
         "administratorRestartSummary": "本地终端和代理将会关闭。Windows 会请求你批准",
         "orcaCouldNotRestart": "Kairo 无法重新启动",
         "manualAdministratorSteps": "手动步骤",
-        "restartOrca": "重新启动",
-        "administratorDocumentation": "阅读指南"
+        "restartOrca": "重新启动"
       },
       "limit": {
         "label": "运行中终端的最大数量",
@@ -518,7 +517,6 @@
       "defaultOpensAsChat": "聊天",
       "defaultOpensAsCli": "CLI",
       "save": "保存",
-      "clearDefault": "清除默认代理",
       "customArgsBadge": "自定义",
       "rowPermissions": "权限",
       "permissionsDescription": "代理在不询问你的情况下可以做多少事，使用自定义启动参数的代理会保留其参数",
@@ -591,7 +589,6 @@
       "choiceChipRemove": "移除 {{flag}}",
       "choiceChipTooltip": "由 {{choice}} 添加，移除后使用默认值",
       "agentActions": "{{agent}} 操作",
-      "defaultAutoBadge": "默认 · 自动",
       "newAgentsTitle": "新智能体",
       "defaultSurfaceServerDescription": "{{host}} 自行启动的智能体（例如通过其 CLI 或编排工作者启动）所用的默认设置。你从这台电脑打开的智能体遵循“这台电脑”的选择",
       "hideAgentDetails": "隐藏 {{agent}} 详情",
@@ -1376,7 +1373,6 @@
     "automaticUpdates": {
       "title": "自动更新",
       "description": "在支持此功能的桌面安装中，Kairo 会在定期检查时下载符合条件的更新，并自动重启以完成安装",
-      "info": "关于自动更新",
       "saveFailed": "无法保存自动更新设置"
     },
     "mobile": {
@@ -1540,19 +1536,10 @@
       }
     },
     "cloudConsole": {
-      "manageInBrowser": "在浏览器中管理",
-      "openFailed": "无法打开浏览器，请重试",
-      "teamAdmin": {
-        "title": "团队与管理员",
-        "description": "在浏览器中管理你的团队"
-      },
-      "signInFailed": "无法登录控制台",
-      "signInFailedDetail": "浏览器仍然打开了控制台，请在其中登录后继续"
+      "teamAdmin": {}
     },
     "about": {
-      "star": {
-        "starred": "已加星标"
-      },
+      "star": {},
       "servers": {
         "readyCount": "{{value0}} 个就绪",
         "updateAll": "全部更新",
@@ -2746,18 +2733,7 @@
       },
       "feedback": {
         "image": {
-          "attachments": {
-            "fallbackName": "图片附件",
-            "unsupportedType": "{{fileName}} 不是受支持的图片类型",
-            "empty": "{{fileName}} 为空",
-            "tooLarge": "{{fileName}} 大于 {{maxSize}}",
-            "tooMany": "最多可附加 {{maxCount}} 张图片",
-            "dimensionsTooLarge": "{{fileName}} 的尺寸过大，无法安全预览",
-            "invalidImage": "{{fileName}} 不是有效的受支持图片",
-            "additionalErrors": "还有 {{count}} 张图片无法附加",
-            "totalTooLarge": "{{fileName}} 将使附件总大小超过 {{maxSize}}",
-            "compressed": "已将 {{fileName}} 从 {{originalSize}} 压缩到 {{size}}，以符合附件大小限制"
-          }
+          "attachments": {}
         }
       }
     },
@@ -2948,8 +2924,7 @@
         "fc5cc29955": "退出",
         "958d2cc31b": "你使用的功能的匿名计数有助于我们确定要构建的内容的优先级，没有文件内容、提示、终端输出或任何可以识别你身份的内容，随时在“设置”->“隐私和遥测”中进行更改",
         "9784b4d7bc": "帮助我们决定下一步要构建什么",
-        "fcbee32f08": "遥测通知",
-        "d1deebb050": "隐私政策"
+        "fcbee32f08": "遥测通知"
       },
       "GitHubItemDialog": {
         "3cd5ae5b7b": "没有更改任何文件",
@@ -3257,11 +3232,7 @@
         "moveDownWorkspace": "下移工作区",
         "installGit": "安装 Git",
         "installGitHubCli": "安装 GitHub CLI",
-        "learnMore": "了解更多",
-        "c1cf168479": "隐藏",
-        "0d0ace8861": "在 GitHub 上 Star",
-        "ec43b38ba7": "感谢你的 Star",
-        "157bb5ecbb": "打开 GitHub"
+        "learnMore": "了解更多"
       },
       "LinearIssueMarkdownDescriptionEditor": {
         "d9c47069ef": "Markdown",
@@ -3979,7 +3950,6 @@
         "f58b5c57a6": "新的：",
         "ec8fe71cfc": "更新",
         "44324ef542": "发行说明",
-        "fdd4a364fa": "会话不会被中断",
         "05ad78a6d1": "Kairo v{{value0}} 已准备就绪",
         "318d3b4bc7": "关闭更新",
         "9abc59f814": "可用更新",
@@ -5138,15 +5108,12 @@
             "searchProvider": "使用 {{value0}} 搜索"
           },
           "TabBarQuickCommandsButton": {
-            "a2c7a33831": "命令",
             "20bbd75896": "无命令",
             "b82e237a4b": "更快捷的命令",
             "85482c57bc": "运行快捷命令",
             "b775303755": "运行快捷命令：{{value0}}",
             "196593b6a9": "删除 {{value0}}",
             "15529ede69": "编辑 {{value0}}",
-            "1d411fb6a5": "为此仓库保存快捷命令",
-            "8f1e971966": "添加快捷命令",
             "3220e2da27": "该快捷命令将从你保存的列表中删除",
             "37e1bb90ce": "运行：{{value0}}",
             "77ac113df0": "开始 {{value0}}: {{value1}}",
@@ -5219,10 +5186,7 @@
           "TerminalTabLeadingIcon": {
             "7ab2964bea": "未读的代理完成"
           },
-          "TabBarQuickCommandAddActions": {
-            "45a2f36d51": "命令",
-            "b856c833ae": "{{value0}} 上的命令"
-          },
+          "TabBarQuickCommandAddActions": {},
           "TabBarQuickCommandHostLoadStatus": {
             "82e294f3ca": "主机不可用",
             "7c129b08ff": "正在加载主机…"
@@ -5812,9 +5776,6 @@
             "showUsed": "显示已用用量"
           },
           "AntigravityUsageNoticeRow": {
-            "notShownCompact": "不显示",
-            "notShown": "按 Google 的指引不显示",
-            "why": "为遵循 Google 的指引，Kairo 不会读取 Antigravity 的实时配额。用完时仍会显示通知。",
             "aboutAria": "关于 Antigravity 用量",
             "whyOptIn": "用量检查默认关闭。关闭时，Antigravity 在 Orca 中仍可正常使用。"
           }
@@ -6092,37 +6053,11 @@
           "tooOldTitle": "{{value0}} 暂时无法报告用量",
           "tooOldBody": "它运行的是旧版 Kairo。请在 {{value0}} 上更新 Kairo，以便在此处查看其 Token 用量"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "分享到 X",
-          "b295c1c75d": "复制图像",
-          "bd82c76a70": "已复制",
-          "bce08eccb9": "分享使用情况",
-          "cecefa7c32": "分享"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "会话·",
-          "66c83284cf": "每日 Token",
-          "b760c0b622": "顶级模型",
-          "2d9eb39264": "Token 总数",
-          "beb6f24f37": "预计成本",
-          "da62578d9d": "用法",
-          "0eb31e79ee": "Orca IDE",
-          "960324e9b8": "事件",
-          "6adac63cfe": "轮次"
-        },
+        "ShareUsageButton": {},
+        "ShareUsageCard": {},
         "share": {
           "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
-              "d864fc5f98": "输出",
-              "5d66fdd7c2": "输入",
-              "7080aeaebb": "推理",
-              "4ee864629a": "缓存输入",
-              "33d38e2177": "输出",
-              "c2d7b23d57": "输入",
-              "9d166247ee": "缓存写入",
-              "cc28cb965e": "缓存读取"
-            }
+            "utils": {}
           }
         }
       },
@@ -6997,12 +6932,7 @@
           "4e8f5710d3": "无法重新启动 Kairo",
           "5161eef55d": "正在重启 Kairo…",
           "f8a2c91d4e": "里程碑",
-          "b7e4d2a19c": "入门引导",
-          "eb9884e55b": "Discord",
-          "5f83d86d92": "变更日志",
-          "cdc87f897e": "文档",
-          "4cf5b868d7": "发送反馈",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "入门引导"
         },
         "SidebarToolbar": {
           "87d0064026": "工作区板已移到底部栏",
@@ -7584,12 +7514,8 @@
             "ref": {
               "suggestion": {
                 "toast": {
-                  "670864ab52": "使本地 {{value0}} 保持最新",
                   "84c62e4d7f": "无法开启 {{value0}}",
                   "442552c656": "打开设置并重试",
-                  "34a03a6565": "保持 {{value0}} 最新",
-                  "4a18052018": "本地 {{value0}} 落后于 {{value1}}",
-                  "staleLocalBranch_other": "新工作树已是最新状态，但本地分支 {{branch}} 落后 {{count}} 个提交，因此 AI 差异比较可能会基于过时的历史记录。让 Kairo 自动更新此分支。你可以随时在<settings>设置 › {{setting}}</settings>中更改此设置",
                   "dismiss": "关闭",
                   "confirmedTitle": "自动同步已开启",
                   "confirmedBody": "创建工作区时，Orca 会更新 {{branch}}。<settings>设置</settings>",
@@ -7891,11 +7817,6 @@
         "RepoScanUnavailableIndicator": {
           "title": "{{value0}} 的工作树扫描失败",
           "retry": "重试扫描",
-          "retained": "在扫描成功前，将保留现有工作树，点击重试",
-          "xcodeLicense": "必须先接受 Apple 开发者工具许可协议，Git 才能运行",
-          "developerTools": "Apple 命令行开发者工具缺失或不可用",
-          "architectureMismatch": "某个 Git 相关可执行文件的 CPU 架构与此执行主机不兼容，因此无法运行，请安装适用于该主机架构的 Git 和相关工具",
-          "copyDiagnostics": "复制诊断信息",
           "wslStoppedTitle": "WSL 发行版 {{value0}} 已停止",
           "wslUnverifiableTitle": "无法确认 WSL 发行版 {{value0}} 正在运行",
           "wslRetained": "正在显示 Kairo 已知的工作树。Kairo 检测到该发行版运行后会刷新",
@@ -8091,36 +8012,8 @@
           "showMore_other": "再显示 {{count}} 行"
         },
         "projectOrderSaveFailed": "无法保存完整的项目顺序",
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "取消",
-          "8de03e23c5": "仅提交你输入的反馈，或连接\"gh\"以包含 GitHub 身份",
-          "d20439c560": "检查 GitHub 身份...",
-          "5b120b9634": "匿名提交",
-          "c9e5ea0791": "GitHub：",
-          "d46ddd66fc": "我们可以改进什么？",
-          "3460258a54": "关注 X",
-          "26108d3699": "加入 Discord",
-          "d245c4ef6c": "GitHub 议题",
-          "9b33530b3d": "其他联系我们的方式",
-          "a828fa4aee": "分享什么是有效的、什么是有问题的，或者 Orca 接下来应该做什么",
-          "0eb643f07f": "发送反馈",
-          "60b721e857": "提交反馈失败，请再试一次",
-          "7a46c228b8": "感谢你的反馈",
-          "a2fd890d9e": "请在提交前输入反馈",
-          "f2e42e1307": "发送",
-          "69969ba364": "正在发送...",
-          "imageReadFailed": "无法读取附加的图片，请重新附加",
-          "attachWhileSending": "请等待当前反馈发送完成，再附加更多图片",
-          "imagesNotDelivered": "反馈已发送，但无法确认图片已送达",
-          "imagesNotIncluded": "反馈已发送，你的截图无法上传，未包含在内",
-          "imagesRejected": "反馈已发送，你的截图过大，无法上传，未包含在内"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "preparing": "正在准备附件…",
-          "attachImages": "添加图片",
-          "removeImage": "移除 {{fileName}}",
-          "screenshotsHint": "最多附加 {{count}} 张截图，总计 {{maxSize}}"
-        }
+        "SidebarFeedbackDialog": {},
+        "SidebarFeedbackImageAttachments": {}
       },
       "shared": {
         "useDaemonActions": {
@@ -8373,8 +8266,6 @@
           "0d9e293a02": "刷新",
           "c9b33eb5c0": "刷新中…",
           "13647f9f80": "重新读取 shell PATH 并重新检测已安装的代理",
-          "24e032fa34": "默认",
-          "5f986a9b92": "设置为默认值",
           "cfb3f35775": "参数",
           "6f99bf5dd0": "无默认参数",
           "8fbe1f37c1": "环境",
@@ -9264,8 +9155,7 @@
           "79a0f3c16c": "遥测被禁用",
           "e3970bbbf5": "由于设置了 CI 环境变量，遥测被禁用，取消设置并重新启动",
           "fe904ac984": "共享匿名使用数据",
-          "8bfdd23a88": "帮助我们弄清楚下一步要构建什么，Kairo 会发送匿名计数，记录你使用的功能以及出现故障的位置",
-          "77410e0566": "隐私政策"
+          "8bfdd23a88": "帮助我们弄清楚下一步要构建什么，Kairo 会发送匿名计数，记录你使用的功能以及出现故障的位置"
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "删除 {{value0}}",
@@ -9588,9 +9478,6 @@
           "repair": "Re-pair…",
           "serverAccessRevoked": "Access revoked",
           "pairedTwice": "与 {{value0}} 是同一台服务器，被配对了两次，请移除其中一个，以便编辑其项目",
-          "removeDefaultServerDescription": "此服务器是新项目的默认主机，移除前请在“新项目打开位置”中选择其他主机，现有会话不受影响",
-          "connectedNewProjectsHint": "已连接到 {{value0}}，若要默认在此创建新项目，请在“新项目打开位置”中选择它",
-          "removeDefaultServerBlocked": "此服务器是新项目的默认主机，移除前请在“新项目打开位置”中选择其他主机",
           "serverReplaced": "{{value0}} 不是此计算机配对的 Kairo 服务器：Kairo 正以其他 SSH 用户连接主机，或者其服务器已重新安装。请在此处打开 ⋯ 菜单并选择“遗忘…”，然后连接 SSH 主机以配对当前服务器",
           "6f303a89a3": "切换服务器",
           "4ae8a4a381": "删除服务器"
@@ -10617,8 +10504,6 @@
             "muse": "muse",
             "meta": "meta",
             "e8d2710689": "Muse 使用情况",
-            "468448bba4": "水彩",
-            "f586abfa35": "蓝色",
             "ba1f9d39a6": "Antigravity 用量",
             "antigravityUsageDescription": "在状态栏中显示 Antigravity 用量（默认关闭，可选）。",
             "antigravityKeyword": "antigravity",
@@ -11135,14 +11020,7 @@
             "markdownDefaultViewDesc": "Markdown 文件默认以此视图打开，也可在 Markdown 标签页中右键点击视图切换器进行更改",
             "markdownSourceKw": "源码",
             "markdownRichKw": "富文本",
-            "0f9304f821": "默认 Markdown 视图",
-            "bdfb6dc21b": "喜欢",
-            "e6b01c8e30": "反馈",
-            "b65665703a": "支持",
-            "06ea5a69a6": "GitHub",
-            "e4fb4516d0": "星星",
-            "e0b8c8bc25": "点赞 GitHub Star 支持该项目(通过 gh CLI)",
-            "36a72f0d9e": "在 GitHub 上 Star Orca"
+            "0f9304f821": "默认 Markdown 视图"
           }
         },
         "git": {
@@ -12355,9 +12233,7 @@
         "providerAccountScope": {
           "remoteServer": "远程服务器：{{value0}}",
           "remoteServerRateLimit": "{{value0}} API 额度从这台远程服务器上的 CLI 获取，要查看其他主机的额度，请在“设置”顶部的主机菜单中选择",
-          "localRateLimit": "{{value0}} API 额度从这台桌面客户端上的 CLI 获取，要查看服务器的额度，请在“设置”顶部的主机菜单中选择",
-          "remoteServerCredentialsNewProjects": "此提供商的凭据和账户检查由此远程服务器负责，若要使用其他主机，请更改 设置 > 远程 Kairo 服务器 > 新项目打开位置",
-          "localCredentialsNewProjects": "此提供商的凭据和账户检查由此桌面客户端负责，若要使用服务器，请更改 设置 > 远程 Kairo 服务器 > 新项目打开位置"
+          "localRateLimit": "{{value0}} API 额度从这台桌面客户端上的 CLI 获取，要查看服务器的额度，请在“设置”顶部的主机菜单中选择"
         },
         "settingOwnership": {
           "clientDefault": "客户端默认",
@@ -12740,15 +12616,12 @@
         },
         "GeneralRemoteServerUpdates": {
           "serverCount": "{{value0}} 台已配对服务器",
-          "availableCount": "{{value0}} 个可更新",
           "currentCount": "{{value0}} 个已是最新",
           "manualCount": "{{value0}} 台需手动更新",
           "offlineCount": "{{value0}} 台离线",
           "description": "从此客户端检查和更新已配对的 Kairo 服务器",
-          "updating": "正在更新服务器…",
           "serverCountOne": "1 台已配对服务器",
           "fdd271abf0": "远程 Kairo 服务器",
-          "e4e5937469": "检查更新",
           "newerCount": "{{value0}} 台服务器的版本比此应用更新"
         },
         "RemoteServerUpdateDialog": {
@@ -12787,8 +12660,7 @@
           "headlessServeHelp": "远程更新已关闭：此服务器运行 kairo serve 时没有更新监督程序，因此无法自行以新版本重启。请在服务器上更新 Kairo，然后重启其服务。",
           "systemPackageHelp": "远程更新已关闭：此服务器上的 Kairo 是通过系统软件包或其他安装程序安装的，必须由它来更新。请按安装时的方式更新，例如 .deb 或 .rpm 使用 apt 或 dnf。",
           "devBuildHelp": "远程更新已关闭：此服务器运行的是开发版本。请从其源码目录更新。",
-          "legacyHelp": "此服务器无法远程更新，请在服务器主机上更新 Kairo",
-          "managedOverSshHelp": "此桌面通过 SSH 更新此服务器。请在远程 Kairo 服务器中该服务器所在行使用“更新”"
+          "legacyHelp": "此服务器无法远程更新，请在服务器主机上更新 Kairo"
         },
         "BrowserLinkRoutingSetting": {
           "description": "在 Kairo 内置浏览器中打开 Kairo 各处的 http(s) 链接。登录页面和 {{shortcut}} 始终使用系统浏览器",
@@ -13213,32 +13085,18 @@
         },
         "ReleaseChannelSection": {
           "switchFailed": "无法切换到此版本",
-          "title": "更新渠道",
-          "description": "可更换更新渠道或切换到已发布的版本，包括旧版。未经验证的版本可能无法运行",
-          "devOnly": "仅供开发",
-          "adhocWarning": "Windows 版未签名。发布者可能停止维护，请留一个稳定版备用",
           "loadingBuilds": "正在加载版本…",
           "noBuilds": "未找到版本",
           "refresh": "刷新版本列表",
-          "cacheHint": "版本列表会缓存 5 分钟。刷新列表可查看是否有新版本",
-          "switchTo": "切换到此版本",
-          "alreadyRunning": "当前正在运行此版本",
           "willSwitch": "{{value0}} → {{value1}}",
           "webUnavailable": "只能在桌面应用中切换版本",
-          "devChannelUnsupportedAria": "{{value0}}（仅限 {{value1}}）",
-          "devChannelUnsupported": "“{{value0}}”渠道仅适用于 {{value1}}。Linux 仍可使用{{stable}}或 {{rc}}",
           "downloadInstaller": "下载安装程序",
           "manualInstallHint": "“{{value0}}”渠道的 Windows 版本未签名，应用内更新无法将其安装到已签名的版本上。请运行一次下载的安装程序，Windows 会提示发布者未知。此后可以在这里切换版本，包括切回{{stable}}",
           "stableLabel": "稳定版",
-          "stableDescription": "面向日常使用的稳定版本",
           "rcLabel": "RC",
-          "rcDescription": "稳定版发布前提供的候选版本",
           "hourlyLabel": "每小时版",
-          "hourlyDescription": "每小时从 main 分支打包一次",
           "adhocLabel": "分支版",
-          "adhocDescription": "从分支单独打包，可试用尚未合并的改动",
-          "devChannelPlatforms": "macOS 和 Windows",
-          "scheduledWarning": "发布前不要求通过测试。Windows 版未签名。请留一个稳定版备用"
+          "devChannelPlatforms": "macOS 和 Windows"
         },
         "TerminalTccAttributionNotice": {
           "body": "终端守护进程由已卸载的 Kairo 启动，macOS 无法正确归因权限，重启守护进程可修复(运行中会话会关闭)",
@@ -13618,7 +13476,6 @@
             "stopIncomplete": "未完成：Kairo 无法确认当前服务器已退出，因此未开始更新，请先查看主机上 ~/.kairo-remote 中服务器安装文件夹内的 orcad.log 再重试",
             "rollbackStopIncomplete": "未完成：Kairo 无法确认当前服务器已退出，因此未回滚，请先查看主机上 ~/.kairo-remote 中服务器安装文件夹内的 orcad.log 再重试",
             "failed": "Kairo 无法在服务器上完成此操作，请重试",
-            "defaultServer": "未执行：此服务器是新项目的默认主机，停止前请在“新项目打开位置”中选择其他主机",
             "wslMoveRunning": "未完成：有项目正在移到此服务器上。移动完成后，Kairo 会更新它",
             "recoveryRequired": "未完成：中断的更新或停止操作正占用此主机，如果 Kairo 提供“恢复”或“取消停止”，请使用后重试",
             "snapshotSpace": "未完成：此主机没有足够空间存放 Kairo 在更新前创建的副本，请释放主机空间后重试",
@@ -13877,18 +13734,13 @@
           "sshTunnelChip": "SSH 隧道",
           "sshDialogTitle": "通过 SSH 连接 {{name}}",
           "sshDialogDescription": "当无法直接访问服务器时使用，Kairo 会通过 SSH 主机打开隧道",
-          "defaultHostLabel": "新项目打开位置",
           "thisComputer": "此电脑",
-          "defaultHostHelp": "现有项目保持不变",
-          "defaultHostWebHelp": "此浏览器会在所选服务器上打开新项目",
           "updateAll": "全部更新",
-          "shareRowHint": "允许另一个 Kairo 连接到这里",
           "manageShare": "管理",
           "share": "共享",
           "serversCaption": "服务器",
           "updatesCount_other": "有 {{count}} 个可用更新",
           "addServer": "添加服务器",
-          "moreWaysToAdd": "添加服务器的更多方式",
           "pasteAccessLink": "粘贴访问链接",
           "checkForUpdates": "检查更新",
           "movePaused": "迁移已暂停",
@@ -13901,9 +13753,7 @@
           "loopbackTip": "127.0.0.1 地址只能通过 SSH 隧道使用",
           "lastSeen": "上次在线 {{when}}",
           "retry": "重试",
-          "pasteAccessLinkHelp": "与已在另一台机器上运行的 Kairo 配对",
           "cloudVm": "Cloud VM",
-          "cloudVmHelp": "根据环境配方为每个工作区创建",
           "addDescriptionShort": "粘贴另一台机器上“共享此电脑”生成的访问链接",
           "installHostPlaceholder": "选择未安装 Kairo 的 SSH 主机",
           "oneActiveLink": "1 个有效链接",
@@ -13913,11 +13763,9 @@
           "editName": "编辑",
           "close": "关闭",
           "neverConnected": "从未连接",
-          "noSavedServers": "没有已保存的服务器",
           "hideError": "隐藏错误",
           "showError": "显示错误",
           "installNamePlaceholder": "与 SSH 主机相同",
-          "defaultHostEmptyLine": "在添加服务器之前，新项目会在此电脑上打开",
           "setUpDone": "已在 {{name}} 上设置好 Kairo",
           "settingUpInBackground": "正在后台于 {{name}} 上设置 Kairo，准备好后会显示在列表中",
           "setUpOnSshHost": "在 SSH 主机上设置 Kairo",
@@ -14436,43 +14284,8 @@
           "confirm": "移除",
           "unknownHost": "未知主机"
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "点击 Orca Star 支持项目",
-          "964acc6bb4": "加星标"
-        },
-        "orcaAccount": {
-          "connected": "已连接",
-          "reconnectRequired": "会话已过期，请重新登录以使用云功能",
-          "unavailable": "此构建不支持 Orca 登录",
-          "signedOut": "登录以启用 Orca 云功能，包括产物和 Orca Relay",
-          "checking": "正在检查账户状态…",
-          "account": "Orca 账户",
-          "signOut": "退出登录",
-          "signInAgain": "重新登录",
-          "signIn": "登录 Orca",
-          "title": "Orca 账户",
-          "description": "即时分享工作，并随时通过 Orca Mobile 访问桌面",
-          "searchDescription": "登录或退出产物和 Orca Relay 使用的账户",
-          "managed": "你的团队管理着部分 Orca 设置",
-          "deviceReportNamedViewers": "{{teams}} 的所有者和管理员可以查看此设备的报告",
-          "deviceReportViewers": "团队所有者和管理员可以查看此设备的报告",
-          "reportingDetails": "设备报告详情",
-          "reportingDisclosure": "“设备”视图会显示你的 Orca 版本、发布渠道、设备名称、平台、更新状态、Orca 无法安装的必需插件，以及设备上次报告的时间",
-          "benefitsTitle": "账户已包含",
-          "artifactsTitle": "产物分享",
-          "artifactsDescription": "发布 HTML 和 Markdown 文件，然后在 Orca 中管理所有分享链接",
-          "relayTitle": "Orca Relay",
-          "relayDescription": "通过蜂窝网络或任意 Wi-Fi 将 Orca Mobile 连接到此桌面",
-          "skillsTitle": "技能分享",
-          "skillsDescription": "通过非公开链接分享单个技能或整套技能，并在你使用的任何设备上安装",
-          "keywordAccount": "账户",
-          "keywordLogin": "登录",
-          "keywordLogout": "退出登录",
-          "keywordSignIn": "登录",
-          "keywordSignOut": "退出登录",
-          "keywordRelay": "中继",
-          "keywordCloud": "云"
-        }
+        "GeneralSupportSection": {},
+        "orcaAccount": {}
       },
       "right": {
         "sidebar": {
@@ -17260,7 +17073,6 @@
           "resolveConflictGuidance": "重新打开前，请先在 Git 中解决冲突，或恢复其中一方的内容"
         },
         "EditorPanelHeader": {
-          "fb8331694e": "打开侧面预览",
           "4157f3cbf3": "打开 Markdown 预览",
           "269ce4842b": "复制相对路径",
           "7c08a1f990": "复制路径",
@@ -19640,8 +19452,7 @@
           "unconfiguredCopy": "此机器尚未配置 Orca 账户登录",
           "deleteManyDescription_other": "{{count}} 个产物将无法再通过其公开链接访问",
           "deleteNamedFailed": "无法删除“{{name}}”",
-          "deleteBatchStopped_other": "无法删除“{{name}}”，另有 {{count}} 个未删除",
-          "openAccountSettings": "打开账户设置"
+          "deleteBatchStopped_other": "无法删除“{{name}}”，另有 {{count}} 个未删除"
         },
         "ArtifactPublishButton": {
           "a4a49da6af": "分享为产物",
@@ -20137,58 +19948,20 @@
         "wslDistro": "WSL 发行版",
         "wslDistroHint": "这台电脑上的 Linux 发行版"
       },
-      "StarNagCard": {
-        "30c36231c1": "Orca 是开源项目，如果它今天帮到了你，GitHub 星标会帮助其他开发者找到它",
-        "b5e685e4d9": "关闭",
-        "5f6df21046": "喜欢 Orca 吗？",
-        "2d67b6c849": "在 GitHub 上点击 Star",
-        "af3c9bbb37": "正在Star…",
-        "d32015fec7": "正在打开...",
-        "157bb5ecbb": "打开 GitHub",
-        "8c967b4d15": "稍后"
-      },
+      "StarNagCard": {},
       "star": {
         "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "已Star，谢谢！",
-            "githubOpened": "已打开 GitHub",
-            "opening": "正在打开…",
-            "starring": "正在Star…",
-            "openGithub": "打开 GitHub",
-            "starOnGithub": "在 GitHub 上点击 Star",
-            "onboardingCompleted": "入门流程已完成！",
-            "body": "如果你目前喜欢 Orca，在 GitHub 上点击 Star 可以帮助其他开发者发现它",
-            "dismiss": "关闭",
-            "later": "稍后"
-          }
+          "StarNagToastHost": {}
         }
       },
       "orca": {
         "profiles": {
           "signout": {
-            "confirm": {
-              "title": "退出 Orca？",
-              "description": "重新登录前，产物和 Orca Relay 将不可用，本地项目和工作树不会受到影响",
-              "cancel": "取消",
-              "action": "退出登录"
-            }
+            "confirm": {}
           }
         }
       },
-      "UnexpectedSignoutCard": {
-        "9f2c1a4b7d": "你已退出登录",
-        "3e8f5c2a91": "关闭",
-        "7b4d9e1f2a": "以 {{value0}} 重新登录以恢复产物分享、Orca Relay 和技能分享",
-        "5a1c8d3e6f": "重新登录以恢复产物分享、Orca Relay 和技能分享",
-        "1f6b2c9d4e": "重新登录后可用",
-        "8d2e4f7a1b": "产物分享",
-        "2c9a5b6e8d": "发布 HTML 和 Markdown 文件，并在 Orca 中管理所有分享链接",
-        "6e3f1a9c5b": "Orca Relay",
-        "4b7d2e8f1a": "通过蜂窝网络或任意 Wi-Fi 将 Orca Mobile 连接到此桌面",
-        "9a4c6b2d7e": "技能分享",
-        "3d8e5f1b9c": "通过非公开链接分享技能，并在你使用的任何计算机上安装",
-        "c5b3e8a17d": "登录 Orca"
-      }
+      "UnexpectedSignoutCard": {}
     },
     "i18n": {
       "hostedReview": {
@@ -21082,11 +20855,7 @@
         "stateUnverifiableCount": "{{value0}} 状态不可用",
         "stateWaitingCount": "{{value0}} 等待",
         "stateWorkingCount": "{{value0}} 处理中",
-        "openAgent": "打开 {{value0}}",
-        "needsAttention_other": "{{count}} 个需要处理",
-        "workerBadge": "工作者",
-        "subagentBadge": "子智能体",
-        "nameInMessage": "将 {{name}} 添加到消息中"
+        "openAgent": "打开 {{value0}}"
       },
       "railLabel": "你的消息",
       "railImageMessage": "图片附件",
@@ -21741,12 +21510,9 @@
         "clearFailedWorkers": "清除失败的工作者",
         "mixedCount": "{{workers}} · {{commands}}",
         "mixedCountSpoken": "{{workers}}，{{commands}}",
-        "elsewhereChip_other": "其他聊天 {{count}} 个工作者",
         "elsewhereSpoken_other": "其他聊天中有 {{count}} 个工作者正在运行",
-        "elsewhereMoreSpoken_other": "其他聊天中还有 {{count}} 个正在运行",
         "elsewhereRow_other": "{{chat}}，{{count}} 个工作者正在运行，打开聊天",
         "elsewhereRowStatic_other": "{{chat}}，{{count}} 个工作者正在运行",
-        "moreChats_other": "还有 {{count}} 个聊天",
         "otherChats": "其他聊天",
         "untitledChat": "未命名聊天"
       },
@@ -22671,10 +22437,7 @@
           "slotLabel": "要编辑的外观",
           "sourceBuiltIn": "内置",
           "sourceCommunity": "终端调色板",
-          "themes": "主题",
-          "browsePlugins": "浏览插件",
-          "browseThemePlugins": "浏览主题插件",
-          "moreThemes": "更多主题"
+          "themes": "主题"
         },
         "changeAnyTime": "可随时在设置中更改"
       },
@@ -23364,11 +23127,7 @@
         "retry": "重试"
       },
       "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} 运行时所用的 Orca 账户，用于其 bots 的 Slack、GitHub、Linear 和 Webhook",
-          "unread": "无法读取 {{host}} 的 Orca 账户。请更新或重新连接 {{host}}",
-          "signInThere": "在 {{host}} 上运行 `orca auth login` 以登录"
-        }
+        "server": {}
       }
     },
     "agentChildRow": {
@@ -23637,39 +23396,10 @@
       }
     },
     "orchestrationCrew": {
-      "mentionAll": "全部提及",
-      "mentionAgent": "提及 {{name}}：",
-      "mentionInMessage": "在消息中提及",
-      "mentionRejected": "终端未接受该智能体引用，请重试",
-      "title": "编排",
-      "sendingUnavailable": "无法发送",
-      "workers_other": "{{count}} 个工作者",
-      "managedBy": "管理者",
-      "managing": "管理对象",
-      "talkingWith": "交流对象",
-      "collapse": "收起编排面板",
-      "show": "显示编排：{{counts}}",
-      "summary": "编排：{{counts}}",
-      "needsYou_other": "{{count}} 个需要你",
-      "waitingPrefix": "等待你回复 · ",
-      "noTask": "无共享任务",
-      "open": "打开 {{name}}",
-      "more": "{{name}} 的更多操作",
-      "openChat": "打开其聊天",
-      "copiedAddress": "已复制 {{name}} 的地址",
-      "copyAddress": "复制地址",
-      "showDetails": "显示 {{name}} 的任务和回复",
-      "task": "任务",
       "openFailed": "{{name}}：{{detail}}",
       "terminalExited": "此终端已退出",
       "openOnHost": "请在 {{host}} 上打开此智能体",
-      "cannotLocate": "此主机找不到此智能体，请重试",
-      "reply": "回复",
-      "noReply": "暂无回复",
-      "taskFailed": "失败",
-      "youPreview": "你：{{preview}}",
-      "composerUnavailable": "消息框暂时无法添加提及",
-      "mentionTip": "提及 {{name}}"
+      "cannotLocate": "此主机找不到此智能体，请重试"
     },
     "link": {
       "routing": {
@@ -26250,11 +25980,7 @@
       "title": "显示语言",
       "settingsError": "无法加载你的设置",
       "loadingSettings": "正在加载设置…",
-      "loading": "正在加载语言…",
-      "back": "语言",
-      "requestPrompt": "你希望 Orca 支持哪种语言？",
-      "requestError": "无法记录你的请求。请重试",
-      "requestAction": "请求语言支持"
+      "loading": "正在加载语言…"
     }
   },
   "resourceManager": {
@@ -26275,35 +26001,23 @@
       "pid": "PID",
       "idCopied": "已复制 Kairo 会话 ID",
       "copyFailed": "无法复制 Kairo 会话 ID",
-      "detailsNamed": "{{terminal}} 的详情",
       "goToTerminal": "转到终端",
       "copyId": "复制 Kairo 会话 ID",
       "refreshBeforeEnd": "刷新 PTY 前无法结束",
       "endUnsupported": "无法结束此终端。其主机不支持所需的安全检查。请从其标签页或所在主机关闭它",
       "checkingTabs": "正在检查标签页…",
-      "lastProcess": "最后看到的进程：{{process}}",
       "ending": "正在结束…",
       "unassigned": "未分配",
-      "thisComputer": "此计算机",
-      "localOwnedCount_one": "此计算机上的 {{count}} 个 Kairo PTY",
-      "localOwnedCount_other": "此计算机上的 {{count}} 个 Kairo PTY",
-      "withoutTab": "{{count}} 个没有标签页",
       "observedTime": "上次观察于 {{time}}",
-      "failed": "无法验证：无法刷新本地终端。正在显示上次观察到的终端",
       "retry": "重试",
       "loading": "正在加载终端…",
-      "noLocalOrcaPtys": "没有本地 Kairo PTY",
       "openNamed": "打开 {{terminal}}",
       "endNamed": "结束 {{terminal}}",
       "endShort": "结束",
       "endHint": "结束此终端及其子进程",
       "claimed": "智能体现在拥有此终端。请刷新后重试",
       "attached": "客户端现在已连接到此终端。请刷新后重试",
-      "unverifiableEnd": "无法验证：主机无法确认结果。终端可能仍在运行",
-      "selectAll": "全选终端",
-      "selectAllShort": "全选",
-      "endSelected": "结束所选（{{count}}）",
-      "selectNamed": "选择 {{terminal}}"
+      "unverifiableEnd": "无法验证：主机无法确认结果。终端可能仍在运行"
     },
     "resources": "资源",
     "ptys": "PTY",
@@ -28746,7 +28460,6 @@
       "moreMatches_other": "还有 {{count}} 个匹配项。输入更完整的名称以缩小范围",
       "searchFailed": "无法搜索此 bot 的聊天",
       "searchRetry": "重试",
-      "showEightMoreWorkers": "再显示 8 个工作者",
       "showMoreWorkers_one": "再显示 {{count}} 个工作者",
       "showMoreWorkers_other": "再显示 {{count}} 个工作者",
       "runningCount": "{{count}} 个运行中",
@@ -30712,8 +30425,7 @@
         "update": "在 Slack 中更新",
         "installedBy": "由 {{installer}} 安装",
         "removeFromTitle": "要将 {{name}} 从 {{place}} 中移除吗？",
-        "updatePermissions": "更新 Slack 权限…",
-        "signIn": "登录"
+        "updatePermissions": "更新 Slack 权限…"
       },
       "token": {
         "open": "获取配置令牌",
@@ -31199,13 +30911,7 @@
     "suggestionTitle": "<lang>{{language}}</lang> 版 Kairo",
     "systemResolved": "{{system}}（{{language}}）",
     "suggestionInstall": "安装",
-    "suggestionUse": "使用",
-    "requestRecorded": "已记录语言请求",
-    "request": "请求添加语言",
-    "requestPlaceholder": "例如 Polski、Tiếng Việt",
-    "requestDescription": "告诉我们需要添加哪种语言，任何人也都可以发布社区翻译",
-    "browseOnline": "浏览",
-    "browseOnlineLabel": "在 orca.dev 上浏览社区翻译（在浏览器中打开）"
+    "suggestionUse": "使用"
   },
   "agentCliUpdate": {
     "updating": "正在更新…",
@@ -31300,9 +31006,7 @@
     "customize": "自定义",
     "pageRegion": "页面",
     "activity": "活动",
-    "activityNew": "新活动",
-    "account": "账户",
-    "signIn": "登录"
+    "activityNew": "新活动"
   },
   "chats": {
     "delete": {
