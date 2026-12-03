@@ -1,21 +1,21 @@
 #!/usr/bin/env node
-// Post-publish proof that the committed key accepts the signatures this release shipped.
-// Bundles the same verifier the app installs through, so drift in the gate fails the release.
-import { createHash } from 'node:crypto'
+// Post-build proof that the committed key accepts the signatures this release shipped, plus the
+// manifests, hashes and SHA256SUMS that identify the exact asset bytes. Bundles the same verifier
+// the app installs through. Runs in the serialized publish job immediately before publication.
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
-import { parse } from 'yaml'
+import { verifyReleaseAssets } from './publication/release-asset-identity.mjs'
 
 const REPOSITORY = process.env.GITHUB_REPOSITORY || 'Studio-Saelix/kairo'
 // Any version below the manifest proves the strictly-newer gate without rebuilding the app.
 const RUNNING_VERSION = '0.0.0'
 
 function fail(message) {
-  console.error(`[verify-release] ${message}`)
-  process.exit(1)
+  throw new Error(message)
 }
 
 export function platformForArtifact(filename) {
@@ -48,16 +48,16 @@ async function readManifest(directory, platform) {
   } catch {
     fail(`missing release manifest ${name}`)
   }
+  const { parse } = await import('yaml')
   return parse(text)
 }
 
-async function main() {
-  const directory = process.argv[2]
-  const tag = process.argv[3]
-  if (!directory || !tag) {
-    fail('usage: verify-linux-artifacts.mjs <artifact-dir> <tag>')
-  }
-
+export async function verifyLinuxSignatures({
+  directory,
+  tag,
+  repository = REPOSITORY,
+  log = console.log
+}) {
   const files = await readdir(directory)
   const artifacts = files.filter((name) => /\.(AppImage|deb)$/.test(name))
   if (artifacts.length === 0) {
@@ -65,7 +65,7 @@ async function main() {
   }
 
   const verifier = await loadVerifier()
-  const feedUrl = `https://github.com/${REPOSITORY}/releases/download/${tag}`
+  const feedUrl = `https://github.com/${repository}/releases/download/${tag}`
   try {
     for (const filename of artifacts.sort()) {
       const platform = platformForArtifact(filename)
@@ -76,18 +76,6 @@ async function main() {
       }
 
       const artifactPath = path.join(directory, filename)
-      const entry = Array.isArray(manifest?.files)
-        ? manifest.files.find((file) => path.posix.basename(String(file?.url ?? '')) === filename)
-        : undefined
-      if (entry?.sha512) {
-        const actual = createHash('sha512')
-          .update(await readFile(artifactPath))
-          .digest('base64')
-        if (actual !== entry.sha512) {
-          fail(`${filename}: manifest sha512 does not match the published bytes`)
-        }
-      }
-
       let signatureText
       try {
         signatureText = await readFile(`${artifactPath}.sig`, 'utf8')
@@ -107,13 +95,26 @@ async function main() {
       if (!verdict.ok) {
         fail(`${filename}: ${verdict.reason}${verdict.detail ? ` (${verdict.detail})` : ''}`)
       }
-      console.log(
-        `[verify-release] ${filename} version=${version} platform=${platform} kid=${verdict.kid}`
-      )
+      log(`[verify-release] ${filename} version=${version} platform=${platform} kid=${verdict.kid}`)
     }
   } finally {
     await rm(verifier.outDir, { recursive: true, force: true })
   }
 }
 
-await main()
+async function main() {
+  const directory = process.argv[2]
+  const tag = process.argv[3]
+  if (!directory || !tag) {
+    fail('usage: verify-linux-artifacts.mjs <artifact-dir> <tag>')
+  }
+  await verifyReleaseAssets({ directory, tag })
+  await verifyLinuxSignatures({ directory, tag })
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error(`[verify-release] ${error instanceof Error ? error.message : String(error)}`)
+    process.exit(1)
+  })
+}

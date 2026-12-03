@@ -7,6 +7,7 @@ on:
       - opened
       - synchronize
       - reopened
+      - edited
       - ready_for_review
       - converted_to_draft
 
@@ -74,6 +75,7 @@ jobs:
             /config/scripts/workflow/source-routing/pr-package-test-paths.mjs
             /config/scripts/workflow/source-routing/pr-e2e-source-routing.mjs
             /config/scripts/workflow/pr-admission/pr-ready-check-reuse.mjs
+            /config/scripts/release/pr-title/
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
@@ -99,6 +101,12 @@ jobs:
 
       - name: Check PR job time limits
         run: bun .github/scripts/check-pull-request-job-timeouts.mjs
+
+      # Title changes are new events; the required aggregate must re-evaluate them.
+      - name: Check conventional pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node config/scripts/release/pr-title/check-pr-title.mjs
 
       # Readiness changes eligibility for advisory tests, not the already-tested source.
       - name: Find identical successful required checks

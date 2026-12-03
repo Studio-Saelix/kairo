@@ -1,0 +1,139 @@
+name: Release please
+
+# The only human step is merging the release pull request. This workflow keeps that pull request
+# current, then turns a merged release pull request into the annotated Kairo tag that Release Linux
+# builds from. It never creates a lightweight release-please tag and never publishes a release.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Update release pull request
+    if: github.repository == 'Studio-Saelix/kairo'
+    environment: release-automation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      # Fail before any checkout, tag, push or pull request when the owner has not configured the
+      # org-owned release app yet. The message is the setup instruction.
+      - name: Check release app secrets
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [ -n "$APP_ID" ] || missing+=(APP_ID)
+          [ -n "$APP_PRIVATE_KEY" ] || missing+=(APP_PRIVATE_KEY)
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error title=Release automation is not configured::The release-automation environment is missing ${missing[*]}. Add APP_ID (the sencho-quartermaster App client ID) and APP_PRIVATE_KEY (its private key), then rerun this workflow."
+            exit 1
+          fi
+
+      - name: Checkout the event commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - uses: ./.github/actions/setup-pnpm
+
+      # Separate locked install so the application dependency tree is not involved in a release.
+      - name: Install locked release-please runner
+        run: pnpm --dir config/release-please install --frozen-lockfile --ignore-scripts
+
+      # Proves, against the installed release-please, that a sync merge is one line and the
+      # upstream commits it brings in are filtered out before this job may write anything.
+      - name: Prove the upstream-sync filter
+        run: node config/release-please/self-test.mjs
+
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: read
+
+      - name: Fetch tags
+        run: git fetch --tags --force
+
+      # release-please's own tag is lightweight and lacks the "Kairo release" annotation the guard
+      # and compatibility selector require. Tag the merged release pull request ourselves.
+      - name: Tag the merged release pull request
+        id: tag
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          output="$(node config/scripts/release/versioning/create-release-tag.mjs \
+            --repo "$GITHUB_REPOSITORY" \
+            --target-branch main \
+            --app-author "${{ steps.app-token.outputs.app-slug }}[bot]" \
+            --manifest-file config/release-please/.release-please-manifest.json \
+            --changelog-path docs/releases/CHANGELOG.md)"
+          printf '%s\n' "$output"
+          created="$(printf '%s\n' "$output" | sed -n 's/^created=//p')"
+          tag="$(printf '%s\n' "$output" | sed -n 's/^tag=//p')"
+          commit="$(printf '%s\n' "$output" | sed -n 's/^commit=//p')"
+          echo "created=$created" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          if [ "$created" = "true" ]; then
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${tag}"
+          fi
+          if ! git rev-parse --verify "refs/tags/${tag}" >/dev/null 2>&1; then
+            echo "::error::release tag ${tag} does not exist; merge the release pull request or rerun this workflow from main"
+            exit 1
+          fi
+          resolved="$(git rev-parse "refs/tags/${tag}^{commit}")"
+          if [ "$resolved" != "$commit" ]; then
+            echo "::error::release tag ${tag} resolves to ${resolved}, not the merged release pull request ${commit}"
+            exit 1
+          fi
+          # Tag push events are immediate, but release-please reads tags through the API. Wait, even
+          # on a rerun, so the next step sees the release instead of opening a duplicate PR.
+          for attempt in $(seq 1 15); do
+            if gh api "repos/${GITHUB_REPOSITORY}/tags?per_page=100" --paginate --jq '.[].name' | grep -Fxq "$tag"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::tag ${tag} is not visible through the GitHub API after 30 seconds"
+          exit 1
+
+      - name: Update release pull request
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          node config/release-please/run.mjs \
+            --token "$GH_TOKEN" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target-branch main \
+            --config-file config/release-please/release-please-config.json \
+            --manifest-file config/release-please/.release-please-manifest.json \
+            --head-sha "$(git rev-parse HEAD)" \
+            --app-author "${{ steps.app-token.outputs.app-slug }}[bot]"

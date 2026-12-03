@@ -1,8 +1,8 @@
 name: Release Linux
 
-# Kairo-owned Linux packages. Publishing stays manual: the release job creates a draft, so a tag
-# push never exposes a partially uploaded or unsigned build as the latest release. AppImage is the
-# self-update target; debs stay the manual system-package install.
+# Kairo-owned Linux packages. A tag push builds, signs and verifies the artifacts, creates a draft,
+# verifies the downloaded draft, and publishes only the exact verified bytes. A manual dispatch is a
+# dry run: it builds without reading the signing key and never creates or edits a release.
 on:
   push:
     tags:
@@ -10,17 +10,16 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to package as a dry run
+        description: Existing tag to package as an unsigned dry run
         required: true
         type: string
-      allow_uncommitted_key:
-        description: Sign with a key the repository has not committed yet (dry run only)
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: read
+
+concurrency:
+  group: release-linux-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   KAIRO_CLOUD_CONFIGURED: '1'
@@ -30,8 +29,68 @@ env:
   KAIRO_UPDATES_ENABLED: '0'
 
 jobs:
+  resolve-release:
+    name: Resolve immutable release commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      release_sha: ${{ steps.resolve.outputs.release_sha }}
+      tag: ${{ steps.resolve.outputs.tag }}
+
+    steps:
+      - name: Checkout tag once
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Every later job checks out this commit, so a tag that moves after the event cannot change
+      # what is built, verified or published. The repository ruleset also rejects tag updates.
+      - name: Resolve and validate the tag
+        id: resolve
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          EVENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          node config/scripts/release/versioning/assert-release-tag.mjs "$TAG"
+          release_sha="$(git rev-parse HEAD)"
+          tag_commit="$(git rev-parse "refs/tags/${TAG}^{commit}")"
+          if [ "$release_sha" != "$tag_commit" ]; then
+            echo "::error::checked-out HEAD $release_sha is not tag $TAG ($tag_commit)"
+            exit 1
+          fi
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            event_commit="$(git rev-parse "${EVENT_SHA}^{commit}")"
+            if [ "$event_commit" != "$release_sha" ]; then
+              echo "::error::tag $TAG no longer resolves to the event commit $EVENT_SHA"
+              exit 1
+            fi
+          fi
+          echo "release_sha=$release_sha" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "[release-resolve] $TAG -> $release_sha"
+
+      # The tag must be the merged App release pull request on first-parent main, not merely an
+      # annotated tag on any commit reachable from main. The v0.1.0 bootstrap is the one exception.
+      - name: Require an authorized release commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+          RELEASE_SHA: ${{ steps.resolve.outputs.release_sha }}
+          RELEASE_APP_AUTHOR: sencho-quartermaster[bot]
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          node config/scripts/release/versioning/assert-release-commit.mjs
+
   build-linux:
     name: Build ${{ matrix.arch }} AppImage + deb
+    needs: resolve-release
     strategy:
       fail-fast: false
       matrix:
@@ -42,13 +101,14 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
+    outputs:
+      release_sha: ${{ needs.resolve-release.outputs.release_sha }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
+      - name: Checkout verified commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          # A tag name can also resolve to a branch; refs/tags binds the checkout to the tag object.
-          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          ref: ${{ needs.resolve-release.outputs.release_sha }}
           # Build identity and release tooling read real history and tags.
           fetch-depth: 0
           persist-credentials: false
@@ -56,7 +116,7 @@ jobs:
       # The tag names the release; package.json names the artifact. They must agree before signing.
       - name: Verify release tag matches package version
         env:
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          TAG: ${{ needs.resolve-release.outputs.tag }}
         run: node config/scripts/release/versioning/assert-release-tag.mjs "$TAG"
 
       - uses: ./.github/actions/install-node-dependencies
@@ -75,7 +135,7 @@ jobs:
         run: node -p "const d = require('./package.json').devDependencies; 'versions=electron' + d.electron + '-builder' + d['electron-builder']" >> "$GITHUB_OUTPUT"
 
       - name: Cache electron-builder downloads
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ~/.cache/electron-builder
           key: electron-builder-linux-${{ matrix.arch }}-${{ steps.eb-versions.outputs.versions }}
@@ -87,14 +147,14 @@ jobs:
 
       - name: Build release inputs
         run: |
-          # KAIRO_UPDATES_ENABLED comes from the workflow env; artifacts are signed either way.
+          # KAIRO_UPDATES_ENABLED comes from the workflow env; only tag pushes sign.
           pnpm run build:wsl-guest
           pnpm run build:release:javascript
 
       - name: Package AppImage and deb
         env:
           ORCA_LINUX_ARM64_RELEASE: ${{ matrix.arch == 'arm64' && '1' || '' }}
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          TAG: ${{ needs.resolve-release.outputs.tag }}
         run: |
           set -euo pipefail
           export KAIRO_UPDATE_FEED_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
@@ -104,20 +164,31 @@ jobs:
             --${{ matrix.arch }} \
             --publish never
 
-      - name: Sign update artifacts
+      # Production signing only accepts a commit already on main, so a same-repository tag that was
+      # never merged cannot make the signing key sign it.
+      - name: Require the release commit on first-parent main
         env:
-          KAIRO_UPDATE_SIGNING_KEY: ${{ secrets.KAIRO_UPDATE_SIGNING_KEY }}
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          TAG: ${{ needs.resolve-release.outputs.tag }}
+          RELEASE_SHA: ${{ needs.resolve-release.outputs.release_sha }}
+          RELEASE_APP_AUTHOR: sencho-quartermaster[bot]
+          RELEASE_FIRST_PARENT_ONLY: '1'
         run: |
           set -euo pipefail
-          # Only an explicit dispatch input may sign before the owner commits the derived key.
-          extra=()
-          if [[ "${{ inputs.allow_uncommitted_key }}" == "true" ]]; then
-            extra+=(--allow-uncommitted-key)
-          fi
-          node config/scripts/release/sign-linux-artifacts.mjs "${extra[@]}" dist/*.AppImage dist/*.deb
+          git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          node config/scripts/release/versioning/assert-release-commit.mjs
+
+      # A manual dispatch is a dry run. It never receives the signing key.
+      - name: Sign update artifacts
+        if: github.event_name == 'push'
+        env:
+          KAIRO_UPDATE_SIGNING_KEY: ${{ secrets.KAIRO_UPDATE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          node config/scripts/release/sign-linux-artifacts.mjs dist/*.AppImage dist/*.deb
 
       - name: Verify Linux update artifacts
+        env:
+          SIGNED: ${{ github.event_name == 'push' }}
         run: |
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
@@ -125,15 +196,17 @@ jobs:
           deb="dist/kairo_${version}_${{ matrix.arch == 'x64' && 'amd64' || 'arm64' }}.deb"
           manifest="dist/${{ matrix.arch == 'x64' && 'latest-linux.yml' || 'latest-linux-arm64.yml' }}"
           test -s "$appimage"
-          test -s "$appimage.sig"
           test -s "$deb"
-          test -s "$deb.sig"
           test -s "$manifest"
+          if [ "$SIGNED" = "true" ]; then
+            test -s "$appimage.sig"
+            test -s "$deb.sig"
+          fi
           dpkg-deb --info "$deb" >/dev/null
           grep -q "sha512" "$manifest"
           ls -l "$appimage" "$deb" "$manifest"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: kairo-linux-${{ matrix.arch }}
           path: |
@@ -149,14 +222,16 @@ jobs:
     name: Draft release
     # A dry-run dispatch stops after build-linux. Only a tag push may create or update a draft.
     if: github.event_name == 'push'
-    needs: build-linux
+    needs: [resolve-release, build-linux]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      release_id: ${{ steps.release.outputs.release_id }}
 
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           pattern: kairo-linux-*
           path: dist
@@ -170,9 +245,11 @@ jobs:
           cat SHA256SUMS
 
       - name: Create or update draft release
+        id: release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.resolve-release.outputs.tag }}
+          RELEASE_SHA: ${{ needs.resolve-release.outputs.release_sha }}
         run: |
           set -euo pipefail
           case "$TAG" in
@@ -182,59 +259,138 @@ jobs:
               exit 1
               ;;
           esac
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            if [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" != true ]; then
-              echo "::error::Release $TAG is already published; refusing to modify it."
+          remote_commit="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --jq '.object.sha')"
+          if [ "$remote_commit" != "$RELEASE_SHA" ]; then
+            peeled="$(gh api "repos/${GITHUB_REPOSITORY}/git/tags/${remote_commit}" --jq '.object.sha')"
+            if [ "$peeled" != "$RELEASE_SHA" ]; then
+              echo "::error::tag $TAG does not point at the verified commit $RELEASE_SHA"
               exit 1
             fi
-            gh release upload "$TAG" dist/*.AppImage dist/*.AppImage.sig dist/*.deb dist/*.deb.sig dist/latest-linux*.yml dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+          fi
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            if [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" != true ]; then
+              echo "Release $TAG is already published; leaving it unchanged."
+            else
+              gh release upload "$TAG" dist/*.AppImage dist/*.AppImage.sig dist/*.deb dist/*.deb.sig dist/latest-linux*.yml dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+            fi
           else
             gh release create "$TAG" dist/*.AppImage dist/*.AppImage.sig dist/*.deb dist/*.deb.sig dist/latest-linux*.yml dist/SHA256SUMS \
               --repo "$GITHUB_REPOSITORY" \
               --verify-tag \
               --draft \
               --title "$TAG" \
-              --notes "Kairo Linux packages for $TAG. Signed with the Kairo update key; the release stays draft until an owner publishes it."
+              --notes "Kairo Linux packages for $TAG. See docs/releases/CHANGELOG.md for changes. Signed with the Kairo update key; this release publishes automatically only after verification passes."
           fi
+          release_id="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)"
+          if [ -z "$release_id" ]; then
+            echo "::error::release $TAG has no GitHub release id"
+            exit 1
+          fi
+          echo "release_id=$release_id" >> "$GITHUB_OUTPUT"
+          echo "[release-draft] $TAG release id $release_id"
 
-  verify-release:
-    name: Verify published signatures
-    needs: release
+  publish-release:
+    name: Verify and publish release
+    if: github.event_name == 'push'
+    needs: [resolve-release, release]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
-      # Draft releases are only visible to tokens with push access, so this read-only job needs the
-      # write scope to download assets the release job just created. It never mutates the release.
       contents: write
+    # One serialized publisher for every tag. Two tags cannot read the same release history and race
+    # to move the latest pointer backwards.
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v6
+      - name: Checkout verified commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ needs.resolve-release.outputs.release_sha }}
           fetch-depth: 1
           persist-credentials: false
 
+      # Verification needs yaml and esbuild; publication runs in the same job, so there is no
+      # dependency-free runner and no verification record to hand off.
       - uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: none
           cache-dependency-path: pnpm-lock.yaml
 
-      # Draft assets are only readable with an authenticated token; this job holds no write scope.
+      # Draft assets are only readable with an authenticated token. Downloading the draft is the
+      # only draft-aware lookup this workflow needs; the tag endpoint returns 404 for drafts.
       - name: Download draft release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.resolve-release.outputs.tag }}
         run: |
           set -euo pipefail
-          rm -rf verify-dist
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir verify-dist
-          ls -l verify-dist
+          rm -rf publish-dist
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir publish-dist
+          ls -l publish-dist
 
-      # The same bundled verifier the app installs through; any artifact without a valid .sig fails.
-      - name: Verify signatures against the committed key
+      - name: Verify manifests, checksums and signatures
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.resolve-release.outputs.tag }}
         run: |
           set -euo pipefail
-          node config/scripts/release/verify-linux-artifacts.mjs verify-dist "$TAG"
+          node config/scripts/release/verify-linux-artifacts.mjs publish-dist "$TAG"
+
+      # The publisher re-hashes the downloaded bytes, compares the complete live inventory and each
+      # GitHub asset digest, checks the release id, and only then flips the draft live.
+      - name: Publish the verified draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.resolve-release.outputs.tag }}
+          RELEASE_SHA: ${{ needs.resolve-release.outputs.release_sha }}
+          RELEASE_ID: ${{ needs.release.outputs.release_id }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          tag_commit="$(git rev-parse "refs/tags/${TAG}^{commit}")"
+          if [ "$tag_commit" != "$RELEASE_SHA" ]; then
+            echo "::error::tag $TAG points at $tag_commit, not the verified commit $RELEASE_SHA"
+            exit 1
+          fi
+          node config/scripts/release/publication/publish-verified-release.mjs             --tag "$TAG"             --release-sha "$RELEASE_SHA"             --release-id "$RELEASE_ID"             --asset-dir publish-dist
+
+  refresh-changelog-feed:
+    name: Refresh changelog feed (optional)
+    needs: publish-release
+    if: github.event_name == 'push' && needs.publish-release.result == 'success'
+    # Optional side work must never gate or fail a release.
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Regenerate the changelog feed when its generator exists
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          generator=config/scripts/content-feeds/generate-changelog-feed.mjs
+          if [ ! -f "$generator" ]; then
+            echo "Changelog feed generator is not on main yet; optional regeneration skipped."
+            exit 0
+          fi
+          node "$generator" "--output=$RUNNER_TEMP/changelog.json"
+          node -e "JSON.parse(require('node:fs').readFileSync(process.env.RUNNER_TEMP + '/changelog.json', 'utf8'))"
+
+      - name: Upload regenerated feed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: changelog-feed
+          path: ${{ runner.temp }}/changelog.json
+          if-no-files-found: ignore
+          retention-days: 3
