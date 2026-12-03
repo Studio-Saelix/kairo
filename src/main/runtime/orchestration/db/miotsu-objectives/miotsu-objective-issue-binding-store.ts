@@ -4,6 +4,12 @@ import type {
   MiotsuObjectiveIssueBinding
 } from '../../../../../shared/miotsu/miotsu-objective-execution-types'
 import type { MiotsuObjectiveIssueKind } from '../../../../../shared/miotsu/miotsu-objective-types'
+import {
+  readNumberArray,
+  readStringArray,
+  setMiotsuObjectiveIssueBaseSha,
+  setMiotsuObjectiveIssueConflictRecovery
+} from './miotsu-objective-issue-binding-progress-store'
 
 export type ObjectiveKey = Readonly<{
   installationId: string
@@ -43,6 +49,8 @@ type BindingRow = {
   paused: number
   dispatch_id: string | null
   attempts: number
+  base_sha: string | null
+  conflict_recovery_at: string | null
   last_error: string | null
   created_at: string
   updated_at: string
@@ -230,6 +238,7 @@ export function incrementMiotsuObjectiveIssueAttempt(
     .prepare(
       `UPDATE miotsu_objective_issue_bindings
        SET attempts = attempts + 1, gate_state = 'pending', dispatch_id = NULL,
+           base_sha = NULL, conflict_recovery_at = NULL,
            last_error = NULL, updated_at = ?
        WHERE installation_id = ? AND api_origin = ? AND account = ?
          AND objective_id = ? AND revision = ? AND issue_id = ?`
@@ -267,27 +276,11 @@ function exposeBinding(row: BindingRow): MiotsuObjectiveIssueBinding {
     paused: row.paused !== 0,
     dispatchId: row.dispatch_id,
     attempts: row.attempts,
+    baseSha: row.base_sha ?? null,
+    conflictRecoveryAt: row.conflict_recovery_at ?? null,
     lastError: row.last_error,
     createdAt: row.created_at,
     updatedAt: row.updated_at
-  }
-}
-
-function readStringArray(value: string): string[] {
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return Array.isArray(parsed) && parsed.every((entry) => typeof entry === 'string') ? parsed : []
-  } catch {
-    return []
-  }
-}
-
-function readNumberArray(value: string): number[] {
-  try {
-    const parsed: unknown = JSON.parse(value)
-    return Array.isArray(parsed) && parsed.every((entry) => typeof entry === 'number') ? parsed : []
-  } catch {
-    return []
   }
 }
 
@@ -298,6 +291,8 @@ export type MiotsuObjectiveIssueBindingStoreMethods = {
   listMiotsuObjectiveIssueBindings: typeof listMiotsuObjectiveIssueBindings
   setMiotsuObjectiveIssueGate: typeof setMiotsuObjectiveIssueGate
   setMiotsuObjectiveIssueDispatch: typeof setMiotsuObjectiveIssueDispatch
+  setMiotsuObjectiveIssueBaseSha: typeof setMiotsuObjectiveIssueBaseSha
+  setMiotsuObjectiveIssueConflictRecovery: typeof setMiotsuObjectiveIssueConflictRecovery
   setMiotsuObjectiveIssuePaused: typeof setMiotsuObjectiveIssuePaused
   incrementMiotsuObjectiveIssueAttempt: typeof incrementMiotsuObjectiveIssueAttempt
 }
@@ -310,6 +305,8 @@ export function attachMiotsuObjectiveIssueBindingStore(ctor: { prototype: object
     listMiotsuObjectiveIssueBindings,
     setMiotsuObjectiveIssueGate,
     setMiotsuObjectiveIssueDispatch,
+    setMiotsuObjectiveIssueBaseSha,
+    setMiotsuObjectiveIssueConflictRecovery,
     setMiotsuObjectiveIssuePaused,
     incrementMiotsuObjectiveIssueAttempt
   })

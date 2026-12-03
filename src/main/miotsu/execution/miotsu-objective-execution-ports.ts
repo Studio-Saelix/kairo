@@ -39,6 +39,34 @@ export type MiotsuObjectiveMergeResult =
       code?: 'head_moved' | 'merge_failed' | 'unsupported_capability'
     }
 
+/** Refresh the objective branch onto the pinned base, optionally proving the tree with its tests. */
+export type MiotsuObjectiveBranchSyncRequest = Readonly<{
+  repository: string
+  branch: string
+  baseBranch: string
+  /** Every prerequisite merge the base must already contain before the branch is admitted. */
+  requiredMergeShas: readonly string[]
+  runTests: boolean
+}>
+
+export type MiotsuObjectiveBranchSyncResult =
+  | {
+      ok: true
+      baseSha: string
+      headSha: string
+      tests?: readonly {
+        command: string
+        status: 'passed' | 'failed' | 'skipped'
+        exitCode?: number
+      }[]
+    }
+  | {
+      ok: false
+      code: 'base_missing_merge' | 'sync_conflict' | 'tests_failed' | 'sync_failed'
+      message: string
+      conflictingFiles?: readonly string[]
+    }
+
 export type MiotsuObjectiveExecutionPorts = Readonly<{
   capabilities?: MiotsuObjectiveExecutionCapabilities
   /** Observes the repository and issue for one completed Task; never trusts the worker's words. */
@@ -73,4 +101,8 @@ export type MiotsuObjectiveExecutionPorts = Readonly<{
     message: string
   }) => Promise<unknown>
   merge?: (request: MiotsuObjectiveMergeRequest) => Promise<MiotsuObjectiveMergeResult>
+  /** Fetches the pinned base, proves it contains every prerequisite merge and rebases the branch. */
+  syncBranch?: (
+    request: MiotsuObjectiveBranchSyncRequest
+  ) => Promise<MiotsuObjectiveBranchSyncResult>
 }>

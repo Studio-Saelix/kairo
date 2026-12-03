@@ -16,6 +16,7 @@ import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
 import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failure'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { mergeObjectiveIssue } from './miotsu-objective-merge'
+import { recoverOrPauseObjectiveMergeConflict } from './miotsu-objective-merge-recovery'
 import { advanceObjectiveReview } from './miotsu-objective-review-stage'
 import { observeObjectiveIssue, reuseRecordedEvidence } from './miotsu-objective-issue-observation'
 
@@ -160,12 +161,26 @@ export async function runObjectiveIssueGate(
         return runObjectiveIssueGate(environment, association, objective, claim, binding, 1)
       }
       const conflict = /conflict/i.test(merged.message)
+      if (conflict) {
+        const recovery = await recoverOrPauseObjectiveMergeConflict(
+          environment,
+          association,
+          objective,
+          binding,
+          merged.message,
+          pause
+        )
+        if (recovery === 'recovered') {
+          return runObjectiveIssueGate(environment, association, objective, claim, binding)
+        }
+        return recovery === 'fenced' ? 'paused' : recovery
+      }
       return failObjectiveIssueGate(
         environment,
         association,
         objective,
         binding,
-        conflict ? 'merge_conflict' : 'merge_failed',
+        'merge_failed',
         merged.message,
         false,
         pause

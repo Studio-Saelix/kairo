@@ -147,6 +147,10 @@ export type MiotsuObjectiveIssueBinding = Readonly<{
   /** The orchestration Dispatch that started this Task; a restart resumes it instead of starting again. */
   dispatchId: string | null
   attempts: number
+  /** The pinned base commit the worker's attempt started from, recorded when its branch was refreshed. */
+  baseSha: string | null
+  /** Set when the single automatic merge-conflict recovery ran; a second conflict is reported instead. */
+  conflictRecoveryAt: string | null
   lastError: string | null
   createdAt: string
   updatedAt: string

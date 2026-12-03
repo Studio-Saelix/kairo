@@ -51,6 +51,8 @@ const binding: MiotsuObjectiveIssueBinding = {
   paused: false,
   dispatchId: null,
   attempts: 1,
+  baseSha: null,
+  conflictRecoveryAt: null,
   lastError: null,
   createdAt: '2026-12-02T08:00:00Z',
   updatedAt: '2026-12-02T08:00:00Z'
