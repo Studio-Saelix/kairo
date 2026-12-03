@@ -129,7 +129,7 @@ async function assertBoundaryRetryGuard(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Set up later', exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
-  await expect(page.getByRole('button', { name: 'Skip', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('dialog', { name: 'Skip onboarding?' })).toHaveCount(0)
   expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
 
   await page.evaluate(() => window.__store!.setState({ activeOrcaProfileId: 'other-test-profile' }))
