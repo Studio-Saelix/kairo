@@ -7,6 +7,7 @@ import { appendFileSync } from 'node:fs'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { GitHub, Manifest } from 'release-please'
+import { FileNotFoundError } from 'release-please/build/src/errors/index.js'
 import {
   isReleaseAppPullRequest,
   normalizeKairoReleaseCommit,
@@ -135,7 +136,8 @@ function localFiles(github, { cwd, headSha }) {
     try {
       return git(['show', `${headSha}:${path}`], cwd)
     } catch {
-      throw new Error(`${path} cannot be read at ${headSha}`)
+      // release-please treats a missing changelog as a file to create, not a fatal error.
+      throw new FileNotFoundError(path)
     }
   }
   return new Proxy(github, {

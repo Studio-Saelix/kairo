@@ -135,6 +135,19 @@ export function releaseBoundaryForManifest({ manifestPath, cwd = process.cwd() }
   return { tag, sha, version }
 }
 
+// release-please's CommitSplit throws when a commit has no file list. The GraphQL iterator backfills
+// this; the local first-parent iterator must provide the same shape or the release job dies before
+// it can open a pull request.
+function changedFiles(sha, cwd) {
+  let output
+  try {
+    output = git(['diff-tree', '--no-commit-id', '--name-only', '-r', `${sha}^1`, sha], cwd)
+  } catch {
+    output = git(['diff-tree', '--no-commit-id', '--name-only', '-r', '--root', sha], cwd)
+  }
+  return output.split('\n').filter(Boolean)
+}
+
 // Newest first, exactly the order release-please expects. The range is bounded by the previous
 // annotated Kairo tag, so no fixed search depth can silently truncate it.
 export function readFirstParentCommits(cwd, boundary) {
@@ -161,7 +174,8 @@ export function readFirstParentCommits(cwd, boundary) {
       return {
         sha,
         message: (message ?? '').replace(/\n+$/, ''),
-        author: { name, email }
+        author: { name, email },
+        files: changedFiles(sha, cwd)
       }
     })
 }

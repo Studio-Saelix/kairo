@@ -10,8 +10,11 @@ import { DefaultVersioningStrategy } from 'release-please/build/src/versioning-s
 import { Version } from 'release-please/build/src/version.js'
 import {
   filterKairoReleaseCommits,
-  normalizeKairoReleaseCommit
+  normalizeKairoReleaseCommit,
+  readFirstParentCommits,
+  releaseBoundaryForManifest
 } from '../scripts/release/release-please/kairo-commit-filter.mjs'
+import { CommitSplit } from 'release-please/build/src/util/commit-split.js'
 import { filteredScm } from './run.mjs'
 
 const silentLogger = { error() {}, warn() {}, info() {}, debug() {}, trace() {} }
@@ -360,6 +363,29 @@ try {
   if (error.status !== 128) {
     throw error
   }
+}
+
+// Real-history proof against the pinned release-please CommitSplit. Synthetic commits above already
+// carried files, which is why the first live run failed outside this self-test.
+try {
+  const boundary = releaseBoundaryForManifest({ manifestPath: manifestFile })
+  const realCommits = readFirstParentCommits(process.cwd(), boundary)
+  for (const commit of realCommits) {
+    assert.ok(Array.isArray(commit.files), `real commit ${commit.sha} has no files`)
+  }
+  new CommitSplit({ includeEmpty: true, packagePaths: ['.'] }).split(realCommits)
+  console.log(
+    `[release-please] real first-parent commits since ${boundary.tag} pass CommitSplit (${realCommits.length})`
+  )
+} catch (error) {
+  if (
+    !/not on the first-parent line|no annotated Kairo tag|has no root package version/.test(
+      error.message
+    )
+  ) {
+    throw error
+  }
+  console.log('[release-please] real-history CommitSplit proof skipped outside main history')
 }
 
 console.log('[release-please] Kairo commit filter self-test passed')
