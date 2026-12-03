@@ -162,15 +162,20 @@ function run(
   })
 }
 
+const ORIGINAL_UMASK = process.umask()
+
 beforeEach(() => {
+  // CI uses 022; some developer umasks leave group/world write on fixtures.
+  process.umask(0o022)
   root = mkdtempSync(join(tmpdir(), 'orca-codex-copies-'))
   home = join(root, 'codex-accounts', 'acct-1', 'home')
   store = join(root, 'codex')
   mkdirSync(home, { recursive: true })
-  writeFileSync(join(home, '.orca-managed-home'), 'acct-1\n')
+  writeFileSync(join(home, '.kairo-managed-home'), 'acct-1\n')
 })
 
 afterEach(() => {
+  process.umask(ORIGINAL_UMASK)
   lstatHook.before = undefined
   lstatHook.beforeRead = undefined
   lstatHook.beforeReadFile = undefined
@@ -441,7 +446,7 @@ describe('cleanUpCodexAccountCopies', () => {
     put(storeFile(), LINE_1)
     put(conflictCopy(), LINE_1)
     const second = join(root, 'codex-accounts', 'acct-2', 'home')
-    put(join(second, '.orca-managed-home'), 'acct-2\n')
+    put(join(second, '.kairo-managed-home'), 'acct-2\n')
     const budgets: number[] = []
 
     await run({
@@ -627,7 +632,7 @@ describe('cleanUpCodexAccountCopies', () => {
 
   it('offers the oversized turn to the next home when the first remembers no such pair', async () => {
     const second = join(root, 'codex-accounts', 'acct-2', 'home')
-    put(join(second, '.orca-managed-home'), 'acct-2\n')
+    put(join(second, '.kairo-managed-home'), 'acct-2\n')
     const turns: boolean[] = []
 
     await run({
@@ -781,8 +786,8 @@ describe('cleanUpCodexAccountCopies', () => {
     expect(existsSync(copy)).toBe(true)
   })
 
-  it('touches nothing in a folder that is not an Orca account home', async () => {
-    rmSync(join(home, '.orca-managed-home'))
+  it('touches nothing in a folder that is not a Kairo account home', async () => {
+    rmSync(join(home, '.kairo-managed-home'))
     put(storeFile(), LINE_1)
     const copy = put(conflictCopy(), LINE_1)
 

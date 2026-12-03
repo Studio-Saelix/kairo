@@ -73,9 +73,8 @@ export function initTelemetry(store: Store, scheduleStart: postHogStart.StartSch
   // Rollout cohorts bucket by install whatever telemetry consent says; nothing leaves the machine.
   setRolloutInstallId(store.getSettings().telemetry?.installId ?? null)
   // Kairo has no authorized telemetry service: no PostHog start, reset or other startup work.
-  if (!APPLICATION_TELEMETRY_CONFIGURED || !TELEMETRY_ENABLED) {
-    return
-  }
+  // oxfmt-ignore
+  if (!APPLICATION_TELEMETRY_CONFIGURED || !TELEMETRY_ENABLED) { return }
   resetBurstCapsForSession()
   resetEventSamplingForSession()
   shuttingDown = false
