@@ -64,6 +64,21 @@ export function parseStructuredFindingsFromText(
   return null
 }
 
+/** A recovered verdict is complete only when the fenced block is the findings array itself. */
+export function parseFencedFindingsArray(body: string): MiotsuObjectiveEvidenceFinding[] | null {
+  for (const match of body.matchAll(FENCED_BLOCK)) {
+    const parsed = parseJson(match[1])
+    if (!Array.isArray(parsed)) {
+      continue
+    }
+    const structured = parseStructuredFindings(parsed)
+    if (structured !== null) {
+      return structured
+    }
+  }
+  return null
+}
+
 const FENCED_BLOCK = /```(?:json)?\s*([\s\S]*?)```/gi
 
 function structuredFromBlock(content: string): MiotsuObjectiveEvidenceFinding[] | null {

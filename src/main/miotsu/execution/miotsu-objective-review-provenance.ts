@@ -6,6 +6,7 @@ import type {
 import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
 import {
   mergeReviewFindings,
+  parseFencedFindingsArray,
   parseStructuredFindings,
   parseStructuredFindingsFromText
 } from './miotsu-objective-review-findings'
@@ -163,23 +164,43 @@ export function objectiveTaskWorkerAgent(db: OrchestrationDb, taskId: string): s
   return options === undefined ? null : workerStartOptionsAgent(options)
 }
 
-/** Parses text a worker printed, through the same worker-report path a settled report uses. */
-export function parseObjectiveReviewReportText(
+const REVIEW_TEMPLATE_ECHOES = [
+  'kairo objective review task',
+  'the body is exactly',
+  'a fenced json block',
+  'the exact output block below is required',
+  'general worker summary instruction does not apply'
+] as const
+
+/** A terminal screen can echo the review prompt; its instructions are not the reviewer's verdict. */
+function isObjectiveReviewTemplateEcho(text: string): boolean {
+  const lower = text.toLowerCase()
+  return REVIEW_TEMPLATE_ECHOES.some((marker) => lower.includes(marker))
+}
+
+/** A recovered printed verdict is complete only as the exact required block for the pinned head. */
+export function parseCompleteObjectiveReviewReportText(
   text: string,
-  messageId: string
+  messageId: string,
+  pinnedHead: string
 ): MiotsuObjectiveReviewReport | null {
-  if (messageId.length === 0) {
+  if (messageId.length === 0 || isObjectiveReviewTemplateEcho(text)) {
     return null
   }
-  return parseReviewReport(
-    JSON.stringify({
-      provenance: 'worker_report',
-      outcome: 'succeeded',
-      messageId,
-      subject: 'Review report',
-      body: text
-    })
-  )
+  const verdict = verdictLine(text)
+  const headSha = commitLine(text)
+  const structured = parseFencedFindingsArray(text)
+  if (verdict === null || headSha === null || headSha !== pinnedHead || structured === null) {
+    return null
+  }
+  return {
+    verdict,
+    headSha,
+    ref: `worker_report:${messageId}`,
+    reviewer: '',
+    findingsRecorded: true,
+    findings: mergeReviewFindings(structured, text)
+  }
 }
 
 function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport | null {
@@ -224,8 +245,12 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
   const body = typeof parsed.body === 'string' ? parsed.body : ''
   const subject = typeof parsed.subject === 'string' ? parsed.subject : ''
   const messageId = typeof parsed.messageId === 'string' ? parsed.messageId : ''
-  const headSha = citedCommit(`${subject}\n${body}`)
-  const verdict = citedVerdict(`${subject}\n${body}`)
+  const text = `${subject}\n${body}`
+  if (isObjectiveReviewTemplateEcho(text)) {
+    return null
+  }
+  const headSha = citedCommit(text)
+  const verdict = citedVerdict(text)
   if (headSha === null || verdict === null || messageId.length === 0) {
     return null
   }
@@ -252,6 +277,25 @@ function reviewVerdict(value: unknown): MiotsuObjectiveReviewReport['verdict'] |
 /** A review report must cite the exact commit it reviewed; nothing is inferred when it does not. */
 function citedCommit(text: string): string | null {
   return /\b(?:commit|head|sha)\s*[:=]?\s*([0-9a-f]{40})\b/i.exec(text)?.[1] ?? null
+}
+
+function verdictLine(text: string): MiotsuObjectiveReviewReport['verdict'] | null {
+  const match =
+    /^[ \t]*verdict[ \t]*:[ \t]*(approved-with-findings-resolved|changes[ _]requested|approve)[ \t]*$/im.exec(
+      text
+    )
+  if (match === null) {
+    return null
+  }
+  const value = match[1].toLowerCase().replace(/[ _]/g, '_')
+  if (value === 'approved-with-findings-resolved') {
+    return 'approved-with-findings-resolved'
+  }
+  return value === 'approve' ? 'approve' : 'changes_requested'
+}
+
+function commitLine(text: string): string | null {
+  return /^[ \t]*commit[ \t]*:[ \t]*([0-9a-f]{40})[ \t]*$/im.exec(text)?.[1] ?? null
 }
 
 function citedVerdict(text: string): MiotsuObjectiveReviewReport['verdict'] | null {

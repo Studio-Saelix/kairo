@@ -8,12 +8,13 @@ import { getActiveDispatchForTask } from '../../runtime/orchestration/db/dispatc
 import { parseDispatchUtcMs } from '../../runtime/orchestration/db/messages/dispatch-read-mail'
 import {
   objectiveTaskWorkerAgent,
-  parseObjectiveReviewReportText
+  parseCompleteObjectiveReviewReportText
 } from './miotsu-objective-review-provenance'
 import { findObjectiveReviewTask, objectiveReviewTaskHead } from './miotsu-objective-review-task'
 
 const TERMINAL_WORKER_STATES = new Set(['succeeded', 'failed', 'stopped', 'abandoned'])
 const STOP_REPORT_PREFIXES = ['msg_stop_', 'msg_rest_']
+const RECOVERABLE_REVIEW_STATUSES = new Set(['pending', 'ready', 'dispatched', 'failed'])
 
 export type ObjectiveReviewRecordedOutput = Readonly<{
   messageId: string
@@ -113,7 +114,7 @@ export function recoverPrintedObjectiveReview(
   if (reviewTask === null) {
     return false
   }
-  if (reviewTask.status !== 'pending' && reviewTask.status !== 'dispatched') {
+  if (!RECOVERABLE_REVIEW_STATUSES.has(reviewTask.status)) {
     return false
   }
   const pinnedHead = objectiveReviewTaskHead(reviewTask)
@@ -128,9 +129,9 @@ export function recoverPrintedObjectiveReview(
   const output = readObjectiveReviewRecordedOutput(db, reviewTask)
     .map((entry) => ({
       entry,
-      report: parseObjectiveReviewReportText(entry.text, entry.messageId)
+      report: parseCompleteObjectiveReviewReportText(entry.text, entry.messageId, pinnedHead)
     }))
-    .find((candidate) => candidate.report?.headSha === pinnedHead)
+    .find((candidate) => candidate.report !== null)
   if (output === undefined || output.report === null) {
     return false
   }
@@ -192,18 +193,36 @@ export function settleReviewAsUnavailable(
   )
 }
 
+/** A live model notice shares the stop-report prefix but says the worker is still working. */
 function hasStopReport(db: OrchestrationDb, dispatchId: string): boolean {
   const placeholders = STOP_REPORT_PREFIXES.map(() => 'm.id LIKE ?').join(' OR ')
-  const row = db.db
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the SELECT names exactly these two columns.
+  const rows = db.db
     .prepare(
-      `SELECT 1
+      `SELECT m.type, m.payload
          FROM messages m
          JOIN message_dispatch_provenance p ON p.message_id = m.id
-        WHERE p.dispatch_id = ? AND (${placeholders})
-        LIMIT 1`
+        WHERE p.dispatch_id = ? AND (${placeholders})`
     )
-    .get(dispatchId, ...STOP_REPORT_PREFIXES.map((prefix) => `${prefix}%`))
-  return row !== undefined
+    .all(dispatchId, ...STOP_REPORT_PREFIXES.map((prefix) => `${prefix}%`)) as {
+    type: string
+    payload: string | null
+  }[]
+  return rows.some(isTerminalStopReport)
+}
+
+function isTerminalStopReport(row: { type: string; payload: string | null }): boolean {
+  if (row.type === 'status' || row.type === 'heartbeat') {
+    return false
+  }
+  if (row.payload === null) {
+    return true
+  }
+  const payload = jsonRecord(row.payload)
+  if (payload === null) {
+    return !/"(?:modelWait|backgroundWait)"/.test(row.payload)
+  }
+  return !('modelWait' in payload || 'backgroundWait' in payload)
 }
 
 function dispatchTimeoutMs(worker: WorkerDispatchRow | null): number | null {
