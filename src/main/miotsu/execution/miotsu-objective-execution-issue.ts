@@ -45,8 +45,8 @@ export async function runObjectiveIssueGate(
   const pause = (reason: string, actionKey: string): void => {
     pauseMiotsuObjectiveExecution(db, association, reason, actionKey)
   }
-  const observed = await observeObjectiveIssue(ports, association, objective, binding)
-  const attempt = failedAttemptFromSnapshot(observed)
+  let observed = await observeObjectiveIssue(ports, association, objective, binding)
+  let attempt = failedAttemptFromSnapshot(observed)
   const fail = (
     code: string,
     message: string,
@@ -73,7 +73,7 @@ export async function runObjectiveIssueGate(
     return fail(observed.observationCode ?? 'evidence_missing', observed.observationError)
   }
   if (binding.issueKind === 'code') {
-    const reviewOutcome = await advanceObjectiveReview(
+    const review = await advanceObjectiveReview(
       environment,
       association,
       objective,
@@ -81,8 +81,13 @@ export async function runObjectiveIssueGate(
       binding,
       observed
     )
-    if (reviewOutcome !== 'ready') {
-      return reviewOutcome
+    if (review.outcome !== 'ready') {
+      return review.outcome
+    }
+    // A verdict recovered after the probe must be evaluated against that later read, not the old one.
+    if (review.observed !== undefined) {
+      observed = review.observed
+      attempt = failedAttemptFromSnapshot(observed)
     }
   }
   const recorded = db.getMiotsuObjectiveIssueEvidence(key, binding.issueId)

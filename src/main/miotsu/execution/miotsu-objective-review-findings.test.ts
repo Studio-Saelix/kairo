@@ -19,7 +19,7 @@ import {
   completeObjectiveReview
 } from './miotsu-objective-executor-test-data'
 import { readIndependentObjectiveReview } from './miotsu-objective-review-provenance'
-import { objectiveReviewTaskSpec } from './miotsu-objective-review-task'
+import { objectiveReviewTaskNonce, objectiveReviewTaskSpec } from './miotsu-objective-review-task'
 import { evaluateMiotsuObjectiveIssueGate } from './miotsu-objective-gate'
 
 let cleanup: (() => Promise<void>) | null = null
@@ -87,6 +87,9 @@ function completeReview(
     startOptions: { agent: 'claude' }
   })
   context.db.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
+  const nonce = objectiveReviewTaskNonce(context.db.getTask(reviewId)!)
+  const withNonce =
+    nonce === null || /^[ \t]*nonce[ \t]*:/im.test(body) ? body : `${body}\nNonce: ${nonce}`
   context.db.updateTaskStatus(
     reviewId,
     'completed',
@@ -95,7 +98,7 @@ function completeReview(
       outcome: 'completed',
       messageId,
       subject: 'Review done',
-      body
+      body: withNonce
     })
   )
 }
@@ -204,7 +207,15 @@ describe('objective review finding formats', () => {
       completeReview(
         context,
         review.id,
-        `Verdict: approve\nCommit: ${SHA}\n${line}`,
+        [
+          'Verdict: approve',
+          `Commit: ${SHA}`,
+          line,
+          'Findings:',
+          '```json',
+          JSON.stringify([{ id: 'F1', severity, status: 'open', text: 'Not fixed' }]),
+          '```'
+        ].join('\n'),
         `msg_format_${index}`
       )
       const read = readIndependentObjectiveReview(context.db, {
@@ -215,7 +226,7 @@ describe('objective review finding formats', () => {
       })
       expect(read.ok, label).toBe(true)
       if (read.ok) {
-        expect(read.review.findingsRecorded, label).toBe(false)
+        expect(read.review.findingsRecorded, label).toBe(true)
         expect(read.review.findings, label).toEqual(
           expect.arrayContaining([expect.objectContaining({ id: 'F1', severity, status: 'open' })])
         )
@@ -244,7 +255,7 @@ describe('objective review finding formats', () => {
     completeReview(
       context,
       review.id,
-      ['Verdict: approve', `Commit: ${SHA}`, '```json', '{"findings":[]}', '```'].join('\n'),
+      ['Verdict: approve', `Commit: ${SHA}`, '```json', '[]', '```'].join('\n'),
       'msg_structured'
     )
     const read = readIndependentObjectiveReview(context.db, {
@@ -288,7 +299,7 @@ describe('objective review finding formats', () => {
   })
 
   it('refuses an approval whose body only says no blocking findings', async () => {
-    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const { context, association } = await startedObjective()
     const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
     const implementationDispatch = context.db.createStartingWorkerDispatch({
       taskId: binding.taskId,
@@ -311,41 +322,9 @@ describe('objective review finding formats', () => {
       implementationHeadSha: SHA,
       attempt: binding.attempts
     })
-    expect(read.ok).toBe(true)
+    expect(read.ok).toBe(false)
     if (!read.ok) {
-      return
-    }
-    expect(read.review.findingsRecorded).toBe(false)
-    const evaluation = evaluateMiotsuObjectiveIssueGate({
-      objective: objectiveRecord,
-      claim: {
-        claimId: association.claimId ?? 'claim',
-        objectiveId: objectiveRecord.objectiveId,
-        revision: objectiveRecord.revision,
-        graphVersion: objectiveRecord.document.graphVersion,
-        consumerId: 'kairo',
-        executionRef: association.executionRef,
-        branch: association.branch,
-        executionTarget: 'interactive',
-        state: 'started',
-        active: true,
-        claimedAt: '2026-12-02T08:00:00Z',
-        expiresAt: '2026-12-03T08:00:00Z',
-        version: 1
-      },
-      binding,
-      dependencies: new Map(),
-      snapshot: {
-        issuePresent: true,
-        issueIdentifier: 'MKT-101',
-        repositoryState: 'clean',
-        headSha: SHA,
-        evidence: observed(101, { review: read.review })
-      }
-    })
-    expect(evaluation.ok).toBe(false)
-    if (!evaluation.ok) {
-      expect(evaluation.code).toBe('review_unrecorded')
+      expect(read.message).toContain('review_report_refused')
     }
   })
 
@@ -375,7 +354,12 @@ describe('objective review finding formats', () => {
       review.id,
       'completed',
       JSON.stringify({
-        review: { verdict: 'approve', headSha: SHA, ref: 'https://code.example.test/review/3' },
+        review: {
+          verdict: 'approve',
+          headSha: SHA,
+          ref: 'https://code.example.test/review/3',
+          nonce: objectiveReviewTaskNonce(review)
+        },
         findings: [{ id: 'F1', severity: 'blocking', status: 'open', summary: 'Not fixed' }]
       })
     )
@@ -425,7 +409,7 @@ describe('objective review finding formats', () => {
         `Commit: ${SHA}`,
         '**F1** blocking open: Not fixed',
         '```json',
-        '{"findings":[]}',
+        '[]',
         '```'
       ].join('\n'),
       'msg_empty_structured_prose'
@@ -495,14 +479,16 @@ describe('objective review finding formats', () => {
     ] as const
     for (const [label, line] of forms) {
       const scenario = await reviewWithProse(
-        `Verdict: approve\nCommit: ${SHA}\n${line}`,
+        ['Verdict: approve', `Commit: ${SHA}`, line, 'Findings:', '```json', '[]', '```'].join(
+          '\n'
+        ),
         `msg_bare_marker_${label}`
       )
       expect(scenario.read.ok, label).toBe(true)
       if (!scenario.read.ok) {
         continue
       }
-      expect(scenario.read.review.findingsRecorded, label).toBe(false)
+      expect(scenario.read.review.findingsRecorded, label).toBe(true)
       expect(scenario.read.review.findings, label).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ id: 'unrecorded', severity: 'blocking', status: 'open' })

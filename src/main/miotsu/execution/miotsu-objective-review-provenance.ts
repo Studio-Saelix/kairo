@@ -1,24 +1,21 @@
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
-import type {
-  MiotsuObjectiveEvidenceFinding,
-  MiotsuObjectiveObservedReview
-} from '../../../shared/miotsu/miotsu-objective-types'
+import type { MiotsuObjectiveObservedReview } from '../../../shared/miotsu/miotsu-objective-types'
 import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
 import {
   mergeReviewFindings,
-  parseStructuredFindings,
-  parseStructuredFindingsFromText
+  parseFencedFindingsArray,
+  parseStructuredFindings
 } from './miotsu-objective-review-findings'
-import { findObjectiveReviewTask, objectiveReviewTaskHead } from './miotsu-objective-review-task'
-
-export type MiotsuObjectiveReviewReport = Readonly<{
-  verdict: MiotsuObjectiveObservedReview['verdict']
-  headSha: string
-  ref: string
-  reviewer: string
-  findingsRecorded: boolean
-  findings: readonly MiotsuObjectiveEvidenceFinding[]
-}>
+import {
+  findObjectiveReviewTask,
+  objectiveReviewTaskHead,
+  objectiveReviewTaskNonce
+} from './miotsu-objective-review-task'
+import {
+  parseObjectiveReviewVerdictText,
+  reviewVerdict,
+  type MiotsuObjectiveReviewReport
+} from './miotsu-objective-review-verdict-text'
 
 export type MiotsuObjectiveReviewRead =
   | { ok: true; review: MiotsuObjectiveObservedReview }
@@ -68,7 +65,7 @@ function readObjectiveReview(
   },
   missingIsNone: boolean
 ): MiotsuObjectiveReviewRead {
-  const implementationAgent = workerAgentOfTask(db, input.implementationTaskId)
+  const implementationAgent = objectiveTaskWorkerAgent(db, input.implementationTaskId)
   if (implementationAgent === null) {
     return {
       ok: false,
@@ -89,7 +86,7 @@ function readObjectiveReview(
     attempt: input.attempt
   })
   const report = reportRead.report
-  const reviewer = reviewTask === null ? null : workerAgentOfTask(db, reviewTask.id)
+  const reviewer = reviewTask === null ? null : objectiveTaskWorkerAgent(db, reviewTask.id)
   if (reviewer === null || reviewer.length === 0) {
     return noReview(
       `review unavailable: review Task ${reviewTask?.id ?? 'unknown'} has no recorded reviewer agent.`
@@ -144,17 +141,24 @@ export function readObjectiveReviewTaskReport(
       message: `review unavailable: review Task ${reviewTask.id} is pinned to ${pinnedHead ?? 'no commit'}, not ${input.implementationHeadSha}.`
     }
   }
-  const report = parseReviewReport(reviewTask.result)
+  const nonce = objectiveReviewTaskNonce(reviewTask)
+  if (nonce === null) {
+    return {
+      ok: false,
+      message: `review unavailable: review Task ${reviewTask.id} has no issued nonce, so a verdict cannot be attributed.`
+    }
+  }
+  const report = parseReviewReport(reviewTask.result, nonce, input.implementationHeadSha)
   if (report === null || report.headSha !== input.implementationHeadSha) {
     return {
       ok: false,
-      message: `review report refused: review Task ${reviewTask.id} has no Verdict and Commit for ${input.implementationHeadSha}.`
+      message: `review_report_refused: review Task ${reviewTask.id} has no valid Verdict, Commit, Nonce and fenced findings array for ${input.implementationHeadSha}.`
     }
   }
   return { ok: true, report }
 }
 
-function workerAgentOfTask(db: OrchestrationDb, taskId: string): string | null {
+export function objectiveTaskWorkerAgent(db: OrchestrationDb, taskId: string): string | null {
   const dispatch = db.getDispatchContext(taskId)
   if (dispatch === undefined) {
     return null
@@ -163,7 +167,11 @@ function workerAgentOfTask(db: OrchestrationDb, taskId: string): string | null {
   return options === undefined ? null : workerStartOptionsAgent(options)
 }
 
-function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport | null {
+function parseReviewReport(
+  result: string | null,
+  nonce: string,
+  pinnedHead: string
+): MiotsuObjectiveReviewReport | null {
   if (result === null) {
     return null
   }
@@ -181,14 +189,14 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
     const verdict = reviewVerdict(source.verdict)
     const headSha = typeof source.headSha === 'string' ? source.headSha : null
     const ref = typeof source.ref === 'string' && source.ref.length > 0 ? source.ref : null
-    if (verdict === null || headSha === null || ref === null) {
+    if (verdict === null || headSha === null || ref === null || source.nonce !== nonce) {
       return null
     }
     const body = typeof parsed.body === 'string' ? parsed.body : ''
     const structured =
       parseStructuredFindings(source.findings) ??
       parseStructuredFindings(parsed.findings) ??
-      parseStructuredFindingsFromText(body)
+      parseFencedFindingsArray(body)
     return {
       verdict,
       headSha,
@@ -203,51 +211,9 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
     return null
   }
   const body = typeof parsed.body === 'string' ? parsed.body : ''
-  const subject = typeof parsed.subject === 'string' ? parsed.subject : ''
   const messageId = typeof parsed.messageId === 'string' ? parsed.messageId : ''
-  const headSha = citedCommit(`${subject}\n${body}`)
-  const verdict = citedVerdict(`${subject}\n${body}`)
-  if (headSha === null || verdict === null || messageId.length === 0) {
-    return null
-  }
-  const structured =
-    parseStructuredFindings(parsed.findings) ?? parseStructuredFindingsFromText(body)
-  return {
-    verdict,
-    headSha,
-    ref: `worker_report:${messageId}`,
-    reviewer: '',
-    findingsRecorded: structured !== null,
-    findings: mergeReviewFindings(structured, body)
-  }
-}
-
-function reviewVerdict(value: unknown): MiotsuObjectiveReviewReport['verdict'] | null {
-  return value === 'approve' ||
-    value === 'approved-with-findings-resolved' ||
-    value === 'changes_requested'
-    ? value
-    : null
-}
-
-/** A review report must cite the exact commit it reviewed; nothing is inferred when it does not. */
-function citedCommit(text: string): string | null {
-  return /\b(?:commit|head|sha)\s*[:=]?\s*([0-9a-f]{40})\b/i.exec(text)?.[1] ?? null
-}
-
-function citedVerdict(text: string): MiotsuObjectiveReviewReport['verdict'] | null {
-  const match =
-    /\bverdict\s*[:=]\s*(approved-with-findings-resolved|changes[ _]requested|approve)\b/i.exec(
-      text
-    )
-  if (match === null) {
-    return null
-  }
-  const value = match[1].toLowerCase().replace(/[ _]/g, '_')
-  if (value === 'approved-with-findings-resolved') {
-    return 'approved-with-findings-resolved'
-  }
-  return value === 'approve' ? 'approve' : 'changes_requested'
+  // The subject is metadata: it must never supply a Verdict, Commit or findings.
+  return parseObjectiveReviewVerdictText(body, messageId, pinnedHead, nonce)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -51,10 +51,8 @@ function structuredStatus(value: unknown): MiotsuObjectiveEvidenceFinding['statu
   return normalized === 'open' || normalized === 'resolved' ? normalized : null
 }
 
-/** The Task asks for a fenced JSON block; parse it before treating prose as a verdict. */
-export function parseStructuredFindingsFromText(
-  body: string
-): MiotsuObjectiveEvidenceFinding[] | null {
+/** A verdict is complete only when a fenced block is the findings array itself. */
+export function parseFencedFindingsArray(body: string): MiotsuObjectiveEvidenceFinding[] | null {
   for (const match of body.matchAll(FENCED_BLOCK)) {
     const structured = structuredFromBlock(match[1])
     if (structured !== null) {
@@ -66,11 +64,9 @@ export function parseStructuredFindingsFromText(
 
 const FENCED_BLOCK = /```(?:json)?\s*([\s\S]*?)```/gi
 
+/** An object, a string, an empty fence or a malformed array is not a findings array. */
 function structuredFromBlock(content: string): MiotsuObjectiveEvidenceFinding[] | null {
-  const parsed = parseJson(content)
-  return isRecord(parsed)
-    ? parseStructuredFindings(parsed.findings)
-    : parseStructuredFindings(parsed)
+  return parseStructuredFindings(parseJson(content))
 }
 
 function parseJson(text: string): unknown {
