@@ -6,7 +6,10 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { objectiveBindingKey } from './miotsu-objective-execution-binding'
 import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
-import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failure'
+import {
+  failObjectiveIssueGate,
+  type MiotsuObjectiveFailedAttempt
+} from './miotsu-objective-execution-gate-failure'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { readPrerequisiteMerges } from './miotsu-objective-prerequisite-merges'
 import {
@@ -31,7 +34,8 @@ export async function recoverOrPauseObjectiveMergeConflict(
   objective: MiotsuObjectiveRecord,
   binding: MiotsuObjectiveIssueBinding,
   mergeMessage: string,
-  pause: (reason: string, actionKey: string) => void
+  pause: (reason: string, actionKey: string) => void,
+  attempt?: MiotsuObjectiveFailedAttempt
 ): Promise<'recovered' | 'fenced' | 'failed' | 'paused'> {
   const recovery = await recoverObjectiveMergeConflict(
     environment,
@@ -60,7 +64,8 @@ export async function recoverOrPauseObjectiveMergeConflict(
     'merge_conflict',
     recovery.message,
     false,
-    pause
+    pause,
+    attempt
   )
   if (failure === 'failed') {
     environment.db.setMiotsuObjectiveIssuePaused(

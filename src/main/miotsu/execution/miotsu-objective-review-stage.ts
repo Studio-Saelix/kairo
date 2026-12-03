@@ -11,7 +11,10 @@ import {
   objectiveBindingKey,
   pauseMiotsuObjectiveExecution
 } from './miotsu-objective-execution-binding'
-import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failure'
+import {
+  failObjectiveIssueGate,
+  failedAttemptFromSnapshot
+} from './miotsu-objective-execution-gate-failure'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { readObjectiveReviewTaskReport } from './miotsu-objective-review-provenance'
 import {
@@ -47,6 +50,7 @@ export async function advanceObjectiveReview(
     pauseMiotsuObjectiveExecution(db, association, reason, actionKey)
   }
   const headSha = observed.evidence?.implementation?.headSha
+  const attempt = failedAttemptFromSnapshot(observed)
   const failWithoutHead = (): Promise<'failed' | 'paused'> =>
     failObjectiveIssueGate(
       environment,
@@ -56,7 +60,8 @@ export async function advanceObjectiveReview(
       'review_unavailable',
       `No observed implementation commit exists for issue ${binding.issueId}; a review cannot be pinned.`,
       false,
-      pause
+      pause,
+      attempt
     )
   const issueIdentifier =
     observed.evidence?.issue.identifier ??
@@ -138,7 +143,8 @@ export async function advanceObjectiveReview(
         'review_unavailable',
         'No dispatch adapter can launch the objective review Task.',
         false,
-        pause
+        pause,
+        attempt
       )
     }
     const launched = await ports.dispatch({
@@ -172,7 +178,8 @@ export async function advanceObjectiveReview(
         'review_unavailable',
         `The review Task could not be launched: ${launched.message}`,
         false,
-        pause
+        pause,
+        attempt
       )
     }
     return 'pending'

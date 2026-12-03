@@ -41,6 +41,52 @@ describe('Miotsu objective status scheduler', () => {
     expect(renew.mock.calls.length).toBeGreaterThanOrEqual(2)
   })
 
+  it('keeps ticking after a forward wall-clock jump', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'kairo-miotsu-objective-scheduler-clock-'))
+    const db = new OrchestrationDb(join(directory, 'orchestration.db'))
+    cleanup = async () => {
+      db.close()
+      await rm(directory, { recursive: true, force: true })
+    }
+    const renew = vi
+      .spyOn(MiotsuObjectiveService.prototype, 'renewActiveStatuses')
+      .mockResolvedValue(undefined)
+    vi.useFakeTimers()
+    const scheduler = new MiotsuObjectiveStatusScheduler(db, 10)
+    scheduler.start()
+    await vi.advanceTimersByTimeAsync(25)
+    const beforeJump = renew.mock.calls.length
+    expect(beforeJump).toBeGreaterThanOrEqual(2)
+
+    // The host clock steps an hour; the monotonic interval must not treat that as a skipped tick.
+    vi.setSystemTime(Date.now() + 60 * 60 * 1000)
+    await vi.advanceTimersByTimeAsync(25)
+    expect(renew.mock.calls.length).toBeGreaterThan(beforeJump)
+    scheduler.stop()
+  })
+
+  it('abandons a hung tick so the next scheduled tick still runs', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'kairo-miotsu-objective-scheduler-hang-'))
+    const db = new OrchestrationDb(join(directory, 'orchestration.db'))
+    cleanup = async () => {
+      db.close()
+      await rm(directory, { recursive: true, force: true })
+    }
+    let calls = 0
+    const renew = vi
+      .spyOn(MiotsuObjectiveService.prototype, 'renewActiveStatuses')
+      .mockImplementation(() => {
+        calls += 1
+        return calls === 1 ? new Promise(() => undefined) : Promise.resolve()
+      })
+    vi.useFakeTimers()
+    const scheduler = new MiotsuObjectiveStatusScheduler(db, 10)
+    scheduler.start()
+    await vi.advanceTimersByTimeAsync(70_000)
+    expect(renew.mock.calls.length).toBeGreaterThanOrEqual(2)
+    scheduler.stop()
+  })
+
   it('keeps a cold-started timer attached after the live database changes', async () => {
     const firstDirectory = await mkdtemp(join(tmpdir(), 'kairo-miotsu-objective-scheduler-a-'))
     const secondDirectory = await mkdtemp(join(tmpdir(), 'kairo-miotsu-objective-scheduler-b-'))

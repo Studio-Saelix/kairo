@@ -5,10 +5,12 @@ import type {
 } from '../../../../../shared/miotsu/miotsu-objective-execution-types'
 import type { MiotsuObjectiveIssueKind } from '../../../../../shared/miotsu/miotsu-objective-types'
 import {
+  readMiotsuObjectiveIssueRetirement,
   readNumberArray,
   readStringArray,
   setMiotsuObjectiveIssueBaseSha,
   setMiotsuObjectiveIssueConflictRecovery,
+  setMiotsuObjectiveIssueRetirement,
   setMiotsuObjectiveIssueTransition
 } from './miotsu-objective-issue-binding-progress-store'
 import { readMiotsuObjectiveIssueTransition } from './miotsu-objective-issue-transition-record'
@@ -55,6 +57,7 @@ type BindingRow = {
   review_failures: number
   base_sha: string | null
   conflict_recovery_at: string | null
+  retirement: string | null
   transition: string | null
   last_error: string | null
   created_at: string
@@ -259,6 +262,7 @@ function exposeBinding(row: BindingRow): MiotsuObjectiveIssueBinding {
     reviewFailures: row.review_failures,
     baseSha: row.base_sha ?? null,
     conflictRecoveryAt: row.conflict_recovery_at ?? null,
+    retirement: readMiotsuObjectiveIssueRetirement(row.retirement),
     transition: readMiotsuObjectiveIssueTransition(row.transition),
     lastError: row.last_error,
     createdAt: row.created_at,
@@ -276,6 +280,7 @@ export type MiotsuObjectiveIssueBindingStoreMethods = {
   setMiotsuObjectiveIssueDispatch: typeof setMiotsuObjectiveIssueDispatch
   setMiotsuObjectiveIssueBaseSha: typeof setMiotsuObjectiveIssueBaseSha
   setMiotsuObjectiveIssueConflictRecovery: typeof setMiotsuObjectiveIssueConflictRecovery
+  setMiotsuObjectiveIssueRetirement: typeof setMiotsuObjectiveIssueRetirement
   setMiotsuObjectiveIssuePaused: typeof setMiotsuObjectiveIssuePaused
 }
 
@@ -290,6 +295,7 @@ export function attachMiotsuObjectiveIssueBindingStore(ctor: { prototype: object
     setMiotsuObjectiveIssueDispatch,
     setMiotsuObjectiveIssueBaseSha,
     setMiotsuObjectiveIssueConflictRecovery,
+    setMiotsuObjectiveIssueRetirement,
     setMiotsuObjectiveIssuePaused
   })
 }

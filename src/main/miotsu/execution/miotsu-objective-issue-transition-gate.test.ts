@@ -83,7 +83,7 @@ describe('objective issue transition at its own gate', () => {
     expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
   })
 
-  it('leaves A incomplete and B blocked when the Planning transition is refused', async () => {
+  it('keeps accepted work when the Planning transition is refused and retries only the move', async () => {
     const base = objective()
     const independent: MiotsuObjectiveDocument = {
       ...base.document,
@@ -100,30 +100,67 @@ describe('objective issue transition at its own gate', () => {
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
     completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
-    const transitionIssue = vi.fn(async () => ({
-      ok: false as const,
-      message: 'insufficient_scope: issue:transition'
+    const retireAttempt = vi.fn(async () => ({
+      ok: true as const,
+      closedPullRequest: true,
+      resetBranch: true,
+      baseSha: 'b'.repeat(40)
     }))
-    const executor = new MiotsuObjectiveExecutor(context.db, ports({ transitionIssue }, context.db))
+    const reportEvidence = vi.fn(async () => ({ ok: true }))
+    let authorityRefused = true
+    const transitionIssue = vi.fn(async ({ issueId }: { issueId: number }) =>
+      authorityRefused
+        ? { ok: false as const, message: 'insufficient_scope: issue:transition' }
+        : {
+            ok: true as const,
+            transition: {
+              issueId,
+              toStateId: 'done',
+              stateId: 'done',
+              stateName: 'Done',
+              transitionedAt: '2026-12-02T12:05:00Z'
+            }
+          }
+    )
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports({ transitionIssue, retireAttempt, reportEvidence }, context.db)
+    )
 
     const advanced = await executor.advance(association, objectiveRecord)
     expect(advanced.passedIssues).toEqual([])
-    expect(advanced.pausedIssues).toEqual([101])
+    expect(advanced.pausedIssues).toEqual([])
     expect(transitionIssue).toHaveBeenCalledTimes(2)
+    expect(retireAttempt).not.toHaveBeenCalled()
     const binding = context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)
-    expect(binding?.gateState).toBe('failed')
-    expect(binding?.paused).toBe(true)
+    expect(binding?.gateState).toBe('pending')
+    expect(binding?.paused).toBe(false)
     expect(binding?.transition).toBeNull()
     expect(binding?.lastError).toContain('issue_transition_refused')
     expect(binding?.lastError).toContain('issue:transition')
-    expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('failed')
-    expect(context.db.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('failed')
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
-    // Only this branch is paused; the independent branch keeps running.
+    expect(binding?.retirement).toBeNull()
+    const evidence = context.db.getMiotsuObjectiveIssueEvidence(bindingKey(association), 101)
+    expect(evidence?.state).not.toBe('rejected')
+    expect(evidence?.evidence?.merge?.mergeSha).toBe('b'.repeat(40))
+    expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('completed')
+    expect(context.db.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('pending')
     expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.paused).toBe(
       false
     )
     expect(advanced.dispatched.map((task) => task.issueId)).toContain(103)
+
+    // The product retries the transition; the accepted merge and receipt stay in place.
+    authorityRefused = false
+    const retried = await executor.advance(association, objectiveRecord)
+    expect(retried.passedIssues).toEqual([101])
+    expect(retireAttempt).not.toHaveBeenCalled()
+    expect(
+      context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.transition?.stateId
+    ).toBe('done')
+    expect(
+      context.db.getMiotsuObjectiveIssueEvidence(bindingKey(association), 101)?.evidence?.merge
+        ?.mergeSha
+    ).toBe('b'.repeat(40))
   })
 
   it('does not transition an already-transitioned issue on a duplicate gate evaluation', async () => {

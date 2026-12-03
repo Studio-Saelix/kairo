@@ -13,7 +13,10 @@ import {
   pauseMiotsuObjectiveExecution
 } from './miotsu-objective-execution-binding'
 import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
-import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failure'
+import {
+  failObjectiveIssueGate,
+  failedAttemptFromSnapshot
+} from './miotsu-objective-execution-gate-failure'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { mergeObjectiveIssue } from './miotsu-objective-merge'
 import { recoverOrPauseObjectiveMergeConflict } from './miotsu-objective-merge-recovery'
@@ -43,6 +46,23 @@ export async function runObjectiveIssueGate(
     pauseMiotsuObjectiveExecution(db, association, reason, actionKey)
   }
   const observed = await observeObjectiveIssue(ports, association, objective, binding)
+  const attempt = failedAttemptFromSnapshot(observed)
+  const fail = (
+    code: string,
+    message: string,
+    unsupported = false
+  ): Promise<MiotsuObjectiveIssueOutcome> =>
+    failObjectiveIssueGate(
+      environment,
+      association,
+      objective,
+      binding,
+      code,
+      message,
+      unsupported,
+      pause,
+      attempt
+    )
   // A cancel, pause or superseded revision during the awaited probe fences the merge.
   const afterProbe = readObjectiveExecutionFence(db, association)
   if (afterProbe !== 'live') {
@@ -50,16 +70,7 @@ export async function runObjectiveIssueGate(
   }
   // The observation refusal names what is actually missing; a review Task can never mask it.
   if (observed.observationError !== undefined) {
-    return failObjectiveIssueGate(
-      environment,
-      association,
-      objective,
-      binding,
-      observed.observationCode ?? 'evidence_missing',
-      observed.observationError,
-      false,
-      pause
-    )
+    return fail(observed.observationCode ?? 'evidence_missing', observed.observationError)
   }
   if (binding.issueKind === 'code') {
     const reviewOutcome = await advanceObjectiveReview(
@@ -112,16 +123,7 @@ export async function runObjectiveIssueGate(
   })
   if (!preflight.ok) {
     db.setMiotsuObjectiveIssueEvidenceState(key, binding.issueId, 'rejected')
-    return failObjectiveIssueGate(
-      environment,
-      association,
-      objective,
-      binding,
-      preflight.code,
-      preflight.message,
-      false,
-      pause
-    )
+    return fail(preflight.code, preflight.message)
   }
   if (preflight.pauseForMerge) {
     db.setMiotsuObjectiveIssuePaused(
@@ -169,23 +171,15 @@ export async function runObjectiveIssueGate(
           objective,
           binding,
           merged.message,
-          pause
+          pause,
+          attempt
         )
         if (recovery === 'recovered') {
           return runObjectiveIssueGate(environment, association, objective, claim, binding)
         }
         return recovery === 'fenced' ? 'paused' : recovery
       }
-      return failObjectiveIssueGate(
-        environment,
-        association,
-        objective,
-        binding,
-        'merge_failed',
-        merged.message,
-        false,
-        pause
-      )
+      return fail('merge_failed', merged.message)
     }
     // A pause or cancel after the merge await fences the rest of this side effect.
     if (readObjectiveExecutionFence(db, association) !== 'live') {
@@ -222,16 +216,7 @@ export async function runObjectiveIssueGate(
   })
   if (!evaluation.ok) {
     db.setMiotsuObjectiveIssueEvidenceState(key, binding.issueId, 'rejected')
-    return failObjectiveIssueGate(
-      environment,
-      association,
-      objective,
-      binding,
-      evaluation.code,
-      evaluation.message,
-      false,
-      pause
-    )
+    return fail(evaluation.code, evaluation.message)
   }
   if (evaluation.pauseForMerge) {
     db.setMiotsuObjectiveIssuePaused(
@@ -249,15 +234,9 @@ export async function runObjectiveIssueGate(
     return 'paused'
   }
   if (ports.reportEvidence === undefined) {
-    return failObjectiveIssueGate(
-      environment,
-      association,
-      objective,
-      binding,
+    return fail(
       'evidence_unsubmitted',
-      'No evidence transport exists; the issue cannot complete without an accepted receipt.',
-      false,
-      pause
+      'No evidence transport exists; the issue cannot complete without an accepted receipt.'
     )
   }
   // The local gate has passed; the evidence RPC may now submit the receipt for this binding.
@@ -288,11 +267,14 @@ export async function runObjectiveIssueGate(
     ports,
     association,
     objective,
-    binding,
-    pause
+    binding
   })
-  if (!transitioned) {
+  if (transitioned === 'fenced') {
     return 'paused'
+  }
+  // A refused transition keeps the accepted work; the next tick retries only the move.
+  if (transitioned === 'refused') {
+    return 'pending'
   }
   db.db.exec('BEGIN IMMEDIATE')
   try {

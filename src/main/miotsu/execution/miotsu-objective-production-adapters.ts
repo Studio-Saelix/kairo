@@ -11,6 +11,7 @@ import { probeObjectiveIssue } from './miotsu-objective-github-observation'
 import { mergeObjectivePullRequest } from './miotsu-objective-github-merge'
 import { readOpenPullRequest } from './miotsu-objective-pull-request-observation'
 import { syncObjectiveBranch } from './miotsu-objective-branch-sync'
+import { retireObjectiveAttempt } from './miotsu-objective-attempt-retirement'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
@@ -50,6 +51,7 @@ export function createMiotsuObjectiveExecutionPorts(
     probe: (input) => probeObjectiveIssue(runtime, db, input),
     merge: (request) => mergeObjectivePullRequest(runtime, request),
     syncBranch: (request) => syncObjectiveBranch(runtime, request),
+    retireAttempt: (request) => retireObjectiveAttempt(runtime, request),
     findOpenPullRequest: async (request) => {
       const workspace = await resolveObjectiveWorkspace(runtime, request.branch)
       if (workspace === null) {

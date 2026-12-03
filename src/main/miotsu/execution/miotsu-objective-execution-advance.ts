@@ -11,6 +11,7 @@ import {
   readMiotsuObjectiveExecutionSnapshot
 } from './miotsu-objective-execution-binding'
 import { completeObjectiveExecution } from './miotsu-objective-completion-execution'
+import { settlePendingObjectiveAttemptRetirements } from './miotsu-objective-attempt-retirement-recovery'
 import { dispatchReadyObjectiveTasks } from './miotsu-objective-execution-dispatch'
 import {
   runObjectiveIssueGate,
@@ -113,6 +114,16 @@ export async function advanceMiotsuObjectiveExecution(
     return cancelledAdvance(passed, failed, pausedIssues)
   }
   if (afterGates.control.paused) {
+    return blockedAdvance(passed, failed, pausedIssues, true)
+  }
+  // Sibling gates run first, so a completed sibling merges before retirement may reset the branch.
+  // A deferred retirement waits here until every sibling is dispatched, opened or merged, or failed.
+  const retirement = await settlePendingObjectiveAttemptRetirements(
+    environment,
+    association,
+    objective
+  )
+  if (retirement.blocked) {
     return blockedAdvance(passed, failed, pausedIssues, true)
   }
   const completion = await completeObjectiveExecution(

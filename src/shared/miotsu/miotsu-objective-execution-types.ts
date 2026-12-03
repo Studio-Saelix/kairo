@@ -59,6 +59,15 @@ export type MiotsuObjectiveDocument = Readonly<{
 
 export type MiotsuObjectiveExecutionGateState = 'pending' | 'passed' | 'failed'
 
+/** A deferred or failed attempt retirement, kept so the scheduler retires it once the branch is free. */
+export type MiotsuObjectiveAttemptRetirement = Readonly<{
+  state: 'pending' | 'failed'
+  pullRequest: Readonly<{ number: number; url: string }> | null
+  reason: string
+  error: string | null
+  attempts: number
+}>
+
 export type MiotsuObjectiveEvidenceFinding = Readonly<{
   id: string
   severity: 'blocking' | 'non_blocking'
@@ -155,6 +164,8 @@ export type MiotsuObjectiveIssueBinding = Readonly<{
   baseSha: string | null
   /** Set when the single automatic merge-conflict recovery ran; a second conflict is reported instead. */
   conflictRecoveryAt: string | null
+  /** A failed attempt whose pull request and branch still need retiring before another issue starts. */
+  retirement: MiotsuObjectiveAttemptRetirement | null
   /** The Planning transition recorded when this issue's own gate passed; a missing one is reconciled later. */
   transition: MiotsuObjectiveIssueTransition | null
   lastError: string | null

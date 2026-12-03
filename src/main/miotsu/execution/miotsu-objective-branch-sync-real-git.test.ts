@@ -3,7 +3,10 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { syncObjectiveBranchAtPath } from './miotsu-objective-branch-sync'
+import {
+  resetObjectiveBranchAtPath,
+  syncObjectiveBranchAtPath
+} from './miotsu-objective-branch-sync'
 
 describe('objective branch sync against real git', () => {
   const tempPaths: string[] = []
@@ -79,6 +82,26 @@ describe('objective branch sync against real git', () => {
     expect(git('rev-parse', 'HEAD').trim()).toBe(mergeSha)
     expect(git('rev-parse', 'origin/accept/a4').trim()).toBe(mergeSha)
     expect(git('rev-parse', 'origin/accept/a4').trim()).not.toBe(branchHead)
+    expect(git('status', '--porcelain').trim()).toBe('')
+  })
+
+  it('drops a failed attempt commit by resetting the branch to the fetched base', async () => {
+    const { repoPath, git, branchHead } = repository('export const value = 2\n', {
+      file: 'src/other.js',
+      text: 'export const other = 1\n'
+    })
+    const base = git('rev-parse', 'origin/main').trim()
+
+    const reset = await resetObjectiveBranchAtPath(repoPath, {
+      branch: 'accept/a4',
+      baseBranch: 'main'
+    })
+
+    expect(reset).toMatchObject({ ok: true, baseSha: base, reset: true })
+    expect(git('rev-parse', 'HEAD').trim()).toBe(base)
+    expect(git('rev-parse', 'origin/accept/a4').trim()).toBe(base)
+    expect(git('rev-parse', 'HEAD').trim()).not.toBe(branchHead)
+    expect(git('show', 'HEAD:src/math.js')).toBe('export const value = 1\n')
     expect(git('status', '--porcelain').trim()).toBe('')
   })
 

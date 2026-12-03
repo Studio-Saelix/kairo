@@ -223,8 +223,12 @@ export async function renewActiveObjectiveStatuses(runtime: MiotsuObjectiveRunti
       if (status.error.detail !== 'inactive_claim') {
         continue
       }
-      // A stale claim resumes only as the same credential and execution reference.
-      await startObjective(runtime, selection)
+      // A stale claim resumes only as the same credential and execution reference. Advance in
+      // the same tick: the resume is not a reason to leave the gate unevaluated for an interval.
+      const resumed = await startObjective(runtime, selection)
+      if (resumed.ok && resumed.association.started) {
+        await runtime.advanceExecution?.(resumed.association, resumed.objective)
+      }
     } catch {
       // A transient failure is retried on the next tick; one association never stops the loop.
     }
