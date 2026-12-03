@@ -105,28 +105,27 @@ async function assertBoundaryRetryGuard(page: Page): Promise<void> {
     .getByRole('alert', { includeHidden: true })
     .filter({ hasText: 'Onboarding hit an error.' })
   await expect(boundary).toHaveCount(0)
-  // One-shot throw from the settings object useOnboardingFlow reads during render.
   await page.evaluate(() => {
     const store = window.__store!
     const settings = store.getState().settings!
-    let thrown = false
-    const onceThrowing = new Proxy(settings, {
+    const scope = window as unknown as { __kairoOnboardingThrow?: boolean }
+    scope.__kairoOnboardingThrow = true
+    const throwing = new Proxy(settings, {
       get(target, property, receiver) {
-        if (property === 'defaultTuiAgent' && !thrown) {
-          thrown = true
+        if (property === 'defaultTuiAgent' && scope.__kairoOnboardingThrow) {
           throw new Error('Isolated onboarding settings render failure')
         }
         // oxlint-disable-next-line anti-slop/no-reflect-get -- Proxy `get` trap: only Reflect.get forwards a raw string|symbol key with the proxy receiver.
         return Reflect.get(target, property, receiver)
       }
     })
-    store.setState({ settings: onceThrowing })
+    store.setState({ settings: throwing })
   })
   await expect(boundary).toBeVisible()
-  const dontSend = page.getByRole('button', { name: 'Don’t send', exact: true })
-  if (await dontSend.isVisible().catch(() => false)) {
-    await dontSend.click()
-  }
+  await page.getByRole('button', { name: 'Don’t send', exact: true }).click()
+  await page.evaluate(() => {
+    ;(window as unknown as { __kairoOnboardingThrow?: boolean }).__kairoOnboardingThrow = false
+  })
   expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
   await boundary.getByRole('button', { name: 'Retry', exact: true }).click()
   await expect(
