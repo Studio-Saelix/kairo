@@ -71,9 +71,9 @@ it('renders a fresh body with one snapshot and the configured footer', () => {
   const body = [
     'notes',
     '',
-    '<!-- kairo-release-snapshot: ' + 'a'.repeat(40) + ' -->',
+    `<!-- kairo-release-snapshot: ${'a'.repeat(40)} -->`,
     '',
-    '<!-- kairo-release-snapshot: ' + 'b'.repeat(40) + ' -->',
+    `<!-- kairo-release-snapshot: ${'b'.repeat(40)} -->`,
     '',
     'This PR was generated with Release Please.'
   ].join('\n')

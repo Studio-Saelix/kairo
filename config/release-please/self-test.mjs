@@ -350,9 +350,9 @@ const existingPrBody = [
   '---',
   'This PR was generated with [Release Please](https://github.com/googleapis/release-please).',
   '',
-  '<!-- kairo-release-snapshot: ' + 'a'.repeat(40) + ' -->',
+  `<!-- kairo-release-snapshot: ${'a'.repeat(40)} -->`,
   '',
-  '<!-- kairo-release-snapshot: ' + 'b'.repeat(40) + ' -->'
+  `<!-- kairo-release-snapshot: ${'b'.repeat(40)} -->`
 ].join('\n')
 const existingGithub = {
   ...simulationGithub,
