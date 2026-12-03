@@ -20,6 +20,7 @@ import { OnboardingFooter } from './OnboardingFooter'
 import { shouldRequestOnboardingSkipConfirmation } from './onboarding-dismiss-target'
 import logo from '../../../../../resources/logo.svg'
 import { useTranslate } from '@/i18n/use-translate'
+import { useAppStore } from '@/store/index'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 import { useScrollEdgeFades } from '@/lib/list-interaction/use-scroll-edge-fades'
 import { AgentSurfaceStep } from './AgentSurfaceStep'
@@ -80,6 +81,10 @@ export default function OnboardingFlow({
   const confirmSkipOnboarding = useCallback(() => {
     const advancedVia = skipConfirmAdvancedViaRef.current
     setSkipConfirmOpen(false)
+    // Settings failed to hydrate: keep onboarding on its retry surface instead of writing defaults.
+    if (!useAppStore.getState().settings) {
+      return
+    }
     void flowDismissOnboarding(advancedVia)
   }, [flowDismissOnboarding])
 
