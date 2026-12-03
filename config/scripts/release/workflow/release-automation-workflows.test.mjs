@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { checkPerformanceSection } from '../../../../.github/scripts/check-pr-performance-section.mjs'
 import { parse } from 'yaml'
 import { expect, it } from 'vitest'
+import { classifyPrJobs } from '../../workflow/source-routing/pr-code-change-scope.mjs'
 
 function workflow(path) {
   return parse(readFileSync(path, 'utf8'))
@@ -238,4 +239,37 @@ it('validates pull request titles inside the required PR aggregate, including ed
   const titleStep = step(file, 'code_paths', 'Check conventional pull request title')
   expect(titleStep.env.PR_TITLE).toContain('github.event.pull_request.title')
   expect(titleStep.run).toContain('config/scripts/release/pr-title/check-pr-title.mjs')
+})
+
+it('runs the release-please self-test in the required PR aggregate', () => {
+  const file = workflow('.github/workflows/pr.yml')
+  const job = file.jobs.release_automation
+  expect(job).toBeDefined()
+  expect(job['timeout-minutes']).toBeLessThan(360)
+  expect(
+    job.steps.find((candidate) => candidate.name === 'Checkout with full release history').with[
+      'fetch-depth'
+    ]
+  ).toBe(0)
+  expect(
+    step(file, 'release_automation', 'Prove release automation against this checkout').run
+  ).toContain('config/release-please/self-test.mjs')
+
+  expect(file.jobs.verify.needs).toContain('release_automation')
+  expect(step(file, 'verify', 'Require successful checks').run).toContain(
+    'check_job release_automation'
+  )
+})
+
+it('routes release path changes to the PR self-test job', () => {
+  for (const changed of [
+    'config/release-please/self-test.mjs',
+    'config/release-please/.release-please-manifest.json',
+    'config/scripts/release/versioning/create-release-tag.mjs',
+    '.github/workflows/release-please.yml',
+    '.github/workflows/release-linux.yml'
+  ]) {
+    expect(classifyPrJobs([changed]).release_automation, changed).toBe(true)
+  }
+  expect(classifyPrJobs(['src/main/index.ts']).release_automation).toBe(false)
 })

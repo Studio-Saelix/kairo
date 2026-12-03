@@ -18,9 +18,31 @@ import { CommitSplit } from 'release-please/build/src/util/commit-split.js'
 import { filteredScm } from './run.mjs'
 import { withFreshReleaseBody } from '../scripts/release/release-please/release-pr-freshness.mjs'
 import { extractReleaseSnapshots } from '../scripts/release/versioning/release-snapshot.mjs'
+import {
+  findReleaseCommit,
+  verifyReleaseCommit
+} from '../scripts/release/versioning/create-release-tag.mjs'
 
 const silentLogger = { error() {}, warn() {}, info() {}, debug() {}, trace() {} }
 setLogger(silentLogger)
+
+const configFile = 'config/release-please/release-please-config.json'
+const manifestFile = 'config/release-please/.release-please-manifest.json'
+const config = JSON.parse(readFileSync(configFile, 'utf8'))
+const versions = JSON.parse(readFileSync(manifestFile, 'utf8'))
+const manifestVersion = versions['.']
+const packageVersion = JSON.parse(readFileSync('package.json', 'utf8')).version
+assert.match(manifestVersion, /^\d+\.\d+\.\d+$/, 'the manifest carries a version')
+assert.equal(
+  packageVersion,
+  manifestVersion,
+  'package.json and the release manifest agree before the tagger runs'
+)
+// Every release cycle reads the version from the checkout, so the proof must too. The next version
+// is a patch bump because a sync-only cycle contains no feature or breaking commit.
+const [manifestMajor, manifestMinor, manifestPatch] = manifestVersion.split('.').map(Number)
+const nextVersion = `${manifestMajor}.${manifestMinor}.${manifestPatch + 1}`
+const nextMinorVersion = `${manifestMajor}.${manifestMinor + 1}.0`
 
 const context = { owner: 'Studio-Saelix', repo: 'kairo', targetBranch: 'main' }
 const pullRequest = (overrides) => ({
@@ -47,7 +69,7 @@ const syncMerge = {
 }
 const releaseTagCommit = {
   sha: 'release-tag-commit',
-  message: 'chore: release 0.1.0',
+  message: `chore: release ${manifestVersion}`,
   pullRequest: undefined,
   files: ['package.json']
 }
@@ -76,7 +98,7 @@ assert.deepEqual(
   parsed.map((commit) => `${commit.type}:${commit.scope ?? ''}:${commit.bareMessage}`),
   [
     'chore:sync:sync upstream v1.4.287',
-    'chore::release 0.1.0',
+    `chore::release ${manifestVersion}`,
     'feat:vault:add a Kairo feature (#70)'
   ],
   'a merge commit with a conventional PR title must parse as one conventional commit'
@@ -153,7 +175,7 @@ const fakeGithub = {
               return {
                 data: {
                   number: pull_number,
-                  title: 'chore: release 0.1.1',
+                  title: `chore: release ${manifestVersion}`,
                   body: '',
                   base: { ref: 'main' },
                   head: {
@@ -201,15 +223,25 @@ const syncOnly = parseConventionalCommits(
   silentLogger
 )
 assert.equal(
-  versioning.bump(Version.parse('0.1.0'), syncOnly).toString(),
-  '0.1.1',
+  versioning.bump(Version.parse(manifestVersion), syncOnly).toString(),
+  nextVersion,
   'a sync only cycle may only patch bump for the maintenance line'
 )
-
-const configFile = 'config/release-please/release-please-config.json'
-const manifestFile = 'config/release-please/.release-please-manifest.json'
-const config = JSON.parse(readFileSync(configFile, 'utf8'))
-const versions = JSON.parse(readFileSync(manifestFile, 'utf8'))
+const featureCommit = {
+  sha: 'feature-commit',
+  message: 'feat(vault): add the next Kairo feature (#81)',
+  pullRequest: undefined,
+  files: ['src/vault.ts']
+}
+const featureOnly = parseConventionalCommits(
+  filterKairoReleaseCommits([featureCommit], context),
+  silentLogger
+)
+assert.equal(
+  versioning.bump(Version.parse(manifestVersion), featureOnly).toString(),
+  nextMinorVersion,
+  'a feature bumps the minor version before 1.0, so the next release can be 0.3.0'
+)
 assert.equal(config.packages['.']['changelog-path'], 'docs/releases/CHANGELOG.md')
 const configOnlyGithub = {
   repository: { owner: 'Studio-Saelix', repo: 'kairo', defaultBranch: 'main' },
@@ -237,7 +269,7 @@ const parsedManifest = await Manifest.fromManifest(
   manifestFile,
   { skipLabeling: true }
 )
-assert.equal(parsedManifest.releasedVersions['.'].toString(), '0.1.0')
+assert.equal(parsedManifest.releasedVersions['.'].toString(), manifestVersion)
 assert.equal(parsedManifest.repositoryConfig['.'].bumpMinorPreMajor, true)
 assert.equal(parsedManifest.repositoryConfig['.'].includeComponentInTag, false)
 
@@ -259,22 +291,24 @@ const simulationGithub = {
   async getFileContentsOnBranch(path) {
     if (path === 'package.json') {
       return {
-        content: Buffer.from(JSON.stringify({ name: 'kairo', version: '0.1.0' })).toString('base64')
+        content: Buffer.from(JSON.stringify({ name: 'kairo', version: manifestVersion })).toString(
+          'base64'
+        )
       }
     }
     throw new Error(`unexpected file ${path}`)
   },
   async *releaseIterator() {
     yield {
-      name: 'v0.1.0',
-      tagName: 'v0.1.0',
+      name: `v${manifestVersion}`,
+      tagName: `v${manifestVersion}`,
       sha: releaseTagCommit.sha,
       draft: false,
       url: 'https://example.test'
     }
   },
   async *tagIterator() {
-    yield { name: 'v0.1.0', sha: releaseTagCommit.sha }
+    yield { name: `v${manifestVersion}`, sha: releaseTagCommit.sha }
   },
   async *mergeCommitIterator() {
     for (const commit of filterKairoReleaseCommits([syncMerge, releaseTagCommit], context)) {
@@ -314,7 +348,7 @@ const simulationManifest = await Manifest.fromManifest(
 )
 await simulationManifest.createPullRequests()
 assert.equal(simulatedPullRequests.length, 1, 'one release pull request for the sync')
-assert.equal(simulatedPullRequests[0].pullRequest.title, 'chore: release 0.1.1')
+assert.equal(simulatedPullRequests[0].pullRequest.title, `chore: release ${nextVersion}`)
 assert.match(
   simulatedPullRequests[0].pullRequest.body,
   /## Performance\n\nNone, because a release pull request/,
@@ -330,7 +364,10 @@ const changelogUpdate = simulatedPullRequests[0].updates.find(
 )
 assert.ok(changelogUpdate, 'the changelog lives under an existing directory')
 const changelogContent = changelogUpdate.updater.updateContent('')
-assert.match(changelogContent, /## \[0\.1\.1\]/)
+assert.ok(
+  changelogContent.includes(`## [${nextVersion}]`),
+  'the changelog records the next version'
+)
 assert.match(changelogContent, /sync upstream v1\.4\.287/)
 assert.doesNotMatch(changelogContent, /upstream feature/)
 
@@ -341,7 +378,7 @@ const existingPrBody = [
   ':robot: I have created a release *beep* *boop*',
   '---',
   '',
-  '## [0.1.1](https://example.test) (2026-12-02)',
+  `## [${nextVersion}](https://example.test) (2026-12-02)`,
   '',
   '### Features',
   '',
@@ -362,7 +399,7 @@ const existingGithub = {
         number: 75,
         headBranchName: 'release-please--branches--main--components--kairo',
         baseBranchName: 'main',
-        title: 'chore: release 0.1.1',
+        title: `chore: release ${nextVersion}`,
         body: existingPrBody,
         labels: ['autorelease: pending'],
         files: []
@@ -460,6 +497,37 @@ try {
   if (error.status !== 128) {
     throw error
   }
+}
+
+// Real-history proof for the 0.2.0 release: the tagger must pick the merged release pull request
+// 8f8ddae, not HEAD, for as long as that release commit stays on first-parent main.
+const RELEASE_0_2_0_COMMIT = '8f8ddae4e37774de3f6752ea2e99f0008ec1d841'
+try {
+  execFileSync('git', ['cat-file', '-e', `${RELEASE_0_2_0_COMMIT}^{commit}`], { stdio: 'ignore' })
+  execFileSync('git', ['rev-parse', '--verify', 'refs/tags/v0.1.0'], { stdio: 'ignore' })
+  const found = findReleaseCommit({ version: '0.2.0', cwd: process.cwd() })
+  assert.equal(found.commit, RELEASE_0_2_0_COMMIT, 'the tagger finds 0.2.0 at its release merge')
+  assert.equal(found.previous, 'v0.1.0')
+  verifyReleaseCommit({
+    releaseCommit: found.commit,
+    version: '0.2.0',
+    cwd: process.cwd()
+  })
+  const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  const ahead = Number(
+    execFileSync('git', ['rev-list', '--count', `${RELEASE_0_2_0_COMMIT}..HEAD`], {
+      encoding: 'utf8'
+    }).trim()
+  )
+  if (head !== RELEASE_0_2_0_COMMIT) {
+    assert.ok(ahead > 0, 'newer commits sit above the 0.2.0 release commit')
+  }
+  console.log('[release-please] real-history 0.2.0 tag proof passed')
+} catch (error) {
+  if (error.status !== 128) {
+    throw error
+  }
+  console.log('[release-please] real-history 0.2.0 tag proof skipped outside full history')
 }
 
 // Real-history proof against the pinned release-please CommitSplit. Synthetic commits above already

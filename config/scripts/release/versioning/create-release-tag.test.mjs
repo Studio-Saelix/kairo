@@ -192,6 +192,41 @@ it('tags the release merge commit that introduced the version, not later main HE
   expect(git(cwd, 'rev-parse', 'refs/tags/v0.1.1^{commit}')).toBe(release)
 })
 
+it('tags the merged 0.2.0 release pull request while newer commits sit above it', () => {
+  const { cwd } = baseRepo()
+  const release = releaseMerge(cwd, { version: '0.2.0' })
+  write(cwd, 'after-release.txt', 'merged before main moved on\n')
+  const newer = commitAll(cwd, 'fix(release): land after the 0.2.0 release pull request')
+  expect(newer).not.toBe(release)
+
+  expect(reconcile(cwd, release)).toMatchObject({
+    created: true,
+    tag: 'v0.2.0',
+    commit: release
+  })
+  expect(git(cwd, 'rev-parse', 'refs/tags/v0.2.0^{commit}')).toBe(release)
+  expect(git(cwd, 'rev-parse', 'refs/tags/v0.2.0^{commit}')).not.toBe(git(cwd, 'rev-parse', 'HEAD'))
+})
+
+it('tags the next 0.3.0 release after 0.2.0 with newer commits above both', () => {
+  const { cwd } = baseRepo()
+  const first = releaseMerge(cwd, { version: '0.2.0' })
+  expect(reconcile(cwd, first)).toMatchObject({ tag: 'v0.2.0', commit: first })
+
+  write(cwd, 'between-releases.txt', 'work between 0.2.0 and 0.3.0\n')
+  commitAll(cwd, 'feat(vault): ship the next feature')
+  const second = releaseMerge(cwd, { version: '0.3.0' })
+  write(cwd, 'after-0.3.0.txt', 'main moves after the release\n')
+  commitAll(cwd, 'fix(release): land after the 0.3.0 release pull request')
+
+  expect(reconcile(cwd, second)).toMatchObject({
+    created: true,
+    tag: 'v0.3.0',
+    commit: second
+  })
+  expect(git(cwd, 'rev-parse', 'refs/tags/v0.3.0^{commit}')).toBe(second)
+})
+
 it('refuses a release pull request that is behind main and would omit changes', () => {
   const { cwd } = baseRepo()
   const release = releaseMerge(cwd, { stale: true })
