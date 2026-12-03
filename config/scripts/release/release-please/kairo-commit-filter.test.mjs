@@ -87,6 +87,11 @@ it('reads only the first-parent Kairo line bounded by the exact manifest tag', (
   expect(commits.map((entry) => entry.sha)).toEqual([after, merge, kairo])
   expect(commits.map((entry) => entry.sha)).not.toContain(upstreamOne)
   expect(commits.map((entry) => entry.sha)).not.toContain(upstreamTwo)
+  expect(commits.map((entry) => entry.files)).toEqual([
+    ['after.txt'],
+    ['upstream.txt'],
+    ['vault.txt']
+  ])
 })
 
 it('uses the manifest tag rather than a numerically higher tag elsewhere', () => {

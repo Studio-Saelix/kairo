@@ -117,7 +117,7 @@ jobs:
           # Tag push events are immediate, but release-please reads tags through the API. Wait, even
           # on a rerun, so the next step sees the release instead of opening a duplicate PR.
           for attempt in $(seq 1 15); do
-            if gh api "repos/${GITHUB_REPOSITORY}/tags?per_page=100" --paginate --jq '.[].name' | grep -Fxq "$tag"; then
+            if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${tag}" >/dev/null 2>&1; then
               exit 0
             fi
             sleep 2

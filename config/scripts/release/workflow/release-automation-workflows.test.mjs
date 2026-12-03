@@ -70,6 +70,8 @@ it('runs release-please on main with the org app from the release-automation env
   expect(update.run).toContain('config/release-please/run.mjs')
   expect(update.run).toContain('--head-sha')
   expect(update.run).toContain('--app-author')
+  expect(tag.run).not.toContain('grep -Fxq')
+  expect(tag.run).toContain('git/ref/tags/')
   expect(JSON.stringify(file)).not.toContain('KAIRO_UPDATE_SIGNING_KEY')
 })
 
