@@ -227,6 +227,9 @@ export async function recordRolloutPayload(
   lastIssuedAtText = usable.issuedAt
   lastDigest = usable.digest
   if (hasRollout) {
+    if (!patch) {
+      return false
+    }
     pending = pending ? foldRolloutPatches(pending, patch) : patch
     pendingMeta = usable
     saving ??= drainRolloutSaves()
