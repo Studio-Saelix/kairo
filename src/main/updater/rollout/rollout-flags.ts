@@ -15,7 +15,11 @@ export const ROLLOUT_FLAG_NAMES = ['mac-menu-bar-helper', 'journal-stored-output
 export type RolloutFlagName = (typeof ROLLOUT_FLAG_NAMES)[number]
 
 // A flag on everywhere has only its kill switch: `on` at any percent changes nothing.
-const BAKED_ON: ReadonlySet<RolloutFlagName> = new Set(['journal-stored-output-writes'])
+// Kairo keeps the macOS menu-bar helper outside the main process by default.
+const BAKED_ON: ReadonlySet<RolloutFlagName> = new Set([
+  'mac-menu-bar-helper',
+  'journal-stored-output-writes'
+])
 
 /** Prerelease (hourly/team) builds dogfood each flip before any stable percentage. */
 export function bakedRolloutFlag(name: RolloutFlagName, appVersion: string): boolean {

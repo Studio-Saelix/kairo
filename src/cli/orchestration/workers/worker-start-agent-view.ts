@@ -42,7 +42,7 @@ export function isUnobservedTurnStart(value: WorkerStartAgentReceipt): boolean {
   )
 }
 
-/** Its agent wasn't ready at the budget; Orca still waits on it and types the task in once it is. */
+/** Its agent wasn't ready at the budget; Kairo still waits on it and types the task in once it is. */
 export function isAwaitingAgent(value: Pick<WorkerStartAgentReceipt, 'state'>): boolean {
   return value.state === 'starting'
 }
@@ -120,7 +120,7 @@ export const WORKER_START_VIEW: OrchestrationAgentView<WorkerStartAgentReceipt, 
         reminder: value.openQuestion,
         terminals: value.terminals,
         next: unobserved
-          ? `Task typed in but the worker hasn't been seen starting; don't resend or abandon it. End your turn; Orca wakes you when it reports. If nothing arrives, run ${renderOrchestrationArgv([CLI_COMMAND_NAME, 'orchestration', 'worker-show', '--dispatch', value.dispatchId])}.`
+          ? `Task typed in but the worker hasn't been seen starting; don't resend or abandon it. End your turn; Kairo wakes you when it reports. If nothing arrives, run ${renderOrchestrationArgv([CLI_COMMAND_NAME, 'orchestration', 'worker-show', '--dispatch', value.dispatchId])}.`
           : value.recovery
             ? value.recovery
             : value.next

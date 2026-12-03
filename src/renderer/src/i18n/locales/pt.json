@@ -5277,7 +5277,7 @@
           "AntigravityUsageNoticeRow": {
             "notShownCompact": "Não exibido",
             "notShown": "Não exibido, conforme as orientações do Google",
-            "why": "Para seguir as orientações do Google, o Orca não lê a cota em tempo real do Antigravity. Você ainda verá um aviso quando ela acabar."
+            "why": "Para seguir as orientações do Google, o Kairo não lê a cota em tempo real do Antigravity. Você ainda verá um aviso quando ela acabar."
           }
         }
       },
@@ -25193,18 +25193,18 @@
           "diskSpace": "espaço em disco",
           "cleanup": "limpeza",
           "chatHistory": "excluir histórico de chats",
-          "orcaConfirmTitle": "Excluir os chats do Orca dos espaços de trabalho excluídos?",
-          "orcaConfirmDescription": "O Orca vai excluir os chats dele de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados.",
+          "orcaConfirmTitle": "Excluir os chats do Kairo dos espaços de trabalho excluídos?",
+          "orcaConfirmDescription": "O Kairo vai excluir os chats dele de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados.",
           "cliConfirmTitle": "Excluir o histórico do Claude Code e do Codex dos espaços de trabalho excluídos?",
-          "cliConfirmDescription": "O Orca vai excluir os chats do Claude Code e do Codex de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados.",
+          "cliConfirmDescription": "O Kairo vai excluir os chats do Claude Code e do Codex de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados.",
           "cliTitle": "Excluir o histórico do Claude Code e do Codex quando um espaço de trabalho for excluído",
           "cliDescription": "As transcrições do Claude Code e do Codex de espaços de trabalho excluídos são removidas automaticamente para liberar espaço em disco. Elas não podem ser recuperadas.",
-          "orcaTitle": "Excluir os chats do Orca quando um espaço de trabalho for excluído",
-          "orcaDescription": "Os chats do Orca de espaços de trabalho excluídos são removidos automaticamente para liberar espaço em disco. Eles não podem ser recuperados.",
+          "orcaTitle": "Excluir os chats do Kairo quando um espaço de trabalho for excluído",
+          "orcaDescription": "Os chats do Kairo de espaços de trabalho excluídos são removidos automaticamente para liberar espaço em disco. Eles não podem ser recuperados.",
           "legacyTitle": "Excluir o histórico de agentes quando um espaço de trabalho for excluído",
-          "legacyDescription": "Os chats do Orca, do Claude Code e do Codex de espaços de trabalho excluídos são removidos automaticamente para liberar espaço em disco. Eles não podem ser recuperados.",
+          "legacyDescription": "Os chats do Kairo, do Claude Code e do Codex de espaços de trabalho excluídos são removidos automaticamente para liberar espaço em disco. Eles não podem ser recuperados.",
           "legacyConfirmTitle": "Excluir o histórico de agentes dos espaços de trabalho excluídos?",
-          "legacyConfirmDescription": "O Orca vai excluir os chats do Orca, do Claude Code e do Codex de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados."
+          "legacyConfirmDescription": "O Kairo vai excluir os chats do Kairo, do Claude Code e do Codex de espaços de trabalho que não existem mais, incluindo os excluídos antes de hoje. Os chats dos espaços de trabalho que você ainda tem são mantidos. Chats excluídos não podem ser recuperados."
         }
       },
       "notifications": {
@@ -31764,9 +31764,9 @@
     "toastFailedCount_many": "{{count}} atualizações falharam",
     "toastClose": "Fechar",
     "queued": "Na fila",
-    "unreadAfterUpdate": "O Orca não conseguiu ler a versão de {{location}} após a atualização.",
-    "readsVersion": "O Orca lê o {{agent}} {{version}} de {{location}}.",
-    "readsBehindLatest": "O Orca lê o {{agent}} {{version}} de {{location}}; a versão mais recente é {{latest}}."
+    "unreadAfterUpdate": "O Kairo não conseguiu ler a versão de {{location}} após a atualização.",
+    "readsVersion": "O Kairo lê o {{agent}} {{version}} de {{location}}.",
+    "readsBehindLatest": "O Kairo lê o {{agent}} {{version}} de {{location}}; a versão mais recente é {{latest}}."
   },
   "backgroundWorkerPaused": {
     "title": "Alguns trabalhos em segundo plano foram pausados após falhas repetidas",

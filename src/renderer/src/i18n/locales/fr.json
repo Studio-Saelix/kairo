@@ -6212,7 +6212,7 @@
           "AntigravityUsageNoticeRow": {
             "notShownCompact": "Non affiché",
             "notShown": "Non affiché, conformément aux consignes de Google",
-            "why": "Pour suivre les consignes de Google, Orca ne lit pas le quota en direct d’Antigravity. Vous verrez quand même un avis lorsqu’il sera épuisé."
+            "why": "Pour suivre les consignes de Google, Kairo ne lit pas le quota en direct d’Antigravity. Vous verrez quand même un avis lorsqu’il sera épuisé."
           }
         }
       },
@@ -24034,18 +24034,18 @@
           "diskSpace": "espace disque",
           "cleanup": "nettoyage",
           "chatHistory": "supprimer l'historique des chats",
-          "orcaConfirmTitle": "Supprimer les chats Orca des espaces de travail supprimés ?",
-          "orcaConfirmDescription": "Orca supprimera ses chats des espaces de travail qui n'existent plus, y compris ceux supprimés avant aujourd'hui. Les chats des espaces de travail que vous avez encore sont conservés. Les chats supprimés ne peuvent pas être récupérés.",
+          "orcaConfirmTitle": "Supprimer les chats Kairo des espaces de travail supprimés ?",
+          "orcaConfirmDescription": "Kairo supprimera ses chats des espaces de travail qui n'existent plus, y compris ceux supprimés avant aujourd'hui. Les chats des espaces de travail que vous avez encore sont conservés. Les chats supprimés ne peuvent pas être récupérés.",
           "cliConfirmTitle": "Supprimer l'historique Claude Code et Codex des espaces de travail supprimés ?",
-          "cliConfirmDescription": "Orca supprimera les chats Claude Code et Codex des espaces de travail qui n'existent plus, y compris ceux supprimés avant aujourd'hui. Les chats des espaces de travail que vous avez encore sont conservés. Les chats supprimés ne peuvent pas être récupérés.",
+          "cliConfirmDescription": "Kairo supprimera les chats Claude Code et Codex des espaces de travail qui n'existent plus, y compris ceux supprimés avant aujourd'hui. Les chats des espaces de travail que vous avez encore sont conservés. Les chats supprimés ne peuvent pas être récupérés.",
           "cliTitle": "Supprimer l'historique Claude Code et Codex à la suppression d'un espace de travail",
           "cliDescription": "Les transcriptions Claude Code et Codex des espaces de travail supprimés sont retirées automatiquement pour libérer de l'espace disque. Elles ne peuvent pas être récupérées.",
-          "orcaTitle": "Supprimer les chats Orca à la suppression d'un espace de travail",
-          "orcaDescription": "Les chats Orca des espaces de travail supprimés sont retirés automatiquement pour libérer de l'espace disque. Ils ne peuvent pas être récupérés.",
+          "orcaTitle": "Supprimer les chats Kairo à la suppression d'un espace de travail",
+          "orcaDescription": "Les chats Kairo des espaces de travail supprimés sont retirés automatiquement pour libérer de l'espace disque. Ils ne peuvent pas être récupérés.",
           "legacyTitle": "Supprimer l'historique des agents à la suppression d'un espace de travail",
-          "legacyDescription": "Les chats Orca, Claude Code et Codex des espaces de travail supprimés sont retirés automatiquement pour libérer de l'espace disque. Ils ne peuvent pas être récupérés.",
+          "legacyDescription": "Les chats Kairo, Claude Code et Codex des espaces de travail supprimés sont retirés automatiquement pour libérer de l'espace disque. Ils ne peuvent pas être récupérés.",
           "legacyConfirmTitle": "Supprimer l'historique des agents des espaces de travail supprimés ?",
-          "legacyConfirmDescription": "Orca supprimera les chats Orca, Claude Code et Codex des espaces de travail qui n'existent plus, y compris ceux supprimés avant aujourd'hui. Les chats des espaces de travail que vous avez encore sont conservés. Les chats supprimés ne peuvent pas être récupérés."
+          "legacyConfirmDescription": "Kairo supprimera les chats Kairo, Claude Code et Codex des espaces de travail qui n'existent plus, y compris ceux supprimés avant aujourd'hui. Les chats des espaces de travail que vous avez encore sont conservés. Les chats supprimés ne peuvent pas être récupérés."
         }
       },
       "notifications": {
@@ -31332,9 +31332,9 @@
     "toastFailedCount_many": "{{count}} mises à jour ont échoué",
     "toastClose": "Fermer",
     "queued": "En file d'attente",
-    "unreadAfterUpdate": "Orca n'a pas pu lire la version de {{location}} après la mise à jour.",
-    "readsVersion": "Orca lit {{agent}} {{version}} depuis {{location}}.",
-    "readsBehindLatest": "Orca lit {{agent}} {{version}} depuis {{location}} ; la dernière version est {{latest}}."
+    "unreadAfterUpdate": "Kairo n'a pas pu lire la version de {{location}} après la mise à jour.",
+    "readsVersion": "Kairo lit {{agent}} {{version}} depuis {{location}}.",
+    "readsBehindLatest": "Kairo lit {{agent}} {{version}} depuis {{location}} ; la dernière version est {{latest}}."
   },
   "backgroundWorkerPaused": {
     "title": "Certaines tâches d'arrière-plan sont en pause après des plantages répétés",

@@ -3747,8 +3747,8 @@
         "copied_other": "Copied {{count}} servers from {{host}}"
       },
       "found": {
-        "movedMany_one": "Moved {{count}} server to Orca",
-        "movedMany_other": "Moved {{count}} servers to Orca",
+        "movedMany_one": "Moved {{count}} server to Kairo",
+        "movedMany_other": "Moved {{count}} servers to Kairo",
         "summary": "Found {{count}} servers in {{agents}}",
         "summary_one": "Found {{count}} server in {{agents}}",
         "summary_other": "Found {{count}} servers in {{agents}}"
@@ -3779,8 +3779,8 @@
         "someOff_other": "{{name}} turned off for {{count}} agents",
         "someOn_one": "{{name}} turned on for {{count}} agent",
         "someOn_other": "{{name}} turned on for {{count}} agents",
-        "staleTerminalsAllBusy_one": "{{count}} running session is still working. Restart it when idle to reconnect Orca’s MCP servers.",
-        "staleTerminalsAllBusy_other": "{{count}} running sessions are still working. Restart them when idle to reconnect Orca’s MCP servers.",
+        "staleTerminalsAllBusy_one": "{{count}} running session is still working. Restart it when idle to reconnect Kairo’s MCP servers.",
+        "staleTerminalsAllBusy_other": "{{count}} running sessions are still working. Restart them when idle to reconnect Kairo’s MCP servers.",
         "staleTerminalsOnHost_one": "{{count}} agent terminal on {{host}} uses an older MCP setup",
         "staleTerminalsOnHost_other": "{{count}} agent terminals on {{host}} use an older MCP setup",
         "staleTerminalsRestartIdleBusy_one": "{{restartable}} idle can be resumed here. {{count}} is still working.",

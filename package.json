@@ -148,6 +148,7 @@
     "verify:built-skills-cli": "node config/scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs out",
     "verify:renderer-boot-graph": "node config/scripts/desktop-build/output-contracts/verify-renderer-boot-graph.mjs",
     "verify:localization-catalogs": "bun config/scripts/localization/catalog-validation/verify-localization-catalogs.mjs",
+    "verify:product-name": "node config/scripts/localization/catalog-validation/check-product-name.mjs",
     "verify:localization-catalog": "node config/scripts/localization/catalog-validation/verify-localization-catalog.mjs",
     "sync:localization-catalog": "node config/scripts/localization/catalog-validation/verify-localization-catalog.mjs --fix",
     "verify:localization-runtime-catalog": "node config/scripts/localization/catalog-validation/generate-runtime-required-english-catalog.mjs",

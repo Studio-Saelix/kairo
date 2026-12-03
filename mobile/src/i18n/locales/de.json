@@ -5293,7 +5293,7 @@
       "status": "Status",
       "type": "Typ",
       "workspaceCreationRequirement": "Arbeitsbereiche können nur aus GitHub-Issues und Pull Requests erstellt werden.",
-      "notInOrca": "Nicht in Orca",
+      "notInOrca": "Nicht in Kairo",
       "cloneTo": "Nach {{host}} klonen",
       "chooseItsFolder": "Ordner auswählen…"
     },
@@ -5552,13 +5552,13 @@
       "downloadingLatestApp": "Neueste App wird heruntergeladen",
       "hostProfileUnreadable": "Die Daten dieses Hosts konnten auf dem Gerät nicht gelesen werden. Erneut versuchen.",
       "isolationUnavailable": "Die WebView dieses Geräts ist zu alt, um den Arbeitsbereich sicher zu öffnen.",
-      "isolationUnavailableAndroid": "Orca benötigt Android System WebView oder Chrome 99 oder neuer. Im Play Store aktualisieren oder unter Entwickleroptionen > WebView-Implementierung eine neuere Version wählen.",
+      "isolationUnavailableAndroid": "Kairo benötigt Android System WebView oder Chrome 99 oder neuer. Im Play Store aktualisieren oder unter Entwickleroptionen > WebView-Implementierung eine neuere Version wählen.",
       "webViewInUse": "Auf diesem Gerät ist {{name}} {{version}} installiert.",
       "openingWorkspace": "Arbeitsbereich wird geöffnet",
       "renderProcessGone": "Der Arbeitsbereich reagiert nicht mehr.",
       "statusUnreadable": "Der Status dieses Hosts konnte nicht gelesen werden. Zurückgehen und den Host erneut öffnen.",
       "tryAgain": "Erneut versuchen",
-      "sameBuildFailed": "Dein Computer liefert noch denselben App-Build aus. Aktualisiere Orca auf deinem Computer oder prüfe die Diagnose.",
+      "sameBuildFailed": "Dein Computer liefert noch denselben App-Build aus. Aktualisiere Kairo auf deinem Computer oder prüfe die Diagnose.",
       "generationUnreadableDetail": "Die zwischengespeicherten App-Dateien konnten nicht gelesen werden.",
       "pageFaultDetail": "Beim Öffnen der App ist ein Fehler aufgetreten.",
       "documentLoadTimeoutDetail": "Das Laden der App hat zu lange gedauert.",
@@ -5574,9 +5574,9 @@
       "serverMessage": "Das Smartphone kann den Server dieses Arbeitsbereichs über {{host}} nicht erreichen."
     },
     "iosTooOld": {
-      "update": "Orca benötigt iOS {{version}} oder neuer. Unter Einstellungen > Allgemein > Softwareupdate aktualisieren.",
-      "cannotUpdate": "Orca benötigt iOS {{version}} oder neuer, was auf diesem Gerät nicht installiert werden kann.",
-      "noUpdateOffered": "Wenn kein Update angeboten wird, kann Orca auf diesem Gerät nicht ausgeführt werden."
+      "update": "Kairo benötigt iOS {{version}} oder neuer. Unter Einstellungen > Allgemein > Softwareupdate aktualisieren.",
+      "cannotUpdate": "Kairo benötigt iOS {{version}} oder neuer, was auf diesem Gerät nicht installiert werden kann.",
+      "noUpdateOffered": "Wenn kein Update angeboten wird, kann Kairo auf diesem Gerät nicht ausgeführt werden."
     }
   },
   "workspace": {

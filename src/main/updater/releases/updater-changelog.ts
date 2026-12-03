@@ -1,74 +1,74 @@
 import { net } from 'electron'
+import { z } from 'zod'
 import type { ChangelogData } from '../../../shared/updater/update-status-types'
-import { APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED } from '../../../shared/application-external-services-policy'
-import { compareVersions } from './updater-fallback'
+import { APPLICATION_CHANGELOG_CONFIGURED } from '../../../shared/application-external-services-policy'
+import {
+  KAIRO_CHANGELOG_FEED_URL,
+  KAIRO_CHANGELOG_PAGE_URL,
+  isKairoContentFeedUrl,
+  isKairoReleaseNotesUrl
+} from '../../../shared/content-feeds/kairo-content-feeds'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { fetchKairoContentFeedJson } from '../../content-feeds/fetch-kairo-content-feed'
+import { compareVersions, isValidVersion } from './updater-fallback'
 
-type ChangelogEntry = {
-  version: string
-  title: string
-  description: string
-  mediaUrl?: string
-  releaseNotesUrl: string
-}
+const changelogEntrySchema = lazyZodSchema(() =>
+  z
+    .object({
+      version: z.string().refine(isValidVersion),
+      title: z.string().min(1).max(200),
+      description: z.string().min(1).max(4000),
+      // Accepted for older publishers but never used: the unsigned changelog must not pick media.
+      mediaUrl: z.string().url().max(2048).refine(isKairoContentFeedUrl).optional(),
+      releaseNotesUrl: z.string().url().max(2048).refine(isKairoContentFeedUrl)
+    })
+    .strict()
+)
 
-const CHANGELOG_URL = 'https://orca.dev/changelog'
-
-function isValidEntry(entry: ChangelogEntry): boolean {
-  return (
-    typeof entry.title === 'string' &&
-    typeof entry.description === 'string' &&
-    typeof entry.releaseNotesUrl === 'string'
-  )
-}
-
-function hasRichContent(entry: ChangelogEntry): boolean {
-  return Boolean(entry.mediaUrl)
-}
+const changelogFeedSchema = lazyZodSchema(() => z.array(changelogEntrySchema).max(200))
 
 // Electron net.fetch honors app proxy/certificate settings and avoids renderer CORS.
 export async function fetchChangelog(
   incomingVersion: string,
   localVersion: string
 ): Promise<ChangelogData | null> {
-  if (!APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED) {
+  if (!APPLICATION_CHANGELOG_CONFIGURED) {
     return null
   }
-  const res = await net.fetch('https://orca.dev/whats-new/changelog.json', {
-    signal: AbortSignal.timeout(5000)
-  })
-  if (!res.ok) {
+  let json: unknown
+  try {
+    json = await fetchKairoContentFeedJson(KAIRO_CHANGELOG_FEED_URL, {
+      fetchImpl: (url, init) => net.fetch(url, init)
+    })
+  } catch {
     return null
   }
-  const json: unknown = await res.json()
-
-  if (!Array.isArray(json)) {
+  const parsed = changelogFeedSchema.safeParse(json)
+  if (!parsed.success) {
     return null
   }
-  const entries = json as ChangelogEntry[]
+  // An unsigned feed may not choose the link target or media: keep a release-tag URL for this
+  // version only, and drop media so the renderer never loads it with site credentials.
+  const entries = parsed.data.map(({ mediaUrl: _mediaUrl, ...entry }) => ({
+    ...entry,
+    releaseNotesUrl: isKairoReleaseNotesUrl(entry.releaseNotesUrl, entry.version)
+      ? entry.releaseNotesUrl
+      : KAIRO_CHANGELOG_PAGE_URL
+  }))
 
   const localIndex = entries.findIndex((e) => e.version === localVersion)
 
   const incomingIndex = entries.findIndex((e) => e.version === incomingVersion)
   if (incomingIndex !== -1) {
-    const entry = entries[incomingIndex]
-    if (isValidEntry(entry) && hasRichContent(entry)) {
-      const releasesBehind =
-        localIndex === -1
-          ? null
-          : localIndex - incomingIndex > 0
-            ? localIndex - incomingIndex
-            : null
-      const { version: _, ...release } = entry
-      return { release, releasesBehind }
-    }
+    const releasesBehind =
+      localIndex === -1 ? null : localIndex - incomingIndex > 0 ? localIndex - incomingIndex : null
+    const { version: _, ...release } = entries[incomingIndex]
+    return { release, releasesBehind }
   }
 
-  // Releases without media reuse a recent highlight the user may not have seen.
+  // An unlisted release reuses a recent highlight the user may not have seen.
   for (let i = 0; i < entries.length; i++) {
     const candidate = entries[i]
-    if (!isValidEntry(candidate) || !hasRichContent(candidate)) {
-      continue
-    }
 
     // Users may have missed their current version's card; reject only older highlights.
     if (localIndex !== -1) {
@@ -80,17 +80,11 @@ export async function fetchChangelog(
       continue
     }
 
-    // Count from the incoming update, not the displayed highlight; an unlisted incoming tag starts at zero.
-    const effectiveIncomingIndex = incomingIndex !== -1 ? incomingIndex : 0
-    const releasesBehind =
-      localIndex === -1
-        ? null
-        : localIndex - effectiveIncomingIndex > 0
-          ? localIndex - effectiveIncomingIndex
-          : null
+    // An unlisted incoming update starts at zero, so count the older entries the user skipped.
+    const releasesBehind = localIndex === -1 ? null : localIndex > 0 ? localIndex : null
     const { version: _, ...release } = candidate
     // Fallback content may not match the incoming version; link to the full changelog.
-    return { release: { ...release, releaseNotesUrl: CHANGELOG_URL }, releasesBehind }
+    return { release: { ...release, releaseNotesUrl: KAIRO_CHANGELOG_PAGE_URL }, releasesBehind }
   }
 
   return null
