@@ -15,6 +15,7 @@ import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution
 import { objectiveBindingKey } from './miotsu-objective-execution-binding'
 import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
 import { dispatchIsInFlight } from './miotsu-objective-dispatch-state'
+import { readPrerequisiteMerges } from './miotsu-objective-prerequisite-merges'
 
 export type MiotsuObjectiveDispatchOutcome =
   | { ok: true; tasks: MiotsuObjectiveTaskDispatch[] }
@@ -26,7 +27,9 @@ export async function dispatchReadyObjectiveTasks(
   association: MiotsuObjectiveRunAssociation,
   objective: MiotsuObjectiveRecord,
   snapshot: MiotsuObjectiveExecutionSnapshot,
-  pause: (reason: string, actionKey: string) => void
+  pause: (reason: string, actionKey: string) => void,
+  /** Prerequisites whose merge landed during this advance; their dependents wait for the next tick. */
+  mergedThisTick: ReadonlySet<number> = new Set()
 ): Promise<MiotsuObjectiveDispatchOutcome> {
   const fence = readObjectiveExecutionFence(db, association)
   if (fence !== 'live') {
@@ -74,6 +77,15 @@ export async function dispatchReadyObjectiveTasks(
     if (binding.dispatchId !== null && dispatchIsInFlight(db, binding.dispatchId)) {
       continue
     }
+    // A prerequisite merged in this tick must finish on the base before any dependent starts.
+    if (binding.dependsOn.some((dependency) => mergedThisTick.has(dependency))) {
+      continue
+    }
+    const prerequisites = readPrerequisiteMerges(db, key, objective, binding)
+    if (!prerequisites.ok) {
+      // Eligibility is an invariant, not a timing hope: no merge record means no admission.
+      continue
+    }
     const checked = checkMiotsuObjectiveDispatchConstraints(
       objective,
       binding,
@@ -88,6 +100,25 @@ export async function dispatchReadyObjectiveTasks(
         message: `unsupported_capability: ${checked.message}`
       })
       return { ok: false, cancelled: false }
+    }
+    // Fetch the pinned base, prove it contains the prerequisite merges and rebase this branch onto it.
+    const synced = await syncBranchBeforeDispatch(
+      ports,
+      association,
+      binding,
+      prerequisites.mergeShas
+    )
+    if (!synced.ok) {
+      db.setMiotsuObjectiveIssueDispatch(
+        key,
+        binding.issueId,
+        null,
+        `Issue ${binding.issueId} is not admitted: ${synced.message}`
+      )
+      continue
+    }
+    if (synced.baseSha !== null) {
+      db.setMiotsuObjectiveIssueBaseSha(key, binding.issueId, synced.baseSha)
     }
     const launch = ports.dispatch
     if (launch === undefined) {
@@ -129,6 +160,35 @@ export async function dispatchReadyObjectiveTasks(
     dispatched.push({ ...checked.dispatch, maxConcurrentWorkers: capabilityLimit })
   }
   return { ok: true, tasks: dispatched }
+}
+
+/**
+ * Refreshes the objective branch before a worker starts. With prerequisite merges the adapter must
+ * prove the fetched base contains each one; without an adapter such a start is refused.
+ */
+async function syncBranchBeforeDispatch(
+  ports: MiotsuObjectiveExecutionPorts,
+  association: MiotsuObjectiveRunAssociation,
+  binding: MiotsuObjectiveIssueBinding,
+  requiredMergeShas: readonly string[]
+): Promise<{ ok: true; baseSha: string | null } | { ok: false; message: string }> {
+  const sync = ports.syncBranch
+  if (sync === undefined) {
+    return requiredMergeShas.length === 0
+      ? { ok: true, baseSha: null }
+      : {
+          ok: false,
+          message: 'no branch sync adapter can prove the base contains the prerequisite merge.'
+        }
+  }
+  const synced = await sync({
+    repository: binding.repository,
+    branch: association.branch,
+    baseBranch: binding.baseBranch,
+    requiredMergeShas,
+    runTests: false
+  })
+  return synced.ok ? { ok: true, baseSha: synced.baseSha } : { ok: false, message: synced.message }
 }
 
 /** A missing observer blocks completion; it never falls back to the worker's task result. */

@@ -206,6 +206,7 @@ export function ports(
       evidence: observed(binding.issueId)
     }),
     merge: async () => ({ ok: true, mergeSha: MERGE_SHA }),
+    syncBranch: async () => ({ ok: true, baseSha: MERGE_SHA, headSha: SHA }),
     reportEvidence: async () => ({ ok: true }),
     completeObjective: async () => ({ ok: true }),
     ...overrides

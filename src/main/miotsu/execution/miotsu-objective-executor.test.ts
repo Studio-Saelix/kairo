@@ -424,16 +424,25 @@ describe('Miotsu objective binding and constrained execution', () => {
     completeTask(101)
     const first = await executor.advance(association, objectiveRecord)
     expect(first.passedIssues).toEqual([101])
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('dispatched')
-    expect(context.db.getTask(byIssue.get(103)!.taskId)!.status).toBe('dispatched')
+    // The prerequisite merge landed in this tick: its dependents wait for the refreshed base.
+    expect(first.dispatched).toEqual([])
+    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
+    expect(context.db.getTask(byIssue.get(103)!.taskId)!.status).toBe('ready')
+    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
+
+    const afterMerge = await executor.advance(association, objectiveRecord)
+    expect(afterMerge.dispatched.map((task) => task.issueId).sort()).toEqual([102, 103])
     expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
 
     completeTask(102)
     completeTask(103)
     const second = await executor.advance(association, objectiveRecord)
     expect([...second.passedIssues].sort()).toEqual([102, 103])
-    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('dispatched')
+    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('ready')
     expect(second.objectiveCompleted).toBe(false)
+
+    const afterDependencies = await executor.advance(association, objectiveRecord)
+    expect(afterDependencies.dispatched.map((task) => task.issueId)).toEqual([104])
 
     completeTask(104)
     const third = await executor.advance(association, objectiveRecord)
@@ -444,6 +453,173 @@ describe('Miotsu objective binding and constrained execution', () => {
     expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.outcome).toBe(
       'completed'
     )
+  })
+
+  it('admits a dependent only after its merge is recorded and the base contains it', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
+    let baseHasMerge = false
+    const syncBranch = vi.fn(
+      async (_request: { requiredMergeShas: readonly string[]; runTests: boolean }) =>
+        baseHasMerge
+          ? { ok: true as const, baseSha: MERGE_SHA, headSha: SHA }
+          : {
+              ok: false as const,
+              code: 'base_missing_merge' as const,
+              message: 'the base does not contain the prerequisite merge'
+            }
+    )
+    const executor = new MiotsuObjectiveExecutor(context.db, ports({ syncBranch }, context.db))
+
+    const merged = await executor.advance(association, objectiveRecord)
+    expect(merged.passedIssues).toEqual([101])
+    expect(merged.dispatched).toEqual([])
+    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
+
+    // The merge landed, but the fetched base does not contain it: B is refused, never started.
+    const missing = await executor.advance(association, objectiveRecord)
+    expect(missing.dispatched).toEqual([])
+    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
+    expect(
+      context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 102)?.lastError
+    ).toContain('prerequisite merge')
+    expect(syncBranch).toHaveBeenLastCalledWith(
+      expect.objectContaining({ requiredMergeShas: [MERGE_SHA], runTests: false })
+    )
+
+    // The base now contains the merge; the branch is rebased and B is admitted from that base.
+    baseHasMerge = true
+    const admitted = await executor.advance(association, objectiveRecord)
+    expect(admitted.dispatched.map((task) => task.issueId).sort()).toEqual([102, 103])
+    expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 102)?.baseSha).toBe(
+      MERGE_SHA
+    )
+
+    // B's worker opens its PR from the refreshed branch and it merges cleanly.
+    const merge = vi.fn(async () => ({ ok: true as const, mergeSha: 'c'.repeat(40) }))
+    const merging = new MiotsuObjectiveExecutor(
+      context.db,
+      ports({ syncBranch, merge }, context.db)
+    )
+    completeObjectiveIssueTask(context, byIssue.get(102)!, result(102))
+    const passed = await merging.advance(association, objectiveRecord)
+    expect(passed.passedIssues).toEqual([102])
+    expect(merge).toHaveBeenCalledWith(expect.objectContaining({ issueId: 102, branch: BRANCH }))
+  })
+
+  it('recovers a conflicting branch once and re-probes before merging', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
+    const conflictMessage =
+      'This pull request has merge conflicts and cannot be merged yet.\n1 commit behind main.\n\nConflicting files:\n- src/math.js'
+    let mergeCalls = 0
+    const merge = vi.fn(async () => {
+      mergeCalls += 1
+      return mergeCalls === 1
+        ? { ok: false as const, code: 'merge_failed' as const, message: conflictMessage }
+        : { ok: true as const, mergeSha: MERGE_SHA }
+    })
+    const probe = vi.fn(async ({ binding }: { binding: { issueId: number } }) => ({
+      issuePresent: true,
+      issueIdentifier: `MKT-${binding.issueId}`,
+      repositoryState: 'clean' as const,
+      headSha: SHA,
+      evidence: observed(binding.issueId)
+    }))
+    const syncBranch = vi.fn(async () => ({
+      ok: true as const,
+      baseSha: MERGE_SHA,
+      headSha: SHA
+    }))
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports({ merge, probe, syncBranch }, context.db)
+    )
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.passedIssues).toEqual([101])
+    expect(merge).toHaveBeenCalledTimes(2)
+    expect(probe).toHaveBeenCalledTimes(2)
+    expect(syncBranch).toHaveBeenCalledWith(
+      expect.objectContaining({ requiredMergeShas: [], runTests: true })
+    )
+    expect(
+      context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.conflictRecoveryAt
+    ).not.toBeNull()
+  })
+
+  it('pauses only the conflicting branch after its one recovery still conflicts', async () => {
+    const base = objective()
+    const independent: MiotsuObjectiveDocument = {
+      ...base.document,
+      nodes: base.document.nodes.map((node) =>
+        node.issueId === 103 ? { ...node, dependsOn: [] } : node
+      )
+    }
+    const {
+      context,
+      association,
+      objective: objectiveRecord
+    } = await startedObjective({ document: independent })
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
+    const conflictMessage =
+      'This pull request has merge conflicts and cannot be merged yet.\n1 commit behind main (base commit: 6b0705c).\n\nConflicting files:\n- src/math.js\n- test/math.test.js'
+    const merge = vi.fn(async () => ({
+      ok: false as const,
+      code: 'merge_failed' as const,
+      message: conflictMessage
+    }))
+    const syncBranch = vi.fn(
+      async (request: { runTests: boolean; requiredMergeShas: readonly string[] }) =>
+        request.runTests
+          ? {
+              ok: false as const,
+              code: 'sync_conflict' as const,
+              message: 'rebase conflicts remain',
+              conflictingFiles: ['src/math.js', 'test/math.test.js']
+            }
+          : { ok: true as const, baseSha: MERGE_SHA, headSha: SHA }
+    )
+    const reportStatus = vi.fn(async () => undefined)
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports({ merge, syncBranch, reportStatus }, context.db)
+    )
+
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.failedIssues).toEqual([101])
+    expect(advanced.dispatched.map((task) => task.issueId)).toEqual([103])
+    const binding = context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)
+    expect(binding?.paused).toBe(true)
+    expect(binding?.conflictRecoveryAt).not.toBeNull()
+    expect(binding?.lastError).toContain('src/math.js')
+    expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.paused).toBe(
+      false
+    )
+    expect(reportStatus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        state: 'blocked',
+        message: expect.stringContaining('src/math.js')
+      })
+    )
+    const recoveryCalls = syncBranch.mock.calls.filter(([request]) => request.runTests)
+    expect(recoveryCalls).toHaveLength(1)
+
+    // Later ticks never retry the recovery; the dependent stays blocked, the other branch continues.
+    await executor.advance(association, objectiveRecord)
+    expect(syncBranch.mock.calls.filter(([request]) => request.runTests)).toHaveLength(1)
+    expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.paused).toBe(
+      true
+    )
+    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
   })
 
   it('keeps dependents blocked when verification fails while an independent branch continues', async () => {

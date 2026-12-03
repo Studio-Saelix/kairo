@@ -9,6 +9,7 @@ import { startLocalWorker } from '../../runtime/rpc/methods/orchestration/worker
 import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
 import { probeObjectiveIssue } from './miotsu-objective-github-observation'
 import { mergeObjectivePullRequest } from './miotsu-objective-github-merge'
+import { syncObjectiveBranch } from './miotsu-objective-branch-sync'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
@@ -46,7 +47,8 @@ export function createMiotsuObjectiveExecutionPorts(
   return {
     dispatch: (task) => dispatchObjectiveTask(runtime, db, task, readIssueText),
     probe: (input) => probeObjectiveIssue(runtime, db, input),
-    merge: (request) => mergeObjectivePullRequest(runtime, request)
+    merge: (request) => mergeObjectivePullRequest(runtime, request),
+    syncBranch: (request) => syncObjectiveBranch(runtime, request)
   }
 }
 
