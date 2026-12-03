@@ -64,8 +64,11 @@ it('runs release-please on main with the org app from the release-automation env
   expect(tag.run).toContain('app-token.outputs.app-slug')
   expect(tag.run).toContain('--manifest-file config/release-please/.release-please-manifest.json')
   expect(tag.run).toContain('--changelog-path docs/releases/CHANGELOG.md')
+  const checkout = step(file, 'release-please', 'Checkout the event commit')
+  expect(checkout.with.ref).toContain('github.sha')
   const update = step(file, 'release-please', 'Update release pull request')
   expect(update.run).toContain('config/release-please/run.mjs')
+  expect(update.run).toContain('--head-sha')
   expect(update.run).toContain('--app-author')
   expect(JSON.stringify(file)).not.toContain('KAIRO_UPDATE_SIGNING_KEY')
 })
@@ -82,6 +85,8 @@ it('tags the merged release pull request before the next release-please pass', (
   expect(runner).toContain('createPullRequests')
   expect(runner).not.toContain('createReleases')
   expect(runner).toContain('readFirstParentCommits')
+  expect(runner).toContain('releaseBoundaryForManifest')
+  expect(runner).toContain('localFiles')
   expect(runner).toContain('skipLabeling: true')
   expect(runner).toContain('autorelease: pending')
   expect(runner).toContain('--app-author')
@@ -134,7 +139,7 @@ it('keeps release-please configuration on Kairo version zero and a changelog out
   )
 })
 
-it('builds unsigned dry runs and signs only a tag commit already on main', () => {
+it('builds unsigned dry runs and signs only an authorized first-parent release commit', () => {
   const file = workflow('.github/workflows/release-linux.yml')
   expect(file.on.push.tags).toEqual(['v*'])
   expect(file.env.KAIRO_UPDATES_ENABLED).toBe('0')
@@ -143,15 +148,18 @@ it('builds unsigned dry runs and signs only a tag commit already on main', () =>
   const resolve = file.jobs['resolve-release']
   expect(resolve.outputs.release_sha).toContain('steps.resolve.outputs.release_sha')
   expect(step(file, 'resolve-release', 'Resolve and validate the tag').run).toContain('EVENT_SHA')
+  const authorized = step(file, 'resolve-release', 'Require an authorized release commit')
+  expect(authorized.run).toContain('assert-release-commit.mjs')
+  expect(authorized.env.RELEASE_APP_AUTHOR).toContain('sencho-quartermaster')
 
   const build = file.jobs['build-linux']
   expect(build.needs).toBe('resolve-release')
   const checkout = build.steps.find((candidate) => candidate.uses?.startsWith('actions/checkout@'))
   expect(checkout.with.ref).toContain('needs.resolve-release.outputs.release_sha')
 
-  const ancestry = step(file, 'build-linux', 'Require the release commit on main')
-  expect(ancestry.run).toContain('merge-base --is-ancestor')
-  expect(ancestry.run).toContain('refs/remotes/origin/main')
+  const ancestry = step(file, 'build-linux', 'Require the release commit on first-parent main')
+  expect(ancestry.run).toContain('rev-list --first-parent')
+  expect(ancestry.run).toContain('grep -Fxq')
 
   const sign = step(file, 'build-linux', 'Sign update artifacts')
   expect(sign.if).toBe("github.event_name == 'push'")
@@ -159,35 +167,37 @@ it('builds unsigned dry runs and signs only a tag commit already on main', () =>
   expect(JSON.stringify(file.jobs['build-linux'])).not.toContain('allow_uncommitted_key')
 })
 
-it('publishes only after build, draft creation, full verification and identity recording', () => {
+it('verifies and publishes in one serialized job with the release id and full inventory', () => {
   const file = workflow('.github/workflows/release-linux.yml')
   expect(file.jobs.release.needs).toEqual(['resolve-release', 'build-linux'])
-  expect(file.jobs['verify-release'].needs).toEqual(['resolve-release', 'release'])
-  expect(file.jobs['publish-release'].needs).toEqual(['resolve-release', 'verify-release'])
+  expect(file.jobs.release.outputs.release_id).toContain('steps.release.outputs.release_id')
+  expect(file.jobs['verify-release']).toBeUndefined()
+  expect(file.jobs['publish-release'].needs).toEqual(['resolve-release', 'release'])
   expect(file.jobs['publish-release'].permissions.contents).toBe('write')
+  expect(file.jobs['publish-release'].concurrency).toEqual({
+    group: 'release-publish',
+    'cancel-in-progress': false
+  })
 
-  const record = step(file, 'verify-release', 'Verify artifacts and record identity')
-  expect(record.env.VERIFICATION_RECORD).toContain('release-verification.json')
-  expect(record.run).toContain('verify-linux-artifacts.mjs')
-  expect(
-    file.jobs['verify-release'].steps.some(
-      (candidate) =>
-        candidate.uses === 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' &&
-        candidate.with?.name === 'release-verification'
-    )
-  ).toBe(true)
+  expect(step(file, 'publish-release', 'Download draft release assets').run).toContain(
+    'gh release download'
+  )
+  expect(step(file, 'publish-release', 'Verify manifests, checksums and signatures').run).toContain(
+    'verify-linux-artifacts.mjs'
+  )
 
-  const publish = step(file, 'publish-release', 'Publish complete verified draft')
+  const publish = step(file, 'publish-release', 'Publish the verified draft')
   expect(publish.run).toContain('publish-verified-release.mjs')
   expect(publish.run).toContain('--release-sha "$RELEASE_SHA"')
-  expect(publish.run).toContain('--verification-file "$VERIFICATION_RECORD"')
+  expect(publish.run).toContain('--release-id "$RELEASE_ID"')
   expect(publish.run).toContain('--asset-dir publish-dist')
   expect(publish.run).toContain('refs/tags/${TAG}^{commit}')
   expect(JSON.stringify(file.jobs['publish-release'])).not.toContain('KAIRO_UPDATE_SIGNING_KEY')
+  expect(JSON.stringify(file.jobs['publish-release'])).not.toContain('release-verification')
 
   const draftStep = step(file, 'release', 'Create or update draft release')
   expect(draftStep.run).toContain('already published')
-  expect(draftStep.run).toContain('exit 0')
+  expect(draftStep.run).toContain('release_id')
 })
 
 it('never makes the optional changelog feed refresh a release dependency', () => {

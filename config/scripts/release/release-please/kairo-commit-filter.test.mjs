@@ -1,48 +1,62 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
 import {
   extractCommitOverride,
   filterKairoReleaseCommits,
+  isOnFirstParentLine,
   isReleaseAppPullRequest,
-  latestKairoReleaseBoundary,
   normalizeKairoReleaseCommit,
   parsePullRequestNumber,
   readFirstParentCommits,
-  replaceMergeSubject,
-  selectLatestKairoTag
+  releaseBoundaryForManifest,
+  replaceMergeSubject
 } from './kairo-commit-filter.mjs'
 
 const context = { owner: 'Studio-Saelix', repo: 'kairo', targetBranch: 'main' }
+const MANIFEST = 'config/release-please/.release-please-manifest.json'
 const directories = []
 
 function git(cwd, ...args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
 }
 
-function commit(cwd, message, file = 'file.txt') {
-  writeFileSync(join(cwd, file), `${message}\n`, { flag: 'a' })
-  git(cwd, 'add', file)
+function write(cwd, path, content) {
+  mkdirSync(join(cwd, path, '..'), { recursive: true })
+  writeFileSync(join(cwd, path), content)
+}
+
+function setVersion(cwd, version) {
+  write(cwd, 'package.json', `${JSON.stringify({ name: 'kairo', version })}\n`)
+  write(cwd, MANIFEST, `${JSON.stringify({ '.': version })}\n`)
+}
+
+function commitAll(cwd, message) {
+  git(cwd, 'add', '.')
   git(cwd, 'commit', '--quiet', '-m', message)
   return git(cwd, 'rev-parse', 'HEAD')
 }
 
-function repoWithSync() {
+function repoWithSync({ manifestVersion = '0.1.0' } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'kairo-first-parent-'))
   directories.push(cwd)
   git(cwd, 'init', '--quiet')
   git(cwd, 'branch', '-m', 'main')
   git(cwd, 'config', 'user.name', 'Kairo Test')
   git(cwd, 'config', 'user.email', 'test@example.com')
-  const base = commit(cwd, 'chore: base')
-  git(cwd, 'tag', '-a', 'v0.1.0', '-m', 'Kairo release 0.1.0')
+  setVersion(cwd, manifestVersion)
+  const base = commitAll(cwd, 'chore: base')
+  git(cwd, 'tag', '-a', 'v0.1.0', '-m', 'Kairo release 0.1.0', base)
   git(cwd, 'checkout', '--quiet', '-b', 'sync/upstream')
-  const upstreamOne = commit(cwd, 'feat(upstream): one', 'upstream.txt')
-  const upstreamTwo = commit(cwd, 'feat(upstream): two', 'upstream.txt')
+  write(cwd, 'upstream.txt', 'one\n')
+  const upstreamOne = commitAll(cwd, 'feat(upstream): one')
+  write(cwd, 'upstream.txt', 'two\n')
+  const upstreamTwo = commitAll(cwd, 'feat(upstream): two')
   git(cwd, 'checkout', '--quiet', 'main')
-  const kairo = commit(cwd, 'feat(vault): add a workspace')
+  write(cwd, 'vault.txt', 'vault\n')
+  const kairo = commitAll(cwd, 'feat(vault): add a workspace')
   git(
     cwd,
     'merge',
@@ -53,7 +67,8 @@ function repoWithSync() {
     'Merge pull request #58 from Studio-Saelix/sync/upstream'
   )
   const merge = git(cwd, 'rev-parse', 'HEAD')
-  const after = commit(cwd, 'fix: after the sync')
+  write(cwd, 'after.txt', 'after\n')
+  const after = commitAll(cwd, 'fix: after the sync')
   return { cwd, base, upstreamOne, upstreamTwo, kairo, merge, after }
 }
 
@@ -63,10 +78,10 @@ afterEach(() => {
   }
 })
 
-it('reads only the first-parent Kairo line bounded by the peeled release tag', () => {
+it('reads only the first-parent Kairo line bounded by the exact manifest tag', () => {
   const { cwd, base, upstreamOne, upstreamTwo, kairo, merge, after } = repoWithSync()
-  const boundary = latestKairoReleaseBoundary(cwd)
-  expect(boundary).toEqual({ tag: 'v0.1.0', sha: base })
+  const boundary = releaseBoundaryForManifest({ manifestPath: MANIFEST, cwd })
+  expect(boundary).toMatchObject({ tag: 'v0.1.0', sha: base, version: '0.1.0' })
 
   const commits = readFirstParentCommits(cwd, boundary)
   expect(commits.map((entry) => entry.sha)).toEqual([after, merge, kairo])
@@ -74,26 +89,41 @@ it('reads only the first-parent Kairo line bounded by the peeled release tag', (
   expect(commits.map((entry) => entry.sha)).not.toContain(upstreamTwo)
 })
 
-it('fails closed when the release tag is missing or is not an ancestor of HEAD', () => {
-  const empty = mkdtempSync(join(tmpdir(), 'kairo-no-tag-'))
-  directories.push(empty)
-  git(empty, 'init', '--quiet')
-  git(empty, 'config', 'user.name', 'Kairo Test')
-  git(empty, 'config', 'user.email', 'test@example.com')
-  commit(empty, 'chore: no release tag')
-  expect(() => latestKairoReleaseBoundary(empty)).toThrow(/no annotated Kairo release tag/)
-
+it('uses the manifest tag rather than a numerically higher tag elsewhere', () => {
   const { cwd } = repoWithSync()
-  git(cwd, 'checkout', '--quiet', '-b', 'side')
-  const side = commit(cwd, 'fix: side commit')
-  git(cwd, 'checkout', '--quiet', 'main')
-  git(cwd, 'tag', '-a', 'v0.2.0', '-m', 'Kairo release 0.2.0', side)
-  expect(() => latestKairoReleaseBoundary(cwd)).toThrow(/not an ancestor/)
+  const side = git(
+    cwd,
+    'commit-tree',
+    `${git(cwd, 'rev-parse', 'HEAD^{tree}')}`,
+    '-p',
+    'HEAD',
+    '-m',
+    'chore: side'
+  )
+  git(cwd, 'tag', '-a', 'v9.9.9', '-m', 'Kairo release 9.9.9', side)
+  expect(releaseBoundaryForManifest({ manifestPath: MANIFEST, cwd }).tag).toBe('v0.1.0')
 })
 
-it('selects the highest annotated Kairo stable tag deterministically', () => {
-  expect(selectLatestKairoTag(['v0.1.0', 'v0.2.0', 'v0.1.10'])).toBe('v0.2.0')
-  expect(selectLatestKairoTag([])).toBeNull()
+it('fails closed when the manifest tag is missing or is not on the first-parent line', () => {
+  const { cwd } = repoWithSync()
+  git(cwd, 'checkout', '--quiet', '-b', 'side')
+  write(cwd, 'side.txt', 'side\n')
+  const side = commitAll(cwd, 'fix: side commit')
+  git(cwd, 'checkout', '--quiet', 'main')
+  git(cwd, 'tag', '-a', 'v0.2.0', '-m', 'Kairo release 0.2.0', side)
+  setVersion(cwd, '0.2.0')
+  commitAll(cwd, 'chore: claim 0.2.0')
+  expect(() => releaseBoundaryForManifest({ manifestPath: MANIFEST, cwd })).toThrow(
+    /not on the first-parent line/
+  )
+  expect(isOnFirstParentLine(side, cwd)).toBe(false)
+})
+
+it('fails closed when the manifest version has no annotated tag', () => {
+  const { cwd } = repoWithSync({ manifestVersion: '0.3.0' })
+  expect(() => releaseBoundaryForManifest({ manifestPath: MANIFEST, cwd })).toThrow(
+    /no annotated Kairo tag/
+  )
 })
 
 it('parses merge and squash pull request numbers', () => {
@@ -111,7 +141,7 @@ it('keeps the commit body so breaking footers survive the title rewrite', () => 
   ).toBe('feat: drop old protocol\n\nBREAKING CHANGE: old clients cannot connect')
 })
 
-it('applies a verified pull request body override and ignores a fork override', () => {
+it('applies a verified override and clears the body before release-please sees it', () => {
   const body =
     '<!-- BEGIN_COMMIT_OVERRIDE -->\nfeat: documented override\n<!-- END_COMMIT_OVERRIDE -->'
   expect(extractCommitOverride(body)).toBe('feat: documented override')
@@ -130,16 +160,31 @@ it('applies a verified pull request body override and ignores a fork override', 
       files: []
     }
   }
-  expect(normalizeKairoReleaseCommit(base, context).message).toBe('feat: documented override')
-  expect(
-    normalizeKairoReleaseCommit(
-      {
-        ...base,
-        pullRequest: { ...base.pullRequest, headRepositoryFullName: 'someone/fork' }
-      },
-      context
-    ).message
-  ).toContain('feat: original title')
+  const normalized = normalizeKairoReleaseCommit(base, context)
+  expect(normalized.message).toBe('feat: documented override')
+  expect(normalized.pullRequest.body).toBe('')
+})
+
+it('drops an unverified pull request association and its body entirely', () => {
+  const normalized = normalizeKairoReleaseCommit(
+    {
+      sha: 'fork-merge',
+      message: 'Merge pull request #73 from fork/feature\n\nchore: fork title',
+      pullRequest: {
+        number: 73,
+        title: 'chore: fork title',
+        body: '<!-- BEGIN_COMMIT_OVERRIDE -->\nfeat!: hostile override\n<!-- END_COMMIT_OVERRIDE -->',
+        mergeCommitOid: 'fork-merge',
+        baseBranchName: 'main',
+        headRepositoryFullName: 'someone/fork',
+        labels: [],
+        files: []
+      }
+    },
+    context
+  )
+  expect(normalized.pullRequest).toBeUndefined()
+  expect(normalized.message).toContain('chore: fork title')
 })
 
 it('accepts only the exact App release branch, head repository, base and author', () => {
@@ -166,13 +211,10 @@ it('accepts only the exact App release branch, head repository, base and author'
   }
 })
 
-it('keeps a commit whose pull request association is absent or unverified', () => {
+it('keeps a commit whose pull request association is absent', () => {
   const commits = filterKairoReleaseCommits(
-    [
-      { sha: 'direct', message: 'fix: direct commit' },
-      { sha: 'forked', message: 'fix: fork commit', pullRequest: { headRepositoryFullName: 'x/y' } }
-    ],
+    [{ sha: 'direct', message: 'fix: direct commit' }],
     context
   )
-  expect(commits.map((entry) => entry.sha)).toEqual(['direct', 'forked'])
+  expect(commits.map((entry) => entry.sha)).toEqual(['direct'])
 })

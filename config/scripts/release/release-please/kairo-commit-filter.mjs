@@ -71,60 +71,62 @@ export function replaceMergeSubject(message, title) {
 
 export function normalizeKairoReleaseCommit(commit, context) {
   const pullRequest = commit?.pullRequest
-  if (!pullRequest || !isVerifiedPullRequest(pullRequest, context)) {
+  if (!pullRequest) {
     return commit
   }
+  if (!isVerifiedPullRequest(pullRequest, context) || pullRequest.mergeCommitOid !== commit.sha) {
+    return { ...commit, pullRequest: undefined }
+  }
+  // Apply the override here and clear the body, so release-please's own preprocessor cannot read a
+  // different section from an association this runner did not trust.
+  const trusted = { ...pullRequest, body: '' }
   const override = extractCommitOverride(pullRequest.body)
   if (override) {
-    return { ...commit, message: override }
-  }
-  if (pullRequest.mergeCommitOid !== commit.sha) {
-    return commit
+    return { ...commit, message: override, pullRequest: trusted }
   }
   if (/^Merge (?:pull request|branch|remote-tracking branch)\b/.test(commit.message ?? '')) {
-    return { ...commit, message: replaceMergeSubject(commit.message, pullRequest.title) }
-  }
-  return commit
-}
-
-export function selectLatestKairoTag(tags) {
-  const versions = (tags ?? [])
-    .map((tag) => /^v(\d+)\.(\d+)\.(\d+)$/.exec(tag))
-    .filter(Boolean)
-    .map((match) => ({
-      tag: match[0],
-      parts: [Number(match[1]), Number(match[2]), Number(match[3])]
-    }))
-  versions.sort((left, right) => {
-    for (let index = 0; index < 3; index += 1) {
-      if (left.parts[index] !== right.parts[index]) {
-        return right.parts[index] - left.parts[index]
-      }
+    return {
+      ...commit,
+      message: replaceMergeSubject(commit.message, pullRequest.title),
+      pullRequest: trusted
     }
-    return 0
-  })
-  return versions[0]?.tag ?? null
+  }
+  return { ...commit, pullRequest: trusted }
 }
 
-export function latestKairoReleaseBoundary(cwd = process.cwd()) {
-  const tag = selectLatestKairoTag(listKairoStableReleaseTags(cwd))
-  if (!tag) {
+export function isOnFirstParentLine(sha, cwd = process.cwd()) {
+  const line = git(['rev-list', '--first-parent', 'HEAD'], cwd).split('\n')
+  return line.includes(sha)
+}
+
+export function releaseBoundaryForManifest({ manifestPath, cwd = process.cwd() }) {
+  let version
+  try {
+    version = JSON.parse(git(['show', `HEAD:${manifestPath}`], cwd))['.']
+  } catch {
+    throw new Error(`${manifestPath} cannot be read at HEAD`)
+  }
+  if (!version) {
+    throw new Error(`${manifestPath} has no root package version at HEAD`)
+  }
+  const tag = `v${version}`
+  if (!listKairoStableReleaseTags(cwd).includes(tag)) {
     throw new Error(
-      'no annotated Kairo release tag exists; tag the initial release before running release-please'
+      `manifest version ${version} has no annotated Kairo tag ${tag}; tag the release before running release-please`
     )
   }
-  let sha
-  try {
-    sha = git(['rev-parse', `refs/tags/${tag}^{commit}`], cwd).trim()
-  } catch {
-    throw new Error(`Kairo release tag ${tag} cannot be peeled to a commit in this checkout`)
+  const sha = git(['rev-parse', `refs/tags/${tag}^{commit}`], cwd).trim()
+  if (!isOnFirstParentLine(sha, cwd)) {
+    throw new Error(`Kairo release tag ${tag} (${sha}) is not on the first-parent line of HEAD`)
   }
-  try {
-    git(['merge-base', '--is-ancestor', sha, 'HEAD'], cwd)
-  } catch {
-    throw new Error(`Kairo release tag ${tag} (${sha}) is not an ancestor of HEAD`)
+  const packageVersion = JSON.parse(git(['show', `${sha}:package.json`], cwd)).version
+  const manifestVersion = JSON.parse(git(['show', `${sha}:${manifestPath}`], cwd))['.']
+  if (packageVersion !== version || manifestVersion !== version) {
+    throw new Error(
+      `Kairo release tag ${tag} does not name package.json ${packageVersion} and manifest ${manifestVersion}`
+    )
   }
-  return { tag, sha }
+  return { tag, sha, version }
 }
 
 // Newest first, exactly the order release-please expects. The range is bounded by the previous

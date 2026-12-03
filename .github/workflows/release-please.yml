@@ -42,10 +42,10 @@ jobs:
             exit 1
           fi
 
-      - name: Checkout main
+      - name: Checkout the event commit
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -135,4 +135,5 @@ jobs:
             --target-branch main \
             --config-file config/release-please/release-please-config.json \
             --manifest-file config/release-please/.release-please-manifest.json \
+            --head-sha "$(git rev-parse HEAD)" \
             --app-author "${{ steps.app-token.outputs.app-slug }}[bot]"

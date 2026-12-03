@@ -24,46 +24,84 @@ function write(cwd, path, content) {
   writeFileSync(join(cwd, path), content)
 }
 
+function setVersion(cwd, version, { changelog = true } = {}) {
+  write(cwd, 'package.json', `${JSON.stringify({ name: 'kairo', version })}\n`)
+  write(cwd, MANIFEST, `${JSON.stringify({ '.': version })}\n`)
+  if (changelog) {
+    write(cwd, CHANGELOG, `## [${version}](https://example.test) (2026-12-03)\n`)
+  }
+}
+
 function commitAll(cwd, message) {
   git(cwd, 'add', '.')
   git(cwd, 'commit', '--quiet', '-m', message)
   return git(cwd, 'rev-parse', 'HEAD')
 }
 
-function releaseRepo({ version = '0.1.1', followedByMerge = true } = {}) {
+function baseRepo({ version = '0.1.0' } = {}) {
   const cwd = mkdtempSync(join(tmpdir(), 'kairo-release-tag-'))
   directories.push(cwd)
   git(cwd, 'init', '--quiet')
+  git(cwd, 'branch', '-m', 'main')
   git(cwd, 'config', 'user.name', 'Kairo Test')
   git(cwd, 'config', 'user.email', 'test@example.com')
-  write(cwd, 'package.json', `${JSON.stringify({ name: 'kairo', version: '0.1.0' })}\n`)
-  write(cwd, MANIFEST, `${JSON.stringify({ '.': '0.1.0' })}\n`)
+  setVersion(cwd, version)
   const initial = commitAll(cwd, 'chore: initial')
   git(cwd, 'tag', '-a', 'v0.1.0', '-m', 'Kairo release 0.1.0', initial)
-
-  write(cwd, 'package.json', `${JSON.stringify({ name: 'kairo', version })}\n`)
-  write(cwd, MANIFEST, `${JSON.stringify({ '.': version })}\n`)
-  write(cwd, CHANGELOG, `## [${version}](https://example.test) (2026-12-02)\n`)
-  const release = commitAll(cwd, `chore: release ${version} (#80)`)
-  if (followedByMerge) {
-    write(cwd, 'README.md', 'later work\n')
-    commitAll(cwd, 'fix: normal merge after the release pull request')
-  }
-  return { cwd, release, version }
+  return { cwd, initial }
 }
 
-function pullRequest(overrides = {}) {
+function releaseMerge(cwd, { version = '0.1.1', stale = false, changelog = true } = {}) {
+  write(cwd, 'feature.txt', `work ${version}\n`)
+  commitAll(cwd, 'feat(vault): work after the previous release')
+  const branch = `release-please--branches--main`
+  git(cwd, 'checkout', '--quiet', '-b', branch)
+  setVersion(cwd, version, { changelog })
+  commitAll(cwd, `chore: release ${version} (#80)`)
+  git(cwd, 'checkout', '--quiet', 'main')
+  if (stale) {
+    write(cwd, 'later.txt', 'landed after the branch was cut\n')
+    commitAll(cwd, 'feat(api): land after the release branch was cut')
+  }
+  git(
+    cwd,
+    'merge',
+    '--quiet',
+    '--no-ff',
+    branch,
+    '-m',
+    `Merge pull request #80 from Studio-Saelix/${branch}`
+  )
+  const release = git(cwd, 'rev-parse', 'HEAD')
+  git(cwd, 'branch', '-D', branch)
+  return release
+}
+
+function pullRequest(releaseCommit, overrides = {}) {
   return {
     number: 80,
     title: 'chore: release 0.1.1',
-    mergeCommitOid: null,
+    mergeCommitOid: releaseCommit,
     headBranchName: 'release-please--branches--main',
     baseBranchName: 'main',
     headRepositoryFullName: 'Studio-Saelix/kairo',
     authorLogin: APP,
-    mergedAt: '2026-12-02T00:00:00Z',
+    mergedAt: '2026-12-03T00:00:00Z',
     ...overrides
   }
+}
+
+function reconcile(cwd, release, overrides = {}) {
+  return reconcileReleaseTag({
+    repo: 'Studio-Saelix/kairo',
+    targetBranch: 'main',
+    appAuthor: APP,
+    manifestPath: MANIFEST,
+    changelogPath: CHANGELOG,
+    cwd,
+    listPullRequests: () => [pullRequest(release)],
+    ...overrides
+  })
 }
 
 afterEach(() => {
@@ -80,7 +118,7 @@ it('recognises the changelog heading release-please writes', () => {
 })
 
 it('requires the exact release branch, head repository, base and App author', () => {
-  const accepted = pullRequest({ mergeCommitOid: 'release-sha' })
+  const accepted = pullRequest('release-sha')
   const options = {
     headRepository: 'Studio-Saelix/kairo',
     targetBranch: 'main',
@@ -88,103 +126,98 @@ it('requires the exact release branch, head repository, base and App author', ()
   }
   expect(selectReleasePullRequests([accepted], options)).toEqual([accepted])
   for (const rejected of [
-    pullRequest({
-      mergeCommitOid: 'release-sha',
+    pullRequest('release-sha', {
       headBranchName: 'release-please--branches--main--components--kairo'
     }),
-    pullRequest({ mergeCommitOid: 'release-sha', headRepositoryFullName: 'someone/fork' }),
-    pullRequest({ mergeCommitOid: 'release-sha', baseBranchName: 'release' }),
-    pullRequest({ mergeCommitOid: 'release-sha', authorLogin: 'someone' })
+    pullRequest('release-sha', { headRepositoryFullName: 'someone/fork' }),
+    pullRequest('release-sha', { baseBranchName: 'release' }),
+    pullRequest('release-sha', { authorLogin: 'someone' })
   ]) {
     expect(selectReleasePullRequests([rejected], options)).toEqual([])
   }
 })
 
-it('tags the merged release pull request commit, not later main HEAD', () => {
-  const { cwd, release, version } = releaseRepo()
-  const head = git(cwd, 'rev-parse', 'HEAD')
+it('tags the release merge commit that introduced the version, not later main HEAD', () => {
+  const { cwd } = baseRepo()
+  const release = releaseMerge(cwd)
+  write(cwd, 'readme.txt', 'later work\n')
+  const head = commitAll(cwd, 'fix: normal merge after the release pull request')
   expect(head).not.toBe(release)
 
-  const result = reconcileReleaseTag({
-    repo: 'Studio-Saelix/kairo',
-    targetBranch: 'main',
-    appAuthor: APP,
-    manifestPath: MANIFEST,
-    changelogPath: CHANGELOG,
-    cwd,
-    listPullRequests: () => [pullRequest({ mergeCommitOid: release })]
-  })
+  const result = reconcile(cwd, release)
+  expect(result).toMatchObject({ created: true, tag: 'v0.1.1', commit: release })
+  expect(git(cwd, 'rev-parse', 'refs/tags/v0.1.1^{commit}')).toBe(release)
+})
 
-  expect(result).toMatchObject({ created: true, tag: `v${version}`, commit: release })
-  expect(git(cwd, 'rev-parse', `refs/tags/v${version}^{commit}`)).toBe(release)
-  expect(git(cwd, 'rev-parse', `refs/tags/v${version}^{commit}`)).not.toBe(head)
+it('refuses a release pull request that is behind main and would omit changes', () => {
+  const { cwd } = baseRepo()
+  const release = releaseMerge(cwd, { stale: true })
+  expect(() => reconcile(cwd, release)).toThrow(/release pull request is behind main/)
+})
+
+it('checks the changelog at the release merge, not moving HEAD', () => {
+  const { cwd } = baseRepo()
+  const release = releaseMerge(cwd, { changelog: false })
+  setVersion(cwd, '0.1.1')
+  commitAll(cwd, 'docs: add the changelog after the release')
+  expect(() => reconcile(cwd, release)).toThrow(/has no 0\.1\.1 section/)
 })
 
 it('leaves a matching existing tag alone and refuses one that points elsewhere', () => {
-  const { cwd, release, version } = releaseRepo()
-  git(cwd, 'tag', '-a', `v${version}`, '-m', `Kairo release ${version}`, release)
-  const result = reconcileReleaseTag({
-    repo: 'Studio-Saelix/kairo',
-    targetBranch: 'main',
-    appAuthor: APP,
-    manifestPath: MANIFEST,
-    changelogPath: CHANGELOG,
-    cwd,
-    listPullRequests: () => [pullRequest({ mergeCommitOid: release })]
+  const { cwd } = baseRepo()
+  const release = releaseMerge(cwd)
+  git(cwd, 'tag', '-a', 'v0.1.1', '-m', 'Kairo release 0.1.1', release)
+  expect(reconcile(cwd, release)).toMatchObject({
+    created: false,
+    reason: 'already tagged',
+    commit: release
   })
-  expect(result).toMatchObject({ created: false, reason: 'already tagged', commit: release })
 
-  const other = releaseRepo()
-  git(other.cwd, 'tag', '-a', `v${other.version}`, '-m', `Kairo release ${other.version}`, 'HEAD')
-  expect(() =>
-    reconcileReleaseTag({
-      repo: 'Studio-Saelix/kairo',
-      targetBranch: 'main',
-      appAuthor: APP,
-      manifestPath: MANIFEST,
-      changelogPath: CHANGELOG,
-      cwd: other.cwd,
-      listPullRequests: () => [pullRequest({ mergeCommitOid: other.release })]
-    })
-  ).toThrow(/refusing to move it/)
+  const other = baseRepo()
+  const otherRelease = releaseMerge(other.cwd)
+  write(other.cwd, 'later.txt', 'later main\n')
+  commitAll(other.cwd, 'fix: later main commit')
+  git(other.cwd, 'tag', '-a', 'v0.1.1', '-m', 'Kairo release 0.1.1', 'HEAD')
+  expect(() => reconcile(other.cwd, otherRelease)).toThrow(/refusing to move it/)
 })
 
-it('fails closed when no merged App release pull request matches the manifest', () => {
-  const { cwd } = releaseRepo()
+it('does not accept an existing tag without the authorized release pull request', () => {
+  const { cwd } = baseRepo()
+  const release = releaseMerge(cwd)
+  git(cwd, 'tag', '-a', 'v0.1.1', '-m', 'Kairo release 0.1.1', release)
   expect(() =>
-    reconcileReleaseTag({
-      repo: 'Studio-Saelix/kairo',
-      targetBranch: 'main',
-      appAuthor: APP,
-      manifestPath: MANIFEST,
-      changelogPath: CHANGELOG,
-      cwd,
-      listPullRequests: () => [pullRequest({ mergeCommitOid: 'missing', authorLogin: 'someone' })]
+    reconcile(cwd, release, {
+      listPullRequests: () => [pullRequest(release, { authorLogin: 'someone' })]
     })
-  ).toThrow(/no merged release pull request/)
+  ).toThrow(/refusing to tag/)
 })
 
-it('refuses to start automation before the initial v0.1.0 tag exists', () => {
-  const { cwd } = releaseRepo({ version: '0.1.0' })
+it('requires the version change to be a merge commit', () => {
+  const { cwd } = baseRepo()
+  write(cwd, 'feature.txt', 'no release commit\n')
+  commitAll(cwd, 'feat(api): no release commit')
+  setVersion(cwd, '0.1.1')
+  commitAll(cwd, 'chore: change version without a release pull request')
+  expect(() => reconcile(cwd, 'deadbeef')).toThrow(/not a merge commit/)
+})
+
+it('accepts the bootstrap v0.1.0 tag only when it is already on first-parent main', () => {
+  const { cwd } = baseRepo({ version: '0.1.0' })
+  expect(reconcile(cwd, 'deadbeef')).toMatchObject({ created: false, tag: 'v0.1.0' })
+
   git(cwd, 'tag', '-d', 'v0.1.0')
-  expect(() =>
-    createKairoReleaseTag({
-      version: '0.1.0',
-      authorizedCommit: null,
-      changelog: '## [0.1.0](https://example.test)',
-      cwd
-    })
-  ).toThrow(/tag the initial Kairo release with the manual flow/)
+  expect(() => reconcile(cwd, 'deadbeef')).toThrow(/tag the initial Kairo release/)
 })
 
 it('refuses to move a tag that is not an annotated Kairo release tag', () => {
-  const { cwd, version } = releaseRepo()
-  git(cwd, 'tag', `v${version}`, 'HEAD')
+  const { cwd } = baseRepo()
+  const release = releaseMerge(cwd)
+  git(cwd, 'tag', 'v0.1.1', 'HEAD')
   expect(() =>
     createKairoReleaseTag({
-      version,
-      authorizedCommit: 'missing',
-      changelog: `## [${version}](https://example.test)`,
+      version: '0.1.1',
+      authorizedCommit: release,
+      changelog: '## [0.1.1](https://example.test)',
       cwd
     })
   ).toThrow(/refusing to move or reuse it/)

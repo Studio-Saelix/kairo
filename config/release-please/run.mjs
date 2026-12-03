@@ -2,6 +2,7 @@
 // Runs release-please's release-PR pass against the first-parent Kairo line. An upstream sync merge
 // contributes its second-parent history to Git but not to this range, so upstream commits cannot
 // reach the changelog or version. The range is bounded by the peeled latest annotated Kairo tag.
+import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
@@ -11,6 +12,7 @@ import {
   normalizeKairoReleaseCommit,
   parsePullRequestNumber,
   readFirstParentCommits,
+  releaseBoundaryForManifest,
   releaseBranchFor
 } from '../scripts/release/release-please/kairo-commit-filter.mjs'
 
@@ -44,6 +46,9 @@ export function parseArguments(argv) {
         break
       case '--app-author':
         options.appAuthor = argv[++index]
+        break
+      case '--head-sha':
+        options.headSha = argv[++index]
         break
       default:
         throw new Error(`unknown argument: ${argument}`)
@@ -115,7 +120,40 @@ export async function* firstParentReleaseCommits({
   }
 }
 
-export function filteredScm(github, { appAuthor, cwd = process.cwd(), targetBranch = 'main' }) {
+function git(args, cwd) {
+  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+}
+
+// Config, manifest and package reads come from the same checked-out commit as the history range.
+// Reading them from live main mixed two versions when a push raced the API.
+function localFiles(github, { cwd, headSha }) {
+  const show = (path) => {
+    try {
+      return git(['show', `${headSha}:${path}`], cwd)
+    } catch {
+      throw new Error(`${path} cannot be read at ${headSha}`)
+    }
+  }
+  return new Proxy(github, {
+    get(target, property) {
+      if (property === 'getFileJson') {
+        return async (path) => JSON.parse(show(path))
+      }
+      if (property === 'getFileContents' || property === 'getFileContentsOnBranch') {
+        return async (path) => ({
+          content: Buffer.from(show(path)).toString('base64')
+        })
+      }
+      const value = target[property]
+      return typeof value === 'function' ? value.bind(target) : value
+    }
+  })
+}
+
+export function filteredScm(
+  github,
+  { appAuthor, boundary, cwd = process.cwd(), targetBranch = 'main' }
+) {
   const context = {
     owner: github.repository.owner,
     repo: github.repository.repo,
@@ -125,7 +163,7 @@ export function filteredScm(github, { appAuthor, cwd = process.cwd(), targetBran
   const expectedBranch = releaseBranchFor(targetBranch)
 
   const commitIterator = async function* () {
-    for await (const commit of firstParentReleaseCommits({ github, cwd })) {
+    for await (const commit of firstParentReleaseCommits({ github, cwd, boundary })) {
       yield normalizeKairoReleaseCommit(commit, context)
     }
   }
@@ -191,7 +229,13 @@ function writeGithubOutputs(pullRequests) {
   )
 }
 
-export async function run(options, { log = console.log } = {}) {
+export async function run(options, { log = console.log, cwd = process.cwd() } = {}) {
+  const headSha = options.headSha ?? git(['rev-parse', 'HEAD'], cwd).trim()
+  const checkedOut = git(['rev-parse', 'HEAD'], cwd).trim()
+  if (headSha !== checkedOut) {
+    throw new Error(`requested head ${headSha} is not the checked-out commit ${checkedOut}`)
+  }
+  const boundary = releaseBoundaryForManifest({ manifestPath: options.manifestFile, cwd })
   const [owner, repo] = options.repo.split('/')
   const github = await GitHub.create({
     owner,
@@ -199,10 +243,15 @@ export async function run(options, { log = console.log } = {}) {
     token: options.token,
     defaultBranch: options.targetBranch
   })
-  const scm = filteredScm(github, {
-    appAuthor: options.appAuthor,
-    targetBranch: options.targetBranch
-  })
+  const scm = localFiles(
+    filteredScm(github, {
+      appAuthor: options.appAuthor,
+      boundary,
+      cwd,
+      targetBranch: options.targetBranch
+    }),
+    { cwd, headSha }
+  )
   const manifest = await Manifest.fromManifest(
     scm,
     options.targetBranch,

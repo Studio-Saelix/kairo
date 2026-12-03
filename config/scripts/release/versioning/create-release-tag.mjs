@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // release-please creates lightweight tags by default and the guard rejects those. The merged App
-// release pull request is the approval. This finds that exact merge commit from the manifest version
-// and tags it, even when another merge landed on main before checkout, and on a dispatch retry.
+// release pull request is the approval. This finds the exact first-parent commit that introduced the
+// manifest version, proves its App PR, its version change and its changelog, then tags that commit.
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -10,6 +10,7 @@ import {
   KAIRO_RELEASE_TAG_SUBJECT_PREFIX,
   assertReleaseTagMatchesPackage
 } from './assert-release-tag.mjs'
+import { listKairoStableReleaseTags } from './kairo-release-tags.mjs'
 
 const ROOT = join(import.meta.dirname, '../../../..')
 const DEFAULT_MANIFEST_PATH = 'config/release-please/.release-please-manifest.json'
@@ -35,13 +36,40 @@ function gitShow(sha, path, cwd) {
   return git(['show', `${sha}:${path}`], cwd)
 }
 
-function isAncestor(sha, cwd) {
+function isAncestor(ancestor, descendant, cwd) {
   try {
-    git(['merge-base', '--is-ancestor', sha, 'HEAD'], cwd)
+    git(['merge-base', '--is-ancestor', ancestor, descendant], cwd)
     return true
   } catch {
     return false
   }
+}
+
+function versionParts(tag) {
+  const match = /^v(\d+)\.(\d+)\.(\d+)$/.exec(tag ?? '')
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null
+}
+
+function compareVersions(left, right) {
+  for (let index = 0; index < 3; index += 1) {
+    if (left[index] !== right[index]) {
+      return left[index] - right[index]
+    }
+  }
+  return 0
+}
+
+export function previousKairoTag(tags, version) {
+  const current = versionParts(`v${version}`)
+  if (!current) {
+    return null
+  }
+  return (
+    (tags ?? [])
+      .map((tag) => ({ tag, parts: versionParts(tag) }))
+      .filter((entry) => entry.parts && compareVersions(entry.parts, current) < 0)
+      .sort((left, right) => compareVersions(right.parts, left.parts))[0]?.tag ?? null
+  )
 }
 
 export function releaseBranchFor(targetBranch) {
@@ -64,6 +92,13 @@ export function selectReleasePullRequests(
   )
 }
 
+export function authorizedReleaseMerge(pullRequests, options) {
+  return selectReleasePullRequests(pullRequests, options).find(
+    (pullRequest) =>
+      pullRequest.mergeCommitOid === options.sha && typeof pullRequest.mergedAt === 'string'
+  )
+}
+
 export function versionAtCommit(sha, cwd, manifestPath = DEFAULT_MANIFEST_PATH) {
   let packageVersion
   let manifestVersion
@@ -76,22 +111,81 @@ export function versionAtCommit(sha, cwd, manifestPath = DEFAULT_MANIFEST_PATH) 
   return { packageVersion, manifestVersion }
 }
 
-export function authorizedReleaseMerge(
-  pullRequests,
-  { version, cwd, manifestPath = DEFAULT_MANIFEST_PATH, ...identity }
-) {
-  const authorized = selectReleasePullRequests(pullRequests, identity).filter((pullRequest) => {
-    if (!isAncestor(pullRequest.mergeCommitOid, cwd)) {
+function parentOf(sha, cwd) {
+  return git(['rev-list', '--parents', '-n', '1', sha], cwd).trim().split(/\s+/)[1]
+}
+
+// The release commit is the first-parent commit that changed package.json and the manifest to this
+// version. A later normal commit has the same version but no version change against its parent.
+export function findReleaseCommit({ version, cwd, manifestPath = DEFAULT_MANIFEST_PATH }) {
+  const firstParent = new Set(git(['rev-list', '--first-parent', 'HEAD'], cwd).split('\n'))
+  const tags = listKairoStableReleaseTags(cwd).filter((tag) => {
+    try {
+      return firstParent.has(git(['rev-parse', `refs/tags/${tag}^{commit}`], cwd).trim())
+    } catch {
       return false
     }
-    const atMerge = versionAtCommit(pullRequest.mergeCommitOid, cwd, manifestPath)
-    return atMerge?.packageVersion === version && atMerge?.manifestVersion === version
   })
-  const unique = new Map(authorized.map((pullRequest) => [pullRequest.mergeCommitOid, pullRequest]))
-  if (unique.size > 1) {
-    throw new Error(`more than one merged release pull request claims version ${version}`)
+  const previous = previousKairoTag(tags, version)
+  if (!previous) {
+    throw new Error(`manifest version ${version} has no previous annotated Kairo tag`)
   }
-  return unique.values().next().value ?? null
+  const previousSha = git(['rev-parse', `refs/tags/${previous}^{commit}`], cwd).trim()
+  const commits = git(['rev-list', '--first-parent', '--reverse', `${previousSha}..HEAD`], cwd)
+    .split('\n')
+    .filter(Boolean)
+  const candidates = commits.filter((sha) => {
+    const at = versionAtCommit(sha, cwd, manifestPath)
+    if (at?.packageVersion !== version || at?.manifestVersion !== version) {
+      return false
+    }
+    const parent = parentOf(sha, cwd)
+    const before = parent ? versionAtCommit(parent, cwd, manifestPath) : null
+    return before?.packageVersion !== version || before?.manifestVersion !== version
+  })
+  if (candidates.length === 0) {
+    throw new Error(
+      `no first-parent commit introduced version ${version} after ${previous}; merge the release pull request first`
+    )
+  }
+  if (candidates.length > 1) {
+    throw new Error(`more than one first-parent commit introduced version ${version}`)
+  }
+  return { commit: candidates[0], previous, previousSha }
+}
+
+export function verifyReleaseMerge({
+  releaseCommit,
+  version,
+  cwd,
+  manifestPath = DEFAULT_MANIFEST_PATH,
+  changelogPath = DEFAULT_CHANGELOG_PATH
+}) {
+  const parents = git(['rev-list', '--parents', '-n', '1', releaseCommit], cwd).trim().split(/\s+/)
+  if (parents.length < 3) {
+    throw new Error(
+      `release commit ${releaseCommit} is not a merge commit; merge the release pull request with a merge commit`
+    )
+  }
+  const [firstParent, secondParent] = parents.slice(1)
+  if (!isAncestor(firstParent, secondParent, cwd)) {
+    throw new Error(
+      `release pull request is behind main at ${firstParent}; rerun Release please to refresh it, then merge again`
+    )
+  }
+  const atMerge = versionAtCommit(releaseCommit, cwd, manifestPath)
+  const atParent = versionAtCommit(firstParent, cwd, manifestPath)
+  if (atMerge?.packageVersion !== version || atMerge?.manifestVersion !== version) {
+    throw new Error(`release commit ${releaseCommit} does not carry version ${version}`)
+  }
+  if (atParent?.packageVersion === version || atParent?.manifestVersion === version) {
+    throw new Error(`release commit ${releaseCommit} did not introduce version ${version}`)
+  }
+  const changelog = gitShow(releaseCommit, changelogPath, cwd)
+  if (!changelogMentionsVersion(changelog, version)) {
+    throw new Error(`${changelogPath} at release commit ${releaseCommit} has no ${version} section`)
+  }
+  return { changelog, firstParent, secondParent }
 }
 
 function existingTag(tag, cwd) {
@@ -141,9 +235,9 @@ export function createKairoReleaseTag({
           'refusing to move or reuse it'
       )
     }
-    if (authorizedCommit && existing.commit !== authorizedCommit) {
+    if (existing.commit !== authorizedCommit) {
       throw new Error(
-        `existing tag ${tag} points at ${existing.commit}, not the merged release pull request ` +
+        `existing tag ${tag} points at ${existing.commit}, not the authorized release commit ` +
           `${authorizedCommit}; refusing to move it`
       )
     }
@@ -152,12 +246,6 @@ export function createKairoReleaseTag({
   if (version === '0.1.0') {
     throw new Error(
       'v0.1.0 is not tagged; tag the initial Kairo release with the manual flow before enabling automation'
-    )
-  }
-  if (!authorizedCommit) {
-    throw new Error(
-      `manifest version ${version} has no merged release pull request by the release App on main; ` +
-        'merge the release pull request or rerun this workflow from main after it lands'
     )
   }
   if (!changelogMentionsVersion(changelog, version)) {
@@ -169,34 +257,20 @@ export function createKairoReleaseTag({
   return { created: true, tag, commit: authorizedCommit, reason: 'release pull request merged' }
 }
 
-function listMergedPullRequests({ repo, targetBranch }) {
-  const output = execFileSync(
-    'gh',
-    [
-      'pr',
-      'list',
-      '--repo',
-      repo,
-      '--state',
-      'merged',
-      '--base',
-      targetBranch,
-      '--limit',
-      '100',
-      '--json',
-      'number,title,mergeCommit,headRefName,baseRefName,headRepository,author,mergedAt'
-    ],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-  )
+function listCommitPullRequests({ repo, sha }) {
+  const output = execFileSync('gh', ['api', `repos/${repo}/commits/${sha}/pulls`, '--paginate'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe']
+  })
   return JSON.parse(output).map((pullRequest) => ({
     number: pullRequest.number,
     title: pullRequest.title,
-    mergeCommitOid: pullRequest.mergeCommit?.oid,
-    headBranchName: pullRequest.headRefName,
-    baseBranchName: pullRequest.baseRefName,
-    headRepositoryFullName: pullRequest.headRepository?.nameWithOwner,
-    authorLogin: pullRequest.author?.login,
-    mergedAt: pullRequest.mergedAt
+    mergeCommitOid: pullRequest.merge_commit_sha,
+    headBranchName: pullRequest.head?.ref,
+    baseBranchName: pullRequest.base?.ref,
+    headRepositoryFullName: pullRequest.head?.repo?.full_name,
+    authorLogin: pullRequest.user?.login,
+    mergedAt: pullRequest.merged_at
   }))
 }
 
@@ -245,36 +319,62 @@ export function reconcileReleaseTag({
   manifestPath,
   changelogPath,
   cwd = process.cwd(),
-  listPullRequests = listMergedPullRequests
+  listPullRequests = listCommitPullRequests
 }) {
   const version = JSON.parse(gitShow('HEAD', manifestPath, cwd))['.']
   if (!version) {
     throw new Error(`${manifestPath} at HEAD has no root package version`)
   }
-  const headVersion = JSON.parse(gitShow('HEAD', 'package.json', cwd)).version
-  if (headVersion !== version) {
+  const headPackage = JSON.parse(gitShow('HEAD', 'package.json', cwd)).version
+  if (headPackage !== version) {
     throw new Error(
-      `package.json at HEAD is ${headVersion}, but ${manifestPath} says ${version}; refusing to tag`
+      `package.json at HEAD is ${headPackage}, but ${manifestPath} says ${version}; refusing to tag`
     )
   }
-  const pullRequests = listPullRequests({ repo, targetBranch })
-  const authorized = authorizedReleaseMerge(pullRequests, {
+
+  if (version === '0.1.0') {
+    const existing = existingTag('v0.1.0', cwd)
+    if (!existing) {
+      throw new Error(
+        'v0.1.0 is not tagged; tag the initial Kairo release with the manual flow before enabling automation'
+      )
+    }
+    const firstParent = git(['rev-list', '--first-parent', 'HEAD'], cwd).split('\n')
+    if (!firstParent.includes(existing.commit)) {
+      throw new Error(`bootstrap tag v0.1.0 (${existing.commit}) is not on the first-parent line`)
+    }
+    return createKairoReleaseTag({
+      version,
+      authorizedCommit: existing.commit,
+      changelog: '',
+      cwd
+    })
+  }
+
+  const { commit: releaseCommit } = findReleaseCommit({ version, cwd, manifestPath })
+  const { changelog } = verifyReleaseMerge({
+    releaseCommit,
     version,
     cwd,
     manifestPath,
+    changelogPath
+  })
+  const pullRequests = listPullRequests({ repo, sha: releaseCommit })
+  const authorized = authorizedReleaseMerge(pullRequests, {
+    sha: releaseCommit,
     headRepository: repo,
     targetBranch,
     appAuthor
   })
-  let changelog = ''
-  try {
-    changelog = gitShow('HEAD', changelogPath, cwd)
-  } catch {
-    // The release PR creates it; a missing file fails the version check below.
+  if (!authorized) {
+    throw new Error(
+      `release commit ${releaseCommit} is not a merged ${releaseBranchFor(targetBranch)} pull request ` +
+        `by ${appAuthor} in ${repo}; refusing to tag`
+    )
   }
   return createKairoReleaseTag({
     version,
-    authorizedCommit: authorized?.mergeCommitOid,
+    authorizedCommit: releaseCommit,
     changelog,
     cwd
   })

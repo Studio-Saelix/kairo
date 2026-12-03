@@ -54,14 +54,13 @@ the same secret) may produce installable updates.
 
 ## Verification of a release
 
-`release-linux.yml` verifies the draft before publishing. The verify job downloads the draft
-release's artifacts and runs `config/scripts/release/verify-linux-artifacts.mjs`. That script
-bundles `src/main/updater/signed-update/update-signature.ts` - the same gate the app installs
-through - and fails the workflow if any `.AppImage` or `.deb` is missing a `.sig` or does not verify
-against the committed key. It also validates both update manifests, every listed hash and
-`SHA256SUMS`, then writes a verification record. The publish job downloads the release assets again
-and matches their release id, asset ids, sizes and SHA-256 hashes against that record before it
-flips the draft live.
+`release-linux.yml` verifies the draft before publishing in one serialized publish job. The job
+downloads the draft release's artifacts and runs `config/scripts/release/verify-linux-artifacts.mjs`.
+That script bundles `src/main/updater/signed-update/update-signature.ts` - the same gate the app
+installs through - and fails the workflow if any `.AppImage` or `.deb` is missing a `.sig` or does
+not verify against the committed key. It also validates both update manifests, every listed hash
+and `SHA256SUMS`. The same job then re-hashes the downloaded bytes, compares the complete live asset
+inventory, sizes and GitHub digests, checks the release id, and only then flips the draft live.
 
 ## Residual risk
 

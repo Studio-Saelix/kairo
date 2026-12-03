@@ -35,6 +35,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      pull-requests: read
     outputs:
       release_sha: ${{ steps.resolve.outputs.release_sha }}
       tag: ${{ steps.resolve.outputs.tag }}
@@ -73,6 +74,19 @@ jobs:
           echo "release_sha=$release_sha" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "[release-resolve] $TAG -> $release_sha"
+
+      # The tag must be the merged App release pull request on first-parent main, not merely an
+      # annotated tag on any commit reachable from main. The v0.1.0 bootstrap is the one exception.
+      - name: Require an authorized release commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+          RELEASE_SHA: ${{ steps.resolve.outputs.release_sha }}
+          RELEASE_APP_AUTHOR: sencho-quartermaster[bot]
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          node config/scripts/release/versioning/assert-release-commit.mjs
 
   build-linux:
     name: Build ${{ matrix.arch }} AppImage + deb
@@ -152,14 +166,14 @@ jobs:
 
       # Production signing only accepts a commit already on main, so a same-repository tag that was
       # never merged cannot make the signing key sign it.
-      - name: Require the release commit on main
+      - name: Require the release commit on first-parent main
         env:
           RELEASE_SHA: ${{ needs.resolve-release.outputs.release_sha }}
         run: |
           set -euo pipefail
           git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
-          if ! git merge-base --is-ancestor "$RELEASE_SHA" refs/remotes/origin/main; then
-            echo "::error::release commit $RELEASE_SHA is not on main; refusing to sign"
+          if ! git rev-list --first-parent refs/remotes/origin/main | grep -Fxq "$RELEASE_SHA"; then
+            echo "::error::release commit $RELEASE_SHA is not on the first-parent main line; refusing to sign"
             exit 1
           fi
 
@@ -213,6 +227,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      release_id: ${{ steps.release.outputs.release_id }}
 
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
@@ -229,6 +245,7 @@ jobs:
           cat SHA256SUMS
 
       - name: Create or update draft release
+        id: release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.resolve-release.outputs.tag }}
@@ -253,9 +270,9 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             if [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" != true ]; then
               echo "Release $TAG is already published; leaving it unchanged."
-              exit 0
+            else
+              gh release upload "$TAG" dist/*.AppImage dist/*.AppImage.sig dist/*.deb dist/*.deb.sig dist/latest-linux*.yml dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
             fi
-            gh release upload "$TAG" dist/*.AppImage dist/*.AppImage.sig dist/*.deb dist/*.deb.sig dist/latest-linux*.yml dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "$TAG" dist/*.AppImage dist/*.AppImage.sig dist/*.deb dist/*.deb.sig dist/latest-linux*.yml dist/SHA256SUMS \
               --repo "$GITHUB_REPOSITORY" \
@@ -264,16 +281,27 @@ jobs:
               --title "$TAG" \
               --notes "Kairo Linux packages for $TAG. See docs/releases/CHANGELOG.md for changes. Signed with the Kairo update key; this release publishes automatically only after verification passes."
           fi
+          release_id="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json databaseId --jq .databaseId)"
+          if [ -z "$release_id" ]; then
+            echo "::error::release $TAG has no GitHub release id"
+            exit 1
+          fi
+          echo "release_id=$release_id" >> "$GITHUB_OUTPUT"
+          echo "[release-draft] $TAG release id $release_id"
 
-  verify-release:
-    name: Verify published signatures
+  publish-release:
+    name: Verify and publish release
+    if: github.event_name == 'push'
     needs: [resolve-release, release]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
-      # Draft releases are only visible to tokens with push access, so this job needs the write
-      # scope to download assets the release job just created. It never mutates the release.
       contents: write
+    # One serialized publisher for every tag. Two tags cannot read the same release history and race
+    # to move the latest pointer backwards.
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
 
     steps:
       - name: Checkout verified commit
@@ -283,67 +311,16 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      # Verification needs yaml and esbuild; publication runs in the same job, so there is no
+      # dependency-free runner and no verification record to hand off.
       - uses: ./.github/actions/install-node-dependencies
         with:
           native-runtime: none
           cache-dependency-path: pnpm-lock.yaml
 
-      # Draft assets are only readable with an authenticated token.
+      # Draft assets are only readable with an authenticated token. Downloading the draft is the
+      # only draft-aware lookup this workflow needs; the tag endpoint returns 404 for drafts.
       - name: Download draft release assets
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.resolve-release.outputs.tag }}
-        run: |
-          set -euo pipefail
-          rm -rf verify-dist
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir verify-dist
-          ls -l verify-dist
-
-      # Validates manifests, hashes, SHA256SUMS and signatures, then records the exact release and
-      # asset identity the publisher must match again.
-      - name: Verify artifacts and record identity
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.resolve-release.outputs.tag }}
-          RELEASE_SHA: ${{ needs.resolve-release.outputs.release_sha }}
-          VERIFICATION_RECORD: ${{ runner.temp }}/release-verification.json
-        run: |
-          set -euo pipefail
-          node config/scripts/release/verify-linux-artifacts.mjs verify-dist "$TAG"
-          test -s "$VERIFICATION_RECORD"
-
-      - name: Upload verification record
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: release-verification
-          path: ${{ runner.temp }}/release-verification.json
-          if-no-files-found: error
-          retention-days: 7
-
-  publish-release:
-    name: Publish verified release
-    if: github.event_name == 'push'
-    needs: [resolve-release, verify-release]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-
-    steps:
-      - name: Checkout verified commit
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          ref: ${{ needs.resolve-release.outputs.release_sha }}
-          fetch-depth: 1
-          persist-credentials: false
-
-      - name: Download verification record
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: release-verification
-          path: ${{ runner.temp }}
-
-      - name: Download the release assets again
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.resolve-release.outputs.tag }}
@@ -353,14 +330,21 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir publish-dist
           ls -l publish-dist
 
-      # Publication is the last step and only runs after signatures verified. The publisher checks
-      # the tag, release id, asset ids and every hash again before it flips the draft live.
-      - name: Publish complete verified draft
+      - name: Verify manifests, checksums and signatures
+        env:
+          TAG: ${{ needs.resolve-release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          node config/scripts/release/verify-linux-artifacts.mjs publish-dist "$TAG"
+
+      # The publisher re-hashes the downloaded bytes, compares the complete live inventory and each
+      # GitHub asset digest, checks the release id, and only then flips the draft live.
+      - name: Publish the verified draft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.resolve-release.outputs.tag }}
           RELEASE_SHA: ${{ needs.resolve-release.outputs.release_sha }}
-          VERIFICATION_RECORD: ${{ runner.temp }}/release-verification.json
+          RELEASE_ID: ${{ needs.release.outputs.release_id }}
         run: |
           set -euo pipefail
           git fetch --tags --force
@@ -369,11 +353,7 @@ jobs:
             echo "::error::tag $TAG points at $tag_commit, not the verified commit $RELEASE_SHA"
             exit 1
           fi
-          node config/scripts/release/publication/publish-verified-release.mjs \
-            --tag "$TAG" \
-            --release-sha "$RELEASE_SHA" \
-            --verification-file "$VERIFICATION_RECORD" \
-            --asset-dir publish-dist
+          node config/scripts/release/publication/publish-verified-release.mjs             --tag "$TAG"             --release-sha "$RELEASE_SHA"             --release-id "$RELEASE_ID"             --asset-dir publish-dist
 
   refresh-changelog-feed:
     name: Refresh changelog feed (optional)

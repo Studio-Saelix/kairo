@@ -6,13 +6,16 @@ The upstream project documents that it does not follow first parents and recomme
 instead (`googleapis/release-please#2476`, `#1533`); its commit iterator is the GraphQL commit
 history (`src/github.ts`, `mergeCommitsGraphQL`).
 
-`run.mjs` replaces that iterator with a deterministic `git log --first-parent` range from the peeled
-latest annotated Kairo tag to `HEAD`. It
+`run.mjs` replaces that iterator with a deterministic `git log --first-parent` range from the tag
+that exactly matches the manifest version to the commit checked out for the event. It
 
-- fails closed when the tag is missing, cannot be peeled, or is not an ancestor of `HEAD`,
+- reads the config, manifest and package from that same commit, not live `main`,
+- fails closed when the manifest tag is missing, cannot be peeled, is not on the first-parent line,
+  or names a different manifest or package version,
 - keeps the pull request title and the rest of the merge commit body, including breaking footers,
 - applies a `BEGIN_COMMIT_OVERRIDE` block only for a pull request that targets `main` and whose head
-  repository is this repository,
+  repository is this repository, then clears the body so release-please cannot read a second
+  override from an association the runner did not trust,
 - marks an open release pull request in memory only when its branch is exactly
   `release-please--branches--main`, its head repository is this repository, and its author is the
   release App.

@@ -1,14 +1,10 @@
 #!/usr/bin/env node
-// Flips a verified draft release live. Publication carries the immutable release commit, the exact
-// release and asset identity from verification, re-checks the bytes on every retry, and never moves
-// the latest pointer backwards. An already published release is left untouched.
+// Flips a verified draft release live. The same serialized job downloads the draft, verifies the
+// manifests, signatures and checksums, then publishes only bytes whose live GitHub asset metadata
+// matches the local inventory. No verification artifact crosses a runner boundary.
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
-import {
-  requiredLinuxAssetNames,
-  sameAssetIdentity,
-  verifyReleaseAssets
-} from './release-asset-identity.mjs'
+import { hashReleaseAssets, requiredLinuxAssetNames } from './release-asset-inventory.mjs'
 
 const API_VERSION = '2022-11-28'
 
@@ -90,38 +86,26 @@ async function fetchReleases(repo, token, fetchImpl) {
   return releases
 }
 
-function assertVerification(verification, { tag, releaseSha }) {
-  if (!verification || typeof verification !== 'object') {
-    throw new Error('a verification record is required to publish')
-  }
-  if (verification.tag !== tag) {
-    throw new Error(`verification record is for ${verification.tag}, not ${tag}`)
-  }
-  if (verification.releaseSha !== releaseSha) {
+// Exact inventory: extra assets are as dangerous as missing ones, and GitHub's digest must match the
+// bytes this job verified. There is no per-name tolerance and no stale record to trust.
+export function assertLiveInventory(release, identity) {
+  const live = new Map((release?.assets ?? []).map((asset) => [asset.name, asset]))
+  const expectedNames = identity.assets.map((asset) => asset.name).sort()
+  const liveNames = [...live.keys()].sort()
+  if (JSON.stringify(expectedNames) !== JSON.stringify(liveNames)) {
+    const added = liveNames.filter((name) => !expectedNames.includes(name))
+    const missing = expectedNames.filter((name) => !liveNames.includes(name))
     throw new Error(
-      `verification record is for commit ${verification.releaseSha}, not ${releaseSha}`
+      `live release inventory differs: missing [${missing.join(', ')}], added [${added.join(', ')}]`
     )
   }
-  if (!Number.isInteger(verification.releaseId)) {
-    throw new Error('verification record has no release id')
-  }
-  if (!Array.isArray(verification.assets) || verification.assets.length === 0) {
-    throw new Error('verification record has no asset identity')
-  }
-}
-
-function assertReleaseAssetMetadata(release, verification) {
-  const actual = new Map((release.assets ?? []).map((asset) => [asset.name, asset]))
-  for (const expected of verification.releaseAssets ?? []) {
-    const asset = actual.get(expected.name)
-    if (!asset || asset.state !== 'uploaded' || Number(asset.size) !== Number(expected.size)) {
+  for (const expected of identity.assets) {
+    const asset = live.get(expected.name)
+    if (asset.state !== 'uploaded' || Number(asset.size) !== Number(expected.size)) {
       throw new Error(`release asset ${expected.name} changed after verification`)
     }
-    if (expected.id !== undefined && Number(asset.id) !== Number(expected.id)) {
-      throw new Error(`release asset ${expected.name} has a different id after verification`)
-    }
-    if (expected.updated_at && asset.updated_at !== expected.updated_at) {
-      throw new Error(`release asset ${expected.name} was replaced after verification`)
+    if (asset.digest !== `sha256:${expected.sha256}`) {
+      throw new Error(`release asset ${expected.name} digest does not match the verified bytes`)
     }
   }
 }
@@ -130,7 +114,7 @@ export async function publishVerifiedRelease({
   repo,
   tag,
   releaseSha,
-  verification,
+  releaseId,
   assetDir,
   token,
   fetchImpl = fetch,
@@ -145,17 +129,17 @@ export async function publishVerifiedRelease({
   if (!releaseSha) {
     throw new Error('releaseSha is required')
   }
+  if (!Number.isInteger(releaseId)) {
+    throw new Error('releaseId is required')
+  }
+  if (!assetDir) {
+    throw new Error('assetDir is required')
+  }
   if (!token) {
     throw new Error('token is required')
   }
-  assertVerification(verification, { tag, releaseSha })
 
-  if (assetDir) {
-    const actual = await verifyReleaseAssets({ directory: assetDir, tag })
-    if (!sameAssetIdentity(verification.assets, actual.assets)) {
-      throw new Error(`release assets in ${assetDir} do not match the verification record`)
-    }
-  }
+  const identity = await hashReleaseAssets({ directory: assetDir, tag })
 
   const releases = await fetchReleases(repo, token, fetchImpl)
   const matches = releases.filter((release) => release?.tag_name === tag)
@@ -167,21 +151,15 @@ export async function publishVerifiedRelease({
   }
 
   const release = matches[0]
-  if (release.id !== verification.releaseId) {
-    throw new Error(
-      `release ${tag} has id ${release.id}, not the verified id ${verification.releaseId}`
-    )
+  if (release.id !== releaseId) {
+    throw new Error(`release ${tag} has id ${release.id}, not the verified id ${releaseId}`)
   }
   if (release.draft !== true) {
     log(`[release-publish] ${tag} is already published; leaving it unchanged.`)
     return { tag, published: false, alreadyPublished: true }
   }
 
-  const missing = missingReleaseAssets(release, tag)
-  if (missing.length > 0) {
-    throw new Error(`draft release ${tag} is missing required assets: ${missing.join(', ')}`)
-  }
-  assertReleaseAssetMetadata(release, verification)
+  assertLiveInventory(release, identity)
 
   const latest = latestPublishedTag(releases, tag)
   const makeLatest = latest ? !isOlderRelease(tag, latest) : true
@@ -218,8 +196,8 @@ function parseArguments(argv) {
       case '--release-sha':
         options.releaseSha = argv[++index]
         break
-      case '--verification-file':
-        options.verificationFile = argv[++index]
+      case '--release-id':
+        options.releaseId = Number(argv[++index])
         break
       case '--asset-dir':
         options.assetDir = argv[++index]
@@ -232,12 +210,10 @@ function parseArguments(argv) {
 }
 
 async function main() {
-  const { readFile } = await import('node:fs/promises')
   const options = parseArguments(process.argv.slice(2))
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN
   const repo = process.env.GITHUB_REPOSITORY || 'Studio-Saelix/kairo'
-  const verification = JSON.parse(await readFile(options.verificationFile, 'utf8'))
-  const result = await publishVerifiedRelease({ repo, token, verification, ...options })
+  const result = await publishVerifiedRelease({ repo, token, ...options })
   if (process.env.GITHUB_OUTPUT) {
     const { appendFileSync } = await import('node:fs')
     appendFileSync(

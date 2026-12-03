@@ -1,10 +1,8 @@
 #!/usr/bin/env node
 // Post-build proof that the committed key accepts the signatures this release shipped, plus the
 // manifests, hashes and SHA256SUMS that identify the exact asset bytes. Bundles the same verifier
-// the app installs through, so drift in the gate fails the release. With a record path it writes the
-// identity the publisher must match again before publishing.
-import { execFileSync } from 'node:child_process'
-import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+// the app installs through. Runs in the serialized publish job immediately before publication.
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
@@ -104,65 +102,11 @@ export async function verifyLinuxSignatures({
   }
 }
 
-function releaseMetadata(tag, repository) {
-  return JSON.parse(
-    execFileSync(
-      'gh',
-      [
-        'api',
-        `repos/${repository}/releases/tags/${tag}`,
-        '--jq',
-        '{id, tag_name, draft, assets: [.assets[] | {id, name, size, state, updated_at, digest}]}'
-      ],
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
-    )
-  )
-}
-
-export async function recordVerifiedRelease({
-  directory,
-  tag,
-  releaseSha,
-  repository = REPOSITORY,
-  log = console.log
-}) {
-  if (!releaseSha) {
-    fail('RELEASE_SHA is required to record a verified release')
-  }
-  const identity = await verifyReleaseAssets({ directory, tag })
-  await verifyLinuxSignatures({ directory, tag, repository, log })
-  const release = releaseMetadata(tag, repository)
-  if (release.tag_name !== tag) {
-    fail(`release metadata names ${release.tag_name}, expected ${tag}`)
-  }
-  return {
-    schemaVersion: 1,
-    tag,
-    releaseSha,
-    releaseId: release.id,
-    draft: release.draft,
-    releaseAssets: release.assets,
-    manifests: identity.manifests,
-    assets: identity.assets
-  }
-}
-
 async function main() {
   const directory = process.argv[2]
   const tag = process.argv[3]
   if (!directory || !tag) {
     fail('usage: verify-linux-artifacts.mjs <artifact-dir> <tag>')
-  }
-  const recordPath = process.env.VERIFICATION_RECORD
-  if (recordPath) {
-    const record = await recordVerifiedRelease({
-      directory,
-      tag,
-      releaseSha: process.env.RELEASE_SHA
-    })
-    await writeFile(recordPath, `${JSON.stringify(record, null, 2)}\n`)
-    console.log(`[verify-release] wrote ${recordPath}`)
-    return
   }
   await verifyReleaseAssets({ directory, tag })
   await verifyLinuxSignatures({ directory, tag })

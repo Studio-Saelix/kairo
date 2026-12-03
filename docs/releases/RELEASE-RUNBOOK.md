@@ -21,19 +21,20 @@ cannot collide even after a later upstream `1.4.287` or `1.4.0-rc.1` tag.
    with the next version, the changelog entry and the updated
    `config/release-please/.release-please-manifest.json`.
 3. An owner merges the release pull request. This is the only human release step.
-4. On that merge push, the same workflow reconciles the version in
-   `config/release-please/.release-please-manifest.json` with the merged App release pull request
-   on `main`, then creates the annotated tag `v<version>` on that exact merge commit with the
-   message `Kairo release <version>`. It does not trust the message at the current `main` HEAD, so a
-   later merge does not strand the tag. An existing tag must already point at the same merge commit;
-   the workflow never moves or reuses it. A manual dispatch of the workflow repeats the same
-   reconciliation, so a missed event is recoverable.
-5. The tag push starts `Release Linux`. A small resolve job checks the tag against `package.json`
-   and records the tag's commit. Build, verify and publish all check out that immutable commit,
-   never the mutable tag ref. The build signs every artifact only after proving the commit is on
-   `main`, then verifies the signatures. The draft release is created, its downloaded assets are
-   validated against the manifests, hashes and `SHA256SUMS`, and only those exact assets are
-   published.
+4. On that merge push, the same workflow reads the manifest at the event commit, finds the
+   first-parent commit that introduced that version, and proves it is the merged App release pull
+   request with the exact branch, head repository, base and author. It also requires the release
+   branch to contain current `main`, the version change at that merge, and the changelog section at
+   that merge, not at a later HEAD. It creates the annotated tag `v<version>` on that exact commit
+   and never moves an existing tag. A manual dispatch repeats the same checks, so a missed event is
+   recoverable. An existing tag is accepted only when the same authorized release commit is proven.
+5. The tag push starts `Release Linux`. A small resolve job checks the tag against `package.json`,
+   records the tag's commit, and proves that commit is the merged App release pull request on the
+   first-parent `main` line. The v0.1.0 bootstrap is the only exception. Build and publish check out
+   that immutable commit, never the mutable tag ref. The build signs only after re-proving
+   first-parent membership, then verifies the signatures. One serialized publish job downloads the
+   draft, validates the manifests, signatures, hashes and `SHA256SUMS`, compares the complete live
+   asset inventory and GitHub digests, and only then publishes.
 6. The optional changelog feed refresh runs after publication. It cannot gate or fail the release.
 
 `KAIRO_UPDATES_ENABLED` stays `'0'` in `release-linux.yml`; signed self update is not enabled by
@@ -91,17 +92,19 @@ release-please normally walks every commit reachable from `main`. A sync merge b
 upstream branch in through its second parent, so that history is not the Kairo release line.
 
 Kairo runs release-please through `config/release-please/run.mjs`. It builds a deterministic
-`git log --first-parent` range from the peeled latest annotated Kairo tag to `HEAD`. Only commits on
-that first-parent line can reach the changelog or the version. The range has no fixed search-depth
-limit, and the run fails closed when the latest Kairo tag is missing, cannot be peeled, or is not an
-ancestor of `HEAD` instead of guessing a boundary.
+`git log --first-parent` range from the tag that exactly matches the manifest version to the event
+commit. Only commits on that first-parent line can reach the changelog or the version. The run reads
+the config, manifest and package from that same checked-out commit, so a push racing the API cannot
+mix versions or history. It fails closed when that tag is missing, cannot be peeled, is not on the
+first-parent line, or names a different manifest or package version. A higher annotated tag
+elsewhere is never used as the boundary.
 
 For each commit that names a pull request, the runner reads the pull request from the REST API and
 uses its title and body only when the pull request targets `main` and its head repository is this
 repository. A squash or merge commit keeps its commit body, including `BREAKING CHANGE` footers. A
-`BEGIN_COMMIT_OVERRIDE` block in a verified pull request body still works: it replaces the commit
-message deliberately. A fork pull request, a different base or an unverified association cannot
-override the message.
+`BEGIN_COMMIT_OVERRIDE` block in a verified pull request body still works, but the body is cleared
+before release-please sees it, so an unverified association cannot supply a second override. A fork
+pull request, a different base or an unverified association cannot override the message.
 
 The real #58 sync merge proves the range. The merge is `c871c648da88775fa9ffeb56c11b01f63032081e`,
 its first parent is `6f813beef8987400f980111b02f44436b9b862a1`, and the full range between them adds
@@ -138,11 +141,14 @@ a message starting with `Kairo release`. It also requires the checkout to be tha
 refuses a version inside the reserved `1.4.x` line or outside `kairoLine.major`.
 
 release-please's default tags are lightweight and do not satisfy the guard. The `Release please`
-workflow creates the annotated tag itself on the exact merged App release pull request commit for
-the manifest version, but only when `docs/releases/CHANGELOG.md` already has the version section.
-It checks an existing tag's peeled target against that same commit and never moves an existing tag.
-It also refuses an existing tag that is not an annotated `Kairo release` tag. The repository ruleset
-blocks updating or deleting `v*` tags.
+workflow finds the first-parent commit that introduced the manifest version and requires:
+the version change in `package.json` and the manifest at that commit, the changelog section at that
+commit, the release branch containing current `main`, and the merged App release pull request with
+the exact branch, head repository, base and author. It creates the annotated tag on that commit and
+checks an existing tag's peeled target against the same commit. It never moves an existing tag, and
+it refuses an existing tag that is not an annotated `Kairo release` tag. Release pull requests must
+be merged with a merge commit; a stale release branch fails the tag step and must be refreshed by
+rerunning `Release please`. The repository ruleset blocks updating or deleting `v*` tags.
 
 The compatibility selector counts only annotated tags whose message starts with `Kairo release`.
 Inherited and future upstream tags stay out of Kairo's release history even when their version
@@ -157,28 +163,27 @@ automation is merged. Do not merge the automation pull request before `v0.1.0` e
 unsigned dry run: it builds and packages, stops before the release job, and never reads
 `KAIRO_UPDATE_SIGNING_KEY`.
 
-- `resolve-release` validates the tag against `package.json`, records the tag commit, and checks the
-  push event still resolves to that commit. Every later job checks out that immutable commit.
-- `build-linux` runs on native x64 and arm64 runners, builds both architectures, proves the commit is
-  on `main`, signs, and checks the local package, deb and manifest. Only a tag push signs.
-- `release` uploads the signed artifacts to a draft GitHub release and generates `SHA256SUMS`. If the
-  release is already published, it logs that and exits without changing it.
-- `verify-release` downloads the draft assets with a write token because drafts are not readable
-  otherwise. It validates both manifests, every listed hash, every `SHA256SUMS` entry and every
-  signature against the committed update key, then uploads a verification record containing the
-  release id, release commit and exact asset ids, sizes and SHA-256 hashes.
-- `publish-release` downloads the verification record and the build artifacts again. It checks the
-  tag still points at the verified commit, the release id and asset ids still match, and every hash
-  still matches the record before it flips the draft live. It sets the latest pointer only when the
-  tag is not older than the current latest published release.
+- `resolve-release` validates the tag against `package.json`, records the tag commit, and proves that
+  commit is the merged App release pull request on the first-parent `main` line. The v0.1.0
+  bootstrap is the only exception. Every later job checks out that immutable commit.
+- `build-linux` runs on native x64 and arm64 runners, builds both architectures, re-proves
+  first-parent membership, signs, and checks the local package, deb and manifest. Only a tag push
+  signs.
+- `release` uploads the signed artifacts to a draft GitHub release, generates `SHA256SUMS`, and
+  outputs the GitHub release id. If the release is already published, it leaves it unchanged.
+- `publish-release` is one serialized job across all tags. It installs the application dependencies,
+  downloads the draft assets, validates both manifests, every listed hash, every `SHA256SUMS` entry
+  and every signature, compares the complete live asset inventory and GitHub digests with the
+  downloaded bytes, and only then flips the draft live. Publication has no separate verification
+  artifact and no fresh dependency-free runner.
 - `refresh-changelog-feed` is optional. It depends on publication, never the reverse, is marked
   `continue-on-error`, and only produces a read-only workflow artifact. A missing generator, a
   generator failure or an upload failure cannot block a release.
 
-A failed build, signature check, hash check or asset check leaves the release unpublished and fails
-the run. A rerun of the same tag is safe: the publisher re-verifies the same record and bytes, and an
-already published release is left unchanged. A full rerun can still rebuild, sign and verify before
-publication decides there is nothing to do.
+A failed build, signature check, hash check or inventory check leaves the release unpublished and
+fails the run. A rerun of the same tag is safe: the single publish job verifies the same bytes again,
+and an already published release is left unchanged. A full rerun can still rebuild, sign and verify
+before publication decides there is nothing to do.
 
 Distinguish two retry cases:
 
@@ -186,6 +191,11 @@ Distinguish two retry cases:
   workflow run, because a rerun uses the original workflow definition from that run.
 - A source or workflow fix needs a new version and a new tag. Do not move or delete the existing
   tag, and do not try to republish the same version from changed source.
+
+The publish job serializes the latest-pointer decision across tags. The GitHub release editor has no
+conditional write for asset replacement, so a person or automation outside this workflow must not
+write to the same draft while it is publishing. Treat the draft release as single-writer from
+creation through publication.
 
 The publisher reads only the first 100 releases when it checks the existing release and the latest
 pointer. That limit is sufficient for the current release cadence; it is documented here so a future
@@ -250,17 +260,19 @@ The release automation properties are pinned by tests under `config/scripts/rele
 
 - `workflow/release-automation-workflows.test.mjs`: environment, token permissions, action pinning,
   tag creation, publish ordering, optional job isolation and title gating.
-- `versioning/create-release-tag.test.mjs`: reconciliation with the merged App release pull request,
-  exact head branch, head repository, base and author, tag creation on that commit, idempotent
-  rerun, and refusal to move an existing tag.
+- `versioning/create-release-tag.test.mjs`: the first-parent version change, stale release branch,
+  changelog at the merge commit, exact App pull request identity, existing tag authorization,
+  idempotent rerun, and refusal to move an existing tag.
+- `versioning/assert-release-commit.test.mjs`: first-parent membership and the exact merged App
+  release pull request, with the v0.1.0 bootstrap exception.
 - `release-please/kairo-commit-filter.test.mjs` and
-  `config/release-please/self-test.mjs`: the first-parent range bounded by the Kairo tag drops
-  upstream commits, the range fails closed without a usable tag, pull request overrides are scoped
-  to verified same-repository pull requests, and breaking footers survive.
+  `config/release-please/self-test.mjs`: the first-parent range uses the exact manifest tag, fails
+  closed without a usable tag, strips unverified pull request bodies, scopes overrides to verified
+  same-repository pull requests, and keeps breaking footers.
 - `publication/release-asset-identity.test.mjs` and
-  `publication/publish-verified-release.test.mjs`: manifests, hashes, `SHA256SUMS`, release and
-  asset identity, re-verification on retry, no backwards latest pointer, incomplete drafts stay
-  private and published releases are never modified.
+  `publication/publish-verified-release.test.mjs`: manifests, hashes, `SHA256SUMS`, complete live
+  inventory and digests, re-verification on retry, no backwards latest pointer, incomplete drafts
+  stay private and published releases are never modified.
 - `pr-title/check-pr-title.test.mjs`: valid release and sync titles pass, unsafe titles fail.
 
 CI runs the heavy `pnpm check:changed` gate. The Kairo line ordering and the version gates that

@@ -1,39 +1,20 @@
-// Publication trusts bytes, not names. This validates the manifests, every listed hash, SHA256SUMS
-// and the required asset set, and returns the identity the publisher verifies again on a retry.
+// Verification-time asset checks. Manifests need yaml, so this module stays in the build/verify
+// path and is not imported by the dependency-free publisher.
 import { createHash } from 'node:crypto'
-import { readdir, readFile, stat } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { parse } from 'yaml'
+import {
+  hashReleaseAssets,
+  requiredLinuxAssetNames,
+  versionFromTag
+} from './release-asset-inventory.mjs'
 
-export function requiredLinuxAssetNames(tag) {
-  const version = tag.replace(/^v/, '')
-  return [
-    'kairo-linux.AppImage',
-    'kairo-linux.AppImage.sig',
-    'kairo-linux-arm64.AppImage',
-    'kairo-linux-arm64.AppImage.sig',
-    `kairo_${version}_amd64.deb`,
-    `kairo_${version}_amd64.deb.sig`,
-    `kairo_${version}_arm64.deb`,
-    `kairo_${version}_arm64.deb.sig`,
-    'latest-linux.yml',
-    'latest-linux-arm64.yml',
-    'SHA256SUMS'
-  ]
-}
-
-export function versionFromTag(tag) {
-  if (!/^v\d+\.\d+\.\d+$/.test(tag ?? '')) {
-    throw new Error(`tag must be vX.Y.Z, found ${tag ?? ''}`)
-  }
-  return tag.slice(1)
-}
-
-async function sha256(file) {
-  return createHash('sha256')
-    .update(await readFile(file))
-    .digest('hex')
-}
+export {
+  requiredLinuxAssetNames,
+  sameAssetIdentity,
+  versionFromTag
+} from './release-asset-inventory.mjs'
 
 async function sha512(file) {
   return createHash('sha512')
@@ -59,10 +40,6 @@ export function parseSha256Sums(text) {
   return entries
 }
 
-function manifestArtifacts(manifest) {
-  return Array.isArray(manifest?.files) ? manifest.files : []
-}
-
 function entryFilename(entry) {
   const value = String(entry?.url ?? entry?.path ?? '')
   return path.posix.basename(value)
@@ -74,7 +51,7 @@ async function validateManifest({ directory, name, tag }) {
   if (String(manifest?.version ?? '') !== version) {
     throw new Error(`${name} names version ${manifest?.version}, expected ${version}`)
   }
-  const entries = manifestArtifacts(manifest)
+  const entries = Array.isArray(manifest?.files) ? manifest.files : []
   if (entries.length === 0) {
     throw new Error(`${name} lists no files`)
   }
@@ -97,9 +74,8 @@ async function validateManifest({ directory, name, tag }) {
     }
   }
   const arch = name === 'latest-linux-arm64.yml' ? 'arm64' : 'amd64'
-  const suffix = name === 'latest-linux-arm64.yml' ? 'arm64' : ''
   const expected = [
-    suffix ? 'kairo-linux-arm64.AppImage' : 'kairo-linux.AppImage',
+    name === 'latest-linux-arm64.yml' ? 'kairo-linux-arm64.AppImage' : 'kairo-linux.AppImage',
     `kairo_${version}_${arch}.deb`
   ]
   for (const filename of expected) {
@@ -111,18 +87,8 @@ async function validateManifest({ directory, name, tag }) {
 }
 
 export async function verifyReleaseAssets({ directory, tag }) {
-  const version = versionFromTag(tag)
-  const required = requiredLinuxAssetNames(tag)
-  const present = new Set(await readdir(directory))
-  for (const name of required) {
-    if (!present.has(name)) {
-      throw new Error(`missing required release asset ${name}`)
-    }
-    const info = await stat(path.join(directory, name))
-    if (info.size === 0) {
-      throw new Error(`release asset ${name} is empty`)
-    }
-  }
+  const identity = await hashReleaseAssets({ directory, tag })
+  const present = new Set(identity.assets.map((asset) => asset.name))
 
   const manifests = []
   for (const name of ['latest-linux.yml', 'latest-linux-arm64.yml']) {
@@ -135,43 +101,19 @@ export async function verifyReleaseAssets({ directory, tag }) {
     if (!present.has(filename)) {
       throw new Error(`SHA256SUMS names ${filename}, which is not in the release`)
     }
-    const actual = await sha256(path.join(directory, filename))
+    const actual = createHash('sha256')
+      .update(await readFile(path.join(directory, filename)))
+      .digest('hex')
     if (actual !== expected) {
       throw new Error(`${filename}: SHA256SUMS does not match the release bytes`)
     }
     checked.add(filename)
   }
-  for (const name of required) {
+  for (const name of requiredLinuxAssetNames(tag)) {
     if (name !== 'SHA256SUMS' && !checked.has(name)) {
       throw new Error(`SHA256SUMS does not cover ${name}`)
     }
   }
 
-  const assets = []
-  for (const name of required) {
-    const file = path.join(directory, name)
-    assets.push({
-      name,
-      size: (await stat(file)).size,
-      sha256: await sha256(file)
-    })
-  }
-  return { tag, version, assets, manifests }
-}
-
-export function sameAssetIdentity(expected, actual) {
-  if (!Array.isArray(expected) || !Array.isArray(actual)) {
-    return false
-  }
-  const left = [...expected].sort((a, b) => a.name.localeCompare(b.name))
-  const right = [...actual].sort((a, b) => a.name.localeCompare(b.name))
-  if (left.length !== right.length) {
-    return false
-  }
-  return left.every(
-    (asset, index) =>
-      asset.name === right[index].name &&
-      Number(asset.size) === Number(right[index].size) &&
-      asset.sha256 === right[index].sha256
-  )
+  return identity
 }
