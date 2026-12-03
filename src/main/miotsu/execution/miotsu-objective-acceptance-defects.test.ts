@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { MiotsuObjectiveExecutor } from './miotsu-objective-executor'
+import { settlePendingObjectiveAttemptRetirements } from './miotsu-objective-attempt-retirement-recovery'
 import { createObjectiveTestContext, objectiveFixture } from './miotsu-objective-test-fixture'
 import {
   BRANCH,
@@ -225,6 +226,194 @@ describe('objective acceptance defects', () => {
     expect(resumed?.paused).toBe(false)
     expect(resumed?.lastError).toBeNull()
     expect(third.dispatched.map((task) => task.issueId)).toContain(103)
+  })
+
+  it('does not reset under a completed sibling whose gate is pending, then merges it', async () => {
+    const base = objective()
+    const independent: MiotsuObjectiveDocument = {
+      ...base.document,
+      nodes: base.document.nodes.map((node) =>
+        node.issueId === 102 || node.issueId === 103 ? { ...node, dependsOn: [] } : node
+      )
+    }
+    const {
+      context,
+      association,
+      objective: objectiveRecord
+    } = await startedObjective({ document: independent })
+    const key = bindingKey(association)
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    let openPullRequest: { number: number; url: string } | null = null
+    let siblingMerged = false
+    let droppedSiblingCommits = false
+    const merge = vi.fn(async () => {
+      siblingMerged = true
+      return { ok: true as const, mergeSha: MERGE_SHA }
+    })
+    const retireAttempt = vi.fn(async () => {
+      // A reset before the sibling's gate merges would discard its branch commits.
+      if (!siblingMerged) {
+        droppedSiblingCommits = true
+      }
+      openPullRequest = null
+      return {
+        ok: true as const,
+        closedPullRequest: true,
+        resetBranch: true,
+        baseSha: MERGE_SHA
+      }
+    })
+    const findOpenPullRequest = vi.fn(async () => ({
+      ok: true as const,
+      pullRequest: openPullRequest
+    }))
+    const executionPorts = ports(
+      {
+        merge,
+        retireAttempt,
+        findOpenPullRequest,
+        probe: async ({ binding }) => ({
+          issuePresent: true,
+          issueIdentifier: `MKT-${binding.issueId}`,
+          repositoryState: 'clean',
+          headSha: SHA,
+          evidence: observed(
+            binding.issueId,
+            binding.issueId === 101
+              ? {
+                  tests: [{ command: 'unit', status: 'failed', exitCode: 1, headSha: SHA }]
+                }
+              : {}
+          )
+        })
+      },
+      context.db
+    )
+    const executor = new MiotsuObjectiveExecutor(context.db, executionPorts)
+
+    const first = await executor.advance(association, objectiveRecord)
+    expect(first.dispatched.map((task) => task.issueId).sort()).toEqual([101, 102])
+    openPullRequest = {
+      number: 101,
+      url: 'https://code.example.test/acme/miotsu/pull/101'
+    }
+
+    // A fails while B is still dispatched, so its retirement is deferred.
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
+    const second = await executor.advance(association, objectiveRecord)
+    expect(second.failedIssues).toEqual([101])
+    expect(retireAttempt).not.toHaveBeenCalled()
+    expect(context.db.getMiotsuObjectiveIssueBinding(key, 101)?.retirement?.state).toBe('pending')
+    const waiting = context.db.getMiotsuObjectiveIssueBinding(key, 103)
+    expect(waiting?.paused).toBe(true)
+    expect(waiting?.lastError).toContain('stale_pull_request')
+
+    // B completes but its gate is still pending and has not merged: the branch is not free.
+    completeObjectiveIssueTask(context, byIssue.get(102)!, result(102))
+    const settlement = await settlePendingObjectiveAttemptRetirements(
+      { db: context.db, ports: executionPorts },
+      association,
+      objectiveRecord
+    )
+    expect(settlement.blocked).toBe(false)
+    expect(retireAttempt).not.toHaveBeenCalled()
+    expect(droppedSiblingCommits).toBe(false)
+
+    // The next tick runs B's gate first, so its merge lands before retirement resets the branch.
+    const third = await executor.advance(association, objectiveRecord)
+    expect(third.passedIssues).toEqual([102])
+    expect(merge).toHaveBeenCalledWith(expect.objectContaining({ issueId: 102 }))
+    expect(retireAttempt).toHaveBeenCalledTimes(1)
+    expect(merge.mock.invocationCallOrder[0]).toBeLessThan(
+      retireAttempt.mock.invocationCallOrder[0]
+    )
+    expect(droppedSiblingCommits).toBe(false)
+    expect(context.db.getMiotsuObjectiveIssueEvidence(key, 102)?.evidence?.merge?.mergeSha).toBe(
+      MERGE_SHA
+    )
+    expect(context.db.getMiotsuObjectiveIssueBinding(key, 101)?.retirement).toBeNull()
+    const resumed = context.db.getMiotsuObjectiveIssueBinding(key, 103)
+    expect(resumed?.paused).toBe(false)
+    expect(third.dispatched.map((task) => task.issueId)).toContain(103)
+  })
+
+  it('defers a failure reset when a completed sibling gate is still pending', async () => {
+    const base = objective()
+    const independent: MiotsuObjectiveDocument = {
+      ...base.document,
+      nodes: base.document.nodes.map((node) =>
+        node.issueId === 102 || node.issueId === 103 ? { ...node, dependsOn: [] } : node
+      )
+    }
+    const {
+      context,
+      association,
+      objective: objectiveRecord
+    } = await startedObjective({ document: independent })
+    const key = bindingKey(association)
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    let siblingMerged = false
+    let droppedSiblingCommits = false
+    const merge = vi.fn(async () => {
+      siblingMerged = true
+      return { ok: true as const, mergeSha: MERGE_SHA }
+    })
+    const retireAttempt = vi.fn(async () => {
+      if (!siblingMerged) {
+        droppedSiblingCommits = true
+      }
+      return {
+        ok: true as const,
+        closedPullRequest: true,
+        resetBranch: true,
+        baseSha: MERGE_SHA
+      }
+    })
+    const executionPorts = ports(
+      {
+        merge,
+        retireAttempt,
+        probe: async ({ binding }) => ({
+          issuePresent: true,
+          issueIdentifier: `MKT-${binding.issueId}`,
+          repositoryState: 'clean',
+          headSha: SHA,
+          evidence: observed(
+            binding.issueId,
+            binding.issueId === 101
+              ? {
+                  tests: [{ command: 'unit', status: 'failed', exitCode: 1, headSha: SHA }]
+                }
+              : {}
+          )
+        })
+      },
+      context.db
+    )
+    const executor = new MiotsuObjectiveExecutor(context.db, executionPorts)
+
+    const first = await executor.advance(association, objectiveRecord)
+    expect(first.dispatched.map((task) => task.issueId).sort()).toEqual([101, 102])
+
+    // Both workers finish before the next tick; B's gate is still pending when A's gate fails.
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
+    completeObjectiveIssueTask(context, byIssue.get(102)!, result(102))
+    const second = await executor.advance(association, objectiveRecord)
+    expect(second.failedIssues).toEqual([101])
+    expect(second.passedIssues).toEqual([102])
+    expect(retireAttempt).toHaveBeenCalledTimes(1)
+    expect(merge.mock.invocationCallOrder[0]).toBeLessThan(
+      retireAttempt.mock.invocationCallOrder[0]
+    )
+    expect(droppedSiblingCommits).toBe(false)
+    expect(context.db.getMiotsuObjectiveIssueEvidence(key, 102)?.evidence?.merge?.mergeSha).toBe(
+      MERGE_SHA
+    )
+    expect(context.db.getMiotsuObjectiveIssueBinding(key, 101)?.retirement).toBeNull()
   })
 
   it('blocks the next dispatch when retirement reset fails and reports the recovery', async () => {

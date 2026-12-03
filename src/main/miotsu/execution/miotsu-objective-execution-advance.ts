@@ -54,15 +54,6 @@ export async function advanceMiotsuObjectiveExecution(
   if (claim === undefined) {
     return emptyAdvance(false, false)
   }
-  // A failed attempt deferred beside a live sibling is retired as soon as the branch is free.
-  const retirement = await settlePendingObjectiveAttemptRetirements(
-    environment,
-    association,
-    objective
-  )
-  if (retirement.blocked) {
-    return blockedAdvance([], [], [], true)
-  }
   const passed: number[] = []
   const failed: number[] = []
   const pausedIssues: number[] = []
@@ -123,6 +114,16 @@ export async function advanceMiotsuObjectiveExecution(
     return cancelledAdvance(passed, failed, pausedIssues)
   }
   if (afterGates.control.paused) {
+    return blockedAdvance(passed, failed, pausedIssues, true)
+  }
+  // Sibling gates run first, so a completed sibling merges before retirement may reset the branch.
+  // A deferred retirement waits here until every sibling is dispatched, opened or merged, or failed.
+  const retirement = await settlePendingObjectiveAttemptRetirements(
+    environment,
+    association,
+    objective
+  )
+  if (retirement.blocked) {
     return blockedAdvance(passed, failed, pausedIssues, true)
   }
   const completion = await completeObjectiveExecution(

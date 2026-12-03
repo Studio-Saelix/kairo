@@ -24,7 +24,42 @@ export function attemptRetirementFailureMessage(
 }
 
 /**
- * Retires every deferred or failed attempt once no sibling Task is live on the shared branch, then
+ * A sibling keeps the shared branch occupied until its work is fully decided. A dispatched Task is
+ * live, and a completed Task whose gate has not recorded a pass or fail may still merge; resetting
+ * under either would drop its commits. A ready or pending sibling owns no commits yet, so it never
+ * blocks the reset.
+ */
+export function objectiveBranchOccupiedBySibling(
+  db: OrchestrationDb,
+  association: MiotsuObjectiveRunAssociation,
+  key: ReturnType<typeof objectiveBindingKey>,
+  ignoringIssueIds: ReadonlySet<number>
+): boolean {
+  // A review Dispatch shares the Run and the branch checkout, so any live Dispatch owns it.
+  if (db.listTasks({ runId: association.runId }).some((task) => task.status === 'dispatched')) {
+    return true
+  }
+  for (const binding of db.listMiotsuObjectiveIssueBindings(key)) {
+    if (ignoringIssueIds.has(binding.issueId)) {
+      continue
+    }
+    const task = db.getTask(binding.taskId)
+    if (task === undefined) {
+      continue
+    }
+    if (task.status === 'dispatched') {
+      return true
+    }
+    // Completed but still pending (or merging) means no pass or fail decision exists yet.
+    if (task.status === 'completed' && binding.gateState === 'pending') {
+      return true
+    }
+  }
+  return false
+}
+
+/**
+ * Retires every deferred or failed attempt once every sibling on the shared branch is decided, then
  * clears the pauses that waited on the failed pull request so their issues can start in this tick.
  */
 export async function settlePendingObjectiveAttemptRetirements(
@@ -40,11 +75,9 @@ export async function settlePendingObjectiveAttemptRetirements(
   if (pending.length === 0) {
     return { blocked: false }
   }
-  // The reset would discard a live sibling's work, so the retirement waits for the branch to be free.
-  const siblingDispatched = db
-    .listTasks({ runId: association.runId })
-    .some((task) => task.status === 'dispatched')
-  if (siblingDispatched) {
+  // The reset would discard a sibling's undecided work, so the retirement waits for the branch.
+  const retiring = new Set(pending.map((binding) => binding.issueId))
+  if (objectiveBranchOccupiedBySibling(db, association, key, retiring)) {
     return { blocked: false }
   }
   const retire = ports.retireAttempt

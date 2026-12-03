@@ -13,7 +13,10 @@ import {
 } from './miotsu-objective-execution-constraints'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { objectiveBindingKey } from './miotsu-objective-execution-binding'
-import { attemptRetirementFailureMessage } from './miotsu-objective-attempt-retirement-recovery'
+import {
+  attemptRetirementFailureMessage,
+  objectiveBranchOccupiedBySibling
+} from './miotsu-objective-attempt-retirement-recovery'
 import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
 import { dispatchIsInFlight } from './miotsu-objective-dispatch-state'
 import { readPrerequisiteMerges } from './miotsu-objective-prerequisite-merges'
@@ -238,11 +241,14 @@ async function repairStalePullRequest(
   if (found.pullRequest === null) {
     return { ok: true }
   }
-  // A sibling's pull request is not stale evidence; never close or reset under a running Task.
+  // A sibling's pull request is not stale evidence; never close or reset under an undecided Task.
   if (
-    db
-      .listTasks({ runId: association.runId })
-      .some((task) => task.id !== binding.taskId && task.status === 'dispatched')
+    objectiveBranchOccupiedBySibling(
+      db,
+      association,
+      objectiveBindingKey(association),
+      new Set([binding.issueId])
+    )
   ) {
     return {
       ok: false,

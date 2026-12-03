@@ -7,7 +7,10 @@ import type {
   MiotsuObjectiveRunAssociation
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { objectiveBindingKey } from './miotsu-objective-execution-binding'
-import { attemptRetirementFailureMessage } from './miotsu-objective-attempt-retirement-recovery'
+import {
+  attemptRetirementFailureMessage,
+  objectiveBranchOccupiedBySibling
+} from './miotsu-objective-attempt-retirement-recovery'
 import type {
   MiotsuObjectiveExecutionPorts,
   MiotsuObjectiveOpenPullRequest
@@ -136,14 +139,17 @@ async function retireFailedAttempt(
     error: null,
     attempts
   }
-  const anotherTaskRunning = db
-    .listTasks({ runId: association.runId })
-    .some((task) => task.id !== binding.taskId && task.status === 'dispatched')
-  if (anotherTaskRunning) {
+  const anotherSiblingUndecided = objectiveBranchOccupiedBySibling(
+    db,
+    association,
+    key,
+    new Set([binding.issueId])
+  )
+  if (anotherSiblingUndecided) {
     db.setMiotsuObjectiveIssueRetirement(key, binding.issueId, pending)
     return {
       kind: 'deferred',
-      message: `retired_attempt: pending until another Task on ${association.branch} settles.`
+      message: `retired_attempt: pending until every sibling on ${association.branch} is decided.`
     }
   }
   // The marker is durable before the side effects, so a crash or a failed reset is recoverable.
