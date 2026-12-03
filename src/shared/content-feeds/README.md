@@ -16,7 +16,8 @@ inside `Studio-Saelix/kairo` on `github.com` or `raw.githubusercontent.com`. The
 upstream Orca hosts and lookalike repositories.
 
 The unsigned changelog and model list are read from `main`. The signed nudge feed and its detached
-signature are read from the `content-feed` branch, which only the signing workflow writes.
+signature are read from the `content-feed` branch that the signing workflow publishes. The branch
+is not protected, so other repository writers can also replace it; see Publication trust boundary.
 
 Feeds are untrusted input even though they live in this repository:
 
@@ -31,9 +32,13 @@ Feeds are untrusted input even though they live in this repository:
 - The nudge and rollout feed uses a strict schema, a required `issuedAt` and `expiresAt`, and a
   detached Ed25519 signature. An unsigned, malformed, expired, older, or differently-labelled feed
   changes nothing.
+- A signed feed is accepted once for both the nudge and its rollout. Future-dated, expired, older,
+  or equal-issuance-different-bytes feeds are refused, so an older replay cannot apply either part.
 - A signed rollout override is cached with its expiry. An expired cached override is dropped at
-  launch, and an older signed payload never replaces a newer one. The newest accepted kill switch
-  stays in force until its own expiry, so a failed fetch cannot lift it.
+  launch, rechecked on every read, and live consumers are told when it lapses. The newest accepted
+  kill switch stays in force until its own expiry, so a failed fetch cannot lift it.
+- The publisher records the source commit and issuance, refuses stale or conflicting input, and
+  updates the ref conditionally with a lease instead of a blind force push.
 
 ## Policy flags
 
@@ -70,18 +75,37 @@ it currently trusts `kairo-feed-1`. The matching private seed exists only as the
 restricted to `main`. Nobody can read the seed back.
 
 `.github/workflows/sign-content-feed.yml` runs automatically when `main` gets a change to
-`src/shared/content-feeds/nudge.json`, the signer, the workflow, or the keyring, and can also be
-dispatched by hand. It:
+`src/shared/content-feeds/nudge.json`, the signer, its validator, the workflow, or the keyring, and
+can also be dispatched by hand. It:
 
-1. Signs the tracked feed with `kairo-feed-1` and verifies the detached signature against the
-   committed content-feed keyring, failing closed on any mismatch.
-2. Publishes the verified pair to the `content-feed` branch, which only this workflow writes.
-3. Never runs on a pull request, a fork, or another branch, never pushes `main`, never runs a
+1. Validates the tracked feed and signature against the app contract with Node built-ins only:
+   strict keys, versions, rollout entries, `issuedAt` and `expiresAt`, the 256 KiB feed cap, the
+   4 KiB signature cap, and a five minute future-issuance skew.
+2. Signs the feed with `kairo-feed-1` and verifies the detached signature against the committed
+   content-feed keyring, failing closed on any mismatch.
+3. Publishes the verified pair and a provenance file to the `content-feed` branch. It refuses a
+   stale issuance and an equal issuance with different bytes, and updates the ref with a lease.
+4. Never runs on a pull request, a fork, or another branch, never pushes `main`, never runs a
    dependency install or repository package script beside the secret, and never prints the seed.
 
 After the feed change merges, no human step is needed for publishing. The app reads the new feed
 and signature from `content-feed` on its next poll. Every feed sets `issuedAt` and `expiresAt`, and
 no campaign may omit them.
+
+## Publication trust boundary
+
+The `content-feed` branch and a like-named tag do not exist until the first successful run. That run
+creates the branch with the workflow token. The branch is not protected: any repository writer or
+workflow with `contents: write` can create, replace, or delete it. That can deny service or replay
+an older valid pair. The client refuses arbitrary changed bytes without a valid signature from the
+dedicated key, but if the seed is exposed it has no extra proof that signed content passed `main`.
+Restrict the ref to the publishing identity when the repository supports it.
+
+The required PR check is not an independent boundary for code that receives the feed seed. A pull
+request can change the signer, its validator, the workflow, and the check that enforces them, and a
+writer with merge authority can land both. The protected environment only ensures the seed is
+available to a main-only job. The owner chose automatic signing without an approval step, so review
+those files with that boundary in mind.
 
 To sign locally for a rehearsal, use the same dedicated seed:
 

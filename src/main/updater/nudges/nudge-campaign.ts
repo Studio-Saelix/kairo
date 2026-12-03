@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { net } from 'electron'
 import { z } from 'zod'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'
@@ -12,7 +13,7 @@ import {
   fetchKairoContentFeedText
 } from '../../content-feeds/fetch-kairo-content-feed'
 import { verifyKairoContentFeedSignature } from '../../content-feeds/content-feed-signature'
-import { recordRolloutPayload } from '../rollout/rollout-flags'
+import { MAX_FEED_FUTURE_SKEW_MS, recordRolloutPayload } from '../rollout/rollout-flags'
 
 export type NudgeConfig = {
   id: string
@@ -67,7 +68,8 @@ export function parseNudgeFeed(payload: unknown, now = Date.now()): ParsedNudgeF
     return null
   }
   const feed = parsed.data
-  if (Date.parse(feed.expiresAt) <= now) {
+  const issued = Date.parse(feed.issuedAt)
+  if (Date.parse(feed.expiresAt) <= now || issued > now + MAX_FEED_FUTURE_SKEW_MS) {
     return null
   }
   return {
@@ -108,12 +110,13 @@ export async function fetchNudge(): Promise<NudgeConfig | null> {
     if (!parsed) {
       return null
     }
-    // Rides the campaign poll, independent of whether a nudge is active.
-    void recordRolloutPayload(parsed.payload, {
+    // One acceptance decision covers the nudge and its rollout, so an older replay cannot apply either.
+    const accepted = await recordRolloutPayload(parsed.payload, {
       issuedAt: parsed.issuedAt,
-      expiresAt: parsed.expiresAt
+      expiresAt: parsed.expiresAt,
+      digest: createHash('sha256').update(text, 'utf8').digest('hex')
     })
-    return parsed.nudge
+    return accepted ? parsed.nudge : null
   } catch {
     return null
   }

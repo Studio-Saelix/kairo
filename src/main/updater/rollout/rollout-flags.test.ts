@@ -38,16 +38,17 @@ vi.mock('../../persistence/loading-store/user-data-path', () => ({
 const EXPIRES_AT = '2099-12-31T00:00:00Z'
 const ISSUED_AT = Date.parse('2026-12-01T00:00:00Z')
 let sequence = 0
-const meta = (at = ISSUED_AT + sequence++ * 1000): RolloutFeedMeta => ({
-  issuedAt: new Date(at).toISOString(),
-  expiresAt: EXPIRES_AT
-})
+const meta = (at = ISSUED_AT + sequence * 1000): RolloutFeedMeta => {
+  const digest = `digest-${sequence}`
+  sequence += 1
+  return { issuedAt: new Date(at).toISOString(), expiresAt: EXPIRES_AT, digest }
+}
 
 const flags = (entry: unknown) =>
   parseRolloutConfig({ rollout: { version: 1, flags: { 'mac-menu-bar-helper': entry } } })
 
 const savedConfig = (): unknown =>
-  JSON.parse(readFileSync(join(userData.dir, 'rollout-flags.json'), 'utf8')).config
+  JSON.parse(readFileSync(join(userData.dir, 'rollout-flags.json'), 'utf8')).override.config
 
 describe('mac-menu-bar-helper rollout', () => {
   it('bakes the helper on for stable and prerelease builds and lets the kill switch win', () => {
@@ -175,7 +176,9 @@ it('applies a block received during a stalled save at once, without waiting for 
     await vi.waitFor(() => expect(disk.writes).toBe(1))
     const second = recordRolloutPayload(payload('off'), meta())
     // The first save is still stalled; the kill switch is already in force.
-    expect(latestRolloutConfig()).toEqual({ 'journal-stored-output-writes': { state: 'off' } })
+    await vi.waitFor(() =>
+      expect(latestRolloutConfig()).toEqual({ 'journal-stored-output-writes': { state: 'off' } })
+    )
     await vi.waitFor(() =>
       expect(received.at(-1)).toEqual({ 'journal-stored-output-writes': { state: 'off' } })
     )
@@ -254,13 +257,70 @@ it('refuses a payload older than the newest one seen', async () => {
   const payload = (state: string) => ({
     rollout: { version: 1, flags: { 'mac-menu-bar-helper': { state } } }
   })
-  const newer = { issuedAt: '2026-12-02T00:00:00Z', expiresAt: EXPIRES_AT }
-  const older = { issuedAt: '2026-12-01T00:00:00Z', expiresAt: EXPIRES_AT }
+  const newer = { issuedAt: '2026-12-02T00:00:00Z', expiresAt: EXPIRES_AT, digest: 'newer' }
+  const older = { issuedAt: '2026-12-01T00:00:00Z', expiresAt: EXPIRES_AT, digest: 'older' }
   try {
     await recordRolloutPayload(payload('off'), newer)
     await recordRolloutPayload(payload('on'), older)
     expect(latestRolloutConfig()).toEqual({ 'mac-menu-bar-helper': { state: 'off' } })
     expect(savedConfig()).toEqual({ 'mac-menu-bar-helper': { state: 'off' } })
+  } finally {
+    rmSync(userData.dir, { recursive: true, force: true })
+    userData.dir = '/nonexistent'
+    resetRolloutConfigForTests()
+  }
+})
+
+it('drops a live override at its expiry and notifies running consumers', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  vi.setSystemTime(new Date('2026-12-02T00:00:00Z'))
+  userData.dir = mkdtempSync(join(tmpdir(), 'rollout-flags-'))
+  resetRolloutConfigForTests()
+  const payload = {
+    rollout: { version: 1, flags: { 'journal-stored-output-writes': { state: 'off' } } }
+  }
+  const seen: unknown[] = []
+  const stop = onRolloutConfigReceived((config) => seen.push(config))
+  try {
+    expect(
+      await recordRolloutPayload(payload, {
+        issuedAt: '2026-12-02T00:00:00Z',
+        expiresAt: '2026-12-02T00:00:01Z',
+        digest: 'live'
+      })
+    ).toBe(true)
+    expect(latestRolloutConfig()).toEqual({ 'journal-stored-output-writes': { state: 'off' } })
+    vi.advanceTimersByTime(2000)
+    expect(latestRolloutConfig()).toEqual({})
+    await vi.waitFor(() => expect(seen.at(-1)).toEqual({}))
+  } finally {
+    stop()
+    vi.useRealTimers()
+    rmSync(userData.dir, { recursive: true, force: true })
+    userData.dir = '/nonexistent'
+    resetRolloutConfigForTests()
+  }
+})
+
+it('refuses equal issuance with different bytes and future issuance beyond skew', async () => {
+  userData.dir = mkdtempSync(join(tmpdir(), 'rollout-flags-'))
+  resetRolloutConfigForTests()
+  const payload = (state: string) => ({
+    rollout: { version: 1, flags: { 'mac-menu-bar-helper': { state } } }
+  })
+  const metadata = { issuedAt: '2026-12-02T00:00:00Z', expiresAt: EXPIRES_AT, digest: 'same' }
+  try {
+    expect(await recordRolloutPayload(payload('off'), metadata)).toBe(true)
+    expect(await recordRolloutPayload(payload('on'), { ...metadata, digest: 'other' })).toBe(false)
+    expect(latestRolloutConfig()).toEqual({ 'mac-menu-bar-helper': { state: 'off' } })
+    const future = new Date(Date.now() + 10 * 60_000).toISOString()
+    expect(
+      await recordRolloutPayload(payload('on'), {
+        issuedAt: future,
+        expiresAt: EXPIRES_AT,
+        digest: 'future'
+      })
+    ).toBe(false)
   } finally {
     rmSync(userData.dir, { recursive: true, force: true })
     userData.dir = '/nonexistent'
@@ -277,7 +337,8 @@ it('ignores an expired payload and drops an expired cached override', async () =
   try {
     await recordRolloutPayload(payload('off'), {
       issuedAt: '2020-01-01T00:00:00Z',
-      expiresAt: '2021-01-01T00:00:00Z'
+      expiresAt: '2021-01-01T00:00:00Z',
+      digest: 'expired'
     })
     expect(latestRolloutConfig()).toBeNull()
 

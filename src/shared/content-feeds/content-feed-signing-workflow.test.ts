@@ -61,27 +61,37 @@ describe('content feed signing workflow', () => {
     expect(signing?.env?.KAIRO_CONTENT_FEED_SIGNING_KEY).toBe(
       '${{ secrets.KAIRO_CONTENT_FEED_SIGNING_KEY }}'
     )
+    expect(JSON.stringify(sign)).toContain('validate-content-feed.mjs')
     expect(JSON.stringify(sign)).not.toMatch(/\b(?:pnpm|npm|yarn)\b/)
     expect(text).not.toContain('KAIRO_UPDATE_SIGNING_KEY')
     expect(text).not.toContain('pull_request')
   })
 
-  it('publishes the verified pair to the content-feed branch and never to main', () => {
+  it('publishes through the provenance script with a conditional update', () => {
     const { doc } = readWorkflow()
     const publish = doc.jobs?.publish
     expect(publish?.permissions).toEqual({ contents: 'write' })
     expect(publish?.needs).toBe('sign')
-    const push = publish?.steps?.find((step) => step.run?.includes('git push'))
-    expect(push?.run).toContain(`refs/heads/${KAIRO_SIGNED_CONTENT_FEED_BRANCH}`)
-    expect(push?.run).not.toContain('main')
+    const step = publish?.steps?.find((candidate) =>
+      candidate.run?.includes('publish-content-feed.mjs')
+    )
+    expect(step?.run).toContain('--source')
+    const script = readFileSync(
+      join(REPO_ROOT, 'config/scripts/release/publish-content-feed.mjs'),
+      'utf8'
+    )
+    expect(script).toContain('force-with-lease')
+    expect(script).toContain(`BRANCH = '${KAIRO_SIGNED_CONTENT_FEED_BRANCH}'`)
+    expect(script).toContain('refs/heads/')
+    expect(script).not.toContain('refs/heads/main')
   })
 
-  it('checks out without persisted credentials and pins every action', () => {
+  it('checks out without persisted credentials and pins every action to a commit', () => {
     const { doc } = readWorkflow()
     const steps = [...(doc.jobs?.sign?.steps ?? []), ...(doc.jobs?.publish?.steps ?? [])]
     for (const step of steps) {
       if (step.uses) {
-        expect(step.uses).toMatch(/@v\d+$/)
+        expect(step.uses).toMatch(/@[0-9a-f]{40}$/)
       }
       if (step.uses?.startsWith('actions/checkout')) {
         expect(step.with?.['persist-credentials']).toBe(false)
