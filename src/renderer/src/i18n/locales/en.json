@@ -2226,8 +2226,8 @@
         "newSessionsAllBusy_other": "Applies to new sessions. {{count}} running sessions are still working.",
         "newSessionsSomeBusy_one": "Applies to new sessions. {{count}} is still working.",
         "newSessionsSomeBusy_other": "Applies to new sessions. {{count}} are still working.",
-        "staleTerminalsAllBusy_one": "{{count}} running session is still working. Restart it when idle to reconnect Orca’s MCP servers.",
-        "staleTerminalsAllBusy_other": "{{count}} running sessions are still working. Restart them when idle to reconnect Orca’s MCP servers.",
+        "staleTerminalsAllBusy_one": "{{count}} running session is still working. Restart it when idle to reconnect Kairo’s MCP servers.",
+        "staleTerminalsAllBusy_other": "{{count}} running sessions are still working. Restart them when idle to reconnect Kairo’s MCP servers.",
         "staleTerminalsRestartSomeAndBusy_one": "{{restartable}} idle can be resumed here, {{busy}} still working, and 1 to restart yourself.",
         "staleTerminalsRestartSomeAndBusy_other": "{{restartable}} idle can be resumed here, {{busy}} still working, and {{count}} to restart yourself.",
         "staleTerminalsRestartIdleBusy_one": "{{restartable}} idle can be resumed here. {{count}} is still working.",
@@ -2308,9 +2308,9 @@
         "title": "In your agents",
         "summary": "Found {{count}} servers in {{agents}}",
         "moveAll": "Move all to Kairo",
-        "moved": "Moved {{name}} to Orca",
-        "movedMany_one": "Moved {{count}} server to Orca",
-        "movedMany_other": "Moved {{count}} servers to Orca",
+        "moved": "Moved {{name}} to Kairo",
+        "movedMany_one": "Moved {{count}} server to Kairo",
+        "movedMany_other": "Moved {{count}} servers to Kairo",
         "movedPartial": "Moved {{moved}} of {{total}} servers before an error: {{reason}}",
         "summary_one": "Found {{count}} server in {{agents}}",
         "summary_other": "Found {{count}} servers in {{agents}}"
@@ -6704,7 +6704,7 @@
           "AntigravityUsageNoticeRow": {
             "notShownCompact": "Not shown",
             "notShown": "Not shown, per Google's guidance",
-            "why": "To follow Google's guidance, Orca doesn't read Antigravity's live quota. You'll still see a notice when you run out."
+            "why": "To follow Google's guidance, Kairo doesn't read Antigravity's live quota. You'll still see a notice when you run out."
           }
         }
       },
@@ -13615,7 +13615,7 @@
           "livePaneOne": "1 live pane",
           "livePanes": "{{value0}} live panes",
           "dca6780b3a": "Update remote Kairo servers",
-          "offlineHelp": "Orca couldn’t reach this server.",
+          "offlineHelp": "Kairo couldn’t reach this server.",
           "showDetails": "Show details",
           "hideDetails": "Hide details"
         },
@@ -22671,8 +22671,8 @@
         "statusUnknownAuto": "Reset time unknown. Kairo will continue this chat at {{time}}.",
         "statusHasUsageAutoScheduled": "{{agent}} has usage again. Automatic continuation is scheduled; open More actions to cancel it.",
         "statusCanContinueNowAutoScheduled": "{{agent}} can continue now. Automatic continuation is scheduled; open More actions to cancel it.",
-        "statusAccountOutOfQuotaAuto": "{{account}} is out of quota until {{time}}. Orca will continue this chat at {{autoTime}}.",
-        "statusUnnamedAccountOutOfQuotaAuto": "That account is out of quota until {{time}}. Orca will continue this chat at {{autoTime}}."
+        "statusAccountOutOfQuotaAuto": "{{account}} is out of quota until {{time}}. Kairo will continue this chat at {{autoTime}}.",
+        "statusUnnamedAccountOutOfQuotaAuto": "That account is out of quota until {{time}}. Kairo will continue this chat at {{autoTime}}."
       },
       "usageLimitAutoContinue": {
         "cancelFailed": "Couldn't cancel automatic continuation. Try again.",
@@ -24291,18 +24291,18 @@
           "diskSpace": "disk space",
           "cleanup": "cleanup",
           "chatHistory": "delete chat history",
-          "orcaConfirmTitle": "Delete Orca chats from deleted workspaces?",
-          "orcaConfirmDescription": "Orca will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered.",
+          "orcaConfirmTitle": "Delete Kairo chats from deleted workspaces?",
+          "orcaConfirmDescription": "Kairo will delete its chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered.",
           "cliConfirmTitle": "Delete Claude Code and Codex history from deleted workspaces?",
-          "cliConfirmDescription": "Orca will delete Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered.",
+          "cliConfirmDescription": "Kairo will delete Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered.",
           "cliTitle": "Delete Claude Code and Codex history when a workspace is deleted",
           "cliDescription": "Claude Code and Codex transcripts from deleted workspaces are removed automatically to free disk space. They can't be recovered.",
-          "orcaTitle": "Delete Orca chats when a workspace is deleted",
-          "orcaDescription": "Orca chats from deleted workspaces are removed automatically to free disk space. They can't be recovered.",
+          "orcaTitle": "Delete Kairo chats when a workspace is deleted",
+          "orcaDescription": "Kairo chats from deleted workspaces are removed automatically to free disk space. They can't be recovered.",
           "legacyTitle": "Delete agent history when a workspace is deleted",
-          "legacyDescription": "Orca, Claude Code and Codex chats from deleted workspaces are removed automatically to free disk space. They can't be recovered.",
+          "legacyDescription": "Kairo, Claude Code and Codex chats from deleted workspaces are removed automatically to free disk space. They can't be recovered.",
           "legacyConfirmTitle": "Delete agent history from deleted workspaces?",
-          "legacyConfirmDescription": "Orca will delete Orca, Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
+          "legacyConfirmDescription": "Kairo will delete Kairo, Claude Code and Codex chats from workspaces that no longer exist, including ones deleted before today. Chats from workspaces you still have are kept. Deleted chats can't be recovered."
         }
       },
       "notifications": {
@@ -28283,7 +28283,7 @@
       },
       "problem": {
         "reconnecting": "Waiting for {{host}} to reconnect…",
-        "reconnectingNext": "Orca will check Slack again once {{host}} is back.",
+        "reconnectingNext": "Kairo will check Slack again once {{host}} is back.",
         "offline": "Kairo can’t reach {{host}}.",
         "offlineNext": "Check that Kairo is running on {{host}}, then reconnect. Kairo will check Slack again once {{host}} is back.",
         "otherUser": "A different Slack account approved the connection.",
@@ -31577,9 +31577,9 @@
     "sectionHeading": "CLIs",
     "failedStatus": "Failed",
     "cliOnHost": "{{cli}} on {{host}}",
-    "unreadAfterUpdate": "Orca could not read the version of {{location}} after the update.",
-    "readsVersion": "Orca reads {{agent}} {{version}} from {{location}}.",
-    "readsBehindLatest": "Orca reads {{agent}} {{version}} from {{location}}; the latest release is {{latest}}."
+    "unreadAfterUpdate": "Kairo could not read the version of {{location}} after the update.",
+    "readsVersion": "Kairo reads {{agent}} {{version}} from {{location}}.",
+    "readsBehindLatest": "Kairo reads {{agent}} {{version}} from {{location}}; the latest release is {{latest}}."
   },
   "backgroundWorkerPaused": {
     "title": "Some background work paused after crashing repeatedly",
@@ -31748,7 +31748,7 @@
       "resumeAll": "Resume all",
       "retry": "Retry",
       "open": "Open",
-      "orca": "Orca",
+      "orca": "Kairo",
       "servers": "Servers",
       "skills": "Skills",
       "resumingProgress": "Resuming {{done}}/{{total}}",

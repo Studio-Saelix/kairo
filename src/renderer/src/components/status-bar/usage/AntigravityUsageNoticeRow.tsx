@@ -47,7 +47,7 @@ export function AntigravityUsageNoticeRow({
       >
         {t(
           'auto.components.status.bar.AntigravityUsageNoticeRow.why',
-          "To follow Google's guidance, Orca doesn't read Antigravity's live quota. You'll still see a notice when you run out."
+          "To follow Google's guidance, Kairo doesn't read Antigravity's live quota. You'll still see a notice when you run out."
         )}
       </TooltipContent>
     </Tooltip>

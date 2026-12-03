@@ -5699,7 +5699,7 @@
           "AntigravityUsageNoticeRow": {
             "notShownCompact": "不显示",
             "notShown": "按 Google 的指引不显示",
-            "why": "为遵循 Google 的指引，Orca 不会读取 Antigravity 的实时配额。用完时仍会显示通知。"
+            "why": "为遵循 Google 的指引，Kairo 不会读取 Antigravity 的实时配额。用完时仍会显示通知。"
           }
         }
       },
@@ -21240,8 +21240,8 @@
         "statusUnknownAuto": "重置时间未知。Orca 将在 {{time}} 继续此聊天。",
         "statusHasUsageAutoScheduled": "{{agent}} 的使用额度已恢复。已安排自动继续；打开“更多操作”可取消。",
         "statusCanContinueNowAutoScheduled": "{{agent}} 现在可以继续。已安排自动继续；打开“更多操作”可取消。",
-        "statusAccountOutOfQuotaAuto": "{{account}} 的配额已用完，将于 {{time}} 恢复。Orca 将在 {{autoTime}} 继续此聊天。",
-        "statusUnnamedAccountOutOfQuotaAuto": "该账户的配额已用完，将于 {{time}} 恢复。Orca 将在 {{autoTime}} 继续此聊天。"
+        "statusAccountOutOfQuotaAuto": "{{account}} 的配额已用完，将于 {{time}} 恢复。Kairo 将在 {{autoTime}} 继续此聊天。",
+        "statusUnnamedAccountOutOfQuotaAuto": "该账户的配额已用完，将于 {{time}} 恢复。Kairo 将在 {{autoTime}} 继续此聊天。"
       },
       "usageLimitAutoContinue": {
         "cancelFailed": "无法取消自动继续。请重试",
@@ -23015,18 +23015,18 @@
           "diskSpace": "磁盘空间",
           "cleanup": "清理",
           "chatHistory": "删除聊天记录",
-          "orcaConfirmTitle": "要删除已删除工作区的 Orca 聊天吗？",
-          "orcaConfirmDescription": "Orca 将删除已不存在的工作区中的 Orca 聊天，包括今天之前删除的工作区。你现有工作区中的聊天会保留。删除的聊天无法恢复。",
+          "orcaConfirmTitle": "要删除已删除工作区的 Kairo 聊天吗？",
+          "orcaConfirmDescription": "Kairo 将删除已不存在的工作区中的 Kairo 聊天，包括今天之前删除的工作区。你现有工作区中的聊天会保留。删除的聊天无法恢复。",
           "cliConfirmTitle": "要删除已删除工作区的 Claude Code 和 Codex 历史记录吗？",
-          "cliConfirmDescription": "Orca 将删除已不存在的工作区中的 Claude Code 和 Codex 聊天，包括今天之前删除的工作区。你现有工作区中的聊天会保留。删除的聊天无法恢复。",
+          "cliConfirmDescription": "Kairo 将删除已不存在的工作区中的 Claude Code 和 Codex 聊天，包括今天之前删除的工作区。你现有工作区中的聊天会保留。删除的聊天无法恢复。",
           "cliTitle": "删除工作区时一并删除 Claude Code 和 Codex 历史记录",
           "cliDescription": "已删除工作区中的 Claude Code 和 Codex 对话记录会被自动移除，以释放磁盘空间。移除后无法恢复。",
-          "orcaTitle": "删除工作区时一并删除 Orca 聊天",
-          "orcaDescription": "已删除工作区中的 Orca 聊天会被自动移除，以释放磁盘空间。移除后无法恢复。",
+          "orcaTitle": "删除工作区时一并删除 Kairo 聊天",
+          "orcaDescription": "已删除工作区中的 Kairo 聊天会被自动移除，以释放磁盘空间。移除后无法恢复。",
           "legacyTitle": "删除工作区时一并删除智能体历史记录",
-          "legacyDescription": "已删除工作区中的 Orca、Claude Code 和 Codex 聊天会被自动移除，以释放磁盘空间。移除后无法恢复",
+          "legacyDescription": "已删除工作区中的 Kairo、Claude Code 和 Codex 聊天会被自动移除，以释放磁盘空间。移除后无法恢复",
           "legacyConfirmTitle": "要删除已删除工作区的智能体历史记录吗？",
-          "legacyConfirmDescription": "Orca 将删除已不存在的工作区中的 Orca、Claude Code 和 Codex 聊天，包括今天之前删除的工作区。你现有工作区中的聊天会保留。删除的聊天无法恢复"
+          "legacyConfirmDescription": "Kairo 将删除已不存在的工作区中的 Kairo、Claude Code 和 Codex 聊天，包括今天之前删除的工作区。你现有工作区中的聊天会保留。删除的聊天无法恢复"
         }
       },
       "notifications": {
@@ -30927,9 +30927,9 @@
     "toastRetry": "重试 {{failed}} 个",
     "toastUpdate": "更新 {{total}} 个",
     "toastUpdating_other": "正在更新第 {{current}} 个，共 {{count}} 个 CLI",
-    "unreadAfterUpdate": "更新后，Orca 无法读取 {{location}} 的版本",
-    "readsVersion": "Orca 从 {{location}} 读取到 {{agent}} {{version}}",
-    "readsBehindLatest": "Orca 从 {{location}} 读取到 {{agent}} {{version}}；最新版本为 {{latest}}"
+    "unreadAfterUpdate": "更新后，Kairo 无法读取 {{location}} 的版本",
+    "readsVersion": "Kairo 从 {{location}} 读取到 {{agent}} {{version}}",
+    "readsBehindLatest": "Kairo 从 {{location}} 读取到 {{agent}} {{version}}；最新版本为 {{latest}}"
   },
   "backgroundWorkerPaused": {
     "title": "部分后台任务因反复崩溃已暂停",

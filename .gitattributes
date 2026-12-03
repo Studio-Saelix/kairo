@@ -30,6 +30,8 @@
 /src/main/daemon/__fixtures__/pty-transcripts/*.txt -text
 /src/main/daemon/__fixtures__/git-bash-installed-dll-format-capacity.bin -text
 /src/renderer/src/components/terminal-pane/terminal-link-transcripts/*.txt -text whitespace=cr-at-eol
+# verify:product-name hashes the same baseline rows on every checkout OS.
+/config/product-name-baseline.txt text eol=lf
 # verify:localization-runtime-catalog compares LF bytes.
 /src/renderer/src/i18n/en-runtime-required.json linguist-generated=true text eol=lf
 # verify:localization-protected-copy compares LF bytes.

@@ -6518,7 +6518,7 @@
           "AntigravityUsageNoticeRow": {
             "notShownCompact": "Gösterilmiyor",
             "notShown": "Google’ın yönergeleri gereği gösterilmiyor",
-            "why": "Google’ın yönergelerine uymak için Orca, Antigravity’nin canlı kotasını okumaz. Kotanız bittiğinde yine de bir bildirim görürsünüz."
+            "why": "Google’ın yönergelerine uymak için Kairo, Antigravity’nin canlı kotasını okumaz. Kotanız bittiğinde yine de bir bildirim görürsünüz."
           }
         }
       },
@@ -24039,18 +24039,18 @@
           "diskSpace": "disk alanı",
           "cleanup": "temizlik",
           "chatHistory": "sohbet geçmişini sil",
-          "orcaConfirmTitle": "Silinmiş çalışma alanlarına ait Orca sohbetleri silinsin mi?",
-          "orcaConfirmDescription": "Orca, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait kendi sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz.",
+          "orcaConfirmTitle": "Silinmiş çalışma alanlarına ait Kairo sohbetleri silinsin mi?",
+          "orcaConfirmDescription": "Kairo, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait kendi sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz.",
           "cliConfirmTitle": "Silinmiş çalışma alanlarına ait Claude Code ve Codex geçmişi silinsin mi?",
-          "cliConfirmDescription": "Orca, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait Claude Code ve Codex sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz.",
+          "cliConfirmDescription": "Kairo, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait Claude Code ve Codex sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz.",
           "cliTitle": "Çalışma alanı silindiğinde Claude Code ve Codex geçmişini de sil",
           "cliDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Claude Code ve Codex dökümleri otomatik olarak silinir. Bunlar kurtarılamaz.",
-          "orcaTitle": "Çalışma alanı silindiğinde Orca sohbetlerini de sil",
-          "orcaDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Orca sohbetleri otomatik olarak silinir. Bu sohbetler kurtarılamaz.",
+          "orcaTitle": "Çalışma alanı silindiğinde Kairo sohbetlerini de sil",
+          "orcaDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Kairo sohbetleri otomatik olarak silinir. Bu sohbetler kurtarılamaz.",
           "legacyTitle": "Çalışma alanı silindiğinde ajan geçmişini de sil",
-          "legacyDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Orca, Claude Code ve Codex sohbetleri otomatik olarak silinir. Bu sohbetler kurtarılamaz.",
+          "legacyDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Kairo, Claude Code ve Codex sohbetleri otomatik olarak silinir. Bu sohbetler kurtarılamaz.",
           "legacyConfirmTitle": "Silinmiş çalışma alanlarına ait ajan geçmişi silinsin mi?",
-          "legacyConfirmDescription": "Orca, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait Orca, Claude Code ve Codex sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz."
+          "legacyConfirmDescription": "Kairo, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait Kairo, Claude Code ve Codex sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz."
         }
       },
       "notifications": {
@@ -31300,9 +31300,9 @@
     "toastFailedCount_other": "{{count}} güncelleme başarısız oldu",
     "toastClose": "Kapat",
     "queued": "Kuyrukta",
-    "unreadAfterUpdate": "Orca, güncellemeden sonra {{location}} konumundaki programın sürümünü okuyamadı.",
-    "readsVersion": "Orca, {{agent}} {{version}} sürümünü {{location}} konumundan okuyor.",
-    "readsBehindLatest": "Orca, {{agent}} {{version}} sürümünü {{location}} konumundan okuyor; en son sürüm {{latest}}."
+    "unreadAfterUpdate": "Kairo, güncellemeden sonra {{location}} konumundaki programın sürümünü okuyamadı.",
+    "readsVersion": "Kairo, {{agent}} {{version}} sürümünü {{location}} konumundan okuyor.",
+    "readsBehindLatest": "Kairo, {{agent}} {{version}} sürümünü {{location}} konumundan okuyor; en son sürüm {{latest}}."
   },
   "wslDriveProject": {
     "label": "Git",

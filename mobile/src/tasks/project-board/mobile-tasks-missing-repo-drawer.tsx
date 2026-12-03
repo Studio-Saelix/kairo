@@ -56,7 +56,7 @@ export function renderMobileTasksProjectMissingRepoDrawer(
           {addHere ? (
             <>
               <SheetHeader
-                title={t('tasks.projectDetailDrawer.notInOrca', 'Not in Orca')}
+                title={t('tasks.projectDetailDrawer.notInOrca', 'Not in Kairo')}
                 subtitle={`${projectRepoNotInOrca.owner}/${projectRepoNotInOrca.repo}`}
               />
               <ListGroup separatorInset={LIST_LEADING_INSET}>

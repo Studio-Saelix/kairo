@@ -1697,7 +1697,7 @@
       "openGitHubReleases": "GitHub Releases 열기",
       "refreshRecoveryNote": "이 메시지가 계속 표시되면 이 호스트를 제거한 후 다시 페어링하세요.",
       "refreshWorkspaceBody": "이 호스트용으로 캐시된 워크스페이스가 호스트에서 요구하는 버전보다 오래되었습니다. 이 호스트에 다시 연결하여 최신 버전을 다운로드하세요.",
-      "desktopUpdateFeature": "이 휴대폰을 사용하려면 컴퓨터에 더 최신 버전의 Orca가 필요합니다. 컴퓨터에서 Orca를 열고 업데이트를 확인하세요.",
+      "desktopUpdateFeature": "이 휴대폰을 사용하려면 컴퓨터에 더 최신 버전의 Kairo가 필요합니다. 컴퓨터에서 Kairo를 열고 업데이트를 확인하세요.",
       "refreshWorkspaceTitle": "모바일 워크스페이스 새로고침",
       "updateMobileTitle": "Orca 모바일 업데이트",
       "updateRecoveryNote": "이미 업데이트하셨습니까? 호스트 화면으로 돌아가 연결을 새로고침하세요. 이 메시지가 계속 표시되면 이 호스트를 제거한 후 다시 페어링하세요.",
@@ -2619,8 +2619,8 @@
       "serverUpdateAnyway": "그래도 {{server}} 업데이트를 진행할까요?",
       "updateAnyway": "그래도 업데이트",
       "notNow": "나중에",
-      "updateAnywayUncounted": "Orca가 이 호스트의 터미널 수를 확인하지 못했습니다. 이 호스트에서 터미널 데몬이 실행 중이지 않을 때만 업데이트가 진행되며, Orca 서버가 직접 실행하는 터미널은 종료됩니다.",
-      "updateAnywayCounted": "이 호스트에서 터미널이 실행 중입니다. 터미널은 업데이트 중에도 계속 실행되고, Orca 서버가 다시 시작되면 해당 창이 다시 연결됩니다.",
+      "updateAnywayUncounted": "Kairo가 이 호스트의 터미널 수를 확인하지 못했습니다. 이 호스트에서 터미널 데몬이 실행 중이지 않을 때만 업데이트가 진행되며, Kairo 서버가 직접 실행하는 터미널은 종료됩니다.",
+      "updateAnywayCounted": "이 호스트에서 터미널이 실행 중입니다. 터미널은 업데이트 중에도 계속 실행되고, Kairo 서버가 다시 시작되면 해당 창이 다시 연결됩니다.",
       "serverUpdatedTo": "{{server}}: {{version}}(으)로 업데이트됨",
       "updateComputerFirst": "{{computer}}을(를) 먼저 업데이트하세요"
     },
@@ -3983,7 +3983,7 @@
       "startNewChat": "계속하려면 새 채팅을 시작하세요.",
       "terminalAgentHoldsChat": "이 채팅은 아직 터미널 에이전트에서 열려 있습니다.",
       "tryAgain": "다시 시도하세요.",
-      "requestLimit": "Orca가 요청 한도에 도달했습니다.",
+      "requestLimit": "Kairo가 요청 한도에 도달했습니다.",
       "tryAgainComposerSend": "다시 보내세요.",
       "turnActive": "에이전트가 아직 응답 중입니다.",
       "unreachable": "Orca가 에이전트에 연결하지 못했습니다.",
@@ -5312,7 +5312,7 @@
       "status": "상태",
       "type": "유형",
       "workspaceCreationRequirement": "워크스페이스는 GitHub 이슈와 PR에서만 생성할 수 있습니다.",
-      "notInOrca": "Orca에 없음",
+      "notInOrca": "Kairo에 없음",
       "cloneTo": "{{host}}에 복제",
       "chooseItsFolder": "폴더 선택…"
     },
@@ -5571,13 +5571,13 @@
       "downloadingLatestApp": "최신 앱 다운로드 중",
       "hostProfileUnreadable": "기기에서 이 호스트 정보를 읽지 못했습니다. 다시 시도하세요.",
       "isolationUnavailable": "이 기기의 WebView 버전이 너무 오래되어 워크스페이스를 안전하게 열 수 없습니다.",
-      "isolationUnavailableAndroid": "Orca를 사용하려면 버전 99 이상의 Android System WebView 또는 Chrome이 필요합니다. Play 스토어에서 업데이트하거나 개발자 옵션 > WebView 구현에서 더 최신 버전을 선택하세요.",
+      "isolationUnavailableAndroid": "Kairo를 사용하려면 버전 99 이상의 Android System WebView 또는 Chrome이 필요합니다. Play 스토어에서 업데이트하거나 개발자 옵션 > WebView 구현에서 더 최신 버전을 선택하세요.",
       "webViewInUse": "이 기기의 WebView는 {{name}} {{version}}입니다.",
       "openingWorkspace": "워크스페이스 여는 중",
       "renderProcessGone": "워크스페이스가 응답하지 않습니다.",
       "statusUnreadable": "이 호스트의 상태를 읽지 못했습니다. 뒤로 돌아가 다시 열어 보세요.",
       "tryAgain": "다시 시도",
-      "sameBuildFailed": "컴퓨터에서 여전히 같은 앱 빌드를 제공하고 있습니다. 컴퓨터에서 Orca를 업데이트하거나 진단을 확인하세요.",
+      "sameBuildFailed": "컴퓨터에서 여전히 같은 앱 빌드를 제공하고 있습니다. 컴퓨터에서 Kairo를 업데이트하거나 진단을 확인하세요.",
       "generationUnreadableDetail": "캐시된 앱 파일을 읽을 수 없습니다.",
       "pageFaultDetail": "앱을 여는 중 오류가 발생했습니다.",
       "documentLoadTimeoutDetail": "앱을 불러오는 데 시간이 너무 오래 걸렸습니다.",
@@ -5594,9 +5594,9 @@
       "updateFeature": "이 화면을 사용하려면 더 최신 버전이 필요합니다."
     },
     "iosTooOld": {
-      "update": "Orca를 사용하려면 iOS {{version}} 이상이 필요합니다. 설정 > 일반 > 소프트웨어 업데이트에서 업데이트하세요.",
-      "cannotUpdate": "Orca를 사용하려면 iOS {{version}} 이상이 필요하지만 이 기기에는 설치할 수 없습니다.",
-      "noUpdateOffered": "업데이트가 표시되지 않으면 이 기기에서는 Orca를 실행할 수 없습니다."
+      "update": "Kairo를 사용하려면 iOS {{version}} 이상이 필요합니다. 설정 > 일반 > 소프트웨어 업데이트에서 업데이트하세요.",
+      "cannotUpdate": "Kairo를 사용하려면 iOS {{version}} 이상이 필요하지만 이 기기에는 설치할 수 없습니다.",
+      "noUpdateOffered": "업데이트가 표시되지 않으면 이 기기에서는 Kairo를 실행할 수 없습니다."
     }
   },
   "workspace": {

@@ -32,7 +32,7 @@ export function appUpdateNotice(
   if (status.state !== 'downloading' && status.state !== 'downloaded' && status.state !== 'error') {
     return null
   }
-  const name = t('statusBar.attention.orca', 'Orca')
+  const name = t('statusBar.attention.orca', 'Kairo')
   if (status.state === 'downloading') {
     const pct = Math.max(0, Math.min(100, Math.round(status.percent)))
     return {

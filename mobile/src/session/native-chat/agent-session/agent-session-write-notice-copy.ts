@@ -14,7 +14,7 @@ const HOST_UPDATE_SENTENCES: Partial<
   Record<AgentSessionWriteNoticeSentence, (t: Translate, update: string) => string>
 > = {
   capacity: (t, update) =>
-    joinSentences([t('session.writeNotice.requestLimit', 'Orca hit a request limit.'), update]),
+    joinSentences([t('session.writeNotice.requestLimit', 'Kairo hit a request limit.'), update]),
   unsupported: (_t, update) => update,
   updateOrcaToKeepUsing: (_t, update) => update,
   updateOrcaToOpenChat: (_t, update) => update
