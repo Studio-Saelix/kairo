@@ -1,4 +1,5 @@
 import {
+  isAiVaultDatabaseRowAgent,
   isAiVaultDeletableAgent,
   isAiVaultSyntheticSessionPath as isSyntheticAiVaultSessionPath
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-session-deletion'
@@ -59,6 +60,16 @@ export function aiVaultSessionDeleteBlockedReason(
       'auto.components.right.sidebar.AiVaultSessionRow.deleteReasonUnsupportedAgent',
       "{{value0}} sessions can't be deleted from Kairo.",
       { value0: agentLabel(session.agent) }
+    )
+  }
+  // OpenCode 2 rows may carry dbPath#sessionId or a hash in a directory; other synthetic paths are non-deletable.
+  if (
+    isSyntheticAiVaultSessionPath(session.filePath) &&
+    !isAiVaultDatabaseRowAgent(session.agent)
+  ) {
+    return t(
+      'auto.components.right.sidebar.AiVaultSessionRow.deleteReasonSyntheticPath',
+      "This session can't be deleted from Kairo."
     )
   }
   if (runtimeHosted && host.deleteSupported === false) {

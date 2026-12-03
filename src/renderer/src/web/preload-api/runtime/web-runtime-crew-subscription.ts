@@ -1,39 +1,17 @@
-import { REMOTE_RUNTIME_SHARED_CONTROL_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/host-runtime-capabilities'
-import {
-  RuntimeEnvironmentSetupGuardError,
-  runtimeEnvironmentSetupFailure,
-  type CrewSetupFact,
-  type CrewSubscriptionAttemptArgs,
-  type CrewSubscriptionAttemptCallbacks,
-  type CrewSubscriptionSetupResult,
-  type RuntimeEnvironmentSetupFailure
-} from '../../../../../shared/remote-runtime/host-catalog/runtime-environment-subscription-setup'
 import type { WebRuntimeTransportSubscriptionHandle } from '../../runtime/client/web-runtime-subscription-contract'
 import type { PreloadApi } from '../../../../../preload/api-types'
-import { getPreferredWebRuntimeConnection } from '../../pairing/web-runtime-environment'
-import {
-  manuallyDisconnectedEnvironmentIds,
-  resolveEnvironment,
-  runtimeCallQueuePool,
-  updateEnvironmentFromResponse,
-  webRuntimeState
-} from '../../runtime/client/web-runtime-session'
 
 export type WebRuntimeSubscriptionRegistration = {
   controller: AbortController
   handle?: WebRuntimeTransportSubscriptionHandle
-  crewAttempt?: true
 }
 
 export function createWebRuntimeSubscriptionApiControl(
   registrations: Map<string, WebRuntimeSubscriptionRegistration>
-): Pick<PreloadApi['runtimeEnvironments'], 'cancelSubscription' | 'subscribeCrewAttempt'> {
+): Pick<PreloadApi['runtimeEnvironments'], 'cancelSubscription'> {
   return {
     cancelSubscription: async ({ subscriptionId }) => {
       const record = registrations.get(subscriptionId)
-      if (record?.crewAttempt) {
-        registrations.delete(subscriptionId)
-      }
       record?.controller.abort()
       record?.handle?.unsubscribe()
     },

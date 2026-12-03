@@ -41,8 +41,8 @@ describe('application updates', () => {
     updaterService.checkForUpdates()
     updaterService.downloadUpdate()
     updaterService.quitAndInstall()
-    updaterService.applyAutomaticUpdatesSetting(true)
-    applySettingsAutomaticUpdates(true)
+    updaterService.applyAutomaticUpdatesSetting()
+    applySettingsAutomaticUpdates()
     updaterService.applyTeamPolicyBeforeQuit()
     updaterService.checkForUpdatesFromMenu()
 

@@ -11,6 +11,7 @@ KAIRO automations create --name "Inbox digest" --trigger hourly --prompt "Summar
 KAIRO automations edit <automationId> --trigger weekdays --time 09:30 --fresh-session --json
 KAIRO automations run <automationId> --json
 KAIRO automations runs --id <automationId> --json
+KAIRO automations cancel-run <automationId> --run <runId> --json   # a run still shown as running; its agent keeps going
 KAIRO automations remove <automationId> --json   # or: automations delete
 ```
 

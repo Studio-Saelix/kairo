@@ -1,35 +1,19 @@
 import type React from 'react'
-import { useId, useState } from 'react'
-import { CircleCheck, Clock, Info, Loader2 } from 'lucide-react'
+import { useId } from 'react'
 import { useAppStore } from '../../../store/index'
-import { useNow } from '@/lib/window-activity/use-now'
-import { Button } from '../../ui/button'
-import { Label } from '../../ui/label'
-import { Progress } from '../../ui/progress'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
-import { SettingsSegmentedControl } from '../form-controls/SettingsFormControls'
+import { SettingsRow } from '../form-controls/SettingsFormControls'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
-import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
-import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
-import type { DelayedUpdate, UpdateStatus } from '../../../../../shared/updater/update-status-types'
-import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import type { UpdateStatus } from '../../../../../shared/updater/update-status-types'
 import { getOrcaCloudTeamCapabilities } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import {
-  isDelayedUpdatePending,
   normalizeUpdateDelayDays,
   UPDATE_DELAY_DAY_OPTIONS
 } from '../../../../../shared/updater/update-delay'
-import {
-  formatUpdateDelayDate,
-  getUpdateDelayDescription,
-  getUpdateDelayTitle
-} from './update-delay-copy'
-
-const MINUTE_MS = 60 * 1000
-const DAY_MS = 24 * 60 * MINUTE_MS
+import { getUpdateDelayDescription, getUpdateDelayTitle } from './update-delay-copy'
 
 // Intl formatter caches key on option identity, so this must be a module constant.
 const DAY_UNIT_FORMAT: Intl.NumberFormatOptions = {
@@ -40,13 +24,13 @@ const DAY_UNIT_FORMAT: Intl.NumberFormatOptions = {
 
 function formatDelayDays(days: number, t: Translate = translate, intlLocale?: string): string {
   if (days === 0) {
-    return t('settings.updateDelay.none', 'None')
+    return t('settings.updateDelay.none', 'No delay')
   }
   // Intl pluralizes and localizes "1 day" / "7 days" without per-locale catalog entries.
   return uiNumberFormat(DAY_UNIT_FORMAT, intlLocale).format(days)
 }
 
-// Re-check so the held-release panel reflects the new delay without waiting a day.
+// Re-check so the status row reflects the new delay without waiting a day.
 function canRecheckAfterDelayChange(status: UpdateStatus): boolean {
   return (
     status.state === 'idle' ||
@@ -66,19 +50,6 @@ export function UpdateDelaySetting(): React.JSX.Element {
   )
   const updateSettings = useAppStore((s) => s.updateSettings)
   const updateStatus = useAppStore((s) => s.updateStatus)
-  const [lastDelayedUpdate, setLastDelayedUpdate] = useState<DelayedUpdate | undefined>()
-  // Keep the panel mounted through re-checks without mutating refs during render.
-  const delayedUpdate =
-    updateStatus.state === 'checking'
-      ? lastDelayedUpdate
-      : updateStatus.state === 'not-available'
-        ? updateStatus.delayedUpdate
-        : undefined
-  if (delayedUpdate !== lastDelayedUpdate) {
-    setLastDelayedUpdate(delayedUpdate)
-  }
-  const checking = updateStatus.state === 'checking'
-  const now = useNow(MINUTE_MS, Boolean(delayedUpdate))
   const labelId = useId()
   const descriptionId = useId()
   const title = getUpdateDelayTitle(t)
@@ -113,62 +84,40 @@ export function UpdateDelaySetting(): React.JSX.Element {
         'security',
         'supply chain'
       ]}
-      className="space-y-3 py-3"
     >
-      <div className="space-y-2">
-        <div className="flex items-center gap-1.5">
-          <Label id={labelId}>{title}</Label>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                aria-label={t('settings.updateDelay.ab7e864374', 'About update delay')}
-              >
-                <Info className="size-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4} className="max-w-xs">
-              {description}
-            </TooltipContent>
-          </Tooltip>
-          <span id={descriptionId} className="sr-only">
-            {description}
-          </span>
-        </div>
-        {teamDelayDays === undefined ? (
-          <SettingsSegmentedControl
-            value={delayDays}
-            onChange={setDelayDays}
-            ariaLabelledBy={labelId}
-            ariaDescribedBy={descriptionId}
-            size="sm"
-            wrap
-            options={options.map((days) => ({
-              value: days,
-              label: formatDelayDays(days, t, intlLocale)
-            }))}
-          />
-        ) : (
-          <p className="text-settings-detail text-muted-foreground">
-            {t('settings.updateDelay.teamManaged', 'Set by your team')}
-            {' · '}
-            {formatDelayDays(teamDelayDays, t, intlLocale)}
-          </p>
-        )}
-      </div>
-      {delayedUpdate ? (
-        <DelayedUpdatePanel
-          delayedUpdate={delayedUpdate}
-          now={now}
-          checking={checking}
-          onSkipDelayOnce={
-            teamDelayDays === undefined
-              ? () => void window.api.updater.check({ ignoreUpdateDelay: true })
-              : undefined
-          }
-        />
-      ) : null}
+      <SettingsRow
+        label={title}
+        labelId={labelId}
+        className={teamDelayDays === undefined ? 'flex-nowrap' : undefined}
+        control={
+          teamDelayDays === undefined ? (
+            <Select
+              value={String(delayDays)}
+              onValueChange={(value) => setDelayDays(Number(value))}
+            >
+              <SelectTrigger size="sm" aria-labelledby={labelId} aria-describedby={descriptionId}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {options.map((days) => (
+                  <SelectItem key={days} value={String(days)}>
+                    {formatDelayDays(days, t, intlLocale)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <span className="text-sm text-muted-foreground">
+              {t('settings.updateDelay.teamManaged', 'Set by your team')}
+              {' · '}
+              {formatDelayDays(teamDelayDays, t, intlLocale)}
+            </span>
+          )
+        }
+      />
+      <span id={descriptionId} className="sr-only">
+        {description}
+      </span>
     </SearchableSetting>
   )
 }

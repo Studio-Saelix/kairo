@@ -155,13 +155,15 @@ export const BROWSER_ADVANCED_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarg
   {
     path: ['mouse', 'down'],
     summary: 'Press mouse button',
-    usage: 'kairo mouse down [--button <left|right|middle>] [--worktree <selector>] [--json]',
+    usage:
+      'kairo mouse down [--button <left|right|middle|back|forward>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'button', 'worktree']
   },
   {
     path: ['mouse', 'up'],
     summary: 'Release mouse button',
-    usage: 'kairo mouse up [--button <left|right|middle>] [--worktree <selector>] [--json]',
+    usage:
+      'kairo mouse up [--button <left|right|middle|back|forward>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'button', 'worktree']
   },
   {

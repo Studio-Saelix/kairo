@@ -96,8 +96,25 @@
       "wslTranscriptFsSlow": "WSL transcript files are temporarily unavailable because filesystem access is taking too long. Try again shortly or restart Kairo if the issue continues."
     }
   },
+  "antigravity": {
+    "usage": {
+      "disclaimer": {
+        "reassure": "Antigravity still works normally in Kairo with this off."
+      },
+      "toast": {
+        "disabledDescription": "Antigravity still works normally in Kairo."
+      }
+    }
+  },
+  "appRail": {
+    "account": "Account",
+    "signIn": "Sign in"
+  },
   "auto": {
     "components": {
+      "FirstLaunchBanner": {
+        "d1deebb050": "Privacy policy"
+      },
       "GitHubItemDialog": {
         "filesViewed_one": "{{viewed}} / {{count}} file viewed",
         "filesViewed_other": "{{viewed}} / {{count}} files viewed",
@@ -109,6 +126,12 @@
         "approvalsRemainingOfRequired_other": "{{count}} approvals remaining of {{required}} required",
         "approvalsRemaining_one": "{{count}} approval remaining",
         "approvalsRemaining_other": "{{count}} approvals remaining"
+      },
+      "Landing": {
+        "0d0ace8861": "Star on GitHub",
+        "157bb5ecbb": "Open GitHub",
+        "c1cf168479": "Hide",
+        "ec43b38ba7": "Starred on GitHub"
       },
       "NativeChatResumeOnRestartModal": {
         "activityMonitorCount_one": "Monitoring {{count}} background task",
@@ -142,6 +165,16 @@
         "filesFound_one": "{{count}} file found",
         "filesFound_other": "{{count}} files found"
       },
+      "StarNagCard": {
+        "157bb5ecbb": "Open GitHub",
+        "2d67b6c849": "Star on GitHub",
+        "30c36231c1": "Kairo is open source. If it helped today, a GitHub star helps other developers find it.",
+        "5f6df21046": "Enjoying Kairo?",
+        "8c967b4d15": "Later",
+        "af3c9bbb37": "Starring…",
+        "b5e685e4d9": "Dismiss",
+        "d32015fec7": "Opening..."
+      },
       "TaskPage": {
         "changedFileCount_one": "{{count}} file",
         "changedFileCount_other": "{{count}} files",
@@ -153,6 +186,23 @@
         "projectsFailedToLoad_other": "{{failed}} of {{count}} projects failed to load",
         "shownCount_one": "{{count}} shown",
         "shownCount_other": "{{count}} shown"
+      },
+      "UnexpectedSignoutCard": {
+        "1f6b2c9d4e": "What you get back",
+        "2c9a5b6e8d": "Publish HTML and Markdown files and manage every shared link from Kairo.",
+        "3d8e5f1b9c": "Share skills behind an unlisted link and install them on any machine you use.",
+        "3e8f5c2a91": "Dismiss",
+        "4b7d2e8f1a": "Connect Kairo Mobile to this desktop across cellular or any Wi-Fi.",
+        "5a1c8d3e6f": "Sign in again to restore Artifact sharing, Kairo Relay, and skill sharing.",
+        "6e3f1a9c5b": "Kairo Relay",
+        "7b4d9e1f2a": "Sign in again as {{value0}} to restore Artifact sharing, Kairo Relay, and skill sharing.",
+        "8d2e4f7a1b": "Artifact sharing",
+        "9a4c6b2d7e": "Skill sharing",
+        "9f2c1a4b7d": "You've been signed out",
+        "c5b3e8a17d": "Sign in to Kairo"
+      },
+      "UpdateCard": {
+        "fdd4a364fa": "Sessions won't be interrupted."
       },
       "WorktreeJumpPalette": {
         "itemsAvailable_one": "{{count}} item available.",
@@ -202,7 +252,8 @@
           "deleteManyDescription_one": "{{count}} artifact will no longer be available at its public link.",
           "deleteManyDescription_other": "{{count}} artifacts will no longer be available at their public links.",
           "deleted_one": "{{count}} artifact deleted",
-          "deleted_other": "{{count}} artifacts deleted"
+          "deleted_other": "{{count}} artifacts deleted",
+          "openAccountSettings": "Open account settings"
         }
       },
       "automations": {
@@ -332,6 +383,9 @@
           "rowCount_one": "{{formatted}} row",
           "rowCount_other": "{{formatted}} rows"
         },
+        "EditorPanelHeader": {
+          "fb8331694e": "Open Preview to the Side"
+        },
         "IpynbViewer": {
           "cellCount_one": "{{count}} cell",
           "cellCount_other": "{{count}} cells"
@@ -423,6 +477,18 @@
           "showMoreAgents": "Show {{value0}} more agents →",
           "showMoreAgents_one": "Show {{count}} more agent →",
           "showMoreAgents_other": "Show {{count}} more agents →"
+        }
+      },
+      "orca": {
+        "profiles": {
+          "signout": {
+            "confirm": {
+              "action": "Sign out",
+              "cancel": "Cancel",
+              "description": "Artifacts and Kairo Relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected.",
+              "title": "Sign out of Kairo?"
+            }
+          }
         }
       },
       "prCheckCounts": {
@@ -711,11 +777,24 @@
         }
       },
       "settings": {
+        "AgentsPane": {
+          "24e032fa34": "Default",
+          "5f986a9b92": "Set as default"
+        },
         "ComputerUsePane": {
           "07bbe4c4cb": "Screenshots",
           "0c9a33f468": "Capture app windows so agents can inspect visual state.",
           "4d03dec2d0": "Read app interface trees and perform requested actions.",
           "6b5a2cd3a5": "Accessibility"
+        },
+        "GeneralRemoteServerUpdates": {
+          "availableCount": "{{value0}} ready to update",
+          "e4e5937469": "Check for updates",
+          "updating": "Updating servers…"
+        },
+        "GeneralSupportSection": {
+          "6922c1fa2b": "Star Kairo on GitHub",
+          "964acc6bb4": "Star"
         },
         "McpConfigSection": {
           "detectedServers_one": "{{detected}} detected · {{count}} server",
@@ -771,6 +850,9 @@
           "noInstalledResultsTitle": "No matching plugins",
           "systemLabel": "Plugin system"
         },
+        "PrivacyPane": {
+          "77410e0566": "Privacy policy"
+        },
         "ProjectWindowsRuntimeSetting": {
           "activeTaskPlural": "{{count}} active tasks",
           "activeTaskSingular": "{{count}} active task",
@@ -781,7 +863,24 @@
           "wslUnavailable": "WSL is not available. Switch this project to Windows or repair WSL."
         },
         "ReleaseChannelSection": {
-          "devChannelPlatforms": "macOS and Windows"
+          "adhocDescription": "One-off builds from a branch for trying changes before they merge.",
+          "adhocWarning": "Windows builds are unsigned. The author may stop maintaining a build, so keep a stable build handy.",
+          "alreadyRunning": "This is the build you are running.",
+          "cacheHint": "Build lists are cached for 5 minutes. Refresh to check for new builds.",
+          "description": "Switch update channels or jump to any published build, including older ones. Downgrades are allowed and unvetted builds can be broken.",
+          "devChannelPlatforms": "macOS and Windows",
+          "devChannelUnsupported": "{{value0}} builds are produced only for {{value1}}. Linux stays on {{stable}} or {{rc}}.",
+          "devChannelUnsupportedAria": "{{value0}} ({{value1}} only)",
+          "devOnly": "Dev only",
+          "hourlyDescription": "Built every hour from main.",
+          "rcDescription": "Release candidates published before a stable release.",
+          "scheduledWarning": "These builds ship with no test gate. Windows builds are unsigned. Keep a stable build handy.",
+          "stableDescription": "Stable releases for general use.",
+          "switchTo": "Switch to build",
+          "title": "Update channel"
+        },
+        "RemoteServerUpdateStatus": {
+          "managedOverSshHelp": "This desktop updates this server over SSH. Use Update on its row in Remote Kairo Servers."
         },
         "RepositoryRemoveProjectSection": {
           "checkoutCount_one": "{{count}} checkout",
@@ -790,6 +889,11 @@
           "hostCount_other": "{{count}} hosts",
           "terminalWarning_one": "{{count}} open terminal in this project will be closed.",
           "terminalWarning_other": "{{count}} open terminals in this project will be closed."
+        },
+        "RuntimeEnvironmentsPane": {
+          "connectedNewProjectsHint": "Connected to {{value0}}. To create new projects there by default, choose it under New projects open on.",
+          "removeDefaultServerBlocked": "This server is the default host for new projects. Choose another one under New projects open on before removing it.",
+          "removeDefaultServerDescription": "This server is the default host for new projects. Choose another one under New projects open on before removing it. Existing host sessions are left alone."
         },
         "Settings": {
           "084d8fac5b": "Privacy & Security",
@@ -802,6 +906,11 @@
         "SshPane": {
           "syncedServerPlural": "Synced {{count}} servers",
           "syncedServerSingular": "Synced {{count}} server"
+        },
+        "SshPaneToolbar": {
+          "hostCount": "{{count}} hosts",
+          "hostCount_one": "{{count}} host",
+          "hostCount_other": "{{count}} hosts"
         },
         "WarpThemeImportModal": {
           "found_theme": "Found {{value0}} themes",
@@ -865,7 +974,6 @@
             "be7ea3553b": "tab",
             "c1317fe641": "restore",
             "c64059f50d": "prompt",
-            "d8f3a8b8a0": "default",
             "dbc8aca6b0": "sleep",
             "e2b7c0dcd7": "github",
             "ea71995548": "remove",
@@ -873,6 +981,12 @@
             "f412abbba5": "claude",
             "ff457e1e7b": "daemon",
             "ff8de8a2ad": "display"
+          }
+        },
+        "appearance": {
+          "search": {
+            "468448bba4": "watercolor",
+            "f586abfa35": "blue"
           }
         },
         "claudeSubagentNavigation": {
@@ -888,12 +1002,81 @@
           "permissionsRequired_one": "{{value0}} permission required before agents can operate app windows.",
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
         },
+        "general": {
+          "search": {
+            "06ea5a69a6": "github",
+            "36a72f0d9e": "Star Kairo on GitHub",
+            "b65665703a": "support",
+            "bdfb6dc21b": "like",
+            "e0b8c8bc25": "Support the project with a GitHub star via the gh CLI.",
+            "e4fb4516d0": "star",
+            "e6b01c8e30": "feedback"
+          }
+        },
+        "managedServers": {
+          "outcome": {
+            "defaultServer": "Not done: this server is the default host for new projects. Choose another one under New projects open on before stopping it."
+          }
+        },
+        "orcaAccount": {
+          "account": "Kairo account",
+          "artifactsDescription": "Publish HTML and Markdown files, then manage every shared link from Kairo.",
+          "artifactsTitle": "Artifact sharing",
+          "benefitsTitle": "Included with your account",
+          "checking": "Checking account status…",
+          "connected": "Connected",
+          "description": "Share work instantly and reach your desktop from Kairo Mobile wherever you are.",
+          "deviceReportNamedViewers": "Owners and admins at {{teams}} can view reports from this device.",
+          "deviceReportViewers": "Team owners and admins can view reports from this device.",
+          "keywordAccount": "account",
+          "keywordCloud": "cloud",
+          "keywordLogin": "login",
+          "keywordLogout": "logout",
+          "keywordRelay": "relay",
+          "keywordSignIn": "sign in",
+          "keywordSignOut": "sign out",
+          "managed": "Your team manages some Kairo settings.",
+          "reconnectRequired": "Your session expired. Sign in again to use cloud features.",
+          "relayDescription": "Connect Kairo Mobile to this desktop across cellular or any Wi-Fi.",
+          "relayTitle": "Kairo Relay",
+          "reportingDetails": "Device reporting details",
+          "reportingDisclosure": "The Devices view shows your Kairo version, release channel, device name, platform, update status, required plugins Kairo couldn’t install, and when the device last reported.",
+          "searchDescription": "Sign in or out of the account used by Artifacts and Kairo Relay.",
+          "signIn": "Sign in to Kairo",
+          "signInAgain": "Sign in again",
+          "signOut": "Sign out",
+          "signedOut": "Sign in to extend Kairo with cloud features, including Artifacts and Kairo Relay.",
+          "skillsDescription": "Share one skill or a whole set behind an unlisted link, and install them on any machine you use.",
+          "skillsTitle": "Skill sharing",
+          "title": "Kairo Account",
+          "unavailable": "Kairo sign-in is unavailable in this build."
+        },
+        "providerAccountScope": {
+          "localCredentialsNewProjects": "Credentials and account checks for this provider are owned by this desktop client. To use a server, change Settings > Remote Kairo Servers > New projects open on.",
+          "remoteServerCredentialsNewProjects": "Credentials and account checks for this provider are owned by this remote server. To use another host, change Settings > Remote Kairo Servers > New projects open on."
+        },
         "repository": {
           "search": {
             "keepForkUpToDate": "Keep Fork Up to Date"
           }
         },
+        "restartServer": {
+          "terminalsRunning": "{{count}} terminals are still running on this host. Close them, then restart Kairo’s server.",
+          "terminalsRunning_one": "{{count}} terminal is still running on this host. Close it, then restart Kairo’s server.",
+          "terminalsRunning_other": "{{count}} terminals are still running on this host. Close them, then restart Kairo’s server."
+        },
         "serverList": {
+          "cloudVmHelp": "Created per workspace from an environment recipe.",
+          "defaultHostEmptyLine": "New projects open on this computer until you add a server.",
+          "defaultHostHelp": "Existing projects stay where they are.",
+          "defaultHostLabel": "New projects open on",
+          "defaultHostWebHelp": "This browser opens new projects on the chosen server.",
+          "moreWaysToAdd": "More ways to add a server",
+          "noSavedServers": "No saved servers",
+          "pasteAccessLinkHelp": "Pair with Kairo already running on another machine.",
+          "shareRowHint": "Let another Kairo connect here.",
+          "sharedLinks_one": "Shared · {{count}} link",
+          "sharedLinks_other": "Shared · {{count}} links",
           "updatesCount_one": "{{count}} update",
           "updatesCount_other": "{{count}} updates"
         },
@@ -1013,13 +1196,57 @@
           "openTerminalWarning_one": "{{count}} open terminal in this project will be closed.",
           "openTerminalWarning_other": "{{count}} open terminals in this project will be closed."
         },
+        "RepoScanUnavailableIndicator": {
+          "architectureMismatch": "A Git-related executable could not run because its CPU architecture is incompatible with this execution host. Install Git and related tools for the host architecture.",
+          "copyDiagnostics": "Copy diagnostics",
+          "developerTools": "Apple command-line developer tools are missing or unavailable.",
+          "retained": "Existing worktrees are kept until a scan succeeds. Click the warning icon to retry.",
+          "xcodeLicense": "Apple developer tools require license acceptance before Git can run."
+        },
         "SetupScriptCodeBlock": {
           "showMore_one": "Show {{count}} more line",
           "showMore_other": "Show {{count}} more lines"
         },
+        "SidebarFeedbackDialog": {
+          "0eb643f07f": "Send Feedback",
+          "26108d3699": "Join Discord",
+          "3460258a54": "Follow on X",
+          "5b120b9634": "Submit anonymously",
+          "60b721e857": "Failed to submit feedback. Please try again.",
+          "69969ba364": "Sending…",
+          "7a46c228b8": "Thanks for the feedback.",
+          "8bf619e4cf": "Cancel",
+          "8de03e23c5": "Submit with your typed feedback only, or connect `gh` to include GitHub identity.",
+          "9b33530b3d": "Other ways to reach us",
+          "a2fd890d9e": "Please enter feedback before submitting.",
+          "a828fa4aee": "Share what's working, what's broken, or what Kairo should do next.",
+          "attachWhileSending": "Wait for the current feedback to finish sending before attaching more images.",
+          "c9e5ea0791": "GitHub:",
+          "d20439c560": "Checking GitHub identity…",
+          "d245c4ef6c": "GitHub issues",
+          "d46ddd66fc": "What could we improve?",
+          "f2e42e1307": "Send",
+          "imageReadFailed": "Could not read the attached images. Try attaching them again.",
+          "imagesNotDelivered": "Feedback sent, but image delivery could not be confirmed.",
+          "imagesNotIncluded": "Feedback sent. Your screenshots could not be uploaded and were not included.",
+          "imagesRejected": "Feedback sent. Your screenshots were too large to upload and were not included."
+        },
+        "SidebarFeedbackImageAttachments": {
+          "attachImages": "Attach",
+          "preparing": "Preparing attachments…",
+          "removeImage": "Remove {{fileName}}",
+          "screenshotsHint": "Attach up to {{count}} screenshots, {{maxSize}} total"
+        },
         "SidebarRepositoryFilterSection": {
           "selectedProjects_one": "{{count}} project",
           "selectedProjects_other": "{{count}} projects"
+        },
+        "SidebarSettingsHelpMenu": {
+          "4cf5b868d7": "Send Feedback",
+          "5f83d86d92": "Changelog",
+          "c4f8e1b72a": "X",
+          "cdc87f897e": "Docs",
+          "eb9884e55b": "Discord"
         },
         "SidebarWorkspaceOptionsMenu": {
           "optionsActiveFilters_one": "Workspace options ({{count}} filter active)",
@@ -1060,6 +1287,11 @@
             "ref": {
               "suggestion": {
                 "toast": {
+                  "34a03a6565": "Keep {{value0}} up to date",
+                  "4a18052018": "Local {{value0}} is behind {{value1}}",
+                  "670864ab52": "Keeping local {{value0}} up to date",
+                  "promptBody_one": "Local {{branch}} is <count>{{count}} commit behind</count>. Kairo can sync it so AI diffs stay accurate.",
+                  "promptBody_other": "Local {{branch}} is <count>{{count}} commits behind</count>. Kairo can sync it so AI diffs stay accurate.",
                   "staleLocalBranch_one": "Your new worktree is current, but local {{branch}} is {{count}} commit behind, so AI diffs may compare to stale history. Let Kairo keep it up to date automatically. Change this anytime in <settings>Settings › {{setting}}</settings>",
                   "staleLocalBranch_other": "Your new worktree is current, but local {{branch}} is {{count}} commits behind, so AI diffs may compare to stale history. Let Kairo keep it up to date automatically. Change this anytime in <settings>Settings › {{setting}}</settings>"
                 }
@@ -1177,10 +1409,59 @@
           "script_other": "{{count}} scripts"
         }
       },
+      "star": {
+        "nag": {
+          "StarNagToastHost": {
+            "body": "If you’re enjoying Kairo so far, a GitHub star helps other developers discover it.",
+            "dismiss": "Dismiss",
+            "githubOpened": "GitHub opened",
+            "later": "Later",
+            "onboardingCompleted": "Onboarding completed!",
+            "openGithub": "Open GitHub",
+            "opening": "Opening…",
+            "starOnGithub": "Star on GitHub",
+            "starredThanks": "Starred — thank you!",
+            "starring": "Starring…"
+          }
+        }
+      },
       "stats": {
+        "ShareUsageButton": {
+          "7d6b25323d": "Share on X",
+          "b295c1c75d": "Copy image",
+          "bce08eccb9": "Share usage",
+          "bd82c76a70": "Copied",
+          "cecefa7c32": "Share"
+        },
+        "ShareUsageCard": {
+          "0eb31e79ee": "Kairo IDE",
+          "2d9eb39264": "Total tokens",
+          "4a4c6c79a3": "sessions ·",
+          "66c83284cf": "Daily tokens",
+          "6adac63cfe": "turns",
+          "960324e9b8": "events",
+          "b760c0b622": "Top model",
+          "beb6f24f37": "Est. cost",
+          "da62578d9d": "Usage"
+        },
         "UsageOverviewPane": {
           "sessionCount_one": "{{formatted}} session",
           "sessionCount_other": "{{formatted}} sessions"
+        },
+        "share": {
+          "card": {
+            "utils": {
+              "19f4b4dc75": "github.com/stablyai/orca",
+              "33d38e2177": "Output",
+              "4ee864629a": "Cached input",
+              "5d66fdd7c2": "input",
+              "7080aeaebb": "Reasoning",
+              "9d166247ee": "Cache write",
+              "c2d7b23d57": "Input",
+              "cc28cb965e": "Cache read",
+              "d864fc5f98": "output"
+            }
+          }
         },
         "usage": {
           "overview": {
@@ -1197,6 +1478,11 @@
       },
       "status": {
         "bar": {
+          "AntigravityUsageNoticeRow": {
+            "notShown": "Not shown, per Google's guidance",
+            "notShownCompact": "Not shown",
+            "why": "To follow Google's guidance, Kairo doesn't read Antigravity's live quota. You'll still see a notice when you run out."
+          },
           "NativeChatResumeStatusSegment": {
             "chatsFailedLabel_one": "{{count}} agent failed to resume",
             "chatsFailedLabel_other": "{{count}} agents failed to resume",
@@ -1281,6 +1567,19 @@
           "workspaceSpaceFormat": {
             "scanningRepos_one": "Scanning {{scanned}} of {{count}} repo · {{current}}",
             "scanningRepos_other": "Scanning {{scanned}} of {{count}} repos · {{current}}"
+          }
+        }
+      },
+      "tab": {
+        "bar": {
+          "TabBarQuickCommandAddActions": {
+            "45a2f36d51": "Command",
+            "b856c833ae": "Command on {{value0}}"
+          },
+          "TabBarQuickCommandsButton": {
+            "1d411fb6a5": "Save a quick command for this repo",
+            "8f1e971966": "Add quick command",
+            "a2c7a33831": "Command"
           }
         }
       },
@@ -1387,6 +1686,22 @@
         "androidSdkNotFound": "Android SDK not found. Install Android Studio and set ANDROID_HOME.",
         "xcodeSimulatorToolsUnavailable": "Xcode Simulator tools are unavailable. Install full Xcode, open it once, then select it with `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
       },
+      "feedback": {
+        "image": {
+          "attachments": {
+            "additionalErrors": "{{count}} additional images could not be attached.",
+            "compressed": "{{fileName}} was compressed from {{originalSize}} to {{size}} to fit the attachment limit.",
+            "dimensionsTooLarge": "{{fileName}} has dimensions that are too large to preview safely.",
+            "empty": "{{fileName}} is empty.",
+            "fallbackName": "Image attachment",
+            "invalidImage": "{{fileName}} is not a valid supported image.",
+            "tooLarge": "{{fileName}} is larger than {{maxSize}}.",
+            "tooMany": "You can attach up to {{maxCount}} images.",
+            "totalTooLarge": "{{fileName}} would bring the attachments over {{maxSize}} in total.",
+            "unsupportedType": "{{fileName}} is not a supported image type."
+          }
+        }
+      },
       "rateLimits": {
         "errors": {
           "chatgptAuthRequired": "ChatGPT authentication required to read rate limits",
@@ -1417,6 +1732,7 @@
           "grokAuthUnreadable": "Unable to read Grok auth file",
           "grokBillingConfigMissing": "Grok billing response did not include config",
           "grokBillingUsageMissing": "Grok billing response did not include credit usage",
+          "grokBuild2UsageUnsupported": "Grok usage is not available yet for Grok Build 2.0 sign-ins",
           "grokNotSignedIn": "Not signed in to Grok — run grok login",
           "grokSignInExpired": "Grok sign-in expired — run grok on the computer running Kairo; sign in if prompted. No chat message is needed.",
           "grokUsageFailedHttp": "Grok usage request failed (HTTP {{status}})",
@@ -1465,6 +1781,20 @@
     "runtime": {
       "githubCheckDetailsTimeout": {
         "timedOut": "Timed out loading check details."
+      }
+    },
+    "store": {
+      "slices": {
+        "worktrees": {
+          "localBaseRefLocalOnlyCommits_one": "{{count}} commit only on local {{value0}}.",
+          "localBaseRefLocalOnlyCommits_other": "{{count}} commits only on local {{value0}}.",
+          "localBaseRefSyncBusy": "Kairo is still finishing other syncs. Try again.",
+          "localBaseRefSyncTooltip_one": "Move {{count}} commit to a new branch, then match {{value0}}",
+          "localBaseRefSyncTooltip_other": "Move {{count}} commits to a new branch, then match {{value0}}",
+          "localBaseRefSyncUnverifiable": "Kairo couldn’t confirm {{value0}} is free.",
+          "localBaseRefSyncedMoved_one": "New branch {{value0}} has your {{count}} commit",
+          "localBaseRefSyncedMoved_other": "New branch {{value0}} has your {{count}} commits"
+        }
       }
     }
   },
@@ -1516,22 +1846,28 @@
       "botPaused": "{{bot}} is paused, so Kairo skipped this run.",
       "botsOff": "Bots are turned off in Settings, so Kairo skipped this run.",
       "botsOffByTeam": "Bots are turned off by your team, so Kairo skipped this run.",
+      "chatDidNotTakeRun": "The agent's chat did not take this run within {{seconds}} s.",
       "destinationChanged": "The automation destination changed before this run could launch.",
+      "earlierRunQueued": "An earlier scheduled run was still waiting to start, so Kairo skipped this one.",
       "hooksReviewBlocked": "The agent is waiting for someone to review new or changed hooks (\"Hooks need review\"). Open this run and trust them, or remove them. Scheduled runs keep going and succeed once nothing needs review.",
       "legacyTwinHosts": "This automation was saved before Kairo tracked which host it runs on, and its project is on more than one host. Open the automation and pick the host it should run on.",
       "managedHostServer": "Needs migration to {{host}}",
       "missedGraceWindow": "This run was past its missed-run grace window when Kairo next checked.",
+      "newWorkspaceDidNotStart": "The new workspace and its agent did not start within {{seconds}} s.",
       "noDispatchHost": "No Kairo window was available to launch the automation.",
       "noRunnableHost": "This automation has no host to run on.",
+      "precheckDidNotExit": "Precheck did not exit within {{seconds}} s.",
       "projectPathChanged": "Project path for the selected automation host has changed.",
       "projectSetupMissing": "Project is not set up on the selected automation host anymore.",
       "remoteSchedulingUnavailable": "Remote-server automation scheduling is not available from this Kairo client yet. Run this automation on the remote server or update Kairo when durable remote scheduling is available.",
       "repoDetached": "Repository is no longer attached to the selected automation host.",
       "repoUnavailable": "Repository for the selected automation host is no longer available.",
+      "runCancelled": "Cancelled before Kairo saw it finish.",
       "targetMissing": "The automation host is no longer registered, so this automation has nowhere to run.",
       "targetReplaced": "The automation host was removed and re-registered, so this automation must be re-adopted before it can run.",
       "targetSetupMismatch": "Automation run target no longer matches the selected project host setup.",
       "targetUnavailable": "Automation run target is no longer available.",
+      "terminalDidNotStart": "The agent's terminal did not start within {{seconds}} s.",
       "unevaluableSchedule": "Kairo could not evaluate this automation and skipped the occurrence.",
       "watchTimedOut": "Kairo stopped watching this run after 6h without a completion signal.",
       "workspaceHostAmbiguous": "The automation workspace spans more than one host, so Kairo cannot tell which one to run it on.",
@@ -1828,6 +2164,9 @@
         "waitWokeAtDeadline": "Wait {{name}} woke at its deadline",
         "waitWokeOn": "Wait {{name}} woke when {{event}}"
       },
+      "ask": {
+        "sentCount": "Sent {{count}} of {{total}}"
+      },
       "link": {
         "automation": "Automation",
         "watchingPr": "Watching PR #{{number}}"
@@ -1915,6 +2254,9 @@
       "youAndOthers_other": "You and {{count}} others"
     },
     "slack": {
+      "connection": {
+        "signIn": "Sign in"
+      },
       "postAs": {
         "line": "When you reply to a Slack thread from Kairo, it posts as <picker>{{name}}</picker>"
       },
@@ -2689,6 +3031,7 @@
         "headerTotal_other": "{{count}} background tasks",
         "monitor": "Background monitor",
         "monitoring": "Monitoring background tasks",
+        "nameInMessage": "Add {{name}} to message",
         "needsAttention_one": "{{count}} needs attention",
         "needsAttention_other": "{{count}} need attention",
         "outputFile": "Output: {{value0}}",
@@ -2725,7 +3068,9 @@
         "stop": "Stop",
         "stopAll": "Stop background tasks",
         "stopTask": "Stop {{value0}}",
+        "subagentBadge": "Subagent",
         "task": "Background task",
+        "workerBadge": "Worker",
         "workflow": "Background workflow"
       },
       "botContext": {
@@ -2908,6 +3253,7 @@
         "selectedModel": "the selected model",
         "sendAgainToTryOnceMore": "Send your message again to try once more.",
         "sendToTryAgain": "Send your message to try again.",
+        "sessionBackendChanged": "Antigravity is signed in differently now, so this chat continues in a new conversation that includes its earlier messages.",
         "sessionNotRestored": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new one. {{agent}} doesn't remember the earlier messages.",
         "signInFirst": "Sign in first.",
         "signInThenRunCommand": "Sign in, then run /{{command}} again.",
@@ -2928,6 +3274,9 @@
         "usageLimitWindowWeekly": "weekly",
         "usageLimitWindowWeeklyModel": "weekly model",
         "writeFailed": "Kairo couldn't hand this message to the agent, so it was not sent."
+      },
+      "fileLinks": {
+        "orcaBrowserFailed": "Couldn't open {{value0}} in the Kairo Browser"
       },
       "goal": {
         "checks_one": "{{count}} check",
@@ -3199,10 +3548,10 @@
         "elsewhereChip_other": "{{count}} elsewhere",
         "elsewhereMoreSpoken_one": "{{count}} more running in other chats",
         "elsewhereMoreSpoken_other": "{{count}} more running in other chats",
-        "elsewhereRowStatic_one": "{{chat}}, {{count}} running",
-        "elsewhereRowStatic_other": "{{chat}}, {{count}} running",
-        "elsewhereRow_one": "{{chat}}, {{count}} running, opens chat",
-        "elsewhereRow_other": "{{chat}}, {{count}} running, opens chat",
+        "elsewhereRowStatic_one": "{{chat}}, {{count}} worker running",
+        "elsewhereRowStatic_other": "{{chat}}, {{count}} workers running",
+        "elsewhereRow_one": "{{chat}}, {{count}} worker running, opens chat",
+        "elsewhereRow_other": "{{chat}}, {{count}} workers running, opens chat",
         "elsewhereSpoken_one": "{{count}} worker running in other chats",
         "elsewhereSpoken_other": "{{count}} workers running in other chats",
         "moreChats_one": "+{{count}} more chat",
@@ -3317,15 +3666,56 @@
           "reviewStatus": "See issue state, review status, and CI checks on every worktree",
           "startWorkspaceFromIssue": "Start a workspace from any GitHub issue or pull request, prefilled with its title and context"
         }
+      },
+      "theme": {
+        "looks": {
+          "browsePlugins": "Browse plugins",
+          "browseThemePlugins": "Browse theme plugins",
+          "moreThemes": "More themes"
+        }
       }
     },
     "orchestrationCrew": {
+      "collapse": "Collapse orchestration panel",
+      "composerUnavailable": "The message box can't take a mention now",
+      "copiedAddress": "Copied {{name}}'s address",
+      "copyAddress": "Copy address",
+      "managedBy": "Managed by",
+      "managing": "Managing",
+      "mentionAgent": "Mention {{name}}:",
+      "mentionAll": "Mention all",
+      "mentionInMessage": "Mention in message",
+      "mentionRejected": "The terminal did not accept the agent reference. Try again.",
+      "mentionTip": "Mention {{name}}",
+      "more": "More for {{name}}",
       "needsYou_one": "{{count}} needs you",
       "needsYou_other": "{{count}} need you",
+      "noReply": "No reply yet",
+      "noTask": "No shared task",
+      "open": "Open {{name}}",
+      "openChat": "Open its chat",
+      "reply": "Reply",
+      "sendingUnavailable": "Sending unavailable",
+      "show": "Show orchestration: {{counts}}",
+      "showDetails": "Show {{name}}'s task and reply",
+      "summary": "Orchestration: {{counts}}",
+      "talkingWith": "Talking with",
+      "task": "Task",
+      "taskFailed": "Failed",
+      "title": "Orchestration",
+      "waitingPrefix": "Waiting for you · ",
       "workers_one": "{{count}} worker",
-      "workers_other": "{{count}} workers"
+      "workers_other": "{{count}} workers",
+      "youPreview": "You: {{preview}}"
     },
     "settings": {
+      "orcaAccount": {
+        "server": {
+          "sectionDescription": "The Kairo account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.",
+          "signInThere": "Run `orca auth login` on {{host}} to sign it in.",
+          "unread": "Can’t read {{host}}’s Kairo account. Update or reconnect {{host}}."
+        }
+      },
       "workspaceCleanup": {
         "activity": {
           "chatsDeletedCount_one": "1 chat deleted",
@@ -3525,8 +3915,14 @@
     }
   },
   "languages": {
+    "browseOnline": "Browse",
+    "browseOnlineLabel": "Browse community translations on orca.dev (opens in your browser)",
     "pluginsDisabledCount_one": "{{count}} community translation needs plugins turned on.",
-    "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on."
+    "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on.",
+    "request": "Request a language",
+    "requestDescription": "Tell us which language to add. Anyone can also publish a community translation.",
+    "requestPlaceholder": "e.g. Polski, Tiếng Việt",
+    "requestRecorded": "Language request recorded."
   },
   "localBuild": {
     "liveTerminals_one": "{{count}} live terminal will reconnect after restart.",
@@ -3542,6 +3938,14 @@
     "toggleFullScreen": "Toggle Full Screen",
     "unhide": "Show All",
     "zoom": "Zoom"
+  },
+  "onboarding": {
+    "language": {
+      "back": "Languages",
+      "requestAction": "Request language",
+      "requestError": "Could not record your request. Try again.",
+      "requestPrompt": "Which language would you like Kairo to support?"
+    }
   },
   "perfNotices": {
     "hiddenTabs": {
@@ -3605,10 +4009,28 @@
     "endTerminalsWithNoTab_one": "End {{count}} terminal with no tab",
     "endTerminalsWithNoTab_other": "End {{count}} terminals with no tab",
     "pty": {
+      "count_one": "{{count}} PTY",
+      "count_other": "{{count}} PTYs",
+      "detailsNamed": "Details for {{terminal}}",
+      "endAllRunningCount_one": "{{count}} session is running an agent or another program.",
+      "endAllRunningCount_other": "{{count}} sessions are running agents or other programs.",
+      "endAllUnverifiableCount_one": "Couldn't check for running work in {{count}} terminal.",
+      "endAllUnverifiableCount_other": "Couldn't check for running work in {{count}} terminals.",
+      "endRefusedCount_one": "Could not end {{count}} terminal.",
+      "endRefusedCount_other": "Could not end {{count}} terminals.",
+      "endSelected": "End selected ({{count}})",
+      "failed": "Unverifiable: local terminals could not be refreshed. Last-observed terminals are shown.",
+      "lastProcess": "Last seen process: {{process}}",
       "localOwnedCountShort_one": "{{count}} Kairo PTY",
       "localOwnedCountShort_other": "{{count}} Kairo PTYs",
       "localOwnedCount_one": "{{count}} Kairo PTY on this computer",
-      "localOwnedCount_other": "{{count}} Kairo PTYs on this computer"
+      "localOwnedCount_other": "{{count}} Kairo PTYs on this computer",
+      "noLocalOrcaPtys": "No local Kairo PTYs",
+      "selectAll": "Select all terminals",
+      "selectAllShort": "Select all",
+      "selectNamed": "Select {{terminal}}",
+      "thisComputer": "This computer",
+      "withoutTab": "{{count}} without a tab"
     },
     "terminalsWithNoTab_one": "{{count}} terminal with no tab",
     "terminalsWithNoTab_other": "{{count}} terminals with no tab"
@@ -3658,7 +4080,24 @@
     }
   },
   "settings": {
+    "about": {
+      "channel": {
+        "unknownVersion": "Kairo {{version}} isn't a release build, so its channel can't be changed here."
+      },
+      "star": {
+        "starred": "Starred"
+      }
+    },
     "agents": {
+      "clearDefault": "Clear default agent",
+      "cliUpdateCheck": {
+        "keywordCheck": "check",
+        "keywordCli": "cli",
+        "keywordUpdate": "update",
+        "keywordUpdates": "updates",
+        "keywordVersion": "version"
+      },
+      "defaultAutoBadge": "Default · Auto",
       "defaultSurfaceKeptChat_one": "{{agents}} stays as a chat, as you set.",
       "defaultSurfaceKeptChat_other": "{{agents}} stay as chats, as you set.",
       "defaultSurfaceKeptTerminal_one": "{{agents}} stays in the terminal, as you set.",
@@ -3669,6 +4108,9 @@
       "permissionOverridesFollow_other": "{{count}} agents now follow {{mode}}",
       "permissionOverridesKept_one": "{{count}} agent still uses their own permission setting:",
       "permissionOverridesKept_other": "{{count}} agents still use their own permission setting:"
+    },
+    "automaticUpdates": {
+      "info": "About automatic updates"
     },
     "bots": {
       "connectorRequests": "{{count}} requests",
@@ -3697,6 +4139,46 @@
       "skills": {
         "count_one": "{{count}} skill",
         "count_other": "{{count}} skills"
+      },
+      "tidyUp": {
+        "changes": "{{count}} changes",
+        "changes_one": "{{count}} change",
+        "changes_other": "{{count}} changes",
+        "filed": "Filed {{count}} lines into memory/{{topic}}.md",
+        "filed_one": "Filed {{count}} line into memory/{{topic}}.md",
+        "filed_other": "Filed {{count}} lines into memory/{{topic}}.md",
+        "merged": "Merged {{count}} repeated lines",
+        "merged_one": "Merged {{count}} repeated line",
+        "merged_other": "Merged {{count}} repeated lines",
+        "moved": "Moved {{count}} old lines to memory/archive.md",
+        "moved_one": "Moved {{count}} old line to memory/archive.md",
+        "moved_other": "Moved {{count}} old lines to memory/archive.md",
+        "readChats": "read {{count}} chats",
+        "readChats_one": "read {{count}} chat",
+        "readChats_other": "read {{count}} chats"
+      }
+    },
+    "browser": {
+      "passwords": {
+        "importInvalid": "{{count}} unreadable rows",
+        "importInvalid_one": "{{count}} unreadable row",
+        "importInvalid_other": "{{count}} unreadable rows",
+        "imported": "Imported {{count}} passwords",
+        "imported_one": "Imported {{count}} password",
+        "imported_other": "Imported {{count}} passwords",
+        "neverHeading": "Never saved for {{count}} sites",
+        "neverHeading_one": "Never saved for {{count}} site",
+        "neverHeading_other": "Never saved for {{count}} sites"
+      }
+    },
+    "cloudConsole": {
+      "manageInBrowser": "Manage in browser",
+      "openFailed": "Couldn’t open the browser. Try again.",
+      "signInFailed": "Couldn’t sign you in to the console",
+      "signInFailedDetail": "Your browser opened it anyway. Sign in there to continue.",
+      "teamAdmin": {
+        "description": "Manage your team in your browser.",
+        "title": "Team & admin"
       }
     },
     "diagnostics": {
@@ -3720,7 +4202,8 @@
         "manualUpgradeStatus": "Updates are installed from the release page; this build does not check for them.",
         "manualUpgradeStatusAppImage": "Updates are installed by downloading the AppImage from the release page; this build does not check for them.",
         "manualUpgradeStatusDeb": "Updates are installed from the deb package; this build does not check for them.",
-        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them."
+        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them.",
+        "title": "Kairo Updates"
       }
     },
     "mcp": {
@@ -3871,6 +4354,11 @@
         "permissionDeniedPublickey": "Permission denied (publickey)"
       }
     },
+    "terminal": {
+      "windows": {
+        "administratorDocumentation": "Read the guide"
+      }
+    },
     "uninstall": {
       "hookTargets": {
         "agents_one": "1 agent",
@@ -3882,6 +4370,9 @@
         "problems_one": "1 item needs you before you delete the app.",
         "problems_other": "{{count}} items need you before you delete the app."
       }
+    },
+    "updateDelay": {
+      "ab7e864374": "About update delay"
     }
   },
   "sidebar": {

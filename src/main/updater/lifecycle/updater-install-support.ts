@@ -53,12 +53,9 @@ export abstract class UpdaterInstallSupport extends UpdaterSignatureGate {
   }
 
   protected allowsCurrentTeamUpdate(version: string): boolean {
-    return teamAllowsUpdate(
-      this.getTeamUpdatePolicy?.(),
-      this.teamUpdateApproval,
-      version,
-      this.activeUpdateSource === 'release' && !this.isPinnedBuildActive
-    )
+    const routine = this.activeUpdateSource === 'release' && !this.isPinnedBuildActive
+    const policy = this.getTeamUpdatePolicy?.()
+    return teamAllowsUpdate(policy, this.teamUpdateApproval, app.getVersion(), version, routine)
   }
 
   protected holdUpdateForTeamPolicy(version: string, scheduleRetry = true): boolean {
@@ -159,7 +156,7 @@ export abstract class UpdaterInstallSupport extends UpdaterSignatureGate {
       return false
     }
     const automatic = trigger === 'automatic'
-    if (automatic && this.getAutomaticUpdates?.() !== true) {
+    if (automatic && !this.isAutomaticDownloadAndInstallEnabled()) {
       this.cancelAutomaticInstall(version)
       return false
     }
