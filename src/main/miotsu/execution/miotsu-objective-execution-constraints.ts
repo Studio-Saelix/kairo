@@ -102,6 +102,8 @@ export function checkMiotsuObjectiveExecutable(
         paused: false,
         dispatchId: null,
         attempts: 0,
+        reviewAttempts: 0,
+        reviewFailures: 0,
         baseSha: null,
         conflictRecoveryAt: null,
         transition: null,

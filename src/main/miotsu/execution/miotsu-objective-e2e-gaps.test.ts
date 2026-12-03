@@ -51,6 +51,8 @@ const binding: MiotsuObjectiveIssueBinding = {
   paused: false,
   dispatchId: null,
   attempts: 1,
+  reviewAttempts: 0,
+  reviewFailures: 0,
   baseSha: null,
   conflictRecoveryAt: null,
   transition: null,
@@ -83,9 +85,9 @@ describe('objective end-to-end gaps', () => {
     for (const step of [
       'Implement',
       'Run the repository',
-      'Commit',
+      'commit the change',
       'Push',
-      'Open a pull request'
+      'Open a new pull request'
     ]) {
       expect(spec).toContain(step)
     }
@@ -101,7 +103,9 @@ describe('objective end-to-end gaps', () => {
     const spec = planned.plan.byIssue.get(101)!.spec
     expect(spec).toContain('Issue MKT-101: Issue 101')
     expect(spec).toContain('Acceptance criteria:\n- Acceptance 101\n- Tests pass')
-    expect(spec).toContain('Open a pull request targeting main with gh pr create.')
+    expect(spec).toContain(
+      'Open a new pull request targeting main with gh pr create for this attempt.'
+    )
   })
 
   it('refuses a criterion a worker-named CI check claims to satisfy', () => {

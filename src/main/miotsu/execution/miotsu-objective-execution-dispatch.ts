@@ -101,6 +101,19 @@ export async function dispatchReadyObjectiveTasks(
       })
       return { ok: false, cancelled: false }
     }
+    // A pull request that predates this attempt cannot prove fresh work; refuse before launching.
+    const stalePullRequest = await findStalePullRequest(ports, binding, association.branch)
+    if (!stalePullRequest.ok) {
+      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, stalePullRequest.message)
+      pause(stalePullRequest.message, `stale_pull_request:${binding.issueId}`)
+      await ports.reportStatus?.({
+        association,
+        objective,
+        state: 'blocked',
+        message: stalePullRequest.message
+      })
+      return { ok: false, cancelled: false }
+    }
     // Fetch the pinned base, prove it contains the prerequisite merges and rebase this branch onto it.
     const synced = await syncBranchBeforeDispatch(
       ports,
@@ -189,6 +202,37 @@ async function syncBranchBeforeDispatch(
     runTests: false
   })
   return synced.ok ? { ok: true, baseSha: synced.baseSha } : { ok: false, message: synced.message }
+}
+
+/** A pull request opened before this attempt is stale evidence; the issue must not run on it. */
+async function findStalePullRequest(
+  ports: MiotsuObjectiveExecutionPorts,
+  binding: MiotsuObjectiveIssueBinding,
+  branch: string
+): Promise<{ ok: true; pullRequest: null } | { ok: false; message: string }> {
+  if (binding.issueKind !== 'code' || ports.findOpenPullRequest === undefined) {
+    return { ok: true, pullRequest: null }
+  }
+  const found = await ports.findOpenPullRequest({
+    repository: binding.repository,
+    branch,
+    baseBranch: binding.baseBranch
+  })
+  if (!found.ok) {
+    return {
+      ok: false,
+      message: `fresh_attempt_unverified: the open pull requests for ${binding.repository} ${branch} could not be read: ${found.message}`
+    }
+  }
+  if (found.pullRequest === null) {
+    return { ok: true, pullRequest: null }
+  }
+  const number =
+    found.pullRequest.number > 0 ? `#${found.pullRequest.number}` : found.pullRequest.url
+  return {
+    ok: false,
+    message: `stale_pull_request: ${binding.repository} already has open pull request ${number} for ${branch} from an earlier attempt; close it before issue ${binding.issueId} starts so this attempt creates its own branch and pull request.`
+  }
 }
 
 /** A missing observer blocks completion; it never falls back to the worker's task result. */

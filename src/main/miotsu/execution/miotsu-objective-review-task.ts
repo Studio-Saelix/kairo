@@ -4,6 +4,9 @@ import type { MiotsuObjectiveIssueBinding } from '../../../shared/miotsu/miotsu-
 
 const REVIEW_TASK_PREFIX = 'KAIRO OBJECTIVE REVIEW TASK'
 
+/** A review that produces no usable report is retried this many times before the issue pauses. */
+export const MAX_OBJECTIVE_REVIEW_ATTEMPTS = 3
+
 export type ObjectiveReviewTask = Readonly<{
   issueId: number
   attempt: number
@@ -20,20 +23,28 @@ export function objectiveReviewTaskSpec(input: {
   issueId: number
   issueIdentifier: string
   attempt: number
+  reviewAttempt?: number
   headSha: string
   repository: string
   branch: string
   baseBranch: string
 }): string {
   return [
-    `${REVIEW_TASK_PREFIX} attempt=${input.attempt} head=${input.headSha}`,
+    `${REVIEW_TASK_PREFIX} attempt=${input.attempt} review=${input.reviewAttempt ?? 1} head=${input.headSha}`,
     `Review objective ${input.objectiveId} revision ${input.revision}, issue ${input.issueId} (${input.issueIdentifier}) at commit ${input.headSha}.`,
     `Repository ${input.repository}, branch ${input.branch}, base branch ${input.baseBranch}.`,
     'Read the committed diff and its tests; do not change files, commit, push, merge or close the pull request.',
-    'Reply with exactly:',
-    'Verdict: approve | approved-with-findings-resolved | changes_requested',
+    'This review report is machine-read. The exact output block below is required and is the whole answer.',
+    'Any general worker summary instruction does not apply to a review task; do not reply with prose only.',
+    'For an approval with no findings, reply with exactly:',
+    'Verdict: approve',
     `Commit: ${input.headSha}`,
-    'Findings: a fenced ```json block holding an array of {"id","severity","status","text"} objects;',
+    'Findings:',
+    '```json',
+    '[]',
+    '```',
+    'Use approved-with-findings-resolved or changes_requested instead of approve when they apply.',
+    'With findings, the fenced json block holds an array of {"id","severity","status","text"} objects;',
     'severity is blocking or non_blocking, status is open or resolved, and use [] when none exist.',
     'Prose finding lines are not accepted; an open blocking finding prevents completion unless the principal records an acceptance with a reason.'
   ].join('\n')
@@ -50,25 +61,46 @@ export function isObjectiveReviewTask(task: TaskRow): boolean {
   return task.spec.startsWith(REVIEW_TASK_PREFIX)
 }
 
-/** The review Task for this implementation Task and attempt; a retry never reuses an earlier review. */
+/** The Nth review Task for this implementation attempt; an older review never stands in for a retry. */
 export function findObjectiveReviewTask(
   db: OrchestrationDb,
-  input: { runId: string; implementationTaskId: string; attempt: number }
+  input: {
+    runId: string
+    implementationTaskId: string
+    attempt: number
+    /** When omitted the latest review attempt for the implementation attempt is returned. */
+    reviewAttempt?: number
+  }
 ): TaskRow | null {
+  let found: TaskRow | null = null
+  let foundReviewAttempt = 0
   for (const task of db.listTasks({ runId: input.runId })) {
     if (task.parent_id !== input.implementationTaskId || !isObjectiveReviewTask(task)) {
       continue
     }
-    if (reviewTaskAttempt(task) === input.attempt) {
-      return task
+    if (reviewTaskAttempt(task) !== input.attempt) {
+      continue
+    }
+    const reviewAttempt = reviewTaskReviewAttempt(task)
+    if (input.reviewAttempt !== undefined && reviewAttempt !== input.reviewAttempt) {
+      continue
+    }
+    if (found === null || reviewAttempt > foundReviewAttempt) {
+      found = task
+      foundReviewAttempt = reviewAttempt
     }
   }
-  return null
+  return found
 }
 
 function reviewTaskAttempt(task: TaskRow): number | null {
-  const match = /attempt=(\d+)/.exec(task.spec)
+  const match = /(?:^|\s)attempt=(\d+)/.exec(task.spec)
   return match === null ? null : Number(match[1])
+}
+
+export function reviewTaskReviewAttempt(task: TaskRow): number {
+  const match = /(?:^|\s)review=(\d+)/.exec(task.spec)
+  return match === null ? 1 : Number(match[1])
 }
 
 export function createObjectiveReviewTask(
@@ -80,6 +112,7 @@ export function createObjectiveReviewTask(
     revision: number
     binding: MiotsuObjectiveIssueBinding
     issueIdentifier: string
+    reviewAttempt: number
     headSha: string
     branch: string
   }
@@ -88,13 +121,14 @@ export function createObjectiveReviewTask(
     runId: input.runId,
     parentId: input.implementationTaskId,
     taskTitle: `Review issue ${input.binding.issueId}`,
-    displayName: `Review issue ${input.binding.issueId}`,
+    displayName: `Review issue ${input.binding.issueId} attempt ${input.reviewAttempt}`,
     spec: objectiveReviewTaskSpec({
       objectiveId: input.objectiveId,
       revision: input.revision,
       issueId: input.binding.issueId,
       issueIdentifier: input.issueIdentifier,
       attempt: input.binding.attempts,
+      reviewAttempt: input.reviewAttempt,
       headSha: input.headSha,
       repository: input.binding.repository,
       branch: input.branch,

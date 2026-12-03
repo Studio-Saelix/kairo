@@ -8,6 +8,11 @@ import type {
 import type { MiotsuObjectiveExecutionCapabilities } from './miotsu-objective-execution-constraints'
 import type { ObjectiveIssueTransitionResult } from './miotsu-objective-issue-transition'
 
+export type MiotsuObjectiveOpenPullRequest = Readonly<{
+  number: number
+  url: string
+}>
+
 export type MiotsuObjectiveMergeRequest = Readonly<{
   objectiveId: string
   issueId: number
@@ -112,4 +117,13 @@ export type MiotsuObjectiveExecutionPorts = Readonly<{
   syncBranch?: (
     request: MiotsuObjectiveBranchSyncRequest
   ) => Promise<MiotsuObjectiveBranchSyncResult>
+  /** Reads an open pull request that predates this attempt so it is never reused as fresh evidence. */
+  findOpenPullRequest?: (input: {
+    repository: string
+    branch: string
+    baseBranch: string
+  }) => Promise<
+    | { ok: true; pullRequest: MiotsuObjectiveOpenPullRequest | null }
+    | { ok: false; message: string }
+  >
 }>

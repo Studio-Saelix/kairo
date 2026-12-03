@@ -64,6 +64,16 @@ export function createTables(this: OrchestrationDb): void {
   if (!this.hasColumn('miotsu_objective_issue_bindings', 'dispatch_id')) {
     this.db.exec('ALTER TABLE miotsu_objective_issue_bindings ADD COLUMN dispatch_id TEXT')
   }
+  if (!this.hasColumn('miotsu_objective_issue_bindings', 'review_attempts')) {
+    this.db.exec(
+      'ALTER TABLE miotsu_objective_issue_bindings ADD COLUMN review_attempts INTEGER NOT NULL DEFAULT 0'
+    )
+  }
+  if (!this.hasColumn('miotsu_objective_issue_bindings', 'review_failures')) {
+    this.db.exec(
+      'ALTER TABLE miotsu_objective_issue_bindings ADD COLUMN review_failures INTEGER NOT NULL DEFAULT 0'
+    )
+  }
   // Unreleased builds saved each send's fence as NOT NULL; nothing reads it, and new rows carry none.
   if (this.hasColumn('structured_mail_sends', 'fence')) {
     this.db.exec('ALTER TABLE structured_mail_sends DROP COLUMN fence')

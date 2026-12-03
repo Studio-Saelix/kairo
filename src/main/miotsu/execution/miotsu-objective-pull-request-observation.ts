@@ -19,6 +19,47 @@ export type PullRequestCandidate = Readonly<{
   mergedAt: string | null
 }>
 
+/** Reads the pull request already open for the branch; it predates any attempt starting now. */
+export async function readOpenPullRequest(
+  repoPath: string,
+  repository: string,
+  branch: string
+): Promise<{ number: number; url: string } | null> {
+  const { stdout } = await ghExecFileAsync(
+    [
+      'pr',
+      'list',
+      '--repo',
+      repository,
+      '--head',
+      branch,
+      '--state',
+      'open',
+      '--limit',
+      '1',
+      '--json',
+      'number,url'
+    ],
+    { cwd: repoPath, idempotent: true }
+  )
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the JSON shape is validated field by field below.
+  const rows = JSON.parse(stdout) as unknown
+  if (!Array.isArray(rows)) {
+    throw new Error('invalid open pull request list response')
+  }
+  for (const row of rows) {
+    if (typeof row !== 'object' || row === null) {
+      continue
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every field is checked next.
+    const value = row as Record<string, unknown>
+    if (typeof value.number === 'number' && typeof value.url === 'string') {
+      return { number: value.number, url: value.url }
+    }
+  }
+  return null
+}
+
 export async function readPullRequest(
   repoPath: string,
   repository: string,
