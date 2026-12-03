@@ -50,10 +50,9 @@ jobs:
         run: node config/scripts/release/sign-content-feed.mjs --verify src/shared/content-feeds/nudge.json
 
       - name: Validate the feed and signature against the app contract
-        run: >-
-          node config/scripts/release/validate-content-feed.mjs
-          src/shared/content-feeds/nudge.json
-          src/shared/content-feeds/nudge.json.sig
+        run: |
+          feed=src/shared/content-feeds/nudge.json
+          node config/scripts/release/validate-content-feed.mjs "$feed" "$feed.sig"
 
       - name: Stage the signed pair
         run: |
