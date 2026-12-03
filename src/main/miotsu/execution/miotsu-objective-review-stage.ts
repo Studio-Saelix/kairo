@@ -18,6 +18,11 @@ import {
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { readObjectiveReviewTaskReport } from './miotsu-objective-review-provenance'
 import {
+  readObjectiveReviewDispatchState,
+  recoverPrintedObjectiveReview,
+  settleReviewAsUnavailable
+} from './miotsu-objective-review-recovery'
+import {
   createObjectiveReviewTask,
   findObjectiveReviewTask,
   MAX_OBJECTIVE_REVIEW_ATTEMPTS,
@@ -195,6 +200,16 @@ export async function advanceObjectiveReview(
     reviewTask = createNextReview()
     return dispatchReview(reviewTask)
   }
+  // A verdict the worker printed before ending is evidence even if worker_done never arrived.
+  if (
+    recoverPrintedObjectiveReview(db, {
+      runId: association.runId,
+      implementationTaskId: binding.taskId,
+      attempt: binding.attempts
+    })
+  ) {
+    reviewTask = db.getTask(reviewTask.id) ?? reviewTask
+  }
   if (reviewTask.status === 'completed') {
     const pinnedHead = objectiveReviewTaskHead(reviewTask) ?? headSha
     if (pinnedHead === undefined) {
@@ -215,6 +230,30 @@ export async function advanceObjectiveReview(
     return retryAfterFailure(
       `Review Task ${reviewTask.id} ${reviewTask.status}; the issue cannot pass without its verdict.`
     )
+  }
+  if (reviewTask.status === 'dispatched') {
+    const state = readObjectiveReviewDispatchState(
+      db,
+      reviewTask,
+      objective.constraints.timeoutSeconds
+    )
+    if (state.ended) {
+      if (headSha === undefined) {
+        return failWithoutHead()
+      }
+      const message = `review_unavailable: review Task ${reviewTask.id} ended without a complete Verdict and Commit at ${headSha}; its recorded output has no pinned verdict.`
+      settleReviewAsUnavailable(db, reviewTask, message)
+      return retryAfterFailure(message)
+    }
+    if (state.timedOut) {
+      if (headSha === undefined) {
+        return failWithoutHead()
+      }
+      const seconds = Math.round(state.timeoutMs / 1000)
+      const message = `review_unavailable: review_timeout: review Task ${reviewTask.id} stayed ${state.dispatch?.status ?? 'dispatched'} with no output for the ${seconds}s task timeout at ${headSha}.`
+      settleReviewAsUnavailable(db, reviewTask, message)
+      return retryAfterFailure(message)
+    }
   }
   if (reviewTask.status === 'ready') {
     return dispatchReview(reviewTask)

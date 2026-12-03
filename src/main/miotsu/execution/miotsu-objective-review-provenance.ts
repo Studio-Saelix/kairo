@@ -68,7 +68,7 @@ function readObjectiveReview(
   },
   missingIsNone: boolean
 ): MiotsuObjectiveReviewRead {
-  const implementationAgent = workerAgentOfTask(db, input.implementationTaskId)
+  const implementationAgent = objectiveTaskWorkerAgent(db, input.implementationTaskId)
   if (implementationAgent === null) {
     return {
       ok: false,
@@ -89,7 +89,7 @@ function readObjectiveReview(
     attempt: input.attempt
   })
   const report = reportRead.report
-  const reviewer = reviewTask === null ? null : workerAgentOfTask(db, reviewTask.id)
+  const reviewer = reviewTask === null ? null : objectiveTaskWorkerAgent(db, reviewTask.id)
   if (reviewer === null || reviewer.length === 0) {
     return noReview(
       `review unavailable: review Task ${reviewTask?.id ?? 'unknown'} has no recorded reviewer agent.`
@@ -154,13 +154,32 @@ export function readObjectiveReviewTaskReport(
   return { ok: true, report }
 }
 
-function workerAgentOfTask(db: OrchestrationDb, taskId: string): string | null {
+export function objectiveTaskWorkerAgent(db: OrchestrationDb, taskId: string): string | null {
   const dispatch = db.getDispatchContext(taskId)
   if (dispatch === undefined) {
     return null
   }
   const options = db.getWorkerDispatch(dispatch.id)?.start_options
   return options === undefined ? null : workerStartOptionsAgent(options)
+}
+
+/** Parses text a worker printed, through the same worker-report path a settled report uses. */
+export function parseObjectiveReviewReportText(
+  text: string,
+  messageId: string
+): MiotsuObjectiveReviewReport | null {
+  if (messageId.length === 0) {
+    return null
+  }
+  return parseReviewReport(
+    JSON.stringify({
+      provenance: 'worker_report',
+      outcome: 'succeeded',
+      messageId,
+      subject: 'Review report',
+      body: text
+    })
+  )
 }
 
 function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport | null {

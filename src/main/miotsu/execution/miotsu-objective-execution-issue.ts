@@ -21,6 +21,7 @@ import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution
 import { mergeObjectiveIssue } from './miotsu-objective-merge'
 import { recoverOrPauseObjectiveMergeConflict } from './miotsu-objective-merge-recovery'
 import { recordObjectiveIssueTransitionAtGate } from './miotsu-objective-gate-transition'
+import { recoverPrintedObjectiveReview } from './miotsu-objective-review-recovery'
 import { advanceObjectiveReview } from './miotsu-objective-review-stage'
 import { observeObjectiveIssue, reuseRecordedEvidence } from './miotsu-objective-issue-observation'
 
@@ -44,6 +45,14 @@ export async function runObjectiveIssueGate(
   const key = objectiveBindingKey(association)
   const pause = (reason: string, actionKey: string): void => {
     pauseMiotsuObjectiveExecution(db, association, reason, actionKey)
+  }
+  // Settle a printed verdict before the probe reads review evidence, so one tick can consume it.
+  if (binding.issueKind === 'code') {
+    recoverPrintedObjectiveReview(db, {
+      runId: association.runId,
+      implementationTaskId: binding.taskId,
+      attempt: binding.attempts
+    })
   }
   const observed = await observeObjectiveIssue(ports, association, objective, binding)
   const attempt = failedAttemptFromSnapshot(observed)
