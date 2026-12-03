@@ -74,18 +74,22 @@ async function assertHydrationGuard(page: Page): Promise<void> {
   const skipDialog = page.getByRole('dialog', { name: 'Skip onboarding?' })
   const skip = skipDialog.getByRole('button', { name: 'Skip', exact: true })
   await expect(skip).toBeVisible()
-  const settingsAfterNull = await page.evaluate(() => {
+  // Null settings and the Skip click share one task so the guard is what refuses the click.
+  const settingsAfterSkip = await page.evaluate(() => {
     const store = window.__store!
+    const button = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')
+    ).find((candidate) => candidate.textContent === 'Skip')
     store.setState({ settings: null })
+    button?.click()
     return store.getState().settings
   })
-  expect(settingsAfterNull).toBeNull()
-  await skip.click()
-  // Kairo refuses to dismiss while settings are unhydrated and keeps the retry surface up.
+  expect(settingsAfterSkip).toBeNull()
   await expect(skipDialog).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
   await expect(page.getByText('Could not load your settings.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
   expect(await page.evaluate(() => window.__store!.getState().settings)).toBeNull()
+  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
   await page.keyboard.press('Escape')
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
   expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
@@ -97,22 +101,37 @@ async function assertHydrationGuard(page: Page): Promise<void> {
 
 async function assertBoundaryRetryGuard(page: Page): Promise<void> {
   const before = await page.evaluate(() => window.api.onboarding.get())
-  await page.evaluate(() => window.__store!.setState({ settings: null, preflightStatus: null }))
-  const settingsError = page.getByText('Could not load your settings.', { exact: true })
-  const progress = page.getByRole('button', { name: /^Go to onboarding step/ })
-  await expect(settingsError).toBeVisible()
-  await expect(progress).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Set up later', exact: true })).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
-  await expect(page.getByRole('dialog', { name: 'Skip onboarding?' })).toHaveCount(0)
+  const boundary = page
+    .getByRole('alert', { includeHidden: true })
+    .filter({ hasText: 'Onboarding hit an error.' })
+  await expect(boundary).toHaveCount(0)
+  // One-shot throw from the settings object useOnboardingFlow reads during render.
+  await page.evaluate(() => {
+    const store = window.__store!
+    const settings = store.getState().settings!
+    let thrown = false
+    const onceThrowing = new Proxy(settings, {
+      get(target, property, receiver) {
+        if (property === 'defaultTuiAgent' && !thrown) {
+          thrown = true
+          throw new Error('Isolated onboarding settings render failure')
+        }
+        return Reflect.get(target, property, receiver)
+      }
+    })
+    store.setState({ settings: onceThrowing })
+  })
+  await expect(boundary).toBeVisible()
+  const dontSend = page.getByRole('button', { name: 'Don’t send', exact: true })
+  if (await dontSend.isVisible().catch(() => false)) {
+    await dontSend.click()
+  }
   expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
-  // A real profile switch relaunches the renderer, so it cannot be simulated by a store write.
-  // The control arm is covered by its own test in this file.
-  await page.getByRole('button', { name: 'Retry' }).click()
+  await boundary.getByRole('button', { name: 'Retry', exact: true }).click()
   await expect(
     page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
   ).toHaveAttribute('aria-pressed', 'true')
+  await expect(boundary).toHaveCount(0)
 }
 
 async function assertPreferenceWriteFailure(page: Page): Promise<void> {
