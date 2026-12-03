@@ -60,10 +60,11 @@ async function assertSettingsBoundary(page: Page): Promise<void> {
   })
   expect(after.theme).toBe('dark')
   expect(after.telemetry).toEqual(before)
+  // Kairo ships with application telemetry unconfigured, so telemetrySetOptIn is a no-op.
   expect(consent).toMatchObject({
     installId: before.installId,
     onboardingAgentSurfaceCohort: 'treatment',
-    optedIn: false
+    optedIn: before.optedIn
   })
 }
 
