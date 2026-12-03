@@ -1,7 +1,8 @@
 /**
  * Kairo has no authorized upstream app-owned feedback or promotional service. The changelog and
  * agent model list are static files in this repository, so they need no server. The rollout feed
- * changes app behaviour and stays fail-closed until its detached signature is published.
+ * changes app behaviour and stays fail-closed until the automatic signing run has published a
+ * verified signature to the content-feed branch, when the owner flips the flag.
  */
 export const APPLICATION_FEEDBACK_CONFIGURED = false
 export const APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED = false

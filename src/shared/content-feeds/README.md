@@ -15,6 +15,9 @@ Every feed URL resolves through `src/shared/content-feeds/kairo-content-feeds.ts
 inside `Studio-Saelix/kairo` on `github.com` or `raw.githubusercontent.com`. The guard test refuses
 upstream Orca hosts and lookalike repositories.
 
+The unsigned changelog and model list are read from `main`. The signed nudge feed and its detached
+signature are read from the `content-feed` branch, which only the signing workflow writes.
+
 Feeds are untrusted input even though they live in this repository:
 
 - Requests are fixed URLs with redirects rejected in the transport, credentials omitted, and no
@@ -38,8 +41,10 @@ Feeds are untrusted input even though they live in this repository:
 
 - `APPLICATION_CHANGELOG_CONFIGURED` is on because the tracked changelog file exists.
 - `AGENT_CLI_REMOTE_REQUIREMENTS_CONFIGURED` is on because the tracked model list exists.
-- `APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED` stays off. Enabling the nudge and rollout feed is a
-  separate owner decision that requires a dedicated content-feed key (see below).
+- `APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED` stays off until the first automatic signing run has
+  published and verified `content-feed`/`src/shared/content-feeds/nudge.json.sig`. After that run
+  succeeds, the owner flips this flag to true in a one line change. Nothing else in this repository
+  turns the feed on.
 
 ## Generating the changelog
 
@@ -57,24 +62,34 @@ the generated file on its own so the feed updates without an app release.
 ## Signing the nudge and rollout feed
 
 The nudge feed can enable or kill features, so it needs a detached Ed25519 signature from a keyring
-that is separate from update artifacts. **The Linux update signing key must never sign content.**
+that is separate from update artifacts. **The Linux update signing seed is never used for content.**
 
-The content-feed keyring is `src/shared/content-feeds/content-feed-signing-keys.json` and is empty
-on purpose, so nothing verifies and the feed stays dormant. Enabling it is the owner's decision and
-requires a dedicated content-feed key created in a protected environment, with its own
-`KAIRO_CONTENT_FEED_SIGNING_KEY` secret and independent review. Do not reuse
-`KAIRO_UPDATE_SIGNING_KEY`, repository-level secrets, or an unprotected branch workflow.
+`src/shared/content-feeds/content-feed-signing-keys.json` holds the dedicated content-feed keyring;
+it currently trusts `kairo-feed-1`. The matching private seed exists only as the environment secret
+`KAIRO_CONTENT_FEED_SIGNING_KEY` in the GitHub environment `content-feed-signing`, which is
+restricted to `main`. Nobody can read the seed back.
 
-Once that separate key exists:
+`.github/workflows/sign-content-feed.yml` runs automatically when `main` gets a change to
+`src/shared/content-feeds/nudge.json`, the signer, the workflow, or the keyring, and can also be
+dispatched by hand. It:
+
+1. Signs the tracked feed with `kairo-feed-1` and verifies the detached signature against the
+   committed content-feed keyring, failing closed on any mismatch.
+2. Publishes the verified pair to the `content-feed` branch, which only this workflow writes.
+3. Never runs on a pull request, a fork, or another branch, never pushes `main`, never runs a
+   dependency install or repository package script beside the secret, and never prints the seed.
+
+After the feed change merges, no human step is needed for publishing. The app reads the new feed
+and signature from `content-feed` on its next poll. Every feed sets `issuedAt` and `expiresAt`, and
+no campaign may omit them.
+
+To sign locally for a rehearsal, use the same dedicated seed:
 
 ```sh
 KAIRO_CONTENT_FEED_SIGNING_KEY=... node config/scripts/release/sign-content-feed.mjs src/shared/content-feeds/nudge.json
 ```
 
-The script writes `src/shared/content-feeds/nudge.json.sig`, checks the derived public key against
-the committed content-feed keyring, and prints it; `--verify` checks the signature itself. Commit
-both files, then set `APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED` to true in a one line change.
-Every feed sets `issuedAt` and `expiresAt`, and no campaign may omit them.
+`--verify` checks the signature without the seed.
 
 ## Pending verification
 

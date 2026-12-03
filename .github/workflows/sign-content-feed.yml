@@ -1,0 +1,93 @@
+name: Sign content feed
+
+# Automatic on a main push that changes the tracked nudge feed, the signer, or its trust config,
+# plus a manual rerun. The signing job runs on main only, uses the dedicated content-feed key from
+# the protected content-feed-signing environment, verifies against the committed content-feed
+# keyring, and fails closed. The publish job has no secret and writes only the content-feed branch
+# the app reads. This workflow never uses the update signing key, never pushes main, and never runs
+# a dependency install or a repository package script beside the secret.
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/shared/content-feeds/nudge.json
+      - .github/workflows/sign-content-feed.yml
+      - config/scripts/release/sign-content-feed.mjs
+      - src/shared/content-feeds/content-feed-signing-keys.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sign-content-feed
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    name: Sign and verify nudge feed
+    if: github.repository == 'Studio-Saelix/kairo' && github.ref == 'refs/heads/main'
+    environment: content-feed-signing
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Sign the tracked nudge feed
+        env:
+          KAIRO_CONTENT_FEED_SIGNING_KEY: ${{ secrets.KAIRO_CONTENT_FEED_SIGNING_KEY }}
+          KAIRO_CONTENT_FEED_KID: kairo-feed-1
+        run: node config/scripts/release/sign-content-feed.mjs src/shared/content-feeds/nudge.json
+
+      - name: Verify against the committed content-feed keyring
+        run: node config/scripts/release/sign-content-feed.mjs --verify src/shared/content-feeds/nudge.json
+
+      - name: Stage the signed pair
+        run: |
+          mkdir -p signed
+          cp src/shared/content-feeds/nudge.json signed/nudge.json
+          cp src/shared/content-feeds/nudge.json.sig signed/nudge.json.sig
+
+      - name: Upload the signed pair
+        uses: actions/upload-artifact@v7
+        with:
+          name: content-feed-signed
+          path: |
+            signed/nudge.json
+            signed/nudge.json.sig
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish signed nudge feed
+    needs: sign
+    if: github.repository == 'Studio-Saelix/kairo' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Download the signed pair
+        uses: actions/download-artifact@v8
+        with:
+          name: content-feed-signed
+          path: publish/src/shared/content-feeds
+
+      - name: Publish to the content-feed branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd publish
+          git init --quiet
+          git checkout --quiet --orphan content-feed
+          git add src/shared/content-feeds/nudge.json src/shared/content-feeds/nudge.json.sig
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit --quiet -m 'content feed: publish signed nudge feed'
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin HEAD:refs/heads/content-feed

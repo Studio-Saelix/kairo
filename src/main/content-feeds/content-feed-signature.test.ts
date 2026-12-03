@@ -73,8 +73,8 @@ describe('Kairo content feed signature', () => {
     ).toBe(false)
   })
 
-  it('has no default content-feed key yet, so nothing verifies', () => {
-    expect(KAIRO_CONTENT_FEED_SIGNING_KEYS).toEqual([])
+  it('does not accept a signature from a key outside the committed content-feed keyring', () => {
+    expect(KAIRO_CONTENT_FEED_SIGNING_KEYS.map((key) => key.kid)).toEqual(['kairo-feed-1'])
     expect(
       verifyKairoContentFeedSignature({ kind: 'nudge', text, envelopeText: signedFeed(text) })
     ).toBe(false)
