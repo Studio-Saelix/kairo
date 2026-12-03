@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { act } from 'react'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { DiscoveredSkill } from '../../../../../shared/skills/discovery/skills'
@@ -67,7 +68,9 @@ it('copies the server share URL verbatim instead of rebuilding it from the share
 
   render(<SkillShareDialog skills={[skill]} open onOpenChange={() => {}} />)
 
-  fireEvent.click(await screen.findByText('Publish skill'))
+  await screen.findByText('Unlisted link — anyone with it can install this.')
+  await act(async () => {})
+  fireEvent.click(screen.getByRole('button', { name: 'Publish skill' }))
   await screen.findByText(serverUrl)
   fireEvent.click(screen.getByText('Copy link'))
 
