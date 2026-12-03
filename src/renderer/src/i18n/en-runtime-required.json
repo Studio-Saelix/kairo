@@ -3711,6 +3711,18 @@
         "sendingNotConfigured": "sending diagnostics is not configured for this build"
       }
     },
+    "general": {
+      "about": {
+        "manualUpgrade": "This build does not check for updates. Install newer Kairo versions from the release page.",
+        "manualUpgradeAppImage": "This build does not check for updates. Download a newer Kairo AppImage from the release page and replace this one.",
+        "manualUpgradeDeb": "This build does not check for updates. Download the newer Kairo deb package from the release page and install it with your package manager.",
+        "manualUpgradeRpm": "This build does not check for updates. Download the newer Kairo rpm package from the release page and install it with your package manager.",
+        "manualUpgradeStatus": "Updates are installed from the release page; this build does not check for them.",
+        "manualUpgradeStatusAppImage": "Updates are installed by downloading the AppImage from the release page; this build does not check for them.",
+        "manualUpgradeStatusDeb": "Updates are installed from the deb package; this build does not check for them.",
+        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them."
+      }
+    },
     "mcp": {
       "serverCount_one": "{{count}} server",
       "serverCount_other": "{{count}} servers"

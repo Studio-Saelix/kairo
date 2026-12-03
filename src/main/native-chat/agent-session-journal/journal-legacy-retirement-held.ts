@@ -6,10 +6,8 @@ import {
 import { journalDomainDatabasePath } from './database/journal-host-database'
 import { legacyDestinationMain, legacyFilePresent } from './journal-legacy-retirement-files'
 import { JournalLegacyRetentionError } from './journal-legacy-retention-error'
-import {
-  compareAppVersions,
-  isValidAppVersion
-} from '../../../shared/app-lifecycle/identity/app-version'
+import { isValidAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
+import { compareKairoAppVersions } from '../../../shared/app-lifecycle/identity/kairo-version'
 import { isLegacyProofLayout, type LegacySourceHeld } from './journal-legacy-retirement-state'
 import type { JournalLegacyProof, LegacyProofObservation } from './journal-legacy-proof'
 import type { LegacyJournalRetirementOutcome } from './journal-legacy-retirement-outcome'
@@ -70,7 +68,7 @@ export function laterVersion(running: string, convertedBy: string | null): boole
     isValidAppVersion(running) &&
     (convertedBy === null ||
       !isValidAppVersion(convertedBy) ||
-      compareAppVersions(running, convertedBy) > 0)
+      compareKairoAppVersions(running, convertedBy) > 0)
   )
 }
 

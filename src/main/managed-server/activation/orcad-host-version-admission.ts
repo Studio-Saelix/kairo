@@ -1,5 +1,5 @@
 /** Reject activation over state a newer host build may already have migrated. */
-import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
+import { compareKairoAppVersions } from '../../../shared/app-lifecycle/identity/kairo-version'
 import type { OrcadActivationRecord } from './orcad-activation-record'
 
 export type OrcadHostVersionRefusal = 'host-newer'
@@ -17,5 +17,5 @@ export function refuseOrcadHostDowngrade(
   if (!record.activeAppVersion) {
     return null
   }
-  return compareAppVersions(record.activeAppVersion, appVersion) > 0 ? 'host-newer' : null
+  return compareKairoAppVersions(record.activeAppVersion, appVersion) > 0 ? 'host-newer' : null
 }

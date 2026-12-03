@@ -4,7 +4,7 @@ import {
   type OrcadManagedPastLiveTerminals
 } from '../../../../../src/shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
-import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
+import { hasReachedKairoAppVersion } from '../../../../../src/shared/app-lifecycle/identity/kairo-version'
 import {
   managedServerStatusRead,
   managedServerUpdate,
@@ -247,7 +247,7 @@ export function managedServerBehindComputer(
     !status.held &&
     status.availableUpdate === null &&
     status.activeAppVersion !== null &&
-    !hasReachedAppVersion(status.activeAppVersion, computerOffer)
+    !hasReachedKairoAppVersion(status.activeAppVersion, computerOffer)
   )
 }
 

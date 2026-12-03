@@ -22,6 +22,8 @@ import { useNow } from '@/lib/window-activity/use-now'
 import { isDelayedUpdatePending } from '../../../../../shared/updater/update-delay'
 import { APPLICATION_UPDATES_CONFIGURED } from '../../../../../shared/updater/application-updates-capability'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import type { LinuxPackageType } from '../../../../../shared/updater/update-status-types'
+import { manualUpdateCopy } from './manual-update-copy'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 
 export function GeneralUpdateSettingsSection({
@@ -44,6 +46,7 @@ export function GeneralUpdateSettingsSection({
   }
 
   const [appVersion, setAppVersion] = useState<string | null>(null)
+  const [linuxPackageType, setLinuxPackageType] = useState<LinuxPackageType | null>(null)
   const installTarget = useAppStore((s) => s.retainedUpdateTarget)
   const [failedRestartTarget, setFailedRestartTarget] = useState<typeof installTarget>(null)
   const showManualRestart =
@@ -72,6 +75,29 @@ export function GeneralUpdateSettingsSection({
       cancelled = true
     }
   }, [])
+
+  useEffect(() => {
+    if (APPLICATION_UPDATES_CONFIGURED) {
+      return
+    }
+    const getLinuxPackageType = window.api.app.getLinuxPackageType
+    if (!getLinuxPackageType) {
+      return
+    }
+    let cancelled = false
+    void getLinuxPackageType()
+      .then((packageType) => {
+        if (!cancelled) {
+          setLinuxPackageType(packageType)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const manualCopy = manualUpdateCopy(linuxPackageType)
 
   const handleRestartToUpdate = (): void => {
     void window.api.updater.quitAndInstall().catch((error: unknown) => {
@@ -109,10 +135,7 @@ export function GeneralUpdateSettingsSection({
                 'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
                 'Check for app updates and install a newer Kairo version.'
               )
-            : t(
-                'settings.general.about.manualUpgrade',
-                'This build does not check for updates. Install newer Kairo versions manually from the Linux package.'
-              )
+            : t(manualCopy.titleKey, manualCopy.titleFallback)
         }
         keywords={['about', 'update', 'version', 'release notes', 'download']}
         className="space-y-3 py-3"
@@ -224,11 +247,7 @@ export function GeneralUpdateSettingsSection({
           </div>
         )}
         <p className="text-xs text-muted-foreground empty:hidden">
-          {!APPLICATION_UPDATES_CONFIGURED &&
-            t(
-              'settings.general.about.manualUpgradeStatus',
-              'Updates are installed manually from the Linux package; this build does not check for them.'
-            )}
+          {!APPLICATION_UPDATES_CONFIGURED && t(manualCopy.statusKey, manualCopy.statusFallback)}
           {APPLICATION_UPDATES_CONFIGURED &&
             updateStatus.state === 'idle' &&
             t(

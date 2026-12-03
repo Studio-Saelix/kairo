@@ -26,6 +26,8 @@ env:
   KAIRO_CLOUD_CONFIGURED: '1'
   KAIRO_CLOUD_API_URL: https://kairo.saelix.com
   KAIRO_UPDATE_KID: kairo-1
+  # The first releases ship with signed self update off. Flip this one line to '1' to compile it on.
+  KAIRO_UPDATES_ENABLED: '0'
 
 jobs:
   build-linux:
@@ -45,10 +47,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          # A tag name can also resolve to a branch; refs/tags binds the checkout to the tag object.
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
           # Build identity and release tooling read real history and tags.
           fetch-depth: 0
           persist-credentials: false
+
+      # The tag names the release; package.json names the artifact. They must agree before signing.
+      - name: Verify release tag matches package version
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: node config/scripts/release/versioning/assert-release-tag.mjs "$TAG"
 
       - uses: ./.github/actions/install-node-dependencies
         with:
@@ -77,10 +86,8 @@ jobs:
       - uses: ./.github/actions/prepare-wayland-clipboard
 
       - name: Build release inputs
-        env:
-          # Release artifacts carry the signed update gate; contributor builds compile it off.
-          KAIRO_UPDATES_ENABLED: '1'
         run: |
+          # KAIRO_UPDATES_ENABLED comes from the workflow env; artifacts are signed either way.
           pnpm run build:wsl-guest
           pnpm run build:release:javascript
 
@@ -140,6 +147,8 @@ jobs:
 
   release:
     name: Draft release
+    # A dry-run dispatch stops after build-linux. Only a tag push may create or update a draft.
+    if: github.event_name == 'push'
     needs: build-linux
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -163,7 +172,7 @@ jobs:
       - name: Create or update draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           case "$TAG" in
@@ -202,7 +211,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+          ref: ${{ github.ref }}
           fetch-depth: 1
           persist-credentials: false
 
@@ -215,7 +224,7 @@ jobs:
       - name: Download draft release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           rm -rf verify-dist
@@ -225,7 +234,7 @@ jobs:
       # The same bundled verifier the app installs through; any artifact without a valid .sig fails.
       - name: Verify signatures against the committed key
         env:
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           node config/scripts/release/verify-linux-artifacts.mjs verify-dist "$TAG"

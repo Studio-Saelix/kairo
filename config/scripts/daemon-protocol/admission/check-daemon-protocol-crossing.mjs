@@ -1,6 +1,5 @@
 // Newest release daemon must attach or upgrades strand live terminals; rollback crossing is advisory.
 // Usage: node check-daemon-protocol-crossing.mjs [--release-ref <ref>]
-import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -14,26 +13,18 @@ import {
   KAIRO_INITIAL_COMPATIBILITY_BASELINE,
   selectLatestStableReleaseTag
 } from '../../release/versioning/stable-release-tags.mjs'
+import { listKairoStableReleaseTags } from '../../release/versioning/kairo-release-tags.mjs'
 import { readDaemonProtocolRevisionFacts } from '../schema-facts/daemon-protocol-revision-facts.mjs'
 
 // Same override the cross-version-wire harness honors, so both pair against one ref.
 const RELEASE_REF_ENV = 'ORCA_CROSS_VERSION_BASELINE_REF'
-
-function git(repoRoot, args) {
-  return execFileSync('git', args, {
-    cwd: repoRoot,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'pipe'],
-    maxBuffer: 16 * 1024 * 1024
-  }).trim()
-}
 
 export function resolveReleaseRef(repoRoot, explicitRef, env = process.env) {
   const override = explicitRef?.trim() || env[RELEASE_REF_ENV]?.trim()
   if (override) {
     return override
   }
-  const tags = git(repoRoot, ['tag', '--list', 'v[0-9]*']).split('\n').filter(Boolean)
+  const tags = listKairoStableReleaseTags(repoRoot)
   // Why: Kairo has no stable tags until its first release; the inherited last release commit keeps
   // the upgrade gate real instead of skipping it. A shallow clone still fails below by missing the ref.
   return selectLatestStableReleaseTag(tags) ?? KAIRO_INITIAL_COMPATIBILITY_BASELINE
