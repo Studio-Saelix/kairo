@@ -22,6 +22,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-linux-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   KAIRO_CLOUD_CONFIGURED: '1'
   KAIRO_CLOUD_API_URL: https://kairo.saelix.com
@@ -45,7 +49,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           # A tag name can also resolve to a branch; refs/tags binds the checkout to the tag object.
           ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.ref }}
@@ -75,7 +79,7 @@ jobs:
         run: node -p "const d = require('./package.json').devDependencies; 'versions=electron' + d.electron + '-builder' + d['electron-builder']" >> "$GITHUB_OUTPUT"
 
       - name: Cache electron-builder downloads
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
           path: ~/.cache/electron-builder
           key: electron-builder-linux-${{ matrix.arch }}-${{ steps.eb-versions.outputs.versions }}
@@ -133,7 +137,7 @@ jobs:
           grep -q "sha512" "$manifest"
           ls -l "$appimage" "$deb" "$manifest"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: kairo-linux-${{ matrix.arch }}
           path: |
@@ -156,7 +160,7 @@ jobs:
       contents: write
 
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           pattern: kairo-linux-*
           path: dist
@@ -184,8 +188,8 @@ jobs:
           esac
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             if [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" != true ]; then
-              echo "::error::Release $TAG is already published; refusing to modify it."
-              exit 1
+              echo "Release $TAG is already published; leaving it unchanged."
+              exit 0
             fi
             gh release upload "$TAG" dist/*.AppImage dist/*.AppImage.sig dist/*.deb dist/*.deb.sig dist/latest-linux*.yml dist/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
           else
@@ -194,7 +198,7 @@ jobs:
               --verify-tag \
               --draft \
               --title "$TAG" \
-              --notes "Kairo Linux packages for $TAG. Signed with the Kairo update key; the release stays draft until an owner publishes it."
+              --notes "Kairo Linux packages for $TAG. See CHANGELOG.md for changes. Signed with the Kairo update key; this release publishes automatically only after verification passes."
           fi
 
   verify-release:
@@ -209,7 +213,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.ref }}
           fetch-depth: 1
@@ -238,3 +242,68 @@ jobs:
         run: |
           set -euo pipefail
           node config/scripts/release/verify-linux-artifacts.mjs verify-dist "$TAG"
+
+  publish-release:
+    name: Publish verified release
+    if: github.event_name == 'push'
+    needs: verify-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      # Publication is the last step and only runs after signatures verified. The script leaves an
+      # already published release untouched, so rerunning this workflow is safe.
+      - name: Publish complete verified draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: node config/scripts/release/publication/publish-verified-release.mjs "$TAG"
+
+  refresh-changelog-feed:
+    name: Refresh changelog feed (optional)
+    needs: publish-release
+    if: github.event_name == 'push' && needs.publish-release.result == 'success'
+    # Optional side work must never gate or fail a release.
+    continue-on-error: true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Regenerate the changelog feed when its generator exists
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          generator=config/scripts/content-feeds/generate-changelog-feed.mjs
+          if [ ! -f "$generator" ]; then
+            echo "Changelog feed generator is not on main yet; optional regeneration skipped."
+            exit 0
+          fi
+          node "$generator" "--output=$RUNNER_TEMP/changelog.json"
+          node -e "JSON.parse(require('node:fs').readFileSync(process.env.RUNNER_TEMP + '/changelog.json', 'utf8'))"
+
+      - name: Upload regenerated feed
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: changelog-feed
+          path: ${{ runner.temp }}/changelog.json
+          if-no-files-found: ignore
+          retention-days: 3

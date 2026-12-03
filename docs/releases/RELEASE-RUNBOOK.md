@@ -14,21 +14,156 @@ Kairo's own line must never use the reserved `1.4.x` versions. The release guard
 version inside that line, and refuses a package version outside `kairoLine.major`, so the two lines
 cannot collide even after a later upstream `1.4.287` or `1.4.0-rc.1` tag.
 
-## Cut a release
+## Automated flow
 
-1. Open a version bump PR that changes `package.json` to the release version. Update
-   `firstKairoVersion` and `kairoLine.major` in the policy file only when starting a new product
-   line, not for an ordinary bump.
-2. Get the bump PR reviewed and merged to `main`. `main` must stay releasable.
-3. Tag the merge commit: `git tag -a v<version> -m "Kairo release <version>"` using exactly the
-   `package.json` version, then push the tag. The annotation marker is what keeps Kairo tags
-   separate from inherited and future upstream tags.
-4. The `Release Linux` workflow checks that the tag is exactly `v` plus `package.json` before it
-   installs dependencies, builds, or signs anything. A mismatch fails the run.
-5. The workflow builds x64 and arm64 AppImage and deb packages, signs every artifact with the
-   committed update key, verifies the signatures, and creates a draft GitHub release.
-6. An owner reviews the draft assets and publishes it. The workflow never publishes and never
-   mutates a published release. Never move or reuse a published tag.
+1. A conventional pull request merges to protected `main`.
+2. The `Release please` workflow runs on the `main` push. It keeps one release pull request open
+   with the next version, the changelog entry and the updated
+   `config/release-please/.release-please-manifest.json`.
+3. An owner merges the release pull request. This is the only human release step.
+4. On that merge push, the same workflow reads the new `package.json` version, confirms the commit
+   is the merged release pull request, and creates the annotated tag `v<version>` with the message
+   `Kairo release <version>`. It refuses to move or reuse an existing tag.
+5. The tag push starts `Release Linux`. It checks the tag against `package.json`, builds x64 and
+   arm64 AppImage and deb packages, signs every artifact with the committed update key, verifies
+   the signatures, creates a draft GitHub release, verifies the downloaded drafts, and only then
+   publishes the release.
+6. The optional changelog feed refresh runs after publication. It cannot gate or fail the release.
+
+`KAIRO_UPDATES_ENABLED` stays `'0'` in `release-linux.yml`; signed self update is not enabled by
+this pipeline.
+
+## One-time owner setup
+
+The release pull request is opened by the org-owned `sencho-quartermaster` GitHub App. The default
+`GITHUB_TOKEN` is not used because a pull request it opens does not trigger the required `PR checks
+passed` workflow.
+
+1. Confirm the App has repository permissions Contents write, Pull requests write and Issues read.
+2. Install the App on `Studio-Saelix/kairo`.
+3. In the GitHub environment `release-automation` (main branch only, no reviewers), add:
+   - `APP_ID`: paste the App's Client ID. The workflow passes this value to
+     `actions/create-github-app-token` as `client-id`, which is the supported input name. Do not
+     paste the installation ID.
+   - `APP_PRIVATE_KEY`: paste the complete PEM private key generated for the App, including the
+     `BEGIN` and `END` lines.
+4. Keep `KAIRO_UPDATE_SIGNING_KEY` where it is today. Only the tag driven build job reads it, and
+   only for signing Linux artifacts.
+5. Do not enable "Allow GitHub Actions to create and approve pull requests". The App token replaces
+   that repository setting.
+6. No release label setup is needed. The App has Issues read rather than write, so the runner
+   identifies its open release pull request by branch in memory instead of writing a label.
+
+Until both environment secrets exist, `Release please` fails in its first step with a message that
+names the missing secret. It does not check out, tag, push or open a pull request in that state.
+
+## Pull request titles and merge methods
+
+`pr.yml` checks the pull request title in the required `PR checks passed` aggregate, and it runs
+again on title edits. A title must be a conventional commit, for example:
+
+- `feat(vault): add a workspace`
+- `fix: stop a stale tag`
+- `chore(sync): sync upstream v1.4.287`
+
+The release pull request title `chore: release 0.2.0` is valid. Normal code pull requests may use
+squash or a merge commit; the filter records one line per pull request either way. Do not rebase
+merge a release-relevant pull request: a rebased PR has no single merge or squash commit for the
+filter to identify. Upstream sync pull requests use a merge commit, because the sync commit must
+stay a merge commit and must never be squashed. The title check does not depend on the merge
+method.
+
+Version rules are release-please's default rules with `bump-minor-pre-major` on: a breaking change
+is minor while the major is `0`, a feature is minor, and every other parsed type is patch.
+
+## Upstream syncs and upstream noise
+
+release-please walks the GraphQL commit history reachable from `main`. It does not follow first
+parents, and the upstream project documents that it does not support filtering merged branch
+commits or merge commits (`googleapis/release-please#2476`, `#1533`). A normal sync merge therefore
+exposes every upstream conventional commit to release-please.
+
+Kairo runs release-please through `config/release-please/run.mjs`. Its commit iterator keeps only:
+
+- the merge or squash commit of a Kairo pull request (`pullRequest.mergeCommitOid === sha`), and
+- commits pointed at by a Kairo annotated release tag with the `Kairo release` subject.
+
+Upstream commits have no pull request in this repository. Commits made on a sync branch have the
+sync pull request association but are not its merge commit. The sync merge commit itself is kept,
+and the runner hands release-please its pull request title instead of the `Merge pull request` text.
+The title is one conventional commit line in the changelog, and it supports every allowed type,
+including a breaking `!`. A sync only cycle therefore records one `chore(sync)` maintenance line and
+at most a patch bump; upstream features and breaking changes cannot become Kairo features or a Kairo
+major bump.
+
+Use this sync shape:
+
+1. Merge the upstream tag into the sync branch with a real merge commit. Do not squash or rebase it.
+2. Open the sync pull request with a title such as `chore(sync): sync upstream v1.4.287`.
+3. Merge the sync pull request with a merge commit. Do not use squash for a sync.
+4. Update `upstream.baseTag` and `upstream.baseVersion` in the policy file, and merge that change
+   through the normal pull request path.
+
+`commit-search-depth` is not a fix for this. It only limits how far release-please walks; it does
+not remove the commits a merge brought in. It is raised to 1500 because a large sync can consume
+the default 500 before release-please reaches the last release commit. The filter itself is run by
+`config/release-please/self-test.mjs` against the installed release-please before the release job
+writes anything.
+
+## Release tags and the guard
+
+The release guard requires a tag that equals `v` plus `package.json` exactly, is annotated, and has
+a message starting with `Kairo release`. It also requires the checkout to be that tag's commit and
+refuses a version inside the reserved `1.4.x` line or outside `kairoLine.major`.
+
+release-please's default tags are lightweight and do not satisfy the guard. The `Release please`
+workflow creates the annotated tag itself after a merged release pull request, but only when
+`CHANGELOG.md` already has the version section. It never moves an existing tag, and it refuses an
+existing tag that is not an annotated `Kairo release` tag.
+
+The compatibility selector counts only annotated tags whose message starts with `Kairo release`.
+Inherited and future upstream tags stay out of Kairo's release history even when their version
+numbers are higher.
+
+The initial `v0.1.0` tag is the exception: create it once with the current manual flow before this
+automation is merged. Do not merge the automation pull request before `v0.1.0` exists.
+
+## Release Linux workflow
+
+`release-linux.yml` triggers on a pushed `v*` tag and on a manual dry run. The manual dry run needs
+an existing tag and may sign with an uncommitted key only when that option is explicit.
+
+- `build-linux` runs on native x64 and arm64 runners, builds and signs both architectures, and holds
+  `KAIRO_UPDATE_SIGNING_KEY`.
+- `release` uploads the signed artifacts to a draft GitHub release. If the release is already
+  published, it logs that and exits without changing it.
+- `verify-release` downloads the draft assets with a write token because drafts are not readable
+  otherwise, and verifies each signature against the committed update key.
+- `publish-release` runs only after verification. It checks that every expected Linux asset is
+  present and uploaded, then flips the draft to published. It never touches an already published
+  release, so a rerun after publication is a no-op.
+- `refresh-changelog-feed` is optional. It depends on publication, never the reverse, and is marked
+  `continue-on-error`. A missing generator, a generator failure or an upload failure cannot block a
+  release. Publishing the feed to the app's content feed branch is separate content feed work.
+
+A failed build, signature check or asset check leaves the release unpublished and fails the run.
+Rerun the same tag workflow after the fix; do not create a new tag or release for the same version.
+
+## Changelog feed (optional)
+
+Changelog feed regeneration is intentionally not a release gate. The optional job runs after
+publication, writes the regenerated feed to a workflow artifact, and never commits to `main`. The
+tracked feed and its signing and publication path are owned by the content feed workflow.
+
+## Rollback limits
+
+- A published release cannot be replaced or edited. Cut a new patch version instead.
+- A published tag is never moved or reused.
+- The signed updater refuses an older version unless the user explicitly pins that build. The pin
+  path is the only supported downgrade.
+- Installing a build whose daemon protocol is older than the running one is refused while terminals
+  and chats are live, because those sessions would be stranded.
+- Installing a build before SQLite profile storage over a profile that already uses it is refused.
 
 ## First install and self update
 
@@ -61,37 +196,34 @@ own `1.4.x` bundle over the host. Update the desktop to the Kairo line first. If
 possible, stop the Kairo server on the host and expect to redeploy it manually after the old
 desktop disconnects.
 
-## Rollback limits
-
-- A published release cannot be replaced. Cut a new patch version instead.
-- The signed updater refuses an older version unless the user explicitly pins that build. The pin
-  path is the only supported downgrade.
-- Installing a build whose daemon protocol is older than the running one is refused while terminals
-  and chats are live, because those sessions would be stranded.
-- Installing a build before SQLite profile storage over a profile that already uses it is refused.
-
-## Upstream sync
-
-1. Fetch the upstream stable tag and merge it into a sync branch with a real merge commit. Never
-   squash an upstream sync and never rebase it.
-2. Resolve conflicts once and enable `rerere` so later syncs replay the resolutions.
-3. Keep `package.json` on Kairo's version. Do not take the upstream package version.
-4. Update `upstream.baseTag` and `upstream.baseVersion` in the policy file to the tag just merged.
-   Leave `firstKairoVersion` unchanged and keep `upstreamReservedLine` covering the inherited
-   `1.4.x` line. Add a new reserved line only when upstream moves to a new major.minor and Kairo has
-   not started using it.
-5. Merge the sync branch to `main` with a merge commit.
-
-Release tag selection ignores inherited and future upstream tags. Only annotated tags whose message
-starts with `Kairo release` count as Kairo releases, so upstream tags stay out of Kairo's release
-history even when their version numbers are higher.
-
 ## Verification
 
 The release guard has a unit test at
 `config/scripts/release/versioning/assert-release-tag.test.mjs`. It requires the tag to equal `v`
 plus `package.json`, requires an annotated tag whose message starts with `Kairo release`, requires
 `HEAD` to be that tag's commit, and refuses a package version inside the reserved `1.4.x` line or
-outside `kairoLine.major`. The Kairo line ordering and the version gates that depend on it have
-tests next to their modules. Run `pnpm check:changed` before pushing, then let CI and the release
-workflow prove the rest.
+outside `kairoLine.major`.
+
+The release automation properties are pinned by tests under `config/scripts/release`:
+
+- `workflow/release-automation-workflows.test.mjs`: environment, token permissions, action pinning,
+  tag creation, publish ordering, optional job isolation and title gating.
+- `versioning/create-release-tag.test.mjs`: annotated tag creation, idempotent rerun, refusal to
+  move an existing tag.
+- `release-please/kairo-commit-filter.test.mjs` and
+  `config/release-please/self-test.mjs`: upstream commits are dropped and a sync merge is one line.
+- `publication/publish-verified-release.test.mjs`: incomplete drafts stay private and published
+  releases are never modified.
+- `pr-title/check-pr-title.test.mjs`: valid release and sync titles pass, unsafe titles fail.
+
+CI runs the heavy `pnpm check:changed` gate. The Kairo line ordering and the version gates that
+depend on it have tests next to their modules.
+
+## Owner checklist
+
+- [ ] `v0.1.0` is tagged the current way and published before this automation merges.
+- [ ] `release-automation` exists with `APP_ID` (App Client ID) and `APP_PRIVATE_KEY`.
+- [ ] The App has Contents write, Pull requests write and Issues read, and is installed on this repo.
+- [ ] `KAIRO_UPDATE_SIGNING_KEY` remains available to the tag driven release workflow only.
+- [ ] `KAIRO_UPDATES_ENABLED` stays `'0'` until a separate decision turns self update on.
+- [ ] The first automated release is watched through publication and the release page is checked.
