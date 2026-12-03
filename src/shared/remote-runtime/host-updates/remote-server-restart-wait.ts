@@ -1,4 +1,4 @@
-import { hasReachedAppVersion } from '../../app-lifecycle/identity/app-version'
+import { hasReachedKairoAppVersion } from '../../app-lifecycle/identity/kairo-version'
 import type {
   RemoteServerUpdateInstallResult,
   RemoteServerUpdaterSnapshot
@@ -50,7 +50,7 @@ export async function waitForReplacementRuntime<Status extends RemoteServerRunti
       // A restart the user started must notice the new server now, not after a failure backoff.
       const status = await transport.getRuntimeStatus(environmentId, rpcTimeoutMs, { force: true })
       const version = status.appVersion?.trim() ?? ''
-      const reachedTarget = hasReachedAppVersion(version, install.targetVersion)
+      const reachedTarget = hasReachedKairoAppVersion(version, install.targetVersion)
       if (status.runtimeId !== install.runtimeId && reachedTarget) {
         return status
       }
@@ -87,7 +87,7 @@ export async function waitForReplacementRuntime<Status extends RemoteServerRunti
     })
     if (
       status.runtimeId !== install.runtimeId &&
-      hasReachedAppVersion(status.appVersion?.trim() ?? '', install.targetVersion)
+      hasReachedKairoAppVersion(status.appVersion?.trim() ?? '', install.targetVersion)
     ) {
       return status
     }

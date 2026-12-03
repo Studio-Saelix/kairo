@@ -1,7 +1,7 @@
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import type { SendRequestOptions } from '../../../transport/rpc/unvalidated-rpc-request-port'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../../src/shared/github/repositories/repository-identity'
-import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
+import { hasReachedKairoAppVersion } from '../../../../../src/shared/app-lifecycle/identity/kairo-version'
 import {
   GITHUB_EXACT_OPERATION_UNSUPPORTED,
   matchesGitHubWorkItemTarget,
@@ -131,7 +131,7 @@ async function serverFollowsIssueLookup(
   if (
     target?.type !== 'issue' ||
     typeof status.appVersion !== 'string' ||
-    !hasReachedAppVersion(status.appVersion, ISSUE_WRITE_FOLLOWS_LOOKUP_VERSION)
+    !hasReachedKairoAppVersion(status.appVersion, ISSUE_WRITE_FOLLOWS_LOOKUP_VERSION)
   ) {
     return false
   }

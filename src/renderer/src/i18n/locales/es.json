@@ -1356,7 +1356,15 @@
       },
       "about": {
         "title": "Acerca de",
-        "version": "Kairo {{version}}"
+        "version": "Kairo {{version}}",
+        "manualUpgrade": "This build does not check for updates. Install newer Kairo versions from the release page.",
+        "manualUpgradeStatus": "Updates are installed from the release page; this build does not check for them.",
+        "manualUpgradeAppImage": "This build does not check for updates. Download a newer Kairo AppImage from the release page and replace this one.",
+        "manualUpgradeStatusAppImage": "Updates are installed by downloading the AppImage from the release page; this build does not check for them.",
+        "manualUpgradeDeb": "This build does not check for updates. Download the newer Kairo deb package from the release page and install it with your package manager.",
+        "manualUpgradeStatusDeb": "Updates are installed from the deb package; this build does not check for them.",
+        "manualUpgradeRpm": "This build does not check for updates. Download the newer Kairo rpm package from the release page and install it with your package manager.",
+        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them."
       },
       "inlineBlameTitle": "Git blame en línea",
       "inlineBlameDescription": "Muestra al final de la línea quién cambió por última vez la línea del cursor y cuándo.",

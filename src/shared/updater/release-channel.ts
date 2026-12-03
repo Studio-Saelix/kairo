@@ -1,4 +1,5 @@
-import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
+import { isValidAppVersion } from '../app-lifecycle/identity/app-version'
+import { compareKairoAppVersions } from '../app-lifecycle/identity/kairo-version'
 import {
   KAIRO_ADHOC_RELEASES_REPOSITORY,
   KAIRO_DAILY_RELEASES_REPOSITORY,
@@ -264,6 +265,6 @@ export function sortReleaseBuildsNewestFirst(builds: ReleaseBuild[]): ReleaseBui
       }
     }
 
-    return compareAppVersions(right.version, left.version)
+    return compareKairoAppVersions(right.version, left.version)
   })
 }
