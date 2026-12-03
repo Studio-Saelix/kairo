@@ -250,7 +250,7 @@ describe('objective review evidence retries', () => {
     }
   })
 
-  it('refuses a reused pull request before dispatch with a named reason', async () => {
+  it('holds only the issue when a reused pull request cannot be retired', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     const dispatch = vi.fn(async () => ({ ok: true as const, dispatchId: 'unused' }))
     const findOpenPullRequest = vi.fn(async () => ({
@@ -265,11 +265,48 @@ describe('objective review evidence retries', () => {
     const advanced = await executor.advance(association, objectiveRecord)
 
     const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
-    expect(advanced.paused).toBe(true)
+    expect(advanced.paused).toBe(false)
+    expect(advanced.dispatched).toEqual([])
     expect(dispatch).not.toHaveBeenCalled()
     expect(binding.dispatchId).toBeNull()
+    expect(binding.paused).toBe(true)
     expect(binding.lastError).toContain('stale_pull_request')
     expect(binding.lastError).toContain('#42')
+  })
+
+  it('retires a reused pull request before dispatch instead of blocking the branch', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const dispatch = vi.fn(async (task: { taskId: string; issueId: number }) => {
+      const created = createRootDispatch(context.db, task.taskId, `agent-${task.issueId}`)
+      return { ok: true as const, dispatchId: created.id }
+    })
+    const findOpenPullRequest = vi.fn(async () => ({
+      ok: true as const,
+      pullRequest: { number: 42, url: 'https://code.example.test/acme/miotsu/pull/42' }
+    }))
+    const retireAttempt = vi.fn(async () => ({
+      ok: true as const,
+      closedPullRequest: true,
+      resetBranch: true,
+      baseSha: SHA
+    }))
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports({ dispatch, findOpenPullRequest, retireAttempt })
+    )
+
+    await executor.advance(association, objectiveRecord)
+
+    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+    expect(retireAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({
+        issueId: 101,
+        pullRequest: expect.objectContaining({ number: 42 })
+      })
+    )
+    expect(dispatch).toHaveBeenCalled()
+    expect(binding.paused).toBe(false)
+    expect(binding.dispatchId).not.toBeNull()
   })
 
   it('advances the chain when a retry returns a pinned review', async () => {

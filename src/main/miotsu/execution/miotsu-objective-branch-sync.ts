@@ -151,6 +151,57 @@ export async function syncObjectiveBranchAtPath(
   }
 }
 
+/**
+ * Resets the shared objective branch to the fetched base. A failed attempt's commits are dropped
+ * instead of rebased, so an independent issue never starts on the failed change.
+ */
+export async function resetObjectiveBranchAtPath(
+  repoPath: string,
+  request: Readonly<{ branch: string; baseBranch: string }>
+): Promise<{ ok: true; baseSha: string; reset: boolean } | { ok: false; message: string }> {
+  try {
+    const branch = await git(repoPath, ['rev-parse', '--abbrev-ref', 'HEAD'])
+    if (branch.stdout.trim() !== request.branch) {
+      return {
+        ok: false,
+        message: `The workspace is on ${branch.stdout.trim()}, not the claimed branch ${request.branch}.`
+      }
+    }
+    await git(repoPath, ['fetch', '--prune', 'origin'])
+    const base = (
+      await git(repoPath, ['rev-parse', '--verify', `origin/${request.baseBranch}^{commit}`])
+    ).stdout.trim()
+    if (!isSha(base)) {
+      return {
+        ok: false,
+        message: `The fetched base ${request.baseBranch} is not a commit.`
+      }
+    }
+    const headBefore = (await git(repoPath, ['rev-parse', 'HEAD'])).stdout.trim()
+    const reset = headBefore !== base
+    if (reset) {
+      await git(repoPath, ['reset', '--hard', base])
+    }
+    const remoteHead = await remoteHeadOf(repoPath, request.branch)
+    if (remoteHead !== base) {
+      await git(repoPath, [
+        'push',
+        '--force-with-lease',
+        'origin',
+        `HEAD:refs/heads/${request.branch}`
+      ])
+    }
+    return { ok: true, baseSha: base, reset }
+  } catch (error) {
+    return {
+      ok: false,
+      message: redactMiotsuSecretText(
+        `The objective branch ${request.branch} could not be reset to ${request.baseBranch}: ${describe(error)}`
+      )
+    }
+  }
+}
+
 function git(
   repoPath: string,
   args: readonly string[]

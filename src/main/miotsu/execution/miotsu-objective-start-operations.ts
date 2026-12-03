@@ -193,7 +193,8 @@ async function startWithCurrentRead(
   association: MiotsuObjectiveRunAssociation,
   read: { objective: MiotsuObjectiveRecord; etagVersion: number },
   claimId: string,
-  resumed: boolean
+  resumed: boolean,
+  staleRetries = 0
 ): Promise<MiotsuObjectiveStartResult> {
   const started = await startMiotsuObjectiveApi(opened.access, {
     objectiveId: association.objectiveId,
@@ -205,6 +206,14 @@ async function startWithCurrentRead(
   })
   if (!started.ok) {
     if (started.error.rejectionCode === 'stale_revision') {
+      if (staleRetries >= 1) {
+        // A version that keeps moving must surface as a retryable failure, never recurse forever.
+        return error(
+          'objective_state',
+          'The objective kept advancing while Kairo tried to start its claim; retry after the next read.',
+          'stale_revision'
+        )
+      }
       const reread = await readMiotsuObjectiveApi(opened.access, association.objectiveId)
       if (!reread.ok) {
         return markFailure(runtime, association, reread.error)
@@ -233,7 +242,8 @@ async function startWithCurrentRead(
         association,
         reread,
         retry.claim.claimId,
-        retry.phase === 'resume'
+        retry.phase === 'resume',
+        staleRetries + 1
       )
     }
     markFailure(runtime, association, started.error)

@@ -13,6 +13,25 @@ export type MiotsuObjectiveOpenPullRequest = Readonly<{
   url: string
 }>
 
+export type MiotsuObjectiveAttemptRetirementRequest = Readonly<{
+  repository: string
+  branch: string
+  baseBranch: string
+  issueId: number
+  reason: string
+  /** The attempt's open pull request; null when it opened none or it already closed. */
+  pullRequest: MiotsuObjectiveOpenPullRequest | null
+}>
+
+export type MiotsuObjectiveAttemptRetirementResult =
+  | {
+      ok: true
+      closedPullRequest: boolean
+      resetBranch: boolean
+      baseSha: string
+    }
+  | { ok: false; message: string }
+
 export type MiotsuObjectiveMergeRequest = Readonly<{
   objectiveId: string
   issueId: number
@@ -126,4 +145,11 @@ export type MiotsuObjectiveExecutionPorts = Readonly<{
     | { ok: true; pullRequest: MiotsuObjectiveOpenPullRequest | null }
     | { ok: false; message: string }
   >
+  /**
+   * Retires a failed attempt: closes its pull request with the reason and resets the shared
+   * objective branch to the fetched base, so the next issue never inherits the failed change.
+   */
+  retireAttempt?: (
+    request: MiotsuObjectiveAttemptRetirementRequest
+  ) => Promise<MiotsuObjectiveAttemptRetirementResult>
 }>

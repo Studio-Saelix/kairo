@@ -6,7 +6,10 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { objectiveBindingKey } from './miotsu-objective-execution-binding'
 import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
-import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failure'
+import {
+  failObjectiveIssueGate,
+  type MiotsuObjectiveFailedAttempt
+} from './miotsu-objective-execution-gate-failure'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import {
   retryObjectiveIssueTransition,
@@ -24,8 +27,9 @@ export async function recordObjectiveIssueTransitionAtGate(input: {
   objective: MiotsuObjectiveRecord
   binding: MiotsuObjectiveIssueBinding
   pause: (reason: string, actionKey: string) => void
+  attempt?: MiotsuObjectiveFailedAttempt
 }): Promise<boolean> {
-  const { db, ports, association, objective, binding, pause } = input
+  const { db, ports, association, objective, binding, pause, attempt } = input
   const key = objectiveBindingKey(association)
   const recorded = db.getMiotsuObjectiveIssueBinding(key, binding.issueId)?.transition ?? null
   if (recorded === null) {
@@ -39,7 +43,8 @@ export async function recordObjectiveIssueTransitionAtGate(input: {
         'issue_transition_refused',
         moved.message,
         false,
-        pause
+        pause,
+        attempt
       )
       if (failure === 'failed') {
         db.setMiotsuObjectiveIssuePaused(
