@@ -7,7 +7,7 @@ import type {
 import { getActiveDispatchForTask } from '../../runtime/orchestration/db/dispatch-context/task-dispatch-reconciliation'
 import { parseDispatchUtcMs } from '../../runtime/orchestration/db/messages/dispatch-read-mail'
 import { objectiveTaskWorkerAgent } from './miotsu-objective-review-provenance'
-import { parseCompleteObjectiveReviewReportText } from './miotsu-objective-review-verdict-text'
+import { parseObjectiveReviewVerdictText } from './miotsu-objective-review-verdict-text'
 import {
   findObjectiveReviewTask,
   objectiveReviewTaskHead,
@@ -132,7 +132,7 @@ export function recoverPrintedObjectiveReview(
   const output = readObjectiveReviewRecordedOutput(db, reviewTask)
     .map((entry) => ({
       entry,
-      report: parseCompleteObjectiveReviewReportText(entry.text, entry.messageId, pinnedHead, nonce)
+      report: parseObjectiveReviewVerdictText(entry.text, entry.messageId, pinnedHead, nonce)
     }))
     .find((candidate) => candidate.report !== null)
   if (output === undefined || output.report === null) {

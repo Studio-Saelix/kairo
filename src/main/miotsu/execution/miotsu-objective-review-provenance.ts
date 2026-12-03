@@ -3,8 +3,8 @@ import type { MiotsuObjectiveObservedReview } from '../../../shared/miotsu/miots
 import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
 import {
   mergeReviewFindings,
-  parseStructuredFindings,
-  parseStructuredFindingsFromText
+  parseFencedFindingsArray,
+  parseStructuredFindings
 } from './miotsu-objective-review-findings'
 import {
   findObjectiveReviewTask,
@@ -12,10 +12,7 @@ import {
   objectiveReviewTaskNonce
 } from './miotsu-objective-review-task'
 import {
-  citedCommit,
-  citedNonce,
-  citedVerdict,
-  isObjectiveReviewTemplateEcho,
+  parseObjectiveReviewVerdictText,
   reviewVerdict,
   type MiotsuObjectiveReviewReport
 } from './miotsu-objective-review-verdict-text'
@@ -151,11 +148,11 @@ export function readObjectiveReviewTaskReport(
       message: `review unavailable: review Task ${reviewTask.id} has no issued nonce, so a verdict cannot be attributed.`
     }
   }
-  const report = parseReviewReport(reviewTask.result, nonce)
+  const report = parseReviewReport(reviewTask.result, nonce, input.implementationHeadSha)
   if (report === null || report.headSha !== input.implementationHeadSha) {
     return {
       ok: false,
-      message: `review report refused: review Task ${reviewTask.id} has no Verdict, Commit and Nonce for ${input.implementationHeadSha}.`
+      message: `review_report_refused: review Task ${reviewTask.id} has no valid Verdict, Commit, Nonce and fenced findings array for ${input.implementationHeadSha}.`
     }
   }
   return { ok: true, report }
@@ -172,7 +169,8 @@ export function objectiveTaskWorkerAgent(db: OrchestrationDb, taskId: string): s
 
 function parseReviewReport(
   result: string | null,
-  nonce: string
+  nonce: string,
+  pinnedHead: string
 ): MiotsuObjectiveReviewReport | null {
   if (result === null) {
     return null
@@ -198,7 +196,7 @@ function parseReviewReport(
     const structured =
       parseStructuredFindings(source.findings) ??
       parseStructuredFindings(parsed.findings) ??
-      parseStructuredFindingsFromText(body)
+      parseFencedFindingsArray(body)
     return {
       verdict,
       headSha,
@@ -215,30 +213,7 @@ function parseReviewReport(
   const body = typeof parsed.body === 'string' ? parsed.body : ''
   const subject = typeof parsed.subject === 'string' ? parsed.subject : ''
   const messageId = typeof parsed.messageId === 'string' ? parsed.messageId : ''
-  const text = `${subject}\n${body}`
-  if (isObjectiveReviewTemplateEcho(text)) {
-    return null
-  }
-  const headSha = citedCommit(text)
-  const verdict = citedVerdict(text)
-  if (
-    headSha === null ||
-    verdict === null ||
-    citedNonce(text) !== nonce ||
-    messageId.length === 0
-  ) {
-    return null
-  }
-  const structured =
-    parseStructuredFindings(parsed.findings) ?? parseStructuredFindingsFromText(body)
-  return {
-    verdict,
-    headSha,
-    ref: `worker_report:${messageId}`,
-    reviewer: '',
-    findingsRecorded: structured !== null,
-    findings: mergeReviewFindings(structured, body)
-  }
+  return parseObjectiveReviewVerdictText(`${subject}\n${body}`, messageId, pinnedHead, nonce)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

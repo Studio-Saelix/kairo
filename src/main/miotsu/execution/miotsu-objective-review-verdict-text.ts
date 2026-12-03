@@ -27,8 +27,8 @@ export function isObjectiveReviewTemplateEcho(text: string): boolean {
   return REVIEW_TEMPLATE_ECHOES.some((marker) => lower.includes(marker))
 }
 
-/** A recovered printed verdict is complete only as the exact required block for the pinned head. */
-export function parseCompleteObjectiveReviewReportText(
+/** A review verdict is complete only as the strict block for the pinned head and issued nonce. */
+export function parseObjectiveReviewVerdictText(
   text: string,
   messageId: string,
   pinnedHead: string,
@@ -66,26 +66,6 @@ export function reviewVerdict(value: unknown): MiotsuObjectiveReviewReport['verd
     value === 'changes_requested'
     ? value
     : null
-}
-
-/** A review report must cite the exact commit it reviewed; nothing is inferred when it does not. */
-export function citedCommit(text: string): string | null {
-  return /\b(?:commit|head|sha)\s*[:=]?\s*([0-9a-f]{40})\b/i.exec(text)?.[1] ?? null
-}
-
-export function citedVerdict(text: string): MiotsuObjectiveReviewReport['verdict'] | null {
-  const match =
-    /\bverdict\s*[:=]\s*(approved-with-findings-resolved|changes[ _]requested|approve)\b/i.exec(
-      text
-    )
-  if (match === null) {
-    return null
-  }
-  const value = match[1].toLowerCase().replace(/[ _]/g, '_')
-  if (value === 'approved-with-findings-resolved') {
-    return 'approved-with-findings-resolved'
-  }
-  return value === 'approve' ? 'approve' : 'changes_requested'
 }
 
 export function citedNonce(text: string): string | null {

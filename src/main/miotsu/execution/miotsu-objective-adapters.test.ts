@@ -221,7 +221,7 @@ describe('Miotsu objective production adapters', () => {
         outcome: 'completed',
         messageId: 'msg_self',
         subject: 'Review done',
-        body: `Verdict: approve\nCommit: ${SHA}\nNonce: ${objectiveReviewTaskNonce(selfReview)!}`
+        body: `Verdict: approve\nCommit: ${SHA}\nNonce: ${objectiveReviewTaskNonce(selfReview)!}\nFindings:\n\`\`\`json\n[]\n\`\`\``
       })
     )
     const self = readIndependentObjectiveReview(context.db, {
@@ -266,7 +266,7 @@ describe('Miotsu objective production adapters', () => {
         outcome: 'completed',
         messageId: 'msg_open_finding',
         subject: 'Review done',
-        body: `Verdict: approve\nCommit: ${SHA}\nF1 blocking open: Not fixed\nNonce: ${objectiveReviewTaskNonce(review)!}`
+        body: `Verdict: approve\nCommit: ${SHA}\nF1 blocking open: Not fixed\nNonce: ${objectiveReviewTaskNonce(review)!}\nFindings:\n\`\`\`json\n[]\n\`\`\``
       })
     )
     const read = readIndependentObjectiveReview(context.db, {
@@ -322,7 +322,7 @@ describe('Miotsu objective production adapters', () => {
         outcome: 'completed',
         messageId: 'msg_open_gate',
         subject: 'Review done',
-        body: `Verdict: approve\nCommit: ${SHA}\nF1 blocking open: Not fixed\nNonce: ${objectiveReviewTaskNonce(review)!}`
+        body: `Verdict: approve\nCommit: ${SHA}\nF1 blocking open: Not fixed\nNonce: ${objectiveReviewTaskNonce(review)!}\nFindings:\n\`\`\`json\n[]\n\`\`\``
       })
     )
     const read = readIndependentObjectiveReview(context.db, {
@@ -563,7 +563,7 @@ describe('Miotsu objective production adapters', () => {
         outcome: 'completed',
         messageId: 'msg_review_1',
         subject: 'Review done',
-        body: `Verdict: approve\nCommit: ${SHA}\nNo blocking findings.\nNonce: ${objectiveReviewTaskNonce(review)!}`
+        body: `Verdict: approve\nCommit: ${SHA}\nNo blocking findings.\nNonce: ${objectiveReviewTaskNonce(review)!}\nFindings:\n\`\`\`json\n[]\n\`\`\``
       })
     )
     const accepted = readIndependentObjectiveReview(context.db, {

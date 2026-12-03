@@ -285,7 +285,7 @@ describe('objective review evidence retries', () => {
     })
     expect(read.ok).toBe(false)
     if (!read.ok) {
-      expect(read.message).toContain('no Verdict, Commit and Nonce')
+      expect(read.message).toContain('review_report_refused')
     }
   })
 
