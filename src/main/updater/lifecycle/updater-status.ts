@@ -1,6 +1,9 @@
+import { app } from 'electron'
 import { loadElectronAutoUpdater, type ElectronAutoUpdater } from '../electron-updater-loader'
 import { statusesEqual } from '../releases/updater-fallback'
 import type { UpdateCheckOptions, UpdateStatus } from '../../../shared/updater/update-status-types'
+import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
+import { isTeamUpdatesDisabled, requiredMinimumVersion } from '../releases/updater-release-policy'
 import { UpdaterState as BaseUpdaterState } from './updater-state'
 import { isMacInstallerReady } from '../mac-install/updater-mac-install'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
@@ -14,6 +17,46 @@ export abstract class UpdaterStatus extends BaseUpdaterState {
       ...(userInitiated ? { userInitiated: true } : {}),
       retryable: false
     })
+  }
+
+  protected isTeamUpdatesDisabled(): boolean {
+    return isTeamUpdatesDisabled(this.getTeamUpdatePolicy?.(), app.getVersion())
+  }
+
+  protected getEffectiveAutomaticUpdateMode(): AutomaticUpdateMode {
+    const team = this.getTeamUpdatePolicy?.()
+    const currentVersion = app.getVersion()
+    if (isTeamUpdatesDisabled(team, currentVersion)) {
+      return 'off'
+    }
+    const localMode =
+      this.getAutomaticUpdateMode?.() ?? (this.getAutomaticUpdates?.() ? 'auto' : 'notify')
+    if (
+      localMode === 'off' &&
+      (team?.forceUpdates === true || requiredMinimumVersion(team, currentVersion) !== undefined)
+    ) {
+      return 'notify'
+    }
+    return localMode
+  }
+
+  protected areBackgroundUpdateChecksEnabled(): boolean {
+    return this.getEffectiveAutomaticUpdateMode() !== 'off'
+  }
+
+  protected isAutomaticDownloadAndInstallEnabled(): boolean {
+    return this.getEffectiveAutomaticUpdateMode() === 'auto'
+  }
+
+  protected clearAutomaticUpdateTimers(): void {
+    if (this.autoUpdateCheckTimer) {
+      clearTimeout(this.autoUpdateCheckTimer)
+      this.autoUpdateCheckTimer = null
+    }
+    if (this.nudgeCheckTimer) {
+      clearTimeout(this.nudgeCheckTimer)
+      this.nudgeCheckTimer = null
+    }
   }
 
   protected getAutoUpdater(): ElectronAutoUpdater {

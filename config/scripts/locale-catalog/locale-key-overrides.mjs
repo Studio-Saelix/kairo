@@ -199,11 +199,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
   'bots.accessRequest.review': { zh: '审核' },
   'bots.github.pill.review': { zh: '查看' },
   'settings.bots.tidyUp.review': { zh: '查看' },
-  'auto.components.sidebar.SidebarSettingsHelpMenu.eb9884e55b': {
-    ko: 'Discord',
-    zh: 'Discord',
-    ja: 'Discord'
-  },
   'auto.components.sidebar.SidebarSettingsHelpMenu.ad3d3ed7f1': {
     ko: 'Orca 다시 시작',
     zh: '重启 Orca',
@@ -388,11 +383,6 @@ const BASE_LOCALE_KEY_OVERRIDES = {
     ko: '{{value0}} 이슈 열기',
     zh: '打开 {{value0}} 议题',
     ja: '{{value0}} イシューを開く'
-  },
-  'auto.components.sidebar.SidebarFeedbackDialog.d245c4ef6c': {
-    ko: 'GitHub 이슈',
-    zh: 'GitHub 议题',
-    ja: 'GitHub イシュー'
   },
   'auto.components.settings.CommitMessageAiPane.4f722a5f53': {
     ko: '사용자 지정 명령을 선택하는 커밋 메시지, PR 및 브랜치 이름 레시피에서 사용됩니다. 명령 입력을 인수로 넘기려면 명령에',

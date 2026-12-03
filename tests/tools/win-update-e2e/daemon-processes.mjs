@@ -7,7 +7,7 @@ import { assertWin32 } from './platform-guard.mjs'
 import { runCommandSync } from './powershell-runner.mjs'
 import { PRODUCT_NAME } from './product-identity.mjs'
 
-const DAEMON_ENTRY_MARKER = 'daemon-entry.js'
+const DAEMON_ENTRY_MARKERS = ['daemon-entry.js', 'orca-terminal-host']
 
 /** Default packaged userData root on Windows: %APPDATA%\Kairo. */
 export function defaultUserDataDir() {
@@ -23,7 +23,7 @@ export function findDaemonProcesses(scope = '') {
   // Match entry marker across copied exe names; @() prevents PS 5.1 single-match object unwrapping, a prior production incident.
   const command = [
     `$procs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |`,
-    `  Where-Object { $_.CommandLine -and $_.CommandLine -match 'daemon-entry\\.js' })`,
+    `  Where-Object { $_.CommandLine -and $_.CommandLine -match 'daemon-entry\\.js|orca-terminal-host' })`,
     `$out = @($procs | ForEach-Object {`,
     `  [pscustomobject]@{ pid = $_.ProcessId; ppid = $_.ParentProcessId; name = $_.Name; commandLine = $_.CommandLine } })`,
     `ConvertTo-Json -InputObject @{ processes = $out } -Depth 4 -Compress`
@@ -34,7 +34,7 @@ export function findDaemonProcesses(scope = '') {
   return normalizeArray(parsed.processes).filter(
     (p) =>
       typeof p.commandLine === 'string' &&
-      p.commandLine.includes(DAEMON_ENTRY_MARKER) &&
+      DAEMON_ENTRY_MARKERS.some((marker) => p.commandLine.toLowerCase().includes(marker)) &&
       (scopeNeedle === '' || p.commandLine.toLowerCase().includes(scopeNeedle))
   )
 }

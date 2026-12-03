@@ -184,7 +184,8 @@
         "gitBlameKeywordBlame": "blame",
         "gitBlameKeywordAuthor": "autor",
         "gitBlameKeywordCommit": "commit",
-        "gitBlameToggleDescription": "Muestra el autor y la antigüedad de la línea del cursor. Haz clic para abrir el commit."
+        "gitBlameToggleDescription": "Muestra el autor y la antigüedad de la línea del cursor. Haz clic para abrir el commit.",
+        "antigravityToggleDescription": "Desactivado de forma predeterminada. No cuenta con soporte oficial de Antigravity; actívalo bajo tu propio criterio."
       },
       "menuBarIcon": {
         "description": "Mantén un acceso directo de Kairo e indicador de actividad en la barra de menús de macOS.",
@@ -467,7 +468,16 @@
         "deleteAllAction": "Eliminar…",
         "title": "Contraseñas",
         "description": "Inicios de sesión guardados del navegador de Kairo: agrégalos, impórtalos, edítalos y elimínalos.",
-        "httpSuffix": " · http"
+        "httpSuffix": " · http",
+        "neverHeading_one": "Nunca guardar en {{count}} sitio",
+        "neverHeading_many": "Nunca guardar en {{count}} sitios",
+        "neverHeading_other": "Nunca guardar en {{count}} sitios",
+        "importInvalid_one": "{{count}} fila ilegible",
+        "importInvalid_many": "{{count}} filas ilegibles",
+        "importInvalid_other": "{{count}} filas ilegibles",
+        "imported_one": "{{count}} contraseña importada",
+        "imported_many": "{{count}} contraseñas importadas",
+        "imported_other": "{{count}} contraseñas importadas"
       },
       "memorySaver": {
         "unviewedForLabel": "Sin ver durante",
@@ -510,7 +520,6 @@
       "defaultOpensAsChat": "Chat",
       "defaultOpensAsCli": "CLI",
       "save": "Guardar",
-      "clearDefault": "Borrar agente predeterminado",
       "customArgsBadge": "Personalizado",
       "rowPermissions": "Permisos",
       "otherAgentsPermissions": "Otros agentes",
@@ -593,7 +602,6 @@
       "agentActions": "Acciones de {{agent}}",
       "showAgentDetails": "Mostrar detalles de {{agent}}",
       "hideAgentDetails": "Ocultar detalles de {{agent}}",
-      "defaultAutoBadge": "Predet. · Auto",
       "newAgentsTitle": "Agentes nuevos",
       "defaultSurfaceServerDescription": "El valor predeterminado para los agentes que {{host}} inicia por sí mismo, como desde su CLI o los trabajadores de orquestación. Los agentes que abres desde este equipo siguen la elección de Este equipo."
     },
@@ -1054,7 +1062,22 @@
         "whileRunning": "Kairo debe estar en ejecución en este equipo.",
         "tidying": "Limpiando…",
         "now": "Limpiar ahora",
-        "undoStale": "Desde entonces se ejecutó una limpieza más reciente. Revísala antes de deshacer."
+        "undoStale": "Desde entonces se ejecutó una limpieza más reciente. Revísala antes de deshacer.",
+        "readChats_one": "{{count}} chat leído",
+        "readChats_many": "{{count}} chats leídos",
+        "readChats_other": "{{count}} chats leídos",
+        "merged_one": "{{count}} línea repetida fusionada",
+        "merged_many": "{{count}} líneas repetidas fusionadas",
+        "merged_other": "{{count}} líneas repetidas fusionadas",
+        "filed_one": "{{count}} línea archivada en memory/{{topic}}.md",
+        "filed_many": "{{count}} líneas archivadas en memory/{{topic}}.md",
+        "filed_other": "{{count}} líneas archivadas en memory/{{topic}}.md",
+        "moved_one": "{{count}} línea antigua movida a memory/archive.md",
+        "moved_many": "{{count}} líneas antiguas movidas a memory/archive.md",
+        "moved_other": "{{count}} líneas antiguas movidas a memory/archive.md",
+        "changes_one": "{{count}} cambio",
+        "changes_many": "{{count}} cambios",
+        "changes_other": "{{count}} cambios"
       },
       "notifyCouldNotFinishOnHostDescription": "Falla una ejecución de automatización o un trabajador. Solo los teléfonos emparejados con {{host}} reciben el aviso.",
       "group": {
@@ -1228,7 +1251,6 @@
     "automaticUpdates": {
       "title": "Actualizaciones automáticas",
       "description": "En las instalaciones de escritorio compatibles, Kairo descarga las actualizaciones elegibles durante sus comprobaciones programadas y se reinicia automáticamente para instalarlas.",
-      "info": "Acerca de las actualizaciones automáticas",
       "saveFailed": "No se pudo guardar la configuración de actualizaciones automáticas."
     },
     "mobile": {
@@ -1308,7 +1330,8 @@
           "custom": "personalizado",
           "indentation": "sangría",
           "long_lines": "líneas largas",
-          "about": "acerca de"
+          "about": "acerca de",
+          "aboutTitle": "Acerca de"
         }
       },
       "cli": {
@@ -1355,7 +1378,7 @@
         "title": "Pestañas"
       },
       "about": {
-        "title": "Acerca de",
+        "title": "Actualizaciones de Orca",
         "version": "Kairo {{version}}",
         "manualUpgrade": "This build does not check for updates. Install newer Kairo versions from the release page.",
         "manualUpgradeStatus": "Updates are installed from the release page; this build does not check for them.",
@@ -1552,6 +1575,76 @@
         "add": "Agregar un servidor para este repositorio",
         "files": "De los archivos de este repositorio",
         "open": "Abrir {{file}}"
+      }
+    },
+    "cloudConsole": {
+      "teamAdmin": {}
+    },
+    "about": {
+      "star": {},
+      "servers": {
+        "readyCount": "{{value0}} listos",
+        "updateAll": "Actualizar todo",
+        "title": "Servidores",
+        "otherCount": "{{value0}} más",
+        "confirmOne": "¿Reiniciar {{name}}?",
+        "confirmMany": "¿Reiniciar {{count}} servidores?",
+        "liveMayDrop": "Las sesiones activas pueden cortarse.",
+        "sessionsMayDrop": "Las sesiones pueden cortarse",
+        "restartCount": "¿Reiniciar {{count}}?",
+        "restartOne": "¿Reiniciar?",
+        "updateOne": "Actualizar {{name}}",
+        "retryOne": "Reintentar {{name}}",
+        "updatingCount": "{{value0}} actualizando",
+        "failedCount": "{{value0}} con error",
+        "failed": "Error",
+        "retryAll": "Reintentar todo",
+        "manualHelp": "Actualización manual de {{name}}",
+        "updateAllNarrow": "Todo",
+        "retryAllNarrow": "Reintentar"
+      },
+      "status": {
+        "browserBlockGuidance": "Finaliza el proceso del navegador (PID {{pids}}) y vuelve a intentarlo. Su servidor sigue en marcha.",
+        "browserBlockGuidanceMany": "Finaliza los procesos del navegador (PID {{pids}}) y vuelve a intentarlo. Sus servidores siguen en marcha.",
+        "blocked": "Bloqueado",
+        "heldNarrow": "{{version}} desde {{date}}",
+        "notes": "Notas",
+        "checking": "Comprobando…",
+        "upToDate": "Actualizado",
+        "heldUntil": "{{version}} en espera hasta {{date}}",
+        "available": "{{version}} disponible",
+        "latestForMac": "Última para este Mac",
+        "ready": "{{version}} lista",
+        "installing": "Instalando {{version}}…",
+        "installOnQuit": "Sal para instalar",
+        "installBlocked": "Instalación bloqueada",
+        "updateFailed": "Error al actualizar",
+        "checkFailed": "Error al comprobar",
+        "failed": "Error",
+        "hideDetails": "Ocultar detalles",
+        "showDetails": "Ver detalles",
+        "hide": "Ocultar",
+        "details": "Detalles",
+        "copyDetails": "Copiar detalles",
+        "copied": "Copiado",
+        "copyFailed": "No se pudieron copiar los detalles.",
+        "downloadingPercent": "Descargando {{percent}}"
+      },
+      "action": {
+        "checkHeldNow": "Buscar {{version}} ahora. Tu ajuste de retraso no cambia.",
+        "check": "Buscar",
+        "update": "Actualizar",
+        "retry": "Reintentar",
+        "skipDelay": "Omitir retraso",
+        "restart": "Reiniciar",
+        "checkForUpdates": "Buscar actualizaciones"
+      },
+      "channel": {
+        "unknownVersion": "Orca {{version}} no es una versión publicada, así que aquí no se puede cambiar su canal.",
+        "running": "En ejecución",
+        "title": "Canal",
+        "switch": "Cambiar",
+        "unvetted": "Las versiones sin verificar pueden fallar; puedes volver a una versión anterior."
       }
     }
   },
@@ -2678,7 +2771,13 @@
           "workspacesFetchFailed": "No se pudieron obtener los espacios de trabajo ({{status}})",
           "wslClaudeConfigUnavailable": "La configuración de Claude en WSL no está disponible para {{distro}}",
           "wslCodexHomeUnavailable": "El directorio home de Codex en WSL no está disponible para {{distro}}",
-          "wslKimiHomeUnavailable": "El directorio home de Kimi en WSL no está disponible para {{distro}}"
+          "wslKimiHomeUnavailable": "El directorio home de Kimi en WSL no está disponible para {{distro}}",
+          "grokBuild2UsageUnsupported": "El uso de Grok aún no está disponible para los inicios de sesión de Grok Build 2.0"
+        }
+      },
+      "feedback": {
+        "image": {
+          "attachments": {}
         }
       }
     },
@@ -3933,7 +4032,6 @@
         "f58b5c57a6": "Nuevo:",
         "ec8fe71cfc": "Actualizar",
         "44324ef542": "Notas de la versión",
-        "fdd4a364fa": "Las sesiones no se interrumpirán.",
         "05ad78a6d1": "Kairo v{{value0}} está lista.",
         "318d3b4bc7": "Descartar actualización",
         "9abc59f814": "Actualización disponible",
@@ -4989,7 +5087,9 @@
           "TabGroupPanel": {
             "814fb04c43": "Cargando editor...",
             "9acaf92093": "Acciones del panel",
-            "closePaneColumn": "Cerrar panel dividido"
+            "closePaneColumn": "Cerrar panel dividido",
+            "addCommand": "Agregar comando…",
+            "addCommandOnHost": "Agregar comando en {{value0}}…"
           },
           "AiVaultSessionDropLayer": {
             "dropOntoTerminalPane": "Suelta sobre un panel de terminal para reanudar esta sesión.",
@@ -5112,15 +5212,12 @@
             "searchProvider": "Buscar con {{value0}}"
           },
           "TabBarQuickCommandsButton": {
-            "a2c7a33831": "Comando",
             "20bbd75896": "Sin comandos",
             "b82e237a4b": "Más comandos rápidos",
             "85482c57bc": "Ejecutar comando rápido",
             "b775303755": "Ejecutar comando rápido: {{value0}}",
             "196593b6a9": "Quitar {{value0}}",
             "15529ede69": "Editar {{value0}}",
-            "1d411fb6a5": "Guarda un comando rápido para este repositorio",
-            "8f1e971966": "Agregar comando rápido",
             "3220e2da27": "Este comando rápido se eliminará de tu lista guardada.",
             "37e1bb90ce": "Ejecutar: {{value0}}",
             "77ac113df0": "Iniciar {{value0}}: {{value1}}",
@@ -5193,10 +5290,7 @@
           "TerminalTabLeadingIcon": {
             "7ab2964bea": "Finalización de agente sin leer"
           },
-          "TabBarQuickCommandAddActions": {
-            "45a2f36d51": "Dominio",
-            "b856c833ae": "Comando en {{value0}}"
-          },
+          "TabBarQuickCommandAddActions": {},
           "TabBarQuickCommandHostLoadStatus": {
             "82e294f3ca": "Anfitrión no disponible",
             "7c129b08ff": "Cargando host…"
@@ -5394,7 +5488,8 @@
             "staleCodexSessions_other": "{{count}} sesiones de Codex siguen en la cuenta anterior.",
             "staleCodexSessions_many": "{{count}} sesiones de Codex siguen en la cuenta anterior.",
             "windowWeeks": "{{value0}} sem",
-            "museUsageMenu": "Uso de Muse"
+            "museUsageMenu": "Uso de Muse",
+            "antigravityUsageMenu": "Uso de Antigravity"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Conectar una cuenta",
@@ -5838,9 +5933,8 @@
             "showUsed": "Mostrar uso consumido"
           },
           "AntigravityUsageNoticeRow": {
-            "notShownCompact": "No se muestra",
-            "notShown": "No se muestra, según las indicaciones de Google",
-            "why": "Para seguir las indicaciones de Google, Kairo no lee la cuota en vivo de Antigravity. Seguirás viendo un aviso cuando se agote."
+            "aboutAria": "Acerca del uso de Antigravity",
+            "whyOptIn": "La comprobación del uso está desactivada de forma predeterminada. Antigravity sigue funcionando con normalidad en Orca con esto desactivado."
           }
         }
       },
@@ -6123,6 +6217,13 @@
           "remoteCaption": "Estadísticas y uso registrados en {{value0}}. Activar y Actualizar actúan sobre {{value0}}.",
           "tooOldTitle": "{{value0}} aún no puede informar del uso",
           "tooOldBody": "Ejecuta una versión anterior de Kairo. Actualiza Kairo en {{value0}} para ver aquí su uso de tokens."
+        },
+        "ShareUsageButton": {},
+        "ShareUsageCard": {},
+        "share": {
+          "card": {
+            "utils": {}
+          }
         }
       },
       "sparse": {
@@ -6673,14 +6774,17 @@
             "ref": {
               "suggestion": {
                 "toast": {
-                  "670864ab52": "Manteniendo {{value0}} local actualizado",
                   "84c62e4d7f": "No se pudo activar {{value0}}",
                   "442552c656": "Abre Ajustes e inténtalo de nuevo.",
-                  "34a03a6565": "Mantener {{value0}} actualizado",
-                  "4a18052018": "{{value0}} local está detrás de {{value1}}",
-                  "staleLocalBranch_one": "Tu nuevo worktree está actualizado, pero la rama local {{branch}} está {{count}} commit por detrás, por lo que las diferencias generadas por IA pueden compararse con un historial desactualizado. Deja que Kairo la mantenga actualizada automáticamente. Puedes cambiarlo cuando quieras en <settings>Ajustes › {{setting}}</settings>",
-                  "staleLocalBranch_other": "Tu nuevo worktree está actualizado, pero la rama local {{branch}} está {{count}} commits por detrás, por lo que las diferencias generadas por IA pueden compararse con un historial desactualizado. Deja que Kairo la mantenga actualizada automáticamente. Puedes cambiarlo cuando quieras en <settings>Ajustes › {{setting}}</settings>",
-                  "staleLocalBranch_many": "Tu nuevo worktree está actualizado, pero la rama local {{branch}} está {{count}} commits por detrás, por lo que las diferencias generadas por IA pueden compararse con un historial desactualizado. Deja que Kairo la mantenga actualizada automáticamente. Puedes cambiarlo cuando quieras en <settings>Ajustes › {{setting}}</settings>"
+                  "dismiss": "Descartar",
+                  "confirmedTitle": "Sincronización automática activada",
+                  "confirmedBody": "Orca actualiza {{branch}} cuando creas un workspace. <settings>Ajustes</settings>",
+                  "promptTitle": "¿Mantener {{branch}} actualizado?",
+                  "promptBody_one": "{{branch}} local está <count>{{count}} commit por detrás</count>. Orca puede sincronizarlo para que las diferencias de IA sigan siendo precisas.",
+                  "promptBody_other": "{{branch}} local está <count>{{count}} commits por detrás</count>. Orca puede sincronizarlo para que las diferencias de IA sigan siendo precisas.",
+                  "promptBody_many": "{{branch}} local está <count>{{count}} commits por detrás</count>. Orca puede sincronizarlo para que las diferencias de IA sigan siendo precisas.",
+                  "notNow": "Ahora no",
+                  "keepUpToDate": "Mantener actualizado"
                 }
               }
             }
@@ -8007,11 +8111,6 @@
         "RepoScanUnavailableIndicator": {
           "title": "Error en el análisis del árbol de trabajo para {{value0}}",
           "retry": "Reintentar escaneo",
-          "retained": "Los árboles de trabajo existentes se conservan hasta que el análisis se realice correctamente. Haga clic en el icono de advertencia para volver a intentarlo.",
-          "xcodeLicense": "Las herramientas de desarrollo de Apple requieren la aceptación de la licencia antes de que Git pueda ejecutarse.",
-          "developerTools": "Las herramientas de desarrollo de línea de comandos de Apple faltan o no están disponibles.",
-          "architectureMismatch": "No se pudo ejecutar un ejecutable relacionado con Git porque su arquitectura de CPU es incompatible con este host de ejecución. Instale Git y herramientas relacionadas para la arquitectura del host.",
-          "copyDiagnostics": "Copiar diagnóstico",
           "wslStoppedTitle": "La distribución WSL {{value0}} está detenida",
           "wslUnverifiableTitle": "No se pudo confirmar que la distribución WSL {{value0}} esté en ejecución",
           "wslRetained": "Se muestran los worktrees que Kairo ya conocía. Se actualizan cuando Kairo detecta la distribución en ejecución.",
@@ -8210,7 +8309,9 @@
           "environment": "No se pudo iniciar el agente que pone nombres",
           "emptyName": "El agente no devolvió ningún nombre utilizable",
           "unknown": "El agente que pone nombres tuvo un error"
-        }
+        },
+        "SidebarFeedbackDialog": {},
+        "SidebarFeedbackImageAttachments": {}
       },
       "shared": {
         "useDaemonActions": {
@@ -8478,8 +8579,6 @@
           "0d9e293a02": "Refrescar",
           "c9b33eb5c0": "Actualizando…",
           "13647f9f80": "Vuelve a leer PATH de tu shell y vuelve a detectar los Agents instalados",
-          "24e032fa34": "Predeterminado",
-          "5f986a9b92": "Establecer como predeterminado",
           "cfb3f35775": "Argumentos",
           "6f99bf5dd0": "Sin argumentos predeterminados",
           "8fbe1f37c1": "Entorno",
@@ -9684,9 +9783,6 @@
           "repair": "Re-pair…",
           "serverAccessRevoked": "Access revoked",
           "pairedTwice": "Mismo servidor que {{value0}}, emparejado dos veces. Quita uno para poder editar sus proyectos.",
-          "removeDefaultServerDescription": "Este servidor es el host predeterminado para proyectos nuevos. Elige otro en «Los proyectos nuevos se abren en» antes de quitarlo. Las sesiones existentes no se modifican.",
-          "connectedNewProjectsHint": "Conectado a {{value0}}. Para crear proyectos nuevos allí de forma predeterminada, elígelo en «Los proyectos nuevos se abren en».",
-          "removeDefaultServerBlocked": "Este servidor es el host predeterminado para proyectos nuevos. Elige otro en «Los proyectos nuevos se abren en» antes de quitarlo.",
           "serverReplaced": "{{value0}} no es el servidor Kairo al que estaba vinculado este equipo: Kairo se conecta al host con otro usuario SSH o su servidor se ha reinstalado. Abre aquí el menú ⋯ y elige Olvidar…; después conecta el host SSH para vincularlo con su servidor actual.",
           "6f303a89a3": "Cambiar servidor",
           "4ae8a4a381": "Quitar servidor"
@@ -10712,7 +10808,11 @@
             "c29089716e": "Uso de Kimi",
             "96e32c1118": "Uso de MiniMax",
             "e8d2710689": "Uso de Muse",
-            "aff6e6afdf": "Fuente IDE"
+            "aff6e6afdf": "Fuente IDE",
+            "ba1f9d39a6": "Uso de Antigravity",
+            "antigravityUsageDescription": "Mostrar el uso de Antigravity en la barra de estado (desactivado de forma predeterminada, opcional).",
+            "antigravityKeyword": "antigravity",
+            "51b0ccd6a2": "google"
           }
         },
         "auto": {
@@ -12418,9 +12518,7 @@
         "providerAccountScope": {
           "remoteServer": "Servidor remoto: {{value0}}",
           "remoteServerRateLimit": "El presupuesto de API de {{value0}} se obtiene de la CLI en este servidor remoto. Elige otro host en el menú Host de la parte superior de Ajustes para ver su presupuesto.",
-          "localRateLimit": "El presupuesto de API de {{value0}} se obtiene de la CLI en este cliente de escritorio. Elige un servidor en el menú Host de la parte superior de Ajustes para ver su presupuesto.",
-          "remoteServerCredentialsNewProjects": "Las credenciales y comprobaciones de cuenta de este proveedor pertenecen a este servidor remoto. Para usar otro host, cambia Ajustes > Servidores remotos de Kairo > Los proyectos nuevos se abren en.",
-          "localCredentialsNewProjects": "Las credenciales y comprobaciones de cuenta de este proveedor pertenecen a este cliente de escritorio. Para usar un servidor, cambia Ajustes > Servidores remotos de Kairo > Los proyectos nuevos se abren en."
+          "localRateLimit": "El presupuesto de API de {{value0}} se obtiene de la CLI en este cliente de escritorio. Elige un servidor en el menú Host de la parte superior de Ajustes para ver su presupuesto."
         },
         "settingOwnership": {
           "clientDefault": "Predeterminado del cliente",
@@ -12803,15 +12901,12 @@
         },
         "GeneralRemoteServerUpdates": {
           "serverCount": "{{value0}} servidores emparejados",
-          "availableCount": "{{value0}} listo para actualizar",
           "currentCount": "{{value0}} actualizado",
           "manualCount": "{{value0}} requieren actualización manual",
           "offlineCount": "{{value0}} sin conexión",
           "description": "Verifique y actualice los servidores Kairo emparejados desde este cliente.",
-          "updating": "Actualizando servidores…",
           "serverCountOne": "1 servidor emparejado",
           "fdd271abf0": "Servidores Kairo remotos",
-          "e4e5937469": "Buscar actualizaciones",
           "newerCount": "{{value0}} con una versión más reciente que esta aplicación"
         },
         "RemoteServerUpdateDialog": {
@@ -12830,7 +12925,8 @@
           "liveTabs": "{{value0}} pestañas activas",
           "livePaneOne": "1 panel activo",
           "livePanes": "{{value0}} paneles activos",
-          "dca6780b3a": "Actualizar servidores remotos Kairo"
+          "dca6780b3a": "Actualizar servidores remotos Kairo",
+          "refreshFailed": "No se pudieron comprobar los servidores vinculados."
         },
         "RemoteServerUpdateStatus": {
           "checking": "Checking…",
@@ -12849,8 +12945,7 @@
           "headlessServeHelp": "Las actualizaciones remotas están desactivadas: este servidor ejecuta kairo serve sin un supervisor de actualizaciones, así que no puede reiniciarse en una versión nueva. Actualiza Kairo en el servidor y luego reinicia su servicio.",
           "systemPackageHelp": "Las actualizaciones remotas están desactivadas: Kairo se instaló en este servidor con un paquete del sistema u otro instalador que debe actualizarlo. Actualízalo de la misma forma en que se instaló, por ejemplo con apt o dnf para un .deb o .rpm.",
           "devBuildHelp": "Las actualizaciones remotas están desactivadas: este servidor ejecuta una compilación de desarrollo. Actualízala desde su copia del código fuente.",
-          "legacyHelp": "Las actualizaciones remotas no están disponibles para este servidor. Actualiza Kairo en el servidor.",
-          "managedOverSshHelp": "Este escritorio actualiza este servidor por SSH. Usa Actualizar en su fila de Servidores remotos de Kairo."
+          "legacyHelp": "Las actualizaciones remotas no están disponibles para este servidor. Actualiza Kairo en el servidor."
         },
         "BrowserLinkRoutingSetting": {
           "description": "Abre los enlaces http(s) de cualquier parte de Kairo en su navegador integrado. Las páginas de inicio de sesión y {{shortcut}} siempre usan el navegador del sistema.",
@@ -13526,32 +13621,18 @@
         },
         "ReleaseChannelSection": {
           "switchFailed": "No se pudo cambiar a esa versión.",
-          "title": "Canal de actualización",
-          "description": "Cambia de canal de actualización o a cualquier versión publicada, incluidas las anteriores. Puedes volver a una versión anterior; las versiones sin verificar pueden no funcionar correctamente.",
-          "devOnly": "Solo para desarrollo",
-          "adhocWarning": "Las versiones para Windows no están firmadas. Quien las publique puede dejar de mantenerlas. Ten a mano una versión estable.",
           "loadingBuilds": "Cargando versiones…",
           "noBuilds": "No se encontraron versiones",
           "refresh": "Actualizar lista de versiones",
-          "cacheHint": "La lista de versiones se guarda en caché durante 5 minutos. Actualiza para buscar nuevas versiones.",
-          "switchTo": "Cambiar a esta versión",
-          "alreadyRunning": "Esta es la versión que estás usando.",
           "willSwitch": "{{value0}} → {{value1}}",
           "webUnavailable": "Solo puedes cambiar de versión en la aplicación de escritorio.",
-          "devChannelUnsupportedAria": "{{value0}} (solo {{value1}})",
-          "devChannelUnsupported": "Las versiones del canal «{{value0}}» solo están disponibles para {{value1}}. En Linux solo se ofrecen {{stable}} y {{rc}}.",
           "downloadInstaller": "Descargar instalador",
           "manualInstallHint": "Las versiones del canal «{{value0}}» no están firmadas en Windows, por lo que el actualizador de la aplicación no puede instalarlas sobre una versión firmada. Ejecuta una vez el instalador descargado; Windows mostrará una advertencia de editor desconocido. Después podrás cambiar de versión desde aquí, incluso para volver al canal «{{stable}}».",
           "stableLabel": "Estable",
-          "stableDescription": "Versiones estables para uso general.",
           "rcLabel": "RC",
-          "rcDescription": "Versiones candidatas que se publican antes de una versión estable.",
           "hourlyLabel": "Cada hora",
-          "hourlyDescription": "Se compila cada hora desde main.",
           "adhocLabel": "Puntual",
-          "adhocDescription": "Versiones puntuales de una rama para probar cambios antes de integrarlos.",
-          "devChannelPlatforms": "macOS y Windows",
-          "scheduledWarning": "Estas versiones se publican sin pruebas previas. Las de Windows no están firmadas. Ten a mano una versión estable."
+          "devChannelPlatforms": "macOS y Windows"
         },
         "TerminalRenderingSection": {
           "fffab5890b": "Muestre imágenes directamente en el terminal utilizando los protocolos gráficos SIXEL, iTerm2 (IIP) y Kitty.",
@@ -13666,7 +13747,6 @@
             "stopIncomplete": "No se hizo: Kairo no pudo confirmar que el servidor actual se cerró, así que no inició la actualización. Revisa orcad.log en la carpeta de instalación del servidor, dentro de ~/.kairo-remote en el host, antes de volver a intentarlo.",
             "rollbackStopIncomplete": "No se hizo: Kairo no pudo confirmar que el servidor actual se cerró, así que no hizo la reversión. Revisa orcad.log en la carpeta de instalación del servidor, dentro de ~/.kairo-remote en el host, antes de volver a intentarlo.",
             "failed": "Kairo no pudo completar esto en el servidor. Inténtalo de nuevo.",
-            "defaultServer": "No se hizo: este servidor es el host predeterminado para proyectos nuevos. Elige otro en «Los proyectos nuevos se abren en» antes de detenerlo.",
             "wslMoveRunning": "No se hizo: un proyecto se está moviendo a este servidor. Kairo lo actualizará cuando termine el traslado.",
             "recoveryRequired": "No se hizo: una actualización o detención interrumpida bloquea este host. Usa «Recuperar» o «Cancelar detención» si Kairo lo ofrece y vuelve a intentarlo.",
             "snapshotSpace": "No se hizo: este host no tiene espacio para la copia que Kairo hace antes de actualizar. Libera espacio en el host y vuelve a intentarlo.",
@@ -13859,7 +13939,10 @@
           "terminalsUnknown": "Kairo no pudo confirmar si hay terminales en ejecución en este host, así que no reinició el servidor de Kairo.",
           "terminalsRunning": "{{count}} terminales siguen en ejecución en este host. Ciérralos y luego reinicia el servidor de Kairo.",
           "cancel": "Cancelar",
-          "confirm": "Reiniciar"
+          "confirm": "Reiniciar",
+          "terminalsRunning_one": "{{count}} terminal sigue en ejecución en este host. Ciérralo y luego reinicia el servidor de Orca.",
+          "terminalsRunning_many": "{{count}} terminales siguen en ejecución en este host. Ciérralos y luego reinicia el servidor de Orca.",
+          "terminalsRunning_other": "{{count}} terminales siguen en ejecución en este host. Ciérralos y luego reinicia el servidor de Orca."
         },
         "SshPaneToolbar": {
           "filter": "Filtrar hosts",
@@ -13878,7 +13961,10 @@
           "restoreRemovedLoading": "Restaurar hosts eliminados",
           "restoreRemovedNone": "No hay hosts eliminados que restaurar",
           "hiddenDeselectedSingular": "{{count}} host oculto deseleccionado",
-          "hiddenDeselectedPlural": "{{count}} hosts ocultos deseleccionados"
+          "hiddenDeselectedPlural": "{{count}} hosts ocultos deseleccionados",
+          "hostCount_one": "{{count}} host",
+          "hostCount_many": "{{count}} hosts",
+          "hostCount_other": "{{count}} hosts"
         },
         "SshRestoreRemovedHosts": {
           "title": "¿Restaurar los hosts eliminados?",
@@ -13940,20 +14026,15 @@
           "sshTunnelChip": "Túnel SSH",
           "sshDialogTitle": "Conectar {{name}} mediante SSH",
           "sshDialogDescription": "Úsalo cuando no se pueda acceder al servidor directamente. Kairo abre un túnel a través de un host SSH.",
-          "defaultHostLabel": "Los proyectos nuevos se abren en",
           "thisComputer": "Este equipo",
-          "defaultHostHelp": "Los proyectos existentes se quedan donde están.",
-          "defaultHostWebHelp": "Este navegador abre los proyectos nuevos en el servidor elegido.",
           "updateAll": "Actualizar todo",
           "updatesCount_other": "{{count}} actualizaciones disponibles",
           "updatesCount_many": "{{count}} actualizaciones disponibles",
-          "shareRowHint": "Permite que otro Kairo se conecte aquí.",
           "manageShare": "Gestionar",
           "share": "Compartir",
           "serversCaption": "Servidores",
           "updatesCount_one": "{{count}} actualizaciones disponibles",
           "addServer": "Añadir servidor",
-          "moreWaysToAdd": "Más formas de añadir un servidor",
           "pasteAccessLink": "Pegar enlace de acceso",
           "checkForUpdates": "Buscar actualizaciones",
           "movePaused": "Traslado en pausa",
@@ -13966,9 +14047,7 @@
           "loopbackTip": "Una dirección 127.0.0.1 solo funciona a través de un túnel SSH.",
           "lastSeen": "Visto por última vez {{when}}",
           "retry": "Reintentar",
-          "pasteAccessLinkHelp": "Empareja con Kairo ya en ejecución en otra máquina.",
           "cloudVm": "Cloud VM",
-          "cloudVmHelp": "Se crean por espacio de trabajo a partir de una receta de entorno.",
           "addDescriptionShort": "Pega el enlace de acceso de «Compartir este equipo» en la otra máquina.",
           "installHostPlaceholder": "Elige un host SSH sin Kairo",
           "oneActiveLink": "1 enlace activo",
@@ -13978,11 +14057,9 @@
           "editName": "Editar",
           "close": "Cerrar",
           "neverConnected": "Nunca conectado",
-          "noSavedServers": "No hay servidores guardados",
           "hideError": "Ocultar error",
           "showError": "Mostrar error",
           "installNamePlaceholder": "Igual que el host SSH",
-          "defaultHostEmptyLine": "Los proyectos nuevos se abren en este equipo hasta que añadas un servidor.",
           "setUpDone": "Kairo está configurado en {{name}}.",
           "settingUpInBackground": "Configurando Kairo en {{name}} en segundo plano. Aparecerá en la lista cuando esté listo.",
           "setUpOnSshHost": "Configurar Kairo en un host SSH",
@@ -14472,7 +14549,7 @@
             "reset": "tiempo hasta el restablecimiento, p. ej. 3h 15m",
             "resetAt": "hora del restablecimiento, p. ej. 20:50",
             "optional": "se omite cuando un marcador interior está vacío",
-            "namedUsagePools": "grupos de uso con nombre, p. ej., los grupos del plan de Cursor"
+            "namedUsagePools": "grupos de uso con nombre, p. ej., pools de planes de Antigravity y Cursor"
           }
         },
         "RepositoryRemoveProjectSection": {
@@ -14507,7 +14584,9 @@
           "shownPluginCount_other": "{{count}} complementos coincidentes mostrados, incluido este",
           "shownPluginCount_many": "{{count}} complementos coincidentes mostrados, incluido este",
           "samePublisher": "Más elementos incluidos como {{value0}}"
-        }
+        },
+        "GeneralSupportSection": {},
+        "orcaAccount": {}
       },
       "right": {
         "sidebar": {
@@ -15706,8 +15785,8 @@
               },
               "content": {
                 "status": {
-                  "3f425c239c": "No hay cambios en esta sucursal.",
-                  "640f6fdb36": "Este espacio de trabajo está limpio y esta rama no tiene cambios antes de {{value0}}",
+                  "3f425c239c": "Sin cambios",
+                  "640f6fdb36": "Nada por delante de {{value0}}",
                   "8deb86bbec": "base",
                   "978eba351e": "El texto de búsqueda es demasiado grande",
                   "0bce43409f": "Utilice un filtro de archivos más corto.",
@@ -17194,7 +17273,9 @@
                 "e7a0d1897e": "Inicio",
                 "6bd8dff42a": "Girar",
                 "81b3571a07": "Conectar",
-                "868c0f2938": "Procesando…"
+                "868c0f2938": "Procesando…",
+                "statusConnected": "Conectado",
+                "statusNotConnected": "No conectado"
               }
             },
             "screen": {
@@ -17392,7 +17473,6 @@
           "resolveConflictGuidance": "Resuelve el conflicto en Git o restaura uno de los lados antes de volver a abrirlo."
         },
         "EditorPanelHeader": {
-          "fb8331694e": "Abrir vista previa al lado",
           "4157f3cbf3": "Abrir vista previa de Markdown",
           "269ce4842b": "Copiar ruta relativa",
           "7c08a1f990": "Copiar ruta",
@@ -20361,7 +20441,21 @@
         "folderGoneShort": "Su carpeta ya no existe.",
         "startFailedShort": "El agente no se inició.",
         "commandNotRunnableShort": "Su comando en Ajustes no inició el agente."
-      }
+      },
+      "StarNagCard": {},
+      "star": {
+        "nag": {
+          "StarNagToastHost": {}
+        }
+      },
+      "orca": {
+        "profiles": {
+          "signout": {
+            "confirm": {}
+          }
+        }
+      },
+      "UnexpectedSignoutCard": {}
     },
     "i18n": {
       "hostedReview": {
@@ -21389,13 +21483,7 @@
         "stateUnverifiableCount": "{{value0}} con estado no disponible",
         "stateWaitingCount": "{{value0}} esperando",
         "stateWorkingCount": "{{value0}} trabajando",
-        "openAgent": "Abrir {{value0}}",
-        "needsAttention_one": "{{count}} requiere atención",
-        "needsAttention_other": "{{count}} requieren atención",
-        "needsAttention_many": "{{count}} requieren atención",
-        "workerBadge": "Trabajador",
-        "subagentBadge": "Subagente",
-        "nameInMessage": "Añadir {{name}} al mensaje"
+        "openAgent": "Abrir {{value0}}"
       },
       "taskList": {
         "title": "Tareas",
@@ -22360,24 +22448,15 @@
         "clearFailedWorkers": "Borrar trabajadores con error",
         "mixedCount": "{{workers}} · {{commands}}",
         "mixedCountSpoken": "{{workers}}, {{commands}}",
-        "elsewhereChip_one": "{{count}} en otro chat",
-        "elsewhereChip_other": "{{count}} en otros chats",
-        "elsewhereChip_many": "{{count}} en otros chats",
         "elsewhereSpoken_one": "{{count}} trabajador en ejecución en otros chats",
         "elsewhereSpoken_other": "{{count}} trabajadores en ejecución en otros chats",
         "elsewhereSpoken_many": "{{count}} trabajadores en ejecución en otros chats",
-        "elsewhereMoreSpoken_one": "{{count}} más en ejecución en otros chats",
-        "elsewhereMoreSpoken_other": "{{count}} más en ejecución en otros chats",
-        "elsewhereMoreSpoken_many": "{{count}} más en ejecución en otros chats",
-        "elsewhereRow_one": "{{chat}}, {{count}} en ejecución, abre el chat",
-        "elsewhereRowStatic_one": "{{chat}}, {{count}} en ejecución",
-        "elsewhereRow_other": "{{chat}}, {{count}} en ejecución, abre el chat",
-        "elsewhereRow_many": "{{chat}}, {{count}} en ejecución, abre el chat",
-        "elsewhereRowStatic_other": "{{chat}}, {{count}} en ejecución",
-        "elsewhereRowStatic_many": "{{chat}}, {{count}} en ejecución",
-        "moreChats_one": "+{{count}} chat más",
-        "moreChats_other": "+{{count}} chats más",
-        "moreChats_many": "+{{count}} chats más",
+        "elsewhereRow_one": "{{chat}}, {{count}} trabajador en ejecución, abre el chat",
+        "elsewhereRowStatic_one": "{{chat}}, {{count}} trabajador en ejecución",
+        "elsewhereRow_other": "{{chat}}, {{count}} trabajadores en ejecución, abre el chat",
+        "elsewhereRow_many": "{{chat}}, {{count}} trabajadores en ejecución, abre el chat",
+        "elsewhereRowStatic_other": "{{chat}}, {{count}} trabajadores en ejecución",
+        "elsewhereRowStatic_many": "{{chat}}, {{count}} trabajadores en ejecución",
         "otherChats": "Otros chats",
         "untitledChat": "Chat sin título"
       },
@@ -23571,6 +23650,9 @@
         "serverDescription": "Temas de terminal usados por {{host}} para teléfonos y terminales sin interfaz.",
         "serverLoadFailed": "No se pudieron cargar los temas de terminal desde {{host}}.",
         "retry": "Reintentar"
+      },
+      "orcaAccount": {
+        "server": {}
       }
     },
     "onboarding": {
@@ -23671,11 +23753,14 @@
           "description": "Los agentes responden en un chat, con mensajes y diffs renderizados.",
           "recommended": "Recomendado",
           "terminalFallback": "Los agentes sin soporte de chat se abren en un terminal.",
-          "noneDetected": "Ninguno de los agentes detectados funciona en la interfaz de chat."
+          "noneDetected": "Ninguno de los agentes detectados funciona en la interfaz de chat.",
+          "shortLabel": "Chat",
+          "shortDescription": "Mensajes y diffs con formato"
         },
         "terminal": {
           "label": "Terminal",
-          "description": "La propia CLI de cada agente, tal como se distribuye. Funciona con cualquier agente de CLI."
+          "description": "La propia CLI de cada agente, tal como se distribuye. Funciona con cualquier agente de CLI.",
+          "shortDescription": "La CLI de cada agente"
         },
         "switchNote": "No es una elección permanente. Cámbiala cuando quieras en <em>Ajustes → Interfaz de chat</em>.",
         "preview": {
@@ -23853,43 +23938,10 @@
       "stepCheck": "Comprobar"
     },
     "orchestrationCrew": {
-      "mentionAll": "Mencionar a todos",
-      "mentionAgent": "Mencionar a {{name}}:",
-      "mentionInMessage": "Mencionar en el mensaje",
-      "mentionRejected": "El terminal no aceptó la referencia al agente. Vuelve a intentarlo.",
-      "title": "Orquestación",
-      "sendingUnavailable": "Envío no disponible",
-      "workers_one": "{{count}} trabajador",
-      "workers_other": "{{count}} trabajadores",
-      "workers_many": "{{count}} trabajadores",
-      "managedBy": "Gestionado por",
-      "managing": "Gestionando",
-      "talkingWith": "Hablando con",
-      "collapse": "Contraer el panel de orquestación",
-      "show": "Mostrar orquestación: {{counts}}",
-      "summary": "Orquestación: {{counts}}",
-      "needsYou_one": "{{count}} te necesita",
-      "needsYou_other": "{{count}} te necesitan",
-      "needsYou_many": "{{count}} te necesitan",
-      "waitingPrefix": "Esperándote · ",
-      "noTask": "Ninguna tarea compartida",
-      "open": "Abrir {{name}}",
-      "more": "Más opciones para {{name}}",
-      "openChat": "Abrir su chat",
-      "copiedAddress": "Dirección de {{name}} copiada",
-      "copyAddress": "Copiar dirección",
-      "showDetails": "Mostrar la tarea y la respuesta de {{name}}",
-      "task": "Tarea",
       "openFailed": "{{name}}: {{detail}}",
       "terminalExited": "Este terminal ha terminado.",
       "openOnHost": "Abre este agente en {{host}}.",
-      "cannotLocate": "Este host no puede localizar este agente. Vuelve a intentarlo.",
-      "reply": "Respuesta",
-      "noReply": "Aún no hay respuesta",
-      "taskFailed": "Fallida",
-      "youPreview": "Tú: {{preview}}",
-      "composerUnavailable": "El cuadro de mensaje no puede aceptar una mención ahora",
-      "mentionTip": "Mencionar a {{name}}"
+      "cannotLocate": "Este host no puede localizar este agente. Vuelve a intentarlo."
     },
     "linearWorkspacePicker": {
       "search": "Buscar espacios de trabajo de Linear",
@@ -25073,7 +25125,11 @@
       "expired": "Caducado",
       "expiredUnused": "Caducó el {{date}} · no guardado",
       "expiredOn": "Caducó el {{date}}",
-      "signInAgain": "Volver a iniciar sesión"
+      "signInAgain": "Volver a iniciar sesión",
+      "usageMeter": {
+        "title": "Mostrar uso de Antigravity",
+        "description": "No cuenta con soporte oficial de Antigravity. Actívalo bajo tu propio criterio."
+      }
     },
     "claude": {
       "added": "Cuenta agregada. Selecciónala para usarla en el próximo Claude que inicies.",
@@ -26121,36 +26177,23 @@
       "pid": "PID",
       "idCopied": "ID de sesión de Kairo copiado",
       "copyFailed": "No se pudo copiar el ID de sesión de Kairo",
-      "detailsNamed": "Detalles de {{terminal}}",
       "goToTerminal": "Ir al terminal",
       "copyId": "Copiar ID de sesión de Kairo",
       "refreshBeforeEnd": "Finalizar no está disponible hasta que se actualicen los PTY.",
       "endUnsupported": "Finalizar no está disponible para este terminal. Su host no admite las comprobaciones de seguridad necesarias. Ciérralo desde su pestaña o en su host.",
       "checkingTabs": "Comprobando pestañas…",
-      "lastProcess": "Último proceso visto: {{process}}",
       "ending": "Finalizando…",
       "unassigned": "Sin asignar",
-      "thisComputer": "Este equipo",
-      "localOwnedCount_one": "{{count}} PTY de Kairo en este equipo",
-      "localOwnedCount_other": "{{count}} PTY de Kairo en este equipo",
-      "localOwnedCount_many": "{{count}} PTY de Kairo en este equipo",
-      "withoutTab": "{{count}} sin pestaña",
       "observedTime": "Última observación: {{time}}",
-      "failed": "No verificable: no se pudieron actualizar los terminales locales. Se muestran los terminales observados por última vez.",
       "retry": "Reintentar",
       "loading": "Cargando terminales…",
-      "noLocalOrcaPtys": "No hay PTY de Kairo locales",
       "openNamed": "Abrir {{terminal}}",
       "endNamed": "Finalizar {{terminal}}",
       "endShort": "Finalizar",
       "endHint": "Finaliza este terminal y sus procesos secundarios.",
       "claimed": "Un agente ahora posee este terminal. Actualiza antes de volver a intentarlo.",
       "attached": "Un cliente ahora está conectado a este terminal. Actualiza antes de volver a intentarlo.",
-      "unverifiableEnd": "No verificable: el host no pudo confirmar el resultado. Puede que el terminal siga ejecutándose.",
-      "selectAll": "Seleccionar todos los terminales",
-      "selectAllShort": "Seleccionar todo",
-      "endSelected": "Finalizar seleccionados ({{count}})",
-      "selectNamed": "Seleccionar {{terminal}}"
+      "unverifiableEnd": "No verificable: el host no pudo confirmar el resultado. Puede que el terminal siga ejecutándose."
     },
     "resources": "Recursos",
     "ptys": "PTY",
@@ -27675,7 +27718,13 @@
       "botsOffByTeam": "Tu equipo desactivó los bots, así que Kairo omitió esta ejecución.",
       "botMissing": "El bot con el que se ejecuta esta automatización ya no existe.",
       "botFolderMissing": "La carpeta del bot ya no está disponible.",
-      "botPaused": "{{bot}} está en pausa, así que Kairo omitió esta ejecución."
+      "botPaused": "{{bot}} está en pausa, así que Kairo omitió esta ejecución.",
+      "earlierRunQueued": "Una ejecución programada anterior aún esperaba para iniciarse, así que Orca omitió esta.",
+      "precheckDidNotExit": "La comprobación previa no terminó en {{seconds}} s.",
+      "newWorkspaceDidNotStart": "El nuevo espacio de trabajo y su agente no se iniciaron en {{seconds}} s.",
+      "chatDidNotTakeRun": "El chat del agente no aceptó esta ejecución en {{seconds}} s.",
+      "terminalDidNotStart": "La terminal del agente no se inició en {{seconds}} s.",
+      "runCancelled": "Cancelada antes de que Orca viera que terminaba."
     },
     "extraAgentArgs": {
       "errors": {
@@ -29411,7 +29460,8 @@
         "changeAnswer": "{{question}}: {{answer}}. Cambiar respuesta",
         "heldImagesLimit": "Tus respuestas van en un solo comentario, que admite hasta {{max}} imágenes. Envía primero las respuestas guardadas hasta ahora o quita algunas.",
         "heldSkillsLimit": "Tus respuestas van en un solo comentario, que admite hasta {{max}} habilidades. Envía primero las respuestas guardadas hasta ahora o quita algunas.",
-        "suggested": "Sugerida"
+        "suggested": "Sugerida",
+        "heldTextLimit": "Tus respuestas van en un solo comentario, que admite hasta {{max}} caracteres. Acorta una respuesta e inténtalo de nuevo."
       },
       "readMoreClosedFailed": "No se pudieron leer más elementos cerrados",
       "wait": {
@@ -29506,7 +29556,6 @@
       "search": "Buscar chats y trabajadores",
       "empty": "Aquí aparecen los chats laterales, los hilos de Slack y Linear y las ejecuciones de automatizaciones, cada uno con los trabajadores que inicia.",
       "searchRetry": "Probar de nuevo",
-      "showEightMoreWorkers": "Mostrar 8 trabajadores más",
       "showMoreWorkers_one": "Mostrar {{count}} trabajador más",
       "showMoreWorkers_other": "Mostrar {{count}} trabajadores más",
       "showMoreWorkers_many": "Mostrar {{count}} trabajadores más",
@@ -31428,5 +31477,25 @@
     "itemNeedsYou": "Te necesita",
     "accessContextExpires": "Solicitud de acceso · {{source}} · Caduca en {{left}}",
     "toDo": "Pendiente"
+  },
+  "antigravity": {
+    "usage": {
+      "toast": {
+        "enabledTitle": "Uso de Antigravity activado",
+        "enabledDescription": "Puedes desactivarlo en cualquier momento desde el menú de uso.",
+        "disabledTitle": "Uso de Antigravity desactivado",
+        "disabledDescription": "Antigravity sigue funcionando con normalidad en Orca."
+      },
+      "disclaimer": {
+        "title": "¿Mostrar el uso de Antigravity en este dispositivo?",
+        "body": "Consultar el uso de Antigravity desde aplicaciones externas no cuenta con soporte oficial, por lo que está desactivado de forma predeterminada. Activarlo guarda esta preferencia en este dispositivo y consulta la cuenta de agy iniciada aquí; los hosts remotos mantienen su propia configuración.",
+        "reassure": "Antigravity sigue funcionando con normalidad en Orca con esto desactivado.",
+        "cancel": "Cancelar",
+        "confirm": "Activar"
+      },
+      "submenuNote": "Sin soporte oficial. Activado a tu criterio.",
+      "turnOff": "Desactivar uso",
+      "turnOnAction": "Activar…"
+    }
   }
 }

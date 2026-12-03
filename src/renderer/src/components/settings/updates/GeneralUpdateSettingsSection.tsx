@@ -117,7 +117,7 @@ export function GeneralUpdateSettingsSection({
   return (
     <SettingsGroup
       key="updates"
-      title={t('settings.general.about.title', 'About')}
+      title={t('settings.general.about.title', 'Kairo Updates')}
       onHeaderClick={(event) => {
         if (event.altKey) {
           setChannelSwitcherRevealed((revealed) => !revealed)

@@ -1,4 +1,4 @@
-import type { Page } from '@stablyai/playwright-test'
+import type { ElectronApplication, Page } from '@stablyai/playwright-test'
 import { test } from '../desktop/electron-fixtures/orca-app'
 import { expect } from '@stablyai/playwright-test'
 import { chooseOnboardingAgentSurface } from '../desktop/renderer-probes/onboarding-navigation'
@@ -8,10 +8,25 @@ import {
   waitForSessionReady
 } from '../desktop/renderer-probes/store'
 import { focusActiveTerminalInput, waitForActivePanePtyId } from '../terminal/input/terminal'
-import { waitForActiveTerminalManager } from '../terminal/layout/terminal-pane-operations'
+import {
+  waitForActiveTerminalManager,
+  waitForTerminalOutput
+} from '../terminal/layout/terminal-pane-operations'
 import { getTerminalContent } from '../terminal/layout/terminal-pane-identity'
+import {
+  configureGoldenStubAgent,
+  getGoldenStubAgentLaunchEnv,
+  GOLDEN_STUB_EXIT_MARKER,
+  GOLDEN_STUB_READY_MARKER
+} from './golden-stub-agent'
 
-test.use({ dismissOnboarding: false, seedTestRepo: false })
+test.use({
+  dismissOnboarding: false,
+  seedTestRepo: false,
+  launchEnv: getGoldenStubAgentLaunchEnv(),
+  screenshot: 'off',
+  trace: { mode: 'retain-on-failure', screenshots: false, snapshots: false }
+})
 
 async function completeOnboarding(page: Page): Promise<void> {
   const footer = page.locator('[data-onboarding-modal] footer')
@@ -28,18 +43,97 @@ async function completeOnboarding(page: Page): Promise<void> {
   await expect(page.getByRole('dialog', { name: /Add a project/i })).toHaveCount(0)
 }
 
-test('fresh profile opens a live Home terminal @golden', async ({ electronApp, orcaPage }) => {
-  await waitForSessionReady(orcaPage)
-  await expect(orcaPage.locator('#root')).toBeVisible()
-  await chooseOnboardingAgentSurface(orcaPage)
+async function assertSettingsBoundary(page: Page): Promise<void> {
+  const { before, after, consent } = await page.evaluate(async () => {
+    const before = (await window.api.settings.get()).telemetry!
+    const after = await window.api.settings.set({
+      telemetry: {
+        ...before,
+        installId: 'renderer',
+        optedIn: false,
+        onboardingAgentSurfaceCohort: 'control'
+      },
+      theme: 'dark'
+    })
+    await window.api.telemetrySetOptIn(false)
+    return { before, after, consent: (await window.api.settings.get()).telemetry }
+  })
+  expect(after.theme).toBe('dark')
+  expect(after.telemetry).toEqual(before)
+  // Kairo ships with application telemetry unconfigured, so telemetrySetOptIn is a no-op.
+  expect(consent).toMatchObject({
+    installId: before.installId,
+    onboardingAgentSurfaceCohort: 'treatment',
+    optedIn: before.optedIn
+  })
+}
 
-  await completeOnboarding(orcaPage)
+async function assertHydrationGuard(page: Page): Promise<void> {
+  const before = await page.evaluate(() => window.api.onboarding.get())
+  await page.keyboard.press('Escape')
+  const skipDialog = page.getByRole('dialog', { name: 'Skip onboarding?' })
+  const skip = skipDialog.getByRole('button', { name: 'Skip', exact: true })
+  await expect(skip).toBeVisible()
+  // Null settings and the Skip click share one task so the guard is what refuses the click.
+  const settingsAfterSkip = await page.evaluate(() => {
+    const store = window.__store!
+    const button = Array.from(
+      document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')
+    ).find((candidate) => candidate.textContent === 'Skip')
+    store.setState({ settings: null })
+    button?.click()
+    return store.getState().settings
+  })
+  expect(settingsAfterSkip).toBeNull()
+  await expect(skipDialog).toHaveCount(0)
+  await expect(page.getByText('Could not load your settings.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+  expect(await page.evaluate(() => window.__store!.getState().settings)).toBeNull()
+  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
+  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(
+    page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
+  ).toHaveAttribute('aria-pressed', 'true')
+}
+
+async function assertPreferenceWriteFailure(page: Page): Promise<void> {
+  const onboarding = await page.evaluate(() => window.api.onboarding.get())
+  await page.evaluate(() => {
+    const store = window.__store!
+    const { updateSettingsOrThrow } = store.getState()
+    store.setState({
+      updateSettingsOrThrow: async (updates, onAcknowledged) => {
+        if (updates.agentDefaultSurface === 'chat') {
+          store.setState({ updateSettingsOrThrow })
+          throw new Error('Isolated test preference write failure')
+        }
+        await updateSettingsOrThrow(updates, onAcknowledged)
+      }
+    })
+  })
+  await page.getByRole('button', { name: 'Set up later' }).click()
+  await expect(page.getByText('Could not save progress', { exact: true })).toBeVisible()
+  await expect(
+    page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
+  ).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(onboarding)
+}
+
+async function assertLiveHomeTerminal(electronApp: ElectronApplication, orcaPage: Page) {
   const homePath = await electronApp.evaluate(({ app }) => app.getPath('home'))
   await waitForActiveWorktree(orcaPage)
   await ensureTerminalVisible(orcaPage, 30_000)
   await waitForActiveTerminalManager(orcaPage, 30_000)
   const ptyId = await waitForActivePanePtyId(orcaPage, 30_000)
   await expect.poll(() => orcaPage.evaluate((id) => window.api.pty.hasPty(id), ptyId)).toBe(true)
+  await waitForTerminalOutput(orcaPage, GOLDEN_STUB_READY_MARKER, 30_000)
+  await focusActiveTerminalInput(orcaPage)
+  await orcaPage.keyboard.type('exit')
+  await orcaPage.keyboard.press('Enter')
+  await waitForTerminalOutput(orcaPage, GOLDEN_STUB_EXIT_MARKER, 30_000)
 
   const marker = `orca-e2e-fresh-${Date.now()}`
   await focusActiveTerminalInput(orcaPage)
@@ -75,4 +169,64 @@ test('fresh profile opens a live Home terminal @golden', async ({ electronApp, o
       { message: 'fresh Home terminal should report exactly the home directory' }
     )
     .toContain(normalizePath(homePath))
-})
+}
+
+for (const arm of ['control', 'treatment'] as const) {
+  test.describe(arm, () => {
+    test.use({ orcaAppExtraEnv: { ORCA_E2E_ONBOARDING_AGENT_SURFACE_ARM: arm } })
+
+    test('fresh profile opens a live Home terminal @golden', async ({ electronApp, orcaPage }) => {
+      await waitForSessionReady(orcaPage)
+      const modal = orcaPage.locator('[data-onboarding-modal]')
+      const title = modal.getByRole('heading', { name: 'How do you want to work with agents?' })
+      await expect(title).toBeVisible({ timeout: 30_000 })
+      await expect(
+        modal.getByText(
+          arm === 'control' ? 'Pick where new agents open.' : 'Change any time in Settings.',
+          {
+            exact: true
+          }
+        )
+      ).toBeVisible()
+      const telemetry = await orcaPage.evaluate(
+        async () => (await window.api.settings.get()).telemetry
+      )
+      expect(telemetry?.onboardingAgentSurfaceCohort).toBe(arm)
+      const chat = modal.getByRole(arm === 'treatment' ? 'button' : 'radio', { name: /^Chat\b/ })
+      await expect(chat).toHaveAttribute(
+        arm === 'treatment' ? 'aria-pressed' : 'aria-checked',
+        'true'
+      )
+      const surfaceBefore = await orcaPage.evaluate(
+        async () => (await window.api.settings.get()).agentDefaultSurface
+      )
+      if (arm === 'treatment') {
+        await assertHydrationGuard(orcaPage)
+        await chat.focus()
+        await orcaPage.keyboard.press('Tab')
+        await expect(modal.getByRole('button', { name: /^Terminal\b/ })).toBeFocused()
+        await orcaPage.keyboard.press('Tab')
+        await expect(modal.getByRole('button', { name: 'Set up later' })).toBeFocused()
+        await orcaPage.keyboard.press('Tab')
+        await expect(modal.getByRole('button', { name: /^Continue\b/ })).toBeFocused()
+        await assertPreferenceWriteFailure(orcaPage)
+        await chooseOnboardingAgentSurface(orcaPage, 'chat')
+        expect(
+          await orcaPage.evaluate(async () => (await window.api.settings.get()).agentDefaultSurface)
+        ).toBe(surfaceBefore)
+        await modal.getByRole('button', { name: 'Back' }).click()
+      }
+      await chooseOnboardingAgentSurface(orcaPage)
+      expect(
+        await orcaPage.evaluate(async () => (await window.api.settings.get()).agentDefaultSurface)
+      ).toBe(surfaceBefore)
+      await configureGoldenStubAgent(orcaPage)
+      await modal.getByRole('button', { name: /^Codex\b/ }).click()
+      await completeOnboarding(orcaPage)
+      await assertLiveHomeTerminal(electronApp, orcaPage)
+      if (arm === 'treatment') {
+        await assertSettingsBoundary(orcaPage)
+      }
+    })
+  })
+}

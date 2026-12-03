@@ -88,8 +88,8 @@ export function checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
   updater.checkForUpdatesFromMenu(options)
 }
 
-export function applyAutomaticUpdatesSetting(enabled: boolean | undefined): void {
-  if (!APPLICATION_UPDATES_CONFIGURED || enabled !== true) {
+export function applyAutomaticUpdatesSetting(): void {
+  if (!APPLICATION_UPDATES_CONFIGURED) {
     return
   }
   updater.applyAutomaticUpdatesSetting()

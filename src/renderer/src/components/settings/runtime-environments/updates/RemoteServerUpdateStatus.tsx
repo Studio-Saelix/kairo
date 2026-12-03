@@ -96,8 +96,8 @@ export function getRemoteServerManualUpdateHelp(
 ): string {
   if (entry.managedOverSsh) {
     return t(
-      'auto.components.settings.RemoteServerUpdateStatus.managedOverSshHelp',
-      'This desktop updates this server over SSH. Use Update on its row in Remote Kairo Servers.'
+      'auto.components.settings.RemoteServerUpdateStatus.managedOverSshRowMenuHelp',
+      'This desktop updates this server over SSH. In Remote Kairo Servers, choose Update Kairo on this host in its ⋯ menu.'
     )
   }
   // Name why remote updates are off, then what to do instead.

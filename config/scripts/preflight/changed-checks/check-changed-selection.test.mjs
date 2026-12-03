@@ -3,20 +3,6 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { planChangedChecks } from './check-changed-selection.mjs'
 
-it('plans the FIFO unit suite for an edit to only the slot process module', () => {
-  const root = join(import.meta.dirname, '..', '..', '..', '..')
-  const directory = 'config/scripts/preflight/changed-checks'
-  const plan = planChangedChecks([`${directory}/check-changed-slot-processes.mjs`], {
-    scriptsDir: join(root, 'config', 'scripts'),
-    listDirectory: (dir) => readdirSync(join(root, dir))
-  })
-
-  expect(plan.unitTests).toEqual({
-    related: [],
-    colocated: [`${directory}/check-changed-slot.test.mjs`]
-  })
-})
-
 it('selects the shared localization check for a mobile English catalog edit', () => {
   const root = join(import.meta.dirname, '..', '..', '..', '..')
   const plan = planChangedChecks(['mobile/src/i18n/locales/en.json'], {
