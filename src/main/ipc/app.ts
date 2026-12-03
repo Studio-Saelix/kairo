@@ -182,6 +182,15 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
 
   ipcMain.handle('app:getFeatureWallAssetBaseUrl', (): string => getFeatureWallAssetBaseUrl())
 
+  ipcMain.handle('app:getLinuxPackageType', async () => {
+    if (process.platform !== 'linux') {
+      return null
+    }
+    const { getLinuxPackageTypeAsync } =
+      await import('../updater/linux-package/linux-update-package-type')
+    return getLinuxPackageTypeAsync()
+  })
+
   ipcMain.handle('app:getIdentity', (): AppIdentity => {
     const identity = getDevInstanceIdentity(!app.isPackaged)
     return {

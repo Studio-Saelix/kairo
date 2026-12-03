@@ -1,8 +1,8 @@
 import {
-  hasReachedAppVersion,
   isPerfPrereleaseAppVersion,
   isPrereleaseAppVersion
 } from '../../app-lifecycle/identity/app-version'
+import { hasReachedKairoAppVersion } from '../../app-lifecycle/identity/kairo-version'
 import type {
   RemoteServerUpdateInstallResult,
   RemoteServerUpdaterSnapshot
@@ -91,7 +91,7 @@ export async function downloadRemoteServerUpdate(
       if (from.status.state === 'not-available') {
         const status = await transport.getRuntimeStatus(entry.environmentId, 10_000)
         const currentVersion = status.appVersion?.trim() ?? ''
-        if (!hasReachedAppVersion(currentVersion, entry.targetVersion)) {
+        if (!hasReachedKairoAppVersion(currentVersion, entry.targetVersion)) {
           throw new Error('remote_update_requested_version_unavailable')
         }
         next = {

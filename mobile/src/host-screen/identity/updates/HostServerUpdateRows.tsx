@@ -21,7 +21,7 @@ import {
   useDueManagedServerUpdateKeys,
   useManagedServerUpdate
 } from './host-managed-server-update'
-import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
+import { hasReachedKairoAppVersion } from '../../../../../src/shared/app-lifecycle/identity/kairo-version'
 import {
   discardHostOrcaUpdate,
   downloadHostOrcaUpdate,
@@ -47,7 +47,7 @@ function failureReached(update: HostOrcaUpdate): boolean {
   return (
     entry?.phase === 'failed' &&
     entry.targetVersion !== null &&
-    hasReachedAppVersion(snapshot?.appVersion ?? '', entry.targetVersion)
+    hasReachedKairoAppVersion(snapshot?.appVersion ?? '', entry.targetVersion)
   )
 }
 

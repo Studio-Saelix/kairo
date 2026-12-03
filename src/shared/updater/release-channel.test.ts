@@ -5,7 +5,9 @@ import {
   getVersionChannel,
   hasDedicatedReleaseRepo,
   isReleaseChannel,
-  parseDevBuildStamp
+  parseDevBuildStamp,
+  sortReleaseBuildsNewestFirst,
+  type ReleaseBuild
 } from './release-channel'
 
 // The daily channel was retired; installs and settings from that era must degrade to the main release feed.
@@ -28,5 +30,22 @@ describe('retired daily release channel', () => {
   it('still classifies the remaining dev channels', () => {
     expect(getVersionChannel('1.4.178-hourly.202611281200')).toBe('hourly')
     expect(getVersionChannel('v1.4.178-adhoc.20261128120000')).toBe('adhoc')
+  })
+
+  it('sorts a Kairo release above inherited upstream builds in the picker', () => {
+    const build = (tag: string, version: string): ReleaseBuild => ({
+      tag,
+      version,
+      channel: 'stable',
+      name: null,
+      publishedAt: null,
+      releaseUrl: `https://example.test/${tag}`,
+      installerUrl: null
+    })
+    const sorted = sortReleaseBuildsNewestFirst([
+      build('v1.4.286', '1.4.286'),
+      build('v0.1.0', '0.1.0')
+    ])
+    expect(sorted.map((entry) => entry.tag)).toEqual(['v0.1.0', 'v1.4.286'])
   })
 })

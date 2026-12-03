@@ -38,6 +38,9 @@ export type UpdateSource = 'local' | DedicatedRepoChannel
 /** Root-package Linux install formats whose update installs need privilege escalation. */
 export type LinuxRootPackageType = 'deb' | 'rpm'
 
+/** How this Linux build was installed: AppImage, a root package, or an unreadable marker. */
+export type LinuxPackageType = LinuxRootPackageType | 'non-root' | 'unusable'
+
 export type LinuxPackageInstallFailureReason =
   | 'authentication-agent-unavailable'
   | 'authentication-denied'
