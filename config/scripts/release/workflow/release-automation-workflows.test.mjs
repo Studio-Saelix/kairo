@@ -133,6 +133,7 @@ it('keeps release-please configuration on Kairo version zero and a changelog out
   expect(root['include-v-in-tag']).toBe(true)
   expect(root['bump-minor-pre-major']).toBe(true)
   expect(root['draft-pull-request']).toBe(false)
+  expect(config['always-update']).toBe(true)
   expect(root['pull-request-title-pattern']).toBe('chore: release ${version}')
   expect(root['changelog-sections']).toEqual(
     expect.arrayContaining([{ type: 'chore', section: 'Maintenance' }])
@@ -158,8 +159,10 @@ it('builds unsigned dry runs and signs only an authorized first-parent release c
   expect(checkout.with.ref).toContain('needs.resolve-release.outputs.release_sha')
 
   const ancestry = step(file, 'build-linux', 'Require the release commit on first-parent main')
-  expect(ancestry.run).toContain('rev-list --first-parent')
-  expect(ancestry.run).toContain('grep -Fxq')
+  expect(ancestry.run).toContain('assert-release-commit.mjs')
+  expect(ancestry.env.RELEASE_FIRST_PARENT_ONLY).toBe('1')
+  expect(ancestry.run).not.toContain('grep -Fxq')
+  expect(ancestry.run).not.toContain('rev-list --first-parent')
 
   const sign = step(file, 'build-linux', 'Sign update artifacts')
   expect(sign.if).toBe("github.event_name == 'push'")

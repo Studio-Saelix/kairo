@@ -168,14 +168,14 @@ jobs:
       # never merged cannot make the signing key sign it.
       - name: Require the release commit on first-parent main
         env:
+          TAG: ${{ needs.resolve-release.outputs.tag }}
           RELEASE_SHA: ${{ needs.resolve-release.outputs.release_sha }}
+          RELEASE_APP_AUTHOR: sencho-quartermaster[bot]
+          RELEASE_FIRST_PARENT_ONLY: '1'
         run: |
           set -euo pipefail
           git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
-          if ! git rev-list --first-parent refs/remotes/origin/main | grep -Fxq "$RELEASE_SHA"; then
-            echo "::error::release commit $RELEASE_SHA is not on the first-parent main line; refusing to sign"
-            exit 1
-          fi
+          node config/scripts/release/versioning/assert-release-commit.mjs
 
       # A manual dispatch is a dry run. It never receives the signing key.
       - name: Sign update artifacts

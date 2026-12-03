@@ -19,7 +19,12 @@ cannot collide even after a later upstream `1.4.287` or `1.4.0-rc.1` tag.
 1. A conventional pull request merges to protected `main`.
 2. The `Release please` workflow runs on the `main` push. It keeps one release pull request open
    with the next version, the changelog entry and the updated
-   `config/release-please/.release-please-manifest.json`.
+   `config/release-please/.release-please-manifest.json`. `always-update` refreshes its branch even
+   when the rendered notes did not change. The runner checks that the branch base is the same commit
+   its notes came from and records that snapshot in the pull request body. If another merge landed in
+   between, the check fails, no snapshot is recorded, and the next main push regenerates the branch
+   from the newer snapshot. The tag step rejects a merged release pull request whose recorded
+   snapshot is not its merge base.
 3. An owner merges the release pull request. This is the only human release step.
 4. On that merge push, the same workflow reads the manifest at the event commit, finds the
    first-parent commit that introduced that version, and proves it is the merged App release pull
@@ -147,15 +152,22 @@ commit, the release branch containing current `main`, and the merged App release
 the exact branch, head repository, base and author. It creates the annotated tag on that commit and
 checks an existing tag's peeled target against the same commit. It never moves an existing tag, and
 it refuses an existing tag that is not an annotated `Kairo release` tag. Release pull requests must
-be merged with a merge commit; a stale release branch fails the tag step and must be refreshed by
-rerunning `Release please`. The repository ruleset blocks updating or deleting `v*` tags.
+be merged with a merge commit; a stale release branch fails the tag step. The repository ruleset
+blocks updating or deleting `v*` tags.
+
+If a stale release pull request merges anyway, do not move or delete its tag. Revert the version
+change and changelog entry through a normal pull request so the manifest returns to the previous
+version, rerun `Release please`, and merge the refreshed release pull request. That regenerates the
+notes and bump from the current first-parent history instead of stranding the omitted change.
 
 The compatibility selector counts only annotated tags whose message starts with `Kairo release`.
 Inherited and future upstream tags stay out of Kairo's release history even when their version
 numbers are higher.
 
 The initial `v0.1.0` tag is the exception: create it once with the current manual flow before this
-automation is merged. Do not merge the automation pull request before `v0.1.0` exists.
+automation is merged. That tag predates `config/release-please/.release-please-manifest.json`, so the
+history boundary accepts the missing manifest only for `v0.1.0`; the package version, annotation and
+first-parent checks still apply. Do not merge the automation pull request before `v0.1.0` exists.
 
 ## Release Linux workflow
 
@@ -263,8 +275,9 @@ The release automation properties are pinned by tests under `config/scripts/rele
 - `versioning/create-release-tag.test.mjs`: the first-parent version change, stale release branch,
   changelog at the merge commit, exact App pull request identity, existing tag authorization,
   idempotent rerun, and refusal to move an existing tag.
-- `versioning/assert-release-commit.test.mjs`: first-parent membership and the exact merged App
-  release pull request, with the v0.1.0 bootstrap exception.
+- `versioning/assert-release-commit.test.mjs` and `versioning/first-parent-history.mjs`:
+  first-parent membership and the exact merged App release pull request, with the v0.1.0 bootstrap
+  exception. Membership uses bounded rev-list counts instead of capturing the full SHA list.
 - `release-please/kairo-commit-filter.test.mjs` and
   `config/release-please/self-test.mjs`: the first-parent range uses the exact manifest tag, fails
   closed without a usable tag, strips unverified pull request bodies, scopes overrides to verified

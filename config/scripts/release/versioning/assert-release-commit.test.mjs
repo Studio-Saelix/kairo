@@ -2,8 +2,7 @@ import { expect, it } from 'vitest'
 import {
   BOOTSTRAP_TAG,
   assertAuthorizedReleaseCommit,
-  isAuthorizedReleasePullRequest,
-  isFirstParentCommit
+  isAuthorizedReleasePullRequest
 } from './assert-release-commit.mjs'
 
 const sha = 'release-sha'
@@ -23,18 +22,27 @@ function pullRequest(overrides = {}) {
 }
 
 it('requires the release commit on the first-parent main line', () => {
-  expect(isFirstParentCommit(['other', sha], sha)).toBe(true)
-  expect(isFirstParentCommit(['other'], sha)).toBe(false)
   expect(() =>
     assertAuthorizedReleaseCommit({
       sha,
       tag: 'v0.2.0',
-      firstParentShas: ['other'],
+      onFirstParent: false,
       pullRequests: [pullRequest()],
       appAuthor,
       headRepository
     })
   ).toThrow(/not on the first-parent/)
+  expect(
+    assertAuthorizedReleaseCommit({
+      sha,
+      tag: 'v0.2.0',
+      onFirstParent: true,
+      pullRequests: [pullRequest()],
+      appAuthor,
+      headRepository,
+      firstParentOnly: true
+    })
+  ).toEqual({ bootstrap: false, firstParentOnly: true })
 })
 
 it('accepts only the exact merged App release pull request', () => {
@@ -60,7 +68,7 @@ it('rejects an unauthorized commit but allows the v0.1.0 bootstrap', () => {
     assertAuthorizedReleaseCommit({
       sha,
       tag: 'v0.2.0',
-      firstParentShas: [sha],
+      onFirstParent: true,
       pullRequests: [pullRequest({ authorLogin: 'someone' })],
       appAuthor,
       headRepository
@@ -70,7 +78,7 @@ it('rejects an unauthorized commit but allows the v0.1.0 bootstrap', () => {
     assertAuthorizedReleaseCommit({
       sha,
       tag: BOOTSTRAP_TAG,
-      firstParentShas: [sha],
+      onFirstParent: true,
       pullRequests: [],
       appAuthor,
       headRepository

@@ -10,6 +10,8 @@ import {
   KAIRO_RELEASE_TAG_SUBJECT_PREFIX,
   assertReleaseTagMatchesPackage
 } from './assert-release-tag.mjs'
+import { isOnFirstParentLine } from './first-parent-history.mjs'
+import { extractReleaseSnapshot } from './release-snapshot.mjs'
 import { listKairoStableReleaseTags } from './kairo-release-tags.mjs'
 
 const ROOT = join(import.meta.dirname, '../../../..')
@@ -118,10 +120,10 @@ function parentOf(sha, cwd) {
 // The release commit is the first-parent commit that changed package.json and the manifest to this
 // version. A later normal commit has the same version but no version change against its parent.
 export function findReleaseCommit({ version, cwd, manifestPath = DEFAULT_MANIFEST_PATH }) {
-  const firstParent = new Set(git(['rev-list', '--first-parent', 'HEAD'], cwd).split('\n'))
   const tags = listKairoStableReleaseTags(cwd).filter((tag) => {
     try {
-      return firstParent.has(git(['rev-parse', `refs/tags/${tag}^{commit}`], cwd).trim())
+      const sha = git(['rev-parse', `refs/tags/${tag}^{commit}`], cwd).trim()
+      return isOnFirstParentLine(sha, { cwd })
     } catch {
       return false
     }
@@ -131,7 +133,21 @@ export function findReleaseCommit({ version, cwd, manifestPath = DEFAULT_MANIFES
     throw new Error(`manifest version ${version} has no previous annotated Kairo tag`)
   }
   const previousSha = git(['rev-parse', `refs/tags/${previous}^{commit}`], cwd).trim()
-  const commits = git(['rev-list', '--first-parent', '--reverse', `${previousSha}..HEAD`], cwd)
+  // Only commits that touch a version file can introduce the version. Capturing the whole
+  // first-parent history exceeds the default subprocess buffer on current main.
+  const commits = git(
+    [
+      'log',
+      '--first-parent',
+      '--reverse',
+      '--format=%H',
+      `${previousSha}..HEAD`,
+      '--',
+      'package.json',
+      manifestPath
+    ],
+    cwd
+  )
     .split('\n')
     .filter(Boolean)
   const candidates = commits.filter((sha) => {
@@ -258,7 +274,7 @@ export function createKairoReleaseTag({
 }
 
 function listCommitPullRequests({ repo, sha }) {
-  const output = execFileSync('gh', ['api', `repos/${repo}/commits/${sha}/pulls`, '--paginate'], {
+  const output = execFileSync('gh', ['api', `repos/${repo}/commits/${sha}/pulls`, ], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe']
   })
@@ -270,7 +286,8 @@ function listCommitPullRequests({ repo, sha }) {
     baseBranchName: pullRequest.base?.ref,
     headRepositoryFullName: pullRequest.head?.repo?.full_name,
     authorLogin: pullRequest.user?.login,
-    mergedAt: pullRequest.merged_at
+    mergedAt: pullRequest.merged_at,
+    body: pullRequest.body ?? ''
   }))
 }
 
@@ -339,8 +356,7 @@ export function reconcileReleaseTag({
         'v0.1.0 is not tagged; tag the initial Kairo release with the manual flow before enabling automation'
       )
     }
-    const firstParent = git(['rev-list', '--first-parent', 'HEAD'], cwd).split('\n')
-    if (!firstParent.includes(existing.commit)) {
+    if (!isOnFirstParentLine(existing.commit, { cwd })) {
       throw new Error(`bootstrap tag v0.1.0 (${existing.commit}) is not on the first-parent line`)
     }
     return createKairoReleaseTag({
@@ -352,7 +368,7 @@ export function reconcileReleaseTag({
   }
 
   const { commit: releaseCommit } = findReleaseCommit({ version, cwd, manifestPath })
-  const { changelog } = verifyReleaseMerge({
+  const { changelog, firstParent } = verifyReleaseMerge({
     releaseCommit,
     version,
     cwd,
@@ -370,6 +386,13 @@ export function reconcileReleaseTag({
     throw new Error(
       `release commit ${releaseCommit} is not a merged ${releaseBranchFor(targetBranch)} pull request ` +
         `by ${appAuthor} in ${repo}; refusing to tag`
+    )
+  }
+  const snapshot = extractReleaseSnapshot(authorized.body)
+  if (snapshot !== firstParent) {
+    throw new Error(
+      `release pull request notes snapshot ${snapshot ?? 'missing'} does not match merge base ` +
+        `${firstParent}; rerun Release please and merge the refreshed pull request`
     )
   }
   return createKairoReleaseTag({

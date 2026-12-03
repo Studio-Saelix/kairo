@@ -116,7 +116,7 @@ it('fails closed when the manifest tag is missing or is not on the first-parent 
   expect(() => releaseBoundaryForManifest({ manifestPath: MANIFEST, cwd })).toThrow(
     /not on the first-parent line/
   )
-  expect(isOnFirstParentLine(side, cwd)).toBe(false)
+  expect(isOnFirstParentLine(side, { cwd })).toBe(false)
 })
 
 it('fails closed when the manifest version has no annotated tag', () => {
@@ -124,6 +124,51 @@ it('fails closed when the manifest version has no annotated tag', () => {
   expect(() => releaseBoundaryForManifest({ manifestPath: MANIFEST, cwd })).toThrow(
     /no annotated Kairo tag/
   )
+})
+
+it('accepts the bootstrap tag shape where v0.1.0 predates the release manifest', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'kairo-bootstrap-'))
+  directories.push(cwd)
+  git(cwd, 'init', '--quiet')
+  git(cwd, 'branch', '-m', 'main')
+  git(cwd, 'config', 'user.name', 'Kairo Test')
+  git(cwd, 'config', 'user.email', 'test@example.com')
+  write(cwd, 'package.json', `${JSON.stringify({ name: 'kairo', version: '0.1.0' })}\n`)
+  const base = commitAll(cwd, 'chore: bootstrap')
+  git(cwd, 'tag', '-a', 'v0.1.0', '-m', 'Kairo release 0.1.0', base)
+  write(cwd, MANIFEST, `${JSON.stringify({ '.': '0.1.0' })}\n`)
+  commitAll(cwd, 'chore: add the release manifest')
+
+  expect(releaseBoundaryForManifest({ manifestPath: MANIFEST, cwd })).toMatchObject({
+    tag: 'v0.1.0',
+    sha: base,
+    version: '0.1.0'
+  })
+})
+
+it('checks first-parent membership without buffering the whole SHA list', () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'kairo-long-history-'))
+  directories.push(cwd)
+  git(cwd, 'init', '--quiet')
+  const count = 28_000
+  let stream = 'blob\nmark :1\ndata 2\nx\n'
+  for (let index = 1; index <= count; index += 1) {
+    stream += `commit refs/heads/main\nmark :${index + 1}\n`
+    stream += 'author Kairo Test <test@example.com> 1700000000 +0000\n'
+    stream += 'committer Kairo Test <test@example.com> 1700000000 +0000\n'
+    stream += 'data 2\nc\n'
+    if (index > 1) {
+      stream += `from :${index}\n`
+    }
+    stream += 'M 100644 :1 f\n\n'
+  }
+  execFileSync('git', ['fast-import', '--quiet'], {
+    cwd,
+    input: stream,
+    maxBuffer: 64 * 1024 * 1024
+  })
+  const head = git(cwd, 'rev-parse', 'refs/heads/main')
+  expect(isOnFirstParentLine(head, { cwd, head: 'refs/heads/main' })).toBe(true)
 })
 
 it('parses merge and squash pull request numbers', () => {

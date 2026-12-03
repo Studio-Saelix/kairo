@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it } from 'vitest'
+import { releaseSnapshotMarker } from './release-snapshot.mjs'
 import {
   changelogMentionsVersion,
   createKairoReleaseTag,
@@ -91,6 +92,10 @@ function pullRequest(releaseCommit, overrides = {}) {
   }
 }
 
+function snapshotBody(cwd, release) {
+  return releaseSnapshotMarker(git(cwd, 'rev-parse', `${release}^1`))
+}
+
 function reconcile(cwd, release, overrides = {}) {
   return reconcileReleaseTag({
     repo: 'Studio-Saelix/kairo',
@@ -99,7 +104,7 @@ function reconcile(cwd, release, overrides = {}) {
     manifestPath: MANIFEST,
     changelogPath: CHANGELOG,
     cwd,
-    listPullRequests: () => [pullRequest(release)],
+    listPullRequests: () => [pullRequest(release, { body: snapshotBody(cwd, release) })],
     ...overrides
   })
 }
@@ -161,6 +166,18 @@ it('checks the changelog at the release merge, not moving HEAD', () => {
   setVersion(cwd, '0.1.1')
   commitAll(cwd, 'docs: add the changelog after the release')
   expect(() => reconcile(cwd, release)).toThrow(/has no 0\.1\.1 section/)
+})
+
+it('rejects a release pull request whose notes snapshot is not its merge base', () => {
+  const { cwd } = baseRepo()
+  const release = releaseMerge(cwd)
+  expect(() =>
+    reconcile(cwd, release, {
+      listPullRequests: () => [
+        pullRequest(release, { body: releaseSnapshotMarker('0'.repeat(40)) })
+      ]
+    })
+  ).toThrow(/notes snapshot/)
 })
 
 it('leaves a matching existing tag alone and refuses one that points elsewhere', () => {

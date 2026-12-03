@@ -18,7 +18,12 @@ that exactly matches the manifest version to the commit checked out for the even
   override from an association the runner did not trust,
 - marks an open release pull request in memory only when its branch is exactly
   `release-please--branches--main`, its head repository is this repository, and its author is the
-  release App.
+  release App,
+- checks after writing that the release branch was built from the same commit as the notes, and
+  records that snapshot in the pull request body for the tagger.
+
+`always-update` is on, so an existing release pull request branch is refreshed even when its
+rendered notes are unchanged.
 
 Upstream commits and Kairo fixes made on a sync branch are on the second parent and stay out of the
 range. Land a Kairo fix as its own pull request on `main` if it needs a changelog entry. If it must
