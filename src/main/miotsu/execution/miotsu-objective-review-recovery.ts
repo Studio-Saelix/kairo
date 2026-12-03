@@ -47,12 +47,12 @@ export function readObjectiveReviewRecordedOutput(
     const parsed = jsonRecord(task.result)
     if (parsed?.provenance === 'worker_report') {
       const body = typeof parsed.body === 'string' ? parsed.body : ''
-      const subject = typeof parsed.subject === 'string' ? parsed.subject : ''
       const messageId =
         typeof parsed.messageId === 'string' && parsed.messageId.length > 0
           ? parsed.messageId
           : `task:${task.id}`
-      outputs.push({ messageId, text: `${subject}\n${body}` })
+      // The subject is metadata: it must never supply a Verdict, Commit or findings.
+      outputs.push({ messageId, text: body })
     } else {
       outputs.push({ messageId: `task:${task.id}`, text: task.result })
     }
@@ -61,18 +61,19 @@ export function readObjectiveReviewRecordedOutput(
   if (dispatch === undefined) {
     return outputs
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the SELECT names exactly these three columns.
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the SELECT names exactly these two columns.
   const rows = db.db
     .prepare(
-      `SELECT m.id, m.subject, m.body
+      `SELECT m.id, m.body
          FROM message_dispatch_provenance p
          JOIN messages m ON m.id = p.message_id
         WHERE p.dispatch_id = ? AND m.type <> 'heartbeat'
         ORDER BY m.sequence ASC`
     )
-    .all(dispatch.id) as { id: string; subject: string; body: string }[]
+    .all(dispatch.id) as { id: string; body: string }[]
   for (const row of rows) {
-    outputs.push({ messageId: row.id, text: `${row.subject}\n${row.body}` })
+    // The subject is metadata: it must never supply a Verdict, Commit or findings.
+    outputs.push({ messageId: row.id, text: row.body })
   }
   return outputs
 }

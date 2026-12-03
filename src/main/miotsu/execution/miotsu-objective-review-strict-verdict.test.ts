@@ -96,14 +96,15 @@ function recordStopReport(
   context: TestContext,
   association: MiotsuObjectiveRunAssociation,
   dispatchId: string,
-  output: string
+  output: string,
+  subject = 'Worker stopped without reporting'
 ): void {
   const dispatch = context.db.getDispatchContextById(dispatchId)!
   context.db.insertMessage({
     id: `msg_rest_strict_${dispatchId}`,
     from: dispatch.assignee_handle ?? `dispatch:${dispatchId}`,
     to: `run:${association.runId}`,
-    subject: 'Worker stopped without reporting',
+    subject,
     body: [
       `Worker ended its turn without sending worker_done for task ${dispatch.task_id}.`,
       'Last output:',
@@ -130,7 +131,12 @@ function block(nonce: string, findings = '[]', commit = SHA, verdict = 'approve'
   ].join('\n')
 }
 
-function completeReview(context: TestContext, reviewId: string, body: string): void {
+function completeReview(
+  context: TestContext,
+  reviewId: string,
+  body: string,
+  subject = 'Review done'
+): void {
   context.db.completeActiveDispatchesForTask(reviewId)
   const nonce = objectiveReviewTaskNonce(context.db.getTask(reviewId)!)!
   const withNonce = /^[ \t]*nonce[ \t]*:/im.test(body) ? body : `${body}\nNonce: ${nonce}`
@@ -141,7 +147,7 @@ function completeReview(context: TestContext, reviewId: string, body: string): v
       provenance: 'worker_report',
       outcome: 'completed',
       messageId: `msg_strict_${reviewId}`,
-      subject: 'Review done',
+      subject,
       body: withNonce
     })
   )
@@ -161,7 +167,7 @@ function readReview(
   })
 }
 
-async function reviewOnNormalPath(body: (nonce: string) => string) {
+async function reviewOnNormalPath(body: (nonce: string) => string, subject?: string) {
   const { context, association, objective: objectiveRecord } = await startedObjective()
   const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
   completeImplementation(context, binding.taskId, association.runId)
@@ -171,11 +177,11 @@ async function reviewOnNormalPath(body: (nonce: string) => string) {
   )
   await executor.advance(association, objectiveRecord)
   const review = latestReviewTask(context, association, binding.taskId)
-  completeReview(context, review.id, body(objectiveReviewTaskNonce(review)!))
+  completeReview(context, review.id, body(objectiveReviewTaskNonce(review)!), subject)
   return readReview(context, association, binding.taskId, binding.attempts)
 }
 
-async function reviewOnRecoveryPath(body: (nonce: string) => string) {
+async function reviewOnRecoveryPath(body: (nonce: string) => string, subject?: string) {
   const { context, association, objective: objectiveRecord } = await startedObjective()
   const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
   completeImplementation(context, binding.taskId, association.runId)
@@ -189,7 +195,8 @@ async function reviewOnRecoveryPath(body: (nonce: string) => string) {
     context,
     association,
     context.db.getDispatchContext(review.id)!.id,
-    body(objectiveReviewTaskNonce(review)!)
+    body(objectiveReviewTaskNonce(review)!),
+    subject
   )
   const recovered = recoverPrintedObjectiveReview(context.db, {
     runId: association.runId,
@@ -244,6 +251,99 @@ describe('objective review strict verdict block', () => {
       expect(recovery.read.review.verdict).toBe('approve')
       expect(recovery.read.review.findingsRecorded).toBe(true)
       expect(recovery.read.review.findings).toEqual([])
+    }
+  })
+
+  it('refuses a subject-supplied verdict when the body lacks the Verdict line on both paths', async () => {
+    const bodyWithoutVerdict = (nonce: string) =>
+      [`Commit: ${SHA}`, `Nonce: ${nonce}`, 'Findings:', '```json', '[]', '```'].join('\n')
+
+    const normal = await reviewOnNormalPath(bodyWithoutVerdict, 'Verdict: approve')
+    expect(normal.ok).toBe(false)
+    if (!normal.ok) {
+      expect(normal.message).toContain('review_report_refused')
+    }
+
+    const recovery = await reviewOnRecoveryPath(bodyWithoutVerdict, 'Verdict: approve')
+    expect(recovery.recovered).toBe(false)
+    expect(recovery.read.ok).toBe(false)
+  })
+
+  it('accepts a valid body regardless of a contradictory subject on both paths', async () => {
+    const validBody = (nonce: string) => block(nonce)
+
+    const normal = await reviewOnNormalPath(validBody, 'Verdict: changes_requested')
+    expect(normal.ok).toBe(true)
+    if (normal.ok) {
+      expect(normal.review.verdict).toBe('approve')
+    }
+
+    const recovery = await reviewOnRecoveryPath(validBody, 'Verdict: changes_requested')
+    expect(recovery.recovered).toBe(true)
+    expect(recovery.read.ok).toBe(true)
+    if (recovery.read.ok) {
+      expect(recovery.read.review.verdict).toBe('approve')
+    }
+  })
+
+  it('does not let a subject supply the Commit or findings on either path', async () => {
+    const bodyWithoutCommit = (nonce: string) =>
+      `Verdict: approve\nNonce: ${nonce}\nFindings:\n\`\`\`json\n[]\n\`\`\``
+    const bodyWithoutFindings = (nonce: string) =>
+      `Verdict: approve\nCommit: ${SHA}\nNonce: ${nonce}`
+    const findingsSubject = `Findings:\n\`\`\`json\n[]\n\`\`\``
+
+    const normalCommit = await reviewOnNormalPath(bodyWithoutCommit, `Commit: ${SHA}`)
+    expect(normalCommit.ok).toBe(false)
+    const recoveryCommit = await reviewOnRecoveryPath(bodyWithoutCommit, `Commit: ${SHA}`)
+    expect(recoveryCommit.recovered).toBe(false)
+    expect(recoveryCommit.read.ok).toBe(false)
+
+    const normalFindings = await reviewOnNormalPath(bodyWithoutFindings, findingsSubject)
+    expect(normalFindings.ok).toBe(false)
+    const recoveryFindings = await reviewOnRecoveryPath(bodyWithoutFindings, findingsSubject)
+    expect(recoveryFindings.recovered).toBe(false)
+    expect(recoveryFindings.read.ok).toBe(false)
+  })
+
+  it('gives the same verdict on both paths when the subject carries the block', async () => {
+    const cases: readonly (readonly [string, (nonce: string) => string, string, boolean])[] = [
+      [
+        'subject verdict only',
+        (nonce) =>
+          [`Commit: ${SHA}`, `Nonce: ${nonce}`, 'Findings:', '```json', '[]', '```'].join('\n'),
+        'Verdict: approve',
+        false
+      ],
+      [
+        'valid body, contradictory subject',
+        (nonce) => block(nonce),
+        'Verdict: changes_requested',
+        true
+      ],
+      [
+        'subject commit only',
+        (nonce) => `Verdict: approve\nNonce: ${nonce}\nFindings:\n\`\`\`json\n[]\n\`\`\``,
+        `Commit: ${SHA}`,
+        false
+      ],
+      [
+        'subject findings only',
+        (nonce) => `Verdict: approve\nCommit: ${SHA}\nNonce: ${nonce}`,
+        'Findings:\n```json\n[]\n```',
+        false
+      ]
+    ]
+    for (const [label, body, subject, accepted] of cases) {
+      const normal = await reviewOnNormalPath(body, subject)
+      const recovery = await reviewOnRecoveryPath(body, subject)
+      expect(normal.ok, label).toBe(accepted)
+      expect(recovery.read.ok, label).toBe(accepted)
+      expect(recovery.recovered, label).toBe(accepted)
+      if (normal.ok && recovery.read.ok) {
+        expect(recovery.read.review.verdict, label).toBe(normal.review.verdict)
+        expect(recovery.read.review.findings, label).toEqual(normal.review.findings)
+      }
     }
   })
 

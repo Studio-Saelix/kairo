@@ -211,9 +211,9 @@ function parseReviewReport(
     return null
   }
   const body = typeof parsed.body === 'string' ? parsed.body : ''
-  const subject = typeof parsed.subject === 'string' ? parsed.subject : ''
   const messageId = typeof parsed.messageId === 'string' ? parsed.messageId : ''
-  return parseObjectiveReviewVerdictText(`${subject}\n${body}`, messageId, pinnedHead, nonce)
+  // The subject is metadata: it must never supply a Verdict, Commit or findings.
+  return parseObjectiveReviewVerdictText(body, messageId, pinnedHead, nonce)
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
