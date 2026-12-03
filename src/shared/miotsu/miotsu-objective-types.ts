@@ -20,6 +20,7 @@ export type {
 } from './miotsu-objective-evidence-types'
 
 export type {
+  MiotsuObjectiveAttemptRetirement,
   MiotsuObjectiveDocument,
   MiotsuObjectiveEvidenceFinding,
   MiotsuObjectiveExecutionAdvance,

@@ -13,6 +13,7 @@ import {
 } from './miotsu-objective-execution-constraints'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { objectiveBindingKey } from './miotsu-objective-execution-binding'
+import { attemptRetirementFailureMessage } from './miotsu-objective-attempt-retirement-recovery'
 import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
 import { dispatchIsInFlight } from './miotsu-objective-dispatch-state'
 import { readPrerequisiteMerges } from './miotsu-objective-prerequisite-merges'
@@ -111,8 +112,13 @@ export async function dispatchReadyObjectiveTasks(
         association,
         objective,
         state: 'blocked',
-        message: stalePullRequest.message
+        message: stalePullRequest.retirementFailure ?? stalePullRequest.message
       })
+      // A retirement that left the branch unrepaired is a hard block, never a reason to start a sibling.
+      if (stalePullRequest.retirementFailure !== undefined) {
+        pause(stalePullRequest.retirementFailure, `attempt_retirement_failed:${binding.issueId}:1`)
+        return { ok: false, cancelled: false }
+      }
       continue
     }
     // Fetch the pinned base, prove it contains the prerequisite merges and rebase this branch onto it.
@@ -214,7 +220,7 @@ async function repairStalePullRequest(
   ports: MiotsuObjectiveExecutionPorts,
   association: MiotsuObjectiveRunAssociation,
   binding: MiotsuObjectiveIssueBinding
-): Promise<{ ok: true } | { ok: false; message: string }> {
+): Promise<{ ok: true } | { ok: false; message: string; retirementFailure?: string }> {
   if (binding.issueKind !== 'code' || ports.findOpenPullRequest === undefined) {
     return { ok: true }
   }
@@ -251,18 +257,32 @@ async function repairStalePullRequest(
       message: `stale_pull_request: ${binding.repository} already has open pull request ${number} for ${association.branch} from an earlier attempt, and no retirement adapter can close it before issue ${binding.issueId} starts.`
     }
   }
+  const reason = `stale_pull_request: issue ${binding.issueId} started on a branch whose open pull request ${number} belonged to an earlier attempt.`
   const retired = await ports.retireAttempt({
     repository: binding.repository,
     branch: association.branch,
     baseBranch: binding.baseBranch,
     issueId: binding.issueId,
-    reason: `stale_pull_request: issue ${binding.issueId} started on a branch whose open pull request ${number} belonged to an earlier attempt.`,
+    reason,
     pullRequest: found.pullRequest
   })
   if (!retired.ok) {
+    // The stale attempt was not removed: keep its marker so a resume retries it before any dispatch.
+    db.setMiotsuObjectiveIssueRetirement(objectiveBindingKey(association), binding.issueId, {
+      state: 'failed',
+      pullRequest: found.pullRequest,
+      reason,
+      error: retired.message,
+      attempts: 1
+    })
     return {
       ok: false,
-      message: `stale_pull_request: open pull request ${number} for ${association.branch} could not be retired before issue ${binding.issueId} starts: ${retired.message}`
+      message: `stale_pull_request: open pull request ${number} for ${association.branch} could not be retired before issue ${binding.issueId} starts: ${retired.message}`,
+      retirementFailure: attemptRetirementFailureMessage(
+        binding.issueId,
+        association.branch,
+        retired.message
+      )
     }
   }
   return { ok: true }

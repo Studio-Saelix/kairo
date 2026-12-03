@@ -129,6 +129,197 @@ describe('objective acceptance defects', () => {
     ).toBe(103)
   })
 
+  it('defers retirement beside an active sibling, then retires and resumes its independent issue', async () => {
+    const base = objective()
+    const independent: MiotsuObjectiveDocument = {
+      ...base.document,
+      nodes: base.document.nodes.map((node) =>
+        node.issueId === 102 || node.issueId === 103 ? { ...node, dependsOn: [] } : node
+      )
+    }
+    const {
+      context,
+      association,
+      objective: objectiveRecord
+    } = await startedObjective({ document: independent })
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    let openPullRequest: { number: number; url: string } | null = null
+    const retireAttempt = vi.fn(async () => {
+      openPullRequest = null
+      return {
+        ok: true as const,
+        closedPullRequest: true,
+        resetBranch: true,
+        baseSha: MERGE_SHA
+      }
+    })
+    const findOpenPullRequest = vi.fn(async () => ({
+      ok: true as const,
+      pullRequest: openPullRequest
+    }))
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports(
+        {
+          retireAttempt,
+          findOpenPullRequest,
+          probe: async ({ binding }) => ({
+            issuePresent: true,
+            issueIdentifier: `MKT-${binding.issueId}`,
+            repositoryState: 'clean',
+            headSha: SHA,
+            evidence: observed(
+              binding.issueId,
+              binding.issueId === 101
+                ? {
+                    tests: [{ command: 'unit', status: 'failed', exitCode: 1, headSha: SHA }]
+                  }
+                : {}
+            )
+          })
+        },
+        context.db
+      )
+    )
+
+    const first = await executor.advance(association, objectiveRecord)
+    expect(first.dispatched.map((task) => task.issueId).sort()).toEqual([101, 102])
+    // The worker's attempt opened a pull request on the shared branch before it failed.
+    openPullRequest = {
+      number: 101,
+      url: 'https://code.example.test/acme/miotsu/pull/101'
+    }
+
+    // The failed issue is verified while its sibling is still dispatched on the shared branch.
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
+    const second = await executor.advance(association, objectiveRecord)
+    expect(second.failedIssues).toEqual([101])
+    expect(retireAttempt).not.toHaveBeenCalled()
+    expect(second.dispatched).toEqual([])
+    const deferred = context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)
+    expect(deferred?.retirement).toMatchObject({
+      state: 'pending',
+      pullRequest: { number: 101 }
+    })
+    const waiting = context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 103)
+    expect(waiting?.paused).toBe(true)
+    expect(waiting?.lastError).toContain('stale_pull_request')
+
+    // Once the sibling settles the same tick retires the failed attempt and starts the waiting issue.
+    completeObjectiveIssueTask(context, byIssue.get(102)!, result(102))
+    const third = await executor.advance(association, objectiveRecord)
+    expect(retireAttempt).toHaveBeenCalledTimes(1)
+    expect(retireAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({
+        issueId: 101,
+        branch: BRANCH,
+        pullRequest: expect.objectContaining({ number: 101 })
+      })
+    )
+    expect(
+      context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.retirement
+    ).toBeNull()
+    const resumed = context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 103)
+    expect(resumed?.paused).toBe(false)
+    expect(resumed?.lastError).toBeNull()
+    expect(third.dispatched.map((task) => task.issueId)).toContain(103)
+  })
+
+  it('blocks the next dispatch when retirement reset fails and reports the recovery', async () => {
+    const {
+      context,
+      association,
+      objective: objectiveRecord
+    } = await startedObjective({
+      constraints: {
+        maxConcurrentWorkers: 1,
+        workerClass: 'agent',
+        modelClass: 'standard',
+        timeoutSeconds: 3600
+      }
+    })
+    const byIssue = new Map(
+      bindings(context, association.runId).map((binding) => [binding.issueId, binding])
+    )
+    const retireAttempt = vi.fn(
+      async (): Promise<
+        | { ok: true; closedPullRequest: boolean; resetBranch: boolean; baseSha: string }
+        | { ok: false; message: string }
+      > => ({
+        ok: false as const,
+        message: 'the branch could not be reset to main'
+      })
+    )
+    const reportStatus = vi.fn(async () => undefined)
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports(
+        {
+          retireAttempt,
+          reportStatus,
+          probe: async ({ binding }) => ({
+            issuePresent: true,
+            issueIdentifier: `MKT-${binding.issueId}`,
+            repositoryState: 'clean',
+            headSha: SHA,
+            evidence: observed(
+              binding.issueId,
+              binding.issueId === 101
+                ? {
+                    tests: [{ command: 'unit', status: 'failed', exitCode: 1, headSha: SHA }]
+                  }
+                : {}
+            )
+          })
+        },
+        context.db
+      )
+    )
+
+    const first = await executor.advance(association, objectiveRecord)
+    expect(first.dispatched.map((task) => task.issueId)).toEqual([101])
+    completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
+
+    const blocked = await executor.advance(association, objectiveRecord)
+    expect(blocked.paused).toBe(true)
+    expect(blocked.outcome).toBe('blocked')
+    expect(blocked.dispatched).toEqual([])
+    expect(retireAttempt).toHaveBeenCalledTimes(1)
+    const control = context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))
+    expect(control?.paused).toBe(true)
+    expect(control?.pauseReason).toContain('attempt_retirement_failed')
+    expect(control?.pauseReason).toContain('Recovery:')
+    const failed = context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)
+    expect(failed?.retirement).toMatchObject({
+      state: 'failed',
+      pullRequest: { number: 101 }
+    })
+    expect(failed?.retirement?.error).toContain('could not be reset')
+    expect(reportStatus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        state: 'blocked',
+        message: expect.stringContaining('attempt_retirement_failed')
+      })
+    )
+    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
+
+    // The marker is recoverable: resume retries the retirement before any next issue can start.
+    retireAttempt.mockResolvedValueOnce({
+      ok: true,
+      closedPullRequest: true,
+      resetBranch: true,
+      baseSha: MERGE_SHA
+    })
+    executor.resume(association, 'resume-retirement')
+    await executor.advance(association, objectiveRecord)
+    expect(retireAttempt).toHaveBeenCalledTimes(2)
+    expect(
+      context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.retirement
+    ).toBeNull()
+  })
+
   it('pauses with merge_not_authorized, never merges, and never retires the approved branch', async () => {
     const merge = vi.fn(async () => ({ ok: true as const, mergeSha: MERGE_SHA }))
     const retireAttempt = failedAttemptPort()

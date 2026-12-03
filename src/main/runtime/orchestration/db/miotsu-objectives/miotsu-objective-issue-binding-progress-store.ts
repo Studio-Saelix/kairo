@@ -1,5 +1,6 @@
 import type { OrchestrationDb } from '../orchestration-db'
 import type {
+  MiotsuObjectiveAttemptRetirement,
   MiotsuObjectiveIssueBinding,
   MiotsuObjectiveIssueTransition
 } from '../../../../../shared/miotsu/miotsu-objective-execution-types'
@@ -83,6 +84,82 @@ export function setMiotsuObjectiveIssueTransition(
       issueId
     )
   return this.getMiotsuObjectiveIssueBinding(key, issueId)
+}
+
+/** Keeps a deferred or failed attempt retirement until the branch is free and it succeeds. */
+export function setMiotsuObjectiveIssueRetirement(
+  this: OrchestrationDb,
+  key: ObjectiveKey,
+  issueId: number,
+  retirement: MiotsuObjectiveAttemptRetirement | null
+): MiotsuObjectiveIssueBinding | null {
+  this.db
+    .prepare(
+      `UPDATE miotsu_objective_issue_bindings
+       SET retirement = ?, updated_at = ?
+       WHERE installation_id = ? AND api_origin = ? AND account = ?
+         AND objective_id = ? AND revision = ? AND issue_id = ?`
+    )
+    .run(
+      retirement === null ? null : JSON.stringify(retirement),
+      new Date().toISOString(),
+      key.installationId,
+      key.apiOrigin,
+      key.account,
+      key.objectiveId,
+      key.revision,
+      issueId
+    )
+  return this.getMiotsuObjectiveIssueBinding(key, issueId)
+}
+
+export function readMiotsuObjectiveIssueRetirement(
+  value: string | null
+): MiotsuObjectiveAttemptRetirement | null {
+  if (value === null) {
+    return null
+  }
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return isMiotsuObjectiveAttemptRetirement(parsed) ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function isMiotsuObjectiveAttemptRetirement(
+  entry: unknown
+): entry is MiotsuObjectiveAttemptRetirement {
+  if (
+    typeof entry !== 'object' ||
+    entry === null ||
+    !('state' in entry) ||
+    !('reason' in entry) ||
+    !('error' in entry) ||
+    !('attempts' in entry) ||
+    !('pullRequest' in entry)
+  ) {
+    return false
+  }
+  if (
+    (entry.state !== 'pending' && entry.state !== 'failed') ||
+    typeof entry.reason !== 'string' ||
+    (entry.error !== null && typeof entry.error !== 'string') ||
+    typeof entry.attempts !== 'number'
+  ) {
+    return false
+  }
+  if (entry.pullRequest === null) {
+    return true
+  }
+  return (
+    typeof entry.pullRequest === 'object' &&
+    entry.pullRequest !== null &&
+    'number' in entry.pullRequest &&
+    typeof entry.pullRequest.number === 'number' &&
+    'url' in entry.pullRequest &&
+    typeof entry.pullRequest.url === 'string'
+  )
 }
 
 export function readStringArray(value: string): string[] {

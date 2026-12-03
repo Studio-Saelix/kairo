@@ -11,6 +11,7 @@ import {
   readMiotsuObjectiveExecutionSnapshot
 } from './miotsu-objective-execution-binding'
 import { completeObjectiveExecution } from './miotsu-objective-completion-execution'
+import { settlePendingObjectiveAttemptRetirements } from './miotsu-objective-attempt-retirement-recovery'
 import { dispatchReadyObjectiveTasks } from './miotsu-objective-execution-dispatch'
 import {
   runObjectiveIssueGate,
@@ -52,6 +53,15 @@ export async function advanceMiotsuObjectiveExecution(
   const claim = objective.claims.find((entry) => entry.claimId === association.claimId)
   if (claim === undefined) {
     return emptyAdvance(false, false)
+  }
+  // A failed attempt deferred beside a live sibling is retired as soon as the branch is free.
+  const retirement = await settlePendingObjectiveAttemptRetirements(
+    environment,
+    association,
+    objective
+  )
+  if (retirement.blocked) {
+    return blockedAdvance([], [], [], true)
   }
   const passed: number[] = []
   const failed: number[] = []

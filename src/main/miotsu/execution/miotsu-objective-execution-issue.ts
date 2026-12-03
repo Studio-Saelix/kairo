@@ -267,12 +267,14 @@ export async function runObjectiveIssueGate(
     ports,
     association,
     objective,
-    binding,
-    pause,
-    attempt
+    binding
   })
-  if (!transitioned) {
+  if (transitioned === 'fenced') {
     return 'paused'
+  }
+  // A refused transition keeps the accepted work; the next tick retries only the move.
+  if (transitioned === 'refused') {
+    return 'pending'
   }
   db.db.exec('BEGIN IMMEDIATE')
   try {

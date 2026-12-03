@@ -9,8 +9,8 @@ import type {
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
 
 /**
- * Closes the failed attempt's pull request with the failure reason, then drops its commits by
- * resetting the shared objective branch to the fetched base. The next issue starts fresh.
+ * Resets the shared objective branch to the fetched base before closing the failed attempt's pull
+ * request. A failed reset therefore leaves the pull request open as evidence, and the caller blocks.
  */
 export async function retireObjectiveAttempt(
   runtime: OrcaRuntimeService,
@@ -25,6 +25,19 @@ export async function retireObjectiveAttempt(
   }
   const reason = redactMiotsuSecretText(request.reason)
   const number = request.pullRequest === null ? null : pullRequestNumber(request.pullRequest)
+  const reset = await resetObjectiveBranchAtPath(workspace.path, {
+    branch: request.branch,
+    baseBranch: request.baseBranch
+  })
+  if (!reset.ok) {
+    return {
+      ok: false,
+      message:
+        number === null
+          ? reset.message
+          : `pull request #${number} was left open because ${reset.message}`
+    }
+  }
   if (number !== null) {
     try {
       await ghExecFileAsync(
@@ -34,19 +47,8 @@ export async function retireObjectiveAttempt(
     } catch (error) {
       return {
         ok: false,
-        message: `pull request #${number} could not be closed: ${describe(error)}`
+        message: `pull request #${number} could not be closed after the branch reset: ${describe(error)}`
       }
-    }
-  }
-  const reset = await resetObjectiveBranchAtPath(workspace.path, {
-    branch: request.branch,
-    baseBranch: request.baseBranch
-  })
-  if (!reset.ok) {
-    return {
-      ok: false,
-      message:
-        number === null ? reset.message : `pull request #${number} was closed, but ${reset.message}`
     }
   }
   return {

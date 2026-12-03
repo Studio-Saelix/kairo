@@ -1,11 +1,13 @@
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import type {
+  MiotsuObjectiveAttemptRetirement,
   MiotsuObjectiveIssueBinding,
   MiotsuObjectiveIssueGateSnapshot,
   MiotsuObjectiveRecord,
   MiotsuObjectiveRunAssociation
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { objectiveBindingKey } from './miotsu-objective-execution-binding'
+import { attemptRetirementFailureMessage } from './miotsu-objective-attempt-retirement-recovery'
 import type {
   MiotsuObjectiveExecutionPorts,
   MiotsuObjectiveOpenPullRequest
@@ -56,7 +58,18 @@ export async function failObjectiveIssueGate(
   const retirement = unsupported
     ? null
     : await retireFailedAttempt(environment, association, binding, `${code}: ${message}`, attempt)
-  const reason = retirement === null ? `${code}: ${message}` : `${code}: ${message}\n${retirement}`
+  const reason =
+    retirement === null ? `${code}: ${message}` : `${code}: ${message}\n${retirement.message}`
+  let retirementFailure: string | null = null
+  if (retirement?.kind === 'failed') {
+    // A close or reset that did not complete leaves failed commits on the branch: fail closed.
+    retirementFailure = attemptRetirementFailureMessage(
+      binding.issueId,
+      association.branch,
+      retirement.error
+    )
+    pause(retirementFailure, `attempt_retirement_failed:${binding.issueId}:${retirement.attempts}`)
+  }
   db.db.exec('BEGIN IMMEDIATE')
   try {
     db.setMiotsuObjectiveIssueGate(
@@ -83,7 +96,8 @@ export async function failObjectiveIssueGate(
       association,
       objective,
       state: 'blocked',
-      message: `Issue ${binding.issueId} failed its completion gate: ${message}`
+      message:
+        retirementFailure ?? `Issue ${binding.issueId} failed its completion gate: ${message}`
     })
     return 'failed'
   }
@@ -92,9 +106,14 @@ export async function failObjectiveIssueGate(
   return 'paused'
 }
 
+type FailedAttemptRetirement =
+  | { kind: 'deferred'; message: string }
+  | { kind: 'retired'; message: string }
+  | { kind: 'failed'; message: string; error: string; attempts: number }
+
 /**
- * Closes the attempt's pull request and resets the shared branch to the base. It is skipped while
- * another Task is running on that branch, because the reset would discard live work.
+ * Retires the attempt's pull request and resets the shared branch to the base. Beside a live sibling
+ * the retirement is persisted as pending, so the scheduler completes it once that sibling settles.
  */
 async function retireFailedAttempt(
   environment: MiotsuObjectiveGateFailureEnvironment,
@@ -102,17 +121,33 @@ async function retireFailedAttempt(
   binding: MiotsuObjectiveIssueBinding,
   reason: string,
   attempt: MiotsuObjectiveFailedAttempt | undefined
-): Promise<string | null> {
+): Promise<FailedAttemptRetirement | null> {
   const { db, ports } = environment
   if (binding.issueKind !== 'code' || ports.retireAttempt === undefined) {
     return null
+  }
+  const key = objectiveBindingKey(association)
+  const previous = db.getMiotsuObjectiveIssueBinding(key, binding.issueId)?.retirement ?? null
+  const attempts = (previous?.attempts ?? 0) + 1
+  const pending: MiotsuObjectiveAttemptRetirement = {
+    state: 'pending',
+    pullRequest: attempt?.pullRequest ?? null,
+    reason,
+    error: null,
+    attempts
   }
   const anotherTaskRunning = db
     .listTasks({ runId: association.runId })
     .some((task) => task.id !== binding.taskId && task.status === 'dispatched')
   if (anotherTaskRunning) {
-    return `retired_attempt: skipped because another Task is running on ${association.branch}.`
+    db.setMiotsuObjectiveIssueRetirement(key, binding.issueId, pending)
+    return {
+      kind: 'deferred',
+      message: `retired_attempt: pending until another Task on ${association.branch} settles.`
+    }
   }
+  // The marker is durable before the side effects, so a crash or a failed reset is recoverable.
+  db.setMiotsuObjectiveIssueRetirement(key, binding.issueId, pending)
   const retired = await ports.retireAttempt({
     repository: binding.repository,
     branch: association.branch,
@@ -122,7 +157,21 @@ async function retireFailedAttempt(
     pullRequest: attempt?.pullRequest ?? null
   })
   if (!retired.ok) {
-    return `retired_attempt_failed: ${retired.message}`
+    db.setMiotsuObjectiveIssueRetirement(key, binding.issueId, {
+      ...pending,
+      state: 'failed',
+      error: retired.message
+    })
+    return {
+      kind: 'failed',
+      message: `retired_attempt_failed: ${retired.message}`,
+      error: retired.message,
+      attempts
+    }
   }
-  return `retired_attempt: ${retired.closedPullRequest ? 'closed its pull request and ' : ''}${retired.resetBranch ? 'reset' : 'kept'} ${association.branch} at ${retired.baseSha}.`
+  db.setMiotsuObjectiveIssueRetirement(key, binding.issueId, null)
+  return {
+    kind: 'retired',
+    message: `retired_attempt: ${retired.closedPullRequest ? 'closed its pull request and ' : ''}${retired.resetBranch ? 'reset' : 'kept'} ${association.branch} at ${retired.baseSha}.`
+  }
 }
