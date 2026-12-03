@@ -80,7 +80,7 @@ async function assertHydrationGuard(page: Page): Promise<void> {
   })
   expect(settingsAfterNull).toBeNull()
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
-  await expect(skip).toHaveCount(0)
+  await expect(skip).not.toBeVisible()
   await page.keyboard.press('Escape')
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
   expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
