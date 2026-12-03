@@ -3,7 +3,6 @@
 // release pull request is the approval. This finds that exact merge commit from the manifest version
 // and tags it, even when another merge landed on main before checkout, and on a dispatch retry.
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'

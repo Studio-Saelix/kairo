@@ -61,10 +61,6 @@ export function parseArguments(argv) {
   return options
 }
 
-function git(args, cwd) {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
-}
-
 // REST, not the manifest's GraphQL history, so the head repository and merge SHA are explicit.
 export async function lookupPullRequest(github, number) {
   const { data } = await github.getGitHubApi().octokit.pulls.get({
