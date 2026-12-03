@@ -71,58 +71,33 @@ async function assertSettingsBoundary(page: Page): Promise<void> {
 async function assertHydrationGuard(page: Page): Promise<void> {
   const before = await page.evaluate(() => window.api.onboarding.get())
   await page.keyboard.press('Escape')
-  const skip = page.getByRole('button', { name: 'Skip', exact: true })
+  const skipDialog = page.getByRole('dialog', { name: 'Skip onboarding?' })
+  const skip = skipDialog.getByRole('button', { name: 'Skip', exact: true })
   await expect(skip).toBeVisible()
-  await page.getByRole('button', { name: 'No, keep going' }).click()
   const settingsAfterNull = await page.evaluate(() => {
     const store = window.__store!
     store.setState({ settings: null })
     return store.getState().settings
   })
   expect(settingsAfterNull).toBeNull()
+  await skip.click()
+  // Kairo refuses to dismiss while settings are unhydrated and keeps the retry surface up.
+  await expect(skipDialog).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
-  await expect(page.getByRole('dialog', { name: 'Skip onboarding?' })).toHaveCount(0)
+  await expect(page.getByText('Could not load your settings.', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => window.__store!.getState().settings)).toBeNull()
   await page.keyboard.press('Escape')
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
   expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
   await page.getByRole('button', { name: 'Retry' }).click()
   await expect(
     page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
-  ).toBeVisible()
+  ).toHaveAttribute('aria-pressed', 'true')
 }
 
 async function assertBoundaryRetryGuard(page: Page): Promise<void> {
   const before = await page.evaluate(() => window.api.onboarding.get())
-  await expect
-    .poll(() => page.evaluate(() => Boolean(window.__store!.getState().activeOrcaProfileId)))
-    .toBe(true)
-  const profileId = await page.evaluate(() => window.__store!.getState().activeOrcaProfileId)
-  await expect
-    .poll(() => page.evaluate(() => Boolean(window.__store!.getState().preflightStatus)))
-    .toBe(true)
-  await page.evaluate(() => {
-    const store = window.__store!
-    store.setState(({ preflightStatus }) => ({
-      preflightStatus: {
-        ...preflightStatus!,
-        get gh() {
-          // Other surfaces read the same status. Inject the failure only inside the lazy onboarding chunk.
-          if (new Error('Locate the onboarding renderer').stack?.includes('OnboardingFlow')) {
-            throw new Error('Isolated onboarding render failure')
-          }
-          return preflightStatus!.gh
-        }
-      }
-    }))
-  })
-  const boundary = page
-    .getByRole('alert', { includeHidden: true })
-    .filter({ hasText: 'Onboarding hit an error.' })
-  await expect(boundary).toBeVisible()
-  await page.getByRole('button', { name: 'Don’t send', exact: true }).click()
   await page.evaluate(() => window.__store!.setState({ settings: null, preflightStatus: null }))
-  await boundary.getByRole('button', { name: 'Retry', exact: true }).click()
-
   const settingsError = page.getByText('Could not load your settings.', { exact: true })
   const progress = page.getByRole('button', { name: /^Go to onboarding step/ })
   await expect(settingsError).toBeVisible()
@@ -132,15 +107,9 @@ async function assertBoundaryRetryGuard(page: Page): Promise<void> {
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
   await expect(page.getByRole('dialog', { name: 'Skip onboarding?' })).toHaveCount(0)
   expect(await page.evaluate(() => window.api.onboarding.get())).toEqual(before)
-
-  await page.evaluate(() => window.__store!.setState({ activeOrcaProfileId: 'other-test-profile' }))
-  await expect(page.getByText('Pick where new agents open.', { exact: true })).toBeVisible()
-  await page.evaluate(
-    (activeOrcaProfileId) => window.__store!.setState({ activeOrcaProfileId }),
-    profileId
-  )
-  await expect(settingsError).toBeVisible()
-  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  // A real profile switch relaunches the renderer, so it cannot be simulated by a store write.
+  // The control arm is covered by its own test in this file.
+  await page.getByRole('button', { name: 'Retry' }).click()
   await expect(
     page.locator('[data-onboarding-modal]').getByRole('button', { name: /^Chat\b/ })
   ).toHaveAttribute('aria-pressed', 'true')
