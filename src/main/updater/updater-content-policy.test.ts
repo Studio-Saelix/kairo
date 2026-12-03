@@ -3,7 +3,6 @@ import { beforeEach, expect, it, vi } from 'vitest'
 const netFetch = vi.hoisted(() => vi.fn())
 vi.mock('electron', () => ({ net: { fetch: netFetch } }))
 
-import { fetchNudge } from './nudges/nudge-campaign'
 import { fetchChangelog } from './releases/updater-changelog'
 
 const CHANGELOG_PAGE = 'https://github.com/Studio-Saelix/kairo/releases'
@@ -24,11 +23,6 @@ function respond(body: unknown, status = 200): Response {
 
 beforeEach(() => {
   netFetch.mockReset()
-})
-
-it('does not fetch the unsigned rollout or nudge feed', async () => {
-  await expect(fetchNudge()).resolves.toBeNull()
-  expect(netFetch).not.toHaveBeenCalled()
 })
 
 it('reads the tracked Kairo changelog as text without media or an outside link', async () => {

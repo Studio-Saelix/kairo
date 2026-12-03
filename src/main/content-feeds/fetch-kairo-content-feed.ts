@@ -2,7 +2,6 @@ import { isKairoContentFeedUrl } from '../../shared/content-feeds/kairo-content-
 
 export const KAIRO_CONTENT_FEED_MAX_BYTES = 256 * 1024
 const KAIRO_CONTENT_FEED_TIMEOUT_MS = 5000
-const KAIRO_CONTENT_FEED_SIGNATURE_MAX_BYTES = 4 * 1024
 
 export type ContentFeedFetch = (url: string, init?: RequestInit) => Promise<Response>
 
@@ -91,14 +90,4 @@ export async function fetchKairoContentFeedJson(
   } catch {
     return null
   }
-}
-
-export async function fetchKairoContentFeedSignature(
-  url: string,
-  options: FetchKairoContentFeedOptions
-): Promise<string | null> {
-  return fetchKairoContentFeedText(url, {
-    ...options,
-    maxBytes: KAIRO_CONTENT_FEED_SIGNATURE_MAX_BYTES
-  })
 }

@@ -4,21 +4,15 @@ import { describe, expect, it } from 'vitest'
 import {
   KAIRO_AGENT_MODEL_REQUIREMENTS_FEED_URL,
   KAIRO_CHANGELOG_FEED_URL,
-  KAIRO_NUDGE_FEED_SIGNATURE_URL,
-  KAIRO_NUDGE_FEED_URL,
   isKairoContentFeedUrl,
   isKairoReleaseNotesUrl
 } from './kairo-content-feeds'
 
 const REPO_ROOT = join(__dirname, '../../..')
-const FEED_FILES = [
-  join(REPO_ROOT, 'src/shared/content-feeds/changelog.json'),
-  join(REPO_ROOT, 'src/shared/content-feeds/nudge.json')
-]
+const FEED_FILES = [join(REPO_ROOT, 'src/shared/content-feeds/changelog.json')]
 const FEED_CONSUMER_DIRECTORIES = [
   join(REPO_ROOT, 'src/main/content-feeds'),
-  join(REPO_ROOT, 'src/main/updater/releases'),
-  join(REPO_ROOT, 'src/main/updater/nudges')
+  join(REPO_ROOT, 'src/main/updater/releases')
 ]
 const FEED_CONSUMER_FILES = [
   join(REPO_ROOT, 'src/main/agent-cli-update/agent-cli-model-requirements.ts')
@@ -44,12 +38,7 @@ function feedConsumerSources(): string[] {
 
 describe('Kairo content feed guard', () => {
   it('serves every feed from this repository on GitHub', () => {
-    for (const url of [
-      KAIRO_CHANGELOG_FEED_URL,
-      KAIRO_NUDGE_FEED_URL,
-      KAIRO_NUDGE_FEED_SIGNATURE_URL,
-      KAIRO_AGENT_MODEL_REQUIREMENTS_FEED_URL
-    ]) {
+    for (const url of [KAIRO_CHANGELOG_FEED_URL, KAIRO_AGENT_MODEL_REQUIREMENTS_FEED_URL]) {
       expect(isKairoContentFeedUrl(url), url).toBe(true)
     }
   })

@@ -12,13 +12,7 @@ const DEFAULT_BRANCH = 'main'
 
 export const KAIRO_CONTENT_FEEDS_RAW_BASE = `${GITHUB_RAW_ORIGIN}${KAIRO_REPOSITORY_PATH}${DEFAULT_BRANCH}/src/shared/content-feeds`
 
-// The signing workflow publishes the feed and its detached signature here; only that workflow writes it.
-export const KAIRO_SIGNED_CONTENT_FEED_BRANCH = 'content-feed'
-export const KAIRO_SIGNED_CONTENT_FEEDS_RAW_BASE = `${GITHUB_RAW_ORIGIN}${KAIRO_REPOSITORY_PATH}${KAIRO_SIGNED_CONTENT_FEED_BRANCH}/src/shared/content-feeds`
-
 export const KAIRO_CHANGELOG_FEED_URL = `${KAIRO_CONTENT_FEEDS_RAW_BASE}/changelog.json`
-export const KAIRO_NUDGE_FEED_URL = `${KAIRO_SIGNED_CONTENT_FEEDS_RAW_BASE}/nudge.json`
-export const KAIRO_NUDGE_FEED_SIGNATURE_URL = `${KAIRO_NUDGE_FEED_URL}.sig`
 // The bundled fallback and the published list are the same tracked file.
 export const KAIRO_AGENT_MODEL_REQUIREMENTS_FEED_URL = `${GITHUB_RAW_ORIGIN}${KAIRO_REPOSITORY_PATH}${DEFAULT_BRANCH}/src/main/agent-cli-update/agent-cli-model-requirements.json`
 
