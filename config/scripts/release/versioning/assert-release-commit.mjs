@@ -61,7 +61,7 @@ export function assertAuthorizedReleaseCommit({
 }
 
 function commitPullRequests(repo, sha) {
-  const output = execFileSync('gh', ['api', `repos/${repo}/commits/${sha}/pulls`, ], {
+  const output = execFileSync('gh', ['api', `repos/${repo}/commits/${sha}/pulls`], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe']
   })

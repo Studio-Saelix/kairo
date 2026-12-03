@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { assertReleaseBranchBase, markReleaseSnapshot } from '../../../release-please/run.mjs'
 import { extractReleaseSnapshot } from '../versioning/release-snapshot.mjs'
+import { assertReleaseBranchBase, markReleaseSnapshot } from './release-pr-freshness.mjs'
 
 function githubWith(parent) {
   const updates = []

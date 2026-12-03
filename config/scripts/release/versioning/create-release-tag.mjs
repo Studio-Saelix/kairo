@@ -274,7 +274,7 @@ export function createKairoReleaseTag({
 }
 
 function listCommitPullRequests({ repo, sha }) {
-  const output = execFileSync('gh', ['api', `repos/${repo}/commits/${sha}/pulls`, ], {
+  const output = execFileSync('gh', ['api', `repos/${repo}/commits/${sha}/pulls`], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe']
   })
