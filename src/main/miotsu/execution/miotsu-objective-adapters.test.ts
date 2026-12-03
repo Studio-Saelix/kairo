@@ -23,7 +23,7 @@ import {
   readIndependentObjectiveReview,
   readObjectiveReviewForProbe
 } from './miotsu-objective-review-provenance'
-import { objectiveReviewTaskSpec } from './miotsu-objective-review-task'
+import { objectiveReviewTaskNonce, objectiveReviewTaskSpec } from './miotsu-objective-review-task'
 import { evaluateMiotsuObjectiveIssueGate } from './miotsu-objective-gate'
 
 let cleanup: (() => Promise<void>) | null = null
@@ -221,7 +221,7 @@ describe('Miotsu objective production adapters', () => {
         outcome: 'completed',
         messageId: 'msg_self',
         subject: 'Review done',
-        body: `Verdict: approve\nCommit: ${SHA}`
+        body: `Verdict: approve\nCommit: ${SHA}\nNonce: ${objectiveReviewTaskNonce(selfReview)!}`
       })
     )
     const self = readIndependentObjectiveReview(context.db, {
@@ -266,7 +266,7 @@ describe('Miotsu objective production adapters', () => {
         outcome: 'completed',
         messageId: 'msg_open_finding',
         subject: 'Review done',
-        body: `Verdict: approve\nCommit: ${SHA}\nF1 blocking open: Not fixed`
+        body: `Verdict: approve\nCommit: ${SHA}\nF1 blocking open: Not fixed\nNonce: ${objectiveReviewTaskNonce(review)!}`
       })
     )
     const read = readIndependentObjectiveReview(context.db, {
@@ -322,7 +322,7 @@ describe('Miotsu objective production adapters', () => {
         outcome: 'completed',
         messageId: 'msg_open_gate',
         subject: 'Review done',
-        body: `Verdict: approve\nCommit: ${SHA}\nF1 blocking open: Not fixed`
+        body: `Verdict: approve\nCommit: ${SHA}\nF1 blocking open: Not fixed\nNonce: ${objectiveReviewTaskNonce(review)!}`
       })
     )
     const read = readIndependentObjectiveReview(context.db, {
@@ -480,7 +480,12 @@ describe('Miotsu objective production adapters', () => {
       review.id,
       'completed',
       JSON.stringify({
-        review: { verdict: 'approve', headSha: SHA, ref: 'https://code.example.test/review/1' },
+        review: {
+          verdict: 'approve',
+          headSha: SHA,
+          ref: 'https://code.example.test/review/1',
+          nonce: objectiveReviewTaskNonce(review)
+        },
         findings: []
       })
     )
@@ -506,7 +511,12 @@ describe('Miotsu objective production adapters', () => {
       independent.id,
       'completed',
       JSON.stringify({
-        review: { verdict: 'approve', headSha: SHA, ref: 'https://code.example.test/review/2' },
+        review: {
+          verdict: 'approve',
+          headSha: SHA,
+          ref: 'https://code.example.test/review/2',
+          nonce: objectiveReviewTaskNonce(independent)
+        },
         findings: []
       })
     )
@@ -553,7 +563,7 @@ describe('Miotsu objective production adapters', () => {
         outcome: 'completed',
         messageId: 'msg_review_1',
         subject: 'Review done',
-        body: `Verdict: approve\nCommit: ${SHA}\nNo blocking findings.`
+        body: `Verdict: approve\nCommit: ${SHA}\nNo blocking findings.\nNonce: ${objectiveReviewTaskNonce(review)!}`
       })
     )
     const accepted = readIndependentObjectiveReview(context.db, {
@@ -643,9 +653,21 @@ describe('Miotsu objective production adapters', () => {
     const moved = 'c'.repeat(40)
     let probes = 0
     const heads: string[] = []
+    const dispatch = vi.fn(async (task: { taskId: string }) => {
+      const started = context.db.createStartingWorkerDispatch({
+        taskId: task.taskId,
+        taskRunId: association.runId,
+        creator: { kind: 'system' },
+        maxDepth: 10,
+        startOptions: { agent: 'claude' }
+      })
+      context.db.markWorkerDispatchReady(started.dispatch.id)
+      return { ok: true as const, dispatchId: started.dispatch.id }
+    })
     const executor = new MiotsuObjectiveExecutor(
       context.db,
       ports({
+        dispatch,
         probe: async () => {
           probes += 1
           const head = probes === 1 ? SHA : moved
@@ -683,8 +705,31 @@ describe('Miotsu objective production adapters', () => {
       })
     )
     const advanced = await executor.advance(association, objectiveRecord)
-    expect(advanced.passedIssues).toEqual([101])
+    expect(advanced.passedIssues).toEqual([])
     expect(probes).toBe(2)
+    expect(heads).toEqual([SHA])
+    const review = context.db
+      .listTasks({ runId: association.runId })
+      .findLast((task) => task.parent_id === binding.taskId)!
+    expect(review.spec).toContain(`head=${moved}`)
+    context.db.completeActiveDispatchesForTask(review.id)
+    context.db.updateTaskStatus(
+      review.id,
+      'completed',
+      JSON.stringify({
+        review: {
+          verdict: 'approve',
+          headSha: moved,
+          ref: 'test-review:moved',
+          nonce: objectiveReviewTaskNonce(review)
+        },
+        findings: []
+      })
+    )
+
+    const finished = await executor.advance(association, objectiveRecord)
+    expect(finished.passedIssues).toEqual([101])
+    expect(probes).toBe(3)
     expect(heads).toEqual([SHA, moved])
   })
 

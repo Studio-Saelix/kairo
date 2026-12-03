@@ -5,6 +5,10 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import { observeWorkerEnd } from '../../runtime/orchestration/workers/lifecycle/worker-exit-observation'
 import { reportWorkerModelWait } from '../../runtime/orchestration/workers/turn-stops/worker-model-wait-report'
+import {
+  sendWorkerReport,
+  stopReportId
+} from '../../runtime/orchestration/workers/turn-stops/worker-turn-stop-report'
 import { createObjectiveTestContext } from './miotsu-objective-test-fixture'
 import { MiotsuObjectiveExecutor } from './miotsu-objective-executor'
 import {
@@ -20,6 +24,7 @@ import {
 import { readObjectiveReviewForProbe } from './miotsu-objective-review-provenance'
 import {
   MAX_OBJECTIVE_REVIEW_ATTEMPTS,
+  objectiveReviewTaskNonce,
   reviewTaskReviewAttempt
 } from './miotsu-objective-review-task'
 
@@ -32,16 +37,19 @@ afterEach(async () => {
 
 type TestContext = Awaited<ReturnType<typeof createObjectiveTestContext>>
 
-const EXACT_BLOCK_IN_PROSE = [
-  'The review is complete.',
-  '',
-  'Verdict: approve',
-  `Commit: ${SHA}`,
-  'Findings:',
-  '```json',
-  '[]',
-  '```'
-].join('\n')
+function exactBlock(nonce: string): string {
+  return [
+    'The review is complete.',
+    '',
+    'Verdict: approve',
+    `Commit: ${SHA}`,
+    `Nonce: ${nonce}`,
+    'Findings:',
+    '```json',
+    '[]',
+    '```'
+  ].join('\n')
+}
 
 async function startedObjective(): Promise<{
   context: TestContext
@@ -154,6 +162,42 @@ describe('objective review recovery sequences', () => {
     expect(merge).not.toHaveBeenCalled()
     expect(context.db.getTask(review.id)?.result).toContain('review_unavailable')
     expect(dispatch).toHaveBeenCalledTimes(2)
+  })
+
+  it('refuses the prompt example cropped without the issued nonce', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+    completeImplementation(context, binding.taskId, association.runId)
+    const dispatch = dispatchReview(context, association.runId)
+    const merge = vi.fn(async () => ({ ok: true as const, mergeSha: 'e'.repeat(40) }))
+    const executor = new MiotsuObjectiveExecutor(context.db, ports({ dispatch, merge }))
+    await executor.advance(association, objectiveRecord)
+
+    const review = latestReviewTask(context, association, binding.taskId)
+    const reviewDispatch = context.db.getDispatchContext(review.id)!
+    const lines = review.spec.split('\n')
+    const start = lines.findIndex((line) => line.startsWith('For an approval with no findings'))
+    const end = lines.indexOf(
+      'Use approved-with-findings-resolved or changes_requested instead of approve when they apply.'
+    )
+    expect(start).toBeGreaterThanOrEqual(0)
+    expect(end).toBeGreaterThan(start)
+    const excerpt = lines.slice(start, end).join('\n')
+    expect(excerpt).not.toContain(objectiveReviewTaskNonce(review)!)
+    expect(
+      sendWorkerReport(
+        context.db,
+        { kind: 'local', dispatch: reviewDispatch },
+        { from: 'reviewer', reason: 'needs-input', lastOutput: excerpt },
+        stopReportId(reviewDispatch.id, 'permission-screen'),
+        workerDeps(context)
+      )
+    ).toBe(true)
+
+    const advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.passedIssues).toEqual([])
+    expect(advanced.failedIssues).toEqual([])
+    expect(merge).not.toHaveBeenCalled()
   })
 
   it('refuses an incomplete block without findings and retries the review', async () => {
@@ -272,7 +316,13 @@ describe('objective review recovery sequences', () => {
 
     const review = latestReviewTask(context, association, binding.taskId)
     const reviewDispatch = context.db.getDispatchContext(review.id)!
-    arrive = () => recordStopReport(context, association, reviewDispatch.id, EXACT_BLOCK_IN_PROSE)
+    arrive = () =>
+      recordStopReport(
+        context,
+        association,
+        reviewDispatch.id,
+        exactBlock(objectiveReviewTaskNonce(review)!)
+      )
 
     const advanced = await executor.advance(association, objectiveRecord)
 

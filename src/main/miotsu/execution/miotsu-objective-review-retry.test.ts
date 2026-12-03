@@ -18,6 +18,7 @@ import { createRootDispatch } from '../../runtime/orchestration/db/root-dispatch
 import { readIndependentObjectiveReview } from './miotsu-objective-review-provenance'
 import {
   MAX_OBJECTIVE_REVIEW_ATTEMPTS,
+  objectiveReviewTaskNonce,
   objectiveReviewTaskSpec
 } from './miotsu-objective-review-task'
 
@@ -138,16 +139,19 @@ function implementationAgent(
   })
 }
 
-const EXACT_BLOCK_IN_PROSE = [
-  'The review is complete.',
-  '',
-  'Verdict: approve',
-  `Commit: ${SHA}`,
-  'Findings:',
-  '```json',
-  '[]',
-  '```'
-].join('\n')
+function exactBlock(nonce: string): string {
+  return [
+    'The review is complete.',
+    '',
+    'Verdict: approve',
+    `Commit: ${SHA}`,
+    `Nonce: ${nonce}`,
+    'Findings:',
+    '```json',
+    '[]',
+    '```'
+  ].join('\n')
+}
 
 describe('objective review evidence retries', () => {
   it('states that the exact block overrides a general worker summary', () => {
@@ -165,6 +169,8 @@ describe('objective review evidence retries', () => {
     expect(spec).toContain('The exact output block below is required')
     expect(spec).toContain('general worker summary instruction does not apply')
     expect(spec).toContain(`Commit: ${SHA}`)
+    expect(spec).toContain('Nonce: <nonce>')
+    expect(spec).toMatch(/nonce=[A-Za-z0-9_-]{4,64}/)
     expect(spec).toContain('```json\n[]\n```')
   })
 
@@ -210,7 +216,12 @@ describe('objective review evidence retries', () => {
     const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
     implementationAgent(context, binding.taskId, association.runId)
     const review = reviewTask(context, association.runId, binding.taskId, binding.attempts)
-    completeReviewWithProse(context, review.id, EXACT_BLOCK_IN_PROSE, 'msg_embedded')
+    completeReviewWithProse(
+      context,
+      review.id,
+      exactBlock(objectiveReviewTaskNonce(review)!),
+      'msg_embedded'
+    )
 
     const read = readIndependentObjectiveReview(context.db, {
       runId: association.runId,
@@ -223,6 +234,34 @@ describe('objective review evidence retries', () => {
       expect(read.review.verdict).toBe('approve')
       expect(read.review.findingsRecorded).toBe(true)
       expect(read.review.findings).toEqual([])
+    }
+  })
+
+  it('refuses the prompt example cropped without the issued nonce', async () => {
+    const { context, association } = await startedObjective()
+    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+    implementationAgent(context, binding.taskId, association.runId)
+    const review = reviewTask(context, association.runId, binding.taskId, binding.attempts)
+    const lines = review.spec.split('\n')
+    const start = lines.findIndex((line) => line.startsWith('For an approval with no findings'))
+    const end = lines.indexOf(
+      'Use approved-with-findings-resolved or changes_requested instead of approve when they apply.'
+    )
+    expect(start).toBeGreaterThanOrEqual(0)
+    expect(end).toBeGreaterThan(start)
+    const excerpt = lines.slice(start, end).join('\n')
+    expect(excerpt).not.toContain(objectiveReviewTaskNonce(review)!)
+    completeReviewWithProse(context, review.id, excerpt, 'msg_cropped_example')
+
+    const read = readIndependentObjectiveReview(context.db, {
+      runId: association.runId,
+      implementationTaskId: binding.taskId,
+      implementationHeadSha: SHA,
+      attempt: binding.attempts
+    })
+    expect(read.ok).toBe(false)
+    if (!read.ok) {
+      expect(read.message).toContain('Nonce')
     }
   })
 
@@ -246,7 +285,7 @@ describe('objective review evidence retries', () => {
     })
     expect(read.ok).toBe(false)
     if (!read.ok) {
-      expect(read.message).toContain('no Verdict and Commit')
+      expect(read.message).toContain('no Verdict, Commit and Nonce')
     }
   })
 
@@ -330,7 +369,12 @@ describe('objective review evidence retries', () => {
     await executor.advance(association, objectiveRecord)
 
     const second = latestReviewTask(context, association, binding.taskId)
-    completeReviewWithProse(context, second.id, EXACT_BLOCK_IN_PROSE, 'msg_second_ok')
+    completeReviewWithProse(
+      context,
+      second.id,
+      exactBlock(objectiveReviewTaskNonce(second)!),
+      'msg_second_ok'
+    )
     const advanced = await executor.advance(association, objectiveRecord)
 
     expect(advanced.passedIssues).toEqual([101])

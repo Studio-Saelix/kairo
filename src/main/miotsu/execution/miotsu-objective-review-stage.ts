@@ -122,10 +122,7 @@ export async function advanceObjectiveReview(
     })
   }
 
-  const retryAfterFailure = async (message: string): Promise<'pending' | 'paused' | 'failed'> => {
-    if (headSha === undefined) {
-      return failWithoutHead()
-    }
+  const recordAttemptFailure = (message: string): void => {
     const current = freshBinding()
     // A Task may predate this counter (an upgraded store); the Task ordinal is the real attempt.
     const recordedAttempts =
@@ -135,8 +132,40 @@ export async function advanceObjectiveReview(
     if (current.reviewFailures < recordedAttempts) {
       db.recordMiotsuObjectiveIssueReviewFailure(key, binding.issueId, message)
     }
+  }
+
+  const retryAfterFailure = async (message: string): Promise<'pending' | 'paused' | 'failed'> => {
+    if (headSha === undefined) {
+      return failWithoutHead()
+    }
+    recordAttemptFailure(message)
     if (freshBinding().reviewFailures >= MAX_OBJECTIVE_REVIEW_ATTEMPTS) {
       return pauseForExhaustion(message)
+    }
+    reviewTask = createNextReview()
+    return dispatchReview(reviewTask)
+  }
+
+  const retryAfterHeadMove = async (
+    pinnedHead: string
+  ): Promise<'pending' | 'paused' | 'failed'> => {
+    if (headSha === undefined) {
+      return failWithoutHead()
+    }
+    const message = `review_head_moved: review Task ${reviewTask?.id ?? 'unknown'} was pinned to ${pinnedHead}, but the issue head is now ${headSha}; re-reviewing the new head.`
+    recordAttemptFailure(message)
+    if (freshBinding().reviewFailures >= MAX_OBJECTIVE_REVIEW_ATTEMPTS) {
+      return failObjectiveIssueGate(
+        environment,
+        association,
+        objective,
+        binding,
+        'review_head_moved',
+        `The issue head kept moving across ${MAX_OBJECTIVE_REVIEW_ATTEMPTS} review attempts; the last review was pinned to ${pinnedHead} but the head is ${headSha}.`,
+        false,
+        pause,
+        attempt
+      )
     }
     reviewTask = createNextReview()
     return dispatchReview(reviewTask)
@@ -226,10 +255,13 @@ export async function advanceObjectiveReview(
     headSha = fresh.evidence?.implementation?.headSha
   }
   if (reviewTask.status === 'completed') {
-    // A recovered verdict must match the head read after it; an ordinary completion keeps its pin.
     const pinnedHead = objectiveReviewTaskHead(reviewTask)
-    const reportHead = recovered ? headSha : (pinnedHead ?? headSha)
-    if (reportHead === undefined) {
+    if (pinnedHead !== null && headSha !== undefined && pinnedHead !== headSha) {
+      // The head moved after this review was pinned: that is transient, so re-review the new head.
+      return { outcome: await retryAfterHeadMove(pinnedHead) }
+    }
+    const reportHead = headSha ?? pinnedHead
+    if (reportHead === null || reportHead === undefined) {
       return { outcome: await failWithoutHead() }
     }
     const report = readObjectiveReviewTaskReport(db, {

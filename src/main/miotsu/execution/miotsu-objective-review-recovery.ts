@@ -6,11 +6,13 @@ import type {
 } from '../../runtime/orchestration/db/orchestration-records'
 import { getActiveDispatchForTask } from '../../runtime/orchestration/db/dispatch-context/task-dispatch-reconciliation'
 import { parseDispatchUtcMs } from '../../runtime/orchestration/db/messages/dispatch-read-mail'
+import { objectiveTaskWorkerAgent } from './miotsu-objective-review-provenance'
+import { parseCompleteObjectiveReviewReportText } from './miotsu-objective-review-verdict-text'
 import {
-  objectiveTaskWorkerAgent,
-  parseCompleteObjectiveReviewReportText
-} from './miotsu-objective-review-provenance'
-import { findObjectiveReviewTask, objectiveReviewTaskHead } from './miotsu-objective-review-task'
+  findObjectiveReviewTask,
+  objectiveReviewTaskHead,
+  objectiveReviewTaskNonce
+} from './miotsu-objective-review-task'
 
 const TERMINAL_WORKER_STATES = new Set(['succeeded', 'failed', 'stopped', 'abandoned'])
 const STOP_REPORT_PREFIXES = ['msg_stop_', 'msg_rest_']
@@ -118,7 +120,8 @@ export function recoverPrintedObjectiveReview(
     return false
   }
   const pinnedHead = objectiveReviewTaskHead(reviewTask)
-  if (pinnedHead === null) {
+  const nonce = objectiveReviewTaskNonce(reviewTask)
+  if (pinnedHead === null || nonce === null) {
     return false
   }
   const reviewer = objectiveTaskWorkerAgent(db, reviewTask.id)
@@ -129,7 +132,7 @@ export function recoverPrintedObjectiveReview(
   const output = readObjectiveReviewRecordedOutput(db, reviewTask)
     .map((entry) => ({
       entry,
-      report: parseCompleteObjectiveReviewReportText(entry.text, entry.messageId, pinnedHead)
+      report: parseCompleteObjectiveReviewReportText(entry.text, entry.messageId, pinnedHead, nonce)
     }))
     .find((candidate) => candidate.report !== null)
   if (output === undefined || output.report === null) {

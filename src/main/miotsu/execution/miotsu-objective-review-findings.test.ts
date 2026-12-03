@@ -19,7 +19,7 @@ import {
   completeObjectiveReview
 } from './miotsu-objective-executor-test-data'
 import { readIndependentObjectiveReview } from './miotsu-objective-review-provenance'
-import { objectiveReviewTaskSpec } from './miotsu-objective-review-task'
+import { objectiveReviewTaskNonce, objectiveReviewTaskSpec } from './miotsu-objective-review-task'
 import { evaluateMiotsuObjectiveIssueGate } from './miotsu-objective-gate'
 
 let cleanup: (() => Promise<void>) | null = null
@@ -87,6 +87,9 @@ function completeReview(
     startOptions: { agent: 'claude' }
   })
   context.db.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
+  const nonce = objectiveReviewTaskNonce(context.db.getTask(reviewId)!)
+  const withNonce =
+    nonce === null || /^[ \t]*nonce[ \t]*:/im.test(body) ? body : `${body}\nNonce: ${nonce}`
   context.db.updateTaskStatus(
     reviewId,
     'completed',
@@ -95,7 +98,7 @@ function completeReview(
       outcome: 'completed',
       messageId,
       subject: 'Review done',
-      body
+      body: withNonce
     })
   )
 }
@@ -375,7 +378,12 @@ describe('objective review finding formats', () => {
       review.id,
       'completed',
       JSON.stringify({
-        review: { verdict: 'approve', headSha: SHA, ref: 'https://code.example.test/review/3' },
+        review: {
+          verdict: 'approve',
+          headSha: SHA,
+          ref: 'https://code.example.test/review/3',
+          nonce: objectiveReviewTaskNonce(review)
+        },
         findings: [{ id: 'F1', severity: 'blocking', status: 'open', summary: 'Not fixed' }]
       })
     )

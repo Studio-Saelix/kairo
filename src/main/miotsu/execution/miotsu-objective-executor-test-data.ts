@@ -9,7 +9,7 @@ import type {
   MiotsuObjectiveRunResult
 } from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
-import { objectiveReviewTaskSpec } from './miotsu-objective-review-task'
+import { objectiveReviewTaskNonce, objectiveReviewTaskSpec } from './miotsu-objective-review-task'
 
 export const INSTALLATION = '3f2504e0-4f89-41d3-9a0c-0305e82c3301'
 export const API_ORIGIN = 'https://miotsu.example.test'
@@ -281,11 +281,12 @@ export function completeObjectiveReview(
     startOptions: { agent: 'reviewer-test-agent' }
   })
   context.db.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
+  const nonce = objectiveReviewTaskNonce(task)
   context.db.updateTaskStatus(
     task.id,
     'completed',
     JSON.stringify({
-      review: { verdict: 'approve', headSha: SHA, ref: `test-review:${task.id}` },
+      review: { verdict: 'approve', headSha: SHA, ref: `test-review:${task.id}`, nonce },
       findings: []
     })
   )

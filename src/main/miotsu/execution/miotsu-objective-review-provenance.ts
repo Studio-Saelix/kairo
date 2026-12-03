@@ -1,25 +1,24 @@
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
-import type {
-  MiotsuObjectiveEvidenceFinding,
-  MiotsuObjectiveObservedReview
-} from '../../../shared/miotsu/miotsu-objective-types'
+import type { MiotsuObjectiveObservedReview } from '../../../shared/miotsu/miotsu-objective-types'
 import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
 import {
   mergeReviewFindings,
-  parseFencedFindingsArray,
   parseStructuredFindings,
   parseStructuredFindingsFromText
 } from './miotsu-objective-review-findings'
-import { findObjectiveReviewTask, objectiveReviewTaskHead } from './miotsu-objective-review-task'
-
-export type MiotsuObjectiveReviewReport = Readonly<{
-  verdict: MiotsuObjectiveObservedReview['verdict']
-  headSha: string
-  ref: string
-  reviewer: string
-  findingsRecorded: boolean
-  findings: readonly MiotsuObjectiveEvidenceFinding[]
-}>
+import {
+  findObjectiveReviewTask,
+  objectiveReviewTaskHead,
+  objectiveReviewTaskNonce
+} from './miotsu-objective-review-task'
+import {
+  citedCommit,
+  citedNonce,
+  citedVerdict,
+  isObjectiveReviewTemplateEcho,
+  reviewVerdict,
+  type MiotsuObjectiveReviewReport
+} from './miotsu-objective-review-verdict-text'
 
 export type MiotsuObjectiveReviewRead =
   | { ok: true; review: MiotsuObjectiveObservedReview }
@@ -145,11 +144,18 @@ export function readObjectiveReviewTaskReport(
       message: `review unavailable: review Task ${reviewTask.id} is pinned to ${pinnedHead ?? 'no commit'}, not ${input.implementationHeadSha}.`
     }
   }
-  const report = parseReviewReport(reviewTask.result)
+  const nonce = objectiveReviewTaskNonce(reviewTask)
+  if (nonce === null) {
+    return {
+      ok: false,
+      message: `review unavailable: review Task ${reviewTask.id} has no issued nonce, so a verdict cannot be attributed.`
+    }
+  }
+  const report = parseReviewReport(reviewTask.result, nonce)
   if (report === null || report.headSha !== input.implementationHeadSha) {
     return {
       ok: false,
-      message: `review report refused: review Task ${reviewTask.id} has no Verdict and Commit for ${input.implementationHeadSha}.`
+      message: `review report refused: review Task ${reviewTask.id} has no Verdict, Commit and Nonce for ${input.implementationHeadSha}.`
     }
   }
   return { ok: true, report }
@@ -164,46 +170,10 @@ export function objectiveTaskWorkerAgent(db: OrchestrationDb, taskId: string): s
   return options === undefined ? null : workerStartOptionsAgent(options)
 }
 
-const REVIEW_TEMPLATE_ECHOES = [
-  'kairo objective review task',
-  'the body is exactly',
-  'a fenced json block',
-  'the exact output block below is required',
-  'general worker summary instruction does not apply'
-] as const
-
-/** A terminal screen can echo the review prompt; its instructions are not the reviewer's verdict. */
-function isObjectiveReviewTemplateEcho(text: string): boolean {
-  const lower = text.toLowerCase()
-  return REVIEW_TEMPLATE_ECHOES.some((marker) => lower.includes(marker))
-}
-
-/** A recovered printed verdict is complete only as the exact required block for the pinned head. */
-export function parseCompleteObjectiveReviewReportText(
-  text: string,
-  messageId: string,
-  pinnedHead: string
+function parseReviewReport(
+  result: string | null,
+  nonce: string
 ): MiotsuObjectiveReviewReport | null {
-  if (messageId.length === 0 || isObjectiveReviewTemplateEcho(text)) {
-    return null
-  }
-  const verdict = verdictLine(text)
-  const headSha = commitLine(text)
-  const structured = parseFencedFindingsArray(text)
-  if (verdict === null || headSha === null || headSha !== pinnedHead || structured === null) {
-    return null
-  }
-  return {
-    verdict,
-    headSha,
-    ref: `worker_report:${messageId}`,
-    reviewer: '',
-    findingsRecorded: true,
-    findings: mergeReviewFindings(structured, text)
-  }
-}
-
-function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport | null {
   if (result === null) {
     return null
   }
@@ -221,7 +191,7 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
     const verdict = reviewVerdict(source.verdict)
     const headSha = typeof source.headSha === 'string' ? source.headSha : null
     const ref = typeof source.ref === 'string' && source.ref.length > 0 ? source.ref : null
-    if (verdict === null || headSha === null || ref === null) {
+    if (verdict === null || headSha === null || ref === null || source.nonce !== nonce) {
       return null
     }
     const body = typeof parsed.body === 'string' ? parsed.body : ''
@@ -251,7 +221,12 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
   }
   const headSha = citedCommit(text)
   const verdict = citedVerdict(text)
-  if (headSha === null || verdict === null || messageId.length === 0) {
+  if (
+    headSha === null ||
+    verdict === null ||
+    citedNonce(text) !== nonce ||
+    messageId.length === 0
+  ) {
     return null
   }
   const structured =
@@ -264,53 +239,6 @@ function parseReviewReport(result: string | null): MiotsuObjectiveReviewReport |
     findingsRecorded: structured !== null,
     findings: mergeReviewFindings(structured, body)
   }
-}
-
-function reviewVerdict(value: unknown): MiotsuObjectiveReviewReport['verdict'] | null {
-  return value === 'approve' ||
-    value === 'approved-with-findings-resolved' ||
-    value === 'changes_requested'
-    ? value
-    : null
-}
-
-/** A review report must cite the exact commit it reviewed; nothing is inferred when it does not. */
-function citedCommit(text: string): string | null {
-  return /\b(?:commit|head|sha)\s*[:=]?\s*([0-9a-f]{40})\b/i.exec(text)?.[1] ?? null
-}
-
-function verdictLine(text: string): MiotsuObjectiveReviewReport['verdict'] | null {
-  const match =
-    /^[ \t]*verdict[ \t]*:[ \t]*(approved-with-findings-resolved|changes[ _]requested|approve)[ \t]*$/im.exec(
-      text
-    )
-  if (match === null) {
-    return null
-  }
-  const value = match[1].toLowerCase().replace(/[ _]/g, '_')
-  if (value === 'approved-with-findings-resolved') {
-    return 'approved-with-findings-resolved'
-  }
-  return value === 'approve' ? 'approve' : 'changes_requested'
-}
-
-function commitLine(text: string): string | null {
-  return /^[ \t]*commit[ \t]*:[ \t]*([0-9a-f]{40})[ \t]*$/im.exec(text)?.[1] ?? null
-}
-
-function citedVerdict(text: string): MiotsuObjectiveReviewReport['verdict'] | null {
-  const match =
-    /\bverdict\s*[:=]\s*(approved-with-findings-resolved|changes[ _]requested|approve)\b/i.exec(
-      text
-    )
-  if (match === null) {
-    return null
-  }
-  const value = match[1].toLowerCase().replace(/[ _]/g, '_')
-  if (value === 'approved-with-findings-resolved') {
-    return 'approved-with-findings-resolved'
-  }
-  return value === 'approve' ? 'approve' : 'changes_requested'
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

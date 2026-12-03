@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
+  MiotsuObjectiveIssueBinding,
   MiotsuObjectiveRecord,
   MiotsuObjectiveRunAssociation
 } from '../../../shared/miotsu/miotsu-objective-types'
@@ -12,11 +13,16 @@ import {
   bindingKey,
   bindings,
   objective,
+  observed,
   ports
 } from './miotsu-objective-executor-test-data'
-import { readIndependentObjectiveReview } from './miotsu-objective-review-provenance'
+import {
+  readIndependentObjectiveReview,
+  readObjectiveReviewForProbe
+} from './miotsu-objective-review-provenance'
 import {
   MAX_OBJECTIVE_REVIEW_ATTEMPTS,
+  objectiveReviewTaskNonce,
   reviewTaskReviewAttempt
 } from './miotsu-objective-review-task'
 
@@ -29,16 +35,19 @@ afterEach(async () => {
 
 type TestContext = Awaited<ReturnType<typeof createObjectiveTestContext>>
 
-const EXACT_BLOCK_IN_PROSE = [
-  'The review is complete.',
-  '',
-  'Verdict: approve',
-  `Commit: ${SHA}`,
-  'Findings:',
-  '```json',
-  '[]',
-  '```'
-].join('\n')
+function exactBlock(nonce: string, headSha = SHA): string {
+  return [
+    'The review is complete.',
+    '',
+    'Verdict: approve',
+    `Commit: ${headSha}`,
+    `Nonce: ${nonce}`,
+    'Findings:',
+    '```json',
+    '[]',
+    '```'
+  ].join('\n')
+}
 
 async function startedObjective(): Promise<{
   context: TestContext
@@ -130,6 +139,35 @@ function expireDispatch(context: TestContext, taskId: string): void {
     .run('2000-01-01 00:00:00', dispatch.id)
 }
 
+function probeReadingHead(
+  context: TestContext,
+  association: MiotsuObjectiveRunAssociation,
+  binding: MiotsuObjectiveIssueBinding,
+  head: () => string
+) {
+  return vi.fn(async () => {
+    const current = head()
+    const review = readObjectiveReviewForProbe(context.db, {
+      runId: association.runId,
+      implementationTaskId: binding.taskId,
+      implementationHeadSha: current,
+      attempt: binding.attempts
+    })
+    if (!review.ok) {
+      throw new Error(review.message)
+    }
+    return {
+      issuePresent: true,
+      issueIdentifier: 'MKT-101',
+      repositoryState: 'clean' as const,
+      headSha: current,
+      evidence: JSON.parse(
+        JSON.stringify(observed(101, { review: review.review })).replaceAll(SHA, current)
+      )
+    }
+  })
+}
+
 describe('objective review without worker_done', () => {
   it('consumes a verdict printed before the worker stopped without reporting', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
@@ -141,7 +179,12 @@ describe('objective review without worker_done', () => {
     await executor.advance(association, objectiveRecord)
     const review = latestReviewTask(context, association, binding.taskId)
     const reviewDispatch = context.db.getDispatchContext(review.id)!
-    recordStopReport(context, association, reviewDispatch.id, EXACT_BLOCK_IN_PROSE)
+    recordStopReport(
+      context,
+      association,
+      reviewDispatch.id,
+      exactBlock(objectiveReviewTaskNonce(review)!)
+    )
 
     const advanced = await executor.advance(association, objectiveRecord)
 
@@ -212,6 +255,75 @@ describe('objective review without worker_done', () => {
     expect(after.paused).toBe(true)
     expect(after.lastError).toContain('review_attempts_exhausted')
     expect(after.lastError).toContain('review_timeout')
+    expect(dispatch).toHaveBeenCalledTimes(MAX_OBJECTIVE_REVIEW_ATTEMPTS)
+  })
+
+  it('re-probes and re-pins a head that moved before the first probe, then passes', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+    completeImplementation(context, binding.taskId, association.runId)
+    const dispatch = dispatchReview(context, association.runId)
+    let head = SHA
+    const probe = probeReadingHead(context, association, binding, () => head)
+    const merge = vi.fn(async () => ({ ok: true as const, mergeSha: 'e'.repeat(40) }))
+    const executor = new MiotsuObjectiveExecutor(context.db, ports({ dispatch, probe, merge }))
+
+    await executor.advance(association, objectiveRecord)
+    const first = latestReviewTask(context, association, binding.taskId)
+    recordStopReport(
+      context,
+      association,
+      context.db.getDispatchContext(first.id)!.id,
+      exactBlock(objectiveReviewTaskNonce(first)!)
+    )
+    const moved = 'd'.repeat(40)
+    head = moved
+
+    let advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.passedIssues).toEqual([])
+    expect(advanced.failedIssues).toEqual([])
+    expect(dispatch).toHaveBeenCalledTimes(2)
+    const second = latestReviewTask(context, association, binding.taskId)
+    expect(second.id).not.toBe(first.id)
+    expect(second.spec).toContain(`head=${moved}`)
+
+    recordStopReport(
+      context,
+      association,
+      context.db.getDispatchContext(second.id)!.id,
+      exactBlock(objectiveReviewTaskNonce(second)!, moved)
+    )
+    advanced = await executor.advance(association, objectiveRecord)
+    expect(advanced.passedIssues).toEqual([101])
+    expect(merge).toHaveBeenCalledTimes(1)
+  })
+
+  it('fails with the head-move reason once the review bound is exhausted', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
+    completeImplementation(context, binding.taskId, association.runId)
+    const dispatch = dispatchReview(context, association.runId)
+    let head = SHA
+    const probe = probeReadingHead(context, association, binding, () => head)
+    const executor = new MiotsuObjectiveExecutor(context.db, ports({ dispatch, probe }))
+
+    let advanced = await executor.advance(association, objectiveRecord)
+    for (const moved of ['d'.repeat(40), 'e'.repeat(40), 'f'.repeat(40)]) {
+      const review = latestReviewTask(context, association, binding.taskId)
+      recordStopReport(
+        context,
+        association,
+        context.db.getDispatchContext(review.id)!.id,
+        exactBlock(objectiveReviewTaskNonce(review)!, head)
+      )
+      head = moved
+      advanced = await executor.advance(association, objectiveRecord)
+    }
+
+    expect(advanced.failedIssues).toEqual([101])
+    expect(advanced.pausedIssues).toEqual([])
+    const after = context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)!
+    expect(after.lastError).toContain('review_head_moved')
     expect(dispatch).toHaveBeenCalledTimes(MAX_OBJECTIVE_REVIEW_ATTEMPTS)
   })
 })
