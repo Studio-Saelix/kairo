@@ -164,9 +164,13 @@ it('requires the exact release branch, head repository, base and App author', ()
     appAuthor: APP
   }
   expect(selectReleasePullRequests([accepted], options)).toEqual([accepted])
+  const component = pullRequest('release-sha', {
+    headBranchName: 'release-please--branches--main--components--kairo'
+  })
+  expect(selectReleasePullRequests([component], options)).toEqual([component])
   for (const rejected of [
     pullRequest('release-sha', {
-      headBranchName: 'release-please--branches--main--components--kairo'
+      headBranchName: 'release-please--branches--main--components--'
     }),
     pullRequest('release-sha', { headRepositoryFullName: 'someone/fork' }),
     pullRequest('release-sha', { baseBranchName: 'release' }),

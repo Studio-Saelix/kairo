@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest'
 import { extractReleaseSnapshot } from '../versioning/release-snapshot.mjs'
-import { assertReleaseBranchBase, markReleaseSnapshot } from './release-pr-freshness.mjs'
+import {
+  assertReleaseBranchBase,
+  markReleaseSnapshot,
+  withFreshReleaseBody
+} from './release-pr-freshness.mjs'
 
 function githubWith(parent) {
   const updates = []
@@ -61,6 +65,30 @@ it('ignores a zero PR number', async () => {
       headSha: 'event-sha'
     })
   ).resolves.toBeUndefined()
+})
+
+it('renders a fresh body with one snapshot and the configured footer', () => {
+  const body = [
+    'notes',
+    '',
+    '<!-- kairo-release-snapshot: ' + 'a'.repeat(40) + ' -->',
+    '',
+    '<!-- kairo-release-snapshot: ' + 'b'.repeat(40) + ' -->',
+    '',
+    'This PR was generated with Release Please.'
+  ].join('\n')
+  expect(extractReleaseSnapshot(body)).toBeNull()
+  const next = withFreshReleaseBody(body, 'c'.repeat(40), '## Performance\n\nNone, because test.')
+  expect(next.match(/kairo-release-snapshot/g)).toHaveLength(1)
+  expect(next).toContain(`kairo-release-snapshot: ${'c'.repeat(40)}`)
+  expect(next.match(/## Performance/g)).toHaveLength(1)
+  expect(next).not.toContain('a'.repeat(40))
+  expect(next).not.toContain('b'.repeat(40))
+  expect(
+    withFreshReleaseBody(next, 'c'.repeat(40), '## Performance\n\nNone, because test.').match(
+      /## Performance/g
+    )
+  ).toHaveLength(1)
 })
 
 it('writes the notes snapshot marker onto the release pull request', async () => {
