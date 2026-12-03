@@ -1,0 +1,24 @@
+# Changelog
+
+## [0.2.0](https://github.com/Studio-Saelix/kairo/compare/v0.1.0...v0.2.0) (2026-12-03)
+
+
+### Features
+
+* **release:** automate Kairo releases with release-please ([4b801b4](https://github.com/Studio-Saelix/kairo/commit/4b801b4f1b726074bdb803463e09c348b44506d4))
+
+
+### Bug Fixes
+
+* **miotsu:** recover a printed review verdict without worker_done ([#78](https://github.com/Studio-Saelix/kairo/issues/78)) ([2dd3d8e](https://github.com/Studio-Saelix/kairo/commit/2dd3d8e2de6dad60c52884ff0704dae97ea2be82))
+* **miotsu:** retire failed attempts and resume stale claims ([#74](https://github.com/Studio-Saelix/kairo/issues/74)) ([d77017a](https://github.com/Studio-Saelix/kairo/commit/d77017a9b9f66a92ac37d01a8738534649265387))
+* **miotsu:** retry objective review evidence within a bound ([#71](https://github.com/Studio-Saelix/kairo/issues/71)) ([4cbcdb4](https://github.com/Studio-Saelix/kairo/commit/4cbcdb479a7b9e843ce24e11af34d9ade90364d0))
+* **miotsu:** transition each issue when its gate passes ([#70](https://github.com/Studio-Saelix/kairo/issues/70)) ([ad76bee](https://github.com/Studio-Saelix/kairo/commit/ad76beefd8b2e2c51dd109ca6580a5911cec659b))
+* **release:** backfill first-parent commit files ([af5820c](https://github.com/Studio-Saelix/kairo/commit/af5820c509e4b79d32e5433d17a369c897b6bbc7))
+* **release:** keep generated release PR checks green ([eb6cb7c](https://github.com/Studio-Saelix/kairo/commit/eb6cb7c52b58b0ac922a80433ca9f979ca56321b))
+* **release:** refresh existing release PR body ([3cc7e48](https://github.com/Studio-Saelix/kairo/commit/3cc7e483d46d5e1b9607964faaee1e21588f7184))
+
+
+### Maintenance
+
+* **sync:** merge upstream stable v1.4.287 ([67ffd7f](https://github.com/Studio-Saelix/kairo/commit/67ffd7f76b5ee02e6b6aa8cb1f6c6de9adc93572))
