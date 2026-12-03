@@ -9,7 +9,7 @@ const DEFAULT_RENEWAL_MS = 5 * 60 * 1000
 type Timer = ReturnType<typeof setInterval>
 
 /** Loads the real adapters on first use so the scheduler never holds a worker-start import cycle. */
-function lazyProductionPorts(
+export function lazyProductionPorts(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb
 ): MiotsuObjectiveExecutionPorts {
@@ -21,7 +21,10 @@ function lazyProductionPorts(
   return {
     dispatch: async (task) => (await ports()).dispatch!(task),
     probe: async (input) => (await ports()).probe!(input),
-    merge: async (request) => (await ports()).merge!(request)
+    merge: async (request) => (await ports()).merge!(request),
+    // Without this the production executor never syncs the branch and a dependent starts
+    // from the base its prerequisite merged past (scenario B's merge conflict).
+    syncBranch: async (request) => (await ports()).syncBranch!(request)
   }
 }
 

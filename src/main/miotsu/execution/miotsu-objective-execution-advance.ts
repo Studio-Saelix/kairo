@@ -6,6 +6,7 @@ import type {
 } from '../../../shared/miotsu/miotsu-objective-types'
 import {
   bindMiotsuObjectiveExecution,
+  objectiveBindingKey,
   pauseMiotsuObjectiveExecution,
   readMiotsuObjectiveExecutionSnapshot
 } from './miotsu-objective-execution-binding'
@@ -55,7 +56,9 @@ export async function advanceMiotsuObjectiveExecution(
   const passed: number[] = []
   const failed: number[] = []
   const pausedIssues: number[] = []
+  const mergedThisTick = new Set<number>()
   let receiptPending = false
+  const key = objectiveBindingKey(association)
   for (const binding of snapshot.bindings) {
     if (binding.gateState === 'failed' || binding.paused) {
       continue
@@ -78,6 +81,8 @@ export async function advanceMiotsuObjectiveExecution(
     if (task?.status !== 'completed') {
       continue
     }
+    const mergeBefore = db.getMiotsuObjectiveIssueEvidence(key, binding.issueId)?.evidence?.merge
+      ?.mergeSha
     const outcome: MiotsuObjectiveIssueOutcome = await runObjectiveIssueGate(
       environment,
       association,
@@ -87,6 +92,11 @@ export async function advanceMiotsuObjectiveExecution(
     )
     if (outcome === 'passed') {
       passed.push(binding.issueId)
+      const mergeAfter = db.getMiotsuObjectiveIssueEvidence(key, binding.issueId)?.evidence?.merge
+        ?.mergeSha
+      if (mergeAfter !== undefined && mergeAfter !== mergeBefore) {
+        mergedThisTick.add(binding.issueId)
+      }
       if (readMiotsuObjectiveExecutionSnapshot(db, association).control.paused) {
         return blockedAdvance(passed, failed, pausedIssues, true)
       }
@@ -125,7 +135,8 @@ export async function advanceMiotsuObjectiveExecution(
     afterGates,
     (reason, actionKey) => {
       pauseMiotsuObjectiveExecution(db, association, reason, actionKey)
-    }
+    },
+    mergedThisTick
   )
   if (!dispatches.ok && dispatches.cancelled) {
     return cancelledAdvance(passed, failed, pausedIssues)
