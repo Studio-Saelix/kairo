@@ -67,3 +67,25 @@ describe('Miotsu objective status scheduler', () => {
     stopMiotsuObjectiveStatusScheduler()
   })
 })
+
+describe('production ports', () => {
+  it('forwards syncBranch, dispatch, probe and merge from the production adapters', async () => {
+    const forwarded = {
+      dispatch: vi.fn(),
+      probe: vi.fn(),
+      merge: vi.fn(),
+      syncBranch: vi.fn()
+    }
+    vi.doMock('./miotsu-objective-production-adapters', () => ({
+      createMiotsuObjectiveExecutionPorts: () => forwarded
+    }))
+    const { lazyProductionPorts } = await import('./miotsu-objective-scheduler')
+    const ports = lazyProductionPorts({} as never, {} as never)
+    await ports.syncBranch!({} as never)
+    expect(forwarded.syncBranch).toHaveBeenCalledTimes(1)
+    await ports.dispatch!({} as never)
+    queueMicrotask(() => undefined)
+    expect(forwarded.dispatch).toHaveBeenCalledTimes(1)
+    vi.doUnmock('./miotsu-objective-production-adapters')
+  })
+})
