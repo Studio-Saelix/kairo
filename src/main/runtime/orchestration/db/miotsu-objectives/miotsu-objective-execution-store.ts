@@ -5,7 +5,6 @@ export {
   listMiotsuObjectiveIssueBindings,
   setMiotsuObjectiveIssueGate,
   setMiotsuObjectiveIssuePaused,
-  incrementMiotsuObjectiveIssueAttempt,
   attachMiotsuObjectiveIssueBindingStore,
   type MiotsuObjectiveIssueBindingInput,
   type MiotsuObjectiveIssueBindingStoreMethods
@@ -28,6 +27,14 @@ export {
   type MiotsuObjectiveEvidenceState,
   type MiotsuObjectiveEvidenceStoreMethods
 } from './miotsu-objective-evidence-store'
+export {
+  incrementMiotsuObjectiveIssueAttempt,
+  incrementMiotsuObjectiveIssueReviewAttempt,
+  recordMiotsuObjectiveIssueReviewFailure,
+  resetMiotsuObjectiveIssueReviewCycle,
+  attachMiotsuObjectiveReviewAttemptStore,
+  type MiotsuObjectiveReviewAttemptStoreMethods
+} from './miotsu-objective-review-attempt-store'
 
 import {
   attachMiotsuObjectiveIssueBindingStore,
@@ -41,13 +48,19 @@ import {
   attachMiotsuObjectiveEvidenceStore,
   type MiotsuObjectiveEvidenceStoreMethods
 } from './miotsu-objective-evidence-store'
+import {
+  attachMiotsuObjectiveReviewAttemptStore,
+  type MiotsuObjectiveReviewAttemptStoreMethods
+} from './miotsu-objective-review-attempt-store'
 
 export type MiotsuObjectiveExecutionStoreMethods = MiotsuObjectiveIssueBindingStoreMethods &
   MiotsuObjectiveExecutionControlStoreMethods &
-  MiotsuObjectiveEvidenceStoreMethods
+  MiotsuObjectiveEvidenceStoreMethods &
+  MiotsuObjectiveReviewAttemptStoreMethods
 
 export function attachMiotsuObjectiveExecutionStore(ctor: { prototype: object }): void {
   attachMiotsuObjectiveIssueBindingStore(ctor)
   attachMiotsuObjectiveExecutionControlStore(ctor)
   attachMiotsuObjectiveEvidenceStore(ctor)
+  attachMiotsuObjectiveReviewAttemptStore(ctor)
 }

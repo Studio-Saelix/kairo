@@ -24,6 +24,10 @@ export type MiotsuObjectiveReviewRead =
   | { ok: true; review: MiotsuObjectiveObservedReview }
   | { ok: false; message: string }
 
+export type MiotsuObjectiveReviewTaskReportRead =
+  | { ok: true; report: MiotsuObjectiveReviewReport }
+  | { ok: false; message: string }
+
 /**
  * A verdict counts only when the objective's own review Task, whose agent differs from the
  * implementation worker, reports the exact commit the Task was pinned to. No other Task can
@@ -71,24 +75,67 @@ function readObjectiveReview(
       message: `review unavailable: the implementation worker for ${input.implementationTaskId} has no recorded agent, so independence cannot be proven.`
     }
   }
+  const noReview = (message: string): MiotsuObjectiveReviewRead =>
+    missingIsNone
+      ? { ok: true, review: { verdict: 'none', findingsRecorded: false, findings: [] } }
+      : { ok: false, message }
+  const reportRead = readObjectiveReviewTaskReport(db, input)
+  if (!reportRead.ok) {
+    return noReview(reportRead.message)
+  }
   const reviewTask = findObjectiveReviewTask(db, {
     runId: input.runId,
     implementationTaskId: input.implementationTaskId,
     attempt: input.attempt
   })
-  const noReview = (message: string): MiotsuObjectiveReviewRead =>
-    missingIsNone
-      ? { ok: true, review: { verdict: 'none', findingsRecorded: false, findings: [] } }
-      : { ok: false, message }
-  if (reviewTask === null) {
+  const report = reportRead.report
+  const reviewer = reviewTask === null ? null : workerAgentOfTask(db, reviewTask.id)
+  if (reviewer === null || reviewer.length === 0) {
     return noReview(
-      `review unavailable: no review Task exists for implementation ${input.implementationTaskId} attempt ${input.attempt}.`
+      `review unavailable: review Task ${reviewTask?.id ?? 'unknown'} has no recorded reviewer agent.`
     )
   }
+  if (reviewer === implementationAgent) {
+    return noReview(`review unavailable: ${reviewer} implemented and reviewed its own work.`)
+  }
+  return {
+    ok: true,
+    review: {
+      verdict: report.verdict,
+      ref: report.ref,
+      reviewer,
+      findingsRecorded: report.findingsRecorded,
+      findings: report.findings
+    }
+  }
+}
+
+/** Reads only the pinned verdict block; independence stays a separate provenance check. */
+export function readObjectiveReviewTaskReport(
+  db: OrchestrationDb,
+  input: {
+    runId: string
+    implementationTaskId: string
+    implementationHeadSha: string
+    attempt: number
+  }
+): MiotsuObjectiveReviewTaskReportRead {
+  const reviewTask = findObjectiveReviewTask(db, {
+    runId: input.runId,
+    implementationTaskId: input.implementationTaskId,
+    attempt: input.attempt
+  })
+  if (reviewTask === null) {
+    return {
+      ok: false,
+      message: `review unavailable: no review Task exists for implementation ${input.implementationTaskId} attempt ${input.attempt}.`
+    }
+  }
   if (reviewTask.status !== 'completed') {
-    return noReview(
-      `review unavailable: review Task ${reviewTask.id} is ${reviewTask.status}, not completed.`
-    )
+    return {
+      ok: false,
+      message: `review unavailable: review Task ${reviewTask.id} is ${reviewTask.status}, not completed.`
+    }
   }
   const pinnedHead = objectiveReviewTaskHead(reviewTask)
   if (pinnedHead !== input.implementationHeadSha) {
@@ -101,32 +148,10 @@ function readObjectiveReview(
   if (report === null || report.headSha !== input.implementationHeadSha) {
     return {
       ok: false,
-      message: `review unavailable: review Task ${reviewTask.id} did not report commit ${input.implementationHeadSha}.`
+      message: `review report refused: review Task ${reviewTask.id} has no Verdict and Commit for ${input.implementationHeadSha}.`
     }
   }
-  const reviewer = workerAgentOfTask(db, reviewTask.id)
-  if (reviewer === null || reviewer.length === 0) {
-    return {
-      ok: false,
-      message: `review unavailable: review Task ${reviewTask.id} has no recorded reviewer agent.`
-    }
-  }
-  if (reviewer === implementationAgent) {
-    return {
-      ok: false,
-      message: `review unavailable: ${reviewer} implemented and reviewed its own work.`
-    }
-  }
-  return {
-    ok: true,
-    review: {
-      verdict: report.verdict,
-      ref: report.ref,
-      reviewer,
-      findingsRecorded: report.findingsRecorded,
-      findings: report.findings
-    }
-  }
+  return { ok: true, report }
 }
 
 function workerAgentOfTask(db: OrchestrationDb, taskId: string): string | null {
@@ -207,11 +232,7 @@ function reviewVerdict(value: unknown): MiotsuObjectiveReviewReport['verdict'] |
 
 /** A review report must cite the exact commit it reviewed; nothing is inferred when it does not. */
 function citedCommit(text: string): string | null {
-  const labelled = /\b(?:commit|head|sha)\s*[:=]?\s*([0-9a-f]{40})\b/i.exec(text)
-  if (labelled !== null) {
-    return labelled[1]
-  }
-  return /\b([0-9a-f]{40})\b/i.exec(text)?.[1] ?? null
+  return /\b(?:commit|head|sha)\s*[:=]?\s*([0-9a-f]{40})\b/i.exec(text)?.[1] ?? null
 }
 
 function citedVerdict(text: string): MiotsuObjectiveReviewReport['verdict'] | null {

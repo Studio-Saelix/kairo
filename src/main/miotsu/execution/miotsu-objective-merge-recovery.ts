@@ -12,7 +12,8 @@ import { readPrerequisiteMerges } from './miotsu-objective-prerequisite-merges'
 import {
   findObjectiveReviewTask,
   objectiveReviewTaskHead,
-  objectiveReviewTaskSpec
+  objectiveReviewTaskSpec,
+  reviewTaskReviewAttempt
 } from './miotsu-objective-review-task'
 
 export type MiotsuObjectiveConflictRecovery =
@@ -161,6 +162,7 @@ function repinReviewAtRecoveredHead(
       issueId: binding.issueId,
       issueIdentifier,
       attempt: binding.attempts,
+      reviewAttempt: reviewTaskReviewAttempt(reviewTask),
       headSha,
       repository: binding.repository,
       branch: association.branch,

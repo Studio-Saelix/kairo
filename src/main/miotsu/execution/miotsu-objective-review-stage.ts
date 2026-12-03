@@ -1,4 +1,5 @@
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
+import type { TaskRow } from '../../runtime/orchestration/db/orchestration-records'
 import type {
   MiotsuObjectiveClaim,
   MiotsuObjectiveIssueBinding,
@@ -6,10 +7,20 @@ import type {
   MiotsuObjectiveRecord,
   MiotsuObjectiveRunAssociation
 } from '../../../shared/miotsu/miotsu-objective-types'
-import { pauseMiotsuObjectiveExecution } from './miotsu-objective-execution-binding'
+import {
+  objectiveBindingKey,
+  pauseMiotsuObjectiveExecution
+} from './miotsu-objective-execution-binding'
 import { failObjectiveIssueGate } from './miotsu-objective-execution-gate-failure'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
-import { createObjectiveReviewTask, findObjectiveReviewTask } from './miotsu-objective-review-task'
+import { readObjectiveReviewTaskReport } from './miotsu-objective-review-provenance'
+import {
+  createObjectiveReviewTask,
+  findObjectiveReviewTask,
+  MAX_OBJECTIVE_REVIEW_ATTEMPTS,
+  objectiveReviewTaskHead,
+  reviewTaskReviewAttempt
+} from './miotsu-objective-review-task'
 
 export type ObjectiveReviewStageEnvironment = Readonly<{
   db: OrchestrationDb
@@ -19,6 +30,8 @@ export type ObjectiveReviewStageEnvironment = Readonly<{
 /**
  * Creates and dispatches the objective's own review Task, pinned to the observed head, and holds
  * the issue until that Task is completed. No other completed Task can supply the verdict. REQ-237.
+ * A completed review without a pinned Verdict/Commit is retried within a bound instead of failing
+ * the issue on the first prose-only report.
  */
 export async function advanceObjectiveReview(
   environment: ObjectiveReviewStageEnvironment,
@@ -29,58 +42,93 @@ export async function advanceObjectiveReview(
   observed: MiotsuObjectiveIssueGateSnapshot
 ): Promise<'ready' | 'pending' | 'failed' | 'paused'> {
   const { db, ports } = environment
+  const key = objectiveBindingKey(association)
   const pause = (reason: string, actionKey: string): void => {
     pauseMiotsuObjectiveExecution(db, association, reason, actionKey)
   }
+  const headSha = observed.evidence?.implementation?.headSha
+  const failWithoutHead = (): Promise<'failed' | 'paused'> =>
+    failObjectiveIssueGate(
+      environment,
+      association,
+      objective,
+      binding,
+      'review_unavailable',
+      `No observed implementation commit exists for issue ${binding.issueId}; a review cannot be pinned.`,
+      false,
+      pause
+    )
+  const issueIdentifier =
+    observed.evidence?.issue.identifier ??
+    objective.document.nodes.find((node) => node.issueId === binding.issueId)?.identifier
+  const freshBinding = (): MiotsuObjectiveIssueBinding =>
+    db.getMiotsuObjectiveIssueBinding(key, binding.issueId) ?? binding
   let reviewTask = findObjectiveReviewTask(db, {
     runId: association.runId,
     implementationTaskId: binding.taskId,
     attempt: binding.attempts
   })
-  if (reviewTask === null) {
-    const headSha = observed.evidence?.implementation?.headSha
+
+  const pauseForExhaustion = async (lastReason: string): Promise<'paused'> => {
+    const reason = `review_attempts_exhausted: ${MAX_OBJECTIVE_REVIEW_ATTEMPTS} review attempts for issue ${binding.issueId} produced no pinned Verdict and Commit at ${headSha}. Last reason: ${lastReason} Retry issue ${binding.issueId} to request a fresh review.`
+    db.setMiotsuObjectiveIssuePaused(key, binding.issueId, true, reason)
+    await ports.reportStatus?.({
+      association,
+      objective,
+      state: 'blocked',
+      message: reason
+    })
+    return 'paused'
+  }
+
+  const createNextReview = (): TaskRow => {
     if (headSha === undefined) {
-      return failObjectiveIssueGate(
-        environment,
-        association,
-        objective,
-        binding,
-        'review_unavailable',
-        `No observed implementation commit exists for issue ${binding.issueId}; a review cannot be pinned.`,
-        false,
-        pause
-      )
+      throw new Error(`Issue ${binding.issueId} has no observed head to pin a review to.`)
     }
-    const issueIdentifier =
-      observed.evidence?.issue.identifier ??
-      objective.document.nodes.find((node) => node.issueId === binding.issueId)?.identifier
-    reviewTask = createObjectiveReviewTask(db, {
+    const previousAttempt = reviewTask === null ? 0 : reviewTaskReviewAttempt(reviewTask)
+    const updated = db.incrementMiotsuObjectiveIssueReviewAttempt(
+      key,
+      binding.issueId,
+      previousAttempt
+    )
+    const reviewAttempt = updated?.reviewAttempts ?? previousAttempt + 1
+    return createObjectiveReviewTask(db, {
       runId: association.runId,
       implementationTaskId: binding.taskId,
       objectiveId: objective.objectiveId,
       revision: objective.revision,
-      binding,
+      binding: freshBinding(),
       issueIdentifier: issueIdentifier ?? String(binding.issueId),
+      reviewAttempt,
       headSha,
       branch: claim.branch
     })
   }
-  if (reviewTask.status === 'failed' || reviewTask.status === 'blocked') {
-    return failObjectiveIssueGate(
-      environment,
-      association,
-      objective,
-      binding,
-      'review_failed',
-      `Review Task ${reviewTask.id} ${reviewTask.status}; the issue cannot pass without its verdict.`,
-      false,
-      pause
-    )
+
+  const retryAfterFailure = async (message: string): Promise<'pending' | 'paused' | 'failed'> => {
+    if (headSha === undefined) {
+      return failWithoutHead()
+    }
+    const current = freshBinding()
+    // A Task may predate this counter (an upgraded store); the Task ordinal is the real attempt.
+    const recordedAttempts =
+      reviewTask === null
+        ? current.reviewAttempts
+        : Math.max(current.reviewAttempts, reviewTaskReviewAttempt(reviewTask))
+    if (current.reviewFailures < recordedAttempts) {
+      db.recordMiotsuObjectiveIssueReviewFailure(key, binding.issueId, message)
+    }
+    if (freshBinding().reviewFailures >= MAX_OBJECTIVE_REVIEW_ATTEMPTS) {
+      return pauseForExhaustion(message)
+    }
+    reviewTask = createNextReview()
+    return dispatchReview(reviewTask)
   }
-  if (reviewTask.status === 'completed') {
-    return 'ready'
-  }
-  if (reviewTask.status === 'ready') {
+
+  const dispatchReview = async (task: TaskRow): Promise<'pending' | 'failed' | 'paused'> => {
+    if (headSha === undefined) {
+      return failWithoutHead()
+    }
     if (ports.dispatch === undefined) {
       return failObjectiveIssueGate(
         environment,
@@ -95,7 +143,7 @@ export async function advanceObjectiveReview(
     }
     const launched = await ports.dispatch({
       runId: binding.runId,
-      taskId: reviewTask.id,
+      taskId: task.id,
       issueId: binding.issueId,
       issueKind: binding.issueKind,
       repository: binding.repository,
@@ -112,7 +160,7 @@ export async function advanceObjectiveReview(
       ),
       role: 'review',
       reviewOfTaskId: binding.taskId,
-      reviewHeadSha: observed.evidence?.implementation?.headSha ?? '',
+      reviewHeadSha: headSha,
       reviewAttempt: binding.attempts
     })
     if (!launched.ok) {
@@ -128,6 +176,41 @@ export async function advanceObjectiveReview(
       )
     }
     return 'pending'
+  }
+
+  if (reviewTask === null) {
+    if (headSha === undefined) {
+      return failWithoutHead()
+    }
+    if (freshBinding().reviewFailures >= MAX_OBJECTIVE_REVIEW_ATTEMPTS) {
+      return pauseForExhaustion('No review Task remained to dispatch.')
+    }
+    reviewTask = createNextReview()
+    return dispatchReview(reviewTask)
+  }
+  if (reviewTask.status === 'completed') {
+    const pinnedHead = objectiveReviewTaskHead(reviewTask) ?? headSha
+    if (pinnedHead === undefined) {
+      return failWithoutHead()
+    }
+    const report = readObjectiveReviewTaskReport(db, {
+      runId: association.runId,
+      implementationTaskId: binding.taskId,
+      implementationHeadSha: pinnedHead,
+      attempt: binding.attempts
+    })
+    if (report.ok) {
+      return 'ready'
+    }
+    return retryAfterFailure(report.message)
+  }
+  if (reviewTask.status === 'failed' || reviewTask.status === 'blocked') {
+    return retryAfterFailure(
+      `Review Task ${reviewTask.id} ${reviewTask.status}; the issue cannot pass without its verdict.`
+    )
+  }
+  if (reviewTask.status === 'ready') {
+    return dispatchReview(reviewTask)
   }
   return 'pending'
 }

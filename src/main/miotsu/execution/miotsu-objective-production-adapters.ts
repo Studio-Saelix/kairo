@@ -9,6 +9,7 @@ import { startLocalWorker } from '../../runtime/rpc/methods/orchestration/worker
 import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
 import { probeObjectiveIssue } from './miotsu-objective-github-observation'
 import { mergeObjectivePullRequest } from './miotsu-objective-github-merge'
+import { readOpenPullRequest } from './miotsu-objective-pull-request-observation'
 import { syncObjectiveBranch } from './miotsu-objective-branch-sync'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
@@ -48,7 +49,27 @@ export function createMiotsuObjectiveExecutionPorts(
     dispatch: (task) => dispatchObjectiveTask(runtime, db, task, readIssueText),
     probe: (input) => probeObjectiveIssue(runtime, db, input),
     merge: (request) => mergeObjectivePullRequest(runtime, request),
-    syncBranch: (request) => syncObjectiveBranch(runtime, request)
+    syncBranch: (request) => syncObjectiveBranch(runtime, request),
+    findOpenPullRequest: async (request) => {
+      const workspace = await resolveObjectiveWorkspace(runtime, request.branch)
+      if (workspace === null) {
+        return {
+          ok: false,
+          message: `no workspace has the claimed branch ${request.branch}.`
+        }
+      }
+      try {
+        return {
+          ok: true,
+          pullRequest: await readOpenPullRequest(workspace.path, request.repository, request.branch)
+        }
+      } catch (error) {
+        return {
+          ok: false,
+          message: redactMiotsuSecretText(error instanceof Error ? error.message : String(error))
+        }
+      }
+    }
   }
 }
 

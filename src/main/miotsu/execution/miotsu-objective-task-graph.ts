@@ -242,11 +242,11 @@ export function objectiveTaskSpec(input: {
     'Required steps:',
     '1. Implement the issue described above.',
     "2. Run the repository's tests and make them pass.",
-    `3. Commit the change on ${input.branch}.`,
+    `3. Create the work branch ${input.branch} for this attempt and commit the change on it. Do not reuse a pull request opened by an earlier attempt.`,
     `4. Push ${input.branch} to origin.`,
-    `5. Open a pull request targeting ${input.baseBranch} with gh pr create.`,
+    `5. Open a new pull request targeting ${input.baseBranch} with gh pr create for this attempt.`,
     '6. Report the pull request number and the head SHA in your worker_done summary.',
-    'A worker_done without a pushed branch and an open pull request is incomplete; the gate will refuse it.'
+    'A worker_done without a pushed branch and an open pull request from this attempt is incomplete; the gate will refuse it.'
   ].join('\n')
 }
 

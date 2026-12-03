@@ -266,6 +266,19 @@ export function retryMiotsuObjectiveExecutionTask(
       return null
     }
     const task = db.getTask(binding.taskId)
+    // Review exhaustion is a product pause, not a failed implementation: retry a fresh review cycle.
+    if (binding.paused && binding.lastError?.startsWith('review_attempts_exhausted') === true) {
+      if (!claimActionKey(db, key, actionKey)) {
+        return control
+      }
+      db.resetMiotsuObjectiveIssueReviewCycle(key, issueId)
+      return db.updateMiotsuObjectiveExecutionControl(key, {
+        lastActionKey: actionKey,
+        ...(control.outcome === 'blocked'
+          ? { outcome: 'running' as const, outcomeReason: null }
+          : {})
+      })
+    }
     if (task === undefined || (task.status !== 'failed' && task.status !== 'blocked')) {
       return control
     }

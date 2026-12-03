@@ -24,7 +24,8 @@ export function lazyProductionPorts(
     merge: async (request) => (await ports()).merge!(request),
     // Without this the production executor never syncs the branch and a dependent starts
     // from the base its prerequisite merged past (scenario B's merge conflict).
-    syncBranch: async (request) => (await ports()).syncBranch!(request)
+    syncBranch: async (request) => (await ports()).syncBranch!(request),
+    findOpenPullRequest: async (request) => (await ports()).findOpenPullRequest!(request)
   }
 }
 

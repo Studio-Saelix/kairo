@@ -51,6 +51,8 @@ type BindingRow = {
   paused: number
   dispatch_id: string | null
   attempts: number
+  review_attempts: number
+  review_failures: number
   base_sha: string | null
   conflict_recovery_at: string | null
   transition: string | null
@@ -232,32 +234,6 @@ export function setMiotsuObjectiveIssuePaused(
   return this.getMiotsuObjectiveIssueBinding(key, issueId)
 }
 
-export function incrementMiotsuObjectiveIssueAttempt(
-  this: OrchestrationDb,
-  key: ObjectiveKey,
-  issueId: number
-): MiotsuObjectiveIssueBinding | null {
-  this.db
-    .prepare(
-      `UPDATE miotsu_objective_issue_bindings
-       SET attempts = attempts + 1, gate_state = 'pending', dispatch_id = NULL,
-           base_sha = NULL, conflict_recovery_at = NULL,
-           last_error = NULL, updated_at = ?
-       WHERE installation_id = ? AND api_origin = ? AND account = ?
-         AND objective_id = ? AND revision = ? AND issue_id = ?`
-    )
-    .run(
-      new Date().toISOString(),
-      key.installationId,
-      key.apiOrigin,
-      key.account,
-      key.objectiveId,
-      key.revision,
-      issueId
-    )
-  return this.getMiotsuObjectiveIssueBinding(key, issueId)
-}
-
 function exposeBinding(row: BindingRow): MiotsuObjectiveIssueBinding {
   return {
     installationId: row.installation_id,
@@ -279,6 +255,8 @@ function exposeBinding(row: BindingRow): MiotsuObjectiveIssueBinding {
     paused: row.paused !== 0,
     dispatchId: row.dispatch_id,
     attempts: row.attempts,
+    reviewAttempts: row.review_attempts,
+    reviewFailures: row.review_failures,
     baseSha: row.base_sha ?? null,
     conflictRecoveryAt: row.conflict_recovery_at ?? null,
     transition: readMiotsuObjectiveIssueTransition(row.transition),
@@ -299,7 +277,6 @@ export type MiotsuObjectiveIssueBindingStoreMethods = {
   setMiotsuObjectiveIssueBaseSha: typeof setMiotsuObjectiveIssueBaseSha
   setMiotsuObjectiveIssueConflictRecovery: typeof setMiotsuObjectiveIssueConflictRecovery
   setMiotsuObjectiveIssuePaused: typeof setMiotsuObjectiveIssuePaused
-  incrementMiotsuObjectiveIssueAttempt: typeof incrementMiotsuObjectiveIssueAttempt
 }
 
 export function attachMiotsuObjectiveIssueBindingStore(ctor: { prototype: object }): void {
@@ -313,7 +290,6 @@ export function attachMiotsuObjectiveIssueBindingStore(ctor: { prototype: object
     setMiotsuObjectiveIssueDispatch,
     setMiotsuObjectiveIssueBaseSha,
     setMiotsuObjectiveIssueConflictRecovery,
-    setMiotsuObjectiveIssuePaused,
-    incrementMiotsuObjectiveIssueAttempt
+    setMiotsuObjectiveIssuePaused
   })
 }
