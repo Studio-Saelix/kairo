@@ -1,11 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { app } from 'electron'
 import { hasTrustedPackageManagerFor } from './linux-package-install-command'
 import { CLI_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
-import type { LinuxRootPackageType } from '../../../shared/updater/update-status-types'
+import type {
+  LinuxPackageType,
+  LinuxRootPackageType
+} from '../../../shared/updater/update-status-types'
 
-export type LinuxPackageType = LinuxRootPackageType | 'non-root' | 'unusable'
+export type { LinuxPackageType } from '../../../shared/updater/update-status-types'
 
 let cachedPackageType: LinuxPackageType | undefined
 let cachedExternallyManaged: boolean | undefined
@@ -100,6 +104,39 @@ export function getLinuxPackageType(): LinuxPackageType {
     cachedPackageType = readPackageTypeMarker()
   }
   return cachedPackageType
+}
+
+/** Async marker read for renderer-only copy; keeps the IPC caller off the blocking ratchet. */
+export async function getLinuxPackageTypeAsync(): Promise<LinuxPackageType> {
+  if (cachedPackageType !== undefined) {
+    return cachedPackageType
+  }
+  if (process.platform !== 'linux' || !app.isPackaged) {
+    return 'non-root'
+  }
+  const resourcesPath = process.resourcesPath
+  if (typeof resourcesPath !== 'string' || resourcesPath.length === 0) {
+    return 'unusable'
+  }
+  try {
+    const raw = await readFile(path.join(resourcesPath, 'package-type'), 'utf8')
+    const value = raw.trim()
+    if (value === 'deb' || value === 'rpm') {
+      return value
+    }
+    if (value === 'AppImage') {
+      return 'non-root'
+    }
+    return 'unusable'
+  } catch (error) {
+    if (
+      (error as NodeJS.ErrnoException)?.code === 'ENOENT' &&
+      hasLegacyAppImageRuntimeIdentity(resourcesPath)
+    ) {
+      return 'non-root'
+    }
+    return 'unusable'
+  }
 }
 
 export function getLinuxRootPackageType(): LinuxRootPackageType | null {

@@ -14,7 +14,7 @@ import {
 } from '../../../../../src/shared/agent-launch/installation/agent-cli-update-runs'
 import { REMOTE_SERVER_UPDATE_MOBILE_CAPABILITY } from '../../../../../src/shared/remote-runtime/host-catalog/remote-server-update'
 import { canUpdateOrcaFromPhone } from '../../../host-descriptors/host-orca-update-support'
-import { hasReachedAppVersion } from '../../../../../src/shared/app-lifecycle/identity/app-version'
+import { hasReachedKairoAppVersion } from '../../../../../src/shared/app-lifecycle/identity/kairo-version'
 import { useRpcClientContext } from '../../../transport/connection/client-context'
 import { useHostProtocolGates } from '../../../components/host-connection/host-protocol-gates-context'
 import { LIST_LEADING_INSET, ListRow } from '../../../components/list/ListGroup'
@@ -175,7 +175,7 @@ export function HostUpdatesSection(props: {
     orca.entry.phase !== 'updated' &&
     orca.entry.phase !== 'current' &&
     (orca.entry.phase !== 'failed' ||
-      (entryTarget !== null && !hasReachedAppVersion(installed ?? '', entryTarget)))
+      (entryTarget !== null && !hasReachedKairoAppVersion(installed ?? '', entryTarget)))
   const latest = entryOutstanding ? entryTarget : offered
   const support = orca.snapshot?.support ?? hostUpdateSupport
   const automatic = canUpdateOrcaFromPhone(hostCapabilities, support)

@@ -1,4 +1,5 @@
-import { compareAppVersions, isValidAppVersion } from '../../app-lifecycle/identity/app-version'
+import { isValidAppVersion } from '../../app-lifecycle/identity/app-version'
+import { compareKairoAppVersions } from '../../app-lifecycle/identity/kairo-version'
 import { REMOTE_SERVER_UPDATE_CAPABILITY } from '../host-catalog/remote-server-update'
 import {
   getOrcadSshDeployment,
@@ -73,7 +74,7 @@ export async function inspectRemoteServerUpdate(
   const support = status.remoteUpdateSupport ?? null
   const versionComparable =
     currentVersion !== null && isValidAppVersion(currentVersion) && isValidAppVersion(clientVersion)
-  const outdated = versionComparable && compareAppVersions(currentVersion, clientVersion) < 0
+  const outdated = versionComparable && compareKairoAppVersions(currentVersion, clientVersion) < 0
   // A newer server is not heading to this app's version; offering it would read as a downgrade.
   const comparedTarget =
     getRemoteServerNewerThanClientVersion({ currentVersion, clientVersion }) === null

@@ -22,6 +22,14 @@ export function isValidAppVersion(value: string): boolean {
   return parseVersion(value) !== null
 }
 
+/** Major and minor of a semver app version, or null when it does not parse. */
+export function appVersionMajorMinor(value: string): { major: number; minor: number } | null {
+  const parsed = parseVersion(value)
+  return parsed
+    ? { major: Number.parseInt(parsed.core[0], 10), minor: Number.parseInt(parsed.core[1], 10) }
+    : null
+}
+
 /** Extracts the first valid semver (with prerelease/build) from CLI `--version` output. */
 export function parseCliVersion(output: string | null | undefined): string | null {
   // A sentence may end on the version ("GitHub Copilot CLI 1.0.109."); a fourth part may not.
