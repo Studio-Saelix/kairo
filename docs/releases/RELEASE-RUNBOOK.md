@@ -284,7 +284,11 @@ The release automation properties are pinned by tests under `config/scripts/rele
 - `release-please/kairo-commit-filter.test.mjs` and
   `config/release-please/self-test.mjs`: the first-parent range uses the exact manifest tag, fails
   closed without a usable tag, strips unverified pull request bodies, scopes overrides to verified
-  same-repository pull requests, and keeps breaking footers.
+  same-repository pull requests, and keeps breaking footers. The self-test reads the version from
+  the checkout instead of naming one, so merging a release pull request cannot break it. The
+  `release_automation` PR job runs the same self-test on changes under `config/release-please/`,
+  `config/scripts/release/` or either release workflow, and the required `PR checks passed`
+  aggregate includes it.
 - `publication/release-asset-identity.test.mjs` and
   `publication/publish-verified-release.test.mjs`: manifests, hashes, `SHA256SUMS`, complete live
   inventory and digests, re-verification on retry, no backwards latest pointer, incomplete drafts

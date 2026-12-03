@@ -47,6 +47,7 @@ jobs:
       package_windows: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.package_windows }}
       package_windows_tests: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.package_windows_tests }}
       dependency_isolation: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.dependency_isolation }}
+      release_automation: ${{ steps.readiness.outputs.reused != 'true' && steps.filter.outputs.release_automation }}
       e2e_should_run: ${{ steps.e2e_filter.outputs.should_run }}
       test_files: ${{ steps.e2e_filter.outputs.test_files }}
       wsl_source_changed: ${{ steps.e2e_filter.outputs.wsl_source_changed }}
@@ -1278,6 +1279,38 @@ jobs:
             *) echo "node_modules/zod is not in the isolated store"; exit 1 ;;
           esac
 
+  # The release-please self-test runs on main after a release PR merges. Running it on the PR too
+  # makes a version-dependent release path fail here instead of stranding the release on main.
+  release_automation:
+    name: release automation
+    needs: [code_paths]
+    if: >-
+      !cancelled() &&
+      needs.code_paths.result == 'success' &&
+      needs.code_paths.outputs.release_automation == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout with full release history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - uses: ./.github/actions/setup-pnpm
+
+      - name: Install locked release-please runner
+        run: pnpm --dir config/release-please install --frozen-lockfile --ignore-scripts
+
+      - name: Prove release automation against this checkout
+        run: node config/release-please/self-test.mjs
+
   verify:
     name: PR checks passed
     # Publish an explicit result after every required dependency settles.
@@ -1299,6 +1332,7 @@ jobs:
       - package_windows
       - package_windows_tests
       - dependency_isolation
+      - release_automation
     runs-on: ubuntu-slim
     timeout-minutes: 5
 
@@ -1335,6 +1369,8 @@ jobs:
           PACKAGE_WINDOWS_TESTS_SHOULD_RUN: ${{ needs.code_paths.outputs.package_windows_tests }}
           DEPENDENCY_ISOLATION: ${{ needs.dependency_isolation.result }}
           DEPENDENCY_ISOLATION_SHOULD_RUN: ${{ needs.code_paths.outputs.dependency_isolation }}
+          RELEASE_AUTOMATION: ${{ needs.release_automation.result }}
+          RELEASE_AUTOMATION_SHOULD_RUN: ${{ needs.code_paths.outputs.release_automation }}
         run: |
           if [ "$CODE_PATHS" != "success" ]; then
             exit 1
@@ -1380,4 +1416,5 @@ jobs:
           check_job package_windows "$PACKAGE_WINDOWS" "$PACKAGE_WINDOWS_SHOULD_RUN"
           check_job package_windows_tests "$PACKAGE_WINDOWS_TESTS" "$PACKAGE_WINDOWS_TESTS_SHOULD_RUN"
           check_job dependency_isolation "$DEPENDENCY_ISOLATION" "$DEPENDENCY_ISOLATION_SHOULD_RUN"
+          check_job release_automation "$RELEASE_AUTOMATION" "$RELEASE_AUTOMATION_SHOULD_RUN"
           exit "$failed"

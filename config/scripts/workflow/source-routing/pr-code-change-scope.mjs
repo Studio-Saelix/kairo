@@ -36,7 +36,8 @@ export const PR_CHECK_JOBS = [
   'package',
   'package_windows',
   'package_windows_tests',
-  'dependency_isolation'
+  'dependency_isolation',
+  'release_automation'
 ]
 
 const ALWAYS_ON_CODE_JOBS = new Set(['static_analysis', 'typecheck', 'test'])
@@ -62,6 +63,14 @@ const ORCAD_BROWSER_PREFIXES = [
   'src/main/orcad/browser-providers/orcad-browser-provider',
   'src/main/orcad/browser-providers/orcad-agent-browser-binary',
   'src/main/orcad/browser-providers/electron/electron-serve-browser-process'
+]
+
+// The release-please self-test runs on main after a release PR merges; PR CI must run it too.
+const RELEASE_AUTOMATION_PREFIXES = [
+  'config/release-please/',
+  'config/scripts/release/',
+  '.github/workflows/release-please.yml',
+  '.github/workflows/release-linux.yml'
 ]
 
 // Include page build/verification/manifest/packaging, entry/routes/imported mobile sources and render-check shell policy.
@@ -443,6 +452,8 @@ function jobDetector(job) {
       return (files) => files.some(isWindowsBoundaryPath)
     case 'dependency_isolation':
       return (files) => files.some((file) => matchesPrefix(file, DEPENDENCY_ISOLATION_PREFIXES))
+    case 'release_automation':
+      return (files) => files.some((file) => matchesPrefix(file, RELEASE_AUTOMATION_PREFIXES))
     default:
       return () => true
   }
