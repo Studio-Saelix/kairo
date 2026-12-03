@@ -243,11 +243,12 @@ export async function recordRolloutPayload(
 
 /** Applies what arrived at once, so a kill switch never waits behind a slow save. */
 function applyReceivedRollout(): void {
-  if (!pending || !pendingMeta) {
+  const patch = pending
+  const meta = pendingMeta
+  if (!patch || !meta) {
     return
   }
-  const config = applyRolloutPatch(pending, receivedConfig ?? lastRecorded)
-  const meta = pendingMeta
+  const config = applyRolloutPatch(patch, receivedConfig ?? lastRecorded)
   pending = null
   pendingMeta = null
   lastIssuedAt = Date.parse(meta.issuedAt)
