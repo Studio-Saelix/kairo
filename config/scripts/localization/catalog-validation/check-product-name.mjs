@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
+import { resolvePullRequestDiffBase } from '../../git/pr-diff-base/git-pull-request-diff-base.mjs'
 
 export const PRODUCT_NAME = 'Orca'
 
@@ -63,7 +64,9 @@ export function hashValue(value) {
 
 export function parseBaseline(text) {
   const entries = new Map()
-  for (const line of text.split('\n')) {
+  for (const rawLine of text.split('\n')) {
+    // A Windows checkout may hand us CRLF; the hash must not keep the carriage return.
+    const line = rawLine.replace(/\r$/, '')
     if (!line.trim() || line.startsWith('#')) {
       continue
     }
@@ -151,21 +154,9 @@ function readCatalogs(root) {
   }))
 }
 
-/** `git show <rev>:<baseline>`, or null when that revision predates the baseline. */
-function baselineAt(root, rev) {
-  try {
-    return execFileSync('git', ['-C', root, 'show', `${rev}:${BASELINE_PATH}`], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore']
-    })
-  } catch {
-    return null
-  }
-}
-
 /** The pull_request base or push `before` commit, which CI fetches with the change. */
-function githubBaseRevision() {
-  const eventPath = process.env.GITHUB_EVENT_PATH
+function githubBaseRevision(env) {
+  const eventPath = env.GITHUB_EVENT_PATH
   if (!eventPath) {
     return null
   }
@@ -177,45 +168,78 @@ function githubBaseRevision() {
   }
 }
 
-/** The baseline at the change's base, else the branch point with origin/main, else HEAD. */
-export function readPriorBaseline(root) {
-  const candidates = []
-  if (process.env.PRODUCT_NAME_BASELINE_REF) {
-    candidates.push({ ref: process.env.PRODUCT_NAME_BASELINE_REF, merge: false })
+function resolveCommit(root, ref) {
+  try {
+    return execFileSync('git', ['-C', root, 'rev-parse', '--verify', `${ref}^{commit}`], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    }).trim()
+  } catch {
+    throw new Error(
+      `cannot read prior baseline ref ${ref}; fetch it or set PRODUCT_NAME_BASELINE_REF`
+    )
   }
-  const eventBase = githubBaseRevision()
-  if (eventBase) {
-    candidates.push({ ref: eventBase, merge: false })
-  }
-  candidates.push({ ref: 'origin/main', merge: true }, { ref: 'HEAD', merge: true })
+}
 
-  for (const { ref, merge } of candidates) {
-    let base = ref
-    if (merge) {
-      try {
-        base =
-          execFileSync('git', ['-C', root, 'merge-base', 'HEAD', ref], {
-            encoding: 'utf8',
-            stdio: ['ignore', 'pipe', 'ignore']
-          }).trim() || ref
-      } catch {
-        continue
-      }
-    }
-    const text = baselineAt(root, base)
-    if (text !== null) {
-      return text
-    }
+/** The baseline text at a commit, or null when that commit predates the baseline (bootstrap). */
+function baselineAt(root, commit) {
+  try {
+    return execFileSync('git', ['-C', root, 'show', `${commit}:${BASELINE_PATH}`], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    })
+  } catch {
+    return null
   }
-  return null
+}
+
+/** The first parent of a merge commit, which is the main side of a pull request merge ref. */
+function firstParentOfMerge(root) {
+  try {
+    const [, ...parents] = execFileSync(
+      'git',
+      ['-C', root, 'rev-list', '--parents', '-n', '1', 'HEAD'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+    )
+      .trim()
+      .split(/\s+/)
+    return parents.length >= 2 ? parents[0] : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The baseline at the change's base. A requested ref that cannot be read fails loudly; a readable
+ * base with no baseline file is the bootstrap case the first landing needs.
+ */
+export function readPriorBaseline(root, env = process.env) {
+  const explicit = env.PRODUCT_NAME_BASELINE_REF
+  if (explicit) {
+    return baselineAt(root, resolveCommit(root, explicit))
+  }
+  const eventBase = githubBaseRevision(env)
+  if (eventBase) {
+    const base = resolvePullRequestDiffBase(root, eventBase, env.GITHUB_EVENT_NAME ?? '')
+    return baselineAt(root, resolveCommit(root, base))
+  }
+  const firstParent = firstParentOfMerge(root)
+  if (firstParent) {
+    return baselineAt(root, firstParent)
+  }
+  try {
+    return baselineAt(root, resolveCommit(root, 'origin/main'))
+  } catch {
+    throw new Error(
+      'no prior baseline ref; fetch origin/main, check out the pull request merge ref, or set PRODUCT_NAME_BASELINE_REF'
+    )
+  }
 }
 
 export function main(root, argv) {
   const prune = argv.includes('--prune')
   const valuesByCatalog = readCatalogs(root)
   const baselineFile = path.join(root, BASELINE_PATH)
-  const priorText = readPriorBaseline(root)
-  const priorBaseline = priorText === null ? null : parseBaseline(priorText)
 
   if (prune) {
     const baseline = parseBaseline(readFileSync(baselineFile, 'utf8'))
@@ -225,6 +249,8 @@ export function main(root, argv) {
     return 0
   }
 
+  const priorText = readPriorBaseline(root)
+  const priorBaseline = priorText === null ? null : parseBaseline(priorText)
   const baseline = parseBaseline(readFileSync(baselineFile, 'utf8'))
   const problems = findProductNameProblems(valuesByCatalog, baseline, ALLOWED_REFERENCE_VALUES)
   const stale = findStaleBaselineEntries(valuesByCatalog, baseline)

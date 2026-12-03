@@ -26,6 +26,9 @@ Read out/summary.txt first, then out/renamed-counterparts.tsv and
 out/upstream-additions-missing.tsv for hard losses, then
 out/remerge-hunks.tsv for hand resolutions that dropped upstream lines.
 Writes TSVs into --out. Read-only; never touches the worktree.
+
+Run it on a trusted checkout: `git show --remerge-diff` can invoke a merge
+driver configured by the repository, so this tool does not sandbox drivers.
 """
 
 import argparse
@@ -37,7 +40,8 @@ import sys
 GIT = ["git"]
 
 # Never let a caller or a repository config run an external diff or textconv on
-# caller-supplied input: these reads must be pure Git.
+# caller-supplied input. The remerge still runs a configured merge driver, so the
+# script expects a trusted checkout (see the module docstring).
 GIT_ENV = dict(os.environ)
 GIT_ENV.pop("GIT_EXTERNAL_DIFF", None)
 GIT_ENV["GIT_PAGER"] = "cat"
@@ -272,11 +276,17 @@ def main():
     # a one-line guard dropped from a mixed merge still gets a content-loss row.
     # A file that was renamed or split will look bad here; sections 6 and 7
     # resolve those.
-    def added_blocks(a, b, path):
-        patch = git("diff", "--no-ext-diff", "--no-textconv", "-U0", a, b, "--", path)
-        blocks, cur = [], []
+    def added_blocks_from_patch(patch):
+        """Added lines inside hunks; file headers before the first hunk are not content."""
+        blocks, cur, in_hunk = [], [], False
         for line in patch.splitlines():
-            if line.startswith("+++") or line.startswith("---"):
+            if line.startswith("@@"):
+                in_hunk = True
+                if cur:
+                    blocks.append(cur)
+                cur = []
+                continue
+            if not in_hunk:
                 continue
             if line.startswith("+"):
                 cur.append(line[1:].rstrip())
@@ -287,6 +297,10 @@ def main():
         if cur:
             blocks.append(cur)
         return blocks
+
+    def added_blocks(a, b, path):
+        patch = git("diff", "--no-ext-diff", "--no-textconv", "-U0", a, b, "--", path)
+        return added_blocks_from_patch(patch)
 
     def contains_block(body_lines, block):
         if not block:
@@ -345,8 +359,7 @@ def main():
         """Doc hunks are often one line, so docs keep every added line."""
         if path.endswith(".md"):
             patch = git("diff", "--no-ext-diff", "--no-textconv", "-U0", a, b, "--", path)
-            return [[line[1:].rstrip()] for line in patch.splitlines()
-                    if line.startswith("+") and not line.startswith("+++")]
+            return [[line] for block in added_blocks_from_patch(patch) for line in block]
         return added_blocks(a, b, path)
 
     with open(os.path.join(args.out, "renamed-counterparts.tsv"), "w") as fh:

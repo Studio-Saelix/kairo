@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   findBaselineGrowth,
@@ -6,7 +10,8 @@ import {
   formatBaseline,
   hashValue,
   parseBaseline,
-  pruneBaseline
+  pruneBaseline,
+  readPriorBaseline
 } from './check-product-name.mjs'
 
 const upstreamValue = 'Upstream Orca guide'
@@ -100,5 +105,51 @@ describe('product name baseline ratchet', () => {
     const text = `# header\n\n${formatBaseline(baseline)}`
     expect(parseBaseline(text)).toEqual(baseline)
     expect(pruneBaseline(values, baseline, allowed)).toEqual(baseline)
+  })
+
+  it('parses a CRLF checkout without changing a single hash', () => {
+    const lf = formatBaseline(baseline)
+    const parsed = parseBaseline(lf.replace(/\n/g, '\r\n'))
+    expect(parsed).toEqual(parseBaseline(lf))
+    expect(findStaleBaselineEntries(values, parsed)).toEqual([])
+  })
+})
+
+describe('product name prior baseline', () => {
+  function git(root, ...args) {
+    return execFileSync('git', ['-C', root, ...args], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    }).trim()
+  }
+
+  it('fails on an unreadable prior ref and allows a readable base without the file', () => {
+    const root = mkdtempSync(join(tmpdir(), 'product-name-prior-'))
+    try {
+      git(root, 'init', '--quiet')
+      git(root, 'config', 'user.name', 'Test')
+      git(root, 'config', 'user.email', 'test@example.com')
+      writeFileSync(join(root, 'README.md'), 'base\n')
+      git(root, 'add', 'README.md')
+      git(root, 'commit', '--quiet', '-m', 'base')
+      const beforeBaseline = git(root, 'rev-parse', 'HEAD')
+
+      mkdirSync(join(root, 'config'), { recursive: true })
+      writeFileSync(join(root, 'config', 'product-name-baseline.txt'), '# header\n')
+      git(root, 'add', 'config/product-name-baseline.txt')
+      git(root, 'commit', '--quiet', '-m', 'baseline')
+      const afterBaseline = git(root, 'rev-parse', 'HEAD')
+
+      expect(() => readPriorBaseline(root, { PRODUCT_NAME_BASELINE_REF: 'missing-ref' })).toThrow(
+        /cannot read prior baseline ref/
+      )
+      expect(readPriorBaseline(root, { PRODUCT_NAME_BASELINE_REF: beforeBaseline })).toBeNull()
+      expect(readPriorBaseline(root, { PRODUCT_NAME_BASELINE_REF: afterBaseline })).toContain(
+        '# header'
+      )
+      expect(() => readPriorBaseline(root, {})).toThrow(/no prior baseline ref/)
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 })
