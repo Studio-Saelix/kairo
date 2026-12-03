@@ -123,6 +123,113 @@ describe('product name prior baseline', () => {
     }).trim()
   }
 
+  function createRepo() {
+    const root = mkdtempSync(join(tmpdir(), 'product-name-prior-'))
+    git(root, 'init', '--quiet')
+    git(root, 'config', 'user.name', 'Test')
+    git(root, 'config', 'user.email', 'test@example.com')
+    writeFileSync(join(root, 'README.md'), 'base\n')
+    git(root, 'add', 'README.md')
+    git(root, 'commit', '--quiet', '-m', 'base')
+    return root
+  }
+
+  function commitBaseline(root, text, message) {
+    mkdirSync(join(root, 'config'), { recursive: true })
+    writeFileSync(join(root, 'config', 'product-name-baseline.txt'), text)
+    git(root, 'add', 'config/product-name-baseline.txt')
+    git(root, 'commit', '--quiet', '-m', message)
+    return git(root, 'rev-parse', 'HEAD')
+  }
+
+  it('fails loudly when the prior baseline blob is unreadable', () => {
+    const root = createRepo()
+    try {
+      const baselineCommit = commitBaseline(root, '# header\n', 'baseline')
+      const blob = git(root, 'rev-parse', `HEAD:config/product-name-baseline.txt`)
+      rmSync(join(root, '.git', 'objects', blob.slice(0, 2), blob.slice(2)))
+
+      expect(() => readPriorBaseline(root, { PRODUCT_NAME_BASELINE_REF: baselineCommit })).toThrow(
+        /blob is unreadable/
+      )
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  it('compares a local merge with the branch point, not its first parent', () => {
+    const root = createRepo()
+    try {
+      const forkPoint = git(root, 'rev-parse', 'HEAD')
+      git(root, 'update-ref', 'refs/remotes/origin/main', forkPoint)
+      git(root, 'checkout', '--quiet', '-b', 'feature')
+      writeFileSync(join(root, 'feature.txt'), 'feature\n')
+      git(root, 'add', 'feature.txt')
+      git(root, 'commit', '--quiet', '-m', 'feature')
+
+      git(root, 'checkout', '--quiet', '-b', 'mainline', forkPoint)
+      const mainTip = commitBaseline(root, '# from main\n', 'baseline on main')
+      git(root, 'update-ref', 'refs/remotes/origin/main', mainTip)
+      git(root, 'checkout', '--quiet', 'feature')
+      git(root, 'merge', '--quiet', '--no-ff', '-m', 'merge main', 'mainline')
+
+      // The first parent has no baseline, but the branch point with main does.
+      expect(readPriorBaseline(root, {})).toContain('# from main')
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  it('uses the first parent only for a pull request merge ref', () => {
+    const root = createRepo()
+    try {
+      const forkPoint = git(root, 'rev-parse', 'HEAD')
+      git(root, 'update-ref', 'refs/remotes/origin/main', forkPoint)
+      git(root, 'checkout', '--quiet', '-b', 'feature')
+      const branchTip = commitBaseline(root, '# from branch\n', 'baseline on branch')
+
+      git(root, 'checkout', '--quiet', '-b', 'mainline', forkPoint)
+      const mainTip = commitBaseline(root, '# from main\n', 'baseline on main')
+      git(root, 'update-ref', 'refs/remotes/origin/main', mainTip)
+      // A merge commit whose tree stays on the branch side, as a pull request merge ref would.
+      const mergeCommit = git(
+        root,
+        'commit-tree',
+        `${branchTip}^{tree}`,
+        '-p',
+        branchTip,
+        '-p',
+        mainTip,
+        '-m',
+        'merge main'
+      )
+      git(root, 'update-ref', 'HEAD', mergeCommit)
+
+      expect(readPriorBaseline(root, {})).toContain('# from main')
+      expect(
+        readPriorBaseline(root, {
+          GITHUB_EVENT_NAME: 'pull_request',
+          GITHUB_REF: 'refs/pull/65/merge'
+        })
+      ).toContain('# from branch')
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
+  it('bootstraps when the branch point with main has no baseline', () => {
+    const root = createRepo()
+    try {
+      const forkPoint = git(root, 'rev-parse', 'HEAD')
+      git(root, 'update-ref', 'refs/remotes/origin/main', forkPoint)
+      commitBaseline(root, '# first landing\n', 'baseline')
+
+      expect(readPriorBaseline(root, {})).toBeNull()
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
   it('fails on an unreadable prior ref and allows a readable base without the file', () => {
     const root = mkdtempSync(join(tmpdir(), 'product-name-prior-'))
     try {

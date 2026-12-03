@@ -181,20 +181,42 @@ function resolveCommit(root, ref) {
   }
 }
 
-/** The baseline text at a commit, or null when that commit predates the baseline (bootstrap). */
+/**
+ * The baseline text at a commit, or null when that commit's tree has no baseline file.
+ * A missing commit or blob throws: only a genuinely absent file is the bootstrap case.
+ */
 function baselineAt(root, commit) {
+  let entry
+  try {
+    entry = execFileSync(
+      'git',
+      ['-C', root, 'ls-tree', '--name-only', '-z', commit, '--', BASELINE_PATH],
+      {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore']
+      }
+    )
+  } catch {
+    throw new Error(
+      `cannot read the tree at ${commit}; fetch the commit or set PRODUCT_NAME_BASELINE_REF`
+    )
+  }
+  if (!entry.trim()) {
+    return null
+  }
   try {
     return execFileSync('git', ['-C', root, 'show', `${commit}:${BASELINE_PATH}`], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore']
     })
   } catch {
-    return null
+    throw new Error(
+      `cannot read ${BASELINE_PATH} at ${commit}; the blob is unreadable. Fetch it or set PRODUCT_NAME_BASELINE_REF`
+    )
   }
 }
 
-/** The first parent of a merge commit, which is the main side of a pull request merge ref. */
-function firstParentOfMerge(root) {
+function headParents(root) {
   try {
     const [, ...parents] = execFileSync(
       'git',
@@ -203,7 +225,26 @@ function firstParentOfMerge(root) {
     )
       .trim()
       .split(/\s+/)
-    return parents.length >= 2 ? parents[0] : null
+    return parents
+  } catch {
+    return []
+  }
+}
+
+/** A pull request merge ref is the only commit whose first parent is the main side. */
+export function isPullRequestMergeRef(root, env = process.env) {
+  const onPullRequest =
+    env.GITHUB_EVENT_NAME === 'pull_request' ||
+    /^refs\/pull\/[^/]+\/merge$/.test(env.GITHUB_REF ?? '')
+  return onPullRequest && headParents(root).length >= 2
+}
+
+function mergeBaseWithMain(root) {
+  try {
+    return execFileSync('git', ['-C', root, 'merge-base', 'HEAD', 'origin/main'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    }).trim()
   } catch {
     return null
   }
@@ -223,17 +264,23 @@ export function readPriorBaseline(root, env = process.env) {
     const base = resolvePullRequestDiffBase(root, eventBase, env.GITHUB_EVENT_NAME ?? '')
     return baselineAt(root, resolveCommit(root, base))
   }
-  const firstParent = firstParentOfMerge(root)
-  if (firstParent) {
-    return baselineAt(root, firstParent)
+  if (isPullRequestMergeRef(root, env)) {
+    return baselineAt(root, headParents(root)[0])
   }
+  // A local merge's first parent is the branch, not main; only the branch point is trustworthy.
+  const mergeBase = mergeBaseWithMain(root)
+  if (mergeBase) {
+    return baselineAt(root, mergeBase)
+  }
+  let mainCommit
   try {
-    return baselineAt(root, resolveCommit(root, 'origin/main'))
+    mainCommit = resolveCommit(root, 'origin/main')
   } catch {
     throw new Error(
       'no prior baseline ref; fetch origin/main, check out the pull request merge ref, or set PRODUCT_NAME_BASELINE_REF'
     )
   }
+  return baselineAt(root, mainCommit)
 }
 
 export function main(root, argv) {
