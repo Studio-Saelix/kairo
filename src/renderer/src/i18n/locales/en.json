@@ -2467,7 +2467,10 @@
         "connected": "Miotsu instances connected",
         "urlPlaceholder": "https://miotsu.example.com",
         "accountPlaceholder": "e.g. work",
-        "statusTransportError": "Kairo could not read Miotsu connections from this runtime."
+        "statusTransportError": "Kairo could not read Miotsu connections from this runtime.",
+        "push": {
+          "registeredAs": "This computer is registered as {{name}}."
+        }
       }
     },
     "keepAwake": {
@@ -31889,7 +31892,24 @@
       "manageTokens": "Manage tokens in Miotsu",
       "openSettings": "Open Miotsu settings",
       "connectionOption": "{{account}} — {{origin}}",
-      "forbidden": "Miotsu denied access to this project"
+      "forbidden": "Miotsu denied access to this project",
+      "objectives": {
+        "title": "Objectives from Miotsu",
+        "empty": "No objectives from Miotsu yet. A build sent from Miotsu appears here.",
+        "revision": "revision {{revision}}",
+        "delivered": "Delivered",
+        "fallback": "objective",
+        "byPush": "By push",
+        "status": {
+          "available": "Available",
+          "claimed": "Claimed",
+          "executing": "Executing",
+          "stale": "Stale",
+          "completed": "Completed",
+          "failed": "Failed",
+          "cancelled": "Cancelled"
+        }
+      }
     }
   },
   "orchestration": {

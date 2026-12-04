@@ -2067,6 +2067,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'miotsu.objective.sync': MiotsuObjectiveSync,
   'miotsu.projects.get': MiotsuProjectGet,
   'miotsu.projects.list': MiotsuProjectList,
+  'miotsu.push.status': null,
   'miotsu.status': MiotsuStatus,
   'miotsu.verify': MiotsuSelection,
   'mobileRelay.hosts.list': null,

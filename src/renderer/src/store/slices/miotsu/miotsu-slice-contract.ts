@@ -11,6 +11,7 @@ import type {
   MiotsuSelectionArgs,
   MiotsuVerifyResult
 } from '../../../../../shared/miotsu/miotsu-credential-types'
+import type { MiotsuPushStatus } from '../../../../../shared/miotsu/miotsu-push-types'
 
 export type MiotsuSlice = {
   miotsuConnections: readonly MiotsuConnectionStatus[]
@@ -18,8 +19,12 @@ export type MiotsuSlice = {
   miotsuStatusError: MiotsuCredentialError | null
   miotsuStatusChecked: boolean
   miotsuStatusContextKey: string | null
+  miotsuPushStatus: MiotsuPushStatus | null
+  miotsuPushContextKey: string | null
 
   checkMiotsuConnection: (target: RuntimeClientTarget, force?: boolean) => Promise<void>
+  checkMiotsuPushStatus: (target: RuntimeClientTarget, force?: boolean) => Promise<void>
+  setMiotsuPushStatus: (status: MiotsuPushStatus) => void
   connectMiotsu: (
     target: RuntimeClientTarget,
     args: MiotsuConnectArgs

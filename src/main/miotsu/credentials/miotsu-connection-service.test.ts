@@ -2,6 +2,7 @@ import { rm } from 'node:fs/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SecretSealing } from '../../../shared/secure-storage/secret-store'
 import { MiotsuConnectionService } from './miotsu-connection-service'
+import { MiotsuCredentialStore } from './miotsu-credential-store'
 import {
   fakeMiotsuServer,
   manifestFromFixture,
@@ -79,6 +80,37 @@ describe('Miotsu connection service', () => {
     expect(after.ok && after.connections).toHaveLength(0)
     const files = await readTree(directory)
     expect(files.some((file) => file.text.includes(token))).toBe(false)
+    expect(files.some((file) => file.path.endsWith('.enc'))).toBe(false)
+  })
+
+  it('removes the connection when its sealed token can no longer be decrypted', async () => {
+    const { store, directory } = await trackStore()
+    const server = fakeMiotsuServer({})
+    const service = new MiotsuConnectionService({
+      store,
+      discoveryTransport: server.transport,
+      apiTransport: server.transport
+    })
+    expect((await service.connect({ baseUrl: TEST_MANIFEST_ORIGIN, token: testToken() })).ok).toBe(
+      true
+    )
+
+    const brokenSecrets = memorySecretStore()
+    const broken = new MiotsuCredentialStore({
+      baseDirectory: directory,
+      secretStore: () => ({
+        ...brokenSecrets,
+        decryptString: () => {
+          throw new Error('keychain locked')
+        }
+      })
+    })
+    const result = await new MiotsuConnectionService({ store: broken }).disconnect()
+
+    expect(result).toMatchObject({ ok: true, revoked: false, credentialUnreadable: true })
+    const status = await new MiotsuConnectionService({ store }).status()
+    expect(status.ok && status.connections).toHaveLength(0)
+    const files = await readTree(directory)
     expect(files.some((file) => file.path.endsWith('.enc'))).toBe(false)
   })
 

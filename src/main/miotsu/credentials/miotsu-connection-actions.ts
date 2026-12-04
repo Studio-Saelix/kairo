@@ -70,8 +70,25 @@ export async function disconnectMiotsu(
   let token: string | null
   try {
     token = await context.store.readToken(key)
-  } catch (error) {
-    return { ok: false, error: storeFailure(error), connectionKept: true, tokenDeleted: false }
+  } catch {
+    let tokenDeleted = true
+    try {
+      await context.store.deleteToken(key)
+    } catch {
+      tokenDeleted = false
+    }
+    try {
+      await context.store.deleteConnection(key)
+    } catch (error) {
+      return { ok: false, error: storeFailure(error), connectionKept: true, tokenDeleted }
+    }
+    return {
+      ok: true,
+      revoked: false,
+      connection: connectionIdentity(target.connection),
+      credentialUnreadable: true,
+      ...(tokenDeleted ? {} : { tokenDeleted: false as const })
+    }
   }
   if (token === null) {
     try {

@@ -4,13 +4,18 @@ import type { TaskPageComposerActionsModel } from '../use-task-page-composer-act
 import { buildMiotsuTokenSettingsUrl } from '../../../../../shared/miotsu/miotsu-browser-url'
 import { RailPageScroll } from '@/components/rail-page/RailPage'
 import { useAppStore } from '@/store'
+import { useMiotsuPushStatus } from '@/hooks/use-miotsu-push-status'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { MIOTSU_INTEGRATION_SECTION_ID } from '@/components/integrations/task-trackers/task-provider-integration-section-ids'
 import { MiotsuIssueCreateDialog } from './miotsu-issue-create-dialog'
 import { MiotsuIssueList } from './miotsu-issue-list'
 import { MiotsuIssueWorkspace } from './miotsu-issue-workspace'
+import { MiotsuObjectiveList } from './miotsu-objective-list'
 import { resolveMiotsuPageState } from './miotsu-page-state'
 import { MiotsuUnavailable } from './miotsu-unavailable'
+
+const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 
 export function TaskPageMiotsuContent({
   model
@@ -33,6 +38,9 @@ export function TaskPageMiotsuContent({
     miotsuIssuesError,
     miotsuIssuesNextCursor,
     miotsuIssuesTruncated,
+    miotsuObjectives,
+    miotsuObjectivesLoading,
+    miotsuObjectivesError,
     miotsuSelectedIssue,
     miotsuCreateIssueOpen,
     miotsuSelectedProjectRef,
@@ -44,6 +52,7 @@ export function TaskPageMiotsuContent({
     handleMiotsuIssueCreated,
     verifyMiotsuAccess
   } = model
+  const pushStatus = useMiotsuPushStatus(miotsuTarget ?? LOCAL_TARGET, miotsuTarget !== null)
   const pageState = resolveMiotsuPageState({
     statusReady: miotsuStatusReady,
     connection: miotsuConnection,
@@ -111,6 +120,17 @@ export function TaskPageMiotsuContent({
   return (
     <div className="flex min-h-0 max-h-full flex-col overflow-hidden bg-background">
       <RailPageScroll className="min-h-0 flex-1 overflow-auto scrollbar-sleek">
+        <MiotsuObjectiveList
+          objectives={miotsuObjectives}
+          received={pushStatus?.received ?? []}
+          loading={miotsuObjectivesLoading}
+          error={
+            miotsuObjectivesError && miotsuObjectivesError.code !== 'reauth_required'
+              ? miotsuObjectivesError.message
+              : null
+          }
+          onRetry={refreshMiotsuIssues}
+        />
         <MiotsuIssueList
           error={
             miotsuIssuesError && miotsuIssuesError.code !== 'reauth_required'

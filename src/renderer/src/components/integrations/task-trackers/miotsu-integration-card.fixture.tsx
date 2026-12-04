@@ -35,7 +35,23 @@ const connectedStore = {
   miotsuCredentialProtection: { kind: 'os-keychain' as const },
   miotsuStatusChecked: true,
   miotsuStatusContextKey: 'local',
-  miotsuStatusError: null
+  miotsuStatusError: null,
+  miotsuPushContextKey: 'local',
+  miotsuPushStatus: {
+    deliveryId: 'kairo-6f1c0d7e-6f3a-4b0e-9d0a-6f1c0d7e6f3a',
+    displayName: 'Studio',
+    state: 'connected' as const,
+    connection: {
+      installationId: CONNECTION.installationId,
+      apiOrigin: CONNECTION.apiOrigin,
+      account: CONNECTION.account
+    },
+    message: null,
+    cursor: 'c-01J0EXAMPLE',
+    lastEventAt: '2026-12-04T09:00:00.000Z',
+    lastRegisteredAt: '2026-12-04T08:00:00.000Z',
+    received: []
+  }
 }
 
 const hostTarget = { kind: 'local' as const }
@@ -44,6 +60,13 @@ export const connected = defineFixture({
   width: 760,
   store: connectedStore,
   render: () => <MiotsuIntegrationCard hostTarget={hostTarget} />
+})
+
+/** The same connected card before K2: no delivery health line. */
+export const connectedBefore = defineFixture({
+  width: 760,
+  store: { ...connectedStore, miotsuPushStatus: null, miotsuPushContextKey: null },
+  render: () => <MiotsuIntegrationCard hostTarget={hostTarget} showPushHealth={false} />
 })
 
 export const keychainUnavailable = defineFixture({

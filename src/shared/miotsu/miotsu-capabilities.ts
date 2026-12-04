@@ -63,6 +63,7 @@ export const MIOTSU_IMPLEMENTED_CAPABILITIES: Readonly<Record<string, number>> =
   'sync.revisions': 1,
   'objectives.delegate': 1,
   'objectives.claim': 1,
+  'objectives.push': 1,
   'evidence.report': 1
 }
 

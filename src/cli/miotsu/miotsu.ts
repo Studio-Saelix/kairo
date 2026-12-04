@@ -55,7 +55,13 @@ export const MIOTSU_HANDLERS: Record<string, CommandHandler> = {
     )
     throwOnFailure(response.result)
     printResult(response, json, (result) =>
-      result.ok ? formatMiotsuDisconnect(result.connection, result.revoked) : ''
+      result.ok
+        ? formatMiotsuDisconnect(
+            result.connection,
+            result.revoked,
+            result.credentialUnreadable === true
+          )
+        : ''
     )
   },
   'miotsu verify': async ({ client, flags, json }) => {

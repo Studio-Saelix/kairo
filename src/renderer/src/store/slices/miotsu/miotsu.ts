@@ -9,5 +9,7 @@ export const createMiotsuSlice: StateCreator<AppState, [], [], MiotsuSlice> = (s
   miotsuStatusError: null,
   miotsuStatusChecked: false,
   miotsuStatusContextKey: null,
+  miotsuPushStatus: null,
+  miotsuPushContextKey: null,
   ...createMiotsuConnectionActions(set, get)
 })
