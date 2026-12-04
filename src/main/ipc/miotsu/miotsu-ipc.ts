@@ -1,7 +1,11 @@
 import { BrowserWindow, ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { getMiotsuConnectionService } from '../../miotsu/credentials/miotsu-service'
-import { notifyMiotsuPushConnectionChanged } from '../../miotsu/push/miotsu-push-runtime'
+import {
+  getMiotsuPushService,
+  notifyMiotsuPushConnectionChanged,
+  subscribeMiotsuPushStatus
+} from '../../miotsu/push/miotsu-push-runtime'
 import type { MiotsuPushService } from '../../miotsu/push/miotsu-push-service'
 import type {
   MiotsuConnectArgs,
@@ -104,12 +108,10 @@ function subscribePushStatus(): void {
     return
   }
   pushSubscribed = true
-  void import('../../miotsu/push/miotsu-push-runtime').then(({ getMiotsuPushService }) => {
+  subscribeMiotsuPushStatus(() => {
     const push = getMiotsuPushService()
     if (push !== null) {
-      push.subscribe(() => {
-        void broadcastPushStatus(push)
-      })
+      void broadcastPushStatus(push)
     }
   })
 }

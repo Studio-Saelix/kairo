@@ -62,13 +62,6 @@ export const connected = defineFixture({
   render: () => <MiotsuIntegrationCard hostTarget={hostTarget} />
 })
 
-/** The same connected card before K2: no delivery health line. */
-export const connectedBefore = defineFixture({
-  width: 760,
-  store: { ...connectedStore, miotsuPushStatus: null, miotsuPushContextKey: null },
-  render: () => <MiotsuIntegrationCard hostTarget={hostTarget} showPushHealth={false} />
-})
-
 export const keychainUnavailable = defineFixture({
   width: 760,
   store: {

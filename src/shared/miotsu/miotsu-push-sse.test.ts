@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MiotsuSseParser, parseMiotsuPushFrame } from './miotsu-push-sse'
+import { MIOTSU_PUSH_MAX_FRAME_BYTES } from './miotsu-push-types'
 
 describe('Miotsu SSE parser', () => {
   it('joins data lines and survives chunk boundaries and CRLF', () => {
@@ -9,6 +10,20 @@ describe('Miotsu SSE parser', () => {
       { id: 'c-1', event: null, data: '{"type":"objective"}' },
       { id: null, event: null, data: 'second' }
     ])
+  })
+
+  it('drops the connection when the pending buffer exceeds 64 KiB', () => {
+    const parser = new MiotsuSseParser()
+    expect(parser.push('x'.repeat(MIOTSU_PUSH_MAX_FRAME_BYTES + 1))).toEqual([])
+    expect(parser.overflowed).toBe(true)
+    expect(parser.push('\n\n')).toEqual([])
+  })
+
+  it('drops the connection when data lines exceed 64 KiB before the blank line', () => {
+    const parser = new MiotsuSseParser()
+    expect(parser.push(`data: ${'x'.repeat(MIOTSU_PUSH_MAX_FRAME_BYTES + 1)}\n`)).toEqual([])
+    expect(parser.overflowed).toBe(true)
+    expect(parser.push('\n')).toEqual([])
   })
 
   it('ignores comments and dispatches a final message without a blank line', () => {

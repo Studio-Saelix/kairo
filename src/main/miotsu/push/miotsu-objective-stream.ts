@@ -1,12 +1,5 @@
-import type {
-  MiotsuCredentialError,
-  MiotsuStoredConnection
-} from '../../../shared/miotsu/miotsu-credential-types'
-import type {
-  MiotsuPushHealthState,
-  MiotsuPushResetListResult,
-  MiotsuPushResetReadResult
-} from '../../../shared/miotsu/miotsu-push-types'
+import type { MiotsuCredentialError } from '../../../shared/miotsu/miotsu-credential-types'
+import type { MiotsuPushHealthState } from '../../../shared/miotsu/miotsu-push-types'
 import { MIOTSU_PUSH_DEFAULT_HEARTBEAT_MS } from '../../../shared/miotsu/miotsu-push-types'
 import {
   clampMiotsuPushHeartbeatMs,
@@ -14,39 +7,11 @@ import {
   nextMiotsuPushBackoffMs
 } from '../../../shared/miotsu/miotsu-push-backoff'
 import { MiotsuSseParser, parseMiotsuPushFrame } from '../../../shared/miotsu/miotsu-push-sse'
-import type { MiotsuPushOpenResult } from './miotsu-push-api'
+import type { MiotsuPushStreamDeps } from './miotsu-push-stream-types'
 import { applyMiotsuPushFrame } from './miotsu-objective-ingress'
 import { runMiotsuPushReset } from './miotsu-push-reset'
-import type { MiotsuPushStore } from './miotsu-push-store'
 import { miotsuPushConnectionKey } from './miotsu-push-store'
 import { unrefTimer } from './miotsu-push-timer'
-
-export type MiotsuPushStreamHealth = Readonly<{
-  state: MiotsuPushHealthState
-  message: string | null
-  cursor: string | null
-  lastEventAt: string | null
-}>
-
-export type MiotsuPushStreamDeps = Readonly<{
-  store: MiotsuPushStore
-  connection: MiotsuStoredConnection
-  deliveryId: string
-  open: (input: { cursor: string | null; signal: AbortSignal }) => Promise<MiotsuPushOpenResult>
-  listReset: (input: {
-    deliveryId: string
-    updatedSince: string
-  }) => Promise<MiotsuPushResetListResult>
-  readReset: (objectiveId: string) => Promise<MiotsuPushResetReadResult>
-  onHealth: (health: MiotsuPushStreamHealth) => void
-  onFrameApplied?: () => void
-  now?: () => number
-  random?: () => number
-  /** Test seam; production always derives it from the server's heartbeat. */
-  heartbeatTimeoutOverrideMs?: number
-}>
-
-const NORMAL_CLOSE_DELAY_MS = 500
 
 /**
  * One long-lived SSE loop for one registered delivery. It reconnects with bounded backoff, resumes
@@ -74,8 +39,13 @@ export class MiotsuPushStreamClient {
     this.cursor = await this.deps.store.cursorFor(this.connectionKey())
     this.running = this.loop().finally(() => {
       this.running = null
+      this.deps.onFinished?.()
     })
     return this.running
+  }
+
+  async finished(): Promise<void> {
+    await this.running?.catch(() => undefined)
   }
 
   stop(): void {
@@ -101,7 +71,11 @@ export class MiotsuPushStreamClient {
       }
       if (!opened.ok) {
         this.controller = null
-        if (opened.retryWithoutCursor && !this.retriedWithoutCursor) {
+        if (opened.retryWithoutCursor) {
+          if (this.retriedWithoutCursor) {
+            this.emit('offline', 'Miotsu rejected the saved cursor twice.')
+            return
+          }
           this.retriedWithoutCursor = true
           this.cursor = null
           continue
@@ -114,17 +88,12 @@ export class MiotsuPushStreamClient {
         continue
       }
       this.retriedWithoutCursor = false
-      this.attempt = 0
       const outcome = await this.consume(opened.response, controller)
       this.controller = null
       if (this.stopped || outcome === 'stopped') {
         return
       }
-      await this.wait(
-        outcome === 'normal'
-          ? NORMAL_CLOSE_DELAY_MS + Math.round((this.deps.random?.() ?? 0) * 250)
-          : this.backoff()
-      )
+      await this.wait(this.backoff())
     }
   }
 
@@ -177,12 +146,27 @@ export class MiotsuPushStreamClient {
         }
         arm()
         const messages = parser.push(decoder.decode(chunk.value, { stream: true }))
+        if (parser.overflowed) {
+          this.emit(
+            'reconnecting',
+            'Miotsu sent a frame larger than 64 KiB; the stream was dropped.'
+          )
+          await reader.cancel().catch(() => undefined)
+          return 'error'
+        }
         for (const message of messages) {
           const frame = parseMiotsuPushFrame(message.data)
           if (frame === null) {
             continue
           }
-          if (message.id !== null && message.id !== frame.cursor) {
+          // The SSE id must equal the payload cursor; a missing or mismatched id is not applied.
+          if (message.id !== frame.cursor) {
+            continue
+          }
+          if (
+            (frame.type === 'ready' || frame.type === 'objective') &&
+            frame.deliveryId !== this.deps.deliveryId
+          ) {
             continue
           }
           if (frame.type === 'ready') {
@@ -193,10 +177,23 @@ export class MiotsuPushStreamClient {
             continue
           }
           if (frame.type === 'reset') {
-            await this.handleReset(frame.retentionSeconds)
+            const reset = await this.handleReset(frame.retentionSeconds)
+            if (!reset.ok) {
+              this.emit(
+                'reconnecting',
+                'Miotsu reset could not be reconciled; Kairo kept the previous cursor.'
+              )
+              await reader.cancel().catch(() => undefined)
+              return 'error'
+            }
             await this.persistCursor(frame.cursor)
             this.lastEventAt = new Date(this.now()).toISOString()
-            this.emit('connected', null)
+            this.emit(
+              'connected',
+              reset.inconsistent
+                ? 'Miotsu reset list omitted a non-terminal objective; Kairo kept its local state.'
+                : null
+            )
             continue
           }
           await applyMiotsuPushFrame(
@@ -206,6 +203,7 @@ export class MiotsuPushStreamClient {
             new Date(this.now()).toISOString()
           )
           await this.persistCursor(frame.cursor)
+          this.attempt = 0
           this.lastEventAt = new Date(this.now()).toISOString()
           this.emit('connected', null)
           this.deps.onFrameApplied?.()
@@ -215,11 +213,12 @@ export class MiotsuPushStreamClient {
       if (watchdog !== null) {
         clearTimeout(watchdog)
       }
+      await reader.cancel().catch(() => undefined)
     }
   }
 
-  private async handleReset(retentionSeconds: number): Promise<void> {
-    const result = await runMiotsuPushReset(
+  private handleReset(retentionSeconds: number): Promise<{ ok: boolean; inconsistent: boolean }> {
+    return runMiotsuPushReset(
       {
         store: this.deps.store,
         connectionKey: this.connectionKey(),
@@ -230,12 +229,6 @@ export class MiotsuPushStreamClient {
       },
       retentionSeconds
     )
-    if (result.inconsistent) {
-      this.emit(
-        'connected',
-        'Miotsu reset list omitted a non-terminal objective; Kairo kept its local state.'
-      )
-    }
   }
 
   private async persistCursor(cursor: string): Promise<void> {
@@ -259,6 +252,9 @@ export class MiotsuPushStreamClient {
   private wait(ms: number): Promise<void> {
     if (this.stopped) {
       return Promise.resolve()
+    }
+    if (this.deps.sleep !== undefined) {
+      return this.deps.sleep(ms)
     }
     return new Promise((resolve) => {
       this.wake = () => {

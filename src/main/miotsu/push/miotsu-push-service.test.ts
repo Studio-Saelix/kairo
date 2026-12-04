@@ -6,7 +6,24 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { MiotsuStoredConnection } from '../../../shared/miotsu/miotsu-credential-types'
 import { parseDiscoveryManifestJson } from '../../../shared/saelix-connect/discovery-manifest'
 import { MiotsuPushService } from './miotsu-push-service'
+import { listMiotsuResetObjectives } from './miotsu-push-api'
 import { MiotsuPushStore, miotsuPushConnectionKey } from './miotsu-push-store'
+
+async function registerOk() {
+  return {
+    ok: true as const,
+    record: {
+      deliveryId: 'kairo-test',
+      principalId: 'user-7',
+      displayName: 'Studio',
+      bots: [],
+      features: ['objectives.push.v1'],
+      lastSeenAt: '2026-12-04T09:00:00Z',
+      lastCursor: 'c-9',
+      registeredAt: '2026-12-04T08:00:00Z'
+    }
+  }
+}
 
 const directories: string[] = []
 
@@ -103,6 +120,146 @@ describe('Miotsu push service', () => {
       state: 'unavailable',
       message: 'This Miotsu instance does not advertise objectives.push.'
     })
+  })
+
+  it('reopens after a final stream error following a successful registration', async () => {
+    const { connection, store, directory } = await harness(true)
+    directories.push(directory)
+    const open = vi.fn(async () => ({
+      ok: false as const,
+      error: { code: 'forbidden' as const, message: 'consumer mismatch' },
+      final: true,
+      retryWithoutCursor: false
+    }))
+    const service = new MiotsuPushService({
+      credentialStore: {
+        listConnections: async () => [connection],
+        readToken: async () => 'secret-token'
+      },
+      pushStore: store,
+      getBots: () => [],
+      getMachineName: () => 'Studio',
+      api: { register: registerOk, open }
+    })
+
+    await service.refresh()
+    await vi.waitFor(() => {
+      expect(open).toHaveBeenCalledTimes(1)
+    })
+    await vi.waitFor(async () => {
+      expect((await service.status()).state).toBe('offline')
+    })
+    await service.refresh({ installationId: connection.installationId })
+    await vi.waitFor(() => {
+      expect(open).toHaveBeenCalledTimes(2)
+    })
+    service.stop()
+  })
+
+  it('runs a queued refresh and never opens a stream for a removed connection', async () => {
+    const { connection, store, directory } = await harness(true)
+    directories.push(directory)
+    let connections: MiotsuStoredConnection[] = [connection]
+    let resolveRegister: (value: Awaited<ReturnType<typeof registerOk>>) => void = () => undefined
+    const register = vi.fn(
+      () =>
+        new Promise<Awaited<ReturnType<typeof registerOk>>>((resolve) => {
+          resolveRegister = resolve
+        })
+    )
+    const listConnections = vi.fn(async () => connections)
+    const open = vi.fn()
+    const service = new MiotsuPushService({
+      credentialStore: { listConnections, readToken: async () => 'secret-token' },
+      pushStore: store,
+      getBots: () => [],
+      getMachineName: () => 'Studio',
+      api: { register, open }
+    })
+
+    const first = service.refresh()
+    await vi.waitFor(() => {
+      expect(register).toHaveBeenCalledTimes(1)
+    })
+    connections = []
+    const queued = service.refresh()
+    resolveRegister(await registerOk())
+    await Promise.all([first, queued])
+
+    expect(open).not.toHaveBeenCalled()
+    expect(listConnections.mock.calls.length).toBeGreaterThanOrEqual(2)
+    expect(await service.status()).toMatchObject({ state: 'disabled' })
+    service.stop()
+  })
+
+  it('does not register or stream when more than one connection matches', async () => {
+    const { connection, store, directory } = await harness(true)
+    directories.push(directory)
+    const second: MiotsuStoredConnection = {
+      ...connection,
+      installationId: 'installation-2',
+      account: 'personal'
+    }
+    const register = vi.fn()
+    const open = vi.fn()
+    const service = new MiotsuPushService({
+      credentialStore: {
+        listConnections: async () => [connection, second],
+        readToken: async () => 'secret-token'
+      },
+      pushStore: store,
+      getBots: () => [],
+      getMachineName: () => 'Studio',
+      api: { register, open }
+    })
+
+    await service.refresh()
+    expect(register).not.toHaveBeenCalled()
+    expect(open).not.toHaveBeenCalled()
+    const status = await service.status()
+    expect(status.state).toBe('unavailable')
+    expect(status.message).toContain('work')
+    expect(status.message).toContain('personal')
+    expect(status.message).toContain('https://miotsu.example.test')
+  })
+
+  it('copies the target from a reset list objective', async () => {
+    const { connection, directory } = await harness(true)
+    directories.push(directory)
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the checked-in objective fixture is valid JSON.
+    const objective = JSON.parse(
+      readFileSync(
+        join(
+          import.meta.dirname,
+          '..',
+          '..',
+          '..',
+          'shared',
+          'saelix-connect',
+          '__fixtures__',
+          'valid',
+          'objective.json'
+        ),
+        'utf8'
+      )
+    ) as Record<string, unknown>
+    objective.status = 'available'
+    objective.target = 'bot:b_ec'
+    objective.deliveryId = 'kairo-test'
+    const transport = {
+      async request() {
+        return new Response(JSON.stringify({ items: [objective], nextCursor: null }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      }
+    }
+
+    const result = await listMiotsuResetObjectives(
+      { connection, token: 'secret-token', transport },
+      { deliveryId: 'kairo-test', updatedSince: '2026-11-27T09:00:00Z' }
+    )
+    expect(result.ok && result.page.objectives[0].target).toBe('bot:b_ec')
   })
 })
 

@@ -1,4 +1,3 @@
-import type { Bot } from '../../../shared/bot-types'
 import type {
   MiotsuSelectionArgs,
   MiotsuStoredConnection
@@ -6,8 +5,6 @@ import type {
 import type {
   MiotsuPushBot,
   MiotsuPushRegistrationResult,
-  MiotsuPushResetListResult,
-  MiotsuPushResetReadResult,
   MiotsuPushStatus
 } from '../../../shared/miotsu/miotsu-push-types'
 import {
@@ -18,60 +15,33 @@ import {
   resolveMiotsuPushAvailability,
   resolveMiotsuPushDisplayName
 } from '../../../shared/miotsu/miotsu-push-availability'
-import type { MiotsuCredentialStore } from '../credentials/miotsu-credential-store'
 import { toMiotsuConnectionStatus } from '../credentials/miotsu-connection-records'
 import type { MiotsuReaderAccess } from '../issues/miotsu-issue-reference'
 import {
   listMiotsuResetObjectives,
   readMiotsuResetObjective,
-  registerMiotsuConsumer,
-  type MiotsuPushOpenResult
+  registerMiotsuConsumer
 } from './miotsu-push-api'
-import { MiotsuPushStreamClient, type MiotsuPushStreamHealth } from './miotsu-objective-stream'
-import type { MiotsuPushStore } from './miotsu-push-store'
+import type {
+  ActiveStream,
+  ConnectionPick,
+  MiotsuPushOpenInput,
+  MiotsuPushServiceDeps
+} from './miotsu-push-service-types'
+import { MiotsuPushStreamClient } from './miotsu-objective-stream'
+import type { MiotsuPushStreamHealth } from './miotsu-push-stream-types'
 import { miotsuPushConnectionKey } from './miotsu-push-store'
 import {
+  describeConnections,
   miotsuPushBotRoster,
   openProductionStream,
+  pushConnectionStillPresent,
+  readPushToken,
+  safePushDeliveryId,
   unavailableMessage
 } from './miotsu-push-support'
 
-export type MiotsuPushOpenInput = Readonly<{ cursor: string | null; signal: AbortSignal }>
-
-export type MiotsuPushApi = Readonly<{
-  register: (
-    access: MiotsuReaderAccess,
-    registration: Parameters<typeof registerMiotsuConsumer>[1]
-  ) => ReturnType<typeof registerMiotsuConsumer>
-  open: (
-    access: MiotsuReaderAccess,
-    input: MiotsuPushOpenInput & { deliveryId: string }
-  ) => Promise<MiotsuPushOpenResult>
-  listReset: (
-    access: MiotsuReaderAccess,
-    input: Parameters<typeof listMiotsuResetObjectives>[1]
-  ) => Promise<MiotsuPushResetListResult>
-  readReset: (access: MiotsuReaderAccess, objectiveId: string) => Promise<MiotsuPushResetReadResult>
-}>
-
 export { miotsuPushBotRoster }
-
-export type MiotsuPushServiceDeps = Readonly<{
-  credentialStore: Pick<MiotsuCredentialStore, 'listConnections' | 'readToken'>
-  pushStore: MiotsuPushStore
-  getBots: () => readonly Pick<Bot, 'id' | 'name' | 'agent'>[]
-  getMachineName: () => string
-  api?: Partial<MiotsuPushApi>
-  now?: () => number
-  random?: () => number
-  heartbeatTimeoutOverrideMs?: number
-}>
-
-type ActiveStream = {
-  key: string
-  client: MiotsuPushStreamClient
-  connection: MiotsuStoredConnection
-}
 
 /**
  * Owns delivery registration and the one event stream for the selected connection. It registers on
@@ -91,6 +61,8 @@ export class MiotsuPushService {
   private displayName = MIOTSU_PUSH_DEFAULT_DISPLAY_NAME
   private lastRegisteredAt: string | null = null
   private refreshPromise: Promise<void> | null = null
+  private refreshRequested = false
+  private requestedSelection: MiotsuSelectionArgs = {}
   private stopped = false
 
   constructor(private readonly deps: MiotsuPushServiceDeps) {}
@@ -115,18 +87,25 @@ export class MiotsuPushService {
 
   /** Re-register and reconnect after connect, verify, app start or a bot change. */
   async refresh(selection: MiotsuSelectionArgs = {}): Promise<void> {
-    if (this.refreshPromise !== null) {
-      await this.refreshPromise
-      return
+    this.requestedSelection = selection
+    this.refreshRequested = true
+    if (this.refreshPromise === null) {
+      this.refreshPromise = this.drainRefreshes().finally(() => {
+        this.refreshPromise = null
+      })
     }
-    this.refreshPromise = this.runRefresh(selection).finally(() => {
-      this.refreshPromise = null
-    })
     return this.refreshPromise
   }
 
+  private async drainRefreshes(): Promise<void> {
+    while (this.refreshRequested) {
+      this.refreshRequested = false
+      await this.runRefresh(this.requestedSelection)
+    }
+  }
+
   async status(): Promise<MiotsuPushStatus> {
-    const deliveryId = this.deliveryId ?? (await this.safeDeliveryId())
+    const deliveryId = this.deliveryId ?? (await safePushDeliveryId(this.deps.pushStore))
     const received =
       this.selected === null
         ? []
@@ -166,15 +145,25 @@ export class MiotsuPushService {
     if (this.stopped) {
       return
     }
-    const connection = await this.pickConnection(selection)
-    if (connection === null) {
+    const pick = await this.pickConnection(selection)
+    if (pick.kind === 'none') {
       this.selected = null
       this.stopStream()
       this.setHealth('disabled', null)
       return
     }
+    if (pick.kind === 'ambiguous') {
+      this.selected = null
+      this.stopStream()
+      this.setHealth(
+        'unavailable',
+        `Multiple Miotsu connections match. Choose one explicitly: ${describeConnections(pick.connections)}.`
+      )
+      return
+    }
+    const connection = pick.connection
     this.selected = connection
-    const token = await this.safeToken(connection)
+    const token = await readPushToken(this.deps.credentialStore, connection)
     if (token === null) {
       this.stopStream()
       this.setHealth('unavailable', 'Kairo has no readable Miotsu token for this connection.')
@@ -200,8 +189,14 @@ export class MiotsuPushService {
     this.lastRegisteredAt = registration.record.registeredAt
     this.deliveryId = registration.record.deliveryId
     const key = `${connectionKey}\u0000${registration.record.deliveryId}`
+    // A disconnect can land while registration is in flight; never open a stream for a removed row.
+    if (!(await pushConnectionStillPresent(this.deps.credentialStore, connection))) {
+      this.selected = null
+      this.stopStream()
+      this.setHealth('disabled', null)
+      return
+    }
     if (this.active?.key === key) {
-      this.setHealth(this.health.state === 'connected' ? 'connected' : 'connecting', null)
       return
     }
     this.stopStream()
@@ -247,8 +242,14 @@ export class MiotsuPushService {
       readReset: (objectiveId) =>
         (this.deps.api?.readReset ?? readMiotsuResetObjective)(access, objectiveId),
       onHealth: (health) => this.setHealth(health.state, health.message, health),
+      onFinished: () => {
+        if (this.active?.client === client) {
+          this.active = null
+        }
+      },
       ...(this.deps.now === undefined ? {} : { now: this.deps.now }),
       ...(this.deps.random === undefined ? {} : { random: this.deps.random }),
+      ...(this.deps.sleep === undefined ? {} : { sleep: this.deps.sleep }),
       ...(this.deps.heartbeatTimeoutOverrideMs === undefined
         ? {}
         : { heartbeatTimeoutOverrideMs: this.deps.heartbeatTimeoutOverrideMs })
@@ -288,34 +289,21 @@ export class MiotsuPushService {
     return miotsuPushBotRoster(this.deps.getBots())
   }
 
-  private async pickConnection(
-    selection: MiotsuSelectionArgs
-  ): Promise<MiotsuStoredConnection | null> {
+  private async pickConnection(selection: MiotsuSelectionArgs): Promise<ConnectionPick> {
     const connections = await this.deps.credentialStore.listConnections().catch(() => [])
-    return (
-      connections.find(
-        (connection) =>
-          (selection.installationId === undefined ||
-            connection.installationId === selection.installationId) &&
-          (selection.apiOrigin === undefined || connection.apiOrigin === selection.apiOrigin) &&
-          (selection.account === undefined || connection.account === selection.account)
-      ) ?? null
+    const matching = connections.filter(
+      (connection) =>
+        (selection.installationId === undefined ||
+          connection.installationId === selection.installationId) &&
+        (selection.apiOrigin === undefined || connection.apiOrigin === selection.apiOrigin) &&
+        (selection.account === undefined || connection.account === selection.account)
     )
-  }
-
-  private async safeToken(connection: MiotsuStoredConnection): Promise<string | null> {
-    try {
-      return await this.deps.credentialStore.readToken({
-        installationId: connection.installationId,
-        apiOrigin: connection.apiOrigin,
-        account: connection.account
-      })
-    } catch {
-      return null
+    if (matching.length === 0) {
+      return { kind: 'none' }
     }
-  }
-
-  private async safeDeliveryId(): Promise<string> {
-    return this.deps.pushStore.deliveryId().catch(() => 'kairo-unavailable')
+    if (matching.length > 1) {
+      return { kind: 'ambiguous', connections: matching }
+    }
+    return { kind: 'one', connection: matching[0] }
   }
 }

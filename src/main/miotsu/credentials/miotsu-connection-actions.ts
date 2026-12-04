@@ -9,6 +9,7 @@ import type {
 import { MIOTSU_IMPLEMENTED_CAPABILITIES } from '../../../shared/miotsu/miotsu-capabilities'
 import { miotsuTokenDisplayPrefix } from '../../../shared/miotsu/miotsu-token-prefix'
 import { requestMiotsuApi } from './miotsu-api-client'
+import { MiotsuCredentialStoreError } from './miotsu-credential-store'
 import { toMiotsuConnectionStatus } from './miotsu-connection-records'
 import {
   confirmationMessage,
@@ -70,7 +71,10 @@ export async function disconnectMiotsu(
   let token: string | null
   try {
     token = await context.store.readToken(key)
-  } catch {
+  } catch (error) {
+    if (!(error instanceof MiotsuCredentialStoreError) || error.code !== 'credential_unreadable') {
+      return { ok: false, error: storeFailure(error), connectionKept: true, tokenDeleted: false }
+    }
     let tokenDeleted = true
     try {
       await context.store.deleteToken(key)

@@ -206,7 +206,7 @@ export async function listMiotsuResetObjectives(
         status: objective.status,
         graphVersion: objective.document.graphVersion,
         repository: objective.repositories[0] ?? null,
-        target: null
+        target: objective.target ?? null
       }))
     )
     const next = result.page.nextCursor
@@ -235,7 +235,7 @@ export async function readMiotsuResetObjective(
       status: result.objective.status,
       graphVersion: result.objective.document.graphVersion,
       repository: result.objective.repositories[0] ?? null,
-      target: null
+      target: result.objective.target ?? null
     }
   }
 }

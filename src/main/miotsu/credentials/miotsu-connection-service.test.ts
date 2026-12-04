@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SecretSealing } from '../../../shared/secure-storage/secret-store'
 import { MiotsuConnectionService } from './miotsu-connection-service'
-import { MiotsuCredentialStore } from './miotsu-credential-store'
+import { MiotsuCredentialStore, MiotsuCredentialStoreError } from './miotsu-credential-store'
 import {
   fakeMiotsuServer,
   manifestFromFixture,
@@ -112,6 +112,88 @@ describe('Miotsu connection service', () => {
     expect(status.ok && status.connections).toHaveLength(0)
     const files = await readTree(directory)
     expect(files.some((file) => file.path.endsWith('.enc'))).toBe(false)
+  })
+
+  it('removes only the unreadable connection when a second connection is healthy', async () => {
+    const { store, directory } = await trackStore()
+    const server = fakeMiotsuServer({})
+    const service = new MiotsuConnectionService({
+      store,
+      discoveryTransport: server.transport,
+      apiTransport: server.transport
+    })
+    const workToken = testToken()
+    const personalToken = testToken()
+    expect(
+      (await service.connect({ baseUrl: TEST_MANIFEST_ORIGIN, token: workToken, account: 'work' }))
+        .ok
+    ).toBe(true)
+    expect(
+      (
+        await service.connect({
+          baseUrl: TEST_MANIFEST_ORIGIN,
+          token: personalToken,
+          account: 'personal'
+        })
+      ).ok
+    ).toBe(true)
+
+    const baseSecrets = memorySecretStore()
+    const broken = new MiotsuCredentialStore({
+      baseDirectory: directory,
+      secretStore: () => ({
+        ...baseSecrets,
+        decryptString: (cipher) => {
+          const token = baseSecrets.decryptString(cipher)
+          if (token === workToken) {
+            throw new Error('keychain locked')
+          }
+          return token
+        }
+      })
+    })
+    const ambiguous = await new MiotsuConnectionService({ store: broken }).disconnect()
+    expect(ambiguous).toMatchObject({ ok: false, error: { code: 'ambiguous_connection' } })
+
+    const removed = await new MiotsuConnectionService({ store: broken }).disconnect({
+      account: 'work'
+    })
+    expect(removed).toMatchObject({ ok: true, credentialUnreadable: true })
+    const status = await new MiotsuConnectionService({ store }).status()
+    expect(status.ok && status.connections.map((connection) => connection.account)).toEqual([
+      'personal'
+    ])
+  })
+
+  it('keeps the connection when the token read fails for a reason other than decryption', async () => {
+    const { store } = await trackStore()
+    const server = fakeMiotsuServer({})
+    const service = new MiotsuConnectionService({
+      store,
+      discoveryTransport: server.transport,
+      apiTransport: server.transport
+    })
+    expect(
+      (
+        await service.connect({
+          baseUrl: TEST_MANIFEST_ORIGIN,
+          token: testToken(),
+          account: 'work'
+        })
+      ).ok
+    ).toBe(true)
+    vi.spyOn(store, 'readToken').mockRejectedValue(
+      new MiotsuCredentialStoreError('storage_failed', 'Kairo could not read the saved token.')
+    )
+
+    expect(await service.disconnect({ account: 'work' })).toMatchObject({
+      ok: false,
+      connectionKept: true,
+      tokenDeleted: false,
+      error: { code: 'storage_failed' }
+    })
+    const status = await new MiotsuConnectionService({ store }).status()
+    expect(status.ok && status.connections).toHaveLength(1)
   })
 
   it('persists and reports the introspected scopes and projects, not the manifest write scopes', async () => {

@@ -200,25 +200,3 @@ export const empty = defineFixture({
     </div>
   )
 })
-
-/** The same task page before K1: the issue list without the objectives block. */
-export const taskPageBefore = defineFixture({
-  width: 780,
-  render: () => (
-    <div className="bg-background">
-      <MiotsuIssueList
-        error={null}
-        loading={false}
-        loadingMore={false}
-        nextCursor={null}
-        truncated={false}
-        issues={issues}
-        project={project}
-        selectedIssue={null}
-        onLoadMore={() => undefined}
-        onOpen={() => undefined}
-        onRetry={() => undefined}
-      />
-    </div>
-  )
-})

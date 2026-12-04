@@ -24,13 +24,10 @@ import { MiotsuRevokeDialog } from './miotsu-revoke-dialog'
 import { MIOTSU_INTEGRATION_SECTION_ID } from './task-provider-integration-section-ids'
 
 export function MiotsuIntegrationCard({
-  hostTarget,
-  showPushHealth = true
+  hostTarget
 }: {
   /** The settings page's host: the keychain and RPC target the card reads and acts on. */
   hostTarget: RuntimeClientTarget
-  /** Presentational fixtures can hide the push line; real surfaces always show it. */
-  showPushHealth?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const connections = useAppStore((state) => state.miotsuConnections)
@@ -45,7 +42,7 @@ export function MiotsuIntegrationCard({
   const contextKey = miotsuTargetKey(hostTarget)
   const checking = !statusChecked || statusContextKey !== contextKey
   const card = resolveMiotsuCardState({ checking, connections, protection, statusError })
-  const pushStatus = useMiotsuPushStatus(hostTarget, showPushHealth && !checking)
+  const pushStatus = useMiotsuPushStatus(hostTarget, !checking)
   const [connectOpen, setConnectOpen] = useState(false)
   const [verifyByConnection, setVerifyByConnection] = useState<Record<string, MiotsuVerifyEntry>>(
     {}

@@ -23,8 +23,18 @@ export class MiotsuSseParser {
   private dataLines: string[] = []
   private id: string | null = null
   private event: string | null = null
+  private overflow = false
+
+  constructor(private readonly maxBytes: number = MIOTSU_PUSH_MAX_FRAME_BYTES) {}
+
+  get overflowed(): boolean {
+    return this.overflow
+  }
 
   push(chunk: string): MiotsuSseMessage[] {
+    if (this.overflow) {
+      return []
+    }
     this.buffer += chunk
     let trailingCarriageReturn = false
     if (this.buffer.endsWith('\r')) {
@@ -47,11 +57,18 @@ export class MiotsuSseParser {
       if (message !== null) {
         messages.push(message)
       }
+      if (this.overflow) {
+        return []
+      }
     }
-    return messages
+    this.enforceLimit()
+    return this.overflow ? [] : messages
   }
 
   end(): MiotsuSseMessage[] {
+    if (this.overflow) {
+      return []
+    }
     const messages: MiotsuSseMessage[] = []
     if (this.buffer.length > 0) {
       const message = this.line(this.buffer)
@@ -87,7 +104,25 @@ export class MiotsuSseParser {
     } else if (field === 'id' && !value.includes('\u0000')) {
       this.id = value
     }
+    this.enforceLimit()
     return null
+  }
+
+  private enforceLimit(): void {
+    if (this.overflow) {
+      return
+    }
+    const encoder = new TextEncoder()
+    const size =
+      encoder.encode(this.buffer).length +
+      (this.dataLines.length === 0 ? 0 : encoder.encode(this.dataLines.join('\n')).length)
+    if (size > this.maxBytes) {
+      this.overflow = true
+      this.buffer = ''
+      this.dataLines = []
+      this.id = null
+      this.event = null
+    }
   }
 
   private dispatch(): MiotsuSseMessage | null {

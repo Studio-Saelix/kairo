@@ -7,13 +7,30 @@ import { MiotsuPushService } from './miotsu-push-service'
 import { MiotsuPushStore } from './miotsu-push-store'
 
 let service: MiotsuPushService | null = null
+let unsubscribeService: (() => void) | null = null
+const statusListeners = new Set<() => void>()
 
 export function getMiotsuPushService(): MiotsuPushService | null {
   return service
 }
 
+/** Listeners survive a service being created later, so early IPC calls still see health changes. */
+export function subscribeMiotsuPushStatus(listener: () => void): () => void {
+  statusListeners.add(listener)
+  return () => statusListeners.delete(listener)
+}
+
 export function configureMiotsuPushService(next: MiotsuPushService | null): void {
+  unsubscribeService?.()
+  unsubscribeService = null
   service = next
+  if (next !== null) {
+    unsubscribeService = next.subscribe(() => {
+      for (const listener of statusListeners) {
+        listener()
+      }
+    })
+  }
 }
 
 /** Connect and verify run in both IPC and RPC, so both call this after a successful result. */
@@ -50,7 +67,7 @@ export function startMiotsuPush(deps: MiotsuPushStartupDeps): MiotsuPushService 
     stopSettings()
     next.stop()
     if (service === next) {
-      service = null
+      configureMiotsuPushService(null)
     }
   })
   return next

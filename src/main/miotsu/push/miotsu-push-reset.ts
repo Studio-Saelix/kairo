@@ -18,30 +18,45 @@ export type MiotsuPushResetDeps = Readonly<{
   now: () => number
 }>
 
+export type MiotsuPushResetOutcome = Readonly<{
+  /** The list pass returned ok and every page was read; the reset cursor may advance. */
+  ok: boolean
+  /** A known non-terminal objective was missing and its read also failed. */
+  inconsistent: boolean
+}>
+
 const RESET_ATTEMPTS = 2
 
 /**
- * One reset list pass, retried once when a known non-terminal objective is missing and its read also
- * fails. The reset view keeps every non-terminal objective, so an omission is never terminal.
+ * One reset list pass, retried once. Every page must be read before anything is reconciled, and the
+ * stream only advances the cursor when the pass is complete. 03-operations.md section 14.3.
  */
 export async function runMiotsuPushReset(
   deps: MiotsuPushResetDeps,
   retentionSeconds: number
-): Promise<{ inconsistent: boolean }> {
+): Promise<MiotsuPushResetOutcome> {
   const updatedSince = new Date(deps.now() - retentionSeconds * 1000).toISOString()
+  let outcome: MiotsuPushResetOutcome = { ok: false, inconsistent: false }
   for (let attempt = 0; attempt < RESET_ATTEMPTS; attempt += 1) {
-    if (!(await resetPass(deps, updatedSince))) {
-      return { inconsistent: false }
+    outcome = await resetPass(deps, updatedSince)
+    if (outcome.ok && !outcome.inconsistent) {
+      return outcome
     }
   }
-  return { inconsistent: true }
+  return outcome
 }
 
-/** Returns true when a known non-terminal objective was missing and its read also failed. */
-async function resetPass(deps: MiotsuPushResetDeps, updatedSince: string): Promise<boolean> {
+async function resetPass(
+  deps: MiotsuPushResetDeps,
+  updatedSince: string
+): Promise<MiotsuPushResetOutcome> {
   const listed = await deps.listReset({ deliveryId: deps.deliveryId, updatedSince })
   if (!listed.ok) {
-    return true
+    return { ok: false, inconsistent: false }
+  }
+  // A partial page set is not the full set; reconciling it would drop valid local state.
+  if (listed.page.nextCursor !== null) {
+    return { ok: false, inconsistent: false }
   }
   const listedIds = new Set<string>()
   for (const objective of listed.page.objectives) {
@@ -65,7 +80,7 @@ async function resetPass(deps: MiotsuPushResetDeps, updatedSince: string): Promi
     }
     await deps.store.putReceived(deps.connectionKey, recordOf(read.objective, deps.now()))
   }
-  return inconsistent
+  return { ok: true, inconsistent }
 }
 
 function recordOf(
