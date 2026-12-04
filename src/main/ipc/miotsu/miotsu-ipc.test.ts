@@ -1,6 +1,6 @@
 import { rm } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { registerMiotsuHandlers } from './miotsu-ipc'
 import { MiotsuConnectionService } from '../../miotsu/credentials/miotsu-connection-service'
 import {
@@ -75,6 +75,65 @@ describe('Miotsu IPC', () => {
     expect(
       await invoke(handlers, 'miotsu:connect', { baseUrl: TEST_MANIFEST_ORIGIN })
     ).toMatchObject({ ok: false, error: { code: 'invalid_request' } })
+  })
+
+  it('passes objective list, objective read and push status through the renderer surface', async () => {
+    const { store, directory } = await temporaryCredentialStore()
+    directories.push(directory)
+    const handlers = new Map<string, IpcHandleListener>()
+    const listObjectives = vi.fn(async () => ({
+      ok: true as const,
+      page: { items: [], nextCursor: null },
+      connection: { installationId: 'i', apiOrigin: 'https://miotsu.example.test', account: 'work' }
+    }))
+    const readObjective = vi.fn(async () => ({
+      ok: false as const,
+      error: { code: 'not_visible' as const, message: 'not found' }
+    }))
+    const pushStatus = vi.fn(async () => ({
+      ok: true as const,
+      status: {
+        deliveryId: 'kairo-test',
+        displayName: 'Studio',
+        state: 'connected' as const,
+        connection: null,
+        message: null,
+        cursor: 'c-1',
+        lastEventAt: null,
+        lastRegisteredAt: null,
+        received: []
+      }
+    }))
+    registerMiotsuHandlers(
+      { handle: (channel, listener) => handlers.set(channel, listener) },
+      new MiotsuConnectionService({ store }),
+      { listObjectives, readObjective, pushStatus }
+    )
+
+    expect(
+      await invoke(handlers, 'miotsu:objective:list', {
+        account: 'work',
+        limit: 5,
+        includeClosed: true
+      })
+    ).toMatchObject({ ok: true, page: { items: [] } })
+    expect(listObjectives).toHaveBeenCalledWith({
+      account: 'work',
+      limit: 5,
+      includeClosed: true
+    })
+
+    expect(await invoke(handlers, 'miotsu:objective:read', { objective: 'obj-1' })).toMatchObject({
+      ok: false,
+      error: { code: 'not_visible' }
+    })
+    expect(readObjective).toHaveBeenCalledWith({ objective: 'obj-1' })
+
+    expect(await invoke(handlers, 'miotsu:push:status')).toMatchObject({
+      ok: true,
+      status: { deliveryId: 'kairo-test', state: 'connected' }
+    })
+    expect(pushStatus).toHaveBeenCalledTimes(1)
   })
 })
 

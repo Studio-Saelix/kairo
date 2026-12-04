@@ -155,6 +155,10 @@ export type MiotsuObjectiveRecord = Readonly<{
   desiredOutcome: string
   status: MiotsuObjectiveStatus
   executionTarget: Readonly<{ requested: MiotsuObjectiveRequestedTarget }>
+  /** Delivery address inside the consumer. Absent means worktree. */
+  target?: string
+  /** The registered delivery the objective is addressed to. Absent means any delivery. */
+  deliveryId?: string
   document: MiotsuObjectiveDocument
   requiredWork: readonly MiotsuObjectiveRequiredWork[]
   acceptanceCriteria: readonly MiotsuObjectiveAcceptanceCriteria[]

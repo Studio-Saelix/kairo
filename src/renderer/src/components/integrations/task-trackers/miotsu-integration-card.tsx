@@ -8,6 +8,7 @@ import type {
 import { MiotsuIcon } from '@/components/icons/MiotsuIcon'
 import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { useMiotsuPushStatus } from '@/hooks/use-miotsu-push-status'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
@@ -17,6 +18,7 @@ import {
 } from '../presentation/integration-card-shell'
 import { MiotsuConnectDialog } from './miotsu-connect-dialog'
 import { MiotsuConnectionRow, type MiotsuVerifyEntry } from './miotsu-connection-row'
+import { MiotsuPushHealthLine } from './miotsu-push-health'
 import { resolveMiotsuCardState } from './miotsu-card-state'
 import { MiotsuRevokeDialog } from './miotsu-revoke-dialog'
 import { MIOTSU_INTEGRATION_SECTION_ID } from './task-provider-integration-section-ids'
@@ -40,6 +42,7 @@ export function MiotsuIntegrationCard({
   const contextKey = miotsuTargetKey(hostTarget)
   const checking = !statusChecked || statusContextKey !== contextKey
   const card = resolveMiotsuCardState({ checking, connections, protection, statusError })
+  const pushStatus = useMiotsuPushStatus(hostTarget, !checking)
   const [connectOpen, setConnectOpen] = useState(false)
   const [verifyByConnection, setVerifyByConnection] = useState<Record<string, MiotsuVerifyEntry>>(
     {}
@@ -209,6 +212,7 @@ export function MiotsuIntegrationCard({
                 onRevoke={() => setRevokeTarget(connection)}
               />
             ))}
+            <MiotsuPushHealthLine status={pushStatus} />
           </div>
         ) : !checking && card.kind === 'disconnected' ? (
           <>

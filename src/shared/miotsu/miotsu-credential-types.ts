@@ -149,6 +149,10 @@ export type MiotsuDisconnectResult =
       ok: true
       revoked: boolean
       connection: Readonly<{ installationId: string; apiOrigin: string; account: string }>
+      /** The connection record was removed even though its sealed token could not be decrypted. */
+      credentialUnreadable?: true
+      /** False when the sealed copy could not be removed after an unreadable token. */
+      tokenDeleted?: false
     }
   | {
       ok: false

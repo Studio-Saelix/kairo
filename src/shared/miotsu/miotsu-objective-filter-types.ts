@@ -10,6 +10,9 @@ export type MiotsuObjectiveListFilters = Readonly<{
   status?: MiotsuObjectiveStatus
   updatedSince?: string
   includeClosed?: boolean
+  /** Push reset view: every non-terminal objective for the delivery plus terminal ones in window. */
+  delivery?: string
+  view?: 'reset'
   limit?: number
   cursor?: string
   /** Core page traversal cap; Kairo stops rather than looping a repeated cursor. */

@@ -7,11 +7,17 @@ import {
   miotsuTargetKey,
   miotsuVerify
 } from '@/runtime/miotsu/runtime-miotsu-client'
+import { miotsuPushStatus } from '@/runtime/miotsu/runtime-miotsu-push-client'
 import type { MiotsuSlice, MiotsuSliceGet, MiotsuSliceSet } from './miotsu-slice-contract'
 
 type MiotsuConnectionActions = Pick<
   MiotsuSlice,
-  'checkMiotsuConnection' | 'connectMiotsu' | 'verifyMiotsuConnection' | 'revokeMiotsuConnection'
+  | 'checkMiotsuConnection'
+  | 'checkMiotsuPushStatus'
+  | 'connectMiotsu'
+  | 'setMiotsuPushStatus'
+  | 'verifyMiotsuConnection'
+  | 'revokeMiotsuConnection'
 >
 
 export function createMiotsuConnectionActions(
@@ -19,8 +25,29 @@ export function createMiotsuConnectionActions(
   get: MiotsuSliceGet
 ): MiotsuConnectionActions {
   let statusRead = 0
+  let pushRead = 0
 
   return {
+    setMiotsuPushStatus: (status) => {
+      set({ miotsuPushStatus: status })
+    },
+
+    checkMiotsuPushStatus: async (target, force = false) => {
+      const contextKey = miotsuTargetKey(target)
+      if (!force && get().miotsuPushStatus !== null && get().miotsuPushContextKey === contextKey) {
+        return
+      }
+      const read = ++pushRead
+      const result = await miotsuPushStatus(target)
+      if (read !== pushRead) {
+        return
+      }
+      if (result.ok) {
+        set({ miotsuPushStatus: result.status, miotsuPushContextKey: contextKey })
+      } else {
+        set({ miotsuPushContextKey: contextKey })
+      }
+    },
     checkMiotsuConnection: async (target, force = false) => {
       const contextKey = miotsuTargetKey(target)
       if (!force && get().miotsuStatusChecked && get().miotsuStatusContextKey === contextKey) {

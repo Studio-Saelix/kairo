@@ -45,8 +45,12 @@ export function formatMiotsuVerification(verification: MiotsuVerification): stri
 
 export function formatMiotsuDisconnect(
   connection: { installationId: string; apiOrigin: string; account: string },
-  revoked: boolean
+  revoked: boolean,
+  credentialUnreadable = false
 ): string {
+  if (credentialUnreadable) {
+    return `Deleted the local Miotsu connection for ${connection.account} at ${connection.apiOrigin}. Kairo could not decrypt its sealed token; revoke the token in Miotsu if it is still valid.`
+  }
   return revoked
     ? `Revoked the Miotsu token and deleted the local credential for ${connection.account} at ${connection.apiOrigin}.`
     : `Deleted the local Miotsu credential for ${connection.account} at ${connection.apiOrigin}; the instance had no token to revoke.`

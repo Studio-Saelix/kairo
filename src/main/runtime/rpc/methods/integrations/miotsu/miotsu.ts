@@ -1,5 +1,6 @@
 import { defineMethod } from '../../../core'
 import { getMiotsuConnectionService } from '../../../../../miotsu/credentials/miotsu-service'
+import { notifyMiotsuPushConnectionChanged } from '../../../../../miotsu/push/miotsu-push-runtime'
 import { getMiotsuIssueService } from '../../../../../miotsu/issues/miotsu-issue-service'
 import { getMiotsuIssueWriteService } from '../../../../../miotsu/issues/writes/miotsu-issue-write-service'
 import {
@@ -20,6 +21,7 @@ import {
   MiotsuStatus
 } from '../../../../../../shared/rpc-contract/miotsu/miotsu-params'
 import { MIOTSU_OBJECTIVE_METHODS } from './miotsu-objective-methods'
+import { MIOTSU_PUSH_METHODS } from './miotsu-push-methods'
 
 /** Miotsu's credential and read surface for the CLI, agents, mobile and remote hosts. */
 export const MIOTSU_METHODS = [
@@ -27,8 +29,8 @@ export const MIOTSU_METHODS = [
     name: 'miotsu.connect',
     permission: 'accounts-admin',
     params: MiotsuConnect,
-    handler: async (params) =>
-      getMiotsuConnectionService().connect({
+    handler: async (params) => {
+      const result = await getMiotsuConnectionService().connect({
         baseUrl: params.baseUrl.trim(),
         token: params.token,
         ...(params.account === undefined ? {} : { account: params.account }),
@@ -43,6 +45,11 @@ export const MIOTSU_METHODS = [
           ? {}
           : { confirmAuthentication: params.confirmAuthentication })
       })
+      if (result.ok) {
+        notifyMiotsuPushConnectionChanged(result.status)
+      }
+      return result
+    }
   }),
   defineMethod({
     name: 'miotsu.status',
@@ -57,23 +64,34 @@ export const MIOTSU_METHODS = [
     name: 'miotsu.disconnect',
     permission: 'accounts-admin',
     params: MiotsuSelection,
-    handler: async (params) =>
-      getMiotsuConnectionService().disconnect({
+    handler: async (params) => {
+      const result = await getMiotsuConnectionService().disconnect({
         ...(params?.installationId === undefined ? {} : { installationId: params.installationId }),
         ...(params?.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
         ...(params?.account === undefined ? {} : { account: params.account })
       })
+      if (result.ok) {
+        notifyMiotsuPushConnectionChanged()
+      }
+      return result
+    }
   }),
   defineMethod({
     name: 'miotsu.verify',
     permission: 'workspace',
     params: MiotsuSelection,
-    handler: async (params) =>
-      getMiotsuConnectionService().verify({
+    handler: async (params) => {
+      const selection = {
         ...(params?.installationId === undefined ? {} : { installationId: params.installationId }),
         ...(params?.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
         ...(params?.account === undefined ? {} : { account: params.account })
-      })
+      }
+      const result = await getMiotsuConnectionService().verify(selection)
+      if (result.ok) {
+        notifyMiotsuPushConnectionChanged(result.verification.status)
+      }
+      return result
+    }
   }),
   defineMethod({
     name: 'miotsu.issue.get',
@@ -259,7 +277,8 @@ export const MIOTSU_METHODS = [
         ...selectionOf(params)
       })
   }),
-  ...MIOTSU_OBJECTIVE_METHODS
+  ...MIOTSU_OBJECTIVE_METHODS,
+  ...MIOTSU_PUSH_METHODS
 ]
 
 function selectionOf(params: { installationId?: string; apiOrigin?: string; account?: string }): {

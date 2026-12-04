@@ -76,6 +76,11 @@ export function parseMiotsuObjective(value: unknown): MiotsuObjectiveRecord | nu
   if (executionTarget === null || document === null) {
     return null
   }
+  const target = optionalTarget(value.target)
+  const deliveryId = optionalDeliveryId(value.deliveryId)
+  if (target === undefined || deliveryId === undefined) {
+    return null
+  }
   const requiredWork = readRequiredWork(value.requiredWork)
   const acceptanceCriteria = readAcceptanceCriteria(value.acceptanceCriteria)
   const approvedPrerequisites = readApprovedPrerequisites(value.approvedPrerequisites)
@@ -105,6 +110,8 @@ export function parseMiotsuObjective(value: unknown): MiotsuObjectiveRecord | nu
     desiredOutcome,
     status,
     executionTarget: { requested: executionTarget },
+    ...(target === null ? {} : { target }),
+    ...(deliveryId === null ? {} : { deliveryId }),
     document,
     requiredWork,
     acceptanceCriteria,
@@ -155,4 +162,21 @@ function statusOf(value: unknown): MiotsuObjectiveStatus | null {
   return typeof value === 'string'
     ? (MIOTSU_OBJECTIVE_STATUSES.find((status) => status === value) ?? null)
     : null
+}
+
+const TARGET_PATTERN = /^(?:worktree|bot:[A-Za-z0-9_.@-]{1,200})$/u
+const DELIVERY_ID_PATTERN = /^(?!\.\.?$)[A-Za-z0-9._~-]{1,200}$/u
+
+function optionalTarget(value: unknown): string | null | undefined {
+  if (value === undefined) {
+    return null
+  }
+  return typeof value === 'string' && TARGET_PATTERN.test(value) ? value : undefined
+}
+
+function optionalDeliveryId(value: unknown): string | null | undefined {
+  if (value === undefined) {
+    return null
+  }
+  return typeof value === 'string' && DELIVERY_ID_PATTERN.test(value) ? value : undefined
 }

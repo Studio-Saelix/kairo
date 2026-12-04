@@ -103,6 +103,12 @@ export async function listMiotsuObjectivesApi(
     if (filters.includeClosed === true) {
       query.set('includeClosed', 'true')
     }
+    if (filters.delivery !== undefined) {
+      query.set('delivery', filters.delivery)
+    }
+    if (filters.view !== undefined) {
+      query.set('view', filters.view)
+    }
     query.set('limit', String(limit))
     if (cursor !== undefined) {
       query.set('cursor', cursor)
