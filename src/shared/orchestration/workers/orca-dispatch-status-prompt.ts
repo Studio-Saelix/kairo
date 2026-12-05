@@ -1,7 +1,15 @@
 // Compact multi-KB dispatch boilerplate so preamble identity, task id and task-body fallback all fit AGENT_STATUS_MAX_FIELD_LENGTH.
+import {
+  buildWindowsDispatchBriefPointer,
+  getOrcaDispatchBriefPointerDispatchId
+} from './dispatch-brief-pointer'
+
+export { getOrcaDispatchBriefPointerDispatchId }
 
 export const ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX =
   'You are working inside Kairo, a multi-agent IDE.'
+// Saved preambles from before the product rename keep rendering under their own lead text.
+const LEGACY_DISPATCH_STATUS_PREAMBLE_PREFIX = 'You are working inside Orca, a multi-agent IDE.'
 export const ORCA_DISPATCH_STATUS_TASK_MARKER = '=== TASK ==='
 // Type this lead: Claude follows pasted briefs only when user prose explicitly asks; bare pasted_content was refused (STA-8200).
 export const ORCA_DISPATCH_PROMPT_LEAD_LINE =
@@ -29,7 +37,8 @@ export function findOrcaDispatchPreambleStart(value: string): number {
     start = skipTrimWhitespace(value, start + tagLength + 1, scanEnd)
   }
   return start + ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX.length <= scanEnd &&
-    value.startsWith(ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX, start)
+    (value.startsWith(ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX, start) ||
+      value.startsWith(LEGACY_DISPATCH_STATUS_PREAMBLE_PREFIX, start))
     ? start
     : -1
 }
@@ -50,7 +59,14 @@ export function compactDispatchPromptForStatus(
 ): string | null {
   const start = findOrcaDispatchPreambleStart(value)
   if (start === -1) {
-    return null
+    const briefDispatchId = getOrcaDispatchBriefPointerDispatchId(value)
+    if (!briefDispatchId) {
+      return null
+    }
+    const normalized = normalizeSingleLine(value, maxLength)
+    return getOrcaDispatchBriefPointerDispatchId(normalized) === briefDispatchId
+      ? normalized
+      : normalizeSingleLine(buildWindowsDispatchBriefPointer(briefDispatchId), maxLength)
   }
   const scan = value.slice(start, Math.min(value.length, ORCA_DISPATCH_STATUS_SOURCE_SCAN_LIMIT))
 
@@ -84,7 +100,9 @@ export function compactDispatchPromptForStatus(
   }
 
   // Retain preamble identity, task-label id and fallback body inside the 200-character status field.
-  let compact = ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX
+  let compact = value.startsWith(LEGACY_DISPATCH_STATUS_PREAMBLE_PREFIX, start)
+    ? LEGACY_DISPATCH_STATUS_PREAMBLE_PREFIX
+    : ORCA_DISPATCH_STATUS_PREAMBLE_PREFIX
   if (taskId) {
     compact += ` ${ORCA_DISPATCH_STATUS_TASK_ID_MARKER} ${taskId}`
   }

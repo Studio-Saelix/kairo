@@ -18,7 +18,7 @@ import { withWslHostLinuxUser } from './wsl-orcad-host-user'
 
 // A managed orcad's argv as `ps -eo uid=,args=` prints it; it listens on 6800 or the next free port.
 const ROOT_ORCAD =
-  '    0 /root/.orca-remote/1.4.274/node /root/.orca-remote/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6768'
+  '    0 /root/.kairo-remote/1.4.274/node /root/.kairo-remote/1.4.274/orcad.js --json --bind 127.0.0.1 --port 6768'
 
 function run(command: string): ReturnType<typeof readWslAccountFacts> {
   const [userLine = '', keyLine = '', peerLine = ''] = execFileSync('sh', ['-c', command], {

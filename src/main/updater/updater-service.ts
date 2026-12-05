@@ -5,6 +5,7 @@ import type {
   UpdateStatus
 } from '../../shared/updater/update-status-types'
 import type {
+  RemoteServerUpdateInstallOptions,
   RemoteServerUpdateInstallResult,
   RemoteServerUpdaterSnapshot,
   RemoteServerUpdateSupport
@@ -66,11 +67,14 @@ export function downloadRemoteServerUpdate(runtimeId: string): RemoteServerUpdat
   return updater.downloadRemoteServerUpdate(runtimeId)
 }
 
-export function installRemoteServerUpdate(runtimeId: string): RemoteServerUpdateInstallResult {
+export function installRemoteServerUpdate(
+  runtimeId: string,
+  options?: RemoteServerUpdateInstallOptions
+): RemoteServerUpdateInstallResult {
   if (!APPLICATION_UPDATES_CONFIGURED) {
     throw new Error('remote_update_manual_required')
   }
-  return updater.installRemoteServerUpdate(runtimeId)
+  return updater.installRemoteServerUpdate(runtimeId, options)
 }
 
 export function checkForUpdates(): void {

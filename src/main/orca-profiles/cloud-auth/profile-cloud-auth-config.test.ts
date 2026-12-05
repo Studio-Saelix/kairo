@@ -50,7 +50,25 @@ describe('Kairo refuses every Orca-hosted cloud path', () => {
     expect(getOrcaPushGatewayUrl(DEV_OVERRIDES)).toBeNull()
   })
 
-  it('reads as unpackaged when no app environment is installed, and still refuses cloud', () => {
+  it('ignores ORCA_CLOUD_* env overrides in a packaged managed host', () => {
+    installFakeAppEnvironment({ isPackaged: () => true })
+
+    expect(
+      getOrcaCloudAuthConfig(
+        {
+          ORCA_CLOUD_API_URL: 'https://spoofed.example.com',
+          ORCA_CLOUD_CLIENT_ID: 'spoofed-client'
+        },
+        true,
+        true
+      )
+    ).toEqual({
+      configured: false,
+      setupMessage: ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
+    })
+  })
+
+  it('reads as unpackaged when no app environment is installed, as a bare Node import did', () => {
     // Test setup installs a fake environment, and there is no uninstall API.
     Reflect.deleteProperty(globalThis, Symbol.for('orca.host.appEnvironment'))
     expect(hasAppEnvironment()).toBe(false)

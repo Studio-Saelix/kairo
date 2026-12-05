@@ -83,29 +83,12 @@
       "collapse": "{{title}} zuklappen",
       "expand": "{{title}} aufklappen"
     },
-    "worktreeCardsUpdateNotice": {
-      "newLabel": "Neu",
-      "title": "Worktree-Karten",
-      "exampleChildren": "1 untergeordneter Arbeitsbereich",
-      "statusCaption": "Der Titel markiert Agenten, die dich brauchen",
-      "childrenCaption": "Übergeordnete fassen untergeordnete Worktrees zusammen",
-      "unreadCaption": "<label>Blauer Punkt:</label> ungelesen",
-      "dismiss": "Ausblenden"
-    },
+    "worktreeCardsUpdateNotice": {},
     "worktreeCardsIntroNotice": {
-      "title": "Probiere die neuen Karten aus",
       "dismiss": "Nicht jetzt",
-      "body": "Agentenstatus, Ungelesen-Punkte und Zusammenfassungen untergeordneter Elemente auf jeder Karte.",
-      "switchBack": "Jederzeit zurückwechseln unter <path>Arbeitsbereichsoptionen › Kartenstil</path>",
       "switchLabel": "Kartenstil",
-      "classic": "Klassisch",
-      "new": "Neu",
-      "keep": "Neue behalten",
-      "useClassic": "Klassisch verwenden",
-      "laterToast": "Die neuen Karten jederzeit ausprobieren unter Arbeitsbereichsoptionen › Kartenstil",
-      "saveFailedToast": "Kartenstil konnte nicht gespeichert werden. Versuche es erneut.",
-      "keptTitle": "Neue Karten sind aktiv",
-      "keptBody": "Hier unter Kartenstil änderbar."
+      "laterToast": "Minimal-Karten jederzeit ausprobieren unter Arbeitsbereichsoptionen › Kartenstil",
+      "saveFailedToast": "Kartenstil konnte nicht gespeichert werden. Versuche es erneut."
     },
     "revealFiltered": {
       "title": "Ausgeblendeten Arbeitsbereich anzeigen?",
@@ -474,7 +457,9 @@
       "clientHostedTooltip": "Surfen über {{value0}}",
       "streamedTooltip": "Surfen auf {{value0}}",
       "clientHostedDetail": "Die Seite wird auf diesem Gerät dargestellt. Netzwerkverkehr und DNS laufen über den Remote-Host.",
-      "streamedDetail": "Die Seite läuft auf dem Remote-Host und wird auf dieses Gerät gestreamt."
+      "streamedDetail": "Die Seite läuft auf dem Remote-Host und wird auf dieses Gerät gestreamt.",
+      "teammateTooltip": "Localhost über {{value0}}",
+      "teammateDetail": "Die Seite wird auf diesem Gerät dargestellt. Localhost-Seiten laufen über den freigegebenen Host; andere Websites laden über dein Netzwerk."
     },
     "remote": {
       "findUnavailable": "Die Seitensuche ist nicht verfügbar, während diese Seite vom Remote-Host gestreamt wird.",
@@ -929,7 +914,7 @@
         "gitBlameKeywordAuthor": "Autor",
         "gitBlameKeywordCommit": "Commit",
         "gitBlameToggleDescription": "Autor und Alter der Zeile am Cursor anzeigen. Klicke darauf, um den Commit zu öffnen.",
-        "antigravityToggleDescription": "Standardmäßig deaktiviert. Von Antigravity nicht offiziell unterstützt; Aktivierung nach eigenem Ermessen."
+        "antigravityToggleDescription": "Nutzung des Antigravity-Abonnements für den aktiven Arbeitsbereich anzeigen."
       },
       "menuBarIcon": {
         "description": "Eine Kairo-Verknüpfung und eine Aktivitätsanzeige in der macOS-Menüleiste anzeigen.",
@@ -971,7 +956,13 @@
         "softer": "Weicher",
         "sharper": "Schärfer",
         "terminalControlledHint": "Durch die Terminal-Oberfläche festgelegt.",
-        "terminalControlledTooltip": "An die Terminal-Oberfläche angepasst. Zum Ändern „An Terminal-Oberfläche anpassen“ deaktivieren."
+        "terminalControlledTooltip": "An die Terminal-Oberfläche angepasst. Zum Ändern „An Terminal-Oberfläche anpassen“ deaktivieren.",
+        "fontPreviewLineSpacing": "Längere Antworten werden mit der gewählten Zeilenhöhe umgebrochen.",
+        "lineHeight": "Zeilenhöhe",
+        "lineHeightDescription": "Zeilenabstand für Nachrichtenabsätze und Listen.",
+        "lineHeightKeywordLineHeight": "Zeilenhöhe",
+        "lineHeightKeywordLineSpacing": "Zeilenabstand",
+        "lineHeightKeywordLeading": "Durchschuss"
       },
       "editorTheme": {
         "light": "Helles Editor-Design",
@@ -1495,7 +1486,15 @@
       "inlineBlameKeywordBlame": "blame",
       "inlineBlameKeywordGit": "git",
       "inlineBlameKeywordAuthor": "Autor",
-      "inlineBlameKeywordAnnotation": "Anmerkung"
+      "inlineBlameKeywordAnnotation": "Anmerkung",
+      "diffFileEncoding": "Dateicodierung",
+      "diffFileEncodingDescription": "Lege fest, wie Git-Diffs Dateien anzeigen, die in einer älteren Codierung wie GBK gespeichert wurden.",
+      "diffGuessFileEncoding": "Dateicodierung erkennen",
+      "diffGuessFileEncodingDescription": "Versuche beim Öffnen von Git-Diffs, die Codierung von Dateien zu erkennen, die nicht in UTF-8 gespeichert sind.",
+      "diffEncodingKeywordDiff": "Unterschiede",
+      "diffEncodingKeywordEncoding": "Codierung",
+      "diffEncodingKeywordCharset": "Zeichensatz",
+      "searchFileEncodings": "Codierungen suchen"
     },
     "openInApp": {
       "preset": {
@@ -1829,7 +1828,9 @@
         "secret": "{{author}} · Kann nicht rückgängig gemacht werden: Die Änderung enthielt vertrauliche Daten",
         "undoAction": "Rückgängig",
         "nothingToUndo": "Nichts mehr rückgängig zu machen: Diese Zeilen wurden inzwischen geändert.",
-        "empty": "Noch keine Änderungen."
+        "empty": "Noch keine Änderungen.",
+        "tidied_one": "{{count}} Zeile aufgeräumt",
+        "tidied_other": "{{count}} Zeilen aufgeräumt"
       },
       "muteNotifications": "Benachrichtigungen stummschalten",
       "muteNotificationsDescription": "Keine Systembenachrichtigungen mehr senden. Ungelesen-Hinweise werden weiterhin angezeigt.",
@@ -1982,7 +1983,9 @@
         "focusDescription": "Optional. Leer lassen, um nach allem zu suchen, was auf dich wartet.",
         "lastLooked": "Zuletzt umgesehen",
         "whileRunning": "Kairo muss auf diesem Computer laufen.",
-        "looking": "Sieht sich um…"
+        "looking": "Sieht sich um…",
+        "suggestions_one": "{{count}} Vorschlag",
+        "suggestions_other": "{{count}} Vorschläge"
       },
       "tools": {
         "add": "Werkzeug hinzufügen",
@@ -2141,8 +2144,6 @@
       "released": "Veröffentlicht am {{released}}",
       "progress": "Zeit bis Kairo {{version}} verfügbar ist",
       "skipDelayOnceHint": "Jetzt nach dieser Version suchen. Die Verzögerungseinstellung bleibt unverändert.",
-      "upToDateWithHeld": "Du bist auf dem aktuellen Stand. Eine neuere Version wird bis {{date}} zurückgehalten.",
-      "heldReleaseReady": "Eine neuere Version ist verfügbar. Suche nach Updates, um sie zu erhalten.",
       "keywordDelay": "Verzögerung",
       "keywordCooldown": "Wartezeit",
       "keywordSecurity": "Sicherheit"
@@ -2294,10 +2295,12 @@
         "add": "Server für dieses Repo hinzufügen",
         "files": "Aus den Dateien dieses Repos",
         "open": "{{file}} öffnen"
-      }
+      },
+      "retry": "Erneut versuchen"
     },
     "cloudConsole": {
-      "teamAdmin": {}
+      "teamAdmin": {},
+      "openFailed": "Der Browser konnte nicht geöffnet werden. Erneut versuchen."
     },
     "about": {
       "star": {},
@@ -2365,6 +2368,14 @@
         "switch": "Wechseln",
         "unvetted": "Ungeprüfte Versionen funktionieren möglicherweise nicht; Downgrades sind erlaubt."
       }
+    },
+    "pairedServerAccess": {
+      "thisServer": "diesem Server",
+      "sectionTitle": "Nachrichten von anderen Computern",
+      "tooltip": "Agenten auf erlaubten Computern können Bots hier Nachrichten und Anfragen senden.",
+      "switchLabel": "Agenten auf {{server}} erlauben, Bots hier Nachrichten zu senden",
+      "updateServer": "Orca auf {{server}} aktualisieren",
+      "sharedAgent": "{{agent}} (geteilt)"
     }
   },
   "menu": {
@@ -3429,7 +3440,6 @@
           "kimiCredentialsUnreadable": "Kimi-Zugangsdaten können nicht gelesen werden",
           "kimiNotSignedIn": "Nicht bei Kimi Code angemeldet",
           "kimiQuotaWindowsMissing": "Die Kimi-Nutzungsantwort enthielt keine Kontingentfenster",
-          "kimiSessionExpired": "Kimi-Sitzung abgelaufen — führe kimi {{where}} aus und rufe die Nutzung dann erneut ab.",
           "kimiUsageFailedHttp": "Kimi-Nutzungsanfrage fehlgeschlagen (HTTP {{status}})",
           "kimiUsageRequestFailed": "Kimi-Nutzungsanfrage fehlgeschlagen",
           "kimiUsageUnauthorizedHttp": "Kimi-Nutzungsanfrage nicht autorisiert (HTTP {{status}})",
@@ -3462,7 +3472,10 @@
           "wslClaudeConfigUnavailable": "WSL-Claude-Konfiguration für {{distro}} nicht verfügbar",
           "wslCodexHomeUnavailable": "WSL-Codex-Home-Verzeichnis für {{distro}} nicht verfügbar",
           "wslKimiHomeUnavailable": "WSL-Kimi-Home-Verzeichnis für {{distro}} nicht verfügbar",
-          "grokBuild2UsageUnsupported": "Grok-Nutzung ist für Anmeldungen über Grok Build 2.0 noch nicht verfügbar"
+          "grokBuild2UsageUnsupported": "Grok-Nutzung ist für Anmeldungen über Grok Build 2.0 noch nicht verfügbar",
+          "kimiSessionExpiredLocal": "Kimi-Sitzung abgelaufen — führe kimi auf dem Computer aus, auf dem Kairo läuft, und rufe dann die Nutzungsdaten erneut ab.",
+          "kimiSessionExpiredWsl": "Kimi-Sitzung abgelaufen — führe kimi in WSL ({{distro}}) aus und rufe dann die Nutzungsdaten erneut ab.",
+          "kimiSessionExpiredWslDefault": "Kimi-Sitzung abgelaufen — führe kimi in der Standard-WSL-Distribution aus und rufe dann die Nutzungsdaten erneut ab."
         }
       },
       "workspacePortBrowserOpen": {
@@ -4113,9 +4126,6 @@
       "NewWorkspaceComposerCard": {
         "openExistingWorkspace": "Bestehenden Arbeitsbereich öffnen",
         "createMultiple": "Weitere erstellen",
-        "cbb47ee0dc": "Nur für lokale Git-Projekte verfügbar.",
-        "d861de981b": "Partieller Checkout",
-        "090cfedeb4": "Notiz schreiben",
         "f8728aa4f9": "Notiz",
         "0ee17638fe": "Name des Arbeitsbereichs",
         "2688050e4b": "Name",
@@ -4155,8 +4165,6 @@
         "chooseRunTarget": "Ziel auswählen",
         "noRunTargets": "Für dieses Projekt sind keine Ausführungsziele bereit.",
         "perWorkspaceEnvHint": "Bei Bedarf eine Umgebung anhand eines Rezepts bereitstellen",
-        "branchName": "Branch-Name",
-        "branchNamePlaceholder": "feature/my-branch",
         "connectTimedOut": "Zeitüberschreitung beim Verbindungsaufbau. Die Verbindung wird möglicherweise noch im Hintergrund hergestellt.",
         "connectingHost": "Verbindung wird hergestellt…",
         "connectHost": "Verbinden",
@@ -4184,7 +4192,8 @@
         "runCommandsNow": "Befehle jetzt ausführen",
         "skipForNow": "Vorerst überspringen",
         "skipCommands": "Befehle überspringen",
-        "connectProject": "{{name}} verbinden"
+        "connectProject": "{{name}} verbinden",
+        "manageHosts": "Hosts verwalten"
       },
       "NewWorkspaceComposerModal": {
         "createWorktree": "Worktree erstellen",
@@ -4788,7 +4797,6 @@
           "statusDownloaded": "Aktualisierung zur Installation bereit",
           "statusError": "Aktualisierungsfehler"
         },
-        "b3b02a9d84": "Erneut versuchen",
         "2d6c3703a9": "Deine Terminalsitzungen und die meisten Chats werden durch das Update nicht unterbrochen."
       },
       "WorktreeJumpPalette": {
@@ -4801,15 +4809,11 @@
         "52404f8096": "Aktueller Tab",
         "739bda980c": "Primär",
         "556e7232ca": "Aktuell",
-        "684e8d7bc2": "Die zuletzt verwendeten Worktrees und offenen Tabs werden erfasst.",
-        "ff908adfe9": "Sprungziele werden geladen",
         "4ee378034d": "Springen zu…",
         "f7fda8d562": "Zum Einstieg einen Worktree erstellen oder einen Tab in Kairo öffnen.",
         "1628fd7dfa": "Keine aktiven Worktrees, Einstellungen, Aktionen oder offenen Tabs",
         "b781ae05e3": "Zum Suchen nach Worktrees, Einstellungen, Tabs und Aktionen Text eingeben.",
         "f60f8730be": "Keine weiteren Worktrees zum Wechseln",
-        "c4afa68159": "Nach Worktree, Projekt, Einstellung, Aktion, Tab-Titel, Agenten-Prompt, URL, PR oder Port suchen.",
-        "dbd9d87eec": "Keine Ergebnisse für diese Suche",
         "2c38630a01": "Arbeitsbereich existiert nicht mehr",
         "7726ce9970": "Tab des Mobilgeräte-Emulators existiert nicht mehr",
         "d7d496a451": "Browser-Seite existiert nicht mehr",
@@ -4829,7 +4833,6 @@
         "repoGroupBadge": "Repo-Gruppe",
         "pluginCommandFailed": "Der Plugin-Befehl konnte nicht ausgeführt werden.",
         "recentChatsTerminalsHeader": "Zuletzt verwendete Chats & Terminals",
-        "27f10cca63": "Chats, Terminals, Arbeitsbereiche, Aufgaben, Einstellungen und Aktionen suchen…",
         "2770f02910": "Chats, Terminals, Arbeitsbereiche, Aufgaben, Einstellungen und Aktionen suchen",
         "lastActiveTime": "Zuletzt vor {{value0}} aktiv",
         "resultsFound_one": "{{count}} Ergebnis gefunden.",
@@ -5270,7 +5273,6 @@
           },
           "PendingNativeChatCreation": {
             "sendBlockedFailed": "Erstelle den Worktree erneut, um zu senden",
-            "sendBlockedHeld": "Wird gesendet, sobald der Worktree bereit ist",
             "openingChat": "Chat wird geöffnet…"
           },
           "WorktreeSetupSteps": {
@@ -6602,10 +6604,7 @@
             "showRemaining": "Verbleibende Nutzung anzeigen",
             "showUsed": "Verbrauchte Nutzung anzeigen"
           },
-          "AntigravityUsageNoticeRow": {
-            "aboutAria": "Über die Antigravity-Nutzung",
-            "whyOptIn": "Die Nutzungsprüfung ist standardmäßig deaktiviert. Antigravity funktioniert in Orca auch ohne diese Option normal."
-          }
+          "AntigravityUsageNoticeRow": {}
         }
       },
       "stats": {
@@ -7592,14 +7591,14 @@
           "removeBatchMixed_other": "<target>{{count}} Arbeitsbereiche</target> aus Kairo entfernen. Git-Worktrees werden auch aus git und vom Datenträger entfernt; bei Ordner-Arbeitsbereichen wird nur der Kairo-Eintrag entfernt.",
           "removeBatchGit_one": "Löscht {{count}} Worktree und seinen Branch (der Branch bleibt erhalten, wenn er nicht gemergt ist).",
           "removeBatchGit_other": "Löscht {{count}} Worktrees und ihre Branches (nicht gemergte Branches bleiben erhalten).",
-          "removeWithChildrenFolder_one": "<target/> und <descendants>{{count}} untergeordneten Arbeitsbereich</descendants> aus Kairo entfernen. Projektordner auf dem Datenträger werden nicht gelöscht.",
-          "removeWithChildrenFolder_other": "<target/> und <descendants>{{count}} untergeordnete Arbeitsbereiche</descendants> aus Kairo entfernen. Projektordner auf dem Datenträger werden nicht gelöscht.",
-          "removeWithChildrenMixed_one": "<target/> und <descendants>{{count}} untergeordneten Arbeitsbereich</descendants> aus Kairo entfernen. Git-Worktrees werden auch aus git und vom Datenträger entfernt; bei Ordner-Arbeitsbereichen wird nur der Kairo-Eintrag entfernt.",
-          "removeWithChildrenMixed_other": "<target/> und <descendants>{{count}} untergeordnete Arbeitsbereiche</descendants> aus Kairo entfernen. Git-Worktrees werden auch aus git und vom Datenträger entfernt; bei Ordner-Arbeitsbereichen wird nur der Kairo-Eintrag entfernt.",
-          "removeWithChildrenGit_one": "<target/> und <descendants>{{count}} untergeordneten Arbeitsbereich</descendants> aus git entfernen und ihre Arbeitsbereichsordner löschen.",
-          "removeWithChildrenGit_other": "<target/> und <descendants>{{count}} untergeordnete Arbeitsbereiche</descendants> aus git entfernen und ihre Arbeitsbereichsordner löschen.",
+          "removeWithChildrenFolder_one": "Entfernt diesen Workspace und {{count}} Unter-Workspace aus Kairo. Ordner auf der Festplatte bleiben erhalten.",
+          "removeWithChildrenFolder_other": "Entfernt diesen Workspace und {{count}} Unter-Workspaces aus Kairo. Ordner auf der Festplatte bleiben erhalten.",
+          "removeWithChildrenMixed_one": "Entfernt diesen Arbeitsbereich und {{count}} untergeordneten Arbeitsbereich aus Kairo. Git-Worktrees und zusammengeführte Branches werden von der Festplatte gelöscht; Ordner-Arbeitsbereiche bleiben auf der Festplatte.",
+          "removeWithChildrenMixed_other": "Entfernt diesen Arbeitsbereich und {{count}} untergeordnete Arbeitsbereiche aus Kairo. Git-Worktrees und zusammengeführte Branches werden von der Festplatte gelöscht; Ordner-Arbeitsbereiche bleiben auf der Festplatte.",
+          "removeWithChildrenGit_one": "Löscht diesen Arbeitsbereich und {{count}} untergeordneten Arbeitsbereich von der Festplatte. Zusammengeführte Branches werden ebenfalls gelöscht.",
+          "removeWithChildrenGit_other": "Löscht diesen Arbeitsbereich und {{count}} untergeordnete Arbeitsbereiche von der Festplatte. Zusammengeführte Branches werden ebenfalls gelöscht.",
           "removeSingleFolderFromOrca": "Entfernt ihn aus Kairo. Der Ordner auf der Festplatte bleibt erhalten.",
-          "deleteSingleWorktreeAndBranch": "Löscht den Worktree und lokale Änderungen. Der zugehörige Branch wird gelöscht, wenn er gemergt wurde."
+          "deleteSingleWorktreeAndBranch": "Löscht diesen Arbeitsbereich von der Festplatte. Zusammengeführte Branches werden ebenfalls gelöscht."
         },
         "DeleteWorktreeDirtyChangeHint": {
           "showLoadedPaths": "Geladene Pfade anzeigen",
@@ -8647,23 +8646,16 @@
           "branch": {
             "batch": {
               "toast": {
-                "a3cdd9d9e6_one": "Git hat {{count}} lokalen Branch beibehalten, da er möglicherweise nicht gemergte Commits enthält. Beibehaltene Branches behalten keine Arbeitsbereichsordner; ihre Commits bleiben im Repository. Kairo gibt möglicherweise weiterhin im Hintergrund Speicherplatz von Arbeitsbereichen frei.",
-                "a3cdd9d9e6_other": "Git hat {{count}} lokale Branches beibehalten, da sie möglicherweise nicht gemergte Commits enthalten. Beibehaltene Branches behalten keine Arbeitsbereichsordner; ihre Commits bleiben im Repository. Kairo gibt möglicherweise weiterhin im Hintergrund Speicherplatz von Arbeitsbereichen frei.",
-                "6310412304_one": "{{count}} Branch prüfen",
-                "6310412304_other": "{{count}} Branches prüfen",
                 "cea24c2b7d_one": "{{count}} Arbeitsbereich entfernt",
                 "cea24c2b7d_other": "{{count}} Arbeitsbereiche entfernt",
                 "0e0379f24a_one": "{{count}} Branch beibehalten",
                 "0e0379f24a_other": "{{count}} Branches beibehalten",
-                "4cf75caab7": "{{value0}}, {{value1}}",
                 "e61d78054f": "Lokale Branches werden gelöscht: {{value0}}",
                 "1e1a5f6763": "Lokale Branches gelöscht: {{value0}}",
                 "43d9395605": "{{value0}} gelöscht, {{value1}} nicht gelöscht",
                 "d42f1f14e0_one": "Für {{count}} Branch erneut versuchen",
                 "d42f1f14e0_other": "Für {{count}} Branches erneut versuchen",
                 "0e0379f24a": "{{count}} Branches beibehalten",
-                "6310412304": "{{count}} Branches prüfen",
-                "a3cdd9d9e6": "Git hat {{count}} lokale Branches beibehalten, da sie möglicherweise nicht gemergte Commits enthalten. Beibehaltene Branches behalten keine Arbeitsbereichsordner; ihre Commits bleiben im Repository. Kairo gibt möglicherweise weiterhin im Hintergrund Speicherplatz von Arbeitsbereichen frei.",
                 "cea24c2b7d": "{{count}} Arbeitsbereiche entfernt",
                 "d42f1f14e0": "Für {{count}} Branches erneut versuchen"
               }
@@ -9559,10 +9551,7 @@
           },
           "worktreeCardStyle": {
             "title": "Kartenstil",
-            "copy": "Lege fest, wie Arbeitsbereichskarten in der Seitenleiste aussehen.",
-            "ariaLabel": "Kartenstil",
-            "classic": "Klassisch",
-            "experimental": "Experimentell"
+            "classic": "Klassisch"
           },
           "appRail": {
             "title": "App-Leiste",
@@ -9662,19 +9651,8 @@
           "8a52ca1d02": "Versionshinweise",
           "02dc082e70": "Der Update-Download konnte nicht gestartet werden.",
           "ceb579abaf": "Nach App-Updates suchen und eine neuere Kairo-Version installieren.",
-          "bd79d412f0": "Suche nach Updates fehlgeschlagen. {{value0}}",
-          "b9ad70c30d": "Update-Fehler. {{value0}}",
-          "f40d88390d": "Die neueste Version ist installiert.",
-          "31fd7150cf": "Nach Updates wird gesucht…",
-          "d69a09b672": "Beim Start wird automatisch nach Updates gesucht.",
           "6d27bd46e3": "Nach Updates suchen",
-          "downloadUpdate": "Update herunterladen",
-          "restartToUpdate": "Zum Aktualisieren neu starten",
-          "versionAvailable": "Version {{version}} ist verfügbar.",
-          "externallyManagedVersionAvailable": "Version {{version}} ist verfügbar. Aktualisiere Kairo über die Paketverwaltung deines Systems. Kairo kann diese Version nicht selbst installieren.",
-          "versionReadyToInstall": "Version {{version}} ist bereit zur Installation.",
-          "versionInstalling": "Version {{version}} wird installiert.",
-          "downloadingVersion": "Version {{version}} wird heruntergeladen ({{percent}} %)…"
+          "externallyManagedVersionAvailable": "Version {{version}} ist verfügbar. Aktualisiere Kairo über die Paketverwaltung deines Systems. Kairo kann diese Version nicht selbst installieren."
         },
         "GeneralWorkspaceSettingsSection": {
           "3d538a98f7": "Apps auswählen, die im Menü „Öffnen in“ eines Arbeitsbereichs verfügbar sind.",
@@ -10254,20 +10232,13 @@
           "b0a0c14a1c": "Projektspezifische Anzeigedetails für die Seitenleiste und Tabs.",
           "removeProjectAllHosts": "Dieses Projekt auf allen konfigurierten Hosts aus Kairo entfernen.",
           "removeProjectCheckout": "Diesen Checkout aus Kairo entfernen. Andere Checkouts dieses Projekts bleiben erhalten.",
-          "removeProjectKeepCheckouts": "Dieses Projekt aus Kairo entfernen. Checkouts mit eigenen Einstellungen bleiben erhalten.",
           "ee5a290616": "Als Ordner geöffnet. Git-Funktionen sind für diesen Arbeitsbereich nicht verfügbar.",
           "323debba71": "Typ:",
-          "availableHostsDescription": "Hosts, auf denen dieses Projekt eingerichtet ist.",
-          "availableHostsHelp": "Projektpfade und Worktree-Einstellungen sind hostspezifisch; beim Erstellen eines Arbeitsbereichs kann jede einsatzbereite Einrichtung ausgewählt werden.",
-          "viewingHost": "Angezeigter Host",
-          "currentSetup": "Aktuell",
           "hostSetupStateReady": "Bereit",
           "hostSetupStateNotSetUp": "Nicht eingerichtet",
           "hostSetupStateSettingUp": "Wird eingerichtet",
           "hostSetupStateError": "Fehler",
           "hostSetupStateUnsupported": "Nicht unterstützt",
-          "setupPathPending": "Pfad ausstehend",
-          "openSetup": "Öffnen",
           "removeSetup": "Entfernen",
           "hostSetupBlockedVersion": "Kairo-Serverversion ist inkompatibel",
           "hostSetupMissingCapability": "Kairo auf diesem Host aktualisieren, um Projekte einzurichten",
@@ -10285,9 +10256,6 @@
           "creatingPendingSetup": "Wird hinzugefügt…",
           "499a437335": "Identität",
           "hostSetupCheckingCapability": "Host-Funktionen werden geprüft",
-          "hostAvailability": "Host-Verfügbarkeit",
-          "hostAvailabilityHelp": "Dieses Projekt auf einem weiteren verbundenen Host hinzufügen.",
-          "addToAnotherHost": "Auf einem weiteren Host hinzufügen",
           "addProjectHost": "Projekt auf einem Host hinzufügen",
           "addProjectHostHelp": "Auswählen, wo dieses Projekt zusätzlich verfügbar sein soll.",
           "closeHostSetup": "Schließen",
@@ -10307,7 +10275,6 @@
           "hostStateUnknown": "Unbekannt",
           "nestedHostLabel": "{{value0}} über {{value1}}",
           "hostStateWorkspaceWindowClosed": "Arbeitsbereichsfenster geschlossen",
-          "hostWorkspaceWindowClosedHelp": "Der Server ist erreichbar, aber sein Kairo-Fenster ist geschlossen. Kairo auf {{value0}} öffnen, um diese Einrichtung zu verwenden.",
           "externalWorktrees": "Externe Worktrees",
           "externalWorktreesDescription": "Für dieses Projekt abweichend festlegen, ob außerhalb von Kairo erstellte Worktrees angezeigt werden.",
           "externalWorktreesInherited": "Globale Einstellung wird verwendet: {{value0}}",
@@ -10320,7 +10287,6 @@
           "04eebebbea": "Projekt entfernen",
           "38df44846b": "Standardbasis für Worktrees",
           "077dc18a4a": "Globale Einstellung verwenden",
-          "82733ff808": "Verfügbare Hosts",
           "5ff7788414": "Worktree-Speicherort",
           "e856e61455": "Projektsymbol"
         },
@@ -11451,7 +11417,7 @@
             "e8d2710689": "Muse-Nutzung",
             "aff6e6afdf": "IDE-Schriftart",
             "ba1f9d39a6": "Antigravity-Nutzung",
-            "antigravityUsageDescription": "Antigravity-Nutzung in der Statusleiste anzeigen (standardmäßig aus, optional).",
+            "antigravityUsageDescription": "Nutzung des Antigravity-Abonnements in der Statusleiste anzeigen.",
             "antigravityKeyword": "antigravity",
             "51b0ccd6a2": "google"
           }
@@ -13035,11 +13001,6 @@
                   "793a06e899": "Erneut prüfen",
                   "1a9475dace": "Mehr erfahren",
                   "19fb419c12": "Die Gitea-Zugangsdaten sind konfiguriert, die Authentifizierung ist jedoch fehlgeschlagen. Token, API-Basis-URL und Repository-Berechtigungen prüfen und Kairo anschließend neu starten, falls Umgebungsvariablen geändert wurden.",
-                  "60708f23da": "nur, wenn Kairo die API-URL nicht aus dem Remote ableiten kann.",
-                  "709057ad91": "ORCA_GITEA_API_BASE_URL",
-                  "6da9dfa5de": "für private Repositorys und",
-                  "6d5c2a3005": "ORCA_GITEA_TOKEN",
-                  "fcbe0469fd": "Öffentliche Repositorys werden anhand ihres Git-Remotes erkannt. Zu setzen sind",
                   "0613928cb3": "Der Gitea-Status ist in dieser Laufzeitumgebung noch nicht verfügbar.",
                   "05863d2599": "Pull Requests und Commit-Status über die Gitea REST API.",
                   "52f75876be": "Pull Requests und Commit-Status für erkannte Repositorys",
@@ -13496,7 +13457,10 @@
           "livePaneOne": "1 aktiver Bereich",
           "livePanes": "{{value0}} aktive Bereiche",
           "dca6780b3a": "Entfernte Kairo-Server aktualisieren",
-          "refreshFailed": "Gekoppelte Server konnten nicht geprüft werden."
+          "refreshFailed": "Gekoppelte Server konnten nicht geprüft werden.",
+          "offlineHelp": "Kairo konnte diesen Server nicht erreichen.",
+          "showDetails": "Details anzeigen",
+          "hideDetails": "Details ausblenden"
         },
         "RemoteServerUpdateStatus": {
           "checking": "Wird geprüft…",
@@ -13863,7 +13827,6 @@
           "loadingBuilds": "Versionen werden geladen…",
           "noBuilds": "Keine Versionen gefunden",
           "refresh": "Versionsliste aktualisieren",
-          "willSwitch": "{{value0}} → {{value1}}",
           "webUnavailable": "Ein Versionswechsel ist nur in der Desktop-App möglich.",
           "downloadInstaller": "Installationsprogramm herunterladen",
           "manualInstallHint": "Windows-Versionen aus dem Kanal „{{value0}}“ sind nicht signiert. Der integrierte Updater kann sie nicht über eine signierte Version installieren. Führe das heruntergeladene Installationsprogramm einmal aus. Windows warnt dabei vor einem unbekannten Herausgeber. Danach kannst du hier die Version wechseln, auch zurück zum Kanal „{{stable}}“.",
@@ -14224,7 +14187,7 @@
           },
           "loadFailed": "Kairo konnte SSH-Hosts und unvollständige Verschiebungen nicht laden. Die Einstellungen erneut öffnen, um es noch einmal zu versuchen.",
           "outcome": {
-            "live": "Nicht abgeschlossen: Auf diesem Server laufen noch Terminals. Diese schließen und erneut versuchen.",
+            "live": "Nicht abgeschlossen: Auf diesem Server sind noch Terminals oder offen gehaltene Chats aktiv. Diese schließen und erneut versuchen.",
             "unverifiable": "Nicht abgeschlossen: Kairo konnte nicht feststellen, was auf diesem Server läuft. Erneut versuchen, sobald der Host erreichbar ist.",
             "migration": "Nicht abgeschlossen: Eine Verschiebung auf diesen Server ist noch nicht abgeschlossen. Diese zuerst fortsetzen.",
             "deferred": "Noch nicht abgeschlossen: Der Server ist dafür noch nicht bereit. Später erneut versuchen.",
@@ -15081,9 +15044,7 @@
           "devUnverified": "Dev · nicht verifiziert"
         },
         "PluginsAlphaNotice": {
-          "label": "Alpha:",
-          "body": "Die Plugin-Schnittstelle kann sich ändern. Rechne mit Feinheiten.",
-          "dismiss": "Alpha-Hinweis schließen"
+          "body": "Die Plugin-Schnittstelle kann sich ändern. Rechne mit Feinheiten."
         },
         "PluginStatus": {
           "needsReview": "Muss geprüft werden",
@@ -15228,8 +15189,7 @@
             "741ff8a0d2": "Pushen und {{value0}} erstellen"
           },
           "FileExplorer": {
-            "79b1537dd3": "Einen Arbeitsbereich auswählen, um Dateien zu durchsuchen",
-            "2f4483d6c4": "Keine Dateien entsprechen diesem Filter"
+            "79b1537dd3": "Einen Arbeitsbereich auswählen, um Dateien zu durchsuchen"
           },
           "FileExplorerBackgroundMenu": {
             "3b5e2dcb8d": "Ordner erstellen",
@@ -15272,7 +15232,6 @@
             "31b4c3195d": "Weitere Explorer-Aktionen",
             "d95e30fe28": "Explorer aktualisieren",
             "6026b16950": "Alle einklappen",
-            "c1f3f3ec70": "Dateiinhalte durchsuchen",
             "openInApp": "In {{app}} öffnen"
           },
           "FileExplorerTreeStatus": {
@@ -15385,17 +15344,7 @@
             "localPortInUse": "Port {{port}} wird bereits verwendet. Einen anderen lokalen Port wählen.",
             "localPortRequiresPrivileges": "Port {{port}} erfordert erhöhte Rechte. Einen lokalen Port ≥ 1024 verwenden."
           },
-          "Search": {
-            "1abfb25a66": "Suchbegriff eingeben, um Dateien zu durchsuchen",
-            "d56d140747": "Zum Suchen Enter drücken",
-            "98c8435e36": "Einen Arbeitsbereich zum Durchsuchen auswählen",
-            "dcc294f28d": "(Ergebnisse gekürzt)",
-            "resultsInFiles": "{{results}} in {{files}}",
-            "resultCount_one": "{{count}} Ergebnis",
-            "resultCount_other": "{{count}} Ergebnisse",
-            "fileCount_one": "{{count}} Datei",
-            "fileCount_other": "{{count}} Dateien"
-          },
+          "Search": {},
           "SearchFilters": {
             "01e4671ccf": "z. B. *.min.js, dist/**",
             "0a6412a895": "Auszuschließende Dateien",
@@ -15470,7 +15419,6 @@
             "a6eda33521": "Titel für {{value0}}",
             "02d8c04339": "Details für {{value0}} mit KI generieren",
             "aee92f8684": "Generieren",
-            "e868cec4e1": "Wird generiert…",
             "b355e740b2": "Generierung der Details für {{value0}} stoppen",
             "e1970d327d": "{{value0}} erstellen",
             "f4c766f1ca": "Den Agenten und die Befehlsvorlage für diesen Lauf auswählen.",
@@ -16551,16 +16499,8 @@
             "remoteDescription": "„{{value0}}“ wird von {{value2}} gelöscht. Danach kann die Sitzung auch über die eigene Befehlszeile von {{value1}} nicht mehr fortgesetzt werden.",
             "confirm": "Löschen"
           },
-          "FileExplorerNameFilter": {
-            "26fb73c6e3": "Dateien suchen",
-            "4d5a6b2a49": "Dateifilter leeren",
-            "7a9fb1e6aa": "Inhalte"
-          },
-          "FileExplorerViewSwitch": {
-            "c4e9a2b713": "Namen",
-            "b3c8f1a902": "Dateien nach Namen filtern",
-            "f8a2c4d1e0": "Suchmodus des Datei-Explorers"
-          },
+          "FileExplorerNameFilter": {},
+          "FileExplorerViewSwitch": {},
           "GitHistoryCommitFiles": {
             "b2c3d4e5f6": "Keine Dateiänderungen in diesem Commit"
           },
@@ -17079,7 +17019,8 @@
             "browse": "Projekte durchsuchen",
             "listLabel": "Projekte",
             "noProjects": "Noch keine Projekte vorhanden.",
-            "projectDetail": "Projekt"
+            "projectDetail": "Projekt",
+            "manageProjects": "Projekte verwalten"
           },
           "RunTargetCombobox": {
             "listLabel": "Ausführungsziele",
@@ -18837,7 +18778,8 @@
           "dispatchedAgents_one": "{{agentType}} - {{count}} Agenten beauftragt",
           "dispatchedAgents_other": "{{agentType}} - {{count}} Agenten beauftragt",
           "startedAgo": "gestartet {{time}}",
-          "doneAgo": "abgeschlossen {{time}}"
+          "doneAgo": "abgeschlossen {{time}}",
+          "noUpdateIn": "Seit {{duration}} kein Update"
         },
         "DashboardAgentRowMessage": {
           "0a01046763": "unterbrochen",
@@ -19837,7 +19779,8 @@
           "runStatusSkippedMissed": "Übersprungen",
           "runStatusSkippedUnavailable": "Nicht verfügbar",
           "runStatusSkippedNeedsInteractiveAuth": "Zugangsdaten erforderlich",
-          "runStatusDispatchFailed": "Fehlgeschlagen"
+          "runStatusDispatchFailed": "Fehlgeschlagen",
+          "nextRunDue": "Fällig"
         },
         "runContent": {
           "noOutput": "Keine Ausgabe."
@@ -20556,9 +20499,6 @@
         }
       },
       "ComposerParentWorktreePicker": {
-        "label": "Übergeordneter Worktree",
-        "noParent": "Kein übergeordneter Worktree",
-        "description": "Ordnet diesen Arbeitsbereich in der Seitenleiste einem anderen unter. Der Basis-Branch wird dadurch nicht geändert.",
         "searchPlaceholder": "Arbeitsbereiche suchen…",
         "noMatches": "Keine Treffer."
       },
@@ -21631,7 +21571,6 @@
         "moreControls": "Weitere Chat-Steuerelemente",
         "exitPlanMode": "Planungsmodus verlassen",
         "permissionAppliesNextMessage": "{{saved}} gilt für deine nächste Nachricht; derzeit wird {{active}} verwendet",
-        "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "Modell und Denkaufwand",
         "modelsLoading": "Modelle werden geladen…",
         "signInForModels": "Anmelden, um die verfügbaren Modelle zu sehen.",
@@ -21649,7 +21588,8 @@
         "loadingBotChats": "Chats von {{name}} werden geladen…",
         "noMatchingChats": "Keine passenden Chats",
         "noOtherChats": "Keine anderen Chats",
-        "retryChats": "Erneut versuchen"
+        "retryChats": "Erneut versuchen",
+        "alternateInterruptHint": "{{shortcut}} zum Unterbrechen & Senden"
       },
       "tool": {
         "exitCode": "Rückgabecode {{value0}}",
@@ -22146,7 +22086,6 @@
       "editDeliveryNotice": "Bearbeiten",
       "addSelectionToChat": "Zum Chat hinzufügen",
       "messageNotSent": "Nachricht nicht gesendet",
-      "messageSending": "Wird gesendet…",
       "userMessage": {
         "showFull": "Vollständige Nachricht anzeigen",
         "showLess": "Weniger anzeigen"
@@ -22193,7 +22132,11 @@
         "couldNotSend": "Senden fehlgeschlagen",
         "retry": "Wiederholen",
         "showLessRows": "Weniger anzeigen",
-        "moreRows": "+{{value0}} weitere"
+        "moreRows": "+{{value0}} weitere",
+        "interrupt": "Unterbrechen & senden",
+        "interruptHint": "Den aktuellen Durchgang des Agents beenden und diese Nachricht jetzt senden",
+        "tooLongToSave": "Zu lang zum Speichern. Den Text kürzen.",
+        "tooLongToSaveQuoted": "Zu lang zum Speichern. Den Text kürzen oder das Zitat entfernen."
       },
       "thought": "Gedanke",
       "thoughtForDuration": "{{duration}} nachgedacht",
@@ -22467,7 +22410,7 @@
         "copyIdentity": "{{value0}} kopieren",
         "detachedCommit": "Commit {{head}} (kein Branch)",
         "mainCheckout": "Haupt-Checkout",
-        "turnWorking": "Der Agent dieses Chats arbeitet. Wechsle den Branch, wenn sein Zug beendet ist.",
+        "turnWorking": "Warte, bis dieser Durchgang fertig ist.",
         "worktree": "Worktree"
       },
       "creationChatNotOpened": "Dein Worktree ist bereit, aber der Chat konnte nicht geöffnet werden. Erneut versuchen, um ihn mit deiner Nachricht zu öffnen.",
@@ -22803,7 +22746,8 @@
         "signsInClaudeAccount": "Meldet dieses Claude-Konto an",
         "runsCommand": "Führt {{command}} in einem Terminal aus",
         "thenSlashCommand": "Anmelden und dann {{slashCommand}} eingeben.",
-        "signsInAgy": "Meldet agy im Browser mit Google an"
+        "signsInAgy": "Meldet agy im Browser mit Google an",
+        "signsInCodexAccount": "Meldet dieses Codex-Konto an"
       },
       "antigravityAuth": {
         "chipLabel": "Antigravity-Anmeldung: {{method}}. Ändern",
@@ -22851,7 +22795,10 @@
         "once": "Einmal zulassen",
         "thisServer": "diesen Server",
         "title": "{{from}} möchte {{to}} auf diesem Computer eine Nachricht senden",
-        "titlePills": "<from>{{from}}</from> möchte <to>{{to}}</to> auf diesem Computer eine Nachricht senden"
+        "allow": "Erlauben",
+        "notNow": "Nicht jetzt",
+        "serverTitle": "Agenten auf {{server}} erlauben, Bots hier Nachrichten zu senden?",
+        "serverTitlePills": "Agenten auf <server>{{server}}</server> erlauben, Bots hier Nachrichten zu senden?"
       },
       "clientAsk": {
         "declined": "Abgelehnt",
@@ -23025,7 +22972,22 @@
         "statusHasUsage": "{{agent}} hat wieder Kontingent.",
         "statusCanContinueNow": "{{agent}} kann jetzt fortfahren.",
         "titleCanContinueNow": "{{agent}} kann jetzt fortfahren",
-        "turnOnAutoContinue": "Beim Zurücksetzen automatisch fortsetzen"
+        "turnOnAutoContinue": "Beim Zurücksetzen automatisch fortsetzen",
+        "titleLimitHit": "{{agent}} hat das Limit erreicht",
+        "titleIsBack": "{{agent}} ist wieder verfügbar",
+        "backAt": "Wieder da um {{time}}",
+        "backOn": "Wieder da: {{time}}",
+        "autoAt": "Auto um {{time}}",
+        "autoOn": "Auto: {{time}}",
+        "handOffPreparing": "Übergabe wird vorbereitet …",
+        "dontAutoContinue": "Nicht automatisch fortsetzen",
+        "accountOutOfQuotaAuto": "Kontingent für {{account}} bis {{time}} aufgebraucht · Automatische Fortsetzung: {{autoTime}}",
+        "unnamedAccountOutOfQuotaAuto": "Kontingent für dieses Konto bis {{time}} aufgebraucht · Automatische Fortsetzung: {{autoTime}}",
+        "statusUnknownAuto": "Zeitpunkt der Zurücksetzung unbekannt. Automatische Fortsetzung dieses Chats durch Kairo: {{time}}.",
+        "statusHasUsageAutoScheduled": "Für {{agent}} ist wieder Kontingent verfügbar. Die automatische Fortsetzung ist geplant. Öffne zum Abbrechen „Weitere Aktionen“.",
+        "statusCanContinueNowAutoScheduled": "{{agent}} kann jetzt fortfahren. Die automatische Fortsetzung ist geplant. Öffne zum Abbrechen „Weitere Aktionen“.",
+        "statusAccountOutOfQuotaAuto": "Das Kontingent für {{account}} ist bis {{time}} aufgebraucht. Automatische Fortsetzung dieses Chats durch Kairo: {{autoTime}}.",
+        "statusUnnamedAccountOutOfQuotaAuto": "Das Kontingent für dieses Konto ist bis {{time}} aufgebraucht. Automatische Fortsetzung dieses Chats durch Kairo: {{autoTime}}."
       },
       "usageLimitAutoContinue": {
         "cancelFailed": "Das automatische Fortsetzen konnte nicht abgebrochen werden. Erneut versuchen.",
@@ -23095,6 +23057,20 @@
           "session": "Sitzung"
         },
         "stillFailing": "Nach dem erneuten Verbinden weiterhin fehlerhaft."
+      },
+      "reply": {
+        "action": "Antworten",
+        "showOriginal": "Ursprüngliche Nachricht anzeigen",
+        "originalUnavailable": "Nachricht nicht verfügbar",
+        "cancel": "Antwort abbrechen",
+        "replyingToLabel": "Antwort an {{name}}",
+        "replyingToName": "Antwort an <name>{{name}}</name>",
+        "repliedTo": "Antwort an {{name}}",
+        "repliedToYou": "Antwort auf deine Nachricht",
+        "agentFallback": "Agent",
+        "cancelled": "Antwort abgebrochen",
+        "replyingToYouLabel": "Antwort auf deine Nachricht",
+        "replyingToYouName": "Antwort auf <name>deine Nachricht</name>"
       }
     },
     "tab": {
@@ -23447,7 +23423,9 @@
           "checkingDetails": "Wird geprüft…",
           "unavailableDetails": "Details nicht verfügbar",
           "none": "Keine nicht committeten Änderungen",
-          "noUnsaved": "Keine ungespeicherten Dateien"
+          "noUnsaved": "Keine ungespeicherten Dateien",
+          "noneLower": "keine uncommitteten Änderungen",
+          "checkingShort": "Prüfen…"
         },
         "unsavedEdits": {
           "discarded_one": "Nicht gespeicherte Änderungen in {{count}} Datei werden verworfen:",
@@ -23462,19 +23440,23 @@
           "line_one": "Nicht gespeicherte Änderungen in {{count}} Datei werden verworfen: {{files}}",
           "line_other": "Nicht gespeicherte Änderungen in {{count}} Dateien werden verworfen: {{files}}"
         },
-        "ignoredFilesUnchecked": "Ignorierte Dateien konnten nicht vollständig geprüft werden",
-        "ignoredFiles": {
-          "none": "Keine ignorierten lokalen Dateien",
-          "unavailable": "Ignorierte Dateien nicht geprüft",
-          "checking": "Ignorierte Dateien werden geprüft…",
-          "lost_one": "{{count}} ignorierte Datei geht verloren",
-          "lost_other": "{{count}} ignorierte Dateien gehen verloren",
-          "lostIncomplete": "{{count}}+ ignorierte Dateien gehen verloren",
-          "showPaths": "Ignorierte Pfade anzeigen",
-          "morePaths_one": "und {{count}} weiterer ignorierter Pfad",
-          "morePaths_other": "und {{count}} weitere ignorierte Pfade",
-          "listLabel": "Ignorierte lokale Dateien, die verloren gehen",
-          "incompleteNotice": "Die Prüfung wurde vorzeitig beendet; möglicherweise werden noch weitere ignorierte Dateien in diesem Worktree gelöscht."
+        "ignoredFiles": {},
+        "localOnlyFiles": {
+          "countPlus": "{{count}}+ rein lokale Dateien",
+          "count_one": "{{count}} rein lokale Datei",
+          "count_other": "{{count}} rein lokale Dateien",
+          "unavailable": "Rein lokale Dateien nicht geprüft",
+          "unchecked": "Rein lokale Dateien konnten nicht vollständig geprüft werden",
+          "checking": "Rein lokale Dateien werden geprüft…",
+          "sectionTitle": "Rein lokale Dateien",
+          "shortPlus": "{{count}}+ lokal",
+          "short": "{{count}} lokal",
+          "none": "Keine rein lokalen Dateien",
+          "showPaths": "Rein lokale Pfade anzeigen",
+          "morePaths_one": "und {{count}} weiterer rein lokaler Pfad",
+          "morePaths_other": "und {{count}} weitere rein lokale Pfade",
+          "incompleteNotice": "Prüfung frühzeitig beendet; weitere rein lokale Dateien in diesem Worktree könnten gelöscht werden.",
+          "listLabel": "Rein lokale Dateien, die gelöscht werden"
         }
       },
       "atRiskLocalFiles": {
@@ -24383,6 +24365,11 @@
           "bodyWithoutShortcut": "Klicke auf diese Schaltfläche oder klicke mit {{modifier}} auf eine beliebige Projektüberschrift.",
           "action": "Verstanden"
         }
+      },
+      "clientHostedBrowser": {
+        "intro": {
+          "teammateBody": "Tabs des entfernten Browsers werden jetzt auf diesem Gerät dargestellt. Localhost-Seiten laufen über den freigegebenen Host; andere Websites laden über dein Netzwerk."
+        }
       }
     },
     "dictation": {
@@ -25100,7 +25087,7 @@
       "conflict": "Schließe den Vorgang {{operation}} ab oder brich ihn ab, bevor du den Branch wechselst.",
       "dirty_one": "Committe oder verwirf {{count}} geänderte Datei, bevor du den Branch wechselst.",
       "dirty_other": "Committe oder verwirf {{count}} geänderte Dateien, bevor du den Branch wechselst.",
-      "agentWorking": "Ein Agent arbeitet in diesem Arbeitsbereich. Wechsle den Branch, wenn er fertig ist, oder schließe seinen Tab, falls er angehalten hat.",
+      "agentWorking": "Warte, bis der Agent fertig ist.",
       "listFailed": "Kairo konnte die lokalen Branches nicht auflisten. Öffne die Auswahl erneut.",
       "discoveryFailed": "Kairo konnte keine Remote-Branches finden. Du kannst trotzdem zu lokalen Branches wechseln oder einen Branch erstellen.",
       "switchFailed": "Kairo konnte den Branch nicht wechseln. Versuche es erneut.",
@@ -25225,7 +25212,11 @@
       "searchable": "{{sessions}} Sitzungen · {{messages}} Nachrichten durchsuchbar",
       "searchableSessions": "{{sessions}} Sitzungen durchsuchbar",
       "catchingUp": "{{indexed}} von {{total}} Sitzungen · {{messages}} Nachrichten durchsuchbar",
-      "catchingUpSessions": "{{indexed}} von {{total}} Sitzungen durchsuchbar"
+      "catchingUpSessions": "{{indexed}} von {{total}} Sitzungen durchsuchbar",
+      "unreadable_one": "{{count}} Sitzung konnte nicht gelesen werden. Ein erneuter Versuch wird unternommen.",
+      "unreadable_other": "{{count}} Sitzungen konnten nicht gelesen werden. Ein erneuter Versuch wird unternommen.",
+      "roots_one": "{{count}} Sitzungsordner konnte nicht überprüft werden.",
+      "roots_other": "{{count}} Sitzungsordner konnten nicht überprüft werden."
     },
     "settings": {
       "saveError": "Speichern fehlgeschlagen. Erneut versuchen.",
@@ -25453,20 +25444,44 @@
       "label": "Stammverzeichnis des Explorers",
       "full": "Repository-Stammverzeichnis",
       "back": "Zurück zu {{path}}",
-      "searchScope": "Suchbereich: Dateien des Arbeitsbereichs",
       "retry": "Erneut versuchen",
       "sparseStatus": "Partieller Checkout",
       "scopeDetails": "Zum Umfang des partiellen Checkouts",
       "scopeExplanation": "Die Ordnerauswahl ändert die Anzeige, nicht die Auswahl der ausgecheckten Dateien. Der Repository-Stamm umfasst die ausgecheckten Dateien im Stammverzeichnis und in übergeordneten Ordnern.",
-      "searchExplanation": "„Namen“ filtert den angezeigten Ordner. „Inhalt“ durchsucht den gesamten Arbeitsbereich. Beim partiellen Checkout ausgelassene Dateien werden nicht durchsucht.",
-      "findInFolder": "In {{path}} suchen",
       "folderLoadError": "Dieser Ordner konnte nicht geladen werden:",
-      "emptyFolder": "Keine Dateien in diesem Ordner"
+      "emptyFolder": "Keine Dateien in diesem Ordner",
+      "combinedSearchExplanation": "Die Suche erfasst vorhandene Dateien."
     },
     "trashFailed": {
       "titleRecycleBin": "„{{name}}“ konnte nicht in den Papierkorb verschoben werden. Endgültig löschen?",
       "titleTrash": "„{{name}}“ konnte nicht in den Papierkorb verschoben werden. Endgültig löschen?",
       "description": "Dies kann nicht rückgängig gemacht werden."
+    },
+    "combinedSearch": {
+      "files": "Dateien",
+      "filesIn": "Dateien in {{path}}",
+      "text": "Text",
+      "textInWorkspace": "Text im Arbeitsbereich",
+      "showAll": "Alle {{count}} anzeigen",
+      "noResults": "Keine Ergebnisse",
+      "refine": "Zu viele Treffer",
+      "searching": "Suche läuft…",
+      "noFiles": "Keine Dateien",
+      "noMatches": "Keine Treffer",
+      "textMatchCountTruncated": "{{count}}+ Texttreffer",
+      "textMatchCount_one": "{{count}} Texttreffer",
+      "textMatchCount_other": "{{count}} Texttreffer",
+      "searchTextFor": "Text nach „{{query}}“ durchsuchen",
+      "searchFailed": "Suche fehlgeschlagen",
+      "fileOptionCollapsed_one": "{{name}}, {{count}} Treffer, eingeklappt",
+      "fileOptionCollapsed_other": "{{name}}, {{count}} Treffer, eingeklappt",
+      "fileOptionCollapsedWithFolder_one": "{{name}}, {{folder}}, {{count}} Treffer, eingeklappt",
+      "fileOptionCollapsedWithFolder_other": "{{name}}, {{folder}}, {{count}} Treffer, eingeklappt",
+      "fileOptionExpanded_one": "{{name}}, {{count}} Treffer, ausgeklappt",
+      "fileOptionExpanded_other": "{{name}}, {{count}} Treffer, ausgeklappt",
+      "fileOptionExpandedWithFolder_one": "{{name}}, {{folder}}, {{count}} Treffer, ausgeklappt",
+      "fileOptionExpandedWithFolder_other": "{{name}}, {{folder}}, {{count}} Treffer, ausgeklappt",
+      "matchOption": "Zeile {{line}}: {{preview}}"
     }
   },
   "sparsePreset": {
@@ -25622,7 +25637,7 @@
         "strandedOne": "1 Antigravity-Sitzung läuft möglicherweise noch auf {{previous}}. Starte sie manuell neu, um zu wechseln.",
         "strandedOther": "{{count}} Antigravity-Sitzungen laufen möglicherweise noch auf {{previous}}. Starte sie manuell neu, um zu wechseln.",
         "settingTitle": "Bei Kontowechsel, während agy in Terminals läuft",
-        "settingDescription": "Ein Neustart setzt jedes Terminal-Gespräch mit dem neuen Konto fort oder beginnt ein neues, wenn Kairo es nicht kennt. Beschäftigte Sitzungen brechen ihre aktuelle Arbeit ab.",
+        "settingDescription": "Inaktive fortsetzbare Sitzungen wechseln automatisch. Aktive Sitzungen oder Sitzungen ohne gespeicherten Chat laufen weiter mit Neustart-Option.",
         "unsavedLogin": "agy (frühere Anmeldung)",
         "freshRestarts_one": "{{count}} beginnt ein neues Gespräch, weil Kairo nicht weiß, in welchem sie war.",
         "freshRestarts_other": "{{count}} beginnen neue Gespräche, weil Kairo nicht weiß, in welchen sie waren."
@@ -25636,10 +25651,11 @@
       "expiredUnused": "Abgelaufen am {{date}} · nicht gespeichert",
       "expiredOn": "Abgelaufen am {{date}}",
       "signInAgain": "Erneut anmelden",
-      "usageMeter": {
-        "title": "Antigravity-Nutzung anzeigen",
-        "description": "Von Antigravity nicht offiziell unterstützt. Aktivierung nach eigenem Ermessen."
-      }
+      "usageMeter": {},
+      "openSwitcherAria": "Antigravity-Details und Kontowechsler öffnen",
+      "lastReadAgo": "Zuletzt gelesen {{time}}",
+      "notReadYet": "Noch nicht gelesen",
+      "notReadYetHint": "Wird aktualisiert, wenn dieses Konto aktiv ist"
     },
     "claude": {
       "added": "Konto hinzugefügt. Das Konto auswählen, um es beim nächsten Start von Claude zu verwenden.",
@@ -25670,12 +25686,12 @@
         "busy": "In Arbeit",
         "idle": "Inaktiv",
         "settingTitle": "Bei Kontowechsel, während Claude läuft",
-        "settingDescription": "Ein Neustart setzt jedes laufende Gespräch mit dem neuen Konto fort. Beschäftigte Sitzungen brechen ihre aktuelle Arbeit ab.",
+        "settingDescription": "Inaktive Sitzungen werden automatisch mit dem neuen Konto fortgesetzt. Aktive Sitzungen laufen weiter und können bei Bedarf neu gestartet werden.",
         "keyword": {
           "restart": "Neustart",
           "running": "laufend"
         },
-        "settingAsk": "Nachfragen",
+        "settingAsk": "Inaktive Sitzungen neu starten",
         "settingRestart": "Immer neu starten",
         "settingKeep": "Nie neu starten",
         "restartingOne": "1 Claude-Sitzung wird mit {{account}} neu gestartet",
@@ -25707,7 +25723,14 @@
         "hostAskOne": "1 Claude-Sitzung läuft noch auf {{previous}}.",
         "hostAskOther": "{{count}} Claude-Sitzungen laufen noch auf {{previous}}.",
         "hostAskDescription": "Ein Neustart beendet laufende Arbeit.",
-        "hostAskRestart": "Neu starten"
+        "hostAskRestart": "Neu starten",
+        "heldBusyAndFresh": "{{count}} Sitzungen laufen weiter ({{busy}} aktiv, {{fresh}} würden einen neuen Chat starten).",
+        "heldBusyOne": "1 Sitzung ist aktiv und läuft weiter.",
+        "heldBusyOther": "{{count}} Sitzungen sind aktiv und laufen weiter.",
+        "heldFreshOne": "1 Sitzung hat keinen gespeicherten Chat zum Fortsetzen und läuft weiter.",
+        "heldFreshOther": "{{count}} Sitzungen haben keinen gespeicherten Chat zum Fortsetzen und laufen weiter.",
+        "restartNowOne": "Jetzt neu starten",
+        "restartNowOther": "{{count}} neu starten"
       },
       "oauthUsage": {
         "title": "Claude-Nutzungsabfrage",
@@ -25781,7 +25804,11 @@
       "includeSummary": "Einschließen: {{patterns}}",
       "excludeSummary": "Ausschließen: {{patterns}}"
     },
-    "noResults": "Keine Ergebnisse. Eine andere Suche versuchen oder die Filter anpassen."
+    "includePatternTooLong": "Einschlussmuster ist zu lang",
+    "excludePatternTooLong": "Ausschlussmuster ist zu lang",
+    "textTooLong": "Suchtext ist zu lang",
+    "unavailable": "Hier nicht verfügbar",
+    "textTimedOut": "Zeitlimit der Suche erreicht"
   },
   "workspaceDeletion": {
     "preferenceSaveFailed": "Die Löscheinstellung konnte nicht gespeichert werden",
@@ -25819,8 +25846,6 @@
     },
     "delete": {
       "detachingChildren": "Untergeordnete Arbeitsbereiche werden gelöst…",
-      "childrenPreservedDescription": "Direkt untergeordnete Arbeitsbereiche werden zu Arbeitsbereichen der obersten Ebene. Ihre Dateien, Terminals und tiefer verschachtelten Arbeitsbereiche bleiben erhalten.",
-      "detachChildren": "Untergeordnete Arbeitsbereiche lösen und behalten",
       "nestedChildrenCannotBeKept": "Ordner untergeordneter Arbeitsbereiche innerhalb dieses Arbeitsbereichs müssen nach außen verschoben werden, bevor sie behalten werden können.",
       "childrenChanged": "Untergeordnete Arbeitsbereiche haben sich geändert. Prüfe die Liste der Arbeitsbereiche und versuche es erneut.",
       "childrenChangedClearPreserve": "Untergeordnete Arbeitsbereiche haben sich geändert. Entferne diese Option, um das Löschen zu prüfen.",
@@ -25833,9 +25858,13 @@
         "unsavedFiles_other": "{{count}} nicht gespeicherte Dateien",
         "both": "{{changes}} und {{files}} gehen verloren",
         "one": "Folgendes geht verloren: {{what}}",
-        "all": "{{changes}}, {{files}} und ignorierte Dateien gehen verloren",
-        "withIgnored": "{{what}} und ignorierte Dateien gehen verloren",
-        "ignoredOnly": "Ignorierte Dateien gehen verloren"
+        "allLocalOnly": "{{changes}}, {{files}} und rein lokale Dateien gehen verloren",
+        "withLocalOnly": "{{what}} und rein lokale Dateien gehen verloren",
+        "localOnlyOnly": "Rein lokale Dateien werden gelöscht",
+        "uncommittedShort": "{{count}} nicht committet",
+        "uncountedShort": "Nicht committet",
+        "uncommittedPlusShort_one": "{{count}}+ nicht committet",
+        "uncommittedPlusShort_other": "{{count}}+ nicht committet"
       },
       "unsavedSuffix": "(nicht gespeichert)",
       "onHost": "Auf {{host}}",
@@ -25844,17 +25873,35 @@
       "forceDelete": "Löschen erzwingen",
       "alwaysForceDelete": "Löschen immer erzwingen",
       "batchTitle": "{{count}} Arbeitsbereiche löschen?",
-      "withChildrenTitle_one": "{{name}} und {{count}} untergeordneten Arbeitsbereich löschen?",
-      "withChildrenTitle_other": "{{name}} und {{count}} untergeordnete Arbeitsbereiche löschen?",
       "allVerb": "Alle löschen",
       "singleTitle": "{{name}} löschen?",
-      "forceExplanation": "Git konnte ihn wegen vorhandener Änderungen nicht löschen. Erzwungenes Löschen entfernt diese Änderungen trotzdem.",
+      "forceExplanation": "Git konnte nicht löschen, da noch nicht committete Änderungen vorliegen.",
       "errorDetails": "Details",
       "changesIncomplete": "Einige Änderungen konnten nicht vollständig geprüft werden.",
-      "parentWorkspace": "Übergeordneter Arbeitsbereich",
       "workspacesToReview": "Zu prüfende Arbeitsbereiche",
-      "workspaceDetails": "Details zum ausgewählten Arbeitsbereich",
-      "workspaceKept": "Wird behalten"
+      "showDetails": "Details anzeigen",
+      "workspaceCount_one": "{{count}} Workspace",
+      "workspaceCount_other": "{{count}} Workspaces",
+      "keptShort": "Behalten",
+      "childrenPreservedShort": "Wird zu einem obersten Workspace.",
+      "keepChildren": "Unter-Workspaces behalten",
+      "forceReason": {
+        "runningAgentSession": "Konnte nicht gelöscht werden, da noch eine Agent-Sitzung läuft.",
+        "unstoppedPty": "Konnte nicht gelöscht werden, da noch ein Terminalprozess läuft.",
+        "submodules": "Enthält Submodule. Erzwungenes Löschen entfernt dauerhaft deren nicht gepushte Commits, lokale Branches und Stashes.",
+        "orphanDirectory": "Workspace-Ordner verbleibt ohne Git-Registrierung auf der Festplatte.",
+        "missingRegistration": "Worktree ist nicht mehr bei Git registriert."
+      },
+      "uncountedDirtyDetail": "Nicht committete Änderungen (Dateiliste nicht verfügbar)",
+      "grandchildPreservedShort": "Bleibt unter seinem übergeordneten Workspace verschachtelt.",
+      "notCheckedShort": "Nicht geprüft",
+      "notCheckedCount_one": "{{count}} nicht geprüft",
+      "notCheckedCount_other": "{{count}} nicht geprüft",
+      "lockedWithReason": "Von Git gesperrt ({{reason}}). Führen Sie git worktree unlock <worktree-path> aus und versuchen Sie es erneut.",
+      "lockedNoReason": "Von Git gesperrt. Führen Sie git worktree unlock <worktree-path> aus und versuchen Sie es erneut.",
+      "reason": {
+        "submodulesNoForce": "Dieser Arbeitsbereich enthält Submodule."
+      }
     }
   },
   "projectBoard": {
@@ -26186,7 +26233,8 @@
       "teamUpdatePolicy": "Das Team verwaltet Kairo-Updates.",
       "automaticInstallCheckpointFailed": "Kairo konnte das aktuelle Fenster vor dem Neustart nicht sichern. Versuche erneut, das Update zu installieren.",
       "automaticInstallTerminalBusy": "Einige Terminals würden beim Neustart beendet. Kairo versucht es bei einer späteren Update-Prüfung erneut.",
-      "macStagingTimeout": "macOS bereitet das Update noch vor. Falls es dabei bleibt, beende Kairo und öffne es erneut."
+      "macStagingTimeout": "macOS bereitet das Update noch vor. Falls es dabei bleibt, beende Kairo und öffne es erneut.",
+      "daemonProtocolDowngrade": "Diese Version verwendet möglicherweise einen älteren Terminaldienst als diese Kairo-Installation. Wird sie hier installiert, können offene Terminals und Chats getrennt werden. Um sie trotzdem zu verwenden, Terminals und Chats schließen, Kairo beenden und die Version manuell von ihrer Release-Seite installieren."
     },
     "automatic": {
       "downloading": "Kairo {{version}} wird heruntergeladen…",
@@ -26592,12 +26640,22 @@
       "orca": "Kairo",
       "agents": "Agenten",
       "otherTerminals": "Andere Terminals",
-      "privateBytes": "Von Kairo, Agenten und Terminals belegt"
+      "privateBytes": "Von Kairo, dem Browser, Agenten und Terminals belegt",
+      "browser": "Browser",
+      "teammates": "Teammitglieder"
     },
     "chatRow": {
       "tooltip": "{{agent}}-Chat einschließlich der darunter laufenden Prozesse"
     },
-    "sharedAgentProcesses": "Gemeinsame Agentenprozesse"
+    "sharedAgentProcesses": "Gemeinsame Agentenprozesse",
+    "browserProcesses": "Browser-Tabs",
+    "memoryUnavailable": "Arbeitsspeicher nicht verfügbar",
+    "terminalsNotMeasured_one": "{{count}} Terminal nicht gemessen",
+    "terminalsNotMeasured_other": "{{count}} Terminals nicht gemessen",
+    "unmeasuredTerminals": "Nicht gemessene Terminals",
+    "sharedWithTeammates": "Mit Teammitgliedern geteilt",
+    "teammateTerminal": "Terminal",
+    "killTeammateTerminal": "Erzwingt das Beenden des Terminals von {{name}}. Alle ungespeicherten Änderungen im Bereich gehen verloren. Dies kann nicht rückgängig gemacht werden."
   },
   "browserExtensions": {
     "permission": {
@@ -28103,7 +28161,6 @@
       "menu": "An Bot übergeben…"
     },
     "palette": {
-      "placeholder": "Bots, Chats, Terminals, Arbeitsbereiche, Aufgaben, Einstellungen und Aktionen suchen…",
       "description": "Bots, Chats, Terminals, Arbeitsbereiche, Aufgaben, Einstellungen und Aktionen suchen",
       "scopedPlaceholder": "Bots suchen…",
       "scopedLabel": "Bots suchen",
@@ -28197,11 +28254,9 @@
       "sortName": "Name",
       "sortManualDescription": "Ziehe Bots, um sie anzuordnen. Neue Bots erscheinen oben.",
       "sortSmartDescription": "Bots, die dich brauchen, dann die zuletzt aktiven.",
-      "filters": "Filter",
       "hidePaused": "Pausierte Bots ausblenden",
       "hideSleepingWorkers": "Ruhende Worker ausblenden",
-      "hideSleepingWorkersAria": "Worker-Arbeitsbereiche eines Bots ausblenden, in denen nichts läuft",
-      "allHidden": "Alle Bots sind pausiert und ausgeblendet."
+      "hideSleepingWorkersAria": "Worker-Arbeitsbereiche eines Bots ausblenden, in denen nichts läuft"
     },
     "new": {
       "agentClaude": "Claude Code",
@@ -28512,7 +28567,10 @@
       "waitingCount": "Ausstehende Ereignisse: {{count}}",
       "settings": "Bot-Einstellungen…",
       "waitingFor": "Wartet auf {{label}}",
-      "waitingForUntil": "Wartet auf {{label}} · bis {{time}}"
+      "waitingForUntil": "Wartet auf {{label}} · bis {{time}}",
+      "connecting": "Verbindung wird hergestellt…",
+      "share": "Teilen…",
+      "permissionNeeded": "Berechtigung erforderlich"
     },
     "items": {
       "view": {
@@ -28551,7 +28609,6 @@
         "notSent": "Nicht gesendet.",
         "retry": "Erneut versuchen",
         "discard": "Verwerfen",
-        "reopened": "· Wieder geöffnet",
         "workerFailed": "Worker gestoppt:",
         "workerFinished": "Worker beendet:",
         "anotherAgent": "Ein anderer Agent",
@@ -28562,14 +28619,15 @@
         "unsnoozed": "· Zurückstellung aufgehoben",
         "snoozeEnded": "Zurückstellung vorzeitig beendet",
         "waitingOn": "Wartet auf",
-        "setWait": "hat Warten {{name}} gesetzt",
+        "setWait": "· Wartebedingung festgelegt: {{name}}",
         "waitWokeOn": "Warten {{name}} wurde geweckt: {{event}}",
         "waitWoke": "Warten {{name}} wurde geweckt",
         "waitWokeAtDeadline": "Warten {{name}} wurde zur Frist geweckt",
         "waitExpired": "Warten {{name}} ist abgelaufen, ohne zu wecken",
         "waitCancelled": "Warten {{name}} wurde abgebrochen",
         "openChat": "Chat öffnen",
-        "onPr": "auf PR #{{number}}"
+        "onPr": "auf PR #{{number}}",
+        "reopenedTo": "· Wieder geöffnet, Status"
       },
       "cancel": {
         "confirmMany": "{{count}} abbrechen",
@@ -28641,7 +28699,8 @@
         "filtered": "Keine passenden Elemente.",
         "needsYou": "Du musst gerade nichts tun.",
         "title": "Noch keine Elemente",
-        "short": "Noch keine Elemente. Wenn {{bot}} etwas übernimmt, erscheint es hier."
+        "short": "Noch keine Elemente. Wenn {{bot}} etwas übernimmt, erscheint es hier.",
+        "person": "Keine Einträge von {{name}}."
       },
       "field": {
         "chat": "Chat",
@@ -28654,7 +28713,8 @@
         "clearAll": "Filter zurücksetzen",
         "label": "Elemente filtern",
         "needsYou": "Nur „Braucht dich“",
-        "remove": "Filter {{name}} entfernen"
+        "remove": "Filter {{name}} entfernen",
+        "owner": "Inhaber"
       },
       "group": {
         "closed": "Geschlossen",
@@ -28784,17 +28844,7 @@
       "itemsNeedYou_one": "{{count}} Element für dich markiert",
       "itemsNeedYou_other": "{{count}} Elemente für dich markiert"
     },
-    "pairedServers": {
-      "add": "Gekoppelten Server hinzufügen",
-      "allAdded": "Alle gekoppelten Server sind hinzugefügt",
-      "heading": "Gekoppelte Server",
-      "info": "Über gekoppelte Server",
-      "none": "Keine gekoppelten Server",
-      "remove": "Entfernen",
-      "search": "Gekoppelte Server durchsuchen",
-      "tooltip": "Bots und Agenten auf diesen Servern können {{name}} fragen, ohne dich jedes Mal zu fragen.",
-      "removeServer": "{{server}} entfernen"
-    },
+    "pairedServers": {},
     "chats": {
       "replying": "Antwortet…",
       "replyingState": "Antwortet",
@@ -28826,7 +28876,6 @@
       "cantReachHost": "{{host}} nicht erreichbar",
       "statusUnknown": "Status unbekannt",
       "onHost": "auf {{host}}",
-      "new": "Neuer Chat",
       "title": "Chats",
       "search": "Chats und Worker durchsuchen",
       "empty": "Nebenchats, Slack- und Linear-Threads sowie Automatisierungsläufe erscheinen hier, jeweils mit den Workern, die sie starten.",
@@ -28846,7 +28895,18 @@
       "moreMatches_one": "{{count}} weiterer Treffer. Gib einen längeren Teil des Namens ein, um die Suche einzugrenzen.",
       "moreMatches_other": "{{count}} weitere Treffer. Gib einen längeren Teil des Namens ein, um die Suche einzugrenzen.",
       "searchFailed": "Die Chats dieses Bots konnten nicht durchsucht werden.",
-      "hideOlder": "Ältere ausblenden"
+      "hideOlder": "Ältere ausblenden",
+      "personHome": "Home von {{name}}",
+      "noMessages": "Noch keine Nachrichten",
+      "searchPerson": "Chats von {{name}} durchsuchen",
+      "searchOwn": "Deine Chats durchsuchen",
+      "noneFromPerson": "Keine Chats von {{name}}.",
+      "noneFromYou": "Keine Chats von dir.",
+      "filter": {
+        "label": "Nach Person filtern",
+        "you": "Du",
+        "everyone": "Alle"
+      }
     },
     "needs": {
       "access": "{{person}} hat um Zugriff gebeten",
@@ -28865,7 +28925,8 @@
       "permissionTool": "Berechtigung · {{tool}}",
       "whereItRuns": "{{need}} · dort öffnen, wo es läuft",
       "pairedAsk": "{{from}} möchte {{name}} eine Nachricht senden",
-      "pairedAskDetail": "Berechtigung · {{name}} eine Nachricht senden"
+      "pairedAskThisServer": "diesem Server",
+      "pairedServerAccess": "Agenten auf {{server}} erlauben, Bots hier Nachrichten zu senden?"
     },
     "panel": {
       "idle": "Inaktiv",
@@ -30041,13 +30102,16 @@
         "byline": "{{who}} · {{date}} · Nicht geprüft",
         "someone": "Jemand",
         "notIncluded": "Nicht enthalten",
-        "memoryIndex": "Sein Gedächtnisindex, mit den geteilten Notizen"
+        "memoryIndex": "Sein Gedächtnisindex, mit den geteilten Notizen",
+        "files_one": "{{count}} Datei",
+        "files_other": "{{count}} Dateien"
       },
       "notIncluded": "Nicht enthalten",
       "copy": {
         "sharedBy": "Geteilt von {{who}}",
         "viewOriginal": "Original anzeigen",
-        "originalGone": "Nicht mehr verfügbar"
+        "originalGone": "Nicht mehr verfügbar",
+        "copiedFrom": "Kopiert von {{who}}"
       },
       "error": {
         "blocked": "In den zu teilenden Inhalten wurde ein Secret gefunden. Entferne es und versuche es erneut.",
@@ -30060,7 +30124,16 @@
         "avatarRefused": "Orca Cloud hat das Bild des Bots abgelehnt. Wähle ein anderes Bild und versuche es erneut.",
         "tooLarge": "Dieser Bot ist zu groß zum Teilen. Lass einen Teil des Gedächtnisses oder einige Skills weg und versuche es erneut."
       },
-      "duplicateSkill": "Gleicher Name, in {{folder}} · nicht geteilt"
+      "duplicateSkill": "Gleicher Name, in {{folder}} · nicht geteilt",
+      "invite": {
+        "invitedYou": "{{owner}} hat dich eingeladen",
+        "view": "Einladung ansehen",
+        "sharedWithYou": "{{owner}} hat ihn mit dir geteilt",
+        "uses": "Nutzt",
+        "ownWorkspace": "Du bekommst eigene Chats, Terminals und Browser-Tabs auf dem Computer von {{owner}} und nutzt die Konten von {{owner}}.",
+        "everyoneSeesChats": "Alle mit Zugriff sehen alle Chats von {{name}}.",
+        "pausesThere": "Er pausiert, solange dieser Computer aus ist."
+      }
     },
     "host": {
       "errors": {
@@ -30099,7 +30172,8 @@
         "linksBelong": "Die Konnektoren von {{name}} gehören zum Konto {{email}}.",
         "signedOutFirst": "{{host}} ist bei Orca abgemeldet, daher kann {{name}} Slack, Linear oder GitHub noch nicht nutzen.",
         "linksBelongElsewhere": "Die Konnektoren von {{name}} gehören zu einem anderen Orca-Konto."
-      }
+      },
+      "createBotToConnect": "Erstelle einen Bot auf {{host}}, um dies zu verbinden."
     },
     "cloudSignIn": {
       "automationScheduledOnly": "Läuft nur nach Zeitplan: Seine Ereignisse sind pausiert, solange du bei Orca abgemeldet bist",
@@ -30512,6 +30586,21 @@
         "expired": "Die Anmeldung ist abgelaufen. Versuche es erneut.",
         "couldNotSignIn": "Anmeldung nicht möglich. Versuche es erneut."
       }
+    },
+    "teamShare": {
+      "shareWithTeammates": "Mit Teammitgliedern teilen…"
+    },
+    "sharingPage": {
+      "teammates": "Teammitglieder",
+      "add": "Hinzufügen",
+      "copyLink": "Kopierlink",
+      "createCopyLink": "Kopierlink erstellen",
+      "anyoneCanCopy": "Jeder mit dem Link kann eine Kopie erstellen",
+      "linkActions": "Link-Aktionen",
+      "changeIncluded": "Inhalt ändern…",
+      "stopSharing": "Teilen beenden…",
+      "allYourLinks": "Alle deine Links",
+      "alreadyUpToDate": "Der Link ist bereits aktuell"
     }
   },
   "plugins": {
@@ -30897,7 +30986,8 @@
     "queued": "In der Warteschlange",
     "unreadAfterUpdate": "Kairo konnte nach dem Update die Version von {{location}} nicht lesen.",
     "readsVersion": "Kairo verwendet {{agent}} {{version}} aus {{location}}.",
-    "readsBehindLatest": "Kairo verwendet {{agent}} {{version}} aus {{location}}; die neueste Version ist {{latest}}."
+    "readsBehindLatest": "Kairo verwendet {{agent}} {{version}} aus {{location}}; die neueste Version ist {{latest}}.",
+    "dshProduct": "DeepSeek Harness"
   },
   "backgroundWorkerPaused": {
     "title": "Einige Hintergrundarbeiten wurden nach wiederholten Abstürzen pausiert",
@@ -30942,7 +31032,7 @@
       "failed": "Der Chat konnte nicht gelöscht werden",
       "undone": "Dies kann nicht rückgängig gemacht werden.",
       "title": "Diesen Chat löschen?",
-      "descriptionHost": "Er wird dauerhaft von {{host}} gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "descriptionHost": "Dieser Chat wird von {{host}} entfernt. Das lässt sich nicht rückgängig machen.",
       "action": "Löschen",
       "groupRoom": "Der Chat eines Gruppenraums kann nicht gelöscht werden",
       "workerOwed": "Eine Orchestrierung wartet noch auf diesen Chat",
@@ -30982,22 +31072,8 @@
   },
   "antigravity": {
     "usage": {
-      "toast": {
-        "enabledTitle": "Antigravity-Nutzung aktiviert",
-        "enabledDescription": "Jederzeit über das Nutzungsmenü deaktivierbar.",
-        "disabledTitle": "Antigravity-Nutzung deaktiviert",
-        "disabledDescription": "Antigravity funktioniert in Orca weiterhin normal."
-      },
-      "disclaimer": {
-        "title": "Antigravity-Nutzung auf diesem Gerät anzeigen?",
-        "body": "Das Abfragen der Antigravity-Nutzung aus externen Apps wird nicht offiziell unterstützt und ist daher standardmäßig deaktiviert. Wenn Sie dies aktivieren, wird die Auswahl auf diesem Gerät gespeichert und das hier angemeldete agy-Konto abgefragt; Remote-Hosts behalten ihre eigene Einstellung.",
-        "reassure": "Antigravity funktioniert in Orca auch ohne diese Option normal.",
-        "cancel": "Abbrechen",
-        "confirm": "Aktivieren"
-      },
-      "submenuNote": "Nicht offiziell unterstützt. Nach eigenem Ermessen aktiviert.",
-      "turnOff": "Nutzung ausschalten",
-      "turnOnAction": "Aktivieren…"
+      "toast": {},
+      "disclaimer": {}
     }
   }
 }

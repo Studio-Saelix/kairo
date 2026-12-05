@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ConnectorOffer } from './bot-connector-offer'
 import { connectorOfferOpenLine, connectorOfferThreadNote } from './bot-connector-offer-thread-note'
 
-// Kairo's Slack answer opens the card in Kairo; Orca Cloud's old "Open in Orca" link pattern is
+// Kairo's Slack answer opens the card in Kairo; Kairo Cloud's old "Open in Orca" link pattern is
 // upstream-owned and no longer governs this product line.
 const CLOUD_LINKED_INSTRUCTION = /\b(?:open|answer|check)[^\n]{0,80}\bKairo\b/i
 
@@ -44,7 +44,7 @@ describe('connectorOfferOpenLine', () => {
       'Open Kairo to add another Slack workspace.'
     )
     expect(connectorOfferOpenLine({ botId: 'bot-1', source: 'linear', signIn: true })).toBe(
-      'Open Kairo to sign in to Orca Cloud.'
+      'Open Kairo to sign in to Kairo Cloud.'
     )
     expect(
       connectorOfferOpenLine({ botId: 'bot-1', source: 'google' }, { googleAnotherAccount: true })
@@ -86,7 +86,7 @@ describe('connectorOfferThreadNote', () => {
     expect(note).not.toContain('word for word')
   })
 
-  it('promises no link on GitHub, where Orca Cloud gives none', () => {
+  it('promises no link on GitHub, where Kairo Cloud gives none', () => {
     const note = connectorOfferThreadNote(
       'bot-1',
       { ...SLACK, source: 'github', place: 'acme/app#12' },

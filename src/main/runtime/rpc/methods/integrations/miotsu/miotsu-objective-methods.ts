@@ -27,6 +27,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.list',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveList,
     handler: async (params, ctx) => {
       const p = params ?? {}
@@ -45,6 +46,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.read',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveRead,
     handler: async (params, ctx) =>
       getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).read({
@@ -55,6 +57,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.claim',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveClaim,
     handler: async (params, ctx) => {
       const db = ctx.runtime.getOrchestrationDb()
@@ -76,6 +79,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.start',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveStart,
     handler: async (params, ctx) => {
       const db = ctx.runtime.getOrchestrationDb()
@@ -93,6 +97,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.status',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveStatus,
     handler: async (params, ctx) =>
       getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).status({
@@ -106,6 +111,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.complete',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveComplete,
     handler: async (params, ctx) => {
       const refused = operatorOnly(ctx)
@@ -123,6 +129,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.evidence',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveEvidence,
     handler: async (params, ctx) => {
       const refused = operatorOnly(ctx)
@@ -141,6 +148,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.pause',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectivePause,
     handler: async (params, ctx) => {
       const refused = operatorOnly(ctx)
@@ -161,6 +169,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.resume',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveResume,
     handler: async (params, ctx) => {
       const refused = operatorOnly(ctx)
@@ -180,6 +189,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.retryTask',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveRetryTask,
     handler: async (params, ctx) => {
       const refused = operatorOnly(ctx)
@@ -200,6 +210,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.cancelClaim',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveCancelClaim,
     handler: async (params, ctx) => {
       const refused = operatorOnly(ctx)
@@ -221,6 +232,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.release',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveRelease,
     handler: async (params, ctx) =>
       getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).release({
@@ -233,6 +245,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.fail',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveFail,
     handler: async (params, ctx) =>
       getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).fail({
@@ -245,6 +258,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.sync',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuObjectiveSync,
     handler: async (params, ctx) =>
       getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).sync({

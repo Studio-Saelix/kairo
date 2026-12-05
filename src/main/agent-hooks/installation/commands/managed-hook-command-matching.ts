@@ -3,9 +3,9 @@ import { getWindowsNativeHookAgent } from './windows-native-hook-executable'
 import { parseWindowsNativeHookGuard } from './windows-native-hook-guard-command'
 import {
   isManagedScriptPathValue,
-  isOwnedManagedHookCommand,
-  NATIVE_EXE_SUFFIX
+  isOwnedManagedHookCommand
 } from './managed-hook-command-ownership'
+import { NATIVE_EXE_SUFFIX } from './managed-hook-guards'
 
 import type { HookCommandConfig, HookDefinition } from '../configuration/hook-config-schema'
 import { isPlainObject } from '../configuration/hooks-json-read'

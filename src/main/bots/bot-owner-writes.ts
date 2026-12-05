@@ -5,7 +5,7 @@ import { CLI_COMMAND_NAME } from '../../shared/app-lifecycle/identity/product-id
 import { turnActsForOwner, type BotActingTurn, type BotWakingPlace } from './bot-request-asker'
 
 export const WAKING_PLACE_REFUSAL =
-  `That's where you were woken: answer there with \`${CLI_COMMAND_NAME} bot reply --text "..."\` ` +
+  `That's where you were woken: answer there with \`${CLI_COMMAND_NAME} bot reply --text '...'\` ` +
   `(your final message is posted there too). Labels, assignees and status there are fine with ${CLI_COMMAND_NAME} linear.`
 
 /** The bot's turn, as a write it makes as its owner needs it; null outside a bot's chat. */

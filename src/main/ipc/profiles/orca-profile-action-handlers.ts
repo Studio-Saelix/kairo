@@ -36,6 +36,7 @@ import {
 import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
 import { cancelOrcaCloudSignIn } from '../../orca-profiles/cloud-auth/profile-cloud-sign-in-progress'
+import { isSignInRequiredByManagedPolicy } from '../../orca-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './orca-profile-id-arg'
 import { transferProjectArgsFromUnknown } from './orca-profile-project-transfer-args'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
@@ -134,6 +135,9 @@ export function registerOrcaProfileActionHandlers(
   ipc.handle(
     'orcaProfiles:createLocal',
     (_event, args?: CreateLocalOrcaProfileArgs): CreateLocalOrcaProfileResult => {
+      if (isSignInRequiredByManagedPolicy()) {
+        throw new Error('local_profile_disabled_by_managed_policy')
+      }
       const result = createLocalOrcaProfile(args)
       initializeNewOrcaProfileState(result.profile.id, store.getSettings().telemetry)
       return result
@@ -147,6 +151,12 @@ export function registerOrcaProfileActionHandlers(
       const current = getOrcaProfileListState()
       if (profileId === current.activeProfileId) {
         return { status: 'already-active' }
+      }
+      if (isSignInRequiredByManagedPolicy()) {
+        const target = current.profiles.find((profile) => profile.id === profileId)
+        if (!target || target.kind === 'local' || !target.cloud) {
+          throw new Error('local_profile_disabled_by_managed_policy')
+        }
       }
 
       // Flush the source profile before switching the startup index; keep its writer alive through relaunch cleanup.

@@ -27,7 +27,8 @@ import { parseJsonObject } from '../parsing/session-json-object'
 import { clineManifestCwd } from '../scanners/cline/session-scanner-cline-parser'
 import {
   cursorChatMetaUnavailable,
-  readCursorChatMeta
+  readCursorChatMeta,
+  readCursorDesktopProjectCwd
 } from '../scanners/cursor/session-scanner-cursor-chat-meta'
 import { readCursorAcpSessionMeta } from '../scanners/cursor/session-scanner-cursor-acp-meta'
 import { isCursorAcpSessionStorePath } from '../../../shared/ai-vault/session-display/cursor-acp-session-path'
@@ -98,6 +99,20 @@ function jsonRecord(content: string): Record<string, unknown> | null {
 
 const SESSION_HEADER = head((record) => (record.type === 'session' ? record.cwd : undefined))
 
+export async function matchesScopeCwd(
+  candidate: SessionFileCandidate,
+  cwd: string | null,
+  inScope: (cwd: string | null, filePath: string) => boolean,
+  signal?: AbortSignal
+): Promise<boolean> {
+  const filePath = candidate.file.path
+  return inScope(
+    cwd ??
+      (candidate.agent === 'cursor' ? await readCursorDesktopProjectCwd(filePath, signal) : null),
+    filePath
+  )
+}
+
 const CURSOR: SessionScopeCwdSource = {
   kind: 'read',
   readCwd: async ({ file }, signal) => {
@@ -126,6 +141,7 @@ export const AI_VAULT_SCOPE_CWD_SOURCES: Record<AiVaultAgent, SessionScopeCwdSou
   omp: SESSION_HEADER,
   'prime-agent': SESSION_HEADER,
   openclaw: SESSION_HEADER,
+  dsh: SESSION_HEADER,
   droid: head((record) => (record.type === 'session_start' ? record.cwd : undefined)),
   grok: document((content) => {
     const summary = jsonRecord(content)

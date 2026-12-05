@@ -9,6 +9,8 @@ export const UPDATER_FAILURE_COPY = {
   releaseNotReady: "A newer release isn't available for this device yet. Check again later.",
   applicationUpdatesDisabled: 'Application updates are not configured for this build.',
   updateServerUnreachable: "Couldn't reach the update server. Try again in a few minutes.",
+  daemonProtocolDowngrade:
+    'This build may run an older terminal service than this copy of Orca, so installing it here could cut off your open terminals and chats. To use it anyway, close your terminals and chats, quit Orca, and install it manually from its release page.',
   channelUnsupportedPlatform: '{{channel}} builds are produced only for macOS and Windows.',
   unsignedDevChannel:
     "{{channel}} builds are unsigned, and this signed build only installs updates signed by Kairo's publisher. Download the installer from the release page and run it once — updates work normally from there, including back to Stable.",

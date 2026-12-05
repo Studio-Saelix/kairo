@@ -109,7 +109,7 @@ const transforms = {
     KAIRO_CLOUD_TEST_BUILD_OVERRIDE_BUILD: 'true',
     // Tests exercise the development default; release-build capability is covered by the resolver test.
     KAIRO_UPDATES_ENABLED: 'false',
-    // A dark switch set to 'main' in the env (`ORCA_LAYOUT_OWNER=main pnpm vitest`) is on in tests.
+    // A dark switch set to 'main' in the env (`ORCA_SIDEBAR_INPUTS=main pnpm vitest`) is on in tests.
     ...createRequire(import.meta.url)('./dark-build-switches.cjs').turnedOnDarkBuildDefines()
   },
   resolve: {

@@ -126,7 +126,7 @@ describe('bots.connector.offer', () => {
     state.cloud = 'signed-out'
     const result = await offer('webhook')
     expect(result.offered).toBe(true)
-    expect(result.message).toContain('"Open Kairo to sign in to Orca Cloud."')
+    expect(result.message).toContain('"Open Kairo to sign in to Kairo Cloud."')
     expect(result.message).not.toContain("Don't tell them where to click")
   })
 
