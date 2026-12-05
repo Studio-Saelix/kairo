@@ -6,6 +6,11 @@ import type { TaskRuntimeLineageRow } from '../run-list-page'
 import type { OrchestrationDb } from '../orchestration-db'
 import { transitionLifecycleWithDb } from '../lifecycle-transition'
 import { selectColumns, TASK_COLUMNS } from '../row-column-lists'
+import {
+  countTasksByStatus,
+  countTasksWithStatus,
+  listTaskIdsByStatus
+} from './task-status-queries'
 
 export function createTask(
   this: OrchestrationDb,
@@ -251,6 +256,9 @@ export type TaskStoreMethods = {
   createTask: typeof createTask
   getTask: typeof getTask
   listTasks: typeof listTasks
+  countTasksByStatus: typeof countTasksByStatus
+  countTasksWithStatus: typeof countTasksWithStatus
+  listTaskIdsByStatus: typeof listTaskIdsByStatus
   listTasksWithDispatch: typeof listTasksWithDispatch
   promoteReadyTasks: typeof promoteReadyTasks
   reopenTask: typeof reopenTask
@@ -298,6 +306,9 @@ export function attachTaskStore(ctor: { prototype: object }): void {
     createTask,
     getTask,
     listTasks,
+    countTasksByStatus,
+    countTasksWithStatus,
+    listTaskIdsByStatus,
     listTasksWithDispatch,
     promoteReadyTasks,
     reopenTask,

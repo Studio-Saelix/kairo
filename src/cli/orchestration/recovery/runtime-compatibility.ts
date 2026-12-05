@@ -6,14 +6,20 @@ import {
   isDevProfileUserDataPath
 } from '../../../shared/app-lifecycle/identity/product-identity'
 
+// A packaged launcher and a shared tool process publish KAIRO_CLI_COMMAND as their executable's path.
+function compatibilityCommand(
+  raw: string | undefined
+): typeof CLI_COMMAND_NAME | typeof CLI_DEV_COMMAND_NAME | undefined {
+  const name = basename((raw ?? '').trim().replaceAll('\\', '/'))
+    .replace(/\.(exe|cmd)$/i, '')
+    .toLowerCase()
+  return name === CLI_COMMAND_NAME || name === CLI_DEV_COMMAND_NAME ? name : undefined
+}
+
 export function resolveCompatibilityCliCommand():
   | typeof CLI_COMMAND_NAME
   | typeof CLI_DEV_COMMAND_NAME {
-  const configured = process.env.KAIRO_CLI_COMMAND
-  if (configured === CLI_COMMAND_NAME || configured === CLI_DEV_COMMAND_NAME) {
-    return configured
-  }
-  return CLI_COMMAND_NAME
+  return compatibilityCommand(process.env.KAIRO_CLI_COMMAND) ?? CLI_COMMAND_NAME
 }
 
 export function resolvePackagedWindowsCompatibilityCommand():
@@ -23,8 +29,8 @@ export function resolvePackagedWindowsCompatibilityCommand():
   if (process.env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER !== '1') {
     return undefined
   }
-  const command = process.env.KAIRO_CLI_COMMAND
-  if (command === CLI_COMMAND_NAME || command === CLI_DEV_COMMAND_NAME) {
+  const command = compatibilityCommand(process.env.KAIRO_CLI_COMMAND)
+  if (command === CLI_COMMAND_NAME) {
     return command
   }
   throw new RuntimeClientError(

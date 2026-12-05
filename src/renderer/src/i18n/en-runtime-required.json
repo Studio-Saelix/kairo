@@ -57,7 +57,8 @@
     "toastFailedCount_one": "{{count}} update failed",
     "toastFailedCount_other": "{{count}} updates failed",
     "toastUpdating_one": "Updating {{current}} of {{count}} CLI",
-    "toastUpdating_other": "Updating {{current}} of {{count}} CLIs"
+    "toastUpdating_other": "Updating {{current}} of {{count}} CLIs",
+    "dshProduct": "DeepSeek Harness"
   },
   "agentLaunch": {
     "opencode": {
@@ -970,12 +971,12 @@
           "removeBatchGit_other": "Deletes {{count}} worktrees and their branches (kept if unmerged).",
           "removeBatchMixed_one": "Remove <target>{{count}} workspace</target> from Kairo. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Kairo workspace entry.",
           "removeBatchMixed_other": "Remove <target>{{count}} workspaces</target> from Kairo. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Kairo workspace entry.",
-          "removeWithChildrenFolder_one": "Remove <target/> and <descendants>{{count}} child workspace</descendants> from Kairo. Project folders on disk will not be deleted.",
-          "removeWithChildrenFolder_other": "Remove <target/> and <descendants>{{count}} child workspaces</descendants> from Kairo. Project folders on disk will not be deleted.",
-          "removeWithChildrenGit_one": "Remove <target/> and <descendants>{{count}} child workspace</descendants> from git and delete their workspace folders.",
-          "removeWithChildrenGit_other": "Remove <target/> and <descendants>{{count}} child workspaces</descendants> from git and delete their workspace folders.",
-          "removeWithChildrenMixed_one": "Remove <target/> and <descendants>{{count}} child workspace</descendants> from Kairo. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Kairo workspace entry.",
-          "removeWithChildrenMixed_other": "Remove <target/> and <descendants>{{count}} child workspaces</descendants> from Kairo. Git worktrees will also be removed from git and disk; folder workspaces will only remove the Kairo workspace entry."
+          "removeWithChildrenFolder_one": "Removes this workspace and {{count}} child from Kairo. Folders on disk are kept.",
+          "removeWithChildrenFolder_other": "Removes this workspace and {{count}} children from Kairo. Folders on disk are kept.",
+          "removeWithChildrenGit_one": "Deletes this workspace and {{count}} child from disk. Merged branches are deleted too.",
+          "removeWithChildrenGit_other": "Deletes this workspace and {{count}} children from disk. Merged branches are deleted too.",
+          "removeWithChildrenMixed_one": "Removes this workspace and {{count}} child from Kairo. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk.",
+          "removeWithChildrenMixed_other": "Removes this workspace and {{count}} children from Kairo. Git worktrees and merged branches are deleted from disk; folder workspaces stay on disk."
         },
         "DeleteWorktreeDirtyChangeHint": {
           "changesLost_one": "{{count}} uncommitted change will be lost",
@@ -1096,7 +1097,9 @@
                 "cea24c2b7d_other": "{{count}} workspaces removed",
                 "d42f1f14e0": "Retry {{count}} Branches",
                 "d42f1f14e0_one": "Retry {{count}} Branch",
-                "d42f1f14e0_other": "Retry {{count}} Branches"
+                "d42f1f14e0_other": "Retry {{count}} Branches",
+                "branchesToReview_one": "{{count}} branch to review",
+                "branchesToReview_other": "{{count}} branches to review"
               }
             }
           }
@@ -1470,7 +1473,18 @@
           "workspacesFetchFailed": "Workspaces fetch failed ({{status}})",
           "wslClaudeConfigUnavailable": "WSL Claude config unavailable for {{distro}}",
           "wslCodexHomeUnavailable": "WSL Codex home unavailable for {{distro}}",
-          "wslKimiHomeUnavailable": "WSL Kimi home unavailable for {{distro}}"
+          "wslKimiHomeUnavailable": "WSL Kimi home unavailable for {{distro}}",
+          "kimiSessionExpiredLocal": "Kimi session expired — run kimi on the computer running Kairo, then retry usage.",
+          "kimiSessionExpiredWsl": "Kimi session expired — run kimi inside WSL ({{distro}}), then retry usage.",
+          "kimiSessionExpiredWslDefault": "Kimi session expired — run kimi in the default WSL distro, then retry usage."
+        }
+      },
+      "feedback": {
+        "image": {
+          "attachments": {
+            "additionalErrors_one": "{{count}} additional image could not be attached.",
+            "additionalErrors_other": "{{count}} additional images could not be attached."
+          }
         }
       }
     },
@@ -1809,7 +1823,8 @@
       "toolSignInManaged": "Kairo signs in to this tool. Sign it in or out instead.",
       "toolSourceManaged": "Kairo manages this tool. Change it where you set it up.",
       "toolValueMissing": "Enter a value for each row, or remove the row.",
-      "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them."
+      "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them.",
+      "itemsReadOnly": "This Kairo is older than the one that last changed your items. Update Kairo to edit them."
     },
     "github": {
       "pill": {
@@ -1855,7 +1870,8 @@
         "waitExpired": "Wait {{name}} expired without waking",
         "waitWoke": "Wait {{name}} woke",
         "waitWokeAtDeadline": "Wait {{name}} woke at its deadline",
-        "waitWokeOn": "Wait {{name}} woke when {{event}}"
+        "waitWokeOn": "Wait {{name}} woke when {{event}}",
+        "startedAfterActor": "started:"
       },
       "link": {
         "automation": "Automation",
@@ -2394,6 +2410,13 @@
       "moreAgents": "{{count}} more agents",
       "moreAgents_one": "{{count}} more agent",
       "moreAgents_other": "{{count}} more agents"
+    },
+    "share": {
+      "ownersComputer": "{{name}}’s computer",
+      "review": {
+        "files_one": "{{count}} file",
+        "files_other": "{{count}} files"
+      }
     }
   },
   "browser": {
@@ -2452,6 +2475,14 @@
       "waitingForHost": "Reloads when the SSH host reconnects",
       "waitingForNetwork": "Reloads when you're back online",
       "waitingForServer": "Reloads when the server starts"
+    },
+    "grabToast": {
+      "copiedElements_one": "Copied",
+      "copiedElements_other": "Copied {{count}} elements",
+      "cutElements_one": "Cut",
+      "cutElements_other": "Cut {{count}} elements",
+      "selectedElements_one": "1 element selected",
+      "selectedElements_other": "{{count}} elements selected"
     }
   },
   "browserExtensions": {
@@ -2955,7 +2986,11 @@
         "usageLimitWindowSession": "session",
         "usageLimitWindowWeekly": "weekly",
         "usageLimitWindowWeeklyModel": "weekly model",
-        "writeFailed": "Kairo couldn't hand this message to the agent, so it was not sent."
+        "writeFailed": "Kairo couldn't hand this message to the agent, so it was not sent.",
+        "autoPermissionUnavailable": "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message.",
+        "claudeBackgroundSessionOwned": "Claude is already running this conversation in a background session; to continue here, find it with `claude agents` and stop it, which interrupts its work.",
+        "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
+        "sessionRestoredWithHistory": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new conversation that includes its earlier messages."
       },
       "goal": {
         "checks_one": "{{count}} check",
@@ -3151,7 +3186,9 @@
         "changes_one": "{{count}} change",
         "changes_other": "{{count}} changes",
         "reviewChanges_one": "Review {{count}} change",
-        "reviewChanges_other": "Review {{count}} changes"
+        "reviewChanges_other": "Review {{count}} changes",
+        "turnedOff_one": "Tidy-up turned off: the last {{count}} tidy-up failed. {{error}}",
+        "turnedOff_other": "Tidy-up turned off: the last {{count}} tidy-ups failed. {{error}}"
       },
       "tool": {
         "callCount_one": "{{count}} tool call",
@@ -3232,7 +3269,9 @@
         "newQuestions_one": "{{count}} new worker question waiting on you",
         "newQuestions_other": "{{count}} new worker questions waiting on you",
         "workerCount_one": "{{count}} worker",
-        "workerCount_other": "{{count}} workers"
+        "workerCount_other": "{{count}} workers",
+        "subagentCount_one": "{{count}} subagent",
+        "subagentCount_other": "{{count}} subagents"
       },
       "writeNotice": {
         "agentRefused": "The agent turned this down.",
@@ -3314,7 +3353,12 @@
         "waitForCommand": "Wait for the /compact or /clear to finish.",
         "waitForStart": "Wait for the agent to finish starting.",
         "waitForTurn": "Wait for the agent to finish responding, or stop it.",
-        "waitMoment": "Wait a moment."
+        "waitMoment": "Wait a moment.",
+        "goalsDisabled": "Goals are turned off in this agent's config, so the goal wasn't changed."
+      },
+      "lookAround": {
+        "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
+        "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
       }
     },
     "notes": {
@@ -3450,6 +3494,12 @@
           "discarded_other": "Unsaved edits in {{count}} files will be discarded:",
           "line_one": "Unsaved edits in {{count}} file will be discarded: {{files}}",
           "line_other": "Unsaved edits in {{count}} files will be discarded: {{files}}"
+        },
+        "localOnlyFiles": {
+          "count_one": "{{count}} local-only file",
+          "count_other": "{{count}} local-only files",
+          "morePaths_one": "and {{count}} more local-only path",
+          "morePaths_other": "and {{count}} more local-only paths"
         }
       }
     }
@@ -3631,7 +3681,10 @@
       "endRefusedCount_other": "Could not end {{count}} terminals."
     },
     "terminalsWithNoTab_one": "{{count}} terminal with no tab",
-    "terminalsWithNoTab_other": "{{count}} terminals with no tab"
+    "terminalsWithNoTab_other": "{{count}} terminals with no tab",
+    "memoryUnavailable": "Memory unavailable",
+    "terminalsNotMeasured_one": "{{count}} terminal not measured",
+    "terminalsNotMeasured_other": "{{count}} terminals not measured"
   },
   "runtime": {
     "remoteServerPairingErrors": {
@@ -3719,7 +3772,9 @@
         "secret": "{{author}} · Can’t be undone: it held a secret",
         "tidied": "Tidied {{count}} lines",
         "tidyUp": "Tidy-up · Undo puts back all of its MEMORY.md changes",
-        "undo": "Undo"
+        "undo": "Undo",
+        "tidied_one": "Tidied {{count}} line",
+        "tidied_other": "Tidied {{count}} lines"
       },
       "skills": {
         "count_one": "{{count}} skill",
@@ -3741,6 +3796,10 @@
         "readChats": "read {{count}} chats",
         "readChats_one": "read {{count}} chat",
         "readChats_other": "read {{count}} chats"
+      },
+      "lookAround": {
+        "suggestions_one": "{{count}} suggestion",
+        "suggestions_other": "{{count}} suggestions"
       }
     },
     "browser": {
@@ -3938,6 +3997,17 @@
       "summary": {
         "problems_one": "1 item needs you before you delete the app.",
         "problems_other": "{{count}} items need you before you delete the app."
+      }
+    },
+    "deleteAccount": {
+      "confirmEmailLabel": "Type <email>{{email}}</email> to confirm",
+      "dialogDescription": "This permanently deletes your Kairo account (<email>{{email}}</email>) and its cloud data. You can’t undo it.",
+      "error": {
+        "afterFreezeDetail": "We’ve been notified. Contact <mail>help@stably.ai</mail> if you need help.",
+        "alreadyFrozenDetail": "Email <mail>help@stably.ai</mail> for help.",
+        "previewDetail": "Try again, or email <mail>help@stably.ai</mail>.",
+        "startDetail": "Nothing was changed. Try again, or email <mail>help@stably.ai</mail>.",
+        "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>."
       }
     }
   },
@@ -4257,7 +4327,8 @@
       "releaseRepoNotFound": "No releases repository found at {{repo}}.",
       "unknownReleaseChannel": "Unknown release channel \"{{channel}}\".",
       "unsignedDevChannel": "{{channel}} builds are unsigned, and this signed build only installs updates signed by Kairo's publisher. Download the installer from the release page and run it once — updates work normally from there, including back to Stable.",
-      "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes."
+      "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes.",
+      "daemonProtocolDowngrade": "This build may run an older terminal service than this copy of Kairo, so installing it here could cut off your open terminals and chats. To use it anyway, close your terminals and chats, quit Kairo, and install it manually from its release page."
     }
   },
   "workspace": {
@@ -4280,16 +4351,49 @@
         "changes_one": "{{count}} uncommitted change",
         "changes_other": "{{count}} uncommitted changes",
         "unsavedFiles_one": "{{count}} unsaved file",
-        "unsavedFiles_other": "{{count}} unsaved files"
+        "unsavedFiles_other": "{{count}} unsaved files",
+        "uncommittedPlusShort_one": "{{count}}+ uncommitted",
+        "uncommittedPlusShort_other": "{{count}}+ uncommitted"
       },
       "withChildrenTitle_one": "Delete {{name}} and {{count}} child workspace?",
-      "withChildrenTitle_other": "Delete {{name}} and {{count}} child workspaces?"
+      "withChildrenTitle_other": "Delete {{name}} and {{count}} child workspaces?",
+      "detachFailed": "Could not detach all child workspaces. The parent was not deleted. {{error}}",
+      "notCheckedCount_one": "{{count}} not checked",
+      "notCheckedCount_other": "{{count}} not checked",
+      "workspaceCount_one": "{{count}} workspace",
+      "workspaceCount_other": "{{count}} workspaces"
     }
   },
   "worktreeJumpPalette": {
     "filter": {
       "ariaActiveCount_one": "Filter: {{count}} active.",
       "ariaActiveCount_other": "Filter: {{count}} active."
+    }
+  },
+  "agentPicker": {
+    "searchAllModelsAndAgents": "Search all models and agents",
+    "searchModels": "Search models"
+  },
+  "fileExplorer": {
+    "combinedSearch": {
+      "fileOptionCollapsedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, collapsed",
+      "fileOptionCollapsedWithFolder_other": "{{name}}, {{folder}}, {{count}} matches, collapsed",
+      "fileOptionCollapsed_one": "{{name}}, {{count}} match, collapsed",
+      "fileOptionCollapsed_other": "{{name}}, {{count}} matches, collapsed",
+      "fileOptionExpandedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, expanded",
+      "fileOptionExpandedWithFolder_other": "{{name}}, {{folder}}, {{count}} matches, expanded",
+      "fileOptionExpanded_one": "{{name}}, {{count}} match, expanded",
+      "fileOptionExpanded_other": "{{name}}, {{count}} matches, expanded",
+      "textMatchCount_one": "{{count}} text match",
+      "textMatchCount_other": "{{count}} text matches"
+    }
+  },
+  "sessionHistory": {
+    "status": {
+      "roots_one": "{{count}} session folder could not be checked.",
+      "roots_other": "{{count}} session folders could not be checked.",
+      "unreadable_one": "{{count}} session could not be read and will be retried.",
+      "unreadable_other": "{{count}} sessions could not be read and will be retried."
     }
   }
 }

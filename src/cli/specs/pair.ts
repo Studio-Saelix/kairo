@@ -23,7 +23,8 @@ export const PAIR_COMMAND_SPECS: CommandSpec[] = [
       'The first network pairing makes a loopback-only Kairo listen on every interface, as pairing from the desktop app does. An Kairo started on a fixed address (`kairo serve --bind`, or an SSH-managed server) keeps it; on loopback, phones pair only through --relay or an --address that forwards to it.',
       'Mobile pairing is LAN-only (same network or tailnet) unless --relay is given; Relay needs this host’s Kairo signed in (`kairo auth login`).',
       'An unused offer is reused until --rotate replaces it. After Kairo restarts it can’t be printed again, so a new one is made and the earlier link keeps working until --rotate. Clients that already paired keep their access.',
-      "--grant-desktop-control lets Kairo drive this machine's desktop (orca computer) for the paired Kairo. Off, Kairo won't do it for the client; anything with a terminal here can. It applies only to an access link, not to a phone.",
+      'Use `kairo pair devices` to find the device ID and `kairo pair revoke <id>` to remove access.',
+      "--grant-desktop-control lets Kairo drive this machine's desktop (kairo computer) for the paired Kairo. Off, Kairo won't do it for the client; anything with a terminal here can. It applies only to an access link, not to a phone.",
       'Paired clients and phones can’t create offers through Kairo, but anything with a terminal here can. Revoking a paired client also revokes links made from terminals it opened.'
     ],
     examples: [
@@ -31,6 +32,25 @@ export const PAIR_COMMAND_SPECS: CommandSpec[] = [
       'kairo pair --mobile --address 100.64.1.20',
       'kairo pair --address 100.64.1.20',
       'kairo pair --mobile --rotate --json'
+    ]
+  },
+  {
+    path: ['pair', 'devices'],
+    summary: 'List paired devices and access links on this Kairo server',
+    usage: 'kairo pair devices [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: ['Run as the user running Kairo on the server. A paired connection cannot manage access.']
+  },
+  {
+    path: ['pair', 'revoke'],
+    summary: 'Revoke access for a device or access link by ID',
+    usage: 'kairo pair revoke <id> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'device-id'],
+    positionalArgs: ['device-id'],
+    destructive: true,
+    notes: [
+      'Run as the user running Kairo on the server. Use an ID from `kairo pair devices`.',
+      'Revocation immediately disconnects the device and revokes any links it created.'
     ]
   }
 ]

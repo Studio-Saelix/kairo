@@ -102,7 +102,7 @@
       "new": "新樣式",
       "keep": "保留新樣式",
       "useClassic": "使用經典",
-      "laterToast": "可隨時在 工作區選項 › 卡片樣式 中試用新卡片",
+      "laterToast": "可隨時在 工作區選項 › 卡片樣式 中試用 Minimal 卡片",
       "saveFailedToast": "無法儲存卡片樣式。請再試一次。",
       "keptTitle": "已啟用新卡片",
       "keptBody": "可在這裡的「卡片樣式」中變更。"
@@ -448,7 +448,9 @@
       "clientHostedTooltip": "透過 {{value0}} 瀏覽",
       "streamedTooltip": "在 {{value0}} 上瀏覽",
       "clientHostedDetail": "頁面在此裝置上呈現。網路流量和 DNS 透過遠端主機。",
-      "streamedDetail": "頁面在遠端主機上執行，並以串流方式傳送到這台裝置。"
+      "streamedDetail": "頁面在遠端主機上執行，並以串流方式傳送到這台裝置。",
+      "teammateTooltip": "透過 {{value0}} 瀏覽 localhost",
+      "teammateDetail": "頁面在此裝置上呈現。localhost 頁面透過共用主機；其他網站從你的網路載入。"
     },
     "remote": {
       "findUnavailable": "頁面從遠端主機串流時，無法使用「在頁面中尋找」。",
@@ -834,7 +836,8 @@
         "administratorRestartSummary": "本機終端機與代理程式將會關閉。Windows 會要求你核准。",
         "orcaCouldNotRestart": "Kairo 無法重新啟動。",
         "manualAdministratorSteps": "手動步驟",
-        "restartOrca": "重新啟動"
+        "restartOrca": "重新啟動",
+        "administratorDocumentation": "閱讀指南"
       },
       "limit": {
         "label": "執行中終端機數量上限",
@@ -901,7 +904,7 @@
         "gitBlameKeywordAuthor": "作者",
         "gitBlameKeywordCommit": "提交",
         "gitBlameToggleDescription": "顯示游標所在行的作者，以及修改距今多久。點選即可開啟該提交。",
-        "antigravityToggleDescription": "預設關閉。Antigravity 官方不支援此功能，請自行決定是否開啟。"
+        "antigravityToggleDescription": "顯示目前工作區的 Antigravity 訂閱用量。"
       },
       "menuBarIcon": {
         "description": "在 macOS 選單列中保留 Kairo 捷徑和活動指示器。",
@@ -943,7 +946,13 @@
         "softer": "更柔和",
         "sharper": "更清晰",
         "terminalControlledHint": "由終端機介面設定。",
-        "terminalControlledTooltip": "目前與終端機介面一致。若要變更此項，請關閉「與終端機介面一致」。"
+        "terminalControlledTooltip": "目前與終端機介面一致。若要變更此項，請關閉「與終端機介面一致」。",
+        "fontPreviewLineSpacing": "較長回覆會依所選行高換行顯示。",
+        "lineHeight": "行高",
+        "lineHeightDescription": "訊息段落與清單的行距。",
+        "lineHeightKeywordLineHeight": "行高",
+        "lineHeightKeywordLineSpacing": "行距",
+        "lineHeightKeywordLeading": "行間距"
       },
       "editorTheme": {
         "light": "淺色編輯器主題",
@@ -1536,7 +1545,8 @@
         "secret": "{{author}} · 無法復原：其中包含機密",
         "undoAction": "復原",
         "nothingToUndo": "沒有可復原的內容：這幾行的內容後來又變更了。",
-        "empty": "還沒有更改。"
+        "empty": "還沒有更改。",
+        "tidied_other": "已整理 {{count}} 行"
       },
       "muteNotifications": "將通知設為靜音",
       "muteNotificationsDescription": "停止傳送系統通知。未讀標示仍會顯示。",
@@ -1677,7 +1687,8 @@
         "focusDescription": "選填。留空則會檢視所有等你處理的事項。",
         "lastLooked": "上次檢視",
         "whileRunning": "Kairo 必須在這台電腦上執行。",
-        "looking": "檢視中…"
+        "looking": "檢視中…",
+        "suggestions_other": "{{count}} 項建議"
       },
       "tools": {
         "add": "新增工具",
@@ -2090,7 +2101,8 @@
         "add": "為此存放庫新增伺服器",
         "files": "來自此存放庫的檔案",
         "open": "開啟 {{file}}"
-      }
+      },
+      "retry": "重試"
     },
     "navigation": {
       "accounts": {
@@ -2221,7 +2233,15 @@
       "inlineBlameKeywordBlame": "追溯",
       "inlineBlameKeywordGit": "git",
       "inlineBlameKeywordAuthor": "作者",
-      "inlineBlameKeywordAnnotation": "註解"
+      "inlineBlameKeywordAnnotation": "註解",
+      "diffFileEncoding": "檔案編碼",
+      "diffFileEncodingDescription": "選擇 Git 差異檢視如何顯示以 GBK 等舊式編碼儲存的檔案。",
+      "diffGuessFileEncoding": "自動偵測檔案編碼",
+      "diffGuessFileEncodingDescription": "開啟 Git 差異檢視時，嘗試偵測非 UTF-8 檔案的編碼。",
+      "diffEncodingKeywordDiff": "差異",
+      "diffEncodingKeywordEncoding": "編碼",
+      "diffEncodingKeywordCharset": "字元集",
+      "searchFileEncodings": "搜尋編碼"
     },
     "openInApp": {
       "preset": {
@@ -2250,10 +2270,19 @@
       "keywordSecurity": "安全性"
     },
     "cloudConsole": {
-      "teamAdmin": {}
+      "teamAdmin": {
+        "title": "團隊與管理員",
+        "description": "在瀏覽器中管理你的團隊。"
+      },
+      "manageInBrowser": "在瀏覽器中管理",
+      "openFailed": "無法開啟瀏覽器。請再試一次。",
+      "signInFailed": "無法讓你登入主控台",
+      "signInFailedDetail": "瀏覽器仍已開啟該頁面。請在該處登入以繼續。"
     },
     "about": {
-      "star": {},
+      "star": {
+        "starred": "已加星號"
+      },
       "servers": {
         "readyCount": "{{value0}} 個就緒",
         "updateAll": "全部更新",
@@ -2318,6 +2347,14 @@
         "switch": "切換",
         "unvetted": "未經驗證的版本可能無法正常運作；可降級至舊版。"
       }
+    },
+    "pairedServerAccess": {
+      "thisServer": "此伺服器",
+      "sectionTitle": "來自其他電腦的訊息",
+      "tooltip": "已允許電腦上的代理程式可以向這裡的機器人傳送訊息和請求。",
+      "switchLabel": "允許 {{server}} 上的代理程式傳訊息給這裡的機器人",
+      "updateServer": "請更新 {{server}} 上的 Orca",
+      "sharedAgent": "{{agent}}（共用）"
     }
   },
   "menu": {
@@ -3414,7 +3451,10 @@
           "wslClaudeConfigUnavailable": "無法取得 {{distro}} 的 WSL Claude 設定",
           "wslCodexHomeUnavailable": "無法取得 {{distro}} 的 WSL Codex 主目錄",
           "wslKimiHomeUnavailable": "無法取得 {{distro}} 的 WSL Kimi 主目錄",
-          "grokBuild2UsageUnsupported": "使用 Grok Build 2.0 登入時，目前尚無法查看 Grok 用量"
+          "grokBuild2UsageUnsupported": "使用 Grok Build 2.0 登入時，目前尚無法查看 Grok 用量",
+          "kimiSessionExpiredLocal": "Kimi 工作階段已過期。請在執行 Kairo 的電腦上執行 kimi，然後重新讀取用量。",
+          "kimiSessionExpiredWsl": "Kimi 工作階段已過期。請在 WSL（{{distro}}）中執行 kimi，然後重新讀取用量。",
+          "kimiSessionExpiredWslDefault": "Kimi 工作階段已過期。請在預設 WSL 發行版中執行 kimi，然後重新讀取用量。"
         }
       },
       "workspacePortBrowserOpen": {
@@ -3447,7 +3487,18 @@
       },
       "feedback": {
         "image": {
-          "attachments": {}
+          "attachments": {
+            "fallbackName": "圖片附件",
+            "unsupportedType": "{{fileName}} 不是受支援的圖片類型。",
+            "empty": "{{fileName}} 為空。",
+            "tooLarge": "{{fileName}} 大於 {{maxSize}}。",
+            "tooMany": "最多可附加 {{maxCount}} 張圖片。",
+            "totalTooLarge": "{{fileName}} 將使附件總大小超過 {{maxSize}}。",
+            "dimensionsTooLarge": "{{fileName}} 的尺寸過大，無法安全預覽。",
+            "invalidImage": "{{fileName}} 不是有效的受支援圖片。",
+            "additionalErrors_other": "還有 {{count}} 張圖片無法附加。",
+            "compressed": "已將 {{fileName}} 從 {{originalSize}} 壓縮到 {{size}}，以符合附件大小限制。"
+          }
         }
       }
     },
@@ -3642,7 +3693,8 @@
         "fc5cc29955": "不參與",
         "958d2cc31b": "匿名統計你使用各項功能的次數，協助我們決定功能開發的優先順序。不會收集檔案內容、提示詞、終端機輸出或任何可識別你身分的資訊。你可隨時在「設定」->「隱私與遙測」中變更設定。",
         "9784b4d7bc": "幫助我們決定下一步要建置什麼",
-        "fcbee32f08": "遙測通知"
+        "fcbee32f08": "遙測通知",
+        "d1deebb050": "隱私政策"
       },
       "GitHubItemDialog": {
         "refreshTask": "重新整理任務",
@@ -3950,7 +4002,11 @@
         "moveDownWorkspace": "選取下一個工作區",
         "installGit": "安裝 Git",
         "installGitHubCli": "安裝 GitHub CLI",
-        "learnMore": "瞭解更多"
+        "learnMore": "瞭解更多",
+        "c1cf168479": "隱藏",
+        "0d0ace8861": "在 GitHub 上加星標",
+        "ec43b38ba7": "已在 GitHub 上加星標",
+        "157bb5ecbb": "開啟 GitHub"
       },
       "LinearIssueMarkdownDescriptionEditor": {
         "d9c47069ef": "Markdown",
@@ -4132,7 +4188,8 @@
         "runCommandsNow": "立即執行指令",
         "skipForNow": "暫時略過",
         "skipCommands": "略過指令",
-        "connectProject": "連線至 {{name}}"
+        "connectProject": "連線至 {{name}}",
+        "manageHosts": "管理主機"
       },
       "NewWorkspaceComposerModal": {
         "createWorktree": "建立工作樹",
@@ -6784,11 +6841,37 @@
           "tooOldTitle": "{{value0}} 目前還無法回報用量",
           "tooOldBody": "它執行的是舊版 Kairo。請更新 {{value0}} 上的 Kairo，才能在這裡查看其 token 用量。"
         },
-        "ShareUsageButton": {},
-        "ShareUsageCard": {},
+        "ShareUsageButton": {
+          "7d6b25323d": "分享到 X",
+          "b295c1c75d": "複製影像",
+          "bd82c76a70": "已複製",
+          "bce08eccb9": "分享用量",
+          "cecefa7c32": "分享"
+        },
+        "ShareUsageCard": {
+          "4a4c6c79a3": "工作階段 ·",
+          "66c83284cf": "每日 token",
+          "b760c0b622": "用量最高的模型",
+          "2d9eb39264": "token 總數",
+          "beb6f24f37": "預計成本",
+          "da62578d9d": "用量",
+          "0eb31e79ee": "Kairo IDE",
+          "960324e9b8": "事件",
+          "6adac63cfe": "輪次"
+        },
         "share": {
           "card": {
-            "utils": {}
+            "utils": {
+              "19f4b4dc75": "github.com/stablyai/kairo",
+              "d864fc5f98": "輸出",
+              "5d66fdd7c2": "輸入",
+              "7080aeaebb": "推理",
+              "4ee864629a": "快取輸入",
+              "33d38e2177": "輸出",
+              "c2d7b23d57": "輸入",
+              "9d166247ee": "快取寫入",
+              "cc28cb965e": "快取讀取"
+            }
           }
         }
       },
@@ -7462,11 +7545,14 @@
           "removeBatchFolder_other": "從 Kairo 移除 <target>{{count}} 個工作區</target>。磁碟上的專案資料夾不會被刪除。",
           "removeBatchMixed_other": "從 Kairo 移除 <target>{{count}} 個工作區</target>。Git 工作樹也會從 git 和磁碟中移除；資料夾工作區只會移除 Kairo 中的工作區項目。",
           "removeBatchGit_other": "刪除 {{count}} 個工作樹及其分支（未合併的分支會保留）。",
-          "removeWithChildrenFolder_other": "從 Kairo 移除 <target/> 和 <descendants>{{count}} 個子工作區</descendants>。磁碟上的專案資料夾不會被刪除。",
-          "removeWithChildrenMixed_other": "從 Kairo 移除 <target/> 和 <descendants>{{count}} 個子工作區</descendants>。Git 工作樹也會從 git 和磁碟中移除；資料夾工作區只會移除 Kairo 中的工作區項目。",
-          "removeWithChildrenGit_other": "從 git 移除 <target/> 和 <descendants>{{count}} 個子工作區</descendants>，並刪除其工作區資料夾。",
+          "removeWithChildrenFolder_other": "從 Kairo 中移除此工作區和 {{count}} 個子工作區，保留磁碟資料夾。",
+          "removeWithChildrenMixed_other": "從 Kairo 中移除此工作區和 {{count}} 個子工作區。Git 工作樹與已合併的分支將從磁碟刪除；資料夾工作區保留在磁碟上。",
+          "removeWithChildrenGit_other": "從磁碟刪除此工作區和 {{count}} 個子工作區。已合併的分支也會一併刪除。",
           "removeSingleFolderFromOrca": "將其從 Kairo 中移除。磁碟上的資料夾會保留。",
-          "deleteSingleWorktreeAndBranch": "刪除工作樹和本機變更。如果分支已合併，也會一併刪除。"
+          "deleteSingleWorktreeAndBranch": "從磁碟刪除此工作區。已合併的分支也會一併刪除。",
+          "removeWithChildrenGit_one": "從磁碟刪除此工作區和 {{count}} 個子工作區。已合併的分支也會一併刪除。",
+          "removeWithChildrenFolder_one": "從 Kairo 中移除此工作區和 {{count}} 個子工作區，保留磁碟資料夾。",
+          "removeWithChildrenMixed_one": "從 Kairo 中移除此工作區和 {{count}} 個子工作區。Git 工作樹與已合併的分支將從磁碟刪除；資料夾工作區保留在磁碟上。"
         },
         "DeleteWorktreeDirtyChangeHint": {
           "showLoadedPaths": "顯示已載入的路徑",
@@ -7701,7 +7787,12 @@
           "4e8f5710d3": "無法重新啟動 Kairo。",
           "5161eef55d": "正在重新啟動 Kairo…",
           "f8a2c91d4e": "里程碑",
-          "b7e4d2a19c": "入門引導"
+          "b7e4d2a19c": "入門引導",
+          "eb9884e55b": "Discord",
+          "5f83d86d92": "變更日誌",
+          "cdc87f897e": "文件",
+          "4cf5b868d7": "傳送回饋",
+          "c4f8e1b72a": "X"
         },
         "SidebarToolbar": {
           "87d0064026": "工作區看板已移到底部列",
@@ -8743,8 +8834,36 @@
           "emptyName": "代理程式未傳回可用的名稱",
           "unknown": "命名代理程式發生錯誤"
         },
-        "SidebarFeedbackDialog": {},
-        "SidebarFeedbackImageAttachments": {}
+        "SidebarFeedbackDialog": {
+          "8bf619e4cf": "取消",
+          "8de03e23c5": "只送出你輸入的回饋；若要附上 GitHub 身分，請連結 `gh`。",
+          "d20439c560": "檢查 GitHub 身分…",
+          "5b120b9634": "匿名送出",
+          "c9e5ea0791": "GitHub：",
+          "d46ddd66fc": "我們可以改進什麼？",
+          "3460258a54": "追蹤 X",
+          "26108d3699": "加入 Discord",
+          "d245c4ef6c": "GitHub 議題",
+          "9b33530b3d": "其他聯絡我們的方式",
+          "a828fa4aee": "分享什麼是有效的、什麼是有問題的，或者 Kairo 接下來應該做什麼。",
+          "0eb643f07f": "傳送回饋",
+          "60b721e857": "送出回饋失敗，請再試一次。",
+          "7a46c228b8": "感謝你的回饋。",
+          "a2fd890d9e": "請先輸入回饋再送出。",
+          "f2e42e1307": "傳送",
+          "69969ba364": "正在傳送…",
+          "imageReadFailed": "無法讀取附加的圖片。請重新附加。",
+          "attachWhileSending": "請等待目前回饋傳送完成，再附加更多圖片。",
+          "imagesNotDelivered": "回饋已傳送，但無法確認圖片已送達。",
+          "imagesRejected": "回饋已傳送。你的截圖過大，無法上傳，未包含在內。",
+          "imagesNotIncluded": "回饋已傳送。你的截圖無法上傳，未包含在內。"
+        },
+        "SidebarFeedbackImageAttachments": {
+          "screenshotsHint": "最多附加 {{count}} 張截圖，總計 {{maxSize}}",
+          "attachImages": "附加",
+          "preparing": "正在準備附件…",
+          "removeImage": "移除 {{fileName}}"
+        }
       },
       "shared": {
         "useDaemonActions": {
@@ -9930,7 +10049,8 @@
           "79a0f3c16c": "遙測已停用，因為設定了",
           "e3970bbbf5": "由於設定了 CI 環境變數，遙測被停用。取消設定並重新啟動。",
           "fe904ac984": "共用匿名使用資料",
-          "8bfdd23a88": "幫助我們弄清楚下一步要建置什麼。Kairo 會傳送匿名計數，記錄你使用的功能以及出現故障的位置。"
+          "8bfdd23a88": "幫助我們弄清楚下一步要建置什麼。Kairo 會傳送匿名計數，記錄你使用的功能以及出現故障的位置。",
+          "77410e0566": "隱私權政策"
         },
         "QuickCommandsList": {
           "noSearchMatches": "沒有命令與此搜尋相符。"
@@ -11290,9 +11410,11 @@
             "e8d2710689": "Muse 用量",
             "aff6e6afdf": "IDE 字型",
             "ba1f9d39a6": "Antigravity 用量",
-            "antigravityUsageDescription": "在狀態列中顯示 Antigravity 用量（預設關閉，可選）。",
+            "antigravityUsageDescription": "在狀態列中顯示 Antigravity 訂閱用量。",
             "antigravityKeyword": "antigravity",
-            "51b0ccd6a2": "google"
+            "51b0ccd6a2": "google",
+            "468448bba4": "水彩",
+            "f586abfa35": "藍色"
           }
         },
         "auto": {
@@ -11795,7 +11917,14 @@
             "66395fb7ff": "編輯器字型",
             "aa1c06eb2c": "預設差異檢視",
             "8ad175042b": "格式化 Markdown 拼字檢查",
-            "da5c42780e": "在應用程式中開啟"
+            "da5c42780e": "在應用程式中開啟",
+            "bdfb6dc21b": "喜歡",
+            "e6b01c8e30": "回饋",
+            "b65665703a": "支援",
+            "06ea5a69a6": "GitHub",
+            "e4fb4516d0": "星星",
+            "e0b8c8bc25": "透過 gh CLI 在 GitHub 上為此專案加上星號，以示支援。",
+            "36a72f0d9e": "在 GitHub 上為 Kairo 加上星號"
           }
         },
         "git": {
@@ -13335,7 +13464,10 @@
           "livePaneOne": "1 個使用中的窗格",
           "livePanes": "{{value0}} 個使用中的窗格",
           "dca6780b3a": "更新遠端 Kairo 伺服器",
-          "refreshFailed": "無法檢查已配對的伺服器。"
+          "refreshFailed": "無法檢查已配對的伺服器。",
+          "offlineHelp": "Kairo 無法連線到這台伺服器。",
+          "showDetails": "顯示詳情",
+          "hideDetails": "隱藏詳情"
         },
         "RemoteServerUpdateStatus": {
           "checking": "檢查中…",
@@ -14063,7 +14195,7 @@
           },
           "loadFailed": "Kairo 無法載入 SSH 主機和未完成的遷移。請重新開啟設定以重試。",
           "outcome": {
-            "live": "未完成：此伺服器上的終端機仍在執行。請關閉它們後重試。",
+            "live": "未完成：此伺服器上仍有使用中的終端機或保持開啟的聊天。請關閉後重試。",
             "unverifiable": "未完成：Kairo 無法確認此伺服器上正在執行什麼。請在可連線至主機時重試。",
             "migration": "未完成：遷移到此伺服器的操作尚未完成。請先繼續該操作。",
             "deferred": "尚未完成：伺服器尚未準備好執行此操作。請稍後重試。",
@@ -14998,8 +15130,43 @@
           "shownPluginCount_other": "顯示 {{count}} 個符合的外掛，包括此外掛",
           "samePublisher": "更多列為 {{value0}} 的外掛"
         },
-        "GeneralSupportSection": {},
-        "orcaAccount": {}
+        "GeneralSupportSection": {
+          "6922c1fa2b": "在 GitHub 上為 Kairo 加上星號",
+          "964acc6bb4": "加上星號"
+        },
+        "orcaAccount": {
+          "connected": "已連線",
+          "reconnectRequired": "你的工作階段已過期。重新登入即可使用雲端功能。",
+          "unavailable": "Kairo 登入在此版本中不可用。",
+          "signedOut": "登入以使用成品和 Kairo Relay 等雲端功能。",
+          "checking": "檢查帳戶狀態…",
+          "account": "Kairo 帳戶",
+          "signOut": "登出",
+          "signInAgain": "重新登入",
+          "signIn": "登入 Kairo",
+          "title": "Kairo 帳戶",
+          "description": "無論你身在何處，都可以立即分享工作並透過 Kairo Mobile 存取你的桌面。",
+          "searchDescription": "登入或登出使用成品與 Kairo Relay 的帳戶。",
+          "managed": "你的團隊管理部分 Kairo 設定。",
+          "deviceReportNamedViewers": "{{teams}} 的擁有者和管理員可以檢視此裝置的報告。",
+          "deviceReportViewers": "團隊擁有者和管理員可以檢視此裝置的報告。",
+          "reportingDetails": "裝置回報詳細資訊",
+          "reportingDisclosure": "「裝置」檢視會顯示你的 Kairo 版本、發布頻道、裝置名稱、平台、更新狀態、Kairo 無法安裝的必要外掛，以及裝置上次回報的時間。",
+          "benefitsTitle": "包含在你的帳戶中",
+          "artifactsTitle": "成品分享",
+          "artifactsDescription": "發布 HTML 和 Markdown 檔案，並管理 Kairo 中的共用連結。",
+          "relayTitle": "Kairo Relay",
+          "relayDescription": "透過行動網路或任何 Wi-Fi 將 Kairo Mobile 連線到此桌面。",
+          "skillsTitle": "技能分享",
+          "skillsDescription": "透過未公開列出的連結分享單項或整套技能，並安裝到你使用的任何電腦上。",
+          "keywordAccount": "帳戶",
+          "keywordLogin": "登入",
+          "keywordLogout": "登出",
+          "keywordSignIn": "登入",
+          "keywordSignOut": "登出",
+          "keywordRelay": "中繼",
+          "keywordCloud": "雲"
+        }
       },
       "right": {
         "sidebar": {
@@ -16881,7 +17048,8 @@
             "browse": "瀏覽專案",
             "listLabel": "專案",
             "noProjects": "尚無專案。",
-            "projectDetail": "專案"
+            "projectDetail": "專案",
+            "manageProjects": "管理專案"
           },
           "RunTargetCombobox": {
             "listLabel": "執行目標",
@@ -18626,7 +18794,8 @@
           "timeAgo": "{{duration}} 前",
           "dispatchedAgents_other": "{{agentType}} - 已指派 {{count}} 個代理程式",
           "startedAgo": "開始於 {{time}}",
-          "doneAgo": "完成於 {{time}}"
+          "doneAgo": "完成於 {{time}}",
+          "noUpdateIn": "已 {{duration}} 未更新"
         },
         "DashboardAgentRowMessage": {
           "0a01046763": "被打斷",
@@ -19616,7 +19785,8 @@
           "runStatusSkippedMissed": "已略過",
           "runStatusSkippedUnavailable": "無法使用",
           "runStatusSkippedNeedsInteractiveAuth": "需要憑證",
-          "runStatusDispatchFailed": "失敗"
+          "runStatusDispatchFailed": "失敗",
+          "nextRunDue": "待執行"
         },
         "runContent": {
           "noOutput": "沒有輸出。"
@@ -20195,7 +20365,8 @@
           "unconfiguredCopy": "尚未在此電腦設定 Orca 帳戶登入。",
           "deleteManyDescription_other": "{{count}} 個成品將無法再透過其公開連結存取。",
           "deleteNamedFailed": "無法刪除「{{name}}」。",
-          "deleteBatchStopped_other": "無法刪除「{{name}}」。另有 {{count}} 個未刪除。"
+          "deleteBatchStopped_other": "無法刪除「{{name}}」。另有 {{count}} 個未刪除。",
+          "openAccountSettings": "開啟帳戶設定"
         },
         "copySuccess": "成品連結已複製",
         "copyFailed": "無法複製成品連結",
@@ -20645,20 +20816,58 @@
         "startFailedShort": "代理程式未能啟動。",
         "commandNotRunnableShort": "設定中的命令未能啟動代理程式。"
       },
-      "StarNagCard": {},
+      "StarNagCard": {
+        "30c36231c1": "Kairo 是開放原始碼專案。如果它今天幫到了你，在 GitHub 上給顆星能幫助其他開發者找到它。",
+        "b5e685e4d9": "關閉",
+        "5f6df21046": "喜歡 Kairo 嗎？",
+        "2d67b6c849": "在 GitHub 上給星",
+        "af3c9bbb37": "正在給星…",
+        "d32015fec7": "正在開啟...",
+        "157bb5ecbb": "開啟 GitHub",
+        "8c967b4d15": "稍後"
+      },
       "star": {
         "nag": {
-          "StarNagToastHost": {}
+          "StarNagToastHost": {
+            "starredThanks": "已加星，謝謝！",
+            "githubOpened": "已開啟 GitHub",
+            "opening": "正在開啟…",
+            "starring": "正在加星…",
+            "openGithub": "開啟 GitHub",
+            "starOnGithub": "在 GitHub 上加星",
+            "onboardingCompleted": "入門流程已完成！",
+            "body": "如果你目前喜歡 Kairo，在 GitHub 上加星可以幫助其他開發者發現它。",
+            "dismiss": "關閉",
+            "later": "稍後"
+          }
         }
       },
       "orca": {
         "profiles": {
           "signout": {
-            "confirm": {}
+            "confirm": {
+              "title": "登出 Kairo？",
+              "description": "重新登入之前，成品和 Kairo Relay 將無法使用。你的本機專案和工作樹不會受到影響。",
+              "cancel": "取消",
+              "action": "登出"
+            }
           }
         }
       },
-      "UnexpectedSignoutCard": {}
+      "UnexpectedSignoutCard": {
+        "9f2c1a4b7d": "你已登出",
+        "3e8f5c2a91": "關閉",
+        "7b4d9e1f2a": "重新以 {{value0}} 登入，以恢復成品分享、Kairo Relay 和技能分享。",
+        "5a1c8d3e6f": "重新登入以恢復成品分享、Kairo Relay 和技能分享。",
+        "1f6b2c9d4e": "重新登入後可使用的功能",
+        "8d2e4f7a1b": "成品分享",
+        "2c9a5b6e8d": "發布 HTML 和 Markdown 檔案，並在 Kairo 中管理所有共用連結。",
+        "6e3f1a9c5b": "Kairo Relay",
+        "4b7d2e8f1a": "透過行動網路或任何 Wi-Fi 將 Kairo Mobile 連線到此桌面。",
+        "9a4c6b2d7e": "技能分享",
+        "3d8e5f1b9c": "透過不公開列出的連結分享技能，並在你使用的任何電腦安裝。",
+        "c5b3e8a17d": "登入 Kairo"
+      }
     },
     "i18n": {
       "hostedReview": {
@@ -20858,7 +21067,10 @@
           "slotLabel": "要編輯的外觀",
           "sourceBuiltIn": "內建",
           "sourceCommunity": "終端機調色盤",
-          "themes": "主題"
+          "themes": "主題",
+          "browsePlugins": "瀏覽外掛程式",
+          "browseThemePlugins": "瀏覽主題外掛程式",
+          "moreThemes": "更多主題"
         },
         "changeAnyTime": "隨時可在「設定」中變更。"
       },
@@ -21391,7 +21603,8 @@
         "loadingBotChats": "正在載入 {{name}} 的聊天…",
         "noMatchingChats": "沒有符合的聊天",
         "noOtherChats": "沒有其他聊天",
-        "retryChats": "重試"
+        "retryChats": "重試",
+        "alternateInterruptHint": "{{shortcut}} 中斷並傳送"
       },
       "tool": {
         "exitCode": "結束碼 {{value0}}",
@@ -21888,7 +22101,11 @@
         "couldNotSend": "無法傳送",
         "retry": "重試",
         "showLessRows": "收合",
-        "moreRows": "還有 {{value0}} 則"
+        "moreRows": "還有 {{value0}} 則",
+        "interrupt": "中斷並傳送",
+        "interruptHint": "停止代理程式目前的回合，並立即傳送這則訊息",
+        "tooLongToSave": "內容太長，無法儲存。請縮短內容。",
+        "tooLongToSaveQuoted": "內容太長，無法儲存。請縮短內容或移除引用。"
       },
       "thought": "已思考",
       "thoughtForDuration": "思考了 {{duration}}",
@@ -22161,7 +22378,7 @@
         "copyIdentity": "複製 {{value0}}",
         "detachedCommit": "提交 {{head}}（非分支）",
         "mainCheckout": "主要工作副本",
-        "turnWorking": "此聊天的代理正在工作。請在其回合結束後再切換分支。",
+        "turnWorking": "請等待此聊天回合完成。",
         "worktree": "工作樹"
       },
       "creationChatNotOpened": "你的工作樹已就緒，但無法開啟聊天。請重試，以帶著你的訊息開啟聊天。",
@@ -22495,7 +22712,8 @@
         "signsInClaudeAccount": "登入此 Claude 帳戶",
         "runsCommand": "在終端機中執行 {{command}}",
         "thenSlashCommand": "登入後，輸入 {{slashCommand}}。",
-        "signsInAgy": "在你的瀏覽器中以 Google 登入 agy"
+        "signsInAgy": "在你的瀏覽器中以 Google 登入 agy",
+        "signsInCodexAccount": "登入此 Codex 帳戶"
       },
       "antigravityAuth": {
         "chipLabel": "Antigravity 以 {{method}} 登入。變更",
@@ -22535,7 +22753,9 @@
         "gcloudProject": "專案 {{project}}",
         "otherWaysMenu": "其他登入方式…",
         "useGcloudLogin": "使用你的 gcloud 登入",
-        "otherWaysLabel": "其他登入方式"
+        "otherWaysLabel": "其他登入方式",
+        "verifyGoogleAccount": "驗證 Google 帳戶",
+        "googleVerificationHelp": "Google 驗證說明"
       },
       "pairedServerAsk": {
         "always": "一律允許 {{server}}",
@@ -22543,7 +22763,11 @@
         "once": "允許一次",
         "thisServer": "此伺服器",
         "title": "{{from}} 想傳訊息給這台電腦上的 {{to}}",
-        "titlePills": "<from>{{from}}</from> 想傳訊息給這台電腦上的 <to>{{to}}</to>"
+        "titlePills": "<from>{{from}}</from> 想傳訊息給這台電腦上的 <to>{{to}}</to>",
+        "allow": "允許",
+        "notNow": "暫不",
+        "serverTitle": "允許 {{server}} 上的代理程式傳訊息給這裡的機器人？",
+        "serverTitlePills": "允許 <server>{{server}}</server> 上的代理程式傳訊息給這裡的機器人？"
       },
       "clientAsk": {
         "declined": "已拒絕",
@@ -22792,6 +23016,20 @@
           "session": "工作階段"
         },
         "stillFailing": "重新連線後仍然失敗。"
+      },
+      "reply": {
+        "action": "回覆",
+        "showOriginal": "顯示原始訊息",
+        "originalUnavailable": "訊息無法使用",
+        "cancel": "取消回覆",
+        "replyingToLabel": "正在回覆 {{name}}",
+        "replyingToName": "正在回覆 <name>{{name}}</name>",
+        "repliedTo": "已回覆 {{name}}",
+        "repliedToYou": "已回覆你的訊息",
+        "agentFallback": "代理程式",
+        "cancelled": "已取消回覆",
+        "replyingToYouLabel": "正在回覆你的訊息",
+        "replyingToYouName": "正在回覆<name>你的訊息</name>"
       }
     },
     "tab": {
@@ -23133,7 +23371,9 @@
           "checkingDetails": "檢查…",
           "unavailableDetails": "詳細資訊不可用",
           "none": "沒有未提交的變更",
-          "noUnsaved": "沒有未儲存的檔案"
+          "noUnsaved": "沒有未儲存的檔案",
+          "noneLower": "無未提交變更",
+          "checkingShort": "檢查中…"
         },
         "unsavedEdits": {
           "discarded_one": "將捨棄 {{count}} 個檔案中未儲存的變更：",
@@ -23159,6 +23399,23 @@
           "morePaths_other": "以及另外 {{count}} 個 Git 忽略的路徑",
           "listLabel": "將會遺失的本機檔案（已由 Git 忽略）",
           "incompleteNotice": "檢查提前停止；此工作樹中可能還有更多 Git 忽略的檔案也會被刪除。"
+        },
+        "localOnlyFiles": {
+          "countPlus": "{{count}}+ 個僅本機檔案",
+          "count_one": "{{count}} 個僅本機檔案",
+          "count_other": "{{count}} 個僅本機檔案",
+          "unavailable": "未檢查僅本機檔案",
+          "unchecked": "無法完整檢查僅本機檔案",
+          "checking": "正在檢查僅本機檔案…",
+          "sectionTitle": "僅本機檔案",
+          "shortPlus": "{{count}}+ 僅本機",
+          "short": "{{count}} 僅本機",
+          "none": "無僅本機檔案",
+          "showPaths": "顯示僅本機路徑",
+          "morePaths_one": "以及另外 {{count}} 個僅本機路徑",
+          "morePaths_other": "以及另外 {{count}} 個僅本機路徑",
+          "incompleteNotice": "檢查提前終止；此工作區中可能還有更多僅本機檔案會被刪除。",
+          "listLabel": "將被刪除的僅本機檔案"
         }
       },
       "atRiskLocalFiles": {
@@ -23829,7 +24086,11 @@
         "retry": "重試"
       },
       "orcaAccount": {
-        "server": {}
+        "server": {
+          "sectionDescription": "{{host}} 執行時使用的 Kairo 帳戶，供其機器人的 Slack、GitHub、Linear 和 webhook 使用。",
+          "unread": "無法讀取 {{host}} 的 Kairo 帳戶。請更新或重新連線 {{host}}。",
+          "signInThere": "在 {{host}} 上執行 `kairo auth login` 來登入。"
+        }
       }
     },
     "agentChildRow": {
@@ -24054,6 +24315,11 @@
           "body": "按 {sidebar.projects.toggleCollapse}、按一下這個按鈕，或按住 {{modifier}} 並按一下任一專案標題。",
           "bodyWithoutShortcut": "按一下這個按鈕，或按住 {{modifier}} 並按一下任一專案標題。",
           "action": "知道了"
+        }
+      },
+      "clientHostedBrowser": {
+        "intro": {
+          "teammateBody": "遠端瀏覽器分頁現在在此裝置上呈現。localhost 頁面透過共用主機；其他網站從你的網路載入。"
         }
       }
     },
@@ -24765,7 +25031,7 @@
       "conflict": "切換分支前，請完成或中止 {{operation}}。",
       "dirty_one": "切換分支前，請提交或捨棄 {{count}} 個已變更的檔案。",
       "dirty_other": "切換分支前，請提交或捨棄 {{count}} 個已變更的檔案。",
-      "agentWorking": "有代理正在此工作區中工作。請在其完成後再切換分支；如果它已停止，請關閉其分頁。",
+      "agentWorking": "請等待代理完成。",
       "listFailed": "Kairo 無法列出本機分支。請嘗試重新開啟選擇器。",
       "discoveryFailed": "Kairo 找不到遠端分支。你仍然可以切換本機分支或建立分支。",
       "switchFailed": "Kairo 無法切換分支。請再試一次。",
@@ -24887,7 +25153,9 @@
       "searchable": "可搜尋 {{sessions}} 個工作階段 · {{messages}} 則訊息",
       "searchableSessions": "可搜尋 {{sessions}} 個工作階段",
       "catchingUp": "已為 {{total}} 個工作階段中的 {{indexed}} 個建立索引 · 可搜尋 {{messages}} 則訊息",
-      "catchingUpSessions": "已為 {{total}} 個工作階段中的 {{indexed}} 個建立索引"
+      "catchingUpSessions": "已為 {{total}} 個工作階段中的 {{indexed}} 個建立索引",
+      "unreadable_other": "無法讀取 {{count}} 個工作階段，稍後會重試。",
+      "roots_other": "無法檢查 {{count}} 個工作階段資料夾。"
     },
     "settings": {
       "saveError": "無法儲存。請重試。",
@@ -25122,12 +25390,34 @@
       "searchExplanation": "「名稱」篩選目前檢視的資料夾。「內容」搜尋整個工作區。稀疏檢出排除的檔案不會被搜尋。",
       "findInFolder": "在 {{path}} 中查詢",
       "folderLoadError": "無法載入此資料夾：",
-      "emptyFolder": "此資料夾中沒有檔案"
+      "emptyFolder": "此資料夾中沒有檔案",
+      "combinedSearchExplanation": "搜尋磁碟上現有的檔案。"
     },
     "trashFailed": {
       "titleRecycleBin": "無法將「{{name}}」移至資源回收筒。要永久刪除嗎？",
       "titleTrash": "無法將「{{name}}」移至垃圾桶。要永久刪除嗎？",
       "description": "此操作無法復原。"
+    },
+    "combinedSearch": {
+      "files": "檔案",
+      "filesIn": "{{path}} 中的檔案",
+      "text": "文字",
+      "textInWorkspace": "工作區中的文字",
+      "showAll": "顯示全部 {{count}} 個",
+      "noResults": "沒有結果",
+      "refine": "符合項目過多",
+      "searching": "搜尋中…",
+      "noFiles": "沒有檔案",
+      "noMatches": "沒有相符項目",
+      "textMatchCountTruncated": "{{count}}+ 個文字相符項目",
+      "textMatchCount_other": "{{count}} 個文字相符項目",
+      "searchTextFor": "在文字中搜尋「{{query}}」",
+      "searchFailed": "搜尋失敗",
+      "fileOptionCollapsed_other": "{{name}}，{{count}} 個相符項目，已摺疊",
+      "fileOptionCollapsedWithFolder_other": "{{name}}，{{folder}}，{{count}} 個相符項目，已摺疊",
+      "fileOptionExpanded_other": "{{name}}，{{count}} 個相符項目，已展開",
+      "fileOptionExpandedWithFolder_other": "{{name}}，{{folder}}，{{count}} 個相符項目，已展開",
+      "matchOption": "第 {{line}} 行：{{preview}}"
     }
   },
   "sparsePreset": {
@@ -25280,7 +25570,7 @@
         "strandedOne": "1 個 Antigravity 工作階段可能仍在使用 {{previous}}。請手動重新啟動以切換。",
         "strandedOther": "{{count}} 個 Antigravity 工作階段可能仍在使用 {{previous}}。請手動重新啟動以切換。",
         "settingTitle": "agy 在終端機中執行期間切換帳戶時",
-        "settingDescription": "重新啟動後，各終端機對話會使用新帳戶繼續；若 Kairo 不知道該對話，則會開始新的對話。忙碌的工作階段會中斷目前的工作。",
+        "settingDescription": "可繼續的閒置工作階段會自動切換。忙碌中或沒有已儲存對話的工作階段會保持執行並提供重新啟動選項。",
         "unsavedLogin": "agy 先前的登入帳戶",
         "freshRestarts_other": "{{count}} 個會開始新的對話，因為 Kairo 不知道它們原本的對話。"
       },
@@ -25296,7 +25586,11 @@
       "usageMeter": {
         "title": "顯示 Antigravity 用量",
         "description": "Antigravity 官方不支援。請自行決定是否開啟。"
-      }
+      },
+      "openSwitcherAria": "開啟 Antigravity 詳細資訊與帳號切換器",
+      "lastReadAgo": "上次讀取 {{time}}",
+      "notReadYet": "尚未讀取",
+      "notReadYetHint": "此帳號處於使用中狀態時更新"
     },
     "claude": {
       "added": "已新增帳戶。選擇它即可將其用於你下次啟動的 Claude。",
@@ -25327,12 +25621,12 @@
         "busy": "工作中",
         "idle": "閒置",
         "settingTitle": "Claude 執行期間切換帳戶時",
-        "settingDescription": "重新啟動後，所有進行中的對話都會使用新帳戶繼續。忙碌的工作階段會中斷目前的工作。",
+        "settingDescription": "閒置工作階段會自動在新帳號上繼續。忙碌中的工作階段會保持執行並提供重新啟動選項。",
         "keyword": {
           "restart": "重新啟動",
           "running": "執行中"
         },
-        "settingAsk": "詢問",
+        "settingAsk": "重新啟動閒置工作階段",
         "settingRestart": "一律重新啟動",
         "settingKeep": "永不重新啟動",
         "restartingOne": "正在使用 {{account}} 帳戶重新啟動 1 個 Claude 工作階段",
@@ -25361,7 +25655,14 @@
         "hostAskOne": "1 個 Claude 工作階段仍在 {{previous}} 上。",
         "hostAskOther": "{{count}} 個 Claude 工作階段仍在 {{previous}} 上。",
         "hostAskDescription": "重新啟動會停止進行中的工作。",
-        "hostAskRestart": "重新啟動"
+        "hostAskRestart": "重新啟動",
+        "heldBusyAndFresh": "{{count}} 個工作階段保持執行（{{busy}} 個正在工作，{{fresh}} 個會開啟新對話）。",
+        "heldBusyOne": "1 個工作階段正在工作中，已保持執行。",
+        "heldBusyOther": "{{count}} 個工作階段正在工作中，已保持執行。",
+        "heldFreshOne": "1 個工作階段沒有可繼續的已儲存對話，已保持執行。",
+        "heldFreshOther": "{{count}} 個工作階段沒有可繼續的已儲存對話，已保持執行。",
+        "restartNowOne": "立即重新啟動",
+        "restartNowOther": "重新啟動 {{count}} 個"
       },
       "oauthUsage": {
         "title": "Claude 用量輪詢",
@@ -25435,7 +25736,12 @@
       "includeSummary": "包含：{{patterns}}",
       "excludeSummary": "排除：{{patterns}}"
     },
-    "noResults": "沒有結果。請嘗試其他搜尋內容或調整篩選條件。"
+    "noResults": "沒有結果。請嘗試其他搜尋內容或調整篩選條件。",
+    "unavailable": "此處無法使用",
+    "includePatternTooLong": "包含模式過長",
+    "excludePatternTooLong": "排除模式過長",
+    "textTooLong": "搜尋文字過長",
+    "textTimedOut": "搜尋逾時"
   },
   "workspaceDeletion": {
     "preferenceSaveFailed": "無法儲存刪除偏好設定",
@@ -25489,7 +25795,14 @@
         "one": "{{what}}將會遺失",
         "all": "{{changes}}、{{files}}及 Git 忽略的檔案將會遺失",
         "withIgnored": "{{what}}及 Git 忽略的檔案將會遺失",
-        "ignoredOnly": "Git 忽略的檔案將會遺失"
+        "ignoredOnly": "Git 忽略的檔案將會遺失",
+        "allLocalOnly": "{{changes}}、{{files}}和僅本機檔案將會遺失",
+        "withLocalOnly": "{{what}}和僅本機檔案將會遺失",
+        "localOnlyOnly": "僅本機檔案將被刪除",
+        "uncommittedShort": "{{count}} 未提交",
+        "uncountedShort": "未提交",
+        "uncommittedPlusShort_one": "{{count}}+ 未提交",
+        "uncommittedPlusShort_other": "{{count}}+ 未提交"
       },
       "unsavedSuffix": "（未儲存）",
       "onHost": "位於 {{host}}",
@@ -25502,13 +25815,36 @@
       "withChildrenTitle_other": "要刪除 {{name}} 和 {{count}} 個子工作區嗎？",
       "allVerb": "全部刪除",
       "singleTitle": "要刪除 {{name}} 嗎？",
-      "forceExplanation": "存在變更，Git 無法刪除此工作樹。強制刪除仍會移除這些變更。",
+      "forceExplanation": "存在未提交的變更，Git 無法刪除。",
       "errorDetails": "詳細資訊",
       "changesIncomplete": "部分變更未能完整檢查。",
       "parentWorkspace": "父工作區",
       "workspacesToReview": "要檢查的工作區",
       "workspaceDetails": "所選工作區的詳細資訊",
-      "workspaceKept": "將會保留"
+      "workspaceKept": "將會保留",
+      "showDetails": "顯示詳情",
+      "workspaceCount_one": "{{count}} 個工作區",
+      "workspaceCount_other": "{{count}} 個工作區",
+      "keptShort": "保留",
+      "childrenPreservedShort": "將成為頂層工作區。",
+      "keepChildren": "保留子工作區",
+      "forceReason": {
+        "runningAgentSession": "仍有代理工作階段正在執行，無法刪除。",
+        "unstoppedPty": "仍有終端機程序正在執行，無法刪除。",
+        "submodules": "包含子模組。強制刪除將永久移除其中未推送的提交、本機分支和貯藏。",
+        "orphanDirectory": "工作區資料夾仍留在磁碟上，但未在 Git 中註冊。",
+        "missingRegistration": "工作樹已不再註冊於 Git。"
+      },
+      "uncountedDirtyDetail": "有未提交的變更（檔案清單不可用）",
+      "grandchildPreservedShort": "將保留在其父工作區下。",
+      "notCheckedShort": "未檢查",
+      "notCheckedCount_one": "{{count}} 未檢查",
+      "notCheckedCount_other": "{{count}} 未檢查",
+      "lockedWithReason": "已被 Git 鎖定（{{reason}}）。請執行 git worktree unlock <worktree-path> 後重試。",
+      "lockedNoReason": "已被 Git 鎖定。請執行 git worktree unlock <worktree-path> 後重試。",
+      "reason": {
+        "submodulesNoForce": "此工作區包含子模組。"
+      }
     }
   },
   "projectBoard": {
@@ -25835,7 +26171,8 @@
       "teamUpdatePolicy": "你的團隊管理 Kairo 更新。",
       "automaticInstallCheckpointFailed": "Kairo 無法在重新啟動前儲存目前的視窗。請再次嘗試安裝更新。",
       "automaticInstallTerminalBusy": "重新啟動會結束部分終端機工作階段。Kairo 會在之後檢查更新時重試。",
-      "macStagingTimeout": "macOS 仍在準備更新。如果此狀態持續，請結束並重新開啟 Kairo。"
+      "macStagingTimeout": "macOS 仍在準備更新。如果此狀態持續，請結束並重新開啟 Kairo。",
+      "daemonProtocolDowngrade": "此版本使用的終端機服務可能比目前的 Kairo 更舊，在此安裝可能會中斷已開啟的終端機和聊天。若仍要使用，請關閉終端機和聊天，結束 Kairo，然後從其版本發行頁面手動安裝。"
     },
     "automatic": {
       "downloading": "正在下載 Kairo {{version}}…",
@@ -26020,7 +26357,11 @@
       "title": "顯示語言",
       "settingsError": "無法載入設定。",
       "loadingSettings": "正在載入設定…",
-      "loading": "正在載入語言…"
+      "loading": "正在載入語言…",
+      "back": "語言",
+      "requestPrompt": "希望 Kairo 支援哪種語言？",
+      "requestError": "無法記錄需求。請重試。",
+      "requestAction": "申請語言支援"
     }
   },
   "resourceManager": {
@@ -26057,7 +26398,8 @@
       "endHint": "結束此終端機及其子行程。",
       "claimed": "代理程式已接管此終端機。請重新整理後再試。",
       "attached": "已有用戶端連線至此終端機。請重新整理後再試。",
-      "unverifiableEnd": "無法驗證：主機無法確認結果。終端機可能仍在執行。"
+      "unverifiableEnd": "無法驗證：主機無法確認結果。終端機可能仍在執行。",
+      "noLocalOrcaPtys": "沒有本機 Kairo PTY"
     },
     "resources": "資源",
     "ptys": "PTY",
@@ -26071,12 +26413,21 @@
       "orca": "Kairo",
       "agents": "代理程式",
       "otherTerminals": "其他終端機",
-      "privateBytes": "Kairo、代理程式與終端機的認可記憶體"
+      "privateBytes": "Kairo、瀏覽器、代理程式與終端機的認可記憶體",
+      "browser": "瀏覽器",
+      "teammates": "隊友"
     },
     "chatRow": {
       "tooltip": "{{agent}} 聊天，包括在其下執行的行程"
     },
-    "sharedAgentProcesses": "共用代理程式行程"
+    "sharedAgentProcesses": "共用代理程式行程",
+    "browserProcesses": "瀏覽器分頁",
+    "memoryUnavailable": "無法取得記憶體資訊",
+    "terminalsNotMeasured_other": "{{count}} 個終端機未測量",
+    "unmeasuredTerminals": "未測量的終端機",
+    "sharedWithTeammates": "與隊友共享",
+    "teammateTerminal": "終端機",
+    "killTeammateTerminal": "強制結束 {{name}} 的終端機。窗格中所有未儲存的工作都會遺失。這無法復原。"
   },
   "browserExtensions": {
     "permission": {
@@ -28181,7 +28532,10 @@
       "waitingCount": "等待中的事件：{{count}}",
       "settings": "機器人設定…",
       "waitingFor": "正在等待 {{label}}",
-      "waitingForUntil": "正在等待 {{label}} · 直到 {{time}}"
+      "waitingForUntil": "正在等待 {{label}} · 直到 {{time}}",
+      "connecting": "正在連線…",
+      "share": "共享…",
+      "permissionNeeded": "需要權限"
     },
     "items": {
       "view": {
@@ -28238,7 +28592,8 @@
         "waitExpired": "等待 {{name}} 未喚醒即已過期",
         "waitCancelled": "等待 {{name}} 已取消",
         "openChat": "打開聊天",
-        "onPr": "PR #{{number}}"
+        "onPr": "PR #{{number}}",
+        "reopenedTo": "重新開啟了這個項目，移到"
       },
       "cancel": {
         "confirmMany": "取消 {{count}} 個",
@@ -28310,7 +28665,8 @@
         "filtered": "沒有符合的項目。",
         "needsYou": "暫無需要你的項目。",
         "title": "還沒有項目",
-        "short": "還沒有項目。{{bot}} 接手的項目會顯示在這裡。"
+        "short": "還沒有項目。{{bot}} 接手的項目會顯示在這裡。",
+        "person": "沒有來自 {{name}} 的事項。"
       },
       "field": {
         "chat": "聊天",
@@ -28323,7 +28679,8 @@
         "clearAll": "清除篩選",
         "label": "篩選項目",
         "needsYou": "只看需要你",
-        "remove": "移除篩選 {{name}}"
+        "remove": "移除篩選 {{name}}",
+        "owner": "擁有者"
       },
       "group": {
         "closed": "已關閉",
@@ -28508,7 +28865,18 @@
       "older": "顯示 {{count}} 個較早的",
       "moreMatches_other": "還有 {{count}} 個符合項目。請輸入更多名稱內容來縮小搜尋範圍。",
       "searchFailed": "無法搜尋此機器人的聊天。",
-      "hideOlder": "隱藏較早的"
+      "hideOlder": "隱藏較早的",
+      "personHome": "{{name}} 的 Home",
+      "noMessages": "尚無訊息",
+      "searchPerson": "搜尋 {{name}} 的聊天",
+      "searchOwn": "搜尋你的聊天",
+      "noneFromPerson": "沒有 {{name}} 的聊天。",
+      "noneFromYou": "沒有你的聊天。",
+      "filter": {
+        "label": "依人員篩選",
+        "you": "你",
+        "everyone": "所有人"
+      }
     },
     "needs": {
       "access": "{{person}} 申請了存取權限",
@@ -28527,7 +28895,9 @@
       "permissionTool": "權限 · {{tool}}",
       "whereItRuns": "{{need}} · 請在其執行的位置開啟",
       "pairedAsk": "{{from}} 想傳訊息給 {{name}}",
-      "pairedAskDetail": "權限 · 傳訊息給 {{name}}"
+      "pairedAskDetail": "權限 · 傳訊息給 {{name}}",
+      "pairedAskThisServer": "此伺服器",
+      "pairedServerAccess": "允許 {{server}} 上的代理程式傳訊息給這裡的機器人？"
     },
     "panel": {
       "idle": "閒置",
@@ -28636,7 +29006,8 @@
         "update": "在 Slack 中更新",
         "installedBy": "由 {{installer}} 安裝",
         "removeFromTitle": "要將 {{name}} 從 {{place}} 中移除嗎？",
-        "updatePermissions": "更新 Slack 權限…"
+        "updatePermissions": "更新 Slack 權限…",
+        "signIn": "登入"
       },
       "token": {
         "open": "取得設定權杖",
@@ -29658,13 +30029,16 @@
         "byline": "{{who}} · {{date}} · 未經審查",
         "someone": "某人",
         "notIncluded": "未包含",
-        "memoryIndex": "它的記憶索引，包含分享的筆記"
+        "memoryIndex": "它的記憶索引，包含分享的筆記",
+        "files_one": "{{count}} 個檔案",
+        "files_other": "{{count}} 個檔案"
       },
       "notIncluded": "未包含",
       "copy": {
         "sharedBy": "由 {{who}} 分享",
         "viewOriginal": "檢視原始版本",
-        "originalGone": "已不可用"
+        "originalGone": "已不可用",
+        "copiedFrom": "複製自 {{who}}"
       },
       "error": {
         "blocked": "要分享的內容中發現了機密資訊。請移除後重試。",
@@ -29677,7 +30051,16 @@
         "avatarRefused": "Orca Cloud 拒絕了此機器人的頭像。請換一張圖片後重試。",
         "tooLarge": "此機器人太大，無法分享。請去掉部分記憶或技能後重試。"
       },
-      "duplicateSkill": "名稱相同，位於 {{folder}} · 未分享"
+      "duplicateSkill": "名稱相同，位於 {{folder}} · 未分享",
+      "invite": {
+        "invitedYou": "{{owner}} 邀請了你",
+        "view": "查看邀請",
+        "sharedWithYou": "{{owner}} 與你分享了它",
+        "uses": "使用",
+        "ownWorkspace": "你會在 {{owner}} 的電腦上擁有自己的聊天、終端機和瀏覽器分頁，並使用 {{owner}} 的帳號。",
+        "everyoneSeesChats": "所有有權存取的人都能看到 {{name}} 的全部聊天。",
+        "pausesThere": "那台電腦關機時它會暫停。"
+      }
     },
     "host": {
       "errors": {
@@ -29716,7 +30099,8 @@
         "linksBelong": "{{name}} 的連接器屬於 {{email}}。",
         "signedOutFirst": "{{host}} 已登出 Orca，因此 {{name}} 目前還無法使用 Slack、Linear 或 GitHub。",
         "linksBelongElsewhere": "{{name}} 的連接器屬於另一個 Orca 帳戶。"
-      }
+      },
+      "createBotToConnect": "請在 {{host}} 上建立機器人以連接此項目。"
     },
     "cloudSignIn": {
       "automationScheduledOnly": "僅依排程執行：登出 Orca 期間，其事件已暫停",
@@ -30129,6 +30513,21 @@
         "expired": "登入已逾期。請再試一次。",
         "couldNotSignIn": "無法登入。請再試一次。"
       }
+    },
+    "teamShare": {
+      "shareWithTeammates": "與隊友分享…"
+    },
+    "sharingPage": {
+      "teammates": "隊友",
+      "add": "新增",
+      "copyLink": "副本連結",
+      "createCopyLink": "建立副本連結",
+      "anyoneCanCopy": "任何擁有連結的人都可以建立副本",
+      "linkActions": "連結操作",
+      "changeIncluded": "變更包含的內容…",
+      "stopSharing": "停止分享…",
+      "allYourLinks": "你的所有連結",
+      "alreadyUpToDate": "連結已是最新"
     }
   },
   "plugins": {
@@ -30449,7 +30848,13 @@
     "suggestionTitle": "<lang>{{language}}</lang> 版的 Kairo",
     "systemResolved": "{{system}}（{{language}}）",
     "suggestionInstall": "安裝",
-    "suggestionUse": "使用"
+    "suggestionUse": "使用",
+    "requestRecorded": "已收到你的語言支援申請。",
+    "request": "申請語言支援",
+    "requestPlaceholder": "例如 Polski、Tiếng Việt",
+    "requestDescription": "告訴我們要新增哪種語言。任何人也都可以發布社群翻譯。",
+    "browseOnline": "瀏覽",
+    "browseOnlineLabel": "在 kairo.dev 瀏覽社群翻譯（在瀏覽器中開啟）"
   },
   "agentCliUpdate": {
     "updating": "正在更新…",
@@ -30509,7 +30914,8 @@
     "queued": "已排隊",
     "unreadAfterUpdate": "更新後，Kairo 無法讀取 {{location}} 的版本。",
     "readsVersion": "Kairo 從 {{location}} 讀取到 {{agent}} {{version}}。",
-    "readsBehindLatest": "Kairo 從 {{location}} 讀取到 {{agent}} {{version}}；最新版本為 {{latest}}。"
+    "readsBehindLatest": "Kairo 從 {{location}} 讀取到 {{agent}} {{version}}；最新版本為 {{latest}}。",
+    "dshProduct": "DeepSeek Harness"
   },
   "backgroundWorkerPaused": {
     "title": "部分背景工作在反覆當機後已暫停",
@@ -30530,7 +30936,9 @@
     "customize": "自訂",
     "pageRegion": "頁面",
     "activity": "活動",
-    "activityNew": "新活動"
+    "activityNew": "新活動",
+    "account": "帳戶",
+    "signIn": "登入"
   },
   "chats": {
     "delete": {
@@ -30538,7 +30946,7 @@
       "failed": "無法刪除聊天",
       "undone": "此操作無法復原。",
       "title": "要刪除此聊天嗎？",
-      "descriptionHost": "它會從 {{host}} 永久刪除。此操作無法復原。",
+      "descriptionHost": "將從 {{host}} 移除此聊天。此操作無法復原。",
       "action": "刪除",
       "groupRoom": "無法刪除群組聊天室的聊天",
       "workerOwed": "仍有編排工作在等待此聊天",

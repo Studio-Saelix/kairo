@@ -102,7 +102,7 @@
       "new": "Новый",
       "keep": "Оставить новый",
       "useClassic": "Классический",
-      "laterToast": "Попробовать новые карточки можно в любой момент: Параметры рабочих пространств › Стиль карточек",
+      "laterToast": "Попробовать карточки Minimal можно в любой момент: Параметры рабочих пространств › Стиль карточек",
       "saveFailedToast": "Не удалось сохранить стиль карточек. Попробуйте ещё раз.",
       "keptTitle": "Новые карточки включены",
       "keptBody": "Изменить можно здесь, в разделе «Стиль карточек»."
@@ -526,7 +526,9 @@
       "clientHostedTooltip": "Открытие через {{value0}}",
       "streamedTooltip": "Открытие на {{value0}}",
       "clientHostedDetail": "Страница отображается на этом устройстве. Сетевой трафик и DNS проходят через удалённый сервер.",
-      "streamedDetail": "Страница работает на удалённом сервере; на это устройство передаётся её изображение."
+      "streamedDetail": "Страница работает на удалённом сервере; на это устройство передаётся её изображение.",
+      "teammateTooltip": "Localhost через {{value0}}",
+      "teammateDetail": "Страница отображается на этом устройстве. Страницы localhost идут через общий компьютер; остальные сайты загружаются через вашу сеть."
     },
     "remote": {
       "findUnavailable": "Поиск по странице недоступен при передаче её изображения с удалённого сервера.",
@@ -918,7 +920,8 @@
         "administratorRestartSummary": "Локальные терминалы и агенты закроются. Windows запросит подтверждение.",
         "orcaCouldNotRestart": "Не удалось перезапустить Kairo.",
         "manualAdministratorSteps": "Шаги вручную",
-        "restartOrca": "Перезапустить"
+        "restartOrca": "Перезапустить",
+        "administratorDocumentation": "Открыть инструкцию"
       },
       "limit": {
         "label": "Максимум запущенных терминалов",
@@ -985,7 +988,7 @@
         "gitBlameKeywordAuthor": "автор",
         "gitBlameKeywordCommit": "коммит",
         "gitBlameToggleDescription": "Показывать автора и давность строки под курсором. Нажмите, чтобы открыть коммит.",
-        "antigravityToggleDescription": "Отключено по умолчанию. Официально не поддерживается Antigravity; включайте на свое усмотрение."
+        "antigravityToggleDescription": "Показывать использование подписки Antigravity для активного рабочего пространства."
       },
       "menuBarIcon": {
         "description": "Держать значок Kairo и индикатор активности в строке меню macOS.",
@@ -1027,7 +1030,13 @@
         "softer": "Мягче",
         "sharper": "Чётче",
         "terminalControlledHint": "Задаётся интерфейсом терминала.",
-        "terminalControlledTooltip": "Используются настройки интерфейса терминала. Выключите «Как в интерфейсе терминала», чтобы изменить это значение."
+        "terminalControlledTooltip": "Используются настройки интерфейса терминала. Выключите «Как в интерфейсе терминала», чтобы изменить это значение.",
+        "fontPreviewLineSpacing": "Длинные ответы переносятся с выбранной высотой строки.",
+        "lineHeight": "Высота строки",
+        "lineHeightDescription": "Межстрочный интервал для абзацев и списков в сообщениях.",
+        "lineHeightKeywordLineHeight": "высота строки",
+        "lineHeightKeywordLineSpacing": "межстрочный интервал",
+        "lineHeightKeywordLeading": "интерлиньяж"
       },
       "editorTheme": {
         "light": "Светлая тема редактора",
@@ -1638,7 +1647,11 @@
         "secret": "{{author}} · Нельзя отменить: в строке был секрет",
         "undoAction": "Отменить",
         "nothingToUndo": "Отменять нечего: эти строки с тех пор изменились.",
-        "empty": "Изменений пока нет."
+        "empty": "Изменений пока нет.",
+        "tidied_one": "Упорядочена {{count}} строка",
+        "tidied_few": "Упорядочены {{count}} строки",
+        "tidied_many": "Упорядочено {{count}} строк",
+        "tidied_other": "Упорядочено {{count}} строки"
       },
       "muteNotifications": "Отключить уведомления",
       "muteNotificationsDescription": "Не отправлять системные уведомления. Индикаторы непрочитанного по-прежнему отображаются.",
@@ -1773,7 +1786,11 @@
         "focusDescription": "Необязательно. Оставьте пустым, чтобы искать всё, что ждёт вас.",
         "lastLooked": "Последний осмотр",
         "whileRunning": "Kairo должна быть запущена на этом компьютере.",
-        "looking": "Осматривается…"
+        "looking": "Осматривается…",
+        "suggestions_one": "{{count}} предложение",
+        "suggestions_few": "{{count}} предложения",
+        "suggestions_many": "{{count}} предложений",
+        "suggestions_other": "{{count}} предложения"
       },
       "tools": {
         "add": "Добавить инструмент",
@@ -2050,7 +2067,15 @@
       "inlineBlameKeywordBlame": "blame",
       "inlineBlameKeywordGit": "git",
       "inlineBlameKeywordAuthor": "автор",
-      "inlineBlameKeywordAnnotation": "аннотация"
+      "inlineBlameKeywordAnnotation": "аннотация",
+      "diffFileEncoding": "Кодировка файлов",
+      "diffFileEncodingDescription": "Выберите, как показывать изменения Git в файлах, сохранённых в устаревшей кодировке, например GBK.",
+      "diffGuessFileEncoding": "Определять кодировку файлов",
+      "diffGuessFileEncodingDescription": "При открытии сравнения Git Kairo пытается определить кодировку файлов, сохранённых не в UTF-8.",
+      "diffEncodingKeywordDiff": "сравнение",
+      "diffEncodingKeywordEncoding": "кодировка",
+      "diffEncodingKeywordCharset": "набор символов",
+      "searchFileEncodings": "Поиск кодировок"
     },
     "openInApp": {
       "preset": {
@@ -2400,13 +2425,23 @@
         "add": "Добавить сервер для этого репозитория",
         "files": "Из файлов этого репозитория",
         "open": "Открыть {{file}}"
-      }
+      },
+      "retry": "Повторить"
     },
     "cloudConsole": {
-      "teamAdmin": {}
+      "teamAdmin": {
+        "title": "Команда и администрирование",
+        "description": "Управляйте своей командой в браузере."
+      },
+      "manageInBrowser": "Управлять в браузере",
+      "openFailed": "Не удалось открыть браузер. Повторите попытку.",
+      "signInFailed": "Не удалось войти в консоль",
+      "signInFailedDetail": "Браузер всё равно открыл её. Войдите там, чтобы продолжить."
     },
     "about": {
-      "star": {},
+      "star": {
+        "starred": "Звезда поставлена"
+      },
       "servers": {
         "readyCount": "Готово: {{value0}}",
         "updateAll": "Обновить все",
@@ -2471,6 +2506,14 @@
         "switch": "Переключить",
         "unvetted": "Непроверенные сборки могут не работать; переход на более раннюю сборку разрешён."
       }
+    },
+    "pairedServerAccess": {
+      "thisServer": "этом сервере",
+      "sectionTitle": "Сообщения с других компьютеров",
+      "tooltip": "Агенты на разрешённых компьютерах могут отправлять сообщения и запросы ботам здесь.",
+      "switchLabel": "Разрешить агентам на {{server}} писать ботам здесь",
+      "updateServer": "Обновите Orca на {{server}}",
+      "sharedAgent": "{{agent}} (общий доступ)"
     }
   },
   "menu": {
@@ -3598,12 +3641,29 @@
           "wslClaudeConfigUnavailable": "Конфигурация Claude в WSL недоступна для {{distro}}",
           "wslCodexHomeUnavailable": "Домашний каталог Codex в WSL недоступен для {{distro}}",
           "wslKimiHomeUnavailable": "Домашний каталог Kimi в WSL недоступен для {{distro}}",
-          "grokBuild2UsageUnsupported": "Данные об использовании Grok пока недоступны при входе через Grok Build 2.0"
+          "grokBuild2UsageUnsupported": "Данные об использовании Grok пока недоступны при входе через Grok Build 2.0",
+          "kimiSessionExpiredLocal": "Сессия Kimi истекла — выполните kimi на компьютере, где работает Kairo, затем повторите запрос данных об использовании.",
+          "kimiSessionExpiredWsl": "Сессия Kimi истекла — выполните kimi в WSL ({{distro}}), затем повторите запрос данных об использовании.",
+          "kimiSessionExpiredWslDefault": "Сессия Kimi истекла — выполните kimi в дистрибутиве WSL по умолчанию, затем повторите запрос данных об использовании."
         }
       },
       "feedback": {
         "image": {
-          "attachments": {}
+          "attachments": {
+            "fallbackName": "Вложенное изображение",
+            "unsupportedType": "Тип изображения {{fileName}} не поддерживается.",
+            "empty": "Файл {{fileName}} пуст.",
+            "tooLarge": "Файл {{fileName}} больше {{maxSize}}.",
+            "tooMany": "Можно прикрепить до {{maxCount}} изображений.",
+            "totalTooLarge": "С файлом {{fileName}} общий размер вложений превысит {{maxSize}}.",
+            "dimensionsTooLarge": "Размеры изображения {{fileName}} слишком велики для безопасного предпросмотра.",
+            "invalidImage": "Файл {{fileName}} не является корректным изображением поддерживаемого формата.",
+            "additionalErrors_one": "Не удалось прикрепить ещё {{count}} изображение.",
+            "additionalErrors_few": "Не удалось прикрепить ещё {{count}} изображения.",
+            "additionalErrors_many": "Не удалось прикрепить ещё {{count}} изображений.",
+            "additionalErrors_other": "Не удалось прикрепить ещё {{count}} изображения.",
+            "compressed": "Файл {{fileName}} сжат с {{originalSize}} до {{size}}, чтобы уложиться в ограничение вложений."
+          }
         }
       }
     },
@@ -3804,7 +3864,8 @@
         "fc5cc29955": "Отказаться от сбора данных",
         "958d2cc31b": "Анонимная статистика используемых функций помогает нам выбирать, что разрабатывать дальше. Мы не собираем содержимое файлов, запросы, вывод терминала и сведения, позволяющие узнать вас. Выбор можно изменить в любой момент: Настройки -> Конфиденциальность и телеметрия.",
         "9784b4d7bc": "Помогите выбрать, что разрабатывать дальше",
-        "fcbee32f08": "Уведомление о телеметрии"
+        "fcbee32f08": "Уведомление о телеметрии",
+        "d1deebb050": "Политика конфиденциальности"
       },
       "GitHubItemDialog": {
         "refreshTask": "Обновить задачу",
@@ -4124,7 +4185,11 @@
         "moveDownWorkspace": "Выбрать следующее рабочее пространство",
         "installGit": "Установить Git",
         "installGitHubCli": "Установить GitHub CLI",
-        "learnMore": "Подробнее"
+        "learnMore": "Подробнее",
+        "c1cf168479": "Скрыть",
+        "0d0ace8861": "Поставить звезду на GitHub",
+        "ec43b38ba7": "Звезда на GitHub поставлена",
+        "157bb5ecbb": "Открыть GitHub"
       },
       "LinearIssueMarkdownDescriptionEditor": {
         "d9c47069ef": "Markdown",
@@ -4306,7 +4371,8 @@
         "runCommandsNow": "Выполнить команды сейчас",
         "skipForNow": "Пока пропустить",
         "skipCommands": "Пропустить команды",
-        "connectProject": "Подключить {{name}}"
+        "connectProject": "Подключить {{name}}",
+        "manageHosts": "Управлять серверами"
       },
       "NewWorkspaceComposerModal": {
         "createWorktree": "Создать рабочее дерево",
@@ -7108,11 +7174,37 @@
           "tooOldTitle": "{{value0}} пока не может сообщать об использовании",
           "tooOldBody": "На нём работает старая версия Kairo. Обновите Kairo на {{value0}}, чтобы видеть здесь использование токенов."
         },
-        "ShareUsageButton": {},
-        "ShareUsageCard": {},
+        "ShareUsageButton": {
+          "7d6b25323d": "Поделиться в X",
+          "b295c1c75d": "Копировать изображение",
+          "bd82c76a70": "Скопировано",
+          "bce08eccb9": "Поделиться статистикой",
+          "cecefa7c32": "Поделиться"
+        },
+        "ShareUsageCard": {
+          "4a4c6c79a3": "сессий ·",
+          "66c83284cf": "Токены по дням",
+          "b760c0b622": "Основная модель",
+          "2d9eb39264": "Всего токенов",
+          "beb6f24f37": "Оценка стоимости",
+          "da62578d9d": "Использование",
+          "0eb31e79ee": "Kairo IDE",
+          "960324e9b8": "событий",
+          "6adac63cfe": "ответов"
+        },
         "share": {
           "card": {
-            "utils": {}
+            "utils": {
+              "19f4b4dc75": "github.com/stablyai/kairo",
+              "d864fc5f98": "вывод",
+              "5d66fdd7c2": "ввод",
+              "7080aeaebb": "Рассуждения",
+              "4ee864629a": "Кешированный ввод",
+              "33d38e2177": "Вывод",
+              "c2d7b23d57": "Ввод",
+              "9d166247ee": "Запись в кеш",
+              "cc28cb965e": "Чтение из кеша"
+            }
           }
         }
       },
@@ -7878,20 +7970,20 @@
           "removeBatchGit_other": "Удаляет {{count}} рабочего дерева и его ветки (неслитые ветки сохраняются).",
           "removeBatchGit_few": "Удаляет {{count}} рабочего дерева и его ветки (неслитые ветки сохраняются).",
           "removeBatchGit_many": "Удаляет {{count}} рабочего дерева и его ветки (неслитые ветки сохраняются).",
-          "removeWithChildrenFolder_one": "Удалить <target/> и <descendants>{{count}} дочернее рабочее пространство</descendants> из Kairo. Папки проектов на диске не будут удалены.",
-          "removeWithChildrenFolder_other": "Удалить <target/> и <descendants>{{count}} дочернего рабочего пространства</descendants> из Kairo. Папки проектов на диске не будут удалены.",
-          "removeWithChildrenFolder_few": "Удалить <target/> и <descendants>{{count}} дочернего рабочего пространства</descendants> из Kairo. Папки проектов на диске не будут удалены.",
-          "removeWithChildrenFolder_many": "Удалить <target/> и <descendants>{{count}} дочернего рабочего пространства</descendants> из Kairo. Папки проектов на диске не будут удалены.",
-          "removeWithChildrenMixed_one": "Удалить <target/> и <descendants>{{count}} дочернее рабочее пространство</descendants> из Kairo. Рабочие деревья Git также будут удалены из git и с диска; для рабочих пространств на основе папок будет удалена только запись в Kairo.",
-          "removeWithChildrenMixed_other": "Удалить <target/> и <descendants>{{count}} дочернего рабочего пространства</descendants> из Kairo. Рабочие деревья Git также будут удалены из git и с диска; для рабочих пространств на основе папок будет удалена только запись в Kairo.",
-          "removeWithChildrenMixed_few": "Удалить <target/> и <descendants>{{count}} дочернего рабочего пространства</descendants> из Kairo. Рабочие деревья Git также будут удалены из git и с диска; для рабочих пространств на основе папок будет удалена только запись в Kairo.",
-          "removeWithChildrenMixed_many": "Удалить <target/> и <descendants>{{count}} дочернего рабочего пространства</descendants> из Kairo. Рабочие деревья Git также будут удалены из git и с диска; для рабочих пространств на основе папок будет удалена только запись в Kairo.",
-          "removeWithChildrenGit_one": "Удалить <target/> и <descendants>{{count}} дочернее рабочее пространство</descendants> из git и удалить их папки рабочих пространств.",
-          "removeWithChildrenGit_other": "Удалить <target/> и <descendants>{{count}} дочернего рабочего пространства</descendants> из git и удалить их папки рабочих пространств.",
-          "removeWithChildrenGit_few": "Удалить <target/> и <descendants>{{count}} дочернего рабочего пространства</descendants> из git и удалить их папки рабочих пространств.",
-          "removeWithChildrenGit_many": "Удалить <target/> и <descendants>{{count}} дочернего рабочего пространства</descendants> из git и удалить их папки рабочих пространств.",
+          "removeWithChildrenFolder_one": "Убирает это рабочее пространство и {{count}} дочернее из Kairo. Папки на диске сохраняются.",
+          "removeWithChildrenFolder_other": "Убирает это рабочее пространство и {{count}} дочерних из Kairo. Папки на диске сохраняются.",
+          "removeWithChildrenFolder_few": "Убирает это рабочее пространство и {{count}} дочерних из Kairo. Папки на диске сохраняются.",
+          "removeWithChildrenFolder_many": "Убирает это рабочее пространство и {{count}} дочерних из Kairo. Папки на диске сохраняются.",
+          "removeWithChildrenMixed_one": "Убирает это рабочее пространство и {{count}} дочернее из Kairo. Git worktree и слитые ветки удаляются с диска; рабочие пространства-папки остаются на диске.",
+          "removeWithChildrenMixed_other": "Убирает это рабочее пространство и {{count}} дочерних из Kairo. Git worktree и слитые ветки удаляются с диска; рабочие пространства-папки остаются на диске.",
+          "removeWithChildrenMixed_few": "Убирает это рабочее пространство и {{count}} дочерних из Kairo. Git worktree и слитые ветки удаляются с диска; рабочие пространства-папки остаются на диске.",
+          "removeWithChildrenMixed_many": "Убирает это рабочее пространство и {{count}} дочерних из Kairo. Git worktree и слитые ветки удаляются с диска; рабочие пространства-папки остаются на диске.",
+          "removeWithChildrenGit_one": "Удаляет это рабочее пространство и {{count}} дочернее с диска. Слитые ветки также удаляются.",
+          "removeWithChildrenGit_other": "Удаляет это рабочее пространство и {{count}} дочерних с диска. Слитые ветки также удаляются.",
+          "removeWithChildrenGit_few": "Удаляет это рабочее пространство и {{count}} дочерних с диска. Слитые ветки также удаляются.",
+          "removeWithChildrenGit_many": "Удаляет это рабочее пространство и {{count}} дочерних с диска. Слитые ветки также удаляются.",
           "removeSingleFolderFromOrca": "Удаляет его из Kairo. Папка на диске сохраняется.",
-          "deleteSingleWorktreeAndBranch": "Удаляет рабочее дерево и локальные изменения. Ветка удаляется, если она уже слита."
+          "deleteSingleWorktreeAndBranch": "Удаляет это рабочее пространство с диска. Слитые ветки также удаляются."
         },
         "DeleteWorktreeDirtyChangeHint": {
           "showLoadedPaths": "Показать загруженные пути",
@@ -8156,7 +8248,12 @@
           "4e8f5710d3": "Не удалось перезапустить Kairo.",
           "5161eef55d": "Перезапуск Kairo…",
           "f8a2c91d4e": "Вехи",
-          "b7e4d2a19c": "Начальная настройка"
+          "b7e4d2a19c": "Начальная настройка",
+          "eb9884e55b": "Discord",
+          "5f83d86d92": "История изменений",
+          "cdc87f897e": "Документация",
+          "4cf5b868d7": "Отправить отзыв",
+          "c4f8e1b72a": "X"
         },
         "SidebarToolbar": {
           "87d0064026": "Доска рабочих пространств перемещена на нижнюю панель",
@@ -9272,8 +9369,36 @@
           "emptyName": "Агент не вернул подходящее имя",
           "unknown": "В агенте именования произошла ошибка"
         },
-        "SidebarFeedbackDialog": {},
-        "SidebarFeedbackImageAttachments": {}
+        "SidebarFeedbackDialog": {
+          "8bf619e4cf": "Отмена",
+          "8de03e23c5": "Отправьте только введённый текст отзыва или подключите `gh`, чтобы добавить сведения о своей учётной записи GitHub.",
+          "d20439c560": "Проверка учётной записи GitHub…",
+          "5b120b9634": "Отправить анонимно",
+          "c9e5ea0791": "GitHub:",
+          "d46ddd66fc": "Что можно улучшить?",
+          "3460258a54": "Подписаться в X",
+          "26108d3699": "Присоединиться к Discord",
+          "d245c4ef6c": "Задачи GitHub",
+          "9b33530b3d": "Другие способы связи",
+          "a828fa4aee": "Расскажите, что работает хорошо, что сломалось или что стоит добавить в Kairo.",
+          "0eb643f07f": "Отправить отзыв",
+          "60b721e857": "Не удалось отправить отзыв. Повторите попытку.",
+          "7a46c228b8": "Спасибо за отзыв.",
+          "a2fd890d9e": "Введите отзыв перед отправкой.",
+          "f2e42e1307": "Отправить",
+          "69969ba364": "Отправка…",
+          "imageReadFailed": "Не удалось прочитать прикреплённые изображения. Прикрепите их снова.",
+          "attachWhileSending": "Дождитесь отправки текущего отзыва перед добавлением новых изображений.",
+          "imagesNotDelivered": "Отзыв отправлен, но доставку изображений подтвердить не удалось.",
+          "imagesRejected": "Отзыв отправлен. Снимки экрана оказались слишком большими для загрузки и не были приложены.",
+          "imagesNotIncluded": "Отзыв отправлен. Снимки экрана не удалось загрузить, они не были приложены."
+        },
+        "SidebarFeedbackImageAttachments": {
+          "screenshotsHint": "Прикрепить до {{count}} снимков экрана, всего до {{maxSize}}",
+          "attachImages": "Прикрепить",
+          "preparing": "Подготовка вложений…",
+          "removeImage": "Убрать {{fileName}}"
+        }
       },
       "shared": {
         "useDaemonActions": {
@@ -10471,7 +10596,8 @@
           "79a0f3c16c": "Телеметрия отключена переменной",
           "e3970bbbf5": "Телеметрия отключена из-за заданной переменной окружения CI. Уберите её и перезапустите приложение.",
           "fe904ac984": "Делиться анонимной статистикой использования",
-          "8bfdd23a88": "Помогите нам понять, что создавать дальше. Kairo отправляет анонимные счётчики использования функций и мест возникновения ошибок."
+          "8bfdd23a88": "Помогите нам понять, что создавать дальше. Kairo отправляет анонимные счётчики использования функций и мест возникновения ошибок.",
+          "77410e0566": "Политика конфиденциальности"
         },
         "QuickCommandsList": {
           "noSearchMatches": "По этому запросу команд не найдено."
@@ -11831,9 +11957,11 @@
             "e8d2710689": "Использование Muse",
             "aff6e6afdf": "Шрифт IDE",
             "ba1f9d39a6": "Использование Antigravity",
-            "antigravityUsageDescription": "Показывать использование Antigravity в строке состояния (отключено по умолчанию, опционально).",
+            "antigravityUsageDescription": "Показывать использование подписки Antigravity в строке состояния.",
             "antigravityKeyword": "antigravity",
-            "51b0ccd6a2": "google"
+            "51b0ccd6a2": "google",
+            "468448bba4": "акварель",
+            "f586abfa35": "синий"
           }
         },
         "auto": {
@@ -12336,7 +12464,14 @@
             "66395fb7ff": "Шрифт редактора",
             "aa1c06eb2c": "Вид сравнения по умолчанию",
             "8ad175042b": "Проверка орфографии в форматированном Markdown",
-            "da5c42780e": "Приложения «Открыть в»"
+            "da5c42780e": "Приложения «Открыть в»",
+            "bdfb6dc21b": "нравится",
+            "e6b01c8e30": "обратная связь",
+            "b65665703a": "поддержка",
+            "06ea5a69a6": "github",
+            "e4fb4516d0": "звезда",
+            "e0b8c8bc25": "Поддержите проект звездой на GitHub через gh CLI.",
+            "36a72f0d9e": "Поставить звезду Kairo на GitHub"
           }
         },
         "git": {
@@ -13878,7 +14013,10 @@
           "livePanes": "Активных панелей: {{value0}}",
           "restartWarning": "Обновление перезапускает эти серверы. {{value0}} и {{value1}} могут ненадолго отключиться.",
           "dca6780b3a": "Обновить удалённые серверы Kairo",
-          "refreshFailed": "Не удалось проверить подключённые серверы."
+          "refreshFailed": "Не удалось проверить подключённые серверы.",
+          "offlineHelp": "Kairo не удалось связаться с этим сервером.",
+          "showDetails": "Показать подробности",
+          "hideDetails": "Скрыть подробности"
         },
         "RemoteServerUpdateStatus": {
           "checking": "Проверка…",
@@ -14606,7 +14744,7 @@
           },
           "loadFailed": "Kairo не удалось загрузить SSH-серверы и незавершённые переносы. Откройте настройки заново для повторной попытки.",
           "outcome": {
-            "live": "Не выполнено: на этом сервере ещё работают терминалы. Закройте их и повторите попытку.",
+            "live": "Не выполнено: на этом сервере ещё активны терминалы или чаты, оставленные открытыми. Закройте их и повторите попытку.",
             "unverifiable": "Не выполнено: Kairo не удалось проверить, что работает на этом сервере. Повторите попытку, когда сервер станет доступен.",
             "migration": "Не выполнено: перенос на этот сервер не завершён. Сначала возобновите его.",
             "deferred": "Пока не выполнено: сервер ещё не готов. Повторите попытку позже.",
@@ -15564,8 +15702,43 @@
           "kitty_description": "Проверьте настройки, которые будут импортированы из вашего kitty.conf и включённых в него файлов.",
           "kitty_not_found": "kitty.conf на этом компьютере не найден. Выберите файл конфигурации, чтобы импортировать его из другого места."
         },
-        "GeneralSupportSection": {},
-        "orcaAccount": {}
+        "GeneralSupportSection": {
+          "6922c1fa2b": "Поставить звезду Kairo на GitHub",
+          "964acc6bb4": "Поставить звезду"
+        },
+        "orcaAccount": {
+          "connected": "Подключена",
+          "reconnectRequired": "Срок действия сессии истёк. Войдите снова, чтобы пользоваться облачными функциями.",
+          "unavailable": "Вход в Kairo недоступен в этой сборке.",
+          "signedOut": "Войдите, чтобы использовать облачные функции Kairo, включая артефакты и Kairo Relay.",
+          "checking": "Проверка учётной записи…",
+          "account": "Учётная запись Kairo",
+          "signOut": "Выйти",
+          "signInAgain": "Войти снова",
+          "signIn": "Войти в Kairo",
+          "title": "Учётная запись Kairo",
+          "description": "Мгновенно делитесь работой и подключайтесь к компьютеру через Kairo Mobile откуда угодно.",
+          "searchDescription": "Вход и выход из учётной записи для артефактов и Kairo Relay.",
+          "managed": "Некоторые настройки Kairo управляются вашей командой.",
+          "deviceReportNamedViewers": "Владельцы и администраторы {{teams}} могут просматривать отчёты с этого устройства.",
+          "deviceReportViewers": "Владельцы и администраторы команды могут просматривать отчёты с этого устройства.",
+          "reportingDetails": "Сведения об отчётах устройства",
+          "reportingDisclosure": "В разделе «Устройства» отображаются версия Kairo, канал обновлений, имя устройства, платформа, статус обновления, обязательные плагины, которые Kairo не удалось установить, и время последнего отчёта устройства.",
+          "benefitsTitle": "Включено в учётную запись",
+          "artifactsTitle": "Публикация артефактов",
+          "artifactsDescription": "Публикуйте файлы HTML и Markdown и управляйте всеми ссылками из Kairo.",
+          "relayTitle": "Kairo Relay",
+          "relayDescription": "Подключайте Kairo Mobile к этому компьютеру через мобильную сеть или любой Wi-Fi.",
+          "skillsTitle": "Публикация навыков",
+          "skillsDescription": "Делитесь одним навыком или набором по ссылке вне каталога и устанавливайте их на любых своих компьютерах.",
+          "keywordAccount": "учётная запись",
+          "keywordLogin": "вход",
+          "keywordLogout": "выход",
+          "keywordSignIn": "вход",
+          "keywordSignOut": "выйти",
+          "keywordRelay": "ретранслятор",
+          "keywordCloud": "облако"
+        }
       },
       "right": {
         "sidebar": {
@@ -17587,7 +17760,8 @@
             "browse": "Просмотреть проекты",
             "listLabel": "Проекты",
             "noProjects": "Проектов пока нет.",
-            "projectDetail": "Проект"
+            "projectDetail": "Проект",
+            "manageProjects": "Управлять проектами"
           },
           "RunTargetCombobox": {
             "listLabel": "Цели запуска",
@@ -19375,7 +19549,8 @@
           "dispatchedAgents_few": "{{agentType}} - отправлено {{count}} агента",
           "dispatchedAgents_many": "{{agentType}} - отправлено {{count}} агента",
           "startedAgo": "запущен {{time}}",
-          "doneAgo": "завершён {{time}}"
+          "doneAgo": "завершён {{time}}",
+          "noUpdateIn": "Нет обновлений уже {{duration}}"
         },
         "DashboardAgentRowMessage": {
           "0a01046763": "прервано",
@@ -20395,7 +20570,8 @@
           "runStatusSkippedMissed": "Пропущено",
           "runStatusSkippedUnavailable": "Недоступно",
           "runStatusSkippedNeedsInteractiveAuth": "Нужны учётные данные",
-          "runStatusDispatchFailed": "Ошибка"
+          "runStatusDispatchFailed": "Ошибка",
+          "nextRunDue": "Ожидает запуска"
         },
         "runContent": {
           "noOutput": "Нет вывода."
@@ -21040,7 +21216,8 @@
           "deleteBatchStopped_few": "Не удалось удалить «{{name}}». Ещё {{count}} артефакта не удалено.",
           "deleteBatchStopped_many": "Не удалось удалить «{{name}}». Ещё {{count}} артефакта не удалено.",
           "shareSignInCopy": "Используйте свою учётную запись Orca, чтобы загружать артефакты и управлять их публичными ссылками.",
-          "shareSignInHeading": "Войдите, чтобы делиться артефактами"
+          "shareSignInHeading": "Войдите, чтобы делиться артефактами",
+          "openAccountSettings": "Открыть настройки учётной записи"
         },
         "copySuccess": "Ссылка на артефакт скопирована",
         "copyFailed": "Не удалось скопировать ссылку на артефакт",
@@ -21529,20 +21706,58 @@
       "NewWorkspaceComposerFooter": {
         "create": "Создать"
       },
-      "StarNagCard": {},
+      "StarNagCard": {
+        "30c36231c1": "Kairo — проект с открытым исходным кодом. Если он помог вам сегодня, звезда на GitHub поможет другим разработчикам найти его.",
+        "b5e685e4d9": "Скрыть",
+        "5f6df21046": "Нравится Kairo?",
+        "2d67b6c849": "Поставить звезду на GitHub",
+        "af3c9bbb37": "Добавление звезды…",
+        "d32015fec7": "Открытие…",
+        "157bb5ecbb": "Открыть GitHub",
+        "8c967b4d15": "Позже"
+      },
       "star": {
         "nag": {
-          "StarNagToastHost": {}
+          "StarNagToastHost": {
+            "starredThanks": "Звезда добавлена — спасибо!",
+            "githubOpened": "GitHub открыт",
+            "opening": "Открытие…",
+            "starring": "Добавление звезды…",
+            "openGithub": "Открыть GitHub",
+            "starOnGithub": "Поставить звезду на GitHub",
+            "onboardingCompleted": "Начальная настройка завершена!",
+            "body": "Если вам нравится Kairo, звезда на GitHub поможет другим разработчикам узнать о ней.",
+            "dismiss": "Скрыть",
+            "later": "Позже"
+          }
         }
       },
       "orca": {
         "profiles": {
           "signout": {
-            "confirm": {}
+            "confirm": {
+              "title": "Выйти из учётной записи Kairo?",
+              "description": "Артефакты и Kairo Relay будут недоступны до повторного входа. Локальные проекты и рабочие деревья сохранятся.",
+              "cancel": "Отмена",
+              "action": "Выйти"
+            }
           }
         }
       },
-      "UnexpectedSignoutCard": {}
+      "UnexpectedSignoutCard": {
+        "9f2c1a4b7d": "Выполнен выход из учётной записи",
+        "3e8f5c2a91": "Скрыть",
+        "7b4d9e1f2a": "Войдите снова как {{value0}}, чтобы восстановить публикацию артефактов, Kairo Relay и обмен навыками.",
+        "5a1c8d3e6f": "Войдите снова, чтобы восстановить публикацию артефактов, Kairo Relay и обмен навыками.",
+        "1f6b2c9d4e": "Что снова станет доступно",
+        "8d2e4f7a1b": "Публикация артефактов",
+        "2c9a5b6e8d": "Публикуйте файлы HTML и Markdown и управляйте всеми ссылками из Kairo.",
+        "6e3f1a9c5b": "Kairo Relay",
+        "4b7d2e8f1a": "Подключайте Kairo Mobile к этому компьютеру по сотовой сети или любому Wi-Fi.",
+        "9a4c6b2d7e": "Обмен навыками",
+        "3d8e5f1b9c": "Делитесь навыками по ссылке без публикации в общем списке и устанавливайте их на любом своём компьютере.",
+        "c5b3e8a17d": "Войти в Kairo"
+      }
     },
     "i18n": {
       "hostedReview": {
@@ -21742,7 +21957,10 @@
           "slotLabel": "Изменяемый стиль",
           "sourceBuiltIn": "Встроенная",
           "sourceCommunity": "Палитра терминала",
-          "themes": "Тема"
+          "themes": "Тема",
+          "browsePlugins": "Обзор плагинов",
+          "browseThemePlugins": "Обзор плагинов тем",
+          "moreThemes": "Ещё темы"
         },
         "changeAnyTime": "Это можно изменить в любой момент в настройках."
       },
@@ -22123,7 +22341,7 @@
         "modelFallback": "Claude переключил модель: {{from}} → {{to}}.",
         "forkedFrom": "Ответвление от",
         "forkedFromUnknown": "Ответвление от другого чата",
-        "antigravityOutdated": "Версия Antigravity CLI старше 1.5.15. Фоновый субагент может быть остановлен, когда этот чат простаивает, а завершённая фоновая команда может не отображаться до вашего следующего сообщения. Выполните \"agy update\" и начните новый чат.",
+        "antigravityOutdated": "Версия Antigravity CLI ниже 1.5.15. Фоновый субагент может быть остановлен, когда этот чат простаивает, а завершённая фоновая команда может не отображаться до вашего следующего сообщения. Выполните \"agy update\" и начните новый чат.",
         "antigravityUpdated": "Antigravity CLI обновлён. Начните новый чат, чтобы использовать новую версию.",
         "orcaStopReboot": "{{machine}} перезагрузился во время этого ответа.",
         "orcaStopRebootUnnamed": "Удалённый сервер перезагрузился во время этого ответа."
@@ -22287,7 +22505,8 @@
         "loadingBotChats": "Загрузка чатов: {{name}}…",
         "noMatchingChats": "Подходящих чатов нет",
         "noOtherChats": "Других чатов нет",
-        "retryChats": "Повторить"
+        "retryChats": "Повторить",
+        "alternateInterruptHint": "{{shortcut}}, чтобы прервать и отправить"
       },
       "tool": {
         "exitCode": "код {{value0}}",
@@ -22927,7 +23146,11 @@
         "couldNotSend": "Не удалось отправить",
         "retry": "Повторить",
         "showLessRows": "Свернуть",
-        "moreRows": "+{{value0}} ещё"
+        "moreRows": "+{{value0}} ещё",
+        "interrupt": "Прервать и отправить",
+        "interruptHint": "Остановить текущий ход агента и отправить это сообщение сейчас",
+        "tooLongToSave": "Слишком длинно, чтобы сохранить. Сократите текст.",
+        "tooLongToSaveQuoted": "Слишком длинно, чтобы сохранить. Сократите текст или удалите цитату."
       },
       "thought": "Размышлял",
       "thoughtForDuration": "Размышлял {{duration}}",
@@ -23203,7 +23426,7 @@
         "copyIdentity": "Копировать {{value0}}",
         "detachedCommit": "Коммит {{head}} (не ветка)",
         "mainCheckout": "Основная рабочая копия",
-        "turnWorking": "Агент этого чата работает. Переключите ветку после завершения его хода.",
+        "turnWorking": "Дождитесь завершения этого хода.",
         "worktree": "Рабочее дерево"
       },
       "creationChatNotOpened": "Рабочее дерево готово, но чат не удалось открыть. Нажмите «Повторить», чтобы открыть его с вашим сообщением.",
@@ -23533,7 +23756,8 @@
         "signsInClaudeAccount": "Выполняет вход в эту учётную запись Claude",
         "runsCommand": "Выполняет {{command}} в терминале",
         "thenSlashCommand": "Войдите, затем введите {{slashCommand}}.",
-        "signsInAgy": "Выполняет вход в agy через Google в браузере"
+        "signsInAgy": "Выполняет вход в agy через Google в браузере",
+        "signsInCodexAccount": "Выполняет вход в эту учётную запись Codex"
       },
       "antigravityAuth": {
         "chipLabel": "Способ входа в Antigravity: {{method}}. Изменить",
@@ -23581,7 +23805,11 @@
         "once": "Разрешить один раз",
         "thisServer": "этот сервер",
         "title": "Запрос на отправку сообщения на этом компьютере: {{from}} → {{to}}",
-        "titlePills": "Запрос на отправку сообщения на этом компьютере: <from>{{from}}</from> → <to>{{to}}</to>"
+        "titlePills": "Запрос на отправку сообщения на этом компьютере: <from>{{from}}</from> → <to>{{to}}</to>",
+        "allow": "Разрешить",
+        "notNow": "Не сейчас",
+        "serverTitle": "Разрешить агентам на {{server}} писать ботам здесь?",
+        "serverTitlePills": "Разрешить агентам на <server>{{server}}</server> писать ботам здесь?"
       },
       "clientAsk": {
         "declined": "Отклонено",
@@ -23771,7 +23999,22 @@
         "statusHasUsage": "Использование {{agent}} снова доступно.",
         "statusCanContinueNow": "{{agent}} может продолжить работу сейчас.",
         "titleCanContinueNow": "{{agent}} может продолжить работу сейчас",
-        "turnOnAutoContinue": "Автопродолжение после сброса"
+        "turnOnAutoContinue": "Автопродолжение после сброса",
+        "titleLimitHit": "{{agent}} достиг лимита",
+        "titleIsBack": "{{agent}} снова доступен",
+        "backAt": "Снова доступен в {{time}}",
+        "backOn": "Снова доступен: {{time}}",
+        "autoAt": "Авто в {{time}}",
+        "autoOn": "Авто: {{time}}",
+        "handOffPreparing": "Подготовка к передаче…",
+        "dontAutoContinue": "Не продолжать автоматически",
+        "accountOutOfQuotaAuto": "Квота {{account}} исчерпана до {{time}} · Автопродолжение: {{autoTime}}",
+        "unnamedAccountOutOfQuotaAuto": "Квота этого аккаунта исчерпана до {{time}} · Автопродолжение: {{autoTime}}",
+        "statusUnknownAuto": "Время сброса лимита неизвестно. Автопродолжение этого чата в Kairo: {{time}}.",
+        "statusHasUsageAutoScheduled": "Для {{agent}} снова доступен лимит использования. Запланировано автоматическое продолжение. Чтобы отменить его, откройте меню «Другие действия».",
+        "statusCanContinueNowAutoScheduled": "{{agent}} может продолжить сейчас. Запланировано автоматическое продолжение. Чтобы отменить его, откройте меню «Другие действия».",
+        "statusAccountOutOfQuotaAuto": "Квота {{account}} исчерпана до {{time}}. Автопродолжение этого чата в Kairo: {{autoTime}}.",
+        "statusUnnamedAccountOutOfQuotaAuto": "Квота этого аккаунта исчерпана до {{time}}. Автопродолжение этого чата в Kairo: {{autoTime}}."
       },
       "usageLimitAutoContinue": {
         "cancelFailed": "Не удалось отменить автопродолжение. Повторите попытку.",
@@ -23857,7 +24100,21 @@
         "reviewChanges_few": "Проверить {{count}} изменения",
         "reviewChanges_many": "Проверить {{count}} изменения"
       },
-      "tookOver": "Взял на себя {{workspace}}"
+      "tookOver": "Взял на себя {{workspace}}",
+      "reply": {
+        "action": "Ответить",
+        "showOriginal": "Показать исходное сообщение",
+        "originalUnavailable": "Сообщение недоступно",
+        "cancel": "Отменить ответ",
+        "replyingToLabel": "Ответ для {{name}}",
+        "replyingToName": "Ответ для <name>{{name}}</name>",
+        "repliedTo": "Ответ для {{name}}",
+        "repliedToYou": "Ответ на ваше сообщение",
+        "agentFallback": "Агент",
+        "cancelled": "Ответ отменён",
+        "replyingToYouLabel": "Ответ на ваше сообщение",
+        "replyingToYouName": "Ответ на <name>ваше сообщение</name>"
+      }
     },
     "tab": {
       "bar": {
@@ -24231,7 +24488,9 @@
           "checkingDetails": "Проверка…",
           "unavailableDetails": "Подробности недоступны",
           "none": "Нет незакоммиченных изменений",
-          "noUnsaved": "Нет несохранённых файлов"
+          "noUnsaved": "Нет несохранённых файлов",
+          "noneLower": "нет незафиксированных изменений",
+          "checkingShort": "Проверка…"
         },
         "unsavedEdits": {
           "discarded_one": "Несохранённые изменения в {{count}} файле будут отброшены:",
@@ -24271,6 +24530,27 @@
           "morePaths_many": "и ещё {{count}} игнорируемых пути",
           "listLabel": "Игнорируемые локальные файлы, которые будут потеряны",
           "incompleteNotice": "Проверка остановилась раньше времени; другие игнорируемые файлы в этом рабочем дереве тоже могут быть удалены."
+        },
+        "localOnlyFiles": {
+          "countPlus": "{{count}}+ локальных файлов",
+          "count_one": "{{count}} локальный файл",
+          "count_other": "{{count}} локальных файлов",
+          "count_few": "{{count}} локальных файла",
+          "count_many": "{{count}} локальных файлов",
+          "unavailable": "Локальные файлы не проверены",
+          "unchecked": "Не удалось полностью проверить локальные файлы",
+          "checking": "Проверка локальных файлов…",
+          "sectionTitle": "Локальные файлы",
+          "shortPlus": "{{count}}+ локальных",
+          "short": "{{count}} локальных",
+          "none": "Нет локальных файлов",
+          "showPaths": "Показать локальные пути",
+          "morePaths_one": "и ещё {{count}} локальный путь",
+          "morePaths_other": "и ещё {{count}} локальных путей",
+          "morePaths_few": "и ещё {{count}} локальных пути",
+          "morePaths_many": "и ещё {{count}} локальных путей",
+          "incompleteNotice": "Проверка завершилась рано; другие локальные файлы в этом worktree также могут быть удалены.",
+          "listLabel": "Локальные файлы, которые будут удалены"
         }
       },
       "atRiskLocalFiles": {
@@ -24977,7 +25257,11 @@
         "retry": "Повторить"
       },
       "orcaAccount": {
-        "server": {}
+        "server": {
+          "sectionDescription": "Учётная запись Kairo, от имени которой работает {{host}}: её используют боты этого сервера для Slack, GitHub, Linear и вебхуков.",
+          "unread": "Не удаётся прочитать учётную запись Kairo на {{host}}. Обновите или заново подключите {{host}}.",
+          "signInThere": "Выполните `kairo auth login` на {{host}}, чтобы выполнить вход."
+        }
       }
     },
     "agentChildRow": {
@@ -25202,6 +25486,11 @@
           "body": "Нажмите {sidebar.projects.toggleCollapse}, эту кнопку или щёлкните заголовок любого проекта, удерживая {{modifier}}.",
           "bodyWithoutShortcut": "Нажмите эту кнопку или щёлкните заголовок любого проекта, удерживая {{modifier}}.",
           "action": "Понятно"
+        }
+      },
+      "clientHostedBrowser": {
+        "intro": {
+          "teammateBody": "Удалённые вкладки браузера теперь отображаются на этом устройстве. Страницы localhost идут через общий компьютер; остальные сайты загружаются через вашу сеть."
         }
       }
     },
@@ -25938,7 +26227,7 @@
       "dirty_other": "Зафиксируйте или отмените {{count}} изменённых файлов перед сменой ветки.",
       "dirty_few": "Зафиксируйте или отмените {{count}} изменённых файлов перед сменой ветки.",
       "dirty_many": "Зафиксируйте или отмените {{count}} изменённых файлов перед сменой ветки.",
-      "agentWorking": "В этом рабочем пространстве работает агент. Смените ветку, когда он закончит, или закройте его вкладку, если он остановился.",
+      "agentWorking": "Дождитесь, пока агент закончит работу.",
       "listFailed": "Kairo не удалось получить список локальных веток. Откройте выбор заново.",
       "discoveryFailed": "Kairo не нашла удалённых веток. Вы всё равно можете переключиться на локальную ветку или создать новую.",
       "switchFailed": "Kairo не удалось сменить ветку. Попробуйте ещё раз.",
@@ -26069,7 +26358,15 @@
       "searchable": "Доступно для поиска: сессий — {{sessions}}, сообщений — {{messages}}",
       "searchableSessions": "Доступно для поиска сессий: {{sessions}}",
       "catchingUp": "Доступно для поиска: сессий — {{indexed}} из {{total}}, сообщений — {{messages}}",
-      "catchingUpSessions": "Доступно для поиска сессий: {{indexed}} из {{total}}"
+      "catchingUpSessions": "Доступно для поиска сессий: {{indexed}} из {{total}}",
+      "unreadable_one": "Не удалось прочитать {{count}} сессию. Попытка будет повторена.",
+      "unreadable_few": "Не удалось прочитать {{count}} сессии. Попытка будет повторена.",
+      "unreadable_many": "Не удалось прочитать {{count}} сессий. Попытка будет повторена.",
+      "unreadable_other": "Не удалось прочитать {{count}} сессии. Попытка будет повторена.",
+      "roots_one": "Не удалось проверить {{count}} папку сессий.",
+      "roots_few": "Не удалось проверить {{count}} папки сессий.",
+      "roots_many": "Не удалось проверить {{count}} папок сессий.",
+      "roots_other": "Не удалось проверить {{count}} папки сессий."
     },
     "settings": {
       "saveError": "Не удалось сохранить. Повторите попытку.",
@@ -26315,12 +26612,49 @@
       "searchExplanation": "«Имена» фильтрует текущую папку. «Содержимое» ищет по всему рабочему пространству. Файлы, исключённые выборочной выгрузкой, не участвуют в поиске.",
       "findInFolder": "Найти в {{path}}",
       "folderLoadError": "Не удалось загрузить эту папку:",
-      "emptyFolder": "В этой папке нет файлов"
+      "emptyFolder": "В этой папке нет файлов",
+      "combinedSearchExplanation": "Поиск по файлам на диске."
     },
     "trashFailed": {
       "titleRecycleBin": "Не удалось переместить «{{name}}» в Корзину. Удалить безвозвратно?",
       "titleTrash": "Не удалось переместить «{{name}}» в Корзину. Удалить безвозвратно?",
       "description": "Это действие нельзя отменить."
+    },
+    "combinedSearch": {
+      "files": "Файлы",
+      "filesIn": "Файлы в {{path}}",
+      "text": "Текст",
+      "textInWorkspace": "Текст в рабочей области",
+      "showAll": "Показать все {{count}}",
+      "noResults": "Нет результатов",
+      "refine": "Слишком много совпадений",
+      "searching": "Поиск…",
+      "noFiles": "Нет файлов",
+      "noMatches": "Нет совпадений",
+      "textMatchCountTruncated": "{{count}}+ совпадений в тексте",
+      "textMatchCount_one": "{{count}} совпадение в тексте",
+      "textMatchCount_few": "{{count}} совпадения в тексте",
+      "textMatchCount_many": "{{count}} совпадений в тексте",
+      "textMatchCount_other": "{{count}} совпадения в тексте",
+      "searchTextFor": "Искать «{{query}}» в тексте",
+      "searchFailed": "Ошибка поиска",
+      "fileOptionCollapsed_one": "{{name}}, {{count}} совпадение, свёрнуто",
+      "fileOptionCollapsed_few": "{{name}}, {{count}} совпадения, свёрнуто",
+      "fileOptionCollapsed_many": "{{name}}, {{count}} совпадений, свёрнуто",
+      "fileOptionCollapsed_other": "{{name}}, {{count}} совпадения, свёрнуто",
+      "fileOptionCollapsedWithFolder_one": "{{name}}, {{folder}}, {{count}} совпадение, свёрнуто",
+      "fileOptionCollapsedWithFolder_few": "{{name}}, {{folder}}, {{count}} совпадения, свёрнуто",
+      "fileOptionCollapsedWithFolder_many": "{{name}}, {{folder}}, {{count}} совпадений, свёрнуто",
+      "fileOptionCollapsedWithFolder_other": "{{name}}, {{folder}}, {{count}} совпадения, свёрнуто",
+      "fileOptionExpanded_one": "{{name}}, {{count}} совпадение, развёрнуто",
+      "fileOptionExpanded_few": "{{name}}, {{count}} совпадения, развёрнуто",
+      "fileOptionExpanded_many": "{{name}}, {{count}} совпадений, развёрнуто",
+      "fileOptionExpanded_other": "{{name}}, {{count}} совпадения, развёрнуто",
+      "fileOptionExpandedWithFolder_one": "{{name}}, {{folder}}, {{count}} совпадение, развёрнуто",
+      "fileOptionExpandedWithFolder_few": "{{name}}, {{folder}}, {{count}} совпадения, развёрнуто",
+      "fileOptionExpandedWithFolder_many": "{{name}}, {{folder}}, {{count}} совпадений, развёрнуто",
+      "fileOptionExpandedWithFolder_other": "{{name}}, {{folder}}, {{count}} совпадения, развёрнуто",
+      "matchOption": "Строка {{line}}: {{preview}}"
     }
   },
   "sparsePreset": {
@@ -26482,7 +26816,7 @@
         "strandedOne": "1 сессия Antigravity, возможно, всё ещё работает с прежней учётной записью ({{previous}}). Перезапустите её вручную, чтобы сменить учётную запись.",
         "strandedOther": "Сессии Antigravity ({{count}}), возможно, всё ещё работают с прежней учётной записью ({{previous}}). Перезапустите их вручную, чтобы сменить учётную запись.",
         "settingTitle": "При смене учётной записи во время работы agy в терминалах",
-        "settingDescription": "Перезапуск продолжает разговор каждого терминала с новой учётной записью или начинает новый, если Kairo его не знает. Занятые сессии прерывают текущую работу.",
+        "settingDescription": "Неактивные возобновляемые сессии переключаются автоматически. Занятые сессии и сессии без сохранённого чата остаются работать с кнопкой перезапуска.",
         "unsavedLogin": "прежний вход agy",
         "freshRestarts_one": "{{count}} сессия начнёт новый разговор, поскольку Kairo не удалось определить исходный разговор для перезапуска.",
         "freshRestarts_other": "{{count}} сессии начнут новые разговоры, поскольку Kairo не знает, в каких разговорах они были.",
@@ -26501,7 +26835,11 @@
       "usageMeter": {
         "title": "Показывать использование Antigravity",
         "description": "Официально не поддерживается Antigravity. Включайте на свое усмотрение."
-      }
+      },
+      "openSwitcherAria": "Открыть сведения Antigravity и переключатель аккаунтов",
+      "lastReadAgo": "Последнее чтение {{time}}",
+      "notReadYet": "Ещё не считано",
+      "notReadYetHint": "Обновляется, когда этот аккаунт активен"
     },
     "claude": {
       "added": "Учётная запись добавлена. Выберите её для следующего запуска Claude.",
@@ -26531,12 +26869,12 @@
         "busy": "В работе",
         "idle": "В ожидании",
         "settingTitle": "При смене учётной записи во время работы Claude",
-        "settingDescription": "Перезапуск продолжает каждый работающий диалог с новой учётной записью. Занятые сессии прерывают текущую работу.",
+        "settingDescription": "Неактивные сессии автоматически продолжатся в новом аккаунте. Занятые сессии продолжат работу с кнопкой перезапуска.",
         "keyword": {
           "restart": "перезапуск",
           "running": "выполняется"
         },
-        "settingAsk": "Спрашивать",
+        "settingAsk": "Перезапускать неактивные сессии",
         "settingRestart": "Всегда перезапускать",
         "settingKeep": "Никогда не перезапускать",
         "restartingOne": "Перезапуск одной сессии Claude с {{account}}",
@@ -26574,7 +26912,14 @@
         "hostAskOne": "1 сессия Claude всё ещё работает на {{previous}}.",
         "hostAskOther": "Сессии Claude ({{count}}) всё ещё работают на {{previous}}.",
         "hostAskDescription": "Перезапуск остановит текущую работу.",
-        "hostAskRestart": "Перезапустить"
+        "hostAskRestart": "Перезапустить",
+        "heldBusyAndFresh": "{{count}} сессий продолжили работу ({{busy}} заняты, {{fresh}} начнут новый чат).",
+        "heldBusyOne": "1 сессия сейчас занята и продолжила работу.",
+        "heldBusyOther": "{{count}} сессий сейчас заняты и продолжили работу.",
+        "heldFreshOne": "У 1 сессии нет сохранённого чата для продолжения — она осталась открытой.",
+        "heldFreshOther": "У {{count}} сессий нет сохранённого чата для продолжения — они остались открытыми.",
+        "restartNowOne": "Перезапустить",
+        "restartNowOther": "Перезапустить ({{count}})"
       },
       "unnamedAccount": "Учётная запись Claude",
       "oauthUsage": {
@@ -26649,7 +26994,12 @@
       "includeSummary": "Включить: {{patterns}}",
       "excludeSummary": "Исключить: {{patterns}}"
     },
-    "noResults": "Нет результатов. Попробуйте другой запрос или измените фильтры."
+    "noResults": "Нет результатов. Попробуйте другой запрос или измените фильтры.",
+    "includePatternTooLong": "Шаблон включения слишком длинный",
+    "excludePatternTooLong": "Шаблон исключения слишком длинный",
+    "textTooLong": "Текст поиска слишком длинный",
+    "unavailable": "Здесь недоступно",
+    "textTimedOut": "Время поиска истекло"
   },
   "workspaceDeletion": {
     "preferenceSaveFailed": "Не удалось сохранить настройку удаления",
@@ -26707,7 +27057,16 @@
         "one": "Будет потеряно: {{what}}",
         "all": "Будут потеряны: {{changes}}, {{files}} и игнорируемые файлы",
         "withIgnored": "Будут потеряны: {{what}} и игнорируемые файлы",
-        "ignoredOnly": "Игнорируемые файлы будут потеряны"
+        "ignoredOnly": "Игнорируемые файлы будут потеряны",
+        "allLocalOnly": "{{changes}}, {{files}} и локальные файлы будут потеряны",
+        "withLocalOnly": "{{what}} и локальные файлы будут потеряны",
+        "localOnlyOnly": "Локальные файлы будут удалены",
+        "uncommittedShort": "{{count}} не зафиксир.",
+        "uncountedShort": "Не зафиксир.",
+        "uncommittedPlusShort_one": "{{count}}+ не зафиксир.",
+        "uncommittedPlusShort_other": "{{count}}+ не зафиксир.",
+        "uncommittedPlusShort_few": "{{count}}+ не зафиксир.",
+        "uncommittedPlusShort_many": "{{count}}+ не зафиксир."
       },
       "unsavedSuffix": "(не сохранено)",
       "onHost": "На {{host}}",
@@ -26722,13 +27081,40 @@
       "withChildrenTitle_many": "Удалить {{name}} и дочерние рабочие пространства ({{count}})?",
       "allVerb": "Удалить все",
       "singleTitle": "Удалить {{name}}?",
-      "forceExplanation": "Git не смог удалить рабочее дерево из-за изменений. Принудительное удаление удалит и эти изменения.",
+      "forceExplanation": "Git не смог удалить из-за незафиксированных изменений.",
       "errorDetails": "Подробности",
       "changesIncomplete": "Некоторые изменения не удалось полностью проверить.",
       "parentWorkspace": "Родительское рабочее пространство",
       "workspacesToReview": "Рабочие пространства для проверки",
       "workspaceDetails": "Сведения о выбранном рабочем пространстве",
-      "workspaceKept": "Будет сохранено"
+      "workspaceKept": "Будет сохранено",
+      "showDetails": "Показать подробности",
+      "workspaceCount_one": "{{count}} пространство",
+      "workspaceCount_other": "{{count}} пространств",
+      "workspaceCount_few": "{{count}} пространства",
+      "workspaceCount_many": "{{count}} пространств",
+      "keptShort": "Сохранено",
+      "childrenPreservedShort": "Станет рабочим пространством верхнего уровня.",
+      "keepChildren": "Сохранить дочерние",
+      "forceReason": {
+        "runningAgentSession": "Не удалось удалить: сеанс агента всё ещё выполняется.",
+        "unstoppedPty": "Не удалось удалить: процесс терминала всё ещё выполняется.",
+        "submodules": "Содержит подмодули. Принудительное удаление навсегда удалит их неотправленные коммиты, локальные ветки и stash.",
+        "orphanDirectory": "Папка осталась на диске без регистрации в Git.",
+        "missingRegistration": "Worktree больше не зарегистрирован в Git."
+      },
+      "uncountedDirtyDetail": "Незафиксированные изменения (список файлов недоступен)",
+      "grandchildPreservedShort": "Останется вложенным в родительское пространство.",
+      "notCheckedShort": "Не проверено",
+      "notCheckedCount_one": "{{count}} не проверено",
+      "notCheckedCount_other": "{{count}} не проверено",
+      "notCheckedCount_few": "{{count}} не проверено",
+      "notCheckedCount_many": "{{count}} не проверено",
+      "lockedWithReason": "Заблокировано Git ({{reason}}). Выполните git worktree unlock <worktree-path> и повторите попытку.",
+      "lockedNoReason": "Заблокировано Git. Выполните git worktree unlock <worktree-path> и повторите попытку.",
+      "reason": {
+        "submodulesNoForce": "В этом рабочем пространстве есть подмодули."
+      }
     }
   },
   "projectBoard": {
@@ -27070,7 +27456,8 @@
       "teamUpdatePolicy": "Обновлениями Kairo управляет ваша команда.",
       "automaticInstallCheckpointFailed": "Kairo не удалось сохранить текущее окно перед перезапуском. Попробуйте установить обновление ещё раз.",
       "automaticInstallTerminalBusy": "При перезапуске некоторые терминалы завершат работу. Kairo повторит попытку при одной из следующих проверок обновлений.",
-      "macStagingTimeout": "macOS всё ещё подготавливает обновление. Если это продолжается, завершите работу Kairo и откройте приложение снова."
+      "macStagingTimeout": "macOS всё ещё подготавливает обновление. Если это продолжается, завершите работу Kairo и откройте приложение снова.",
+      "daemonProtocolDowngrade": "Эта сборка может использовать более старую службу терминалов, чем эта копия Kairo, поэтому её установка здесь может прервать открытые терминалы и чаты. Чтобы всё равно её использовать, закройте терминалы и чаты, завершите работу Kairo и установите сборку вручную со страницы выпуска."
     },
     "automatic": {
       "downloading": "Загрузка Kairo {{version}}…",
@@ -27261,7 +27648,11 @@
       "title": "Язык интерфейса",
       "settingsError": "Не удалось загрузить настройки.",
       "loadingSettings": "Загрузка настроек…",
-      "loading": "Загрузка языка…"
+      "loading": "Загрузка языка…",
+      "back": "Языки",
+      "requestPrompt": "Какой язык вы хотели бы видеть в Kairo?",
+      "requestError": "Не удалось записать запрос. Повторите попытку.",
+      "requestAction": "Запросить язык"
     }
   },
   "resourceManager": {
@@ -27298,7 +27689,8 @@
       "endHint": "Завершить этот терминал и его дочерние процессы.",
       "claimed": "Этим терминалом теперь владеет агент. Обновите данные перед повторной попыткой.",
       "attached": "К этому терминалу теперь подключён клиент. Обновите данные перед повторной попыткой.",
-      "unverifiableEnd": "Невозможно проверить: компьютер не подтвердил результат. Терминал может продолжать работать."
+      "unverifiableEnd": "Невозможно проверить: компьютер не подтвердил результат. Терминал может продолжать работать.",
+      "noLocalOrcaPtys": "Нет локальных PTY Kairo"
     },
     "resources": "Ресурсы",
     "ptys": "PTY",
@@ -27312,12 +27704,24 @@
       "orca": "Kairo",
       "agents": "Агенты",
       "otherTerminals": "Другие терминалы",
-      "privateBytes": "Выделено Kairo, агентами и терминалами"
+      "privateBytes": "Выделено Kairo, браузером, агентами и терминалами",
+      "browser": "Браузер",
+      "teammates": "Коллеги"
     },
     "chatRow": {
       "tooltip": "Чат {{agent}}, включая запущенные в нём процессы"
     },
-    "sharedAgentProcesses": "Общие процессы агентов"
+    "sharedAgentProcesses": "Общие процессы агентов",
+    "browserProcesses": "Вкладки браузера",
+    "memoryUnavailable": "Данные о памяти недоступны",
+    "terminalsNotMeasured_one": "{{count}} терминал не измерен",
+    "terminalsNotMeasured_few": "{{count}} терминала не измерены",
+    "terminalsNotMeasured_many": "{{count}} терминалов не измерены",
+    "terminalsNotMeasured_other": "{{count}} терминалов не измерены",
+    "unmeasuredTerminals": "Неизмеренные терминалы",
+    "sharedWithTeammates": "Общий доступ с коллегами",
+    "teammateTerminal": "Терминал",
+    "killTeammateTerminal": "Принудительно завершает терминал пользователя {{name}}. Несохранённая работа в панели будет потеряна. Это действие нельзя отменить."
   },
   "browserExtensions": {
     "install": {
@@ -29063,7 +29467,10 @@
       "waitingCount": "Событий в ожидании: {{count}}",
       "waitingFor": "Ожидает {{label}}",
       "waitingForUntil": "Ожидает {{label}} · до {{time}}",
-      "settings": "Настройки бота…"
+      "settings": "Настройки бота…",
+      "connecting": "Подключение…",
+      "share": "Поделиться…",
+      "permissionNeeded": "Нужно разрешение"
     },
     "items": {
       "view": {
@@ -29120,7 +29527,8 @@
         "waitExpired": "Ожидание {{name}} истекло, не сработав",
         "waitCancelled": "Ожидание {{name}} отменено",
         "openChat": "Открыть чат",
-        "onPr": "PR #{{number}}"
+        "onPr": "PR #{{number}}",
+        "reopenedTo": "открыл(а) снова в статусе"
       },
       "cancel": {
         "confirmMany": "Отменить: {{count}}",
@@ -29206,7 +29614,8 @@
         "filtered": "Подходящих элементов нет.",
         "needsYou": "Ничего не требует вашего внимания.",
         "title": "Элементов пока нет",
-        "short": "Элементов пока нет. Когда {{bot}} за что-то возьмётся, это появится здесь."
+        "short": "Элементов пока нет. Когда {{bot}} за что-то возьмётся, это появится здесь.",
+        "person": "Нет задач от {{name}}."
       },
       "field": {
         "chat": "Чат",
@@ -29219,7 +29628,8 @@
         "clearAll": "Сбросить фильтры",
         "label": "Фильтр элементов",
         "needsYou": "Только то, что ждёт вас",
-        "remove": "Убрать фильтр {{name}}"
+        "remove": "Убрать фильтр {{name}}",
+        "owner": "Владелец"
       },
       "group": {
         "closed": "Закрытые",
@@ -29384,7 +29794,18 @@
       "open": "Открыть",
       "actions": "Действия с чатом",
       "needsYouCount": "Требуется ваше внимание: {{count}}",
-      "hideOlder": "Скрыть старые"
+      "hideOlder": "Скрыть старые",
+      "personHome": "Home ({{name}})",
+      "noMessages": "Сообщений пока нет",
+      "searchPerson": "Поиск в чатах {{name}}",
+      "searchOwn": "Поиск в ваших чатах",
+      "noneFromPerson": "Нет чатов от {{name}}.",
+      "noneFromYou": "Нет ваших чатов.",
+      "filter": {
+        "label": "Фильтр по человеку",
+        "you": "Вы",
+        "everyone": "Все"
+      }
     },
     "needs": {
       "access": "{{person}} запросил(а) доступ",
@@ -29403,7 +29824,9 @@
       "permissionTool": "Разрешение · {{tool}}",
       "whereItRuns": "{{need}} · откройте там, где он запущен",
       "pairedAsk": "{{from}} хочет написать {{name}}",
-      "pairedAskDetail": "Разрешение · Написать {{name}}"
+      "pairedAskDetail": "Разрешение · Написать {{name}}",
+      "pairedAskThisServer": "этом сервере",
+      "pairedServerAccess": "Разрешить агентам на {{server}} писать ботам здесь?"
     },
     "panel": {
       "idle": "Бездействует",
@@ -29852,7 +30275,8 @@
         "linksBelong": "Коннекторы {{name}} принадлежат {{email}}.",
         "signedOutFirst": "На {{host}} выполнен выход из Orca, поэтому {{name}} пока не может использовать Slack, Linear или GitHub.",
         "linksBelongElsewhere": "Коннекторы {{name}} принадлежат другой учётной записи Orca."
-      }
+      },
+      "createBotToConnect": "Создайте бота на {{host}}, чтобы подключить это."
     },
     "import": {
       "menu": "Импорт из другого приложения…",
@@ -29957,7 +30381,8 @@
         "update": "Обновить в Slack",
         "installedBy": "установил(а) {{installer}}",
         "removeFromTitle": "Удалить {{name}} из {{place}}?",
-        "updatePermissions": "Обновить разрешения Slack…"
+        "updatePermissions": "Обновить разрешения Slack…",
+        "signIn": "Войти"
       },
       "token": {
         "open": "Получить токен конфигурации",
@@ -30631,13 +31056,18 @@
         "byline": "{{who}} · {{date}} · Не проверено",
         "someone": "Кто-то",
         "notIncluded": "Не включено",
-        "memoryIndex": "Его индекс памяти с общими заметками"
+        "memoryIndex": "Его индекс памяти с общими заметками",
+        "files_one": "{{count}} файл",
+        "files_few": "{{count}} файла",
+        "files_many": "{{count}} файлов",
+        "files_other": "{{count}} файла"
       },
       "notIncluded": "Не включено",
       "copy": {
         "sharedBy": "Поделился(ась) {{who}}",
         "viewOriginal": "Посмотреть оригинал",
-        "originalGone": "Больше недоступно"
+        "originalGone": "Больше недоступно",
+        "copiedFrom": "Источник копии: {{who}}"
       },
       "error": {
         "blocked": "В том, чем вы собираетесь поделиться, найден секрет. Удалите его и повторите попытку.",
@@ -30649,6 +31079,15 @@
         "unavailable": "Orca Cloud пока не принимает публикацию ботов.",
         "avatarRefused": "Orca Cloud отклонил изображение бота. Выберите другое изображение и повторите попытку.",
         "tooLarge": "Этот бот слишком большой для публикации. Исключите часть памяти или навыков и повторите попытку."
+      },
+      "invite": {
+        "invitedYou": "{{owner}} пригласил вас",
+        "view": "Открыть приглашение",
+        "sharedWithYou": "{{owner}} поделился им с вами",
+        "uses": "Использует",
+        "ownWorkspace": "У вас будут свои чаты, терминалы и вкладки браузера на компьютере {{owner}}, с аккаунтами {{owner}}.",
+        "everyoneSeesChats": "Все, у кого есть доступ, видят все чаты {{name}}.",
+        "pausesThere": "Он приостанавливается, пока этот компьютер выключен."
       }
     },
     "upNext": {
@@ -31494,6 +31933,21 @@
         "expired": "Срок входа истёк. Попробуйте ещё раз.",
         "couldNotSignIn": "Не удалось войти. Попробуйте ещё раз."
       }
+    },
+    "teamShare": {
+      "shareWithTeammates": "Поделиться с коллегами…"
+    },
+    "sharingPage": {
+      "teammates": "Коллеги",
+      "add": "Добавить",
+      "copyLink": "Ссылка для копии",
+      "createCopyLink": "Создать ссылку для копии",
+      "anyoneCanCopy": "Любой, у кого есть ссылка, может сделать копию",
+      "linkActions": "Действия со ссылкой",
+      "changeIncluded": "Изменить состав…",
+      "stopSharing": "Закрыть доступ…",
+      "allYourLinks": "Все ваши ссылки",
+      "alreadyUpToDate": "Ссылка уже актуальна"
     }
   },
   "plugins": {
@@ -31817,7 +32271,13 @@
     "suggestionTitle": "Kairo на языке <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Установить",
-    "suggestionUse": "Использовать"
+    "suggestionUse": "Использовать",
+    "requestRecorded": "Запрос языка записан.",
+    "request": "Запросить язык",
+    "requestPlaceholder": "например, Polski, Tiếng Việt",
+    "requestDescription": "Сообщите, какой язык добавить. Кроме того, любой может опубликовать перевод сообщества.",
+    "browseOnline": "Обзор",
+    "browseOnlineLabel": "Просмотреть переводы сообщества на kairo.dev (откроется в браузере)"
   },
   "agentCliUpdate": {
     "updating": "Обновление…",
@@ -31889,7 +32349,8 @@
     "queued": "В очереди",
     "unreadAfterUpdate": "После обновления Kairo не удалось прочитать версию из {{location}}.",
     "readsVersion": "Kairo видит {{agent}} {{version}} в {{location}}.",
-    "readsBehindLatest": "Kairo видит {{agent}} {{version}} в {{location}}; последняя версия — {{latest}}."
+    "readsBehindLatest": "Kairo видит {{agent}} {{version}} в {{location}}; последняя версия — {{latest}}.",
+    "dshProduct": "DeepSeek Harness"
   },
   "backgroundWorkerPaused": {
     "title": "Часть фоновой работы приостановлена после повторяющихся сбоев",
@@ -31930,7 +32391,9 @@
     "customize": "Настроить",
     "pageRegion": "Страница",
     "activity": "Активность",
-    "activityNew": "Новая активность"
+    "activityNew": "Новая активность",
+    "account": "Учётная запись",
+    "signIn": "Войти"
   },
   "chats": {
     "delete": {
@@ -31938,7 +32401,7 @@
       "failed": "Не удалось удалить чат",
       "undone": "Это действие нельзя отменить.",
       "title": "Удалить этот чат?",
-      "descriptionHost": "Он будет безвозвратно удалён с {{host}}. Это действие нельзя отменить.",
+      "descriptionHost": "Этот чат будет удалён с {{host}}. Это действие нельзя отменить.",
       "action": "Удалить",
       "groupRoom": "Чат групповой комнаты нельзя удалить",
       "workerOwed": "Оркестрация всё ещё ожидает этот чат",

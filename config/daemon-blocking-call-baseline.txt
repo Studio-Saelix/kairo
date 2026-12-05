@@ -10,5 +10,4 @@
 2 src/main/daemon/transport/stream/daemon-stream-backlog-probe.ts
 2 src/main/orcad/native-runtime/node-pty-precondition.ts
 1 src/main/pty/process-retirement/posix-pty-process-table.ts
-1 src/main/pty/shell-startup/pwsh.ts
 2 src/main/pty/shell-startup/zsh-startup-hook-pty-harness.ts

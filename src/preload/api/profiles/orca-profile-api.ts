@@ -1,4 +1,9 @@
 import type {
+  AccountDeletionPreviewResult,
+  AccountDeletionStartArgs,
+  AccountDeletionStartResult
+} from '../../../shared/orca-profiles/account-deletion'
+import type {
   OrcaCloudSignInProgress,
   ConnectCurrentOrcaProfileResult,
   CreateCloudLinkedOrcaProfileArgs,
@@ -27,6 +32,8 @@ import type {
 } from '../../../shared/orca-profiles/orca-profiles'
 
 export type OrcaProfileApi = {
+  /** True when main detected an OS managed policy at birth, before async authStatus resolves. */
+  initialManagedDevice?: boolean
   list: () => Promise<OrcaProfileListResult>
   authStatus: () => Promise<OrcaProfileAuthStatus>
   /** Fires when main changed the stored auth status on its own (e.g. a revoked session). */
@@ -64,4 +71,8 @@ export type OrcaProfileApi = {
   orgMemberRemove: (
     args: OrcaProfileOrgMemberRemoveArgs
   ) => Promise<OrcaProfileOrgMemberMutationResult>
+  /** Opens a web console page in the system browser, signed in when auth issues a ticket. */
+  openCloudConsole: (args: OrcaCloudConsoleOpenArgs) => Promise<OrcaCloudConsoleOpenResult>
+  accountDeletionPreview: () => Promise<AccountDeletionPreviewResult>
+  accountDeletionStart: (args: AccountDeletionStartArgs) => Promise<AccountDeletionStartResult>
 }
