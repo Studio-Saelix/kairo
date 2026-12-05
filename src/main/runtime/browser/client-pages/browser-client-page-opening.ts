@@ -64,9 +64,6 @@ export type BrowserClientPageCaller = {
 
 export const DEFAULT_BROWSER_PROFILE_ID = 'default'
 
-export const BROWSER_HOST_UNAVAILABLE_MESSAGE =
-  'No paired Kairo desktop is hosting browser pages for this server. Keep a Kairo desktop paired with this server connected, then retry. If it renders remote pages on the server, set Settings › Browser › Remote server workspaces to "This device". Older desktops host only after you open a browser tab in one of this server\'s workspaces.'
-
 export type BrowserClientPageContext = {
   worktree: ResolvedWorkspace | undefined
   browserProfileId: string
