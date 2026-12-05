@@ -33,14 +33,14 @@ export function buildCommandCodeManagedScript(
       ':sourceEndpointByPort',
       'if not defined APPDATA exit /b 0',
       // CALL reparses arguments, so pass paths through variables and read the port without a child cmd.
-      'set "ORCA_COMMAND_CODE_ENDPOINT_DIR=%APPDATA%\\orca-dev\\agent-hooks"',
+      `set "ORCA_COMMAND_CODE_ENDPOINT_DIR=%APPDATA%\\${DEV_SHARED_PROFILE_DIRECTORY_NAME}\\agent-hooks"`,
       'call :scanEndpointDir',
       // Per-worktree profiles live one level down; FOR /R needs a literal root.
-      'if not defined ORCA_AGENT_HOOK_TOKEN if exist "%APPDATA%\\orca-dev-wt" for /d %%D in ("%APPDATA%\\orca-dev-wt\\*") do (',
+      `if not defined ORCA_AGENT_HOOK_TOKEN if exist "%APPDATA%\\${DEV_WORKTREE_PROFILES_DIRECTORY_NAME}" for /d %%D in ("%APPDATA%\\${DEV_WORKTREE_PROFILES_DIRECTORY_NAME}\\*") do (`,
       '  set "ORCA_COMMAND_CODE_ENDPOINT_DIR=%%~fD\\agent-hooks"',
       '  call :scanEndpointDir',
       ')',
-      'set "ORCA_COMMAND_CODE_ENDPOINT_DIR=%APPDATA%\\orca\\agent-hooks"',
+      `set "ORCA_COMMAND_CODE_ENDPOINT_DIR=%APPDATA%\\${PRODUCT_NAME}\\agent-hooks"`,
       'call :scanEndpointDir',
       'exit /b 0',
       ':scanEndpointDir',
