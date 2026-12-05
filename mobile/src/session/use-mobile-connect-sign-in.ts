@@ -118,6 +118,10 @@ function isSnapshotNewerThanCaptured(
   return true
 }
 
+function signInFallbackKey(fallback: SignInFallbackState): string {
+  return `${fallback.tab.browserPageId}:${fallback.capturedEpoch}:${fallback.capturedVersion}`
+}
+
 function isFallbackSupersededBySnapshot(
   latest: AuthoritativeBrowserSnapshot | null,
   fallback: SignInFallbackState
@@ -153,6 +157,7 @@ export function useMobileConnectSignIn(
   // A Connect's sign-in shows in a sheet of its own, or as a new tab when the computer closed the trip's.
   const [signInPageId, setSignInPageId] = useState<string | null>(null)
   const [signInFallback, setSignInFallback] = useState<SignInFallbackState | null>(null)
+  const fallbackRetiredRef = useRef<string | null>(null)
   const showSignInRequestRef = useRef(0)
   useEffect(() => {
     showSignInRequestRef.current += 1
@@ -254,12 +259,15 @@ export function useMobileConnectSignIn(
   const signInTrip =
     trip?.trip.status === 'waiting' && trip.trip.page?.browserPageId === signInPageId ? trip : null
   const liveSignInTab = browserTabOf(sessionTabs, signInPageId)
+  const fallbackKey = signInFallback ? signInFallbackKey(signInFallback) : null
+  const fallbackRetired = signInFallback !== null && fallbackRetiredRef.current === fallbackKey
   const pendingFallback =
     signInTrip &&
     signInFallback &&
     signInFallback.hostId === hostId &&
     signInFallback.worktreeId === worktreeId &&
     signInFallback.tab.browserPageId === signInPageId &&
+    !fallbackRetired &&
     !liveSignInTab
       ? signInFallback
       : null
@@ -270,8 +278,18 @@ export function useMobileConnectSignIn(
         ? isFallbackSupersededBySnapshot(getAuthoritativeBrowserSnapshot(), pendingFallback)
         : false
   )
-  // A live page or a newer authoritative snapshot hides the fallback; no state write is needed.
-  const fallbackSignInTab = pendingFallback && !fallbackSuperseded ? pendingFallback.tab : null
+  // A live page or a newer authoritative snapshot retires the fallback for good, so it cannot
+  // resurface after that tab closes; the ref keeps the effect out of the render state.
+  useEffect(() => {
+    if (
+      signInFallback &&
+      (liveSignInTab?.browserPageId === signInFallback.tab.browserPageId || fallbackSuperseded)
+    ) {
+      fallbackRetiredRef.current = signInFallbackKey(signInFallback)
+    }
+  }, [fallbackSuperseded, liveSignInTab, signInFallback])
+  const fallbackSignInTab =
+    pendingFallback && !fallbackSuperseded && !fallbackRetired ? pendingFallback.tab : null
   const signInTab = (signInTrip && (liveSignInTab ?? fallbackSignInTab)) || null
 
   return { connectTrips, signInTrip, signInTab }
