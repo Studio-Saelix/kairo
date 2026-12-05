@@ -74,7 +74,7 @@ describe('Google read output', () => {
         'gmail:thread:t1'
       )
         .split('\n')
-        .find((line) => line.startsWith('[Orca: attachment'))
+        .find((line) => line.startsWith('[Kairo: attachment'))
     expect(attachmentLine(1_048_575)).toContain('deck.pdf, 1.0 MB;')
     expect(attachmentLine(2_000_000)).toContain('deck.pdf, 1.9 MB;')
     expect(attachmentLine(2048)).toContain('deck.pdf, 2 KB;')

@@ -1,4 +1,3 @@
-import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from './windows-native-hook-executable'
 import { parseWindowsGuardedCmdHookCommand } from './windows-guarded-cmd-hook-command'
 import { isOrcaPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
 import { HOOK_PARENT_CAPTURE } from '../scripts/hook-process-capture'
@@ -9,6 +8,13 @@ import {
   WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD,
   WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD
 } from '../scripts/hook-stdin-contract'
+import {
+  HISTORICAL_KAIRO_HOOK_GUARD,
+  NATIVE_EXE_SUFFIX,
+  NATIVE_HOOK_GUARD,
+  POWERSHELL_HOME_BRANCH,
+  POWERSHELL_TEST_PATH_BRANCH
+} from './managed-hook-guards'
 
 const SHELL_METACHAR_PATTERN = /[;&|<>\r\n`]|(?:\$\()/
 const DIRECT_POSIX_SHELL_PREFIX = /^(?:\/bin\/sh|sh|bash)[ \t]+/
@@ -26,23 +32,11 @@ const WINDOWS_CMD_CODEX_LAUNCHER =
 const WINDOWS_CMD_DIRECT_LAUNCHER =
   /^(?:[^\s;&|<>\r\n"']*[\\/])?cmd(?:\.exe)?\s+\/d\s+\/c\s+([^\s;&|<>\r\n"']+)(?:\s+([A-Za-z0-9_.-]+))?$/i
 const POWERSHELL_ENV_ASSIGNMENT = /^\$env:[A-Za-z_][A-Za-z0-9_]*\s*=\s*'(?:[^']|'')*';\s*/i
-const POWERSHELL_TEST_PATH_BRANCH =
-  /^if\s*\(\s*Test-Path\s+-LiteralPath\s+'((?:[^']|'')+)'\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*'((?:[^']|'')+)';\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
-const POWERSHELL_HOME_BRANCH =
-  /^(?:\$homePath\s*=\s*\$env:HOME\s+-replace\s+'\^\/\(\[A-Za-z\]\)\/',\s*'\$1:\/';\s*\$scriptPath\s*=\s*Join-Path\s+\$homePath|\$scriptPath\s*=\s*Join-Path\s+\$env:USERPROFILE)\s+'\.kairo\\agent-hooks\\([^'\\]+)';\s*if\s*\(\s*Test-Path\s+-LiteralPath\s+\$scriptPath\s+-PathType\s+Leaf\s*\)\s*\{\s*&\s*\$scriptPath;\s*exit\s+\$LASTEXITCODE\s*\}(.*)$/i
 const POSIX_WRAPPER_LEADING_PREFIXES = [
   /^:\s+kairo-agent-hook-form=\d+;\s*/,
   new RegExp(`^${escapeRegExp(HOOK_PARENT_CAPTURE)}`),
   /^\[ -n "\$\{ORCA_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
 ]
-
-export const NATIVE_EXE_SUFFIX = new RegExp(
-  `(?:^|/)agent-hooks/${escapeRegExp(WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME)}$`
-)
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
 
 export function isManagedScriptPathValue(
   pathValue: string,
@@ -75,8 +69,6 @@ function isManagedDirectShellCommand(command: string, scriptNames: ReadonlySet<s
   const withoutShell = rest.replace(DIRECT_POSIX_SHELL_PREFIX, '')
   return isManagedScriptPath(withoutShell, scriptNames)
 }
-
-const NATIVE_HOOK_GUARD = /^(?:if defined KAIRO_AGENT_HOOK|if "%KAIRO_AGENT_HOOK%"=="1")\s+/i
 
 function isManagedNativeExecutableCommand(command: string, agentName: string): boolean {
   // Old presence-only forms stay recognizable so an upgrade can replace them.
@@ -160,10 +152,6 @@ function isManagedPowerShellEncodedCommand(
   }
   return isManagedPowerShellScript(rest, scriptNames)
 }
-
-// Fork builds before the native exe wrote this exact guard before the script-path branch.
-const HISTORICAL_KAIRO_HOOK_GUARD =
-  /^if\s*\(\s*\$env:KAIRO_AGENT_HOOK\s+-ne\s+'1'\s*\)\s*\{\s*exit\s+0\s*\}\s*;?\s*/i
 
 function isManagedPowerShellScript(script: string, scriptNames: ReadonlySet<string>): boolean {
   const trimmed = script.trim().replace(HISTORICAL_KAIRO_HOOK_GUARD, '').trimStart()

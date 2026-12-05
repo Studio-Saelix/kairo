@@ -189,7 +189,7 @@ describe('Antigravity startup hook refresh', () => {
     Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
     try {
       const service = new AntigravityHookService()
-      service.setWindowsRuntimePathProvider(async () => 'C:\\Orca\\Orca.exe')
+      service.setWindowsRuntimePathProvider(async () => 'C:\\Kairo\\Kairo.exe')
       expect((await service.install()).state).toBe('installed')
 
       const installed = JSON.parse(readFileSync(configPath(), 'utf8'))
@@ -255,7 +255,7 @@ describe('Antigravity startup hook refresh', () => {
       // Stale legacy PowerShell entries (both single-command and split args form) refresh cleanly
       // in one pass, upgrading timeout 10 -> 30 and filling missing timeout without overlapping edits.
       const legacyPs = wrapWindowsHookCommand(
-        'C:\\old\\.orca\\agent-hooks\\antigravity-pre-tool-use.cmd'
+        'C:\\old\\.kairo\\agent-hooks\\antigravity-pre-tool-use.cmd'
       )
       const [psExe, ...psArgs] = legacyPs.split(' ')
       seed(
@@ -486,14 +486,14 @@ describe('Antigravity startup hook refresh', () => {
     Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
     try {
       const service = new AntigravityHookService()
-      service.setWindowsRuntimePathProvider(async () => 'C:\\Orca\\Orca.exe')
+      service.setWindowsRuntimePathProvider(async () => 'C:\\Kairo\\Kairo.exe')
       expect((await service.install()).state).toBe('installed')
       const current = JSON.parse(readFileSync(configPath(), 'utf8'))['orca-status']
       const preCmd = JSON.stringify(current.PreInvocation[0].command)
       const postCmd = JSON.stringify(current.PostInvocation[0].command)
       const stopCmd = JSON.stringify(current.Stop[0].command)
       const legacyPs = wrapWindowsHookCommand(
-        'C:\\old\\.orca\\agent-hooks\\antigravity-pre-tool-use.cmd'
+        'C:\\old\\.kairo\\agent-hooks\\antigravity-pre-tool-use.cmd'
       )
       const [psExe, ...psArgs] = legacyPs.split(' ')
       const postToolCmd = JSON.stringify(current.PostToolUse[0].hooks[0].command)
@@ -544,7 +544,7 @@ describe('Antigravity startup hook refresh', () => {
 
   it('ignores user hooks with custom args, skips null array entries on refresh, and follows raw key order for repeated mixed-case Command/Timeout', async () => {
     const service = new AntigravityHookService()
-    // 1. Nested user hook with stale Orca launcher path + custom args must NOT be treated as managed.
+    // 1. Nested user hook with stale Kairo launcher path + custom args must NOT be treated as managed.
     seed(
       `{"orca-status":{"PreToolUse":[{"matcher":"*","hooks":[{"type":"command","command":${JSON.stringify(oldCommand)},"args":["--custom"]}]}]}}\n`
     )
@@ -726,19 +726,19 @@ describe('Antigravity startup hook refresh', () => {
     expect(afterNullOverrideInstall[0].timeout).toBe(65)
   })
 
-  it('upgrades bare Windows .cmd entries on install and startup refresh even when ~/.orca/agent-hooks is missing, and removes them cleanly', async () => {
+  it('upgrades bare Windows .cmd entries on install and startup refresh even when ~/.kairo/agent-hooks is missing, and removes them cleanly', async () => {
     const platform = process.platform
     const previousRoot = process.env.SystemRoot
     Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
     try {
       const service = new AntigravityHookService()
-      const runtimeProvider = vi.fn(async () => 'C:\\Orca\\Orca.exe')
+      const runtimeProvider = vi.fn(async () => 'C:\\Kairo\\Kairo.exe')
       service.setWindowsRuntimePathProvider(runtimeProvider)
-      const barePreTool = 'C:/Users/alice/.orca/agent-hooks/antigravity-pre-tool-use.cmd'
-      const bareStop = 'C:/Users/alice/.orca/agent-hooks/antigravity-stop.cmd'
+      const barePreTool = 'C:/Users/alice/.kairo/agent-hooks/antigravity-pre-tool-use.cmd'
+      const bareStop = 'C:/Users/alice/.kairo/agent-hooks/antigravity-stop.cmd'
       const foreignStop = 'C:/team/agent-hooks/antigravity-stop.cmd'
       const legacyReadToEndPreTool = wrapWindowsHookCommand(
-        'C:\\Users\\Jane Doe\\.orca\\agent-hooks\\antigravity-pre-tool-use.cmd'
+        'C:\\Users\\Jane Doe\\.kairo\\agent-hooks\\antigravity-pre-tool-use.cmd'
       )
       seed(
         `${JSON.stringify({
@@ -762,7 +762,7 @@ describe('Antigravity startup hook refresh', () => {
       )
 
       // Startup refresh repairs orphaned bare and ReadToEnd PowerShell Orca entries even when
-      // ~/.orca/agent-hooks is absent, without resolving the runtime path or touching non-.orca paths.
+      // ~/.kairo/agent-hooks is absent, without resolving the runtime path or touching non-.kairo paths.
       await service.refreshManagedScripts()
       expect(runtimeProvider).not.toHaveBeenCalled()
       const afterOrphanRefresh = JSON.parse(readFileSync(configPath(), 'utf8'))['orca-status']
@@ -821,18 +821,18 @@ describe('Antigravity startup hook refresh', () => {
     try {
       const service = new AntigravityHookService()
       const legacyReadToEnd = wrapWindowsHookCommand(
-        'C:\\Users\\Jane Doe\\.orca\\agent-hooks\\antigravity-pre-tool-use.cmd'
+        'C:\\Users\\Jane Doe\\.kairo\\agent-hooks\\antigravity-pre-tool-use.cmd'
       )
       const [psExe, ...psArgs] = legacyReadToEnd.split(' ')
       const safeGuardScript =
-        "if (Test-Path -LiteralPath 'C:/Users/Jane Doe/.orca/agent-hooks/antigravity-pre-tool-use.cmd' -PathType Leaf) { & 'C:/Users/Jane Doe/.orca/agent-hooks/antigravity-pre-tool-use.cmd'; exit $LASTEXITCODE }; exit 0"
+        "if (Test-Path -LiteralPath 'C:/Users/Jane Doe/.kairo/agent-hooks/antigravity-pre-tool-use.cmd' -PathType Leaf) { & 'C:/Users/Jane Doe/.kairo/agent-hooks/antigravity-pre-tool-use.cmd'; exit $LASTEXITCODE }; exit 0"
       const safePsArgs = [
         '-NoProfile',
         '-EncodedCommand',
         Buffer.from(safeGuardScript, 'utf16le').toString('base64')
       ]
       const customPsArgs = [...psArgs, '--custom']
-      const orphanedCmdArgs = ['/c', 'C:\\Users\\alice\\.orca\\agent-hooks\\antigravity-stop.cmd']
+      const orphanedCmdArgs = ['/c', 'C:\\Users\\alice\\.kairo\\agent-hooks\\antigravity-stop.cmd']
       const foreignCmdArgs = ['/c', 'C:\\team\\agent-hooks\\antigravity-stop.cmd']
 
       seed(

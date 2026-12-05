@@ -28,7 +28,7 @@ export async function createQualifiableOrcadSlot(): Promise<{
 }> {
   const userDataPath = await realpath(await mkdtemp(join(tmpdir(), 'orcad-qualify-')))
   roots.push(userDataPath)
-  const slotDir = join(userDataPath, '.orca-remote', 'orcad-0.1.0+aaaaaaaaaaaa')
+  const slotDir = join(userDataPath, '.kairo-remote', 'orcad-0.1.0+aaaaaaaaaaaa')
   const digest = nodeRuntimeAsset(TARGET)!.executableSha256
   const write = async (filename: string, contents: string): Promise<void> => {
     await mkdir(dirname(join(slotDir, filename)), { recursive: true })

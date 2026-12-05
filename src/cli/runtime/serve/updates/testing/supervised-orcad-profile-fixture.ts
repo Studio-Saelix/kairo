@@ -71,7 +71,7 @@ export function recordingTransport(
 }
 
 export async function installSlot(userDataPath: string, version: string): Promise<string> {
-  const slotDir = join(userDataPath, '.orca-remote', `orcad-${version}`)
+  const slotDir = join(userDataPath, '.kairo-remote', `orcad-${version}`)
   await mkdir(join(slotDir, 'out', 'cli'), { recursive: true })
   for (const artifact of ORCAD_TARBALL_CORE_ARTIFACTS) {
     await writeFile(
@@ -110,7 +110,7 @@ export async function createProfile(
   await mkdir(join(baseRuntime, '..'), { recursive: true })
   await writeFile(baseRuntime, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} "$@"\n`)
   await chmod(baseRuntime, 0o755)
-  const runtime = join(userDataPath, '.orca-remote', 'runtimes', `node-${NODE_SHA}`, 'bin', 'node')
+  const runtime = join(userDataPath, '.kairo-remote', 'runtimes', `node-${NODE_SHA}`, 'bin', 'node')
   await mkdir(join(runtime, '..'), { recursive: true })
   // The owner probe runs real JavaScript through the slot's pinned runtime.
   await writeFile(runtime, `#!/bin/sh\nexec ${JSON.stringify(process.execPath)} "$@"\n`)
@@ -119,7 +119,7 @@ export async function createProfile(
   const commands: string[] = []
   const conn = recordingTransport(commands)
   const target = { conn, host: HOST, remoteHome: userDataPath }
-  const snapshotDir = join(userDataPath, '.orca-remote', 'orcad-state-snapshots', SNAPSHOT)
+  const snapshotDir = join(userDataPath, '.kairo-remote', 'orcad-state-snapshots', SNAPSHOT)
   const captured = await execOrcadStateMutationOr(
     target,
     captureOrcadStateSnapshotCommand(
@@ -132,7 +132,7 @@ export async function createProfile(
   expect(parseOrcadSnapshotCapture(captured)).toBe('captured')
   const activeDir = await installSlot(userDataPath, ACTIVE)
   const previousDir = await installSlot(userDataPath, PREVIOUS)
-  const recordPath = join(userDataPath, '.orca-remote', 'orcad-active.json')
+  const recordPath = join(userDataPath, '.kairo-remote', 'orcad-active.json')
   const writeRecord = (record: Partial<OrcadActivationRecord>): Promise<void> =>
     writeFile(
       recordPath,
@@ -202,7 +202,7 @@ export const alive = (pid: number): boolean => {
 /** A profile serving ACTIVE with CANDIDATE staged as a complete slot beside it. */
 export async function createCandidateProfile() {
   const profile = await createProfile()
-  const remote = join(profile.userDataPath, '.orca-remote')
+  const remote = join(profile.userDataPath, '.kairo-remote')
   const candidateDir = await installSlot(profile.userDataPath, CANDIDATE)
   const paths = {
     intent: join(remote, 'orcad-pending-activation.json'),

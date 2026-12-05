@@ -35,7 +35,7 @@ const host = getRemoteHostPlatform('linux-x64')
 let root = ''
 let dataDir = ''
 let snapshotDir = ''
-const baseDir = (): string => join(root, '.orca-remote')
+const baseDir = (): string => join(root, '.kairo-remote')
 let versionDir = ''
 const launchedPids = new Set<number>()
 // Every case runs the Linux-host commands through /bin/sh, which Windows does not have.
@@ -49,7 +49,7 @@ beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'orcad-shell-'))
   dataDir = join(root, '.orca')
   snapshotDir = join(root, 'snapshots', 'pre-0.2.0+bb01-1000')
-  versionDir = join(root, '.orca-remote', 'orcad-0.2.0+bb01')
+  versionDir = join(root, '.kairo-remote', 'orcad-0.2.0+bb01')
   mkdirSync(join(dataDir, 'profiles', 'p1'), { recursive: true })
   mkdirSync(join(dataDir, 'daemon'), { recursive: true })
   mkdirSync(versionDir, { recursive: true })

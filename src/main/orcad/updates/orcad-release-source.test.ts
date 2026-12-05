@@ -36,7 +36,7 @@ import { streamAndHashDownload } from './orcad-release-stream'
 const digest = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
 const asset = 'orca-server-linux-x64.tar.gz'
 const manifest = 'orca-server-sha256sums.txt'
-const publishedReleaseUrl = 'https://github.com/stablyai/orca/releases'
+const publishedReleaseUrl = 'https://github.com/Studio-Saelix/kairo/releases'
 const servers: Server[] = []
 const tempDirs: string[] = []
 
@@ -87,7 +87,7 @@ async function buildSampleTarball(
 
 async function stageFixture(bytes: Buffer, arch: 'x64' | 'arm64' = 'x64') {
   const userDataPath = await makeTempDir()
-  const remoteRoot = join(userDataPath, '.orca-remote')
+  const remoteRoot = join(userDataPath, '.kairo-remote')
   await mkdir(remoteRoot)
   const baseUrlOverride = await startServer((_req, res) => res.end(bytes))
   const assetName = `orca-server-linux-${arch}.tar.gz`
@@ -311,7 +311,7 @@ describe.skipIf(process.platform === 'win32')('orcad release archive', () => {
 
   it('sweeps interrupted staging without removing installed slots', async () => {
     const userDataPath = await makeTempDir()
-    const remoteRoot = join(userDataPath, '.orca-remote')
+    const remoteRoot = join(userDataPath, '.kairo-remote')
     await mkdir(join(remoteRoot, '.staging-orphan-old'), { recursive: true })
     await mkdir(join(remoteRoot, 'orcad-0.1.0+abcdef123456'))
     await cleanupStaleOrcadStagingDirs(userDataPath)

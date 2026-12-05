@@ -30,7 +30,7 @@ const TOO_OLD_REPLY: RuntimeRpcFailure = {
 describe('botErrorMessage', () => {
   it('says why items are read-only, from a host that sends the code alone or with its failure', () => {
     const words =
-      'This Orca is older than the one that last changed your items. Update Orca to edit them.'
+      'This Kairo is older than the one that last changed your items. Update Kairo to edit them.'
     const reply = (data?: unknown): RuntimeRpcFailure => ({
       id: 'desktop-ipc',
       ok: false,

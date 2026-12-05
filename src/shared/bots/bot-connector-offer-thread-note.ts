@@ -20,7 +20,7 @@ export function connectorOfferOpenLine(
   kind: ConnectorOfferCardKind = {}
 ): string {
   if (offer.signIn || offer.source === 'webhook') {
-    return 'Open Kairo to sign in to Orca Cloud.'
+    return 'Open Kairo to sign in to Kairo Cloud.'
   }
   if (offer.source === 'google' && kind.googleAnotherAccount) {
     return 'Open Kairo to add another Google account.'

@@ -99,7 +99,7 @@ const executableName = orcadStandaloneExecutable(target)
 async function stagedSources(standalone = true) {
   const root = await makeTempDir('orca-local-install-')
   const source = join(root, 'source')
-  const slot = join(root, '.orca-remote', `orcad-${version}`)
+  const slot = join(root, '.kairo-remote', `orcad-${version}`)
   const conn = createLocalOrcadHostTransport({ signal: new AbortController().signal })
   await mkdir(source)
   if (standalone) {
@@ -719,7 +719,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
     const root = await makeTempDir('orca-node-promotion-abort-')
     const controller = new AbortController()
     const host = getRemoteHostPlatform('linux-x64')
-    const slotDir = join(root, '.orca-remote', 'orcad-0.1.0+111111111111')
+    const slotDir = join(root, '.kairo-remote', 'orcad-0.1.0+111111111111')
     const bundledNode = join(root, 'bundled-node')
     const entered = join(root, 'self-test-entered')
     const script = `#!/bin/sh\nprintf started > ${quotePosixShell(entered)}\nexec sleep 30\n`
@@ -735,7 +735,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       expectedNodeVersion: '24.99.1'
     })
     const rejected = expect(promoting).rejects.toMatchObject({ name: 'AbortError' })
-    const storeDir = join(root, '.orca-remote', 'runtimes')
+    const storeDir = join(root, '.kairo-remote', 'runtimes')
     try {
       await vi.waitFor(async () => expect(await readFile(entered, 'utf8')).toBe('started'))
       expect(await readdir(storeDir)).toContain('.store-lock')
@@ -751,7 +751,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
     async () => {
       const root = await makeTempDir('orca-local-install-abort-')
       const source = join(root, 'source')
-      const slot = join(root, '.orca-remote', 'orcad-0.1.0+111111111111')
+      const slot = join(root, '.kairo-remote', 'orcad-0.1.0+111111111111')
       const target = 'linux-x64-glibc'
       await mkdir(source)
       // A standalone fixture avoids the unrelated Node archive acquisition path.

@@ -6,14 +6,14 @@ import { main } from '../index'
 
 it('serves the bundled Slack cards reference with a valid card example', async () => {
   const source = readFileSync(
-    resolve(__dirname, '../../../skill-guides/orca-cli/references/slack-cards.md'),
+    resolve(__dirname, '../../../skill-guides/kairo-cli/references/slack-cards.md'),
     'utf8'
   ).replace(/\r\n/g, '\n')
   const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true)
   const exitCode = process.exitCode
   let markdown: string
   try {
-    await main(['skills', 'get', 'orca-cli', '--reference', 'slack-cards'])
+    await main(['skills', 'get', 'kairo-cli', '--reference', 'slack-cards'])
     markdown = stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
   } finally {
     stdout.mockRestore()

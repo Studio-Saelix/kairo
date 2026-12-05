@@ -224,7 +224,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     // An interrupted update's recovery must not commit over a damaged record.
     const interrupted = await createProfile()
     await writeFile(interrupted.recordPath, v1('"active":7,'))
-    const journal = join(interrupted.userDataPath, '.orca-remote', '.orcad-activation-transaction')
+    const journal = join(interrupted.userDataPath, '.kairo-remote', '.orcad-activation-transaction')
     await mkdir(journal, { recursive: true })
     await writeFile(join(journal, 'transaction.json'), '{"operation":"activate"}')
     expect(await interrupted.select()).toMatchObject({ code: 'orcad_boot_record_unreadable' })
@@ -271,7 +271,7 @@ describe.skipIf(process.platform === 'win32')('supervised standalone boot select
     await mkdir(
       join(
         profile.userDataPath,
-        '.orca-remote',
+        '.kairo-remote',
         '.orcad-activation-transaction',
         RELAY_INSTALL_LOCK_NAME
       ),

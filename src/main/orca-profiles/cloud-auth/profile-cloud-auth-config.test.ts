@@ -62,13 +62,9 @@ describe('Kairo refuses every Orca-hosted cloud path', () => {
         true,
         true
       )
-    ).toMatchObject({
-      configured: true,
-      config: {
-        apiBaseUrl: 'https://login.onorca.dev',
-        authorizeEndpoint: 'https://login.onorca.dev/v1/desktop/auth/authorize',
-        clientId: 'orca-desktop'
-      }
+    ).toEqual({
+      configured: false,
+      setupMessage: ORCA_HOSTED_CLOUD_UNAVAILABLE_MESSAGE
     })
   })
 

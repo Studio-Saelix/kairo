@@ -23,7 +23,8 @@ import {
   type RetainedWorkerAuthority
 } from '../worker-terminal/worker-terminal-transfer'
 import { RETAINED_CHAT_BEFORE_BRIEF_STAGE } from './restart-cut-worker-start'
-import { dispatchedTaskCount } from './objective-dispatched-task-count'
+import { assertObjectiveSlotAvailable } from './objective-dispatched-task-count'
+import { reopenSettledAdoptedTask } from './reopen-settled-adopted-task'
 
 export function createStartingWorkerDispatch(
   this: OrchestrationDb,
@@ -148,16 +149,7 @@ export function createStartingWorkerDispatch(
       )
     }
     const { priorFailures } = claimTaskForStart(this, task, { retryOf: params.retryOf })
-    if (
-      params.objectiveSlotLimit !== undefined &&
-      dispatchedTaskCount(this.db, task.run_id) >= params.objectiveSlotLimit
-    ) {
-      throw new OrchestrationError(
-        'task_not_startable',
-        `Run ${task.run_id} already has ${params.objectiveSlotLimit} dispatched objective Tasks.`,
-        { taskId: task.id, effectsApplied: false }
-      )
-    }
+    assertObjectiveSlotAvailable(this.db, task, params.objectiveSlotLimit)
 
     const id = generateId('ctx')
     const creatorDispatchId = this.resolveCreatorDispatchId(params.creator)
@@ -300,31 +292,4 @@ export function attachWorkerDispatchStart(ctor: { prototype: object }): void {
   Object.assign(ctor.prototype, {
     createStartingWorkerDispatch
   })
-}
-
-/** A Task its paired coordinator reopened gets a new attempt here once its latest attempt settled. */
-function reopenSettledAdoptedTask(
-  db: OrchestrationDb,
-  task: TaskRow,
-  runId: string | undefined
-): void {
-  if (task.run_id !== runId) {
-    throw taskNotFoundError(`Task ${task.id} was not found in Run ${runId ?? ''}.`, {
-      taskId: task.id
-    })
-  }
-  const latest = db.getDispatchContext(task.id)
-  const worker = latest ? db.getWorkerDispatch(latest.id) : undefined
-  const settled = worker
-    ? ['succeeded', 'failed', 'stopped', 'abandoned'].includes(worker.state)
-    : !latest || ['completed', 'failed', 'circuit_broken'].includes(latest.status)
-  // A pending Task still waits on its dependencies; the ordinary promotion readies it.
-  if (settled && task.status !== 'ready' && task.status !== 'pending') {
-    transitionLifecycleWithDb(db.db, {
-      entity: 'task',
-      id: task.id,
-      from: task.status,
-      to: 'ready'
-    })
-  }
 }

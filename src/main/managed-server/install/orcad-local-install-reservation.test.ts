@@ -30,7 +30,7 @@ afterEach(async () => {
 async function installWithHeldGate(signal?: AbortSignal) {
   const root = await mkdtemp(join(tmpdir(), 'orca-upload-reservation-'))
   roots.push(root)
-  const store = join(root, '.orca-remote')
+  const store = join(root, '.kairo-remote')
   const slot = join(store, `orcad-${version}`)
   const source = join(root, 'source')
   const gate = join(store, LOCAL_INSTALL_GATE_FILENAME)

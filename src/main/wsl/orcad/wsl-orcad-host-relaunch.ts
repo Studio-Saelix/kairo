@@ -18,10 +18,7 @@ import type { WslOrcadHostTarget } from './wsl-orcad-host-target'
 import { readWslOrcadIncumbent } from './wsl-orcad-incumbent'
 import type { WslOrcadLaunchMode } from './wsl-orcad-active-probe'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import {
-  describeOrcadLiveWork,
-  type OrcadTerminalCensus
-} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 
 /** What the connect serves after checking a server started without the WSL host marker. */
 export type WslOrcadHostRelaunch =

@@ -365,7 +365,3 @@ export async function shutdownTelemetry(): Promise<void> {
     console.warn('[telemetry] shutdown error (ignored):', err)
   }
 }
-
-export function _setStoreForTests(store: Store | null): void {
-  storeRef = store
-}

@@ -15,10 +15,6 @@ import {
 
 const MAX_MANIFEST_PROBE_CANDIDATES = 6
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
 export function normalizeTagToVersion(tag: string): string {
   return tag.replace(/^v/i, '')
 }

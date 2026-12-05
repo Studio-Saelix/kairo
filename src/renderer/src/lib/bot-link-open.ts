@@ -2,7 +2,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { useAppStore } from '@/store'
 import type { Bot } from '../../../shared/bot-types'
 import { BOT_ACCESS_LINK_COPY } from '../../../shared/bots/bot-access-link-copy'
@@ -28,6 +27,7 @@ import {
   readUpdateNeededBotHosts
 } from './bot-catalog-snapshot'
 import { openBotHome, openBotHomeTab, refreshBots } from './bot-catalog'
+import { hostNames, sayUnreachable } from './bot-link-host-labels'
 import { botHostTarget, botTarget } from './bot-hosts'
 import {
   activateAiVaultStructuredSession,
@@ -74,21 +74,6 @@ function botLinkHostAnswers(): BotLinkHostAnswer<Bot, ExecutionHostId>[] {
       answer: { kind: 'no-capability' }
     }))
   ]
-}
-
-function hostNames(hostIds: readonly ExecutionHostId[]): string {
-  const state = useAppStore.getState()
-  return hostIds.map((hostId) => selectExecutionHostDisplayLabel(state, hostId)).join(', ')
-}
-
-function sayUnreachable(hostIds: readonly ExecutionHostId[]): void {
-  toast.info(
-    translate(
-      'bots.deepLink.unreachable',
-      "Couldn't reach {{hosts}}. The bot may be there; open the link again once it's back.",
-      { hosts: hostNames(hostIds) }
-    )
-  )
 }
 
 /** The chat a server bot's home linked to the thread, read fresh from the server's folders. */

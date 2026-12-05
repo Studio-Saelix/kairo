@@ -31,10 +31,10 @@ function manifest(id: string, orca: string): unknown {
 }
 
 it('pins the inherited Kairo plugin compatibility baseline to implemented capabilities', () => {
-  expect(ORCA_PLUGIN_COMPATIBILITY_VERSION).toBe('1.4.276')
-  expect(pluginHostVersion()).toBe('1.4.276')
-  expect(satisfiesOrcaEngineRange(pluginHostVersion(), '>=1.4.276')).toBe(true)
-  expect(satisfiesOrcaEngineRange(pluginHostVersion(), '>=1.4.277')).toBe(false)
+  expect(ORCA_PLUGIN_COMPATIBILITY_VERSION).toBe('1.4.291')
+  expect(pluginHostVersion()).toBe('1.4.291')
+  expect(satisfiesOrcaEngineRange(pluginHostVersion(), '>=1.4.291')).toBe(true)
+  expect(satisfiesOrcaEngineRange(pluginHostVersion(), '>=1.4.292')).toBe(false)
 })
 
 it('loads compatible local plugins and rejects newer engines.orca requirements', async () => {
@@ -46,11 +46,11 @@ it('loads compatible local plugins and rejects newer engines.orca requirements',
   await mkdir(incompatible)
   await writeFile(
     join(compatible, 'orca-plugin.json'),
-    JSON.stringify(manifest('compatible', '>=1.4.276'))
+    JSON.stringify(manifest('compatible', '>=1.4.291'))
   )
   await writeFile(
     join(incompatible, 'orca-plugin.json'),
-    JSON.stringify(manifest('incompatible', '>=1.4.277'))
+    JSON.stringify(manifest('incompatible', '>=1.4.292'))
   )
 
   const discovered = await discoverPlugins({

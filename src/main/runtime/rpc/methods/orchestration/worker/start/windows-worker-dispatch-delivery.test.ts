@@ -98,8 +98,8 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
   })
 
   it('builds the exact one-line pointer with intact backticks and quotes it safely for PowerShell and cmd.exe', () => {
-    expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'orca')).toBe(EXPECTED_POINTER)
-    expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'orca-dev')).toBe(EXPECTED_DEV_POINTER)
+    expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'kairo')).toBe(EXPECTED_POINTER)
+    expect(buildWindowsDispatchBriefPointer(DISPATCH_ID, 'kairo-dev')).toBe(EXPECTED_DEV_POINTER)
 
     for (const agent of [
       'codex',
@@ -369,7 +369,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       launchedAgent: 'muse'
     })
     expect(sentCalls).toHaveLength(1)
-    expect(sentCalls[0].prompt).toBe(buildWindowsDispatchBriefPointer(dispatch.id, 'orca'))
+    expect(sentCalls[0].prompt).toBe(buildWindowsDispatchBriefPointer(dispatch.id, 'kairo'))
     expect(sentCalls[0].leadLine).toBeUndefined()
 
     // Non-Windows (macOS / Linux / WSL / SSH): output is byte-for-byte identical to buildDispatchPreamble

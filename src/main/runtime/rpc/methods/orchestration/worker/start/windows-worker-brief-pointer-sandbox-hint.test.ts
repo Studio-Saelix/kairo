@@ -114,7 +114,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
     ).resolves.toBeUndefined()
 
     // Non-Full-access Windows Codex gets the reused windows-sandbox-cli-escalation sentence.
-    const expectedHinted = `${EXPECTED_POINTER} ${windowsSandboxCliEscalationRule('orca', 'worker_done')}`
+    const expectedHinted = `${EXPECTED_POINTER} ${windowsSandboxCliEscalationRule('kairo', 'worker_done')}`
     await expect(
       resolveWindowsWorkerStartupPrompt({
         ...baseArgs,
@@ -181,7 +181,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
       return { handle, accepted: true, bytesWritten: prompt.length }
     })
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
+      cliCommand: 'kairo',
       runsOnNativeWindows: true,
       runsInAntigravity: false,
       agent: 'codex'
@@ -203,7 +203,7 @@ describe('Windows worker brief pointer sandbox hint (STA-22777)', () => {
       launchedAgent: 'codex'
     })
     expect(sent).toEqual([
-      buildWindowsDispatchBriefPointerWithHint(dispatch.id, 'orca', 'windows-codex')
+      buildWindowsDispatchBriefPointerWithHint(dispatch.id, 'kairo', 'windows-codex')
     ])
   })
 })

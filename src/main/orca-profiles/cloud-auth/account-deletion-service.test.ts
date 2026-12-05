@@ -31,6 +31,7 @@ vi.mock('../cloud-session/profile-cloud-session-owner', () => ({
 }))
 
 import { installFakeAppEnvironment } from '../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
+import { KAIRO_CLOUD_CONFIGURED } from '../../../shared/kairo-cloud-policy'
 import {
   previewCurrentOrcaAccountDeletion,
   startCurrentOrcaAccountDeletion
@@ -45,7 +46,8 @@ function jsonReply(status: number, body: unknown): Response {
   })
 }
 
-describe('account-deletion-service', () => {
+// Kairo Cloud has no account-deletion endpoints yet, so builds expose the capability only when it does.
+describe.skipIf(!KAIRO_CLOUD_CONFIGURED)('account-deletion-service', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(FIXED_NOW_MS)

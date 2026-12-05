@@ -44,7 +44,7 @@ function fakeChild(): BrowserNetworkRelayChild & { stdout: PassThrough } {
 it('hands the tunnel exactly the bytes after the readiness sentinel', async () => {
   const child = fakeChild()
   const launching = launchBrowserNetworkRelay(
-    { homeDir: '.orca-remote/browser-network', run: async () => child },
+    { homeDir: '.kairo-remote/browser-network', run: async () => child },
     new AbortController().signal
   )
   await new Promise((resolve) => setImmediate(resolve))

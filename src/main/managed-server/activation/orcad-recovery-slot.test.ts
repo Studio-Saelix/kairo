@@ -43,7 +43,7 @@ const options: OrcadSlotOptions = {
   bindHost: '127.0.0.1',
   port: 6768
 }
-const identity = { version: '0.1.0+a67f', remoteDir: '/home/u/.orca-remote/orcad', buildHash: 'h' }
+const identity = { version: '0.1.0+a67f', remoteDir: '/home/u/.kairo-remote/orcad', buildHash: 'h' }
 
 let dataRoot = ''
 

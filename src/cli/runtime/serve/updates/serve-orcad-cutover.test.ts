@@ -74,12 +74,12 @@ process.on('message', (m) => {
   if (m.kind === 'arm' && mode === 'stalls-before-lock' && !m.unstalled) return whenUnstalled(() => process.emit('message', { ...m, unstalled: true }));
   if (m.kind === 'arm') {
     if (mode === 'loses-profile') process.exit(1);
-    const journal = JSON.parse(fs.readFileSync(join(root, '.orca-remote', '.orcad-activation-transaction', 'transaction.json'), 'utf8'));
+    const journal = JSON.parse(fs.readFileSync(join(root, '.kairo-remote', '.orcad-activation-transaction', 'transaction.json'), 'utf8'));
     fs.writeFileSync(lock, JSON.stringify({ ...journal.candidateProcess, identity: 'tester', version: '${CANDIDATE}',
       acquiredAt: '2026-12-01T00:00:00.000Z', nonce: 'candidate-lock' }));
     if (!m.admitted) return whenAdmitted(() => process.emit('message', { ...m, unstalled: true, admitted: true }));
     if (mode === 'changes-state' || mode === 'loses-snapshot') fs.writeFileSync(join(root, 'orca-data.json'), '{"state":"candidate"}\\n');
-    if (mode === 'loses-snapshot') { const snaps = join(root, '.orca-remote', 'orcad-state-snapshots');
+    if (mode === 'loses-snapshot') { const snaps = join(root, '.kairo-remote', 'orcad-state-snapshots');
       for (const dir of fs.readdirSync(snaps)) fs.rmSync(join(snaps, dir, 'state.tar'), { force: true }); }
     if (mode === 'never-binds') return;
     if (mode === 'crashes-before-bound') { fs.rmSync(lock); process.exit(7); }
@@ -89,7 +89,7 @@ process.on('message', (m) => {
         ownsFreshSessions: true, selfTest: { ok: true, coverage: 'pty-spawn', verdict: 'healthy', durationMs: 1 } } } } });
   }
   if (m.kind === 'commit') committed = true;
-  if (m.kind === 'commit') fs.copyFileSync(join(root, '.orca-remote', 'orcad-active.json'), join(root, 'record-when-serving'));
+  if (m.kind === 'commit') fs.copyFileSync(join(root, '.kairo-remote', 'orcad-active.json'), join(root, 'record-when-serving'));
 });
 `
 /** Like the real launcher: loads the server entry only while it matches the digest built into the launcher. */

@@ -39,7 +39,7 @@ describe('startup qualification of a standalone slot', () => {
     ).toBe(false)
     expect(
       await isQualifiableOrcadSlot(
-        join(userDataPath, '.orca-remote', 'runtimes'),
+        join(userDataPath, '.kairo-remote', 'runtimes'),
         profile,
         undefined
       )
@@ -54,7 +54,7 @@ describe('startup qualification of a standalone slot', () => {
     expect(await isQualifiableOrcadSlot(slotDir, aliased, undefined)).toBe(true)
     expect(
       await isQualifiableOrcadSlot(
-        join(alias, '.orca-remote', basename(slotDir)),
+        join(alias, '.kairo-remote', basename(slotDir)),
         profile,
         undefined
       )
