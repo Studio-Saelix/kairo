@@ -37,33 +37,12 @@ type PreviewPhase =
   | { kind: 'ready'; preview: AccountDeletionPreview }
   | { kind: 'preview-error'; reason: AccountDeletionPreviewErrorReason }
 
-
-/** Open Kairo Cloud's console in the browser and sign in when the host can issue a ticket. */
+/** Open the account console page in the system browser when the auth status names one. */
 async function openCloudConsoleHome(t: Translate, fallbackOrigin?: string): Promise<void> {
-  const openFallbackOrToast = (): void => {
-    if (fallbackOrigin && openAppHttpLink(fallbackOrigin, { destination: 'system' }) !== 'none') {
-      return
-    }
-    toast.error(t('settings.cloudConsole.openFailed', 'Couldn’t open the browser. Try again.'))
+  if (fallbackOrigin && openAppHttpLink(fallbackOrigin, { destination: 'system' }) !== 'none') {
+    return
   }
-  try {
-    const result = await window.api.orcaProfiles.openCloudConsole({ section: 'home' })
-    if (result.status !== 'opened') {
-      openFallbackOrToast()
-    } else if (result.ticketError) {
-      toast.warning(
-        t('settings.cloudConsole.signInFailed', 'Couldn’t sign you in to the console'),
-        {
-          description: t(
-            'settings.cloudConsole.signInFailedDetail',
-            'Your browser opened it anyway. Sign in there to continue.'
-          )
-        }
-      )
-    }
-  } catch {
-    openFallbackOrToast()
-  }
+  toast.error(t('settings.cloudConsole.openFailed', 'Couldn\u2019t open the browser. Try again.'))
 }
 
 function emailsMatch(typed: string, accountEmail: string): boolean {
@@ -214,7 +193,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
           onClose()
         }
         const signedOut = Boolean(signOutResult && signOutResult.auth.state !== 'connected')
-        toast.success(t('settings.deleteAccount.toast.title', 'Deleting your Orca account'), {
+        toast.success(t('settings.deleteAccount.toast.title', 'Deleting your Kairo account'), {
           description: signedOut
             ? t('settings.deleteAccount.toast.description', 'You’re signed out.')
             : t(

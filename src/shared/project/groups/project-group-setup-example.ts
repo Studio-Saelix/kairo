@@ -9,7 +9,7 @@ export function projectGroupSetupExample(
   const windows = platform === 'win32'
   const comment = windows ? 'REM' : '#'
   const shell = windows ? 'cmd' : 'posix'
-  const command = windows ? 'kairo' : KAIRO_CLI_SHELL_LAUNCHER
+  const command = windows ? 'kairo' : ORCA_CLI_SHELL_LAUNCHER
   const workspaceName = windows ? '"%ORCA_WORKSPACE_NAME%"' : '"$ORCA_WORKSPACE_NAME"'
   return [
     `${comment} Repo IDs are local to this machine; review them before sharing this script.`,

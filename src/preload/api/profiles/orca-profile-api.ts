@@ -71,8 +71,6 @@ export type OrcaProfileApi = {
   orgMemberRemove: (
     args: OrcaProfileOrgMemberRemoveArgs
   ) => Promise<OrcaProfileOrgMemberMutationResult>
-  /** Opens a web console page in the system browser, signed in when auth issues a ticket. */
-  openCloudConsole: (args: OrcaCloudConsoleOpenArgs) => Promise<OrcaCloudConsoleOpenResult>
   accountDeletionPreview: () => Promise<AccountDeletionPreviewResult>
   accountDeletionStart: (args: AccountDeletionStartArgs) => Promise<AccountDeletionStartResult>
 }

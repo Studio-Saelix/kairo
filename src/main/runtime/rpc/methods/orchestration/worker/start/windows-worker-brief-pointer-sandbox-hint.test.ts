@@ -13,7 +13,7 @@ import { deliverWorkerDispatchPreamble } from './readiness/deliver-worker-dispat
 
 const DISPATCH_ID = 'ctx_7a1e3c9b4d2f'
 const EXPECTED_POINTER =
-  'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from Orca by running `orca orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
+  'You are a worker started by Kairo, the multi-agent IDE you are running in. Get your task from Kairo by running `kairo orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
 
 const TERMINAL_MODE: AgentLaunchModeReceipt = {
   mode: 'terminal',

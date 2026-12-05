@@ -17,7 +17,6 @@ import {
   teamDisablesUpdatesFor
 } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
-import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { UpdateStatusRow } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
 
@@ -44,7 +43,6 @@ export function GeneralUpdateSettingsSection({
 
   const [appVersion, setAppVersion] = useState<string | null>(null)
   const installTarget = useAppStore((s) => s.retainedUpdateTarget)
-  const appIcon = useAppStore((s) => s.settings?.appIcon)
   const automaticUpdateMode = useAppStore((s) => resolveAutomaticUpdateMode(s.settings))
   const teamPolicy = useAppStore(
     (s) => getOrcaCloudTeamCapabilities(s.orcaProfileAuthStatus)?.teamPolicy
@@ -152,7 +150,6 @@ export function GeneralUpdateSettingsSection({
           model={model}
           status={updateStatus}
           appVersion={appVersion}
-          iconUrl={getBuiltInAppIconUrl(appIcon)}
           onDownload={handleDownload}
           onRestart={handleRestartToUpdate}
         />

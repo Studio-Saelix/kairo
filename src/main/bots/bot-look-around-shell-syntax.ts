@@ -1,6 +1,5 @@
 // How a look-around command reads as shell text: its characters, its chain parts and their words,
 // and the shell syntax named when a part isn't plain words.
-import { CLI_COMMAND_NAME } from '../../shared/app-lifecycle/identity/product-identity'
 
 import { ORCA_CLI_SHELL_LAUNCHER } from '../../shared/cli/orca-cli-display-command'
 

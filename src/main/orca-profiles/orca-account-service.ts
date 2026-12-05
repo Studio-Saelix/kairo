@@ -152,9 +152,6 @@ export class OrcaAccountService {
     return result
   }
 
-  openConsole(section: OrcaCloudConsoleSection): Promise<OrcaCloudConsoleOpenResult> {
-    return openOrcaCloudConsole(this.userDataPath(), section, this.openBrowser)
-  }
 
   accountDeletionPreview(): Promise<AccountDeletionPreviewResult> {
     return previewCurrentOrcaAccountDeletion(this.userDataPath())

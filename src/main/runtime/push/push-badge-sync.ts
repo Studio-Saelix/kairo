@@ -1,6 +1,5 @@
 // Keeps the gateway's copy of this host's Needs-you count current; the gateway sums every host's count into the phone's icon badge.
 import { randomUUID } from 'node:crypto'
-import { PRODUCT_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
 import type {
   MobilePushRegistration,
   MobilePushRegisterInput

@@ -11,7 +11,7 @@ import type { RuntimeAgentPromptWriteOptions } from './agent-prompt-write-option
 const PTY_ID = 'pty_resubmit'
 const HANDLE = 'term_resubmit'
 const PROMPT =
-  'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from Orca by running `orca orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
+  'You are a worker started by Kairo, the multi-agent IDE you are running in. Get your task from Kairo by running `kairo orchestration brief --dispatch ctx_7a1e3c9b4d2f`, then follow it.'
 
 class ResubmitTestRuntime extends OrcaRuntimeService {
   draftReads: (string | undefined)[] = []

@@ -4316,6 +4316,8 @@
     },
     "cloudConsole": {
       "manageInBrowser": "Manage in browser",
+      "signInFailed": "Couldn’t sign you in to the console",
+      "signInFailedDetail": "Your browser opened it anyway. Sign in there to continue.",
       "teamAdmin": {
         "description": "Manage your team in your browser.",
         "title": "Team & admin"
@@ -4339,10 +4341,7 @@
         "detail": "This permanently deletes your Kairo cloud account and signs you out on every device. You can’t undo this.",
         "message": "Delete Kairo account {{email}}?"
       },
-      "title": "Delete Kairo account",
-      "toast": {
-        "title": "Deleting your Kairo account"
-      }
+      "title": "Delete Kairo account"
     },
     "diagnostics": {
       "errors": {
@@ -4365,8 +4364,7 @@
         "manualUpgradeStatus": "Updates are installed from the release page; this build does not check for them.",
         "manualUpgradeStatusAppImage": "Updates are installed by downloading the AppImage from the release page; this build does not check for them.",
         "manualUpgradeStatusDeb": "Updates are installed from the deb package; this build does not check for them.",
-        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them.",
-        "title": "Kairo Updates"
+        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them."
       }
     },
     "integrations": {

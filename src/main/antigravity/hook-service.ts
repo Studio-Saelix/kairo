@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises'
 import type { SFTPWrapper } from 'ssh2'
-import { applicationAgentHookRemotePath } from '../../shared/app-lifecycle/identity/application-home'
 import type {
   AgentHookInstallState,
   AgentHookInstallStatus

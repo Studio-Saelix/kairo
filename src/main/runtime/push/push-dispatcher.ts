@@ -1,6 +1,5 @@
 // Send background push after socket fan-out without making sockets wait or fail on gateway results.
 import { PRODUCT_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
-import type { MobilePushRegistration } from '../../../shared/notifications/mobile-push-contract'
 import {
   allowsMobilePushDelivery,
   mobilePushAlertContent

@@ -70,7 +70,6 @@ export function createWebOrcaProfilesApi(): Partial<PreloadApi> {
       orgInviteRevoke: async () => ({ status: 'unconfigured' }),
       orgMemberChangeRole: async () => ({ status: 'unconfigured' }),
       orgMemberRemove: async () => ({ status: 'unconfigured' }),
-      openCloudConsole: async () => ({ status: 'unconfigured' }),
       accountDeletionPreview: async () => ({ status: 'unconfigured' }),
       accountDeletionStart: async () => ({
         status: 'failed',

@@ -27,7 +27,7 @@ type UpdateStatusRowProps = {
   model: UpdateStatusRowModel
   status: UpdateStatus
   appVersion: string | null
-  iconUrl: string
+  iconUrl?: string
   onDownload: () => void
   onRestart: () => void
 }
@@ -147,12 +147,14 @@ export function UpdateStatusRow({
     <div className="@container/about-status">
       {/* A tighter gap on the 256px card keeps the version clear of the widest action, Skip delay. */}
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 @max-xs/about-status:gap-x-2">
-        <img
-          src={iconUrl}
-          alt=""
-          aria-hidden
-          className="col-start-1 row-start-1 row-end-3 size-7 rounded-md"
-        />
+        {iconUrl ? (
+          <img
+            src={iconUrl}
+            alt=""
+            aria-hidden
+            className="col-start-1 row-start-1 row-end-3 size-7 rounded-md"
+          />
+        ) : null}
         <div
           title={version.suffix ? (appVersion ?? undefined) : undefined}
           className={cn(
