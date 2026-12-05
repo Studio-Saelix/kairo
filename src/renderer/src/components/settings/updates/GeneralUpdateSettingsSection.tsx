@@ -10,6 +10,7 @@ import { ReleaseChannelSection } from './ReleaseChannelSection'
 import { UpdateDelaySetting } from './UpdateDelaySetting'
 import { AutomaticUpdatesSetting } from './AutomaticUpdatesSetting'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { APPLICATION_UPDATES_CONFIGURED } from '../../../../../shared/updater/application-updates-capability'
 import { useNow } from '@/lib/window-activity/use-now'
 import {
@@ -25,6 +26,7 @@ export function GeneralUpdateSettingsSection({
 }: { headerAction?: React.ReactNode } = {}): React.JSX.Element {
   const t = useTranslate()
   const updateStatus = useAppStore((s) => s.updateStatus)
+  const appIcon = useAppStore((s) => s.settings?.appIcon)
   // Older hosts omit error versions; retain the target for accurate failure copy. Derived state,
   // not a ref, so the render stays pure.
   const [retainedVersion, setRetainedVersion] = useState<string | null>(null)
@@ -150,6 +152,7 @@ export function GeneralUpdateSettingsSection({
           model={model}
           status={updateStatus}
           appVersion={appVersion}
+          iconUrl={getBuiltInAppIconUrl(appIcon)}
           onDownload={handleDownload}
           onRestart={handleRestartToUpdate}
         />
