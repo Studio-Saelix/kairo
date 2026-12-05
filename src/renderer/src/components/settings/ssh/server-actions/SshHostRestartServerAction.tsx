@@ -109,7 +109,7 @@ function refusalText(result: Exclude<OrcadManagedRestartResult, { outcome: 'rest
   if (result.liveRelays) {
     return translate(
       'auto.components.settings.restartServer.keptChatsRunning',
-      'This host still has kept chats. Close them and any running terminals, then restart Orca’s server.'
+      'This host still has kept chats. Close them and any running terminals, then restart Kairo’s server.'
     )
   }
   return translate(

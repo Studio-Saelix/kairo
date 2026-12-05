@@ -64,7 +64,7 @@ export function buildPosixFormHookPostCommand(options: PosixFormHookPostOptions)
 
   if (options.includeLaunchToken) {
     return [
-    '[ "${KAIRO_AGENT_HOOK:-}" = 1 ] || exit 0',
+      '[ "${KAIRO_AGENT_HOOK:-}" = 1 ] || exit 0',
       '{',
       ...resolveEndpointCurlConfigLines('  '),
       '  if [ -n "$orca_hook_token_cfg" ] && [ -z "${ORCA_AGENT_LAUNCH_TOKEN:-}" ]; then',

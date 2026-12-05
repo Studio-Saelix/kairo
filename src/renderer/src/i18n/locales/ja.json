@@ -118,8 +118,7 @@
         "administratorRestartSummary": "ローカルのターミナルと Agent は閉じられます。Windows が承認を求めます。",
         "orcaCouldNotRestart": "Kairo を再起動できませんでした。",
         "manualAdministratorSteps": "手動の手順",
-        "restartOrca": "再起動",
-        "administratorDocumentation": "ガイドを読む"
+        "restartOrca": "再起動"
       },
       "limit": {
         "label": "実行中のターミナルの上限",
@@ -921,8 +920,6 @@
       "released": "{{released}} にリリース",
       "progress": "Kairo {{version}} が利用可能になるまでの時間",
       "skipDelayOnceHint": "このリリースを今すぐ確認します。遅延の設定は変わりません。",
-      "upToDateWithHeld": "最新の状態です。新しいリリースは {{date}} まで保留中です。",
-      "heldReleaseReady": "新しいリリースの準備ができました。入手するにはアップデートを確認してください。",
       "keywordDelay": "遅延",
       "keywordCooldown": "クールダウン",
       "keywordSecurity": "セキュリティ",
@@ -1552,19 +1549,11 @@
       "retry": "再試行"
     },
     "cloudConsole": {
-      "teamAdmin": {
-        "title": "チームと管理",
-        "description": "ブラウザでチームを管理します。"
-      },
-      "manageInBrowser": "ブラウザで管理",
-      "openFailed": "ブラウザを開けませんでした。もう一度お試しください。",
-      "signInFailed": "コンソールにサインインできませんでした",
-      "signInFailedDetail": "コンソールはブラウザで開きました。続行するには、そこでサインインしてください。"
+      "teamAdmin": {},
+      "openFailed": "ブラウザを開けませんでした。もう一度お試しください。"
     },
     "about": {
-      "star": {
-        "starred": "スター済み"
-      },
+      "star": {},
       "servers": {
         "readyCount": "{{value0}} 件準備完了",
         "updateAll": "すべて更新",
@@ -2704,7 +2693,6 @@
           "kimiCredentialsUnreadable": "Kimi の認証情報を読み取れません",
           "kimiNotSignedIn": "Kimi Code にサインインしていません",
           "kimiQuotaWindowsMissing": "Kimi の使用量レスポンスにクォータの期間が含まれていませんでした",
-          "kimiSessionExpired": "Kimi のセッションの有効期限が切れました — kimi を実行してから（{{where}}）、使用量の取得を再試行してください。",
           "kimiUsageFailedHttp": "Kimi の使用量リクエストに失敗しました（HTTP {{status}}）",
           "kimiUsageRequestFailed": "Kimi の使用量リクエストに失敗しました",
           "kimiUsageUnauthorizedHttp": "Kimi の使用量リクエストが認証されていません（HTTP {{status}}）",
@@ -2769,18 +2757,7 @@
       },
       "feedback": {
         "image": {
-          "attachments": {
-            "fallbackName": "画像の添付",
-            "unsupportedType": "{{fileName}} は対応していない画像形式です。",
-            "empty": "{{fileName}} は空です。",
-            "tooLarge": "{{fileName}} は {{maxSize}} を超えています。",
-            "tooMany": "画像は最大 {{maxCount}} 件まで添付できます。",
-            "dimensionsTooLarge": "{{fileName}} は画像サイズが大きすぎるため、安全にプレビューできません。",
-            "invalidImage": "{{fileName}} は有効な画像として読み取れません。",
-            "additionalErrors_other": "ほかに {{count}} 件の画像を添付できませんでした。",
-            "totalTooLarge": "{{fileName}} を追加すると添付ファイルの合計が {{maxSize}} を超えます。",
-            "compressed": "{{fileName}} を添付ファイルの上限に収めるため、{{originalSize}} から {{size}} に圧縮しました。"
-          }
+          "attachments": {}
         }
       }
     },
@@ -2971,8 +2948,7 @@
         "fc5cc29955": "オプトアウト",
         "958d2cc31b": "使用している機能を匿名でカウントすることは、何を構築するかを優先するのに役立ちます。ファイルの内容、プロンプト、ターミナル出力など、あなたを特定するものは何もありません。 [設定] -> [プライバシーとテレメトリ]でいつでも変更できます。",
         "9784b4d7bc": "次に何を構築するかを決定するのにご協力ください",
-        "fcbee32f08": "テレメトリ通知",
-        "d1deebb050": "プライバシーポリシー"
+        "fcbee32f08": "テレメトリ通知"
       },
       "GitHubItemDialog": {
         "refreshTask": "タスクを更新",
@@ -3280,11 +3256,7 @@
         "moveDownWorkspace": "次のワークスペースを選択",
         "installGit": "Git をインストール",
         "installGitHubCli": "GitHub CLI をインストール",
-        "learnMore": "詳しく見る",
-        "c1cf168479": "非表示",
-        "0d0ace8861": "GitHub でスターを付ける",
-        "ec43b38ba7": "GitHub でスター済み",
-        "157bb5ecbb": "GitHub を開く"
+        "learnMore": "詳しく見る"
       },
       "LinearIssueMarkdownDescriptionEditor": {
         "d9c47069ef": "Markdown",
@@ -3394,9 +3366,6 @@
       },
       "NewWorkspaceComposerCard": {
         "openExistingWorkspace": "既存のワークスペースを開く",
-        "cbb47ee0dc": "ローカル Git プロジェクトでのみ使用できます。",
-        "d861de981b": "まばらなチェックアウト",
-        "090cfedeb4": "メモを書く",
         "f8728aa4f9": "注記",
         "0ee17638fe": "ワークスペース名",
         "2688050e4b": "名前",
@@ -3436,8 +3405,6 @@
         "chooseRunTarget": "ターゲットを選択",
         "noRunTargets": "このプロジェクトには実行ターゲットが準備されていません。",
         "perWorkspaceEnvHint": "レシピからオンデマンド環境をプロビジョニングする",
-        "branchName": "ブランチ名",
-        "branchNamePlaceholder": "feature/my-branch",
         "connectTimedOut": "接続がタイムアウトしました。バックグラウンドで接続が続いている可能性があります。",
         "connectingHost": "接続中…",
         "connectHost": "接続",
@@ -4050,7 +4017,6 @@
           "statusDownloaded": "アップデートのインストール準備完了",
           "statusError": "更新エラー"
         },
-        "b3b02a9d84": "再試行",
         "2d6c3703a9": "アップデート中もターミナルのセッションとほとんどのチャットは中断されません。"
       },
       "WorktreeJumpPalette": {
@@ -4063,15 +4029,11 @@
         "52404f8096": "現在のタブ",
         "739bda980c": "プライマリ",
         "556e7232ca": "現在",
-        "684e8d7bc2": "最近のワークツリーと開いているタブを収集します。",
-        "ff908adfe9": "ジャンプターゲットを読み込み中",
         "4ee378034d": "移動先…",
         "f7fda8d562": "まず、ワークツリーを作成するか、Kairo でタブを開きます。",
         "1628fd7dfa": "アクティブなワークツリー、設定、操作、または開いているタブがありません",
         "b781ae05e3": "入力してワークツリー、設定、タブ、操作を検索します。",
         "f60f8730be": "他に切り替えるワークツリーがない",
-        "c4afa68159": "ワークツリー、プロジェクト、設定、操作、タブタイトル、Agent プロンプト、URL、PR、またはポートを試してください。",
-        "dbd9d87eec": "検索に一致する結果はありません",
         "2c38630a01": "ワークスペースはもう存在しません",
         "7726ce9970": "「モバイルエミュレータ」タブは存在しません",
         "d7d496a451": "ブラウザページはもう存在しません",
@@ -4090,7 +4052,6 @@
         "projectBadge": "プロジェクト",
         "repoGroupBadge": "リポジトリグループ",
         "pluginCommandFailed": "プラグインのコマンドを実行できませんでした。",
-        "27f10cca63": "チャット、ターミナル、ワークスペース、タスク、設定、操作を検索します…",
         "2770f02910": "チャット、ターミナル、ワークスペース、タスク、設定、操作を検索します",
         "recentChatsTerminalsHeader": "最近のチャットとターミナル",
         "lastActiveTime": "最後にアクティブになったのは{{value0}}前です",
@@ -4526,7 +4487,6 @@
           },
           "PendingNativeChatCreation": {
             "sendBlockedFailed": "送信するにはワークツリーの作成を再試行してください",
-            "sendBlockedHeld": "ワークツリーの準備ができると送信されます",
             "openingChat": "チャットを開いています…"
           },
           "WorktreeSetupSteps": {
@@ -5828,10 +5788,7 @@
             "showRemaining": "残りの使用量を表示",
             "showUsed": "使用済みの使用量を表示"
           },
-          "AntigravityUsageNoticeRow": {
-            "aboutAria": "Antigravityの使用状況について",
-            "whyOptIn": "使用状況の確認はデフォルトでオフです。オフのままでも、Orca上でAntigravityは通常通り動作します。"
-          }
+          "AntigravityUsageNoticeRow": {}
         }
       },
       "stats": {
@@ -6106,37 +6063,11 @@
           "tooOldTitle": "{{value0}} はまだ使用量を報告できません",
           "tooOldBody": "古いバージョンの Kairo が動作しています。ここでトークン使用量を確認するには、{{value0}} の Kairo を更新してください。"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "Xで共有する",
-          "b295c1c75d": "画像をコピーする",
-          "bd82c76a70": "コピーしました",
-          "bce08eccb9": "共有の使用状況",
-          "cecefa7c32": "共有"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "セッション ·",
-          "66c83284cf": "デイリートークン",
-          "b760c0b622": "最上位モデル",
-          "2d9eb39264": "総トークン数",
-          "beb6f24f37": "推定コスト",
-          "da62578d9d": "使用量",
-          "0eb31e79ee": "Kairo IDE",
-          "960324e9b8": "イベント",
-          "6adac63cfe": "ターン"
-        },
+        "ShareUsageButton": {},
+        "ShareUsageCard": {},
         "share": {
           "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/Studio-Saelix/kairo",
-              "d864fc5f98": "出力",
-              "5d66fdd7c2": "入力",
-              "7080aeaebb": "推論",
-              "4ee864629a": "キャッシュされた入力",
-              "33d38e2177": "出力",
-              "c2d7b23d57": "入力",
-              "9d166247ee": "キャッシュ書き込み",
-              "cc28cb965e": "キャッシュ読み取り"
-            }
+            "utils": {}
           }
         }
       },
@@ -7018,12 +6949,7 @@
           "4e8f5710d3": "Kairo を再起動できませんでした。",
           "5161eef55d": "Kairo を再起動しています…",
           "f8a2c91d4e": "マイルストーン",
-          "b7e4d2a19c": "オンボーディング",
-          "eb9884e55b": "Discord",
-          "5f83d86d92": "変更履歴",
-          "cdc87f897e": "ドキュメント",
-          "4cf5b868d7": "フィードバックを送信する",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "オンボーディング"
         },
         "SidebarToolbar": {
           "87d0064026": "ワークスペースボードは下部バーに移動しました",
@@ -7871,23 +7797,16 @@
           "branch": {
             "batch": {
               "toast": {
-                "a3cdd9d9e6_one": "マージされていないコミットが含まれている可能性があるため、Git は {{count}} ローカルブランチを保持しました。保持されたブランチはワークスペースフォルダーを保持しません。彼らのコミットはリポジトリに残ります。 Kairo はバックグラウンドでワークスペースのディスク領域を解放し続ける可能性があります。",
-                "a3cdd9d9e6_other": "Git では、マージされていないコミットが含まれる可能性があるため、{{count}} ローカルブランチを保持しました。保持されたブランチはワークスペースフォルダーを保持しません。彼らのコミットはリポジトリに残ります。 Kairo はバックグラウンドでワークスペースのディスク領域を解放し続ける可能性があります。",
-                "6310412304_one": "{{count}} ブランチをレビューする",
-                "6310412304_other": "{{count}} ブランチを確認する",
                 "cea24c2b7d_one": "{{count}} ワークスペースが削除されました",
                 "cea24c2b7d_other": "{{count}} ワークスペースが削除されました",
                 "0e0379f24a_one": "{{count}} ブランチは保持されました",
                 "0e0379f24a_other": "{{count}} ブランチが保持されました",
-                "4cf75caab7": "{{value0}}、{{value1}}",
                 "e61d78054f": "ローカルブランチの削除: {{value0}}",
                 "1e1a5f6763": "ローカルブランチが削除されました: {{value0}}",
                 "43d9395605": "{{value0}} は削除されましたが、{{value1}} は削除されていません",
                 "d42f1f14e0_one": "{{count}} ブランチを再試行します",
                 "d42f1f14e0_other": "{{count}} ブランチを再試行",
                 "0e0379f24a": "{{count}} ブランチが保持されました",
-                "6310412304": "{{count}} ブランチを確認する",
-                "a3cdd9d9e6": "Git では、マージされていないコミットが含まれる可能性があるため、{{count}} ローカルブランチを保持しました。保持されたブランチはワークスペースフォルダーを保持しません。彼らのコミットはリポジトリに残ります。 Kairo はバックグラウンドでワークスペースのディスク領域を解放し続ける可能性があります。",
                 "cea24c2b7d": "{{count}} ワークスペースが削除されました",
                 "d42f1f14e0": "{{count}} ブランチを再試行"
               }
@@ -8099,36 +8018,8 @@
           "emptyName": "Agent が使用できる名前を返しませんでした",
           "unknown": "命名用の Agent でエラーが発生しました"
         },
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "キャンセル",
-          "8de03e23c5": "入力したフィードバックのみを送信するか、「gh」に接続して GitHub ID を含めます。",
-          "d20439c560": "GitHub ID を確認しています…",
-          "5b120b9634": "匿名で送信",
-          "c9e5ea0791": "GitHub:",
-          "d46ddd66fc": "何を改善できるでしょうか?",
-          "3460258a54": "Xをフォロー",
-          "26108d3699": "Discord に参加",
-          "d245c4ef6c": "GitHub Issue",
-          "9b33530b3d": "その他の連絡方法",
-          "a828fa4aee": "何が機能しているのか、何が壊れているのか、Kairo が次に何をすべきかを共有します。",
-          "0eb643f07f": "フィードバックを送信する",
-          "60b721e857": "フィードバックの送信に失敗しました。もう一度試す。",
-          "7a46c228b8": "フィードバックありがとうございます。",
-          "a2fd890d9e": "送信する前に、フィードバックを入力してください。",
-          "f2e42e1307": "送信",
-          "69969ba364": "送信中…",
-          "imageReadFailed": "添付された画像を読み取れませんでした。もう一度添付してください。",
-          "attachWhileSending": "現在のフィードバックの送信が完了してから、画像を追加してください。",
-          "imagesNotDelivered": "フィードバックを送信しましたが、画像が届いたかどうかは確認できませんでした。",
-          "imagesNotIncluded": "フィードバックを送信しました。スクリーンショットをアップロードできなかったため、含まれていません。",
-          "imagesRejected": "フィードバックを送信しました。スクリーンショットが大きすぎてアップロードできなかったため、含まれていません。"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "preparing": "添付ファイルを準備しています…",
-          "attachImages": "Attach",
-          "removeImage": "{{fileName}} を削除",
-          "screenshotsHint": "スクリーンショットを最大 {{count}} 件、合計 {{maxSize}} まで添付できます"
-        }
+        "SidebarFeedbackDialog": {},
+        "SidebarFeedbackImageAttachments": {}
       },
       "shared": {
         "useDaemonActions": {
@@ -8767,10 +8658,7 @@
           },
           "worktreeCardStyle": {
             "title": "カードのスタイル",
-            "copy": "サイドバーでのワークスペースカードの見た目を選択します。",
-            "ariaLabel": "カードのスタイル",
-            "classic": "クラシック",
-            "experimental": "実験的機能"
+            "classic": "クラシック"
           },
           "appRail": {
             "title": "アプリレール",
@@ -8870,19 +8758,8 @@
           "8a52ca1d02": "リリースノート",
           "02dc082e70": "アップデートのダウンロードを開始できませんでした。",
           "ceb579abaf": "アプリのアップデートを確認し、新規 Kairo バージョンをインストールします。",
-          "bd79d412f0": "更新チェックに失敗しました。 {{value0}}",
-          "b9ad70c30d": "アップデートエラー。 {{value0}}",
-          "f40d88390d": "最新バージョンを使用しています。",
-          "31fd7150cf": "アップデートをチェックしています…",
-          "d69a09b672": "アップデートは起動時に自動的にチェックされます。",
           "6d27bd46e3": "アップデートをチェックする",
-          "downloadUpdate": "アップデートをダウンロード",
-          "restartToUpdate": "再起動して更新",
-          "versionAvailable": "バージョン {{version}} が利用できます。",
-          "externallyManagedVersionAvailable": "バージョン {{version}} が利用できます。このバージョンは Kairo からインストールできないため、システムのパッケージマネージャーで更新してください。",
-          "versionReadyToInstall": "バージョン {{version}} をインストールできます。",
-          "versionInstalling": "バージョン {{version}} をインストールしています。",
-          "downloadingVersion": "バージョン {{version}} をダウンロード中（{{percent}}%）…"
+          "externallyManagedVersionAvailable": "バージョン {{version}} が利用できます。このバージョンは Kairo からインストールできないため、システムのパッケージマネージャーで更新してください。"
         },
         "GeneralWorkspaceSettingsSection": {
           "3d538a98f7": "ワークスペースの「開く」メニューから利用可能なアプリを選択します。",
@@ -9299,8 +9176,7 @@
           "79a0f3c16c": "テレメトリは、",
           "e3970bbbf5": "CI 環境変数が設定されているため、テレメトリは無効になっています。設定を解除して再起動してください。",
           "fe904ac984": "匿名の使用状況データを共有する",
-          "8bfdd23a88": "次に何を構築するかを考えるのに協力してください。 Kairo は、使用した機能と問題が発生した場所の匿名のカウントを送信します。",
-          "77410e0566": "プライバシーポリシー"
+          "8bfdd23a88": "次に何を構築するかを考えるのに協力してください。 Kairo は、使用した機能と問題が発生した場所の匿名のカウントを送信します。"
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "{{value0}} を削除",
@@ -9457,21 +9333,14 @@
           "b0a0c14a1c": "サイドバーとタブのプロジェクト固有の表示詳細。",
           "removeProjectAllHosts": "このプロジェクトを、設定済みのすべてのホストの Kairo から削除します。",
           "removeProjectCheckout": "このチェックアウトを Kairo から削除します。このプロジェクトの他のチェックアウトは残ります。",
-          "removeProjectKeepCheckouts": "このプロジェクトを Kairo から削除します。独自の設定を持つチェックアウトは残ります。",
           "ee5a290616": "フォルダーとして開きます。このワークスペースでは Git 機能を使用できません。",
           "323debba71": "タイプ：",
           "499a437335": "身元",
-          "availableHostsDescription": "このプロジェクトがセットアップ済みのホスト。",
-          "availableHostsHelp": "プロジェクトのパスとワークツリー設定はホストごとに異なります。ワークスペースの作成では、準備が整った任意のセットアップを対象にできます。",
-          "viewingHost": "表示中のホスト",
-          "currentSetup": "現在",
           "hostSetupStateReady": "準備完了",
           "hostSetupStateNotSetUp": "未設定",
           "hostSetupStateSettingUp": "設定中",
           "hostSetupStateError": "エラー",
           "hostSetupStateUnsupported": "未対応",
-          "setupPathPending": "パス保留中",
-          "openSetup": "オープン",
           "removeSetup": "削除",
           "hostSetupBlockedVersion": "Kairo サーバーのバージョンに互換性がありません",
           "hostSetupMissingCapability": "このホストでプロジェクトをセットアップするには、Kairo を更新してください",
@@ -9488,9 +9357,6 @@
           "cloneHost": "クローン",
           "creatingPendingSetup": "追加中…",
           "hostSetupCheckingCapability": "ホスト機能を確認中",
-          "hostAvailability": "ホストの可用性",
-          "hostAvailabilityHelp": "別の接続ホストに同じプロジェクトを追加します。",
-          "addToAnotherHost": "別のホストに追加",
           "addProjectHost": "ホストにプロジェクトを追加",
           "addProjectHostHelp": "このプロジェクトをどこで利用可能にするかを選択します。",
           "closeHostSetup": "閉じる",
@@ -9517,13 +9383,11 @@
           "externalWorktreesGlobal": "グローバルデフォルト: {{value0}}",
           "useGlobal": "グローバル設定を使用",
           "hostStateWorkspaceWindowClosed": "ワークスペースウィンドウを閉じた",
-          "hostWorkspaceWindowClosedHelp": "サーバーにはアクセスできますが、Kairo ウィンドウが閉じています。このセットアップを使用するには、{{value0}} で Kairo を開いてください。",
           "07deadaa00": "表示名",
           "41ccd99b57": "プロジェクトのランタイム",
           "04eebebbea": "プロジェクトの削除",
           "38df44846b": "デフォルトのワークツリーベース",
           "077dc18a4a": "グローバルを使用する",
-          "82733ff808": "利用可能なホスト",
           "5ff7788414": "ワークツリーの場所",
           "e856e61455": "プロジェクトアイコン"
         },
@@ -10652,9 +10516,7 @@
             "ba1f9d39a6": "Antigravity 使用量",
             "antigravityUsageDescription": "ステータスバーに Antigravity サブスクリプションの使用量を表示します。",
             "antigravityKeyword": "antigravity",
-            "51b0ccd6a2": "google",
-            "468448bba4": "水彩",
-            "f586abfa35": "青"
+            "51b0ccd6a2": "google"
           }
         },
         "auto": {
@@ -11157,14 +11019,7 @@
             "66395fb7ff": "エディターフォント",
             "aa1c06eb2c": "デフォルトの差分ビュー",
             "8ad175042b": "リッチ Markdown のスペルチェック",
-            "da5c42780e": "アプリで開く",
-            "bdfb6dc21b": "のように",
-            "e6b01c8e30": "フィードバック",
-            "b65665703a": "サポート",
-            "06ea5a69a6": "GitHub",
-            "e4fb4516d0": "星",
-            "e0b8c8bc25": "gh CLI を介して GitHub スターでプロジェクトをサポートします。",
-            "36a72f0d9e": "GitHub 上のスター Kairo"
+            "da5c42780e": "アプリで開く"
           }
         },
         "git": {
@@ -12277,11 +12132,6 @@
                   "793a06e899": "再確認",
                   "1a9475dace": "詳しく見る",
                   "19fb419c12": "Gitea の認証情報は設定されていますが、認証できませんでした。トークン、API ベース URL、リポジトリの権限を確認し、環境変数を変更した場合は Kairo を再起動してください。",
-                  "60708f23da": "は、Kairo がリモートから API URL を取得できない場合のみ設定します。",
-                  "709057ad91": "ORCA_GITEA_API_BASE_URL",
-                  "6da9dfa5de": "（プライベートリポジトリ用）。また、",
-                  "6d5c2a3005": "ORCA_GITEA_TOKEN",
-                  "fcbe0469fd": "パブリックリポジトリは git リモートから検出されます。設定:",
                   "0613928cb3": "このランタイムでは、Gitea の状態をまだ取得できません。",
                   "05863d2599": "Gitea REST API 経由の PR とコミットステータス。",
                   "52f75876be": "検出されたリポジトリの PR とコミットステータス",
@@ -13184,7 +13034,6 @@
           "loadingBuilds": "バージョンを読み込み中…",
           "noBuilds": "バージョンが見つかりません",
           "refresh": "バージョン一覧を更新",
-          "willSwitch": "{{value0}} → {{value1}}",
           "webUnavailable": "バージョンの切り替えはデスクトップアプリでのみ利用できます。",
           "downloadInstaller": "インストーラーをダウンロードする",
           "manualInstallHint": "「{{value0}}」チャンネルの Windows 版は署名されていないため、アプリ内の更新機能では署名済みのバージョンに上書きインストールできません。ダウンロードしたインストーラーを一度実行してください。Windows に発行元不明の警告が表示されます。その後は、「{{stable}}」に戻す場合も含め、ここからバージョンを切り替えられます。",
@@ -14168,9 +14017,7 @@
           "use": "使用"
         },
         "PluginsAlphaNotice": {
-          "label": "アルファ版：",
-          "body": "プラグインのインターフェースは変更される可能性があります。細かな違いが生じることがあります。",
-          "dismiss": "アルファ版のお知らせを閉じる"
+          "body": "プラグインのインターフェースは変更される可能性があります。細かな違いが生じることがあります。"
         },
         "PluginStatus": {
           "needsReview": "レビュー待ち",
@@ -14392,43 +14239,8 @@
           "shownPluginCount_other": "これを含む {{count}} 件の一致するプラグインを表示",
           "samePublisher": "{{value0}} として掲載された他のプラグイン"
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "GitHub 上のスター Kairo",
-          "964acc6bb4": "スター"
-        },
-        "orcaAccount": {
-          "connected": "接続済み",
-          "reconnectRequired": "セッションの有効期限が切れました。クラウド機能を使用するには、再度サインインします。",
-          "unavailable": "このビルドでは Kairo サインインは利用できません。",
-          "signedOut": "サインインして、Artifacts や Kairo Relay などのクラウド機能を使用して Kairo を拡張します。",
-          "checking": "アカウントのステータスを確認しています…",
-          "account": "Kairo アカウント",
-          "signOut": "サインアウト",
-          "signInAgain": "再度サインインしてください",
-          "signIn": "Kairo にサインインする",
-          "title": "Kairo アカウント",
-          "description": "作業を即座に共有し、どこにいても Kairo Mobile からデスクトップにアクセスできます。",
-          "searchDescription": "Artifacts と Kairo Relay で使用されるアカウントにサインインまたはサインアウトします。",
-          "managed": "一部の Kairo 設定はチームによって管理されています。",
-          "deviceReportNamedViewers": "{{teams}} のオーナーと管理者は、このデバイスからのレポートを表示できます。",
-          "deviceReportViewers": "チームのオーナーと管理者は、このデバイスからのレポートを表示できます。",
-          "reportingDetails": "デバイスレポートの詳細",
-          "reportingDisclosure": "「デバイス」ビューには、Kairo のバージョン、リリースチャンネル、デバイス名、プラットフォーム、アップデートの状態、Kairo がインストールできなかった必須プラグイン、デバイスが最後にレポートした日時が表示されます。",
-          "benefitsTitle": "アカウントに含まれています",
-          "artifactsTitle": "成果物の共有",
-          "artifactsDescription": "HTML ファイルと Markdown ファイルを公開し、Kairo からのすべての共有リンクを管理します。",
-          "relayTitle": "Kairo リレー",
-          "relayDescription": "Kairo Mobile を携帯電話または Wi-Fi 経由でこのデスクトップに接続します。",
-          "skillsTitle": "スキルの共有",
-          "skillsDescription": "1 つのスキルまたはスキルセット全体を非公開リンクで共有し、使用するマシンにインストールします。",
-          "keywordAccount": "アカウント",
-          "keywordLogin": "ログイン",
-          "keywordLogout": "ログアウト",
-          "keywordSignIn": "サインイン",
-          "keywordSignOut": "サインアウト",
-          "keywordRelay": "リレー",
-          "keywordCloud": "雲"
-        }
+        "GeneralSupportSection": {},
+        "orcaAccount": {}
       },
       "right": {
         "sidebar": {
@@ -14492,8 +14304,7 @@
             "741ff8a0d2": "プッシュして{{value0}}を作成"
           },
           "FileExplorer": {
-            "79b1537dd3": "ファイルを参照するワークスペースを選択",
-            "2f4483d6c4": "このフィルターに一致するファイルはありません"
+            "79b1537dd3": "ファイルを参照するワークスペースを選択"
           },
           "FileExplorerBackgroundMenu": {
             "3b5e2dcb8d": "新規フォルダー",
@@ -14536,7 +14347,6 @@
             "31b4c3195d": "エクスプローラーのその他の操作",
             "d95e30fe28": "エクスプローラーを更新する",
             "6026b16950": "すべて折りたたむ",
-            "c1f3f3ec70": "ファイル内容を検索",
             "openInApp": "{{app}} で開く"
           },
           "FileExplorerTreeStatus": {
@@ -14649,17 +14459,7 @@
             "localPortInUse": "ポート {{port}} は使用中です。別のローカルポートを選択してください。",
             "localPortRequiresPrivileges": "ポート {{port}} には管理者権限が必要です。1024 以上のローカルポートを使用してください。"
           },
-          "Search": {
-            "1abfb25a66": "ファイル内を検索するために入力します",
-            "d56d140747": "Enterを押して検索します",
-            "98c8435e36": "検索するワークスペースを選択",
-            "dcc294f28d": "(結果は切り捨てられています)",
-            "resultsInFiles": "{{files}}に {{results}}",
-            "resultCount_one": "{{count}} 件の結果",
-            "resultCount_other": "{{count}} 件の結果",
-            "fileCount_one": "{{count}} 個のファイル",
-            "fileCount_other": "{{count}} 個のファイル"
-          },
+          "Search": {},
           "SearchFilters": {
             "01e4671ccf": "除外するファイル (例: *.min.js、dist/**)",
             "0a6412a895": "除外するファイル",
@@ -14734,7 +14534,6 @@
             "a6eda33521": "{{value0}} タイトル",
             "02d8c04339": "AI を使用して {{value0}} の詳細を生成する",
             "aee92f8684": "生成",
-            "e868cec4e1": "生成中…",
             "b355e740b2": "{{value0}} の詳細生成を停止する",
             "e1970d327d": "新規 {{value0}}",
             "f4c766f1ca": "この実行用の Agent とコマンドテンプレートを選択します。",
@@ -15793,16 +15592,8 @@
             "remoteDescription": "「{{value0}}」は {{value2}} から削除されます。削除後は {{value1}} 自身のコマンドラインからも再開できなくなります。",
             "confirm": "削除"
           },
-          "FileExplorerNameFilter": {
-            "26fb73c6e3": "ファイルを検索",
-            "4d5a6b2a49": "ファイルフィルターをクリア",
-            "7a9fb1e6aa": "内容"
-          },
-          "FileExplorerViewSwitch": {
-            "c4e9a2b713": "名前",
-            "b3c8f1a902": "ファイル名でフィルター",
-            "f8a2c4d1e0": "エクスプローラー検索モード"
-          },
+          "FileExplorerNameFilter": {},
+          "FileExplorerViewSwitch": {},
           "GitHistoryCommitFiles": {
             "b2c3d4e5f6": "このコミットにはファイルの変更がありません"
           },
@@ -19598,8 +19389,7 @@
           "unconfiguredCopy": "このマシンでは Orca アカウントのサインインがまだ設定されていません。",
           "deleteManyDescription_other": "{{count}} 件のアーティファクトは、公開リンクで利用できなくなります。",
           "deleteNamedFailed": "「{{name}}」を削除できませんでした。",
-          "deleteBatchStopped_other": "「{{name}}」を削除できませんでした。残りの {{count}} 件は削除されていません。",
-          "openAccountSettings": "アカウント設定を開く"
+          "deleteBatchStopped_other": "「{{name}}」を削除できませんでした。残りの {{count}} 件は削除されていません。"
         },
         "ArtifactPublishButton": {
           "a4a49da6af": "成果物として共有",
@@ -19705,9 +19495,6 @@
         }
       },
       "ComposerParentWorktreePicker": {
-        "label": "親ワークツリー",
-        "noParent": "親なし",
-        "description": "このワークスペースをサイドバー内の別のワークスペースの配下にネストします。ベースブランチは変更されません。",
         "searchPlaceholder": "ワークスペースを検索...",
         "noMatches": "一致する項目がありません。"
       },
@@ -20095,58 +19882,20 @@
         "startFailedShort": "Agent が起動しませんでした。",
         "commandNotRunnableShort": "設定のコマンドで Agent が起動しませんでした。"
       },
-      "StarNagCard": {
-        "30c36231c1": "Kairo はオープンソースです。今日役に立ったなら、GitHub のスターが他の開発者の発見につながります。",
-        "b5e685e4d9": "閉じる",
-        "5f6df21046": "Kairo を楽しんでいますか？",
-        "2d67b6c849": "GitHub でスターを付ける",
-        "af3c9bbb37": "スターを付けています…",
-        "d32015fec7": "開いています…",
-        "157bb5ecbb": "GitHub を開く",
-        "8c967b4d15": "後で"
-      },
+      "StarNagCard": {},
       "star": {
         "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "スターを付けました。ありがとうございます！",
-            "githubOpened": "GitHub を開きました",
-            "opening": "開いています…",
-            "starring": "スターを付けています…",
-            "openGithub": "GitHub を開く",
-            "starOnGithub": "GitHub でスターを付ける",
-            "onboardingCompleted": "初期設定が完了しました！",
-            "body": "ここまでの Kairo を気に入っていただけたら、GitHub でスターを付けると他の開発者が見つけやすくなります。",
-            "dismiss": "閉じる",
-            "later": "後で"
-          }
+          "StarNagToastHost": {}
         }
       },
       "orca": {
         "profiles": {
           "signout": {
-            "confirm": {
-              "title": "Kairo からログアウトしますか？",
-              "description": "このデバイスで Kairo からログアウトします。ローカルのプロジェクトとワークツリーには影響しません。",
-              "cancel": "キャンセル",
-              "action": "サインアウト"
-            }
+            "confirm": {}
           }
         }
       },
-      "UnexpectedSignoutCard": {
-        "9f2c1a4b7d": "サインアウトされました",
-        "3e8f5c2a91": "閉じる",
-        "7b4d9e1f2a": "アーティファクトの共有、Kairo Relay、およびスキルの共有を復元するには、{{value0}} として再度サインインします。",
-        "5a1c8d3e6f": "再度サインインして、アーティファクトの共有、Kairo Relay、およびスキルの共有を復元します。",
-        "1f6b2c9d4e": "何が戻ってくるか",
-        "8d2e4f7a1b": "成果物の共有",
-        "2c9a5b6e8d": "HTML ファイルと Markdown ファイルを公開し、Kairo からのすべての共有リンクを管理します。",
-        "6e3f1a9c5b": "Kairo リレー",
-        "4b7d2e8f1a": "Kairo Mobile を携帯電話または Wi-Fi 経由でこのデスクトップに接続します。",
-        "9a4c6b2d7e": "スキルの共有",
-        "3d8e5f1b9c": "非公開リンクでスキルを共有し、使用するマシンにインストールします。",
-        "c5b3e8a17d": "Kairo にサインインする"
-      }
+      "UnexpectedSignoutCard": {}
     },
     "i18n": {
       "hostedReview": {
@@ -20346,10 +20095,7 @@
           "slotLabel": "編集するルック",
           "sourceBuiltIn": "組み込み",
           "sourceCommunity": "ターミナルパレット",
-          "themes": "テーマ",
-          "browsePlugins": "プラグインを見る",
-          "browseThemePlugins": "テーマプラグインを見る",
-          "moreThemes": "その他のテーマ"
+          "themes": "テーマ"
         },
         "changeAnyTime": "設定でいつでも変更できます。"
       },
@@ -20782,7 +20528,6 @@
         "moreControls": "その他のチャット操作",
         "exitPlanMode": "プランモードを終了",
         "permissionAppliesNextMessage": "{{saved}} は次のメッセージから適用されます。現在は {{active}} を使用しています",
-        "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "モデルと推論レベル",
         "modelsLoading": "モデルを読み込み中…",
         "signInForModels": "使用できるモデルを表示するにはサインインしてください。",
@@ -21302,7 +21047,6 @@
       "editDeliveryNotice": "編集",
       "addSelectionToChat": "チャットに追加",
       "messageNotSent": "メッセージは送信されませんでした",
-      "messageSending": "送信中…",
       "userMessage": {
         "showFull": "メッセージ全体を表示",
         "showLess": "折りたたむ"
@@ -22171,7 +21915,6 @@
         "once": "1 回だけ許可",
         "thisServer": "このサーバー",
         "title": "{{from}} がこのコンピュータ上の {{to}} にメッセージを送ろうとしています",
-        "titlePills": "<from>{{from}}</from> がこのコンピュータ上の <to>{{to}}</to> にメッセージを送ろうとしています",
         "allow": "許可",
         "notNow": "今はしない",
         "serverTitle": "{{server}} の Agent がここのボットにメッセージを送ることを許可しますか？",
@@ -22654,18 +22397,7 @@
           "line_one": "{{count}} 個のファイルの未保存の編集内容が破棄されます: {{files}}",
           "line_other": "{{count}} 個のファイルの未保存の編集内容が破棄されます: {{files}}"
         },
-        "ignoredFilesUnchecked": "無視されたファイルを完全には確認できませんでした",
-        "ignoredFiles": {
-          "none": "Git の無視対象のローカルファイルはありません",
-          "unavailable": "Git の無視対象は未確認",
-          "checking": "Git の無視対象を確認中…",
-          "lost_other": "Git の無視対象 {{count}} 件を失います",
-          "lostIncomplete": "Git の無視対象 {{count}} 件以上を失います",
-          "showPaths": "Git の無視対象のパスを表示",
-          "morePaths_other": "ほか {{count}} 件の Git の無視対象のパス",
-          "listLabel": "失われる Git の無視対象のローカルファイル",
-          "incompleteNotice": "確認が途中で終了しました。このワークツリー内の他の Git の無視対象ファイルも削除される可能性があります。"
-        },
+        "ignoredFiles": {},
         "localOnlyFiles": {
           "countPlus": "{{count}}+ 件のローカル専用ファイル",
           "count_one": "{{count}} 件のローカル専用ファイル",
@@ -23358,11 +23090,7 @@
         "retry": "再試行"
       },
       "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} が Bot の Slack、GitHub、Linear、Webhook に使用する Kairo アカウントです。",
-          "unread": "{{host}} の Kairo アカウントを読み取れません。{{host}} を更新するか、再接続してください。",
-          "signInThere": "サインインするには、{{host}} で `kairo auth login` を実行してください。"
-        }
+        "server": {}
       }
     },
     "agentChildRow": {
@@ -24244,29 +23972,12 @@
       "collapse": "{{title}} を折りたたむ",
       "expand": "{{title}} を展開"
     },
-    "worktreeCardsUpdateNotice": {
-      "newLabel": "新規",
-      "title": "ワークツリーカード",
-      "exampleChildren": "子 1 件",
-      "statusCaption": "タイトルのアイコンで Agent の対応待ちを表示",
-      "childrenCaption": "親が子ワークツリーの状態をまとめて表示",
-      "unreadCaption": "<label>青い点:</label> 未読",
-      "dismiss": "閉じる"
-    },
+    "worktreeCardsUpdateNotice": {},
     "worktreeCardsIntroNotice": {
-      "title": "新しいカードを試す",
       "dismiss": "後で",
-      "body": "すべてのカードに Agent の状態、未読ドット、子の概要を表示します。",
-      "switchBack": "<path>ワークスペースのオプション › カードのスタイル</path> からいつでも元に戻せます",
       "switchLabel": "カードのスタイル",
-      "classic": "クラシック",
-      "new": "新しい",
-      "keep": "新しいものを使う",
-      "useClassic": "クラシックを使う",
       "laterToast": "ワークスペースのオプション › カードのスタイル からいつでも Minimal カードを試せます",
-      "saveFailedToast": "カードのスタイルを保存できませんでした。もう一度お試しください。",
-      "keptTitle": "新しいカードを使用中です",
-      "keptBody": "ここの カードのスタイル で変更できます。"
+      "saveFailedToast": "カードのスタイルを保存できませんでした。もう一度お試しください。"
     },
     "revealFiltered": {
       "title": "隠されたワークスペースを明らかにしますか?",
@@ -25185,13 +24896,10 @@
       "label": "エクスプローラーのルート",
       "full": "リポジトリのルート",
       "back": "{{path}} に戻る",
-      "searchScope": "検索範囲: ワークスペースのファイル",
       "retry": "再試行",
       "sparseStatus": "スパースチェックアウト",
       "scopeDetails": "スパースチェックアウトの範囲について",
       "scopeExplanation": "フォルダーの選択で変わるのは表示範囲です。チェックアウトされるファイルは変わりません。リポジトリルートには、ルートと親フォルダーにチェックアウトされたファイルも表示されます。",
-      "searchExplanation": "「名前」は表示中のフォルダーを絞り込みます。「内容」はワークスペース全体を検索します。スパースチェックアウトで除外されたファイルは検索されません。",
-      "findInFolder": "{{path}} 内を検索",
       "folderLoadError": "このフォルダーを読み込めませんでした：",
       "emptyFolder": "このフォルダーにはファイルがありません",
       "combinedSearchExplanation": "ディスク上にあるファイルが検索対象です。"
@@ -25398,10 +25106,7 @@
       "expiredUnused": "{{date}} に期限切れ · 未保存",
       "expiredOn": "{{date}} に期限切れ",
       "signInAgain": "もう一度サインイン",
-      "usageMeter": {
-        "title": "Antigravityの使用状況を表示",
-        "description": "Antigravityでは公式サポート対象外です。ご自身の判断でオンにしてください。"
-      },
+      "usageMeter": {},
       "openSwitcherAria": "Antigravity の詳細とアカウント切り替えを開く",
       "lastReadAgo": "最終取得 {{time}}",
       "notReadYet": "未取得",
@@ -25673,7 +25378,6 @@
       "includeSummary": "含める: {{patterns}}",
       "excludeSummary": "除外: {{patterns}}"
     },
-    "noResults": "結果がありません。別の検索を試すか、フィルターを調整してください。",
     "includePatternTooLong": "含めるパターンが長すぎます",
     "excludePatternTooLong": "除外するパターンが長すぎます",
     "textTooLong": "検索テキストが長すぎます",
@@ -25765,8 +25469,6 @@
     "setupTerminalTitle": "セットアップ",
     "delete": {
       "detachingChildren": "子ワークスペースを切り離し中…",
-      "childrenPreservedDescription": "直下の子ワークスペースはトップレベルのワークスペースになります。それらのファイル、ターミナル、さらにその下の子ワークスペースは保持されます。",
-      "detachChildren": "切り離して子ワークスペースを保持",
       "nestedChildrenCannotBeKept": "このワークスペース内にある子ワークスペースのフォルダーは、保持する前にこのワークスペースの外へ移動する必要があります。",
       "childrenChanged": "子ワークスペースが変更されました。ワークスペースの一覧を確認して、もう一度お試しください。",
       "childrenChangedClearPreserve": "子ワークスペースが変更されました。削除内容を確認するには、このオプションをオフにしてください。",
@@ -25779,9 +25481,6 @@
         "unsavedFiles_other": "未保存のファイル {{count}} 個",
         "both": "{{changes}}と{{files}}が失われます",
         "one": "{{what}}が失われます",
-        "all": "{{changes}}、{{files}}、無視されたファイルが失われます",
-        "withIgnored": "{{what}}と無視されたファイルが失われます",
-        "ignoredOnly": "無視されたファイルが失われます",
         "allLocalOnly": "{{changes}}、{{files}}、ローカル専用ファイルが失われます",
         "withLocalOnly": "{{what}} とローカル専用ファイルが失われます",
         "localOnlyOnly": "ローカル専用ファイルが削除されます",
@@ -25797,17 +25496,12 @@
       "forceDelete": "強制削除",
       "alwaysForceDelete": "常に強制削除",
       "batchTitle": "{{count}} 個のワークスペースを削除しますか?",
-      "withChildrenTitle_one": "{{name}} と子ワークスペース {{count}} 個を削除しますか?",
-      "withChildrenTitle_other": "{{name}} と子ワークスペース {{count}} 個を削除しますか?",
       "allVerb": "すべて削除",
       "singleTitle": "{{name}} を削除しますか?",
       "forceExplanation": "未コミットの変更があるため Git で削除できませんでした。",
       "errorDetails": "詳細",
       "changesIncomplete": "一部の変更を完全には確認できませんでした。",
-      "parentWorkspace": "親ワークスペース",
       "workspacesToReview": "確認するワークスペース",
-      "workspaceDetails": "選択したワークスペースの詳細",
-      "workspaceKept": "保持されます",
       "showDetails": "詳細を表示",
       "workspaceCount_one": "{{count}} 件のワークスペース",
       "workspaceCount_other": "{{count}} 件のワークスペース",
@@ -26293,11 +25987,7 @@
       "title": "表示言語",
       "settingsError": "設定を読み込めませんでした。",
       "loadingSettings": "設定を読み込み中…",
-      "loading": "言語を読み込み中…",
-      "back": "言語",
-      "requestPrompt": "Kairoに対応してほしい言語は何ですか？",
-      "requestError": "リクエストを記録できませんでした。再試行してください。",
-      "requestAction": "言語をリクエスト"
+      "loading": "言語を読み込み中…"
     }
   },
   "resourceManager": {
@@ -26334,8 +26024,7 @@
       "endHint": "このターミナルとその子プロセスを終了します。",
       "claimed": "このターミナルは Agent が所有しています。再試行する前に更新してください。",
       "attached": "このターミナルにはクライアントが接続されています。再試行する前に更新してください。",
-      "unverifiableEnd": "検証不可: ホストが結果を確認できませんでした。ターミナルはまだ実行中の可能性があります。",
-      "noLocalOrcaPtys": "ローカル Kairo PTY はありません"
+      "unverifiableEnd": "検証不可: ホストが結果を確認できませんでした。ターミナルはまだ実行中の可能性があります。"
     },
     "resources": "リソース",
     "ptys": "PTY",
@@ -28274,7 +27963,6 @@
       "menu": "ボットに引き渡す…"
     },
     "palette": {
-      "placeholder": "bots、チャット、ターミナル、ワークスペース、タスク、設定、操作を検索します…",
       "description": "bots、チャット、ターミナル、ワークスペース、タスク、設定、操作を検索します",
       "scopedPlaceholder": "bots を検索…",
       "scopedLabel": "bots を検索",
@@ -28365,11 +28053,9 @@
       "sortName": "名前",
       "sortManualDescription": "ボットをドラッグして並べ替えます。新規ボットは先頭に追加されます。",
       "sortSmartDescription": "対応が必要なボットを先頭に、続いてアクティビティが新しい順に並べます。",
-      "filters": "フィルター",
       "hidePaused": "一時停止中のボットを隠す",
       "hideSleepingWorkers": "スリープ中のワーカーを隠す",
-      "hideSleepingWorkersAria": "ボットのワーカーワークスペースのうち、何も実行していないものを非表示にする",
-      "allHidden": "すべてのボットが一時停止中のため非表示です。"
+      "hideSleepingWorkersAria": "ボットのワーカーワークスペースのうち、何も実行していないものを非表示にする"
     },
     "new": {
       "agentClaude": "Claude Code",
@@ -28822,7 +28508,6 @@
         "notSent": "送信されていません。",
         "retry": "再試行",
         "discard": "破棄",
-        "reopened": "がこれを再オープンしました",
         "workerFailed": "ワーカーが停止しました:",
         "workerFinished": "ワーカーが完了しました:",
         "anotherAgent": "別の Agent",
@@ -29053,17 +28738,7 @@
       "moreAsks_one": "ほか {{count}} 件のリクエスト",
       "itemsNeedYou_one": "あなた向けにマークした項目 {{count}} 件"
     },
-    "pairedServers": {
-      "add": "ペアリング済みサーバーを追加",
-      "allAdded": "すべてのペアリング済みサーバーを追加済みです",
-      "heading": "ペアリング済みサーバー",
-      "info": "ペアリング済みサーバーについて",
-      "none": "ペアリング済みサーバーはありません",
-      "remove": "削除",
-      "search": "ペアリング済みサーバーを検索",
-      "tooltip": "これらのサーバー上のボットと Agent は、毎回確認しなくても {{name}} に依頼できます。",
-      "removeServer": "{{server}} を削除"
-    },
+    "pairedServers": {},
     "chats": {
       "replying": "返信中…",
       "replyingState": "返信中",
@@ -29095,7 +28770,6 @@
       "cantReachHost": "{{host}} に接続できません",
       "statusUnknown": "ステータス不明",
       "onHost": "{{host}} 上",
-      "new": "新規チャット",
       "title": "チャット",
       "search": "チャットとワーカーを検索",
       "empty": "サイドチャット、Slack と Linear のスレッド、オートメーションの実行がここに表示されます。それぞれが開始したワーカーも一緒に表示されます。",
@@ -29143,7 +28817,6 @@
       "permissionTool": "承認 · {{tool}}",
       "whereItRuns": "{{need}} · 実行元のコンピュータで開いてください",
       "pairedAsk": "{{from}} が {{name}} にメッセージを送ろうとしています",
-      "pairedAskDetail": "権限 · {{name}} にメッセージを送信",
       "pairedAskThisServer": "このサーバー",
       "pairedServerAccess": "{{server}} の Agent がここのボットにメッセージを送ることを許可しますか？"
     },
@@ -29254,8 +28927,7 @@
         "update": "Slack で更新",
         "installedBy": "{{installer}} がインストール",
         "removeFromTitle": "{{place}} から {{name}} を削除しますか？",
-        "updatePermissions": "Slack の権限を更新…",
-        "signIn": "サインイン"
+        "updatePermissions": "Slack の権限を更新…"
       },
       "token": {
         "open": "設定トークンを取得",
@@ -30843,13 +30515,7 @@
     "suggestionTitle": "<lang>{{language}}</lang> の Kairo",
     "systemResolved": "{{system}}（{{language}}）",
     "suggestionInstall": "インストール",
-    "suggestionUse": "使用",
-    "requestRecorded": "言語のリクエストを記録しました。",
-    "request": "言語をリクエスト",
-    "requestPlaceholder": "例: Polski、Tiếng Việt",
-    "requestDescription": "追加してほしい言語をお知らせください。コミュニティ翻訳は誰でも公開できます。",
-    "browseOnline": "参照",
-    "browseOnlineLabel": "kairo.dev でコミュニティ翻訳を参照（ブラウザで開きます）"
+    "suggestionUse": "使用"
   },
   "agentCliUpdate": {
     "updating": "更新中…",
@@ -30945,9 +30611,7 @@
     "customize": "カスタマイズ",
     "pageRegion": "ページ",
     "activity": "アクティビティ",
-    "activityNew": "新しいアクティビティ",
-    "account": "アカウント",
-    "signIn": "サインイン"
+    "activityNew": "新しいアクティビティ"
   },
   "chats": {
     "delete": {
@@ -30995,22 +30659,8 @@
   },
   "antigravity": {
     "usage": {
-      "toast": {
-        "enabledTitle": "Antigravityの使用状況を有効にしました",
-        "enabledDescription": "使用状況メニューからいつでもオフにできます。",
-        "disabledTitle": "Antigravityの使用状況をオフにしました",
-        "disabledDescription": "Orca上でAntigravityは引き続き通常通り動作します。"
-      },
-      "disclaimer": {
-        "title": "このデバイスでAntigravityの使用状況を表示しますか？",
-        "body": "外部アプリからAntigravityの使用状況を確認する機能は公式にサポートされていないため、デフォルトでオフになっています。オンにするとこの設定がこのデバイスに保存され、ここでサインインしているagyアカウントが確認されます。リモートホストは独自の設定を保持します。",
-        "reassure": "オフのままでも、Orca上でAntigravityは通常通り動作します。",
-        "cancel": "キャンセル",
-        "confirm": "オンにする"
-      },
-      "submenuNote": "公式サポート対象外です。ご自身の判断で有効化しています。",
-      "turnOff": "使用状況をオフにする",
-      "turnOnAction": "オンにする…"
+      "toast": {},
+      "disclaimer": {}
     }
   }
 }

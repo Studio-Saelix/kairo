@@ -9,10 +9,17 @@ import {
   KAIRO_RELEASES_TAG_URL
 } from '../../../shared/releases/kairo-releases'
 
-const ATOM_FEED_URL = KAIRO_RELEASES_ATOM_FEED_URL
+export type ReleaseFeedSource = { feedUrl: string; tagUrl: string }
+
+const DEFAULT_FEED_SOURCE: ReleaseFeedSource = {
+  feedUrl: KAIRO_RELEASES_ATOM_FEED_URL,
+  tagUrl: KAIRO_RELEASES_TAG_URL
+}
 // Atom includes stable and prerelease tags without channel filtering.
 const ENTRY_RE = /<entry>([\s\S]*?)<\/entry>/g
-const TAG_HREF_RE = new RegExp(`href="${escapeRegExp(KAIRO_RELEASES_TAG_URL)}/([^"]+)"`)
+function tagHrefPattern(tagUrl: string): RegExp {
+  return new RegExp(`href="${escapeRegExp(tagUrl)}/([^"]+)"`)
+}
 const ENTRY_UPDATED_RE = /<updated>([^<]+)<\/updated>/
 // Why: the feed is ~3 MB uncompressed and GitHub can take seconds to render it, so a total 5 s
 // deadline failed slow links mid-body (#55015). Only a body stall fails fast; retries and the
@@ -22,7 +29,8 @@ const FEED_MAX_ATTEMPTS = 3
 let inFlightFeedFetch: Promise<DatedReleaseTag[] | null> | null = null
 
 export async function fetchReleaseFeedTags(
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  source: ReleaseFeedSource = DEFAULT_FEED_SOURCE
 ): Promise<DatedReleaseTag[] | null> {
   if (signal?.aborted) {
     return null
@@ -31,7 +39,7 @@ export async function fetchReleaseFeedTags(
   if (existing) {
     return raceWithAbort(existing, signal)
   }
-  const load = loadReleaseFeedTags()
+  const load = loadReleaseFeedTags(source)
   inFlightFeedFetch = load
   void load.finally(() => {
     if (inFlightFeedFetch === load) {
@@ -41,11 +49,11 @@ export async function fetchReleaseFeedTags(
   return raceWithAbort(load, signal)
 }
 
-async function loadReleaseFeedTags(): Promise<DatedReleaseTag[] | null> {
+async function loadReleaseFeedTags(source: ReleaseFeedSource): Promise<DatedReleaseTag[] | null> {
   const deadline = AbortSignal.timeout(FEED_TOTAL_TIMEOUT_MS)
   for (let attempt = 1; ; attempt++) {
     try {
-      return await fetchReleaseFeedOnce(deadline)
+      return await fetchReleaseFeedOnce(deadline, source)
     } catch {
       // Stalls, resets, TLS errors and 5xx retry below while the shared deadline allows.
     }
@@ -57,7 +65,10 @@ async function loadReleaseFeedTags(): Promise<DatedReleaseTag[] | null> {
   }
 }
 
-async function fetchReleaseFeedOnce(deadline: AbortSignal): Promise<DatedReleaseTag[] | null> {
+async function fetchReleaseFeedOnce(
+  deadline: AbortSignal,
+  source: ReleaseFeedSource
+): Promise<DatedReleaseTag[] | null> {
   const stalled = new AbortController()
   let stallTimer: ReturnType<typeof setTimeout> | undefined
   const armStallTimer = (): void => {
@@ -66,7 +77,7 @@ async function fetchReleaseFeedOnce(deadline: AbortSignal): Promise<DatedRelease
   }
   try {
     // Headers wait on the total deadline only; the stall timer starts with the body.
-    const res = await net.fetch(ATOM_FEED_URL, {
+    const res = await net.fetch(source.feedUrl, {
       signal: AbortSignal.any([stalled.signal, deadline])
     })
     if (!res.ok || !res.body) {
@@ -96,7 +107,7 @@ async function fetchReleaseFeedOnce(deadline: AbortSignal): Promise<DatedRelease
 function parseReleaseFeed(body: string): DatedReleaseTag[] {
   const tags: DatedReleaseTag[] = []
   for (const entry of body.matchAll(ENTRY_RE)) {
-    const tag = entry[1].match(TAG_HREF_RE)?.[1]
+    const tag = entry[1].match(tagHrefPattern(source.tagUrl))?.[1]
     if (!tag) {
       continue
     }

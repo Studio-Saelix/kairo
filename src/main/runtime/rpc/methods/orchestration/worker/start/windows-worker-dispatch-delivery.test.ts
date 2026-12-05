@@ -172,7 +172,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       return runtime
     }
 
-    // Fresh native Windows launch for codex (packaged build -> orca, dev build -> orca-dev)
+    // Fresh native Windows launch for codex (packaged build -> kairo, dev build -> kairo-dev)
     vi.spyOn(appEnvironment, 'hasAppEnvironment').mockReturnValue(true)
     vi.spyOn(appEnvironment, 'getAppEnvironment').mockReturnValue({
       ...appEnvironment.getAppEnvironment(),
@@ -350,7 +350,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
 
     // Native Windows paste path (reused terminal / stdin-after-start like Muse)
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
+      cliCommand: 'kairo',
       runsOnNativeWindows: true
     })
     await deliverWorkerDispatchPreamble({
@@ -381,13 +381,13 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       coordinatorHandle: 'term_coord',
       workerHandle: 'term_worker',
       devMode: false,
-      cliCommand: 'orca',
+      cliCommand: 'kairo',
       runsOnNativeWindows: false,
       runsInAntigravity: false,
       unreadMail: false
     })
     vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
-      cliCommand: 'orca',
+      cliCommand: 'kairo',
       runsOnNativeWindows: false
     })
     await deliverWorkerDispatchPreamble({
@@ -493,7 +493,7 @@ describe('Windows worker dispatch brief pointer launch and delivery', () => {
       onStage: () => undefined
     })
 
-    // Simulate the launched worker running `orca orchestration brief --dispatch <id>`.
+    // Simulate the launched worker running `kairo orchestration brief --dispatch <id>`.
     queueMicrotask(() => {
       db.recordDispatchBriefFetched(dispatch.id)
     })

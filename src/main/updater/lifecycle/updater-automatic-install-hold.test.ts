@@ -1,7 +1,11 @@
 import { EventEmitter } from 'node:events'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import type * as PrereleaseFeed from '../releases/updater-prerelease-feed'
-import { UpdaterSetup } from './updater-setup'
+import type * as UpdateSignature from '../signed-update/update-signature'
+
+// Kairo builds disable signed updates by default; this suite exercises the enabled path.
+globalThis.KAIRO_UPDATES_ENABLED = true
+const { UpdaterSetup } = await import('./updater-setup')
 
 const { autoUpdater, nativeUpdater, hasAutomaticInstallBlockingWork } = await vi.hoisted(
   async () => {
@@ -38,6 +42,11 @@ vi.mock('../releases/updater-prerelease-feed', async (original) => ({
 }))
 vi.mock('./automatic-install-blocking-work', () => ({ hasAutomaticInstallBlockingWork }))
 vi.mock('../releases/updater-changelog', () => ({ fetchChangelog: async () => null }))
+// Kairo release builds verify a downloaded artifact's signature; this harness has no artifact.
+vi.mock('../signed-update/update-signature', async (original) => ({
+  ...(await original<typeof UpdateSignature>()),
+  verifyKairoUpdateSignature: async () => ({ ok: true, kid: 'test' })
+}))
 vi.mock('../../window/renderer-relays/native-unload-coordinator', () => ({
   prepareRendererForUpdate: async () => () => {}
 }))
@@ -96,6 +105,9 @@ describe('automatic install held for live sessions', () => {
 async function downloadAutomatically(updater: UpdaterSetup): Promise<void> {
   updater.checkForUpdates()
   await vi.advanceTimersByTimeAsync(0)
-  autoUpdater.emit('update-downloaded', { version: '1.1.0', files: [] })
+  autoUpdater.emit('update-downloaded', {
+    version: '1.1.0',
+    downloadedFile: '/tmp/Kairo-Setup-1.1.0.exe'
+  })
   await vi.advanceTimersByTimeAsync(1000)
 }

@@ -10,6 +10,7 @@ import type { DispatchContextRow, TaskRow } from '../../db/orchestration-records
 import { isEquivalentPaneKey } from '../../db/pane-key-match'
 import { OrchestrationError } from '../../orchestration-error'
 import {
+  KAIRO_DEV_CLI_COMMAND,
   resolveDispatchCliTarget,
   type OrchestrationCliCommand,
   type OrchestrationCliTarget
@@ -33,7 +34,7 @@ export function resolveBriefPointerCliCommand(
   cliTarget: Pick<OrchestrationCliTarget, 'cliCommand'>,
   devMode: boolean | undefined
 ): OrchestrationCliCommand {
-  return devMode ? 'orca-dev' : cliTarget.cliCommand
+  return devMode ? KAIRO_DEV_CLI_COMMAND : cliTarget.cliCommand
 }
 
 function readRuntimeLaunchProfileSettings(

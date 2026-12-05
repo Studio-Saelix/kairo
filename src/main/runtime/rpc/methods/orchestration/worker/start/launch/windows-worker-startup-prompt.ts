@@ -15,7 +15,10 @@ import {
 import { parseWorkspaceKey } from '../../../../../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeIdForFilesystem } from '../../../../../../../../shared/worktree/id'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
-import { localOrchestrationCliCommand } from '../../../../../../orchestration/workers/launch/orchestration-cli-command'
+import {
+  KAIRO_DEV_CLI_COMMAND,
+  localOrchestrationCliCommand
+} from '../../../../../../orchestration/workers/launch/orchestration-cli-command'
 import {
   agentLaunchProjectRuntime,
   newWorktreeLaunchScope
@@ -79,7 +82,7 @@ export async function resolveWindowsWorkerStartupPrompt(args: {
   if (!targetSettings) {
     return undefined
   }
-  const cli = args.devMode ? 'orca-dev' : localOrchestrationCliCommand()
+  const cli = args.devMode ? KAIRO_DEV_CLI_COMMAND : localOrchestrationCliCommand()
   const sandboxHint = resolveWindowsBriefPointerSandboxHint({
     agent: args.agent,
     settings: targetSettings

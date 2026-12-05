@@ -166,7 +166,7 @@ export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): R
       {showAccountDeletion ? (
         <SettingsGroup
           id="advanced-orca-account"
-          title={t('settings.deleteAccount.groupTitle', 'Orca account')}
+          title={t('settings.deleteAccount.groupTitle', 'Kairo account')}
           className={
             matchesSettingsSearch(searchQuery, [getAdvancedSearchEntry().deleteAccount])
               ? undefined

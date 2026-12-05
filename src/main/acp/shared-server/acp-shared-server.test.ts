@@ -388,17 +388,17 @@ describe('AcpSharedServerPool', () => {
       HOME: home,
       ORCA_STRUCTURED_SESSION: '1',
       ORCA_AGENT_SESSION_ID: 'worker-chat-1',
-      ORCA_TERMINAL_HANDLE: 'worker_1'
+      KAIRO_TERMINAL_HANDLE: 'worker_1'
     })!
 
     await botSession.publishFor({ link: { handle: { nativeId: 'conv-bot-1' } } })
     await workerSession.publishFor({ link: { handle: { nativeId: 'conv-worker-1' } } })
 
     const botRecord: unknown = JSON.parse(
-      await readFile(join(appDataDir, 'orca-sessions', 'conv-bot-1.json'), 'utf8')
+      await readFile(join(appDataDir, 'kairo-sessions', 'conv-bot-1.json'), 'utf8')
     )
     const workerRecord: unknown = JSON.parse(
-      await readFile(join(appDataDir, 'orca-sessions', 'conv-worker-1.json'), 'utf8')
+      await readFile(join(appDataDir, 'kairo-sessions', 'conv-worker-1.json'), 'utf8')
     )
     const readToken = (record: unknown): string =>
       typeof record === 'object' &&
@@ -414,14 +414,14 @@ describe('AcpSharedServerPool', () => {
     })
     expect(sharedToolProcessCaller(readToken(workerRecord))).toEqual({
       ORCA_AGENT_SESSION_ID: 'worker-chat-1',
-      ORCA_TERMINAL_HANDLE: 'worker_1'
+      KAIRO_TERMINAL_HANDLE: 'worker_1'
     })
 
     // Ending the bot session unlinks its record (shared Antigravity CLI fails closed on ENOENT).
     botSession.end()
     workerSession.end()
     await vi.waitFor(async () => {
-      await expect(access(join(appDataDir, 'orca-sessions', 'conv-bot-1.json'))).rejects.toThrow()
+      await expect(access(join(appDataDir, 'kairo-sessions', 'conv-bot-1.json'))).rejects.toThrow()
     })
     expect(sharedToolProcessCaller(readToken(botRecord))).toBeNull()
   })

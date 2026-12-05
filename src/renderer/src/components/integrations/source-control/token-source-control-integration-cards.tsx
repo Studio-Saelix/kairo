@@ -212,7 +212,7 @@ export function GiteaIntegrationCard(): React.JSX.Element {
                   statuses.giteaTokenConfigured && !statuses.giteaBaseUrl
                     ? t(
                         'settings.integrations.gitea.tokenNeedsServerUrlMessage',
-                        '<tokenEnv>{{tokenEnv}}</tokenEnv> is set. Enter your Gitea server URL below (or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>) so Orca only sends your token to your Gitea host.',
+                        '<tokenEnv>{{tokenEnv}}</tokenEnv> is set. Enter your Gitea server URL below (or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>) so Kairo only sends your token to your Gitea host.',
                         GITEA_ENV_NAMES
                       )
                     : t(

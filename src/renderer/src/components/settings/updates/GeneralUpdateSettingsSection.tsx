@@ -144,7 +144,7 @@ export function GeneralUpdateSettingsSection({
         )}
         description={t(
           'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
-          'Check for app updates and install a newer Orca version.'
+          'Check for app updates and install a newer Kairo version.'
         )}
         keywords={['about', 'update', 'version', 'release notes', 'download']}
       >

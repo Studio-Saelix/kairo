@@ -257,7 +257,7 @@ async function openLinkedItem(botId: string, number: number, signal: AbortSignal
     toast.info(
       translate(
         'bots.deepLink.itemNotOwner',
-        "This work is tracked in its owner's Orca. Only the agent's owner can open it."
+        "This work is tracked in its owner's Kairo. Only the agent's owner can open it."
       )
     )
     return

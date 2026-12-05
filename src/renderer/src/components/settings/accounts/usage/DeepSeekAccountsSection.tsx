@@ -103,7 +103,7 @@ export function DeepSeekAccountsSection({
               <p className="text-xs text-muted-foreground">
                 {t(
                   'auto.components.settings.DeepSeekAccountsSection.detailsUnavailable',
-                  'DeepSeek API key details are only readable on the computer running Orca.'
+                  'DeepSeek API key details are only readable on the computer running Kairo.'
                 )}
               </p>
             ) : apiKeyConfigured ? (
@@ -136,11 +136,11 @@ export function DeepSeekAccountsSection({
                   {hostLabel === null
                     ? t(
                         'auto.components.settings.DeepSeekAccountsSection.usingEnvHelp',
-                        'Orca reads DEEPSEEK_API_KEY from this computer’s environment. Save a key below to override it.'
+                        'Kairo reads DEEPSEEK_API_KEY from this computer’s environment. Save a key below to override it.'
                       )
                     : t(
                         'auto.components.settings.DeepSeekAccountsSection.usingEnvOnHostHelp',
-                        'Orca reads DEEPSEEK_API_KEY from {{host}}’s environment. Save a key below to override it.',
+                        'Kairo reads DEEPSEEK_API_KEY from {{host}}’s environment. Save a key below to override it.',
                         { host: hostLabel }
                       )}
                 </p>
@@ -194,7 +194,7 @@ export function DeepSeekAccountsSection({
           <p className="text-xs text-muted-foreground">
             {t(
               'auto.components.settings.DeepSeekAccountsSection.hostOnly',
-              'Change the DeepSeek API key in the desktop app on the computer running Orca.'
+              'Change the DeepSeek API key in the desktop app on the computer running Kairo.'
             )}
           </p>
         ) : null}

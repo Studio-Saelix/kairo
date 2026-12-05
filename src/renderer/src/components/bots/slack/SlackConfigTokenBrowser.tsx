@@ -138,16 +138,19 @@ export function SlackConfigTokenBrowser({
       destination: 'regular'
     },
     {
-      label: t('bots.slack.token.localOrcaBrowser', 'Orca browser on this computer'),
-      description: t('bots.slack.token.localOrcaSignIn', 'Slack sign-in in Orca on this computer.'),
+      label: t('bots.slack.token.localOrcaBrowser', 'Kairo browser on this computer'),
+      description: t(
+        'bots.slack.token.localOrcaSignIn',
+        'Slack sign-in in Kairo on this computer.'
+      ),
       Icon: Monitor,
       destination: 'local'
     }
   ]
   if (host) {
     choices.push({
-      label: t('bots.slack.token.pairedOrcaBrowser', 'Orca browser on {{host}}', { host }),
-      description: t('bots.slack.token.pairedOrcaSignIn', 'Slack sign-in in Orca for {{host}}.', {
+      label: t('bots.slack.token.pairedOrcaBrowser', 'Kairo browser on {{host}}', { host }),
+      description: t('bots.slack.token.pairedOrcaSignIn', 'Slack sign-in in Kairo for {{host}}.', {
         host
       }),
       Icon: Server,

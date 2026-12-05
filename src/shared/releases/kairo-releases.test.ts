@@ -16,7 +16,7 @@ const UPDATER_DIRECTORIES = [join(__dirname, '../../main/updater'), join(__dirna
 
 const FEED_CONSUMERS = [
   join(__dirname, '../../main/updater/releases/updater-release-readiness.ts'),
-  join(__dirname, '../../main/updater/releases/updater-release-feed-fetch.ts'),
+  join(__dirname, '../../main/updater/releases/updater-prerelease-feed.ts'),
   join(__dirname, '../../main/updater/lifecycle/updater-setup.ts')
 ]
 

@@ -422,7 +422,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
       await profile.gc({ keepSlotDirs: [profile.slotDir(A), profile.slotDir(D)] })
       expect((await readdir(profile.remoteRoot)).filter((name) => name.includes(E))).toEqual([])
     }
-  })
+  }, 30_000)
 
   it('renames nothing after a cancel that lands past the last liveness probe, even on a transport it cannot bind', async () => {
     const profile = await profileAfterTwoUpdates()

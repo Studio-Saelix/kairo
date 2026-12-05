@@ -129,13 +129,13 @@ export function getRemoteServerManualUpdateHelp(
   if (support?.reason === 'pinned-update-unsupported') {
     return t(
       'auto.components.settings.RemoteServerUpdateStatus.pinnedUpdateUnsupportedHelp',
-      'Remote updates are off: this server is too old to enforce your team’s update policy. Update Orca on the server manually once to enable automatic updates.'
+      'Remote updates are off: this server is too old to enforce your team’s update policy. Update Kairo on the server manually once to enable automatic updates.'
     )
   }
   if (support?.reason === 'updates-disabled-by-policy') {
     return t(
       'auto.components.settings.RemoteServerUpdateStatus.updatesDisabledByPolicyHelp',
-      'Remote updates are off: your team disabled Orca updates.'
+      'Remote updates are off: your team disabled Kairo updates.'
     )
   }
   if (support?.reason === 'unpackaged-build') {

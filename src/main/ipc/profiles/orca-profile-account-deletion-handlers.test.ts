@@ -135,7 +135,7 @@ describe('orcaProfiles account deletion IPC security boundary', () => {
     expect(mockState.showMessageBox).toHaveBeenCalledWith(
       mockState.senderWindow,
       expect.objectContaining({
-        message: 'Delete Orca account Jane@Example.com?'
+        message: 'Delete Kairo account Jane@Example.com?'
       })
     )
     expect(accountDeletionStart).toHaveBeenCalledWith('Jane@Example.com', 'usr_1')

@@ -20,12 +20,12 @@ export async function confirmAccountDeletionInWindow(
     noLink: true,
     message: translateMain(
       'settings.deleteAccount.nativeConfirm.message',
-      'Delete Orca account {{email}}?',
+      'Delete Kairo account {{email}}?',
       { email }
     ),
     detail: translateMain(
       'settings.deleteAccount.nativeConfirm.detail',
-      'This permanently deletes your Orca cloud account and signs you out on every device. You can’t undo this.'
+      'This permanently deletes your Kairo cloud account and signs you out on every device. You can’t undo this.'
     )
   })
   return response === 0

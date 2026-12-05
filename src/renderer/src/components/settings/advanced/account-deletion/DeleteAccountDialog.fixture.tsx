@@ -119,7 +119,7 @@ export const advancedSection = defineFixture({
       <SettingsGroup title="Uninstall">
         <OrcaUninstallPanel model={UNINSTALL_PREVIEW_MODEL} />
       </SettingsGroup>
-      <SettingsGroup title="Orca account">
+      <SettingsGroup title="Kairo account">
         <DeleteAccountSection />
       </SettingsGroup>
     </div>

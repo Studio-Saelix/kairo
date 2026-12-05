@@ -131,11 +131,11 @@ describe('adoptSessionToolCaller', () => {
 
   it('adopts Antigravity file tokens only under ORCA_SHARED_TOOL_PROCESS_PROVIDER=antigravity and fails closed on missing or unreadable files', async () => {
     const appDataDir = await mkdtemp(join(tmpdir(), 'orca-agy-caller-'))
-    const lockedFile = join(appDataDir, 'orca-sessions', 'conv-sandboxed.json')
+    const lockedFile = join(appDataDir, 'kairo-sessions', 'conv-sandboxed.json')
     try {
-      await mkdir(join(appDataDir, 'orca-sessions'))
+      await mkdir(join(appDataDir, 'kairo-sessions'))
       await writeFile(
-        join(appDataDir, 'orca-sessions', 'conv-1.json'),
+        join(appDataDir, 'kairo-sessions', 'conv-1.json'),
         JSON.stringify({
           ORCA_AGENT_SESSION_TOOL_TOKEN: 'agy-token-1',
           ORCA_USER_DATA_PATH: '/orca-agy',
@@ -143,7 +143,7 @@ describe('adoptSessionToolCaller', () => {
         })
       )
       await writeFile(
-        join(appDataDir, 'orca-sessions', 'conv-bot-closed.json'),
+        join(appDataDir, 'kairo-sessions', 'conv-bot-closed.json'),
         JSON.stringify({ orcaBot: '1' })
       )
       await writeFile(lockedFile, JSON.stringify({ ORCA_AGENT_SESSION_TOOL_TOKEN: 'locked' }))
@@ -233,13 +233,13 @@ describe('adoptSessionToolCaller', () => {
   it('preserves KAIRO_CLI_COMMAND under the packaged Windows launcher even when published as a path or null', async () => {
     const appDataDir = await mkdtemp(join(tmpdir(), 'orca-win-launcher-'))
     try {
-      await mkdir(join(appDataDir, 'orca-sessions'))
+      await mkdir(join(appDataDir, 'kairo-sessions'))
       for (const [id, publishedCommand] of [
         ['conv-path', 'C:\\Users\\alice\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe'],
         ['conv-null', null]
       ] as const) {
         await writeFile(
-          join(appDataDir, 'orca-sessions', `${id}.json`),
+          join(appDataDir, 'kairo-sessions', `${id}.json`),
           JSON.stringify({
             ORCA_AGENT_SESSION_TOOL_TOKEN: `tok-${id}`,
             ORCA_USER_DATA_PATH: '/orca-win',

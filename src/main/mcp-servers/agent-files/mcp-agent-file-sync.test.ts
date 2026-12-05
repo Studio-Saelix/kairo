@@ -74,7 +74,7 @@ function instance(folder: string, homeDir: string, userDataPath: string): McpAge
 
 /** The keys of Orca's entries for `server` (named `<server>-<folder>-<hash>`). */
 const serverKeys = (file: { mcpServers: Record<string, unknown> }, server: string): string[] =>
-  Object.keys(file.mcpServers).filter((name) => name.startsWith(`${server}-orca-`))
+  Object.keys(file.mcpServers).filter((name) => name.startsWith(`${server}-`))
 
 async function setUp() {
   const homeDir = tempDir('mcp-agent-files-home-')
@@ -190,9 +190,9 @@ describe("Orca's servers in agents' own MCP files", () => {
     const agy = JSON.parse(read(path))
     const [name] = serverKeys(agy, 'postgres')
     expect(agy.mcpServers[name!]).toEqual({
-      command: join(homeDir, 'kairo', 'bin', 'kairo'),
+      command: join(homeDir, 'kairo', 'bin', 'orca'),
       args: ['mcp', 'connect', expect.any(String), '--agent', 'antigravity'],
-      env: { KAIRO_USER_DATA_PATH: join(homeDir, 'kairo') }
+      env: { ORCA_USER_DATA_PATH: join(homeDir, 'kairo') }
     })
 
     await setMcpAgentFileAllowed('antigravity', false, folder)

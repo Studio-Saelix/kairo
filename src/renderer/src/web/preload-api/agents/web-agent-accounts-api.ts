@@ -102,7 +102,7 @@ export function createCopilotAccountsApi(): NonNullable<Partial<PreloadApi>['cop
         mismatchLogin: null,
         error: translate(
           'auto.components.web.preloadApi.copilotAccounts.hostOnly',
-          'Copilot CLI sign-in details are only readable on the computer running Orca.'
+          'Copilot CLI sign-in details are only readable on the computer running Kairo.'
         )
       })
   }

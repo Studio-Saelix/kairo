@@ -79,10 +79,10 @@ export const getAdvancedSearchEntry = createLocalizedCatalog(
         ]
       },
       deleteAccount: {
-        title: translate('settings.deleteAccount.title', 'Delete Orca account'),
+        title: translate('settings.deleteAccount.title', 'Delete Kairo account'),
         description: translate(
           'settings.deleteAccount.description',
-          'Permanently deletes your Orca account and its cloud data.'
+          'Permanently deletes your Kairo account and its cloud data.'
         ),
         keywords: [
           ...translateSearchKeyword(

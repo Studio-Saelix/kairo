@@ -37,11 +37,11 @@ export function getDeleteWorktreeToastCopy(
         forceDeleteReason === 'running-agent-session-live'
           ? translate(
               'auto.components.sidebar.delete.worktree.toast.runningAgentSessionLive',
-              'This workspace still has running agent sessions that Orca could not close. Force Delete will discard any work they hold.'
+              'This workspace still has running agent sessions that Kairo could not close. Force Delete will discard any work they hold.'
             )
           : translate(
               'auto.components.sidebar.delete.worktree.toast.runningAgentSession',
-              'Orca could not confirm every agent session in this workspace has closed. Use Force Delete to remove it anyway.'
+              'Kairo could not confirm every agent session in this workspace has closed. Use Force Delete to remove it anyway.'
             ),
       isDestructive: false
     }

@@ -95,9 +95,9 @@ export const KNOWN_RATE_LIMIT_ERRORS_A: RateLimitKnownError[] = [
     vars: (m) => ({ distro: m[1] ?? '' })
   },
   {
-    test: 'Kimi session expired — run kimi on the computer running Orca, then retry usage.',
+    test: 'Kimi session expired — run kimi on the computer running Kairo, then retry usage.',
     key: 'auto.lib.rateLimits.errors.kimiSessionExpiredLocal',
-    fallback: 'Kimi session expired — run kimi on the computer running Orca, then retry usage.'
+    fallback: 'Kimi session expired — run kimi on the computer running Kairo, then retry usage.'
   },
   {
     // The fetcher's sentinel for an unnamed distro; a distro literally named "default distro" shares this copy.

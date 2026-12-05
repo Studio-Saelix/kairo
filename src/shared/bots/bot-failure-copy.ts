@@ -114,7 +114,7 @@ export const BOT_FAILURE_COPY = {
     "This computer can't take attachments right now. Try sending again in a moment.",
   groupAttachFailed: "Couldn't attach the files. Try sending again in a moment.",
   itemsReadOnly:
-    'This Orca is older than the one that last changed your items. Update Orca to edit them.',
+    'This Kairo is older than the one that last changed your items. Update Kairo to edit them.',
   composioKeyCantCreateSessions:
     'This Composio key can’t create sessions. It needs {{permission}}.',
   composioKeyNeedsPermission: 'This Composio key is missing a permission. It needs {{permission}}.',

@@ -6,8 +6,8 @@ import { isSafeUnicodeWindowsBatchHookPath, wrapWindowsHookCommand } from './win
 const SAFE_WINDOWS_CMD_FILE_PATH = /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*[A-Za-z0-9_.~-]+$/
 const SAFE_WINDOWS_CMD_EXE_PATH = /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*System32\\cmd\.exe$/i
 const SAFE_ORCA_MANAGED_WINDOWS_CMD_PATH =
-  /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*\.orca\\agent-hooks\\[A-Za-z0-9_.~-]+$/i
-const ORCA_AGENT_HOOKS_SEGMENT = /(?:^|[\\/])\.orca[\\/]agent-hooks[\\/][^\\/\s"']+$/i
+  /^[A-Za-z]:\\(?:[A-Za-z0-9_.~-]+\\)*\.kairo\\agent-hooks\\[A-Za-z0-9_.~-]+$/i
+const ORCA_AGENT_HOOKS_SEGMENT = /(?:^|[\\/])\.kairo[\\/]agent-hooks[\\/][^\\/\s"']+$/i
 
 const GUARDED_CMD_PATTERN =
   /^([^\s;&|<>\r\n"']+)\s+\/d\s+\/v:off\s+\/c\s+"if exist ([^\s;&|<>\r\n"'()^%!]+) \(call ([^\s;&|<>\r\n"'()^%!]+) 2>nul \|\| exit \/b 0\)(?: else \(echo \{\}\))?"$/i
@@ -65,7 +65,7 @@ export function wrapWindowsGuardedBatchHookCommand(
   )
 }
 
-/** Recovers the guarded script path only when the entire command is Orca's guarded cmd wrapper. */
+/** Recovers the guarded script path only when the entire command is Kairo's guarded cmd wrapper. */
 export function parseWindowsGuardedCmdHookCommand(command: string): string | null {
   const match = command.trim().match(GUARDED_CMD_PATTERN)
   if (!match) {
@@ -97,9 +97,9 @@ function isSafeEncodedPowerShellGuard(command: string): boolean {
 }
 
 /**
- * True when an already-matched managed Windows command points into Orca's `.orca/agent-hooks`
+ * True when an already-matched managed Windows command points into Kairo's `.kairo/agent-hooks`
  * directory and lacks a non-hanging missing-script guard (so startup refresh should repair it
- * even after `~/.orca/agent-hooks` has been removed).
+ * even after `~/.kairo/agent-hooks` has been removed).
  */
 export function shouldRepairOrphanedWindowsHookCommand(command: string): boolean {
   const trimmed = command.trim()
@@ -113,7 +113,7 @@ export function shouldRepairOrphanedWindowsHookCommand(command: string): boolean
   if (encodedMatch) {
     try {
       const decoded = Buffer.from(encodedMatch[1], 'base64').toString('utf16le')
-      return /[\\/]\.orca[\\/]agent-hooks[\\/]/i.test(decoded)
+      return /[\\/]\.kairo[\\/]agent-hooks[\\/]/i.test(decoded)
     } catch {
       return false
     }

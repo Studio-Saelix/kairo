@@ -95,7 +95,7 @@ export function AutomaticAccountSwitchingSetting({
             <DialogDescription>
               {t(
                 'accounts.automaticSwitch.risk',
-                'When an agent runs out of usage, Orca switches to your next saved account. Providers may restrict accounts that switch automatically.'
+                'When an agent runs out of usage, Kairo switches to your next saved account. Providers may restrict accounts that switch automatically.'
               )}
             </DialogDescription>
           </DialogHeader>

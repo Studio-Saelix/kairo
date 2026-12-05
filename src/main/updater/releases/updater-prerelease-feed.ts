@@ -1,5 +1,9 @@
 import { compareVersions, isPrereleaseVersion } from './updater-fallback'
 import { fetchReleaseFeedTags } from './updater-release-feed-fetch'
+import {
+  KAIRO_RELEASES_ATOM_FEED_URL,
+  KAIRO_RELEASES_TAG_URL
+} from '../../../shared/releases/kairo-releases'
 import { getPlatformManifestStatus, type PlatformManifestStatus } from './updater-release-readiness'
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import { isHeldForDaemonProtocol } from './updater-daemon-protocol-hold'
@@ -97,7 +101,10 @@ export async function fetchNewerReleaseTagsWithReadiness(
   if (maxTags <= 0) {
     return { tags: [], state: 'no-newer' }
   }
-  const tags = await fetchReleaseFeedTags(signal)
+  const tags = await fetchReleaseFeedTags(signal, {
+    feedUrl: KAIRO_RELEASES_ATOM_FEED_URL,
+    tagUrl: KAIRO_RELEASES_TAG_URL
+  })
   if (!tags || signal?.aborted) {
     return { tags: [], state: 'unavailable', unavailableReason: 'feed' }
   }

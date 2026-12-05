@@ -10,6 +10,7 @@ import {
 } from '../scripts/hook-stdin-contract'
 import {
   HISTORICAL_KAIRO_HOOK_GUARD,
+  escapeRegExp,
   NATIVE_EXE_SUFFIX,
   NATIVE_HOOK_GUARD,
   POWERSHELL_HOME_BRANCH,

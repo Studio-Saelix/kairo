@@ -118,8 +118,7 @@
         "administratorRestartSummary": "本地终端和代理将会关闭。Windows 会请求你批准",
         "orcaCouldNotRestart": "Kairo 无法重新启动",
         "manualAdministratorSteps": "手动步骤",
-        "restartOrca": "重新启动",
-        "administratorDocumentation": "阅读指南"
+        "restartOrca": "重新启动"
       },
       "limit": {
         "label": "运行中终端的最大数量",
@@ -1065,8 +1064,6 @@
       "released": "发布于 {{released}}",
       "progress": "距离 Kairo {{version}} 可用的剩余时间",
       "skipDelayOnceHint": "立即检查此版本，你的延迟设置保持不变",
-      "upToDateWithHeld": "已是最新版本，更新的版本将暂缓至 {{date}} 提供",
-      "heldReleaseReady": "有更新的版本可用，检查更新即可获取",
       "keywordDelay": "延迟",
       "keywordCooldown": "冷却",
       "keywordSecurity": "安全",
@@ -1560,19 +1557,11 @@
       }
     },
     "cloudConsole": {
-      "teamAdmin": {
-        "title": "团队与管理员",
-        "description": "在浏览器中管理你的团队"
-      },
-      "manageInBrowser": "在浏览器中管理",
-      "openFailed": "无法打开浏览器，请重试",
-      "signInFailed": "无法登录控制台",
-      "signInFailedDetail": "浏览器仍然打开了控制台，请在其中登录后继续"
+      "teamAdmin": {},
+      "openFailed": "无法打开浏览器，请重试"
     },
     "about": {
-      "star": {
-        "starred": "已加星标"
-      },
+      "star": {},
       "servers": {
         "readyCount": "{{value0}} 个就绪",
         "updateAll": "全部更新",
@@ -2668,7 +2657,6 @@
           "kimiCredentialsUnreadable": "无法读取 Kimi 凭据",
           "kimiNotSignedIn": "未登录 Kimi Code",
           "kimiQuotaWindowsMissing": "Kimi 用量响应未包含配额窗口",
-          "kimiSessionExpired": "Kimi 会话已过期 — 请在 {{where}} 运行 kimi，然后重试用量",
           "kimiUsageFailedHttp": "Kimi 用量请求失败 (HTTP {{status}})",
           "kimiUsageRequestFailed": "Kimi 用量请求失败",
           "kimiUsageUnauthorizedHttp": "Kimi 用量请求未授权 (HTTP {{status}})",
@@ -2777,18 +2765,7 @@
       },
       "feedback": {
         "image": {
-          "attachments": {
-            "fallbackName": "图片附件",
-            "unsupportedType": "{{fileName}} 不是受支持的图片类型",
-            "empty": "{{fileName}} 为空",
-            "tooLarge": "{{fileName}} 大于 {{maxSize}}",
-            "tooMany": "最多可附加 {{maxCount}} 张图片",
-            "dimensionsTooLarge": "{{fileName}} 的尺寸过大，无法安全预览",
-            "invalidImage": "{{fileName}} 不是有效的受支持图片",
-            "additionalErrors_other": "还有 {{count}} 张图片无法附加",
-            "totalTooLarge": "{{fileName}} 将使附件总大小超过 {{maxSize}}",
-            "compressed": "已将 {{fileName}} 从 {{originalSize}} 压缩到 {{size}}，以符合附件大小限制"
-          }
+          "attachments": {}
         }
       }
     },
@@ -2979,8 +2956,7 @@
         "fc5cc29955": "退出",
         "958d2cc31b": "你使用的功能的匿名计数有助于我们确定要构建的内容的优先级，没有文件内容、提示、终端输出或任何可以识别你身份的内容，随时在“设置”->“隐私和遥测”中进行更改",
         "9784b4d7bc": "帮助我们决定下一步要构建什么",
-        "fcbee32f08": "遥测通知",
-        "d1deebb050": "隐私政策"
+        "fcbee32f08": "遥测通知"
       },
       "GitHubItemDialog": {
         "3cd5ae5b7b": "没有更改任何文件",
@@ -3288,11 +3264,7 @@
         "moveDownWorkspace": "下移工作区",
         "installGit": "安装 Git",
         "installGitHubCli": "安装 GitHub CLI",
-        "learnMore": "了解更多",
-        "c1cf168479": "隐藏",
-        "0d0ace8861": "在 GitHub 上 Star",
-        "ec43b38ba7": "感谢你的 Star",
-        "157bb5ecbb": "打开 GitHub"
+        "learnMore": "了解更多"
       },
       "LinearIssueMarkdownDescriptionEditor": {
         "d9c47069ef": "Markdown",
@@ -3402,9 +3374,6 @@
       },
       "NewWorkspaceComposerCard": {
         "openExistingWorkspace": "打开现有工作区",
-        "cbb47ee0dc": "仅适用于本地 Git 项目",
-        "d861de981b": "部分检出",
-        "090cfedeb4": "写备注",
         "f8728aa4f9": "备注",
         "0ee17638fe": "工作区名称",
         "2688050e4b": "名称",
@@ -3444,8 +3413,6 @@
         "chooseRunTarget": "选择目标",
         "noRunTargets": "此项目还没有可用的运行目标",
         "perWorkspaceEnvHint": "通过环境模板按需创建环境",
-        "branchName": "分支名称",
-        "branchNamePlaceholder": "feature/my-branch",
         "connectTimedOut": "连接超时，可能仍在后台连接中",
         "connectingHost": "正在连接…",
         "connectHost": "连接",
@@ -4059,7 +4026,6 @@
           "statusDownloaded": "更新已准备就绪，可安装",
           "statusError": "更新错误"
         },
-        "b3b02a9d84": "重试",
         "2d6c3703a9": "更新期间，你的终端会话和大多数聊天不会中断。"
       },
       "WorktreeJumpPalette": {
@@ -4072,15 +4038,11 @@
         "52404f8096": "当前选项卡",
         "739bda980c": "主要",
         "556e7232ca": "当前",
-        "684e8d7bc2": "收集你最近的工作树和打开的选项卡",
-        "ff908adfe9": "加载跳跃目标",
         "4ee378034d": "跳转到...",
         "f7fda8d562": "在 Kairo 中创建工作树或打开选项卡即可开始",
         "1628fd7dfa": "没有活动的工作树、设置、操作或打开的选项卡",
         "b781ae05e3": "键入以搜索工作树、设置、选项卡和操作",
         "f60f8730be": "没有其他工作树可供切换",
-        "c4afa68159": "尝试工作树、项目、设置、操作、标签页标题、智能体提示、URL、PR 或端口",
-        "dbd9d87eec": "没有结果符合你的搜索",
         "2c38630a01": "工作区不再存在",
         "7726ce9970": "手机模拟器选项卡不再存在",
         "d7d496a451": "浏览器页面不再存在",
@@ -4099,7 +4061,6 @@
         "projectBadge": "项目",
         "repoGroupBadge": "仓库组",
         "pluginCommandFailed": "无法运行插件命令",
-        "27f10cca63": "搜索聊天、终端、工作区、任务、设置和操作...",
         "2770f02910": "搜索聊天、终端、工作区、任务、设置和操作",
         "recentChatsTerminalsHeader": "最近的聊天和终端",
         "lastActiveTime": "{{value0}}前活跃",
@@ -4535,7 +4496,6 @@
           },
           "PendingNativeChatCreation": {
             "sendBlockedFailed": "请重试创建工作树后再发送",
-            "sendBlockedHeld": "工作树就绪后发送",
             "openingChat": "正在打开聊天…"
           },
           "WorktreeSetupSteps": {
@@ -5844,10 +5804,7 @@
             "showRemaining": "显示剩余用量",
             "showUsed": "显示已用用量"
           },
-          "AntigravityUsageNoticeRow": {
-            "aboutAria": "关于 Antigravity 用量",
-            "whyOptIn": "用量检查默认关闭。关闭时，Antigravity 在 Orca 中仍可正常使用。"
-          },
+          "AntigravityUsageNoticeRow": {},
           "prepaidBalance": {
             "balanceTitle": "余额",
             "noBalanceEntries": "未返回余额信息",
@@ -6132,37 +6089,11 @@
           "tooOldTitle": "{{value0}} 暂时无法报告用量",
           "tooOldBody": "它运行的是旧版 Kairo。请在 {{value0}} 上更新 Kairo，以便在此处查看其 Token 用量"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "分享到 X",
-          "b295c1c75d": "复制图像",
-          "bd82c76a70": "已复制",
-          "bce08eccb9": "分享使用情况",
-          "cecefa7c32": "分享"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "会话·",
-          "66c83284cf": "每日 Token",
-          "b760c0b622": "顶级模型",
-          "2d9eb39264": "Token 总数",
-          "beb6f24f37": "预计成本",
-          "da62578d9d": "用法",
-          "0eb31e79ee": "Kairo IDE",
-          "960324e9b8": "事件",
-          "6adac63cfe": "轮次"
-        },
+        "ShareUsageButton": {},
+        "ShareUsageCard": {},
         "share": {
           "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/Studio-Saelix/kairo",
-              "d864fc5f98": "输出",
-              "5d66fdd7c2": "输入",
-              "7080aeaebb": "推理",
-              "4ee864629a": "缓存输入",
-              "33d38e2177": "输出",
-              "c2d7b23d57": "输入",
-              "9d166247ee": "缓存写入",
-              "cc28cb965e": "缓存读取"
-            }
+            "utils": {}
           }
         }
       },
@@ -7040,12 +6971,7 @@
           "4e8f5710d3": "无法重新启动 Kairo",
           "5161eef55d": "正在重启 Kairo…",
           "f8a2c91d4e": "里程碑",
-          "b7e4d2a19c": "入门引导",
-          "eb9884e55b": "Discord",
-          "5f83d86d92": "变更日志",
-          "cdc87f897e": "文档",
-          "4cf5b868d7": "发送反馈",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "入门引导"
         },
         "SidebarToolbar": {
           "87d0064026": "工作区板已移到底部栏",
@@ -7895,23 +7821,16 @@
           "branch": {
             "batch": {
               "toast": {
-                "a3cdd9d9e6_one": "Git 保留 {{count}} 本地分支，因为它可能包含未合并的提交，保留的分支不保留工作区文件夹，他们的提交保留在存储库中，Kairo 可能会继续在后台释放工作区磁盘空间",
-                "a3cdd9d9e6_other": "Git 保留 {{count}} 本地分支，因为它们可能包含未合并的提交，保留的分支不保留工作区文件夹，他们的提交保留在存储库中，Kairo 可能会继续在后台释放工作区磁盘空间",
-                "6310412304_one": "审查 {{count}} 分行",
-                "6310412304_other": "审查 {{count}} 分支",
                 "cea24c2b7d_one": "{{count}} 工作区已删除",
                 "cea24c2b7d_other": "{{count}} 工作区已删除",
                 "0e0379f24a_one": "保留 {{count}} 分支",
                 "0e0379f24a_other": "保留 {{count}} 分支",
-                "4cf75caab7": "{{value0}}，{{value1}}",
                 "e61d78054f": "删除本地分支：{{value0}}",
                 "1e1a5f6763": "已删除本地分支：{{value0}}",
                 "43d9395605": "{{value0}} 已删除，{{value1}} 未删除",
                 "d42f1f14e0_one": "重试 {{count}} 分支",
                 "d42f1f14e0_other": "重试 {{count}} 分支",
                 "0e0379f24a": "保留 {{count}} 分支",
-                "6310412304": "审查 {{count}} 分支",
-                "a3cdd9d9e6": "Git 保留 {{count}} 本地分支，因为它们可能包含未合并的提交，保留的分支不保留工作区文件夹，他们的提交保留在存储库中，Kairo 可能会继续在后台释放工作区磁盘空间",
                 "cea24c2b7d": "{{count}} 工作区已删除",
                 "d42f1f14e0": "重试 {{count}} 分支"
               }
@@ -8127,36 +8046,8 @@
           "showMore_other": "再显示 {{count}} 行"
         },
         "projectOrderSaveFailed": "无法保存完整的项目顺序",
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "取消",
-          "8de03e23c5": "仅提交你输入的反馈，或连接\"gh\"以包含 GitHub 身份",
-          "d20439c560": "检查 GitHub 身份...",
-          "5b120b9634": "匿名提交",
-          "c9e5ea0791": "GitHub：",
-          "d46ddd66fc": "我们可以改进什么？",
-          "3460258a54": "关注 X",
-          "26108d3699": "加入 Discord",
-          "d245c4ef6c": "GitHub 议题",
-          "9b33530b3d": "其他联系我们的方式",
-          "a828fa4aee": "分享什么是有效的、什么是有问题的，或者 Kairo 接下来应该做什么",
-          "0eb643f07f": "发送反馈",
-          "60b721e857": "提交反馈失败，请再试一次",
-          "7a46c228b8": "感谢你的反馈",
-          "a2fd890d9e": "请在提交前输入反馈",
-          "f2e42e1307": "发送",
-          "69969ba364": "正在发送...",
-          "imageReadFailed": "无法读取附加的图片，请重新附加",
-          "attachWhileSending": "请等待当前反馈发送完成，再附加更多图片",
-          "imagesNotDelivered": "反馈已发送，但无法确认图片已送达",
-          "imagesNotIncluded": "反馈已发送，你的截图无法上传，未包含在内",
-          "imagesRejected": "反馈已发送，你的截图过大，无法上传，未包含在内"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "preparing": "正在准备附件…",
-          "attachImages": "添加图片",
-          "removeImage": "移除 {{fileName}}",
-          "screenshotsHint": "最多附加 {{count}} 张截图，总计 {{maxSize}}"
-        }
+        "SidebarFeedbackDialog": {},
+        "SidebarFeedbackImageAttachments": {}
       },
       "shared": {
         "useDaemonActions": {
@@ -8796,10 +8687,7 @@
           },
           "worktreeCardStyle": {
             "title": "卡片样式",
-            "copy": "选择侧边栏中工作区卡片的样式",
-            "ariaLabel": "卡片样式",
-            "classic": "经典",
-            "experimental": "实验性"
+            "classic": "经典"
           },
           "appRail": {
             "title": "应用栏",
@@ -8909,19 +8797,8 @@
           "8a52ca1d02": "发行说明",
           "02dc082e70": "无法开始更新下载",
           "ceb579abaf": "检查应用程序更新并安装较新的 Kairo 版本",
-          "bd79d412f0": "更新检查失败，{{value0}}",
-          "b9ad70c30d": "更新错误，{{value0}}",
-          "f40d88390d": "你使用的是最新版本",
-          "31fd7150cf": "正在检查更新…",
-          "d69a09b672": "启动时会自动检查更新",
           "6d27bd46e3": "检查更新",
-          "downloadUpdate": "下载更新",
-          "restartToUpdate": "重启并更新",
-          "versionAvailable": "版本 {{version}} 已可用",
-          "externallyManagedVersionAvailable": "版本 {{version}} 已可用。Kairo 无法自行安装此版本，请通过系统软件包管理器更新",
-          "versionReadyToInstall": "版本 {{version}} 已准备就绪，可以安装",
-          "versionInstalling": "正在安装版本 {{version}}",
-          "downloadingVersion": "正在下载版本 {{version}}（{{percent}}%）…"
+          "externallyManagedVersionAvailable": "版本 {{version}} 已可用。Kairo 无法自行安装此版本，请通过系统软件包管理器更新"
         },
         "GeneralWorkspaceSettingsSection": {
           "3d538a98f7": "从工作区的“打开方式”菜单中选择可用的应用程序",
@@ -9299,8 +9176,7 @@
           "79a0f3c16c": "遥测被禁用",
           "e3970bbbf5": "由于设置了 CI 环境变量，遥测被禁用，取消设置并重新启动",
           "fe904ac984": "共享匿名使用数据",
-          "8bfdd23a88": "帮助我们弄清楚下一步要构建什么，Kairo 会发送匿名计数，记录你使用的功能以及出现故障的位置",
-          "77410e0566": "隐私政策"
+          "8bfdd23a88": "帮助我们弄清楚下一步要构建什么，Kairo 会发送匿名计数，记录你使用的功能以及出现故障的位置"
         },
         "QuickCommandsPane": {
           "8764c6e9e4": "删除 {{value0}}",
@@ -9457,21 +9333,14 @@
           "b0a0c14a1c": "侧边栏和选项卡的项目特定显示详细信息",
           "removeProjectAllHosts": "在所有已配置的主机上从 Kairo 中移除该项目",
           "removeProjectCheckout": "从 Kairo 中移除此仓库副本，此项目的其他副本将保留",
-          "removeProjectKeepCheckouts": "从 Kairo 中移除该项目，拥有独立设置的仓库副本将保留",
           "ee5a290616": "作为文件夹打开，Git 功能对此工作区不可用",
           "323debba71": "类型：",
           "499a437335": "身份",
-          "availableHostsDescription": "已设置此项目的主机",
-          "availableHostsHelp": "项目路径和工作树设置按主机独立，创建工作区时可指向任意已就绪的设置",
-          "viewingHost": "查看主机",
-          "currentSetup": "当前",
           "hostSetupStateReady": "就绪",
           "hostSetupStateNotSetUp": "未设置",
           "hostSetupStateSettingUp": "设置中",
           "hostSetupStateError": "错误",
           "hostSetupStateUnsupported": "不支持",
-          "setupPathPending": "路径待定",
-          "openSetup": "打开",
           "removeSetup": "移除",
           "hostSetupBlockedVersion": "Kairo 服务器版本不兼容",
           "hostSetupMissingCapability": "在此主机上更新 Kairo 以设置项目",
@@ -9488,9 +9357,6 @@
           "cloneHost": "克隆",
           "creatingPendingSetup": "添加中...",
           "hostSetupCheckingCapability": "检查主机能力",
-          "hostAvailability": "主机可用性",
-          "hostAvailabilityHelp": "在另一台已连接的主机上添加此项目",
-          "addToAnotherHost": "添加到其他主机",
           "addProjectHost": "将项目添加到主机",
           "addProjectHostHelp": "选择此项目还应在何处可用",
           "closeHostSetup": "关闭",
@@ -9517,13 +9383,11 @@
           "externalWorktreesGlobal": "全局默认：{{value0}}",
           "useGlobal": "使用全局设置",
           "hostStateWorkspaceWindowClosed": "工作区窗口已关闭",
-          "hostWorkspaceWindowClosedHelp": "服务器可达，但其 Kairo 窗口已关闭，请在 {{value0}} 上打开 Kairo 以使用此配置",
           "07deadaa00": "显示名称",
           "41ccd99b57": "项目运行时",
           "04eebebbea": "移除项目",
           "38df44846b": "默认工作树基础",
           "077dc18a4a": "使用全局",
-          "82733ff808": "可用主机",
           "5ff7788414": "工作树位置",
           "e856e61455": "项目图标"
         },
@@ -10666,8 +10530,6 @@
             "antigravityUsageDescription": "在状态栏中显示 Antigravity 订阅使用情况",
             "antigravityKeyword": "antigravity",
             "51b0ccd6a2": "google",
-            "468448bba4": "水彩",
-            "f586abfa35": "蓝色",
             "deepseekTitle": "DeepSeek 余额",
             "deepseekDescription": "在状态栏中显示你的 DeepSeek API 预付余额",
             "balance": "余额",
@@ -11190,14 +11052,7 @@
             "markdownDefaultViewDesc": "Markdown 文件默认以此视图打开，也可在 Markdown 标签页中右键点击视图切换器进行更改",
             "markdownSourceKw": "源码",
             "markdownRichKw": "富文本",
-            "0f9304f821": "默认 Markdown 视图",
-            "bdfb6dc21b": "喜欢",
-            "e6b01c8e30": "反馈",
-            "b65665703a": "支持",
-            "06ea5a69a6": "GitHub",
-            "e4fb4516d0": "星星",
-            "e0b8c8bc25": "点赞 GitHub Star 支持该项目(通过 gh CLI)",
-            "36a72f0d9e": "在 GitHub 上 Star Kairo"
+            "0f9304f821": "默认 Markdown 视图"
           }
         },
         "git": {
@@ -12349,11 +12204,6 @@
                   "793a06e899": "重新检查",
                   "1a9475dace": "了解更多",
                   "19fb419c12": "Gitea 凭据已配置但无法通过身份验证，请检查 token、API 基础 URL 和仓库权限，如果环境变量已更改，请重启 Kairo",
-                  "60708f23da": "仅在 Kairo 无法从 Git 远程地址推导出 API URL 时才需要设置",
-                  "709057ad91": "ORCA_GITEA_API_BASE_URL",
-                  "6da9dfa5de": "用于私有仓库",
-                  "6d5c2a3005": "ORCA_GITEA_TOKEN",
-                  "fcbe0469fd": "公开仓库会根据 Git 远程地址自动检测，请设置",
                   "0613928cb3": "此运行时暂不支持 Gitea 状态",
                   "05863d2599": "通过 Gitea REST API 获取拉取请求和提交状态",
                   "52f75876be": "已检测仓库的拉取请求和提交状态",
@@ -13268,7 +13118,6 @@
           "loadingBuilds": "正在加载版本…",
           "noBuilds": "未找到版本",
           "refresh": "刷新版本列表",
-          "willSwitch": "{{value0}} → {{value1}}",
           "webUnavailable": "只能在桌面应用中切换版本",
           "downloadInstaller": "下载安装程序",
           "manualInstallHint": "“{{value0}}”渠道的 Windows 版本未签名，应用内更新无法将其安装到已签名的版本上。请运行一次下载的安装程序，Windows 会提示发布者未知。此后可以在这里切换版本，包括切回{{stable}}",
@@ -14268,9 +14117,7 @@
           "use": "使用"
         },
         "PluginsAlphaNotice": {
-          "label": "Alpha 版：",
-          "body": "插件接口可能会变化，细节可能有所不同",
-          "dismiss": "关闭 Alpha 版提示"
+          "body": "插件接口可能会变化，细节可能有所不同"
         },
         "PluginStatus": {
           "needsReview": "需要审查",
@@ -14464,43 +14311,8 @@
           "confirm": "移除",
           "unknownHost": "未知主机"
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "点击 Kairo Star 支持项目",
-          "964acc6bb4": "加星标"
-        },
-        "orcaAccount": {
-          "connected": "已连接",
-          "reconnectRequired": "会话已过期，请重新登录以使用云功能",
-          "unavailable": "此构建不支持 Kairo 登录",
-          "signedOut": "登录以启用 Kairo 云功能，包括产物和 Kairo Relay",
-          "checking": "正在检查账户状态…",
-          "account": "Kairo 账户",
-          "signOut": "退出登录",
-          "signInAgain": "重新登录",
-          "signIn": "登录 Kairo",
-          "title": "Kairo 账户",
-          "description": "即时分享工作，并随时通过 Kairo Mobile 访问桌面",
-          "searchDescription": "登录或退出产物和 Kairo Relay 使用的账户",
-          "managed": "你的团队管理着部分 Kairo 设置",
-          "deviceReportNamedViewers": "{{teams}} 的所有者和管理员可以查看此设备的报告",
-          "deviceReportViewers": "团队所有者和管理员可以查看此设备的报告",
-          "reportingDetails": "设备报告详情",
-          "reportingDisclosure": "“设备”视图会显示你的 Kairo 版本、发布渠道、设备名称、平台、更新状态、Kairo 无法安装的必需插件，以及设备上次报告的时间",
-          "benefitsTitle": "账户已包含",
-          "artifactsTitle": "产物分享",
-          "artifactsDescription": "发布 HTML 和 Markdown 文件，然后在 Kairo 中管理所有分享链接",
-          "relayTitle": "Kairo Relay",
-          "relayDescription": "通过蜂窝网络或任意 Wi-Fi 将 Kairo Mobile 连接到此桌面",
-          "skillsTitle": "技能分享",
-          "skillsDescription": "通过非公开链接分享单个技能或整套技能，并在你使用的任何设备上安装",
-          "keywordAccount": "账户",
-          "keywordLogin": "登录",
-          "keywordLogout": "退出登录",
-          "keywordSignIn": "登录",
-          "keywordSignOut": "退出登录",
-          "keywordRelay": "中继",
-          "keywordCloud": "云"
-        },
+        "GeneralSupportSection": {},
+        "orcaAccount": {},
         "DeepSeekAccountsSection": {
           "subtitle": "在状态栏和手机上查看你的 DeepSeek API 预付余额",
           "consoleLink": "获取 API 密钥",
@@ -14616,8 +14428,7 @@
             "741ff8a0d2": "推送并创建 {{value0}}"
           },
           "FileExplorer": {
-            "79b1537dd3": "选择一个工作区来浏览文件",
-            "2f4483d6c4": "没有文件匹配此筛选条件"
+            "79b1537dd3": "选择一个工作区来浏览文件"
           },
           "FileExplorerBackgroundMenu": {
             "3b5e2dcb8d": "新建文件夹",
@@ -14660,7 +14471,6 @@
             "31b4c3195d": "更多文件管理器操作",
             "d95e30fe28": "刷新文件管理器",
             "6026b16950": "全部折叠",
-            "c1f3f3ec70": "搜索文件内容",
             "openInApp": "在 {{app}} 中打开"
           },
           "FileExplorerTreeStatus": {
@@ -14773,17 +14583,7 @@
             "localPortInUse": "端口 {{port}} 已被占用。请选择其他本地端口",
             "localPortRequiresPrivileges": "端口 {{port}} 需要提升权限。请使用本地端口 ≥ 1024"
           },
-          "Search": {
-            "1abfb25a66": "输入要在文件中搜索的内容",
-            "d56d140747": "按 Enter 进行搜索",
-            "98c8435e36": "选择要搜索的工作区",
-            "dcc294f28d": "(结果被截断)",
-            "resultsInFiles": "{{files}}中共 {{results}}",
-            "resultCount_one": "{{count}} 个结果",
-            "resultCount_other": "{{count}} 个结果",
-            "fileCount_one": "{{count}} 个文件",
-            "fileCount_other": "{{count}} 个文件"
-          },
+          "Search": {},
           "SearchFilters": {
             "01e4671ccf": "例如 *.min.js、dist/**",
             "0a6412a895": "要排除的文件",
@@ -14858,7 +14658,6 @@
             "a6eda33521": "{{value0}} 标题",
             "02d8c04339": "使用 AI 生成 {{value0}} 详细信息",
             "aee92f8684": "生成",
-            "e868cec4e1": "生成…",
             "b355e740b2": "停止生成 {{value0}} 详细信息",
             "e1970d327d": "新建 {{value0}}",
             "f4c766f1ca": "为此运行选择代理和提示词模板",
@@ -15917,16 +15716,8 @@
             "remoteDescription": "“{{value0}}”将从 {{value2}} 删除。删除后，也无法再从 {{value1}} 自己的命令行恢复",
             "confirm": "删除"
           },
-          "FileExplorerNameFilter": {
-            "26fb73c6e3": "查找文件",
-            "4d5a6b2a49": "清除文件筛选器",
-            "7a9fb1e6aa": "内容"
-          },
-          "FileExplorerViewSwitch": {
-            "c4e9a2b713": "名称",
-            "b3c8f1a902": "按名称筛选文件",
-            "f8a2c4d1e0": "资源管理器搜索模式"
-          },
+          "FileExplorerNameFilter": {},
+          "FileExplorerViewSwitch": {},
           "GitHistoryCommitFiles": {
             "b2c3d4e5f6": "此提交没有文件更改"
           },
@@ -19722,8 +19513,7 @@
           "unconfiguredCopy": "此机器尚未配置 Orca 账户登录",
           "deleteManyDescription_other": "{{count}} 个产物将无法再通过其公开链接访问",
           "deleteNamedFailed": "无法删除“{{name}}”",
-          "deleteBatchStopped_other": "无法删除“{{name}}”，另有 {{count}} 个未删除",
-          "openAccountSettings": "打开账户设置"
+          "deleteBatchStopped_other": "无法删除“{{name}}”，另有 {{count}} 个未删除"
         },
         "ArtifactPublishButton": {
           "a4a49da6af": "分享为产物",
@@ -19829,9 +19619,6 @@
         }
       },
       "ComposerParentWorktreePicker": {
-        "label": "父工作树",
-        "noParent": "无父工作树",
-        "description": "在侧边栏中将此工作区嵌套到另一个工作树下，不会更改基础分支",
         "searchPlaceholder": "搜索工作树...",
         "noMatches": "无匹配项"
       },
@@ -20222,58 +20009,20 @@
         "wslDistro": "WSL 发行版",
         "wslDistroHint": "这台电脑上的 Linux 发行版"
       },
-      "StarNagCard": {
-        "30c36231c1": "Kairo 是开源项目，如果它今天帮到了你，GitHub 星标会帮助其他开发者找到它",
-        "b5e685e4d9": "关闭",
-        "5f6df21046": "喜欢 Kairo 吗？",
-        "2d67b6c849": "在 GitHub 上点击 Star",
-        "af3c9bbb37": "正在Star…",
-        "d32015fec7": "正在打开...",
-        "157bb5ecbb": "打开 GitHub",
-        "8c967b4d15": "稍后"
-      },
+      "StarNagCard": {},
       "star": {
         "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "已Star，谢谢！",
-            "githubOpened": "已打开 GitHub",
-            "opening": "正在打开…",
-            "starring": "正在Star…",
-            "openGithub": "打开 GitHub",
-            "starOnGithub": "在 GitHub 上点击 Star",
-            "onboardingCompleted": "入门流程已完成！",
-            "body": "如果你目前喜欢 Kairo，在 GitHub 上点击 Star 可以帮助其他开发者发现它",
-            "dismiss": "关闭",
-            "later": "稍后"
-          }
+          "StarNagToastHost": {}
         }
       },
       "orca": {
         "profiles": {
           "signout": {
-            "confirm": {
-              "title": "退出 Kairo？",
-              "description": "重新登录前，产物和 Kairo Relay 将不可用，本地项目和工作树不会受到影响",
-              "cancel": "取消",
-              "action": "退出登录"
-            }
+            "confirm": {}
           }
         }
       },
-      "UnexpectedSignoutCard": {
-        "9f2c1a4b7d": "你已退出登录",
-        "3e8f5c2a91": "关闭",
-        "7b4d9e1f2a": "以 {{value0}} 重新登录以恢复产物分享、Kairo Relay 和技能分享",
-        "5a1c8d3e6f": "重新登录以恢复产物分享、Kairo Relay 和技能分享",
-        "1f6b2c9d4e": "重新登录后可用",
-        "8d2e4f7a1b": "产物分享",
-        "2c9a5b6e8d": "发布 HTML 和 Markdown 文件，并在 Kairo 中管理所有分享链接",
-        "6e3f1a9c5b": "Kairo Relay",
-        "4b7d2e8f1a": "通过蜂窝网络或任意 Wi-Fi 将 Kairo Mobile 连接到此桌面",
-        "9a4c6b2d7e": "技能分享",
-        "3d8e5f1b9c": "通过非公开链接分享技能，并在你使用的任何计算机上安装",
-        "c5b3e8a17d": "登录 Kairo"
-      }
+      "UnexpectedSignoutCard": {}
     },
     "i18n": {
       "hostedReview": {
@@ -20702,7 +20451,6 @@
         "noOtherChats": "没有其他聊天",
         "retryChats": "重试",
         "permissionAppliesNextMessage": "{{saved}} 从下一条消息起生效；当前使用 {{active}}",
-        "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "模型和推理强度",
         "modelsLoading": "正在加载模型…",
         "signInForModels": "登录以查看你可以使用的模型",
@@ -21313,7 +21061,6 @@
       "dismissDeliveryNotice": "关闭",
       "addSelectionToChat": "添加到聊天",
       "messageNotSent": "消息未发送",
-      "messageSending": "正在发送…",
       "userMessage": {
         "showFull": "显示完整消息",
         "showLess": "收起"
@@ -22229,7 +21976,6 @@
         "once": "允许一次",
         "thisServer": "此服务器",
         "title": "{{from}} 想给此计算机上的 {{to}} 发消息",
-        "titlePills": "<from>{{from}}</from> 想给此计算机上的 <to>{{to}}</to> 发消息",
         "allow": "允许",
         "notNow": "暂不",
         "serverTitle": "允许 {{server}} 上的代理向这里的机器人发送消息？",
@@ -22665,18 +22411,7 @@
           "line_one": "{{count}} 个文件中未保存的编辑内容将被丢弃：{{files}}",
           "line_other": "{{count}} 个文件中未保存的编辑内容将被丢弃：{{files}}"
         },
-        "ignoredFilesUnchecked": "无法完整检查 Git 忽略的文件",
-        "ignoredFiles": {
-          "none": "没有 Git 忽略的本地文件",
-          "unavailable": "未检查 Git 忽略的文件",
-          "checking": "正在检查 Git 忽略的文件…",
-          "lost_other": "{{count}} 个 Git 忽略的文件将丢失",
-          "lostIncomplete": "{{count}}+ 个 Git 忽略的文件将丢失",
-          "showPaths": "显示 Git 忽略的路径",
-          "morePaths_other": "另有 {{count}} 个 Git 忽略的路径",
-          "listLabel": "将丢失的 Git 忽略文件",
-          "incompleteNotice": "检查提前结束，此工作树中可能还有更多 Git 忽略的文件会被删除"
-        },
+        "ignoredFiles": {},
         "localOnlyFiles": {
           "countPlus": "{{count}}+ 个仅本地文件",
           "count_one": "{{count}} 个仅本地文件",
@@ -22799,10 +22534,7 @@
           "slotLabel": "要编辑的外观",
           "sourceBuiltIn": "内置",
           "sourceCommunity": "终端调色板",
-          "themes": "主题",
-          "browsePlugins": "浏览插件",
-          "browseThemePlugins": "浏览主题插件",
-          "moreThemes": "更多主题"
+          "themes": "主题"
         },
         "changeAnyTime": "可随时在设置中更改"
       },
@@ -23493,11 +23225,7 @@
         "retry": "重试"
       },
       "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} 运行时所用的 Kairo 账户，用于其 bots 的 Slack、GitHub、Linear 和 Webhook",
-          "unread": "无法读取 {{host}} 的 Kairo 账户。请更新或重新连接 {{host}}",
-          "signInThere": "在 {{host}} 上运行 `kairo auth login` 以登录"
-        }
+        "server": {}
       }
     },
     "agentChildRow": {
@@ -24376,19 +24104,10 @@
   },
   "sidebar": {
     "worktreeCardsIntroNotice": {
-      "title": "试试新卡片",
       "dismiss": "暂不",
-      "body": "每张卡片都会显示智能体状态、未读圆点和子项摘要",
-      "switchBack": "可随时在<path>工作区选项 › 卡片样式</path>中切换回来",
       "switchLabel": "卡片样式",
-      "classic": "经典",
-      "new": "新样式",
-      "keep": "保留新样式",
-      "useClassic": "使用经典",
       "laterToast": "可随时在 工作区选项 › 卡片样式 中试用 Minimal 卡片",
-      "saveFailedToast": "无法保存卡片样式。请重试",
-      "keptTitle": "已启用新卡片",
-      "keptBody": "可在这里的“卡片样式”中更改"
+      "saveFailedToast": "无法保存卡片样式。请重试"
     },
     "botsSplit": {
       "resize": "调整 bots 和项目区域的大小"
@@ -24397,15 +24116,7 @@
       "collapse": "折叠 {{title}}",
       "expand": "展开 {{title}}"
     },
-    "worktreeCardsUpdateNotice": {
-      "newLabel": "新功能",
-      "title": "工作树卡片",
-      "exampleChildren": "1 个子项",
-      "statusCaption": "标题会标出需要你的智能体",
-      "childrenCaption": "父工作树会汇总子工作树",
-      "unreadCaption": "<label>蓝点：</label>未读",
-      "dismiss": "关闭"
-    },
+    "worktreeCardsUpdateNotice": {},
     "revealFiltered": {
       "title": "显示隐藏的工作区？",
       "description": "当前工作区已在侧边栏中隐藏，将其显示会清除侧边栏筛选条件",
@@ -25323,13 +25034,10 @@
       "label": "文件浏览器根目录",
       "full": "仓库根目录",
       "back": "返回 {{path}}",
-      "searchScope": "搜索范围：工作区文件",
       "retry": "重试",
       "sparseStatus": "稀疏检出",
       "scopeDetails": "关于稀疏检出范围",
       "scopeExplanation": "文件夹选择器只改变显示范围，不会改变检出的文件，仓库根目录视图也会显示根目录和上级文件夹中已检出的文件",
-      "searchExplanation": "“名称”筛选当前查看的文件夹，“内容”搜索整个工作区，稀疏检出排除的文件不会被搜索",
-      "findInFolder": "在 {{path}} 中查找",
       "folderLoadError": "无法加载此文件夹：",
       "emptyFolder": "此文件夹中没有文件",
       "combinedSearchExplanation": "搜索磁盘上现有的文件。"
@@ -25536,10 +25244,7 @@
       "expiredUnused": "已于 {{date}} 过期 · 未保存",
       "expiredOn": "已于 {{date}} 过期",
       "signInAgain": "重新登录",
-      "usageMeter": {
-        "title": "显示 Antigravity 用量",
-        "description": "Antigravity 官方不支持。请自行决定是否开启。"
-      },
+      "usageMeter": {},
       "openSwitcherAria": "打开 Antigravity 详情和账号切换器",
       "lastReadAgo": "上次读取 {{time}}",
       "notReadYet": "尚未读取",
@@ -25811,7 +25516,6 @@
       "includeSummary": "包含：{{patterns}}",
       "excludeSummary": "排除：{{patterns}}"
     },
-    "noResults": "没有结果。请尝试其他搜索或调整筛选条件",
     "includePatternTooLong": "包含模式过长",
     "excludePatternTooLong": "排除模式过长",
     "textTooLong": "搜索文本过长",
@@ -25903,8 +25607,6 @@
     "setupTerminalTitle": "初始设置",
     "delete": {
       "detachingChildren": "正在分离子工作区…",
-      "childrenPreservedDescription": "直接子工作区将成为顶级工作区，其文件、终端和嵌套的子工作区都将保留",
-      "detachChildren": "分离并保留子工作区",
       "nestedChildrenCannotBeKept": "此工作区内的子工作区文件夹需先移到此工作区之外，才能保留",
       "childrenChanged": "子工作区已更改，请检查工作区列表后重试",
       "childrenChangedClearPreserve": "子工作区已更改，请取消勾选此选项以重新查看删除内容",
@@ -25917,9 +25619,6 @@
         "unsavedFiles_other": "{{count}} 个未保存的文件",
         "both": "{{changes}}和{{files}}将会丢失",
         "one": "{{what}}将会丢失",
-        "all": "{{changes}}、{{files}}和 Git 忽略的文件将会丢失",
-        "withIgnored": "{{what}}和 Git 忽略的文件将会丢失",
-        "ignoredOnly": "Git 忽略的文件将会丢失",
         "allLocalOnly": "{{changes}}、{{files}}和仅本地文件将会丢失",
         "withLocalOnly": "{{what}}和仅本地文件将会丢失",
         "localOnlyOnly": "仅本地文件将被删除",
@@ -25935,16 +25634,11 @@
       "forceDelete": "强制删除",
       "alwaysForceDelete": "始终强制删除",
       "batchTitle": "要删除 {{count}} 个工作区吗？",
-      "withChildrenTitle_one": "要删除 {{name}} 和 {{count}} 个子工作区吗？",
-      "withChildrenTitle_other": "要删除 {{name}} 和 {{count}} 个子工作区吗？",
       "allVerb": "全部删除",
       "singleTitle": "要删除 {{name}} 吗？",
       "forceExplanation": "存在未提交的更改，Git 无法删除。",
       "errorDetails": "详细信息",
       "changesIncomplete": "部分更改未能完整检查",
-      "parentWorkspace": "父工作区",
-      "workspaceDetails": "所选工作区的详细信息",
-      "workspaceKept": "将保留",
       "workspacesToReview": "要检查的工作区",
       "showDetails": "显示详情",
       "workspaceCount_one": "{{count}} 个工作区",
@@ -26431,11 +26125,7 @@
       "title": "显示语言",
       "settingsError": "无法加载你的设置",
       "loadingSettings": "正在加载设置…",
-      "loading": "正在加载语言…",
-      "back": "语言",
-      "requestPrompt": "你希望 Kairo 支持哪种语言？",
-      "requestError": "无法记录你的请求。请重试",
-      "requestAction": "请求语言支持"
+      "loading": "正在加载语言…"
     }
   },
   "resourceManager": {
@@ -26472,8 +26162,7 @@
       "endHint": "结束此终端及其子进程",
       "claimed": "智能体现在拥有此终端。请刷新后重试",
       "attached": "客户端现在已连接到此终端。请刷新后重试",
-      "unverifiableEnd": "无法验证：主机无法确认结果。终端可能仍在运行",
-      "noLocalOrcaPtys": "没有本地 Kairo PTY"
+      "unverifiableEnd": "无法验证：主机无法确认结果。终端可能仍在运行"
     },
     "resources": "资源",
     "ptys": "PTY",
@@ -27982,7 +27671,6 @@
       "weekdays": "工作日，{{schedule}}"
     },
     "palette": {
-      "placeholder": "搜索 bots、聊天、终端、工作区、任务、设置和操作...",
       "description": "搜索 bots、聊天、终端、工作区、任务、设置和操作",
       "scopedPlaceholder": "搜索 bots...",
       "scopedLabel": "搜索 bots",
@@ -28888,7 +28576,6 @@
       "permissionTool": "权限 · {{tool}}",
       "whereItRuns": "{{need}} · 请在它运行的位置打开",
       "pairedAsk": "{{from}} 想要给 {{name}} 发消息",
-      "pairedAskDetail": "权限 · 给 {{name}} 发消息",
       "pairedAskThisServer": "此服务器",
       "pairedServerAccess": "允许 {{server}} 上的代理向这里的机器人发送消息？"
     },
@@ -28919,7 +28606,6 @@
       "cantReachHost": "无法连接到 {{host}}",
       "statusUnknown": "状态未知",
       "onHost": "在 {{host}} 上",
-      "new": "新建聊天",
       "title": "聊天",
       "search": "搜索聊天和工作者",
       "empty": "支线聊天、Slack 和 Linear 话题以及自动化运行都会显示在这里，并附带各自启动的工作者",
@@ -28993,7 +28679,6 @@
         "notSent": "未发送",
         "retry": "重试",
         "discard": "放弃",
-        "reopened": "重新打开了此事项",
         "workerFailed": "工作者已停止：",
         "workerFinished": "工作者已完成：",
         "workerStarted": "工作者已启动：",
@@ -30287,11 +29972,9 @@
       "sortName": "名称",
       "sortManualDescription": "拖动 bots 进行排列。新 bots 会放在最上方",
       "sortSmartDescription": "需要你处理的 bots 优先，其次按最近活动排序",
-      "filters": "筛选条件",
       "hidePaused": "隐藏已暂停的 bots",
       "hideSleepingWorkers": "隐藏休眠的工作者",
       "hideSleepingWorkersAria": "隐藏没有任何内容在运行的 bot 工作者工作区",
-      "allHidden": "所有 bots 均已暂停并隐藏",
       "hideSleepingBotsAria": "隐藏没有运行中任务、没有待你处理事项、也没有未读内容的 bots"
     },
     "lookSteps": {
@@ -30931,8 +30614,7 @@
         "update": "在 Slack 中更新",
         "installedBy": "由 {{installer}} 安装",
         "removeFromTitle": "要将 {{name}} 从 {{place}} 中移除吗？",
-        "updatePermissions": "更新 Slack 权限…",
-        "signIn": "登录"
+        "updatePermissions": "更新 Slack 权限…"
       },
       "token": {
         "open": "获取配置令牌",
@@ -31183,17 +30865,7 @@
         "couldNotSignIn": "无法登录。请重试"
       }
     },
-    "pairedServers": {
-      "add": "添加已配对的服务器",
-      "allAdded": "所有已配对的服务器均已添加",
-      "heading": "已配对的服务器",
-      "info": "关于已配对的服务器",
-      "none": "没有已配对的服务器",
-      "remove": "移除",
-      "removeServer": "移除 {{server}}",
-      "search": "搜索已配对的服务器",
-      "tooltip": "这些服务器上的 bot 和智能体可以向 {{name}} 提问，无需每次征得你的同意"
-    },
+    "pairedServers": {},
     "teamShare": {
       "shareWithTeammates": "与队友分享…"
     },
@@ -31441,13 +31113,7 @@
     "suggestionTitle": "<lang>{{language}}</lang> 版 Kairo",
     "systemResolved": "{{system}}（{{language}}）",
     "suggestionInstall": "安装",
-    "suggestionUse": "使用",
-    "requestRecorded": "已记录语言请求",
-    "request": "请求添加语言",
-    "requestPlaceholder": "例如 Polski、Tiếng Việt",
-    "requestDescription": "告诉我们需要添加哪种语言，任何人也都可以发布社区翻译",
-    "browseOnline": "浏览",
-    "browseOnlineLabel": "在 kairo.dev 上浏览社区翻译（在浏览器中打开）"
+    "suggestionUse": "使用"
   },
   "agentCliUpdate": {
     "updating": "正在更新…",
@@ -31543,9 +31209,7 @@
     "customize": "自定义",
     "pageRegion": "页面",
     "activity": "活动",
-    "activityNew": "新活动",
-    "account": "账户",
-    "signIn": "登录"
+    "activityNew": "新活动"
   },
   "chats": {
     "delete": {
@@ -31593,22 +31257,8 @@
   },
   "antigravity": {
     "usage": {
-      "toast": {
-        "enabledTitle": "已开启 Antigravity 用量",
-        "enabledDescription": "可随时在用量菜单中关闭。",
-        "disabledTitle": "已关闭 Antigravity 用量",
-        "disabledDescription": "Antigravity 在 Orca 中仍可正常使用。"
-      },
-      "disclaimer": {
-        "title": "在此设备上显示 Antigravity 用量？",
-        "body": "官方不支持从外部应用查询 Antigravity 用量，因此该功能默认关闭。开启后会将此选择保存在此设备上，并检查此处登录的 agy 账号；远程主机各自保留自己的设置。",
-        "reassure": "关闭时，Antigravity 在 Orca 中仍可正常使用。",
-        "cancel": "取消",
-        "confirm": "开启"
-      },
-      "submenuNote": "官方不支持。已由您自行开启。",
-      "turnOff": "关闭用量",
-      "turnOnAction": "开启…"
+      "toast": {},
+      "disclaimer": {}
     }
   }
 }

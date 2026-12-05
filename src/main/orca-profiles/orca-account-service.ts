@@ -152,7 +152,6 @@ export class OrcaAccountService {
     return result
   }
 
-
   accountDeletionPreview(): Promise<AccountDeletionPreviewResult> {
     return previewCurrentOrcaAccountDeletion(this.userDataPath())
   }

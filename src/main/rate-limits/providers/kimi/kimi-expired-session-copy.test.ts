@@ -63,7 +63,7 @@ describe('Kimi expired-session shared usage copy', () => {
     [
       'host',
       null,
-      'Run kimi in a terminal on the computer running Kairo and wait for it to start, then retry usage.'
+      'Kimi session expired — run kimi on the computer running Kairo, then retry usage.'
     ],
     [
       'wsl',

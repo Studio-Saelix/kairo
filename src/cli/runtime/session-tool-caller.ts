@@ -105,7 +105,7 @@ async function readRequiredSharedProviderSession(
     }
     throw new RuntimeClientError(
       'session_tool_caller_missing',
-      'This command ran inside a shared Orca chat without a readable session identity file (the chat may have ended), so it ran nothing. Start a new chat and try again.'
+      'This command ran inside a shared Kairo chat without a readable session identity file (the chat may have ended), so it ran nothing. Start a new chat and try again.'
     )
   }
   const published = safeJson(raw)
