@@ -271,7 +271,7 @@ export function useMobileConnectSignIn(
         : false
   )
   const liveSignInPageId = liveSignInTab?.browserPageId ?? null
-  // oxlint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- Why: a live or superseded sign-in tab retires the fallback for good, so it cannot resurface after that tab closes.
+  // react-doctor-disable-next-line react-doctor/no-adjust-state-on-prop-change -- Why: a live or superseded sign-in tab retires the fallback for good, so it cannot resurface after that tab closes.
   useEffect(() => {
     if (
       signInFallback &&

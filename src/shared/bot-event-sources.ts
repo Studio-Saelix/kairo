@@ -20,7 +20,7 @@ import {
 // An older host's bots omit the connectors it doesn't have. webhooks: whether the Orca Cloud of the
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.
 // cloudSignedOut: the bot's host isn't signed in to Orca Cloud (orcaCloudNeedsSignIn), so nothing
-// reaches it through Orca Cloud.
+// reaches it through Kairo Cloud.
 export type BotConnectors = Pick<Bot, 'name'> &
   Partial<Pick<Bot, 'slack' | 'github' | 'linear' | 'google'>> & {
     webhooks?: boolean
@@ -83,7 +83,7 @@ function connectorNames(
     : (names[0] ?? '')
 }
 
-/** The rules whose events come through Orca Cloud: Slack, GitHub, Linear and webhooks. */
+/** The rules whose events come through Kairo Cloud: Slack, GitHub, Linear and webhooks. */
 export function cloudEventRules<Rule extends EventRule>(triggers: readonly Rule[]): Rule[] {
   return triggers.filter(({ source }) => isConnectorSource(source) || source === 'webhook')
 }
@@ -102,7 +102,7 @@ function signedOutRefusal(bot: BotConnectors, rules: readonly EventRule[]): stri
   const offer = rules[0].source === 'webhook' ? 'webhook' : rules[0].source
   return withServerSignInSteps(
     [
-      `${hostNotSignedIn(bot.signInServer)}, and ${cloudEventNames(rules)} reach ${bot.name} through Orca Cloud, so nothing was saved.`,
+      `${hostNotSignedIn(bot.signInServer)}, and ${cloudEventNames(rules)} reach ${bot.name} through Kairo Cloud, so nothing was saved.`,
       `Run \`kairo bot connectors --offer ${offer}\` to show your owner a Sign in line in this chat, then save it again once they say they're signed in.`,
       unknownHostSignInHint(bot.signInServer)
     ]
@@ -118,7 +118,7 @@ function signedOutRefusal(bot: BotConnectors, rules: readonly EventRule[]): stri
 export function signedOutTriggerOptionsNote(bot: BotConnectors): string {
   return withServerSignInSteps(
     [
-      `${hostNotSignedIn(bot.signInServer)}, and Slack, GitHub, Linear and webhook events reach ${bot.name} through Orca Cloud: before saving one, run \`kairo bot connectors --offer <source>\` so your owner sees a Sign in line in this chat, and save it once they say they're signed in.`,
+      `${hostNotSignedIn(bot.signInServer)}, and Slack, GitHub, Linear and webhook events reach ${bot.name} through Kairo Cloud: before saving one, run \`kairo bot connectors --offer <source>\` so your owner sees a Sign in line in this chat, and save it once they say they're signed in.`,
       // An older host doesn't say whether it is a headless server: keep its terminal sign-in in view.
       unknownHostSignInHint(bot.signInServer)
     ]

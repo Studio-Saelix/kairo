@@ -519,6 +519,7 @@ describe('bot worktree cleanup SQLite and automation-index N/10N bounds', () => 
     }
   })
 
+  // The 10k retained runs and 750 workspaces take longer to build on Windows CI; the assertions are step counts, not wall clock.
   it('builds BotAutomationIndex once across N=75 and 10N=750 removed workspaces with 10k runs and invalidates on automationsChanged', async () => {
     const RETAINED_RUNS = 10_000
     const retainedRuns = Array.from({ length: RETAINED_RUNS }, (_, i) => ({
@@ -822,5 +823,5 @@ describe('bot worktree cleanup SQLite and automation-index N/10N bounds', () => 
       keptOnRecheck: true
     })
     expect(mutated.results.filter((r) => r.outcome.outcome === 'removed')).toHaveLength(4)
-  })
+  }, 60_000)
 })

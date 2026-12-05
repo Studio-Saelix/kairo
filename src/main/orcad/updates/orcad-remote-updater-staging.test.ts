@@ -376,6 +376,7 @@ describe.skipIf(process.platform === 'win32')('standalone slot collection', () =
     expect(existsSync(profile.slotDir(E))).toBe(false)
   })
 
+  // The cancellation probes rerun the full gc for every step, so CI needs a longer budget.
   it('stops at every step when cancelled through a signal the supplied transport was not built with', async () => {
     // One uncancelled pass names every work command a collection of E runs, in order.
     const steps: string[] = []

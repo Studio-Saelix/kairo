@@ -39,7 +39,7 @@ const RAISING: SqliteMigration = {
   sql: 'ALTER TABLE items RENAME COLUMN close_note TO closing_note'
 }
 const WORDS =
-  'This Orca is older than the one that last changed your items. Update Orca to edit them.'
+  'This Kairo is older than the one that last changed your items. Update Kairo to edit them.'
 const english = (_key: string, fallback: string): string => fallback
 
 describe('items write floor', () => {

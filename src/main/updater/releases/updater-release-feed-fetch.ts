@@ -98,16 +98,16 @@ async function fetchReleaseFeedOnce(
       }
       chunks.push(value)
     }
-    return parseReleaseFeed(Buffer.concat(chunks).toString('utf8'))
+    return parseReleaseFeed(Buffer.concat(chunks).toString('utf8'), source.tagUrl)
   } finally {
     clearTimeout(stallTimer)
   }
 }
 
-function parseReleaseFeed(body: string): DatedReleaseTag[] {
+function parseReleaseFeed(body: string, tagUrl: string): DatedReleaseTag[] {
   const tags: DatedReleaseTag[] = []
   for (const entry of body.matchAll(ENTRY_RE)) {
-    const tag = entry[1].match(tagHrefPattern(source.tagUrl))?.[1]
+    const tag = entry[1].match(tagHrefPattern(tagUrl))?.[1]
     if (!tag) {
       continue
     }

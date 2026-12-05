@@ -332,7 +332,7 @@ it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
   }
 )
 
-it.each([
+it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED).each([
   { name: 'captures after two lost timed refusals', failClaim: false, closeBeforeRecovery: false },
   { name: 'cancels a timed-refusal retry on close', failClaim: false, closeBeforeRecovery: true },
   {

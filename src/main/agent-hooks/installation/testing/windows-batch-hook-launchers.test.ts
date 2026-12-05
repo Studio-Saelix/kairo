@@ -80,7 +80,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
 
   it('recovers a scrubbed token from a literal percent path by port', async () => {
     const appData = join(root, 'AppData %ORCA_TEST_PATH%')
-    const endpointDir = join(appData, 'orca-dev-wt', 'profile %ORCA_TEST_PATH%', 'agent-hooks')
+    const endpointDir = join(appData, 'kairo-dev-wt', 'profile %ORCA_TEST_PATH%', 'agent-hooks')
     expect(
       writeEndpointFile(endpointDir, join(endpointDir, 'endpoint.cmd'), {
         port,
@@ -104,9 +104,9 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
 
   it('silently skips a disappearing endpoint and delivers once with the later token', async () => {
     const appData = join(root, 'AppData')
-    const staleDir = join(appData, 'orca-dev', 'agent-hooks')
+    const staleDir = join(appData, 'kairo-dev', 'agent-hooks')
     const stalePath = join(staleDir, 'endpoint.cmd')
-    const liveDir = join(appData, 'orca', 'agent-hooks')
+    const liveDir = join(appData, 'kairo', 'agent-hooks')
     const fields = { port, env: 'fixture', version: '1' }
     expect(writeEndpointFile(staleDir, stalePath, { ...fields, token: 'stale-token' })).toBe(true)
     expect(

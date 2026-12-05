@@ -102,7 +102,7 @@ describe('automatic install held for live sessions', () => {
   })
 })
 
-async function downloadAutomatically(updater: UpdaterSetup): Promise<void> {
+async function downloadAutomatically(updater: InstanceType<typeof UpdaterSetup>): Promise<void> {
   updater.checkForUpdates()
   await vi.advanceTimersByTimeAsync(0)
   autoUpdater.emit('update-downloaded', {
