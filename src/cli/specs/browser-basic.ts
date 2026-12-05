@@ -256,7 +256,6 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     ]
   },
   {
-
     path: ['tab', 'close'],
     destructive: true,
     summary: 'Close a browser tab',

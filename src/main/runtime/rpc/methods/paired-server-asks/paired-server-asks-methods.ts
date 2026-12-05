@@ -37,7 +37,6 @@ function requirePerson(ctx: RpcContext, what: string): void {
   }
 }
 
-
 /** Each server's name as this computer's own catalog has it, never as the server reports it. */
 async function serverNames(
   ctx: RpcContext,

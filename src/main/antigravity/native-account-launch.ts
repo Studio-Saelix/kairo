@@ -143,7 +143,6 @@ export function agyLoginAfterFailure(
   return agyPreparedLogin(selected, agyLoginHolderAfter(error), reason)
 }
 
-
 /** A chat or listing puts the selected account back when that's safe and raises no keychain
  *  dialog, else starts on agy's current login as before; either way it says which account that is. */
 export async function restoreSelectedAntigravityAccount(

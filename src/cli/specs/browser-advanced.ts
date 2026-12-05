@@ -151,7 +151,6 @@ export const BROWSER_ADVANCED_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarg
     allowedFlags: [...GLOBAL_FLAGS, 'text', 'worktree']
   },
   {
-
     path: ['find'],
     summary: 'Find element by semantic locator and perform action',
     usage:

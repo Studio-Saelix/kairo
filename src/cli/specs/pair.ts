@@ -39,7 +39,9 @@ export const PAIR_COMMAND_SPECS: CommandSpec[] = [
     summary: 'List paired devices and access links on this Kairo server',
     usage: 'kairo pair devices [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
-    notes: ['Run as the user running Kairo on the server. A paired connection cannot manage access.']
+    notes: [
+      'Run as the user running Kairo on the server. A paired connection cannot manage access.'
+    ]
   },
   {
     path: ['pair', 'revoke'],

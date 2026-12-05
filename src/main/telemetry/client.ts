@@ -151,7 +151,9 @@ export const telemetrySettings = (): GlobalSettings['telemetry'] | undefined =>
 /** Lets producers avoid preparing usage payloads when transmission is disabled. */
 export function isTelemetryEnabled(): boolean {
   return (
-    APPLICATION_TELEMETRY_CONFIGURED && IS_OFFICIAL_BUILD && TELEMETRY_ENABLED &&
+    APPLICATION_TELEMETRY_CONFIGURED &&
+    IS_OFFICIAL_BUILD &&
+    TELEMETRY_ENABLED &&
     !shuttingDown &&
     (posthog ? !posthog.optedOut : postHogStart.isStartDeferred()) &&
     commonProps !== null &&

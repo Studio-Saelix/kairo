@@ -34,7 +34,10 @@ function useDocumentCopy(kind: DocumentKind): Copy {
   return kind === 'pdf'
     ? {
         updateRequired: t('files.pdfPreview.updateRequired', 'Update Kairo Mobile to open PDFs'),
-        needsNewerKairo: t('files.pdfPreview.needsNewerKairo', 'Opening PDFs needs a newer version.'),
+        needsNewerKairo: t(
+          'files.pdfPreview.needsNewerKairo',
+          'Opening PDFs needs a newer version.'
+        ),
         opening: t('files.pdfPreview.opening', 'Opening PDF...'),
         open: t('files.pdfPreview.open', 'Open PDF')
       }

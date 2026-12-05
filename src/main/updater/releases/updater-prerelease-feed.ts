@@ -13,10 +13,7 @@ import {
   type ReleaseDelayResult
 } from './updater-release-delay'
 
-
-
 const MAX_MANIFEST_PROBE_CANDIDATES = 6
-
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

@@ -6,7 +6,6 @@ import type {
   SharedControlLogicalSubscription
 } from './remote-runtime-shared-control-types'
 
-
 export function getSubscriptionId(result: unknown): string | null {
   if (typeof result !== 'object' || result === null) {
     return null

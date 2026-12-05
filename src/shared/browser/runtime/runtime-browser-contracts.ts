@@ -142,7 +142,6 @@ export type BrowserScreencastReadyResult = {
   contextMenus?: true
 }
 
-
 export type BrowserScreencastResult =
   | BrowserScreencastReadyResult
   | BrowserScreencastEndResult
