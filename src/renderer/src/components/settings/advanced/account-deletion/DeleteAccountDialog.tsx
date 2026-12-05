@@ -218,7 +218,7 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
             {
               description: t(
                 'settings.deleteAccount.error.afterFreezeToast',
-                'We’ve been notified. Contact help@stably.ai if you need help.'
+                'Deletion started. Contact your Kairo Cloud administrator if you need help.'
               )
             }
           )

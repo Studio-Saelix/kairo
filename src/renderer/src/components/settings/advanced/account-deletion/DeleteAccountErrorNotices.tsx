@@ -1,11 +1,6 @@
 import type React from 'react'
 import { AlertCircle } from 'lucide-react'
-import { Trans } from 'react-i18next'
-import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-
-export const ACCOUNT_DELETION_SUPPORT_EMAIL = 'help@stably.ai'
-export const ACCOUNT_DELETION_SUPPORT_MAILTO = `mailto:${ACCOUNT_DELETION_SUPPORT_EMAIL}`
 
 export type AccountDeletionPreviewErrorReason = 'rate-limited' | 'reconnect-required' | 'failed'
 export type AccountDeletionSubmitFailure =
@@ -14,17 +9,6 @@ export type AccountDeletionSubmitFailure =
   | 'before-freeze'
   | 'after-freeze'
   | 'unknown-outcome'
-
-export function SupportEmailLink(): React.JSX.Element {
-  return (
-    <a
-      href={ACCOUNT_DELETION_SUPPORT_MAILTO}
-      className="text-foreground underline underline-offset-2 transition-opacity hover:opacity-80"
-    >
-      {ACCOUNT_DELETION_SUPPORT_EMAIL}
-    </a>
-  )
-}
 
 export function AccountDeletionErrorNotice({
   title,
@@ -60,18 +44,11 @@ export function AccountDeletionPreviewErrorNotice({
         ? t('settings.deleteAccount.error.expiredTitle', 'Session expired')
         : t('settings.deleteAccount.error.previewTitle', 'Couldn’t check your account')
   const detail =
-    reason === 'rate-limited' ? (
-      t('settings.deleteAccount.error.rateLimitedDetail', 'Wait a minute and try again.')
-    ) : reason === 'reconnect-required' ? (
-      t('settings.deleteAccount.error.expiredDetail', 'Sign in again to check your account.')
-    ) : (
-      <Trans
-        i18n={i18n}
-        i18nKey="settings.deleteAccount.error.previewDetail"
-        defaults="Try again, or email <mail>help@stably.ai</mail>."
-        components={{ mail: <SupportEmailLink /> }}
-      />
-    )
+    reason === 'rate-limited'
+      ? t('settings.deleteAccount.error.rateLimitedDetail', 'Wait a minute and try again.')
+      : reason === 'reconnect-required'
+        ? t('settings.deleteAccount.error.expiredDetail', 'Sign in again to check your account.')
+        : t('settings.deleteAccount.error.previewDetail', 'Try again.')
   return <AccountDeletionErrorNotice title={title} detail={detail} />
 }
 
@@ -96,14 +73,10 @@ export function AccountDeletionSubmitFailureNotice({
     return (
       <AccountDeletionErrorNotice
         title={t('settings.deleteAccount.error.alreadyFrozenTitle', 'Account already locked')}
-        detail={
-          <Trans
-            i18n={i18n}
-            i18nKey="settings.deleteAccount.error.alreadyFrozenDetail"
-            defaults="Email <mail>help@stably.ai</mail> for help."
-            components={{ mail: <SupportEmailLink /> }}
-          />
-        }
+        detail={t(
+          'settings.deleteAccount.error.alreadyFrozenDetail',
+          'Contact your Kairo Cloud administrator for help.'
+        )}
       />
     )
   }
@@ -114,14 +87,10 @@ export function AccountDeletionSubmitFailureNotice({
           'settings.deleteAccount.error.afterFreezeTitle',
           'Deletion started, but hit a problem'
         )}
-        detail={
-          <Trans
-            i18n={i18n}
-            i18nKey="settings.deleteAccount.error.afterFreezeDetail"
-            defaults="We’ve been notified. Contact <mail>help@stably.ai</mail> if you need help."
-            components={{ mail: <SupportEmailLink /> }}
-          />
-        }
+        detail={t(
+          'settings.deleteAccount.error.afterFreezeDetail',
+          'Deletion started. Contact your Kairo Cloud administrator if you need help.'
+        )}
       />
     )
   }
@@ -129,28 +98,17 @@ export function AccountDeletionSubmitFailureNotice({
     return (
       <AccountDeletionErrorNotice
         title={t('settings.deleteAccount.error.unknownOutcomeTitle', 'Couldn’t confirm deletion')}
-        detail={
-          <Trans
-            i18n={i18n}
-            i18nKey="settings.deleteAccount.error.unknownOutcomeDetail"
-            defaults="Check again before retrying. Questions: <mail>help@stably.ai</mail>."
-            components={{ mail: <SupportEmailLink /> }}
-          />
-        }
+        detail={t(
+          'settings.deleteAccount.error.unknownOutcomeDetail',
+          'Check again before retrying.'
+        )}
       />
     )
   }
   return (
     <AccountDeletionErrorNotice
       title={t('settings.deleteAccount.error.startTitle', 'Couldn’t start deletion')}
-      detail={
-        <Trans
-          i18n={i18n}
-          i18nKey="settings.deleteAccount.error.startDetail"
-          defaults="Nothing was changed. Try again, or email <mail>help@stably.ai</mail>."
-          components={{ mail: <SupportEmailLink /> }}
-        />
-      }
+      detail={t('settings.deleteAccount.error.startDetail', 'Nothing was changed. Try again.')}
     />
   )
 }

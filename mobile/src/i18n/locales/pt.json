@@ -2515,7 +2515,7 @@
     },
     "documentPreview": {
       "openFailed": "Não foi possível abrir este documento",
-      "updateRequired": "Atualize o Orca Mobile para abrir documentos do Office",
+      "updateRequired": "Atualize o Kairo Mobile para abrir documentos do Office",
       "opening": "Abrindo documento…",
       "open": "Abrir documento",
       "noViewer": "Nenhum app neste celular consegue abrir este documento",
@@ -4137,7 +4137,7 @@
       "startNewChat": "Inicie um novo chat para continuar.",
       "terminalAgentHoldsChat": "Este chat ainda está aberto em um agente no terminal.",
       "tryAgain": "Tente novamente.",
-      "requestLimit": "O Orca atingiu um limite de solicitações.",
+      "requestLimit": "O Kairo atingiu um limite de solicitações.",
       "tryAgainComposerSend": "Envie-a novamente.",
       "turnActive": "O agente ainda está respondendo.",
       "unreachable": "O Orca não conseguiu se conectar ao agente.",
@@ -5008,7 +5008,7 @@
       "kimiSessionNotFound": "Kimi não encontrou a sessão solicitada. Use uma sessão existente ou inicie uma nova.",
       "kimiSessionOccupied": "Kimi não pôde usar esta sessão porque ela está ativa em outro cliente. Pare a sessão nesse cliente ou saia dele e tente novamente.",
       "kimiSessionOtherDirectory": "Esta sessão do Kimi pertence a outro diretório. Retome-a lá ou use uma sessão criada para este espaço de trabalho.",
-      "kimiUnreadableOutput": "Kimi retornou uma saída que o Orca não conseguiu ler. Tente novamente.",
+      "kimiUnreadableOutput": "Kimi retornou uma saída que o Kairo não conseguiu ler. Tente novamente.",
       "noBranchChanges": "Não há alterações na branch para resumir.",
       "noModelForAgent": "Nenhum modelo está disponível para {{label}}.",
       "noStagedChanges": "Não há alterações no stage para resumir.",
@@ -6263,7 +6263,7 @@
           "kimiCredentialsMissingToken": "O arquivo de credenciais do Kimi não tem um token de acesso",
           "kimiQuotaWindowsMissing": "A resposta de uso do Kimi não incluiu as janelas de cota",
           "wslKimiHomeUnavailable": "Diretório home do Kimi no WSL indisponível para {{distro}}",
-          "kimiSessionExpiredLocal": "A sessão do Kimi expirou — execute kimi no computador em que o Orca está rodando e tente consultar o uso novamente.",
+          "kimiSessionExpiredLocal": "A sessão do Kimi expirou — execute kimi no computador em que o Kairo está rodando e tente consultar o uso novamente.",
           "kimiSessionExpiredWsl": "A sessão do Kimi expirou — execute kimi dentro do WSL ({{distro}}) e tente consultar o uso novamente.",
           "kimiSessionExpiredWslDefault": "A sessão do Kimi expirou — execute kimi na distribuição padrão do WSL e tente consultar o uso novamente.",
           "kimiUsageUnauthorizedHttp": "Solicitação de uso do Kimi não autorizada (HTTP {{status}})",
@@ -6438,7 +6438,7 @@
       "workspaceUnavailableUnnamed": "O espaço de trabalho desta conversa não está mais disponível no seu computador.",
       "needsNewerOrca": "Abrir este link requer uma versão mais recente.",
       "itemNotOpened": "Não é possível abrir isto",
-      "itemNotOwner": "Este trabalho é acompanhado no Orca do proprietário. Só o proprietário do agente pode abri-lo.",
+      "itemNotOwner": "Este trabalho é acompanhado no Kairo do proprietário. Só o proprietário do agente pode abri-lo.",
       "itemMissing": "Esse item não está neste computador."
     },
     "activity": {
@@ -7630,7 +7630,7 @@
       "backTo": "Voltar para {{name}}"
     },
     "failures": {
-      "itemsReadOnly": "Este Orca é mais antigo que o que alterou seus itens pela última vez. Atualize o Orca para editá-los.",
+      "itemsReadOnly": "Este Kairo é mais antigo que o que alterou seus itens pela última vez. Atualize o Kairo para editá-los.",
       "lookUnfinished": "A última olhada não terminou.",
       "lookTimedOut": "A última olhada foi interrompida após {{minutes}} min.",
       "lookInterrupted": "O Kairo parou durante a última olhada.",

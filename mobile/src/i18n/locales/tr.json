@@ -2452,7 +2452,7 @@
     },
     "documentPreview": {
       "openFailed": "Bu belge açılamadı",
-      "updateRequired": "Office belgelerini açmak için Orca Mobile'ı güncelleyin",
+      "updateRequired": "Office belgelerini açmak için Kairo Mobile'ı güncelleyin",
       "opening": "Belge açılıyor…",
       "open": "Belgeyi aç",
       "noViewer": "Bu telefonda bu belgeyi açabilen bir uygulama yok",
@@ -4021,7 +4021,7 @@
       "startNewChat": "Devam etmek için yeni bir sohbet başlatın.",
       "terminalAgentHoldsChat": "Bu sohbet bir terminal ajanında hâlâ açık.",
       "tryAgain": "Tekrar deneyin.",
-      "requestLimit": "Orca bir istek sınırına ulaştı.",
+      "requestLimit": "Kairo bir istek sınırına ulaştı.",
       "tryAgainComposerSend": "Yeniden gönderin.",
       "turnActive": "Ajan hâlâ yanıt veriyor.",
       "unreachable": "Orca ajana ulaşamadı.",
@@ -4851,7 +4851,7 @@
       "kimiSessionNotFound": "Kimi'de istenen oturum bulunamadı. Mevcut bir oturumu kullanın veya yeni bir oturum başlatın.",
       "kimiSessionOccupied": "Bu oturum başka bir istemcide etkin olduğundan Kimi'de kullanılamadı. Oturumu orada durdurun veya o istemciden çıkın, ardından yeniden deneyin.",
       "kimiSessionOtherDirectory": "Bu Kimi oturumu başka bir dizine ait. Orada devam ettirin veya bu çalışma alanı için oluşturulmuş bir oturum kullanın.",
-      "kimiUnreadableOutput": "Kimi, Orca'nın okuyamadığı bir çıktı döndürdü. Yeniden deneyin.",
+      "kimiUnreadableOutput": "Kimi, Kairo'nın okuyamadığı bir çıktı döndürdü. Yeniden deneyin.",
       "noBranchChanges": "Özetlenecek branch değişikliği yok.",
       "noModelForAgent": "{{label}} için kullanılabilir model yok.",
       "noStagedChanges": "Özetlenecek stage'e eklenmiş değişiklik yok.",
@@ -6104,7 +6104,7 @@
           "kimiCredentialsMissingToken": "Kimi kimlik bilgileri dosyasında erişim belirteci yok",
           "kimiQuotaWindowsMissing": "Kimi kullanım yanıtında kota dönemleri belirtilmedi",
           "wslKimiHomeUnavailable": "{{distro}} dağıtımında Kimi ana dizinine erişilemiyor",
-          "kimiSessionExpiredLocal": "Kimi oturumunun süresi doldu. kimi komutunu Orca’nın çalıştığı bilgisayarda çalıştırın, ardından kullanım bilgilerini yeniden almayı deneyin.",
+          "kimiSessionExpiredLocal": "Kimi oturumunun süresi doldu. kimi komutunu Kairo’nın çalıştığı bilgisayarda çalıştırın, ardından kullanım bilgilerini yeniden almayı deneyin.",
           "kimiSessionExpiredWsl": "Kimi oturumunun süresi doldu. kimi komutunu WSL ({{distro}}) içinde çalıştırın, ardından kullanım bilgilerini yeniden almayı deneyin.",
           "kimiSessionExpiredWslDefault": "Kimi oturumunun süresi doldu. kimi komutunu varsayılan WSL dağıtımında çalıştırın, ardından kullanım bilgilerini yeniden almayı deneyin.",
           "kimiUsageUnauthorizedHttp": "Kimi kullanım isteği için yetki yok (HTTP {{status}})",
@@ -6804,7 +6804,7 @@
       "openOn": "{{name}} öğesini şurada aç",
       "needsNewerOrca": "Bu bağlantıyı açmak daha yeni bir sürüm gerektirir.",
       "itemNotOpened": "Bu açılamıyor",
-      "itemNotOwner": "Bu iş, sahibinin Orca’sında izleniyor. Yalnızca ajanın sahibi açabilir.",
+      "itemNotOwner": "Bu iş, sahibinin Kairo’sında izleniyor. Yalnızca ajanın sahibi açabilir.",
       "itemMissing": "O öğe bu bilgisayarda yok."
     },
     "settings": {
@@ -8209,7 +8209,7 @@
       "files": "Dosyalar"
     },
     "failures": {
-      "itemsReadOnly": "Bu Orca, öğelerinizi en son değiştiren Orca’dan daha eski. Öğeleri düzenlemek için Orca’yı güncelleyin.",
+      "itemsReadOnly": "Bu Kairo, öğelerinizi en son değiştiren Kairo’dan daha eski. Öğeleri düzenlemek için Kairo’yı güncelleyin.",
       "lookUnfinished": "Son göz atma tamamlanmadı.",
       "lookTimedOut": "Son göz atma {{minutes}} dk sonra durduruldu.",
       "lookInterrupted": "Son göz atma sırasında Kairo durdu.",

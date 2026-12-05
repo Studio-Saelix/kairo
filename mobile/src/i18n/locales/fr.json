@@ -2515,7 +2515,7 @@
     },
     "documentPreview": {
       "openFailed": "Impossible d'ouvrir ce document",
-      "updateRequired": "Mettez à jour Orca Mobile pour ouvrir des documents Office.",
+      "updateRequired": "Mettez à jour Kairo Mobile pour ouvrir des documents Office.",
       "opening": "Ouverture du document…",
       "open": "Ouvrir le document",
       "noViewer": "Aucune app de ce téléphone ne peut ouvrir ce document",
@@ -4137,7 +4137,7 @@
       "startNewChat": "Démarrez un nouveau chat pour continuer.",
       "terminalAgentHoldsChat": "Ce chat est encore ouvert dans un agent de terminal.",
       "tryAgain": "Réessayez.",
-      "requestLimit": "Orca a atteint une limite de requêtes.",
+      "requestLimit": "Kairo a atteint une limite de requêtes.",
       "tryAgainComposerSend": "Renvoyez-le.",
       "turnActive": "L'agent est encore en train de répondre.",
       "unreachable": "Orca n'a pas pu joindre l'agent.",
@@ -5007,7 +5007,7 @@
       "kimiSessionNotFound": "Kimi n’a pas trouvé la session demandée. Utilisez une session existante ou démarrez-en une nouvelle.",
       "kimiSessionOccupied": "Kimi n’a pas pu utiliser cette session car elle est active dans un autre client. Arrêtez la session dans ce client ou quittez-le, puis réessayez.",
       "kimiSessionOtherDirectory": "Cette session Kimi appartient à un autre répertoire. Reprenez-la dans ce répertoire ou utilisez une session créée pour cet espace de travail.",
-      "kimiUnreadableOutput": "Kimi a renvoyé une sortie qu’Orca n’a pas pu lire. Réessayez.",
+      "kimiUnreadableOutput": "Kimi a renvoyé une sortie qu’Kairo n’a pas pu lire. Réessayez.",
       "noBranchChanges": "Aucune modification à résumer sur cette branche.",
       "noModelForAgent": "Aucun modèle n’est disponible pour {{label}}.",
       "noStagedChanges": "Aucune modification stagée à résumer.",
@@ -6262,7 +6262,7 @@
           "kimiCredentialsMissingToken": "Le fichier d'identifiants Kimi ne contient pas de jeton d'accès",
           "kimiQuotaWindowsMissing": "La réponse d'utilisation Kimi ne contient pas de fenêtres de quota",
           "wslKimiHomeUnavailable": "Répertoire Kimi WSL indisponible pour {{distro}}",
-          "kimiSessionExpiredLocal": "La session Kimi a expiré — exécutez kimi sur l'ordinateur où tourne Orca, puis actualisez les données d'utilisation.",
+          "kimiSessionExpiredLocal": "La session Kimi a expiré — exécutez kimi sur l'ordinateur où tourne Kairo, puis actualisez les données d'utilisation.",
           "kimiSessionExpiredWsl": "La session Kimi a expiré — exécutez kimi dans WSL ({{distro}}), puis actualisez les données d'utilisation.",
           "kimiSessionExpiredWslDefault": "La session Kimi a expiré — exécutez kimi dans la distribution WSL par défaut, puis actualisez les données d'utilisation.",
           "kimiUsageUnauthorizedHttp": "Requête d'utilisation Kimi non autorisée (HTTP {{status}})",
@@ -6437,7 +6437,7 @@
       "workspaceUnavailableUnnamed": "L’espace de travail de cette conversation n’est plus disponible sur votre ordinateur.",
       "needsNewerOrca": "L’ouverture de ce lien nécessite une version plus récente.",
       "itemNotOpened": "Impossible d’ouvrir cet élément",
-      "itemNotOwner": "Ce travail est suivi dans l’Orca de son propriétaire. Seul le propriétaire de l’agent peut l’ouvrir.",
+      "itemNotOwner": "Ce travail est suivi dans l’Kairo de son propriétaire. Seul le propriétaire de l’agent peut l’ouvrir.",
       "itemMissing": "Cet élément ne se trouve pas sur cet ordinateur."
     },
     "activity": {
@@ -7629,7 +7629,7 @@
       "backTo": "Retour à {{name}}"
     },
     "failures": {
-      "itemsReadOnly": "Cette version d’Orca est antérieure à celle qui a modifié vos éléments en dernier. Mettez à jour Orca pour les modifier.",
+      "itemsReadOnly": "Cette version d’Kairo est antérieure à celle qui a modifié vos éléments en dernier. Mettez à jour Kairo pour les modifier.",
       "lookUnfinished": "Le dernier tour d’horizon ne s’est pas terminé.",
       "lookTimedOut": "Le dernier tour d’horizon a été arrêté après {{minutes}} min.",
       "lookInterrupted": "Kairo s’est arrêté pendant le dernier tour d’horizon.",

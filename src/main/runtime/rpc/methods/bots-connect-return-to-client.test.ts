@@ -141,12 +141,12 @@ it('refuses Slack identity-linking calls when team sharing is off without touchi
   try {
     await expect(
       call('bots.connect.start', { source: 'slack', switchAccount: false, returnTo: 'client' })
-    ).rejects.toThrow('Sharing with teammates is not on for this Orca account.')
+    ).rejects.toThrow('Sharing with teammates is not on for this Kairo account.')
     await expect(call('bots.connect.cancel', { source: 'slack' })).rejects.toThrow(
-      'Sharing with teammates is not on for this Orca account.'
+      'Sharing with teammates is not on for this Kairo account.'
     )
     await expect(call('bots.connect.redeem', { source: 'slack', result: RESULT })).rejects.toThrow(
-      'Sharing with teammates is not on for this Orca account.'
+      'Sharing with teammates is not on for this Kairo account.'
     )
     expect(fake.requests).toEqual([])
   } finally {

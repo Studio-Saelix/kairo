@@ -2452,7 +2452,7 @@
     },
     "documentPreview": {
       "openFailed": "Dieses Dokument konnte nicht geöffnet werden",
-      "updateRequired": "Orca Mobile aktualisieren, um Office-Dokumente zu öffnen",
+      "updateRequired": "Kairo Mobile aktualisieren, um Office-Dokumente zu öffnen",
       "opening": "Dokument wird geöffnet…",
       "open": "Dokument öffnen",
       "noViewer": "Keine App auf diesem Telefon kann dieses Dokument öffnen",
@@ -4022,7 +4022,7 @@
       "startNewChat": "Zum Fortfahren einen neuen Chat starten.",
       "terminalAgentHoldsChat": "Dieser Chat ist noch in einem Terminal-Agenten geöffnet.",
       "tryAgain": "Erneut versuchen.",
-      "requestLimit": "Orca hat ein Anfragelimit erreicht.",
+      "requestLimit": "Kairo hat ein Anfragelimit erreicht.",
       "tryAgainComposerSend": "Erneut senden.",
       "turnActive": "Der Agent antwortet noch.",
       "unreachable": "Orca konnte den Agenten nicht erreichen.",
@@ -4867,7 +4867,7 @@
       "kimiSessionNotFound": "Kimi konnte die angeforderte Sitzung nicht finden. Eine vorhandene Sitzung verwenden oder eine neue starten.",
       "kimiSessionOccupied": "Kimi konnte diese Sitzung nicht verwenden, da sie in einem anderen Client aktiv ist. Die Sitzung dort stoppen oder den Client beenden und erneut versuchen.",
       "kimiSessionOtherDirectory": "Diese Kimi-Sitzung gehört zu einem anderen Verzeichnis. Sie dort fortsetzen oder eine für diesen Arbeitsbereich erstellte Sitzung verwenden.",
-      "kimiUnreadableOutput": "Kimi hat eine Ausgabe zurückgegeben, die Orca nicht lesen konnte. Erneut versuchen.",
+      "kimiUnreadableOutput": "Kimi hat eine Ausgabe zurückgegeben, die Kairo nicht lesen konnte. Erneut versuchen.",
       "noBranchChanges": "Keine Änderungen im Branch zum Zusammenfassen.",
       "noModelForAgent": "Für {{label}} ist kein Modell verfügbar.",
       "noStagedChanges": "Keine vorgemerkten Änderungen zum Zusammenfassen.",
@@ -6104,7 +6104,7 @@
           "kimiCredentialsMissingToken": "In der Kimi-Zugangsdatendatei fehlt ein Zugriffstoken",
           "kimiQuotaWindowsMissing": "Die Kimi-Nutzungsantwort enthielt keine Kontingent-Zeitfenster",
           "wslKimiHomeUnavailable": "WSL-Kimi-Home-Verzeichnis für {{distro}} nicht verfügbar",
-          "kimiSessionExpiredLocal": "Kimi-Sitzung abgelaufen — führe kimi auf dem Computer aus, auf dem Orca läuft, und rufe dann die Nutzungsdaten erneut ab.",
+          "kimiSessionExpiredLocal": "Kimi-Sitzung abgelaufen — führe kimi auf dem Computer aus, auf dem Kairo läuft, und rufe dann die Nutzungsdaten erneut ab.",
           "kimiSessionExpiredWsl": "Kimi-Sitzung abgelaufen — führe kimi in WSL ({{distro}}) aus und rufe dann die Nutzungsdaten erneut ab.",
           "kimiSessionExpiredWslDefault": "Kimi-Sitzung abgelaufen — führe kimi in der Standard-WSL-Distribution aus und rufe dann die Nutzungsdaten erneut ab.",
           "kimiUsageUnauthorizedHttp": "Kimi-Nutzungsanfrage nicht autorisiert (HTTP {{status}})",
@@ -6278,7 +6278,7 @@
       "workspaceUnavailableUnnamed": "Der Arbeitsbereich dieses Chats ist auf deinem Computer nicht mehr verfügbar.",
       "needsNewerOrca": "Das Öffnen dieses Links erfordert eine neuere Version.",
       "itemNotOpened": "Kann nicht geöffnet werden",
-      "itemNotOwner": "Diese Arbeit wird im Orca ihres Besitzers erfasst. Nur der Besitzer des Agenten kann sie öffnen.",
+      "itemNotOwner": "Diese Arbeit wird im Kairo ihres Besitzers erfasst. Nur der Besitzer des Agenten kann sie öffnen.",
       "itemMissing": "Dieses Element ist nicht auf diesem Computer."
     },
     "activity": {
@@ -7447,7 +7447,7 @@
       "backTo": "Zurück zu {{name}}"
     },
     "failures": {
-      "itemsReadOnly": "Diese Orca-Version ist älter als die, mit der deine Elemente zuletzt geändert wurden. Aktualisiere Orca, um sie zu bearbeiten.",
+      "itemsReadOnly": "Diese Kairo-Version ist älter als die, mit der deine Elemente zuletzt geändert wurden. Aktualisiere Kairo, um sie zu bearbeiten.",
       "lookUnfinished": "Das letzte Umsehen wurde nicht beendet.",
       "lookTimedOut": "Das letzte Umsehen wurde nach {{minutes}} Min. gestoppt.",
       "lookInterrupted": "Kairo wurde während des letzten Umsehens beendet.",

@@ -2447,7 +2447,7 @@
     },
     "documentPreview": {
       "openFailed": "無法開啟此文件",
-      "updateRequired": "請更新 Orca Mobile 以開啟 Office 文件",
+      "updateRequired": "請更新 Kairo Mobile 以開啟 Office 文件",
       "opening": "正在開啟文件…",
       "open": "開啟文件",
       "noViewer": "此手機上沒有可開啟此文件的 App",
@@ -4010,7 +4010,7 @@
       "startNewChat": "請開始新的聊天以繼續。",
       "terminalAgentHoldsChat": "此聊天仍在終端機代理程式中開啟。",
       "tryAgain": "請重試。",
-      "requestLimit": "Orca 已達到請求上限。",
+      "requestLimit": "Kairo 已達到請求上限。",
       "tryAgainComposerSend": "請重新傳送。",
       "turnActive": "代理程式仍在回覆。",
       "unreachable": "Orca 無法連線到代理程式。",
@@ -4852,7 +4852,7 @@
       "kimiSessionNotFound": "Kimi 找不到要求的工作階段。請使用現有的工作階段或啟動新的工作階段。",
       "kimiSessionOccupied": "Kimi 無法使用此工作階段，因為它正在另一個用戶端中使用。請在該用戶端停止工作階段或結束該用戶端，然後再試一次。",
       "kimiSessionOtherDirectory": "此 Kimi 工作階段屬於另一個目錄。請在該目錄中繼續工作階段，或使用為此工作區建立的工作階段。",
-      "kimiUnreadableOutput": "Kimi 傳回 Orca 無法讀取的輸出。請再試一次。",
+      "kimiUnreadableOutput": "Kimi 傳回 Kairo 無法讀取的輸出。請再試一次。",
       "noBranchChanges": "沒有可供產生摘要的分支變更。",
       "noModelForAgent": "{{label}} 沒有可用的模型。",
       "noStagedChanges": "沒有可供產生摘要的已暫存變更。",
@@ -6087,7 +6087,7 @@
           "kimiCredentialsMissingToken": "Kimi 憑證檔案缺少存取權杖",
           "kimiQuotaWindowsMissing": "Kimi 用量回應未包含配額週期",
           "wslKimiHomeUnavailable": "無法取得 {{distro}} 的 WSL Kimi 主目錄",
-          "kimiSessionExpiredLocal": "Kimi 工作階段已過期。請在執行 Orca 的電腦上執行 kimi，然後重新讀取用量。",
+          "kimiSessionExpiredLocal": "Kimi 工作階段已過期。請在執行 Kairo 的電腦上執行 kimi，然後重新讀取用量。",
           "kimiSessionExpiredWsl": "Kimi 工作階段已過期。請在 WSL（{{distro}}）中執行 kimi，然後重新讀取用量。",
           "kimiSessionExpiredWslDefault": "Kimi 工作階段已過期。請在預設 WSL 發行版中執行 kimi，然後重新讀取用量。",
           "kimiUsageUnauthorizedHttp": "Kimi 用量請求未獲授權（HTTP {{status}}）",
@@ -6261,7 +6261,7 @@
       "workspaceUnavailableUnnamed": "此聊天的工作區在你的電腦上已無法使用。",
       "needsNewerOrca": "開啟此連結需要更新的版本。",
       "itemNotOpened": "無法開啟此項目",
-      "itemNotOwner": "此工作由其擁有者的 Orca 追蹤。只有代理程式的擁有者可以開啟。",
+      "itemNotOwner": "此工作由其擁有者的 Kairo 追蹤。只有代理程式的擁有者可以開啟。",
       "itemMissing": "該項目不在這台電腦上。"
     },
     "activity": {
@@ -7556,7 +7556,7 @@
       "backTo": "返回 {{name}}"
     },
     "failures": {
-      "itemsReadOnly": "這個 Orca 比上次變更你的項目時使用的 Orca 舊。請更新 Orca 才能編輯這些項目。",
+      "itemsReadOnly": "這個 Kairo 比上次變更你的項目時使用的 Kairo 舊。請更新 Kairo 才能編輯這些項目。",
       "lookUnfinished": "上次四處檢視沒有完成。",
       "lookTimedOut": "上次四處檢視在 {{minutes}} 分鐘後被停止。",
       "lookInterrupted": "上次四處檢視期間 Kairo 停止了。",

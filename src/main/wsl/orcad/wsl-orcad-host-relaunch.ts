@@ -18,7 +18,10 @@ import type { WslOrcadHostTarget } from './wsl-orcad-host-target'
 import { readWslOrcadIncumbent } from './wsl-orcad-incumbent'
 import type { WslOrcadLaunchMode } from './wsl-orcad-active-probe'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { OrcadTerminalCensus } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import {
+  describeOrcadLiveWork,
+  type OrcadTerminalCensus
+} from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
 
 /** What the connect serves after checking a server started without the WSL host marker. */
 export type WslOrcadHostRelaunch =
@@ -134,7 +137,7 @@ function terminalsRunning(liveSessions: number | null, liveRelays?: number | nul
     liveSessions === null
       ? 'Kairo could not count its terminals'
       : liveRelays
-        ? `it still has ${describeKairodLiveWork(liveSessions, liveRelays)}`
+        ? `it still has ${describeOrcadLiveWork(liveSessions, liveRelays)}`
         : `${liveSessions} terminal${liveSessions === 1 ? ' runs' : 's run'} on it`
   return (
     `This host’s Kairo server was not started as a WSL host (an SSH host usually started it), and ${what}. ` +
