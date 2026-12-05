@@ -66,6 +66,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
         TEMP: root,
         TMP: root,
         ORCA_TEST_HOOK: scriptPath,
+        KAIRO_AGENT_HOOK: '1',
         ORCA_AGENT_HOOK_PORT: String(port),
         ORCA_AGENT_HOOK_TOKEN: 'fixture-token',
         ORCA_PANE_KEY: 'fixture-pane',

@@ -270,16 +270,7 @@ export function useMobileConnectSignIn(
         ? isFallbackSupersededBySnapshot(getAuthoritativeBrowserSnapshot(), pendingFallback)
         : false
   )
-  const liveSignInPageId = liveSignInTab?.browserPageId ?? null
-  // react-doctor-disable-next-line react-doctor/no-adjust-state-on-prop-change -- Why: a live or superseded sign-in tab retires the fallback for good, so it cannot resurface after that tab closes.
-  useEffect(() => {
-    if (
-      signInFallback &&
-      (liveSignInPageId === signInFallback.tab.browserPageId || fallbackSuperseded)
-    ) {
-      setSignInFallback(null)
-    }
-  }, [fallbackSuperseded, liveSignInPageId, signInFallback])
+  // A live page or a newer authoritative snapshot hides the fallback; no state write is needed.
   const fallbackSignInTab = pendingFallback && !fallbackSuperseded ? pendingFallback.tab : null
   const signInTab = (signInTrip && (liveSignInTab ?? fallbackSignInTab)) || null
 
