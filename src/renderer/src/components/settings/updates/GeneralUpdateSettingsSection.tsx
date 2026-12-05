@@ -18,8 +18,50 @@ import {
   teamDisablesUpdatesFor
 } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
 import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
-import { UpdateStatusRow } from './UpdateStatusRow'
+import { UpdateStatusRow, splitVersion } from './UpdateStatusRow'
 import { getUpdateStatusRowModel } from './update-status-row-model'
+import { manualUpdateCopy, type ManualUpdateCopy } from './manual-update-copy'
+import type { LinuxPackageType } from '../../../../../shared/updater/update-status-types'
+
+function ManualUpdateRow({
+  appVersion,
+  iconUrl,
+  copy
+}: {
+  appVersion: string | null
+  iconUrl: string
+  copy: ManualUpdateCopy
+}): React.JSX.Element {
+  const t = useTranslate()
+  const version = splitVersion(appVersion)
+  return (
+    <div className="@container/about-status">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3">
+        <img
+          src={iconUrl}
+          alt=""
+          aria-hidden
+          className="col-start-1 row-start-1 row-end-3 size-7 rounded-md"
+        />
+        <div
+          title={version.suffix ? (appVersion ?? undefined) : undefined}
+          className="col-start-2 row-start-1 flex min-w-0 text-sm font-medium"
+        >
+          <span className="shrink-0">
+            {t('settings.general.about.version', 'Kairo {{version}}', { version: version.semver })}
+          </span>
+          {version.suffix ? <span className="min-w-0 truncate">{version.suffix}</span> : null}
+        </div>
+        <div className="col-start-2 row-start-2 min-w-0 self-start space-y-1">
+          <p className="text-sm text-muted-foreground">{t(copy.titleKey, copy.titleFallback)}</p>
+          <p className="text-settings-detail text-muted-foreground">
+            {t(copy.statusKey, copy.statusFallback)}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export function GeneralUpdateSettingsSection({
   headerAction
@@ -44,6 +86,7 @@ export function GeneralUpdateSettingsSection({
   }
 
   const [appVersion, setAppVersion] = useState<string | null>(null)
+  const [linuxPackageType, setLinuxPackageType] = useState<LinuxPackageType | null>(null)
   const installTarget = useAppStore((s) => s.retainedUpdateTarget)
   const automaticUpdateMode = useAppStore((s) => resolveAutomaticUpdateMode(s.settings))
   const teamPolicy = useAppStore(
@@ -85,6 +128,27 @@ export function GeneralUpdateSettingsSection({
     }
   }, [])
 
+  useEffect(() => {
+    if (APPLICATION_UPDATES_CONFIGURED) {
+      return
+    }
+    const getLinuxPackageType = window.api.app.getLinuxPackageType
+    if (!getLinuxPackageType) {
+      return
+    }
+    let cancelled = false
+    void getLinuxPackageType()
+      .then((packageType) => {
+        if (!cancelled) {
+          setLinuxPackageType(packageType)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const handleRestartToUpdate = (): void => {
     void window.api.updater.quitAndInstall().catch((error: unknown) => {
       setFailedRestartTarget(installTarget)
@@ -113,6 +177,7 @@ export function GeneralUpdateSettingsSection({
     })
   }
 
+  const manualCopy = manualUpdateCopy(linuxPackageType)
   const model = getUpdateStatusRowModel(updateStatus, {
     showManualRestart,
     retainedVersion: nextRetainedVersion,
@@ -142,20 +207,32 @@ export function GeneralUpdateSettingsSection({
           'auto.components.settings.GeneralUpdateSettingsSection.6d27bd46e3',
           'Check for updates'
         )}
-        description={t(
-          'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
-          'Check for app updates and install a newer Kairo version.'
-        )}
+        description={
+          APPLICATION_UPDATES_CONFIGURED
+            ? t(
+                'auto.components.settings.GeneralUpdateSettingsSection.ceb579abaf',
+                'Check for app updates and install a newer Kairo version.'
+              )
+            : t(manualCopy.titleKey, manualCopy.titleFallback)
+        }
         keywords={['about', 'update', 'version', 'release notes', 'download']}
       >
-        <UpdateStatusRow
-          model={model}
-          status={updateStatus}
-          appVersion={appVersion}
-          iconUrl={getBuiltInAppIconUrl(appIcon)}
-          onDownload={handleDownload}
-          onRestart={handleRestartToUpdate}
-        />
+        {APPLICATION_UPDATES_CONFIGURED ? (
+          <UpdateStatusRow
+            model={model}
+            status={updateStatus}
+            appVersion={appVersion}
+            iconUrl={getBuiltInAppIconUrl(appIcon)}
+            onDownload={handleDownload}
+            onRestart={handleRestartToUpdate}
+          />
+        ) : (
+          <ManualUpdateRow
+            appVersion={appVersion}
+            iconUrl={getBuiltInAppIconUrl(appIcon)}
+            copy={manualCopy}
+          />
+        )}
       </SearchableSetting>
       {APPLICATION_UPDATES_CONFIGURED && !isWebClientLocation() ? (
         <AutomaticUpdatesSetting appVersion={appVersion} />

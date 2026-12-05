@@ -112,7 +112,7 @@ function releaseNotesUrl(status: UpdateStatus, version: string): string {
 }
 
 /** Dev builds carry a long build suffix; the semver must stay whole, so only the suffix truncates. */
-function splitVersion(version: string | null): { semver: string; suffix: string } {
+export function splitVersion(version: string | null): { semver: string; suffix: string } {
   if (!version) {
     return { semver: '…', suffix: '' }
   }
