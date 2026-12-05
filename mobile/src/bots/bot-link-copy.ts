@@ -87,7 +87,7 @@ export function botLinkMissingLine(t: Translate): string {
 export function botItemLinkNotOwnerLine(t: Translate): string {
   return t(
     'bots.link.itemNotOwner',
-    'This work is tracked in its owner’s Orca. Only the agent’s owner can open it.'
+    'This work is tracked in its owner’s Kairo. Only the agent’s owner can open it.'
   )
 }
 

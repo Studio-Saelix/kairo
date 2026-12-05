@@ -2467,20 +2467,20 @@
     },
     "pdfPreview": {
       "openFailed": "Unable to open this PDF",
-      "updateRequired": "Update Orca Mobile to open PDFs",
+      "updateRequired": "Update Kairo Mobile to open PDFs",
       "opening": "Opening PDF...",
       "open": "Open PDF",
-      "needsNewerOrca": "Opening PDFs needs a newer version.",
-      "noViewer": "No app on this phone can open PDFs"
+      "noViewer": "No app on this phone can open PDFs",
+      "needsNewerKairo": "Opening PDFs needs a newer version."
     },
     "documentPreview": {
       "openFailed": "Unable to open this document",
       "updateRequired": "Update Kairo Mobile to open Office documents",
       "opening": "Opening document...",
       "open": "Open document",
-      "needsNewerOrca": "Opening Office documents needs a newer version.",
       "noViewer": "No app on this phone can open this document",
-      "tooLarge": "Files larger than 256 MB can’t be opened on the phone"
+      "tooLarge": "Files larger than 256 MB can’t be opened on the phone",
+      "needsNewerKairo": "Opening Office documents needs a newer version."
     },
     "fileExplorerRow": {
       "loading": "Loading…",

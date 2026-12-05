@@ -2448,7 +2448,6 @@
       "openFailed": "Bu PDF açılamadı",
       "opening": "PDF açılıyor…",
       "updateRequired": "PDF'leri açmak için Orca Mobile'ı güncelleyin",
-      "needsNewerOrca": "PDF açmak daha yeni bir sürüm gerektirir.",
       "noViewer": "Bu telefonda PDF açabilen bir uygulama yok"
     },
     "documentPreview": {
@@ -2456,7 +2455,6 @@
       "updateRequired": "Office belgelerini açmak için Orca Mobile'ı güncelleyin",
       "opening": "Belge açılıyor…",
       "open": "Belgeyi aç",
-      "needsNewerOrca": "Office belgelerini açmak daha yeni bir sürüm gerektirir.",
       "noViewer": "Bu telefonda bu belgeyi açabilen bir uygulama yok",
       "tooLarge": "256 MB’tan büyük dosyalar telefonda açılamaz"
     },

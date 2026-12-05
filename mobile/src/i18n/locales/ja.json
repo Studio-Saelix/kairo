@@ -2441,7 +2441,6 @@
       "openFailed": "この PDF を開けませんでした",
       "opening": "PDF を開いています…",
       "updateRequired": "PDF を開くには Orca Mobile を更新してください。",
-      "needsNewerOrca": "PDF を開くには新しいバージョンが必要です。",
       "noViewer": "この端末には PDF を開けるアプリがありません"
     },
     "documentPreview": {
@@ -2449,7 +2448,6 @@
       "updateRequired": "Office ドキュメントを開くには Orca Mobile を更新してください。",
       "opening": "ドキュメントを開いています…",
       "open": "ドキュメントを開く",
-      "needsNewerOrca": "Office ドキュメントを開くには新しいバージョンが必要です。",
       "noViewer": "この端末にはこのドキュメントを開けるアプリがありません",
       "tooLarge": "256 MB を超えるファイルはスマートフォンで開けません"
     },

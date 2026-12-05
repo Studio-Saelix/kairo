@@ -2511,7 +2511,6 @@
       "openFailed": "Não foi possível abrir este PDF",
       "opening": "Abrindo PDF…",
       "updateRequired": "Atualize o Orca Mobile para abrir PDFs",
-      "needsNewerOrca": "Abrir PDFs requer uma versão mais recente.",
       "noViewer": "Nenhum app neste celular consegue abrir PDFs"
     },
     "documentPreview": {
@@ -2519,7 +2518,6 @@
       "updateRequired": "Atualize o Orca Mobile para abrir documentos do Office",
       "opening": "Abrindo documento…",
       "open": "Abrir documento",
-      "needsNewerOrca": "Abrir documentos do Office requer uma versão mais recente.",
       "noViewer": "Nenhum app neste celular consegue abrir este documento",
       "tooLarge": "Arquivos maiores que 256 MB não podem ser abertos no celular"
     },
