@@ -124,7 +124,7 @@ export function GeneralUpdateSettingsSection({
   return (
     <SettingsGroup
       key="updates"
-      title={t('settings.general.about.title', 'Orca Updates')}
+      title={t('settings.general.about.title', 'Kairo Updates')}
       action={
         // The header sits 4px in; this lines a ghost action's text up with the rows' 20px right edge.
         headerAction ? <div className="pe-2">{headerAction}</div> : undefined

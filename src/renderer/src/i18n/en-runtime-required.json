@@ -10,7 +10,14 @@
         "freshRestarts_other": "{{count}} start new conversations, because Kairo doesn't know which ones they were in.",
         "reviewBody_one": "{{count}} Antigravity session wasn't moved to {{next}}.",
         "reviewBody_other": "{{count}} Antigravity sessions weren't moved to {{next}}."
+      },
+      "usageMeter": {
+        "description": "Not officially supported by Antigravity. Turn on at your own discretion.",
+        "title": "Show Antigravity usage"
       }
+    },
+    "automaticSwitch": {
+      "risk": "When an agent runs out of usage, Kairo switches to your next saved account. Providers may restrict accounts that switch automatically."
     },
     "claude": {
       "switchSessions": {
@@ -40,6 +47,7 @@
     "copilotShortProduct": "Copilot CLI",
     "cursorProduct": "Cursor CLI",
     "devinProduct": "Devin CLI",
+    "dshProduct": "DeepSeek Harness",
     "gooseProduct": "Goose CLI",
     "grokProduct": "Grok Build",
     "hermesProduct": "Hermes Agent",
@@ -57,8 +65,7 @@
     "toastFailedCount_one": "{{count}} update failed",
     "toastFailedCount_other": "{{count}} updates failed",
     "toastUpdating_one": "Updating {{current}} of {{count}} CLI",
-    "toastUpdating_other": "Updating {{current}} of {{count}} CLIs",
-    "dshProduct": "DeepSeek Harness"
+    "toastUpdating_other": "Updating {{current}} of {{count}} CLIs"
   },
   "agentLaunch": {
     "opencode": {
@@ -66,6 +73,10 @@
       "unsupportedLaunch": "OpenCode cannot apply this model choice to this launch. Start a fresh local terminal with supported launch arguments, or omit the model choice.",
       "updateRequired": "OpenCode cannot safely start with a chosen model on this version. Update OpenCode to a supported release, or omit the model choice."
     }
+  },
+  "agentPicker": {
+    "searchAllModelsAndAgents": "Search all models and agents",
+    "searchModels": "Search models"
   },
   "aiVault": {
     "scanIssues": {
@@ -97,8 +108,40 @@
       "wslTranscriptFsSlow": "WSL transcript files are temporarily unavailable because filesystem access is taking too long. Try again shortly or restart Kairo if the issue continues."
     }
   },
+  "antigravity": {
+    "usage": {
+      "disclaimer": {
+        "body": "Checking Antigravity usage from outside apps isn't officially supported, so this is off by default. Turning it on saves this choice on this device and checks the agy account signed in here; remote hosts keep their own setting.",
+        "cancel": "Cancel",
+        "confirm": "Turn on",
+        "reassure": "Antigravity still works normally in Kairo with this off.",
+        "title": "Show Antigravity usage on this device?"
+      },
+      "submenuNote": "Not officially supported. Enabled at your discretion.",
+      "toast": {
+        "disabledDescription": "Antigravity still works normally in Kairo.",
+        "disabledTitle": "Antigravity usage turned off",
+        "enabledDescription": "Turn off anytime from the usage menu.",
+        "enabledTitle": "Antigravity usage enabled"
+      },
+      "turnOff": "Turn off usage",
+      "turnOnAction": "Turn on…"
+    }
+  },
+  "appRail": {
+    "account": "Account",
+    "signIn": "Sign in"
+  },
   "auto": {
     "components": {
+      "ComposerParentWorktreePicker": {
+        "description": "Nests this workspace under another in the sidebar. Does not change the base branch.",
+        "label": "Parent worktree",
+        "noParent": "No parent"
+      },
+      "FirstLaunchBanner": {
+        "d1deebb050": "Privacy policy"
+      },
       "GitHubItemDialog": {
         "filesViewed_one": "{{viewed}} / {{count}} file viewed",
         "filesViewed_other": "{{viewed}} / {{count}} files viewed",
@@ -110,6 +153,17 @@
         "approvalsRemainingOfRequired_other": "{{count}} approvals remaining of {{required}} required",
         "approvalsRemaining_one": "{{count}} approval remaining",
         "approvalsRemaining_other": "{{count}} approvals remaining"
+      },
+      "Landing": {
+        "0d0ace8861": "Star on GitHub",
+        "157bb5ecbb": "Open GitHub",
+        "c1cf168479": "Hide",
+        "ec43b38ba7": "Starred on GitHub"
+      },
+      "ManagedSignInGate": {
+        "invalidDescription": "This device has an invalid Kairo managed configuration. Contact your IT administrator to fix the policy.",
+        "offlineExpiredDescription": "Kairo needs to confirm your organization session online. Connect to the internet and refresh or sign in again.",
+        "signInTitle": "Sign in to use Kairo"
       },
       "NativeChatResumeOnRestartModal": {
         "activityMonitorCount_one": "Monitoring {{count}} background task",
@@ -135,6 +189,13 @@
         "stoppedUpdate_one": "{{count}} agent stopped when Kairo updated.",
         "stoppedUpdate_other": "{{count}} agents stopped when Kairo updated."
       },
+      "NewWorkspaceComposerCard": {
+        "090cfedeb4": "Write a note",
+        "branchName": "Branch name",
+        "branchNamePlaceholder": "feature/my-branch",
+        "cbb47ee0dc": "Only available for local Git projects.",
+        "d861de981b": "Sparse checkout"
+      },
       "PullRequestPage": {
         "statusChecksFailing_one": "{{count}} check failing",
         "statusChecksFailing_other": "{{count}} checks failing"
@@ -142,6 +203,16 @@
       "QuickOpen": {
         "filesFound_one": "{{count}} file found",
         "filesFound_other": "{{count}} files found"
+      },
+      "StarNagCard": {
+        "157bb5ecbb": "Open GitHub",
+        "2d67b6c849": "Star on GitHub",
+        "30c36231c1": "Kairo is open source. If it helped today, a GitHub star helps other developers find it.",
+        "5f6df21046": "Enjoying Kairo?",
+        "8c967b4d15": "Later",
+        "af3c9bbb37": "Starring…",
+        "b5e685e4d9": "Dismiss",
+        "d32015fec7": "Opening..."
       },
       "TaskPage": {
         "changedFileCount_one": "{{count}} file",
@@ -155,7 +226,29 @@
         "shownCount_one": "{{count}} shown",
         "shownCount_other": "{{count}} shown"
       },
+      "UnexpectedSignoutCard": {
+        "1f6b2c9d4e": "What you get back",
+        "2c9a5b6e8d": "Publish HTML and Markdown files and manage every shared link from Kairo.",
+        "3d8e5f1b9c": "Share skills behind an unlisted link and install them on any machine you use.",
+        "3e8f5c2a91": "Dismiss",
+        "4b7d2e8f1a": "Connect Kairo Mobile to this desktop across cellular or any Wi-Fi.",
+        "5a1c8d3e6f": "Sign in again to restore Artifact sharing, Kairo Relay, and skill sharing.",
+        "6e3f1a9c5b": "Kairo Relay",
+        "7b4d9e1f2a": "Sign in again as {{value0}} to restore Artifact sharing, Kairo Relay, and skill sharing.",
+        "8d2e4f7a1b": "Artifact sharing",
+        "9a4c6b2d7e": "Skill sharing",
+        "9f2c1a4b7d": "You've been signed out",
+        "c5b3e8a17d": "Sign in to Kairo"
+      },
+      "UpdateCard": {
+        "b3b02a9d84": "Try again"
+      },
       "WorktreeJumpPalette": {
+        "27f10cca63": "Search chats, terminals, workspaces, tasks, settings, and actions...",
+        "684e8d7bc2": "Gathering your recent worktrees and open tabs.",
+        "c4afa68159": "Try a worktree, project, setting, action, tab title, agent prompt, URL, PR, or port.",
+        "dbd9d87eec": "No results match your search",
+        "ff908adfe9": "Loading jump targets",
         "itemsAvailable_one": "{{count}} item available.",
         "itemsAvailable_other": "{{count}} items available.",
         "resultsFound_one": "{{count}} result found.",
@@ -203,7 +296,8 @@
           "deleteManyDescription_one": "{{count}} artifact will no longer be available at its public link.",
           "deleteManyDescription_other": "{{count}} artifacts will no longer be available at their public links.",
           "deleted_one": "{{count}} artifact deleted",
-          "deleted_other": "{{count}} artifacts deleted"
+          "deleted_other": "{{count}} artifacts deleted",
+          "openAccountSettings": "Open account settings"
         }
       },
       "automations": {
@@ -419,11 +513,28 @@
           }
         }
       },
+      "mobile": {
+        "DesktopPairingNotificationToast": {
+          "pairedRelayBody": "{{deviceName}} connected via Kairo Relay."
+        }
+      },
       "onboarding": {
         "AgentStep": {
           "showMoreAgents": "Show {{value0}} more agents →",
           "showMoreAgents_one": "Show {{count}} more agent →",
           "showMoreAgents_other": "Show {{count}} more agents →"
+        }
+      },
+      "orca": {
+        "profiles": {
+          "signout": {
+            "confirm": {
+              "action": "Sign out",
+              "cancel": "Cancel",
+              "description": "Artifacts and Kairo Relay will be unavailable until you sign in again. Your local projects and worktrees won't be affected.",
+              "title": "Sign out of Kairo?"
+            }
+          }
         }
       },
       "prCheckCounts": {
@@ -472,11 +583,32 @@
             "selectedCount_one": "{{count}} selected",
             "selectedCount_other": "{{count}} selected"
           },
+          "FileExplorer": {
+            "2f4483d6c4": "No files match this filter"
+          },
+          "FileExplorerNameFilter": {
+            "26fb73c6e3": "Find files",
+            "4d5a6b2a49": "Clear file filter",
+            "7a9fb1e6aa": "Contents"
+          },
+          "FileExplorerToolbar": {
+            "c1f3f3ec70": "Search file contents"
+          },
+          "FileExplorerViewSwitch": {
+            "b3c8f1a902": "Filter files by name",
+            "c4e9a2b713": "Names",
+            "f8a2c4d1e0": "Explorer search mode"
+          },
           "Search": {
+            "1abfb25a66": "Type to search in files",
+            "98c8435e36": "Select a workspace to search",
+            "d56d140747": "Press Enter to search",
+            "dcc294f28d": "(results truncated)",
             "fileCount_one": "{{count}} file",
             "fileCount_other": "{{count}} files",
             "resultCount_one": "{{count}} result",
-            "resultCount_other": "{{count}} results"
+            "resultCount_other": "{{count}} results",
+            "resultsInFiles": "{{results}} in {{files}}"
           },
           "SourceControl": {
             "branchFilesChangedVsBase_one": "{{count}} file changed vs {{ref}}",
@@ -500,6 +632,7 @@
             "discardFailedSampleMore_other": "{{paths}}, +{{count}} more",
             "discardFailed_one": "Failed to discard {{count}} file",
             "discardFailed_other": "Failed to discard {{count}} files",
+            "e868cec4e1": "Generating…",
             "noteCount_one": "{{count}} note",
             "noteCount_other": "{{count}} notes",
             "scopeCommitCount_one": "{{count}} commit",
@@ -718,6 +851,41 @@
           "4d03dec2d0": "Read app interface trees and perform requested actions.",
           "6b5a2cd3a5": "Accessibility"
         },
+        "CopilotAccountsSection": {
+          "signedInFrom": "Signed in. Kairo reads AI credits from {{source}}.",
+          "subtitle": "Shows AI credit usage for your Copilot CLI sign-in on this computer. Kairo never uses or stores your GitHub token."
+        },
+        "DeepSeekAccountsSection": {
+          "detailsUnavailable": "DeepSeek API key details are only readable on the computer running Kairo.",
+          "hostOnly": "Change the DeepSeek API key in the desktop app on the computer running Kairo.",
+          "usingEnvHelp": "Kairo reads DEEPSEEK_API_KEY from this computer’s environment. Save a key below to override it.",
+          "usingEnvOnHostHelp": "Kairo reads DEEPSEEK_API_KEY from {{host}}’s environment. Save a key below to override it."
+        },
+        "ExperimentalPane": {
+          "worktreeCardStyle": {
+            "ariaLabel": "Card style",
+            "copy": "Choose how workspace cards look in the sidebar.",
+            "experimental": "Experimental"
+          }
+        },
+        "GeneralSupportSection": {
+          "6922c1fa2b": "Star Kairo on GitHub",
+          "964acc6bb4": "Star"
+        },
+        "GeneralUpdateSettingsSection": {
+          "31fd7150cf": "Checking for updates...",
+          "b9ad70c30d": "Update error. {{value0}}",
+          "bd79d412f0": "Update check failed. {{value0}}",
+          "ceb579abaf": "Check for app updates and install a newer Kairo version.",
+          "d69a09b672": "Updates are checked automatically on launch.",
+          "downloadUpdate": "Download update",
+          "downloadingVersion": "Downloading version {{version}} ({{percent}}%)…",
+          "f40d88390d": "You’re on the latest version.",
+          "restartToUpdate": "Restart to update",
+          "versionAvailable": "Version {{version}} is available.",
+          "versionInstalling": "Version {{version}} is being installed.",
+          "versionReadyToInstall": "Version {{version}} is ready to install."
+        },
         "McpConfigSection": {
           "detectedServers_one": "{{detected}} detected · {{count}} server",
           "detectedServers_other": "{{detected}} detected · {{count}} servers"
@@ -763,6 +931,10 @@
           "refreshing": "Refreshing…",
           "tryAgain": "Try again"
         },
+        "PluginsAlphaNotice": {
+          "dismiss": "Dismiss Alpha notice",
+          "label": "Alpha:"
+        },
         "PluginsSettingsSection": {
           "empty": "Browse the All tab to install plugins from a catalog.",
           "emptyTitle": "No plugins installed yet",
@@ -771,6 +943,9 @@
           "noInstalledResults": "No installed plugins match this search.",
           "noInstalledResultsTitle": "No matching plugins",
           "systemLabel": "Plugin system"
+        },
+        "PrivacyPane": {
+          "77410e0566": "Privacy policy"
         },
         "ProjectWindowsRuntimeSetting": {
           "activeTaskPlural": "{{count}} active tasks",
@@ -782,7 +957,26 @@
           "wslUnavailable": "WSL is not available. Switch this project to Windows or repair WSL."
         },
         "ReleaseChannelSection": {
-          "devChannelPlatforms": "macOS and Windows"
+          "devChannelPlatforms": "macOS and Windows",
+          "willSwitch": "{{value0}} → {{value1}}"
+        },
+        "RemoteServerUpdateStatus": {
+          "pinnedUpdateUnsupportedHelp": "Remote updates are off: this server is too old to enforce your team’s update policy. Update Kairo on the server manually once to enable automatic updates.",
+          "updatesDisabledByPolicyHelp": "Remote updates are off: your team disabled Kairo updates."
+        },
+        "RepositoryPane": {
+          "82733ff808": "Available hosts",
+          "addToAnotherHost": "Add to another host",
+          "availableHostsDescription": "Hosts where this project is set up.",
+          "availableHostsHelp": "Project paths and worktree settings are host-specific; creating a workspace can target any ready setup.",
+          "currentSetup": "Current",
+          "hostAvailability": "Host availability",
+          "hostAvailabilityHelp": "Add this same project on another connected host.",
+          "hostWorkspaceWindowClosedHelp": "The server is reachable but its Kairo window is closed. Open Kairo on {{value0}} to use this setup.",
+          "openSetup": "Open",
+          "removeProjectKeepCheckouts": "Remove this project from Kairo. Checkouts that have their own settings stay.",
+          "setupPathPending": "Path pending",
+          "viewingHost": "Viewing host"
         },
         "RepositoryRemoveProjectSection": {
           "checkoutCount_one": "{{count}} checkout",
@@ -816,6 +1010,9 @@
           "import_theme": "Import {{value0}} Themes",
           "import_theme_one": "Import {{value0}} Theme",
           "import_theme_other": "Import {{value0}} Themes"
+        },
+        "accountsPaneActionErrors": {
+          "claudeCliNotFound": "Claude Code CLI not found. Install Claude Code and make sure `{{command}}` is on your {{pathVariable}} (restart Kairo if you just installed it), then try again."
         },
         "agent-awake-copy": {
           "modeDescriptionDefault": "Choose On, Agent, or Off. Agent mode stays awake while agents are working. Kairo also asks this device to stay awake when the lid is closed, subject to its power policy.",
@@ -880,6 +1077,12 @@
             "ff8de8a2ad": "display"
           }
         },
+        "appearance": {
+          "search": {
+            "468448bba4": "watercolor",
+            "f586abfa35": "blue"
+          }
+        },
         "claudeSubagentNavigation": {
           "search": {
             "mod": "mod",
@@ -893,12 +1096,58 @@
           "permissionsRequired_one": "{{value0}} permission required before agents can operate app windows.",
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
         },
+        "general": {
+          "search": {
+            "06ea5a69a6": "github",
+            "36a72f0d9e": "Star Kairo on GitHub",
+            "b65665703a": "support",
+            "bdfb6dc21b": "like",
+            "e0b8c8bc25": "Support the project with a GitHub star via the gh CLI.",
+            "e4fb4516d0": "star",
+            "e6b01c8e30": "feedback"
+          }
+        },
+        "orcaAccount": {
+          "account": "Kairo account",
+          "artifactsDescription": "Publish HTML and Markdown files, then manage every shared link from Kairo.",
+          "artifactsTitle": "Artifact sharing",
+          "benefitsTitle": "Included with your account",
+          "checking": "Checking account status…",
+          "connected": "Connected",
+          "description": "Share work instantly and reach your desktop from Kairo Mobile wherever you are.",
+          "deviceReportNamedViewers": "Owners and admins at {{teams}} can view reports from this device.",
+          "deviceReportViewers": "Team owners and admins can view reports from this device.",
+          "keywordAccount": "account",
+          "keywordCloud": "cloud",
+          "keywordLogin": "login",
+          "keywordLogout": "logout",
+          "keywordRelay": "relay",
+          "keywordSignIn": "sign in",
+          "keywordSignOut": "sign out",
+          "managed": "Your team manages some Kairo settings.",
+          "mdmManaged": "Sign-in is required on this device by your organization.",
+          "reconnectRequired": "Your session expired. Sign in again to use cloud features.",
+          "relayDescription": "Connect Kairo Mobile to this desktop across cellular or any Wi-Fi.",
+          "relayTitle": "Kairo Relay",
+          "reportingDetails": "Device reporting details",
+          "reportingDisclosure": "The Devices view shows your Kairo version, release channel, device name, platform, update status, required plugins Kairo couldn’t install, and when the device last reported.",
+          "searchDescription": "Sign in or out of the account used by Artifacts and Kairo Relay.",
+          "signIn": "Sign in to Kairo",
+          "signInAgain": "Sign in again",
+          "signOut": "Sign out",
+          "signedOut": "Sign in to extend Kairo with cloud features, including Artifacts and Kairo Relay.",
+          "skillsDescription": "Share one skill or a whole set behind an unlisted link, and install them on any machine you use.",
+          "skillsTitle": "Skill sharing",
+          "title": "Kairo Account",
+          "unavailable": "Kairo sign-in is unavailable in this build."
+        },
         "repository": {
           "search": {
             "keepForkUpToDate": "Keep Fork Up to Date"
           }
         },
         "restartServer": {
+          "keptChatsRunning": "This host still has kept chats. Close them and any running terminals, then restart Kairo’s server.",
           "terminalsRunning": "{{count}} terminals are still running on this host. Close them, then restart Kairo’s server.",
           "terminalsRunning_one": "{{count}} terminal is still running on this host. Close it, then restart Kairo’s server.",
           "terminalsRunning_other": "{{count}} terminals are still running on this host. Close them, then restart Kairo’s server."
@@ -936,6 +1185,11 @@
             "control": {
               "integration": {
                 "cards": {
+                  "60708f23da": "only when Kairo cannot derive the API URL from the remote.",
+                  "6d5c2a3005": "ORCA_GITEA_TOKEN",
+                  "6da9dfa5de": "for private repositories, and set",
+                  "709057ad91": "ORCA_GITEA_API_BASE_URL",
+                  "fcbe0469fd": "Public repositories are detected from their git remote. Set",
                   "statusAuthFailed": "Auth failed",
                   "statusConfigured": "Configured",
                   "statusConnected": "Connected",
@@ -1029,9 +1283,46 @@
           "showMore_one": "Show {{count}} more line",
           "showMore_other": "Show {{count}} more lines"
         },
+        "SidebarFeedbackDialog": {
+          "0eb643f07f": "Send Feedback",
+          "26108d3699": "Join Discord",
+          "3460258a54": "Follow on X",
+          "5b120b9634": "Submit anonymously",
+          "60b721e857": "Failed to submit feedback. Please try again.",
+          "69969ba364": "Sending…",
+          "7a46c228b8": "Thanks for the feedback.",
+          "8bf619e4cf": "Cancel",
+          "8de03e23c5": "Submit with your typed feedback only, or connect `gh` to include GitHub identity.",
+          "9b33530b3d": "Other ways to reach us",
+          "a2fd890d9e": "Please enter feedback before submitting.",
+          "a828fa4aee": "Share what's working, what's broken, or what Kairo should do next.",
+          "attachWhileSending": "Wait for the current feedback to finish sending before attaching more images.",
+          "c9e5ea0791": "GitHub:",
+          "d20439c560": "Checking GitHub identity…",
+          "d245c4ef6c": "GitHub issues",
+          "d46ddd66fc": "What could we improve?",
+          "f2e42e1307": "Send",
+          "imageReadFailed": "Could not read the attached images. Try attaching them again.",
+          "imagesNotDelivered": "Feedback sent, but image delivery could not be confirmed.",
+          "imagesNotIncluded": "Feedback sent. Your screenshots could not be uploaded and were not included.",
+          "imagesRejected": "Feedback sent. Your screenshots were too large to upload and were not included."
+        },
+        "SidebarFeedbackImageAttachments": {
+          "attachImages": "Attach",
+          "preparing": "Preparing attachments…",
+          "removeImage": "Remove {{fileName}}",
+          "screenshotsHint": "Attach up to {{count}} screenshots, {{maxSize}} total"
+        },
         "SidebarRepositoryFilterSection": {
           "selectedProjects_one": "{{count}} project",
           "selectedProjects_other": "{{count}} projects"
+        },
+        "SidebarSettingsHelpMenu": {
+          "4cf5b868d7": "Send Feedback",
+          "5f83d86d92": "Changelog",
+          "c4f8e1b72a": "X",
+          "cdc87f897e": "Docs",
+          "eb9884e55b": "Discord"
         },
         "SidebarWorkspaceOptionsMenu": {
           "optionsActiveFilters_one": "Workspace options ({{count}} filter active)",
@@ -1054,6 +1345,7 @@
         "WorktreeList": {
           "childCount_one": "{{count}} child",
           "childCount_other": "{{count}} children",
+          "groupCreateFailedDesc": "Kairo could not confirm the new group with the project's host. Recheck the groups after reconnecting before you try again.",
           "groupProjectsRemained_one": "{{remaining}} of {{count}} contained project remained after deleting the group.",
           "groupProjectsRemained_other": "{{remaining}} of {{count}} contained projects remained after deleting the group.",
           "hideChildWorkspaces_one": "Hide {{count}} child workspace",
@@ -1066,6 +1358,14 @@
         "WorktreeVisibilityDialog": {
           "searchHiddenPlaceholder_one": "Search {{count}} worktree…",
           "searchHiddenPlaceholder_other": "Search {{count}} worktrees…"
+        },
+        "delete": {
+          "worktree": {
+            "toast": {
+              "runningAgentSession": "Kairo could not confirm every agent session in this workspace has closed. Use Force Delete to remove it anyway.",
+              "runningAgentSessionLive": "This workspace still has running agent sessions that Kairo could not close. Force Delete will discard any work they hold."
+            }
+          }
         },
         "local": {
           "base": {
@@ -1086,20 +1386,21 @@
                 "0e0379f24a": "{{count}} branches kept",
                 "0e0379f24a_one": "{{count}} branch kept",
                 "0e0379f24a_other": "{{count}} branches kept",
+                "4cf75caab7": "{{value0}}, {{value1}}",
                 "6310412304": "Review {{count}} Branches",
                 "6310412304_one": "Review {{count}} Branch",
                 "6310412304_other": "Review {{count}} Branches",
                 "a3cdd9d9e6": "Git kept {{count}} local branches because they may contain unmerged commits. Kept branches do not retain workspace folders; their commits remain in the repository. Kairo may continue freeing workspace disk space in the background.",
                 "a3cdd9d9e6_one": "Git kept {{count}} local branch because it may contain unmerged commits. Kept branches do not retain workspace folders; their commits remain in the repository. Kairo may continue freeing workspace disk space in the background.",
                 "a3cdd9d9e6_other": "Git kept {{count}} local branches because they may contain unmerged commits. Kept branches do not retain workspace folders; their commits remain in the repository. Kairo may continue freeing workspace disk space in the background.",
+                "branchesToReview_one": "{{count}} branch to review",
+                "branchesToReview_other": "{{count}} branches to review",
                 "cea24c2b7d": "{{count}} workspaces removed",
                 "cea24c2b7d_one": "{{count}} workspace removed",
                 "cea24c2b7d_other": "{{count}} workspaces removed",
                 "d42f1f14e0": "Retry {{count}} Branches",
                 "d42f1f14e0_one": "Retry {{count}} Branch",
-                "d42f1f14e0_other": "Retry {{count}} Branches",
-                "branchesToReview_one": "{{count}} branch to review",
-                "branchesToReview_other": "{{count}} branches to review"
+                "d42f1f14e0_other": "Retry {{count}} Branches"
               }
             }
           }
@@ -1191,10 +1492,59 @@
           "script_other": "{{count}} scripts"
         }
       },
+      "star": {
+        "nag": {
+          "StarNagToastHost": {
+            "body": "If you’re enjoying Kairo so far, a GitHub star helps other developers discover it.",
+            "dismiss": "Dismiss",
+            "githubOpened": "GitHub opened",
+            "later": "Later",
+            "onboardingCompleted": "Onboarding completed!",
+            "openGithub": "Open GitHub",
+            "opening": "Opening…",
+            "starOnGithub": "Star on GitHub",
+            "starredThanks": "Starred — thank you!",
+            "starring": "Starring…"
+          }
+        }
+      },
       "stats": {
+        "ShareUsageButton": {
+          "7d6b25323d": "Share on X",
+          "b295c1c75d": "Copy image",
+          "bce08eccb9": "Share usage",
+          "bd82c76a70": "Copied",
+          "cecefa7c32": "Share"
+        },
+        "ShareUsageCard": {
+          "0eb31e79ee": "Kairo IDE",
+          "2d9eb39264": "Total tokens",
+          "4a4c6c79a3": "sessions ·",
+          "66c83284cf": "Daily tokens",
+          "6adac63cfe": "turns",
+          "960324e9b8": "events",
+          "b760c0b622": "Top model",
+          "beb6f24f37": "Est. cost",
+          "da62578d9d": "Usage"
+        },
         "UsageOverviewPane": {
           "sessionCount_one": "{{formatted}} session",
           "sessionCount_other": "{{formatted}} sessions"
+        },
+        "share": {
+          "card": {
+            "utils": {
+              "19f4b4dc75": "github.com/stablyai/kairo",
+              "33d38e2177": "Output",
+              "4ee864629a": "Cached input",
+              "5d66fdd7c2": "input",
+              "7080aeaebb": "Reasoning",
+              "9d166247ee": "Cache write",
+              "c2d7b23d57": "Input",
+              "cc28cb965e": "Cache read",
+              "d864fc5f98": "output"
+            }
+          }
         },
         "usage": {
           "overview": {
@@ -1211,6 +1561,10 @@
       },
       "status": {
         "bar": {
+          "AntigravityUsageNoticeRow": {
+            "aboutAria": "About Antigravity usage",
+            "whyOptIn": "Usage checking is off by default. Antigravity still works normally in Kairo with this off."
+          },
           "NativeChatResumeStatusSegment": {
             "chatsFailedLabel_one": "{{count}} agent failed to resume",
             "chatsFailedLabel_other": "{{count}} agents failed to resume",
@@ -1343,6 +1697,20 @@
             }
           }
         }
+      },
+      "web": {
+        "preloadApi": {
+          "copilotAccounts": {
+            "hostOnly": "Copilot CLI sign-in details are only readable on the computer running Kairo."
+          }
+        }
+      },
+      "worktree": {
+        "creation": {
+          "PendingNativeChatCreation": {
+            "sendBlockedHeld": "Sends when the worktree is ready"
+          }
+        }
       }
     },
     "hooks": {
@@ -1401,6 +1769,23 @@
         "androidSdkNotFound": "Android SDK not found. Install Android Studio and set ANDROID_HOME.",
         "xcodeSimulatorToolsUnavailable": "Xcode Simulator tools are unavailable. Install full Xcode, open it once, then select it with `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
       },
+      "feedback": {
+        "image": {
+          "attachments": {
+            "additionalErrors_one": "{{count}} additional image could not be attached.",
+            "additionalErrors_other": "{{count}} additional images could not be attached.",
+            "compressed": "{{fileName}} was compressed from {{originalSize}} to {{size}} to fit the attachment limit.",
+            "dimensionsTooLarge": "{{fileName}} has dimensions that are too large to preview safely.",
+            "empty": "{{fileName}} is empty.",
+            "fallbackName": "Image attachment",
+            "invalidImage": "{{fileName}} is not a valid supported image.",
+            "tooLarge": "{{fileName}} is larger than {{maxSize}}.",
+            "tooMany": "You can attach up to {{maxCount}} images.",
+            "totalTooLarge": "{{fileName}} would bring the attachments over {{maxSize}} in total.",
+            "unsupportedType": "{{fileName}} is not a supported image type."
+          }
+        }
+      },
       "rateLimits": {
         "errors": {
           "chatgptAuthRequired": "ChatGPT authentication required to read rate limits",
@@ -1443,6 +1828,9 @@
           "kimiNotSignedIn": "Not signed in to Kimi Code",
           "kimiQuotaWindowsMissing": "Kimi usage response did not include quota windows",
           "kimiSessionExpired": "Kimi session expired — run kimi {{where}}, then retry usage.",
+          "kimiSessionExpiredLocal": "Kimi session expired — run kimi on the computer running Kairo, then retry usage.",
+          "kimiSessionExpiredWsl": "Kimi session expired — run kimi inside WSL ({{distro}}), then retry usage.",
+          "kimiSessionExpiredWslDefault": "Kimi session expired — run kimi in the default WSL distro, then retry usage.",
           "kimiUsageFailedHttp": "Kimi usage request failed (HTTP {{status}})",
           "kimiUsageRequestFailed": "Kimi usage request failed",
           "kimiUsageUnauthorizedHttp": "Kimi usage request unauthorized (HTTP {{status}})",
@@ -1473,18 +1861,7 @@
           "workspacesFetchFailed": "Workspaces fetch failed ({{status}})",
           "wslClaudeConfigUnavailable": "WSL Claude config unavailable for {{distro}}",
           "wslCodexHomeUnavailable": "WSL Codex home unavailable for {{distro}}",
-          "wslKimiHomeUnavailable": "WSL Kimi home unavailable for {{distro}}",
-          "kimiSessionExpiredLocal": "Kimi session expired — run kimi on the computer running Kairo, then retry usage.",
-          "kimiSessionExpiredWsl": "Kimi session expired — run kimi inside WSL ({{distro}}), then retry usage.",
-          "kimiSessionExpiredWslDefault": "Kimi session expired — run kimi in the default WSL distro, then retry usage."
-        }
-      },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "additionalErrors_one": "{{count}} additional image could not be attached.",
-            "additionalErrors_other": "{{count}} additional images could not be attached."
-          }
+          "wslKimiHomeUnavailable": "WSL Kimi home unavailable for {{distro}}"
         }
       }
     },
@@ -1723,12 +2100,16 @@
     "chats": {
       "moreMatches_one": "{{count}} more match. Search for more of a name to narrow it.",
       "moreMatches_other": "{{count}} more matches. Search for more of a name to narrow it.",
+      "new": "New chat",
       "showMoreWorkers_one": "Show {{count}} more worker",
       "showMoreWorkers_other": "Show {{count}} more workers"
     },
     "connectors": {
       "needYou_one": "{{count}} needs you",
       "needYou_other": "{{count}} need you"
+    },
+    "deepLink": {
+      "itemNotOwner": "This work is tracked in its owner's Kairo. Only the agent's owner can open it."
     },
     "failures": {
       "attachmentExpired": "{{names}}: this attachment expired. Attach it again.",
@@ -1774,6 +2155,7 @@
       "groupReplierNotMember": "Choose a current room member in Room replies.",
       "groupRequestUnverifiable": "The original queued group request cannot be verified.",
       "groupTurnInactive": "This group request or member is no longer active.",
+      "itemsReadOnly": "This Kairo is older than the one that last changed your items. Update Kairo to edit them.",
       "lookAsleep": "The last look was missed because this computer was asleep.",
       "lookCouldNotStart": "The last look couldn't start.",
       "lookInterrupted": "Kairo stopped during the last look.",
@@ -1823,8 +2205,7 @@
       "toolSignInManaged": "Kairo signs in to this tool. Sign it in or out instead.",
       "toolSourceManaged": "Kairo manages this tool. Change it where you set it up.",
       "toolValueMissing": "Enter a value for each row, or remove the row.",
-      "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them.",
-      "itemsReadOnly": "This Kairo is older than the one that last changed your items. Update Kairo to edit them."
+      "toolValuesUnmoved": "A tool still holds its saved values. Reopen the bot’s tools to move them."
     },
     "github": {
       "pill": {
@@ -1863,15 +2244,15 @@
     },
     "items": {
       "activity": {
-        "anotherAgent": "Another agent",
         "onPr": "on PR #{{number}}",
+        "reopened": "reopened this",
         "setWait": "set wait {{name}}",
+        "startedAfterActor": "started:",
         "waitCancelled": "Wait {{name}} was cancelled",
         "waitExpired": "Wait {{name}} expired without waking",
         "waitWoke": "Wait {{name}} woke",
         "waitWokeAtDeadline": "Wait {{name}} woke at its deadline",
-        "waitWokeOn": "Wait {{name}} woke when {{event}}",
-        "startedAfterActor": "started:"
+        "waitWokeOn": "Wait {{name}} woke when {{event}}"
       },
       "link": {
         "automation": "Automation",
@@ -1893,6 +2274,9 @@
         "confirm_one": "Cancel {{count}} stale item?",
         "confirm_other": "Cancel {{count}} stale items?"
       }
+    },
+    "needs": {
+      "pairedAskDetail": "Permission · Message {{name}}"
     },
     "new": {
       "parts": {
@@ -1921,9 +2305,23 @@
     },
     "options": {
       "activeFilters_one": "Bot options ({{count}} filter active)",
-      "activeFilters_other": "Bot options ({{count}} filters active)"
+      "activeFilters_other": "Bot options ({{count}} filters active)",
+      "allHidden": "All bots are paused and hidden.",
+      "filters": "Filters"
+    },
+    "pairedServers": {
+      "add": "Add a paired server",
+      "allAdded": "Every paired server is added",
+      "heading": "Paired servers",
+      "info": "About paired servers",
+      "none": "No paired servers",
+      "remove": "Remove",
+      "removeServer": "Remove {{server}}",
+      "search": "Search paired servers",
+      "tooltip": "Bots and agents on these servers can ask {{name}} without asking you each time."
     },
     "palette": {
+      "placeholder": "Search bots, chats, terminals, workspaces, tasks, settings, and actions...",
       "scopedStatus_one": "Showing only bots. {{count}} result found.",
       "scopedStatus_other": "Showing only bots. {{count}} results found.",
       "upNext_one": "{{count}} new suggestion",
@@ -1959,7 +2357,21 @@
       "youAndOthers_one": "You and {{count}} other",
       "youAndOthers_other": "You and {{count}} others"
     },
+    "share": {
+      "ownersComputer": "{{name}}’s computer",
+      "review": {
+        "files": "{{count}} files",
+        "files_one": "{{count}} file",
+        "files_other": "{{count}} files"
+      }
+    },
     "slack": {
+      "connection": {
+        "signIn": "Sign in"
+      },
+      "errors": {
+        "wrongAccount": "This sign-in was started from another Kairo account. Sign in with Slack again from this one."
+      },
       "postAs": {
         "line": "When you reply to a Slack thread from Kairo, it posts as <picker>{{name}}</picker>"
       },
@@ -1967,7 +2379,16 @@
         "preview": {
           "ask": "<mention/> summarize this thread"
         }
+      },
+      "token": {
+        "localOrcaBrowser": "Kairo browser on this computer",
+        "localOrcaSignIn": "Slack sign-in in Kairo on this computer.",
+        "pairedOrcaBrowser": "Kairo browser on {{host}}",
+        "pairedOrcaSignIn": "Slack sign-in in Kairo for {{host}}."
       }
+    },
+    "teamShare": {
+      "addPlaceholderOrca": "Email or Kairo account"
     },
     "templateSkills": {
       "lines": {
@@ -2410,13 +2831,6 @@
       "moreAgents": "{{count}} more agents",
       "moreAgents_one": "{{count}} more agent",
       "moreAgents_other": "{{count}} more agents"
-    },
-    "share": {
-      "ownersComputer": "{{name}}’s computer",
-      "review": {
-        "files_one": "{{count}} file",
-        "files_other": "{{count}} files"
-      }
     }
   },
   "browser": {
@@ -2455,6 +2869,14 @@
         "importedCount_other": "Imported {{countLabel}} cookies"
       }
     },
+    "grabToast": {
+      "copiedElements_one": "Copied",
+      "copiedElements_other": "Copied {{count}} elements",
+      "cutElements_one": "Cut",
+      "cutElements_other": "Cut {{count}} elements",
+      "selectedElements_one": "1 element selected",
+      "selectedElements_other": "{{count}} elements selected"
+    },
     "loadFailure": {
       "blockedDescription": "An extension blocked this page. To open it, allow this site in the extension, then retry.",
       "blockedTitle": "{{host}} is blocked",
@@ -2476,13 +2898,11 @@
       "waitingForNetwork": "Reloads when you're back online",
       "waitingForServer": "Reloads when the server starts"
     },
-    "grabToast": {
-      "copiedElements_one": "Copied",
-      "copiedElements_other": "Copied {{count}} elements",
-      "cutElements_one": "Cut",
-      "cutElements_other": "Cut {{count}} elements",
-      "selectedElements_one": "1 element selected",
-      "selectedElements_other": "{{count}} elements selected"
+    "passkey": {
+      "notice": {
+        "macosDetail": "Touch ID and iCloud Keychain aren't available in Kairo's browser.",
+        "systemDetail": "System passkeys aren't available in Kairo's browser."
+      }
     }
   },
   "browserExtensions": {
@@ -2837,6 +3257,7 @@
         "botCount_other": "{{count}} bots",
         "fileCount_one": "{{count}} file",
         "fileCount_other": "{{count}} files",
+        "modelAndEffortValue": "{{model}} · {{effort}}",
         "placeholder": "Ask anything, @ to mention files, / for commands"
       },
       "composerErrors": {
@@ -2880,6 +3301,7 @@
         "attachmentUnreadable": "An attachment on this message couldn't be read, so the message was not sent.",
         "attachmentUnsupportedType": "{{agent}} accepts only PNG, JPEG, GIF, and WebP images, so this message was not sent.",
         "attachmentsExpired": "{{names}} expired.",
+        "autoPermissionUnavailable": "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message.",
         "backgroundTaskNotStopped": "The background task wasn't stopped.",
         "backgroundTasksNotStopped": "The background tasks weren't stopped.",
         "botToolsGatewayOutdated": "{{agent}}'s gateway is still running an older copy of Kairo's plugin, so this bot's tools can't act as the bot. Run `hermes gateway stop`, then start a new chat.",
@@ -2892,6 +3314,7 @@
         "chooseClaudeAccountThenSend": "Choose or add one in Claude Accounts settings, then send your message again.",
         "claudeAccountFolderMissing": "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
         "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account.",
+        "claudeBackgroundSessionOwned": "Claude is already running this conversation in a background session; to continue here, find it with `claude agents` and stop it, which interrupts its work.",
         "claudeEffortInvalid": "Claude effort is invalid; choose low, medium, high, xhigh, or max and send again.",
         "claudeManagedNotSignedIn": "This Claude account isn't signed in. Sign in again in Claude Accounts settings.",
         "claudeSystemNotSignedIn": "Claude isn't signed in. Run `{{loginCommand}}`, or choose an account in Claude Accounts settings.",
@@ -2899,6 +3322,7 @@
         "cliMissingInWslDistro": "{{agent}} isn't installed in the WSL distro {{distro}}. Install it inside {{distro}}, or check its Command in Settings → Agents.",
         "cliTooOld": "Your {{agent}} CLI on {{host}} is {{installedVersion}}. Chats need {{minimumVersion}} or newer.",
         "codexManagedNotSignedIn": "This Codex account isn't signed in. Sign in again in Codex Accounts settings.",
+        "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
         "codexSystemNotSignedIn": "Codex isn't signed in. Run `{{loginCommand}}`.",
         "commandAfterAnswer": "Answer the agent's question or approval, then run /{{command}}.",
         "commandRefused": "This command didn't run.",
@@ -2968,6 +3392,7 @@
         "sendToTryAgain": "Send your message to try again.",
         "sessionBackendChanged": "Antigravity is signed in differently now, so this chat continues in a new conversation that includes its earlier messages.",
         "sessionNotRestored": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new one. {{agent}} doesn't remember the earlier messages.",
+        "sessionRestoredWithHistory": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new conversation that includes its earlier messages.",
         "signInFirst": "Sign in first.",
         "signInThenRunCommand": "Sign in, then run /{{command}} again.",
         "signInThenSend": "Sign in, then send your message again.",
@@ -2986,11 +3411,7 @@
         "usageLimitWindowSession": "session",
         "usageLimitWindowWeekly": "weekly",
         "usageLimitWindowWeeklyModel": "weekly model",
-        "writeFailed": "Kairo couldn't hand this message to the agent, so it was not sent.",
-        "autoPermissionUnavailable": "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message.",
-        "claudeBackgroundSessionOwned": "Claude is already running this conversation in a background session; to continue here, find it with `claude agents` and stop it, which interrupts its work.",
-        "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
-        "sessionRestoredWithHistory": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new conversation that includes its earlier messages."
+        "writeFailed": "Kairo couldn't hand this message to the agent, so it was not sent."
       },
       "goal": {
         "checks_one": "{{count}} check",
@@ -3002,6 +3423,10 @@
         "settingsRejected": "Codex could not apply the selected model and effort. This goal change was not sent. Check the selection and try again.",
         "settingsUnconfirmed": "Codex did not confirm the selected model and effort. This goal change was not sent. Check the chat and try again.",
         "stopUnconfirmed": "Codex could not confirm Stop. Check the chat before continuing."
+      },
+      "lookAround": {
+        "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
+        "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
       },
       "mcp": {
         "status": {
@@ -3020,6 +3445,7 @@
         "openMemory": "Open memory",
         "removed": "Removed"
       },
+      "messageSending": "Sending…",
       "notices": {
         "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
         "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",
@@ -3051,6 +3477,9 @@
       "openedPullRequests": {
         "many_one": "Opened {{count}} pull request",
         "many_other": "Opened {{count}} pull requests"
+      },
+      "pairedServerAsk": {
+        "titlePills": "<from>{{from}}</from> wants to message <to>{{to}}</to> on this computer"
       },
       "providerFrame": {
         "byteCount_one": "{{count}} byte",
@@ -3268,10 +3697,10 @@
         "elsewhereSpoken_other": "{{count}} workers running in other chats",
         "newQuestions_one": "{{count}} new worker question waiting on you",
         "newQuestions_other": "{{count}} new worker questions waiting on you",
-        "workerCount_one": "{{count}} worker",
-        "workerCount_other": "{{count}} workers",
         "subagentCount_one": "{{count}} subagent",
-        "subagentCount_other": "{{count}} subagents"
+        "subagentCount_other": "{{count}} subagents",
+        "workerCount_one": "{{count}} worker",
+        "workerCount_other": "{{count}} workers"
       },
       "writeNotice": {
         "agentRefused": "The agent turned this down.",
@@ -3297,6 +3726,7 @@
         "conversationCleared": "This conversation has been cleared.",
         "diskFull": "The disk on the computer running this chat is full.",
         "freeDiskSpace": "Free up space on that disk, then try again.",
+        "goalsDisabled": "Goals are turned off in this agent's config, so the goal wasn't changed.",
         "goalsUnsupported": "This agent doesn't support goals.",
         "historyUnavailable": "Kairo couldn't open this chat's history right now.",
         "historyUnreadable": "Kairo couldn't read this chat's saved history.",
@@ -3353,12 +3783,7 @@
         "waitForCommand": "Wait for the /compact or /clear to finish.",
         "waitForStart": "Wait for the agent to finish starting.",
         "waitForTurn": "Wait for the agent to finish responding, or stop it.",
-        "waitMoment": "Wait a moment.",
-        "goalsDisabled": "Goals are turned off in this agent's config, so the goal wasn't changed."
-      },
-      "lookAround": {
-        "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
-        "turnedOff_other": "Look around turned off: the last {{count}} looks failed. Turn it back on in Settings."
+        "waitMoment": "Wait a moment."
       }
     },
     "notes": {
@@ -3383,9 +3808,23 @@
           "reviewStatus": "See issue state, review status, and CI checks on every worktree",
           "startWorkspaceFromIssue": "Start a workspace from any GitHub issue or pull request, prefilled with its title and context"
         }
+      },
+      "theme": {
+        "looks": {
+          "browsePlugins": "Browse plugins",
+          "browseThemePlugins": "Browse theme plugins",
+          "moreThemes": "More themes"
+        }
       }
     },
     "settings": {
+      "orcaAccount": {
+        "server": {
+          "sectionDescription": "The Kairo account {{host}} runs as, for its bots’ Slack, GitHub, Linear and webhooks.",
+          "signInThere": "Run `kairo auth login` on {{host}} to sign it in.",
+          "unread": "Can’t read {{host}}’s Kairo account. Update or reconnect {{host}}."
+        }
+      },
       "workspaceCleanup": {
         "activity": {
           "chatsDeletedCount_one": "1 chat deleted",
@@ -3480,10 +3919,24 @@
       },
       "delete": {
         "ignoredFiles": {
+          "checking": "Checking ignored files…",
+          "incompleteNotice": "Check stopped early; more ignored files in this worktree may also be deleted.",
+          "listLabel": "Ignored local files that will be lost",
+          "lostIncomplete": "{{count}}+ ignored files will be lost",
           "lost_one": "{{count}} ignored file will be lost",
           "lost_other": "{{count}} ignored files will be lost",
           "morePaths_one": "and {{count}} more ignored path",
-          "morePaths_other": "and {{count}} more ignored paths"
+          "morePaths_other": "and {{count}} more ignored paths",
+          "none": "No ignored local files",
+          "showPaths": "Show ignored paths",
+          "unavailable": "Ignored files not checked"
+        },
+        "ignoredFilesUnchecked": "Ignored files could not be fully checked",
+        "localOnlyFiles": {
+          "count_one": "{{count}} local-only file",
+          "count_other": "{{count}} local-only files",
+          "morePaths_one": "and {{count}} more local-only path",
+          "morePaths_other": "and {{count}} more local-only paths"
         },
         "unsavedEdits": {
           "blocked_one": "Save or close {{count}} unsaved file in {{name}} first",
@@ -3494,12 +3947,6 @@
           "discarded_other": "Unsaved edits in {{count}} files will be discarded:",
           "line_one": "Unsaved edits in {{count}} file will be discarded: {{files}}",
           "line_other": "Unsaved edits in {{count}} files will be discarded: {{files}}"
-        },
-        "localOnlyFiles": {
-          "count_one": "{{count}} local-only file",
-          "count_other": "{{count}} local-only files",
-          "morePaths_one": "and {{count}} more local-only path",
-          "morePaths_other": "and {{count}} more local-only paths"
         }
       }
     }
@@ -3584,6 +4031,28 @@
       "suspendExitedWithoutCode": "Suspend exited with code unknown."
     }
   },
+  "fileExplorer": {
+    "combinedSearch": {
+      "fileOptionCollapsedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, collapsed",
+      "fileOptionCollapsedWithFolder_other": "{{name}}, {{folder}}, {{count}} matches, collapsed",
+      "fileOptionCollapsed_one": "{{name}}, {{count}} match, collapsed",
+      "fileOptionCollapsed_other": "{{name}}, {{count}} matches, collapsed",
+      "fileOptionExpandedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, expanded",
+      "fileOptionExpandedWithFolder_other": "{{name}}, {{folder}}, {{count}} matches, expanded",
+      "fileOptionExpanded_one": "{{name}}, {{count}} match, expanded",
+      "fileOptionExpanded_other": "{{name}}, {{count}} matches, expanded",
+      "textMatchCount_one": "{{count}} text match",
+      "textMatchCount_other": "{{count}} text matches"
+    },
+    "root": {
+      "findInFolder": "Find in {{path}}",
+      "searchExplanation": "Names filters the folder you are viewing. Contents searches across the workspace. Files omitted by sparse checkout are not searched.",
+      "searchScope": "Search scope: workspace files"
+    }
+  },
+  "fileSearch": {
+    "noResults": "No results. Try another search or adjust your filters."
+  },
   "jira": {
     "workspace": {
       "linkedCount_one": "{{count}} workspace linked to {{key}}",
@@ -3591,8 +4060,14 @@
     }
   },
   "languages": {
+    "browseOnline": "Browse",
+    "browseOnlineLabel": "Browse community translations on kairo.dev (opens in your browser)",
     "pluginsDisabledCount_one": "{{count}} community translation needs plugins turned on.",
-    "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on."
+    "pluginsDisabledCount_other": "{{count}} community translations need plugins turned on.",
+    "request": "Request a language",
+    "requestDescription": "Tell us which language to add. Anyone can also publish a community translation.",
+    "requestPlaceholder": "e.g. Polski, Tiếng Việt",
+    "requestRecorded": "Language request recorded."
   },
   "localBuild": {
     "liveTerminals_one": "{{count}} live terminal will reconnect after restart.",
@@ -3608,6 +4083,14 @@
     "toggleFullScreen": "Toggle Full Screen",
     "unhide": "Show All",
     "zoom": "Zoom"
+  },
+  "onboarding": {
+    "language": {
+      "back": "Languages",
+      "requestAction": "Request language",
+      "requestError": "Could not record your request. Try again.",
+      "requestPrompt": "Which language would you like Kairo to support?"
+    }
   },
   "perfNotices": {
     "hiddenTabs": {
@@ -3678,13 +4161,13 @@
       "endAllUnverifiableCount_one": "Couldn't check for running work in {{count}} terminal.",
       "endAllUnverifiableCount_other": "Couldn't check for running work in {{count}} terminals.",
       "endRefusedCount_one": "Could not end {{count}} terminal.",
-      "endRefusedCount_other": "Could not end {{count}} terminals."
+      "endRefusedCount_other": "Could not end {{count}} terminals.",
+      "noLocalOrcaPtys": "No local Kairo PTYs"
     },
-    "terminalsWithNoTab_one": "{{count}} terminal with no tab",
-    "terminalsWithNoTab_other": "{{count}} terminals with no tab",
-    "memoryUnavailable": "Memory unavailable",
     "terminalsNotMeasured_one": "{{count}} terminal not measured",
-    "terminalsNotMeasured_other": "{{count}} terminals not measured"
+    "terminalsNotMeasured_other": "{{count}} terminals not measured",
+    "terminalsWithNoTab_one": "{{count}} terminal with no tab",
+    "terminalsWithNoTab_other": "{{count}} terminals with no tab"
   },
   "runtime": {
     "remoteServerPairingErrors": {
@@ -3720,6 +4203,16 @@
       }
     }
   },
+  "sessionHistory": {
+    "status": {
+      "roots": "{{roots}} session folders could not be checked.",
+      "roots_one": "{{count}} session folder could not be checked.",
+      "roots_other": "{{count}} session folders could not be checked.",
+      "unreadable": "{{failed}} sessions could not be read and will be retried.",
+      "unreadable_one": "{{count}} session could not be read and will be retried.",
+      "unreadable_other": "{{count}} sessions could not be read and will be retried."
+    }
+  },
   "sessionSearch": {
     "panel": {
       "resultCount_one": "{{count}} result",
@@ -3731,6 +4224,11 @@
     }
   },
   "settings": {
+    "about": {
+      "star": {
+        "starred": "Starred"
+      }
+    },
     "agents": {
       "cliUpdateCheck": {
         "keywordCheck": "check",
@@ -3754,6 +4252,11 @@
       "connectorRequests": "{{count}} requests",
       "connectorRequests_one": "{{count}} request",
       "connectorRequests_other": "{{count}} requests",
+      "lookAround": {
+        "suggestions": "{{value}} suggestions",
+        "suggestions_one": "{{count}} suggestion",
+        "suggestions_other": "{{count}} suggestions"
+      },
       "memoryHistory": {
         "aChat": "A chat",
         "added": "Added: {{fact}}",
@@ -3771,10 +4274,10 @@
         "owner": "You, in Settings",
         "secret": "{{author}} · Can’t be undone: it held a secret",
         "tidied": "Tidied {{count}} lines",
-        "tidyUp": "Tidy-up · Undo puts back all of its MEMORY.md changes",
-        "undo": "Undo",
         "tidied_one": "Tidied {{count}} line",
-        "tidied_other": "Tidied {{count}} lines"
+        "tidied_other": "Tidied {{count}} lines",
+        "tidyUp": "Tidy-up · Undo puts back all of its MEMORY.md changes",
+        "undo": "Undo"
       },
       "skills": {
         "count_one": "{{count}} skill",
@@ -3796,10 +4299,6 @@
         "readChats": "read {{count}} chats",
         "readChats_one": "read {{count}} chat",
         "readChats_other": "read {{count}} chats"
-      },
-      "lookAround": {
-        "suggestions_one": "{{count}} suggestion",
-        "suggestions_other": "{{count}} suggestions"
       }
     },
     "browser": {
@@ -3813,6 +4312,36 @@
         "neverHeading": "Never saved for {{count}} sites",
         "neverHeading_one": "Never saved for {{count}} site",
         "neverHeading_other": "Never saved for {{count}} sites"
+      }
+    },
+    "cloudConsole": {
+      "manageInBrowser": "Manage in browser",
+      "teamAdmin": {
+        "description": "Manage your team in your browser.",
+        "title": "Team & admin"
+      }
+    },
+    "deleteAccount": {
+      "confirmEmailLabel": "Type <email>{{email}}</email> to confirm",
+      "description": "Permanently deletes your Kairo account and its cloud data.",
+      "dialogDescription": "This permanently deletes your Kairo account (<email>{{email}}</email>) and its cloud data. You can’t undo it.",
+      "dialogDescriptionNoEmail": "This permanently deletes your Kairo account and its cloud data. You can’t undo it.",
+      "dialogTitle": "Delete your Kairo account?",
+      "error": {
+        "afterFreezeDetail": "We’ve been notified. Contact <mail>help@stably.ai</mail> if you need help.",
+        "alreadyFrozenDetail": "Email <mail>help@stably.ai</mail> for help.",
+        "previewDetail": "Try again, or email <mail>help@stably.ai</mail>.",
+        "startDetail": "Nothing was changed. Try again, or email <mail>help@stably.ai</mail>.",
+        "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>."
+      },
+      "groupTitle": "Kairo account",
+      "nativeConfirm": {
+        "detail": "This permanently deletes your Kairo cloud account and signs you out on every device. You can’t undo this.",
+        "message": "Delete Kairo account {{email}}?"
+      },
+      "title": "Delete Kairo account",
+      "toast": {
+        "title": "Deleting your Kairo account"
       }
     },
     "diagnostics": {
@@ -3836,8 +4365,19 @@
         "manualUpgradeStatus": "Updates are installed from the release page; this build does not check for them.",
         "manualUpgradeStatusAppImage": "Updates are installed by downloading the AppImage from the release page; this build does not check for them.",
         "manualUpgradeStatusDeb": "Updates are installed from the deb package; this build does not check for them.",
-        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them."
+        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them.",
+        "title": "Kairo Updates"
       }
+    },
+    "integrations": {
+      "gitea": {
+        "tokenNeedsServerUrlMessage": "<tokenEnv>{{tokenEnv}}</tokenEnv> is set. Enter your Gitea server URL below (or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>) so Kairo only sends your token to your Gitea host."
+      }
+    },
+    "linkedAccounts": {
+      "signedOut": "Sign in to Kairo again.",
+      "signedOutOnHost": "Sign {{host}} in to Kairo again.",
+      "unreachable": "Kairo Cloud could not be reached. Check your connection and try again."
     },
     "mcp": {
       "serverCount_one": "{{count}} server",
@@ -3921,6 +4461,9 @@
         "unsupportedProtocol": "Use an http, https, socks, socks4, or socks5 proxy URL."
       }
     },
+    "pairedServerAccess": {
+      "updateServer": "Update Kairo on {{server}}"
+    },
     "repository": {
       "iconPickErrors": {
         "notPng": "Repo icons must be PNG files.",
@@ -3987,6 +4530,11 @@
         "permissionDeniedPublickey": "Permission denied (publickey)"
       }
     },
+    "terminal": {
+      "windows": {
+        "administratorDocumentation": "Read the guide"
+      }
+    },
     "uninstall": {
       "hookTargets": {
         "agents_one": "1 agent",
@@ -3999,16 +4547,9 @@
         "problems_other": "{{count}} items need you before you delete the app."
       }
     },
-    "deleteAccount": {
-      "confirmEmailLabel": "Type <email>{{email}}</email> to confirm",
-      "dialogDescription": "This permanently deletes your Kairo account (<email>{{email}}</email>) and its cloud data. You can’t undo it.",
-      "error": {
-        "afterFreezeDetail": "We’ve been notified. Contact <mail>help@stably.ai</mail> if you need help.",
-        "alreadyFrozenDetail": "Email <mail>help@stably.ai</mail> for help.",
-        "previewDetail": "Try again, or email <mail>help@stably.ai</mail>.",
-        "startDetail": "Nothing was changed. Try again, or email <mail>help@stably.ai</mail>.",
-        "unknownOutcomeDetail": "Check again before retrying. Questions: <mail>help@stably.ai</mail>."
-      }
+    "updateDelay": {
+      "heldReleaseReady": "A newer release is ready. Check for updates to get it.",
+      "upToDateWithHeld": "You’re up to date. A newer release is on hold until {{date}}."
     }
   },
   "sidebar": {
@@ -4081,6 +4622,26 @@
         "targetNotFolder": "\"{{name}}\" already exists at this location and is not a folder."
       }
     },
+    "worktreeCardsIntroNotice": {
+      "body": "Agent status, unread dots and child summaries on every card.",
+      "classic": "Classic",
+      "keep": "Keep new",
+      "keptBody": "Change it here, under Card style.",
+      "keptTitle": "New cards are on",
+      "new": "New",
+      "switchBack": "Switch back anytime in <path>Workspace options › Card style</path>",
+      "title": "Try the new cards",
+      "useClassic": "Use classic"
+    },
+    "worktreeCardsUpdateNotice": {
+      "childrenCaption": "Parents sum up child worktrees",
+      "dismiss": "Dismiss",
+      "exampleChildren": "1 child",
+      "newLabel": "New",
+      "statusCaption": "Title flags agents that need you",
+      "title": "Worktree cards",
+      "unreadCaption": "<label>Blue dot:</label> unread"
+    },
     "wslHosts": {
       "addErrors": {
         "alreadyAdded": "{{distro}} is already a host.",
@@ -4115,6 +4676,8 @@
       "dirty_other": "Commit or discard {{count}} changed files before switching branches."
     },
     "createReviewFailure": {
+      "authRequiredGitea": "Gitea is not authenticated. Next step: set KAIRO_GITEA_TOKEN and your Gitea server URL in Settings > Integrations (or KAIRO_GITEA_API_BASE_URL) in this environment.",
+      "signInHintGitea": "Set KAIRO_GITEA_TOKEN and your Gitea server URL in Settings > Integrations",
       "stacked": {
         "stackConflict": "The pull request already belongs to a different GitHub stack.",
         "stackCreationUnconfirmed": "Pull request creation may have completed. Retry to finish stack registration.",
@@ -4300,6 +4863,7 @@
       "automaticInstallCheckpointFailed": "Kairo could not save the current window before restarting. Try installing the update again.",
       "automaticInstallTerminalBusy": "Some terminals would end on restart. Kairo will try again on a later update check.",
       "channelUnsupportedPlatform": "{{channel}} builds are produced only for macOS and Windows.",
+      "daemonProtocolDowngrade": "This build may run an older terminal service than this copy of Kairo, so installing it here could cut off your open terminals and chats. To use it anyway, close your terminals and chats, quit Kairo, and install it manually from its release page.",
       "invalidReleaseTag": "\"{{tag}}\" is not a valid release tag.",
       "linuxPackageExternallyManaged": "This copy of Kairo is managed by your system package manager, so Kairo cannot install updates itself. Update Kairo through your distribution instead.",
       "linuxPackageHashMismatch": "The downloaded package no longer matches the verified release, so Kairo will not hand it to a package manager. Download the update again, or get it from the official release page.",
@@ -4327,8 +4891,7 @@
       "releaseRepoNotFound": "No releases repository found at {{repo}}.",
       "unknownReleaseChannel": "Unknown release channel \"{{channel}}\".",
       "unsignedDevChannel": "{{channel}} builds are unsigned, and this signed build only installs updates signed by Kairo's publisher. Download the installer from the release page and run it once — updates work normally from there, including back to Stable.",
-      "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes.",
-      "daemonProtocolDowngrade": "This build may run an older terminal service than this copy of Kairo, so installing it here could cut off your open terminals and chats. To use it anyway, close your terminals and chats, quit Kairo, and install it manually from its release page."
+      "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes."
     }
   },
   "workspace": {
@@ -4347,53 +4910,35 @@
   },
   "worktree": {
     "delete": {
+      "childrenPreservedDescription": "Direct children will become top-level workspaces. Their files, terminals, and nested children will be kept.",
+      "detachChildren": "Detach and keep child workspaces",
+      "detachFailed": "Could not detach all child workspaces. The parent was not deleted. {{error}}",
       "loss": {
+        "all": "{{changes}}, {{files}} and ignored files will be lost",
         "changes_one": "{{count}} uncommitted change",
         "changes_other": "{{count}} uncommitted changes",
+        "ignoredOnly": "Ignored files will be lost",
+        "uncommittedPlusShort_one": "{{count}}+ uncommitted",
+        "uncommittedPlusShort_other": "{{count}}+ uncommitted",
         "unsavedFiles_one": "{{count}} unsaved file",
         "unsavedFiles_other": "{{count}} unsaved files",
-        "uncommittedPlusShort_one": "{{count}}+ uncommitted",
-        "uncommittedPlusShort_other": "{{count}}+ uncommitted"
+        "withIgnored": "{{what}} and ignored files will be lost"
       },
-      "withChildrenTitle_one": "Delete {{name}} and {{count}} child workspace?",
-      "withChildrenTitle_other": "Delete {{name}} and {{count}} child workspaces?",
-      "detachFailed": "Could not detach all child workspaces. The parent was not deleted. {{error}}",
       "notCheckedCount_one": "{{count}} not checked",
       "notCheckedCount_other": "{{count}} not checked",
+      "parentWorkspace": "Parent workspace",
+      "withChildrenTitle_one": "Delete {{name}} and {{count}} child workspace?",
+      "withChildrenTitle_other": "Delete {{name}} and {{count}} child workspaces?",
       "workspaceCount_one": "{{count}} workspace",
-      "workspaceCount_other": "{{count}} workspaces"
+      "workspaceCount_other": "{{count}} workspaces",
+      "workspaceDetails": "Selected workspace details",
+      "workspaceKept": "Will be kept"
     }
   },
   "worktreeJumpPalette": {
     "filter": {
       "ariaActiveCount_one": "Filter: {{count}} active.",
       "ariaActiveCount_other": "Filter: {{count}} active."
-    }
-  },
-  "agentPicker": {
-    "searchAllModelsAndAgents": "Search all models and agents",
-    "searchModels": "Search models"
-  },
-  "fileExplorer": {
-    "combinedSearch": {
-      "fileOptionCollapsedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, collapsed",
-      "fileOptionCollapsedWithFolder_other": "{{name}}, {{folder}}, {{count}} matches, collapsed",
-      "fileOptionCollapsed_one": "{{name}}, {{count}} match, collapsed",
-      "fileOptionCollapsed_other": "{{name}}, {{count}} matches, collapsed",
-      "fileOptionExpandedWithFolder_one": "{{name}}, {{folder}}, {{count}} match, expanded",
-      "fileOptionExpandedWithFolder_other": "{{name}}, {{folder}}, {{count}} matches, expanded",
-      "fileOptionExpanded_one": "{{name}}, {{count}} match, expanded",
-      "fileOptionExpanded_other": "{{name}}, {{count}} matches, expanded",
-      "textMatchCount_one": "{{count}} text match",
-      "textMatchCount_other": "{{count}} text matches"
-    }
-  },
-  "sessionHistory": {
-    "status": {
-      "roots_one": "{{count}} session folder could not be checked.",
-      "roots_other": "{{count}} session folders could not be checked.",
-      "unreadable_one": "{{count}} session could not be read and will be retried.",
-      "unreadable_other": "{{count}} sessions could not be read and will be retried."
     }
   }
 }
