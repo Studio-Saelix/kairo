@@ -92,6 +92,8 @@ function recordOf(
     revision: objective.revision,
     status: objective.status,
     graphVersion: objective.graphVersion,
+    ...(objective.deliveryId === undefined ? {} : { deliveryId: objective.deliveryId }),
+    ...(objective.deliveryName === undefined ? {} : { deliveryName: objective.deliveryName }),
     target: objective.target,
     repository: objective.repository?.repositoryRef ?? null,
     baseBranch: objective.repository?.baseBranch ?? null,

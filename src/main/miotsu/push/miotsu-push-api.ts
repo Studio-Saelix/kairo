@@ -206,7 +206,9 @@ export async function listMiotsuResetObjectives(
         status: objective.status,
         graphVersion: objective.document.graphVersion,
         repository: objective.repositories[0] ?? null,
-        target: objective.target ?? null
+        target: objective.target ?? null,
+        ...(objective.deliveryId === undefined ? {} : { deliveryId: objective.deliveryId }),
+        ...(objective.deliveryName === undefined ? {} : { deliveryName: objective.deliveryName })
       }))
     )
     const next = result.page.nextCursor
@@ -235,7 +237,13 @@ export async function readMiotsuResetObjective(
       status: result.objective.status,
       graphVersion: result.objective.document.graphVersion,
       repository: result.objective.repositories[0] ?? null,
-      target: result.objective.target ?? null
+      target: result.objective.target ?? null,
+      ...(result.objective.deliveryId === undefined
+        ? {}
+        : { deliveryId: result.objective.deliveryId }),
+      ...(result.objective.deliveryName === undefined
+        ? {}
+        : { deliveryName: result.objective.deliveryName })
     }
   }
 }

@@ -152,6 +152,7 @@ export const withObjectives = defineFixture({
       <MiotsuObjectiveList
         objectives={[objective]}
         received={received}
+        delivery={{ deliveryId: 'kairo-test-delivery', displayName: 'Studio' }}
         loading={false}
         error={null}
         onRetry={() => undefined}
@@ -180,6 +181,7 @@ export const empty = defineFixture({
       <MiotsuObjectiveList
         objectives={[]}
         received={[]}
+        delivery={null}
         loading={false}
         error={null}
         onRetry={() => undefined}

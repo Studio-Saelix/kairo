@@ -123,6 +123,11 @@ export function TaskPageMiotsuContent({
         <MiotsuObjectiveList
           objectives={miotsuObjectives}
           received={pushStatus?.received ?? []}
+          delivery={
+            pushStatus === null
+              ? null
+              : { deliveryId: pushStatus.deliveryId, displayName: pushStatus.displayName }
+          }
           loading={miotsuObjectivesLoading}
           error={
             miotsuObjectivesError && miotsuObjectivesError.code !== 'reauth_required'

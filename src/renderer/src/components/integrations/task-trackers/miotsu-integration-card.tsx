@@ -59,6 +59,19 @@ export function MiotsuIntegrationCard({
     }
   }, [checkMiotsuConnection, checking, hostTarget])
 
+  // A CLI disconnect or connect changes push health in main; re-read the connection rows then.
+  useEffect(() => {
+    if (!checking) {
+      void checkMiotsuConnection(hostTarget, true)
+    }
+  }, [
+    checkMiotsuConnection,
+    checking,
+    hostTarget,
+    pushStatus?.connection?.account,
+    pushStatus?.state
+  ])
+
   const verify = async (connection: MiotsuConnectionStatus): Promise<void> => {
     const key = connectionKey(connection)
     setVerifyByConnection((current) => ({ ...current, [key]: { state: 'verifying' } }))

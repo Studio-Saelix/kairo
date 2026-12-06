@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest'
 import type { MiotsuStoredConnection } from '../../../shared/miotsu/miotsu-credential-types'
 import type {
+  MiotsuPushReceivedObjective,
   MiotsuPushResetListResult,
   MiotsuPushResetReadResult
 } from '../../../shared/miotsu/miotsu-push-types'
@@ -411,6 +412,29 @@ describe('Miotsu objective stream', () => {
     client.stop()
   })
 
+  it('treats a 401 at open as final and clears nothing else', async () => {
+    let requests = 0
+    const stub = await startStub((_request, response) => {
+      requests += 1
+      response.writeHead(401, { 'content-type': 'application/json' })
+      response.end(JSON.stringify({ error: { code: 'unauthenticated' } }))
+    })
+    const seeded = receivedRecord({ objectiveId: 'obj-kept', status: 'available' })
+    const health: string[] = []
+    const { store, client } = await harness(stub.port, [seeded], health, undefined, {
+      cursor: 'c-before'
+    })
+    void client.start()
+
+    await vi.waitFor(() => {
+      expect(health).toContain('offline')
+    })
+    expect(requests).toBe(1)
+    expect(await store.cursorFor(key())).toBe('c-before')
+    expect(await store.received(key(), 'obj-kept')).not.toBeNull()
+    client.stop()
+  })
+
   it('does not reconnect after a repeated invalid_cursor', async () => {
     const seen: Seen[] = []
     const stub = await startStub((request, response) => {
@@ -583,6 +607,24 @@ function stream(response: http.ServerResponse, frames: string[]): void {
   })
   for (const item of frames) {
     response.write(item)
+  }
+}
+
+function receivedRecord(
+  overrides: Pick<MiotsuPushReceivedObjective, 'objectiveId' | 'status'>
+): MiotsuPushReceivedObjective {
+  return {
+    objectiveId: overrides.objectiveId,
+    revision: 1,
+    status: overrides.status,
+    graphVersion: 'g-1',
+    target: null,
+    repository: 'acme/miotsu',
+    baseBranch: 'main',
+    issueRefs: [42],
+    source: 'stream',
+    receivedAt: NOW,
+    cancelledAt: null
   }
 }
 

@@ -4,6 +4,7 @@ import type {
   MiotsuObjectiveStatus
 } from '../../../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuPushReceivedObjective } from '../../../../../shared/miotsu/miotsu-push-types'
+import { mergeMiotsuObjectiveRows, type MiotsuObjectiveDelivery } from './miotsu-objective-rows'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
@@ -26,20 +27,21 @@ const STATUS_TONE: Record<MiotsuObjectiveStatus, string> = {
 export function MiotsuObjectiveList({
   objectives,
   received,
+  delivery,
   loading,
   error,
   onRetry
 }: {
   objectives: readonly MiotsuObjectiveRecord[]
   received: readonly MiotsuPushReceivedObjective[]
+  delivery: MiotsuObjectiveDelivery | null
   loading: boolean
   error: string | null
   onRetry: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const listed = new Set(objectives.map((objective) => objective.objectiveId))
-  const delivered = received.filter((objective) => !listed.has(objective.objectiveId)).slice(0, 5)
+  const { listed, delivered } = mergeMiotsuObjectiveRows(objectives, received, delivery)
 
   return (
     <section
@@ -74,18 +76,19 @@ export function MiotsuObjectiveList({
         </p>
       ) : null}
       <div className="pb-1">
-        {objectives.map((objective) => (
+        {listed.map(({ objective, pushed, addressee }) => (
           <ObjectiveRow
             key={objective.objectiveId}
             outcome={objective.desiredOutcome}
             status={objective.status}
             identifier={objectiveIdentifier(objective)}
             repository={objective.repositories[0]?.repositoryRef ?? null}
+            addressee={addressee}
             meta={`${t('taskPage.miotsu.objectives.revision', 'revision {{revision}}', { revision: objective.revision })} · ${formatUiRelativeTimeFromDate(objective.updatedAt, undefined, intlLocale)}`}
-            source={null}
+            source={pushed?.source ?? null}
           />
         ))}
-        {delivered.map((objective) => (
+        {delivered.map(({ objective, addressee }) => (
           <ObjectiveRow
             key={`delivered-${objective.objectiveId}`}
             outcome={objective.objectiveId}
@@ -94,6 +97,7 @@ export function MiotsuObjectiveList({
               objective.issueRefs.length > 0 ? `#${objective.issueRefs.join(', #')}` : null
             }
             repository={objective.repository}
+            addressee={addressee}
             meta={`${t('taskPage.miotsu.objectives.delivered', 'Delivered')} · ${formatUiRelativeTimeFromDate(objective.receivedAt, undefined, intlLocale)}`}
             source={objective.source}
           />
@@ -108,6 +112,7 @@ function ObjectiveRow({
   status,
   identifier,
   repository,
+  addressee,
   meta,
   source
 }: {
@@ -115,6 +120,7 @@ function ObjectiveRow({
   status: MiotsuObjectiveStatus
   identifier: string | null
   repository: string | null
+  addressee: string | null
   meta: string
   source: 'stream' | 'reset' | null
 }): React.JSX.Element {
@@ -140,6 +146,13 @@ function ObjectiveRow({
         </span>
         <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-2xs text-muted-foreground">
           {repository !== null ? <span className="truncate">{repository}</span> : null}
+          {addressee !== null ? (
+            <span className="inline-flex items-center gap-0.5">
+              {t('taskPage.miotsu.objectives.addressedTo', 'Addressed to {{name}}', {
+                name: addressee
+              })}
+            </span>
+          ) : null}
           <span>{meta}</span>
         </span>
       </span>

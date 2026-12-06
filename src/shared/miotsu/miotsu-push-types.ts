@@ -103,6 +103,10 @@ export type MiotsuPushReceivedObjective = Readonly<{
   revision: number
   status: MiotsuObjectiveStatus
   graphVersion: string
+  /** The delivery the frame was addressed to, when the frame or record carried it. */
+  deliveryId?: string
+  /** The delivery display name the server reported, when it reports one. */
+  deliveryName?: string
   target: string | null
   repository: string | null
   baseBranch: string | null
@@ -152,6 +156,8 @@ export type MiotsuPushResetListPage = Readonly<{
     graphVersion: string
     repository: MiotsuObjectiveRepository | null
     target: string | null
+    deliveryId?: string
+    deliveryName?: string
   }>[]
   nextCursor: string | null
 }>

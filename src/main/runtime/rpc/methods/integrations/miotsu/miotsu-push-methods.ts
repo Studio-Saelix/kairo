@@ -5,6 +5,7 @@ export const MIOTSU_PUSH_METHODS = [
   defineMethod({
     name: 'miotsu.push.status',
     permission: 'workspace',
+    share: 'not-shared',
     params: null,
     handler: async () => {
       const { getMiotsuPushService } =

@@ -1,25 +1,24 @@
 # Miotsu push client visual check
 
-These screenshots come from a running Electron app with a synthetic E2E profile, not fixtures. The
-app connected to a local Saelix Connect stub that implements the execution profile and the push
-delivery routes for this test only. No owner profile, real token, hostname, IP address or local path
-is used.
+These screenshots come from a running Kairo app built by this branch, with a disposable E2E profile
+and an in-memory Miotsu credential store. The app connected to a local Miotsu main compose stack
+(`0f4c15c3`) with a synthetic account, team, project, issue and scoped integration token. No owner
+profile, real token, hostname, user name, IP address or local path is used in the screenshots.
 
-- `app-task-page-before.png`: the Miotsu task page at origin/main, with the issue list only.
-- `app-task-page-after.png`: the same page on this branch, with the read-only objectives block and a
-  pushed objective recorded from the stream.
-- `app-integration-card-before.png`: the connected Miotsu card at origin/main.
-- `app-integration-card-after.png`: the same card on this branch with the delivery health line.
+- `app-task-page-empty.png`: the Miotsu task page before an objective exists.
+- `app-task-page-pushed.png`: an objective addressed to this delivery, showing `By push` and
+  `Addressed to QA Push Bench`.
+- `app-task-page-cancelled.png`: the same row after a cancel frame, updated to `Cancelled` without a
+  reload.
+- `app-integration-card-connected.png`: the connected Miotsu card with delivery health.
+- `app-integration-card-disconnected.png`: the same card after a disconnect outside the card, with
+  `Not connected` and no connected token row, without a reload.
 
-The stub serves a loopback address, so the card shows that loopback origin. The token is synthetic
-and the profile is disposable.
+The distribution was also built with `electron-builder --linux dir --x64` on this branch and passed
+its packaged runtime checks. The UI screenshots were taken from the built `out` tree because the
+packaged Electron app needs an isolated OS keychain; the E2E memory store is available only to an
+unpackaged build.
 
-The spec used for the after images is `tests/e2e/miotsu/miotsu-push-app.spec.ts`. The before images
-were taken with the same stub and a before-only copy of that spec in a worktree at origin/main.
-Run with an isolated display and a forced headful launch:
-
-```sh
-SKIP_BUILD=1 xvfb-run -a npx playwright test \
-  tests/e2e/miotsu/miotsu-push-app.spec.ts --config tests/playwright.config.ts \
-  --project=electron-headful --workers=1
-```
+The screenshots are produced by a one-off Playwright script against the local Miotsu stack. The
+script is not committed because it needs freshly minted synthetic credentials and a running compose
+project. The stack and the app profile are removed after the run.

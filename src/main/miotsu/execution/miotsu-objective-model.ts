@@ -20,6 +20,7 @@ import { readObjectiveDocument } from './miotsu-objective-document-reader'
 import { parseMiotsuObjectiveClaim } from './miotsu-objective-claim-model'
 import {
   boundedText,
+  optionalBoundedText,
   identifier,
   isRecord,
   positiveInteger,
@@ -78,7 +79,8 @@ export function parseMiotsuObjective(value: unknown): MiotsuObjectiveRecord | nu
   }
   const target = optionalTarget(value.target)
   const deliveryId = optionalDeliveryId(value.deliveryId)
-  if (target === undefined || deliveryId === undefined) {
+  const deliveryName = optionalBoundedText(value.deliveryName, 100)
+  if (target === undefined || deliveryId === undefined || deliveryName === undefined) {
     return null
   }
   const requiredWork = readRequiredWork(value.requiredWork)
@@ -112,6 +114,7 @@ export function parseMiotsuObjective(value: unknown): MiotsuObjectiveRecord | nu
     executionTarget: { requested: executionTarget },
     ...(target === null ? {} : { target }),
     ...(deliveryId === null ? {} : { deliveryId }),
+    ...(deliveryName === null ? {} : { deliveryName }),
     document,
     requiredWork,
     acceptanceCriteria,
