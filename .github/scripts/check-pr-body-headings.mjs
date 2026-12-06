@@ -13,9 +13,37 @@ export const REQUIRED_HEADINGS = [
   'Checklist'
 ]
 
+export const VISUAL_PROOF_ERROR =
+  'Visual Proof must attach a screenshot or video, or say "No visual proof" with a one-line reason. A description of an image is not proof.'
+
+const VISUAL_PROOF_PATTERNS = [
+  /!\[[^\]]*\]\([^)]*\)/,
+  /<img\b/i,
+  /user-attachments|user-images\.githubusercontent\.com/i,
+  /https?:\/\/\S+\.(?:png|jpe?g|gif|webp|mp4|webm|mov)\b/i,
+  /(?:youtube\.com|youtu\.be|loom\.com|vimeo\.com)/i,
+  /^[ \t]*No visual proof\b/im
+]
+
+function visualProofSection(lines) {
+  const start = lines.findIndex((line) => line.trimEnd() === '## Visual Proof')
+  if (start === -1) {
+    return ''
+  }
+  const end = lines.findIndex((line, index) => index > start && line.startsWith('## '))
+  return lines.slice(start + 1, end === -1 ? undefined : end).join('\n')
+}
+
+function hasVisualProof(body) {
+  const lines = body.replace(/\r\n?/g, '\n').split('\n')
+  const section = visualProofSection(lines).replace(/<!--[\s\S]*?-->/g, '')
+  return VISUAL_PROOF_PATTERNS.some((pattern) => pattern.test(section))
+}
+
 export function checkPullRequestBody(body) {
+  const normalizedBody = (body ?? '').replace(/\r\n?/g, '\n')
   const positions = new Map()
-  for (const [index, line] of (body ?? '').replace(/\r\n?/g, '\n').split('\n').entries()) {
+  for (const [index, line] of normalizedBody.split('\n').entries()) {
     const heading = /^## (.+?)[ \t]*$/.exec(line)
     if (heading && REQUIRED_HEADINGS.includes(heading[1]) && !positions.has(heading[1])) {
       positions.set(heading[1], index)
@@ -36,7 +64,13 @@ export function checkPullRequestBody(body) {
       lastPosition = position
     }
   }
-  return { ok: missing.length === 0 && outOfOrder.length === 0, missing, outOfOrder }
+  const visualProof = hasVisualProof(normalizedBody)
+  return {
+    ok: missing.length === 0 && outOfOrder.length === 0 && visualProof,
+    missing,
+    outOfOrder,
+    visualProof
+  }
 }
 
 function main() {
@@ -53,9 +87,14 @@ function main() {
   if (result.outOfOrder.length > 0) {
     problems.push(`out of order: ${result.outOfOrder.join(', ')}`)
   }
-  console.log(
-    `::error::PR body headings are ${problems.join('; ')}. Copy .github/pull_request_template.md and keep its nine headings in order.`
-  )
+  if (problems.length > 0) {
+    console.log(
+      `::error::PR body headings are ${problems.join('; ')}. Copy .github/pull_request_template.md and keep its nine headings in order.`
+    )
+  }
+  if (!result.visualProof) {
+    console.log(VISUAL_PROOF_ERROR)
+  }
   process.exitCode = 1
 }
 
