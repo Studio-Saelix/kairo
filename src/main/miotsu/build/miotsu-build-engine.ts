@@ -1,46 +1,21 @@
-/* eslint-disable max-lines -- Why: admission, idempotency and cancel share one durable per-objective record; splitting the queue from the states would duplicate every guard. */
 import type {
   MiotsuPushCancelFrame,
   MiotsuPushObjectiveFrame
 } from '../../../shared/miotsu/miotsu-push-types'
-import {
-  isBotMiotsuTarget,
-  isTerminalMiotsuObjectiveStatus
-} from '../../../shared/miotsu/miotsu-build-types'
-import { admitMiotsuObjective } from '../../../shared/miotsu/miotsu-objective-scope'
-import { localMiotsuWorkBranch } from '../../../shared/miotsu/miotsu-objective-branch-scope'
-import {
-  getLinkedWorkItemWorkspaceName,
-  slugifyForWorkspaceName
-} from '../../../shared/workspace/naming/workspace-name'
-import { computeValidatedBranchName } from '../../ipc/worktrees/creation/worktree-branch-name'
-import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
-import type { MiotsuBuildStore, MiotsuBuildRecord, MiotsuBuildStage } from './miotsu-build-store'
-import { miotsuBuildConnectionKey } from './miotsu-build-store'
-import type {
-  MiotsuBuildEnginePorts,
-  MiotsuBuildLocalRepo,
-  MiotsuBuildSelection,
-  MiotsuBuildWorkspace
-} from './miotsu-build-ports'
 import type { MiotsuBuildStatus } from '../../../shared/miotsu/miotsu-build-types'
+import type { MiotsuBuildEnginePorts } from './miotsu-build-ports'
+import type { MiotsuBuildRecord, MiotsuBuildStore } from './miotsu-build-store'
+import { miotsuBuildConnectionKey } from './miotsu-build-store'
+import { startObjectiveJob } from './miotsu-build-objective-job'
+import type {
+  MiotsuBuildConnection,
+  MiotsuBuildEngineContext,
+  ObjectiveJob,
+  PreviousBuildRecord
+} from './miotsu-build-objective-types'
+import { selectionOf } from './miotsu-build-objective-values'
 
-export type MiotsuBuildConnection = Readonly<{
-  installationId: string
-  apiOrigin: string
-  account: string
-}>
-
-type ObjectiveJob = Readonly<{
-  kind: 'objective'
-  connection: MiotsuBuildConnection
-  deliveryId: string
-  objectiveId: string
-  revision: number
-  repository: string | null
-  target: string | null
-  resume: boolean
-}>
+export type { MiotsuBuildConnection } from './miotsu-build-objective-types'
 
 type CancelJob = Readonly<{
   kind: 'cancel'
@@ -178,9 +153,9 @@ export class MiotsuBuildEngine {
         await this.cancel(job.connection, job.objectiveId, job.revision)
         return
       }
-      await this.startObjective(job)
+      await startObjectiveJob(this.context(), job)
     } catch (error) {
-      const message = redactMiotsuSecretText(error instanceof Error ? error.message : String(error))
+      const message = error instanceof Error ? error.message : String(error)
       await this.block(
         job.connection,
         job.objectiveId,
@@ -191,481 +166,16 @@ export class MiotsuBuildEngine {
     }
   }
 
-  private async startObjective(job: ObjectiveJob): Promise<void> {
-    const settings = this.ports.settings()
-    if (!settings.receiveBuilds) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        'Receive builds from Miotsu is off on this computer. Turn it on in Settings > Integrations > Miotsu to start the next objective.',
-        null
-      )
-      return
+  private context(): MiotsuBuildEngineContext {
+    return {
+      store: this.store,
+      ports: this.ports,
+      put: (connection, record) => this.put(connection, record),
+      block: (connection, objectiveId, revision, reason, previous) =>
+        this.block(connection, objectiveId, revision, reason, previous),
+      finish: (connection, objectiveId, revision, previous) =>
+        this.finish(connection, objectiveId, revision, previous)
     }
-    const stored = await this.store.get(miotsuBuildConnectionKey(job.connection), job.objectiveId)
-    if (stored !== null && stored.revision > job.revision) {
-      return
-    }
-    // A new revision never inherits the previous revision's branch or workspace.
-    const previous = stored !== null && stored.revision === job.revision ? stored : null
-    if (previous !== null) {
-      if (
-        previous.stage === 'started' ||
-        previous.stage === 'cancelled' ||
-        previous.stage === 'done'
-      ) {
-        return
-      }
-      if (previous.stage === 'blocked' && !job.resume) {
-        return
-      }
-    }
-    if (isBotMiotsuTarget(job.target)) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        'This objective is addressed to a bot. Bot targets are not available in this Kairo version, so nothing was claimed. Choose a worktree target in Miotsu.',
-        previous
-      )
-      return
-    }
-
-    const selection = selectionOf(job.connection)
-    const read = await this.ports.readObjective(selection, job.objectiveId)
-    if (!read.ok) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        `Kairo could not read this objective from Miotsu: ${read.message} Nothing was claimed.`,
-        previous
-      )
-      return
-    }
-    const objective = read.objective
-    if (objective.revision !== job.revision) {
-      return
-    }
-    if (isTerminalMiotsuObjectiveStatus(objective.status)) {
-      await this.finish(job.connection, job.objectiveId, job.revision, previous)
-      return
-    }
-    if (objective.deliveryId !== undefined && objective.deliveryId !== job.deliveryId) {
-      return
-    }
-    const target = objective.target ?? job.target
-    if (isBotMiotsuTarget(target)) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        'This objective is addressed to a bot. Bot targets are not available in this Kairo version, so nothing was claimed. Choose a worktree target in Miotsu.',
-        previous
-      )
-      return
-    }
-    if (target !== null && target !== undefined && target !== 'worktree') {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        `Kairo cannot run the target "${target}" on this computer, so nothing was claimed. Choose a worktree target in Miotsu.`,
-        previous
-      )
-      return
-    }
-    if (objective.executionTarget.requested === 'ci') {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        'This objective requests the CI execution target. This Kairo version runs interactive work only, so nothing was claimed.',
-        previous
-      )
-      return
-    }
-
-    const localRun = await this.ports.findRun(selection, job.objectiveId, objective.revision)
-    if (objective.status === 'executing' || localRun?.started === true) {
-      if (localRun === null) {
-        return
-      }
-      await this.put(job.connection, {
-        objectiveId: job.objectiveId,
-        revision: objective.revision,
-        stage: 'started',
-        reason: null,
-        branch: localRun.branch,
-        repoId: previous?.repoId ?? null,
-        workspaceId: previous?.workspaceId ?? null,
-        runId: localRun.runId,
-        claimId: previous?.claimId ?? null
-      })
-      return
-    }
-    if (objective.status === 'claimed' || objective.status === 'stale') {
-      if (localRun === null) {
-        return
-      }
-      if (localRun.started) {
-        return
-      }
-      await this.put(job.connection, {
-        objectiveId: job.objectiveId,
-        revision: objective.revision,
-        stage: 'claimed',
-        reason: null,
-        branch: localRun.branch,
-        repoId: previous?.repoId ?? null,
-        workspaceId: previous?.workspaceId ?? null,
-        runId: localRun.runId,
-        claimId: previous?.claimId ?? null
-      })
-      const resumed = await this.startRun(job, localRun.runId)
-      if (resumed.ok) {
-        await this.markStarted(job, localRun.runId, localRun.branch, {
-          repoId: previous?.repoId ?? null,
-          workspaceId: previous?.workspaceId ?? null,
-          claimId: previous?.claimId ?? null
-        })
-        await this.advance(
-          job,
-          localRun.runId,
-          previous ?? {
-            repoId: null,
-            workspaceId: null,
-            claimId: null,
-            branch: localRun.branch
-          }
-        )
-      } else {
-        await this.releaseAndBlock(job, localRun.runId, resumed.message, previous)
-      }
-      return
-    }
-    if (localRun !== null && localRun.started) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        'Kairo already holds a started Run for this revision, so it did not start a second one.',
-        previous
-      )
-      return
-    }
-
-    const repositoryRef = job.repository ?? objective.repositories[0]?.repositoryRef ?? null
-    if (repositoryRef === null) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        'The objective does not name a repository, so nothing was claimed.',
-        previous
-      )
-      return
-    }
-    if (objective.repositories.length !== 1) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        'This objective covers more than one repository. This Kairo version runs one repository per objective, so nothing was claimed.',
-        previous
-      )
-      return
-    }
-    const repository = objective.repositories.find(
-      (entry) => normalizeRepository(entry.repositoryRef) === normalizeRepository(repositoryRef)
-    )
-    if (repository === undefined) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        `The objective names ${repositoryRef}, which is not in its repository mapping, so nothing was claimed.`,
-        previous
-      )
-      return
-    }
-    const mapped = await this.ports.resolveRepository({
-      repositoryRef: repository.repositoryRef,
-      allowedRepoIds: settings.allowedRepoIds,
-      mappings: settings.mappings
-    })
-    if (!mapped.ok || mapped.repo === undefined) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        mapped.ok
-          ? `The project for ${repository.repositoryRef} is no longer in Kairo, so nothing was claimed.`
-          : mapped.reason,
-        previous
-      )
-      return
-    }
-    const names = workspaceNames(objective, repository.issueIds[0])
-    const branch = localMiotsuWorkBranch(
-      computeValidatedBranchName(
-        names.seed,
-        {
-          branchPrefix: settings.branchPrefix.branchPrefix,
-          branchPrefixCustom: settings.branchPrefix.branchPrefixCustom
-        },
-        mapped.repo.gitUsername
-      )
-    )
-    const admission = admitMiotsuObjective(objective, 'interactive', {
-      branch,
-      repository: repository.repositoryRef
-    })
-    if (!admission.ok) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        `Kairo refused this objective: ${admission.message} Nothing was claimed.`,
-        previous
-      )
-      return
-    }
-    const agents = await this.ports.checkAgents({
-      settings,
-      hasCodeWork: objective.requiredWork.some((entry) => entry.issueKind === 'code')
-    })
-    if (!agents.ok) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        `${agents.message} Nothing was claimed.`,
-        previous
-      )
-      return
-    }
-
-    await this.put(job.connection, {
-      objectiveId: job.objectiveId,
-      revision: job.revision,
-      stage: 'waiting',
-      reason: null,
-      branch,
-      repoId: mapped.repo.repoId,
-      workspaceId: previous?.workspaceId ?? null,
-      runId: null,
-      claimId: null
-    })
-    const workspace = await this.ensureWorkspace(mapped.repo, names, repository.baseBranch, branch)
-    if (!workspace.ok) {
-      await this.block(job.connection, job.objectiveId, job.revision, workspace.message, previous)
-      return
-    }
-    await this.put(job.connection, {
-      objectiveId: job.objectiveId,
-      revision: job.revision,
-      stage: 'workspace',
-      reason: null,
-      branch: localMiotsuWorkBranch(workspace.workspace.branch),
-      repoId: mapped.repo.repoId,
-      workspaceId: workspace.workspace.workspaceId,
-      runId: null,
-      claimId: null
-    })
-    const verified = await this.ports.verifyWorkspace({
-      workspacePath: workspace.workspace.path,
-      repositoryRef: repository.repositoryRef,
-      branch: localMiotsuWorkBranch(workspace.workspace.branch),
-      baseBranch: repository.baseBranch,
-      allowedPaths: repository.allowedPaths ?? []
-    })
-    if (!verified.ok) {
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        `${verified.message} Nothing was claimed.`,
-        {
-          repoId: mapped.repo.repoId,
-          workspaceId: workspace.workspace.workspaceId,
-          branch: localMiotsuWorkBranch(workspace.workspace.branch),
-          runId: null,
-          claimId: null
-        }
-      )
-      return
-    }
-    const claimed = await this.ports.claim({
-      selection,
-      objectiveId: job.objectiveId,
-      branch: localMiotsuWorkBranch(workspace.workspace.branch),
-      repositoryRef: repository.repositoryRef
-    })
-    if (!claimed.ok) {
-      await this.block(job.connection, job.objectiveId, job.revision, claimed.message, previous)
-      return
-    }
-    await this.put(job.connection, {
-      objectiveId: job.objectiveId,
-      revision: job.revision,
-      stage: 'claimed',
-      reason: null,
-      branch: localMiotsuWorkBranch(claimed.branch),
-      repoId: mapped.repo.repoId,
-      workspaceId: workspace.workspace.workspaceId,
-      runId: claimed.runId,
-      claimId: claimed.claimId
-    })
-    const started = await this.startRun(job, claimed.runId)
-    if (!started.ok) {
-      await this.releaseAndBlock(job, claimed.runId, started.message, previous)
-      return
-    }
-    await this.markStarted(job, claimed.runId, localMiotsuWorkBranch(claimed.branch), {
-      repoId: mapped.repo.repoId,
-      workspaceId: workspace.workspace.workspaceId,
-      claimId: claimed.claimId
-    })
-    await this.advance(job, claimed.runId, {
-      repoId: mapped.repo.repoId,
-      workspaceId: workspace.workspace.workspaceId,
-      claimId: claimed.claimId,
-      branch: claimed.branch
-    })
-  }
-
-  private async ensureWorkspace(
-    repo: MiotsuBuildLocalRepo,
-    names: { seed: string; displayName: string },
-    baseBranch: string,
-    branch: string
-  ): Promise<{ ok: true; workspace: MiotsuBuildWorkspace } | { ok: false; message: string }> {
-    const existing = await this.ports.findWorkspaceByBranch(branch)
-    if (existing !== null) {
-      if (existing.repoId !== null && existing.repoId !== repo.repoId) {
-        return {
-          ok: false,
-          message: `The branch ${branch} already belongs to another project. Kairo did not move or reuse it.`
-        }
-      }
-      return { ok: true, workspace: existing }
-    }
-    try {
-      return {
-        ok: true,
-        workspace: await this.ports.createWorkspace({
-          repo,
-          name: names.seed,
-          displayName: names.displayName,
-          baseBranch,
-          branch
-        })
-      }
-    } catch (error) {
-      return {
-        ok: false,
-        message: redactMiotsuSecretText(
-          `Kairo could not create the workspace for ${branch}: ${
-            error instanceof Error ? error.message : String(error)
-          } Nothing was claimed.`
-        )
-      }
-    }
-  }
-
-  private startRun(
-    job: ObjectiveJob,
-    runId: string
-  ): Promise<{ ok: true } | { ok: false; message: string }> {
-    return this.ports.start({
-      selection: selectionOf(job.connection),
-      objectiveId: job.objectiveId,
-      runId
-    })
-  }
-
-  private async advance(
-    job: ObjectiveJob,
-    runId: string,
-    previous: Readonly<{
-      repoId: string | null
-      workspaceId: string | null
-      claimId: string | null
-      branch?: string | null
-      runId?: string | null
-    }>
-  ): Promise<void> {
-    const advanced = await this.ports.advance({
-      selection: selectionOf(job.connection),
-      objectiveId: job.objectiveId,
-      runId
-    })
-    if (!advanced.ok) {
-      await this.put(job.connection, {
-        objectiveId: job.objectiveId,
-        revision: job.revision,
-        stage: 'blocked',
-        reason: advanced.message,
-        branch:
-          previous.branch === null || previous.branch === undefined
-            ? null
-            : localMiotsuWorkBranch(previous.branch),
-        repoId: previous.repoId,
-        workspaceId: previous.workspaceId,
-        runId,
-        claimId: previous.claimId
-      })
-    }
-  }
-
-  private async releaseAndBlock(
-    job: ObjectiveJob,
-    runId: string,
-    message: string,
-    previous: MiotsuBuildRecord | null
-  ): Promise<void> {
-    const released = await this.ports
-      .release({
-        selection: selectionOf(job.connection),
-        objectiveId: job.objectiveId,
-        runId,
-        reason: message
-      })
-      .catch(() => ({ ok: false }))
-    await this.block(
-      job.connection,
-      job.objectiveId,
-      job.revision,
-      released.ok
-        ? `${message} The claim was released, so Miotsu can offer the objective again.`
-        : `${message} Kairo could not release the claim; the objective may need a new revision in Miotsu.`,
-      previous
-    )
-  }
-
-  private async markStarted(
-    job: ObjectiveJob,
-    runId: string,
-    branch: string,
-    previous: Readonly<{
-      repoId: string | null
-      workspaceId: string | null
-      claimId: string | null
-    }>
-  ): Promise<void> {
-    await this.put(job.connection, {
-      objectiveId: job.objectiveId,
-      revision: job.revision,
-      stage: 'started',
-      reason: null,
-      branch,
-      repoId: previous.repoId,
-      workspaceId: previous.workspaceId,
-      runId,
-      claimId: previous.claimId
-    })
   }
 
   private async cancel(
@@ -716,13 +226,7 @@ export class MiotsuBuildEngine {
     objectiveId: string,
     revision: number,
     reason: string,
-    previous: Readonly<{
-      branch?: string | null
-      repoId?: string | null
-      workspaceId?: string | null
-      runId?: string | null
-      claimId?: string | null
-    }> | null
+    previous: PreviousBuildRecord
   ): Promise<void> {
     await this.put(connection, {
       objectiveId,
@@ -741,7 +245,7 @@ export class MiotsuBuildEngine {
     connection: MiotsuBuildConnection,
     objectiveId: string,
     revision: number,
-    previous: MiotsuBuildRecord | null
+    previous: PreviousBuildRecord
   ): Promise<void> {
     await this.put(connection, {
       objectiveId,
@@ -768,49 +272,3 @@ export class MiotsuBuildEngine {
     this.ports.onChanged()
   }
 }
-
-function selectionOf(connection: MiotsuBuildConnection): MiotsuBuildSelection {
-  return {
-    installationId: connection.installationId,
-    apiOrigin: connection.apiOrigin,
-    account: connection.account
-  }
-}
-
-function normalizeRepository(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/^\/+|\/+$/g, '')
-    .replace(/\.git$/i, '')
-}
-
-function workspaceNames(
-  objective: Parameters<typeof admitMiotsuObjective>[0],
-  issueId: number | undefined
-): { seed: string; displayName: string } {
-  const node =
-    issueId === undefined
-      ? undefined
-      : objective.document.nodes.find((entry) => entry.issueId === issueId)
-  const target =
-    issueId === undefined
-      ? undefined
-      : objective.document.targets.find((entry) => entry.issueId === issueId)
-  const identifier = node?.identifier ?? target?.identifier ?? `issue-${issueId ?? 0}`
-  const seed = slugifyForWorkspaceName(identifier) || `issue-${issueId ?? 0}`
-  const named = getLinkedWorkItemWorkspaceName({
-    type: 'issue',
-    number: 0,
-    title: node?.title ?? objective.desiredOutcome,
-    provider: 'miotsu',
-    miotsuIdentifier: identifier
-  })
-  return {
-    seed,
-    displayName: named?.displayName ?? identifier
-  }
-}
-
-/** The stage names are internal; the store turns them into Waiting/Starting/Running/Blocked. */
-export type { MiotsuBuildStage }

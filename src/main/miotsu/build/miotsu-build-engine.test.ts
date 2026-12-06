@@ -129,7 +129,7 @@ async function harness(
     local: true
   }
   const ports: MiotsuBuildEnginePorts = {
-    now: () => new Date().toISOString(),
+    now: () => '2026-12-06T09:00:00.000Z',
     settings: () => settings,
     resolveRepository: async (input) => {
       const remote = (await exec('git', ['remote', 'get-url', 'origin'], { cwd: repoPath })).stdout
