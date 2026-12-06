@@ -21,13 +21,70 @@ const VISUAL_PROOF_PATTERNS = [
   /<img\b[^>]*\bsrc\s*=\s*["']?(?:https?:\/\/|\/|data:image\/)/i,
   /https?:\/\/(?:www\.)?github\.com\/user-attachments\/[^\s)>\]]+/i,
   /https?:\/\/user-images\.githubusercontent\.com\/[^\s)>\]]+/i,
-  /https?:\/\/[^\s)>\]]+\.(?:png|jpe?g|gif|webp|mp4|webm|mov)(?:[?#][^\s)>\]]*)?/i,
-  /https?:\/\/(?:www\.)?youtube\.com\/(?:watch\?[^\s)>\]]+|shorts\/[^\s)>\]]+)/i,
-  /https?:\/\/(?:www\.)?youtu\.be\/[^\s)>\]]+/i,
-  /https?:\/\/(?:www\.)?loom\.com\/(?:share|embed)\/[^\s)>\]]+/i,
-  /https?:\/\/(?:www\.)?vimeo\.com\/\d+/i,
   /^[ \t]*No visual proof\b/im
 ]
+
+const MEDIA_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.mp4', '.webm', '.mov']
+
+function* parsedUrls(text) {
+  for (const token of text.split(/\s+/)) {
+    const lower = token.toLowerCase()
+    const httpsAt = lower.indexOf('https://')
+    const httpAt = lower.indexOf('http://')
+    const at = httpsAt === -1 ? httpAt : httpAt === -1 ? httpsAt : Math.min(httpsAt, httpAt)
+    if (at === -1) {
+      continue
+    }
+    const candidate = token.slice(at).replace(/[)>"'\],.;!?}]+$/, '')
+    try {
+      yield new URL(candidate)
+    } catch {
+      // Not a complete URL.
+    }
+  }
+}
+
+function hasMediaUrl(text) {
+  for (const url of parsedUrls(text)) {
+    const path = url.pathname.toLowerCase()
+    if (MEDIA_EXTENSIONS.some((extension) => path.endsWith(extension))) {
+      return true
+    }
+  }
+  return false
+}
+
+function hasVideoLink(text) {
+  for (const url of parsedUrls(text)) {
+    const host = url.hostname.toLowerCase()
+    const path = url.pathname
+    if (host === 'youtube.com' || host === 'www.youtube.com') {
+      if (path === '/watch' && (url.searchParams.get('v') ?? '') !== '') {
+        return true
+      }
+      if (path.startsWith('/shorts/') && path.length > '/shorts/'.length) {
+        return true
+      }
+    }
+    if (host === 'youtu.be' && path.length > 1) {
+      return true
+    }
+    if (host === 'loom.com' || host === 'www.loom.com') {
+      if (
+        (path.startsWith('/share/') || path.startsWith('/embed/')) &&
+        path.length > '/share/'.length
+      ) {
+        return true
+      }
+    }
+    if (host === 'vimeo.com' || host === 'www.vimeo.com') {
+      if (/^\/\d+\/?$/.test(path)) {
+        return true
+      }
+    }
+  }
+  return false
+}
 
 function stripHtmlComments(text) {
   const open = '<!--'
@@ -60,7 +117,11 @@ function visualProofSection(lines) {
 function hasVisualProof(body) {
   const lines = body.replace(/\r\n?/g, '\n').split('\n')
   const section = stripHtmlComments(visualProofSection(lines))
-  return VISUAL_PROOF_PATTERNS.some((pattern) => pattern.test(section))
+  return (
+    VISUAL_PROOF_PATTERNS.some((pattern) => pattern.test(section)) ||
+    hasMediaUrl(section) ||
+    hasVideoLink(section)
+  )
 }
 
 export function checkPullRequestBody(body) {

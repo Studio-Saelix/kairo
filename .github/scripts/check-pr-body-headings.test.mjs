@@ -101,6 +101,24 @@ describe('Visual Proof proof shapes', () => {
     assert.equal(result.status, 0, result.stdout)
   })
 
+  it('accepts a signed media URL', () => {
+    const result = run('https://cdn.example.com/shot.png?X-Amz-Signature=abc')
+
+    assert.equal(result.status, 0, result.stdout)
+  })
+
+  it('rejects a media extension before another extension', () => {
+    assertFailure(run('https://example.com/report.png.txt'))
+  })
+
+  it('rejects a media extension in a query string', () => {
+    assertFailure(run('https://example.com/?file=report.png'))
+  })
+
+  it('rejects a video host nested in another URL', () => {
+    assertFailure(run('https://example.com/?next=https://loom.com/share/example'))
+  })
+
   it('accepts the fallback line', () => {
     const result = run('No visual proof: backend-only change')
 
