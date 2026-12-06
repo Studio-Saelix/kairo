@@ -1,4 +1,4 @@
-/* eslint-disable curly, unicorn/throw-new-error, unicorn/prefer-ternary, unicorn/no-array-reverse, typescript/array-type, typescript/consistent-type-assertions, max-lines -- SAFETY: QG probes are kept verbatim; casts only widen readonly test doubles to the adapter signatures. */
+/* eslint-disable curly, unicorn/throw-new-error, unicorn/prefer-ternary, unicorn/no-array-reverse, typescript/array-type, typescript/consistent-type-assertions -- SAFETY: QG probes are kept verbatim; casts only widen readonly test doubles to the adapter signatures. */
 import { describe, expect, it, vi, afterEach } from 'vitest'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
