@@ -1311,6 +1311,37 @@ jobs:
       - name: Prove release automation against this checkout
         run: node config/release-please/self-test.mjs
 
+  required_headings:
+    name: Required headings
+    # Generated release and dependency PRs have no template body; everything else must use it.
+    if: >-
+      github.event.pull_request.draft != true &&
+      github.actor != 'release-please[bot]' &&
+      github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'release-please[bot]' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      !startsWith(github.event.pull_request.head.ref, 'release-please--') &&
+      !startsWith(github.event.pull_request.head.ref, 'dependabot/')
+    runs-on: ubuntu-slim
+    timeout-minutes: 2
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: .github/scripts/check-pr-body-headings.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Check PR body headings
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          node .github/scripts/check-pr-body-headings.mjs "$RUNNER_TEMP/pr-body.md"
+
   verify:
     name: PR checks passed
     # Publish an explicit result after every required dependency settles.
@@ -1333,6 +1364,7 @@ jobs:
       - package_windows_tests
       - dependency_isolation
       - release_automation
+      - required_headings
     runs-on: ubuntu-slim
     timeout-minutes: 5
 
@@ -1371,6 +1403,8 @@ jobs:
           DEPENDENCY_ISOLATION_SHOULD_RUN: ${{ needs.code_paths.outputs.dependency_isolation }}
           RELEASE_AUTOMATION: ${{ needs.release_automation.result }}
           RELEASE_AUTOMATION_SHOULD_RUN: ${{ needs.code_paths.outputs.release_automation }}
+          REQUIRED_HEADINGS: ${{ needs.required_headings.result }}
+          REQUIRED_HEADINGS_SHOULD_RUN: ${{ github.event.pull_request.draft != true && github.actor != 'release-please[bot]' && github.actor != 'dependabot[bot]' && github.event.pull_request.user.login != 'release-please[bot]' && github.event.pull_request.user.login != 'dependabot[bot]' && !startsWith(github.event.pull_request.head.ref, 'release-please--') && !startsWith(github.event.pull_request.head.ref, 'dependabot/') }}
         run: |
           if [ "$CODE_PATHS" != "success" ]; then
             exit 1
@@ -1417,4 +1451,5 @@ jobs:
           check_job package_windows_tests "$PACKAGE_WINDOWS_TESTS" "$PACKAGE_WINDOWS_TESTS_SHOULD_RUN"
           check_job dependency_isolation "$DEPENDENCY_ISOLATION" "$DEPENDENCY_ISOLATION_SHOULD_RUN"
           check_job release_automation "$RELEASE_AUTOMATION" "$RELEASE_AUTOMATION_SHOULD_RUN"
+          check_job required_headings "$REQUIRED_HEADINGS" "$REQUIRED_HEADINGS_SHOULD_RUN"
           exit "$failed"
