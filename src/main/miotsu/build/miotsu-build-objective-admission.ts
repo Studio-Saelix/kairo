@@ -1,6 +1,9 @@
 import type { MiotsuObjectiveRecord } from '../../../shared/miotsu/miotsu-objective-types'
 import { admitMiotsuObjective } from '../../../shared/miotsu/miotsu-objective-scope'
-import { localMiotsuWorkBranch } from '../../../shared/miotsu/miotsu-objective-branch-scope'
+import {
+  localMiotsuWorkBranch,
+  isMiotsuWorkBranch
+} from '../../../shared/miotsu/miotsu-objective-branch-scope'
 import { computeValidatedBranchName } from '../../ipc/worktrees/creation/worktree-branch-name'
 import type { MiotsuBuildSettings } from './miotsu-build-ports'
 import type {
@@ -46,6 +49,8 @@ export async function admitObjectiveJob(
   }
   const mapped = await ctx.ports.resolveRepository({
     repositoryRef: repository.repositoryRef,
+    ...(repository.provider === undefined ? {} : { provider: repository.provider }),
+    ...(repository.webUrl === undefined ? {} : { webUrl: repository.webUrl }),
     allowedRepoIds: settings.allowedRepoIds,
     mappings: settings.mappings
   })
@@ -56,6 +61,18 @@ export async function admitObjectiveJob(
         ? `The project for ${repository.repositoryRef} is no longer in Kairo, so nothing was claimed.`
         : mapped.reason
     }
+  }
+  const issues = await ctx.ports.preflightIssues({
+    selection: {
+      installationId: job.connection.installationId,
+      apiOrigin: job.connection.apiOrigin,
+      account: job.connection.account
+    },
+    objectiveId: job.objectiveId,
+    issueIds: [...new Set(objective.requiredWork.map((entry) => entry.issueId))]
+  })
+  if (!issues.ok) {
+    return { ok: false, reason: `${issues.message} Nothing was claimed.` }
   }
   const names = workspaceNames(objective, repository.issueIds[0])
   const branch = localMiotsuWorkBranch(
@@ -68,6 +85,12 @@ export async function admitObjectiveJob(
       mapped.repo.gitUsername
     )
   )
+  if (!isMiotsuWorkBranch(repository.baseBranch, branch)) {
+    return {
+      ok: false,
+      reason: `The base branch ${repository.baseBranch} is not a safe Git ref. Nothing was claimed.`
+    }
+  }
   const admission = admitMiotsuObjective(objective, 'interactive', {
     branch,
     repository: repository.repositoryRef
@@ -93,7 +116,8 @@ export async function admitObjectiveJob(
       repository,
       repo: mapped.repo,
       names,
-      branch
+      branch,
+      origin: mapped.origin
     }
   }
 }

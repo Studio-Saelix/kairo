@@ -12,6 +12,7 @@ import type {
   MiotsuObjectiveReadResult,
   MiotsuObjectiveStatus
 } from '../../../shared/miotsu/miotsu-objective-types'
+import type { MiotsuBuildProject } from '../../../shared/miotsu/miotsu-build-types'
 import type {
   MiotsuPushStatus,
   MiotsuPushStatusResult
@@ -38,5 +39,6 @@ export type MiotsuApi = {
     args: MiotsuSelectionArgs & { objective: string }
   ) => Promise<MiotsuObjectiveReadResult>
   pushStatus: () => Promise<MiotsuPushStatusResult>
+  buildProjects: () => Promise<readonly MiotsuBuildProject[]>
   onPushStatus: (callback: (status: MiotsuPushStatus) => void) => () => void
 }

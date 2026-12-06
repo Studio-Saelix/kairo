@@ -18,12 +18,12 @@ import {
   objectiveBranchOccupiedBySibling
 } from './miotsu-objective-attempt-retirement-recovery'
 import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
-import { dispatchIsInFlight } from './miotsu-objective-dispatch-state'
+import { dispatchIntentIsInFlight, dispatchIsInFlight } from './miotsu-objective-dispatch-state'
 import { readPrerequisiteMerges } from './miotsu-objective-prerequisite-merges'
 
 export type MiotsuObjectiveDispatchOutcome =
   | { ok: true; tasks: MiotsuObjectiveTaskDispatch[] }
-  | { ok: false; cancelled: boolean }
+  | { ok: false; cancelled: boolean; reason?: string }
 
 export async function dispatchReadyObjectiveTasks(
   db: OrchestrationDb,
@@ -47,13 +47,7 @@ export async function dispatchReadyObjectiveTasks(
   if (ready.length > 0 && ports.dispatch === undefined) {
     const message =
       'dispatch unavailable: no launch adapter can start an objective Task; nothing is dispatched.'
-    pause(message, 'dispatch_adapter_missing')
-    await ports.reportUnsupported?.({
-      association,
-      objective,
-      message: `unsupported_capability: ${message}`
-    })
-    return { ok: false, cancelled: false }
+    return { ok: false, cancelled: false, reason: message }
   }
   const capabilityLimit = Math.min(
     objective.constraints.maxConcurrentWorkers,
@@ -78,7 +72,10 @@ export async function dispatchReadyObjectiveTasks(
       continue
     }
     // A durable Dispatch that has not settled is already this Task's launch; restart resumes it.
-    if (binding.dispatchId !== null && dispatchIsInFlight(db, binding.dispatchId)) {
+    if (
+      binding.dispatchId !== null &&
+      (dispatchIsInFlight(db, binding.dispatchId) || dispatchIntentIsInFlight(binding))
+    ) {
       continue
     }
     // A prerequisite merged in this tick must finish on the base before any dependent starts.
@@ -147,6 +144,9 @@ export async function dispatchReadyObjectiveTasks(
     if (launch === undefined) {
       return { ok: false, cancelled: false }
     }
+    if (!db.reserveMiotsuObjectiveIssueDispatch(key, binding.issueId, `pending:${task.id}`)) {
+      continue
+    }
     const launched = await launch({
       ...checked.dispatch,
       maxConcurrentWorkers: capabilityLimit
@@ -154,13 +154,7 @@ export async function dispatchReadyObjectiveTasks(
     if (!launched.ok) {
       const message = `Issue ${binding.issueId} could not be launched: ${launched.message}`
       db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, message)
-      pause(message, `dispatch_failed:${binding.issueId}`)
-      await ports.reportUnsupported?.({
-        association,
-        objective,
-        message: `unsupported_capability: ${launched.code ?? 'launch_failed'}: ${launched.message}`
-      })
-      return { ok: false, cancelled: false }
+      return { ok: false, cancelled: false, reason: message }
     }
     // The adapter must have admitted the Task; a Dispatch without an admitted Task is a failure.
     const admitted = db.getTask(task.id)?.status === 'dispatched'
@@ -172,13 +166,7 @@ export async function dispatchReadyObjectiveTasks(
     )
     if (!admitted) {
       const message = `Issue ${binding.issueId} was not admitted by the dispatch adapter.`
-      pause(message, `dispatch_not_admitted:${binding.issueId}`)
-      await ports.reportUnsupported?.({
-        association,
-        objective,
-        message: `unsupported_capability: ${message}`
-      })
-      return { ok: false, cancelled: false }
+      return { ok: false, cancelled: false, reason: message }
     }
     dispatched.push({ ...checked.dispatch, maxConcurrentWorkers: capabilityLimit })
   }

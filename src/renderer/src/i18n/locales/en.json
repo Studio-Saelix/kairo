@@ -2561,17 +2561,18 @@
         },
         "builds": {
           "title": "Receive builds from Miotsu",
-          "description": "An issue sent from Miotsu starts here without another confirmation. Opening this connection with a token that may claim is the consent; turn this off to stop every new claim.",
           "toggle": "Receive builds from Miotsu",
           "repositories": "Projects that may receive builds",
           "noRepositories": "Add a project in Kairo first. A build cannot start until one project is enabled here.",
-          "identity": "Kairo matches the repository Miotsu names against each enabled project’s remote. Add an override when the names differ.",
           "remove": "Remove",
           "overridePlaceholder": "owner/name",
           "overrideRef": "Repository reference",
           "overrideRepo": "Project",
           "pickRepo": "Choose a project",
-          "addOverride": "Add override"
+          "addOverride": "Add override",
+          "originMissing": "origin not detected",
+          "switchDescription": "An issue sent from Miotsu starts here without another confirmation. Opening this connection with a token that may claim is the consent. Turning this off stops new claims and new builds; Runs already started continue until they finish or Miotsu cancels them.",
+          "originIdentity": "Kairo matches the repository Miotsu names against each enabled project’s origin, host included. An override is another name for an enabled project and cannot add one. A project with no forge origin is blocked before any worktree is created."
         }
       },
       "gitea": {

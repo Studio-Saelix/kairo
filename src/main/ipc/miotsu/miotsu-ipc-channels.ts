@@ -5,5 +5,6 @@ export const MIOTSU_IPC_CHANNELS = [
   'miotsu:verify',
   'miotsu:objective:list',
   'miotsu:objective:read',
-  'miotsu:push:status'
+  'miotsu:push:status',
+  'miotsu:build:projects'
 ] as const

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Repo } from '../../../../../shared/repository/repo-types'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -22,6 +22,23 @@ export function MiotsuBuildSettings(): React.JSX.Element | null {
   const updateSettings = useAppStore((state) => state.updateSettings)
   const [overrideRef, setOverrideRef] = useState('')
   const [overrideRepoId, setOverrideRepoId] = useState('')
+  const [originByRepo, setOriginByRepo] = useState<Record<string, string | null>>({})
+  useEffect(() => {
+    let cancelled = false
+    void window.api?.miotsu
+      ?.buildProjects()
+      .then((projects) => {
+        if (!cancelled) {
+          setOriginByRepo(
+            Object.fromEntries(projects.map((project) => [project.repoId, project.origin]))
+          )
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [])
   if (settings === null) {
     return null
   }
@@ -69,8 +86,8 @@ export function MiotsuBuildSettings(): React.JSX.Element | null {
           </p>
           <p className="text-[11px] leading-snug text-muted-foreground">
             {t(
-              'settings.integrations.miotsu.builds.description',
-              'An issue sent from Miotsu starts here without another confirmation. Opening this connection with a token that may claim is the consent; turn this off to stop every new claim.'
+              'settings.integrations.miotsu.builds.switchDescription',
+              'An issue sent from Miotsu starts here without another confirmation. Opening this connection with a token that may claim is the consent. Turning this off stops new claims and new builds; Runs already started continue until they finish or Miotsu cancels them.'
             )}
           </p>
         </div>
@@ -110,6 +127,13 @@ export function MiotsuBuildSettings(): React.JSX.Element | null {
                     className="min-w-0 flex-1 truncate text-foreground"
                   >
                     {repo.displayName}
+                    <span className="ml-2 truncate font-mono text-2xs text-muted-foreground">
+                      {originByRepo[repo.id] ??
+                        t(
+                          'settings.integrations.miotsu.builds.originMissing',
+                          'origin not detected'
+                        )}
+                    </span>
                   </label>
                 </li>
               ))}
@@ -118,8 +142,8 @@ export function MiotsuBuildSettings(): React.JSX.Element | null {
 
           <p className="text-[11px] text-muted-foreground">
             {t(
-              'settings.integrations.miotsu.builds.identity',
-              'Kairo matches the repository Miotsu names against each enabled project’s remote. Add an override when the names differ.'
+              'settings.integrations.miotsu.builds.originIdentity',
+              'Kairo matches the repository Miotsu names against each enabled project’s origin, host included. An override is another name for an enabled project and cannot add one. A project with no forge origin is blocked before any worktree is created.'
             )}
           </p>
           {mappings.length > 0 ? (

@@ -164,7 +164,8 @@ export async function advanceMiotsuObjectiveExecution(
     cancelled: false,
     objectiveCompleted: false,
     completionPending: receiptPending,
-    outcome
+    outcome,
+    dispatchFailure: dispatches.ok ? null : (dispatches.reason ?? 'dispatch failed')
   }
 }
 
@@ -183,7 +184,8 @@ function completedAdvance(
     cancelled: false,
     objectiveCompleted: true,
     completionPending: false,
-    outcome: 'completed'
+    outcome: 'completed',
+    dispatchFailure: null
   }
 }
 
@@ -203,7 +205,8 @@ function blockedAdvance(
     cancelled: false,
     objectiveCompleted: false,
     completionPending: false,
-    outcome: 'blocked'
+    outcome: 'blocked',
+    dispatchFailure: null
   }
 }
 
@@ -222,7 +225,8 @@ function cancelledAdvance(
     cancelled: true,
     objectiveCompleted: false,
     completionPending: false,
-    outcome: 'cancelled'
+    outcome: 'cancelled',
+    dispatchFailure: null
   }
 }
 
@@ -237,6 +241,7 @@ function emptyAdvance(cancelled: boolean, paused: boolean): MiotsuObjectiveExecu
     cancelled,
     objectiveCompleted: false,
     completionPending: false,
-    outcome: cancelled ? 'cancelled' : paused ? 'blocked' : 'running'
+    outcome: cancelled ? 'cancelled' : paused ? 'blocked' : 'running',
+    dispatchFailure: null
   }
 }

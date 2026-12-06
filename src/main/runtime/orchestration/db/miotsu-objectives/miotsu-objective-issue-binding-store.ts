@@ -1,4 +1,5 @@
 import type { OrchestrationDb } from '../orchestration-db'
+import { reserveMiotsuObjectiveIssueDispatch } from './miotsu-objective-dispatch-reserve'
 import type {
   MiotsuObjectiveExecutionGateState,
   MiotsuObjectiveIssueBinding
@@ -278,6 +279,7 @@ export type MiotsuObjectiveIssueBindingStoreMethods = {
   setMiotsuObjectiveIssueGate: typeof setMiotsuObjectiveIssueGate
   setMiotsuObjectiveIssueTransition: typeof setMiotsuObjectiveIssueTransition
   setMiotsuObjectiveIssueDispatch: typeof setMiotsuObjectiveIssueDispatch
+  reserveMiotsuObjectiveIssueDispatch: typeof reserveMiotsuObjectiveIssueDispatch
   setMiotsuObjectiveIssueBaseSha: typeof setMiotsuObjectiveIssueBaseSha
   setMiotsuObjectiveIssueConflictRecovery: typeof setMiotsuObjectiveIssueConflictRecovery
   setMiotsuObjectiveIssueRetirement: typeof setMiotsuObjectiveIssueRetirement
@@ -293,6 +295,7 @@ export function attachMiotsuObjectiveIssueBindingStore(ctor: { prototype: object
     setMiotsuObjectiveIssueGate,
     setMiotsuObjectiveIssueTransition,
     setMiotsuObjectiveIssueDispatch,
+    reserveMiotsuObjectiveIssueDispatch,
     setMiotsuObjectiveIssueBaseSha,
     setMiotsuObjectiveIssueConflictRecovery,
     setMiotsuObjectiveIssueRetirement,

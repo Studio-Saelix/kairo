@@ -2,16 +2,16 @@ import type { Store } from '../../persistence/loading-store/store'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { MiotsuObjectiveRunAssociation } from '../../../shared/miotsu/miotsu-objective-types'
-import type { MiotsuBuildLocalRepo, MiotsuBuildSettings } from './miotsu-build-ports'
-import type { MiotsuBuildRepoCandidate } from './miotsu-build-repository-map'
-import { normalizeMiotsuRepositoryRef } from './miotsu-build-repository-map'
+import type {
+  MiotsuBuildLocalRepo,
+  MiotsuBuildSelection,
+  MiotsuBuildSettings
+} from './miotsu-build-ports'
+import { getMiotsuIssueService } from '../issues/miotsu-issue-service'
+import type { MiotsuBuildRepoCandidate, MiotsuBuildRepoOrigin } from './miotsu-build-repository-map'
+import { parseMiotsuRepositoryRef } from './miotsu-build-repository-map'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
-import {
-  deriveGitRemoteIdentity,
-  normalizeGitRemoteUrl
-} from '../../../shared/git/remotes/git-remote-identity'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
 import {
   agentCommandOverrideDetectionOptions,
   detectInstalledAgents
@@ -56,13 +56,25 @@ export async function checkAgents(
         'The default agent is set to no agent. Choose an installed agent in Settings > Agents so this build can start.'
     }
   }
-  if (!hasCodeWork) {
-    return { ok: true }
-  }
   const installed = await detectInstalledAgents(
     undefined,
     agentCommandOverrideDetectionOptions(settings.agentCmdOverrides)
   )
+  if (settings.disabledTuiAgents.includes(implementationAgent)) {
+    return {
+      ok: false,
+      message: `The default agent ${implementationAgent} is disabled. Enable it or choose another in Settings > Agents.`
+    }
+  }
+  if (!installed.includes(implementationAgent)) {
+    return {
+      ok: false,
+      message: `The default agent ${implementationAgent} is not installed on this computer. Install it or choose another in Settings > Agents.`
+    }
+  }
+  if (!hasCodeWork) {
+    return { ok: true }
+  }
   const reviewer = selectObjectiveReviewAgent({
     configured: settings.reviewerAgent,
     installed,
@@ -72,9 +84,43 @@ export async function checkAgents(
   return reviewer.ok ? { ok: true } : { ok: false, message: reviewer.message }
 }
 
+export async function listBuildProjects(
+  runtime: OrcaRuntimeService
+): Promise<readonly { repoId: string; displayName: string; origin: string | null }[]> {
+  const projects: { repoId: string; displayName: string; origin: string | null }[] = []
+  for (const repo of runtime.listRepos()) {
+    const origin = await originIdentity(repo)
+    projects.push({
+      repoId: repo.id,
+      displayName: repo.displayName,
+      origin: origin === null ? null : `${origin.host}/${origin.path}`
+    })
+  }
+  return projects
+}
+
+export async function preflightObjectiveIssues(
+  selection: MiotsuBuildSelection,
+  issueIds: readonly number[]
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  for (const issueId of issueIds) {
+    const result = await getMiotsuIssueService().getContext({
+      ...selection,
+      issue: String(issueId)
+    })
+    if (!result.ok) {
+      return {
+        ok: false,
+        message: `issue unavailable: Miotsu did not return issue ${issueId} (${result.error.message}).`
+      }
+    }
+  }
+  return { ok: true }
+}
+
 export async function verifyWorkspace(input: {
   workspacePath: string
-  repositoryRef: string
+  origin: MiotsuBuildRepoOrigin
   branch: string
   baseBranch: string
   allowedPaths: readonly string[]
@@ -82,14 +128,15 @@ export async function verifyWorkspace(input: {
   const run = (args: string[]) => gitExecFileAsync(args, { cwd: input.workspacePath })
   try {
     const remote = await run(['remote', 'get-url', 'origin'])
-    const identity = parseGitHubRemoteIdentity(remote.stdout)
+    const identity = parseMiotsuRepositoryRef(remote.stdout)
     if (
       identity === null ||
-      `${identity.owner}/${identity.repo}`.toLowerCase() !== input.repositoryRef.toLowerCase()
+      identity.host !== input.origin.host ||
+      identity.path !== input.origin.path
     ) {
       return {
         ok: false,
-        message: `The new workspace origin does not name the bound repository ${input.repositoryRef}.`
+        message: `The new workspace origin is not ${input.origin.host}/${input.origin.path}.`
       }
     }
     const branch = await run(['rev-parse', '--abbrev-ref', 'HEAD'])
@@ -138,58 +185,33 @@ export async function repositoryCandidates(
   const repos = runtime.listRepos().filter((repo) => wanted.has(repo.id))
   const candidates: Candidate[] = []
   for (const repo of repos) {
+    const local = getRepoExecutionHostId(repo) === 'local'
     candidates.push({
       repoId: repo.id,
-      remoteIdentityRefs: await remoteIdentityRefs(repo),
-      local: getRepoExecutionHostId(repo) === 'local',
+      origin: await originIdentity(repo),
+      local,
       repo: {
         repoId: repo.id,
         repoPath: repo.path,
         gitUsername: repo.gitUsername ?? null,
-        local: getRepoExecutionHostId(repo) === 'local'
+        local
       }
     })
   }
   return candidates
 }
 
-async function remoteIdentityRefs(repo: Repo): Promise<readonly string[]> {
-  const refs = new Set<string>()
-  const upstream = repo.upstream
-  if (upstream !== null && upstream !== undefined) {
-    refs.add(`${upstream.owner}/${upstream.repo}`)
-  }
-  const persisted = repo.gitRemoteIdentity?.canonicalKey
-  if (persisted !== undefined && persisted !== null) {
-    const ref = normalizeMiotsuRepositoryRef(persisted)
-    if (ref !== null) {
-      refs.add(ref)
-    }
-  }
+/** Only origin counts; an upstream or another remote never authorizes a build. */
+async function originIdentity(repo: Repo): Promise<MiotsuBuildRepoOrigin | null> {
   try {
-    const remotes = await gitExecFileAsync(['remote', '-v'], { cwd: repo.path })
-    const identity = deriveGitRemoteIdentity(remotes.stdout)
-    if (identity !== null) {
-      const ref = normalizeMiotsuRepositoryRef(identity.canonicalKey)
-      if (ref !== null) {
-        refs.add(ref)
-      }
-    }
-    for (const line of remotes.stdout.split(/\r?\n/)) {
-      const url = line.split(/\s+/)[1]
-      if (url === undefined) {
-        continue
-      }
-      const canonical = normalizeGitRemoteUrl(url)
-      const ref = canonical === null ? null : normalizeMiotsuRepositoryRef(canonical)
-      if (ref !== null) {
-        refs.add(ref)
-      }
-    }
+    const remote = await gitExecFileAsync(['remote', 'get-url', 'origin'], { cwd: repo.path })
+    const identity = parseMiotsuRepositoryRef(remote.stdout)
+    return identity === null || identity.host === null
+      ? null
+      : { host: identity.host, path: identity.path }
   } catch {
-    // A missing path or remote leaves only the persisted identity.
+    return null
   }
-  return [...refs]
 }
 
 export function localRunOf(association: MiotsuObjectiveRunAssociation | null): {

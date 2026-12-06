@@ -11,6 +11,14 @@ export type MiotsuBuildRepositoryMapping = Readonly<{
   repoId: string
 }>
 
+/** A local project and the origin Kairo checks for Miotsu builds. */
+export type MiotsuBuildProject = Readonly<{
+  repoId: string
+  displayName: string
+  /** host/owner/name, or null when origin is not a forge URL. */
+  origin: string | null
+}>
+
 /** The profile settings K4 reads and the settings writer can update. */
 export type MiotsuBuildSettingsSlice = {
   miotsuReceiveBuilds: boolean

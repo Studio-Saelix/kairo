@@ -77,7 +77,7 @@ describe('objective end-to-end gaps', () => {
       allowedPaths: ['src/**'],
       criteria: ['test']
     })
-    expect(spec).toContain('Issue MKT-101: Issue 101')
+    expect(spec).toContain('Title: Issue 101')
     expect(spec).toContain('Add subtract(a,b) to src/math.js and cover it.')
     expect(spec).toContain('Acceptance criteria:\n- test')
     expect(spec).toContain(
@@ -102,7 +102,7 @@ describe('objective end-to-end gaps', () => {
       return
     }
     const spec = planned.plan.byIssue.get(101)!.spec
-    expect(spec).toContain('Issue MKT-101: Issue 101')
+    expect(spec).toContain('Title: Issue 101')
     expect(spec).toContain('Acceptance criteria:\n- Acceptance 101\n- Tests pass')
     expect(spec).toContain(
       'Open a new pull request targeting main with gh pr create for this attempt.'

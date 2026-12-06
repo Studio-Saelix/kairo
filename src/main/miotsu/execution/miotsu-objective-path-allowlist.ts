@@ -6,11 +6,25 @@ export function pathAllowedByObjective(path: string, allowedPaths: readonly stri
     return true
   }
   const normalized = normalizePath(path)
-  return allowedPaths.some((rule) => matchesRule(normalized, normalizePath(rule)))
+  if (normalized === null) {
+    return false
+  }
+  return allowedPaths.some((rule) => {
+    const normalizedRule = normalizePath(rule)
+    return normalizedRule !== null && matchesRule(normalized, normalizedRule)
+  })
 }
 
-function normalizePath(value: string): string {
-  return value.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '')
+/** A path that can escape the worktree is never matched, whichever side it came from. */
+function normalizePath(value: string): string | null {
+  const path = value.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '')
+  if (
+    path.startsWith('/') ||
+    path.split('/').some((segment) => segment === '..' || segment === '.')
+  ) {
+    return null
+  }
+  return path
 }
 
 function matchesRule(path: string, rule: string): boolean {

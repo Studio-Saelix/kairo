@@ -51,7 +51,7 @@ export async function beginObjectiveJob(
   })
   const verified = await ctx.ports.verifyWorkspace({
     workspacePath: workspace.workspace.path,
-    repositoryRef: repository.repositoryRef,
+    origin: plan.origin,
     branch: localBranch,
     baseBranch: repository.baseBranch,
     allowedPaths: repository.allowedPaths ?? []
@@ -79,7 +79,13 @@ export async function beginObjectiveJob(
     repositoryRef: repository.repositoryRef
   })
   if (!claimed.ok) {
-    await ctx.block(job.connection, job.objectiveId, job.revision, claimed.message, previous)
+    await ctx.block(job.connection, job.objectiveId, job.revision, claimed.message, {
+      repoId: repo.repoId,
+      workspaceId: workspace.workspace.workspaceId,
+      branch: localBranch,
+      runId: null,
+      claimId: null
+    })
     return
   }
   const claimedBranch = localMiotsuWorkBranch(claimed.branch)
@@ -96,7 +102,13 @@ export async function beginObjectiveJob(
   })
   const started = await startRun(ctx, job, claimed.runId)
   if (!started.ok) {
-    await releaseAndBlock(ctx, job, claimed.runId, started.message, previous)
+    await releaseAndBlock(ctx, job, claimed.runId, started.message, {
+      repoId: repo.repoId,
+      workspaceId: workspace.workspace.workspaceId,
+      branch: claimedBranch,
+      claimId: claimed.claimId,
+      runId: claimed.runId
+    })
     return
   }
   const carried = {

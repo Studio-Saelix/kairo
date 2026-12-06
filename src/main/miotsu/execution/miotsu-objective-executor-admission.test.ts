@@ -107,9 +107,11 @@ describe('Miotsu objective dispatch admission', () => {
     expect(advanced.paused).toBe(true)
     const task = context.db.getTask(bindings(context, association.runId)[0]!.taskId)!
     expect(task.status).toBe('ready')
-    expect(
-      context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.pauseReason
-    ).toContain('dispatch unavailable')
+    expect(advanced.dispatchFailure).toContain('dispatch unavailable')
+    // A local gap blocks the attempt locally and stays retryable; it does not fail the revision.
+    expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.paused).toBe(
+      false
+    )
   })
 
   it('holds distinct dispatch slots for two eligible siblings', async () => {

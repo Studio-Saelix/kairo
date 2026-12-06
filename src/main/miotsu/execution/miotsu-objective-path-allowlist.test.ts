@@ -8,6 +8,9 @@ describe('objective path allowlist', () => {
     expect(pathAllowedByObjective('docs/guide.md', allowed)).toBe(true)
     expect(pathAllowedByObjective('docs/other.md', allowed)).toBe(false)
     expect(pathAllowedByObjective('package.json', allowed)).toBe(false)
+    // A path that can escape the worktree never satisfies src/**.
+    expect(pathAllowedByObjective('src/../../secrets.txt', allowed)).toBe(false)
+    expect(pathAllowedByObjective('src/./main.ts', allowed)).toBe(false)
     // No allowlist means the objective declares no path restriction.
     expect(pathAllowedByObjective('anything.ts', [])).toBe(true)
   })

@@ -11,6 +11,7 @@ import {
   buildSettings,
   checkAgents,
   localRunOf,
+  preflightObjectiveIssues,
   repositoryCandidates,
   verifyWorkspace
 } from './miotsu-build-runtime-helpers'
@@ -37,11 +38,7 @@ export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBui
       ])
       const resolved = resolveMiotsuBuildRepository({
         ...input,
-        candidates: candidates.map(({ repoId, remoteIdentityRefs, local }) => ({
-          repoId,
-          remoteIdentityRefs,
-          local
-        }))
+        candidates: candidates.map(({ repoId, origin, local }) => ({ repoId, origin, local }))
       })
       if (!resolved.ok) {
         return resolved
@@ -82,6 +79,16 @@ export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBui
       }
     },
     verifyWorkspace: (input) => verifyWorkspace(input),
+    preflightIssues: async (input) => {
+      const result = await service().read({
+        ...input.selection,
+        objective: input.objectiveId
+      })
+      if (!result.ok) {
+        return { ok: false, message: result.error.message }
+      }
+      return preflightObjectiveIssues(input.selection, input.issueIds)
+    },
     readObjective: async (selection, objectiveId) => {
       const result = await service().read({
         ...selection,
@@ -129,12 +136,15 @@ export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBui
         return { ok: false, message: read.error.message }
       }
       const advanced = await service().executor.advance(association, read.objective)
-      return advanced.ok
+      if (!advanced.ok) {
+        return {
+          ok: false,
+          message: 'Kairo could not start the objective workers; the Run is held.'
+        }
+      }
+      return advanced.dispatchFailure === null
         ? { ok: true }
-        : {
-            ok: false,
-            message: 'Kairo could not start the objective workers; the Run is held.'
-          }
+        : { ok: false, message: advanced.dispatchFailure }
     },
     release: async (input) => {
       const result = await service().release({

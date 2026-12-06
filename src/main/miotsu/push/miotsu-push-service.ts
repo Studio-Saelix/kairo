@@ -256,13 +256,14 @@ export class MiotsuPushService {
           this.deps.buildEngine?.resume(connection, deliveryId)
         }
       },
-      onFrame: (frame) => {
+      onFrame: async (frame) => {
         if (frame.type === 'objective' || frame.type === 'cancel') {
-          this.deps.buildEngine?.enqueueFrame(connection, deliveryId, frame)
+          await this.deps.buildEngine?.enqueueFrame(connection, deliveryId, frame)
         }
       },
-      onResetObjective: (objective) =>
-        this.deps.buildEngine?.enqueueObjective(connection, deliveryId, objective),
+      onResetObjective: async (objective) => {
+        await this.deps.buildEngine?.enqueueObjective(connection, deliveryId, objective)
+      },
       onFinished: () => {
         if (this.active?.client === client) {
           this.active = null

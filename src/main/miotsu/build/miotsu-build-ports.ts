@@ -1,7 +1,10 @@
 import type { MiotsuObjectiveRecord } from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuBuildRepositoryMapping } from '../../../shared/miotsu/miotsu-build-types'
 import type { BranchPrefixSettings } from '../../../shared/git/branches/branch-prefix'
-import type { MiotsuBuildRepositoryResolution } from './miotsu-build-repository-map'
+import type {
+  MiotsuBuildRepoOrigin,
+  MiotsuBuildRepositoryResolution
+} from './miotsu-build-repository-map'
 
 /** The narrowed branch-prefix input, so the engine never reads the whole profile store. */
 export type MiotsuBuildBranchPrefixSettings = Pick<BranchPrefixSettings, 'branchPrefix'> &
@@ -68,6 +71,8 @@ export type MiotsuBuildEnginePorts = Readonly<{
   settings: () => MiotsuBuildSettings
   resolveRepository: (input: {
     repositoryRef: string
+    provider?: string
+    webUrl?: string
     allowedRepoIds: readonly string[]
     mappings: readonly MiotsuBuildRepositoryMapping[]
   }) => Promise<MiotsuBuildRepositoryResolution & { repo?: MiotsuBuildLocalRepo }>
@@ -76,7 +81,7 @@ export type MiotsuBuildEnginePorts = Readonly<{
   /** The dispatch environment checks, made before the claim so a local gap never fails a revision. */
   verifyWorkspace: (input: {
     workspacePath: string
-    repositoryRef: string
+    origin: MiotsuBuildRepoOrigin
     branch: string
     baseBranch: string
     allowedPaths: readonly string[]
@@ -85,6 +90,12 @@ export type MiotsuBuildEnginePorts = Readonly<{
     selection: MiotsuBuildSelection,
     objectiveId: string
   ) => Promise<MiotsuBuildReadResult>
+  /** Reads every required issue before the claim so a read failure is a pre-start block. */
+  preflightIssues: (input: {
+    selection: MiotsuBuildSelection
+    objectiveId: string
+    issueIds: readonly number[]
+  }) => Promise<{ ok: true } | { ok: false; message: string }>
   claim: (input: {
     selection: MiotsuBuildSelection
     objectiveId: string

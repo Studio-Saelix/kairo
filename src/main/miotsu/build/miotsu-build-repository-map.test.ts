@@ -1,46 +1,126 @@
 import { describe, expect, it } from 'vitest'
 import {
   normalizeMiotsuRepositoryRef,
+  parseMiotsuRepositoryRef,
   resolveMiotsuBuildRepository
 } from './miotsu-build-repository-map'
 
 const candidates = [
-  { repoId: 'repo-a', remoteIdentityRefs: ['acme/miotsu'], local: true },
-  { repoId: 'repo-b', remoteIdentityRefs: ['acme/other'], local: true },
-  { repoId: 'repo-remote', remoteIdentityRefs: ['acme/remote'], local: false }
+  { repoId: 'repo-a', origin: { host: 'github.com', path: 'acme/miotsu' }, local: true },
+  { repoId: 'repo-b', origin: { host: 'github.com', path: 'acme/other' }, local: true },
+  { repoId: 'repo-remote', origin: { host: 'github.com', path: 'acme/remote' }, local: false },
+  { repoId: 'repo-fork', origin: { host: 'github.com', path: 'alice/kairo' }, local: true }
 ]
 
 describe('Miotsu build repository mapping', () => {
-  it('normalizes owner/name, a host prefix and a pasted remote URL', () => {
+  it('keeps the forge host when one is named and a bare ref stays bare', () => {
     expect(normalizeMiotsuRepositoryRef('acme/miotsu')).toBe('acme/miotsu')
-    expect(normalizeMiotsuRepositoryRef('github.com/Acme/Miotsu.git')).toBe('acme/miotsu')
-    expect(normalizeMiotsuRepositoryRef('git@github.com:acme/miotsu.git')).toBe('acme/miotsu')
-    expect(normalizeMiotsuRepositoryRef('https://github.com/acme/miotsu.git')).toBe('acme/miotsu')
+    expect(normalizeMiotsuRepositoryRef('github.com/Acme/Miotsu.git')).toBe(
+      'github.com/acme/miotsu'
+    )
+    expect(normalizeMiotsuRepositoryRef('git@github.com:acme/miotsu.git')).toBe(
+      'github.com/acme/miotsu'
+    )
+    expect(normalizeMiotsuRepositoryRef('https://github.com/acme/miotsu.git')).toBe(
+      'github.com/acme/miotsu'
+    )
+    expect(parseMiotsuRepositoryRef('not-github.example/acme/app')?.host).toBe('not-github.example')
   })
 
-  it('maps an enabled project by its remote identity without a prompt', () => {
+  it('maps a checked project by its origin host and path', () => {
     const resolved = resolveMiotsuBuildRepository({
       repositoryRef: 'ACME/Miotsu',
+      provider: 'github',
       allowedRepoIds: ['repo-a'],
       mappings: [],
       candidates
     })
-    expect(resolved).toEqual({ ok: true, repoId: 'repo-a', repositoryRef: 'acme/miotsu' })
+    expect(resolved).toEqual({
+      ok: true,
+      repoId: 'repo-a',
+      repositoryRef: 'github.com/acme/miotsu',
+      origin: { host: 'github.com', path: 'acme/miotsu' }
+    })
   })
 
-  it('lets an explicit mapping win over identity matching', () => {
+  it('refuses a lookalike host for a bare ref', () => {
+    const resolved = resolveMiotsuBuildRepository({
+      repositoryRef: 'Studio-Saelix/kairo',
+      provider: 'github',
+      allowedRepoIds: ['repo-lookalike'],
+      mappings: [],
+      candidates: [
+        {
+          repoId: 'repo-lookalike',
+          origin: { host: 'not-github.example', path: 'studio-saelix/kairo' },
+          local: true
+        }
+      ]
+    })
+    expect(resolved.ok).toBe(false)
+    expect(!resolved.ok && resolved.code).toBe('no-match')
+  })
+
+  it('does not use a fork whose origin differs, even with the same upstream', () => {
+    const resolved = resolveMiotsuBuildRepository({
+      repositoryRef: 'Studio-Saelix/kairo',
+      provider: 'github',
+      allowedRepoIds: ['repo-fork'],
+      mappings: [],
+      candidates
+    })
+    expect(resolved.ok).toBe(false)
+    expect(!resolved.ok && resolved.code).toBe('no-match')
+  })
+
+  it('refuses an override that names an unchecked project', () => {
     const resolved = resolveMiotsuBuildRepository({
       repositoryRef: 'acme/miotsu',
+      provider: 'github',
       allowedRepoIds: ['repo-a'],
       mappings: [{ repositoryRef: 'acme/miotsu', repoId: 'repo-b' }],
       candidates
     })
-    expect(resolved).toEqual({ ok: true, repoId: 'repo-b', repositoryRef: 'acme/miotsu' })
+    expect(resolved.ok).toBe(false)
+    expect(!resolved.ok && resolved.code).toBe('mapping-unchecked')
+  })
+
+  it('refuses an override whose checked project origin does not match', () => {
+    const resolved = resolveMiotsuBuildRepository({
+      repositoryRef: 'acme/miotsu',
+      provider: 'github',
+      allowedRepoIds: ['repo-a', 'repo-b'],
+      mappings: [{ repositoryRef: 'acme/miotsu', repoId: 'repo-b' }],
+      candidates
+    })
+    expect(resolved.ok).toBe(false)
+    expect(!resolved.ok && resolved.code).toBe('mapping-mismatch')
+  })
+
+  it('uses an override as an extra name only when its host supplies the forge', () => {
+    const resolved = resolveMiotsuBuildRepository({
+      repositoryRef: 'acme/miotsu',
+      allowedRepoIds: ['repo-a'],
+      mappings: [
+        {
+          repositoryRef: 'github.com/acme/miotsu',
+          repoId: 'repo-a'
+        }
+      ],
+      candidates
+    })
+    expect(resolved).toEqual({
+      ok: true,
+      repoId: 'repo-a',
+      repositoryRef: 'github.com/acme/miotsu',
+      origin: { host: 'github.com', path: 'acme/miotsu' }
+    })
   })
 
   it('refuses rather than guessing when no project is enabled', () => {
     const resolved = resolveMiotsuBuildRepository({
       repositoryRef: 'acme/miotsu',
+      provider: 'github',
       allowedRepoIds: [],
       mappings: [],
       candidates
@@ -49,26 +129,26 @@ describe('Miotsu build repository mapping', () => {
     expect(!resolved.ok && resolved.reason).toContain('Settings > Integrations > Miotsu')
   })
 
-  it('refuses an unmatched remote with the project remedy', () => {
+  it('refuses a bare ref with no forge host', () => {
     const resolved = resolveMiotsuBuildRepository({
-      repositoryRef: 'acme/missing',
-      allowedRepoIds: ['repo-a', 'repo-b'],
+      repositoryRef: 'acme/miotsu',
+      allowedRepoIds: ['repo-a'],
       mappings: [],
       candidates
     })
     expect(resolved.ok).toBe(false)
-    expect(!resolved.ok && resolved.code).toBe('no-match')
-    expect(!resolved.ok && resolved.reason).toContain('acme/missing')
+    expect(!resolved.ok && resolved.code).toBe('no-host')
   })
 
-  it('refuses two enabled projects with the same remote', () => {
+  it('refuses two checked projects with the same origin', () => {
     const resolved = resolveMiotsuBuildRepository({
       repositoryRef: 'acme/miotsu',
+      provider: 'github',
       allowedRepoIds: ['repo-a', 'repo-c'],
       mappings: [],
       candidates: [
         ...candidates,
-        { repoId: 'repo-c', remoteIdentityRefs: ['acme/miotsu'], local: true }
+        { repoId: 'repo-c', origin: { host: 'github.com', path: 'acme/miotsu' }, local: true }
       ]
     })
     expect(resolved.ok).toBe(false)
@@ -78,6 +158,7 @@ describe('Miotsu build repository mapping', () => {
   it('refuses a project that runs on another computer', () => {
     const resolved = resolveMiotsuBuildRepository({
       repositoryRef: 'acme/remote',
+      provider: 'github',
       allowedRepoIds: ['repo-remote'],
       mappings: [],
       candidates

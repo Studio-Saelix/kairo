@@ -40,11 +40,11 @@ export class MiotsuBuildEngine {
     private readonly ports: MiotsuBuildEnginePorts
   ) {}
 
-  enqueueFrame(
+  async enqueueFrame(
     connection: MiotsuBuildConnection,
     deliveryId: string,
     frame: MiotsuPushObjectiveFrame | MiotsuPushCancelFrame
-  ): void {
+  ): Promise<void> {
     if (frame.type === 'cancel') {
       this.schedule({
         kind: 'cancel',
@@ -54,7 +54,7 @@ export class MiotsuBuildEngine {
       })
       return
     }
-    this.enqueueObjective(connection, deliveryId, {
+    await this.enqueueObjective(connection, deliveryId, {
       objectiveId: frame.objectiveId,
       revision: frame.revision,
       repository: frame.repository ?? null,
@@ -63,7 +63,7 @@ export class MiotsuBuildEngine {
   }
 
   /** Reset replay and reconnect pass the same work as a live objective frame. */
-  enqueueObjective(
+  async enqueueObjective(
     connection: MiotsuBuildConnection,
     deliveryId: string,
     objective: {
@@ -72,7 +72,8 @@ export class MiotsuBuildEngine {
       repository: string | null
       target: string | null
     }
-  ): void {
+  ): Promise<void> {
+    await this.markReceived(connection, objective.objectiveId, objective.revision)
     this.schedule({
       kind: 'objective',
       connection,
@@ -126,6 +127,40 @@ export class MiotsuBuildEngine {
 
   statuses(connection: MiotsuBuildConnection): Promise<readonly MiotsuBuildStatus[]> {
     return this.store.statuses(miotsuBuildConnectionKey(connection))
+  }
+
+  /** The stream persists its cursor after this write, so a crash cannot drop a received frame. */
+  private async markReceived(
+    connection: MiotsuBuildConnection,
+    objectiveId: string,
+    revision: number
+  ): Promise<void> {
+    const existing = await this.store.get(miotsuBuildConnectionKey(connection), objectiveId)
+    if (existing !== null && existing.revision > revision) {
+      return
+    }
+    if (
+      existing !== null &&
+      existing.revision === revision &&
+      (existing.stage === 'started' ||
+        existing.stage === 'cancelled' ||
+        existing.stage === 'done' ||
+        existing.stage === 'workspace' ||
+        existing.stage === 'claimed')
+    ) {
+      return
+    }
+    await this.put(connection, {
+      objectiveId,
+      revision,
+      stage: 'waiting',
+      reason: null,
+      branch: existing?.branch ?? null,
+      repoId: existing?.repoId ?? null,
+      workspaceId: existing?.workspaceId ?? null,
+      runId: existing?.runId ?? null,
+      claimId: existing?.claimId ?? null
+    })
   }
 
   private schedule(job: BuildJob): void {
@@ -185,6 +220,10 @@ export class MiotsuBuildEngine {
   ): Promise<void> {
     const record = await this.store.get(miotsuBuildConnectionKey(connection), objectiveId)
     if (record?.stage === 'cancelled') {
+      return
+    }
+    // A cancel for an older frame never touches the revision Kairo holds.
+    if (record !== null && record.revision !== revision) {
       return
     }
     const selection = selectionOf(connection)

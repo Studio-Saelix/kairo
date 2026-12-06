@@ -108,7 +108,12 @@ describe('Miotsu IPC', () => {
     registerMiotsuHandlers(
       { handle: (channel, listener) => handlers.set(channel, listener) },
       new MiotsuConnectionService({ store }),
-      { listObjectives, readObjective, pushStatus }
+      {
+        listObjectives,
+        readObjective,
+        pushStatus,
+        buildProjects: async () => []
+      }
     )
 
     expect(

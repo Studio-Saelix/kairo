@@ -18,10 +18,11 @@ import type {
   MiotsuBuildSettings
 } from './miotsu-build-ports'
 import {
-  normalizeMiotsuRepositoryRef,
+  parseMiotsuRepositoryRef,
   resolveMiotsuBuildRepository
 } from './miotsu-build-repository-map'
 import { MiotsuBuildStore, miotsuBuildConnectionKey } from './miotsu-build-store'
+import { createRootDispatch } from '../../runtime/orchestration/db/root-dispatch-test-fixture'
 
 const exec = promisify(execFile)
 const CONNECTION: MiotsuBuildConnection = {
@@ -57,6 +58,16 @@ async function harness(
     objective?: Partial<MiotsuObjectiveRecord>
     settings?: MiotsuBuildSettings
     start?: MiotsuBuildEnginePorts['start']
+    preflightIssues?: MiotsuBuildEnginePorts['preflightIssues']
+    advance?: MiotsuBuildEnginePorts['advance']
+    dispatch?: (task: { issueId: number }) => Promise<
+      | { ok: true; dispatchId: string }
+      | {
+          ok: false
+          code: 'launch_failed' | 'not_admitted' | 'unsupported_capability'
+          message: string
+        }
+    >
     storeDirectory?: string
     context?: Awaited<ReturnType<typeof createObjectiveTestContext>>
   } = {}
@@ -98,14 +109,22 @@ async function harness(
     repository: string
     baseBranch: string
   }[] = []
-  const server = new FakeObjectiveServer(
-    objectiveFixture({
-      target: 'worktree',
-      deliveryId: DELIVERY_ID,
-      ...options.objective
-    }),
-    true
-  )
+  const fixture = objectiveFixture({
+    target: 'worktree',
+    deliveryId: DELIVERY_ID,
+    ...options.objective
+  })
+  const objective =
+    options.objective?.repositories === undefined
+      ? {
+          ...fixture,
+          repositories: fixture.repositories.map((repository) => ({
+            ...repository,
+            webUrl: 'https://example.test/acme/miotsu'
+          }))
+        }
+      : fixture
+  const server = new FakeObjectiveServer(objective, true)
   const context =
     options.context ??
     (await createObjectiveTestContext({
@@ -113,7 +132,11 @@ async function harness(
       execution: {
         dispatch: async (task) => {
           dispatchTasks.push(task)
-          return { ok: true, dispatchId: `dispatch-${task.issueId}` }
+          if (options.dispatch !== undefined) {
+            return options.dispatch(task)
+          }
+          const created = createRootDispatch(context.db, task.taskId, 'agent')
+          return { ok: true as const, dispatchId: created.id }
         }
       }
     }))
@@ -133,19 +156,23 @@ async function harness(
     settings: () => settings,
     resolveRepository: async (input) => {
       const remote = (await exec('git', ['remote', 'get-url', 'origin'], { cwd: repoPath })).stdout
-      const ref = normalizeMiotsuRepositoryRef(remote)
+      const parsed = parseMiotsuRepositoryRef(remote)
       const resolved = resolveMiotsuBuildRepository({
         ...input,
         candidates: [
           {
             repoId: REPO_ID,
-            remoteIdentityRefs: ref === null ? [] : [ref],
+            origin:
+              parsed === null || parsed.host === null
+                ? null
+                : { host: parsed.host, path: parsed.path },
             local: true
           }
         ]
       })
       return resolved.ok ? { ...resolved, repo: localRepo } : resolved
     },
+    preflightIssues: options.preflightIssues ?? (async () => ({ ok: true })),
     findWorkspaceByBranch: async (branch) => {
       const found = (await listWorktrees(repoPath)).find((entry) => entry.branch === branch)
       return found === undefined
@@ -159,6 +186,17 @@ async function harness(
     },
     verifyWorkspace: async (input) => {
       try {
+        const remote = (
+          await exec('git', ['remote', 'get-url', 'origin'], { cwd: input.workspacePath })
+        ).stdout
+        const parsed = parseMiotsuRepositoryRef(remote)
+        if (
+          parsed === null ||
+          parsed.host !== input.origin.host ||
+          parsed.path !== input.origin.path
+        ) {
+          return { ok: false, message: 'workspace origin changed' }
+        }
         const branch = (
           await exec('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: input.workspacePath })
         ).stdout.trim()
@@ -213,21 +251,28 @@ async function harness(
         })
         return started.ok ? { ok: true } : { ok: false, message: started.error.message }
       }),
-    advance: async (input) => {
-      const read = await context.service.read({
-        ...input.selection,
-        objective: input.objectiveId
-      })
-      if (!read.ok) {
-        return { ok: false, message: read.error.message }
-      }
-      const association = context.db.getMiotsuObjectiveRunByRunId(input.runId)
-      if (association === null) {
-        return { ok: false, message: 'missing run' }
-      }
-      const advanced = await context.service.executor.advance(association, read.objective)
-      return advanced.ok ? { ok: true } : { ok: false, message: 'advance failed' }
-    },
+    advance:
+      options.advance ??
+      (async (input) => {
+        const read = await context.service.read({
+          ...input.selection,
+          objective: input.objectiveId
+        })
+        if (!read.ok) {
+          return { ok: false, message: read.error.message }
+        }
+        const association = context.db.getMiotsuObjectiveRunByRunId(input.runId)
+        if (association === null) {
+          return { ok: false, message: 'missing run' }
+        }
+        const advanced = await context.service.executor.advance(association, read.objective)
+        if (!advanced.ok) {
+          return { ok: false, message: 'advance failed' }
+        }
+        return advanced.dispatchFailure === null
+          ? { ok: true }
+          : { ok: false, message: advanced.dispatchFailure }
+      }),
     release: async (input) => {
       const released = await context.service.release({
         ...input.selection,
@@ -315,7 +360,7 @@ async function listWorktrees(
 describe('Miotsu build engine', () => {
   it('creates one worktree from the issue identifier and starts the Run without a prompt', async () => {
     const test = await harness()
-    test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await test.engine.whenIdle()
 
     const trees = await test.worktrees()
@@ -346,7 +391,7 @@ describe('Miotsu build engine', () => {
 
   it('does not create a second worktree or Run for a duplicate frame or a restart', async () => {
     const test = await harness()
-    test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await test.engine.whenIdle()
     const firstRun = test.context.db.getLatestMiotsuObjectiveRun(
       CONNECTION.installationId,
@@ -355,10 +400,10 @@ describe('Miotsu build engine', () => {
       'obj-01J0EXAMPLE'
     )
 
-    test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await test.engine.whenIdle()
     const restarted = new MiotsuBuildEngine(test.store, test.ports)
-    restarted.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await restarted.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await restarted.whenIdle()
 
     const trees = await test.worktrees()
@@ -377,7 +422,7 @@ describe('Miotsu build engine', () => {
     const test = await harness({
       start: () => new Promise<never>(() => undefined)
     })
-    test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await vi.waitFor(async () => {
       const record = await test.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
       expect(record?.stage).toBe('claimed')
@@ -394,7 +439,7 @@ describe('Miotsu build engine', () => {
         return started.ok ? { ok: true } : { ok: false, message: started.error.message }
       }
     })
-    restarted.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await restarted.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await restarted.whenIdle()
 
     expect((await test.worktrees()).filter((tree) => tree.branch === 'dev/mkt-42')).toHaveLength(1)
@@ -407,7 +452,7 @@ describe('Miotsu build engine', () => {
     const test = await harness({
       start: async () => ({ ok: false as const, message: 'The local agent is unavailable.' })
     })
-    test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await test.engine.whenIdle()
 
     const read = await test.context.service.read({
@@ -418,13 +463,14 @@ describe('Miotsu build engine', () => {
     const statuses = await test.engine.statuses(CONNECTION)
     expect(statuses[0]).toMatchObject({ phase: 'blocked' })
     expect(statuses[0].reason).toContain('released')
+    expect(statuses[0].workspaceId).not.toBeNull()
   })
 
   it('refuses a bot target before claiming and leaves the objective available', async () => {
     const test = await harness({
       objective: { target: 'bot:b-1' }
     })
-    test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ target: 'bot:b-1' }))
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ target: 'bot:b-1' }))
     await test.engine.whenIdle()
 
     expect(test.dispatchTasks).toHaveLength(0)
@@ -445,7 +491,7 @@ describe('Miotsu build engine', () => {
 
   it('stops the associated Run on a cancel frame', async () => {
     const test = await harness()
-    test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await test.engine.whenIdle()
     const run = test.context.db.getLatestMiotsuObjectiveRun(
       CONNECTION.installationId,
@@ -453,7 +499,7 @@ describe('Miotsu build engine', () => {
       CONNECTION.account,
       'obj-01J0EXAMPLE'
     )
-    test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, {
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, {
       type: 'cancel',
       cursor: 'c-2',
       objectiveId: 'obj-01J0EXAMPLE',
@@ -470,9 +516,109 @@ describe('Miotsu build engine', () => {
     expect(await test.engine.statuses(CONNECTION)).toEqual([])
   })
 
+  it('ignores a cancel frame for an older revision', async () => {
+    const test = await harness({ objective: { revision: 4 } })
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ revision: 4 }))
+    await test.engine.whenIdle()
+    const run = test.context.db.getLatestMiotsuObjectiveRun(
+      CONNECTION.installationId,
+      CONNECTION.apiOrigin,
+      CONNECTION.account,
+      'obj-01J0EXAMPLE'
+    )
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, {
+      type: 'cancel',
+      cursor: 'c-old',
+      objectiveId: 'obj-01J0EXAMPLE',
+      revision: 3,
+      cancelledAt: '2026-12-04T09:10:00.000Z'
+    })
+    await test.engine.whenIdle()
+
+    const snapshot = test.context.service.executionSnapshot({
+      objective: 'obj-01J0EXAMPLE',
+      runId: run?.runId ?? ''
+    })
+    expect(snapshot?.control.cancelled).toBe(false)
+    const statuses = await test.engine.statuses(CONNECTION)
+    expect(statuses[0]).toMatchObject({ revision: 4, phase: 'running' })
+  })
+
+  it('resumes a received record after a restart even if no frame replays', async () => {
+    const test = await harness()
+    await test.store.put({
+      connectionKey: miotsuBuildConnectionKey(CONNECTION),
+      objectiveId: 'obj-01J0EXAMPLE',
+      revision: 3,
+      stage: 'waiting',
+      reason: null,
+      branch: null,
+      repoId: null,
+      workspaceId: null,
+      runId: null,
+      claimId: null,
+      updatedAt: '2026-12-06T09:00:00.000Z'
+    })
+    const restarted = new MiotsuBuildEngine(test.store, test.ports)
+    restarted.resume(CONNECTION, DELIVERY_ID)
+    await restarted.whenIdle()
+
+    expect(test.dispatchTasks).toHaveLength(1)
+    expect(await restarted.statuses(CONNECTION)).toEqual([
+      expect.objectContaining({ objectiveId: 'obj-01J0EXAMPLE', phase: 'running' })
+    ])
+  })
+
+  it('blocks before claiming when an issue cannot be read', async () => {
+    const test = await harness({
+      preflightIssues: async () => ({
+        ok: false,
+        message: 'issue unavailable: Miotsu did not return issue 42.'
+      })
+    })
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.whenIdle()
+
+    expect(test.dispatchTasks).toHaveLength(0)
+    const claims = test.context.server.requests.filter(
+      (request) => request.method === 'POST' && request.url.endsWith('/claims')
+    )
+    expect(claims).toHaveLength(0)
+    const statuses = await test.engine.statuses(CONNECTION)
+    expect(statuses[0]).toMatchObject({ phase: 'blocked' })
+    expect(statuses[0].reason).toContain('issue unavailable')
+    const read = await test.context.service.read({
+      ...CONNECTION,
+      objective: 'obj-01J0EXAMPLE'
+    })
+    expect(read.ok && read.objective.status).toBe('available')
+  })
+
+  it('records Blocked and does not fail the revision when the worker start is refused', async () => {
+    const test = await harness({
+      dispatch: async () => ({
+        ok: false,
+        code: 'launch_failed',
+        message: 'worker-start refused the agent.'
+      })
+    })
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.whenIdle()
+
+    expect(test.dispatchTasks).toHaveLength(1)
+    const statuses = await test.engine.statuses(CONNECTION)
+    expect(statuses[0]).toMatchObject({ phase: 'blocked' })
+    expect(statuses[0].reason).toContain('worker-start refused')
+    const read = await test.context.service.read({
+      ...CONNECTION,
+      objective: 'obj-01J0EXAMPLE'
+    })
+    expect(read.ok && read.objective.status).toBe('executing')
+  })
+
   it('blocks a configuration gap without claiming and retries after the setting is fixed', async () => {
     const blocked = await harness({ settings: { ...SETTINGS, allowedRepoIds: [] } })
-    blocked.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await blocked.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await blocked.engine.whenIdle()
 
     const claims = blocked.context.server.requests.filter(
@@ -504,7 +650,7 @@ describe('Miotsu build engine', () => {
       })
     }
     const engine = new MiotsuBuildEngine(test.store, guarded)
-    engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
     await engine.whenIdle()
 
     const claims = test.context.server.requests.filter(
@@ -521,12 +667,13 @@ describe('Miotsu build engine', () => {
     expect(read.ok && read.objective.status).toBe('available')
   })
 
-  it('blocks when no enabled project has the repository remote', async () => {
+  it('does not create a worktree when the checked origin is on another host', async () => {
     const test = await harness({
       objective: {
         repositories: [
           {
-            repositoryRef: 'acme/unknown',
+            repositoryRef: 'acme/miotsu',
+            webUrl: 'https://github.com/acme/miotsu',
             baseBranch: 'main',
             allowedPaths: ['src/**'],
             issueIds: [42]
@@ -534,7 +681,32 @@ describe('Miotsu build engine', () => {
         ]
       }
     })
-    test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ repository: 'acme/unknown' }))
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.whenIdle()
+
+    expect((await test.worktrees()).filter((tree) => tree.branch !== 'main')).toHaveLength(0)
+    const claims = test.context.server.requests.filter(
+      (request) => request.method === 'POST' && request.url.endsWith('/claims')
+    )
+    expect(claims).toHaveLength(0)
+    expect((await test.engine.statuses(CONNECTION))[0]).toMatchObject({ phase: 'blocked' })
+  })
+
+  it('blocks when no enabled project has the repository remote', async () => {
+    const test = await harness({
+      objective: {
+        repositories: [
+          {
+            repositoryRef: 'acme/unknown',
+            webUrl: 'https://example.test/acme/unknown',
+            baseBranch: 'main',
+            allowedPaths: ['src/**'],
+            issueIds: [42]
+          }
+        ]
+      }
+    })
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ repository: 'acme/unknown' }))
     await test.engine.whenIdle()
 
     const claims = test.context.server.requests.filter(

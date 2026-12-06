@@ -202,7 +202,7 @@ export class MiotsuPushStreamClient {
             frame,
             new Date(this.now()).toISOString()
           )
-          this.deps.onFrame?.(frame)
+          await this.deps.onFrame?.(frame)
           await this.persistCursor(frame.cursor)
           this.attempt = 0
           this.lastEventAt = new Date(this.now()).toISOString()
@@ -230,13 +230,14 @@ export class MiotsuPushStreamClient {
         ...(this.deps.onResetObjective === undefined
           ? {}
           : {
-              onObjective: (objective) =>
-                this.deps.onResetObjective?.({
+              onObjective: async (objective) => {
+                await this.deps.onResetObjective?.({
                   objectiveId: objective.objectiveId,
                   revision: objective.revision,
                   repository: objective.repository?.repositoryRef ?? null,
                   target: objective.target
                 })
+              }
             })
       },
       retentionSeconds

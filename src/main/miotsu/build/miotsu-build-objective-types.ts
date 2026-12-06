@@ -8,6 +8,7 @@ import type {
   MiotsuBuildSettings
 } from './miotsu-build-ports'
 import type { MiotsuBuildRecord, MiotsuBuildStore } from './miotsu-build-store'
+import type { MiotsuBuildRepoOrigin } from './miotsu-build-repository-map'
 
 export type MiotsuBuildConnection = Readonly<{
   installationId: string
@@ -63,4 +64,5 @@ export type ObjectiveBuildPlan = Readonly<{
   repo: MiotsuBuildLocalRepo
   names: Readonly<{ seed: string; displayName: string }>
   branch: string
+  origin: MiotsuBuildRepoOrigin
 }>

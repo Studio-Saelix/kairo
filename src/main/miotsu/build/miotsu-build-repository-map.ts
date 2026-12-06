@@ -1,35 +1,54 @@
 import type { MiotsuBuildRepositoryMapping } from '../../../shared/miotsu/miotsu-build-types'
 
-/** A local project and the repository paths its remotes identify it by. */
+/** One checked project's origin, host included. */
+export type MiotsuBuildRepoOrigin = Readonly<{ host: string; path: string }>
+
+/** A local project and the origin identity it was checked against. */
 export type MiotsuBuildRepoCandidate = Readonly<{
   repoId: string
-  remoteIdentityRefs: readonly string[]
+  origin: MiotsuBuildRepoOrigin | null
   local: boolean
 }>
 
 export type MiotsuBuildRepositoryResolution =
-  | { ok: true; repoId: string; repositoryRef: string }
+  | { ok: true; repoId: string; repositoryRef: string; origin: MiotsuBuildRepoOrigin }
   | { ok: false; code: MiotsuBuildRepositoryRefusal; reason: string }
 
 export type MiotsuBuildRepositoryRefusal =
   | 'not-allowed'
+  | 'no-host'
   | 'no-match'
   | 'ambiguous'
   | 'remote-only'
   | 'mapping-unknown'
+  | 'mapping-unchecked'
+  | 'mapping-mismatch'
 
-/** owner/name, host/owner/name and a pasted remote URL all normalize to one repository path. */
-export function normalizeMiotsuRepositoryRef(value: string): string | null {
+const PROVIDER_HOSTS: Readonly<Record<string, string>> = {
+  github: 'github.com',
+  gitlab: 'gitlab.com',
+  bitbucket: 'bitbucket.org',
+  codeberg: 'codeberg.org'
+}
+
+export type ParsedMiotsuRepositoryRef = Readonly<{ host: string | null; path: string }>
+
+/** A host and owner/name, or a bare owner/name when the forge host is not named. */
+export function parseMiotsuRepositoryRef(value: string): ParsedMiotsuRepositoryRef | null {
   let text = value.trim().toLowerCase()
   if (text.length === 0) {
     return null
   }
+  let host: string | null = null
   const scp = /^[^@\s/:]+@([^:\s]+):(.+)$/.exec(text)
   if (scp !== null) {
+    host = scp[1] ?? null
     text = scp[2] ?? ''
   } else if (text.includes('://')) {
     try {
-      text = new URL(text).pathname
+      const url = new URL(text)
+      host = url.hostname
+      text = url.pathname
     } catch {
       return null
     }
@@ -39,23 +58,45 @@ export function normalizeMiotsuRepositoryRef(value: string): string | null {
     .replace(/\.git$/i, '')
     .split('/')
     .filter(Boolean)
-  while (parts.length > 2 && parts[0]?.includes('.')) {
-    parts.shift()
+  if (parts.length < 2) {
+    return null
   }
-  return parts.length >= 2 ? parts.join('/') : null
+  if (host === null && parts.length >= 3 && parts[0]?.includes('.')) {
+    host = parts.shift() ?? null
+  }
+  const path = parts.join('/')
+  return {
+    host: host === null ? null : normalizeHost(host),
+    path
+  }
+}
+
+/** Keeps a host when one is named; a bare reference stays bare. */
+export function normalizeMiotsuRepositoryRef(value: string): string | null {
+  const parsed = parseMiotsuRepositoryRef(value)
+  if (parsed === null) {
+    return null
+  }
+  return parsed.host === null ? parsed.path : `${parsed.host}/${parsed.path}`
+}
+
+export function repositoryRefFor(origin: MiotsuBuildRepoOrigin): string {
+  return `${origin.host}/${origin.path}`
 }
 
 /**
- * Maps one objective repository to a local project. An explicit mapping wins, otherwise the
- * project's remote identity must match. Nothing is guessed across an ambiguity.
+ * Maps one objective repository to a checked local project. The origin host and path must match;
+ * a mapping is only an extra name for a project that is already enabled, never a way in.
  */
 export function resolveMiotsuBuildRepository(input: {
   repositoryRef: string
+  provider?: string
+  webUrl?: string
   allowedRepoIds: readonly string[]
   mappings: readonly MiotsuBuildRepositoryMapping[]
   candidates: readonly MiotsuBuildRepoCandidate[]
 }): MiotsuBuildRepositoryResolution {
-  const ref = normalizeMiotsuRepositoryRef(input.repositoryRef)
+  const ref = parseMiotsuRepositoryRef(input.repositoryRef)
   if (ref === null) {
     return {
       ok: false,
@@ -63,26 +104,55 @@ export function resolveMiotsuBuildRepository(input: {
       reason: `Miotsu sent ${input.repositoryRef}, which is not a repository path this computer can match.`
     }
   }
-  const mapping = input.mappings.find(
-    (entry) => normalizeMiotsuRepositoryRef(entry.repositoryRef) === ref
-  )
+  const mapping = input.mappings.find((entry) => {
+    const parsed = parseMiotsuRepositoryRef(entry.repositoryRef)
+    return parsed !== null && parsed.path === ref.path
+  })
   if (mapping !== undefined) {
+    if (!input.allowedRepoIds.includes(mapping.repoId)) {
+      return {
+        ok: false,
+        code: 'mapping-unchecked',
+        reason: `The override for ${input.repositoryRef} names a project that is not enabled for Miotsu builds. Enable that project, or point the override at an enabled one.`
+      }
+    }
     const mapped = input.candidates.find((candidate) => candidate.repoId === mapping.repoId)
     if (mapped === undefined) {
       return {
         ok: false,
         code: 'mapping-unknown',
-        reason: `The saved mapping for ${ref} names a project that is no longer in Kairo. Update it in Settings > Integrations > Miotsu.`
+        reason: `The saved mapping for ${input.repositoryRef} names a project that is no longer in Kairo. Update it in Settings > Integrations > Miotsu.`
       }
     }
     if (!mapped.local) {
       return {
         ok: false,
         code: 'remote-only',
-        reason: `The saved mapping for ${ref} names a project that runs on another computer. Miotsu builds run on this computer only.`
+        reason: `The saved mapping for ${input.repositoryRef} names a project that runs on another computer. Miotsu builds run on this computer only.`
       }
     }
-    return { ok: true, repoId: mapped.repoId, repositoryRef: ref }
+    const mappingHost = parseMiotsuRepositoryRef(mapping.repositoryRef)?.host ?? null
+    const expectedHost = mappingHost ?? expectedHostOf(input, ref.host)
+    if (expectedHost === null) {
+      return noHost(input.repositoryRef)
+    }
+    if (
+      mapped.origin === null ||
+      mapped.origin.host !== expectedHost ||
+      mapped.origin.path !== ref.path
+    ) {
+      return {
+        ok: false,
+        code: 'mapping-mismatch',
+        reason: `The origin of the project named by the override for ${input.repositoryRef} is not ${expectedHost}/${ref.path}. Kairo did not use it.`
+      }
+    }
+    return {
+      ok: true,
+      repoId: mapped.repoId,
+      repositoryRef: repositoryRefFor(mapped.origin),
+      origin: mapped.origin
+    }
   }
   if (input.allowedRepoIds.length === 0) {
     return {
@@ -92,33 +162,81 @@ export function resolveMiotsuBuildRepository(input: {
         'No project is enabled for Miotsu builds on this computer. Add one in Settings > Integrations > Miotsu.'
     }
   }
+  const expectedHost = expectedHostOf(input, ref.host)
+  if (expectedHost === null) {
+    return noHost(input.repositoryRef)
+  }
   const matches = input.candidates.filter(
     (candidate) =>
       input.allowedRepoIds.includes(candidate.repoId) &&
-      candidate.remoteIdentityRefs.some(
-        (identity) => normalizeMiotsuRepositoryRef(identity) === ref
-      )
+      candidate.origin !== null &&
+      candidate.origin.host === expectedHost &&
+      candidate.origin.path === ref.path
   )
   if (matches.length === 0) {
     return {
       ok: false,
       code: 'no-match',
-      reason: `No enabled project on this computer has the remote ${ref}. Add the project in Kairo and enable it for Miotsu builds, or add an explicit mapping in Settings > Integrations > Miotsu.`
+      reason: `No enabled project on this computer has origin ${expectedHost}/${ref.path}. Enable the project in Kairo, or add an override in Settings > Integrations > Miotsu.`
     }
   }
   if (matches.length > 1) {
     return {
       ok: false,
       code: 'ambiguous',
-      reason: `More than one enabled project matches ${ref}. Add an explicit mapping for it in Settings > Integrations > Miotsu.`
+      reason: `More than one enabled project has origin ${expectedHost}/${ref.path}. Add an override for it in Settings > Integrations > Miotsu.`
     }
   }
-  if (!matches[0].local) {
+  if (!matches[0].local || matches[0].origin === null) {
     return {
       ok: false,
       code: 'remote-only',
-      reason: `${ref} is enabled on another computer. Miotsu builds run on the computer that received the objective.`
+      reason: `${expectedHost}/${ref.path} is enabled on another computer. Miotsu builds run on the computer that received the objective.`
     }
   }
-  return { ok: true, repoId: matches[0].repoId, repositoryRef: ref }
+  return {
+    ok: true,
+    repoId: matches[0].repoId,
+    repositoryRef: repositoryRefFor(matches[0].origin),
+    origin: matches[0].origin
+  }
+}
+
+function expectedHostOf(
+  input: { provider?: string; webUrl?: string },
+  refHost: string | null
+): string | null {
+  if (refHost !== null) {
+    return refHost
+  }
+  const provider = input.provider?.trim().toLowerCase() ?? ''
+  if (provider.length > 0) {
+    const known = PROVIDER_HOSTS[provider]
+    if (known !== undefined) {
+      return known
+    }
+  }
+  if (input.webUrl !== undefined) {
+    try {
+      return normalizeHost(new URL(input.webUrl).hostname)
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+function noHost(repositoryRef: string): MiotsuBuildRepositoryResolution {
+  return {
+    ok: false,
+    code: 'no-host',
+    reason: `The objective does not name the forge host for ${repositoryRef}. Use host/owner/name, or set the repository provider or web URL in Miotsu.`
+  }
+}
+
+function normalizeHost(host: string): string {
+  return host
+    .trim()
+    .toLowerCase()
+    .replace(/^www\./, '')
 }
