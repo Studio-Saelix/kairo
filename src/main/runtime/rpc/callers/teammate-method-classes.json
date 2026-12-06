@@ -1054,6 +1054,7 @@
     "miotsu.objective.sync",
     "miotsu.projects.get",
     "miotsu.projects.list",
+    "miotsu.push.status",
     "miotsu.status",
     "miotsu.verify",
     "mobileRelay.hosts.list",
