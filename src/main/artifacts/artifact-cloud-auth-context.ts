@@ -73,7 +73,7 @@ function authContext(
       !cloudCurrent ||
       !isArtifactShareLifecycleCurrent(active.profile.id, userDataPath, lifecycleGeneration)
     ) {
-      throw new Error('The signed-in Orca account changed while the artifact request was running.')
+      throw new Error('The signed-in Kairo account changed while the artifact request was running.')
     }
   }
   // Sign-out fences the session generation before awaiting remote logout, and a revoked
@@ -90,7 +90,7 @@ function authContext(
       assertCurrent()
       if (sessionEnded()) {
         throw new Error(
-          'The signed-in Orca account changed while the artifact request was running.'
+          'The signed-in Kairo account changed while the artifact request was running.'
         )
       }
     },

@@ -1,10 +1,10 @@
-// How a bot's host that isn't signed in to Orca Cloud reads, and how it signs in. A headless Orca server has
+// How a bot's host that isn't signed in to Kairo Cloud reads, and how it signs in. A headless Orca server has
 // no Settings of its own: it signs in with `kairo auth login` there, or from the bot's Connectors tab
 // in Orca on the owner's computer, which runs the same sign-in on the server.
 
 /**
- * Whether a host's link to Orca Cloud waits on its Orca sign-in: signed out, or signed in with a sign-in
- * Orca Cloud refuses (`needs-sign-in`). Either way nothing reaches its bots until it signs in again.
+ * Whether a host's link to Kairo Cloud waits on its Orca sign-in: signed out, or signed in with a sign-in
+ * Kairo Cloud refuses (`needs-sign-in`). Either way nothing reaches its bots until it signs in again.
  */
 export function orcaCloudNeedsSignIn(status: string | null | undefined): boolean {
   return status === 'signed-out' || status === 'needs-sign-in'
@@ -20,10 +20,10 @@ export function thisHost(server: OrcaSignInServer): string {
   return server ? `This Kairo server (${server})` : 'This computer'
 }
 
-/** "This computer isn't signed in to Orca Cloud" (signed out, or a sign-in Orca Cloud refuses), or
- *  "This Orca server (box1) isn't signed in to Orca Cloud". */
+/** "This computer isn't signed in to Kairo Cloud" (signed out, or a sign-in Kairo Cloud refuses), or
+ *  "This Orca server (box1) isn't signed in to Kairo Cloud". */
 export function hostNotSignedIn(server: OrcaSignInServer): string {
-  return `${thisHost(server)} isn't signed in to Orca Cloud`
+  return `${thisHost(server)} isn't signed in to Kairo Cloud`
 }
 
 /**
@@ -38,7 +38,7 @@ export function serverSignInSteps(
   if (!server) {
     return null
   }
-  // A sign-in Orca Cloud refuses is still signed in on the server, where only --switch starts again.
+  // A sign-in Kairo Cloud refuses is still signed in on the server, where only --switch starts again.
   const command = `\`kairo auth login\` in a terminal on ${server} (\`kairo auth login --switch\` if it says the server is already signed in)`
   return reader === 'bot'
     ? `Your owner can sign it in by running ${command}, or with Sign in on ${botName}'s Connectors tab in Kairo on their computer.`

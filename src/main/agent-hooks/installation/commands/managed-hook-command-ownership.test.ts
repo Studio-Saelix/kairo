@@ -204,6 +204,14 @@ describe('createManagedCommandMatcher ownership across Kairo hook builders', () 
         wrapRuntimeHomeHookCommand('kairo-claude-hook', { neutralJsonWhenMissing: true })
       )
     ).toBe(true)
+    expect(
+      matchesClaude(
+        wrapRuntimeHomeHookCommand('kairo-claude-hook', {
+          neutralJsonWhenMissing: true,
+          posixExecDrain: false
+        })
+      )
+    ).toBe(true)
     expect(matchesClaude(wrapRuntimeHomePosixHookCommand('kairo-claude-hook'))).toBe(true)
     const nativeClaude = 'C:/Users/dev/.kairo/agent-hooks/kairo-agent-hook.exe claude'
     expect(matchesClaude(`if "%KAIRO_AGENT_HOOK%"=="1" ${nativeClaude}`)).toBe(true)

@@ -70,8 +70,8 @@ export function connectorOfferText(
   if (offer.signIn || offer.source === 'webhook') {
     const steps = serverSignInSteps(server, botName, 'owner')
     return steps
-      ? `${signInWhat(offer.source)} need Orca Cloud sign-in on ${server}. ${steps} Then tell ${botName}.`
-      : `${signInWhat(offer.source)} need Orca Cloud sign-in. Sign in to Orca Cloud on your computer, then tell ${botName}.`
+      ? `${signInWhat(offer.source)} need Kairo Cloud sign-in on ${server}. ${steps} Then tell ${botName}.`
+      : `${signInWhat(offer.source)} need Kairo Cloud sign-in. Sign in to Kairo Cloud on your computer, then tell ${botName}.`
   }
   const name = CONNECTOR_OFFER_NAMES[offer.source]
   if (offer.addAccess && offer.source !== 'google') {
@@ -123,14 +123,14 @@ function inNamedLinearWorkspace(bot: OfferingBot, workspace: string): boolean {
 }
 
 /**
- * A host signed out of Orca offers Sign in for what reaches the bot through Orca Cloud: webhooks, or a
+ * A host signed out of Orca offers Sign in for what reaches the bot through Kairo Cloud: webhooks, or a
  * connector it already has (one it lacks gets the Connect card, whose setup asks for sign-in first).
  * Null when the offer isn't a sign-in one.
  */
 export function signInOfferReply(
   bot: OfferingBot,
   source: OfferSource,
-  /** The host's link to Orca Cloud (ConnectorCloudStatus); undefined without Orca Cloud. */
+  /** The host's link to Kairo Cloud (ConnectorCloudStatus); undefined without Kairo Cloud. */
   status: string | undefined,
   server?: OrcaSignInServer
 ): { offered: boolean; message: string } | null {
@@ -138,11 +138,11 @@ export function signInOfferReply(
   if (source === 'google' || (source !== 'webhook' && !(signedOut && connected(bot, source)))) {
     return null
   }
-  // Only a known link says signed in: no Orca Cloud at all is no proof of it.
+  // Only a known link says signed in: no Kairo Cloud at all is no proof of it.
   if (status === undefined) {
     return {
       offered: false,
-      message: `${thisHost(server)} has no Orca Cloud connection, so it can't make webhooks; no card was shown.`
+      message: `${thisHost(server)} has no Kairo Cloud connection, so it can't make webhooks; no card was shown.`
     }
   }
   if (!signedOut) {
@@ -151,11 +151,11 @@ export function signInOfferReply(
       status === 'ok'
         ? 'Set up the webhook again.'
         : status === 'unreachable'
-          ? "It can't reach Orca Cloud right now; set up the webhook again once it can."
-          : 'Orca Cloud refuses its link right now; tell your owner instead of trying again.'
+          ? "It can't reach Kairo Cloud right now; set up the webhook again once it can."
+          : 'Kairo Cloud refuses its link right now; tell your owner instead of trying again.'
     return {
       offered: false,
-      message: `${thisHost(server)} is signed in to Orca Cloud, so webhooks need no card; no card was shown. ${why}`
+      message: `${thisHost(server)} is signed in to Kairo Cloud, so webhooks need no card; no card was shown. ${why}`
     }
   }
   return {

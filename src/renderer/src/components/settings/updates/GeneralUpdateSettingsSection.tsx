@@ -1,53 +1,106 @@
-import { getUpdateInstallBlockGuidance } from '../../maintenance/update-card/update-install-block-guidance'
 import type React from 'react'
-import { useEffect, useRef, useState } from 'react'
-import { Download, Loader2, Power, RefreshCw } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '../../../store/index'
-import { Button } from '../../ui/button'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { updaterMessageText } from '@/app-shell/updates/updater-message-copy'
-import {
-  getUpdateCheckClickOptions,
-  getUpdateCheckHint
-} from '@/app-shell/updates/update-check-click-options'
+import { useTranslate } from '@/i18n/use-translate'
 import { GeneralRemoteServerUpdates } from './GeneralRemoteServerUpdates'
 import { ReleaseChannelSection } from './ReleaseChannelSection'
 import { UpdateDelaySetting } from './UpdateDelaySetting'
 import { AutomaticUpdatesSetting } from './AutomaticUpdatesSetting'
-import { formatUpdateDelayDate } from './update-delay-copy'
-import { useNow } from '@/lib/window-activity/use-now'
-import { isDelayedUpdatePending } from '../../../../../shared/updater/update-delay'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { getBuiltInAppIconUrl } from '../appearance/app-icon-urls'
 import { APPLICATION_UPDATES_CONFIGURED } from '../../../../../shared/updater/application-updates-capability'
-import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import { useNow } from '@/lib/window-activity/use-now'
+import {
+  getOrcaCloudTeamCapabilities,
+  teamDisablesUpdatesFor
+} from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automatic-update-mode'
+import { UpdateStatusRow, splitVersion } from './UpdateStatusRow'
+import { getUpdateStatusRowModel } from './update-status-row-model'
+import { manualUpdateCopy, type ManualUpdateCopy } from './manual-update-copy'
 import type { LinuxPackageType } from '../../../../../shared/updater/update-status-types'
-import { manualUpdateCopy } from './manual-update-copy'
-import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
+
+function ManualUpdateRow({
+  appVersion,
+  iconUrl,
+  copy
+}: {
+  appVersion: string | null
+  iconUrl: string
+  copy: ManualUpdateCopy
+}): React.JSX.Element {
+  const t = useTranslate()
+  const version = splitVersion(appVersion)
+  return (
+    <div className="@container/about-status">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3">
+        <img
+          src={iconUrl}
+          alt=""
+          aria-hidden
+          className="col-start-1 row-start-1 row-end-3 size-7 rounded-md"
+        />
+        <div
+          title={version.suffix ? (appVersion ?? undefined) : undefined}
+          className="col-start-2 row-start-1 flex min-w-0 text-sm font-medium"
+        >
+          <span className="shrink-0">
+            {t('settings.general.about.version', 'Kairo {{version}}', { version: version.semver })}
+          </span>
+          {version.suffix ? <span className="min-w-0 truncate">{version.suffix}</span> : null}
+        </div>
+        <div className="col-start-2 row-start-2 min-w-0 self-start space-y-1">
+          <p className="text-sm text-muted-foreground">{t(copy.titleKey, copy.titleFallback)}</p>
+          <p className="text-settings-detail text-muted-foreground">
+            {t(copy.statusKey, copy.statusFallback)}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export function GeneralUpdateSettingsSection({
-  children
-}: { children?: React.ReactNode } = {}): React.JSX.Element {
+  headerAction
+}: { headerAction?: React.ReactNode } = {}): React.JSX.Element {
   const t = useTranslate()
-  const intlLocale = useIntlLocale()
   const updateStatus = useAppStore((s) => s.updateStatus)
-  // Older hosts omit error versions; retain the target for accurate failure copy.
-  const updateVersionRef = useRef<string | null>(null)
-  if ('version' in updateStatus && updateStatus.version) {
-    updateVersionRef.current = updateStatus.version
-  } else if (
-    updateStatus.state === 'checking' ||
-    updateStatus.state === 'idle' ||
-    updateStatus.state === 'not-available'
-  ) {
-    // Clear old targets on clean/new cycles so later check failures cannot look like stale download failures.
-    updateVersionRef.current = null
+  const appIcon = useAppStore((s) => s.settings?.appIcon)
+  // Older hosts omit error versions; retain the target for accurate failure copy. Derived state,
+  // not a ref, so the render stays pure.
+  const [retainedVersion, setRetainedVersion] = useState<string | null>(null)
+  const nextRetainedVersion =
+    'version' in updateStatus && updateStatus.version
+      ? updateStatus.version
+      : updateStatus.state === 'checking' ||
+          updateStatus.state === 'idle' ||
+          updateStatus.state === 'not-available'
+        ? // Clear old targets on clean/new cycles so later check failures cannot look like stale download failures.
+          null
+        : retainedVersion
+  if (nextRetainedVersion !== retainedVersion) {
+    setRetainedVersion(nextRetainedVersion)
   }
 
   const [appVersion, setAppVersion] = useState<string | null>(null)
   const [linuxPackageType, setLinuxPackageType] = useState<LinuxPackageType | null>(null)
   const installTarget = useAppStore((s) => s.retainedUpdateTarget)
+  const automaticUpdateMode = useAppStore((s) => resolveAutomaticUpdateMode(s.settings))
+  const teamPolicy = useAppStore(
+    (s) => getOrcaCloudTeamCapabilities(s.orcaProfileAuthStatus)?.teamPolicy
+  )
+  const teamDelayDays = teamPolicy?.updateDelayDays
+  const updatesDisabledByTeam = teamDisablesUpdatesFor(teamPolicy, appVersion)
+  // The delay only matters when something will check: hidden when the team turns updates off, or
+  // when the user turned checks off and the team neither sets a delay nor forces updates.
+  const showUpdateDelay =
+    !updatesDisabledByTeam &&
+    (automaticUpdateMode !== 'off' ||
+      teamDelayDays !== undefined ||
+      teamPolicy?.forceUpdates === true)
   const [failedRestartTarget, setFailedRestartTarget] = useState<typeof installTarget>(null)
   const showManualRestart =
     updateStatus.installOnQuit === true &&
@@ -60,7 +113,6 @@ export function GeneralUpdateSettingsSection({
     60_000,
     updateStatus.state === 'not-available' && Boolean(updateStatus.delayedUpdate)
   )
-  const updateCheckHint = getUpdateCheckHint()
   // Hide channel switching behind Option/Alt-click because it can downgrade to unvetted builds.
   const [channelSwitcherRevealed, setChannelSwitcherRevealed] = useState(false)
 
@@ -97,12 +149,11 @@ export function GeneralUpdateSettingsSection({
     }
   }, [])
 
-  const manualCopy = manualUpdateCopy(linuxPackageType)
-
   const handleRestartToUpdate = (): void => {
     void window.api.updater.quitAndInstall().catch((error: unknown) => {
       setFailedRestartTarget(installTarget)
-      if (!updateStatus.installOnQuit) {
+      // Read the status now, not when the click happened: macOS may have staged it meanwhile.
+      if (!useAppStore.getState().updateStatus.installOnQuit) {
         toast.error(
           t(
             'auto.components.UpdateCard.restartToInstallFailed',
@@ -114,12 +165,39 @@ export function GeneralUpdateSettingsSection({
     })
   }
 
+  const handleDownload = (): void => {
+    void window.api.updater.download().catch((error) => {
+      toast.error(
+        t(
+          'auto.components.settings.GeneralUpdateSettingsSection.02dc082e70',
+          'Could not start the update download.'
+        ),
+        { description: String((error as Error)?.message ?? error) }
+      )
+    })
+  }
+
+  const manualCopy = manualUpdateCopy(linuxPackageType)
+  const model = getUpdateStatusRowModel(updateStatus, {
+    showManualRestart,
+    retainedVersion: nextRetainedVersion,
+    canSkipDelay: teamDelayDays === undefined,
+    updatesDisabledByTeam,
+    now
+  })
+
   return (
     <SettingsGroup
       key="updates"
       title={t('settings.general.about.title', 'Kairo Updates')}
+      action={
+        // The header sits 4px in; this lines a ghost action's text up with the rows' 20px right edge.
+        headerAction ? <div className="pe-2">{headerAction}</div> : undefined
+      }
       onHeaderClick={(event) => {
-        if (event.altKey) {
+        // Only the title reveals channels; an Option-click on the header's Star must stay a star.
+        const onAction = event.target instanceof Element && event.target.closest('button')
+        if (event.altKey && !onAction) {
           setChannelSwitcherRevealed((revealed) => !revealed)
         }
       }}
@@ -138,249 +216,30 @@ export function GeneralUpdateSettingsSection({
             : t(manualCopy.titleKey, manualCopy.titleFallback)
         }
         keywords={['about', 'update', 'version', 'release notes', 'download']}
-        className="space-y-3 py-3"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm">
-            {t('settings.general.about.version', 'Kairo {{version}}', {
-              version: appVersion ?? '…'
-            })}
-          </span>
-          {APPLICATION_UPDATES_CONFIGURED ? (
-            <Button
-              variant="outline"
-              size="sm"
-              // Modifier clicks are one-off update actions, not saved toggles.
-              onClick={(event) => window.api.updater.check(getUpdateCheckClickOptions(event))}
-              title={updateCheckHint}
-              disabled={
-                updateStatus.state === 'checking' ||
-                updateStatus.state === 'downloading' ||
-                (updateStatus.state === 'error' &&
-                  updateStatus.messageCode === 'macStagingTimeout') ||
-                (updateStatus.state === 'downloaded' && updateStatus.installing)
-              }
-              className="gap-2"
-            >
-              {updateStatus.state === 'checking' ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <RefreshCw className="size-3.5" />
-              )}
-              {t(
-                'auto.components.settings.GeneralUpdateSettingsSection.6d27bd46e3',
-                'Check for updates'
-              )}
-            </Button>
-          ) : null}
-
-          {updateStatus.state === 'available' && !updateStatus.externallyManaged ? (
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => {
-                void window.api.updater.download().catch((error) => {
-                  toast.error(
-                    t(
-                      'auto.components.settings.GeneralUpdateSettingsSection.02dc082e70',
-                      'Could not start the update download.'
-                    ),
-                    {
-                      description: String((error as Error)?.message ?? error)
-                    }
-                  )
-                })
-              }}
-              className="gap-2"
-            >
-              <Download className="size-3.5" />
-              {t(
-                'auto.components.settings.GeneralUpdateSettingsSection.downloadUpdate',
-                'Download update'
-              )}
-            </Button>
-          ) : !showManualRestart &&
-            updateStatus.state === 'error' &&
-            updateStatus.retryAction === 'install' &&
-            updateStatus.retryable !== false ? (
-            <Button variant="default" size="sm" onClick={handleRestartToUpdate} className="gap-2">
-              <RefreshCw className="size-3.5" />
-              {t('auto.components.UpdateCard.b3b02a9d84', 'Try again')}
-            </Button>
-          ) : !showManualRestart &&
-            updateStatus.state === 'downloaded' &&
-            !(updateStatus.automaticDownload && updateStatus.installing) ? (
-            <Button
-              variant="default"
-              size="sm"
-              onClick={handleRestartToUpdate}
-              disabled={updateStatus.installing}
-              className="gap-2"
-            >
-              <Download className="size-3.5" />
-              {t(
-                'auto.components.settings.GeneralUpdateSettingsSection.restartToUpdate',
-                'Restart to update'
-              )}
-            </Button>
-          ) : null}
-        </div>
-
-        {showManualRestart && (
-          // The action follows its copy and wraps below it, end-aligned, when narrow.
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <p className="text-xs text-muted-foreground">
-              <span className="block font-medium text-foreground">
-                {t('updates.installOnQuit.title', 'Update ready to install')}
-              </span>
-              {t('updates.installOnQuit.summary', 'Quit Kairo. Reopen after installation.')}
-            </p>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => void window.api.app.quit().catch(console.error)}
-              className="ms-auto"
-            >
-              <Power className="size-3.5" />
-              {t('updates.installOnQuit.quit', 'Quit Kairo')}
-            </Button>
-          </div>
+        {APPLICATION_UPDATES_CONFIGURED ? (
+          <UpdateStatusRow
+            model={model}
+            status={updateStatus}
+            appVersion={appVersion}
+            iconUrl={getBuiltInAppIconUrl(appIcon)}
+            onDownload={handleDownload}
+            onRestart={handleRestartToUpdate}
+          />
+        ) : (
+          <ManualUpdateRow
+            appVersion={appVersion}
+            iconUrl={getBuiltInAppIconUrl(appIcon)}
+            copy={manualCopy}
+          />
         )}
-        <p className="text-xs text-muted-foreground empty:hidden">
-          {!APPLICATION_UPDATES_CONFIGURED && t(manualCopy.statusKey, manualCopy.statusFallback)}
-          {APPLICATION_UPDATES_CONFIGURED &&
-            updateStatus.state === 'idle' &&
-            t(
-              'auto.components.settings.GeneralUpdateSettingsSection.d69a09b672',
-              'Updates are checked automatically on launch.'
-            )}
-          {updateStatus.state === 'checking' &&
-            t(
-              'auto.components.settings.GeneralUpdateSettingsSection.31fd7150cf',
-              'Checking for updates...'
-            )}
-          {updateStatus.state === 'available' && (
-            <>
-              {updateStatus.externallyManaged
-                ? t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.externallyManagedVersionAvailable',
-                    'Version {{version}} is available. Update Kairo through your system package manager — Kairo cannot install this release itself.',
-                    { version: updateStatus.version }
-                  )
-                : t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.versionAvailable',
-                    'Version {{version}} is available.',
-                    { version: updateStatus.version }
-                  )}
-              {updateStatus.source !== 'local' && (
-                <a
-                  href={
-                    updateStatus.releaseUrl ?? getReleaseNotesUrlForVersion(updateStatus.version)
-                  }
-                  target="_blank"
-                  onClick={openAppHttpLinkFromAnchor}
-                  rel="noopener noreferrer"
-                  className="ms-1 whitespace-nowrap underline hover:text-foreground"
-                >
-                  {t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.8a52ca1d02',
-                    'Release notes'
-                  )}
-                </a>
-              )}
-            </>
-          )}
-          {updateStatus.state === 'not-available' &&
-            (updateStatus.unsupportedSystemUpdate
-              ? t(
-                  'macosUpdateRequirement.settingsStatus',
-                  'Kairo {{version}} requires macOS {{macos}} or later. This is the latest version for this Mac.',
-                  {
-                    version: updateStatus.unsupportedSystemUpdate.version,
-                    macos: updateStatus.unsupportedSystemUpdate.minimumMacosVersion
-                  }
-                )
-              : updateStatus.delayedUpdate
-                ? isDelayedUpdatePending(updateStatus.delayedUpdate, now)
-                  ? t(
-                      'settings.updateDelay.upToDateWithHeld',
-                      'You’re up to date. A newer release is on hold until {{date}}.',
-                      {
-                        date: formatUpdateDelayDate(
-                          Date.parse(updateStatus.delayedUpdate.availableAt),
-                          intlLocale
-                        )
-                      }
-                    )
-                  : t(
-                      'settings.updateDelay.heldReleaseReady',
-                      'A newer release is ready. Check for updates to get it.'
-                    )
-                : t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.f40d88390d',
-                    'You’re on the latest version.'
-                  ))}
-          {updateStatus.state === 'downloading' &&
-            t(
-              'auto.components.settings.GeneralUpdateSettingsSection.downloadingVersion',
-              'Downloading version {{version}} ({{percent}}%)…',
-              { version: updateStatus.version, percent: updateStatus.percent }
-            )}
-          {updateStatus.state === 'downloaded' && !showManualRestart && (
-            <>
-              {updateStatus.installing
-                ? t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.versionInstalling',
-                    'Version {{version}} is being installed.',
-                    { version: updateStatus.version }
-                  )
-                : t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.versionReadyToInstall',
-                    'Version {{version}} is ready to install.',
-                    { version: updateStatus.version }
-                  )}
-              {updateStatus.source !== 'local' && (
-                <a
-                  href={
-                    updateStatus.releaseUrl ?? getReleaseNotesUrlForVersion(updateStatus.version)
-                  }
-                  target="_blank"
-                  onClick={openAppHttpLinkFromAnchor}
-                  rel="noopener noreferrer"
-                  className="ms-1 whitespace-nowrap underline hover:text-foreground"
-                >
-                  {t(
-                    'auto.components.settings.GeneralUpdateSettingsSection.8a52ca1d02',
-                    'Release notes'
-                  )}
-                </a>
-              )}
-            </>
-          )}
-          {updateStatus.state === 'error' &&
-            !showManualRestart &&
-            (updateStatus.installBlock
-              ? getUpdateInstallBlockGuidance(updateStatus.installBlock, t).explainer
-              : updateStatus.recovery?.kind === 'linux-package-install'
-                ? updaterMessageText(updateStatus)
-                : updateVersionRef.current
-                  ? t(
-                      'auto.components.settings.GeneralUpdateSettingsSection.b9ad70c30d',
-                      'Update error. {{value0}}',
-                      { value0: updaterMessageText(updateStatus) }
-                    )
-                  : t(
-                      'auto.components.settings.GeneralUpdateSettingsSection.bd79d412f0',
-                      'Update check failed. {{value0}}',
-                      { value0: updaterMessageText(updateStatus) }
-                    ))}
-        </p>
       </SearchableSetting>
-      {APPLICATION_UPDATES_CONFIGURED ? <AutomaticUpdatesSetting /> : null}
-      {APPLICATION_UPDATES_CONFIGURED ? <UpdateDelaySetting /> : null}
+      {APPLICATION_UPDATES_CONFIGURED && !isWebClientLocation() ? (
+        <AutomaticUpdatesSetting appVersion={appVersion} />
+      ) : null}
+      {APPLICATION_UPDATES_CONFIGURED && showUpdateDelay ? <UpdateDelaySetting /> : null}
       {channelSwitcherRevealed ? <ReleaseChannelSection /> : null}
       <GeneralRemoteServerUpdates />
-      {children}
     </SettingsGroup>
   )
 }

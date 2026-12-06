@@ -4,6 +4,7 @@ import { fenceQuotedText, inlineUntrusted } from '../../shared/quoted-text-fence
 import { CLI_COMMAND_NAME } from '../../shared/app-lifecycle/identity/product-identity'
 import { agentSessionAttachmentUploadIdOfPath } from '../../shared/agent-session/agent-session-attachments'
 import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
+import { botItemEventAssignee, isSameBotItemActorAssignee } from '../../shared/bots/bot-item-schema'
 import {
   botItemCommentImages,
   botItemCommentSkills,
@@ -63,11 +64,13 @@ export function botItemChangeMail(
   const actor = lead?.event.actor
   const who =
     actor?.kind === 'owner'
-      ? 'Your owner'
+      ? actor.person
+        ? `Your owner's teammate ${actor.person.name}`
+        : 'Your owner'
       : actor?.kind === 'bot'
         ? actor.botId === lead?.item.ownerBotId
           ? 'Your other chat'
-          : 'Another agent'
+          : (reassignedFromName(lead?.event, actor.botId) ?? 'Another agent')
         : actor?.kind === 'orca'
           ? 'Kairo'
           : null
@@ -110,12 +113,20 @@ export function botItemChangeMail(
     event.kind === 'status' && !movedByReply(event, item) ? [statusOf(event.data.to)] : []
   )
   const answered = lines.some(({ event }) => isAnswer(event))
+  const reassigned = lines.find((l) => l.event.kind === 'reassigned' && !l.item.assigneeKind)
+  const ownerAssigned = lines.some(({ item }) => item.assigneeKind === 'owner')
   const next = [
+    reassigned
+      ? `This item is now assigned to you (status: ${STATUS_WORDS[reassigned.item.status]}). Read its full context, links and activity with \`orca bot item show ${reassigned.item.number}\`, then pick it up from there.`
+      : null,
+    ownerAssigned
+      ? 'This item is currently assigned to your owner; stay silent unless they asked you to act.'
+      : null,
     answered
-      ? 'Your owner answered your question, and the item is In progress again: carry on with that answer. A new set of questions replaces any earlier ones still unanswered, so include an earlier question again only if it still matters.'
+      ? `${who} answered your question, and the item is In progress again: carry on with that answer. A new set of questions replaces any earlier ones still unanswered, so include an earlier question again only if it still matters.`
       : null,
     replied
-      ? 'Your owner replied to your question, so the item moved to In progress. A new set of questions replaces any earlier ones still unanswered, so include an earlier question again only if it still matters.'
+      ? `${who} replied to your question, so the item moved to In progress. A new set of questions replaces any earlier ones still unanswered, so include an earlier question again only if it still matters.`
       : null,
     tos.some(isClosed)
       ? 'If something linked to a closed item is still running, stop or redirect it.'
@@ -239,9 +250,22 @@ function changeWords(event: BotItemEventRecord): string | null {
       return 'edited it'
     case 'linked':
       return 'linked to it'
+    case 'reassigned': {
+      const a = botItemEventAssignee(event.data.from)
+      const who =
+        a?.kind === 'owner' ? 'your owner' : a?.name ? inlineUntrusted(a.name, 120) : 'another bot'
+      const from = !a || isSameBotItemActorAssignee(event.actor, a) ? null : who
+      const note = str(event.data.note)
+      return `${from ? `reassigned it to you from ${from}` : 'reassigned it to you'}${note ? `: "${inlineUntrusted(note, 400)}"` : ''}`
+    }
     default:
       return null
   }
+}
+
+function reassignedFromName(e: BotItemEventRecord | undefined, botId: string) {
+  const f = e?.kind === 'reassigned' ? botItemEventAssignee(e.data.from) : null
+  return f?.kind === 'bot' && f.botId === botId && f.name ? inlineUntrusted(f.name, 120) : null
 }
 
 /** The request mail an item made for another bot, or another chat, carries; the item is made once

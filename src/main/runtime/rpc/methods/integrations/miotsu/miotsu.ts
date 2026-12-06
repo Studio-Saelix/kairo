@@ -1,4 +1,5 @@
 import { defineMethod } from '../../../core'
+import { miotsuSelectionOf as selectionOf } from './miotsu-selection'
 import { getMiotsuConnectionService } from '../../../../../miotsu/credentials/miotsu-service'
 import { notifyMiotsuPushConnectionChanged } from '../../../../../miotsu/push/miotsu-push-runtime'
 import { getMiotsuIssueService } from '../../../../../miotsu/issues/miotsu-issue-service'
@@ -28,6 +29,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.connect',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: MiotsuConnect,
     handler: async (params) => {
       const result = await getMiotsuConnectionService().connect({
@@ -54,6 +56,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.status',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuStatus,
     handler: async (params) =>
       getMiotsuConnectionService().status(
@@ -63,6 +66,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.disconnect',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: MiotsuSelection,
     handler: async (params) => {
       const result = await getMiotsuConnectionService().disconnect({
@@ -79,6 +83,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.verify',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuSelection,
     handler: async (params) => {
       const selection = {
@@ -96,6 +101,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.get',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueGet,
     handler: async (params) =>
       getMiotsuIssueService().getIssue({
@@ -108,6 +114,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.list',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueList,
     handler: async (params) =>
       getMiotsuIssueService().listIssues({
@@ -136,6 +143,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.search',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueSearch,
     handler: async (params) =>
       getMiotsuIssueService().searchIssues({
@@ -158,6 +166,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.comments',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueComments,
     handler: async (params) =>
       getMiotsuIssueService().listComments({
@@ -175,6 +184,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.context',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueContext,
     handler: async (params) =>
       getMiotsuIssueService().getContext({
@@ -188,6 +198,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.create',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueCreate,
     handler: async (params) =>
       getMiotsuIssueWriteService().createIssue({
@@ -206,6 +217,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.comment',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueComment,
     handler: async (params) =>
       getMiotsuIssueWriteService().createComment({
@@ -219,6 +231,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.transition',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueTransition,
     handler: async (params) =>
       getMiotsuIssueWriteService().transitionIssue({
@@ -233,6 +246,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.linkPr',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueLinkPullRequest,
     handler: async (params) =>
       getMiotsuIssueWriteService().linkPullRequest({
@@ -246,6 +260,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.unlinkPr',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuIssueUnlinkPullRequest,
     handler: async (params) =>
       getMiotsuIssueWriteService().unlinkPullRequest({
@@ -257,6 +272,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.projects.list',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuProjectList,
     handler: async (params) =>
       getMiotsuIssueService().listProjects({
@@ -270,6 +286,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.projects.get',
     permission: 'workspace',
+    share: 'not-shared',
     params: MiotsuProjectGet,
     handler: async (params) =>
       getMiotsuIssueService().getProject({
@@ -280,15 +297,3 @@ export const MIOTSU_METHODS = [
   ...MIOTSU_OBJECTIVE_METHODS,
   ...MIOTSU_PUSH_METHODS
 ]
-
-function selectionOf(params: { installationId?: string; apiOrigin?: string; account?: string }): {
-  installationId?: string
-  apiOrigin?: string
-  account?: string
-} {
-  return {
-    ...(params.installationId === undefined ? {} : { installationId: params.installationId }),
-    ...(params.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
-    ...(params.account === undefined ? {} : { account: params.account })
-  }
-}

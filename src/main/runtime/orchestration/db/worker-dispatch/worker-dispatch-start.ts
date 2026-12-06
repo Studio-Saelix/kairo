@@ -5,7 +5,12 @@ import { ORCHESTRATION_CONTRACT_VERSION as CURRENT_CONTRACT_VERSION } from '../.
 import { generateId } from '../generated-id'
 import type { OrchestrationDb } from '../orchestration-db'
 import { insertStartingDispatchContextRow } from '../dispatch-row-writer'
-import { recordedCreatorIdentity, type DispatchCreator } from '../dispatch-depth'
+import {
+  inheritConnectorTurnSource,
+  recordedCreatorIdentity,
+  type DispatchCreator
+} from '../dispatch-depth'
+import { getProvenRemoteDispatchCreator } from '../remote-owned/remote-placement-hold'
 import { transitionLifecycleWithDb } from '../lifecycle-transition'
 import { taskNotFoundError } from '../../coordinator/dispatch/task-dispatch-refusal'
 import { claimTaskForStart } from '../tasks/task-start-claim'
@@ -18,7 +23,8 @@ import {
   type RetainedWorkerAuthority
 } from '../worker-terminal/worker-terminal-transfer'
 import { RETAINED_CHAT_BEFORE_BRIEF_STAGE } from './restart-cut-worker-start'
-import { dispatchedTaskCount } from './objective-dispatched-task-count'
+import { assertObjectiveSlotAvailable } from './objective-dispatched-task-count'
+import { reopenSettledAdoptedTask } from './reopen-settled-adopted-task'
 
 export function createStartingWorkerDispatch(
   this: OrchestrationDb,
@@ -143,16 +149,7 @@ export function createStartingWorkerDispatch(
       )
     }
     const { priorFailures } = claimTaskForStart(this, task, { retryOf: params.retryOf })
-    if (
-      params.objectiveSlotLimit !== undefined &&
-      dispatchedTaskCount(this.db, task.run_id) >= params.objectiveSlotLimit
-    ) {
-      throw new OrchestrationError(
-        'task_not_startable',
-        `Run ${task.run_id} already has ${params.objectiveSlotLimit} dispatched objective Tasks.`,
-        { taskId: task.id, effectsApplied: false }
-      )
-    }
+    assertObjectiveSlotAvailable(this.db, task, params.objectiveSlotLimit)
 
     const id = generateId('ctx')
     const creatorDispatchId = this.resolveCreatorDispatchId(params.creator)
@@ -187,6 +184,21 @@ export function createStartingWorkerDispatch(
           accepting.requestId
         )
     }
+    const retryEarlier = params.retryOf ? this.getDispatchContextById(params.retryOf) : undefined
+    const followUpEarlier = params.followUpOf
+      ? this.getDispatchContextById(params.followUpOf)
+      : undefined
+    const earlierDispatches = [retryEarlier, followUpEarlier].filter(
+      (row): row is DispatchContextRow => Boolean(row)
+    )
+    const retryRemoteEarlier =
+      params.retryOf && !retryEarlier
+        ? getProvenRemoteDispatchCreator(this, params.retryOf, task.run_id)
+        : undefined
+    const creator = inheritConnectorTurnSource(recordedCreatorIdentity(params.creator), [
+      ...earlierDispatches.filter((row) => row.run_id === task.run_id),
+      retryRemoteEarlier
+    ])
     insertStartingDispatchContextRow(this.db, {
       id,
       runId: task.run_id,
@@ -199,23 +211,14 @@ export function createStartingWorkerDispatch(
       creatorDispatchId,
       followUpOfDispatchId: params.followUpOf ?? null,
       originRef:
-        params.originRef ??
-        [params.retryOf, params.followUpOf]
-          .map((earlier) => (earlier ? this.getDispatchContextById(earlier)?.origin_ref : null))
-          .find((ref) => ref) ??
-        null,
+        params.originRef ?? earlierDispatches.find((row) => row.origin_ref)?.origin_ref ?? null,
       forMessageId:
         params.forMessageId ??
-        [params.retryOf, params.followUpOf]
-          .map((earlier) => (earlier ? this.getDispatchContextById(earlier)?.for_message_id : null))
-          .find((ref) => ref) ??
+        earlierDispatches.find((row) => row.for_message_id)?.for_message_id ??
         null,
       chatLineage:
-        params.chatLineage === true ||
-        [params.retryOf, params.followUpOf].some(
-          (earlier) => earlier && this.getDispatchContextById(earlier)?.chat_lineage === 1
-        ),
-      ...recordedCreatorIdentity(params.creator)
+        params.chatLineage === true || earlierDispatches.some((row) => row.chat_lineage === 1),
+      ...creator
     })
     if (params.takesMailOf) {
       takeFollowUpMail(this, params.takesMailOf, id)
@@ -289,31 +292,4 @@ export function attachWorkerDispatchStart(ctor: { prototype: object }): void {
   Object.assign(ctor.prototype, {
     createStartingWorkerDispatch
   })
-}
-
-/** A Task its paired coordinator reopened gets a new attempt here once its latest attempt settled. */
-function reopenSettledAdoptedTask(
-  db: OrchestrationDb,
-  task: TaskRow,
-  runId: string | undefined
-): void {
-  if (task.run_id !== runId) {
-    throw taskNotFoundError(`Task ${task.id} was not found in Run ${runId ?? ''}.`, {
-      taskId: task.id
-    })
-  }
-  const latest = db.getDispatchContext(task.id)
-  const worker = latest ? db.getWorkerDispatch(latest.id) : undefined
-  const settled = worker
-    ? ['succeeded', 'failed', 'stopped', 'abandoned'].includes(worker.state)
-    : !latest || ['completed', 'failed', 'circuit_broken'].includes(latest.status)
-  // A pending Task still waits on its dependencies; the ordinary promotion readies it.
-  if (settled && task.status !== 'ready' && task.status !== 'pending') {
-    transitionLifecycleWithDb(db.db, {
-      entity: 'task',
-      id: task.id,
-      from: task.status,
-      to: 'ready'
-    })
-  }
 }

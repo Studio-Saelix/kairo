@@ -2,10 +2,15 @@ import { shell, type WebContents } from 'electron'
 import { normalizeExternalBrowserUrl } from '../../../shared/browser/navigation/browser-url'
 import { isRendererDocumentNavigation } from './renderer-document-navigation'
 
-/** Keep remote documents from inheriting an Orca window's privileged preload. */
+// Kairo has no privileged mailto recipient; remote documents only open browser URLs.
+export function normalizePrivilegedExternalUrl(rawUrl: string): string | null {
+  return normalizeExternalBrowserUrl(rawUrl)
+}
+
+/** Keep remote documents from inheriting a Kairo window's privileged preload. */
 export function installPrivilegedWindowNavigationPolicy(contents: WebContents): void {
   contents.setWindowOpenHandler(({ url }) => {
-    const externalUrl = normalizeExternalBrowserUrl(url)
+    const externalUrl = normalizePrivilegedExternalUrl(url)
     if (externalUrl) {
       void shell.openExternal(externalUrl)
     }
@@ -17,7 +22,7 @@ export function installPrivilegedWindowNavigationPolicy(contents: WebContents): 
     if (isRendererDocumentNavigation(contents.getURL(), url)) {
       return
     }
-    const externalUrl = normalizeExternalBrowserUrl(url)
+    const externalUrl = normalizePrivilegedExternalUrl(url)
     if (externalUrl) {
       void shell.openExternal(externalUrl)
     }

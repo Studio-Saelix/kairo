@@ -18,7 +18,6 @@
 1 src/main/daemon/process-scopes/daemon-cgroup-scope.ts
 1 src/main/daemon/process-scopes/daemon-user-manager-lifetime.ts
 1 src/main/daemon/process-scopes/terminal-scopes.ts
-1 src/main/daemon/pty-subprocess/shell-launch-plan.ts
 1 src/main/emulator/serve-sim-runtime-materializer.ts
 3 src/main/filesystem/atomic-file-publication.ts
 1 src/main/git/command-runner/git-exec-file-sync.ts
@@ -32,7 +31,6 @@
 1 src/main/persistence/profile-state/recovery/profile-state-recovery-copy.ts
 1 src/main/plugins/catalog/plugin-private-marketplace-ssh-shim.cjs
 1 src/main/pty/process-retirement/posix-pty-process-table.ts
-1 src/main/pty/shell-startup/pwsh.ts
 2 src/main/pty/shell-startup/zsh-startup-hook-pty-harness.ts
 1 src/main/runtime/integrations/skill/runtime-skill-install-authority.ts
 2 src/main/startup/cli-launch/cli-launch-redirect.ts

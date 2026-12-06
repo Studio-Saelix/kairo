@@ -26,7 +26,7 @@ After the branch is pushed, use the Source Control panel's hosted review action 
 
 If Orca needs to run a follow-up commit as part of the Create PR flow and that commit fails — hooks reject it, or the working tree has an uncommittable state — the dialog surfaces a detailed failure summary with the hook output and next-step buttons instead of dropping you back into the panel with no context. Use **Fix with AI** from the summary to hand the failure to an agent, or resolve it yourself and rerun.
 
-Use **Generate pull request details with AI** in the create-review dialog when you want Orca to draft the title, description, and draft state from the branch diff and commits. Generated copy aims for short ELI5 problem/solution sections and linked-issue guidance (`Fixes` vs `Refs` when a GitHub issue is attached). Orca keeps your selected base branch, rejects empty descriptions, and surfaces a clear error so you can retry instead of shipping a blank body. Review the fields before creating the review.
+Use **Generate pull request details with AI** in the create-review dialog when you want Orca to draft the title, description, and draft state from the branch diff and commits. Generated copy aims for short ELI5, What Changed, and Why sections, linked-issue guidance (`Fixes` vs `Refs` when a GitHub issue is attached), and a Visual Proof section it leaves for you to attach an image or marks `No visual proof` with one short clause when the change cannot have one. Orca keeps your selected base branch, rejects empty descriptions, and surfaces a clear error so you can retry instead of shipping a blank body. Review the fields before creating the review.
 
 ## Per-repo AI action recipes
 

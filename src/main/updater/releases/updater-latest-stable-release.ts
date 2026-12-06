@@ -5,8 +5,53 @@ import {
   KAIRO_RELEASES_TAG_PATH
 } from '../../../shared/releases/kairo-releases'
 import { isPrereleaseVersion, isValidVersion } from './updater-fallback'
-import { getPlatformManifestStatus, requestReleaseHead } from './updater-release-readiness'
+import {
+  getPlatformManifestStatus,
+  requestReleaseHead,
+  type PlatformManifestStatus
+} from './updater-release-readiness'
+import { raceWithAbort } from './updater-release-delay'
 import { isHeldForDaemonProtocol } from './updater-daemon-protocol-hold'
+
+const LATEST_RELEASE_URL = KAIRO_RELEASES_LATEST_URL
+let inFlightLatestReleaseTag: Promise<string | null> | null = null
+
+async function resolveLatestStableTagName(signal?: AbortSignal): Promise<string | null> {
+  if (signal?.aborted) {
+    return null
+  }
+  const existing = inFlightLatestReleaseTag
+  if (existing) {
+    return raceWithAbort(existing, signal)
+  }
+  const load = (async (): Promise<string | null> => {
+    try {
+      // Resolve only the release-page redirect; installer redirects continue on to signed storage URLs.
+      const response = await requestReleaseHead(LATEST_RELEASE_URL, 'manual')
+      if (!response?.redirectUrl || response.statusCode < 300 || response.statusCode >= 400) {
+        return null
+      }
+      const target = new URL(response.redirectUrl, LATEST_RELEASE_URL)
+      const tagPathRe = new RegExp(`^${escapeRegExp(KAIRO_RELEASES_TAG_PATH)}([^/]+)$`)
+      const match = target.pathname.match(tagPathRe)
+      if (target.origin !== new URL(LATEST_RELEASE_URL).origin || !match) {
+        return null
+      }
+      const tag = decodeURIComponent(match[1])
+      const version = normalizeTagToVersion(tag)
+      return !isValidVersion(version) || isPrereleaseVersion(version) ? null : tag
+    } catch {
+      return null
+    }
+  })()
+  inFlightLatestReleaseTag = load
+  void load.finally(() => {
+    if (inFlightLatestReleaseTag === load) {
+      inFlightLatestReleaseTag = null
+    }
+  })
+  return raceWithAbort(load, signal)
+}
 
 export type LatestStableReleaseTagResult = {
   tag: string | null
@@ -20,31 +65,31 @@ function escapeRegExp(value: string): string {
 
 export async function fetchLatestStableReleaseTag(
   currentVersion: string,
-  runningDaemonProtocolVersion: number = PROTOCOL_VERSION
+  runningDaemonProtocolVersion: number = PROTOCOL_VERSION,
+  options: {
+    probeTagReadiness?: (tag: string, signal?: AbortSignal) => Promise<PlatformManifestStatus>
+    skipDaemonProtocolHold?: boolean
+    signal?: AbortSignal
+  } = {}
 ): Promise<LatestStableReleaseTagResult> {
+  if (options.signal?.aborted) {
+    return { tag: null }
+  }
   try {
-    // Resolve only the release-page redirect; installer redirects continue on to signed storage URLs.
-    const latestUrl = KAIRO_RELEASES_LATEST_URL
-    const response = await requestReleaseHead(latestUrl)
-    if (!response?.redirectUrl || response.statusCode < 300 || response.statusCode >= 400) {
+    const tag = await resolveLatestStableTagName(options.signal)
+    if (!tag) {
       return { tag: null }
     }
-    const target = new URL(response.redirectUrl, latestUrl)
-    const tagPathRe = new RegExp(`^${escapeRegExp(KAIRO_RELEASES_TAG_PATH)}([^/]+)$`)
-    const match = target.pathname.match(tagPathRe)
-    if (target.origin !== new URL(latestUrl).origin || !match) {
-      return { tag: null }
-    }
-    const tag = decodeURIComponent(match[1])
     const version = normalizeTagToVersion(tag)
-    if (!isValidVersion(version) || isPrereleaseVersion(version)) {
-      return { tag: null }
-    }
-    const manifest = await getPlatformManifestStatus(tag)
+    const manifest = await (options.probeTagReadiness ?? getPlatformManifestStatus)(
+      tag,
+      options.signal
+    )
     if (manifest.readiness !== 'ready') {
       return { tag: null }
     }
-    return isHeldForDaemonProtocol(currentVersion, runningDaemonProtocolVersion, version, manifest)
+    return !options.skipDaemonProtocolHold &&
+      isHeldForDaemonProtocol(currentVersion, runningDaemonProtocolVersion, version, manifest)
       ? { tag: null, daemonProtocolHeldTag: tag }
       : { tag }
   } catch {

@@ -45,6 +45,8 @@ function lineCopy(line: UpdateStatusLine, t: Translate, intlLocale: string): Lin
       return { full: t('settings.about.status.checking', 'Checking…') }
     case 'up-to-date':
       return { full: t('settings.about.status.upToDate', 'Up to date') }
+    case 'release-not-ready':
+      return { full: t('updates.releaseNotReady.title', 'No update yet') }
     case 'held':
       return {
         full: t('settings.about.status.heldUntil', '{{version}} on hold until {{date}}', {
@@ -110,7 +112,7 @@ function releaseNotesUrl(status: UpdateStatus, version: string): string {
 }
 
 /** Dev builds carry a long build suffix; the semver must stay whole, so only the suffix truncates. */
-function splitVersion(version: string | null): { semver: string; suffix: string } {
+export function splitVersion(version: string | null): { semver: string; suffix: string } {
   if (!version) {
     return { semver: '…', suffix: '' }
   }

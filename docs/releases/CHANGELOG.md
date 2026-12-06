@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.1](https://github.com/Studio-Saelix/kairo/compare/v0.2.0...v0.2.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **release:** make release automation version independent ([6159d5a](https://github.com/Studio-Saelix/kairo/commit/6159d5a50b0c1f85e42c41d5b433f511a6a1f135))
+
+
+### Maintenance
+
+* sync upstream v1.4.291 ([e08be79](https://github.com/Studio-Saelix/kairo/commit/e08be7959cba044ca6d66d97ac6e898cafc2d238))
+
 ## [0.2.0](https://github.com/Studio-Saelix/kairo/compare/v0.1.0...v0.2.0) (2026-12-03)
 
 

@@ -1,77 +1,53 @@
 ## ELI5
 
-<!-- Simple high-level explanation, in plain language. No jargon. -->
+<!-- One or two sentences in plain language. No jargon. What does a user notice? -->
 
 ## What Changed
 
-<!-- Describe the change clearly and keep scope tight. Cover the before and after as the user experiences it, and the mechanism you changed — not just the symptom. -->
+<!-- Before and after as the user experiences it, plus the mechanism you changed. Keep scope tight. -->
 
 ## Why
 
-<!-- What problem does this solve, and why is this approach better than the alternatives you considered? -->
+<!-- The problem this solves, and why this approach over the alternatives you considered. -->
 
 ## Linked Issue
 
-_If you do not have one and are an outside contributor, your PR **will** be ignored. Refs is not sufficient. Link an actual issue_
-<!-- Link the issue this PR addresses, there should ALWAYS be one (for outside contributors) -->
-<!-- SPECIAL CASE: If you are a maintainer (member of the Studio Saelix org) AVOID opening needless issues. Only attach pre-existing ones -->
+<!-- Fixes #123 for a complete fix, Refs #123 for a partial one. External contributors must link an issue. -->
 
 Fixes #
 
 ## Visual Proof
 
-<!-- REQUIRED for UI / behavior changes. Please attach a BEFORE and AFTER that can easily be tabbed/switched. Use videos for when appropriate over screenshots -->
-<!-- If there is truly no visual or interaction change, write exactly: `N/A` and briefly say why. -->
-<!-- For attachments NEVER add directly to the PR files (do not commit to files), use `gh image` extension or drag + drop (works for any attachment) -->
+<!-- Attach screenshots or a short video. When the change alters an existing surface, include before and after in a form a reviewer can switch between. Do not describe what a screenshot would show: attach the image. If this PR cannot produce visual proof (docs, CI, backend-only, dependency, release), write exactly `No visual proof` and at most one short clause saying why. Attach with the gh image extension or drag and drop; never commit files. -->
 
 ## Testing
 
-<!-- How did you verify this? Steps a reviewer can follow. Which platforms did you actually test (macOS / Linux / Windows / SSH)? -->
+<!-- What you ran or clicked, and what you observed. Name the platforms you actually tested where it matters. -->
 
-- [ ] I manually tested these changes locally
-- [ ] Automated tests added/updated, or explained why not below
-- [ ] Every added test fails without this change and avoids the [test anti-patterns](https://github.com/Studio-Saelix/kairo/blob/main/docs/agents-md-refs/test-antipatterns.md)
+- [ ] Manually tested locally
+- [ ] Automated tests added or updated, or explained below why not
+- [ ] Each added test fails without this change
 
 ## Performance
 
-<!-- Required. Does this change make anything run more often, do more work, or use more memory? Consider:
-- Hot paths: startup, rendering, typing, terminal output, IPC, polling
-- Disk reads and writes, git and other subprocesses
-- Scale: many chats, projects, worktrees or files, and very large ones
-- How you measured it, or how you reasoned about it
-- The trade-off, if any, and why it is worth it
-If you find a real performance problem, fix it in this PR rather than only describing it.
-Most PRs need one line: finish the sentence below, e.g. "None, because this only runs when the settings page opens." -->
+<!-- Does this run more often, do more work, or use more memory? Hot paths, disk, subprocesses, scale. How you measured, or how you reasoned. Most changes need one line. -->
 
 None, because
 
 ## Risk
 
-<!-- What could this break, and for whom? Name the riskiest part of the change and what users would see if it went wrong. Call out anything that crosses a boundary: saved data or settings, older paired phones or SSH servers, other platforms, agents, or performance. Say how to back it out: a plain revert, or what a revert would not undo. -->
+<!-- What could break, for whom, and how to back it out. Name the riskiest part. Cover saved data or settings, older clients or nodes, other platforms, and mixed-version operation. -->
 
-**Level:** <!-- Low, Medium, or High -->
-
-## AI Disclosure
-
-<!-- DO NOT FILL IN IF YOU ARE STABLYAI TEAM MEMBER (INTERNAL CONTRIBUTOR), IGNORE SECTION: -->
-<!-- Which AI model if anyone was used, please state the details -->
-
-## Review
-
-## Agent skill upstream boundary
-
-- [ ] Not applicable, or this change copies or mechanically translates no upstream skill-installer source, tests, fixtures, registry entries, path tables, comments, or documentation.
-
-## Notes
-
-Ensure no issues in: Security, Cross-platform support (Linux, Windows, Mac), Remote SSH, Mobile, general backwards compatibility, performance
+**Level:** <!-- Low, Medium, High -->
 
 ## Checklist
 
-- [ ] This PR is small and focused
-- [ ] I explained what changed and why (ELI5, the user-facing before/after, the mechanism, and why over the alternatives)
-- [ ] I stated the risk: what could break, for whom, and how to back it out
-- [ ] Before/after screenshots or videos attached for UI changes, or `N/A` with reason
-- [ ] Self-reviewed for correctness, security, and performance
-- [ ] Cross-platform, SSH/remote, and path/shortcut impact considered (or N/A)
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` pass (or CI will cover; local preferred)
+- [ ] Small and focused, one concern
+- [ ] What changed and why explained
+- [ ] Risk stated, with the back-out
+- [ ] Before/after screenshots attached, or `No visual proof` with a one-line reason
+- [ ] Self-reviewed for correctness, security and performance
+- [ ] Lint, typecheck, tests and build pass locally, or CI covers them
+- [ ] Database changes are additive and forward-only, and rolling back is safe
+- [ ] No secrets, credentials, real hostnames or IPs
+- [ ] Not applicable, or this change copies or mechanically translates no upstream skill-installer source, tests, fixtures, registry entries, path tables, comments, or documentation.

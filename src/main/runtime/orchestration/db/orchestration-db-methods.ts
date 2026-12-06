@@ -1,9 +1,11 @@
 import type { AttemptObservationStoreMethods } from './attempt-observation-store'
+import type { BotGroupStoreDbMethods } from './bot-groups/bot-group-store-db'
 import type { CoordinatorRunStoreMethods } from './coordinator-runs/coordinator-run-store'
 import type { DecisionGateStoreMethods } from './decision-gates/decision-gate-store'
 import type { DispatchCompletionMethods } from './dispatch-context/dispatch-completion'
 import type { DispatchContextStoreMethods } from './dispatch-context/dispatch-context-store'
 import type { DispatchProgressMethods } from './dispatch-context/dispatch-progress'
+import type { DispatchBriefMethods } from './dispatch-context/dispatch-brief'
 import type { DispatchLinksByIdMethods } from './dispatch-context/dispatch-links-by-id'
 import type { SessionPartyRowsMethods } from './worker-terminal/session-party-rows'
 import type { DispatchLookupMethods } from './dispatch-context/dispatch-lookup'
@@ -73,6 +75,7 @@ import type { MiotsuObjectiveReceiptStoreMethods } from './miotsu-objectives/mio
 import type { MiotsuObjectiveExecutionStoreMethods } from './miotsu-objectives/miotsu-objective-execution-store'
 
 export type OrchestrationDbMethods = AttemptObservationStoreMethods &
+  BotGroupStoreDbMethods &
   BotRequestStoreMethods &
   BotConversationActsForMethods &
   BotRunResendMethods &
@@ -138,6 +141,7 @@ export type OrchestrationDbMethods = AttemptObservationStoreMethods &
   DispatchDepthMethods &
   DispatchCompletionMethods &
   DispatchProgressMethods &
+  DispatchBriefMethods &
   WorkerReportSettlementMethods &
   DecisionGateStoreMethods &
   CoordinatorRunStoreMethods &

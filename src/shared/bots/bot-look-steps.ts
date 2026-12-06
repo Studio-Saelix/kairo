@@ -7,7 +7,6 @@ import type {
 } from '../native-chat/native-chat-types'
 import { pairToolBlocks } from '../native-chat/tools/native-chat-tool-pairs'
 import { nativeChatFullCommand } from '../native-chat/tools/native-chat-tool-input-text'
-import { CLI_COMMAND_NAME } from '../app-lifecycle/identity/product-identity'
 import { suggestionLinkLabel, suggestionSource, type SuggestionSource } from './bot-look-around'
 
 export type LookStepState = 'running' | 'done' | 'failed'
@@ -31,11 +30,6 @@ export type LookStep = { position: number } & (
       state: LookStepState
     }
 )
-
-/** A bot's commands name Kairo's CLI through a shell default; the owner knows it as `kairo`. */
-export function withPlainOrcaCli(text: string): string {
-  return text.replaceAll(`"\${KAIRO_CLI_COMMAND:-${CLI_COMMAND_NAME}}"`, CLI_COMMAND_NAME)
-}
 
 /** Shown while a look runs; older steps scroll off. */
 export const LOOK_STEPS_SHOWN = 8

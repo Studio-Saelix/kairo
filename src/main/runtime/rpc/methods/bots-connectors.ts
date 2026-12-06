@@ -1,4 +1,4 @@
-// `kairo bot connectors`: what a bot can use where, read live on this computer and from Orca Cloud.
+// `kairo bot connectors`: what a bot can use where, read live on this computer and from Kairo Cloud.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import {
@@ -37,6 +37,7 @@ const CapabilitiesResult = lazyZodSchema(() =>
 export const BOT_CONNECTORS_METHOD = defineMethod({
   name: 'bots.connectors',
   permission: 'workspace',
+  share: 'not-shared',
   params: BotConnectors,
   handler: async ({ callerSessionId }, context): Promise<BotConnectorsView> => {
     const { runtime, pairedDeviceId } = context
@@ -71,7 +72,7 @@ export const BOT_CONNECTORS_METHOD = defineMethod({
               ? places.message
               : places && !places.ok
                 ? places.message
-                : 'Orca Cloud could not list them.'
+                : 'Kairo Cloud could not list them.'
         }
     const googleConnect = await resolveGoogleConnect()
     return {

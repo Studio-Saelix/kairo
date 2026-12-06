@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  describeAutomationEventTrigger,
   formatAutomationEventTrigger,
   offeredEvents,
   parseAutomationEventTrigger
@@ -27,6 +28,15 @@ describe('--on trigger specs', () => {
     const trigger = parseAutomationEventTrigger('slack.message subject=T:C:1 contains="a b"')
     expect(formatAutomationEventTrigger(trigger)).toBe('slack.message contains="a b" subject=T:C:1')
     expect(parseAutomationEventTrigger(formatAutomationEventTrigger(trigger))).toEqual(trigger)
+  })
+
+  it('says "1 minute" for a calendar rule one minute before an event', () => {
+    const describeBefore = (before: number) =>
+      describeAutomationEventTrigger(
+        parseAutomationEventTrigger(`calendar.starting_soon before=${before}`)
+      )
+    expect(describeBefore(1)).toBe('1 minute before an event on the primary calendar starts')
+    expect(describeBefore(15)).toBe('15 minutes before an event on the primary calendar starts')
   })
 
   it('parses and formats webhook filters for a new hook', () => {
@@ -272,7 +282,7 @@ describe('--on trigger specs', () => {
     expect(older).not.toContain('github.ci_passed  when')
     expect(older).not.toContain('label=<name>')
     expect(older).toContain('github.ci_failed  when')
-    expect(older).toContain("Scout's Orca Cloud doesn't send github.ci_passed")
+    expect(older).toContain("Scout's Kairo Cloud doesn't send github.ci_passed")
     expect(offeredEvents('github', bot)).not.toContain('ci_passed')
     expect(offeredEvents('github', bot)).toContain('ci_failed')
     const newer = { ...bot, githubEvents2: true }
@@ -289,20 +299,20 @@ describe('--on trigger specs', () => {
     )
   })
 
-  it('says which host is not signed in to Orca Cloud, and on a headless server how it signs in', () => {
+  it('says which host is not signed in to Kairo Cloud, and on a headless server how it signs in', () => {
     const desktop = formatAutomationTriggerOptions(undefined, {
       name: 'Scout',
       cloudSignedOut: true,
       signInServer: null
     })
     expect(desktop).toContain(
-      "This computer isn't signed in to Orca Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Orca Cloud"
+      "This computer isn't signed in to Kairo Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Kairo Cloud"
     )
     expect(desktop).not.toContain('orca auth login')
     // An older host doesn't say whether it has a window: its terminal sign-in stays in view.
     const older = formatAutomationTriggerOptions(undefined, { name: 'Scout', cloudSignedOut: true })
     expect(older).toContain(
-      "This computer isn't signed in to Orca Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Orca Cloud"
+      "This computer isn't signed in to Kairo Cloud, and Slack, GitHub, Linear and webhook events reach Scout through Kairo Cloud"
     )
     expect(older).toContain(
       'On a server with no Kairo window, `kairo auth login` on it signs it in.'
@@ -312,7 +322,7 @@ describe('--on trigger specs', () => {
       cloudSignedOut: true,
       signInServer: 'box1'
     })
-    expect(server).toContain("This Kairo server (box1) isn't signed in to Orca Cloud")
+    expect(server).toContain("This Kairo server (box1) isn't signed in to Kairo Cloud")
     expect(server).toContain('`kairo auth login` in a terminal on box1')
   })
 })

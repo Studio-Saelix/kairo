@@ -5,30 +5,35 @@ import { stopOrcadAutomationScheduler } from '../../host-runtime/orcad-automatio
 import { holdOrcadTerminalAdmissionUntilExit } from './orcad-stop-terminal-admission'
 
 // Keep daemon imports lazy so entry loading cannot initialize native code.
-async function retireLazily(): Promise<OrcadDaemonRetirement> {
+async function retireLazily(signal?: AbortSignal): Promise<OrcadDaemonRetirement> {
   const { retireOrcadDaemonIfIdle } = await import('../../daemon/orcad-daemon-retirement')
-  return retireOrcadDaemonIfIdle()
+  return retireOrcadDaemonIfIdle(signal ? { signal } : {})
 }
 
 /** Record managed-stop outcomes without vetoing the stop. */
 export async function prepareOrcadManagedStop(
   request: OrcadManagedStopRequest,
-  retire: () => Promise<OrcadDaemonRetirement> = retireLazily,
+  retire: (signal?: AbortSignal) => Promise<OrcadDaemonRetirement> = retireLazily,
   stopAutomations: () => void = stopOrcadAutomationScheduler,
-  holdTerminalAdmission: () => void = holdOrcadTerminalAdmissionUntilExit
+  holdTerminalAdmission: () => void = holdOrcadTerminalAdmissionUntilExit,
+  signal?: AbortSignal
 ): Promise<void> {
   // Fence spawns before potentially slow daemon retirement.
   holdTerminalAdmission()
   // Stop dispatch before census so new runs cannot race shutdown.
   stopAutomations()
-  if (!request.retireIdleDaemon) {
+  if (!request.retireIdleDaemon || signal?.aborted) {
     return
   }
-  const outcome = await retire().catch((error: unknown): OrcadDaemonRetirement => ({
+  const outcome = await retire(signal).catch((error: unknown): OrcadDaemonRetirement => ({
     retirement: 'unverifiable',
     liveSessions: null,
     reason: `Retirement failed: ${error instanceof Error ? error.message : String(error)}`
   }))
+  // Late completion after the bounded prepare budget elapsed must not write stale receipts.
+  if (signal?.aborted) {
+    return
+  }
   try {
     persistOrcadDaemonRetirementRecord(request, outcome)
   } catch (error) {

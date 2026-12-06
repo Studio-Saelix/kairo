@@ -23,6 +23,12 @@ const NON_UNIT_TEST_RUNNERS = [
     mirrors: ["testDir: './e2e'", "testMatch: '**/*.spec.ts'"]
   },
   {
+    name: 'layout owner switch-on Playwright',
+    include: ['tests/layout-owner-e2e/**/*.spec.ts'],
+    sources: ['tests/layout-owner-playwright.config.ts'],
+    mirrors: ["testDir: './layout-owner-e2e'", "testMatch: '**/*.spec.ts'"]
+  },
+  {
     name: 'component fixtures Playwright',
     include: ['tests/component-fixtures/**/*.spec.ts'],
     sources: ['tests/component-fixtures/playwright.config.ts'],
@@ -103,6 +109,12 @@ export const TEST_RUNNERS = [
     within: UNIT_INCLUDE,
     sources: ['.github/workflows/pr.yml', '.github/workflows/unit-tests.yml'],
     mirrors: DEDICATED_UNIT_FILES.map((glob) => glob.replace(/\*\*$/, ''))
+  },
+  {
+    name: 'PR body checker (node:test)',
+    include: ['.github/scripts/check-pr-body-headings.test.mjs'],
+    sources: ['.github/workflows/pr.yml'],
+    mirrors: ['node --test .github/scripts/check-pr-body-headings.test.mjs']
   },
   ...NON_UNIT_TEST_RUNNERS
 ]
