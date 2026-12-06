@@ -91,6 +91,7 @@ export function buildPullRequestFieldsPrompt(
     '- Keep the base branch as the current base unless the diff clearly targets a different branch.',
     '- Title: concise, specific, no trailing period.',
     '- Body: start with `## ELI5`, then `## What Changed`, then `## Why`, in plain language before details.',
+    '- Visual Proof: never write a description of a screenshot or a link to a private record; leave the section for the author to attach an image, or write "No visual proof" with one short clause when the change cannot have any.',
     '- When the current description already carries headings, use them verbatim and do not add sections.',
     '- Reuse equivalent existing sections instead of duplicating them.',
     linkedIssueRule,

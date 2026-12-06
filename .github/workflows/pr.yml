@@ -1331,9 +1331,15 @@ jobs:
         with:
           fetch-depth: 1
           filter: blob:none
-          sparse-checkout: .github/scripts/check-pr-body-headings.mjs
+          sparse-checkout: |
+            .github/scripts/check-pr-body-headings.mjs
+            .github/scripts/check-pr-body-headings.test.mjs
+            .github/pull_request_template.md
           sparse-checkout-cone-mode: false
           persist-credentials: false
+
+      - name: Test PR body checker
+        run: node --test .github/scripts/check-pr-body-headings.test.mjs
 
       - name: Check PR body headings
         env:
