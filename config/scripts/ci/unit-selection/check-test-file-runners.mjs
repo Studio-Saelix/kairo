@@ -110,6 +110,12 @@ export const TEST_RUNNERS = [
     sources: ['.github/workflows/pr.yml', '.github/workflows/unit-tests.yml'],
     mirrors: DEDICATED_UNIT_FILES.map((glob) => glob.replace(/\*\*$/, ''))
   },
+  {
+    name: 'PR body checker (node:test)',
+    include: ['.github/scripts/check-pr-body-headings.test.mjs'],
+    sources: ['.github/workflows/pr.yml'],
+    mirrors: ['node --test .github/scripts/check-pr-body-headings.test.mjs']
+  },
   ...NON_UNIT_TEST_RUNNERS
 ]
 
