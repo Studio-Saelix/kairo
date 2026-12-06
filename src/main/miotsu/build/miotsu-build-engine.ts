@@ -7,52 +7,58 @@ import type { MiotsuBuildEnginePorts } from './miotsu-build-ports'
 import type { MiotsuBuildRecord, MiotsuBuildStore } from './miotsu-build-store'
 import { miotsuBuildConnectionKey } from './miotsu-build-store'
 import { startObjectiveJob } from './miotsu-build-objective-job'
-import { markObjectiveReceived } from './miotsu-build-objective-received'
+import { MiotsuJobRunner, type MiotsuJobEvent, type MiotsuJobGuard } from './miotsu-job-runner'
+import {
+  advanceExisting,
+  applyRevision,
+  replayJobs,
+  type MiotsuBuildReplayDeps,
+  type MiotsuBuildTransitionDeps
+} from './miotsu-build-engine-events'
+import type { MiotsuJobMailboxStore } from './miotsu-job-mailbox-store'
 import type {
   MiotsuBuildConnection,
   MiotsuBuildEngineContext,
-  ObjectiveJob,
   PreviousBuildRecord
 } from './miotsu-build-objective-types'
 import { selectionOf } from './miotsu-build-objective-values'
 
 export type { MiotsuBuildConnection } from './miotsu-build-objective-types'
 
-type CancelJob = Readonly<{
-  kind: 'cancel'
-  connection: MiotsuBuildConnection
-  objectiveId: string
-  revision: number
-}>
-
-type BuildJob = ObjectiveJob | CancelJob
+function jobKey(connection: MiotsuBuildConnection, objectiveId: string): string {
+  return `${miotsuBuildConnectionKey(connection)}\u0000${objectiveId}`
+}
 
 /**
- * Turns an objective frame addressed to this computer into a worktree, a claim and a started Run.
- * It admits and maps before claiming, releases instead of failing on a pre-start error, and never
- * creates a second workspace or Run for an objective, revision and execution reference. K4.
+ * One owner for every transition of a Miotsu job. Frames, cancels, newer revisions,
+ * scheduler advances and resumes enter one mailbox per (connection, objective); a
+ * newer revision is visible to an in-flight handler at its next checkpoint.
  */
 export class MiotsuBuildEngine {
-  private tail: Promise<void> = Promise.resolve()
-  private readonly queued = new Set<string>()
+  private readonly runner: MiotsuJobRunner
+  private replayTail: Promise<void> = Promise.resolve()
 
   constructor(
     private readonly store: MiotsuBuildStore,
-    private readonly ports: MiotsuBuildEnginePorts
-  ) {}
+    private readonly ports: MiotsuBuildEnginePorts,
+    private readonly mailbox: MiotsuJobMailboxStore
+  ) {
+    this.runner = new MiotsuJobRunner((event, guard) => this.handle(event, guard))
+  }
 
   async enqueueFrame(
     connection: MiotsuBuildConnection,
     deliveryId: string,
     frame: MiotsuPushObjectiveFrame | MiotsuPushCancelFrame
   ): Promise<void> {
+    const connectionKey = miotsuBuildConnectionKey(connection)
+    const key = jobKey(connection, frame.objectiveId)
     if (frame.type === 'cancel') {
-      this.schedule({
-        kind: 'cancel',
-        connection,
-        objectiveId: frame.objectiveId,
-        revision: frame.revision
+      await this.mailbox.recordCancel(connectionKey, frame.objectiveId, {
+        revision: frame.revision,
+        cancelledAt: frame.cancelledAt
       })
+      this.runner.submit(key, { kind: 'cancel', connection, frame })
       return
     }
     await this.enqueueObjective(connection, deliveryId, {
@@ -74,103 +80,138 @@ export class MiotsuBuildEngine {
       target: string | null
     }
   ): Promise<void> {
-    await markObjectiveReceived(
-      this.context(),
-      connection,
-      objective.objectiveId,
-      objective.revision
-    )
-    this.schedule({
-      kind: 'objective',
-      connection,
+    const connectionKey = miotsuBuildConnectionKey(connection)
+    const key = jobKey(connection, objective.objectiveId)
+    const frame: MiotsuPushObjectiveFrame = {
+      type: 'objective',
+      cursor: '',
       deliveryId,
       objectiveId: objective.objectiveId,
       revision: objective.revision,
+      graphVersion: '',
+      status: 'available',
+      ...(objective.repository === null ? {} : { repository: objective.repository }),
+      ...(objective.target === null ? {} : { target: objective.target })
+    }
+    await this.mailbox.recordFrame(connectionKey, objective.objectiveId, {
+      revision: objective.revision,
+      status: frame.status,
       repository: objective.repository,
       target: objective.target,
-      resume: true
+      deliveryId
     })
+    this.runner.submit(key, {
+      kind: 'revision',
+      connection,
+      objectiveId: objective.objectiveId,
+      revision: objective.revision
+    })
+    this.runner.submit(key, { kind: 'frame', connection, deliveryId, frame })
   }
 
-  /** Reconnect or a settings change retries records the engine could not start for a local reason. */
+  /** Reconnect or a settings change retries records and mailbox events left by a crash. */
   resume(connection: MiotsuBuildConnection, deliveryId: string): void {
-    this.tail = this.tail
-      .then(async () => {
-        const records = await this.store.recordsFor(miotsuBuildConnectionKey(connection))
-        for (const record of records) {
-          if (
-            record.stage !== 'blocked' &&
-            record.stage !== 'waiting' &&
-            record.stage !== 'workspace' &&
-            record.stage !== 'claimed'
-          ) {
-            continue
-          }
-          this.schedule({
-            kind: 'objective',
-            connection,
-            deliveryId,
-            objectiveId: record.objectiveId,
-            revision: record.revision,
-            repository: null,
-            target: null,
-            resume: true
-          })
-        }
-      })
+    this.replayTail = this.replayTail
+      .then(() => replayJobs(this.replayDeps(), connection, deliveryId))
       .catch(() => undefined)
+  }
+
+  /** The scheduler's advance enters the same mailbox as a frame or cancel. */
+  submitAdvance(
+    connection: MiotsuBuildConnection,
+    objectiveId: string,
+    revision: number,
+    runId: string
+  ): void {
+    this.runner.submit(jobKey(connection, objectiveId), {
+      kind: 'advance',
+      connection,
+      objectiveId,
+      revision,
+      runId
+    })
   }
 
   async whenIdle(): Promise<void> {
     for (;;) {
-      const current = this.tail
-      await current
-      if (current === this.tail) {
+      const replay = this.replayTail
+      await replay
+      await this.runner.whenIdle()
+      if (replay === this.replayTail) {
         return
       }
     }
+  }
+
+  latestRevision(connection: MiotsuBuildConnection, objectiveId: string): number {
+    return this.runner.currentRevision(jobKey(connection, objectiveId))
   }
 
   statuses(connection: MiotsuBuildConnection): Promise<readonly MiotsuBuildStatus[]> {
     return this.store.statuses(miotsuBuildConnectionKey(connection))
   }
 
-  private schedule(job: BuildJob): void {
-    const key =
-      job.kind === 'cancel'
-        ? `cancel\u0000${miotsuBuildConnectionKey(job.connection)}\u0000${job.objectiveId}`
-        : `objective\u0000${miotsuBuildConnectionKey(job.connection)}\u0000${job.objectiveId}\u0000${job.revision}`
-    if (this.queued.has(key)) {
+  private async handle(event: MiotsuJobEvent, guard: MiotsuJobGuard): Promise<void> {
+    if (event.kind === 'revision') {
+      await applyRevision(this.transitionDeps(), event)
       return
     }
-    this.queued.add(key)
-    this.tail = this.tail
-      .then(async () => {
-        this.queued.delete(key)
-        await this.run(job)
-      })
-      .catch(() => {
-        this.queued.delete(key)
-      })
-  }
-
-  private async run(job: BuildJob): Promise<void> {
-    try {
-      if (job.kind === 'cancel') {
-        await this.cancel(job.connection, job.objectiveId, job.revision)
-        return
-      }
-      await startObjectiveJob(this.context(), job)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      await this.block(
-        job.connection,
-        job.objectiveId,
-        job.kind === 'objective' ? job.revision : 0,
-        `Kairo could not start this build: ${message}`,
-        null
+    if (event.kind === 'advance') {
+      await advanceExisting(this.transitionDeps(), event, guard)
+      return
+    }
+    if (event.kind === 'cancel') {
+      await this.cancel(event.connection, event.frame.objectiveId, event.frame.revision)
+      await this.mailbox.clearCancel(
+        miotsuBuildConnectionKey(event.connection),
+        event.frame.objectiveId,
+        event.frame.revision
+      )
+      return
+    }
+    await startObjectiveJob(
+      this.context(),
+      {
+        kind: 'objective',
+        connection: event.connection,
+        deliveryId: event.deliveryId,
+        objectiveId: event.frame.objectiveId,
+        revision: event.frame.revision,
+        repository: event.frame.repository ?? null,
+        target: event.frame.target ?? null,
+        resume: true
+      },
+      guard
+    )
+    const record = await this.store.get(
+      miotsuBuildConnectionKey(event.connection),
+      event.frame.objectiveId
+    )
+    if (
+      record !== null &&
+      record.revision >= event.frame.revision &&
+      record.stage !== 'waiting' &&
+      record.stage !== 'workspace' &&
+      record.stage !== 'claimed'
+    ) {
+      await this.mailbox.clearFrame(
+        miotsuBuildConnectionKey(event.connection),
+        event.frame.objectiveId,
+        event.frame.revision
       )
     }
+  }
+
+  private transitionDeps(): MiotsuBuildTransitionDeps {
+    return {
+      store: this.store,
+      ports: this.ports,
+      put: (connection, record) => this.put(connection, record)
+    }
+  }
+
+  private replayDeps(): MiotsuBuildReplayDeps {
+    return { ...this.transitionDeps(), mailbox: this.mailbox, runner: this.runner }
   }
 
   private context(): MiotsuBuildEngineContext {
@@ -191,23 +232,13 @@ export class MiotsuBuildEngine {
     revision: number
   ): Promise<void> {
     const record = await this.store.get(miotsuBuildConnectionKey(connection), objectiveId)
-    if (record?.stage === 'cancelled') {
-      return
-    }
-    // A cancel for an older frame never touches the revision Kairo holds.
-    if (record !== null && record.revision !== revision) {
+    if (record?.stage === 'cancelled' || (record !== null && record.revision !== revision)) {
       return
     }
     const selection = selectionOf(connection)
     const run =
       record?.runId !== null && record?.runId !== undefined
-        ? {
-            runId: record.runId,
-            branch: record.branch ?? '',
-            repository: '',
-            baseBranch: '',
-            started: true
-          }
+        ? { runId: record.runId, branch: record.branch ?? '' }
         : await this.ports.findRun(selection, objectiveId, revision)
     if (run !== null && run.runId.length > 0) {
       await this.ports
@@ -275,9 +306,13 @@ export class MiotsuBuildEngine {
     connection: MiotsuBuildConnection,
     record: Omit<MiotsuBuildRecord, 'connectionKey' | 'updatedAt'>
   ): Promise<void> {
+    const connectionKey = miotsuBuildConnectionKey(connection)
+    if (this.runner.currentRevision(jobKey(connection, record.objectiveId)) > record.revision) {
+      return
+    }
     const written = await this.store.putIfCurrent({
       ...record,
-      connectionKey: miotsuBuildConnectionKey(connection),
+      connectionKey: connectionKey,
       updatedAt: this.ports.now()
     })
     if (written) {

@@ -11,6 +11,7 @@ import {
   resumeObjectiveJob
 } from './miotsu-build-objective-run'
 import type { MiotsuBuildEngineContext, ObjectiveJob } from './miotsu-build-objective-types'
+import type { MiotsuJobGuard } from './miotsu-job-runner'
 import { selectionOf } from './miotsu-build-objective-values'
 
 const BOT_REFUSAL =
@@ -19,8 +20,12 @@ const BOT_REFUSAL =
 /** The one engine entry point for an objective frame, a reset replay or a reconnect. */
 export async function startObjectiveJob(
   ctx: MiotsuBuildEngineContext,
-  job: ObjectiveJob
+  job: ObjectiveJob,
+  guard: MiotsuJobGuard
 ): Promise<void> {
+  if (!guard.isCurrent()) {
+    return
+  }
   const settings = ctx.ports.settings()
   if (!settings.receiveBuilds) {
     await ctx.block(
@@ -35,6 +40,17 @@ export async function startObjectiveJob(
   const stored = await ctx.store.get(miotsuBuildConnectionKey(job.connection), job.objectiveId)
   if (stored !== null && stored.revision > job.revision) {
     return
+  }
+  if (stored !== null && stored.revision < job.revision && stored.runId !== null) {
+    // A newer revision first stops the live Run; only then may it own the branch.
+    await ctx.ports
+      .stopRun({
+        selection: selectionOf(job.connection),
+        objectiveId: job.objectiveId,
+        runId: stored.runId,
+        reason: `A newer objective revision ${job.revision} arrived; this Run stopped.`
+      })
+      .catch(() => undefined)
   }
   // A new revision never inherits the previous revision's branch or workspace.
   const previous: MiotsuBuildRecord | null =
@@ -70,6 +86,15 @@ export async function startObjectiveJob(
   }
   const objective = read.objective
   if (objective.revision !== job.revision) {
+    if (objective.revision < job.revision) {
+      await ctx.block(
+        job.connection,
+        job.objectiveId,
+        job.revision,
+        `Miotsu is still at revision ${objective.revision}; Kairo is waiting for revision ${job.revision}.`,
+        previous
+      )
+    }
     return
   }
   if (isTerminalMiotsuObjectiveStatus(objective.status)) {
@@ -115,7 +140,7 @@ export async function startObjectiveJob(
   }
   if (objective.status === 'claimed' || objective.status === 'stale') {
     if (localRun !== null && !localRun.started) {
-      await resumeObjectiveJob(ctx, job, localRun, previous)
+      await resumeObjectiveJob(ctx, job, localRun, previous, guard)
     }
     return
   }
@@ -134,5 +159,8 @@ export async function startObjectiveJob(
     await ctx.block(job.connection, job.objectiveId, job.revision, admitted.reason, previous)
     return
   }
-  await beginObjectiveJob(ctx, job, admitted.plan, previous)
+  if (!guard.isCurrent()) {
+    return
+  }
+  await beginObjectiveJob(ctx, job, admitted.plan, previous, guard)
 }

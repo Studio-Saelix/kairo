@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import type {
   MiotsuObjectiveExecutionSnapshot,
@@ -44,11 +45,6 @@ export async function dispatchReadyObjectiveTasks(
   const ready = db
     .listTasks({ runId: association.runId, ready: true })
     .filter((task) => bindingsByTask.has(task.id))
-  if (ready.length > 0 && ports.dispatch === undefined) {
-    const message =
-      'dispatch unavailable: no launch adapter can start an objective Task; nothing is dispatched.'
-    return { ok: false, cancelled: false, reason: message }
-  }
   const capabilityLimit = Math.min(
     objective.constraints.maxConcurrentWorkers,
     objective.policy.maxConcurrentIssues
@@ -79,18 +75,30 @@ export async function dispatchReadyObjectiveTasks(
       continue
     }
     // Reserve the one launch slot before any await, so a scheduler racing this advance loses.
-    if (!db.reserveMiotsuObjectiveIssueDispatch(key, binding.issueId, `pending:${task.id}`)) {
+    const intentId = `pending:${task.id}:${randomBytes(8).toString('hex')}`
+    if (!db.reserveMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId)) {
       continue
     }
+    const leaseMs = 5 * 60 * 1000
+    let leaseLost = false
+    const heartbeat = setInterval(
+      () => {
+        if (!db.renewMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId)) {
+          leaseLost = true
+        }
+      },
+      Math.max(30_000, Math.floor(leaseMs / 3))
+    )
+    heartbeat.unref?.()
     // A prerequisite merged in this tick must finish on the base before any dependent starts.
     if (binding.dependsOn.some((dependency) => mergedThisTick.has(dependency))) {
-      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null)
+      db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId)
       continue
     }
     const prerequisites = readPrerequisiteMerges(db, key, objective, binding)
     if (!prerequisites.ok) {
       // Eligibility is an invariant, not a timing hope: no merge record means no admission.
-      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, prerequisites.message)
+      db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, prerequisites.message)
       continue
     }
     const checked = checkMiotsuObjectiveDispatchConstraints(
@@ -101,14 +109,20 @@ export async function dispatchReadyObjectiveTasks(
     )
     if (!checked.ok) {
       // A post-start constraint refusal is a local gap; block and retry, never fail the revision.
-      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, checked.message)
+      clearInterval(heartbeat)
+      db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, checked.message)
       return { ok: false, cancelled: false, reason: checked.message }
     }
     // A pull request that predates this attempt cannot prove fresh work. Retire it and the branch
     // reset it left behind; only this issue is held if the repair itself is refused.
     const stalePullRequest = await repairStalePullRequest(db, ports, association, binding)
     if (!stalePullRequest.ok) {
-      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, stalePullRequest.message)
+      db.releaseMiotsuObjectiveIssueDispatch(
+        key,
+        binding.issueId,
+        intentId,
+        stalePullRequest.message
+      )
       db.setMiotsuObjectiveIssuePaused(key, binding.issueId, true, stalePullRequest.message)
       await ports.reportStatus?.({
         association,
@@ -117,7 +131,6 @@ export async function dispatchReadyObjectiveTasks(
         message: stalePullRequest.retirementFailure ?? stalePullRequest.message
       })
       // A retirement that left the branch unrepaired is a hard block, never a reason to start a sibling.
-      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, stalePullRequest.message)
       if (stalePullRequest.retirementFailure !== undefined) {
         pause(stalePullRequest.retirementFailure, `attempt_retirement_failed:${binding.issueId}:1`)
         return { ok: false, cancelled: false }
@@ -132,10 +145,10 @@ export async function dispatchReadyObjectiveTasks(
       prerequisites.mergeShas
     )
     if (!synced.ok) {
-      db.setMiotsuObjectiveIssueDispatch(
+      db.releaseMiotsuObjectiveIssueDispatch(
         key,
         binding.issueId,
-        null,
+        intentId,
         `Issue ${binding.issueId} is not admitted: ${synced.message}`
       )
       continue
@@ -146,29 +159,42 @@ export async function dispatchReadyObjectiveTasks(
     const launch = ports.dispatch
     if (launch === undefined) {
       const message = 'dispatch unavailable: no launch adapter can start an objective Task.'
-      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, message)
+      clearInterval(heartbeat)
+      db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
+      return { ok: false, cancelled: false, reason: message }
+    }
+    if (leaseLost || !db.renewMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId)) {
+      clearInterval(heartbeat)
+      const message = `Issue ${binding.issueId} lost its launch lease before starting.`
+      db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
       return { ok: false, cancelled: false, reason: message }
     }
     const launched = await launch({
       ...checked.dispatch,
       maxConcurrentWorkers: capabilityLimit
     })
+    clearInterval(heartbeat)
     if (!launched.ok) {
       const message = `Issue ${binding.issueId} could not be launched: ${launched.message}`
-      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, message)
+      db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
       return { ok: false, cancelled: false, reason: message }
     }
     // The adapter must have admitted the Task; a Dispatch without an admitted Task is a failure.
     const admitted = db.getTask(task.id)?.status === 'dispatched'
-    db.setMiotsuObjectiveIssueDispatch(
-      key,
-      binding.issueId,
-      launched.dispatchId,
-      admitted ? undefined : `Issue ${binding.issueId} was not admitted by the dispatch adapter.`
-    )
     if (!admitted) {
       const message = `Issue ${binding.issueId} was not admitted by the dispatch adapter.`
+      db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
       return { ok: false, cancelled: false, reason: message }
+    }
+    if (
+      leaseLost ||
+      !db.completeMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, launched.dispatchId)
+    ) {
+      return {
+        ok: false,
+        cancelled: false,
+        reason: `Issue ${binding.issueId} lost its launch lease while starting.`
+      }
     }
     dispatched.push({ ...checked.dispatch, maxConcurrentWorkers: capabilityLimit })
   }

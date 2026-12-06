@@ -114,6 +114,47 @@ describe('Miotsu objective dispatch admission', () => {
     )
   })
 
+  it('renews a launch lease and rejects a stale holder write', async () => {
+    const { context, association } = await startedObjective()
+    const issueId = bindings(context, association.runId)[0]!.issueId
+    const key = bindingKey(association)
+    const t0 = Date.parse('2026-12-06T09:00:00.000Z')
+    const leaseMs = 120_000
+    expect(
+      context.db.reserveMiotsuObjectiveIssueDispatch(key, issueId, 'pending:a', leaseMs, t0)
+    ).toBe(true)
+    // A renewal before the cutoff keeps the lease beyond the first expiry.
+    expect(
+      context.db.renewMiotsuObjectiveIssueDispatch(key, issueId, 'pending:a', t0 + 90_000)
+    ).toBe(true)
+    expect(
+      context.db.reserveMiotsuObjectiveIssueDispatch(
+        key,
+        issueId,
+        'pending:b',
+        leaseMs,
+        t0 + 150_000
+      )
+    ).toBe(false)
+    // Once the renewed lease is stale, a second holder wins and the first cannot write.
+    expect(
+      context.db.reserveMiotsuObjectiveIssueDispatch(
+        key,
+        issueId,
+        'pending:b',
+        leaseMs,
+        t0 + 300_000
+      )
+    ).toBe(true)
+    expect(
+      context.db.completeMiotsuObjectiveIssueDispatch(key, issueId, 'pending:a', 'ctx-old')
+    ).toBe(false)
+    expect(
+      context.db.completeMiotsuObjectiveIssueDispatch(key, issueId, 'pending:b', 'ctx-new')
+    ).toBe(true)
+    expect(context.db.getMiotsuObjectiveIssueBinding(key, issueId)?.dispatchId).toBe('ctx-new')
+  })
+
   it('launches once when two advances reserve the same Task', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     let calls = 0

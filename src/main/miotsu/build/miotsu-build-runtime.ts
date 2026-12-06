@@ -16,6 +16,7 @@ import {
   verifyWorkspace
 } from './miotsu-build-runtime-helpers'
 import { MiotsuBuildStore } from './miotsu-build-store'
+import { MiotsuJobMailboxStore } from './miotsu-job-mailbox-store'
 
 export type MiotsuBuildRuntimeDeps = Readonly<{
   runtime: OrcaRuntimeService
@@ -175,8 +176,23 @@ export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBui
     checkAgents: async (input) => checkAgents(input.settings, input.hasCodeWork),
     onChanged: deps.onChanged
   }
-  return new MiotsuBuildEngine(
-    new MiotsuBuildStore({ baseDirectory: applicationHomePath() }),
-    ports
+  const baseDirectory = applicationHomePath()
+  const engine = new MiotsuBuildEngine(
+    new MiotsuBuildStore({ baseDirectory }),
+    ports,
+    new MiotsuJobMailboxStore({ baseDirectory })
   )
+  service().advanceRouter = async (association) => {
+    engine.submitAdvance(
+      {
+        installationId: association.installationId,
+        apiOrigin: association.apiOrigin,
+        account: association.account
+      },
+      association.objectiveId,
+      association.revision,
+      association.runId
+    )
+  }
+  return engine
 }

@@ -42,6 +42,8 @@ import { KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES } from './miotsu-objective-execu
 import { transitionCompletedObjectiveIssue } from './miotsu-objective-issue-transition'
 import { reportObjectiveStatus } from './miotsu-objective-status-operations'
 
+export type MiotsuObjectiveAdvanceRouter = (a: MiotsuObjectiveRunAssociation) => Promise<unknown>
+
 export type MiotsuObjectiveServiceOptions = Readonly<{
   store: MiotsuCredentialStore
   db: OrchestrationDb
@@ -56,6 +58,8 @@ export type MiotsuObjectiveServiceOptions = Readonly<{
 /** The consumer side of Execution Profile v1. All writes go through the pinned API client. */
 export class MiotsuObjectiveService {
   private readonly runtime: MiotsuObjectiveRuntime
+  /** Set by the build engine so the scheduler submits its advance through the job mailbox. */
+  advanceRouter?: MiotsuObjectiveAdvanceRouter
   readonly executor: MiotsuObjectiveExecutor
 
   constructor(options: MiotsuObjectiveServiceOptions) {
@@ -306,7 +310,7 @@ export class MiotsuObjectiveService {
   }
 
   renewActiveStatuses(): Promise<void> {
-    return renewActiveObjectiveStatuses(this.runtime)
+    return renewActiveObjectiveStatuses(this.runtime, this.advanceRouter)
   }
 }
 
