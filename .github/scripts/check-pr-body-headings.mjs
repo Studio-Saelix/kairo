@@ -17,13 +17,36 @@ export const VISUAL_PROOF_ERROR =
   'Visual Proof must attach a screenshot or video, or say "No visual proof" with a one-line reason. A description of an image is not proof.'
 
 const VISUAL_PROOF_PATTERNS = [
-  /!\[[^\]]*\]\([^)]*\)/,
-  /<img\b/i,
-  /user-attachments|user-images\.githubusercontent\.com/i,
-  /https?:\/\/\S+\.(?:png|jpe?g|gif|webp|mp4|webm|mov)\b/i,
-  /(?:youtube\.com|youtu\.be|loom\.com|vimeo\.com)/i,
+  /!\[[^\]]*\]\(\s*<?(?:https?:\/\/|\/|\.{1,2}\/)[^)\s>]+/,
+  /<img\b[^>]*\bsrc\s*=\s*["']?(?:https?:\/\/|\/|data:image\/)/i,
+  /https?:\/\/(?:www\.)?github\.com\/user-attachments\/[^\s)>\]]+/i,
+  /https?:\/\/user-images\.githubusercontent\.com\/[^\s)>\]]+/i,
+  /https?:\/\/[^\s)>\]]+\.(?:png|jpe?g|gif|webp|mp4|webm|mov)(?:[?#][^\s)>\]]*)?/i,
+  /https?:\/\/(?:www\.)?youtube\.com\/(?:watch\?[^\s)>\]]+|shorts\/[^\s)>\]]+)/i,
+  /https?:\/\/(?:www\.)?youtu\.be\/[^\s)>\]]+/i,
+  /https?:\/\/(?:www\.)?loom\.com\/(?:share|embed)\/[^\s)>\]]+/i,
+  /https?:\/\/(?:www\.)?vimeo\.com\/\d+/i,
   /^[ \t]*No visual proof\b/im
 ]
+
+function stripHtmlComments(text) {
+  const open = '<!--'
+  const close = '-->'
+  let stripped = ''
+  let index = 0
+  for (;;) {
+    const openAt = text.indexOf(open, index)
+    if (openAt === -1) {
+      return stripped + text.slice(index)
+    }
+    stripped += text.slice(index, openAt)
+    const closeAt = text.indexOf(close, openAt + open.length)
+    if (closeAt === -1) {
+      return stripped
+    }
+    index = closeAt + close.length
+  }
+}
 
 function visualProofSection(lines) {
   const start = lines.findIndex((line) => line.trimEnd() === '## Visual Proof')
@@ -36,7 +59,7 @@ function visualProofSection(lines) {
 
 function hasVisualProof(body) {
   const lines = body.replace(/\r\n?/g, '\n').split('\n')
-  const section = visualProofSection(lines).replace(/<!--[\s\S]*?-->/g, '')
+  const section = stripHtmlComments(visualProofSection(lines))
   return VISUAL_PROOF_PATTERNS.some((pattern) => pattern.test(section))
 }
 
