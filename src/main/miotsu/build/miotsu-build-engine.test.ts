@@ -544,6 +544,76 @@ describe('Miotsu build engine', () => {
     expect(statuses[0]).toMatchObject({ revision: 4, phase: 'running' })
   })
 
+  it('stops the live Run before a newer revision is stored', async () => {
+    const test = await harness()
+    await test.store.put({
+      connectionKey: miotsuBuildConnectionKey(CONNECTION),
+      objectiveId: 'obj-01J0EXAMPLE',
+      revision: 3,
+      stage: 'started',
+      reason: null,
+      branch: 'dev/mkt-42',
+      repoId: REPO_ID,
+      workspaceId: `${REPO_ID}::/tmp/old`,
+      runId: 'run-old',
+      claimId: 'claim-old',
+      updatedAt: '2026-12-06T09:00:00.000Z'
+    })
+    const stopped: string[] = []
+    const engine = new MiotsuBuildEngine(test.store, {
+      ...test.ports,
+      stopRun: async (input) => {
+        stopped.push(input.runId)
+      }
+    })
+    await engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ revision: 4 }))
+    await engine.whenIdle()
+
+    expect(stopped).toEqual(['run-old'])
+    const record = await test.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
+    expect(record).toMatchObject({ revision: 4, stage: 'waiting', runId: null })
+  })
+
+  it('keeps a newer row when an older job finishes late', async () => {
+    const test = await harness()
+    await test.store.put({
+      connectionKey: miotsuBuildConnectionKey(CONNECTION),
+      objectiveId: 'obj-01J0EXAMPLE',
+      revision: 4,
+      stage: 'waiting',
+      reason: null,
+      branch: null,
+      repoId: null,
+      workspaceId: null,
+      runId: null,
+      claimId: null,
+      updatedAt: '2026-12-06T09:00:00.000Z'
+    })
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ revision: 3 }))
+    await test.engine.whenIdle()
+
+    const record = await test.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
+    expect(record?.revision).toBe(4)
+  })
+
+  it('never writes an older revision over a newer row', async () => {
+    const test = await harness()
+    const base = {
+      connectionKey: miotsuBuildConnectionKey(CONNECTION),
+      objectiveId: 'obj-01J0EXAMPLE',
+      reason: null,
+      branch: null,
+      repoId: null,
+      workspaceId: null,
+      runId: null,
+      claimId: null,
+      updatedAt: '2026-12-06T09:00:00.000Z'
+    }
+    await test.store.put({ ...base, revision: 4, stage: 'waiting' })
+    expect(await test.store.putIfCurrent({ ...base, revision: 3, stage: 'blocked' })).toBe(false)
+    expect((await test.store.get(base.connectionKey, base.objectiveId))?.revision).toBe(4)
+  })
+
   it('resumes a received record after a restart even if no frame replays', async () => {
     const test = await harness()
     await test.store.put({

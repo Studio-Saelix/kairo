@@ -114,6 +114,47 @@ describe('Miotsu objective dispatch admission', () => {
     )
   })
 
+  it('launches once when two advances reserve the same Task', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    let calls = 0
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports(
+        {
+          dispatch: async (task) => {
+            calls += 1
+            await gate
+            const created = createRootDispatch(context.db, task.taskId, 'agent')
+            return { ok: true as const, dispatchId: created.id }
+          }
+        },
+        context.db
+      )
+    )
+    const first = executor.advance(association, objectiveRecord)
+    const second = executor.advance(association, objectiveRecord)
+    await vi.waitFor(() => expect(calls).toBe(1))
+    release()
+    await Promise.all([first, second])
+    expect(calls).toBe(1)
+  })
+
+  it('lets only one reserve win while a launch lease is live', async () => {
+    const { context, association } = await startedObjective()
+    const issueId = bindings(context, association.runId)[0]!.issueId
+    const key = bindingKey(association)
+    expect(context.db.reserveMiotsuObjectiveIssueDispatch(key, issueId, 'pending:task-a')).toBe(
+      true
+    )
+    expect(context.db.reserveMiotsuObjectiveIssueDispatch(key, issueId, 'pending:task-b')).toBe(
+      false
+    )
+  })
+
   it('holds distinct dispatch slots for two eligible siblings', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     const byIssue = new Map(

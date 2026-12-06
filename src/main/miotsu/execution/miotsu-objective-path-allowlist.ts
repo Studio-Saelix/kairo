@@ -1,13 +1,13 @@
 const GLOB_ESCAPE = /[.+^${}()|[\]\\]/g
 
-/** An empty allowlist means the objective declares no path restriction. */
+/** An empty allowlist means no prefix restriction, never permission to escape the worktree. */
 export function pathAllowedByObjective(path: string, allowedPaths: readonly string[]): boolean {
-  if (allowedPaths.length === 0) {
-    return true
-  }
   const normalized = normalizePath(path)
   if (normalized === null) {
     return false
+  }
+  if (allowedPaths.length === 0) {
+    return true
   }
   return allowedPaths.some((rule) => {
     const normalizedRule = normalizePath(rule)
@@ -17,7 +17,14 @@ export function pathAllowedByObjective(path: string, allowedPaths: readonly stri
 
 /** A path that can escape the worktree is never matched, whichever side it came from. */
 function normalizePath(value: string): string | null {
-  const path = value.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '')
+  const raw = value.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '')
+  let decoded: string
+  try {
+    decoded = decodeURIComponent(raw)
+  } catch {
+    return null
+  }
+  const path = decoded.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '')
   if (
     path.startsWith('/') ||
     path.split('/').some((segment) => segment === '..' || segment === '.')

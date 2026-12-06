@@ -72,6 +72,28 @@ export class MiotsuBuildStore {
     })
   }
 
+  /** An older in-flight job never overwrites a newer revision row. */
+  async putIfCurrent(record: MiotsuBuildRecord): Promise<boolean> {
+    let written = false
+    await this.update((state) => {
+      const current = state.records[record.connectionKey]?.[record.objectiveId]
+      if (current !== undefined && current.revision > record.revision) {
+        return state
+      }
+      written = true
+      const connectionRecords = state.records[record.connectionKey] ?? {}
+      const next = { ...connectionRecords, [record.objectiveId]: record }
+      const bounded = Object.fromEntries(
+        Object.values(next)
+          .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
+          .slice(0, MAX_RECORDS_PER_CONNECTION)
+          .map((entry) => [entry.objectiveId, entry])
+      )
+      return { ...state, records: { ...state.records, [record.connectionKey]: bounded } }
+    })
+    return written
+  }
+
   async statuses(connectionKey: string): Promise<readonly MiotsuBuildStatus[]> {
     return (await this.recordsFor(connectionKey)).flatMap((record) =>
       record.stage === 'cancelled' || record.stage === 'done'

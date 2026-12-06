@@ -78,13 +78,19 @@ export async function dispatchReadyObjectiveTasks(
     ) {
       continue
     }
+    // Reserve the one launch slot before any await, so a scheduler racing this advance loses.
+    if (!db.reserveMiotsuObjectiveIssueDispatch(key, binding.issueId, `pending:${task.id}`)) {
+      continue
+    }
     // A prerequisite merged in this tick must finish on the base before any dependent starts.
     if (binding.dependsOn.some((dependency) => mergedThisTick.has(dependency))) {
+      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null)
       continue
     }
     const prerequisites = readPrerequisiteMerges(db, key, objective, binding)
     if (!prerequisites.ok) {
       // Eligibility is an invariant, not a timing hope: no merge record means no admission.
+      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, prerequisites.message)
       continue
     }
     const checked = checkMiotsuObjectiveDispatchConstraints(
@@ -94,13 +100,9 @@ export async function dispatchReadyObjectiveTasks(
       ports.capabilities ?? KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES
     )
     if (!checked.ok) {
-      pause(checked.message, `unsupported_capability:${binding.issueId}`)
-      await ports.reportUnsupported?.({
-        association,
-        objective,
-        message: `unsupported_capability: ${checked.message}`
-      })
-      return { ok: false, cancelled: false }
+      // A post-start constraint refusal is a local gap; block and retry, never fail the revision.
+      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, checked.message)
+      return { ok: false, cancelled: false, reason: checked.message }
     }
     // A pull request that predates this attempt cannot prove fresh work. Retire it and the branch
     // reset it left behind; only this issue is held if the repair itself is refused.
@@ -115,6 +117,7 @@ export async function dispatchReadyObjectiveTasks(
         message: stalePullRequest.retirementFailure ?? stalePullRequest.message
       })
       // A retirement that left the branch unrepaired is a hard block, never a reason to start a sibling.
+      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, stalePullRequest.message)
       if (stalePullRequest.retirementFailure !== undefined) {
         pause(stalePullRequest.retirementFailure, `attempt_retirement_failed:${binding.issueId}:1`)
         return { ok: false, cancelled: false }
@@ -142,10 +145,9 @@ export async function dispatchReadyObjectiveTasks(
     }
     const launch = ports.dispatch
     if (launch === undefined) {
-      return { ok: false, cancelled: false }
-    }
-    if (!db.reserveMiotsuObjectiveIssueDispatch(key, binding.issueId, `pending:${task.id}`)) {
-      continue
+      const message = 'dispatch unavailable: no launch adapter can start an objective Task.'
+      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, message)
+      return { ok: false, cancelled: false, reason: message }
     }
     const launched = await launch({
       ...checked.dispatch,

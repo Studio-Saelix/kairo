@@ -15,6 +15,7 @@ import { retireObjectiveAttempt } from './miotsu-objective-attempt-retirement'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
+import { parseMiotsuRepositoryRef } from '../build/miotsu-build-repository-map'
 import { isAbsolute, normalize } from 'node:path'
 import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
 import {
@@ -260,10 +261,13 @@ async function verifyDispatchEnvironment(
     }
     const remote = await gitExecFileAsync(['remote', 'get-url', 'origin'], { cwd: repoPath })
     const identity = parseGitHubRemoteIdentity(remote.stdout)
-    if (
-      identity === null ||
-      `${identity.owner}/${identity.repo}`.toLowerCase() !== task.repository.toLowerCase()
-    ) {
+    const bound = parseMiotsuRepositoryRef(task.repository)
+    const originMatches =
+      identity !== null &&
+      bound !== null &&
+      `${identity.owner}/${identity.repo}`.toLowerCase() === bound.path &&
+      (bound.host === null || identity.host === bound.host)
+    if (!originMatches) {
       return {
         ok: false,
         message: `The workspace origin does not name the bound repository ${task.repository}.`

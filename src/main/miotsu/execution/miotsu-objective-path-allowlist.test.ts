@@ -11,8 +11,11 @@ describe('objective path allowlist', () => {
     // A path that can escape the worktree never satisfies src/**.
     expect(pathAllowedByObjective('src/../../secrets.txt', allowed)).toBe(false)
     expect(pathAllowedByObjective('src/./main.ts', allowed)).toBe(false)
-    // No allowlist means the objective declares no path restriction.
+    // No allowlist still refuses a path that can escape the worktree.
     expect(pathAllowedByObjective('anything.ts', [])).toBe(true)
+    expect(pathAllowedByObjective('src/%2e%2e/secret', [])).toBe(false)
+    expect(pathAllowedByObjective('src/%2E%2E/secret', [])).toBe(false)
+    expect(pathAllowedByObjective('src/%2e%2e/secret', ['src/**'])).toBe(false)
   })
 
   it('rejects an observed diff outside the allowlist or over the file budget', () => {

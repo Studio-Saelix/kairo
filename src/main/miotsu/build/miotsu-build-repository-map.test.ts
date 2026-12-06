@@ -97,24 +97,36 @@ describe('Miotsu build repository mapping', () => {
     expect(!resolved.ok && resolved.code).toBe('mapping-mismatch')
   })
 
-  it('uses an override as an extra name only when its host supplies the forge', () => {
+  it('never lets a host-bearing override replace the objective host', () => {
+    const resolved = resolveMiotsuBuildRepository({
+      repositoryRef: 'evil.example/acme/app',
+      allowedRepoIds: ['repo-app'],
+      mappings: [{ repositoryRef: 'github.com/acme/app', repoId: 'repo-app' }],
+      candidates: [
+        {
+          repoId: 'repo-app',
+          origin: { host: 'github.com', path: 'acme/app' },
+          local: true
+        }
+      ]
+    })
+    expect(resolved.ok).toBe(false)
+    expect(!resolved.ok && resolved.code).toBe('mapping-host-mismatch')
+  })
+
+  it('refuses two overrides with the same path instead of taking the first', () => {
     const resolved = resolveMiotsuBuildRepository({
       repositoryRef: 'acme/miotsu',
-      allowedRepoIds: ['repo-a'],
+      provider: 'github',
+      allowedRepoIds: ['repo-a', 'repo-b'],
       mappings: [
-        {
-          repositoryRef: 'github.com/acme/miotsu',
-          repoId: 'repo-a'
-        }
+        { repositoryRef: 'acme/miotsu', repoId: 'repo-a' },
+        { repositoryRef: 'github.com/acme/miotsu', repoId: 'repo-b' }
       ],
       candidates
     })
-    expect(resolved).toEqual({
-      ok: true,
-      repoId: 'repo-a',
-      repositoryRef: 'github.com/acme/miotsu',
-      origin: { host: 'github.com', path: 'acme/miotsu' }
-    })
+    expect(resolved.ok).toBe(false)
+    expect(!resolved.ok && resolved.code).toBe('ambiguous')
   })
 
   it('refuses rather than guessing when no project is enabled', () => {
@@ -129,11 +141,11 @@ describe('Miotsu build repository mapping', () => {
     expect(!resolved.ok && resolved.reason).toContain('Settings > Integrations > Miotsu')
   })
 
-  it('refuses a bare ref with no forge host', () => {
+  it('refuses a bare ref with no forge host even when an override names one', () => {
     const resolved = resolveMiotsuBuildRepository({
       repositoryRef: 'acme/miotsu',
       allowedRepoIds: ['repo-a'],
-      mappings: [],
+      mappings: [{ repositoryRef: 'github.com/acme/miotsu', repoId: 'repo-a' }],
       candidates
     })
     expect(resolved.ok).toBe(false)

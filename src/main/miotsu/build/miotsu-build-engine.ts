@@ -7,6 +7,7 @@ import type { MiotsuBuildEnginePorts } from './miotsu-build-ports'
 import type { MiotsuBuildRecord, MiotsuBuildStore } from './miotsu-build-store'
 import { miotsuBuildConnectionKey } from './miotsu-build-store'
 import { startObjectiveJob } from './miotsu-build-objective-job'
+import { markObjectiveReceived } from './miotsu-build-objective-received'
 import type {
   MiotsuBuildConnection,
   MiotsuBuildEngineContext,
@@ -73,7 +74,12 @@ export class MiotsuBuildEngine {
       target: string | null
     }
   ): Promise<void> {
-    await this.markReceived(connection, objective.objectiveId, objective.revision)
+    await markObjectiveReceived(
+      this.context(),
+      connection,
+      objective.objectiveId,
+      objective.revision
+    )
     this.schedule({
       kind: 'objective',
       connection,
@@ -127,40 +133,6 @@ export class MiotsuBuildEngine {
 
   statuses(connection: MiotsuBuildConnection): Promise<readonly MiotsuBuildStatus[]> {
     return this.store.statuses(miotsuBuildConnectionKey(connection))
-  }
-
-  /** The stream persists its cursor after this write, so a crash cannot drop a received frame. */
-  private async markReceived(
-    connection: MiotsuBuildConnection,
-    objectiveId: string,
-    revision: number
-  ): Promise<void> {
-    const existing = await this.store.get(miotsuBuildConnectionKey(connection), objectiveId)
-    if (existing !== null && existing.revision > revision) {
-      return
-    }
-    if (
-      existing !== null &&
-      existing.revision === revision &&
-      (existing.stage === 'started' ||
-        existing.stage === 'cancelled' ||
-        existing.stage === 'done' ||
-        existing.stage === 'workspace' ||
-        existing.stage === 'claimed')
-    ) {
-      return
-    }
-    await this.put(connection, {
-      objectiveId,
-      revision,
-      stage: 'waiting',
-      reason: null,
-      branch: existing?.branch ?? null,
-      repoId: existing?.repoId ?? null,
-      workspaceId: existing?.workspaceId ?? null,
-      runId: existing?.runId ?? null,
-      claimId: existing?.claimId ?? null
-    })
   }
 
   private schedule(job: BuildJob): void {
@@ -303,11 +275,13 @@ export class MiotsuBuildEngine {
     connection: MiotsuBuildConnection,
     record: Omit<MiotsuBuildRecord, 'connectionKey' | 'updatedAt'>
   ): Promise<void> {
-    await this.store.put({
+    const written = await this.store.putIfCurrent({
       ...record,
       connectionKey: miotsuBuildConnectionKey(connection),
       updatedAt: this.ports.now()
     })
-    this.ports.onChanged()
+    if (written) {
+      this.ports.onChanged()
+    }
   }
 }

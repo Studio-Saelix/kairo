@@ -107,7 +107,8 @@ export async function startObjectiveJob(
 
   const localRun = await ctx.ports.findRun(selection, job.objectiveId, objective.revision)
   if (objective.status === 'executing' || localRun?.started === true) {
-    if (localRun !== null) {
+    // A Blocked launch failure stays Blocked across a reconnect; it is not a healthy Running row.
+    if (localRun !== null && previous?.stage !== 'blocked') {
       await recordRunningJob(ctx, job, localRun, previous)
     }
     return

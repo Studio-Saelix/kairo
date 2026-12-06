@@ -205,5 +205,14 @@ describe('Miotsu objective worker-start adapter', () => {
     if (!wrongRepository.ok) {
       expect(wrongRepository.message).toContain('bound repository')
     }
+
+    const wrongHost = await ports.dispatch!({
+      ...dispatch,
+      repository: 'gitlab.com/acme/miotsu'
+    })
+    expect(wrongHost.ok).toBe(false)
+    if (!wrongHost.ok) {
+      expect(wrongHost.message).toContain('bound repository')
+    }
   })
 })

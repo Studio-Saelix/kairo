@@ -23,6 +23,7 @@ export type MiotsuBuildRepositoryRefusal =
   | 'mapping-unknown'
   | 'mapping-unchecked'
   | 'mapping-mismatch'
+  | 'mapping-host-mismatch'
 
 const PROVIDER_HOSTS: Readonly<Record<string, string>> = {
   github: 'github.com',
@@ -104,11 +105,31 @@ export function resolveMiotsuBuildRepository(input: {
       reason: `Miotsu sent ${input.repositoryRef}, which is not a repository path this computer can match.`
     }
   }
-  const mapping = input.mappings.find((entry) => {
+  const samePathMappings = input.mappings.filter((entry) => {
     const parsed = parseMiotsuRepositoryRef(entry.repositoryRef)
     return parsed !== null && parsed.path === ref.path
   })
+  if (samePathMappings.length > 1) {
+    return {
+      ok: false,
+      code: 'ambiguous',
+      reason: `More than one override names ${ref.path}. Remove all but one in Settings > Integrations > Miotsu.`
+    }
+  }
+  const mapping = samePathMappings[0]
+  const expectedHost = expectedHostOf(input, ref.host)
+  if (expectedHost === null) {
+    return noHost(input.repositoryRef)
+  }
   if (mapping !== undefined) {
+    const mappingHost = parseMiotsuRepositoryRef(mapping.repositoryRef)?.host ?? null
+    if (mappingHost !== null && mappingHost !== expectedHost) {
+      return {
+        ok: false,
+        code: 'mapping-host-mismatch',
+        reason: `The override for ${input.repositoryRef} names ${mappingHost}, but the objective names ${expectedHost}. An override cannot replace the objective's forge host.`
+      }
+    }
     if (!input.allowedRepoIds.includes(mapping.repoId)) {
       return {
         ok: false,
@@ -130,11 +151,6 @@ export function resolveMiotsuBuildRepository(input: {
         code: 'remote-only',
         reason: `The saved mapping for ${input.repositoryRef} names a project that runs on another computer. Miotsu builds run on this computer only.`
       }
-    }
-    const mappingHost = parseMiotsuRepositoryRef(mapping.repositoryRef)?.host ?? null
-    const expectedHost = mappingHost ?? expectedHostOf(input, ref.host)
-    if (expectedHost === null) {
-      return noHost(input.repositoryRef)
     }
     if (
       mapped.origin === null ||
@@ -161,10 +177,6 @@ export function resolveMiotsuBuildRepository(input: {
       reason:
         'No project is enabled for Miotsu builds on this computer. Add one in Settings > Integrations > Miotsu.'
     }
-  }
-  const expectedHost = expectedHostOf(input, ref.host)
-  if (expectedHost === null) {
-    return noHost(input.repositoryRef)
   }
   const matches = input.candidates.filter(
     (candidate) =>
