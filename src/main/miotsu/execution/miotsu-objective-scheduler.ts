@@ -110,7 +110,21 @@ export function getMiotsuObjectiveService(
     service = new MiotsuObjectiveService({
       store: getMiotsuCredentialStore(),
       db,
-      ...(runtime === undefined ? {} : { execution: lazyProductionPorts(runtime, db) })
+      ...(runtime === undefined ? {} : { execution: lazyProductionPorts(runtime, db) }),
+      ...(runtime === undefined
+        ? {}
+        : {
+            stopWorker: async (dispatchId: string) => {
+              const { stopWorkerAndHelpers } =
+                await import('../../runtime/rpc/methods/orchestration/worker/worker-stop')
+              await stopWorkerAndHelpers(runtime, dispatchId, {
+                callerFingerprint: 'miotsu-scheduler',
+                requestId: `miotsu-stop:${dispatchId}`,
+                method: 'orchestration.workerStop',
+                payloadHash: ''
+              })
+            }
+          })
     })
     serviceDb = db
     serviceRuntime = runtime

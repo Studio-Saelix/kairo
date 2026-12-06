@@ -3,7 +3,6 @@ import { join } from 'node:path'
 import { inCredentialFileOrder, stageCredentialFile } from '../../credentials/credential-file-io'
 
 const MAILBOX_FILE = 'job-mailbox.json'
-const MAX_JOBS = 200
 
 export type MiotsuJobFrame = Readonly<{
   revision: number
@@ -101,11 +100,12 @@ export class MiotsuJobMailboxStore {
       const entries = Object.entries({ ...jobs, [objectiveId]: next }).filter(
         ([, mailbox]) => mailbox.frame !== undefined || mailbox.cancel !== undefined
       )
+      // Never evict a pending frame or cancel: the stream already advanced its cursor.
       return {
         ...state,
         jobs: {
           ...state.jobs,
-          [connectionKey]: Object.fromEntries(entries.slice(0, MAX_JOBS))
+          [connectionKey]: Object.fromEntries(entries)
         }
       }
     })

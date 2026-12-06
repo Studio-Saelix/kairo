@@ -2,14 +2,11 @@ import {
   isBotMiotsuTarget,
   isTerminalMiotsuObjectiveStatus
 } from '../../../shared/miotsu/miotsu-build-types'
+import { localMiotsuWorkBranch } from '../../../shared/miotsu/miotsu-objective-branch-scope'
 import type { MiotsuBuildRecord } from './miotsu-build-store'
 import { miotsuBuildConnectionKey } from './miotsu-build-store'
 import { admitObjectiveJob } from './miotsu-build-objective-admission'
-import {
-  beginObjectiveJob,
-  recordRunningJob,
-  resumeObjectiveJob
-} from './miotsu-build-objective-run'
+import { beginObjectiveJob, resumeObjectiveJob } from './miotsu-build-objective-run'
 import type { MiotsuBuildEngineContext, ObjectiveJob } from './miotsu-build-objective-types'
 import type { MiotsuJobGuard } from './miotsu-job-runner'
 import { selectionOf } from './miotsu-build-objective-values'
@@ -43,21 +40,75 @@ export async function startObjectiveJob(
   }
   if (stored !== null && stored.revision < job.revision && stored.runId !== null) {
     // A newer revision first stops the live Run; only then may it own the branch.
+    const reason = `A newer objective revision ${job.revision} arrived; this Run stopped.`
     await ctx.ports
-      .stopRun({
+      .fenceRun({
         selection: selectionOf(job.connection),
         objectiveId: job.objectiveId,
         runId: stored.runId,
-        reason: `A newer objective revision ${job.revision} arrived; this Run stopped.`
+        reason
       })
       .catch(() => undefined)
+    try {
+      await ctx.ports.stopRun({
+        selection: selectionOf(job.connection),
+        objectiveId: job.objectiveId,
+        runId: stored.runId,
+        reason
+      })
+    } catch (error) {
+      await ctx.block(
+        job.connection,
+        job.objectiveId,
+        job.revision,
+        `stopping: ${error instanceof Error ? error.message : String(error)}`,
+        stored
+      )
+      return
+    }
   }
   // A new revision never inherits the previous revision's branch or workspace.
-  const previous: MiotsuBuildRecord | null =
+  let previous: MiotsuBuildRecord | null =
     stored !== null && stored.revision === job.revision ? stored : null
+  if (
+    previous?.stage === 'blocked' &&
+    previous.reason?.startsWith('stopping:') === true &&
+    previous.runId !== null
+  ) {
+    try {
+      await ctx.ports.stopRun({
+        selection: selectionOf(job.connection),
+        objectiveId: job.objectiveId,
+        runId: previous.runId,
+        reason: 'Retry the stop that a newer revision needs.'
+      })
+    } catch (error) {
+      await ctx.block(
+        job.connection,
+        job.objectiveId,
+        job.revision,
+        `stopping: ${error instanceof Error ? error.message : String(error)}`,
+        previous
+      )
+      return
+    }
+    await ctx.put(job.connection, {
+      objectiveId: job.objectiveId,
+      revision: job.revision,
+      stage: 'waiting',
+      reason: null,
+      branch: previous.branch,
+      repoId: previous.repoId,
+      workspaceId: previous.workspaceId,
+      runId: null,
+      claimId: null
+    })
+    previous = null
+  }
+  const terminalFrame = ['completed', 'failed', 'cancelled'].includes(job.status)
   if (previous !== null) {
     if (
-      previous.stage === 'started' ||
+      (previous.stage === 'started' && !terminalFrame) ||
       previous.stage === 'cancelled' ||
       previous.stage === 'done'
     ) {
@@ -134,7 +185,17 @@ export async function startObjectiveJob(
   if (objective.status === 'executing' || localRun?.started === true) {
     // A Blocked launch failure stays Blocked across a reconnect; it is not a healthy Running row.
     if (localRun !== null && previous?.stage !== 'blocked') {
-      await recordRunningJob(ctx, job, localRun, previous)
+      await ctx.put(job.connection, {
+        objectiveId: job.objectiveId,
+        revision: job.revision,
+        stage: 'started',
+        reason: null,
+        branch: localMiotsuWorkBranch(localRun.branch),
+        repoId: previous?.repoId ?? null,
+        workspaceId: previous?.workspaceId ?? null,
+        runId: localRun.runId,
+        claimId: previous?.claimId ?? null
+      })
     }
     return
   }

@@ -1,6 +1,7 @@
 import type {
   MiotsuPushCancelFrame,
-  MiotsuPushObjectiveFrame
+  MiotsuPushObjectiveFrame,
+  MiotsuPushObjectiveFrameStatus
 } from '../../../shared/miotsu/miotsu-push-types'
 import type { MiotsuBuildStatus } from '../../../shared/miotsu/miotsu-build-types'
 import type { MiotsuBuildEnginePorts } from './miotsu-build-ports'
@@ -21,7 +22,7 @@ import type {
   MiotsuBuildEngineContext,
   PreviousBuildRecord
 } from './miotsu-build-objective-types'
-import { selectionOf } from './miotsu-build-objective-values'
+import { cancelJobFor, fenceCancelFor } from './miotsu-build-engine-cancel'
 
 export type { MiotsuBuildConnection } from './miotsu-build-objective-types'
 
@@ -44,6 +45,18 @@ export class MiotsuBuildEngine {
     private readonly mailbox: MiotsuJobMailboxStore
   ) {
     this.runner = new MiotsuJobRunner((event, guard) => this.handle(event, guard))
+    this.ports.setAdvanceRouter?.(async (association) => {
+      this.submitAdvance(
+        {
+          installationId: association.installationId,
+          apiOrigin: association.apiOrigin,
+          account: association.account
+        },
+        association.objectiveId,
+        association.revision,
+        association.runId
+      )
+    })
   }
 
   async enqueueFrame(
@@ -58,6 +71,8 @@ export class MiotsuBuildEngine {
         revision: frame.revision,
         cancelledAt: frame.cancelledAt
       })
+      // Fence now, outside the job tail: a cancel must not wait behind a blocked advance.
+      await this.fenceCancel(connection, frame.objectiveId, frame.revision)
       this.runner.submit(key, { kind: 'cancel', connection, frame })
       return
     }
@@ -65,7 +80,8 @@ export class MiotsuBuildEngine {
       objectiveId: frame.objectiveId,
       revision: frame.revision,
       repository: frame.repository ?? null,
-      target: frame.target ?? null
+      target: frame.target ?? null,
+      status: frame.status
     })
   }
 
@@ -78,6 +94,7 @@ export class MiotsuBuildEngine {
       revision: number
       repository: string | null
       target: string | null
+      status?: MiotsuPushObjectiveFrameStatus
     }
   ): Promise<void> {
     const connectionKey = miotsuBuildConnectionKey(connection)
@@ -89,7 +106,7 @@ export class MiotsuBuildEngine {
       objectiveId: objective.objectiveId,
       revision: objective.revision,
       graphVersion: '',
-      status: 'available',
+      status: objective.status ?? 'available',
       ...(objective.repository === null ? {} : { repository: objective.repository }),
       ...(objective.target === null ? {} : { target: objective.target })
     }
@@ -179,6 +196,7 @@ export class MiotsuBuildEngine {
         revision: event.frame.revision,
         repository: event.frame.repository ?? null,
         target: event.frame.target ?? null,
+        status: event.frame.status,
         resume: true
       },
       guard
@@ -226,41 +244,21 @@ export class MiotsuBuildEngine {
     }
   }
 
-  private async cancel(
+  /** The immediately durable fence for a cancel, independent of the per-job queue. */
+  private fenceCancel(
     connection: MiotsuBuildConnection,
     objectiveId: string,
     revision: number
   ): Promise<void> {
-    const record = await this.store.get(miotsuBuildConnectionKey(connection), objectiveId)
-    if (record?.stage === 'cancelled' || (record !== null && record.revision !== revision)) {
-      return
-    }
-    const selection = selectionOf(connection)
-    const run =
-      record?.runId !== null && record?.runId !== undefined
-        ? { runId: record.runId, branch: record.branch ?? '' }
-        : await this.ports.findRun(selection, objectiveId, revision)
-    if (run !== null && run.runId.length > 0) {
-      await this.ports
-        .stopRun({
-          selection,
-          objectiveId,
-          runId: run.runId,
-          reason: 'Miotsu cancelled this objective.'
-        })
-        .catch(() => undefined)
-    }
-    await this.put(connection, {
-      objectiveId,
-      revision: record?.revision ?? revision,
-      stage: 'cancelled',
-      reason: null,
-      branch: record?.branch ?? null,
-      repoId: record?.repoId ?? null,
-      workspaceId: record?.workspaceId ?? null,
-      runId: record?.runId ?? null,
-      claimId: record?.claimId ?? null
-    })
+    return fenceCancelFor(this.transitionDeps(), connection, objectiveId, revision)
+  }
+
+  private cancel(
+    connection: MiotsuBuildConnection,
+    objectiveId: string,
+    revision: number
+  ): Promise<void> {
+    return cancelJobFor(this.context(), connection, objectiveId, revision)
   }
 
   private async block(

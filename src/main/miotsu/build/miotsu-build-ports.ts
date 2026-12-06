@@ -1,4 +1,7 @@
-import type { MiotsuObjectiveRecord } from '../../../shared/miotsu/miotsu-objective-types'
+import type {
+  MiotsuObjectiveRecord,
+  MiotsuObjectiveRunAssociation
+} from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuBuildRepositoryMapping } from '../../../shared/miotsu/miotsu-build-types'
 import type { BranchPrefixSettings } from '../../../shared/git/branches/branch-prefix'
 import type {
@@ -63,7 +66,14 @@ export type MiotsuBuildReadResult =
   | { ok: false; message: string }
 
 export type MiotsuBuildClaimResult =
-  | { ok: true; runId: string; claimId: string; branch: string }
+  | {
+      ok: true
+      runId: string
+      claimId: string
+      branch: string
+      revision: number
+      graphVersion: string
+    }
   | { ok: false; message: string }
 
 export type MiotsuBuildEnginePorts = Readonly<{
@@ -101,6 +111,8 @@ export type MiotsuBuildEnginePorts = Readonly<{
     objectiveId: string
     branch: string
     repositoryRef: string
+    expectedRevision: number
+    expectedGraphVersion: string
   }) => Promise<MiotsuBuildClaimResult>
   start: (input: {
     selection: MiotsuBuildSelection
@@ -119,6 +131,14 @@ export type MiotsuBuildEnginePorts = Readonly<{
     runId: string
     reason: string
   }) => Promise<{ ok: boolean; message?: string }>
+  /** Mark the Run fenced in the DB without waiting for workers. */
+  fenceRun: (input: {
+    selection: MiotsuBuildSelection
+    objectiveId: string
+    runId: string
+    reason: string
+  }) => Promise<void>
+  /** Fence and stop every active Dispatch, waiting for settlement. */
   stopRun: (input: {
     selection: MiotsuBuildSelection
     objectiveId: string
@@ -135,6 +155,10 @@ export type MiotsuBuildEnginePorts = Readonly<{
     settings: MiotsuBuildSettings
     hasCodeWork: boolean
   }) => Promise<{ ok: true } | { ok: false; message: string }>
+  /** Install the scheduler route so it cannot bypass this job mailbox. */
+  setAdvanceRouter?: (
+    router: (association: MiotsuObjectiveRunAssociation) => Promise<unknown>
+  ) => void
   /** Status changes need a renderer broadcast, exactly like push health. */
   onChanged: () => void
   /** Exposed for tests; production leaves it unset. */

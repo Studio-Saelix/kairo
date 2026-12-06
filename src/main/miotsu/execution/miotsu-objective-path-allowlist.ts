@@ -1,48 +1,39 @@
-const GLOB_ESCAPE = /[.+^${}()|[\]\\]/g
+import { matchesRepositoryGlob } from '../../../shared/miotsu/miotsu-objective-path-scope'
 
 /** An empty allowlist means no prefix restriction, never permission to escape the worktree. */
 export function pathAllowedByObjective(path: string, allowedPaths: readonly string[]): boolean {
-  const normalized = normalizePath(path)
+  const normalized = safeGitPath(path)
   if (normalized === null) {
     return false
   }
   if (allowedPaths.length === 0) {
     return true
   }
-  return allowedPaths.some((rule) => {
-    const normalizedRule = normalizePath(rule)
-    return normalizedRule !== null && matchesRule(normalized, normalizedRule)
-  })
+  return allowedPaths.some((rule) => matchesRepositoryGlob(rule, normalized))
 }
 
-/** A path that can escape the worktree is never matched, whichever side it came from. */
-function normalizePath(value: string): string | null {
+/** Raw Git path for matching; decoding is used only to reject traversal, never to match. */
+function safeGitPath(value: string): string | null {
   const raw = value.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '')
+  if (
+    raw.startsWith('/') ||
+    raw.split('/').some((segment) => segment === '..' || segment === '.')
+  ) {
+    return null
+  }
   let decoded: string
   try {
     decoded = decodeURIComponent(raw)
   } catch {
     return null
   }
-  const path = decoded.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '')
   if (
-    path.startsWith('/') ||
-    path.split('/').some((segment) => segment === '..' || segment === '.')
+    decoded.startsWith('/') ||
+    decoded.split('/').some((segment) => segment === '..' || segment === '.')
   ) {
     return null
   }
-  return path
-}
-
-function matchesRule(path: string, rule: string): boolean {
-  if (!rule.includes('*')) {
-    return path === rule || path.startsWith(`${rule}/`)
-  }
-  const pattern = rule
-    .split('**')
-    .map((part) => part.replace(GLOB_ESCAPE, '\\$&').replace(/\*/g, '[^/]*'))
-    .join('.*')
-  return new RegExp(`^${pattern}$`).test(path)
+  return raw
 }
 
 /** The refusal for one observed head, or null when its diff stays inside the objective. */

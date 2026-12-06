@@ -1,4 +1,7 @@
-import type { MiotsuPushObjectiveFrame } from '../../../shared/miotsu/miotsu-push-types'
+import type {
+  MiotsuPushObjectiveFrame,
+  MiotsuPushObjectiveFrameStatus
+} from '../../../shared/miotsu/miotsu-push-types'
 import type { MiotsuBuildEnginePorts } from './miotsu-build-ports'
 import type { MiotsuBuildRecord, MiotsuBuildStore } from './miotsu-build-store'
 import { miotsuBuildConnectionKey } from './miotsu-build-store'
@@ -40,7 +43,10 @@ export async function replayJobs(
     if (mailbox === null) {
       continue
     }
-    if (mailbox.cancel !== undefined) {
+    if (
+      mailbox.cancel !== undefined &&
+      (mailbox.frame === undefined || mailbox.cancel.revision >= mailbox.frame.revision)
+    ) {
       deps.runner.submit(jobKey(connection, objectiveId), {
         kind: 'cancel',
         connection,
@@ -66,7 +72,13 @@ export async function replayJobs(
         kind: 'frame',
         connection,
         deliveryId: mailbox.frame.deliveryId || deliveryId,
-        frame: syntheticFrame(objectiveId, mailbox.frame.revision, deliveryId)
+        frame: syntheticFrame(
+          objectiveId,
+          mailbox.frame.revision,
+          mailbox.frame.deliveryId || deliveryId,
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the mailbox stores the validated push status string.
+          mailbox.frame.status as MiotsuPushObjectiveFrameStatus
+        )
       })
       submitted.add(objectiveId)
     }
@@ -106,14 +118,37 @@ export async function applyRevision(
     return
   }
   if (record.runId !== null) {
+    const reason = `A newer objective revision ${event.revision} arrived; this Run stopped.`
     await deps.ports
-      .stopRun({
+      .fenceRun({
         selection: selectionOf(event.connection),
         objectiveId: event.objectiveId,
         runId: record.runId,
-        reason: `A newer objective revision ${event.revision} arrived; this Run stopped.`
+        reason
       })
       .catch(() => undefined)
+    try {
+      // Never hand the worktree to the newer revision while old workers can still write to it.
+      await deps.ports.stopRun({
+        selection: selectionOf(event.connection),
+        objectiveId: event.objectiveId,
+        runId: record.runId,
+        reason
+      })
+    } catch (error) {
+      await deps.put(event.connection, {
+        objectiveId: event.objectiveId,
+        revision: event.revision,
+        stage: 'blocked',
+        reason: `stopping: ${error instanceof Error ? error.message : String(error)}`,
+        branch: record.branch,
+        repoId: record.repoId,
+        workspaceId: record.workspaceId,
+        runId: record.runId,
+        claimId: record.claimId
+      })
+      return
+    }
   }
   await deps.put(event.connection, {
     objectiveId: event.objectiveId,
@@ -191,7 +226,8 @@ export async function advanceExisting(
 export function syntheticFrame(
   objectiveId: string,
   revision: number,
-  deliveryId: string
+  deliveryId: string,
+  status: MiotsuPushObjectiveFrameStatus = 'available'
 ): MiotsuPushObjectiveFrame {
   return {
     type: 'objective',
@@ -200,6 +236,6 @@ export function syntheticFrame(
     objectiveId,
     revision,
     graphVersion: '',
-    status: 'available'
+    status
   }
 }

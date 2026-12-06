@@ -26,6 +26,16 @@ export async function beginObjectiveJob(
   guard: MiotsuJobGuard
 ): Promise<void> {
   const { repository, repo, names, branch } = plan
+  if (!ctx.ports.settings().receiveBuilds) {
+    await ctx.block(
+      job.connection,
+      job.objectiveId,
+      job.revision,
+      'Receive builds from Miotsu was turned off before this build started. Nothing was claimed.',
+      previous
+    )
+    return
+  }
   await ctx.put(job.connection, {
     objectiveId: job.objectiveId,
     revision: job.revision,
@@ -86,11 +96,29 @@ export async function beginObjectiveJob(
   if (!guard.isCurrent()) {
     return
   }
+  if (!ctx.ports.settings().receiveBuilds) {
+    await ctx.block(
+      job.connection,
+      job.objectiveId,
+      job.revision,
+      'Receive builds from Miotsu was turned off before the claim. Nothing was claimed.',
+      {
+        repoId: repo.repoId,
+        workspaceId: workspace.workspace.workspaceId,
+        branch: localBranch,
+        runId: null,
+        claimId: null
+      }
+    )
+    return
+  }
   const claimed = await ctx.ports.claim({
     selection: selectionOf(job.connection),
     objectiveId: job.objectiveId,
     branch: localBranch,
-    repositoryRef: repository.repositoryRef
+    repositoryRef: repository.repositoryRef,
+    expectedRevision: plan.objective.revision,
+    expectedGraphVersion: plan.objective.document.graphVersion
   })
   if (!claimed.ok) {
     await ctx.block(job.connection, job.objectiveId, job.revision, claimed.message, {
@@ -102,10 +130,41 @@ export async function beginObjectiveJob(
     })
     return
   }
+  if (
+    claimed.revision < job.revision ||
+    (claimed.revision === job.revision &&
+      claimed.graphVersion !== plan.objective.document.graphVersion)
+  ) {
+    await ctx.ports
+      .release({
+        selection: selectionOf(job.connection),
+        objectiveId: job.objectiveId,
+        runId: claimed.runId,
+        reason: 'The claim returned a different revision or graph version.'
+      })
+      .catch(() => undefined)
+    await ctx.block(
+      job.connection,
+      job.objectiveId,
+      job.revision,
+      'The claim returned an older or changed graph; it was released.',
+      {
+        repoId: repo.repoId,
+        workspaceId: workspace.workspace.workspaceId,
+        branch: localBranch,
+        runId: null,
+        claimId: null
+      }
+    )
+    return
+  }
+  // Miotsu may have advanced while the claim waited; the Run is bound to the claimed revision.
+  const effectiveJob: ObjectiveJob =
+    claimed.revision === job.revision ? job : { ...job, revision: claimed.revision }
   const claimedBranch = localMiotsuWorkBranch(claimed.branch)
-  await ctx.put(job.connection, {
-    objectiveId: job.objectiveId,
-    revision: job.revision,
+  await ctx.put(effectiveJob.connection, {
+    objectiveId: effectiveJob.objectiveId,
+    revision: effectiveJob.revision,
     stage: 'claimed',
     reason: null,
     branch: claimedBranch,
@@ -117,17 +176,41 @@ export async function beginObjectiveJob(
   if (!guard.isCurrent()) {
     await ctx.ports
       .release({
-        selection: selectionOf(job.connection),
-        objectiveId: job.objectiveId,
+        selection: selectionOf(effectiveJob.connection),
+        objectiveId: effectiveJob.objectiveId,
         runId: claimed.runId,
         reason: 'A newer objective revision superseded this attempt.'
       })
       .catch(() => undefined)
     return
   }
-  const started = await startRun(ctx, job, claimed.runId)
+  if (!ctx.ports.settings().receiveBuilds) {
+    await ctx.ports
+      .release({
+        selection: selectionOf(effectiveJob.connection),
+        objectiveId: effectiveJob.objectiveId,
+        runId: claimed.runId,
+        reason: 'Receive builds from Miotsu was turned off before start.'
+      })
+      .catch(() => undefined)
+    await ctx.block(
+      effectiveJob.connection,
+      effectiveJob.objectiveId,
+      effectiveJob.revision,
+      'Receive builds from Miotsu was turned off before start; the claim was released.',
+      {
+        repoId: repo.repoId,
+        workspaceId: workspace.workspace.workspaceId,
+        branch: claimedBranch,
+        runId: null,
+        claimId: null
+      }
+    )
+    return
+  }
+  const started = await startRun(ctx, effectiveJob, claimed.runId)
   if (!started.ok) {
-    await releaseAndBlock(ctx, job, claimed.runId, started.message, {
+    await releaseAndBlock(ctx, effectiveJob, claimed.runId, started.message, {
       repoId: repo.repoId,
       workspaceId: workspace.workspace.workspaceId,
       branch: claimedBranch,
@@ -143,15 +226,25 @@ export async function beginObjectiveJob(
     branch: claimedBranch
   }
   if (!guard.isCurrent()) {
-    await stopRun(ctx, job, claimed.runId, 'A newer objective revision superseded this attempt.')
+    await stopRun(
+      ctx,
+      effectiveJob,
+      claimed.runId,
+      'A newer objective revision superseded this attempt.'
+    )
     return
   }
-  await markStarted(ctx, job, claimed.runId, claimedBranch, carried)
+  await markStarted(ctx, effectiveJob, claimed.runId, claimedBranch, carried)
   if (!guard.isCurrent()) {
-    await stopRun(ctx, job, claimed.runId, 'A newer objective revision superseded this attempt.')
+    await stopRun(
+      ctx,
+      effectiveJob,
+      claimed.runId,
+      'A newer objective revision superseded this attempt.'
+    )
     return
   }
-  await advance(ctx, job, claimed.runId, carried)
+  await advance(ctx, effectiveJob, claimed.runId, carried)
 }
 
 /** A claim or Run that survived a crash continues without a second workspace or Run. */
@@ -196,24 +289,4 @@ export async function resumeObjectiveJob(
   }
   await markStarted(ctx, job, run.runId, carried.branch, carried)
   await advance(ctx, job, run.runId, carried)
-}
-
-/** A running Run is recorded as running; it is never started again. */
-export async function recordRunningJob(
-  ctx: MiotsuBuildEngineContext,
-  job: ObjectiveJob,
-  run: MiotsuBuildRun,
-  previous: PreviousBuildRecord
-): Promise<void> {
-  await ctx.put(job.connection, {
-    objectiveId: job.objectiveId,
-    revision: job.revision,
-    stage: 'started',
-    reason: null,
-    branch: localMiotsuWorkBranch(run.branch),
-    repoId: previous?.repoId ?? null,
-    workspaceId: previous?.workspaceId ?? null,
-    runId: run.runId,
-    claimId: previous?.claimId ?? null
-  })
 }

@@ -48,7 +48,16 @@ export function parseMiotsuRepositoryRef(value: string): ParsedMiotsuRepositoryR
   } else if (text.includes('://')) {
     try {
       const url = new URL(text)
-      host = url.hostname
+      if (!['http:', 'https:', 'git:', 'ssh:', 'git+ssh:'].includes(url.protocol)) {
+        return null
+      }
+      // A non-default port is part of the forge identity; a default port is not.
+      const defaultPort =
+        (url.protocol === 'https:' && url.port === '443') ||
+        (url.protocol === 'http:' && url.port === '80') ||
+        ((url.protocol === 'ssh:' || url.protocol === 'git+ssh:' || url.protocol === 'git:') &&
+          url.port === '22')
+      host = defaultPort || url.port === '' ? url.hostname : `${url.hostname}:${url.port}`
       text = url.pathname
     } catch {
       return null
@@ -66,8 +75,9 @@ export function parseMiotsuRepositoryRef(value: string): ParsedMiotsuRepositoryR
     host = parts.shift() ?? null
   }
   const path = parts.join('/')
+  const normalizedHost = host === null ? null : normalizeHost(host)
   return {
-    host: host === null ? null : normalizeHost(host),
+    host: normalizedHost === null || normalizedHost.length === 0 ? null : normalizedHost,
     path
   }
 }

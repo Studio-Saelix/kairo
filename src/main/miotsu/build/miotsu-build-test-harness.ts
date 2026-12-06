@@ -23,6 +23,10 @@ import { createTestPorts, listWorktrees } from './miotsu-build-test-ports'
 import { createRootDispatch } from '../../runtime/orchestration/db/root-dispatch-test-fixture'
 
 const exec = promisify(execFile)
+
+type MutableBuildPorts = {
+  -readonly [Key in keyof MiotsuBuildEnginePorts]: MiotsuBuildEnginePorts[Key]
+}
 export const CONNECTION: MiotsuBuildConnection = {
   installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
   apiOrigin: 'https://miotsu.example.test',
@@ -74,7 +78,7 @@ export async function createBuildHarness(
     repository: string
     baseBranch: string
   }[]
-  ports: MiotsuBuildEnginePorts
+  ports: MutableBuildPorts
   settings: MiotsuBuildSettings
   worktrees: () => Promise<readonly { path: string; branch: string }[]>
   cleanup: () => Promise<void>

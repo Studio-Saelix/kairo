@@ -2,6 +2,7 @@ import type {
   MiotsuObjectiveRecord,
   MiotsuObjectiveRepository
 } from '../../../shared/miotsu/miotsu-objective-types'
+import type { MiotsuPushObjectiveFrameStatus } from '../../../shared/miotsu/miotsu-push-types'
 import type {
   MiotsuBuildEnginePorts,
   MiotsuBuildLocalRepo,
@@ -24,6 +25,7 @@ export type ObjectiveJob = Readonly<{
   revision: number
   repository: string | null
   target: string | null
+  status: MiotsuPushObjectiveFrameStatus
   resume: boolean
 }>
 

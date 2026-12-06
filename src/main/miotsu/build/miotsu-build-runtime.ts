@@ -112,7 +112,9 @@ export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBui
             ok: true,
             runId: result.association.runId,
             claimId: result.claimId,
-            branch: result.association.branch
+            branch: result.association.branch,
+            revision: result.association.revision,
+            graphVersion: result.association.graphVersion
           }
         : { ok: false, message: result.error.message }
     },
@@ -156,8 +158,15 @@ export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBui
       })
       return result.ok ? { ok: true } : { ok: false, message: result.error.message }
     },
+    fenceRun: async (input) => {
+      service().fenceExecution({
+        objective: input.objectiveId,
+        runId: input.runId,
+        reason: input.reason
+      })
+    },
     stopRun: async (input) => {
-      service().stopExecution({
+      await service().stopExecution({
         objective: input.objectiveId,
         runId: input.runId,
         reason: input.reason

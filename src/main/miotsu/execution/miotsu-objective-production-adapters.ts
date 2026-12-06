@@ -13,25 +13,20 @@ import { readOpenPullRequest } from './miotsu-objective-pull-request-observation
 import { syncObjectiveBranch } from './miotsu-objective-branch-sync'
 import { retireObjectiveAttempt } from './miotsu-objective-attempt-retirement'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
+import {
+  implementationAgentOf,
+  selectConfiguredReviewAgent
+} from './miotsu-objective-review-agent-adapters'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
 import { parseMiotsuRepositoryRef } from '../build/miotsu-build-repository-map'
 import { isAbsolute, normalize } from 'node:path'
-import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
-import {
-  agentCommandOverrideDetectionOptions,
-  detectInstalledAgents
-} from '../../preflight/installed-agent-detection'
 import { pathAllowedByObjective } from './miotsu-objective-path-allowlist'
 import {
   readObjectiveIssueText,
   type ObjectiveIssueTextResult
 } from './miotsu-objective-issue-text'
 import { objectiveTaskSpecWithIssueText } from './miotsu-objective-task-graph'
-import {
-  selectObjectiveReviewAgent,
-  type ObjectiveReviewAgentSelection
-} from './miotsu-objective-reviewer-selection'
 
 export type ObjectiveExecutionAdapterOptions = Readonly<{
   readIssueText?: (task: MiotsuObjectiveTaskDispatch) => Promise<ObjectiveIssueTextResult>
@@ -119,7 +114,21 @@ async function dispatchObjectiveTask(
     }
   }
   if (task.role !== 'review') {
-    const text = await readIssueText(task)
+    // A rejected reader is a local refusal, never an unhandled dispatch rejection.
+    let text: ObjectiveIssueTextResult
+    try {
+      text = await readIssueText(task)
+    } catch (error) {
+      return {
+        ok: false,
+        code: 'launch_failed',
+        message: redactMiotsuSecretText(
+          `The issue text for Task ${task.taskId} could not be read: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        )
+      }
+    }
     if (!text.ok) {
       return { ok: false, code: 'unsupported_capability', message: text.message }
     }
@@ -190,37 +199,6 @@ async function dispatchObjectiveTask(
       message: redactMiotsuSecretText(`worker-start refused Task ${task.taskId}: ${detail}`)
     }
   }
-}
-
-/** The agent that implemented the change; a review must run under a different one. */
-function implementationAgentOf(
-  db: OrchestrationDb,
-  implementationTaskId: string | undefined
-): string | null {
-  if (implementationTaskId === undefined) {
-    return null
-  }
-  const dispatch = db.getDispatchContext(implementationTaskId)
-  const options =
-    dispatch === undefined ? undefined : db.getWorkerDispatch(dispatch.id)?.start_options
-  return options === undefined ? null : workerStartOptionsAgent(options)
-}
-
-/** Refuses before dispatch when the configured reviewer cannot run, rather than after the work. */
-async function selectConfiguredReviewAgent(
-  settings: ReturnType<OrcaRuntimeService['getClientSettings']>,
-  implementationAgent: string | null
-): Promise<ObjectiveReviewAgentSelection> {
-  const installed = await detectInstalledAgents(
-    undefined,
-    agentCommandOverrideDetectionOptions(settings.agentCmdOverrides)
-  )
-  return selectObjectiveReviewAgent({
-    configured: settings.objectiveReviewerAgent,
-    installed,
-    disabled: settings.disabledTuiAgents ?? [],
-    implementationAgent
-  })
 }
 
 /**

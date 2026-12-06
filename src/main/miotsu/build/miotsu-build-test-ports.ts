@@ -120,14 +120,18 @@ export function createTestPorts(input: TestPortsInput): MiotsuBuildEnginePorts {
         objective: input.objectiveId,
         branch: input.branch,
         repository: input.repositoryRef,
-        executionTarget: 'interactive'
+        executionTarget: 'interactive',
+        expectedRevision: input.expectedRevision,
+        expectedGraphVersion: input.expectedGraphVersion
       })
       return claimed.ok
         ? {
             ok: true,
             runId: claimed.association.runId,
             claimId: claimed.claimId,
-            branch: claimed.association.branch
+            branch: claimed.association.branch,
+            revision: claimed.association.revision,
+            graphVersion: claimed.association.graphVersion
           }
         : { ok: false, message: claimed.error.message }
     },
@@ -172,12 +176,34 @@ export function createTestPorts(input: TestPortsInput): MiotsuBuildEnginePorts {
       })
       return released.ok ? { ok: true } : { ok: false, message: released.error.message }
     },
-    stopRun: async (input) => {
-      context.service.stopExecution({
+    fenceRun: async (input) => {
+      context.service.fenceExecution({
         objective: input.objectiveId,
         runId: input.runId,
         reason: input.reason
       })
+    },
+    stopRun: async (input) => {
+      context.service.fenceExecution({
+        objective: input.objectiveId,
+        runId: input.runId,
+        reason: input.reason
+      })
+      const association = context.db.getMiotsuObjectiveRunByRunId(input.runId)
+      if (association === null) {
+        return
+      }
+      for (const binding of context.db.listMiotsuObjectiveIssueBindings({
+        installationId: association.installationId,
+        apiOrigin: association.apiOrigin,
+        account: association.account,
+        objectiveId: association.objectiveId,
+        revision: association.revision
+      })) {
+        if (binding.dispatchId !== null && !binding.dispatchId.startsWith('pending:')) {
+          context.db.abandonWorkerDispatch(binding.dispatchId, input.reason)
+        }
+      }
     },
     findRun: async (selection, objectiveId, revision) => {
       const run = context.db.getMiotsuObjectiveRun({
@@ -196,6 +222,9 @@ export function createTestPorts(input: TestPortsInput): MiotsuBuildEnginePorts {
             baseBranch: run.baseBranch,
             started: run.started
           }
+    },
+    setAdvanceRouter: (router) => {
+      context.service.advanceRouter = router
     },
     checkAgents: async () => ({ ok: true }),
     onChanged: () => undefined
