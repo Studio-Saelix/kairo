@@ -2,14 +2,9 @@ import type { MiotsuApiTransport } from '../credentials/miotsu-api-client'
 import type { MiotsuObjectiveRecord } from '../../../shared/miotsu/miotsu-objective-types'
 import { objectiveFixture } from './miotsu-objective-test-data'
 
-export type RecordedRequest = {
-  method: string
-  url: string
-  headers: Record<string, string>
-  body: unknown
-}
+import type { RecordedRequest, StoredResponse } from './miotsu-objective-test-server-types'
 
-type StoredResponse = { status: number; body: unknown }
+export type { RecordedRequest } from './miotsu-objective-test-server-types'
 
 export class FakeObjectiveServer {
   readonly requests: RecordedRequest[] = []
@@ -22,9 +17,13 @@ export class FakeObjectiveServer {
   tamperEvidenceResponse = false
   loseReplyOnce: string | null = null
   beforeClaim: (() => void) | null = null
-  private readonly idempotent = new Map<string, StoredResponse>()
+  private readonly idempotent = new Map<string, { status: number; body: unknown }>()
 
-  constructor(objective?: MiotsuObjectiveRecord) {
+  constructor(
+    objective?: MiotsuObjectiveRecord,
+    /** Miotsu canonicalizes a claim branch to refs/heads/x. */
+    private readonly prefixClaimBranch = false
+  ) {
     this.objective = structuredClone(objective ?? objectiveFixture())
     this.transport = {
       request: async (url: string, init: RequestInit): Promise<Response> => {
@@ -100,7 +99,7 @@ export class FakeObjectiveServer {
           graphVersion: this.objective.document.graphVersion,
           consumerId: 'token-1',
           executionRef: claimBody.executionRef,
-          branch: claimBody.branch,
+          branch: this.prefixClaimBranch ? `refs/heads/${claimBody.branch}` : claimBody.branch,
           executionTarget: claimBody.executionTarget,
           state: 'claimed',
           active: true,

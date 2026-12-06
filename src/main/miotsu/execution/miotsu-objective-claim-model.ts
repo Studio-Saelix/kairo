@@ -3,6 +3,7 @@ import type {
   MiotsuObjectiveClaimState,
   MiotsuObjectiveExecutionTarget
 } from '../../../shared/miotsu/miotsu-objective-types'
+import { localMiotsuWorkBranch } from '../../../shared/miotsu/miotsu-objective-branch-scope'
 import {
   boundedText,
   identifier,
@@ -83,7 +84,7 @@ export function parseMiotsuObjectiveClaim(value: unknown): MiotsuObjectiveClaim 
     graphVersion,
     consumerId,
     executionRef,
-    branch,
+    branch: localMiotsuWorkBranch(branch),
     executionTarget,
     state,
     active: value.active,

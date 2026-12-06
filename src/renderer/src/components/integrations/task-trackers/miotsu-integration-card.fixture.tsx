@@ -50,6 +50,7 @@ const connectedStore = {
     cursor: 'c-01J0EXAMPLE',
     lastEventAt: '2026-12-04T09:00:00.000Z',
     lastRegisteredAt: '2026-12-04T08:00:00.000Z',
+    builds: [],
     received: []
   }
 }

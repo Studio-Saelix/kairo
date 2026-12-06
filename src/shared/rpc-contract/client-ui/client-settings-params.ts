@@ -119,6 +119,19 @@ export const SettingsUpdate = lazyZodSchema(() =>
     .object({
       ...HOST_OWNED_SETTING_UPDATE_SHAPE,
       machineName: z.string().trim().max(MACHINE_NAME_MAX_LENGTH).optional(),
+      miotsuReceiveBuilds: z.boolean().optional(),
+      miotsuBuildRepoIds: z.array(z.string().trim().min(1).max(200)).max(500).optional(),
+      miotsuBuildRepositoryMappings: z
+        .array(
+          z
+            .object({
+              repositoryRef: z.string().trim().min(1).max(300),
+              repoId: z.string().trim().min(1).max(200)
+            })
+            .strict()
+        )
+        .max(200)
+        .optional(),
       worktreeVisibilityDefaults: WorktreeVisibilityDefaultsUpdate.optional(),
       defaultTuiAgent: z
         .unknown()

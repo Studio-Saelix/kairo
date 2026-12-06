@@ -16,6 +16,8 @@ export type MiotsuPushResetDeps = Readonly<{
   }) => Promise<MiotsuPushResetListResult>
   readReset: (objectiveId: string) => Promise<MiotsuPushResetReadResult>
   now: () => number
+  /** A reconciled objective is still work the engine has not seen as a live frame. */
+  onObjective?: (objective: MiotsuPushResetListPage['objectives'][number]) => void
 }>
 
 export type MiotsuPushResetOutcome = Readonly<{
@@ -62,6 +64,7 @@ async function resetPass(
   for (const objective of listed.page.objectives) {
     listedIds.add(objective.objectiveId)
     await deps.store.putReceived(deps.connectionKey, recordOf(objective, deps.now()))
+    deps.onObjective?.(objective)
   }
   let inconsistent = false
   const known = await deps.store.receivedFor(deps.connectionKey)
@@ -79,6 +82,7 @@ async function resetPass(
       continue
     }
     await deps.store.putReceived(deps.connectionKey, recordOf(read.objective, deps.now()))
+    deps.onObjective?.(read.objective)
   }
   return { ok: true, inconsistent }
 }

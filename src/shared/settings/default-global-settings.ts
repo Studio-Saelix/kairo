@@ -306,6 +306,10 @@ export function buildDefaultSettings(args: {
     mobilePairingCustomAddress: null,
     mobilePairingCustomAddresses: [],
     machineName: '',
+    // Why: connecting a token that may claim is the consent; the switch only stops future claims.
+    miotsuReceiveBuilds: true,
+    miotsuBuildRepoIds: [],
+    miotsuBuildRepositoryMappings: [],
     ...DEFAULT_EXPERIMENTAL_SETTINGS,
     compactWorktreeCards: false,
     // Why: local desktop stays the default until the user picks a saved runtime environment.

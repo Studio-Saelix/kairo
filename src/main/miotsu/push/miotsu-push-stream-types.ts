@@ -1,5 +1,6 @@
 import type { MiotsuStoredConnection } from '../../../shared/miotsu/miotsu-credential-types'
 import type {
+  MiotsuPushFrame,
   MiotsuPushHealthState,
   MiotsuPushResetListResult,
   MiotsuPushResetReadResult
@@ -26,6 +27,15 @@ export type MiotsuPushStreamDeps = Readonly<{
   readReset: (objectiveId: string) => Promise<MiotsuPushResetReadResult>
   onHealth: (health: MiotsuPushStreamHealth) => void
   onFrameApplied?: () => void
+  /** The build engine's trigger; it never blocks the stream reader. */
+  onFrame?: (frame: MiotsuPushFrame) => void
+  /** A reset list or read found an objective that no live frame carried. */
+  onResetObjective?: (objective: {
+    objectiveId: string
+    revision: number
+    repository: string | null
+    target: string | null
+  }) => void
   /** The loop has returned: final error, stop, or an unrecoverable failure. */
   onFinished?: () => void
   now?: () => number

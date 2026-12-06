@@ -150,6 +150,7 @@ function lazyMiotsuIpcDeps(): MiotsuIpcDeps {
               cursor: null,
               lastEventAt: null,
               lastRegisteredAt: null,
+              builds: [],
               received: []
             }
           }

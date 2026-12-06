@@ -3,6 +3,7 @@ import type {
   MiotsuObjectiveStatus
 } from '../../../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuPushReceivedObjective } from '../../../../../shared/miotsu/miotsu-push-types'
+import type { MiotsuBuildStatus } from '../../../../../shared/miotsu/miotsu-build-types'
 
 export type MiotsuObjectiveDelivery = Readonly<{
   deliveryId: string
@@ -12,11 +13,13 @@ export type MiotsuObjectiveDelivery = Readonly<{
 export type MiotsuObjectiveListedRow = Readonly<{
   objective: MiotsuObjectiveRecord
   pushed: MiotsuPushReceivedObjective | null
+  build: MiotsuBuildStatus | null
   addressee: string | null
 }>
 
 export type MiotsuObjectiveDeliveredRow = Readonly<{
   objective: MiotsuPushReceivedObjective
+  build: MiotsuBuildStatus | null
   addressee: string | null
 }>
 
@@ -27,17 +30,26 @@ export type MiotsuObjectiveDeliveredRow = Readonly<{
 export function mergeMiotsuObjectiveRows(
   objectives: readonly MiotsuObjectiveRecord[],
   received: readonly MiotsuPushReceivedObjective[],
+  builds: readonly MiotsuBuildStatus[],
   delivery: MiotsuObjectiveDelivery | null
 ): {
   listed: readonly MiotsuObjectiveListedRow[]
   delivered: readonly MiotsuObjectiveDeliveredRow[]
 } {
   const byId = new Map(received.map((record) => [record.objectiveId, record]))
+  const buildById = new Map<string, MiotsuBuildStatus>()
+  for (const build of builds) {
+    const current = buildById.get(build.objectiveId)
+    if (current === undefined || build.revision > current.revision) {
+      buildById.set(build.objectiveId, build)
+    }
+  }
   const listed = objectives.map((objective) => {
     const pushed = byId.get(objective.objectiveId) ?? null
     return {
       objective: applyPushedStatus(objective, pushed),
       pushed,
+      build: buildOf(buildById.get(objective.objectiveId), objective.revision),
       addressee: addresseeOf(objective, delivery)
     }
   })
@@ -45,8 +57,16 @@ export function mergeMiotsuObjectiveRows(
   const delivered = received
     .filter((record) => !listedIds.has(record.objectiveId))
     .slice(0, 5)
-    .map((objective) => ({ objective, addressee: addresseeOf(objective, delivery) }))
+    .map((objective) => ({
+      objective,
+      build: buildOf(buildById.get(objective.objectiveId), objective.revision),
+      addressee: addresseeOf(objective, delivery)
+    }))
   return { listed, delivered }
+}
+
+function buildOf(build: MiotsuBuildStatus | undefined, revision: number): MiotsuBuildStatus | null {
+  return build !== undefined && build.revision >= revision ? build : null
 }
 
 function applyPushedStatus(

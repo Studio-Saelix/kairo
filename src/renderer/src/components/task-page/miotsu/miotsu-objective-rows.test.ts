@@ -17,6 +17,7 @@ describe('Miotsu objective rows', () => {
           deliveryId: 'kairo-studio'
         })
       ],
+      [],
       DELIVERY
     )
 
@@ -37,11 +38,26 @@ describe('Miotsu objective rows', () => {
         received({ objectiveId: 'obj-1', revision: 2, status: 'claimed' }),
         received({ objectiveId: 'obj-2', revision: 3, status: 'available' })
       ],
+      [],
       DELIVERY
     )
 
     expect(rows.listed[0].objective.status).toBe('executing')
     expect(rows.listed[1].objective.status).toBe('completed')
+  })
+
+  it('carries the build phase only for the current revision', () => {
+    const rows = mergeMiotsuObjectiveRows(
+      [objective({ objectiveId: 'obj-1', revision: 3, status: 'executing' })],
+      [],
+      [
+        build({ objectiveId: 'obj-1', revision: 3, phase: 'running' }),
+        build({ objectiveId: 'obj-1', revision: 2, phase: 'blocked' })
+      ],
+      DELIVERY
+    )
+
+    expect(rows.listed[0].build?.phase).toBe('running')
   })
 
   it('shows a delivered-only objective and prefers the server display name', () => {
@@ -55,6 +71,7 @@ describe('Miotsu objective rows', () => {
           deliveryName: 'Workstation'
         })
       ],
+      [],
       DELIVERY
     )
 
@@ -114,6 +131,22 @@ function objective(
     createdAt: '2026-12-04T08:00:00Z',
     updatedAt: '2026-12-04T09:00:00Z',
     version: 1
+  }
+}
+
+function build(overrides: {
+  objectiveId: string
+  revision: number
+  phase: 'waiting' | 'starting' | 'running' | 'blocked'
+}) {
+  return {
+    objectiveId: overrides.objectiveId,
+    revision: overrides.revision,
+    phase: overrides.phase,
+    reason: null,
+    branch: 'dev/mkt-42',
+    workspaceId: 'repo::/tmp/mkt-42',
+    updatedAt: '2026-12-04T09:02:00.000Z'
   }
 }
 

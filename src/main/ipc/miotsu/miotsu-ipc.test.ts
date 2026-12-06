@@ -101,6 +101,7 @@ describe('Miotsu IPC', () => {
         cursor: 'c-1',
         lastEventAt: null,
         lastRegisteredAt: null,
+        builds: [],
         received: []
       }
     }))

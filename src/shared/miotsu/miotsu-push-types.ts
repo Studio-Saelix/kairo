@@ -1,5 +1,6 @@
 import type { MiotsuCredentialError } from './miotsu-credential-types'
 import type { MiotsuObjectiveRepository, MiotsuObjectiveStatus } from './miotsu-objective-types'
+import type { MiotsuBuildStatus } from './miotsu-build-types'
 
 /** `profiles/execution-v1/02-capabilities.md`: optional push capability. REQ-251. */
 export const MIOTSU_PUSH_CAPABILITY = 'objectives.push'
@@ -142,6 +143,8 @@ export type MiotsuPushStatus = Readonly<{
   lastEventAt: string | null
   lastRegisteredAt: string | null
   received: readonly MiotsuPushReceivedObjective[]
+  /** The build engine's state for objectives it owns; absent when no engine runs. */
+  builds: readonly MiotsuBuildStatus[]
 }>
 
 export type MiotsuPushStatusResult =

@@ -274,6 +274,14 @@ export class MiotsuObjectiveService {
     return cancelObjectiveClaim(this.runtime, args)
   }
 
+  /** Miotsu already ended the objective; stop local work without a second claim write. */
+  stopExecution(args: { objective: string; runId: string; reason: string; actionKey?: string }) {
+    const association = this.associationFor(args.runId, args.objective)
+    return association === null
+      ? null
+      : this.executor.cancel(association, args.reason, args.actionKey ?? `stop:${args.runId}`)
+  }
+
   executionSnapshot(args: {
     objective: string
     runId: string

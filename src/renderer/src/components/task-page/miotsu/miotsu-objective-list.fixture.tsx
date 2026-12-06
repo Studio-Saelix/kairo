@@ -152,6 +152,17 @@ export const withObjectives = defineFixture({
       <MiotsuObjectiveList
         objectives={[objective]}
         received={received}
+        builds={[
+          {
+            objectiveId: objective.objectiveId,
+            revision: objective.revision,
+            phase: 'running',
+            reason: null,
+            branch: 'dev/mkt-42',
+            workspaceId: 'repo::/tmp/mkt-42',
+            updatedAt: '2026-12-04T09:02:00.000Z'
+          }
+        ]}
         delivery={{ deliveryId: 'kairo-test-delivery', displayName: 'Studio' }}
         loading={false}
         error={null}
@@ -181,6 +192,7 @@ export const empty = defineFixture({
       <MiotsuObjectiveList
         objectives={[]}
         received={[]}
+        builds={[]}
         delivery={null}
         loading={false}
         error={null}

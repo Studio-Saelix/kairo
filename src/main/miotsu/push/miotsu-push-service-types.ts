@@ -9,6 +9,12 @@ import type {
 import type { MiotsuReaderAccess } from '../issues/miotsu-issue-reference'
 import type { MiotsuPushOpenResult, registerMiotsuConsumer } from './miotsu-push-api'
 import type { MiotsuPushStreamClient } from './miotsu-objective-stream'
+import type { MiotsuBuildEngine } from '../build/miotsu-build-engine'
+
+export type MiotsuPushBuildEngine = Pick<
+  MiotsuBuildEngine,
+  'enqueueFrame' | 'enqueueObjective' | 'resume' | 'statuses'
+>
 
 export type MiotsuPushOpenInput = Readonly<{ cursor: string | null; signal: AbortSignal }>
 
@@ -49,4 +55,5 @@ export type MiotsuPushServiceDeps = Readonly<{
   random?: () => number
   sleep?: (ms: number) => Promise<void>
   heartbeatTimeoutOverrideMs?: number
+  buildEngine?: MiotsuPushBuildEngine
 }>

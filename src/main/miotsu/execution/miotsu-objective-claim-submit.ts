@@ -12,6 +12,7 @@ import {
 } from './miotsu-objective-execution-constraints'
 import { claimMiotsuObjectiveApi, readMiotsuObjectiveApi } from './miotsu-objective-api'
 import { admitMiotsuObjective } from '../../../shared/miotsu/miotsu-objective-scope'
+import { localMiotsuWorkBranch } from '../../../shared/miotsu/miotsu-objective-branch-scope'
 import { MiotsuClaimIntentCredentialError } from '../../runtime/orchestration/db/miotsu-objectives/miotsu-objective-lease-store'
 import {
   isAmbiguousClaimFailure,
@@ -95,7 +96,7 @@ export async function submitClaim(
     claim.executionRef !== intent.executionRef ||
     claim.revision !== intent.revision ||
     claim.graphVersion !== intent.graphVersion ||
-    claim.branch !== intent.branch ||
+    localMiotsuWorkBranch(claim.branch) !== intent.branch ||
     claim.executionTarget !== intent.executionTarget ||
     claimResult.objective.objectiveId !== intent.objectiveId
   ) {
@@ -166,7 +167,7 @@ export async function claimRevision(
   if (read.objective.objectiveId !== args.objective) {
     return error('invalid_response', 'Miotsu returned a different objective than requested.')
   }
-  const branch = redactMiotsuSecretText(args.branch)
+  const branch = localMiotsuWorkBranch(redactMiotsuSecretText(args.branch))
   if (branch.length === 0) {
     return error('invalid_request', 'The claim branch is empty after secret filtering.')
   }
