@@ -2,10 +2,7 @@ import { existsSync } from 'node:fs'
 import type { TerminalIdentityReadContext } from '../../terminal/query/terminal-identity-read-context'
 import { getWorkerTerminalAutoReleaseScheduler } from '../terminal-authority/release/worker-terminal-auto-release-scheduler'
 import { OrchestrationDb } from './orchestration-db'
-import {
-  hasExistingOrchestrationDatabase,
-  hasOrchestrationState
-} from './orchestration-state-probe'
+import { hasOrchestrationState } from './orchestration-state-probe'
 import {
   OrchestrationDbMaintenance,
   reclaimOrchestrationFreePagesAtQuit
@@ -147,7 +144,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     if (this.orchestrationDbClosedForQuit) {
       return null
     }
-    if (!hasExistingOrchestrationDatabase(this._orchestrationDb, this.orchestrationDbPath())) {
+    if (!(this._orchestrationDb || existsSync(this.orchestrationDbPath()))) {
       return null
     }
     const db = this.openOrchestrationDbHandle()

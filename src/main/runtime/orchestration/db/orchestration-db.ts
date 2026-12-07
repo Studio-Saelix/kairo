@@ -77,6 +77,7 @@ class OrchestrationDbCore {
   receiptWriteListener: (() => void) | undefined
   private readonly workerChangeNotifier = new WorkerChangeNotifier({
     getListener: () => this.sessionWorkersListener,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the attached database methods include getDispatchContextById.
     getDb: () => this as unknown as WorkerChangeDb,
     isClosed: () => this.closed
   })
