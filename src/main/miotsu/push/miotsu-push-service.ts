@@ -27,6 +27,7 @@ import type {
   MiotsuPushOpenInput,
   MiotsuPushServiceDeps
 } from './miotsu-push-service-types'
+import { stopSelectedBuilds } from './miotsu-push-build-stop'
 import { MiotsuPushStreamClient } from './miotsu-objective-stream'
 import type { MiotsuPushStreamHealth } from './miotsu-push-stream-types'
 import type { MiotsuBuildStatus } from '../../../shared/miotsu/miotsu-build-types'
@@ -287,6 +288,10 @@ export class MiotsuPushService {
     if (this.active !== null && this.deliveryId !== null) {
       this.deps.buildEngine?.resume(this.active.connection, this.deliveryId)
     }
+  }
+
+  stopRunningBuilds(): void {
+    stopSelectedBuilds(this.deps.buildEngine, this.selected)
   }
 
   private stopStream(): void {

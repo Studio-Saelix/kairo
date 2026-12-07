@@ -12,6 +12,7 @@ import {
   ORCHESTRATION_WORKER_STOP_VERDICT_RUNTIME_CAPABILITY
 } from '../../../../../../../shared/orchestration/orchestration-runtime-capabilities'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
+import { settleAlreadySettledWorker } from './settled-worker-terminal-stop'
 import { inspectWorkerTerminal } from '../observation/worker-observation'
 import { resolvePinnedFederatedServer } from '../../../../../orchestration/legacy-remote-home/pinned-federated-server'
 import { refuseFederatedStopWhileKeptOpen } from '../worker-keep-open'
@@ -135,7 +136,9 @@ export async function stopSingleWorker(
   const begun = db.beginWorkerStop(dispatchId, runtime.getRuntimeId())
   cancelWorkerStartWait(dispatchId)
   if (begun.disposition === 'already_settled') {
-    return settledReceipt(dispatchId, begun.worker.state)
+    // A failed or abandoned start may have spawned a tree before its row settled; a caller that
+    // must prove cancellation cannot leave that terminal open.
+    return settleAlreadySettledWorker(runtime, db, dispatchId, begun.worker.state)
   }
   if (begun.disposition === 'context_only') {
     if (!begun.alreadySettled) {

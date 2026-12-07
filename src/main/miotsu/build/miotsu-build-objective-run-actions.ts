@@ -66,14 +66,52 @@ export async function stopRun(
   runId: string,
   reason: string
 ): Promise<void> {
-  await ctx.ports
-    .stopRun({
-      selection: selectionOf(job.connection),
-      objectiveId: job.objectiveId,
-      runId,
-      reason
-    })
-    .catch(() => undefined)
+  await ctx.ports.stopRun({
+    selection: selectionOf(job.connection),
+    objectiveId: job.objectiveId,
+    runId,
+    reason
+  })
+}
+
+/** Keep the Run visible as stopping until a later pass proves its whole process tree gone. */
+export async function holdStopping(
+  ctx: MiotsuBuildEngineContext,
+  job: ObjectiveJob,
+  runId: string,
+  reason: string,
+  previous: PreviousBuildRecord,
+  error?: unknown
+): Promise<void> {
+  const detail = error instanceof Error ? error.message : error === undefined ? null : String(error)
+  await ctx.put(job.connection, {
+    objectiveId: job.objectiveId,
+    revision: job.revision,
+    stage: 'stopping',
+    reason: detail === null ? `stopping: ${reason}` : `stopping: ${detail}`,
+    branch: previous?.branch ?? null,
+    repoId: previous?.repoId ?? null,
+    workspaceId: previous?.workspaceId ?? null,
+    runId,
+    claimId: previous?.claimId ?? null
+  })
+}
+
+/** A newer attempt may reuse the worktree only after the old tree is proven stopped. */
+export async function stopRunOrHold(
+  ctx: MiotsuBuildEngineContext,
+  job: ObjectiveJob,
+  runId: string,
+  reason: string,
+  previous: PreviousBuildRecord
+): Promise<boolean> {
+  try {
+    await stopRun(ctx, job, runId, reason)
+    return true
+  } catch (error) {
+    await holdStopping(ctx, job, runId, reason, previous, error)
+    return false
+  }
 }
 
 export async function advance(

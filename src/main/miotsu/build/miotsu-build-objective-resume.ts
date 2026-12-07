@@ -11,7 +11,7 @@ import {
   markStarted,
   releaseAndBlock,
   startRun,
-  stopRun
+  stopRunOrHold
 } from './miotsu-build-objective-run-actions'
 
 /** A claim or Run that survived a crash continues without a second workspace or Run. */
@@ -51,7 +51,13 @@ export async function resumeObjectiveJob(
     branch: localMiotsuWorkBranch(run.branch)
   }
   if (!guard.isCurrent()) {
-    await stopRun(ctx, job, run.runId, 'A newer objective revision superseded this attempt.')
+    await stopRunOrHold(
+      ctx,
+      job,
+      run.runId,
+      'A newer objective revision superseded this attempt.',
+      carried
+    )
     return
   }
   await markStarted(ctx, job, run.runId, carried.branch, carried)

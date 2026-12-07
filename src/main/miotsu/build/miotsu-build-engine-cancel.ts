@@ -58,22 +58,34 @@ export async function cancelJobFor(
       ? { runId: record.runId, branch: record.branch ?? '' }
       : await deps.ports.findRun(selection, objectiveId, revision)
   if (run !== null && run.runId.length > 0) {
-    await deps.ports
-      .fenceRun({
+    try {
+      await deps.ports.fenceRun({
         selection,
         objectiveId,
         runId: run.runId,
         reason: 'Miotsu cancelled this objective.'
       })
-      .catch(() => undefined)
-    await deps.ports
-      .stopRun({
+      await deps.ports.stopRun({
         selection,
         objectiveId,
         runId: run.runId,
         reason: 'Miotsu cancelled this objective.'
       })
-      .catch(() => undefined)
+    } catch (error) {
+      // The worker may still write, so the row must show stopping and the cancel stays retryable.
+      await deps.put(connection, {
+        objectiveId,
+        revision: Math.max(record?.revision ?? revision, revision),
+        stage: 'stopping',
+        reason: `stopping: ${error instanceof Error ? error.message : String(error)}`,
+        branch: record?.branch ?? run.branch,
+        repoId: record?.repoId ?? null,
+        workspaceId: record?.workspaceId ?? null,
+        runId: run.runId,
+        claimId: record?.claimId ?? null
+      })
+      throw error
+    }
   }
   await deps.put(connection, {
     objectiveId,

@@ -19,6 +19,7 @@ const BUILD_TONE: Record<MiotsuBuildPhase, string> = {
   waiting: 'border-border bg-muted text-muted-foreground',
   starting: 'border-status-warning-border bg-status-warning-background text-status-warning',
   running: 'border-status-success-border bg-status-success-background text-status-success',
+  stopping: 'border-status-warning-border bg-status-warning-background text-status-warning',
   blocked: 'border-destructive/30 bg-destructive/10 text-destructive'
 }
 
@@ -190,7 +191,9 @@ function ObjectiveRow({
             </Button>
           ) : null}
         </span>
-        {build?.phase === 'blocked' && build.reason !== null ? (
+        {build !== null &&
+        build.reason !== null &&
+        (build.phase === 'blocked' || build.phase === 'stopping') ? (
           <span className="mt-1 block text-2xs text-status-warning">{build.reason}</span>
         ) : null}
       </span>
@@ -213,6 +216,8 @@ function buildLabel(t: Translate, phase: MiotsuBuildPhase): string {
       return t('taskPage.miotsu.objectives.build.starting', 'Starting')
     case 'running':
       return t('taskPage.miotsu.objectives.build.running', 'Running')
+    case 'stopping':
+      return t('taskPage.miotsu.objectives.build.stopping', 'Stopping')
     case 'blocked':
       return t('taskPage.miotsu.objectives.build.blocked', 'Blocked')
   }
