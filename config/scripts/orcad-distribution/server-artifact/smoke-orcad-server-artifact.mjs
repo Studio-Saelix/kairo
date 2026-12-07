@@ -76,7 +76,7 @@ try {
   )
 } finally {
   stopServersFrom(install)
-  rmSync(work, { recursive: true, force: true })
+  rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
 }
 
 function verifyChecksum() {
@@ -111,15 +111,31 @@ function run(command, profile, { timeout = 30_000 } = {}) {
 
 // --recipe-json leaves the server running on purpose; this smoke must not.
 function stopServersFrom(dir) {
+  for (const pid of serverPidsFrom(dir)) {
+    try {
+      process.kill(pid, 'SIGKILL')
+    } catch {}
+  }
+  // SIGKILL returns before the process is gone: poll briefly so a late write lands before the delete.
+  for (let attempt = 0; attempt < 20 && serverPidsFrom(dir).length > 0; attempt++) {
+    sleepSync(100)
+  }
+}
+
+function serverPidsFrom(dir) {
   const listing = spawnSync('ps', ['-eo', 'pid=,args='], { encoding: 'utf8' })
+  const pids = []
   for (const line of (listing.stdout ?? '').split('\n')) {
     const match = /^\s*(\d+)\s+(.*)$/.exec(line)
     if (match && match[2].includes(dir) && Number(match[1]) !== process.pid) {
-      try {
-        process.kill(Number(match[1]), 'SIGKILL')
-      } catch {}
+      pids.push(Number(match[1]))
     }
   }
+  return pids
+}
+
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
 }
 
 function assert(condition, message) {
