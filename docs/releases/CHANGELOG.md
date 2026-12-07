@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Studio-Saelix/kairo/compare/v0.3.1...v0.4.0) (2026-12-07)
+
+
+### Features
+
+* **sync:** merge upstream stable v1.4.295 ([cb8daba](https://github.com/Studio-Saelix/kairo/commit/cb8daba4f8ce2f34bb283b7f06bce964b07fb793))
+
 ## [0.3.1](https://github.com/Studio-Saelix/kairo/compare/v0.3.0...v0.3.1) (2026-12-07)
 
 
