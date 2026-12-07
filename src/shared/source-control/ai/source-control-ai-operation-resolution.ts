@@ -223,7 +223,7 @@ export function resolveSourceControlAiForOperation(
   const listing = getFreshAccountModelListing(source, legacy, hostKey, resolvedAgent)
   const models =
     listing ?? getTextGenerationModels(spec.models, source, legacy, hostKey, resolvedAgent)
-  // Without a fresh account listing a pick may be newer tha Kairo knows; Codex's refusal retry covers a bad one.
+  // Without a fresh account listing a pick may be newer than Kairo knows; Codex's refusal retry covers a bad one.
   const runsUnlistedPicks = !listing && listsAccountModels(resolvedAgent)
   const persistedModelId = selectPersistedModelId({
     source,

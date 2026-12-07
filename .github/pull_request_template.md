@@ -46,6 +46,7 @@ None, because
 - [ ] What changed and why explained
 - [ ] Risk stated, with the back-out
 - [ ] Before/after screenshots attached, or `No visual proof` with a one-line reason
+- [ ] Screenshots, GIFs and videos use seeded data, fixtures or mockups only
 - [ ] Self-reviewed for correctness, security and performance
 - [ ] Lint, typecheck, tests and build pass locally, or CI covers them
 - [ ] Database changes are additive and forward-only, and rolling back is safe

@@ -36,7 +36,7 @@ export type AgentSessionStartRetry = 'safe' | 'never'
 
 /** An adapter's reading of one error in the chain: the agent's answer, final or declared
  *  temporary; Kairo's own record of its transport ending with no answer once output drained; or
- *  an SDK's report of that ending, which tells less tha Kairo's record of it. */
+ *  an SDK's report of that ending, which tells less than Kairo's record of it. */
 export type AgentSessionStartAnswer = (
   cause: Error
 ) => 'final' | 'temporary' | 'exited' | 'reported' | undefined

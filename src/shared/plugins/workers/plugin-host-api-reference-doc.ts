@@ -39,7 +39,7 @@ export const PLUGIN_HOST_ERROR_CODE_MEANINGS: Record<PluginErrorCode, string> = 
   timeout: 'Kairo gave up waiting',
   conflict:
     'the call was made against a stale version, e.g. an editor edit after an outside change',
-  too_large: 'the message is larger tha Kairo accepts'
+  too_large: 'the message is larger than Kairo accepts'
 }
 
 const version = (minor: number): string => `${PLUGIN_HOST_API_MAJOR}.${minor}`

@@ -436,7 +436,7 @@ The contract must be language-independent: HTTPS + JSON, no Kairo-specific envel
 [PROPOSAL]
 
 - Hide or disable unsupported operations; never simulate a write.
-- If the manifest major is newer tha Kairo supports, refuse new connections with an "update Kairo" message, but preserve existing connection metadata and token.
+- If the manifest major is newer than Kairo supports, refuse new connections with an "update Kairo" message, but preserve existing connection metadata and token.
 - If the manifest major is older but readable, enter a compatibility mode with only the advertised capabilities.
 - Surface a capability diff in settings ("Miotsu supports X; this Kairo build supports Y").
 - Never downgrade a write to a read silently. Report the limitation.

@@ -254,7 +254,7 @@ export async function downloadGmailAttachment(
   const { attachment, body } = found
   if ((attachment.size ?? 0) > TOOL_DOWNLOAD_MAX_BYTES) {
     throw new GoogleToolError(
-      `${attachment.name} is larger than ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}, more tha Kairo hands an agent at once; open it in Gmail.`
+      `${attachment.name} is larger than ${formatMegabytes(TOOL_DOWNLOAD_MAX_BYTES)}, more than Kairo hands an agent at once; open it in Gmail.`
     )
   }
   const data = body.attachmentId
