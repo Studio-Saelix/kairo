@@ -67,7 +67,7 @@ describe('agent hook token auth and argv isolation', () => {
         req.on('end', () => {
           const body = Buffer.concat(chunks).toString('utf8')
           received.push({ url: req.url ?? '', headers: req.headers, body })
-          if (!isMatchingAgentHookToken(req.headers['x-orca-agent-hook-token'], SECRET_TOKEN)) {
+          if (!isMatchingAgentHookToken(req.headers['x-kairo-agent-hook-token'], SECRET_TOKEN)) {
             res.writeHead(403).end()
             return
           }
@@ -278,7 +278,7 @@ describe('agent hook token auth and argv isolation', () => {
             throw new Error(`Expected received hook request for ${testCase.name}`)
           }
           expect(req.url).toBe(testCase.pathname)
-          expect(req.headers['x-orca-agent-hook-token']).toBe(SECRET_TOKEN)
+          expect(req.headers['x-kairo-agent-hook-token']).toBe(SECRET_TOKEN)
           if (testCase.expectLaunch) {
             if (String(req.headers['content-type'] ?? '').includes('application/json')) {
               const merged = mergeAgentHookRequestHeaders(JSON.parse(req.body), req.headers)
@@ -339,7 +339,7 @@ describe('agent hook token auth and argv isolation', () => {
       expect(staleCode).toBe(0)
       expect(received.length).toBe(beforeStale + 1)
       const staleReq = received.at(-1)
-      expect(staleReq?.headers['x-orca-agent-hook-token']).toBe(SECRET_TOKEN)
+      expect(staleReq?.headers['x-kairo-agent-hook-token']).toBe(SECRET_TOKEN)
       expect(
         mergeAgentHookRequestHeaders(JSON.parse(staleReq?.body ?? '{}'), staleReq?.headers ?? {})
       ).toMatchObject({ launchToken: SECRET_LAUNCH })

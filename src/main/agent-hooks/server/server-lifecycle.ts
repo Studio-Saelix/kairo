@@ -72,7 +72,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
         res.end()
         return
       }
-      if (!isMatchingAgentHookToken(req.headers['x-orca-agent-hook-token'], this.token)) {
+      if (!isMatchingAgentHookToken(req.headers['x-kairo-agent-hook-token'], this.token)) {
         res.writeHead(403)
         res.end()
         return

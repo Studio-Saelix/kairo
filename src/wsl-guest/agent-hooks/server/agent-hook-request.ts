@@ -54,7 +54,7 @@ export async function handleRelayHookRequest(
     res.end()
     return
   }
-  if (!isMatchingAgentHookToken(req.headers['x-orca-agent-hook-token'], options.token)) {
+  if (!isMatchingAgentHookToken(req.headers['x-kairo-agent-hook-token'], options.token)) {
     res.writeHead(403)
     res.end()
     return

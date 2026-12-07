@@ -26,9 +26,13 @@ export function connectorAccountErrorMessage(
         { host: hostName, service }
       )
     case 'account_changed':
-      return t('bots.host.errors.accountChanged', '{{host}}’s Kairo sign-in changed. Start again.', {
-        host: hostName
-      })
+      return t(
+        'bots.host.errors.accountChanged',
+        '{{host}}’s Kairo sign-in changed. Start again.',
+        {
+          host: hostName
+        }
+      )
     case CONNECT_NOT_ROUTED:
       return t(
         'bots.host.errors.notRouted',

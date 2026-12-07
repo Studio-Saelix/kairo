@@ -153,8 +153,8 @@ describe('inline hooks array', () => {
 })
 
 describe('TOML basic-string command ownership', () => {
-  const posixCommand = wrapPosixHookCommand('/home/u/.orca/agent-hooks/kimi-hook.sh')
-  const isManagedPosix = createManagedCommandMatcher('kimi-hook.sh')
+  const posixCommand = wrapPosixHookCommand('/home/u/.kairo/agent-hooks/kairo-kimi-hook.sh')
+  const isManagedPosix = createManagedCommandMatcher('kairo-kimi-hook.sh')
   const installPosix = (configText: string): string =>
     install(configText, posixCommand, isManagedPosix)
 

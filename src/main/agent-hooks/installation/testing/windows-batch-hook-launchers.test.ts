@@ -32,7 +32,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
       request.on('data', (chunk: Buffer) => chunks.push(chunk))
       request.on('end', () => {
         requests.push(new URLSearchParams(Buffer.concat(chunks).toString()))
-        tokens.push(request.headers['x-orca-agent-hook-token'])
+        tokens.push(request.headers['x-kairo-agent-hook-token'])
         response.writeHead(204).end()
       })
     })

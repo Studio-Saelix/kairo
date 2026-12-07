@@ -71,7 +71,7 @@ function readPackedHookMetadata(
   headers: IncomingHttpHeaders,
   encoding: 'base64' | undefined
 ): HookMetadata | null {
-  const encoded = readHookHeader(headers, 'x-orca-agent-hook-meta')
+  const encoded = readHookHeader(headers, 'x-kairo-agent-hook-meta')
   if (encoded === undefined || encoding !== 'base64') {
     return null
   }
@@ -91,7 +91,7 @@ function readPackedHookMetadata(
 /** Rebuilds the canonical envelope for POSIX hooks that carry raw JSON bodies. */
 export function mergeAgentHookRequestHeaders(body: unknown, headers: IncomingHttpHeaders): unknown {
   const metadataEncoding =
-    readHookHeader(headers, 'x-orca-agent-hook-meta-encoding')?.trim().toLowerCase() === 'base64'
+    readHookHeader(headers, 'x-kairo-agent-hook-meta-encoding')?.trim().toLowerCase() === 'base64'
       ? 'base64'
       : undefined
   const metadata = readPackedHookMetadata(headers, metadataEncoding) ?? {
@@ -99,8 +99,8 @@ export function mergeAgentHookRequestHeaders(body: unknown, headers: IncomingHtt
     tabId: readHookMetadataHeader(headers, 'x-orca-tab-id', metadataEncoding),
     launchToken: readHookMetadataHeader(headers, 'x-orca-launch-token', metadataEncoding),
     worktreeId: readHookMetadataHeader(headers, 'x-orca-worktree-id', metadataEncoding),
-    env: readHookMetadataHeader(headers, 'x-orca-agent-hook-env', metadataEncoding),
-    version: readHookMetadataHeader(headers, 'x-orca-agent-hook-version', metadataEncoding)
+    env: readHookMetadataHeader(headers, 'x-kairo-agent-hook-env', metadataEncoding),
+    version: readHookMetadataHeader(headers, 'x-kairo-agent-hook-version', metadataEncoding)
   }
   if (!metadata.paneKey) {
     return body
