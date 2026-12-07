@@ -4348,9 +4348,7 @@
       },
       "feedback": {
         "image": {
-          "attachments": {
-            "additionalErrors_many": "{{count}} imagens adicionais não puderam ser anexadas."
-          }
+          "attachments": {}
         }
       },
       "activateAiVaultStructuredSession": {

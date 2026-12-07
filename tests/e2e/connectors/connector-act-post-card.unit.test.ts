@@ -185,7 +185,7 @@ it.each([false, true])(
       error: {
         code: 'cloud_lacks_post_card',
         message:
-          "This connector service doesn't support cards on `orca slack post` yet. Nothing was posted."
+          "This connector service doesn't support cards on `kairo slack post` yet. Nothing was posted."
       }
     })
     expect(sends).toEqual([])

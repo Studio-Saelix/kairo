@@ -1,3 +1,4 @@
+// oxlint-disable max-lines -- One scroll-spy unit for the docs table of contents; splitting would duplicate the observer.
 'use client'
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'

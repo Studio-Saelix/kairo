@@ -427,7 +427,7 @@
 9 src/main/runtime/host-instance-identity.ts
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
 5 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
-1 src/main/runtime/orchestration/db/runtime-orchestration-database-access.ts
+2 src/main/runtime/orchestration/db/runtime-orchestration-database-access.ts # startup receipt and existence probes; both one-shot before any orchestration work
 2 src/main/runtime/push/push-unregister-outbox.ts
 1 src/main/runtime/rpc/methods/bots-tools.ts
 1 src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
@@ -566,3 +566,4 @@
 1 src/shared/terminal/pty/native-process/pty-process-ceiling-state.ts
 2 src/shared/web-client/bundled-web-client-manifest.ts
 3 src/shared/web-client/bundled-web-client-root.ts
+1 src/main/runtime/orchestration/db/orchestration-state-probe.ts # startup existence probe used before the database opens

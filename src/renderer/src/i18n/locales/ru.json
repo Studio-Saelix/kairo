@@ -3693,10 +3693,7 @@
       },
       "feedback": {
         "image": {
-          "attachments": {
-            "additionalErrors_few": "Не удалось прикрепить ещё {{count}} изображения.",
-            "additionalErrors_many": "Не удалось прикрепить ещё {{count}} изображения."
-          }
+          "attachments": {}
         }
       },
       "activateAiVaultStructuredSession": {

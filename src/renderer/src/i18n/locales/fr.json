@@ -2913,9 +2913,7 @@
       },
       "feedback": {
         "image": {
-          "attachments": {
-            "additionalErrors_many": "{{count}} images supplémentaires n'ont pas pu être jointes."
-          }
+          "attachments": {}
         }
       },
       "ephemeralVmWorktreeCreation": {
