@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/Studio-Saelix/kairo/compare/v0.2.1...v0.3.0) (2026-12-07)
+
+
+### Features
+
+* **miotsu:** receive objectives over Saelix Connect push (K1-K3) ([#81](https://github.com/Studio-Saelix/kairo/issues/81)) ([db1252b](https://github.com/Studio-Saelix/kairo/commit/db1252bbd3f668cb20eb9aafcb7bb6e65dcfaeaa))
+* **miotsu:** start received builds without a prompt ([#87](https://github.com/Studio-Saelix/kairo/issues/87)) ([bc8523c](https://github.com/Studio-Saelix/kairo/commit/bc8523c4dc81306a9d502549b40e48b195716081))
+
+
+### Maintenance
+
+* standardize pull request body template ([#83](https://github.com/Studio-Saelix/kairo/issues/83)) ([d0922ba](https://github.com/Studio-Saelix/kairo/commit/d0922bac1686ffa7b0ca6b6fc219241bbe658cd1))
+
 ## [0.2.1](https://github.com/Studio-Saelix/kairo/compare/v0.2.0...v0.2.1) (2026-12-05)
 
 
