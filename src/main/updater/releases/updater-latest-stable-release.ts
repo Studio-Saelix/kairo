@@ -4,8 +4,6 @@ import {
   KAIRO_RELEASES_LATEST_URL,
   KAIRO_RELEASES_TAG_PATH
 } from '../../../shared/releases/kairo-releases'
-import { isPrereleaseVersion, isValidVersion } from './updater-fallback'
-
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import {
   getPlatformManifestStatus,
