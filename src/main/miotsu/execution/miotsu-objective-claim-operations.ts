@@ -1,5 +1,6 @@
 import type {
   MiotsuObjectiveCancelClaimResult,
+  MiotsuObjectiveRunAssociation,
   MiotsuObjectiveSelection,
   MiotsuObjectiveSyncResult
 } from '../../../shared/miotsu/miotsu-objective-types'
@@ -194,7 +195,10 @@ export async function syncObjective(
 }
 
 /** Lease renewal for every non-retired association; safe to call on a timer. */
-export async function renewActiveObjectiveStatuses(runtime: MiotsuObjectiveRuntime): Promise<void> {
+export async function renewActiveObjectiveStatuses(
+  runtime: MiotsuObjectiveRuntime,
+  advanceOverride?: (association: MiotsuObjectiveRunAssociation) => Promise<unknown>
+): Promise<void> {
   for (const association of runtime.db.listActiveMiotsuObjectiveRuns()) {
     if (!association.started && association.claimState !== 'stale') {
       continue
@@ -215,8 +219,9 @@ export async function renewActiveObjectiveStatuses(runtime: MiotsuObjectiveRunti
         state: association.lastReportedState ?? 'executing'
       })
       if (status.ok) {
-        if (status.association.started) {
-          await runtime.advanceExecution?.(status.association, status.objective)
+        // Every advance goes through the engine's mailbox; without a router there is no owner.
+        if (status.association.started && advanceOverride !== undefined) {
+          await advanceOverride(status.association)
         }
         continue
       }
@@ -226,8 +231,8 @@ export async function renewActiveObjectiveStatuses(runtime: MiotsuObjectiveRunti
       // A stale claim resumes only as the same credential and execution reference. Advance in
       // the same tick: the resume is not a reason to leave the gate unevaluated for an interval.
       const resumed = await startObjective(runtime, selection)
-      if (resumed.ok && resumed.association.started) {
-        await runtime.advanceExecution?.(resumed.association, resumed.objective)
+      if (resumed.ok && resumed.association.started && advanceOverride !== undefined) {
+        await advanceOverride(resumed.association)
       }
     } catch {
       // A transient failure is retried on the next tick; one association never stops the loop.

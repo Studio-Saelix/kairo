@@ -107,9 +107,93 @@ describe('Miotsu objective dispatch admission', () => {
     expect(advanced.paused).toBe(true)
     const task = context.db.getTask(bindings(context, association.runId)[0]!.taskId)!
     expect(task.status).toBe('ready')
+    expect(advanced.dispatchFailure).toContain('dispatch unavailable')
+    // A local gap blocks the attempt locally and stays retryable; it does not fail the revision.
+    expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.paused).toBe(
+      false
+    )
+  })
+
+  it('renews a launch lease and rejects a stale holder write', async () => {
+    const { context, association } = await startedObjective()
+    const issueId = bindings(context, association.runId)[0]!.issueId
+    const key = bindingKey(association)
+    const t0 = Date.parse('2026-12-06T09:00:00.000Z')
+    const leaseMs = 120_000
     expect(
-      context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.pauseReason
-    ).toContain('dispatch unavailable')
+      context.db.reserveMiotsuObjectiveIssueDispatch(key, issueId, 'pending:a', leaseMs, t0)
+    ).toBe(true)
+    // A renewal before the cutoff keeps the lease beyond the first expiry.
+    expect(
+      context.db.renewMiotsuObjectiveIssueDispatch(key, issueId, 'pending:a', t0 + 90_000)
+    ).toBe(true)
+    expect(
+      context.db.reserveMiotsuObjectiveIssueDispatch(
+        key,
+        issueId,
+        'pending:b',
+        leaseMs,
+        t0 + 150_000
+      )
+    ).toBe(false)
+    // Once the renewed lease is stale, a second holder wins and the first cannot write.
+    expect(
+      context.db.reserveMiotsuObjectiveIssueDispatch(
+        key,
+        issueId,
+        'pending:b',
+        leaseMs,
+        t0 + 300_000
+      )
+    ).toBe(true)
+    expect(
+      context.db.completeMiotsuObjectiveIssueDispatch(key, issueId, 'pending:a', 'ctx-old')
+    ).toBe(false)
+    expect(
+      context.db.completeMiotsuObjectiveIssueDispatch(key, issueId, 'pending:b', 'ctx-new')
+    ).toBe(true)
+    expect(context.db.getMiotsuObjectiveIssueBinding(key, issueId)?.dispatchId).toBe('ctx-new')
+  })
+
+  it('launches once when two advances reserve the same Task', async () => {
+    const { context, association, objective: objectiveRecord } = await startedObjective()
+    let calls = 0
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const executor = new MiotsuObjectiveExecutor(
+      context.db,
+      ports(
+        {
+          dispatch: async (task) => {
+            calls += 1
+            await gate
+            const created = createRootDispatch(context.db, task.taskId, 'agent')
+            return { ok: true as const, dispatchId: created.id }
+          }
+        },
+        context.db
+      )
+    )
+    const first = executor.advance(association, objectiveRecord)
+    const second = executor.advance(association, objectiveRecord)
+    await vi.waitFor(() => expect(calls).toBe(1))
+    release()
+    await Promise.all([first, second])
+    expect(calls).toBe(1)
+  })
+
+  it('lets only one reserve win while a launch lease is live', async () => {
+    const { context, association } = await startedObjective()
+    const issueId = bindings(context, association.runId)[0]!.issueId
+    const key = bindingKey(association)
+    expect(context.db.reserveMiotsuObjectiveIssueDispatch(key, issueId, 'pending:task-a')).toBe(
+      true
+    )
+    expect(context.db.reserveMiotsuObjectiveIssueDispatch(key, issueId, 'pending:task-b')).toBe(
+      false
+    )
   })
 
   it('holds distinct dispatch slots for two eligible siblings', async () => {

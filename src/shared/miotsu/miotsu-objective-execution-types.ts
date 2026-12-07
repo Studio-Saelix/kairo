@@ -308,4 +308,6 @@ export type MiotsuObjectiveExecutionAdvance = Readonly<{
   objectiveCompleted: boolean
   completionPending: boolean
   outcome: MiotsuObjectiveExecutionOutcome
+  /** A local launch refusal, surfaced so the caller records Blocked and the revision is not failed. */
+  dispatchFailure: string | null
 }>

@@ -4,11 +4,23 @@ import type {
   MiotsuObjectiveStatus
 } from '../../../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuPushReceivedObjective } from '../../../../../shared/miotsu/miotsu-push-types'
+import type {
+  MiotsuBuildPhase,
+  MiotsuBuildStatus
+} from '../../../../../shared/miotsu/miotsu-build-types'
+import { useAppStore } from '@/store'
 import { mergeMiotsuObjectiveRows, type MiotsuObjectiveDelivery } from './miotsu-objective-rows'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { formatUiRelativeTimeFromDate } from '@/i18n/relative-time-format'
 import { cn } from '@/lib/class-names'
+
+const BUILD_TONE: Record<MiotsuBuildPhase, string> = {
+  waiting: 'border-border bg-muted text-muted-foreground',
+  starting: 'border-status-warning-border bg-status-warning-background text-status-warning',
+  running: 'border-status-success-border bg-status-success-background text-status-success',
+  blocked: 'border-destructive/30 bg-destructive/10 text-destructive'
+}
 
 const STATUS_TONE: Record<MiotsuObjectiveStatus, string> = {
   available: 'border-border bg-muted text-foreground',
@@ -27,6 +39,7 @@ const STATUS_TONE: Record<MiotsuObjectiveStatus, string> = {
 export function MiotsuObjectiveList({
   objectives,
   received,
+  builds,
   delivery,
   loading,
   error,
@@ -34,6 +47,7 @@ export function MiotsuObjectiveList({
 }: {
   objectives: readonly MiotsuObjectiveRecord[]
   received: readonly MiotsuPushReceivedObjective[]
+  builds: readonly MiotsuBuildStatus[]
   delivery: MiotsuObjectiveDelivery | null
   loading: boolean
   error: string | null
@@ -41,7 +55,7 @@ export function MiotsuObjectiveList({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const { listed, delivered } = mergeMiotsuObjectiveRows(objectives, received, delivery)
+  const { listed, delivered } = mergeMiotsuObjectiveRows(objectives, received, builds, delivery)
 
   return (
     <section
@@ -76,11 +90,12 @@ export function MiotsuObjectiveList({
         </p>
       ) : null}
       <div className="pb-1">
-        {listed.map(({ objective, pushed, addressee }) => (
+        {listed.map(({ objective, pushed, build, addressee }) => (
           <ObjectiveRow
             key={objective.objectiveId}
             outcome={objective.desiredOutcome}
             status={objective.status}
+            build={build}
             identifier={objectiveIdentifier(objective)}
             repository={objective.repositories[0]?.repositoryRef ?? null}
             addressee={addressee}
@@ -88,11 +103,12 @@ export function MiotsuObjectiveList({
             source={pushed?.source ?? null}
           />
         ))}
-        {delivered.map(({ objective, addressee }) => (
+        {delivered.map(({ objective, build, addressee }) => (
           <ObjectiveRow
             key={`delivered-${objective.objectiveId}`}
             outcome={objective.objectiveId}
             status={objective.status}
+            build={build}
             identifier={
               objective.issueRefs.length > 0 ? `#${objective.issueRefs.join(', #')}` : null
             }
@@ -110,6 +126,7 @@ export function MiotsuObjectiveList({
 function ObjectiveRow({
   outcome,
   status,
+  build,
   identifier,
   repository,
   addressee,
@@ -118,6 +135,7 @@ function ObjectiveRow({
 }: {
   outcome: string
   status: MiotsuObjectiveStatus
+  build: MiotsuBuildStatus | null
   identifier: string | null
   repository: string | null
   addressee: string | null
@@ -125,6 +143,7 @@ function ObjectiveRow({
   source: 'stream' | 'reset' | null
 }): React.JSX.Element {
   const t = useTranslate()
+  const setActiveWorktree = useAppStore((state) => state.setActiveWorktree)
   return (
     <div className="flex min-h-12 items-start gap-3 px-(--rail-page-gutter) py-2.5">
       <span className="w-16 shrink-0 truncate pt-0.5 font-mono text-2xs text-muted-foreground">
@@ -138,6 +157,13 @@ function ObjectiveRow({
           <span className={cn('shrink-0 rounded-sm border px-1 text-3xs', STATUS_TONE[status])}>
             {statusLabel(t, status)}
           </span>
+          {build !== null ? (
+            <span
+              className={cn('shrink-0 rounded-sm border px-1 text-3xs', BUILD_TONE[build.phase])}
+            >
+              {buildLabel(t, build.phase)}
+            </span>
+          ) : null}
           {source !== null ? (
             <span className="shrink-0 rounded-sm border border-border px-1 text-3xs text-muted-foreground">
               {t('taskPage.miotsu.objectives.byPush', 'By push')}
@@ -154,7 +180,19 @@ function ObjectiveRow({
             </span>
           ) : null}
           <span>{meta}</span>
+          {build?.workspaceId ? (
+            <Button
+              variant="link-quiet"
+              size="inlineText"
+              onClick={() => setActiveWorktree(build.workspaceId)}
+            >
+              {t('taskPage.miotsu.objectives.openWorkspace', 'Open workspace')}
+            </Button>
+          ) : null}
         </span>
+        {build?.phase === 'blocked' && build.reason !== null ? (
+          <span className="mt-1 block text-2xs text-status-warning">{build.reason}</span>
+        ) : null}
       </span>
     </div>
   )
@@ -165,6 +203,19 @@ function objectiveIdentifier(objective: MiotsuObjectiveRecord): string | null {
     .map((target) => target.identifier)
     .filter((identifier) => identifier.length > 0)
   return identifiers.length > 0 ? identifiers.join(', ') : null
+}
+
+function buildLabel(t: Translate, phase: MiotsuBuildPhase): string {
+  switch (phase) {
+    case 'waiting':
+      return t('taskPage.miotsu.objectives.build.waiting', 'Waiting')
+    case 'starting':
+      return t('taskPage.miotsu.objectives.build.starting', 'Starting')
+    case 'running':
+      return t('taskPage.miotsu.objectives.build.running', 'Running')
+    case 'blocked':
+      return t('taskPage.miotsu.objectives.build.blocked', 'Blocked')
+  }
 }
 
 function statusLabel(t: Translate, status: MiotsuObjectiveStatus): string {

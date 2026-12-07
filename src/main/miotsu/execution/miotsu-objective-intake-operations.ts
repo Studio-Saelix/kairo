@@ -26,6 +26,8 @@ export async function claimObjective(
     branch: string
     repository?: string
     executionTarget?: 'interactive' | 'ci'
+    expectedRevision?: number
+    expectedGraphVersion?: string
   }
 ): Promise<MiotsuObjectiveClaimResult> {
   const opened = await openMiotsuObjective(runtime, args, 'claim')

@@ -262,8 +262,9 @@ describe('Miotsu objective binding and constrained execution', () => {
     const advanced = await executor.advance(association, objectiveRecord)
     expect(advanced.dispatched).toEqual([])
     expect(advanced.paused).toBe(true)
-    expect(reportUnsupported).toHaveBeenCalledTimes(1)
-    expect(reportUnsupported.mock.calls[0][0].message).toContain('unsupported_capability')
+    expect(advanced.dispatchFailure).not.toBeNull()
+    // A post-start local refusal is held for a retry, not reported as a failed revision.
+    expect(reportUnsupported).not.toHaveBeenCalled()
   })
 
   it('merges only when authorized and the pinned head, checks and review satisfy policy', async () => {

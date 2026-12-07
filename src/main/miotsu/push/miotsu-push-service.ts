@@ -24,12 +24,13 @@ import {
 } from './miotsu-push-api'
 import type {
   ActiveStream,
-  ConnectionPick,
   MiotsuPushOpenInput,
   MiotsuPushServiceDeps
 } from './miotsu-push-service-types'
 import { MiotsuPushStreamClient } from './miotsu-objective-stream'
 import type { MiotsuPushStreamHealth } from './miotsu-push-stream-types'
+import type { MiotsuBuildStatus } from '../../../shared/miotsu/miotsu-build-types'
+import { pickMiotsuPushConnection } from './miotsu-push-connection-selection'
 import { miotsuPushConnectionKey } from './miotsu-push-store'
 import {
   describeConnections,
@@ -64,6 +65,7 @@ export class MiotsuPushService {
   private refreshRequested = false
   private requestedSelection: MiotsuSelectionArgs = {}
   private stopped = false
+  private resumedFor: string | null = null
 
   constructor(private readonly deps: MiotsuPushServiceDeps) {}
 
@@ -112,6 +114,10 @@ export class MiotsuPushService {
         : await this.deps.pushStore
             .receivedFor(miotsuPushConnectionKey(this.selected))
             .catch(() => [])
+    const builds: readonly MiotsuBuildStatus[] =
+      this.selected === null || this.deps.buildEngine === undefined
+        ? []
+        : await this.deps.buildEngine.statuses(this.selected).catch(() => [])
     return {
       deliveryId,
       displayName: this.displayName,
@@ -128,7 +134,8 @@ export class MiotsuPushService {
       cursor: this.health.cursor,
       lastEventAt: this.health.lastEventAt,
       lastRegisteredAt: this.lastRegisteredAt,
-      received
+      received,
+      builds
     }
   }
 
@@ -145,7 +152,7 @@ export class MiotsuPushService {
     if (this.stopped) {
       return
     }
-    const pick = await this.pickConnection(selection)
+    const pick = await pickMiotsuPushConnection(this.deps.credentialStore, selection)
     if (pick.kind === 'none') {
       this.selected = null
       this.stopStream()
@@ -229,6 +236,7 @@ export class MiotsuPushService {
     key: string
   ): void {
     const access: MiotsuReaderAccess = { connection, token }
+    this.resumedFor = null
     const client = new MiotsuPushStreamClient({
       store: this.deps.pushStore,
       connection,
@@ -241,7 +249,21 @@ export class MiotsuPushService {
       listReset: (input) => (this.deps.api?.listReset ?? listMiotsuResetObjectives)(access, input),
       readReset: (objectiveId) =>
         (this.deps.api?.readReset ?? readMiotsuResetObjective)(access, objectiveId),
-      onHealth: (health) => this.setHealth(health.state, health.message, health),
+      onHealth: (health) => {
+        this.setHealth(health.state, health.message, health)
+        if (health.state === 'connected' && this.resumedFor !== key) {
+          this.resumedFor = key
+          this.deps.buildEngine?.resume(connection, deliveryId)
+        }
+      },
+      onFrame: async (frame) => {
+        if (frame.type === 'objective' || frame.type === 'cancel') {
+          await this.deps.buildEngine?.enqueueFrame(connection, deliveryId, frame)
+        }
+      },
+      onResetObjective: async (objective) => {
+        await this.deps.buildEngine?.enqueueObjective(connection, deliveryId, objective)
+      },
       onFinished: () => {
         if (this.active?.client === client) {
           this.active = null
@@ -260,7 +282,15 @@ export class MiotsuPushService {
     })
   }
 
+  /** A settings change retries builds that only a local gap blocked. */
+  resumeBuilds(): void {
+    if (this.active !== null && this.deliveryId !== null) {
+      this.deps.buildEngine?.resume(this.active.connection, this.deliveryId)
+    }
+  }
+
   private stopStream(): void {
+    this.resumedFor = null
     this.active?.client.stop()
     this.active = null
   }
@@ -287,23 +317,5 @@ export class MiotsuPushService {
 
   private botRoster(): readonly MiotsuPushBot[] {
     return miotsuPushBotRoster(this.deps.getBots())
-  }
-
-  private async pickConnection(selection: MiotsuSelectionArgs): Promise<ConnectionPick> {
-    const connections = await this.deps.credentialStore.listConnections().catch(() => [])
-    const matching = connections.filter(
-      (connection) =>
-        (selection.installationId === undefined ||
-          connection.installationId === selection.installationId) &&
-        (selection.apiOrigin === undefined || connection.apiOrigin === selection.apiOrigin) &&
-        (selection.account === undefined || connection.account === selection.account)
-    )
-    if (matching.length === 0) {
-      return { kind: 'none' }
-    }
-    if (matching.length > 1) {
-      return { kind: 'ambiguous', connections: matching }
-    }
-    return { kind: 'one', connection: matching[0] }
   }
 }

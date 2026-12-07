@@ -30,6 +30,7 @@ export async function createObjectiveTestContext(
     server?: FakeObjectiveServer
     dbDirectory?: string
     executionRef?: string
+    executionRefFactory?: () => string
     execution?: MiotsuObjectiveExecutionPorts
     ownerId?: string
     transitionIssue?: MiotsuObjectiveRuntime['transitionIssue']
@@ -100,7 +101,8 @@ export async function createObjectiveTestContext(
           transitionedAt: new Date().toISOString()
         }
       })),
-    createExecutionRef: () => options.executionRef ?? 'kairo-execution-ref-1',
+    createExecutionRef:
+      options.executionRefFactory ?? (() => options.executionRef ?? 'kairo-execution-ref-1'),
     createKey: (() => {
       let count = 0
       return () => `kairo-test-key-${++count}`

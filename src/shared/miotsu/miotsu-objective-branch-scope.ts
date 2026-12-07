@@ -1,3 +1,8 @@
+/** Miotsu pins `refs/heads/x`; Kairo's worktree, Git branch and Run use `x`. */
+export function localMiotsuWorkBranch(branch: string): string {
+  return branch.startsWith('refs/heads/') ? branch.slice('refs/heads/'.length) : branch
+}
+
 /** A work branch must be a safe git ref name and must not be the mapped base branch itself. */
 export function isMiotsuWorkBranch(branch: string, baseBranch: string): boolean {
   if (branch.length === 0 || branch.length > 200 || branch === baseBranch) {

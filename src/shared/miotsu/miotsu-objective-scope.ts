@@ -190,7 +190,9 @@ function selectRepositoryForClaim(
   | { ok: true; repository: MiotsuObjectiveRepository }
   | { ok: false; code: MiotsuObjectiveAdmissionRefusal; message: string } {
   if (requested !== undefined) {
-    const repository = objective.repositories.find((entry) => entry.repositoryRef === requested)
+    const repository = objective.repositories.find(
+      (entry) => repositoryRefPath(entry.repositoryRef) === repositoryRefPath(requested)
+    )
     if (repository === undefined) {
       return refuse(
         'repository_unmapped',
@@ -267,6 +269,21 @@ export function miotsuObjectiveAllowsPath(
     return true
   }
   return patterns.some((pattern) => matchesRepositoryGlob(pattern, normalized))
+}
+
+/** host/owner/name and owner/name name the same objective repository at home. */
+function repositoryRefPath(value: string): string {
+  const parts = value
+    .trim()
+    .toLowerCase()
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '')
+    .split('/')
+    .filter(Boolean)
+  while (parts.length > 2 && parts[0]?.includes('.')) {
+    parts.shift()
+  }
+  return parts.join('/')
 }
 
 function refuse(

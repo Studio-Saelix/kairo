@@ -19,6 +19,7 @@ import {
 import { MiotsuConnectDialog } from './miotsu-connect-dialog'
 import { MiotsuConnectionRow, type MiotsuVerifyEntry } from './miotsu-connection-row'
 import { MiotsuPushHealthLine } from './miotsu-push-health'
+import { MiotsuBuildSettings } from './miotsu-build-settings'
 import { resolveMiotsuCardState } from './miotsu-card-state'
 import { MiotsuRevokeDialog } from './miotsu-revoke-dialog'
 import { MIOTSU_INTEGRATION_SECTION_ID } from './task-provider-integration-section-ids'
@@ -226,6 +227,7 @@ export function MiotsuIntegrationCard({
               />
             ))}
             <MiotsuPushHealthLine status={pushStatus} />
+            <MiotsuBuildSettings />
           </div>
         ) : !checking && card.kind === 'disconnected' ? (
           <>

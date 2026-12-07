@@ -13,24 +13,19 @@ import { readOpenPullRequest } from './miotsu-objective-pull-request-observation
 import { syncObjectiveBranch } from './miotsu-objective-branch-sync'
 import { retireObjectiveAttempt } from './miotsu-objective-attempt-retirement'
 import { resolveObjectiveWorkspace } from './miotsu-objective-workspace'
-import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
-import { isAbsolute, normalize } from 'node:path'
-import { workerStartOptionsAgent } from '../../runtime/orchestration/workers/launch/worker-launch-observation'
 import {
-  agentCommandOverrideDetectionOptions,
-  detectInstalledAgents
-} from '../../preflight/installed-agent-detection'
+  implementationAgentOf,
+  selectConfiguredReviewAgent
+} from './miotsu-objective-review-agent-adapters'
+import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
+import { isKnownForgeHost, parseMiotsuRepositoryRef } from '../build/miotsu-build-repository-map'
+import { isAbsolute, normalize } from 'node:path'
 import { pathAllowedByObjective } from './miotsu-objective-path-allowlist'
 import {
   readObjectiveIssueText,
   type ObjectiveIssueTextResult
 } from './miotsu-objective-issue-text'
 import { objectiveTaskSpecWithIssueText } from './miotsu-objective-task-graph'
-import {
-  selectObjectiveReviewAgent,
-  type ObjectiveReviewAgentSelection
-} from './miotsu-objective-reviewer-selection'
 
 export type ObjectiveExecutionAdapterOptions = Readonly<{
   readIssueText?: (task: MiotsuObjectiveTaskDispatch) => Promise<ObjectiveIssueTextResult>
@@ -118,7 +113,21 @@ async function dispatchObjectiveTask(
     }
   }
   if (task.role !== 'review') {
-    const text = await readIssueText(task)
+    // A rejected reader is a local refusal, never an unhandled dispatch rejection.
+    let text: ObjectiveIssueTextResult
+    try {
+      text = await readIssueText(task)
+    } catch (error) {
+      return {
+        ok: false,
+        code: 'launch_failed',
+        message: redactMiotsuSecretText(
+          `The issue text for Task ${task.taskId} could not be read: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        )
+      }
+    }
     if (!text.ok) {
       return { ok: false, code: 'unsupported_capability', message: text.message }
     }
@@ -191,37 +200,6 @@ async function dispatchObjectiveTask(
   }
 }
 
-/** The agent that implemented the change; a review must run under a different one. */
-function implementationAgentOf(
-  db: OrchestrationDb,
-  implementationTaskId: string | undefined
-): string | null {
-  if (implementationTaskId === undefined) {
-    return null
-  }
-  const dispatch = db.getDispatchContext(implementationTaskId)
-  const options =
-    dispatch === undefined ? undefined : db.getWorkerDispatch(dispatch.id)?.start_options
-  return options === undefined ? null : workerStartOptionsAgent(options)
-}
-
-/** Refuses before dispatch when the configured reviewer cannot run, rather than after the work. */
-async function selectConfiguredReviewAgent(
-  settings: ReturnType<OrcaRuntimeService['getClientSettings']>,
-  implementationAgent: string | null
-): Promise<ObjectiveReviewAgentSelection> {
-  const installed = await detectInstalledAgents(
-    undefined,
-    agentCommandOverrideDetectionOptions(settings.agentCmdOverrides)
-  )
-  return selectObjectiveReviewAgent({
-    configured: settings.objectiveReviewerAgent,
-    installed,
-    disabled: settings.disabledTuiAgents ?? [],
-    implementationAgent
-  })
-}
-
 /**
  * The launch must be in the bound repository, on the claimed branch, descended from the pinned
  * base and limited to relative allowed paths; otherwise it refuses before any worker starts.
@@ -259,11 +237,16 @@ async function verifyDispatchEnvironment(
       }
     }
     const remote = await gitExecFileAsync(['remote', 'get-url', 'origin'], { cwd: repoPath })
-    const identity = parseGitHubRemoteIdentity(remote.stdout)
-    if (
-      identity === null ||
-      `${identity.owner}/${identity.repo}`.toLowerCase() !== task.repository.toLowerCase()
-    ) {
+    const origin = parseMiotsuRepositoryRef(remote.stdout)
+    const bound = parseMiotsuRepositoryRef(task.repository)
+    const originMatches =
+      origin !== null &&
+      bound !== null &&
+      origin.path === bound.path &&
+      (bound.host !== null
+        ? origin.host === bound.host
+        : origin.host !== null && isKnownForgeHost(origin.host))
+    if (!originMatches) {
       return {
         ok: false,
         message: `The workspace origin does not name the bound repository ${task.repository}.`

@@ -20,6 +20,7 @@ import type {
   MiotsuObjectiveStatus
 } from '../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuPushStatusResult } from '../../../shared/miotsu/miotsu-push-types'
+import type { MiotsuBuildProject } from '../../../shared/miotsu/miotsu-build-types'
 import type { MiotsuConnectionService } from '../../miotsu/credentials/miotsu-connection-service'
 
 export { MIOTSU_IPC_CHANNELS } from './miotsu-ipc-channels'
@@ -32,6 +33,7 @@ export type MiotsuIpcDeps = Readonly<{
     args: MiotsuSelectionArgs & { objective: string }
   ) => Promise<MiotsuObjectiveReadResult>
   pushStatus: () => Promise<MiotsuPushStatusResult>
+  buildProjects: () => Promise<readonly MiotsuBuildProject[]>
 }>
 
 /**
@@ -98,6 +100,10 @@ export function registerMiotsuHandlers(
     return deps.pushStatus()
   })
 
+  ipc.handle('miotsu:build:projects', async () => {
+    return deps.buildProjects()
+  })
+
   subscribePushStatus()
 }
 
@@ -135,6 +141,15 @@ function lazyMiotsuIpcDeps(): MiotsuIpcDeps {
       const service = await objectiveService()
       return service === null ? runtimeUnavailable() : service.read(args)
     },
+    buildProjects: async () => {
+      const { mainProcessState } = await import('../../startup/main-process-state')
+      const runtime = mainProcessState.core.runtime
+      if (runtime === null) {
+        return []
+      }
+      const { listBuildProjects } = await import('../../miotsu/build/miotsu-build-runtime-helpers')
+      return listBuildProjects(runtime)
+    },
     pushStatus: async () => {
       const { getMiotsuPushService } = await import('../../miotsu/push/miotsu-push-runtime')
       const push = getMiotsuPushService()
@@ -150,6 +165,7 @@ function lazyMiotsuIpcDeps(): MiotsuIpcDeps {
               cursor: null,
               lastEventAt: null,
               lastRegisteredAt: null,
+              builds: [],
               received: []
             }
           }

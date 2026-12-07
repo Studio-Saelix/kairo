@@ -5,6 +5,7 @@ import type { Store } from '../../persistence/loading-store/store'
 import { getMiotsuCredentialStore } from '../credentials/miotsu-service'
 import { MiotsuPushService } from './miotsu-push-service'
 import { MiotsuPushStore } from './miotsu-push-store'
+import { createMiotsuBuildEngine } from '../build/miotsu-build-runtime'
 
 let service: MiotsuPushService | null = null
 let unsubscribeService: (() => void) | null = null
@@ -38,19 +39,35 @@ export function notifyMiotsuPushConnectionChanged(selection: MiotsuSelectionArgs
   void service?.refresh(selection)
 }
 
+function notifyMiotsuPushStatusChanged(): void {
+  for (const listener of statusListeners) {
+    listener()
+  }
+}
+
+function notifyMiotsuBuildChanged(): void {
+  notifyMiotsuPushStatusChanged()
+}
+
 export type MiotsuPushStartupDeps = Readonly<{
   store: Pick<Store, 'getSettings' | 'onSettingsChanged'>
-  runtime: Pick<OrcaRuntimeService, 'bots' | 'onBotsWritten'>
+  runtime: OrcaRuntimeService
   registerCleanup: (cleanup: () => void) => void
 }>
 
 /** App start: register the delivery and open the stream once, then follow bot and name changes. */
 export function startMiotsuPush(deps: MiotsuPushStartupDeps): MiotsuPushService {
+  const buildEngine = createMiotsuBuildEngine({
+    runtime: deps.runtime,
+    store: deps.store,
+    onChanged: () => notifyMiotsuBuildChanged()
+  })
   const next = new MiotsuPushService({
     credentialStore: getMiotsuCredentialStore(),
     pushStore: new MiotsuPushStore({ baseDirectory: applicationHomePath() }),
     getBots: () => deps.runtime.bots.list(),
-    getMachineName: () => deps.store.getSettings().machineName
+    getMachineName: () => deps.store.getSettings().machineName,
+    buildEngine
   })
   configureMiotsuPushService(next)
   next.start()
@@ -60,6 +77,14 @@ export function startMiotsuPush(deps: MiotsuPushStartupDeps): MiotsuPushService 
   const stopSettings = deps.store.onSettingsChanged((updates) => {
     if ('machineName' in updates) {
       void next.refresh()
+    }
+    if (
+      'miotsuReceiveBuilds' in updates ||
+      'miotsuBuildRepoIds' in updates ||
+      'miotsuBuildRepositoryMappings' in updates
+    ) {
+      next.resumeBuilds()
+      notifyMiotsuPushStatusChanged()
     }
   })
   deps.registerCleanup(() => {

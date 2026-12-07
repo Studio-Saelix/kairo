@@ -123,6 +123,7 @@ export function TaskPageMiotsuContent({
         <MiotsuObjectiveList
           objectives={miotsuObjectives}
           received={pushStatus?.received ?? []}
+          builds={pushStatus?.builds ?? []}
           delivery={
             pushStatus === null
               ? null

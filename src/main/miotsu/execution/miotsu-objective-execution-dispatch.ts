@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import type {
   MiotsuObjectiveExecutionSnapshot,
@@ -13,17 +14,15 @@ import {
 } from './miotsu-objective-execution-constraints'
 import type { MiotsuObjectiveExecutionPorts } from './miotsu-objective-execution-ports'
 import { objectiveBindingKey } from './miotsu-objective-execution-binding'
-import {
-  attemptRetirementFailureMessage,
-  objectiveBranchOccupiedBySibling
-} from './miotsu-objective-attempt-retirement-recovery'
 import { readObjectiveExecutionFence } from './miotsu-objective-execution-fence'
-import { dispatchIsInFlight } from './miotsu-objective-dispatch-state'
+import { dispatchIntentIsInFlight, dispatchIsInFlight } from './miotsu-objective-dispatch-state'
 import { readPrerequisiteMerges } from './miotsu-objective-prerequisite-merges'
+import { syncBranchBeforeDispatch } from './miotsu-objective-branch-sync-before-dispatch'
+import { repairStalePullRequest } from './miotsu-objective-stale-pull-request'
 
 export type MiotsuObjectiveDispatchOutcome =
   | { ok: true; tasks: MiotsuObjectiveTaskDispatch[] }
-  | { ok: false; cancelled: boolean }
+  | { ok: false; cancelled: boolean; reason?: string }
 
 export async function dispatchReadyObjectiveTasks(
   db: OrchestrationDb,
@@ -44,17 +43,6 @@ export async function dispatchReadyObjectiveTasks(
   const ready = db
     .listTasks({ runId: association.runId, ready: true })
     .filter((task) => bindingsByTask.has(task.id))
-  if (ready.length > 0 && ports.dispatch === undefined) {
-    const message =
-      'dispatch unavailable: no launch adapter can start an objective Task; nothing is dispatched.'
-    pause(message, 'dispatch_adapter_missing')
-    await ports.reportUnsupported?.({
-      association,
-      objective,
-      message: `unsupported_capability: ${message}`
-    })
-    return { ok: false, cancelled: false }
-  }
   const capabilityLimit = Math.min(
     objective.constraints.maxConcurrentWorkers,
     objective.policy.maxConcurrentIssues
@@ -78,220 +66,182 @@ export async function dispatchReadyObjectiveTasks(
       continue
     }
     // A durable Dispatch that has not settled is already this Task's launch; restart resumes it.
-    if (binding.dispatchId !== null && dispatchIsInFlight(db, binding.dispatchId)) {
+    if (
+      binding.dispatchId !== null &&
+      (dispatchIsInFlight(db, binding.dispatchId) || dispatchIntentIsInFlight(binding))
+    ) {
       continue
     }
-    // A prerequisite merged in this tick must finish on the base before any dependent starts.
-    if (binding.dependsOn.some((dependency) => mergedThisTick.has(dependency))) {
+    // Reserve the one launch slot before any await, so a scheduler racing this advance loses.
+    const intentId = `pending:${task.id}:${randomBytes(8).toString('hex')}`
+    if (!db.reserveMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId)) {
       continue
     }
-    const prerequisites = readPrerequisiteMerges(db, key, objective, binding)
-    if (!prerequisites.ok) {
-      // Eligibility is an invariant, not a timing hope: no merge record means no admission.
-      continue
-    }
-    const checked = checkMiotsuObjectiveDispatchConstraints(
-      objective,
-      binding,
-      association.branch,
-      ports.capabilities ?? KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES
+    const leaseMs = 2 * 60 * 1000
+    let leaseLost = false
+    // Renew well inside the lease; the callback must never let a closed database escape.
+    const heartbeat = setInterval(
+      () => {
+        try {
+          if (!db.renewMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId)) {
+            leaseLost = true
+          }
+        } catch {
+          leaseLost = true
+        }
+      },
+      Math.max(10_000, Math.floor(leaseMs / 4))
     )
-    if (!checked.ok) {
-      pause(checked.message, `unsupported_capability:${binding.issueId}`)
-      await ports.reportUnsupported?.({
-        association,
-        objective,
-        message: `unsupported_capability: ${checked.message}`
-      })
-      return { ok: false, cancelled: false }
-    }
-    // A pull request that predates this attempt cannot prove fresh work. Retire it and the branch
-    // reset it left behind; only this issue is held if the repair itself is refused.
-    const stalePullRequest = await repairStalePullRequest(db, ports, association, binding)
-    if (!stalePullRequest.ok) {
-      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, stalePullRequest.message)
-      db.setMiotsuObjectiveIssuePaused(key, binding.issueId, true, stalePullRequest.message)
-      await ports.reportStatus?.({
-        association,
-        objective,
-        state: 'blocked',
-        message: stalePullRequest.retirementFailure ?? stalePullRequest.message
-      })
-      // A retirement that left the branch unrepaired is a hard block, never a reason to start a sibling.
-      if (stalePullRequest.retirementFailure !== undefined) {
-        pause(stalePullRequest.retirementFailure, `attempt_retirement_failed:${binding.issueId}:1`)
-        return { ok: false, cancelled: false }
+    heartbeat.unref?.()
+    try {
+      // A prerequisite merged in this tick must finish on the base before any dependent starts.
+      if (binding.dependsOn.some((dependency) => mergedThisTick.has(dependency))) {
+        db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId)
+        continue
       }
-      continue
-    }
-    // Fetch the pinned base, prove it contains the prerequisite merges and rebase this branch onto it.
-    const synced = await syncBranchBeforeDispatch(
-      ports,
-      association,
-      binding,
-      prerequisites.mergeShas
-    )
-    if (!synced.ok) {
-      db.setMiotsuObjectiveIssueDispatch(
-        key,
-        binding.issueId,
-        null,
-        `Issue ${binding.issueId} is not admitted: ${synced.message}`
+      const prerequisites = readPrerequisiteMerges(db, key, objective, binding)
+      if (!prerequisites.ok) {
+        // Eligibility is an invariant, not a timing hope: no merge record means no admission.
+        db.releaseMiotsuObjectiveIssueDispatch(
+          key,
+          binding.issueId,
+          intentId,
+          prerequisites.message
+        )
+        continue
+      }
+      const checked = checkMiotsuObjectiveDispatchConstraints(
+        objective,
+        binding,
+        association.branch,
+        ports.capabilities ?? KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES
       )
-      continue
-    }
-    if (synced.baseSha !== null) {
-      db.setMiotsuObjectiveIssueBaseSha(key, binding.issueId, synced.baseSha)
-    }
-    const launch = ports.dispatch
-    if (launch === undefined) {
-      return { ok: false, cancelled: false }
-    }
-    const launched = await launch({
-      ...checked.dispatch,
-      maxConcurrentWorkers: capabilityLimit
-    })
-    if (!launched.ok) {
-      const message = `Issue ${binding.issueId} could not be launched: ${launched.message}`
-      db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, null, message)
-      pause(message, `dispatch_failed:${binding.issueId}`)
-      await ports.reportUnsupported?.({
+      if (!checked.ok) {
+        // A post-start constraint refusal is a local gap; block and retry, never fail the revision.
+        db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, checked.message)
+        return { ok: false, cancelled: false, reason: checked.message }
+      }
+      // A pull request that predates this attempt cannot prove fresh work. Retire it and the branch
+      // reset it left behind; only this issue is held if the repair itself is refused.
+      const stalePullRequest = await repairStalePullRequest(db, ports, association, binding)
+      if (!stalePullRequest.ok) {
+        db.releaseMiotsuObjectiveIssueDispatch(
+          key,
+          binding.issueId,
+          intentId,
+          stalePullRequest.message
+        )
+        db.setMiotsuObjectiveIssuePaused(key, binding.issueId, true, stalePullRequest.message)
+        await ports.reportStatus?.({
+          association,
+          objective,
+          state: 'blocked',
+          message: stalePullRequest.retirementFailure ?? stalePullRequest.message
+        })
+        // A retirement that left the branch unrepaired is a hard block, never a reason to start a sibling.
+        if (stalePullRequest.retirementFailure !== undefined) {
+          pause(
+            stalePullRequest.retirementFailure,
+            `attempt_retirement_failed:${binding.issueId}:1`
+          )
+          return { ok: false, cancelled: false }
+        }
+        continue
+      }
+      // Fetch the pinned base, prove it contains the prerequisite merges and rebase this branch onto it.
+      const synced = await syncBranchBeforeDispatch(
+        ports,
         association,
-        objective,
-        message: `unsupported_capability: ${launched.code ?? 'launch_failed'}: ${launched.message}`
-      })
-      return { ok: false, cancelled: false }
+        binding,
+        prerequisites.mergeShas
+      )
+      if (!synced.ok) {
+        db.releaseMiotsuObjectiveIssueDispatch(
+          key,
+          binding.issueId,
+          intentId,
+          `Issue ${binding.issueId} is not admitted: ${synced.message}`
+        )
+        continue
+      }
+      // A cancel during the awaited sync must refuse the launch instead of starting a worker.
+      const fence = readObjectiveExecutionFence(db, association)
+      if (fence !== 'live') {
+        db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId)
+        return { ok: false, cancelled: fence === 'cancelled' || fence === 'superseded' }
+      }
+      if (synced.baseSha !== null) {
+        db.setMiotsuObjectiveIssueBaseSha(key, binding.issueId, synced.baseSha)
+      }
+      const launch = ports.dispatch
+      if (launch === undefined) {
+        const message = 'dispatch unavailable: no launch adapter can start an objective Task.'
+        db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
+        return { ok: false, cancelled: false, reason: message }
+      }
+      if (leaseLost || !db.renewMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId)) {
+        const message = `Issue ${binding.issueId} lost its launch lease before starting.`
+        db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
+        return { ok: false, cancelled: false, reason: message }
+      }
+      let launched: Awaited<ReturnType<NonNullable<typeof launch>>>
+      try {
+        launched = await launch({
+          ...checked.dispatch,
+          maxConcurrentWorkers: capabilityLimit
+        })
+      } catch (error) {
+        const message = `Issue ${binding.issueId} could not be launched: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+        // Release only this holder's token; a takeover keeps its own lease.
+        db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
+        return { ok: false, cancelled: false, reason: message }
+      }
+      if (!launched.ok) {
+        const message = `Issue ${binding.issueId} could not be launched: ${launched.message}`
+        db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
+        return { ok: false, cancelled: false, reason: message }
+      }
+      // The adapter must have admitted the Task; a Dispatch without an admitted Task is a failure.
+      const admitted = db.getTask(task.id)?.status === 'dispatched'
+      if (!admitted) {
+        const message = `Issue ${binding.issueId} was not admitted by the dispatch adapter.`
+        db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
+        return { ok: false, cancelled: false, reason: message }
+      }
+      if (
+        !leaseLost &&
+        db.completeMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, launched.dispatchId)
+      ) {
+        dispatched.push({ ...checked.dispatch, maxConcurrentWorkers: capabilityLimit })
+        continue
+      }
+      // A takeover can reserve the slot while the stale holder's launch still wins the Task claim.
+      // Adopt that admitted Dispatch instead of leaving it in flight and unowned.
+      const owner =
+        db.getTask(task.id)?.status === 'dispatched' ? db.getDispatchContext(task.id) : undefined
+      const current = db.getMiotsuObjectiveIssueBinding(key, binding.issueId)
+      if (
+        owner?.id === launched.dispatchId &&
+        (current === null ||
+          current.dispatchId === null ||
+          current.dispatchId.startsWith('pending:'))
+      ) {
+        db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, launched.dispatchId)
+        dispatched.push({ ...checked.dispatch, maxConcurrentWorkers: capabilityLimit })
+        continue
+      }
+      return {
+        ok: false,
+        cancelled: false,
+        reason: `Issue ${binding.issueId} lost its launch lease while starting.`
+      }
+    } finally {
+      clearInterval(heartbeat)
     }
-    // The adapter must have admitted the Task; a Dispatch without an admitted Task is a failure.
-    const admitted = db.getTask(task.id)?.status === 'dispatched'
-    db.setMiotsuObjectiveIssueDispatch(
-      key,
-      binding.issueId,
-      launched.dispatchId,
-      admitted ? undefined : `Issue ${binding.issueId} was not admitted by the dispatch adapter.`
-    )
-    if (!admitted) {
-      const message = `Issue ${binding.issueId} was not admitted by the dispatch adapter.`
-      pause(message, `dispatch_not_admitted:${binding.issueId}`)
-      await ports.reportUnsupported?.({
-        association,
-        objective,
-        message: `unsupported_capability: ${message}`
-      })
-      return { ok: false, cancelled: false }
-    }
-    dispatched.push({ ...checked.dispatch, maxConcurrentWorkers: capabilityLimit })
   }
   return { ok: true, tasks: dispatched }
-}
-
-/**
- * Refreshes the objective branch before a worker starts. With prerequisite merges the adapter must
- * prove the fetched base contains each one; without an adapter such a start is refused.
- */
-async function syncBranchBeforeDispatch(
-  ports: MiotsuObjectiveExecutionPorts,
-  association: MiotsuObjectiveRunAssociation,
-  binding: MiotsuObjectiveIssueBinding,
-  requiredMergeShas: readonly string[]
-): Promise<{ ok: true; baseSha: string | null } | { ok: false; message: string }> {
-  const sync = ports.syncBranch
-  if (sync === undefined) {
-    return requiredMergeShas.length === 0
-      ? { ok: true, baseSha: null }
-      : {
-          ok: false,
-          message: 'no branch sync adapter can prove the base contains the prerequisite merge.'
-        }
-  }
-  const synced = await sync({
-    repository: binding.repository,
-    branch: association.branch,
-    baseBranch: binding.baseBranch,
-    requiredMergeShas,
-    runTests: false
-  })
-  return synced.ok ? { ok: true, baseSha: synced.baseSha } : { ok: false, message: synced.message }
-}
-
-/**
- * A pull request opened before this attempt is stale evidence. Retire it with its branch state so
- * the issue starts from the base and can open its own pull request instead of reusing the old one.
- */
-async function repairStalePullRequest(
-  db: OrchestrationDb,
-  ports: MiotsuObjectiveExecutionPorts,
-  association: MiotsuObjectiveRunAssociation,
-  binding: MiotsuObjectiveIssueBinding
-): Promise<{ ok: true } | { ok: false; message: string; retirementFailure?: string }> {
-  if (binding.issueKind !== 'code' || ports.findOpenPullRequest === undefined) {
-    return { ok: true }
-  }
-  const found = await ports.findOpenPullRequest({
-    repository: binding.repository,
-    branch: association.branch,
-    baseBranch: binding.baseBranch
-  })
-  if (!found.ok) {
-    return {
-      ok: false,
-      message: `fresh_attempt_unverified: the open pull requests for ${binding.repository} ${association.branch} could not be read: ${found.message}`
-    }
-  }
-  if (found.pullRequest === null) {
-    return { ok: true }
-  }
-  // A sibling's pull request is not stale evidence; never close or reset under an undecided Task.
-  if (
-    objectiveBranchOccupiedBySibling(
-      db,
-      association,
-      objectiveBindingKey(association),
-      new Set([binding.issueId])
-    )
-  ) {
-    return {
-      ok: false,
-      message: `stale_pull_request: another Task is running on ${association.branch}; issue ${binding.issueId} waits so it never closes or resets a live attempt.`
-    }
-  }
-  const number =
-    found.pullRequest.number > 0 ? `#${found.pullRequest.number}` : found.pullRequest.url
-  if (ports.retireAttempt === undefined) {
-    return {
-      ok: false,
-      message: `stale_pull_request: ${binding.repository} already has open pull request ${number} for ${association.branch} from an earlier attempt, and no retirement adapter can close it before issue ${binding.issueId} starts.`
-    }
-  }
-  const reason = `stale_pull_request: issue ${binding.issueId} started on a branch whose open pull request ${number} belonged to an earlier attempt.`
-  const retired = await ports.retireAttempt({
-    repository: binding.repository,
-    branch: association.branch,
-    baseBranch: binding.baseBranch,
-    issueId: binding.issueId,
-    reason,
-    pullRequest: found.pullRequest
-  })
-  if (!retired.ok) {
-    // The stale attempt was not removed: keep its marker so a resume retries it before any dispatch.
-    db.setMiotsuObjectiveIssueRetirement(objectiveBindingKey(association), binding.issueId, {
-      state: 'failed',
-      pullRequest: found.pullRequest,
-      reason,
-      error: retired.message,
-      attempts: 1
-    })
-    return {
-      ok: false,
-      message: `stale_pull_request: open pull request ${number} for ${association.branch} could not be retired before issue ${binding.issueId} starts: ${retired.message}`,
-      retirementFailure: attemptRetirementFailureMessage(
-        binding.issueId,
-        association.branch,
-        retired.message
-      )
-    }
-  }
-  return { ok: true }
 }
 
 /** A missing observer blocks completion; it never falls back to the worker's task result. */

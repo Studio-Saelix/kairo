@@ -2558,6 +2558,21 @@
         "statusTransportError": "Kairo could not read Miotsu connections from this runtime.",
         "push": {
           "registeredAs": "This computer is registered as {{name}}."
+        },
+        "builds": {
+          "title": "Receive builds from Miotsu",
+          "toggle": "Receive builds from Miotsu",
+          "repositories": "Projects that may receive builds",
+          "noRepositories": "Add a project in Kairo first. A build cannot start until one project is enabled here.",
+          "remove": "Remove",
+          "overridePlaceholder": "owner/name",
+          "overrideRef": "Repository reference",
+          "overrideRepo": "Project",
+          "pickRepo": "Choose a project",
+          "addOverride": "Add override",
+          "originMissing": "origin not detected",
+          "switchDescription": "An issue sent from Miotsu starts here without another confirmation. Opening this connection with a token that may claim is the consent. Turning this off stops new claims and new builds; Runs already started continue until they finish or Miotsu cancels them.",
+          "originIdentity": "Kairo matches the repository Miotsu names against each enabled project’s origin, host included. An override is another name for an enabled project and cannot add one. A project with no forge origin is blocked before any worktree is created."
         }
       },
       "gitea": {
@@ -32592,7 +32607,14 @@
           "failed": "Failed",
           "cancelled": "Cancelled"
         },
-        "addressedTo": "Addressed to {{name}}"
+        "addressedTo": "Addressed to {{name}}",
+        "openWorkspace": "Open workspace",
+        "build": {
+          "waiting": "Waiting",
+          "starting": "Starting",
+          "running": "Running",
+          "blocked": "Blocked"
+        }
       }
     }
   },

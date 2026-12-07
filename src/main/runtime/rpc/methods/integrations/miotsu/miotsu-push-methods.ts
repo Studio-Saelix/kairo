@@ -23,6 +23,7 @@ export const MIOTSU_PUSH_METHODS = [
               cursor: null,
               lastEventAt: null,
               lastRegisteredAt: null,
+              builds: [],
               received: []
             }
           }

@@ -34,13 +34,17 @@ import {
   MiotsuObjectiveExecutor,
   type MiotsuObjectiveExecutionPorts
 } from './miotsu-objective-executor'
-import {
-  openMiotsuObjective,
-  type MiotsuObjectiveRuntime
-} from './miotsu-objective-service-context'
+import type { MiotsuObjectiveRuntime } from './miotsu-objective-service-context'
 import { KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES } from './miotsu-objective-execution-constraints'
-import { transitionCompletedObjectiveIssue } from './miotsu-objective-issue-transition'
+import { transitionIssueThrough } from './miotsu-objective-issue-transition-adapter'
 import { reportObjectiveStatus } from './miotsu-objective-status-operations'
+import {
+  executionSnapshotOf,
+  fenceRunExecution,
+  stopRunExecution
+} from './miotsu-objective-execution-stop'
+
+export type MiotsuObjectiveAdvanceRouter = (a: MiotsuObjectiveRunAssociation) => Promise<unknown>
 
 export type MiotsuObjectiveServiceOptions = Readonly<{
   store: MiotsuCredentialStore
@@ -51,14 +55,19 @@ export type MiotsuObjectiveServiceOptions = Readonly<{
   createKey?: () => string
   execution?: MiotsuObjectiveExecutionPorts
   transitionIssue?: MiotsuObjectiveRuntime['transitionIssue']
+  stopWorker?: (dispatchId: string) => Promise<void>
 }>
 
 /** The consumer side of Execution Profile v1. All writes go through the pinned API client. */
 export class MiotsuObjectiveService {
   private readonly runtime: MiotsuObjectiveRuntime
+  private readonly stopWorker?: (dispatchId: string) => Promise<void>
+  /** Set by the build engine so the scheduler submits its advance through the job mailbox. */
+  advanceRouter?: MiotsuObjectiveAdvanceRouter
   readonly executor: MiotsuObjectiveExecutor
 
   constructor(options: MiotsuObjectiveServiceOptions) {
+    this.stopWorker = options.stopWorker
     const execution: MiotsuObjectiveExecutionPorts = {
       ...options.execution,
       reportStatus:
@@ -86,29 +95,7 @@ export class MiotsuObjectiveService {
               : { ok: false as const, error: { message: result.error.message } }
           )),
       transitionIssue:
-        options.execution?.transitionIssue ??
-        (async (input) => {
-          const opened = await openMiotsuObjective(
-            this.runtime,
-            selectionOf(input.association),
-            'read'
-          )
-          if (!opened.ok) {
-            return { ok: false as const, message: opened.error.message }
-          }
-          const transition =
-            this.runtime.transitionIssue ??
-            ((request) =>
-              transitionCompletedObjectiveIssue(request.access, {
-                issueId: request.issueId,
-                principalId: request.principalId
-              }))
-          return transition({
-            access: opened.access,
-            issueId: input.issueId,
-            principalId: input.principalId
-          })
-        }),
+        options.execution?.transitionIssue ?? transitionIssueThrough(() => this.runtime),
       reportUnsupported:
         options.execution?.reportUnsupported ??
         ((input) =>
@@ -167,6 +154,8 @@ export class MiotsuObjectiveService {
       branch: string
       repository?: string
       executionTarget?: 'interactive' | 'ci'
+      expectedRevision?: number
+      expectedGraphVersion?: string
     }
   ): Promise<MiotsuObjectiveClaimResult> {
     return claimObjective(this.runtime, args)
@@ -274,22 +263,41 @@ export class MiotsuObjectiveService {
     return cancelObjectiveClaim(this.runtime, args)
   }
 
+  /** Fast fence: no worker waits, so a cancel can mark the Run before the job queue drains. */
+  fenceExecution(args: { objective: string; runId: string; reason: string; actionKey?: string }) {
+    const association = this.associationFor(args.runId, args.objective)
+    return association === null
+      ? null
+      : fenceRunExecution(this.executor, association, args.runId, args.reason, args.actionKey)
+  }
+
+  /** Fence first, then request every launched Dispatch to stop; a failed stop stays retryable. */
+  async stopExecution(args: {
+    objective: string
+    runId: string
+    reason: string
+    actionKey?: string
+  }) {
+    const association = this.associationFor(args.runId, args.objective)
+    return association === null
+      ? null
+      : stopRunExecution(
+          this.runtime.db,
+          this.executor,
+          this.stopWorker,
+          association,
+          args.runId,
+          args.reason,
+          args.actionKey
+        )
+  }
+
   executionSnapshot(args: {
     objective: string
     runId: string
   }): MiotsuObjectiveExecutionSnapshot | null {
     const association = this.associationFor(args.runId, args.objective)
-    return association === null
-      ? null
-      : this.runtime.db.getMiotsuObjectiveExecutionSnapshot({
-          installationId: association.installationId,
-          apiOrigin: association.apiOrigin,
-          account: association.account,
-          objectiveId: association.objectiveId,
-          revision: association.revision,
-          runId: association.runId,
-          graphVersion: association.graphVersion
-        })
+    return association === null ? null : executionSnapshotOf(this.runtime.db, association)
   }
 
   private associationFor(runId: string, objectiveId: string) {
@@ -298,7 +306,7 @@ export class MiotsuObjectiveService {
   }
 
   renewActiveStatuses(): Promise<void> {
-    return renewActiveObjectiveStatuses(this.runtime)
+    return renewActiveObjectiveStatuses(this.runtime, this.advanceRouter)
   }
 }
 

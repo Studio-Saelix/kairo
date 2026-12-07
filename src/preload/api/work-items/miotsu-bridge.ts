@@ -1,6 +1,7 @@
 import { ipcRenderer } from 'electron'
 import type { PreloadApi } from '../../api-types'
 import type { MiotsuPushStatus } from '../../../shared/miotsu/miotsu-push-types'
+import type { MiotsuBuildProject } from '../../../shared/miotsu/miotsu-build-types'
 
 /** The renderer never receives a token; connect accepts one and every reply is metadata only. */
 export const miotsuApi = {
@@ -43,6 +44,8 @@ export const miotsuApi = {
   }) => ipcRenderer.invoke('miotsu:objective:read', args),
 
   pushStatus: () => ipcRenderer.invoke('miotsu:push:status'),
+
+  buildProjects: (): Promise<MiotsuBuildProject[]> => ipcRenderer.invoke('miotsu:build:projects'),
 
   onPushStatus: (callback: (status: MiotsuPushStatus) => void): (() => void) => {
     const listener = (_event: Electron.IpcRendererEvent, status: MiotsuPushStatus): void =>

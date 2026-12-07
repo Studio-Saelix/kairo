@@ -617,6 +617,8 @@ describe('objective acceptance defects', () => {
       }))
     }
 
+    context.service.advanceRouter = (association) =>
+      context.service.executor.advance(association, context.server.objective)
     await context.service.renewActiveStatuses()
 
     // The holder resumed the same execution reference, then the gate paused for merge authorization.
