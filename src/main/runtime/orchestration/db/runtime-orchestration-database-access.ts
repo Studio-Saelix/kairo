@@ -1,7 +1,11 @@
+import { existsSync } from 'node:fs'
 import type { TerminalIdentityReadContext } from '../../terminal/query/terminal-identity-read-context'
 import { getWorkerTerminalAutoReleaseScheduler } from '../terminal-authority/release/worker-terminal-auto-release-scheduler'
 import { OrchestrationDb } from './orchestration-db'
-import { hasOrchestrationState } from './orchestration-state-probe'
+import {
+  hasExistingOrchestrationDatabase,
+  hasOrchestrationState
+} from './orchestration-state-probe'
 import {
   OrchestrationDbMaintenance,
   reclaimOrchestrationFreePagesAtQuit
@@ -18,14 +22,10 @@ import { isStructuredWorkerHandle } from '../../../../shared/orchestration/worke
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/orca-session-address-prefix'
 import { committedHandBackTypes, type MailHandBack } from './messages/helper-mailbox-hand-back'
 import { RunCoordinatorBindRedrive } from '../mailbox/notifications/run-coordinator-bind-redrive'
-import { existsSync } from 'node:fs'
 import { structuredMailboxCustody } from '../mailbox/routing/structured-session-mail-target'
 import { disposeStrandedWorkerMailMonitor } from '../workers/reports/unread-worker-mail-bounce'
 import { closeOrphanedTerminalApprovals } from '../workers/approvals/terminal-approval-orphans'
-import {
-  startMiotsuObjectiveStatusScheduler,
-  stopMiotsuObjectiveStatusScheduler
-} from '../../../miotsu/execution/miotsu-objective-scheduler'
+import * as miotsuDbLifecycle from './miotsu-objective-db-lifecycle'
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { createRuntimeRestoredMailRedrive } from '../mailbox/notifications/restored-mail-redrive'
 import { ChatWorkerModelWait } from '../workers/turn-stops/chat-worker-model-wait'
@@ -95,10 +95,10 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
 
   /** Receipt-only access when the database already exists; starts no maintenance timers. */
   getExistingOrchestrationDbForReceipts(): OrchestrationDb | null {
-    if (this.orchestrationDbClosedForQuit) {
-      return null
-    }
-    return this.hasExistingOrchestrationDb() ? this.getOrchestrationDbForReceipts() : null
+    // eslint-disable-next-line curly -- Keeps the early exit beside its guard.
+    if (this.orchestrationDbClosedForQuit) return null
+    const existing = Boolean(this._orchestrationDb || existsSync(this.orchestrationDbPath()))
+    return existing ? this.getOrchestrationDbForReceipts() : null
   }
 
   getOrchestrationDb(): OrchestrationDb {
@@ -135,7 +135,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       this.continueRestoredWorkerMail(db)
       // Recover persisted Miotsu objective owners: their renewal timer must rearm after a restart.
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this base is mixed into the runtime instance.
-      startMiotsuObjectiveStatusScheduler(db, undefined, this as never)
+      miotsuDbLifecycle.startMiotsuObjectiveSchedulerForRuntime(db, this)
       // No terminal prompt's hold survives a restart; its card must not stay answerable.
       closeOrphanedTerminalApprovals(db)
     }
@@ -147,7 +147,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     if (this.orchestrationDbClosedForQuit) {
       return null
     }
-    if (!this.hasExistingOrchestrationDb()) {
+    if (!hasExistingOrchestrationDatabase(this._orchestrationDb, this.orchestrationDbPath())) {
       return null
     }
     const db = this.openOrchestrationDbHandle()
@@ -155,10 +155,6 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       return this.getOrchestrationDb()
     }
     return db
-  }
-
-  private hasExistingOrchestrationDb(): boolean {
-    return Boolean(this._orchestrationDb || existsSync(this.orchestrationDbPath()))
   }
 
   /** Offers restored mail a few mailboxes at a time; stops on DB close or host shutdown. */
@@ -246,7 +242,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       this.restoredMailRedrive.stop()
       this.disposeChatWorkerModelWaits()
       this.workerTurnStopReportDeps.usageLimitStall?.dispose()
-      stopMiotsuObjectiveStatusScheduler()
+      miotsuDbLifecycle.stopMiotsuObjectiveScheduler()
       disposeStrandedWorkerMailMonitor(this)
       this._orchestrationDb = null
       const stopped = this.orchestrationDbMaintenance?.stop() ?? Promise.resolve()
@@ -275,7 +271,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     this.disposeChatWorkerModelWaits()
     this.releaseUsageLimitStalls()
     void this.orchestrationDbMaintenance?.stop()
-    stopMiotsuObjectiveStatusScheduler()
+    miotsuDbLifecycle.stopMiotsuObjectiveScheduler()
     void this.orchestrationCheckpoints?.stop()
     this.orchestrationDbMaintenance = undefined
     this.orchestrationCheckpoints = undefined
@@ -291,7 +287,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     this.scheduleRestoredMessageRepoints()
     this.bindWorkerTerminalAutoRelease(db)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this base is mixed into the runtime instance.
-    startMiotsuObjectiveStatusScheduler(db, undefined, this as never)
+    miotsuDbLifecycle.startMiotsuObjectiveSchedulerForRuntime(db, this)
   }
 
   /** Whether anyone can still read this mailbox: a waiter, an open terminal or a reachable chat. */

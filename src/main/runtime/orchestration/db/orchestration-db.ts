@@ -1,5 +1,7 @@
 import { CrewChanges } from '../crew/crew-changes'
 import Database from '../../../sqlite/sync-database'
+import { WorkerChangeNotifier } from './worker-change-notifier'
+import { MIOTSU_OBJECTIVE_SCHEMA_INDEXES } from './miotsu-objective-schema-indexes'
 import { SqliteIdleShrinkTimer } from '../../../sqlite/row-cache/sqlite-idle-shrink-timer'
 import { attachOrchestrationDbMethods } from './attach-orchestration-db-methods'
 import type { MailHandBack } from './messages/helper-mailbox-hand-back'
@@ -73,6 +75,11 @@ class OrchestrationDbCore {
   federatedWorkersListener: ((dispatchIds: readonly string[]) => void) | undefined
   /** Told after a mutation receipt write commits so write-triggered WAL checkpointing can probe. */
   receiptWriteListener: (() => void) | undefined
+  private readonly workerChangeNotifier = new WorkerChangeNotifier({
+    getListener: () => this.sessionWorkersListener,
+    getDb: () => this,
+    isClosed: () => this.closed
+  })
   private closed = false
   private readonly closeListeners = new Set<() => void>()
   private changedDispatchIds: Set<string> | null = null
@@ -117,14 +124,7 @@ class OrchestrationDbCore {
       ['messages', ['answer_sender_snapshot', 'reply_to', 'whole_offer_operation_id']],
       ['federation_relay_items', ['answer_sender_report']],
       ['message_dispatch_provenance', ['sender_snapshot']],
-      ['miotsu_objective_runs', ['execution_owner_id', 'last_status_state', 'last_status_message']],
-      ['miotsu_objective_receipts', ['api_origin', 'account']],
-      [
-        'miotsu_objective_issue_bindings',
-        ['api_origin', 'account', 'base_sha', 'conflict_recovery_at', 'retirement', 'transition']
-      ],
-      ['miotsu_objective_execution_controls', ['api_origin', 'account', 'used_action_keys']],
-      ['miotsu_objective_issue_evidence', ['api_origin', 'account']]
+      ...MIOTSU_OBJECTIVE_SCHEMA_INDEXES
     ] as const) {
       const existing = new Set(
         this.db
@@ -256,7 +256,7 @@ class OrchestrationDbCore {
         this.workerStatusListener?.(dispatchId, effectiveChange)
         this.crewDispatchNotice?.(dispatchId, effectiveChange)
         if (dispatchId) {
-          this.noteWorkerChanged(dispatchId)
+          this.workerChangeNotifier.note(dispatchId)
         }
       },
       () => {
@@ -288,37 +288,6 @@ class OrchestrationDbCore {
     } finally {
       this.workerProgressOnlyNoticeDepth -= 1
     }
-  }
-
-  /** After the writes that fired it, so the read sees committed rows and never runs inside a trigger;
-   *  one read per Dispatch per tick, one notice per session. */
-  private noteWorkerChanged(dispatchId: string): void {
-    if (!this.sessionWorkersListener) {
-      return
-    }
-    if (this.changedDispatchIds) {
-      this.changedDispatchIds.add(dispatchId)
-      return
-    }
-    const changed = new Set([dispatchId])
-    this.changedDispatchIds = changed
-    queueMicrotask(() => {
-      this.changedDispatchIds = null
-      if (this.closed) {
-        return
-      }
-      const db = this as unknown as OrchestrationDb
-      const sessions = new Set<string>()
-      for (const id of changed) {
-        const sessionId = db.getDispatchContextById(id)?.creator_orca_session_id
-        if (sessionId) {
-          sessions.add(sessionId)
-        }
-      }
-      for (const sessionId of sessions) {
-        this.sessionWorkersListener?.(sessionId)
-      }
-    })
   }
 
   /** Runs once, just before the connection closes; returns its removal. */

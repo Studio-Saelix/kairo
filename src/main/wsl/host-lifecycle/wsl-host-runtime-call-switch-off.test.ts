@@ -11,7 +11,8 @@ import {
 beforeEach(() => resetWslHostSwitchOffStateReadsForTests())
 
 const ENVIRONMENT_ID = 'wsl:ubuntu-58300'
-const BY_HAND = 'The WSL host Ubuntu isn’t connected. Connect it in Settings → Remote Kairo Servers.'
+const BY_HAND =
+  'The WSL host Ubuntu isn’t connected. Connect it in Settings → Remote Kairo Servers.'
 
 function port(
   enabled: boolean,

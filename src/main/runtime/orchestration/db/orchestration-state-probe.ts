@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import type { OrchestrationDb } from './orchestration-db'
 
 const RECEIPT_ONLY_AND_MARKER_TABLES: ReadonlySet<string> = new Set([
@@ -35,4 +36,8 @@ export function hasOrchestrationState(db: OrchestrationDb): boolean {
     }
   }
   return false
+}
+
+export function hasExistingOrchestrationDatabase(db: unknown, path: string): boolean {
+  return Boolean(db || existsSync(path))
 }
