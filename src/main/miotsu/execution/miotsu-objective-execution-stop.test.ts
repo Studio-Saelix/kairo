@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { WorkerStopReceipt } from '../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
 import { createObjectiveTestContext } from './miotsu-objective-test-fixture'
 import { stopRunExecution } from './miotsu-objective-execution-stop'
@@ -37,43 +37,43 @@ function processAlive(pid: number): boolean {
   return true
 }
 
-async function waitForExit(pid: number, timeoutMs = 5_000): Promise<void> {
-  const deadline = Date.now() + timeoutMs
-  while (processAlive(pid)) {
-    if (Date.now() >= deadline) {
-      throw new Error(`process ${pid} is still alive`)
-    }
-    await new Promise((resolve) => setTimeout(resolve, 25))
+function readPidFile(path: string): number | null {
+  try {
+    const pid = Number(readFileSync(path, 'utf8'))
+    return pid > 0 ? pid : null
+  } catch {
+    return null
   }
 }
 
 /**
- * A real agent-shaped tree: the parent and its child both ignore SIGTERM, so only an escalated
- * stop can prove the tree gone.
+ * A real agent-shaped tree: the parent and its child both trap SIGTERM and write a marker, so the
+ * test can prove the first signal was delivered and ignored before only SIGKILL can stop them.
  */
-async function spawnStubbornTree(): Promise<{ parent: ChildProcess; childPid: number }> {
+async function spawnStubbornTree(): Promise<{
+  parent: ChildProcess
+  childPid: number
+  termMarker: string
+}> {
   directory = await mkdtemp(join(tmpdir(), 'kairo-stop-tree-'))
   const childPidFile = join(directory, 'child.pid')
+  const termMarker = join(directory, 'term.log')
   const script = `
-    trap '' TERM
-    ( trap '' TERM; printf '%s' $$ > ${JSON.stringify(childPidFile)}; while :; do sleep 1; done ) &
+    trap 'printf parent >> ${JSON.stringify(termMarker)}' TERM
+    ( trap 'printf child >> ${JSON.stringify(termMarker)}' TERM; printf '%s' $$ > ${JSON.stringify(childPidFile)}; while :; do sleep 1; done ) &
     while :; do sleep 1; done
   `
   const parent = spawn('/bin/sh', ['-c', script], { detached: true, stdio: 'ignore' })
   tree = parent
-  const deadline = Date.now() + 5_000
-  for (;;) {
-    try {
-      const childPid = Number(readFileSync(childPidFile, 'utf8'))
-      if (childPid > 0) {
-        return { parent, childPid }
-      }
-    } catch {}
-    if (Date.now() >= deadline) {
-      throw new Error('the stub agent tree did not start')
-    }
-    await new Promise((resolve) => setTimeout(resolve, 25))
-  }
+  let childPid = 0
+  await vi.waitFor(
+    () => {
+      childPid = readPidFile(childPidFile) ?? 0
+      expect(childPid).toBeGreaterThan(0)
+    },
+    { timeout: 5_000 }
+  )
+  return { parent, childPid, termMarker }
 }
 
 describe.skipIf(process.platform === 'win32')('objective Run stop proof', () => {
@@ -105,16 +105,16 @@ describe.skipIf(process.platform === 'win32')('objective Run stop proof', () => 
     }
     context.db.setMiotsuObjectiveIssueDispatch(key, 101, 'dispatch-with-real-tree')
 
-    const { parent, childPid } = await spawnStubbornTree()
+    const { parent, childPid, termMarker } = await spawnStubbornTree()
     let attempts = 0
     const stopWorker = async (dispatchId: string): Promise<WorkerStopReceipt> => {
       attempts += 1
       if (attempts === 1) {
         // The first signal is ignored, exactly as a real agent with a signal handler would.
-        try {
-          process.kill(-parent.pid!, 'SIGTERM')
-        } catch {}
-        await new Promise((resolve) => setTimeout(resolve, 100))
+        process.kill(-parent.pid!, 'SIGTERM')
+        await vi.waitFor(() => expect(readFileSync(termMarker, 'utf8')).toContain('parent'), {
+          timeout: 5_000
+        })
         return {
           dispatchId,
           state: 'stopping',
@@ -123,8 +123,8 @@ describe.skipIf(process.platform === 'win32')('objective Run stop proof', () => 
         }
       }
       process.kill(-parent.pid!, 'SIGKILL')
-      await waitForExit(parent.pid!)
-      await waitForExit(childPid)
+      await vi.waitFor(() => expect(processAlive(parent.pid!)).toBe(false), { timeout: 5_000 })
+      await vi.waitFor(() => expect(processAlive(childPid)).toBe(false), { timeout: 5_000 })
       return {
         dispatchId,
         state: 'stopped',
