@@ -1,5 +1,4 @@
 import { localMiotsuWorkBranch } from '../../../shared/miotsu/miotsu-objective-branch-scope'
-import type { MiotsuBuildRun } from './miotsu-build-ports'
 import type {
   MiotsuBuildEngineContext,
   ObjectiveBuildPlan,
@@ -8,6 +7,7 @@ import type {
 } from './miotsu-build-objective-types'
 import type { MiotsuJobGuard } from './miotsu-job-runner'
 import { selectionOf } from './miotsu-build-objective-values'
+import { applyForwardClaim } from './miotsu-build-forward-claim'
 import {
   advance,
   ensureWorkspace,
@@ -158,6 +158,21 @@ export async function beginObjectiveJob(
     )
     return
   }
+  // A forward claim must pass the same intake the claimed revision's frame would run.
+  if (
+    claimed.revision > job.revision &&
+    !(await applyForwardClaim(
+      ctx,
+      job,
+      plan,
+      claimed.revision,
+      claimed.runId,
+      { repoId: repo.repoId, workspaceId: workspace.workspace.workspaceId, branch: localBranch },
+      guard
+    ))
+  ) {
+    return
+  }
   // Miotsu may have advanced while the claim waited; the Run is bound to the claimed revision.
   const effectiveJob: ObjectiveJob =
     claimed.revision === job.revision ? job : { ...job, revision: claimed.revision }
@@ -245,48 +260,4 @@ export async function beginObjectiveJob(
     return
   }
   await advance(ctx, effectiveJob, claimed.runId, carried)
-}
-
-/** A claim or Run that survived a crash continues without a second workspace or Run. */
-export async function resumeObjectiveJob(
-  ctx: MiotsuBuildEngineContext,
-  job: ObjectiveJob,
-  run: MiotsuBuildRun,
-  previous: PreviousBuildRecord,
-  guard: MiotsuJobGuard
-): Promise<void> {
-  if (!guard.isCurrent()) {
-    return
-  }
-  await ctx.put(job.connection, {
-    objectiveId: job.objectiveId,
-    revision: job.revision,
-    stage: 'claimed',
-    reason: null,
-    branch: localMiotsuWorkBranch(run.branch),
-    repoId: previous?.repoId ?? null,
-    workspaceId: previous?.workspaceId ?? null,
-    runId: run.runId,
-    claimId: previous?.claimId ?? null
-  })
-  if (!guard.isCurrent()) {
-    return
-  }
-  const started = await startRun(ctx, job, run.runId)
-  if (!started.ok) {
-    await releaseAndBlock(ctx, job, run.runId, started.message, previous)
-    return
-  }
-  const carried = {
-    repoId: previous?.repoId ?? null,
-    workspaceId: previous?.workspaceId ?? null,
-    claimId: previous?.claimId ?? null,
-    branch: localMiotsuWorkBranch(run.branch)
-  }
-  if (!guard.isCurrent()) {
-    await stopRun(ctx, job, run.runId, 'A newer objective revision superseded this attempt.')
-    return
-  }
-  await markStarted(ctx, job, run.runId, carried.branch, carried)
-  await advance(ctx, job, run.runId, carried)
 }

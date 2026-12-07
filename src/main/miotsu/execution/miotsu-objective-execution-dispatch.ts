@@ -211,21 +211,32 @@ export async function dispatchReadyObjectiveTasks(
         return { ok: false, cancelled: false, reason: message }
       }
       if (
-        leaseLost ||
-        !db.completeMiotsuObjectiveIssueDispatch(
-          key,
-          binding.issueId,
-          intentId,
-          launched.dispatchId
-        )
+        !leaseLost &&
+        db.completeMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, launched.dispatchId)
       ) {
-        return {
-          ok: false,
-          cancelled: false,
-          reason: `Issue ${binding.issueId} lost its launch lease while starting.`
-        }
+        dispatched.push({ ...checked.dispatch, maxConcurrentWorkers: capabilityLimit })
+        continue
       }
-      dispatched.push({ ...checked.dispatch, maxConcurrentWorkers: capabilityLimit })
+      // A takeover can reserve the slot while the stale holder's launch still wins the Task claim.
+      // Adopt that admitted Dispatch instead of leaving it in flight and unowned.
+      const owner =
+        db.getTask(task.id)?.status === 'dispatched' ? db.getDispatchContext(task.id) : undefined
+      const current = db.getMiotsuObjectiveIssueBinding(key, binding.issueId)
+      if (
+        owner?.id === launched.dispatchId &&
+        (current === null ||
+          current.dispatchId === null ||
+          current.dispatchId.startsWith('pending:'))
+      ) {
+        db.setMiotsuObjectiveIssueDispatch(key, binding.issueId, launched.dispatchId)
+        dispatched.push({ ...checked.dispatch, maxConcurrentWorkers: capabilityLimit })
+        continue
+      }
+      return {
+        ok: false,
+        cancelled: false,
+        reason: `Issue ${binding.issueId} lost its launch lease while starting.`
+      }
     } finally {
       clearInterval(heartbeat)
     }

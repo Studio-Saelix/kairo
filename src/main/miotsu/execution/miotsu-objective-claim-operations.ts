@@ -219,9 +219,9 @@ export async function renewActiveObjectiveStatuses(
         state: association.lastReportedState ?? 'executing'
       })
       if (status.ok) {
-        if (status.association.started) {
-          await (advanceOverride?.(status.association) ??
-            runtime.advanceExecution?.(status.association, status.objective))
+        // Every advance goes through the engine's mailbox; without a router there is no owner.
+        if (status.association.started && advanceOverride !== undefined) {
+          await advanceOverride(status.association)
         }
         continue
       }
@@ -231,9 +231,8 @@ export async function renewActiveObjectiveStatuses(
       // A stale claim resumes only as the same credential and execution reference. Advance in
       // the same tick: the resume is not a reason to leave the gate unevaluated for an interval.
       const resumed = await startObjective(runtime, selection)
-      if (resumed.ok && resumed.association.started) {
-        await (advanceOverride?.(resumed.association) ??
-          runtime.advanceExecution?.(resumed.association, resumed.objective))
+      if (resumed.ok && resumed.association.started && advanceOverride !== undefined) {
+        await advanceOverride(resumed.association)
       }
     } catch {
       // A transient failure is retried on the next tick; one association never stops the loop.

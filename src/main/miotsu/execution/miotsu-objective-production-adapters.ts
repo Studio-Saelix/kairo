@@ -18,8 +18,7 @@ import {
   selectConfiguredReviewAgent
 } from './miotsu-objective-review-agent-adapters'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { parseGitHubRemoteIdentity } from '../../github/repositories/github-remote-identity-parsing'
-import { parseMiotsuRepositoryRef } from '../build/miotsu-build-repository-map'
+import { isKnownForgeHost, parseMiotsuRepositoryRef } from '../build/miotsu-build-repository-map'
 import { isAbsolute, normalize } from 'node:path'
 import { pathAllowedByObjective } from './miotsu-objective-path-allowlist'
 import {
@@ -238,13 +237,15 @@ async function verifyDispatchEnvironment(
       }
     }
     const remote = await gitExecFileAsync(['remote', 'get-url', 'origin'], { cwd: repoPath })
-    const identity = parseGitHubRemoteIdentity(remote.stdout)
+    const origin = parseMiotsuRepositoryRef(remote.stdout)
     const bound = parseMiotsuRepositoryRef(task.repository)
     const originMatches =
-      identity !== null &&
+      origin !== null &&
       bound !== null &&
-      `${identity.owner}/${identity.repo}`.toLowerCase() === bound.path &&
-      (bound.host === null || identity.host === bound.host)
+      origin.path === bound.path &&
+      (bound.host !== null
+        ? origin.host === bound.host
+        : origin.host !== null && isKnownForgeHost(origin.host))
     if (!originMatches) {
       return {
         ok: false,

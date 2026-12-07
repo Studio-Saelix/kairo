@@ -262,3 +262,9 @@ function normalizeHost(host: string): string {
     .toLowerCase()
     .replace(/^www\./, '')
 }
+
+/** A bare repository reference still has to name a known forge host at dispatch time. */
+export function isKnownForgeHost(host: string): boolean {
+  const normalized = normalizeHost(host.split(':')[0] ?? '')
+  return Object.values(PROVIDER_HOSTS).includes(normalized)
+}

@@ -141,6 +141,46 @@ describe('Miotsu build engine', () => {
     expect(statuses[0].workspaceId).not.toBeNull()
   })
 
+  it('refuses a forward-claimed revision whose target changed to a bot', async () => {
+    let enter!: () => void
+    let release!: () => void
+    const entered = new Promise<void>((resolve) => {
+      enter = resolve
+    })
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const test = await harness({
+      onClaim: async () => {
+        enter()
+        await gate
+      }
+    })
+    const pending = test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await entered
+    test.context.server.objective = {
+      ...test.context.server.objective,
+      revision: 4,
+      version: 104,
+      status: 'available',
+      claims: [],
+      target: 'bot:helper-1'
+    }
+    release()
+    await pending
+    await test.engine.whenIdle()
+    const record = await test.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
+    expect(record?.revision).toBe(4)
+    expect(record?.stage).toBe('blocked')
+    expect(record?.reason ?? '').toContain('bot')
+    expect(test.dispatchTasks).toHaveLength(0)
+    expect(
+      test.context.db
+        .listActiveMiotsuObjectiveRuns()
+        .some((run) => run.revision === 4 && run.started)
+    ).toBe(false)
+  })
+
   it('refuses a bot target before claiming and leaves the objective available', async () => {
     const test = await harness({
       objective: { target: 'bot:b-1' }

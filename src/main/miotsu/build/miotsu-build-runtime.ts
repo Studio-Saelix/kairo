@@ -16,6 +16,7 @@ import {
   verifyWorkspace
 } from './miotsu-build-runtime-helpers'
 import { MiotsuBuildStore } from './miotsu-build-store'
+import { claimThroughService } from './miotsu-build-claim-port'
 import { MiotsuJobMailboxStore } from './miotsu-job-mailbox-store'
 
 export type MiotsuBuildRuntimeDeps = Readonly<{
@@ -99,25 +100,7 @@ export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBui
         ? { ok: true, objective: result.objective, etagVersion: result.etagVersion }
         : { ok: false, message: result.error.message }
     },
-    claim: async (input) => {
-      const result = await service().claim({
-        ...input.selection,
-        objective: input.objectiveId,
-        branch: input.branch,
-        repository: input.repositoryRef,
-        executionTarget: 'interactive'
-      })
-      return result.ok
-        ? {
-            ok: true,
-            runId: result.association.runId,
-            claimId: result.claimId,
-            branch: result.association.branch,
-            revision: result.association.revision,
-            graphVersion: result.association.graphVersion
-          }
-        : { ok: false, message: result.error.message }
-    },
+    claim: (input) => claimThroughService(service(), input),
     start: async (input) => {
       const result = await service().start({
         ...input.selection,
