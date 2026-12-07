@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { ExternalLink, KeyRound, Plus, RefreshCw } from 'lucide-react'
+import { KeyRound, Plus, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import type {
   Project,
@@ -8,7 +8,6 @@ import type {
 } from '../../../../../../shared/project/project-types'
 import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import { useAppStore } from '@/store/index'
-import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
 import { LoadingSpinner } from '../../../ui/LoadingSpinner'
@@ -25,8 +24,6 @@ import {
 } from './ProjectSecretBindingDialog'
 import { ProjectSecretRow } from './ProjectSecretRow'
 import { useProjectSecretsState } from './use-project-secrets-state'
-
-const SECRETS_DOCS_URL = 'https://orca.dev/docs/model/secrets-and-environment'
 
 type ProjectSecretsSectionProps = {
   project: Project | null
@@ -192,14 +189,6 @@ export function ProjectSecretsSection({
                 })}
               </span>
             ) : null}
-            <button
-              type="button"
-              onClick={() => void openSystemHttpLink(SECRETS_DOCS_URL)}
-              className="inline-flex items-center gap-0.5 text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
-            >
-              {t('settings.project.secrets.docsLink', 'Docs')}
-              <ExternalLink className="size-3" />
-            </button>
           </span>
         }
         wrapAction

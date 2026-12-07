@@ -1,6 +1,5 @@
 import {
   ORCA_CLOUD_OIDC_AUDIENCE,
-  ORCA_CLOUD_OIDC_ISSUER,
   buildAwsOidcTrustPolicyJson
 } from './project-cloud-oidc-contract'
 
@@ -65,15 +64,17 @@ export function buildAwsSecretsPermissionsPolicyJson(args: {
 /** Generates an idempotent aws CLI script that creates the OIDC provider, IAM role, and permissions policy. */
 export function buildAwsOidcCliSetupScript(args: {
   projectId: string
+  issuer: string
   region?: string
   awsAccountId?: string
   orgId?: string
   roleName?: string
   includeKmsDecrypt?: boolean
 }): string {
-  const roleName = args.roleName?.trim() || 'orca-secrets-reader'
+  const roleName = args.roleName?.trim() || 'kairo-secrets-reader'
   const trustPolicy = buildAwsOidcTrustPolicyJson({
     projectId: args.projectId,
+    issuer: args.issuer,
     awsAccountId: args.awsAccountId,
     orgId: args.orgId
   })
@@ -86,7 +87,7 @@ export function buildAwsOidcCliSetupScript(args: {
   return [
     `# 1. Ensure Kairo OIDC identity provider exists (safe to re-run)`,
     `aws iam create-open-id-connect-provider \\`,
-    `  --url "${ORCA_CLOUD_OIDC_ISSUER}" \\`,
+    `  --url "${args.issuer.trim()}" \\`,
     `  --client-id-list "${ORCA_CLOUD_OIDC_AUDIENCE}" 2>/dev/null || true`,
     ``,
     `# 2. Create least-privilege IAM role scoped to this Kairo project`,
@@ -98,7 +99,7 @@ export function buildAwsOidcCliSetupScript(args: {
     `# 3. Attach Secrets Manager read permission`,
     `aws iam put-role-policy \\`,
     `  --role-name "${roleName}" \\`,
-    `  --policy-name "OrcaReadProjectSecrets" \\`,
+    `  --policy-name "KairoReadProjectSecrets" \\`,
     `  --policy-document '${permissionsPolicy.replace(/\n\s*/g, ' ')}'`
   ].join('\n')
 }
