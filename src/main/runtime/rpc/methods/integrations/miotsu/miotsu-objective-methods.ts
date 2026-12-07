@@ -1,4 +1,5 @@
 import { defineMethod } from '../../../core'
+import { miotsuSelectionOf as selectionOf } from './miotsu-selection'
 import type { RpcContext } from '../../../core'
 import { isAgentRpcCaller } from '../../../callers/rpc-caller-identity'
 import {
@@ -284,17 +285,5 @@ function operatorOnly(ctx: RpcContext): {
       message: 'Only the operator who owns this Run may complete it or change its controls.',
       detail: 'operator_required'
     }
-  }
-}
-
-function selectionOf(params: { installationId?: string; apiOrigin?: string; account?: string }): {
-  installationId?: string
-  apiOrigin?: string
-  account?: string
-} {
-  return {
-    ...(params.installationId === undefined ? {} : { installationId: params.installationId }),
-    ...(params.apiOrigin === undefined ? {} : { apiOrigin: params.apiOrigin }),
-    ...(params.account === undefined ? {} : { account: params.account })
   }
 }

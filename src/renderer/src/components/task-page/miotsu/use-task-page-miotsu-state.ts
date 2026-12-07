@@ -12,6 +12,7 @@ import {
   searchMiotsuIssuePage
 } from '@/runtime/miotsu/runtime-miotsu-issue-client'
 import { miotsuConnectionKey, miotsuSelectionOf } from './miotsu-connection-selection'
+import { useMiotsuObjectives } from './use-miotsu-objectives'
 
 const MIOTSU_PAGE_LIMIT = 50
 
@@ -115,6 +116,17 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
     taskResumeApplied,
     taskSource
   ])
+
+  const {
+    objectives,
+    loading: objectivesLoading,
+    error: objectivesError
+  } = useMiotsuObjectives({
+    enabled: taskSource === 'miotsu' && taskResumeApplied && statusReady,
+    target: miotsuTarget,
+    selection: selection ?? null,
+    refreshNonce
+  })
 
   useEffect(() => {
     if (taskSource !== 'miotsu' || !miotsuTarget || !selection || !selectedProjectRef) {
@@ -257,6 +269,9 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
     miotsuIssuesLoading: issuesLoading,
     miotsuIssuesLoadingMore: issuesLoadingMore,
     miotsuIssuesError: issuesError,
+    miotsuObjectives: objectives,
+    miotsuObjectivesLoading: objectivesLoading,
+    miotsuObjectivesError: objectivesError,
     // Search results are one page; the provider's Load more cursor belongs to the unfiltered list.
     miotsuIssuesNextCursor: appliedSearch.trim() === '' ? issuesNextCursor : null,
     miotsuIssuesTruncated: issuesTruncated,

@@ -226,4 +226,13 @@ export async function initializeReadyRuntimeServices(): Promise<void> {
     native: desktopCoreNative(store),
     registerCleanup: (cleanup) => app.once('will-quit', cleanup)
   })
+  const runtime = state.core.runtime
+  if (runtime !== null) {
+    const { startMiotsuPush } = await import('../miotsu/push/miotsu-push-runtime')
+    startMiotsuPush({
+      store,
+      runtime,
+      registerCleanup: (cleanup) => app.once('will-quit', cleanup)
+    })
+  }
 }
