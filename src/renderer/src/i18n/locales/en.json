@@ -2947,7 +2947,6 @@
         "secretsTitle": "Secrets",
         "descriptionShort": "Resolved on each host when a terminal or agent starts.",
         "readySummary": "{{ready}} of {{total}} ready",
-        "docsLink": "Docs",
         "targetHost": "Bindings on host",
         "checkShort": "Check",
         "emptyState": "No secrets yet"
