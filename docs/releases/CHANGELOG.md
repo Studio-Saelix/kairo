@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/Studio-Saelix/kairo/compare/v0.3.0...v0.3.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **miotsu:** prove the worker tree stopped before cancelling ([#88](https://github.com/Studio-Saelix/kairo/issues/88)) ([f9c923c](https://github.com/Studio-Saelix/kairo/commit/f9c923cc72d270bc6d6e953d2e3d279421eee9bf))
+
 ## [0.3.0](https://github.com/Studio-Saelix/kairo/compare/v0.2.1...v0.3.0) (2026-12-07)
 
 
