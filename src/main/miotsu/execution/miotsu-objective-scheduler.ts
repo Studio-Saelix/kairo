@@ -117,7 +117,7 @@ export function getMiotsuObjectiveService(
             stopWorker: async (dispatchId: string) => {
               const { stopWorkerAndHelpers } =
                 await import('../../runtime/rpc/methods/orchestration/worker/worker-stop')
-              await stopWorkerAndHelpers(runtime, dispatchId, {
+              return stopWorkerAndHelpers(runtime, dispatchId, {
                 callerFingerprint: 'miotsu-scheduler',
                 requestId: `miotsu-stop:${dispatchId}`,
                 method: 'orchestration.workerStop',

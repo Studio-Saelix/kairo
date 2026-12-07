@@ -14,7 +14,7 @@ import {
   markStarted,
   releaseAndBlock,
   startRun,
-  stopRun
+  stopRunOrHold
 } from './miotsu-build-objective-run-actions'
 
 /** Creates or reuses the work branch, proves the environment, then claims and starts. */
@@ -241,21 +241,23 @@ export async function beginObjectiveJob(
     branch: claimedBranch
   }
   if (!guard.isCurrent()) {
-    await stopRun(
+    await stopRunOrHold(
       ctx,
       effectiveJob,
       claimed.runId,
-      'A newer objective revision superseded this attempt.'
+      'A newer objective revision superseded this attempt.',
+      carried
     )
     return
   }
   await markStarted(ctx, effectiveJob, claimed.runId, claimedBranch, carried)
   if (!guard.isCurrent()) {
-    await stopRun(
+    await stopRunOrHold(
       ctx,
       effectiveJob,
       claimed.runId,
-      'A newer objective revision superseded this attempt.'
+      'A newer objective revision superseded this attempt.',
+      carried
     )
     return
   }

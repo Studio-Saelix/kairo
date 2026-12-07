@@ -1,9 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { MiotsuPushStatus } from '../../../shared/miotsu/miotsu-push-types'
 import type { RuntimeClientTarget } from '../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
 import { useAppStore } from '@/store'
 
-/** Keeps the renderer's push health current and follows main's status pushes. */
+/**
+ * Keeps the renderer's push health current and follows main's status pushes. Every mount reads
+ * fresh build state, so a task page opened after a build changed never shows a stale row.
+ */
 export function useMiotsuPushStatus(
   target: RuntimeClientTarget,
   enabled = true
@@ -11,12 +15,18 @@ export function useMiotsuPushStatus(
   const status = useAppStore((state) => state.miotsuPushStatus)
   const check = useAppStore((state) => state.checkMiotsuPushStatus)
   const setStatus = useAppStore((state) => state.setMiotsuPushStatus)
+  const targetRef = useRef(target)
+  const targetKey = miotsuTargetKey(target)
+
+  useEffect(() => {
+    targetRef.current = target
+  }, [target])
 
   useEffect(() => {
     if (enabled) {
-      void check(target)
+      void check(targetRef.current, true)
     }
-  }, [check, enabled, target])
+  }, [check, enabled, targetKey])
 
   useEffect(() => {
     const subscribe = window.api?.miotsu?.onPushStatus

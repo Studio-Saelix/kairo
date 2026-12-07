@@ -27,7 +27,7 @@ export type MiotsuBuildSettingsSlice = {
 }
 
 /** What the task page shows for one objective the build engine owns. */
-export type MiotsuBuildPhase = 'waiting' | 'starting' | 'running' | 'blocked'
+export type MiotsuBuildPhase = 'waiting' | 'starting' | 'running' | 'stopping' | 'blocked'
 
 export type MiotsuBuildStatus = Readonly<{
   objectiveId: string

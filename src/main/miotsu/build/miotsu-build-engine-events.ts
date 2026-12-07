@@ -119,15 +119,13 @@ export async function applyRevision(
   }
   if (record.runId !== null) {
     const reason = `A newer objective revision ${event.revision} arrived; this Run stopped.`
-    await deps.ports
-      .fenceRun({
+    try {
+      await deps.ports.fenceRun({
         selection: selectionOf(event.connection),
         objectiveId: event.objectiveId,
         runId: record.runId,
         reason
       })
-      .catch(() => undefined)
-    try {
       // Never hand the worktree to the newer revision while old workers can still write to it.
       await deps.ports.stopRun({
         selection: selectionOf(event.connection),
@@ -139,7 +137,7 @@ export async function applyRevision(
       await deps.put(event.connection, {
         objectiveId: event.objectiveId,
         revision: event.revision,
-        stage: 'blocked',
+        stage: 'stopping',
         reason: `stopping: ${error instanceof Error ? error.message : String(error)}`,
         branch: record.branch,
         repoId: record.repoId,
