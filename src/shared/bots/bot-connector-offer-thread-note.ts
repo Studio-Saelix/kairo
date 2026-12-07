@@ -1,4 +1,4 @@
-// A Connect card shows only in the bot's Orca chat. When that chat answers a Slack, Linear or GitHub
+// A Connect card shows only in the bot's Kairo chat. When that chat answers a Slack, Linear or GitHub
 // thread, the offer's answer tells the bot so, and how its owner gets from the thread to the card.
 import {
   conversationPlaceText,
@@ -32,7 +32,7 @@ export function connectorOfferOpenLine(
 }
 
 /**
- * What the offer's answer adds when the turn answers a conversation outside Orca (`link`, given only
+ * What the offer's answer adds when the turn answers a conversation outside Kairo (`link`, given only
  * then): that the card isn't there, and how the owner reaches it. Slack's link comes from the line
  * (as plain text: the cloud adds it to no table), Linear's from its agent session; GitHub has none.
  * Null for another bot's link.

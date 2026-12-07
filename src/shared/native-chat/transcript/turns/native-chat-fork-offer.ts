@@ -29,7 +29,7 @@ export function nativeChatForkSupport(
   session: AgentSessionOptionsResult['forkSupport'],
   inheritedOriginal: StructuredAgentSessionHostCapabilityState = 'unknown'
 ): NativeChatForkSupport {
-  // Orca copies the replies an agent's own latest-only fork can't reach, so every reply offers Fork.
+  // Kairo copies the replies an agent's own latest-only fork can't reach, so every reply offers Fork.
   const declared = agent?.capabilities
   const fork = declared?.fork === 'tip' && declared.portableFork ? 'portable' : declared?.fork
   if (

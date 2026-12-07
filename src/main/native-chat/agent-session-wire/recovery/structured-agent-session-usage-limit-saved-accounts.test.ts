@@ -59,7 +59,7 @@ const cut = (turnItemId: string, fence: number, resetsAt = RESETS) => ({
 })
 
 it('frees a chat at once when another saved account is selected, by the account its record kept', async () => {
-  // A fresh hold, as after an Orca restart: only the record says the cut hit `work`.
+  // A fresh hold, as after a Kairo restart: only the record says the cut hit `work`.
   const holds = new UsageLimitAccountHolds()
   let selected = 'work'
   const records = { chat: chat(3, 'work') }

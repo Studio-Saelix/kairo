@@ -1,4 +1,4 @@
-// Pane, hook-root, hook-port, and HOME guards Orca emits, e.g. [ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ].
+// Pane, hook-root, hook-port, and HOME guards Kairo emits, e.g. [ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ].
 const POSIX_ENV_GUARD_CLAUSE =
   /^\[ -(?:n|z) "(?:\$\{(?:ORCA_PANE_KEY|ORCA_AGENT_PANE|ORCA_AGENT_HOOK_ROOT|ORCA_AGENT_HOOK_PORT|HOME)-\})+" \]$/
 const POSIX_SCRIPT_FILE_TEST_PREFIX = /^\[ -[frx] /
@@ -79,7 +79,7 @@ export function unquoteSinglePosixToken(token: string): string | null {
   return trimmed
 }
 
-/** True when every clause is a guard Orca emits: a pane/HOME check or a test of the managed script. */
+/** True when every clause is a guard Kairo emits: a pane/HOME check or a test of the managed script. */
 export function isOrcaPosixCondition(
   condition: string,
   isManagedScriptPathToken: (token: string) => boolean

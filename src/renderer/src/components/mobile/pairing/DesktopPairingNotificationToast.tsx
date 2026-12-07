@@ -157,7 +157,7 @@ export function DesktopPairingNotificationCard({
         i18n={i18n}
         defaults={t(
           'auto.components.mobile.DesktopPairingNotificationToast.cliBody',
-          'Created from the command line on this computer. Revoke it if you did not run <code>orca pair</code>.'
+          'Created from the command line on this computer. Revoke it if you did not run <code>kairo pair</code>.'
         )}
         components={{
           code: (

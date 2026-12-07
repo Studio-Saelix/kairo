@@ -1,6 +1,6 @@
 // One file per runtime avoids cross-process read/modify/write loss; record start plus graceful quit/update.
 // Only a recorded start without end implies crash; missing/unreadable/pruned records leave cause unknown.
-// A quit just before this boot was the OS restarting: its agents died in the reboot, not by Orca.
+// A quit just before this boot was the OS restarting: its agents died in the reboot, not by Kairo.
 
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { readdir, rm } from 'node:fs/promises'
@@ -29,9 +29,9 @@ const MAX_RUNTIME_RECORD_BYTES = 4 * 1024
 const STALE_TEMP_FILE_MS = 60_000
 const RECORD_FILE = /^([A-Za-z0-9-]{1,64})\.json$/
 // Boot time from uptime drifts by the clock's resolution; a recorded quit is at most seconds from
-// its boot when the OS restart quit Orca.
+// its boot when the OS restart quit Kairo.
 const QUIT_BOOT_TOLERANCE_MS = 5_000
-// A quit this close before the boot was the OS shutting Orca down on its way to restarting.
+// A quit this close before the boot was the OS shutting Kairo down on its way to restarting.
 const SHUTDOWN_BEFORE_BOOT_MS = 10 * 60_000
 
 type RuntimeRecord = {

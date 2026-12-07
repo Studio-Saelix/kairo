@@ -1,4 +1,4 @@
-// Facts New bot's Computer list reads about each paired server: its Orca account (the bot runs as
+// Facts New bot's Computer list reads about each paired server: its Kairo account (the bot runs as
 // it), and whether the server-update dialog can update it.
 import { useEffect, useRef, useState } from 'react'
 import { botHostTarget } from '@/lib/bot-hosts'
@@ -9,7 +9,7 @@ import type { OrcaAccountServerStatus } from '../../../../shared/orca-account-se
 
 const NO_ACCOUNTS: ReadonlyMap<string, string | null> = new Map()
 
-/** Each paired server's Orca account by environment id, read once per open; null when signed out or it can't say. */
+/** Each paired server's Kairo account by environment id, read once per open; null when signed out or it can't say. */
 export function useServerAccounts(
   environmentIds: readonly string[],
   open: boolean

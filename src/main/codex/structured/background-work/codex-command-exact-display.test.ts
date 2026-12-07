@@ -40,7 +40,7 @@ describe('codexExactCommandDisplay', () => {
     expect(codexExactCommandDisplay('<command included NUL byte>')).toBeNull()
     expect(codexExactCommandDisplay('curl -H [REDACTED_SECRET]')).toBeNull()
     expect(codexExactCommandDisplay(`/bin/bash -lc 'echo [REDACTED_SECRET]'`)).toBeNull()
-    // Bytes Orca's own sanitizer would rewrite were never shown verbatim: never store them.
+    // Bytes Kairo's own sanitizer would rewrite were never shown verbatim: never store them.
     expect(codexExactCommandDisplay('export API_KEY=abcdefgh12345678')).toBeNull()
     expect(codexExactCommandDisplay(`echo \uD800`)).toBeNull()
     expect(codexExactCommandDisplay('x'.repeat(CODEX_EXACT_COMMAND_MAX_BYTES + 1))).toBeNull()

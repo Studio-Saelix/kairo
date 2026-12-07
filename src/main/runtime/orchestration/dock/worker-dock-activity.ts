@@ -211,7 +211,7 @@ export function deriveActivity(
         expiresAt = Math.min(expiresAt ?? deadline, deadline)
       }
     }
-    // A session the host proved exited (e.g. Orca quit mid-turn) stopped; it is not unavailable.
+    // A session the host proved exited (e.g. Kairo quit mid-turn) stopped; it is not unavailable.
     const badge = fresh
       ? sessionWorkerActivityBadge({
           state: 'working',

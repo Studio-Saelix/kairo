@@ -29,7 +29,7 @@ onProxySessionReadinessChanged(() => {
 })
 
 /**
- * Relay sockets follow the app's proxy (Orca's setting, else the OS proxy), not only the proxy
+ * Relay sockets follow the app's proxy (Kairo's setting, else the OS proxy), not only the proxy
  * environment: networks that only allow the proxy must still reach the relay. Director calls do the
  * same through mainSessionFetch.
  */

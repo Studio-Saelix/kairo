@@ -348,7 +348,7 @@ it('does not raw-kill an own-Chromium root pid when metrics fail open after the 
   expect(realRoot.exitCode ?? realRoot.signalCode).toBeNull()
 })
 
-// A root pid reused by Orca's own Chromium must be refused: no main-thread rerun and no raw fallback kill.
+// A root pid reused by Kairo's own Chromium must be refused: no main-thread rerun and no raw fallback kill.
 it('refuses the post-loss rerun and raw root kill when the root pid is own Chromium', async () => {
   const realRoot = await startRoot()
   let workerAlive = true

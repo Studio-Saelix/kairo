@@ -12,7 +12,7 @@ type SharedHosts = Pick<
 
 let sharedHosts: SharedHosts | null = null
 
-/** Set once by the desktop's shared-agents owner; `orca serve` and the phone path have none. */
+/** Set once by the desktop's shared-agents owner; `kairo serve` and the phone path have none. */
 export function setSharedHostsOwner(hosts: SharedHosts | null): void {
   sharedHosts = hosts
 }

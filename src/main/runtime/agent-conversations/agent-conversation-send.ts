@@ -24,7 +24,7 @@ import { AgentConversationRefusal } from './agent-conversation-refusal'
 
 type SendRequest = { id: string; text: string; now?: boolean }
 
-/** `orca agent send`: one message into the chat an Orca session ID names, on this host, answered
+/** `orca agent send`: one message into the chat a Kairo session ID names, on this host, answered
  *  at admission with a receipt `agent wait` judges. Terminals are refused before any wake or write. */
 export async function sendToAgentConversation(
   ctx: RpcContext,
@@ -37,7 +37,7 @@ export async function sendToAgentConversation(
     // Without a request ID there is no receipt to wait on and no safe retry.
     throw new AgentConversationRefusal(
       CODES.sendUnkeyed,
-      'This client sent `agent send` without a request ID, so Orca did not send it. Use the Orca CLI. Nothing was sent.'
+      'This client sent `agent send` without a request ID, so Kairo did not send it. Use the Kairo CLI. Nothing was sent.'
     )
   }
   const body: AgentJournalMessageItem = {
@@ -128,7 +128,7 @@ async function admitTarget(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Orca host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.orcaSessionId} is a terminal agent. This Kairo host can't send to terminal agents by ID yet; message it with \`kairo orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
     )
   }
   const { record, store, orcaSessionId } = resolved
@@ -144,7 +144,7 @@ async function admitTarget(
   if (running.kind === 'unverifiable') {
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `Orca can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Orca and try again. Nothing was sent.`
+      `Kairo can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Kairo and try again. Nothing was sent.`
     )
   }
   const { sessionId } = running

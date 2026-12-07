@@ -5,7 +5,7 @@ vi.mock('electron', () => ({
   app: {
     isReady: () => false,
     userAgentFallback:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Orca/1.0.0 Chrome/140.0.0.0 Electron/38.0.0 Safari/537.36'
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Kairo/1.0.0 Chrome/140.0.0.0 Electron/38.0.0 Safari/537.36'
   },
   webContents: { fromId: () => undefined },
   webFrameMain: { fromId: () => state.frame }

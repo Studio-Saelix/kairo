@@ -235,7 +235,7 @@ export async function reconcileAgyDirectLoginFromDisk(
   }
 }
 
-/** Reconciles direct-login state after Orca's own in-app `agy acp --login` completes (after any
+/** Reconciles direct-login state after Kairo's own in-app `agy acp --login` completes (after any
  *  saved-account update). Skips when a saved account is selected, avoids double-bumping with the
  *  watcher, and falls back to a single bump on platforms without a readable host store (Windows
  *  Credential Manager, Linux desktop keyring). */

@@ -33,7 +33,7 @@ describe('Gemini CLI bundled skill placement', () => {
     expect(await snapshot(geminiSkill(home.home))).toBe('missing')
   })
 
-  it("silently retires Orca's former ~/.gemini/skills link and copy", async () => {
+  it("silently retires Kairo's former ~/.gemini/skills link and copy", async () => {
     const home = await makeSkillHome()
     await writeCopy(home.shared, NEW_TEXT)
     await mkdir(join(home.home, '.gemini', 'skills'), { recursive: true })
@@ -52,7 +52,7 @@ describe('Gemini CLI bundled skill placement', () => {
     }
   })
 
-  it("retires Orca's copy left under a skill's former name", async () => {
+  it("retires Kairo's copy left under a skill's former name", async () => {
     const home = await makeSkillHome()
     const formerText = OLD_TEXT.replace(`name: ${NAME}`, 'name: former-skill')
     await writeCopy(home.shared, NEW_TEXT)

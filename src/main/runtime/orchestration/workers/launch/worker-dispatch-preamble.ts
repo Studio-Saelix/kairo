@@ -16,15 +16,15 @@ export type PreambleParams = {
   taskSpec: string
   /** A terminal handle, or a session's `orca_session_id:<id>`; a terminal handle is not printed. */
   coordinatorHandle: string
-  /** The paired Orca's name when it coordinates this worker's Run from another computer. */
+  /** The paired Kairo's name when it coordinates this worker's Run from another computer. */
   coordinatedFrom?: string
   workerHandle: string
   devMode?: boolean
   // Local and managed WSL panes use Kairo's launcher; SSH hosts keep their server shim.
   cliCommand?: OrchestrationCliCommand
-  // Codex's Windows sandbox account cannot read Orca's install there (#49301).
+  // Codex's Windows sandbox account cannot read Kairo's install there (#49301).
   runsOnNativeWindows?: boolean
-  // Antigravity's terminal sandbox blocks Orca runtime metadata/socket access (#55341).
+  // Antigravity's terminal sandbox blocks Kairo runtime metadata/socket access (#55341).
   runsInAntigravity?: boolean
   // Supply actual preflight drift only; spurious warnings train workers to ignore stale-base evidence.
   baseDrift?: {

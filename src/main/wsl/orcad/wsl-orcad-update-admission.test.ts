@@ -54,7 +54,7 @@ afterEach(() => {
 describe('admitting a skipped update whose incumbent cannot start', () => {
   const readinessFailure = new OrcadLaunchReadinessError(
     'exited',
-    'orcad 0.1.0+old failed its readiness check: The Orca server does not match its launcher'
+    'orcad 0.1.0+old failed its readiness check: The Kairo server does not match its launcher'
   )
 
   it('deploys when the incumbent is proven stopped, so the update re-plans', async () => {

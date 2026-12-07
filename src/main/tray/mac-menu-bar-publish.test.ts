@@ -73,8 +73,8 @@ it('encodes and sends one completed state per change, and nothing for updates he
   const plain = icon('plain')
   const attention = icon('attention')
   tray = new MacMenuBarTray(plain)
-  tray.setToolTip('Orca')
-  tray.setMenu([{ id: 'open', label: 'Open Orca' }])
+  tray.setToolTip('Kairo')
+  tray.setMenu([{ id: 'open', label: 'Open Kairo' }])
   await settle()
   const helper = helpers[0]
   helper.send({ type: 'ready' })
@@ -89,16 +89,16 @@ it('encodes and sends one completed state per change, and nothing for updates he
 
   // Attention: image then tooltip, as system-tray applies it.
   tray.setImage(attention)
-  tray.setToolTip('Orca - agent finished')
+  tray.setToolTip('Kairo - agent finished')
   await settle()
   expect(count()).toEqual({ encodes: before.encodes + 2, sends: before.sends + 1 })
   await apply()
 
   // Language: menu, image, then tooltip; the image is unchanged, so it is not encoded again.
   before = count()
-  tray.setMenu([{ id: 'open', label: 'Abrir Orca' }])
+  tray.setMenu([{ id: 'open', label: 'Abrir Kairo' }])
   tray.setImage(attention)
-  tray.setToolTip('Orca - agent finished')
+  tray.setToolTip('Kairo - agent finished')
   await settle()
   expect(count()).toEqual({ encodes: before.encodes, sends: before.sends + 1 })
   await apply()

@@ -46,7 +46,7 @@ export function showFileLinkUnresolvedToast(pathText: string): void {
   )
 }
 
-/** An explicit "Open in Orca Browser" that showed no page; it never falls back to the editor silently. */
+/** An explicit "Open in Kairo Browser" that showed no page; it never falls back to the editor silently. */
 export function showFileOrcaBrowserOpenFailureToast(filePath: string): void {
   toast.error(
     translate(

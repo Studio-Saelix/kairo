@@ -82,7 +82,7 @@ const SET = defineMethod({
     const images = attached.images.length > 0 ? attached.images : undefined
     // Asked by the item's own thread chat while its thread's turn ran, the owner's answer, mailed to
     // that chat, goes back to that thread. Home Chat, which the bot's direct messages share with its
-    // owner in Orca, keeps it in Orca, as does an ask about another chat's item.
+    // owner in Kairo, keeps it in Kairo, as does an ask about another chat's item.
     const asked =
       ask &&
       writer.source.kind === 'thread' &&

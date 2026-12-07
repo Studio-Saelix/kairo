@@ -22,7 +22,7 @@ export async function reclaimRuntimeReleases(
       error.code === 'ENOENT' ? [] : Promise.reject(error)
     )
   )
-  // A release present before Orca recorded its users may still hold an older Orca's terminals and
+  // A release present before Kairo recorded its users may still hold an older Kairo's terminals and
   // chats, until the machine restarts.
   const preRecording = await preRecordingRelease(dirname(root))
   const stays = (name: string) => keep.includes(name) || preRecording(`${basename(root)}/${name}`)

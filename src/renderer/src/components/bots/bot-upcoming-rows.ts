@@ -25,7 +25,7 @@ export function botUpcomingRows(
   if (tidyUpSupported(bot.agent)) {
     rows.push({ kind: 'tidy-up', key: 'tidy-up', on: botTidyUp(bot).on })
   }
-  // Look around runs only for agents Orca can hold to reads.
+  // Look around runs only for agents Kairo can hold to reads.
   if (lookAroundSupported(bot.agent)) {
     rows.push({ kind: 'look-around', key: 'look-around', on: botLookAround(bot).on })
   }

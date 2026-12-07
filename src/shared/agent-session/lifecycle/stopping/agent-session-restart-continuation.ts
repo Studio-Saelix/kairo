@@ -12,7 +12,7 @@ export const AGENT_SESSION_RESTART_WORK_CONTINUATION_MESSAGE =
 
 /** Claude Code records an aborted permission callback as the user rejecting the tool. */
 const CLAUDE_RESTART_QUESTION_GUIDANCE =
-  "Your question to the user was still waiting for an answer when Orca stopped. A tool result saying the user doesn't want to proceed came from that shutdown, not from the user. Treat the question as unanswered and ask it again if you still need the answer."
+  "Your question to the user was still waiting for an answer when Kairo stopped. A tool result saying the user doesn't want to proceed came from that shutdown, not from the user. Treat the question as unanswered and ask it again if you still need the answer."
 
 /** Derive only from the marker to keep retry fingerprints stable; legacy working-lead markers retain original wording. */
 export function restartContinuationMessage(

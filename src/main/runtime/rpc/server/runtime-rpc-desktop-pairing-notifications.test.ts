@@ -64,7 +64,7 @@ describe('desktop pairing notifications', () => {
       expect(desktopOffer.available).toBe(true)
       expect(notifications).toEqual([])
 
-      // Owner CLI offers (`orca pair`) emit cli-offer-created.
+      // Owner CLI offers (`kairo pair`) emit cli-offer-created.
       const metadata = readRuntimeMetadata(userDataPath)!
       const rpcResponse = await sendRequest(metadata.transports[0]!.endpoint, {
         id: 'create-offer',

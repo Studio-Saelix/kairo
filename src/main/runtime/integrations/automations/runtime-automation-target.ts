@@ -213,7 +213,7 @@ export function requireCreatableAutomationBot(
   return bot
 }
 
-/** One of a bot's chats that takes mail, by its id from `orca bot chats`; null when it is gone. */
+/** One of a bot's chats that takes mail, by its id from `kairo bot chats`; null when it is gone. */
 export type BotChatLookup = (bot: Bot, id: string) => Promise<{ title: string | null } | null>
 
 export function botChatGone(botName: string, id: string): string {

@@ -30,11 +30,11 @@ async function supportsSelectedNames(
   )
 }
 
-/** `unsupported`: the host answered its status and predates the capability ("Update Orca on
+/** `unsupported`: the host answered its status and predates the capability ("Update Kairo on
  *  the server"). A failed probe is not this; it rejects like any other error. */
 export type BundledSkillPlanResult =
   | { kind: 'plan'; plan: BundledSkillPlan }
-  /** `connect-host`: an SSH host no Orca server serves yet; never planned on this machine. */
+  /** `connect-host`: an SSH host no Kairo server serves yet; never planned on this machine. */
   | { kind: 'unsupported'; reason: BundledSkillUnsupportedReason }
 
 export type BundledSkillUnsupportedReason = 'update-server' | 'connect-host'

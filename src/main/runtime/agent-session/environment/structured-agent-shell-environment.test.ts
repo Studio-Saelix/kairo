@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { structuredAgentBaseEnvironment } from './structured-agent-shell-environment'
 
-it('drops the compatibility layer Windows applied to Orca.exe from a chat agent (#58145)', () => {
+it('drops the compatibility layer Windows applied to Kairo.exe from a chat agent (#58145)', () => {
   const env = structuredAgentBaseEnvironment({
     shellEnv: {},
     policy: { inheritAll: false, names: [] },

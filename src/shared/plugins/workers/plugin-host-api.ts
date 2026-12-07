@@ -84,7 +84,7 @@ const shellOpenExternalParams = z.strictObject({
     .max(PLUGIN_EXTERNAL_URL_MAX_LENGTH)
     .refine(isPluginExternalUrl, 'url must be an http:, https: or mailto: URL')
 })
-/** `reason`, when not opened: the person said no, or nobody could be asked (Orca's window hidden). */
+/** `reason`, when not opened: the person said no, or nobody could be asked (Kairo's window hidden). */
 const shellOpenExternalResult = z.object({
   opened: z.boolean(),
   reason: z.enum(['cancelled', 'consent-unavailable']).optional()
@@ -92,7 +92,7 @@ const shellOpenExternalResult = z.object({
 
 const saveAsDataSchema = z.union([
   z.string().max(PLUGIN_SAVE_AS_MAX_BYTES),
-  // Why Uint8Array too: IPC between Orca's own processes may hand bytes over as a view.
+  // Why Uint8Array too: IPC between Kairo's own processes may hand bytes over as a view.
   z
     .custom<ArrayBuffer | Uint8Array>(
       (value) => value instanceof ArrayBuffer || value instanceof Uint8Array,
@@ -326,7 +326,7 @@ export function pluginHostMethodsFor(surface: PluginSurface, allowProposed = fal
   })
 }
 
-/** A frame's methods: user-gesture methods only where Orca can verify the gesture (a guest). */
+/** A frame's methods: user-gesture methods only where Kairo can verify the gesture (a guest). */
 export function pluginFrameMethodsFor(
   surface: 'panel' | 'editor',
   isolatedGuest: boolean

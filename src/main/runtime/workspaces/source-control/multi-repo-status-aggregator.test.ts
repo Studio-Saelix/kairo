@@ -13,7 +13,7 @@ async function initGitRepo(dir: string, branch: string, file: string): Promise<v
   await fs.mkdir(dir, { recursive: true })
   await execFileAsync('git', ['init', '-b', branch], { cwd: dir })
   await execFileAsync('git', ['config', 'user.email', 'test@orca.local'], { cwd: dir })
-  await execFileAsync('git', ['config', 'user.name', 'Orca Test'], { cwd: dir })
+  await execFileAsync('git', ['config', 'user.name', 'Kairo Test'], { cwd: dir })
   await fs.writeFile(path.join(dir, file), 'initial\n', 'utf8')
   await execFileAsync('git', ['add', '.'], { cwd: dir })
   await execFileAsync('git', ['commit', '-m', 'init'], { cwd: dir })

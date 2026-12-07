@@ -18,7 +18,7 @@ it('lets a cleanup delete only chats with nothing left to copy in', () => {
     'INSERT INTO journal_chat_state(session_id,workspace_id,epoch) VALUES(?,?,?)'
   )
   state.run('copied', 'repo::/w/a', 'epoch-1')
-  // An older Orca's chat this store is still converting: deleting it now would skip its copy.
+  // An older Kairo's chat this store is still converting: deleting it now would skip its copy.
   state.run('converting', 'repo::/w/a', null)
   const copyState = (sessionId: string) => {
     const read = readJournalSqlDatabase(db, { kind: 'chat-copy-state', sessionId })

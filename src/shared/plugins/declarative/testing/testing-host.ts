@@ -18,10 +18,10 @@ import {
 
 export { hostError, type MockHostError } from './testing-host-error'
 export type MockHostCall = { method: string; params: unknown }
-/** A call Orca itself would refuse (not a failure the test configured), even if the code caught it. */
+/** A call Kairo itself would refuse (not a failure the test configured), even if the code caught it. */
 export type MockHostRefusal = { method: string; code: string; message: string }
 type Surface = 'panel' | 'worker'
-// The checks Orca makes before running a method; a configured `hostError` is not one of them.
+// The checks Kairo makes before running a method; a configured `hostError` is not one of them.
 class Refusal extends Error {
   constructor(
     readonly code: string,
@@ -53,7 +53,7 @@ export function acknowledgesByDefault(spec: {
   return spec.result.safeParse(OK).success
 }
 
-// What a desktop Orca answers when a test configures nothing for these.
+// What a desktop Kairo answers when a test configures nothing for these.
 const DEFAULT_RESULTS: Record<string, unknown> = {
   'workspace.readContext': null,
   'notifications.show': { delivered: true },
@@ -71,7 +71,7 @@ const DEFAULT_RESULTS: Record<string, unknown> = {
   'terminal.close': { closed: true },
   'automation.list': { automations: [], truncated: false },
   'agent.listSessions': { sessions: [], truncated: false },
-  // Orca's default size: the editor follows a 14 px terminal font, unzoomed (the family is platform-specific).
+  // Kairo's default size: the editor follows a 14 px terminal font, unzoomed (the family is platform-specific).
   'editor.readTypography': resolvePluginEditorTypography({ terminalFontSize: 14 }, 0)
 }
 
@@ -84,20 +84,20 @@ type MockHostSurface = {
 export type MockHost = {
   /** Every call that reached the host, in order, including refused ones. */
   readonly calls: readonly MockHostCall[]
-  /** Calls Orca would refuse: unknown method, wrong surface, missing capability, bad params, no press. */
+  /** Calls Kairo would refuse: unknown method, wrong surface, missing capability, bad params, no press. */
   readonly refusals: readonly MockHostRefusal[]
   /** Granted capability kinds. */
   readonly capabilities: readonly string[]
   /** Calls of one method, params only. */
   callsOf(method: string): unknown[]
   respond(method: string, result: unknown): void
-  /** Grants one user-gesture call, as a press on one of Orca's controls does. */
+  /** Grants one user-gesture call, as a press on one of Kairo's controls does. */
   grantGesture(): void
   /** Resolves when every call made so far has answered. */
   idle(): Promise<void>
   /** The plugin's storage, settings and secrets as they are now. */
   data(): MockPluginDataSnapshot
-  /** Hears each storage or settings write, as Orca tells the plugin's open panels. */
+  /** Hears each storage or settings write, as Kairo tells the plugin's open panels. */
   onDataChange(listener: (area: 'storage' | 'settings', key: string) => void): () => void
   /** A mounted worker answers the panel's `plugin.request` (what `requests` does not stub). */
   routeRequests(handler: (name: string, input: unknown) => Promise<unknown>): () => void
@@ -108,7 +108,7 @@ export type MockHost = {
 }
 
 /**
- * A stand-in for Orca's host: it refuses what Orca would (unknown method, wrong surface, missing
+ * A stand-in for Kairo's host: it refuses what Kairo would (unknown method, wrong surface, missing
  * capability, bad params, a user-gesture method without a press) with the same codes, checks
  * results against the host API, and records every call.
  */

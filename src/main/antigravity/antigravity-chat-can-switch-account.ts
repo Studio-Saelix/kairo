@@ -1,5 +1,5 @@
 // Whether picking another saved Antigravity account moves a host chat on: a pick swaps agy's one
-// Google login, so only chats running on that login follow it. Reads Orca's saved accounts only,
+// Google login, so only chats running on that login follow it. Reads Kairo's saved accounts only,
 // never agy's login, whose read may raise a keychain dialog.
 
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
@@ -13,9 +13,9 @@ export type AntigravitySavedAccounts = {
 }
 
 export type AntigravityChatSwitchSources = {
-  /** The host's saved chat sign-in method, which an Orca-home chat's next start uses. */
+  /** The host's saved chat sign-in method, which a Kairo-home chat's next start uses. */
   savedChatAuth: unknown
-  /** True while an in-app agy sign-in may hold a login Orca hasn't saved yet. */
+  /** True while an in-app agy sign-in may hold a login Kairo hasn't saved yet. */
   signInRunning: () => boolean
   savedAccounts: () => Promise<AntigravitySavedAccounts>
 }

@@ -71,7 +71,7 @@ function firstStartInAuto(
   )
 }
 
-/** Refused Auto that Orca chose for a first start becomes Ask, which the next attempt launches. */
+/** Refused Auto that Kairo chose for a first start becomes Ask, which the next attempt launches. */
 export async function fallBackFromRefusedAuto(
   context: Pick<StructuredAgentSessionAttachContext, 'deps' | 'now' | 'publishStatus' | 'sessions'>,
   sessionId: string,

@@ -65,7 +65,7 @@ function isOrcaOwnedCli(status: CliInstallStatus | null): status is CliInstallSt
   return status !== null && (status.state === 'installed' || status.state === 'stale')
 }
 
-/** Read-only: lists what Orca added outside its own folders. */
+/** Read-only: lists what Kairo added outside its own folders. */
 export async function buildOrcaUninstallPlan(host: OrcaUninstallHost): Promise<OrcaUninstallPlan> {
   const registryAgents: OrcaUninstallAgentEntry[] = (await getManagedAgentHookStatuses())
     .filter((status) => status.managedHooksPresent)

@@ -30,7 +30,7 @@ export function buildPluginDeclarativeHostBody(entry: string): string {
     '{ revision: 0, message: String((error && error.message) || error).slice(0, 4096) })\n' +
     'let runtime = null\n' +
     'try {\n' +
-    // Why the URL, not `orca`: the same module instance, and no bare specifier in main's bundle.
+    // Why the URL, not `kairo`: the same module instance, and no bare specifier in main's bundle.
     `  const orca = await import(${scriptJson(RUNTIME_PATH)})\n` +
     // Installed before the panel module loads, so state is fetched while it downloads.
     '  runtime = orca.installOrcaDeclarativeRuntime({ post, awaitHydration: true })\n' +

@@ -60,7 +60,7 @@ export function startWslHostServiceThenLaunchConnect(
   if (import.meta.env.MODE === 'e2e' && readFakeWslHostsConfig()) {
     return
   }
-  // A distro started from a Windows shell tells Orca nothing; returning to Orca re-reads it.
+  // A distro started from a Windows shell tells Kairo nothing; returning to Kairo re-reads it.
   app.on('browser-window-focus', () => void recheck(awaitsWslDistroStart()).catch(() => {}))
   void started
     .catch(() => {})

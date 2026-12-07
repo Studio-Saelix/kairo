@@ -4,11 +4,11 @@ import { readAgentStateJsonFileSync } from '../../codex/configuration/agent-stat
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
 
 /**
- * Ownership records for the workspace trust entries Orca's preflight created in
+ * Ownership records for the workspace trust entries Kairo's preflight created in
  * an agent's config, so a removed worktree's entry can be deleted without ever
- * touching one the user (or an older Orca build) had at that path. Each record
+ * touching one the user (or an older Kairo build) had at that path. Each record
  * carries exactly what the grant wrote, so an entry replaced afterwards is no
- * longer Orca's to delete.
+ * longer Kairo's to delete.
  */
 
 type CreatedTrustEntry = {
@@ -19,7 +19,7 @@ type CreatedTrustEntry = {
 
 type CreatedTrustLedger = {
   version: 1
-  /** Config file path → the entries Orca's grant created there. */
+  /** Config file path → the entries Kairo's grant created there. */
   created: Record<string, CreatedTrustEntry[]>
 }
 

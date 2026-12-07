@@ -131,7 +131,7 @@ async function createService(args: WslHostHandlerArgs): Promise<WslHostService |
       statuses: () => created.getStatuses(),
       records: async () => await readWslHostRecordsQuietly(args.getUserDataPath()),
       connector,
-      // A phone may wake a host Orca itself stopped idle, never one the user stopped.
+      // A phone may wake a host Kairo itself stopped idle, never one the user stopped.
       wakeIdleStopped: async (environmentId) => {
         if (!isWslHostIdleStopped(environmentId)) {
           return false
@@ -186,7 +186,7 @@ let gatedOffHoldersReleased = false
 
 /**
  * With the gate closed, a launch still releases orphans (no host record, or a pending Remove)
- * but keeps every host's holder: a tester reopening Orca without the gate must not end a live
+ * but keeps every host's holder: a tester reopening Kairo without the gate must not end a live
  * host's sessions. With no holder recorded it touches nothing beyond one folder check.
  */
 function releaseHoldersWhileGatedOff(userDataPath: string): void {
@@ -250,7 +250,7 @@ export async function registerWslHostHandlers(args: WslHostHandlerArgs): Promise
   handle('wslHosts:remove', async (_event, request: { environmentId: string }) => {
     if (args.store.getSettings().activeRuntimeEnvironmentId === request.environmentId) {
       throw new Error(
-        'This server is the default host for new projects. Make another host the default in Remote Orca servers settings before removing it.'
+        'This server is the default host for new projects. Make another host the default in Remote Kairo servers settings before removing it.'
       )
     }
     return wsl.remove(request.environmentId)

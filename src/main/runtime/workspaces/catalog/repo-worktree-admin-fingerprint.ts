@@ -201,7 +201,7 @@ async function readLinkedWorktreeStamp(
   const gitdirTarget = await readTrimmedFile(joinLeaf(entryDir, 'gitdir'))
   const head = await readHeadStamp(commonDir, entryDir)
   const locked = await readFileStamp(joinLeaf(entryDir, 'locked'))
-  // Deleting a worktree directory outside Orca flips its `prunable` row without touching the admin dir.
+  // Deleting a worktree directory outside Kairo flips its `prunable` row without touching the admin dir.
   const worktreeExists = gitdirTarget
     ? await readExistenceStamp(path.dirname(gitdirTarget))
     : MISSING

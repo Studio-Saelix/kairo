@@ -1,7 +1,7 @@
 // Grok's, Cursor's and Droid's terminal CLIs read MCP servers only from their own file, so once the
-// user allows it per agent, Orca keeps one `kairo mcp connect` entry per server there (on for that
+// user allows it per agent, Kairo keeps one `kairo mcp connect` entry per server there (on for that
 // agent), and takes them back out when the server goes, is turned off for the agent, or the consent
-// is withdrawn. Entries another Orca or the user owns are never touched.
+// is withdrawn. Entries another Kairo or the user owns are never touched.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -105,7 +105,7 @@ async function syncAgentFile(
     format: location.format,
     markers: mcpAgentFileMarkers(deps.userDataPath)
   }
-  // A file Orca wrote where GROK_HOME (or the others) used to point loses its entries too.
+  // A file Kairo wrote where GROK_HOME (or the others) used to point loses its entries too.
   const retired = Object.entries((await deps.ledger.read()).files)
     .filter(([path, record]) => record.agent === agent && path !== location.path)
     .map(([path]) => path)
@@ -129,7 +129,7 @@ async function syncFile(
   deps.log(`[mcp-servers] ${path} kept changing; it syncs again on the next change`)
 }
 
-/** Unrecorded files already proven to have no orphaned entries for this Orca this run. */
+/** Unrecorded files already proven to have no orphaned entries for this Kairo this run. */
 const checkedUnrecordedClean = new Set<string>()
 const MAX_CHECKED_CLEAN = 64
 
@@ -149,7 +149,7 @@ function editBase(
   if (current === null || !isBlankFileContent(current)) {
     return current
   }
-  // A crash can leave a file holding only NULs (#18766): Orca's last write keeps the user's text
+  // A crash can leave a file holding only NULs (#18766): Kairo's last write keeps the user's text
   // in its `before`; without one it is as if there were no file (empty text for TOML).
   if (current.includes('\0')) {
     return lastWritten ?? (edit.format === 'toml' ? '' : null)
@@ -207,8 +207,8 @@ async function syncFileOnce(
   const recognized = new Map(
     [...wanted].map(([name, entry]) => [name, mcpAgentFileValue(edit.agent, entry)] as const)
   )
-  // Untouched since Orca's last write, the file goes back to exactly what it was; edited since,
-  // only Orca's own entries come out and the user's edits stay.
+  // Untouched since Kairo's last write, the file goes back to exactly what it was; edited since,
+  // only Kairo's own entries come out and the user's edits stay.
   const before =
     record && base === record.written
       ? record.before
@@ -224,9 +224,9 @@ async function syncFileOnce(
           )
   const created = base === null || (record?.created ?? false)
   const taken = before === null ? new Set<string>() : mcpAgentFileServerNames(edit, before)
-  // A name the user (or another Orca) already uses stays theirs, and so does a server name the user
-  // keeps in the agent itself: that server runs from there, not twice. Another Orca's bridge entry
-  // under the bare name (an older build) doesn't count as the user's; a copy of this Orca's own entry
+  // A name the user (or another Kairo) already uses stays theirs, and so does a server name the user
+  // keeps in the agent itself: that server runs from there, not twice. Another Kairo's bridge entry
+  // under the bare name (an older build) doesn't count as the user's; a copy of this Kairo's own entry
   // the user renamed does.
   const orcaNames =
     before === null ? new Set<string>() : otherOrcasServerNames(edit, before, deps.userDataPath)
@@ -245,7 +245,7 @@ async function syncFileOnce(
     deps.log(`[mcp-servers] ${path} has no object to hold Kairo's entries, so it's left as it is`)
     return true
   }
-  // A file Orca made goes once nothing of the user's is in it.
+  // A file Kairo made goes once nothing of the user's is in it.
   const next =
     added !== null && adding.size === 0 && created && isEmptyMcpAgentFile(edit, added)
       ? null
@@ -305,7 +305,7 @@ async function publish(
 export function startMcpAgentFileSync(): () => void {
   const folder = mcpHostListFolder()
   const userDataPath = getAppEnvironment().getPath('userData')
-  // Once: this run of Orca's launcher doesn't move.
+  // Once: this run of Kairo's launcher doesn't move.
   const launcher = thisAppOrcaCliLauncher(userDataPath)
   const deps = (): McpAgentFileSyncDeps => ({
     folder,

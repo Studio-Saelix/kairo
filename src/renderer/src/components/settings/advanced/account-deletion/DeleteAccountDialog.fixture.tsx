@@ -69,7 +69,7 @@ const UNINSTALL_PREVIEW_MODEL: OrcaUninstallModel = {
       detail: null
     },
     otherOrcaBuildName: null,
-    appPath: '/Applications/Orca.app',
+    appPath: '/Applications/Kairo.app',
     removeAppCommand: null
   },
   loadFailed: false,

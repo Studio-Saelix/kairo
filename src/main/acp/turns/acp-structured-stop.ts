@@ -130,7 +130,7 @@ export async function settleAcpPermissionTransition(
       return true
     }
     if (hasDeferredAcpPermissionMode(session, input.mode)) {
-      // Cancel an Orca-owned turn and retry once; an external gateway turn cannot be fixed by a restart.
+      // Cancel a Kairo-owned turn and retry once; an external gateway turn cannot be fixed by a restart.
       if (!acpTurnInFlight(session)) {
         return false
       }

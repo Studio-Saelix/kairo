@@ -28,7 +28,7 @@ export type PluginChromeShotResult = {
 const CHROME_TIMEOUT_MS = 10_000
 const MAX_ERRORS = 20
 
-/** `shot --status-bar` / `--window`: captures Orca's own chrome, hidden window included, where
+/** `shot --status-bar` / `--window`: captures Kairo's own chrome, hidden window included, where
  *  plugins draw outside their panels (status bar items, for one). */
 export async function shootPluginChrome(
   deps: PluginViewDesktopDeps,

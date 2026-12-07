@@ -39,7 +39,7 @@ export type DeviceEntry = {
   hasRegisteredOwnPush?: true
   // Relayed phones lose access with their parent desktop grant.
   parentDeviceId?: string
-  // The Orca account a paired desktop says it is signed in to (a plain claim, set on each connect);
+  // The Kairo account a paired desktop says it is signed in to (a plain claim, set on each connect);
   // names who typed its messages in a bot's Slack thread. A relayed phone reads its parent's.
   orcaAccount?: DeviceOrcaAccount
   phoneKey?: string
@@ -73,7 +73,7 @@ export type DeviceEntry = {
   ticketFirstSeenAt?: number
   // A plain-http browser re-registers a session-only key from this link on each page load.
   servesSessionBrowsers?: true
-  // Minted by `orca pair` in a terminal this paired client opened; revoking that client revokes this.
+  // Minted by `kairo pair` in a terminal this paired client opened; revoking that client revokes this.
   createdByDeviceId?: string
   // A phone's desktop installation (the one relaying it, or whose terminal minted its offer), whose
   // current account claim names its messages; a shared parent row's last claim may be another's.

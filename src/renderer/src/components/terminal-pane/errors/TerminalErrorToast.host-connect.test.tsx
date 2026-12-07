@@ -8,7 +8,7 @@ import { TerminalErrorToast } from './TerminalErrorToast'
 afterEach(cleanup)
 
 const REFUSAL =
-  'The WSL host orca-qa-p2 isn’t connected. Connect it in Settings → Remote Orca Servers.'
+  'The WSL host orca-qa-p2 isn’t connected. Connect it in Settings → Remote Kairo Servers.'
 
 it('offers Connect and no issue link while the host waits on the user', async () => {
   const onConnectHost = vi.fn(async () => true)

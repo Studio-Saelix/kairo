@@ -90,7 +90,7 @@ export async function installCodexHooksRemote(
         command,
         timeoutSec: hook.timeout,
         statusMessage: hook.statusMessage,
-        // Orca's setting overrides Codex's /hooks off switch for this hook, as local installs do.
+        // Kairo's setting overrides Codex's /hooks off switch for this hook, as local installs do.
         enabled: true
       })
     }

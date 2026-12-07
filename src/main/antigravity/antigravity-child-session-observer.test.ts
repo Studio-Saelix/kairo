@@ -30,7 +30,7 @@ afterEach(() => {
 })
 
 describe('resolveAntigravityBrainDir', () => {
-  it('prefers --gemini-dir and --app-data-dir flags for Orca-owned homes', () => {
+  it('prefers --gemini-dir and --app-data-dir flags for Kairo-owned homes', () => {
     const dir = resolveAntigravityBrainDir(
       {
         args: [

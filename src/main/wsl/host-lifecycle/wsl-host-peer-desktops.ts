@@ -19,7 +19,7 @@ const StatusCapabilitiesSchema = lazyZodSchema(() =>
 )
 
 /**
- * Another Orca counts only while its control socket is open on the server right now; a closed one
+ * Another Kairo counts only while its control socket is open on the server right now; a closed one
  * isn't protected. Throws when the server can't answer, so the caller refuses the teardown.
  */
 export async function readWslHostPeerDesktops(

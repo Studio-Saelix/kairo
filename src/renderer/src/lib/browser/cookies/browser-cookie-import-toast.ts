@@ -158,7 +158,7 @@ function emitGoogleCookieImportWarning(
   toast.warning(googleCookiesSkippedMessage(execution), { duration: 12000 })
 }
 
-// Sign-in must use the populated jar: the named workspace remotely, any Orca browser locally; client-hosted pages stay on this desktop.
+// Sign-in must use the populated jar: the named workspace remotely, any Kairo browser locally; client-hosted pages stay on this desktop.
 function googleCookiesSkippedMessage(execution: BrowserCookieImportExecution): string {
   if (isSshPageImport(execution)) {
     return translate(

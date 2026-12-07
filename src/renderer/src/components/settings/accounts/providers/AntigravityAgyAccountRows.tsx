@@ -21,7 +21,7 @@ export type AntigravityAccountAction = 'List' | 'ReadCurrent' | 'AddCurrent' | '
 export type AntigravityAccountError = { message: string; accountId: string | null }
 
 /** agy's Google logins, which agy in the terminal and Google-account chats share: the current
- *  login, then saved accounts. With `signIn`, signing in and adding an account run in Orca. */
+ *  login, then saved accounts. With `signIn`, signing in and adding an account run in Kairo. */
 export function AntigravityAgyAccountRows({
   state,
   error,
@@ -43,14 +43,14 @@ export function AntigravityAgyAccountRows({
   renamingAccountIds?: ReadonlySet<string>
   onRename?: (account: AntigravityAccountSummary) => void
   pause?: AccountsPanePaused
-  /** This host's in-app agy sign-in; absent where Orca can't run it (a WSL distro). */
+  /** This host's in-app agy sign-in; absent where Kairo can't run it (a WSL distro). */
   signIn?: AntigravityChatSignInControls
 }): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
   const signingIn = signIn?.ownFlow === true
   const signInAlert = signIn?.alert ? <ActionError message={signIn.alert} /> : null
-  // Until Orca reads agy's login it can't tell which account holds it, so nothing changed yet.
+  // Until Kairo reads agy's login it can't tell which account holds it, so nothing changed yet.
   const unread = state?.currentAccount?.unread === true
   // agy's login, saved or not, that is expired for good: agy renews an expired access token on its
   // next run, unless it signs in with gcloud, has no refresh token, or says it's signed out.
@@ -135,7 +135,7 @@ export function AntigravityAgyAccountRows({
         }
         detail={
           <span className="min-w-0">
-            {/* Chats in Orca's own agy home (Gemini API key, Enterprise) launch without it. */}
+            {/* Chats in Kairo's own agy home (Gemini API key, Enterprise) launch without it. */}
             {state?.chatUsesAgy || state?.chatAgySignedOut
               ? t(
                   'accounts.antigravity.adcAuth',

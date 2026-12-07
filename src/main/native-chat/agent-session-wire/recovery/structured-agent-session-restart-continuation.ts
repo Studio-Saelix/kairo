@@ -1,4 +1,4 @@
-// Continue interrupted work only after opt-in; verify prior actions and attribute the instruction to Orca.
+// Continue interrupted work only after opt-in; verify prior actions and attribute the instruction to Kairo.
 
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import {

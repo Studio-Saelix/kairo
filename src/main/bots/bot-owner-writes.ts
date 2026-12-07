@@ -1,5 +1,5 @@
-// What Orca adds to a write a bot makes as its owner (kairo linear): the redirect away from the place that
-// woke the run, and who asked when that wasn't the owner. Read from Orca's own record of the turn.
+// What Kairo adds to a write a bot makes as its owner (kairo linear): the redirect away from the place that
+// woke the run, and who asked when that wasn't the owner. Read from Kairo's own record of the turn.
 import type { Bot } from '../../shared/bot-types'
 import { CLI_COMMAND_NAME } from '../../shared/app-lifecycle/identity/product-identity'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'

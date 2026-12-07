@@ -29,7 +29,7 @@ export function describeStopSubject(stop: WorkerTurnStop): string {
       : stop.requestError?.kind === 'usageLimitReached'
         ? 'Worker hit its usage limit'
         : stop.requestError?.autoContinued
-          ? 'Worker hit an error and Orca continued it once'
+          ? 'Worker hit an error and Kairo continued it once'
           : stop.startEvidence?.mailNotice
             ? "Worker's mailbox notice may not have been submitted"
             : stop.startEvidence?.continuePrompt
@@ -38,9 +38,9 @@ export function describeStopSubject(stop: WorkerTurnStop): string {
 }
 
 const AUTO_CONTINUED_NOTE =
-  'Orca continued this worker once automatically. Wait for it to report; if it stops again, Orca will escalate it.'
+  'Kairo continued this worker once automatically. Wait for it to report; if it stops again, Kairo will escalate it.'
 const AUTO_CONTINUE_EXHAUSTED_NOTE =
-  'Orca already continued this worker once automatically on this dispatch and will not continue it again.'
+  'Kairo already continued this worker once automatically on this dispatch and will not continue it again.'
 const GONE_REASONS = new Set(['exited', 'lost', 'never-ready', 'start-failed'])
 
 /** The worker went away, or its start ended without it: never deliberate. */
@@ -240,7 +240,7 @@ function describeNextStep(
     ]
   }
   if (stop.settled === 'failed') {
-    // A Task Orca put back to ready starts afresh; --retry-of also takes a local attempt's, keeping its retry chain.
+    // A Task Kairo put back to ready starts afresh; --retry-of also takes a local attempt's, keeping its retry chain.
     const start = `orchestration worker-start --task ${taskId}${taskReady ? '' : ` --retry-of ${dispatchId}`}`
     if (stop.reason === 'never-ready') {
       return [

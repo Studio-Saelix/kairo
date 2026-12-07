@@ -36,8 +36,8 @@ const isLocal = (executionHostId: string | null | undefined): boolean =>
 
 /**
  * Which agents' new sessions on this host get its list: Grok, Cursor and Droid once the user let
- * Orca into their own file, the others when their terminal takes the servers and no launch learned
- * otherwise. Orca launches no other agent (Gemini CLI) with the list.
+ * Kairo into their own file, the others when their terminal takes the servers and no launch learned
+ * otherwise. Kairo launches no other agent (Gemini CLI) with the list.
  */
 async function hostListReaches(agents: readonly string[]): Promise<AgentMcpReach> {
   // The consent is read only when a file-based agent is asked about.
@@ -113,8 +113,8 @@ export async function importAgentMcpServer(
     { workspaces, agentsOff },
     keepsCopies
   ) => {
-    // Already Orca's (a copy an agent Orca's list doesn't reach kept after a Move): nothing is added
-    // twice. A Move that takes copies out adds its own, scoped like them: Orca's may reach less.
+    // Already Kairo's (a copy an agent Kairo's list doesn't reach kept after a Move): nothing is added
+    // twice. A Move that takes copies out adds its own, scoped like them: Kairo's may reach less.
     const definition = agentMcpServerMergeKey('', server)
     const existing = keepsCopies
       ? await findOwnMcpServer((own) => agentMcpServerMergeKey('', own) === definition)
@@ -141,7 +141,7 @@ export async function importAgentMcpServer(
     if (!added) {
       throw error
     }
-    // It's in Orca's list now even though an agent file kept its copy: every client re-reads.
+    // It's in Kairo's list now even though an agent file kept its copy: every client re-reads.
     context.runtime.notifyMcpServersChanged()
     throw error instanceof AgentMcpConfigEditError ? new Error(editFailure(error)) : error
   }

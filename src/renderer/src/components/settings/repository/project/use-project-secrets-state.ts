@@ -132,11 +132,13 @@ export function useProjectSecretsState(project: Project | null, yamlHooks: OrcaH
 
   // Clear cached readiness badges whenever secret connector enablement/config changes.
   const connectorsKey = JSON.stringify(project?.config?.secretConnectors ?? null)
+  // oxlint-disable react-doctor/no-adjust-state-on-prop-change -- Clearing cached badges on a saved connector change is the intended reset.
   useEffect(() => {
     readinessSeqRef.current += 1
     setReadinessByName({})
     setCheckingReadiness(false)
   }, [connectorsKey])
+  // oxlint-enable react-doctor/no-adjust-state-on-prop-change
 
   const switchHost = (nextId: string): void => {
     const matched = bindingTargets.find((entry) => entry.id === nextId)

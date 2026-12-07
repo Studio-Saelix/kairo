@@ -114,7 +114,7 @@ export function antigravityTakesSystemPrompt(initialized: InitializeResponse): b
 export const deliverAntigravityInstructions: AcpInstructionsDelivery = {
   ...keptWithSession(async ({ text, cwd }) => {
     // agy also reads the folder's GEMINI.md, where a bot that ran on Gemini CLI before moving to
-    // Antigravity left Orca's copy of these instructions.
+    // Antigravity left Kairo's copy of these instructions.
     await removeFolderContextFile(cwd, 'GEMINI.md', 'Gemini').catch(() => undefined)
     return {
       sessionMeta: { antigravity: { systemPrompt: { append: text } } },

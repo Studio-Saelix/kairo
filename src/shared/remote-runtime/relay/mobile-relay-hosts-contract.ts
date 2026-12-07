@@ -28,7 +28,7 @@ export type MobileRelayHost = {
   /** This desktop's own WSL host, by its distro: the only kind a paired desktop/web client reaches. */
   wsl?: {
     distro: string
-    /** Its Orca predates relayed desktop/web clients: they can't open it until it updates. */
+    /** Its Kairo predates relayed desktop/web clients: they can't open it until it updates. */
     clientsNeedUpdate?: true
   }
 }

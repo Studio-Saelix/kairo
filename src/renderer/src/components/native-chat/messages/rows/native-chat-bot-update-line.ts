@@ -16,7 +16,7 @@ export type NativeChatBotUpdateLine = {
   /** Who it is from: an agent's name or an automation's; null when nothing names one. */
   sender: string | null
   line: string
-  /** What draws its mark: the sending agent's avatar, or an automation's or Orca's own. */
+  /** What draws its mark: the sending agent's avatar, or an automation's or Kairo's own. */
   mark: 'agent' | 'automation' | 'orca'
 }
 

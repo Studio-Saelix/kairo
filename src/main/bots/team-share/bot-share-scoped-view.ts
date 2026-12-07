@@ -44,7 +44,7 @@ export type BotShareScopedView = EveryScopedMethod<{
   'bots.agentChoices': (choices: HostBotAgentChoices) => Pick<HostBotAgentChoices, 'newChatAgents'>
   /** By session id: any chat of the shared agent. */
   'agentSession.subscribeStatus': (sessionId: string) => boolean
-  /** The protocol and capabilities a teammate's Orca checks; nothing of the owner's computer. */
+  /** The protocol and capabilities a teammate's Kairo checks; nothing of the owner's computer. */
   'status.get': (status: RuntimeStatus) => RuntimeStatus
   /** The host account's Linear and GitHub links, without install links or other agents' ids. */
   'bots.linear.state': (state: ConnectorLinearState) => ConnectorLinearState
@@ -64,7 +64,7 @@ export type BotShareScopedView = EveryScopedMethod<{
   'bots.composio.connections': (connections: ComposioConnections) => ComposioConnections
 }>
 
-/** The owner as this host's Orca sign-in names them to a teammate: display name, else email;
+/** The owner as this host's Kairo sign-in names them to a teammate: display name, else email;
  *  null when signed out or neither is set. */
 export function hostOwnerName(): string | null {
   const account = getOrcaServerSignIn()?.status()

@@ -1,4 +1,4 @@
-/** The `orca` object a worker's `activate(orca)` receives; shared so orca/testing hands tests the same one. */
+/** The `kairo` object a worker's `activate(orca)` receives; shared so orca/testing hands tests the same one. */
 import type { PluginEventName } from '../manifest/plugin-manifest'
 import { PLUGIN_V1_EVENT_ALIASES } from '../contributions/plugin-event-contribution'
 import { isPluginHookName, type PluginHookName } from '../contributions/plugin-hook-contribution'

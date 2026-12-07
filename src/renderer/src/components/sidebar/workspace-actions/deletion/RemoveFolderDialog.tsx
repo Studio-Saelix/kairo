@@ -82,7 +82,7 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
     [detectedWorktreesByRepo, hostId, repoId, worktreesByRepo]
   )
 
-  // The main checkout is the project itself; every other row on this host leaves Orca with it (#17645).
+  // The main checkout is the project itself; every other row on this host leaves Kairo with it (#17645).
   const linkedWorkspaceCount = useMemo(
     () =>
       hostId

@@ -85,7 +85,7 @@ export function registerMainProcessIpcHandlers(): void {
   )
   ipcMain.handle('ui:consumePendingSkillShare', () => state.deepLinks.consumeSkillShare())
   ipcMain.handle('ui:consumePendingBotLink', async () => {
-    // Bots off: the link only brings Orca forward.
+    // Bots off: the link only brings Kairo forward.
     if (!areHostBotsEnabled(state.store?.getSettings())) {
       state.deepLinks.discardConnectorLinks()
       state.deepLinks.consumeBotLink()

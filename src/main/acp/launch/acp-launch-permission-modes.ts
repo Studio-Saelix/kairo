@@ -29,7 +29,7 @@ export function assertAutoPermissionOffered(
   }
 }
 
-/** The session modes a launch reports as Orca's: a full-access launch holds only that mode. */
+/** The session modes a launch reports as Kairo's: a full-access launch holds only that mode. */
 function acpLaunchPermissionModes(
   spec: Pick<AcpLaunchSpec, 'permissionModeConfig'>,
   fullAccess: boolean
@@ -48,7 +48,7 @@ export function acpLaunchGrantArgs(spec: Pick<AcpLaunchSpec, 'args'>): string[] 
   return spec.args({ fullAccess: true, pluginDirs: [] }).filter((arg) => !plain.has(arg))
 }
 
-/** The session modes a live pick reads on a shared server that strips every launch grant: there Orca
+/** The session modes a live pick reads on a shared server that strips every launch grant: there Kairo
  *  holds full access per chat, so a Full-access launch moves live to any mode. A launch short of Full
  *  access, whose picks could only loosen it, or a chat off such a server reads its own modes. */
 export function acpSharedLivePermissionModes(
@@ -76,7 +76,7 @@ export function acpSharedLivePermissionModes(
   return acpLaunchPermissionModes(spec, mode === 'full-access')
 }
 
-/** A launch's permission facts: Orca's session modes, the starting choice, and whether the agent's
+/** A launch's permission facts: Kairo's session modes, the starting choice, and whether the agent's
  *  own arguments hold full access, which only a restart can take away. */
 export function acpLaunchPermission(
   spec: Pick<AcpLaunchSpec, 'permissionModeConfig' | 'args'>,
@@ -200,7 +200,7 @@ export function reconcileAcpHandshakePermissionChild(input: {
   }
 }
 
-/** Whether Orca answers the agent's permission requests itself under full access. */
+/** Whether Kairo answers the agent's permission requests itself under full access. */
 export function acpAnswersRequests(spec: Pick<AcpLaunchSpec, 'permissionModeConfig'>) {
   return !spec.permissionModeConfig || spec.permissionModeConfig.fullAccessAnswersRequests === true
 }

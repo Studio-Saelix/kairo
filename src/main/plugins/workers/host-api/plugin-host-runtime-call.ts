@@ -5,7 +5,7 @@ import { PluginHostCallError, PluginRuntimeCallError } from './plugin-host-call-
 import type { PluginHostRendererActions } from '../../view/plugin-host-renderer-actions'
 import type { RpcContext } from '../../../runtime/rpc/core'
 
-/** The runtime RPC the `orca` CLI calls, run in process; rejects with the runtime's error.
+/** The runtime RPC the `kairo` CLI calls, run in process; rejects with the runtime's error.
  *  `beforeEffect` runs right before the runtime acts, after its own waits; a throw refuses it.
  *  `plugin` names who the call acts for, which the runtime records where it keeps provenance. */
 export type PluginRuntimeRpc = (
@@ -22,7 +22,7 @@ type Failure = [PluginErrorCode, string]
 const NO_LIVE_TERMINAL: Failure = ['action_failed', 'no live terminal has this id']
 const NO_WINDOW: Failure = ['unavailable', "Kairo's window is not available"]
 
-// Runtime refusals whose wording names Orca internals; a plugin gets a fixed message instead.
+// Runtime refusals whose wording names Kairo internals; a plugin gets a fixed message instead.
 const RUNTIME_FAILURES: ReadonlyMap<string, Failure> = new Map([
   ['selector_not_found', ['action_failed', 'no workspace has this id']],
   [

@@ -59,7 +59,7 @@ it('answers a teammate’s first list read with their Home', async () => {
 
 it('answers a teammate’s first census read with their Home', async () => {
   const r = await rig({ firstOpen: true })
-  // A windowless host (orca serve) answers the all-workspace census from main's own graph.
+  // A windowless host (kairo serve) answers the all-workspace census from main's own graph.
   r.runtime['restoreHeadlessGraphAuthority']()
   const census = All.parse(await r.call('mate-desk', 'session.tabs.listAll', null))
   expectHomeSelected(
@@ -70,7 +70,7 @@ it('answers a teammate’s first census read with their Home', async () => {
 
 it('streams a teammate’s first census frame with their Home', async () => {
   const r = await rig({ firstOpen: true })
-  // A windowless host (orca serve) answers the all-workspace census from main's own graph.
+  // A windowless host (kairo serve) answers the all-workspace census from main's own graph.
   r.runtime['restoreHeadlessGraphAuthority']()
   const frames = await r.subscribe('mate-desk', true)
   expectHomeSelected(

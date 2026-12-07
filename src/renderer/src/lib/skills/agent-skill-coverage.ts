@@ -33,7 +33,7 @@ export function agentReadsSkill(
   )
 }
 
-/** The provider whose folders an install for `agent` targets; undefined when Orca installs none for it. */
+/** The provider whose folders an install for `agent` targets; undefined when Kairo installs none for it. */
 export function skillInstallProviderForAgent(agent: TuiAgent): SkillInstallProviderId | undefined {
   const owner = skillOwnerAgent(agent)
   return isSkillInstallProviderId(owner) ? owner : undefined

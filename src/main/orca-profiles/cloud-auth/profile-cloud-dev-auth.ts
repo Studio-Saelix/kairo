@@ -71,7 +71,7 @@ export function createDevOrcaCloudSession(
       ),
       displayName: cleanEnvString(
         devIdentityEnv('KAIRO_CLOUD_DEV_DISPLAY_NAME', 'ORCA_CLOUD_DEV_DISPLAY_NAME'),
-        'Orca Dev'
+        'Kairo Dev'
       ),
       activeOrgId: selectedOrg?.orgId,
       activeOrgName: selectedOrg?.name,

@@ -1,4 +1,4 @@
-// A new bot its owner made for workspaces they already have: which ones, and Orca's first turn to it.
+// A new bot its owner made for workspaces they already have: which ones, and Kairo's first turn to it.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_CREATED_KICKOFF } from '../bot-created-kickoff'
@@ -16,7 +16,7 @@ export type HandedWorkspace = z.infer<typeof HandedWorkspaceSchema>
 /** The most workspaces one new bot is made for. */
 export const HANDED_WORKSPACES_MAX = 20
 
-/** Orca's first turn: the greeting as usual; once the owner answers, it offers to take the workspaces over. */
+/** Kairo's first turn: the greeting as usual; once the owner answers, it offers to take the workspaces over. */
 export function botMadeForWorkspacesKickoff(workspaces: readonly HandedWorkspace[]): string {
   const list = workspaces.map((entry) => `${entry.name} (id:${entry.id})`).join(', ')
   return [

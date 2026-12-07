@@ -16,7 +16,7 @@ vi.mock('./deleted-workspace-folders', async (importOriginal) => {
   return { ...real, listedCatalogFingerprint: vi.fn(real.listedCatalogFingerprint) }
 })
 
-// The one repo whose Orca workspace folder holds the gone worktree.
+// The one repo whose Kairo workspace folder holds the gone worktree.
 let repoPath = ''
 vi.mock('../workspace-cleanup-run-evidence', () => ({
   listWorkspaceCleanupOwnedRepos: () => new Map([['repo', { id: 'repo', path: repoPath }]])

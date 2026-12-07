@@ -261,7 +261,7 @@ export function AntigravityAccountsSection({
       {title}
     </span>
   )
-  // A pick moves new chats between agy's own home and Orca's, which the description follows.
+  // A pick moves new chats between agy's own home and Kairo's, which the description follows.
   const reread = () => void run('List', undefined, true)
   // Every sign-in that ends changes what the rows show: agy's new login, or, when cancelled or
   // failed, its current one saved before the sign-in began. 'idle' once the status is read is a

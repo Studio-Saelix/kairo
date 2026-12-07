@@ -32,7 +32,7 @@ describe('assertCloudTakesTriggers: github.ci_finished', () => {
     subject
   }
 
-  it('takes a new rule only from an Orca Cloud that sends it, and keeps one already saved', () => {
+  it('takes a new rule only from a Kairo Cloud that sends it, and keeps one already saved', () => {
     expect(() => assertCloudTakesTriggers(ALL, [ciFinished])).not.toThrow()
     expect(() => assertCloudTakesTriggers({ ...ALL, ciFinished: false }, [ciFinished])).toThrow(
       CI_FINISHED_TRIGGERS_UNSUPPORTED
@@ -55,7 +55,7 @@ describe('except=', () => {
     exceptFrom: ['@ci']
   }
 
-  it('is refused by an Orca Cloud without triggers.except, which would start on those people', () => {
+  it('is refused by a Kairo Cloud without triggers.except, which would start on those people', () => {
     expect(() => assertCloudTakesTriggers({ ...ALL, except: false }, [moved])).toThrow(
       EXCEPT_TRIGGERS_UNSUPPORTED
     )
@@ -118,7 +118,7 @@ describe('project=', () => {
     project: ['linear:org-1:project:p-web']
   }
 
-  it('is refused by an Orca Cloud without triggers.project, which would start on every project', () => {
+  it('is refused by a Kairo Cloud without triggers.project, which would start on every project', () => {
     expect(() => assertCloudTakesTriggers({ ...ALL, project: false }, [inWeb])).toThrow(
       PROJECT_TRIGGERS_UNSUPPORTED
     )

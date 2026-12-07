@@ -134,7 +134,7 @@ it('puts a teammate’s tab in a worker workspace in the one shared list the own
 
 it('lists a teammate’s Home in listAll and subscribeAll with no host tab there (#50219 round 1, 1)', async () => {
   const r = await rig()
-  // A windowless host (orca serve) answers the all-workspace census from main's own graph.
+  // A windowless host (kairo serve) answers the all-workspace census from main's own graph.
   r.runtime['restoreHeadlessGraphAuthority']()
   await r.reveal('mate-desk', C)
 
@@ -459,7 +459,7 @@ describe('a teammate’s devices, once their reads come from their own workspace
 
   it('lists a teammate’s Home in listAll and subscribeAll with no host tab there (#50219 round 1, 1)', async () => {
     const r = await rig()
-    // A windowless host (orca serve) answers the all-workspace census from main's own graph.
+    // A windowless host (kairo serve) answers the all-workspace census from main's own graph.
     r.runtime['restoreHeadlessGraphAuthority']()
     await r.reveal('mate-desk', C)
 

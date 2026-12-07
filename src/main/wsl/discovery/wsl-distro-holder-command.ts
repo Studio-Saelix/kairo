@@ -117,9 +117,9 @@ export function isWslDistroHolderForUser(commandLine: string, user: string | und
 
 /** Spawns a holder for `distro`; the production `spawnHolder`. */
 export function spawnDetachedHolder(distro: string): WslDistroHolderChild {
-  // Detached and broken away from Orca's jobs where they allow it, so a holder outlives a crash of
-  // Orca even inside a kill-on-close job (an OpenSSH session's); taskkill /T still reaches it.
-  // Inheriting none of Orca's handles keeps a launcher's pipe or a DevTools socket from outliving Orca.
+  // Detached and broken away from Kairo's jobs where they allow it, so a holder outlives a crash of
+  // Kairo even inside a kill-on-close job (an OpenSSH session's); taskkill /T still reaches it.
+  // Inheriting none of Kairo's handles keeps a launcher's pipe or a DevTools socket from outliving Kairo.
   return spawnDetachedWithoutInheritance({
     program: resolveWslExecutablePath(),
     // As the host's pinned account: it watches that account's release file and processes.

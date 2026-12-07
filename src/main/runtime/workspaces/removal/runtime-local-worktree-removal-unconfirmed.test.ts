@@ -149,7 +149,7 @@ it('keeps records unconfirmed when Git cannot be read after a runtime orphan cle
   await initRepo(repoPath)
   await git(['worktree', 'add', '-q', worktreePath, '-b', 'feature'], repoPath)
   const savedGitFile = await readFile(join(worktreePath, '.git'), 'utf8')
-  // Git no longer lists the checkout, but its folder and marker remain, so Orca trashes it as an orphan.
+  // Git no longer lists the checkout, but its folder and marker remain, so Kairo trashes it as an orphan.
   await git(['worktree', 'remove', '--force', worktreePath], repoPath)
   await mkdir(worktreePath, { recursive: true })
   await writeFile(join(worktreePath, '.git'), savedGitFile)

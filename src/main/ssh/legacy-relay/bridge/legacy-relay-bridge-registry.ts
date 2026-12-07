@@ -54,7 +54,7 @@ export type LegacyRelayBridgeHost = {
   onReplay: (ptyId: string, replay: string) => void
   onExit: (ptyId: string, code: number) => void
   report: (targetId: string, phase: ReportPhase, terminals: number) => void
-  /** Absent: relay-era `orca` commands are refused, as before this host served them. */
+  /** Absent: relay-era `kairo` commands are refused, as before this host served them. */
   remoteCli?: {
     runtime: () => OrcaRuntimeService | null
     /** The per-host browser-control switch (DESKTOP_BROWSER_BRIDGE_SETTING_LABEL). */

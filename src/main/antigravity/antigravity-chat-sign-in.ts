@@ -1,4 +1,4 @@
-// Signs agy itself in from Orca: `agy acp --login` on this host prints Google's link, which only the
+// Signs agy itself in from Kairo: `agy acp --login` on this host prints Google's link, which only the
 // starting client sees, and reads back the code that client pastes. One flow per host. Its login is
 // agy's own, the one terminal agy and every Antigravity chat use.
 
@@ -51,7 +51,7 @@ export function reserveAntigravityAutomaticLoginWrite(): (() => void) | undefine
   }
 }
 
-/** While a sign-in runs, agy's slot may hold a login Orca hasn't saved yet. */
+/** While a sign-in runs, agy's slot may hold a login Kairo hasn't saved yet. */
 export function antigravitySignInHoldsNativeLogin(): boolean {
   return active !== null
 }

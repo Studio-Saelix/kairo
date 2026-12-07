@@ -9,7 +9,7 @@ export type ChatPreference = 'requested' | 'default' | 'lineage'
 export const LINEAGE_CHATS =
   "Workers started from a persistent agent's home, and their workers, run as structured chat sessions"
 
-/** Agents whose chats can't run Orca commands as themselves, so a chat worker could never report. */
+/** Agents whose chats can't run Kairo commands as themselves, so a chat worker could never report. */
 export const CHATS_WITHOUT_ORCA_IDENTITY: readonly string[] = ['hermes']
 
 export function chatPreferenceOf(receipt: AgentLaunchModeReceipt): ChatPreference {

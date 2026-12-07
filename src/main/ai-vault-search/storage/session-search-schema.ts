@@ -121,13 +121,13 @@ const FILES_REPAIR_SQL =
     'cursor_metadata_title_files_version',
     `sessions.agent = 'cursor' AND sessions.title LIKE '<%'`
   ) +
-  // Orca journal FTS captures before the messageCount fix saved message_count = 0.
+  // Kairo journal FTS captures before the messageCount fix saved message_count = 0.
   sessionFilesRepairSql(
     'orca_journal_message_count_files_version',
     'sessions.message_count = 0',
     '*#orca-journal:*'
   ) +
-  // Orca journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
+  // Kairo journal rows indexed before /clear filtering kept pre-clear turns and empty cleared shells.
   sessionFilesRepairSql('orca_journal_context_clear_files_version', '1 = 1', '*#orca-journal:*') +
   // One-shot text task runs indexed before search skipped them; the reread drops them. Match the
   // first user message, not the title: agents such as OpenCode store a generated title.

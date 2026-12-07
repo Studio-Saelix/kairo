@@ -93,7 +93,7 @@ describe('web app rail default cohort', () => {
     expect(getStoredSettings().experimentalActivityCenter).toBe(true)
   })
 
-  it('treats earlier Orca state without saved settings as an existing browser', () => {
+  it('treats earlier Kairo state without saved settings as an existing browser', () => {
     window.localStorage.setItem(UI_STORAGE_KEY, JSON.stringify({ sidebarWidth: 280 }))
     const settings = getStoredSettings()
     expect(settings.showMobileButton).toBe(true)
@@ -107,7 +107,7 @@ describe('web app rail default cohort', () => {
     expect(getStoredSettings().showMobileButton).toBe(true)
   })
 
-  it('keeps a fresh browser new after first-run writes to other Orca state', () => {
+  it('keeps a fresh browser new after first-run writes to other Kairo state', () => {
     expect(getStoredSettings().showMobileButton).toBe(false)
     expect(window.localStorage.getItem(WEB_DEFAULTS_COHORT_STORAGE_KEY)).toBe('new')
     window.localStorage.setItem(UI_STORAGE_KEY, JSON.stringify({ sidebarWidth: 280 }))

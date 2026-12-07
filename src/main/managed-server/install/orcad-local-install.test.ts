@@ -152,7 +152,7 @@ async function seedRecordedRuntime(
   )
 }
 
-describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
+describe.skipIf(process.platform === 'win32')('local Kairo staging', () => {
   it.skipIf(process.platform !== 'linux')(
     'waits through repeated gate contention without replaying the fenced work',
     async () => {
@@ -288,7 +288,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       await utimes(lock, stale, stale)
       await expect(
         acquireInstallLock(options.conn, slot, host, { owner, waitTimeoutMs: 0 })
-      ).rejects.toThrow(`Cannot verify the owner of stale Orca install lock ${lock}`)
+      ).rejects.toThrow(`Cannot verify the owner of stale Kairo install lock ${lock}`)
       expect((await lstat(lock)).ino).toBe(inode)
     }
   )
@@ -318,7 +318,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
       }
 
       await expect(installOrcadBundle({ ...options, conn }, version, slot)).rejects.toThrow(
-        `Could not lock local Orca upload owner ${stage}.owner`
+        `Could not lock local Kairo upload owner ${stage}.owner`
       )
       expect((await lstat(stage)).isDirectory()).toBe(true)
       expect((await lstat(`${stage}.owner`)).isFile()).toBe(true)
@@ -675,7 +675,7 @@ describe.skipIf(process.platform === 'win32')('local Orca staging', () => {
           slot
         )
       ).rejects.toThrow(
-        `Complete Orca slot ${slot} pins Node digest ${stored} rather than candidate ${candidate}.`
+        `Complete Kairo slot ${slot} pins Node digest ${stored} rather than candidate ${candidate}.`
       )
       expect(await readFile(join(slot, '.runtime-node'), 'utf8')).toBe(`${stored}\n`)
       expect(await readFile(join(slot, '.install-complete'), 'utf8')).toBe('original')

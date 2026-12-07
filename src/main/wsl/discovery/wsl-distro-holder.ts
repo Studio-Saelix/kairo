@@ -136,7 +136,7 @@ export function createWslDistroHolder(dependencies: WslDistroHolderDependencies)
         child.once('spawn', resolve)
         child.once('error', reject)
       })
-      // Unref so the surviving holder cannot keep Orca alive.
+      // Unref so the surviving holder cannot keep Kairo alive.
       child.unref()
       const pid = child.pid
       if (pid === undefined) {

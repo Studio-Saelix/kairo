@@ -21,7 +21,7 @@ const tool: BotOwnTool = {
 const lost: BotToolProblem = {
   kind: 'failed',
   reason: 'lost-login',
-  detail: 'Orca can’t find this tool’s saved sign-in or key on this computer.'
+  detail: 'Kairo can’t find this tool’s saved sign-in or key on this computer.'
 }
 const hostText: BotToolProblem = {
   kind: 'failed',

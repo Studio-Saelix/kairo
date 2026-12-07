@@ -1,4 +1,4 @@
-// Owning-bot attribution for Orca-authored item mail and passive item notes, distinct from transport senders.
+// Owning-bot attribution for Kairo-authored item mail and passive item notes, distinct from transport senders.
 import * as z from 'zod'
 import { normalizeAgentSessionConversationName } from '../agent-session/conversation-naming/agent-session-conversation-name'
 import type { AgentMessageSource } from '../agent-session/journal/agent-session-message-source'
@@ -32,7 +32,7 @@ export const botItemOwnerSchema = lazyZodSchema(() =>
   })
 )
 
-/** True when a message source carries only Orca's reserved item-mail sender. */
+/** True when a message source carries only Kairo's reserved item-mail sender. */
 export function isBotItemMailSource(from: AgentMessageSource | undefined): boolean {
   const mail = from?.orchestration
   return (
@@ -43,7 +43,7 @@ export function isBotItemMailSource(from: AgentMessageSource | undefined): boole
   )
 }
 
-/** The single owning bot recorded on an Orca-authored item-mail notice, if known. */
+/** The single owning bot recorded on a Kairo-authored item-mail notice, if known. */
 export function botItemMailOwner(from: AgentMessageSource | undefined): BotItemOwner | null {
   if (!isBotItemMailSource(from) || from?.orchestration?.message !== 'mail-notice') {
     return null
@@ -73,7 +73,7 @@ export function readBotItemOwner(value: unknown): BotItemOwner | null {
     : null
 }
 
-/** Read the optional Orca-authored owning-bot descriptor persisted in an item-mail JSON payload. */
+/** Read the optional Kairo-authored owning-bot descriptor persisted in an item-mail JSON payload. */
 export function parseBotItemMailOwner(payload: string | null | undefined): BotItemOwner | null {
   if (!payload || !payload.includes('"itemOwner"')) {
     return null

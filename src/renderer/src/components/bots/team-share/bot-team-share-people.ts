@@ -1,4 +1,4 @@
-// What the Share dialog draws: the Orca people the agent is shared with, and what the Add field found.
+// What the Share dialog draws: the Kairo people the agent is shared with, and what the Add field found.
 // Slack and GitHub people are Who can ask's, not the Share dialog's.
 import { botAccountDisplayName } from '../../../../../shared/bots/bot-home-of'
 import {
@@ -7,7 +7,7 @@ import {
   type BotShare
 } from '../../../../../shared/bots/bot-team-shares'
 
-/** An Orca account's answer to the share: not yet, Accept, or Decline. */
+/** A Kairo account's answer to the share: not yet, Accept, or Decline. */
 export type TeamShareAnswer = 'pending' | 'accepted' | 'declined'
 
 export type TeamSharePerson =
@@ -25,7 +25,7 @@ export type TeamSharePerson =
       email: string
     }
 
-/** What the Add field offers: an invite for a typed email; the host links it to their Orca account. */
+/** What the Add field offers: an invite for a typed email; the host links it to their Kairo account. */
 export type TeamShareSuggestion = { kind: 'invite'; key: string; email: string }
 
 export type TeamShareOwner = {

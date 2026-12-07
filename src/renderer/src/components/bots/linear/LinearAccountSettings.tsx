@@ -80,7 +80,7 @@ function DefaultBotPicker({
 }
 
 /**
- * Settings › Bots › Linear: the Linear accounts a host's Orca account is linked as, and each one's
+ * Settings › Bots › Linear: the Linear accounts a host's Kairo account is linked as, and each one's
  * default bot. `hostName` names a paired server; null is this computer.
  */
 export function LinearAccountSettings({

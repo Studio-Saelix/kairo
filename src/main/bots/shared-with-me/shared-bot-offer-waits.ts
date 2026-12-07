@@ -1,4 +1,4 @@
-// The accepts made on this computer, each owed one share-list read that waits on Orca Cloud for the
+// The accepts made on this computer, each owed one share-list read that waits on Kairo Cloud for the
 // host's offer to this device. Until that read and its dial settle, the agent shows as connecting.
 import type { SharedBotHostEntry } from './shared-bot-host-store'
 import type { SharedBotOfferWait } from './shared-bots-cloud'

@@ -38,7 +38,7 @@ export function NativeChatAgentControls({
       data-native-chat-reply-actions
       className={cn('-ml-1.25 flex h-5 items-center gap-1', className)}
     >
-      {/* A visual line means nothing pasted outside Orca, so the copy leaves it out. An image-only
+      {/* A visual line means nothing pasted outside Kairo, so the copy leaves it out. An image-only
           response has nothing to copy, so it has no Copy. */}
       {markdown.length > 0 ? (
         <NativeChatCopyButton text={withoutNativeChatVisualDirectiveLines(markdown)} />

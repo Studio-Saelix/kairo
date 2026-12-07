@@ -46,7 +46,7 @@ export async function stopOrchestrationWorker(
     response = await requestWorkerStop(dispatchId, target)
   } catch (error) {
     // Unknown means unconfirmed: a stop that failed may still have reached the host and stopped the
-    // worker, so Orca never says it didn't. The error's own words say what went wrong.
+    // worker, so Kairo never says it didn't. The error's own words say what went wrong.
     notStopped(error instanceof Error ? error.message : String(error))
     return
   }

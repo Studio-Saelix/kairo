@@ -7,7 +7,7 @@ export type ConnectorConnectSource = (typeof CONNECTOR_CONNECT_SOURCES)[number]
 export type ConnectorLinkSource = ConnectorConnectSource
 
 /**
- * `orca://<source>/link?t=<result>` from a connect trip's "Open Orca", when this computer had no
+ * `orca://<source>/link?t=<result>` from a connect trip's "Open Kairo", when this computer had no
  * loopback port: the trip's one-time result, redeemed as is.
  */
 export type ConnectorLinkDeepLink = { source: ConnectorLinkSource; token: string }

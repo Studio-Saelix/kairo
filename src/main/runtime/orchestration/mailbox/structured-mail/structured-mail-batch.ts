@@ -81,7 +81,7 @@ export function structuredMailBatchMessage(
     return null
   }
   const { from } = batchSource
-  let text = `[Orca: ${members.length} messages, oldest first; a later message from the same sender may supersede an earlier one.]`
+  let text = `[Kairo: ${members.length} messages, oldest first; a later message from the same sender may supersede an earlier one.]`
   const contents = members.map(({ message, followUp, reportItem }) => {
     const formatted = formatMessageBannerWithContent(message, {
       cliCommand: input.cliCommand,

@@ -1,7 +1,7 @@
 import type { SecretAtRestProtection } from '../../secure-storage/secret-at-rest-protection'
 
 export type DeepSeekCredentialsStatus = {
-  /** True when a DeepSeek API key is saved in Orca on this host. */
+  /** True when a DeepSeek API key is saved in Kairo on this host. */
   apiKeyConfigured: boolean
   /** True when DEEPSEEK_API_KEY is present in the host environment as a fallback. */
   envKeyConfigured: boolean

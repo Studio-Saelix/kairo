@@ -165,7 +165,7 @@ function writeDroidConfigFiles(files: DroidConfigFiles, command: string | null):
   return next
 }
 
-// Names the hooks file when it hides an event Orca cannot add itself to.
+// Names the hooks file when it hides an event Kairo cannot add itself to.
 function describeUneditableHooksFile(hooksFile: DroidHooksFile, missing: string[]): string | null {
   return !hooksFile.editable &&
     missing.some((eventName) => Object.hasOwn(hooksFile.events, eventName))

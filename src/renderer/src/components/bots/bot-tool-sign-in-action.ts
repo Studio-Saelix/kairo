@@ -1,5 +1,5 @@
 // A tool's sign-in as every surface shows it (the Connectors row, Settings › Tools, the chat's
-// tool-added card): one status, one line and one action, whether Orca signs in or the agent's CLI.
+// tool-added card): one status, one line and one action, whether Kairo signs in or the agent's CLI.
 import type { BotRef } from '@/lib/bot-hosts'
 import { toast } from 'sonner'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -26,7 +26,7 @@ export function botToolSignInWords(
   face: BotToolSignInFace | null,
   t: Translate,
   name: string,
-  /** The computer the bot runs on, for "Update Orca on …". */
+  /** The computer the bot runs on, for "Update Kairo on …". */
   hostName: string | null = null
 ): { line: string | null; need: string | null } {
   switch (face) {
@@ -120,14 +120,14 @@ export function useBotToolSignInAction(
   }
 }
 
-/** A row's short "Update Orca on <host>". */
+/** A row's short "Update Kairo on <host>". */
 function updateRowLine(t: Translate, host: string | null): string {
   return host
     ? t('bots.toolApp.updateHostShort', 'Update Kairo on {{host}}', { host })
     : t('bots.toolApp.updateServerShort', 'Update Kairo on the server')
 }
 
-/** "Update Orca on <host> to sign in to apps", for a host whose Orca can't sign in for this device. */
+/** "Update Kairo on <host> to sign in to apps", for a host whose Kairo can't sign in for this device. */
 export function updateLine(t: Translate, host: string | null): string {
   return host
     ? t('bots.toolApp.updateHost', 'Update Kairo on {{host}} to sign in to apps', { host })

@@ -13,7 +13,7 @@ import { SlackConfigTokenForm } from './SlackConfigTokenForm'
 import { useDeviceSignInLabel } from './slack-hand-off-parts'
 import type { SlackHandOffOffer } from './use-slack-hand-off-offer'
 
-/** This desktop's own Orca account, offered for the one workspace whose token lapsed on the host. */
+/** This desktop's own Kairo account, offered for the one workspace whose token lapsed on the host. */
 export type SlackReconnectOffer = { email: string; teamId: string }
 
 /** Offered only for the one workspace whose token lapsed, on a named computer. */
@@ -74,11 +74,11 @@ export function SlackReconnectStep({
   hostName: string | null
   /** Set only with `hostName`: whose token lapsed is named in the line. */
   offer: SlackReconnectOffer | null
-  /** The lapsed token is this desktop's own Orca account's, from a hand-off. */
+  /** The lapsed token is this desktop's own Kairo account's, from a hand-off. */
   mine: boolean
   /** Slack refused, yet no token may ever have been saved for this workspace. */
   unsure?: boolean
-  /** This desktop's own Orca account. */
+  /** This desktop's own Kairo account. */
   ownEmail: string | null
   error: string | null
   onUse: (teamId: string) => void

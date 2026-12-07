@@ -5,7 +5,7 @@ export type PersonWorkspaceKey = `person:${string}`
 
 export type PersonWorkspaceRef = { folderWorkspaceId: string; botId: string; accountId: string }
 
-/** The account a teammate's window names to view the owner's own workspace in a Home (no Orca account
+/** The account a teammate's window names to view the owner's own workspace in a Home (no Kairo account
  *  id starts with `~`): the same view, the host's list in place of a teammate's. */
 export const OWNER_VIEW_ACCOUNT = '~owner'
 

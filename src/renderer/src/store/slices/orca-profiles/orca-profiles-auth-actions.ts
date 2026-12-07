@@ -64,7 +64,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
         }
         return result
       } catch (err) {
-        console.error('Failed to create Orca cloud profile:', err)
+        console.error('Failed to create Kairo cloud profile:', err)
         toast.error(
           translate('auto.store.slices.orca.profiles.f0c9e11a6d', 'Failed to create cloud profile'),
           {
@@ -192,7 +192,7 @@ export const createOrcaProfilesAuthActions: StateCreator<
         })
         if (!options?.suppressSuccessToast && result.auth.state !== 'connected') {
           toast.success(
-            translate('auto.store.slices.orca.profiles.a37b5e6d37', 'Signed out of Orca')
+            translate('auto.store.slices.orca.profiles.a37b5e6d37', 'Signed out of Kairo')
           )
         }
         return result

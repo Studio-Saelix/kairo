@@ -95,7 +95,7 @@ export async function requestOrcadTerminalCensus(
           !status.result.capabilities?.includes(ORCAD_MANAGED_STOP_FENCE_RUNTIME_CAPABILITY)
         ) {
           throw new Error(
-            'This host’s Orca server does not support a managed stop admission fence.'
+            'This host’s Kairo server does not support a managed stop admission fence.'
           )
         }
       },

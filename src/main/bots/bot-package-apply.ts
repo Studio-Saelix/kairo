@@ -22,7 +22,7 @@ export type BotPackageSetup = {
   toolsToSignIn: string[]
   schedulesOff: string[]
   eventsSuggested: { name: string; source: string; event: string; prompt?: string }[]
-  /** Shown as written: a sharer's note, or what a template needs that Orca can't set up. */
+  /** Shown as written: a sharer's note, or what a template needs that Kairo can't set up. */
   sharerNote?: string
 }
 

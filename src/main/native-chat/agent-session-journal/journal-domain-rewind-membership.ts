@@ -6,7 +6,7 @@ export type JournalRewindMembership = {
   floor: number
   boundary: JournalRewindBoundary
   nativeId: string
-  /** Turns are Orca's turn records (Claude's and portable rewinds), not the provider's turn ids. */
+  /** Turns are Kairo's turn records (Claude's and portable rewinds), not the provider's turn ids. */
   byTurnRecord: boolean
 }
 

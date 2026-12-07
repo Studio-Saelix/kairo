@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
-// A paired desktop says which Orca account it is signed in to (null: none), on each ready control
+// A paired desktop says which Kairo account it is signed in to (null: none), on each ready control
 // socket and when it switches, with its computer's name. The host keeps it on the device's row and
 // that socket; a plain claim, not proof.
 export const DECLARE_ORCA_ACCOUNT_METHOD = 'host.declareAccount'

@@ -153,8 +153,8 @@ export async function applyAcpHandshakePermissionMode(input: {
   return undefined
 }
 
-/** The choice the agent runs under now: Orca's own for requests it answers, else the agent's
- *  reported session mode; null when that mode is none of Orca's. */
+/** The choice the agent runs under now: Kairo's own for requests it answers, else the agent's
+ *  reported session mode; null when that mode is none of Kairo's. */
 export function acpRunningPermission(
   session: Pick<LivePermissionSession, 'spec' | 'options' | 'permissionModes' | 'permission'>
 ): AgentChatPermissionChoice | null {

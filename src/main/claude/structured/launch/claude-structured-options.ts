@@ -29,7 +29,7 @@ export function claudeEffortLevel(value: string) {
 const OPTION_ORDER = ['model', 'effort', 'fastMode'] as const
 
 /** A fallback approval mode is dropped only by reopening for a newly picked model (only an approved plan
- *  changes the live mode). Compares with what Orca itself launched, so the reopened child never matches again. */
+ *  changes the live mode). Compares with what Kairo itself launched, so the reopened child never matches again. */
 export function claudeModelTransitionRestart(
   sessions: ReadonlyMap<string, ClaudeSession>
 ): NonNullable<StructuredAgentSessionAdapter['requiresModelTransitionRestart']> {

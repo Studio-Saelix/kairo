@@ -20,9 +20,9 @@ export type DispatchCreatorLink = CreatedDispatch & {
   lastFailure: string | null
   /** Its Task's title, else display name; null for neither. */
   title: string | null
-  /** The paired server that runs it as its own (worker-start --on); null for this Orca's. */
+  /** The paired server that runs it as its own (worker-start --on); null for this Kairo's. */
   serverEnvironmentId: string | null
-  /** The agent the server named for it; null for this Orca's, whose worker record names it. */
+  /** The agent the server named for it; null for this Kairo's, whose worker record names it. */
   serverAgent: string | null
 }
 

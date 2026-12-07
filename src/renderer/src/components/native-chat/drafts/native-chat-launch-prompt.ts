@@ -18,7 +18,7 @@ export type NativeChatLaunchDraft = {
   adopted?: boolean
   /** Accepted mobile submission consumed the TUI-side copy. */
   resolved?: boolean
-  /** Read off the input line where the user typed it, rather than typed there by Orca. */
+  /** Read off the input line where the user typed it, rather than typed there by Kairo. */
   fromTerminal?: boolean
   /** Text of the adopted seed this one replaces; a composer still holding it takes the new text. */
   replacesText?: string

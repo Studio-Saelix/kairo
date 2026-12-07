@@ -1,5 +1,5 @@
 // A usage-limited look a later look superseded (see `supersededLimitedLooks`) is closed like a replaced
-// Home Chat: Orca no longer continues it, and no client shows its stop on the bot.
+// Home Chat: Kairo no longer continues it, and no client shows its stop on the bot.
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { chatIsIdle } from '../external-conversations/external-conversation-chat'
 

@@ -46,13 +46,13 @@ export const WorkerStartParams = lazyZodSchema(() =>
       /** The question this worker is started to answer (`--for <message id>`), linked when the caller
        *  took it or reads the mailbox it sits in; otherwise the start goes ahead unlinked. */
       forQuestion: OptionalString,
-      /** Only from the paired Orca coordinating this Run: its own ID for the Task this start creates or reopens. */
+      /** Only from the paired Kairo coordinating this Run: its own ID for the Task this start creates or reopens. */
       adoptTaskId: OptionalString,
-      /** Only from the paired Orca coordinating this Run: its own workspace, the parent of a new-child here. */
+      /** Only from the paired Kairo coordinating this Run: its own workspace, the parent of a new-child here. */
       crossStoreParent: CrossStoreParentRefSchema.optional(),
-      /** Only from the paired Orca coordinating this Run: the bot owning this worker's workspace. */
+      /** Only from the paired Kairo coordinating this Run: the bot owning this worker's workspace. */
       botOwner: WorkspaceBotOwnerSchema.optional(),
-      /** Only from the paired Orca coordinating this Run: the start is in a chat lineage there, so it and
+      /** Only from the paired Kairo coordinating this Run: the start is in a chat lineage there, so it and
        *  the workers it starts start as chats here too. */
       chatLineage: z.literal(true).optional()
     })

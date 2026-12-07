@@ -89,7 +89,7 @@ const fromSlack = (deliveryId: string): AgentJournalMessageItem => ({
 const typed: AgentJournalMessageItem = {
   kind: 'message',
   role: 'user',
-  blocks: [{ type: 'text', text: 'typed in Orca' }]
+  blocks: [{ type: 'text', text: 'typed in Kairo' }]
 }
 
 function admit(messageId: string, body: AgentJournalMessageItem, card?: string): void {
@@ -399,7 +399,7 @@ it('a Stop with nothing waiting tells only the stopped turn', async () => {
 it.each([
   ['ACP', () => reject('m2', neverSent)],
   ['Codex', () => reject('m2', codexRefusal())]
-])('a follow-up typed in Orca stays paused in the queue (%s)', (_agent, rejected) => {
+])('a follow-up typed in Kairo stays paused in the queue (%s)', (_agent, rejected) => {
   followUpWaits(typed, true)
   stop()
   rejected()
@@ -480,7 +480,7 @@ it('a cloud rolled back past stop_covered is told the covered follow-up as withd
   outbox.clear()
 })
 
-it('a Stop of a turn typed in Orca tells the waiting thread follow-up its own Stopped', async () => {
+it('a Stop of a turn typed in Kairo tells the waiting thread follow-up its own Stopped', async () => {
   followUpWaits(fromSlack('msg2'), true, typed)
   stop()
   PROVIDERS.acp()

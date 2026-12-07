@@ -297,7 +297,7 @@ it('handles Antigravity hooks in RelayAgentHookServer without sync fs calls on t
         headers: {
           'Content-Type': 'application/json',
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': coords.token
+          'X-Kairo-Agent-Hook-Token': coords.token
         },
         body: JSON.stringify(buildBody(payload, { hookEventName, env: 'remote' }))
       })
@@ -355,7 +355,7 @@ it('preserves Antigravity Stop reply preview on RelayAgentHookServer even when a
         headers: {
           'Content-Type': 'application/json',
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': coords.token
+          'X-Kairo-Agent-Hook-Token': coords.token
         },
         body: JSON.stringify(buildBody(payload, { hookEventName, env: 'remote' }))
       })
@@ -444,7 +444,7 @@ it('attaches late-flushed Antigravity Stop reply on RelayAgentHookServer even af
         headers: {
           'Content-Type': 'application/json',
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': coords.token
+          'X-Kairo-Agent-Hook-Token': coords.token
         },
         body: JSON.stringify(buildBody(payload, { hookEventName, env: 'remote', agentProcess }))
       })

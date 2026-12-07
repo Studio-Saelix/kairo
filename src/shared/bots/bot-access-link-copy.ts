@@ -1,7 +1,7 @@
-// Why an owner's "Review in Orca" link didn't open, in English: the desktop's translate fallbacks and the phone's text.
+// Why an owner's "Review in Kairo" link didn't open, in English: the desktop's translate fallbacks and the phone's text.
 
 export const BOT_ACCESS_LINK_COPY = {
-  notOwner: 'This request is for another Orca account. Sign in as the bot’s owner to review it.',
+  notOwner: 'This request is for another Kairo account. Sign in as the bot’s owner to review it.',
   expired:
     'This request was already opened or has expired. Open the bot’s settings to see what is waiting.',
   failed: 'Couldn’t open this request. Check your connection, then try again.',

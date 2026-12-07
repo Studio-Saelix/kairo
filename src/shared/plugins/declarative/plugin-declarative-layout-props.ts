@@ -11,7 +11,7 @@ import {
 } from './plugin-declarative-prop-schemas'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
-/** Layout components added in catalog 2 (Orca 1.4.247). */
+/** Layout components added in catalog 2 (Kairo 1.4.247). */
 
 const tabsProps = lazyZodSchema(() =>
   z

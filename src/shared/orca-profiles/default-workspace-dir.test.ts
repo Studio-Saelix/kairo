@@ -11,7 +11,7 @@ describe('Kairo workspace defaults', () => {
     expect(getDefaultWorkspaceDir('/home/dev/')).toBe('/home/dev/kairo/workspaces')
   })
 
-  it('keeps an existing profile on its recorded Orca-era root', () => {
+  it('keeps an existing profile on its recorded Kairo-era root', () => {
     const existingRoot = getHistoricalDefaultWorkspaceDir('/home/dev')
     expect(existingRoot).toBe('/home/dev/orca/workspaces')
     expect(

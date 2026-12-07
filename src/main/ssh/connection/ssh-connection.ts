@@ -103,7 +103,7 @@ export class SshConnection {
     generation: number
     sources: Promise<HostKeyTrustSources>
   } | null = null
-  /** Generation whose ssh2 attempt found an Orca-stored key for this endpoint. */
+  /** Generation whose ssh2 attempt found a Kairo-stored key for this endpoint. */
   private orcaStorePinnedGeneration: number | null = null
   private systemSshControlMasterDisabledForSession = false
   private systemSshGssapiOnlyForSession = false
@@ -571,7 +571,7 @@ export class SshConnection {
     // Probe before platform detection: raw echo works in POSIX, cmd and PowerShell; /bin/sh wrapping does not.
     const channel = spawnTrackedSystemSshChannel(
       this.sessionChannelHost(),
-      'echo ORCA-SYSTEM-SSH-OK',
+      'echo KAIRO-SYSTEM-SSH-OK',
       {
         wrapCommand: false,
         closeStdin: true

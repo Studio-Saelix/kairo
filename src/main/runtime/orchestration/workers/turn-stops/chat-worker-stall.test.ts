@@ -209,7 +209,7 @@ it('suppresses a quiet tool while ask waits on its question and resumes after th
   }
   worker.write('tool', {
     ...toolCall('running'),
-    input: { command: 'orca orchestration ask --wait' }
+    input: { command: 'kairo orchestration ask --wait' }
   })
   const answer = waitForQuestionAnswer({
     runtime,

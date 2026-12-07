@@ -44,7 +44,7 @@ describe('WSL move orchestrator sidecar', () => {
       load: store.load,
       save: store.save,
       listKnownDistros: async () => installed,
-      // A runtime's own distro holds no Orca projects; one distro already finished its move.
+      // A runtime's own distro holds no Kairo projects; one distro already finished its move.
       isDistroInUse: vi.fn((distro: string) => distro !== 'runtime-distro'),
       finishedMove: (distro) => (distro === 'Ubuntu-Moved' ? { migrationId: 'm0' } : null)
     })

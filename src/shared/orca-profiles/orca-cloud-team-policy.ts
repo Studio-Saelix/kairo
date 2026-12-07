@@ -30,7 +30,7 @@ export type OrcaCloudTeamFeatureFlag =
 export function getGoverningTeamCapabilities(
   capabilities: OrcaCloudCapabilities | undefined
 ): OrcaCloudCapabilities | undefined {
-  // Kairo Cloud owns the session; no Orca-shaped team policy may gate local features.
+  // Kairo Cloud owns the session; no Kairo-shaped team policy may gate local features.
   if (KAIRO_CLOUD_CONFIGURED) {
     return undefined
   }

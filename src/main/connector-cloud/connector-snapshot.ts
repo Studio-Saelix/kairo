@@ -13,7 +13,7 @@ type Snapshot = Extract<ConnectorEvent, { kind: 'snapshot' }>
 
 export const jsonBytes = (value: unknown): number => Buffer.byteLength(JSON.stringify(value))
 
-/** A prompt too large to carry, offered as one only Orca can answer. Who raised it stays: without it
+/** A prompt too large to carry, offered as one only Kairo can answer. Who raised it stays: without it
  *  the cloud would read it as its conversation's. */
 export const unsupported = ({
   promptId,

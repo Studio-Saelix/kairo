@@ -2,7 +2,7 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { SecuritySurface } from '../../ui/security-surface'
 import { PluginWarningBanner } from './PluginWarningBanner'
 
-/** The trust advice for a plugin Orca doesn't publish, worded for what the reader is about to do. */
+/** The trust advice for a plugin Kairo doesn't publish, worded for what the reader is about to do. */
 export function pluginNotOfficialBody(
   notice: 'translations' | 'code',
   publisher: string | null,
@@ -40,7 +40,7 @@ export function pluginNotOfficialBody(
   )
 }
 
-/** Why no dismiss: the publisher, not Orca, vouches for this plugin every time it is shown. */
+/** Why no dismiss: the publisher, not Kairo, vouches for this plugin every time it is shown. */
 export function PluginNotOfficialWarning({
   notice,
   publisher,

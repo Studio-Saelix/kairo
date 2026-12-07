@@ -1,4 +1,4 @@
-// The project's "Composio events" automation: Orca's one address for a Composio project's events.
+// The project's "Composio events" automation: Kairo's one address for a Composio project's events.
 // It runs nothing itself; the host hands each call to the automation of the bot it's for.
 import {
   automationWebhookTrigger,

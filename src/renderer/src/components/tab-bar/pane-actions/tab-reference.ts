@@ -14,11 +14,11 @@ export type TabReference = {
   filePath?: string | null
   /** Terminal entity id (`parentTabId` in `session.tabs.listAll`) when it differs from `unifiedTabId`. */
   terminalTabId?: string | null
-  /** Orca session id for native chat tabs, needed when reopened tab ids do not embed it. */
+  /** Kairo session id for native chat tabs, needed when reopened tab ids do not embed it. */
   orcaSessionId?: string | null
 }
 
-/** Resolve the `browserPageId` an agent can pass to `orca` CLI commands for this browser tab. */
+/** Resolve the `browserPageId` an agent can pass to `kairo` CLI commands for this browser tab. */
 export function resolveBrowserTabReferencePageId(
   tab: Pick<BrowserWorkspace, 'id' | 'activePageId' | 'pageIds'>,
   browserPagesByWorkspace: Record<string, BrowserPage[]>,

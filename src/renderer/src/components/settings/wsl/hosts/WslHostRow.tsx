@@ -92,7 +92,7 @@ export type WslHostRowProps = {
   onConnectOnLaunchChange: ((enabled: boolean) => void) | null
 }
 
-/** One WSL host in Settings → Orca servers. */
+/** One WSL host in Settings → Kairo servers. */
 export function WslHostRow({
   environment,
   status,

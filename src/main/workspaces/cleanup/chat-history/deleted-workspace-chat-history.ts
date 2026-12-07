@@ -115,7 +115,7 @@ async function listInScope(
   return [...sessions.values()]
 }
 
-/** Deletes Orca chats and transcripts whose Orca workspace folder is gone. */
+/** Deletes Kairo chats and transcripts whose Kairo workspace folder is gone. */
 export async function sweepDeletedWorkspaceChatHistory(
   deps: ChatHistorySweepDeps
 ): Promise<ChatHistorySweepParts> {

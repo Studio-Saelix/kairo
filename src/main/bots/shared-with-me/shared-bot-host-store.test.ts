@@ -11,7 +11,7 @@ import { applySharedBotMine, sharedBotRequests } from './shared-bot-mine-apply'
 import type { MineShare } from './shared-bot-pairing'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 
-describe('the shared agents file a newer Orca wrote', () => {
+describe('the shared agents file a newer Kairo wrote', () => {
   const dirs: string[] = []
   afterEach(() => dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })))
 

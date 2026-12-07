@@ -51,7 +51,7 @@ const DROPPED_RESPONSE_HEADERS = new Set([
 ])
 
 /**
- * Follows Orca's proxy settings, except plain-http loopback that Chromium would send direct (only a
+ * Follows Kairo's proxy settings, except plain-http loopback that Chromium would send direct (only a
  * `<-loopback>` rule proxies it): its 6 sockets per host let 6 sessions' open event streams stall
  * every call. Not isLoopbackHttpUrl, which also takes https and 0.0.0.0.
  */

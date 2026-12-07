@@ -109,7 +109,7 @@ export function PluginDeclarativeLink({
   )
 }
 
-/** A component this Orca does not know: neutral, so the rest of the panel still works. */
+/** A component this Kairo does not know: neutral, so the rest of the panel still works. */
 export function PluginDeclarativeUnsupported({ name }: { name: string }): React.JSX.Element {
   const t = useTranslate()
   return (

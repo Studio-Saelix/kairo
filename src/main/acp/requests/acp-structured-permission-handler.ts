@@ -6,7 +6,7 @@ import { acpRunningPermission } from '../options/acp-live-permission-mode'
 import * as childState from '../session/children/acp-structured-child'
 import type { AcpStructuredPrompts } from './acp-structured-prompts'
 
-/** A chat's permission answers: none while nobody can answer, Orca's own in full access, else the person's. */
+/** A chat's permission answers: none while nobody can answer, Kairo's own in full access, else the person's. */
 export function acpStructuredPermissionHandler(
   session: () => childState.AcpStructuredChild | null,
   _spec: AcpLaunchSpec,

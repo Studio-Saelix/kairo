@@ -88,7 +88,7 @@ export class AntigravityAccountService {
     return this.summary(vault, await this.logins.listed(vault, fingerprint, persist))
   }
 
-  /** Reads only Orca's saved accounts, never agy's login, and waits on no other account work. */
+  /** Reads only Kairo's saved accounts, never agy's login, and waits on no other account work. */
   async readSelection(): Promise<{ selectedAccountId: string | null; accountIds: string[] }> {
     const ordered = orderedAntigravityVault(await this.store.read(), this.accountSwitchingEnabled())
     return {

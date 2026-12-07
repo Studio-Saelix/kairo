@@ -2,12 +2,12 @@
 export type AgentSessionCapabilities = {
   /** Roll the conversation back to before a turn. */
   rewind: boolean
-  /** Rewind starts a fresh agent session that Orca hands the kept history, instead of the agent's own rollback. */
+  /** Rewind starts a fresh agent session that Kairo hands the kept history, instead of the agent's own rollback. */
   portableRewind?: true
   /** Copy into a new chat: the agent's own copy through any finished turn (`checkpoint`) or only the
-   *  latest one (`tip`), or a fresh agent session Orca hands the history through any finished turn (`portable`). */
+   *  latest one (`tip`), or a fresh agent session Kairo hands the history through any finished turn (`portable`). */
   fork?: 'checkpoint' | 'tip' | 'portable'
-  /** With `tip`: Orca forks the replies the agent's own copy can't reach, as `portable` does. */
+  /** With `tip`: Kairo forks the replies the agent's own copy can't reach, as `portable` does. */
   portableFork?: true
   /** Compact the conversation's context on request: offers the `/compact` command. */
   compact: boolean
@@ -15,7 +15,7 @@ export type AgentSessionCapabilities = {
   compactInstructions?: boolean
   /** `/compact` runs while background tasks keep running; absent, it waits for them to end. */
   compactBesideBackgroundTasks?: boolean
-  /** `/mcp` opens Orca's panel for the agent's MCP servers (`agentSession.mcp`). */
+  /** `/mcp` opens Kairo's panel for the agent's MCP servers (`agentSession.mcp`). */
   mcpServers?: boolean
   /** A goal the user can set and change on the thread. */
   threadGoal: boolean
@@ -24,7 +24,7 @@ export type AgentSessionCapabilities = {
   /** Prompts may carry images. */
   imagePrompts: boolean
   /** A message sent while a turn runs: handed to the running agent at once (`inject`), or held by
-   *  Orca and sent as the next prompt once the turn ends (`queue`). */
+   *  Kairo and sent as the next prompt once the turn ends (`queue`). */
   steering: 'inject' | 'queue'
   /** provider enforces its launch permission setting; orca answers emitted requests by the session setting. Provider settings still control when requests are emitted, so this is not sandboxing. */
   approvalEnforcement: 'provider' | 'orca'

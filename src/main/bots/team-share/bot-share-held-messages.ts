@@ -1,4 +1,4 @@
-// A teammate's message held in Orca Cloud while this host was away, delivered once it is back. The
+// A teammate's message held in Kairo Cloud while this host was away, delivered once it is back. The
 // sealed box names its sender, but only this host's share device rows say who that is: the message
 // then runs as that device's own calls (bots.session.start, uploads, agentSession.send), so the share
 // allowlist, the chat guard and the share stamp are the live connection's, never a second copy.

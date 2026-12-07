@@ -1,5 +1,5 @@
 /**
- * #54432: how a project's host mark reads. A WSL host Orca has not dialed this run is "not
+ * #54432: how a project's host mark reads. A WSL host Kairo has not dialed this run is "not
  * connected" (neutral), not down: red stays for a failed attempt or lost contact. Only the card's
  * mark reads this; Connect affordances keep runtimeHostConnectionStateForEntry, which still calls
  * such a host disconnected, and SSH and paired servers keep their marks.

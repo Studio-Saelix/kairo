@@ -204,7 +204,7 @@ describe('WSL host owner usage', () => {
     expect(result.current.rateLimits.codex?.status).toBe('fetching')
   })
 
-  it('shows and refreshes the GLM plan saved in this Orca, but no other desktop-only reading', async () => {
+  it('shows and refreshes the GLM plan saved in this Kairo, but no other desktop-only reading', async () => {
     mocks.distro = 'Ubuntu'
     mocks.readUsageForRuntimeTarget.mockResolvedValue({})
     const refreshZcode = vi.fn().mockResolvedValue(undefined)

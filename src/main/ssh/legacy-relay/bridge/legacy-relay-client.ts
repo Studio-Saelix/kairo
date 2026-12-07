@@ -23,7 +23,7 @@ export const REMOTE_CLI_UNAVAILABLE =
 
 export type LegacyRelayOwnerClaim = { ownerGeneration: number; ownerLease: string }
 
-/** Serves the `orca` commands run inside the old relay's terminals; params are the host's. */
+/** Serves the `kairo` commands run inside the old relay's terminals; params are the host's. */
 export type LegacyRelayCliServer = {
   /** `signal` aborts when this client's connection closes, so a waiting check stops with it. */
   cli: (params: Record<string, unknown>, signal: AbortSignal) => Promise<unknown>
@@ -38,7 +38,7 @@ type LegacyRelayClientOptions = {
   openTransport: () => Promise<MultiplexerTransport>
   /** Test seam for the owner-claim retry wait. */
   sleep?: (ms: number) => Promise<void>
-  /** Absent: every relay-era `orca` command is refused with REMOTE_CLI_UNAVAILABLE. */
+  /** Absent: every relay-era `kairo` command is refused with REMOTE_CLI_UNAVAILABLE. */
   cliServer?: LegacyRelayCliServer
 }
 
@@ -140,7 +140,7 @@ export class LegacyRelayClient {
     cliServer: LegacyRelayCliServer | undefined
   ) {
     mux.onNotification((method, params) => this.route(method, params))
-    // The old relay forwards `orca` commands run inside its terminals to its attached client;
+    // The old relay forwards `kairo` commands run inside its terminals to its attached client;
     // without a server this says why instead of "Method not found".
     const closed = new AbortController()
     mux.onRequest('orca.cli', (params) =>

@@ -50,7 +50,7 @@ const opener: NativeChatFileOpener = {
   open: () => {}
 }
 
-// A local workspace, so the HTML row offers the Orca Browser.
+// A local workspace, so the HTML row offers the Kairo Browser.
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: seeds only the repo/worktree fields the browser-availability predicate reads.
 const localWorkspace = {
   repos: [{ id: 'repo', path: '/repo', displayName: 'repo', badgeColor: '#888', addedAt: 0 }],

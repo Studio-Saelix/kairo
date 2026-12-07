@@ -1,7 +1,7 @@
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
 
-// Kairo-specific so an Orca guest CLI never reads as ours and is never replaced.
+// Kairo-specific so a Kairo guest CLI never reads as ours and is never replaced.
 const MANAGED_MARKER = '# Kairo managed WSL CLI launcher'
 const BRIDGE_MANAGED_MARKER = '# Kairo managed WSL CLI PowerShell bridge'
 
@@ -82,7 +82,7 @@ exec "$ORCA_POWERSHELL" -NoProfile -ExecutionPolicy Bypass -File "$ORCA_BRIDGE_P
 `
 }
 
-/** `app` pins the bridge to one Orca instance; the guest-registered bridge omits it. */
+/** `app` pins the bridge to one Kairo instance; the guest-registered bridge omits it. */
 export function buildWslBridgeScript(app?: {
   userDataPath: string
   cliEntryPath?: string
@@ -213,7 +213,7 @@ function bridgeLines(lines: readonly string[]): string {
 }
 
 export function getBridgePathFromCommandPath(commandPath: string): string {
-  // Kairo's bridge lives under its own share directory, never Orca's.
+  // Kairo's bridge lives under its own share directory, never Kairo's.
   return `${commandPath.replace(/\/\.local\/bin\/[^/]+$/, '/.local/share/kairo')}/kairo-wsl-bridge.ps1`
 }
 
@@ -233,7 +233,7 @@ export function buildSafeReplaceGuard(path: string, managedMarker: string): stri
 
 export function buildRegistrationLockPrelude(commandPath: string): string {
   const lockDir = getPosixDirname(getBridgePathFromCommandPath(commandPath))
-  // flock serializes separate Orca installs; the per-distro queue covers only this process.
+  // flock serializes separate Kairo installs; the per-distro queue covers only this process.
   return [
     `if command -v flock >/dev/null 2>&1 && mkdir -p ${quotePosixShellDoubleQuotedApostrophe(lockDir)} 2>/dev/null; then`,
     `  exec 9>${quotePosixShellDoubleQuotedApostrophe(`${lockDir}/.kairo-wsl-cli.lock`)}`,

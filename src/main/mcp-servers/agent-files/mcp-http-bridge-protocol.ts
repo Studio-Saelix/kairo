@@ -76,7 +76,7 @@ export const waitForShutdown = (): Promise<void> =>
   })
 
 /**
- * The server never ran the message: nothing listened (Orca restarted, so its relay moved), or it
+ * The server never ran the message: nothing listened (Kairo restarted, so its relay moved), or it
  * refused the token or session before running anything.
  */
 export function neverReachedServer(error: unknown): boolean {

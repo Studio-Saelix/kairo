@@ -45,9 +45,9 @@ const gateHoldsBySession = new Map<Session, number>()
 
 // Last committed main-frame URL per guest; unlike getURL(), a page's pushState cannot rewrite it.
 const committedUrlByGuest = new WeakMap<Electron.WebContents, string>()
-// Folder of the file the user or Orca last opened in the guest; set only when that load commits.
+// Folder of the file the user or Kairo last opened in the guest; set only when that load commits.
 const localRootByGuest = new WeakMap<Electron.WebContents, string>()
-// In-flight load the user or Orca started (no initiator), with the root it sets once it commits.
+// In-flight load the user or Kairo started (no initiator), with the root it sets once it commits.
 const pendingUserFileLoadByGuest = new WeakMap<
   Electron.WebContents,
   { key: string; root: string | null }
@@ -300,7 +300,7 @@ export function attachGuestFileProtocolRequestGate(guest: Electron.WebContents):
       }
       return
     }
-    // Only a load the user or Orca started moves the root; a page can never widen its own.
+    // Only a load the user or Kairo started moves the root; a page can never widen its own.
     const pending = pendingUserFileLoadByGuest.get(guest)
     if (pending && pending.key === fileLoadKey(url)) {
       pendingUserFileLoadByGuest.delete(guest)

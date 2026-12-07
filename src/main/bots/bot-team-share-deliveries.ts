@@ -1,4 +1,4 @@
-// A shared bot's deliveries on its host: an invite that signed in as an Orca account, and a
+// A shared bot's deliveries on its host: an invite that signed in as a Kairo account, and a
 // teammate's device asking to reach the bot. Each is done only once handled, so the share's next
 // delivery waits for it.
 import {
@@ -62,7 +62,7 @@ export async function resolveBotShareInvite(
 /**
  * Binds a teammate's device to a share and mints what it connects with. One row per
  * `(devicePublicKey, botId, accountId)`, so one device key can reach several shared agents: a
- * repeat accept for the same three (its relay invite expired before the teammate's Orca used it)
+ * repeat accept for the same three (its relay invite expired before the teammate's Kairo used it)
  * reuses that row and mints a fresh invite, never a second row. Each call returns a new offer.
  */
 export type BotShareOfferMint = (input: {
@@ -178,7 +178,7 @@ export async function acceptBotShare(
   }
   const sent = await deps.putOffer(delivery.botId, delivery.shareId, request)
   if (!sent.ok) {
-    // Refused with why: the teammate's Orca asks again, with the same key.
+    // Refused with why: the teammate's Kairo asks again, with the same key.
     throw new Error(sent.error)
   }
   await deps.markAccepted?.({ ...delivery, answer: 'accepted' })

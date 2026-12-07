@@ -3,7 +3,7 @@ import { nextMobilePairingConnectionMode } from './mobile-pairing-connection-mod
 
 describe('mobile pairing connection mode reconciliation', () => {
   it('keeps an explicit signed-out Relay selection when saving automatic and retains Relay on sign-out', () => {
-    // Clicking Orca Relay while signed out writes saved='automatic'; must not snap back to LAN.
+    // Clicking Kairo Relay while signed out writes saved='automatic'; must not snap back to LAN.
     expect(
       nextMobilePairingConnectionMode({
         current: 'automatic',

@@ -151,7 +151,7 @@ export async function registerCoreHandlers(
     registerTelemetryHandlers(store)
     const orcaAccount = lifecycleOptions.orcaAccount
     if (!orcaAccount) {
-      throw new Error('Orca account service must be initialized before core handlers')
+      throw new Error('Kairo account service must be initialized before core handlers')
     }
     registerOrcaProfileHandlers(store, orcaAccount, {
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch

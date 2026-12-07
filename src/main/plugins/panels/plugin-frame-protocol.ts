@@ -60,7 +60,7 @@ export type PluginFrameProtocolDependencies = {
   now?: () => number
   /** The host's current theme, baked into each document so the first paint matches. */
   currentTheme?: () => PluginFrameTheme | null
-  /** Bytes of resources/plugins/declarative/orca-runtime.mjs, the guest `orca` module. */
+  /** Bytes of resources/plugins/declarative/orca-runtime.mjs, the guest `kairo` module. */
   readDeclarativeRuntime?: () => Promise<Uint8Array>
   /** Transpiles `.ts/.tsx/.mts/.jsx`; shared across sessions so its cache is too. */
   compileSourceModule?: PluginSourceModuleCompiler
@@ -256,7 +256,7 @@ export function createPluginFrameRequestHandler(
   }
 }
 
-/** `__orca/*`: only files Orca ships, never the plugin's own files under that name. */
+/** `__orca/*`: only files Kairo ships, never the plugin's own files under that name. */
 async function readOrcaFile(
   dependencies: PluginFrameProtocolDependencies,
   plugin: ValidDiscoveredPlugin,

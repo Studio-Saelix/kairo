@@ -7,7 +7,7 @@ import { stampBotHost } from './bot-catalog-snapshot'
 import { refreshBotHost } from './bot-host-refresh'
 
 // A paired server closes the connection on a request over its frame limit. Only the desktop's own
-// runtime is reached in-process; Orca Web's 'local' host is the server it is paired with.
+// runtime is reached in-process; Kairo Web's 'local' host is the server it is paired with.
 function overPairedConnection(ref: BotRef): boolean {
   return botTarget(ref).kind !== 'local' || isWebClientLocation()
 }

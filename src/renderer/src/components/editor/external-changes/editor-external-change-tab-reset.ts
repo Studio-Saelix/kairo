@@ -33,7 +33,7 @@ export function createEditorExternalChangeTabReset(store: AppStoreApi): (event: 
         if (!file.isDirty) {
           continue
         }
-        // Why: skip Orca's own-save echo, which routes here bypassing the watch hook's echo verification.
+        // Why: skip Kairo's own-save echo, which routes here bypassing the watch hook's echo verification.
         if (!hasRecentSelfWrite(file.filePath, file.runtimeEnvironmentId)) {
           markFileChangedOnDisk(state, file, {
             connectionId: getConnectionIdForFile(file.worktreeId, file.filePath) ?? undefined,

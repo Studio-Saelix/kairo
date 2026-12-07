@@ -24,7 +24,7 @@ export const STATUS_METHODS = [
         return { runtimeId: runtime.getRuntimeId(), graphStatus: runtime.getGraphStatus() }
       }
       // A workspace teammate reads the host as a paired client does, all but the update offer
-      // (updates are the owner's); any other teammate, only what their Orca checks.
+      // (updates are the owner's); any other teammate, only what their Kairo checks.
       const teammate = workspaceTeammateOf(context)
       const share = teammate ? undefined : botShareScopedView(context)?.['status.get']
       if (share) {

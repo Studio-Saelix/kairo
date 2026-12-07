@@ -20,7 +20,7 @@ import type { PiRpcSession } from './rpc-session'
 /** Pi compacting its context: what the chat shows, and the wait a send needs meanwhile. */
 export class PiRpcCompaction {
   private current?: PromiseWithResolvers<void>
-  /** A /compact Orca sent is running: its failure is the request's rejection, not this end event. */
+  /** A /compact Kairo sent is running: its failure is the request's rejection, not this end event. */
   requested = false
   constructor(private readonly context: PiRpcContextUsage) {}
 

@@ -15,7 +15,7 @@ type ReadsRuntime = Pick<
 >
 
 /**
- * A remote worker's server as this Orca names it. `asOf` is when this Orca recorded the server's
+ * A remote worker's server as this Kairo names it. `asOf` is when this Kairo recorded the server's
  * latest state for the worker; `repaired` means the pairing was re-made since, so the server no
  * longer reports this worker here.
  */
@@ -39,7 +39,7 @@ async function remoteWorkerServer(
   }
 }
 
-/** The paired server's name; one removed from this Orca since keeps the name a link recorded, else its environment ID. */
+/** The paired server's name; one removed from this Kairo since keeps the name a link recorded, else its environment ID. */
 export async function remoteServerName(
   runtime: Pick<ReadsRuntime, 'resolveOrchestrationWorkerServer'>,
   environmentId: string,
@@ -53,7 +53,7 @@ export async function remoteServerName(
 }
 
 /**
- * worker-show for a worker a paired server runs: always this Orca's record, never a call there, so
+ * worker-show for a worker a paired server runs: always this Kairo's record, never a call there, so
  * it answers at once whether the server is awake, asleep or off, and agrees with worker-list. The
  * note says when the record is from and what the pull loop last heard from the server. Metadata
  * only: the worker's output stays on its server (worker-read), and a prompt wait arrives as mail.
@@ -163,10 +163,10 @@ type WorkerListPage = {
 }
 
 /**
- * Workers paired servers run for the listed Runs join the first page after this Orca's own, newest
+ * Workers paired servers run for the listed Runs join the first page after this Kairo's own, newest
  * first, at most `maxRows` of them and as each server last reported them; no server is asked. So
  * the first page can hold up to twice its limit, and nothing is pushed past it. Every page's `total` counts
- * them. Later pages follow this Orca's own cursor, and a terminal-state filter leaves them out,
+ * them. Later pages follow this Kairo's own cursor, and a terminal-state filter leaves them out,
  * since only their server knows their terminals.
  */
 export async function withRemoteWorkerRows<Page extends WorkerListPage>(

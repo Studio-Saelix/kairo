@@ -1,6 +1,5 @@
 import { parseWindowsGuardedCmdHookCommand } from './windows-guarded-cmd-hook-command'
 import { isOrcaPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
-import { POSIX_HOOK_ASYNC_FLAG } from './posix-hook-command'
 import { HOOK_PARENT_CAPTURE } from '../scripts/hook-process-capture'
 import {
   POSIX_HOOK_NEUTRAL_JSON_EXEC_DRAIN_COMMAND,
@@ -11,42 +10,31 @@ import {
 } from '../scripts/hook-stdin-contract'
 import {
   HISTORICAL_KAIRO_HOOK_GUARD,
-  escapeRegExp,
   NATIVE_EXE_SUFFIX,
   NATIVE_HOOK_GUARD,
   POWERSHELL_HOME_BRANCH,
   POWERSHELL_TEST_PATH_BRANCH
 } from './managed-hook-guards'
 
-const SHELL_METACHAR_PATTERN = /[;&|<>\r\n`]|(?:\$\()/
-const DIRECT_POSIX_SHELL_PREFIX = /^(?:\/bin\/sh|sh|bash)[ \t]+/
-const SIMPLE_ENV_ASSIGNMENT =
-  /^[A-Za-z_][A-Za-z0-9_]*=(?:'[^']*'(?:\\''[^']*')*|"[^"\r\n`$]*"|[^\s;&|<>\r\n`"'$]+)[ \t]+/
-const POWERSHELL_ENCODED_COMMAND =
-  /^(?:if\s+defined\s+ORCA_PANE_KEY\s+)?(?:"(?:[^"\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?"|'(?:[^'\r\n]*[\\/])?(?:powershell|pwsh)(?:\.exe)?'|[A-Za-z]:[\\/][^;&|<>\r\n"']*[\\/]System32[\\/]WindowsPowerShell[\\/]v1\.0[\\/]powershell\.exe|(?:[^\s;&|<>\r\n"']*[\\/])?(?:powershell|pwsh)(?:\.exe)?)(?:\s+-[A-Za-z]+(?:\s+[A-Za-z]+)?)*\s+-EncodedCommand\s+([A-Za-z0-9+/=]+)$/i
-const POWERSHELL_PROGRESS_PREFIX = /^\$ProgressPreference\s*=\s*'SilentlyContinue';\s*/i
-const POWERSHELL_POLICY_PREFIX =
-  /^(?:try\s*\{\s*Set-ExecutionPolicy\s+-Scope\s+Process\s+-ExecutionPolicy\s+Bypass\s+-Force\s+-ErrorAction\s+SilentlyContinue\s*\}\s*catch\s*\{\s*\};\s*|\$env:PSExecutionPolicyPreference\s*=\s*'Bypass';\s*)/i
-const POWERSHELL_UTF8_PREFIX =
-  /^\[Console\]::InputEncoding\s*=\s*New-Object\s+System\.Text\.UTF8Encoding;\s*\$OutputEncoding\s*=\s*\[Console\]::InputEncoding;\s*/i
-const WINDOWS_CMD_CODEX_LAUNCHER =
-  /^(?:[^\s;&|<>\r\n"']*[\\/])?cmd(?:\.exe)?\s+--%\s+\/d\s+\/v:off\s+\/c\s+@"([^"\r\n]+)"$/i
-const WINDOWS_CMD_DIRECT_LAUNCHER =
-  /^(?:[^\s;&|<>\r\n"']*[\\/])?cmd(?:\.exe)?\s+\/d\s+\/c\s+([^\s;&|<>\r\n"']+)(?:\s+([A-Za-z0-9_.-]+))?$/i
-const POWERSHELL_ENV_ASSIGNMENT = /^\$env:[A-Za-z_][A-Za-z0-9_]*\s*=\s*'(?:[^']|'')*';\s*/i
-const POSIX_WRAPPER_LEADING_PREFIXES = [
-  new RegExp(`^${escapeRegExp(POSIX_HOOK_ASYNC_FLAG)}`),
-  /^:\s+kairo-agent-hook-form=\d+;\s*/,
-  new RegExp(`^${escapeRegExp(HOOK_PARENT_CAPTURE)}`),
-  /^\[ -n "\$\{ORCA_PANE_KEY-[^"\r\n]*" \]\s*\|\|\s*exit 0;\s*/
-]
+import {
+  DIRECT_POSIX_SHELL_PREFIX,
+  POSIX_WRAPPER_LEADING_PREFIXES,
+  POWERSHELL_ENCODED_COMMAND,
+  POWERSHELL_ENV_ASSIGNMENT,
+  POWERSHELL_POLICY_PREFIX,
+  POWERSHELL_PROGRESS_PREFIX,
+  POWERSHELL_UTF8_PREFIX,
+  SHELL_METACHAR_PATTERN,
+  SIMPLE_ENV_ASSIGNMENT,
+  WINDOWS_CMD_CODEX_LAUNCHER,
+  WINDOWS_CMD_DIRECT_LAUNCHER
+} from './managed-hook-command-patterns'
 
 export function isManagedScriptPathValue(
   pathValue: string,
   scriptNames: ReadonlySet<string>
 ): boolean {
   const normalized = pathValue.replaceAll('\\', '/')
-  // Ownership is Kairo's home or Kairo's own script name; an identical Orca command never matches.
   const match =
     normalized.match(/(?:^|\/)\.kairo\/agent-hooks\/([^/]+)$/) ??
     normalized.match(/(?:^|\/)agent-hooks\/(kairo-[^/]+)$/)
@@ -74,7 +62,6 @@ function isManagedDirectShellCommand(command: string, scriptNames: ReadonlySet<s
 }
 
 function isManagedNativeExecutableCommand(command: string, agentName: string): boolean {
-  // Old presence-only forms stay recognizable so an upgrade can replace them.
   const trimmed = command.trim().replace(NATIVE_HOOK_GUARD, '')
   if (!trimmed || SHELL_METACHAR_PATTERN.test(trimmed)) {
     return false
@@ -305,7 +292,7 @@ function isManagedWindowsCmdCommand(command: string, scriptNames: ReadonlySet<st
   return directMatch !== null && isManagedScriptPathValue(directMatch[1], scriptNames)
 }
 
-/** True only when Orca owns the entire command string, never for composite user commands. */
+/** True only when Kairo owns the entire command string, never for composite user commands. */
 export function isOwnedManagedHookCommand(
   command: string,
   scriptNames: ReadonlySet<string>,

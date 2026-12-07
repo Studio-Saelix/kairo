@@ -2,7 +2,7 @@ import { isSafePluginId } from './plugin-id-format'
 import { parseGitRepositoryIdentity } from '../catalog/plugin-marketplace'
 
 /**
- * Orca names a plugin's publisher after where the plugin comes from, the way a Go module path is
+ * Kairo names a plugin's publisher after where the plugin comes from, the way a Go module path is
  * its repository path: a catalog listing names it (Stably's catalogs use the repository owner), a
  * Git URL install uses the URL's owner, and a local folder uses `local`. The manifest's own
  * `publisher` is deprecated and never decides identity for a catalog or Git install.
@@ -30,7 +30,7 @@ export function localPluginPublisher(declared: string | undefined): string {
   return declared ?? LOCAL_PLUGIN_PUBLISHER
 }
 
-/** The manifest as Orca uses it: `publisher` is the derived one, whatever the file declared. */
+/** The manifest as Kairo uses it: `publisher` is the derived one, whatever the file declared. */
 export function withPluginPublisher<Manifest extends { publisher?: string }>(
   manifest: Manifest,
   publisher: string

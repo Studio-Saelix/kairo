@@ -23,7 +23,7 @@ afterEach(async () => {
 type Rig = Awaited<ReturnType<typeof rig>>
 type Hooks = Awaited<ReturnType<typeof agentHooks>>
 
-/** A Claude Code PreToolUse post from a terminal's pane, waiting on Orca's answer. */
+/** A Claude Code PreToolUse post from a terminal's pane, waiting on Kairo's answer. */
 const preToolUse = (r: Rig, hooks: Hooks, terminalTabId: string, session: string) => {
   const [tabId, leafId] = terminalTabId.split('::')
   return postHookEvent(

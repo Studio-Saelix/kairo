@@ -6,7 +6,7 @@ import { withoutByteOrderMark } from '../../../shared/text/byte-order-mark'
 // Bound startup/preview metadata reads independently of artifact payload sizes.
 export const PLUGIN_MANIFEST_MAX_BYTES = 1024 * 1024
 
-/** The manifest text with any BOM kept, for strict checks that must reject what older Orca cannot read. */
+/** The manifest text with any BOM kept, for strict checks that must reject what older Kairo cannot read. */
 export async function readPluginManifestFileText(rootDir: string): Promise<string> {
   const chunks: Buffer[] = []
   let totalBytes = 0

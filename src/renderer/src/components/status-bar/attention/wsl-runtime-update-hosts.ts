@@ -12,8 +12,8 @@ type WslRuntimeUpdateState = Pick<
 >
 
 /**
- * WSL hosts whose server holds back an update this Orca can still apply, matching the rows
- * WSL hosts settings offers Update on. A newer Orca's host refuses Update, and a host started
+ * WSL hosts whose server holds back an update this Kairo can still apply, matching the rows
+ * WSL hosts settings offers Update on. A newer Kairo's host refuses Update, and a host started
  * by SSH needs a restart instead, and a running move clears on its own, so none counts.
  */
 export function pendingWslRuntimeUpdateHostIds(

@@ -1,4 +1,4 @@
-// The machine's webhook routes in Orca Cloud, as calls; the paths and answers are the shared mirror's.
+// The machine's webhook routes in Kairo Cloud, as calls; the paths and answers are the shared mirror's.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import {

@@ -112,14 +112,14 @@ async function tellOnceLinked(
 }
 
 /**
- * This computer's Sign in card. Signed out of Orca Cloud: one line with Sign in, which tells the bot once
+ * This computer's Sign in card. Signed out of Kairo Cloud: one line with Sign in, which tells the bot once
  * this computer's link reads ok. Continue shows only once a read since the card opened, and since this
  * computer's sign-in last changed, says the link is ok; the automatic reply needs the same.
  */
 export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.JSX.Element {
   const t = useTranslate()
   const answering = useNativeChatOffer(bot.id, messageId)
-  // Signed in only while Orca Cloud takes this computer's sign-in, not merely while it has one.
+  // Signed in only while Kairo Cloud takes this computer's sign-in, not merely while it has one.
   const needsSignIn = useOrcaCloudNeedsSignIn()
   const link = useBotHostLinkReadSinceOpen(
     LOCAL_EXECUTION_HOST_ID,
@@ -138,7 +138,7 @@ export function SignInOffer({ bot, offer, messageId }: SignInOfferProps): React.
   if (link.fresh && connector === 'ok') {
     return <SignedInRow answering={answering} />
   }
-  // Signed in, but the link is down (refused, or can't reach Orca Cloud): nothing to tell the bot yet.
+  // Signed in, but the link is down (refused, or can't reach Kairo Cloud): nothing to tell the bot yet.
   if (link.fresh && (connector === 'refused' || connector === 'unreachable')) {
     return (
       <p className="text-xs text-muted-foreground">
@@ -179,7 +179,7 @@ function serverSignInReason(offer: ConnectorOffer, host: string, t: Translate): 
 
 /**
  * A server bot's Sign in card: the server's own sign-in, never this desktop's. Signed in only once the
- * verified server says so and its link to Orca Cloud takes it; a server whose state isn't known yet
+ * verified server says so and its link to Kairo Cloud takes it; a server whose state isn't known yet
  * keeps its own line.
  */
 export function ServerSignInOffer({
@@ -197,7 +197,7 @@ export function ServerSignInOffer({
   const offline = useBotHostOffline(bot.hostId)
   const reading = useBotHostOrcaAccountReading(bot.hostId)
   const linkRead = useBotHostLinkReadSinceOpen(bot.hostId, refreshBotHost).fresh
-  // Only positive proof, read now: a live, verified server signed in, and its link to Orca Cloud read
+  // Only positive proof, read now: a live, verified server signed in, and its link to Kairo Cloud read
   // since this card opened and saying ok. Having told the bot once proves nothing about it since.
   const ready =
     verified &&

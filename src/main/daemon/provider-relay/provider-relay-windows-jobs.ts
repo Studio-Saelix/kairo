@@ -201,7 +201,7 @@ export class ProviderRelayWindowsJobs {
   }
 
   /**
-   * After the agent's own exit (a live one is given its close first): one Orca stopped has its job
+   * After the agent's own exit (a live one is given its close first): one Kairo stopped has its job
    * end what it left behind, while one that exited on its own releases it, so what it launched on
    * purpose (a browser, a dev server) keeps running, as on macOS and Linux.
    */

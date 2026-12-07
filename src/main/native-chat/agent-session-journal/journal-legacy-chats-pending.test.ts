@@ -71,7 +71,7 @@ afterEach(async () => {
   }
 })
 
-/** This build's launch: absorbs what the older Orca wrote, then reads through its reader pool. */
+/** This build's launch: absorbs what the older Kairo wrote, then reads through its reader pool. */
 async function launch(stateDirectory: string) {
   const filename = await initializeJournalDomainDatabase(stateDirectory)
   const readers = new JournalSqlReaderPool(

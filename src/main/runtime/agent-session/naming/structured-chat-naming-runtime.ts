@@ -98,7 +98,7 @@ export function structuredChatNamingDeps(
       ) {
         return null
       }
-      // agy names a chat by sending Orca's prompt on the chat's sign-in, so only once opted in.
+      // agy names a chat by sending Kairo's prompt on the chat's sign-in, so only once opted in.
       const agyNamingAllowed = (): boolean =>
         getStore().getSettings().antigravityChatNaming === true
       if (useChatAgent && record.provider === 'antigravity' && !agyNamingAllowed()) {

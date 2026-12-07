@@ -48,7 +48,7 @@ export function relayedWslHostRefusal(
     ? null
     : {
         code: 'remote_runtime_unavailable',
-        message: 'The computer this WSL host runs on needs an Orca update to open it from here.'
+        message: 'The computer this WSL host runs on needs a Kairo update to open it from here.'
       }
 }
 
@@ -82,7 +82,7 @@ export async function callRelayedWslHost<TResult = unknown>(
   const refusal = UPDATER_WRITES.has(method)
     ? {
         code: 'forbidden',
-        message: 'Update this WSL host from Orca on the computer it runs on.'
+        message: 'Update this WSL host from Kairo on the computer it runs on.'
       }
     : relayedWslHostRefusal(target.pairedEnvironmentId)
   if (refusal) {

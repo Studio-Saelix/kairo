@@ -205,7 +205,7 @@ describe('extension load directories', () => {
 
   it('never lists the worker token as web-accessible, in any spelling', async () => {
     const directory = join(mocks.userData, 'browser-extensions', 'store-war', '1.0')
-    const resources = ['ORCA-EXTENSION-API-TOKEN.JSON', 'orca-extension-api-token.json', '*']
+    const resources = ['KAIRO-EXTENSION-API-TOKEN.JSON', 'orca-extension-api-token.json', '*']
     writeExtension(directory, {
       manifest_version: 3,
       name: 'Vault',

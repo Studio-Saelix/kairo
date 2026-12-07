@@ -33,7 +33,7 @@ export async function browserPasswordReauthMethod(): Promise<BrowserPasswordReau
 
 /**
  * Asks the OS to confirm the user before a password leaves the vault for display or the clipboard.
- * Why this is a confirmation step, not encryption: Touch ID here only gates Orca's own UI (Electron's
+ * Why this is a confirmation step, not encryption: Touch ID here only gates Kairo's own UI (Electron's
  * promptTouchID releases no key). Windows Hello and Linux have no Electron API, so they pass; the
  * Settings page says so.
  */

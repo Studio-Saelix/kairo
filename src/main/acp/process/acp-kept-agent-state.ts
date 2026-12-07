@@ -35,7 +35,7 @@ const ACP_RELAY_KEEP: ProviderRelayKeepSpec = {
   requests: [SET_MODEL, ...SESSION_REOPENS]
 }
 
-/** With the dialect's fixed housekeeping replies; never one for a request Orca shows the person. */
+/** With the dialect's fixed housekeeping replies; never one for a request Kairo shows the person. */
 export function acpRelayKeep(
   dialect: AcpLaunchSpec['dialect'],
   options?: { perSession?: boolean }
@@ -285,7 +285,7 @@ export function restorableAcpSession(
   kept: AcpKeptAgent,
   sessionId: string | undefined
 ): AcpSessionStarted | null {
-  // One that ended while Orca was closed still opens, so its last output reaches the chat first.
+  // One that ended while Kairo was closed still opens, so its last output reaches the chat first.
   const { initialize, sessionStart, modelId } = kept
   if (!initialize || !sessionStart) {
     return null

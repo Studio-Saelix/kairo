@@ -17,7 +17,7 @@ describe('the server names an agent already uses', () => {
     dirs.push(home)
     const codexHome = join(home, '.codex')
     mkdirSync(codexHome)
-    // `env_vars` is a Codex field Orca doesn't import; a url merged into this stdio entry stops Codex.
+    // `env_vars` is a Codex field Kairo doesn't import; a url merged into this stdio entry stops Codex.
     writeFileSync(
       join(codexHome, 'config.toml'),
       '[mcp_servers.pg]\ncommand = "pg-mcp"\nenv_vars = ["DATABASE_URL"]\n'

@@ -42,7 +42,7 @@ describe('orchestration.send --item to a terminal handle or session id', () => {
 
     await expect(
       mail.send(RANGER_THREAD, { to: 'term_9f3c', item: '2', type: 'dispatch', body: 'Fix login' })
-    ).rejects.toThrow(/orca orchestration worker-start --terminal term_9f3c --item 2 --spec/)
+    ).rejects.toThrow(/kairo orchestration worker-start --terminal term_9f3c --item 2 --spec/)
     await expect(
       mail.send(RANGER_THREAD, {
         to: 'terminal:term_9f3c',
@@ -50,11 +50,11 @@ describe('orchestration.send --item to a terminal handle or session id', () => {
         type: 'dispatch',
         body: 'Fix login'
       })
-    ).rejects.toThrow(/orca orchestration worker-start --terminal term_9f3c --item 2 --spec/)
+    ).rejects.toThrow(/kairo orchestration worker-start --terminal term_9f3c --item 2 --spec/)
     await expect(
       mail.send(RANGER_THREAD, { to: sessionRef, item: '2', type: 'dispatch', body: 'Fix login' })
     ).rejects.toThrow(
-      new RegExp(`orca orchestration worker-start --terminal ${sessionRef} --item 2 --spec`)
+      new RegExp(`kairo orchestration worker-start --terminal ${sessionRef} --item 2 --spec`)
     )
 
     expect(mail.db.db.prepare('SELECT COUNT(*) AS n FROM messages').get()).toEqual({ n: 0 })

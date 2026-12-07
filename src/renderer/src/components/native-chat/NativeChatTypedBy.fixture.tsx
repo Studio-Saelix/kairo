@@ -10,7 +10,7 @@ import {
 import { NativeChatUserMessageRow } from './messages/rows/NativeChatUserMessageRow'
 import { NativeChatQueuedMessageCard } from './queue/NativeChatQueuedMessageCard'
 
-// The fixture window has no Orca sign-in, so the host's comparison (`own: false`) decides.
+// The fixture window has no Kairo sign-in, so the host's comparison (`own: false`) decides.
 const SAM = { name: 'Sam Lee', accountId: 'sam', own: false, computer: "Sam's MacBook Pro" }
 const MIRRORED = 'm-mirrored'
 

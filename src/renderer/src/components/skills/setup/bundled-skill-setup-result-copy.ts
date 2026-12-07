@@ -28,7 +28,7 @@ const RESULT_HEADLINE_ORDER: readonly BundledSkillOutcomeText[] = [
   'Linked'
 ]
 
-/** Why setup can't finish: the first location Orca must leave and can't replace. */
+/** Why setup can't finish: the first location Kairo must leave and can't replace. */
 export function bundledSkillSetupAttentionMessage(plan: BundledSkillPlan): string {
   const blocked = plan.skills
     .flatMap((entry) => entry.ops)

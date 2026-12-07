@@ -45,7 +45,7 @@ export type PluginCatalogReleaseReport = {
   /** Git failed for a reason other than a missing repository or commit, so the CLI asks the
    *  author to fix Git rather than commit. */
   gitError?: string
-  /** The `origin` owner Orca lists the plugin under differs from the declared publisher. */
+  /** The `origin` owner Kairo lists the plugin under differs from the declared publisher. */
   ownerWarning?: string
 }
 
@@ -118,7 +118,7 @@ async function committedReleaseEntry(
     let rawManifest: unknown
     let encodingErrors: string[]
     try {
-      // Why strict: catalog CI and older Orca reject a BOM the tolerant runtime reader strips.
+      // Why strict: catalog CI and older Kairo reject a BOM the tolerant runtime reader strips.
       ;({ raw: rawManifest, errors: encodingErrors } = parsePluginFileText(
         await readPluginManifestFileText(tree)
       ))
@@ -186,7 +186,7 @@ async function committedReleaseEntry(
   }
 }
 
-// Why a warning: Orca derives the publisher from the owner; older Orca refuses a declared one that differs.
+// Why a warning: Kairo derives the publisher from the owner; older Kairo refuses a declared one that differs.
 async function publisherOwnerWarning(pluginDir: string): Promise<string | undefined> {
   const remote = await gitText(pluginDir, ['remote', 'get-url', 'origin']).catch(() => '')
   const owner = parseGitRepositoryIdentity(remote)?.owner?.toLowerCase()

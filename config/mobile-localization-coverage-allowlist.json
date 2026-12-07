@@ -2,7 +2,7 @@
   {
     "filePath": "mobile/app/mobile-onboarding.tsx",
     "kind": "jsx-text",
-    "text": "Orca",
+    "text": "Kairo",
     "dynamic": false,
     "count": 1
   },
@@ -23,35 +23,35 @@
   {
     "filePath": "mobile/src/browser/pane-view/MobileBrowserPageKeys.tsx",
     "kind": "object-property:label",
-    "text": "⇧Tab",
+    "text": "\u21e7Tab",
     "dynamic": false,
     "count": 1
   },
   {
     "filePath": "mobile/src/browser/pane-view/MobileBrowserPageKeys.tsx",
     "kind": "object-property:label",
-    "text": "⌘",
+    "text": "\u2318",
     "dynamic": false,
     "count": 1
   },
   {
     "filePath": "mobile/src/browser/pane-view/MobileBrowserPageKeys.tsx",
     "kind": "object-property:label",
-    "text": "⌥",
+    "text": "\u2325",
     "dynamic": false,
     "count": 1
   },
   {
     "filePath": "mobile/src/browser/pane-view/MobileBrowserPageKeys.tsx",
     "kind": "object-property:label",
-    "text": "⌃",
+    "text": "\u2303",
     "dynamic": false,
     "count": 1
   },
   {
     "filePath": "mobile/src/browser/pane-view/MobileBrowserPageKeys.tsx",
     "kind": "object-property:label",
-    "text": "⇧",
+    "text": "\u21e7",
     "dynamic": false,
     "count": 1
   },
@@ -240,7 +240,7 @@
   {
     "filePath": "mobile/src/home/MobileHomeTopBar.tsx",
     "kind": "jsx-text",
-    "text": "Orca",
+    "text": "Kairo",
     "dynamic": false,
     "count": 1
   },
@@ -261,7 +261,7 @@
   {
     "filePath": "mobile/src/onboarding/NotificationOnboardingPreview.tsx",
     "kind": "jsx-text",
-    "text": "Orca",
+    "text": "Kairo",
     "dynamic": false,
     "count": 1
   },
@@ -352,7 +352,7 @@
   {
     "filePath": "mobile/src/settings/about-screen.tsx",
     "kind": "jsx-text",
-    "text": "Orca",
+    "text": "Kairo",
     "dynamic": false,
     "count": 1
   },
@@ -583,7 +583,7 @@
   {
     "filePath": "mobile/src/terminal/key-input/terminal-key-definitions.ts",
     "kind": "object-property:label",
-    "text": "⇧Tab",
+    "text": "\u21e7Tab",
     "dynamic": false,
     "count": 1
   },

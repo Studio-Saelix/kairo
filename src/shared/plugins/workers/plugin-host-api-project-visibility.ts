@@ -3,7 +3,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { PLUGIN_HOST_ID_MAX_LENGTH } from './plugin-host-api-workspace-methods'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
-/** Host API 1.9: hide a project from Orca's sidebar, or show it again, as its project menu does. */
+/** Host API 1.9: hide a project from Kairo's sidebar, or show it again, as its project menu does. */
 
 const projectSetHiddenParams = lazyZodSchema(() =>
   z.strictObject({

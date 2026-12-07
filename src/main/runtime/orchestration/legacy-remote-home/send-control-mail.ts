@@ -61,7 +61,7 @@ export function sendFederatedControlMail(args: {
   if (params.interrupt) {
     throw new OrchestrationError(
       'unsupported_capability',
-      `Federated Dispatch ${dispatchId} does not support --interrupt; start a fresh worker after updating its Orca server.`
+      `Federated Dispatch ${dispatchId} does not support --interrupt; start a fresh worker after updating its Kairo server.`
     )
   }
   if (params.delivery === 'immediate') {
@@ -78,7 +78,7 @@ export function sendFederatedControlMail(args: {
     )
   }
   revalidateLegacyCoordinator?.()
-  // Refused here, not on the paired Orca's import, where a refusal would stall its relay.
+  // Refused here, not on the paired Kairo's import, where a refusal would stall its relay.
   const callerPayload = callerMailProvenance({ from, payload: params.payload })
   const relay = db.enqueueFederationRelay({
     dispatchId,

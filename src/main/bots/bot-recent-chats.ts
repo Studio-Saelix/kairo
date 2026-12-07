@@ -18,7 +18,7 @@ export const BOT_RECENT_CHATS = {
 } as const
 
 export type BotRecentChat = {
-  /** Its Orca session id as `kairo bot chats` lists it, which `--chat` takes. */
+  /** Its Kairo session id as `kairo bot chats` lists it, which `--chat` takes. */
   id: string
   title: string | null
   lastActivityAt: number

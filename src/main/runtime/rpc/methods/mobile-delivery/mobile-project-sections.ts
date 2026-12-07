@@ -28,7 +28,7 @@ export const MOBILE_PROJECT_SECTIONS_METHODS = [
       if (snapshot.catalog !== null) {
         return snapshot
       }
-      // Before a renderer publishes a snapshot (always on headless orca serve), serve this host's own store.
+      // Before a renderer publishes a snapshot (always on headless kairo serve), serve this host's own store.
       const store = runtime.peekStore()
       return store ? { catalog: readOwnSidebarProjectCatalog(store) } : snapshot
     }

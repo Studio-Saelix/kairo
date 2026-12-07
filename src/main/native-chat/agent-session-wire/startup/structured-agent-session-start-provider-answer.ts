@@ -23,7 +23,7 @@ export type OpenedProvider = StructuredAgentSessionProviderOpenResult & {
   acquisitionGeneration: string
 }
 
-/** Orca could not record or apply what the open answered; nothing about the agent says retry. */
+/** Kairo could not record or apply what the open answered; nothing about the agent says retry. */
 export function refusedStart(): AgentSessionStartFailure {
   return new AgentSessionStartFailure(
     new Error('Kairo could not record what the agent answered at its start'),
@@ -33,7 +33,7 @@ export function refusedStart(): AgentSessionStartFailure {
 }
 
 /** Reconcile uncertain rewind before delivery; persistent uncertainty fails startup with the
- *  adapter's verdict on its read, or as final when Orca's own reading failed. */
+ *  adapter's verdict on its read, or as final when Kairo's own reading failed. */
 export async function readRewindAtStart(
   context: StructuredAgentSessionProviderStartedContext,
   event: OpenedProvider,

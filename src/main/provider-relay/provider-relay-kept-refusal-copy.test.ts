@@ -25,20 +25,20 @@ async function refusalText(refusing: Promise<unknown>): Promise<string | undefin
   )?.text
 }
 
-it('a failed reattach names a newer Orca only when its daemon start still keeps the run', async () => {
+it('a failed reattach names a newer Kairo only when its daemon start still keeps the run', async () => {
   installProviderRelayRunGate(async () => 'kept')
   const settle = (newerRefused: boolean) =>
     settleEndedKeptProviderRelay(CHAT, RUNNING, { newerRefused, connected: false })
   expect(await refusalText(settle(true))).toBe(
-    "This chat's agent may still be running under a newer version of Orca, so this version won't start a second one. Update Orca to reconnect to it."
+    "This chat's agent may still be running under a newer version of Kairo, so this version won't start a second one. Update Kairo to reconnect to it."
   )
   expect(await refusalText(settle(false))).toBe(
-    "Orca can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Orca reconnects to it."
+    "Kairo can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Kairo reconnects to it."
   )
-  // Not kept, only unproven: no newer Orca is known to hold it.
+  // Not kept, only unproven: no newer Kairo is known to hold it.
   installProviderRelayRunGate(async () => 'unknown')
   expect(await refusalText(settle(true))).toBe(
-    "Orca can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Orca reconnects to it."
+    "Kairo can't reach this chat's agent, which may still be running, so it won't start a second one. Send again once Kairo reconnects to it."
   )
 })
 

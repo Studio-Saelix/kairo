@@ -479,7 +479,7 @@ describe('a held message and a cloud read that cross', () => {
   it('settles a message kept from an earlier run that the cloud no longer lists, so its chat goes live', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'shared-bot-aged-'))
     dirs.push(dir)
-    // Held, then Orca quit before any read listed it; the cloud aged it out meanwhile.
+    // Held, then Kairo quit before any read listed it; the cloud aged it out meanwhile.
     const kept = entry({
       hostKey: HOST_KEY,
       held: [{ clientMessageId: 'm1', chat: { sessionId: 'chat-0001' }, text: 'Hi', sentAt: 0 }]

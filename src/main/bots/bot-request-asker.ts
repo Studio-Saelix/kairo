@@ -28,7 +28,7 @@ import { requestTextOf } from './bot-request-text'
 import { requestTurnAskedBy } from './bot-request-askers-of'
 import { runActsFor } from '../../shared/bots/bot-home-of'
 
-/** The conversation a request came in, as Orca Cloud names it. */
+/** The conversation a request came in, as Kairo Cloud names it. */
 export type BotRequestConversation = { source: ConnectorSource; externalId: string }
 
 /** Where the turn's message was asked: an issue key, owner/repo#N or Slack channel id, with a link
@@ -51,7 +51,7 @@ export type BotActingTurn = {
   /** The turn record that was newest when this was read: the turn running a send, never a later one. */
   turnItemId?: string
   askers: BotRequestAsker[]
-  /** Who asked this turn: its stamped people, or the owner for a message typed in Orca. Labels and
+  /** Who asked this turn: its stamped people, or the owner for a message typed in Kairo. Labels and
    *  answer routes read this; every check reads askers. */
   askedBy: BotRequestAsker[]
   /** The text of the person's message, for the record. */
@@ -65,7 +65,7 @@ export type BotActingTurn = {
   /** The owner typed every message this turn took at the host's own window: it acts for the owner,
    *  whomever its conversation acts for. */
   typedByOwner?: true
-  /** A paired device Orca can't place as the owner typed a message this turn took: it never acts
+  /** A paired device Kairo can't place as the owner typed a message this turn took: it never acts
    *  for the owner, though its conversation does (Home Chat, a chat the owner started). */
   typedByAnother?: true
   /** An automation's run opened it: it acts for the owner, whomever its conversation acts for. */
@@ -83,11 +83,11 @@ export type BotActingTurn = {
 }
 
 export type BotActingTurnLookups = {
-  /** Whether a message is a bot request Orca admitted. */
+  /** Whether a message is a bot request Kairo admitted. */
   isBotRequest: (messageId: string) => boolean
-  /** Whom an admitted bot request acts for, from Orca's record of it; null when unreadable. */
+  /** Whom an admitted bot request acts for, from Kairo's record of it; null when unreadable. */
   botRequestActsFor: (messageId: string) => BotRequestActsFor | null
-  /** Whom the conversation acts for, as Orca recorded it when the conversation started. */
+  /** Whom the conversation acts for, as Kairo recorded it when the conversation started. */
   conversationActsFor: readonly BotRequestAsker[]
   /** The thread, issue or pull request an automation run's event happened on: the run the prompt
    *  records, when it records one. */
@@ -102,7 +102,7 @@ export type BotActingTurnLookups = {
 
 const noName = (): null => null
 
-/** The people Orca recorded on a bot request: whom the chain acts for, who asked at its start, and
+/** The people Kairo recorded on a bot request: whom the chain acts for, who asked at its start, and
  *  the event that started the chain when one did. */
 export type BotRequestActsFor = {
   askers: BotRequestAsker[]
@@ -152,7 +152,7 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
   const wokenAt = body.memorySource
     ? (lookups.automationPlace?.(body.automationRun) ?? null)
     : undefined
-  // A person's connector message whose asker didn't parse is someone Orca can't name, never the owner;
+  // A person's connector message whose asker didn't parse is someone Kairo can't name, never the owner;
   // an event no one asked through acts for its conversation, like an automation's prompt.
   if (body.origin === 'connector' && !body.memorySource) {
     return { kind: 'asker', asker: { kind: 'unknown' }, ...(wokenAt ? { wokenAt } : {}) }
@@ -169,7 +169,7 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
     kind: 'conversation',
     ...(wokenAt !== undefined ? { wokenAt } : {}),
     ...(body.memorySource && body.triggeredBy ? { triggeredBy: body.triggeredBy } : {}),
-    // Only Orca writes a run's record on a message; no client can send one.
+    // Only Kairo writes a run's record on a message; no client can send one.
     ...(body.automationRun
       ? { run: body.automationRun.home ? { home: body.automationRun.home } : {} }
       : {})
@@ -250,7 +250,7 @@ export function readBotActingTurnWithin(
     )
     const first = readings.find((entry) => entry.reading.kind === 'request')
     if (first) {
-      // The people each request was for, from Orca's records, never the sending bot's text; with the
+      // The people each request was for, from Kairo's records, never the sending bot's text; with the
       // conversation's and anyone stamped in the same turn, so a mixed turn is held to the least trusted.
       const records = requestIds.map((messageId) => lookups.botRequestActsFor(messageId))
       const origin = records.find((record) => record?.origin)?.origin
@@ -317,7 +317,7 @@ export function readBotActingTurnWithin(
       )
       // Only the newest turn: one a worker's report reads back to is not the turn now running.
       const typedByOwner = index === 0 && window.every((item) => typedInOrcaByOwner(item, sends))
-      // An unstamped message is the owner's own; a paired device Orca can't place as the owner asked
+      // An unstamped message is the owner's own; a paired device Kairo can't place as the owner asked
       // as someone it can't name.
       const askedBy = openers.flatMap((entry): readonly BotRequestAsker[] =>
         entry.reading.kind === 'asker'
@@ -373,7 +373,7 @@ export function readBotActingTurnWithin(
 }
 
 /** Whether the turn acts for the owner: the owner typed it at the host's window, or everyone it acts
- *  for is the owner and no paired device Orca can't place as the owner typed in it. Every Slack
+ *  for is the owner and no paired device Kairo can't place as the owner typed in it. Every Slack
  *  action's turnFor and the "asked by" line on owner writes read this. */
 export function turnActsForOwner(
   turn: Pick<BotActingTurn, 'askers' | 'typedByOwner' | 'typedByAnother'>

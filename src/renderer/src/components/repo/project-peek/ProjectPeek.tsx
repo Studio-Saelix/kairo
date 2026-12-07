@@ -50,7 +50,7 @@ function ExternalLinkLine({
       </div>
     )
   }
-  // Reads as a plain link; it opens in the system browser rather than navigating Orca.
+  // Reads as a plain link; it opens in the system browser rather than navigating Kairo.
   return (
     <a
       href={url}

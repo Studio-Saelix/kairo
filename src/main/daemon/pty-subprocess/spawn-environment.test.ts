@@ -62,7 +62,7 @@ it('suppresses the Oh-My-Zsh update prompt only for startup commands, keeping ca
   ).toBe('false')
 })
 
-it('strips the compatibility layer Windows applied to Orca.exe before spawning a pane (#58145)', () => {
+it('strips the compatibility layer Windows applied to Kairo.exe before spawning a pane (#58145)', () => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
   vi.stubEnv('__COMPAT_LAYER', 'DetectorsAppHealth')
 

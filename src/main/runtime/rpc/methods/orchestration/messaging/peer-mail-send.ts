@@ -36,7 +36,7 @@ import {
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
-/** `send --on <server>`: this Orca carries the mail and keeps the conversation the replies come back on. */
+/** `send --on <server>`: this Kairo carries the mail and keeps the conversation the replies come back on. */
 export async function sendPeerMail(args: {
   params: z.infer<typeof SendParams> & { on: string }
   runtime: OrcaRuntimeService
@@ -89,7 +89,7 @@ export async function sendPeerMail(args: {
     localPaneKey: caller.paneKey
   })
   const id = peerMailMessageId(args.orchestrationMutation)
-  // An Orca from before files keeps the words and drops the files, so they go only where they're taken.
+  // A Kairo from before files keeps the words and drops the files, so they go only where they're taken.
   const files = server.takesFiles ? params.files : undefined
   const attachments = await uploadPeerMailFiles(runtime, server, { ...params, files })
   const warnings: SendRecipientWarning[] =

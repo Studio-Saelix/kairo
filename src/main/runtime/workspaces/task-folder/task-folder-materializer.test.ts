@@ -20,7 +20,7 @@ async function initRealGitRepo(
   await fs.mkdir(repoDir, { recursive: true })
   await execFileAsync('git', ['init', '-b', 'main'], { cwd: repoDir })
   await execFileAsync('git', ['config', 'user.email', 'test@orca.local'], { cwd: repoDir })
-  await execFileAsync('git', ['config', 'user.name', 'Orca Test'], { cwd: repoDir })
+  await execFileAsync('git', ['config', 'user.name', 'Kairo Test'], { cwd: repoDir })
   for (const [rel, content] of Object.entries(initialFiles)) {
     const full = path.join(repoDir, rel)
     await fs.mkdir(path.dirname(full), { recursive: true })

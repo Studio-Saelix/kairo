@@ -35,7 +35,7 @@ export class ProviderRelay {
   private readonly cut = new ProviderRelayCut()
   /** The agent's stdout finished draining (EOF or post-exit flush settled). */
   stdoutEnded = false
-  /** Orca stopped this agent (a chat's close, idle stop, lost output, shutdown), not its own exit. */
+  /** Kairo stopped this agent (a chat's close, idle stop, lost output, shutdown), not its own exit. */
   closeRequested = false
   private disposed = false
   private readonly stdoutPipe: ProviderRelayStdoutPipe

@@ -163,7 +163,7 @@ export async function prepareWorkerStart(
     )
   }
   if (params.on && params.terminal?.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) {
-    // Refused here, before any remote call: an Orca session ID names a chat only on its own host.
+    // Refused here, before any remote call: a Kairo session ID names a chat only on its own host.
     throw new OrchestrationError(
       SESSION_CODES.hostBoundary,
       `${params.terminal} names a chat by its Kairo session ID, which identifies it only on the host that runs it. Run worker-start on that host. No effects were applied.`,
@@ -191,11 +191,11 @@ export async function prepareWorkerStart(
   if (params.botOwner && orchestrationCaller?.kind !== 'peer') {
     throw new OrchestrationError(
       'invalid_argument',
-      'Only the paired Orca coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
+      'Only the paired Kairo coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
       { effectsApplied: false }
     )
   }
-  // A paired Orca's new-child nests under its own workspace, named by the parent it sends.
+  // A paired Kairo's new-child nests under its own workspace, named by the parent it sends.
   // A retry without --worktree may inherit the retried Dispatch's workspace below.
   if (params.worktree !== undefined || !params.retryOf) {
     assertPeerWorkerPlacement(orchestrationCaller, followUp, params, placement)

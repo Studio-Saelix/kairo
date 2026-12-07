@@ -49,7 +49,7 @@ const inFlight = new Map<string, HostRead>()
  * Ask the host for its setting. One read per host at a time; a request made while one is pending
  * (the host's `settingsChanged`, regained contact) marks it dirty: its answer is not remembered, and
  * one trailing read follows so the change is never lost. A failed read keeps the last known value;
- * an answer without the setting marks the host as an older Orca that lacks it.
+ * an answer without the setting marks the host as an older Kairo that lacks it.
  * An answer is also dropped when a newer authoritative value landed meanwhile (a write from the
  * Settings control, the host being forgotten), so a slow read never reverts it. Nothing outlives
  * the read: a forgotten host keeps no state here.
@@ -73,7 +73,7 @@ function startHostRead(environmentId: string, reader: Reader): HostRead {
   read.settled = reader(environmentId)
     .then((settings) => {
       if (!read.dirty && !authority.revoked) {
-        // A host that knows the setting always sends it; an answer without it is an older Orca.
+        // A host that knows the setting always sends it; an answer without it is an older Kairo.
         if (settings.prAutoRefresh === undefined) {
           noteHostLacksPRAutoRefresh(environmentId)
         } else {

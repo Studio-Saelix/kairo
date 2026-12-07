@@ -1,4 +1,4 @@
-// A bot's Slack thread chat posting the owner's Orca messages back to the thread: who it starts on
+// A bot's Slack thread chat posting the owner's Kairo messages back to the thread: who it starts on
 // for, what each message's post came to, and what the chat shows of it, on desktop and phone alike.
 import type { ConnectorAsker } from './connector-cloud-contract'
 import type { ConnectorMessageAsker } from '../connector-message-asker'
@@ -112,7 +112,7 @@ export function slackThreadUrl(externalId: string): string | null {
   return place.threadTs ? `${base}/thread/${place.channelId}-${place.threadTs}` : base
 }
 
-// The thread link slackThreadUrl writes, the same one Orca Cloud puts on a Slack message it delivers.
+// The thread link slackThreadUrl writes, the same one Kairo Cloud puts on a Slack message it delivers.
 const SLACK_THREAD_LINK =
   /^https:\/\/app\.slack\.com\/client\/([A-Z0-9]+)\/([CG][A-Z0-9]+)\/thread\/\2-(\d+\.\d+)$/
 
@@ -122,7 +122,7 @@ export function slackThreadRefOfLink(link: string): string | null {
   return match ? `slack:${match[1]}:${match[2]}:${match[3]}` : null
 }
 
-/** The "You · Slack" tag's facts for the owner's message posted to the thread from Orca. */
+/** The "You · Slack" tag's facts for the owner's message posted to the thread from Kairo. */
 export function slackMirrorPostedAsker(
   link: Pick<ExternalConversationLink, 'externalId' | 'opener'>
 ): ConnectorMessageAsker {

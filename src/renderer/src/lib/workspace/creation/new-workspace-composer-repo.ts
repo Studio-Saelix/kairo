@@ -13,7 +13,7 @@ import { isRepoHiddenFromProjects } from '../../../../../shared/project/catalog/
 
 type RuntimeEnvironmentSource = Pick<PublicKnownRuntimeEnvironment, 'id' | 'source'>
 
-/** Per-workspace runtimes come in two kinds: runtime-owned SSH targets and ephemeral-VM Orca servers. */
+/** Per-workspace runtimes come in two kinds: runtime-owned SSH targets and ephemeral-VM Kairo servers. */
 function isPerWorkspaceRuntimeRepo(
   repo: Repo,
   runtimeEnvironments: readonly RuntimeEnvironmentSource[]

@@ -1,10 +1,10 @@
 // Who made an item event, as unseen marks compare people: the one rule for "changed by someone else".
 import type { BotItemActor } from '../../shared/bots/bot-items'
 
-/** The owner's viewer key; a teammate's is their Orca account. */
+/** The owner's viewer key; a teammate's is their Kairo account. */
 export const BOT_ITEM_OWNER_VIEWER = ''
 
-/** An event's author as a viewer: the owner, a teammate by account, or null for an agent or Orca. */
+/** An event's author as a viewer: the owner, a teammate by account, or null for an agent or Kairo. */
 export function botItemAuthorViewer(actor: BotItemActor): string | null {
   return actor.kind === 'owner' ? (actor.person?.accountId ?? BOT_ITEM_OWNER_VIEWER) : null
 }

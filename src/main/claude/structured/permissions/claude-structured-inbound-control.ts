@@ -118,7 +118,7 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
 
 type ClaudeExitHandler = NonNullable<ClaudeStreamJsonConnectionHandlers['onExit']>
 
-/** One process's permission handlers. Only Orca's Full access launch grants auto-allow; Own settings
+/** One process's permission handlers. Only Kairo's Full access launch grants auto-allow; Own settings
  *  never does, whatever Claude reports, and no other process's launch or reports carry over. */
 export function claudeLaunchPermissions(
   deps: Omit<ClaudePermissionCallbackDeps, 'fullAccessAt' | 'readOnly'>,

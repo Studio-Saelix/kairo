@@ -87,7 +87,7 @@ export function BrowserUserAgentSetting(): React.JSX.Element {
       </span>
     )
   } else if (status.identity.configuredMode === null) {
-    // Name the CLI escape: UI reset could overwrite newer Orca data, but refusal still needs an actionable recovery route.
+    // Name the CLI escape: UI reset could overwrite newer Kairo data, but refusal still needs an actionable recovery route.
     control = (
       <div className="space-y-1 text-right">
         <div className="text-xs text-destructive">

@@ -24,7 +24,7 @@ import { agentModelCatalogStore } from '../native-chat/agent-model-catalog/agent
 export type AntigravityAgySignIn = 'signedIn' | 'signedOut' | 'unknown' | 'notInstalled'
 
 /** Whether new chats run on agy's own home and login: only the Google account method. Every other
- *  choice, a malformed one, or one still being saved runs on Orca's home, whose settings.json
+ *  choice, a malformed one, or one still being saved runs on Kairo's home, whose settings.json
  *  names the method agy then uses. */
 function savedChatAuthMethod(value: unknown): string | null {
   try {
@@ -191,13 +191,13 @@ export function noteAntigravityAgySignedIn(
 }
 let lastRunsInOrcaHome = false
 
-/** Whether the latest new-chat answer runs chats in a home Orca owns, which loads skill folders but
+/** Whether the latest new-chat answer runs chats in a home Kairo owns, which loads skill folders but
  *  not `~/.gemini`'s plugins; false before any. */
 export function lastAntigravityChatRunsInOrcaHome(): boolean {
   return lastRunsInOrcaHome
 }
 
-/** Where new chats run on this host for the saved method: agy's own home (true) or Orca's. */
+/** Where new chats run on this host for the saved method: agy's own home (true) or Kairo's. */
 export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
   const personal = savedChatAuthIsPersonal(savedAuth)
   lastRunsInOrcaHome = !personal

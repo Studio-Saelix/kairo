@@ -228,7 +228,7 @@ describe('HermesHookService', () => {
       )
     ).toEqual(files)
 
-    // Hermes would refuse these, so Orca writes nothing for them.
+    // Hermes would refuse these, so Kairo writes nothing for them.
     for (const args of ['-p ghost', '-p missing', '-p "Bad Name"', '-p "']) {
       await installWith(args)
     }
@@ -335,7 +335,7 @@ describe('HermesHookService', () => {
       terminal: { client_env_passthrough: expect.arrayContaining(['ORCA_AGENT_PANE']) }
     })
 
-    // A terminal section Orca cannot edit safely must not keep the plugin out.
+    // A terminal section Kairo cannot edit safely must not keep the plugin out.
     const anchored = join(root, 'profiles', 'anchored')
     const anchoredConfig = `plugins:\n  enabled: [${HERMES_PLUGIN_NAME}]\nterminal: &t\n  cwd: .\n`
     mkdirSync(anchored, { recursive: true })

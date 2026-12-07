@@ -50,7 +50,7 @@ describe('wslHostDeferredUpdateRequest', () => {
     }
   })
 
-  it('offers no Update for a newer Orca host or no deferral', () => {
+  it('offers no Update for a newer Kairo host or no deferral', () => {
     expect(wslHostDeferredUpdateRequest(deferred(ORCAD_HOST_NEWER_DEFERRAL_CODE))).toBeNull()
     expect(wslHostDeferredUpdateRequest(null)).toBeNull()
   })

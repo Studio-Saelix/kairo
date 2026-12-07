@@ -28,7 +28,7 @@ export type AppMemory = UsageValues & {
   main: UsageValues
   renderer: UsageValues
   other: UsageValues
-  /** Oldest-first memory samples (bytes) for the whole Orca app; empty before the first snapshot. */
+  /** Oldest-first memory samples (bytes) for the whole Kairo app; empty before the first snapshot. */
   history: number[]
 }
 
@@ -65,7 +65,7 @@ export type WorktreeMemory = UsageValues & {
 /** A teammate's terminals and chats running on this computer in a shared workspace, one per teammate.
  *  Ids are opaque: a teammate's own workspace key never leaves main. */
 export type TeammateMemory = UsageValues & {
-  /** The teammate's Orca account. */
+  /** The teammate's Kairo account. */
   teammateId: string
   /** As their share row names them (name, else email). */
   name: string

@@ -30,7 +30,7 @@ export type WslHostDeferredUpdateAction =
 export function wslHostDeferredUpdateAction(
   deferred: WslHostDeferredUpdate | null | undefined
 ): WslHostDeferredUpdateAction {
-  // A newer Orca's host refuses Update; Force stays in the menu.
+  // A newer Kairo's host refuses Update; Force stays in the menu.
   if (!deferred || deferred.code === ORCAD_HOST_NEWER_DEFERRAL_CODE) {
     return null
   }
@@ -57,7 +57,7 @@ export type WslHostDeferredUpdateRequest = {
   pastLiveTerminals?: WslHostPastLiveTerminals
 }
 
-/** Always an Update, so its admission keeps refusing a newer Orca's host; never Force. */
+/** Always an Update, so its admission keeps refusing a newer Kairo's host; never Force. */
 export function wslHostDeferredUpdateRequest(
   deferred: WslHostDeferredUpdate | null | undefined
 ): WslHostDeferredUpdateRequest | null {
@@ -114,19 +114,19 @@ function stoppedServerLine(deferred: WslHostDeferredUpdate, t: Translate): strin
   if (deferred.forceable) {
     return t(
       'auto.components.settings.wslHosts.stoppedServer',
-      'Orca’s server on this host stopped and couldn’t restart. Update to repair it; open terminals keep running.'
+      'Kairo’s server on this host stopped and couldn’t restart. Update to repair it; open terminals keep running.'
     )
   }
   // The live daemon is one the update cannot attach, so updating would cut its terminals off.
   if (deferred.code === ORCAD_UPDATE_STRANDS_LIVE_TERMINALS_CODE) {
     return t(
       'auto.components.settings.wslHosts.stoppedServerTerminalsRunning',
-      'Orca’s server on this host stopped and can’t be updated while its terminals run. Close them, then update.'
+      'Kairo’s server on this host stopped and can’t be updated while its terminals run. Close them, then update.'
     )
   }
   return t(
     'auto.components.settings.wslHosts.stoppedServerRetry',
-    'Orca’s server on this host stopped and couldn’t restart. Try the update again.'
+    'Kairo’s server on this host stopped and couldn’t restart. Try the update again.'
   )
 }
 
@@ -138,7 +138,7 @@ export function wslHostUpdateAnywayMessage(
   return deferred.incumbentStopped
     ? t(
         'auto.components.settings.wslHosts.stoppedServerConfirm',
-        'Orca’s server on this host isn’t running, so nothing runs inside it. Updating starts the new server, and terminals in the kept terminal daemon keep running.'
+        'Kairo’s server on this host isn’t running, so nothing runs inside it. Updating starts the new server, and terminals in the kept terminal daemon keep running.'
       )
     : uncountedForceUpdateMessage(t)
 }

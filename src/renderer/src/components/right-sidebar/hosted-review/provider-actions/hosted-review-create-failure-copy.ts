@@ -223,7 +223,7 @@ function failureCopyFor(
   return copy ? { copy, shortLabel: labels.shortLabel } : null
 }
 
-/** The sentence for an Orca-authored create failure in the UI language, or null for an unknown reason. */
+/** The sentence for a Kairo-authored create failure in the UI language, or null for an unknown reason. */
 export function hostedReviewCreateFailureMessage(
   reason: CreateHostedReviewFailureReason,
   provider: HostedReviewProvider,

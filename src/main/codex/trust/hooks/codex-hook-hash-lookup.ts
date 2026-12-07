@@ -217,7 +217,7 @@ export function resolveCodexHookAnswerForLaunch(waitMs: number): Promise<CodexHo
   )
 }
 
-/** Include all remembered versions to recognize Orca's earlier approvals. */
+/** Include all remembered versions to recognize Kairo's earlier approvals. */
 export function readEveryKnownCodexHookHashes(): CodexHookHashes[] {
   return [...readAnsweredCodexHookHashes(), ...readEveryMemoizedCodexHookHashes()]
 }

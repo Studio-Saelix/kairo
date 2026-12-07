@@ -388,7 +388,7 @@ afterEach(() => {
 })
 
 describe('local and adopted turn ends in a thread-linked bot chat', () => {
-  it('sends no turn-ended event when a mail-woken Orca-only turn is stopped', async () => {
+  it('sends no turn-ended event when a mail-woken Kairo-only turn is stopped', async () => {
     const harness = (activeHarness = createHarness())
     const { events, wireEvents } = harness.startSeam()
     const opener = mailOpener('mail-1', false)
@@ -480,7 +480,7 @@ describe('local and adopted turn ends in a thread-linked bot chat', () => {
     )
   })
 
-  it('ends an adopted Orca-only turn across a restart when the snapshot re-adopts it', async () => {
+  it('ends an adopted Kairo-only turn across a restart when the snapshot re-adopts it', async () => {
     const harness = (activeHarness = createHarness())
     const first = harness.startSeam()
     const opener = mailOpener('mail-adopted-1', false)
@@ -515,7 +515,7 @@ describe('local and adopted turn ends in a thread-linked bot chat', () => {
       opener,
       outcome: 'cancellation',
       at: 8_000,
-      assistantText: 'should stay in Orca'
+      assistantText: 'should stay in Kairo'
     })
 
     expect(second.events).toEqual([
@@ -538,7 +538,7 @@ describe('local and adopted turn ends in a thread-linked bot chat', () => {
     expect(harness.link().adoptedTurn).toBeUndefined()
   })
 
-  it('ends an adopted Orca-only turn across a restart even if the snapshot missed its opener', async () => {
+  it('ends an adopted Kairo-only turn across a restart even if the snapshot missed its opener', async () => {
     const harness = (activeHarness = createHarness())
     const first = harness.startSeam()
     const opener = mailOpener('mail-adopted-2', false)
@@ -564,7 +564,7 @@ describe('local and adopted turn ends in a thread-linked bot chat', () => {
       opener,
       outcome: 'cancellation',
       at: 10_000,
-      assistantText: 'should stay in Orca'
+      assistantText: 'should stay in Kairo'
     })
 
     expect(second.events).toEqual([
@@ -587,7 +587,7 @@ describe('local and adopted turn ends in a thread-linked bot chat', () => {
     expect(harness.link().adoptedTurn).toBeUndefined()
   })
 
-  it('clears a stale adoptedTurn without reporting a later unadopted Orca-only turn', async () => {
+  it('clears a stale adoptedTurn without reporting a later unadopted Kairo-only turn', async () => {
     const harness = (activeHarness = createHarness({
       ...BASE_LINK,
       adoptedTurn: { itemId: 'old-mail', at: 1_000 }

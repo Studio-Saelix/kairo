@@ -36,7 +36,7 @@ const STATES = {
     icon: 'settings-2',
     hint: 'Uses your Claude Code permission settings.'
   },
-  // Own settings with a reported mode Orca has no name for.
+  // Own settings with a reported mode Kairo has no name for.
   unnamed: {
     current: 'own',
     reported: 'read-only',

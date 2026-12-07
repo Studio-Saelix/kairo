@@ -73,7 +73,7 @@ export function applyWslMoveReleasedByUser(
   return withWslMoveOrchestratorState(record, { kind: 'parked', reason: 'declined', cause }, now)
 }
 
-/** A user's decline or Not now is never pruned; a `stateLost` hold is Orca's guess, not theirs. */
+/** A user's decline or Not now is never pruned; a `stateLost` hold is Kairo's guess, not theirs. */
 export function recordsUserChoice(record: WslMoveOrchestratorRecord): boolean {
   const { state } = record
   return (

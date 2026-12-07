@@ -189,7 +189,7 @@ export class StructuredAgentSessionStartupAttempts {
     return this.tracking(sessionId, child)?.rootExit.promise ?? new Promise(() => {})
   }
 
-  /** Orca ending the child decides the start: a failure Orca recorded is final, any other close
+  /** Kairo ending the child decides the start: a failure Kairo recorded is final, any other close
    *  cancels it. An exit of its own leaves an open still settling the start, and its clock, until
    *  that open gives the outcome. */
   childEnded(

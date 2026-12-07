@@ -11,7 +11,7 @@ const Name = lazyZodSchema(() => z.string().min(1).max(200))
 // Canonical padded base64 of 32 bytes (the contract's CANONICAL_KEY_B64).
 const PublicKey = lazyZodSchema(() => z.string().regex(/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/))
 
-/** One person in a bot's hello sharedWith: an Orca account, or an email not yet resolved to one. */
+/** One person in a bot's hello sharedWith: a Kairo account, or an email not yet resolved to one. */
 export const ConnectorBotShareSchema = lazyZodSchema(() =>
   z.union([
     z.object({ shareId: BotShareIdSchema, accountId: Id }),
@@ -35,7 +35,7 @@ const ShareDeliveryFields = {
 const isOnItsShare = (delivery: { shareId: string; conversation: { externalId: string } }) =>
   delivery.conversation.externalId === delivery.shareId
 
-// An invited email signed in to Orca: the host rewrites that invite as this account.
+// An invited email signed in to Kairo: the host rewrites that invite as this account.
 export const ShareResolvedDelivery = lazyZodSchema(() =>
   z
     .object({

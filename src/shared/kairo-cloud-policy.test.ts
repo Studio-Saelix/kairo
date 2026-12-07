@@ -123,7 +123,7 @@ describe('Kairo Cloud endpoint resolution', () => {
       connector: KAIRO_CLOUD_DEFAULT_ORIGIN
     },
     {
-      name: 'ignores Orca endpoint variables',
+      name: 'ignores Kairo endpoint variables',
       env: {
         ORCA_CLOUD_API_URL: 'https://orca.example.test',
         ORCA_CONNECTOR_URL: 'https://connector.orca.example.test'
@@ -152,7 +152,7 @@ describe('Kairo Cloud endpoint resolution', () => {
       }
     },
     {
-      name: 'Orca endpoint variables',
+      name: 'Kairo endpoint variables',
       env: {
         ORCA_CLOUD_API_URL: 'https://orca.example.test',
         ORCA_CONNECTOR_URL: 'https://connector.orca.example.test'
@@ -324,13 +324,13 @@ describe('Kairo Cloud auth config', () => {
   })
 })
 
-describe('Orca-only features stay gated when the Kairo policy is on', () => {
+describe('Kairo-only features stay gated when the Kairo policy is on', () => {
   it('never flips ORCA_HOSTED_CLOUD_CONFIGURED or its readers', async () => {
     const { policy } = await loadWithKairoCloud()
     expect(policy.KAIRO_CLOUD_CONFIGURED).toBe(true)
     expect(ORCA_HOSTED_CLOUD_CONFIGURED).toBe(false)
 
-    // Artifact auth overrides and the skill cloud gate now follow the Kairo policy, not Orca's;
+    // Artifact auth overrides and the skill cloud gate now follow the Kairo policy, not Kairo's;
     // artifact-cloud-wire.test.ts re-imports that module under a configured build to prove it.
     await expect(
       runSkillCloudOperation({
@@ -362,7 +362,7 @@ describe('Orca-only features stay gated when the Kairo policy is on', () => {
     expect(APPLICATION_UPDATES_CONFIGURED).toBe(false)
   })
 
-  it('never arms an Orca team policy from a capability refresh while the Kairo policy is on', async () => {
+  it('never arms a Kairo team policy from a capability refresh while the Kairo policy is on', async () => {
     const { activeTeam, teamPolicy } = await loadWithKairoCloud()
     const cloud = {
       userId: 'user_a',

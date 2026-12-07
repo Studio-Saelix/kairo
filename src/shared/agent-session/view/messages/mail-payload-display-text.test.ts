@@ -17,7 +17,7 @@ function banner(id: string, payload: string): { text: string; mail: Orchestratio
     'Subject: Where is the guide',
     'Please answer.',
     `[Payload: ${payload}]`,
-    `[Reply: orca orchestration reply --id ${id} --body '...']`,
+    `[Reply: kairo orchestration reply --id ${id} --body '...']`,
     '─'.repeat(60)
   ].join('\n')
   const range = (value: string): readonly [number, number] => {
@@ -47,7 +47,7 @@ function single(payload: string): string | undefined {
 function folded(payload: string): string {
   const first = banner('msg_aaaaaaaaaaaa', payload)
   const second = banner('msg_bbbbbbbbbbbb', payload)
-  const prefix = '[Orca: 2 messages, oldest first.]\n\n'
+  const prefix = '[Kairo: 2 messages, oldest first.]\n\n'
   const offset = prefix.length + first.text.length + 2
   const shiftBy = (
     by: number,
@@ -84,7 +84,7 @@ function folded(payload: string): string {
 const fenced = (payload: string): string => `\`\`\`\n${payload}\n\`\`\``
 
 describe('mail payload on a message card', () => {
-  it('hides only the instructions Orca sends the receiving agent, in stored mail too', () => {
+  it('hides only the instructions Kairo sends the receiving agent, in stored mail too', () => {
     const other = '{"taskId":"task_1","files":["a.ts"]}'
     const notJson = '{"botRequest":{"from":"Scout"'
     expect([single(AGENT_REQUEST), single(other), single(notJson)]).toEqual([

@@ -42,7 +42,7 @@ export type NativeChatSideChatCommand = {
   opening: (draft: string) => boolean
   /** The draft is the side question whose Send is opening that fork: Send shows it going out. */
   sent: (draft: string) => boolean
-  /** Starts a side chat for a `/side` or `/btw` draft; false means the draft is not Orca's. */
+  /** Starts a side chat for a `/side` or `/btw` draft; false means the draft is not Kairo's. */
   consume: (draft: string) => boolean
   /** Choosing the row completes `/btw ` for the question; only Send runs it. */
   interceptPick: <TItem extends NativeChatPickerItem>(

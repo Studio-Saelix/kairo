@@ -62,7 +62,7 @@ describe('companion-setup-script', () => {
     expect(result.untrustedMismatch?.scriptContent).toBe('echo "evil-unapproved"')
   })
 
-  it('chains approved companion setup scripts with isolated subshells and per-repo ORCA paths', async () => {
+  it('chains approved companion setup scripts with isolated subshells and per-repo KAIRO paths', async () => {
     const root = await makeTempDir('orca-comp-setup-ok-')
     const apiCheckout = path.join(root, 'acme-api')
     const webCheckout = path.join(root, 'acme-web')

@@ -186,7 +186,7 @@ export function assertLinkedWorkItemSourceContextMatch(
   }
 }
 
-/** A create's caller context, resolved by the caller's own Orca as its same-machine create would. */
+/** A create's caller context, resolved by the caller's own Kairo as its same-machine create would. */
 export const WorktreeResolveCallerParent = lazyZodSchema(() =>
   z.object({
     envParentWorkspace: OptionalString,

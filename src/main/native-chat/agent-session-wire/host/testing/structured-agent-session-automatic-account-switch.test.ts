@@ -472,7 +472,7 @@ it('picks up a provider added only through automaticSwitchAdapters without core 
     expect(observed).toEqual([{ provider: 'opencode', launchedAccountId: profileId }])
     expect(committed).toBe(0)
 
-    // State change clears backoff; commit succeeds and writes the Orca note with adapter.label.
+    // State change clears backoff; commit succeeds and writes the Kairo note with adapter.label.
     stateVersion = 'v2'
     readyToMove = true
     now += 1_000

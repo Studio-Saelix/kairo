@@ -68,7 +68,7 @@ export function planBrowserWorkspaceTabClose({
   const hasPages = pages.length > 0
   const ownerEnvironmentIds = getBrowserWorkspaceRemoteOwnerEnvironmentIds(state, workspaceId)
   if (ownerEnvironmentIds.length > 0) {
-    // A server Orca no longer knows can never answer the close, so it must not hold the tab open.
+    // A server Kairo no longer knows can never answer the close, so it must not hold the tab open.
     const activeEnvironmentIds = ownerEnvironmentIds.filter(
       (environmentId) =>
         isEnvironmentActive(environmentId) && isKnownEnvironment(state, environmentId)

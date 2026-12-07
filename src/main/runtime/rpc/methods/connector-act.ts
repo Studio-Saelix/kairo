@@ -46,7 +46,7 @@ function searchedWorkspace(key: { source: string; externalId: string } | undefin
   return `slack:${workspace}:workspace`
 }
 
-/** The host signed out of Orca, for the bot to relay: a headless server names itself and how it signs in. */
+/** The host signed out of Kairo, for the bot to relay: a headless server names itself and how it signs in. */
 function signedOutError(host: { server: OrcaSignInServer; botName: string }): ConnectorActError {
   const steps = serverSignInSteps(host.server, host.botName, 'bot')
   return new ConnectorActError(
@@ -236,7 +236,7 @@ export async function actAsBot(
     { verifiedSessionId: sessionCallerOf(context.orchestrationCaller)?.sessionId },
     turn
   )
-  // A post (its words, or a file and its comment) shows another Orca bot whom its turn acts for.
+  // A post (its words, or a file and its comment) shows another Kairo bot whom its turn acts for.
   // Any other verb says only owner: the cloud believes a host's other answer over its own record.
   const turnFor =
     verb === 'post' || verb === 'reply' || verb === 'attach' || actsFor === 'owner'
@@ -298,13 +298,13 @@ export async function actAsBot(
       console.warn('[bots] could not note a post for a bot request', error)
     )
   }
-  // A reply lands in the conversation that woke the run, which the bot names as Orca does.
+  // A reply lands in the conversation that woke the run, which the bot names as Kairo does.
   return verb === 'reply' && answer.value.ok && target
     ? { ...answer.value, result: { ...answer.value.result, place: target.place } }
     : answer.value
 }
 
-// `orca slack ...`, `kairo bot connectors` and `kairo bot reply --react`: the calling chat names its bot; the cloud acts as it.
+// `kairo slack ...`, `kairo bot connectors` and `kairo bot reply --react`: the calling chat names its bot; the cloud acts as it.
 export const CONNECTOR_ACT_METHOD = defineMethod({
   name: 'connector.act',
   permission: 'workspace',

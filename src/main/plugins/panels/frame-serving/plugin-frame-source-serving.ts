@@ -21,7 +21,7 @@ export function pluginFileExistsIn(
 /** Marks the request for a `.ts` frame entry's module; the same path without it is its page. */
 export const PLUGIN_SOURCE_MODULE_QUERY = 'orca-module'
 
-/** The page Orca serves for a `.tsx`/`.ts` frame entry: it only loads that entry as a module. */
+/** The page Kairo serves for a `.tsx`/`.ts` frame entry: it only loads that entry as a module. */
 export function pluginSourceModuleDocumentBody(relativePath: string): string {
   const src = `./${encodeURIComponent(posix.basename(relativePath))}?${PLUGIN_SOURCE_MODULE_QUERY}`
   return `<div id="root"></div>\n<script type="module" src="${src}"></script>\n`

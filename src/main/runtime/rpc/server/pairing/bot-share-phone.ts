@@ -1,5 +1,5 @@
 // A teammate's computer asks for a key for its phone: a child of its own share device row, bound to the
-// same bot and account, whose share credential Orca Cloud holds before the phone hears of it.
+// same bot and account, whose share credential Kairo Cloud holds before the phone hears of it.
 import type { Bot } from '../../../../../shared/bot-types'
 import {
   sealBotTeamShareOffer,

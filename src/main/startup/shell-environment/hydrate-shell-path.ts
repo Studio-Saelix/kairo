@@ -84,7 +84,7 @@ function applyLaunchPath(env: NodeJS.ProcessEnv, key: string, value: string | nu
   env[key] = value
 }
 
-/** Copy `env` with Orca's launch PATH, so profiles add their entries to a clean PATH, not Orca's merged one. */
+/** Copy `env` with Kairo's launch PATH, so profiles add their entries to a clean PATH, not Kairo's merged one. */
 export function withLaunchPath(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const next = { ...env }
   applyLaunchPath(
@@ -99,7 +99,7 @@ function shellProbeEnv(): NodeJS.ProcessEnv {
   return withLaunchPath({ ...process.env, [PROBE_MARKER_ENV_VAR]: '1' })
 }
 
-/** Run a synchronous launcher without passing Orca's seeded PATH to its child. */
+/** Run a synchronous launcher without passing Kairo's seeded PATH to its child. */
 export function runWithLaunchPath<T>(action: () => T): T {
   const key = launchPathOverride?.key ?? LAUNCH_PATH_KEY
   const value = launchPathOverride?.value ?? LAUNCH_PATH

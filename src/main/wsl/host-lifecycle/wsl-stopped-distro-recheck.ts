@@ -1,4 +1,4 @@
-/** A distro started outside Orca (a Windows shell's `wsl -d`) reports nothing; the user's return re-reads the running list. */
+/** A distro started outside Kairo (a Windows shell's `wsl -d`) reports nothing; the user's return re-reads the running list. */
 import {
   hasWslDistroWorkDeferred,
   readConfirmedRunningWslDistros

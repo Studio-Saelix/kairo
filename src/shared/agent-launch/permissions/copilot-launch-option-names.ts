@@ -1,4 +1,4 @@
-// Copilot CLI permission-granting flags so Orca never stacks `--yolo` onto user-specified allow rules.
+// Copilot CLI permission-granting flags so Kairo never stacks `--yolo` onto user-specified allow rules.
 // Deny rules (`--deny-tool`, `--deny-url`) win over `--yolo`/`--allow-all`, so deny-only args keep Full access.
 export const COPILOT_PERMISSION_CARRIERS = [
   '--allow-all',

@@ -134,7 +134,7 @@ export class WslCliInstaller {
         detail:
           bridgeContent === null || bridgeManaged
             ? `${ready.commandPath} is missing its PowerShell bridge.`
-            : `${ready.bridgePath} exists but is not managed by Orca.`
+            : `${ready.bridgePath} exists but is not managed by Kairo.`
       })
     }
 
@@ -148,9 +148,9 @@ export class WslCliInstaller {
       currentTarget,
       pathConfigured: ready.pathConfigured,
       detail: !managed
-        ? `${ready.commandPath} exists but is not managed by Orca.`
+        ? `${ready.commandPath} exists but is not managed by Kairo.`
         : bridgeConflict
-          ? `${ready.bridgePath} exists but is not managed by Orca.`
+          ? `${ready.bridgePath} exists but is not managed by Kairo.`
           : `${ready.commandPath} points to a different Kairo launcher.`
     })
   }
@@ -211,7 +211,7 @@ export class WslCliInstaller {
     }
     if (status.state === 'conflict') {
       throw new Error(
-        `Refusing to replace non-Orca command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-Kairo command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
 
@@ -244,7 +244,7 @@ export class WslCliInstaller {
       return status
     }
     if (status.state === 'conflict') {
-      throw new Error(`Refusing to remove non-Orca command at ${status.commandPath}.`)
+      throw new Error(`Refusing to remove non-Kairo command at ${status.commandPath}.`)
     }
 
     await this.run(

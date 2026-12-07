@@ -14,7 +14,7 @@ export const PR_EVENT_TYPES = [
   'reopened'
 ] as const
 
-/** One event on a pull request this machine's bot owner opened; never a fork's, nor the Orca app's. */
+/** One event on a pull request this machine's bot owner opened; never a fork's, nor the Kairo app's. */
 export const PrEvent = lazyZodSchema(() =>
   z.object({
     key: z.string().min(1),

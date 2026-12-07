@@ -16,7 +16,7 @@ let replays = 0
 
 const NOT_DRAWN = 'replay_not_drawn'
 
-/** For the CLI's error output, like the other view replies; never shown in Orca's UI. */
+/** For the CLI's error output, like the other view replies; never shown in Kairo's UI. */
 function fail(requestId: string, code: string, message: string): PluginViewReply {
   return { requestId, ok: false, code, message }
 }

@@ -22,7 +22,7 @@ const CHANGING_PHASES: ReadonlySet<string> = new Set([
 // Bots whose card offered a step; outlives the card, which unmounts when its tab is left mid-download.
 const offered = new Set<string>()
 
-/** What a bot whose setup failed still needs on its computer: the agent Orca downloads for it, or
+/** What a bot whose setup failed still needs on its computer: the agent Kairo downloads for it, or
  *  agy's sign-in for an Antigravity bot on a Google method. `retry` runs once a step the card
  *  offered is done, so setup carries on without another click. */
 export function useBotSetupInstall(

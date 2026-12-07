@@ -188,7 +188,7 @@ function importWorkerMail(
     from: mail.message.from,
     body: mail.message.body
   })
-  // The server can only say "this computer"; here it has the name this Orca paired it under.
+  // The server can only say "this computer"; here it has the name this Kairo paired it under.
   const signIn = workerReportSignInMessage(
     mail.message.payload,
     link.server_name ?? link.environment_id
@@ -258,7 +258,7 @@ function importWorkerState(
     abandonRemoteDispatchStop(db, dispatch.id)
   }
   // The Task here follows the server's Task through the ordinary owner's Task half, unless this
-  // Orca already settled it for this attempt: the first result stands.
+  // Kairo already settled it for this attempt: the first result stands.
   // The server's restart recovery lost its worker and readied its Task: as the local rule does,
   // the Task here is ready for a fresh start. Ready is no result, so it applies even if settled here.
   if (

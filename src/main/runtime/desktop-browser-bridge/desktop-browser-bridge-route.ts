@@ -127,7 +127,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      'The Orca desktop sharing its browser is too old for atomic `orca mouse click`. Update Orca on that desktop.'
+      'The Kairo desktop sharing its browser is too old for atomic `orca mouse click`. Update Kairo on that desktop.'
     )
   }
   if (
@@ -139,7 +139,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_NOT_FORWARDED_CODE,
-      'The Orca desktop sharing its browser is too old for positioned mouse down/up. Update Orca on that desktop or run `orca mouse move` first.'
+      'The Kairo desktop sharing its browser is too old for positioned mouse down/up. Update Kairo on that desktop or run `orca mouse move` first.'
     )
   }
   if (!options.registry.newestAttachmentServes(forwardedMethod)) {

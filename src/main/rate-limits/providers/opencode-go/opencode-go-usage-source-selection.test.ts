@@ -187,7 +187,7 @@ describe('fetchOpenCodeGoUsage with an OpenCode 2 Console sign-in', () => {
     expect(requests).toHaveLength(0)
   })
 
-  it("keeps OPENCODE_API_KEY when only Orca's copy implies OpenCode 2 and the worker crashes", async () => {
+  it("keeps OPENCODE_API_KEY when only Kairo's copy implies OpenCode 2 and the worker crashes", async () => {
     detectBackend.mockResolvedValueOnce({ backend: 'v2', managedCopy: true })
     writeConsoleLogin('org_managed_copy')
     environment.OPENCODE_API_KEY = 'fixture-env-key'

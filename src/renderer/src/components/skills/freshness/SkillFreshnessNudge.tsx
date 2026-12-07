@@ -62,7 +62,7 @@ export function SkillFreshnessNudge(): null {
       }
       return
     }
-    // Unedited Orca copies update without consent; the nudge names only edited, unknown or broken ones.
+    // Unedited Kairo copies update without consent; the nudge names only edited, unknown or broken ones.
     const autoUpdating = autoUpdateUnmodifiedSkills(target, plan)
     // Fingerprint host, counted skills and offered bytes so changed bundles can prompt again.
     const fingerprint = bundledSkillNudgeKey(targetKey, plan, autoUpdating)

@@ -333,7 +333,7 @@ describe('antigravity per-chat session store', () => {
     expect('sharedServer' in ANTIGRAVITY_LAUNCH_SPEC).toBe(false)
     expect('sharedToolProcess' in ANTIGRAVITY_LAUNCH_SPEC).toBe(false)
 
-    // Go flag semantics: last --app-data-dir wins when Orca-home args precede per-chat slot args.
+    // Go flag semantics: last --app-data-dir wins when Kairo-home args precede per-chat slot args.
     const testEnv = { HOME: userHome, USERPROFILE: userHome }
     const slotArgs = await ANTIGRAVITY_LAUNCH_SPEC.prepareSessionStore!({
       sessionId: 'chat-parent',

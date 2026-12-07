@@ -36,7 +36,7 @@ const MAX_CANDIDATES = 1_024
 // The most one oversized turn reads (both files together); anything larger is kept.
 const OVERSIZED_MAX_BYTES = 16 * 1024 ** 3
 
-// Throws unless this is Orca's own account home (its marker names its account).
+// Throws unless this is Kairo's own account home (its marker names its account).
 function assertOwnedHome(args: {
   accountHome: string
   storeHome: string

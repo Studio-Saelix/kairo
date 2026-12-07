@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { PLUGIN_ENUM_SINCE_KEY } from '../manifest/plugin-engine-floor-keys'
 import { pluginFieldDoc, PLUGIN_HOOKS_SINCE } from '../manifest/plugin-schema-field-docs'
 
-/** Points where a worker can change or stop what Orca is about to do. Closed set: Orca waits
+/** Points where a worker can change or stop what Kairo is about to do. Closed set: Kairo waits
  *  only on plugins whose manifest lists the hook. */
 export const PLUGIN_HOOK_NAMES = [
   'terminal.send',

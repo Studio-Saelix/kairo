@@ -36,7 +36,7 @@ import {
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 
-// Gemini has no permission-prompt hook, so approvals cannot produce an Orca waiting state.
+// Gemini has no permission-prompt hook, so approvals cannot produce a Kairo waiting state.
 // Gemini uses BeforeTool; remove stale Claude-style PreToolUse registrations below.
 const GEMINI_EVENTS = ['BeforeAgent', 'AfterAgent', 'AfterTool', 'BeforeTool'] as const
 
@@ -71,7 +71,7 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
       'setlocal DisableDelayedExpansion',
       // Reply before guards can exit so Gemini always receives valid hook JSON.
       'echo {}',
-      // Refresh endpoint credentials for PTYs that outlive an Orca restart.
+      // Refresh endpoint credentials for PTYs that outlive a Kairo restart.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       ...buildWindowsHookEnvironmentGuardLines(),
       buildWindowsAgentHookPostCommand('gemini'),
@@ -86,7 +86,7 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     'printf "{}\\n"',
     ...buildPosixHookPayloadCapture(),
     ...buildPosixHookSpoolLines('gemini'),
-    // Refresh endpoint credentials for PTYs that outlive an Orca restart.
+    // Refresh endpoint credentials for PTYs that outlive a Kairo restart.
     'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
     '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',
     'fi',
@@ -112,7 +112,7 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   ].join('\n')
 }
 
-/** Orca's Gemini hooks replace any it wrote earlier; the user's own hooks stay. */
+/** Kairo's Gemini hooks replace any it wrote earlier; the user's own hooks stay. */
 function withManagedGeminiHooks(
   config: HooksConfig,
   command: string,
@@ -257,7 +257,7 @@ export class GeminiHookService {
         if (attempt === 2) {
           return remoteError(
             remoteConfigPath,
-            `${remoteConfigPath} kept changing while Orca updated it`
+            `${remoteConfigPath} kept changing while Kairo updated it`
           )
         }
       }

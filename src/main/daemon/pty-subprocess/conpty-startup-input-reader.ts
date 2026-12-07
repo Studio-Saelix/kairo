@@ -193,7 +193,7 @@ export async function spawnConptyWithInputReader(
   opts: {
     label: string
     signal?: AbortSignal
-    // Only Orca's default interactive argv is safe to respawn; custom argv may repeat a command.
+    // Only Kairo's default interactive argv is safe to respawn; custom argv may repeat a command.
     respawnSafe: boolean
   }
 ): Promise<{

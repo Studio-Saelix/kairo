@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { ORCHESTRATION_PROGRESS_NOTE_MAX } from '../rpc-contract/orchestration/orchestration-params'
 
-// What a paired server and the Orca that coordinates a Run on it exchange about that Run's workers
+// What a paired server and the Kairo that coordinates a Run on it exchange about that Run's workers
 // (contract-b1-b3). The server owns the workers; these carry its facts home, in its order.
 
 /** The coordinator's Run a call is about, and the conversation its queue items come home under. */

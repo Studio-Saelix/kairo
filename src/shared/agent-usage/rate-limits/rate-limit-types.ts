@@ -205,7 +205,7 @@ export type AntigravityAccountUsage = {
   /** The name the user gave this account; the email stays its sign-in identity. */
   displayName?: string
   active: boolean
-  /** True when Orca selected this account for launches (even if a running agy temporarily wrote another login). */
+  /** True when Kairo selected this account for launches (even if a running agy temporarily wrote another login). */
   selected?: boolean
   rateLimits: ProviderRateLimits | null
 }

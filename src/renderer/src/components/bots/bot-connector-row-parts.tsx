@@ -34,7 +34,7 @@ export type BotConnectorFix = {
   listOnly?: boolean
 }
 
-/** `warning`: works, but something the owner fixes outside Orca keeps part of it from working. */
+/** `warning`: works, but something the owner fixes outside Kairo keeps part of it from working. */
 export type BotConnectorStatusTone = IntegrationCardStatusTone | 'warning'
 
 /** A row's status; `listOnly` when its open page says it in full in its body instead. */

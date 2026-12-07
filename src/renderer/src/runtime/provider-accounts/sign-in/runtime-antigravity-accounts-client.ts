@@ -111,7 +111,7 @@ export function reorderAntigravityAccounts(
         owner.kind === 'environment' &&
         !status?.capabilities?.includes(ANTIGRAVITY_ACCOUNT_ORDER_RUNTIME_CAPABILITY)
       ) {
-        throw new Error('Update Orca on this host to reorder its saved Antigravity accounts.')
+        throw new Error('Update Kairo on this host to reorder its saved Antigravity accounts.')
       }
       return { target, accountIds }
     }

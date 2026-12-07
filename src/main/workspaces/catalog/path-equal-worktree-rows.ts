@@ -26,7 +26,7 @@ export function collapsePathEqualWorktreeRows(
   // Never apply local macOS/Windows host rules to remote SSH repos whose OS path semantics are unknown.
   const platform: NodeJS.Platform =
     getRepoExecutionHostId(repo) === LOCAL_EXECUTION_HOST_ID ? process.platform : 'linux'
-  // Keep the spelling Orca already keys metadata, lineage and `id:` selectors by; ties keep Git's order.
+  // Keep the spelling Kairo already keys metadata, lineage and `id:` selectors by; ties keep Git's order.
   const rank = (path: string): number =>
     (path === repo.path ? 2 : 0) + (hasWorktreeMeta(composeWorktreeId(repo.id, path)) ? 1 : 0)
   const collapsed = dedupeWorktreesByPath(worktrees, platform, (kept, duplicate) => {

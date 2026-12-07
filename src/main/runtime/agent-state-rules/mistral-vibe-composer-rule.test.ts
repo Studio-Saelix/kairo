@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { evaluateAgentStateRules } from './agent-state-rules-engine'
 import { evaluateTuiIdle } from '../terminal/wait/tui-idle-evidence'
 
-// Vibe 3.2.1 screens as Orca reads them (blank rows dropped), from mistral-vibe's client-e2e goldens.
+// Vibe 3.2.1 screens as Kairo reads them (blank rows dropped), from mistral-vibe's client-e2e goldens.
 const TOP = `${'─'.repeat(76)} mistral-medium-3.5[medium] · accept edits ─`
 const BOTTOM = '─'.repeat(120)
 const FOOTER = `← sessions · ~/repo${' '.repeat(80)}ctx        0/600k`

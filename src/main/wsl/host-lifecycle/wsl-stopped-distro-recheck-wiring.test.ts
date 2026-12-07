@@ -114,7 +114,7 @@ function hostPort(distro: string, options: { enabled?: boolean; ready?: number }
   return { connector, port }
 }
 
-it('re-reads a list cached since a stop, so a call reaches a distro started outside Orca', async () => {
+it('re-reads a list cached since a stop, so a call reaches a distro started outside Kairo', async () => {
   noteWslDistroMayHaveStopped('Ubuntu')
   const { connector, port } = hostPort('Ubuntu')
   await connector.reachability('Ubuntu')
@@ -218,7 +218,7 @@ async function launchDeferredHosts(
   return { connector, focus, remove }
 }
 
-it('connects a launch-deferred host on focus once its distro was started outside Orca', async () => {
+it('connects a launch-deferred host on focus once its distro was started outside Kairo', async () => {
   const { connector, focus } = await launchDeferredHosts(['Fedora'])
   expect(connector.connect).not.toHaveBeenCalled()
   const before = runningReads

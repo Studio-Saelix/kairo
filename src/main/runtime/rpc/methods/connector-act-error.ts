@@ -23,11 +23,11 @@ export function requireCardCapability(
     throw proactive
       ? new ConnectorActError(
           'cloud_lacks_post_card',
-          "This connector service doesn't support cards on `orca slack post` yet. Nothing was posted."
+          "This connector service doesn't support cards on `kairo slack post` yet. Nothing was posted."
         )
       : new ConnectorActError(
           'cloud_lacks_reply_card',
-          "Orca Cloud can't post cards yet; nothing was posted. Put it in --text instead."
+          "Kairo Cloud can't post cards yet; nothing was posted. Put it in --text instead."
         )
   }
 }

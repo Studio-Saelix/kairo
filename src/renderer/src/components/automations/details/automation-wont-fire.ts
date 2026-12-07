@@ -18,9 +18,9 @@ import {
 type ListedBot = BotConnectors & Pick<Bot, 'id'> & { hostId?: ExecutionHostId }
 
 /** "Won't run: needs the Slack connector" when the bot lacks a connector its events come through,
- *  or its host's Orca Cloud doesn't take webhooks. `webhooks` is the host's word; an older host
+ *  or its host's Kairo Cloud doesn't take webhooks. `webhooks` is the host's word; an older host
  *  says nothing, and then its webhooks are taken to fire. `signedOut`: this computer is signed out
- *  of Orca, so its bots hear nothing through Orca Cloud. */
+ *  of Kairo, so its bots hear nothing through Kairo Cloud. */
 export function automationWontFire<B extends ListedBot>(
   automation: Parameters<typeof automationUnheardSources>[0],
   bots: readonly B[],
@@ -38,9 +38,9 @@ export function automationWontFire<B extends ListedBot>(
     const label = hasAutomationSchedule(automation)
       ? translate(
           'bots.cloudSignIn.automationScheduledOnly',
-          'Runs on its schedule only: its events are paused while signed out of Orca'
+          'Runs on its schedule only: its events are paused while signed out of Kairo'
         )
-      : translate('bots.cloudSignIn.automationPaused', 'Paused while signed out of Orca')
+      : translate('bots.cloudSignIn.automationPaused', 'Paused while signed out of Kairo')
     return { bot: owner, label, needsConnector: false }
   }
   const unheard = automationUnheardSources(

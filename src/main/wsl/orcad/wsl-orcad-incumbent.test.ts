@@ -33,7 +33,7 @@ async function incumbentAfterWake(wake: Wake) {
   return incumbent
 }
 
-// An incumbent Orca never started has no daemon to ask; blaming the daemon hid the real check (#51014).
+// An incumbent Kairo never started has no daemon to ask; blaming the daemon hid the real check (#51014).
 describe('readWslOrcadIncumbent when the incumbent cannot be woken', () => {
   it.each([false, 'live-terminals', true] as const)(
     'names the inconclusive liveness check, not a silent daemon (force %s)',

@@ -39,11 +39,11 @@ export type BotHostNoticeState =
   | { kind: 'update-needed' }
   /** Its link waits on its sign-in, but its account couldn't be read: Try again reads it. */
   | { kind: 'unread' }
-  /** A build without Orca Cloud sign-in, for links that need one. */
+  /** A build without Kairo Cloud sign-in, for links that need one. */
   | { kind: 'unconfigured' }
   | null
 
-/** The notice for a server bot, from its host's own account, its connector and its Orca's version. */
+/** The notice for a server bot, from its host's own account, its connector and its Kairo's version. */
 export function botHostNoticeState(input: {
   account: OrcaAccountServerStatus | null
   connector: BotHostConnectorStatus | undefined
@@ -312,7 +312,7 @@ function ServerNotice({
         return (
           <>
             {line(
-              t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
+              t('bots.host.notice.cantSave', '{{host}} can’t save a Kairo sign-in: {{reason}}', {
                 host,
                 reason: state.reason
               })
@@ -331,11 +331,11 @@ function ServerNotice({
           <>
             {line(
               state.email
-                ? t('bots.host.notice.lapsed', '{{host}}’s Orca sign-in for {{email}} changed.', {
+                ? t('bots.host.notice.lapsed', '{{host}}’s Kairo sign-in for {{email}} changed.', {
                     host,
                     email: state.email
                   })
-                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Orca sign-in changed.', {
+                : t('bots.host.notice.lapsedNoEmail', '{{host}}’s Kairo sign-in changed.', {
                     host
                   })
             )}
@@ -349,7 +349,7 @@ function ServerNotice({
               ? line(
                   joinSentences(
                     [
-                      t('bots.host.notice.signedOut', '{{host}} is signed out of Orca.', { host }),
+                      t('bots.host.notice.signedOut', '{{host}} is signed out of Kairo.', { host }),
                       state.linkedTo?.email === null
                         ? t(
                             'bots.host.notice.linksBelongElsewhere',
@@ -369,7 +369,7 @@ function ServerNotice({
               : line(
                   t(
                     'bots.host.notice.signedOutFirst',
-                    '{{host}} is signed out of Orca, so {{name}} can’t use Slack, Linear or GitHub yet.',
+                    '{{host}} is signed out of Kairo, so {{name}} can’t use Slack, Linear or GitHub yet.',
                     { host, name }
                   )
                 )}

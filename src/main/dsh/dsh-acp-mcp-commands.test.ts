@@ -48,7 +48,7 @@ async function launchedMcpServers(
   const inFolder = script(join(cwd, 'tools', 'local-mcp'))
   mkdirSync(join(cwd, 'own-bin'))
   const onOwnPath = script(join(cwd, 'own-bin', 'own-mcp'))
-  // Relative, so it finds `fake-mcp` only from the session folder, not from Orca's own cwd.
+  // Relative, so it finds `fake-mcp` only from the session folder, not from Kairo's own cwd.
   const hostEnv = { HOME: home, USERPROFILE: home, PATH: relative(cwd, bin) }
   const tools = await SessionMcpTools.for(
     relay,

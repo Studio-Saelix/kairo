@@ -373,7 +373,7 @@ describe('UtilityWorkerHost batched acks', () => {
 
     const catalog = host.spawn({
       filename: '/tmp/worktree-catalog-worker-entry.js',
-      name: 'orca-worktree-catalog',
+      name: 'kairo-worktree-catalog',
       relayBudgetBytes: 32 * 2 ** 20
     })
     const scan = host.spawn({
@@ -389,7 +389,7 @@ describe('UtilityWorkerHost batched acks', () => {
     const spawns = child.posted.filter((msg) => msg.type === 'spawn')
     expect(spawns).toHaveLength(2)
     expect(spawns[0]).toMatchObject({
-      name: 'orca-worktree-catalog',
+      name: 'kairo-worktree-catalog',
       relayBudgetBytes: 32 * 2 ** 20
     })
     expect(spawns[1]).toMatchObject({ name: 'orca-workspace-space-scan' })

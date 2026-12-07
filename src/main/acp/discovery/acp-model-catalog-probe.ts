@@ -71,7 +71,7 @@ export function createAcpModelCatalogProbe(
     operation?: StructuredAgentResolutionOperation
   ) => {
     assertStructuredAgentResolutionCurrent(operation)
-    // A host install can list differently from Orca's managed one, so the account picks the spec.
+    // A host install can list differently from Kairo's managed one, so the account picks the spec.
     const accountSpec = acpLaunchSpecForAccount(agentSpec, accountHome)
     const discovery = accountSpec.modelDiscovery
     if (discovery.kind === 'unavailable') {

@@ -4,7 +4,7 @@ import { sessionIdFromStructuredWorkerIncarnation } from './structured-worker-in
 
 /** The store forgets a session only at rest and after its /clear successor, so a root gone from a
  *  loaded, writable store proves its lineage ended. A read-only or absent store proves nothing,
- *  nor does one an older Orca's journal may still add the chat to on a later launch. */
+ *  nor does one an older Kairo's journal may still add the chat to on a later launch. */
 export async function structuredWorkerSessionForgotten(
   processIncarnation: string | null
 ): Promise<boolean> {

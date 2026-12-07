@@ -46,7 +46,7 @@ const saveHermesArguments = (before: GlobalSettings, value: string) =>
   saveSettings(before, { agentDefaultArgs: { ...before.agentDefaultArgs, hermes: value } })
 
 describe('saving Hermes Arguments in the desktop settings', () => {
-  it("gives only Hermes' newly selected profile Orca's plugin", async () => {
+  it("gives only Hermes' newly selected profile Kairo's plugin", async () => {
     const defaults = getDefaultSettings('/home/user')
     const work = await saveHermesArguments(defaults, '-p work')
     expect(applyHooks).toHaveBeenCalledTimes(1)

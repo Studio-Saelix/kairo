@@ -24,7 +24,7 @@ function runBanner(input: {
       return path
     }
     if (id === 'electron') {
-      return { app: { isPackaged: true, getPath: () => '/user-data', getName: () => 'Orca' } }
+      return { app: { isPackaged: true, getPath: () => '/user-data', getName: () => 'Kairo' } }
     }
     if (id === 'node:fs') {
       return {
@@ -82,7 +82,7 @@ describe('host layout owner', () => {
           const argvs = server
             ? [
                 ['orca', '--serve'],
-                ['Orca', 'serve', '--json']
+                ['Kairo', 'serve', '--json']
               ]
             : [['orca']]
           for (const argv of argvs) {

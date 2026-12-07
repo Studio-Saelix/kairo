@@ -94,7 +94,7 @@ describe('Kimi expired-session shared usage copy', () => {
       }
       const localized = getProviderUsageErrorMessage(result, zh)
       expect(localized).toBe(formatKimiSessionExpired(result, zh))
-      expect(localized).not.toMatch(/running Orca|inside WSL|default distro|retry usage/)
+      expect(localized).not.toMatch(/running Kairo|inside WSL|default distro|retry usage/)
       if (wslDistro) {
         expect(localized).toContain(wslDistro)
       }

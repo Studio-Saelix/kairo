@@ -1,4 +1,4 @@
-// Who a bot is shared with, by Orca account or invited email: its owner adds and removes them in Orca.
+// Who a bot is shared with, by Kairo account or invited email: its owner adds and removes them in Kairo.
 import { randomUUID } from 'node:crypto'
 import type { Bot } from '../../../../shared/bot-types'
 import {
@@ -16,7 +16,7 @@ import { ownerOnly, requireTeamSharing } from './bots-caller-gates'
 import { removeBotShare } from '../../../bots/team-share/bot-share-access'
 import { sendBotInviteEmail } from '../../../bots/team-share/bot-invite-email'
 
-const OWNER_ONLY = 'Only your owner shares you with people, in Orca.'
+const OWNER_ONLY = 'Only your owner shares you with people, in Kairo.'
 
 /** Sharing is the owner's alone: never an agent's CLI, nor a teammate (admission refuses them too). */
 function sharerOnly(context: RpcContext): void {
@@ -28,7 +28,7 @@ function sharerOnly(context: RpcContext): void {
   requireTeamSharing()
 }
 
-/** Emails each invite and marks the ones that went out; the share reaches them in Orca either way. */
+/** Emails each invite and marks the ones that went out; the share reaches them in Kairo either way. */
 async function emailInvites(
   context: RpcContext,
   bot: Bot,

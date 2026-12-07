@@ -3,11 +3,11 @@ export const AUTOMATIC_UPDATE_MODES = ['off', 'notify', 'auto'] as const
 export type AutomaticUpdateMode = (typeof AUTOMATIC_UPDATE_MODES)[number]
 
 export type UpdateGlobalSettings = {
-  /** Days a release must be public before Orca offers it; absent/0 offers releases immediately. */
+  /** Days a release must be public before Kairo offers it; absent/0 offers releases immediately. */
   updateDelayDays?: number
   automaticUpdateMode?: AutomaticUpdateMode
   automaticUpdates?: boolean
-  /** Whether Orca checks for updates to installed agent CLIs; absent/true enables checks. */
+  /** Whether Kairo checks for updates to installed agent CLIs; absent/true enables checks. */
   checkAgentCliUpdates?: boolean
 }
 

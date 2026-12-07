@@ -30,7 +30,7 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'providerStartFailed',
   'savedConversationMissing',
   'claudeBackgroundSessionOwned',
-  /** A start that did not land, with no one to blame: Orca's fault, a failed spawn, a close. */
+  /** A start that did not land, with no one to blame: Kairo's fault, a failed spawn, a close. */
   'startFailed',
   'notSignedIn',
   /** The agent's CLI is not installed where the chat runs: its spawn found no such file. */
@@ -51,11 +51,11 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'autoPermissionUnavailable',
   /** The agent refuses Full access while it runs as root. */
   'fullAccessAsRoot',
-  /** A bot's tools would run without its limits: Orca's plugin for the agent is off. */
+  /** A bot's tools would run without its limits: Kairo's plugin for the agent is off. */
   'botToolsNeedStatusHooks',
   /** A bot's tools would run without its limits: the agent's shared process kept an older plugin. */
   'botToolsGatewayOutdated',
-  /** Orca's own launch preparation on the host failed before any agent process was spawned. */
+  /** Kairo's own launch preparation on the host failed before any agent process was spawned. */
   'launchPreparationFailed',
   'conversationOpenInTerminal',
   'conversationOpenElsewhere',
@@ -90,13 +90,13 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'cancelUnconfirmed',
   /** A Stop naming no turn reached the agent, which ended nothing while the chat read working. */
   'stopRefused',
-  /** A Stop Orca could not save: only a refusal says it. */
+  /** A Stop Kairo could not save: only a refusal says it. */
   'stopFailed',
   /** A background-task Stop the agent answered with the task still running. */
   'backgroundTaskNotStopped',
   'answerUnconfirmed',
   'hostFault',
-  /** Orca stopped an agent whose start never finished. */
+  /** Kairo stopped an agent whose start never finished. */
   'hostStopped',
   /** The provider is retrying a request its API refused; not a failure yet. */
   'providerRetrying',
@@ -183,7 +183,7 @@ export type AgentSessionProviderRetry = {
 export type AgentSessionFailureFact = {
   kind: AgentSessionFailureKind
   account?: AgentSessionAccountKind
-  /** Provider diagnostic, rejected model/plugin identity, or the host error on `launchPreparationFailed`; never Orca's sentence. */
+  /** Provider diagnostic, rejected model/plugin identity, or the host error on `launchPreparationFailed`; never Kairo's sentence. */
   detail?: ProviderDiagnostic
   /** On `restartFailed` and `startFailed`: the refusal that kept the agent from starting. On
    *  `commandRefused`: the refusal that kept the command from running. */
@@ -194,13 +194,13 @@ export type AgentSessionFailureFact = {
   retry?: AgentSessionProviderRetry
   /** On `usageLimitReached`: which limit, and when it resets. */
   usageLimit?: AgentSessionUsageLimit
-  /** A safe option name from Orca's saved Arguments parser, never an error message. */
+  /** A safe option name from Kairo's saved Arguments parser, never an error message. */
   argumentProblem?: AgentSessionArgumentProblem
   /** Host-only proof the provider never received the message: Stop owes stopped history and a refused carrier owes history again. Absence means unknown; clients read kind. */
   neverReachedAgent?: true
   /** On `backgroundTaskNotStopped`: one named task, or every task the Stop reached. */
   backgroundStop?: AgentSessionBackgroundStop
-  /** On `startFailed`: the provider request that got no answer before Orca's deadline. */
+  /** On `startFailed`: the provider request that got no answer before Kairo's deadline. */
   requestTimeout?: AgentSessionRequestTimeout
   /** On `modelUnavailable`: the first agent release that can use what was refused, when the
    *  running agent reported an older one. A fixed capability boundary, never the installed version. */
@@ -371,7 +371,7 @@ function providerDiagnosticWithin(error: unknown, start: number): ProviderDiagno
   return undefined
 }
 
-/** Attaches the provider's words to the error Orca built around them. */
+/** Attaches the provider's words to the error Kairo built around them. */
 export function withProviderDiagnostic<TError extends Error>(
   error: TError,
   diagnostic: ProviderDiagnostic | undefined

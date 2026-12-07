@@ -81,7 +81,7 @@ describe('questions asked of an agent on a paired computer', () => {
       notice: { requestId: 'msg_answered' },
       threadId: null
     })
-    // An older paired Orca names no request: its reply settles the question's thread.
+    // An older paired Kairo names no request: its reply settles the question's thread.
     settlePeerQuestionsOut(db, conversation, { threadId: 'thread_1' })
     unpair()
 

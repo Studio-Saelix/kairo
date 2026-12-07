@@ -396,7 +396,7 @@ describe('legacy session copy swap', () => {
       markerPath,
       JSON.stringify({ ...JSON.parse(readFileSync(markerPath, 'utf-8')), aside: basename(aside) })
     )
-    // A Codex wrote a turn just before the move, then Orca quit before finishing the swap.
+    // A Codex wrote a turn just before the move, then Kairo quit before finishing the swap.
     writeFileSync(copyPath, `${OLD_TURNS}{"late":true}\n`)
     renameSync(copyPath, aside)
 

@@ -130,7 +130,7 @@ export function markerIdentity(marker: string, info: MarkerStat): string | null 
  * Refuses an abort the user confirmed for an earlier run: the confirmation was bound to the
  * identity Source Control showed, and a different (or unreadable) one means the run changed.
  * A request without one (an older client) isn't checked.
- * Residual: Orca's locks serialize Orca's own Git work only, so a process outside Orca can still
+ * Residual: Kairo's locks serialize Kairo's own Git work only, so a process outside Kairo can still
  * swap runs between this check and Git starting the abort. That interval is usually short but
  * not bounded: routing, environment setup and subprocess admission can queue before Git starts.
  */

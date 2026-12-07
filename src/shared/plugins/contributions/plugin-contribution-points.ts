@@ -275,7 +275,7 @@ export const PLUGIN_CONTRIBUTION_POINT_POLICY: Record<
   commands: { execution: 'declarative', catalogType: 'instructions', bindsContent: false },
   // Why no catalog type: events need a worker, which `main` already declares.
   events: { execution: 'trusted-worker', catalogType: null, bindsContent: false },
-  // Why trusted-worker: a hook changes or refuses what Orca does, which only full access may.
+  // Why trusted-worker: a hook changes or refuses what Kairo does, which only full access may.
   hooks: { execution: 'trusted-worker', catalogType: null, bindsContent: false },
   languagePacks: { execution: 'data', catalogType: 'interface-language', bindsContent: false },
   keybindings: { execution: 'declarative', catalogType: 'instructions', bindsContent: true },

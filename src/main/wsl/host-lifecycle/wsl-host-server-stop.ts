@@ -19,7 +19,7 @@ import { readWslHostPeerDesktops, type WslHostPeerDesktops } from './wsl-host-pe
 const CENSUS_ATTEMPTS = 20
 const CENSUS_INTERVAL_MS = 250
 
-/** A terminal Orca asked to close but that may still run, named so the user can find it. */
+/** A terminal Kairo asked to close but that may still run, named so the user can find it. */
 export type WslHostTerminalLeftover = { handle: string; worktreeId: string; reason: string }
 
 export type WslHostServerStopSteps = {
@@ -52,7 +52,7 @@ export async function stopWslHostServer(steps: WslHostServerStopSteps): Promise<
   const problems: string[] = []
   // Anything proven still running makes the stop `live`; only doubt leaves it `unverifiable`.
   let provenLive = false
-  // Another Orca using this server keeps it: only this desktop lets go (R39).
+  // Another Kairo using this server keeps it: only this desktop lets go (R39).
   let peers: WslHostPeerDesktops
   try {
     peers = await steps.peerDesktops()

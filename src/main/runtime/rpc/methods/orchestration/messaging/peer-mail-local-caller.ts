@@ -5,7 +5,7 @@ import { OrchestrationError } from '../../../../orchestration/orchestration-erro
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
-/** The agent on this Orca that mail sent elsewhere answers to: a chat by its session, a terminal by its live pane. */
+/** The agent on this Kairo that mail sent elsewhere answers to: a chat by its session, a terminal by its live pane. */
 export function peerMailLocalCaller(args: {
   runtime: OrcaRuntimeService
   from: string | undefined

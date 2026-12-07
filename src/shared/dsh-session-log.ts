@@ -6,7 +6,7 @@ function runtimePathDirname(value: string): string {
   return sep <= 0 ? '' : trimmed.slice(0, sep)
 }
 
-/** Highest DSH session-log format generation Orca decodes; newer versions report unsupported. */
+/** Highest DSH session-log format generation Kairo decodes; newer versions report unsupported. */
 export const DSH_MAX_SUPPORTED_SESSION_FORMAT_VERSION = 4
 
 const DSH_SESSION_FILE_PATTERN = /^session(?:\.v(\d+))?\.jsonl(\.zstd)?$/i

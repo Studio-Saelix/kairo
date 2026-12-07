@@ -116,7 +116,7 @@ export function SharedAgentProcessesRow({
   )
 }
 
-/** Embedded browser renderer processes separated from Orca's own app renderer. */
+/** Embedded browser renderer processes separated from Kairo's own app renderer. */
 export function BrowserProcessesRow({
   usage
 }: {

@@ -231,7 +231,7 @@ function refreshSkillFreshnessAfterReenable(): Promise<void> {
   return pendingReenableRefresh
 }
 
-/** Plans `target`'s Orca skills; null (host unknown or not plannable) plans nothing. */
+/** Plans `target`'s Kairo skills; null (host unknown or not plannable) plans nothing. */
 export function useSkillFreshness(target: BundledSkillTarget | null): SkillFreshnessState {
   const targetKey = target ? bundledSkillTargetKey(target) : null
   const previousKeyRef = useRef(targetKey)

@@ -52,7 +52,7 @@ describe('saving Hermes Arguments', () => {
     return { work, controller: new RuntimeClientSettingsController(store) }
   }
 
-  it("gives the profile they now select Orca's plugin, without a restart", async () => {
+  it("gives the profile they now select Kairo's plugin, without a restart", async () => {
     const { work, controller } = setup()
     await controller.mutateAgentLaunch({
       type: 'user-arguments',

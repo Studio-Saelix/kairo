@@ -1,6 +1,6 @@
 // One event in an item's Activity as its card: the sentence, its actor first, heads it (each locale's
 // words are written around the actor); a status note and an edit's before and after go in its body.
-// Orca's own events stay one muted line on the rail, with no card.
+// Kairo's own events stay one muted line on the rail, with no card.
 import { useContext, useState } from 'react'
 import {
   AlarmClock,
@@ -321,7 +321,7 @@ function EditDiffs({
   })
 }
 
-/** Orca's own event: its glyph on the rail, the sentence and the time on one muted line. */
+/** Kairo's own event: its glyph on the rail, the sentence and the time on one muted line. */
 function OrcaEventRow({
   event,
   sentence,

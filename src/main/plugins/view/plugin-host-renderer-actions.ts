@@ -6,7 +6,7 @@ import {
 import type { PluginCommandAliasActionId } from '../../../shared/plugins/contributions/plugin-command-actions'
 import { PluginHostCallError } from '../workers/host-api/plugin-host-call-scope'
 
-/** What a worker's `editor.open` and `commands.run` ask of Orca's window. */
+/** What a worker's `editor.open` and `commands.run` ask of Kairo's window. */
 export type PluginHostRendererActions = {
   openFile(worktreeId: string, relativePath: string): Promise<void>
   runAction(action: PluginCommandAliasActionId): Promise<void>

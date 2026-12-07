@@ -22,7 +22,7 @@ export type WslHostAddProgress = {
 
 export type WslHostDistro = {
   name: string
-  /** 'unverifiable': WSL's running list couldn't be read, so Orca can't say. */
+  /** 'unverifiable': WSL's running list couldn't be read, so Kairo can't say. */
   state: 'running' | 'stopped' | 'unverifiable'
   /** WSL 1 runs no Linux kernel, so it cannot host orcad; null when the registry did not say. */
   version: 1 | 2 | null
@@ -68,13 +68,13 @@ export type WslHostUpdateIntent = 'update' | 'force'
 export const ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE = 'orcad_not_started_as_wsl_host'
 
 /**
- * Update past live terminals with Update's admission (so a newer Orca's host still refuses),
+ * Update past live terminals with Update's admission (so a newer Kairo's host still refuses),
  * pinned to the build the deferral was decided over. Counted terminals survive on their daemon;
  * `uncounted` is the confirmed Update anyway, where terminals the server runs itself end.
  */
 export type WslHostPastLiveTerminals = { incumbentVersion: string | null; uncounted?: true }
 
-/** A host a newer Orca runs refused this build: only Force (or updating Orca) changes that. */
+/** A host a newer Kairo runs refused this build: only Force (or updating Kairo) changes that. */
 export const ORCAD_HOST_NEWER_DEFERRAL_CODE = 'orcad_host_newer'
 
 /** A project move to the host runs on this desktop; the update waits for it to finish. */
@@ -104,11 +104,11 @@ export type WslHostCapability = {
 
 /**
  * What removing a host left behind in its distro, in the census vocabulary: `live` when something
- * is proven still running, `unverifiable` when Orca could not tell. `kept` (E11): the host stays
+ * is proven still running, `unverifiable` when Kairo could not tell. `kept` (E11): the host stays
  * listed with its stop pending, so Remove can retry; older mains removed it anyway.
  */
 export type WslHostServerStop =
-  /** `keptForOtherDesktops`: another Orca shares the server, so only this desktop let go of it. */
+  /** `keptForOtherDesktops`: another Kairo shares the server, so only this desktop let go of it. */
   | { stopped: true; keptForOtherDesktops?: string[] }
   | {
       stopped: false
@@ -124,7 +124,7 @@ export type WslHostServerStop =
 
 export type WslHostAddFailureKind =
   | 'unsupported-wsl1'
-  /** Its platform, libc or loader can't run Orca's server (e.g. NixOS, musl without libstdc++). */
+  /** Its platform, libc or loader can't run Kairo's server (e.g. NixOS, musl without libstdc++). */
   | 'unsupported-distro'
   | 'distro-stopped'
   | 'already-added'

@@ -1,7 +1,7 @@
 export const CODEX_RESET_CREDIT_RUNTIME_CAPABILITY = 'accounts.codex-reset-credit.v1' as const
 export const CLAUDE_RESET_GRANT_RUNTIME_CAPABILITY = 'accounts.claude-reset-grant.v1' as const
 export const ACCOUNT_IMPORT_RUNTIME_CAPABILITY = 'accounts.import-host-credentials.v1' as const
-// Why: `orca account add claude` signs in to an account folder the host creates first.
+// Why: `kairo account add claude` signs in to an account folder the host creates first.
 export const CLAUDE_SIGN_IN_RUNTIME_CAPABILITY = 'accounts.claude-sign-in.v1' as const
 export const ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY = 'accounts.antigravity-native.v1' as const
 export const ANTIGRAVITY_ACCOUNT_ORDER_RUNTIME_CAPABILITY = 'accounts.antigravity-order.v1' as const

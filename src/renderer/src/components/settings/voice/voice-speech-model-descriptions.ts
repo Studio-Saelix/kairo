@@ -1,7 +1,7 @@
 import type { SpeechModelManifest } from '../../../../../shared/speech/speech-types'
 import type { Translate } from '@/i18n/use-translate'
 
-/** One line on what a model is good at; claims follow the catalog's languages and Orca's speech bench. */
+/** One line on what a model is good at; claims follow the catalog's languages and Kairo's speech bench. */
 export function speechModelDescription(
   manifest: SpeechModelManifest,
   t: Translate

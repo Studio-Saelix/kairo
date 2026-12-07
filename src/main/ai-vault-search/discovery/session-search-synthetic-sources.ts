@@ -42,7 +42,7 @@ export function sessionSearchEnumeratedContainers(
   discoveries: readonly SessionFileDiscovery[] = []
 ): Map<string, Set<string>> {
   const containers = new Map<string, Set<string>>()
-  // A partial or skipped Devin/Orca-journal listing cannot prove deletion, even when it returned some rows.
+  // A partial or skipped Devin/Kairo-journal listing cannot prove deletion, even when it returned some rows.
   for (const { agent, orcaJournal, sqliteContainer, files } of discoveries) {
     if (!sqliteContainer?.fullyEnumerated) {
       continue

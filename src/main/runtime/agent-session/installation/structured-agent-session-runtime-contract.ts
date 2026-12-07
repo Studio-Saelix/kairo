@@ -56,7 +56,7 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
     /** Read this host's preference when a chat starts a provider process. */
     isEnabled: () => boolean
   }
-  /** Whether Pi chats refresh Orca's managed extensions in their agent dir. */
+  /** Whether Pi chats refresh Kairo's managed extensions in their agent dir. */
   piManagedExtensionsEnabled?: () => boolean
   /** This host's preference for agents' suggested next prompts, read when a chat starts one. */
   nativeChatPromptSuggestions?: () => boolean

@@ -22,7 +22,7 @@ describe('Windows CLI PATH registration with quoted entries', () => {
         isPackaged: true,
         resourcesPath,
         userDataPath: join(root, 'userData'),
-        execPath: join(root, 'Orca.exe'),
+        execPath: join(root, 'Kairo.exe'),
         appPath: root,
         homePath: root,
         localAppDataPath: localAppData,

@@ -25,7 +25,7 @@ export type HostDaemonProviderRelayRouteOptions = {
 }
 
 /**
- * Chats on a POSIX headless host (`orca serve` or SSH `orcad`) run under the host's terminal
+ * Chats on a POSIX headless host (`kairo serve` or SSH `orcad`) run under the host's terminal
  * daemon, so they outlive a restart or update of the host. Install before the chat journal opens:
  * with no route, every kept chat reads as gone. Windows headless hosts and WSL hosts stay gated
  * until their explicit host-chat stop paths are ready.

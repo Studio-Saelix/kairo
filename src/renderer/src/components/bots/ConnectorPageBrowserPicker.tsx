@@ -172,10 +172,10 @@ export function ConnectorPageBrowserPicker({
       Icon: Globe
     },
     local: {
-      label: t('bots.connectorBrowser.localOrcaBrowser', 'Orca browser on this computer'),
+      label: t('bots.connectorBrowser.localOrcaBrowser', 'Kairo browser on this computer'),
       description: t(
         'bots.connectorBrowser.localOrcaSignIn',
-        '{{service}} sign-in in Orca on this computer.',
+        '{{service}} sign-in in Kairo on this computer.',
         {
           service
         }
@@ -183,10 +183,10 @@ export function ConnectorPageBrowserPicker({
       Icon: Monitor
     },
     paired: {
-      label: t('bots.connectorBrowser.pairedOrcaBrowser', 'Orca browser on {{host}}', { host }),
+      label: t('bots.connectorBrowser.pairedOrcaBrowser', 'Kairo browser on {{host}}', { host }),
       description: t(
         'bots.connectorBrowser.pairedOrcaSignIn',
-        '{{service}} sign-in in Orca for {{host}}.',
+        '{{service}} sign-in in Kairo for {{host}}.',
         {
           service,
           host

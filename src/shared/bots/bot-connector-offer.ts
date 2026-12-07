@@ -1,4 +1,4 @@
-// The Connect card a bot asks Orca to put in its chat (`kairo bot connectors --offer`). Older clients and
+// The Connect card a bot asks Kairo to put in its chat (`kairo bot connectors --offer`). Older clients and
 // the phone paint its `text` as a plain line.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
@@ -42,7 +42,7 @@ export const ConnectorOfferSchema = lazyZodSchema(() =>
     /** Already connected: the card adds access (GitHub repositories or organizations, or another
      *  Slack or Linear workspace). */
     addAccess: z.literal(true).optional(),
-    /** The host is signed out of Orca: the card is a Sign in line for the source's events. */
+    /** The host is signed out of Kairo: the card is a Sign in line for the source's events. */
     signIn: z.literal(true).optional()
   })
 )
@@ -123,7 +123,7 @@ function inNamedLinearWorkspace(bot: OfferingBot, workspace: string): boolean {
 }
 
 /**
- * A host signed out of Orca offers Sign in for what reaches the bot through Kairo Cloud: webhooks, or a
+ * A host signed out of Kairo offers Sign in for what reaches the bot through Kairo Cloud: webhooks, or a
  * connector it already has (one it lacks gets the Connect card, whose setup asks for sign-in first).
  * Null when the offer isn't a sign-in one.
  */

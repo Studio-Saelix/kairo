@@ -175,7 +175,7 @@ it('releases a host-home quota hold when agy switches accounts directly with no 
   expect(holds.ready('chat-2', nextCut, SWITCHED + 50_000)).toBe(false)
 })
 
-it('preserves a persisted direct-login hold across an Orca restart and releases it without collision on the next switch', async () => {
+it('preserves a persisted direct-login hold across a Kairo restart and releases it without collision on the next switch', async () => {
   AGY_HOST_SELECTION.note({ selectedAccountId: null, accounts: [] })
   resetAgyDirectLoginRevisionForTesting('boot-1')
   const auth: AntigravityChatAuthConfig = { method: 'oauth-personal' }
@@ -185,7 +185,7 @@ it('preserves a persisted direct-login hold across an Orca restart and releases 
   const persistedId = antigravityBillingAccountId(auth, '', true)
   expect(persistedId).toBe('auth:oauth-personal:boot:boot-1:1')
 
-  // Simulate Orca restart with a fresh boot nonce and revision reset to 0.
+  // Simulate Kairo restart with a fresh boot nonce and revision reset to 0.
   resetAgyDirectLoginRevisionForTesting('boot-2')
   const holds = new UsageLimitAccountHolds()
   const host = makeHost(
@@ -295,7 +295,7 @@ it('watches agy login changes only while Antigravity is blocked on agy direct lo
   notifyAntigravityChatAuthChanged()
   expect(release).toHaveBeenCalledTimes(1)
 
-  // Switching back to Google re-attaches; selecting an Orca saved account tears it down again.
+  // Switching back to Google re-attaches; selecting a Kairo saved account tears it down again.
   auth = { method: 'oauth-personal' }
   notifyAntigravityChatAuthChanged()
   expect(followLoginChanges).toHaveBeenCalledTimes(2)

@@ -87,7 +87,7 @@ export function relayUnavailableReasonFor(error: unknown): RelayUnavailableReaso
     if (netError && CHROMIUM_TIMEOUT_ERRORS.has(netError)) {
       return 'connect_timeout'
     }
-    // The proxy guard cancels default-session requests while Orca's proxy policy failed to apply:
+    // The proxy guard cancels default-session requests while Kairo's proxy policy failed to apply:
     // fail closed rather than reach the network some other way, and say so.
     if (netError === 'net::ERR_BLOCKED_BY_CLIENT') {
       return 'proxy_policy_unavailable'

@@ -25,7 +25,7 @@ describe('Update exit budget', () => {
   })
 
   // The NSIS check terminates whatever still runs from the install folder once its grace ends;
-  // Orca must have exited on its own by then, while macOS and Linux keep the 20 s ceiling.
+  // Kairo must have exited on its own by then, while macOS and Linux keep the 20 s ceiling.
   it('exits before the installer stops install-folder processes and keeps 20 s macOS/Linux watchdog', () => {
     const check = readFileSync(join(process.cwd(), 'config/nsis/orca-process-check.nsh'), 'utf8')
     const grace = Number(/!define ORCA_UPDATE_EXIT_GRACE_MS (\d+)/.exec(check)?.[1])

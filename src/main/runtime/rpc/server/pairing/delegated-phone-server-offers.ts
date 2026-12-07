@@ -18,10 +18,10 @@ import type { RuntimeRpcMobilePairing } from '../runtime-rpc-mobile-pairing'
 const DELEGATED_OFFER_TTL_MS = 10 * 60 * 1000
 
 const NO_LAN_ROUTE_GUIDANCE =
-  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with Orca Relay on your computer, or open this server to your network.'
+  'This server only listens on itself, so your phone can’t reach it on your network. Pair your phone with Kairo Relay on your computer, or open this server to your network.'
 
 const NO_ROUTE_GUIDANCE =
-  'Sign this server in to Kairo so your phone can reach it through Orca Relay while your computer sleeps.'
+  'Sign this server in to Kairo so your phone can reach it through Kairo Relay while your computer sleeps.'
 
 export async function createDelegatedPhoneServerOffer(
   server: Pick<
@@ -109,8 +109,8 @@ function phoneGuidance(offer: PairingOfferUnavailable): string {
     case 'relay_signed_out':
       return NO_ROUTE_GUIDANCE
     case 'relay_not_entitled':
-      return 'Orca Relay isn’t included with the Orca account this server is signed in to.'
+      return 'Kairo Relay isn’t included with the Kairo account this server is signed in to.'
     default:
-      return 'Orca Relay could not create a pairing invite for this server. Try again.'
+      return 'Kairo Relay could not create a pairing invite for this server. Try again.'
   }
 }

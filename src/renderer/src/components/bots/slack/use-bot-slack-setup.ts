@@ -43,7 +43,7 @@ type SetupMount = {
 export function useBotSlackSetup(
   bot: Bot,
   teamId: string | undefined,
-  /** Slack's page opened in Orca's browser, behind the dialog. */
+  /** Slack's page opened in Kairo's browser, behind the dialog. */
   onStepAside?: () => void,
   returningToTokenForm = false
 ) {
@@ -154,7 +154,7 @@ export function useBotSlackSetup(
       setStep({ kind: 'setting-up', handOff: true })
       const host = botSlackCalls(bot.hostId)
       const code = await host.handOff({ botId: bot.id, teamId })
-      // Spent by this desktop's own Orca account, from this window only.
+      // Spent by this desktop's own Kairo account, from this window only.
       // A rejected bridge call is a plain failure, so the spinner always ends.
       const app = code.ok
         ? await window.api.slackHandOff

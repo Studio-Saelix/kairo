@@ -10,7 +10,7 @@ type Frame = { message: Fields; observedAt?: number; startedSend?: unknown }
 /** The main thread's prompt cache, from the lifetime each request's `message_start` says it wrote. */
 export class ClaudePromptCacheClock {
   current: AgentSessionPromptCacheClock | null = null
-  // A kept agent's replayed output arrives now, not when its requests ran: trust Orca's next send.
+  // A kept agent's replayed output arrives now, not when its requests ran: trust Kairo's next send.
   private replaying = false
 
   replayingKeptAgent(): void {

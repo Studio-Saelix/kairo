@@ -761,7 +761,7 @@ describe('Antigravity startup hook refresh', () => {
         })}\n`
       )
 
-      // Startup refresh repairs orphaned bare and ReadToEnd PowerShell Orca entries even when
+      // Startup refresh repairs orphaned bare and ReadToEnd PowerShell Kairo entries even when
       // ~/.kairo/agent-hooks is absent, without resolving the runtime path or touching non-.kairo paths.
       await service.refreshManagedScripts()
       expect(runtimeProvider).not.toHaveBeenCalled()

@@ -146,7 +146,7 @@ export function nativeChatNoticeLook(block: NativeChatTextBlock): NativeChatNoti
   ) {
     return { kind: 'aside' }
   }
-  // Orca stopped the reply, not the agent: stored red for clients that predate it, read as a notice.
+  // Kairo stopped the reply, not the agent: stored red for clients that predate it, read as a notice.
   if (presentation === AGENT_SESSION_ORCA_STOP_PRESENTATION) {
     return { kind: 'line', tone: 'notice' }
   }

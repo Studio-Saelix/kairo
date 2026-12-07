@@ -121,7 +121,7 @@ const OMITTED_DESCRIPTIONS: Partial<Record<PluginAppThemeToken, string>> = {
 }
 
 /** What an omitted token becomes, read back from the real derivation with every other token
- *  standing in as `var(<name>)`, so the table cannot drift from what Orca applies. */
+ *  standing in as `var(<name>)`, so the table cannot drift from what Kairo applies. */
 function omittedValueFor(token: PluginAppThemeToken, base: 'light' | 'dark'): string {
   const described = OMITTED_DESCRIPTIONS[token]
   if (described) {

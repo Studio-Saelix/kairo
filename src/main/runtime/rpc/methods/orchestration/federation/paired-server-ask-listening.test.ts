@@ -48,7 +48,7 @@ describe('listening to a paired server for its agents asks', () => {
   const rig = usePairedServerRig()
   const { state, readyOnlyPulls, verified, ready, call, listening, allowed, ask, askerMail } = rig
 
-  it('never listens to a server whose Orca cannot send asks', async () => {
+  it('never listens to a server whose Kairo cannot send asks', async () => {
     state.capable = false
     rig.computer.runtime.ensureOrchestrationFederationRelay()
     // Once the server's answer is read, the startup look has decided, and it started no loop.

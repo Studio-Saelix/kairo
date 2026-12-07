@@ -78,7 +78,7 @@ export function announceAccountRestart(
   account: string,
   others: number,
   review?: () => void,
-  /** Of `count`, those starting a new conversation because Orca doesn't know theirs. */
+  /** Of `count`, those starting a new conversation because Kairo doesn't know theirs. */
   fresh = 0
 ): void {
   const title = copy.restarting(count, account)
@@ -115,7 +115,7 @@ function reviewAction(review: () => void) {
   }
 }
 
-/** Why a toast: nothing else moved, so no dialog lists the sessions Orca couldn't restart. */
+/** Why a toast: nothing else moved, so no dialog lists the sessions Kairo couldn't restart. */
 export function warnStrandedAccountSessions(
   copy: AccountSwitchCopy,
   count: number,

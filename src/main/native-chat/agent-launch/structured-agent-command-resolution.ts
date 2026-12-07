@@ -170,7 +170,7 @@ function finalizeStockCommand(
   command: string,
   resolved: string | null
 ): StructuredAgentCommand {
-  // The user's own install wins; Orca's copy serves hosts that have none.
+  // The user's own install wins; Kairo's copy serves hosts that have none.
   const managed = resolved === null || !isAbsolute(resolved) ? managedAgentCommandFor(agent) : null
   if (managed) {
     return { command: managed, prefixArgs: [] }

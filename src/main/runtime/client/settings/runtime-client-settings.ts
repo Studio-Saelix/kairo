@@ -50,7 +50,7 @@ import { projectSourceControlLaunchRecipes } from './runtime-client-source-contr
 import { settingsUpdateHookReconcile } from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 
-/** Which Orca cloud services this host registered; headless hosts register none. */
+/** Which Kairo cloud services this host registered; headless hosts register none. */
 export type RuntimeSharingServicePresence = {
   artifacts(): boolean
   skills(): boolean

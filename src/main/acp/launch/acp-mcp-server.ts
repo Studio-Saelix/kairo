@@ -38,7 +38,7 @@ export const isStdioMcpServer = (
 
 /** For an agent that refuses a stdio `command` that is not an absolute path (ACP calls it a path):
  *  each command as the PATH its server gets finds it (the server's own env over the child's),
- *  then Orca's known CLI install dirs, with relative PATH entries and a relative command read from
+ *  then Kairo's known CLI install dirs, with relative PATH entries and a relative command read from
  *  the session folder its servers start in, and `~/` from the child's home. One nothing finds is
  *  left out with a warning, so the chat still starts without that tool. */
 export async function withAbsoluteMcpCommands(

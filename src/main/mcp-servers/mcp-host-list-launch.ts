@@ -16,7 +16,7 @@ import type { BotToolEntry } from '../bots/bot-tool-entry-extras'
 import { mcpHostListFolder } from './mcp-host-list-folder'
 import { sharedIds, type McpLaunchServers } from './mcp-shared-process-servers'
 
-// An entry whose workspaces Orca can't read is on nowhere, never everywhere.
+// An entry whose workspaces Kairo can't read is on nowhere, never everywhere.
 const NO_WORKSPACES: McpServerWorkspaces = { later: false, on: [], off: [] }
 
 export type McpServerSettings = Pick<McpServer, 'agentsOff' | 'workspaces' | 'sharedProcess'>
@@ -170,13 +170,13 @@ async function launchEntries(
   folder: string,
   read: McpHostListRead = readBotToolsSnapshot
 ): Promise<LaunchEntries> {
-  // Read only: a launch never writes the list, even to give an entry edited outside Orca its id.
+  // Read only: a launch never writes the list, even to give an entry edited outside Kairo its id.
   const snapshot = await read(folder)
   const all = botToolEntries(snapshot)
   return { snapshot, all, on: all.filter(({ extras }) => isOnForLaunch(extras, agent, workspace)) }
 }
 
-/** A server a launch gets, with its id (null for an entry edited outside Orca that has none yet). */
+/** A server a launch gets, with its id (null for an entry edited outside Kairo that has none yet). */
 export type McpLaunchEntry = { id: string | null; server: BotToolServer }
 
 /** `mcpServersForLaunch` with each server's id: a repeated id names its first entry, as

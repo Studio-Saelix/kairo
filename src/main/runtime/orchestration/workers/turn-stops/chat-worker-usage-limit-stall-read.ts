@@ -15,17 +15,17 @@ import {
 export const USAGE_LIMIT_STALL_MARGIN_MS = 15 * 60_000
 /** With no time to promise, the coordinator hears again this long after the stop. */
 export const USAGE_LIMIT_UNKNOWN_RESET_STALL_MS = 30 * 60_000
-/** After a start, Orca's continue sweep gets its first passes before a passed deadline fires. */
+/** After a start, Kairo's continue sweep gets its first passes before a passed deadline fires. */
 export const USAGE_LIMIT_STALL_STARTUP_GRACE_MS = 2 * 60_000
-/** After a start, a continue Orca still has due holds the reminder back this long at most: its sweep
+/** After a start, a continue Kairo still has due holds the reminder back this long at most: its sweep
  *  sends a few per pass, so a fleet freed by one reset takes minutes. */
 export const USAGE_LIMIT_STALL_STARTUP_DEFER_MS = 10 * 60_000
-/** A reminder naming a later continue is the next promise. Orca chains at most 5 continues of one
+/** A reminder naming a later continue is the next promise. Kairo chains at most 5 continues of one
  *  limit (USAGE_LIMIT_CONTINUE_CHAIN_LIMIT); the reminder at this cap is worded as the last. */
 export const MAX_PROMISES = 8
 
 /** The worker is still at rest on a failed request, and the rest its coordinator last heard of is
- *  Orca's promise to continue it. Mail to it waits behind the limit (readFailedTurnHold), so only the
+ *  Kairo's promise to continue it. Mail to it waits behind the limit (readFailedTurnHold), so only the
  *  worker resuming, stopping or settling ends this. Every read is by id. */
 export function readUsageLimitStall(
   db: OrchestrationDb,
@@ -43,7 +43,7 @@ export function readUsageLimitStall(
   if (!isOpen(dispatch) || db.isWorkerStopRequested(dispatchId)) {
     return null
   }
-  // A repeat limit Orca kept quiet left its rest unreported: the report is still the promise.
+  // A repeat limit Kairo kept quiet left its rest unreported: the report is still the promise.
   const report = db.getMessageById(presenceReportId(dispatchId, presence.reportedGeneration))
   const payload = parsePayload(report?.payload ?? null)
   const since = parseDispatchUtcMs(report?.created_at ?? null)

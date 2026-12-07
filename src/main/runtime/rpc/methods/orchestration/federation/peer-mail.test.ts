@@ -371,7 +371,7 @@ describe('agent mail between paired Kairo servers', () => {
           mood: 1
         }
       ],
-      // A field from a newer Orca, as an older one reads `askers`.
+      // A field from a newer Kairo, as an older one reads `askers`.
       fromLaterOrca: { depth: 2 }
     })
     expect(result).toMatchObject({ ok: true })

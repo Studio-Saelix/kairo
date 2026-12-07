@@ -4,7 +4,7 @@ import {
 } from '../../../agent-launch/startup/tui-agent-startup-shell'
 import { structuredAgentCommandPlan } from '../../../agent-launch/startup/tui-agent-launch-command-override'
 
-/** An override naming only the stock program needs no wrapper and preserves Orca's shell shims (e.g. Windows npm fallback). */
+/** An override naming only the stock program needs no wrapper and preserves Kairo's shell shims (e.g. Windows npm fallback). */
 export function isStockSignInProgramOnly(
   head: readonly string[] | null,
   stockProgram: string,

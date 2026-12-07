@@ -1,6 +1,6 @@
 // @protected-copy: drawn inside the security-surface setup dialog
 // A paired computer's app is made: open Slack's approval page in a browser, or copy its link for
-// another device. Slack returns to Orca Cloud, never to a computer, so either way finishes it.
+// another device. Slack returns to Kairo Cloud, never to a computer, so either way finishes it.
 import React from 'react'
 import { Check, Copy, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'

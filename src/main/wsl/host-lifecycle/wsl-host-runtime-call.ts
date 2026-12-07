@@ -116,7 +116,7 @@ async function refuseFirstConnect(
     : wslHostRuntimeCallGuard(wslHostConnectByHandMessage(distro), 'unavailable')
 }
 
-/** Orca stopped this host idle (#46567): only a user's call wakes it, booting the distro if needed. */
+/** Kairo stopped this host idle (#46567): only a user's call wakes it, booting the distro if needed. */
 async function wakeIdleStoppedHost(
   record: WslHostDeploymentRecord,
   port: WslHostRuntimeCallPort

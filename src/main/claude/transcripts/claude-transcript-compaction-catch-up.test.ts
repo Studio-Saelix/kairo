@@ -161,12 +161,12 @@ describe('Claude compaction rows on transcript catch-up', () => {
     )
     expect(beforeSaved.keys).not.toContain(liveKey)
 
-    // Orca's /compact wrote its own row live, which catch-up cannot see before the command row.
+    // Kairo's /compact wrote its own row live, which catch-up cannot see before the command row.
     const manual = await catchUp([prompt('u1', null, 1), ...manualCompact('u1')], [])
     expect(manual.compactions).toEqual([])
   })
 
-  it("adds nothing for Orca's own /compact, including what its hooks printed", async () => {
+  it("adds nothing for Kairo's own /compact, including what its hooks printed", async () => {
     const userRow = (text: string): AgentJournalItemBody => ({
       kind: 'message',
       role: 'user',

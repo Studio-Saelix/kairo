@@ -29,7 +29,7 @@ export function agentSessionSignInAccountEnv(
     return { [home.variable]: home.path }
   }
   const backend = spec.hostBackend
-  // A host program's Orca home (agy's) copies its login from the program's own home.
+  // A host program's Kairo home (agy's) copies its login from the program's own home.
   if (backend?.pins(home) && !backend.ownLogin?.(home)) {
     return {}
   }

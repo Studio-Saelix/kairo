@@ -64,7 +64,7 @@ describe('daemon scope namespace', () => {
     )
   })
 
-  it('never treats a current Orca daemon scope as a legacy scope to claim', () => {
+  it('never treats a current Kairo daemon scope as a legacy scope to claim', () => {
     expect(isLegacyDaemonScopeUnit('app-orca-1.scope')).toBe(true)
     expect(isLegacyDaemonScopeUnit('orca-daemon-abc.scope')).toBe(false)
     expect(isLegacyDaemonScopeUnit('kairo-daemon-abc.scope')).toBe(false)

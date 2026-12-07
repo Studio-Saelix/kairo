@@ -4,12 +4,12 @@ import { TERMINAL_INPUT_MAX_BYTES } from '../../terminal/input/terminal-input'
 import type { PluginHookName } from '../contributions/plugin-hook-contribution'
 import { PLUGIN_TERMINAL_ID_MAX_LENGTH } from '../workers/plugin-host-api'
 
-/** How long Orca waits on one plugin's hook before it carries on as if the plugin passed. */
+/** How long Kairo waits on one plugin's hook before it carries on as if the plugin passed. */
 export const PLUGIN_HOOK_DEFAULT_DEADLINE_MS = 2_000
 
 const denyResultSchema = lazyZodSchema(() =>
   z.strictObject({
-    /** Why Orca refused; shown to whoever asked for the action. */
+    /** Why Kairo refused; shown to whoever asked for the action. */
     deny: z.string().min(1).max(500)
   })
 )
@@ -31,7 +31,7 @@ export const terminalSendHookPayloadSchema = lazyZodSchema(() =>
     text: z.string().max(TERMINAL_INPUT_MAX_BYTES),
     /** Whether Enter follows the text. */
     enter: z.boolean(),
-    /** `driving`: the CLI or a plugin sending on someone's behalf; `orchestration`: Orca's own
+    /** `driving`: the CLI or a plugin sending on someone's behalf; `orchestration`: Kairo's own
      *  dispatches and relayed messages; `launch`: startup commands and drafts. */
     inputKind: z.enum(['driving', 'orchestration', 'launch'])
   })
@@ -43,7 +43,7 @@ export const workspaceCreateBeforeHookPayloadSchema = lazyZodSchema(() =>
     /** The project the workspace is created in. */
     projectId: z.string().min(1).max(2048),
     name: z.string().min(1).max(1024),
-    /** Branch to create or open; absent when Orca derives it from `name`. Worktrees only. */
+    /** Branch to create or open; absent when Kairo derives it from `name`. Worktrees only. */
     branch: z.string().min(1).max(1024).optional(),
     /** Ref the new branch starts from; absent for the project's default. Worktrees only. */
     base: z.string().min(1).max(1024).optional()
@@ -63,7 +63,7 @@ export const workspaceCreateAfterHookPayloadSchema = lazyZodSchema(() =>
   })
 )
 
-/** Variables a hook may add or override; Orca's own (`ORCA_*`) stay Orca's. */
+/** Variables a hook may add or override; Kairo's own (`ORCA_*`) stay Kairo's. */
 export const pluginHookEnvSchema = lazyZodSchema(() =>
   z
     .record(
@@ -86,18 +86,18 @@ export const agentLaunchBeforeHookPayloadSchema = lazyZodSchema(() =>
     /** Null for a terminal outside any workspace. */
     workspaceId: z.string().min(1).max(2048).nullable(),
     workspaceKind: workspaceKindSchema.nullable(),
-    /** As `terminal.sendText` names it, when Orca has one before the process starts. */
+    /** As `terminal.sendText` names it, when Kairo has one before the process starts. */
     terminalId: z.string().min(1).max(PLUGIN_TERMINAL_ID_MAX_LENGTH).optional(),
-    /** The command line Orca runs in the terminal's shell; a prompt given at launch is part of it. */
+    /** The command line Kairo runs in the terminal's shell; a prompt given at launch is part of it. */
     command: z.string().min(1).max(TERMINAL_INPUT_MAX_BYTES),
-    /** Starts empty: variables to add or override. Orca never shows the agent's environment. */
+    /** Starts empty: variables to add or override. Kairo never shows the agent's environment. */
     env: pluginHookEnvSchema
   })
 )
 
 export const agentPromptBeforeHookPayloadSchema = lazyZodSchema(() =>
   z.object({
-    /** The agent running in the terminal, when Orca knows it. */
+    /** The agent running in the terminal, when Kairo knows it. */
     agent: z.string().min(1).max(64).nullable(),
     terminalId: z.string().min(1).max(PLUGIN_TERMINAL_ID_MAX_LENGTH),
     prompt: z.string().max(TERMINAL_INPUT_MAX_BYTES),

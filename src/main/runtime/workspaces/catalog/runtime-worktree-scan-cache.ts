@@ -16,7 +16,7 @@ import { WORKTREE_SCAN_ADMIN_RECONCILE_INTERVAL_MS } from './worktree-scan-admin
 const WORKTREE_SCAN_CACHE_TTL_MS = 30_000
 const WORKTREE_SCAN_AGENT_SCRATCH_TTL_MS = 5 * 60_000
 // Cap scan duty cycle and renderer payload churn on giant repos without slowing small repos or
-// delaying explicit invalidations on Orca worktree mutations.
+// delaying explicit invalidations on Kairo worktree mutations.
 const SLOW_SCAN_DUTY_MULTIPLIER = 4
 const LARGE_REPO_MS_PER_WORKTREE = 20
 export const MAX_ADAPTIVE_DESKTOP_SCAN_TTL_MS = 60_000

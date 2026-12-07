@@ -113,7 +113,7 @@ export function PullRequestPageHeader({
         ) : null}
         <span className="shrink-0 font-mono">#{workItem.number}</span>
         <span className="min-w-0 flex-1" />
-        {/* Why: Orca cannot submit a review yet, so this opens the PR's review on GitHub. */}
+        {/* Why: Kairo cannot submit a review yet, so this opens the PR's review on GitHub. */}
         {canReview ? (
           <Tooltip>
             <TooltipTrigger asChild>

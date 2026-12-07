@@ -140,6 +140,6 @@ export type NativeChatComposerHandle = {
    *  a goal (which takes no images), or Enter would run the draft as a command. Null when Enter would
    *  send it to the agent as a message. */
   notesBlocked?: () => 'unavailable' | 'images' | 'editing' | 'goal' | 'command' | null
-  /** Attaches an image Orca drew as a chip, like a paste; resolves its attachment id. */
+  /** Attaches an image Kairo drew as a chip, like a paste; resolves its attachment id. */
   attachGeneratedImage?: (image: Blob) => Promise<string | null>
 }

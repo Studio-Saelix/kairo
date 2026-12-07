@@ -30,7 +30,7 @@ afterEach(() => {
   }
 })
 
-// A host with no window relay (orcad, `orca serve`, a closed desktop window): main starts the pane it
+// A host with no window relay (orcad, `kairo serve`, a closed desktop window): main starts the pane it
 // owns. With the switch off the window owns the pane, so the wake still fails there.
 const itWakesWithoutWindow = ORCA_LAYOUT_OWNER_IS_MAIN ? it : it.fails
 itWakesWithoutWindow(

@@ -1,6 +1,6 @@
 // `bots.agentChoices`: the agents this host's New bot offers and the one it picks first, and those its
 // + menu offers for a new chat, for a client that can't read this host's agent menu itself (a phone, a
-// teammate's Orca). Same rows, filters and pick as the desktop's, from this host's own facts.
+// teammate's Kairo). Same rows, filters and pick as the desktop's, from this host's own facts.
 import type { AgentSessionAgentAvailability } from '../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
 import {
   buildNewTabAgentMenuRows,

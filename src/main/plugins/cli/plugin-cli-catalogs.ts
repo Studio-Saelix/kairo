@@ -86,7 +86,7 @@ export async function addPluginCatalogFromCli(
   return { added: true, catalog: pluginCliCatalogEntry(added) }
 }
 
-/** Removing a catalog only takes trust away, so it needs no approval. Orca's own cannot be removed. */
+/** Removing a catalog only takes trust away, so it needs no approval. Kairo's own cannot be removed. */
 export async function removePluginCatalogFromCli(
   deps: CatalogDeps,
   selector: string
@@ -106,7 +106,7 @@ export async function removePluginCatalogFromCli(
   }
   const [state] = matches
   if (state.official) {
-    throw new PluginCliError('invalid_argument', "Orca's official catalog cannot be removed.", {
+    throw new PluginCliError('invalid_argument', "Kairo's official catalog cannot be removed.", {
       nextSteps: []
     })
   }

@@ -51,7 +51,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
       const movedInstall = installLayout(join(root, 'nsa98FB.tmp', 'old-install'))
       // Simulate Windows Temp pointing elsewhere so this directory represents a non-Temp moved install.
       expect(
-        resolveWindowsUpdateInstallDirectory('win32', join(movedInstall, 'Orca.exe'), [
+        resolveWindowsUpdateInstallDirectory('win32', join(movedInstall, 'Kairo.exe'), [
           'C:\\Users\\alice\\AppData\\Local\\Temp',
           'C:\\'
         ])
@@ -68,7 +68,7 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
     ]) {
       const staged = installLayout(join(root, ...segments))
       expect(
-        resolveWindowsUpdateInstallDirectory('win32', join(staged, 'Orca.exe'), [])
+        resolveWindowsUpdateInstallDirectory('win32', join(staged, 'Kairo.exe'), [])
       ).toBeUndefined()
     }
   })

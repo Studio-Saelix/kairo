@@ -1,4 +1,4 @@
-// `orca drive read`: any Drive file as text where Orca can make it (Docs as Markdown, Sheets tab by
+// `orca drive read`: any Drive file as text where Kairo can make it (Docs as Markdown, Sheets tab by
 // tab, Slides as text, PDFs read off the main thread), paged, or the file itself to save.
 import type { DriveDownload, DriveReadView } from '../../shared/google/google-files-types'
 import { sheetTable, splitA1 } from '../../shared/google/sheets-a1'

@@ -262,7 +262,7 @@ export function BotItemActivityList({
           <BotItemWaitCard
             bot={bot}
             item={item}
-            // Orca's own move has no face: the card keeps its Waiting glyph.
+            // Kairo's own move has no face: the card keeps its Waiting glyph.
             event={
               waitEntry?.kind === 'event' && waitEntry.event.actor.kind !== 'orca'
                 ? waitEntry.event

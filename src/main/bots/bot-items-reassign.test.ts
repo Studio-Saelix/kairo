@@ -174,7 +174,7 @@ describe('bot item reassignment', () => {
     const wakeText = botItemChangeMail(mails[0]!.changes)
     expect(wakeText?.subject).toContain('reassigned it to you')
     expect(wakeText?.body).toContain('Release team owns this check.')
-    expect(wakeText?.body).toContain('orca bot item show 1')
+    expect(wakeText?.body).toContain('kairo bot item show 1')
     store.markMailSent(mails[0]!.changes.map(({ event }) => event.id))
 
     // Old bot can no longer mutate the item; new bot can.

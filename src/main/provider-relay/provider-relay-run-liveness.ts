@@ -178,7 +178,7 @@ async function decide(
     return 'gone'
   }
   if (ask !== null && providerRelayRunAskCurrent(record.sessionId, ask)) {
-    // Its refusal says why: a newer Orca's daemon this app can't connect to needs an update.
+    // Its refusal says why: a newer Kairo's daemon this app can't connect to needs an update.
     noteKeptProviderRelayUnderNewerOrca(
       record.sessionId,
       route.heldByNewerOrca?.(placement.daemon.instance) === true

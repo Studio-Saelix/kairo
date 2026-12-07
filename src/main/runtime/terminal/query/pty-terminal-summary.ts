@@ -177,7 +177,7 @@ export abstract class OrcaRuntimeWithBuildPtyTerminalSummary extends OrcaRuntime
     }
   }
 
-  /** Orca's own launch of `agent` in this terminal is still starting (launch-evidence.ts). */
+  /** Kairo's own launch of `agent` in this terminal is still starting (launch-evidence.ts). */
   isTerminalLaunchStarting(handle: string, agent: TuiAgent): boolean {
     try {
       return isLaunchStarting(this.getTerminalPtyForHandle(handle).pty, agent)

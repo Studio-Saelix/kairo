@@ -1,7 +1,7 @@
-// Orca's own sign-in to a bot's app, as a client sees it: state only, never a token or a URL query.
+// Kairo's own sign-in to a bot's app, as a client sees it: state only, never a token or a URL query.
 import { englishTranslate, type CopyTranslate } from './i18n/english-translate'
 
-/** A tool row's sign-in. Present only on tools Orca signs in to; any other tool has none. */
+/** A tool row's sign-in. Present only on tools Kairo signs in to; any other tool has none. */
 export type BotToolSignInStatus =
   /** `limited`: the app gave no refresh token, so it works until its token expires. */
   | { state: 'signed-in'; limited: boolean }
@@ -26,9 +26,9 @@ export type BotToolSignInProblem = 'unsupported' | 'unreachable'
 export type BotToolAuthKind =
   /** It answered MCP without a sign-in and names no authorization server. */
   | 'none'
-  /** Orca signs in to it. */
+  /** Kairo signs in to it. */
   | 'oauth'
-  /** It needs a sign-in Orca can't make yet (no dynamic registration). */
+  /** It needs a sign-in Kairo can't make yet (no dynamic registration). */
   | 'unsupported'
   /** No answer to decide on; try again. */
   | 'unavailable'
@@ -43,7 +43,7 @@ export type BotToolSignInFailure =
   | 'issuer-mismatch'
   | 'refused'
   | 'superseded'
-  /** Started from a phone or the web: v1 signs in only from Orca on the bot's computer. */
+  /** Started from a phone or the web: v1 signs in only from Kairo on the bot's computer. */
   | 'desktop-only'
 
 /** A Connect in progress, as `bots.tools.signInStatus` reports it. */

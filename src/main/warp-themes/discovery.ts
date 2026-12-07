@@ -73,7 +73,7 @@ function getMacWarpThemeDirectories(home: string): string[] {
 function getLinuxWarpThemeDirectories(home: string): string[] {
   const pathImpl = path.posix
   const xdgDataHome = process.env.XDG_DATA_HOME
-  // XDG_DATA_HOME must be absolute or discovery depends on Orca's launch directory.
+  // XDG_DATA_HOME must be absolute or discovery depends on Kairo's launch directory.
   const dataHome =
     xdgDataHome && pathImpl.isAbsolute(xdgDataHome)
       ? xdgDataHome

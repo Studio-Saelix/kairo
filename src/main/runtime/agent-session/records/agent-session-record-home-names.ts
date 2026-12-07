@@ -9,7 +9,7 @@ import { botHomeName, botHomes, legacyTeammateHomeNames } from '../../../../shar
 
 type NamedRecord = { sessionId: string; conversationName?: string; conversationNameSource?: 'user' }
 
-/** A teammate Home's title, and the names Orca saved on one in older builds (not the owner's). */
+/** A teammate Home's title, and the names Kairo saved on one in older builds (not the owner's). */
 type TeammateHome = { name: string; orcaNames: ReadonlySet<string> }
 
 /** The bots whose share rows title their teammates' Homes: the store's own dependency, handed to it
@@ -109,7 +109,7 @@ export function recordHomeTitles(
     all,
     one: <R extends NamedRecord>(record: R | null): R | null =>
       record ? (all([record])[0] ?? null) : null,
-    /** Titled as a teammate's Home: Orca never names it from its content. */
+    /** Titled as a teammate's Home: Kairo never names it from its content. */
     isHome: (sessionId: string): boolean => homes().has(cleared.rootOf(sessionId)),
     clearedFrom: cleared.clearedFrom
   }

@@ -139,7 +139,7 @@ export function assertPluginSystemEnabled(service: {
   }
 }
 
-/** `orca plugin dev emit`: one event through the real delivery rules, at one development plugin. */
+/** `kairo plugin dev emit`: one event through the real delivery rules, at one development plugin. */
 export async function emitPluginDevEvent(input: {
   service: PluginDevEmitService
   target: PluginDevFolderTarget

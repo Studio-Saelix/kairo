@@ -60,7 +60,7 @@ export type NativeChatClipboardImageFailureCause = 'serverTooOld' | 'failed'
 export async function saveNativeChatClipboardImage(
   owner: NativeChatAttachmentOwner,
   report: {
-    /** `errorText`: the failure's own words, kept apart from Orca's notice. */
+    /** `errorText`: the failure's own words, kept apart from Kairo's notice. */
     setNotice: (
       notice: string,
       cause: NativeChatClipboardImageFailureCause,
@@ -70,7 +70,7 @@ export async function saveNativeChatClipboardImage(
     ready?: () => void
     /** The paste event's picture; saved instead of re-reading the clipboard. */
     eventImage?: Blob
-    /** Bytes Orca drew (a notes image), saved in place of any clipboard picture. */
+    /** Bytes Kairo drew (a notes image), saved in place of any clipboard picture. */
     png?: Uint8Array
   }
 ): Promise<{ status: 'saved'; tempPath: string } | { status: 'failed' }> {

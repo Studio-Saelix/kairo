@@ -1,5 +1,5 @@
 // Settings › MCP servers on the picked host: its list, or one server's page. A host that doesn't serve
-// MCP servers (an older Orca, or one with them off) or is offline says so instead.
+// MCP servers (an older Kairo, or one with them off) or is offline says so instead.
 import React, { useCallback } from 'react'
 import { ChevronLeft, Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'

@@ -1,5 +1,5 @@
-// Whether a message in a bot's chat is one a person typed in Orca, read from Orca's own record of the
-// send: never Orca's own message (a continue after a restart or a usage limit), an agent's, an
+// Whether a message in a bot's chat is one a person typed in Kairo, read from Kairo's own record of the
+// send: never Kairo's own message (a continue after a restart or a usage limit), an agent's, an
 // automation's or a connector delivery's.
 import type {
   AgentJournalRenderItem,
@@ -11,11 +11,11 @@ import type { Bot } from '../../shared/bot-types'
 import type { BotRequestPerson } from '../../shared/bots/bot-acts-for'
 import { botHomeOpenable, botShareAskerOf } from '../../shared/bots/bot-home-of'
 
-/** Whether a person sent a journal item, by Orca's record of the send. Made for one read of a chat's
+/** Whether a person sent a journal item, by Kairo's record of the send. Made for one read of a chat's
  *  journal and dropped with it, so it never answers from submissions another read holds. */
 export type PersonSends = (itemId: string) => boolean
 
-/** Orca's sends by the journal item each became, indexed on the first lookup: one pass over the
+/** Kairo's sends by the journal item each became, indexed on the first lookup: one pass over the
  *  submissions however many messages a turn took. */
 export function personSendsOf(submissions: readonly AgentJournalSubmission[]): PersonSends {
   let byItem: Map<string, AgentJournalSubmission> | undefined
@@ -47,7 +47,7 @@ function sendsByItem(
 }
 
 function isPersonSend(sent: AgentJournalSubmission): boolean {
-  // As the journal reads a personal send; Orca's continues name no sender and come from the host.
+  // As the journal reads a personal send; Kairo's continues name no sender and come from the host.
   // A queued card handed over says nothing of who queued it here, so it fails safe.
   return (
     sent.queuedMessageId === undefined &&
@@ -55,7 +55,7 @@ function isPersonSend(sent: AgentJournalSubmission): boolean {
   )
 }
 
-/** A person typed it in Orca: an automation's run or event, agent mail and deliveries are marked. */
+/** A person typed it in Kairo: an automation's run or event, agent mail and deliveries are marked. */
 export function typedInOrcaByPerson(item: AgentJournalRenderItem, sends: PersonSends): boolean {
   const body = item.body
   return (
@@ -65,13 +65,13 @@ export function typedInOrcaByPerson(item: AgentJournalRenderItem, sends: PersonS
     !body.asker &&
     !body.memorySource &&
     !body.automationRun &&
-    // Sent by an agent through Orca (its CLI stamps it): never a person, whatever its source says.
+    // Sent by an agent through Kairo (its CLI stamps it): never a person, whatever its source says.
     body.typedBy?.by !== 'agent' &&
     sends(item.itemId)
   )
 }
 
-/** The owner typed it in Orca, as the host itself saw: at its own window. A paired device's account is
+/** The owner typed it in Kairo, as the host itself saw: at its own window. A paired device's account is
  *  only what it declares, so even one matching the host's is not proof; it never makes a turn the
  *  owner's over whom its conversation acts for. No stamp, or any device, is not. */
 export function typedInOrcaByOwner(item: AgentJournalRenderItem, sends: PersonSends): boolean {

@@ -20,7 +20,7 @@ describe('Claude relay acks through the SDK', () => {
       consumption.pushed(true, index + 1)
       taking.observe(`${line}\n`)
     })
-    // The SDK read every line, but Orca's reader is paused: nothing may be acked.
+    // The SDK read every line, but Kairo's reader is paused: nothing may be acked.
     expect(consumption.upTo(4)).toBe(0)
     // The control answer counts as soon as every line before it does.
     taking.handled({ type: 'system', uuid: 'u1' })

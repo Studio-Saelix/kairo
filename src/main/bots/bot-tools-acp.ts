@@ -10,9 +10,9 @@ export function acpBotMcpServers(tools: SessionMcpTools): McpServer[] {
   return tools.servers.map(acpMcpServer)
 }
 
-/** A launch's servers: Orca's (none when its tools are off) beside the agent's own, Orca's winning
- *  a shared name. `toolsKey` keys only Orca's; none when the agent's own couldn't be read (`ownRead`
- *  false: their names decide which of Orca's it gets), so no launch compares an unknown set. */
+/** A launch's servers: Kairo's (none when its tools are off) beside the agent's own, Kairo's winning
+ *  a shared name. `toolsKey` keys only Kairo's; none when the agent's own couldn't be read (`ownRead`
+ *  false: their names decide which of Kairo's it gets), so no launch compares an unknown set. */
 export async function acpLaunchServers(
   tools: SessionMcpTools,
   own: readonly McpServer[],

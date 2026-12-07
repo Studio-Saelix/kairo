@@ -209,7 +209,7 @@ function contributionRowId(row: PluginContribution): string {
 }
 
 /**
- * The "try it" control for a row, only while the plugin is on and Orca's live registration
+ * The "try it" control for a row, only while the plugin is on and Kairo's live registration
  * (not the manifest) backs it, so the control never promises something that isn't there.
  */
 function useContributionRowActions(
@@ -282,7 +282,7 @@ function useContributionRowActions(
 }
 
 /**
- * Each named thing the plugin adds. An installed plugin reads Orca's live registrations, or its
+ * Each named thing the plugin adds. An installed plugin reads Kairo's live registrations, or its
  * manifest while it's off or under review; a catalog plugin reads its fetched manifest. Catalog
  * types fill in whatever neither names (a manifest that couldn't be read).
  */

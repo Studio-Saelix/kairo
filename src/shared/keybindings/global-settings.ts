@@ -1,7 +1,7 @@
 import type { KeybindingOverrides, TerminalShortcutPolicy } from './types'
 
 export type KeybindingGlobalSettings = {
-  /** Orca-first keeps app shortcuts from TUIs; terminal-first is opt-in to let shell/TUI bindings win. */
+  /** Kairo-first keeps app shortcuts from TUIs; terminal-first is opt-in to let shell/TUI bindings win. */
   terminalShortcutPolicy?: TerminalShortcutPolicy
   /** Legacy shortcut overrides; new writes go to ~/.kairo/keybindings.json. */
   keybindings?: KeybindingOverrides

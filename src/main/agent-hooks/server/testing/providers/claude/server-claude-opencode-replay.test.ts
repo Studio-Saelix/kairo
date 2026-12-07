@@ -22,7 +22,7 @@ afterEach(() => {
   rmSync(root, { recursive: true, force: true })
 })
 
-// oh-my-opencode runs ~/.claude hooks, Orca's included, for OpenCode's own tool calls (#26189).
+// oh-my-opencode runs ~/.claude hooks, Kairo's included, for OpenCode's own tool calls (#26189).
 it('does not mark an OpenCode session as Claude when OpenCode replays Claude hooks', async () => {
   const response = await postHookEvent(
     server,

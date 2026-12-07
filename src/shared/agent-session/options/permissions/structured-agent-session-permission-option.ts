@@ -75,7 +75,7 @@ export function structuredAgentSessionPermissionDescriptor(state: {
   }
   const current = state.permissionMode ?? undefined
   // Own delegates to the agent, so show the mode it reports running in; the saved choice stays Own.
-  // null reads as no report: it can't tell a policy Orca has no name for from no mode at all.
+  // null reads as no report: it can't tell a policy Kairo has no name for from no mode at all.
   const reportedValue = own ? (state.reportedPermissionMode ?? undefined) : undefined
   const shown = reportedValue ?? current
   const known = support.modes.find((mode) => mode === shown)

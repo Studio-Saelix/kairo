@@ -33,7 +33,7 @@ export function worker(index: number, state: WorkerDockRowView['state'], remote:
     id: `dock:${index}`,
     dispatchId: `ctx_fixture_${index}`,
     source: SOURCE,
-    name: `ORCA-${30 + index}`,
+    name: `KAIRO-${30 + index}`,
     title: TITLES[index % TITLES.length],
     agent: index % 2 === 0 ? 'codex' : 'claude',
     model: 'gpt-6.1-sol',

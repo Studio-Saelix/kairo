@@ -2,7 +2,7 @@ import { PLUGIN_EVENT_NAMES } from '../contributions/plugin-event-contribution'
 import { PLUGIN_PANEL_REQUEST_MAX_TIMEOUT_MS } from '../workers/plugin-panel-bridge-protocol'
 
 /**
- * Part of the frame shell's IIFE (plugin-panel-shell.ts), after `orca` exists: `orca.plugin`
+ * Part of the frame shell's IIFE (plugin-panel-shell.ts), after `kairo` exists: `orca.plugin`
  * (requests to and posts from the plugin's worker), `orca.storage`, `orca.settings`,
  * `orca.secrets`, and `orca.on` for workspace and agent events. Uses the shell's `call`, `on`,
  * `emit` and `failure`; `receivePush` handles the host's `plugin.push` event.

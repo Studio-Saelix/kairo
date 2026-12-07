@@ -79,7 +79,7 @@ function antigravityUserPromptsMatch(
     return false
   }
   if (journalTurn.hasNonText && journalTurn.userTextEmpty) {
-    // Attachment-only prompt in Orca; avoid false-positive rewind.
+    // Attachment-only prompt in Kairo; avoid false-positive rewind.
     return true
   }
   if (journalTurn.userTextDigest === null) {

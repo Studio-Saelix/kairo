@@ -100,7 +100,7 @@ function GitHubLoginRow({
   login: ConnectorGitHubLinkedAccount
   /** Sent to the cloud only when it links several users; an older one has just this one. */
   userId: string | undefined
-  /** Set when this user sees no installation of the Orca app. */
+  /** Set when this user sees no installation of the Kairo app. */
   installUrl: string | null
 }): React.JSX.Element {
   const t = useTranslate()
@@ -189,7 +189,7 @@ function GitHubLoginRow({
 }
 
 /**
- * Settings › GitHub: the GitHub users a host's Orca account is linked as, each with its default
+ * Settings › GitHub: the GitHub users a host's Kairo account is linked as, each with its default
  * agent. `hostName` names a paired server; null is this computer.
  */
 export function GitHubAccountSettings({

@@ -7,8 +7,8 @@ import {
   tellUnpairedPeerQuestions
 } from './peer-questions-out'
 
-// #49521: an older Orca's reply, and each question at unpair, read one index seek, never every
-// question this Orca ever asked.
+// #49521: an older Kairo's reply, and each question at unpair, read one index seek, never every
+// question this Kairo ever asked.
 describe('paired-question lookups by thread', () => {
   let db: OrchestrationDb
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these paths read only the stubbed members.

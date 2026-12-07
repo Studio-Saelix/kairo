@@ -36,15 +36,15 @@ function lineUuid(line: string): string | null {
 }
 
 /**
- * The SDK reads a relayed agent's lines as they come and queues their messages while Orca's reader
- * waits, so acks follow the messages Orca handled, matched by id. A line the SDK keeps to itself
+ * The SDK reads a relayed agent's lines as they come and queues their messages while Kairo's reader
+ * waits, so acks follow the messages Kairo handled, matched by id. A line the SDK keeps to itself
  * counts once every line before it does, so an idle chat's answers can't pile up; a line whose id
  * can't be read counts once a later message is handled.
  */
 export function claudeRelaySdkRecordTaking(records: ProviderRelayRecordTaking): {
   /** Each chunk the SDK reads, in the same tick. */
   observe: (chunk: Buffer | string) => void
-  /** After Orca handled a message the SDK yielded. */
+  /** After Kairo handled a message the SDK yielded. */
   handled: (message: Record<string, unknown>) => void
 } {
   records.claim()

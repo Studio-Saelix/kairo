@@ -143,7 +143,7 @@ export function antigravityNoticeOffersAuthRecovery(
   )
 }
 
-/** A transcript notice's offer: Orca's own stop rows never offer one. */
+/** A transcript notice's offer: Kairo's own stop rows never offer one. */
 export function NativeChatNoticeAuthRecovery({
   block,
   agentName,

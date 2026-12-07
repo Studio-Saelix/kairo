@@ -6,7 +6,7 @@ import type { BotInviteCloudCall } from '../bots/team-share/bot-invite-email'
 import { OrcaRuntimeWithLinearCommands } from './integrations/linear/linear-commands'
 
 /** What sharing an agent with teammates needs of the runtime: their devices, the host key their held
- *  messages are sealed to, and this host's Orca Cloud calls for invites. */
+ *  messages are sealed to, and this host's Kairo Cloud calls for invites. */
 export abstract class OrcaRuntimeWithBotTeamShare extends OrcaRuntimeWithLinearCommands {
   /** The RPC server's teammate devices of shared bots, set as it is made; null without one. */
   botShareDevices: BotShareDevices | null = null
@@ -35,6 +35,6 @@ export abstract class OrcaRuntimeWithBotTeamShare extends OrcaRuntimeWithLinearC
     await revokeDeletedBotShareDevices(this.botShareDevices, botId)
   }
 
-  /** This host's signed-in Orca Cloud calls, set where its connector installs (desktop, serve, orcad). */
+  /** This host's signed-in Kairo Cloud calls, set where its connector installs (desktop, serve, orcad). */
   botCloudAuth: BotInviteCloudCall | null = null
 }

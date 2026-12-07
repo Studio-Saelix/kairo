@@ -17,7 +17,7 @@ describe('resolveProviderChildEnv', () => {
         }
       },
       {
-        APPIMAGE: '/home/u/Orca.AppImage',
+        APPIMAGE: '/home/u/Kairo.AppImage',
         APPDIR: '/tmp/.mount_orcaX',
         ARGV0: 'orca-ide',
         OWD: '/home/u',

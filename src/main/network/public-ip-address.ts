@@ -1,5 +1,5 @@
 // Whether an IP address is on the public internet, for guards that keep a remote party from pointing
-// Orca's requests into the user's own machine or network.
+// Kairo's requests into the user's own machine or network.
 import { BlockList, isIP } from 'node:net'
 
 // IANA special-purpose ranges (RFC 6890 and its updates) a public service never answers from.

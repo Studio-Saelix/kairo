@@ -57,7 +57,7 @@ afterEach(() => {
   db = undefined
 })
 
-/** The one escalation Orca sends when the worker's turn errors, as the bot chat bound to `link` reads it. */
+/** The one escalation Kairo sends when the worker's turn errors, as the bot chat bound to `link` reads it. */
 async function workerErrorMail(
   link: ExternalConversationLink,
   creator: OrcaSessionId,
@@ -66,7 +66,7 @@ async function workerErrorMail(
 ): Promise<{ opener: AgentJournalMessageItem; answersThere: boolean | undefined }> {
   const database = new OrchestrationDb(':memory:')
   db = database
-  // A bot chat coordinates as its Orca session, as a chat caller's Dispatch records it.
+  // A bot chat coordinates as its Kairo session, as a chat caller's Dispatch records it.
   const run = database.createRun({
     objective: 'answer the thread',
     coordinatorHandle: null,
@@ -133,7 +133,7 @@ async function endTurn(link: ExternalConversationLink, opener: AgentJournalMessa
     emit: (event) => events.push(event),
     readHookRow: () => null,
     pendingPrompt: () => null,
-    // Mail opened it in Orca; nothing in the conversation did.
+    // Mail opened it in Kairo; nothing in the conversation did.
     chatTurnOrigin: () => 'local',
     chatTurnDelivered: () => false,
     chatTurnDelivery: () => undefined,
@@ -183,11 +183,11 @@ it.each([
 )
 
 it.each([
-  // Started from an Orca-only chat: no conversation asked for it.
-  ['an Orca-started worker', BOT, undefined],
+  // Started from a Kairo-only chat: no conversation asked for it.
+  ['a Kairo-started worker', BOT, undefined],
   // Another coordinator started it: the Run's coordinator can't prove the worker is its own.
   ["another coordinator's worker", OTHER_BOT, 'connector' as const]
-])("keeps the bot's final words in Orca after %s errors", async (_, creator, turnSource) => {
+])("keeps the bot's final words in Kairo after %s errors", async (_, creator, turnSource) => {
   const { opener, answersThere } = await workerErrorMail(THREAD, creator, turnSource)
   expect(answersThere).toBe(false)
   expect(await endTurn(THREAD, opener)).toEqual([])

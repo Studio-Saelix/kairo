@@ -19,13 +19,13 @@ import { pluginAgentSessionIdSchema } from '../workers/plugin-host-api-panel-met
  * own, remotes, credentials) can leak through the event stream.
  */
 
-/** Plugins see `main`, not the `refs/heads/main` Orca tracks internally. */
+/** Plugins see `main`, not the `refs/heads/main` Kairo tracks internally. */
 export function shortPluginBranchName(branch: string): string {
   return branch.replace(/^refs\/heads\//, '')
 }
 
 /** The id `workspace.list` gives the workspace, which every workspace method takes; `workspaceId`
- *  is Orca's raw id, which they take too but which differs from it for most worktrees. Absent
+ *  is Kairo's raw id, which they take too but which differs from it for most worktrees. Absent
  *  before host API 1.7. */
 const workspaceListId = lazyZodSchema(() => pluginWorkspaceIdSchema.optional())
 
@@ -64,7 +64,7 @@ export const agentStatusChangedPayloadSchema = lazyZodSchema(() =>
     workspaceListId,
     paneKey: z.string().min(1).max(2048),
     /** The pane's terminal, as `workspace.readContext` and `terminal.sendText` name it; absent when
-     *  Orca cannot tie the pane to a terminal it lists. */
+     *  Kairo cannot tie the pane to a terminal it lists. */
     terminalId: z.string().min(1).max(PLUGIN_TERMINAL_ID_MAX_LENGTH).optional(),
     /** The pane's name, or its terminal title. */
     title: z.string().max(PLUGIN_WORKSPACE_LABEL_MAX_LENGTH).optional(),
@@ -83,7 +83,7 @@ export const agentStatusChangedPayloadSchema = lazyZodSchema(() =>
         stateStartedAt: z.number().finite()
       })
       .optional(),
-    /** The agent's own session id, which `agent.resume` takes; absent when Orca has none, and
+    /** The agent's own session id, which `agent.resume` takes; absent when Kairo has none, and
      *  before host API 1.8. */
     sessionId: pluginAgentSessionIdSchema.optional()
   })

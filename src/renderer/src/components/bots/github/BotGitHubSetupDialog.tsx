@@ -76,7 +76,7 @@ function BotGitHubSetupFlow({
 }): React.JSX.Element {
   const t = useTranslate()
   const view = useBotGitHub(bot.hostId)
-  // The sign-in this setup starts was for turning the bot on: once it links where Orca is installed,
+  // The sign-in this setup starts was for turning the bot on: once it links where Kairo is installed,
   // the bot turns on with no second click. A link from any other surface or setup doesn't count.
   const signIn = useResumeAfterConnect(bot.hostId, 'github', {
     owner: gitHubSetupOwner(record.bot),
@@ -202,7 +202,7 @@ function BotGitHubSetupFlow({
             step.kind === 'connect' ||
             step.kind === 'waiting' ||
             step.kind === 'install' ||
-            // Still following a trip to GitHub (Orca's browser or the system one): × must not drop it.
+            // Still following a trip to GitHub (Kairo's browser or the system one): × must not drop it.
             record.waiting ||
             awaiting
           }
@@ -365,7 +365,7 @@ function BotGitHubSetupFlow({
   )
 }
 
-/** "Add connector → GitHub": one browser trip signs in and installs the Orca app, then the bot is turned on.
+/** "Add connector → GitHub": one browser trip signs in and installs the Kairo app, then the bot is turned on.
  *  Rendered from the saved record: minimizing closes it, overlay and all, and Expand builds it again. */
 export function BotGitHubSetupDialog({
   bot,

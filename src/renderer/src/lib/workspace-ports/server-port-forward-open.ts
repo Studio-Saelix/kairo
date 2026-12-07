@@ -27,7 +27,7 @@ import {
   workspaceRunsOnServer
 } from './server-port-forward-support'
 
-/** How a port's URL opens in the system browser; null when only Orca's browser on its host reaches it.
+/** How a port's URL opens in the system browser; null when only Kairo's browser on its host reaches it.
  *  `worktreeId` names the workspace a workspace port belongs to; the server's own listeners have none. */
 export function portSystemBrowserOpener(
   url: string,
@@ -97,7 +97,7 @@ export async function openServerLoopbackInSystemBrowser(
         NETWORK_PORT_FORWARD_RUNTIME_CAPABILITY
       )
     } catch (error) {
-      // An unreachable server is not an old one: "Update Orca" would mislead.
+      // An unreachable server is not an old one: "Update Kairo" would mislead.
       console.error(`Failed to check port forwarding capability for ${host}:`, error)
       showPortForwardFailure(port, host, readIpcErrorMessage(error))
       return

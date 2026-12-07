@@ -116,7 +116,7 @@ function replacementReasonBeforeResume(
   const currentHashes = launchMcpNameHashes(launch)
   const recordedMcp = recorded?.mcp
   if (recordedMcp === undefined) {
-    // Any pre-fix Orca cursor (recorded without `mcp`) or untracked bot/MCP launch may hold stale
+    // Any pre-fix Kairo cursor (recorded without `mcp`) or untracked bot/MCP launch may hold stale
     // un-suffixed MCP servers in agy's conversation DB, even if the current server list is empty.
     return recorded !== undefined || launch.botScopedMcp === true || currentHashes.length > 0
       ? 'mcp-servers-changed'

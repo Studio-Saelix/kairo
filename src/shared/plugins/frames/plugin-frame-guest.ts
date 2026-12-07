@@ -13,14 +13,14 @@ export const PLUGIN_FRAME_PARTITION_PREFIX = 'persist:orca-plugin-'
 export const PLUGIN_FRAME_IPC_CHANNEL = 'orca-plugin-frame'
 /** Preload → host only: modifier chords from trusted keydowns, the one source of a guest save. */
 export const PLUGIN_FRAME_KEY_CHANNEL = 'orca-plugin-frame-key'
-/** One-shot main-world handoff from the guest preload to Orca's injected frame shell. */
+/** One-shot main-world handoff from the guest preload to Kairo's injected frame shell. */
 export const PLUGIN_FRAME_TRANSPORT_GLOBAL = '__orcaPluginFrameTransport'
-/** One-shot main-world hook letting Orca's declarative boot script post `ui.*` events. */
+/** One-shot main-world hook letting Kairo's declarative boot script post `ui.*` events. */
 export const PLUGIN_DECLARATIVE_POST_GLOBAL = '__orcaDeclarativePost'
-/** Orca-served files under the reserved prefix (plugin-frame-protocol.ts). */
+/** Kairo-served files under the reserved prefix (plugin-frame-protocol.ts). */
 export const PLUGIN_DECLARATIVE_HOST_FILE = 'declarative-host.html'
 export const PLUGIN_DECLARATIVE_RUNTIME_FILE = 'orca-runtime.mjs'
-/** Paths under this prefix are reserved for files Orca ships; plugin files there are never served. */
+/** Paths under this prefix are reserved for files Kairo ships; plugin files there are never served. */
 export const PLUGIN_FRAME_RESERVED_SEGMENT = '__orca'
 
 const FRAME_KEY_PATTERN = /^[0-9a-f]{16}$/

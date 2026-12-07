@@ -1,4 +1,4 @@
-/** Hover-label placement that keeps clear of Orca's palette; pasted into the overlay script's scope. */
+/** Hover-label placement that keeps clear of Kairo's palette; pasted into the overlay script's scope. */
 export const GRAB_GUEST_LABEL_PLACEMENT_SCRIPT = `  // Where Kairo's annotate palette covers the page, in the page frame's pixels (see setLabelAvoidArea).
   var labelAvoidArea = null;
   var LABEL_SPACE = 28;

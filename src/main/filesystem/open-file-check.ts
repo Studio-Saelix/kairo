@@ -103,7 +103,7 @@ async function openOnWindows(
   return found
 }
 
-// A file that's gone can't be open; one Orca can't look up makes the answer unknown. One with
+// A file that's gone can't be open; one Kairo can't look up makes the answer unknown. One with
 // another name counts as open unasked: that name may be a live Codex's, which a probe would disturb.
 async function resolveTargets(
   files: string[],

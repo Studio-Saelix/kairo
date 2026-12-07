@@ -29,7 +29,7 @@ type RuntimeRpcCallOptions = {
   paramsForStatus?: (status: RuntimeStatus | null) => unknown
   /** A poll or refresh the user didn't ask for: no use of an idle WSL host (#46567). */
   background?: boolean
-  /** The user asked for it: it may wake a WSL host Orca stopped idle. Defaults to a recent gesture. */
+  /** The user asked for it: it may wake a WSL host Kairo stopped idle. Defaults to a recent gesture. */
   wake?: boolean
   /** A paired host keeps this orchestration write's receipt under this key, as local IPC does.
    *  Not with `signal`: an abortable call carries none. */

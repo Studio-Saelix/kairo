@@ -1,5 +1,5 @@
 // A teammate's computer asks the shared agent's host for its phone's key through the real dispatcher:
-// the share allowlist admits it, the phone's key is a child of that computer's row, and Orca Cloud holds
+// the share allowlist admits it, the phone's key is a child of that computer's row, and Kairo Cloud holds
 // the phone's credential before the answer. A phone's own key can't ask, and ending it leaves the cloud.
 import { randomUUID } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -196,7 +196,7 @@ describe('a teammate’s phone key', () => {
     expect(again.deviceId).toBe(answer.deviceId)
   })
 
-  it('is refused to a phone’s own key, and leaves no row when Orca Cloud took no credential', async () => {
+  it('is refused to a phone’s own key, and leaves no row when Kairo Cloud took no credential', async () => {
     const computer = await teammateComputer()
     const first = await provision(computer, phoneAsk().params)
     const phone = server.getBotShareDevices()!.get(first.deviceId)!
@@ -216,7 +216,7 @@ describe('a teammate’s phone key', () => {
     ).toEqual([computer.deviceId, phone.deviceId])
   })
 
-  it('ends only that computer’s phone, and removes its credential from Orca Cloud', async () => {
+  it('ends only that computer’s phone, and removes its credential from Kairo Cloud', async () => {
     const computer = await teammateComputer()
     const other = await teammateComputer()
     const { deviceId } = await provision(computer, phoneAsk().params)
@@ -360,7 +360,7 @@ describe('a phone asking its own computer for a key', () => {
 })
 
 describe('the phone credential outbox', () => {
-  it('keeps a removal Orca Cloud refused, and one whose write failed, until a later drain takes it', async () => {
+  it('keeps a removal Kairo Cloud refused, and one whose write failed, until a later drain takes it', async () => {
     let answers = false
     const deletes: string[] = []
     const cloud = {
@@ -388,7 +388,7 @@ describe('the phone credential outbox', () => {
     await outbox.remove(phoneB)
     outbox.stop()
 
-    // Read back after a restart, and drained once Orca Cloud takes them.
+    // Read back after a restart, and drained once Kairo Cloud takes them.
     const restarted = new BotSharePhoneCredentialOutbox(userDataPath, () => cloud)
     answers = true
     await restarted.drain()

@@ -190,7 +190,7 @@ const ticketBoardCapabilities = [
 const ticketBoardListing: PluginMarketplaceHostListing = {
   ...communityListing(
     'ticket-board',
-    'A kanban ticket board in Orca. Move a ticket to In Progress and its agent starts in a fresh worktree; the agent reports back on the ticket and moves it to Review when done.',
+    'A kanban ticket board in Kairo. Move a ticket to In Progress and its agent starts in a fresh worktree; the agent reports back on the ticket and moves it to Review when done.',
     ['worker', 'editor']
   ),
   pluginKey: 'dixitram.ticket-board',

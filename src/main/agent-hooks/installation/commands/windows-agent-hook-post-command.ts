@@ -33,7 +33,7 @@ export function buildWindowsAgentHookPostCommand(
     'if defined ORCA_HOOK_CURL_CFG (',
     invoke(`-K "${env('ORCA_HOOK_CURL_CFG')}"`),
     ') else (',
-    invoke(`-H "X-Orca-Agent-Hook-Token: ${env('ORCA_AGENT_HOOK_TOKEN')}"`),
+    invoke(`-H "X-Kairo-Agent-Hook-Token: ${env('ORCA_AGENT_HOOK_TOKEN')}"`),
     ')'
   ].join('\r\n')
 }
@@ -63,7 +63,7 @@ export function buildWindowsAgentHookCurlPostCommand(source: AgentHookSource): s
     'if defined ORCA_HOOK_CURL_CFG (',
     invoke('-K "%ORCA_HOOK_CURL_CFG%"'),
     ') else (',
-    invoke('-H "X-Orca-Agent-Hook-Token: %ORCA_AGENT_HOOK_TOKEN%"'),
+    invoke('-H "X-Kairo-Agent-Hook-Token: %ORCA_AGENT_HOOK_TOKEN%"'),
     ')'
   ].join('\r\n')
 }

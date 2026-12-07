@@ -42,7 +42,7 @@ describe('runtime ends across an OS reboot', () => {
           startedAt: BOOTED_AT - HOUR,
           end: { trigger: 'quit', at: BOOTED_AT - 20_000 }
         },
-        // An update restarts Orca at once: what it cut is its own.
+        // An update restarts Kairo at once: what it cut is its own.
         'update-before-boot': {
           startedAt: BOOTED_AT - HOUR,
           end: { trigger: 'update', at: BOOTED_AT - 20_000 }

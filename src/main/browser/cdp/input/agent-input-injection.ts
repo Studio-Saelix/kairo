@@ -2,7 +2,7 @@ import type { WebContents } from 'electron'
 import { setBrowserInputGuard, hasBrowserInputGuard } from './browser-input-guard'
 import { assertRemoteCliPageAccess } from '../../routing/input-ownership/remote-cli-page-admission'
 
-// Agent keys must bypass Orca shortcuts, grab handlers, and app menus (#20595).
+// Agent keys must bypass Kairo shortcuts, grab handlers, and app menus (#20595).
 type InjectionTarget = Pick<WebContents, 'id' | 'isDestroyed' | 'setIgnoreMenuShortcuts'> & {
   once?: {
     (event: 'dom-ready', listener: () => void): unknown

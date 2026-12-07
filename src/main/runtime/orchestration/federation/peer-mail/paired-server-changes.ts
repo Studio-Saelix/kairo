@@ -1,5 +1,5 @@
 // What a paired server's removal or re-pair ends here: the Run work it held, and the questions this
-// Orca's agents asked agents there.
+// Kairo's agents asked agents there.
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { OrchestrationWorkerServer } from '../environment-transport'

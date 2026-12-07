@@ -87,12 +87,12 @@ export async function removeWslHostServer(
   return { serverStop: { ...serverStop, kept: true }, removed: false }
 }
 
-/** A repeated Remove drops the host only when Orca couldn't reach it, never past proven live work. */
+/** A repeated Remove drops the host only when Kairo couldn't reach it, never past proven live work. */
 function mayForgetOnRetry(serverStop: Extract<WslHostServerStop, { stopped: false }>): boolean {
   return serverStop.verdict !== 'live' && serverStop.reasonCode !== 'removalUnrecorded'
 }
 
-/** R39: undo of a move onto this host must not read a server kept for another Orca as stopped. */
+/** R39: undo of a move onto this host must not read a server kept for another Kairo as stopped. */
 function noteServerKeptForPeers(
   userDataPath: string,
   environmentId: string,

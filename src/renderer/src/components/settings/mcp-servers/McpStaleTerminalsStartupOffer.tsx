@@ -1,6 +1,6 @@
 // Agent terminals that outlive their host's restart keep the relay address and token of its last
 // run, so every server reached through it stops working. Once each host has started and taken its
-// terminals back (Orca itself, or a new run of a remote host), offer the restart an edit offers.
+// terminals back (Kairo itself, or a new run of a remote host), offer the restart an edit offers.
 import { useEffect } from 'react'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { toast } from 'sonner'

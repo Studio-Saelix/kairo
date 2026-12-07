@@ -1,4 +1,4 @@
-// This app's `orca` CLI by absolute path, as its own terminals get it (orca-cli-child-path.ts), for
+// This app's `kairo` CLI by absolute path, as its own terminals get it (orca-cli-child-path.ts), for
 // the MCP config entries that run it. Resolved once per data folder: a run's launcher doesn't move.
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { prependOrcaCliDirToChildPath } from './orca-cli-child-path'

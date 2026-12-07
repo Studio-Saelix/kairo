@@ -17,7 +17,7 @@ let rig: QueuedMessageTestRig
 
 afterEach(() => rig.dispose())
 
-// A kept agent that ended while Orca was closed is handed back once, to replay its output: the send
+// A kept agent that ended while Kairo was closed is handed back once, to replay its output: the send
 // waiting on it never reached it, so a fresh agent takes it exactly once, after that output.
 it('hands a send queued on an ended kept agent to a fresh agent once, after its output', async () => {
   rig = await createQueuedMessageTestRig({ endedBeforeAcquire: true, restartable: true })

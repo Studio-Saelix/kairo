@@ -1,5 +1,5 @@
 // Both ends of a shared server as bare MCP protocol peers. The SDK's Client and Server build its JSON
-// Schema validator (ajv), which the packaged app doesn't ship; Orca only passes messages on, so it
+// Schema validator (ajv), which the packaged app doesn't ship; Kairo only passes messages on, so it
 // needs the protocol's ids, progress, cancel and timeouts, and the few answers below.
 import { Protocol } from '@modelcontextprotocol/sdk/shared/protocol.js'
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
@@ -17,7 +17,7 @@ import {
   type Result
 } from '@modelcontextprotocol/sdk/types.js'
 
-/** An MCP endpoint that checks no capabilities: each side declared its own, and Orca forwards between them. */
+/** An MCP endpoint that checks no capabilities: each side declared its own, and Kairo forwards between them. */
 export class McpPeer extends Protocol<Request, Notification, Result> {
   protected assertCapabilityForMethod(): void {}
   protected assertNotificationCapability(): void {}
@@ -26,7 +26,7 @@ export class McpPeer extends Protocol<Request, Notification, Result> {
   protected assertTaskHandlerCapability(): void {}
 }
 
-/** Orca as the child's client, declaring no capabilities of its own; the child's answer. */
+/** Kairo as the child's client, declaring no capabilities of its own; the child's answer. */
 export async function initializeChild(
   peer: McpPeer,
   transport: Transport,
@@ -97,7 +97,7 @@ export function abortAll(aborts: Map<string | number, AbortController>): void {
 
 /**
  * One agent session's server end, introduced as the child: its info, capabilities and instructions,
- * at the agent's protocol version when Orca speaks it. `wants` says whether a log line at `level`
+ * at the agent's protocol version when Kairo speaks it. `wants` says whether a log line at `level`
  * passes the session's own `logging/setLevel`.
  */
 export function agentSessionPeer(

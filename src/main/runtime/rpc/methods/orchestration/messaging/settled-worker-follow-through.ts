@@ -315,7 +315,7 @@ export function continueAllUnreadWorkerMail(
   }
 }
 
-/** The sender continues as itself: a session as its session, a paired Orca as the coordinator of its Run. */
+/** The sender continues as itself: a session as its session, a paired Kairo as the coordinator of its Run. */
 function senderCaller(
   db: OrchestrationDb,
   message: { from_handle: string; run_id: string }

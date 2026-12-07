@@ -869,7 +869,6 @@
         "launchStandard": "Kairo'yı Windows Başlat menüsünden normal şekilde açın.",
         "launchAdministrator": "Windows Başlat menüsünde Kairo'ya sağ tıklayın ve Yönetici olarak çalıştır'ı seçin. Windows istemini her zamanki hesabınızla onaylayın.",
         "retainedTerminalPermissions": "Yeni terminaller hâlâ önceki izinleri kullanıyorsa Oturumları Yönet'i açıp Arka plan hizmetini yeniden başlat'ı seçin. Bu işlem yerel terminalleri ve içlerinde çalışan komutları kapatır.",
-        "administratorDocumentation": "Kılavuzu okuyun",
         "cancelAdministratorRestart": "İptal",
         "closeAdministratorHelp": "Kapat",
         "restartingAdministrator": "Yeniden başlatılıyor…",
@@ -1646,14 +1645,7 @@
       }
     },
     "cloudConsole": {
-      "manageInBrowser": "Tarayıcıda yönet",
-      "openFailed": "Tarayıcı açılamadı. Yeniden deneyin.",
-      "teamAdmin": {
-        "title": "Ekip ve yönetici",
-        "description": "Ekibinizi tarayıcıda yönetin."
-      },
-      "signInFailed": "Konsolda oturumunuz açılamadı",
-      "signInFailedDetail": "Tarayıcınız konsolu yine de açtı. Devam etmek için orada oturum açın."
+      "openFailed": "Tarayıcı açılamadı. Yeniden deneyin."
     },
     "mobile": {
       "teamDisabledRelay": "Orca Relay ekibiniz tarafından kapatıldı. LAN kullanın."
@@ -2329,9 +2321,6 @@
       "sharedAgent": "{{agent}} (paylaşılan)"
     },
     "about": {
-      "star": {
-        "starred": "Yıldızlandı"
-      },
       "servers": {
         "readyCount": "{{value0}} hazır",
         "updateAll": "Tümünü güncelle",
@@ -3244,23 +3233,6 @@
       "pluginCommandKeybindings": {
         "group": "Eklentiler"
       },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "fallbackName": "Görsel eki",
-            "unsupportedType": "{{fileName}} desteklenen bir görsel türü değil.",
-            "empty": "{{fileName}} boş.",
-            "tooLarge": "{{fileName}}, {{maxSize}} boyutundan büyük.",
-            "tooMany": "En fazla {{maxCount}} görsel ekleyebilirsiniz.",
-            "totalTooLarge": "{{fileName}}, eklerin toplam boyutunun {{maxSize}} sınırını aşmasına neden olur.",
-            "dimensionsTooLarge": "{{fileName}}, güvenli önizleme için boyutları çok büyük.",
-            "invalidImage": "{{fileName}} geçerli, desteklenen bir görsel değil.",
-            "additionalErrors_one": "{{count}} ek görsel eklenemedi.",
-            "additionalErrors_other": "{{count}} ek görsel eklenemedi.",
-            "compressed": "{{fileName}}, ek boyutu sınırına uyması için {{originalSize}} boyutundan {{size}} boyutuna sıkıştırıldı."
-          }
-        }
-      },
       "activateAiVaultStructuredSession": {
         "gone": "Bu sohbet artık bu sunucuda değil, bu yüzden burada yeniden açılamıyor.",
         "hostCannotOpen": "Kairo güncellenene kadar bu sohbet yeniden açılamaz.",
@@ -3760,7 +3732,6 @@
         "b9e1b966c7": "Bildirimi kapat",
         "94cc673726": "Anladım",
         "fc5cc29955": "Vazgeç",
-        "d1deebb050": "Gizlilik politikası",
         "958d2cc31b": "Hangi özellikleri kullandığınızın anonim sayıları, neyi öncelikli geliştireceğimize karar vermemize yardımcı olur. Dosya içeriği, istemler, terminal çıktısı veya sizi tanımlayan hiçbir şey gönderilmez. Ayarlar -> Gizlilik ve Telemetri'den istediğiniz zaman değiştirebilirsiniz.",
         "9784b4d7bc": "Sırada neyi geliştireceğimize karar vermemize yardımcı olun",
         "fcbee32f08": "Telemetri bildirimi"
@@ -4062,7 +4033,6 @@
         "f9eaa9e12d": "Proje ekle",
         "6ca6ff404e": "KAIRO",
         "520304a067": "Kairo logosu",
-        "c1cf168479": "Gizle",
         "00cee697c1": "GitHub hesabınızı bağlamak için bir terminalde \"gh auth login\" komutunu çalıştırın.",
         "9f96d018b7": "GitHub CLI kimlik doğrulaması yapılmamış",
         "73e1ad4282": "Kairo, pull request'leri, sorunları ve kontrolleri göstermek için GitHub CLI'yi (gh) kullanır.",
@@ -4071,9 +4041,6 @@
         "e5b7296d9d": "Git kurulu değil",
         "cd21242762": "Başlamak için bir proje ekleyin.",
         "9c00bd4adf": "Başlamak için kenar çubuğundan bir çalışma alanı seçin.",
-        "0d0ace8861": "GitHub'da yıldızla",
-        "ec43b38ba7": "GitHub'da yıldızlandı",
-        "157bb5ecbb": "GitHub'ı aç",
         "preflightDismiss": "Kapat",
         "moveUpWorkspace": "Önceki çalışma alanını seç",
         "moveDownWorkspace": "Sonraki çalışma alanını seç",
@@ -4469,16 +4436,6 @@
         "activitySubagentCount_one": "{{count}} alt ajan çalışıyor",
         "activityMonitorCount_other": "{{count}} arka plan görevi izleniyor",
         "activityMonitorCount_one": "{{count}} arka plan görevi izleniyor"
-      },
-      "StarNagCard": {
-        "30c36231c1": "Kairo açık kaynaktır. Bugün işinize yaradıysa, bir GitHub yıldızı diğer geliştiricilerin onu bulmasına yardımcı olur.",
-        "b5e685e4d9": "Kapat",
-        "5f6df21046": "Kairo'yı beğendiniz mi?",
-        "2d67b6c849": "GitHub'da yıldızla",
-        "af3c9bbb37": "Yıldızlanıyor…",
-        "d32015fec7": "Açılıyor...",
-        "157bb5ecbb": "GitHub'ı aç",
-        "8c967b4d15": "Daha sonra"
       },
       "TaskPage": {
         "issueFilterState": "Durum",
@@ -6845,24 +6802,6 @@
           "rangeLast90Days": "Son 90 gün",
           "rangeAllTime": "Tüm zamanlar"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "X'te paylaş",
-          "b295c1c75d": "Görseli kopyala",
-          "bd82c76a70": "Kopyalandı",
-          "bce08eccb9": "Kullanımı paylaş",
-          "cecefa7c32": "Paylaş"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "oturum ·",
-          "66c83284cf": "Günlük token",
-          "b760c0b622": "En çok kullanılan model",
-          "2d9eb39264": "Toplam token",
-          "beb6f24f37": "Tahmini maliyet",
-          "da62578d9d": "Kullanım",
-          "0eb31e79ee": "Kairo IDE",
-          "960324e9b8": "olay",
-          "6adac63cfe": "tur"
-        },
         "StatsPane": {
           "42d3e0bdf7": "Kullanım analizi sağlayıcısı: {{value0}}",
           "c79f073d4c": "Kullanım Analizleri",
@@ -6897,21 +6836,6 @@
           "providersEnabledWithData": "{{enabled}} etkin - {{withData}} tanesinde veri var",
           "sessionCount_other": "{{formatted}} oturum",
           "sessionCount_one": "{{formatted}} oturum"
-        },
-        "share": {
-          "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
-              "d864fc5f98": "çıktı",
-              "5d66fdd7c2": "girdi",
-              "7080aeaebb": "Akıl yürütme",
-              "4ee864629a": "Önbelleğe alınmış girdi",
-              "33d38e2177": "Çıktı",
-              "c2d7b23d57": "Girdi",
-              "9d166247ee": "Önbelleğe yazma",
-              "cc28cb965e": "Önbellekten okuma"
-            }
-          }
         },
         "stats": {
           "search": {
@@ -7888,30 +7812,6 @@
           "notImported": "İçe aktarılmadı",
           "notImportedHint": "Bu ayarların Kairo’da karşılığı yok ve ayarlar kaydedilmeyecek."
         },
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "İptal",
-          "8de03e23c5": "Yalnızca yazdığınız geri bildirimle gönderin veya GitHub kimliğinizi eklemek için `gh` bağlayın.",
-          "d20439c560": "GitHub kimliği kontrol ediliyor…",
-          "5b120b9634": "Anonim olarak gönder",
-          "c9e5ea0791": "GitHub:",
-          "d46ddd66fc": "Neyi geliştirebiliriz?",
-          "3460258a54": "X'te takip edin",
-          "26108d3699": "Discord'a katılın",
-          "d245c4ef6c": "GitHub issue'ları",
-          "9b33530b3d": "Bize ulaşmanın diğer yolları",
-          "a828fa4aee": "Neyin işe yaradığını, neyin bozuk olduğunu veya Kairo'nın bundan sonra ne yapması gerektiğini paylaşın.",
-          "0eb643f07f": "Geri Bildirim Gönder",
-          "60b721e857": "Geri bildirim gönderilemedi. Lütfen tekrar deneyin.",
-          "7a46c228b8": "Geri bildiriminiz için teşekkürler.",
-          "a2fd890d9e": "Göndermeden önce lütfen geri bildirim girin.",
-          "f2e42e1307": "Gönder",
-          "69969ba364": "Gönderiliyor…",
-          "imageReadFailed": "Eklenen görseller okunamadı. Tekrar eklemeyi deneyin.",
-          "attachWhileSending": "Daha fazla görsel eklemeden önce mevcut geri bildirimin gönderilmesinin tamamlanmasını bekleyin.",
-          "imagesNotDelivered": "Geri bildirim gönderildi, ancak görsellerin iletildiği doğrulanamadı.",
-          "imagesRejected": "Geri bildirim gönderildi. Ekran görüntüleriniz yüklenemeyecek kadar büyük olduğundan eklenmedi.",
-          "imagesNotIncluded": "Geri bildirim gönderildi. Ekran görüntüleriniz yüklenemediği için eklenmedi."
-        },
         "SidebarFilter": {
           "e3b3898218": "Proje ekle",
           "92a23e6d07": "Filtreleri sıfırla",
@@ -7969,19 +7869,14 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Kairo'yı Yeniden Başlat",
           "29c56f30ee": "Güncellemeleri Kontrol Et",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
-          "5f83d86d92": "Değişiklik Günlüğü",
-          "cdc87f897e": "Belgeler",
           "e565171a7c": "Klavye Kısayolları",
-          "4cf5b868d7": "Geri Bildirim Gönder",
           "a428c25998": "Ayarlar",
           "2991a0106c": "Yardım",
           "4e8f5710d3": "Kairo yeniden başlatılamadı.",
           "5161eef55d": "Kairo yeniden başlatılıyor…",
           "f8a2c91d4e": "Dönüm noktaları",
-          "b7e4d2a19c": "Başlangıç",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Başlangıç"
         },
         "SidebarToolbar": {
           "87d0064026": "Çalışma alanı panosu alt çubuğa taşındı",
@@ -8749,12 +8644,6 @@
         "WorktreeDeveloperMenu": {
           "developer": "Geliştirici",
           "parkTerminal": "Terminali park et"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "screenshotsHint": "En fazla {{count}} ekran görüntüsü ekleyin; toplam {{maxSize}}",
-          "attachImages": "Ekle",
-          "preparing": "Ekler hazırlanıyor…",
-          "removeImage": "{{fileName}} kaldır"
         },
         "WorkspaceKanbanSearchField": {
           "bdb753c78d": "Eşleşen çalışma alanı yok",
@@ -9798,10 +9687,6 @@
           "confirm_running_work_close": "Etkin sohbetleri veya terminalleri kapatmadan önce onayla",
           "5cb5475664": "Sabitlenmiş sekmeleri kapatmadan önce onayla"
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "Kairo'yı GitHub'da Yıldızlayın",
-          "964acc6bb4": "Yıldızla"
-        },
         "GeneralUpdateSettingsSection": {
           "02dc082e70": "Güncelleme indirmesi başlatılamadı.",
           "ceb579abaf": "Uygulama güncellemelerini kontrol edin ve daha yeni bir Kairo sürümü yükleyin.",
@@ -10224,7 +10109,6 @@
           "79a0f3c16c": "Telemetri şu nedenle devre dışı:",
           "e3970bbbf5": "Bir CI ortam değişkeni ayarlandığı için telemetri devre dışı. Değişkeni kaldırın ve yeniden başlatın.",
           "fe904ac984": "Anonim kullanım verilerini paylaş",
-          "77410e0566": "Gizlilik politikası",
           "8bfdd23a88": "Sırada neyi geliştireceğimizi belirlememize yardımcı olun. Kairo, hangi özellikleri kullandığınızın ve nerede sorun yaşandığının anonim sayımlarını gönderir."
         },
         "QuickCommandsList": {
@@ -11399,8 +11283,6 @@
         "appearance": {
           "search": {
             "4d5b9427b5": "Etkinleştirildiğinde, pencereyi kapatmak Kairo'nın çıkmak yerine sistem tepsisinde çalışmaya devam etmesini sağlar.",
-            "468448bba4": "suluboya",
-            "f586abfa35": "mavi",
             "651f35b2c6": "değiştirici",
             "e5bc35d59e": "pencere",
             "d18b54ca90": "dock",
@@ -11940,13 +11822,6 @@
             "markdownDefaultViewDesc": "Markdown dosyalarının açılacağı görünüm. Bir Markdown sekmesinden değiştirmek için görünüm değiştiriciye sağ tıklayın.",
             "markdownSourceKw": "kaynak",
             "markdownRichKw": "zengin",
-            "bdfb6dc21b": "beğen",
-            "e6b01c8e30": "geri bildirim",
-            "b65665703a": "destek",
-            "06ea5a69a6": "github",
-            "e4fb4516d0": "yıldız",
-            "e0b8c8bc25": "gh CLI üzerinden projeye GitHub yıldızı vererek destek olun.",
-            "36a72f0d9e": "Kairo'yı GitHub'da Yıldızlayın",
             "95b63edde7": "claude",
             "3462308bd3": "token'lar",
             "660528b048": "maliyet",
@@ -14059,39 +13934,6 @@
           "keywordUpload": "yükle",
           "09f41ce46c": "Artifact'ler düğmesini göster",
           "7b2b114099": "Artifact'leri aç"
-        },
-        "orcaAccount": {
-          "connected": "Bağlı",
-          "reconnectRequired": "Oturumunuzun süresi doldu. Bulut özelliklerini kullanmak için tekrar oturum açın.",
-          "unavailable": "Kairo oturum açma bu sürümde kullanılamıyor.",
-          "signedOut": "Artifact'ler ve Kairo Relay dahil bulut özellikleriyle Kairo'yı genişletmek için oturum açın.",
-          "checking": "Hesap durumu kontrol ediliyor…",
-          "account": "Kairo hesabı",
-          "signOut": "Oturumu kapat",
-          "signInAgain": "Tekrar oturum aç",
-          "signIn": "Kairo'da oturum aç",
-          "title": "Kairo Hesabı",
-          "description": "Çalışmanızı anında paylaşın ve nerede olursanız olun Kairo Mobile'dan masaüstünüze ulaşın.",
-          "searchDescription": "Artifact'ler ve Kairo Relay tarafından kullanılan hesapta oturum açın veya kapatın.",
-          "managed": "Kairo ayarlarının bir kısmı ekibiniz tarafından yönetiliyor.",
-          "deviceReportNamedViewers": "{{teams}} içindeki sahipler ve yöneticiler bu cihazdan gelen raporları görüntüleyebilir.",
-          "deviceReportViewers": "Ekip sahipleri ve yöneticileri bu cihazdan gelen raporları görüntüleyebilir.",
-          "reportingDetails": "Cihaz raporlama ayrıntıları",
-          "reportingDisclosure": "Cihazlar görünümü; Kairo sürümünüzü, yayın kanalını, cihaz adını, platformu, güncelleme durumunu, Kairo'nın yükleyemediği gerekli eklentileri ve cihazın en son ne zaman rapor verdiğini gösterir.",
-          "benefitsTitle": "Hesabınıza dahil",
-          "artifactsTitle": "Artifact paylaşımı",
-          "artifactsDescription": "HTML ve Markdown dosyalarını yayınlayın, ardından paylaşılan her bağlantıyı Kairo'dan yönetin.",
-          "relayTitle": "Kairo Relay",
-          "relayDescription": "Kairo Mobile'ı mobil veri veya herhangi bir Wi-Fi üzerinden bu masaüstüne bağlayın.",
-          "skillsTitle": "Beceri paylaşımı",
-          "skillsDescription": "Tek bir beceriyi veya bir beceri setinin tamamını listelenmeyen bir bağlantı üzerinden paylaşın ve kullandığınız her makineye yükleyin.",
-          "keywordAccount": "hesap",
-          "keywordLogin": "giriş",
-          "keywordLogout": "çıkış",
-          "keywordSignIn": "oturum aç",
-          "keywordSignOut": "oturumu kapat",
-          "keywordRelay": "relay",
-          "keywordCloud": "bulut"
         },
         "automations": {
           "showButtonDescription": "Otomasyonlar kısayolunu kenar çubuğunda gösterin.",
@@ -20413,37 +20255,9 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} tuşuna iki kez basın"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "Yıldızlandı, teşekkürler!",
-            "githubOpened": "GitHub açıldı",
-            "opening": "Açılıyor…",
-            "starring": "Yıldızlanıyor…",
-            "openGithub": "GitHub'ı aç",
-            "starOnGithub": "GitHub'da yıldızla",
-            "onboardingCompleted": "Kurulum tamamlandı!",
-            "body": "Kairo'yı şu ana kadar beğendiyseniz bir GitHub yıldızı, diğer geliştiricilerin onu keşfetmesine yardımcı olur.",
-            "dismiss": "Kapat",
-            "later": "Daha sonra"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Kopyala"
-        }
-      },
-      "orca": {
-        "profiles": {
-          "signout": {
-            "confirm": {
-              "title": "Kairo'dan çıkış yapılsın mı?",
-              "description": "Yeniden oturum açana kadar Artifact'ler ve Kairo Relay kullanılamayacak. Yerel projeleriniz ve worktree'leriniz etkilenmeyecek.",
-              "cancel": "İptal",
-              "action": "Çıkış yap"
-            }
-          }
         }
       },
       "linear-issue-attribute-filter-dropdowns": {
@@ -20596,7 +20410,6 @@
           "reconnectCopy": "Hesabınız üzerinden paylaşılan artifact'leri görüntülemek ve yönetmek için yeniden oturum açın.",
           "signInAgainAction": "Yeniden oturum aç",
           "unconfiguredCopy": "Orca hesap girişi bu makinede henüz yapılandırılmadı.",
-          "openAccountSettings": "Hesap ayarlarını aç",
           "deleteManyDescription_one": "{{count}} artifact'e artık herkese açık bağlantısı üzerinden erişilemeyecek.",
           "deleteManyDescription_other": "{{count}} artifact'e artık herkese açık bağlantıları üzerinden erişilemeyecek.",
           "deleteNamedFailed": "“{{name}}” silinemedi.",
@@ -20798,20 +20611,6 @@
       "HostedReviewUnlinkMenuItem": {
         "label": "{{value0}} bağlantısını çalışma alanından kaldır",
         "description": "Kairo, bu çalışma alanı için {{value0}} {{value1}} ayrıntılarını gizleyecek. {{value2}} üzerindeki {{value0}} ve branch değişmeyecek."
-      },
-      "UnexpectedSignoutCard": {
-        "9f2c1a4b7d": "Oturumunuz kapatıldı",
-        "3e8f5c2a91": "Kapat",
-        "7b4d9e1f2a": "Artifact paylaşımını, Kairo Relay'i ve beceri paylaşımını geri yüklemek için {{value0}} olarak yeniden oturum açın.",
-        "5a1c8d3e6f": "Artifact paylaşımını, Kairo Relay'i ve beceri paylaşımını geri yüklemek için yeniden oturum açın.",
-        "1f6b2c9d4e": "Geri kazandıklarınız",
-        "8d2e4f7a1b": "Artifact paylaşımı",
-        "2c9a5b6e8d": "HTML ve Markdown dosyalarını yayınlayın ve tüm paylaşılan bağlantıları Kairo'dan yönetin.",
-        "6e3f1a9c5b": "Kairo Relay",
-        "4b7d2e8f1a": "Kairo Mobile'ı mobil veri veya herhangi bir Wi-Fi üzerinden bu masaüstüne bağlayın.",
-        "9a4c6b2d7e": "Beceri paylaşımı",
-        "3d8e5f1b9c": "Becerileri listelenmemiş bir bağlantının arkasında paylaşın ve kullandığınız herhangi bir makineye kurun.",
-        "c5b3e8a17d": "Kairo'da oturum aç"
       },
       "web": {
         "preloadApi": {
@@ -21262,14 +21061,11 @@
         },
         "looks": {
           "activeNow": "şimdi",
-          "browsePlugins": "Eklentilere göz at",
-          "browseThemePlugins": "Tema eklentilerine göz at",
           "colorMode": "Renk modu",
           "darkLook": "Koyu görünüm",
           "darkLooks": "Koyu görünümler",
           "lightLook": "Açık görünüm",
           "lightLooks": "Açık görünümler",
-          "moreThemes": "Daha fazla tema",
           "next": "Daha fazla görünüm",
           "orcaDark": "Kairo Koyu",
           "orcaLight": "Kairo Açık",
@@ -24443,13 +24239,6 @@
           "retry": "Yeniden dene"
         }
       },
-      "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} üzerindeki botların Slack, GitHub, Linear ve webhook bağlantılarında kullanıla Kairo hesabı.",
-          "unread": "{{host}} üzerindeki Kairo hesabı okunamadı. {{host}} üzerindeki Kairo’yı güncelleyin veya bağlantıyı yeniden kurun.",
-          "signInThere": "Oturum açmak için {{host}} üzerinde `orca auth login` komutunu çalıştırın."
-        }
-      },
       "hostScope": {
         "updateHostToChange": "Bu ayarı orada değiştirmek için {{host}} üzerindeki Kairo'yı güncelleyin.",
         "updateFailed": "{{host}} üzerindeki ayar güncellenemedi."
@@ -26753,11 +26542,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "Diller",
-      "requestPrompt": "Kairo'nın hangi dili desteklemesini istersiniz?",
-      "requestError": "İsteğiniz kaydedilemedi. Tekrar deneyin.",
       "retry": "Yeniden dene",
-      "requestAction": "Dil iste",
       "title": "Görüntüleme dili",
       "settingsError": "Ayarlarınız yüklenemedi.",
       "loadingSettings": "Ayarlar yükleniyor…",
@@ -26792,7 +26577,6 @@
       "observedTime": "Son gözlem: {{time}}",
       "retry": "Yeniden dene",
       "loading": "Terminaller yükleniyor…",
-      "noLocalOrcaPtys": "Yerel Kairo PTY'si yok",
       "openNamed": "{{terminal}} terminalini aç",
       "endNamed": "{{terminal}} terminalini sonlandır",
       "endShort": "Sonlandır",
@@ -30505,7 +30289,6 @@
         "update": "Slack’te güncelle",
         "installedBy": "Kuran: {{installer}}",
         "removeFromTitle": "{{name}}, {{place}} konumundan kaldırılsın mı?",
-        "signIn": "Oturum aç",
         "updatePermissions": "Slack izinlerini güncelle…"
       },
       "token": {
@@ -31607,7 +31390,6 @@
     "description": "Yerleşik diller ve topluluk çevirileri. Çevrilmemiş metinler İngilizce gösterilir.",
     "continue": "Devam et",
     "done": "Tamam",
-    "requestRecorded": "Dil isteği kaydedildi.",
     "nowUsing": "Artık {{language}} kullanılıyor",
     "switchBack": "Geri dön",
     "changeFailed": "Dil değiştirilemedi. Yeniden deneyin.",
@@ -31616,14 +31398,11 @@
     "suggestionClose": "Kapat",
     "moreLanguages": "Diğer diller…",
     "retry": "Yeniden dene",
-    "request": "Dil isteğinde bulun",
     "byPublisher": "Yayımlayan: {{publisher}}",
     "deviceTag": "cihazınız",
     "get": "Edin",
     "didNotLoad": "Yüklenemedi",
     "requestQuery": "“{{query}}” dilini iste",
-    "requestPlaceholder": "Ör. Polski, Tiếng Việt",
-    "requestDescription": "Hangi dili eklememizi istediğinizi belirtin. Dileyen herkes topluluk çevirisi de yayımlayabilir.",
     "turnOnPlugins": "Eklentiler bölümünde etkinleştir",
     "languageDidNotLoad": "{{language}} yüklenemedi.",
     "yourLanguage": "Diliniz",
@@ -31640,9 +31419,7 @@
     "suggestionTitle": "Kairo: <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Yükle",
-    "suggestionUse": "Kullan",
-    "browseOnline": "Gözat",
-    "browseOnlineLabel": "orca.dev üzerinde topluluk çevirilerine göz atın (tarayıcınızda açılır)"
+    "suggestionUse": "Kullan"
   },
   "backgroundWorkerPaused": {
     "title": "Bazı arka plan işleri art arda çöktüğü için duraklatıldı",
@@ -31678,8 +31455,6 @@
     "more": "Daha fazla",
     "customize": "Özelleştir",
     "pageRegion": "Sayfa",
-    "account": "Hesap",
-    "signIn": "Oturum aç",
     "activity": "Etkinlik",
     "activityNew": "Yeni etkinlik"
   },

@@ -365,7 +365,7 @@ it('preserves a failed final native turn with empty assistant text on assistant 
   const cursorBefore = live.cursor()
   await live.close()
 
-  // Transcript recorded a reply for the failed turn while Orca recorded none -> strict no-op.
+  // Transcript recorded a reply for the failed turn while Kairo recorded none -> strict no-op.
   await harness.writeTranscript(
     [
       agyUserLine(0, 'Check health', 1),

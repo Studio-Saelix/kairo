@@ -3,7 +3,7 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 export const PROFILE_STATE_RECOVERY_FLAG = '--profile-state-recovery'
 export const PROFILE_STATE_RECOVERY_RESULT_PREFIX = '[profile-state-recovery] '
-/** Desktop variant: applies a startup-dialog choice, then relaunches Orca normally. */
+/** Desktop variant: applies a startup-dialog choice, then relaunches Kairo normally. */
 export const PROFILE_STATE_DESKTOP_RECOVERY_FLAG = '--profile-state-desktop-recovery'
 
 const positiveInteger = lazyZodSchema(() =>

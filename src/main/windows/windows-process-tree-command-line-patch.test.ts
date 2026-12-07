@@ -87,7 +87,7 @@ describe.runIf(process.platform === 'win32')('windows-process-tree command line 
   })
 
   // #57697: creation times come from the system snapshot, so a non-elevated
-  // Orca can prove a pid reused by a service account replaced.
+  // Kairo can prove a pid reused by a service account replaced.
   it('reads creation times for every process, equal to the per-pid getter', async () => {
     const child = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)'], {
       windowsHide: true,

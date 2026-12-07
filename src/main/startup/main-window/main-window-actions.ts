@@ -154,7 +154,7 @@ export function showMessageBoxOnMainWindow(
  * retires the tabs, so nothing reopens or resumes them on next launch.
  */
 export function quitAndStopAllSessionsFromUserCommand(): void {
-  // Why: under orca serve a user Quit only closes the windows (#15537), so this would never quit.
+  // Why: under kairo serve a user Quit only closes the windows (#15537), so this would never quit.
   if (state.isServeMode || quitAndStopAllSessionsConfirming || isWindowRevealBlocked()) {
     return
   }

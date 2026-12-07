@@ -1,4 +1,4 @@
-// Whose chat the owner's list says each one is, from Orca's acts-for record alone: a teammate's own
+// Whose chat the owner's list says each one is, from Kairo's acts-for record alone: a teammate's own
 // chat names them, the owner's and an unrecorded (older) chat name no one, and nothing is stored.
 import { describe, expect, it } from 'vitest'
 import type { Bot } from '../../../shared/bot-types'
@@ -38,7 +38,7 @@ const orcaPerson = (userId: string): BotRequestAsker => ({
 const RECORDS: Record<string, BotRequestAsker[]> = {
   own: [{ kind: 'owner' }],
   alice: [orcaPerson('acc-alice')],
-  // Bo asked in Slack, through the Slack login linked to their Orca account.
+  // Bo asked in Slack, through the Slack login linked to their Kairo account.
   boSlack: [
     {
       kind: 'person',

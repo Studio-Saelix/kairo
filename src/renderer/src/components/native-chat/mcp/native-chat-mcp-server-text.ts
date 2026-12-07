@@ -38,13 +38,13 @@ export function mcpSourceLabel(source: string, t: Translate): string {
 }
 
 /** The row's dot already says connected, so a connected server shows its tools. `hostName`: the
- *  chat's host, which a command of Orca's that won't start is missing from. */
+ *  chat's host, which a command of Kairo's that won't start is missing from. */
 export function mcpServerStatusLine(
   server: AgentSessionMcpServer,
   t: Translate,
   hostName?: string
 ): string {
-  // The chat keeps its launch copy of a server Orca changed until the next message restarts it.
+  // The chat keeps its launch copy of a server Kairo changed until the next message restarts it.
   if (server.orcaChange === 'removed') {
     return t('components.native-chat.mcp.status.orcaRemoved', 'Removed: restarts on next message')
   }
@@ -69,7 +69,7 @@ export function mcpServerStatusLine(
             'Needs sign-in. Send a message to sign in here.'
           )
     case 'failed':
-      // Orca's own check found it before the agent started, in the words its settings use.
+      // Kairo's own check found it before the agent started, in the words its settings use.
       if (server.orca && !server.error) {
         return server.orca.url !== null
           ? t('settings.mcpServers.status.unreachable', 'Can’t reach {{host}}', {

@@ -152,12 +152,12 @@ describe('shared chat attachment click rule', () => {
       {
         behavior: 'actions',
         outcome: 'popover',
-        popover: ['Orca Browser', 'System Browser'],
+        popover: ['Kairo Browser', 'System Browser'],
         tooltipPrefix: 'Open file:'
       }
     ],
     [
-      'stored HTML card under "open" opens Orca Browser directly',
+      'stored HTML card under "open" opens Kairo Browser directly',
       stored('compare.html'),
       { behavior: 'open', outcome: 'browser' }
     ],
@@ -177,7 +177,7 @@ describe('shared chat attachment click rule', () => {
       { behavior: 'actions', withLinks: false, outcome: 'preview' }
     ],
     [
-      'non-store HTML card keeps direct Orca Browser open under "none"',
+      'non-store HTML card keeps direct Kairo Browser open under "none"',
       '/repo/report.html',
       { behavior: 'none', openLinksInApp: false, canPreview: false, outcome: 'browser' }
     ],

@@ -1,6 +1,6 @@
 /** Projects, groups and folder workspaces on the host the phone names; spread into the execution-host routes. */
 export const MOBILE_PROJECT_RPC_METHODS = [
-  // A folder row's Delete removes the Orca workspace on its host, as desktop's Remove Workspace does.
+  // A folder row's Delete removes the Kairo workspace on its host, as desktop's Remove Workspace does.
   'folderWorkspace.delete',
   'folderWorkspace.list',
   'projectGroup.list',

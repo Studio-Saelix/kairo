@@ -15,11 +15,11 @@ import {
   tone
 } from './plugin-declarative-prop-schemas'
 
-/** Content and feedback components added in catalog 2 (Orca 1.4.247). */
+/** Content and feedback components added in catalog 2 (Kairo 1.4.247). */
 
 const documentText = lazyZodSchema(() => z.string().max(LIMITS.maxDocumentLength))
 
-// The formats Orca checks from their header before any decoder runs (plugin-image-format.ts).
+// The formats Kairo checks from their header before any decoder runs (plugin-image-format.ts).
 const IMAGE_EXTENSION = /\.(?:png|jpe?g|webp)$/i
 
 /** A file inside the plugin: relative, `/`-separated, no `.`/`..` segments, never a URL. */
@@ -37,7 +37,7 @@ const codeViewProps = lazyZodSchema(() =>
   z
     .object({
       code: documentText,
-      /** A language id Orca highlights (built in or from a syntax plugin); unknown ones stay plain. */
+      /** A language id Kairo highlights (built in or from a syntax plugin); unknown ones stay plain. */
       language: z
         .string()
         .regex(/^[A-Za-z0-9_+#.-]{1,64}$/)
@@ -89,7 +89,7 @@ const calloutProps = lazyZodSchema(() =>
 const relativeTimeProps = lazyZodSchema(() =>
   z
     .object({
-      /** Milliseconds since the epoch (`Date.now()`); Orca keeps the words current. */
+      /** Milliseconds since the epoch (`Date.now()`); Kairo keeps the words current. */
       at: pluginRelativeTimeAt,
       format: z.enum(PLUGIN_RELATIVE_TIME_FORMATS).optional(),
       tone,

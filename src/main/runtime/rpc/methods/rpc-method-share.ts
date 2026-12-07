@@ -1,4 +1,4 @@
-// What a teammate's Orca may ask a shared host, read off each method's own `share` decision.
+// What a teammate's Kairo may ask a shared host, read off each method's own `share` decision.
 import { ALL_RPC_METHODS } from './rpc-method-registry'
 
 export type RpcMethodName = (typeof ALL_RPC_METHODS)[number]['name']

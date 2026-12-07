@@ -118,7 +118,7 @@ export function stopBotShare(shareId: string, bot?: BotRef): Promise<boolean> {
   )
 }
 
-/** Every live bot link the owner has, read from Orca Cloud; with `bot`, read on that bot's host
+/** Every live bot link the owner has, read from Kairo Cloud; with `bot`, read on that bot's host
  *  so its link carries its version's publish time and digest. */
 export function listBotShares(bot?: BotRef): Promise<BotOwnedShare[]> {
   return value(

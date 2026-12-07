@@ -1,4 +1,4 @@
-/** Address any host-local chat by Orca session id, including /clear ancestors.
+/** Address any host-local chat by Kairo session id, including /clear ancestors.
  * Unbound mail belongs to the root mailbox and points at the live session. Released leases may restart; closed/foreign/unknown chats refuse before storage. */
 
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/orca-session-address-prefix'
@@ -217,7 +217,7 @@ function providerIdRefusal(
   store: AgentSessionRecordReader | null,
   noEffect = 'No message was sent.'
 ): SessionRecipientRefusal {
-  // The conversation's Orca session ID, which a `/clear`ed session keeps; not the live session's.
+  // The conversation's Kairo session ID, which a `/clear`ed session keeps; not the live session's.
   const root = isOrcaSessionId(orcaSessionId)
     ? canonicalOrcaSessionId(orcaSessionId, store)
     : orcaSessionId
@@ -228,7 +228,7 @@ function providerIdRefusal(
   }
 }
 
-/** Terminal agents have Orca ids, but mail reaches them only through their terminal for now. */
+/** Terminal agents have Kairo ids, but mail reaches them only through their terminal for now. */
 function terminalAgentRefusal(
   sessionId: OrcaSessionId,
   terminalRecipient: TerminalAgentRecipient,

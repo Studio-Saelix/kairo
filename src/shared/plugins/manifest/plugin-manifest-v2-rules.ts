@@ -44,8 +44,8 @@ export function validatePluginManifestV2Rules(manifest: V2RuleSubject, ctx: Refi
   })
 }
 
-/** Why authoring only: Orca before PLUGIN_DERIVED_PUBLISHER_SINCE requires `publisher`, so a
- *  manifest without it must say "requires Orca X" there instead of failing to parse. */
+/** Why authoring only: Kairo before PLUGIN_DERIVED_PUBLISHER_SINCE requires `publisher`, so a
+ *  manifest without it must say "requires Kairo X" there instead of failing to parse. */
 export function validateOmittedPublisherFloor(
   manifest: { publisher?: string; engines: { orca: string } },
   ctx: RefinementCtx
@@ -68,7 +68,7 @@ const engineBelow = (range: string, version: string): boolean =>
   orcaEngineRangeSchema.safeParse(range).success &&
   !satisfiesOrcaEngineRange(range.slice(2), `>=${version}`)
 
-/** Why authoring only: older Orca serves a `.tsx` entry as raw bytes, so it must not install it. */
+/** Why authoring only: older Kairo serves a `.tsx` entry as raw bytes, so it must not install it. */
 export function validateSourceModuleEntryFloor(
   manifest: {
     engines: { orca: string }

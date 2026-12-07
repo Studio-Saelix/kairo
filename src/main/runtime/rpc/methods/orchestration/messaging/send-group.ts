@@ -265,7 +265,7 @@ export async function sendGroupMessage(args: {
     deliverableRecipients
   )
   if (uniqueRecipients.length === 0) {
-    // A member another Orca's Task holds names where its mail goes; say that instead of no recipient.
+    // A member another Kairo's Task holds names where its mail goes; say that instead of no recipient.
     const legacy = resolvedRecipients.flatMap((resolution) =>
       !resolution.ok && isLegacyAttachmentRefusal(resolution) ? [resolution] : []
     )

@@ -126,7 +126,7 @@ export type CachedPluginAppTheme = {
   tokens: Record<string, string>
 }
 
-/** What an app theme paint needs: a plugin theme, or one Orca synthesizes (Match Terminal). */
+/** What an app theme paint needs: a plugin theme, or one Kairo synthesizes (Match Terminal). */
 export type AppThemePaint = Pick<PluginThemeRegistration, 'base' | 'tokens'> & {
   id: string
   revision: string
@@ -183,7 +183,7 @@ function withFloatingSurfaces(tokens: Record<string, string>): Record<string, st
 const MAX_WARNED_TOKENS = 8
 let lastUnpaintableWarning = ''
 
-/** One dev warning per theme that sets colors Orca won't paint; names only, values are the
+/** One dev warning per theme that sets colors Kairo won't paint; names only, values are the
  *  plugin's own text. */
 function warnUnpaintableTokens(themeId: string, tokens: Readonly<Record<string, string>>): void {
   const names = Object.keys(tokens).filter((token) => !isPaintableThemeColorValue(tokens[token]))
@@ -199,7 +199,7 @@ function warnUnpaintableTokens(themeId: string, tokens: Readonly<Record<string, 
   const shown = names.slice(0, MAX_WARNED_TOKENS).join(', ')
   const more = names.length > MAX_WARNED_TOKENS ? ` +${names.length - MAX_WARNED_TOKENS}` : ''
   console.warn(
-    `[plugin-theme] ${names.length} token(s) keep Orca's colors because their values change with the color scheme or are not plain colors: ${shown}${more}`
+    `[plugin-theme] ${names.length} token(s) keep Kairo's colors because their values change with the color scheme or are not plain colors: ${shown}${more}`
   )
 }
 

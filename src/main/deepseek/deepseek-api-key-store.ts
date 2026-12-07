@@ -30,7 +30,7 @@ export function readDeepSeekEnvApiKey(): string | null {
   return value && !/[\r\n]/.test(value) ? value : null
 }
 
-/** True when either a saved Orca key or DEEPSEEK_API_KEY in the host environment is available. */
+/** True when either a saved Kairo key or DEEPSEEK_API_KEY in the host environment is available. */
 export async function hasDeepSeekApiKey(): Promise<boolean> {
   return (await hasSavedDeepSeekApiKey()) || hasDeepSeekEnvApiKey()
 }
@@ -50,7 +50,7 @@ export function readSavedDeepSeekApiKey(): Promise<string | null> {
   return deepSeekApiKeyStore.read()
 }
 
-/** Saved Orca key takes priority over DEEPSEEK_API_KEY; unreadable saved keys throw rather than falling back silently. */
+/** Saved Kairo key takes priority over DEEPSEEK_API_KEY; unreadable saved keys throw rather than falling back silently. */
 export async function readDeepSeekApiKey(): Promise<{
   apiKey: string | null
   source: 'saved' | 'env' | null

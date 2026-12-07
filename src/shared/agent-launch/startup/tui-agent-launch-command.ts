@@ -27,7 +27,7 @@ import {
 } from './agent-startup-update-prompt'
 
 // Why not win32: Codex there reads console input records and needs its burst for pastes (windowsInputRecordPasteNewline).
-// Elsewhere Orca's terminals bracket every paste, so the burst can only misread relayed typing (#34496).
+// Elsewhere Kairo's terminals bracket every paste, so the burst can only misread relayed typing (#34496).
 function agentTerminalInputArgs(
   agent: TuiAgent,
   platform: NodeJS.Platform | null

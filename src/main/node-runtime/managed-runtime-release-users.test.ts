@@ -24,7 +24,7 @@ it('reclaims only releases no live process recorded itself in', async () => {
     await mkdir(join(root, version, 'bin'), { recursive: true })
     await writeFile(join(root, version, RUNTIME_RELEASE_RECEIPT), '{}')
   }
-  // 4.0.0 is present when Orca first records, so an older Orca's terminals may still run it.
+  // 4.0.0 is present when Kairo first records, so an older Kairo's terminals may still run it.
   await publish('4.0.0')
   await publish('5.0.0')
   expect(await reclaimRuntimeReleases(root, ['5.0.0'])).toEqual([])
@@ -61,7 +61,7 @@ it('keeps a release a process runs from without having recorded itself', async (
   }
   const script = join(root, '1.0.0', 'bin', 'agent.js')
   await writeFile(script, 'setInterval(() => {}, 1000)')
-  // Started outside Orca's launch paths, so 1.0.0 has no record of it.
+  // Started outside Kairo's launch paths, so 1.0.0 has no record of it.
   const agent = spawn(process.execPath, [script], { stdio: 'ignore' })
   await once(agent, 'spawn')
   try {

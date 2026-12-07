@@ -68,7 +68,7 @@ export function MobileRelayMintFailureNotice({
           : notEntitled
             ? t(
                 'auto.components.mobile.MobileRelayMintFailureNotice.notEntitledTitle',
-                'Orca Relay isn’t included with this Orca account.'
+                'Kairo Relay isn’t included with this Kairo account.'
               )
             : t(
                 'auto.components.mobile.MobileRelayMintFailureNotice.title',
@@ -92,7 +92,7 @@ export function MobileRelayMintFailureNotice({
         : signInPrompt === 'sign-in'
           ? t(
               'auto.components.mobile.MobileRelayMintFailureNotice.signInBody',
-              'Sign in under Settings > Orca Account to use Orca Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
+              'Sign in under Settings > Kairo Account to use Kairo Relay, or use LAN to pair over Tailscale or the same Wi‑Fi.'
             )
           : notEntitled
             ? t(
@@ -102,7 +102,7 @@ export function MobileRelayMintFailureNotice({
             : failure.code === 'relay_rate_limited'
               ? t(
                   'auto.components.mobile.MobileRelayMintFailureNotice.rateLimitedBody',
-                  'Orca Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi.'
+                  'Kairo Relay is busy. Wait a minute and retry, or use LAN to pair over Tailscale or the same Wi‑Fi.'
                 )
               : failure.code === 'relay_clock_skew' && failure.clockOffsetMs !== undefined
                 ? relayClockSkewMessage(failure.clockOffsetMs, t)

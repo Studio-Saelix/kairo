@@ -1,11 +1,11 @@
-// The body of a message Orca sends a bot's session, and the run fields an automation run adds to it.
+// The body of a message Kairo sends a bot's session, and the run fields an automation run adds to it.
 import type { AutomationTriggeredBy } from '../../shared/bots/bot-acts-for'
 import type { AutomationRunMessage } from '../../shared/automations/automation-run-message'
 import type { BotRunSend } from './bot-run-turn-watch'
 import { agentSessionSendBodyFingerprint } from '../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { StructuredAgentSessionFirstMessage } from '../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 
-/** What Orca writes on an automation run's message: where what the bot learns came from, who did
+/** What Kairo writes on an automation run's message: where what the bot learns came from, who did
  *  the event, and the run itself for the chat's row. */
 export type BotRunFields = {
   memorySource?: string
@@ -23,7 +23,7 @@ export type BotRunFields = {
 /** Every send of a run's prompt asks this last: a withdrawn run (it already failed) sends nothing. */
 export function assertBotRunWanted(run: Pick<BotRunFields, 'beforeDelivery'> | undefined): void {
   if (run?.beforeDelivery?.() === false) {
-    throw Object.assign(new Error('This run had already failed to start, so Orca withdrew it.'), {
+    throw Object.assign(new Error('This run had already failed to start, so Kairo withdrew it.'), {
       name: 'AbortError'
     })
   }

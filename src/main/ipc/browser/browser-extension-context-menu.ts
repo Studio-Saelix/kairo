@@ -25,7 +25,7 @@ const actionMenuArgs = lazyZodSchema(() =>
   })
 )
 
-/** Extension items in Orca's page and toolbar-button menus; main owns what was clicked on. */
+/** Extension items in Kairo's page and toolbar-button menus; main owns what was clicked on. */
 export function registerBrowserExtensionContextMenuHandlers(
   ipc: IpcHandleRegistrar = ipcMain
 ): void {

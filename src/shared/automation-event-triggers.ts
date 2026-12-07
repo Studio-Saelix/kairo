@@ -43,7 +43,7 @@ export const AUTOMATION_EVENT_KINDS = {
   linear: ['assigned', 'mentioned', 'issue_created', 'issue_moved'],
   // The automation's own URL; whoever holds its key or signature can call it.
   webhook: ['call'],
-  // Checked on the host that holds the Google sign-in; never sent to Orca Cloud.
+  // Checked on the host that holds the Google sign-in; never sent to Kairo Cloud.
   gmail: ['new_email'],
   calendar: ['starting_soon']
 } as const
@@ -83,7 +83,7 @@ export function automationEventKind(source: string, event: string): AutomationEv
   return { source, event } as AutomationEventKind
 }
 
-/** The sources Orca Cloud delivers: a connector app's events. */
+/** The sources Kairo Cloud delivers: a connector app's events. */
 export type ConnectorEventSource = Exclude<AutomationEventSource, 'webhook' | GoogleEventSource>
 
 /** One rule that starts the automation; the filters narrow where it listens. */
@@ -96,7 +96,7 @@ export function isConnectorSource(source: AutomationEventSource): source is Conn
   return source !== 'webhook' && !isGoogleTrigger({ source })
 }
 
-/** A Slack, GitHub or Linear rule: the ones Orca Cloud matches. */
+/** A Slack, GitHub or Linear rule: the ones Kairo Cloud matches. */
 export function isConnectorTrigger(
   trigger: AutomationEventTrigger
 ): trigger is AutomationConnectorEventTrigger {
@@ -138,7 +138,7 @@ export type AutomationConnectorEventTrigger = {
 
 /**
  * The automation's webhook, id webhookRuleId(hookId); at most one per automation. A new one is sent
- * with id '' and rev 0, and the host fills both in when Orca Cloud makes the hook.
+ * with id '' and rev 0, and the host fills both in when Kairo Cloud makes the hook.
  */
 export type AutomationWebhookTrigger = WebhookFilters & {
   id: string
@@ -169,7 +169,7 @@ export function automationHookId(automation: {
   return rule ? hookIdOfRule(rule.id) : null
 }
 
-/** What Orca alone knows about a webhook call, shown outside the quote. */
+/** What Kairo alone knows about a webhook call, shown outside the quote. */
 export type AutomationRunWebhookCall = {
   hookId: string
   callId: string
@@ -200,7 +200,7 @@ export type AutomationRunEvent = {
   url?: string
   text?: string
   webhook?: AutomationRunWebhookCall
-  /** A Gmail or Calendar event: the account it came on and Orca's ref for the mail or event. */
+  /** A Gmail or Calendar event: the account it came on and Kairo's ref for the mail or event. */
   google?: { account: string; ref: string }
   /** The cloud conversation the event came in; a run that answers in the thread links to it. */
   conversation?: { source: AutomationConnectorEventTrigger['source']; externalId: string }
@@ -212,16 +212,16 @@ export type AutomationRunEvent = {
   }
 }
 
-// Said where --results-to thread is refused because the host's Orca Cloud can't bind the thread.
+// Said where --results-to thread is refused because the host's Kairo Cloud can't bind the thread.
 export const THREAD_REPLIES_UNSUPPORTED =
-  "Orca Cloud doesn't support this yet: results can't go to the event's thread. Send them to the Chat or a channel instead."
+  "Kairo Cloud doesn't support this yet: results can't go to the event's thread. Send them to the Chat or a channel instead."
 
 export const MAX_AUTOMATION_EVENT_TRIGGERS = 20
 // A run remembers this many folded events; a resend older than that is past any source's retries.
 const MAX_RUN_EVENT_KEYS = 50
 export const MAX_AUTOMATION_EVENT_TEXT_LENGTH = 4096
 
-/** An automation that starts only on events keeps a schedule no Orca reaches, so an older Orca never runs it. */
+/** An automation that starts only on events keeps a schedule no Kairo reaches, so an older Kairo never runs it. */
 export const EVENT_ONLY_SCHEDULE = {
   rrule: 'FREQ=DAILY;BYHOUR=0;BYMINUTE=0',
   dtstart: Date.UTC(9999, 0, 1)

@@ -48,7 +48,7 @@ export type EphemeralVmProvisionIpcResult =
       connectionType: 'ssh'
       runtime: EphemeralVmProvisionedRuntimeRecord
       sshTargetId: string
-      /** The managed Orca server the host runs; its workspace lives there. */
+      /** The managed Kairo server the host runs; its workspace lives there. */
       environmentId?: string
       expectedRefHead?: string
       stderr: string

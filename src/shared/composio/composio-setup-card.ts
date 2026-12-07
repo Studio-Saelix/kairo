@@ -1,4 +1,4 @@
-// A Composio setup card in a bot's chat. Orca writes it; the card draws from the host's Composio
+// A Composio setup card in a bot's chat. Kairo writes it; the card draws from the host's Composio
 // state (the key and the bot's sign-ins), so it updates on every client. Older clients and the phone
 // paint its `text` as a plain line.
 import * as z from 'zod'
@@ -42,7 +42,7 @@ export const ComposioSetupCardRefSchema = lazyZodSchema(() =>
         config: z.string().max(2000).optional()
       })
       .optional(),
-    /** `expired`: a `connect` card Orca put up because a sign-in expired, not because the bot asked;
+    /** `expired`: a `connect` card Kairo put up because a sign-in expired, not because the bot asked;
      *  reconnecting from it tells only the owner. */
     reason: z.literal('expired').optional(),
     /** "Step 1 of 2"; absent when the card is the only step. */

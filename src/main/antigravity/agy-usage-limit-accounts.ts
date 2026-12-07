@@ -64,7 +64,7 @@ function parseDirectLoginAccountId(
   return null
 }
 
-/** Normalizes a persisted direct-login hit ID from an earlier Orca boot (or pre-fix bare ID) to
+/** Normalizes a persisted direct-login hit ID from an earlier Kairo boot (or pre-fix bare ID) to
  *  the current boot's baseline (`auth:oauth-personal` / `auth:oauth-business`) so a host restart
  *  never falsely releases a valid quota hold, while any subsequent switch in this boot produces a
  *  fresh `:boot:<bootId>:<rev>` ID that cannot collide with prior boots. */
@@ -160,7 +160,7 @@ export function agyUsageLimitAccounts(
   }
   const syncLoginWatch = (): void => {
     // Only watch agy's login stores while a host Antigravity chat is actively blocked on agy's
-    // own Google login (not API key / Agent Platform and not an Orca-selected saved account).
+    // own Google login (not API key / Agent Platform and not a Kairo-selected saved account).
     const shouldWatch =
       hasLimitedAntigravity &&
       !savedChatAuthOverridesAgyHost(readChatAuth()) &&
@@ -185,7 +185,7 @@ export function agyUsageLimitAccounts(
         )
       }
       if (AGY_HOST_SELECTION.current() === null) {
-        // Nothing read the saved accounts since Orca started; the next sweep pass has them.
+        // Nothing read the saved accounts since Kairo started; the next sweep pass has them.
         void AGY_HOST_SELECTION.atLaunch()
       }
       // None while a launch is known to fail to move there: releasing would hit the same limit.

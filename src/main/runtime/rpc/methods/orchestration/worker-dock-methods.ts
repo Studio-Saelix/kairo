@@ -30,8 +30,8 @@ import { OrchestrationError } from '../../../orchestration/orchestration-error'
 import { isPersonCaller } from './access/worker-approval-access'
 import type { RpcContext } from '../../core'
 
-/** Clear and Stop are the person's: this computer's Orca window, or a paired window or phone that
- *  says it is one. The orca CLI, agents and a paired Orca's forwarded calls are refused. */
+/** Clear and Stop are the person's: this computer's Kairo window, or a paired window or phone that
+ *  says it is one. The orca CLI, agents and a paired Kairo's forwarded calls are refused. */
 function requireOwner({ ctx }: { ctx: RpcContext }): void {
   if (!isPersonCaller(ctx)) {
     throw new OrchestrationError(

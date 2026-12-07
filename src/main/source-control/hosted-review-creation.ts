@@ -305,7 +305,7 @@ export async function createHostedReview(
       ? await provider.createReview(repoPath, resolvedInput, executionHostId, options)
       : await provider.createReview(repoPath, resolvedInput, executionHostId)
   if (result.ok) {
-    // Retire long-lived negative answers immediately after Orca creates a review (#11532).
+    // Retire long-lived negative answers immediately after Kairo creates a review (#11532).
     invalidateHostedReviewBranchCache(repoPath, executionHostId)
   }
   return result

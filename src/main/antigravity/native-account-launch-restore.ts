@@ -17,7 +17,7 @@ import {
 import { AntigravityKeychainAccessError, withBriefKeychainAccess } from './native-macos-credentials'
 
 export type AntigravityLaunchRestore = {
-  /** True while Orca's own agy sign-in may have put a login it hasn't saved yet in the slot. */
+  /** True while Kairo's own agy sign-in may have put a login it hasn't saved yet in the slot. */
   signInHoldsLogin: () => boolean
 }
 

@@ -1,4 +1,4 @@
-// The host the Orca sign-in fixtures share: a bot catalog, the cloud's answers signed in and out, and Sign in.
+// The host the Kairo sign-in fixtures share: a bot catalog, the cloud's answers signed in and out, and Sign in.
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import { publishBots } from '@/lib/bot-catalog-snapshot'

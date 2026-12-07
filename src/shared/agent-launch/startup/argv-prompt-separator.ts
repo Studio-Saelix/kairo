@@ -33,7 +33,7 @@ function agentOptionTokens(
       return null
     }
   }
-  // Why: a wrapper Orca can't see through (`npx @openai/codex`) still forwards the agentArgs.
+  // Why: a wrapper Kairo can't see through (`npx @openai/codex`) still forwards the agentArgs.
   const parsed = tokenizeStartupCommand(agentArgs?.trim() ?? '', shell)
   return parsed.ok ? parsed.tokens : []
 }

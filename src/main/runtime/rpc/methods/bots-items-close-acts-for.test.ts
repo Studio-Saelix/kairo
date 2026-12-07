@@ -1,5 +1,5 @@
 // Security invariant: a close keeps whom its item was added for when the add could tell, else whom
-// its chat acts for, read without opening a conversation, and never the owner when Orca can't tell.
+// its chat acts for, read without opening a conversation, and never the owner when Kairo can't tell.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { BotRequestAsker } from '../../../../shared/bots/bot-acts-for'
@@ -150,7 +150,7 @@ describe('whom a close keeps its item acting for', () => {
     expect(await closing('old', await added('old'))).toEqual(OWNER)
   })
 
-  it('keeps a paired device Orca cannot place as the owner as someone unknown', async () => {
+  it('keeps a paired device Kairo cannot place as the owner as someone unknown', async () => {
     records = { home: OWNER }
     host.newest = [message({ typedBy: { by: 'device', deviceId: 'd1' } })]
     expect(await closing('home', await added('home'))).toEqual([...OWNER, { kind: 'unknown' }])

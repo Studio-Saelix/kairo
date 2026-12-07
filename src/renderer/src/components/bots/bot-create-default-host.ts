@@ -99,7 +99,7 @@ export function botCreateDefaultUnavailableHint(
     )
   }
   return host.blocked === 'no-bots'
-    ? t('bots.new.defaultHostNoBots', 'Orca on your default host {{host}} can’t run bots yet.', {
+    ? t('bots.new.defaultHostNoBots', 'Kairo on your default host {{host}} can’t run bots yet.', {
         host: host.label
       })
     : t(

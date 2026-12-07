@@ -46,7 +46,7 @@ describe('bot-pr-watch policy and trigger routing', () => {
     expect(resolveBotPrWatchOwner([older, newer], false)?.botId).toBe('bot-b')
     expect(resolveBotPrWatchOwner([older, newer], true)).toBeNull()
 
-    // Matches both plain-text subject and Orca Cloud ref-resolved subject with names[ref].
+    // Matches both plain-text subject and Kairo Cloud ref-resolved subject with names[ref].
     const plain = watchedExplicitPrSubject({
       enabled: true,
       bot: { botId: 'bot-a', runsIn: 'chat', resultsTo: 'chat' },

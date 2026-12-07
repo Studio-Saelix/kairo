@@ -52,7 +52,7 @@ afterEach(async () => {
   await rm(data, { recursive: true, force: true })
 })
 
-// Recording began in an earlier boot, so no older Orca's processes remain.
+// Recording began in an earlier boot, so no older Kairo's processes remain.
 async function seedRestartedBaseline() {
   await mkdir(join(data, 'agent-runtimes'), { recursive: true })
   await writeFile(
@@ -61,7 +61,7 @@ async function seedRestartedBaseline() {
   )
 }
 
-/** An Orca-published release, as an earlier build's Install left it. */
+/** A Kairo-published release, as an earlier build's Install left it. */
 async function seedRelease({ pin, bytes }: { pin: ManagedRuntimePin; bytes: Buffer }) {
   const folder = join(root, pin.version)
   await mkdir(folder, { recursive: true })

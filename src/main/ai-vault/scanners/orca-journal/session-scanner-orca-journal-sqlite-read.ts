@@ -226,7 +226,7 @@ function readOrcaJournalSessionSync(
           .all(args.orcaSessionId, epoch, ...floorParams, OPENCODE_CAPTURE_RECORD_LIMIT + 1)
         if (rows.length > OPENCODE_CAPTURE_RECORD_LIMIT) {
           throw new Error(
-            `Orca journal capture exceeded ${OPENCODE_CAPTURE_RECORD_LIMIT} messages; no partial read was published.`
+            `Kairo journal capture exceeded ${OPENCODE_CAPTURE_RECORD_LIMIT} messages; no partial read was published.`
           )
         }
         for (const row of rows) {
@@ -293,7 +293,7 @@ export function parseOrcaJournalSqliteSession(args: OrcaJournalReadArgs): AiVaul
 export function captureOrcaJournalSqliteSession(
   args: Omit<OrcaJournalReadArgs, 'fullFirstUserPrompt'>
 ): OrcaJournalCaptureValue {
-  const { result, messages } = captureWithTextBudget('Orca journal', (sink) =>
+  const { result, messages } = captureWithTextBudget('Kairo journal', (sink) =>
     readOrcaJournalSessionSync({ ...args, messages: sink })
   )
   return { session: result, messages }

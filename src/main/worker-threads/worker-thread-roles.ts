@@ -29,6 +29,6 @@ export type WorkerThreadRole =
   | 'orca-usage-scan'
   | 'orca-warp-theme-parser'
   | 'orca-workspace-space-scan'
-  | 'orca-worktree-catalog'
+  | 'kairo-worktree-catalog'
   | 'orca-worktree-stat'
   | 'orcad-event-loop-watchdog'

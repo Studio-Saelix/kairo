@@ -11,7 +11,7 @@ import { actingTeammateOf } from '../../../bots/team-share/bot-share-chats'
 import type { RpcContext } from '../core'
 import { ownerOnly } from './bots-caller-gates'
 
-const REFUSAL = 'Only your owner changes items this way, in Orca.'
+const REFUSAL = 'Only your owner changes items this way, in Kairo.'
 
 /** The panel's person: the owner, or the teammate whose share device calls, by their account. */
 export function ownerActor(context: RpcContext): BotItemOwnerActor {

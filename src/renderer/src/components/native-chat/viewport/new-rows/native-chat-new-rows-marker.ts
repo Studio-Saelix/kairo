@@ -239,7 +239,7 @@ export function useNativeChatNewRowsMarker(
   // Off tracks nothing, so nothing is ever marked.
   const enabled = useAppStore((state) => nativeChatMarksNewMessages(state.settings))
   // Why main's report: focus inside a browser pane's webview leaves the document without focus and
-  // fires no blur, so the document's own focus would count a reader still in Orca as away.
+  // fires no blur, so the document's own focus would count a reader still in Kairo as away.
   const active = useWindowActive(enabled && isShowingLatest)
   const watching = !enabled || active
   const kept = useNativeChatViewMemory<Seen>(

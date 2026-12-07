@@ -81,7 +81,7 @@ export function livePluginActivationState(
   return installedPluginActivationState(plugin, snapshotPluginConsentLists(source))
 }
 
-/** Why the plugin may not run despite consent: Orca's safety list. Full access needs only consent. */
+/** Why the plugin may not run despite consent: Kairo's safety list. Full access needs only consent. */
 export function pluginPolicyBlockError(
   source: PluginPolicySource,
   pluginKey: string

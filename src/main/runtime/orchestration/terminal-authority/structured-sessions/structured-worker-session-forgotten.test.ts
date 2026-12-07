@@ -10,7 +10,7 @@ import { structuredWorkerProcessIncarnation } from './structured-worker-incarnat
 const SESSION = '9412200c-0000-4000-8000-000000000001'
 
 const NO_ORIGINAL = mkdtempSync(join(tmpdir(), 'orca-forgotten-no-original-'))
-// An older Orca's journal no pass has absorbed: its chats may still arrive on a later launch.
+// An older Kairo's journal no pass has absorbed: its chats may still arrive on a later launch.
 const UNABSORBED_ORIGINAL = mkdtempSync(join(tmpdir(), 'orca-forgotten-original-'))
 writeFileSync(journalDatabasePath(UNABSORBED_ORIGINAL), '')
 

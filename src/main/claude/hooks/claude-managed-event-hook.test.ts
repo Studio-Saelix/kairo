@@ -10,7 +10,7 @@ describe('Claude PreToolUse hook timeout', () => {
   beforeEach(() => Object.defineProperty(process, 'platform', { value: 'darwin' }))
   afterEach(() => hostPlatform && Object.defineProperty(process, 'platform', hostPlatform))
 
-  // Claude refuses the tool call when the entry times out, so it must outlast the script's wait for Orca.
+  // Claude refuses the tool call when the entry times out, so it must outlast the script's wait for Kairo.
   it('makes a Kairo hook inert in a Kairo session', () => {
     expect(getManagedScript('posix')).toContain('[ "${KAIRO_AGENT_HOOK:-}" = 1 ]')
   })

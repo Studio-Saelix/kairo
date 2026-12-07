@@ -96,7 +96,7 @@ describe('discardCopilotListingSession', () => {
     const session = writeCopilotSession(
       accountHomePath,
       listingId,
-      `id: ${listingId}\ncwd: '\\\\?\\C:\\Users\\Alice\\AppData\\Local\\Orca\\run-1'\n`
+      `id: ${listingId}\ncwd: '\\\\?\\C:\\Users\\Alice\\AppData\\Local\\Kairo\\run-1'\n`
     )
 
     await discardCopilotListingSession({

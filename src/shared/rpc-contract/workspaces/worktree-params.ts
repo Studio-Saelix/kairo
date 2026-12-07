@@ -122,7 +122,7 @@ export const WorktreeRemove = lazyZodSchema(() =>
       .min(1)
       .max(1_000)
       .optional(),
-    // The caller showed that this also destroys the recipe environment Orca created for the workspace.
+    // The caller showed that this also destroys the recipe environment Kairo created for the workspace.
     // Absent: today's removal, which leaves that environment running. Older hosts strip it.
     destroyHost: z.literal(true).optional()
   })

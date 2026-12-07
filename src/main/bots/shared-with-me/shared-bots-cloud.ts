@@ -1,4 +1,4 @@
-// The teammate's side of the shares routes on Orca Cloud: the agents shared with this account, an
+// The teammate's side of the shares routes on Kairo Cloud: the agents shared with this account, an
 // accept for one, and a message held for a host that is away.
 import {
   ConnectorShareAcceptSchema,
@@ -48,7 +48,7 @@ export function sharedBotsCloud(cloud: Pick<ConnectorCloud, 'call' | 'readShares
 
 export type SharedBotsCloud = ReturnType<typeof sharedBotsCloud>
 
-/** Whether the signed-in account's Orca Cloud takes shares; null until it answers. Another account
+/** Whether the signed-in account's Kairo Cloud takes shares; null until it answers. Another account
  *  starts unknown, so it never keeps the last account's answer through a failed read. */
 export class CloudSharesSupport {
   value: boolean | null = null

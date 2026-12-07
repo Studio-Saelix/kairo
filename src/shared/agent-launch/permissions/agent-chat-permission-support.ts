@@ -15,7 +15,7 @@ const CODEX_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
   modes: ['ask', 'auto', 'full-access']
 }
 
-// ACP chats: Orca answers the agent's permission requests yes under Full access, else the person does.
+// ACP chats: Kairo answers the agent's permission requests yes under Full access, else the person does.
 const ACP_CHAT_PERMISSION_MODES: AgentChatPermissionModeSupport = {
   modes: ['ask', 'full-access']
 }

@@ -12,7 +12,7 @@ export type EnvironmentProviderCapabilities = Readonly<{
   maxSessionMs: number | null
   /** The filesystem (worktree, auth homes, orcad identity) survives suspend. */
   fsPersistOnStop: boolean
-  /** Orca-owned idle stop; null when the provider has none. */
+  /** Kairo-owned idle stop; null when the provider has none. */
   idleStopMs: number | null
 }>
 
@@ -30,7 +30,7 @@ export type EnvironmentProviderCallContext = {
 }
 
 export type EnvironmentCreateSpec = {
-  /** Orca's workspace id; one environment per workspace. */
+  /** Kairo's workspace id; one environment per workspace. */
   workspaceId: string
   workspaceName?: string
   projectId?: string
@@ -109,7 +109,7 @@ export type EnvironmentProviderErrorCode = (typeof ENVIRONMENT_PROVIDER_ERROR_CO
 
 export class EnvironmentProviderError extends Error {
   readonly code: EnvironmentProviderErrorCode
-  /** Machine-readable provider detail, e.g. the Orca failure-copy code behind the message. */
+  /** Machine-readable provider detail, e.g. the Kairo failure-copy code behind the message. */
   readonly reason: string | null
 
   constructor(code: EnvironmentProviderErrorCode, message: string, reason: string | null = null) {

@@ -136,7 +136,7 @@ function insertDivider(
   )
 }
 
-describe('an Orca chat cleared with /new', () => {
+describe('a Kairo chat cleared with /new', () => {
   let root: string
 
   beforeEach(async () => {
@@ -214,7 +214,7 @@ describe('an Orca chat cleared with /new', () => {
     ])
   })
 
-  it('repairs persisted parse-cache and search-index cursors for Orca journal rows once on upgrade', () => {
+  it('repairs persisted parse-cache and search-index cursors for Kairo journal rows once on upgrade', () => {
     const journalPath = `${join(root, 'agent-sessions.sqlite')}#orca-journal:orca-clear-then-turn`
     const nativePath = join(root, 'native-session.jsonl')
 

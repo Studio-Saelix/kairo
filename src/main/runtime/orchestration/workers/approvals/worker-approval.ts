@@ -116,7 +116,7 @@ const INTENT_OF: Record<WorkerApprovalDecision, AgentJournalPromptOption['intent
 const SUMMARY_DETAIL_MAX_CHARS = 2_000
 
 /** The one option a decision may pick: allow once or reject once. Never a standing rule, a stop,
- *  or a guess by position; none, or more than one, means Orca cannot answer it. */
+ *  or a guess by position; none, or more than one, means Kairo cannot answer it. */
 export function workerApprovalOption(
   options: readonly AgentJournalPromptOption[],
   decision: WorkerApprovalDecision

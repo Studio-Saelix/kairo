@@ -20,7 +20,7 @@ const CHANNELS = [
   'browserExtensions:sidePanelShown'
 ] as const
 
-/** The renderer lays out the panels main opened; only the trusted Orca renderer may ask. */
+/** The renderer lays out the panels main opened; only the trusted Kairo renderer may ask. */
 export function registerBrowserExtensionSidePanelHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   if (ipc === ipcMain) {
     for (const channel of CHANNELS) {

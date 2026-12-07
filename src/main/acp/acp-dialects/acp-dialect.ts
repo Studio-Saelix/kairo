@@ -170,13 +170,13 @@ export type AcpTurnEnding = {
   /** Structured error data shows the model provider failed; runtime only. */
   providerFailure?: boolean
   hookBlock?: AcpHookBlock
-  /** Orca asked the agent to stop this prompt, whatever reason it then gave, and why. */
+  /** Kairo asked the agent to stop this prompt, whatever reason it then gave, and why. */
   cancel?: AcpPromptCancel
   /** The concurrent steer opening synchronously after this turn yields, keeping live tasks in the dock. */
   nextTurn?: string
 }
 
-/** Why Orca cancelled a prompt: a Stop, to take a newer message, or a session close. */
+/** Why Kairo cancelled a prompt: a Stop, to take a newer message, or a session close. */
 export type AcpPromptCancel = 'stop' | 'steer' | 'close'
 
 /** Undefined means a normally ended /compact succeeded. */
@@ -205,7 +205,7 @@ export type AcpDialect = {
   effortChangesModel?: true
   /** Model listing switches models on demand to learn model-specific effort menus. */
   probesModelEfforts?: true
-  /** Reversible mapping between DSH-like empty wire effort values and Orca's nonempty option ids. */
+  /** Reversible mapping between DSH-like empty wire effort values and Kairo's nonempty option ids. */
   wireEffortValue?: { toOrca(value: string): string; toWire(value: string): string }
   subagentStop?: {
     /** Probe without a target to establish support without cancelling a child. */
@@ -238,7 +238,7 @@ export type AcpDialect = {
   /** An `in_progress` execute call still open when later planner output arrives in the same turn
    *  was handed off to a background task while `session/prompt` remains open. */
   inTurnBackgroundExecute?: true
-  /** Resumes with its own explicit turn on background exit (guarded by Orca's fallback wake). */
+  /** Resumes with its own explicit turn on background exit (guarded by Kairo's fallback wake). */
   wakesOnBackgroundExit?: true
   /** Older releases than `version` run, but the chat warns with `notice`. */
   outdatedBelow?: { version: string; notice: AgentSessionHostStatusPresentation }
@@ -325,7 +325,7 @@ export type AcpDialect = {
   compactionUpdate?(update: SessionUpdate): CompactionUpdate | undefined
   /** The agent's own command for /compact. */
   compactCommand?: string
-  /** Orca's catalog ids (the agent CLI's) its chat server names differently, as the server's ids. */
+  /** Kairo's catalog ids (the agent CLI's) its chat server names differently, as the server's ids. */
   chatModelIds?: ReadonlyMap<string, string>
   /** The CLI's `model#variant` is `model/variant` on the chat server's model option. */
   chatModelSplitsVariant?: true
@@ -362,11 +362,11 @@ export type AcpDialect = {
   builtinCommands?(
     initialized: InitializeResponse
   ): (command: AvailableCommand, reported: readonly AvailableCommand[]) => boolean
-  /** This agent's fast parameter, mapped to Orca's fast mode toggle. */
+  /** This agent's fast parameter, mapped to Kairo's fast mode toggle. */
   fastConfigId?: string
   /** This agent's on/off thinking parameter, written only for a CLI model id that names it. */
   thinkingConfigId?: string
-  /** This agent's mode values, mapped to Orca's Build/Plan interaction mode. */
+  /** This agent's mode values, mapped to Kairo's Build/Plan interaction mode. */
   interactionModes?: Readonly<Record<AgentSessionInteractionMode, string>>
 }
 

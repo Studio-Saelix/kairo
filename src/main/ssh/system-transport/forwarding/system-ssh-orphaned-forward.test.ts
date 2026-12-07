@@ -76,7 +76,7 @@ function parentlessSsh(args: readonly string[], platform: NodeJS.Platform): SshF
 }
 
 describe('findOrphanedOrcaSshForward', () => {
-  it('recovers a forward Orca started before keepalives, but not one with other ServerAlive values', () => {
+  it('recovers a forward Kairo started before keepalives, but not one with other ServerAlive values', () => {
     const otherKeepAliveArgs = forwardArgs(target).map((arg) =>
       arg === 'ServerAliveInterval=15' ? 'ServerAliveInterval=60' : arg
     )

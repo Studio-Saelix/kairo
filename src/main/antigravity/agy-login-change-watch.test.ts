@@ -464,7 +464,7 @@ it('deduplicates in-app sign-in reconciliation with the watcher and skips when a
     expect(agyDirectLoginRevision()).toBe(1)
     expect(events).toHaveLength(1)
 
-    // When an Orca saved account is selected, in-app sign-in reconciliation does not bump.
+    // When a Kairo saved account is selected, in-app sign-in reconciliation does not bump.
     AGY_HOST_SELECTION.note({
       selectedAccountId: 'saved-1',
       accounts: [{ id: 'saved-1', email: 'saved@example.com' }]
@@ -528,7 +528,7 @@ it('retires direct shared servers on sign-out without bumping directLoginRevisio
   }
 })
 
-it('does not bump directLoginRevision for external writes while an Orca saved account is selected', async () => {
+it('does not bump directLoginRevision for external writes while a Kairo saved account is selected', async () => {
   AGY_HOST_SELECTION.note({
     selectedAccountId: 'saved-1',
     accounts: [{ id: 'saved-1', email: 'saved@example.com' }]

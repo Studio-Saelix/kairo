@@ -592,7 +592,7 @@ describe('executeAiVaultSessionDeleteWithTabClose', () => {
     expect(events).toEqual(['delete:1', 'close', 'wait', 'delete:2', 'close'])
   })
 
-  it('stops immediately on session-in-use when no open Orca surface owns the session', async () => {
+  it('stops immediately on session-in-use when no open Kairo surface owns the session', async () => {
     const waitForRelease = vi.fn(async () => {})
     const requestDelete = vi.fn(async () => ({
       outcome: 'rejected' as const,

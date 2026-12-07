@@ -1,4 +1,4 @@
-// The loopback address a daemon start holds for the agents it keeps, so their tool calls reach Orca's
+// The loopback address a daemon start holds for the agents it keeps, so their tool calls reach Kairo's
 // relay across an app restart. The daemon never dials the app and never reads request bytes: each
 // accepted connection is held until the app opens its own authenticated connection to the daemon
 // for it (`tool-relay` hello), and the two are spliced.
@@ -24,7 +24,7 @@ export const TOOL_RELAY_FRONT_FD_BUDGET =
 const ANSWER_LINGER_MS = 5_000
 
 const RESTARTING_MESSAGE =
-  'Orca is restarting, so this tool is briefly unavailable. Your session is still running. Wait a few seconds and try the tool again.'
+  'Kairo is restarting, so this tool is briefly unavailable. Your session is still running. Wait a few seconds and try the tool again.'
 
 /**
  * The 503 every answer from the front carries. Plain text: the daemon never reads the request, so

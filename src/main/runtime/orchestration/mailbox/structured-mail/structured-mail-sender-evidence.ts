@@ -21,7 +21,7 @@ export type ReportFact =
   | { kind: 'invalid' }
   | { kind: 'valid'; dispatchId: string }
 
-/** The Dispatch whose start outcome this is when Orca itself wrote it: only the runtime mints that
+/** The Dispatch whose start outcome this is when Kairo itself wrote it: only the runtime mints that
  *  id, and the Dispatch is the one recorded when the mail was filed, not one the mail claims. */
 export function orcaStartOutcome(
   message: MailSourceMessage,

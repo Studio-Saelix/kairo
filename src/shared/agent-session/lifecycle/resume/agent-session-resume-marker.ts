@@ -48,7 +48,7 @@ export type AgentSessionResumeMarker = {
   trigger: AgentSessionResumeMarkerTrigger
   /** Compare provider identity roots: Claude close advances the leaf after teardown, so full-key checks would refuse every resume. A changed root is a fork. */
   providerHandleRoot: string
-  /** A crash cut whose agent was not proven to have exited: a person continues it, never Orca alone. */
+  /** A crash cut whose agent was not proven to have exited: a person continues it, never Kairo alone. */
   exitUnproven?: true
   /** Stable teardown identity for continuation deduplication, not launch ancestry. */
   teardownId: string

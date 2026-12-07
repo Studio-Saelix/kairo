@@ -2,7 +2,7 @@ import { runCheckpointGit, type CheckpointGitTarget } from './git-checkpoint-env
 import { isValidLfsFilterName } from './git-checkpoint-lfs-filters'
 
 const CHECKPOINT_MESSAGE_PREFIX = 'orca checkpoint ref='
-const CHECKPOINT_LFS_FILTERS_TRAILER = 'Orca-Checkpoint-Lfs-Filters: '
+const CHECKPOINT_LFS_FILTERS_TRAILER = 'Kairo-Checkpoint-Lfs-Filters: '
 const COMMIT_OID_RE = /^[0-9a-f]{40,64}$/
 const CHECK_ATTR_SENTINELS = new Set(['unspecified', 'unset', 'set'])
 
@@ -34,7 +34,7 @@ export function extractCommitMessageFromCatFile(rawCommit: string): string {
   return rawCommit.slice(separator.index + separator[0].length)
 }
 
-/** Parse capture-time LFS filter names from an Orca checkpoint commit message, returning `[]` if absent or malformed. */
+/** Parse capture-time LFS filter names from a Kairo checkpoint commit message, returning `[]` if absent or malformed. */
 export function parseCheckpointLfsFilters(commitMessage: string): string[] {
   const lines = commitMessage.split(/\r?\n/)
   if (!lines[0]?.startsWith(CHECKPOINT_MESSAGE_PREFIX)) {

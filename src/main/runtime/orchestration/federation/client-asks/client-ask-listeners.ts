@@ -1,4 +1,4 @@
-// Which paired computers are taking asks from this Orca's agents right now. A computer listens from
+// Which paired computers are taking asks from this Kairo's agents right now. A computer listens from
 // its first pull in a session until a pull's caller goes away or it leaves; an answered pull keeps it,
 // since it pulls again at once, and a server restart starts with none. A computer seen within the last
 // minute is live: `kairo bot list` shows only those, and when two computers answer to one address only
@@ -16,12 +16,12 @@ export type ClientAskListener = {
   deviceId: string
   installationId: string
   name: string
-  /** The pairing fingerprint this Orca keys the computer's conversations by. */
+  /** The pairing fingerprint this Kairo keys the computer's conversations by. */
   fingerprint: string
   session: string
   /** A teammate's computer pulls once per agent shared with it: the agent this pull's share is of. */
   sharedBotId?: string
-  /** Its agents it said a person always lets this Orca's agents ask, as of its latest pull. */
+  /** Its agents it said a person always lets this Kairo's agents ask, as of its latest pull. */
   bots: { id: string; name: string }[]
   /** It allows more than it could name. */
   moreBots?: true
@@ -194,8 +194,8 @@ export function listeningClients(
 // claims is never printed where a server's agent reads it as text or a command.
 const PLAIN_ID = /^[\w-]{1,100}$/
 
-/** Every computer seen within the last minute, as this Orca's own `kairo bot list` names it: by its
- *  installation id, which `--on-client` takes, with the agents there it said this Orca's agents may ask
+/** Every computer seen within the last minute, as this Kairo's own `kairo bot list` names it: by its
+ *  installation id, which `--on-client` takes, with the agents there it said this Kairo's agents may ask
  *  without a card. Only a computer that id reaches alone among those seen within the minute is listed,
  *  the same rule `requireListeningClient` settles a tie by, so a listed command never comes back
  *  ambiguous; ids of another shape are left out, and
@@ -240,7 +240,7 @@ export function connectedClientRosters(
   )
 }
 
-/** The name a computer last pulled with since this Orca started; null for one it hasn't seen. */
+/** The name a computer last pulled with since this Kairo started; null for one it hasn't seen. */
 export function lastClientAskName(
   owner: ClientAskListenerOwner,
   installationId: string

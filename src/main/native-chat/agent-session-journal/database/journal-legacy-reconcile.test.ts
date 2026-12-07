@@ -46,7 +46,7 @@ function turn(itemId: string, seq: number): ItemRow {
   }
 }
 
-/** An older Orca's writable open, adding a chat with its record, tab and saved history. */
+/** An older Kairo's writable open, adding a chat with its record, tab and saved history. */
 function olderOrcaChat(original: Database.Database, sessionId: string, history: JournalRow[]) {
   runJournalTransaction(original, () => {
     publishJournalSessionEpoch(original, { sessionId, workspaceId: 'workspace' }, 'epoch')
@@ -112,15 +112,15 @@ it('keeps every chat and turn an older Kairo saved after a downgrade, without ch
     .prepare('INSERT INTO agent_session_records VALUES(?,?)')
     .run('empty', JSON.stringify({ sessionId: 'empty', lease: { sessionId: 'empty' } }))
 
-  // Upgrade: one chat converts, then the user goes back to the older Orca.
+  // Upgrade: one chat converts, then the user goes back to the older Kairo.
   const first = await upgrade(root)
   expect(await first.convert('converted')).toBe('epoch')
   const converted = items(first.db, 'converted')
-  // Deleted here before the downgrade, then continued in the older Orca.
+  // Deleted here before the downgrade, then continued in the older Kairo.
   first.db.prepare("DELETE FROM agent_session_records WHERE session_id='unopened'").run()
   first.db.prepare("DELETE FROM agent_session_tabs WHERE session_id='unopened'").run()
   first.db.prepare("DELETE FROM agent_session_records WHERE session_id='empty'").run()
-  // Closed here (record kept), then continued in the older Orca.
+  // Closed here (record kept), then continued in the older Kairo.
   first.db.prepare("DELETE FROM agent_session_tabs WHERE session_id='closed'").run()
   await first.close()
 
@@ -308,17 +308,17 @@ it('keeps only what an older Kairo wrote after a file from before revisions were
     .prepare('INSERT INTO agent_session_records VALUES(?,?)')
     .run('empty', JSON.stringify({ sessionId: 'empty', lease: { sessionId: 'empty' } }))
   original.prepare("DELETE FROM agent_session_tabs WHERE session_id!='open'").run()
-  // As every older Orca that saves tabs leaves its index.
+  // As every older Kairo that saves tabs leaves its index.
   original.prepare("INSERT INTO agent_session_store_meta VALUES('session_tabs_recorded','1')").run()
   const first = await upgrade(root)
   expect(await first.convert('idle')).toBe('epoch')
   expect(await first.convert('converted')).toBe('epoch')
-  // Deleted here: a chat with no history the older Orca didn't write stays deleted.
+  // Deleted here: a chat with no history the older Kairo didn't write stays deleted.
   first.db.prepare("DELETE FROM agent_session_records WHERE session_id='empty'").run()
   asOlderChatStore(first.db)
   await first.close()
 
-  // The older Orca continues one converted chat and starts another.
+  // The older Kairo continues one converted chat and starts another.
   insertJournalRow(original, 'converted', turn('older-turn', tip + 1))
   olderOrcaChat(original, 'started-older', [rows[0], turn('started-turn', 2)])
   const known = ['closed', 'converted', 'idle', 'open', 'started-older']
@@ -346,7 +346,7 @@ it('keeps only what an older Kairo wrote after a file from before revisions were
     records: known.length + 1
   })
 
-  // Baselines now exist, so a later write by the older Orca is still kept, and nothing else moves.
+  // Baselines now exist, so a later write by the older Kairo is still kept, and nothing else moves.
   insertJournalRow(original, 'idle', turn('older-idle-turn', tip + 1))
   await later.close()
   cleanup.pop()

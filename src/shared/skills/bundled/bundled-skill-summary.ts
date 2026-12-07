@@ -37,7 +37,7 @@ const OP_PLAN_STATE: Readonly<Record<BundledSkillOpKind, BundledSkillPlanState>>
 }
 
 export const BUNDLED_SKILL_LEAVE_REASON_TEXT: Readonly<Record<BundledSkillLeaveReason, string>> = {
-  // Why neutral: an older Orca release with extra files and a hand edit both land here.
+  // Why neutral: an older Kairo release with extra files and a hand edit both land here.
   edited: "This copy differs from Kairo's",
   'other-build': 'Installed by another Kairo version',
   other: 'A different skill uses this name',
@@ -64,7 +64,7 @@ export const BUNDLED_SKILL_PLAN_OP_TEXT: Readonly<
 function opPlanState(
   op: Pick<BundledSkillOp, 'kind' | 'reason' | 'previous'>
 ): BundledSkillPlanState {
-  // Other owners’ same-named skills, and another Orca build's copy, are listed without flagging them.
+  // Other owners’ same-named skills, and another Kairo build's copy, are listed without flagging them.
   if (op.kind === 'leave' && (op.reason === 'other' || op.reason === 'other-build')) {
     return 'current'
   }
@@ -139,7 +139,7 @@ export function bundledSkillInstallAction(plan: BundledSkillPlan): BundledSkillI
   if (paths.length > 0) {
     return { kind: 'replace', paths }
   }
-  // Another Orca build's copy is kept on purpose: an installed skill, not one to fix.
+  // Another Kairo build's copy is kept on purpose: an installed skill, not one to fix.
   const current =
     plan.skills.length > 0 &&
     plan.skills.every(
@@ -164,7 +164,7 @@ export function bundledSkillInstallAgents(
   return [...new Set(agents)].sort()
 }
 
-/** Replaces a copy whose hash matches a shipped Orca release; deletes only Orca's own swap leftovers. */
+/** Replaces a copy whose hash matches a shipped Kairo release; deletes only Kairo's own swap leftovers. */
 export function isBundledSkillAutoUpdateOp(
   op: Pick<BundledSkillOp, 'kind' | 'cleanup' | 'previous'>
 ): boolean {
@@ -175,7 +175,7 @@ export function isBundledSkillAutoUpdateOp(
   )
 }
 
-/** A location already holds exactly this build's bytes; executing records it as Orca's copy. */
+/** A location already holds exactly this build's bytes; executing records it as Kairo's copy. */
 export function holdsCurrentBundledSkillCopy(entry: BundledSkillPlanEntry): boolean {
   return entry.ops.some(
     (op) =>
@@ -186,7 +186,7 @@ export function holdsCurrentBundledSkillCopy(entry: BundledSkillPlanEntry): bool
 }
 
 function opNeedsConsent(op: BundledSkillOp, autoUpdating: boolean): boolean {
-  // An old copy holding edits Orca has not yet backed up waits on the user, never on deletion.
+  // An old copy holding edits Kairo has not yet backed up waits on the user, never on deletion.
   if (op.cleanup.some((item) => item.action === 'backup')) {
     return true
   }
@@ -201,7 +201,7 @@ function opNeedsConsent(op: BundledSkillOp, autoUpdating: boolean): boolean {
 
 /**
  * Skills the nudge asks about: stale, broken or hand-edited copies.
- * `autoUpdating` names skills whose hash-verified locations Orca is updating silently.
+ * `autoUpdating` names skills whose hash-verified locations Kairo is updating silently.
  */
 export function bundledSkillNudgeEntries(
   plan: BundledSkillPlan,
@@ -281,7 +281,7 @@ export type BundledSkillOutcomeSummary = {
   text: BundledSkillOutcomeText
   /** Printed as warnings; never part of the exit code. */
   leftAlone: BundledSkillLeftAlone[]
-  /** e.g. "Updated - 1 skipped: This copy differs from Orca's". */
+  /** e.g. "Updated - 1 skipped: This copy differs from Kairo's". */
   line: string
 }
 

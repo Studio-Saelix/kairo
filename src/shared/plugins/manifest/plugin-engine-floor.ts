@@ -89,7 +89,7 @@ export function pluginEngineFloor(
   return floor ? { version: floor.version, field: formatPluginSchemaPath(floor.path) } : null
 }
 
-/** Why enforced: an older Orca reports "requires Orca >=X" only when engines.orca covers every
+/** Why enforced: an older Kairo reports "requires Kairo >=X" only when engines.orca covers every
  *  field the plugin uses, so authors may not under-declare it. */
 export function validatePluginEngineFloor(
   schema: z.core.$ZodType,

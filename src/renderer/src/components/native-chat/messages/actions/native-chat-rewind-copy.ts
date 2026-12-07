@@ -90,7 +90,7 @@ const copy = {
   'file-restore-failed': () =>
     translate(
       'components.native-chat.rewind.fileRestoreFailed',
-      'Orca could not restore the workspace files for this message. Nothing was changed.'
+      'Kairo could not restore the workspace files for this message. Nothing was changed.'
     ),
   'files-restore-failed-after-rewind': () =>
     translate(

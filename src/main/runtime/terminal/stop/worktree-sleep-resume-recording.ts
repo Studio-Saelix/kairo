@@ -168,7 +168,7 @@ export abstract class OrcaRuntimeWithWorktreeSleepResumeRecording extends OrcaRu
     context?: TerminalIdentityReadContext
   ): RuntimePtyWorktreeRecord | null
 
-  /** Main's word on the Orca launch running in this pane now; the one check every saved note passes. */
+  /** Main's word on the Kairo launch running in this pane now; the one check every saved note passes. */
   getLaunchStatementForPaneKey: PaneLaunchConfigOf = (paneKey, agent) =>
     launchStatement(this.getPtyRecordForPaneKey(paneKey), agent)
 

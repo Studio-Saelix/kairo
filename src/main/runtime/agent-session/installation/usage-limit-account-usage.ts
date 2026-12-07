@@ -16,7 +16,7 @@ type AccountUsageReader = NonNullable<
   NonNullable<StructuredAgentSessionHostDeps['usageLimitAutoContinue']>['accountUsage']
 >
 
-/** Orca's managed account behind a reading; a different login in the same home changes it. Null
+/** Kairo's managed account behind a reading; a different login in the same home changes it. Null
  *  for System Default, where nothing on main names the login a reading saw. */
 function readingIdentity(
   provider: 'claude' | 'codex',

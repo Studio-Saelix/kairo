@@ -1,4 +1,4 @@
-// The connector's routes on Orca Cloud (mirror of cloud/packages/connector-contract).
+// The connector's routes on Kairo Cloud (mirror of cloud/packages/connector-contract).
 // Every route is POST except hello (PUT), a bot's Slack state and members (GET) and the DELETEs, and
 // takes `Authorization: Bearer <connector token>`.
 export const CONNECTOR_PATHS = {

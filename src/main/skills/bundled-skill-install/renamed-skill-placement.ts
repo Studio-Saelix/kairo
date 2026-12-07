@@ -159,7 +159,7 @@ export async function planFormerSkillPlacements(
 /**
  * Beside a kept copy, a former-name folder that is not this skill is the user's own, not a blocker.
  * A stale former copy stays listed so the user decides on it when it sits beside a copy holding an
- * agent's files, or itself holds Orca's text (no cloud receipt) beside other files: that is this
+ * agent's files, or itself holds Kairo's text (no cloud receipt) beside other files: that is this
  * skill's old copy with the user's files in it, not the user's own skill.
  */
 export function formerLeavesBesideKeep(

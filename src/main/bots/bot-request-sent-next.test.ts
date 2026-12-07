@@ -9,7 +9,7 @@ import {
 import { AGENT_SESSION_FAILURE_COPY } from '../../shared/agent-session/failures/agent-session-failure-copy'
 
 // A sent request's receipt says it was delivered, not read; only questions and handoffs outside a
-// room expect the notice Orca sends when the chat's agent never starts for it.
+// room expect the notice Kairo sends when the chat's agent never starts for it.
 
 const record = (overrides: Partial<BotRequestRecord>): BotRequestRecord => ({
   fromBotId: 'asker',
@@ -67,7 +67,7 @@ it.each([
   const request = { id: 'msg_1', subject: 'Fix it' }
   const opening = `Helper's chat didn't hand your handoff msg_1 ("Fix it") to its agent (${reason}), so Helper hasn't read it yet.`
   expect(botRequestNotStartedText(record({}), request, { card: false, reason })).toBe(
-    `${opening} If that reason tells you to send it or try again, don't: Orca hands it over on that chat's next turn that starts. To prompt one, reply to this message: the reply goes to that chat.`
+    `${opening} If that reason tells you to send it or try again, don't: Kairo hands it over on that chat's next turn that starts. To prompt one, reply to this message: the reply goes to that chat.`
   )
   expect(botRequestNotStartedText(record({}), request, { card: true, reason })).toBe(
     `${opening} If that reason tells you to send it or try again, don't: it waits as a Retry card in that chat, and a later turn won't send it on its own. Ask Helper's owner to press Retry there, or decide without it and tell Helper so it doesn't also do it.`
@@ -79,7 +79,7 @@ it.each([undefined, ''])('explains redelivery when the reason is absent (%j)', (
   const opening =
     "Helper's chat didn't hand your handoff msg_1 (\"Fix it\") to its agent, so Helper hasn't read it yet."
   expect(botRequestNotStartedText(record({}), request, { card: false, reason })).toBe(
-    `${opening} Orca hands it over on that chat's next turn that starts. To prompt one, reply to this message: the reply goes to that chat.`
+    `${opening} Kairo hands it over on that chat's next turn that starts. To prompt one, reply to this message: the reply goes to that chat.`
   )
   expect(botRequestNotStartedText(record({}), request, { card: true, reason })).toBe(
     `${opening} It waits as a Retry card in that chat, and a later turn won't send it on its own. Ask Helper's owner to press Retry there, or decide without it and tell Helper so it doesn't also do it.`

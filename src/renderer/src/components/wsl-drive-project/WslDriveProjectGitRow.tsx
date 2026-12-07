@@ -20,7 +20,7 @@ type Step =
 
 /**
  * Git row of a WSL-runtime project on a Windows drive: WSL Git there is ~300x slower and misses
- * Windows-side edits, so Orca offers Windows Git while terminals and agents stay in WSL.
+ * Windows-side edits, so Kairo offers Windows Git while terminals and agents stay in WSL.
  */
 export function WslDriveProjectGitRow({
   projectId,
@@ -113,7 +113,7 @@ export function WslDriveProjectGitRow({
           legacy
             ? t(
                 'wslDriveProject.legacyDescription',
-                'Orca runs Git for this project on Windows, except workspace commands, which run in {{distro}}. Pick one Git for all of it; terminals and agents stay in {{distro}}.',
+                'Kairo runs Git for this project on Windows, except workspace commands, which run in {{distro}}. Pick one Git for all of it; terminals and agents stay in {{distro}}.',
                 { distro: resolution.runtime.distro }
               )
             : t(

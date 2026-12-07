@@ -72,7 +72,7 @@ function instance(folder: string, homeDir: string, userDataPath: string): McpAge
   }
 }
 
-/** The keys of Orca's entries for `server` (named `<server>-<folder>-<hash>`). */
+/** The keys of Kairo's entries for `server` (named `<server>-<folder>-<hash>`). */
 const serverKeys = (file: { mcpServers: Record<string, unknown> }, server: string): string[] =>
   Object.keys(file.mcpServers).filter((name) => name.startsWith(`${server}-`))
 
@@ -95,7 +95,7 @@ async function setUp() {
   return { homeDir, folder, paths }
 }
 
-describe("Orca's servers in agents' own MCP files", () => {
+describe("Kairo's servers in agents' own MCP files", () => {
   it('withdrawing consent leaves each file as it was plus only the user’s own edits', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'one', 'orca'))
@@ -116,7 +116,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     expect(droid.mcpServers[serverKeys(droid, 'postgres')[0]!].type).toBe('stdio')
     expect(read(paths.grok)).toMatch(/\[mcp_servers\.postgres-orca-[0-9a-f]+\]\r\n/)
 
-    // Another profile, whose folder is also called `orca`, keeps its own same-named server beside.
+    // Another profile, whose folder is also called `kairo`, keeps its own same-named server beside.
     const other = instance(tempDir('mcp-agent-files-other-'), homeDir, join(homeDir, 'two', 'orca'))
     await addMcpServers(
       [{ name: 'postgres', command: 'npx', args: ['-y', 'postgres'] }],
@@ -127,7 +127,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     await syncMcpAgentFiles(other)
     expect(serverKeys(parse(read(paths.cursor)), 'postgres')).toHaveLength(2)
 
-    // The user adds a setting of their own after Orca's entries.
+    // The user adds a setting of their own after Kairo's entries.
     const edited = read(paths.cursor).replace(
       '"theme": "dark"',
       '"theme": "light",\n  "editor": "vim"'
@@ -281,7 +281,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     await setMcpAgentFileAllowed('droid', true, folder)
     await syncMcpAgentFiles(app)
     await setMcpAgentFileAllowed('droid', false, folder)
-    // The user's save, moved to the held name just before Orca quit.
+    // The user's save, moved to the held name just before Kairo quit.
     const save = '{ "mcpServers": { "mine": { "command": "my-mcp" } } }\n'
     writeFileSync(mcpAgentFileHeldPath(paths.droid, app.userDataPath), save)
     rmSync(paths.droid)
@@ -290,7 +290,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     expect(read(paths.droid)).toBe(save)
     expect(readdirSync(dirname(paths.droid))).toEqual(['mcp.json'])
   })
-  it('cleans up orphaned JSON entries identifiable as this Orca even without a ledger record', async () => {
+  it('cleans up orphaned JSON entries identifiable as this Kairo even without a ledger record', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'one', 'orca'))
     await setMcpAgentFileAllowed('cursor', true, folder)
@@ -334,7 +334,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     await syncMcpAgentFiles(app)
     expect(read(paths.cursor)).toBe(truncated)
   })
-  it('rebuilds a file Orca wrote that a crash left blank from the user’s text, keeping the backup', async () => {
+  it('rebuilds a file Kairo wrote that a crash left blank from the user’s text, keeping the backup', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'orca'))
     for (const agent of ['grok', 'cursor'] as const) {
@@ -389,7 +389,7 @@ describe("Orca's servers in agents' own MCP files", () => {
     expect(next.mcpServers.context7).toBeDefined()
     expect(parse(read(`${paths.cursor}.bak`)).mcpServers.context7).toBeDefined()
   })
-  it('treats an emptied JSON file Orca wrote as none, so servers the user removed stay removed', async () => {
+  it('treats an emptied JSON file Kairo wrote as none, so servers the user removed stay removed', async () => {
     const { homeDir, folder, paths } = await setUp()
     const app = instance(folder, homeDir, join(homeDir, 'orca'))
     await setMcpAgentFileAllowed('cursor', true, folder)

@@ -37,7 +37,7 @@ function responseField(answer: ControlAnswer, key: string): unknown {
 type Initialization = Awaited<ReturnType<Query['initializationResult']>>
 
 /**
- * The SDK query's control requests for a Claude agent that kept running while Orca was closed,
+ * The SDK query's control requests for a Claude agent that kept running while Kairo was closed,
  * written over the relay in the SDK's exact wire shape (the contract test pins each against the
  * SDK). Answers arrive as `control_response` lines through `observe`.
  */

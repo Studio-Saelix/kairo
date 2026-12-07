@@ -58,7 +58,7 @@ import { captureJournalLegacySourceReceipt } from './journal-legacy-source-captu
 /** Set after a pass absorbed every original chat, so each chat here carries its revision. */
 export const JOURNAL_LEGACY_REVISIONS_KEPT = 'journal.legacy-revisions-kept.v1'
 /**
- * An older Orca keeps writing the original journal after a downgrade. When the original changed,
+ * An older Kairo keeps writing the original journal after a downgrade. When the original changed,
  * each original chat's revision is compared with the one this file shows: a chat it started, or
  * one not converted here yet, joins as itself; a converted chat it continued is kept as a second
  * chat beside it, so no turn it saved goes missing. Nothing here deletes a chat or its turns.

@@ -51,7 +51,7 @@ vi.mock('../../../agent-session/launch/structured-agent-launch-support', async (
 }))
 vi.mock('../../../../antigravity/native-file-credentials', async (original) => ({
   ...(await original<object>()),
-  // Orca's own environment by `login.shared`; a launch environment by agy's own SSH rule.
+  // Kairo's own environment by `login.shared`; a launch environment by agy's own SSH rule.
   antigravityUsesFileStoreAsync: async (env: NodeJS.ProcessEnv) =>
     env === process.env ? !login.shared : (login.launchStore ?? Boolean(env.SSH_TTY))
 }))

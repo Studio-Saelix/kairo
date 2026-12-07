@@ -96,7 +96,7 @@ export function attachBrowserPasswordGuest(guest: WebContents, domReadyAlreadyFi
       return
     }
     clearFocus(state)
-    // Address-bar, back/forward and Orca reloads carry no initiating frame; page navigations do.
+    // Address-bar, back/forward and Kairo reloads carry no initiating frame; page navigations do.
     state.tracker.navigationStarted(details.initiator != null)
   })
   guest.on('did-fail-load', (_e, _c, _d, _u, isMain) => {
@@ -251,7 +251,7 @@ function clearFocus(state: GuestState): void {
   }
 }
 
-/** Fills one saved login into the field the user picked it for, after Orca's own UI was clicked. */
+/** Fills one saved login into the field the user picked it for, after Kairo's own UI was clicked. */
 export async function fillBrowserPassword(input: {
   browserPageId: string
   fieldToken: string

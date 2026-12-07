@@ -16,7 +16,7 @@ export const ORCHESTRATION_PEER_RUN_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: PeerRunCancelParams,
-    /** The paired Orca reset its Run: close it here, then run the ordinary stop on each live worker. */
+    /** The paired Kairo reset its Run: close it here, then run the ordinary stop on each live worker. */
     handler: async (_params, { runtime, orchestrationCaller }) => {
       if (orchestrationCaller?.kind !== 'peer') {
         throw new OrchestrationError(
@@ -41,7 +41,7 @@ export const ORCHESTRATION_PEER_RUN_METHODS = [
   })
 ]
 
-/** Workers in the Run not yet proven settled; a Run this Orca never had work in has none. */
+/** Workers in the Run not yet proven settled; a Run this Kairo never had work in has none. */
 function liveWorkerDispatchIds(db: OrchestrationDb, runId: string): string[] {
   const settled = WORKER_SETTLED_STATES.map(() => '?').join(', ')
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SELECT of one column returns exactly that column.

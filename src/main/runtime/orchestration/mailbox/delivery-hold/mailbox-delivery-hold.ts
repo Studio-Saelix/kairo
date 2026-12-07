@@ -21,7 +21,7 @@ export type MailboxDeliveryHold =
       resuming?: boolean
       workspaceName?: string
     }
-  /** Orca pressed the worker's Stop key for `send --interrupt` and holds its typing until that turn ends. */
+  /** Kairo pressed the worker's Stop key for `send --interrupt` and holds its typing until that turn ends. */
   | { kind: 'stopping' }
   /** A terminal dialog only a person can answer. */
   | { kind: 'prompt' }
@@ -33,7 +33,7 @@ export type MailboxDeliveryHold =
   | { kind: 'restoring' }
   /** The worker's own status says it is blocked (for example on a permission it asked for). */
   | { kind: 'blocked'; reason: string }
-  /** A program Orca does not recognize is running; typed mail would reach it as input. */
+  /** A program Kairo does not recognize is running; typed mail would reach it as input. */
   | { kind: 'busy-program' }
   /** Something on the worker's screen refuses typed input (a menu, a picker, a dialog). */
   | { kind: 'overlay' }
@@ -52,10 +52,10 @@ export type MailboxDeliveryHold =
   /** The chat refuses new messages for now. */
   | { kind: 'refused'; reason: string }
   /** The chat's last turn failed; agent mail waits for its next turn. `usageLimit` is set when that
-   *  turn stopped at a usage limit, with Orca's automatic continue as the host publishes it. */
+   *  turn stopped at a usage limit, with Kairo's automatic continue as the host publishes it. */
   | { kind: 'failed-turn'; usageLimit?: UsageLimitHold }
 
-/** A usage-limited chat's automatic continue; `state: 'none'` when Orca has none to promise.
+/** A usage-limited chat's automatic continue; `state: 'none'` when Kairo has none to promise.
  *  `off` names why: the setting, a sleeping workspace (which continues once it wakes), or neither. */
 export type UsageLimitHold =
   | (Pick<AgentSessionUsageLimitContinue, 'state' | 'resetsAt' | 'continueAt'> & {
@@ -191,8 +191,8 @@ export function describeUnreadableMailboxRefusal(
     return `${hold.terminal} can't read mail sent to this mailbox: it only reads its Task's mail. Message its coordinator instead. No message was sent.`
   }
   return hold.reads
-    ? `${recipient} can't be read by ${hold.terminal}: it reads ${mailboxOwnerRole(hold.reads)}, so Orca won't notify it and its own check won't read it. Message ${hold.terminal} directly instead. No message was sent.`
-    : `${recipient} can't be read in ${hold.terminal}, so Orca won't notify it. Tell the user instead. No message was sent.`
+    ? `${recipient} can't be read by ${hold.terminal}: it reads ${mailboxOwnerRole(hold.reads)}, so Kairo won't notify it and its own check won't read it. Message ${hold.terminal} directly instead. No message was sent.`
+    : `${recipient} can't be read in ${hold.terminal}, so Kairo won't notify it. Tell the user instead. No message was sent.`
 }
 
 const STATIC_IMMEDIATE_HOLD_REASONS = {
@@ -206,7 +206,7 @@ const STATIC_IMMEDIATE_HOLD_REASONS = {
   'busy-program': 'its terminal is running another program',
   overlay: 'its screen shows a dialog or menu refusing input',
   unsettled: 'it has not settled at its prompt',
-  unverified: 'Orca cannot verify that its agent is idle and taking input',
+  unverified: 'Kairo cannot verify that its agent is idle and taking input',
   'behind-prompt': 'it is waiting behind an open prompt',
   detached: 'it is not attached to a live session or terminal',
   'failed-turn': 'its last turn failed or hit a usage limit'

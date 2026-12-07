@@ -1,4 +1,4 @@
-// A bot's memory history: one row per change to its MEMORY.md, kept by Orca outside the bot's home.
+// A bot's memory history: one row per change to its MEMORY.md, kept by Kairo outside the bot's home.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
@@ -13,7 +13,7 @@ export const BotMemoryAuthorSchema = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     /** A chat's turn wrote it; `source` is who outside spoke in that window, null the owner. */
     z.object({ kind: z.literal('chat'), sessionId: z.string(), source: z.string().nullable() }),
-    /** Orca put back what a chat's write dropped. */
+    /** Kairo put back what a chat's write dropped. */
     z.object({ kind: z.literal('kept'), sessionId: z.string() }),
     /** The owner, in Settings. */
     z.object({ kind: z.literal('owner') }),

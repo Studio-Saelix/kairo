@@ -65,7 +65,7 @@ function findRecipeRemovalOwner(
     params.worktree.slice(3),
     params.hostId
   )
-  // Without a serving Orca host there is nobody to ask for Git removal; SSH-only workspaces keep the ordinary path.
+  // Without a serving Kairo host there is nobody to ask for Git removal; SSH-only workspaces keep the ordinary path.
   return owner?.runtimeEnvironmentId ? owner : undefined
 }
 
@@ -156,7 +156,7 @@ function rpcFailure(response: Extract<RuntimeRpcResponse<unknown>, { ok: false }
 }
 
 /**
- * The provisioning host runs the destroy; the environment's own Orca still owns Git and process
+ * The provisioning host runs the destroy; the environment's own Kairo still owns Git and process
  * teardown. Only a positive answer from the environment counts as removed, and the destroy runs
  * only once its last workspace is gone.
  */
@@ -184,7 +184,7 @@ export async function removeRecipeWorkspace(
   let checkoutResult: Record<string, unknown> = {}
   // A provisioned root is the VM's primary checkout, protected from ordinary Git deletion.
   if (!isProvisionedRootRuntime(runtime)) {
-    // The checkout lives on the environment's own Orca, which has to be awake to remove it.
+    // The checkout lives on the environment's own Kairo, which has to be awake to remove it.
     if (runtime.status === 'suspended') {
       throw new Error(
         "This workspace's environment is asleep. Open the workspace to wake it, then delete it again."
@@ -215,7 +215,7 @@ export async function removeRecipeWorkspace(
           host: { runtimeId: runtime.id, state: 'kept' }
         }
       }
-      // An older environment Orca answers on acceptance; wait for the checkout to disappear, since
+      // An older environment Kairo answers on acceptance; wait for the checkout to disappear, since
       // afterwards the phone can no longer find the row to ask again.
       if (
         (removed.removing === true || removed.removed !== true) &&

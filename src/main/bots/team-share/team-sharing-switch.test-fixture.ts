@@ -1,4 +1,4 @@
-// Sharing on for each test in the calling file, as Orca Cloud says it for an account that has it.
+// Sharing on for each test in the calling file, as Kairo Cloud says it for an account that has it.
 import { afterEach, beforeEach } from 'vitest'
 
 const SWITCH = 'ORCA_TEST_TEAM_SHARING'

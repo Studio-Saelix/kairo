@@ -16,7 +16,7 @@ export function digestAntigravityText(text: string): string {
 }
 
 /**
- * Matches an exact normalized prompt or one prefixed with Orca ride-along paragraphs (`\n\n`),
+ * Matches an exact normalized prompt or one prefixed with Kairo ride-along paragraphs (`\n\n`),
  * such as saved chat history, provider handoff, stopped-history carry, automation notes, or bot context.
  * Attachment sends may join prepended blocks with a single `\n`.
  */

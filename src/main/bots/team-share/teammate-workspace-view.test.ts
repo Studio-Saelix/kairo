@@ -236,7 +236,7 @@ const StreamedEvent = z.looseObject({
 })
 
 describe('a workspace teammate on a shared agent', () => {
-  it('is admitted to workspace methods only when its Orca works in workspaces, never to the owner’s own', async () => {
+  it('is admitted to workspace methods only when its Kairo works in workspaces, never to the owner’s own', async () => {
     expect(await call(CHATS_ONLY, 'repo.list', {})).toMatchObject({ code: 'forbidden' })
     expect(await call(TEAMMATE, 'repo.list', {})).toHaveProperty('result')
     for (const method of ['notifications.subscribe', 'accounts.subscribe', 'settings.set']) {

@@ -135,7 +135,7 @@ export function isPluginFontWeight(weight: string): boolean {
   return FONT_WEIGHT_RE.test(weight)
 }
 
-/** The CSS family Orca registers: the plugin key keeps it from matching any other font. */
+/** The CSS family Kairo registers: the plugin key keeps it from matching any other font. */
 export function pluginFontFamilyName(pluginKey: string, family: string): string {
   return `${family} (${pluginKey})`
 }

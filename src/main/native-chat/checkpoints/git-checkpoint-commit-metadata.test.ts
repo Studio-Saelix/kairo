@@ -140,8 +140,8 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
 
     const signedCommit = [
       'tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904',
-      'author Orca <orca@users.noreply.github.com> 1700000000 +0000',
-      'committer Orca <orca@users.noreply.github.com> 1700000000 +0000',
+      'author Kairo <orca@users.noreply.github.com> 1700000000 +0000',
+      'committer Kairo <orca@users.noreply.github.com> 1700000000 +0000',
       'gpgsig -----BEGIN PGP SIGNATURE-----',
       ' ',
       ' iQIzBAABCAAdFiEEexample',
@@ -149,7 +149,7 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
       '',
       `orca checkpoint ref=${ref}`,
       '',
-      'Orca-Checkpoint-Lfs-Filters: ["custom+lfs","lfs"]',
+      'Kairo-Checkpoint-Lfs-Filters: ["custom+lfs","lfs"]',
       ''
     ].join('\n')
     expect(parseCheckpointLfsFilters(extractCommitMessageFromCatFile(signedCommit))).toEqual([
@@ -393,7 +393,7 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
     const plainRef = 'refs/orca/checkpoints/sta23556/no-lfs-trailer'
     const { commitOid } = await captureGitCheckpoint({ cwd: plainRepo }, plainRef)
     const rawCommit = await git(plainRepo, ['cat-file', 'commit', commitOid])
-    expect(rawCommit).not.toContain('Orca-Checkpoint-Lfs-Filters')
+    expect(rawCommit).not.toContain('Kairo-Checkpoint-Lfs-Filters')
 
     await writeFile(path.join(plainRepo, 'raw.bin'), 'raw-v2\n', 'utf8')
     await writeFile(path.join(plainRepo, 'untracked.bin'), 'clean-me\n', 'utf8')
@@ -417,7 +417,7 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
     const ptrRef = 'refs/orca/checkpoints/sta23556/no-lfs-ptr'
     const ptrCaptured = await captureGitCheckpoint({ cwd: ptrRepo }, ptrRef)
     expect(await git(ptrRepo, ['cat-file', 'commit', ptrCaptured.commitOid])).not.toContain(
-      'Orca-Checkpoint-Lfs-Filters'
+      'Kairo-Checkpoint-Lfs-Filters'
     )
 
     await writeFile(path.join(ptrRepo, 'ptr.bin'), ptr('v2'), 'utf8')

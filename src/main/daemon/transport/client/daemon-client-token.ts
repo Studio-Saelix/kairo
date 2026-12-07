@@ -1,7 +1,7 @@
 import { hkdfSync } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 
-const DAEMON_START_BASE_KEY_INFO = 'orca daemon-client-start-key v1'
+const DAEMON_START_BASE_KEY_INFO = 'kairo daemon-client-start-key v1'
 
 /** The daemon's auth token, or '' when it is missing so the endpoint is still probed. */
 export function readDaemonClientToken(tokenPath: string): string {

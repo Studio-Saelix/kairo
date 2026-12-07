@@ -36,7 +36,7 @@ const PANEL_SHELL_TOKENS_STYLE_ID = 'orca-design-tokens'
 export type PluginFrameSurface = 'panel' | 'editor'
 
 /** How the frame script reaches the host: `window.parent` (srcdoc iframe) or the guest preload;
- *  a declarative host page also gets Orca's boot script a way to post `ui.*` events. */
+ *  a declarative host page also gets Kairo's boot script a way to post `ui.*` events. */
 type FrameTransport = 'parent' | 'guest' | 'declarative-guest'
 
 /** The frozen `window.orca` every frame gets before plugin code runs: the public frame API.
@@ -52,8 +52,8 @@ function frameApiScript(surface: PluginFrameSurface, transport: FrameTransport):
     codes: PLUGIN_ERROR_CODES,
     events: FRAME_EVENTS,
     editor: EDITOR_METHODS,
-    // Iframes get no user-gesture API at all: Orca cannot verify their gestures. A components
-    // panel's hidden guest never has activation; its `orca` module routes these through the
+    // Iframes get no user-gesture API at all: Kairo cannot verify their gestures. A components
+    // panel's hidden guest never has activation; its `kairo` module routes these through the
     // press grant with host.call instead.
     user: transport === 'guest' ? PLUGIN_FRAME_USER_METHODS : null,
     tokensStyleId: PANEL_SHELL_TOKENS_STYLE_ID,

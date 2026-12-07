@@ -220,7 +220,7 @@ export class AgyAccountSelection {
     }
   }
 
-  /** An agy process Orca started now, on the selected account until `spawned` says otherwise. */
+  /** An agy process Kairo started now, on the selected account until `spawned` says otherwise. */
   readonly started = (process: Process): void => {
     this.setProcess(process, this.current() ?? NONE)
     process.onExit(() => {
@@ -260,7 +260,7 @@ export class AgyAccountSelection {
     }
   }
 
-  /** The last agy Orca started on an account other than the selected one exited: one that
+  /** The last agy Kairo started on an account other than the selected one exited: one that
    *  refreshed its token may have written its login back over the selected account's. */
   onOldLoginsGone(listener: () => void): () => void {
     this.oldLoginsGone.add(listener)
@@ -339,5 +339,5 @@ export class AgyAccountSelection {
   }
 }
 
-/** The host's own agy, which chats on agy's home and on Orca's homes share. */
+/** The host's own agy, which chats on agy's home and on Kairo's homes share. */
 export const AGY_HOST_SELECTION = new AgyAccountSelection()

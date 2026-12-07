@@ -40,7 +40,7 @@ export function requireSeam(
 }
 
 export const CONNECTOR_METHODS = [
-  // `kairo bot reply`: the calling pane names its cloud conversation and turn; Orca Cloud posts it.
+  // `kairo bot reply`: the calling pane names its cloud conversation and turn; Kairo Cloud posts it.
   defineMethod({
     name: 'connector.reply',
     permission: 'workspace',
@@ -73,7 +73,7 @@ export const CONNECTOR_METHODS = [
           ? await botTurnFor(context.runtime, params.sessionId, {
               verifiedSessionId: sessionCallerOf(context.orchestrationCaller)?.sessionId
             })
-          : // A terminal pane's reply names no chat whose turn Orca can read.
+          : // A terminal pane's reply names no chat whose turn Kairo can read.
             'someone_else'
       const cloud = context.runtime.getConnectorCloud()
       // Slack shows a whole page as an .html file; a caller that asked resends it with the page attached.
@@ -125,7 +125,7 @@ export const CONNECTOR_METHODS = [
       return { ...sent.value, place: target.place }
     }
   }),
-  // `orca orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
+  // `kairo orchestration worker-start`: the thread a later turn of its own may tell, if it wants to.
   defineMethod({
     name: 'connector.wakeReplyPlace',
     permission: 'workspace',

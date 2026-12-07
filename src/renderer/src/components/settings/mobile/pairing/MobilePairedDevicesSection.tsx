@@ -27,7 +27,7 @@ export function MobilePairedDevicesSection({
           {hasQrCode
             ? t(
                 'auto.components.settings.MobilePane.1592afcc7a',
-                'No devices paired yet. Scan the QR code with the Orca mobile app.'
+                'No devices paired yet. Scan the QR code with the Kairo mobile app.'
               )
             : t('auto.components.settings.MobilePane.1b1b70279a', 'No devices paired yet.')}
         </p>

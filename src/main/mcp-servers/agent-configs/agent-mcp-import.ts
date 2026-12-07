@@ -1,6 +1,6 @@
 // "In your agents": list the servers agents keep in their own configs, and Move or Copy one into
-// Orca's host list. Move adds first, then takes the entries out of the agents' files, so a failed
-// removal never loses the server. It takes them only from agents whose sessions get Orca's list on
+// Kairo's host list. Move adds first, then takes the entries out of the agents' files, so a failed
+// removal never loses the server. It takes them only from agents whose sessions get Kairo's list on
 // this host: any other agent would lose a working server, so it keeps its copy.
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
@@ -32,20 +32,20 @@ export type AgentMcpServerRow = DiscoveredMcpServer
 /** Only these workspaces; null keeps a server on everywhere. */
 export type AgentMcpServerWorkspaces = McpServerWorkspaces | null
 
-/** The host's workspace key and name for a project folder, or null when Orca doesn't know it. */
+/** The host's workspace key and name for a project folder, or null when Kairo doesn't know it. */
 export type WorkspaceForPath = (projectPath: string) => { key: string; name: string } | null
 
 export type ImportedMcpServerScope = {
   workspaces: AgentMcpServerWorkspaces
-  /** Agents whose own copy was switched off: the server stays off for them in Orca. */
+  /** Agents whose own copy was switched off: the server stays off for them in Kairo. */
   agentsOff: string[]
 }
 
 export type AddImportedMcpServer<T> = (
   server: BotToolServer,
   scope: ImportedMcpServerScope,
-  /** No agent copy is taken out (a Copy, or a Move whose agents Orca's list doesn't reach), so
-   *  a server Orca already has with this definition serves as is. */
+  /** No agent copy is taken out (a Copy, or a Move whose agents Kairo's list doesn't reach), so
+   *  a server Kairo already has with this definition serves as is. */
   keepsCopies: boolean
 ) => Promise<T>
 
@@ -62,13 +62,13 @@ export class AgentMcpServerImportError extends Error {
 
 export type AgentMcpImportHost = {
   context: AgentMcpConfigContext
-  /** Orca's data folder, which holds the managed Claude account profiles. */
+  /** Kairo's data folder, which holds the managed Claude account profiles. */
   userDataPath: string
   /** Read only when a server is limited to project folders: it lists every workspace on the host. */
   workspaceFor: () => Promise<WorkspaceForPath>
-  /** Claude projects Orca made itself (bots' sign-in folders), never the user's. */
+  /** Claude projects Kairo made itself (bots' sign-in folders), never the user's. */
   isOrcaProject: (projectPath: string) => boolean
-  /** Whether each agent's new sessions on this host get Orca's list, so Move may take its copy. */
+  /** Whether each agent's new sessions on this host get Kairo's list, so Move may take its copy. */
   listReaches: (agents: readonly string[]) => Promise<AgentMcpReach>
 }
 
@@ -88,7 +88,7 @@ export function localAgentMcpImportHost(
   }
 }
 
-// Bots' sign-in folders under Orca's data hold Orca's own mirrors of bot tools.
+// Bots' sign-in folders under Kairo's data hold Kairo's own mirrors of bot tools.
 function isOrcaDataProject(projectPath: string): boolean {
   return [getProfileUserDataPath(), getOrcaUserDataPath()].some((root) =>
     isPathInsideOrEqual(root, projectPath)
@@ -97,7 +97,7 @@ function isOrcaDataProject(projectPath: string): boolean {
 
 type ImportRow = {
   found: DiscoveredAgentMcpServer
-  /** The copies Move takes out: those of agents Orca's list reaches. */
+  /** The copies Move takes out: those of agents Kairo's list reaches. */
   removing: AgentMcpConfigSource[]
   row: AgentMcpServerRow
   scope: ImportedMcpServerScope
@@ -216,7 +216,7 @@ async function movableRow(
   return found
 }
 
-/** Copy to Orca: the agents keep their entries. */
+/** Copy to Kairo: the agents keep their entries. */
 export async function copyAgentMcpServer<T>(
   host: AgentMcpImportHost,
   key: string,
@@ -228,7 +228,7 @@ export async function copyAgentMcpServer<T>(
   })
 }
 
-// Orca's managed Claude accounts copy ~/.claude.json's servers forward and never drop one.
+// Kairo's managed Claude accounts copy ~/.claude.json's servers forward and never drop one.
 async function claudeProfileCopies(
   host: AgentMcpImportHost,
   sources: readonly AgentMcpConfigSource[]
@@ -243,8 +243,8 @@ async function claudeProfileCopies(
 }
 
 /**
- * Move to Orca: adds it (limited to the workspaces a project-scoped copy was for), then removes it
- * from the files of the agents Orca's list reaches and from Orca's Claude account profiles, keeping
+ * Move to Kairo: adds it (limited to the workspaces a project-scoped copy was for), then removes it
+ * from the files of the agents Kairo's list reaches and from Kairo's Claude account profiles, keeping
  * a backup of each. With no such agent it is a Copy. `confirmed`: the agents the user was shown it
  * leaves (absent from older clients); no other agent ever loses its copy.
  */

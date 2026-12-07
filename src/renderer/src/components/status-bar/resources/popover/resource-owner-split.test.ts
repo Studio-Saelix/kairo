@@ -1,5 +1,5 @@
 // A teammate's usage on this machine adds its own Teammates segment and leaves everything the owner
-// saw before exactly as it was: the rows, the Orca / Agents / Other terminals split, and no segment
+// saw before exactly as it was: the rows, the Kairo / Agents / Other terminals split, and no segment
 // at all when nothing is shared.
 import { describe, expect, it } from 'vitest'
 import type {

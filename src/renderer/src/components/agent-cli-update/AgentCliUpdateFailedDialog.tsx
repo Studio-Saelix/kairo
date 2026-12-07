@@ -14,7 +14,7 @@ import {
 } from './agent-cli-update-failure-modal'
 import { useAgentCliUpdate } from './use-agent-cli-update'
 
-/** A failed update of the user's own CLI: the command Orca ran, where, and its output. */
+/** A failed update of the user's own CLI: the command Kairo ran, where, and its output. */
 export default function AgentCliUpdateFailedDialog(): React.JSX.Element | null {
   const modalData = useAppStore((s) => s.modalData)
   const [request] = useState(() => readAgentCliUpdateFailureRequest(modalData))

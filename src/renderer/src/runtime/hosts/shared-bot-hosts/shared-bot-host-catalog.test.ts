@@ -112,7 +112,7 @@ describe('a shared agent’s host in the window', () => {
   })
 })
 
-describe('sharing offered only where the account’s Orca Cloud takes shares', () => {
+describe('sharing offered only where the account’s Kairo Cloud takes shares', () => {
   it('offers it on a shares answer, and hides every shared agent and offer on an older cloud', () => {
     expect(readTeamSharingOffered()).toBe(true)
     expect(readSharedBotHosts()).toEqual([HOST])

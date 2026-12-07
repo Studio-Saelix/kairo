@@ -171,9 +171,9 @@ function readChat(conversationActsFor: readonly BotRequestAsker[], first: unknow
   return readBotActingTurn(items, { ...lookups, conversationActsFor }, submissions)
 }
 
-/** Home Chat's turn holding a bot request (`record` as Orca keeps it): opened by the request, or
+/** Home Chat's turn holding a bot request (`record` as Kairo keeps it): opened by the request, or
  *  by the owner's own message typed at the host when `ownerOpened`, with a paired device's message
- *  Orca can't place as the owner steered in when `steered`. */
+ *  Kairo can't place as the owner steered in when `steered`. */
 function requestTurn(record: BotRequestActsFor, steered: boolean, ownerOpened = false) {
   seq = 0
   const request = {
@@ -244,7 +244,7 @@ describe('a turn the owner typed in Kairo', () => {
     expect(chat([typed, OWNER_SEND], [workerMail, null])).toEqual(dana)
     // Nor does a turn no message opened borrow the owner's message before it.
     expect(chat([typed, OWNER_SEND], [null, null])).toEqual(dana)
-    // Orca's continue after a restart, an agent's send and another account's paired computer.
+    // Kairo's continue after a restart, an agent's send and another account's paired computer.
     expect(chat([typed, { origin: 'host' }])).toEqual(dana)
     expect(chat([{ ...typed, typedBy: { by: 'agent' } }, OWNER_SEND])).toEqual(dana)
     const otherAccount = {
@@ -252,7 +252,7 @@ describe('a turn the owner typed in Kairo', () => {
       typedBy: { by: 'device', deviceId: 'd2', accountId: 'a2', account: 'Sam', own: false }
     }
     expect(chat([otherAccount, OWNER_SEND])).toEqual(dana)
-    // Anything Orca can't place as the owner is not: another account unnamed, an account it couldn't
+    // Anything Kairo can't place as the owner is not: another account unnamed, an account it couldn't
     // compare, or no stamp at all.
     const { account: _unnamed, ...nameless } = otherAccount.typedBy
     expect(chat([{ ...message, typedBy: nameless }, OWNER_SEND])).toEqual(dana)
@@ -331,7 +331,7 @@ describe('a turn the owner typed in Kairo', () => {
       { botRequestAskers: () => askers, conversationWorkspaceId: null }
     )
     expect(actsForOwner(receiving ?? [])).toBe(false)
-    // The receiving bot reads who asked as someone Orca can't name, never its owner; a mixed turn
+    // The receiving bot reads who asked as someone Kairo can't name, never its owner; a mixed turn
     // keeps the owner it knows.
     const turn = readChat(OWNER_ACTS_FOR, typed, [[unclaimed, OWNER_SEND]])
     expect(turn.askedBy.map(botRequestAskerLabel)).toEqual(['someone Kairo cannot name'])

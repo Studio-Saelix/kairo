@@ -1,4 +1,4 @@
-// A session's own background job waking that session, sent as Orca's background-wake sender.
+// A session's own background job waking that session, sent as Kairo's background-wake sender.
 import {
   parseOrcaSessionAddress,
   type OrcaSessionId

@@ -18,7 +18,7 @@ import {
   structuredWorkerSession
 } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 
-// Kairo names mirror product-identity.json; legacy Orca names stay accepted for older peers.
+// Kairo names mirror product-identity.json; legacy Kairo names stay accepted for older peers.
 export type OrchestrationCliCommand = 'kairo' | 'kairo-dev' | 'orca' | 'orca-dev' | 'orca-ide'
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: product-identity.test.ts pins these exact names.
@@ -47,7 +47,7 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   runtimeCliCommand?: OrchestrationCliCommand
 }): OrchestrationCliCommand {
   if (args.connectionId) {
-    // SSH hosts run the server's own `orca` shim.
+    // SSH hosts run the server's own `kairo` shim.
     return 'orca'
   }
   if (args.runtimeCliCommand) {

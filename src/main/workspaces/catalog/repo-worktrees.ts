@@ -124,7 +124,7 @@ export function isLocalPathInCurrentWorktreeCatalog(
   const peeked = peekWorktreeCatalog(repo, resolveWorktreeScanRuntime(store, repo).runtimeKey)
   return Boolean(
     peeked?.current &&
-    // Worktrees removed outside Orca never invalidate the catalog, so old rows cannot prove ownership.
+    // Worktrees removed outside Kairo never invalidate the catalog, so old rows cannot prove ownership.
     Date.now() - peeked.observation.completedAt <= resolveWorktreeScanCacheTtlMs(repo) &&
     peeked.observation.outcome.kind === 'rows' &&
     peeked.observation.outcome.worktrees.some((worktree) => matchesPath(worktree.path))

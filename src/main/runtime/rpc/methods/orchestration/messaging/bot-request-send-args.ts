@@ -23,7 +23,7 @@ export type SendBotRequestArgs = ActingMail & {
   senderPaneKey: string | undefined
   recordMutationReceipt: ((receipt: unknown) => void) | undefined
   messageId?: string
-  /** Who sent it as the card shows them, for a sender this Orca has no record of (another computer's). */
+  /** Who sent it as the card shows them, for a sender this Kairo has no record of (another computer's). */
   senderSnapshot?: string
   /** Its sender is an agent on a computer paired with this one, either side of the pairing. */
   pairedSender?: PairedSender
@@ -33,7 +33,7 @@ export type SendBotRequestArgs = ActingMail & {
   held?: (() => void)[]
   /** Commits with the request's admission, before anyone is woken for it. */
   onAdmitted?: () => void
-  /** Orca picked the addressed chat (`--item`'s, a maker comment's); the sender didn't name it. */
+  /** Kairo picked the addressed chat (`--item`'s, a maker comment's); the sender didn't name it. */
   chatPicked?: boolean
   /** Fall back to Home Chat at admission if the addressed chat is confirmed closed. */
   homeOnceClosed?: true

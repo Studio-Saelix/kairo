@@ -1,4 +1,4 @@
-/** Files the standalone server and its `orca serve --supervise` parent exchange across a cutover. */
+/** Files the standalone server and its `kairo serve --supervise` parent exchange across a cutover. */
 import { join } from 'node:path'
 import type { OrcadHealth } from '../orcad-distribution/orcad-health-types'
 

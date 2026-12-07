@@ -20,7 +20,7 @@ export function getPluginDir(home = getHermesHome()): string {
   return join(home, 'plugins', HERMES_PLUGIN_NAME)
 }
 
-/** Each root and its named profiles (`hermes -p <name>`) that carry an Orca-managed copy of the
+/** Each root and its named profiles (`hermes -p <name>`) that carry a Kairo-managed copy of the
  *  plugin, plus the existing `wanted` homes while they carry no copy of their own. */
 export function listManagedProfileHomes(
   roots: readonly string[],

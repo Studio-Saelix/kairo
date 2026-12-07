@@ -1,5 +1,5 @@
 // The profile a Hermes agent's Arguments select (`-p`/`--profile`), which its terminal runs, so
-// Orca's chats and its plugin follow it too.
+// Kairo's chats and its plugin follow it too.
 import { join } from 'node:path'
 import { parseHermesProfileFlag } from '../../shared/agent-launch/startup/hermes-profile'
 import { hermesProfileIsLive } from '../../shared/hermes/hermes-active-profile-home'
@@ -69,7 +69,7 @@ export function hermesSettingsHome(
 }
 
 /** Whether a settings save moved Hermes' launches to a home or named profile that must now get
- *  Orca's plugin, or its chats there lose it. */
+ *  Kairo's plugin, or its chats there lose it. */
 export function hermesLaunchNeedsPlugin(
   before: AgentLaunchProfileSettings,
   after: AgentLaunchProfileSettings & NonNullable<AgentStatusHooksSettings>

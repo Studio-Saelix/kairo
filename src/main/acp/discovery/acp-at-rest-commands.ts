@@ -137,7 +137,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               signal
             )
             check()
-            // The account picks the spec: agy on a home Orca owns needs that home's own args.
+            // The account picks the spec: agy on a home Kairo owns needs that home's own args.
             const launchSpec = invocation.spec
             const launch = {
               ...invocation,

@@ -69,7 +69,7 @@ describe('WSL account facts parsing', () => {
   })
 })
 
-// #49180 repro: after the default user became qauser, Orca deployed a new server for it and then
+// #49180 repro: after the default user became qauser, Kairo deployed a new server for it and then
 // refused it as foreign. The check runs on the facts, before anything is deployed.
 describe('an unpinned host whose default account lacks the paired key', () => {
   const qauser = { account: { uid: '1001', name: 'qauser' }, ownKey: 'QQQQ' }

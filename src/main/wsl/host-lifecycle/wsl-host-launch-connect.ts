@@ -65,11 +65,11 @@ export function wslHostLaunchSkip(
   if (record.connectOnLaunch === false) {
     return 'opted-out'
   }
-  // Turned off in Settings → Remote Orca servers: the row disables Connect, so launch connects nothing.
+  // Turned off in Settings → Remote Kairo servers: the row disables Connect, so launch connects nothing.
   if (!port.deps.isEnabled() || !port.mayWake(record)) {
     return 'gated'
   }
-  // Orca stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
+  // Kairo stopped it idle: only the user wakes it (#46567). A deferral never outlives a Ready, so
   // a host held after one is never re-dialed from here.
   if (isWslHostIdleStopped(record.environmentId)) {
     return 'idle-stopped'

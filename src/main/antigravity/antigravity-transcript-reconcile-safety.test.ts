@@ -65,7 +65,7 @@ function summarizeConversation(items: readonly AgentJournalRenderItem[]) {
   })
 }
 
-it('folds Orca background-wakeup turns into the preceding turn for in-sync no-op, continuation, and rewind', async () => {
+it('folds Kairo background-wakeup turns into the preceding turn for in-sync no-op, continuation, and rewind', async () => {
   const sessionId = 'session-sta-23485-wakeup-fold'
   const harness = await setupHarness(sessionId)
 
@@ -364,7 +364,7 @@ it('never tombstones a settled native turn on assistant-only mismatch while stil
   ])
 })
 
-it('preserves later settled native turns despite assistant drift on a mid-history unsettled turn and recognizes Orca wrappers', async () => {
+it('preserves later settled native turns despite assistant drift on a mid-history unsettled turn and recognizes Kairo wrappers', async () => {
   const sessionId = 'session-sta-23485-mid-history-unsettled-and-wrappers'
   const harness = await setupHarness(sessionId)
 

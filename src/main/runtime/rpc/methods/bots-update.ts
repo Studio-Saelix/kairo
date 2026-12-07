@@ -22,7 +22,7 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
     u.projectId !== undefined ||
     u.projectSecretGrants !== undefined
   ) {
-    ownerOnly(context, 'Only your owner changes your Who can ask or permissions, in Orca.')
+    ownerOnly(context, 'Only your owner changes your Who can ask or permissions, in Kairo.')
   }
   const existing = context.runtime.bots.list().find((entry) => entry.id === params.botId)
   const bot = await context.runtime.bots.update(

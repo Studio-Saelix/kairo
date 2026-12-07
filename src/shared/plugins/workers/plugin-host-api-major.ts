@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-/** Host API major this Orca implements. A new major ships beside the old one, never in place. */
+/** Host API major this Kairo implements. A new major ships beside the old one, never in place. */
 export const PLUGIN_HOST_API_MAJOR = 1
 
 /** `pluginApi` manifest value: refused with a reason instead of loading against the wrong API. */

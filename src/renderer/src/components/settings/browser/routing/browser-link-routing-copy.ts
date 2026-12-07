@@ -42,7 +42,7 @@ export function getLinkRoutingModifierTitle(
       )
 }
 
-// Orca describes enabled inversion; while disabled the chord still opens the system browser.
+// Kairo describes enabled inversion; while disabled the chord still opens the system browser.
 export function getLinkRoutingModifierDescription(
   {
     openLinksInApp,

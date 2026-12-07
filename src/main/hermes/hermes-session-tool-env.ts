@@ -1,5 +1,5 @@
-// Hermes runs every chat's tools in one gateway per profile. Orca's plugin there hands each tool the
-// environment Orca wrote for its session (Hermes' per-session env hook, 0.23.1+), read at each spawn.
+// Hermes runs every chat's tools in one gateway per profile. Kairo's plugin there hands each tool the
+// environment Kairo wrote for its session (Hermes' per-session env hook, 0.23.1+), read at each spawn.
 import { randomBytes } from 'node:crypto'
 import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -36,7 +36,7 @@ export const publishHermesSessionToolEnv: PublishSharedToolProcessSessionEnv = a
   const pinned = env.HERMES_HOME?.trim()
   const home = pinned ? await resolveHermesActiveProfileHome(pinned) : null
   const pluginDir = home ? join(home, 'plugins', HERMES_PLUGIN_NAME) : null
-  // Without Orca's plugin loaded in this profile nothing reads the file; its tools keep no identity.
+  // Without Kairo's plugin loaded in this profile nothing reads the file; its tools keep no identity.
   const installed = home !== null && pluginDir !== null && (await pluginEnabled(home, pluginDir))
   if (mustReach) {
     assertBotToolsCanBeReached(installed, agentVersion)
@@ -88,7 +88,7 @@ async function writeStaged(file: string, values: Readonly<Record<string, string 
   await rename(staged, file)
 }
 
-/** A bot's tools carry its limits only through Orca's plugin, on a Hermes with per-session env,
+/** A bot's tools carry its limits only through Kairo's plugin, on a Hermes with per-session env,
  *  in a gateway that loaded this build's plugin (reloaded in place when it predates it). */
 function assertBotToolsCanBeReached(installed: boolean, version: string | undefined): void {
   if (!installed) {

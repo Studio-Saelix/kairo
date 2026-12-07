@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { requiredString } from '../rpc-param-primitives'
 
-/** A managed Orca server on this host, by environment name or id. */
+/** A managed Kairo server on this host, by environment name or id. */
 export const ManagedServerSelector = lazyZodSchema(() =>
   z.object({
     selector: requiredString('Missing required --environment')

@@ -3,7 +3,7 @@ import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-a
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
 import type { BuildPtyHostEnvOptions } from './types'
 
-/** Drop an inherited Orca plugin path (named by `markerKey`) so a nested Orca's panes don't load another Orca's plugin. */
+/** Drop an inherited Kairo plugin path (named by `markerKey`) so a nested Kairo's panes don't load another Kairo's plugin. */
 export function stripInheritedClaudePluginDir(
   env: Record<string, string>,
   markerKey: string
@@ -13,7 +13,7 @@ export function stripInheritedClaudePluginDir(
     const paths = env.CLAUDE_CODE_PLUGIN_DIRS ?? process.env.CLAUDE_CODE_PLUGIN_DIRS
     if (paths?.split(delimiter).includes(previous)) {
       const remaining = paths.split(delimiter).filter((path) => path !== previous)
-      // An empty override is needed only to strip an inherited Orca path merged later by a daemon.
+      // An empty override is needed only to strip an inherited Kairo path merged later by a daemon.
       env.CLAUDE_CODE_PLUGIN_DIRS = remaining.join(delimiter)
     }
   }

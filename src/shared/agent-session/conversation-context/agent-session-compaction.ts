@@ -21,7 +21,7 @@ export const AgentJournalMessageCommandSchema = lazyZodSchema(() =>
 export type AgentSessionCompactionTokens = {
   tokensBefore?: number
   tokensAfter?: number
-  /** Orca compacted the chat while it sat idle, not the person or the agent. */
+  /** Kairo compacted the chat while it sat idle, not the person or the agent. */
   idle?: true
 }
 

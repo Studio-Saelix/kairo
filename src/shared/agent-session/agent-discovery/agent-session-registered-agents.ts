@@ -48,7 +48,7 @@ const registeredAgentSchema = lazyZodSchema(() =>
       steering: openEnum(['inject', 'queue'] as const, 'queue')
         .optional()
         .default('queue'),
-      // `orca` claims only that Orca answers the agent's requests, never that it confines the agent.
+      // `kairo` claims only that Kairo answers the agent's requests, never that it confines the agent.
       approvalEnforcement: openEnum(['provider', 'orca'] as const, 'orca')
         .optional()
         .default('orca')

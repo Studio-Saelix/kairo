@@ -13,7 +13,7 @@ import {
 import { mcpHostListFolder } from './mcp-host-list-folder'
 
 /**
- * Adds each of `given` atomically in one write, as a server Orca signs in to when its address asks
+ * Adds each of `given` atomically in one write, as a server Kairo signs in to when its address asks
  * for a sign-in. A name from a paste that's taken gets a free one (`linear-2`); a name the user
  * gave is refused before any network probe.
  */

@@ -18,7 +18,7 @@ export const WINDOWS_CLI_COMMAND_NAME = `${CLI_COMMAND_NAME}.cmd`
 /** The user-wide home Kairo owns for hooks, credentials, keybindings and shared caches. */
 export const APPLICATION_HOME_DIRECTORY_NAME = `.${CLI_COMMAND_NAME}`
 
-/** launchd labels and the systemd unit derive from the app id so Kairo never adopts Orca's namespace. */
+/** launchd labels and the systemd unit derive from the app id so Kairo never adopts Kairo's namespace. */
 export const SERVICE_LABEL_NAMESPACE = PRODUCT_APPLICATION_ID
 export const SERVE_LAUNCHD_LABEL = `${SERVICE_LABEL_NAMESPACE}.serve`
 export const SERVE_SYSTEMD_UNIT_NAME = `${CLI_COMMAND_NAME}-serve.service`

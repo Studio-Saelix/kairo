@@ -1,5 +1,5 @@
 // Each bot's Composio apps on its host. A bot's sign-ins belong to its own Composio user, and its
-// Composio tool is that user's session MCP server, reached through Orca's relay, which adds the key.
+// Composio tool is that user's session MCP server, reached through Kairo's relay, which adds the key.
 import {
   composioUserOfBot,
   type ComposioApp,

@@ -91,7 +91,7 @@ async function runSnapshot(store: MemorySnapshotStore): Promise<MemorySnapshot> 
     enumerateHostProcesses({ withStartTimes: hasAgentProcessRegistrations() }),
     collectHostMemory()
   ])
-  // Orca itself is always running, so an empty process table means the ps/CIM sweep failed.
+  // Kairo itself is always running, so an empty process table means the ps/CIM sweep failed.
   if (processIndex.byPid.size === 0) {
     throw new Error('memory_snapshot_unavailable: host process list unavailable')
   }

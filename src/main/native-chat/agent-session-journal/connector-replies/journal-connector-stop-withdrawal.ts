@@ -3,7 +3,7 @@
 // later Stop would hide the one that took the send back. Where the connector's cloud takes it (the
 // Stop marked the open rows, stop_covers_at), a connector's message still waiting behind the stopped
 // turn is stopped with it: its card leaves the queue, and it is told as covered by that turn's own
-// Stopped notice. Messages typed in Orca own no connector rows, so their cards stay paused.
+// Stopped notice. Messages typed in Kairo own no connector rows, so their cards stay paused.
 import type Database from '../../../sqlite/sync-database'
 import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { QueuedMessageRow } from '../queued-messages/queued-message-table'
@@ -101,7 +101,7 @@ function stoppedTurnConversations(db: Database.Database, target: Target, turnId:
 }
 
 /** How a send this Stop took back is told: covered by the turn it stopped when that turn's own
- *  Stopped notice lands in each of its conversations; otherwise (a turn typed in Orca, another
+ *  Stopped notice lands in each of its conversations; otherwise (a turn typed in Kairo, another
  *  thread's, or a cloud that can't say so) withdrawn with its own. */
 function takenBackOutcome(
   db: Database.Database,

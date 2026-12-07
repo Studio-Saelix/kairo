@@ -150,7 +150,7 @@ export class StructuredAgentSessionUsageLimitContinue {
   ): AgentSessionStatusSummary['usageLimitContinue'] => {
     this.noteLimitedCut(id, read)
     const cut = read && this.holds.withSwitchReset(id, read)
-    // A cut Orca can never continue shows only the manual actions, whatever the setting.
+    // A cut Kairo can never continue shows only the manual actions, whatever the setting.
     if (!cut || !this.holds.schedulable(id, cut, this.deps.now())) {
       return undefined
     }

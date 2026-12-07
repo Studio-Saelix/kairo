@@ -35,7 +35,7 @@ export function useNativeChatNotesEditor(initial: {
   const [draftText, setDraftText] = useState('')
   const [confirm, setConfirm] = useState<NativeChatNotesConfirm | null>(null)
   const [status, setStatus] = useState<NativeChatNotesStatus | null>(null)
-  // Every change to the notes can be undone and redone, as in Orca's other annotation tools.
+  // Every change to the notes can be undone and redone, as in Kairo's other annotation tools.
   const [past, setPast] = useState<NativeChatMediaNote[][]>([])
   const [future, setFuture] = useState<NativeChatMediaNote[][]>([])
   // While Close prepares the marked image, the notes it draws can't change under it.

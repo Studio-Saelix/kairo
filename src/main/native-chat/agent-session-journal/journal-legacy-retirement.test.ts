@@ -58,7 +58,7 @@ it('retires the converted original and clears leftover WAL and SHM on a later la
     db.prepare('SELECT COUNT(*) AS n FROM journal_items WHERE session_id=?').get('unopened')!.n
   ).toBeGreaterThan(0)
   const before = tabsAndRecords(db)
-  // The next launch's older-Orca pass sees no original: no rescan, no tab or record change.
+  // The next launch's older-Kairo pass sees no original: no rescan, no tab or record change.
   await initializeJournalDomainDatabase(root)
   expect(tabsAndRecords(db)).toEqual(before)
   writeFileSync(`${filename}-wal`, '')
@@ -105,7 +105,7 @@ it('keeps the original whenever the store cannot prove it holds all of it', asyn
     )
   ).toMatchObject({ phase: 'refused', reason: 'source-orphan' })
 
-  // History an older Orca added to a converted chat without a record (as every chat in a journal
+  // History an older Kairo added to a converted chat without a record (as every chat in a journal
   // from before records is): no pass absorbs it.
   const unrecorded = await profile()
   await unrecorded.convert('unopened')
@@ -126,7 +126,7 @@ it('after a downgrade to an older Kairo, the re-upgrade takes its new chat and t
   expect(existsSync(filename)).toBe(false)
   const before = tabsAndRecords(db).records.length
 
-  // The older Orca finds no journal, starts a new one and saves one chat in it.
+  // The older Kairo finds no journal, starts a new one and saves one chat in it.
   olderOrcaChat(filename, 'made-after-downgrade')
   await initializeJournalDomainDatabase(root)
   expect(tabsAndRecords(db).records.length).toBe(before + 1)
@@ -199,7 +199,7 @@ it('reopens the source to conversions when the lock helper fails', async () => {
 })
 
 it('keeps the original version of what both sides changed, then retires, with no file times', async () => {
-  // An older Orca renamed a chat after the copy, with no new turn, and then the profile was
+  // An older Kairo renamed a chat after the copy, with no new turn, and then the profile was
   // restored with the journal written first: no file time can say which side is newer.
   const renamed = await profile()
   const before = statSync(renamed.filename)
@@ -211,7 +211,7 @@ it('keeps the original version of what both sides changed, then retires, with no
   expect(companions(renamed.filename)).toEqual([])
   expect(original(renamed.db, 'unopened').record).toContain('Renamed in the older Kairo')
 
-  // Text an older Orca queued after the copy, on a converted chat this store doesn't hold.
+  // Text an older Kairo queued after the copy, on a converted chat this store doesn't hold.
   const queued = await profile()
   await queued.convert('unopened')
   queue(queued.filename, 'unopened', 'queued in the older Kairo')
@@ -222,7 +222,7 @@ it('keeps the original version of what both sides changed, then retires, with no
     'queued in the older Kairo'
   )
 
-  // Text an older Orca queued in a chat deleted here moves no revision; it is kept all the same.
+  // Text an older Kairo queued in a chat deleted here moves no revision; it is kept all the same.
   const deletedQueued = await profile()
   await deletedQueued.convert('unopened')
   await initializeJournalDomainDatabase(deletedQueued.root)
@@ -240,7 +240,7 @@ it('keeps the original version of what both sides changed, then retires, with no
     'Renamed after the chat was deleted here'
   )
 
-  // An older Orca rewrites lease bookkeeping in every record each launch; until the original goes,
+  // An older Kairo rewrites lease bookkeeping in every record each launch; until the original goes,
   // that keeps no further copy of a chat deleted here.
   const churn = await profile()
   churn.db.exec("DELETE FROM agent_session_records WHERE session_id='unopened'")
@@ -256,7 +256,7 @@ it('keeps the original version of what both sides changed, then retires, with no
   expect(after.value).not.toBe(kept.value)
   expect(after.identity).toBe(kept.identity)
 
-  // Text an older Orca queued in a converted chat it no longer records is kept the same way.
+  // Text an older Kairo queued in a converted chat it no longer records is kept the same way.
   const unrecordedQueued = await profile()
   await unrecordedQueued.convert('unopened')
   const legacy = new Database(unrecordedQueued.filename)
@@ -381,7 +381,7 @@ it('weighs drafts and queued text from content, keeping only what only the origi
   await unopened.launch().run()
   expect(companions(unopened.filename)).toEqual([])
 
-  // A draft (record, no history) an older Orca renamed after the copy is kept the same way.
+  // A draft (record, no history) an older Kairo renamed after the copy is kept the same way.
   const draft = await profile({
     seed: (legacy) =>
       legacy
@@ -424,7 +424,7 @@ it('finds queue cards by key, never by reading every card a chat has', async () 
 })
 
 it('converts the copies the reconcile keeps, and keeps the original while a chat is unsettled', async () => {
-  // An older Orca continued a converted chat: the reconcile keeps its version as a copy whose
+  // An older Kairo continued a converted chat: the reconcile keeps its version as a copy whose
   // history still lives only in the original, so the copy converts before the original goes.
   const continued = await profile()
   await continued.convert('unopened')
@@ -492,7 +492,7 @@ it('converts the copies the reconcile keeps, and keeps the original while a chat
   expect(failedCopy.ensured).not.toContain(failedCopyId)
   expect(String(failedCopy.errors.at(-1))).toContain('could not be converted')
 
-  // A copy whose chat an older Orca then deleted from the original has nothing left to take.
+  // A copy whose chat an older Kairo then deleted from the original has nothing left to take.
   const goneCopy = await profile()
   await goneCopy.convert('unopened')
   continueInOlderOrca(goneCopy.filename, 'unopened')
@@ -678,7 +678,7 @@ it('converts nothing for the proof or its copies below the disk floor, and both 
   const room = async () => ({ freeBytes: 60 * GB, totalBytes: 100 * GB, remainingBytes: 20 * GB })
   async function copied(storage: typeof low) {
     const continued = await profile({ storage })
-    // An open converts below the floor; the older Orca's later turns then need a copy.
+    // An open converts below the floor; the older Kairo's later turns then need a copy.
     await continued.convert('unopened')
     continueInOlderOrca(continued.filename, 'unopened')
     await initializeJournalDomainDatabase(continued.root)

@@ -32,7 +32,7 @@ export type WorktreeVisibilityListSource = {
   row: WorktreeVisibilitySourceRow
   visibility: ExternalWorktreeVisibility
   provenance: WorktreeVisibilitySourceProvenance | null
-  /** Non-Orca worktrees discovered under this source, shown or hidden. */
+  /** Non-Kairo worktrees discovered under this source, shown or hidden. */
   foundCount: number
   /** Added by this project, so this dialog may remove it. */
   removable: boolean

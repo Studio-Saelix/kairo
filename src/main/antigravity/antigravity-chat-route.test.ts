@@ -124,7 +124,7 @@ it('reads agy as signed in through a gateway without a Google login', async () =
   expect(await antigravityAgySignIn(gatewayInput({ method: 'oauth-personal' }))).toBe('signedIn')
   const withoutGateway = { ...gatewayInput({ method: 'oauth-personal' }), env: {} }
   expect(await antigravityAgySignIn(withoutGateway)).toBe('signedOut')
-  // Enterprise chats run on Orca's home, which drops the gateway, so they still need the login.
+  // Enterprise chats run on Kairo's home, which drops the gateway, so they still need the login.
   const enterprise = gatewayInput({
     method: 'oauth-business',
     gcpProject: 'project',

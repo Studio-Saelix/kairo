@@ -257,7 +257,7 @@ async function collectLegacyTrashRoots(
   return { candidates: [...candidates.values()], pinnedIdentities }
 }
 
-/** Workspace roots and verified real nested repo containers of local git repos — every place Orca sweeps for legacy worktree trash. */
+/** Workspace roots and verified real nested repo containers of local git repos — every place Kairo sweeps for legacy worktree trash. */
 export async function collectWorktreeTrashSweepRoots(
   repos: readonly Repo[],
   settings: Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces'>,

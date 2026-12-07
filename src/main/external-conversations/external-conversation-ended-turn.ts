@@ -35,7 +35,7 @@ export type EndedChatTurn = {
   /** The turn row's journal key, the connector deliveries it answered, and the root prose written
    *  inside it (design item 125), and whether a tool call inside it may have acted. */
   turnItemId?: string
-  /** The turn's row says Orca cancelled it only to take a newer message. */
+  /** The turn's row says Kairo cancelled it only to take a newer message. */
   steered?: true
   stamps?: ConnectorReplyStamp[]
   turnProse?: string
@@ -44,7 +44,7 @@ export type EndedChatTurn = {
   turnToolsRan?: boolean
   /** The turn answered a message besides its opener (a steer, a joined bot request): no one asker. */
   turnAnsweredOthers?: boolean
-  /** A paired device Orca can't place as the owner typed a message the turn answered (its opener,
+  /** A paired device Kairo can't place as the owner typed a message the turn answered (its opener,
    *  or a steer the provider took into it): the turn is never the owner's. */
   typedByAnother?: true
 }

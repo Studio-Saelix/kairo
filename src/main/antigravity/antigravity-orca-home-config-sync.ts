@@ -24,7 +24,7 @@ const isMissingCode = (error: unknown): boolean => {
 function assertInsideRealRoot(realRoot: string, realTarget: string, label: string): void {
   const rel = relative(realRoot, realTarget)
   if (!rel || rel.startsWith('..') || isAbsolute(rel)) {
-    throw new Error(`Directory escapes Orca home: ${label}`)
+    throw new Error(`Directory escapes Kairo home: ${label}`)
   }
 }
 
@@ -151,7 +151,7 @@ async function openPinnedSubdirectory(
     currentPath = resolvedStep
   }
   if ((await realFolderUnderRoot(realHome, realHome, segments)) !== 'real') {
-    throw new Error(`Directory escapes Orca home: ${join(realHome, ...segments)}`)
+    throw new Error(`Directory escapes Kairo home: ${join(realHome, ...segments)}`)
   }
   const pinnedStats = await lstat(currentPath)
   return {
@@ -237,7 +237,7 @@ export async function readBoundedUserFile(sourcePath: string): Promise<Buffer | 
   }
 }
 
-/** Writes `content` into `<home>/<subDir>/<fileName>` safely within the Orca home if changed. */
+/** Writes `content` into `<home>/<subDir>/<fileName>` safely within the Kairo home if changed. */
 export async function writeBoundedUserBytes(
   home: string,
   subDir: string,
@@ -271,7 +271,7 @@ export async function writeBoundedUserBytes(
   }
 }
 
-/** Syncs a bounded user config file into an Orca-owned agy home; removes a stale copy when absent. */
+/** Syncs a bounded user config file into a Kairo-owned agy home; removes a stale copy when absent. */
 export async function syncBoundedUserFile(
   home: string,
   subDir: string,

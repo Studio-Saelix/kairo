@@ -1,4 +1,4 @@
-// Manifest persistence and digest verification for Orca-managed bot skill copies.
+// Manifest persistence and digest verification for Kairo-managed bot skill copies.
 import { randomUUID } from 'node:crypto'
 import { lstat, mkdir, readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'

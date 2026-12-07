@@ -3,7 +3,7 @@ import { URL_SCHEME } from '../../../shared/app-lifecycle/identity/product-ident
 import { parseSkillShareId } from '../../../shared/skills/sharing/skill-share-link'
 
 /** macOS open-url: claim only links Kairo routes, so other schemes keep their default handling.
- *  `orca://` links still route when explicitly opened, so Orca imports keep working. */
+ *  `orca://` links still route when explicitly opened, so Kairo imports keep working. */
 export function isRoutedOrcaDeepLink(url: string): boolean {
   return (
     isKairoOrLegacyOrcaLink(url) &&

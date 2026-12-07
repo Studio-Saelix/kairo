@@ -1,4 +1,4 @@
-// Settings › Orca Account › Linked accounts: the Slack, GitHub and Linear people linked to the account,
+// Settings › Kairo Account › Linked accounts: the Slack, GitHub and Linear people linked to the account,
 // several per service. Presentational; LinkedAccountsSettings feeds it the host's state.
 import { useState, type ComponentType } from 'react'
 import { Loader2, Plus } from 'lucide-react'

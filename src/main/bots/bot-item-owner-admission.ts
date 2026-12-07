@@ -1,4 +1,4 @@
-// Synchronous admission-time owning-bot resolution for Orca-authored item mail: reads only the
+// Synchronous admission-time owning-bot resolution for Kairo-authored item mail: reads only the
 // authoritative `itemOwner` persisted in `messages.payload` and the in-memory bot catalog (zero DB I/O).
 import type { Bot } from '../../shared/bot-types'
 import { BOT_ITEM_MAIL_SENDER } from '../../shared/bots/bot-item-mail-sender'
@@ -21,7 +21,7 @@ function botNamesFor(list: readonly Pick<Bot, 'id' | 'name'>[]): Map<string, str
   return names
 }
 
-/** Read the owning bot persisted on an Orca-authored item-mail row; returns null for legacy rows. */
+/** Read the owning bot persisted on a Kairo-authored item-mail row; returns null for legacy rows. */
 export function botItemOwnerOfMail(
   bots: () => readonly Pick<Bot, 'id' | 'name'>[]
 ): StructuredMailItemOwner {

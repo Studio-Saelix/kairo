@@ -214,7 +214,7 @@ export async function refreshBotToolAccessToken(
 // ---------------------------------------------------------------------------------------------
 // State, sign-out, removal
 
-/** The row's state, from the store alone; null when the tool isn't one Orca signs in to. */
+/** The row's state, from the store alone; null when the tool isn't one Kairo signs in to. */
 export function botToolSignInState(key: BotToolOAuthKey): BotToolSignInStatus | null {
   return botToolSignInStatusOf(readBotToolOAuth(key.folder, key.credentialId))
 }

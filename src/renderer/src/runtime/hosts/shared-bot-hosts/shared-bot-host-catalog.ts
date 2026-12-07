@@ -1,4 +1,4 @@
-// The agents shared with this Orca account, as main publishes them. Each is a host the app reaches by
+// The agents shared with this Kairo account, as main publishes them. Each is a host the app reaches by
 // its environment id, as a paired server (main signs in there with the share's key).
 import { useSyncExternalStore } from 'react'
 import type {
@@ -24,7 +24,7 @@ const NO_HOSTS: readonly SharedBotHostView[] = []
 const NO_REQUESTS: readonly SharedBotRequestView[] = []
 let views: readonly SharedBotHostView[] = NO_HOSTS
 let requests: readonly SharedBotRequestView[] = NO_REQUESTS
-// Whether this account's Orca Cloud takes shares; null until it answers either way.
+// Whether this account's Kairo Cloud takes shares; null until it answers either way.
 let sharing: boolean | null = null
 // Until main first answers, the list says nothing about which shares are gone.
 let hydrated = false
@@ -254,7 +254,7 @@ export function agentHomeOwnerHostId(
   )
 }
 
-/** The one gate on every sharing entry: true only once this account's Orca Cloud answered its shares
+/** The one gate on every sharing entry: true only once this account's Kairo Cloud answered its shares
  *  route, so an older cloud (or none, or a paired web window) never offers sharing that would fail. */
 export function readTeamSharingOffered(): boolean {
   return sharing === true

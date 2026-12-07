@@ -22,7 +22,7 @@ void import('./ssh-remote-powershell-self-extracting-script.js').then(
   (error: unknown) => {
     selfExtractingPowerShellScriptLoadFailure = error
     console.warn(
-      '[ssh] PowerShell compression fallback failed to load; antivirus may have removed it from the Orca install:',
+      '[ssh] PowerShell compression fallback failed to load; antivirus may have removed it from the Kairo install:',
       error
     )
   }
@@ -41,7 +41,7 @@ export function powerShellCommand(
   }
   if (!selfExtractingPowerShellScript) {
     throw new Error(
-      `Remote Windows command needs ${inline.length} characters, over the ${WINDOWS_REMOTE_COMMAND_LINE_BUDGET_CHARS} Orca budgets for a line sshd hands to cmd.exe, and the compression fallback did not load. Antivirus software may have removed it from the Orca install.`,
+      `Remote Windows command needs ${inline.length} characters, over the ${WINDOWS_REMOTE_COMMAND_LINE_BUDGET_CHARS} Kairo budgets for a line sshd hands to cmd.exe, and the compression fallback did not load. Antivirus software may have removed it from the Kairo install.`,
       { cause: selfExtractingPowerShellScriptLoadFailure }
     )
   }

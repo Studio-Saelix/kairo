@@ -94,7 +94,7 @@ describe('Droid managed hooks', () => {
         Stop: [USER_STOP[0], {}],
         PreToolUse: [USER_GUARD[0], {}]
       })
-      // Uninstall must disclose hooks.json while it carries Orca's entries.
+      // Uninstall must disclose hooks.json while it carries Kairo's entries.
       expect(droidHookService.getStatus()).toMatchObject({
         state: 'installed',
         additionalConfigPaths: [hooksPath]
@@ -153,7 +153,7 @@ describe('Droid managed hooks', () => {
     expect(readJson(settingsPath)).toEqual({ hooks: { Stop: USER_STOP } })
   })
 
-  // Droid rejects a hooks.json whose event is not an array, so Orca must not repair it into use.
+  // Droid rejects a hooks.json whose event is not an array, so Kairo must not repair it into use.
   it('leaves a non-array hooks.json event alone', () => {
     writeFileSync(settingsPath, '{}')
     writeFileSync(hooksPath, JSON.stringify({ Stop: null }))
@@ -222,7 +222,7 @@ describe('Droid managed hooks', () => {
     expect(managedEvents(effectiveHooks(legacyPath))).toEqual(EVENTS)
   })
 
-  // STA-17696: installing and removing Orca hooks must preserve unrelated and composite user commands.
+  // STA-17696: installing and removing Kairo hooks must preserve unrelated and composite user commands.
   it.each(['hooks.json', 'hooks/hooks.json'] as const)(
     'preserves composite and user-maintained commands referencing the Kairo hook in %s',
     async (relativeHooksFile) => {
@@ -275,7 +275,7 @@ describe('Droid managed hooks', () => {
       false
     )
     expect(matches(`${posix}.custom`)).toBe(false)
-    // A quoted `]` in the profile path must not hide Orca's own wrapper.
+    // A quoted `]` in the profile path must not hide Kairo's own wrapper.
     expect(
       matches(wrapPosixHookCommand('/home/Dev [QA]/.kairo/agent-hooks/kairo-droid-hook.sh'))
     ).toBe(true)
@@ -288,7 +288,7 @@ describe('Droid managed hooks', () => {
         `if [ -f '${posix}' ]; then /bin/sh '${posix}'; else printf '%s\\n'\n'my-hook'; :; fi`
       )
     ).toBe(false)
-    // A user condition around the Orca script is the user's wrapper, not Orca's.
+    // A user condition around the Kairo script is the user's wrapper, not Kairo's.
     expect(matches(`if [ "$(date +%u)" -lt 6 ]; then /bin/sh '${posix}'; fi`)).toBe(false)
     expect(matches(`sh\n${posix}`)).toBe(false)
     const encoded = wrapWindowsHookCommand(winCmd).match(/-EncodedCommand\s+(\S+)/)![1]
@@ -304,7 +304,7 @@ describe('Droid managed hooks', () => {
     let injected = false
     const racingSftp = localDiskSftp({
       onBeforeWrite: (path) => {
-        // Simulate a user saving a new hook in hooks.json right before Orca publishes its temp file.
+        // Simulate a user saving a new hook in hooks.json right before Kairo publishes its temp file.
         if (!injected && path.startsWith(`${factoryDir}/.`)) {
           injected = true
           writeFileSync(

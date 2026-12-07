@@ -127,7 +127,7 @@ function showCliPrerequisiteWarning(status: CliInstallStatus): void {
   }
 
   if (status.pathConfigured === false) {
-    // Installer shells must resolve the Orca CLI for agent skill affordances to work.
+    // Installer shells must resolve the Kairo CLI for agent skill affordances to work.
     toast.warning(
       translate(
         'auto.lib.agent.skill.cli.prerequisite.79371593b0',

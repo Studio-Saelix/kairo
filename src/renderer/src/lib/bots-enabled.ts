@@ -1,4 +1,4 @@
-// Whether bots are on: the user's setting, unless their Orca Cloud team blocks them. Kept apart from the bot
+// Whether bots are on: the user's setting, unless their Kairo Cloud team blocks them. Kept apart from the bot
 // catalog so workspace activation and the app rail can read it without importing the catalog (which imports them).
 import type { AppState } from '@/store/types'
 import {

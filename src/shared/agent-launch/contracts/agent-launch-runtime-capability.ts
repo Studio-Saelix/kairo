@@ -70,7 +70,7 @@ export const AGENT_LAUNCH_PI_MODEL_RUNTIME_CAPABILITY = 'agent.launch.pi-model.v
 // Host-advertised: supports DSH --model/--effort in Chat mode and refuses terminal launches.
 export const AGENT_LAUNCH_DSH_MODEL_RUNTIME_CAPABILITY = 'agent.launch.dsh-model.v1' as const
 
-// Host-advertised: accepts a reserved chat ID in any Orca ID spelling; older hosts refuse one not
+// Host-advertised: accepts a reserved chat ID in any Kairo ID spelling; older hosts refuse one not
 // spelled `<agent>_…`.
 export const AGENT_LAUNCH_PLAIN_SESSION_ID_RUNTIME_CAPABILITY =
   'agent.launch.plain-session-id.v1' as const

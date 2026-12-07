@@ -95,7 +95,7 @@ export abstract class BrowserManagerEventForwarding extends BrowserManagerBindin
   }
 
   protected sendPopupEvent(browserTabId: string, event: PendingPopupEvent): void {
-    // An Orca tab is reported where it is requested and a child window where it opens.
+    // A Kairo tab is reported where it is requested and a child window where it opens.
     if (event.action !== 'opened-in-orca') {
       this.pageEvents.emit(browserTabId, {
         kind: 'popup',

@@ -45,7 +45,7 @@ export abstract class OrcaRuntimeWithGetStructuredAgentSessionCreateSupport exte
   >
 
   /** A workspace, or a repo a workspace is about to be created in, which runs where the repo does.
-   *  `requireInstalledChatProgram` is for launches with no chat tab to offer Orca's install. */
+   *  `requireInstalledChatProgram` is for launches with no chat tab to offer Kairo's install. */
   async getStructuredAgentSessionCreateSupport(
     place: string | { repo: string },
     agent: StructuredAgentId,

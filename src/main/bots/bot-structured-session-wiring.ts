@@ -55,7 +55,7 @@ export function botStructuredSessionWiring(deps: {
     getBots?: () => readonly Bot[]
     getRepos: () => readonly Repo[]
   } & BotProjectRuntimeEnvStore
-  /** First-run setup's end, and each bot's MEMORY.md as Orca last recorded it. */
+  /** First-run setup's end, and each bot's MEMORY.md as Kairo last recorded it. */
   bots: Pick<BotController, 'endFirstRun' | 'memory'>
   /** The bot's chats as a turn end reads them. */
   chats: BotChatJournal
@@ -78,7 +78,7 @@ export function botStructuredSessionWiring(deps: {
   pairedBotRosters?: (servers: ReadonlySet<string>) => Promise<readonly KnownPairedBotRoster[]>
   /** A paired computer's name while it is connected; null otherwise. */
   clientName?: (installationId: string) => string | null
-  /** Moves saved values an older Orca left behind out of reach; a launch waits for it. */
+  /** Moves saved values an older Kairo left behind out of reach; a launch waits for it. */
   scrubToolSecrets?: (bot: Bot) => Promise<void>
 }): Required<
   Pick<

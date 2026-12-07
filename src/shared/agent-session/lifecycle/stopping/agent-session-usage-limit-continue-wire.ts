@@ -2,7 +2,7 @@
 export type AgentSessionUsageLimitContinue = {
   turnItemId: string
   resetsAt: number
-  /** When Orca continues instead of `resetsAt`: later while the account still shows spent,
+  /** When Kairo continues instead of `resetsAt`: later while the account still shows spent,
    *  earlier once the chat would continue on another account. Absent: `resetsAt`. */
   continueAt?: number
   /** The account the chat moved to, itself out of quota until `continueAt`; absent from older

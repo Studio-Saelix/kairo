@@ -25,7 +25,7 @@ import { claudeKeptLaunchOutgrown, feedClaudeKeptModeLines } from './claude-rela
 import { createClaudeKeptLinePump } from './claude-kept-line-pump'
 import { DaemonProtocolError } from '../../daemon/protocol/daemon-errors'
 
-/** Present on a connection to an agent that kept running while Orca was closed. */
+/** Present on a connection to an agent that kept running while Kairo was closed. */
 export type ClaudeKeptAgentRelay = {
   /** Lets the kept output through once the chat can route it. */
   releaseOutput: () => void
@@ -96,7 +96,7 @@ function keptInitialization(line: string | null): unknown {
 }
 
 /**
- * Opens a chat's Claude connection: the agent kept running while Orca was closed, else a new one
+ * Opens a chat's Claude connection: the agent kept running while Kairo was closed, else a new one
  * (under the terminal daemon where it can, so it outlives the next restart). A kept agent is always
  * reattached, so no launch starts a second agent beside it; one whose tools changed since is
  * replaced through the chat's own retirement.
@@ -140,7 +140,7 @@ function relayWriteNeverReachedAgent(error: Error): boolean {
 const TRANSPORT_TYPES = new Set(['keep_alive', 'transcript_mirror'])
 
 /**
- * The chat's Claude agent that kept running under the terminal daemon while Orca was closed,
+ * The chat's Claude agent that kept running under the terminal daemon while Kairo was closed,
  * driven without the SDK but in its wire format: output since the last ack is replayed as
  * messages, held requests are answered by the chat's own handlers, and the chat's messages, Stop
  * and setting changes go to the agent exactly as the SDK would write them. Null when the chat has
@@ -310,7 +310,7 @@ export async function openKeptClaudeAgentConnection(
       return child.pid
     },
     get closed() {
-      // An agent that ended while Orca was closed stays open until its last output reaches the chat.
+      // An agent that ended while Kairo was closed stays open until its last output reaches the chat.
       return closing || terminalError !== null
     },
     executableMissing: false,

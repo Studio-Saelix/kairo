@@ -33,7 +33,7 @@ const liveRelayChannels = new Set<{ allowed: () => boolean; cut: () => void }>()
 
 /**
  * How a control connection reaches a host paired over Relay: its Relay link, the only way there.
- * Whether one link is allowed is read on every dial, so Orca Cloud turning it on or off (or the
+ * Whether one link is allowed is read on every dial, so Kairo Cloud turning it on or off (or the
  * account's session loading after startup) applies to the next dial. Null for any other host.
  */
 export function relayControlChannelOpener(
@@ -138,7 +138,7 @@ export function claimRelayOneLink(
 }
 
 /**
- * Orca Cloud turning one link off cuts live Relay links now, not only at their next dial. Each
+ * Kairo Cloud turning one link off cuts live Relay links now, not only at their next dial. Each
  * control connection stays its host's link, so a stream reopening on it hears one link is off.
  */
 export function cutRelayLinksTurnedOff(): void {

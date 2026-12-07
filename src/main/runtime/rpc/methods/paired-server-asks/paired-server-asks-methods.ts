@@ -57,7 +57,7 @@ async function serverNames(
   return new Map(names)
 }
 
-/** One paired server's row: its key and switch, and whether its Orca can send asks as read so far.
+/** One paired server's row: its key and switch, and whether its Kairo can send asks as read so far.
  *  An unread one is read in the background, so the next read knows. */
 async function pairedServerItem(
   ctx: RpcContext,

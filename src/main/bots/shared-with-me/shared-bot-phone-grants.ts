@@ -32,9 +32,9 @@ export type SharedBotPhoneGrantsDeps = {
     method: string,
     params: unknown
   ) => Promise<RuntimeRpcResponse<unknown>>
-  /** The signed-in Orca account the shares are with; null signed out. */
+  /** The signed-in Kairo account the shares are with; null signed out. */
   account: () => string | null
-  /** Orca Cloud's connector origin, which the phone holds messages at; null without a cloud. */
+  /** Kairo Cloud's connector origin, which the phone holds messages at; null without a cloud. */
   origin: () => string | null
   /** The shares offered to the account, and its Accept or Decline of one, which phones show too. */
   requests: () => readonly SharedBotPhoneRequest[]

@@ -1,5 +1,5 @@
-// The agents other people shared with this Orca account, as main publishes them to the window: each is
-// a host the app reaches over Orca Relay by its own environment id.
+// The agents other people shared with this Kairo account, as main publishes them to the window: each is
+// a host the app reaches over Kairo Relay by its own environment id.
 import type { SharedHostLink } from '../remote-runtime/relay/client/shared-host-relay-link'
 import type { AgentCard } from './agent-card-contract'
 
@@ -9,7 +9,7 @@ export type SharedBotHostLink = SharedHostLink
  *  held). Every held path reads this; the held code stays for when it comes back. */
 export const SHARED_HOSTS_HOLD_WHILE_AWAY: boolean = false
 
-/** A held message as Orca Cloud last reported it: waiting for the host, in its journal, or refused. */
+/** A held message as Kairo Cloud last reported it: waiting for the host, in its journal, or refused. */
 export const SHARED_BOT_HELD_STATES = ['waiting', 'delivered', 'not_sent'] as const
 export type SharedBotHeldState = (typeof SHARED_BOT_HELD_STATES)[number]
 
@@ -87,7 +87,7 @@ export function sharedBotHostView(
   }
 }
 
-/** What main publishes: the shared agents, and whether this account's Orca Cloud takes shares
+/** What main publishes: the shared agents, and whether this account's Kairo Cloud takes shares
  *  (its shares route answers); null until it first answers either way. */
 export type SharedBotHostsState = {
   hosts: SharedBotHostView[]
@@ -124,7 +124,7 @@ export function isSharedBotNewChatId(sessionId: string | undefined): boolean {
 export const SHARED_BOT_HOST_ERRORS = {
   // The host can't be reached and nothing was held for it.
   offline: 'shared_host_offline',
-  // The message is held in Orca Cloud until the host is back.
+  // The message is held in Kairo Cloud until the host is back.
   held: 'shared_host_send_held',
   // Past the cloud's limit for one held message.
   tooLarge: 'shared_host_send_too_large',

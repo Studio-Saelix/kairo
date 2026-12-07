@@ -142,7 +142,7 @@ export async function interceptFileChooser(
   }
 }
 
-/** Agent or remote input must not raise the OS file dialog, which activates Orca over the user's work. */
+/** Agent or remote input must not raise the OS file dialog, which activates Kairo over the user's work. */
 export async function withFileChooserBlocked<T>(
   wc: WebContents,
   run: () => Promise<T>,

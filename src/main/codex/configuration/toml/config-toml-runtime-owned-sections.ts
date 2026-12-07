@@ -178,7 +178,7 @@ export function createRuntimeOwnedTomlSectionSlotReader(
   home: ResolvedCodexHome
 ): (section: TomlSection) => string | null {
   const homeFiles = ['hooks.json', 'config.toml'].flatMap((file) => {
-    // WSL homes require Linux separators even when Orca runs on Windows.
+    // WSL homes require Linux separators even when Kairo runs on Windows.
     const logicalPath = `${home.path.replace(/[\\/]+$/, '')}/${file}`
     return [logicalPath, getResolvedHomeCodexHookSourcePath(logicalPath, () => home.realPath)].map(
       (path) => ({ file, path })

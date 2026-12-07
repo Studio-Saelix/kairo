@@ -25,7 +25,7 @@ export async function detectConflictOperation(
   return operation === null || operation === 'git am' ? 'unknown' : operation
 }
 
-/** The paused operation that Orca must not move HEAD under, or null when none is paused. */
+/** The paused operation that Kairo must not move HEAD under, or null when none is paused. */
 export async function readOperationInProgress(
   worktreePath: string,
   options: Pick<GitRuntimeOptions, 'wslDistro'> = {}
@@ -89,12 +89,12 @@ export async function abortRebase(
   request: GitAbortOperationRequest = {}
 ): Promise<void> {
   const lifetime = trackGitOperationWriters(options, true)
-  // Queued Abort runs once in this worktree after any Orca operation already holding the lane.
+  // Queued Abort runs once in this worktree after any Kairo operation already holding the lane.
   await runWithGitWorktreeOperationLock(
     worktreePath,
     options.signal,
     async () => {
-      // Checked inside the lane, so no Orca operation can start a new run between check and abort.
+      // Checked inside the lane, so no Kairo operation can start a new run between check and abort.
       await assertOperationRunIdentity(worktreePath, 'rebase', request.expectedRunIdentity, options)
       return runWithGitReadCacheInvalidation(() =>
         gitExecFileAsync(['rebase', '--abort'], {

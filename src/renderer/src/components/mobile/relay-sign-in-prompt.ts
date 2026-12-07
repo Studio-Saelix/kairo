@@ -3,7 +3,7 @@ import type { MobileRelayMintFailure } from '../../../../shared/remote-runtime/r
 
 /**
  * Which sign-in prompt a Relay failure needs: 'expired' only when this profile had a session that
- * lapsed; 'sign-in' when Relay is signed out on a profile that never connected an Orca account, so
+ * lapsed; 'sign-in' when Relay is signed out on a profile that never connected a Kairo account, so
  * nothing is said to have expired (#57642).
  */
 export function relaySignInPrompt(

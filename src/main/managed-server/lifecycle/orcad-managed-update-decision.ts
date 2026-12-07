@@ -114,7 +114,7 @@ export function orcadUpdateSkipRefusal(
         `Kairo (${appVersion}). Update Kairo to start it.`
 }
 
-/** Content hashes cannot order updates: compare Orca versions, or for legacy hosts offer only this desktop's previously deferred build. */
+/** Content hashes cannot order updates: compare Kairo versions, or for legacy hosts offer only this desktop's previously deferred build. */
 export function availableManagedOrcadUpdate(input: {
   record: OrcadActivationRecord
   candidateVersion: string | null

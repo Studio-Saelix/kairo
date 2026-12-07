@@ -175,7 +175,7 @@ export async function restoreSelectedAntigravityAccount(
   return login
 }
 
-// The last agy Orca started on a previous account may have written its login back as it ran.
+// The last agy Kairo started on a previous account may have written its login back as it ran.
 AGY_HOST_SELECTION.onOldLoginsGone(() => {
   void prepareAntigravityAccountForLaunch({
     launchAgent: 'antigravity',

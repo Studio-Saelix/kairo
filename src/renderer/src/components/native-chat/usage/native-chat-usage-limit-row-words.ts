@@ -22,7 +22,7 @@ export type UsageLimitRowWordsInput = {
   manualFullTime?: string | null
   /** Formats `manualAt` using the exact SR copy key's resolved locale so fallback copy matches its timestamp locale. */
   formatManualFullTime?: (copyKey: string) => string | null
-  /** Short visible time for when Orca continues automatically. */
+  /** Short visible time for when Kairo continues automatically. */
   autoTime: string | null
   /** True when `autoTime` falls on today's local calendar day (uses "at" in English). */
   autoToday?: boolean

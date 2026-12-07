@@ -113,7 +113,7 @@ export async function environmentForwardChecks(
       if (identity.verdict !== 'foreign' || !targeting.readPublishedKey) {
         return identity
       }
-      // A refusal from the slot's own new server is a replaced pairing, not a port another Orca took.
+      // A refusal from the slot's own new server is a replaced pairing, not a port another Kairo took.
       const publishedKey = await targeting.readPublishedKey(input)
       return publishedKey &&
         publishedKey !== getPreferredPairingOffer(input.environment).publicKeyB64

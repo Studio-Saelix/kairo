@@ -97,7 +97,7 @@ export function registerPluginMarketplaceHandlers(
     })
   })
   const refreshStaleCatalogs = createStaleMarketplaceRefresh(services.marketplace)
-  // Why no seed: Orca catalogs are opt-in sources. Only sources the user added are refreshed.
+  // Why no seed: Kairo catalogs are opt-in sources. Only sources the user added are refreshed.
   const refreshConfiguredCatalogs = async (waitForRefresh: boolean): Promise<void> => {
     if (getSettings().pluginSystemEnabled !== true) {
       return

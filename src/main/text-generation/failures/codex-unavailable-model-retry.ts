@@ -90,7 +90,7 @@ export function codexUnavailableModelRetryPlan<T extends GenerationArgument>(
   if (!sent || !isModelUnavailableFailure(sent.model, failure)) {
     return null
   }
-  // Generated args precede recipe args, so Orca's effort is the plan's first effort override.
+  // Generated args precede recipe args, so Kairo's effort is the plan's first effort override.
   const firstEffort = tokens.findIndex(
     (token, index) => token === '-c' && tokens[index + 1]?.startsWith('model_reasoning_effort=')
   )
@@ -104,7 +104,7 @@ export function codexUnavailableModelRetryPlan<T extends GenerationArgument>(
     for (let offset = 0; offset < span.consumed; offset += 1) {
       removed.add(span.index + offset)
     }
-    // Orca's effort follows its own --model and may not fit Codex's default; recipe effort is kept.
+    // Kairo's effort follows its own --model and may not fit Codex's default; recipe effort is kept.
     if (orcaEffort >= 0 && span.index + span.consumed === orcaEffort) {
       removed.add(orcaEffort).add(orcaEffort + 1)
     }

@@ -49,7 +49,7 @@ export async function groupPeerScope(
   const sent = sending.turnItemId
     ? await turnGroupOperation(groups, sessionId, reads, sending.turnItemId)
     : null
-  // A turn Orca's own continue opened serves the room request its sending turn continues.
+  // A turn Kairo's own continue opened serves the room request its sending turn continues.
   const operationId =
     submission && (botGroupOrcaContinue(submission) ? sent : botGroupSendOperation(submission))
   const message = operationId ? groups.store.operationMessage(operationId) : null

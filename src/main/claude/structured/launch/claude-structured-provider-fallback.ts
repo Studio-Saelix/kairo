@@ -109,7 +109,7 @@ export function isModeledClaudeContent(value: unknown): boolean {
     if (source?.type === 'url') {
       return claudeText(source.url) !== null
     }
-    // Local attachments replay with the base64 or file source Orca sent.
+    // Local attachments replay with the base64 or file source Kairo sent.
     return source?.type === 'base64' || source?.type === 'file'
   }
   if (isClaudeToolUseContent(part)) {

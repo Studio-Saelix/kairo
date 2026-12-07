@@ -113,7 +113,7 @@ export class AntigravityHookService {
         if (availableEvents.has(event)) {
           return getAntigravityManagedCommand(getAntigravityManagedScriptPath(), event)
         }
-        // Upgrade orphaned unguarded or ReadToEnd-hanging Orca Windows entries in place even after
+        // Upgrade orphaned unguarded or ReadToEnd-hanging Kairo Windows entries in place even after
         // ~/.orca/agent-hooks removal, without touching user-owned paths.
         if (
           process.platform === 'win32' &&

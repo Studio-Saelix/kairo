@@ -1,7 +1,7 @@
 import type { NativeImage, WebContents } from 'electron'
 import type { PluginViewDrawnPanel } from '../../../shared/plugins/view/plugin-view-protocol'
 
-// Why 5 MiB: base64 of it still fits the 8 MiB frame remote Orca servers accept.
+// Why 5 MiB: base64 of it still fits the 8 MiB frame remote Kairo servers accept.
 export const PLUGIN_SHOT_MAX_PNG_BYTES = 5 * 1024 * 1024
 const GUEST_SETTLE_TIMEOUT_MS = 1_500
 

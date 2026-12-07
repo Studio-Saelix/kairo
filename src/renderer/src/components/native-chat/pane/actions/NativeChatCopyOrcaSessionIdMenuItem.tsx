@@ -32,7 +32,7 @@ async function copyOrcaId(
   }
 }
 
-/** Copies an Orca id the host resolves at click, `orca_session_id:<id>`; null resolves as a failure. */
+/** Copies a Kairo id the host resolves at click, `orca_session_id:<id>`; null resolves as a failure. */
 export function CopyOrcaIdMenuItem({
   resolveOrcaSessionId,
   copy,
@@ -57,7 +57,7 @@ export function CopyOrcaIdMenuItem({
   )
 }
 
-/** Copies the chat's Orca session ID from the host: `orca_session_id:<root>`, which `/clear` keeps. */
+/** Copies the chat's Kairo session ID from the host: `orca_session_id:<root>`, which `/clear` keeps. */
 export function NativeChatCopyOrcaSessionIdMenuItem({
   resolveOrcaSessionId
 }: {

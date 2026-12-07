@@ -28,7 +28,7 @@ import { replySubject } from '../../../../../../shared/orchestration/mailbox/rep
 
 const NOTHING_SENT = { effectsApplied: false } as const
 
-/** A reply to mail that came from another Orca goes back over that mail's conversation. */
+/** A reply to mail that came from another Kairo goes back over that mail's conversation. */
 export async function replyOverPeerMail(args: {
   runtime: OrcaRuntimeService
   original: MessageRow

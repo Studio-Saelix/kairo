@@ -43,7 +43,7 @@ function isDedicatedKairoInstallDirectory(directory: string): boolean {
 }
 
 // The uninstaller stages the install in $PLUGINSDIR\old-install ($PLUGINSDIR is %TEMP%\ns*.tmp);
-// a failed update leaves Orca running from that copy, which must not become InstallLocation (#54220).
+// a failed update leaves Kairo running from that copy, which must not become InstallLocation (#54220).
 const UNINSTALLER_STAGING_DIRECTORY = /[\\/]ns[^\\/]*\.tmp[\\/]old-install$/i
 const WINDOWS_WELL_KNOWN_TEMP_ROOT = /(?:^|[\\/])(?:appdata[\\/]local|windows)[\\/]temp[\\/]/i
 

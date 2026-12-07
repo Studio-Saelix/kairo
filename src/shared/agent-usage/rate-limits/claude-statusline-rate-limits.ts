@@ -1,4 +1,4 @@
-// Claude >=2.1.80 supplies rate_limits via statusLine from API responses, avoiding usage-endpoint polling that 429s under Orca.
+// Claude >=2.1.80 supplies rate_limits via statusLine from API responses, avoiding usage-endpoint polling that 429s under Kairo.
 
 export const CLAUDE_STATUSLINE_PATHNAME = '/statusline/claude'
 
@@ -16,7 +16,7 @@ export type ClaudeStatusLineWindow = {
 export type ClaudeStatusLineRateLimits = {
   /** CLAUDE_CONFIG_DIR of the reporting session; null for system-default sessions. */
   configDir: string | null
-  /** Reporting Orca pane (form paneKey); null when the form omits it. */
+  /** Reporting Kairo pane (form paneKey); null when the form omits it. */
   paneKey?: string | null
   /** Reporting Claude session (payload session_id); null when the payload omits it. */
   sessionId?: string | null

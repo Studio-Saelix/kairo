@@ -521,7 +521,7 @@ describe('protected Antigravity account snapshots', () => {
     await h.service.selectAccount(selected)
     // An agy still running on b refreshes its token and writes b's login back.
     h.setNative(refreshedWithoutIdToken(3, 'refresh-2'))
-    // Orca's own sign-in may be about to put an unsaved login there: never restore over it.
+    // Kairo's own sign-in may be about to put an unsaved login there: never restore over it.
     h.setSignInHeld(true)
     await expect(h.service.prepareForLaunch()).rejects.toThrow('sign-in is in progress')
     expect(h.getNative()).toBe(refreshedWithoutIdToken(3, 'refresh-2'))
@@ -585,7 +585,7 @@ describe('protected Antigravity account snapshots', () => {
     expect(h.backend.read).not.toHaveBeenCalled()
     await store.write({ ...older, verifiedLogin })
 
-    // agy rewrote its login: which account it holds is unknown until Orca reads it again.
+    // agy rewrote its login: which account it holds is unknown until Kairo reads it again.
     h.setNative(refreshedWithoutIdToken(2))
     expect(await restarted.listAccounts()).toMatchObject({ ...unread, selectedAccountId: id })
     expect(h.backend.read).not.toHaveBeenCalled()

@@ -68,7 +68,7 @@ export class RelayedPhoneReplies {
       return Promise.reject(new Error('The relayed request was cancelled.'))
     }
     if (timeoutMs <= 0) {
-      return Promise.reject(new Error('Timed out confirming the executing Orca server.'))
+      return Promise.reject(new Error('Timed out confirming the executing Kairo server.'))
     }
     return new Promise((resolve, reject) => {
       let settled = false
@@ -91,7 +91,7 @@ export class RelayedPhoneReplies {
       }
       const timer = setTimeout(() => {
         finishPending(
-          () => reject(new Error('Timed out confirming the executing Orca server.')),
+          () => reject(new Error('Timed out confirming the executing Kairo server.')),
           true
         )
       }, timeoutMs)
@@ -106,7 +106,7 @@ export class RelayedPhoneReplies {
         },
         cancel: () => {
           finishPending(
-            () => reject(new Error('The executing Orca server connection changed.')),
+            () => reject(new Error('The executing Kairo server connection changed.')),
             false
           )
         }
@@ -114,7 +114,7 @@ export class RelayedPhoneReplies {
       try {
         if (!send()) {
           finishPending(
-            () => reject(new Error('The executing Orca server connection changed.')),
+            () => reject(new Error('The executing Kairo server connection changed.')),
             false
           )
         }

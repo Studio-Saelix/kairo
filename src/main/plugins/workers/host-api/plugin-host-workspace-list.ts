@@ -47,7 +47,7 @@ const repoListAnswer = lazyZodSchema(() => z.object({ repos: z.array(repoRow) })
 const projectListAnswer = lazyZodSchema(() =>
   z.object({
     repos: z.array(
-      // A malformed `hiddenAt` reads as shown, as Orca's sidebar reads it, not as a failed list.
+      // A malformed `hiddenAt` reads as shown, as Kairo's sidebar reads it, not as a failed list.
       repoRow.extend({ path: z.string(), hiddenAt: z.number().optional().catch(undefined) })
     )
   })
@@ -176,7 +176,7 @@ function fitsBounds(row: {
 
 /**
  * `workspace.list`: Git worktrees (and folder projects), then project-group folders. With
- * `includeStatus`, each row Orca has a status for carries it. `statusSource` keys the shared
+ * `includeStatus`, each row Kairo has a status for carries it. `statusSource` keys the shared
  * status listing (the runtime RPC the call came through).
  */
 export async function listPluginWorkspaces(

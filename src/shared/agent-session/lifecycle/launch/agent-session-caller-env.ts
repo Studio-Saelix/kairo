@@ -14,15 +14,15 @@ export const ORCA_AGENT_SESSION_ID_ENV = 'ORCA_AGENT_SESSION_ID'
 export const ORCA_AGENT_SESSION_SPAWN_TOKEN_ENV = 'ORCA_AGENT_SESSION_SPAWN_TOKEN'
 
 /** Set per session by a tool process several chats share, which can't carry any one chat's identity:
- *  Orca's CLI trades it with this host for that session's identity once per command. */
+ *  Kairo's CLI trades it with this host for that session's identity once per command. */
 export const ORCA_AGENT_SESSION_TOOL_TOKEN_ENV = 'ORCA_AGENT_SESSION_TOOL_TOKEN'
 
 /** Set on a shared ACP server process whose tools read their per-session token from disk. */
 export const ORCA_SHARED_TOOL_PROCESS_PROVIDER_ENV = 'ORCA_SHARED_TOOL_PROCESS_PROVIDER'
 
-/** Where Orca publishes each session of a shared tool process: the variable that names the tool's
+/** Where Kairo publishes each session of a shared tool process: the variable that names the tool's
  *  session, the process's home (and its default) and the folder under it. A bot's file says so, so
- *  Orca's CLI refuses a bot's tool whose token never arrived instead of running it as the owner. */
+ *  Kairo's CLI refuses a bot's tool whose token never arrived instead of running it as the owner. */
 export const SHARED_TOOL_PROCESS_SESSION_FILES = [
   {
     provider: 'hermes',
@@ -43,25 +43,25 @@ export const SHARED_TOOL_PROCESS_SESSION_FILES = [
     readsTokenFromFile: true
   }
 ] as const
-/** The session ids Orca writes and reads as file names. */
+/** The session ids Kairo writes and reads as file names. */
 export const SHARED_TOOL_PROCESS_SESSION_ID_PATTERN = '[A-Za-z0-9_-][A-Za-z0-9_.-]{0,199}'
 /** Set in a bot session's published file; never an environment name, so it is never injected. */
 export const SHARED_TOOL_PROCESS_BOT_FIELD = 'kairoBot'
 
-/** A bot run's key to Orca's bot tool relay; the host names the calling bot by it, never by the session id. */
+/** A bot run's key to Kairo's bot tool relay; the host names the calling bot by it, never by the session id. */
 export const BOT_TOOLS_TOKEN_ENV = 'ORCA_BOT_TOOLS_TOKEN'
 
 /** A non-bot session's key to the relay for its host's MCP servers; it names no bot. */
 export const MCP_TOKEN_ENV = 'ORCA_MCP_TOKEN'
 
-/** Which runtime the `orca` CLI targets; an inherited one points a child's CLI at another Orca. */
+/** Which runtime the `kairo` CLI targets; an inherited one points a child's CLI at another Kairo. */
 export const REMOTE_RUNTIME_SELECTOR_ENV_KEYS = [
   'KAIRO_ENVIRONMENT',
   'ORCA_PAIRING_CODE',
   'ORCA_REMOTE_PAIRING'
 ] as const
 
-/** The names that route Orca's CLI, as the seal sets them; a shared process's tools need them too,
+/** The names that route Kairo's CLI, as the seal sets them; a shared process's tools need them too,
  *  and one the seal left unset must not keep the value of whoever started the shared process. */
 export const SHARED_TOOL_PROCESS_CLI_ENV: readonly string[] = [
   ORCA_STRUCTURED_SESSION_ENV,

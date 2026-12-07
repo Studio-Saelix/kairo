@@ -17,7 +17,7 @@ export class CdpTargetDiscovery {
   handleHttpRequest(url: string, res: ServerResponse): void {
     if (url === '/json/version' || url === '/json/version/') {
       res.writeHead(200, { 'Content-Type': 'application/json' })
-      // Report the bundled Chrome version without exposing Orca’s automation identity.
+      // Report the bundled Chrome version without exposing Kairo’s automation identity.
       const chromeVersion = process.versions.chrome ?? '134.0.0.0'
       res.end(
         JSON.stringify({

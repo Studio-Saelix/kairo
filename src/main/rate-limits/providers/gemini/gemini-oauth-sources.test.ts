@@ -19,7 +19,7 @@ describe.skipIf(process.platform === 'win32')("writing back Gemini CLI's login",
     await rm(home, { recursive: true, force: true })
   })
 
-  it('keeps a login Gemini CLI saved after Orca read the file, and its other fields otherwise', async () => {
+  it('keeps a login Gemini CLI saved after Kairo read the file, and its other fields otherwise', async () => {
     home = await mkdtemp(join(tmpdir(), 'gemini-oauth-'))
     vi.stubEnv('HOME', home)
     const path = join(home, '.gemini', 'oauth_creds.json')

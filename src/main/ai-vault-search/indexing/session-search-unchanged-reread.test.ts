@@ -60,7 +60,7 @@ it('keeps the indexed rows when a transcript is reread with only its mtime chang
   const before = indexed()
   expect(before.messages).toBe(4)
 
-  // Something outside Orca bumps the mtime without changing a byte; the reader must reread it.
+  // Something outside Kairo bumps the mtime without changing a byte; the reader must reread it.
   const { mtimeMs } = await stat(transcript)
   const later = new Date(mtimeMs + 3_600_000)
   await utimes(transcript, later, later)

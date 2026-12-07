@@ -16,7 +16,7 @@ const STATE_WORDS: Record<OrchestrationSessionWorkerState, string> = {
   unverifiable: 'out of contact'
 }
 
-/** One line, at most 120 characters; nothing in it reads as Orca's own brackets, quotes or code. */
+/** One line, at most 120 characters; nothing in it reads as Kairo's own brackets, quotes or code. */
 export function cleanBotWorkText(text: string): string {
   return sliceAtCodeUnitLimit(text.replace(/[[\]`"\s]+/g, ' ').trim(), 120)
 }

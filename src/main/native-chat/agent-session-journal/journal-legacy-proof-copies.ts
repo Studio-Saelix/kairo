@@ -105,7 +105,7 @@ function hasRecords(source: Database.Database): boolean {
 }
 
 /**
- * Copies the reconcile kept for chats an older Orca continued take their history from the
+ * Copies the reconcile kept for chats an older Kairo continued take their history from the
  * original when they convert, which clears their mapping. Pages of those still mapped at `copies`,
  * then a check at `copies + 1` that none remain: a copy another build readied empty keeps the
  * original. A copy whose chat the original no longer holds has nothing left to take from it.

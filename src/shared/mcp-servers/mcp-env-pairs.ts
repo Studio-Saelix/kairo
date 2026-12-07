@@ -34,7 +34,7 @@ export const MCP_ENV_WRAPPER_SCRIPT = [
   'exec "$@"'
 ].join('; ')
 
-/** The guest command that starts `server` with the env `orca mcp env` reads from this Orca. */
+/** The guest command that starts `server` with the env `orca mcp env` reads from this Kairo. */
 export function mcpEnvWrapperCommand(
   launch: { launcher: string; id: string; agent: string; workspaceId: string | null },
   server: { command: string; args: readonly string[] }

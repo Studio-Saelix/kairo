@@ -263,7 +263,7 @@ export const skills = at('panel', 'skills')
 export const sharing = at('panel', 'sharing')
 export const sharingNarrow = at('panel', 'sharing', 260)
 
-/** The bot's live link, as Orca Cloud lists it. */
+/** The bot's live link, as Kairo Cloud lists it. */
 function sharedLink(): void {
   const runtime = window.api.runtime
   Reflect.set(window.api, 'runtime', {

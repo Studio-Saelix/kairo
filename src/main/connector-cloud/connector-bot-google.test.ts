@@ -45,7 +45,7 @@ describe('Google on a shared agent’s invite card', () => {
       google.works('works')
     )
     expect(agentCardServices(card)).toEqual(['google'])
-    // A card from an Orca before Google was listed still names its services.
+    // A card from a Kairo before Google was listed still names its services.
     expect(agentCardServices({ services: ['github', 'slack'] })).toEqual(['github', 'slack'])
   })
 

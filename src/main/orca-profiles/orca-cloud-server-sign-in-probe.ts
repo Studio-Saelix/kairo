@@ -3,7 +3,7 @@ import type { OrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config
 
 const PROBE_TIMEOUT_MS = 10_000
 
-/** Whether Orca Cloud accepts server sign-ins; checked before any browser opens because a
+/** Whether Kairo Cloud accepts server sign-ins; checked before any browser opens because a
  * browser-side `unauthorized_client` never reaches the host. */
 export type OrcaServerSignInProbe = (
   config: Pick<OrcaCloudAuthConfig, 'apiBaseUrl'>,
@@ -22,7 +22,7 @@ export async function probeOrcaServerSignIn(
   try {
     response = await mainSessionFetch(url, { signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) })
   } catch {
-    throw new Error("Couldn't reach Orca Cloud. Check this server's network and try again.")
+    throw new Error("Couldn't reach Kairo Cloud. Check this server's network and try again.")
   }
   await response.body?.cancel().catch(() => {})
   if (response.status === 200) {
@@ -31,5 +31,5 @@ export async function probeOrcaServerSignIn(
   if (response.status === 404) {
     return false
   }
-  throw new Error(`Orca Cloud answered ${response.status}. Try again in a moment.`)
+  throw new Error(`Kairo Cloud answered ${response.status}. Try again in a moment.`)
 }

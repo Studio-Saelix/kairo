@@ -22,7 +22,7 @@ export const GOOGLE_RETURN_PAGES = {
     heading: 'Signed in to Google',
     line: 'You can close this tab and return to Kairo.'
   }),
-  /** Says why, in the same words Orca and the CLI show. */
+  /** Says why, in the same words Kairo and the CLI show. */
   notSignedIn: (reason: string) =>
     orcaCallbackOutcome({ ok: false, heading: 'Couldn’t sign in to Google', line: reason }),
   // An ended sign-in, so the cross the other ends show; `ok: null` is a page still waiting and has no icon.
@@ -32,7 +32,7 @@ export const GOOGLE_RETURN_PAGES = {
     line: 'Kairo stopped waiting for this sign-in. Return to Kairo to sign in again.'
   })
 } as const
-/** A tab whose sign-in ended without an account says what Orca and the CLI say: a silent stop wins over the step that failed. */
+/** A tab whose sign-in ended without an account says what Kairo and the CLI say: a silent stop wins over the step that failed. */
 export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: unknown): string {
   if (stopped === 'cancelled') {
     return GOOGLE_RETURN_PAGES.cancelled

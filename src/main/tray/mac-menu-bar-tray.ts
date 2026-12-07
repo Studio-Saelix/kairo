@@ -28,7 +28,7 @@ export class MacMenuBarTray {
   private encoded: { image: NativeImage; images: MenuBarSnapshot['images'] } | null = null
   private readonly suspend = (): void => this.owner.deadline.suspend()
   private readonly resume = (): void => this.owner.deadline.resume()
-  // Liveness is checked only when the user comes back to Orca, never on a timer.
+  // Liveness is checked only when the user comes back to Kairo, never on a timer.
   private readonly probe = (): void => this.owner.probe()
 
   constructor(

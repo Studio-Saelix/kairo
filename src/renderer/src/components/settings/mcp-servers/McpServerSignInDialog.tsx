@@ -1,4 +1,4 @@
-// Orca's own sign-in to a host server: "Finish in your browser" while the host waits for it. On this
+// Kairo's own sign-in to a host server: "Finish in your browser" while the host waits for it. On this
 // computer the browser comes back to the host's listener; on a server or paired web client, its
 // address is pasted back.
 import React, { useEffect, useRef, useState } from 'react'

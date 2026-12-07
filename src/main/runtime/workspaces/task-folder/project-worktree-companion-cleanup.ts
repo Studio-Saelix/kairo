@@ -217,7 +217,7 @@ export async function cleanupCompanionMembersForWorktree(args: {
         } else {
           await runTaskFolderGit(member.sourcePath, ['worktree', 'prune']).catch(() => undefined)
         }
-        // Only delete branches Orca created AND that were still checked out in this companion worktree.
+        // Only delete branches Kairo created AND that were still checked out in this companion worktree.
         if (
           args.deleteBranch &&
           member.branch &&

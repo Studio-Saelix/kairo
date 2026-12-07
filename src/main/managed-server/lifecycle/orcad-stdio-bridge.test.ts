@@ -138,7 +138,7 @@ describe('reading a bridge channel', () => {
     const decoder = new OrcadStdioBridgeDecoder('base64')
     const out: Buffer[] = []
     decoder.on('data', (chunk: Buffer) => out.push(chunk))
-    decoder.end(Buffer.from('ORCA-STDIO-BRIDGE READY\r\nAAE=\r\n\r\n/w==\r\n'))
+    decoder.end(Buffer.from('KAIRO-STDIO-BRIDGE READY\r\nAAE=\r\n\r\n/w==\r\n'))
     await new Promise((resolve) => decoder.on('end', resolve))
     expect(Buffer.concat(out)).toEqual(Buffer.from([0, 1, 0xff]))
   })

@@ -172,7 +172,7 @@ function readWindowsManagedPolicyFromNativeRegistry(
   const parsed = windowsNativeRegistryValuesToPolicyRecord(values)
   if (Object.keys(parsed).length === 0) {
     return invalidWindowsPolicy(
-      'Windows Orca managed policy key is present but contains no policy values.'
+      'Windows Kairo managed policy key is present but contains no policy values.'
     )
   }
   return parseRawManagedPolicy(parsed, 'windows-registry')
@@ -204,14 +204,14 @@ export async function readWindowsManagedPolicy(
       const parsed = parseWindowsRegQueryOutput(result.stdout)
       if (Object.keys(parsed).length === 0) {
         return invalidWindowsPolicy(
-          'Windows Orca managed policy key is present but contains no policy values.'
+          'Windows Kairo managed policy key is present but contains no policy values.'
         )
       }
       return parseRawManagedPolicy(parsed, 'windows-registry')
     }
     if (!result.timedOut && !result.outputTruncated) {
       // Locale-independent absence check: verify HKLM\SOFTWARE\Policies is readable and neither
-      // StablyAI nor StablyAI\Orca exists as a subkey (restricted ACL on an existing key fails closed).
+      // StablyAI nor StablyAI\Kairo exists as a subkey (restricted ACL on an existing key fails closed).
       const policiesRoot = await queryKey('HKLM\\SOFTWARE\\Policies')
       if (policiesRoot.code === 0 && !policiesRoot.timedOut && !policiesRoot.outputTruncated) {
         if (!hasWindowsSubkey(policiesRoot.stdout, 'StablyAI', 'HKLM\\SOFTWARE\\Policies')) {
@@ -224,11 +224,11 @@ export async function readWindowsManagedPolicy(
               'Windows StablyAI managed policy key exists but could not be read.'
             )
           }
-          if (!hasWindowsSubkey(vendorKey.stdout, 'Orca', 'HKLM\\SOFTWARE\\Policies\\StablyAI')) {
+          if (!hasWindowsSubkey(vendorKey.stdout, 'Kairo', 'HKLM\\SOFTWARE\\Policies\\StablyAI')) {
             return { status: 'none' }
           }
           return invalidWindowsPolicy(
-            'Windows Orca managed policy key exists but could not be read.'
+            'Windows Kairo managed policy key exists but could not be read.'
           )
         }
       }

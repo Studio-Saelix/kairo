@@ -12,6 +12,6 @@
   ],
   "cols": 120,
   "rows": 40,
-  "note": "Claude Code 2.1.291 real PTY; stream-usage-cancel; orca terminal capability; inputs and signals in adjacent timeline",
+  "note": "Claude Code 2.1.291 real PTY; stream-usage-cancel; kairo terminal capability; inputs and signals in adjacent timeline",
   "exitCode": 129
 }

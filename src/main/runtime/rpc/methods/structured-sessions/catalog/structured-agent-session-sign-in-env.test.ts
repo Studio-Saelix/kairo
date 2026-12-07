@@ -75,7 +75,7 @@ describe('agentSessionSignInAccountEnv', () => {
   it('leaves borrowed logins on their own home', () => {
     const none = (provider: string, home: Parameters<typeof agentSessionSignInAccountEnv>[1]) =>
       agentSessionSignInAccountEnv(provider, home, {})
-    // agy's Orca home copies its login from agy's own home on every launch.
+    // agy's Kairo home copies its login from agy's own home on every launch.
     expect(none('antigravity', antigravityAgyOrcaAccountHome('/state'))).toEqual({})
     // Setting CodeBuddy's variable to its default moves its MCP file, as its launch avoids.
     expect(

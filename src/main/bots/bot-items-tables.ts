@@ -23,7 +23,7 @@ export class BotItemsTables {
 
   constructor(
     protected readonly db: SyncDatabase,
-    /** A newer Orca changed this file in a way this one can't follow: reads only. */
+    /** A newer Kairo changed this file in a way this one can't follow: reads only. */
     readonly readOnly: boolean,
     protected readonly canMutateSchema: boolean = !readOnly
   ) {}

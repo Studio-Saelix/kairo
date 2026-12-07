@@ -14,11 +14,11 @@ const MAX_CACHED_ORIGINS = 32
 
 /**
  * The route a main-process WebSocket to `target` takes, in the same order as child processes: the
- * inherited proxy environment, then Orca's proxy setting, then the OS proxy (PAC included) as the
+ * inherited proxy environment, then Kairo's proxy setting, then the OS proxy (PAC included) as the
  * Chromium session resolves it. SOCKS-only routes, lookups that time out and hosts without a
  * session use the environment alone, which was the only source before. An OS-sourced proxy was
  * never used before, so a tunnel through it that fails dials directly (directFallback); the
- * environment and Orca's setting are explicit choices and stay strict.
+ * environment and Kairo's setting are explicit choices and stay strict.
  */
 export async function lookupWebSocketRoute(target: URL): Promise<WebSocketRoute | null> {
   const httpTarget = new URL(target.href)

@@ -22,7 +22,7 @@ export type BotSlackSetupStep =
       sharedAccountId?: string
     }
   /**
-   * `teamId`: the workspace whose token lapsed. `mine`: that token is this desktop's own Orca
+   * `teamId`: the workspace whose token lapsed. `mine`: that token is this desktop's own Kairo
    * account's, from a hand-off; the new one is saved there and the hand-off runs again.
    * `unsure`: Slack refused, yet this account may never have saved a token there.
    */
@@ -34,7 +34,7 @@ export type BotSlackSetupStep =
       mine?: boolean
       unsure?: true
     }
-  /** `handOff`: this desktop's own Orca account creates the app. */
+  /** `handOff`: this desktop's own Kairo account creates the app. */
   | { kind: 'setting-up'; handOff?: boolean }
   /** A paired computer's bot: its app is made; Slack's page opens only on Approve in Slack. */
   | { kind: 'ready'; teamId: string; link: SlackInstallLink }

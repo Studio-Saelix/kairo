@@ -26,7 +26,7 @@ async function waitFor<T>(read: () => T | null, label: string): Promise<T> {
   }
 }
 
-/** The card's issue menu > Open in Orca browser fails; the toast names why, never the link. */
+/** The card's issue menu > Open in Kairo browser fails; the toast names why, never the link. */
 export const openInOrcaBrowserRefused = defineFixture({
   width: 400,
   setup: () =>

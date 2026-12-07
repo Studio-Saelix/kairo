@@ -32,7 +32,7 @@ export function senderAddressName(address: string): string | null {
   return agentMessageSenderName(`${name}${suffix}`)
 }
 
-/** The name a sender gave itself with `--from` (a script, a CLI tool); null for an address Orca
+/** The name a sender gave itself with `--from` (a script, a CLI tool); null for an address Kairo
  *  gave one of its own agents, whose id names no one to a reader. */
 export function selfNamedSenderName(address: string): string | null {
   const { own } = pairedLabelParts(address)

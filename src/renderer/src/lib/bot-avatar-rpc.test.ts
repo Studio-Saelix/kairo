@@ -33,7 +33,7 @@ it('sends the picture as is to the desktop own runtime', async () => {
 })
 
 it('fits the picture for every host reached over a paired connection', async () => {
-  // Orca Web's 'local' host is the server it is paired with.
+  // Kairo Web's 'local' host is the server it is paired with.
   expect(await sentPng('runtime:env')).toMatchObject({ png: 'fitted:png' })
   vi.clearAllMocks()
   expect(await sentPng('local', true)).toMatchObject({ png: 'fitted:png' })

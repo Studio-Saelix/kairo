@@ -198,7 +198,7 @@ function proveSyntheticSource(
     return containerProof
   }
   const ids = enumerated?.get(synthetic.container)
-  // Unknown foreign schemas can enumerate empty; require nonempty evidence unless Orca owns the schema.
+  // Unknown foreign schemas can enumerate empty; require nonempty evidence unless Kairo owns the schema.
   if (!ids || (ids.size === 0 && !synthetic.allowsEmptyEnumeration)) {
     return {
       verdict: 'unverifiable',

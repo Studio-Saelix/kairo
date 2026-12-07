@@ -137,7 +137,7 @@ function isRecordedStatusNote(sent: unknown): boolean {
   return typeof sent === 'object' && sent !== null && 'recorded' in sent
 }
 
-/** A paired server's worker: this Orca sees only that the relay took the mail. */
+/** A paired server's worker: this Kairo sees only that the relay took the mail. */
 export function relayedDeliveryUnknownWarning(recipient: string): SendRecipientWarning {
   return {
     code: 'recipient_delivery_unknown',

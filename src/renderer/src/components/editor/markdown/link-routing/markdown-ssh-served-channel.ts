@@ -59,7 +59,7 @@ type AnchorSearch = {
 export function sshFileChannelUnavailableMessage(): string {
   return translate(
     'auto.components.editor.MarkdownPreview.sshChannelUnavailable',
-    'This device cannot open files on that SSH host without a connected Orca server.'
+    'This device cannot open files on that SSH host without a connected Kairo server.'
   )
 }
 
@@ -88,7 +88,7 @@ function recordAnchorCandidate(
   }
 }
 
-/** Resolve the managed Orca server serving an SSH host and a local workspace anchor on it; null if unserved. */
+/** Resolve the managed Kairo server serving an SSH host and a local workspace anchor on it; null if unserved. */
 export function resolveServedSshRuntimeChannel(
   state: ServedSshRuntimeChannelState | undefined,
   connectionId: string,

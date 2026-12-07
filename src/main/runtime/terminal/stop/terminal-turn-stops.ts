@@ -1,4 +1,4 @@
-/** How long Orca holds its own typing behind a Stop it pressed before the mail goes out as ordinary mail. */
+/** How long Kairo holds its own typing behind a Stop it pressed before the mail goes out as ordinary mail. */
 export const TERMINAL_TURN_STOP_HOLD_MS = 10_000
 const TURN_STOP_TICK_MS = 500
 const MAX_STOPPED_TURNS = 256
@@ -38,7 +38,7 @@ type TerminalTurnStopsDependencies = {
   now?: () => number
 }
 
-/** The one register of Stops Orca pressed for interrupt mail: while one holds, Orca types nothing into
+/** The one register of Stops Kairo pressed for interrupt mail: while one holds, Kairo types nothing into
  *  that terminal. Every hold ends in ordinary delivery, at the turn's end or the deadline at the latest. */
 export class TerminalTurnStops {
   private readonly stopsByPtyId = new Map<string, TurnStop>()

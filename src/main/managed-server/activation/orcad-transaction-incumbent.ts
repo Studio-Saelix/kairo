@@ -40,7 +40,7 @@ export async function resolveTransactionIncumbent(
 
 const LEFT_STOPPED = (version: string): string =>
   `orcad ${version} was not running before this update and could not start, so it was left ` +
-  'stopped. Orca will try the update again.'
+  'stopped. Kairo will try the update again.'
 
 /** Return null on proven exit; otherwise retain the fence when a delivered stop may still change the host. */
 export async function stopTransactionIncumbent(

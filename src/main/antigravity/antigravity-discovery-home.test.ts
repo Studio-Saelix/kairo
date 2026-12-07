@@ -188,7 +188,7 @@ it('reads a resting chat’s slash commands without recovering turns in the host
   }
 })
 
-it('lists API-key models without recovering turns in the Orca chat home', async () => {
+it('lists API-key models without recovering turns in the Kairo chat home', async () => {
   const host = fakeHost()
   const home = join(host.root, 'antigravity-agy-chat')
   const store = join(home, 'antigravity-acp', 'conversations')
@@ -350,7 +350,7 @@ it('copies ~/.gemini/config/config.json into personal discovery homes only and d
     )
   ).toBe('signedOut')
 
-  // Orca-owned homes do not inherit config/config.json by default, but personal Orca-home discovery opts in.
+  // Kairo-owned homes do not inherit config/config.json by default, but personal Kairo-home discovery opts in.
   const orca = join(host.root, 'antigravity-agy-chat')
   mkdirSync(join(orca, 'config'), { recursive: true })
   writeFileSync(

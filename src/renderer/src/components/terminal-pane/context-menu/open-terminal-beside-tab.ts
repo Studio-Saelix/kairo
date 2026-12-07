@@ -4,7 +4,7 @@ import { createFloatingWorkspaceTerminalTab } from '@/components/floating-termin
 import { revealFloatingWorkspacePanel } from '@/components/floating-terminal/workspace/floating-workspace-panel-reveal'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 
-/** Opens a new terminal where this tab lives; a new terminal's shell has Orca's agent functions. */
+/** Opens a new terminal where this tab lives; a new terminal's shell has Kairo's agent functions. */
 export function openTerminalBesideTab(terminalTabId: string): boolean {
   const state = useAppStore.getState()
   const tab = Object.values(state.unifiedTabsByWorktree)

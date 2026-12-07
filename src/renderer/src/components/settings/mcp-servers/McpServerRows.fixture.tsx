@@ -10,7 +10,7 @@ const found = {
 }
 
 /** "In your agents": Move takes GitHub out of Claude Code and Codex; Figma lives only in Gemini CLI,
- *  which Orca never launches with its list, so its row offers Copy. */
+ *  which Kairo never launches with its list, so its row offers Copy. */
 export const inYourAgents = defineFixture({
   width: 720,
   render: () => (

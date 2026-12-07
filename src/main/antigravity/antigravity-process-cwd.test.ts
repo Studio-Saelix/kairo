@@ -437,7 +437,7 @@ describe('Antigravity Windows WSL UNC process cwd', () => {
     )
     expect(probedCwds).toEqual([userProfile])
 
-    // Verify Orca-owned home spec inherits processCwd as well.
+    // Verify Kairo-owned home spec inherits processCwd as well.
     const orcaHomeSpec = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.otherSpecs[0]
     expect(
       await acpProcessCwd({

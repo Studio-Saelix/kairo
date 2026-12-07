@@ -282,7 +282,7 @@ async function updateAgentCli(
   if (current) {
     return { ok: true }
   }
-  // Names the copy Orca reads, so an update that landed in another install (e.g. one shadowed by an
+  // Names the copy Kairo reads, so an update that landed in another install (e.g. one shadowed by an
   // earlier PATH entry) is visible in the failure view.
   const location =
     updated.realPath === updated.program

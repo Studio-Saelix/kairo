@@ -1,4 +1,4 @@
-// Login profiles can rebuild PATH; re-add Orca's CLI first and Orca's own agent copies last.
+// Login profiles can rebuild PATH; re-add Kairo's CLI first and Kairo's own agent copies last.
 export const ORCA_CLI_POSIX_PATH_RESTORE = `if [ -n "\${ORCA_CLI_BIN_DIR:-}" ]; then
   case "\${PATH:-}" in
     "$ORCA_CLI_BIN_DIR"|"$ORCA_CLI_BIN_DIR":*) ;;

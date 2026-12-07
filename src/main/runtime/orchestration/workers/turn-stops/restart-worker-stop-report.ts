@@ -1,4 +1,4 @@
-// A worker whose turn ended while Orca was down, or whose chat the run that just ended cut and Orca did
+// A worker whose turn ended while Kairo was down, or whose chat the run that just ended cut and Kairo did
 // not continue, raised no live edge. One pass at startup observes each as a live edge would: a terminal
 // as its live stop, so a rest already reported is not reported again, and a chat as the restart left it.
 // Other chats are not opened.
@@ -64,7 +64,7 @@ export function openDispatchIds(db: OrchestrationDb): string[] {
     .flatMap((row) => (typeof row.id === 'string' ? [row.id] : []))
 }
 
-/** A chat worker Orca did not continue: reported as the restart left it, never as an idle finish. */
+/** A chat worker Kairo did not continue: reported as the restart left it, never as an idle finish. */
 async function reportCutChat(
   deps: RestartWorkerStopReportDeps,
   chats: NonNullable<RestartWorkerStopReportDeps['chats']>,

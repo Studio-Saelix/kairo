@@ -1,4 +1,4 @@
-// #54432: a WSL host Orca never dialed reads neutral "not connected", not the red "disconnected".
+// #54432: a WSL host Kairo never dialed reads neutral "not connected", not the red "disconnected".
 import { describe, expect, it } from 'vitest'
 import type { RuntimeHostStatusSnapshot } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { RuntimeStatus } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -41,7 +41,7 @@ describe('runtime host mark state', () => {
     expect(wslMark(snapshot(), 'distro-stopped')).toBe('distro-stopped')
   })
 
-  it('shows a distro that stopped after Orca connected as stopped, not red', () => {
+  it('shows a distro that stopped after Kairo connected as stopped, not red', () => {
     // Asked before (it connected), now disconnected: main's confirmed stop is no failure.
     expect(runtimeHostMarkState('disconnected', false, { state: 'distro-stopped' })).toBe(
       'distro-stopped'

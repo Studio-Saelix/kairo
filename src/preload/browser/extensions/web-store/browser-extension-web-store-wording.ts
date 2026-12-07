@@ -1,5 +1,5 @@
 /**
- * Runs in the Chrome Web Store page's main world: renames the install wording from Chrome to Orca
+ * Runs in the Chrome Web Store page's main world: renames the install wording from Chrome to Kairo
  * and hides the "Switch to Chrome" banner, which is wrong here because installing works.
  * Self-contained because executeInMainWorld serializes it without its closure. The
  * "Chrome Web Store" name stays.

@@ -214,7 +214,7 @@ export async function readAntigravityTranscriptTurns(input: {
   }
   return {
     ok: true,
-    // Orca journals `/compact` as a command turn excluded from journal turns; drop matching transcript steps so they cannot shift alignment.
+    // Kairo journals `/compact` as a command turn excluded from journal turns; drop matching transcript steps so they cannot shift alignment.
     turns: rawTurns
       .filter((turn) => turn.user?.fullText !== '/compact')
       .map((turn) => finalizeTranscriptTurn(turn.user, turn.assistants))

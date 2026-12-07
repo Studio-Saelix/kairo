@@ -9,10 +9,10 @@ import type { BundledSkillSource } from './bundled-skill-sources'
 import { bundledSkillTreeSignature } from './bundled-skill-tree-signature'
 import type { BundledSkillFilesystem } from './bundled-skill-filesystem'
 
-/** `current`/`released`: the folder holds only Orca's SKILL.md, so it is safe to replace or delete. */
+/** `current`/`released`: the folder holds only Kairo's SKILL.md, so it is safe to replace or delete. */
 export type BundledSkillFolderClass = 'absent' | 'current' | 'released' | 'edited' | 'other'
 
-/** Planning also tells another Orca build's copy apart from a user edit. */
+/** Planning also tells another Kairo build's copy apart from a user edit. */
 export type PlannedFolderClass = BundledSkillFolderClass | 'other-build'
 
 export const ORCA_COPY_CLASSES = new Set<PlannedFolderClass>([
@@ -148,8 +148,8 @@ function folderFreshnessClass(
 }
 
 /**
- * Freshness judges only the SKILL.md Orca ships: this build's exact text beside an agent's files is current.
- * A link, such as a skill manager's, is current when its target `linked` is; Orca never updates through one.
+ * Freshness judges only the SKILL.md Kairo ships: this build's exact text beside an agent's files is current.
+ * A link, such as a skill manager's, is current when its target `linked` is; Kairo never updates through one.
  */
 export async function bundledSkillFreshnessClass(
   filesystem: BundledSkillFilesystem,

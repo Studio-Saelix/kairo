@@ -64,7 +64,7 @@ export async function acpChildKeptLaunchOutgrown(
   owesWork: () => Promise<boolean>
 ): Promise<boolean | 'pending' | undefined> {
   const kept = isAcpReadySession(session) ? session.connection.kept : null
-  // OMP's background work is invisible here (above), so no tools refresh, this one or Orca's
+  // OMP's background work is invisible here (above), so no tools refresh, this one or Kairo's
   // ordinary comparison, ends its kept agent: it keeps the tools it has.
   if (session?.spec.agent === 'omp') {
     return kept ? false : undefined

@@ -186,7 +186,7 @@ describe('connecting WSL hosts at launch', () => {
     const edge = h.deferred.get(KEY)
     h.setState(ID, 'ready')
     expect(h.cancelled).toEqual([KEY])
-    // Later Orca stops it idle while the distro stays up; a stray edge still must not dial it.
+    // Later Kairo stops it idle while the distro stays up; a stray edge still must not dial it.
     noteWslHostIdleStop(ID)
     h.setState(ID, 'idle')
     await edge?.()
@@ -272,7 +272,7 @@ describe('connecting WSL hosts at launch', () => {
     expect(h.connects).toHaveLength(0)
   })
 
-  it('never re-dials a host Orca stopped idle while its distro stays up', async () => {
+  it('never re-dials a host Kairo stopped idle while its distro stays up', async () => {
     const id = 'wsl:idle'
     noteWslHostIdleStop(id)
     const h = harness([record({ environmentId: id })], RUNNING)

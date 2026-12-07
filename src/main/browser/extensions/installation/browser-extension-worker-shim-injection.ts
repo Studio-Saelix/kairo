@@ -10,12 +10,12 @@ import { referencesParentDirectory } from './browser-extension-manifest'
 type Manifest = Record<string, unknown>
 
 /**
- * How Orca's API shim runs before the extension's worker, which keeps its declared path. A classic
+ * How Kairo's API shim runs before the extension's worker, which keeps its declared path. A classic
  * worker's script moves aside for a wrapper that loads the shim, then it; a module worker imports
  * the shim from its own first line.
  */
 export type BrowserExtensionWorkerShimInjection = {
-  /** The manifest Orca loads: the worker keeps its own path; connect-src allows the API. */
+  /** The manifest Kairo loads: the worker keeps its own path; connect-src allows the API. */
   manifest: Manifest
   /** The declared worker script, relative to the extension root. */
   workerPath: string
@@ -29,7 +29,7 @@ function asRecord(value: unknown): Manifest | null {
 
 const API_SOURCES = ["'self'", `${BROWSER_EXTENSION_API_SCHEME}:`]
 
-/** Lets the worker reach Orca's API (and read its token) under a policy that limits connect-src. */
+/** Lets the worker reach Kairo's API (and read its token) under a policy that limits connect-src. */
 function withBrowserExtensionApiConnectSource(policy: string): string {
   const directives = policy
     .split(';')
@@ -129,7 +129,7 @@ export function buildBrowserExtensionWorkerShimInjection(
   }
 }
 
-/** Whether a worker file is Orca's classic wrapper rather than the extension's own script. */
+/** Whether a worker file is Kairo's classic wrapper rather than the extension's own script. */
 export function isBrowserExtensionWorkerWrapper(source: Buffer): boolean {
   return source.subarray(0, WRAPPER_HEADER.length).toString('latin1') === WRAPPER_HEADER
 }

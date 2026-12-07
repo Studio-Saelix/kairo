@@ -106,7 +106,7 @@ export function pluginAgentStatuses(hookServer: {
     })
 }
 
-/** Binds the plugin host to main's runtime: its delegate, and the hooks Orca's own code runs. */
+/** Binds the plugin host to main's runtime: its delegate, and the hooks Kairo's own code runs. */
 export function bindPluginRuntime(
   service: PluginService,
   runtime: OrcaRuntimeService,

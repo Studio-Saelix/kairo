@@ -49,7 +49,7 @@ export class AcpBackgroundTaskTimeline {
     return this.pendingRemovals.splice(0)
   }
 
-  /** A task an earlier app saw start, as it saved it, still running; one Orca made of a call ends
+  /** A task an earlier app saw start, as it saved it, still running; one Kairo made of a call ends
    *  with that call again. Returns its update for the live work view; no row is written. */
   restate(block: NativeChatBackgroundTaskBlock, thread: string): ProviderTimelineEvent | null {
     if (this.running.has(block.taskId) || isSettledBackgroundTaskState(block.state)) {

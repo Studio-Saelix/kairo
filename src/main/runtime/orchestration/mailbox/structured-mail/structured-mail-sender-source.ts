@@ -37,7 +37,7 @@ export type StructuredMailSourceInput = {
   senderSnapshot: SenderSnapshotResolver
   /** The chat reading it, so an answer to a thread ask it passed on goes back to that thread. */
   sessionId?: string
-  /** Owning bot of Orca-authored item mail, read synchronously from persisted payload metadata. */
+  /** Owning bot of Kairo-authored item mail, read synchronously from persisted payload metadata. */
   itemOwner?: BotItemOwner | null
   /** Invocation-scoped cache of immutable sender-dispatch provenance across split retries. */
   provenanceCache?: StructuredMailProvenanceCache
@@ -84,7 +84,7 @@ export function structuredMailBatchSource(input: StructuredMailSourceInput): {
     const accepted = saved?.party.address === address ? saved : undefined
     const reported = group.find(({ report }) => report.kind === 'valid')?.report
     const groupReportedId = reported?.kind === 'valid' ? reported.dispatchId : undefined
-    // Orca's record of the sending Dispatch proves lineage whatever that Dispatch's state at delivery.
+    // Kairo's record of the sending Dispatch proves lineage whatever that Dispatch's state at delivery.
     const recordedDispatchId = group[0]!.recorded?.dispatchId
     const oldestCreatedAt = group.map(({ message }) => message.created_at).toSorted()[0]
     const runCache = createRunSenderCache({

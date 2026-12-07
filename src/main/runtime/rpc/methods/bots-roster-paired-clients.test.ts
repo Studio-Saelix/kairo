@@ -37,7 +37,7 @@ describe("bots.roster's paired computers", () => {
         { name: "Alice's Mac", onClient: 'install_a', bots: [{ id: 'docs', name: 'Docs' }] }
       ]
     })
-    // A paired computer reading this Orca's roster gets only its bots, never itself back.
+    // A paired computer reading this Kairo's roster gets only its bots, never itself back.
     expect(
       await roster({
         authenticatedCallerFingerprint: 'fp_a',

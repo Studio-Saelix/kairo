@@ -68,7 +68,7 @@ export const BotToolServerSchema = lazyZodSchema(() =>
           Text.refine((value) => !/[\r\n]/.test(value))
         )
         .optional(),
-      /** Its headers, kept by the host outside the bot's folder; the agent reaches it through Orca's relay. */
+      /** Its headers, kept by the host outside the bot's folder; the agent reaches it through Kairo's relay. */
       credential: z
         .string()
         .regex(/^[A-Za-z0-9_-]{8,64}$/)
@@ -170,12 +170,12 @@ export type BotToolProblem = {
   reason?: 'lost-login'
 }
 
-/** Whether Orca words this problem itself; a reason from a newer host isn't, so its text is the host's. */
+/** Whether Kairo words this problem itself; a reason from a newer host isn't, so its text is the host's. */
 export function botToolProblemOwnWords(problem: BotToolProblem | undefined): boolean {
   return problem?.reason === 'lost-login'
 }
 
-/** A problem's text: Orca's own words for a cause it knows, else the host's (CLI or server output). */
+/** A problem's text: Kairo's own words for a cause it knows, else the host's (CLI or server output). */
 export function botToolProblemText(
   problem: BotToolProblem | undefined,
   t: CopyTranslate = englishTranslate
@@ -191,7 +191,7 @@ export type BotOwnTool = {
   detail: string
   /** Signs in in a browser through its agent's CLI (a remote server); a command never does. */
   remote: boolean
-  /** Present only on a tool Orca signs in to itself, whichever agent the bot runs. */
+  /** Present only on a tool Kairo signs in to itself, whichever agent the bot runs. */
   signIn?: BotToolSignInStatus
   /** Its saved key is missing or doesn't open on this computer, and its server offers no sign-in. */
   keyMissing?: true

@@ -65,7 +65,7 @@ function unsetEnvVarCommand(
   t: Translate = translate
 ): { label: string; command: string } {
   if (IS_WINDOWS) {
-    // User-scope changes require a fresh shell and Orca relaunch.
+    // User-scope changes require a fresh shell and Kairo relaunch.
     return {
       label: t(
         'auto.components.github.project.GhAuthErrorHelp.fd17b3019f',
@@ -205,7 +205,7 @@ export function buildRemediation(
     }
   }
 
-  // Orca’s inherited token can still shadow credentials refreshed in a separate terminal.
+  // Kairo’s inherited token can still shadow credentials refreshed in a separate terminal.
   if (diag.envTokenInProcess && (!active || diag.missingScopes.length > 0)) {
     const varName = diag.envTokenInProcess
     return {

@@ -1,7 +1,7 @@
 import type { IPty } from 'node-pty'
 import { recordConptySpawnStartedAt } from './conpty-spawn-time'
 
-// Failures specific to Orca's bundled conpty.dll path; pipe-creation failures are transient and stay out.
+// Failures specific to Kairo's bundled conpty.dll path; pipe-creation failures are transient and stay out.
 const BUNDLED_CONPTY_FAILURE_PREFIXES = [
   'Cannot launch conpty: ConptyCreatePseudoConsole failed',
   'Cannot launch conpty: GetProcAddress(ConptyCreatePseudoConsole) failed',

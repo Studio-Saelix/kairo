@@ -165,7 +165,7 @@ export function webhookErrorMessage(
     case 'webhooks_unavailable':
       // Signed out, the cloud that takes the calls can't be reached; that is the reason, not support.
       return readOrcaCloudSignedOut(getRuntimeTargetHostId(target))
-        ? translate('bots.webhooks.errors.signedOut', 'Paused while signed out of Orca.')
+        ? translate('bots.webhooks.errors.signedOut', 'Paused while signed out of Kairo.')
         : translate('bots.webhooks.errors.unavailable', 'Webhooks aren’t available right now.')
     case 'host_offline':
     case 'host_needs_update':

@@ -1,34 +1,34 @@
-// How a bot's host that isn't signed in to Kairo Cloud reads, and how it signs in. A headless Orca server has
+// How a bot's host that isn't signed in to Kairo Cloud reads, and how it signs in. A headless Kairo server has
 // no Settings of its own: it signs in with `kairo auth login` there, or from the bot's Connectors tab
-// in Orca on the owner's computer, which runs the same sign-in on the server.
+// in Kairo on the owner's computer, which runs the same sign-in on the server.
 
 /**
- * Whether a host's link to Kairo Cloud waits on its Orca sign-in: signed out, or signed in with a sign-in
+ * Whether a host's link to Kairo Cloud waits on its Kairo sign-in: signed out, or signed in with a sign-in
  * Kairo Cloud refuses (`needs-sign-in`). Either way nothing reaches its bots until it signs in again.
  */
 export function orcaCloudNeedsSignIn(status: string | null | undefined): boolean {
   return status === 'signed-out' || status === 'needs-sign-in'
 }
 
-/** The headless Orca server's hostname, as `kairo auth login` and its approval page name it; null on a
- *  computer with Orca's window, which signs in from its own Settings; undefined when an older host
+/** The headless Kairo server's hostname, as `kairo auth login` and its approval page name it; null on a
+ *  computer with Kairo's window, which signs in from its own Settings; undefined when an older host
  *  didn't say which it is. */
 export type OrcaSignInServer = string | null | undefined
 
-/** "This computer" or "This Orca server (box1)". */
+/** "This computer" or "This Kairo server (box1)". */
 export function thisHost(server: OrcaSignInServer): string {
   return server ? `This Kairo server (${server})` : 'This computer'
 }
 
 /** "This computer isn't signed in to Kairo Cloud" (signed out, or a sign-in Kairo Cloud refuses), or
- *  "This Orca server (box1) isn't signed in to Kairo Cloud". */
+ *  "This Kairo server (box1) isn't signed in to Kairo Cloud". */
 export function hostNotSignedIn(server: OrcaSignInServer): string {
   return `${thisHost(server)} isn't signed in to Kairo Cloud`
 }
 
 /**
  * How a headless server signs in, for the bot to relay (`bot`) or for its owner to read (`owner`);
- * null on a computer with Orca's window. Only the owner signs in: whoever approves picks the account.
+ * null on a computer with Kairo's window. Only the owner signs in: whoever approves picks the account.
  */
 export function serverSignInSteps(
   server: OrcaSignInServer,

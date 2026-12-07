@@ -248,7 +248,7 @@ export const failedLongRussian360 = fixture(
 
 export const underGoal = fixture({ servers: SIGN_IN_SERVERS }, { underGoal: true })
 
-// A host with MCP servers on: Orca's group first, and the link to its settings.
+// A host with MCP servers on: Kairo's group first, and the link to its settings.
 export const orcaServers = fixture(
   {
     servers: [

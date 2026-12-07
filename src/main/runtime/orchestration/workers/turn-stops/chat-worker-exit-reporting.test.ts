@@ -131,7 +131,7 @@ async function startWorker({
       await timer.run()
     }
   }
-  /** Orca quits: its timers go with it. */
+  /** Kairo quits: its timers go with it. */
   const quit = () => {
     timers.length = 0
   }
@@ -416,12 +416,12 @@ it('escalates a usage limit once while Kairo keeps continuing the worker, and ag
     { failureKind: 'usageLimitReached', resetsAt, continuesAt: resetsAt, orcaContinues: true }
   ])
 
-  // The continued turn meets the same limit while Orca still continues it: no second escalation.
+  // The continued turn meets the same limit while Kairo still continues it: no second escalation.
   observeChatWorkerWorking(SESSION, worker.deps)
   await worker.finishAtUsageLimit('continued')
   expect(await worker.readReports()).toHaveLength(1)
 
-  // Orca no longer continues it: the next limit escalates once more, with the reset.
+  // Kairo no longer continues it: the next limit escalates once more, with the reset.
   autoContinue.enabled = false
   observeChatWorkerWorking(SESSION, worker.deps)
   await worker.finishAtUsageLimit('stopped')
@@ -431,13 +431,13 @@ it('escalates a usage limit once while Kairo keeps continuing the worker, and ag
   expect(reports[1]).not.toHaveProperty('orcaContinues')
 })
 
-// Invariant: a coordinator whose worker Orca promised to continue is woken again within a bounded
+// Invariant: a coordinator whose worker Kairo promised to continue is woken again within a bounded
 // time if the hold never lifts, exactly once per limit, across a restart too.
-it('wakes the coordinator once when a usage-limit hold outlasts the continue Orca promised', async () => {
+it('wakes the coordinator once when a usage-limit hold outlasts the continue Kairo promised', async () => {
   const worker = await startWorker({ autoContinue: { enabled: true } })
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toHaveLength(1)
-  // Orca's continue meets the limit again with a later reset: quiet, and the promise still stands.
+  // Kairo's continue meets the limit again with a later reset: quiet, and the promise still stands.
   observeChatWorkerWorking(SESSION, worker.deps)
   const later = NOW + 3 * 60 * 60_000
   await worker.finishAtUsageLimit('continued', { resetsAt: later })
@@ -451,7 +451,7 @@ it('wakes the coordinator once when a usage-limit hold outlasts the continue Orc
   await worker.advanceTo(due)
   const reports = await worker.readReports()
   expect(reports).toHaveLength(2)
-  // It names the later continue Orca now has scheduled, read from the turn it is held on now.
+  // It names the later continue Kairo now has scheduled, read from the turn it is held on now.
   expect(reports[1]).toMatchObject({
     failureKind: 'usageLimitReached',
     continuesAt: new Date(later).toISOString()
@@ -460,7 +460,7 @@ it('wakes the coordinator once when a usage-limit hold outlasts the continue Orc
   expect(reports[1]).not.toHaveProperty('orcaContinues')
 
   // That later continue is the next promise, armed as the reminder went out: if it never comes
-  // either, one last reminder, with Orca running throughout.
+  // either, one last reminder, with Kairo running throughout.
   await worker.advanceTo(later + USAGE_LIMIT_STALL_MARGIN_MS - 1)
   expect(await worker.readReports()).toHaveLength(2)
   await worker.advanceTo(later + USAGE_LIMIT_STALL_MARGIN_MS)
@@ -682,7 +682,7 @@ it('keeps one hourly probe for a reminder whose saves gave up, and delivers it o
   expect(worker.pendingTimers()).toBe(0)
 })
 
-it('holds a deadline that passed while Orca was down until its continue sweep had its chance', async () => {
+it('holds a deadline that passed while Kairo was down until its continue sweep had its chance', async () => {
   const worker = await startWorker({ autoContinue: { enabled: true } })
   await worker.finishAtUsageLimit()
   expect(await worker.readReports()).toHaveLength(1)
@@ -690,7 +690,7 @@ it('holds a deadline that passed while Orca was down until its continue sweep ha
   const back = NOW + 60_000 + USAGE_LIMIT_STALL_MARGIN_MS + 60 * 60_000
   await worker.advanceTo(back)
   worker.restart()
-  // Orca still has this continue due: the reminder waits for the sweep, then a bounded while more.
+  // Kairo still has this continue due: the reminder waits for the sweep, then a bounded while more.
   for (let at = back; at < back + USAGE_LIMIT_STALL_STARTUP_DEFER_MS; at += 30_000) {
     await worker.advanceTo(at)
   }

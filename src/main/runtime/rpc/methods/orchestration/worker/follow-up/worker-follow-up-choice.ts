@@ -1,5 +1,5 @@
 /** Which placement a follow-up takes: in place while the worker's agent still runs, reopened in its saved
- *  conversation once closed, or a fresh agent of the same kind. Effect-free except closing a pane Orca owns
+ *  conversation once closed, or a fresh agent of the same kind. Effect-free except closing a pane Kairo owns
  *  whose agent is proven gone, so the replacement never sits beside it. */
 
 import { isResumableTuiAgent } from '../../../../../../../shared/agent-session/lifecycle/agent-session-resume'
@@ -88,7 +88,7 @@ export async function chooseWorkerFollowUpPlacement(
   assertWorkerFollowUpUnclaimed(db, latest.id)
   if (resource && chat) {
     refuseUnsettledWorkerTerminalRelease(resource)
-    // Orca never reopens a chat it only borrowed.
+    // Kairo never reopens a chat it only borrowed.
     if (observeChatAssignee(chat, db).status === 'exited') {
       throw notRestartable(latest.id)
     }
@@ -184,7 +184,7 @@ async function openWorkerTerminal(
   return null
 }
 
-/** The agent exited and left Orca's shell behind: close it the way worker-release does before replacing it. */
+/** The agent exited and left Kairo's shell behind: close it the way worker-release does before replacing it. */
 async function releaseLeftoverShell(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,

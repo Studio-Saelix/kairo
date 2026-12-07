@@ -69,7 +69,7 @@ function setup(): {
   return { popup, main, page, dismiss }
 }
 
-/** The popup blurs and, as the window manager settles, `next` gets focus (or nothing of Orca's). */
+/** The popup blurs and, as the window manager settles, `next` gets focus (or nothing of Kairo's). */
 function moveFocus(popup: FakeWindow, next: FakeWindow | null): void {
   popup.focused = false
   popup.emit('blur')
@@ -104,13 +104,13 @@ describe('watchBrowserExtensionPopupDismissal', () => {
       vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
     })
 
-    it('stays open when focus-follows-mouse hands focus to Orca without a press', () => {
+    it('stays open when focus-follows-mouse hands focus to Kairo without a press', () => {
       const { popup, main, dismiss } = setup()
       moveFocus(popup, main)
       expect(dismiss).not.toHaveBeenCalled()
     })
 
-    it('closes on a press in Orca or one of its pages, but not on a key release', () => {
+    it('closes on a press in Kairo or one of its pages, but not on a key release', () => {
       const { popup, main, page, dismiss } = setup()
       moveFocus(popup, main)
       main.webContents.emit('input-event', {}, { type: 'keyUp' })
@@ -162,7 +162,7 @@ describe('watchBrowserExtensionPopupDismissal', () => {
       expect(dismiss).toHaveBeenCalledTimes(1)
     })
 
-    it('closes when focus leaves Orca after the pointer crossed its window', () => {
+    it('closes when focus leaves Kairo after the pointer crossed its window', () => {
       const { popup, main, dismiss } = setup()
       moveFocus(popup, main)
       main.focused = false

@@ -29,7 +29,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  *  runs Full access: a Full access launch is that pick, or a kept agent's live pick (`live`:
  *  watching from that pick, so Claude's mode is unknown until it reports).
  *  The SDK answers permission requests straight from its reader while ordinary frames queue
- *  behind Orca's pausable consumer, and a stdout chunk is read ahead of the requests in it,
+ *  behind Kairo's pausable consumer, and a stdout chunk is read ahead of the requests in it,
  *  so each request keeps the mode in effect at its own position in the stream. */
 export function createClaudeFullAccessPolicy(
   providerSessionId: string,
@@ -122,7 +122,7 @@ export function createClaudeFullAccessPolicy(
     allows: (requestId) => {
       const atRequest = modeAtRequest.get(requestId)
       modeAtRequest.delete(requestId)
-      // A request Orca never saw on the wire has no position, so it never inherits a later mode.
+      // A request Kairo never saw on the wire has no position, so it never inherits a later mode.
       return picked && (atRequest ?? false)
     },
     mode: () => mode,

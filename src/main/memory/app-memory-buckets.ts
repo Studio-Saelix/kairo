@@ -18,7 +18,7 @@ function electronMetricMemoryBytes(
   return clampMemoryMetric(proc.memory?.workingSetSize) * 1024
 }
 
-/** Orca's own processes (Electron's, and the detached terminal daemon) by main, renderer and other. */
+/** Kairo's own processes (Electron's, and the detached terminal daemon) by main, renderer and other. */
 export function bucketElectronMetrics(processIndex: ProcIndex): AppBucketsRaw {
   const main = { cpu: 0, memory: 0, privateMemory: 0 }
   const renderer = { cpu: 0, memory: 0, privateMemory: 0 }

@@ -12,7 +12,7 @@ const firstSeenSchema = lazyZodSchema(() =>
 )
 
 /**
- * When this Orca first saw each plugin's newest catalog release. Why local: catalogs carry no
+ * When this Kairo first saw each plugin's newest catalog release. Why local: catalogs carry no
  * listed-at time, and the auto-update hold-back must survive restarts so takedowns get time to land.
  */
 export class PluginReleaseFirstSeenStore {

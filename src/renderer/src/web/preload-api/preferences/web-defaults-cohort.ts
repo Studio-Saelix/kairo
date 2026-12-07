@@ -12,7 +12,7 @@ import {
 /** Frozen on first read so later first-run writes cannot make a fresh browser look existing. */
 export const WEB_DEFAULTS_COHORT_STORAGE_KEY = 'orca.web.defaultsCohort.v1'
 
-// The keybinding seeds record 'legacy' only when they found earlier Orca state; 'done' means fresh.
+// The keybinding seeds record 'legacy' only when they found earlier Kairo state; 'done' means fresh.
 const SEARCH_SEED_STORAGE_KEYS = [SEARCH_DEFAULTS_STORAGE_KEY, NON_MAC_SEARCH_DEFAULTS_STORAGE_KEY]
 
 const EARLIER_STATE_STORAGE_KEYS = [

@@ -113,7 +113,7 @@ export const PLUGIN_WORKSPACE_CREATE_HANDLERS = {
       )
       return { workspaceId: listedId(worktree) }
     }
-    // The agent starts after setup, in the terminal setup ran in, as `orca worktree create
+    // The agent starts after setup, in the terminal setup ran in, as `kairo worktree create
     // --agent` does; the prompt rides its launch.
     const launched = agentLaunchAnswer.parse(
       await effect(ctx, 'agent.launch', {
@@ -142,7 +142,7 @@ export const PLUGIN_WORKSPACE_CREATE_HANDLERS = {
 } satisfies Record<string, BoundPluginHostMethod>
 
 /** Whether a worktree is the one a create named `name` makes: it shows that name, or its folder
- *  is that name, or that name with the `-N` Orca adds when the name is taken. */
+ *  is that name, or that name with the `-N` Kairo adds when the name is taken. */
 function madeFromName(
   worktree: { path: string; displayName?: string },
   name: string,

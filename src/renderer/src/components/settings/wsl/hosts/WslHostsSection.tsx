@@ -37,7 +37,7 @@ import { WslHostRow } from './WslHostRow'
 import { useWslHostConnectOnLaunch } from './use-wsl-host-connect-on-launch'
 import { WslHostsEnabledSetting } from './WslHostsEnabledSetting'
 
-/** Settings → Orca servers: the WSL hosts switch and the distros added as hosts (Windows). */
+/** Settings → Kairo servers: the WSL hosts switch and the distros added as hosts (Windows). */
 export function WslHostsSection({
   onChanged
 }: {

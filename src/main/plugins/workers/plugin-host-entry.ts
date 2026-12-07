@@ -4,14 +4,14 @@ import { registerPluginWorkerSourceHooks } from './child-runtime/plugin-worker-s
 import { pluginWorkerFatal } from '../../../shared/plugins/workers/plugin-host-protocol'
 import { pluginError, type PluginEnvelope } from '../../../shared/plugins/frames/plugin-protocol'
 
-const PARENT_GONE_ERROR = pluginError('unavailable', 'Orca is no longer running')
+const PARENT_GONE_ERROR = pluginError('unavailable', 'Kairo is no longer running')
 
 function sendToParent(message: PluginEnvelope): void {
   // Why a callback: without one, a send to a dead parent (a closed channel, or EPIPE before IPC
   // reports the disconnect) emits an uncaught 'error' that kills a deactivating worker.
   process.send?.(message, (error) => {
     if (error) {
-      // Fail host calls nobody will answer, so cleanup after an awaited `orca` call still runs.
+      // Fail host calls nobody will answer, so cleanup after an awaited `kairo` call still runs.
       runtime.failPendingHostCalls(PARENT_GONE_ERROR)
     }
   })

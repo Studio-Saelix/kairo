@@ -27,7 +27,7 @@ const THEME_PARSERS: Record<(typeof THEME_POINTS)[number], (raw: string) => unkn
   iconThemes: (raw) => parsePluginIconThemeArtifact(raw, 'strict')
 }
 
-// Why: Orca drops an icon theme whose SVG is missing or not an SVG only once a user picks it.
+// Why: Kairo drops an icon theme whose SVG is missing or not an SVG only once a user picks it.
 function iconSvgErrors(read: PluginArtifactTextReader, themeText: string | null): string[] {
   if (themeText === null) {
     return []
@@ -48,7 +48,7 @@ function iconSvgErrors(read: PluginArtifactTextReader, themeText: string | null)
   })
 }
 
-// Why: Orca skips a missing background image silently at runtime, so authors hear about it here.
+// Why: Kairo skips a missing background image silently at runtime, so authors hear about it here.
 function themeBackgroundErrors(read: PluginArtifactTextReader, themeText: string | null): string[] {
   if (themeText === null) {
     return []
@@ -90,7 +90,7 @@ function check(read: PluginArtifactTextReader, path: string, parse: (text: strin
 }
 
 /**
- * Author-time checks of every content artifact, strictly. Why: Orca skips unknown theme tokens,
+ * Author-time checks of every content artifact, strictly. Why: Kairo skips unknown theme tokens,
  * icon slots and unsafe syntax settings at load, so authors would only learn about a typo here.
  * Protected language-pack copy is a warning instead (see strictPluginArtifactWarnings).
  */
@@ -161,7 +161,7 @@ export function strictPluginArtifactErrors(
   ]
 }
 
-/** Problems Orca handles safely at load but authors should know about; never block a release. */
+/** Problems Kairo handles safely at load but authors should know about; never block a release. */
 export function strictPluginArtifactWarnings(
   manifest: PluginManifest,
   read: PluginArtifactTextReader

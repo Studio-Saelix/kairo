@@ -90,7 +90,7 @@ function gitHubStateFace(
     return {
       description: translate(
         'bots.github.connection.notInstalled',
-        'Signed in as @{{login}}. Install the Orca app on the repositories it may work in.',
+        'Signed in as @{{login}}. Install the Kairo app on the repositories it may work in.',
         { login: account.login }
       ),
       status: {

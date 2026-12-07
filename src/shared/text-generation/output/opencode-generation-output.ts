@@ -16,7 +16,7 @@ const eventSchema = lazyZodSchema(() =>
   })
 )
 
-/** `errorCode` marks Orca's own parse failures; an uncoded `error` is the agent's text. */
+/** `errorCode` marks Kairo's own parse failures; an uncoded `error` is the agent's text. */
 export type GenerationOutputParse =
   | { ok: true; text: string }
   | { ok: false; error: string; errorCode?: string }

@@ -123,7 +123,7 @@ export async function startCodexTurn(
     host.appliedTurnInputOptions = knownInput
     discardSettingsAttempt = host.appliedSettings?.attempt(requested)
     enqueued = true
-    // turn/start can steer into a running turn, or one Codex answered but Orca has not yet seen
+    // turn/start can steer into a running turn, or one Codex answered but Kairo has not yet seen
     // start: an echo in one of these joined it.
     const open = host.activeTurnIds ?? new Set<string>()
     const opening = [

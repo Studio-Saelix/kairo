@@ -24,7 +24,7 @@ export type AgentCliUpdateToastItem = {
   from: string
   to: string
   status: 'idle' | 'queued' | 'running' | 'failed' | 'done'
-  /** Set for a CLI Orca can't update: the command the user runs in a terminal, or the page they update it from. */
+  /** Set for a CLI Kairo can't update: the command the user runs in a terminal, or the page they update it from. */
   manual: AgentCliManualUpdate | null
   onOpenFailure?: () => void
 }

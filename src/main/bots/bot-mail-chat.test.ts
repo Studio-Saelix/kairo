@@ -9,7 +9,7 @@ import { botHomeOfChat } from './bot-conversation-acts-for'
 import { makeTestBot } from './bot.test-fixture'
 import { botShareListedBots } from './team-share/bot-share-access'
 
-// Orca session ids, so a /clear chain resolves to its root.
+// Kairo session ids, so a /clear chain resolves to its root.
 const ALICE_SIDE = '00000000-0000-4000-8000-0000000000a1'
 const ALICE_SIDE_CLEARED = '00000000-0000-4000-8000-0000000000a2'
 const ALICE_HOME = '00000000-0000-4000-8000-0000000000b1'

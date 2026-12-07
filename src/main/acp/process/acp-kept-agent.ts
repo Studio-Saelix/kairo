@@ -23,7 +23,7 @@ export {
   type AcpKeptUpdate
 } from './acp-kept-agent-state'
 
-/** A pid's start time; a kept agent that ended while Orca was closed still hands on its output,
+/** A pid's start time; a kept agent that ended while Kairo was closed still hands on its output,
  *  under a start time no live process has, so recovery never mistakes another one for it. */
 export const keptAcpStartTime =
   (relayed: AcpRelayedProcess | null, read = readProcessStartTimeMs) =>
@@ -152,7 +152,7 @@ export async function launchRelayedAcpAgent(
   if (relayed && input.abandoned()) {
     void relayed.managed.close().catch(() => undefined)
   }
-  // One launched with other MCP servers from Orca (one turned off since) lacks this launch's tools.
+  // One launched with other MCP servers from Kairo (one turned off since) lacks this launch's tools.
   const stale = acpKeptLaunchStale(
     launch,
     relayed?.reattached === true,

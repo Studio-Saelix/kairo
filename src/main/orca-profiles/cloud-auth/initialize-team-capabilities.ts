@@ -11,7 +11,7 @@ export async function initializeTeamCapabilities(
   await initializeManagedPolicy()
   const finish = initializeActiveTeamProfile(userDataPath, profile)
   if (!ORCA_HOSTED_CLOUD_CONFIGURED) {
-    // A saved Orca Cloud team policy must not govern Kairo's local features.
+    // A saved Kairo Cloud team policy must not govern Kairo's local features.
     finish(undefined)
     return
   }

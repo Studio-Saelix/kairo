@@ -1,7 +1,7 @@
 import { isRecord } from '../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 
 // agy spells a tool's arguments with capitalised keys — `{"Path": …, "Edits": [{"Target",
-// "Replacement"}]}` — while every Orca row reads the spellings the other agents send. Aliasing
+// "Replacement"}]}` — while every Kairo row reads the spellings the other agents send. Aliasing
 // them as agy's updates arrive keeps the row label, its path link and its diff card working.
 
 const KEY_ALIASES: Readonly<Record<string, string>> = {
@@ -68,7 +68,7 @@ function aliasEdits(value: unknown): unknown {
     : value
 }
 
-/** agy's tool input with its capitalised spellings mapped to the ones Orca's rows read. */
+/** agy's tool input with its capitalised spellings mapped to the ones Kairo's rows read. */
 export function aliasAntigravityToolInputKeys(input: unknown): unknown {
   if (!isRecord(input)) {
     return input

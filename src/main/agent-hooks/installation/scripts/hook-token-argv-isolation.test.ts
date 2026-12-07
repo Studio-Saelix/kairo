@@ -297,7 +297,7 @@ describe('agent hook token auth and argv isolation', () => {
         }
       }
 
-      // Stale endpoint.curl (e.g. rollback/older Orca) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
+      // Stale endpoint.curl (e.g. rollback/older Kairo) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
       const metaDir = join(endpointDir, 'hook-metadata')
       const paneCurlPath = join(metaDir, `pane-${PANE_KEY.replace(/[:/]/g, '_')}.curl`)
       const staleMetaB64 = Buffer.from(
@@ -306,10 +306,10 @@ describe('agent hook token auth and argv isolation', () => {
       ).toString('base64')
       writeFileSync(
         join(endpointDir, AGENT_HOOK_CURL_CONFIG_FILE_NAME),
-        'header = "X-Orca-Agent-Hook-Token: stale-token"\n',
+        'header = "X-Kairo-Agent-Hook-Token: stale-token"\n',
         { mode: 0o600 }
       )
-      writeFileSync(paneCurlPath, `header = "X-Orca-Agent-Hook-Meta: ${staleMetaB64}"\n`, {
+      writeFileSync(paneCurlPath, `header = "X-Kairo-Agent-Hook-Meta: ${staleMetaB64}"\n`, {
         mode: 0o600
       })
       writeFileSync(argvLog, '')

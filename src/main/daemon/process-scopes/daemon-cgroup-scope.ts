@@ -8,7 +8,7 @@ import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromi
 import { cgroupPathFromProcLine, userManagerOutlivesCaller } from './daemon-user-manager-lifetime'
 
 const SYSTEMD_RUN_BINARY = 'systemd-run'
-// Kairo-owned namespace: an independently installed Orca also names its scopes `orca-daemon-*`.
+// Kairo-owned namespace: an independently installed Kairo also names its scopes `orca-daemon-*`.
 const UNIT_NAME_PREFIX = 'kairo-daemon-'
 export const DAEMON_SCOPE_UNIT_PREFIX = UNIT_NAME_PREFIX
 const HISTORICAL_DAEMON_SCOPE_PREFIX = 'orca-daemon-'
@@ -128,7 +128,7 @@ export type DurableDaemonScopeCommand = {
 }
 
 export function isLegacyDaemonScopeUnit(unit: string | null): boolean {
-  // `orca-daemon-*` is deliberately excluded: another Orca owns that name on the same user bus.
+  // `orca-daemon-*` is deliberately excluded: another Kairo owns that name on the same user bus.
   return unit?.startsWith(LEGACY_SCOPE_PREFIX) === true && unit.endsWith('.scope')
 }
 

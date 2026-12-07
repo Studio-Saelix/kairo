@@ -74,7 +74,7 @@ describe('Update now (terminals keep running) on a WSL host', () => {
     })
   })
 
-  it('keeps Update admission, so a newer Orca host still refuses it', () => {
+  it('keeps Update admission, so a newer Kairo host still refuses it', () => {
     // Even a request naming Force rides on Update once it passes live terminals.
     const forced = wslHostConnectOptions({
       intent: 'force',

@@ -90,7 +90,6 @@
       "optionShortcutHint": "Elige Ambos para los atajos con Option, Desactivado para acentos y símbolos, o Izquierda/Derecha para dedicar una tecla Option a cada uso.",
       "windows": {
         "administratorDialogScope": "Esto cambia los permisos de toda la aplicación. SSH y WSL conservan sus propios permisos.",
-        "administratorDocumentation": "Leer la guía",
         "administratorLabel": "Modo administrador",
         "administratorScope": "Permisos de la aplicación Kairo. Las terminales existentes pueden diferir.",
         "administratorSearchDescription": "Consulta los permisos de Windows de Kairo o reinicia con aprobación de administrador.",
@@ -1258,14 +1257,7 @@
       "saveFailed": "No se pudo guardar la configuración de actualizaciones automáticas."
     },
     "cloudConsole": {
-      "manageInBrowser": "Gestionar en el navegador",
-      "openFailed": "No se pudo abrir el navegador. Vuelve a intentarlo.",
-      "teamAdmin": {
-        "title": "Equipo y administración",
-        "description": "Gestiona tu equipo en el navegador."
-      },
-      "signInFailed": "No se pudo iniciar tu sesión en la consola",
-      "signInFailedDetail": "Tu navegador la abrió de todos modos. Inicia sesión allí para continuar."
+      "openFailed": "No se pudo abrir el navegador. Vuelve a intentarlo."
     },
     "mobile": {
       "teamDisabledRelay": "Tu equipo desactivó Orca Relay. Usa LAN."
@@ -1594,9 +1586,6 @@
       "sharedAgent": "{{agent}} (compartido)"
     },
     "about": {
-      "star": {
-        "starred": "Con estrella"
-      },
       "servers": {
         "readyCount": "{{value0}} listos",
         "updateAll": "Actualizar todo",
@@ -2513,18 +2502,7 @@
       "feedback": {
         "image": {
           "attachments": {
-            "fallbackName": "Image attachment",
-            "unsupportedType": "{{fileName}} no es un tipo de imagen compatible.",
-            "empty": "{{fileName}} is empty.",
-            "tooLarge": "{{fileName}} es mayor que {{maxSize}}.",
-            "tooMany": "Puede adjuntar hasta {{maxCount}} imágenes.",
-            "dimensionsTooLarge": "{{fileName}} tiene dimensiones demasiado grandes para obtener una vista previa segura.",
-            "invalidImage": "{{fileName}} no es una imagen compatible válida.",
-            "additionalErrors_one": "No se pudo adjuntar {{count}} imagen adicional.",
-            "additionalErrors_other": "No se pudieron adjuntar {{count}} imágenes adicionales.",
-            "additionalErrors_many": "No se pudieron adjuntar {{count}} imágenes adicionales.",
-            "totalTooLarge": "{{fileName}} superaría el total de {{maxSize}} de archivos adjuntos.",
-            "compressed": "{{fileName}} se comprimió de {{originalSize}} a {{size}} para ajustarse al límite de archivos adjuntos."
+            "additionalErrors_many": "No se pudieron adjuntar {{count}} imágenes adicionales."
           }
         }
       },
@@ -3034,7 +3012,6 @@
         "b9e1b966c7": "Descartar aviso",
         "94cc673726": "Entiendo",
         "fc5cc29955": "Optar por no participar",
-        "d1deebb050": "Política de privacidad",
         "958d2cc31b": "Los recuentos anónimos de las funciones que usas nos ayudan a priorizar qué crear. Sin contenido de archivos, prompts, salida de terminal ni nada que te identifique. Puedes cambiarlo en cualquier momento en Ajustes -> Privacidad y telemetría.",
         "9784b4d7bc": "Ayúdanos a decidir qué crear a continuación",
         "fcbee32f08": "Aviso de telemetría"
@@ -3340,7 +3317,6 @@
         "f9eaa9e12d": "Agregar proyecto",
         "6ca6ff404e": "KAIRO",
         "520304a067": "logotipo de Kairo",
-        "c1cf168479": "Ocultar",
         "00cee697c1": "Ejecuta \"gh auth login\" en una terminal para conectar tu cuenta de GitHub.",
         "9f96d018b7": "La CLI de GitHub no está autenticada",
         "73e1ad4282": "Kairo usa GitHub CLI (gh) para mostrar pull requests, issues y checks.",
@@ -3349,9 +3325,6 @@
         "e5b7296d9d": "Git no está instalado",
         "cd21242762": "Agrega un proyecto para comenzar.",
         "9c00bd4adf": "Selecciona un espacio de trabajo en la barra lateral para comenzar.",
-        "0d0ace8861": "Dar estrella en GitHub",
-        "ec43b38ba7": "Con estrella en GitHub",
-        "157bb5ecbb": "Abrir GitHub",
         "preflightDismiss": "Descartar",
         "moveUpWorkspace": "Seleccionar espacio de trabajo anterior",
         "moveDownWorkspace": "Seleccionar espacio de trabajo siguiente",
@@ -3734,16 +3707,6 @@
       },
       "SelectedTextCopyMenu": {
         "9b40d7b018": "Copiar"
-      },
-      "StarNagCard": {
-        "30c36231c1": "Kairo es de código abierto. Si te ayudó hoy, una estrella en GitHub ayuda a otros desarrolladores a encontrarlo.",
-        "b5e685e4d9": "Descartar",
-        "5f6df21046": "¿Disfrutando de Kairo?",
-        "2d67b6c849": "Dar estrella en GitHub",
-        "af3c9bbb37": "Dando estrella...",
-        "d32015fec7": "Abriendo...",
-        "157bb5ecbb": "Abrir GitHub",
-        "8c967b4d15": "Más tarde"
       },
       "TaskPage": {
         "issueFilterState": "Estado",
@@ -6154,24 +6117,6 @@
           "rangeLast90Days": "Últimos 90 días",
           "rangeAllTime": "Todo el tiempo"
         },
-        "ShareUsageButton": {
-          "7d6b25323d": "Compartir en X",
-          "b295c1c75d": "Copiar imagen",
-          "bd82c76a70": "Copiado",
-          "bce08eccb9": "Compartir uso",
-          "cecefa7c32": "Compartir"
-        },
-        "ShareUsageCard": {
-          "4a4c6c79a3": "sesiones ·",
-          "66c83284cf": "Tokens diarios",
-          "b760c0b622": "Modelo principal",
-          "2d9eb39264": "Tokens totales",
-          "beb6f24f37": "Costo est.",
-          "da62578d9d": "Uso",
-          "0eb31e79ee": "IDE de Kairo",
-          "960324e9b8": "eventos",
-          "6adac63cfe": "turnos"
-        },
         "StatsPane": {
           "42d3e0bdf7": "Proveedor de análisis de uso: {{value0}}",
           "c79f073d4c": "Análisis de uso",
@@ -6207,21 +6152,6 @@
           "sessionCount_one": "{{formatted}} sesión",
           "sessionCount_other": "{{formatted}} sesiones",
           "sessionCount_many": "{{formatted}} sesiones"
-        },
-        "share": {
-          "card": {
-            "utils": {
-              "19f4b4dc75": "github.com/stablyai/orca",
-              "d864fc5f98": "salida",
-              "5d66fdd7c2": "entrada",
-              "7080aeaebb": "Razonamiento",
-              "4ee864629a": "Entrada en caché",
-              "33d38e2177": "Salida",
-              "c2d7b23d57": "Entrada",
-              "9d166247ee": "Escritura de caché",
-              "cc28cb965e": "Lectura de caché"
-            }
-          }
         },
         "stats": {
           "search": {
@@ -7236,30 +7166,6 @@
           "notImported": "No importado",
           "notImportedHint": "Estos ajustes no tienen equivalente en Kairo y no se guardarán."
         },
-        "SidebarFeedbackDialog": {
-          "8bf619e4cf": "Cancelar",
-          "8de03e23c5": "Envíalo solo con tu feedback escrito o conecta `gh` para incluir tu identidad de GitHub.",
-          "d20439c560": "Comprobando identidad de GitHub...",
-          "5b120b9634": "Enviar de forma anónima",
-          "c9e5ea0791": "GitHub:",
-          "d46ddd66fc": "¿Qué podríamos mejorar?",
-          "3460258a54": "Sigue en X",
-          "26108d3699": "Únete a Discord",
-          "d245c4ef6c": "Issues de GitHub",
-          "9b33530b3d": "Otras formas de contactarnos",
-          "a828fa4aee": "Comparte qué funciona, qué está roto o qué debería hacer Kairo después.",
-          "0eb643f07f": "Enviar feedback",
-          "60b721e857": "No se pudo enviar el feedback. Inténtalo de nuevo.",
-          "7a46c228b8": "Gracias por el feedback.",
-          "a2fd890d9e": "Introduce feedback antes de enviarlo.",
-          "f2e42e1307": "Enviar",
-          "69969ba364": "Envío…",
-          "imageReadFailed": "No se pudieron leer las imágenes adjuntas. Intente adjuntarlos nuevamente.",
-          "attachWhileSending": "Espere a que terminen de enviarse los comentarios actuales antes de adjuntar más imágenes.",
-          "imagesNotDelivered": "Comentarios enviados, pero no se pudo confirmar la entrega de la imagen.",
-          "imagesNotIncluded": "Comentarios enviados. No se pudieron subir tus capturas de pantalla y no se incluyeron.",
-          "imagesRejected": "Comentarios enviados. Tus capturas de pantalla eran demasiado grandes para subirlas y no se incluyeron."
-        },
         "SidebarFilter": {
           "e3b3898218": "Agregar proyecto",
           "92a23e6d07": "Restablecer filtros",
@@ -7318,19 +7224,14 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Reiniciar Kairo",
           "29c56f30ee": "Buscar actualizaciones",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
-          "5f83d86d92": "Changelog",
-          "cdc87f897e": "Documentación",
           "e565171a7c": "Atajos de teclado",
-          "4cf5b868d7": "Enviar comentarios",
           "a428c25998": "Ajustes",
           "2991a0106c": "Ayuda",
           "4e8f5710d3": "No se pudo reiniciar Kairo.",
           "5161eef55d": "Reiniciando Kairo...",
           "f8a2c91d4e": "Milestones",
-          "b7e4d2a19c": "Onboarding",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Onboarding"
         },
         "SidebarToolbar": {
           "87d0064026": "El tablero de espacios de trabajo se movió a la barra inferior",
@@ -8137,12 +8038,6 @@
         "WorktreeDeveloperMenu": {
           "developer": "Developer",
           "parkTerminal": "Park terminal"
-        },
-        "SidebarFeedbackImageAttachments": {
-          "preparing": "Preparando archivos adjuntos…",
-          "attachImages": "Attach",
-          "removeImage": "Remove {{fileName}}",
-          "screenshotsHint": "Adjunta hasta {{count}} capturas de pantalla, {{maxSize}} en total"
         },
         "WorkspaceKanbanSearchField": {
           "bdb753c78d": "Ningún espacio de trabajo coincide",
@@ -9178,10 +9073,6 @@
           "editor_preview_tabs": "Reutilice una pestaña de vista previa al explorar archivos",
           "confirm_running_work_close": "Confirmar antes de cerrar chats o terminales activos"
         },
-        "GeneralSupportSection": {
-          "6922c1fa2b": "Dale una estrella a Kairo en GitHub",
-          "964acc6bb4": "Dar una estrella"
-        },
         "GeneralUpdateSettingsSection": {
           "02dc082e70": "No se pudo iniciar la descarga de la actualización.",
           "ceb579abaf": "Busca actualizaciones de la app e instala una versión más reciente de Kairo.",
@@ -9567,7 +9458,6 @@
           "79a0f3c16c": "La telemetría está desactivada por el",
           "e3970bbbf5": "La telemetría está desactivada porque hay una variable de entorno de CI configurada. Quítala y reinicia.",
           "fe904ac984": "Compartir datos de uso anónimos",
-          "77410e0566": "Política de privacidad",
           "8bfdd23a88": "Ayúdanos a descubrir qué crear a continuación. Kairo envía recuentos anónimos de qué funciones usas y dónde fallan las cosas."
         },
         "QuickCommandsPane": {
@@ -10731,8 +10621,6 @@
         },
         "appearance": {
           "search": {
-            "468448bba4": "acuarela",
-            "f586abfa35": "azul",
             "651f35b2c6": "conmutador",
             "e5bc35d59e": "ventana",
             "d18b54ca90": "Dock",
@@ -11269,13 +11157,6 @@
         },
         "general": {
           "search": {
-            "bdfb6dc21b": "me gusta",
-            "e6b01c8e30": "comentarios",
-            "b65665703a": "soporte",
-            "06ea5a69a6": "github",
-            "e4fb4516d0": "estrella",
-            "e0b8c8bc25": "Apoya el proyecto con una estrella de GitHub mediante la CLI gh.",
-            "36a72f0d9e": "Dar una estrella a Kairo en GitHub",
             "95b63edde7": "claude",
             "3462308bd3": "tokens",
             "660528b048": "costo",
@@ -13526,39 +13407,6 @@
           "keywordUpload": "subir",
           "09f41ce46c": "Botón Mostrar artefactos",
           "7b2b114099": "Artefactos abiertos"
-        },
-        "orcaAccount": {
-          "keywordLogin": "acceso",
-          "connected": "Conectado",
-          "keywordCloud": "nube",
-          "account": "cuenta Kairo",
-          "signInAgain": "Iniciar sesión nuevamente",
-          "signIn": "Iniciar sesión en Kairo",
-          "reconnectRequired": "Tu sesión expiró. Inicie sesión nuevamente para utilizar las funciones de la nube.",
-          "unavailable": "El inicio de sesión de Kairo no está disponible en esta compilación.",
-          "signedOut": "Inicie sesión para ampliar Kairo con funciones en la nube, incluidos Artifacts y Kairo Relay.",
-          "checking": "Comprobando el estado de la cuenta...",
-          "signOut": "desconectar",
-          "title": "Cuenta Kairo",
-          "description": "Comparte tu trabajo al instante y accede a tu escritorio desde Kairo Mobile estés donde estés.",
-          "searchDescription": "Iniciar o cerrar sesión en la cuenta utilizada por Artifacts y Kairo Relay.",
-          "managed": "Tu equipo gestiona algunos ajustes de Kairo.",
-          "deviceReportNamedViewers": "Los propietarios y administradores de {{teams}} pueden ver los informes de este dispositivo.",
-          "deviceReportViewers": "Los propietarios y administradores del equipo pueden ver los informes de este dispositivo.",
-          "reportingDetails": "Detalles del informe del dispositivo",
-          "reportingDisclosure": "La vista Dispositivos muestra la versión de Kairo, el canal de versiones, el nombre del dispositivo, la plataforma, el estado de las actualizaciones, los plugins obligatorios que Kairo no pudo instalar y cuándo informó el dispositivo por última vez.",
-          "benefitsTitle": "Incluido con tu cuenta",
-          "artifactsTitle": "Compartir artefactos",
-          "artifactsDescription": "Publique archivos HTML y Markdown, luego administre cada enlace compartido desde Kairo.",
-          "relayTitle": "Relevo de Kairo",
-          "relayDescription": "Conecte Kairo Mobile a esta computadora de escritorio a través de celular o cualquier Wi-Fi.",
-          "skillsTitle": "Compartir habilidades",
-          "skillsDescription": "Comparta una habilidad o un conjunto completo detrás de un enlace no listado e instálelas en cualquier máquina que utilice.",
-          "keywordAccount": "cuenta",
-          "keywordLogout": "cerrar sesión",
-          "keywordSignIn": "iniciar sesión",
-          "keywordSignOut": "desconectar",
-          "keywordRelay": "relé"
         },
         "automations": {
           "title": "Automatizaciones",
@@ -19910,37 +19758,9 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "Doble toque en {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "starredThanks": "Star enviada — ¡gracias!",
-            "githubOpened": "GitHub abierto",
-            "opening": "Abriendo…",
-            "starring": "Enviando star…",
-            "openGithub": "Abrir GitHub",
-            "starOnGithub": "Dar star en GitHub",
-            "onboardingCompleted": "¡Onboarding completado!",
-            "body": "Si Kairo te está gustando, una star en GitHub ayuda a que otros desarrolladores lo descubran.",
-            "dismiss": "Descartar",
-            "later": "Más tarde"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Copiar"
-        }
-      },
-      "orca": {
-        "profiles": {
-          "signout": {
-            "confirm": {
-              "title": "¿Cerrar sesión en Kairo?",
-              "description": "Se cerrará tu sesión de Kairo en este dispositivo. Tus proyectos y worktrees locales no se verán afectados.",
-              "cancel": "Cancelar",
-              "action": "Cerrar sesión"
-            }
-          }
         }
       },
       "linear-issue-attribute-filter-dropdowns": {
@@ -20064,7 +19884,6 @@
           "reconnectHeading": "Inicia sesión en Orca de nuevo",
           "reconnectCopy": "Inicia sesión de nuevo para ver y gestionar los artefactos compartidos desde tu cuenta.",
           "unconfiguredCopy": "El inicio de sesión de la cuenta de Orca aún no está configurado en esta máquina.",
-          "openAccountSettings": "Abrir ajustes de la cuenta",
           "deleteManyDescription_one": "{{count}} artefacto dejará de estar disponible en su enlace público.",
           "deleteManyDescription_other": "{{count}} artefactos dejarán de estar disponibles en sus enlaces públicos.",
           "deleteManyDescription_many": "{{count}} artefactos dejarán de estar disponibles en sus enlaces públicos.",
@@ -20294,20 +20113,6 @@
           "title": "{{site}} solicita permiso para",
           "fileTitle": "Este archivo solicita permiso para"
         }
-      },
-      "UnexpectedSignoutCard": {
-        "3e8f5c2a91": "Descartar",
-        "c5b3e8a17d": "Iniciar sesión en Kairo",
-        "8d2e4f7a1b": "Compartir artefactos",
-        "6e3f1a9c5b": "Relevo de Kairo",
-        "4b7d2e8f1a": "Conecte Kairo Mobile a esta computadora de escritorio a través de celular o cualquier Wi-Fi.",
-        "9a4c6b2d7e": "Compartir habilidades",
-        "9f2c1a4b7d": "Se cerró tu sesión",
-        "7b4d9e1f2a": "Inicia sesión de nuevo como {{value0}} para restaurar el uso compartido de artefactos, Kairo Relay y el uso compartido de skills.",
-        "5a1c8d3e6f": "Inicia sesión de nuevo para restaurar el uso compartido de artefactos, Kairo Relay y el uso compartido de skills.",
-        "1f6b2c9d4e": "Lo que recuperas",
-        "2c9a5b6e8d": "Publica archivos HTML y Markdown y gestiona todos los enlaces compartidos desde Kairo.",
-        "3d8e5f1b9c": "Comparte skills mediante un enlace no listado e instálalos en cualquier máquina que uses."
       },
       "linear-issue-attribute-filter-coverage-notice": {
         "statusPartialTeamCoverage": "Filtrando {{value0}} de {{value1}} estados de equipo; las incidencias de los equipos restantes no se incluyen.",
@@ -23912,13 +23717,6 @@
           "retry": "Reintentar"
         }
       },
-      "orcaAccount": {
-        "server": {
-          "sectionDescription": "La cuenta de Kairo con la que se ejecuta {{host}}, para Slack, GitHub, Linear y los webhooks de sus bots.",
-          "unread": "No se puede leer la cuenta de Kairo de {{host}}. Actualiza o vuelve a conectar {{host}}.",
-          "signInThere": "Ejecuta `orca auth login` en {{host}} para iniciar sesión allí."
-        }
-      },
       "hostScope": {
         "updateHostToChange": "Actualiza Kairo en {{host}} para cambiar este ajuste allí.",
         "updateFailed": "No se pudo actualizar el ajuste en {{host}}."
@@ -23974,14 +23772,11 @@
         },
         "looks": {
           "activeNow": "ahora",
-          "browsePlugins": "Explorar plugins",
-          "browseThemePlugins": "Explorar plugins de temas",
           "colorMode": "Modo de color",
           "darkLook": "Estilo oscuro",
           "darkLooks": "Estilos oscuros",
           "lightLook": "Estilo claro",
           "lightLooks": "Estilos claros",
-          "moreThemes": "Más temas",
           "next": "Más estilos",
           "orcaDark": "Kairo oscuro",
           "orcaLight": "Kairo claro",
@@ -26557,7 +26352,6 @@
       "observedTime": "Última observación: {{time}}",
       "retry": "Reintentar",
       "loading": "Cargando terminales…",
-      "noLocalOrcaPtys": "No hay PTY de Kairo locales",
       "openNamed": "Abrir {{terminal}}",
       "endNamed": "Finalizar {{terminal}}",
       "endShort": "Finalizar",
@@ -27205,11 +26999,7 @@
   },
   "onboarding": {
     "language": {
-      "back": "Idiomas",
-      "requestPrompt": "¿Qué idioma te gustaría que Kairo admitiera?",
-      "requestError": "No se pudo registrar tu solicitud. Inténtalo de nuevo.",
       "retry": "Reintentar",
-      "requestAction": "Solicitar idioma",
       "title": "Idioma de la interfaz",
       "settingsError": "No se pudo cargar tu configuración.",
       "loadingSettings": "Cargando configuración…",
@@ -30127,7 +29917,6 @@
         "update": "Actualizar en Slack",
         "installedBy": "instalado por {{installer}}",
         "removeFromTitle": "¿Quitar {{name}} de {{place}}?",
-        "signIn": "Iniciar sesión",
         "updatePermissions": "Actualizar los permisos de Slack…"
       },
       "token": {
@@ -31744,7 +31533,6 @@
     "description": "Idiomas integrados y traducciones de la comunidad. El texto sin traducir se queda en inglés.",
     "continue": "Continuar",
     "done": "Hecho",
-    "requestRecorded": "Solicitud de idioma registrada.",
     "nowUsing": "Ahora se usa {{language}}",
     "switchBack": "Volver al anterior",
     "changeFailed": "No se pudo cambiar el idioma. Vuelve a intentarlo.",
@@ -31753,14 +31541,11 @@
     "suggestionClose": "Cerrar",
     "moreLanguages": "Más idiomas…",
     "retry": "Reintentar",
-    "request": "Solicitar un idioma",
     "byPublisher": "de {{publisher}}",
     "deviceTag": "tu dispositivo",
     "get": "Obtener",
     "didNotLoad": "No se cargó",
     "requestQuery": "Solicitar «{{query}}»",
-    "requestPlaceholder": "p. ej. Polski, Tiếng Việt",
-    "requestDescription": "Dinos qué idioma agregar. Cualquiera puede publicar también una traducción de la comunidad.",
     "turnOnPlugins": "Activar en Plugins",
     "languageDidNotLoad": "{{language}} no se cargó.",
     "yourLanguage": "Tu idioma",
@@ -31778,9 +31563,7 @@
     "suggestionTitle": "Kairo en <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Instalar",
-    "suggestionUse": "Usar",
-    "browseOnline": "Explorar",
-    "browseOnlineLabel": "Explorar traducciones de la comunidad en orca.dev (se abre en tu navegador)"
+    "suggestionUse": "Usar"
   },
   "agentCliUpdate": {
     "updating": "Actualizando…",
@@ -31887,8 +31670,6 @@
     "more": "Más",
     "customize": "Personalizar",
     "pageRegion": "Página",
-    "account": "Cuenta",
-    "signIn": "Iniciar sesión",
     "activity": "Actividad",
     "activityNew": "Actividad nueva"
   },

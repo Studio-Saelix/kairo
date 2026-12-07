@@ -98,7 +98,7 @@ function hostMessage(hostPermissions: string[], t: Translate = translate): strin
   )
 }
 
-/** Why skip unsupported ones: "It can" must not promise what Orca does not do; they get their own line. */
+/** Why skip unsupported ones: "It can" must not promise what Kairo does not do; they get their own line. */
 export function describeBrowserExtensionAccess(
   permissions: string[],
   hostPermissions: string[],
@@ -121,7 +121,7 @@ function featureLabel(feature: UnsupportedBrowserExtensionFeature): string {
   }
 }
 
-/** One calm line naming what the extension asks for that Orca cannot do yet, or null. */
+/** One calm line naming what the extension asks for that Kairo cannot do yet, or null. */
 export function describeUnsupportedBrowserExtensionFeatures(
   permissions: string[],
   t: Translate = translate

@@ -60,9 +60,9 @@ export function validatePluginFile(
 }
 
 export const PLUGIN_FILE_BYTE_ORDER_MARK_ERROR =
-  'file starts with a UTF-8 BOM: save as UTF-8 without BOM; older Orca releases cannot read it'
+  'file starts with a UTF-8 BOM: save as UTF-8 without BOM; older Kairo releases cannot read it'
 
-/** Parses orca-plugin.json or orca-catalog.json text the way Orca loads it; throws on invalid JSON. */
+/** Parses orca-plugin.json or orca-catalog.json text the way Kairo loads it; throws on invalid JSON. */
 export function parsePluginFileText(text: string): { raw: unknown; errors: string[] } {
   const json = withoutByteOrderMark(text)
   const errors = json === text ? [] : [PLUGIN_FILE_BYTE_ORDER_MARK_ERROR]
@@ -89,7 +89,7 @@ export function pluginManifestWarnings(raw: unknown): string[] {
 // Why stablyai passes: install alone knows the catalog, and only the official one may use it.
 function reservedPublisherError(publisher: string): string | null {
   return isReservedPluginPublisher(publisher) && publisher !== OFFICIAL_PLUGIN_PUBLISHER
-    ? `"${publisher}" is reserved for official Orca plugins; use your own name`
+    ? `"${publisher}" is reserved for official Kairo plugins; use your own name`
     : null
 }
 

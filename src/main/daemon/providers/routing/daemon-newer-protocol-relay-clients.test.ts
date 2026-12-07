@@ -17,7 +17,7 @@ vi.mock('./daemon-newer-protocol-hold', () => ({
 const { newerDaemonRelayClients, newerDaemonUnreachable } =
   await import('./daemon-newer-protocol-relay-clients')
 
-describe("a newer Orca's daemon, from an older app", () => {
+describe("a newer Kairo's daemon, from an older app", () => {
   afterAll(() => rmSync(runtimeDir, { recursive: true, force: true }))
 
   it('only ever carries relay requests, and never a spawn or a notify', async () => {

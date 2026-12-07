@@ -1,7 +1,7 @@
-// Who an Orca child is: its terminal, pane, chat session, launch, hook channel, bot, agent team, host
-// stamp and remote target. Each child gets these from the Orca that starts it. A host process (the
+// Who a Kairo child is: its terminal, pane, chat session, launch, hook channel, bot, agent team, host
+// stamp and remote target. Each child gets these from the Kairo that starts it. A host process (the
 // desktop app, Electron serve, orcad, the terminal daemon) is never such a child itself, so any copy it
-// inherited names a terminal or agent of whichever Orca launched it, and a child holding it could pass
+// inherited names a terminal or agent of whichever Kairo launched it, and a child holding it could pass
 // as that owner terminal.
 import {
   BOT_TOOLS_TOKEN_ENV,

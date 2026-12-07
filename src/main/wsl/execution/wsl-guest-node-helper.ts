@@ -49,7 +49,7 @@ async function findBundledHelper(filename: string): Promise<string | null> {
 // Per distro: the pinned Node and each helper's guest path, so a warm run is one wsl.exe, not six.
 const resolvedGuests = new Map<string, { node: string; helpers: Map<string, string> }>()
 
-/** Runs a bundled guest helper on Orca's pinned Node inside the distro; returns its stdout. */
+/** Runs a bundled guest helper on Kairo's pinned Node inside the distro; returns its stdout. */
 export async function runWslGuestNodeHelper(args: {
   distro: string
   helperFilename: string

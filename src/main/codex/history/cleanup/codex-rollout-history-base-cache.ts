@@ -11,7 +11,7 @@ export type CachedRolloutLinks = {
   attachedTo: string | null
 }
 
-/** Each rollout's settled fork/attached links, kept across sweeps in Orca's data folder. */
+/** Each rollout's settled fork/attached links, kept across sweeps in Kairo's data folder. */
 export type CodexRolloutHistoryBaseCache = {
   get(rolloutId: string): CachedRolloutLinks | undefined
   set(rolloutId: string, base: string | null, attachedTo: string | null): Promise<void>

@@ -300,7 +300,7 @@ export class AcpRelayAckFloor implements ProviderRelayAckFloor {
     this.calls.delete(toolCallId)
   }
 
-  /** Answered or failed: its calls Orca backgrounds are restated from their saved rows instead.
+  /** Answered or failed: its calls Kairo backgrounds are restated from their saved rows instead.
    *  `answered`: ended by an answer the app reads after it (a promise's turn), so what the agent
    *  began after the last answer line belongs to its next turn and stays. */
   endTurn(answered = false): void {

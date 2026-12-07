@@ -62,7 +62,7 @@ function newestTicket(): {
 }
 
 /** The bot's description: the first paragraph of its SOUL.md, read on its host. It follows every
- *  save made here (Settings' Soul field or SOUL.md's editor tab), reads again when Orca regains
+ *  save made here (Settings' Soul field or SOUL.md's editor tab), reads again when Kairo regains
  *  focus (the bot or another app may have changed it), and when the host comes back. */
 export function useBotSoulDescription(listedHome: BotHome | null): string | null {
   const t = useTranslate()

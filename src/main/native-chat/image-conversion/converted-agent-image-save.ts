@@ -56,7 +56,7 @@ export async function saveConvertedAgentImage(args: {
 export async function discardConvertedAgentImages(paths: unknown): Promise<void> {
   for (const filePath of Array.isArray(paths) ? paths : []) {
     if (typeof filePath === 'string' && temporaryCopies.delete(filePath)) {
-      // Only the file Orca wrote, then its folder if nothing else landed there.
+      // Only the file Kairo wrote, then its folder if nothing else landed there.
       await rm(filePath, { force: true }).catch(() => {})
       await rmdir(path.dirname(filePath)).catch(() => {})
     }

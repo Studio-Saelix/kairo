@@ -1,7 +1,7 @@
-// A teammate's phone reaching an agent shared with them. The phone has no Orca sign-in of its own, so
+// A teammate's phone reaching an agent shared with them. The phone has no Kairo sign-in of its own, so
 // the teammate's computer asks the agent's host for a second key, a child of its own, and hands it over
-// their existing pairing. The phone then reaches the host over Orca Relay on its own, and holds messages
-// in Orca Cloud with a share credential whose hash the host installed there.
+// their existing pairing. The phone then reaches the host over Kairo Relay on its own, and holds messages
+// in Kairo Cloud with a share credential whose hash the host installed there.
 import * as z from 'zod'
 import { isDevicePublicKeyB64 } from '../remote-runtime/pairing/device-key-proof'
 import { BotShareIdSchema } from './bot-team-shares'
@@ -117,7 +117,7 @@ export const SharedBotPhoneGrant = SharedBotPhoneShare.extend({
 export type SharedBotPhoneGrant = z.infer<typeof SharedBotPhoneGrant>
 
 /** Why a computer gave its phone no grant: the agent isn't shared with it now, or its host isn't
- *  reachable to ask, or the host or Orca Cloud refused. */
+ *  reachable to ask, or the host or Kairo Cloud refused. */
 export const SHARED_BOTS_PHONE_ERRORS = {
   unknownShare: 'shared_bot_unknown',
   hostOffline: 'shared_bot_host_offline',

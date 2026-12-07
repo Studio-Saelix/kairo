@@ -1,4 +1,4 @@
-// The text of the person's message a bot's turn answers, as Orca records it on the turn.
+// The text of the person's message a bot's turn answers, as Kairo records it on the turn.
 import type { AgentJournalItemBody } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 

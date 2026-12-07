@@ -1,5 +1,5 @@
 // The desktop's reads of the GitHub routes; the cloud's side lands with them (plan G3).
-// Every route acts as the caller's Orca account: confirm and set-default touch only that account's
+// Every route acts as the caller's Kairo account: confirm and set-default touch only that account's
 // own link and default, and a link token is single use.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
@@ -23,7 +23,7 @@ const GitHubUser = lazyZodSchema(() =>
   })
 )
 
-/** One GitHub user the Orca account is linked as; each counts as the owner. */
+/** One GitHub user the Kairo account is linked as; each counts as the owner. */
 const GitHubLinkedAccount = lazyZodSchema(() =>
   GitHubUser.extend({
     /** The ids of the installations this user can see. */
@@ -34,13 +34,13 @@ const GitHubLinkedAccount = lazyZodSchema(() =>
 )
 export type ConnectorGitHubLinkedAccount = z.infer<typeof GitHubLinkedAccount>
 
-// GET `${github}/state`: the GitHub users this Orca account is linked as, and the Orca app's
+// GET `${github}/state`: the GitHub users this Kairo account is linked as, and the Kairo app's
 // installations they can see.
 export const ConnectorGitHubState = lazyZodSchema(() =>
   z.object({
-    /** GitHub's install page for the Orca app, signed for this account. */
+    /** GitHub's install page for the Kairo app, signed for this account. */
     installUrl: z.string().url(),
-    /** The first linked user; null until the owner connects GitHub from Orca. */
+    /** The first linked user; null until the owner connects GitHub from Kairo. */
     account: GitHubUser.nullable(),
     /** Every linked user, oldest first; missing from an older cloud, which links one (`account`).
      *  Read entry by entry: an entry this build can't read is left out, never the whole list, since a

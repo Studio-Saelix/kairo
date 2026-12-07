@@ -32,13 +32,13 @@ function offline(name: string, error: string): RemoteServerUpdateEntry {
 const offlineEntries = [
   offline(
     'studio-mac',
-    'Could not connect to the remote Orca runtime at ws://100.101.12.7:6768: the host did not answer, so anything running on it is unverifiable. The server may be offline on your tailnet, or its Tailscale Funnel reverted to tailnet-only. Confirm it’s reachable; re-pair only when adding a new device, since already-paired devices reconnect with their saved token.'
+    'Could not connect to the remote Kairo runtime at ws://100.101.12.7:6768: the host did not answer, so anything running on it is unverifiable. The server may be offline on your tailnet, or its Tailscale Funnel reverted to tailnet-only. Confirm it’s reachable; re-pair only when adding a new device, since already-paired devices reconnect with their saved token.'
   ),
   offline(
     'office-linux',
-    'Could not connect to the remote Orca runtime at ws://192.168.1.40:6768: the host did not answer, so anything running on it is unverifiable. If the server is on another network, connect both devices to Tailscale and pair using its Tailscale address (100.x or a *.ts.net name). See https://tailscale.com/download.'
+    'Could not connect to the remote Kairo runtime at ws://192.168.1.40:6768: the host did not answer, so anything running on it is unverifiable. If the server is on another network, connect both devices to Tailscale and pair using its Tailscale address (100.x or a *.ts.net name). See https://tailscale.com/download.'
   ),
-  offline('build-box', 'Could not connect to the remote Orca runtime.')
+  offline('build-box', 'Could not connect to the remote Kairo runtime.')
 ]
 
 const entries = [

@@ -28,7 +28,7 @@ export async function openLocalRegularFile(
   filePath: string
 ): Promise<{ handle: FileHandle; stats: Stats }> {
   // A UNC drive-mount file opens only through its drive path. Reading a *.asar must not pin it
-  // open on Windows, or deleting it fails with EBUSY until Orca exits.
+  // open on Windows, or deleting it fails with EBUSY until Kairo exits.
   const handle = await openWithoutArchiveLock(windowsFsPath(filePath), LOCAL_READ_OPEN_FLAGS)
   try {
     const stats = await handle.stat()

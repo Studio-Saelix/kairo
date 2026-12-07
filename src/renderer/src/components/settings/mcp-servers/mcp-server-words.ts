@@ -58,7 +58,7 @@ export type McpRowStatus = {
   replacesLine: boolean
 }
 
-/** Orca's own sign-in that the user must (re)do: the row offers Sign in. */
+/** Kairo's own sign-in that the user must (re)do: the row offers Sign in. */
 export function mcpServerNeedsSignIn(server: McpServer): boolean {
   return server.signIn !== undefined && server.signIn.state !== 'signed-in'
 }
@@ -169,7 +169,7 @@ export function mcpAgentProblemText(agent: string, problem: McpAgentProblem, t: 
     : problem.detail
 }
 
-/** An agent as the host names it: Orca's label for one it knows, else the host's id. */
+/** An agent as the host names it: Kairo's label for one it knows, else the host's id. */
 export function mcpAgentLabel(agent: string): string {
   return isTuiAgent(agent) ? getAgentLabel(agent) : agent
 }

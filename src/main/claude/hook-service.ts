@@ -220,7 +220,7 @@ export class ClaudeHookService {
     }
     if (options.configDir === undefined) {
       const merged = nextConfig.hooks ?? {}
-      // applyManagedHooks appends Orca's entry last per event; reuse it so a user's async choice carries over.
+      // applyManagedHooks appends Kairo's entry last per event; reuse it so a user's async choice carries over.
       publishClaudeHookPlugin(this.options.agent, () =>
         Object.fromEntries(
           plan.install.map(({ eventName }) => [eventName, merged[eventName].slice(-1)])

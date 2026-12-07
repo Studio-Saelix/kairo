@@ -31,7 +31,7 @@ type OpenPopup = {
 /**
  * Why remember blur closes: clicking the button of an open popup blurs (and closes) the popup
  * before the click lands, which would reopen it; Chrome treats that click as "close". A press in
- * Orca's window that dismisses the popup on Linux counts the same way.
+ * Kairo's window that dismisses the popup on Linux counts the same way.
  */
 const TOGGLE_AFTER_BLUR_MS = 400
 
@@ -79,7 +79,7 @@ export type BrowserExtensionPopupOptions = {
   /** Relative to the extension root, as manifest/action.setPopup give it. */
   popupPath: string
   anchor: BrowserExtensionAnchorRect
-  /** Web links the popup opens with target=_blank go to a new Orca tab. */
+  /** Web links the popup opens with target=_blank go to a new Kairo tab. */
   openTab: (url: string) => void
 }
 
@@ -92,7 +92,7 @@ function popupUrl(extensionId: string, popupPath: string): string {
 }
 
 /**
- * The action popup: a frameless child of Orca's window under the clicked button, loaded in the
+ * The action popup: a frameless child of Kairo's window under the clicked button, loaded in the
  * extension's profile session (whose preload gives it the extension APIs). It follows its content's
  * size within Chrome's limits and closes on blur (see watchBrowserExtensionPopupDismissal), Escape
  * or a second click.
@@ -123,7 +123,7 @@ export function openBrowserExtensionPopup(options: BrowserExtensionPopupOptions)
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
-      // Why: framed extension pages need Orca's preload (safety: main-window-webview-security.ts).
+      // Why: framed extension pages need Kairo's preload (safety: main-window-webview-security.ts).
       nodeIntegrationInSubFrames: true,
       webSecurity: true
     }

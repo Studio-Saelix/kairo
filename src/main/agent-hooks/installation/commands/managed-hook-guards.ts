@@ -5,7 +5,7 @@ export function escapeRegExp(value: string): string {
 }
 
 // Guards written by earlier Kairo builds around managed hook commands; kept only so an upgrade
-// can recognise and replace them, never so an Orca command matches.
+// can recognise and replace them, never so a Kairo command matches.
 export const NATIVE_HOOK_GUARD = /^(?:if defined KAIRO_AGENT_HOOK|if "%KAIRO_AGENT_HOOK%"=="1")\s+/i
 
 // Fork builds before the native exe wrote this exact guard before the script-path branch.

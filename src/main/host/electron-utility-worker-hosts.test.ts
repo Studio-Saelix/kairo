@@ -237,7 +237,7 @@ describe('installElectronHeavyWorkerHost worktree catalog folding', () => {
     expect(spawns[0]).toMatchObject({ name: 'orca-workspace-space-scan' })
     expect(spawns[0]?.relayBudgetBytes).toBeUndefined()
     expect(spawns[1]).toMatchObject({
-      name: 'orca-worktree-catalog',
+      name: 'kairo-worktree-catalog',
       relayBudgetBytes: 32 * 2 ** 20
     })
 
@@ -344,7 +344,7 @@ describe('installElectronHeavyWorkerHost worktree catalog folding', () => {
     expect(paused7500).toHaveLength(7_500)
     expect(fallbackSpy).not.toHaveBeenCalled()
     expect(mocks.inProcessWorkers).toHaveLength(1)
-    expect(mocks.inProcessWorkers[0]!.name).toBe('orca-worktree-catalog')
+    expect(mocks.inProcessWorkers[0]!.name).toBe('kairo-worktree-catalog')
 
     const request = {
       repo: {
@@ -368,7 +368,7 @@ describe('installElectronHeavyWorkerHost worktree catalog folding', () => {
     const hostedAgain = requestDetectedGitWorktreesFromWorker(request)
     expect(mocks.inProcessWorkers).toHaveLength(1)
     expect(child0.posted.findLast((msg) => msg.type === 'spawn')).toMatchObject({
-      name: 'orca-worktree-catalog',
+      name: 'kairo-worktree-catalog',
       relayBudgetBytes: 32 * 2 ** 20
     })
     expect((await fallbackInFlight).rows).toHaveLength(1)

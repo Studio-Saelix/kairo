@@ -1,4 +1,4 @@
-// `bots.composio.*`: a bot's Composio apps, read and connected by Orca with the owner's key.
+// `bots.composio.*`: a bot's Composio apps, read and connected by Kairo with the owner's key.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { ComposioSetupAppSchema } from '../composio/composio-setup-card'

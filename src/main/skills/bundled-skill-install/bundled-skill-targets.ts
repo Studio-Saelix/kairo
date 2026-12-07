@@ -30,7 +30,7 @@ export type BundledSkillTargetRequest = {
   >
   /** Detected or `--agent` agents; empty means the shared root only (`--agent universal`). */
   agents: readonly SkillInstallProviderId[]
-  /** From `resolveSkillProviderRoots` (`CLAUDE_CONFIG_DIR`, `GROK_HOME`, Orca's Claude profile). */
+  /** From `resolveSkillProviderRoots` (`CLAUDE_CONFIG_DIR`, `GROK_HOME`, Kairo's Claude profile). */
   providerRootOverrides?: SkillProviderRootOverrides
 }
 
@@ -113,7 +113,7 @@ export async function resolveBundledSkillTargets(
   return [...roots.values()]
 }
 
-/** Whether the link at `path` resolves to `realPath`, or names it, as Orca's links to the shared slot do. */
+/** Whether the link at `path` resolves to `realPath`, or names it, as Kairo's links to the shared slot do. */
 export async function linkPointsAt(
   filesystem: BundledSkillFilesystem,
   path: string,

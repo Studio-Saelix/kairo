@@ -129,7 +129,7 @@ describe('Antigravity ACP MCP server isolation scoping', () => {
       botId: 'bot-a'
     })
     const [wrappedWin] = await wrapAntigravityAcpMcpServers('antigravity', [raw], '/tmp', {
-      launcher: 'C:\\Users\\alice\\AppData\\Local\\Programs\\Orca\\orca.cmd',
+      launcher: 'C:\\Users\\alice\\AppData\\Local\\Programs\\Kairo\\orca.cmd',
       platform: 'win32',
       botId: 'bot-a'
     })

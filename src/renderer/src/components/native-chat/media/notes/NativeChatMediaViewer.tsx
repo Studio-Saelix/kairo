@@ -200,7 +200,7 @@ function ViewerBody({
     metaWheelZooms: true,
     onClickOutsideContent: !loaded ? undefined : annotating ? NOOP : handleScrimClick
   })
-  // ⌘+ ⌘− ⌘0 zoom here as in Orca's other image viewers.
+  // ⌘+ ⌘− ⌘0 zoom here as in Kairo's other image viewers.
   useViewerZoomCommands(panZoom, 'popup')
   const { setCanvas, canvasHandlers, cursor, scale, offset: viewOffset } = panZoom
   const imageCursor = !annotating && (cursor === 'zoom-in' || cursor === 'zoom-out')

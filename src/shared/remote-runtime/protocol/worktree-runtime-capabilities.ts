@@ -67,7 +67,7 @@ export const WORKTREE_CLIENT_AUTOMATION_PROVENANCE_RUNTIME_CAPABILITY =
 export const WORKTREE_CREATE_AGENT_OPTIONS_RUNTIME_CAPABILITY =
   'worktree.create-agent-options.v1' as const
 
-// Hosts that save a parent from another Orca store; older hosts strip `crossStoreParent` and write no link.
+// Hosts that save a parent from another Kairo store; older hosts strip `crossStoreParent` and write no link.
 export const WORKTREE_CROSS_STORE_LINEAGE_RUNTIME_CAPABILITY =
   'worktree.lineage.crossMachine' as const
 

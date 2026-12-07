@@ -19,7 +19,7 @@ const DEV_OVERRIDES = {
   ORCA_CLOUD_AUTH_TOKEN: 'dev-token'
 }
 
-describe('Kairo refuses every Orca-hosted cloud path', () => {
+describe('Kairo refuses every Kairo-hosted cloud path', () => {
   afterEach(() => installFakeAppEnvironment())
 
   it('ignores cloud environment overrides in packaged builds', () => {

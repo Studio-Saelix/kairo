@@ -33,7 +33,7 @@ export function typedByOf(context: {
   const connectionClaim =
     context.clientKind === 'mobile' ? undefined : (context.deviceSelf?.orcaAccount() ?? null)
   const claim = context.runtime.pairedDeviceAccount?.(caller.deviceId, connectionClaim)
-  // Null when signed out, and in `orca serve`: nothing to compare with, so no message is another's.
+  // Null when signed out, and in `kairo serve`: nothing to compare with, so no message is another's.
   const hostAccountId = claim
     ? (context.runtime.getConnectorCloud?.()?.signedInAccount() ?? null)
     : null

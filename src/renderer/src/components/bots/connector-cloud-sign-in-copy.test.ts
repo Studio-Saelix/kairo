@@ -3,7 +3,7 @@ import { botGitHubErrorMessage } from './github/bot-github-copy'
 import { botLinearErrorMessage } from './linear/bot-linear-copy'
 import { botSlackErrorMessage } from './slack/bot-slack-copy'
 
-it('names Kairo Cloud, never Orca Cloud, when a connector needs sign-in', () => {
+it('names Kairo Cloud, never Kairo Cloud, when a connector needs sign-in', () => {
   const messages = [
     botGitHubErrorMessage('signed_out', null),
     botGitHubErrorMessage('cloud_unreachable', null),
@@ -14,6 +14,6 @@ it('names Kairo Cloud, never Orca Cloud, when a connector needs sign-in', () => 
   ]
   for (const message of messages) {
     expect(message).toContain('Kairo Cloud')
-    expect(message).not.toContain('Orca')
+    expect(message).not.toContain('Kairo')
   }
 })

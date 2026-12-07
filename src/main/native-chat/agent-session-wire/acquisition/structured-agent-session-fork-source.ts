@@ -153,7 +153,7 @@ async function resolveForkSource(input: StructuredAgentSessionForkInput) {
       )
     let selected = boundary(capability)
     // The agent's own copy reaches only its latest reply and needs its saved conversation and an
-    // agent build that copies; Orca copies the rest.
+    // agent build that copies; Kairo copies the rest.
     if (
       capability === 'tip' &&
       declared?.portableFork &&

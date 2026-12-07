@@ -1,4 +1,4 @@
-// Google rules ride the host's automation tick beside Look around, on desktop and `orca serve` alike.
+// Google rules ride the host's automation tick beside Look around, on desktop and `kairo serve` alike.
 import { isGoogleTrigger } from '../../shared/automation-google-triggers'
 import type { AutomationService } from '../automations/automation-service'
 import type { Store } from '../persistence/loading-store/store'

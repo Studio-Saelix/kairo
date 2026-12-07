@@ -11,7 +11,7 @@ export const GOOGLE_REVOKE_URL = 'https://oauth2.googleapis.com/revoke'
 const REQUEST_TIMEOUT_MS = 15_000
 
 export type GoogleHttp = MainHttpClient['fetch']
-// Desktop sends through Orca's proxy settings. Omit cookies: Google auth here is the token or form alone.
+// Desktop sends through Kairo's proxy settings. Omit cookies: Google auth here is the token or form alone.
 // no-store keeps mail and Drive bytes out of Chromium's disk cache, as Node fetch never cached.
 export const defaultGoogleHttp: GoogleHttp = (url, init) =>
   getMainHttpClient().fetch(url, { ...init, credentials: 'omit', cache: 'no-store' })

@@ -51,7 +51,7 @@ export function getAgentHookConfigPaths(status: AgentHookInstallStatus): string[
 }
 
 // Reserve version bumps for wire changes. Endpoint files are additive; no durable pre-rollout v1 fleet needs distinguishing, and Cursor scripts rewrite on install. Mismatches warn about stale scripts.
-/** Set only by Kairo PTYs so Kairo-installed hooks no-op in an Orca session. */
+/** Set only by Kairo PTYs so Kairo-installed hooks no-op in a Kairo session. */
 export const KAIRO_AGENT_HOOK_ENV = 'KAIRO_AGENT_HOOK' as const
 
 export const ORCA_HOOK_PROTOCOL_VERSION = '1' as const

@@ -1,4 +1,4 @@
-// The agents other people shared with this Orca account, one entry per share: this device's keys for it,
+// The agents other people shared with this Kairo account, one entry per share: this device's keys for it,
 // the host's offer and the relay resume credential. Kept apart from the paired-server registry, which
 // older builds read and would dial as a paired server. It holds each share's keys, so a save keeps
 // every field and entry this build can't read, as written.
@@ -276,7 +276,7 @@ export class SharedBotHostStore {
 
   put(entry: SharedBotHostEntry): void {
     if (this.hasUnread(entry.shareId)) {
-      console.warn('[shared-agents] not keeping a second entry for a share this Orca cannot read')
+      console.warn('[shared-agents] not keeping a second entry for a share this Kairo cannot read')
       return
     }
     this.removed.delete(entry.environmentId)
@@ -344,7 +344,7 @@ export class SharedBotHostStore {
   private write(entries: SharedBotHostEntry[]): void {
     // Memory follows only what the file keeps: an unsaved entry would pair with keys nothing keeps.
     if (this.unreadable) {
-      console.warn('[shared-agents] not saving shared agents over a file this Orca cannot read')
+      console.warn('[shared-agents] not saving shared agents over a file this Kairo cannot read')
       return
     }
     this.entries = entries

@@ -170,9 +170,9 @@ export async function escalateChatWorkerError(
       kind === 'usageLimitReached' && request.kind === 'turn'
         ? await readChatWorkerUsageLimit(request.sessionId, request.id)
         : null
-    // A worker an earlier Orca started that can't come back after the restart: nothing runs it, and each
+    // A worker an earlier Kairo started that can't come back after the restart: nothing runs it, and each
     // mail would only fail the same restart again, so the Dispatch fails once and its Task can start
-    // again. Unknown liveness is no proof, and a worker of this Orca, or a chat assigned a Task directly
+    // again. Unknown liveness is no proof, and a worker of this Kairo, or a chat assigned a Task directly
     // (it has no worker row to say who started it), reports a rest as before.
     const startedEarlier = (dispatchId: string): boolean => {
       const worker = db.getWorkerDispatch(dispatchId)
@@ -280,7 +280,7 @@ export async function escalateChatWorkerError(
           fence: `${REQUEST_FENCE}${request.sessionId}:${request.kind}:${request.id}`,
           legacyStopKey: `request:${request.kind}:${request.id}`,
           legacyReportId: escalationId(dispatch.id, request),
-          // The limit was the worker's last news and Orca still continues it: no news. Safe for any
+          // The limit was the worker's last news and Kairo still continues it: no news. Safe for any
           // turn because coordinator mail waits behind a usage-limited turn (readFailedTurnHold).
           ...(limit?.continues && lastReportWasUsageLimit(db, dispatch, from)
             ? { unreported: true as const }

@@ -122,7 +122,7 @@ function seedSingleDevinSession(dbPath: string, workspaceDir: string): void {
   }
 }
 
-describe('Orca journal FTS preservation on skipped or non-ENOENT discovery failures', () => {
+describe('Kairo journal FTS preservation on skipped or non-ENOENT discovery failures', () => {
   let root = ''
 
   beforeEach(async () => {

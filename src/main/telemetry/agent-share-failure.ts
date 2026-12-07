@@ -17,7 +17,7 @@ export function reportAgentShareFailure(failure: AgentShareFailure): void {
 
 type CloudReason = (typeof AGENT_SHARE_CLOUD_REASONS)[number]
 
-/** An Orca Cloud failure as a closed reason: its error code when it is one we name, else its status. */
+/** A Kairo Cloud failure as a closed reason: its error code when it is one we name, else its status. */
 export function agentShareCloudReason(
   failure: Pick<ConnectorFailure, 'status' | 'error'>
 ): CloudReason {

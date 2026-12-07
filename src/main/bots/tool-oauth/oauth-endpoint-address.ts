@@ -1,4 +1,4 @@
-// The addresses an OAuth endpoint stands for, so an app on the public internet can't point Orca's
+// The addresses an OAuth endpoint stands for, so an app on the public internet can't point Kairo's
 // token requests into the user's own network.
 import { lookup } from 'node:dns/promises'
 import { isIP } from 'node:net'

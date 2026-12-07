@@ -7,7 +7,7 @@ export type RemoteChatImageUrl = {
 
 /**
  * Classify a chat/markdown image source that would trigger a remote HTTP(S) fetch.
- * Returns null for local files, data:/blob: inline images, and Orca internal schemes.
+ * Returns null for local files, data:/blob: inline images, and Kairo internal schemes.
  */
 export function classifyRemoteChatImageUrl(rawSrc: string | undefined): RemoteChatImageUrl | null {
   const trimmed = rawSrc?.trim()

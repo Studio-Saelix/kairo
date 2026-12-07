@@ -485,7 +485,7 @@ describe('legacy host Antigravity preflight probes (STA-21575)', () => {
         timeoutMs: 15_000
       })
       const hungRejection = expect(hung).rejects.toThrow(
-        'Timed out confirming the executing Orca server.'
+        'Timed out confirming the executing Kairo server.'
       )
       await vi.advanceTimersByTimeAsync(4_000)
       releaseStatus.shift()!()
@@ -539,7 +539,7 @@ describe('legacy host Antigravity preflight probes (STA-21575)', () => {
         isCurrent: () => true,
         timeoutMs: 15_000
       })
-    ).rejects.toThrow('Unable to confirm the executing Orca server. Try again.')
+    ).rejects.toThrow('Unable to confirm the executing Kairo server. Try again.')
   })
 
   it('succeeds after host restart when saved runtimeId lags behind the restarted host (STA-21661)', async () => {
@@ -619,7 +619,7 @@ describe('legacy host Antigravity preflight probes (STA-21575)', () => {
           isCurrent: () => true,
           timeoutMs: 15_000
         })
-      ).rejects.toThrow('Unable to confirm the executing Orca server. Try again.')
+      ).rejects.toThrow('Unable to confirm the executing Kairo server. Try again.')
       expect(sent.map((frame) => frame.method)).toEqual(['status.get'])
     }
 
@@ -675,7 +675,7 @@ describe('legacy host Antigravity preflight probes (STA-21575)', () => {
           isCurrent: () => true,
           timeoutMs: 15_000
         })
-      ).rejects.toThrow('Unable to confirm the executing Orca server. Try again.')
+      ).rejects.toThrow('Unable to confirm the executing Kairo server. Try again.')
       expect(sent.map((frame) => frame.method)).toEqual(['status.get'])
     }
   })

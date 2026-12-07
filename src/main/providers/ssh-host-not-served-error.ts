@@ -2,7 +2,7 @@
 export const SSH_HOST_NOT_SERVED_MESSAGE =
   'Remote connection dropped. Click Reconnect on the SSH target before retrying.'
 
-/** Reconnecting cannot help: only the host's Orca server could delete there, and it lacks this project. */
+/** Reconnecting cannot help: only the host's Kairo server could delete there, and it lacks this project. */
 export const SSH_WORKTREE_REMOVAL_NOT_SERVED_MESSAGE =
   'Kairo can’t delete this workspace on its SSH host because its project isn’t served by Kairo’s server there. Remove it from Kairo instead; files on the host are left untouched.'
 

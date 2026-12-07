@@ -22,7 +22,7 @@ import {
 export type { Connect, HttpConnection, UpstreamTransport } from './mcp-http-bridge-protocol'
 
 /**
- * stdio to a Streamable HTTP server. When a send fails (Orca restarted, so its relay moved and its
+ * stdio to a Streamable HTTP server. When a send fails (Kairo restarted, so its relay moved and its
  * token changed, or the server dropped the session), it asks the host again, replays the agent's
  * handshake on a fresh session and sends the message once more.
  */
@@ -301,7 +301,7 @@ export class HttpBridge {
     // and every message waiting behind it, for good.
     const { expired, cancel } = deadline(
       HANDSHAKE_TIMEOUT_MS,
-      'The server didn’t answer after Orca restarted.'
+      'The server didn’t answer after Kairo restarted.'
     )
     const answered = new Promise<JSONRPCMessage>((resolve, reject) => {
       this.replies.set(id, { upstream, resolve, reject })

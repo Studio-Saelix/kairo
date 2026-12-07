@@ -24,7 +24,7 @@ describe('managed-policy-paths', () => {
   it('parses Windows reg.exe query output including REG_DWORD and REG_MULTI_SZ', () => {
     const stdout = [
       '',
-      'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca',
+      'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Kairo',
       '    RequireSignIn    REG_DWORD    0x1',
       '    AllowedOrgIds    REG_MULTI_SZ    org_acme\\0org_beta',
       '    SsoDomainHint    REG_SZ    acme.com',
@@ -41,7 +41,7 @@ describe('managed-policy-paths', () => {
     // Empty REG_SZ values must be preserved (not dropped) so validation fails closed if invalid.
     expect(
       parseWindowsRegQueryOutput(
-        'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca\r\n    RequireSignIn    REG_SZ    \r\n'
+        'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Kairo\r\n    RequireSignIn    REG_SZ    \r\n'
       )
     ).toEqual({ RequireSignIn: '' })
 
@@ -160,22 +160,22 @@ describe('readWindowsManagedPolicy restricted child key and empty row handling',
     expect(result).toEqual({ status: 'none' })
   })
 
-  it('fails closed when StablyAI\\Orca subkey exists but querying it fails (restricted ACL)', async () => {
+  it('fails closed when StablyAI\\Kairo subkey exists but querying it fails (restricted ACL)', async () => {
     const result = await readWindowsManagedPolicy(undefined, async (key) => {
       if (key === 'HKLM\\SOFTWARE\\Policies') {
         return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\r\n')
       }
       if (key === 'HKLM\\SOFTWARE\\Policies\\StablyAI') {
-        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca\r\n')
+        return ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Kairo\r\n')
       }
       return fail()
     })
     expect(result.status).toBe('invalid')
   })
 
-  it('fails closed when StablyAI\\Orca key exists with no values', async () => {
+  it('fails closed when StablyAI\\Kairo key exists with no values', async () => {
     const result = await readWindowsManagedPolicy(undefined, async () =>
-      ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca\r\n')
+      ok('HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Kairo\r\n')
     )
     expect(result.status).toBe('invalid')
   })
@@ -207,7 +207,7 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
 
   it('still enforces a present policy through the native registry when reg.exe times out', async () => {
     const result = await readWindowsManagedPolicy(undefined, regExeSlow, (path) => {
-      expect(path).toBe('SOFTWARE\\Policies\\StablyAI\\Orca')
+      expect(path).toBe('SOFTWARE\\Policies\\StablyAI\\Kairo')
       return {
         RequireSignIn: { name: 'RequireSignIn', type: 4, value: 1 },
         AllowedOrgIds: { name: 'AllowedOrgIds', type: 7, value: ['org_acme'] },
@@ -282,7 +282,7 @@ describe('readWindowsManagedPolicy native fallback when reg.exe is blocked or sl
       async () => ({
         code: 0,
         stdout:
-          'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca\r\n    RequireSignIn    REG_DWORD    0x1\r\n',
+          'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Kairo\r\n    RequireSignIn    REG_DWORD    0x1\r\n',
         timedOut: false,
         outputTruncated: true
       }),

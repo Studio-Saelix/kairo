@@ -72,7 +72,7 @@ it('refuses the user’s New Terminal on a host not connected this session, sayi
   const { created, connect } = service(false)
   created.setVisibleWork(['wsl:ubuntu'])
   await expect(created.ensureForRuntimeCall('wsl:ubuntu')).rejects.toThrow(
-    'The WSL host Ubuntu isn’t connected. Connect it in Settings → Remote Orca Servers.'
+    'The WSL host Ubuntu isn’t connected. Connect it in Settings → Remote Kairo Servers.'
   )
   expect(connect).not.toHaveBeenCalled()
 })
@@ -118,6 +118,6 @@ it('wakes an idle-stopped host that reached Ready this session when its workspac
   await connectedThisSession(created)
   noteWslHostIdleStop('wsl:ubuntu')
   await created.focusHost('wsl:ubuntu')
-  // The wake is the one connect that may boot: Orca stopped this distro itself.
+  // The wake is the one connect that may boot: Kairo stopped this distro itself.
   await vi.waitFor(() => expect(connect).toHaveBeenCalledWith('Ubuntu'))
 })

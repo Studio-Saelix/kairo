@@ -17,7 +17,7 @@ export const PRELOAD_WEB_STORE_EVENT_CHANNEL = 'browserExtension:webStoreEvent'
 
 /**
  * The store page's "Add to Chrome" bridge. Main re-checks the sender (exact origin, top frame,
- * Orca browser tab in a local profile) on every call; this side only relays.
+ * Kairo browser tab in a local profile) on every call; this side only relays.
  */
 export function installChromeWebStoreBridge(): void {
   const electron: { contextBridge: ContextBridge; ipcRenderer: IpcRenderer } = require('electron')

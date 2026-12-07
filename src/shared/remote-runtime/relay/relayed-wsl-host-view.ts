@@ -13,7 +13,7 @@ export type RelayedWslHostView = {
   relay: MobileRelayHostRelay
   /** Stopped on the paired machine: only that machine starts it, never this client. */
   stopped?: true
-  /** Its Orca predates relayed clients: update it on the machine it runs on to open it here. */
+  /** Its Kairo predates relayed clients: update it on the machine it runs on to open it here. */
   needsUpdate?: true
 }
 

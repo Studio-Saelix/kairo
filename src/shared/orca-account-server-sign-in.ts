@@ -9,7 +9,7 @@ export type OrcaAccountStorage =
   | { kind: 'host-key'; warning: string }
   | { kind: 'refused'; reason: string }
 
-/** The host's one Orca account as it reports it to a client. */
+/** The host's one Kairo account as it reports it to a client. */
 export type OrcaAccountServerStatus = {
   state: 'signed-in' | 'signed-out' | 'reconnect-required' | 'unconfigured'
   userId?: string
@@ -18,7 +18,7 @@ export type OrcaAccountServerStatus = {
   orgId?: string
   orgName?: string
   organizations?: OrcaCloudOrgSummary[]
-  /** When Orca Cloud last confirmed the session (capability refresh), epoch ms. */
+  /** When Kairo Cloud last confirmed the session (capability refresh), epoch ms. */
   lastConfirmedAt?: number
   /** Why the host signed out on its own, when it knows. */
   reason?: string
@@ -33,7 +33,7 @@ export type OrcaAccountMachinePlatform = 'macos' | 'linux' | 'windows'
 /** Everything the client needs to build the authorize link; the verifier stays on the host. */
 export type OrcaAccountAuthorizeRequest = {
   authorizeEndpoint: string
-  /** The client refuses when this is not its own Orca Cloud, before spending the single-use code. */
+  /** The client refuses when this is not its own Kairo Cloud, before spending the single-use code. */
   authorizeOrigin: string
   clientId: string
   scope: string
@@ -49,7 +49,7 @@ export type OrcaAccountAuthorizeRequest = {
 }
 
 /** Approve in any browser: the person opens the link, checks the code matches, and approves;
- * the host learns of it from Orca Cloud, so nothing is copied back. */
+ * the host learns of it from Kairo Cloud, so nothing is copied back. */
 export type OrcaAccountApprovalPrompt = {
   kind: 'approve-in-browser'
   verificationUrl: string
@@ -60,12 +60,12 @@ export type OrcaAccountApprovalPrompt = {
 }
 
 // Why a fixed list: a paired computer sends this link and the phone opens it, so the phone can't take
-// that computer's word for which site its Orca Cloud is.
+// that computer's word for which site its Kairo Cloud is.
 // Why a prefix and not `new URL().origin`: React Native's URL reads parts with regexes, not a real
 // parser. The computer always sends the normalized link, so its text starts with the origin and `/`.
 // Keep in step with PRODUCTION_API_BASE_URL in profile-cloud-auth-config.ts if the sign-in host moves.
 const ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES: readonly string[] = ['https://login.onorca.dev/']
-// Kairo Cloud's own sign-in page lives on its compiled API origin, never an Orca host.
+// Kairo Cloud's own sign-in page lives on its compiled API origin, never a Kairo host.
 const KAIRO_CLOUD_SIGN_IN_PAGE_PREFIX = `${resolveKairoCloudApiUrl({ NODE_ENV: 'production' }, true)}/`
 
 /** Whether `url` is an https page of Kairo Cloud's own sign-in site. */
@@ -73,7 +73,7 @@ export function isKairoCloudSignInPage(url: string): boolean {
   return url.startsWith(KAIRO_CLOUD_SIGN_IN_PAGE_PREFIX)
 }
 
-/** Whether `url` is an https page of Orca Cloud's own sign-in site. */
+/** Whether `url` is an https page of Kairo Cloud's own sign-in site. */
 export function isOrcaCloudSignInPage(url: string): boolean {
   return ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
 }
@@ -98,7 +98,7 @@ export type OrcaAccountSignInStatus = {
 
 export type OrcaAccountSignInFrom = 'desktop' | 'terminal' | 'phone'
 
-/** Whether a host's sign-in belongs to the Orca Cloud this client signs in to. */
+/** Whether a host's sign-in belongs to the Kairo Cloud this client signs in to. */
 export function isSameOrcaCloudOrigin(
   request: Pick<OrcaAccountAuthorizeRequest, 'authorizeOrigin' | 'authorizeEndpoint'>,
   clientAuthorizeEndpoint: string

@@ -68,7 +68,7 @@ export type StructuredAgentAccountHomeServices = {
   workspaceTrustRepoDecision: (
     location: AgentSessionExecutionLocation | null
   ) => Parameters<typeof applyStructuredCodexWorkspaceTrust>[0]['repoDecision']
-  /** Orca's data folder on this host, where an agent's chats may keep an account of their own. */
+  /** Kairo's data folder on this host, where an agent's chats may keep an account of their own. */
   stateDirectory: string
   /** The environment a chat start of `agent` on this host would launch from. */
   hostLaunchEnvironment: (agent: string) => Promise<Record<string, string>>
@@ -118,14 +118,14 @@ export type StructuredAgentLaunchCheck = {
 export type StructuredAgentChatProgram = {
   /** Resolves the binary a chat start from `env` runs, spawning nothing; throws launch refusals. */
   resolve: StructuredAgentLaunchCheck['resolveLaunch']
-  /** Whether Orca can download this program on this host when none is found. */
+  /** Whether Kairo can download this program on this host when none is found. */
   installable?: () => boolean
   /** Whether a new chat would run a compatible program the host already has instead. */
   hostAlternative?: (
     env: Record<string, string>,
     settings: AcpHostBackendSettings
   ) => Promise<boolean>
-  /** Whether no release Orca can install runs here, so chats start only on `hostAlternative`. */
+  /** Whether no release Kairo can install runs here, so chats start only on `hostAlternative`. */
   onlyHostAlternative?: () => boolean
 }
 

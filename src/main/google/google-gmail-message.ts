@@ -1,4 +1,4 @@
-// The Gmail message shape Orca reads, and what it takes from one: headers, text and attachments.
+// The Gmail message shape Kairo reads, and what it takes from one: headers, text and attachments.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { GmailAttachment } from '../../shared/google/google-read-types'

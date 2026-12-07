@@ -89,11 +89,11 @@ export type StubOptions = {
   connectionsFail?: boolean
   /** Vercel and a server added by URL, as the bot's tools; Vercel needs sign-in on Codex. */
   tools?: boolean
-  /** The bot's tools, when Orca signs in to them (in place of `tools`). */
+  /** The bot's tools, when Kairo signs in to them (in place of `tools`). */
   owned?: BotOwnTool[]
   /** What each read of the tools' problems answers; none by default. */
   problems?: () => Promise<Record<string, BotToolProblem>>
-  /** How a Connect goes: the browser opens and waits, or the app refuses Orca's registration. */
+  /** How a Connect goes: the browser opens and waits, or the app refuses Kairo's registration. */
   connect?: 'waiting' | 'unsupported'
   /** The host refuses a new address with this message (Add by URL's sorting). */
   addRefused?: string
@@ -102,7 +102,7 @@ export type StubOptions = {
   /** The tool the host answers an add with; Vercel, signed out, by default. */
   added?: BotOwnTool
   /** A web or phone window, whose bots run on its paired server: `paste` signs in there by paste;
-   *  `finishing` has the pasted address being exchanged; `old-host` runs an Orca that can't. */
+   *  `finishing` has the pasted address being exchanged; `old-host` runs a Kairo that can't. */
   host?: 'paste' | 'finishing' | 'old-host'
   /** A Google setup run the host still has open for every bot. */
   googleSetupRunning?: boolean

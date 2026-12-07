@@ -1,6 +1,6 @@
 const COMPAT_LAYER_ENV_KEY = '__COMPAT_LAYER'
 // The Program Compatibility Assistant's Detectors* layers (e.g. DetectorsAppHealth) are applied to
-// Orca.exe by Windows, never chosen by the user; a shimmed Edge relaunches and orphans its PID (#58145).
+// Kairo.exe by Windows, never chosen by the user; a shimmed Edge relaunches and orphans its PID (#58145).
 const AUTO_APPLIED_LAYER_PREFIX = 'DETECTORS'
 
 /** Keeps layers the user chose (e.g. RunAsInvoker) and deletes the variable only when nothing is left. */

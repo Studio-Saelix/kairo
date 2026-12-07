@@ -54,7 +54,7 @@ function sharingHosts(replies: Reply[], account: () => string | null = () => 'ad
   return { hosts, published, fetches: () => fetches }
 }
 
-describe('whether this account’s Orca Cloud takes shares', () => {
+describe('whether this account’s Kairo Cloud takes shares', () => {
   it('says yes on a shares answer, no on an older cloud’s 404, and keeps it when the cloud is unreachable', async () => {
     const { hosts, published } = sharingHosts([
       'unreachable',
@@ -127,7 +127,7 @@ describe('whether this account’s Orca Cloud takes shares', () => {
     }
   })
 
-  it('says no without an Orca Cloud', async () => {
+  it('says no without a Kairo Cloud', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'shared-bot-sharing-'))
     dirs.push(dir)
     const published: SharedBotHostsState[] = []
