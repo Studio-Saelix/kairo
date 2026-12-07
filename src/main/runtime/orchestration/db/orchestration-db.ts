@@ -1,6 +1,6 @@
 import { CrewChanges } from '../crew/crew-changes'
 import Database from '../../../sqlite/sync-database'
-import { WorkerChangeNotifier } from './worker-change-notifier'
+import { WorkerChangeNotifier, type WorkerChangeDb } from './worker-change-notifier'
 import { MIOTSU_OBJECTIVE_SCHEMA_INDEXES } from './miotsu-objective-schema-indexes'
 import { SqliteIdleShrinkTimer } from '../../../sqlite/row-cache/sqlite-idle-shrink-timer'
 import { attachOrchestrationDbMethods } from './attach-orchestration-db-methods'
@@ -77,12 +77,11 @@ class OrchestrationDbCore {
   receiptWriteListener: (() => void) | undefined
   private readonly workerChangeNotifier = new WorkerChangeNotifier({
     getListener: () => this.sessionWorkersListener,
-    getDb: () => this,
+    getDb: () => this as unknown as WorkerChangeDb,
     isClosed: () => this.closed
   })
   private closed = false
   private readonly closeListeners = new Set<() => void>()
-  private changedDispatchIds: Set<string> | null = null
   private workerStatusNoticeSuppressedDepth = 0
   private workerProgressOnlyNoticeDepth = 0
   /** The user's auto-close switch; this runtime's choice also governs the remote workers it coordinates. */
