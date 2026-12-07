@@ -54,11 +54,11 @@ export async function refuseCurrentForRemoval(
         : ''
   throw new RuntimeClientError(
     'invalid_argument',
-    `orca worktree rm needs an explicit workspace; --worktree ${value} is not accepted for removal.${named}`,
+    `kairo worktree rm needs an explicit workspace; --worktree ${value} is not accepted for removal.${named}`,
     {
       current: { resolution, selectors },
       nextSteps: [
-        ...flagsFor.map((flag) => `orca worktree rm ${flag}`),
+        ...flagsFor.map((flag) => `kairo worktree rm ${flag}`),
         ...(resolution === 'unresolved'
           ? ['Find the workspace with `kairo worktree ps --json` and pass its `address.worktree`.']
           : [])

@@ -54,8 +54,8 @@ import { triggerError, triggerSelection } from '../../../platform/haptics/haptic
 type ListedCli = { row: AgentCliUpdateHostRow; updatedTo: string | undefined }
 
 /**
- * The computer's Orca version and, when the computer lets a phone update them, its agent CLIs that
- * have a newer release. With nothing to update it is the plain "Orca version" row.
+ * The computer's Kairo version and, when the computer lets a phone update them, its agent CLIs that
+ * have a newer release. With nothing to update it is the plain "Kairo version" row.
  */
 export function HostUpdatesSection(props: {
   hostId: string
@@ -63,7 +63,7 @@ export function HostUpdatesSection(props: {
   client: RpcClient | null
   online: boolean
   showToast: (message: string) => void
-  /** Arrived from a "needs a newer Orca" notice: open the update, or say how to update. */
+  /** Arrived from a "needs a newer Kairo" notice: open the update, or say how to update. */
   openUpdate?: boolean
 }) {
   const t = useMobileTranslation()
@@ -238,7 +238,7 @@ export function HostUpdatesSection(props: {
     // phone, or one whose updater hasn't found the version yet, updates from its own window.
     (props.openUpdate &&
     (!automatic || (!orcaDue && orca.snapshot?.status.state !== 'not-available'))
-      ? t('host.edit.updateStepsDesktop', 'On the computer, open Orca and check for updates.')
+      ? t('host.edit.updateStepsDesktop', 'On the computer, open Kairo and check for updates.')
       : null)
   if (listed.length === 0 && !orcaDue && !servers.anyDue) {
     const upToDate = orca.snapshot?.status.state === 'not-available'
@@ -249,7 +249,7 @@ export function HostUpdatesSection(props: {
         >
           <ListRow
             key="version"
-            title={t('host.edit.orcaVersion', 'Orca version')}
+            title={t('host.edit.orcaVersion', 'Kairo version')}
             value={installed ?? undefined}
           />
         </SettingsSection>
@@ -283,7 +283,7 @@ export function HostUpdatesSection(props: {
           ) : undefined
         }
         footer={
-          // How to update Orca stays when a CLI update finishes beside it.
+          // How to update Kairo stays when a CLI update finishes beside it.
           updateSteps && anyDone ? (
             <>
               <SettingsNote>{updateSteps}</SettingsNote>
@@ -299,7 +299,7 @@ export function HostUpdatesSection(props: {
         {installed ? (
           <ListRow
             key="orca"
-            title={t('host.updates.orca', 'Orca')}
+            title={t('host.updates.orca', 'Kairo')}
             leading={<OrcaLogo size={13} />}
             subtitle={
               orcaDue

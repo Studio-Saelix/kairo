@@ -34,7 +34,7 @@ function formatGrants(report: PluginValidationReport): string[] {
   return [
     ...formatPluginGrantLines(plugin),
     plugin.needsApproval
-      ? '  Loading or enabling it needs --approve <fingerprint>; Orca prints the fingerprint.'
+      ? '  Loading or enabling it needs --approve <fingerprint>; Kairo prints the fingerprint.'
       : '  Content only: loads without approval.'
   ]
 }
@@ -134,7 +134,7 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
       ctx,
       { path: dir, files },
       [
-        `Wrote Orca plugin typings into ${dir}:`,
+        `Wrote Kairo plugin typings into ${dir}:`,
         ...files.map((file) => `  ${file}`),
         'Extend them from tsconfig.json: { "extends": "./.orca/types/tsconfig.json" }'
       ].join('\n')
@@ -243,7 +243,11 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
       // Why not plugin_invalid: the files are valid; HEAD or the repository is what is missing.
       throw new RuntimeClientError('invalid_argument', result.note ?? 'no catalog release entry', {
         ...result,
-        nextSteps: ['Commit the plugin in a Git repository, then run this again.']
+        nextSteps: [
+          result.gitError
+            ? 'Make sure Git can run here and read the repository, then run this again.'
+            : 'Commit the plugin in a Git repository, then run this again.'
+        ]
       })
     }
     printPluginResult(ctx, result, formatPluginReleaseEntry(result))

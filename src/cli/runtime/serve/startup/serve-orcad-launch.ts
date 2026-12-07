@@ -99,7 +99,7 @@ export function orcadServeProcessSpec(
     // The desktop's profile: its instance lock makes the two refuse each other.
     ORCA_USER_DATA: userDataPath,
     ORCA_VERSION: selection.version,
-    // Always set: a value inherited from an Orca terminal would name another install's copy.
+    // Always set: a value inherited from a Kairo terminal would name another install's copy.
     [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
     [ORCA_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
     // A service manager restarts this server, so it must not run terminals that die with it.

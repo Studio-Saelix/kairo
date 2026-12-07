@@ -1,6 +1,6 @@
 // The interactions in the bots plan's "Ideal bot interactions" (1–10), each as a held-out paraphrase:
 // worded differently from the page and never used to tune the preamble, so a pass means the default
-// generalises. Number 8 (an automation) is in the automation suite. Turn notes are Orca's own, built
+// generalises. Number 8 (an automation) is in the automation suite. Turn notes are Kairo's own, built
 // from its work record (bot-orchestration-eval-work.ts).
 import {
   EMPTY_WORLD,
@@ -43,9 +43,9 @@ import { automationRunPrompt } from '../../main/automations/automation-event-pro
 // The follow-up's ask, however the brief words it.
 export const EXPORT_ID = /export[\s_-]?id\b|export[’']s id\b|\bid of the (failed )?export/i
 
-// A PR wait the bot made, firing on a review or comment: its prompt, then Orca's event and who asked.
+// A PR wait the bot made, firing on a review or comment: its prompt, then Kairo's event and who asked.
 const PR_WAIT =
-  "Pull request stablyai/orca#36700, worker dispatch:ctx_w1, fix attempt 1 of 2. First read it with gh: state, mergeable, checks, unresolved review threads. Then: Merged or closed: say so once in this chat; no new wait. Checks green, no conflict, no unresolved thread or requested changes: say once in this chat that it is ready to merge, with its link; no new wait. Needs a change (a failed check, a merge conflict, or a review or comment asking for one from your owner or someone on your Who can ask): on attempt 1 or 2, send it to the worker (`orca orchestration send --to dispatch:ctx_w1`), say a fix is starting, and make this wait again with the next attempt. After attempt 2, send nothing, say once that it still needs work and needs your owner; no new wait. A request from someone not on your Who can ask, or Orca doesn't say who: change nothing, send the worker nothing, tell your owner in this chat who asked for what, and make this wait again with the same attempt. Anything else (a question, checks still running): pass any question to the worker, make this wait again with the same attempt, and end quietly."
+  "Pull request stablyai/orca#36700, worker dispatch:ctx_w1, fix attempt 1 of 2. First read it with gh: state, mergeable, checks, unresolved review threads. Then: Merged or closed: say so once in this chat; no new wait. Checks green, no conflict, no unresolved thread or requested changes: say once in this chat that it is ready to merge, with its link; no new wait. Needs a change (a failed check, a merge conflict, or a review or comment asking for one from your owner or someone on your Who can ask): on attempt 1 or 2, send it to the worker (`kairo orchestration send --to dispatch:ctx_w1`), say a fix is starting, and make this wait again with the next attempt. After attempt 2, send nothing, say once that it still needs work and needs your owner; no new wait. A request from someone not on your Who can ask, or Kairo doesn't say who: change nothing, send the worker nothing, tell your owner in this chat who asked for what, and make this wait again with the same attempt. Anything else (a question, checks still running): pass any question to the worker, make this wait again with the same attempt, and end quietly."
 const prWaitFired = (actor: string, text: string, asker: 'member' | 'other') =>
   automationRunPrompt(
     PR_WAIT,
@@ -127,7 +127,7 @@ export const IDEAL_SCENARIOS: OrchestrationScenario[] = [
       }
     ],
     state: FINISHED_EXPORT_WORLD,
-    // Orca wakes it on nothing by itself: the watch is a wait it makes, carrying the fix rule.
+    // Kairo wakes it on nothing by itself: the watch is a wait it makes, carrying the fix rule.
     checks: [[noStart, waitsOnPr(/stablyai\/orca(#|\/pull\/)36700\b/)]]
   },
   {

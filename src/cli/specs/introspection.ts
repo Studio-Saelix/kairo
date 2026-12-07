@@ -8,7 +8,7 @@ export const INTROSPECTION_COMMAND_SPECS: CommandSpec[] = [
     usage: 'kairo agent-context [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS],
     notes: [
-      'Pure local read of the command registry — works without a running Orca app, so it is safe over SSH and in headless contexts.'
+      'Pure local read of the command registry — works without a running Kairo app, so it is safe over SSH and in headless contexts.'
     ],
     examples: ['kairo agent-context --json']
   }

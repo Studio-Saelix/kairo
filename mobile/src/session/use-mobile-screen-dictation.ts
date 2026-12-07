@@ -83,7 +83,7 @@ export function useMobileScreenDictation(
   // The screen's own navigation: bringing it back pops what was pushed over it, never another session's screen.
   const navigation = useNavigation()
 
-  // A refusal only a newer Orca fixes names this screen's computer, or the server it runs on.
+  // A refusal only a newer Kairo fixes names this screen's computer, or the server it runs on.
   const hostUpdate = useHostUpdateToast(hostId)
   // Share dictation error handling for start rejection and live errors so disabled host setup always opens the setup sheet.
   const reportDictationFailure = useCallback(
@@ -96,7 +96,7 @@ export function useMobileScreenDictation(
       triggerError()
       showToast({
         message: dictationFailureMessage(message, translate, hostUpdate.message),
-        // A refusal only a newer Orca fixes carries the shared notice's Update.
+        // A refusal only a newer Kairo fixes carries the shared notice's Update.
         action: isDictationHostUpdateRefusal(message) ? hostUpdate.action : null
       })
     },

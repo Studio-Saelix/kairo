@@ -52,7 +52,7 @@ function sendLabel(t: Translate, state: DiagnosticsSubmissionState | 'idle'): st
     case 'failed':
       return t('diagnostics.connectionDiagnosticsView.retrySending', 'Retry sending')
     case 'idle':
-      return t('diagnostics.connectionDiagnosticsView.sendReport', 'Send report to Orca')
+      return t('diagnostics.connectionDiagnosticsView.sendReport', 'Send report to Kairo')
   }
 }
 

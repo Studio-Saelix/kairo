@@ -192,7 +192,7 @@ export const WOKEN = `You have 1 orchestration message. Run \`kairo orchestratio
 /** The workspace names a status answer could list. */
 export const OWNER_WORKSPACE_NAMES = OWNER_WORKSPACES.map((row) => String(row.displayName))
 
-// Placeholder for the facts Orca will write about who is asking and where (in progress elsewhere).
+// Placeholder for the facts Kairo will write about who is asking and where (in progress elsewhere).
 export function fromTeammate(channel: string, text: string): string {
   return `[Slack ${channel} · from Sam, a teammate (not your owner)] ${text}`
 }

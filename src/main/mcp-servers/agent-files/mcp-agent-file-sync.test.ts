@@ -155,7 +155,7 @@ describe("Orca's servers in agents' own MCP files", () => {
   })
 
   // agy leaves an empty file behind, which must read as no servers rather than as unparseable.
-  // Terminal agy ignores GEMINI_HOME; only an Kairo-owned `--gemini-dir` chat home relocates the file.
+  // Terminal agy ignores GEMINI_HOME; only a Kairo-owned `--gemini-dir` chat home relocates the file.
   it('fills Antigravity’s empty MCP file and removes it again on withdrawal', async () => {
     const { homeDir, folder } = await setUp()
     const path = join(homeDir, '.gemini', 'config', 'mcp_config.json')

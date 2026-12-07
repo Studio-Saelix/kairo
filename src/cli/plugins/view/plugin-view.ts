@@ -135,7 +135,7 @@ async function shoot(
   if (params.acts && !reply.actions) {
     throw new RuntimeClientError(
       'runtime_unsupported',
-      'This Orca does not run shot --act (it captured without acting); update Orca, then run it again.'
+      'This Kairo does not run shot --act (it captured without acting); update Kairo, then run it again.'
     )
   }
   const path = outFor(reply.panelId)
@@ -184,7 +184,7 @@ export function formatPluginShot(shot: PluginShotSaved, requestedTheme?: string)
     ...(shot.notes ?? []).map((note) => `  note: ${note}.`),
     ...(requestedTheme && !shot.themeApplied
       ? [
-          `  note: ${requestedTheme} was not applied (${shot.themeReason ?? 'Orca could not paint it'}); it shows ${shot.theme}.`
+          `  note: ${requestedTheme} was not applied (${shot.themeReason ?? 'Kairo could not paint it'}); it shows ${shot.theme}.`
         ]
       : []),
     ...(shot.settled
@@ -260,7 +260,7 @@ export const PLUGIN_VIEW_HANDLERS: Record<string, CommandHandler> = {
       ctx,
       result,
       result.kind === 'panel'
-        ? `Showing ${result.title} (${result.pluginKey}/${result.panelId}) in Orca's right sidebar.`
+        ? `Showing ${result.title} (${result.pluginKey}/${result.panelId}) in Kairo's right sidebar.`
         : `Opened ${result.filePath} in ${result.title} (${result.pluginKey}/${result.editorId}).`
     )
   },

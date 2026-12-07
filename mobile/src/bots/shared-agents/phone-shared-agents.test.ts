@@ -1,6 +1,6 @@
 // A page's call naming a shared agent's host goes over the phone's own path, not the computer: while
 // the host is away a send is sealed to the pinned host key and held with the phone's share credential,
-// later sends in that chat queue behind it, and once Orca Cloud says it landed they go live again.
+// later sends in that chat queue behind it, and once Kairo Cloud says it landed they go live again.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
@@ -103,7 +103,7 @@ describe('a page’s call to a shared agent', () => {
         `Bearer ${credential}`
       )
 
-      // Orca Cloud says the first landed; the second, never read again, reads Not sent past its wait.
+      // Kairo Cloud says the first landed; the second, never read again, reads Not sent past its wait.
       held.setStates([
         { clientMessageId: 'm1', state: 'delivered' },
         { clientMessageId: 'm2', state: 'waiting' }
@@ -139,7 +139,7 @@ describe('a page’s call to a shared agent', () => {
   })
 
   heldIt(
-    'keeps reading held states while one waits, backing off while Orca Cloud does not answer',
+    'keeps reading held states while one waits, backing off while Kairo Cloud does not answer',
     async () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
       try {

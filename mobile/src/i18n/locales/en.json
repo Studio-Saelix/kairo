@@ -55,13 +55,13 @@
       "lastCheckedHours_other": "Last checked {{count}}h ago",
       "lastCheckedDays_one": "Last checked {{count}}d ago",
       "lastCheckedDays_other": "Last checked {{count}}d ago",
-      "updateToVersion": "Update to Orca {{version}}",
+      "updateToVersion": "Update to Kairo {{version}}",
       "checkUpdatesStatus": "Check for updates, {{status}}",
       "checkUpdates": "Check for updates"
     },
     "browserSettingsScreen": {
       "askEachTime": "Ask each time",
-      "desktopBrowser": "Orca browser on desktop",
+      "desktopBrowser": "Kairo browser on desktop",
       "phoneBrowser": "Phone browser",
       "title": "Browser",
       "loadFailed": "Could not load browser preferences. Try again.",
@@ -119,11 +119,11 @@
       "pairDesktop": "Pair a desktop and try again.",
       "connectDesktop": "Connect a desktop and try again.",
       "desktopUnreachable": "Could not reach the desktop. Try again.",
-      "accepted": "Accepted by Orca’s push service. Check for the notification.",
+      "accepted": "Accepted by Kairo’s push service. Check for the notification.",
       "rateLimited": "Too many notifications. Try again later.",
-      "pushServiceFailed": "Could not send through Orca’s push service. Try again.",
-      "hostClockSkew": "The clock on {{host}} is off by {{seconds}} seconds, so Orca’s push service refused it. Set its clock to the correct time and try again.",
-      "hostClockSkewDuration": "The clock on {{host}} is off by {{duration}}, so Orca’s push service refused it. Set its clock to the correct time and try again.",
+      "pushServiceFailed": "Could not send through Kairo’s push service. Try again.",
+      "hostClockSkew": "The clock on {{host}} is off by {{seconds}} seconds, so Kairo’s push service refused it. Set its clock to the correct time and try again.",
+      "hostClockSkewDuration": "The clock on {{host}} is off by {{duration}}, so Kairo’s push service refused it. Set its clock to the correct time and try again.",
       "sendFailed": "Could not send push test.",
       "troubleReceivingAlerts": "Having trouble receiving alerts?",
       "description": "Test push delivery, or a local notification when push is unavailable.",
@@ -133,11 +133,11 @@
       "localTitle": "Test notification",
       "localBody": "Local notification test from this phone.",
       "localScheduled": "{{reason}} Local test scheduled. Check for the notification. This checks display only; it does not verify agent alert delivery.",
-      "disabled": "Notifications are turned off in Orca. Enable notifications and try again.",
+      "disabled": "Notifications are turned off in Kairo. Enable notifications and try again.",
       "osDisabled": "Notifications are turned off in system settings. Allow notifications and try again.",
       "noToken": "No push token is available on this phone.",
       "registrationPending": "Push registration is not ready on this desktop. Try again shortly.",
-      "liveFallbackScheduled": "{{reason}} Local test scheduled. Check for the notification. Live alerts are available while Orca is running and connected.",
+      "liveFallbackScheduled": "{{reason}} Local test scheduled. Check for the notification. Live alerts are available while Kairo is running and connected.",
       "needsNewerOrca": "Push notifications need a newer version."
     },
     "notificationSettingsScreen": {
@@ -222,12 +222,12 @@
         "empty": "No changes yet."
       },
       "githubStatus": {
-        "notInstalled": "Orca not installed",
+        "notInstalled": "Kairo not installed",
         "unlinked": "Not linked"
       },
       "linearStatus": {
         "unlinked": "Not linked",
-        "notInstalled": "Orca not installed"
+        "notInstalled": "Kairo not installed"
       },
       "memoryAlreadySaved": "That fact is already in memory.",
       "memoryNoFact": "Add some words first."
@@ -267,7 +267,7 @@
     "offline": {
       "waitingFor": "Waiting for {{host}}",
       "waiting": "Waiting for host",
-      "message": "Check that the host is awake and Orca is running.",
+      "message": "Check that the host is awake and Kairo is running.",
       "reconnect": "Reconnect"
     },
     "noMatch": {
@@ -286,8 +286,8 @@
       "connectionPreview": "Connects to {{endpoint}}",
       "updateStepsServiceManager": "Update it with its package manager or service manager.",
       "updateStepsSourceCheckout": "Update it from its source checkout.",
-      "updateStepsServer": "Update Orca on the server, then restart it.",
-      "orcaVersion": "Orca version",
+      "updateStepsServer": "Update Kairo on the server, then restart it.",
+      "orcaVersion": "Kairo version",
       "computerNotFound": "This computer isn’t on this phone.",
       "computerRemoved": "This computer was removed.",
       "couldNotLoad": "Couldn’t load this computer.",
@@ -295,7 +295,7 @@
       "editComputer": "Edit computer",
       "save": "Save",
       "removeComputer": "Remove computer",
-      "updateStepsDesktop": "On the computer, open Orca and check for updates."
+      "updateStepsDesktop": "On the computer, open Kairo and check for updates."
     },
     "updates": {
       "cliFailedTitle": "{{product}} update failed",
@@ -316,17 +316,17 @@
       "title": "Updates",
       "updateAll": "Update all",
       "doneNote": "Updated rows leave the list next time you open this screen.",
-      "orca": "Orca",
+      "orca": "Kairo",
       "updatingTo": "Updating to {{version}}…",
       "hide": "Hide",
       "version": "Version",
-      "updateOrca": "Update Orca",
-      "restarting": "Restarting Orca on {{host}}…",
+      "updateOrca": "Update Kairo",
+      "restarting": "Restarting Kairo on {{host}}…",
       "notBack": "{{host}} hasn’t come back",
       "mayStillInstall": "It may still be installing.",
       "checkAgain": "Check again",
       "couldntUpdate": "Couldn’t update",
-      "restartOrca": "Restart Orca",
+      "restartOrca": "Restart Kairo",
       "downloading": "Downloading",
       "percent": "{{percent}}%",
       "download": "Download",
@@ -338,14 +338,14 @@
       "failedDownload": "The download was interrupted.",
       "failedTimeout": "The computer stopped answering about the update.",
       "failedOffline": "Lost the connection to the computer.",
-      "impactUnknown": "Couldn’t check what’s running there. Agents and terminals Orca runs itself will stop.",
+      "impactUnknown": "Couldn’t check what’s running there. Agents and terminals Kairo runs itself will stop.",
       "willRestart": "Will restart",
       "moreRestart": "{{number}} more",
       "chat": "Chat",
       "terminals_one": "{{count}} terminal",
       "terminals_other": "{{count}} terminals",
       "upToDate": "Up to date",
-      "alreadyCurrent": "Orca is up to date",
+      "alreadyCurrent": "Kairo is up to date",
       "serverUpdateAnyway": "Update {{server}} anyway?",
       "updateAnyway": "Update anyway",
       "notNow": "Not now",
@@ -353,13 +353,14 @@
       "updateAnywayCounted": "Terminals are running on this host. They keep running through the update, and their panes reconnect when Kairo’s server restarts.",
       "serverUpdatedTo": "{{server}} updated to {{version}}",
       "sshTerminal": "SSH terminal",
-      "updateComputerFirst": "Update {{computer}} first"
+      "updateComputerFirst": "Update {{computer}} first",
+      "updateInstructions": "Update instructions:"
     },
     "updateNotice": {
-      "toast": "Needs a newer Orca on {{host}}",
+      "toast": "Needs a newer Kairo on {{host}}",
       "update": "Update",
       "howToUpdate": "How to update",
-      "title": "Update Orca on {{host}}"
+      "title": "Update Kairo on {{host}}"
     }
   },
   "app": {
@@ -370,7 +371,7 @@
       "stepProgress": "Step {{step}} of {{total}}"
     },
     "notifications": {
-      "description": "Get agent alerts even when the app is closed. Delivered through Orca’s push service and Apple or Google."
+      "description": "Get agent alerts even when the app is closed. Delivered through Kairo’s push service and Apple or Google."
     },
     "pairConfirm": {
       "pairingFailed": "Pairing failed: {{error}}",
@@ -384,7 +385,7 @@
       "keyFingerprintLabel": "Key fingerprint"
     },
     "pairScan": {
-      "invalidQrCode": "Not a valid Orca QR code",
+      "invalidQrCode": "Not a valid Kairo QR code",
       "invalidPairingCode": "Not a valid pairing code — copy it from your computer and paste again",
       "pairingFailed": "Pairing failed: {{error}}",
       "openSettings": "Open Settings",
@@ -392,14 +393,14 @@
       "pasteCodeMessage": "Copy the code shown under the QR on your computer.",
       "pasteCodePlaceholder": "orca://pair?code=... or paste the code",
       "connecting": "Connecting…",
-      "runtimeAccessLink": "This link is for another Orca app. Scan the code in Settings → Mobile on your computer, or run orca pair --mobile on your server.",
+      "runtimeAccessLink": "This link is for another Kairo app. Scan the code in Settings → Mobile on your computer, or run kairo pair --mobile on your server.",
       "couldNotPair": "Couldn’t pair",
       "pasteCode": "Paste code",
       "retry": "Try again",
       "cameraOff": "Camera is off",
       "allowCameraOrPaste": "Allow the camera to scan, or paste the code.",
       "allowCamera": "Allow camera",
-      "pointAtCode": "Point at the code in Orca on your computer",
+      "pointAtCode": "Point at the code in Kairo on your computer",
       "scanCode": "Scan code",
       "downloadCodeScanned": "That’s the download code. Scan the pairing code in Settings → Mobile on your computer."
     },
@@ -430,7 +431,7 @@
       "weightMedium": "Medium",
       "fontPickerTitle": "Terminal font",
       "fontsOnDevice": "On this device",
-      "fontsIncluded": "Included with Orca",
+      "fontsIncluded": "Included with Kairo",
       "systemMono": "System mono",
       "defaultFont": "Default",
       "resetFont": "Reset font settings",
@@ -451,15 +452,15 @@
   },
   "appMove": {
     "play": {
-      "title": "Orca is now on Google Play",
+      "title": "Kairo is now on Google Play",
       "description": "This app still works, but updates now come from Google Play. Switching takes a few minutes.",
-      "installTitle": "Install Orca from Google Play",
+      "installTitle": "Install Kairo from Google Play",
       "installDescription": "You can do this now, wherever you are.",
       "openGooglePlay": "Open Google Play",
       "cantUseGooglePlay": "I can't use Google Play"
     },
     "download": {
-      "title": "Get the new Orca app",
+      "title": "Get the new Kairo app",
       "description": "This app still works, but updates and security fixes now come through the new app. Switching takes a few minutes.",
       "installTitle": "Download the new app",
       "installDescription": "If your phone asks, allow your browser to install apps.",
@@ -468,7 +469,7 @@
       "keepThisVersionNote": "You'll miss security fixes. We'll remind you in a week."
     },
     "pairTitle": "Pair it with your computer",
-    "pairDescription": "In Orca on your computer, go to Settings → Mobile and scan the code.",
+    "pairDescription": "In Kairo on your computer, go to Settings → Mobile and scan the code.",
     "deleteTitle": "Delete this app",
     "deleteDescription": "Once the new app shows your agents. Until then, keep using this one.",
     "dataKept": "Your agents, chats and workspaces are saved on your computer, so you'll see them all in the new app.",
@@ -525,7 +526,7 @@
       "errors": {
         "ownerSilent": "The device that started this sign-in stopped answering.",
         "superseded": "An account change on this host stopped the sign-in. Start it again.",
-        "noPrompt": "The server's login command didn't show a sign-in link within a minute. Update Orca on the server, then try again.",
+        "noPrompt": "The server's login command didn't show a sign-in link within a minute. Update Kairo on the server, then try again.",
         "failed": "Sign-in failed. Try again."
       },
       "titleClaude": "Sign in to Claude",
@@ -649,7 +650,7 @@
         "reconnecting": "Reconnecting",
         "authFailed": "Needs pairing again"
       },
-      "sendReport": "Send report to Orca",
+      "sendReport": "Send report to Kairo",
       "sendHint": "Redacted: never terminal contents or credentials.",
       "connectionLog": "Connection log",
       "pickComputer": "Connection log for {{name}}, choose computer",
@@ -672,17 +673,17 @@
       "title": "Workspace updates"
     },
     "troubleshootCommonIssues": {
-      "allowNotifications": "Check that system settings allow Orca notifications and that Focus or Do Not Disturb is off.",
+      "allowNotifications": "Check that system settings allow Kairo notifications and that Focus or Do Not Disturb is off.",
       "notificationNetwork": "Try cellular or another Wi-Fi network. If alerts arrive after switching, your network may be delaying delivery.",
       "sameNetwork": "Both devices must be on the same LAN (unless connected through Tailscale).",
       "sameSubnet": "Ethernet and WiFi must share the same subnet.",
       "reconnectWifi": "Try reconnecting WiFi on both devices.",
       "linuxFirewall": "Linux: sudo ufw allow {{port}}",
-      "macosFirewall": "macOS: System Settings → Network → Firewall — allow Orca.",
-      "windowsFirewall": "Windows: Defender Firewall → Allow app — enable Orca for Private networks.",
+      "macosFirewall": "macOS: System Settings → Network → Firewall — allow Kairo.",
+      "windowsFirewall": "Windows: Defender Firewall → Allow app — enable Kairo for Private networks.",
       "restrictedNetwork": "Corporate/school networks may block P2P — try a personal hotspot.",
-      "openDesktop": "Orca must be open on your desktop to accept connections.",
-      "restartDesktop": "Try restarting Orca — the companion server starts on launch.",
+      "openDesktop": "Kairo must be open on your desktop to accept connections.",
+      "restartDesktop": "Try restarting Kairo — the companion server starts on launch.",
       "pairAfterUpdate": "After an update, you may need to re-pair via QR code.",
       "wifiSignal": "Check WiFi signal strength on your phone.",
       "retryHost": "Go back to the host list and tap your host to retry.",
@@ -695,7 +696,7 @@
       "disableVpn": "Disable that VPN or enable split tunneling / \"Allow LAN\".",
       "notificationsIssue": "Notifications don’t arrive",
       "wifiIssue": "Not on the same Wi-Fi",
-      "desktopIssue": "Orca isn’t running on the computer",
+      "desktopIssue": "Kairo isn’t running on the computer",
       "timeoutIssue": "The connection times out",
       "tailscaleIssue": "Tailscale can’t reach it",
       "vpnIssue": "Another VPN is on",
@@ -775,13 +776,13 @@
   },
   "dictation": {
     "setup": {
-      "serverUpdateRequired": "Update Orca on this server to use voice dictation.",
-      "alreadyActive": "Dictation is already in use on the computer or another phone. Update Orca on the computer to dictate from several devices at once.",
+      "serverUpdateRequired": "Update Kairo on this server to use voice dictation.",
+      "alreadyActive": "Dictation is already in use on the computer or another phone. Update Kairo on the computer to dictate from several devices at once.",
       "sessionLimit": "Too many devices are dictating on this computer. Try again when one finishes.",
       "modelBusy": "Another device is dictating with a different speech model. Try again when it finishes.",
       "repairRequired": "Re-pair this phone with the computer to use dictation.",
       "sessionLost": "Dictation lost its connection to the computer. Try again.",
-      "desktopUpdateRequired": "Update the paired desktop Orca app to use mobile voice settings.",
+      "desktopUpdateRequired": "Update the paired desktop Kairo app to use mobile voice settings.",
       "loadFailed": "Failed to load dictation models",
       "downloadFailed": "Failed to start download",
       "deleteFailed": "Failed to delete model",
@@ -848,14 +849,14 @@
   },
   "home": {
     "appUpdateCard": {
-      "title": "Orca {{version}} is available",
-      "updateAccessibilityLabel": "Orca {{version}} is available, tap to update",
-      "dismissAccessibilityLabel": "Dismiss Orca {{version}} update",
+      "title": "Kairo {{version}} is available",
+      "updateAccessibilityLabel": "Kairo {{version}} is available, tap to update",
+      "dismissAccessibilityLabel": "Dismiss Kairo {{version}} update",
       "update": "Update"
     },
     "emptyState": {
       "connectComputer": "Connect your computer",
-      "openSettingsMobile": "Open Orca on your computer, then Settings → Mobile."
+      "openSettingsMobile": "Open Kairo on your computer, then Settings → Mobile."
     },
     "listFooter": {
       "openTasksOn": "Open Tasks on"
@@ -914,7 +915,7 @@
       "active": "Active",
       "emptyTitle": "No usage yet",
       "pairComputer": "Pair a computer to see agent account usage.",
-      "addAccountsOnComputer": "Add accounts in Orca on your computer, in Settings → Accounts.",
+      "addAccountsOnComputer": "Add accounts in Kairo on your computer, in Settings → Accounts.",
       "openComputerAccountsHint": "Opens this computer’s accounts"
     },
     "activeAgents": {
@@ -924,10 +925,10 @@
     "bots": {
       "noBotsTitle": "No bots yet",
       "seeAll": "See all bots",
-      "offOneBody": "To turn them on, open Orca on {{host}} and go to Settings › Bots › Enable bots.",
-      "offServerBody": "To turn them on, open Orca on {{desktop}} and go to Settings › Bots › Enable bots on {{host}}.",
+      "offOneBody": "To turn them on, open Kairo on {{host}} and go to Settings › Bots › Enable bots.",
+      "offServerBody": "To turn them on, open Kairo on {{desktop}} and go to Settings › Bots › Enable bots on {{host}}.",
       "offManyTitle": "Bots are off on your computers",
-      "offManyBody": "To turn them on, open Orca on each computer and go to Settings › Bots › Enable bots.",
+      "offManyBody": "To turn them on, open Kairo on each computer and go to Settings › Bots › Enable bots.",
       "waits": {
         "questions_one": "{{count}} question",
         "questions_other": "{{count}} questions",
@@ -1003,12 +1004,12 @@
       "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "Ignored files could not be fully checked",
       "removeTitle": "Remove workspace",
-      "removeFolderMessage": "Remove \"{{name}}\" from Orca? The folder on disk is kept."
+      "removeFolderMessage": "Remove \"{{name}}\" from Kairo? The folder on disk is kept."
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "Delete \"{{name}}\" ({{branch}})?",
-      "deleteDestroysEnvironment": "This also destroys the environment \"{{environment}}\" that Orca created for it, with any uncommitted work and running terminals on it.",
-      "deleteKeepsEnvironment": "The environment \"{{environment}}\" that Orca created for it keeps running: its recipe has no destroy step.",
+      "deleteDestroysEnvironment": "This also destroys the environment \"{{environment}}\" that Kairo created for it, with any uncommitted work and running terminals on it.",
+      "deleteKeepsEnvironment": "The environment \"{{environment}}\" that Kairo created for it keeps running: its recipe has no destroy step.",
       "sleep": "Sleep",
       "unpin": "Unpin",
       "pin": "Pin",
@@ -1038,7 +1039,7 @@
       "checksPassing": "Checks: Passing",
       "checksFailing": "Checks: Failing",
       "checksPending": "Checks: Pending",
-      "createdFromCli": "Created from Orca CLI",
+      "createdFromCli": "Created from Kairo CLI",
       "createdByNamedAutomation": "Created by automation “{{name}}”",
       "createdByAutomation": "Created by automation",
       "openLinkWithTitle": "Open {{label}}, {{title}}",
@@ -1123,7 +1124,7 @@
       "hostNotFound": "Host not found"
     },
     "serverOwnPairing": {
-      "updateDesktop": "Update Orca on {{desktop}} to keep {{server}} reachable.",
+      "updateDesktop": "Update Kairo on {{desktop}} to keep {{server}} reachable.",
       "failed": "Could not reach {{server}}. Try again while {{desktop}} is awake.",
       "thisServer": "this server",
       "keepReachable": "Keep {{server}} reachable",
@@ -1155,9 +1156,9 @@
       "diagnostics": "Diagnostics"
     },
     "pageRouteUnavailable": {
-      "updateTitle": "Update Orca",
-      "updateMessage": "This screen needs a newer Orca on your phone or on {{host}}.",
-      "updateMessageNoHost": "This screen needs a newer Orca.",
+      "updateTitle": "Update Kairo",
+      "updateMessage": "This screen needs a newer Kairo on your phone or on {{host}}.",
+      "updateMessageNoHost": "This screen needs a newer Kairo.",
       "serverTitle": "Can’t reach this server",
       "serverMessage": "Your phone can’t reach this workspace’s server through {{host}}.",
       "updateFeature": "This screen needs a newer version."
@@ -1198,7 +1199,7 @@
       "notWhileViewing": "Not for the workspace I’m viewing"
     },
     "desktopChannel": {
-      "silentName": "Orca silent notifications",
+      "silentName": "Kairo silent notifications",
       "name": "Desktop Notifications"
     }
   },
@@ -1213,7 +1214,7 @@
       "notNow": "Not now",
       "skipNotifications": "Skip notifications for now",
       "sessionViewLine": "You can change this any time in Settings → Chat.",
-      "notificationsLine": "Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle."
+      "notificationsLine": "Kairo’s push service tells this phone when an agent finishes or needs you while your computer is idle."
     },
     "notificationOnboardingPreview": {
       "codexFinished": "Codex finished",
@@ -1228,8 +1229,9 @@
       "signInRequired": "Sign-in required on {{host}}",
       "signInDetail": "Sign in to Kairo on your desktop to reconnect",
       "hostOffline": "{{host}} is offline",
-      "hostOfflineDetail": "Check it's awake, Orca is running, and you're signed in",
+      "hostOfflineDetail": "Check it's awake, Kairo is running, and you're signed in",
       "relayAccessRefused": "Relay refused access for {{host}}",
+      "relayAccessRefreshDetail": "Connect once on {{host}}’s network to refresh Relay access, or re-pair",
       "rePairDetail": "Re-pair with your desktop",
       "relayUnreachable": "Can't reach Relay",
       "checkConnection": "Check your connection",
@@ -1244,8 +1246,7 @@
       "connectFailed": "Can't connect",
       "reconnecting": "Reconnecting…",
       "connecting": "Connecting…",
-      "labelWithHint": "{{label}} — {{hint}}",
-      "relayAccessRefreshDetail": "Connect once on {{host}}’s network to refresh Relay access, or re-pair"
+      "labelWithHint": "{{label}} — {{hint}}"
     },
     "hostEndpoint": {
       "addressRequired": "Enter a host address.",
@@ -1297,10 +1298,10 @@
       "permission": "Needs attention"
     },
     "hostWorkspaceListStates": {
-      "checkHost": "Check that your computer is awake and Orca is running",
+      "checkHost": "Check that your computer is awake and Kairo is running",
       "loadFailed": "Couldn’t load workspaces",
       "pairingRefused": "Pairing was refused",
-      "pairAgain": "Pair again from Orca on your computer.",
+      "pairAgain": "Pair again from Kairo on your computer.",
       "clearFilters": "Clear filters",
       "noFilterMatches": "No workspaces match filters",
       "empty": "No workspaces",
@@ -1385,7 +1386,7 @@
     "jiraConnectPrompt": {
       "connectOnDesktop": "Connect Jira on your desktop",
       "credentialUnreadable": "Jira is saved but unreadable: {{credentialError}}",
-      "connectHint": "Add your Jira site in Orca desktop under Settings → Integrations, then check again.",
+      "connectHint": "Add your Jira site in Kairo desktop under Settings → Integrations, then check again.",
       "checkAgain": "Check again",
       "connectTitle": "Connect your Jira account",
       "connectMessage": "Browse and start work on your assigned Jira issues directly from Tasks.",
@@ -1607,23 +1608,23 @@
       "where": "Where"
     },
     "protocolBlockScreen": {
-      "updateMobileTitle": "Update Orca Mobile",
+      "updateMobileTitle": "Update Kairo Mobile",
       "refreshWorkspaceTitle": "Refresh the mobile workspace",
       "refreshWorkspaceBody": "The workspace cached for this host is older than the host expects. Reconnect to this host to download the current one.",
-      "mobileTooOldAppStore": "This host needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.",
-      "mobileTooOldGooglePlay": "This host needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again.",
-      "mobileTooOldGitHubReleases": "This host needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.",
-      "workspaceNeedsUpdateAppStore": "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from the App Store, then try this host again.",
-      "workspaceNeedsUpdateGooglePlay": "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from Google Play, then try this host again.",
-      "workspaceNeedsUpdateGitHubReleases": "This host's mobile workspace needs a newer Orca Mobile app. Update Orca Mobile from GitHub Releases, then try this host again.",
+      "desktopUpdateFeature": "This phone needs a newer Kairo there. On the computer, open Kairo and check for updates.",
+      "mobileTooOldAppStore": "This host needs a newer Kairo Mobile app. Update Kairo Mobile from the App Store, then try this host again.",
+      "mobileTooOldGooglePlay": "This host needs a newer Kairo Mobile app. Update Kairo Mobile from Google Play, then try this host again.",
+      "mobileTooOldGitHubReleases": "This host needs a newer Kairo Mobile app. Update Kairo Mobile from GitHub Releases, then try this host again.",
+      "workspaceNeedsUpdateAppStore": "This host's mobile workspace needs a newer Kairo Mobile app. Update Kairo Mobile from the App Store, then try this host again.",
+      "workspaceNeedsUpdateGooglePlay": "This host's mobile workspace needs a newer Kairo Mobile app. Update Kairo Mobile from Google Play, then try this host again.",
+      "workspaceNeedsUpdateGitHubReleases": "This host's mobile workspace needs a newer Kairo Mobile app. Update Kairo Mobile from GitHub Releases, then try this host again.",
       "openAppStore": "Open App Store",
       "openGooglePlay": "Open Google Play",
       "openGitHubReleases": "Open GitHub Releases",
-      "getVersion": "Get Orca {{version}}",
+      "getVersion": "Get Kairo {{version}}",
       "refreshRecoveryNote": "If this message stays, remove this host and pair it again.",
       "updateRecoveryNote": "Already updated? Go back to Hosts and refresh the connection. If this message stays, remove this host and pair it again.",
-      "backToHosts": "Back to hosts",
-      "desktopUpdateFeature": "This phone needs a newer Kairo there. On the computer, open Kairo and check for updates."
+      "backToHosts": "Back to hosts"
     },
     "setupHookTrustDrawer": {
       "scriptChangedTitle": "{{repoName}}'s setup script changed",
@@ -1636,6 +1637,8 @@
       "runArchiveTitle": "Run archive script from {{repoName}}?",
       "archiveScriptChangedTitle": "{{repoName}}'s archive script changed",
       "archiveDescription": "This repository's orca.yaml runs before the workspace is deleted. Only run it if you trust this repository.",
+      "archiveSharedFolderDescription": "Every workspace in this project shares the folder {{folder}}. This project's orca.yaml archive script runs there before the workspace is deleted. Only run it if you trust this project.",
+      "archiveSharedFolderUnnamedDescription": "Every workspace in this project shares one folder. This project's orca.yaml archive script runs there before the workspace is deleted. Only run it if you trust this project.",
       "archiveScriptLabel": "Archive script",
       "newArchiveScriptLabel": "New archive script",
       "runOnce": "Run once",
@@ -1643,9 +1646,7 @@
       "alwaysTrustScope": "Always trust runs future orca.yaml changes in {{repoName}} without asking.",
       "branchDiffersTitle": "This workspace's branch has different setup commands",
       "branchDiffersDescription": "The workspace was created, but its setup didn't run: its branch's orca.yaml differs from what you approved. Run it in this workspace only if you trust this repository.",
-      "branchSetupLabel": "Branch's setup script",
-      "archiveSharedFolderDescription": "Every workspace in this project shares the folder {{folder}}. This project's orca.yaml archive script runs there before the workspace is deleted. Only run it if you trust this project.",
-      "archiveSharedFolderUnnamedDescription": "Every workspace in this project shares one folder. This project's orca.yaml archive script runs there before the workspace is deleted. Only run it if you trust this project."
+      "branchSetupLabel": "Branch's setup script"
     },
     "smartWorkspaceAdvancedFields": {
       "name": "Name",
@@ -1748,6 +1749,11 @@
       "wrapLines": "Wrap lines",
       "disableLineWrap": "Disable line wrap",
       "codeLabel": "Code"
+    },
+    "markdownCarousel": {
+      "label": "Image carousel",
+      "previous": "Previous image",
+      "next": "Next image"
     },
     "markdownCallout": {
       "note": "Note",
@@ -1939,10 +1945,17 @@
     "diffReviewScreen": {
       "backToDiff": "Back to diff"
     },
-    "markdownCarousel": {
-      "label": "Image carousel",
-      "previous": "Previous image",
-      "next": "Next image"
+    "terminalToolbarSettings": {
+      "toolbar": "Toolbar",
+      "footer": "Swipe an item left to remove it. Mic and keyboard stay at the end.",
+      "footerEditing": "Mic and keyboard stay at the end.",
+      "addToToolbar": "Add to toolbar",
+      "ctrl": "Ctrl",
+      "alt": "Alt",
+      "dpad": "D-pad",
+      "shortcuts": "Shortcuts",
+      "paste": "Paste",
+      "history": "History"
     }
   },
   "pullRequest": {
@@ -2330,7 +2343,7 @@
       "typingFailed": "Typing didn't reach the page"
     },
     "stream": {
-      "updateApp": "Update the Orca app to stream browser tabs here.",
+      "updateApp": "Update the Kairo app to stream browser tabs here.",
       "hostCannotStream": "This host can't stream browser tabs here.",
       "checking": "Checking desktop browser streaming support.",
       "pageUnavailable": "Browser page is not available yet.",
@@ -2342,13 +2355,13 @@
       "connectionNotSecure": "Connection isn't secure",
       "certificateNameMismatch": "The certificate doesn't match {{value0}}.",
       "certificateDateInvalid": "The certificate for {{value0}} isn't valid at the current date and time.",
-      "certificateAuthorityInvalid": "Orca doesn't trust the authority that issued the certificate for {{value0}}.",
-      "certificateVerificationFailed": "Orca couldn't verify the certificate for {{value0}}.",
+      "certificateAuthorityInvalid": "Kairo doesn't trust the authority that issued the certificate for {{value0}}.",
+      "certificateVerificationFailed": "Kairo couldn't verify the certificate for {{value0}}.",
       "proceedUnsafe": "Proceed anyway (unsafe)",
       "connecting": "Connecting…",
       "certificateChallengeExpired": "This certificate approval expired. Retry the page to request a new one.",
       "certificateChallengeChanged": "The certificate request changed. Retry the page and review the new warning.",
-      "certificateProceedFailed": "Orca could not approve this certificate request. Retry the page and try again.",
+      "certificateProceedFailed": "Kairo could not approve this certificate request. Retry the page and try again.",
       "certificateChallengeUnavailable": "This certificate request is no longer available. Retry the page to request a new one."
     },
     "pagePrompt": {
@@ -2412,7 +2425,9 @@
       "loadFailed": "Unable to load media",
       "downloading": "Downloading {{bytes}} of {{total}}",
       "loading": "Loading media...",
-      "needsNewerOrca": "Previewing media needs a newer version."
+      "needsNewerOrca": "Previewing media needs a newer version.",
+      "updateRequired": "Update Kairo Mobile to play media in this workspace",
+      "unsupportedCodec": "Unable to play this media file. Its codec may not be supported on this device."
     },
     "filePreviewBody": {
       "emptyFile": "Empty file",
@@ -2435,7 +2450,6 @@
       "saveArtifact": "Save terminal artifact",
       "fileTitle": "File",
       "openFailed": "Unable to open file",
-      "chooseWorkspaceFile": "Choose a file inside this workspace.",
       "discardTitle": "Discard changes?",
       "discardMessage": "Unsaved edits will be lost.",
       "discardMessageSaving": "The save in progress may not finish. Unsaved edits will be lost.",
@@ -2480,6 +2494,7 @@
       "open": "Open document",
       "noViewer": "No app on this phone can open this document",
       "tooLarge": "Files larger than 256 MB can’t be opened on the phone",
+      "attachmentNeedsUpdate": "Update Kairo Mobile to open chat attachments in another app.",
       "needsNewerKairo": "Opening Office documents needs a newer version."
     },
     "fileExplorerRow": {
@@ -2517,7 +2532,7 @@
       "share": "Share",
       "shareFailed": "Couldn't share {{name}}",
       "shareTooLarge": "Files larger than 256 MB can’t be shared from the phone",
-      "shareHostOutdated": "Update Orca where this workspace runs to share files",
+      "shareHostOutdated": "Update Kairo where this workspace runs to share files",
       "uploadHere": "Upload here",
       "uploadFiles": "Upload files",
       "noFreeCopyName": "No free name for a copy of {{name}}"
@@ -2572,6 +2587,13 @@
       "discard": "Discard",
       "restore": "Restore",
       "copyMyEdits": "Copy my edits"
+    },
+    "markdownFileLink": {
+      "openFailed": "Couldn't open {{path}}",
+      "timedOut": "Timed out opening {{path}}",
+      "timedOutHost": "Timed out waiting for the host",
+      "notFound": "File not found on host: {{path}}",
+      "directory": "Cannot open directory: {{path}}"
     }
   },
   "session": {
@@ -2635,11 +2657,11 @@
       "keysModeLabel": "Keys mode: typing goes straight to the terminal. Switch to Message mode",
       "messageModeLabel": "Message mode: write, then send. Switch to Keys mode",
       "moreKeys": "More keys and actions",
-      "showKeyboard": "Show keyboard",
-      "pasteFromClipboard": "Paste from clipboard",
       "latchOnce": "For the next key",
       "latchLocked": "Locked",
-      "latchWithState": "{{key}}, {{state}}"
+      "latchWithState": "{{key}}, {{state}}",
+      "showKeyboard": "Show keyboard",
+      "pasteFromClipboard": "Paste from clipboard"
     },
     "activeContent": {
       "creatingTab": "Creating...",
@@ -2796,8 +2818,8 @@
     },
     "aiVaultResumePreparation": {
       "openInChat": "This {{agent}} conversation is open in a chat. Refresh Session History to open it.",
-      "ownershipUnknown": "Orca could not confirm who owns this {{agent}} conversation. Refresh Session History and try again.",
-      "preparationRefused": "Orca could not prepare this {{agent}} conversation. Start a new chat to continue.",
+      "ownershipUnknown": "Kairo could not confirm who owns this {{agent}} conversation. Refresh Session History and try again.",
+      "preparationRefused": "Kairo could not prepare this {{agent}} conversation. Start a new chat to continue.",
       "prepareFailed": "Could not prepare this legacy Codex session. Retry resume."
     },
     "floatingWorkspace": {
@@ -3031,7 +3053,7 @@
     "useDiffReviewController": {
       "missingWorktree": "Missing worktree",
       "loadFailed": "Unable to load review",
-      "commitMissing": "Update the Orca app to open commit files here."
+      "commitMissing": "Update the Kairo app to open commit files here."
     },
     "useDiffReviewDiffLoading": {
       "loadFailed": "Unable to load diff"
@@ -3080,8 +3102,10 @@
     },
     "useCloseActions": {
       "closeFailed": "Couldn't close the tab. Try again.",
-      "closeFailedDesktopNotReady": "Couldn't close the tab. Orca on your computer is still loading. Try again in a moment.",
-      "chatNameEmpty": "A chat name can't be empty"
+      "closeFailedDesktopNotReady": "Couldn't close the tab. Kairo on your computer is still loading. Try again in a moment.",
+      "chatNameEmpty": "A chat name can't be empty",
+      "chatRenameChangedElsewhere": "The chat was renamed elsewhere.",
+      "chatRenameNotConfirmed": "Try again."
     },
     "useContentCreateActions": {
       "noteCreateFailed": "Failed to create markdown note",
@@ -3120,7 +3144,7 @@
       "copyNotesHint": "Copy notes instead"
     },
     "useStartup": {
-      "wakeAgents": "Open Orca on the host to wake sleeping agents."
+      "wakeAgents": "Open Kairo on the host to wake sleeping agents."
     },
     "useTerminalInput": {
       "clearFailed": "Couldn't clear terminal",
@@ -3172,9 +3196,9 @@
       "backgroundTasksNotStopped": "The background tasks weren't stopped.",
       "answerUnconfirmed": "Your answer was recorded but the agent did not confirm it.",
       "pluginInputRequired": "{{agent}} stopped because the \"{{plugin}}\" plugin is waiting for input in a terminal pane. Disable the plugin for chat sessions, or run the task in a {{agent}} terminal.",
-      "hostFault": "Orca ran into a problem, so this didn't go through.",
-      "hostFaultTryAgain": "Orca ran into a problem, so this didn't go through. Try again.",
-      "hostStopped": "{{agent}} never finished starting, so Orca stopped it.",
+      "hostFault": "Kairo ran into a problem, so this didn't go through.",
+      "hostFaultTryAgain": "Kairo ran into a problem, so this didn't go through. Try again.",
+      "hostStopped": "{{agent}} never finished starting, so Kairo stopped it.",
       "providerRateLimited": "{{agent}} is rate-limited and retrying.",
       "providerRetrying": "{{agent}} hit a temporary problem and is retrying.",
       "providerRetryingQuoted": "{{agent}} is retrying: {{detail}}.",
@@ -3223,10 +3247,10 @@
       "emptyMessage": "This message is empty, so it was not sent.",
       "commandUnavailable": "This command isn't available in {{agent}} chats, so it was not sent.",
       "queueFull": "Too many messages were waiting for the agent, so this one was not sent.",
-      "writeFailed": "Orca couldn't hand this message to the agent, so it was not sent.",
+      "writeFailed": "Kairo couldn't hand this message to the agent, so it was not sent.",
       "cancelled": "This message was withdrawn before the agent started it.",
       "chatClosed": "The chat closed before this message was sent.",
-      "hostRestarted": "Orca restarted before this message was sent.",
+      "hostRestarted": "Kairo restarted before this message was sent.",
       "notDelivered": "This message was not delivered.",
       "notDeliveredSendAgain": "This message was not delivered. Send it again to continue.",
       "commandRefused": "This command didn't run.",
@@ -3276,15 +3300,15 @@
       "claudeAccountFolderMissing": "The selected Claude account's folder is missing. Sign in to it again or choose another account.",
       "claudeAccountSetupFailed": "The selected Claude account could not be set up. Try again or choose another account.",
       "codexSystemHomeMissing": "Codex’s System Default folder was missing when this chat tried to start. On the computer running this chat, use a terminal with the same HOME as this chat and run `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` with the same supported Codex installation. Once Codex has created ~/.codex, stop that command and retry the chat.",
-      "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must be a program path or name Orca can find, with no arguments or variables. Change it or reset it.",
+      "agentCommandNotRunnable": "{{agent}}'s Command in Settings → Agents must be a program path or name Kairo can find, with no arguments or variables. Change it or reset it.",
       "agentCommandFailed": "{{agent}}'s Command in Settings → Agents didn't start {{agent}}: {{detail}}. Change it or reset it.",
-      "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Orca.",
+      "runtimeNotInstalled": "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Kairo.",
       "autoPermissionUnavailable": "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message.",
       "fullAccessAsRoot": "{{agent}} won't use Full access while it runs as root. Choose another permission for {{agent}} in Settings → Agents for the computer running this chat, then start a new chat.",
       "botToolsNeedStatusHooks": "{{agent}} bots need Agent status hooks: they are how a bot's tools act as the bot. Turn them on for {{agent}} in Settings → Agents, then start a new chat.",
-      "botToolsGatewayOutdated": "{{agent}}'s gateway is still running an older copy of Orca's plugin, so this bot's tools can't act as the bot. Run `hermes gateway stop`, then start a new chat.",
-      "launchPreparationFailed": "Orca couldn't prepare {{agent}} to start on the computer running this chat.",
-      "conversationOpenElsewhere": "Codex is still holding this conversation open. Try again in a moment, or close other Codex terminals.",
+      "botToolsGatewayOutdated": "{{agent}}'s gateway is still running an older copy of Kairo's plugin, so this bot's tools can't act as the bot. Run `hermes gateway stop`, then start a new chat.",
+      "launchPreparationFailed": "Kairo couldn't prepare {{agent}} to start on the computer running this chat.",
+      "conversationOpenElsewhere": "Another Codex window, terminal or chat has this conversation open. Close it there and try again.",
       "conversationOpenInTerminal": "{{agent}} is already running this conversation in another terminal. Quit {{agent}} there or close that terminal to continue here.",
       "chooseClaudeAccount": "Choose or add one in Claude Accounts settings.",
       "chooseClaudeAccountThenRunCommand": "Choose or add one in Claude Accounts settings, then run /{{command}} again.",
@@ -3305,27 +3329,27 @@
       "notDoneGoalChangeIncomplete": "Couldn't finish changing the goal. Check the chat.",
       "notDoneQueuedEdit": "Your edit wasn't saved.",
       "restartFailed": "The agent couldn't restart.",
-      "capacity": "Orca on the computer running this chat has hit a request limit. Update Orca there, then try again.",
-      "outcomeUnknown": "Orca couldn't confirm what happened. Check the chat.",
-      "sendOutcomeLost": "Orca couldn't confirm your message reached the agent. Check the chat, then send it again if needed.",
+      "capacity": "Kairo on the computer running this chat has hit a request limit. Update Kairo there, then try again.",
+      "outcomeUnknown": "Kairo couldn't confirm what happened. Check the chat.",
+      "sendOutcomeLost": "Kairo couldn't confirm your message reached the agent. Check the chat, then send it again if needed.",
       "continuationSuperseded": "This chat has moved on. Check the latest messages before continuing.",
       "questionChanged": "This question was already answered or has changed.",
       "cancelNotSaved": "Couldn't cancel this question or approval.",
-      "historyUnreadable": "Orca couldn't read this chat's saved history.",
+      "historyUnreadable": "Kairo couldn't read this chat's saved history.",
       "historyUnusable": "Unable to load this chat.",
-      "historyUnavailable": "Orca couldn't open this chat's history right now.",
+      "historyUnavailable": "Kairo couldn't open this chat's history right now.",
       "diskFull": "The disk on the computer running this chat is full.",
       "freeDiskSpace": "Free up space on that disk, then try again.",
       "savedInOtherFolder": "This conversation was saved in another folder.",
-      "savedByNewerOrca": "Chats were saved by a newer Orca.",
-      "updateOrcaToKeepUsing": "Update Orca to keep using them.",
-      "chatSavedByNewerOrca": "This chat was saved by a newer Orca.",
-      "updateOrcaToOpenChat": "Update Orca to open it.",
-      "unsupported": "This needs a newer Orca on the computer running this chat. Update Orca there, then try again.",
+      "savedByNewerOrca": "Chats were saved by a newer Kairo.",
+      "updateOrcaToKeepUsing": "Update Kairo to keep using them.",
+      "chatSavedByNewerOrca": "This chat was saved by a newer Kairo.",
+      "updateOrcaToOpenChat": "Update Kairo to open it.",
+      "unsupported": "This needs a newer Kairo on the computer running this chat. Update Kairo there, then try again.",
       "notAvailable": "This isn't available in this chat.",
-      "cannotRunHere": "Orca can't run this agent in a chat here.",
-      "unreachable": "Orca couldn't reach the agent.",
-      "recordFailed": "Orca couldn't save this to the chat's history.",
+      "cannotRunHere": "Kairo can't run this agent in a chat here.",
+      "unreachable": "Kairo couldn't reach the agent.",
+      "recordFailed": "Kairo couldn't save this to the chat's history.",
       "attachmentExpired": "This attachment expired.",
       "reattachFile": "Remove it and attach it again.",
       "reattachFiles": "Remove them and attach them again.",
@@ -3359,6 +3383,7 @@
       "messageTooLarge": "It is over the 256 KB limit for one message.",
       "shortenMessage": "Shorten or split it, then send it again.",
       "optionRejected": "The agent didn't accept this setting.",
+      "pickDropsApprovals": "That agent can't ask before it acts, and this chat asks for approval, so the chat stays on its agent.",
       "goalsUnsupported": "This agent doesn't support goals.",
       "goalsDisabled": "Goals are turned off in this agent's config, so the goal wasn't changed.",
       "agentRefused": "The agent turned this down.",
@@ -3366,11 +3391,11 @@
       "reopenChat": "Reopen the chat to check again.",
       "terminalAgentHoldsChat": "This chat is still open in a terminal agent.",
       "quitTerminalAgent": "Quit that agent to continue the chat here.",
-      "hostReconciling": "Orca is still checking on this chat after restarting.",
+      "hostReconciling": "Kairo is still checking on this chat after restarting.",
       "waitMoment": "Wait a moment.",
-      "recordUnreadable": "Orca couldn't read this chat's saved state.",
-      "mailOwnerUnconfirmed": "Orca couldn't confirm this message is still meant for this chat.",
-      "chatNotFound": "Orca can't find this chat.",
+      "recordUnreadable": "Kairo couldn't read this chat's saved state.",
+      "mailOwnerUnconfirmed": "Kairo couldn't confirm this message is still meant for this chat.",
+      "chatNotFound": "Kairo can't find this chat.",
       "startNewChat": "Start a new chat to continue.",
       "tryAgain": "Try again.",
       "requestLimit": "Kairo hit a request limit."
@@ -3402,8 +3427,7 @@
       "deleteWord": "Delete word",
       "deleteLine": "Delete to line start",
       "shortcuts": "Shortcuts",
-      "add": "Add",
-      "functionKeys": "Function keys"
+      "add": "Add"
     },
     "terminalLayoutSheet": {
       "title": "Terminal layout",
@@ -3425,15 +3449,15 @@
     "structuredOpen": {
       "goneGeneric": "Agent's chat is no longer on this host, so it cannot be reopened here.",
       "unknownGeneric": "Agent's chat could not be found on this host. Reconnect to its computer and try again.",
-      "unsupportedGeneric": "Agent's chat can't be reopened until Orca is updated.",
+      "unsupportedGeneric": "Agent's chat can't be reopened until Kairo is updated.",
       "unreachableGeneric": "Agent's chat is not available yet. Retry in a moment.",
       "gone": "{{agent}}'s chat is no longer on this host, so it cannot be reopened here.",
       "unknown": "{{agent}}'s chat could not be found on this host. Reconnect to its computer and try again.",
-      "unsupported": "{{agent}}'s chat can't be reopened until Orca is updated.",
+      "unsupported": "{{agent}}'s chat can't be reopened until Kairo is updated.",
       "unreachable": "{{agent}}'s chat is not available yet. Retry in a moment.",
       "paneUnavailable": "Agent's pane is no longer available.",
       "worktreeDeleted": "The worktree was deleted.",
-      "projectRemoved": "The project was removed from Orca.",
+      "projectRemoved": "The project was removed from Kairo.",
       "folderWorkspaceRemoved": "The folder workspace was removed."
     },
     "nativeChatView": {
@@ -3457,7 +3481,7 @@
       "outsideWorkspace": "This file is outside the workspace. Open it on desktop to view it."
     },
     "linkActionSheet": {
-      "openInOrca": "Open in Orca browser",
+      "openInOrca": "Open in Kairo browser",
       "openInBrowser": "Open in system browser",
       "copyLink": "Copy link"
     },
@@ -3538,16 +3562,48 @@
       "failed": "Couldn't continue in chat. {{detail}}",
       "failedAfterClose": "Couldn't continue in chat. {{detail}} The conversation is in Agent History.",
       "otherJob": "{{process}} is running in this terminal. Quit it, then continue in chat.",
-      "terminalChanged": "This terminal changed while Orca checked it. Try again.",
+      "terminalChanged": "This terminal changed while Kairo checked it. Try again.",
       "tryAgain": "Try again.",
       "unavailable": "{{agent}} chats aren't available on this computer.",
-      "uncheckable": "Orca couldn't check what's running in this terminal. Try again.",
-      "unconfirmed": "Orca couldn't confirm the chat opened. Check your tabs before trying again."
+      "uncheckable": "Kairo couldn't check what's running in this terminal. Try again.",
+      "unconfirmed": "Kairo couldn't confirm the chat opened. Check your tabs before trying again."
     },
     "textSizeSheet": {
       "chatTitle": "Chat text",
       "size": "Size",
       "moreChat": "More text settings"
+    },
+    "terminalToolbar": {
+      "directionPad": "D-pad",
+      "moveDirectionPad": "Move D-pad",
+      "unlockDirectionPad": "Unlock D-pad position",
+      "lockDirectionPad": "Lock D-pad position",
+      "shortcuts": "Shortcuts",
+      "history": "History",
+      "modifierHint": "Double tap to lock. Long press for shortcuts.",
+      "showKeyboard": "Show keyboard",
+      "interrupt": "Interrupt",
+      "clearScreen": "Clear screen",
+      "searchHistory": "Search history",
+      "endInput": "End input",
+      "suspend": "Suspend",
+      "deleteWord": "Delete word"
+    },
+    "terminalHistory": {
+      "title": "History",
+      "subtitle": "Tap an entry to send it directly to the terminal.",
+      "clear": "Clear history",
+      "emptyTitle": "No history yet",
+      "emptyMessage": "Dictation and sent chat messages will appear here.",
+      "dictation": "Dictation",
+      "chat": "Chat",
+      "delete": "Delete",
+      "deleteEntry": "Delete entry",
+      "multilineConfirmTitle": "Send multiline entry?",
+      "multilineConfirmMessage": "This terminal may treat each line break as Enter and run lines as separate commands.",
+      "multilineTrailingBreak": "Ends with a line break, which may press Enter.",
+      "multilineConfirmAction": "Send anyway",
+      "unbracketedBlocked": "Not sent — review multiline entry before sending"
     }
   },
   "chat": {
@@ -3608,13 +3664,19 @@
       "previewPosition": "{{current}} of {{total}}",
       "chosen": "Chosen",
       "chooseThis": "Choose this",
-      "viewPreview": "View"
+      "viewPreview": "View",
+      "attach": "Attach files"
     },
     "permission": {
       "reason": "Reason: ",
       "needsAccessTo": "Needs access to: ",
       "planFile": "Plan file: {{filePath}}",
-      "newerVersionRequired": "This request needs a newer version of Orca."
+      "newerVersionRequired": "This request needs a newer version of Kairo.",
+      "denyAndSend": "Deny and send",
+      "sendAndKeepPlanning": "Send and keep planning",
+      "declineWords": "Or tell {{agent}} what to do instead…",
+      "declineWordsPlan": "Or tell {{agent}} what to change…",
+      "declineWordsHint": "Your note goes with {{option}}"
     },
     "promptCard": {
       "terminalExplanation": "Answer this OMP question in the terminal.",
@@ -3645,7 +3707,7 @@
       "waitingFor": "Sends when {{host}} is back",
       "waiting": "Sends when the desktop is back",
       "behind": "Waiting — a message ahead needs attention",
-      "closed": "Not sent before Orca closed"
+      "closed": "Not sent before Kairo closed"
     },
     "sessionOptionPickers": {
       "workingAnnouncement": "Agent is working. Model settings unlock when this turn finishes.",
@@ -3746,7 +3808,16 @@
       "interruptedAfter": "Interrupted after {{value0}}",
       "failedAfter": "Failed after {{value0}}",
       "toggleDetails": "Toggle turn details",
-      "responding": "Agent is responding"
+      "responding": "Agent is responding",
+      "compacting": "Compacting context…",
+      "rateLimitedRetryingInAttempts": "Rate limited · retrying in {{duration}} ({{attempt}}/{{maxAttempts}})",
+      "rateLimitedRetryingIn": "Rate limited · retrying in {{duration}}",
+      "rateLimitedRetryingAttempts": "Rate limited · retrying ({{attempt}}/{{maxAttempts}})",
+      "rateLimitedRetrying": "Rate limited · retrying",
+      "serverBusyRetryingInAttempts": "Server busy · retrying in {{duration}} ({{attempt}}/{{maxAttempts}})",
+      "serverBusyRetryingIn": "Server busy · retrying in {{duration}}",
+      "serverBusyRetryingAttempts": "Server busy · retrying ({{attempt}}/{{maxAttempts}})",
+      "serverBusyRetrying": "Server busy · retrying"
     },
     "message": {
       "copyMessage": "Copy message",
@@ -3764,6 +3835,7 @@
     "notice": {
       "stoppedManually": "Stopped manually",
       "compaction": "Context compacted",
+      "idleCompaction": "Context compacted while idle",
       "contextCleared": "Context cleared",
       "plan": "Plan",
       "botCreated": "Bot created",
@@ -3773,7 +3845,10 @@
       "autoReviewDenied": "{{agent}}'s automatic review denied: {{action}}",
       "truncatedResponse": "Provider response truncated (original size: {{bytes}} bytes).",
       "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",
+      "antigravityNativeAccountChanged": "The native Antigravity account changed. Select the account again in Accounts before launching agy.",
       "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
+      "permissionNextMessage": "{{mode}} applies from your next message. Stop this reply to apply it now.",
+      "permissionOwnNextMessage": "{{agent}} settings apply from your next message. Stop this reply to apply them now.",
       "modelFallback": "Claude switched models: {{from}} → {{to}}.",
       "forkedFrom": "Forked from",
       "signIn": "Sign in",
@@ -3782,7 +3857,10 @@
       "signInAccountHint": "Signs this account in again on the computer running this chat",
       "signedInSendAgain": "Signed in. Send again.",
       "verifyGoogleAccount": "Verify Google account",
-      "googleVerificationHelp": "Google verification help"
+      "googleVerificationHelp": "Google verification help",
+      "compactionTokens": "{{before}} → {{after}} tokens",
+      "compactionTokensBefore": "from {{before}} tokens",
+      "compactionTokensAfter": "now {{after}} tokens"
     },
     "lookAroundOff": {
       "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
@@ -3828,7 +3906,10 @@
       "triedFetch": "Tried to fetch",
       "searchingWeb": "Searching the web",
       "searchedWeb": "Searched the web",
-      "triedSearchWeb": "Tried to search the web"
+      "triedSearchWeb": "Tried to search the web",
+      "task": "Task",
+      "scheduling": "Scheduling",
+      "scheduled": "Scheduled"
     },
     "nativeChatUserMessageFold": {
       "showLess": "Show less",
@@ -3851,24 +3932,24 @@
       "antigravityUpdated": "Antigravity CLI updated. Start a new chat to use the new version."
     },
     "orcaStop": {
-      "update": "Orca on {{machine}} restarted for an update while this response was in progress.",
-      "quit": "Orca on {{machine}} was closed while this response was in progress.",
-      "crash": "Orca on {{machine}} stopped unexpectedly while this response was in progress.",
-      "remote": "Orca on {{machine}} stopped while this response was in progress.",
-      "canContinue": "You can continue in this conversation.",
-      "unnamedServer": "the remote server",
+      "update": "Kairo on {{machine}} restarted for an update while this response was in progress.",
+      "quit": "Kairo on {{machine}} was closed while this response was in progress.",
+      "crash": "Kairo on {{machine}} stopped unexpectedly while this response was in progress.",
       "reboot": "{{machine}} restarted while this response was in progress.",
-      "rebootUnnamed": "The remote server restarted while this response was in progress."
+      "rebootUnnamed": "The remote server restarted while this response was in progress.",
+      "remote": "Kairo on {{machine}} stopped while this response was in progress.",
+      "canContinue": "You can continue in this conversation.",
+      "unnamedServer": "the remote server"
     },
     "interruptedContinue": {
       "failed": "Couldn't continue this chat. Try again, or send a message.",
       "explanation": "Continue, and the agent first checks whether its last step finished."
     },
     "restartNote": {
-      "continued": "Orca asked this agent to continue after a restart. Your own prompt was not re-sent.",
-      "refused": "Orca couldn't continue this chat after the restart. Send a message to continue it.",
-      "unconfirmed": "Orca asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message.",
-      "notConnected": "Orca couldn't reconnect this chat after the restart, so it didn't ask the agent to continue."
+      "continued": "Kairo asked this agent to continue after a restart. Your own prompt was not re-sent.",
+      "refused": "Kairo couldn't continue this chat after the restart. Send a message to continue it.",
+      "unconfirmed": "Kairo asked this agent to continue after the restart but couldn't confirm it did. Check its latest reply before sending another message.",
+      "notConnected": "Kairo couldn't reconnect this chat after the restart, so it didn't ask the agent to continue."
     },
     "sendError": {
       "dismiss": "Dismiss"
@@ -3951,9 +4032,9 @@
       "autoContinueCancel": "Don't continue",
       "statusResetAt": "Reset at {{time}}",
       "statusResetsAt": "Resets at {{time}}",
-      "statusContinuesShortly": "Orca continues shortly",
-      "statusContinuesThen": "Orca continues then",
-      "statusWontContinue": "Orca won't continue automatically"
+      "statusContinuesShortly": "Kairo continues shortly",
+      "statusContinuesThen": "Kairo continues then",
+      "statusWontContinue": "Kairo won't continue automatically"
     },
     "composerPlaceholder": {
       "waitingForTerminal": "Waiting for terminal…"
@@ -3969,7 +4050,7 @@
       "copyFailed": "Couldn't copy image",
       "saveFailed": "Couldn't save image",
       "shareFailed": "Couldn't share image",
-      "photosAccessDenied": "Allow Orca to add photos in Settings",
+      "photosAccessDenied": "Allow Kairo to add photos in Settings",
       "imageTooLarge": "This image is too large",
       "previousImage": "Previous image",
       "nextImage": "Next image"
@@ -3978,6 +4059,10 @@
       "defaultTitle": "Visualization",
       "unavailable": "Visualization unavailable",
       "retryHint": "Tries to load it again",
+      "imageNotFound": "Image not found",
+      "imageNotAnImage": "Not an image file",
+      "imageTooLarge": "Image too large",
+      "imageUnavailable": "Image unavailable",
       "openFullscreen": "Open {{title}} full screen"
     },
     "diffCard": {
@@ -3999,7 +4084,8 @@
       "youAnswered": "You answered: <answer>{{answer}}</answer>",
       "answeredCount_one": "You answered <answer>{{count}} question</answer>",
       "answeredCount_other": "You answered <answer>{{count}} questions</answer>",
-      "answeredCount": "You answered <answer>{{count}} questions</answer>"
+      "answeredCount": "You answered <answer>{{count}} questions</answer>",
+      "attachedFiles": "Attached: {{names}}"
     },
     "approvalRecord": {
       "cancelled": "Request for <tool>{{tool}}</tool> cancelled",
@@ -4055,6 +4141,8 @@
     },
     "agentMessage": {
       "open": "Open {{name}}",
+      "foldedCount": "{{count}} messages",
+      "foldedSinglePreview": "{{subject}}, and {{more}} more",
       "row": {
         "started": "Started",
         "forItems": "for",
@@ -4081,9 +4169,7 @@
         "followedUp": "Follow-up",
         "handedOff": "Handed off",
         "task": "Task"
-      },
-      "foldedCount": "{{count}} messages",
-      "foldedSinglePreview": "{{subject}}, and {{more}} more"
+      }
     },
     "fork": {
       "busy": "Another chat or terminal is opening. Wait, then fork the {{agent}} chat again.",
@@ -4131,12 +4217,28 @@
       "historyLimit": "This conversation is too long to go back in. Nothing was changed.",
       "providerRefused": "The agent couldn't go back to this message.",
       "proofMismatch": "The agent's history didn't match this chat. Check the conversation before continuing.",
-      "outcomeUnknown": "Orca couldn't confirm whether the conversation went back to an earlier message. It checks before your next message is sent.",
-      "refused": "Orca couldn't go back to this message. Check the conversation before continuing.",
+      "outcomeUnknown": "Kairo couldn't confirm whether the conversation went back to an earlier message. It checks before your next message is sent.",
+      "refused": "Kairo couldn't go back to this message. Check the conversation before continuing.",
       "unavailable": "Wait for the chat to finish connecting.",
-      "outcomeUnknownReturned": "Orca couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and Orca checks the conversation before your next message is sent.",
+      "outcomeUnknownReturned": "Kairo couldn't confirm whether the conversation went back to this message. Your message is back in the composer, and Kairo checks the conversation before your next message is sent.",
       "timeout": "The chat didn't update after going back to this message. Reopen it to see the latest.",
-      "pending": "Wait for the conversation to go back to the earlier message."
+      "pending": "Wait for the conversation to go back to the earlier message.",
+      "checkpointUnavailable": "The file snapshot for this message is no longer available. Nothing was changed.",
+      "workspaceBusy": "Another chat is active in this workspace. Stop it first to rewind files, or keep file changes.",
+      "gitIndexLocked": "Git is busy in this workspace (.git/index.lock is held). Wait for the other Git operation to finish and try again.",
+      "fileRestoreFailed": "Kairo could not restore the workspace files for this message. Nothing was changed.",
+      "unavailableNonGit": "This folder is not a Git repository.",
+      "unavailableWorkspaceBusy": "Another chat is active in this workspace. Stop it first to rewind files.",
+      "unavailableCaptureFailed": "The file snapshot for this message could not be saved.",
+      "unavailableNoCheckpoint": "No file snapshot was saved for this message.",
+      "unavailableExpired": "The file snapshot for this message is no longer available.",
+      "confirmationBase": "Discard this message and everything after it. The message returns to the composer so you can edit and resend it.",
+      "confirmWithFiles": "Rewind chat & files",
+      "restoreFilesLabel": "Also rewind workspace files",
+      "restoreFilesDescription": "Undoes both agent and manual file edits made since this turn.",
+      "checkingSnapshot": "Checking file snapshot...",
+      "filesRestoreFailedAfterRewind": "Chat was rewound, but workspace files could not be restored. File changes on disk were kept.",
+      "filesRestorePartialAfterRewind": "Chat was rewound, but workspace file restore and rollback did not finish cleanly. A backup of your previous files was kept on disk."
     },
     "urlRequest": {
       "title": "Sign-in requested",
@@ -4202,7 +4304,7 @@
       "pasteHint": "When the browser lands on a page that won't load, copy its address and paste it here.",
       "manage": "Manage MCP servers",
       "stillFailing": "Still failing after reconnecting.",
-      "needsNewerOrca": "Update Orca on {{host}} to manage MCP servers here.",
+      "needsNewerOrca": "Update Kairo on {{host}} to manage MCP servers here.",
       "pasteHintCopyLink": "The browser couldn't open automatically. Tap Copy link, open it in your browser, then paste the final address back here."
     },
     "selectionQuote": {
@@ -4316,7 +4418,7 @@
           "guideHere": "Guide me here",
           "guideBrowser": "Guide me in my browser",
           "doItNote": "{{bot}} clicks through it",
-          "guideHereNote": "You click, in Orca",
+          "guideHereNote": "You click, in Kairo",
           "guideBrowserNote": "You click, in your browser"
         },
         "notNow": "Not now",
@@ -4343,7 +4445,7 @@
         "connect": {
           "titleAccount": "Sign in to connect {{email}}",
           "title": "Sign in to connect",
-          "onComputer": "Sign in to Google in Orca on your computer.",
+          "onComputer": "Sign in to Google in Kairo on your computer.",
           "signIn": "Sign in to Google"
         },
         "movedDown": "Continued further down.",
@@ -4353,7 +4455,7 @@
         },
         "copied": "Copied. Send it to your Google admin.",
         "action": {
-          "onComputer": "For “{{action}}”, use Orca on your computer.",
+          "onComputer": "For “{{action}}”, use Kairo on your computer.",
           "makeNewKey": "Make a new key",
           "importKey": "Import a key file",
           "allow": "Allow {{services}}",
@@ -4403,7 +4505,7 @@
           },
           "branding": {
             "start": "Click <b>Get started</b>.",
-            "name": "App name <b>Orca</b>, and your email as the support email.",
+            "name": "App name <b>Kairo</b>, and your email as the support email.",
             "external": "Audience: <b>External</b>.",
             "internal": "Audience: <b>Internal</b>.",
             "either": "Audience: <b>External</b> for a Gmail account, <b>Internal</b> for a work account.",
@@ -4422,7 +4524,7 @@
           "client": {
             "type": "Application type: <b>Desktop app</b>, then <b>Create</b>.",
             "agent": "If you see <b>Use this client for an AI-powered agent</b>, tick it.",
-            "download": "Click <b>Download JSON</b>. Orca saves the key."
+            "download": "Click <b>Download JSON</b>. Kairo saves the key."
           }
         },
         "blocker": {
@@ -4430,7 +4532,7 @@
           "stopped": "Setup stopped.",
           "paused": "The setup paused at {{step}}. Everything so far is saved.",
           "yourTurn": "Your turn: {{step}}.",
-          "noKey": "Orca needs the app’s key first.",
+          "noKey": "Kairo needs the app’s key first.",
           "keyGone": "This app’s key no longer works: it was removed in Google Cloud.",
           "keyOtherProject": "The saved key is for project {{keyProject}}, not {{project}}.",
           "otherAccount": "You signed in as {{signedIn}}; this setup was for {{wanted}}.",
@@ -4438,7 +4540,7 @@
           "needsPermission": "Almost there: allow {{services}}. Google shows a box for each one; tick them all.",
           "apiOff": "{{services}} is turned off in Google Cloud.",
           "adminBlocked": "Your company’s Google admin blocked {{services}}.",
-          "checkFailed": "Orca couldn’t check {{services}}."
+          "checkFailed": "Kairo couldn’t check {{services}}."
         },
         "ownerStep": "Step {{step}} of 3",
         "adminRequest": "Please mark this Google app as Trusted in the Admin console (Security › API controls › Manage third-party app access): {{clientId}}"
@@ -4450,7 +4552,7 @@
         "stayed": "Stayed in {{app}}: {{things}}. Nothing in {{app}} was changed.",
         "unchanged": "Nothing in {{app}} was changed.",
         "paused": "Automations are paused so nothing runs twice. Turn them on once the old bot is switched off in {{app}}.",
-        "soulOnComputer": "Open the soul and memory in Orca on your computer."
+        "soulOnComputer": "Open the soul and memory in Kairo on your computer."
       },
       "importPlan": {
         "comes": "Comes over",
@@ -4478,8 +4580,8 @@
         "checkAgain": "Check again",
         "connectTitle": "Connect {{app}}",
         "connecting": "Waiting for you to finish signing in, in your browser",
-        "connectKeyNote": "Opens Composio to enter your {{app}} API key. Composio keeps it, not Orca.",
-        "connectNote": "Opens {{app}}’s sign-in from Composio in your browser. Composio keeps this sign-in, not Orca.",
+        "connectKeyNote": "Opens Composio to enter your {{app}} API key. Composio keeps it, not Kairo.",
+        "connectNote": "Opens {{app}}’s sign-in from Composio in your browser. Composio keeps this sign-in, not Kairo.",
         "signInOnComposio": "Sign in to {{app}} on Composio’s page.",
         "openAgain": "Open again",
         "cancel": "Cancel",
@@ -4489,10 +4591,10 @@
         "byHandPaste": "In Composio, open your project’s settings, then Webhooks, and paste it.",
         "byHandOpen": "Open Composio",
         "byHandDone": "Done",
-        "byHandDoneNote": "Orca then turns on {{trigger}} and saves Composio’s signing secret.",
+        "byHandDoneNote": "Kairo then turns on {{trigger}} and saves Composio’s signing secret.",
         "eventsTitle": "Have Composio call {{bot}} on {{trigger}}",
         "eventsReplaceNote": "Your Composio project already sends its events to another address. Setting this up sends them here instead, and that address stops getting them.",
-        "eventsOneAddressNote": "Orca turns on {{trigger}} for your sign-in. Your Composio project’s events come to Orca at one address, and each goes to the bot it’s for.",
+        "eventsOneAddressNote": "Kairo turns on {{trigger}} for your sign-in. Your Composio project’s events come to Kairo at one address, and each goes to the bot it’s for.",
         "eventsDone": "✓ Set up",
         "eventsChosenByHand": "Doing it in Composio",
         "eventsReplace": "Replace and set up",
@@ -4519,7 +4621,7 @@
         "goneDetail": "Set it up again from the bot’s Tools.",
         "readyAs": "As {{label}}. Your app sign-ins are held by Composio.",
         "custody": "Your app sign-ins are held by Composio.",
-        "browseOnComputer": "Browse more apps from the bot’s Tools in Orca on your computer.",
+        "browseOnComputer": "Browse more apps from the bot’s Tools in Kairo on your computer.",
         "browse": "Browse more apps"
       },
       "webhookSetup": {
@@ -4592,6 +4694,12 @@
     "tidyUpOff": {
       "turnedOff_one": "Tidy-up turned off: the last {{count}} tidy-up failed. {{error}}",
       "turnedOff_other": "Tidy-up turned off: the last {{count}} tidy-ups failed. {{error}}"
+    },
+    "attachmentPreview": {
+      "tooLarge": "This file is too large to preview.",
+      "openOnComputer": "This file type can't be previewed on the phone. Open {{name}} on your computer.",
+      "hostUpdateFeature": "Attachment previews need a newer version.",
+      "loading": "Loading attachment…"
     }
   },
   "sourceControl": {
@@ -4646,8 +4754,8 @@
       "notReady": "This branch is not ready for a {{reviewLabel}} yet.",
       "existingNumber": "{{titleLabel}} #{{number}} is already open.",
       "existing": "{{titleLabel}} is already open.",
-      "createdNotRefreshed": "{{titleLabel}} created, but Orca could not refresh it yet.",
-      "lookupUnconfirmed": "Orca could not confirm whether this branch already has a {{reviewLabel}}. Try again in a moment.",
+      "createdNotRefreshed": "{{titleLabel}} created, but Kairo could not refresh it yet.",
+      "lookupUnconfirmed": "Kairo could not confirm whether this branch already has a {{reviewLabel}}. Try again in a moment.",
       "dirty": "Commit changes before creating a {{reviewLabel}}.",
       "detachedHead": "Check out a branch before creating a {{reviewLabel}}.",
       "defaultBranch": "Switch to a feature branch before creating a {{reviewLabel}}.",
@@ -4866,7 +4974,7 @@
       "createFailed": "Could not create a worktree in {{repo}}.",
       "loadReposRetry": "Load repositories",
       "setupChoiceTitle": "Retry without setup?",
-      "setupChoiceMessage": "Orca couldn't confirm the last create in {{repo}}. Retrying it needs a setup choice; it will be created without running the repository's setup.",
+      "setupChoiceMessage": "Kairo couldn't confirm the last create in {{repo}}. Retrying it needs a setup choice; it will be created without running the repository's setup.",
       "setupChoiceSkip": "Retry without setup",
       "checking": "A worktree from {{repo}} may already have been created. Checking the folder…"
     },
@@ -5026,7 +5134,7 @@
       "agentBinaryNotFound": "{{binary}} not found on PATH. Install {{label}} to use AI commit messages.",
       "timedOut": "Generation timed out after {{seconds}}s.",
       "outputTooLarge": "{{label}} CLI command produced too much output. Check the agent CLI configuration and try again.",
-      "windowsBatchUnsafeArguments": "{{label}} runs through a Windows batch script that cannot take the multi-line prompt as an argument. Point Settings at the agent's executable, or use a custom command without {prompt} so Orca sends the prompt on stdin.",
+      "windowsBatchUnsafeArguments": "{{label}} runs through a Windows batch script that cannot take the multi-line prompt as an argument. Point Settings at the agent's executable, or use a custom command without {prompt} so Kairo sends the prompt on stdin.",
       "cliTerminated": "{{label}} CLI command was terminated before exiting.",
       "cliTerminatedWithDetail": "{{label}} CLI command was terminated before exiting: {{detail}}",
       "cliFailed": "{{label}} CLI command failed with code {{exitCode}}.",
@@ -5071,7 +5179,7 @@
     },
     "conflictActions": {
       "resolveFile": "{{action}}: {{path}}",
-      "needsNewerHost": "Update Orca on the computer running this workspace to resolve merge conflicts from your phone.",
+      "needsNewerHost": "Update Kairo on the computer running this workspace to resolve merge conflicts from your phone.",
       "markResolved": "Mark as resolved",
       "keepFile": "Keep file",
       "keepDeletion": "Keep deletion",
@@ -5163,7 +5271,7 @@
       "downloadProgress": "Downloading… {{progress}}"
     },
     "createdSetupReview": {
-      "hostUnsupported": "Approved. Update Orca on the workspace host to run setup for an existing workspace.",
+      "hostUnsupported": "Approved. Update Kairo on the workspace host to run setup for an existing workspace.",
       "changedAgain": "Setup didn't run: this workspace's orca.yaml changed again since you reviewed it.",
       "runFailed": "Could not start setup."
     },
@@ -5279,7 +5387,7 @@
       "noMoreProjects": "No more projects.",
       "chooseView": "Choose Project View",
       "view": "Project View",
-      "unsupportedLayout": "Orca doesn't support this GitHub Project layout yet."
+      "unsupportedLayout": "Kairo doesn't support this GitHub Project layout yet."
     },
     "githubViewControls": {
       "openView": "Open view in GitHub"
@@ -5422,8 +5530,8 @@
       "reply": "Reply"
     },
     "projectDetailDrawer": {
-      "repositoryNotInOrca": "Repository not in Orca",
-      "addRepositoryFromDesktop": "{{repository}} is not added to Orca. Add this repository from the desktop app, then refresh mobile Tasks.",
+      "repositoryNotInOrca": "Repository not in Kairo",
+      "addRepositoryFromDesktop": "{{repository}} is not added to Kairo. Add this repository from the desktop app, then refresh mobile Tasks.",
       "openInGitHub": "Open in GitHub",
       "copyRepository": "Copy repository",
       "projectSubtitle": "GitHub Project · {{repository}}{{itemNumber}}",
@@ -5444,7 +5552,7 @@
       "reopenItem": "Reopen item",
       "closeItem": "Close item",
       "mergePullRequest": "Merge pull request",
-      "mergeRepositoryRequirement": "Merge requires this repository in Orca.",
+      "mergeRepositoryRequirement": "Merge requires this repository in Kairo.",
       "notInOrca": "Not in Kairo",
       "cloneTo": "Clone to {{host}}",
       "chooseItsFolder": "Choose its folder…"
@@ -5629,7 +5737,8 @@
       "disconnected": "Disconnected"
     },
     "worktreeCreateRetry": {
-      "createFailed": "Failed to create workspace"
+      "createFailed": "Failed to create workspace",
+      "hostBusy": "This host is busy — try again shortly."
     },
     "hostedMerge": {
       "confirmGitHubMerge": "Merge PR #{{number}}?",
@@ -5715,7 +5824,7 @@
       "storageHint": "Your token is stored on this host, encrypted where its OS supports it.",
       "createToken": "Create an API token",
       "failed": "Connection failed",
-      "serverNeedsUpdate": "This server needs an Orca update first. Connect Jira in Orca desktop instead."
+      "serverNeedsUpdate": "This server needs a Kairo update first. Connect Jira in Kairo desktop instead."
     },
     "github": {
       "needsNewerOrca": "Editing GitHub items needs a newer version.",
@@ -5769,7 +5878,7 @@
   },
   "bots": {
     "link": {
-      "updateOrca": "Update Orca",
+      "updateOrca": "Update Kairo",
       "openRequestFailed": "Couldn’t open request",
       "botNotFound": "Bot not found",
       "openOn": "Open {{name}} On",
@@ -5777,12 +5886,12 @@
       "pairRequired": "To open this link, pair this phone with a computer, then open the link again.",
       "pairAction": "Pair a computer",
       "openFailed": "Couldn’t open this link",
-      "ambiguous": "This bot is on {{names}}. Open the chat in Orca on the one you want.",
+      "ambiguous": "This bot is on {{names}}. Open the chat in Kairo on the one you want.",
       "ambiguousUnnamed": "This bot is on more than one computer. Open the chat in Kairo on the one you want.",
       "computer": "your computer",
-      "updateNeeded": "Update Orca on {{names}} to open this link.",
+      "updateNeeded": "Update Kairo on {{names}} to open this link.",
       "updateNeededUnnamed": "Update Kairo on your computer to open this link.",
-      "unreachable": "Couldn’t reach {{names}}. Make sure Orca is running on one, then try again.",
+      "unreachable": "Couldn’t reach {{names}}. Make sure Kairo is running on one, then try again.",
       "unreachableUnnamed": "Couldn’t reach your computer. Make sure Kairo is running there, then try again.",
       "unreachableUnnamedMany": "Couldn’t reach your computers. Make sure Kairo is running on one, then try again.",
       "missing": "None of your paired computers has this bot.",
@@ -5790,7 +5899,7 @@
       "offlineUnnamed": "Your computer is offline. Open the link again when it’s back online.",
       "chatOpenFailed": "{{name}} couldn’t open this chat. Try the link again.",
       "chatOpenFailedUnnamed": "Your computer couldn’t open this chat. Try the link again.",
-      "unreachableSingle": "Couldn’t reach {{name}}. Make sure Orca is running there, then try again.",
+      "unreachableSingle": "Couldn’t reach {{name}}. Make sure Kairo is running there, then try again.",
       "workspaceUnavailable": "This chat’s workspace is no longer available on {{name}}.",
       "workspaceUnavailableUnnamed": "This chat’s workspace is no longer available on your computer.",
       "needsNewerOrca": "Opening this link needs a newer version.",
@@ -5858,7 +5967,7 @@
       "whoCanAsk": "Who can ask",
       "deleteBot": "Delete bot…",
       "accountChecking": "Checking…",
-      "signedOut": "Signed out of Orca",
+      "signedOut": "Signed out of Kairo",
       "computerFoot": "Its connectors, tools and files live on {{host}}.",
       "computerDetail": "Runs this bot’s chats, tools and automations",
       "orcaAccount": "Kairo account",
@@ -5878,7 +5987,7 @@
       "backToAgent": "Back to Agent and model",
       "useChatDefaults": "Use chat defaults",
       "modelDefault": "Default",
-      "signInChanged": "Orca sign-in changed",
+      "signInChanged": "Kairo sign-in changed",
       "whoCanAskName": "Who can ask {{name}}",
       "you": "You",
       "owner": "Owner",
@@ -5998,7 +6107,7 @@
       "noAgent": "None",
       "noChatAgents": "No chat agents available on {{host}}.",
       "botsOffOn": "Bots are off on {{host}}",
-      "updateDesktopFirst": "Update Orca on {{host}} first",
+      "updateDesktopFirst": "Update Kairo on {{host}} first",
       "checking": "Checking…",
       "longerPurposeNeedsNewerOrca": "What it’s for is over 200 characters. Shorten it, or update for longer ones.",
       "agentAsked": "{{bot}} asked for {{agent}}.",
@@ -6006,10 +6115,10 @@
     },
     "connectorOffer": {
       "connected": "Connected",
-      "paused": "Paused until {{host}} signs in to Orca.",
-      "onComputer": "Connect it in Orca on your computer, from the card in this chat.",
-      "addGitHubAccess": "Add repositories or organizations in Orca on your computer, from the card in this chat.",
-      "addWorkspace": "Add another workspace in Orca on your computer, from the card in this chat.",
+      "paused": "Paused until {{host}} signs in to Kairo.",
+      "onComputer": "Connect it in Kairo on your computer, from the card in this chat.",
+      "addGitHubAccess": "Add repositories or organizations in Kairo on your computer, from the card in this chat.",
+      "addWorkspace": "Add another workspace in Kairo on your computer, from the card in this chat.",
       "slack": "Chat with the bot from Slack channels and direct messages.",
       "google": "Let the bot work in your Gmail, Calendar and Drive, and start automations on new mail.",
       "linear": "Hand the bot issues by @mentioning or assigning it, and start automations on Linear events.",
@@ -6091,7 +6200,7 @@
       "remoteMayAnswer": "May still answer on {{computer}}.",
       "remoteShortened": "Shortened. Full answer is on {{computer}}.",
       "needsLocalBot": "This group needs at least one bot on this computer.",
-      "remoteOnComputer": "Add or remove bots from other computers in Orca on {{host}}.",
+      "remoteOnComputer": "Add or remove bots from other computers in Kairo on {{host}}.",
       "stopCouldNotBeConfirmed": "Stop could not be confirmed.",
       "notStarted": "Not started",
       "workingCount_one": "{{count}} working",
@@ -6118,7 +6227,7 @@
       "title": "Bot templates",
       "blank": "Blank bot",
       "blankLine": "Tell it what it’s for in its first chat.",
-      "byOrca": "{{category}} · by Orca",
+      "byOrca": "{{category}} · by Kairo",
       "useTemplate": "Use template…",
       "backToTemplates": "Back to templates",
       "firstChat": "What it does first",
@@ -6574,13 +6683,13 @@
       "showPausedAction": "Show paused"
     },
     "list": {
-      "updateOrcaOn": "Update Orca on {{host}}",
+      "updateOrcaOn": "Update Kairo on {{host}}",
       "cantReach": "Can’t reach {{host}}. Its bots show when it’s back.",
       "noBotsYet": "No bots yet.",
       "offline": "Offline",
-      "updateToSee": "Update Orca on {{host}} to see its bots.",
       "offEnd": "Bots are off on {{host}}.",
       "readFailed": "Couldn’t load the bots on {{host}}.",
+      "updateToSee": "Update Kairo on {{host}} to see its bots.",
       "showMore": "Show {{count}} more",
       "showMoreBots_one": "Show {{count}} more bot",
       "showMoreBots_other": "Show {{count}} more bots"
@@ -6741,6 +6850,14 @@
         "madeNeedsYou": "added this item as Needs you",
         "made": "added this item",
         "linked": "linked {{links}}",
+        "openChat": "Open chat",
+        "waitCancelled": "Wait {{name}} was cancelled",
+        "waitExpired": "Wait {{name}} expired without waking",
+        "waitWokeAtDeadline": "Wait {{name}} woke at its deadline",
+        "waitWoke": "Wait {{name}} woke",
+        "waitWokeOn": "Wait {{name}} woke when {{event}}",
+        "setWait": "set wait {{name}}",
+        "onPr": "on PR #{{number}}",
         "workerStarted": "Worker started:",
         "startedAfterActor": "started:",
         "workerFailed": "Worker stopped:",
@@ -6754,15 +6871,7 @@
         "retry": "Retry",
         "discard": "Discard",
         "mayHaveArrived": "May have arrived.",
-        "replyingTo": "Replying to: {{question}}. Go to the question",
-        "openChat": "Open chat",
-        "waitCancelled": "Wait {{name}} was cancelled",
-        "waitExpired": "Wait {{name}} expired without waking",
-        "waitWokeAtDeadline": "Wait {{name}} woke at its deadline",
-        "waitWoke": "Wait {{name}} woke",
-        "waitWokeOn": "Wait {{name}} woke when {{event}}",
-        "setWait": "set wait {{name}}",
-        "onPr": "on PR #{{number}}"
+        "replyingTo": "Replying to: {{question}}. Go to the question"
       },
       "comment": {
         "offline": "{{host}} is offline. Your comment is kept; Comment works again when it’s back.",
@@ -6773,7 +6882,6 @@
         "replyTo": "Reply to {{name}}…",
         "replyingTo": "Replying to:",
         "showLess": "Show less",
-        "fileOnComputer": "Open {{name}} on your computer.",
         "hideReplyingTo": "Hide"
       },
       "link": {
@@ -6907,7 +7015,8 @@
         "heldTextLimit": "Your answers go as one comment, which takes up to {{max}} characters. Shorten an answer and try again."
       },
       "readFailedClosedPage": "Couldn’t read more closed items.",
-      "skillLimit": "Message not sent. Keep at most {{limit}} selected skill files and try again."
+      "skillLimit": "Message not sent. Keep at most {{limit}} selected skill files and try again.",
+      "commentTextLimit": "A comment takes up to {{max}} characters. Shorten it and try again."
     },
     "needs": {
       "permission": "Permission needed",
@@ -7019,7 +7128,7 @@
     },
     "accessDecide": {
       "expired": "This request was already answered or has expired.",
-      "grantedNotAdded": "Access was given, but {{person}} isn’t listed yet. Orca will add them.",
+      "grantedNotAdded": "Access was given, but {{person}} isn’t listed yet. Kairo will add them.",
       "signedOut": "Sign in to Kairo on your computer to answer requests.",
       "whatTheyCanDoMany": "What they can do"
     },
@@ -7076,7 +7185,7 @@
       "pause": "Pause",
       "back": "Back to Webhooks",
       "more": "More actions",
-      "orphanedNote": "{{bot}}’s Orca no longer lists this automation, so calls aren’t run.",
+      "orphanedNote": "{{bot}}’s Kairo no longer lists this automation, so calls aren’t run.",
       "url": "URL",
       "copy": "Copy",
       "copyUrl": "Copy URL",
@@ -7114,9 +7223,9 @@
         "changeTitle": "Change signing secret",
         "addTitle": "Add signing secret",
         "sender": "Sender",
-        "modeGenerate": "Orca makes one",
+        "modeGenerate": "Kairo makes one",
         "modePaste": "Paste the sender’s",
-        "generateNote": "Orca makes this secret. You copy it into {{sender}} next.",
+        "generateNote": "Kairo makes this secret. You copy it into {{sender}} next.",
         "paste": "{{sender}} secret",
         "save": "Save",
         "back": "Back to signing secret",
@@ -7161,6 +7270,7 @@
       "resultsToThread": "results to the event's thread",
       "resultsNowhere": "results not sent",
       "resultsToPlace": "results to {{place}}",
+      "startsAutomation": "“{{automation}}” · {{results}}",
       "checks": {
         "key": "The key in the URL or header",
         "generated": "{{sender}} signature, with its signing secret",
@@ -7266,7 +7376,7 @@
     "picture": {
       "invalid": "That picture could not be used. Pick a PNG or JPG image.",
       "permissionDenied": "Photo permission denied",
-      "unreadable": "Orca can't read that image. Try PNG or JPEG.",
+      "unreadable": "Kairo can't read that image. Try PNG or JPEG.",
       "colorSky": "Sky",
       "colorWhite": "White",
       "colorLavender": "Lavender",
@@ -7326,6 +7436,7 @@
       "back": "Back to Tools",
       "problem": "Problem",
       "wontStart": "Won’t start",
+      "keyMissing": "Saved key is missing",
       "unconfirmed": "Not confirmed",
       "checkAgain": "Check again",
       "uses": "Uses",
@@ -7340,7 +7451,7 @@
         "needsSignIn": "Needs sign-in",
         "finishInBrowser": "Finish in browser",
         "finishing": "Finishing sign-in…",
-        "updateHost": "Update Orca on {{host}}",
+        "updateHost": "Update Kairo on {{host}}",
         "cantReach": "Can’t reach",
         "unsupported": "This app isn’t supported yet"
       },
@@ -7352,7 +7463,7 @@
         "step2": "Copy the address",
         "step2Detail": "The last page won’t load. That’s expected. Copy its address.",
         "step3": "Paste it here",
-        "step3Detail": "Orca finishes the sign-in on {{host}}.",
+        "step3Detail": "Kairo finishes the sign-in on {{host}}.",
         "title": "Sign in to {{app}}",
         "pastePlaceholder": "Paste the address",
         "openAgain": "Open page again",
@@ -7419,8 +7530,8 @@
       "valueNew": "New value",
       "valueSaved": "Saved",
       "hostMcpServers": "Your MCP servers",
-      "keyMissing": "Saved key is missing",
-      "signInNeedsNewerOrca": "Signing in to apps needs a newer version."
+      "signInNeedsNewerOrca": "Signing in to apps needs a newer version.",
+      "lostLogin": "Saved sign-in or key is missing"
     },
     "handToBot": {
       "title": "Hand {{name}} to a bot",
@@ -7480,8 +7591,9 @@
     "host": {
       "errors": {
         "signedOut": "Sign {{host}} in to Kairo Cloud to connect {{service}}.",
-        "accountChanged": "{{host}}’s Orca sign-in changed. Start again.",
-        "notRouted": "{{service}}’s page has to open in Orca’s browser for {{host}}. Reconnect {{host}}, then start again."
+        "accountChanged": "{{host}}’s Kairo sign-in changed. Start again.",
+        "notRouted": "{{service}}’s page has to open in Kairo’s browser for {{host}}. Reconnect {{host}}, then start again.",
+        "updateMobile": "Update Kairo Mobile to connect {{service}} from this phone."
       }
     },
     "slack": {
@@ -7491,11 +7603,11 @@
         "rateLimited": "Too many tries. Wait a minute, then try again.",
         "slackUnavailable": "Slack did not answer. Try again.",
         "slackRefused": "Slack refused to set up the app.",
+        "slackRefusedReason": "Slack refused to set up the app: {{reason}}",
         "unknownBot": "Kairo Cloud has not seen this bot yet. Try again in a minute.",
         "wrongWorkspace": "This bot’s Slack app is in another workspace. Remove it from Slack first.",
         "notInstalled": "Add this bot to Slack first.",
-        "unreachable": "Kairo Cloud could not be reached. Check your connection and try again.",
-        "slackRefusedReason": "Slack refused to set up the app: {{reason}}"
+        "unreachable": "Kairo Cloud could not be reached. Check your connection and try again."
       },
       "setup": {
         "checking": "Checking Slack…",
@@ -7508,11 +7620,13 @@
         "createShort": "Create",
         "settingUp": "Setting up your Slack app…",
         "readyTitle": "Your Slack app is ready",
+        "prepare": "Continue to set up this bot’s Slack app, then approve it in Slack.",
+        "continue": "Continue setup",
         "readyDetail": "Approve it in Slack to finish. If your workspace needs an admin to approve new apps, {{name}} joins once they do.",
         "approve": "Approve in Slack",
         "waiting": "Waiting for Slack…",
         "newLink": "Get a new link",
-        "uncertain": "Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.",
+        "uncertain": "Slack may have created an app named {{name}} that Kairo cannot use. Delete it in Slack app settings if it is there, then set up again.",
         "uncertainChecked": "I checked Slack: there is no such app, or I deleted it",
         "again": "Set up again",
         "tryIt": "Try it in any channel or DM",
@@ -7521,9 +7635,7 @@
           "askPlain": "@{{name}} summarize this thread"
         },
         "pick": "Choose a Slack workspace.",
-        "another": "Connect another workspace",
-        "prepare": "Continue to set up this bot’s Slack app, then approve it in Slack.",
-        "continue": "Continue setup"
+        "another": "Connect another workspace"
       },
       "connection": {
         "installedBy": "Installed by {{installer}}",
@@ -7544,10 +7656,10 @@
       "postAs": {
         "title": "Post as",
         "changeOn": "Change it on {{host}}",
-        "orcaUser": "Orca user",
-        "viaOrca": "{{name}} (via Orca)",
+        "orcaUser": "Kairo user",
+        "viaOrca": "{{name}} (via Kairo)",
         "sample": "Ship it after that",
-        "linePlain": "When you reply to a Slack thread from Orca, it posts as {{name}}.",
+        "linePlain": "When you reply to a Slack thread from Kairo, it posts as {{name}}.",
         "approve": "Approve in Slack",
         "waitingOn": "Switching to {{name}} needs {{installer}} to approve in Slack.",
         "waiting": "Switching to {{name}} needs approval in Slack."
@@ -7574,7 +7686,7 @@
         "workspace": "Workspace"
       },
       "reconnect": {
-        "whyNeeded": "Orca has no working Slack token for this workspace.",
+        "whyNeeded": "Kairo has no working Slack token for this workspace.",
         "continue": "Continue",
         "stopped": "Slack stopped accepting the token {{host}} uses."
       }
@@ -7784,7 +7896,7 @@
       "safetyCheck": "Safety check",
       "done": "Done",
       "waitingSignIn": "Waiting for sign-in in your browser",
-      "signInFor": "Signs {{host}} in to Orca.",
+      "signInFor": "Signs {{host}} in to Kairo.",
       "cancelSignIn": "Cancel sign-in",
       "signIn": "Sign in to Kairo to share.",
       "signInToPublish": "Sign in to publish",
@@ -7951,7 +8063,7 @@
       "search": "Search projects",
       "noMatch": "No projects match your search.",
       "remoteShort": "On another host",
-      "missingShort": "No longer in Orca",
+      "missingShort": "No longer in Kairo",
       "remove": "Remove",
       "removeProject": "Remove {{project}}"
     },
@@ -7989,16 +8101,16 @@
         "unavailable": "Linear did not answer. Try again."
       },
       "connection": {
-        "removeNote": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Orca stays installed there.",
+        "removeNote": "People in {{workspace}} can no longer hand it issues, and its Linear people are cleared. Kairo stays installed there.",
         "removeConfirm": "Remove",
         "finishSetup": "Finish setup"
       },
-      "howToAskPlain": "Mention @Orca {{handle}} on an issue, or add the label bot:{{handle}}.",
+      "howToAskPlain": "Mention @Kairo {{handle}} on an issue, or add the label bot:{{handle}}.",
       "setup": {
         "isOn": "{{name}} is on Linear",
         "checking": "Checking Linear…",
         "retry": "Try again",
-        "install": "Orca is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
+        "install": "Kairo is not installed in {{workspace}} yet. A Linear admin installs it once for everyone.",
         "copyForAdmin": "Copy admin link",
         "installing": "Waiting for the install…",
         "copied": "Link copied.",
@@ -8009,7 +8121,7 @@
       },
       "connect": {
         "another": "Use another workspace",
-        "stuck": "Stuck on a Linear page that says “Could not find OAuth client”? Orca’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
+        "stuck": "Stuck on a Linear page that says “Could not find OAuth client”? Kairo’s Linear app isn’t open to this workspace yet. An admin of the workspace that owns the app must make it public.",
         "pick": "Choose a Linear workspace.",
         "handoffPick": "Pick the workspace and choose Authorize.",
         "signIn": "Sign in to Linear",
@@ -8043,7 +8155,7 @@
         "checking": "Checking GitHub…",
         "retry": "Try again",
         "installing": "Waiting for the install, or for an owner of the organization to approve…",
-        "install": "Install the Orca app",
+        "install": "Install the Kairo app",
         "finish": "Done",
         "connectTitle": "Connect GitHub",
         "close": "Close",
@@ -8054,7 +8166,7 @@
         "pushesOnHost": "{{name}} pushes code from {{host}} with its git login."
       },
       "connection": {
-        "removeNote": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Orca app stays installed.",
+        "removeNote": "People can no longer ask it on GitHub, and its GitHub people are cleared. The Kairo app stays installed.",
         "removeConfirm": "Remove",
         "finishSetup": "Finish setup",
         "refresh": "Refresh",
@@ -8069,9 +8181,9 @@
       "addMore": "Add repositories or an organization",
       "checkingInstalls": "Checking GitHub for changes…",
       "connect": {
-        "readsOnly": "Orca only reads your GitHub username and id.",
-        "requested": "An owner of the organization has been asked to approve the Orca app.",
-        "notInstalled": "The Orca app is not on any of your repositories yet.",
+        "readsOnly": "Kairo only reads your GitHub username and id.",
+        "requested": "An owner of the organization has been asked to approve the Kairo app.",
+        "notInstalled": "The Kairo app is not on any of your repositories yet.",
         "handoffPick": "Sign in and choose the repositories.",
         "signIn": "Sign in to GitHub",
         "pickSubtitle": "Choose the repositories it can work in"
@@ -8083,13 +8195,13 @@
       }
     },
     "connect": {
-      "finishOnHost": "Finish connecting {{service}} in Orca on {{host}}.",
+      "finishOnHost": "Finish connecting {{service}} in Kairo on {{host}}.",
       "otherComputer": "A bot on another computer",
       "askEachTime": "Ask which bot",
       "account": "Account",
       "linkedAs": "Linked as",
       "defaultBot": "Default bot for my requests",
-      "opensOnHost": "Opens in Orca’s browser on {{host}}.",
+      "opensOnHost": "Opens in Kairo’s browser on {{host}}.",
       "signedInAs": "Signed in as {{who}}",
       "continueOn": "Continue on {{host}}",
       "openSignInPage": "Open sign-in page",
@@ -8117,7 +8229,7 @@
         "description": "Choose how {{bot}} signs in to your Gmail, Calendar and Drive.",
         "self": "Self hosted",
         "selfNote": "Your own Google app.",
-        "orca": "Orca hosted",
+        "orca": "Kairo hosted",
         "orcaNote": "Sign in with Google.",
         "soon": "Soon"
       },
@@ -8166,7 +8278,7 @@
       },
       "disconnect": {
         "title": "Disconnect {{email}}?",
-        "revokeNote": "Bots stop using this account here, and Google cancels Orca’s access everywhere it was allowed.",
+        "revokeNote": "Bots stop using this account here, and Google cancels Kairo’s access everywhere it was allowed.",
         "removeOneNote": "Bots stop using this account here.",
         "removeNote": "Bots stop using this account here. Bot settings stay, so Connect Google turns it back on.",
         "promotes": "{{email}} becomes the default.",
@@ -8182,7 +8294,7 @@
       "addAccount": "Add another account",
       "signIn": "Sign in to Google",
       "handoff": "Pick your account and choose Allow.",
-      "signInWarning": "Google will show a warning because this app is yours and brand new. Choose Advanced, then Go to Orca, and tick every box on the next screen.",
+      "signInWarning": "Google will show a warning because this app is yours and brand new. Choose Advanced, then Go to Kairo, and tick every box on the next screen.",
       "signInRun": {
         "failed": "The Google sign-in failed. Try again."
       }
@@ -8403,7 +8515,7 @@
       "invalidDestination": "That host is no longer available on this authority. Pick a host and try again.",
       "agentDiscoveryUnavailable": "Agent discovery is unavailable for this project host. Saved agent choices are preserved.",
       "agentVerificationUnavailable": "This host cannot verify agents for this project. Update the host and try again.",
-      "hostUnavailable": "Automations are unavailable on this host. Update Orca on that host and reconnect.",
+      "hostUnavailable": "Automations are unavailable on this host. Update Kairo on that host and reconnect.",
       "hostUnreachable": "Could not reach this host. Reconnect, then refresh to check its current state.",
       "actionFailed": "Could not complete this action on the host. Refresh and try again.",
       "pending": "Pending",
@@ -8482,19 +8594,19 @@
       "workspaceHostAmbiguous": "Its workspace spans more than one host, so it has no single owner."
     },
     "runFailures": {
-      "noDispatchHost": "No Orca window was available to launch the automation.",
-      "unevaluableSchedule": "Orca could not evaluate this automation and skipped the occurrence.",
+      "noDispatchHost": "No Kairo window was available to launch the automation.",
+      "unevaluableSchedule": "Kairo could not evaluate this automation and skipped the occurrence.",
       "noRunnableHost": "This automation has no host to run on.",
-      "wslMoveInProgress": "This automation's project is moving to its WSL host, so Orca skipped this run. Runs resume when the move finishes.",
-      "wslMoveOwnedByHost": "This automation's project now runs on its WSL host, which runs this automation there. Orca no longer runs this local copy.",
+      "wslMoveInProgress": "This automation's project is moving to its WSL host, so Kairo skipped this run. Runs resume when the move finishes.",
+      "wslMoveOwnedByHost": "This automation's project now runs on its WSL host, which runs this automation there. Kairo no longer runs this local copy.",
       "managedHostServer": "Needs migration to {{host}}",
-      "missedGraceWindow": "This run was past its missed-run grace window when Orca next checked.",
+      "missedGraceWindow": "This run was past its missed-run grace window when Kairo next checked.",
       "targetMissing": "The automation host is no longer registered, so this automation has nowhere to run.",
       "targetReplaced": "The automation host was removed and re-registered, so this automation must be re-adopted before it can run.",
-      "workspaceHostAmbiguous": "The automation workspace spans more than one host, so Orca cannot tell which one to run it on.",
-      "legacyTwinHosts": "This automation was saved before Orca tracked which host it runs on, and its project is on more than one host. Open the automation and pick the host it should run on.",
+      "workspaceHostAmbiguous": "The automation workspace spans more than one host, so Kairo cannot tell which one to run it on.",
+      "legacyTwinHosts": "This automation was saved before Kairo tracked which host it runs on, and its project is on more than one host. Open the automation and pick the host it should run on.",
       "targetUnavailable": "Automation run target is no longer available.",
-      "remoteSchedulingUnavailable": "Remote-server automation scheduling is not available from this Orca client yet. Run this automation on the remote server or update Orca when durable remote scheduling is available.",
+      "remoteSchedulingUnavailable": "Remote-server automation scheduling is not available from this Kairo client yet. Run this automation on the remote server or update Kairo when durable remote scheduling is available.",
       "projectSetupMissing": "Project is not set up on the selected automation host anymore.",
       "targetSetupMismatch": "Automation run target no longer matches the selected project host setup.",
       "repoUnavailable": "Repository for the selected automation host is no longer available.",
@@ -8506,7 +8618,7 @@
       "agentNeverStarted": "Automation agent never started after the prompt was submitted.",
       "agentNoCompletion": "Automation agent did not report completion.",
       "agentInterrupted": "The agent was interrupted before it finished this run.",
-      "watchTimedOut": "Orca stopped watching this run after 6h without a completion signal.",
+      "watchTimedOut": "Kairo stopped watching this run after 6h without a completion signal.",
       "projectSetupState": {
         "notSetUp": "The project is not set up on the selected automation host.",
         "settingUp": "The project is still being set up on the selected automation host.",
@@ -8514,11 +8626,11 @@
         "unsupported": "The selected automation host does not support this project."
       },
       "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
-      "botsOff": "Bots are turned off in Settings, so Orca skipped this run.",
-      "botsOffByTeam": "Bots are turned off by your team, so Orca skipped this run.",
+      "botsOff": "Bots are turned off in Settings, so Kairo skipped this run.",
+      "botsOffByTeam": "Bots are turned off by your team, so Kairo skipped this run.",
       "botMissing": "The bot this automation runs as no longer exists.",
       "botFolderMissing": "The bot's folder is no longer available.",
-      "botPaused": "{{bot}} is paused, so Orca skipped this run.",
+      "botPaused": "{{bot}} is paused, so Kairo skipped this run.",
       "earlierRunQueued": "An earlier scheduled run was still waiting to start, so Kairo skipped this one.",
       "precheckDidNotExit": "Precheck did not exit within {{seconds}} s.",
       "newWorkspaceDidNotStart": "The new workspace and its agent did not start within {{seconds}} s.",
@@ -8739,11 +8851,15 @@
           "grokNotSignedIn": "Not signed in to Grok — run grok login",
           "grokAuthInvalid": "Grok auth file is invalid",
           "grokAuthUnreadable": "Unable to read Grok auth file",
-          "grokSignInExpired": "Grok sign-in expired — run grok on the computer running Orca; sign in if prompted. No chat message is needed.",
+          "grokSignInExpired": "Grok sign-in expired — run grok on the computer running Kairo; sign in if prompted. No chat message is needed.",
           "grokBillingConfigMissing": "Grok billing response did not include config",
           "grokBillingUsageMissing": "Grok billing response did not include credit usage",
           "grokUsageUnauthorizedHttp": "Grok usage request unauthorized (HTTP {{status}})",
           "grokUsageFailedHttp": "Grok usage request failed (HTTP {{status}})",
+          "geminiOauthDisabled": "Gemini CLI OAuth is disabled in settings",
+          "geminiCredentialsNotFound": "Gemini CLI credentials not found",
+          "geminiProjectIdNotFound": "Gemini project ID not found",
+          "tokenRefreshFailed": "Token refresh failed",
           "codexNotSignedIn": "Codex not signed in",
           "codexHomeUnavailable": "Codex home unavailable",
           "wslCodexHomeUnavailable": "WSL Codex home unavailable for {{distro}}",
@@ -8762,6 +8878,9 @@
           "ptyUsageTimeout": "PTY timeout — /usage panel did not render",
           "cliExitedBeforeUsage": "CLI exited before /usage rendered",
           "cliExitedBeforeStatus": "CLI exited before status was available",
+          "quotaFetchFailed": "Quota fetch failed ({{status}})",
+          "geminiProjectIdLoadFailed": "Failed to load Gemini project ID (HTTP {{status}})",
+          "geminiProjectIdMissingInResponse": "Gemini project ID not found in API response",
           "minimaxUsageFetchFailed": "MiniMax usage fetch failed ({{status}})",
           "minimaxReturnedError": "MiniMax returned an error",
           "minimaxInvalidUsageResponse": "Invalid MiniMax usage response",
@@ -8799,7 +8918,7 @@
   },
   "hostMutation": {
     "renameOffline": "{{host}} is offline. Your text stays here until you can save.",
-    "renameUnconfirmed": "Not confirmed yet. Orca checks the name when {{host}} is back.",
+    "renameUnconfirmed": "Not confirmed yet. Kairo checks the name when {{host}} is back.",
     "saving": "Saving",
     "serverUnreachable": "Its server can't be reached."
   },
@@ -8869,7 +8988,7 @@
       "clear": "Clear"
     },
     "activity": {
-      "needsWindow": "Couldn’t update. Open Orca on {{desktop}}.",
+      "needsWindow": "Couldn’t update. Open Kairo on {{desktop}}.",
       "failed": "Couldn’t update the agent list."
     },
     "filterSheet": {
@@ -8943,8 +9062,8 @@
     "signIn": "Sign in",
     "projectsOnly": "{{projects}} only",
     "moreFor": "More for {{name}}",
-    "moveToOrca": "Move to Orca",
-    "copyToOrca": "Copy to Orca",
+    "moveToOrca": "Move to Kairo",
+    "copyToOrca": "Copy to Kairo",
     "signInAgain": "Sign in again",
     "signOut": "Sign out",
     "workspaces": "Workspaces",
@@ -8977,14 +9096,14 @@
     "restartAction": "Restart",
     "restarted": "Restarted {{count}} sessions",
     "agentFileTitle": "Turn on {{server}} for {{agent}}?",
-    "agentFileMessage": "Orca will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.",
-    "agentFilesMessage": "Orca will keep your MCP servers in their settings files. Your own entries stay as they are.",
+    "agentFileMessage": "Kairo will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.",
+    "agentFilesMessage": "Kairo will keep your MCP servers in their settings files. Your own entries stay as they are.",
     "allow": "Allow",
     "removeTitle": "Remove {{name}}?",
     "removeMessageSavedData": "Sessions using it may lose access now. This can delete any saved headers, environment variables or sign-in for it. If so, you may need to re-enter them or sign in again to get that access back.",
     "remove": "Remove",
-    "moveTitle": "Move {{name}} to Orca?",
-    "moveMessage": "Orca uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Orca backs up that file.",
+    "moveTitle": "Move {{name}} to Kairo?",
+    "moveMessage": "Kairo uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Kairo backs up that file.",
     "move": "Move",
     "workspacesCount": "{{count}} workspaces",
     "workspacesAllButCount": "All but {{count}}",
@@ -9057,5 +9176,28 @@
     "hostUnavailable": "That computer isn’t reachable",
     "cloneAccessFailed": "Couldn’t find this repository, or it’s private. Sign in to {{service}} on {{host}} and retry.",
     "cloneFailedLine": "Couldn’t clone {{name}}."
+  },
+  "nativeChat": {
+    "hiddenCharacters": {
+      "kind": {
+        "tag": "Unicode tags",
+        "zeroWidth": "zero-width characters",
+        "direction": "text direction controls",
+        "variationSelector": "stray variation selectors",
+        "control": "control characters",
+        "other": "other invisible characters"
+      },
+      "removedOne": "1 hidden character removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
+      "removedMany": "{{count}} hidden characters removed ({{kinds}}). Hidden characters can carry instructions you can't see.",
+      "listSeparator": ", "
+    }
+  },
+  "markdown": {
+    "remoteImage": {
+      "load": "Load image",
+      "openInBrowser": "Open in browser",
+      "copied": "Copied URL",
+      "copyUrl": "Copy image URL"
+    }
   }
 }

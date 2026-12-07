@@ -80,7 +80,7 @@ function hostName(client: RuntimeClient): string {
   return client.environmentSelector ?? 'this computer'
 }
 
-/** A host that predates the verb, named so the user knows which Orca to update. */
+/** A host that predates the verb, named so the user knows which Kairo to update. */
 function agentMethodMissing(
   error: unknown,
   client: RuntimeClient,
@@ -92,7 +92,7 @@ function agentMethodMissing(
     (error.code === 'method_not_found' || error.code === 'orchestration_migration_required')
     ? new RuntimeClientError(
         'incompatible_runtime',
-        `This Orca host doesn't have \`orca agent ${verb}\` yet. Update Orca on ${hostName(client)}.${tail}`
+        `This Kairo host doesn't have \`orca agent ${verb}\` yet. Update Kairo on ${hostName(client)}.${tail}`
       )
     : error
 }
@@ -178,11 +178,11 @@ function formatAgentWait(result: AgentWaitResult, environment: string, pairingNo
       return `timed_out: ${result.stage === 'queued' ? 'the message is still queued' : result.stage === 'submitted' ? "the agent hasn't started a turn for it yet" : 'its turn is still running'}${result.blockedOn ? `, waiting for a person to answer a ${result.blockedOn === 'permission' ? 'permission request' : 'question'}` : ''}. Run the same wait again to keep waiting.`
     case 'unproven':
       if (result.reason === 'receipt_unavailable') {
-        return `unproven (${result.reason}): Orca found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`orca agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
+        return `unproven (${result.reason}): Kairo found no \`agent send\` receipt for ${result.requestId} on this host. Pass the request ID printed by \`orca agent send\` (not an agent's session ID), and the same \`--environment\` if it ran on another host.`
       }
-      return `unproven (${result.reason}): Orca can't tell from this host's records whether the message's turn ended.${read ? ` Check with ${read}.` : ''}`
+      return `unproven (${result.reason}): Kairo can't tell from this host's records whether the message's turn ended.${read ? ` Check with ${read}.` : ''}`
     case 'fenced':
-      return `fenced (${result.reason}): the chat's conversation was replaced after it took the message, so Orca can't follow that turn.`
+      return `fenced (${result.reason}): the chat's conversation was replaced after it took the message, so Kairo can't follow that turn.`
     case 'refused':
       return `refused (${result.reason}): ${result.message ?? 'the agent refused the message before any turn; it was not answered.'}`
   }

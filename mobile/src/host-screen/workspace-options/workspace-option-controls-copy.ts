@@ -109,7 +109,7 @@ export function cardDisplayChoices(
       pr: t('hostScreen.workspaceOptionControls.prMrLink', 'PR/MR link'),
       comment: t('hostScreen.workspaceOptionControls.notes', 'Notes'),
       automation: t('hostScreen.workspaceOptionControls.automation', 'Automation'),
-      cli: 'Orca CLI',
+      cli: 'Kairo CLI',
       ports: t('hostScreen.workspaceOptionControls.ports', 'Ports'),
       'inline-agents': t('hostScreen.workspaceOptionControls.agentStatuses', 'Agent statuses'),
       host: t('hostScreen.workspaceOptionControls.host', 'Host'),

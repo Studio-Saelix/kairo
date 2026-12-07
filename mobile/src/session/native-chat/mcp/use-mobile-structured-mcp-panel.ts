@@ -33,7 +33,7 @@ export type MobileStructuredMcpPanel = {
   manage: (() => void) | null
   /** The chat's agent, as the tray names it. */
   agentLabel: string
-  /** The host's list of MCP servers, which Orca checks and signs in to itself before the agent
+  /** The host's list of MCP servers, which Kairo checks and signs in to itself before the agent
    *  starts; null on a host without one. */
   orca: { client: RpcClient; agent: string; hostId: string; online: boolean } | null
 }

@@ -144,7 +144,7 @@ function permissionValueLabel(
         : null
 }
 
-/** An Own chat's reported mode by its translated name; null until the agent reports one Orca can name. */
+/** An Own chat's reported mode by its translated name; null until the agent reports one Kairo can name. */
 function reportedPermissionLabel(descriptor: SessionOptionDescriptor, t: Translate): string | null {
   if (descriptor.kind.type !== 'select' || descriptor.kind.currentValue !== 'own') {
     return null

@@ -1,4 +1,4 @@
-// How `orca drive|docs|sheets` print their answers: Orca's own lines plain, every file name and
+// How `orca drive|docs|sheets` print their answers: Kairo's own lines plain, every file name and
 // every text someone else wrote fenced as content, and the whole answer capped.
 import type {
   DocsComment,
@@ -15,7 +15,7 @@ import { sheetTable, splitA1 } from '../../shared/google/sheets-a1'
 import { inlineUntrusted, untrustedContent } from '../../shared/quoted-text-fence'
 import { formatFileSize } from '../../shared/text/format-bytes'
 import { capToolOutput } from '../../shared/tool-output-limits'
-import { accountFlag, formatWhen } from './google-read-format'
+import { accountFlag, formatWhenWithYear } from './google-read-format'
 
 const KINDS: Record<string, string> = {
   'application/vnd.google-apps.document': 'Doc',
@@ -32,13 +32,13 @@ function fileLine(file: DriveFileSummary): string {
     file.id,
     inlineUntrusted(file.name, 120),
     kind(file.mimeType),
-    ...(file.modifiedAt !== undefined ? [`modified ${formatWhen(file.modifiedAt)}`] : []),
+    ...(file.modifiedAt !== undefined ? [`modified ${formatWhenWithYear(file.modifiedAt)}`] : []),
     ...(file.size !== undefined ? [formatFileSize(file.size)] : []),
     ...(file.owner ? [`owner ${inlineUntrusted(file.owner, 120)}`] : [])
   ].join(' · ')
 }
 
-/** Orca's line for a file: only what Orca made (its id, kind, link), never its name. */
+/** Kairo's line for a file: only what Kairo made (its id, kind, link), never its name. */
 const orcaFileLine = (file: DriveFileSummary) =>
   [file.id, kind(file.mimeType), ...(file.link ? [file.link] : [])].join(' · ')
 
@@ -47,7 +47,7 @@ const names = (lines: string[]) => untrustedContent('names as Google has them', 
 
 export function formatDriveList(view: DriveListView, more: string): string {
   const incomplete = view.incompleteSearch
-    ? ['[Orca: Google did not search every drive; some files may be missing.]']
+    ? ['[Kairo: Google did not search every drive; some files may be missing.]']
     : []
   if (view.files.length === 0) {
     return [
@@ -71,13 +71,15 @@ export function formatDriveList(view: DriveListView, more: string): string {
 }
 
 const partLine = (part: { from: number; to: number; of: number } | undefined) =>
-  part ? [`[Orca: characters ${part.from}–${part.to} of ${part.of}]`] : []
+  part ? [`[Kairo: characters ${part.from}–${part.to} of ${part.of}]`] : []
 
 export function formatDriveRead(view: DriveReadView): string {
   const about = [
     `Name: ${view.file.name}`,
     ...(view.file.owner ? [`Owner: ${view.file.owner}`] : []),
-    ...(view.file.modifiedAt !== undefined ? [`Modified: ${formatWhen(view.file.modifiedAt)}`] : [])
+    ...(view.file.modifiedAt !== undefined
+      ? [`Modified: ${formatWhenWithYear(view.file.modifiedAt)}`]
+      : [])
   ]
   return [
     capToolOutput(
@@ -123,12 +125,12 @@ export function formatDocsRead(view: DocsReadView): string {
     view.part && view.part.from > 0
       ? []
       : view.openComments === 0 && !view.moreComments
-        ? ['[Orca: no open comments]']
+        ? ['[Kairo: no open comments]']
         : [
-            `[Orca: ${view.openComments}${atLeast} open comment${view.openComments === 1 && !atLeast ? '' : 's'}]`,
+            `[Kairo: ${view.openComments}${atLeast} open comment${view.openComments === 1 && !atLeast ? '' : 's'}]`,
             ...view.comments.map(commentBlock),
             ...(hidden > 0
-              ? [`[Orca: ${hidden}${atLeast} more not shown; they are in the doc]`]
+              ? [`[Kairo: ${hidden}${atLeast} more not shown; they are in the doc]`]
               : [])
           ]
   return [
@@ -140,8 +142,8 @@ export function formatDocsRead(view: DocsReadView): string {
           [`Title: ${view.title}`, '', view.text || '(empty)'].join('\n')
         ),
         view.suggestions
-          ? `[Orca: ${view.suggestions} pending suggestion${view.suggestions === 1 ? '' : 's'}, shown as [+added+] and [-removed-]]`
-          : '[Orca: no pending suggestions]',
+          ? `[Kairo: ${view.suggestions} pending suggestion${view.suggestions === 1 ? '' : 's'}, shown as [+added+] and [-removed-]]`
+          : '[Kairo: no pending suggestions]',
         ...commentLines
       ].join('\n'),
       'Read on with --offset.'

@@ -9,7 +9,7 @@ import { MobileNativeChatDivider } from './MobileNativeChatDivider'
 import { nativeChatNoticeCopy } from './notices/native-chat-notice-copy'
 import { useThemedStyles } from '../../../theme/themed-styles'
 
-/** Orca's first turn to a bot it just created, which the owner never typed. */
+/** Kairo's first turn to a bot it just created, which the owner never typed. */
 export function MobileNativeChatBotCreatedRow({ rowId }: { rowId: string }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -20,7 +20,7 @@ export function MobileNativeChatBotCreatedRow({ rowId }: { rowId: string }): Rea
   )
 }
 
-/** Orca's turn handing the bot a workspace: a divider naming it; any goal follows as the owner's words. */
+/** Kairo's turn handing the bot a workspace: a divider naming it; any goal follows as the owner's words. */
 export function MobileNativeChatTookOverRow({
   rowId,
   workspace

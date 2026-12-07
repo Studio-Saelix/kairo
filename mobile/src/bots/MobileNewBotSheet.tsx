@@ -62,7 +62,7 @@ type NewBotSheetProps = {
   onOpenBot?: (bot: ListedBot, computer: NewBotComputer, homeDraft?: string) => void
   /** The route to a computer's bots.create; null once it can't be reached. */
   clientFor: (computerId: string) => RpcClient | null
-  /** The route to the paired computer that reaches it, whose Orca account a server's is compared with. */
+  /** The route to the paired computer that reaches it, whose Kairo account a server's is compared with. */
   pairedClientFor: (computerId: string) => RpcClient | null
   onClose: () => void
   /** The form's drawer finished closing, when a picker hasn't replaced it. */
@@ -102,7 +102,7 @@ function NewBotForm(props: NewBotSheetProps) {
   )
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // The computer refused a longer purpose because its Orca is older: the update notice, not an error.
+  // The computer refused a longer purpose because its Kairo is older: the update notice, not an error.
   const [purposeRefusedBy, setPurposeRefusedBy] = useState<string | null>(null)
   // From a template: its purpose seeds the bot's SOUL.md.
   const [proposal, setProposal] = useState<{ value: BotProposal; origin: string } | null>(
@@ -383,6 +383,7 @@ function NewBotForm(props: NewBotSheetProps) {
             <ListRow
               key="template"
               title={t('bots.new.fromTemplate', 'Use template')}
+              navigates
               onPress={() => pick('template')}
             />
             {/* Only a computer that lists other apps' bots takes `importFrom`; an older one drops it. */}

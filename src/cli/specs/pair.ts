@@ -20,7 +20,7 @@ export const PAIR_COMMAND_SPECS: CommandSpec[] = [
       'Asks the Kairo running for this profile (desktop app, `kairo serve`, or its service) for a pairing offer. Nothing restarts and existing clients stay connected.',
       'Without --mobile it prints an access link for another Kairo (Settings → Remote Kairo Servers → Add Server). --mobile prints a QR code and link for Kairo Mobile.',
       '--address is the host or IP the client should dial, such as a Tailscale address. Without it Kairo picks this machine’s default LAN address.',
-      'The first network pairing makes a loopback-only Kairo listen on every interface, as pairing from the desktop app does. An Kairo started on a fixed address (`kairo serve --bind`, or an SSH-managed server) keeps it; on loopback, phones pair only through --relay or an --address that forwards to it.',
+      'The first network pairing makes a loopback-only Kairo listen on every interface, as pairing from the desktop app does. A Kairo started on a fixed address (`kairo serve --bind`, or an SSH-managed server) keeps it; on loopback, phones pair only through --relay or an --address that forwards to it.',
       'Mobile pairing is LAN-only (same network or tailnet) unless --relay is given; Relay needs this host’s Kairo signed in (`kairo auth login`).',
       'An unused offer is reused until --rotate replaces it. After Kairo restarts it can’t be printed again, so a new one is made and the earlier link keeps working until --rotate. Clients that already paired keep their access.',
       'Use `kairo pair devices` to find the device ID and `kairo pair revoke <id>` to remove access.',

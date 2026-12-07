@@ -106,7 +106,7 @@ export function promptedLaunchNotice(
   succeeded: boolean
   success: string | null
   error: string | null
-  /** Nothing started because the computer's Orca is too old; shown as the shared update line. */
+  /** Nothing started because the computer's Kairo is too old; shown as the shared update line. */
   hostUpdate: boolean
   warning: string | null
   undeliveredPrompt: string | null

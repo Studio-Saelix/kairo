@@ -20,7 +20,7 @@ export const MCP_AGENT_FILES: Record<McpFileAgent, string> = {
 export const isMcpFileAgent = (agent: string): agent is McpFileAgent =>
   MCP_FILE_AGENTS.some((fileAgent) => fileAgent === agent)
 
-// Gemini CLI isn't an agent Orca launches, but its settings can still hold servers.
+// Gemini CLI isn't an agent Kairo launches, but its settings can still hold servers.
 const AGENT_NAMES: Partial<Record<string, string>> = { claude: 'Claude Code', gemini: 'Gemini CLI' }
 
 /** An agent as the bots and the mocks name it: "Claude Code", "GitHub Copilot". */
@@ -148,9 +148,10 @@ export function mcpWorkspacesValue(
  */
 export function toggleMcpWorkspace(
   workspaces: PhoneMcpWorkspaces,
-  key: string
+  key: string,
+  names?: ReadonlyMap<string, string> | null
 ): PhoneMcpWorkspaces {
-  if (isAllMcpWorkspaces(workspaces)) {
+  if (isAllMcpWorkspaces(workspaces, names)) {
     return { later: false, on: [key], off: [] }
   }
   const on = isMcpWorkspaceOn(workspaces, key)

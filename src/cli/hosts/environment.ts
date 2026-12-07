@@ -41,7 +41,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       if (current.result.machineName === undefined) {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This Orca runtime does not support machine names. Update Orca on that host and try again.'
+          'This Kairo runtime does not support machine names. Update Kairo on that host and try again.'
         )
       }
       await client.call('settings.update', { machineName: requestedName })
@@ -70,8 +70,8 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
   'host list': async ({ client, flags, json }) => {
     rejectLocalPairingStoreRetargeting(
       flags,
-      '`orca host list`. It answers from this machine\u2019s own pairing store, so a routed answer would name servers paired with a different machine.',
-      'Run `orca host list` on that machine to see the SSH targets registered there.'
+      '`kairo host list`. It answers from this machine\u2019s own pairing store, so a routed answer would name servers paired with a different machine.',
+      'Run `kairo host list` on that machine to see the SSH targets registered there.'
     )
     const sshTargets = (await listSshTargets(client)).map((target) => ({
       kind: 'ssh' as const,
@@ -107,8 +107,8 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
   'host rm': async ({ client, flags, json }) => {
     rejectLocalPairingStoreRetargeting(
       flags,
-      '`orca host rm`. It removes an SSH target from this machine\u2019s own Orca runtime, the same one `orca host list` reads.',
-      'Run `orca host rm` on that machine to remove an SSH target registered there.'
+      '`kairo host rm`. It removes an SSH target from this machine\u2019s own Kairo runtime, the same one `kairo host list` reads.',
+      'Run `kairo host rm` on that machine to remove an SSH target registered there.'
     )
     const targetId = requireSshHostFlag(flags)
     // Unlike listSshTargets, this keeps runtime_unavailable instead of reporting an unknown target.
@@ -117,10 +117,10 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
     if (!target) {
       throw new RuntimeClientError(
         'invalid_argument',
-        `Unknown SSH target in --host ssh:${targetId}: this Orca host has no SSH target with that id.`,
+        `Unknown SSH target in --host ssh:${targetId}: this Kairo host has no SSH target with that id.`,
         {
           knownSshTargets: targets,
-          nextSteps: ['Run `orca host list` to see each SSH target and its --host ssh:<id> flag.']
+          nextSteps: ['Run `kairo host list` to see each SSH target and its --host ssh:<id> flag.']
         }
       )
     }
@@ -206,14 +206,14 @@ function requireSshHostFlag(flags: Map<string, string | boolean>): string {
   const named = host.kind === 'alias' ? host.alias : host.id
   const nextStep =
     host.kind === 'runtime'
-      ? 'A paired Orca server is removed with `orca environment rm --environment <name>`.'
+      ? 'A paired Kairo server is removed with `orca environment rm --environment <name>`.'
       : host.kind === 'local' || normalizeTypedName(named) === LOCAL_HOST_LIST_NAME
         ? 'This machine is always listed and cannot be removed.'
-        : 'Pass the SSH target id as --host ssh:<target-id>; `orca host list` prints it.'
+        : 'Pass the SSH target id as --host ssh:<target-id>; `kairo host list` prints it.'
   throw new RuntimeClientError(
     'invalid_argument',
-    `\`orca host rm\` removes saved SSH targets only, and --host ${named} is not one.`,
-    { nextSteps: [nextStep, 'Run `orca host list` to see each SSH target and its --host flag.'] }
+    `\`kairo host rm\` removes saved SSH targets only, and --host ${named} is not one.`,
+    { nextSteps: [nextStep, 'Run `kairo host list` to see each SSH target and its --host flag.'] }
   )
 }
 

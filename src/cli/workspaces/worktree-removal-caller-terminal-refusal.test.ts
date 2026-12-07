@@ -188,7 +188,7 @@ describe('refuseRemovalFromOwnTerminal', () => {
     ).resolves.toBeUndefined()
   })
 
-  it('lets removal proceed for another host, another Orca profile, remote targets, or no caller env', async () => {
+  it('lets removal proceed for another host, another Kairo profile, remote targets, or no caller env', async () => {
     await expect(
       refuseRemovalFromOwnTerminal(host, target, { ORCA_TERMINAL_HANDLE: 'term_twin' })
     ).resolves.toBeUndefined()

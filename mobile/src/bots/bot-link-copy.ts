@@ -24,7 +24,7 @@ export function botLinkUpdateNeededLine(
   if (hostNames.length === 0) {
     return t('bots.link.updateNeededUnnamed', 'Update Kairo on your computer to open this link.')
   }
-  return t('bots.link.updateNeeded', 'Update Orca on {{names}} to open this link.', {
+  return t('bots.link.updateNeeded', 'Update Kairo on {{names}} to open this link.', {
     names: joinHostNames(t, hostNames, intlLocale)
   })
 }
@@ -43,13 +43,13 @@ export function botLinkUnreachableLine(
   if (hostNames.length === 1) {
     return t(
       'bots.link.unreachableSingle',
-      'Couldn’t reach {{name}}. Make sure Orca is running there, then try again.',
+      'Couldn’t reach {{name}}. Make sure Kairo is running there, then try again.',
       { name: hostNames[0] }
     )
   }
   return t(
     'bots.link.unreachable',
-    'Couldn’t reach {{names}}. Make sure Orca is running on one, then try again.',
+    'Couldn’t reach {{names}}. Make sure Kairo is running on one, then try again.',
     {
       names: joinHostNames(
         t,
@@ -74,7 +74,7 @@ export function botLinkAmbiguousLine(
   }
   return t(
     'bots.link.ambiguous',
-    'This bot is on {{names}}. Open the chat in Orca on the one you want.',
+    'This bot is on {{names}}. Open the chat in Kairo on the one you want.',
     { names: joinHostNames(t, hostNames, intlLocale) }
   )
 }

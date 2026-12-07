@@ -40,6 +40,8 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 export type MobileNativeChatOverlayProps = {
   controller: MobileNativeChatController
   imageSource?: MobileNativeChatImageSource
+  hostId?: string
+  executionHost?: string
   /** The workspace's folder on its host; null until known, which leaves chat paths unchecked. */
   worktreePath: string | null
   worktreeHostId?: string | null
@@ -64,14 +66,14 @@ export type MobileNativeChatOverlayProps = {
   sessionId: string | null
   getSendCompletionGeneration: () => number
   keyboardInset: number
-  /** The Orca host that runs this chat, named for notices; null when unnamed. */
+  /** The Kairo host that runs this chat, named for notices; null when unnamed. */
   hostName: string | null
   /** Opens the accounts of the host that runs this chat; absent when the phone can't reach them. */
   onOpenAccounts?: () => void
   /** Signs the chat's managed account in again on its host; absent where the phone can't. */
   accountSignIn?: ChatAccountSignIn
   onToast?: (message: string, durationMs?: number) => void
-  /** Opens tapped links in Orca's browser; absent where the host can't open a browser tab. */
+  /** Opens tapped links in Kairo's browser; absent where the host can't open a browser tab. */
   onOpenUrlInOrca?: (url: string) => void
   linkOpenMode: MobileLinkOpenMode
   /** Opens a host terminal tab in this chat's workspace running `command`. */
@@ -82,6 +84,8 @@ export type MobileNativeChatOverlayProps = {
 export function MobileNativeChatOverlayContent({
   controller,
   imageSource,
+  hostId,
+  executionHost,
   worktreePath,
   worktreeHostId,
   connState,
@@ -167,6 +171,8 @@ export function MobileNativeChatOverlayContent({
   const detailSource = useMobileNativeChatDetailSource(itemSource, fullContent.detail)
   const { mentionFiles, markdownLinks, openFile } = useMobileNativeChatFiles({
     controller,
+    hostId,
+    executionHost,
     worktreePath,
     worktreeHostId,
     imageSource,
@@ -322,6 +328,7 @@ export function MobileNativeChatOverlayContent({
                       collapsedPrompt={controller.nativeChatCollapsedPrompt}
                       question={controller.nativeChatQuestion}
                       onAnswerQuestion={controller.handleNativeChatQuestionAnswer}
+                      questionAttachTo={controller.nativeChatQuestionAttachTo}
                       permission={controller.nativeChatPermission}
                       workerApprovals={controller.nativeChatWorkerApprovals}
                       onRespondPermission={controller.handleNativeChatRespondPermission}

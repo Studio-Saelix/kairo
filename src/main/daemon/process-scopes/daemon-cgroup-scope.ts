@@ -10,9 +10,13 @@ import { cgroupPathFromProcLine, userManagerOutlivesCaller } from './daemon-user
 const SYSTEMD_RUN_BINARY = 'systemd-run'
 // Kairo-owned namespace: an independently installed Orca also names its scopes `orca-daemon-*`.
 const UNIT_NAME_PREFIX = 'kairo-daemon-'
+export const DAEMON_SCOPE_UNIT_PREFIX = UNIT_NAME_PREFIX
 const HISTORICAL_DAEMON_SCOPE_PREFIX = 'orca-daemon-'
-const SYSTEMD_BOOT_PATH = '/run/systemd/system'
+export const SYSTEMD_BOOT_PATH = '/run/systemd/system'
 const SYSTEMD_RUN_PROBE_TIMEOUT_MS = 2_000
+export const SYSTEMD_SCOPE_MIGRATION_TIMEOUT_MS = 5_000
+/** Systemd D-Bus UINT64_MAX encoding for `TasksMax=infinity`. */
+export const SYSTEMD_TASKS_MAX_INFINITY = '18446744073709551615'
 // Upstream Orca named its app-owned scopes this way before the per-daemon scope migration.
 const LEGACY_SCOPE_PREFIX = 'app-orca-'
 

@@ -128,7 +128,7 @@ export function useMcpServerActions(args: {
     [applyAgentFiles, applyServer, client, sayApplies, showToast]
   )
 
-  /** Turns agents on or off; a file-based agent Orca hasn't been let into asks first. */
+  /** Turns agents on or off; a file-based agent Kairo hasn't been let into asks first. */
   const setAgents = useCallback(
     (server: PhoneMcpServer, agents: readonly string[], enabled: boolean) => {
       if (agentsLocked.current || !client) {
@@ -151,12 +151,12 @@ export function useMcpServerActions(args: {
         message: one
           ? t(
               'mcpServers.agentFileMessage',
-              'Orca will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',
+              'Kairo will keep your MCP servers in {{agent}}’s settings file ({{file}}). Your own entries stay as they are.',
               { agent: names[0], file: MCP_AGENT_FILES[asking[0]] }
             )
           : t(
               'mcpServers.agentFilesMessage',
-              'Orca will keep your MCP servers in their settings files. Your own entries stay as they are.'
+              'Kairo will keep your MCP servers in their settings files. Your own entries stay as they are.'
             ),
         confirmLabel: t('mcpServers.allow', 'Allow'),
         onConfirm: () => void runAgentUpdates(server, agents, enabled, asking)
@@ -273,10 +273,10 @@ export function useMcpServerActions(args: {
   const move = useCallback(
     (entry: PhoneDiscoveredMcpServer) =>
       setConfirm({
-        title: t('mcpServers.moveTitle', 'Move {{name}} to Orca?', { name: entry.name }),
+        title: t('mcpServers.moveTitle', 'Move {{name}} to Kairo?', { name: entry.name }),
         message: t(
           'mcpServers.moveMessage',
-          'Orca uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Orca backs up that file.',
+          'Kairo uses a new or existing entry on this host’s MCP server list. It tries to remove eligible copies from the settings for {{agents}}. Before removing entries from a settings file, Kairo backs up that file.',
           {
             agents: new Intl.ListFormat(getUiIntlLocale(), { type: 'conjunction' }).format(
               mcpMoveRemovesFrom(entry).map(mcpAgentName)

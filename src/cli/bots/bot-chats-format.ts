@@ -1,4 +1,4 @@
-// `orca bot chats` as text: each chat's id first (all `--chat` takes), then its title, when it was
+// `kairo bot chats` as text: each chat's id first (all `--chat` takes), then its title, when it was
 // last active, and its last exchange, as `kairo worktree ps` shows an agent's.
 import { BOT_CHAT_ID_PREFIX, type BotChatRow } from '../../shared/bots/bot-chat-row'
 import { botAddressArgument } from '../../shared/bot-roster'
@@ -42,7 +42,7 @@ export function formatBotChats(result: BotChatsResult, now = Date.now()): string
     ...result.chats.map((chat) => formatChat(chat, address, now)),
     [
       "Titles only help match your owner's words; if more than one chat fits, ask them which.",
-      `Ask one: orca orchestration send --to ${address} --chat <id> --type question|handoff --subject '<text>'`
+      `Ask one: kairo orchestration send --to ${address} --chat <id> --type question|handoff --subject '<text>'`
     ].join('\n')
   ].join('\n\n')
 }

@@ -20,5 +20,5 @@ export function resolveMobileDeviceLabel(): string {
       ? 'iPad'
       : 'iPhone'
   }
-  return 'Orca Mobile'
+  return 'Kairo Mobile'
 }

@@ -44,7 +44,7 @@ export async function requestServerOwnPairing(args: {
         kind: 'refused',
         message: t(
           'hostScreen.serverOwnPairing.updateDesktop',
-          'Update Orca on {{desktop}} to keep {{server}} reachable.',
+          'Update Kairo on {{desktop}} to keep {{server}} reachable.',
           { desktop: args.desktopName, server: args.serverName }
         )
       }

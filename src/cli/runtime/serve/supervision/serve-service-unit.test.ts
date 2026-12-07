@@ -11,7 +11,7 @@ const base = {
 }
 
 describe('serve service identity', () => {
-  it('registers a Kairo systemd unit, never Orca’s', () => {
+  it('registers a Kairo systemd unit, never Kairo’s', () => {
     const spec = renderServeService({ ...base, platform: 'linux' })
     expect(spec.name).toBe('kairo-serve.service')
     expect(spec.unitPath).toBe('/home/me/.config/systemd/user/kairo-serve.service')
@@ -23,7 +23,7 @@ describe('serve service identity', () => {
     expect(spec.content).not.toContain('orca-serve')
   })
 
-  it('registers a Kairo launchd label and log, never Orca’s', () => {
+  it('registers a Kairo launchd label and log, never Kairo’s', () => {
     const spec = renderServeService({ ...base, platform: 'darwin' })
     expect(spec.name).toBe('io.saelix.kairo.serve')
     expect(spec.unitPath).toBe('/home/me/Library/LaunchAgents/io.saelix.kairo.serve.plist')

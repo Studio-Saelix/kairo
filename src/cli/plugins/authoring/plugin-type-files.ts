@@ -18,7 +18,7 @@ const PLUGIN_SURFACE_TYPINGS = [
   { dir: 'orca-testing', file: 'orca-testing.d.ts' }
 ] as const
 
-// Why one tsconfig the plugin extends: the typings and JSX settings then track the Orca that wrote
+// Why one tsconfig the plugin extends: the typings and JSX settings then track the Kairo that wrote
 // them, and a plugin's own `include` cannot drop them (typeRoots resolve against this file).
 const TYPES_TSCONFIG = {
   compilerOptions: {
@@ -32,7 +32,7 @@ const TYPES_TSCONFIG = {
     jsx: 'react-jsx',
     jsxImportSource: 'orca',
     lib: ['ES2022', 'DOM'],
-    // tsc 7 reaches `orca` via the symlinked path and the typeRoots via the realpath, so a plugin
+    // tsc 7 reaches `kairo` via the symlinked path and the typeRoots via the realpath, so a plugin
     // under a symlink (macOS /tmp) loads the typings twice (TS2300 duplicate identifiers).
     preserveSymlinks: true,
     typeRoots: ['.'],
@@ -40,7 +40,7 @@ const TYPES_TSCONFIG = {
   }
 }
 
-/** The `orca` module's typings, split by size; written as one `orca/index.d.ts`. */
+/** The `kairo` module's typings, split by size; written as one `orca/index.d.ts`. */
 export const ORCA_MODULE_TYPINGS = [
   'orca.d.ts',
   'orca-components.d.ts',

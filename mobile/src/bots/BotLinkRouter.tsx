@@ -78,7 +78,7 @@ export function BotLinkRouter() {
         return
       }
       Alert.alert(
-        t('bots.link.updateOrca', 'Update Orca'),
+        t('bots.link.updateOrca', 'Update Kairo'),
         botLinkUpdateNeededLine(t, names, getUiIntlLocale())
       )
     },

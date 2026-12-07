@@ -3,7 +3,7 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 
 const WEBHOOK_NOTES = [
   'A bot automation\'s webhook is made with `kairo automations create --bot <name> --on "webhook.call ..."`; `kairo automations trigger-options --bot <name>` lists its filters.',
-  "No command prints a webhook's URL or key. Your owner copies the URL with Copy URL on the automation's card in Orca."
+  "No command prints a webhook's URL or key. Your owner copies the URL with Copy URL on the automation's card in Kairo."
 ]
 
 export const WEBHOOK_COMMAND_SPECS: CommandSpec[] = [

@@ -7,7 +7,7 @@ import type { Worktree } from '../../worktree/workspace-list/workspace-list-type
 export type WorktreeDeleteFailure = {
   desktopClient: RpcClient
   item: Worktree
-  /** The computer's Orca is too old for this delete from a phone; shown as the shared update toast. */
+  /** The computer's Kairo is too old for this delete from a phone; shown as the shared update toast. */
   hostUpdate: boolean
   message: string
 }

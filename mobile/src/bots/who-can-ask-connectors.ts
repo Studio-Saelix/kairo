@@ -276,7 +276,7 @@ export function whoCanAskConnectors({
       })
     }
   }
-  // Someone no list shows (their workspace or org left outside Orca) can still be removed.
+  // Someone no list shows (their workspace or org left outside Kairo) can still be removed.
   const shown = new Set(connectors.flatMap((connector) => connector.listed))
   for (const kind of ['slack', 'linear', 'github'] as const) {
     const left = botMembersFrom(bot.members, kind).filter((member) => !shown.has(member))

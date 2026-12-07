@@ -77,7 +77,7 @@ export async function refuseRemovalFromOwnTerminal(
   target: RemovalTarget,
   env: NodeJS.ProcessEnv = process.env
 ): Promise<void> {
-  // Another environment or another Orca profile never owns this terminal or session.
+  // Another environment or another Kairo profile never owns this terminal or session.
   if (
     client.isRemote ||
     (client.userDataPath && isLaunchedByAnotherRuntime(env, client.userDataPath))
@@ -91,7 +91,7 @@ export async function refuseRemovalFromOwnTerminal(
     }
     throw new RuntimeClientError(
       'caller_terminal_in_target_workspace',
-      `orca worktree rm would stop the terminal running it (${terminal.handle}): that terminal belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
+      `kairo worktree rm would stop the terminal running it (${terminal.handle}): that terminal belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
       {
         callerTerminal: terminal.handle,
         worktreeId: target.id,
@@ -105,7 +105,7 @@ export async function refuseRemovalFromOwnTerminal(
   }
   throw new RuntimeClientError(
     'caller_session_in_target_workspace',
-    `orca worktree rm would stop the agent session running it (${session.address}): that session belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
+    `kairo worktree rm would stop the agent session running it (${session.address}): that session belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
     {
       callerSession: session.address,
       worktreeId: target.id,

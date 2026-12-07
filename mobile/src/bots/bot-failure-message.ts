@@ -19,7 +19,7 @@ function refusalBotFailure(error: unknown): BotFailure | null {
   )
 }
 
-/** The server a group add refused for running an older Orca; its computer updates it. */
+/** The server a group add refused for running an older Kairo; its computer updates it. */
 export function botFailureOutdatedPeer(error: unknown): string | null {
   const failure = refusalBotFailure(error)
   const host = failure?.code === 'groupPeerTooOld' ? failure.params?.host : undefined

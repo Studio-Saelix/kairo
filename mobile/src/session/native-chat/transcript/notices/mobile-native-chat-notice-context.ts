@@ -4,7 +4,7 @@ import { createContext } from 'react'
 import type { MobileStructuredInterruptedContinue } from '../../composer/delivery/use-mobile-structured-interrupted-continue'
 import type { MobileNativeChatUsageLimit } from '../../status/use-mobile-native-chat-usage-limit'
 
-/** What a notice row needs: the Orca host behind the chat (null when unnamed), the agent, and Continue for an Orca-stopped turn. */
+/** What a notice row needs: the Kairo host behind the chat (null when unnamed), the agent, and Continue for a Kairo-stopped turn. */
 export type MobileNativeChatNoticeView = {
   hostName: string | null
   agentName?: string

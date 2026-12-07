@@ -20,7 +20,7 @@ import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { WorkspaceServerContext } from '../worktree/execution-hosts/workspace-server-context'
 
 export type HostUpdateNoticeTarget = {
-  /** "Update Orca on <name>": the computer, or the server a workspace runs on. */
+  /** "Update Kairo on <name>": the computer, or the server a workspace runs on. */
   name: string
   /** Opens the update sheet, or Edit computer's steps; null for a server the computer updates. */
   action: { label: string; onPress: () => void } | null
@@ -30,7 +30,7 @@ export type HostUpdateNoticeTarget = {
 export const HostUpdateServerContext = createContext<string | undefined>(undefined)
 
 /**
- * Who a "needs a newer Orca" refusal names and what its one action does. Inside a server
+ * Who a "needs a newer Kairo" refusal names and what its one action does. Inside a server
  * workspace it names that server, which its computer updates, so there is no phone action.
  */
 export function useHostUpdateNoticeTarget(
@@ -100,7 +100,7 @@ export function useHostUpdateNoticeTarget(
   }
 }
 
-/** The one notice for a feature this computer's Orca is too old for: a whole screen, or a row. */
+/** The one notice for a feature this computer's Kairo is too old for: a whole screen, or a row. */
 export function HostUpdateNotice(props: {
   /** Defaults to the computer the route is under. */
   hostId?: string
@@ -113,7 +113,7 @@ export function HostUpdateNotice(props: {
   hostName?: string
   /** A screen's own second action beside Update, e.g. Check again once the computer is updated, or Back. */
   recheck?: { label: string; onPress: () => void } | null
-  /** The phone can't talk to this computer's Orca at all (its connection is refused), so Edit
+  /** The phone can't talk to this computer's Kairo at all (its connection is refused), so Edit
    *  computer can't open either: this action shows in place of Update. */
   unreachable?: MobileStateAction
   /** A server the computer reaches and updates, outside a server workspace: named, with no phone action. */
@@ -129,7 +129,7 @@ export function HostUpdateNotice(props: {
     ...(knownName ? { hostName: knownName } : {})
   })
   const target = props.serverName ? { name: props.serverName, action: null } : routeTarget
-  const title = t('host.updateNotice.title', 'Update Orca on {{host}}', { host: target.name })
+  const title = t('host.updateNotice.title', 'Update Kairo on {{host}}', { host: target.name })
   const primary = props.unreachable ?? target.action
   if (props.variant === 'row') {
     return (
@@ -165,7 +165,7 @@ export function useHostUpdateToast(
 } {
   const t = useMobileTranslation()
   const target = useHostUpdateNoticeTarget(hostId, serverName ? { hostName: serverName } : {})
-  const message = t('host.updateNotice.toast', 'Needs a newer Orca on {{host}}', {
+  const message = t('host.updateNotice.toast', 'Needs a newer Kairo on {{host}}', {
     host: toastHostName(serverName ?? target.name)
   })
   const label = serverName ? undefined : target.action?.label

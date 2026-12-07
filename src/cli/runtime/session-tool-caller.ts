@@ -47,7 +47,7 @@ async function readPluginPublishedSessions(
       continue
     }
     const given = env[place.homeEnv]?.trim() || join(homedir(), ...place.defaultHome.split('/'))
-    // Hermes root homes run their active profile, where Orca published the session.
+    // Hermes root homes run their active profile, where Kairo published the session.
     const homes =
       place.homeEnv === 'HERMES_HOME'
         ? [...new Set([given, await resolveHermesActiveProfileHome(given)])]
@@ -88,7 +88,7 @@ async function readRequiredSharedProviderSession(
   if (!sessionId || !SESSION_ID_RE.test(sessionId)) {
     throw new RuntimeClientError(
       'session_tool_caller_missing',
-      'Orca could not identify which shared chat session ran this command (missing session id), so it ran nothing.'
+      'Kairo could not identify which shared chat session ran this command (missing session id), so it ran nothing.'
     )
   }
   const path = join(home, place.dir, `${sessionId}.json`)
@@ -100,7 +100,7 @@ async function readRequiredSharedProviderSession(
     if (code === 'EPERM' || code === 'EACCES') {
       throw new RuntimeClientError(
         'session_tool_caller_unreadable',
-        `Orca could not read this session's caller identity file (${code}, likely blocked by the agent sandbox), so it ran nothing. Re-run with BypassSandbox: true or outside the sandbox.`
+        `Kairo could not read this session's caller identity file (${code}, likely blocked by the agent sandbox), so it ran nothing. Re-run with BypassSandbox: true or outside the sandbox.`
       )
     }
     throw new RuntimeClientError(
@@ -112,7 +112,7 @@ async function readRequiredSharedProviderSession(
   if (!isRecord(published)) {
     throw new RuntimeClientError(
       'session_tool_caller_missing',
-      "This command's Orca session identity file was unreadable, so it ran nothing. Start a new chat and try again."
+      "This command's Kairo session identity file was unreadable, so it ran nothing. Start a new chat and try again."
     )
   }
   const fileToken = readNonEmptyString(published[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV])
@@ -120,15 +120,15 @@ async function readRequiredSharedProviderSession(
     throw new RuntimeClientError(
       'session_tool_caller_missing',
       published[SHARED_TOOL_PROCESS_BOT_FIELD] === '1'
-        ? "This bot's tool ran without its Orca identity (its chat closed, or Orca's plugin stopped serving it), so it ran nothing. Start a new chat with the bot."
-        : "This command's shared chat session has ended in Orca, so it ran nothing. Start a new chat and try again."
+        ? "This bot's tool ran without its Kairo identity (its chat closed, or Kairo's plugin stopped serving it), so it ran nothing. Start a new chat with the bot."
+        : "This command's shared chat session has ended in Kairo, so it ran nothing. Start a new chat and try again."
     )
   }
   return { token: fileToken, record: published }
 }
 
 /** Applies this session's CLI routing env from its published file before trading the token,
- *  so stale routing inherited from a shared process never points `orca` at another runtime. */
+ *  so stale routing inherited from a shared process never points `kairo` at another runtime. */
 function applyPublishedSessionCliEnv(
   env: NodeJS.ProcessEnv,
   published: Record<string, unknown> | undefined
@@ -221,7 +221,7 @@ export async function adoptSessionToolCaller(
     if (entries.some((entry) => entry.record[SHARED_TOOL_PROCESS_BOT_FIELD] === '1')) {
       throw new RuntimeClientError(
         'session_tool_caller_missing',
-        "This bot's tool ran without its Orca identity (its chat closed, or Orca's plugin stopped serving it), so it ran nothing. Start a new chat with the bot."
+        "This bot's tool ran without its Kairo identity (its chat closed, or Kairo's plugin stopped serving it), so it ran nothing. Start a new chat with the bot."
       )
     }
     return
@@ -232,7 +232,7 @@ export async function adoptSessionToolCaller(
       (entry) => entry.record[ORCA_AGENT_SESSION_TOOL_TOKEN_ENV] === token
     )?.record
   }
-  // Load the session's CLI routing env before trading the token so the local client connects to this session's Orca.
+  // Load the session's CLI routing env before trading the token so the local client connects to this session's Kairo.
   applyPublishedSessionCliEnv(env, matched)
   // The token stays: a CLI that runs itself again (packaged re-entry) trades it again.
   // The shared process's own identity is whichever chat started it.
@@ -242,14 +242,14 @@ export async function adoptSessionToolCaller(
   const answer = await trade(token).catch((error: unknown) => {
     throw new RuntimeClientError(
       'session_tool_caller_unavailable',
-      `Orca could not confirm which chat ran this command, so it ran nothing: ${error instanceof Error ? error.message : String(error)}`
+      `Kairo could not confirm which chat ran this command, so it ran nothing: ${error instanceof Error ? error.message : String(error)}`
     )
   })
   const caller = isRecord(answer) && isRecord(answer.env) ? answer.env : null
   if (!caller) {
     throw new RuntimeClientError(
       'session_tool_caller_ended',
-      "This command's chat process has ended in Orca (the chat closed or restarted, or Orca did), so it ran nothing. Run it again from the chat."
+      "This command's chat process has ended in Kairo (the chat closed or restarted, or Kairo did), so it ran nothing. Run it again from the chat."
     )
   }
   for (const key of CALLER_IDENTITY_ENV) {

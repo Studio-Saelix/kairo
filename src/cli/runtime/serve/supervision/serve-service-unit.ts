@@ -21,7 +21,7 @@ export type ServeServiceSpec = {
 export type ServeServiceInput = {
   platform: NodeJS.Platform
   homeDir: string
-  /** Absolute path of the stable `orca` launcher, never a version-specific executable. */
+  /** Absolute path of the stable `kairo` launcher, never a version-specific executable. */
   command: string
   userDataPath: string
   /** The profile's userData when no override is set; that profile gets the plain name. */
@@ -175,6 +175,7 @@ Restart=on-failure
 RestartSec=10
 TimeoutStopSec=90
 KillMode=process
+TasksMax=infinity
 
 [Install]
 WantedBy=default.target

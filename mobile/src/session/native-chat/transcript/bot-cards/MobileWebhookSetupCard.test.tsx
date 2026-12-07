@@ -34,7 +34,7 @@ vi.mock('react-native', () => ({
 }))
 // The update line reads routes and the host catalog; the card only shows its text.
 vi.mock('../../../../host-update-notice/HostUpdateNotice', () => ({
-  useHostUpdateToast: () => ({ message: 'Needs a newer Orca on Mac', action: null })
+  useHostUpdateToast: () => ({ message: 'Needs a newer Kairo on Mac', action: null })
 }))
 // Every icon as a host element named after it.
 vi.mock(

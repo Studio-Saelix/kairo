@@ -19,7 +19,7 @@ function recover(originalCommand: string[]) {
   return error
 }
 
-describe('recovery guidance inspects the Orca the command chose', () => {
+describe('recovery guidance inspects the Kairo the command chose', () => {
   it.each([
     ['a named environment', ['--environment', 'devbox'], ['--environment', 'devbox']],
     ['an explicit local route', ['--environment', 'local'], ['--environment', 'local']],
@@ -54,7 +54,7 @@ describe('recovery guidance inspects the Orca the command chose', () => {
     })
   })
 
-  it('withholds a default-target query when a pairing code chose the Orca, and never repeats the code', () => {
+  it('withholds a default-target query when a pairing code chose the Kairo, and never repeats the code', () => {
     const error = recover([...SEND, '--pairing-code=private-code'])
 
     expect(error.data).toMatchObject({

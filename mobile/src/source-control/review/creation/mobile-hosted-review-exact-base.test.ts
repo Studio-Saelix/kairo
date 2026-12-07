@@ -43,7 +43,7 @@ function connection(capabilities: string[]) {
 it('checks an exact base before sending a create request to a paired host', async () => {
   const old = connection([])
   await expect(sendMobileHostedReviewCreate(old.client, params)).rejects.toThrow(
-    'newer Orca server'
+    'newer Kairo server'
   )
   expect(old.sent.map(({ method }) => method)).toEqual(['status.get'])
 

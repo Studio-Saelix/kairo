@@ -47,7 +47,7 @@ const PhoneSharedAgentListing = z.object({
 
 const PhoneSharedAgentSecrets = z.object({
   deviceKey: z.object({ publicKeyB64: Text, secretKeyB64: Text }),
-  // Sent as `Bearer` to hold messages and read their states; Orca Cloud keeps only its hash.
+  // Sent as `Bearer` to hold messages and read their states; Kairo Cloud keeps only its hash.
   credential: Text,
   offer: BotTeamShareOffer,
   refusedInvite: Text.optional(),

@@ -162,7 +162,7 @@ export function attachWorktreeCreateRecovery(
       : `To join the in-flight create or replay its result without creating a duplicate, rerun the exact same command with --retry-request ${requestId} (if it reports retry_not_replayable, check worktree ps before starting a fresh create).`
   ]
   const baseMessage = error.message
-    .replace(/\s*Restart (?:Orca|Kairo) and try again\./g, '')
+    .replace(/\s*Restart (?:Kairo|Kairo) and try again\./g, '')
     .replace(/\s*Retry the command\./g, '')
     .trim()
   const existingData =

@@ -40,7 +40,7 @@ export function botLinkUpdateNoticeTitle(
 ): string {
   const known = names.filter((name) => name !== undefined)
   if (known.length > 0 && known.length === names.length) {
-    return t('host.updateNotice.title', 'Update Orca on {{host}}', {
+    return t('host.updateNotice.title', 'Update Kairo on {{host}}', {
       host: joinHostNames(t, known, intlLocale)
     })
   }

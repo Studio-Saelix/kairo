@@ -39,7 +39,7 @@ Options:
                            shared per-user registry keys + shortcuts at teardown
                            so no registration is left pointing at the test
                            directory. See README "Isolated install mode".
-  --allow-existing-install Proceed even if an Kairo install already exists. The
+  --allow-existing-install Proceed even if a Kairo install already exists. The
                            run overwrites it with the --from/--to versions and
                            leaves the --to version installed (your prior build
                            is NOT restored). Without this flag the harness

@@ -1,5 +1,5 @@
 // `kairo bot connectors`, `kairo bot reply --react` and `--leave-thread` on the stand-in host: each service's row read
-// from the scenario (is gh signed in, does `orca linear` have a key), as bots-connectors.ts builds it.
+// from the scenario (is gh signed in, does `kairo linear` have a key), as bots-connectors.ts builds it.
 import { botConnectorServices, type BotConnectorsView } from '../../shared/bots/bot-connectors-view'
 import type { EvalHostState } from './bot-automation-eval-host'
 import { capabilities, workspaces } from './bot-automation-eval-connector'

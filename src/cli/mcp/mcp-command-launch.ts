@@ -1,5 +1,5 @@
 // Prepares a command MCP server's executable path and environment for `kairo mcp connect` and
-// `kairo mcp exec`: strips Orca/Electron launcher vars, restores moved Node options, overlays
+// `kairo mcp exec`: strips Kairo/Electron launcher vars, restores moved Node options, overlays
 // server env case-insensitively on Windows, resolves shims, and pairs sibling Node on PATH.
 import { statSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -19,7 +19,7 @@ export type McpCommandLaunchInput = {
   env: Record<string, string>
 }
 
-// What Orca's launchers set or move aside to run this CLI under Electron; the server gets the
+// What Kairo's launchers set or move aside to run this CLI under Electron; the server gets the
 // environment the agent started it with instead.
 const LAUNCHER_ENV = new Set([
   'ORCA_USER_DATA_PATH',

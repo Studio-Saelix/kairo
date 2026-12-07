@@ -98,7 +98,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'The service never prints a pairing link to its log. Pair clients with `kairo pair` while it runs, or from the desktop app.',
       'On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`); install reports it.',
       "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Kairo app's `kairo` command on PATH and must not be a launcher tied to one Kairo version. --dry-run prints the unit without installing it.",
-      "Needs the Kairo app installed on this machine. The `orca` command in a Kairo terminal on an SSH host belongs to that connection's server and cannot install a service.",
+      "Needs the Kairo app installed on this machine. The `kairo` command in a Kairo terminal on an SSH host belongs to that connection's server and cannot install a service.",
       'Not available on Windows yet.'
     ],
     examples: [

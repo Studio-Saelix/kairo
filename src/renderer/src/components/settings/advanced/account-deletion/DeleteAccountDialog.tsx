@@ -229,9 +229,6 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
         return
       }
       setSubmitting(false)
-      if (result.status === 'cancelled') {
-        return
-      }
       if (result.status === 'blocked') {
         void loadPreview()
         return

@@ -121,7 +121,7 @@ export function useMobileStructuredSendWithOutcome(args: {
   } = args
   const takesSkills = hostSupport?.sendSkills === true
   const fenceless = hostSupport?.sendsWithoutFence === true
-  // A refusal only a newer Orca fixes names the chat's computer.
+  // A refusal only a newer Kairo fixes names the chat's computer.
   const hostUpdate = useHostUpdateToast().message
   return useCallback(
     async (
@@ -169,7 +169,7 @@ export function useMobileStructuredSendWithOutcome(args: {
         pickedSkills?.some((skill) => messageText.trimEnd() === `/${skill.name}`)
       // A command needs the chat's fence; without one (its host away) the words go as a message.
       const commandOutcome =
-        pickedModeSkill || currentFence === null
+        pickedModeSkill || intent?.message || currentFence === null
           ? null
           : await dispatchMobileStructuredCommand({
               text: messageText,

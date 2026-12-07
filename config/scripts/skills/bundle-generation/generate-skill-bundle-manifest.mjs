@@ -195,7 +195,7 @@ function tryGit(args, options) {
 const SKILL_FILE_RAW_LINE = /^:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [A-Z]\d*\tskills\/([^/]+)\/SKILL\.md$/u
 const KAIRO_SKILL_OWNERSHIP_MARKER = 'src/shared/skills/bundled/kairo-skill-ownership.md'
 
-/** The commit that began Kairo's own bundled-skill history, or null when the checkout lacks it. */
+/** The commit that bega Kairo's own bundled-skill history, or null when the checkout lacks it. */
 function kairoSkillOwnershipBaseline() {
   const log = tryGit([
     'log',

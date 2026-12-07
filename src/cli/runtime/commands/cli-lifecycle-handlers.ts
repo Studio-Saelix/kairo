@@ -61,7 +61,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     if (!paneKey) {
       throw new RuntimeClientError(
         'invalid_environment',
-        'orca claude-teams must be run inside an Orca terminal.'
+        'orca claude-teams must be run inside a Kairo terminal.'
       )
     }
     const inheritedEnv = envRecord()
@@ -102,7 +102,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
         await import('../../../main/orcad/instance-lock/orcad-stale-lock-reclaim.js')
       const result = await reclaimStaleOrcadInstanceLock(
         typeof dataRoot === 'string' ? resolve(dataRoot) : resolveLaunchUserDataPath(),
-        // This CLI's own binary is no command to give a user; `orca serve` is.
+        // This CLI's own binary is no command to give a user; `kairo serve` is.
         { yes: flags.get('yes') === true, hintRuntime: null }
       )
       printOrcadStaleLockReclaimResult(result, json)

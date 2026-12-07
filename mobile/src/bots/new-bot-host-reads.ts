@@ -1,4 +1,4 @@
-// What New bot asks the chosen computer: its agent choices, and its Orca account.
+// What New bot asks the chosen computer: its agent choices, and its Kairo account.
 import * as z from 'zod'
 import {
   forgetSettledBotOfferRead,
@@ -100,7 +100,7 @@ const orcaAccountStatusRead = bindDeferredRpcOperation(
   })
 )
 
-/** The host's Orca sign-in, as its status says it; null when it can't say (an older host, a failed read). */
+/** The host's Kairo sign-in, as its status says it; null when it can't say (an older host, a failed read). */
 export async function readOrcaAccount(
   client: RpcClient
 ): Promise<{ state: string; email?: string } | null> {

@@ -87,7 +87,7 @@ export function AppUpdateSettingsRows(props: {
       {available ? (
         <ListRow
           key="update"
-          title={t('settings.appUpdateSettingsRows.updateToVersion', 'Update to Orca {{version}}', {
+          title={t('settings.appUpdateSettingsRows.updateToVersion', 'Update to Kairo {{version}}', {
             version: available.version
           })}
           // Opens the store, so it ends in ↗ like Settings' other rows that leave the app.

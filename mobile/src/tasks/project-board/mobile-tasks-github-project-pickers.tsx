@@ -329,7 +329,7 @@ export function selectMobileTasksGitHubProjectView(
     model.setGithubProjectError(
       model.t(
         'tasks.githubProjectPickers.unsupportedLayout',
-        "Orca doesn't support this GitHub Project layout yet."
+        "Kairo doesn't support this GitHub Project layout yet."
       )
     )
     return

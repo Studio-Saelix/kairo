@@ -31,7 +31,7 @@ const VERSION_VALUE_CHARS = 24
 // Long enough to read "Updated to"; the toast where the user is says it again.
 const UPDATED_CLOSE_MS = 1500
 
-/** One sheet for the whole Orca update on a computer: download, who restarts, restart, back online. */
+/** One sheet for the whole Kairo update on a computer: download, who restarts, restart, back online. */
 export function HostOrcaUpdateSheet(props: {
   visible: boolean
   hostName: string
@@ -86,14 +86,14 @@ export function HostOrcaUpdateSheet(props: {
     <BottomDrawer visible={props.visible} onClose={props.onClose}>
       <View>
         <SheetHeader
-          title={t('host.updates.updateOrca', 'Update Orca')}
+          title={t('host.updates.updateOrca', 'Update Kairo')}
           subtitle={props.hostName}
           leading={{ label: leading, onPress: props.onClose }}
         />
         {restarting ? (
           <MobileStateView
             loading
-            title={t('host.updates.restarting', 'Restarting Orca on {{host}}…', {
+            title={t('host.updates.restarting', 'Restarting Kairo on {{host}}…', {
               host: props.hostName
             })}
           />
@@ -108,7 +108,7 @@ export function HostOrcaUpdateSheet(props: {
           // Another client (or the computer itself) installed it first: nothing to restart here.
           <MobileStateView
             icon={CircleCheck}
-            title={t('host.updates.alreadyCurrent', 'Orca is up to date')}
+            title={t('host.updates.alreadyCurrent', 'Kairo is up to date')}
             message={entry?.currentVersion ?? null}
           />
         ) : timedOut ? (
@@ -145,7 +145,7 @@ export function HostOrcaUpdateSheet(props: {
             <RestartImpactList impact={impact} />
             <View style={styles.footer}>
               <SheetPrimaryButton
-                label={t('host.updates.restartOrca', 'Restart Orca')}
+                label={t('host.updates.restartOrca', 'Restart Kairo')}
                 disabled={!props.online || impact?.state === 'loading'}
                 busy={props.update.busy}
                 onPress={props.onRestart}
@@ -184,7 +184,7 @@ export function HostOrcaUpdateSheet(props: {
   )
 }
 
-/** The host's failure in one line; Orca's own codes get words, anything else is the host's text. */
+/** The host's failure in one line; Kairo's own codes get words, anything else is the host's text. */
 function orcaUpdateFailureLine(error: string | null, t: Translate): string {
   switch (error) {
     case null:
@@ -231,7 +231,7 @@ function RestartImpactList(props: { impact: HostOrcaRestartImpact | null }) {
       <Text style={styles.note}>
         {t(
           'host.updates.impactUnknown',
-          'Couldn’t check what’s running there. Agents and terminals Orca runs itself will stop.'
+          'Couldn’t check what’s running there. Agents and terminals Kairo runs itself will stop.'
         )}
       </Text>
     )

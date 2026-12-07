@@ -15,7 +15,7 @@ export function mobileUsageLimitClock(at: number, now: number, intlLocale: strin
   return new Intl.DateTimeFormat(intlLocale, options).format(at)
 }
 
-/** "Continues 1:40 AM", or "Hit limit · resets 1:40 AM" when Orca won't continue it. */
+/** "Continues 1:40 AM", or "Hit limit · resets 1:40 AM" when Kairo won't continue it. */
 export function mobileUsageLimitStopText(
   stop: UsageLimitStop,
   now: number,

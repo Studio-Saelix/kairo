@@ -20,6 +20,7 @@ export type AntigravityAccountRowUsage =
 export type AntigravityAccountRowView = {
   id: string
   email: string | null
+  displayName?: string
   active: boolean
   current: boolean
   note: 'launchesUse' | 'loginNow' | null
@@ -52,7 +53,7 @@ function antigravityRowNotes(state: AntigravityAccountState) {
     state.accounts.some((account) => account.id === state.selectedAccountId)
       ? state.selectedAccountId
       : null
-  // Desktop warns only where agy is signed out or on a login Orca hasn't saved.
+  // Desktop warns only where agy is signed out or on a login Kairo hasn't saved.
   const changed = moved && (!state.currentAccount || state.activeAccountId === null)
   return { launchesUse, changed }
 }
@@ -116,6 +117,7 @@ export function resolveAntigravityAccountView({
     liveUsage !== null && (hasUsageData(liveUsage) || liveUsage.status === 'error')
   const showsLiveInSection = liveMatchesActiveRow && liveHasRenderableReading
 
+  const streamById = new Map(streamAccounts.map((account) => [account.accountId, account]))
   const cachedById = new Map<string, ProviderRateLimits>()
   for (const account of streamAccounts) {
     if (
@@ -136,6 +138,8 @@ export function resolveAntigravityAccountView({
     // agy on a saved login other than the selection can still be picked, which selects it.
     const current = active && (selectedAccountId === null || selectedAccountId === account.id)
     const cached = cachedById.get(account.id) ?? null
+    const streamed = streamById.get(account.id)
+    const displayName = streamed ? streamed.displayName : account.displayName
     let usage: AntigravityAccountRowUsage = cached
       ? { kind: 'cached', limits: cached }
       : { kind: 'none' }
@@ -155,6 +159,7 @@ export function resolveAntigravityAccountView({
     return {
       id: account.id,
       email: account.email,
+      ...(displayName ? { displayName } : {}),
       active,
       current,
       note,

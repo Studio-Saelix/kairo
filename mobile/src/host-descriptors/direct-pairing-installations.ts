@@ -1,4 +1,4 @@
-// The Orca installations this phone is paired with directly, from each host's own status on every
+// The Kairo installations this phone is paired with directly, from each host's own status on every
 // connect. A page hides a desktop's relayed copy of one of these, so the phone uses one route per
 // server. A pairing the host refused stops counting, so its relayed copy shows again.
 const installationByHost = new Map<string, string>()
@@ -23,7 +23,7 @@ export function setHostPairingRefused(hostId: string, refused: boolean): void {
   }
 }
 
-/** Whether the host's pairing reaches it off its own network: through Orca Relay or Tailscale. */
+/** Whether the host's pairing reaches it off its own network: through Kairo Relay or Tailscale. */
 export function setHostReachesOffLan(hostId: string, reaches: boolean): void {
   if (offLanHosts.has(hostId) !== reaches) {
     if (reaches) {

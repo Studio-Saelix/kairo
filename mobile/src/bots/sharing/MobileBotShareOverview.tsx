@@ -291,7 +291,7 @@ export function ShareFoot(props: {
             <ListRow
               leading={<LoadingSpinner size={18} color={colors.textSecondary} />}
               title={t('bots.share.waitingSignIn', 'Waiting for sign-in in your browser')}
-              subtitle={t('bots.share.signInFor', 'Signs {{host}} in to Orca.', {
+              subtitle={t('bots.share.signInFor', 'Signs {{host}} in to Kairo.', {
                 host: props.hostName
               })}
               accessory={

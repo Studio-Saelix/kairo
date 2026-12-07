@@ -70,9 +70,9 @@ function HostServerUpdateRow(props: {
   managed: boolean
   client: RpcClient | null
   online: boolean
-  /** The Orca this computer would move an SSH-managed server to: its own. */
+  /** The Kairo this computer would move an SSH-managed server to: its own. */
   computerVersion: string | null
-  /** A newer Orca the computer's own updater offers, if any. */
+  /** A newer Kairo the computer's own updater offers, if any. */
   computerOffer: string | null
   computerName: string
   onOpenSheet: (key: string, name: string) => void
@@ -173,7 +173,7 @@ function ManagedServerRow(props: {
       })
     }
   }
-  // The computer moves the server to its own Orca, so the versions read as Orca's; only when those
+  // The computer moves the server to its own Kairo, so the versions read as Kairo's; only when those
   // match (a rebuild of the same version) do the server's build ids tell the two apart.
   const appVersions =
     status?.activeAppVersion != null &&
@@ -220,7 +220,7 @@ function ManagedServerRow(props: {
           }
         />
       ) : run.phase === 'idle' && managedServerBehindComputer(props.update, props.computerOffer) ? (
-        // Nothing to deploy yet: the newer Orca comes to the server through the computer's update.
+        // Nothing to deploy yet: the newer Kairo comes to the server through the computer's update.
         <ListRow
           title={props.host.label}
           leading={leading}
@@ -285,7 +285,7 @@ function updateAnywayMessage(t: Translate, uncounted: true | undefined): string 
 }
 
 /**
- * The servers this computer reaches that have an Orca update, as rows for the Updates group, and
+ * The servers this computer reaches that have a Kairo update, as rows for the Updates group, and
  * the update sheet a self-updating server opens (the computer's own sheet, through its connection).
  */
 export function useHostServerUpdates(props: {
@@ -294,7 +294,7 @@ export function useHostServerUpdates(props: {
   online: boolean
   hostCapabilities: readonly string[]
   computerVersion: string | null
-  /** A newer Orca the computer's own updater offers, if any. */
+  /** A newer Kairo the computer's own updater offers, if any. */
   computerOffer: string | null
   computerName: string
   showToast: (message: string) => void

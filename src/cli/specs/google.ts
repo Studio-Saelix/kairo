@@ -99,7 +99,7 @@ export const GOOGLE_COMMAND_SPECS: CommandSpec[] = [
     booleanFlags: ['on', 'off'],
     positionalArgs: ['bot'],
     notes: [
-      'Off for every bot until you turn it on. A bot then uses Google as you, like gh and orca linear: for whoever its Who can ask lets ask it, and in its automations. Turning it on says who else can ask that bot.',
+      'Off for every bot until you turn it on. A bot then uses Google as you, like gh and kairo linear: for whoever its Who can ask lets ask it, and in its automations. Turning it on says who else can ask that bot.',
       '--on gives it every Google account on this computer, now and later; --accounts gives it only those (comma-separated). Without --account, its calls use the computer default if it has it, else the first account given.',
       OWNER_ONLY
     ],

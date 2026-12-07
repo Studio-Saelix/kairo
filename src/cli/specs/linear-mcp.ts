@@ -102,5 +102,65 @@ export const LINEAR_MCP_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'current', 'related', 'type', 'workspace', 'id'],
     positionalArgs: ['id'],
     examples: ['kairo linear relation remove ENG-1 --related ENG-2 --type related --json']
+  },
+  {
+    path: ['linear', 'view', 'list'],
+    summary: 'List Linear custom views',
+    usage:
+      'kairo linear view list [--model issue|project|all] [--limit <n>] [--workspace <id>|all] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'model', 'limit', 'workspace'],
+    examples: [
+      'kairo linear view list --json',
+      'kairo linear view list --model issue --workspace all --json'
+    ],
+    notes: [
+      'Defaults to --model all (issue and project custom views); pass --model issue or --model project to narrow.',
+      'Returns the most recently updated views, up to 50 (the RPC cap); result.truncated is true if more exist.',
+      'Pass --workspace all to list custom views across every connected Linear workspace.'
+    ]
+  },
+  {
+    path: ['linear', 'view', 'show'],
+    summary: 'Show details for a Linear custom view',
+    usage: 'kairo linear view show <id|url> [--model issue|project] [--workspace <id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'model', 'workspace', 'id'],
+    positionalArgs: ['id'],
+    examples: [
+      'kairo linear view show 923e0ba3-43e8-4c3e-ba7c-086dbdc554ce --json',
+      'kairo linear view show https://linear.app/acme/view/release-blockers-b2d9e46c90d1 --json'
+    ],
+    notes: [
+      'Accepts a custom view UUID, slug, or https://linear.app/<org>/view/<id-or-slug> URL.',
+      'A URL picks the connected workspace by its organization; otherwise pass --workspace <id> when several are connected.'
+    ]
+  },
+  {
+    path: ['linear', 'view', 'issues'],
+    summary: 'List issues in a Linear custom view',
+    usage: 'kairo linear view issues <id|url> [--limit <n>] [--workspace <id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'limit', 'workspace', 'id'],
+    positionalArgs: ['id'],
+    examples: [
+      'kairo linear view issues https://linear.app/acme/view/923e0ba3-43e8-4c3e-ba7c-086dbdc554ce --json',
+      'kairo linear view issues 923e0ba3-43e8-4c3e-ba7c-086dbdc554ce --limit 50 --json'
+    ],
+    notes: [
+      'Accepts a custom view UUID, slug, or https://linear.app/<org>/view/<id-or-slug> URL.',
+      'Omitting --limit returns up to 216 issues (the RPC cap); result.truncated is true if more exist.'
+    ]
+  },
+  {
+    path: ['linear', 'view', 'projects'],
+    summary: 'List projects in a Linear custom view',
+    usage: 'kairo linear view projects <id|url> [--limit <n>] [--workspace <id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'limit', 'workspace', 'id'],
+    positionalArgs: ['id'],
+    examples: [
+      'kairo linear view projects https://linear.app/acme/view/923e0ba3-43e8-4c3e-ba7c-086dbdc554ce --json'
+    ],
+    notes: [
+      'Accepts a custom view UUID, slug, or https://linear.app/<org>/view/<id-or-slug> URL.',
+      'Returns up to 50 projects (the RPC cap); result.truncated is true if more exist.'
+    ]
   }
 ]

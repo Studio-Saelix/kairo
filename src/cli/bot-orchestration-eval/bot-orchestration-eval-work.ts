@@ -1,5 +1,5 @@
-// The stand-in host's work record: Orca's own BotWorkRecord over a store file beside the stand-in's
-// state, reading workers and workspaces from that state. The `orca` stand-in records starts and
+// The stand-in host's work record: Kairo's own BotWorkRecord over a store file beside the stand-in's
+// state, reading workers and workspaces from that state. The `kairo` stand-in records starts and
 // answers `bot work`; the thread runner reads the turn note.
 import { join } from 'node:path'
 import { BotWorkRecord, type BotTurnAddress } from '../../main/bots/bot-work-record'
@@ -65,7 +65,7 @@ function evalWorker(state: EvalHostState, dispatchId: string): BotWorkWorker | n
   }
 }
 
-/** Orca's own work record, reading the stand-in's state as it is on each call; `dispose` releases
+/** Kairo's own work record, reading the stand-in's state as it is on each call; `dispose` releases
  *  its store file. */
 export function evalWorkRecord(
   read: () => EvalHostState,
@@ -129,7 +129,7 @@ export async function recordEvalWorkerStart(
   }
 }
 
-/** `orca bot work list`, as the runtime's bots.work.list answers it. */
+/** `kairo bot work list`, as the runtime's bots.work.list answers it. */
 export async function listEvalWork(
   record: BotWorkRecord,
   state: EvalHostState
@@ -138,7 +138,7 @@ export async function listEvalWork(
   return { items: await record.list(bot?.id ?? ''), botName: bot?.name ?? '' }
 }
 
-/** `orca bot work list|forget`, answered as the runtime's bots.work methods do; undefined for
+/** `kairo bot work list|forget`, answered as the runtime's bots.work methods do; undefined for
  *  any other method. */
 export async function serveEvalWork(
   record: BotWorkRecord,
