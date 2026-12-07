@@ -398,7 +398,7 @@
 8 src/main/daemon/launch/daemon-launched-child.ts
 16 src/main/daemon/launch/daemon-out-of-process-launcher.ts
 1 src/main/daemon/launch/daemon-protocol-cleanup.ts
-13 src/main/daemon/launch/daemon-replacement-preflight.ts # startup preflight verifies daemon ownership before legacy scope migration; the +1 approves that one-shot startup migration, which reuses the launch-path sync systemd probes (reviewer-signed exception)
+14 src/main/daemon/launch/daemon-replacement-preflight.ts # startup preflight verifies daemon ownership before legacy scope migration, then lifts a saturated adopted scope's TasksMax; both one-shot startup paths reuse the launch-path sync probes (reviewer-signed exception)
 6 src/main/daemon/launch/daemon-spawner.ts
 8 src/main/daemon/launch/daemon-stale-kill.ts
 4 src/main/daemon/launch/local-terminal-daemon-stop.ts
