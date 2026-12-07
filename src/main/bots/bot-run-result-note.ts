@@ -16,7 +16,7 @@ import type { BotRunResult } from './bot-run-results'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
 
 export type BotRunNoteDependencies = {
-  /** An Orca note in that person's Home Chat: the agent reads it only with their next message. */
+  /** A Kairo note in that person's Home Chat: the agent reads it only with their next message. */
   noteToChat(bot: Bot, home: BotHomeOf, note: AutomationResultNote): Promise<unknown>
   /** Whose Home an automation's results use. */
   homeOf(bot: Bot, target: AutomationBotTarget | undefined): BotHomeOf

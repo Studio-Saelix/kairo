@@ -231,7 +231,7 @@ export class WorkerBackgroundWaits {
     }
   }
 
-  /** This chat's agent won't take a turn for its ended tasks, so Orca starts one through its own mail. */
+  /** This chat's agent won't take a turn for its ended tasks, so Kairo starts one through its own mail. */
   private wakeChat(
     paneKey: string,
     row: AgentStatusIpcPayload,

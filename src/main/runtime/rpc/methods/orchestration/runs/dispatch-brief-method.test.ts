@@ -150,6 +150,8 @@ describe('orchestration.brief RPC and CLI command', () => {
     expect(result.dispatchId).toBe(dispatch.id)
     expect(result.taskId).toBe(task.id)
     expect(result.preamble).toBe(expectedPreamble)
+    expect(result.preamble).toMatch(/unthreaded status[^.]*does not wake it/u)
+    expect(result.preamble).toContain('Use task-update --note for progress')
     expect(result.fetchedAt).toEqual(expect.any(String))
     expect(db.getDispatchContextById(dispatch.id)?.brief_fetched_at).toBe(result.fetchedAt)
 
@@ -203,7 +205,7 @@ describe('orchestration.brief RPC and CLI command', () => {
       'orca_session_id:11111111-1111-4111-8111-111111111111'
     )
     if (!foreignSessionId) {
-      throw new Error('Expected valid Orca session address')
+      throw new Error('Expected valid Kairo session address')
     }
     await expect(
       callBrief(
@@ -277,7 +279,7 @@ describe('orchestration.brief RPC and CLI command', () => {
       'orca_session_id:33333333-3333-4333-8333-333333333333'
     )
     if (!coordSessionId || !workerSessionId) {
-      throw new Error('Expected valid Orca session addresses')
+      throw new Error('Expected valid Kairo session addresses')
     }
     const sessionRun = db.createRun({
       objective: 'Session brief access run',

@@ -84,7 +84,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
               live: true
             }
           : null,
-      // An Orca-launched agent's own pane and launch secret prove it is one; no hook needs to have fired.
+      // A Kairo-launched agent's own pane and launch secret prove it is one; no hook needs to have fired.
       terminal:
         !orchestrationCaller &&
         runtime.verifyOrchestrationCompatibilityCaller(orchestrationCompatibilityEvidence, {
@@ -113,7 +113,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
   }),
   defineOrchestrationMethod({
     name: 'orchestration.partyLocation',
-    // Answered from this Orca's records, as partyOpen is: a paired server's answer is in its own terms.
+    // Answered from this Kairo's records, as partyOpen is: a paired server's answer is in its own terms.
     access: { kind: 'localOnly', targets: { address: 'party', messageIds: 'message' } },
     permission: 'workspace',
     share: 'not-shared',
@@ -127,7 +127,7 @@ export const ORCHESTRATION_CALLER_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: PartyLocationParams,
-    // The lookup, except that a terminal worker Orca closed resumes its conversation in a new terminal.
+    // The lookup, except that a terminal worker Kairo closed resumes its conversation in a new terminal.
     handler: async (params, ctx): Promise<OrchestrationPartyLocationResult> => {
       const located = await locateParty(params, ctx)
       const db = ctx.runtime.getOrchestrationDb()

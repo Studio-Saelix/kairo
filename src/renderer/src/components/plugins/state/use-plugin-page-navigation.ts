@@ -114,7 +114,7 @@ export function usePluginPageNavigation(
   return { openKey, previousKey: history.at(-2) ?? null, open, back, toCatalog, leave }
 }
 
-/** The inherited Orca plugin compatibility version, for "Needs Orca X" checks. */
+/** The inherited Kairo plugin compatibility version, for "Needs Kairo X" checks. */
 export function useOrcaVersion(): string | null {
   return pluginHostVersion()
 }

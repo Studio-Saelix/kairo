@@ -37,13 +37,13 @@ export function pairedDesktopTabMismatch(
   params: { worktree?: string; url?: string; page?: string } | undefined
 ): string | null {
   if (!params?.worktree) {
-    return 'An Kairo desktop opens agent tabs only inside a workspace; run tab create from one or pass --worktree.'
+    return 'A Kairo desktop opens agent tabs only inside a workspace; run tab create from one or pass --worktree.'
   }
   if (!isDesktopOpenableUrl(params.url)) {
-    return 'An Kairo desktop opens only http(s) pages for this host.'
+    return 'A Kairo desktop opens only http(s) pages for this host.'
   }
   if (params.page) {
-    return "An Kairo desktop can't open a tab under a page id this host picks."
+    return "A Kairo desktop can't open a tab under a page id this host picks."
   }
   return null
 }

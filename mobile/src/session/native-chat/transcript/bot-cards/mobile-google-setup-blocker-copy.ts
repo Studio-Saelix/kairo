@@ -76,7 +76,7 @@ export function googleSetupBlockerText(
         })
       )
     case 'no-key':
-      return t('chat.botCards.google.blocker.noKey', 'Orca needs the app’s key first.')
+      return t('chat.botCards.google.blocker.noKey', 'Kairo needs the app’s key first.')
     case 'key-gone':
       return t(
         'chat.botCards.google.blocker.keyGone',
@@ -119,7 +119,7 @@ export function googleSetupBlockerText(
         { services: googleServicesList(t, locale, blocker.services) }
       )
     case 'check-failed':
-      return t('chat.botCards.google.blocker.checkFailed', 'Orca couldn’t check {{services}}.', {
+      return t('chat.botCards.google.blocker.checkFailed', 'Kairo couldn’t check {{services}}.', {
         services: googleServicesList(t, locale, blocker.services)
       })
   }

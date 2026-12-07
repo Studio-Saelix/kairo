@@ -46,7 +46,7 @@ export type OrcaRuntimeRpcServerOptions = {
   exposeNetworkByDefault?: boolean
   /** Explicit address pins govern the whole process: override startup exposure and reconnect defaults, and refuse pairing-time widening. Loopback must survive pairing and restart. */
   pinnedBindHost?: string
-  // `orca serve` only: refuse public source addresses unless allowed (desktop listeners never filter).
+  // `kairo serve` only: refuse public source addresses unless allowed (desktop listeners never filter).
   serveNetworkSources?: ServeNetworkSourceOptions
   onRemoteRuntimeClientReady?: {
     notify: () => void

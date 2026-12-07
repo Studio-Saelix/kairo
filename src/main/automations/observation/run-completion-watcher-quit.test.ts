@@ -42,7 +42,7 @@ function freshHistory(): RunHistory {
   return { run: dispatchedRun(), results: [] }
 }
 
-/** One Orca process: its window graph, its view of the agent's status, and the run history it writes. */
+/** One Kairo process: its window graph, its view of the agent's status, and the run history it writes. */
 function startOrca(history: RunHistory) {
   let graphAvailable = true
   let quitting = false

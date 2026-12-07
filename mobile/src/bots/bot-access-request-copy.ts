@@ -194,7 +194,7 @@ export function accessDecideFailureLine(
     case 'granted_not_added':
       return t(
         'bots.accessDecide.grantedNotAdded',
-        'Access was given, but {{person}} isn’t listed yet. Orca will add them.',
+        'Access was given, but {{person}} isn’t listed yet. Kairo will add them.',
         { person: accessRequestPerson(request) }
       )
     case 'signed_out':

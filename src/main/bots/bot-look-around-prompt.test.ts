@@ -26,7 +26,7 @@ describe('the look prompt on Windows', () => {
     ['win32', true],
     ['linux', false]
   ] as const)(
-    'on %s, tells the run to escalate a sandbox-blocked Orca read: %s',
+    'on %s, tells the run to escalate a sandbox-blocked Kairo read: %s',
     (platform, told) => {
       Object.defineProperty(process, 'platform', { value: platform })
       const prompt = lookAroundPrompt({

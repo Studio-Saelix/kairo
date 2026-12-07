@@ -31,7 +31,7 @@ it('leaves a collaborator edit untouched when it invalidates the replacement pre
           content: [{ paragraph: { elements: [{ startIndex: 1, textRun: { content: saved } }] } }]
         }
       })
-      // The document gains another match after Orca reads its snapshot, before the write.
+      // The document gains another match after Kairo reads its snapshot, before the write.
       saved = 'one one\n'
       revision = 'collaborator-revision'
       return snapshot

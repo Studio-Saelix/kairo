@@ -13,7 +13,7 @@ const WRAPPER_PREFIX = /^(?:\/[^\s'"\\]*\/)?(?:ba|z)?sh -l?c (?=')/
 /** One or more single-quoted pieces joined only by `\'`: the whole remainder is one quoted word. */
 const WHOLE_SINGLE_QUOTED = /^'[^']*'(?:\\''[^']*')*$/
 
-/** Whole, well formed, nonblank, at most 8 KiB, with no NUL or provider/Orca redaction. */
+/** Whole, well formed, nonblank, at most 8 KiB, with no NUL or provider/Kairo redaction. */
 export function codexExactCommandEligible(text: string): boolean {
   return (
     text.trim().length > 0 &&
@@ -22,7 +22,7 @@ export function codexExactCommandEligible(text: string): boolean {
     !text.includes('\0') &&
     !text.includes(PROVIDER_NUL_SENTINEL) &&
     !text.includes(PROVIDER_REDACTION_MARKER) &&
-    // A secret Orca recognizes means these bytes were never shown verbatim; never store them.
+    // A secret Kairo recognizes means these bytes were never shown verbatim; never store them.
     redactCodexCommand(text) === text
   )
 }

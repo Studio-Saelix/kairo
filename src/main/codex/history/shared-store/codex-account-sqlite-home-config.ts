@@ -24,7 +24,7 @@ export async function hasExpectedSharedSqliteHome(
   return applyCodexSharedSqliteHome(current, sqliteHome) === current
 }
 
-/** Orca's sqlite_home line in the home's own config; never the user's ~/.codex config. */
+/** Kairo's sqlite_home line in the home's own config; never the user's ~/.codex config. */
 export async function writeSharedSqliteHome(
   accountHome: string,
   sqliteHome: string | null

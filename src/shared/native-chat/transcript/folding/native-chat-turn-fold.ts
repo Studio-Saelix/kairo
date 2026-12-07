@@ -119,7 +119,7 @@ function deriveTurnFoldRow(
           isBackgroundTaskBlock(block) ||
           isStoppedBeforeStartBlock(block)
       ),
-    // A row about Orca's own stop is stored red for clients that predate it; it reports no failure.
+    // A row about Kairo's own stop is stored red for clients that predate it; it reports no failure.
     reportsFailure: message.blocks.some(
       (block) =>
         block.type === 'text' &&
@@ -241,7 +241,8 @@ export function nativeChatTurnAnswerRows(
     }
     if (row.draws && row.role === 'reasoning') {
       lastThought.set(row.turnKey, index)
-    } else if (row.draws) {
+    } else if (row.draws && !row.outlivesTurn) {
+      // Durable task/roster cards outlive the turn and do not stand as post-reply work.
       if (previous !== undefined && row.quietMarker && latest.has(row.turnKey)) {
         beforeMarker.set(index, previous)
       }

@@ -28,7 +28,7 @@ import { writeLinkFact } from './external-conversation-link-writes'
 import { AnsweredPrompts } from './external-conversation-answered-prompts'
 import { ShownPrompts, type SnapshotEntryTrace } from './external-conversation-snapshot-prompts'
 import type { StructuredAgentSessionPromptStanding } from '../native-chat/agent-session-wire/observations/structured-agent-session-prompt-standing'
-import type { ConversationWorkersDeps } from './external-conversation-workers'
+import type { ConversationWorkersDeps, WorkersSnapshot } from './external-conversation-workers'
 import { ConversationTurnActivity, type ActivityEvent } from './external-conversation-turn-activity'
 import {
   conversationPane,
@@ -38,7 +38,7 @@ import {
 } from './external-conversation-types'
 
 export type ConversationEvent =
-  // actsFor: whom the linked chat acts for, once Orca recorded it.
+  // actsFor: whom the linked chat acts for, once Kairo recorded it.
   | (ConversationPane & {
       kind: 'linked'
       agent: ExternalConversationLink['agent']
@@ -46,7 +46,7 @@ export type ConversationEvent =
     })
   // The linked chat was deleted, so its thread is free.
   | (ConversationPane & { kind: 'unlinked' })
-  // answered: the agent worked past this prompt, so someone answered it in Orca.
+  // answered: the agent worked past this prompt, so someone answered it in Kairo.
   | (ConversationPane & {
       kind: 'prompt'
       prompt: ConnectorPrompt
@@ -64,13 +64,13 @@ export type ConversationEvent =
       stopReason: AgentTurnOutcome | null
       lastAssistantMessage?: string
       at: number
-      /** Whether a connector delivery or someone in Orca asked for the turn. */
+      /** Whether a connector delivery or someone in Kairo asked for the turn. */
       origin?: ConnectorTurnOrigin
       /** Why a failed turn failed. */
       failure?: ConnectorFailure
       /** Pull requests the conversation's bot work opened. */
       links?: ConnectorWorkLink[]
-      /** An Orca-typed turn whose owner's words posted to the Slack thread: its reply posts too. */
+      /** A Kairo-typed turn whose owner's words posted to the Slack thread: its reply posts too. */
       mirror?: true
       /** Whom a turn no delivery started acts for, so its final post counts as them on Slack. */
       turnFor?: ConnectorTurnFor
@@ -80,7 +80,7 @@ export type ConversationEvent =
       resumes?: true
     })
   // Whether orchestration workers the chat started still run, told on each change.
-  | (ConversationPane & { kind: 'workers'; running: boolean })
+  | (ConversationPane & { kind: 'workers'; running: boolean; open: number; active: number })
   // What a heard turn is doing now (the tool it is inside), a few seconds apart at most.
   | ActivityEvent
 
@@ -94,11 +94,9 @@ export type ConversationSnapshot = {
     turnId: number | null
     /** When the conversation last showed activity: its link, or its agent's latest status report. */
     activeAt: number
-    /** Once the chat's workers were read. */
-    workersRunning?: boolean
     /** Why the entry reads as it does, for the snapshot's trace only; never sent. */
     trace?: SnapshotEntryTrace
-  })[]
+  } & WorkersSnapshot)[]
 }
 
 export type ConversationWatchListener = (event: ConversationSnapshot | ConversationEvent) => void
@@ -135,7 +133,7 @@ export type ConversationEventsDeps = {
   promptsAudience: () => boolean
   /** The ended turn's owner posts to its Slack thread, taken once; null when none posted. */
   mirrorTurn?: (sessionId: string) => SlackMirrorTurn | null
-  /** Whom a chat's conversation acts for, as Orca recorded it. */
+  /** Whom a chat's conversation acts for, as Kairo recorded it. */
   actsForOf?: (sessionId: string) => ConnectorActsFor | undefined
   replyFill?: () => ConversationReplyFill | null
   /** The message that opened the chat's running turn; null when none runs. */

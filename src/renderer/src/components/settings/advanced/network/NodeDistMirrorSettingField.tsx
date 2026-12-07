@@ -13,7 +13,7 @@ type NodeDistMirrorSettingFieldProps = {
   onCommit: (value: string) => void
 }
 
-/** Where Orca downloads the Node it installs on SSH and WSL servers, when nodejs.org is out of reach. */
+/** Where Kairo downloads the Node it installs on SSH and WSL servers, when nodejs.org is out of reach. */
 export function NodeDistMirrorSettingField({
   value,
   onCommit

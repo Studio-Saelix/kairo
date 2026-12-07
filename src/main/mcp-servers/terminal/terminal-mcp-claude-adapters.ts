@@ -54,7 +54,7 @@ export const claude: TerminalMcpAdapter = {
  *  teammate's command line; the relay env reaches teammates through the team's env. */
 export const claudeAgentTeams: TerminalMcpAdapter = {
   agent: 'claude',
-  // Legacy Orca names stay listed for panes started by an earlier build.
+  // Legacy Kairo names stay listed for panes started by an earlier build.
   executables: [CLI_COMMAND_NAME, CLI_DEV_COMMAND_NAME, 'orca', 'orca-dev', 'orca-ide'],
   launcher: { subcommand: 'claude-teams', runs: 'claude' },
   // Agent Teams runs in neither WSL nor Windows (tui-agent-config.ts).

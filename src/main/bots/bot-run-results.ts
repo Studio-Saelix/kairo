@@ -61,11 +61,11 @@ export type BotRunDeliveryDependencies = BotOwnerNoticeDeps &
       bot: Bot,
       body: ConnectorBotPostBody
     ): Promise<ConnectorResult<ConnectorBotPostAnswer>> | null
-    /** This host is signed out of Orca, so nothing posts through Kairo Cloud. */
+    /** This host is signed out of Kairo, so nothing posts through Kairo Cloud. */
     cloudSignedOut(): boolean
     /** This host's name when it is a headless server, whose signed-out note says how it signs in. */
     signInServer?(): OrcaSignInServer
-    /** An Orca note in the run's own conversation, where its result shows. */
+    /** A Kairo note in the run's own conversation, where its result shows. */
     noteToRun(sessionId: string, noteId: string, text: string): Promise<unknown>
     /** The bot's words in an event's thread through the run's own cloud conversation, linking no
      *  chat; null when Kairo Cloud is not connected. */
@@ -255,7 +255,7 @@ export async function deliverBotRunResult(
   return completed
 }
 
-// Why the result can't wake an Orca bot it mentions, said in the run where it shows.
+// Why the result can't wake a Kairo bot it mentions, said in the run where it shows.
 async function noteNotices(
   deps: BotRunDeliveryDependencies,
   result: BotRunResult,

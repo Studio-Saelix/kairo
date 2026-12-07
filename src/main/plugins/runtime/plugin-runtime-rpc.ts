@@ -16,7 +16,7 @@ export class PluginRuntimeRpcError extends Error {
 }
 
 /**
- * The runtime methods the `orca` CLI calls, dispatched in process with the CLI's identity, so a
+ * The runtime methods the `kairo` CLI calls, dispatched in process with the CLI's identity, so a
  * plugin's workspace actions run the same code on the host that owns the workspace.
  */
 export function pluginRuntimeRpc(
@@ -33,7 +33,7 @@ export function pluginRuntimeRpc(
     const response = await dispatcher.dispatch(
       { id: randomUUID(), authToken: 'plugin-host', method, params },
       {
-        // Why the CLI's identity: a mod's action is automation, as an agent's `orca` call is.
+        // Why the CLI's identity: a mod's action is automation, as an agent's `kairo` call is.
         caller: { kind: 'local-cli' },
         ...(options.plugin
           ? { plugin: { ...options.plugin, assertActive: () => options.beforeEffect?.() } }

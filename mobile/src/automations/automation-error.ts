@@ -24,7 +24,7 @@ const AGENT_DISCOVERY_UNAVAILABLE =
   'Agent discovery is unavailable for this project host. Saved agent choices are preserved.'
 
 /**
- * A failure only a newer Orca fixes, read from the failure itself so it holds in any language:
+ * A failure only a newer Kairo fixes, read from the failure itself so it holds in any language:
  * `host` predates mobile automations, `agent-verification` can't check this project's agents.
  */
 export function automationUpdateRefusal(error: unknown): 'host' | 'agent-verification' | null {
@@ -61,7 +61,7 @@ function automationAgentVerificationUnavailableMessage(t: Translate): string {
 function automationHostUnavailableMessage(t: Translate): string {
   return t(
     'automations.mobile.hostUnavailable',
-    'Automations are unavailable on this host. Update Orca on that host and reconnect.'
+    'Automations are unavailable on this host. Update Kairo on that host and reconnect.'
   )
 }
 

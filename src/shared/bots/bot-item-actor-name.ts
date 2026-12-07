@@ -1,4 +1,4 @@
-// Who made an item event, as Activity names them: You, the owner or a teammate by name, Orca, the bot,
+// Who made an item event, as Activity names them: You, the owner or a teammate by name, Kairo, the bot,
 // the maker, or another agent.
 import type { Bot } from '../bot-types'
 import type { BotItem, BotItemEvent } from './bot-items'

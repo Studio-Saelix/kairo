@@ -3,8 +3,6 @@ import type { PeerMailDeliverParams } from '../../../../../../shared/rpc-contrac
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { routeBotMail } from '../messaging/bot-chat-address'
-import { botChatTakingMail } from '../../bots-chats'
-import { botOfAddress, parseBotAddress } from '../../../../../../shared/bot-roster'
 import { botAddressReach, receivingBot } from '../messaging/bot-recipient'
 import type { BotShareCallerScope } from '../../../callers/rpc-caller-scope'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
@@ -12,25 +10,11 @@ import { pairedLabelComputer } from '../../../../../../shared/orchestration/mail
 import { readPeerMailAskers } from './peer-mail-askers'
 import { agentMessageSenderName } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
 
-// Deliveries being admitted on this Orca, by message id.
+// Deliveries being admitted on this Kairo, by message id.
 const admitting = new Set<string>()
 
-/** The chat a room named, or none (Home Chat) once that chat of the bot takes no mail: a room keeps
- *  the chat its member joined with, and mail for a closed one would never be read. */
-async function chatStillTakingMail(
-  runtime: OrcaRuntimeService,
-  to: string,
-  chat: string | undefined
-): Promise<string | undefined> {
-  const name = parseBotAddress(to)
-  const bot = name === null ? undefined : botOfAddress(runtime.bots.list(), name)
-  return chat === undefined || !bot || (await botChatTakingMail(runtime, bot, chat))
-    ? chat
-    : undefined
-}
-
-/** Peer mail that reaches a bot is admitted as this Orca's own bot mail is, for the owner and whoever
- *  else the sending turn acts for: a paired computer has full access here. A teammate's Orca, over
+/** Peer mail that reaches a bot is admitted as this Kairo's own bot mail is, for the owner and whoever
+ *  else the sending turn acts for: a paired computer has full access here. A teammate's Kairo, over
  *  the share of one bot, reaches only that bot, and its mail is that teammate's ask, in their Home.
  *  `{ to }` is mail for an agent that is no bot, stored as peer mail. */
 export async function deliverPeerMailToBot(
@@ -39,7 +23,7 @@ export async function deliverPeerMailToBot(
   peerFingerprint: string,
   senderSnapshot: string | undefined,
   teammate: Pick<BotShareCallerScope, 'botId' | 'accountId'> | null,
-  /** Mail a server this Orca dials queued for it: its conversation names that server, and
+  /** Mail a server this Kairo dials queued for it: its conversation names that server, and
    *  `alsoOnAdmitted` commits with the request's admission. */
   pulled?: { environmentId: string; serverName: string; alsoOnAdmitted: () => void }
 ): Promise<'delivered' | { to: string; body?: string }> {
@@ -90,10 +74,6 @@ export async function deliverPeerMailToBot(
   db.releaseBotRequest(params.messageId)
   admitting.add(params.messageId)
   try {
-    // Any other named chat is the sender's own pick, so a closed one is handled as a local `--chat` is.
-    const chat = params.homeOnceClosed
-      ? await chatStillTakingMail(runtime, params.to, params.chat)
-      : params.chat
     const routed = await routeBotMail(
       { runtime, orchestrationCaller: undefined, recordMutationReceipt: undefined },
       {
@@ -103,9 +83,10 @@ export async function deliverPeerMailToBot(
           type: params.type,
           priority: params.priority,
           threadId: params.threadId,
-          chat,
+          chat: params.chat,
           item: params.item
         },
+        homeOnceClosed: params.homeOnceClosed,
         attachments: params.attachments,
         from: params.senderLabel,
         to: params.to,
@@ -116,7 +97,7 @@ export async function deliverPeerMailToBot(
         carriedAskers: readPeerMailAskers(params.askers ?? []),
         ...(teammate ? { teammate: { accountId: teammate.accountId } } : {}),
         // Who it is from, either side of the pairing: a server this computer pulls from by this
-        // computer's catalog name for it, a client by its Orca's name for itself. It grants nothing here.
+        // computer's catalog name for it, a client by its Kairo's name for itself. It grants nothing here.
         pairedSender: {
           computer: pulled
             ? pulled.serverName

@@ -1,5 +1,5 @@
 // The fixtures the phone's shared-agent tests share: the teammate's computer answering as the
-// agent's host would, and Orca Cloud's share endpoints. Tests mock AsyncStorage and the keychain.
+// agent's host would, and Kairo Cloud's share endpoints. Tests mock AsyncStorage and the keychain.
 import nacl from 'tweetnacl'
 import { vi } from 'vitest'
 import { SharedBotsPhoneProvisionParams } from '../../../../src/shared/bots/bot-share-phone'
@@ -65,7 +65,7 @@ export function computer() {
 
 export type CloudCall = { url: string; method: string; authorization: string; body: unknown }
 
-/** Orca Cloud's share endpoints; the first `failedReads` reads of held states fail. */
+/** Kairo Cloud's share endpoints; the first `failedReads` reads of held states fail. */
 export function cloud(failedReads = 0) {
   const calls: CloudCall[] = []
   let states: { clientMessageId: string; state: string }[] = []

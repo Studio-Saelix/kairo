@@ -10,6 +10,7 @@ import {
   resolveCanonicalRuntimeDir,
   resolveUserRuntimeDir,
   scopeUnitFromCgroupPath,
+  SYSTEMD_TASKS_MAX_INFINITY,
   type DurableDaemonScopeCommand,
   type ScopeProbeDeps
 } from './daemon-cgroup-scope'
@@ -132,11 +133,14 @@ export function buildLegacyScopeMigrationCommand(
       'ssa(sv)a(sa(sv))',
       daemonScopeUnitName(launchNonce),
       'fail',
-      '1',
+      '2',
       'PIDs',
       'au',
       String(pids.length),
       ...pids.map(String),
+      'TasksMax',
+      't',
+      SYSTEMD_TASKS_MAX_INFINITY,
       '0'
     ],
     env: migrationEnv

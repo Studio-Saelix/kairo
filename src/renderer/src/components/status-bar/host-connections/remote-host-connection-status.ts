@@ -67,7 +67,7 @@ export function runtimeHostBlockedCopy(
         'auto.components.status.bar.RuntimeHostStatusRow.access_revoked_summary',
         'This server revoked access for this computer'
       ),
-      // Why: Orca pairs a managed server over SSH by itself; it reaches here only when that failed.
+      // Why: Kairo pairs a managed server over SSH by itself; it reaches here only when that failed.
       explanation:
         repairRoute === 'access-link'
           ? t(

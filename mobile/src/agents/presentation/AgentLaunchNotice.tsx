@@ -15,7 +15,7 @@ type Props = {
   /** The confirmation that the agent started with its prompt. */
   success: string | null
   error: string | null
-  /** A launch found the computer's Orca too old to start an agent from a phone. */
+  /** A launch found the computer's Kairo too old to start an agent from a phone. */
   hostUpdate?: boolean
   /** The host's note on a launch that went ahead; secondary text, not an error. */
   warning: string | null

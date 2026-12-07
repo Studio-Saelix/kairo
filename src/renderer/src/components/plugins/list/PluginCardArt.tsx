@@ -35,7 +35,7 @@ function hashKey(key: string): number {
 // Why two: a theme pair shows its dark and light palettes side by side.
 const THEME_ART_SLOTS = ['first', 'second'] as const
 
-/** The palette minus colors Orca won't paint, which fall back to the live theme's own. */
+/** The palette minus colors Kairo won't paint, which fall back to the live theme's own. */
 function paintablePalette(palette: PluginArtPalette): PluginArtPalette {
   return {
     background: paintableThemeColorOr(palette.background, 'var(--background)'),

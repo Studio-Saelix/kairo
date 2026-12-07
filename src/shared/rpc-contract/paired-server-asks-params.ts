@@ -27,7 +27,7 @@ export const PairedServerListItem = lazyZodSchema(() =>
     platform: z.string().nullish(),
     /** No choice yet: its first ask asks a person once. */
     access: z.enum(['allowed', 'dismissed']).nullable(),
-    /** Whether its Orca can send asks; null until its status was read. */
+    /** Whether its Kairo can send asks; null until its status was read. */
     supported: z.boolean().nullable(),
     /** A shared agent's host: that agent's name, shown with the host; absent for a paired server. */
     sharedAgentName: z.string().optional()

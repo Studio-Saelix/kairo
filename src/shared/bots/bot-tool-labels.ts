@@ -6,7 +6,7 @@ export function botToolTitle(name: string): string {
   return words ? `${words[0]!.toUpperCase()}${words.slice(1)}` : name
 }
 
-/** A URL server: one with saved values or Orca's own sign-in isn't `remote`, but still has an address. */
+/** A URL server: one with saved values or Kairo's own sign-in isn't `remote`, but still has an address. */
 export function isBotUrlTool(tool: Pick<BotOwnTool, 'detail' | 'remote'>): boolean {
   return tool.remote || /^https?:\/\//i.test(tool.detail)
 }

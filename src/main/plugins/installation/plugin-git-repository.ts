@@ -253,7 +253,7 @@ async function readPluginGitCommitOnce<T>(
   }
 }
 
-/** A server refusing a blob fetch by id or by size; Git's English wording, like Orca's other Git classifiers. */
+/** A server refusing a blob fetch by id or by size; Git's English wording, like Kairo's other Git classifiers. */
 const BLOB_FETCH_REFUSAL =
   /Server does not allow request for unadvertised object|upload-pack: not our ref|filter '[^']*' not supported|did not send all necessary objects/
 

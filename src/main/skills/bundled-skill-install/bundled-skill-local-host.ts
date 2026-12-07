@@ -29,7 +29,7 @@ export async function localBundledSkillInput(options: {
   agents?: readonly SkillInstallProviderId[]
   /** Added to the detected agents, e.g. a default agent the PATH probe misses. */
   includeAgent?: SkillInstallProviderId
-  /** Use the app account router when supplied; otherwise ignore CLAUDE_CONFIG_DIR injected by Orca managed-account terminals. */
+  /** Use the app account router when supplied; otherwise ignore CLAUDE_CONFIG_DIR injected by Kairo managed-account terminals. */
   claudeConfigDirectory?: string | null
   selection: BundledSkillSelection
 }): Promise<BundledSkillServiceInput> {

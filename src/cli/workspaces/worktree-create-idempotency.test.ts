@@ -59,7 +59,7 @@ describe('worktree create CLI timeout budget and idempotent retry', () => {
     const recovered = attachWorktreeCreateRecovery(
       new RuntimeClientError(
         'runtime_timeout',
-        'Timed out waiting for the Orca runtime to respond. Restart Orca and try again.'
+        'Timed out waiting for the Kairo runtime to respond. Restart Kairo and try again.'
       ),
       {
         requestId: REQUEST_ID,
@@ -88,7 +88,7 @@ describe('worktree create CLI timeout budget and idempotent retry', () => {
     }
     expect(recovered.code).toBe('runtime_timeout')
     expect(recovered.message).toContain(REQUEST_ID)
-    expect(recovered.message).not.toContain('Restart Orca and try again.')
+    expect(recovered.message).not.toContain('Restart Kairo and try again.')
     expect(recovered.data).toMatchObject({
       requestId: REQUEST_ID,
       worktreeCreateOutcome: 'unknown',
@@ -285,7 +285,7 @@ describe('worktree create CLI timeout budget and idempotent retry', () => {
         dropFirstReply = false
         throw new RuntimeClientError(
           'runtime_timeout',
-          'Timed out waiting for the Orca runtime to respond.'
+          'Timed out waiting for the Kairo runtime to respond.'
         )
       }
       const result = await serverPromise

@@ -26,9 +26,10 @@ export type AiVaultScanOptions = {
   defaultCodexHomeDir?: string
   wslHomeDirs?: readonly string[]
   wslOpenCodeReaders?: readonly OpenCodeWslRuntime[]
+  geminiSessionsDir?: string
   antigravityBrainDir?: string
   antigravityAppHome?: string
-  /** Orca's managed Antigravity chat transcripts; resolved by the host process. */
+  /** Kairo's managed Antigravity chat transcripts; resolved by the host process. */
   antigravityChatBrainDir?: string
   includeAntigravityIdeSessions?: boolean
   copilotSessionsDir?: string
@@ -66,7 +67,7 @@ export type AiVaultScanOptions = {
   kiroSessionsDir?: string
   kiroV3SessionsDir?: string
   dshSessionsDir?: string
-  /** Orca's chat journal database (`agent-session-domain.db`) for embedded sessions lacking native files. */
+  /** Kairo's chat journal database (`agent-session-domain.db`) for embedded sessions lacking native files. */
   orcaJournalDbPath?: string
   /** Folder workspace id -> directory path for journal records without a pinned launchDirectory. */
   folderWorkspacePathsById?: Readonly<Record<string, string>>
@@ -92,11 +93,20 @@ export type FileWithMtime = {
   modifiedAt: string
   // Discovery’s transcript byte length avoids restats; synthetic database rows omit it.
   sizeBytes?: number
+  // Synthetic change stamp for database-backed rows whose mutations can preserve mtimeMs.
+  revision?: number
   sidecar?: SessionSidecarObservation
   // Codex dual-root scans use filesystem identity to deduplicate hardlink aliases.
   dev?: number
   ino?: number
   nlink?: number
+}
+
+/** Numeric change stamp persisted in cache and search index `size_bytes` columns. */
+export function fileVersionStamp(
+  file: Pick<FileWithMtime, 'sizeBytes' | 'revision'>
+): number | undefined {
+  return file.sizeBytes ?? file.revision
 }
 
 export type SessionFileCandidate = {
@@ -123,7 +133,7 @@ export function physicalSessionCandidates(
 export type SessionFileDiscovery = {
   agent: AiVaultAgent
   rootDir: string
-  /** Synthetic candidates read from Orca's own chat journal database. */
+  /** Synthetic candidates read from Kairo's own chat journal database. */
   orcaJournal?: boolean
   files: FileWithMtime[]
   sqliteContainer?: { path: string; fullyEnumerated: boolean }

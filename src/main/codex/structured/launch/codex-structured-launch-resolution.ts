@@ -76,7 +76,7 @@ export type CodexStructuredInvocationDeps = Pick<
   resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
   /** Refresh after a missing binary; absence disables retry. */
   refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
-  /** Resolve relative PATH entries from the spawn directory; defaults to Orca's cwd. */
+  /** Resolve relative PATH entries from the spawn directory; defaults to Kairo's cwd. */
   resolveWorkingDirectory?: () => Promise<string> | string
 }
 
@@ -180,7 +180,7 @@ export function codexStructuredLaunchPart(
       linkedSkillsSection(linkedSkills.projects, [])
     )
     const codexHome = accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
-    // Codex merges a same-named server from Orca into one of its own, so that one runs alone.
+    // Codex merges a same-named server from Kairo into one of its own, so that one runs alone.
     // Its tools may take the daemon's front unless the run is kept on a shared server, which has
     // none; a launch given one runs on its own relayed app-server even with sharing on (opener).
     const offered = await basis.toolServers(
@@ -208,15 +208,17 @@ export function codexStructuredLaunchPart(
         : null
     // Codex saves a thread at its first turn; one that exchanged a turn lost its history, not nothing.
     // Turns written since this thread's creation fence ran on it, even before Codex echoed the send.
+    // Tool-free ephemeral threads are never saved to disk, so a cold retry always replaces them.
     const supersedeIfUnsaved =
       resumeThreadId !== null &&
       head?.origin === 'created' &&
-      (await nothingExchangedOn(
-        deps.savedSession,
-        record.sessionId,
-        resumeThreadId,
-        head.mintedAtFence
-      ))
+      (basis.toolFree ||
+        (await nothingExchangedOn(
+          deps.savedSession,
+          record.sessionId,
+          resumeThreadId,
+          head.mintedAtFence
+        )))
     return {
       launch: {
         command,
@@ -248,7 +250,8 @@ export function codexStructuredLaunchPart(
             }
           : {}),
         ...(threadConfig ? { threadConfig } : {}),
-        ...(basis.readOnly && threadConfig ? { readOnly: basis.readOnly } : {})
+        ...(basis.readOnly && threadConfig ? { readOnly: basis.readOnly } : {}),
+        ...(basis.toolFree ? { ephemeral: true as const } : {})
       },
       env: withNativeChatVisualsEnv(
         withSessionMcpToolsEnv(

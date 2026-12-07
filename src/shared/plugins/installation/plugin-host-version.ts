@@ -53,7 +53,7 @@ export const PLUGIN_SCHEMA_NEWEST_SINCE = [
 
 /**
  * The version plugins are gated against. Why not the app version: Kairo's product release and
- * the inherited Orca plugin implementation are versioned separately. This baseline comes from
+ * the inherited Kairo plugin implementation are versioned separately. This baseline comes from
  * the newest schema/API "since" this code actually implements, so a later Kairo product bump
  * cannot claim compatibility with newer upstream plugin features.
  */

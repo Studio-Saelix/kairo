@@ -51,7 +51,7 @@ export function endAcpStructuredSession(
   session.exitObservedAt = observedAt
   const stderr = session.connection.stderrTail()
   const how = providerExitStatusText(session.connection.exitStatus)
-  // Orca's own close (stream loss, refusal) names the cause; the agent's stderr stays beside it.
+  // Kairo's own close (stream loss, refusal) names the cause; the agent's stderr stays beside it.
   const lead = failureClose ?? session.journalClosed ?? `${session.spec.agent} ACP agent exited`
   const reason = session.closeRequested
     ? `${session.spec.agent} ACP agent closed by Kairo`

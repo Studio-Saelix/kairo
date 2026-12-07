@@ -1,12 +1,12 @@
-// Who a bot's conversation acts for, as Orca recorded it when the conversation started: the owner, or
+// Who a bot's conversation acts for, as Kairo recorded it when the conversation started: the owner, or
 // the people a teammate's request or automation came from. Every check on whom a bot may ask reads it.
 import type { ConnectorSource } from '../connectors/external-conversation-link'
 import type { ConnectorAskerPlaceKind } from '../connectors/connector-cloud-contract'
 
-/** A person a request is for; `workspaceId` is null when Orca doesn't know which workspace they asked in. */
+/** A person a request is for; `workspaceId` is null when Kairo doesn't know which workspace they asked in. */
 export type BotRequestPerson = {
   kind: 'person'
-  /** `orca`: a teammate the owner shared the bot with, by their Orca account id. */
+  /** `kairo`: a teammate the owner shared the bot with, by their Kairo account id. */
   source: ConnectorSource | 'orca'
   userId: string
   name?: string
@@ -15,7 +15,7 @@ export type BotRequestPerson = {
   role: 'owner' | 'member' | null
   /** Where they asked (a channel, a DM, an issue); absent for an automation's event. */
   placeKind?: ConnectorAskerPlaceKind
-  /** The Orca account their connector login is linked to, as the cloud stamped it. */
+  /** The Kairo account their connector login is linked to, as the cloud stamped it. */
   viaAccount?: string
 }
 
@@ -23,7 +23,7 @@ export type BotRequestAsker = { kind: 'owner' } | BotRequestPerson | { kind: 'un
 
 export const OWNER_ACTS_FOR: readonly BotRequestAsker[] = [{ kind: 'owner' }]
 
-/** Whether every person named is the bots' owner, by Orca's record or the cloud's verdict. */
+/** Whether every person named is the bots' owner, by Kairo's record or the cloud's verdict. */
 export function actsForOwner(askers: readonly BotRequestAsker[]): boolean {
   return (
     askers.length > 0 &&
@@ -33,7 +33,7 @@ export function actsForOwner(askers: readonly BotRequestAsker[]): boolean {
   )
 }
 
-/** The host's one tab rule: a chat a teammate started from their own Orca (a new chat or their Home
+/** The host's one tab rule: a chat a teammate started from their own Kairo (a new chat or their Home
  *  with a shared agent) opens no tab on the host, whose user didn't start it; it still lists in the
  *  agent's Chats. Unrecorded is the host's own. */
 export function opensHostTab(askers: readonly BotRequestAsker[] | undefined): boolean {
@@ -42,8 +42,8 @@ export function opensHostTab(askers: readonly BotRequestAsker[] | undefined): bo
   return !askers?.length || !askers.every(teammate)
 }
 
-/** Whether a chat is a shared teammate's own: every person it acts for is that Orca account, in
- *  Orca or through their linked Slack login. A chat that also acts for anyone else is not theirs. */
+/** Whether a chat is a shared teammate's own: every person it acts for is that Kairo account, in
+ *  Kairo or through their linked Slack login. A chat that also acts for anyone else is not theirs. */
 export function shareOwnsChat(askers: readonly BotRequestAsker[], accountId: string): boolean {
   return (
     askers.length > 0 &&
@@ -56,7 +56,7 @@ export function shareOwnsChat(askers: readonly BotRequestAsker[], accountId: str
   )
 }
 
-/** The one teammate a chat acts for alone (`shareOwnsChat`), by Orca account, whether or not their
+/** The one teammate a chat acts for alone (`shareOwnsChat`), by Kairo account, whether or not their
  *  share is still there; null for the owner's chat, several people's, or an unrecorded one. */
 export function soleTeammateOfActsFor(askers: readonly BotRequestAsker[]): string | null {
   const first = askers[0]

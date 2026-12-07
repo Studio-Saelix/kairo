@@ -9,7 +9,7 @@ export const STRUCTURED_AGENT_SESSION_AUTO_REVIEW_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: AutoReviewApprovalParams,
-    // Only a person may approve, so only this computer's own Orca window: the CLI, plugins and any
+    // Only a person may approve, so only this computer's own Kairo window: the CLI, plugins and any
     // paired client (whose agent marker is self-declared) could be an agent authorizing itself.
     handler: async ({ sessionId, itemId }, ctx): Promise<AgentSessionAutoReviewApprovalResult> => {
       if (ctx.caller?.kind !== 'desktop' || ctx.plugin) {

@@ -18,7 +18,7 @@ import {
 
 const NO_EFFECTS = 'No effects were applied.'
 
-/** A chat with no worker handle has no pane or process; its Dispatch names it by its Orca session ID alone. */
+/** A chat with no worker handle has no pane or process; its Dispatch names it by its Kairo session ID alone. */
 export const CHAT_WORKER_AUTHORITY = { paneKey: null, processIncarnation: null } as const
 
 /** The chat a party is, whichever name reached it: a structured worker's handle names its chat too. Null for a terminal. */

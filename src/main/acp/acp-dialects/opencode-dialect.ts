@@ -137,7 +137,7 @@ const compactionMarkerSchema = lazyZodSchema(() =>
   z.object({
     status: z.enum(['started', 'completed', 'failed']),
     messageId: z.string(),
-    // Only the /compact Orca sent; an auto-compaction from a queued prompt reports in the same drain.
+    // Only the /compact Kairo sent; an auto-compaction from a queued prompt reports in the same drain.
     reason: z.literal('manual'),
     error: z.looseObject({ type: z.string(), message: z.string() }).optional().catch(undefined)
   })
@@ -212,6 +212,7 @@ export const OPENCODE_ACP_DIALECT: AcpDialect = {
     supported: (initialized) => initialized.agentCapabilities?.sessionCapabilities?.close != null
   },
   compactionUpdate,
+  diffNullOldTextIsNewFile: true,
   effortChangesModel: true,
   interactionModes: { default: 'build', plan: 'plan' },
   linksFileMentions: true,

@@ -11,7 +11,7 @@ export type AgentSenderResolution<TLocation> =
   /** The host runs nothing under the identities the card saved: a closed chat, a terminal that
    *  exited or was respawned, or a sender with no identity this host can name. */
   | { kind: 'gone'; sender: 'chat' | 'terminal' | 'other' }
-  /** The host publishes nothing: an older Orca, read through its own lookup. */
+  /** The host publishes nothing: an older Kairo, read through its own lookup. */
   | { kind: 'legacy' }
 
 const AMBIGUOUS: AgentSenderResolution<never> = Object.freeze({ kind: 'ambiguous' })

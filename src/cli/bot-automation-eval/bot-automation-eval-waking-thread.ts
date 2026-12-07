@@ -1,5 +1,5 @@
 // The Slack thread that woke the bot, as the cloud treats it (v3): `kairo bot reply --file` attaches
-// there, and a `orca slack post` or `attach` aimed at it is refused with `use_reply`.
+// there, and a `kairo slack post` or `attach` aimed at it is refused with `use_reply`.
 import type { EvalHostState } from './bot-automation-eval-host'
 import { EVAL_UPLOAD_PREFIX } from './bot-automation-eval-artifacts'
 import { ConnectorActionArgs } from '../../shared/connector-action-contract'

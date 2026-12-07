@@ -23,7 +23,7 @@ export function googleSetupPathNote(t: Translate, mode: GoogleSetupMode, bot: st
     case 'do-it-for-me':
       return t('chat.botCards.google.path.doItNote', '{{bot}} clicks through it', { bot })
     case 'guide-here':
-      return t('chat.botCards.google.path.guideHereNote', 'You click, in Orca')
+      return t('chat.botCards.google.path.guideHereNote', 'You click, in Kairo')
     case 'guide-browser':
       return t('chat.botCards.google.path.guideBrowserNote', 'You click, in your browser')
   }
@@ -127,7 +127,7 @@ export function googleSetupStepNotes(
         t('chat.botCards.google.notes.branding.start', 'Click <b>Get started</b>.'),
         t(
           'chat.botCards.google.notes.branding.name',
-          'App name <b>Orca</b>, and your email as the support email.'
+          'App name <b>Kairo</b>, and your email as the support email.'
         ),
         kind === 'personal'
           ? t('chat.botCards.google.notes.branding.external', 'Audience: <b>External</b>.')
@@ -178,7 +178,7 @@ export function googleSetupStepNotes(
         ),
         t(
           'chat.botCards.google.notes.client.download',
-          'Click <b>Download JSON</b>. Orca saves the key.'
+          'Click <b>Download JSON</b>. Kairo saves the key.'
         )
       ]
   }

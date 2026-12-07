@@ -257,7 +257,7 @@ async function fetchMonthlyUsageFallback(
   return { kind: 'window', window: mapMonthlyUsage(config), config }
 }
 
-// Grok CLI owns login/refresh; Orca only reads its session file.
+// Grok CLI owns login/refresh; Kairo only reads its session file.
 export async function fetchGrokRateLimits(
   options: { signal?: AbortSignal; authReadResult?: GrokAuthReadResult } = {}
 ): Promise<ProviderRateLimits> {
@@ -270,7 +270,9 @@ export async function fetchGrokRateLimits(
   }
   const session = readResult.session
   if (readResult.cursorIssued) {
-    return result('unavailable', 'Grok usage is not available yet for Grok Build 2.0 sign-ins')
+    return result('unavailable', 'Grok usage is not available yet for Grok Build 2.0 sign-ins', {
+      unsupportedUsage: true
+    })
   }
   if (!isGrokAccessTokenFresh(session)) {
     // Missing auth returned earlier; this stored session refreshes on next Grok use, so do not request login (#8497).

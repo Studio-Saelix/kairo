@@ -16,6 +16,8 @@ export type NativeChatApprovalRecordLine = {
   values: { tool: string; task?: string; answer?: string }
   detail: string | null
   reason?: { label: string; text: string }
+  /** The person's words sent with the answer, shown under the line. */
+  said?: string
   at: number | null
   opensWorker?: true
 }
@@ -31,7 +33,7 @@ export function approvalRecordDetail(detail: string | null): string | null {
   return command?.trim() ? command : detail
 }
 
-/** The chat's own prompt, answered here, on another device, or by its coordinator through Orca. */
+/** The chat's own prompt, answered here, on another device, or by its coordinator through Kairo. */
 export function ownApprovalRecordLine(
   body: AgentJournalApprovalItem,
   t: Translate
@@ -41,7 +43,8 @@ export function ownApprovalRecordLine(
   const line = {
     tone: record.tone,
     detail: approvalRecordDetail(body.detail),
-    at: body.resolution.resolvedAt
+    at: body.resolution.resolvedAt,
+    ...(body.resolution.feedback ? { said: body.resolution.feedback } : {})
   }
   switch (record.sentence) {
     case 'cancelled':

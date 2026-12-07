@@ -30,7 +30,7 @@ export type OrcaCloudTeamFeatureFlag =
 export function getGoverningTeamCapabilities(
   capabilities: OrcaCloudCapabilities | undefined
 ): OrcaCloudCapabilities | undefined {
-  // Kairo Cloud owns the session; no Orca-shaped team policy may gate local features.
+  // Kairo Cloud owns the session; no Kairo-shaped team policy may gate local features.
   if (KAIRO_CLOUD_CONFIGURED) {
     return undefined
   }
@@ -78,6 +78,22 @@ const requiredPluginRuleSchema = lazyZodSchema(() =>
 export type RequiredPluginRule = z.infer<typeof requiredPluginRuleSchema>
 
 /**
+ * Whether the client is below the team policy's minimumVersion and must take the
+ * required update even when local automatic updates are Off or disableUpdates is set.
+ */
+export function teamRequiresMinimumUpdateFor(
+  policy: Pick<OrcaCloudTeamPolicy, 'minimumVersion'> | undefined,
+  currentVersion: string | null
+): boolean {
+  return (
+    policy?.minimumVersion !== undefined &&
+    currentVersion !== null &&
+    isValidAppVersion(currentVersion) &&
+    compareAppVersions(currentVersion, policy.minimumVersion) < 0
+  )
+}
+
+/**
  * Whether the team's disableUpdates veto applies to this client. Mirrors the main
  * process's isTeamUpdatesDisabled: a client below the policy's minimumVersion must
  * still be able to check for and take the required update.
@@ -89,12 +105,7 @@ export function teamDisablesUpdatesFor(
   if (policy?.disableUpdates !== true) {
     return false
   }
-  return !(
-    policy.minimumVersion !== undefined &&
-    currentVersion !== null &&
-    isValidAppVersion(currentVersion) &&
-    compareAppVersions(currentVersion, policy.minimumVersion) < 0
-  )
+  return !teamRequiresMinimumUpdateFor(policy, currentVersion)
 }
 
 export const orcaCloudTeamPolicySchema = lazyZodSchema(() =>

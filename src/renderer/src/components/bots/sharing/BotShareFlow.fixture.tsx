@@ -259,13 +259,13 @@ export const linkMoved = defineFixture({
     await settle()
   }
 })
-/** (d) Orca Cloud unreachable. */
+/** (d) Kairo Cloud unreachable. */
 export const offline = defineFixture({
   ...base,
   setup: () => stub({ status: async () => refused('fetch failed') }),
   render: flow(builder)
 })
-/** Signed out of Orca. */
+/** Signed out of Kairo. */
 export const signedOut = defineFixture({
   ...base,
   store: signedOutStore(),

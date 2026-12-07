@@ -8,7 +8,7 @@ const notConnected = new RuntimeRpcFailureError({
   ok: false,
   error: {
     code: 'linear_not_connected',
-    message: 'Linear is not connected on this Orca host.',
+    message: 'Linear is not connected on this Kairo host.',
     data: { nextSteps: ['Connect Linear on this host, then retry the search.'] }
   }
 })
@@ -24,8 +24,10 @@ describe('linear_not_connected recovery', () => {
   it('names the paired server and the command to run on it', () => {
     const text = format([['environment', 'build-vm']])
     expect(text).toContain('selected by --environment build-vm')
-    // Settings changes the app's default host, which may not be this server.
-    expect(text).not.toContain('Settings')
+    // The Settings card changes the host its Host menu names, so the text must say to pick it.
+    expect(text).toContain(
+      'Settings > Integrations > Linear, with that server picked in the Host menu'
+    )
     // Run on the server: `local` overrides a pairing its shell inherits, and no binary name is assumed.
     expect(text).toContain('`linear connect --environment local`')
     expect(text).not.toMatch(/orca(-ide)? linear connect/)
@@ -40,7 +42,7 @@ describe('linear_not_connected recovery', () => {
 
   it('adds nothing for the local host or an explicit local route', () => {
     const expected =
-      'Linear is not connected on this Orca host.\nNext step: Connect Linear on this host, then retry the search.'
+      'Linear is not connected on this Kairo host.\nNext step: Connect Linear on this host, then retry the search.'
     expect(format([])).toBe(expected)
     expect(format([['environment', 'local']], { KAIRO_ENVIRONMENT: 'build-vm' })).toBe(expected)
   })

@@ -36,7 +36,7 @@ const CHANNELS = [
   'browserExtensions:pageIcon'
 ] as const
 
-/** The browser toolbar's extension buttons; only the trusted Orca renderer may drive them. */
+/** The browser toolbar's extension buttons; only the trusted Kairo renderer may drive them. */
 export function registerBrowserExtensionToolbarHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   if (ipc === ipcMain) {
     for (const channel of CHANNELS) {

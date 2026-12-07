@@ -41,7 +41,7 @@ function Card({ event }: { event: BotItemEvent }): React.JSX.Element {
 
 const FIX: BotItemAsk = {
   context: [
-    'Some users cannot start a session when a tool is connected: Orca mixes up two ways of connecting to it.',
+    'Some users cannot start a session when a tool is connected: Kairo mixes up two ways of connecting to it.',
     '',
     '- A fix was written, but review found more problems.',
     '- You allowed us to repair failing tests without another review.'

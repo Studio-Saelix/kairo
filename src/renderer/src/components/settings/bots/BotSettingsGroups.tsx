@@ -1,4 +1,4 @@
-// Settings › Bots below the switches: each Orca account's Slack, Linear and GitHub once, then each
+// Settings › Bots below the switches: each Kairo account's Slack, Linear and GitHub once, then each
 // computer's own group (its Enable switch, connectors, Google and Composio key).
 import React, { useState } from 'react'
 import { ChevronDown, ChevronRight, Laptop, Server, UserRound } from 'lucide-react'
@@ -95,7 +95,7 @@ function SettingsGroup({
   )
 }
 
-/** An Orca account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
+/** A Kairo account's Slack workspaces, Linear and GitHub, answered by one computer on it. */
 export function BotAccountGroup({ account }: { account: BotSettingsAccount }): React.JSX.Element {
   const t = useTranslate()
   const computers = account.computers.join(', ')
@@ -256,8 +256,8 @@ function useServerAccountLine(computer: BotSettingsComputer): string | null {
     return account.email ?? null
   }
   return account.state === 'signed-out'
-    ? t('settings.bots.group.signedOut', 'Signed out of Orca')
-    : t('settings.bots.group.signInChanged', 'Orca sign-in changed')
+    ? t('settings.bots.group.signedOut', 'Signed out of Kairo')
+    : t('settings.bots.group.signInChanged', 'Kairo sign-in changed')
 }
 
 function ServerGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {

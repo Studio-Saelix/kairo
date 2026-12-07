@@ -13,7 +13,7 @@ export const STAGED_RECORD = '.staged-'
 // Written last when a release is published (managed-runtime-release.ts).
 const RELEASE_RECEIPT = '.install-complete.json'
 // Every runtime keeps releases in <data>/agent-runtimes/<runtime>/<release>; read from the path so
-// processes without Orca's app environment (the terminal daemon) record too.
+// processes without Kairo's app environment (the terminal daemon) record too.
 const RELEASE_FOLDER = /^(.*?[\\/]agent-runtimes[\\/][^\\/.][^\\/]*[\\/][^\\/.][^\\/]*)(?:[\\/]|$)/
 
 /** Record `pid` as running from each release that holds one of `paths`; it holds them until it exits. */
@@ -45,7 +45,7 @@ export async function settleRuntimeReleaseUserRecords(): Promise<void> {
   await Promise.all(pendingRecords)
 }
 
-/** A terminal holds the releases its program and the agent folders Orca gave its PATH came from. */
+/** A terminal holds the releases its program and the agent folders Kairo gave its PATH came from. */
 export function noteTerminalRuntimeReleaseUser(
   env: Record<string, string | undefined> | undefined,
   program: string | readonly (string | undefined)[] | undefined,

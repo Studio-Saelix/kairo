@@ -63,7 +63,7 @@ export type AccountBoundLinks = {
   holders?: (profileUserId: string | null) => { ownerUserIds: string[]; botNames: string[] }
 }
 
-/** One Orca account per host; Electron-free so desktop and orcad share it. */
+/** One Kairo account per host; Electron-free so desktop and orcad share it. */
 export class OrcaAccountService {
   private readonly openBrowser: (url: string) => Promise<void>
   private readonly userDataPath: () => string

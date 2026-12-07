@@ -70,12 +70,12 @@ export function ChatUnavailableOnWindowsNote({ label }: { label: string }): Reac
   )
 }
 
-/** This computer's install of the program Orca downloads for an agent's chats. */
+/** This computer's install of the program Kairo downloads for an agent's chats. */
 export function useAgentChatRuntimeInstall(agent: TuiAgent): ManagedRuntimeInstallObservation {
   return useManagedRuntimeInstall(CHAT_HOST, agent, true)
 }
 
-/** The program Orca downloads for an agent's chats, apart from its CLI; mounted only while its row is open. */
+/** The program Kairo downloads for an agent's chats, apart from its CLI; mounted only while its row is open. */
 export function AgentChatRuntimeArea({
   agent,
   label

@@ -1,3 +1,4 @@
+import type { RelayedWslHostMachine } from '../../../shared/remote-runtime/relay/relayed-wsl-host-view'
 import type {
   RendererStatusPublication,
   RendererStatusAck
@@ -109,6 +110,8 @@ export type RuntimeApi = {
     // Absent in the web client, whose catalog lives in the browser rather than a CLI-editable file.
     onCatalogChanged?: (callback: () => void) => () => void
     list: () => Promise<PublicKnownRuntimeEnvironment[]>
+    /** Paired machines' own WSL hosts this client reaches through them; absent where none are. */
+    listRelayedWslHosts?: () => Promise<RelayedWslHostMachine[]>
     addFromPairingCode: (args: {
       name: string
       pairingCode: string
@@ -169,9 +172,9 @@ export type RuntimeApi = {
       timeoutMs?: number
       expectedEnvironmentPairingRevision?: number
       expectedEnvironmentRuntimeId?: string
-      /** A poll: no use of an idle WSL host, and never wakes one Orca stopped idle. */
+      /** A poll: no use of an idle WSL host, and never wakes one Kairo stopped idle. */
       background?: boolean
-      /** The user asked for it: it may wake a WSL host Orca stopped idle. */
+      /** The user asked for it: it may wake a WSL host Kairo stopped idle. */
       wake?: boolean
       /** An orchestration write's retry key: the host keeps its receipt and replays it. */
       orchestrationRequestId?: string

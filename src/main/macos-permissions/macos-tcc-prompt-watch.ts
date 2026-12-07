@@ -3,10 +3,10 @@ import { createInterface, type Interface } from 'node:readline'
 import type { Readable, Writable } from 'node:stream'
 import { PRODUCT_APPLICATION_ID } from '../../shared/app-lifecycle/identity/product-identity'
 
-/** Stdin EOF tells the wrapper that Orca died. */
+/** Stdin EOF tells the wrapper that Kairo died. */
 export type LogStreamChild = ChildProcessByStdio<Writable, Readable, Readable>
 
-// AUTHREQ_PROMPTING identifies actual dialogs, including access attributed to Orca’s terminal children (#9756).
+// AUTHREQ_PROMPTING identifies actual dialogs, including access attributed to Kairo’s terminal children (#9756).
 
 // TCC can attribute terminal access to the detached helper independently of the main app.
 const ORCA_RESPONSIBLE_IDENTIFIERS = new Set([

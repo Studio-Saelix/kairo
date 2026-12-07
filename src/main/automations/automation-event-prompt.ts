@@ -4,6 +4,7 @@ import type {
 } from '../../shared/automation-event-triggers'
 import { MAX_AUTOMATION_EVENT_TEXT_LENGTH } from '../../shared/automation-event-triggers'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
+import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import { botMembersFrom, type BotMember } from '../../shared/bot-types'
 
 export const AUTOMATION_EVENT_SOURCE_NAMES: Record<AutomationRunEvent['source'], string> = {
@@ -15,19 +16,19 @@ export const AUTOMATION_EVENT_SOURCE_NAMES: Record<AutomationRunEvent['source'],
   calendar: 'Google Calendar'
 }
 
-/** The Google account and Orca's ref for the mail or event, so the run reads it as the owner. */
+/** The Google account and Kairo's ref for the mail or event, so the run reads it as the owner. */
 function googleLines(event: AutomationRunEvent): string[] {
   const google = event.google
   if (!google) {
     return []
   }
-  const read = event.source === 'gmail' ? 'orca gmail read' : 'orca calendar get'
+  const read = event.source === 'gmail' ? 'kairo gmail read' : 'kairo calendar get'
   return [
     `Google account ${google.account}: \`${read} ${google.ref} --account ${google.account}\` reads it in full.`
   ]
 }
 
-// Orca's own facts about a webhook call; the call's body is quoted, never here.
+// Kairo's own facts about a webhook call; the call's body is quoted, never here.
 function webhookLines(call: AutomationRunWebhookCall): string[] {
   return [
     ...(call.sample ? ["This is a sample call from the hook's card, not from the sender."] : []),
@@ -86,7 +87,7 @@ export function automationEventAsker(
   return member ? 'member' : 'other'
 }
 
-// Orca's own words, outside the fence: who asked can't be claimed from inside it.
+// Kairo's own words, outside the fence: who asked can't be claimed from inside it.
 const ASKER_LINES: Record<AutomationEventAsker, string> = {
   owner: '[Kairo: this came from your owner.]',
   member: '[Kairo: this came from someone on your Who can ask.]',
@@ -95,7 +96,7 @@ const ASKER_LINES: Record<AutomationEventAsker, string> = {
 }
 
 /**
- * The owner's prompt, then the event. Only what Orca itself knows (source, kind, time, and a Slack
+ * The owner's prompt, then the event. Only what Kairo itself knows (source, kind, time, and a Slack
  * event's checked channel id and ts) is outside the fence; everything another person wrote or named
  * is quoted inside it, as information.
  */
@@ -115,7 +116,7 @@ export function automationRunPrompt(
     ...(asker ? [ASKER_LINES[asker]] : [])
   ].join('\n')
   // Anyone in the place may start a run, so the text says whose it is.
-  const text = event.text?.slice(0, MAX_AUTOMATION_EVENT_TEXT_LENGTH)
+  const text = event.text && sliceAtCodeUnitLimit(event.text, MAX_AUTOMATION_EVENT_TEXT_LENGTH)
   const authored = text && event.source !== 'webhook'
   const quoted = [
     !authored && event.actor && `From: ${event.actor}`,
@@ -139,7 +140,7 @@ export function automationRunPrompt(
   ].join('\n')
 }
 
-/** A wait's run at its deadline: no event came, and the bot is told so in Orca's words. */
+/** A wait's run at its deadline: no event came, and the bot is told so in Kairo's words. */
 export function automationDeadlinePrompt(
   prompt: string,
   by: number,

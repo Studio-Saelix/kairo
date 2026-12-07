@@ -2,7 +2,7 @@ import { existsSync, readFileSync, unlinkSync } from 'node:fs'
 import type { SFTPWrapper } from 'ssh2'
 import { applicationAgentHookRemotePath } from '../../shared/app-lifecycle/identity/application-home'
 
-// Muse allowlists hook environment variables; persist Orca coordinates to preserve attribution.
+// Muse allowlists hook environment variables; persist Kairo coordinates to preserve attribution.
 import type {
   AgentHookInstallState,
   AgentHookInstallStatus

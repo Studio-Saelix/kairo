@@ -168,7 +168,7 @@ describe('moving a download into Downloads on a volume without hard links', () =
         }
       }
       const { dir, destinationPath, outcome } = await copyWithTrouble(trouble, { [moment]: save })
-      // Orca never looked at the name: the app saves now, after Orca stopped.
+      // Kairo never looked at the name: the app saves now, after Kairo stopped.
       await save(destinationPath)
 
       // Custody first, whatever the error says.

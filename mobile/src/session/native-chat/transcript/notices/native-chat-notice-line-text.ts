@@ -17,7 +17,7 @@ const BOT_CONTEXT_WORDS: Record<BotContextChange, (t: Translate) => string> = {
   memory: (t) => t('chat.botContext.memory', 'Memory edited outside this chat')
 }
 
-// The phone always reads its Orca host as remote.
+// The phone always reads its Kairo host as remote.
 export function noticeLineText(
   notice: NativeChatTextBlock,
   names: MobileNativeChatNoticeView,
@@ -76,7 +76,10 @@ export function noticeLineText(
       'modelUnavailable',
       'providerUnavailable',
       'providerSafetyStopped',
-      'providerResponseFailed'
+      'providerResponseFailed',
+      'compactionFailed',
+      'compactionUnconfirmed',
+      'sessionRestoredWithHistory'
     ].includes(failure.kind)
       ? (['row', 'rejection'] as const).find(
           (candidate) => notice.text === agentSessionFailureSentence(failure, candidate, context)

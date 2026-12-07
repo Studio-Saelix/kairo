@@ -73,7 +73,7 @@ function readParsedHookTrust(content: string): [string, CodexHookTrustState][] {
   )
 }
 
-// Orca writes Windows keys in both separator forms; Codex reads and rewrites only the backslash one.
+// Kairo writes Windows keys in both separator forms; Codex reads and rewrites only the backslash one.
 function readHookTrustTables(
   content: string,
   blocks: readonly (HookTrustBlockRange & { key: string })[]

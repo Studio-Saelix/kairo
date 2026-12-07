@@ -48,7 +48,7 @@ const aliceShare: BotAccountShare = {
 const bot = makeTestBot({ chatSessionId: 'owner-home', shares: [aliceShare] })
 const personName = (accountId: string) => (accountId === ALICE_ID ? 'Alice' : null)
 
-// Chats of the agent: whom each acts for, as Orca recorded it.
+// Chats of the agent: whom each acts for, as Kairo recorded it.
 const ACTS_FOR: Record<string, BotRequestAsker[]> = {
   'alice-chat': [alice],
   'owner-chat': OWNER

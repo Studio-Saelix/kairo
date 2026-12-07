@@ -1,0 +1,7 @@
+# Source paths still named helpers/utils/misc. RATCHET: this list may only SHRINK.
+# Prune after a rename: pnpm check:vague-module-name-ratchet --prune
+config/scripts/localization/reactive-translate/report-translate-helpers.mjs
+src/main/browser/element-grab/grab-guest-overlay-helpers-script.ts
+src/main/opencode-usage/schema-helpers.ts
+tests/layout-owner-e2e/helpers
+src/main/miotsu/build/miotsu-build-runtime-helpers.ts

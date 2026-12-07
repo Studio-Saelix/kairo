@@ -84,7 +84,7 @@ export function LocalGitToolchainScanBannerSurface({
   }, [])
 
   React.useEffect(() => {
-    // Users fix Git in Terminal; recheck when they return to Orca.
+    // Users fix Git in Terminal; recheck when they return to Kairo.
     const onFocus = (): void => void rescan()
     window.addEventListener('focus', onFocus)
     return () => window.removeEventListener('focus', onFocus)

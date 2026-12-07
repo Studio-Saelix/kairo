@@ -229,7 +229,7 @@ describe('structured mail: one turn per wake', () => {
     const card = [...chat.cards.values()][0]!.body
     expect(card.blocks[0]).toMatchObject({
       text: expect.stringMatching(
-        /^\[Orca: 5 messages, oldest first; a later message from the same sender may supersede/
+        /^\[Kairo: 5 messages, oldest first; a later message from the same sender may supersede/
       )
     })
   })
@@ -483,7 +483,7 @@ describe('structured mail: one turn per wake', () => {
       const [block] = card.body.blocks
       return block?.type === 'text' ? block.text : ''
     })
-    expect(whole).toContain('[Orca: 2 messages')
+    expect(whole).toContain('[Kairo: 2 messages')
     for (const text of pointers) {
       expect(text).toMatch(/^You have 2 orchestration messages \(.*\)\. Run/)
     }

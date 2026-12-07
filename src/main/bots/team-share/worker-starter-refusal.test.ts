@@ -85,7 +85,7 @@ it('starts no one’s work from a removed teammate’s chat in a Home still shar
   expect(await hostChatsOf(r, r.home)).not.toContain(theirs)
 })
 
-/** `orca orchestration reset --all`, through its method. */
+/** `kairo orchestration reset --all`, through its method. */
 async function resetAll(r: Awaited<ReturnType<typeof rig>>) {
   const reset = await new RpcDispatcher({
     runtime: r.runtime,
@@ -107,7 +107,7 @@ const fromWorkerChat = (worker: {
   sessionId: string
 }): DispatchCreator => {
   if (!isOrcaSessionId(worker.sessionId)) {
-    throw new Error('a worker chat is named by its Orca session id')
+    throw new Error('a worker chat is named by its Kairo session id')
   }
   return {
     kind: 'terminal',

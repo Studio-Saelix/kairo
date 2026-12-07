@@ -59,7 +59,7 @@ export const BotSharePublish = lazyZodSchema(() =>
   })
 )
 
-/** A link the signed-in account owns; Orca Cloud refuses any other. It needs no bot on this computer:
+/** A link the signed-in account owns; Kairo Cloud refuses any other. It needs no bot on this computer:
  *  a deleted bot's link, or one made on another install, can be stopped too. */
 export const BotShareStop = lazyZodSchema(() =>
   z.object({

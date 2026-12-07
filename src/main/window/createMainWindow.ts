@@ -251,7 +251,7 @@ export function createMainWindow(
   })
 
   mainWindow.on('closed', () => {
-    // Why: macOS keeps Orca running with no renderer to keep the count current.
+    // Why: macOS keeps Kairo running with no renderer to keep the count current.
     setUnreadDockBadgeCount(0)
     closeDashboardPopout()
     closeWorkspaceSpaceWindow()

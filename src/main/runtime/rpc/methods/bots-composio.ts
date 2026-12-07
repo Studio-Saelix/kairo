@@ -1,6 +1,6 @@
 import { botShareScopedView } from '../../../bots/team-share/bot-share-scoped-view'
-// `bots.composio.*`: a bot's Composio apps. Orca reads the app list and the bot's sign-ins with the
-// owner's key on the bot's host; the key itself is set only from a person's Orca (the owner's or a
+// `bots.composio.*`: a bot's Composio apps. Kairo reads the app list and the bot's sign-ins with the
+// owner's key on the bot's host; the key itself is set only from a person's Kairo (the owner's or a
 // teammate's on a shared bot), never by a bot.
 import { randomUUID } from 'node:crypto'
 import { composioSetupCardBody } from '../../../../shared/composio/composio-setup-card'

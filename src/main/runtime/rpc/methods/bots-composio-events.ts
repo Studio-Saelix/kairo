@@ -106,7 +106,7 @@ export const BOT_COMPOSIO_EVENTS_METHODS = [
 ]
 
 /**
- * Orca's own filter on the hook: only the bot's Composio user's events start it, whatever the
+ * Kairo's own filter on the hook: only the bot's Composio user's events start it, whatever the
  * bot's --on said, since every bot's events in the project reach one address. The clause added,
  * or undefined when it was there.
  */

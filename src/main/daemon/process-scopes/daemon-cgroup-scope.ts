@@ -8,11 +8,15 @@ import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromi
 import { cgroupPathFromProcLine, userManagerOutlivesCaller } from './daemon-user-manager-lifetime'
 
 const SYSTEMD_RUN_BINARY = 'systemd-run'
-// Kairo-owned namespace: an independently installed Orca also names its scopes `orca-daemon-*`.
+// Kairo-owned namespace: an independently installed Kairo also names its scopes `orca-daemon-*`.
 const UNIT_NAME_PREFIX = 'kairo-daemon-'
+export const DAEMON_SCOPE_UNIT_PREFIX = UNIT_NAME_PREFIX
 const HISTORICAL_DAEMON_SCOPE_PREFIX = 'orca-daemon-'
-const SYSTEMD_BOOT_PATH = '/run/systemd/system'
+export const SYSTEMD_BOOT_PATH = '/run/systemd/system'
 const SYSTEMD_RUN_PROBE_TIMEOUT_MS = 2_000
+export const SYSTEMD_SCOPE_MIGRATION_TIMEOUT_MS = 5_000
+/** Systemd D-Bus UINT64_MAX encoding for `TasksMax=infinity`. */
+export const SYSTEMD_TASKS_MAX_INFINITY = '18446744073709551615'
 // Upstream Orca named its app-owned scopes this way before the per-daemon scope migration.
 const LEGACY_SCOPE_PREFIX = 'app-orca-'
 
@@ -124,7 +128,7 @@ export type DurableDaemonScopeCommand = {
 }
 
 export function isLegacyDaemonScopeUnit(unit: string | null): boolean {
-  // `orca-daemon-*` is deliberately excluded: another Orca owns that name on the same user bus.
+  // `orca-daemon-*` is deliberately excluded: another Kairo owns that name on the same user bus.
   return unit?.startsWith(LEGACY_SCOPE_PREFIX) === true && unit.endsWith('.scope')
 }
 
@@ -177,6 +181,8 @@ export function buildDurableDaemonScopeCommand(
       '--scope',
       `--unit=${daemonScopeUnitName(launchNonce)}`,
       '--property=TimeoutStopSec=5s',
+      // Remove systemd's 15% DefaultTasksMax on the multi-agent daemon scope; parent slice limits still apply.
+      '--property=TasksMax=infinity',
       '--collect',
       '--quiet',
       '--',

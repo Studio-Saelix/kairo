@@ -54,9 +54,9 @@ export class RpcDispatcher {
     this.orchestrationRouting = new OrchestrationDispatchRouting(runtime)
   }
 
-  /** Loads the lazy group serving `methodName`, if any, so a caller can recheck state before dispatching. */
-  async ensureMethodLoaded(methodName: string): Promise<void> {
-    await this.lazyLoader.ensureMethodLoaded(methodName)
+  /** Loads the lazy group serving `methodName`, if any; returns its caller policy, null if unregistered. */
+  async ensureMethodLoaded(methodName: string) {
+    return await this.lazyLoader.loadMethod(methodName)
   }
 
   async dispatch(request: RpcRequest, options?: RpcDispatchStreamingOptions): Promise<RpcResponse> {
@@ -241,7 +241,7 @@ export class RpcDispatcher {
       return compatibility.result
     }
     const effectiveParams = compatibility.params ?? params
-    // Before this Orca's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
+    // Before this Kairo's receipts: the server that owns the worker keeps the receipt, under the caller's scoped key.
     const remote = await this.orchestrationRouting.routeRemoteOwned(
       method,
       request,

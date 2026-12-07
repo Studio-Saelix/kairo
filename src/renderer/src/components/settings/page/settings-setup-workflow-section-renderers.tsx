@@ -98,7 +98,7 @@ export function renderIntegrationsSettingsSection(
       searchEntries={navigation.getSectionSearchEntries('integrations')}
     >
       {view.isSectionMounted('integrations') ? (
-        <IntegrationsPane hostTarget={model.settingsHostScope.target} />
+        <IntegrationsPane hostScope={model.settingsHostScope} />
       ) : null}
     </SettingsSection>
   )

@@ -1597,7 +1597,7 @@
         ["orca:1800000000000-00000000000000000000000000000002", "Your message was not sent."],
         [
           "orca:1800000000000-00000000000000000000000000000004",
-          "Orca restarted before this message was sent."
+          "Kairo restarted before this message was sent."
         ]
       ],
       "resumableCard": true,
@@ -1863,7 +1863,7 @@
         ["orca:1800000000000-00000000000000000000000000000003", "Your message was not sent."],
         [
           "orca:1800000000000-00000000000000000000000000000005",
-          "Orca restarted before this message was sent."
+          "Kairo restarted before this message was sent."
         ]
       ],
       "resumableCard": true,

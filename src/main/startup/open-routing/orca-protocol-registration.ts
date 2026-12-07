@@ -6,7 +6,7 @@ import { URL_SCHEME } from '../../../shared/app-lifecycle/identity/product-ident
  * Info.plist and Linux packages from the desktop entry. Only packaged desktop launches register,
  * so dev, test and serve runs never take over the machine's handler.
  *
- * `orca://` is deliberately never registered: it stays Orca's. Kairo still parses the specific
+ * `orca://` is deliberately never registered: it stays Kairo's. Kairo still parses the specific
  * `orca://` links it can honour (pairing offers, plugin imports) when they are opened explicitly.
  */
 export function registerKairoProtocolClient(

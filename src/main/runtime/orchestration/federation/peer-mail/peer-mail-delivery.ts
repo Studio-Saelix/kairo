@@ -40,7 +40,7 @@ const RuntimeStatusCapabilities = lazyZodSchema(() =>
   z.object({ capabilities: z.array(z.string()).optional() })
 )
 const DELIVER_TIMEOUT_MS = 15_000
-// An older server returns none; one this Orca cannot read is dropped, since the mail is already stored.
+// An older server returns none; one this Kairo cannot read is dropped, since the mail is already stored.
 const PeerMailDeliverResult = lazyZodSchema(() =>
   z.object({ warnings: z.array(z.unknown()).max(8).optional() })
 )
@@ -52,12 +52,12 @@ const PeerMailDeliveryHeld = lazyZodSchema(() =>
   })
 )
 
-/** "term_9f3c on Jinwoo's Mac": who sent it, and the Orca server it came from. */
+/** "term_9f3c on Jinwoo's Mac": who sent it, and the Kairo server it came from. */
 export function peerMailSenderLabel(runtime: PeerMailRuntime, sender: string): string {
   return `${sender} on ${runtime.readMachineName()}`
 }
 
-/** Who is sending, from this Orca's own records, for the receiving card; it grants nothing there. */
+/** Who is sending, from this Kairo's own records, for the receiving card; it grants nothing there. */
 export function peerMailSender(runtime: PeerMailRuntime, address: string): PeerMailSender {
   const named = runtime.orchestrationSenderNames.sender(address)
   const sessionId = named.party.orcaSessionId ?? parseOrcaSessionAddress(address)
@@ -95,7 +95,7 @@ export function takesPeerMailFromHere(
   )
 }
 
-/** Refuses before any effect when the server's Orca cannot receive mail or queue its replies. */
+/** Refuses before any effect when the server's Kairo cannot receive mail or queue its replies. */
 export async function requirePeerMailServer(
   runtime: PeerMailRuntime,
   selector: string,
@@ -116,7 +116,7 @@ export async function requirePeerMailServer(
   if (status.success && !takesPeerMailFromHere(server, status.data.capabilities)) {
     throw new OrchestrationError(
       'server_mail_unsupported',
-      `${server.name} is shared with you from a computer running an older Orca, which can't take mail from your agents. Ask its owner to update Orca, then send again. Nothing was sent.`,
+      `${server.name} is shared with you from a computer running an older Kairo, which can't take mail from your agents. Ask its owner to update Kairo, then send again. Nothing was sent.`,
       { ...NOTHING_SENT, server: server.name }
     )
   }
@@ -161,7 +161,7 @@ export async function requirePeerMailServer(
   return { ...server, takesFiles }
 }
 
-/** The pairing credential the server knows this Orca by; a re-pair starts new conversations under it. */
+/** The pairing credential the server knows this Kairo by; a re-pair starts new conversations under it. */
 export function peerMailPairing(server: OrchestrationWorkerServer): string {
   return server.homePeerFingerprint ?? server.peerFingerprint
 }
@@ -219,7 +219,7 @@ export async function deliverPeerMail(
   return warnings.flatMap((warning) => PeerMailDeliveryHeld.safeParse(warning).data ?? [])
 }
 
-/** Queues one reply on a conversation a paired Orca opened here, for it to pull. It names the
+/** Queues one reply on a conversation a paired Kairo opened here, for it to pull. It names the
  *  message it answers, which is how the opener settles that one ask and no other. */
 export function queuePeerMailReply(
   db: OrchestrationDb,
@@ -238,7 +238,7 @@ export function queuePeerMailReply(
 
 /** A word to the opener about a request still open (its chat's agent never started for it):
  *  plain mail that names no request and no thread, so neither side reads it as an answer or as the
- *  notice that ends it; an older Orca stores it the same way. */
+ *  notice that ends it; an older Kairo stores it the same way. */
 export function queuePeerMailNotice(
   db: OrchestrationDb,
   conversationId: string,

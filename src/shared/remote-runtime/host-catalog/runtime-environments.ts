@@ -43,7 +43,7 @@ export {
   type RuntimeEnvironmentStore
 } from './runtime-environment-schemas'
 
-/** The managed deployment Orca owns over SSH; undefined for none or a WSL one. */
+/** The managed deployment Kairo owns over SSH; undefined for none or a WSL one. */
 export function getOrcadSshDeployment(environment: {
   orcadDeployment?: OrcadDeploymentLink | null
 }): OrcadSshDeploymentLink | undefined {
@@ -124,14 +124,14 @@ export function isUserManagedRuntimeEnvironment(
   return !isEphemeralVmRuntimeEnvironment(environment)
 }
 
-/** Only the user re-pairs these, with an access link; Orca pairs managed and cloud servers itself. */
+/** Only the user re-pairs these, with an access link; Kairo pairs managed and cloud servers itself. */
 export function isRepairableWithAccessLink(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'orcadDeployment'>
 ): boolean {
   return !environment.orcadDeployment && isUserManagedRuntimeEnvironment(environment)
 }
 
-/** Who pairs a server that refused this desktop: the user with a link, Orca over SSH, or Orca on Connect. */
+/** Who pairs a server that refused this desktop: the user with a link, Kairo over SSH, or Kairo on Connect. */
 export type RuntimePairingRepairRoute = 'access-link' | 'ssh' | 'connect'
 
 export function runtimePairingRepairRoute(

@@ -9,7 +9,6 @@ import type {
 } from '../../agent-session-wire'
 import type { AgentSessionModelOption } from '../model-catalog/agent-session-model-option'
 import type { AgentSessionCapabilities } from '../../capabilities/agent-session-capabilities'
-import type { ChatAccountRecovery } from '../../../agent-accounts/next-account-in-order'
 
 export type AgentSessionAcceptedInputSources = Partial<
   Record<
@@ -26,7 +25,6 @@ export type AgentSessionOptionsResult = {
   /** Picking another of this host's saved Antigravity accounts moves this usage-limited chat to it.
    *  Separate from canSwitchAccount, which older phones offer for any agent. */
   canSwitchAntigravityAccount?: boolean
-  accountRecovery?: ChatAccountRecovery & { turnItemId: string }
   accountUsage?: true
   /** Fresh host observation; absent means an older host or unknown conversation. */
   sessionNeverStarted?: boolean
@@ -75,7 +73,7 @@ export type AgentSessionOptionsResult = {
     interactionMode?: 'default' | 'plan'
     /** The permission mode a start runs now; absent from a host or agent with no picker. */
     permissionMode?: string
-    /** Current startup report or accepted fresh-turn policy: null means reported but not a named Orca mode. */
+    /** Current startup report or accepted fresh-turn policy: null means reported but not a named Kairo mode. */
     reportedPermissionMode?: string | null
     /** Provider-reported effective routing, distinct from the next-turn preference. */
     fastModeState?: AgentSessionFastModeState

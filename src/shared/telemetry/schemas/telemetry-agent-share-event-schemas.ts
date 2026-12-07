@@ -4,7 +4,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 // Where sharing an agent failed, in closed enums only: no share, account or device ids, no names,
 // emails, URLs, error text or message content.
 
-/** An Orca Cloud answer that wasn't the one asked for. */
+/** A Kairo Cloud answer that wasn't the one asked for. */
 export const AGENT_SHARE_CLOUD_REASONS = [
   'unknown_share',
   'host_not_sharing',
@@ -24,11 +24,11 @@ export const agentShareFailedSchema = lazyZodSchema(() =>
   z.discriminatedUnion('stage', [
     // Teammate: accepting a share.
     stage('accept', AGENT_SHARE_CLOUD_REASONS),
-    // Teammate: Orca Cloud says the host is online, but its link didn't come up.
+    // Teammate: Kairo Cloud says the host is online, but its link didn't come up.
     stage('host_unreachable', ['pairing_refused', 'not_reached']),
     // Teammate: the shares list got no answer several reads running.
     stage('host_status_unknown', ['network', 'http_5xx']),
-    // Teammate: Orca Cloud didn't hold a message for a host that is away.
+    // Teammate: Kairo Cloud didn't hold a message for a host that is away.
     stage('held_send', [...AGENT_SHARE_CLOUD_REASONS, 'too_large', 'other']),
     // Teammate: a held message the host then refused.
     stage('held_not_sent', ['refused']),
@@ -40,7 +40,7 @@ export const agentShareFailedSchema = lazyZodSchema(() =>
       'path_not_found',
       'host_window'
     ]),
-    // Owner: a held message delivered through Orca Cloud was refused.
+    // Owner: a held message delivered through Kairo Cloud was refused.
     stage('held_delivery_refused', [
       'host_key_unavailable',
       'bad_signature',

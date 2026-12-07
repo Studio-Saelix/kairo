@@ -238,7 +238,7 @@ export function managedServerUpdateDue(update: ManagedServerUpdate): boolean {
 }
 
 /**
- * The computer has no newer build to deploy, yet offers itself an Orca the server is short of: the
+ * The computer has no newer build to deploy, yet offers itself a Kairo the server is short of: the
  * server gets that version only once the computer updates. Read from the computer's own offer and
  * the server's last status, both on this screen.
  */

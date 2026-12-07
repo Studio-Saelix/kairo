@@ -201,9 +201,7 @@ export function RepositoryRemoveProjectSection({
   }
 
   const card = searchEntry ? (
-    <SettingsGroup
-      title={t('auto.components.settings.RepositoryPane.04eebebbea', 'Remove project')}
-    >
+    <SettingsGroup title={t('settings.project.dangerZone', 'Danger Zone')}>
       <SearchableSetting
         title={searchEntry.title}
         description={searchEntry.description}

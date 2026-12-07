@@ -113,7 +113,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     ],
     positionalArgs: ['pr'],
     notes: [
-      "One --once wait (see `kairo automations create --help`) on github.ci_finished (ci_passed and ci_failed where the bot's Orca Cloud doesn't send it yet), pr_conflicted, pr_merged, pr_closed, review, review_comment and comment for that pull request. It runs once, on the first of them, and is then deleted; to keep watching, run watch-pr again.",
+      "One --once wait (see `kairo automations create --help`) on github.ci_finished (ci_passed and ci_failed where the bot's Kairo Cloud doesn't send it yet), pr_conflicted, pr_merged, pr_closed, review, review_comment and comment for that pull request. It runs once, on the first of them, and is then deleted; to keep watching, run watch-pr again.",
       'It also runs at its deadline if nothing came first: 2 hours after it is made, unless --by <ISO time> or --for <length> (45m, 2h, 1h30m, up to a year) says otherwise. That run is told the deadline came, and to read the pull request fresh before acting.',
       "With --runs-in chat or no run target, the wait stays in the bot chat that made it and falls back to the bot's Home Chat if needed.",
       'The name defaults to "PR <owner/repo#n>". Without --prompt, the run reads the pull request and says what it needs next.'
@@ -208,12 +208,12 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['automations', 'cancel-run'],
-    summary: 'Cancel an automation run Orca still shows as running',
+    summary: 'Cancel an automation run Kairo still shows as running',
     usage: 'orca automations cancel-run <automation-id> --run <run-id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id', 'run'],
     positionalArgs: ['id'],
     notes: [
-      'Marks a started (dispatched) run as failed so it no longer counts as running, for example one an Orca restart left stuck. A run still starting is refused until it has started. It does not stop an agent that is still working; close its chat or terminal for that.',
+      'Marks a started (dispatched) run as failed so it no longer counts as running, for example one a Kairo restart left stuck. A run still starting is refused until it has started. It does not stop an agent that is still working; close its chat or terminal for that.',
       'A run that already finished is left as it is.'
     ],
     examples: ['orca automations cancel-run 2f9e... --run 8c1d... --json']

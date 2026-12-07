@@ -58,7 +58,7 @@ export class AcpAgentTurns {
       : { running: this.tools.running(open), ids: () => this.tools.runningIds(open) }
   }
 
-  /** A normal end with calls still running means the agent backgrounded them; after Orca's own
+  /** A normal end with calls still running means the agent backgrounded them; after Kairo's own
    *  cancel they were stopped, not backgrounded. In-turn tasks settle on abnormal/cancelled ends,
    *  transfer ownership when yielding straight to a concurrent steer, and leave live child work on
    *  idle ends so idle sessions are never pinned busy. */

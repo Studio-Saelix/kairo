@@ -1,5 +1,5 @@
 /**
- * Distros that can't host Orca's server, each refused with the step that fixes it. There is no
+ * Distros that can't host Kairo's server, each refused with the step that fixes it. There is no
  * fallback once the WSL bridge is gone, so a refusal must say what to run, not only what failed.
  */
 import { OrcadHostUnsupportedError } from '../../orcad/diagnostics/orcad-host-unavailable'

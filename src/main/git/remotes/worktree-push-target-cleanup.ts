@@ -115,7 +115,8 @@ async function branchesExist(
 ): Promise<boolean> {
   try {
     const { stdout } = await execGit(
-      ['for-each-ref', '--format=%(refname:short)', 'refs/heads/'],
+      // :short prints `heads/<b>` when a tag shares the name; lstrip keeps the bare branch name.
+      ['for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads/'],
       repoPath
     )
     const existingBranches = new Set(iterateProcessOutputLines(stdout))
@@ -177,7 +178,7 @@ function isBranchConfigSeparator(code: number): boolean {
   return code === 32 || (code >= 9 && code <= 13)
 }
 
-// Deferred materialization may omit store flags; read the repo-local Orca-created marker too.
+// Deferred materialization may omit store flags; read the repo-local Kairo-created marker too.
 async function remoteHasOrcaProvenance(
   execGit: GitRemoteExec,
   repoPath: string,

@@ -7,7 +7,7 @@ import {
 } from '../../../../../../shared/terminal-themes/terminal-theme-selection'
 import { IpynbMarkdownCell } from '../cells/IpynbCellEditor'
 import { IpynbHtmlOutput } from './IpynbHtmlOutput'
-import { ipynbImageDataUri, ipynbMimeValueText } from './ipynb-mime-value'
+import { ipynbImageDataUri, ipynbMimeValueText, ipynbOutputItemText } from './ipynb-mime-value'
 import { parseAnsiSegments } from './ipynb-ansi'
 import type { AnsiColor } from './ipynb-ansi'
 import { useDocumentDarkTheme } from '@/hooks/theme/use-document-dark-theme'
@@ -33,7 +33,7 @@ const ANSI_PALETTE_KEYS = [
   'brightWhite'
 ] as const satisfies readonly (keyof ITheme)[]
 
-// Why: the default terminal themes already carry ANSI palettes tuned for Orca's dark and light surfaces.
+// Why: the default terminal themes already carry ANSI palettes tuned for Kairo's dark and light surfaces.
 const ANSI_PALETTES = {
   dark: ANSI_PALETTE_KEYS.map((key) => getTheme(DEFAULT_TERMINAL_THEME_DARK)?.[key]),
   light: ANSI_PALETTE_KEYS.map((key) => getTheme(DEFAULT_TERMINAL_THEME_LIGHT)?.[key])
@@ -102,7 +102,7 @@ function DisplayItem({ item }: { item: IpynbOutputItem }): React.JSX.Element | n
   if (item.mime === 'text/markdown') {
     return <IpynbMarkdownCell source={ipynbMimeValueText(item.value)} />
   }
-  return <TextOutput text={ipynbMimeValueText(item.value)} />
+  return <TextOutput text={ipynbOutputItemText(item.mime, item.value)} />
 }
 
 function Output({ output }: { output: IpynbOutput }): React.JSX.Element | null {

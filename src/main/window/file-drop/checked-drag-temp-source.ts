@@ -97,7 +97,7 @@ export function isDragTempSourceChanged(error: unknown): boolean {
   return error instanceof DropCopyError && error.reason === 'changed'
 }
 
-/** A private 0600 copy in Orca's temp storage, for consumers that need a path. */
+/** A private 0600 copy in Kairo's temp storage, for consumers that need a path. */
 export async function copyCheckedDragTempSource(
   source: CheckedDragTempSource,
   env: DragTempCopyEnvironment,

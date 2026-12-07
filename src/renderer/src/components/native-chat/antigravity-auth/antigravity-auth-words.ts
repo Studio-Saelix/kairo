@@ -28,11 +28,13 @@ export function antigravityAlternativeLabel(
     case 'agent-platform':
       return t('components.native-chat.antigravityAuth.useGcloudLogin', 'Use your gcloud login')
     case 'oauth-personal':
-      return t('components.native-chat.antigravityAuth.useGoogle', 'Use your Google sign-in')
+      return option.gateway
+        ? t('components.native-chat.antigravityAuth.useGateway', 'Use configured gateway')
+        : t('components.native-chat.antigravityAuth.useGoogle', 'Use your Google sign-in')
   }
 }
 
-/** Where Orca found the credentials, so the person knows which ones it will use. */
+/** Where Kairo found the credentials, so the person knows which ones it will use. */
 export function antigravityAlternativeHint(
   option: AntigravityChatAuthAlternative,
   t: Translate = translate
@@ -47,14 +49,19 @@ export function antigravityAlternativeHint(
         project: option.project
       })
     case 'oauth-personal':
-      return t(
-        'components.native-chat.antigravityAuth.googleFound',
-        'You signed in with Google on this host before'
-      )
+      return option.gateway
+        ? t(
+            'components.native-chat.antigravityAuth.gatewayFound',
+            'Configured for Antigravity on this host'
+          )
+        : t(
+            'components.native-chat.antigravityAuth.googleFound',
+            'You signed in with Google on this host before'
+          )
   }
 }
 
-/** The question a failure notice ends with, naming what Orca found. */
+/** The question a failure notice ends with, naming what Kairo found. */
 export function antigravityAlternativeQuestion(
   option: AntigravityChatAuthAlternative,
   t: Translate = translate
@@ -77,10 +84,12 @@ export function antigravityAlternativeQuestion(
         { project: option.project }
       )
     case 'oauth-personal':
-      return t(
-        'components.native-chat.antigravityAuth.askGoogle',
-        'Use your Google sign-in instead?'
-      )
+      return option.gateway
+        ? t(
+            'components.native-chat.antigravityAuth.askGateway',
+            'Use the configured Antigravity gateway instead?'
+          )
+        : t('components.native-chat.antigravityAuth.askGoogle', 'Use your Google sign-in instead?')
   }
 }
 
@@ -115,7 +124,7 @@ export function antigravityAuthFailureLead(
   }
 }
 
-/** The one line under the strip's title naming what else Orca found; null when nothing. */
+/** The one line under the strip's title naming what else Kairo found; null when nothing. */
 export function antigravityFoundLine(
   alternatives: readonly AntigravityChatAuthAlternative[],
   t: Translate = translate

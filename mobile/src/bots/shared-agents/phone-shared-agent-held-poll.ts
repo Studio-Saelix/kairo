@@ -1,9 +1,9 @@
-// Orca Cloud's states for the shared agents with a message waiting: read now, and again while one
+// Kairo Cloud's states for the shared agents with a message waiting: read now, and again while one
 // still waits, so a delivered message lets that chat's later sends go live again.
 import type { PhoneSharedAgentHeld } from './phone-shared-agent-held'
 import type { PhoneSharedAgent, PhoneSharedAgentStore } from './phone-shared-agent-store'
 
-// While a message waits, Orca Cloud is asked how it stands this often (the desktop's busy read),
+// While a message waits, Kairo Cloud is asked how it stands this often (the desktop's busy read),
 // backing off to at most HELD_POLL_MAX_MS while it doesn't answer.
 const HELD_POLL_MS = 30_000
 const HELD_POLL_MAX_MS = 5 * 60_000

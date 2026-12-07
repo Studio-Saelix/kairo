@@ -46,9 +46,9 @@ function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
-      // Refresh endpoint credentials for PTYs surviving an Orca restart.
+      // Refresh endpoint credentials for PTYs surviving a Kairo restart.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
-      // Guard before reading: abandoned Windows stdin can hang forever outside Orca (#11549).
+      // Guard before reading: abandoned Windows stdin can hang forever outside Kairo (#11549).
       ...buildWindowsHookEnvironmentGuardLines(),
       // Drain pre_tool input before POST so jcode cannot block writing a payload larger than the pipe.
       `if "%JCODE_HOOK_EVENT%"=="pre_tool" ${WINDOWS_HOOK_STDIN_DRAIN_COMMAND}`,
@@ -129,7 +129,7 @@ export class JcodeHookService {
       } else if (typeof value === 'string') {
         userOwned.push(event)
       } else {
-        // Install appends Orca to user arrays, so they count as missing rather than user-owned.
+        // Install appends Kairo to user arrays, so they count as missing rather than user-owned.
         missing.push(event)
       }
     }

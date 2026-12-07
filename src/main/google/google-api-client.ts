@@ -214,7 +214,7 @@ export async function googleApi(
       }
       const tooLarge = () =>
         new GoogleToolError(
-          `That file is larger than ${formatMegabytes(maxBytes)}, more tha Kairo hands an agent at once. Open it in Google instead.`
+          `That file is larger than ${formatMegabytes(maxBytes)}, more than Kairo hands an agent at once. Open it in Google instead.`
         )
       if (Number(response.headers.get('content-length') ?? 0) > maxBytes) {
         await response.body?.cancel().catch(() => undefined)

@@ -2,7 +2,8 @@ import type { AntigravityAccountState } from '../../shared/agent-accounts/antigr
 import type { ManagedDataAccountsState } from '../../shared/agent-accounts/managed-account-types'
 import {
   getClaudeOrganizationLabel,
-  getManagedAccountInlineLabel
+  getManagedAccountInlineLabel,
+  getOptionalEmailAccountInlineLabel
 } from '../../shared/agent-accounts/managed-account-display-names'
 
 type AccountsBlock = {
@@ -45,13 +46,13 @@ export function formatAccountsBlock(label: string, block: AccountsBlock): string
     block.activeAccountIdsByRuntime?.host,
     ...Object.values(block.activeAccountIdsByRuntime?.wsl ?? {})
   ])
-  // Why the id: `orca account select --account` needs it when one email signs into several orgs.
+  // Why the id: `kairo account select --account` needs it when one email signs into several orgs.
   const lines = block.accounts.map((account) => {
     const organization = getClaudeOrganizationLabel(account)
     return `  ${account.id}  ${getManagedAccountInlineLabel(account)}${
       organization ? `  ${organization}` : ''
     }${activeAccountIds.has(account.id) ? ' (active)' : ''}${
-      account.needsSignIn ? ' (sign in again in Orca Settings > AI Provider Accounts)' : ''
+      account.needsSignIn ? ' (sign in again in Kairo Settings > AI Provider Accounts)' : ''
     }`
   })
   return `Managed ${label} accounts (${block.accounts.length}):\n${system}\n${lines.join('\n')}`
@@ -65,7 +66,7 @@ export function formatAntigravityAccounts(state: AntigravityAccountState): strin
   return `Managed Antigravity accounts (${state.accounts.length}):\n${state.accounts
     .map(
       (account) =>
-        `  ${account.id}  ${account.email ?? account.subject ?? account.id}${
+        `  ${account.id}  ${getOptionalEmailAccountInlineLabel(account, account.subject ?? account.id)}${
           account.id === state.activeAccountId ? ' (active)' : ''
         }${
           // An agy still running on another account can hold the login between launches.

@@ -1,5 +1,5 @@
 {
-  "source": "Real Claude Code 2.1.310 hook payloads for Orca's managed events plus PostToolBatch (claude -p, default permission mode), trimmed to the fields Orca reads; session ids, paths and tool output dropped. Each touch, and each Read outside the project, needs approval, no prompt is shown, and Claude denies it itself: no PostToolUse, PostToolUseFailure or PermissionDenied follows, only the batch end.",
+  "source": "Real Claude Code 2.1.310 hook payloads for Kairo's managed events plus PostToolBatch (claude -p, default permission mode), trimmed to the fields Kairo reads; session ids, paths and tool output dropped. Each touch, and each Read outside the project, needs approval, no prompt is shown, and Claude denies it itself: no PostToolUse, PostToolUseFailure or PermissionDenied follows, only the batch end.",
   "leadDenied": [
     {
       "hook_event_name": "SessionStart",

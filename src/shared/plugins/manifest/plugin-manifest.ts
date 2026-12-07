@@ -46,7 +46,7 @@ import {
  * `contributes` key names deliberately mirror common Electron-ecosystem
  * manifest conventions so future adapters stay cheap.
  *
- * Lives in `shared` so the desktop app, the headless `orca serve` runtime,
+ * Lives in `shared` so the desktop app, the headless `kairo serve` runtime,
  * the relay, and the CLI validate manifests identically (SSH/remote parity).
  */
 
@@ -95,7 +95,7 @@ const pluginManifestFields = {
   // Why both ids: bare-id global uniqueness is unverifiable without a registry.
   publisher: pluginIdSchema.meta(
     pluginFieldDoc(
-      "Publisher slug, kebab-case. Must be the GitHub or GitLab user or organization that owns the repository (`acme` for `github.com/acme/gleam-syntax`), or the official and community catalogs reject the listing. The reserved names `constructor` and `prototype` are refused. The publishers `stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `orca` (any case), and ids starting `orca-`, install only from Orca's official catalog.",
+      "Publisher slug, kebab-case. Must be the GitHub or GitLab user or organization that owns the repository (`acme` for `github.com/acme/gleam-syntax`), or the official and community catalogs reject the listing. The reserved names `constructor` and `prototype` are refused. The publishers `stablyai`, `official`, `anthropic`, `openai`, `github` and any starting `kairo` (any case), and ids starting `orca-`, install only from Kairo's official catalog.",
       V1,
       ['acme']
     )
@@ -178,11 +178,11 @@ export const pluginManifestV2Object = z
       )
     ),
     ...pluginManifestFields,
-    // Why optional: Orca derives the publisher (plugin-publisher-derivation.ts), so a value is ignored.
+    // Why optional: Kairo derives the publisher (plugin-publisher-derivation.ts), so a value is ignored.
     publisher: pluginIdSchema.optional().meta({
       deprecated: true,
       ...pluginFieldDoc(
-        `Deprecated: leave it out. Kairo derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines.orca\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Kairo requires it; if you keep it for older Kairo, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`orca\`) and ids starting \`orca-\` install only from Orca's official catalog.`,
+        `Deprecated: leave it out. Kairo derives the publisher from where the plugin comes from, the way a Go module is named by its repository path: the repository owner for the official and community catalogs and for Git URL installs (\`acme\` for \`github.com/acme/gleam-syntax\`), and \`local\` for a folder. A value here is ignored for catalog and Git installs. Leaving it out needs \`engines.orca\` of at least \`>=${PLUGIN_DERIVED_PUBLISHER_SINCE}\`, because older Kairo requires it; if you keep it for older Kairo, it must equal the repository owner. Reserved owners (\`stablyai\`, \`official\`, \`anthropic\`, \`openai\`, \`github\` and any starting \`orca\`) and ids starting \`orca-\` install only from Kairo's official catalog.`,
         V1,
         ['acme']
       )
@@ -224,13 +224,13 @@ function buildPluginManifestSchema(enforceEngineFloor: boolean) {
 
 /** Authoring schema: also refuses an engines.orca below the newest field it uses. */
 export const pluginManifestSchema = buildPluginManifestSchema(true)
-// Why no floor at runtime: the floor only lets older hosts say "requires Orca X"; a host that
+// Why no floor at runtime: the floor only lets older hosts say "requires Kairo X"; a host that
 // parses every field and meets engines.orca runs the plugin fine, so refusing it strands installs.
 const hostPluginManifestSchema = buildPluginManifestSchema(false)
 
 /** The manifest file as written; format 2 may leave `publisher` out. */
 export type PluginManifest = z.infer<typeof pluginManifestSchema>
-/** A manifest whose `publisher` Orca derived from its source (withPluginPublisher). */
+/** A manifest whose `publisher` Kairo derived from its source (withPluginPublisher). */
 export type PluginManifestWithPublisher = PluginManifest & { publisher: string }
 export {
   PLUGIN_PANEL_LIMIT,

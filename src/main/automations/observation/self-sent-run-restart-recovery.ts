@@ -1,4 +1,4 @@
-// A run that sends its own prompt, after Orca quit inside its dispatch: its chat is found by the
+// A run that sends its own prompt, after Kairo quit inside its dispatch: its chat is found by the
 // prompt's run-derived id, as a launch receipt finds any other run's, and a prompt that chat kept
 // unsent at the restart is sent then, once.
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
@@ -15,7 +15,7 @@ import type { AutomationRunReceipt } from '../launch/automation-run-receipt'
 import { structuredQueuePauses } from '../../native-chat/agent-session-wire/delivery/structured-agent-session-queued-pause'
 import { queuePauseHolding } from '../../native-chat/agent-session-journal/queued-messages/queued-message-pause'
 
-/** The chat holding a self-sent run's prompt when Orca quit before saving that chat, found by the
+/** The chat holding a self-sent run's prompt when Kairo quit before saving that chat, found by the
  *  prompt's run-derived id; null when none holds it (the run can't be confirmed, as for any run). */
 export async function selfSentRunReceipt(
   runtime: OrcaRuntimeService,
@@ -30,7 +30,7 @@ export async function selfSentRunReceipt(
     : null
 }
 
-/** Sends a self-sent run's prompt that its chat kept unsent when Orca restarted, unless someone
+/** Sends a self-sent run's prompt that its chat kept unsent when Kairo restarted, unless someone
  *  acted on it since (Stop, close, a hold or a refusal). Sending consumes the kept card, and a
  *  consumed card is never sent again. */
 export async function sendRunPromptKeptAtRestart(

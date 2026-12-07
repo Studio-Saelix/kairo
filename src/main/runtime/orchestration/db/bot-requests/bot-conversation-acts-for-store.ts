@@ -1,5 +1,5 @@
 // Who each bot conversation acts for, written once when it starts and never changed after: turns end,
-// runs finish and Orca restarts, and the conversation still acts for the same people. Keyed by the
+// runs finish and Kairo restarts, and the conversation still acts for the same people. Keyed by the
 // conversation's /clear root, so a cleared chat keeps it.
 import type {
   AutomationTriggeredBy,
@@ -21,8 +21,8 @@ export type BotConversationActsFor = {
   actsFor: BotRequestAsker[]
   /** What started an automation's conversation, for the record. */
   triggeredBy?: AutomationTriggeredBy
-  /** The teammate's list its tab is in when that is not whom it acts for: a chat the owner made in
-   *  their workspace (`teammate:<agent>:<account>`). Absent, its tab follows `actsFor`. */
+  /** The list its tab is in, named by who made it: a chat the owner made in a teammate's workspace,
+   *  or one a teammate's request made (`teammate:<agent>:<account>`). Absent, its tab follows `actsFor`. */
   listHolder?: string
 }
 

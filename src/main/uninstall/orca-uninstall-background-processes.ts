@@ -1,4 +1,4 @@
-// The `orca serve` service and the terminal daemon: the processes Orca leaves running.
+// The `kairo serve` service and the terminal daemon: the processes Kairo leaves running.
 import {
   listInstalledServeServiceUnits,
   removeServeServiceUnit,

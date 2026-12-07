@@ -4,7 +4,7 @@ import { posix } from 'node:path'
 // Scan only the active shell family; mixing files lets unused config override the real startup value.
 const ZSH_ENV_FILE = '.zshenv'
 const ZSH_AFTER_ENV_FILES = ['.zprofile', '.zshrc', '.zlogin']
-// Orca login Bash sources the first available login file and does not force .bashrc.
+// Kairo login Bash sources the first available login file and does not force .bashrc.
 const BASH_LOGIN_FILES = ['.bash_profile', '.bash_login', '.profile']
 // fish reads sorted conf.d snippets before config.fish for login and non-login shells.
 const FISH_SNIPPET_DIR = 'conf.d'
@@ -37,10 +37,7 @@ function parseAssignedValue(
       continue
     }
     // Strip only unquoted trailing comments before unquoting the value.
-    const decommented = stripTrailingComment(match[2])
-    const { text, quoted } = unquoteShellValue(decommented)
-    // Single quotes preserve HOME/tilde literally.
-    const expanded = quoted === "'" ? text : expandHome(text, home)
+    const expanded = expandShellWord(stripTrailingComment(match[2]), home)
     if (expanded.length > 0) {
       lastMatch = expanded
     }
@@ -80,7 +77,7 @@ function shellStartupFiles(
   configHome: string | undefined
 ): ShellStartupFiles {
   if (!shell) {
-    // Match Orca's /bin/zsh fallback when SHELL is unset.
+    // Match Kairo's /bin/zsh fallback when SHELL is unset.
     return { paths: zshStartupFilePaths(home), syntax: 'export' }
   }
 
@@ -100,7 +97,7 @@ function shellStartupFiles(
       syntax: 'fish-set'
     }
   }
-  // Unsupported explicit shells do not read Orca's Bash/zsh/fish startup files.
+  // Unsupported explicit shells do not read Kairo's Bash/zsh/fish startup files.
   return { paths: [], syntax: 'export' }
 }
 
@@ -129,6 +126,32 @@ function zshStartupFilePaths(home: string): readonly string[] {
   // .zshenv can redirect later startup files through ZDOTDIR.
   const zshDir = zshEnv ? (parseExportedValue(zshEnv, 'ZDOTDIR', home) ?? home) : home
   return [zshEnvPath, ...ZSH_AFTER_ENV_FILES.map((file) => posix.join(zshDir, file))]
+}
+
+// Escapes and unquoted whitespace fall back to whole-value unquoting.
+const SHELL_WORD_SEGMENT = /'[^']*'|"[^"\\]*"|[^'"\s\\]+/gy
+
+function expandShellWord(value: string, home: string): string {
+  const trimmed = value.trim()
+  const segments = trimmed.match(SHELL_WORD_SEGMENT) ?? []
+  if (segments.length < 2 || segments.join('') !== trimmed) {
+    const { text, quoted } = unquoteShellValue(trimmed)
+    // Single quotes preserve HOME/tilde literally.
+    return quoted === "'" ? text : expandHome(text, home)
+  }
+  // Adjacent quoted and bare parts form one word, e.g. "$HOME"/.config.
+  return segments
+    .map((segment, index) => {
+      if (segment.startsWith("'")) {
+        return segment.slice(1, -1)
+      }
+      if (segment.startsWith('"')) {
+        return expandHomeVariable(segment.slice(1, -1), home)
+      }
+      // Tilde expands only at the start of an unquoted word.
+      return index === 0 ? expandHome(segment, home) : expandHomeVariable(segment, home)
+    })
+    .join('')
 }
 
 function unquoteShellValue(value: string): { text: string; quoted: '"' | "'" | null } {
@@ -165,17 +188,18 @@ export function stripTrailingComment(value: string): string {
 }
 
 function expandHome(value: string, home: string): string {
+  return expandHomeVariable(value.replace(/^~(?=$|\/)/, home), home)
+}
+
+function expandHomeVariable(value: string, home: string): string {
   // Expand HOME only at its boundary, never inside HOMER/HOMEPATH/HOME_DIR.
-  return value
-    .replace(/^~(?=$|\/)/, home)
-    .replace(/\$\{HOME\}/g, home)
-    .replace(/\$HOME(?![A-Za-z0-9_])/g, home)
+  return value.replace(/\$\{HOME\}/g, home).replace(/\$HOME(?![A-Za-z0-9_])/g, home)
 }
 
 export const SHELL_STARTUP_ENV_CACHE_MAX_ENTRIES = 256
 const cache = new Map<string, string | undefined>()
 
-/** Discover exported overlay sources before GUI-launched Orca's PTY rc files overwrite the overlay.
+/** Discover exported overlay sources before GUI-launched Kairo's PTY rc files overwrite the overlay.
  * Static hint only: active-shell startup order, last assignment wins; no conditionals, sourcing or expansion beyond HOME/tilde.
  * fish universal values require a config assignment; Windows defaults read nothing (Git Bash/PowerShell use separate probes).
  * Bounded memoization keys by name, home, shell and configHome. */

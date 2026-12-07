@@ -121,7 +121,7 @@ it('lands the workers a teammate’s kept-open worker chat starts in their own w
   const r = await rig({ home: 'other' })
   const keptOpen = await startWorker(r, sessionCreator(await r.create('mate-desk')), r.home, SCOPE)
   if (!isOrcaSessionId(keptOpen.sessionId)) {
-    throw new Error('a worker chat is named by its Orca session id')
+    throw new Error('a worker chat is named by its Kairo session id')
   }
   // Its own Run is done; the chat stays open and starts more work from the owner's runtime.
   r.runtime

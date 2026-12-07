@@ -51,7 +51,7 @@ import { nativeChatStatusTurnOutcome } from '../../native-chat/transcript/contin
 /** Anchor truncation markers at the end so body lookalikes remain content. */
 const BOUNDED_TEXT_MARKERS = [
   /\n\u2026 \(\d+ bytes\)$/,
-  /\n\[Orca: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
+  /\n\[Kairo: output truncated \u2014 \d+ bytes total, digest [0-9a-f]+\]$/
 ]
 
 /** Strip clipping markers and retain truncation state; otherwise file viewers render the marker as a real numbered line and claim completeness. */
@@ -101,11 +101,12 @@ export function projectStructuredItemToNativeChat(
   if (cached !== undefined) {
     return cached
   }
+  const command = item.body.kind === 'message' ? item.body.command : undefined
+  // Nobody typed an idle compaction; its compaction row says what happened.
   // Reducer updates replace journal items, so unchanged rows keep their render caches.
-  const projected = itemBlocks(item)
+  const projected = command?.idle ? null : itemBlocks(item)
   const sentAs = item.body.kind === 'message' ? item.body.sentAs : undefined
   const lifecycle = item.body.kind === 'message' ? messageLifecycle(item.body) : {}
-  const command = item.body.kind === 'message' ? item.body.command : undefined
   const message: NativeChatMessage | null = projected
     ? {
         ...agentJournalItemRowOrigin(item),

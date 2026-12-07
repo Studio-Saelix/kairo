@@ -1,6 +1,6 @@
 const ENTERPRISE_REFUSAL =
   'You cannot use --strict-mcp-config when an enterprise MCP config is present'
-// Commander's refusal on every CLI that runs Orca's other flags but predates `dontAsk` (1.0.69-2.0.42).
+// Commander's refusal on every CLI that runs Kairo's other flags but predates `dontAsk` (1.0.69-2.0.42).
 const TOOL_POLICY_REFUSAL = "argument 'dontAsk' is invalid"
 // Commander's refusal on CLIs before 2.1.38, which have no `--effort`.
 const EFFORT_REFUSAL = "unknown option '--effort'"
@@ -122,7 +122,7 @@ export type ClaudeGenerationAttempt = {
 /** Text generation also steps down once each to legacy tool syntax and to no `--effort`; every step is one-way, so each survives the others. */
 export async function runClaudeGenerationAttempts<T>(input: {
   agentId: string
-  /** Orca sent its own `--effort`; otherwise the retry would repeat the same argv. */
+  /** Kairo sent its own `--effort`; otherwise the retry would repeat the same argv. */
   canOmitEffort: boolean
   run: (attempt: ClaudeGenerationAttempt) => Promise<T>
   failedExit: (result: T) => ClaudeBackgroundFailedExit | undefined

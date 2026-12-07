@@ -6,7 +6,7 @@ import { publishDesktopRelayStatus } from './main-process-relay-status'
 import { mainProcessState as state } from '../main-process-state'
 
 /**
- * The desktop's or Electron `orca serve`'s relay, as this process's own Orca account, so phones
+ * The desktop's or Electron `kairo serve`'s relay, as this process's own Kairo account, so phones
  * reach it without a direct path. Register before proxy readiness; the install waits for it.
  */
 export function startMainProcessRelayService(runtimeRpc: OrcaRuntimeRpcServer): void {

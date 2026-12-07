@@ -1,8 +1,9 @@
-// Where a bot's new memories came from, as Orca saw it: the messages that started its turns, never
+// Where a bot's new memories came from, as Kairo saw it: the messages that started its turns, never
 // the bot's say-so. A label is what MEMORY.md and Settings show after "from"; null is the owner.
 import type { AgentJournalItemBody } from '../agent-session/journal/agent-session-journal-types'
 import type { ConnectorMessageAsker } from '../connector-message-asker'
 import { CONNECTOR_SOURCE_NAMES } from '../connectors/external-conversation-link'
+import { sliceAtCodeUnitLimit } from '../text/surrogate-safe-text-slice'
 
 const MAX_LABEL_LENGTH = 200
 const MAX_URL_LENGTH = 300
@@ -17,9 +18,9 @@ export type BotMemorySources = {
   urls: string[]
 }
 
-/** One line, nothing that reads as Orca's own marks. */
+/** One line, nothing that reads as Kairo's own marks. */
 export function cleanBotMemoryLabel(text: string): string {
-  return text.replace(SEPARATORS, ' ').trim().slice(0, MAX_LABEL_LENGTH)
+  return sliceAtCodeUnitLimit(text.replace(SEPARATORS, ' ').trim(), MAX_LABEL_LENGTH)
 }
 
 export function withBotMemoryLink(label: string, url: string | undefined): string {

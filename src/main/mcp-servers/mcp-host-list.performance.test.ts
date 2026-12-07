@@ -136,7 +136,7 @@ it("opens each credential once per bot's tools list", async () => {
   expect(await opensFor(100, list)).toBe(100)
 })
 
-// One read that tells each server with a credential whether Orca signs in to it.
+// One read that tells each server with a credential whether Kairo signs in to it.
 it('opens each credential once per tools check', async () => {
   const check = (folder: string) => botToolProblems(home(folder))
   expect(await opensFor(10, check)).toBe(10)

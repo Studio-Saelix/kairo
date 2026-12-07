@@ -166,7 +166,7 @@ export type MobileWebShellSessionEvent =
   | {
       readonly type: 'shell-failed'
       readonly reason: MobileWebShellReportedFailure
-      // The OS took the renderer while Orca was off screen or for memory; the page is not at fault.
+      // The OS took the renderer while Kairo was off screen or for memory; the page is not at fault.
       readonly reclaimed?: boolean
       // Short, path-masked diagnostic detail (for example a page fault error summary).
       readonly detail?: string
@@ -231,6 +231,8 @@ export type MobileWebShellSession = {
   readonly pageFaultBuildId: string | null
   // Build freshly downloaded and SHA-256 verified in this session; Retry must never wipe and redownload the same bytes.
   readonly verifiedDownloadBuildId: string | null
+  // Build whose cache this session already deleted for a redownload; a later generation-unreadable on it stops instead of deleting again.
+  readonly repairedGenerationBuildId: string | null
   // Retry allowed one fresh redownload of this previously-cached build only if the host manifest still serves it.
   readonly redownloadBuildId: string | null
   // Failed build currently being retried without redownload; if the host still serves it and it fails again, surface sameBuildFailed.

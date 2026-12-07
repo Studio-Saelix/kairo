@@ -173,7 +173,6 @@ function ReconnectForm({
 
   return (
     <SlackConfigTokenForm
-      hostId={hostId}
       submitLabel={t('bots.slack.workspaces.reconnect', 'Reconnect')}
       busy={busy}
       error={error}
@@ -216,7 +215,7 @@ function ReconnectDialog({
 
 /**
  * Settings › Bots › Slack workspaces: the host account's grant per workspace, renewed or forgotten
- * here. `account` names the Orca account the grants belong to; `hostId` answers for it, and
+ * here. `account` names the Kairo account the grants belong to; `hostId` answers for it, and
  * `botHostIds` are every computer on it, whose bots share its grants.
  */
 export function SlackWorkspacesSettings({

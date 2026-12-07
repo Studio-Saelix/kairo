@@ -3,7 +3,7 @@ import { useHostUpdateToast } from '../../../../host-update-notice/HostUpdateNot
 import { pressedStyle, typography } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 
-/** An unsent message's way forward when only a newer Orca on the chat's computer would take it. */
+/** An unsent message's way forward when only a newer Kairo on the chat's computer would take it. */
 export function MobileNativeChatUnsentNoticeUpdate() {
   const styles = useThemedStyles(stylesSheet)
   const { action } = useHostUpdateToast()

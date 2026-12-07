@@ -1,4 +1,4 @@
-// A bot's own tools: a file in its home folder that Orca hands each of the bot's chats at launch (Claude
+// A bot's own tools: a file in its home folder that Kairo hands each of the bot's chats at launch (Claude
 // as extra MCP config, Codex as thread config), so nothing is written to the owner's own agent config.
 import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -31,7 +31,7 @@ import {
 import { readBotToolCredentialsReader } from './bot-tool-credentials-async'
 import { knownLostBotToolLogins, type BotToolLostLoginFix } from './tool-oauth/bot-tool-lost-login'
 
-/** A credential saved with a tools change: saved or sourced headers, or a new Orca sign-in. */
+/** A credential saved with a tools change: saved or sourced headers, or a new Kairo sign-in. */
 export type BotToolNewCredential = BotToolCredential | { url: string; signIn: true }
 import { revokeBotToolSignIns } from './tool-oauth/bot-tool-oauth-revoke'
 import { botToolSignInStatusOf } from './tool-oauth/bot-tool-oauth-tokens'
@@ -168,7 +168,7 @@ function writeServers(
   return true
 }
 
-/** The file as it stands; header values an older Orca left inline move to the credential store first. */
+/** The file as it stands; header values an older Kairo left inline move to the credential store first. */
 async function readMigratedSnapshot(folder: string): Promise<BotToolsSnapshot> {
   const snapshot = await readRawSnapshot(folder)
   if (!snapshot.servers.some(hasInlineHeaders)) {
@@ -189,7 +189,7 @@ export async function readBotToolServers(folder: string): Promise<BotToolServer[
 
 /**
  * `credentials` are saved with the change, for servers that name them: headers from a source, or a
- * new signed-out sign-in (`{ url, signIn: true }`) for a tool Orca signs in to.
+ * new signed-out sign-in (`{ url, signIn: true }`) for a tool Kairo signs in to.
  */
 export function changeBotToolServers(
   folder: string,
@@ -275,7 +275,7 @@ export async function writeBotToolServers(
   await changeBotToolServers(folder, () => [...servers])
 }
 
-/** `folder` is the bot's home, where a tool Orca signs in to has its sign-in. */
+/** `folder` is the bot's home, where a tool Kairo signs in to has its sign-in. */
 export function botOwnTool(server: BotToolServer, folder: string): BotOwnTool {
   return ownTool(server, botToolCredentialsReader(folder), false)
 }
@@ -325,7 +325,7 @@ function ownTool(
   return {
     name: server.name,
     detail: botToolDetail(server),
-    // A tool with saved values or Orca's own sign-in goes through Orca's relay; its CLI never signs in.
+    // A tool with saved values or Kairo's own sign-in goes through Kairo's relay; its CLI never signs in.
     remote: 'url' in server && !server.credential,
     ...(signIn ? { signIn } : {}),
     ...(fix === 'key' ? { keyMissing: true as const } : {})

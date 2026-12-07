@@ -36,7 +36,7 @@ async function post(payload: Record<string, unknown>, worktreeId = 'wt-1') {
     headers: {
       'Content-Type': 'application/json',
       Connection: 'close',
-      'X-Orca-Agent-Hook-Token': token
+      'X-Kairo-Agent-Hook-Token': token
     },
     body: JSON.stringify(buildBody({ ...SESSION, ...payload }, { worktreeId }))
   })

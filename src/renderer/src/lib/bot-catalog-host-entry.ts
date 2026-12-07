@@ -10,7 +10,7 @@ import { reuseEqualJson } from '../../../shared/reuse-equal-json'
 import type { BotNeedsYouCounts } from '../../../shared/bots/bot-change-scope'
 import type { ConnectorCloudStatus } from '../../../shared/bots/connector-cloud-status'
 
-/** What a host's bots.list says of its link to Orca Cloud. */
+/** What a host's bots.list says of its link to Kairo Cloud. */
 export type BotHostConnectorStatus = ConnectorCloudStatus
 
 /** A listed host is read while connected; a disconnected one keeps its last read, shown dimmed. A
@@ -23,13 +23,13 @@ export type BotHostEntry = {
   // Until the first full read, an empty list says nothing about whether the host has a bot. A list kept
   // from an earlier launch shows, but only this session's read says a bot missing from it is gone.
   listed: 'pending' | 'kept' | 'read' | 'failed'
-  // Whether the host's Orca Cloud binds an event's run to its thread, from the last full read.
+  // Whether the host's Kairo Cloud binds an event's run to its thread, from the last full read.
   threadReplies: boolean
-  // Whether the host's Orca Cloud takes webhooks; undefined from an older host, which doesn't say.
+  // Whether the host's Kairo Cloud takes webhooks; undefined from an older host, which doesn't say.
   webhooks: boolean | undefined
-  // Whether Orca Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
+  // Whether Kairo Cloud refused the host's sign-in, so nothing reaches its bots until it signs in again.
   connectorNeedsSignIn: boolean
-  // The host's link to Orca Cloud as its bots.list says it; undefined from an older host, or without Orca Cloud.
+  // The host's link to Kairo Cloud as its bots.list says it; undefined from an older host, or without Kairo Cloud.
   connectorStatus: BotHostConnectorStatus | undefined
   // Each bot's waits from the last full read; an older host sends none.
   waits: BotListWaits
@@ -63,12 +63,37 @@ export function emptyBotHostEntry(state: BotHostState): BotHostEntry {
   }
 }
 
+function normalizeShareViewer(viewer: Bot['shareViewer']): Bot['shareViewer'] {
+  if (!viewer) {
+    return viewer
+  }
+  const ownerName = viewer.ownerName?.trim() || null
+  const teammatesChanged = viewer.teammates.some((person) => person.name !== person.name.trim())
+  if (ownerName === viewer.ownerName && !teammatesChanged) {
+    return viewer
+  }
+  return {
+    ...viewer,
+    ownerName,
+    teammates: teammatesChanged
+      ? viewer.teammates.map((person) => ({ ...person, name: person.name.trim() }))
+      : viewer.teammates
+  }
+}
+
 /** Every bot names the host that listed it; a host stores `local` for its own bots. */
 export function stampBotHostEntries(hostId: ExecutionHostId, bots: readonly Bot[]): readonly Bot[] {
-  return bots.every((bot) => bot.hostId === hostId)
-    ? bots
-    : // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stored type names only the host's own `local`; the listing host is the truth here.
-      bots.map((bot) => ({ ...bot, hostId }) as Bot)
+  let changed = false
+  const next = bots.map((bot) => {
+    const shareViewer = normalizeShareViewer(bot.shareViewer)
+    if (bot.hostId === hostId && shareViewer === bot.shareViewer) {
+      return bot
+    }
+    changed = true
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the stored type names only the host's own `local`; the listing host is the truth here.
+    return { ...bot, hostId, ...(shareViewer !== undefined ? { shareViewer } : {}) } as Bot
+  })
+  return changed ? next : bots
 }
 
 /** A paired server first listed this session starts from its kept last read, if any. */

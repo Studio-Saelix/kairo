@@ -14,7 +14,7 @@ import { structuredWorkerProcessIncarnation } from '../../../../../orchestration
 import { createWorkerReleaseFixture } from './worker-release.test-fixture'
 
 const NO_ORIGINAL = mkdtempSync(join(tmpdir(), 'orca-release-no-original-'))
-// An older Orca's journal whose absorb failed: the next launch retries it.
+// An older Kairo's journal whose absorb failed: the next launch retries it.
 const UNABSORBED_ORIGINAL = mkdtempSync(join(tmpdir(), 'orca-release-original-'))
 writeFileSync(journalDatabasePath(UNABSORBED_ORIGINAL), '')
 

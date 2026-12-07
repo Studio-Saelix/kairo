@@ -1,5 +1,5 @@
 // `kairo mcp exec <id>`: an agent terminal's command server whose saved environment stays with
-// Orca. The running Orca on this computer hands over the command and its environment, and this
+// Kairo. The running Kairo on this computer hands over the command and its environment, and this
 // process becomes the server (execve), or on Windows starts it and stays as its wrapper, so the
 // values never sit in the agent's config, its command line or its own environment.
 import { spawnProcess } from '@orca/process-host'
@@ -59,7 +59,7 @@ function runAsWrapper(
   })
 }
 
-/** The command server `flags` name, as this Orca starts it for that agent and workspace. */
+/** The command server `flags` name, as this Kairo starts it for that agent and workspace. */
 async function commandServer({ flags, client, cwd }: HandlerContext): Promise<CommandServer> {
   const id = getRequiredStringFlag(flags, 'id')
   const agent = getRequiredStringFlag(flags, 'agent')
@@ -70,7 +70,7 @@ async function commandServer({ flags, client, cwd }: HandlerContext): Promise<Co
   if (workspaceId === undefined) {
     throw new RuntimeClientError(
       'mcp_server_off',
-      'This folder is in more than one workspace, so Orca can’t tell whether the server is on here.'
+      'This folder is in more than one workspace, so Kairo can’t tell whether the server is on here.'
     )
   }
   const botToken = readInjectedBotToken()
@@ -106,12 +106,12 @@ export const MCP_EXEC_HANDLERS: Record<string, CommandHandler> = {
   },
   // For a WSL guest's wrapper (mcp-env-pairs.ts), which reads it from a pipe over interop. The TTY
   // check only keeps a person at a Windows console from printing the values by mistake; it guards
-  // nothing (any caller this Orca accepts can read them through mcpServers.connect).
+  // nothing (any caller this Kairo accepts can read them through mcpServers.connect).
   'mcp env': async (ctx) => {
     if (process.stdout.isTTY) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'orca mcp env prints saved values; Orca runs it for a WSL terminal’s server, not a person.'
+        'orca mcp env prints saved values; Kairo runs it for a WSL terminal’s server, not a person.'
       )
     }
     const { env } = await commandServer(ctx)

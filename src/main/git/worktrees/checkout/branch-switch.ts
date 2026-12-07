@@ -22,7 +22,7 @@ import { gitOptionalLocksDisabledEnv } from '../../command-runner/git-environmen
 import { parseCheckoutSkippedPaths } from './checkout-skipped-paths'
 import { readGitCommandFailureStderr } from '../../../../shared/git/commands/git-command-failure-text'
 
-/** A switch Orca refused before touching the checkout; the message is shown to the user as-is. */
+/** A switch Kairo refused before touching the checkout; the message is shown to the user as-is. */
 export class BranchSwitchRefusedError extends Error {
   constructor(message: string) {
     super(message)
@@ -63,7 +63,7 @@ export function gitFailureLine(stderr: string): string | null {
 }
 
 export type BranchSwitchDeps = {
-  /** Status as the panel reads it, so Orca's own shared-path symlinks don't count as changes. */
+  /** Status as the panel reads it, so Kairo's own shared-path symlinks don't count as changes. */
   getStatus: () => Promise<GitStatusResult>
   /** The provider's checkout, so the user's switch keeps the interactive git queue. */
   checkout: (branch: string, creation?: BranchSwitchCreation) => Promise<{ skippedPaths: string[] }>

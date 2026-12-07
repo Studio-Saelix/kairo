@@ -132,7 +132,7 @@ function DeleteCliHistorySwitch(props: HistorySettingProps): React.JSX.Element {
   )
 }
 
-/** The single switch hosts before the split read: Orca, Claude Code and Codex history together. */
+/** The single switch hosts before the split read: Kairo, Claude Code and Codex history together. */
 function LegacyCombinedHistorySwitch(props: HistorySettingProps): React.JSX.Element {
   const t = useTranslate()
   const search = getDeleteOrcaChatsSearchEntry()
@@ -180,7 +180,7 @@ function HistoryDeletionSwitch({
     | 'deleteAgentTranscriptsWithWorkspace'
     | 'deleteChatHistoryWithWorkspace'
   >
-  /** What a host that predates this switch shows instead (null hides the row); absent shows "Update Orca". */
+  /** What a host that predates this switch shows instead (null hides the row); absent shows "Update Kairo". */
   whenUnsupported?: React.JSX.Element | null
   search: { title: string; description: string; keywords: string[] }
   badge?: string

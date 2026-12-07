@@ -1,4 +1,4 @@
-// What this Orca placed on paired servers that own the workers. New tables only, so an older build
+// What this Kairo placed on paired servers that own the workers. New tables only, so an older build
 // opens the file and ignores them. Facts in them change only from the server's queue, in its order.
 export const REMOTE_OWNED_SCHEMA_SQL = `
 -- One per (Run, server) while open; an A reset turns it into a cancel owed and the Run's next start
@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS remote_dispatches (
   creator_pane_key   TEXT,
   creator_handle     TEXT,
   creator_turn_source TEXT,
-  -- 1 when this Orca's own receipt of the start named that creator as its asker; a creator copied
+  -- 1 when this Kairo's own receipt of the start named that creator as its asker; a creator copied
   -- by adoption alone is 0, so only the start's answer lets its outcome report where it was asked.
   asker_proven       INTEGER NOT NULL DEFAULT 0,
   -- The server's workspace the start created, when its answer named one.

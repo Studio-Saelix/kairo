@@ -159,7 +159,7 @@ const signedInNotion = async () => {
     folder,
     signInFolder: folder,
     otherBotFolders: [],
-    agent: 'droid'
+    agent: 'gemini'
   }
   const id = newBotToolCredentialId()
   await addBotTool(
@@ -198,7 +198,7 @@ describe('an edited tool', () => {
     expect(readBotToolCredential(folder, id)?.headers).toEqual({ authorization: 'rotated' })
   })
 
-  it('keeps its Orca sign-in when the editor saves it unchanged', async () => {
+  it('keeps its Kairo sign-in when the editor saves it unchanged', async () => {
     const { folder, home, id, tokens } = await signedInNotion()
     const { version, server } = await readBotToolDetails(folder, 'notion')
 
@@ -209,7 +209,7 @@ describe('an edited tool', () => {
     expect(readBotToolOAuth(folder, id)?.record.tokens).toEqual(tokens)
   })
 
-  it('keeps its Orca sign-in when a save adding a header row is refused', async () => {
+  it('keeps its Kairo sign-in when a save adding a header row is refused', async () => {
     const { folder, home, id, tokens } = await signedInNotion()
     const { version } = await readBotToolDetails(folder, 'notion')
 
@@ -234,7 +234,7 @@ describe('an edited tool', () => {
       folder,
       signInFolder: folder,
       otherBotFolders: [],
-      agent: 'droid'
+      agent: 'gemini'
     }
     await writeBotToolServers(folder, [{ ...notion, headers: { authorization: SECRET } }])
     const [before] = await readBotToolServers(folder)

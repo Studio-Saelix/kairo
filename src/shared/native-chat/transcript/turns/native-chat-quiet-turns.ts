@@ -1,4 +1,5 @@
 import { isQuietBotResult, quietBotSaysNothingToReport } from '../../../bot-quiet-result'
+import { isAgentSessionReplyBoundary } from '../../../agent-session/journal/agent-session-reply-boundary'
 import {
   extendTaskTeardown,
   type TaskTeardownSuffix
@@ -18,7 +19,7 @@ function fromOtherAgent(message: NativeChatMessage): boolean {
 }
 
 /** A row that opened the turn for the agent rather than a person typing to it: a hidden card answer,
- *  Orca's own notice, another agent's message (item, worker or chat mail) or an automation's run. */
+ *  Kairo's own notice, another agent's message (item, worker or chat mail) or an automation's run. */
 function opensWithoutAsking(message: NativeChatMessage): boolean {
   return (
     message.orcaNotice === 'card-answer' ||
@@ -28,7 +29,7 @@ function opensWithoutAsking(message: NativeChatMessage): boolean {
   )
 }
 
-/** A row a quiet turn still draws: Orca's cards, another agent's message and the automation run. */
+/** A row a quiet turn still draws: Kairo's cards, another agent's message and the automation run. */
 function staysInQuietTurn(message: NativeChatMessage): boolean {
   return (
     (isNativeChatOrcaCard(message) && message.orcaNotice !== 'card-answer') ||
@@ -133,9 +134,32 @@ function readReportBeforeMarker(newestFirst: readonly NativeChatMessage[]): {
   return { inspected: newestFirst.length }
 }
 
+/** Checks each reply-boundary-delimited step newest-first using the shared single-step cache. */
+function turnHasReportBeforeMarker(newestFirst: readonly NativeChatMessage[]): boolean {
+  let step: NativeChatMessage[] = []
+  const checkStep = (): boolean => {
+    if (step.length === 0) {
+      return false
+    }
+    const report = nativeChatReportBeforeMarker(step)
+    step = []
+    return report === 'prose' || report === 'teardown'
+  }
+  for (const row of newestFirst) {
+    if (isAgentSessionReplyBoundary(row)) {
+      if (checkStep()) {
+        return true
+      }
+    } else {
+      step.push(row)
+    }
+  }
+  return checkStep()
+}
+
 /** Settled turns that ended with only the quiet marker and that no person typed into. Their rows,
  *  "Worked for" bar and "Nothing to report" don't draw; what opened them (mail, an automation run)
- *  and the cards Orca drew during them (item changes, started workers) still do. A turn that ran a
+ *  and the cards Kairo drew during them (item changes, started workers) still do. A turn that ran a
  *  PR create command draws, as does one `keepsTurn` keeps for what else it left, such as a diff. A
  *  failed, interrupted or unconfirmed turn, and one holding someone's message (typed, steered in, or a connector
  *  delivery), draw. */
@@ -184,7 +208,11 @@ export function nativeChatQuietTurns(
   for (let index = rows.length - 1; index >= 0 && turns.size > 0; index -= 1) {
     const key = turnKeys[index]
     const row = rows[index]
-    if (key === undefined || !turns.has(key) || row?.role !== 'assistant') {
+    if (
+      key === undefined ||
+      !turns.has(key) ||
+      (row?.role !== 'assistant' && !isAgentSessionReplyBoundary(row))
+    ) {
       continue
     }
     const turnRows = byTurn.get(key)
@@ -195,8 +223,7 @@ export function nativeChatQuietTurns(
     }
   }
   for (const [key, turnRows] of byTurn) {
-    const report = nativeChatReportBeforeMarker(turnRows)
-    if (report === 'prose' || report === 'teardown') {
+    if (turnHasReportBeforeMarker(turnRows)) {
       turns.delete(key)
     }
   }

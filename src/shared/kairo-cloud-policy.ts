@@ -3,7 +3,7 @@ import { cleanCloudServiceOrigin, cleanCloudServiceUrl } from './network/cloud-s
 
 /**
  * Kairo Cloud is Studio Saelix's own service; these endpoints are placeholders until the owner
- * approves the host. Nothing here may resolve to an Orca-operated endpoint.
+ * approves the host. Nothing here may resolve to a Kairo-operated endpoint.
  */
 export const KAIRO_CLOUD_DEFAULT_ORIGIN = kairoCloudDefaultOrigin.origin
 
@@ -106,7 +106,7 @@ function resolveEndpoint(
 /**
  * Compile-time switch, off in every build until a release sets KAIRO_CLOUD_CONFIGURED=1 after the
  * service is deployed and the owner has approved the endpoint. Off means the desktop behaves exactly
- * as it does today: no Kairo sign-in, no connector traffic, Orca features still gated off.
+ * as it does today: no Kairo sign-in, no connector traffic, Kairo features still gated off.
  */
 export const KAIRO_CLOUD_CONFIGURED = readBuildFlag()
 

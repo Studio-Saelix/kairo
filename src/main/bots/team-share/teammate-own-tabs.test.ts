@@ -64,6 +64,34 @@ it('leaves the owner’s Home list byte-identical through a teammate’s reveal,
   expect(fresh.mine().chats).toEqual([C, created])
 })
 
+it('reopens a reused empty side chat for the owner whose mobile tab was closed', async () => {
+  const r = await rig()
+  const Started = z.object({ sessionId: z.string() })
+  const startSideChat = async () =>
+    Started.parse(
+      await r.call('owner-phone', 'bots.session.start', { botId: TEAMMATE.botId }, 'mobile')
+    ).sessionId
+  const ownerTabs = async () => sessions(await r.list('owner-phone', r.home, undefined, 'mobile'))
+
+  const first = await startSideChat()
+  const tab = (await r.list('owner-phone', r.home, undefined, 'mobile')).tabs.find(
+    (candidate) => candidate.sessionId === first
+  )
+  if (!tab) {
+    throw new Error('the new side chat has no owner tab')
+  }
+  await r.call(
+    'owner-phone',
+    'session.tabs.close',
+    { worktree: r.home, tabId: tab.id, reason: 'user' },
+    'mobile'
+  )
+  expect(await ownerTabs()).not.toContain(first)
+
+  expect(await startSideChat()).toBe(first)
+  expect(await ownerTabs()).toContain(first)
+})
+
 it('never touches a teammate’s list when the owner’s window drops an empty Home', async () => {
   const r = await rig()
   await r.reveal('mate-desk', C)
@@ -106,7 +134,7 @@ it('puts a teammate’s tab in a worker workspace in the one shared list the own
 
 it('lists a teammate’s Home in listAll and subscribeAll with no host tab there (#50219 round 1, 1)', async () => {
   const r = await rig()
-  // A windowless host (orca serve) answers the all-workspace census from main's own graph.
+  // A windowless host (kairo serve) answers the all-workspace census from main's own graph.
   r.runtime['restoreHeadlessGraphAuthority']()
   await r.reveal('mate-desk', C)
 
@@ -431,7 +459,7 @@ describe('a teammate’s devices, once their reads come from their own workspace
 
   it('lists a teammate’s Home in listAll and subscribeAll with no host tab there (#50219 round 1, 1)', async () => {
     const r = await rig()
-    // A windowless host (orca serve) answers the all-workspace census from main's own graph.
+    // A windowless host (kairo serve) answers the all-workspace census from main's own graph.
     r.runtime['restoreHeadlessGraphAuthority']()
     await r.reveal('mate-desk', C)
 

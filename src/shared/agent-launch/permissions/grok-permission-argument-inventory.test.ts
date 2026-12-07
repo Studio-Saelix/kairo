@@ -59,7 +59,7 @@ describe('Grok permission argument inventory', () => {
     expect(editAgentPickerPermission(entry, draft, 'ask').arguments).toBe(args)
   })
 
-  it('lifts every Orca-written Grok permission recipe after other options', () => {
+  it('lifts every Kairo-written Grok permission recipe after other options', () => {
     for (const choice of agentPermissionChoices('grok')) {
       const recipe = agentPermissionArgs('grok', choice)
       if (recipe) {

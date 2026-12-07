@@ -22,14 +22,14 @@ export async function openMutationReceiptAccess(
       'Invalid orchestrationRequestId for `agent.send`: expected a UUID.'
     )
   }
-  const existingDb = runtime.getExistingOrchestrationDb()
+  const existingDb = runtime.getExistingOrchestrationDbForReceipts()
   if (!existingDb && requireExisting) {
     throw retryNotReplayable(requestId, 'receipt_absent')
   }
   if (!existingDb && method === 'agent.send') {
     await refuseUnsupportedFreshAgentSend(runtime, params)
   }
-  const db = existingDb ?? runtime.getOrchestrationDb()
+  const db = existingDb ?? runtime.getOrchestrationDbForReceipts()
   const callerFingerprint =
     callerFingerprintOverride ??
     (requireExisting
@@ -53,7 +53,7 @@ async function refuseUnsupportedFreshAgentSend(
   if (resolved.kind === 'terminal') {
     throw new AgentConversationRefusal(
       CODES.terminalUnsupported,
-      `Agent ${resolved.orcaSessionId} is a terminal agent. This Orca host can't send to terminal agents by ID yet; message it with \`orca orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
+      `Agent ${resolved.orcaSessionId} is a terminal agent. This Kairo host can't send to terminal agents by ID yet; message it with \`kairo orchestration send\` to its terminal handle, which \`orca agent show\` lists. Nothing was sent.`
     )
   }
 }

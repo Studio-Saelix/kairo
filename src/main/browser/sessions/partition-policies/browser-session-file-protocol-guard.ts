@@ -7,11 +7,11 @@ export type BrowserFileWebRequest = {
   resourceType?: string
   pageUrl?: string
   /**
-   * Unset for loads Orca or the user started, including across their redirects; a page-started
+   * Unset for loads Kairo or the user started, including across their redirects; a page-started
    * load keeps the page's origin across redirects.
    */
   initiatorOrigin?: string
-  /** Folder of the file the user or Orca last opened in this tab; file pages may move within it. */
+  /** Folder of the file the user or Kairo last opened in this tab; file pages may move within it. */
   localRoot?: string
 }
 

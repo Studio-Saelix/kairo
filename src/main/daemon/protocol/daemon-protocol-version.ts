@@ -1,4 +1,8 @@
 // Why: daemons survive app updates, so wire behavior must be version-gated.
+// v72 cancels evicted Pi extension_ui dialogs while detached and parses JSON-string roster statusText.
+// v71 adds Pi extension_ui_request/extension_ui_response dialog hold/release (`providerRelayTypedDialogs`).
+// v70 adds per-session relay kept state and sessionId on outstanding requests for pooled ACP servers.
+// v69 adds detached Rust PTY host handover (`exportHandoverState`/`importHandoverState`/`rebindEndpoint`).
 // v68 adds byte-credit flow control and attachment IDs for kept provider relays.
 // v67 combines PTY idle-termination verification and color-query suppression at the PTY owner.
 // v66 adds color-query suppression at the PTY owner.
@@ -17,7 +21,7 @@
 // v53 rolls the daemon-side terminal fixes since v1.4.241 (foreground confirmation for chat continuation, ConPTY reflow, WSL malloc tunables) into a fresh daemon.
 // v52 rolls the daemon-side terminal fixes since v1.4.240 (ConPTY, teardown, spawn pane keys) into a fresh daemon.
 // v51 checks terminal identity, ownership and attachments before reserving teardown.
-// v50 makes the `codex` function keep Orca's terminal identity under a filtering shell_environment_policy.
+// v50 makes the `codex` function keep Kairo's terminal identity under a filtering shell_environment_policy.
 // v49 makes the `claude` function follow the selection over the user's own CLAUDE_CONFIG_DIR.
 // v48 skips v47, which the 1.4.227 release (1.4.224 plus picks) took; its daemon is adopted as previous.
 // v46 starts each new Linux terminal in its own systemd scope beside the daemon's.
@@ -26,7 +30,8 @@
 // v43 dropped it with the revert); v41 stages long startup commands as sourced scripts; v40 rolled
 // the #25130/#24636 shell-wrapper changes and the wider agent list into a fresh daemon; older owners
 // stay attachable.
-export const PROTOCOL_VERSION = 68
+export const PROTOCOL_VERSION = 72
+export const RUST_PTY_HANDOVER_PROTOCOL_VERSION = 69
 export const IDLE_FENCED_TERMINATION_PROTOCOL_VERSION = 67
 export const REPAINT_REQUEST_PROTOCOL_VERSION = 60
 export const FOCUS_LOSS_REPORT_PROTOCOL_VERSION = 56
@@ -34,7 +39,7 @@ export const PTY_FOREGROUND_OBSERVATION_PROTOCOL_VERSION = 55
 export const FENCED_TERMINATION_PROTOCOL_VERSION = 51
 export const CLAUDE_ACCOUNT_FUNCTION_DAEMON_PROTOCOL_VERSION = 42
 export const CLAUDE_ACCOUNT_FUNCTION_REVERTED_DAEMON_PROTOCOL_VERSION = 43
-// v39 gives plain fish panes Orca's codex function through XDG_DATA_DIRS.
+// v39 gives plain fish panes Kairo's codex function through XDG_DATA_DIRS.
 export const CODEX_FISH_SHELL_FUNCTION_DAEMON_PROTOCOL_VERSION = 39
 // Why: older daemons reject `setColorQueryReplyColors` as an unknown request type.
 export const COLOR_QUERY_REPLY_COLORS_DAEMON_PROTOCOL_VERSION = 38
@@ -66,7 +71,7 @@ export const MODE_2031_UNSUBSCRIBE_FACT_PROTOCOL_VERSION = 29
 export const PREVIOUS_DAEMON_PROTOCOL_VERSIONS = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
   28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51,
-  52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67
+  52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71
 ] as const
 
 export function supportsColorQueryReplyColors(protocolVersion: number): boolean {

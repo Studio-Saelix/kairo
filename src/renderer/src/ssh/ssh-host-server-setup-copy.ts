@@ -2,7 +2,7 @@ import type { SSH_MANAGED_SERVER_PHASES } from '../../../shared/remote-runtime/s
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 
-/** Users read "server" as someone else's machine; this says where Orca runs and what moves. */
+/** Users read "server" as someone else's machine; this says where Kairo runs and what moves. */
 export function sshHostServerReassurance(host: string, t: Translate = translate): string {
   return t(
     'auto.components.settings.sshHostServer.reassurance',

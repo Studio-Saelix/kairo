@@ -21,7 +21,7 @@ function invalidate(): void {
 }
 
 // Why focus: a switch between two contrast themes of the same polarity flips no media query,
-// and changing it takes the user to the OS settings, so re-read when Orca gets focus back.
+// and changing it takes the user to the OS settings, so re-read when Kairo gets focus back.
 function refreshOnFocus(): void {
   if (!forcedQuery?.matches) {
     return

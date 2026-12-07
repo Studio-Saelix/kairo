@@ -46,20 +46,50 @@ export const LEGACY_JOURNAL_RETIREMENT_ERRORS = [
   'conversion',
   // The store or the file could not be read or written.
   'storage',
-  // A check that waits on something to settle, such as a chat an older Orca wrote.
+  // A check that waits on something to settle, such as a chat an older Kairo wrote.
   'pending',
   'other'
 ] as const
+
+const LEGACY_JOURNAL_DELETE_STEPS = [
+  'revalidate',
+  'readers',
+  'commit',
+  'open',
+  'stat',
+  'lock',
+  'unlink',
+  'sync',
+  'close',
+  'helper'
+] as const
+
+export const legacyJournalDeleteFailureSchema = lazyZodSchema(() =>
+  z.strictObject({
+    delete_step: z.enum(LEGACY_JOURNAL_DELETE_STEPS),
+    delete_errno: z.enum([
+      'EBUSY',
+      'EPERM',
+      'EACCES',
+      'ENOENT',
+      'EROFS',
+      'EIO',
+      'ENOSPC',
+      'EINVAL',
+      'other'
+    ])
+  })
+)
 
 export const LEGACY_JOURNAL_RETIREMENT_DEFERS = [
   'none',
   // This process does not hold the profile lock, so it cannot check the store.
   'not_owner',
-  // Without a running version, retirement cannot establish that Orca was updated.
+  // Without a running version, retirement cannot establish that Kairo was updated.
   'no_version',
   // This version copied the chats, or is older: deletion waits for an update.
   'same_version',
-  // An older Orca wrote the file since; the next launch takes that in first.
+  // An older Kairo wrote the file since; the next launch takes that in first.
   'not_reconciled',
   // The file's storage can't be locked safely, so it is never deleted there.
   'unsupported_storage',
@@ -121,6 +151,7 @@ export const legacyJournalRetirementSchema = lazyZodSchema(() =>
       defer: z.enum(LEGACY_JOURNAL_RETIREMENT_DEFERS),
       artifact: z.enum(LEGACY_JOURNAL_RETIREMENT_ARTIFACTS),
       error: z.enum(LEGACY_JOURNAL_RETIREMENT_ERRORS),
+      ...legacyJournalDeleteFailureSchema.partial().shape,
       // Whether this build deletes a proven file; fixed per build.
       deletes: z.boolean(),
       inventory_revision: z.number().int().min(0).max(1000),

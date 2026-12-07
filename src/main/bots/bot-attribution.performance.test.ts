@@ -1,5 +1,5 @@
 // Perf contract for STA-18558 (#48774's attribution reads): who a turn acts for and whether it may
-// leave its thread read Orca's record of each message's send. One index of the read's submissions
+// leave its thread read Kairo's record of each message's send. One index of the read's submissions
 // serves every message a turn took; a search per message re-read every submission for each one, and
 // a turn a bot request opened checked its messages for a paired device's stamp twice.
 import { describe, expect, it } from 'vitest'

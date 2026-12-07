@@ -1,4 +1,4 @@
-// Plain-Node runtime entrypoint loaded by `orca serve --supervise` update helpers after electron-vite replaces out/main.
+// Plain-Node runtime entrypoint loaded by `kairo serve --supervise` update helpers after electron-vite replaces out/main.
 export { evaluateOrcadActivation } from './activation/orcad-activation-gate'
 export {
   resolveOrcadActivationReadinessTimeout,

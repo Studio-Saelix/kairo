@@ -8,7 +8,7 @@ import { KeptRelayGrants } from './bot-tool-relay-kept-grants'
 
 const N = 1_000
 
-/** One bot's agents, launched by earlier runs of Orca, each run with its own token. */
+/** One bot's agents, launched by earlier runs of Kairo, each run with its own token. */
 function relay(index: number): ToolRelayFrontKeptRelay {
   return {
     relayId: `r-${index}`,

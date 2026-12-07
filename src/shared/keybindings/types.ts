@@ -146,7 +146,7 @@ export type KeybindingFileDiagnostic = {
   /** Semantic id of `message`; renderers translate by it and fall back to `message`. */
   code?: string
   params?: Record<string, string | number>
-  /** Code of params.reason when that reason is an Orca sentence, not verbatim text. */
+  /** Code of params.reason when that reason is a Kairo sentence, not verbatim text. */
   reasonCode?: string
   /** Actions named by a conflict diagnostic, so renderers can show localized titles. */
   actionIds?: string[]

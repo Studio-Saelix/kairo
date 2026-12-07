@@ -27,8 +27,8 @@ function addWebContentsPids<TSession>(
  * Collects OS PIDs of Chromium renderers belonging exclusively to embedded browser sessions
  * (local/remote/SSH browser tabs, offscreen serve pages, browser popups, and extension pages/popouts).
  *
- * Non-browser surfaces (Orca main/popout windows, plugin frames, doc previews, native-chat embeds)
- * run in non-browser sessions; any PID hosting one stays attributed to Orca so UI windows are never
+ * Non-browser surfaces (Kairo main/popout windows, plugin frames, doc previews, native-chat embeds)
+ * run in non-browser sessions; any PID hosting one stays attributed to Kairo so UI windows are never
  * misclassified. Note: MV3 extension service workers do not expose an OS PID in Electron's public API.
  */
 export function collectBrowserRendererPids<TSession>(

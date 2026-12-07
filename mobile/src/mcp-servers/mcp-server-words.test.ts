@@ -22,6 +22,20 @@ describe('toggleMcpWorkspace', () => {
     })
   })
 
+  it('agrees with isAllMcpWorkspaces when off only contains deleted/unseen workspaces', () => {
+    const names = new Map([
+      ['orca', 'Kairo'],
+      ['app', 'App']
+    ])
+    const allWithDeletedOff = { later: true, on: [], off: ['deleted-uuid'] }
+    expect(isAllMcpWorkspaces(allWithDeletedOff, names)).toBe(true)
+    expect(toggleMcpWorkspace(allWithDeletedOff, 'orca', names)).toEqual({
+      later: false,
+      on: ['orca'],
+      off: []
+    })
+  })
+
   it('keeps the choice for later workspaces and moves the key between on and off', () => {
     const allBut = { later: true, on: [], off: ['docs'] }
     const docsBack = toggleMcpWorkspace(allBut, 'docs')
@@ -59,7 +73,7 @@ describe('setMcpWorkspacesLater', () => {
 
 describe('mcpWorkspacesValue', () => {
   it('filters deleted workspace keys out of row subtitles', () => {
-    const names = new Map([['orca', 'Orca']])
+    const names = new Map([['orca', 'Kairo']])
     expect(isAllMcpWorkspaces({ later: true, on: [], off: ['deleted-uuid'] }, names)).toBe(true)
     expect(
       mcpWorkspacesValue({ later: true, on: [], off: ['deleted-uuid'] }, names, plainT, 'en')
@@ -71,7 +85,7 @@ describe('mcpWorkspacesValue', () => {
         plainT,
         'en'
       )
-    ).toBe('Orca')
+    ).toBe('Kairo')
     expect(
       mcpWorkspacesValue({ later: false, on: ['deleted-uuid'], off: [] }, names, plainT, 'en')
     ).toBe('None')

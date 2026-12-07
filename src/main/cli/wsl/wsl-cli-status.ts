@@ -120,7 +120,7 @@ export function unsupportedWslCliStatus(
   }
 }
 
-/** The distro was deleted (`wsl --unregister`), so nothing of Orca's is left in it. */
+/** The distro was deleted (`wsl --unregister`), so nothing of Kairo's is left in it. */
 export function deletedDistroWslCliStatus(distro: string): CliInstallStatus {
   return {
     platform: 'linux',

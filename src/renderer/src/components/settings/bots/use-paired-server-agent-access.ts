@@ -50,7 +50,7 @@ export function usePairedServerAgentAccess(environmentIds: readonly string[]): {
         setServers(new Map(parsed.map((server) => [server.environmentId, server])))
       })
       .catch((error: unknown) => {
-        // An older Orca keeps no switch.
+        // An older Kairo keeps no switch.
         if (!(error instanceof RuntimeRpcCallError && error.code === 'method_not_found')) {
           console.error('Failed to read paired server access:', error)
         }

@@ -537,7 +537,7 @@ No existing security mechanism should be weakened to simplify Miotsu.
 19. What is the error taxonomy (code names, retryability, partial results)?
 20. Are writes idempotent? Is there an idempotency key or equivalent for safe retry?
 21. How are attachments and inline media authenticated and fetched? Are signed URLs used, and what are their lifetimes?
-22. Is there a webhook/event model? If so, is it required for Kairo, or can Kairo poll?
+22. Is there a webhook/event model? If so, is it required for Kairo, or ca Kairo poll?
 
 ### Agent and integration surfaces
 
@@ -552,7 +552,7 @@ No existing security mechanism should be weakened to simplify Miotsu.
 28. What TLS configuration is expected for self-hosted instances: public CA, private CA, self-signed?
 29. Are private-network deployments common? Should Kairo allow private addresses by default for a user-entered URL?
 30. What are the data-retention and audit expectations for credentials and issue content?
-31. Is there a central registry planned? What does it return, and how can Kairo remain functional without it?
+31. Is there a central registry planned? What does it return, and how ca Kairo remain functional without it?
 
 ## 14. Recommended implementation slices
 

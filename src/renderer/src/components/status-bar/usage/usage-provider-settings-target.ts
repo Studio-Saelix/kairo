@@ -9,6 +9,8 @@ export function getUsageProviderAccountsSectionId(
       return 'accounts-claude'
     case 'codex':
       return 'accounts-codex'
+    case 'gemini':
+      return 'accounts-gemini'
     case 'opencode-go':
       return 'accounts-opencode-go'
     case 'minimax':
@@ -23,7 +25,7 @@ export function getUsageProviderAccountsSectionId(
       return 'accounts-copilot'
     case 'kimi':
     case 'muse':
-      // These CLIs keep their own credentials; Orca has no account settings for them.
+      // These CLIs keep their own credentials; Kairo has no account settings for them.
       return null
     case 'zcode':
       return 'accounts-zcode'

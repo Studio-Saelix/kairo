@@ -23,9 +23,22 @@ import {
   storageReadResultSchema
 } from '../src/mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import {
+  BRIDGE_CONNECTOR_RETURN_GRANT,
   BRIDGE_HOST_CATALOGS_GRANT,
   bridgeExternalLinkMaxChars
 } from '../src/mobile-web-shell/bridge/protocol/bridge-frame-fields'
+import {
+  emitPageConnectorReturnWaitStart,
+  onPageConnectorReturn,
+  publishPageConnectorReturnWaiting
+} from '../src/mobile-web-shell/bridge/page-lifecycle/bridge-connector-return'
+import {
+  deliverConnectorReturn,
+  hasWaitingConnectorReturn,
+  publishConnectorReturnClaimPublisher,
+  publishConnectorReturnReach,
+  publishConnectorReturnWaitStart
+} from '../src/bots/connectors/connector-return-link'
 import {
   publishPageStorage,
   refreshPageTerminalSettings
@@ -137,7 +150,7 @@ function renderShellTooOldPanel(container: HTMLElement): void {
     'justify-content:center;gap:8px;padding:24px;text-align:center'
   const title = document.createElement('div')
   title.style.cssText = 'font-weight:600'
-  title.textContent = 'Update Orca to open this workspace'
+  title.textContent = 'Update Kairo to open this workspace'
   const body = document.createElement('div')
   body.style.cssText = 'color:#9a9a9a;font-size:14px'
   body.textContent = 'This version of the app cannot open the workspace it downloaded.'
@@ -222,6 +235,14 @@ bootstrapShellPage({
       bridgeExternalLinkMaxChars((grant) => session.grants.native.includes(grant))
     )
     publishHapticsNotifier((kind) => client.notifyHaptics(kind))
+    const canReturnConnectorLinks = session.grants.native.includes(BRIDGE_CONNECTOR_RETURN_GRANT)
+    publishConnectorReturnReach(canReturnConnectorLinks)
+    if (canReturnConnectorLinks) {
+      publishConnectorReturnClaimPublisher(client.claimConnectorReturns)
+      publishConnectorReturnWaitStart(emitPageConnectorReturnWaitStart)
+      onPageConnectorReturn(deliverConnectorReturn)
+      publishPageConnectorReturnWaiting(hasWaitingConnectorReturn)
+    }
     // Expose shell keyboard height to hooks and plain functions.
     publishShellKeyboardSource({
       read: () => client.getShellSession()?.keyboardInset ?? 0,

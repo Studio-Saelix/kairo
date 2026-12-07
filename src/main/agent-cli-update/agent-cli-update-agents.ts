@@ -9,7 +9,7 @@ import { parseCodexCliVersion } from '../../shared/agent-launch/startup/codex-cl
 import { agentSessionInstallCommand } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 import type { AgentCliReleaseSource } from './agent-cli-latest-release'
 
-/** Runs `args` on the found CLI, or names a command the user runs themselves. */
+/** Runs `args` on the found CLI, or names a command the user runs themselves; a bare http(s) URL as `command` names a page to open. */
 export type AgentCliUpdatePlan =
   | { runnable: true; args: readonly string[] }
   | { runnable: false; command: string }
@@ -47,7 +47,7 @@ function homebrewUpgradeCommand(keg: string, realPath: string): string | null {
 const packageManagerPlan = (command: string | null): AgentCliUpdatePlan | null =>
   command ? { runnable: false, command } : null
 
-// The `claude-code` cask follows Claude's stable channel rather than the one Orca compares
+// The `claude-code` cask follows Claude's stable channel rather than the one Kairo compares
 // against, so it keeps `claude update`, which names the brew command or the `@latest` cask.
 function claudeUpdatePlan(_installed: string, realPath: string): AgentCliUpdatePlan {
   const command = /Microsoft[/\\]WinGet[/\\]Packages[/\\]Anthropic\.ClaudeCode_/i.test(realPath)

@@ -71,9 +71,11 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
   },
   opencode2: OPENCODE_PROFILE,
   // agy reports its skills as commands; installed skills stay listed as skills beside them.
+  // agy also reads Gemini CLI's `~/.gemini/skills` (its chat homes link it).
   antigravity: {
     skillPrefix: '/',
     skillSourceOwner: 'antigravity',
+    readsSkillFoldersOf: ['gemini'],
     keepsScannedSkills: true
   },
   grok: {
@@ -112,16 +114,18 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
   },
   // Goose reports its skills as commands, at rest too.
   goose: null,
-  // Orca knows no skill folders of theirs; their sessions report what they load as commands.
+  // Kairo knows no skill folders of theirs; their sessions report what they load as commands.
   kilo: null,
   'mimo-code': null,
   omp: null,
+  // No folder scan until Gemini's ACP is checked to load a picked skill.
+  gemini: null,
   // Droid reports skills only once a session starts, so resting chats rely on the scan.
   droid: {
     skillPrefix: '/',
     skillSourceOwner: 'droid'
   },
-  // Qwen lists its skills as commands once a session runs; Orca knows none of its skill folders.
+  // Qwen lists its skills as commands once a session runs; Kairo knows none of its skill folders.
   'qwen-code': null,
   // Cline's ACP reports no commands and sends a `/word` to the model as text.
   cline: null,
@@ -141,7 +145,9 @@ const NATIVE_CHAT_AGENT_PROFILES: Record<NativeChatAgent, NativeChatAgentProfile
     skillSourceOwner: 'dsh',
     keepsScannedSkills: true,
     expandsSlashCommandsFromText: true
-  }
+  },
+  // Kairo knows no Qoder CN skill folders yet; live sessions report their own commands.
+  'qoder-cn': null
 }
 
 /** Whether `skill` under `source` reaches `profile`'s agent: shared roots unless the profile sets

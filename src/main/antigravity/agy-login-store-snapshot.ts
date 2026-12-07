@@ -226,10 +226,8 @@ export async function reconcileAgyDirectLoginFromDisk(
     if (!effective || !effective.readable) {
       return { changed: false, readable: false, grantId: null, snapshots }
     }
-    const changed = observeAgyDirectLoginGrant(
-      effective.grantId,
-      options,
-      invalidateDirectLoginCaches
+    const changed = observeAgyDirectLoginGrant(effective.grantId, options, () =>
+      invalidateDirectLoginCaches(effective.grantId !== null)
     )
     return { changed, readable: true, grantId: effective.grantId, snapshots }
   } catch {
@@ -237,7 +235,7 @@ export async function reconcileAgyDirectLoginFromDisk(
   }
 }
 
-/** Reconciles direct-login state after Orca's own in-app `agy acp --login` completes (after any
+/** Reconciles direct-login state after Kairo's own in-app `agy acp --login` completes (after any
  *  saved-account update). Skips when a saved account is selected, avoids double-bumping with the
  *  watcher, and falls back to a single bump on platforms without a readable host store (Windows
  *  Credential Manager, Linux desktop keyring). */
@@ -272,17 +270,24 @@ export async function reconcileInAppAgyDirectLogin(
   }
 }
 
-function invalidateDirectLoginCaches(): void {
+function invalidateDirectLoginCaches(hasCredential: boolean): void {
   noteAgyLoginChanged()
   forgetAntigravityHostAcpChecks()
   agentModelCatalogStore.expireAgent('antigravity')
-  agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
   const currentSignIn = antigravityChatSignIn.get().value
-  if (currentSignIn.auth === 'signedOut') {
-    antigravityChatSignIn.set({ ...currentSignIn, auth: 'unknown' })
-  } else {
-    antigravityChatSignIn.set({ ...currentSignIn })
+  if (hasCredential) {
+    agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
+    antigravityChatSignIn.set({
+      ...currentSignIn,
+      auth: currentSignIn.auth === 'signedOut' ? 'unknown' : currentSignIn.auth
+    })
+    return
   }
+  antigravityChatSignIn.set({
+    ...currentSignIn,
+    auth: currentSignIn.auth === 'signedIn' ? 'unknown' : currentSignIn.auth,
+    invalidation: (currentSignIn.invalidation ?? 0) + 1
+  })
 }
 
 /** Refreshes cached Antigravity sign-in, model catalog, and direct-login state after a store change. */
@@ -300,14 +305,19 @@ export async function publishAgyLoginStoreChange(
       return false
     }
     if (selected === '') {
-      directLoginChanged = observeAgyDirectLoginGrant(
-        effective.grantId,
-        {},
-        invalidateDirectLoginCaches
+      directLoginChanged = observeAgyDirectLoginGrant(effective.grantId, {}, () =>
+        invalidateDirectLoginCaches(effective.grantId !== null)
       )
     }
   }
-  if (!directLoginChanged && wasSignedOut && options?.notifySignedOut !== false) {
+  const hasStoredCredential =
+    effective !== undefined && effective.contents !== 'none' && effective.contents !== 'unreadable'
+  if (
+    !directLoginChanged &&
+    wasSignedOut &&
+    options?.notifySignedOut !== false &&
+    hasStoredCredential
+  ) {
     noteAgyLoginChanged()
     forgetAntigravityHostAcpChecks()
     agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')

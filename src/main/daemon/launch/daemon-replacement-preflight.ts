@@ -1,6 +1,10 @@
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { DaemonReplaceReason } from '../../../shared/telemetry/daemon-lifecycle-telemetry'
 import { migrateVerifiedLegacyDaemonScope } from '../process-scopes/daemon-legacy-scope-migration'
+import {
+  recheckHealthAfterTasksMaxRelax,
+  relaxAdoptedDaemonScopeTasksMax
+} from '../process-scopes/daemon-scope-tasks-max'
 import { isDaemonStaleForCurrentBundle } from './daemon-bundle-staleness'
 import { DaemonEndpointOwnershipError } from './daemon-endpoint-adoption'
 import { checkDaemonHealth, getMacDaemonSystemResolverHealth } from '../health/daemon-health'
@@ -25,6 +29,15 @@ import { PROTOCOL_VERSION } from '../protocol/daemon-protocol-version'
 // Cap rapid hello-reset retries as well as elapsed time to prevent a hot loop.
 export const WEDGED_DAEMON_GRACE_RETRIES = 11
 
+export type DaemonLaunchPolicy = {
+  macosLoginSessionWatch?: boolean
+  startupTimeoutMs?: number
+  spawnAdmission?: 'observe' | 'enforce'
+  disableRustDaemon?: boolean
+  macLaunchdLabelSuffix?: string
+  entryFileName?: 'daemon-entry.js' | 'daemon-relay-entry.js'
+}
+
 type PreserveDaemon = (mode?: 'degraded-new-pty-fallback') => Promise<DaemonProcessHandle>
 
 type ReplacementPreflightOptions = {
@@ -37,6 +50,7 @@ type ReplacementPreflightOptions = {
   attributedReason: DaemonReplaceReason | null
   releaseAdoptionClient: () => void
   preserveDaemon: PreserveDaemon
+  tryLiveHandover?: () => Promise<DaemonProcessHandle | null>
   launchNonce: string
 }
 
@@ -52,6 +66,7 @@ export async function prepareDaemonReplacement(
     attributedReason,
     releaseAdoptionClient,
     preserveDaemon,
+    tryLiveHandover,
     launchNonce
   } = options
   let pendingReplacement:
@@ -61,7 +76,24 @@ export async function prepareDaemonReplacement(
       }
     | undefined
   let confirmedReplacement = false
-  const health = await checkDaemonHealth(socketPath, tokenPath)
+  const probeHealth = () => checkDaemonHealth(socketPath, tokenPath)
+  let health = await probeHealth()
+  const pidRecord =
+    health === 'healthy' || health === 'pty-spawn-unhealthy'
+      ? readDaemonPidRecord(getDaemonPidPath(runtimeDir))
+      : null
+  // A daemon whose scope already hit DefaultTasksMax fails the PTY spawn health check; lift its cap and recheck.
+  if (pidRecord) {
+    health = await recheckHealthAfterTasksMaxRelax(
+      health,
+      () => relaxAdoptedDaemonScopeTasksMax(pidRecord.pid, { deadlineMs: recoveryDeadlineMs }),
+      probeHealth,
+      () =>
+        console.warn(
+          `[daemon] Lifted DefaultTasksMax on saturated daemon PID ${pidRecord.pid}'s durable scope; rechecking health`
+        )
+    )
+  }
   if (health === 'healthy') {
     const pidRecord = readDaemonPidRecord(getDaemonPidPath(runtimeDir))
     // Only migrate a daemon this profile has verified, never a scope-name coincidence.
@@ -69,6 +101,13 @@ export async function prepareDaemonReplacement(
     if (verifiedPid && (await migrateVerifiedLegacyDaemonScope(verifiedPid.pid, launchNonce))) {
       console.warn(
         `[daemon] Migrated adopted daemon PID ${verifiedPid.pid} out of a legacy app scope into a durable Kairo scope`
+      )
+    } else if (
+      pidRecord &&
+      (await relaxAdoptedDaemonScopeTasksMax(pidRecord.pid, { deadlineMs: recoveryDeadlineMs }))
+    ) {
+      console.warn(
+        `[daemon] Lifted DefaultTasksMax on adopted daemon PID ${pidRecord.pid}'s durable scope`
       )
     }
     // Check image loss before path mismatch can preserve it as a normal target for fresh terminals.
@@ -141,6 +180,10 @@ export async function prepareDaemonReplacement(
           }
         )
         if (!cleaned) {
+          const handedOver = await tryLiveHandover?.()
+          if (handedOver) {
+            return handedOver
+          }
           console.warn(
             `[daemon] Preserving daemon ${replacementLabel} because it is not idle or could not retire cleanly`
           )

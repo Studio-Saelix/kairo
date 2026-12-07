@@ -76,7 +76,7 @@ export function linearWorkspaceLabel(name: string, urlKey: string | undefined): 
   return urlKey ? `${name} (linear.app/${urlKey})` : name
 }
 
-/** Who Orca acts as in Linear, and from where. */
+/** Who Kairo acts as in Linear, and from where. */
 export function linearActsAs(hostName: string | null): string {
   return hostName
     ? translate('bots.linear.setup.actsOnHost', 'Kairo acts as that Linear user from {{host}}.', {

@@ -24,7 +24,7 @@ export function isBundledSkillOpKind(value: string): value is BundledSkillOpKind
 
 export const BUNDLED_SKILL_LEAVE_REASONS = Object.freeze([
   'edited',
-  /** A copy another Orca build (newer, or a dev build) installed; its bytes are unknown here. */
+  /** A copy another Kairo build (newer, or a dev build) installed; its bytes are unknown here. */
   'other-build',
   'other',
   'unwritable',
@@ -62,10 +62,10 @@ export type BundledSkillObserved =
   | { kind: 'file'; mtimeMs: number | null; treeDigest?: string }
   | { kind: 'unreadable' }
 
-/** A leftover sibling of an interrupted Orca swap, handled before the target's op. */
+/** A leftover sibling of an interrupted Kairo swap, handled before the target's op. */
 export type BundledSkillCleanup = {
   path: string
-  /** `delete` only ever applies to Orca's stage siblings and released old copies. */
+  /** `delete` only ever applies to Kairo's stage siblings and released old copies. */
   action: 'delete' | 'backup'
   observed: BundledSkillObserved
 }
@@ -91,7 +91,7 @@ export type BundledSkillOp = {
     retain?: boolean
   }[]
   reason?: BundledSkillLeaveReason
-  /** Whether Replace / `--force` may back this up and put Orca's copy in its place. */
+  /** Whether Replace / `--force` may back this up and put Kairo's copy in its place. */
   replaceable?: boolean
   /** Path of an earlier op that must succeed first. */
   requires?: string
@@ -187,7 +187,7 @@ export const BundledSkillExecuteRequestSchema = lazyZodSchema(() =>
 )
 export type BundledSkillExecuteRequest = z.infer<typeof BundledSkillExecuteRequestSchema>
 
-/** Silently updates only hash-verified Orca copies of the named installed skills; never writes elsewhere. */
+/** Silently updates only hash-verified Kairo copies of the named installed skills; never writes elsewhere. */
 export const BundledSkillAutoUpdateRequestSchema = lazyZodSchema(() =>
   z.strictObject({
     names: z

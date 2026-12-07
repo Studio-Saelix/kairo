@@ -12,7 +12,7 @@ function isPackaged(): boolean {
 }
 
 // The artifact API lives on the Kairo Cloud origin. A separate origin is only accepted for local
-// development, where it is loopback; an Orca or third-party host is always refused.
+// development, where it is loopback; a Kairo or third-party host is always refused.
 export function resolveArtifactCloudApiUrl(
   override?: string,
   env: NodeJS.ProcessEnv = process.env,

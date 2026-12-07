@@ -53,7 +53,7 @@ export const CONNECTOR_REPLY_MAX_CHOICES = 10
 export const CONNECTOR_REPLY_CHOICE_MAX_CHARS = 75
 
 // A file the CLI uploads itself: its name and exact size, which the source's upload slot is cut for.
-// No Orca cap; the source's own limits apply.
+// No Kairo cap; the source's own limits apply.
 export const ConnectorUpload = lazyZodSchema(() =>
   z
     .object({
@@ -125,8 +125,7 @@ export const ConnectorActionArgs = lazyZodSchema(() =>
         .min(1)
         .max(CONNECTOR_REPLY_MAX_CHOICES)
         .optional(),
-      // reply: a structured Slack card (fields, table, charts, image, links); sent only to a cloud
-      // listing `reply.card`.
+      // reply and post: a structured Slack card, gated by `reply.card` or `post.card` respectively.
       card: SlackCardSchema.optional(),
       // read, with download: answer a link the CLI streams the bytes from. Sent only to a cloud listing
       // `files.direct`.
@@ -182,6 +181,7 @@ export const CONNECTOR_ACT_ERROR_CODES = [
   'cloud_lacks_reply_choices',
   // `bot reply --card-file`, to a cloud that can't post cards yet.
   'cloud_lacks_reply_card',
+  'cloud_lacks_post_card',
   // A post whose answer was lost after every retry: it may have posted.
   'connector_post_unknown',
   // A set whose answer was lost: it may have changed the issue.

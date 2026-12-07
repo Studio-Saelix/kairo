@@ -2,7 +2,7 @@ import type { Translate } from '@/i18n/use-translate'
 import type { BrowserExtensionFailure } from '../../../../../../shared/browser/extensions/browser-extension-types'
 
 /**
- * Toast text for a failed extension action. Tagged failures are Orca's own copy, worded in the UI
+ * Toast text for a failed extension action. Tagged failures are Kairo's own copy, worded in the UI
  * language; untagged ones are provider or OS diagnostics, shown as main reported them.
  */
 export function browserExtensionFailureMessage(

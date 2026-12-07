@@ -65,7 +65,7 @@ describe('a launch bound to this run of Kairo', () => {
         transport: 'http',
         headers: { authorization: 'Bearer token' }
       },
-      // Remote HTTP servers without an Orca credential stay direct so agent-managed sign-in works.
+      // Remote HTTP servers without a Kairo credential stay direct so agent-managed sign-in works.
       publicHttp,
       {
         name: 'git',

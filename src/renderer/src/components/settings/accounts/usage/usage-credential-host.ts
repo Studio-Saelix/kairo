@@ -52,7 +52,7 @@ export function usageCredentialAccessNotice(
   return null
 }
 
-/** A remote host's saved key it cannot use: sealed by its other Orca app, or just unreadable. */
+/** A remote host's saved key it cannot use: sealed by its other Kairo app, or just unreadable. */
 export function usageCredentialUnreadableNotice(
   host: UsageCredentialHost,
   unreadable: 'sealed-elsewhere' | 'unreadable' | undefined,

@@ -8,12 +8,12 @@ import {
   type ConnectorPromptAudience
 } from '../../shared/connectors/connector-cloud-contract'
 import type { ExternalConversationLink } from '../../shared/connectors/external-conversation-link'
-import { isConversationReport } from './external-conversation-turn-opener'
+import { opensConversationReport } from './external-conversation-turn-opener'
 
 /**
  * 'conversation' only when the turn's opening message is this conversation's own delivery, as it was
  * stamped when delivered; for a bot's thread chat, also mail finishing its ask. Anything else (mail
- * from another bot or an item, a turn typed in Orca, a message from before the stamp, a delivery from
+ * from another bot or an item, a turn typed in Kairo, a message from before the stamp, a delivery from
  * the conversation the bot's Chat answered before it was linked here) is 'orca', the most restrictive.
  */
 export function promptRaisedBy(
@@ -28,7 +28,7 @@ export function promptRaisedBy(
   if (from && from.source === link.source && from.externalId === link.externalId) {
     return 'conversation'
   }
-  return link.bot?.kind === 'bot' && isConversationReport(body) ? 'conversation' : 'orca'
+  return link.bot?.kind === 'bot' && opensConversationReport(body, link) ? 'conversation' : 'orca'
 }
 
 /** Who woke the turn: the first sender of the mail that opened it, by name. */

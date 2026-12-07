@@ -132,7 +132,7 @@ describe('artifact API wire contract', () => {
     expect(created.editToken).toBe('edit')
   })
 
-  it('updates with the Kairo edit-token header, never the Orca one', async () => {
+  it('updates with the Kairo edit-token header, never the Kairo one', async () => {
     const calls = stubFetch(new Response(JSON.stringify({ artifact: {} }), { status: 200 }))
 
     await artifactRequest(KAIRO_ORIGIN, 'access-token', `/${'a'.repeat(26)}`, {
@@ -211,7 +211,7 @@ describe('artifact origin resolution', () => {
     ).toBe(KAIRO_ORIGIN)
   })
 
-  it('ignores the Orca override and refuses a host that is not the Kairo origin', () => {
+  it('ignores the Kairo override and refuses a host that is not the Kairo origin', () => {
     expect(
       resolveArtifactCloudApiUrl(
         undefined,

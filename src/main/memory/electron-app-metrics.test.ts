@@ -29,7 +29,7 @@ describe('bucketElectronMetrics', () => {
   it('separates embedded browser renderers from app.renderer while keeping main, UI renderer, GPU, and daemon in app', () => {
     const index = makeProcIndex([
       { pid: 10, memory: 400_000_000 }, // Browser (main)
-      { pid: 20, memory: 900_000_000 }, // Orca UI renderer
+      { pid: 20, memory: 900_000_000 }, // Kairo UI renderer
       { pid: 30, memory: 1_500_000_000 }, // Embedded browser tab renderer
       { pid: 31, memory: 800_000_000 }, // Second embedded browser tab renderer
       { pid: 40, memory: 200_000_000 }, // GPU helper

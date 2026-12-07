@@ -214,7 +214,7 @@ describe('orchestration.check audience isolation on bound external conversations
     return { db, runtime, ctx, run, mailbox, addRunMessage, pointerOpenerFor }
   }
 
-  it('keeps unread Orca-audience sibling out of an external-audience split pointer check --run (STA-21286)', async () => {
+  it('keeps unread Kairo-audience sibling out of an external-audience split pointer check --run (STA-21286)', async () => {
     const { db, ctx, run, mailbox, addRunMessage, pointerOpenerFor } = setupBoundEnv()
     const connectorMsg = addRunMessage('connector', 0, {
       alreadyOffered: true,
@@ -256,7 +256,7 @@ describe('orchestration.check audience isolation on bound external conversations
     expect(db.getMessageById(orcaMsg.id)?.read).toBe(1)
   })
 
-  it('keeps unread connector-audience sibling out of an Orca-only turn check --run (orca then connector)', async () => {
+  it('keeps unread connector-audience sibling out of a Kairo-only turn check --run (orca then connector)', async () => {
     const { db, ctx, run, addRunMessage, pointerOpenerFor } = setupBoundEnv()
     const orcaMsg = addRunMessage('orca', 0, {
       alreadyOffered: true,

@@ -172,7 +172,7 @@ function ghReads(args: readonly string[]): boolean {
   return group === 'search' || (sub !== undefined && GH_READS.has(sub))
 }
 
-/** Orca's own commands that only read, by their leading words. */
+/** Kairo's own commands that only read, by their leading words. */
 const ORCA_READS: readonly (readonly string[])[] = [
   ['slack', 'find'],
   ['slack', 'read'],

@@ -10,6 +10,7 @@ import { withWorkerStartNext } from '../receipt-next'
 import { resolveOrchestrationCaller } from '../runs/run-scope'
 import {
   assertHelperStartScope,
+  assertPeerWorkerPlacement,
   resolveWorkerStartRun,
   qualifyLiveWorkerFollowUp
 } from './start/admission/worker-start-authority'
@@ -91,7 +92,12 @@ export async function startWorker(
   const { params, followUp, coordinator, bindRun, helperCreator, taskDeps, existingTask, withRun } =
     prepared
   const db = runtime.getOrchestrationDb()
-  const { linkedParams, withLink } = prepareWorkerQuestionLink(db, params, coordinator)
+  const { linkedParams, withLink } = prepareWorkerQuestionLink(
+    db,
+    params,
+    coordinator,
+    followUp?.of
+  )
   const { mode, chatLineage } = decideStartMode(runtime, db, params, orchestrationCaller, followUp)
   if (params.on) {
     // Remote workers are terminal-only; carry the mode receipt to explain structured-preference fallback.
@@ -157,7 +163,7 @@ export async function prepareWorkerStart(
     )
   }
   if (params.on && params.terminal?.startsWith(ORCA_SESSION_ADDRESS_PREFIX)) {
-    // Refused here, before any remote call: an Orca session ID names a chat only on its own host.
+    // Refused here, before any remote call: a Kairo session ID names a chat only on its own host.
     throw new OrchestrationError(
       SESSION_CODES.hostBoundary,
       `${params.terminal} names a chat by its Kairo session ID, which identifies it only on the host that runs it. Run worker-start on that host. No effects were applied.`,
@@ -182,19 +188,17 @@ export async function prepareWorkerStart(
       { effectsApplied: false }
     )
   }
-  // A paired Orca's new-child nests under its own workspace, named by the parent it sends.
-  if (
-    orchestrationCaller?.kind === 'peer' &&
-    !followUp &&
-    !params.terminal &&
-    !params.crossStoreParent &&
-    /^(current|new-child)$/.test(placement)
-  ) {
+  if (params.botOwner && orchestrationCaller?.kind !== 'peer') {
     throw new OrchestrationError(
       'invalid_argument',
-      `--on requires an exact remote worktree selector or new-top-level: ${orchestrationCaller.peerRun.home_label} has no workspace on this server for --worktree ${placement}. No effects were applied.`,
+      'Only the paired Kairo coordinating a Run stamps its agent owner on a worker workspace. No effects were applied.',
       { effectsApplied: false }
     )
+  }
+  // A paired Kairo's new-child nests under its own workspace, named by the parent it sends.
+  // A retry without --worktree may inherit the retried Dispatch's workspace below.
+  if (params.worktree !== undefined || !params.retryOf) {
+    assertPeerWorkerPlacement(orchestrationCaller, followUp, params, placement)
   }
   const db = runtime.getOrchestrationDb()
   const coordinator = resolveOrchestrationCaller(runtime, {
@@ -283,7 +287,10 @@ export async function prepareWorkerStart(
     followUp = { ...followUp, reopen, retainedChat, earlierWork }
     await assertWorkerStartTaskSpecWithinPromptBudget(spec)
   } else {
-    params = withRetryWorkerLaunchDefaults(runtime, db, existingTask?.id, params)
+    params = await withRetryWorkerLaunchDefaults(runtime, db, existingTask?.id, params)
+    if (params.worktree === undefined && params.retryOf) {
+      assertPeerWorkerPlacement(orchestrationCaller, followUp, params, 'current')
+    }
   }
   return {
     params,

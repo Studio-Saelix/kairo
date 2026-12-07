@@ -29,21 +29,21 @@ export const STRUCTURED_AGENT_SESSION_MCP_METHODS = [
       const saved = host.deps.store.getRecord(sessionId)
       const manage = saved && host.deps.agents.registration(saved.provider)?.adapter.manageMcp
       const isBot = saved != null && host.deps.isBotHome?.(saved.location.workspaceId) === true
-      // Orca lists what it knows of a chat's servers where its agent can't; a bot's chat gets its
+      // Kairo lists what it knows of a chat's servers where its agent can't; a bot's chat gets its
       // own tools too, which only its launch reads.
       const knows = saved != null && !isBot
       if (!saved || (!manage && !knows)) {
         return { status: 'unsupported' }
       }
-      // Read before the agent answers: one that starts meanwhile lists Orca's servers itself.
+      // Read before the agent answers: one that starts meanwhile lists Kairo's servers itself.
       // While a start flight is still opening its process, don't probe cold (Codex would spawn a
-      // second app-server without the chat's Orca servers) — treat it as resting until it attaches.
+      // second app-server without the chat's Kairo servers) — treat it as resting until it attaches.
       const starting = host.reads?.agentStarting(sessionId) === true
       const running = host.agentRunning(sessionId) && !starting
       // An agent at rest is managed on the account its next turn launches on, as /usage reads it.
       const accountHome = await host.deps.launchAccountHome?.(saved).catch(() => null)
       const record = accountHome ? { ...saved, accountHome } : saved
-      // Only a running chat keeps servers Orca changed since its launch (a bot's too, when it takes
+      // Only a running chat keeps servers Kairo changed since its launch (a bot's too, when it takes
       // the host's list); one at rest reads the list.
       const changes = running
         ? ((await host.deps.launchTools?.hostChanges?.(sessionId).catch(() => null)) ?? undefined)

@@ -215,7 +215,7 @@ export async function resolveOpenCodeGoApiKey(input: {
     return { status: 'found', key: fromAuthFile, tier: 'opencode-auth-file' }
   }
   const fromEnvironment = trimmedKey(environment[OPENCODE_API_KEY_ENV])
-  // Orca's own copy is only a hint, so its unreadable database does not withhold the env key.
+  // Kairo's own copy is only a hint, so its unreadable database does not withhold the env key.
   if (fromEnvironment && databaseUnreadable && !detected?.managedCopy) {
     return { status: 'credential-database-unreadable' }
   }

@@ -28,7 +28,7 @@ type BrowserScreencastPageEventHandlerDeps = {
   isStopping: () => boolean
   /** Every lane's: static pages may finish navigation without emitting a live frame. */
   scheduleNavigationFrameCapture: () => void
-  /** The page's dialog Orca still holds; a CDP close can be a second frame's turned-away one. */
+  /** The page's dialog Kairo still holds; a CDP close can be a second frame's turned-away one. */
   openDialog: () => BrowserJavaScriptDialogPrompt | null
 }
 
@@ -42,7 +42,7 @@ export function createBrowserScreencastPageEventHandler(
     if (isClosed() || isStopping()) {
       return
     }
-    // Openings come from Orca's dialog owner (see startBrowserScreencast), which knows the asking frame.
+    // Openings come from Kairo's dialog owner (see startBrowserScreencast), which knows the asking frame.
     if (method === 'Page.javascriptDialogClosed') {
       const open = openDialog()
       options.onEvent?.(open ? browserScreencastDialogEvent(open) : { type: 'dialogClosed' })
@@ -73,6 +73,7 @@ type BrowserScreencastFrameHandlerDeps = {
     rawMetadata: BrowserScreencastFrameMetadata
   ) => boolean
   ackScreencastFrame: (sessionId: number | undefined) => void
+  ackDuplicateScreencastFrame?: (sessionId: number | undefined) => void
   scheduleNavigationFrameCapture: (reason?: 'navigation' | 'viewport-recovery') => void
   clearNavigationCaptureTimer: () => void
   bumpSnapshotGeneration: () => void
@@ -83,8 +84,15 @@ type BrowserScreencastFrameHandlerDeps = {
 export function createBrowserScreencastFrameHandler(
   deps: BrowserScreencastFrameHandlerDeps
 ): (params: unknown) => void {
-  const { options, isClosed, isStopping, queueFrame, isDuplicateRawLiveFrame, ackScreencastFrame } =
-    deps
+  const {
+    options,
+    isClosed,
+    isStopping,
+    queueFrame,
+    isDuplicateRawLiveFrame,
+    ackScreencastFrame,
+    ackDuplicateScreencastFrame
+  } = deps
   const { scheduleNavigationFrameCapture, clearNavigationCaptureTimer, bumpSnapshotGeneration } =
     deps
   const { observeGuestViewSize } = deps
@@ -116,7 +124,7 @@ export function createBrowserScreencastFrameHandler(
       if (isDuplicateRawLiveFrame?.(data, metadata)) {
         bumpSnapshotGeneration()
         clearNavigationCaptureTimer()
-        ackScreencastFrame(sessionId)
+        ;(ackDuplicateScreencastFrame ?? ackScreencastFrame)(sessionId)
         return
       }
       const decoded = Buffer.from(data, 'base64')

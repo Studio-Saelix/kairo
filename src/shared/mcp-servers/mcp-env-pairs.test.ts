@@ -12,7 +12,7 @@ afterEach(() => {
   }
 })
 
-/** A stand-in for the guest's `orca` that answers `mcp env` with `answer`, as the real one would. */
+/** A stand-in for the guest's `kairo` that answers `mcp env` with `answer`, as the real one would. */
 function fakeOrca(answer: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'mcp-env-'))
   dirs.push(dir)
@@ -66,7 +66,7 @@ describe.skipIf(process.platform === 'win32')(
 
     it('starts nothing from a cut-off answer', async () => {
       const whole = encodeMcpEnvPairs({ DATABASE_URL: 'postgres://db' })
-      const { code, stdout } = await runWrapped(fakeOrca(whole.slice(0, whole.indexOf('ORCA'))))
+      const { code, stdout } = await runWrapped(fakeOrca(whole.slice(0, whole.indexOf('KAIRO'))))
       expect(code).toBe(1)
       expect(stdout).toBe('')
     })

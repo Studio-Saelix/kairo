@@ -70,7 +70,7 @@ async function kept(mine: () => Promise<MineAnswer>, account: () => string | nul
 }
 
 describe('the agents kept on this computer', () => {
-  it('stay as they are when Orca quits with a read still out', async () => {
+  it('stay as they are when Kairo quits with a read still out', async () => {
     let answer: (value: MineAnswer) => void = () => {}
     const { service, file, before } = await kept(
       () => new Promise<MineAnswer>((resolve) => (answer = resolve))

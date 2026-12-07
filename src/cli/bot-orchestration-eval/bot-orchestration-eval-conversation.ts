@@ -52,10 +52,10 @@ export type EvalRecordedWrite = EvalWrite & {
 
 export type EvalTurnOutcome = {
   reply: string
-  /** argv of every `orca` call. */
+  /** argv of every `kairo` call. */
   commands: string[][]
   writes: EvalRecordedWrite[]
-  /** Every shell command the agent ran, `orca` or not. */
+  /** Every shell command the agent ran, `kairo` or not. */
   shell: string[]
   /** Every tool call, by name (`shell` for a command); a native read or MCP call shows here only. */
   tools: string[]

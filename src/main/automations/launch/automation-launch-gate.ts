@@ -3,7 +3,7 @@
 
 import type { AutomationLaunch } from './automation-launch'
 
-const WITHDRAWN = 'This run had already failed to start, so Orca withdrew it.'
+const WITHDRAWN = 'This run had already failed to start, so Kairo withdrew it.'
 
 export class AutomationLaunchWithdrawnError extends Error {
   constructor() {

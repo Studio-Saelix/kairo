@@ -140,7 +140,7 @@ export async function readAgentSendVerdict(
     case 'cancellation':
       return { status: 'done', turn: placed.kind === 'turn' ? 'own' : 'shared', outcome }
     case 'superseded':
-      // Orca ended the record for a newer turn; that proves nothing about the agent's own end.
+      // Kairo ended the record for a newer turn; that proves nothing about the agent's own end.
       return { status: 'unproven', reason: 'superseded' }
     case null:
       return {

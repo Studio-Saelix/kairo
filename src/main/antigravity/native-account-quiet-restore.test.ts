@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { AntigravityAccountService } from './native-account-service'
 import { credential, harness } from './native-account-test-fixtures'
 
-// Two saved accounts, `b` selected, and agy's keychain item rewritten since Orca last read it: a
+// Two saved accounts, `b` selected, and agy's keychain item rewritten since Kairo last read it: a
 // read of the login that names it could raise a keychain dialog.
 async function drifted() {
   const h = harness(credential('a'))

@@ -109,7 +109,7 @@ describe('worker_done from a worker on a paired server', () => {
 
   it("delivers a follow-up's report although its Task exists only on the server", () => {
     startOnServer(TASK, 'term_worker')
-    // A send to the finished worker starts its follow-up there under a new Task; this Orca records its Dispatch.
+    // A send to the finished worker starts its follow-up there under a new Task; this Kairo records its Dispatch.
     const followTask = 'task_serveronly01'
     const dispatchId = startOnServer(followTask, 'term_worker_2')
     adoptRemoteAttempt(home, link, { taskId: followTask, dispatchId })

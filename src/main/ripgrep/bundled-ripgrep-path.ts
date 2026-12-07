@@ -76,7 +76,7 @@ function hashBinary(binaryPath: string | null): string | null {
   }
 }
 
-/** Absolute path to Orca's own ripgrep for `platform`, or null when this install lacks it. */
+/** Absolute path to Kairo's own ripgrep for `platform`, or null when this install lacks it. */
 export function resolveBundledRipgrepPath(platform: BundledRipgrepPlatform): string | null {
   if (!resolvedPaths.has(platform)) {
     const found = candidatePaths(platform).find((path) => existsSync(path))
@@ -101,7 +101,7 @@ export function bundledRipgrepCommand(options: { wsl?: boolean } = {}): string {
   return candidatePaths(platform ?? `${os}-${process.arch}`)[0] ?? PATH_RIPGREP_COMMAND
 }
 
-/** Guest uname selects Linux rg architecture, which can differ from Windows Orca; wslpath honors custom automount roots.
+/** Guest uname selects Linux rg architecture, which can differ from Windows Kairo; wslpath honors custom automount roots.
  * Inaccessible installs follow missing-tool handling. */
 export function bundledRipgrepWslSpawnOptions(command: string): { wslShellCommand?: string } {
   const ripgrepRoot = command.replace(/[\\/][^\\/]+[\\/][^\\/]+$/, '')

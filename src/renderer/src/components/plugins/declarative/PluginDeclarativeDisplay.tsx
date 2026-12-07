@@ -95,7 +95,6 @@ export function PluginDeclarativeLink({
       ref={trackRef}
       type="button"
       role="link"
-      title={href}
       className="cursor-pointer text-primary underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
       onClick={() => {
         if (href) {
@@ -110,7 +109,7 @@ export function PluginDeclarativeLink({
   )
 }
 
-/** A component this Orca does not know: neutral, so the rest of the panel still works. */
+/** A component this Kairo does not know: neutral, so the rest of the panel still works. */
 export function PluginDeclarativeUnsupported({ name }: { name: string }): React.JSX.Element {
   const t = useTranslate()
   return (

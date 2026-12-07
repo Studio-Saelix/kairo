@@ -4,7 +4,7 @@ export type BotToolsFolder = {
   /** The relay grant's owner: the bot, or the host list's reserved owner. */
   botId: string
   folder: string
-  /** Claude: a folder of Orca's own where the CLI keeps the bot's servers to sign them in. */
+  /** Claude: a folder of Kairo's own where the CLI keeps the bot's servers to sign them in. */
   signInFolder: string
   /** The home folders of this host's other bots on the same agent, which may share a sign-in. */
   otherBotFolders: readonly string[]
@@ -24,7 +24,7 @@ export type BotToolsCli = BotToolsFolder & {
   accountHome: string | null
 }
 
-/** A bot's tools on this host. Only Claude Code and Codex have a CLI Orca checks and signs them in
+/** A bot's tools on this host. Only Claude Code and Codex have a CLI Kairo checks and signs them in
  *  through; another agent's tools are its folder's file, delivered at launch. */
 export type BotToolsHome =
   | BotToolsCli

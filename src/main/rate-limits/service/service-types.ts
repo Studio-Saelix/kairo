@@ -35,7 +35,7 @@ export type OpenCodeGoRateLimitConfig = {
 }
 
 export type OpenCodeGoResolvedConfig = OpenCodeGoRateLimitConfig & {
-  /** Explicit Orca override; empty means fall back to OpenCode's own store and env. */
+  /** Explicit Kairo override; empty means fall back to OpenCode's own store and env. */
   apiKey: string
   /** Set when the saved override exists but cannot be decrypted. */
   apiKeyError: string | null
@@ -76,6 +76,7 @@ export type DeepSeekResolvedConfig = {
   error: string | null
 }
 
+export type GeminiCliOAuthEnabledResolver = () => boolean
 export type ClaudeOAuthUsageEnabledResolver = () => boolean
 export type MuseUsageEnabledResolver = () => boolean
 export type GatedUsageProvider = Exclude<ProviderRateLimits['provider'], 'kimi'>
@@ -128,6 +129,7 @@ export const DEFERRED_STARTUP_ACTIVE_REFRESH_MS = 1000
 export type InternalRateLimitState = {
   claude: ProviderRateLimits | null
   codex: ProviderRateLimits | null
+  gemini: ProviderRateLimits | null
   opencodeGo: ProviderRateLimits | null
   kimi: ProviderRateLimits | null
   minimax: ProviderRateLimits | null

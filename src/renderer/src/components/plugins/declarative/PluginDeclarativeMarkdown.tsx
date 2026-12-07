@@ -27,7 +27,6 @@ function MarkdownLink({ href, children }: { href?: string; children?: React.Reac
     <button
       type="button"
       role="link"
-      title={href}
       className="cursor-pointer text-primary underline underline-offset-2 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
       onClick={() => openLink?.(href, gestureId)}
     >
@@ -53,7 +52,7 @@ const PLUGIN_MARKDOWN: CommentMarkdownExtension = {
   components
 }
 
-/** GitHub-flavoured Markdown through Orca's sanitized renderer, with plugin-safe links and images. */
+/** GitHub-flavoured Markdown through Kairo's sanitized renderer, with plugin-safe links and images. */
 export function PluginDeclarativeMarkdown({ content }: { content: string }): React.JSX.Element {
   const gestureId = pluginDeclarativeGestureId.markdown(content)
   const trackRef = useGestureTrackRef(gestureId)

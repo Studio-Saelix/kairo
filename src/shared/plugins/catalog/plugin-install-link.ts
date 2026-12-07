@@ -9,7 +9,7 @@ import {
 
 export const PLUGIN_INSTALL_LINK_MAX_LENGTH = 2048
 const CATALOG_URL_MAX_LENGTH = 512
-// Kairo's own links plus Orca's, which stay importable without Kairo claiming orca:// system-wide.
+// Kairo's own links plus Kairo's, which stay importable without Kairo claiming orca:// system-wide.
 const PLUGIN_INSTALL_LINK_PREFIXES = [`${URL_SCHEME}://plugins`, 'orca://plugins'] as const
 
 export const COMMUNITY_MARKETPLACE_GIT_SOURCE: PluginMarketplaceGitSource = {

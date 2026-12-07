@@ -20,7 +20,7 @@ const CLINE_SESSION_HISTORY: StructuredAgentSessionHistory = {
 export const CLINE_LAUNCH_SPEC: AcpLaunchSpec = {
   agent: 'cline',
   command: 'cline',
-  // Nothing is auto-approved, so Orca answers every permission request.
+  // Nothing is auto-approved, so Kairo answers every permission request.
   args: () => ['--acp'],
   // Otherwise sessions move into Cline's background hub, whose tools keep the environment of the
   // process that started it rather than the chat's own (checked on 3.0.75).

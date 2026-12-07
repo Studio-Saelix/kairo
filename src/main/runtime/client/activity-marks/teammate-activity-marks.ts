@@ -1,4 +1,4 @@
-// A workspace teammate's own Activity marks on this host (teammate-rules.ts rule 6): one registry per Orca
+// A workspace teammate's own Activity marks on this host (teammate-rules.ts rule 6): one registry per Kairo
 // account over its own slot in the UI state, so their read, clear or unread never moves the owner's marks,
 // and a change to theirs is told to them alone.
 import type { PersistedUIState } from '../../../../shared/orca-profiles/persisted-ui-state-types'

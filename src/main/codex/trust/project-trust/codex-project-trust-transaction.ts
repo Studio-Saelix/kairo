@@ -170,12 +170,12 @@ export function listCodexProjectTrustOwnedConfigs(
   return openLedger(ledgerPath).listConfigFiles(projectPath)
 }
 
-// Why: the separator below a table belongs to what follows it, not to the table Orca wrote.
+// Why: the separator below a table belongs to what follows it, not to the table Kairo wrote.
 function withoutTrailingSeparator(bytes: string): string {
   return bytes.replace(/[\r\n]+$/, '')
 }
 
-/** Removes the table only while it still holds exactly what Orca wrote; throws to keep the record for a retry. */
+/** Removes the table only while it still holds exactly what Kairo wrote; throws to keep the record for a retry. */
 export function removeOrcaCreatedProjectTrust(
   configPath: string,
   projectPath: string,
@@ -196,7 +196,7 @@ export function removeOrcaCreatedProjectTrust(
       currentTable === null ||
       withoutTrailingSeparator(currentTable) !== withoutTrailingSeparator(ownedTable)
     ) {
-      // Why: the bytes at the path are no longer what Orca wrote, so the record no longer vouches
+      // Why: the bytes at the path are no longer what Kairo wrote, so the record no longer vouches
       // for the table — dropping it keeps a later pass from deleting someone else's replacement.
       ledger.forget(configPath, projectPath)
       return

@@ -1,6 +1,6 @@
-// A bot's message as its agent reads it: Orca's line on who asked and where, then each part of what
-// came before and the message itself, fenced under its own Orca line so no part can pose as
-// another's or as Orca, then Orca's notes for the agent (where it was asked, an automation the
+// A bot's message as its agent reads it: Kairo's line on who asked and where, then each part of what
+// came before and the message itself, fenced under its own Kairo line so no part can pose as
+// another's or as Kairo, then Kairo's notes for the agent (where it was asked, an automation the
 // message matched).
 // The chat shows only the message (connectorMessageShownText).
 import type {
@@ -34,7 +34,7 @@ const MAX_NAME_LENGTH = 64
 const APP_ROLE = ', another app your owner lets ask you (not a person, not your owner)'
 // Source-assigned ids only: a value with anything else is left out rather than escaped.
 const SOURCE_ID = /^[A-Za-z0-9._/#-]+$/
-const LABEL = /^\[(?:Orca|Kairo): [^\n]*\]$/
+const LABEL = /^\[(?:Kairo|Kairo): [^\n]*\]$/
 const OPENER = /^<{3,}$/
 
 const sourceId = (id: string): string | null => (SOURCE_ID.test(id) ? id : null)
@@ -100,7 +100,7 @@ export function connectorAskerHeader(source: ConnectorSource, asker: ConnectorAs
   // as an app's.
   const person = asker.role === 'owner' ? ' (your owner)' : ', who has access (not your owner)'
   const role = asker.app ? APP_ROLE : person
-  // Another Orca bot wrote it for them: its words, which may carry what that bot read.
+  // Another Kairo bot wrote it for them: its words, which may carry what that bot read.
   const via = asker.via
     ? ` · written for them by their Kairo bot ${personText(source, asker.via)}, so the words are that bot's`
     : ''
@@ -152,12 +152,12 @@ function contextPart(
   }
 }
 
-// What may go on an Orca line from a bare mention's request: anything else is left out, never escaped.
+// What may go on a Kairo line from a bare mention's request: anything else is left out, never escaped.
 const SLACK_MESSAGE_REF = /^slack:[A-Z0-9]+:[A-Z0-9]+:\d+\.\d+:\d+\.\d+$/
 const FILE_ID = /^[A-Za-z0-9_-]{1,64}$/
 const FILE_TYPE = /^[a-z0-9.+-]{1,64}\/[a-z0-9.+-]{1,64}$/i
 
-// A part of the request Orca doesn't carry: the bot asks for it rather than guessing.
+// A part of the request Kairo doesn't carry: the bot asks for it rather than guessing.
 const notShown = (what: string) =>
   `[Kairo: part of their request isn't shown here (${what}); ask them for it before acting on that part]`
 
@@ -172,7 +172,7 @@ function earlierOwnFile(file: EarlierOwnFile, ref: string | null): string {
   return `[Kairo: file ${file.id}: ${name}${type}; \`kairo slack read ${ref} --download ${file.id}\` saves it]`
 }
 
-// A bare mention's request: the asker's own messages before it, each fenced under its own Orca line.
+// A bare mention's request: the asker's own messages before it, each fenced under its own Kairo line.
 function earlierOwnParts(earlier: ConnectorEarlierOwn): string[] {
   return [
     ...(earlier.more ? [notShown('they wrote more before these')] : []),
@@ -198,7 +198,7 @@ function earlierOwnParts(earlier: ConnectorEarlierOwn): string[] {
 const THREAD_READ_LIMIT = 100
 const THREAD_READS = 3
 
-/** Orca's note on a chat's first message when it was a reply partway through a Slack thread: where
+/** Kairo's note on a chat's first message when it was a reply partway through a Slack thread: where
  *  the thread is, and a bounded way to read it. What the cloud read of the thread can be partial or
  *  empty, and without this the bot can't tell it is in one. Where the `more` line already names the
  *  read, the note only bounds it. Null for a top-level post, a DM, or any other source. */
@@ -238,7 +238,7 @@ function waitedText(ms: number): string {
   return hours === 1 ? '1 hour' : `${hours} hours`
 }
 
-/** Orca's line on when a message was sent, for the agent to judge whether it still applies. Null
+/** Kairo's line on when a message was sent, for the agent to judge whether it still applies. Null
  *  for a live message, unless it is one of several sent together. */
 export function connectorSentLine(
   sent: ConnectorMessageTiming | undefined,
@@ -254,7 +254,7 @@ export function connectorSentLine(
 }
 
 /** Messages without an asker (an older cloud's, or a thread no bot answers) that waited together,
- *  each under when it was sent where that says something, then Orca's note. */
+ *  each under when it was sent where that says something, then Kairo's note. */
 export function connectorPlainMessages(
   messages: readonly { text: string; sent?: ConnectorMessageTiming }[],
   note?: string
@@ -310,7 +310,7 @@ export function connectorMessageShownText(text: string): string | null {
   let index = 2
   while (index < lines.length) {
     const label = lines[index] ?? ''
-    // Only Orca's note can follow the messages, after a blank line.
+    // Only Kairo's note can follow the messages, after a blank line.
     if (label === '' && messages.length > 0) {
       break
     }
@@ -341,7 +341,7 @@ type ShownMessage = {
   asker?: { source?: string }
 }
 
-/** A message as the chat shows it: one Orca delivered to a bot as its asker's words alone. Keyed on
+/** A message as the chat shows it: one Kairo delivered to a bot as its asker's words alone. Keyed on
  *  the host-written flag, so typed text shaped like a prompt shows as typed. A Slack message's
  *  blocks read as Slack shows it (copy, titles), and `drawnMarkdown` is the form the chat draws. */
 export function connectorMessageShown(message: ShownMessage): {

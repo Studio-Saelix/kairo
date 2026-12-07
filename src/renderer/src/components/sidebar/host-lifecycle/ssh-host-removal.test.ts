@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { removeSshHostAndWorkspaces, type SshHostRemovalApi } from './ssh-host-removal'
 
-const MANAGED_HOST_REFUSAL = new Error('Orca runs on this host.')
+const MANAGED_HOST_REFUSAL = new Error('Kairo runs on this host.')
 const never = (): boolean => false
 
 function fakeApi(overrides: Partial<SshHostRemovalApi> = {}): SshHostRemovalApi {

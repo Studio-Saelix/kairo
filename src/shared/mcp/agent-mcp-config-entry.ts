@@ -1,5 +1,5 @@
-// One MCP server entry as an agent's own config (or a pasted config) spells it, read into Orca's
-// server shape. An entry Orca can't carry faithfully reads as null, so it stays in the agent.
+// One MCP server entry as an agent's own config (or a pasted config) spells it, read into Kairo's
+// server shape. An entry Kairo can't carry faithfully reads as null, so it stays in the agent.
 import {
   BOT_TOOL_NAME_PATTERN,
   BotToolServerSchema,
@@ -63,7 +63,7 @@ function stringList(value: unknown): string[] | null {
   return Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : null
 }
 
-/** Orca's server names are narrower than agents' keys (`my.server`, `My Server`). */
+/** Kairo's server names are narrower than agents' keys (`my.server`, `My Server`). */
 export function mcpServerNameFromConfigName(configName: string, fallbackDetail: string): string {
   if (BOT_TOOL_NAME_PATTERN.test(configName)) {
     return configName
@@ -97,7 +97,7 @@ function commandFields(command: unknown, args: unknown, env: unknown): ServerFie
   return { command, args: argList, ...(envMap ? { env: envMap } : {}) }
 }
 
-// Keys each dialect may hold beside the ones read into Orca's shape. Anything else (tool filters,
+// Keys each dialect may hold beside the ones read into Kairo's shape. Anything else (tool filters,
 // OAuth clients, token files, working folders, exposure) changes what the server does, so the
 // entry stays in its agent rather than being moved without it.
 const MCP_JSON_HARMLESS_KEYS = new Set([
@@ -189,9 +189,15 @@ function mcpJsonFields(entry: Record<string, unknown>, dialect: AgentMcpConfigDi
       : null
   }
   if (entry.httpUrl !== undefined) {
-    return type === undefined ? remoteFields(entry.httpUrl, entry.headers) : null
+    // Untyped httpUrl keeps Gemini's precedence over url (pasted Gemini configs). Outside Gemini, a
+    // typed entry that also has url is left in its agent, which would connect to that url.
+    const readsHttpUrl =
+      type === undefined ||
+      (isStreamableHttp(type) &&
+        (dialect === 'gemini' || (entry.url ?? entry.serverUrl) === undefined))
+    return readsHttpUrl ? remoteFields(entry.httpUrl, entry.headers) : null
   }
-  // Gemini reads a bare `url` as SSE; Orca's servers speak streamable HTTP only.
+  // Gemini reads a bare `url` as SSE; Kairo's servers speak streamable HTTP only.
   if (dialect === 'gemini' && type !== 'http') {
     return null
   }
@@ -239,7 +245,7 @@ function entryFields(entry: Record<string, unknown>, dialect: AgentMcpConfigDial
   }
 }
 
-/** Whether the agent keeps the entry but doesn't start it, whether or not Orca can carry it. */
+/** Whether the agent keeps the entry but doesn't start it, whether or not Kairo can carry it. */
 export function agentMcpConfigEntryDisabled(
   entry: Record<string, unknown>,
   dialect: AgentMcpConfigDialect
@@ -250,7 +256,7 @@ export function agentMcpConfigEntryDisabled(
 }
 
 /**
- * Null when Orca can't run the entry exactly as its agent does: SSE, a key Orca would drop (tool
+ * Null when Kairo can't run the entry exactly as its agent does: SSE, a key Kairo would drop (tool
  * filters, OAuth client, token file, working folder), a value the agent substitutes, a bad value.
  */
 export function agentMcpConfigEntry(
@@ -291,7 +297,7 @@ export function agentMcpServerMergeKey(configName: string, server: BotToolServer
 
 const ORCA_LAUNCHER = /(^|[\\/])orca(-[a-z]+)?(\.(cmd|exe))?$/i
 
-/** Whether the server runs Orca's own `kairo mcp connect` / `kairo mcp exec` bridge command. */
+/** Whether the server runs Kairo's own `kairo mcp connect` / `kairo mcp exec` bridge command. */
 export function hasOrcaBridgeCommand(server: BotToolServer): boolean {
   if ('url' in server) {
     return false
@@ -306,8 +312,8 @@ export function hasOrcaBridgeCommand(server: BotToolServer): boolean {
 }
 
 /**
- * An entry Orca keeps in an agent's file itself: the `kairo mcp connect` / `kairo mcp exec` bridge,
- * possibly behind `cmd /c`, which pins Orca's data folder. Never listed as the agent's own.
+ * An entry Kairo keeps in an agent's file itself: the `kairo mcp connect` / `kairo mcp exec` bridge,
+ * possibly behind `cmd /c`, which pins Kairo's data folder. Never listed as the agent's own.
  */
 export function isOrcaOwnedAgentMcpServer(server: BotToolServer): boolean {
   if ('url' in server) {

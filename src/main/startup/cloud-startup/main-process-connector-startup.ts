@@ -18,7 +18,7 @@ import type { SharedBotHosts } from '../../bots/shared-with-me/shared-bot-hosts'
 let sharedBotHosts: SharedBotHosts | null = null
 
 /**
- * The desktop's or Electron `orca serve`'s connector, as this process's own Orca account.
+ * The desktop's or Electron `kairo serve`'s connector, as this process's own Kairo account.
  * Created before the window exists, so its sign-in and sign-out hooks always find it.
  */
 export function installMainProcessConnectorCloud(serve: boolean): void {
@@ -34,7 +34,7 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
     kind: serve ? 'serve' : 'desktop',
     isFenced: () => state.isQuitting
   })
-  // `orca serve` runs agents too, with its own offscreen browser or a paired desktop's.
+  // `kairo serve` runs agents too, with its own offscreen browser or a paired desktop's.
   installGoogleSetupHostWatch(runtime, {
     setStandingDownloadClaim: (resolver) => browserManager.setStandingDownloadClaim(resolver),
     getWorktreeIdForTab: (id) => browserManager.getWorktreeIdForTab(id),

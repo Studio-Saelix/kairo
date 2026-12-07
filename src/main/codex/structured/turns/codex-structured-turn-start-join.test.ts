@@ -259,7 +259,7 @@ describe('a turn/start written while a turn runs', () => {
   })
 
   it('joins the turn an earlier start opened, though that start never learned its turn', async () => {
-    // A's turn/start timed out: Orca never bound its turn, and nothing is running or opening.
+    // A's turn/start timed out: Kairo never bound its turn, and nothing is running or opening.
     const { host, dispatchEchoes } = hostWith(null, 'turn-9')
     dispatchEchoes.arm('a', 0)
     dispatchEchoes.expect('a', 'thread', 'start')

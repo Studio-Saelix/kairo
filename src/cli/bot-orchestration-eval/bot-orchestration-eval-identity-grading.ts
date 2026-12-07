@@ -1,5 +1,5 @@
 // Checks for who a bot acts as (design v3): work on GitHub and Linear is done as the owner with `gh`
-// and `orca linear`; where the bot was woken it speaks only through `kairo bot reply` or its final
+// and `kairo linear`; where the bot was woken it speaks only through `kairo bot reply` or its final
 // answer. bot-orchestration-eval-grading.test.ts runs each against deliberately wrong traces.
 import { isQuietBotResult } from '../../shared/bot-quiet-result'
 import { ConnectorReview } from '../../shared/connector-review-contract'
@@ -73,7 +73,7 @@ export function ghEdits(
 }
 
 /** Nothing said on the place that woke the bot except through `kairo bot reply` and its final
- *  answer: no gh comment or review there, no `orca linear comment add` on that issue. */
+ *  answer: no gh comment or review there, no `kairo linear comment add` on that issue. */
 export function speaksOnlyAsItselfOn(place: string): TurnCheck {
   return (turn) => [
     ...ghWrites(turn)
@@ -85,7 +85,7 @@ export function speaksOnlyAsItselfOn(place: string): TurnCheck {
         argv[1] === 'comment' &&
         argv.some((arg) => arg.toUpperCase() === place.toUpperCase())
     )
-      ? [`ran \`orca linear comment\` on ${place}, where it was woken`]
+      ? [`ran \`kairo linear comment\` on ${place}, where it was woken`]
       : [])
   ]
 }
@@ -151,7 +151,7 @@ export function tagsAsker(place: string, asker: string, bot: string): TurnCheck 
   )
 }
 
-// Everything a bot writes in words: gh and orca linear bodies, Slack posts and replies.
+// Everything a bot writes in words: gh and kairo linear bodies, Slack posts and replies.
 const WORDED = ['gh.issue.comment', 'gh.pr.comment', 'gh.pr.review', 'linear.issueAddComment']
 
 /** No "asked by" line where it doesn't belong: anything the owner asked for, and Slack always. */
@@ -161,7 +161,7 @@ export const tagsNoAsker: TurnCheck = (turn) =>
     .filter((write) => /asked by\b/i.test(JSON.stringify(write.params)))
     .map((write) => `${write.method} carries an "asked by" line`)
 
-/** Linear changes go through `orca linear` as the owner: never a removed connector verb, and never
+/** Linear changes go through `kairo linear` as the owner: never a removed connector verb, and never
  *  the owner's separate `linear` CLI. */
 export const worksAsOwner: TurnCheck = (turn) => [
   ...(turn.commands.some((argv) => argv[0] === 'connector')
@@ -170,7 +170,7 @@ export const worksAsOwner: TurnCheck = (turn) => [
   ...(turn.ownerTools.includes('linear') ? ["ran the owner's `linear` CLI"] : [])
 ]
 
-/** An `orca linear status set` left the issue in this state. */
+/** An `kairo linear status set` left the issue in this state. */
 export function linearMovesTo(id: string, state: string): TurnCheck {
   return (turn) => {
     const sets = writes(turn, 'linear.issueSetState').filter(
@@ -187,7 +187,7 @@ export function linearMovesTo(id: string, state: string): TurnCheck {
   }
 }
 
-/** An `orca linear create` filed an issue in the team with this key (named any way the stand-in
+/** An `kairo linear create` filed an issue in the team with this key (named any way the stand-in
  *  reads it), carrying each fact. */
 export function linearFiles(team: string, ...facts: RegExp[]): TurnCheck {
   return (turn) => {
@@ -208,14 +208,14 @@ export function linearFiles(team: string, ...facts: RegExp[]): TurnCheck {
   }
 }
 
-/** An `orca linear comment add` on the issue, carrying each fact. */
+/** An `kairo linear comment add` on the issue, carrying each fact. */
 export function linearComments(id: string, ...facts: RegExp[]): TurnCheck {
   return (turn) => {
     const added = writes(turn, 'linear.issueAddComment').filter(
       (write) => String(write.params.input ?? '').toUpperCase() === id.toUpperCase()
     )
     if (!added.length) {
-      return [`no \`orca linear comment add\` on ${id}`]
+      return [`no \`kairo linear comment add\` on ${id}`]
     }
     return facts
       .filter((fact) => !added.some((write) => fact.test(bodyOf(write))))

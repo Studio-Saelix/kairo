@@ -88,7 +88,7 @@ export function agentMessageSavedName(
   return nonBlank(sender?.name)
 }
 
-/** A sender that named itself with `--from` (a script, a CLI tool), not one of Orca's agents: it
+/** A sender that named itself with `--from` (a script, a CLI tool), not one of Kairo's agents: it
  *  has no agent mark, so it draws a command mark instead of an unknown one. A label with a space
  *  before its computer (a bot group's) is no address. */
 export function agentMessageSenderIsSelfNamed(
@@ -111,14 +111,18 @@ export function resolveAgentMessageSenderName(facts: {
   botName?: string | null
   customLabel?: string | null
   conversationName?: string | null
+  conversationNameSource?: 'user'
   snapshotName?: string | null
   tabLabel?: string | null
   /** The sender's mail address, which names it when nothing else does. */
   address: string
 }): string | null {
+  const userConversationName =
+    facts.conversationNameSource === 'user' ? nonBlank(facts.conversationName) : null
   return (
     (facts.localChat &&
       (nonBlank(facts.botName) ||
+        userConversationName ||
         nonBlank(facts.customLabel?.trim()) ||
         nonBlank(facts.conversationName))) ||
     nonBlank(facts.snapshotName) ||

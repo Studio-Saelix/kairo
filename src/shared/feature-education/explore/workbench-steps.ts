@@ -1,4 +1,4 @@
-// Match agents-orchestration-steps so Explore Orca renders both step sequences through the same rail/body.
+// Match agents-orchestration-steps so Explore Kairo renders both step sequences through the same rail/body.
 
 export type WorkbenchStepId = 'terminal' | 'editor' | 'browser'
 

@@ -78,7 +78,7 @@ export const PluginDevUnloadParams = lazyZodSchema(() =>
     })
 )
 
-/** `orca plugin dev emit`: the host checks `event` against its own event list so older names get a clear refusal. */
+/** `kairo plugin dev emit`: the host checks `event` against its own event list so older names get a clear refusal. */
 export const PluginDevEmitParams = lazyZodSchema(() =>
   z
     .object({
@@ -92,10 +92,10 @@ export const PluginDevEmitParams = lazyZodSchema(() =>
     })
 )
 
-/** `orca plugin dev hook`: one hook through a development plugin's worker alone. */
+/** `kairo plugin dev hook`: one hook through a development plugin's worker alone. */
 export const PluginDevHookParams = PluginDevEmitParams
 
-/** `orca plugin dev request`: one `plugin.request` to a development plugin's worker. */
+/** `kairo plugin dev request`: one `plugin.request` to a development plugin's worker. */
 export const PluginDevRequestParams = lazyZodSchema(() =>
   z
     .object({
@@ -137,7 +137,7 @@ const pluginKeyParam = lazyZodSchema(() =>
 )
 const contributionIdParam = lazyZodSchema(() => z.string().min(1).max(128))
 
-/** `orca plugin open`: a panel (default: the first) or, with `filePath`, a file in its editor. */
+/** `kairo plugin open`: a panel (default: the first) or, with `filePath`, a file in its editor. */
 export const PluginOpenParams = lazyZodSchema(() =>
   z
     .object({
@@ -170,7 +170,7 @@ export const PluginShotParams = lazyZodSchema(() =>
 export const PLUGIN_SHOT_MIN_HEIGHT = 120
 export const PLUGIN_SHOT_MAX_HEIGHT = 4000
 
-/** `orca plugin shot --editor`: its own method, so an older host fails `method_not_found`
+/** `kairo plugin shot --editor`: its own method, so an older host fails `method_not_found`
  *  instead of quietly shooting the plugin's panel. */
 export const PluginShotEditorParams = lazyZodSchema(() =>
   z.object({
@@ -186,7 +186,7 @@ export const PluginShotEditorParams = lazyZodSchema(() =>
   })
 )
 
-/** `orca plugin shot --status-bar` / `--window`: Orca's own chrome, where plugins draw too. */
+/** `kairo plugin shot --status-bar` / `--window`: Kairo's own chrome, where plugins draw too. */
 export const PluginShotChromeParams = lazyZodSchema(() =>
   z.object({
     pluginKey: pluginKeyParam,
@@ -195,7 +195,7 @@ export const PluginShotChromeParams = lazyZodSchema(() =>
   })
 )
 
-// Why the render lane's cap: the same bytes a live panel may send Orca for one tree.
+// Why the render lane's cap: the same bytes a live panel may send Kairo for one tree.
 export const PLUGIN_SHOT_REPLAY_MAX_TREE_BYTES = PLUGIN_DECLARATIVE_RENDER_LANE.maxBytes
 
 function jsonBytes(value: unknown): number {
@@ -206,7 +206,7 @@ function jsonBytes(value: unknown): number {
   }
 }
 
-/** `orca plugin shot --scenario`: a tree the CLI rendered locally, drawn detached from the plugin.
+/** `kairo plugin shot --scenario`: a tree the CLI rendered locally, drawn detached from the plugin.
  *  Its own method so an older host fails `method_not_found` instead of shooting the live panel. */
 export const PluginShotReplayParams = lazyZodSchema(() =>
   z.object({

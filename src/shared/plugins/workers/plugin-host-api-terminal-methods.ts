@@ -11,7 +11,7 @@ import {
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
 /** Terminals of any workspace, by the ids `terminal.read` and `terminal.sendText` take. Each runs
- *  the runtime method `orca terminal list|focus|close` runs, on the host that owns the terminal. */
+ *  the runtime method `kairo terminal list|focus|close` runs, on the host that owns the terminal. */
 
 const terminalListParams = lazyZodSchema(() =>
   z.strictObject({ workspaceId: pluginWorkspaceIdSchema })
@@ -37,7 +37,7 @@ const terminalTargetParams = lazyZodSchema(() =>
 )
 const terminalFocusResult = lazyZodSchema(() =>
   z.object({
-    /** False when Orca's window did not move to the terminal: a newer focus request won, or the
+    /** False when Kairo's window did not move to the terminal: a newer focus request won, or the
      *  window could not show it. */
     focused: z.boolean()
   })

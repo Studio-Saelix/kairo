@@ -24,7 +24,7 @@ __orca_has_feature() { [[ "$_orca_shell_features" == *",$1,"* ]]; }`
 
 export const SHELL_STARTUP_IDENTITY_MARKER_BLOCK = `__orca_has_feature identity && printf "\\033]777;orca-shell-start:%s\\007" "$$"`
 
-// Restore and consume ZDOTDIR before user startup files; reject stale Orca wrapper paths.
+// Restore and consume ZDOTDIR before user startup files; reject stale Kairo wrapper paths.
 export const ZSH_ZDOTDIR_HANDBACK_BLOCK = `__orca_usable_zdotdir() {
   [[ -n "\${1:-}" ]] || return 1
   [[ "$1" != */shell-ready/zsh ]] || return 1

@@ -48,7 +48,7 @@ describe('resolveSourceControlAiForOperation with an account model listing', () 
         modelOverridesByOperation: { branchName: { selectedModelByAgent: { codex: 'gpt-5.5' } } }
       })
     ).toBe('gpt-6.1-terra')
-    // A listing without a default and without Orca's default runs its first model.
+    // A listing without a default and without Kairo's default runs its first model.
     expect(
       resolveCodexModel({
         discoveredModelsByAgentByHost: {

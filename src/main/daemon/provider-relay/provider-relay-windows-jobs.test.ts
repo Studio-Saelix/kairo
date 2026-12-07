@@ -89,7 +89,7 @@ describe('Windows relay job lifetime', () => {
     expect([state.released, state.terminated]).toEqual([1, 0])
   })
 
-  it('terminates the job at root exit when Orca explicitly closed the agent', async () => {
+  it('terminates the job at root exit when Kairo explicitly closed the agent', async () => {
     const { relay, relays, jobs, job, managed, exited } = makeHarness({ closeRequested: true })
     relays.set('r1', relay)
     jobs.adopt('r1', job, managed, () => {})

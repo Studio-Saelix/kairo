@@ -176,7 +176,7 @@ export function renderResourceUsagePopoverBody(
           />
         )}
 
-        {/* Why: after the always-present Orca row, on the text edge, so it reads as a note rather than a row. */}
+        {/* Why: after the always-present Kairo row, on the text edge, so it reads as a note rather than a row. */}
         {listsNothing && resourceSnapshot && (
           <p className="px-2 py-1.5 text-2xs text-muted-foreground">
             {t('resourceManager.noWorkspacesRunning', 'No workspaces or agents running')}

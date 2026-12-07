@@ -59,12 +59,12 @@ export type TerminalWorkerApprovalHold = {
   refinable: boolean
   /** Its PostToolUse or PostToolUseFailure arrived while an answer was in flight: the tool ran. */
   ranSeen: boolean
-  /** The decision Orca wrote and Claude took; set once answered. */
+  /** The decision Kairo wrote and Claude took; set once answered. */
   answeredWith?: 'allow' | 'deny'
   expiresAt?: string
   /** The coordinator was told about it, so it is owed one closing line. */
   reported: boolean
-  /** How Orca closed it, once closed other than by its own answer. */
+  /** How Kairo closed it, once closed other than by its own answer. */
   closedAs?: TerminalWorkerApprovalCloseHow | null
   timer: { cancel: () => void } | null
 }
@@ -98,7 +98,7 @@ export function holdIsPersonOnly(
 }
 
 /** An allow Claude will not take: its check is one only a person at the terminal may approve, or it
- *  dropped Orca's allow and still asks. */
+ *  dropped Kairo's allow and still asks. */
 export function droppedAllowRefusal(
   hold: TerminalWorkerApprovalHold,
   input: { approvalId: string; decision: 'allow' | 'deny' }
@@ -121,7 +121,7 @@ export type TerminalWorkerApprovalAnswer =
       ok: true
       approval: WorkerApprovalPayload
       optionLabel?: string
-      /** False when the terminal answer could not carry a reason, so Orca mails it separately. */
+      /** False when the terminal answer could not carry a reason, so Kairo mails it separately. */
       reasonDelivered?: boolean
     }
   | {
@@ -153,7 +153,7 @@ export function holdPayload(
   return redactWorkerApprovalPayload(outcome ? closedApproval(open, outcome) : open)
 }
 
-/** Whether Claude took the answer Orca just wrote to this hook. Claude takes a hook's answer at once,
+/** Whether Claude took the answer Kairo just wrote to this hook. Claude takes a hook's answer at once,
  *  so its dialog leaves or its tool runs; it records an allow only with the tool's result, which a
  *  long command delays, so only a record already there can name a person or the auto-block. */
 export async function claudeTookAnswer(

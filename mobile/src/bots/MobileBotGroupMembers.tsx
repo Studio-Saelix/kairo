@@ -25,6 +25,7 @@ import {
   botGroupPickOrder,
   botGroupUnchanged
 } from '../../../src/shared/bots/bot-group-pick'
+import { sliceAtCodeUnitLimit } from '../../../src/shared/text/surrogate-safe-text-slice'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useThemedStyles } from '../theme/themed-styles'
 
@@ -229,7 +230,7 @@ export function MobileBotGroupMembers({
           <SettingsNote>
             {t(
               'bots.groups.remoteOnComputer',
-              'Add or remove bots from other computers in Orca on {{host}}.',
+              'Add or remove bots from other computers in Kairo on {{host}}.',
               { host: hostName }
             )}
           </SettingsNote>
@@ -278,5 +279,5 @@ function suggestName(
       : suggestion.key === 'suggestThree'
         ? t('bots.groups.suggestThree', '{{a}}, {{b}} & {{c}}', suggestion.values)
         : t('bots.groups.suggestMore', '{{a}}, {{b}} & {{count}} more', suggestion.values)
-  return text.slice(0, BOT_GROUP_NAME_MAX_LENGTH)
+  return sliceAtCodeUnitLimit(text, BOT_GROUP_NAME_MAX_LENGTH)
 }

@@ -14,7 +14,16 @@ import type { DispatchContextRow } from '../../db/orchestration-records'
 import { observeWorker } from './worker-presence-report'
 import { readWorkerPresence } from '../../db/worker-presence/worker-presence-store'
 import { redactFailure } from './worker-turn-stop-wording'
-import { presenceReportId, type WorkerTurnStopReportDeps } from './worker-turn-stop-report'
+import {
+  presenceReportId,
+  sendWorkerReport,
+  type WorkerTurnStopReportDeps
+} from './worker-turn-stop-report'
+import {
+  autoContinueReportId,
+  isAntigravityNotFoundTurn,
+  runAntigravityNotFoundContinue
+} from './chat-worker-not-found-continue'
 import { readChatWorkerUsageLimit } from './chat-worker-usage-limit-read'
 import { parsePayload } from './chat-worker-usage-limit-stall-report'
 import { dispatchReportMailbox } from '../reports/dispatch-report-mailbox'
@@ -156,13 +165,14 @@ export async function escalateChatWorkerError(
     const { kind } = error
     const text = redactFailure(error.text)
     const detail = error.detail && redactFailure(error.detail)
+    const notFoundCandidate = isAntigravityNotFoundTurn(request, error)
     const limit =
       kind === 'usageLimitReached' && request.kind === 'turn'
         ? await readChatWorkerUsageLimit(request.sessionId, request.id)
         : null
-    // A worker an earlier Orca started that can't come back after the restart: nothing runs it, and each
+    // A worker an earlier Kairo started that can't come back after the restart: nothing runs it, and each
     // mail would only fail the same restart again, so the Dispatch fails once and its Task can start
-    // again. Unknown liveness is no proof, and a worker of this Orca, or a chat assigned a Task directly
+    // again. Unknown liveness is no proof, and a worker of this Kairo, or a chat assigned a Task directly
     // (it has no worker row to say who started it), reports a rest as before.
     const startedEarlier = (dispatchId: string): boolean => {
       const worker = db.getWorkerDispatch(dispatchId)
@@ -176,13 +186,17 @@ export async function escalateChatWorkerError(
         ? (await restart.runLiveness(request.sessionId).catch(() => 'unverifiable')) === 'exited'
         : false
     for (const { dispatch, from } of targets) {
+      const dispatchOpen = () => {
+        const current = db.getDispatchContextById(dispatch.id)
+        return (
+          (current?.status === 'pending' || current?.status === 'dispatched') &&
+          current.assignee_handle === dispatch.assignee_handle
+        )
+      }
+      const dispatchCurrent = () =>
+        dispatchOpen() && !movedOnSince(db, dispatch.id, seen.get(dispatch.id))
       // The journal read awaited: the Dispatch may have settled, or the worker moved on.
-      const current = db.getDispatchContextById(dispatch.id)
-      if (
-        (current?.status !== 'pending' && current?.status !== 'dispatched') ||
-        current.assignee_handle !== dispatch.assignee_handle ||
-        movedOnSince(db, dispatch.id, seen.get(dispatch.id))
-      ) {
+      if (!dispatchCurrent()) {
         continue
       }
       if (
@@ -213,6 +227,51 @@ export async function escalateChatWorkerError(
         )
         continue
       }
+      let autoContinueExhausted = false
+      if (notFoundCandidate && !db.isWorkerStopRequested(dispatch.id)) {
+        const outcome = await runAntigravityNotFoundContinue({
+          db,
+          dispatch,
+          request,
+          isDispatchCurrent: () => dispatchCurrent() && !db.isWorkerStopRequested(dispatch.id),
+          isDispatchOpen: () => dispatchOpen() && !db.isWorkerStopRequested(dispatch.id),
+          recordContinued: () =>
+            sendWorkerReport(
+              db,
+              { kind: 'local', dispatch },
+              {
+                from,
+                reason: 'errored',
+                lastOutput: undefined,
+                requestError: {
+                  text,
+                  autoContinued: true,
+                  facts: {
+                    sessionId: request.sessionId,
+                    agent: request.agent,
+                    turnOutcome: request.outcome,
+                    requestId: request.id,
+                    error: text,
+                    autoContinued: true
+                  }
+                }
+              },
+              autoContinueReportId(dispatch.id),
+              deps
+            )
+        })
+        if (
+          outcome === 'continued' ||
+          outcome === 'already-continued-this-turn' ||
+          outcome === 'superseded'
+        ) {
+          continue
+        }
+        autoContinueExhausted = outcome === 'budget-spent'
+        if (!dispatchCurrent()) {
+          continue
+        }
+      }
       observeWorker(
         db,
         { kind: 'local', dispatch },
@@ -221,7 +280,7 @@ export async function escalateChatWorkerError(
           fence: `${REQUEST_FENCE}${request.sessionId}:${request.kind}:${request.id}`,
           legacyStopKey: `request:${request.kind}:${request.id}`,
           legacyReportId: escalationId(dispatch.id, request),
-          // The limit was the worker's last news and Orca still continues it: no news. Safe for any
+          // The limit was the worker's last news and Kairo still continues it: no news. Safe for any
           // turn because coordinator mail waits behind a usage-limited turn (readFailedTurnHold).
           ...(limit?.continues && lastReportWasUsageLimit(db, dispatch, from)
             ? { unreported: true as const }
@@ -235,6 +294,7 @@ export async function escalateChatWorkerError(
               ...(detail ? { detail } : {}),
               ...(kind ? { kind } : {}),
               ...(limit ? { usageLimit: limit } : {}),
+              ...(autoContinueExhausted ? { autoContinueExhausted: true as const } : {}),
               facts: {
                 sessionId: request.sessionId,
                 agent: request.agent,
@@ -249,7 +309,8 @@ export async function escalateChatWorkerError(
                 ...(limit?.continuesAt !== undefined
                   ? { continuesAt: new Date(limit.continuesAt).toISOString() }
                   : {}),
-                ...(limit?.continues ? { orcaContinues: true } : {})
+                ...(limit?.continues ? { orcaContinues: true } : {}),
+                ...(autoContinueExhausted ? { autoContinueExhausted: true } : {})
               }
             }
           }

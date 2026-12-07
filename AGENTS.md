@@ -21,6 +21,10 @@ Kairo is Studio Saelix's independent product built on the MIT-licensed Orca code
 
 Where guidance overlaps, apply the upstream rule and the Kairo directive together; neither weakens the other. Local-first does not remove Orca's remote-host support, and economical compatibility does not justify permanent dead paths.
 
+# Never steal focus
+
+- Run tests and agent-launched apps with `ORCA_BACKGROUND_LAUNCH=1`. Never show, focus or activate windows on your desktop; use CDP screenshots of hidden renderers.
+
 # Checks
 
 - **Gate**: `pnpm check:changed` runs format, lint, typecheck, the tests that import your changes, and the ratchets your paths select, and prints only failures. Run it once when you are done editing (and again after a rebase or fix), then push. A pass is cached, so don't rerun it "to be sure", and don't also run `pnpm tc`, `pnpm lint`, or the full suite. Never `--no-verify`.

@@ -300,7 +300,7 @@ export class AgentSessionRecoveryCapsule {
     })
   }
 
-  /** Preserve records unreadable to this host for a compatible Orca. */
+  /** Preserve records unreadable to this host for a compatible Kairo. */
   clearAll(now: number, keep: KeepRecord = () => false): Promise<RecoveryDismissal> {
     return withFileTransactionLock(this.filePath, async () => {
       let state: Pick<RecoveryCapsuleState, 'entries' | 'failed'>

@@ -1,4 +1,4 @@
-// The agents shared with this Orca account, as main publishes them. Each is a host the app reaches by
+// The agents shared with this Kairo account, as main publishes them. Each is a host the app reaches by
 // its environment id, as a paired server (main signs in there with the share's key).
 import { useSyncExternalStore } from 'react'
 import type {
@@ -16,6 +16,7 @@ import {
 } from '../../../../../shared/execution-host/execution-host'
 import { setProjectsHiddenHosts } from '../../../../../shared/project/catalog/hidden-projects'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
+import { parseSharedFolderWorkspaceId } from '../../../../../shared/workspace/identity/shared-folder-workspace-id'
 import { readBotHostListed, readHostBots } from '@/lib/bot-catalog-snapshot'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 
@@ -23,7 +24,7 @@ const NO_HOSTS: readonly SharedBotHostView[] = []
 const NO_REQUESTS: readonly SharedBotRequestView[] = []
 let views: readonly SharedBotHostView[] = NO_HOSTS
 let requests: readonly SharedBotRequestView[] = NO_REQUESTS
-// Whether this account's Orca Cloud takes shares; null until it answers either way.
+// Whether this account's Kairo Cloud takes shares; null until it answers either way.
 let sharing: boolean | null = null
 // Until main first answers, the list says nothing about which shares are gone.
 let hydrated = false
@@ -179,13 +180,24 @@ export type AgentHomeContext = {
 }
 
 /** The shares whose agent's Home is `folderWorkspaceId`, in the share list's order. */
-function homeShares(folderWorkspaceId: string, botId: string | undefined): SharedBotHostView[] {
+function homeShares(
+  folderWorkspaceId: string,
+  botId: string | undefined,
+  rows: readonly AgentHomeRow[] | undefined
+): SharedBotHostView[] {
+  const scoped = parseSharedFolderWorkspaceId(folderWorkspaceId)
+  if (scoped) {
+    return views.filter((view) => view.shareId === scoped.shareId)
+  }
+  const heldByNonShare =
+    rows?.some(
+      (row) => row.id === folderWorkspaceId && !isSharedBotHost(getRepoExecutionHostId(row))
+    ) ?? false
   return views.filter((view) => {
     const hostId = toRuntimeExecutionHostId(view.environmentId)
-    const bots = readHostBots(hostId)
     return (
-      bots.some((bot) => bot.folderWorkspaceId === folderWorkspaceId) ||
-      (botId !== undefined && view.botId === botId && !readBotHostListed(hostId))
+      readHostBots(hostId).some((bot) => bot.folderWorkspaceId === folderWorkspaceId) ||
+      (!heldByNonShare && botId !== undefined && view.botId === botId && !readBotHostListed(hostId))
     )
   })
 }
@@ -204,7 +216,7 @@ export function agentHomeHostId(
   if (scope?.type !== 'folder') {
     return null
   }
-  const shares = homeShares(scope.folderWorkspaceId, context.botId)
+  const shares = homeShares(scope.folderWorkspaceId, context.botId, context.rows)
   if (shares.length === 0) {
     return null
   }
@@ -242,7 +254,7 @@ export function agentHomeOwnerHostId(
   )
 }
 
-/** The one gate on every sharing entry: true only once this account's Orca Cloud answered its shares
+/** The one gate on every sharing entry: true only once this account's Kairo Cloud answered its shares
  *  route, so an older cloud (or none, or a paired web window) never offers sharing that would fail. */
 export function readTeamSharingOffered(): boolean {
   return sharing === true
@@ -255,11 +267,6 @@ export function useTeamSharingOffered(): boolean {
 /** The shares offered to this account that wait for its Accept or Decline. */
 export function useSharedBotRequests(): readonly SharedBotRequestView[] {
   return useSyncExternalStore(subscribeSharedBotHosts, () => requests)
-}
-
-/** Whether any share waits for an answer; changes to the shares themselves don't re-render. */
-export function useHasSharedBotRequest(): boolean {
-  return useSyncExternalStore(subscribeSharedBotHosts, () => requests.length > 0)
 }
 
 export function useSharedBotHosts(): readonly SharedBotHostView[] {

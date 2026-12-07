@@ -86,7 +86,7 @@ async function codexGithub(): Promise<{
 
 it('keeps a Codex config save that lands just before Move replaces the file', async () => {
   const { config, server, remove } = await codexGithub()
-  // Codex saves its config after Orca's last check of the bytes, before the new file goes in.
+  // Codex saves its config after Kairo's last check of the bytes, before the new file goes in.
   race.at = config
   race.save = () => writeFileSync(config, `model = "user-just-saved"\n\n${server}`)
   await remove()

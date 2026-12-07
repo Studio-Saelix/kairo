@@ -14,7 +14,7 @@ export type AgentJournalTurnLifecycle = {
   state: AgentJournalTurnLifecycleState
   /** Absent/unrecognized verdict means unknown, never success. completed alone proves nothing: provider API errors also finish turns. */
   outcome?: AgentJournalTurnOutcome
-  /** A cancellation Orca made only to take a newer message, not a Stop; the next turn answers. */
+  /** A cancellation Kairo made only to take a newer message, not a Stop; the next turn answers. */
   steered?: true
   /** Journal key of the user item that opened the turn. A lifecycle row may key
    *  itself when provider output opened a turn with no user item; absent means

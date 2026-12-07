@@ -17,7 +17,7 @@ const opener = (typedBy?: unknown) =>
     }
   }) as AgentJournalRenderItem
 
-// A thread the owner's conversation follows, its turn opened in Orca.
+// A thread the owner's conversation follows, its turn opened in Kairo.
 const endedOwnerTurn = (typedBy?: unknown) =>
   chatTurnFor('local', 'owner')({ opener: opener(typedBy), stamps: [] }).turnFor
 

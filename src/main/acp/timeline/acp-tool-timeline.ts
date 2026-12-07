@@ -120,7 +120,7 @@ export class AcpToolTimeline {
     return input === undefined ? body : { ...body, input }
   }
 
-  /** Orca inferred this task from a call that continued past its foreground wait. */
+  /** Kairo inferred this task from a call that continued past its foreground wait. */
   backgrounds = (toolCallId: string): boolean => this.backgrounded.has(toolCallId)
 
   /** Tasks inferred at turn end (or demoted once idle) stay out of live child work. */
@@ -284,7 +284,11 @@ export class AcpToolTimeline {
             kind: 'diff',
             path: content.path,
             patch: journalPayload(
-              boundedPatch(content.path, content.oldText ?? '', content.newText)
+              boundedPatch(
+                content.path,
+                content.oldText ?? (dialect.diffNullOldTextIsNewFile ? null : ''),
+                content.newText
+              )
             )
           },
           join

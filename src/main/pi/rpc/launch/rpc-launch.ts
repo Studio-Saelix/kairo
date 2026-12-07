@@ -32,7 +32,7 @@ export type PiRpcLaunchOptions = {
   skillDirs?: readonly string[]
   /** Absent: every tool Pi has. */
   tools?: PiToolLimit
-  /** Orca's background-work bridge for this launch; absent when it could not be prepared. */
+  /** Kairo's background-work bridge for this launch; absent when it could not be prepared. */
   backgroundWork?: PiBackgroundWorkLaunch
   /** The extension that registers a bot's own tools, and the servers it reads; absent: none. */
   botTools?: { extension: string; servers: string }

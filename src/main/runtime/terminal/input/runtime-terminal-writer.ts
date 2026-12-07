@@ -16,7 +16,7 @@ import {
 export type RuntimeTerminalWriteOptions = {
   inputSource?: TerminalInputSource
   inputKind: TerminalInputKind
-  /** Exempts Orca-internal writes whose exact bytes must not be rewritten by plugin hooks. */
+  /** Exempts Kairo-internal writes whose exact bytes must not be rewritten by plugin hooks. */
   bypassPluginHooks?: true
   signal?: AbortSignal
   /** performance.now() at arrival; bounds a queued frame's endpoint re-attach wait. */

@@ -1,6 +1,6 @@
 // The one owner of an agent's people list, for the Share dialog and Settings › Sharing alike: picks
 // wait as chips until Share adds them through its host, which emails each invite as its signed-in
-// account (the owner row); removes and re-sends too. Only Orca people: Slack and GitHub people are
+// account (the owner row); removes and re-sends too. Only Kairo people: Slack and GitHub people are
 // each connector's Who can ask. Every share asks Give access first, here, whoever draws the list.
 import { useRef, useState } from 'react'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import type { Bot } from '../../../../../shared/bot-types'
+import { botAccountDisplayName } from '../../../../../shared/bots/bot-home-of'
 import { botErrorMessage } from '../bot-presentation'
 import {
   teamSharePeople,
@@ -73,7 +74,7 @@ export function useBotTeamShareList(
   const removal = useRemoveTeammateAccess(bot)
   const owner =
     account?.state === 'signed-in' && account.email
-      ? { name: account.displayName ?? account.email, email: account.email }
+      ? { name: botAccountDisplayName(account) ?? account.email, email: account.email }
       : null
   const failed = (error: unknown) => toast.error(botErrorMessage(error))
   const stagedKeys = new Set(staged.map((suggestion) => suggestion.key))

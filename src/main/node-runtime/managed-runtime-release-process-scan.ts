@@ -1,5 +1,5 @@
 // Finds processes running from managed runtime releases whether or not they recorded themselves
-// (an older Orca's helpers, a record still being written), for reclaim only.
+// (an older Kairo's helpers, a record still being written), for reclaim only.
 
 import { lstat, readdir, readFile, readlink, realpath, stat } from 'node:fs/promises'
 import { basename, dirname } from 'node:path'

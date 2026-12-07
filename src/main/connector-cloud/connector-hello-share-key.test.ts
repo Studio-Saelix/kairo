@@ -1,5 +1,5 @@
 // The hello says this machine takes share deliveries, and carries the key held messages are sealed to
-// as soon as the RPC server has one, even when the connector said hello before it started (orca serve).
+// as soon as the RPC server has one, even when the connector said hello before it started (kairo serve).
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

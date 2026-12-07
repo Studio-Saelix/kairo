@@ -20,7 +20,14 @@ const SHIPPED: Record<number, string[]> = {
   63: ['providerRelay'],
   64: ['providerRelay', 'providerRelayKeep', 'providerRelayAcks'],
   65: ['providerRelay', 'providerRelayKeep', 'providerRelayAcks', 'toolRelayFront'],
-  68: ['providerRelay', 'providerRelayKeep', 'providerRelayAcks', 'toolRelayFront']
+  68: ['providerRelay', 'providerRelayKeep', 'providerRelayAcks', 'toolRelayFront'],
+  71: [
+    'providerRelay',
+    'providerRelayKeep',
+    'providerRelayAcks',
+    'toolRelayFront',
+    'providerRelayTypedDialogs'
+  ]
 }
 
 it('a relay capability ships only with a daemon protocol bump', () => {
@@ -70,8 +77,8 @@ it("the parser accepts our own build's compatibility metadata", () => {
   }
 })
 
-// Keep native/orca-terminal-host a thin OS PTY bridge free of Orca domain or VT emulation state.
-it('native/orca-terminal-host stays free of Orca domain logic and VT emulators', () => {
+// Keep native/orca-terminal-host a thin OS PTY bridge free of Kairo domain or VT emulation state.
+it('native/orca-terminal-host stays free of Kairo domain logic and VT emulators', () => {
   const srcDir = resolve(__dirname, '../../../../native/orca-terminal-host/src')
   const cargoToml = readFileSync(
     resolve(__dirname, '../../../../native/orca-terminal-host/Cargo.toml'),

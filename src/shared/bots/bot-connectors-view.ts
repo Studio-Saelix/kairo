@@ -1,5 +1,5 @@
 // `kairo bot connectors`: per service, the tool a bot uses, who it acts as, whether it is signed in on
-// this computer, and whether Orca Cloud wakes it there; with the workspaces it is in, as refs.
+// this computer, and whether Kairo Cloud wakes it there; with the workspaces it is in, as refs.
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../bot-types'
 import { CONNECTOR_OFFER_NAMES, type ConnectorOfferSource } from './bot-connector-offer'
 import type { GoogleAccountView, GoogleServiceReadiness } from '../google/google-connect-types'
@@ -21,7 +21,7 @@ export type BotConnectorService = {
   connectionUnknown?: true
   /** The one line to tell the owner when it isn't signed in. */
   gap?: string
-  /** Connected to Orca Cloud, which wakes the bot there. */
+  /** Connected to Kairo Cloud, which wakes the bot there. */
   wakes: boolean
   /** A link the owner opens to approve what the bot's app newly needs. */
   approveUrl?: string
@@ -40,7 +40,7 @@ export type BotConnectorsView = {
   workspacesNote?: string
 }
 
-/** The GitHub line while gh is signed out: on a headless Orca server, by its name (orcaSignInServer). */
+/** The GitHub line while gh is signed out: on a headless Kairo server, by its name (orcaSignInServer). */
 export function ghSignedOutGap(server: string | null): string {
   return server
     ? `gh is signed out on ${server}. Ask your owner to run \`gh auth login\` on ${server}.`
@@ -57,7 +57,7 @@ export const LINEAR_NO_KEY =
 // googleApp: whether this computer has a Google app (client) to sign in with.
 // googleDefault: this computer's default as the host reads it: an account, none, or unreadable.
 // gh: absent when gh's sign-in couldn't be read (a timeout, a locked keyring), so it isn't called signed out.
-// server: this host's name when it is a headless Orca server; null on a computer with Orca's window.
+// server: this host's name when it is a headless Kairo server; null on a computer with Kairo's window.
 export type LocalSignIns = {
   gh?: 'signed-in' | 'signed-out' | 'missing'
   server?: string | null
@@ -141,11 +141,11 @@ const SLACK_NO_APP = 'Run `kairo bot connectors --offer slack` to show your owne
 const SLACK_NOT_INSTALLED =
   "Your Slack app isn't installed. Ask your owner to finish its setup, or remove it, under Slack on your page in Kairo."
 
-/** What Orca Cloud says a bot can act through; Slack is listed once its app is installed. */
+/** What Kairo Cloud says a bot can act through; Slack is listed once its app is installed. */
 export type CloudSource = { source: string; approveUrl?: string }
 
 /**
- * Each service's row, from the bot's links and what this computer is signed in to. `cloud`: Orca
+ * Each service's row, from the bot's links and what this computer is signed in to. `cloud`: Kairo
  * Cloud's sources, when it answered; a local app record alone does not confirm an install.
  */
 export function botConnectorServices(

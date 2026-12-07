@@ -25,12 +25,12 @@ export type MountWorkerOptions = {
   events: readonly string[]
   /** Command ids it may register, as listed in `contributes.commands`; null skips the check. */
   commands: readonly string[] | null
-  /** Hooks Orca runs through it, as listed in `contributes.hooks` (a name, or `{ event, onError }`);
+  /** Hooks Kairo runs through it, as listed in `contributes.hooks` (a name, or `{ event, onError }`);
    *  defaults to the manifest's. */
   hooks: readonly (string | { event: string; onError?: 'pass' | 'deny' })[]
 }
 
-/** What a hook chain of this one worker decided: Orca goes on with `event`, or it was refused. */
+/** What a hook chain of this one worker decided: Kairo goes on with `event`, or it was refused. */
 export type HookDecision = { kind: 'continue'; event: unknown } | { kind: 'deny'; reason: string }
 
 /** The caller a test's `request` names when it does not pass one. */
@@ -45,9 +45,9 @@ function messageOf(error: unknown): string {
 }
 
 /**
- * Runs a worker's `activate(orca)` with the same `orca` object Orca builds, over the mock host:
- * events arrive only when listed, payloads are checked against Orca's schemas, and commands and
- * panel requests run with an abort signal as Orca runs them.
+ * Runs a worker's `activate(orca)` with the same `kairo` object Kairo builds, over the mock host:
+ * events arrive only when listed, payloads are checked against Kairo's schemas, and commands and
+ * panel requests run with an abort signal as Kairo runs them.
  */
 export async function mountWorker(module: WorkerModule, options: MountWorkerOptions) {
   const { host } = options
@@ -84,7 +84,7 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
     log: (message) => void logs.push(message),
     grantedCapabilities: host.capabilities
   })
-  // A panel's storage or settings write reaches the worker's `onDidChange`, as in Orca.
+  // A panel's storage or settings write reaches the worker's `onDidChange`, as in Kairo.
   const stopListening = host.onDataChange((area, key) => {
     for (const listener of tables.dataListeners[area]) {
       listener({ key })
@@ -116,11 +116,11 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
     logs,
     /** What the worker sent with `orca.panels.post`, in order. */
     posts,
-    /** Calls Orca would refuse, even ones the worker caught. */
+    /** Calls Kairo would refuse, even ones the worker caught. */
     get refusals() {
       return host.refusals
     },
-    /** Delivers an event as Orca would, and resolves once every handler has finished. */
+    /** Delivers an event as Kairo would, and resolves once every handler has finished. */
     async emit(event: string, payload: unknown): Promise<void> {
       if (!isEventName(event)) {
         throw new Error(`emit: "${event}" is not an event Kairo sends to workers`)
@@ -139,7 +139,7 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
       await host.idle()
     },
     hooks: {
-      /** Runs a hook as Orca would, with this worker as the only plugin: the same deadline, the
+      /** Runs a hook as Kairo would, with this worker as the only plugin: the same deadline, the
        *  same fields `next` may change, and the same checks on what it returns. */
       async fire(event: string, payload: unknown): Promise<HookDecision> {
         if (!isPluginHookName(event)) {
@@ -170,7 +170,7 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
           : { kind: 'continue', event: outcome.payload }
       }
     },
-    /** Runs a registered command, as the palette or `orca plugin` would. */
+    /** Runs a registered command, as the palette or `kairo plugin` would. */
     async command(commandId: string, args?: unknown): Promise<unknown> {
       const handler = tables.commands.get(commandId)
       if (!handler) {
@@ -190,7 +190,7 @@ export async function mountWorker(module: WorkerModule, options: MountWorkerOpti
       await host.idle()
       return output
     },
-    /** Runs the module's `deactivate`, as Orca does before stopping the worker. */
+    /** Runs the module's `deactivate`, as Kairo does before stopping the worker. */
     async deactivate(): Promise<void> {
       if (!active) {
         return

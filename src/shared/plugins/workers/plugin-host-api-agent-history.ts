@@ -7,7 +7,7 @@ import {
 } from './plugin-host-api-workspace-methods'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
-/** Host API 1.9: the agent sessions Orca's Agent Session History lists on this computer. */
+/** Host API 1.9: the agent sessions Kairo's Agent Session History lists on this computer. */
 
 export const PLUGIN_AGENT_SESSION_LIST_LIMIT = 200
 export const PLUGIN_AGENT_SESSION_LIST_DEFAULT = 50
@@ -36,7 +36,7 @@ const agentListSessionsResult = lazyZodSchema(() =>
           title: z.string().max(PLUGIN_AGENT_SESSION_TITLE_MAX),
           /** The workspace it ran in, as `workspace.list` gives its id; null when none of this
            *  computer's workspaces holds the folder it ran in. Workspaces on SSH hosts, and on WSL
-           *  or paired hosts Orca reaches through its runtime (`runtime:` hosts), never match. */
+           *  or paired hosts Kairo reaches through its runtime (`runtime:` hosts), never match. */
           workspaceId: pluginWorkspaceIdSchema.nullable(),
           /** The host whose history lists it; always `local` (this computer) for now: paired
            *  runtime hosts' history is not listed. */
@@ -48,7 +48,7 @@ const agentListSessionsResult = lazyZodSchema(() =>
           updatedAt: z.number().finite(),
           messageCount: z.number().int().nonnegative(),
           totalTokens: z.number().int().nonnegative(),
-          /** An Orca terminal runs it now. */
+          /** A Kairo terminal runs it now. */
           running: z.boolean()
         })
       )

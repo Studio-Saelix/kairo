@@ -236,7 +236,7 @@ const StreamedEvent = z.looseObject({
 })
 
 describe('a workspace teammate on a shared agent', () => {
-  it('is admitted to workspace methods only when its Orca works in workspaces, never to the owner’s own', async () => {
+  it('is admitted to workspace methods only when its Kairo works in workspaces, never to the owner’s own', async () => {
     expect(await call(CHATS_ONLY, 'repo.list', {})).toMatchObject({ code: 'forbidden' })
     expect(await call(TEAMMATE, 'repo.list', {})).toHaveProperty('result')
     for (const method of ['notifications.subscribe', 'accounts.subscribe', 'settings.set']) {
@@ -342,10 +342,15 @@ describe('a workspace teammate on a shared agent', () => {
 
   it('keeps a teammate’s Needs you count their own after the owner’s items change', async () => {
     // The host counts the owner's own items with no account, and the teammate's with theirs.
-    vi.spyOn(runtime.botItems, 'needsYouCounts').mockImplementation(async (at, accountId) => ({
-      counts: { [SHARED.id]: accountId === 'acct-alice' ? 0 : 3, 'bot-other': 5 },
-      at
-    }))
+    const count = vi
+      .spyOn(runtime.botItems, 'needsYouCounts')
+      .mockImplementation(async (at, options) => ({
+        counts: {
+          [SHARED.id]: options?.teammate?.accountId === 'acct-alice' ? 0 : 3,
+          'bot-other': 5
+        },
+        at
+      }))
     const ownersCounts = { counts: { [SHARED.id]: 3, 'bot-other': 5 }, at: 1 }
     const notice: RuntimeClientEvent = {
       type: 'botsChanged',
@@ -359,6 +364,12 @@ describe('a workspace teammate on a shared agent', () => {
     expect(await call(TEAMMATE, 'bots.list', {})).toMatchObject({
       result: { needsYou: { [SHARED.id]: 0 } }
     })
+    expect(count).toHaveBeenCalledWith(
+      expect.any(Number),
+      expect.objectContaining({
+        teammate: expect.objectContaining({ accountId: 'acct-alice', botId: SHARED.id })
+      })
+    )
     const [toOwner] = await clientEvents(OWNER, [notice])
     expect(toOwner).toMatchObject({ needsYou: ownersCounts })
   })

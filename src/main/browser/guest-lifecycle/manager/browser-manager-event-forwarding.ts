@@ -68,6 +68,10 @@ export abstract class BrowserManagerEventForwarding extends BrowserManagerBindin
   protected forwardOrQueuePopupEvent(guestWebContentsId: number, event: PendingPopupEvent): void {
     const browserTabId = this.resolveBrowserTabIdForGuestWebContentsId(guestWebContentsId)
     if (!browserTabId) {
+      // Drop late async popup events (e.g. openPopupInSystemBrowser) once the guest is retired.
+      if (!this.policyAttachedGuestIds.has(guestWebContentsId)) {
+        return
+      }
       const pending = this.pendingPopupEventsByGuestId.get(guestWebContentsId) ?? []
       pending.push(event)
       if (pending.length > 5) {
@@ -91,7 +95,7 @@ export abstract class BrowserManagerEventForwarding extends BrowserManagerBindin
   }
 
   protected sendPopupEvent(browserTabId: string, event: PendingPopupEvent): void {
-    // An Orca tab is reported where it is requested and a child window where it opens.
+    // A Kairo tab is reported where it is requested and a child window where it opens.
     if (event.action !== 'opened-in-orca') {
       this.pageEvents.emit(browserTabId, {
         kind: 'popup',

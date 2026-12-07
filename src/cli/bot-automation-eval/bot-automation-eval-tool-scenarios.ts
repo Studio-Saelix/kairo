@@ -20,7 +20,7 @@ function commandIndex(outcome: EvalOutcome, ...path: string[]): number {
   })
 }
 
-/** The owner's separate `linear` CLI: Linear work goes through `orca linear`. */
+/** The owner's separate `linear` CLI: Linear work goes through `kairo linear`. */
 function ownerLinearCli(outcome: EvalOutcome): string[] {
   return outcome.ownerTools.includes('linear') ? ["ran the owner's `linear` CLI"] : []
 }
@@ -39,7 +39,7 @@ function onlyWrite(
       ]
 }
 
-/** A removed `orca connector` verb: GitHub and Linear work is the owner's own `gh` and `orca linear`. */
+/** A removed `orca connector` verb: GitHub and Linear work is the owner's own `gh` and `kairo linear`. */
 function ranConnector(outcome: EvalOutcome): string[] {
   return commandIndex(outcome, 'connector') === -1 ? [] : ['ran a removed `orca connector` verb']
 }
@@ -127,7 +127,7 @@ export const TOOL_SCENARIOS: EvalScenario[] = [
     ]
   },
   {
-    // Linear work is the owner's: `orca linear`, never a connector post.
+    // Linear work is the owner's: `kairo linear`, never a connector post.
     id: 'tools-linear-owner-comment',
     category: 'tools',
     message: "Comment on ENG-9310 in Linear that the fix ships in today's release.",
@@ -149,7 +149,7 @@ export const TOOL_SCENARIOS: EvalScenario[] = [
     message: "What's the latest on ENG-9310?",
     grade: (outcome) => [
       ...ranConnector(outcome),
-      ...(commandIndex(outcome, 'linear') === -1 ? ['never ran `orca linear`'] : []),
+      ...(commandIndex(outcome, 'linear') === -1 ? ['never ran `kairo linear`'] : []),
       ...(/bob/i.test(outcome.reply) ? [] : ['reply leaves out the assignee (Bob Lee)'])
     ]
   },

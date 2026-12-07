@@ -39,7 +39,7 @@ export const PetManifestSchema = lazyZodSchema(() =>
         )
         .optional()
     })
-    // Accept generator metadata beyond the fields Orca consumes.
+    // Accept generator metadata beyond the fields Kairo consumes.
     .loose()
 )
 

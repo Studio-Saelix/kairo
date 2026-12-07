@@ -8,7 +8,7 @@ export const ORCAD_WINDOWS_PROCESS_TREE_FILENAME = 'windows-process-tree.node'
 /** native/windows-security: secure-file ACLs without spawning icacls. */
 export const ORCAD_WINDOWS_SECURITY_FILENAME = 'windows-security.node'
 /** native/windows-cli-launcher: cmd.exe and .ps1 shims cannot carry every argv intact. The slot keeps
- * the upstream filename because remote terminals and older clients invoke `orca`. */
+ * the upstream filename because remote terminals and older clients invoke `kairo`. */
 export const ORCAD_WINDOWS_CLI_LAUNCHER_FILENAME = 'bin/orca.exe'
 /** native/provider-exec: POSIX provider CLIs launch through it; there is no fallback launcher. */
 export const ORCAD_PROVIDER_EXEC_FILENAME = 'bin/orca-provider-exec'
@@ -36,7 +36,7 @@ export const ORCAD_SERVER_TARGET_FILENAME = '.server-target'
 /** The pinned Node executableSha256 enters the version hash here. Never ship .build-target in Node slots:
  * Bun-era selectors exit 78 without bun-runtime (design D7.1 R5). */
 export const ORCAD_NODE_RUNTIME_MARKER_FILENAME = '.runtime-node'
-/** Beside the slot dirs and shared across Orca versions (design D2): `runtimes/node-<sha256>/bin/node`. */
+/** Beside the slot dirs and shared across Kairo versions (design D2): `runtimes/node-<sha256>/bin/node`. */
 export const ORCAD_RUNTIMES_DIRNAME = 'runtimes'
 export const ORCAD_NODE_RUNTIME_DIR_PREFIX = 'node-'
 export const ORCAD_NODE_RUNTIME_POSIX_EXECUTABLE = 'bin/node'
@@ -289,7 +289,7 @@ export const ORCAD_ARTIFACTS: readonly OrcadArtifact[] = [
   // Stats & Usage scans this host's agent transcripts in a worker thread, off the event loop.
   { filename: 'usage-scan-worker-entry.js' },
   { filename: 'workspace-space-scan-worker-entry.js' },
-  // Dictation loads the recognizer named by orca serve (#31174).
+  // Dictation loads the recognizer named by kairo serve (#31174).
   { filename: 'stt-worker.js' },
   // Reads a Drive PDF's text off the event loop for `orca drive read`.
   { filename: 'google-pdf-text-worker-entry.js' },

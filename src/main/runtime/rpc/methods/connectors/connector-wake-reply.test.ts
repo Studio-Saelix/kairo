@@ -1,5 +1,5 @@
 // A turn that starts on its own posts nothing to its thread or DM, so the bot posts itself: a worker
-// start names the place only when Orca proves the start came from it, in a chat of that place's own.
+// start names the place only when Kairo proves the start came from it, in a chat of that place's own.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { origin, sessionAgent } = vi.hoisted(() => ({

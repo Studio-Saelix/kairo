@@ -21,7 +21,7 @@ export const STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV: Partial<
   kimi: { KIMI_CODE_NO_AUTO_UPDATE: '1', KIMI_CLI_NO_AUTO_UPDATE: '1' }
 }
 
-/** What keeps an agent's update screen from taking the first Enter Orca sends; aider's flags must trail its args. */
+/** What keeps an agent's update screen from taking the first Enter Kairo sends; aider's flags must trail its args. */
 export function startupUpdatePromptSuppression(agent: TuiAgent): {
   args: readonly string[]
   env?: Readonly<Record<string, string>>

@@ -78,7 +78,7 @@ export function BotHostSignInBlocked({
   if (why === 'unread') {
     return (
       <div className="flex flex-col gap-1">
-        <p>{t('bots.host.signIn.unread', 'Couldn’t read {{host}}’s Orca sign-in.', { host })}</p>
+        <p>{t('bots.host.signIn.unread', 'Couldn’t read {{host}}’s Kairo sign-in.', { host })}</p>
         <Button
           variant="outline"
           size="xs"
@@ -93,7 +93,7 @@ export function BotHostSignInBlocked({
   return (
     <>
       <p>
-        {t('bots.host.notice.cantSave', '{{host}} can’t save an Orca sign-in: {{reason}}', {
+        {t('bots.host.notice.cantSave', '{{host}} can’t save a Kairo sign-in: {{reason}}', {
           host,
           reason: why.cantSave
         })}

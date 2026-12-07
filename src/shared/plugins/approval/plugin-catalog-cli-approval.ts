@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { pluginRepositoryOrigin } from '../catalog/plugin-repository-link'
 import { PLUGIN_APPROVAL_REQUIRED_CODE, PLUGIN_APPROVAL_STALE_CODE } from './plugin-cli-approval'
 
-/** Adding a catalog widens what Orca installs by name and auto-updates, so it needs `--approve` too. */
+/** Adding a catalog widens what Kairo installs by name and auto-updates, so it needs `--approve` too. */
 
 export type PluginCatalogApprovalRequest = {
   kind: 'catalog'

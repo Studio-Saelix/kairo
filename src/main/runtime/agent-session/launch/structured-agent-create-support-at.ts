@@ -5,7 +5,7 @@ import type { AgentCliInstallationProblem } from '../../../../shared/agent-launc
 import type { resolveHostStructuredAgentCreateSupport } from './structured-agent-launch-support'
 
 /** Whether a new chat of `agent` can start at `location`, in the folder `workspacePath` names.
- *  `requireInstalledChatProgram` is for launches with no chat tab to offer Orca's install. */
+ *  `requireInstalledChatProgram` is for launches with no chat tab to offer Kairo's install. */
 export async function structuredAgentCreateSupportAt(
   input: Parameters<typeof resolveHostStructuredAgentCreateSupport>[0] & {
     location: AgentSessionExecutionLocation

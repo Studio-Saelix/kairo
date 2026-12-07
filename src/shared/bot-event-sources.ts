@@ -17,28 +17,28 @@ import {
   withServerSignInSteps
 } from './bots/host-orca-sign-in'
 
-// An older host's bots omit the connectors it doesn't have. webhooks: whether the Orca Cloud of the
+// An older host's bots omit the connectors it doesn't have. webhooks: whether the Kairo Cloud of the
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.
-// cloudSignedOut: the bot's host isn't signed in to Orca Cloud (orcaCloudNeedsSignIn), so nothing
+// cloudSignedOut: the bot's host isn't signed in to Kairo Cloud (orcaCloudNeedsSignIn), so nothing
 // reaches it through Kairo Cloud.
 export type BotConnectors = Pick<Bot, 'name'> &
   Partial<Pick<Bot, 'slack' | 'github' | 'linear' | 'google'>> & {
     webhooks?: boolean
     cloudSignedOut?: boolean
-    /** Its host is a headless Orca server by this name, whose signed-out copy names it; null on a
-     *  computer with Orca's window; absent from an older host, which didn't say. */
+    /** Its host is a headless Kairo server by this name, whose signed-out copy names it; null on a
+     *  computer with Kairo's window; absent from an older host, which didn't say. */
     signInServer?: string | null
-    /** Its host's Orca Cloud sends GitHub's newer events and label= (`triggers.github2`). */
+    /** Its host's Kairo Cloud sends GitHub's newer events and label= (`triggers.github2`). */
     githubEvents2?: boolean
-    /** Its host's Orca Cloud sends github.workflow_finished (`triggers.workflows`). */
+    /** Its host's Kairo Cloud sends github.workflow_finished (`triggers.workflows`). */
     githubWorkflows?: boolean
-    /** Its host's Orca Cloud sends github.ci_finished (`triggers.ci_finished`). */
+    /** Its host's Kairo Cloud sends github.ci_finished (`triggers.ci_finished`). */
     githubCiFinished?: boolean
   }
 
 type EventRule = Pick<AutomationEventTrigger, 'source' | 'event'>
 
-const WEBHOOKS_OFF = "Orca Cloud doesn't support webhooks yet"
+const WEBHOOKS_OFF = "Kairo Cloud doesn't support webhooks yet"
 
 /** The sources whose events can start this bot's automations. */
 export function botEventSources(bot: BotConnectors): AutomationEventSource[] {
@@ -114,7 +114,7 @@ function signedOutRefusal(bot: BotConnectors, rules: readonly EventRule[]): stri
   )
 }
 
-/** `trigger-options`' line for a bot whose host isn't signed in to Orca Cloud. */
+/** `trigger-options`' line for a bot whose host isn't signed in to Kairo Cloud. */
 export function signedOutTriggerOptionsNote(bot: BotConnectors): string {
   return withServerSignInSteps(
     [
@@ -176,7 +176,7 @@ export function botEventTriggerRefusal(
 export function wontFireNote(bot: BotConnectors, triggers: readonly EventRule[]): string | null {
   const cloud = bot.cloudSignedOut ? cloudEventRules(triggers) : []
   if (cloud.length > 0) {
-    return `won't fire until ${bot.signInServer ?? 'this computer'} signs in to Orca Cloud (${cloud.map(({ source, event }) => `${source}.${event}`).join(', ')})`
+    return `won't fire until ${bot.signInServer ?? 'this computer'} signs in to Kairo Cloud (${cloud.map(({ source, event }) => `${source}.${event}`).join(', ')})`
   }
   // Only a host that says its cloud stopped taking webhooks; an older one doesn't say.
   const unheard = unheardEventTriggers({ ...bot, webhooks: bot.webhooks ?? true }, triggers)

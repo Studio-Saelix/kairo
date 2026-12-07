@@ -37,7 +37,7 @@ const CHANNELS = [
   'browserExtensions:reviewUpdate'
 ] as const
 
-/** Settings › Browser › Extensions; only the trusted Orca renderer may manage extensions. */
+/** Settings › Browser › Extensions; only the trusted Kairo renderer may manage extensions. */
 export function registerBrowserExtensionHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
   if (ipc === ipcMain) {
     for (const channel of CHANNELS) {

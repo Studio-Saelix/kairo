@@ -1,5 +1,5 @@
 // A bot chat, worker or run stopped on its usage limit: the usage-limit row's amber gauge, the
-// same whether Orca continues it at the reset or not; only the words and the tooltip differ.
+// same whether Kairo continues it at the reset or not; only the words and the tooltip differ.
 import { GaugeMaxIcon } from '@/components/icons/GaugeMaxIcon'
 import { StateIndicatorTooltip } from '@/components/agent/status/StateIndicatorTooltip'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
@@ -22,7 +22,7 @@ export function usageLimitStopMeta(t: Translate, stop: UsageLimitStop): string {
     : t('bots.usageLimit.hitShort', 'Hit limit')
 }
 
-/** One line: the reassurance while Orca continues it, else whose limit stopped it. */
+/** One line: the reassurance while Kairo continues it, else whose limit stopped it. */
 export function usageLimitStopTip(
   t: Translate,
   stop: Pick<NamedUsageLimitStop, 'at' | 'auto' | 'agent'>
@@ -41,7 +41,7 @@ export function usageLimitStopTip(
   })
 }
 
-/** The sidebar badge's two-line tip: what happened, then when it resumes (or resets, when Orca won't
+/** The sidebar badge's two-line tip: what happened, then when it resumes (or resets, when Kairo won't
  *  continue it). */
 export type UsageLimitStopBadgeTip = { title: string; detail: string }
 

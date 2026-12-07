@@ -4,7 +4,7 @@ import {
 } from '../shell/command-resolution/command-token-scanner'
 import { tokenizeCommandLine } from '../agent-status/process/agent-command-line-entrypoint'
 
-// Kairo's published launcher names only: a bare `orca` command belongs to Orca, never to Kairo.
+// Kairo's published launcher names only: a bare `kairo` command belongs to Kairo, never to Kairo.
 const KAIRO_CLI_BASENAME = /^kairo(?:-dev)?(?:\.cmd|\.exe)?$/i
 const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/
 

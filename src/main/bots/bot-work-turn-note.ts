@@ -6,6 +6,7 @@ import {
 import { quoteArgument } from '../../shared/orchestration/mailbox/orchestration-report-follow-up'
 import { BOT_ORCA_CLI } from './bot-preamble'
 import type { BotWorkCheck } from './bot-work-types'
+import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 
 const STATE_WORDS: Record<OrchestrationSessionWorkerState, string> = {
   working: 'still working',
@@ -15,12 +16,9 @@ const STATE_WORDS: Record<OrchestrationSessionWorkerState, string> = {
   unverifiable: 'out of contact'
 }
 
-/** One line, at most 120 characters; nothing in it reads as Orca's own brackets, quotes or code. */
+/** One line, at most 120 characters; nothing in it reads as Kairo's own brackets, quotes or code. */
 export function cleanBotWorkText(text: string): string {
-  return text
-    .replace(/[[\]`"\s]+/g, ' ')
-    .trim()
-    .slice(0, 120)
+  return sliceAtCodeUnitLimit(text.replace(/[[\]`"\s]+/g, ' ').trim(), 120)
 }
 
 export function botWorkTurnNote({ row, worker, workspace }: BotWorkCheck): string {

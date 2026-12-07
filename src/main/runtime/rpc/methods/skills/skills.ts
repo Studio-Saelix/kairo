@@ -122,7 +122,7 @@ export const SKILL_METHODS = [
         skillDeleteDependencies(runtime)
       )
   }),
-  // The host plans Orca's skills on its own disk; a paired client never sends a WSL target.
+  // The host plans Kairo's skills on its own disk; a paired client never sends a WSL target.
   defineMethod({
     name: 'skills.planBundledOrca',
     permission: 'workspace',

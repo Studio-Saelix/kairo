@@ -1,4 +1,4 @@
-// How each terminal agent's CLI takes servers for one run without Orca editing its own config: a
+// How each terminal agent's CLI takes servers for one run without Kairo editing its own config: a
 // config file passed by path, `-c` overrides, an inline config variable, or a Pi extension.
 // Nothing here puts a saved value or the relay token on the command line.
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
@@ -46,7 +46,7 @@ const copilot: TerminalMcpAdapter = {
       launch,
       executable,
       { help: '--additional-mcp-config' },
-      'Update GitHub Copilot to use Orca’s servers in its terminal'
+      'Update GitHub Copilot to use Kairo’s servers in its terminal'
     )
     if (refused) {
       return refused
@@ -88,7 +88,7 @@ const amp: TerminalMcpAdapter = {
       launch,
       executable,
       { help: '--mcp-config' },
-      'Update Amp to use Orca’s servers in its terminal'
+      'Update Amp to use Kairo’s servers in its terminal'
     )
     if (refused) {
       return refused
@@ -121,10 +121,10 @@ const amp: TerminalMcpAdapter = {
 // `bearer_token_env_var` on a server, first in Codex's MCP client.
 const CODEX_BEARER_ENV_VERSION = '0.60.0'
 // `env_vars` on a stdio server (openai/codex#5246): Codex starts one with only a fixed list of its
-// own variables plus these, so without it a WSL guest's `orca` never gets the interop socket.
+// own variables plus these, so without it a WSL guest's `kairo` never gets the interop socket.
 const CODEX_ENV_VARS_VERSION = '0.47.0'
 
-/** The WSL servers Codex can start through the guest's `orca`, and the note for an older Codex. */
+/** The WSL servers Codex can start through the guest's `kairo`, and the note for an older Codex. */
 async function codexWslInterop(
   launch: TerminalMcpLaunch,
   executable: string
@@ -297,7 +297,7 @@ const ADAPTERS: Partial<Record<TuiAgent, TerminalMcpAdapter>> = {
   pi
 }
 
-/** The adapter for a launched agent; null for one whose terminal takes no servers from Orca here. */
+/** The adapter for a launched agent; null for one whose terminal takes no servers from Kairo here. */
 export function terminalMcpAdapterFor(agent: TuiAgent): TerminalMcpAdapter | null {
   return ADAPTERS[agent] ?? null
 }

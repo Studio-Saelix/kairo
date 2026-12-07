@@ -4,6 +4,11 @@ import {
   type PRWatchRead,
   type PRWatchReadValues
 } from '../../github/pr-watch/pr-watch-storage'
+import {
+  readRewindCheckpointStorage,
+  type RewindCheckpointRead,
+  type RewindCheckpointReadResult
+} from '../checkpoints/rewind-checkpoint-sqlite'
 import { loadAgentSessionStoreRows } from '../../runtime/agent-session/records/agent-session-record-rows'
 import type { LoadedAgentSessionStoreState } from '../../runtime/agent-session/records/agent-session-store-state'
 import {
@@ -56,6 +61,7 @@ export type JournalRetiredHead = { sessionId: string; epoch: string | null; gene
 
 export type JournalSqlDatabaseRead =
   | { kind: 'pr-watch'; operation: PRWatchRead }
+  | { kind: 'rewind-checkpoints'; operation: RewindCheckpointRead }
   | { kind: 'records'; unreconciled?: true }
   | { kind: 'receipt'; scope: CommandReceiptScope; operationId: string }
   | { kind: 'epoch'; sessionId: string }
@@ -83,6 +89,7 @@ export type JournalSqlDatabaseRead =
 
 export type JournalSqlDatabaseReadResult =
   | { kind: 'pr-watch'; value: PRWatchReadValues[PRWatchRead['kind']] }
+  | RewindCheckpointReadResult
   | { kind: 'records'; records: JournalSqlStoredRecords }
   | { kind: 'receipt'; receipt: ReturnType<typeof readCommandReceipt> }
   | { kind: 'epoch'; epoch: string | null }
@@ -128,6 +135,11 @@ function read(
   switch (operation.kind) {
     case 'pr-watch':
       return { kind: 'pr-watch', value: readPRWatchStorage(db, operation.operation) }
+    case 'rewind-checkpoints':
+      return {
+        kind: 'rewind-checkpoints',
+        value: readRewindCheckpointStorage(db, operation.operation)
+      }
     case 'records': {
       const records = loadAgentSessionStoreRows(db, operation.unreconciled)
       return {
@@ -186,7 +198,7 @@ function read(
         compares: pendingJournalLegacyCompares(db, operation.after)
       }
     case 'legacy-absorbed':
-      // The original as the last complete older-Orca reconcile absorbed it.
+      // The original as the last complete older-Kairo reconcile absorbed it.
       return {
         kind: 'legacy-absorbed',
         receipt: readMeta(db, JOURNAL_LEGACY_SOURCE_RECEIPT) ?? null,
@@ -284,7 +296,7 @@ function read(
 }
 
 /** Chats whose current history holds a message by this id, sent or queued. No index leads with it:
- *  callers read this once per run Orca lost track of, never per message. */
+ *  callers read this once per run Kairo lost track of, never per message. */
 function readMessageChats(db: Database.Database, messageId: string): string[] {
   const current = 'JOIN journal_chat_state c ON c.session_id=r.session_id AND c.epoch=r.epoch'
   return db
@@ -298,7 +310,7 @@ function readMessageChats(db: Database.Database, messageId: string): string[] {
 
 /**
  * Whether a cleanup may delete the chat now: its rows are in this store (`copied`), it never had
- * any (`absent`), or an older Orca's copy of it is still being converted (`pending`).
+ * any (`absent`), or an older Kairo's copy of it is still being converted (`pending`).
  */
 function readJournalChatCopyState(
   db: Database.Database,

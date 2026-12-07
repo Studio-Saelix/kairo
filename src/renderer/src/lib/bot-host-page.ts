@@ -1,5 +1,5 @@
 // Where a sign-in page for a host's bots opens. This app's own bots: as before. A paired server's
-// bots: always in that server's own page in Orca's browser, whatever the link setting says, so the
+// bots: always in that server's own page in Kairo's browser, whatever the link setting says, so the
 // page has the server's own logins and its traffic, a 127.0.0.1 return included, goes through the
 // server. The link setting still picks foreground or background there.
 import { useSyncExternalStore } from 'react'
@@ -37,7 +37,7 @@ export type BotHostPageOptions = {
   /** The bot the page is for, whose workspace it must open in; without one, any bot of the host
    *  lends its workspace. */
   bot?: BotRef
-  /** This app's own bots: `system` opens the system browser, `link-setting` follows "Open links in Orca". */
+  /** This app's own bots: `system` opens the system browser, `link-setting` follows "Open links in Kairo". */
   local: 'system' | 'link-setting'
   onBrowserOpenComplete?: OpenHttpLinkOptions['onBrowserOpenComplete']
   linkContext?: OpenHttpLinkOptions['linkContext']
@@ -132,7 +132,7 @@ export function openOnServer(
     return false
   }
   const worktreeId = folderWorkspaceKey(bot.folderWorkspaceId)
-  // An Orca-browser page is owned as resolved here; routed only when that owner is another computer.
+  // A Kairo-browser page is owned as resolved here; routed only when that owner is another computer.
   const state = useAppStore.getState()
   const owner = resolveNativeChatHttpLinkSourceOwner(state, worktreeId)
   // Decided before opening: a link the workspace's browser can't host would go to the system browser.

@@ -123,7 +123,7 @@ async function updateRunningRuntime(client: RuntimeClient, enabled: boolean): Pr
     if (status.legacyPidRunning) {
       throw new RuntimeClientError(
         'runtime_error',
-        'Orca is running but unavailable. Retry when it responds, or stop Orca before changing agent hooks offline.'
+        'Kairo is running but unavailable. Retry when it responds, or stop Kairo before changing agent hooks offline.'
       )
     }
     return false
@@ -184,7 +184,7 @@ async function setAgentHooksEnabled(
   const offlineUpdate = updatedRuntime ? null : await updateEnabledOnDisk(enabled)
   const settingsPath = offlineUpdate?.settingsPath ?? (await getSettingsPath())
   const statuses = updatedRuntime
-    ? getManagedAgentHookStatuses()
+    ? await getManagedAgentHookStatuses()
     : await applyAgentStatusHooksEnabled(enabled, offlineUpdate?.settings)
   return {
     enabled,
@@ -225,7 +225,7 @@ export const AGENT_HOOK_HANDLERS: Record<string, CommandHandler> = {
       enabled: runtimeEnabled ?? (await readHookSettingsFromDisk()).agentStatusHooksEnabled,
       settingsPath: await getSettingsPath(),
       appliedBy: runtimeEnabled === null ? 'offline' : 'runtime',
-      statuses: getManagedAgentHookStatuses()
+      statuses: await getManagedAgentHookStatuses()
     }
     printResult(localSuccess(result), json, formatAgentHookCommandResult)
   },

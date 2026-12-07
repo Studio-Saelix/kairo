@@ -48,7 +48,7 @@ describe('continueStructuredAgentSessionsAtLaunch', () => {
     expect([...settled.cutByLastRun]).toEqual(['cut-chat'])
   })
 
-  it('skips explicitly closed chats while preserving visible, background, and newer-Orca offers', async () => {
+  it('skips explicitly closed chats while preserving visible, background, and newer-Kairo offers', async () => {
     const { launch, adoptCrashCuts } = deps(false)
     launch.store = {
       listHeldSessionIds: () => ['visible-chat', 'closed-chat', 'background-chat'],

@@ -15,7 +15,7 @@ import { kimiHookService } from './hook-service'
 import { buildManagedKimiHooksBlock } from './kimi-hook-config-toml'
 import { localDiskSftp } from '../agent-hooks/installation/remote/local-disk-sftp.test-fixture'
 
-// #49505: a re-serialized config holds Orca's hooks as an inline array.
+// #49505: a re-serialized config holds Kairo's hooks as an inline array.
 describe('Kimi hook install beside an inline hooks array', () => {
   let home: string
   let configPath: string

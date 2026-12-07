@@ -21,17 +21,19 @@ export type MailboxDeliveryHold =
       resuming?: boolean
       workspaceName?: string
     }
-  /** Orca pressed the worker's Stop key for `send --interrupt` and holds its typing until that turn ends. */
+  /** Kairo pressed the worker's Stop key for `send --interrupt` and holds its typing until that turn ends. */
   | { kind: 'stopping' }
   /** A terminal dialog only a person can answer. */
   | { kind: 'prompt' }
+  /** agy's feedback survey replaced its composer and would take typed mail as its answer. */
+  | { kind: 'feedback-survey' }
   /** Typed text in the worker's terminal that delivery would submit with the mail. */
   | { kind: 'draft' }
   /** The worker's terminal is still restoring after a restart, so a draft cannot be ruled out yet. */
   | { kind: 'restoring' }
   /** The worker's own status says it is blocked (for example on a permission it asked for). */
   | { kind: 'blocked'; reason: string }
-  /** A program Orca does not recognize is running; typed mail would reach it as input. */
+  /** A program Kairo does not recognize is running; typed mail would reach it as input. */
   | { kind: 'busy-program' }
   /** Something on the worker's screen refuses typed input (a menu, a picker, a dialog). */
   | { kind: 'overlay' }
@@ -50,10 +52,10 @@ export type MailboxDeliveryHold =
   /** The chat refuses new messages for now. */
   | { kind: 'refused'; reason: string }
   /** The chat's last turn failed; agent mail waits for its next turn. `usageLimit` is set when that
-   *  turn stopped at a usage limit, with Orca's automatic continue as the host publishes it. */
+   *  turn stopped at a usage limit, with Kairo's automatic continue as the host publishes it. */
   | { kind: 'failed-turn'; usageLimit?: UsageLimitHold }
 
-/** A usage-limited chat's automatic continue; `state: 'none'` when Orca has none to promise.
+/** A usage-limited chat's automatic continue; `state: 'none'` when Kairo has none to promise.
  *  `off` names why: the setting, a sleeping workspace (which continues once it wakes), or neither. */
 export type UsageLimitHold =
   | (Pick<AgentSessionUsageLimitContinue, 'state' | 'resetsAt' | 'continueAt'> & {
@@ -133,6 +135,8 @@ export function describeMailboxDeliveryHold(
       return `Queued. The message waits for ${recipient}'s current turn to end (${TERMINAL_TURN_STOP_HOLD_MS / 1000} seconds at most), then is delivered as normal mail.`
     case 'prompt':
       return `Queued. ${recipient} is at a prompt that needs a person; delivery is held while it stays open.`
+    case 'feedback-survey':
+      return `Queued. ${recipient} is showing agy's feedback survey, which would take typed input as its answer; delivery is held until a person answers or skips it.`
     case 'draft':
       return `Queued. ${recipient}'s terminal has typed text that is not sent yet; delivery is held until it is sent or cleared.`
     case 'restoring':
@@ -162,6 +166,111 @@ export function describeMailboxDeliveryHold(
     case 'failed-turn':
       return describeFailedTurnHold(recipient, hold.usageLimit)
   }
+}
+
+export type PermanentlyUnreadableMailboxHold = Extract<
+  MailboxDeliveryHold,
+  { kind: 'unreachable' | 'not-read' }
+>
+export type ImmediateDeliveryHold =
+  | MailboxDeliveryHold
+  | { kind: 'busy' }
+  | { kind: 'unreadable-chat' }
+
+export function isPermanentlyUnreadableHold(
+  hold: ImmediateDeliveryHold | null | undefined
+): hold is PermanentlyUnreadableMailboxHold {
+  return hold?.kind === 'unreachable' || hold?.kind === 'not-read'
+}
+
+export function describeUnreadableMailboxRefusal(
+  recipient: string,
+  hold: PermanentlyUnreadableMailboxHold
+): string {
+  if (hold.kind === 'unreachable') {
+    return `${hold.terminal} can't read mail sent to this mailbox: it only reads its Task's mail. Message its coordinator instead. No message was sent.`
+  }
+  return hold.reads
+    ? `${recipient} can't be read by ${hold.terminal}: it reads ${mailboxOwnerRole(hold.reads)}, so Kairo won't notify it and its own check won't read it. Message ${hold.terminal} directly instead. No message was sent.`
+    : `${recipient} can't be read in ${hold.terminal}, so Kairo won't notify it. Tell the user instead. No message was sent.`
+}
+
+const STATIC_IMMEDIATE_HOLD_REASONS = {
+  busy: 'it is busy with an active turn',
+  stopping: 'it is stopping its current turn',
+  'unreadable-chat': 'its chat session state could not be verified as idle',
+  prompt: 'it is waiting at a prompt that needs a person',
+  'feedback-survey': 'its terminal is showing a feedback survey',
+  draft: 'its terminal has unsent typed text',
+  restoring: 'its terminal is still restoring',
+  'busy-program': 'its terminal is running another program',
+  overlay: 'its screen shows a dialog or menu refusing input',
+  unsettled: 'it has not settled at its prompt',
+  unverified: 'Kairo cannot verify that its agent is idle and taking input',
+  'behind-prompt': 'it is waiting behind an open prompt',
+  detached: 'it is not attached to a live session or terminal',
+  'failed-turn': 'its last turn failed or hit a usage limit'
+} as const
+
+export function describeImmediateDeliveryRefusal(
+  recipient: string,
+  hold: ImmediateDeliveryHold
+): string {
+  if (isPermanentlyUnreadableHold(hold)) {
+    return describeUnreadableMailboxRefusal(recipient, hold)
+  }
+  const why =
+    hold.kind === 'asleep'
+      ? `${hold.agentName} is asleep`
+      : hold.kind === 'blocked'
+        ? `it is blocked (${hold.reason})`
+        : hold.kind === 'refused'
+          ? `its chat refuses new messages (${hold.reason})`
+          : STATIC_IMMEDIATE_HOLD_REASONS[hold.kind]
+  return `Immediate delivery to ${recipient} was refused because ${why}. Use default queued delivery, --interrupt for a supported chat worker, or wait until it is idle. No message was sent.`
+}
+
+const CORROBORATED_TERMINAL_HOLDS = new Set<MailboxDeliveryHold['kind']>([
+  'prompt',
+  'feedback-survey',
+  'draft',
+  'blocked',
+  'overlay'
+])
+
+/** Shared terminal delivery-hold classifier for both queued receipts and immediate-mode admission. */
+export function classifyTerminalMailboxHold(
+  terminal: {
+    handle: string
+    lastAgentStatus: string | null
+    lastAgentStatusObservedLive: boolean
+  } | null,
+  notRead: PermanentlyUnreadableMailboxHold | null,
+  refusal: MailboxDeliveryHold | 'no-terminal' | null,
+  immediate: boolean,
+  takingInput: boolean
+): ImmediateDeliveryHold | null {
+  if (!terminal) {
+    return immediate ? { kind: 'detached' } : null
+  }
+  if (notRead) {
+    return notRead
+  }
+  if (refusal === 'no-terminal') {
+    return immediate ? { kind: 'detached' } : null
+  }
+  if (immediate && refusal) {
+    return refusal
+  }
+  if (immediate && terminal.lastAgentStatusObservedLive && terminal.lastAgentStatus === 'working') {
+    return { kind: 'busy' }
+  }
+  if (takingInput) {
+    return refusal
+  }
+  return refusal && CORROBORATED_TERMINAL_HOLDS.has(refusal.kind)
+    ? refusal
+    : { kind: 'unverified', terminal: terminal.handle }
 }
 
 function mailboxOwnerRole(mailbox: string): string {

@@ -93,7 +93,7 @@ const sshShown = (hostId: string) => {
   return impact?.state === 'ready' ? impact.impact.plainSshTerminals?.map((t) => t.targetId) : []
 }
 
-describe('Orca update store: the newest answer wins', () => {
+describe('Kairo update store: the newest answer wins', () => {
   it('closing a finished sheet keeps a newer version a later read showed', async () => {
     const { host, rpc, connections } = computer('h-close')
     await readHostOrcaUpdate(rpc, 'h-close')

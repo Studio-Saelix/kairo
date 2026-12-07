@@ -20,7 +20,7 @@ export function installWindowsIsolatedSpawner(platform: NodeJS.Platform = proces
       return
     }
     if (!security.addon.hasNativeExport('isolatedSpawnBreaksAwayFromJob')) {
-      // Still isolates handles; only a kill-on-close job Orca runs in can take the holder down.
+      // Still isolates handles; only a kill-on-close job Kairo runs in can take the holder down.
       console.warn('[startup] detached spawns stay in our jobs; the addon build predates breakaway')
     }
     setIsolatedSpawner(security.addon.spawnDetachedIsolated)

@@ -1,4 +1,4 @@
-// What `kairo bot reply --leave-thread` tells the agent when Orca refuses it; nothing changed in each.
+// What `kairo bot reply --leave-thread` tells the agent when Kairo refuses it; nothing changed in each.
 export const LEAVE_THREAD_REFUSALS = {
   not_a_thread:
     "Nothing changed: this chat doesn't answer a Slack thread you follow (a DM, GitHub or Linear can't be left this way).",

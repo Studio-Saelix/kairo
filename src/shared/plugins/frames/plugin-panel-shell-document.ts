@@ -3,7 +3,7 @@
  * `session()`, the document sync every editor otherwise rebuilds. Uses the shell's `call`, `on`,
  * `latest`, `waiting`, `starting` and `helloSeen`.
  *
- * The baseline (`base`, `baseVersion`, `baseContent`) moves only when Orca accepts an edit or sends
+ * The baseline (`base`, `baseVersion`, `baseContent`) moves only when Kairo accepts an edit or sends
  * a document while nothing is unaccepted, so a refused edit leaves a draft that is still dirty
  * (except a conflict without merge, where the outside document replaces it).
  */

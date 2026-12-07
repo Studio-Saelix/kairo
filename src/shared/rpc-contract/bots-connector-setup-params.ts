@@ -1,5 +1,5 @@
 // `bots.slack.*`, `bots.linear.*`, `bots.github.*`, `bots.links.*` and `bots.connect.*`: a host's Slack, Linear and
-// GitHub setup, run as that host's own Orca account for whichever client asks.
+// GitHub setup, run as that host's own Kairo account for whichever client asks.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
@@ -70,13 +70,13 @@ export const ConnectorConnectStart = lazyZodSchema(() =>
     addAccess: z
       .object({ workspace: z.string().regex(GITHUB_LOGIN_PATTERN).optional() })
       .optional(),
-    /** The asking device opens the page in its own browser and brings "Open Orca"'s link back here. */
+    /** The asking device opens the page in its own browser and brings "Open Kairo"'s link back here. */
     returnTo: z.literal('client').optional()
   })
 )
 export const ConnectorConnectWait = lazyZodSchema(() => z.object({ tripId: z.uuid() }))
 export const ConnectorConnectCancel = lazyZodSchema(() => z.object({ source: Source }))
-/** The "Open Orca" fallback's result, from orca://<source>/link; the host checks its shape. */
+/** The "Open Kairo" fallback's result, from orca://<source>/link; the host checks its shape. */
 export const ConnectorConnectRedeemParams = lazyZodSchema(() =>
   z.object({
     source: Source,

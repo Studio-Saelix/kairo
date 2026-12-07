@@ -20,14 +20,18 @@ export type SaveClipboardImageAsTempFileArgs = {
   runtimeEnvironmentId?: string | null
   /** With `runtimeEnvironmentId`: store the image as an attachment of this structured chat. */
   agentSessionAttachment?: AgentSessionAttachmentClipboardTarget
-  /** A native-chat composer paste: kept in Orca's paste folder so its draft can bring it back. */
+  /** A native-chat composer paste: kept in Kairo's paste folder so its draft can bring it back. */
   forNativeChatDraft?: boolean
   /** With forNativeChatDraft, sends claim local structured-chat pastes from the chat attachment store. */
   forStructuredChat?: boolean
+  /** A marked image Kairo drew for chat notes, saved where a paste would be instead of reading the clipboard. */
+  png?: Uint8Array
+  /** Desktop: the paste event's picture, sent only after a native clipboard read found none. */
+  eventImageBytes?: Uint8Array
 }
 
 // The path is typed into terminals, so keep no character a shell would expand.
-function shellInertFileName(name: string): string {
+export function shellInertFileName(name: string): string {
   return sanitizeAgentSessionAttachmentName(name).replace(/[^\p{L}\p{M}\p{N} ._-]/gu, '_')
 }
 

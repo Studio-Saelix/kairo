@@ -1,13 +1,12 @@
-// Orca's loopback relay for bots' HTTP tools: a bot's agent sends each call to 127.0.0.1 with its own
-// token, and Orca adds the tool's saved headers or its own sign-in's token and streams it to the
-// real server and back. A host list command server Orca runs once is reached through it too.
+// Kairo's loopback relay for bots' HTTP tools: a bot's agent sends each call to 127.0.0.1 with its own
+// token, and Kairo adds the tool's saved headers or its own sign-in's token and streams it to the
+// real server and back. A host list command server Kairo runs once is reached through it too.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { resolve } from 'node:path'
 import { BoundedMap } from '../../../shared/collections/bounded-map'
 import { COMPOSIO_HEADER_SOURCE } from '../../../shared/composio/composio-apps'
 import { readComposioKey } from '../../composio/composio-key-store'
 import * as sharedProcesses from '../../mcp-servers/shared-process/shared-mcp-processes'
-import { getMainHttpClient } from '../../network/http-client'
 import { onBotToolCredentialEnded, type BotToolCredentialEnded } from '../bot-tool-credential-ended'
 import * as credentials from '../tool-oauth/bot-tool-credential-source'
 import { RelayAdmission, type RelayCall } from './bot-tool-relay-admission'
@@ -62,7 +61,7 @@ export class BotToolRelay {
   }
 
   /**
-   * The relay's address and the owner's token for this run of Orca; starts listening on first use.
+   * The relay's address and the owner's token for this run of Kairo; starts listening on first use.
    * The token reaches only `folders`, as the owner's latest launch named them.
    */
   grant(
@@ -164,7 +163,7 @@ export class BotToolRelay {
     let call: RelayCall | null = null
     let label = ''
     try {
-      // A browser page can reach loopback too; Orca's agents send no Origin and name this address.
+      // A browser page can reach loopback too; Kairo's agents send no Origin and name this address.
       if (!this.kept.answers(req, res, this.port) || req.headers.origin !== undefined) {
         throw new RelayRefusal(403, 'Not allowed.')
       }
@@ -214,7 +213,7 @@ export class BotToolRelay {
         await this.forward(req, res, target, abort.signal)
         return
       }
-      // A host list command server Orca runs once: its child answers, not an upstream address.
+      // A host list command server Kairo runs once: its child answers, not an upstream address.
       const processes = this.processes()
       if (!processes) {
         throw new RelayRefusal(404, 'This token has no such tool.')
@@ -295,7 +294,7 @@ export class BotToolRelay {
         }
       }
       upstream = await upstreamClient.sendUpstream(this.fetchUpstream, req, answer, body, signal)
-      // Only Orca's own sign-in can renew a refused token; saved headers are passed on as refused.
+      // Only Kairo's own sign-in can renew a refused token; saved headers are passed on as refused.
       if (upstream.status !== 401 || answer.bearer === undefined) {
         break
       }
@@ -330,9 +329,9 @@ export class BotToolRelay {
   }
 }
 
-/** The relay for this process; upstream calls follow Orca's proxy settings. */
+/** The relay for this process. */
 export const botToolRelay = new BotToolRelay(
-  (url, init) => getMainHttpClient().fetch(url, init),
+  upstreamClient.fetchRelayUpstream,
   credentials.botToolCredentialSource({
     [COMPOSIO_HEADER_SOURCE]: composioHeaderSource(readComposioKey)
   }),

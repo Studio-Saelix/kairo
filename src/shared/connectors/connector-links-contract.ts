@@ -1,4 +1,4 @@
-// The Orca account's linked Slack, GitHub and Linear people (mirror of the cloud contract's
+// The Kairo account's linked Slack, GitHub and Linear people (mirror of the cloud contract's
 // connector-endpoints.ts): GET `CONNECTOR_PATHS.links` lists them, DELETE one unlinks it.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'

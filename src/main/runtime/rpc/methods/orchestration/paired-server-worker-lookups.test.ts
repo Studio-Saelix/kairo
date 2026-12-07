@@ -51,7 +51,7 @@ beforeEach(() => {
 })
 afterEach(() => db.close())
 
-// Only the paired server knows where its worker runs; this Orca's answer names that server for
+// Only the paired server knows where its worker runs; this Kairo's answer names that server for
 // the opener to ask, whichever lookup the opener uses, never a location in the server's own terms.
 it.each(['orchestration.partyOpen', 'orchestration.partyLocation'])(
   '%s for a worker a paired server runs names that server',

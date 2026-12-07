@@ -43,6 +43,13 @@ export const botToolsListRead = bindDeferredRpcOperation(
   })
 )
 
+export const BotToolProblemSchema = z.looseObject({
+  kind: z.enum(['sign-in', 'failed', 'unconfirmed']),
+  detail: z.string().optional(),
+  // A reason a newer host adds reads as none, so the row shows the host's text.
+  reason: z.literal('lost-login').optional().catch(undefined)
+})
+
 export const botToolProblemsRead = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'bots.tools.problems',
@@ -52,13 +59,7 @@ export const botToolProblemsRead = bindDeferredRpcOperation(
     read: rpcResultVariant(
       'bot-tool-problems',
       z.looseObject({
-        problems: z.record(
-          z.string(),
-          z.looseObject({
-            kind: z.enum(['sign-in', 'failed', 'unconfirmed']),
-            detail: z.string().optional()
-          })
-        )
+        problems: z.record(z.string(), BotToolProblemSchema)
       })
     )
   })
@@ -177,7 +178,7 @@ const FAILURES = [
   'desktop-only'
 ] as const
 
-// BotToolSignInAttemptView: an Orca-owned sign-in the host runs for this phone.
+// BotToolSignInAttemptView: a Kairo-owned sign-in the host runs for this phone.
 export const AttemptSchema = z.union([
   z.looseObject({
     flowId: z.string(),
@@ -234,13 +235,13 @@ export const botToolSignInCancel = bindDeferredRpcOperation(
   })
 )
 
-/** The host's side of an Orca-owned sign-in, bound to one bot tool or MCP server. */
+/** The host's side of a Kairo-owned sign-in, bound to one bot tool or MCP server. */
 export type PhoneOwnedSignInOps = {
   start: (client: RpcClient) => Promise<PhoneSignInAttempt>
   wait: (client: RpcClient, flowId: string, afterRevision: number) => Promise<PhoneSignInAttempt>
   finish: (client: RpcClient, flowId: string, query: string) => Promise<PhoneSignInAttempt>
   cancel: (client: RpcClient, flowId: string) => Promise<unknown>
-  /** A host without it answers Update Orca instead of starting. */
+  /** A host without it answers Update Kairo instead of starting. */
   capability?: string
 }
 

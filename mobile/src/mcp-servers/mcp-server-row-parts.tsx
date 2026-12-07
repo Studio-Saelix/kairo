@@ -30,7 +30,7 @@ export function McpServerMark({
 
 export function McpAppLogo({ slug }: { slug: string }) {
   const styles = useThemedStyles(stylesSheet)
-  // Orca's own marks follow the theme; Composio's GitHub logo is black on the dark page.
+  // Kairo's own marks follow the theme; Composio's GitHub logo is black on the dark page.
   if (slug === 'github' || slug === 'linear') {
     return <MobileConnectorLogo source={slug} size={LOGO} />
   }

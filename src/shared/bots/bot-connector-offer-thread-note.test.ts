@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ConnectorOffer } from './bot-connector-offer'
 import { connectorOfferOpenLine, connectorOfferThreadNote } from './bot-connector-offer-thread-note'
 
-// Kairo's Slack answer opens the card in Kairo; Kairo Cloud's old "Open in Orca" link pattern is
+// Kairo's Slack answer opens the card in Kairo; Kairo Cloud's old "Open in Kairo" link pattern is
 // upstream-owned and no longer governs this product line.
 const CLOUD_LINKED_INSTRUCTION = /\b(?:open|answer|check)[^\n]{0,80}\bKairo\b/i
 

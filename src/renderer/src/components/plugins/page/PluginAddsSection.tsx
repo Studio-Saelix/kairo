@@ -1,6 +1,10 @@
 import { selectFloatingWorkspaceShortcutsActive } from '@/store/slices/keybindings/floating-workspace-shortcuts-selector'
-import { inactiveFloatingWorkspaceActionIds } from '../../../../../shared/settings/floating-workspace-cohort'
 import { isPluginCommandInactiveFloatingWorkspaceAlias } from '@/lib/plugins/commands/plugin-command-floating-workspace'
+import {
+  boardAwareInactiveActionIds,
+  isPluginCommandUnavailableBoardAlias,
+  useWorkspaceBoardAvailable
+} from '@/lib/plugins/commands/plugin-command-board-alias'
 import { Fragment } from 'react'
 import { isWorkspaceScopedPluginContext } from '../../../../../shared/plugins/contributions/plugin-command-contribution'
 import {
@@ -125,6 +129,7 @@ function CommandRow({
   const overrides = useAppStore((state) => state.keybindings)
   const activeWorktreeId = useAppStore((state) => state.activeWorktreeId)
   const floatingWorkspaceShortcutsActive = useAppStore(selectFloatingWorkspaceShortcutsActive)
+  const workspaceBoardAvailable = useWorkspaceBoardAvailable()
   const platform = getShortcutPlatform()
   const binding = command.keybindings[0]
   const shadowed = binding
@@ -132,13 +137,17 @@ function CommandRow({
         binding.key,
         platform,
         overrides,
-        inactiveFloatingWorkspaceActionIds(floatingWorkspaceShortcutsActive)
+        boardAwareInactiveActionIds(floatingWorkspaceShortcutsActive, workspaceBoardAvailable)
       )
     : []
-  // An alias of an inactive floating action cannot run, so it offers no Run control.
+  // An alias of an inactive floating action, or of a board this profile lacks, cannot run: no Run control.
   const runnable =
     command.live !== undefined &&
-    !isPluginCommandInactiveFloatingWorkspaceAlias(command.live, floatingWorkspaceShortcutsActive)
+    !isPluginCommandInactiveFloatingWorkspaceAlias(
+      command.live,
+      floatingWorkspaceShortcutsActive
+    ) &&
+    !isPluginCommandUnavailableBoardAlias(command.live, workspaceBoardAvailable)
   const unavailableReason = command.live
     ? pluginCommandUnavailableReason(command.live, activeWorktreeId, t)
     : null
@@ -200,7 +209,7 @@ function contributionRowId(row: PluginContribution): string {
 }
 
 /**
- * The "try it" control for a row, only while the plugin is on and Orca's live registration
+ * The "try it" control for a row, only while the plugin is on and Kairo's live registration
  * (not the manifest) backs it, so the control never promises something that isn't there.
  */
 function useContributionRowActions(
@@ -273,7 +282,7 @@ function useContributionRowActions(
 }
 
 /**
- * Each named thing the plugin adds. An installed plugin reads Orca's live registrations, or its
+ * Each named thing the plugin adds. An installed plugin reads Kairo's live registrations, or its
  * manifest while it's off or under review; a catalog plugin reads its fetched manifest. Catalog
  * types fill in whatever neither names (a manifest that couldn't be read).
  */

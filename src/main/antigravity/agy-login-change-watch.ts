@@ -39,7 +39,7 @@ let generationAbort: AbortController | null = null
 const MAX_PENDING_SWITCH_RETRIES = 3
 const pendingSwitchRetries = new Map<string, number>()
 
-/** Counts the changes seen to agy's stored login since Orca started. */
+/** Counts the changes seen to agy's stored login since Kairo started. */
 export function agyLoginRevision(): number {
   return loginRevision
 }

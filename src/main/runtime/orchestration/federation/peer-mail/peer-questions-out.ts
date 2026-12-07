@@ -1,4 +1,4 @@
-// The questions this Orca's agents asked agents on paired computers, kept until an answer or notice
+// The questions this Kairo's agents asked agents on paired computers, kept until an answer or notice
 // for each comes back, so an unpair or re-pair tells the askers still waiting that none will come.
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
@@ -41,7 +41,7 @@ export function forgetPeerQuestionOut(db: OrchestrationDb, messageId: string): v
 }
 
 /** A reply came back on this conversation: the question it names, by its answer, notice or reply,
- *  is settled, and no other. An older paired Orca names none, so its reply settles the oldest
+ *  is settled, and no other. An older paired Kairo names none, so its reply settles the oldest
  *  question still open in its thread. Call it once per stored reply, so a replay settles nothing. */
 export function settlePeerQuestionsOut(
   db: OrchestrationDb,

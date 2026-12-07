@@ -44,10 +44,10 @@ export const HERMES_SESSION_ENV_NAMES: readonly string[] = [
   'KAIRO_CLI_COMMAND'
 ]
 
-/** Where, under the profile's home, Orca writes each chat's tool environment, named
+/** Where, under the profile's home, Kairo writes each chat's tool environment, named
  *  `<session id>.json`: outside the plugin, so removing the plugin never strips a running chat. */
 export const HERMES_SESSION_ENV_DIR = SHARED_TOOL_PROCESS_SESSION_FILES[0].dir
-/** The Hermes session ids Orca writes and the plugin reads as file names. */
+/** The Hermes session ids Kairo writes and the plugin reads as file names. */
 export const HERMES_SESSION_ID_PATTERN = SHARED_TOOL_PROCESS_SESSION_ID_PATTERN
 
 export function getPluginManifest(): string {
@@ -108,7 +108,7 @@ SESSION_ENV_NAMES = ${JSON.stringify(HERMES_SESSION_ENV_NAMES)}
 # <home>/plugins/kairo-status/__init__.py -> <home>/<sessions dir>
 SESSION_ENV_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "${HERMES_SESSION_ENV_DIR}")
 # Why: under \`plugins.isolation: host\` Hermes loads plugins in a child, so the mark name pairs the
-# served gateway pid with this writer's pid; Orca filters by served pid without reading other marks.
+# served gateway pid with this writer's pid; Kairo filters by served pid without reading other marks.
 _LOADED_SUFFIX = (
     "%d-%d" % (os.getppid(), os.getpid())
     if os.environ.get("HERMES_PLUGIN_HOST_PROCESS") == "1"
@@ -235,7 +235,7 @@ def _post_to_orca(payload: dict[str, Any]) -> None:
         method="POST",
         headers={
             "Content-Type": "application/json",
-            "X-Orca-Agent-Hook-Token": token,
+            "X-Kairo-Agent-Hook-Token": token,
         },
     )
     try:

@@ -286,7 +286,7 @@ export async function installOrcadBundle(
   }
 }
 
-/** A fenced install command found another Orca window now owns the install lock. */
+/** A fenced install command found another Kairo window now owns the install lock. */
 export class OrcadInstallTakenOverError extends Error {
   constructor(cause: unknown) {
     super(

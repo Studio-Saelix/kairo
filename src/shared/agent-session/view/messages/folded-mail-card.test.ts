@@ -23,7 +23,7 @@ function buildFoldedPayload(
   senders: readonly AgentMessageSender[],
   entries: readonly TestMailEntry[]
 ): { blocks: [{ type: 'text'; text: string }]; from: AgentMessageSource } {
-  let text = `[Orca: ${entries.length} messages, oldest first; a later message from the same sender may supersede an earlier one.]`
+  let text = `[Kairo: ${entries.length} messages, oldest first; a later message from the same sender may supersede an earlier one.]`
   const messages: OrchestrationMailMessage[] = entries.map((entry) => {
     const header = `──── From: ${entry.from.toUpperCase()} (${entry.from}) (${entry.type}) ────`
     const subjectLine = `Subject: ${entry.subject}`
@@ -230,7 +230,7 @@ describe('foldedMailCard', () => {
     expect(model.items[2]!.typeLabel).toBe('done')
   })
 
-  it('identifies self-named script senders and excludes Orca-minted or bot/agent addresses', () => {
+  it('identifies self-named script senders and excludes Kairo-minted or bot/agent addresses', () => {
     const script = makeSender('qa-gate', null)
     expect(isSelfNamedScriptSender(script)).toBe(true)
     expect(foldedMailSenderLabel(script, null, 'an agent')).toBe('qa-gate')

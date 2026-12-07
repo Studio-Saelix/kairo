@@ -1,4 +1,4 @@
-// Each host account's linked Slack, GitHub and Linear people as Orca Cloud reports them, read on
+// Each host account's linked Slack, GitHub and Linear people as Kairo Cloud reports them, read on
 // demand and shared by every surface for that host (createConnectorHostState).
 import { BOT_SLACK_DESKTOP_ERRORS } from '../../../shared/connector-bot-slack-contract'
 import {

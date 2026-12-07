@@ -89,10 +89,12 @@ export type RuntimeOrchestrationEnvelope = {
   orchestrationCapability?: string
   orchestrationContractVersion?: number
   orchestrationRequestId?: string
-  /** A paired Orca acting as the coordinator of one of its Runs on this server. */
+  /** A paired Kairo acting as the coordinator of one of its Runs on this server. */
   orchestrationPeerRun?: RemoteOwnedPeerRun
   compatibilityInvocationId?: string
   orchestrationCompatibilityEvidence?: OrchestrationCompatibilityEvidence
+  /** A paired machine's own host this call is relayed to (runtime.client-relay.v1); absent runs it there. */
+  executionHost?: `runtime:${string}`
 }
 
 /** Which runtime a request is meant for; a host that is not that runtime refuses it before any handler. */

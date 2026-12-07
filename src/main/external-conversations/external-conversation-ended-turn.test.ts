@@ -1,5 +1,5 @@
 // Whom an ended turn acts for, read from its journal as the Slack mirror and an adopted turn read it:
-// a paired device Orca can't place as the owner typing a steer the provider took into the turn makes
+// a paired device Kairo can't place as the owner typing a steer the provider took into the turn makes
 // it no longer the owner's; a send only scoped to the turn, which the provider never took, does not.
 import { describe, expect, it } from 'vitest'
 import type {

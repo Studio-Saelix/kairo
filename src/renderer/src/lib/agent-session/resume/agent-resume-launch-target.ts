@@ -34,7 +34,7 @@ export type AgentResumeLaunchTargetArgs = {
   tabShellOverride?: string | null
   /** OS the SSH execution host reported; null/undefined when unknown. */
   remotePlatform?: NodeJS.Platform | null
-  /** OS a paired Orca server reported; null/undefined when unknown. */
+  /** OS a paired Kairo server reported; null/undefined when unknown. */
   runtimeHostPlatform?: NodeJS.Platform | null
   /** The Windows shell a paired server spawns its terminals in; null/undefined when unreported. */
   runtimeHostTerminalWindowsShell?: string | null
@@ -76,7 +76,7 @@ function lastRuntimeHostStatus(statuses: RuntimeStatuses, executionHostId: strin
     : null
 }
 
-/** OS a paired Orca server last reported, for `runtime:` hosts only. */
+/** OS a paired Kairo server last reported, for `runtime:` hosts only. */
 export function resolveRuntimeHostReportedPlatform(
   statuses: RuntimeStatuses,
   executionHostId: string | null
@@ -84,7 +84,7 @@ export function resolveRuntimeHostReportedPlatform(
   return lastRuntimeHostStatus(statuses, executionHostId)?.hostPlatform ?? null
 }
 
-/** The Windows shell a paired Orca server last reported for its terminals, for `runtime:` hosts only. */
+/** The Windows shell a paired Kairo server last reported for its terminals, for `runtime:` hosts only. */
 export function resolveRuntimeHostTerminalWindowsShell(
   statuses: RuntimeStatuses,
   executionHostId: string | null

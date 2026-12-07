@@ -14,14 +14,14 @@ export const CONNECTOR_SOURCE_ICONS: Partial<
   Record<ConnectorMessageAsker['source'], ComponentType<{ className?: string }>>
 > = { slack: SlackIcon, github: GitHubIcon, linear: LinearIcon, discord: DiscordIcon }
 
-/** "Sam Lee · Slack" over a message Orca delivered from a connector; opens where it was written. */
+/** "Sam Lee · Slack" over a message Kairo delivered from a connector; opens where it was written. */
 export function NativeChatConnectorAskerTag({
   asker,
   postedFrom,
   nameless = false
 }: {
   asker: ConnectorMessageAsker
-  /** Typed in Orca and posted to this place ("#eng thread"), which the tooltip says. */
+  /** Typed in Kairo and posted to this place ("#eng thread"), which the tooltip says. */
   postedFrom?: string
   /** Only the place: a sender tag beside it already names who typed it. */
   nameless?: boolean

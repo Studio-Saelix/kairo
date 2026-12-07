@@ -11,7 +11,7 @@ export type BotCreateHostAction = 'reconnect' | 'reconnecting' | 'update'
 export type BotCreateHostRow = {
   host: BotCreateHost
   group: 'ready' | 'unavailable'
-  /** OS and other Orca account, or a setup requirement for an SSH-only host. */
+  /** OS and other Kairo account, or a setup requirement for an SSH-only host. */
   meta: string | null
   /** Not-available rows: the fix, when there is one. */
   action: BotCreateHostAction | null

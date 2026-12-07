@@ -3,7 +3,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { filePreviewForPath } from '../../../../../shared/file-preview/file-preview-kind'
 import { fileList } from './plugin-contribution-file-list'
 
-/** Says when an editor opens files Orca would otherwise show in its own image, PDF or media viewer. */
+/** Says when an editor opens files Kairo would otherwise show in its own image, PDF or media viewer. */
 export function customEditorTakeover(
   editor: {
     extensions: readonly string[]

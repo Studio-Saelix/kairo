@@ -1,4 +1,4 @@
-// Keeps each Google account's access token fresh on this host (Google's last an hour), with no Orca
+// Keeps each Google account's access token fresh on this host (Google's last an hour), with no Kairo
 // Cloud involvement, through the same host login refresh Linear uses. Google's refresh needs the
 // client secret, so each saved account keeps its own. A grant Google ended moves the account to
 // Reconnect instead of failing each call.

@@ -47,7 +47,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later Orca
+ * A missing file reads as no saved cookies, and so does one that isn't JSON: no key or later Kairo
  * can read those bytes, so live cookies may replace them. null means a file that might read on a
  * later launch (an I/O error, a newer format, mixed/unusable rows, a refused decrypt): it must be kept.
  */

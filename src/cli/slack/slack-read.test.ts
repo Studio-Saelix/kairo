@@ -80,8 +80,8 @@ describe('Slack reads', () => {
         ]
       }
     )
-    expect(printed).toContain('[Orca: file F1: crash.log, 2 KB;')
-    expect(printed).toContain('[Orca: file F2: trace.zip, 26.0 MB;')
+    expect(printed).toContain('[Kairo: file F1: crash.log, 2 KB;')
+    expect(printed).toContain('[Kairo: file F2: trace.zip, 26.0 MB;')
   })
 
   it('streams a downloaded attachment to disk with its ticket', async () => {
@@ -183,7 +183,7 @@ const readRefusal = (result: Record<string, string>, ref = SLACK_REF) =>
 
 describe('Slack read refusals', () => {
   const UPDATE =
-    "This needs re-approval: open the bot in Orca and click Update in its Slack settings, then approve the app's new permissions. https://app.test/bots/b1/update"
+    "This needs re-approval: open the bot in Kairo and click Update in its Slack settings, then approve the app's new permissions. https://app.test/bots/b1/update"
 
   it.each([
     ['needs_reapproval', 'slack_history_scope_missing', UPDATE],
@@ -195,7 +195,7 @@ describe('Slack read refusals', () => {
     [
       'not_in_place',
       'slack_channel_not_joined',
-      "The bot isn't in this channel. Run `orca slack check <ref> --join` to join a public channel, or ask someone to invite it."
+      "The bot isn't in this channel. Run `kairo slack check <ref> --join` to join a public channel, or ask someone to invite it."
     ],
     [
       'not_found',
@@ -222,7 +222,7 @@ describe('Slack read refusals', () => {
       message: "That message is gone, or the bot can't see it."
     })
     expect(error.message).toMatch(
-      /^That message is gone, or the bot can't see it\. .*`orca slack read <channel>`/
+      /^That message is gone, or the bot can't see it\. .*`kairo slack read <channel>`/
     )
   })
 

@@ -94,12 +94,12 @@ export type PluginViewDesktop = {
   shotReplay(params: z.infer<typeof PluginShotReplayParams>): Promise<PluginShotReplayResult>
   /** `shot --editor`: opens the file in the plugin's editor and captures that editor. */
   shotEditor(params: z.infer<typeof PluginShotEditorParams>): Promise<PluginEditorShotResult>
-  /** `shot --status-bar` / `--window`: captures Orca's own chrome, where plugins draw too. */
+  /** `shot --status-bar` / `--window`: captures Kairo's own chrome, where plugins draw too. */
   shotChrome(params: z.infer<typeof PluginShotChromeParams>): Promise<PluginChromeShotResult>
 }
 
 export type PluginViewDesktopDeps = {
-  /** The main window's renderer, or null when Orca has no window open. */
+  /** The main window's renderer, or null when Kairo has no window open. */
   rendererContents(): WebContents | null
   /** The main window is on screen: visible and not minimized. */
   windowShown(): boolean

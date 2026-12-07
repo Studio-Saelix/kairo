@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { findCommandSpec, isCommandGroup } from '../arguments/args'
 import { COMMAND_SPECS } from '../specs'
-import { formatGroupHelp } from './help'
+import { formatCommandHelp, formatGroupHelp } from './help'
 
 describe('formatGroupHelp', () => {
   it('reaches every command, hidden ones included, from its group typed by name', () => {
@@ -24,5 +24,27 @@ describe('formatGroupHelp', () => {
     expect(notes).toContain('Kairo')
     expect(notes).not.toMatch(/\bOrca\b/)
     expect(notes).toContain('navigated: false')
+  })
+})
+
+describe('formatCommandHelp', () => {
+  it('documents every orchestration send option', () => {
+    const sendSpec = findCommandSpec(COMMAND_SPECS, ['orchestration', 'send'])
+    expect(sendSpec).toBeDefined()
+
+    const sendHelp = formatCommandHelp(sendSpec!)
+    const optionsBlock = sendHelp.split('\n\nNotes:')[0]?.split('\nOptions:\n')[1] ?? ''
+    const bareFlags = optionsBlock
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => /^--[a-z0-9-]+$/.test(line))
+    expect(bareFlags).toEqual([])
+  })
+
+  it("shows terminal wait's --for conditions on terminal wait only", () => {
+    const withConditions = COMMAND_SPECS.filter((spec) =>
+      formatCommandHelp(spec).includes('exit|tui-idle')
+    ).map((spec) => spec.path.join(' '))
+    expect(withConditions).toEqual(['terminal wait'])
   })
 })

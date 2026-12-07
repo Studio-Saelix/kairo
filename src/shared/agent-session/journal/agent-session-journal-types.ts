@@ -18,6 +18,7 @@ import type { NativeChatToolMetadata } from '../../native-chat/tools/native-chat
 import type { NativeChatBlock, NativeChatRole } from '../../native-chat/native-chat-types'
 import type { AgentMessageSource } from './agent-session-message-source'
 import type { AgentSessionExecutionOptions } from '../options/protocol/agent-session-execution-options'
+import type { StructuredAgentSessionTargetSelection } from '../requests/structured-agent-session-send-mutation'
 import type { AgentJournalOrcaCardItem } from '../../agent-journal-orca-card-items'
 export type {
   AgentJournalAgentHandoffItem,
@@ -75,12 +76,12 @@ export type AgentJournalMessageItem = {
   sentAs?: AgentJournalMessageSendMode
   /** Present on a conversation command the user sent, such as `/compact`. The text is what the
    *  user typed; this names the command and its instructions so no reader parses it. Open like
-   *  `sentAs`. */
-  command?: { name: string; instructions?: string }
+   *  `sentAs`. `idle`: Kairo sent it itself to compact an idle chat. */
+  command?: { name: string; instructions?: string; idle?: true }
   /** The skills the user picked from the menu for this message, by the file the agent selects
    *  each by. The text still carries each `$name`; agents that select by name ignore this. */
   skills?: AgentJournalSkillRef[]
-  /** Present on a message another agent sent through Orca; absent, the person's. Host-written,
+  /** Present on a message another agent sent through Kairo; absent, the person's. Host-written,
    *  outside every fingerprint, never sent to the provider. */
   from?: AgentMessageSource
   /** Where a sent message was typed, from its transport; host-written like `from`. */
@@ -132,6 +133,8 @@ export type AgentJournalResolution = {
   selectedOptionId: string | null
   /** Question answers. Absent on approvals and on rows written before hosts recorded it. */
   answers?: AgentSessionQuestionAnswer[]
+  /** The person's words sent with a decline, which reached the agent as its reason. */
+  feedback?: string
   /** Opaque client identity of the resolver, for "answered on <device>". */
   resolvedBy: string | null
   /** Read-time device description; never written back into the journal. */
@@ -167,6 +170,8 @@ export type AgentJournalFreeTextInput = {
   multiline?: boolean
   initialValue?: string
   placeholder?: string
+  /** The agent checks the text against a type (a number, a date), so no file lines may join it. */
+  typedValue?: true
 }
 
 export type AgentJournalQuestion = {
@@ -204,6 +209,8 @@ export type AgentJournalApprovalItem = {
   matchedAskRule?: AgentJournalApprovalMatchedAskRule
   subject?: AgentJournalApprovalSubject
   personOnly?: true
+  /** Its decline (the `reject_once` option) also carries the person's words to the agent. */
+  declineFeedback?: true
   detail: string | null
   options: AgentJournalPromptOption[]
   resolution: AgentJournalResolution
@@ -341,7 +348,7 @@ export type AgentJournalRenderItem = AgentJournalProducerLinkage & {
 // ─── Submissions ────────────────────────────────────────────────────────────
 
 /** The turn a send was answered into: its record's item id, and how the send joined it. `start`:
- *  the provider answered the send's start request with that turn; `steer`: Orca steered it into
+ *  the provider answered the send's start request with that turn; `steer`: Kairo steered it into
  *  that running turn. Known limit: a start the provider silently folds into a running turn reads
  *  as `start`, including into a turn no user entry opened. A newer host may name another way,
  *  which a reader leaves unclaimed. */
@@ -399,7 +406,7 @@ export type AgentJournalSubmission = {
   /** The queued draft this submission hands off; absent for a direct send. Read this, never
    *  a draft id compared with `clientMessageId`. */
   queuedMessageId?: string
-  /** Host-only: who asked for this turn — a person over the client send RPC, or Orca itself.
+  /** Host-only: who asked for this turn — a person over the client send RPC, or Kairo itself.
    *  A restart or a close keeps only a person's Send cut short as a card. The snapshot still
    *  carries it; no released client reads it. */
   origin?: 'client' | 'host'
@@ -416,6 +423,8 @@ export type AgentJournalSubmission = {
   /** Immutable choices captured on acceptance and applied when the agent is handed the message;
    *  absent on older submissions. The host's alone: clients ignore it. */
   options?: AgentSessionExecutionOptions
+  /** Target agent pick captured on acceptance and applied at handover; absent on older builds. */
+  targetSelection?: StructuredAgentSessionTargetSelection
 }
 /** Durable answer to "did my send land?", keyed by client message id. Only an
  *  `accepted` dispatch mints one, and it outlives the journal tail. */

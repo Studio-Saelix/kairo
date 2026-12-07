@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { sliceTailAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import type { BotToolServer } from '../../shared/bot-tools'
 import { codexToolProblems, isTakenByCodexStdio } from './bot-tools-codex'
 import { redactBotToolText } from './bot-tool-redaction'
@@ -66,7 +67,7 @@ export function forgetBotToolSignIns(botId: string, name?: string): void {
 }
 
 /** Claude on a Windows host opens its own browser there, so its sign-in asked from another computer
- *  (a paired device or a teammate's Orca) is refused rather than opened on the host's screen. */
+ *  (a paired device or a teammate's Kairo) is refused rather than opened on the host's screen. */
 function refuseHostBrowserSignIn(caller: RpcCallerIdentity | undefined): void {
   if (process.platform === 'win32' && caller?.kind === 'paired-device') {
     throw new Error('This tool signs in on the computer the agent runs on. Sign in to it there.')
@@ -212,7 +213,7 @@ async function waitUntil(timeoutMs: number, done: () => Promise<boolean>): Promi
   return false
 }
 
-// Claude hands BROWSER the page; this writes it where Orca reads it and opens nothing.
+// Claude hands BROWSER the page; this writes it where Kairo reads it and opens nothing.
 const LINK_HELPER = `#!/bin/sh\nprintf '%s' "$1" > "$0.tmp" && mv "$0.tmp" "$0.link"\n`
 
 /** `claude mcp login` needs a terminal; it waits on its own localhost callback until the browser returns. */
@@ -238,7 +239,7 @@ async function claudeLogin(
   })
   let output = ''
   child.onData((data) => {
-    output = `${output}${data}`.slice(-4000)
+    output = sliceTailAtCodeUnitLimit(`${output}${data}`, 4000)
   })
   const exited = new Promise<number>((resolve) => child.onExit(({ exitCode }) => resolve(exitCode)))
   const timer = setTimeout(() => child.kill(), SIGN_IN_TIMEOUT_MS)

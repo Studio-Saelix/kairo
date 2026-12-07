@@ -30,7 +30,7 @@ export type CleanUpCopiesArgs = {
   /** Called after any batch deleted a copy, so a stop midway still refreshes disk usage. */
   onDeleted?: () => void
   platform?: NodeJS.Platform
-  /** Where Orca keeps account homes: the worker confirms each home is one of them. */
+  /** Where Kairo keeps account homes: the worker confirms each home is one of them. */
   managedAccountsRoot: string
   /** Picks the first home (the rest follow in order) and oversized turns. */
   random?: () => number

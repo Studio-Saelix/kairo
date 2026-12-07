@@ -150,7 +150,7 @@ function combineHookFilePair(
   }
 }
 
-// Lists every file Orca edits so status and the uninstall plan disclose setting.json too.
+// Lists every file Kairo edits so status and the uninstall plan disclose setting.json too.
 function combineHookFileStatuses(statuses: AgentHookInstallStatus[]): AgentHookInstallStatus {
   const combined = statuses.reduce(combineHookFilePair)
   const additionalConfigPaths = statuses

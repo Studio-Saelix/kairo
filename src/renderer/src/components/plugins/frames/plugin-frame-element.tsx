@@ -78,7 +78,7 @@ function refuseFocus(element: HTMLElement | null): void {
 }
 
 /**
- * Hands focus back to Orca before a frame under `container` is hidden, as a browser guest does
+ * Hands focus back to Kairo before a frame under `container` is hidden, as a browser guest does
  * before it is detached: a focused guest that disappears can let macOS bring another app forward.
  */
 export function moveFocusOutOfPluginFrames(container: HTMLElement): void {
@@ -109,8 +109,8 @@ export function PluginFrameView({
   onLoad,
   hidden = false
 }: PluginFrameViewProps): React.JSX.Element {
-  // Why: a frame takes the pointer stream from Orca's document, so a tab dragged over it could not drop here.
-  // Native drags are left alone so plugins still receive file drops from Orca's explorer.
+  // Why: a frame takes the pointer stream from Kairo's document, so a tab dragged over it could not drop here.
+  // Native drags are left alone so plugins still receive file drops from Kairo's explorer.
   const dragPassthrough = useWebviewDragPassthroughActive(!hidden, { ignoreNativeDrags: true })
   const dragStyle: React.CSSProperties | undefined = dragPassthrough
     ? { pointerEvents: 'none' }
@@ -121,7 +121,7 @@ export function PluginFrameView({
   if (guest && hidden) {
     return (
       // Inert: the runner must never take focus (keys would vanish into it), and its own
-      // activation never counts; only presses on Orca's controls do.
+      // activation never counts; only presses on Kairo's controls do.
       <div inert aria-hidden="true" className="pointer-events-none absolute size-0 overflow-hidden">
         <webview
           ref={(element: PluginFrameElement | null) => {

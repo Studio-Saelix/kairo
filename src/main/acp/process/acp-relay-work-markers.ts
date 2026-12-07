@@ -36,7 +36,7 @@ const acpRelayAgent = (agent: string): string => `acp:${agent}`
 /** Each ACP agent this build relays reattaches; called as its adapter is registered. */
 export function registerAcpRelayAgent(spec: AcpLaunchSpec): void {
   if (acpSpecRelays(spec)) {
-    // An agent that ended while Orca was closed opens once, to show its unread output; its chats
+    // An agent that ended while Kairo was closed opens once, to show its unread output; its chats
     // may be kept, so an open never settles their run as gone before the reattach.
     registerReattachableProviderRelayAgent(acpRelayAgent(spec.agent), {
       opensEnded: true,
@@ -107,7 +107,7 @@ const GROK_MARKERS: ProviderRelayWorkMarker[] = [
 ]
 
 /**
- * A call Orca turned into a background task at its turn's end (Qwen Code, CodeBuddy) ends with the
+ * A call Kairo turned into a background task at its turn's end (Qwen Code, CodeBuddy) ends with the
  * call's own final update. Droid closes a backgrounded subagent's call while the subagent still
  * runs, so subagents never end this way: such an agent is kept rather than stopped early.
  */

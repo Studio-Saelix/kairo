@@ -11,7 +11,7 @@ import {
 import type { BotChatRow, BotChatUnreachable } from './bot-chat-row'
 import { isBotGroupMemberSession } from './bot-group'
 
-/** A chat pick's link scheme; an older Orca matches only `bot:`, so it never reads one as the bot alone. */
+/** A chat pick's link scheme; an older Kairo matches only `bot:`, so it never reads one as the bot alone. */
 export const BOT_CHAT_MENTION_PREFIX = 'bot-chat:'
 
 // The name is escaped as markdown link text is, so no name can close the token early or carry an
@@ -46,7 +46,7 @@ export function botMentionToken(
 }
 
 /** A bot on a computer paired to the chat's host, named by that computer's installation id; an
- *  older Orca matches no `@client:` token, so it stays plain link text there. */
+ *  older Kairo matches no `@client:` token, so it stays plain link text there. */
 export function botClientMentionToken(
   bot: Pick<Bot, 'id' | 'name'>,
   clientInstallationId: string

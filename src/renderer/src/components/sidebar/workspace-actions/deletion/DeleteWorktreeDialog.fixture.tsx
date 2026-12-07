@@ -123,7 +123,7 @@ function dialogFixture(
     /** The target is a folder workspace, whose folder stays on disk. */
     folder?: boolean
     incomplete?: boolean
-    /** Git status resolves with readError, as a worktree folder removed outside Orca does. */
+    /** Git status resolves with readError, as a worktree folder removed outside Kairo does. */
     statusReadFailed?: boolean
     statusPending?: boolean
     ignored?: boolean

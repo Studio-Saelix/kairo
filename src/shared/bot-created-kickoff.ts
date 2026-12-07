@@ -1,4 +1,4 @@
-/** Orca's turn to a bot it just created; the chat shows a notice row in its place. */
+/** Kairo's turn to a bot it just created; the chat shows a notice row in its place. */
 export const BOT_CREATED_KICKOFF = 'Kairo: you were just created. Start your first-run setup.'
 
 /** What status shows as the kickoff turn's prompt, since the owner never typed it. */

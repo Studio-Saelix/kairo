@@ -25,7 +25,7 @@ function relativeSpecifier(fromPath: string, toPath: string): string {
 }
 
 /**
- * Maps one import of `fromPath` to an exact plugin file. `orca` and URLs are left for the import
+ * Maps one import of `fromPath` to an exact plugin file. `kairo` and URLs are left for the import
  * map and CSP; any other bare name is refused, because there is no bundler to provide it.
  */
 export async function resolvePluginModuleSpecifier(

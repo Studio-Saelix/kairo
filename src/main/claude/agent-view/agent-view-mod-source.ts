@@ -31,7 +31,7 @@ let announceAgain = false
     if (!token || !/^[0-9]+$/.test(String(port)) || Number(port) < 1 || Number(port) > 65535) return undefined
     const response = await $.http.fetch('http://127.0.0.1:' + port + ${JSON.stringify(CLAUDE_AGENT_VIEW_PATH)}, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-orca-agent-hook-token': token },
+      headers: { 'content-type': 'application/json', 'x-kairo-agent-hook-token': token },
       body: JSON.stringify({ ...session, action, ...data })
     })
     // 204 (Kairo not current) is not delivered.

@@ -1,5 +1,5 @@
-// The `orca` a benchmarked bot runs: the real CLI (help, parsing, validation, output) against a
-// recorded stand-in host, so nothing reaches a real Orca.
+// The `kairo` a benchmarked bot runs: the real CLI (help, parsing, validation, output) against a
+// recorded stand-in host, so nothing reaches a real Kairo.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Automation } from '../../shared/automations/automation-definition'
 import { randomBytes, randomUUID } from 'node:crypto'

@@ -19,7 +19,7 @@ type SuspendedSpawnApi = Required<
 
 export type SuspendedJobSpawn = { child: ChildProcess; assigned: boolean }
 
-// Variables libuv copies from Orca's own environment when a child's omits them.
+// Variables libuv copies from Kairo's own environment when a child's omits them.
 const REQUIRED_ENV = [
   'HOMEDRIVE',
   'HOMEPATH',
@@ -206,7 +206,7 @@ class SuspendedJobChild extends EventEmitter {
   }
 }
 
-/** Starts a piped child suspended in `job` and outside Orca's own jobs, then lets it run once its
+/** Starts a piped child suspended in `job` and outside Kairo's own jobs, then lets it run once its
  *  pipes are connected. Null when it can't (another stdio shape, or Windows refused), so the
  *  caller starts it the usual way. */
 export function spawnSuspendedChildInJob(

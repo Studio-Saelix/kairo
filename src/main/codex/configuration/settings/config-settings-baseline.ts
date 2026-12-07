@@ -50,7 +50,7 @@ export type CodexSettingsBaseline = {
   /** MCP server names the last mirror copied from the canonical source. */
   mcpServers: ReadonlySet<string>
   mcpServerRoot: boolean
-  /** False for baselines from before Orca recorded which plugin tables it mirrored. */
+  /** False for baselines from before Kairo recorded which plugin tables it mirrored. */
   tracksRegistrations?: boolean
   /** Read-only: kept values a one-way WSL build left; the next two-way pass promotes them and drops this. */
   guestCarryForward?: CodexGuestCarryForward

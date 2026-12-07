@@ -1,4 +1,4 @@
-// Signing a tool in from the phone, set up before Orca opens the browser, so the page that won't
+// Signing a tool in from the phone, set up before Kairo opens the browser, so the page that won't
 // load at the end isn't a surprise; the address it lands on is pasted back here.
 import { useState, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
@@ -69,7 +69,7 @@ export function MobileBotToolSignInPage(props: {
     },
     {
       title: t('bots.tools.signIn.step3', 'Paste it here'),
-      detail: t('bots.tools.signIn.step3Detail', 'Orca finishes the sign-in on {{host}}.', {
+      detail: t('bots.tools.signIn.step3Detail', 'Kairo finishes the sign-in on {{host}}.', {
         host: props.hostName
       })
     }

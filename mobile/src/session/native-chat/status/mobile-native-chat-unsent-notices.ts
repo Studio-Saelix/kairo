@@ -12,7 +12,7 @@ import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/cata
 
 export type MobileNativeChatUnsentNotices = {
   texts: ReadonlyMap<string, string>
-  /** The notices only a newer Orca on the chat's computer fixes; their rows offer its Update. */
+  /** The notices only a newer Kairo on the chat's computer fixes; their rows offer its Update. */
   hostUpdates: ReadonlySet<string>
 }
 

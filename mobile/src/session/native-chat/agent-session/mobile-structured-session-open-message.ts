@@ -3,7 +3,7 @@ import type { StructuredSessionOpenFailure } from '../../../../../src/shared/age
 import { translate } from '../../../i18n/mobile-i18n'
 
 /** `hostUpdate`: the shared update line for this screen's computer, said for a chat only a newer
- *  Orca there reopens; callers that can't name the computer keep the old sentence. */
+ *  Kairo there reopens; callers that can't name the computer keep the old sentence. */
 export function mobileStructuredSessionOpenMessage(
   reason: StructuredSessionOpenFailure['reason'],
   displayLabel?: string,
@@ -24,7 +24,7 @@ export function mobileStructuredSessionOpenMessage(
     if (workspaceKind === 'project') {
       return translate(
         'session.structuredOpen.projectRemoved',
-        'The project was removed from Orca.'
+        'The project was removed from Kairo.'
       )
     }
     return workspaceKind === 'folder'
@@ -49,7 +49,7 @@ export function mobileStructuredSessionOpenMessage(
       case 'unsupported':
         return translate(
           'session.structuredOpen.unsupportedGeneric',
-          "Agent's chat can't be reopened until Orca is updated."
+          "Agent's chat can't be reopened until Kairo is updated."
         )
       case 'unreachable':
         return translate(
@@ -75,7 +75,7 @@ export function mobileStructuredSessionOpenMessage(
     case 'unsupported':
       return translate(
         'session.structuredOpen.unsupported',
-        "{{agent}}'s chat can't be reopened until Orca is updated.",
+        "{{agent}}'s chat can't be reopened until Kairo is updated.",
         { agent }
       )
     case 'unreachable':

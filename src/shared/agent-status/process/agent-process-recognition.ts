@@ -207,7 +207,7 @@ export const GENERIC_PROCESS_NAME_AGENTS: ReadonlySet<TerminalAgent> = new Set([
   'mistral-vibe'
 ])
 
-/** Before writing to `agent`: its expectedProcess, or a name it is recognized by (dsh-TUI 0.19 runs as `dsh-tui`, not `dsh`); generic names such as Agent Teams' `orca` launcher prove nothing. */
+/** Before writing to `agent`: its expectedProcess, or a name it is recognized by (dsh-TUI 0.19 runs as `dsh-tui`, not `dsh`); generic names such as Agent Teams' `kairo` launcher prove nothing. */
 export function isAgentForegroundProcess(
   processName: string | null | undefined,
   agent: TuiAgent
@@ -244,7 +244,7 @@ export function recognizeAgentProcessFromCommandLine(
   if (firstNormalized === 'qoder' && tokens[1] && !tokens[1].startsWith('-')) {
     return null
   }
-  // Why: the generic Orca CLI is not an agent; only this subcommand launches its TUI mode.
+  // Why: the generic Kairo CLI is not an agent; only this subcommand launches its TUI mode.
   if (direct?.agent === 'claude-agent-teams' && tokens[1]?.toLowerCase() !== 'claude-teams') {
     direct = null
   }

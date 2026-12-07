@@ -1,4 +1,4 @@
-/** A host lacking the WSL-source capability: an older Orca, or a server started outside WSL hosts. */
+/** A host lacking the WSL-source capability: an older Kairo, or a server started outside WSL hosts. */
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import {

@@ -1,5 +1,5 @@
 // A call to a shared agent's host while held sends are on: a message to a host that is away is held
-// in Orca Cloud, and a new chat started meanwhile is a placeholder until its first message starts it.
+// in Kairo Cloud, and a new chat started meanwhile is a placeholder until its first message starts it.
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RpcResponse } from '../../../shared/remote-runtime/rpc/rpc-response-shape'
 import { sharedBotAnswer, sharedBotOffline } from './shared-bot-host-answers'

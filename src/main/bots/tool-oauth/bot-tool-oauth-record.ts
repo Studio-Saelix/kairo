@@ -1,4 +1,4 @@
-// What one of Orca's own sign-ins keeps, sealed whole in the bot's credential file.
+// What one of Kairo's own sign-ins keeps, sealed whole in the bot's credential file.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
@@ -11,7 +11,7 @@ export const BotToolOAuthRecordSchema = lazyZodSchema(() =>
     issuer: z.string().optional(),
     resourceMetadataUrl: z.string().optional(),
     scope: z.string().optional(),
-    /** The registration Orca got from the authorization server, for `redirectUri` only. */
+    /** The registration Kairo got from the authorization server, for `redirectUri` only. */
     client: z
       .looseObject({
         client_id: z.string(),

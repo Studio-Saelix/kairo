@@ -29,7 +29,7 @@ export type AcpToolBackgroundOptions = {
 }
 
 export class AcpToolBackgroundHandoff {
-  // Kept after settlement: the row is still Orca's inference, and settled verdicts latch.
+  // Kept after settlement: the row is still Kairo's inference, and settled verdicts latch.
   private readonly entries = new BoundedMap<string, BackgroundedCall>({ maxEntries: 128 })
 
   /** Close a running call as launched and record its matching background task. */

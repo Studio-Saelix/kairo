@@ -74,6 +74,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
   applyAutomaticUpdatesSetting(): void {
     if (!this.areBackgroundUpdateChecksEnabled()) {
       this.clearAutomaticUpdateTimers()
+      this.cancelInFlightBackgroundUpdateCheck()
       return
     }
     if (this.autoUpdaterInitialized) {
@@ -199,7 +200,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
 
     const autoUpdater = this.getAutoUpdater()
     configureMacShipItScheduling()
-    // Start automatic downloads after Orca publishes the offer and finishes release checks.
+    // Start automatic downloads after Kairo publishes the offer and finishes release checks.
     autoUpdater.autoDownload = false
     if (this.activeUpdateSource === 'release') {
       autoUpdater.allowDowngrade = false

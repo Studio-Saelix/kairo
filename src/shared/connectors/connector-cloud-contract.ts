@@ -1,5 +1,5 @@
 import type { ConnectorTurnActivity } from './connector-turn-activity-contract'
-// Mirror of cloud/packages/connector-contract/src for the machine side of the Orca Cloud connector.
+// Mirror of cloud/packages/connector-contract/src for the machine side of the Kairo Cloud connector.
 // Copies, not imports: the CLI compiles src/shared with rootDir src, so it can't reach cloud files.
 import type { ConnectorPrompt } from '../connector-prompt-contract'
 export * from '../connector-prompt-contract'
@@ -36,10 +36,9 @@ export { CONNECTOR_PATHS } from './connector-cloud-paths'
 
 /** The services a person connects in one browser trip (connect-messages.ts in the cloud contract;
  *  connector-mirrored-constants.test.ts keeps them equal). */
-export const CONNECTOR_CONNECT_SOURCES = ['linear', 'github', 'slack'] as const
-export type ConnectorConnectSource = (typeof CONNECTOR_CONNECT_SOURCES)[number]
+export { CONNECTOR_CONNECT_SOURCES, type ConnectorConnectSource } from './connector-return-link-url'
 
-/** An operation fenced to an Orca account that is no longer active. */
+/** An operation fenced to a Kairo account that is no longer active. */
 export const CONNECT_ACCOUNT_CHANGED = 'account_changed'
 
 export const CONNECTOR_FEATURES = [
@@ -64,6 +63,7 @@ export { CONNECTOR_CLIENT_LIMITS } from './connector-client-limits'
 export {
   CONNECTOR_CLOUD_FEATURES,
   CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE,
+  CONNECTOR_CLOUD_WORKERS_STATUS_FEATURE,
   CONNECTOR_REPLIES_OUTBOX_FEATURE,
   CONNECTOR_RESUME_FEATURE,
   type ConnectorCloudFeature
@@ -97,11 +97,11 @@ export type ConnectorBot = {
   /** The Slack user ids the owner lets ask the bot. */
   members: string[]
   paused: boolean
-  /** How people name it where bots share one app: "@Orca reviewer", label `bot:reviewer`. */
+  /** How people name it where bots share one app: "@Kairo reviewer", label `bot:reviewer`. */
   handle?: string
   /** Workspaces of a shared-app source (Linear, GitHub installations) it answers in, with who may ask there. */
   sharedAppWorkspaces?: ConnectorBotWorkspace[]
-  /** The Orca accounts and invited emails it is shared with; absent, it isn't shared. */
+  /** The Kairo accounts and invited emails it is shared with; absent, it isn't shared. */
   sharedWith?: ConnectorBotShare[]
   /** What it is for, shown to the people it is shared with; absent when it says nothing. */
   botPurpose?: string
@@ -145,7 +145,7 @@ export type ConnectorAck =
 
 type PaneEvent = { conversation: ConnectorConversation; paneKey: string }
 
-/** A chat turn's cause: a connector delivery, or someone typing in Orca (not mirrored back). */
+/** A chat turn's cause: a connector delivery, or someone typing in Kairo (not mirrored back). */
 export const CONNECTOR_TURN_ORIGINS = ['delivery', 'local'] as const
 export type ConnectorTurnOrigin = (typeof CONNECTOR_TURN_ORIGINS)[number]
 
@@ -157,7 +157,7 @@ export type ConnectorEvent =
   | (PaneEvent & {
       kind: 'prompt'
       prompt: ConnectorPrompt
-      /** Answered in Orca; a connector that predates it reads the prompt as still shown, as before. */
+      /** Answered in Kairo; a connector that predates it reads the prompt as still shown, as before. */
       answered?: true
       answeredWith?: string
     })
@@ -175,7 +175,7 @@ export type ConnectorEvent =
       failure?: ConnectorFailure
       /** Its conversation's bot work's pull requests; a cloud that doesn't read them drops them. */
       links?: ConnectorWorkLink[]
-      /** An Orca-typed turn of a chat posting to Slack: its reply posts too (`slack.mirror`). */
+      /** A Kairo-typed turn of a chat posting to Slack: its reply posts too (`slack.mirror`). */
       mirror?: true
       /** Whom the turn acts for when no delivery started it; an older cloud ignores it. */
       turnFor?: ConnectorTurnFor
@@ -199,8 +199,8 @@ export type ConnectorEvent =
       /** A no_answer turn that ran a tool call that may have acted; an older cloud ignores it. */
       toolsRan?: true
     } & { /** How long an answered turn ran. */ tookMs?: number })
-  /** Whether workers its agent started still run; only to a cloud that lists `workers`. */
-  | (PaneEvent & { kind: 'workers'; running: boolean })
+  /** Whether workers its agent started still run; `{ open, active }` sent to a cloud listing `workers.status`. */
+  | (PaneEvent & { kind: 'workers'; running: boolean; open?: number; active?: number })
   /** Only to a cloud that lists `turn.activity`. */
   | (PaneEvent & ConnectorTurnActivity)
   | {
@@ -211,7 +211,9 @@ export type ConnectorEvent =
         prompt: ConnectorPrompt | null
         // The pane's latest turn; a turn end older than it changes nothing.
         turnId?: number
-        /** Absent while this Orca hasn't read them yet. */
+        /** Absent while this Kairo hasn't read them yet. */
         workersRunning?: boolean
+        /** Counts for a cloud listing `workers.status`; absent while this Kairo hasn't read them yet. */
+        workers?: { open: number; active: number }
       })[]
     }

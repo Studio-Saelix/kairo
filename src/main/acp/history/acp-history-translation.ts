@@ -23,7 +23,7 @@ import {
 
 /** The chat a replay belongs to. */
 export type AcpHistoryScope = {
-  /** Orca's session id. */
+  /** Kairo's session id. */
   sessionId: string
   agent: AgentType
   providerSessionId: string

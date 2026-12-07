@@ -45,7 +45,7 @@ describe('browser-session-file-protocol-guard', () => {
     // Top-level file:// loads are decided by who started them, not by the URL the tab still shows.
     const mainFrame = (url: string, pageUrl: string, initiatorOrigin?: string): Promise<boolean> =>
       isAllowedBrowserFileRequest({ url, resourceType: 'mainFrame', pageUrl, initiatorOrigin })
-    // Orca or the user (drop, address bar, host load) has no initiator, even from a tab on a website.
+    // Kairo or the user (drop, address bar, host load) has no initiator, even from a tab on a website.
     expect(await mainFrame(indexUrl, '')).toBe(true)
     expect(await mainFrame(indexUrl, 'http://localhost:3000/')).toBe(true)
     expect(await mainFrame(secretUrl, 'http://localhost:3000/')).toBe(true)

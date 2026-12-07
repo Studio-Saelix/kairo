@@ -81,7 +81,6 @@ export function MobileHomeBotsTab(props: {
     hosts: data.sortedHosts,
     bots: data.bots,
     hostStates: data.hostStates,
-    botsByHost: data.botsByHost,
     clientOf,
     router: data.router,
     active: props.active
@@ -400,7 +399,7 @@ function emptyNotice(
       title: t('home.bots.offManyTitle', 'Bots are off on your computers'),
       message: t(
         'home.bots.offManyBody',
-        'To turn them on, open Orca on each computer and go to Settings › Bots › Enable bots.'
+        'To turn them on, open Kairo on each computer and go to Settings › Bots › Enable bots.'
       )
     }
   }
@@ -411,12 +410,12 @@ function emptyNotice(
     message: one.desktopLabel
       ? t(
           'home.bots.offServerBody',
-          'To turn them on, open Orca on {{desktop}} and go to Settings › Bots › Enable bots on {{host}}.',
+          'To turn them on, open Kairo on {{desktop}} and go to Settings › Bots › Enable bots on {{host}}.',
           { desktop: one.desktopLabel, host: one.label }
         )
       : t(
           'home.bots.offOneBody',
-          'To turn them on, open Orca on {{host}} and go to Settings › Bots › Enable bots.',
+          'To turn them on, open Kairo on {{host}} and go to Settings › Bots › Enable bots.',
           { host: one.label }
         )
   }

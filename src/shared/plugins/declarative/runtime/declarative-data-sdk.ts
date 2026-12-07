@@ -1,6 +1,6 @@
 import type { OrcaBridge, OrcaDisposable } from './declarative-runtime-types'
 
-/** `plugin`, `storage`, `settings` and `secrets` from `orca`: the frame shell's facades, typed in
+/** `plugin`, `storage`, `settings` and `secrets` from `kairo`: the frame shell's facades, typed in
  *  orca.d.ts. Calls before the panel's guest offers them reject with `unavailable`. */
 
 function unavailable(what: string): Promise<never> {

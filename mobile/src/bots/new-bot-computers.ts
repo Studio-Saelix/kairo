@@ -33,7 +33,7 @@ export function botComputerUpdateTarget(
 }
 
 function updateOrcaOn(host: string, t: Translate): string {
-  return t('bots.list.updateOrcaOn', 'Update Orca on {{host}}', { host })
+  return t('bots.list.updateOrcaOn', 'Update Kairo on {{host}}', { host })
 }
 
 function refusalWords(
@@ -48,7 +48,7 @@ function refusalWords(
     case 'update':
       return updateOrcaOn(label, t)
     case 'update-desktop':
-      return t('bots.new.updateDesktopFirst', 'Update Orca on {{host}} first', {
+      return t('bots.new.updateDesktopFirst', 'Update Kairo on {{host}} first', {
         host: desktopLabel
       })
   }

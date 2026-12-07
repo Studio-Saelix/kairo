@@ -10,7 +10,7 @@ export type SharedHostRelayCredential =
   | { kind: 'resume'; token: string; version: number }
 
 /**
- * A shared host: another person's Orca, reached over Orca Relay with a device key it granted this
+ * A shared host: another person's Kairo, reached over Kairo Relay with a device key it granted this
  * device. Unlike a paired host there is no device token; the authenticated socket is the principal.
  */
 export type SharedHostConnection = {

@@ -33,18 +33,7 @@ import type { AppState } from '@/store/types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import type { OpenHttpLinkOptions, WorkspaceHttpLinkBrowserOpener } from './http-link-destinations'
-
-function settleHttpLinkBrowserOpen(
-  opening: Promise<string | null | void>,
-  reveal: { dispose: () => void },
-  background: boolean,
-  onComplete?: OpenHttpLinkOptions['onBrowserOpenComplete']
-): void {
-  void opening
-    .then((pageId) => onComplete?.({ pageId: pageId ?? null, background }))
-    .catch(showBrowserOpenFailure)
-    .finally(reveal.dispose)
-}
+import { settleHttpLinkBrowserOpen } from './http-link-browser-completion'
 
 export type HttpLinkSourceOwner =
   | { kind: 'local' }
@@ -232,7 +221,7 @@ function executeHttpLink(
         ...fields,
         linkContext: { linkIntent: null, ...opts.linkContext, canReveal: reveal.canReveal },
         ...(opts.allowClientBrowserFallback ? { allowClientBrowserFallback: true } : {}),
-        // Why: only links that already open in Orca may use a "This device" SSH host's desktop tab.
+        // Why: only links that already open in Kairo may use a "This device" SSH host's desktop tab.
         ...(openLinksInApp ? { allowSshDeviceBrowser: true } : {}),
         ...(effectiveSourceOwner?.kind === 'runtime'
           ? { expectedRuntimeEnvironmentId: effectiveSourceOwner.runtimeEnvironmentId }

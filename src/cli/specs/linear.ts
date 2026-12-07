@@ -6,17 +6,17 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
   ...LINEAR_MCP_COMMAND_SPECS,
   {
     path: ['linear', 'connect'],
-    summary: 'Connect Linear on this Orca host with an API key read from stdin',
+    summary: 'Connect Linear on this Kairo host with an API key read from stdin',
     usage: 'kairo linear connect [--json] < key-file',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
       'Reads the key from stdin so it never lands in shell history or a process list.',
-      'Each Orca host keeps its own Linear connection. For a paired server, run this command on the server itself.'
+      'Each Kairo host keeps its own Linear connection. For a paired server, add it in Kairo (Settings > Integrations > Linear, with that server picked in the Host menu) or run this command on the server itself.'
     ],
     examples: [
-      'printf %s "$LINEAR_API_KEY" | orca linear connect',
-      'printf %s "$LINEAR_API_KEY" | orca linear connect --json',
-      '$env:LINEAR_API_KEY | orca linear connect'
+      'printf %s "$LINEAR_API_KEY" | kairo linear connect',
+      'printf %s "$LINEAR_API_KEY" | kairo linear connect --json',
+      '$env:LINEAR_API_KEY | kairo linear connect'
     ]
   },
   {

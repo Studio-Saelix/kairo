@@ -1,4 +1,4 @@
-// `bots.links.*`: the host account's linked Slack, GitHub and Linear people, as its own Orca account.
+// `bots.links.*`: the host account's linked Slack, GitHub and Linear people, as its own Kairo account.
 import { BotLinkedAccount } from '../../../../shared/rpc-contract/bots-connector-setup-params'
 import type { BotsCloudClient } from '../../../connector-cloud/bots-cloud-client'
 import { clearWorkspaceLogin } from '../../../linear/accounts/linear-login-store'

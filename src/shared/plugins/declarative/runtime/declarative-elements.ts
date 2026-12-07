@@ -1,10 +1,10 @@
-/** JSX element factory for the guest `orca` module. Elements are plain data until rendered. */
+/** JSX element factory for the guest `kairo` module. Elements are plain data until rendered. */
 
 export const ORCA_ELEMENT = Symbol.for('orca.declarative.element')
 export const Fragment = Symbol.for('orca.declarative.fragment')
 
 export type OrcaProps = Record<string, unknown>
-/** Loosely typed on purpose: author-facing prop types live in the published `orca` typings. */
+/** Loosely typed on purpose: author-facing prop types live in the published `kairo` typings. */
 export type OrcaComponent = (props: OrcaProps) => unknown
 export type OrcaElementType = string | typeof Fragment | OrcaComponent
 

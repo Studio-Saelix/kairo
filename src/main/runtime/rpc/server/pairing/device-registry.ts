@@ -92,7 +92,7 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     )
     if (existing) {
       // Widen advertised reach, never narrow it and break an off-host link already handed out.
-      const widen = pairingReach === 'network' && existing.pairingReach === 'this-computer'
+      const widen = pairingReach === 'network' && existing.pairingReach !== 'network'
       // Removed on disk meanwhile: mint a fresh offer rather than hand out a revoked one.
       const offered = widen ? this.setPairingReach(existing, 'network') : existing
       return offered ?? this.addDevice(name, scope, pairingReach, grants, options)
@@ -207,7 +207,7 @@ export class DeviceRegistry extends DeviceRegistrySightings {
     )
   }
 
-  /** A paired desktop's claimed Orca account; null forgets it (signed out). */
+  /** A paired desktop's claimed Kairo account; null forgets it (signed out). */
   setOrcaAccount(deviceId: string, account: DeviceOrcaAccount | null): boolean {
     const current = this.getDevice(deviceId)
     if (current?.scope !== 'runtime') {

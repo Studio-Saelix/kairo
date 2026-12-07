@@ -3,9 +3,9 @@
 // Copies, not imports: the CLI compiles src/shared with rootDir src, so it can't reach cloud files.
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
+import { WEBHOOK_CALL_ID_PATTERN, WEBHOOK_HOOK_ID_PATTERN } from './connector-webhook-id-pattern'
 
-export const WEBHOOK_HOOK_ID_PATTERN = /^wh_[A-Za-z0-9]{16}$/
-export const WEBHOOK_CALL_ID_PATTERN = /^call_[A-Za-z0-9]{20}$/
+export { WEBHOOK_CALL_ID_PATTERN, WEBHOOK_HOOK_ID_PATTERN }
 
 const RULE_ID_PREFIX = 'wh-'
 const ACTOR_ID_PREFIX = 'webhook:'
@@ -106,7 +106,7 @@ export const WebhookCallFields = lazyZodSchema(() =>
     callId: z.string().regex(WEBHOOK_CALL_ID_PATTERN),
     /** The hook's lifecycle generation at admission; this machine refuses one below its own. */
     epoch: z.number().int().nonnegative(),
-    // Always 1; sent for older Orca, unread here.
+    // Always 1; sent for older Kairo, unread here.
     hostGen: z.number().int().nonnegative().optional(),
     sample: z.literal(true).optional()
   })

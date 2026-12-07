@@ -130,7 +130,7 @@ function hasUnsafeCatalogKeyCharacter(key: string): boolean {
   return false
 }
 
-// Why tolerant at load: Orca protects more copy and tightens string rules over time, so a pack
+// Why tolerant at load: Kairo protects more copy and tightens string rules over time, so a pack
 // published earlier must still load, with offending entries left in English; validate:plugin is strict.
 export function parsePluginLanguagePackArtifact(
   raw: string,
@@ -166,7 +166,7 @@ export function checkPluginLanguagePackCatalog(
 }
 
 // Why ignore, not reject: loading always drops protected copy, so a pack that translates it is
-// usable; authors and the directory only need to hear that Orca keeps its own text there.
+// usable; authors and the directory only need to hear that Kairo keeps its own text there.
 /** Author-time check: strict on everything except protected copy, which is counted instead. */
 export function checkPluginLanguagePackForAuthoring(
   raw: string,

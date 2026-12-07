@@ -14,7 +14,7 @@ export function isInstalledOpenCodePluginCurrent(
   }
 }
 
-// Overlay variant: a symlink there mirrors a user entry, never Orca's file, even when the bytes match.
+// Overlay variant: a symlink there mirrors a user entry, never Kairo's file, even when the bytes match.
 export function isOverlayOpenCodePluginCurrent(
   pluginPath: string,
   source: string | Buffer

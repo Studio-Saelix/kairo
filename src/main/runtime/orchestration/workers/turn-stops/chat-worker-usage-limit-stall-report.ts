@@ -27,15 +27,15 @@ export type UsageLimitStall = {
 export const stallReportId = (dispatchId: string, report: string) =>
   stopReportId(dispatchId, `usage-limit-stall:${report}`)
 
-/** What Orca's continue scheduler says now, as the reminder tells it. */
+/** What Kairo's continue scheduler says now, as the reminder tells it. */
 export type StallOutlook = {
-  /** A later continue Orca scheduled meanwhile, so the coordinator can choose to wait for it. */
+  /** A later continue Kairo scheduled meanwhile, so the coordinator can choose to wait for it. */
   later: number | undefined
-  /** Orca still plans a continue: when the next reminder is due if it never comes. */
+  /** Kairo still plans a continue: when the next reminder is due if it never comes. */
   remindAt: number | undefined
   /** A person cancelled the automatic continue. */
   cancelled: true | undefined
-  /** Orca may still continue it but could not say when (an unloaded chat, an account awaiting
+  /** Kairo may still continue it but could not say when (an unloaded chat, an account awaiting
    *  room, an unreadable schedule): the reminder says so and is the last. */
   unconfirmed: true | undefined
 }
@@ -68,7 +68,7 @@ export function sendUsageLimitStall(
           ...(unconfirmed ? { unconfirmed } : {})
         },
         facts: {
-          // Keeps a repeat limit quiet: the coordinator now knows Orca could not continue it.
+          // Keeps a repeat limit quiet: the coordinator now knows Kairo could not continue it.
           failureKind: 'usageLimitReached',
           error,
           stalledSince: iso(since),
@@ -103,7 +103,7 @@ export function heldTurn(fence: string): UsageLimitStall['turn'] {
   return match ? { sessionId: match[1], turnItemId: match[2] } : undefined
 }
 
-/** A continue Orca still has scheduled for the turn the worker is held on now. */
+/** A continue Kairo still has scheduled for the turn the worker is held on now. */
 export function laterContinue(
   current: ChatWorkerUsageLimit | null,
   now: number

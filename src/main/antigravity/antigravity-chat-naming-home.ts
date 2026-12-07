@@ -1,5 +1,5 @@
-// Chat naming on agy runs each time on a home of its own, never agy's ~/.gemini or Orca's chat home,
-// so its session lands in no history anyone reads; Orca removes the home once agy exits.
+// Chat naming on agy runs each time on a home of its own, never agy's ~/.gemini or Kairo's chat home,
+// so its session lands in no history anyone reads; Kairo removes the home once agy exits.
 
 import { stat } from 'node:fs/promises'
 import type { AcpLaunchSpec, AcpTextTaskHome } from '../acp/launch/acp-launch-contract'
@@ -14,10 +14,13 @@ import {
   antigravityAgyNamingAccount,
   antigravityOrcaHomeFolder
 } from './antigravity-agy-orca-home'
-import { isAgySignInSelector } from './antigravity-agy-orca-home-environment'
+import {
+  isAgySignInSelector,
+  scrubAgyOrcaHomeEnvironment
+} from './antigravity-agy-orca-home-environment'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 
-/** A naming run for a chat on agy's own home or one Orca owns, signed in as that chat is. */
+/** A naming run for a chat on agy's own home or one Kairo owns, signed in as that chat is. */
 export function antigravityChatNamingHome(
   orcaHomeSpec: AcpLaunchSpec,
   chatHome: AgentSessionAccountHome,
@@ -32,8 +35,9 @@ export function antigravityChatNamingHome(
     home,
     spec: {
       ...orcaHomeSpec,
-      sharedServer: undefined,
-      sharedToolProcess: undefined,
+      scrubEnvironment: scrubAgyOrcaHomeEnvironment,
+      prepareSessionStore: undefined,
+      prepareCopyStore: undefined,
       account: antigravityAgyNamingAccount(folder),
       args: (options) => [...orcaHomeSpec.args(options), ...agyOrcaHomeArgs(home)]
     },
@@ -54,15 +58,16 @@ export async function admitsAntigravityNaming(
 ): Promise<boolean> {
   const user = antigravityUserHome(launch.env)
   const { method } = resolveAntigravityChatAuthConfig(launch.antigravityChatAuth)
-  // On its own home without an API-key/Agent Platform override, agy follows its own settings.
+  // Personal chats follow agy's own settings/gateway on both homes; naming runs must not fall back to Google.
   if (
-    chatOnAgyHome &&
-    method !== 'gemini-api-key' &&
-    method !== 'agent-platform' &&
-    (method !== 'oauth-personal' ||
-      launch.envToDelete.some((key) => isAgySignInSelector(key)) ||
-      !(await agySignsInWithPersonalGoogle(user)) ||
-      (await agyHomeMayUseFileGateway(user, launch.env)))
+    (chatOnAgyHome &&
+      method !== 'gemini-api-key' &&
+      method !== 'agent-platform' &&
+      method !== 'oauth-personal') ||
+    (method === 'oauth-personal' &&
+      (launch.envToDelete.some((key) => isAgySignInSelector(key)) ||
+        !(await agySignsInWithPersonalGoogle(user)) ||
+        (await agyHomeMayUseFileGateway(user, launch.env))))
   ) {
     return false
   }

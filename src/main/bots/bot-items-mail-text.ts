@@ -1,5 +1,5 @@
-// What item mail tells the bot (Orca's voice, workflow only). The owner's and other chats' words are
-// fenced, so a comment can't pose as Orca's instructions; each mail names its event for `show --after`.
+// What item mail tells the bot (Kairo's voice, workflow only). The owner's and other chats' words are
+// fenced, so a comment can't pose as Kairo's instructions; each mail names its event for `show --after`.
 import { fenceQuotedText, inlineUntrusted } from '../../shared/quoted-text-fence'
 import { CLI_COMMAND_NAME } from '../../shared/app-lifecycle/identity/product-identity'
 import { agentSessionAttachmentUploadIdOfPath } from '../../shared/agent-session/agent-session-attachments'
@@ -117,7 +117,7 @@ export function botItemChangeMail(
   const ownerAssigned = lines.some(({ item }) => item.assigneeKind === 'owner')
   const next = [
     reassigned
-      ? `This item is now assigned to you (status: ${STATUS_WORDS[reassigned.item.status]}). Read its full context, links and activity with \`orca bot item show ${reassigned.item.number}\`, then pick it up from there.`
+      ? `This item is now assigned to you (status: ${STATUS_WORDS[reassigned.item.status]}). Read its full context, links and activity with \`kairo bot item show ${reassigned.item.number}\`, then pick it up from there.`
       : null,
     ownerAssigned
       ? 'This item is currently assigned to your owner; stay silent unless they asked you to act.'
@@ -126,7 +126,7 @@ export function botItemChangeMail(
       ? `${who} answered your question, and the item is In progress again: carry on with that answer. A new set of questions replaces any earlier ones still unanswered, so include an earlier question again only if it still matters.`
       : null,
     replied
-      ? `${who} replied to your question, so the item moved to In progress. A new set of questions replaces any earlier ones still unanswered, so include an earlier question again only if it still matters.`
+      ? `${who} replied on the item, so it moved to In progress. A new set of questions replaces any earlier ones still unanswered, so include an earlier question again only if it still matters.`
       : null,
     tos.some(isClosed)
       ? 'If something linked to a closed item is still running, stop or redirect it.'

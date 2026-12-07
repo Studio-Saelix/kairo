@@ -31,7 +31,7 @@ export const WorkerListParams = lazyZodSchema(() =>
   })
 )
 
-/** A native chat's own Orca session id: the workers it started. */
+/** A native chat's own Kairo session id: the workers it started. */
 export const SessionWorkersParams = lazyZodSchema(() =>
   z.object({ session: requiredString('Missing --session') })
 )

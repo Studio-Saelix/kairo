@@ -35,7 +35,7 @@ export type HostOrcaRestartImpact =
   // The host didn't say; the confirm must not read as "nothing stops".
   | { state: 'unknown' }
 
-/** One computer's Orca update as the phone follows it; kept while the app runs, so Hide never stops it. */
+/** One computer's Kairo update as the phone follows it; kept while the app runs, so Hide never stops it. */
 export type HostOrcaUpdate = {
   /** The computer's updater as last read. */
   snapshot: RemoteServerUpdaterSnapshot | null

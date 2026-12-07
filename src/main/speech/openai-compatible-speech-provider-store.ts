@@ -33,7 +33,7 @@ const providerSchema = lazyZodSchema(
 )
 
 export async function readOpenAiCompatibleSpeechProvider(): Promise<OpenAiCompatibleSpeechProvider | null> {
-  // The store caches what it read; another process (desktop vs orca serve) may have removed the file since.
+  // The store caches what it read; another process (desktop vs kairo serve) may have removed the file since.
   const raw = (await store.has()) ? await store.read() : null
   if (raw === null) {
     return null

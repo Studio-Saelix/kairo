@@ -1,4 +1,4 @@
-// An orcad's browser engine is an Orca app it starts without pairing; orcad is the caller on its socket.
+// An orcad's browser engine is a Kairo app it starts without pairing; orcad is the caller on its socket.
 let launchedAsBrowserEngineSidecar = false
 
 export function markBrowserEngineSidecarLaunch(): void {

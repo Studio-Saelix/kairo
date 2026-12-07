@@ -5,7 +5,7 @@ import { chatPaneKey, type ChatNews } from './external-conversation-chat'
 import { PromptTurns } from './external-conversation-prompt-turns'
 import type { LinkedConversation } from './external-conversation-links'
 import { conversationPane } from './external-conversation-types'
-import { isConversationReport } from './external-conversation-turn-opener'
+import { opensConversationReport, reportClaimMatches } from './external-conversation-turn-opener'
 import { turnLeave } from './external-conversation-thread-leaves'
 import { ToldWorkLinks } from './external-conversation-told-work-links'
 import { ConversationWorkers } from './external-conversation-workers'
@@ -208,7 +208,7 @@ export class ChatTurns {
     this.news({ kind: 'prompt', sessionId })
   }
 
-  /** A delivery an already linked chat took joins the turn begun in Orca it runs, which is the
+  /** A delivery an already linked chat took joins the turn begun in Kairo it runs, which is the
    *  conversation's from then. An ended turn is never told again. */
   delivered(paneKey: string, sessionId: string): void {
     const at = this.startedAt.get(paneKey)
@@ -280,7 +280,7 @@ export class ChatTurns {
       current: live,
       leave: turnLeave(linked.link, ended.turnId, this.deps.leaveLines, live)
     }
-    // A synced Orca-typed turn the thread didn't hear posts its reply too.
+    // A synced Kairo-typed turn the thread didn't hear posts its reply too.
     if (mirrored && !heard) {
       return endMirroredTurn(end, mirrored, linked.link)
     }
@@ -290,24 +290,25 @@ export class ChatTurns {
       end.leave.settle()
       return endAdoptedTurn(end, this.deps.promptsAudience)
     }
-    // A turn begun in Orca never reached the conversation, so its end doesn't either.
+    // A turn begun in Kairo never reached the conversation, so its end doesn't either.
     if (shared && !heard && !persistedAdopted) {
       return end.leave.settle()
     }
     void news.readTurn().then(async (turn) => {
-      const reply = turnReply(linked.link, turn)
       const links = readOnce(() => this.toldLinks.next(paneKey, linked.link))
+      // Mail finishing what its conversation asked (its workers' reports, another bot's answer to its
+      // request) woke the chat, so the answer goes back there; other mail is answered in Kairo.
+      const opener = turn.opener ?? turn.latestOpener
+      const reported =
+        origin === 'local' && !shared && opensConversationReport(opener?.body, linked.link)
       const fill = this.deps.replyFill?.()
-      const replied = await endRepliedTurn(end, turn, linked.link, links, fill)
+      const liveLink = () => this.deps.linkedFor(paneKey)?.link
+      const reportLink = reported ? liveLink : undefined
+      const replied = await endRepliedTurn(end, turn, linked.link, links, fill, reportLink)
       if (replied === 'told') {
         return
       }
-      const words = legacyTurnWords(turn, linked.link, replied, reply)
-      // Mail finishing what its conversation asked (its workers' reports, another bot's answer to its
-      // request) woke the chat, so the answer goes back there; other mail is answered in Orca.
-      const opener = turn.opener ?? turn.latestOpener
-      const reported =
-        origin === 'local' && !shared && Boolean(opener && isConversationReport(opener.body))
+      const words = legacyTurnWords(turn, linked.link, replied, turnReply(linked.link, turn))
       if (!heard && !reported) {
         // Only a turn adopted for a prompt before a restart or watch gap ends here.
         if (persistedAdopted && turn.opener?.itemId === persistedAdopted.itemId) {
@@ -317,8 +318,9 @@ export class ChatTurns {
         return end.leave.settle()
       }
       const [workLinks] = await Promise.all([links(), this.workers.check(paneKey, 'turn-ended')])
-      if (generation !== this.generation) {
-        return
+      // Check both captured destination and live link synchronously right before emitting.
+      if (!live() || !reportClaimMatches(opener, linked.link, liveLink())) {
+        return live() ? end.leave.settle() : undefined
       }
       // Owner words steered in and posted to the thread go before the answer.
       ;(mirrored ? mirrored.release : this.deps.emit)({

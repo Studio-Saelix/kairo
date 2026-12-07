@@ -1,20 +1,20 @@
 import { pluginInstallTrustee, pluginRepositoryOrigin } from '../catalog/plugin-repository-link'
 import { gitUrlPluginPublisher } from './plugin-publisher-derivation'
 
-/** Where a CLI install comes from, as Orca read it; shown so a person can judge the author. */
+/** Where a CLI install comes from, as Kairo read it; shown so a person can judge the author. */
 export type PluginInstallSourceInfo = {
   kind: 'catalog' | 'git' | 'local-path'
-  /** Only Orca's official catalog vouches for an author. */
+  /** Only Kairo's official catalog vouches for an author. */
   official: boolean
-  /** The publisher Orca installs as: the repository owner or the catalog listing, never the manifest. */
+  /** The publisher Kairo installs as: the repository owner or the catalog listing, never the manifest. */
   publisher: string | null
-  /** `host/owner/repo` parsed by Orca from the URL it downloads. */
+  /** `host/owner/repo` parsed by Kairo from the URL it downloads. */
   repository: string | null
   url: string | null
   ref: string | null
   /** The exact commit the files come from; null for a local folder. */
   commit: string | null
-  /** A local folder on the Orca host. */
+  /** A local folder on the Kairo host. */
   path: string | null
   catalog: { id: string; name: string; url: string; official: boolean } | null
 }
@@ -77,7 +77,7 @@ export function pluginInstallSourceLines(source: PluginInstallSourceInfo): strin
   }
   if (source.catalog) {
     lines.push(
-      `Listed by: ${source.catalog.name || source.catalog.url}${source.catalog.official ? " (Orca's official catalog)" : ''}.`
+      `Listed by: ${source.catalog.name || source.catalog.url}${source.catalog.official ? " (Kairo's official catalog)" : ''}.`
     )
   }
   if (source.publisher) {

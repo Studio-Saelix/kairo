@@ -48,7 +48,9 @@ export function callerScopeOf(device: DeviceEntry, hasUpgradeOrigin = false): Rp
     : {
         kind: 'runtime-paired',
         grants: device.grants ?? [],
-        ...(hasUpgradeOrigin || device.ephemeral ? { browser: true } : {}),
+        ...(hasUpgradeOrigin || device.ephemeral || device.delegatedBrowser
+          ? { browser: true }
+          : {}),
         ...(isTestRelayRuntimeDevice(device) ? { relayCredentialSelf: true as const } : {})
       }
 }
@@ -67,7 +69,7 @@ export function botSharePrincipalOf(
   }
 }
 
-/** The one place a share device's scope is stamped: who it acts for, and whether its Orca (by the
+/** The one place a share device's scope is stamped: who it acts for, and whether its Kairo (by the
  *  capabilities its handshake sent) works in the agent's workspaces. */
 export function botShareCallerScopeOf(
   device: BotShareDevice,

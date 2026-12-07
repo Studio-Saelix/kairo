@@ -1,5 +1,5 @@
 // MEMORY.md as the owner sees it: one fact per list line, optionally dated, everything else kept byte for byte.
-// Orca, not the bot, writes where a fact came from after " · from: "; plain text, so any reader shows it.
+// Kairo, not the bot, writes where a fact came from after " · from: "; plain text, so any reader shows it.
 
 import { botMemoryPutBack } from './bot-memory-anchors'
 import { BOT_MEMORY_FENCE, botMemoryFenceOpeners } from './bot-memory-fences'
@@ -13,7 +13,7 @@ export type BotMemoryFact = {
   /** `YYYY-MM-DD`, when the line starts with one. */
   date: string | null
   text: string
-  /** Where Orca saw it come from; null for the owner's own and the owner's chat. */
+  /** Where Kairo saw it come from; null for the owner's own and the owner's chat. */
   source: string | null
 }
 
@@ -95,7 +95,7 @@ function factParts(raw: string): FactParts | null {
 }
 
 /**
- * Orca's marks on the lines `after` has that `before` didn't. A fact `before` already had, however
+ * Kairo's marks on the lines `after` has that `before` didn't. A fact `before` already had, however
  * the line was rewritten, keeps its old mark or none; a new one gets `label` (null: the owner's).
  * Whatever source a changed line claims is dropped either way.
  */
@@ -254,13 +254,13 @@ export function applyBotMemoryChange(text: string, change: BotMemoryChange): str
   return changed ? kept.join(eol) : text
 }
 
-/** A source's words and its link, as Orca writes them: "Slack, Dana <https://…>". */
+/** A source's words and its link, as Kairo writes them: "Slack, Dana <https://…>". */
 export function botMemorySourceLink(source: string): { text: string; url: string | null } {
   const linked = /^(.*?)\s*<(https:\/\/[^\s<>]+)>$/.exec(source)
   return linked ? { text: linked[1], url: linked[2] } : { text: source, url: null }
 }
 
-/** A fact's identity: its text without Orca's mark, spacing aside. */
+/** A fact's identity: its text without Kairo's mark, spacing aside. */
 function factKey(text: string): string {
   return oneLine(text)
 }
@@ -304,7 +304,7 @@ function factLine(
 /** Rewrites one fact, keeping its bullet, date and source; an empty fact removes the line. */
 export function editBotMemoryFact(text: string, fact: BotMemoryFact, nextText: string): string {
   const { lines, eol } = splitLines(text)
-  const next = oneLine(nextText)
+  const next = oneLine(defusedSeparators(nextText))
   if (next === '') {
     lines.splice(fact.line, 1)
   } else {
@@ -329,7 +329,7 @@ export function forgetBotMemoryFact(text: string, fact: BotMemoryFact): string {
 /** Newest first: above the first fact, else at the end, or above a code fence the end is in. The
  *  text as it was when it already states the fact. */
 export function addBotMemoryFact(text: string, fact: string, date: string): string {
-  const next = oneLine(fact)
+  const next = oneLine(defusedSeparators(fact))
   if (next === '') {
     return text
   }

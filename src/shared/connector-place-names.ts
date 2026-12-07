@@ -1,5 +1,5 @@
 // Places as rules and results named them before refs: ids and keys the cloud matches by name. Where
-// the host's Orca Cloud takes refs, the host turns these and any link or #name into refs instead.
+// the host's Kairo Cloud takes refs, the host turns these and any link or #name into refs instead.
 import type { AutomationConnectorEventTrigger } from './automation-event-triggers'
 import { LINEAR_ISSUE_KEY_PATTERN } from './connector-bot-linear-contract'
 
@@ -75,3 +75,7 @@ export function legacyResultPlaceOf(kind: 'channel' | 'linearIssue', raw: string
 export function isRefOf(source: string, value: string): boolean {
   return value.startsWith(`${source}:`)
 }
+
+// A whole workspace as a place (linear:<org>:workspace), which only a cloud listing `places` reads.
+const WORKSPACE_REF = /^[a-z]+:[^:\s]+:workspace$/
+export const isConnectorWorkspaceRef = (value: string): boolean => WORKSPACE_REF.test(value.trim())

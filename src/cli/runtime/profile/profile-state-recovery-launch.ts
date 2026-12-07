@@ -11,7 +11,7 @@ import {
   getExecutableAppArgs,
   resolveAppChildCwd,
   resolveForegroundOrcaExecutable,
-  stripElectronRunAsNode
+  appLaunchEnv
 } from '../orca-app-executable'
 import { RuntimeClientError } from '../connection/types'
 import { canStartOrcaServer } from '../app-launch/serve-app-launcher'
@@ -35,7 +35,7 @@ export async function launchProfileStateRecovery(
     ],
     cwd: resolveAppChildCwd(userDataPath),
     env: {
-      ...stripElectronRunAsNode(process.env),
+      ...appLaunchEnv(),
       ORCA_BACKGROUND_LAUNCH: '1',
       ORCA_USER_DATA_PATH: userDataPath
     },
@@ -52,7 +52,7 @@ export async function launchProfileStateRecovery(
     } catch {
       throw new RuntimeClientError(
         'runtime_error',
-        'Orca recovery returned an invalid response. Inspect retained recovery artifacts before retrying.'
+        'Kairo recovery returned an invalid response. Inspect retained recovery artifacts before retrying.'
       )
     }
     const result = profileStateRecoveryResponseSchema.safeParse(parsed)
@@ -67,7 +67,7 @@ export async function launchProfileStateRecovery(
   }
   throw new RuntimeClientError(
     'runtime_error',
-    'Orca recovery did not complete successfully. Inspect retained recovery artifacts before retrying.',
+    'Kairo recovery did not complete successfully. Inspect retained recovery artifacts before retrying.',
     {
       exitCode: response.code,
       signal: response.signal,

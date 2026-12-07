@@ -2,7 +2,7 @@
 import { matchesChromiumPattern } from '../chromium-match-pattern'
 import { matchesExtensionMatchPattern } from '../../../../shared/browser/extensions/browser-extension-match-pattern'
 
-/** Query keys Orca answers; the preload strips them before Electron's native query runs. */
+/** Query keys Kairo answers; the preload strips them before Electron's native query runs. */
 export type OrcaTabQuery = {
   active?: boolean
   highlighted?: boolean
@@ -74,7 +74,7 @@ export function matchesOrcaTabQuery(
   if (query.discarded !== undefined && tab.discarded !== query.discarded) {
     return false
   }
-  // Orca has no pinned, frozen or grouped tabs.
+  // Kairo has no pinned, frozen or grouped tabs.
   if (query.pinned === true || query.frozen === true) {
     return false
   }

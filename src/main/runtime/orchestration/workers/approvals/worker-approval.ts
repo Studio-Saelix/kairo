@@ -7,7 +7,6 @@ import type {
 
 import {
   closedApproval,
-  type WorkerApprovalAnswerer,
   type WorkerApprovalDecision,
   type WorkerApprovalOutcome,
   type WorkerApprovalPayload
@@ -108,22 +107,6 @@ export function antigravityApprovalPayload(
   return redactWorkerApprovalPayload(outcome ? closedApproval(open, outcome) : open)
 }
 
-/** The outcome of a chat prompt Orca answered: its reason is told only when it went to the worker
- *  as mail. */
-export function chatAnswerOutcome(input: {
-  by: WorkerApprovalAnswerer
-  decision: WorkerApprovalDecision
-  reason: string | null
-  reasonMailed: boolean
-}): WorkerApprovalOutcome {
-  return {
-    by: input.by,
-    decision: input.decision,
-    reason: input.reasonMailed ? input.reason : null,
-    reasonDelivered: false
-  }
-}
-
 const INTENT_OF: Record<WorkerApprovalDecision, AgentJournalPromptOption['intent']> = {
   allow: 'allow_once',
   deny: 'reject_once'
@@ -133,7 +116,7 @@ const INTENT_OF: Record<WorkerApprovalDecision, AgentJournalPromptOption['intent
 const SUMMARY_DETAIL_MAX_CHARS = 2_000
 
 /** The one option a decision may pick: allow once or reject once. Never a standing rule, a stop,
- *  or a guess by position; none, or more than one, means Orca cannot answer it. */
+ *  or a guess by position; none, or more than one, means Kairo cannot answer it. */
 export function workerApprovalOption(
   options: readonly AgentJournalPromptOption[],
   decision: WorkerApprovalDecision

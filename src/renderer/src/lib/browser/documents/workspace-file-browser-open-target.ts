@@ -54,7 +54,7 @@ export function getWorkspaceFileBrowserOpenTarget(params: {
     getConnectionIdForFile(params.worktreeId, params.filePath) !== null ||
     runtimeEnvironmentIdOrLocalUnlessTwin(state, params.worktreeId)
   ) {
-    // file:// always resolves locally; serve remote files through Orca before browser rendering.
+    // file:// always resolves locally; serve remote files through Kairo before browser rendering.
     return {
       status: 'unsupported',
       reason: 'remote-worktree',

@@ -12,8 +12,8 @@ import {
 } from './plugin-host-api-workspace-methods'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
-/** Host API 1.8: the person's automations on this Orca, as `orca automations` reads and writes
- *  them. Plugin-created ones record the plugin, which Orca's Automations page shows. */
+/** Host API 1.8: the person's automations on this Kairo, as `orca automations` reads and writes
+ *  them. Plugin-created ones record the plugin, which Kairo's Automations page shows. */
 
 export const PLUGIN_AUTOMATION_LIST_LIMIT = 200
 export const PLUGIN_AUTOMATION_PROMPT_MAX = 16_384
@@ -43,7 +43,7 @@ const schedule = lazyZodSchema(() =>
       }
     })
 )
-/** An IANA time zone such as `Europe/Berlin`; Orca's own when absent. */
+/** An IANA time zone such as `Europe/Berlin`; Kairo's own when absent. */
 const timezone = lazyZodSchema(() =>
   z.string().min(1).max(64).refine(isKnownTimeZone, 'unknown time zone')
 )
@@ -65,7 +65,7 @@ const automationRow = lazyZodSchema(() =>
     workspaceId: z.string().max(ID_MAX).nullable(),
     /** `new-per-run`: each run creates a workspace in the project. */
     workspaceMode: z.enum(['existing', 'new-per-run']),
-    /** Whole, as Orca runs it; null for a stored schedule longer than any Orca accepts now. */
+    /** Whole, as Kairo runs it; null for a stored schedule longer than any Kairo accepts now. */
     schedule: z.string().max(PLUGIN_AUTOMATION_SCHEDULE_MAX).nullable(),
     timezone: z.string().max(64),
     enabled: z.boolean(),
@@ -122,7 +122,7 @@ const automationCreateParams = lazyZodSchema(() =>
 const automationCreateResult = lazyZodSchema(() => z.object({ automationId }))
 
 /** Why nothing changed: `cancelled`, the person said no; `consent-unavailable`, nobody could be
- *  asked (Orca's window is hidden, or headless); `changed`, the automation changed while they
+ *  asked (Kairo's window is hidden, or headless); `changed`, the automation changed while they
  *  were asked, so their answer was about something else. Absent when it changed. */
 const refusal = lazyZodSchema(() =>
   z.enum(['cancelled', 'consent-unavailable', 'changed']).optional()

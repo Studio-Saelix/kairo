@@ -68,7 +68,7 @@ export class JournalSqlConversions {
     private readonly waitForIdle: (promotion: AbortSignal) => Promise<void>
   ) {}
 
-  /** Converted chats an older Orca may have continued, compared before idle conversion. */
+  /** Converted chats an older Kairo may have continued, compared before idle conversion. */
   compareLegacyChats(boundary: () => Promise<boolean>): Promise<void> {
     return compareJournalLegacyChatsWhenIdle(
       this.writer,
@@ -183,7 +183,7 @@ export class JournalSqlConversions {
       .catch((failure: unknown) => warnLegacy('recording', sessionId, failure))
   }
 
-  /** Told each chat an older Orca saved once its copy is done, so work waiting on it needn't poll. */
+  /** Told each chat an older Kairo saved once its copy is done, so work waiting on it needn't poll. */
   onCopied(listener: (sessionId: string) => void): () => void {
     this.copiedListeners.add(listener)
     return () => this.copiedListeners.delete(listener)

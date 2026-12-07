@@ -40,7 +40,7 @@ export type HostRemoveDialogProps = {
   onOpenChange: (open: boolean) => void
   hostId: ExecutionHostId
   label: string
-  /** `wsl`: a WSL host, removed in place (Settings → Orca servers → WSL hosts). */
+  /** `wsl`: a WSL host, removed in place (Settings → Kairo servers → WSL hosts). */
   target: NonNullable<HostRemovalTarget> | { kind: 'wsl'; environmentId: string }
   /** Opened from a menu item there is no dialog trigger to refocus; the caller names one. */
   onCloseAutoFocus?: (event: Event) => void

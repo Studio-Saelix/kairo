@@ -1,6 +1,6 @@
 import { runCodexConfigSyncWslPass } from './codex-config-sync-wsl-pass'
 
-// Runs inside a WSL distro on Orca's pinned Node; prints one JSON line last.
+// Runs inside a WSL distro on Kairo's pinned Node; prints one JSON line last.
 try {
   const output = runCodexConfigSyncWslPass(process.argv.slice(2))
   process.stdout.write(`${JSON.stringify(output)}\n`)

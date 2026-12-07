@@ -200,7 +200,7 @@ export const rtlBidi = defineFixture({
           blocks: [
             {
               type: 'text',
-              text: 'افتح ملف `index.html` ثم أعد تشغيل Orca.'
+              text: 'افتح ملف `index.html` ثم أعد تشغيل Kairo.'
             }
           ]
         }}
@@ -218,7 +218,7 @@ export const rtlBidi = defineFixture({
               type: 'text',
               text: [
                 '### ملخص التغييرات',
-                'افتح ملف `index.html` ثم أعد تشغيل Orca.',
+                'افتح ملف `index.html` ثم أعد تشغيل Kairo.',
                 'React هو إطار عمل لبناء واجهات المستخدم.',
                 '- تحقق من الإعدادات في `src/app.ts`.\n- أعد تشغيل التطبيق.\n- Run `pnpm test` to verify.',
                 '> ملاحظة مهمة: يجب حفظ الملف قبل إعادة التشغيل.',

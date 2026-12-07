@@ -1,4 +1,4 @@
-// Which of the host's agents a server can be turned on for: the installed ones Orca gives servers to.
+// Which of the host's agents a server can be turned on for: the installed ones Kairo gives servers to.
 import { useMemo } from 'react'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'

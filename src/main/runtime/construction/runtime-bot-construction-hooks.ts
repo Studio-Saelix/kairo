@@ -6,11 +6,14 @@ import type {
   StructuredMailItemOwner,
   StructuredMailReportItem
 } from '../orchestration/mailbox/structured-pointer/structured-mailbox-pointer-host-contract'
+import type { StructuredAgentSessionHostRequest } from '../agent-session/installation/structured-agent-session-runtime'
 import { RuntimeConstructionServices } from './runtime-construction-services'
 
 /** Bot hooks the construction classes call; later runtime classes implement them. */
 export abstract class RuntimeBotConstructionHooks extends RuntimeConstructionServices {
-  abstract ensureStructuredAgentSessionHost(): Promise<void>
+  abstract ensureStructuredAgentSessionHost(
+    request?: StructuredAgentSessionHostRequest
+  ): Promise<void>
 
   // Group rules for group sessions' mail; read lazily, as the base builds its mail delivery first.
   protected structuredMailOwner?(): Parameters<typeof createStructuredMailboxPointerHost>[0]
@@ -21,7 +24,7 @@ export abstract class RuntimeBotConstructionHooks extends RuntimeConstructionSer
   // The open item a finished worker's report was started for, from this host's item store.
   protected structuredMailReportItem?: StructuredMailReportItem
 
-  // The owning bot of Orca-authored item mail, read synchronously from persisted payload metadata.
+  // The owning bot of Kairo-authored item mail, read synchronously from persisted payload metadata.
   protected structuredMailItemOwner?: StructuredMailItemOwner
 
   // The chat's bound conversation and whether its answer to this mail lands there; null if unbound.

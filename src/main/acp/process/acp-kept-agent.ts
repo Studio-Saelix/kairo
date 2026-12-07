@@ -23,7 +23,7 @@ export {
   type AcpKeptUpdate
 } from './acp-kept-agent-state'
 
-/** A pid's start time; a kept agent that ended while Orca was closed still hands on its output,
+/** A pid's start time; a kept agent that ended while Kairo was closed still hands on its output,
  *  under a start time no live process has, so recovery never mistakes another one for it. */
 export const keptAcpStartTime =
   (relayed: AcpRelayedProcess | null, read = readProcessStartTimeMs) =>
@@ -35,6 +35,31 @@ export type AcpRelayedProcess = RelayedProviderProcess & {
   turns: AcpRelayTurns
   /** Reattached for a launch whose app-bound tools it lacks: the next send goes to a fresh agent. */
   freshOwed?: true
+}
+
+export function acpLaunchAppBound(
+  launch: Pick<AcpStructuredLaunch, 'appBoundGrants' | 'toolFree'>
+): boolean {
+  return launch.appBoundGrants === true || launch.toolFree !== undefined
+}
+
+export function acpKeptLaunchStale(
+  launch: Pick<
+    AcpStructuredLaunch,
+    'appBoundGrants' | 'toolFree' | 'toolsKey' | 'resume' | 'spec' | 'antigravityChatAuth'
+  >,
+  reattached: boolean,
+  note: string | undefined
+): boolean {
+  return (
+    acpLaunchAppBound(launch) ||
+    (reattached &&
+      (acpKeptToolsDiffer(note, launch.toolsKey) ||
+        Boolean(
+          launch.resume &&
+          launch.spec.conversationBackend?.movedBeforeResume?.(launch.resume.cursor, launch)
+        )))
+  )
 }
 
 /**
@@ -72,7 +97,7 @@ export async function launchRelayedAcpAgent(
   // Grants no daemon start holds end with this app and a tool-free run's folder goes with its launch,
   // so neither starts a kept agent; the chat's kept one is still reattached, never a second beside
   // it, and owes a fresh agent at its next send.
-  const appBound = launch.appBoundGrants === true || launch.toolFree !== undefined
+  const appBound = acpLaunchAppBound(launch)
   const refuse = async (refused: unknown): Promise<never> => {
     // Nothing of this launch ran, so its files go.
     await launch.release?.().catch(() => undefined)
@@ -127,12 +152,11 @@ export async function launchRelayedAcpAgent(
   if (relayed && input.abandoned()) {
     void relayed.managed.close().catch(() => undefined)
   }
-  // One launched with other MCP servers from Orca (one turned off since) lacks this launch's tools.
-  const stale =
-    appBound ||
-    (relayed?.reattached === true &&
-      (acpKeptToolsDiffer(relayed.child.attachResult?.launchNote, launch.toolsKey) ||
-        (launch.resume &&
-          launch.spec.conversationBackend?.movedBeforeResume?.(launch.resume.cursor, launch))))
+  // One launched with other MCP servers from Kairo (one turned off since) lacks this launch's tools.
+  const stale = acpKeptLaunchStale(
+    launch,
+    relayed?.reattached === true,
+    relayed?.child.attachResult?.launchNote
+  )
   return relayed && { ...relayed, turns, ...(stale ? { freshOwed: true as const } : {}) }
 }

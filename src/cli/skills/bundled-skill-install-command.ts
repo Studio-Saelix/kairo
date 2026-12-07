@@ -206,7 +206,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       ? [
           '',
           'Rerun with --force to replace skipped copies where possible. ' +
-            `Orca moves each copy it replaces, including any extra files, to ${backupFolder} first.`
+            `Kairo moves each copy it replaces, including any extra files, to ${backupFolder} first.`
         ]
       : []
 
@@ -269,7 +269,7 @@ export function createSkillMutationHandler(verb: SkillMutationVerb): CommandHand
       )
     ])
     if (lines.length === 0 && notInstalledLines.length === 0) {
-      lines.push('No Orca skills are installed here, so there is nothing to update.')
+      lines.push('No Kairo skills are installed here, so there is nothing to update.')
     }
     writeStdoutLine([...lines, ...notInstalledLines, ...forceHint].join('\n'))
   }

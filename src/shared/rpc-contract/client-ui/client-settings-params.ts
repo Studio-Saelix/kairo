@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isTaskProvider } from '../../work-items/task-providers'
+import { TASK_VIEW_PRESET_IDS } from '../../work-items/task-preset-query'
 import type { TaskProvider } from '../../work-items/task-providers'
 import { isTuiAgent } from '../../agent-launch/catalog/tui-agent-config'
 import { normalizeDisabledTuiAgents } from '../../agent-launch/catalog/tui-agent-selection'
@@ -51,7 +52,7 @@ export const NativeChatSessionOptionPick = lazyZodSchema(() =>
   ])
 )
 
-// Any agent Orca launches: picks are keyed by agent id, and every native chat agent remembers them.
+// Any agent Kairo launches: picks are keyed by agent id, and every native chat agent remembers them.
 const NativeChatSessionOptionAgent = lazyZodSchema(() =>
   z.string().refine(isTuiAgent, { message: 'Unknown agent' })
 )
@@ -157,9 +158,7 @@ export const SettingsUpdate = lazyZodSchema(() =>
         .optional(),
       defaultTaskSource: TaskProviderParam.optional(),
       visibleTaskProviders: z.array(TaskProviderParam).optional(),
-      defaultTaskViewPreset: z
-        .enum(['issues', 'my-issues', 'prs', 'my-prs', 'review', 'all'])
-        .optional(),
+      defaultTaskViewPreset: z.enum(TASK_VIEW_PRESET_IDS).optional(),
       experimentalNewWorktreeCardStyle: z.boolean().optional(),
       experimentalWorktreeCardV2: z.boolean().optional(),
       worktreeCardDetailsRow: z.boolean().optional(),

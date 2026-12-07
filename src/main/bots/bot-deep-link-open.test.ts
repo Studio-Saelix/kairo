@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { formatBotDeepLink, parseBotDeepLink } from '../../shared/bot-deep-link'
 import { openBotDeepLink } from './bot-deep-link-open'
 
-// What the cloud's entry page hands Orca for an agent's link to its tracked work: the thread an
-// older Orca falls back to, and the item.
+// What the cloud's entry page hands Kairo for an agent's link to its tracked work: the thread an
+// older Kairo falls back to, and the item.
 const ITEM_LINK = 'orca://bot/bot-1?conversation=slack%3AT1%3AC1%3A1.0&botItem=737'
 
 describe("an agent's link to its tracked work", () => {

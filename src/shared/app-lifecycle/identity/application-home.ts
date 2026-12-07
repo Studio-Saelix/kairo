@@ -2,7 +2,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { APPLICATION_HOME_DIRECTORY_NAME } from './product-identity'
 
-/** Kairo's user-wide home. Callers must never fall back to Orca's home. */
+/** Kairo's user-wide home. Callers must never fall back to Kairo's home. */
 export function applicationHomePath(homeDirectory: string = homedir()): string {
   return join(homeDirectory, APPLICATION_HOME_DIRECTORY_NAME)
 }

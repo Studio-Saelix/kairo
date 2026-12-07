@@ -7,7 +7,7 @@ import {
   PAIRED_SERVER_REPLIES_OWED_SQL
 } from '../../db/federation/paired-server-asks-store'
 
-/** Servers this Orca opened conversations with, has a link to that still needs reading or a cancel,
+/** Servers this Kairo opened conversations with, has a link to that still needs reading or a cancel,
  *  or takes its agents' asks from. */
 export function peerMailRelayEnvironments(db: OrchestrationDb): Set<string> {
   return new Set([
@@ -35,7 +35,7 @@ UNION ALL
 ${PAIRED_SERVER_ASK_WANTS_SQL}
 LIMIT 1`
 
-// Work this Orca started there, or a reply it owes: the rest only listens for asks.
+// Work this Kairo started there, or a reply it owes: the rest only listens for asks.
 const RELAY_DIALS_SQL = `${RELAY_OWN_WORK_SQL}
 UNION ALL
 ${PAIRED_SERVER_REPLIES_OWED_SQL}

@@ -15,7 +15,7 @@ import { readClaudeStatusLineModel } from '../../../shared/agent-hook-listener/p
 import { mergeAgentHookRequestHeaders } from '../../../shared/agent-hook-listener/hook-envelope'
 import { readWindowsHookAgentProcess } from './windows-hook-agent-process'
 import { readRequestBody } from '../../../shared/agent-hook-listener/request-body'
-import { resolveHookSource } from '../../../shared/agent-hook-listener/source-routing'
+import { hookPathname, resolveHookSource } from '../../../shared/agent-hook-listener/source-routing'
 import { HOOK_REQUEST_SLOWLORIS_MS } from '../../../shared/agent-hook-listener/listener-limits'
 import { isMatchingAgentHookToken } from '../../../shared/agent-hook-listener/transport/agent-hook-token-check'
 import { isHookRequestTruncatedError } from '../../../shared/agent-hook-listener/transport/agent-hook-transport-interference'
@@ -72,7 +72,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
         res.end()
         return
       }
-      if (!isMatchingAgentHookToken(req.headers['x-orca-agent-hook-token'], this.token)) {
+      if (!isMatchingAgentHookToken(req.headers['x-kairo-agent-hook-token'], this.token)) {
         res.writeHead(403)
         res.end()
         return
@@ -86,7 +86,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
         destroyedBySlowlorisCap = true
         req.destroy()
       })
-      const pathname = new URL(req.url ?? '/', 'http://127.0.0.1').pathname
+      const pathname = hookPathname(req.url)
       try {
         const body = await readRequestBody(req)
         if (!isCurrent()) {
@@ -278,6 +278,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     this.programStatusFacetRepublishes.clear()
     this.clearAllTranscriptPolls()
     this.claudeOwedNotificationExpiry.clearAll()
+    this.dshChildLivenessExpiry.clearAll()
     this.endpointDir = null
     this.endpointFilePathCache = null
     this.endpointFileWritten = false
@@ -302,7 +303,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerClaudeStat
     this.legacyPaneKeyAliases.clear()
     this.paneKeyAliasPersistenceListener = null
     this.ownerStateInitialized = false
-    // Leave the endpoint: stale files fail open, and unlinking can race another Orca instance.
+    // Leave the endpoint: stale files fail open, and unlinking can race another Kairo instance.
     this.providerRowsByTab = null
     clearAllListenerCaches(this.state)
     if (!options?.keepStatus) {

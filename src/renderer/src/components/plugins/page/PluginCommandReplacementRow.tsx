@@ -10,12 +10,12 @@ import { useAppStore } from '@/store'
 import { Switch } from '../../ui/switch'
 import { DetailRow } from './PluginDetailSections'
 
-/** Orca's own name for a built-in action. */
+/** Kairo's own name for a built-in action. */
 export function builtInActionTitle(actionId: string): string {
   return (isKeybindingActionId(actionId) && getKeybindingDefinition(actionId)?.title) || actionId
 }
 
-/** A command that runs in place of a built-in action, with the switch that keeps Orca's own. */
+/** A command that runs in place of a built-in action, with the switch that keeps Kairo's own. */
 export function PluginCommandReplacementRow({
   command
 }: {

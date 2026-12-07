@@ -26,7 +26,7 @@ export function PairedServerAgentAccessSwitch({
   platform?: string | null
   checked: boolean
   onCheckedChange: (allowed: boolean) => void
-  /** The server's Orca can't send these messages: the switch can't turn on until its update, but a
+  /** The server's Kairo can't send these messages: the switch can't turn on until its update, but a
    *  saved allowance still shows on and can be turned off. */
   unsupported?: boolean
   /** A shared agent's host: the agent, named in place of the platform. */

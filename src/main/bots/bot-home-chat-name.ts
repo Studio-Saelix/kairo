@@ -12,7 +12,7 @@ import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-sc
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { createCanonicalOrcaSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-orca-session-id'
 
-/** A chat Orca named Home: the bot's Chat, or one replaced before replaced Homes were renamed. */
+/** A chat Kairo named Home: the bot's Chat, or one replaced before replaced Homes were renamed. */
 export function bearsBotHomeName(conversation: {
   conversationName?: string
   conversationNameSource?: 'user'
@@ -47,7 +47,7 @@ export function botHomeRootOf(host: Pick<BotHomeHost, 'deps'>): (sessionId: stri
 /** A new Home Chat: the owner's is named Home; a teammate's is stored unnamed, and every read titles
  *  it from their share row (agent-session-record-home-names.ts). The owner's Home it replaced keeps no tab,
  *  even when its stop won but its tab bookkeeping lost a race, so no restore reopens it; and it gives
- *  up any name Orca gave it (older builds saved "<name>’s Home"), so it is named from its content. */
+ *  up any name Kairo gave it (older builds saved "<name>’s Home"), so it is named from its content. */
 export async function nameNewHome(
   host: BotHomeHost,
   bot: Bot,

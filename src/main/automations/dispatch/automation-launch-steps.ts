@@ -1,4 +1,4 @@
-// How long each step before an automation run is dispatched may take. Each limit is one Orca already
+// How long each step before an automation run is dispatched may take. Each limit is one Kairo already
 // keeps for that kind of wait; nothing here waits on a person (usage limits, permission questions and
 // setup scripts all come after the run is dispatched, or inside terminal delivery, which is untimed).
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -14,7 +14,7 @@ import { STRUCTURED_AGENT_SESSION_START_WAIT_MS } from '../../native-chat/agent-
  *  margin for it to exit before the run gives up on it, even when its pipes or SSH channel hang. */
 export const PRECHECK_EXIT_MARGIN_MS = 15_000
 
-/** Opening an agent's terminal in an existing workspace, as long as Orca waits for a worker's
+/** Opening an agent's terminal in an existing workspace, as long as Kairo waits for a worker's
  *  terminal to reopen after a restart. */
 export const TERMINAL_AGENT_START_LIMIT_MS = 90_000
 

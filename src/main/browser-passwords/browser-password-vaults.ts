@@ -11,7 +11,7 @@ export { configureBrowserPasswordVaults }
 
 const BROWSER_PASSWORD_VAULT_DIRECTORY = 'browser-passwords'
 
-// Why keyed by file path: the same browser profile id ('default') exists in every Orca profile.
+// Why keyed by file path: the same browser profile id ('default') exists in every Kairo profile.
 const vaults = new Map<string, BrowserPasswordStore>()
 
 function vaultFilePath(browserProfileId: string): string {

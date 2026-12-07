@@ -5,14 +5,14 @@ type ReplacementRun = {
   action: string
   /** The handler already ran the replaced action itself via `commands.run`. */
   ranAction: boolean
-  /** The deadline passed first, so the renderer runs Orca's own action instead. */
+  /** The deadline passed first, so the renderer runs Kairo's own action instead. */
   abandoned: boolean
 }
 
 const running = new Set<ReplacementRun>()
 
 /**
- * Runs a command that replaces built-in `action`, for a renderer that runs Orca's own action
+ * Runs a command that replaces built-in `action`, for a renderer that runs Kairo's own action
  * when this rejects. Past `deadline` (epoch ms) it rejects, and the still-running handler may no
  * longer run `action` through `commands.run`, so the person never gets the action twice.
  */
@@ -55,7 +55,7 @@ export function runPluginReplacementWithinDeadline(
   return Promise.race([work, late]).finally(() => clearTimeout(timer))
 }
 
-/** Called before a worker's `commands.run`: refuses an action Orca already ran in its place. */
+/** Called before a worker's `commands.run`: refuses an action Kairo already ran in its place. */
 export function claimPluginReplacedActionRun(pluginKey: string, action: string): void {
   const runs = [...running].filter(
     (entry) => entry.pluginKey === pluginKey && entry.action === action

@@ -100,7 +100,7 @@ function authContext(
         assertCurrent()
         if (sessionEnded()) {
           throw new Error(
-            'Signed out of Orca while waiting to retry the artifact request. Sign in and try again.'
+            'Signed out of Kairo while waiting to retry the artifact request. Sign in and try again.'
           )
         }
       }

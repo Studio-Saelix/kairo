@@ -22,7 +22,7 @@ function linkModeOptions(
     },
     {
       value: 'orca-browser',
-      label: t('settings.browserSettingsScreen.desktopBrowser', 'Orca browser on desktop'),
+      label: t('settings.browserSettingsScreen.desktopBrowser', 'Kairo browser on desktop'),
       subtitle: t('settings.browserSettingsScreen.desktopHint', 'Streamed from your computer')
     },
     {

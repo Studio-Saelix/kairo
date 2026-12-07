@@ -227,7 +227,7 @@ export const ORCHESTRATION_REPLY_METHOD = defineOrchestrationMethod({
   }
 })
 
-// The answer turn awaited: a bare sender may have taken another Orca's Task meanwhile, wherever it routed.
+// The answer turn awaited: a bare sender may have taken another Kairo's Task meanwhile, wherever it routed.
 function refuseNewlyLegacyAttachedSender(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,

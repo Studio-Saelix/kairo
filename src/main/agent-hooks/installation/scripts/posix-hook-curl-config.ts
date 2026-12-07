@@ -26,7 +26,7 @@ export function resolveEndpointCurlConfigLines(indent: string): string[] {
     `${indent}  orca_hook_token_cfg_line=`,
     // Verify the sibling file matches the active token (handles rollbacks, mixed versions, and PTY-env fallbacks) with zero forks.
     `${indent}  [ ! -r "$orca_hook_token_cfg_cand" ] || { IFS= read -r orca_hook_token_cfg_line; } 2>/dev/null < "$orca_hook_token_cfg_cand"`,
-    `${indent}  [ "$orca_hook_token_cfg_line" != "header = \\"X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN\\"" ] || orca_hook_token_cfg="$orca_hook_token_cfg_cand"`,
+    `${indent}  [ "$orca_hook_token_cfg_line" != "header = \\"X-Kairo-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN\\"" ] || orca_hook_token_cfg="$orca_hook_token_cfg_cand"`,
     `${indent};; esac`
   ]
 }
@@ -76,7 +76,7 @@ export function buildPosixFormHookPostCommand(options: PosixFormHookPostOptions)
       ...curlLines(
         ['-K "$orca_curl_fd"'],
         '    ',
-        `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\ndata-urlencode = "launchToken=%s"\\n' "$orca_curl_tok" "$orca_curl_launch" | { `,
+        `printf 'header = "X-Kairo-Agent-Hook-Token: %s"\\ndata-urlencode = "launchToken=%s"\\n' "$orca_curl_tok" "$orca_curl_launch" | { `,
         '; } 3<&0'
       ),
       '  fi',
@@ -96,7 +96,7 @@ export function buildPosixFormHookPostCommand(options: PosixFormHookPostOptions)
     ...curlLines(
       ['-K "$orca_curl_fd"'],
       '    ',
-      `printf 'header = "X-Orca-Agent-Hook-Token: %s"\\n' "$orca_curl_tok" | { `,
+      `printf 'header = "X-Kairo-Agent-Hook-Token: %s"\\n' "$orca_curl_tok" | { `,
       '; } 3<&0'
     ),
     '  fi',

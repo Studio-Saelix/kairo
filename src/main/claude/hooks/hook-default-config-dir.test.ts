@@ -66,7 +66,7 @@ describe('Claude hook default config directory resolution', () => {
     }
   })
 
-  it('ignores Orca-injected profile dirs and restores the saved user dir', () => {
+  it('ignores Kairo-injected profile dirs and restores the saved user dir', () => {
     const injected = join(tmpdir(), 'orca-injected-profile')
     const userDir = join(tmpdir(), 'orca-user-claude-dir')
 

@@ -42,7 +42,7 @@ function requestNextStep(code: PluginErrorCode, name: string): string {
   return code === 'too_large' ? 'Answer with less than 1 MiB of JSON.' : LOGS_HINT
 }
 
-/** `orca plugin dev request`: one `plugin.request` through the real panel → worker bridge. */
+/** `kairo plugin dev request`: one `plugin.request` through the real panel → worker bridge. */
 export async function requestPluginDevPanelHandler(input: {
   service: PluginDevRequestService
   target: PluginDevFolderTarget

@@ -44,7 +44,7 @@ export function forgetAgyLogin(
     }
   }
   const launchHome = sharedAgyLaunchHome(runtime)
-  // Orca's homes list with agy's Google login too (Enterprise, the retired server's chats).
+  // Kairo's homes list with agy's Google login too (Enterprise, the retired server's chats).
   const own = [...antigravityHostCatalogFingerprints(), ...antigravityOrcaHomeCatalogFingerprints()]
   agentModelCatalogStore.forgetSeenRows(own)
   agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
@@ -79,7 +79,7 @@ export async function refreshAntigravityUsageAfterSignIn(
     .getUsageRateLimits?.()
     ?.refreshForAntigravityAccountChange(
       { runtime: 'host', wslDistro: null },
-      { outgoingAccountId }
+      outgoingAccountId ? { outgoingAccountId } : undefined
     )
     .catch(() => {})
 }

@@ -11,10 +11,24 @@ import {
 } from './daemon-preserved-endpoint-loss'
 
 /**
- * A daemon kept from an older Orca version has no respawn. Why (#38432): when it died, nothing
+ * A daemon kept from an older Kairo version has no respawn. Why (#38432): when it died, nothing
  * ended its PTYs, so every pane stayed "connected" on a frozen frame and input went nowhere.
  */
 export abstract class DaemonPtyPreservedHostLoss extends DaemonPtyDaemonRecovery {
+  /** Starts re-checking a daemon kept at launch: a stale one is replaced once it drains. */
+  watchStaleBundleDaemon(): void {
+    if (!this.respawnFn || !this.runtimeDir || !this.packagedAppVersion) {
+      return
+    }
+    this.staleBundleRecheck.schedule(() => {
+      if (!this.respawnAdoptionClosed) {
+        this.replaceStaleBundleDaemonBeforeNewPty().catch((error: unknown) =>
+          console.warn('[daemon] Stale daemon recheck failed:', error)
+        )
+      }
+    })
+  }
+
   private readonly preservedEndpointLossProbeDelaysMs: readonly number[]
   private readonly preservedDaemonExited: (pid: number | undefined) => boolean
   private preservedEndpointLossProbe: Promise<void> | null = null

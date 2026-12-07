@@ -1,3 +1,4 @@
+import type { AgentSessionAccountKind } from '../../../shared/agent-session/failures/agent-session-availability'
 import {
   agentSessionFailureFact,
   providerDiagnostic,
@@ -15,7 +16,7 @@ import {
 
 /** Prefer provider error details over generic messages such as Internal error. */
 export function acpPromptErrorDetail(dialect: AcpDialect, error: AcpAgentError): string {
-  // Orca's sign-in guidance already explains what to do.
+  // Kairo's sign-in guidance already explains what to do.
   if (error instanceof AcpSignInPromptError) {
     return ''
   }
@@ -62,14 +63,15 @@ export function acpSignInRequiredFailure(
 export function acpPromptRejection(
   refusal: string,
   signedOut: boolean,
-  noModel: SubmissionRejectionFact | undefined
+  noModel: SubmissionRejectionFact | undefined,
+  account: AgentSessionAccountKind | undefined
 ): SubmissionRejectionFact {
   if (noModel) {
     return noModel
   }
   const detail = providerDiagnostic(refusal, 'person')
-  return agentSessionFailureFact(
-    signedOut ? 'notSignedIn' : 'providerRejected',
-    detail ? { detail } : {}
-  )
+  return agentSessionFailureFact(signedOut ? 'notSignedIn' : 'providerRejected', {
+    ...(detail ? { detail } : {}),
+    ...(signedOut && account ? { account } : {})
+  })
 }

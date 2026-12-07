@@ -28,7 +28,7 @@ export const thisComputer = defineFixture({
   )
 })
 
-// A server whose Orca can't send these: off can't turn on; a saved on can still be turned off.
+// A server whose Kairo can't send these: off can't turn on; a saved on can still be turned off.
 export const unsupported = defineFixture({
   width: 720,
   render: () => (

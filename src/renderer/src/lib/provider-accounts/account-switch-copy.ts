@@ -8,7 +8,7 @@ export type AccountSwitchAgent = 'claude' | 'antigravity'
 
 export type AccountSwitchCopy = {
   agent: AccountSwitchAgent
-  /** The dialog's description. `fresh`: listed sessions whose conversation Orca doesn't know. */
+  /** The dialog's description. `fresh`: listed sessions whose conversation Kairo doesn't know. */
   body: (args: { count: number; fresh: number; previous: string; next: string }) => string
   reviewBody: (count: number, next: string) => string
   listLabel: string

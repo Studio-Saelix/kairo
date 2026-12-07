@@ -280,7 +280,7 @@ function bindDeclaredCaller(
   }
   const values: Record<string, unknown> = { ...params }
   const declared = values[name]
-  // The session's own background job waking it: still this caller, but sent as Orca's wake.
+  // The session's own background job waking it: still this caller, but sent as Kairo's wake.
   if (method === 'orchestration.send' && isOwnBackgroundWakeSend(values, caller, db)) {
     values[name] = BACKGROUND_WAKE_SENDER
     return values

@@ -19,7 +19,7 @@ export function requirePluginPathArg(ctx: HandlerContext, flag: string): string 
 
 /**
  * Authoring commands read and write the files of the machine that runs them. Why refuse a bridged
- * shell: there the CLI runs on the Orca host, so the caller's paths would name the wrong machine.
+ * shell: there the CLI runs on the Kairo host, so the caller's paths would name the wrong machine.
  */
 export function resolveLocalPluginPath(
   ctx: HandlerContext,

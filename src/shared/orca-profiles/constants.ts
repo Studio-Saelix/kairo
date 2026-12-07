@@ -39,7 +39,7 @@ import {
 
 export const SCHEMA_VERSION = 1
 
-/** Kairo-owned default root, so a fresh profile never creates worktrees in Orca's directory tree. */
+/** Kairo-owned default root, so a fresh profile never creates worktrees in Kairo's directory tree. */
 export function getDefaultWorkspaceDir(homeDir: string): string {
   const separator = homeDir.includes('\\') ? '\\' : '/'
   const trimmedHomeDir = homeDir.replace(/[\\/]+$/, '')

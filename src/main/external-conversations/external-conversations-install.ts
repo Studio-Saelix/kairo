@@ -83,7 +83,7 @@ export function installExternalConversations(
   }
 ): {
   current(): ExternalConversationSeam | null
-  /** Posts the owner's Orca-typed messages to their bot chats' Slack threads; lives with the seam. */
+  /** Posts the owner's Kairo-typed messages to their bot chats' Slack threads; lives with the seam. */
   slackMirror(): SlackMirror | null
   /** A bot thread in this chat is no longer new, on every client; a teammate's read leaves it (rule 6). */
   threadSeen(sessionId: string, reader: RpcCallerScope | undefined): void
@@ -272,7 +272,7 @@ function connectorReplyOutbox(
       : {})
   })
   settleWith(recovery)
-  setConnectorClaimSource((sessionId, cut) => recovery.claimFor(sessionId, cut))
+  setConnectorClaimSource((sessionId, cut) => recovery.claimFor(sessionId, cut, store))
   let unwatchStatus: (() => void) | undefined
   let unwatchPauses: (() => void) | undefined
   const boot = () => {

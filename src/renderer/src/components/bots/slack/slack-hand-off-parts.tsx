@@ -1,5 +1,5 @@
 // @protected-copy: drawn inside the security-surface setup dialog
-// The paired-computer pieces of Slack setup: the offer of this desktop's Orca account's Slack
+// The paired-computer pieces of Slack setup: the offer of this desktop's Kairo account's Slack
 // sign-in, and the install link to copy for approving in another browser.
 import React from 'react'
 import { isMac } from '@/app-shell/chrome/app-window-chrome'

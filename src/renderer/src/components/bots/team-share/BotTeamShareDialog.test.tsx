@@ -141,7 +141,7 @@ afterEach(() => {
 })
 
 describe('the Share dialog', () => {
-  it('adds Orca people only: no Slack or GitHub people, search or link marks', async () => {
+  it('adds Kairo people only: no Slack or GitHub people, search or link marks', async () => {
     await open()
     expect(field().getAttribute('placeholder')).toBe('Email or Kairo account')
     expect(screen.queryByText('Sam Slack')).toBeNull()

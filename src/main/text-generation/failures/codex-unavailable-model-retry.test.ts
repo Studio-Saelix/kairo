@@ -18,7 +18,7 @@ const plan = (args: string[]) => ({
 
 describe('codexUnavailableModelRetryPlan', () => {
   it('names and drops the model Codex was actually sent', () => {
-    // Recipe args replaced Orca's --model, so Codex was sent gpt-5.4-mini, not the resolved gpt-5.5.
+    // Recipe args replaced Kairo's --model, so Codex was sent gpt-5.4-mini, not the resolved gpt-5.5.
     const userModel = plan([
       ...BASE_ARGS,
       '-c',
@@ -39,7 +39,7 @@ describe('codexUnavailableModelRetryPlan', () => {
     expect(orcaRetry?.refusedModel).toBe('gpt-5.5')
     expect(orcaRetry?.plan.args).toEqual(BASE_ARGS)
 
-    // Recipe effort after the recipe's model survives even when it equals Orca's level.
+    // Recipe effort after the recipe's model survives even when it equals Kairo's level.
     const both = plan([
       ...BASE_ARGS,
       '--model',

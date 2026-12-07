@@ -48,7 +48,7 @@ export function useAgentHistorySessionResume({
   const t = useMobileTranslation()
   // Use handoff, not useRouter: resumed session is a native route outside this single-document page.
   const router = useWorkspaceRouteHandoff()
-  // A chat only a newer Orca on this computer reopens says so as the shared update line.
+  // A chat only a newer Kairo on this computer reopens says so as the shared update line.
   const hostUpdateLine = useHostUpdateToast(hostId).message
   const openResumedTerminal = useResumedHistoryTerminalOpener(hostId, worktreeId)
   const [resumingSessionId, setResumingSessionId] = useState<string | null>(null)

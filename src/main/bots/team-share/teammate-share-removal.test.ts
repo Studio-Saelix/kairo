@@ -1,6 +1,6 @@
 // A teammate's own workspace in a shared agent's Home lives as long as their share: removing it ends
 // their terminals and pages and drops their list and saved row, and leaves the owner's as they were.
-// It is main's to end, whatever the owner's window is doing, and a share gone while Orca was off
+// It is main's to end, whatever the owner's window is doing, and a share gone while Kairo was off
 // ends at startup.
 import { randomUUID } from 'node:crypto'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -91,7 +91,7 @@ it('ends a removed teammate’s terminals in main while the owner’s window rel
   expect(r.runtime['mobileSessionTabsByWorktree'].get(homeKey(r))).toBeUndefined()
 })
 
-it('ends at startup a teammate’s workspace whose share went while Orca was off, a terminal no run registered too', async () => {
+it('ends at startup a teammate’s workspace whose share went while Kairo was off, a terminal no run registered too', async () => {
   const r = await rig()
   startTerminalsOnTheHost(r)
   const K = homeKey(r)

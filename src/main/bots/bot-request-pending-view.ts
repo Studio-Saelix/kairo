@@ -1,15 +1,15 @@
 // What a bot request's sender reads while the request is still open: its receipt's note that delivery
-// is not reading, and the one notice Orca sends if the chat's agent never started for it.
+// is not reading, and the one notice Kairo sends if the chat's agent never started for it.
 import type { BotRequestRecord } from './bot-request-view'
 
 /** Said on a sent question or handoff (never status or a room's): delivery is not reading. */
 export const BOT_REQUEST_UNREAD_NOTE =
-  "Delivered, not read yet: Orca tells you if its chat's agent doesn't start for it."
+  "Delivered, not read yet: Kairo tells you if its chat's agent doesn't start for it."
 
-/** The unread note on a receipt for another computer's bot: that computer's own Orca sends the
- *  notice, and an older one sends none, so it promises only what a current Orca does. */
+/** The unread note on a receipt for another computer's bot: that computer's own Kairo sends the
+ *  notice, and an older one sends none, so it promises only what a current Kairo does. */
 export const BOT_REQUEST_UNREAD_NOTE_PAIRED =
-  "Delivered, not read yet: if that computer runs a current Orca, it tells you if its chat's agent doesn't start for it."
+  "Delivered, not read yet: if that computer runs a current Kairo, it tells you if its chat's agent doesn't start for it."
 
 /** A question or handoff sent to another computer's bot gets the unread note on its receipt;
  *  status mail expects nothing back. */
@@ -35,5 +35,5 @@ export function botRequestNotStartedText(
   const retryWarning = reason ? "If that reason tells you to send it or try again, don't: " : ''
   return why.card
     ? `${couldnt} ${retryWarning}${reason ? 'it' : 'It'} waits as a Retry card in that chat, and a later turn won't send it on its own. Ask ${bot}'s owner to press Retry there, or decide without it and tell ${bot} so it doesn't also do it.`
-    : `${couldnt} ${retryWarning}Orca hands it over on that chat's next turn that starts. To prompt one, reply to this message: the reply goes to that chat.`
+    : `${couldnt} ${retryWarning}Kairo hands it over on that chat's next turn that starts. To prompt one, reply to this message: the reply goes to that chat.`
 }

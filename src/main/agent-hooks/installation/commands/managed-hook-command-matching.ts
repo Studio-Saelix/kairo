@@ -19,8 +19,8 @@ export type ManagedCommandPredicate = ((command: string | undefined) => boolean)
   readonly execForm?: (nativeExecutableArgs: readonly string[]) => boolean
 }
 
-// Match only commands whose ownership by Orca is established, so user-maintained or composite
-// commands that merely reference an Orca hook are never removed.
+// Match only commands whose ownership by Kairo is established, so user-maintained or composite
+// commands that merely reference a Kairo hook are never removed.
 export function createManagedCommandMatcher(scriptFileName: string): ManagedCommandPredicate {
   const managedScriptFileName = kairoAgentHookFileName(scriptFileName)
   const scriptStem = managedScriptFileName.replace(/\.(?:cmd|ps1|sh)$/, '')

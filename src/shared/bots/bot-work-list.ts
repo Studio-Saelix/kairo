@@ -25,7 +25,7 @@ export type BotWorkerSummary = {
   server: string | null
   pr: BotWorkPullRequest | null
   startedAt: number | null
-  /** Where the turn that started it was asked: Orca itself (titled when it was one of the bot's
+  /** Where the turn that started it was asked: Kairo itself (titled when it was one of the bot's
    *  chats), or a connector's conversation. */
   source: { source: ConnectorSource | 'app'; title: string | null }
 }

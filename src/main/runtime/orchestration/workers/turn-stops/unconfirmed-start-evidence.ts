@@ -29,7 +29,7 @@ const REPORT_WORDS: Record<AgentStatusReport['status'], string> = {
 /** What a start-unconfirmed alert says of how the brief went in; a withheld Enter changes its advice. */
 export type UnconfirmedStartEvidence = {
   lines: string[]
-  /** Orca left the brief unsent because a dialog was on screen; Enter would answer the dialog. */
+  /** Kairo left the brief unsent because a dialog was on screen; Enter would answer the dialog. */
   withheld?: true
   /** It was the continue prompt a restart resume typed, not the start's brief. */
   continuePrompt?: true
@@ -37,7 +37,7 @@ export type UnconfirmedStartEvidence = {
   mailNotice?: true
 }
 
-/** A resumed worker's continue prompt Orca left unsent, as its alert says it. */
+/** A resumed worker's continue prompt Kairo left unsent, as its alert says it. */
 export function describeWithheldContinue(
   hold: RuntimeTerminalPromptSubmitHold
 ): UnconfirmedStartEvidence {
@@ -48,7 +48,7 @@ export function describeWithheldContinue(
   }
 }
 
-/** The stage of a start whose Enter Orca withheld, so a restart's report still knows it. */
+/** The stage of a start whose Enter Kairo withheld, so a restart's report still knows it. */
 export const SUBMIT_WITHHELD_STAGE = 'submit_withheld'
 
 /** A withheld start reported after a restart: its delivery record is gone, its stage is not. */
@@ -59,7 +59,7 @@ export const WITHHELD_AFTER_RESTART_EVIDENCE: UnconfirmedStartEvidence = {
   withheld: true
 }
 
-/** What tells a lost Enter, a dialog that took it, and a turn Orca missed apart. */
+/** What tells a lost Enter, a dialog that took it, and a turn Kairo missed apart. */
 export function describeUnconfirmedStartEvidence(
   delivery: UnconfirmedStartDelivery,
   aftermath: AgentPromptAftermath | null

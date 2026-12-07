@@ -34,7 +34,7 @@ export type ExternalAutomationUncheckedSummary = {
 
 /**
  * Only a host this desktop can remove right now: this computer and a server's own SSH targets never qualify, nor a
- * host missing from the catalog or a direct SSH target that a managed Orca server now serves (main refuses it).
+ * host missing from the catalog or a direct SSH target that a managed Kairo server now serves (main refuses it).
  */
 export function externalAutomationUncheckedHostRemoval(
   owner: AutomationOwnerRef,

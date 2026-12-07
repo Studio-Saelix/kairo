@@ -1,4 +1,4 @@
-// A Google setup card in a bot's chat. Orca writes it when the bot asks for one; the card itself
+// A Google setup card in a bot's chat. Kairo writes it when the bot asks for one; the card itself
 // draws from the bot's setup run, so it locks and updates on every client. Older clients paint its
 // `text` as a plain line.
 import * as z from 'zod'
@@ -37,7 +37,7 @@ export const GoogleSetupCardRefSchema = lazyZodSchema(() =>
     card: z.enum(GOOGLE_SETUP_CARD_KINDS),
     /** The step a `step` card is about. */
     step: z.enum(GOOGLE_SETUP_STEPS).optional(),
-    /** Which copy this is, when Orca writes the card more than once; the run names the newest. */
+    /** Which copy this is, when Kairo writes the card more than once; the run names the newest. */
     copy: z.number().int().nonnegative().optional()
   })
 )

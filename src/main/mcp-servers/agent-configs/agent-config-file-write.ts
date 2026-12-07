@@ -4,7 +4,7 @@
 // The agent or an editor can save at any moment, so the file is taken aside before its last check and
 // the edit goes in only where no newer save took the name: a save that lands meanwhile is kept.
 // (atomic-file-publication's guarded write is synchronous and repairs folder ACLs, which suits
-// Orca's own folders, not the user's home.)
+// Kairo's own folders, not the user's home.)
 import { randomUUID } from 'node:crypto'
 import {
   chmod,
@@ -131,7 +131,7 @@ export async function readAgentConfigText(
           return null
         }
         if (attempt >= 5) {
-          throw new Error(`${target} is currently being updated by another Orca instance`)
+          throw new Error(`${target} is currently being updated by another Kairo instance`)
         }
         await pause(20)
       }
@@ -261,7 +261,7 @@ export async function writeAgentConfigIfUnchanged(
 }
 
 export type AgentConfigRemoval = {
-  /** Where this Orca holds the file while comparing it; two Orcas never share one. */
+  /** Where this Kairo holds the file while comparing it; two Orcas never share one. */
   held: string
   /** The emptied text, which needs no write; on a drive without hard links (where a held file
    *  can't go back safely) any other text is refused like every edit there. */

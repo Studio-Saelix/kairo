@@ -12,7 +12,7 @@ import {
 } from '../workers/plugin-host-api'
 import { zodTypeText, type SchemaTypeTextOptions } from '../workers/plugin-schema-type-text'
 
-/** Checked-in output of `pnpm generate:plugin-author-typings`; `orca plugin types` copies it. */
+/** Checked-in output of `pnpm generate:plugin-author-typings`; `kairo plugin types` copies it. */
 export const PLUGIN_HOST_TYPINGS_FILE = 'resources/plugins/types/orca-host.d.ts'
 
 /** Names the d.ts must declare beside the generated members, since JSON Schema cannot spell them. */
@@ -33,7 +33,7 @@ function docComment(indent: string, text: string): string {
  * Members of a `HostMethods` type literal, one per host method:
  * `{ params; result; surfaces }`, with `params` including `undefined` when it may be omitted.
  * The one generator for host-method types: `orca/host` uses every method, and the components
- * `orca` module (plugin-declarative-host-typings.ts) embeds a surface's methods.
+ * `kairo` module (plugin-declarative-host-typings.ts) embeds a surface's methods.
  */
 export function renderPluginHostMethodMembers(
   indent = '',

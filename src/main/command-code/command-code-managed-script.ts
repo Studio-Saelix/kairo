@@ -24,7 +24,7 @@ export function buildCommandCodeManagedScript(
       '@echo off',
       'setlocal DisableDelayedExpansion',
       `if "%${ORCA_AGENT_HOOKS_DISABLED_ENV}%"=="1" exit /b 0`,
-      // The pane may still carry a port and token from before Orca restarted.
+      // The pane may still carry a port and token from before Kairo restarted.
       WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       'if "%ORCA_AGENT_HOOK_TOKEN%"=="" if not "%ORCA_AGENT_HOOK_PORT%"=="" call :sourceEndpointByPort',
       ...buildWindowsHookEnvironmentGuardLines(),

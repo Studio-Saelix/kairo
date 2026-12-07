@@ -85,8 +85,8 @@ export function waitForRecipeJson(child: ChildProcess): Promise<number> {
         new RuntimeClientError(
           'runtime_serve_failed',
           typeof code === 'number'
-            ? `Orca serve exited before printing valid recipe JSON with code ${code}.`
-            : `Orca serve exited before printing valid recipe JSON via ${signal}.`
+            ? `Kairo serve exited before printing valid recipe JSON with code ${code}.`
+            : `Kairo serve exited before printing valid recipe JSON via ${signal}.`
         )
       )
     }

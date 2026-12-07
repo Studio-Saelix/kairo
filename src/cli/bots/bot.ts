@@ -29,8 +29,8 @@ export function callBots<TResult>(
   return params === undefined ? client.call<TResult>(method) : client.call<TResult>(method, params)
 }
 
-/** bots.list; webhooks says whether the host's Orca Cloud takes webhooks, absent without one;
- *  connectorStatus 'signed-out' or 'needs-sign-in' that the host isn't signed in to Orca Cloud. */
+/** bots.list; webhooks says whether the host's Kairo Cloud takes webhooks, absent without one;
+ *  connectorStatus 'signed-out' or 'needs-sign-in' that the host isn't signed in to Kairo Cloud. */
 export type BotsListResult = {
   bots: Bot[]
   webhooks?: boolean
@@ -39,11 +39,11 @@ export type BotsListResult = {
   githubWorkflows?: boolean
   githubCiFinished?: boolean
   connectorStatus?: string
-  /** The host's name when it is a headless Orca server; null with a window; absent from an older host. */
+  /** The host's name when it is a headless Kairo server; null with a window; absent from an older host. */
   signInServer?: string | null
 }
 
-/** The bot, with what its host's Orca Cloud takes. */
+/** The bot, with what its host's Kairo Cloud takes. */
 export type HostBot = Bot &
   Pick<
     BotConnectors,
@@ -57,7 +57,7 @@ export type HostBot = Bot &
     threadReplies: boolean
   }
 
-/** The bot named by id or name (any case), with what its host's Orca Cloud takes. */
+/** The bot named by id or name (any case), with what its host's Kairo Cloud takes. */
 export async function findBot(
   client: HandlerContext['client'],
   selector: string
@@ -157,7 +157,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       const unreachable = (value.unreachable ?? []).map((server) =>
         formatUnreachableBotServer(server.name)
       )
-      // Computers paired to this Orca: a server's agents reach their bots with --on-client.
+      // Computers paired to this Kairo: a server's agents reach their bots with --on-client.
       const clients = (value.clients ?? []).map(formatPairedClient)
       return value.bots.length === 0
         ? [

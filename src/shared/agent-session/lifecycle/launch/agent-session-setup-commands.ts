@@ -94,6 +94,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     installCommand: 'curl -fsSL https://mimo.xiaomi.com/install | bash',
     windowsInstallScript: 'https://mimo.xiaomi.com/install.ps1'
   },
+  { agent: 'gemini', loginCommand: ['gemini'], slashCommand: '/auth' },
   {
     agent: 'droid',
     loginCommand: ['droid'],
@@ -131,7 +132,14 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     loginCommand: ['dsh', 'web'],
     installCommand: 'npm install -g @deepseek-ai/dsh'
   },
-  // An `agy` login signs in only chats on agy's own home (`system`); Orca's homes keep their own.
+  {
+    agent: 'qoder-cn',
+    loginCommand: ['qoderclicn'],
+    slashCommand: '/login',
+    installCommand: 'curl -fsSL https://qoder.com.cn/install | bash',
+    windowsInstallScript: 'https://qoder.com.cn/install.ps1'
+  },
+  // An `agy` login signs in only chats on agy's own home (`system`); Kairo's homes keep their own.
   {
     agent: 'antigravity',
     loginCommand: [],
@@ -214,6 +222,9 @@ function signInStockArgv(
       : entry.loginCommand
 }
 
+/** `agentSession.signInEnv`: the account home the chat's launch pins, for its sign-in terminal. */
+export type AgentSessionSignInEnv = { env: Record<string, string> }
+
 /** What the sign-in terminal adds to its environment, e.g. so a self-updating CLI doesn't update. */
 export function agentSessionSignInEnv(
   agent: string | undefined
@@ -222,7 +233,7 @@ export function agentSessionSignInEnv(
   return entry && 'loginEnv' in entry ? { ...entry.loginEnv } : undefined
 }
 
-/** Bypass the selected-profile function and restore the config Orca replaced for this login. */
+/** Bypass the selected-profile function and restore the config Kairo replaced for this login. */
 function claudeSystemSignInCommand(
   shell: AgentStartupShell,
   head: readonly string[] | null

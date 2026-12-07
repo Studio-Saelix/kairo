@@ -44,7 +44,7 @@ export type WorktreeLineageRecordingResolution =
   | CrossStoreLineageResolution
   | { kind: 'none'; warnings: WorktreeLineageWarning[] }
 
-/** A parent in another Orca store; saved only in crossStoreLineageByChildKey. */
+/** A parent in another Kairo store; saved only in crossStoreLineageByChildKey. */
 export type CrossStoreLineageResolution = {
   kind: 'crossStore'
   parent: CrossStoreParentRef

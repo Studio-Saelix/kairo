@@ -25,7 +25,7 @@ import { WEBHOOK_TRIGGER_OPTIONS } from '../webhooks/webhook-trigger-spec'
 import { GOOGLE_TRIGGER_OPTIONS } from '../google/google-event-trigger-spec'
 import { GOOGLE_EVENT_SOURCES, isGoogleTrigger } from '../../shared/automation-google-triggers'
 
-// Offered only for a bot whose host's Orca Cloud takes webhooks.
+// Offered only for a bot whose host's Kairo Cloud takes webhooks.
 const ALL_SOURCES: readonly AutomationEventSource[] = [
   'slack',
   'github',

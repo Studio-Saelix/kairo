@@ -13,7 +13,7 @@ import { isWslOrcadEnvironmentId } from '../../../wsl/orcad/wsl-orcad-environmen
 
 /**
  * Whether a host gets one link for everything; the one place this is decided. Support's local off
- * switch wins over all. A host paired over Relay: when Orca Cloud's rollout includes this account
+ * switch wins over all. A host paired over Relay: when Kairo Cloud's rollout includes this account
  * (or the test switch is on in a dev build), and then always, since that link is its only way
  * there. A direct host: only under the test switch, never in a shipped build, and never a WSL host,
  * whose open browser pane's own socket is what holds it awake.

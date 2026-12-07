@@ -79,7 +79,7 @@ it('prints no catalog release entry for a committed manifest with a UTF-8 BOM', 
   expect(report.note).toContain('without BOM')
 })
 
-// Why both: Orca reads these files, but `orca plugin validate` still rejects them for older releases.
+// Why both: Kairo reads these files, but `kairo plugin validate` still rejects them for older releases.
 it('validates a theme saved with a UTF-8 BOM as an error but reads it at runtime', async () => {
   const dir = await pluginFromTemplate('theme')
   await addByteOrderMark(join(dir, 'themes', 'dark.json'))

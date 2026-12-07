@@ -1,6 +1,6 @@
 import type { TuiAgent } from '../../agent-launch/catalog/tui-agent'
 
-/** Null segments use canonical .agents/skills without a separate placement; IDs match detected Orca agents. */
+/** Null segments use canonical .agents/skills without a separate placement; IDs match detected Kairo agents. */
 type SkillInstallProviderEntry = {
   id: TuiAgent
   displayName: string
@@ -29,6 +29,13 @@ export const SKILL_INSTALL_PROVIDERS = Object.freeze([
     id: 'cursor',
     displayName: 'Cursor',
     globalSegments: ['.cursor', 'skills'],
+    workspaceSegments: null
+  },
+  // Gemini CLI also reads ~/.agents/skills and warns when ~/.gemini/skills repeats a name.
+  {
+    id: 'gemini',
+    displayName: 'Gemini CLI',
+    globalSegments: null,
     workspaceSegments: null
   },
   {
@@ -206,6 +213,12 @@ export const SKILL_INSTALL_PROVIDERS = Object.freeze([
   {
     id: 'mimo-code',
     displayName: 'MiMo Code',
+    globalSegments: null,
+    workspaceSegments: null
+  },
+  {
+    id: 'minimax-code',
+    displayName: 'MiniMax Code',
     globalSegments: null,
     workspaceSegments: null
   },

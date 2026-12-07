@@ -192,7 +192,7 @@ export class ChatWorkerBackgroundFallbacks {
     this.armTimer(paneKey, wait, dispatchIds, false)
   }
 
-  /** Re-arm the bounded fallback across restart so kept-agent replay lands before Orca wakes it. */
+  /** Re-arm the bounded fallback across restart so kept-agent replay lands before Kairo wakes it. */
   rearmAfterRestart(
     paneKey: string,
     wait: { since: number; commands?: string[] },

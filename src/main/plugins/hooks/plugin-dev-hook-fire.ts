@@ -31,7 +31,7 @@ function refuse(message: string, nextSteps: string[]): PluginCliError {
   return new PluginCliError('invalid_argument', message, { nextSteps })
 }
 
-/** `orca plugin dev hook`: one hook through the real chain, with one development plugin in it. */
+/** `kairo plugin dev hook`: one hook through the real chain, with one development plugin in it. */
 export async function firePluginDevHook(input: {
   service: PluginDevHookService
   target: PluginDevFolderTarget

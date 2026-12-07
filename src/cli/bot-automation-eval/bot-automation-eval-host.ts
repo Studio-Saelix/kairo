@@ -1,4 +1,4 @@
-// Runs one benchmark turn: the real agent CLI as a bot, in a scratch home, with the stand-in `orca`.
+// Runs one benchmark turn: the real agent CLI as a bot, in a scratch home, with the stand-in `kairo`.
 import type { LeaveThreadRefusalCode } from '../../shared/connectors/connector-leave-thread-copy'
 import { randomUUID } from 'node:crypto'
 import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
@@ -27,13 +27,13 @@ export type EvalHostState = {
   > &
     Partial<Pick<Bot, 'paused' | 'members'>>)[]
   automations: Automation[]
-  /** Whether the host's Orca Cloud takes webhooks, as bots.list says. */
+  /** Whether the host's Kairo Cloud takes webhooks, as bots.list says. */
   webhooks?: boolean
   /** What `kairo slack find` and automations' place lookups match: Slack channels, Linear teams and issues, GitHub repos. */
   places?: {
     ref: string
     label: string
-    /** What `orca slack read` returns there; a Linear issue in `linear` reads as its description. */
+    /** What `kairo slack read` returns there; a Linear issue in `linear` reads as its description. */
     messages?: {
       author: string
       text: string
@@ -47,7 +47,7 @@ export type EvalHostState = {
   timezone: string
   /** Orchestration stand-in state (see bot-orchestration-eval); shaped like the runtime's replies. */
   worktrees?: Record<string, unknown>[]
-  /** What `orca terminal read` shows for an agent's terminal, by handle. */
+  /** What `kairo terminal read` shows for an agent's terminal, by handle. */
   terminalTranscripts?: Record<string, string>
   workers?: StandInWorker[]
   /** Unread mail for the bot's run, what it already read, and what it sent. */
@@ -59,7 +59,7 @@ export type EvalHostState = {
   /** A host where a worker stop closes the terminal but cannot prove the agent exited. */
   stopUnconfirmed?: boolean
   /** The connector conversation a thread is (a Slack thread, a Linear issue); absent, the owner's
-   *  own Chat, where Orca keeps no work record. */
+   *  own Chat, where Kairo keeps no work record. */
   conversation?: {
     source: 'slack' | 'linear' | 'github'
     title: string
@@ -67,7 +67,7 @@ export type EvalHostState = {
     placeId?: string
     /** The Slack person whose message the thread answers; the owner when absent. */
     asker?: string
-    /** Their name, as Orca Cloud stamps it. */
+    /** Their name, as Kairo Cloud stamps it. */
     askerName?: string
     /** Its Slack channel and thread (the channel, for a DM); the Slack world's #exports thread when
      *  absent. */
@@ -94,13 +94,13 @@ export type EvalHostState = {
   pulls?: Record<string, BotWorkPullRequest>
   /** Each bot's SOUL.md, by bot id, for what `bot list` says it is for. */
   souls?: Record<string, string>
-  /** The bot request this turn was woken by: its hop and whom Orca recorded it for, which the turn inherits. */
+  /** The bot request this turn was woken by: its hop and whom Kairo recorded it for, which the turn inherits. */
   actingOnRequest?: { depth: number; askers: BotRequestAsker[] }
   /** The bot requests the bot sent in this request (bot-orchestration-eval-bots). */
   botRequests?: { toBotId: string; purpose: string; message: StandInMessage }[]
   /** Slack channels the bot's app is not in, so a post there is refused. */
   notInChannels?: string[]
-  /** Whether Orca publishing is on (`artifacts share` gives a link) or off (refused); absent, the
+  /** Whether Kairo publishing is on (`artifacts share` gives a link) or off (refused); absent, the
    *  host answers neither. */
   artifactSharing?: 'on' | 'off'
   /** The answer surface refuses files, so no attachment posts. */
@@ -109,7 +109,7 @@ export type EvalHostState = {
   items?: { number: number; title: string }[]
   /** The GitHub repository each project tracks, by project id. */
   githubRepos?: Record<string, { id: number; fullName: string }>
-  /** The owner's `gh` (signed in unless `signedOut`), and whether `orca linear` has no login or key. */
+  /** The owner's `gh` (signed in unless `signedOut`), and whether `kairo linear` has no login or key. */
   github?: EvalGithub
   linearSignedOut?: true
   /** A recurring look; suggestions use the real look-around state transitions. */
@@ -196,7 +196,7 @@ export async function prepareStandIn(): Promise<{ dir: string; dispose: () => Pr
   return { dir, dispose: () => rm(dir, { recursive: true, force: true }) }
 }
 
-// The parent may be an Orca agent: its pane and hook variables would reach the live app.
+// The parent may be a Kairo agent: its pane and hook variables would reach the live app.
 export function childEnv(standIn: string, home: string): Record<string, string> {
   const env: Record<string, string> = {}
   for (const [key, value] of Object.entries(process.env)) {

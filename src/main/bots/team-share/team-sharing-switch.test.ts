@@ -48,7 +48,7 @@ const identity = {
 }
 const profile = { ...createDefaultLocalOrcaProfile(1), cloud: identity }
 
-/** The signed-in session as Orca Cloud last gave it, with the sharing flag `on`. */
+/** The signed-in session as Kairo Cloud last gave it, with the sharing flag `on`. */
 function session(on: boolean) {
   return {
     accessToken: 'access',
@@ -221,7 +221,7 @@ describe('the agents shared with this account', () => {
   })
 })
 
-it('offers sharing in a rig forced on with no Orca Cloud to answer, signed out', async () => {
+it('offers sharing in a rig forced on with no Kairo Cloud to answer, signed out', async () => {
   process.env.ORCA_TEST_TEAM_SHARING = '1'
   const dir = mkdtempSync(join(tmpdir(), 'team-sharing-rig-'))
   dirs.push(dir)

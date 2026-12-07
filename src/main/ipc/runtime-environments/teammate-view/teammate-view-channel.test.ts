@@ -429,7 +429,7 @@ it('changes nothing their devices read by viewing alone, and opens no Home for t
   const r = await rig({ firstOpen: true })
   startTerminalsOnTheHost(r)
   hostPagesOnTheCallersComputer(r)
-  // A windowless host's census, as orca serve answers it from main's own graph.
+  // A windowless host's census, as kairo serve answers it from main's own graph.
   r.runtime['restoreHeadlessGraphAuthority']()
   const view = openView(r)
   const reads = async () => {

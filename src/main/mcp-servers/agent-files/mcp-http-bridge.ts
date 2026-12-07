@@ -1,9 +1,10 @@
-import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import type { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
 import { normalizeMcpToolsListResult } from '../../../shared/mcp-servers/mcp-array-items-schema'
 import {
   cancelledRequestId,
+  createHttpTransport,
+  deadline,
   HANDSHAKE_TIMEOUT_MS,
   isInitialize,
   isInitialized,
@@ -21,7 +22,7 @@ import {
 export type { Connect, HttpConnection, UpstreamTransport } from './mcp-http-bridge-protocol'
 
 /**
- * stdio to a Streamable HTTP server. When a send fails (Orca restarted, so its relay moved and its
+ * stdio to a Streamable HTTP server. When a send fails (Kairo restarted, so its relay moved and its
  * token changed, or the server dropped the session), it asks the host again, replays the agent's
  * handshake on a fresh session and sends the message once more.
  */
@@ -52,12 +53,9 @@ export class HttpBridge {
     private readonly stdio: Pick<StdioServerTransport, 'onmessage' | 'start' | 'send' | 'close'>,
     private readonly first: HttpConnection,
     private readonly connect: Connect,
-    private readonly createTransport: (connection: HttpConnection) => UpstreamTransport = (
-      connection
-    ) =>
-      new StreamableHTTPClientTransport(new URL(connection.url), {
-        requestInit: { headers: connection.headers }
-      }),
+    private readonly createTransport: (
+      connection: HttpConnection
+    ) => UpstreamTransport = createHttpTransport,
     private readonly terminateSessionTimeoutMs = TERMINATE_SESSION_TIMEOUT_MS,
     private readonly normalizeArrayItems = false
   ) {}
@@ -299,31 +297,34 @@ export class HttpBridge {
       throw new Error('The MCP bridge closed.')
     }
     const id = `${RECONNECT_ID}${this.generation + 1}`
-    let timer: ReturnType<typeof setTimeout> | undefined
+    // One deadline for the whole replay: a send that never settles would otherwise hold `reopening`,
+    // and every message waiting behind it, for good.
+    const { expired, cancel } = deadline(
+      HANDSHAKE_TIMEOUT_MS,
+      'The server didn’t answer after Kairo restarted.'
+    )
     const answered = new Promise<JSONRPCMessage>((resolve, reject) => {
       this.replies.set(id, { upstream, resolve, reject })
-      timer = setTimeout(
-        () => reject(new Error('The server didn’t answer after Orca restarted.')),
-        HANDSHAKE_TIMEOUT_MS
-      )
     })
-    let answer: JSONRPCMessage
+    // Shutdown rejects this while the send is still in flight, before anything awaits it.
+    void answered.catch(() => {})
     try {
-      await upstream.send({ ...handshake, id })
-      answer = await answered
+      await Promise.race([upstream.send({ ...handshake, id }), answered, expired])
+      const answer = await Promise.race([answered, expired])
+      if ('error' in answer) {
+        throw new Error(answer.error.message || 'The server rejected the replayed handshake.')
+      }
+      const version = 'result' in answer ? answer.result.protocolVersion : undefined
+      if (typeof version === 'string') {
+        upstream.setProtocolVersion(version)
+      }
+      if (this.initialized) {
+        const notice: JSONRPCMessage = { jsonrpc: '2.0', method: 'notifications/initialized' }
+        await Promise.race([upstream.send(notice), expired])
+      }
     } finally {
-      clearTimeout(timer)
+      cancel()
       this.replies.delete(id)
-    }
-    if ('error' in answer) {
-      throw new Error(answer.error.message || 'The server rejected the replayed handshake.')
-    }
-    const version = 'result' in answer ? answer.result.protocolVersion : undefined
-    if (typeof version === 'string') {
-      upstream.setProtocolVersion(version)
-    }
-    if (this.initialized) {
-      await upstream.send({ jsonrpc: '2.0', method: 'notifications/initialized' })
     }
   }
 }

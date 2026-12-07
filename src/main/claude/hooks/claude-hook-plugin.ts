@@ -41,7 +41,7 @@ export function getClaudeHookPluginDir(userDataPath: string): string {
   return join(userDataPath, 'claude-hook-plugin', CLAUDE_HOOK_PLUGIN_NAME)
 }
 
-/** A Claude started with a config folder Orca never hooked loads these through its pane's shell function. */
+/** A Claude started with a config folder Kairo never hooked loads these through its pane's shell function. */
 export function publishClaudeHookPlugin(
   agent: AgentHookInstallStatus['agent'],
   buildHooks: () => HooksConfig['hooks']

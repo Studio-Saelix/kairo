@@ -10,7 +10,7 @@ type Anchor = { kind: 'absent' } | { kind: 'present'; receipt: string } | { kind
 const UNKNOWN = { kind: 'unknown' } as const
 const CLAIMS = 'agent_session_attachment_claims'
 
-/** A missing original with a companion left behind may still hold an older Orca's writes. */
+/** A missing original with a companion left behind may still hold an older Kairo's writes. */
 function journalLegacySourceAbsent(sourcePath: string): boolean {
   return ['', '-wal', '-journal'].every((suffix) => definitivelyAbsent(`${sourcePath}${suffix}`))
 }

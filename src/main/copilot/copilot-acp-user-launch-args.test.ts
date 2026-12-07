@@ -28,7 +28,7 @@ afterEach(() => {
 })
 
 describe('resolveCopilotUserLaunchArgs', () => {
-  it('forwards safe Copilot ACP flags, expands ~ on path flags, and drops permission-widening, Orca-owned, and unknown flags', () => {
+  it('forwards safe Copilot ACP flags, expands ~ on path flags, and drops permission-widening, Kairo-owned, and unknown flags', () => {
     expect(
       resolveCopilotUserLaunchArgs(
         [
@@ -264,6 +264,7 @@ describe('resolveCopilotUserLaunchArgs', () => {
         instructions: async () => null,
         toolServers: async () => SessionMcpTools.none,
         linkedSkills: async () => NO_LINKED_SKILLS,
+        ownSkills: async () => [],
         linkedSkillsRefused: () => {},
         commandSettings: () => ({}),
         readOnly: null,

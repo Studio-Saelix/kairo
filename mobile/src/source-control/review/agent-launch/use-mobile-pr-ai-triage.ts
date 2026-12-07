@@ -27,7 +27,7 @@ export type PrAiTriageLaunchNotice = {
   undeliveredPrompt: string | null
   /** The pane the launched agent runs in, for the notice's link to it. */
   opens: LaunchedAgentOpens | null
-  /** Nothing started: the computer's Orca is too old to start an agent from a phone. */
+  /** Nothing started: the computer's Kairo is too old to start an agent from a phone. */
   hostUpdate?: boolean
 }
 

@@ -18,7 +18,7 @@ export type ChatHistorySweepResult = {
   failed: number
   freedBytes: number
   /** Chats left for a later sweep, neither deleted nor failed. */
-  /** Chats left for a later try: an older Orca's copy of each is still being converted. */
+  /** Chats left for a later try: an older Kairo's copy of each is still being converted. */
   skipped?: string[]
 }
 
@@ -41,8 +41,8 @@ export type GoneFolderSweepScope = {
 }
 
 /**
- * Groups chats by the deleted Orca workspace folder their path is in, then removes each group after
- * re-checking the folder and Orca's rows. `remove` asks `stillGone` right before each chat's
+ * Groups chats by the deleted Kairo workspace folder their path is in, then removes each group after
+ * re-checking the folder and Kairo's rows. `remove` asks `stillGone` right before each chat's
  * removal, after its own slower checks.
  */
 export async function sweepGoneWorkspaceFolderGroups<T>(
@@ -68,7 +68,7 @@ export async function sweepGoneWorkspaceFolderGroups<T>(
       goneByPath.set(path, pending)
     }
     const folder = await pending
-    // Deleted means: the first missing folder sits directly in an Orca workspace parent, and Orca no
+    // Deleted means: the first missing folder sits directly in a Kairo workspace parent, and Kairo no
     // longer lists it or anything inside it. A missing parent (unmounted volume) never qualifies.
     if (!folder) {
       if (scope.kept) {
@@ -94,7 +94,7 @@ export async function sweepGoneWorkspaceFolderGroups<T>(
     byFolder.set(key, group)
   }
 
-  // Re-read Orca's rows after each folder was seen gone, but stat them again only when they changed.
+  // Re-read Kairo's rows after each folder was seen gone, but stat them again only when they changed.
   type CurrentRows = {
     fingerprint: string
     revision: number | null

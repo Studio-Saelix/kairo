@@ -39,7 +39,7 @@ export function GoogleSetupChatCard({
       </p>
     )
   }
-  // Ordered by the copy number Orca wrote, so scrolling older history in never moves the buttons.
+  // Ordered by the copy number Kairo wrote, so scrolling older history in never moves the buttons.
   const newest = isNewestGoogleSetupCard(run, card)
   switch (card.card) {
     case 'path':

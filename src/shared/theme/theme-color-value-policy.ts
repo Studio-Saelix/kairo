@@ -1,4 +1,4 @@
-// Which theme color values Orca paints. A value passes only if it is one hex, named or function
+// Which theme color values Kairo paints. A value passes only if it is one hex, named or function
 // color laid out as CSS Color 4/5 define it, so nothing in it can resolve differently per element: system colors follow each
 // element's color-scheme and forced colors, currentcolor follows text, light-dark() the scheme.
 // Anything this grammar does not know fails closed.

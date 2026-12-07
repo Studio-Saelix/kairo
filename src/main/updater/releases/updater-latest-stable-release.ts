@@ -4,7 +4,7 @@ import {
   KAIRO_RELEASES_LATEST_URL,
   KAIRO_RELEASES_TAG_PATH
 } from '../../../shared/releases/kairo-releases'
-import { isPrereleaseVersion, isValidVersion } from './updater-fallback'
+import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import {
   getPlatformManifestStatus,
   requestReleaseHead,
@@ -57,6 +57,8 @@ export type LatestStableReleaseTagResult = {
   tag: string | null
   /** The latest stable tag, held because it would downgrade the daemon protocol. */
   daemonProtocolHeldTag?: string
+  /** The latest stable tag when it is newer than currentVersion but its asset is not ready. */
+  notReadyTag?: string
 }
 
 function escapeRegExp(value: string): string {
@@ -86,7 +88,9 @@ export async function fetchLatestStableReleaseTag(
       options.signal
     )
     if (manifest.readiness !== 'ready') {
-      return { tag: null }
+      return manifest.readiness === 'not-ready' && compareVersions(version, currentVersion) > 0
+        ? { tag: null, notReadyTag: tag }
+        : { tag: null }
     }
     return !options.skipDaemonProtocolHold &&
       isHeldForDaemonProtocol(currentVersion, runningDaemonProtocolVersion, version, manifest)

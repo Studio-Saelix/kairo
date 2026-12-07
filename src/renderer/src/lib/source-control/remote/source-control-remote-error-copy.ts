@@ -18,7 +18,7 @@ export function translateSubmodulePushFailureDetail(message: string): string | n
   if (!failure) {
     return null
   }
-  // Case-variant normalized text is not Orca's sentence; show it verbatim.
+  // Case-variant normalized text is not Kairo's sentence; show it verbatim.
   if (
     failure.detail !==
     formatSubmodulePushFailureSentence(failure.submoduleName, failure.remoteChanged)
@@ -50,7 +50,7 @@ export function translateSubmodulePushFailureDetail(message: string): string | n
       )
 }
 
-// Detail is a whole sentence (translated Orca copy or verbatim git output).
+// Detail is a whole sentence (translated Kairo copy or verbatim git output).
 export function operationFailedWithDetail(operation: RemoteOperation, detail: string): string {
   switch (operation) {
     case 'publish':
@@ -195,8 +195,10 @@ export function pushHookBlockedMessage(operation: PushLikeOperation, summary: st
 
 export function remoteAccessFailedMessage(
   operation: PushLikeOperation,
-  detail: string | null
+  rawDetail: string | null
 ): string {
+  // Why: the copy ends the detail with its own period; Git lines like "Could not read from remote repository." have one.
+  const detail = rawDetail?.replace(/(?<!\.)\.$/, '')
   if (detail) {
     switch (operation) {
       case 'publish':

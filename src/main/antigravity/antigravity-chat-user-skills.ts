@@ -90,13 +90,13 @@ async function linkSkillFolders(
   for (const [linkSegments, targetSegments] of folders) {
     const link = join(chatHome, ...linkSegments)
     const target = join(userHome, '.gemini', ...targetSegments)
-    await linkSkillFolder(link, target, platform).catch((error: unknown) => {
+    await linkAntigravityFolder(link, target, platform).catch((error: unknown) => {
       console.warn('[antigravity] user skills not linked into the chat home:', link, error)
     })
   }
 }
 
-async function linkSkillFolder(
+export async function linkAntigravityFolder(
   link: string,
   target: string,
   platform: NodeJS.Platform
@@ -142,7 +142,15 @@ async function linkSkillFolder(
 
 async function linksTo(link: string, target: string, platform: NodeJS.Platform): Promise<boolean> {
   const linked = resolve(dirname(link), await readlink(link))
-  return platform === 'win32' ? linked.toLowerCase() === target.toLowerCase() : linked === target
+  if (platform !== 'win32') {
+    return linked === target
+  }
+  const norm = (p: string) =>
+    p
+      .replace(/^\\\\\?\\/, '')
+      .replace(/[\\/]+$/, '')
+      .toLowerCase()
+  return norm(linked) === norm(target)
 }
 
 function isMissing(error: unknown): boolean {
@@ -161,7 +169,7 @@ function ignoreMissing(error: unknown): undefined {
 }
 
 /** agy reads user-wide rules from its home's GEMINI.md; a copy (Windows can't link a file without
- *  privileges) brings `~/.gemini/GEMINI.md` to chats on a home Orca owns. Never fails the launch. */
+ *  privileges) brings `~/.gemini/GEMINI.md` to chats on a home Kairo owns. Never fails the launch. */
 export async function copyAntigravityUserRules(chatHome: string, userHome: string): Promise<void> {
   const rules = join(chatHome, 'GEMINI.md')
   const source = join(userHome, '.gemini', 'GEMINI.md')

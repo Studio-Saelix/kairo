@@ -8,8 +8,8 @@ import { joinSentences, sentenceStop } from '../../../../../src/shared/text/sent
 import type { Translate } from '../../../i18n/mobile-i18n'
 import { mobileAgentSessionFailureSay } from './agent-session-failure-copy'
 
-// The one list of sentences saying the chat's computer needs a newer Orca: with its shared update line
-// ("Needs a newer Orca on <computer>") they name it, and a notice holding one offers its Update.
+// The one list of sentences saying the chat's computer needs a newer Kairo: with its shared update line
+// ("Needs a newer Kairo on <computer>") they name it, and a notice holding one offers its Update.
 const HOST_UPDATE_SENTENCES: Partial<
   Record<AgentSessionWriteNoticeSentence, (t: Translate, update: string) => string>
 > = {
@@ -20,7 +20,7 @@ const HOST_UPDATE_SENTENCES: Partial<
   updateOrcaToOpenChat: (_t, update) => update
 }
 
-/** A notice only a newer Orca on the chat's computer fixes, so it offers the shared notice's Update. */
+/** A notice only a newer Kairo on the chat's computer fixes, so it offers the shared notice's Update. */
 export function agentSessionWriteNoticeNeedsHostUpdate(
   parts: readonly AgentSessionWriteNoticePart[]
 ): boolean {
@@ -31,12 +31,30 @@ function writeNoticeSentences(
   t: Translate,
   hostUpdate: string | undefined
 ): (sentence: AgentSessionWriteNoticeSentence) => string {
-  const sentences = baseWriteNoticeSentences(t)
+  const sentences = mobileWriteNoticeSentences(t)
   const update = hostUpdate ? `${hostUpdate}${sentenceStop(hostUpdate)}` : null
   return (sentence) => {
     const named = HOST_UPDATE_SENTENCES[sentence]
     return update && named ? named(t, update) : sentences[sentence]()
   }
+}
+
+// Built once per translator: a formatter call per returned card must not rebuild every sentence.
+const baseSentencesByTranslator = new WeakMap<
+  Translate,
+  Record<AgentSessionWriteNoticeSentence, () => string>
+>()
+
+/** Every write-notice sentence for this translator, built on first use. */
+export function mobileWriteNoticeSentences(
+  t: Translate
+): Record<AgentSessionWriteNoticeSentence, () => string> {
+  let sentences = baseSentencesByTranslator.get(t)
+  if (!sentences) {
+    sentences = baseWriteNoticeSentences(t)
+    baseSentencesByTranslator.set(t, sentences)
+  }
+  return sentences
 }
 
 function baseWriteNoticeSentences(
@@ -66,17 +84,17 @@ function baseWriteNoticeSentences(
     capacity: () =>
       t(
         'session.writeNotice.capacity',
-        'Orca on the computer running this chat has hit a request limit. Update Orca there, then try again.'
+        'Kairo on the computer running this chat has hit a request limit. Update Kairo there, then try again.'
       ),
     outcomeUnknown: () =>
       t(
         'session.writeNotice.outcomeUnknown',
-        "Orca couldn't confirm what happened. Check the chat."
+        "Kairo couldn't confirm what happened. Check the chat."
       ),
     sendOutcomeLost: () =>
       t(
         'session.writeNotice.sendOutcomeLost',
-        "Orca couldn't confirm your message reached the agent. Check the chat, then send it again if needed."
+        "Kairo couldn't confirm your message reached the agent. Check the chat, then send it again if needed."
       ),
     continuationSuperseded: () =>
       t(
@@ -91,12 +109,12 @@ function baseWriteNoticeSentences(
     cancelNotSaved: () =>
       t('session.writeNotice.cancelNotSaved', "Couldn't cancel this question or approval."),
     historyUnreadable: () =>
-      t('session.writeNotice.historyUnreadable', "Orca couldn't read this chat's saved history."),
+      t('session.writeNotice.historyUnreadable', "Kairo couldn't read this chat's saved history."),
     historyUnusable: () => t('session.writeNotice.historyUnusable', 'Unable to load this chat.'),
     historyUnavailable: () =>
       t(
         'session.writeNotice.historyUnavailable',
-        "Orca couldn't open this chat's history right now."
+        "Kairo couldn't open this chat's history right now."
       ),
     diskFull: () =>
       t('session.writeNotice.diskFull', 'The disk on the computer running this chat is full.'),
@@ -105,24 +123,24 @@ function baseWriteNoticeSentences(
     savedInOtherFolder: () =>
       t('session.writeNotice.savedInOtherFolder', 'This conversation was saved in another folder.'),
     savedByNewerOrca: () =>
-      t('session.writeNotice.savedByNewerOrca', 'Chats were saved by a newer Orca.'),
+      t('session.writeNotice.savedByNewerOrca', 'Chats were saved by a newer Kairo.'),
     updateOrcaToKeepUsing: () =>
-      t('session.writeNotice.updateOrcaToKeepUsing', 'Update Orca to keep using them.'),
+      t('session.writeNotice.updateOrcaToKeepUsing', 'Update Kairo to keep using them.'),
     chatSavedByNewerOrca: () =>
-      t('session.writeNotice.chatSavedByNewerOrca', 'This chat was saved by a newer Orca.'),
+      t('session.writeNotice.chatSavedByNewerOrca', 'This chat was saved by a newer Kairo.'),
     updateOrcaToOpenChat: () =>
-      t('session.writeNotice.updateOrcaToOpenChat', 'Update Orca to open it.'),
+      t('session.writeNotice.updateOrcaToOpenChat', 'Update Kairo to open it.'),
     unsupported: () =>
       t(
         'session.writeNotice.unsupported',
-        'This needs a newer Orca on the computer running this chat. Update Orca there, then try again.'
+        'This needs a newer Kairo on the computer running this chat. Update Kairo there, then try again.'
       ),
     notAvailable: () => t('session.writeNotice.notAvailable', "This isn't available in this chat."),
     cannotRunHere: () =>
-      t('session.writeNotice.cannotRunHere', "Orca can't run this agent in a chat here."),
-    unreachable: () => t('session.writeNotice.unreachable', "Orca couldn't reach the agent."),
+      t('session.writeNotice.cannotRunHere', "Kairo can't run this agent in a chat here."),
+    unreachable: () => t('session.writeNotice.unreachable', "Kairo couldn't reach the agent."),
     recordFailed: () =>
-      t('session.writeNotice.recordFailed', "Orca couldn't save this to the chat's history."),
+      t('session.writeNotice.recordFailed', "Kairo couldn't save this to the chat's history."),
     attachmentExpired: () => t('session.writeNotice.attachmentExpired', 'This attachment expired.'),
     reattachFile: () => t('session.writeNotice.reattachFile', 'Remove it and attach it again.'),
     reattachFiles: () =>
@@ -211,6 +229,11 @@ function baseWriteNoticeSentences(
       t('session.writeNotice.shortenMessage', 'Shorten or split it, then send it again.'),
     optionRejected: () =>
       t('session.writeNotice.optionRejected', "The agent didn't accept this setting."),
+    pickDropsApprovals: () =>
+      t(
+        'session.writeNotice.pickDropsApprovals',
+        "That agent can't ask before it acts, and this chat asks for approval, so the chat stays on its agent."
+      ),
     goalsUnsupported: () =>
       t('session.writeNotice.goalsUnsupported', "This agent doesn't support goals."),
     goalsDisabled: () =>
@@ -235,17 +258,17 @@ function baseWriteNoticeSentences(
     hostReconciling: () =>
       t(
         'session.writeNotice.hostReconciling',
-        'Orca is still checking on this chat after restarting.'
+        'Kairo is still checking on this chat after restarting.'
       ),
     waitMoment: () => t('session.writeNotice.waitMoment', 'Wait a moment.'),
     recordUnreadable: () =>
-      t('session.writeNotice.recordUnreadable', "Orca couldn't read this chat's saved state."),
+      t('session.writeNotice.recordUnreadable', "Kairo couldn't read this chat's saved state."),
     mailOwnerUnconfirmed: () =>
       t(
         'session.writeNotice.mailOwnerUnconfirmed',
-        "Orca couldn't confirm this message is still meant for this chat."
+        "Kairo couldn't confirm this message is still meant for this chat."
       ),
-    chatNotFound: () => t('session.writeNotice.chatNotFound', "Orca can't find this chat."),
+    chatNotFound: () => t('session.writeNotice.chatNotFound', "Kairo can't find this chat."),
     startNewChat: () => t('session.writeNotice.startNewChat', 'Start a new chat to continue.'),
     tryAgain: () => t('session.writeNotice.tryAgain', 'Try again.')
   }

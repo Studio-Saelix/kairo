@@ -1,4 +1,4 @@
-// A teammate's messages held in Orca Cloud for a shared agent's host: where a send goes, the held
+// A teammate's messages held in Kairo Cloud for a shared agent's host: where a send goes, the held
 // states the cloud reports, and Send again for one the host refused.
 import { UNKNOWN_SHARE_REFUSAL } from '../../../shared/connector-share-contract'
 import { agentShareCloudReason, reportAgentShareFailure } from '../../telemetry/agent-share-failure'

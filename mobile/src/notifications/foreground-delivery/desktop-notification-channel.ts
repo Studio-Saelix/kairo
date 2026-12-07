@@ -11,7 +11,7 @@ export async function ensureDesktopNotificationChannel(): Promise<void> {
     return
   }
   await Notifications.setNotificationChannelAsync(`${DESKTOP_NOTIFICATION_CHANNEL_ID}-silent`, {
-    name: translate('notifications.desktopChannel.silentName', 'Orca silent notifications'),
+    name: translate('notifications.desktopChannel.silentName', 'Kairo silent notifications'),
     importance: Notifications.AndroidImportance.HIGH,
     sound: null,
     enableVibrate: false

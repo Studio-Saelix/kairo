@@ -131,7 +131,7 @@ export class CliInstaller extends CliPathRegistration {
     }
     if (status.state === 'conflict') {
       throw new Error(
-        `Refusing to replace non-Orca command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
+        `Refusing to replace non-Kairo command at ${status.commandPath}. Remove it and register again if it is no longer needed.`
       )
     }
 
@@ -179,7 +179,7 @@ export class CliInstaller extends CliPathRegistration {
       return status
     }
     if (status.state === 'conflict') {
-      throw new Error(`Refusing to remove non-Orca command at ${status.commandPath}.`)
+      throw new Error(`Refusing to remove non-Kairo command at ${status.commandPath}.`)
     }
     if (status.state === 'stale' && status.installMethod !== 'symlink') {
       throw new Error(`Refusing to remove a command not owned by Kairo at ${status.commandPath}.`)
@@ -203,7 +203,7 @@ export class CliInstaller extends CliPathRegistration {
     return this.getStatus()
   }
 
-  // Removing the `orca` command also retires the bare-name dispatcher headless serve installed.
+  // Removing the `kairo` command also retires the bare-name dispatcher headless serve installed.
   private async removeLinuxBareOrcaDispatcher(): Promise<void> {
     if (this.platform !== 'linux' || this.commandPathOverride) {
       return

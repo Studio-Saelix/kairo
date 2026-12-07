@@ -52,7 +52,7 @@ export async function clearLocalInstallMarker(
     }
   )
   if (sourceMarker) {
-    throw new Error(`The local Orca bundle already contains ${marker}.`)
+    throw new Error(`The local Kairo bundle already contains ${marker}.`)
   }
   // A slot with missing artifacts may still have a marker from an earlier install.
   const staleMarker = joinRemotePath(host, destinationDir, marker)
@@ -74,7 +74,7 @@ function localUploadsPath(host: RemoteHostPlatform, slot: string): string {
 // The publication gate has drained commands from retired stages and excludes lease reservation.
 function sweepLocalInstallStagesCommand(host: RemoteHostPlatform, slot: string): string {
   const uploads = localUploadsPath(host, slot)
-  const lockError = `printf 'Could not lock local Orca upload owner %s.\\n' "$owner" >&2; exit 1`
+  const lockError = `printf 'Could not lock local Kairo upload owner %s.\\n' "$owner" >&2; exit 1`
   return [
     `for retired in ${quotePosixShell(slot)}/.local-upload-*.retired; do`,
     '[ -f "$retired" ] || continue;',
@@ -115,7 +115,7 @@ export async function verifyLocalInstallArtifacts(
     { signal }
   )
   if (result.trim() !== 'OK') {
-    throw new Error(`The installed Orca bundle at ${directory} is missing required artifacts.`)
+    throw new Error(`The installed Kairo bundle at ${directory} is missing required artifacts.`)
   }
 }
 

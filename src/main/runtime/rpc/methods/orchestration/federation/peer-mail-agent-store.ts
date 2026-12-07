@@ -5,10 +5,11 @@ import { OrchestrationError } from '../../../../orchestration/orchestration-erro
 import { resolveBareOrchestrationRecipient } from '../messaging/recipient-routing'
 import { prepareSessionRecipient } from '../messaging/session-recipient'
 import { refuseLegacyAttachedRecipient } from '../messaging/legacy-attachment-recipient-refusal'
+import { admitQueuedTerminalDelivery } from '../messaging/send-delivery-admission'
 
 const NOTHING_DELIVERED = { effectsApplied: false } as const
 
-/** Stores peer mail for an agent that is no bot (or a reply to one) as this Orca's own mail, once.
+/** Stores peer mail for an agent that is no bot (or a reply to one) as this Kairo's own mail, once.
  *  `landedAgain` reads whether a copy landed while the recipient was being prepared; `received`
  *  makes the answer for a stored copy from its mailbox and whether a waiter takes it. */
 export async function storePeerMailForAgent<R>(
@@ -27,12 +28,12 @@ export async function storePeerMailForAgent<R>(
     to: string
     body: string | undefined
     peerFingerprint: string
-    /** The server this Orca dials that opened the conversation, for mail it pulled. */
+    /** The server this Kairo dials that opened the conversation, for mail it pulled. */
     environmentId?: string
     senderSnapshot: string | undefined
     /** Whether the resolved recipient may take it; otherwise it is dropped with a warning. */
     admits?: (to: string) => boolean
-    /** A reply coming home to this Orca's own asker keeps its routing. */
+    /** A reply coming home to this Kairo's own asker keeps its routing. */
     keepLegacyAttachedRouting?: true
   },
   landedAgain: () => R | null | Promise<R | null>,
@@ -76,8 +77,12 @@ export async function storePeerMailForAgent<R>(
     'Nothing was delivered.',
     byRetainedHandle
   )
-  // Before storing, as a local send does: a waiter the arrival resolves is gone by the time the receipt reads.
-  const takenByWaiter = runtime.hasMessageWaiterFor(recipient.to, params.type ?? 'status')
+  // Relayed replies coming home must not stall peer-mail-relay backoff on an unreadable terminal;
+  // direct peerMailDeliver calls still refuse permanently unreadable terminals before insert.
+  const messageType = params.type ?? 'status'
+  const takenByWaiter = params.keepLegacyAttachedRouting
+    ? runtime.hasMessageWaiterFor(recipient.to, messageType)
+    : admitQueuedTerminalDelivery(runtime, db, recipient.to, messageType, false)
   const stored = db.insertPeerMailMessage({
     conversationId: params.conversationId,
     peerFingerprint: params.peerFingerprint,

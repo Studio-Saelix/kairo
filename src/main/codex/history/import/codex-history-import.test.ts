@@ -120,7 +120,7 @@ describe('importCodexHistory', () => {
     expect(await run()).toBe(1)
 
     rmSync(join(storeHome, DAY, NEW))
-    // Codex outside Orca archives it in the import folder, then compresses it.
+    // Codex outside Kairo archives it in the import folder, then compresses it.
     renameSync(join(importHome, DAY, NEW), join(importHome, 'archived_sessions', `${NEW}.zst`))
     writeFileSync(join(importHome, DAY, LATER), 'later\n')
     // Any mtime other than the one recorded marks the folders changed.

@@ -23,6 +23,7 @@ import {
   type ClaudeMessageEnvelope
 } from '../journal/claude-structured-item-translation'
 import { claudeResultOutcome } from '../turns/claude-result-outcome'
+import { claudeStreamTurnSource, isRootClaudeFrame } from '../turns/claude-turn-opening'
 import { isUnmodeledClaudeSystemFrame } from '../../../native-chat/agent-session-wire/providers/provider-frame-disposition'
 import {
   isClaudeToolUseContent,
@@ -108,7 +109,7 @@ export function isModeledClaudeContent(value: unknown): boolean {
     if (source?.type === 'url') {
       return claudeText(source.url) !== null
     }
-    // Local attachments replay with the base64 or file source Orca sent.
+    // Local attachments replay with the base64 or file source Kairo sent.
     return source?.type === 'base64' || source?.type === 'file'
   }
   if (isClaudeToolUseContent(part)) {
@@ -138,7 +139,7 @@ export function createClaudeProviderFrameFallback(
       | (AgentSessionFailureRowWords & { tone: string }),
     /** Open a turn only if a row will be written. */
     beforeAppend?: () => void,
-    options?: UnhandledProviderFrameJournalItemOptions,
+    options?: UnhandledProviderFrameJournalItemOptions & { liveRetryShown?: boolean },
     /** Attribute child output; omit for the session's own agent. */
     stamp?: ClaudeRowStamp,
     /** A Stop at the write position records `stopped` instead; null writes nothing. */
@@ -162,8 +163,15 @@ export function createClaudeProviderFrameFallback(
           provider: 'orca',
           clientMessageId: `provider-retry:claude:${acquisitionId}:${retryRun(retrying)}`
         } as const
-        const body = claudeApiRetryRowBody(retrying)
-        sink.appendItem(identity, body, stamp?.(identity, body) ?? { turnScope: turnScope() })
+        const baseBody = claudeApiRetryRowBody(retrying)
+        const rowOptions = stamp?.(identity, baseBody) ?? { turnScope: turnScope() }
+        const canShowLiveRetry =
+          rowOptions.agentId === undefined &&
+          isRootClaudeFrame(retrying) &&
+          (rowOptions.turnScope.kind === 'turn' ||
+            (options?.liveRetryShown === true && claudeStreamTurnSource(retrying) !== null))
+        const body = canShowLiveRetry ? { ...baseBody, liveRetryShown: true as const } : baseBody
+        sink.appendItem(identity, body, rowOptions)
         sink.publish()
         return true
       }

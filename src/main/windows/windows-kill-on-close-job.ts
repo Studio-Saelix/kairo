@@ -17,9 +17,9 @@ export class WindowsKillOnCloseJob {
     private readonly outsideCallerJob: boolean
   ) {}
 
-  /** outsideCallerJob starts each root suspended and outside Orca's own jobs (so a daemon's
+  /** outsideCallerJob starts each root suspended and outside Kairo's own jobs (so a daemon's
    *  kill-on-close host job never holds what a released tree left running), in a job that allows
-   *  breakaway, as outside Orca: installers keep working, and Git Bash's children (Git Bash asks
+   *  breakaway, as outside Kairo: installers keep working, and Git Bash's children (Git Bash asks
    *  for breakaway for each one) leave the job and outlive its end. */
   static create(
     api: WindowsJobObjectApi | null = windowsJobObjectApi(),

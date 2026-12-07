@@ -1,5 +1,5 @@
 /**
- * Who a relay-era terminal's `orca` command speaks as, and what it may reach.
+ * Who a relay-era terminal's `kairo` command speaks as, and what it may reach.
  * COMPAT(legacy-relay-bridge): revisit 2027-01-15.
  *
  * Everything the host sends is a claim. The caller is accepted only as a pane this desktop leased
@@ -43,7 +43,7 @@ function bounded(value: string | undefined): string | undefined {
   return trimmed && trimmed.length <= MAX_IDENTITY_LENGTH ? trimmed : undefined
 }
 
-/** Relay-era terminals launched before the Kairo rename still export the Orca name; Kairo's own always wins. */
+/** Relay-era terminals launched before the Kairo rename still export the Kairo name; Kairo's own always wins. */
 export function legacyRelayTerminalHandle(
   env: Readonly<Record<string, string | undefined>>
 ): string | undefined {

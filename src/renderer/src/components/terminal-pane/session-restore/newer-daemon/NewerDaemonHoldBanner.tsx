@@ -9,7 +9,7 @@ import {
   useNewerDaemonHold
 } from './newer-daemon-hold-state'
 
-/** Shown on a restored pane held back because a newer Orca build's daemon may still run it. */
+/** Shown on a restored pane held back because a newer Kairo build's daemon may still run it. */
 export function NewerDaemonHoldBanner({
   tabId,
   leafId

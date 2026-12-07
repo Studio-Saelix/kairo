@@ -50,7 +50,7 @@ function parseNumber(value: string, min: number, max: number): number | null {
 // `font_family` is a bare name or Kitty 0.36's `family="Name" style=...` spec; `monospace` means "system default".
 function kittyFontFamily(value: string): string | null {
   const spec = /(?:^|\s)family=(?:"([^"]+)"|'([^']+)'|(\S+))/.exec(value)
-  // Other selectors (postscript_name=, full_name=) name a face Orca cannot look up.
+  // Other selectors (postscript_name=, full_name=) name a face Kairo cannot look up.
   if (!spec && /^\w+=/.test(value)) {
     return null
   }
@@ -77,7 +77,8 @@ function mapOption(
 ): boolean {
   const colorKey = COLOR_KEYS.get(key)
   if (colorKey) {
-    const color = normalizeTerminalHexColor(value)
+    // Kitty's parse_color ends a `#` color at the first space, so `#ff0000 # red` is red.
+    const color = normalizeTerminalHexColor(value.startsWith('#') ? value.split(' ', 1)[0] : value)
     if (color) {
       colors[colorKey] = color
     }

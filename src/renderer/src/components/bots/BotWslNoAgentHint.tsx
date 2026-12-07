@@ -20,7 +20,7 @@ function reprobeWslAgents(environmentId: string, userInitiated = false): void {
     .catch(() => {})
 }
 
-/** Re-reads the host's agents when returning to Orca, so one installed in a terminal shows up. */
+/** Re-reads the host's agents when returning to Kairo, so one installed in a terminal shows up. */
 function useWslAgentReprobeOnReturn(environmentId: string): void {
   useEffect(() => {
     const onFocus = (): void => {

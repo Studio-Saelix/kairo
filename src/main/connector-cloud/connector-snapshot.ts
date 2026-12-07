@@ -3,6 +3,7 @@ import {
   cloudConversation,
   CONNECTOR_CLIENT_LIMITS,
   CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE,
+  CONNECTOR_CLOUD_WORKERS_STATUS_FEATURE,
   type ConnectorEvent,
   type ConnectorPrompt
 } from '../../shared/connectors/connector-cloud-contract'
@@ -12,7 +13,7 @@ type Snapshot = Extract<ConnectorEvent, { kind: 'snapshot' }>
 
 export const jsonBytes = (value: unknown): number => Buffer.byteLength(JSON.stringify(value))
 
-/** A prompt too large to carry, offered as one only Orca can answer. Who raised it stays: without it
+/** A prompt too large to carry, offered as one only Kairo can answer. Who raised it stays: without it
  *  the cloud would read it as its conversation's. */
 export const unsupported = ({
   promptId,
@@ -48,13 +49,17 @@ export function connectorSnapshot(
   const recent = event.conversations
     .flatMap((entry) => {
       const conversation = cloudConversation(entry.conversation)
-      const activeAt = entry.working || entry.prompt || entry.workersRunning ? now : entry.activeAt
+      const activeAt =
+        entry.working || entry.prompt || entry.workersRunning || (entry.workers?.open ?? 0) > 0
+          ? now
+          : entry.activeAt
       return conversation && activeAt >= since ? [{ ...entry, conversation, activeAt }] : []
     })
     .sort((a, b) => b.activeAt - a.activeAt)
+  const workersStatus = cloudFeatures.has(CONNECTOR_CLOUD_WORKERS_STATUS_FEATURE)
   let conversations: Snapshot['conversations'] = recent
     .slice(0, CONNECTOR_CLIENT_LIMITS.maxSnapshotConversations)
-    .map(({ conversation, paneKey, agent, working, prompt, turnId, workersRunning }) => ({
+    .map(({ conversation, paneKey, agent, working, prompt, turnId, workersRunning, workers }) => ({
       conversation,
       paneKey,
       agent,
@@ -64,7 +69,8 @@ export function connectorSnapshot(
           ? null
           : prompt,
       ...(turnId === null ? {} : { turnId }),
-      ...(workersRunning === undefined ? {} : { workersRunning })
+      ...(workersRunning === undefined ? {} : { workersRunning }),
+      ...(workers !== undefined && workersStatus ? { workers } : {})
     }))
   const fits = (): boolean =>
     jsonBytes({ kind: 'snapshot', conversations }) <= CONNECTOR_CLIENT_LIMITS.maxEventBytes

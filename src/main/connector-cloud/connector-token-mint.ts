@@ -1,4 +1,4 @@
-// Connector tokens for the desktop's signed-in Orca account, fetched the way relay tokens are.
+// Connector tokens for the desktop's signed-in Kairo account, fetched the way relay tokens are.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { OrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
@@ -107,7 +107,7 @@ function withServerTime(fetchImpl: typeof globalThis.fetch): {
 }
 
 /**
- * Runs `operation` with this account's Orca Cloud access token and the sign-in service's address,
+ * Runs `operation` with this account's Kairo Cloud access token and the sign-in service's address,
  * refreshing once on a 401, as the connector's own token mint does; for calls beyond the connector's.
  */
 export function connectorAccountCloudCall(
@@ -130,7 +130,7 @@ function wakeTokenOf(session: OrcaCloudSession): OrcaCloudWakeToken | null {
   return typeof token?.token === 'string' && typeof token.expiresAt === 'number' ? token : null
 }
 
-/** This host's Orca sign-in as the connector cloud uses it: connector tokens for one account at a
+/** This host's Kairo sign-in as the connector cloud uses it: connector tokens for one account at a
  *  time, and the sign-in's own share-list reads and invite wake. */
 export function desktopConnectorCredentials(
   authConfig: OrcaCloudAuthConfig,
@@ -165,7 +165,7 @@ export function connectorAccountName(userDataPath: string): string {
 
 /**
  * Mints only for `account`; after a switch or sign-out the old client gets no token for the new one.
- * No answer from the connector-token route ever clears the Orca session: a refusal comes back as is.
+ * No answer from the connector-token route ever clears the Kairo session: a refusal comes back as is.
  */
 export function desktopConnectorTokenMint(
   authConfig: OrcaCloudAuthConfig,
@@ -179,7 +179,7 @@ export function desktopConnectorTokenMint(
       return SIGNED_OUT
     }
     try {
-      // Only a refresh the auth service itself refuses can sign out here, as for any Orca Cloud call.
+      // Only a refresh the auth service itself refuses can sign out here, as for any Kairo Cloud call.
       const fresh = await readFreshOrcaCloudSession(authConfig, active, userDataPath)
       if (fresh.status !== 'found') {
         return SIGNED_OUT

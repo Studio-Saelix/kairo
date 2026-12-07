@@ -13,7 +13,7 @@ afterEach(() => {
   }
 })
 
-/** Starts and cleanly stops a server host the way `orca serve` does, under the given supervisor environment. */
+/** Starts and cleanly stops a server host the way `kairo serve` does, under the given supervisor environment. */
 async function runAndStop(variables: Record<string, string>, at?: string): Promise<string> {
   vi.resetModules()
   const channel = await import('./orcad-supervisor-channel')

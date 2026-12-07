@@ -57,7 +57,7 @@ const SETUP_REMEDY_MESSAGES: Record<SshHostServerSetupRemedy, string> = {
   'free-host-space':
     'This host doesn’t have enough free disk space for Kairo to keep a backup of its server data while starting it. Free up space on the host, then connect again.',
   'stop-unmanaged-runtime':
-    'An Kairo server this app didn’t start still appears to be using this host’s Kairo data. Stop it on the host, then connect again. This host’s Details, in Settings > SSH Hosts, names its process.',
+    'A Kairo server this app didn’t start still appears to be using this host’s Kairo data. Stop it on the host, then connect again. This host’s Details, in Settings > SSH Hosts, names its process.',
   'see-details':
     'Kairo couldn’t start its server on this host. The cause is in this host’s Details, in Settings > SSH Hosts.'
 }

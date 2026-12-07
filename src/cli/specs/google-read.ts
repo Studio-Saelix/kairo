@@ -28,7 +28,7 @@ export const GOOGLE_READ_COMMAND_SPECS: CommandSpec[] = [
     path: ['gmail', 'read'],
     summary: 'Read a mail thread or message as text, or save an attachment',
     usage:
-      'kairo gmail read <gmail:thread:…|gmail:msg:…|Gmail link> [--offset <n>] [--account <email>] [--json]  |  orca gmail read --download <gmail:att:…> [--out <path>]',
+      'kairo gmail read <gmail:thread:…|gmail:msg:…|Gmail link> [--offset <n>] [--account <email>] [--json]  |  kairo gmail read --download <gmail:att:…> [--out <path>]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'offset', 'download', 'out', 'account'],
     positionalArgs: ['ref'],
     notes: [
@@ -47,7 +47,7 @@ export const GOOGLE_READ_COMMAND_SPECS: CommandSpec[] = [
     path: ['calendar', 'list'],
     summary: 'List calendar events (today and tomorrow by default), or your calendars',
     usage:
-      'kairo calendar list [--from <day|time>] [--to <day|time>] [--calendar <id|name>] [--page <token>] [--account <email>] [--json]  |  orca calendar list --calendars',
+      'kairo calendar list [--from <day|time>] [--to <day|time>] [--calendar <id|name>] [--page <token>] [--account <email>] [--json]  |  kairo calendar list --calendars',
     allowedFlags: [...GLOBAL_FLAGS, 'from', 'to', 'calendar', 'calendars', 'page', 'account'],
     booleanFlags: ['calendars'],
     notes: [

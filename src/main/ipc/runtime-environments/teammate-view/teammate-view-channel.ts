@@ -58,7 +58,7 @@ export function onTeammateViewRetentionChange(listener: TeammateViewRetentionLis
   }
 }
 
-/** Set once by the window's runtime handlers; `orca serve` has no window and none. */
+/** Set once by the window's runtime handlers; `kairo serve` has no window and none. */
 export function setTeammateViewHost(next: TeammateViewHost | null): void {
   stopWatchingShares()
   for (const stream of openStreams) {

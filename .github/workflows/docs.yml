@@ -34,7 +34,7 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/setup@v2
         with:
-          package-json-file: docs/site/package.json
+          working-directory: docs/site
           install: false
 
       - name: Setup Node.js
@@ -47,6 +47,12 @@ jobs:
 
       - name: Install site dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Check docs media budget and references
+        run: pnpm check:media
+
+      - name: Check docs SEO and internal links
+        run: pnpm check:seo
 
       - name: Lint site
         run: pnpm lint

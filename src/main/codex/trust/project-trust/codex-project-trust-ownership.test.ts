@@ -1,7 +1,7 @@
 /**
- * Ownership for the [projects."<path>"] tables Orca's preflight trust writes:
+ * Ownership for the [projects."<path>"] tables Kairo's preflight trust writes:
  * a removed worktree's entry must die with the worktree, while a table that
- * existed at the path before Orca first wrote it stays the user's.
+ * existed at the path before Kairo first wrote it stays the user's.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -44,7 +44,7 @@ vi.mock('./codex-project-trust-worker-spawn', async () => ({
 const PROJECT = '/tmp/worktrees/feature-r1'
 const OTHER = '/tmp/worktrees/other-r1'
 
-describe('Orca-created project trust lifecycle', () => {
+describe('Kairo-created project trust lifecycle', () => {
   let userDataDir: string
   let managedConfigPath: string
   let accountConfigPath: string

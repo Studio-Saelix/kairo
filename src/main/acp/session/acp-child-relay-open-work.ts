@@ -64,7 +64,7 @@ export async function acpChildKeptLaunchOutgrown(
   owesWork: () => Promise<boolean>
 ): Promise<boolean | 'pending' | undefined> {
   const kept = isAcpReadySession(session) ? session.connection.kept : null
-  // OMP's background work is invisible here (above), so no tools refresh, this one or Orca's
+  // OMP's background work is invisible here (above), so no tools refresh, this one or Kairo's
   // ordinary comparison, ends its kept agent: it keeps the tools it has.
   if (session?.spec.agent === 'omp') {
     return kept ? false : undefined
@@ -78,4 +78,20 @@ export async function acpChildKeptLaunchOutgrown(
     await kept.replaySettled()
   }
   return kept?.launchOutgrown
+}
+
+/** Account key a running ACP child should match: forces a replacement at idle or next send once
+ *  its shared server has been retired/drained (e.g. after drift repair on the same selected account). */
+export function acpChildLaunchAccountKey(
+  session: AcpStructuredChild | undefined,
+  launchAccount?: { target(): string | null }
+): string | null {
+  const target = launchAccount?.target() ?? null
+  if (target === null) {
+    return null
+  }
+  return isAcpReadySession(session) &&
+    (session.connection.sharedServerLoginInvalidated || session.loginInvalidated)
+    ? `${target}\0retired`
+    : target
 }

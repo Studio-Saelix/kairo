@@ -21,7 +21,7 @@ export type ConnectorToken = {
   wakeToken?: { token: string; expiresAt: number } | undefined
 }
 
-/** Asks Orca's auth service for a short-lived connector token as this machine's signed-in account. */
+/** Asks Kairo's auth service for a short-lived connector token as this machine's signed-in account. */
 /** A wake token; `none` when the auth service issues none, `failed` when no mint succeeded just now. */
 export type ConnectorWakeTokenResult = { token: string } | 'none' | 'failed'
 
@@ -66,7 +66,7 @@ export function guardPairedSlackSetupDispatch(
     if (!connectorSessionMatches(expectedAccountId, readDesktopConnectorAccount())) {
       throw new RemoteRuntimeClientError(
         CONNECT_ACCOUNT_CHANGED,
-        'The desktop Orca account changed before Slack setup was sent.'
+        'The desktop Kairo account changed before Slack setup was sent.'
       )
     }
   }

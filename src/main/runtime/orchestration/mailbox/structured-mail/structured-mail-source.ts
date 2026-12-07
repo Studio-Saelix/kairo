@@ -49,7 +49,7 @@ export function structuredMailMessage(input: {
   followUp: ReportFollowUpAction | undefined
   /** The open item a finished worker was started for: guidance after the report, kept out of its content. */
   reportItem?: BotItemReportFact | null
-  /** Owning bot of Orca-authored item mail, read synchronously from persisted payload metadata. */
+  /** Owning bot of Kairo-authored item mail, read synchronously from persisted payload metadata. */
   itemOwner?: BotItemOwner | null
   /** The chat reading it. */
   sessionId?: string
@@ -114,8 +114,8 @@ export function structuredMailMessage(input: {
 }
 
 /** In a chat bound to a conversation, mail says where the bot's answer lands: there for its own
- *  workers' reports and other bots' answers to its asks, else Orca. Peer agent mail whose answer
- *  stays in Orca also carries the agent status and mail rule; owner item mail and mail answered in a
+ *  workers' reports and other bots' answers to its asks, else Kairo. Peer agent mail whose answer
+ *  stays in Kairo also carries the agent status and mail rule; owner item mail and mail answered in a
  *  thread never do, so a person's instruction never reads as "answer only if asked".
  *  Returns the fullest note first, then one without the rule. */
 export function withConversationNotes(

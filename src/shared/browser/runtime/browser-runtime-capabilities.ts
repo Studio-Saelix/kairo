@@ -9,6 +9,8 @@ export const BROWSER_CERTIFICATE_TRUST_RUNTIME_CAPABILITY = 'browser.certificate
 // The element picker for streamed pages; only hosts that render pages can run it.
 // v2: captureSelection requires selectionId and pickedPresent exists; v1 peers lack both, so neither side offers Grab to them.
 export const BROWSER_GRAB_RUNTIME_CAPABILITY = 'browser.grab.v2' as const
+// Hosts without this capability (including v1.4.287 lacking browser.grab.navigate) hide DOM stepping controls on streamed panes.
+export const BROWSER_GRAB_NAVIGATE_RUNTIME_CAPABILITY = 'browser.grab.navigate.v1' as const
 // Older hosts drop tabCreate.page; trust preallocated IDs only when advertised.
 export const BROWSER_TAB_CREATE_KNOWN_ID_RUNTIME_CAPABILITY =
   'browser.tab-create-known-id.v1' as const
@@ -47,7 +49,7 @@ export function requiredBrowserExpectUrlCapability(method: string): string {
 // Older hosts publish server tabs with canGoBack/canGoForward hardcoded false, so clients keep both arrows enabled without this.
 export const BROWSER_TAB_HISTORY_STATE_RUNTIME_CAPABILITY = 'browser.tab-history-state.v1' as const
 
-// Older hosts have no browser.zoom, so streamed panes keep zoom chords on Orca's own zoom.
+// Older hosts have no browser.zoom, so streamed panes keep zoom chords on Kairo's own zoom.
 export const BROWSER_PAGE_ZOOM_RUNTIME_CAPABILITY = 'browser.page-zoom.v1' as const
 
 // Older hosts have no browser.siteDisplay or browser.setSiteColorScheme, so streamed panes hide the zoom row, zoom chip and Appearance.

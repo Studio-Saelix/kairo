@@ -95,7 +95,7 @@ export function projectStructuredAiVaultSessions(
     : { ...result, sessions, hiddenRowCount: (result.hiddenRowCount ?? 0) + hidden }
 }
 
-/** Drop unverified Orca journal hits and apply transport redaction when ownership projection cannot run. */
+/** Drop unverified Kairo journal hits and apply transport redaction when ownership projection cannot run. */
 export function finalizeUnprojectedSearchResponse(
   response: AiVaultSearchResponse,
   transport: SessionSearchTransport = 'ipc'

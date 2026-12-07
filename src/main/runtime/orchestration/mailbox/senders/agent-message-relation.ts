@@ -30,12 +30,12 @@ export type Lineage = {
 
 const UNKNOWN: Lineage = { relation: undefined }
 
-// What Orca mails as a local worker's dispatch that is that worker's result: its failed start, its
+// What Kairo mails as a local worker's dispatch that is that worker's result: its failed start, its
 // loss, mail it never got. Its questions and setup status are not (they stay where they were asked).
 const LOCAL_DISPATCH_RESULTS: ReadonlySet<string> = new Set(['escalation', 'worker_done'])
 
 /** Whether `sender` speaks as this Dispatch's own worker, as a local coordinator decides it: a
- *  federated worker as its Dispatch, Orca writing a local Dispatch's result as it, or the bound
+ *  federated worker as its Dispatch, Kairo writing a local Dispatch's result as it, or the bound
  *  assignee of a Dispatch on this machine. Who started the Dispatch is the caller's question. */
 export function sendsAsDispatchWorker(
   db: OrchestrationDb,
@@ -58,7 +58,7 @@ export function sendsAsDispatchWorker(
   )
 }
 
-/** A federated worker mails as its dispatch, and so does Orca for a local one: 'worker' only when
+/** A federated worker mails as its dispatch, and so does Kairo for a local one: 'worker' only when
  *  that dispatch, in the Run, was created by the recipient, and for a local one only its results;
  *  anything else is unknown. */
 function dispatchWorkerLineage(
@@ -87,7 +87,7 @@ function dispatchWorkerLineage(
     : UNKNOWN
 }
 
-/** A paired server's worker for this Run (worker-start --on): 'worker' when this Orca's own receipt
+/** A paired server's worker for this Run (worker-start --on): 'worker' when this Kairo's own receipt
  *  of the start names the recipient as its asker, as a local Dispatch's creator does. */
 function remoteWorkerLineage(
   db: OrchestrationDb,
@@ -121,7 +121,7 @@ type RelationArgs = {
   recipientDispatchId: string | null
   /** The mail's type: a local dispatch's own mail is lineage only for its results. */
   messageType?: string
-  /** A start outcome Orca wrote for this Dispatch, proven by its runtime-minted id. */
+  /** A start outcome Kairo wrote for this Dispatch, proven by its runtime-minted id. */
   startOutcomeDispatchId?: string
 }
 
@@ -131,7 +131,7 @@ export function agentMessageRelation(args: RelationArgs): AgentMessageSender['re
 }
 
 /** A worker's mail reports to where the turn that started it came from: a turn its coordinator's
- *  connector conversation woke sends it back there; any other stays in Orca. */
+ *  connector conversation woke sends it back there; any other stays in Kairo. */
 export function reportsToConversation(lineage: Lineage): boolean {
   return (
     lineage.relation === 'worker' && lineage.workerDispatch?.creator_turn_source === 'connector'
@@ -152,7 +152,7 @@ export function agentMessageLineage(args: RelationArgs): Lineage {
       args.recipient === `run:${runId}`
         ? runCoordinatorKey(run)
         : resolveOrchestrationParty(args.recipient, db)
-    // A paired server's worker has no Dispatch here: only Orca's own report of its start counts.
+    // A paired server's worker has no Dispatch here: only Kairo's own report of its start counts.
     if (args.startOutcomeDispatchId && !db.getDispatchContextById(args.startOutcomeDispatchId)) {
       return remoteWorkerLineage(db, args.startOutcomeDispatchId, runId, recipient)
     }

@@ -1,5 +1,5 @@
 // Tidy-up as operations: the run sees MEMORY.md as numbered, hashed lines and replies with what to do
-// to them, which Orca checks one by one against that snapshot. A bad op is skipped, never the run.
+// to them, which Kairo checks one by one against that snapshot. A bad op is skipped, never the run.
 import { createHash } from 'node:crypto'
 import * as z from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'

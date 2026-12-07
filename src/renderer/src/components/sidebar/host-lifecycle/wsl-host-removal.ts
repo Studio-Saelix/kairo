@@ -34,8 +34,8 @@ async function removeWslHostImpl(environmentId: string): Promise<void> {
 /** Says what a WSL host's Remove left behind; true when it warned. Shared by every Remove entry. */
 export function warnWslHostServerStop(serverStop: WslHostServerStop | undefined): boolean {
   if (serverStop?.stopped === true && serverStop.keptForOtherDesktops?.length) {
-    // R39: another Orca on this computer shares the server, so only this Orca let go of it.
-    // Several unnamed peers all read "another Orca"; say it once.
+    // R39: another Kairo on this computer shares the server, so only this Kairo let go of it.
+    // Several unnamed peers all read "another Kairo"; say it once.
     const names = [...new Set(serverStop.keptForOtherDesktops)].join(', ')
     toast.info(
       translate(
@@ -50,7 +50,7 @@ export function warnWslHostServerStop(serverStop: WslHostServerStop | undefined)
     return false
   }
   if (serverStop.forgotten) {
-    // #49180: a repeated Remove (or forget) dropped a host whose server Orca couldn't stop.
+    // #49180: a repeated Remove (or forget) dropped a host whose server Kairo couldn't stop.
     toast.warning(
       translate(
         'auto.components.sidebar.wslHostRemoval.forgotten',
@@ -62,7 +62,7 @@ export function warnWslHostServerStop(serverStop: WslHostServerStop | undefined)
     return true
   }
   if (serverStop.kept) {
-    // E11: a stop Orca couldn't prove keeps the host listed, so Remove can retry it.
+    // E11: a stop Kairo couldn't prove keeps the host listed, so Remove can retry it.
     toast.warning(
       translate(
         'auto.components.sidebar.wslHostRemoval.pending',

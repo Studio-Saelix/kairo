@@ -10,10 +10,10 @@ export type AgentSessionMcpServerGroup = {
   servers: AgentSessionMcpServer[]
 }
 
-/** Servers Orca added from the host's list (`withOrcaMcpSource` on the host). */
+/** Servers Kairo added from the host's list (`withOrcaMcpSource` on the host). */
 export const ORCA_MCP_SOURCE = 'orca'
 
-/** Orca's group comes first; the others keep the order the agent listed their first server in. */
+/** Kairo's group comes first; the others keep the order the agent listed their first server in. */
 export function groupAgentSessionMcpServers(
   servers: readonly AgentSessionMcpServer[]
 ): AgentSessionMcpServerGroup[] {
@@ -32,7 +32,7 @@ export function groupAgentSessionMcpServers(
     : [...groups.values()]
 }
 
-/** The status a row's dot and the tray's counts show: one Orca removed is neither failing nor
+/** The status a row's dot and the tray's counts show: one Kairo removed is neither failing nor
  *  waiting for a sign-in, only gone after the next message. */
 export function agentSessionMcpShownStatus(
   server: AgentSessionMcpServer
@@ -85,7 +85,7 @@ export function agentSessionMcpRowFailure(
     : { kind: 'message', message: failure.message }
 }
 
-/** The ids of an at-rest chat's Orca servers its client can check before the agent starts, as
+/** The ids of an at-rest chat's Kairo servers its client can check before the agent starts, as
  *  one key (empty when there are none). */
 export function uncheckedOrcaMcpServerIds(servers: readonly AgentSessionMcpServer[]): string {
   return servers
@@ -99,7 +99,7 @@ export function newMcpProblemsRequestId(): string {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
 }
 
-/** Orca's check of its host list (`mcpServers.problems`, by server id) on an at-rest chat's rows.
+/** Kairo's check of its host list (`mcpServers.problems`, by server id) on an at-rest chat's rows.
  *  The check signs in as Claude Code or Codex, so only their chats take its sign-in verdict. */
 export function withOrcaMcpProblems(
   servers: readonly AgentSessionMcpServer[],
@@ -111,7 +111,7 @@ export function withOrcaMcpProblems(
   }
   return servers.map((server) => {
     const problem = server.orca && server.status === 'not-started' && problems[server.orca.id]
-    // Orca's own sign-in state is the truth for a server it signs in to, as in its settings.
+    // Kairo's own sign-in state is the truth for a server it signs in to, as in its settings.
     const notTheirs = server.orca?.signsIn || (agent !== 'claude' && agent !== 'codex')
     return !problem || problem.kind === 'unconfirmed' || (problem.kind === 'sign-in' && notTheirs)
       ? server

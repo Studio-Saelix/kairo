@@ -57,7 +57,7 @@ function HeaderIconButton({
   )
 }
 
-/** A non-modal window over Orca; minimized windows wait in a strip at the bottom right. */
+/** A non-modal window over Kairo; minimized windows wait in a strip at the bottom right. */
 function PlainSshTerminalCard({ panel }: { panel: PlainSshPanel }): React.JSX.Element {
   const t = useTranslate()
   const [phase, setPhase] = useState<PlainSshTerminalPhase>({ kind: 'opening' })

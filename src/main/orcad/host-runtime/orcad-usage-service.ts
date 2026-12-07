@@ -21,7 +21,7 @@ export function installOrcadUsageService(
   userDataPath: string,
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ): OrcadUsageClients {
-  // Built now so worktrees removed before the first usage read stay in the Orca scope.
+  // Built now so worktrees removed before the first usage read stay in the Kairo scope.
   const worktrees = new UsageWorktreeHistory(
     store,
     join(userDataPath, 'orca-usage-worktree-history.json')

@@ -27,7 +27,7 @@ export class SharedBotHostFailures {
     }
   }
 
-  /** Only a host Orca Cloud says is online but this link can't reach counts. */
+  /** Only a host Kairo Cloud says is online but this link can't reach counts. */
   linked(shareId: string, link: SharedHostLink, hostOnline: boolean): void {
     if (link === 'live' || !hostOnline) {
       this.streaks.clear(`link:${shareId}`)

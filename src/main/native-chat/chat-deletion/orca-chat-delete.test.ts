@@ -89,7 +89,7 @@ it('drops a deleted chat from status readers subscribed, offline at the delete, 
   expect(reconnected.reduce(foldAgentSessionStatusEvent, kept).has(SESSION)).toBe(false)
 })
 
-it('drops Orca queued follow-ups before stopping the provider when deleting a chat', async () => {
+it('drops Kairo queued follow-ups before stopping the provider when deleting a chat', async () => {
   rig = await createQueuedMessageTestRig()
   const { host, drafts, closeSession, dispatch, workingSend, send } = rig
   setStructuredAgentSessionHost(host)

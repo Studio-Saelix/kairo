@@ -33,7 +33,7 @@ describe('orchestration task-update --note runtime capability check', () => {
       })
     ).rejects.toMatchObject({
       code: 'unsupported_capability',
-      message: "This Orca doesn't support task-update --note yet."
+      message: "This Kairo doesn't support task-update --note yet."
     })
 
     await expect(

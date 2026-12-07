@@ -63,7 +63,7 @@ export abstract class OrcaRuntimeWithTerminalTurnStops extends OrcaRuntimeWithRe
   }
 
   protected override deliveryRefusal(ptyId: string, deliveryTakesOver = false): DeliveryRefusal {
-    // Why first: Orca pressed this agent's Stop key, and its own typing waits for that turn to end.
+    // Why first: Kairo pressed this agent's Stop key, and its own typing waits for that turn to end.
     return this.ptysById.has(ptyId) &&
       this.terminalTurnStops.holds(ptyId, deliveryTakesOver && this.ptysById.get(ptyId)?.connected)
       ? { kind: 'stopping' }

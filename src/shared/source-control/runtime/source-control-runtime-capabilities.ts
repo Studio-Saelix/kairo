@@ -11,7 +11,7 @@ export const GITHUB_EXACT_WORK_ITEM_TARGET_RUNTIME_CAPABILITY =
   'github.exact-work-item-target.v1' as const
 export const HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY = 'hostedReview.exact-base.v1' as const
 export const HOSTED_REVIEW_EXACT_BASE_UPDATE_REQUIRED_MESSAGE =
-  'This branch name requires a newer Orca server. Update the server and try again.'
+  'This branch name requires a newer Kairo server. Update the server and try again.'
 // Hosts with this capability let mobile call github.markPRReadyForReview.
 export const MOBILE_GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY =
   'mobile.github.markPRReadyForReview.v1' as const
@@ -36,7 +36,7 @@ export const ANTIGRAVITY_CONFIGURED_MODEL_RUNTIME_CAPABILITY =
 export const ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY =
   'git.antigravity-headless-generation.v1' as const
 export const ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE =
-  'This remote Orca server does not support Antigravity text generation. Update the remote server or choose another Source Control AI agent.'
+  'This remote Kairo server does not support Antigravity text generation. Update the remote server or choose another Source Control AI agent.'
 // Older servers lack bitbucket.connect; clients refuse rather than save the credential on the wrong machine.
 export const BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY = 'bitbucket.credentials.v1' as const
 

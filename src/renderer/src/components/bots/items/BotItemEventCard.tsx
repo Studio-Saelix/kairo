@@ -1,6 +1,6 @@
 // One event in an item's Activity as its card: the sentence, its actor first, heads it (each locale's
 // words are written around the actor); a status note and an edit's before and after go in its body.
-// Orca's own events stay one muted line on the rail, with no card.
+// Kairo's own events stay one muted line on the rail, with no card.
 import { useContext, useState } from 'react'
 import {
   AlarmClock,
@@ -13,6 +13,7 @@ import {
   UserRoundPen
 } from 'lucide-react'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import type { Bot } from '../../../../../shared/bot-types'
 import {
   botItemEventAssignee,
@@ -320,7 +321,7 @@ function EditDiffs({
   })
 }
 
-/** Orca's own event: its glyph on the rail, the sentence and the time on one muted line. */
+/** Kairo's own event: its glyph on the rail, the sentence and the time on one muted line. */
 function OrcaEventRow({
   event,
   sentence,
@@ -333,7 +334,12 @@ function OrcaEventRow({
   const note = event.kind === 'status' || event.kind === 'reassigned' ? str(event.data.note) : ''
   return (
     <div className="relative flex min-w-0 flex-wrap items-start gap-x-2 px-4 py-[3px] text-xs leading-[18px] text-muted-foreground">
-      <span className="flex h-[18px] w-5 shrink-0 items-center justify-center bg-[var(--bot-item-surface,var(--sidebar))]">
+      <span
+        className={cn(
+          'flex h-[18px] w-5 shrink-0 items-center justify-center bg-[var(--bot-item-surface,var(--sidebar))]',
+          openFields.size === 0 && 'self-center'
+        )}
+      >
         <EventIcon event={event} />
       </span>
       {/* Any long word (a path, a URL, a linked ref) wraps, so the page never scrolls sideways. */}

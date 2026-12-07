@@ -166,7 +166,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(bypassSection).toContain('with the terminal sandbox bypassed (`BypassSandbox: true`)')
     expect(bypassSection).not.toContain('such as')
     expect(bypassSection).not.toContain('Run `orca-dev` commands')
-    expect(bypassSection).not.toContain('Run `orca` commands')
+    expect(bypassSection).not.toContain('Run `kairo` commands')
   })
 
   it('omits the sandbox bypass when live foreground codex overrides stale cached antigravity PTY fields, without an extra foreground read', async () => {
@@ -406,7 +406,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
       'Run only these `kairo orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
     )
     expect(bypassSection).not.toContain('such as')
-    expect(bypassSection).not.toContain('Run `orca` commands')
+    expect(bypassSection).not.toContain('Run `kairo` commands')
     expect(bypassSection).not.toContain('worker-start')
     expect(bypassSection).not.toContain('plugin')
 

@@ -1,4 +1,4 @@
-// Calendar writes for `orca calendar create|update|delete|respond`. Update, delete and respond act
+// Calendar writes for `kairo calendar create|update|delete|respond`. Update, delete and respond act
 // on one occurrence of a repeating event unless --series; invitees get Google's normal emails
 // unless --no-notify.
 import { randomUUID } from 'node:crypto'

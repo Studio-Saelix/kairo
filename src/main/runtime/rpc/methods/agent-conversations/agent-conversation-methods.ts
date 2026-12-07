@@ -25,7 +25,7 @@ import { waitForAgentSend } from '../../../agent-conversations/agent-conversatio
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
 
-/** `orca agent list/show/read/send/wait`: agents by their Orca session ID. Only `send` writes: one
+/** `orca agent list/show/read/send/wait`: agents by their Kairo session ID. Only `send` writes: one
  *  message into a chat, kept under its request ID; the rest never send to, start or wake an agent. */
 export const AGENT_CONVERSATION_METHODS = [
   defineMethod({
@@ -35,7 +35,9 @@ export const AGENT_CONVERSATION_METHODS = [
     params: AgentListParams,
     handler: async (params, { runtime }): Promise<AgentListResult> =>
       projectAgentConversationList(
-        await runtime.getWorktreePs(AGENT_LIST_WORKTREE_LIMIT, true, false, params.worktreeId),
+        await runtime.getWorktreePs(AGENT_LIST_WORKTREE_LIMIT, true, false, params.worktreeId, {
+          includeSidebarHidden: true
+        }),
         params
       )
   }),

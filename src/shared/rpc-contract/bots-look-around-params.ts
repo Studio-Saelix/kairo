@@ -10,7 +10,7 @@ import { OptionalString, requiredString } from './rpc-param-primitives'
 
 const text = (max: number, missing: string) => z.string().trim().min(1, missing).max(max)
 
-/** `orca bot suggest`, from a look-around run: the host knows the run by its chat. */
+/** `kairo bot suggest`, from a look-around run: the host knows the run by its chat. */
 export const BotSuggest = lazyZodSchema(() =>
   z.object({
     callerSessionId: requiredString('Run this from a look-around run.'),
@@ -42,7 +42,7 @@ export const BotUpNextSeen = lazyZodSchema(() =>
   z.object({ botId: requiredString('Missing bot id') })
 )
 
-/** `orca bot look-around set`: the bot changes its own Look around when its owner asks in chat. */
+/** `kairo bot look-around set`: the bot changes its own Look around when its owner asks in chat. */
 export const BotLookAroundSet = lazyZodSchema(() =>
   z.object({
     /** Absent: the bot whose chat ran the command. */
@@ -58,7 +58,7 @@ export const BotLookAroundSet = lazyZodSchema(() =>
 export type BotSuggestParams = z.infer<typeof BotSuggest>
 export type BotLookAroundSetParams = z.infer<typeof BotLookAroundSet>
 
-/** `kairo bot connectors --offer`: the bot asks Orca to show its owner a Connect card in this chat. */
+/** `kairo bot connectors --offer`: the bot asks Kairo to show its owner a Connect card in this chat. */
 export const BotConnectorOffer = lazyZodSchema(() =>
   z
     .object({

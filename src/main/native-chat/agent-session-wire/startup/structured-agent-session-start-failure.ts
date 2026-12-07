@@ -35,19 +35,25 @@ import {
 export type AgentSessionStartRetry = 'safe' | 'never'
 
 /** An adapter's reading of one error in the chain: the agent's answer, final or declared
- *  temporary; Orca's own record of its transport ending with no answer once output drained; or
- *  an SDK's report of that ending, which tells less than Orca's record of it. */
+ *  temporary; Kairo's own record of its transport ending with no answer once output drained; or
+ *  an SDK's report of that ending, which tells less than Kairo's record of it. */
 export type AgentSessionStartAnswer = (
   cause: Error
 ) => 'final' | 'temporary' | 'exited' | 'reported' | undefined
 
+/** The closed names of start verdicts a send's start may replay once: logged, never free text. */
+export type AgentSessionStartReplayKey = 'claude-no-login'
+
 export class AgentSessionStartFailure extends Error {
   readonly fact: SubmissionRejectionFact
 
+  /** `replayOnce`: a `safe` verdict that a send's start may run again only once, under this key;
+   *  everywhere else, and once spent, the start ends with `fact` as a final answer would. */
   constructor(
     cause: unknown,
     readonly retry: AgentSessionStartRetry,
-    fact?: SubmissionRejectionFact
+    fact?: SubmissionRejectionFact,
+    readonly replayOnce?: AgentSessionStartReplayKey
   ) {
     super(cause instanceof Error ? cause.message : String(cause), { cause })
     this.name = 'AgentSessionStartFailure'
@@ -56,7 +62,7 @@ export class AgentSessionStartFailure extends Error {
 }
 
 /** One verdict from every observation an adapter kept of a failed start: the operation's errors,
- *  a failed result seen for it and Orca's own record of its process ending, earliest first. It
+ *  a failed result seen for it and Kairo's own record of its process ending, earliest first. It
  *  may run again only if every observation allows it; the most specific one explains it, ties
  *  going to the earliest. `exited`: the adapter saw its process end on its own, which words even
  *  a final answer as the agent's own failure to start without changing whether it may run again. */
@@ -86,7 +92,7 @@ export function agentSessionStartFailure(
 }
 
 /** Most specific first: what the user can act on, the request's deadline, the agent's answer,
- *  Orca's record of its exit, an SDK's report of that exit, then anything else. */
+ *  Kairo's record of its exit, an SDK's report of that exit, then anything else. */
 function explanationRank(cause: unknown, answers: ReadonlySet<string | undefined>): number {
   const rank = [
     agentCliInstallationProblemOf(cause),

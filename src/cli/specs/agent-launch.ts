@@ -51,7 +51,7 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'agent', 'worktree'],
     notes: [
       'Use a listed model ID with --model in `kairo agent launch` or `kairo orchestration worker-start`. Find agent IDs with `kairo agent installed`.',
-      'Pass --worktree to read the catalog where that workspace runs agents. An Kairo terminal uses its caller workspace by default. Other shells and explicitly selected remote servers use the connected host catalog.',
+      'Pass --worktree to read the catalog where that workspace runs agents. A Kairo terminal uses its caller workspace by default. Other shells and explicitly selected remote servers use the connected host catalog.',
       'On the first query, Kairo waits for the provider to list models. Some providers open a temporary discovery session. JSON includes result.models[].id, the catalog origin and its timestamp.'
     ],
     examples: [

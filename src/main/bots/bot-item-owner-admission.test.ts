@@ -94,7 +94,7 @@ describe('bot-item-owner admission & trust boundary', () => {
       botId: 'bot-1',
       name: 'Review Bot Snapshot'
     })
-    // Non-Orca sender or non-item-mail ID is rejected even if payload carries itemOwner.
+    // Non-Kairo sender or non-item-mail ID is rejected even if payload carries itemOwner.
     expect(
       resolve(makeItemMailRow(`${BOT_ITEM_MAIL_ID_PREFIX}1`, payload, 'agent:spoof'))
     ).toBeNull()

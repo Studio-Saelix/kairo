@@ -120,7 +120,7 @@ export function resolvePiRpcInvocation(deps: {
   commandSettings?: StructuredAgentCommandSettings
   resolveCommand?: typeof resolveCliCommand
   refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
-  /** Base for relative PATH entries; defaults to Orca's working directory. */
+  /** Base for relative PATH entries; defaults to Kairo's working directory. */
   resolveWorkingDirectory?: () => Promise<string> | string
 }): Promise<StructuredAgentCommand & { env: Record<string, string> }> {
   return resolveAgainAfterRefreshOnMissingProgram(
@@ -203,9 +203,13 @@ export function piRpcLaunchPart(
     const linked = await basis.linkedSkills()
     // Only a folder with skills; Pi loads every SKILL.md under it, links included.
     const linkedRoot = linked.projects.length > 0 ? linked.root : null
-    const skillDirs = [visuals?.skill, linkedRoot].flatMap((root) =>
-      root ? [root.skillsRoot] : []
-    )
+    // A bot's own skills too: Pi skips its home's .agents/skills links until the user trusts the
+    // folder, and drops a skill it reaches both ways because both resolve to the same file.
+    const skillDirs = [
+      ...(visuals ? [visuals.skill.skillsRoot] : []),
+      ...(await basis.ownSkills()),
+      ...(linkedRoot ? [linkedRoot.skillsRoot] : [])
+    ]
     const instructions = await basis.instructions(
       linkedSkillsSection(linked.projects, linkedRoot ? [] : linked.projects)
     )

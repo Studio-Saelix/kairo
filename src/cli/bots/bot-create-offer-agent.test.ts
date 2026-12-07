@@ -45,7 +45,7 @@ beforeEach(() => {
   vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 })
 
-describe('orca bot create --offer --on', () => {
+describe('kairo bot create --offer --on', () => {
   it('sends the selector to the proposing runtime only after capability negotiation', async () => {
     const { sent, failure } = await offerOn(['bots.create-offer-destination.v1'], undefined, [
       ['on', 'Saved server']

@@ -22,7 +22,7 @@ import {
 // Allow the full proxy handshake: avoiding repeats is the route's purpose.
 export const SYSTEM_SSH_LOOPBACK_ROUTE_LISTEN_TIMEOUT_MS = 60_000
 export const SYSTEM_SSH_LOOPBACK_ROUTE_PROBE_TIMEOUT_MS = 15_000
-const LOOPBACK_ROUTE_PROBE_MARKER = 'ORCA-SYSTEM-SSH-LOOPBACK-OK'
+const LOOPBACK_ROUTE_PROBE_MARKER = 'KAIRO-SYSTEM-SSH-LOOPBACK-OK'
 
 export type SystemSshLoopbackRoute = {
   args: SystemSshLoopbackRouteArgs
@@ -58,7 +58,7 @@ export function shouldUseSystemSshLoopbackRoute(
     : Boolean(target.proxyCommand || target.jumpHost)
 }
 
-// Why: Orca dials manual targets by their stored endpoint; `ssh -G` ran on the label, not that host.
+// Why: Kairo dials manual targets by their stored endpoint; `ssh -G` ran on the label, not that host.
 function configBackedResolution(
   target: SshTarget,
   resolved: SshResolvedConfig | null
@@ -85,7 +85,7 @@ export async function startSystemSshLoopbackRoute(
     'localhost',
     sshdPort,
     // Why nonInteractive: this optional background login must fail silently, never ask for credentials.
-    { ...options, keepAlive: true, nonInteractive: true },
+    { ...options, nonInteractive: true },
     signal
   )
   let disposed = false

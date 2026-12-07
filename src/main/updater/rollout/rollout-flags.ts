@@ -1,5 +1,5 @@
 /**
- * Server-side kill switches and percent cohorts, carried by the update-campaign payload Orca already
+ * Server-side kill switches and percent cohorts, carried by the update-campaign payload Kairo already
  * polls (`nudge.json`). Older builds ignore the block. A flag falls back to its baked value when the
  * block is absent, invalid, or out of the entry's version range, so the payload only moves what it names.
  */

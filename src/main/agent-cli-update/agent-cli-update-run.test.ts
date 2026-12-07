@@ -103,7 +103,7 @@ describe('runAgentCliUpdate', () => {
     expect(await runAgentCliUpdate('opencode', {})).toEqual({ ok: true })
   })
 
-  it('names the CLI Orca reads when the update landed in a copy shadowed by it', async () => {
+  it('names the CLI Kairo reads when the update landed in a copy shadowed by it', async () => {
     onDisk = new Map([
       ['/npm/bin/claude', '1.0.0'],
       ['/home/bin/claude', '1.0.0']

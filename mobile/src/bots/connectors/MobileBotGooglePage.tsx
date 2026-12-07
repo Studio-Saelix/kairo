@@ -186,7 +186,7 @@ export function MobileBotGooglePage(props: {
       : t('bots.google.headline.endedOnHost', 'Google access ended. Sign in again on {{host}}.', {
           host: hostName
         })
-    // Google's own reason, when it gave one, follows Orca's sentence.
+    // Google's own reason, when it gave one, follows Kairo's sentence.
     const endedText = (account: GoogleAccount) =>
       account.googleError ? `${ended}\n${account.googleError}` : ended
     // An ended sign-in's one fix, in the slot its services had.

@@ -1,6 +1,7 @@
-// Which MCP servers a new chat session gets from Orca, decided on the host that runs it: a bot's own
+// Which MCP servers a new chat session gets from Kairo, decided on the host that runs it: a bot's own
 // tools in its home folder, and the host's list for every session (a bot only when it opts in),
 // filtered by the session's agent and workspace.
+import { BoundedMap } from '../../shared/collections/bounded-map'
 import { mcpServerWorkspaceKeyOf } from '../../shared/mcp-servers/mcp-servers'
 import type { Bot } from '../../shared/bot-types'
 import { currentBotToolsRevision, readBotLaunchServers } from '../bots/bot-tools-file'
@@ -20,7 +21,7 @@ import { mcpHostListFolder } from './mcp-host-list-folder'
 import { botHostMcpAccess } from './bot-host-mcp-access'
 import { SessionMcpTools, type SessionHostMcpServers } from './session-mcp-tools'
 
-// An Orca sign-in to a host-list server is a list change its chats compare: only one whose server
+// A Kairo sign-in to a host-list server is a list change its chats compare: only one whose server
 // it is restarts (its digest names the grant, never a token refresh or a lost sign-in).
 onMcpHostListSignInChanged(() => advanceBotToolsEpoch(mcpHostListFolder()))
 
@@ -35,7 +36,7 @@ export type HostLaunchedTools = {
   workspace: HostWorkspace
   /** Each resolved server's digest, by name (`mcpServersForLaunch`). */
   digests: Readonly<Record<string, string>>
-  /** The list's epoch read before it: Orca's own writes and sign-ins since then advance it. */
+  /** The list's epoch read before it: Kairo's own writes and sign-ins since then advance it. */
   epoch: number
 }
 
@@ -157,7 +158,7 @@ export async function sessionMcpLaunchTools(
 }
 
 /**
- * No I/O: whether Orca itself wrote or signed in to the bot's tools or the host list since launch.
+ * No I/O: whether Kairo itself wrote or signed in to the bot's tools or the host list since launch.
  * A host-list write may not touch this session's servers; `sessionLaunchToolsChanged` decides.
  */
 export function sessionLaunchToolsOutdated(launched: SessionLaunchedTools): boolean {
@@ -168,10 +169,10 @@ export function sessionLaunchToolsOutdated(launched: SessionLaunchedTools): bool
 }
 
 /**
- * Whether the bot's tools changed (reread, so edits made outside Orca count too), or a host-list
+ * Whether the bot's tools changed (reread, so edits made outside Kairo count too), or a host-list
  * server this session got, or would get now, did. `delivered` is what the session's agent took of
  * the list at launch: a server it left out (its own of the name won) or an agent that takes none
- * makes an edit not this session's. The list is Orca's own file, so it's reread only after Orca
+ * makes an edit not this session's. The list is Kairo's own file, so it's reread only after Kairo
  * wrote or signed in to it; an edit that isn't this session's moves the recorded epoch on instead.
  */
 export async function sessionLaunchToolsChanged(
@@ -217,8 +218,8 @@ const comparedAt = new WeakMap<
 >()
 
 /**
- * The host-list servers this running session got that Orca has since removed or changed, by name:
- * the session keeps the launch's copy until its next turn restarts it. Compares only after Orca
+ * The host-list servers this running session got that Kairo has since removed or changed, by name:
+ * the session keeps the launch's copy until its next turn restarts it. Compares only after Kairo
  * wrote or signed in to the list, once per list epoch, and moves nothing on, so
  * `sessionLaunchToolsChanged` still acts.
  */
@@ -270,6 +271,35 @@ async function compareHostServers(
         : [[name, Object.hasOwn(after, name) ? 'changed' : 'removed'] as const]
     )
   )
+}
+
+/** Two LRUs, so chats that launched with no server can't evict the ones that launched with some. */
+export function createSessionLaunchedToolsStore(maxEntries = 2_000): {
+  set: (sessionId: string, launched: SessionLaunchedTools | null) => void
+  get: (sessionId: string) => SessionLaunchedTools | undefined
+  getWithServers: (sessionId: string) => SessionLaunchedTools | undefined
+} {
+  const withServers = new BoundedMap<string, SessionLaunchedTools>({ maxEntries })
+  const emptyHostOnly = new BoundedMap<string, SessionLaunchedTools>({ maxEntries })
+  const hasServers = (launched: SessionLaunchedTools): boolean =>
+    launched.bot !== null ||
+    (launched.host !== null && Object.keys(launched.host.digests).length > 0)
+  return {
+    set: (sessionId, launched) => {
+      if (!launched) {
+        withServers.delete(sessionId)
+        emptyHostOnly.delete(sessionId)
+      } else if (hasServers(launched)) {
+        withServers.set(sessionId, launched)
+        emptyHostOnly.delete(sessionId)
+      } else {
+        emptyHostOnly.set(sessionId, launched)
+        withServers.delete(sessionId)
+      }
+    },
+    get: (sessionId) => withServers.get(sessionId) ?? emptyHostOnly.get(sessionId),
+    getWithServers: (sessionId) => withServers.get(sessionId)
+  }
 }
 
 /** A new server whose name the agent's own config already has restarts once; reading the agent's

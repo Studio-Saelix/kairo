@@ -2,7 +2,7 @@ import type SyncDatabase from '../sqlite/sync-database'
 import type { SqliteMigration } from '../sqlite/sqlite-schema-write-floor'
 import { BOT_PR_WATCH_MIGRATION_SQL } from './bot-pr-watch-tables'
 
-// Whose item it is: the teammates' Orca accounts (a JSON array) when a chat for them made it; NULL is
+// Whose item it is: the teammates' Kairo accounts (a JSON array) when a chat for them made it; NULL is
 // the owner's, which every older row and every older build's insert reads as. Added at open, not as a
 // step, so builds without write floors keep writing the file.
 const ITEMS_ACCOUNTS_COLUMN_SQL = 'ALTER TABLE items ADD COLUMN acts_for_accounts TEXT'

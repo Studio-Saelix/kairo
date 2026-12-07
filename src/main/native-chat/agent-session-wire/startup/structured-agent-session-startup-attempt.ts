@@ -64,6 +64,11 @@ export class StructuredAgentSessionStartupAttempts {
     return this.now() - registeredAt >= this.limits.ceilingMs
   }
 
+  /** What is left of a start's ceiling, never below zero. */
+  remainingMs(registeredAt: number): number {
+    return Math.max(0, this.limits.ceilingMs - (this.now() - registeredAt))
+  }
+
   private register(sessionId: string, attemptId: string, registeredAt = this.now()): Tracked {
     this.end(sessionId)
     const tracked = trackedStartup(attemptId, registeredAt)
@@ -184,7 +189,7 @@ export class StructuredAgentSessionStartupAttempts {
     return this.tracking(sessionId, child)?.rootExit.promise ?? new Promise(() => {})
   }
 
-  /** Orca ending the child decides the start: a failure Orca recorded is final, any other close
+  /** Kairo ending the child decides the start: a failure Kairo recorded is final, any other close
    *  cancels it. An exit of its own leaves an open still settling the start, and its clock, until
    *  that open gives the outcome. */
   childEnded(

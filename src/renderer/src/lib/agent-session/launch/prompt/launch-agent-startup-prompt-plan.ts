@@ -38,7 +38,7 @@ export function planLaunchAgentStartupPrompt(args: {
       ...base,
       prompt: '',
       allowEmptyPromptLaunch: true,
-      // Why: Orca's own Enter must not answer a startup update prompt.
+      // Why: Kairo's own Enter must not answer a startup update prompt.
       suppressStartupUpdatePrompt: suppressUpdater
     }),
     pasteDraftAfterLaunch: prompt,
@@ -76,14 +76,15 @@ export function planLaunchAgentStartupPrompt(args: {
   if (hasPrompt && isFollowupPath) {
     return pasteAfterReady(args.submitFollowup === true, false)
   }
+  const startupPlan = buildAgentStartupPlan({
+    ...base,
+    prompt: hasPrompt ? prompt : '',
+    allowEmptyPromptLaunch: !hasPrompt
+  })
   return {
-    startupPlan: buildAgentStartupPlan({
-      ...base,
-      prompt: hasPrompt ? prompt : '',
-      allowEmptyPromptLaunch: !hasPrompt
-    }),
-    pasteDraftAfterLaunch: null,
-    submitPastedPrompt: false
+    startupPlan,
+    pasteDraftAfterLaunch: startupPlan?.followupPrompt ?? null,
+    submitPastedPrompt: Boolean(startupPlan?.followupPrompt)
   }
 }
 

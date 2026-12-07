@@ -7,7 +7,7 @@ const REPO_ROOT = new URL('../../../../', import.meta.url)
 const CURRENT_MANIFEST = new URL('resources/skills/current-manifest.json', REPO_ROOT)
 const RELEASED_DIGESTS = new URL('resources/skills/released-digests.json', REPO_ROOT)
 
-// Representative digests from Orca's retired ledger; none may become a Kairo ownership claim.
+// Representative digests from Kairo's retired ledger; none may become a Kairo ownership claim.
 const ORCA_RELEASE_DIGESTS: readonly string[] = [
   '06b7c1cc62bcae49e9d3ac18384f94cb58040e2fdc9eabb882fb516a119c4494',
   '0a781637d8c9c1dd9409b8ca6ea7eb8a83add577a1aacfb3b8146e442213be53',

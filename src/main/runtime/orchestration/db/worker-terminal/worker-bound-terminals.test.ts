@@ -124,7 +124,7 @@ describe('terminals bound to a worker', () => {
     const closed: string[] = []
     return {
       closed,
-      // An Orca restart mints a new handle for the same pane.
+      // A Kairo restart mints a new handle for the same pane.
       remint: (handle: string, next: string) => {
         panes.set(next, panes.get(handle)!)
         panes.delete(handle)
@@ -225,7 +225,7 @@ describe('terminals bound to a worker', () => {
   })
 
   it('a setup still recorded running that the runtime no longer sees running closes with its worker', async () => {
-    // Orca restarted, or setup finished while nothing watched it: the stored state never moved on.
+    // Kairo restarted, or setup finished while nothing watched it: the stored state never moved on.
     const worker = startWorker(botChat, 'running')
     expect(paneAutoCloseState(db, setupTerminals, worker.setup.paneKey)).toMatchObject({
       boundTo: { paneKey: worker.agentPaneKey }
@@ -395,7 +395,7 @@ describe('terminals bound to a worker', () => {
   it('a worker whose shell outlived a Kairo restart still owns what it opens', async () => {
     const worker = startWorker(botChat)
     const { runtime, closed, remint } = host(worker)
-    // The shell keeps its pre-restart handle; Orca knows the pane by a new one.
+    // The shell keeps its pre-restart handle; Kairo knows the pane by a new one.
     remint(worker.agentHandle, 'term_agent_after_restart')
     const evidence = { terminalHandle: worker.agentHandle, paneKey: worker.agentPaneKey }
     bindTerminalToCallingWorker(

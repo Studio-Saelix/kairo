@@ -26,7 +26,7 @@ const NEXT_STEPS: Record<FailureKind, string> = {
 
 // SSH's own wording, raw or through system ssh, names the failure; match it, not exact codes alone.
 function classify(error: Error): FailureKind | null {
-  // Orca's own host-key refusals already name their exact fix.
+  // Kairo's own host-key refusals already name their exact fix.
   if (isHostKeyVerificationError(error) || /cancel/i.test(error.message)) {
     return null
   }

@@ -32,7 +32,7 @@ export function useMobileStructuredSessionOpening(
 ) {
   const executionHost = useWorkspaceExecutionHost()
   const router = useWorkspaceRouteHandoff()
-  // A chat only a newer Orca on this computer reopens says so as the shared update line.
+  // A chat only a newer Kairo on this computer reopens says so as the shared update line.
   const hostUpdate = useHostUpdateToast()
   const { hostId, worktreeId, client, connState, showToast, switchSessionTab } = scope
   const generation = client?.getGeneration?.()

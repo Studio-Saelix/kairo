@@ -96,7 +96,7 @@ export function agentMessageSender(
   }
 }
 
-/** Who an address speaks as, as delivery reads it; Orca's start-outcome report reads it the same way. */
+/** Who an address speaks as, as delivery reads it; Kairo's start-outcome report reads it the same way. */
 export function senderParty(
   address: string,
   db: OrchestrationDb | null,

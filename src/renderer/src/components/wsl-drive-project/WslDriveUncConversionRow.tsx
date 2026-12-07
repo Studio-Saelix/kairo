@@ -15,9 +15,9 @@ type Step =
   | { kind: 'problem'; messages: string[] }
 
 /**
- * A project Orca opens through WSL's view of a Windows drive (`\\wsl.localhost\<d>\mnt\c\x`): Git
- * there is ~300x slower than Git for Windows, so Orca offers to reopen it at its drive path, with
- * terminals and agents still in the distro. Converting restarts Orca.
+ * A project Kairo opens through WSL's view of a Windows drive (`\\wsl.localhost\<d>\mnt\c\x`): Git
+ * there is ~300x slower than Git for Windows, so Kairo offers to reopen it at its drive path, with
+ * terminals and agents still in the distro. Converting restarts Kairo.
  */
 export function WslDriveUncConversionRow({
   repo

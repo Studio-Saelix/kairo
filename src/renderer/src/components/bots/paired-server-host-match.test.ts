@@ -53,7 +53,7 @@ describe('paired server host match', () => {
       ]
     }
     expect(pairedServerKeyOf(host, 'env-new')).toBeNull()
-    // Its key is known, but whether its Orca can send asks is not yet.
+    // Its key is known, but whether its Kairo can send asks is not yet.
     expect(pairedServerKeyOf(host, 'env-unprobed')).toBeNull()
     expect(pairedServerKeyOf(host, 'env-old')).toBeNull()
     expect(

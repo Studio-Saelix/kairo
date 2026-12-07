@@ -37,7 +37,7 @@ export function isOrcadFencedAutomation(
   )
 }
 
-/** A desktop row on a host its managed Orca server now serves: it can never run here (#27499). */
+/** A desktop row on a host its managed Kairo server now serves: it can never run here (#27499). */
 export function managedOrcadHostOf(
   store: Pick<Store, 'getSshTarget' | 'automationOwnerPrecondition'>,
   automation: Pick<Automation, 'id' | 'executionTargetType' | 'executionTargetId'>

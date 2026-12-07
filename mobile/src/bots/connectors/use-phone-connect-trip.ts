@@ -1,9 +1,9 @@
 // "Connect Linear" / "Connect GitHub" and Google's sign-in from the phone, as the desktop does for a paired
-// server: the host runs the trip (Linear and GitHub as its own Orca account), its page opens in Orca's browser
+// server: the host runs the trip (Linear and GitHub as its own Kairo account), its page opens in Kairo's browser
 // on the host (in the bot's workspace, so the 127.0.0.1 return reaches the host), and the phone waits there.
 // The trip lives with the bot's workspace screen, so it keeps waiting while the panel closes to show that page.
 // Where nothing can show it (a host with no browser of its own, and no paired computer showing it here), the page
-// opens in this phone's browser instead: Linear's and GitHub's come back through "Open Orca", Google's by paste.
+// opens in this phone's browser instead: Linear's and GitHub's come back through "Open Kairo", Google's by paste.
 import {
   createContext,
   useCallback,
@@ -41,7 +41,7 @@ export type ConnectAsk =
   | { source: 'linear' | 'github'; switchAccount: boolean }
   | ({ source: 'google' } & GoogleSignInAsk)
 
-/** The page couldn't open in Orca's browser on the host. */
+/** The page couldn't open in Kairo's browser on the host. */
 export const CONNECT_NOT_ROUTED = 'not_routed'
 
 type PhoneConnectTrips = {

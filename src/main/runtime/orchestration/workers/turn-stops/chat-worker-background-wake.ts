@@ -6,7 +6,7 @@ import type { DispatchContextRow } from '../../db/orchestration-records'
 import type { WorkerTurnStopReportDeps } from './worker-turn-stop-report'
 import { BACKGROUND_WAKE_SENDER } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
 
-/** How long Orca waits for a best-effort self-waking agent to start its own turn after a
+/** How long Kairo waits for a best-effort self-waking agent to start its own turn after a
  *  background exit before falling back to waking it through its Dispatch mailbox. */
 export const SELF_WAKE_FALLBACK_MS = 30_000
 

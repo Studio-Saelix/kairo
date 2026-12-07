@@ -41,7 +41,7 @@ type ActivationPolicyOptions = {
   app?: ActivationPolicyApp
   env?: PolicyEnv
   platform?: NodeJS.Platform
-  /** `orca serve` with no desktop window open: a server, not an app to switch to or quit (#16061). */
+  /** `kairo serve` with no desktop window open: a server, not an app to switch to or quit (#16061). */
   serveWithoutDesktopWindow?: boolean
   warn?: (message: string, error: unknown) => void
 }
@@ -122,7 +122,7 @@ function stopAwaitingAppActive(): void {
   electronApp.off('did-become-active', revealWindowsAwaitingAppActive)
 }
 
-/** The user is back in Orca. Origin-bar popups (plain BaseWindows) call this on focus, since only BrowserWindows raise `browser-window-focus`. */
+/** The user is back in Kairo. Origin-bar popups (plain BaseWindows) call this on focus, since only BrowserWindows raise `browser-window-focus`. */
 export function revealWindowsAwaitingAppActive(): void {
   if (windowsAwaitingAppActive.size === 0) {
     return
@@ -136,12 +136,12 @@ export function revealWindowsAwaitingAppActive(): void {
   windowsAwaitingAppActive.clear()
 }
 
-/** Shows a window an agent opened without activating Orca: now if Orca is in front, else once the user returns to it. */
+/** Shows a window an agent opened without activating Kairo: now if Kairo is in front, else once the user returns to it. */
 export function showWhenAppActive(window: BaseWindow, env: PolicyEnv = process.env): void {
   if (window.isDestroyed() || isWindowlessLaunch(env)) {
     return
   }
-  // Any Orca window counts, including origin-bar popups (plain BaseWindows).
+  // Any Kairo window counts, including origin-bar popups (plain BaseWindows).
   if (BaseWindow.getFocusedWindow()) {
     window.showInactive()
     return

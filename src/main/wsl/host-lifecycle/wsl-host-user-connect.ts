@@ -37,12 +37,12 @@ export async function connectWslHostForUser(
   await admitConnectToPendingHost(port.deps.userDataPath(), record, withdrawPendingRemoval)
   port.connector.forgetPairingFailures?.(environmentId)
   port.parked.delete(environmentId)
-  const { intent, pastUncountedTerminals } = options
+  const { intent, pastLiveTerminals } = options
   if (intent !== 'restart-as-wsl-host') {
     const connect = (signal?: AbortSignal) =>
       port.connector.connect(distro, {
         ...(intent ? { intent } : {}),
-        ...(pastUncountedTerminals ? { pastUncountedTerminals } : {}),
+        ...(pastLiveTerminals ? { pastLiveTerminals } : {}),
         ...(signal ? { signal } : {})
       })
     await connect().catch(async (error: unknown) => {
@@ -87,7 +87,7 @@ async function stopServerForRestart(
   if (!stop.stopped) {
     throw new Error(stop.reason)
   }
-  // Another Orca still uses it: this desktop only let go, and the same server would come back.
+  // Another Kairo still uses it: this desktop only let go, and the same server would come back.
   if (stop.keptForOtherDesktops?.length) {
     throw new Error(
       `Another Kairo uses this server (${stop.keptForOtherDesktops.join(', ')}), so it kept ` +

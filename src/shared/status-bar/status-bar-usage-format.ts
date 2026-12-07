@@ -5,6 +5,7 @@ export type StatusBarUsageProvider = ProviderRateLimits['provider']
 const STATUS_BAR_USAGE_PROVIDERS: ReadonlySet<string> = new Set<StatusBarUsageProvider>([
   'claude',
   'codex',
+  'gemini',
   'opencode-go',
   'kimi',
   'minimax',
@@ -17,7 +18,7 @@ const STATUS_BAR_USAGE_PROVIDERS: ReadonlySet<string> = new Set<StatusBarUsagePr
   'deepseek'
 ])
 
-/** User-defined footer usage text. Empty `template` means Orca's built-in rendering. */
+/** User-defined footer usage text. Empty `template` means Kairo's built-in rendering. */
 export type StatusBarUsageFormat = {
   template: string
   /** Per-provider templates that win over `template`; absent providers fall back to it. */

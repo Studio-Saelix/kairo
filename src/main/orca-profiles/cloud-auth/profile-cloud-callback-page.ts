@@ -126,7 +126,7 @@ export function orcaCallbackSuccessPage(
 export const orcaCallbackReceivedPage = (): string =>
   `${pageStart('Kairo')}${pageMain('Finishing sign-in…', null, 'waiting', 'received')}`
 
-/** `ok: null` is no outcome yet, e.g. the tab stopped waiting while Orca still finishes. */
+/** `ok: null` is no outcome yet, e.g. the tab stopped waiting while Kairo still finishes. */
 export function orcaCallbackOutcome(outcome: {
   ok: boolean | null
   heading: string
@@ -152,7 +152,7 @@ export function orcaCloudCallbackOutcomeOf(
   return { status: result.auth.state === 'connected' ? 'connected' : 'cancelled' }
 }
 
-/** How an Orca sign-in tab ends once the app has exchanged (or failed to exchange) its code. */
+/** How a Kairo sign-in tab ends once the app has exchanged (or failed to exchange) its code. */
 export function orcaCloudCallbackOutcome(outcome: OrcaCloudCallbackOutcome): string {
   if (outcome.status === 'connected') {
     return orcaCallbackOutcome({

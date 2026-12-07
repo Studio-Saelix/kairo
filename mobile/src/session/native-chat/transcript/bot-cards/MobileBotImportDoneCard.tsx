@@ -1,4 +1,4 @@
-// What an import brought over (`orca bot import done`), as the desktop's card: each thing made, with Open
+// What an import brought over (`kairo bot import done`), as the desktop's card: each thing made, with Open
 // where the phone has its page, what stayed in the old app, and when to turn the paused automations on.
 import { Pressable, Text, View } from 'react-native'
 import { Check, ChevronRight, CirclePause } from 'lucide-react-native'
@@ -102,7 +102,7 @@ export function MobileBotImportDoneCard({
         <MobileGoogleSetupOnComputer
           text={t(
             'chat.botCards.importDone.soulOnComputer',
-            'Open the soul and memory in Orca on your computer.'
+            'Open the soul and memory in Kairo on your computer.'
           )}
           fontScale={fontScale}
         />

@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 /**
- * `orca plugin shot --act`: input run against the live components panel before the capture, in
+ * `kairo plugin shot --act`: input run against the live components panel before the capture, in
  * the test kit's vocabulary: `press(query)`, `type(query, text, { replace, submit })`,
  * `select(query, value)`, `toggle(query)`, `slide(query, value)`, and the Table and Tree verbs
  * (`sort`, `selectRows`, `activateRow`, `loadMore`, `expand`, `collapse`, `selectItem`,
@@ -138,7 +138,7 @@ function issueOf(index: number, value: unknown): string {
   return `${where} (${verb})${path}: ${first?.message ?? 'invalid'}`
 }
 
-/** `--act`'s JSON: a list (or one act) checked here, so a typo fails before Orca opens anything. */
+/** `--act`'s JSON: a list (or one act) checked here, so a typo fails before Kairo opens anything. */
 export function parsePluginShotActs(
   json: string
 ): { ok: true; acts: PluginShotAct[] } | { ok: false; error: string } {

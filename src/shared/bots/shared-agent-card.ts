@@ -1,5 +1,5 @@
 // An agent's card (agent-card-contract.ts) from its own picture and links, and back to the avatar fields
-// a teammate's Orca draws it with.
+// a teammate's Kairo draws it with.
 import { mascotAvatar, parseBotAvatar } from '../bot-avatar'
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../bot-types'
 import { AGENT_CARD_SERVICES, type AgentCard, type AgentCardService } from './agent-card-contract'
@@ -42,7 +42,7 @@ export function agentCardOf(agent: CardSource, google = false): AgentCard | unde
   return Object.keys(card).length > 0 ? card : undefined
 }
 
-/** The card's picture as an agent's avatar fields: an unknown mascot or color (from a newer Orca)
+/** The card's picture as an agent's avatar fields: an unknown mascot or color (from a newer Kairo)
  *  draws the agent's initial or the default color, as the agent's own would. */
 export function agentCardAvatar(
   card: AgentCard | undefined

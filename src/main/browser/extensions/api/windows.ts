@@ -105,7 +105,7 @@ function applyWindowUpdate(
   byAgent: boolean
 ): void {
   const { window } = entry
-  // Why: extensions may focus Orca's main window but never move, resize or minimize it.
+  // Why: extensions may focus Kairo's main window but never move, resize or minimize it.
   if (!entry.isMain) {
     // Why not for an agent: restoring, maximizing or fullscreen can show or raise the window.
     if (!byAgent || info.state === 'minimized') {

@@ -10,6 +10,7 @@ import { invalidateGitBranchLineTotalInFlight } from '../../../shared/git/status
 import { GitStatusReadLeaseOwner } from '../../../shared/git/status/git-status-read-lease-owner'
 import { invalidateGitUpstreamStatusReads } from './upstream/upstream'
 import { clearSubmodulePathsCache } from './submodules/submodule-paths'
+import { invalidateMutableGitCatFileBatchWorkers } from './diffs/git-cat-file-batch-pool'
 import { resolvedUpstreamNameCache } from './upstream/resolved-upstream-name-cache'
 import {
   getStatusLineStatsCacheKey,
@@ -41,10 +42,11 @@ export function invalidateGitReadCaches(): void {
   invalidateGitUpstreamStatusReads()
   clearGitStatusLineStatsCache()
   clearSubmodulePathsCache()
+  invalidateMutableGitCatFileBatchWorkers()
   resolvedUpstreamNameCache.clear()
 }
 
-// A change made outside Orca: later status reads must neither join a read begun before it nor reuse its line counts.
+// A change made outside Kairo: later status reads must neither join a read begun before it nor reuse its line counts.
 // `null` means the changed checkouts are unknown.
 export function invalidateGitStatusReads(worktreePaths: readonly string[] | null): void {
   if (worktreePaths === null) {

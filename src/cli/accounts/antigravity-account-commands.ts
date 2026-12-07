@@ -59,7 +59,7 @@ export function antigravityAccounts(ctx: HandlerContext) {
     if (!(await supportsAntigravityAccounts(ctx))) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Update or restart this Orca host to manage Antigravity accounts.'
+        'Update or restart this Kairo host to manage Antigravity accounts.'
       )
     }
     return client.call<AntigravityAccountState>('accounts.antigravityList', target)
@@ -74,7 +74,7 @@ export function antigravityAccounts(ctx: HandlerContext) {
     choices: async () =>
       (await read()).result.accounts.map((account) => ({
         id: account.id,
-        names: [account.email, account.subject]
+        names: [account.email, account.displayName, account.subject]
       })),
     list: async () => printResult(await read(), json, formatAntigravityAccounts),
     select: async (accountId: string | null) => {
@@ -104,7 +104,7 @@ export function antigravityAccounts(ctx: HandlerContext) {
   }
 }
 
-/** The Antigravity block for the full `orca account list`, or null on a host that cannot read it. */
+/** The Antigravity block for the full `kairo account list`, or null on a host that cannot read it. */
 export async function readAntigravityAccountsForList(
   ctx: HandlerContext
 ): Promise<AntigravityAccountState | null> {
@@ -113,7 +113,7 @@ export async function readAntigravityAccountsForList(
   }
   // Why: a host can advertise the capability yet have no native credential adapter
   // (Linux Secret Service today). The overview must still show every other provider;
-  // `orca account list --agent antigravity` keeps reporting the reason.
+  // `kairo account list --agent antigravity` keeps reporting the reason.
   try {
     const response = await ctx.client.call<AntigravityAccountState>(
       'accounts.antigravityList',

@@ -3,7 +3,7 @@ import { RuntimeClientError } from '../runtime/connection/types'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/orca-session-address-prefix'
 
 // Copy Tab ID copies the workspace tab id (`orcaTabId`), while `--terminal`/`--to` expect a
-// terminal handle and `agent show`/`read` expect an Orca session id.
+// terminal handle and `agent show`/`read` expect a Kairo session id.
 
 type InventoryTab =
   | {
@@ -140,7 +140,7 @@ export async function resolveTerminalReference(
     throw new RuntimeClientError(
       'terminal_not_ready',
       `Tab ${tabId} has no running terminal yet.`,
-      { nextSteps: ['Open the tab in Orca, then retry.'] }
+      { nextSteps: ['Open the tab in Kairo, then retry.'] }
     )
   }
   // A split tab holds several terminals; picking one would act on a pane the user did not mean.

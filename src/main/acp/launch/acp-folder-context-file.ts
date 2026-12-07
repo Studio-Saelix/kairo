@@ -23,7 +23,7 @@ const header = (agentName: string) =>
 const BLOCK_START = '<!-- orca:begin -->'
 const BLOCK_END = '<!-- orca:end -->'
 
-/** Orca's own file is replaced whole; a file the user wrote keeps their text and gets Orca's block. */
+/** Kairo's own file is replaced whole; a file the user wrote keeps their text and gets Kairo's block. */
 function withOrcaText(existing: string | null, rawText: string, agentName: string): string {
   const text = rawText.replace(/<!--\s*orca:(begin|end)\s*-->/g, '')
   if (existing === null || existing.startsWith(header(agentName))) {
@@ -47,7 +47,7 @@ function orcaBlockRange(existing: string): { start: number; end: number } | null
   return start && end ? { start: start.index, end: end.index + end[0].length } : null
 }
 
-/** Writes Orca's text into `cwd`'s `path` whole, so the agent never reads a half-written file.
+/** Writes Kairo's text into `cwd`'s `path` whole, so the agent never reads a half-written file.
  *  A symlink on the way, or a file that cannot be read as UTF-8, stays untouched. The result is readable
  *  only by this host's user, a file the user wrote included, since it now carries the bot's
  *  instructions. An inheritable ACL the user set on the folder still applies on top of that. */
@@ -81,8 +81,8 @@ export async function writeFolderContextFile(
   )
 }
 
-/** Takes Orca's text back out of `cwd`'s `path`: deletes a file Orca wrote for `agentName`, or
- *  removes only Orca's block from a file the user wrote. A symlink, or a file that cannot be
+/** Takes Kairo's text back out of `cwd`'s `path`: deletes a file Kairo wrote for `agentName`, or
+ *  removes only Kairo's block from a file the user wrote. A symlink, or a file that cannot be
  *  read as UTF-8, stays. */
 export async function removeFolderContextFile(
   cwd: string,
@@ -100,8 +100,8 @@ export async function removeFolderContextFile(
   )
 }
 
-/** Orca's own file goes whole (null). From a file the user wrote only Orca's block goes, with the
- *  line break after it and the one blank line Orca put before it, so the user's bytes stay; with no
+/** Kairo's own file goes whole (null). From a file the user wrote only Kairo's block goes, with the
+ *  line break after it and the one blank line Kairo put before it, so the user's bytes stay; with no
  *  block there is nothing to do (undefined). */
 function withoutOrcaText(existing: string, agentName: string): string | null | undefined {
   if (existing.startsWith(header(agentName))) {

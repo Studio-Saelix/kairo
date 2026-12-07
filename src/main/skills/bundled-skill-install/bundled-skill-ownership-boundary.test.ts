@@ -12,7 +12,7 @@ import {
 } from './bundled-skill-installation'
 import { BUNDLED_SKILL_SOURCES, type BundledSkillSource } from './bundled-skill-sources'
 
-// A real Orca release: sha256 9aa54d4a… was in Orca's released-digest ledger.
+// A real Kairo release: sha256 9aa54d4a… was in Kairo's released-digest ledger.
 const ORCA_CLI_RELEASE = await readFile(
   fileURLToPath(new URL('./testing/fixtures/orca-cli-release.md', import.meta.url)),
   'utf8'

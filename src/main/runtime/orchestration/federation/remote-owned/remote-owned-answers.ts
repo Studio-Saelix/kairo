@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { OrchestrationMethodAccessDeclaration } from '../../../rpc/methods/orchestration/access/orchestration-method-access'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import {
   RemoteRuntimeClientError,
@@ -17,6 +18,25 @@ const WorktreeEffects = lazyZodSchema(() =>
 const WorktreeEffect = lazyZodSchema(() =>
   z.object({ kind: z.literal('worktree'), id: z.string().min(1) })
 )
+
+/** This Kairo's caller, Run, server and local question fields mean nothing there: the server names the caller itself. */
+export function paramsForServer(
+  access: OrchestrationMethodAccessDeclaration,
+  values: Record<string, unknown>
+): Record<string, unknown> {
+  const local = new Set<string>(
+    [
+      access.caller,
+      access.callerPane,
+      access.server,
+      'forQuestion',
+      ...Object.entries(access.targets)
+        .filter(([, kind]) => kind === 'run')
+        .map(([field]) => field)
+    ].filter((field): field is string => field !== undefined)
+  )
+  return Object.fromEntries(Object.entries(values).filter(([field]) => !local.has(field)))
+}
 
 /** The workspace a server's start (or follow-up) answer says its worker runs in, created or reused. */
 export function answeredWorktreeId(answer: unknown): string | null {
@@ -41,7 +61,7 @@ const BEFORE_AUTHENTICATED: ReadonlySet<RemoteRuntimePairingStage> = new Set([
   'access-grant'
 ])
 
-/** Only the handshake leaves before the server authenticates this Orca, so a call that failed sooner never reached it. */
+/** Only the handshake leaves before the server authenticates this Kairo, so a call that failed sooner never reached it. */
 export function failedBeforeSending(error: unknown): boolean {
   return (
     error instanceof UnsentRequestError ||
@@ -59,11 +79,11 @@ export function errorData(error: unknown): Record<string, unknown> | undefined {
     : undefined
 }
 
-/** What the server's answer says that this Orca says otherwise. */
+/** What the server's answer says that this Kairo says otherwise. */
 export type ServerTerms = {
   server: string
   forward?: RemoteForwardKey
-  /** The link the call went under: the server's Run for it is this Orca's Run here. */
+  /** The link the call went under: the server's Run for it is this Kairo's Run here. */
   link?: { peer_run_id: string | null; run_id: string }
 }
 

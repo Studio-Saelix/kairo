@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createPairingRedactor, redactingSpawn } from './serve-pairing-redaction'
 
 const READY = [
-  'Orca server ready',
+  'Kairo server ready',
   'Bound endpoint: ws://0.0.0.0:6768',
   'Web client URL: https://host/web#pairing=secret',
   'Mobile pairing QR:',

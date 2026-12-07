@@ -1,6 +1,6 @@
 // A session's MCP servers as its agent CLI gets them: a bot's own tools and the host list's servers.
-// A server with saved headers or Orca's own sign-in becomes Orca's relay address plus a token, so no
-// saved value reaches the CLI's argv, env or config, and so does a command server Orca runs once for
+// A server with saved headers or Kairo's own sign-in becomes Kairo's relay address plus a token, so no
+// saved value reaches the CLI's argv, env or config, and so does a command server Kairo runs once for
 // every session. A bot's token also names the bot to the runtime.
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import type { BotToolServer } from '../../shared/bot-tools'
@@ -26,7 +26,7 @@ export type SessionMcpBot = { botId: string; folder: string } | null
 export type SessionHostMcpServers = {
   folder: string
   servers: readonly BotToolServer[]
-  /** The command servers among them Orca runs once on the host, by name to their id. */
+  /** The command servers among them Kairo runs once on the host, by name to their id. */
   sharedProcesses?: ReadonlyMap<string, string>
 }
 
@@ -35,7 +35,7 @@ const relayed = (server: BotToolServer): server is BotToolServer & { credential:
 
 /** A session's servers ready for its CLI; only `SessionMcpTools.for` makes one, so no saved value slips through. */
 export class SessionMcpTools {
-  static readonly none = new SessionMcpTools([], {}, {}, false, new Set(), null)
+  static readonly none = new SessionMcpTools([], {}, {}, false, new Set(), null, null)
   // A private member makes the type nominal: a plain object with the same fields isn't one.
   declare private readonly nominal: true
 
@@ -47,19 +47,21 @@ export class SessionMcpTools {
     readonly commandEnv: Readonly<Record<string, string>>,
     /** Some server goes through the relay, so the CLI must reach loopback directly. */
     readonly relayed: boolean,
-    /** Which of `servers` came from the host's list, which the `/mcp` tray shows as Orca's. */
+    /** Which of `servers` came from the host's list, which the `/mcp` tray shows as Kairo's. */
     readonly hostNames: ReadonlySet<string>,
     /**
      * The daemon start whose tool relay front the servers' address is: that start holds its token for
      * as long as the agent runs, so the agent may outlive this app there. Null: the address and token
      * end with the app.
      */
-    readonly front: string | null
+    readonly front: string | null,
+    /** Owning bot id when these tools belong to a bot session; null for non-bot sessions. */
+    readonly botId: string | null
   ) {}
 
   /**
    * A bot's launch always gets its token, whichever agent runs it: its tools present it to the
-   * relay, and the `orca` calls the session makes name the bot by it. Any other session gets the
+   * relay, and the `kairo` calls the session makes name the bot by it. Any other session gets the
    * host's token, which names no bot, and only when one of its servers goes through the relay. On
    * a shared name the bot's own server wins over the host list's. A terminal's launch (`terminal`)
    * always names the token by its variable and carries it in env: its argv lands in shell history.
@@ -90,7 +92,15 @@ export class SessionMcpTools {
     if (!launch.bot && !hostRelayed) {
       return host.length === 0
         ? SessionMcpTools.none
-        : new SessionMcpTools(host, {}, {}, false, new Set(host.map((server) => server.name)), null)
+        : new SessionMcpTools(
+            host,
+            {},
+            {},
+            false,
+            new Set(host.map((server) => server.name)),
+            null,
+            null
+          )
     }
     // A bot that takes the host list keeps its reach to it even while none of its servers is relayed.
     const folders: RelayFolders = {
@@ -141,12 +151,13 @@ export class SessionMcpTools {
       commandsOnly ? tokenEnv : {},
       own.some(relayed) || hostRelayed,
       new Set(host.map((server) => server.name)),
-      front ?? null
+      front ?? null,
+      launch.bot?.botId ?? null
     )
   }
 
   /**
-   * The launch carries a token this run of Orca's tool relay issued (a bot's, or a delivered server
+   * The launch carries a token this run of Kairo's tool relay issued (a bot's, or a delivered server
    * addressed through the relay), which ends with this app; one a daemon start holds behind its front
    * doesn't. Read after `beside`: a relayed server the agent's own one replaced reaches the CLI with
    * no token.
@@ -192,7 +203,8 @@ export class SessionMcpTools {
         stripMcpToken(this.commandEnv),
         nextRelayed,
         new Set([...this.hostNames].filter((name) => !skipped.has(name))),
-        this.front
+        this.front,
+        this.botId
       ),
       skipped: [...skipped]
     }

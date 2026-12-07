@@ -1,5 +1,5 @@
 // A read-only Codex session (a bot's look-around or tidy-up): no MCP servers, plugins or web search, and every
-// approval answered by the host from Orca's allow-list instead of asking a person nobody is watching.
+// approval answered by the host from Kairo's allow-list instead of asking a person nobody is watching.
 import { isPlainObject } from '../../../agent-hooks/installation/configuration/hooks-json-read'
 import {
   codexCommandShells,

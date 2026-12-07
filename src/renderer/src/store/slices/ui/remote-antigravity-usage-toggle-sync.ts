@@ -78,8 +78,8 @@ function patchAntigravityStatusBarItem(currentItems: unknown, enabled: boolean):
 }
 
 /**
- * Only headless servers without a desktop UI (`orcad` or blocked headless `orca serve`) qualify;
- * Electron `orca serve` with an openable desktop window keeps its own desktop opt-out (#54524).
+ * Only headless servers without a desktop UI (`orcad` or blocked headless `kairo serve`) qualify;
+ * Electron `kairo serve` with an openable desktop window keeps its own desktop opt-out (#54524).
  */
 function isHeadlessRemoteHost(status: RuntimeStatus | null): boolean {
   if (status === null) {

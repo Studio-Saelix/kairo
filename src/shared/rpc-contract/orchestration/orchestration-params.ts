@@ -66,6 +66,8 @@ export function sendInterruptArgumentError(params: {
 export const WORKER_DONE_BLANK_BODY_ERROR =
   'worker_done body is empty, so nothing was sent. Pass the completion summary with --body or --body-file.'
 
+export const SEND_FOR_QUESTION_EMPTY_ERROR = '--for needs a message id.'
+
 export const CheckParams = lazyZodSchema(() =>
   z
     .object({
@@ -119,7 +121,7 @@ export const InboxParams = lazyZodSchema(() =>
     limit: OptionalFiniteNumber,
     // Filter inbox by handle to agree with check --all.
     terminal: OptionalString,
-    // Only this Run's mail; a paired Orca's inbox is always narrowed to its Run.
+    // Only this Run's mail; a paired Kairo's inbox is always narrowed to its Run.
     run: OptionalString
   })
 )
@@ -163,7 +165,7 @@ export const DispatchParams = lazyZodSchema(() =>
   })
 )
 
-/** An Orca agent session id; the answer is its conversation's Orca session ID. */
+/** A Kairo agent session id; the answer is its conversation's Kairo session ID. */
 export const SessionAddressParams = lazyZodSchema(() =>
   z.object({
     sessionId: requiredString('Missing sessionId')

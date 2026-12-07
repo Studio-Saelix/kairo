@@ -1,4 +1,4 @@
-// One English table for Orca-authored chat auto-name failures: main builds the wire `message`, the renderer translates by code.
+// One English table for Kairo-authored chat auto-name failures: main builds the wire `message`, the renderer translates by code.
 export const CHAT_NAMING_FAILURE_COPY = {
   noName: 'The chat-name agent returned no name.',
   agentNotRun: 'Kairo could not run the chat-name agent.',

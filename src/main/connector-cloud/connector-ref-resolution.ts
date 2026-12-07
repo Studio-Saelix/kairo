@@ -2,8 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { ConnectorTransport } from './connector-machine'
 import { postConnectorAction } from './connector-actions'
-import { isConnectorWorkspaceRef } from '../../shared/connector-action-contract'
-import { isRefOf } from '../../shared/connector-place-names'
+import { isConnectorWorkspaceRef, isRefOf } from '../../shared/connector-place-names'
 
 /** place: a channel, repo or Linear team; subject: a thread, issue or pull request; project: a
  *  Linear project. */
@@ -64,7 +63,7 @@ export function connectorRefResolver(
   return async (botId, source, role, input) => {
     if (!takesWorkspaces && isConnectorWorkspaceRef(input)) {
       throw new Error(
-        `This computer's Orca Cloud can't listen in a whole workspace yet; name a channel, repo or team instead of "${input}".`
+        `This computer's Kairo Cloud can't listen in a whole workspace yet; name a channel, repo or team instead of "${input}".`
       )
     }
     const answer = await postConnectorAction(
@@ -74,7 +73,7 @@ export function connectorRefResolver(
     )
     if (!answer.ok) {
       throw new Error(
-        `Orca Cloud couldn't look up "${input}" (${answer.error ?? 'no answer'}). Try again in a moment.`
+        `Kairo Cloud couldn't look up "${input}" (${answer.error ?? 'no answer'}). Try again in a moment.`
       )
     }
     if (!answer.value.ok) {

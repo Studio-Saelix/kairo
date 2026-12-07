@@ -40,7 +40,7 @@ function bytesHash(bytes: Buffer | string): string {
   return createHash('sha256').update(bytes).digest('hex').slice(0, 32)
 }
 
-/** Removes `file` only while it is a plain file holding exactly the bytes Orca wrote. */
+/** Removes `file` only while it is a plain file holding exactly the bytes Kairo wrote. */
 async function removeIfUnchanged(file: string, isUnchanged: (bytes: Buffer) => boolean) {
   const info = await lstat(file).catch(() => undefined)
   if (!info?.isFile()) {

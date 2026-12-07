@@ -12,12 +12,13 @@ import { RpcRefusedError } from '../transport/rpc/rpc-refused-error'
 import { isMobileMethodUnavailableError } from '../transport/rpc/mobile-method-unavailable'
 import {
   AttemptSchema,
+  BotToolProblemSchema,
   SignInStatusSchema,
   ToolDetailsSchema,
   type PhoneOwnedSignInOps
 } from '../bots/tools/bot-tool-operations'
 
-// An entry Orca can't read is on nowhere, never everywhere, as the host reads it.
+// An entry Kairo can't read is on nowhere, never everywhere, as the host reads it.
 const NOWHERE = { later: false, on: [], off: [] }
 
 export const McpServerSchema = z.looseObject({
@@ -39,7 +40,7 @@ export const McpServerSchema = z.looseObject({
 export type PhoneMcpServer = z.output<typeof McpServerSchema>
 export type PhoneMcpWorkspaces = PhoneMcpServer['workspaces']
 
-// Whether the user let Orca keep its servers in each file-based agent's own settings file.
+// Whether the user let Kairo keep its servers in each file-based agent's own settings file.
 const AgentFilesSchema = z
   .looseObject({
     grok: z.boolean().catch(false),
@@ -148,13 +149,7 @@ export const mcpServerProblemsRead = operation(
   rpcResultVariant(
     'mcp-server-problems',
     z.looseObject({
-      problems: z.record(
-        z.string(),
-        z.looseObject({
-          kind: z.enum(['sign-in', 'failed', 'unconfirmed']),
-          detail: z.string().optional()
-        })
-      )
+      problems: z.record(z.string(), BotToolProblemSchema)
     })
   )
 )

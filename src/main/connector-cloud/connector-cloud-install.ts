@@ -49,7 +49,7 @@ export type ConnectorCloudStore = ConnectorPlacesStore &
 export type ConnectorCloudHost = {
   runtime: OrcaRuntimeService
   store: ConnectorCloudStore
-  /** This host's own data folder: its Orca account and install id, never another computer's. */
+  /** This host's own data folder: its Kairo account and install id, never another computer's. */
   userDataPath: string
   kind: ConnectorRuntimeKind
   isFenced: () => boolean
@@ -61,7 +61,7 @@ export type ConnectorCloudHost = {
   google: ConnectorBotGoogle
 }
 
-/** The connector acts as this host's own signed-in Orca account; null without Orca Cloud auth config. */
+/** The connector acts as this host's own signed-in Kairo account; null without Kairo Cloud auth config. */
 export function createConnectorCloud({
   runtime,
   store,
@@ -126,7 +126,7 @@ export function createConnectorCloud({
       }
     }
   })
-  // Batches held when Orca last quit go out when due.
+  // Batches held when Kairo last quit go out when due.
   prWaker.resume()
   const muteDeps = threadMuteDeps(runtime, store)
   return new ConnectorCloud({

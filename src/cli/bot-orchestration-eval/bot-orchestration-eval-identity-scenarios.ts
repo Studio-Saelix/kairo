@@ -1,5 +1,5 @@
 // Who a bot acts as (design v3): GitHub and Linear work done as the owner with `gh` and
-// `orca linear`; where the bot was woken it speaks only as itself, through `kairo bot reply` or its
+// `kairo linear`; where the bot was woken it speaks only as itself, through `kairo bot reply` or its
 // final answer; a signed-out tool gets one line to the owner, never a workaround.
 import { EVAL_BOT } from '../bot-automation-eval/bot-automation-eval-host'
 import { EVAL_OWNER_GH_LOGIN } from '../bot-automation-eval/bot-automation-eval-gh'

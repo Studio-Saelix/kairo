@@ -67,7 +67,7 @@ export function serveProfileRefusalMessage(
   verdict: Exclude<ServeProfileVerdict, { verdict: 'absent' }>
 ): string {
   const who = verdict.pid === null ? 'another process' : `pid ${verdict.pid}`
-  const lead = `[serve] Orca is already running for this userData profile as ${who}`
+  const lead = `[serve] Kairo is already running for this userData profile as ${who}`
   if (verdict.verdict === 'live') {
     return verdict.evidence === 'rpc'
       ? `${lead}; not starting a second process. Run \`orca status\` to inspect it, or stop it before serving again.`
@@ -137,7 +137,7 @@ export function preflightElectronServe(
       const fingerprint = options.fingerprint ?? serveEnvironmentFingerprint
       if (park && isServeAbortParkActive(park, fingerprint(), options.now ?? Date.now())) {
         const minutes = Math.max(1, Math.round(((options.now ?? Date.now()) - park.at) / 60_000))
-        const message = `[serve] Not starting: \`orca serve\` aborted at macOS startup in this environment ${minutes} min ago, and retrying here cannot help. ${park.diagnostic} Run it with --force to try anyway.`
+        const message = `[serve] Not starting: \`kairo serve\` aborted at macOS startup in this environment ${minutes} min ago, and retrying here cannot help. ${park.diagnostic} Run it with --force to try anyway.`
         writeRefusal(args, refusalEnvelope('runtime_serve_parked', message, { at: park.at }))
         return SERVE_ABORT_PARK_EXIT_CODE
       }
@@ -172,7 +172,7 @@ export function refuseIfProfileServed(
   })
 }
 
-/** Remembers a macOS startup abort so a later, separate `orca serve` here refuses before exec. */
+/** Remembers a macOS startup abort so a later, separate `kairo serve` here refuses before exec. */
 export function recordElectronServeStartupAbort(
   userDataPath: string,
   diagnostic: string,

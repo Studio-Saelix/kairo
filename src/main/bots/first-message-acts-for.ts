@@ -9,9 +9,9 @@ import { carriedAskersOf, stampedPerson } from './bot-stamped-askers'
 import { isRootUserMessage } from './bot-turn-messages'
 
 /**
- * Whom a conversation Orca has no record for acts for, read from its first message: the person the
+ * Whom a conversation Kairo has no record for acts for, read from its first message: the person the
  * cloud stamped, the people a bot request was for, or the owner for the owner's own message, an event
- * no one asked through and an automation's prompt (from automations made before Orca recorded who made
+ * no one asked through and an automation's prompt (from automations made before Kairo recorded who made
  * them). Null before any message.
  */
 export function firstMessageActsFor(

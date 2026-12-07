@@ -7,7 +7,7 @@ export const ORCAD_WSL_HOST_ENV = 'ORCA_WSL_ORCAD_HOST'
 /** Desktop-provided registry ID; guests cannot read it themselves. */
 export const ORCAD_WSL_DISTRO_GUID_ENV = 'ORCA_WSL_DISTRO_GUID'
 
-/** The AppImage file `orca serve` runs from: orcad's slot has no Electron, so its browser helper launches this. */
+/** The AppImage file `kairo serve` runs from: orcad's slot has no Electron, so its browser helper launches this. */
 export const ORCA_SERVE_APPIMAGE_ENV = 'ORCA_SERVE_APPIMAGE'
 
 /**

@@ -72,7 +72,7 @@ describe('sidebar and tab labels for brief-pointer prompts and legacy saved prom
     }
 
     // Ordinary prompts that merely quote the brief command must not be treated as dispatch pointers.
-    const quoted = 'Explain "orca orchestration brief --dispatch ctx_7a1e3c9b4d2f"; do not run it.'
+    const quoted = 'Explain "kairo orchestration brief --dispatch ctx_7a1e3c9b4d2f"; do not run it.'
     expect(getOrcaDispatchBriefPointerDispatchId(quoted)).toBeNull()
     expect(isOrcaDispatchPrompt(quoted)).toBe(false)
     expect(getAgentRowPrimaryText({ prompt: quoted, orchestration: makeOrchestration() })).toBe(
@@ -117,7 +117,7 @@ describe('sidebar and tab labels for brief-pointer prompts and legacy saved prom
 
   it('keeps old saved multiline preambles and compacted legacy previews rendering identically', () => {
     const legacyMultiline = [
-      'You are working inside Orca, a multi-agent IDE. You are a dispatched worker.',
+      'You are working inside Kairo, a multi-agent IDE. You are a dispatched worker.',
       'Your coordinator receives mail you send with no recipient.',
       'Your task ID is: task_legacy_42',
       '',
@@ -131,7 +131,7 @@ describe('sidebar and tab labels for brief-pointer prompts and legacy saved prom
       normalizeSingleLine
     )
     expect(legacyCompacted).toBe(
-      'You are working inside Orca, a multi-agent IDE. Your task ID is: task_legacy_42 === TASK === Audit legacy sidebar title compatibility'
+      'You are working inside Kairo, a multi-agent IDE. Your task ID is: task_legacy_42 === TASK === Audit legacy sidebar title compatibility'
     )
 
     for (const savedPrompt of [legacyMultiline, legacyCompacted!]) {

@@ -70,7 +70,7 @@ export function MobileOnboardingPage({
               )
             : t(
                 'onboarding.onboardingPage.notificationsLine',
-                'Orca’s push service tells this phone when an agent finishes or needs you while your computer is idle.'
+                'Kairo’s push service tells this phone when an agent finishes or needs you while your computer is idle.'
               )}
         </Text>
       </View>

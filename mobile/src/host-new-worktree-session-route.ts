@@ -20,7 +20,7 @@ const ROUTE_HREF_SLACK = 256
 export function createdSetupNeedsNewerHostLine(): string {
   return translate(
     'newWorkspace.createdSetupReview.hostUnsupported',
-    'Approved. Update Orca on the workspace host to run setup for an existing workspace.'
+    'Approved. Update Kairo on the workspace host to run setup for an existing workspace.'
   )
 }
 

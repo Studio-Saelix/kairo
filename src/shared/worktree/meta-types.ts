@@ -5,6 +5,7 @@ import type {
   AutomationWorkspaceProvenance,
   CliWorkspaceProvenance,
   GitPushTarget,
+  WorkspaceBotOwner,
   WorkspaceCreatorProvenance,
   WorkspaceLinkedItem,
   WorkspaceAttachment,
@@ -15,6 +16,7 @@ import type { OrcaWorkspaceLayout } from './paths/orca-workspace-layout'
 import type { DiffComment, MobileDiffReviewState } from '../file-review/diff-comment-types'
 import type { SmartTier } from '../sidebar-list/sorting/sort-stamps'
 import type { ExternalConversationLink } from '../connectors/external-conversation-link'
+import type { TaskFolderMemberCheckout } from '../project/task-folder/task-folder-types'
 
 export type ArchivedCheckout = {
   branch: string
@@ -32,6 +34,14 @@ export type WorktreeMeta = {
   hostId?: ExecutionHostId
   /** See Worktree.projectHostSetupId. Persisted for project-first workspace ownership. */
   projectHostSetupId?: string
+  /** Owning multi-repo TaskFolder workspace ID; prevents duplicate per-repo rows & false pruning. */
+  taskFolderId?: string
+  /** Member ID inside the owning TaskFolder workspace. */
+  taskFolderMemberId?: string
+  /** Multi-repo TaskFolder root directory (parent of sibling member checkouts) used as terminal/agent CWD. */
+  taskFolderRoot?: string
+  /** Materialized member checkouts inside taskFolderRoot. */
+  taskFolderMembers?: TaskFolderMemberCheckout[]
   /** See Worktree.ephemeralVmCheckoutMode. */
   ephemeralVmCheckoutMode?: EphemeralVmCheckoutMode
   /** See Worktree.creatorProvenance. */
@@ -88,16 +98,16 @@ export type WorktreeMeta = {
   sparsePresetId?: string
   /** Intended create base for stale-base probes. Persisted metadata, not UI drift state. */
   baseRef?: string
-  /** True when Orca checked out a pre-existing local branch that delete must not prune. */
+  /** True when Kairo checked out a pre-existing local branch that delete must not prune. */
   preserveBranchOnDelete?: boolean
-  /** The user switched to or created the current branch in Orca, so first-work naming must not rename it. */
+  /** The user switched to or created the current branch in Kairo, so first-work naming must not rename it. */
   branchNameIsUserChosen?: boolean
   /** See {@link Worktree.pushTarget}. Persisted so refreshed worktree lists keep the target. */
   pushTarget?: GitPushTarget
-  /** Explicit marker stamped when Orca creates the worktree. */
+  /** Explicit marker stamped when Kairo creates the worktree. */
   orcaCreatedAt?: number
   orcaCreationSource?: 'desktop' | 'runtime' | 'cli' | 'ssh'
-  /** Workspace layout active when Orca created the worktree. */
+  /** Workspace layout active when Kairo created the worktree. */
   orcaCreationWorkspaceLayout?: OrcaWorkspaceLayout
   /** User-assigned workspace board status for manual sidebar organization. */
   workspaceStatus?: WorkspaceStatus
@@ -107,8 +117,10 @@ export type WorktreeMeta = {
   mobileDiffReview?: MobileDiffReviewState
   /** System-owned provenance for workspaces created by automation new-per-run dispatches. */
   automationProvenance?: AutomationWorkspaceProvenance
-  /** System-owned provenance for workspaces created via `orca worktree create`. */
+  /** System-owned provenance for workspaces created via `kairo worktree create`. */
   cliProvenance?: CliWorkspaceProvenance
+  /** System-owned bot ownership stamped at create or Hand to bot. */
+  botOwner?: WorkspaceBotOwner
   /** System-owned connector threads whose agents run here; never published on `Worktree`. */
   externalConversations?: ExternalConversationLink[]
 }

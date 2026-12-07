@@ -36,6 +36,15 @@ const ORCAD_UPDATE_UNCOUNTED_TERMINALS_CODES: ReadonlySet<string> = new Set([
   'orcad_update_daemon_protocol_unverifiable'
 ])
 
+/** Chats run inside the server, so a restart ends their turns; only a confirmed full force passes. */
+export const ORCAD_UPDATE_CHATS_RUNNING_CODE = 'orcad_update_chats_running'
+/** The server did not count its chats (older builds don't), so passing live terminals may end some. */
+export const ORCAD_UPDATE_CHATS_UNCOUNTED_CODE = 'orcad_update_chats_uncounted'
+
+export function isOrcadUpdateChatsDeferral(code: string): boolean {
+  return code === ORCAD_UPDATE_CHATS_RUNNING_CODE || code === ORCAD_UPDATE_CHATS_UNCOUNTED_CODE
+}
+
 /** Forcing these may end terminals the server runs itself, so the user confirms that first. */
 export function isOrcadUncountedTerminalsDeferral(code: string): boolean {
   return ORCAD_UPDATE_UNCOUNTED_TERMINALS_CODES.has(code)
@@ -147,7 +156,7 @@ export type OrcadManagedForgetResult =
       outcome: 'forgotten'
       verdict: 'unverifiable'
       environmentId: string
-      /** Absent for a WSL host, which Orca reaches without SSH. */
+      /** Absent for a WSL host, which Kairo reaches without SSH. */
       sshTargetId?: string
     }
   | OrcadManagedRefusal
@@ -202,7 +211,7 @@ export type OrcadManagedRuntimeStatus = {
   } | null
   /** The last update this client deferred for this server, cleared once one goes through. */
   deferredUpdate: (OrcadManagedDeferral & { deferredAt: string }) | null
-  /** The Orca release that activated `activeVersion`; absent when unknown or from older desktops. */
+  /** The Kairo release that activated `activeVersion`; absent when unknown or from older desktops. */
   activeAppVersion?: string | null
   /** This desktop's bundled build when Update would move the host to it; absent from older desktops. */
   availableUpdate?: string | null

@@ -1,4 +1,4 @@
-/** Accept real user ZDOTDIR directories (including intentionally empty ones); reject Orca wrappers. */
+/** Accept real user ZDOTDIR directories (including intentionally empty ones); reject Kairo wrappers. */
 import { existsSync, statSync } from 'node:fs'
 import { ZSH_WRAPPER_DIR_MARKER_FILE } from './shell-templates'
 

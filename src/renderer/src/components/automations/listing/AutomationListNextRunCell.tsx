@@ -21,7 +21,7 @@ export function AutomationListNextRunCell({
   nextRunTitle?: string
   /** A moved project's local copy: the host runs it, never this computer. */
   movedToDistro?: string | null
-  /** A copy its host's Orca server now serves: it runs only once migrated. */
+  /** A copy its host's Kairo server now serves: it runs only once migrated. */
   needsMigration?: boolean
   /** The last run skipped setup whose commands changed and still need approval. */
   setupSkipped?: boolean

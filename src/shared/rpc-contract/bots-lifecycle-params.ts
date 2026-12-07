@@ -99,14 +99,14 @@ export const BotCreate = lazyZodSchema(() =>
   })
 )
 
-/** `kairo bot create --offer`: a card in the calling bot's chat proposing a new bot; Orca picks its mascot. */
+/** `kairo bot create --offer`: a card in the calling bot's chat proposing a new bot; Kairo picks its mascot. */
 export const BotCreateOfferRequest = lazyZodSchema(() =>
   BotProposalSchema.omit({ mascot: true, destination: true })
     .extend({
       callerSessionId: requiredString("Run this from a bot's chat."),
       on: z
         .string()
-        .refine((value) => value.trim().length > 0, 'Missing saved Orca server for --on.')
+        .refine((value) => value.trim().length > 0, 'Missing saved Kairo server for --on.')
         .optional()
     })
     .refine(({ on, worktrees }) => on === undefined || !worktrees?.length, {
@@ -172,6 +172,8 @@ export const BotUpdate = lazyZodSchema(() =>
         linearWorkspaces: z.array(BotLinearSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
         github: BotGitHubSchema.nullable().optional(),
         skillProjects: z.array(z.string().min(1)).max(BOT_MAX_SKILL_PROJECTS).optional(),
+        projectId: z.string().min(1).max(256).nullable().optional(),
+        projectSecretGrants: z.array(z.string().min(1).max(128)).max(100).optional(),
         // Only the changed fields; the host merges them into the saved setting.
         lookAround: BotLookAroundSchema.omit({ since: true }).partial().optional(),
         // Only the changed fields, like Look around.
@@ -206,7 +208,7 @@ export const BotAccessDecide = lazyZodSchema(() =>
   })
 )
 
-/** The owner's "Review in Orca" link (orca://bot/<botId>/access-request): its single-use token, and the bot it names. */
+/** The owner's "Review in Kairo" link (orca://bot/<botId>/access-request): its single-use token, and the bot it names. */
 export const BotAccessRedeem = lazyZodSchema(() =>
   z.object({
     token: z.string().regex(ACCESS_REQUEST_TOKEN_PATTERN),

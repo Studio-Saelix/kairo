@@ -60,7 +60,7 @@ export const BRIDGE_NATIVE_REFUSAL_CODES = [
   'native_pdf_host_outdated',
   // As native_pdf_host_outdated, for a file being shared.
   'native_file_host_outdated',
-  // The user refused Orca adding to their photo library; only Settings can undo that.
+  // The user refused Kairo adding to their photo library; only Settings can undo that.
   'native_image_permission_denied'
 ] as const
 

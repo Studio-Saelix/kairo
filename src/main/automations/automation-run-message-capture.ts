@@ -1,4 +1,4 @@
-// The run Orca records on a bot automation run's message, from the same inputs its text is composed from.
+// The run Kairo records on a bot automation run's message, from the same inputs its text is composed from.
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import {
@@ -6,6 +6,7 @@ import {
   type AutomationRunEvent
 } from '../../shared/automation-event-triggers'
 import { onceRunEnding } from '../../shared/automation-once'
+import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import {
   botAutomationFacts,
   type BotAutomationFactsSource
@@ -32,7 +33,7 @@ function runEvent(
     // Run now replays the latest event; it never comes by itself.
     ...(run.trigger === 'manual' ? { replayed: true as const } : {}),
     // As automationRunPrompt quotes it.
-    ...(text ? { text: text.slice(0, MAX_AUTOMATION_EVENT_TEXT_LENGTH) } : {}),
+    ...(text ? { text: sliceAtCodeUnitLimit(text, MAX_AUTOMATION_EVENT_TEXT_LENGTH) } : {}),
     ...(text && text.length > MAX_AUTOMATION_EVENT_TEXT_LENGTH
       ? { textShortened: true as const }
       : {}),

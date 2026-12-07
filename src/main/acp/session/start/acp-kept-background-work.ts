@@ -13,7 +13,7 @@ const READ_BATCH = 16
 /**
  * Background tasks (and subagents) still running when the earlier app quit: their turns ended, so their starts
  * were acked and won't replay. Before output is let through, each is restated from its saved row,
- * and published as running (not unavailable), and a call Orca made it of reports to it again: the
+ * and published as running (not unavailable), and a call Kairo made it of reports to it again: the
  * call's final update settles the task instead of replacing the closed call row. No row is written.
  */
 export async function carryKeptAcpBackgroundWork(
@@ -21,7 +21,7 @@ export async function carryKeptAcpBackgroundWork(
   agent: AgentType
 ): Promise<void> {
   const { kept } = child.connection
-  // One that ended while Orca was closed is restated too: its replayed end then settles the row.
+  // One that ended while Kairo was closed is restated too: its replayed end then settles the row.
   const carried = (group: string) =>
     kept ? [...kept.openWork(group), ...kept.openWork(group, true)] : []
   const taskIds = carried('task')

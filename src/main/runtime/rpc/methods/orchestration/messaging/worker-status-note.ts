@@ -145,7 +145,7 @@ export function recordWorkerStatusNoteIfOwnCoordinator(
     },
     messages: [],
     recipients: 0,
-    next: `Recorded as passive progress note on task ${dispatch.task_id}; NOT delivered as mail and did not wake your coordinator. Use \`orca orchestration task-update --note "..."\` for passive updates, or send \`--type question\`, \`--type escalation\`, or \`--type worker_done\` when your coordinator must act.`
+    next: `Recorded as passive progress note on task ${dispatch.task_id}; NOT delivered as mail and did not wake your coordinator. Use \`kairo orchestration task-update --note "..."\` for passive updates, or send \`--type question\`, \`--type escalation\`, or \`--type worker_done\` when your coordinator must act.`
   })
   recordMutationReceipt?.(receipt)
   return receipt

@@ -97,7 +97,7 @@ export function sharedSourceRefresh(refresh: SourceRefresh): SharedSourceRefresh
 /**
  * Re-fetches the catalog an installed plugin updates from, before its update preview. Why: a user
  * checking for updates must see releases published since the last fetch. A failed or slow fetch
- * keeps the cached catalog, so offline or slow links still preview what Orca knows.
+ * keeps the cached catalog, so offline or slow links still preview what Kairo knows.
  */
 export async function refreshInstalledPluginCatalog(
   services: {

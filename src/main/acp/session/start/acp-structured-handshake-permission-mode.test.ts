@@ -479,7 +479,7 @@ describe('a chat open while the agent runs a turn', () => {
       installProblem: { agent: 'copilot', installedVersion: '1.0.116', minimumVersion: '1.0.119' }
     })
 
-    // A kept legacy Copilot reattach skips --version; initialize.agentInfo restores Orca-answered Full access.
+    // A kept legacy Copilot reattach skips --version; initialize.agentInfo restores Kairo-answered Full access.
     expect(
       await openChat(true, '', {
         spec: COPILOT_LAUNCH_SPEC,

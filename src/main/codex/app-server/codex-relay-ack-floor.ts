@@ -23,7 +23,7 @@ function itemKey(line: string): { key: string; running: boolean; ends: readonly 
   const params = jsonProperty(message, 'params')
   const item = jsonProperty(params, 'item')
   const threadId = jsonProperty(params, 'threadId')
-  // Orca's cut marker names its item by `itemId`, as a delta does.
+  // Kairo's cut marker names its item by `itemId`, as a delta does.
   const id = jsonProperty(item, 'id') ?? jsonProperty(params, 'itemId')
   const status = jsonProperty(item, 'status')
   const type = jsonProperty(item, 'type')

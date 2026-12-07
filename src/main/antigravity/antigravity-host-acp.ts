@@ -16,19 +16,24 @@ import {
 } from '../../shared/app-lifecycle/identity/app-version'
 import type { AcpHostBackendInput } from '../acp/launch/acp-launch-contract'
 import { resolveProviderChildEnv } from '../provider-process/provider-process-launch'
+import {
+  openLocalRegularFile,
+  readLocalFileBounded
+} from '../filesystem/local-file-io/local-regular-file-read'
+import { ANTIGRAVITY_SETTINGS_MAX_BYTES } from './antigravity-cli-settings'
 import { initializeAntigravityAcp } from './antigravity-acp-runtime-probe'
 import { agyAuthProbeConfigFingerprint } from './agy-non-google-auth'
 import { antigravityTakesSystemPrompt } from '../acp/launch/acp-instructions'
 
 /** The oldest agy shown to run a chat on a home it is given (`--gemini-dir`) and to ignore an
  *  inherited GEMINI_API_KEY unless its own settings pick a key provider (checked on 1.5.5, 1.5.13
- *  and 1.5.16), so Orca passes the key through untouched. */
+ *  and 1.5.16), so Kairo passes the key through untouched. */
 export const ANTIGRAVITY_HOST_ACP_MINIMUM_VERSION = '1.5.5'
 /** agy keeps its sign-in and conversations here and ignores GEMINI_HOME, so this only pins the chat. */
 const AGY_HOME_FOLDER = '.gemini'
 /** Approves tools, not plans; the check launches with it, so a build without it stays managed. */
 export const AGY_SKIP_PERMISSIONS_FLAG = '--dangerously-skip-permissions'
-// agy.exe took 6-7s to list sessions while Orca started, and Windows has no managed fallback.
+// agy.exe took 6-7s to list sessions while Kairo started, and Windows has no managed fallback.
 const PROBE_TIMEOUT_MS = process.platform === 'win32' ? 15_000 : 5_000
 const RECHECK_MS = 5 * 60_000
 const MAX_LOGIN_CHECKS = 32
@@ -47,7 +52,7 @@ export function isCompatibleAntigravityHostAcp(initialized: InitializeResponse):
     Boolean(capabilities.sessionCapabilities?.resume) &&
     // Readiness is checked by listing sessions.
     Boolean(capabilities.sessionCapabilities?.list) &&
-    // A managed agent's identity rides the system prompt; without it Orca's own server runs.
+    // A managed agent's identity rides the system prompt; without it Kairo's own server runs.
     antigravityTakesSystemPrompt(initialized)
   )
 }
@@ -57,7 +62,7 @@ export function antigravityHostAccountHome(homePath: string): AgentSessionAccoun
   return { variable: 'GEMINI_HOME', path: join(homePath, AGY_HOME_FOLDER) }
 }
 
-/** The catalogs listed with the host's agy login: under `launchHome`, or each home Orca itself
+/** The catalogs listed with the host's agy login: under `launchHome`, or each home Kairo itself
  *  resolves it from. */
 export function antigravityHostCatalogFingerprints(launchHome?: string): string[] {
   const homes = new Set(
@@ -84,7 +89,7 @@ export function isAntigravityHostAccountHome(home: AgentSessionAccountHome): boo
 }
 
 /** What `agy acp` answered: serving sessions, a compatible server asking to sign in, a binary
- *  that can't serve Orca's chats, or no answer (hung or crashed). */
+ *  that can't serve Kairo's chats, or no answer (hung or crashed). */
 export type AntigravityHostAcpAnswer = 'ready' | 'signedOut' | 'incompatible' | 'unanswered'
 // Keyed by the binary's identity so an upgrade or reinstall is checked again.
 type HostCheck = {
@@ -260,15 +265,31 @@ export async function agyUsesApiKey(homePath: string): Promise<boolean> {
 }
 
 /** Whether agy's own settings leave it on personal Google sign-in: no model provider and no other
- *  auth type. Settings JSON.parse can't read count as something else. */
+ *  auth type. Settings JSON.parse can't read or exceeding the settings cap count as something else. */
 export async function agySignsInWithPersonalGoogle(homePath: string): Promise<boolean> {
-  const text = await readFile(
-    join(homePath, AGY_HOME_FOLDER, 'antigravity-cli', 'settings.json'),
-    'utf8'
-  ).catch((error: NodeJS.ErrnoException) => (error.code === 'ENOENT' ? null : undefined))
-  // Missing: agy's defaults. Unreadable: unknown, so not the same sign-in.
-  if (text === null || text === undefined) {
-    return text === null
+  const settingsPath = join(homePath, AGY_HOME_FOLDER, 'antigravity-cli', 'settings.json')
+  const opened = await openLocalRegularFile(settingsPath).catch((error: NodeJS.ErrnoException) =>
+    error.code === 'ENOENT' || error.code === 'ENOTDIR' ? null : undefined
+  )
+  // Missing: agy's defaults. Unreadable/non-regular: unknown, so not the same sign-in.
+  if (opened === null || opened === undefined) {
+    return opened === null
+  }
+  let text: string
+  try {
+    if (opened.stats.size > ANTIGRAVITY_SETTINGS_MAX_BYTES) {
+      return false
+    }
+    const buffer = await readLocalFileBounded(
+      opened.handle,
+      ANTIGRAVITY_SETTINGS_MAX_BYTES,
+      opened.stats.size
+    )
+    text = buffer.toString('utf8')
+  } catch {
+    return false
+  } finally {
+    await opened.handle.close().catch(() => undefined)
   }
   try {
     const settings: unknown = JSON.parse(text.replace(/^\uFEFF/, ''))

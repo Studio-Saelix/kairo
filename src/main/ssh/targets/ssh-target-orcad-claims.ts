@@ -236,7 +236,7 @@ export function collectTargetCatalogBlockers(
   return blockers
 }
 
-/** Who holds the target exclusively: a managed Orca server, or an unmigrated legacy owner. */
+/** Who holds the target exclusively: a managed Kairo server, or an unmigrated legacy owner. */
 function targetHolder(
   target: SshTarget
 ): Extract<OrcadMigrationBlocker, { code: 'orcad_migration_target_owned' }>['holder'] | null {

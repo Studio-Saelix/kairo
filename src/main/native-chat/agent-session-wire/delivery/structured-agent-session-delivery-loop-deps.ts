@@ -42,6 +42,8 @@ export type StructuredAgentSessionDeliveryLoopDeps = {
     continuingId?: string,
     next?: AgentJournalSubmission
   ) => Promise<void>
+  /** Re-check account selection at handover so a switch after prepare moves the send. */
+  childOnOtherAccount?: (sessionId: string) => Promise<boolean>
   /** Commits a staged harness switch once the previous harness owes no work. */
   commitPendingProviderSwitch?: (sessionId: string) => Promise<boolean>
   /** Clears pending provider handoff after the new harness accepts a turn. */
@@ -81,12 +83,19 @@ export type StructuredAgentSessionDeliveryLoopDeps = {
   acquireAborts: Pick<StructuredAgentSessionAcquireAborts, 'begin'>
   recordRanOptions?: StructuredAgentSessionRanRecorder
   turnContext?: StructuredAgentSessionTurnContext | undefined
+  /** Snapshots the workspace before a new top-level turn starts so rewind can restore files. */
+  captureTurnBaseline?: (
+    sessionId: string,
+    clientMessageId: string,
+    signal?: AbortSignal,
+    skipSnapshot?: boolean
+  ) => Promise<void>
 }
 
 export type LaunchToolsRefresh = 'due' | 'not-due' | 'pending'
 
 /**
- * `launchTools.outdated` (no I/O) says Orca wrote some tools a chat may use since its child launched;
+ * `launchTools.outdated` (no I/O) says Kairo wrote some tools a chat may use since its child launched;
  * only `changed` says they are this chat's, so an edit to tools it doesn't get never restarts it.
  * Owed work is read once, and only when a refresh could follow.
  */

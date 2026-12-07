@@ -1,4 +1,4 @@
-/** Pairing offers requested by this host's owner: the desktop's Settings and `orca pair` mint the same offers. */
+/** Pairing offers requested by this host's owner: the desktop's Settings and `kairo pair` mint the same offers. */
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { MobileRelayMintFailure } from '../../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type { PairingAdminRpcContext } from '../../core'
@@ -64,7 +64,7 @@ function noPairingAddress(
   return pairingUnavailable(
     'invalid_advertised_endpoint',
     scope === 'mobile'
-      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through Orca Relay.`
+      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through Kairo Relay.`
       : LOOPBACK_PINNED_GUIDANCE
   )
 }
@@ -111,6 +111,9 @@ export async function requestMobilePairingOffer(
   const offer = await server.createMobilePairingOffer({
     address: ip,
     connectionMode: args.connectionMode,
+    // A Relay offer with no direct candidate advertises nothing a phone could dial, so it never
+    // widens the listener beyond loopback for it, now or at a later launch (#36632, #53751).
+    ...(ip ? {} : { exposure: 'as-bound' as const, reach: 'relay' as const }),
     rotate: args.rotate,
     name: `Mobile ${new Date().toLocaleDateString()}`,
     offerTtlMs: args.offerTtlMs,
@@ -175,15 +178,15 @@ function ownerRelayGuidance(
     return null
   }
   if (failure.code === 'relay_signed_out') {
-    return 'Orca Relay needs this host signed in to Orca. Run `orca auth login` here, then retry.'
+    return 'Kairo Relay needs this host signed in to Kairo. Run `orca auth login` here, then retry.'
   }
   if (failure.code === 'relay_not_entitled') {
-    return 'Orca Relay isn’t included with the Orca account this host is signed in to.'
+    return 'Kairo Relay isn’t included with the Kairo account this host is signed in to.'
   }
   if (failure.stage === 'provider_missing') {
-    return 'Orca Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
+    return 'Kairo Relay isn’t running on this host yet. Retry in a moment; `orca auth status` shows whether this host is signed in.'
   }
-  return loopbackPinned ? 'Orca Relay could not create a pairing invite. Retry.' : null
+  return loopbackPinned ? 'Kairo Relay could not create a pairing invite. Retry.' : null
 }
 
 export async function createOwnerPairingOffer(

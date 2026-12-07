@@ -1,4 +1,4 @@
-// A new bot's first screen, read from its Home Chat: Orca's kickoff turn until the bot speaks, and why
+// A new bot's first screen, read from its Home Chat: Kairo's kickoff turn until the bot speaks, and why
 // that turn failed. The desktop and the phone draw it from the same transcript.
 import type { NativeChatMessage } from '../native-chat/native-chat-types'
 import type { AgentSessionLatestTurn } from '../agent-session/agent-session-wire'
@@ -43,7 +43,7 @@ function firstScreenFactsOf(message: NativeChatMessage): { spoke: boolean; impor
   return facts
 }
 
-/** Orca's kickoff turn until the bot speaks, or the owner writes; null for any other chat. */
+/** Kairo's kickoff turn until the bot speaks, or the owner writes; null for any other chat. */
 export function nativeChatFirstScreen(
   messages: readonly NativeChatMessage[],
   turnEnded: boolean,

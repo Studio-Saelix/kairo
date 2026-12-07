@@ -1,5 +1,5 @@
-// The Orca accounts and invited emails a bot is shared with (Bot.shares). The host owns the list and
-// publishes it in its hello; Orca Cloud mirrors it, resolves invites and relays teammates' accepts.
+// The Kairo accounts and invited emails a bot is shared with (Bot.shares). The host owns the list and
+// publishes it in its hello; Kairo Cloud mirrors it, resolves invites and relays teammates' accepts.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
@@ -67,11 +67,11 @@ export function botItemActivityMarksSchema() {
 
 /** A bot's fields for its people beyond the owner. Older hosts drop both. */
 export const BotSharePeopleFields = {
-  /** Each teammate's own `itemsSeen`, by Orca account. */
+  /** Each teammate's own `itemsSeen`, by Kairo account. */
   itemsSeenBy: lazyZodSchema(() =>
     z.record(z.string(), z.number().int().nonnegative()).optional().catch(undefined)
   ),
-  /** Each teammate's own `itemActivityMarks`, by Orca account. */
+  /** Each teammate's own `itemActivityMarks`, by Kairo account. */
   itemActivityMarksBy: lazyZodSchema(() =>
     z.record(z.string(), botItemActivityMarksSchema()).optional().catch(undefined)
   ),
@@ -82,13 +82,16 @@ export const BotSharePeopleFields = {
     z
       .object({
         accountId: z.string(),
-        ownerName: z.string().nullable(),
+        ownerName: z
+          .string()
+          .nullable()
+          .transform((value) => value?.trim() || null),
         /** The owner's Home Chat, once opened, so a view of his workspace knows its Home tab. */
         ownerHomeSessionId: z.string().optional(),
         teammates: z.array(
           z.object({
             accountId: z.string(),
-            name: z.string(),
+            name: z.string().transform((value) => value.trim()),
             /** They accepted, so their workspace opens; older hosts drop it. */
             joined: z.literal(true).optional(),
             /** Their Home Chat, once opened, so a view of their workspace knows its Home tab. */
@@ -102,7 +105,7 @@ export const BotSharePeopleFields = {
 }
 export type BotAccountShare = Extract<BotShare, { kind: 'account' }>
 
-/** Read entry by entry, so one a newer Orca wrote (or a bad one) is dropped, never the whole list. */
+/** Read entry by entry, so one a newer Kairo wrote (or a bad one) is dropped, never the whole list. */
 export const BotSharesSchema = lazyZodSchema(() =>
   z
     .array(z.unknown())
@@ -146,7 +149,7 @@ export function withBotSharesEmailed(
 }
 
 /**
- * An invite signed in as an Orca account, applied to the list as the host has it now: null when
+ * An invite signed in as a Kairo account, applied to the list as the host has it now: null when
  * the share is gone or no longer that email's (removed while the cloud resolved it). An account
  * already on the list keeps its own share, and the invite goes. A repeat for the account share, by
  * its account, gives it the name it carries. The same list back: nothing to write.

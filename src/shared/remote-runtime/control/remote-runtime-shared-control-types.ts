@@ -59,6 +59,8 @@ export type SharedControlLogicalSubscription<TResult = unknown> = {
   channelCapabilities?: readonly RuntimeCapability[]
   /** Background traffic, as the stream's own socket marked its opening request. */
   idlePassive?: boolean
+  /** The paired machine's own host it is relayed to, with every call on its channel. */
+  executionHost?: `runtime:${string}`
 }
 
 export type SharedControlReadyWaiter = {
@@ -136,7 +138,7 @@ export type RemoteRuntimeSharedControlConnectionOptions = {
   clientCapabilities?: readonly RuntimeCapability[]
   isManuallyDisconnected?: () => boolean
   isCapabilityPaused?: () => boolean
-  /** Orca's own idle stop holds this server down: no socket is opened or retried until cleared. */
+  /** Kairo's own idle stop holds this server down: no socket is opened or retried until cleared. */
   isIdleStopped?: () => boolean
   /** The server closed this socket saying it stopped idle, before the close is handled. */
   onIdleStop?: () => void

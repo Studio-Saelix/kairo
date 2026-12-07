@@ -9,7 +9,8 @@ import type {
 } from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import {
   ORCAD_RECOVERY_CHANGED_STATE_CODE,
-  isOrcadUncountedTerminalsDeferral
+  isOrcadUncountedTerminalsDeferral,
+  isOrcadUpdateChatsDeferral
 } from '../../shared/remote-runtime/orcad-lifecycle/orcad-managed-runtime'
 import { MANAGED_SERVER_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/protocol/host-runtime-capabilities'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -22,7 +23,7 @@ import { formatManagedServerStatus } from './managed-server-format'
 import { reportAfterClosedConnection } from './managed-server-reconnect'
 
 const UNSUPPORTED_MESSAGE =
-  'This Orca runtime cannot manage servers over SSH. Run this on the computer whose Orca desktop app deployed the server, after updating Orca there.'
+  'This Kairo runtime cannot manage servers over SSH. Run this on the computer whose Kairo desktop app deployed the server, after updating Kairo there.'
 
 // Windows promotion and readiness waits can take ten minutes; allow headroom on slow hosts.
 export const MANAGED_SERVER_ACTION_TIMEOUT_MS = 20 * 60_000
@@ -96,7 +97,7 @@ function report<TResult extends Outcome, TSettled extends TResult['outcome']>(
 ): void {
   const result = response.result
   if (!isSettled(result, settled)) {
-    const reason = result.reason ?? `The managed Orca server action was ${result.outcome}.`
+    const reason = result.reason ?? `The managed Kairo server action was ${result.outcome}.`
     const step = nextStep?.(result)
     throw new RuntimeClientError(
       `managed_server_${result.outcome}`,
@@ -149,12 +150,13 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
           ? `Already on ${result.activeVersion}.`
           : `Updated ${result.environment.name} to ${result.activeVersion}.`,
       (result) =>
-        !endInProcessTerminals &&
-        result.outcome === 'deferred' &&
-        result.forceable === true &&
-        isOrcadUncountedTerminalsDeferral(result.code)
-          ? 'To update anyway, re-run with --force --yes: it goes ahead only if no terminal daemon is running, and terminals the server runs itself end.'
-          : null
+        endInProcessTerminals || result.outcome !== 'deferred'
+          ? null
+          : isOrcadUpdateChatsDeferral(result.code)
+            ? 'To update anyway, re-run with --force --yes: any running chats end their current turns.'
+            : result.forceable === true && isOrcadUncountedTerminalsDeferral(result.code)
+              ? 'To update anyway, re-run with --force --yes: it goes ahead only if no terminal daemon is running, and terminals the server runs itself end.'
+              : null
     )
   },
   'environment rollback': async (context) => {

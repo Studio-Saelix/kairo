@@ -24,7 +24,7 @@ export function automationNextRunDisplay(
       scheduledAt: null
     }
   }
-  // An events-only automation has no next run, only the schedule no Orca reaches.
+  // An events-only automation has no next run, only the schedule no Kairo reaches.
   if (!hasAutomationSchedule(automation)) {
     return { label: t('automations.botEvents.nextRun', 'Runs on events'), scheduledAt: null }
   }

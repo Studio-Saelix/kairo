@@ -9,7 +9,7 @@ import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 
 // The pending notice's advice must start the failed chat's turn when its sender follows it, from
-// whichever mailbox Orca's own routing delivered the notice to.
+// whichever mailbox Kairo's own routing delivered the notice to.
 
 vi.mock(
   '../../../../../bots/bot-session-tabs',
@@ -56,7 +56,7 @@ afterEach(() => {
   harness.cleanup()
 })
 
-/** `sender` asks Docs, Docs's chat never starts for it, and the notice goes where Orca routes it. */
+/** `sender` asks Docs, Docs's chat never starts for it, and the notice goes where Kairo routes it. */
 async function notStartedNotice(sender: string) {
   const asked = await mail.sent(sender, { to: 'bot:Docs', type: 'question', body: 'b' })
   const request = mail.db.getMessageById(asked.message.id)!

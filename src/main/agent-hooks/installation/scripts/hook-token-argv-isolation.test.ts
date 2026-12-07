@@ -34,6 +34,7 @@ import { getManagedScript as getCodexScript } from '../../../codex/hooks/definit
 import { buildCommandCodeManagedScript } from '../../../command-code/command-code-managed-script'
 import { getManagedScript as getCopilotScript } from '../../../copilot/copilot-managed-script'
 import { getManagedScript as getCursorScript } from '../../../cursor/hook-script'
+import { getManagedScript as getGeminiScript } from '../../../gemini/hook-service'
 import { getGrokManagedScript } from '../../../grok/grok-hook-script'
 import { buildPosixAgentHookPostCommand, buildPosixFormHookPostCommand } from './hook-post-command'
 
@@ -66,11 +67,11 @@ describe('agent hook token auth and argv isolation', () => {
         req.on('end', () => {
           const body = Buffer.concat(chunks).toString('utf8')
           received.push({ url: req.url ?? '', headers: req.headers, body })
-          if (!isMatchingAgentHookToken(req.headers['x-orca-agent-hook-token'], SECRET_TOKEN)) {
+          if (!isMatchingAgentHookToken(req.headers['x-kairo-agent-hook-token'], SECRET_TOKEN)) {
             res.writeHead(403).end()
             return
           }
-          if (req.headers['x-orca-hook-decision'] === 'claude-pre-tool-use-v1') {
+          if (req.headers['x-kairo-hook-decision'] === 'claude-pre-tool-use-v1') {
             res.writeHead(200, { 'content-type': 'application/json' })
             res.end(
               '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}'
@@ -94,7 +95,7 @@ describe('agent hook token auth and argv isolation', () => {
     })
 
     it('keeps hook and launch tokens off curl argv across all POSIX scripts and fallbacks', async () => {
-      const endpointDir = join(workDir, 'Application Support', 'orca', 'agent-hooks')
+      const endpointDir = join(workDir, 'Application Support', 'kairo', 'agent-hooks')
       const endpointFile = join(endpointDir, 'endpoint.env')
       expect(
         writeEndpointFile(endpointDir, endpointFile, {
@@ -168,6 +169,13 @@ describe('agent hook token auth and argv isolation', () => {
           script: getCursorScript('posix'),
           pathname: '/hook/cursor',
           payload: '{"event":"afterAgentResponse"}',
+          expectLaunch: true
+        },
+        {
+          name: 'gemini',
+          script: getGeminiScript('posix'),
+          pathname: '/hook/gemini',
+          payload: '{"hook_event_name":"AfterAgent"}',
           expectLaunch: true
         },
         {
@@ -270,7 +278,7 @@ describe('agent hook token auth and argv isolation', () => {
             throw new Error(`Expected received hook request for ${testCase.name}`)
           }
           expect(req.url).toBe(testCase.pathname)
-          expect(req.headers['x-orca-agent-hook-token']).toBe(SECRET_TOKEN)
+          expect(req.headers['x-kairo-agent-hook-token']).toBe(SECRET_TOKEN)
           if (testCase.expectLaunch) {
             if (String(req.headers['content-type'] ?? '').includes('application/json')) {
               const merged = mergeAgentHookRequestHeaders(JSON.parse(req.body), req.headers)
@@ -289,7 +297,7 @@ describe('agent hook token auth and argv isolation', () => {
         }
       }
 
-      // Stale endpoint.curl (e.g. rollback/older Orca) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
+      // Stale endpoint.curl (e.g. rollback/older Kairo) and stale pane-<id>.curl must be ignored/refreshed, never sending stale credentials.
       const metaDir = join(endpointDir, 'hook-metadata')
       const paneCurlPath = join(metaDir, `pane-${PANE_KEY.replace(/[:/]/g, '_')}.curl`)
       const staleMetaB64 = Buffer.from(
@@ -298,10 +306,10 @@ describe('agent hook token auth and argv isolation', () => {
       ).toString('base64')
       writeFileSync(
         join(endpointDir, AGENT_HOOK_CURL_CONFIG_FILE_NAME),
-        'header = "X-Orca-Agent-Hook-Token: stale-token"\n',
+        'header = "X-Kairo-Agent-Hook-Token: stale-token"\n',
         { mode: 0o600 }
       )
-      writeFileSync(paneCurlPath, `header = "X-Orca-Agent-Hook-Meta: ${staleMetaB64}"\n`, {
+      writeFileSync(paneCurlPath, `header = "X-Kairo-Agent-Hook-Meta: ${staleMetaB64}"\n`, {
         mode: 0o600
       })
       writeFileSync(argvLog, '')
@@ -331,7 +339,7 @@ describe('agent hook token auth and argv isolation', () => {
       expect(staleCode).toBe(0)
       expect(received.length).toBe(beforeStale + 1)
       const staleReq = received.at(-1)
-      expect(staleReq?.headers['x-orca-agent-hook-token']).toBe(SECRET_TOKEN)
+      expect(staleReq?.headers['x-kairo-agent-hook-token']).toBe(SECRET_TOKEN)
       expect(
         mergeAgentHookRequestHeaders(JSON.parse(staleReq?.body ?? '{}'), staleReq?.headers ?? {})
       ).toMatchObject({ launchToken: SECRET_LAUNCH })

@@ -22,7 +22,7 @@ export const WebhookView = lazyZodSchema(() =>
     botId: z.string().min(1),
     state: z.enum(['pending', 'live', 'paused', 'orphaned']),
     epoch: z.number().int().nonnegative(),
-    // Always 1; sent for older Orca, unread here.
+    // Always 1; sent for older Kairo, unread here.
     hostGen: z.number().int().nonnegative().optional(),
     keyGeneration: z.number().int().nonnegative(),
     /** Without the key. */
@@ -60,7 +60,7 @@ export const WebhookRevealed = lazyZodSchema(() => z.object({ key: z.string().mi
 export const WebhookRotated = lazyZodSchema(() =>
   z.object({ cancelledCalls: z.number().int().nonnegative() })
 )
-// Only a secret Orca generates comes back, for the owner to paste into the sender.
+// Only a secret Kairo generates comes back, for the owner to paste into the sender.
 export const WebhookSecretSet = lazyZodSchema(() =>
   z.object({ secret: z.string().min(1).optional() })
 )

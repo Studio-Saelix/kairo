@@ -26,7 +26,7 @@ export type UsageStatusCopySource = {
   }
 }
 
-function isUsageRateLimitError(p: UsageStatusCopySource): boolean {
+export function isUsageRateLimitError(p: UsageStatusCopySource): boolean {
   const failureKind = p.usageMetadata?.failureKind
   // Structured failure kinds outrank wording that may only name the unread rate limits.
   if (failureKind && failureKind !== 'unknown') {
@@ -127,7 +127,7 @@ export function getProviderUsageStatusLabel(
           'auto.components.status.bar.tooltip.claude.waiting.label',
           'Updates when Claude runs'
         )
-      // Why: Orca never refreshes a Claude login; only an older host that still does reports these.
+      // Why: Kairo never refreshes a Claude login; only an older host that still does reports these.
       case 'refreshable-credentials-without-token':
       case 'delegated-refresh-required':
         return t('auto.components.status.bar.tooltip.1804cd8c3f', 'Refreshing sign-in')
@@ -164,7 +164,7 @@ export function getProviderUsageStatusLabel(
   ) {
     return t('auto.components.status.bar.tooltip.minimax.expired.label', 'Sign-in expired')
   }
-  // Cursor-agent owns token rotation; signing into its CLI repairs expiry, not another Orca fetch.
+  // Cursor-agent owns token rotation; signing into its CLI repairs expiry, not another Kairo fetch.
   if (p.provider === 'cursor' && p.usageMetadata?.failureKind === 'stale-token') {
     return t('auto.components.status.bar.tooltip.cursor.expired.label', 'Sign-in expired')
   }

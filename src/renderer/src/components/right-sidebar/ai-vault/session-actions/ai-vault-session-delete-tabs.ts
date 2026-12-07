@@ -144,7 +144,7 @@ export async function executeAiVaultSessionDeleteWithTabClose(args: {
     if (closeTabs(args.session) > 0) {
       closedAny = true
     } else if (!closedAny) {
-      // No open Orca surface owns this session, so retrying cannot release an external lock.
+      // No open Kairo surface owns this session, so retrying cannot release an external lock.
       break
     }
     await waitForRelease()

@@ -52,8 +52,8 @@ export const BotToolFinishSignIn = lazyZodSchema(() =>
   })
 )
 
-// Orca's own sign-in run on the bot's host for the calling device. `routed`: the device opens the
-// page in Orca's browser routed to the host, whose own listener takes the return; `paste`: the device
+// Kairo's own sign-in run on the bot's host for the calling device. `routed`: the device opens the
+// page in Kairo's browser routed to the host, whose own listener takes the return; `paste`: the device
 // sends back the query of the address its browser ended on.
 export const BotToolSignInStart = lazyZodSchema(() =>
   z.object({

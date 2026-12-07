@@ -52,7 +52,7 @@ export const devicePairedRuntimeLoopback = defineFixture({
         notification={{
           kind: 'device-paired',
           deviceId: 'dev-loopback-1',
-          deviceName: 'Remote Orca',
+          deviceName: 'Remote Kairo',
           scope: 'runtime',
           source: 'loopback',
           pairedAt: 1_760_000_000_000
@@ -73,7 +73,7 @@ export const revoked = defineFixture({
         notification={{
           kind: 'device-paired',
           deviceId: 'dev-loopback-1',
-          deviceName: 'Remote Orca',
+          deviceName: 'Remote Kairo',
           scope: 'runtime',
           source: 'loopback',
           pairedAt: 1_760_000_000_000

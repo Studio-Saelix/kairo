@@ -22,7 +22,7 @@ function ShareLine(): React.JSX.Element {
   return <p>{useBotShareLine(OWNED) ?? 'none'}</p>
 }
 
-/** The real catalog, as main says whether this account's Orca Cloud takes shares. */
+/** The real catalog, as main says whether this account's Kairo Cloud takes shares. */
 async function cloudTakesShares(sharing: boolean | null): Promise<void> {
   Reflect.set(window, 'api', {
     sharedBotHosts: {

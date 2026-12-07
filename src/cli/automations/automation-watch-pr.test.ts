@@ -27,7 +27,7 @@ afterEach(() => {
 type Host = { github?: unknown; ciFinished?: boolean }
 
 /** The `automation.create` params `kairo automations watch-pr <argv>` sends a host whose bot has
- *  GitHub, on an Orca Cloud that sends github.ci_finished unless the host says otherwise. */
+ *  GitHub, on a Kairo Cloud that sends github.ci_finished unless the host says otherwise. */
 async function watchPr(argv: string[], host: Host = {}): Promise<Record<string, unknown>> {
   vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
   const paths = COMMAND_SPECS.flatMap((spec) => specPaths(spec))
@@ -73,7 +73,7 @@ describe('automations watch-pr', () => {
     expect(params.bot).toMatchObject({ botId: 'bot-1', resultsTo: 'chat' })
   })
 
-  it('waits on ci_passed and ci_failed where the Orca Cloud does not send ci_finished', async () => {
+  it('waits on ci_passed and ci_failed where the Kairo Cloud does not send ci_finished', async () => {
     const params = await watchPr([PR, '--bot', 'ranger'], { ciFinished: false })
     expect(params.on).toMatchObject(rules(['ci_passed', 'ci_failed', ...OTHER_RULES]))
     expect(params.on).toHaveLength(8)

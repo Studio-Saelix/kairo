@@ -26,7 +26,7 @@ function toPublishedSchema(
   title: string,
   description: string
 ): PluginJsonSchema {
-  // Why input side: authors write what Orca reads, before defaults and transforms apply.
+  // Why input side: authors write what Kairo reads, before defaults and transforms apply.
   const generated = z.toJSONSchema(schema, {
     io: 'input',
     target: 'draft-2020-12',

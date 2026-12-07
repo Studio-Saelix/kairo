@@ -17,7 +17,7 @@ import type { BotChatHost } from './bot-chat-session'
 
 export { botMessageBody, type BotRunFields } from './bot-run-message-body'
 
-/** Who a bot chat's message is from: absent, a person; else another agent, or one of Orca's own turns. */
+/** Who a bot chat's message is from: absent, a person; else another agent, or one of Kairo's own turns. */
 export type BotChatSender =
   | AgentMessageSource
   | 'bot-created'

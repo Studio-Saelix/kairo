@@ -25,7 +25,7 @@ export type SessionSearchDiscovery = {
 }
 
 function searchDiscoveryRoots(roots: SessionSearchScanRoots): AiVaultScanOptions {
-  // Search already reads Orca-owned conversations from the journal.
+  // Search already reads Kairo-owned conversations from the journal.
   const { antigravityChatBrainDir: _managedBrain, ...externalRoots } = roots
   return { ...externalRoots, includeAntigravityIdeSessions: true }
 }

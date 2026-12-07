@@ -210,7 +210,7 @@ async function isIssueCommandUntracked(
     return false
   }
   try {
-    // icase: macOS/Windows check a committed `.Orca/issue-command` out as this very file.
+    // icase: macOS/Windows check a committed `.Kairo/issue-command` out as this very file.
     const { stdout } = await gitExecFileAsync(
       ['ls-files', '-z', '--', `:(icase,literal)${ORCA_DIR}/${ISSUE_COMMAND_FILENAME}`],
       gitOptionsForWorktree(repoPath, typeof options === 'function' ? options() : options)

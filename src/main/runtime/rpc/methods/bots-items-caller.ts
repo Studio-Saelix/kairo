@@ -42,7 +42,7 @@ type CallerRuntime = Pick<
 >
 
 /** The items a call may reach, by the caller the host verified (a chat's or worker's session, a
- *  paired Orca), else the terminal its call names; never a claimed session id. */
+ *  paired Kairo), else the terminal its call names; never a claimed session id. */
 export function itemsAccess(
   context: Pick<RpcContext, 'runtime' | 'orchestrationCaller'> &
     Partial<Pick<RpcContext, 'callerScope' | 'orchestrationCompatibilityEvidence'>>

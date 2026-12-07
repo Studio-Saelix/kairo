@@ -15,7 +15,7 @@ let partitions: string
 let listPath: string
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'orca-partition-deletes-'))
+  root = mkdtempSync(join(tmpdir(), 'kairo-partition-deletes-'))
   partitions = join(root, 'Partitions')
   listPath = browserRoutePartitionPendingDeletesPath(
     join(root, 'profiles', 'a', 'browser-route-partition-bindings.json')
@@ -95,16 +95,16 @@ it('never deletes a listed path that is not strictly inside Partitions', async (
 })
 
 it('compares Windows partition folders case-insensitively', async () => {
-  const winRoot = 'C:\\Users\\Me\\AppData\\Orca\\Partitions'
+  const winRoot = 'C:\\Users\\Me\\AppData\\Kairo\\Partitions'
   expect(browserRoutePartitionDirectoryKey(`${winRoot}\\Abc`, win32.resolve)).toBe(
     browserRoutePartitionDirectoryKey(
-      'c:\\users\\me\\appdata\\orca\\partitions\\abc',
+      'c:\\users\\me\\appdata\\kairo\\partitions\\abc',
       win32.resolve
     )
   )
   writeFileSync(
     listPath,
-    JSON.stringify(['c:\\USERS\\me\\appdata\\orca\\PARTITIONS\\abc', `${winRoot}\\..\\x`])
+    JSON.stringify(['c:\\USERS\\me\\appdata\\kairo\\PARTITIONS\\abc', `${winRoot}\\..\\x`])
   )
   const removed: string[] = []
   await deletePendingBrowserRoutePartitionDirectories({
@@ -116,7 +116,7 @@ it('compares Windows partition folders case-insensitively', async () => {
     },
     resolvePath: win32.resolve
   })
-  expect(removed).toEqual(['c:\\USERS\\me\\appdata\\orca\\PARTITIONS\\abc'])
+  expect(removed).toEqual(['c:\\USERS\\me\\appdata\\kairo\\PARTITIONS\\abc'])
 })
 
 it('keeps a folder queued while an earlier delete is in flight', async () => {

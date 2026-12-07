@@ -1,4 +1,4 @@
-/** Name children by stable Orca session id; provider ids rotate on clear. Reject cross-host claims; retain worker handles for non-orchestration surfaces.
+/** Name children by stable Kairo session id; provider ids rotate on clear. Reject cross-host claims; retain worker handles for non-orchestration surfaces.
  * Pin the CLI by absolute launcher and user-data path because login shells can reorder PATH; older CLIs refuse the structured marker.
  * Reuse the PTY CLI-path rule: Kairo installs its own `kairo` command on every platform. Never fall back to bare or inherited launchers.
  * Empty remote selectors to mask the parent env; explicit flags still work, and login profiles can re-export selectors.
@@ -40,7 +40,7 @@ export const STRUCTURED_CHILD_ENV_TO_DELETE: readonly string[] = [
   ORCA_SCRUB_SAFE_PANE_ENV,
   ORCA_SCRUB_SAFE_LAUNCH_ENV,
   ...AGENT_HOOK_RUNTIME_ENV_KEYS,
-  // Orca's own layout path, as in terminals (build-mode-env.ts).
+  // Kairo's own layout path, as in terminals (build-mode-env.ts).
   // oxlint-disable-next-line unicorn/no-typeof-undefined -- undeclared outside dark builds; a bare read throws.
   ...(typeof ORCA_LAYOUT_OWNER !== 'undefined' && ORCA_LAYOUT_OWNER === 'main'
     ? LAYOUT_OWNER_ENV_KEYS
@@ -63,7 +63,7 @@ export function sealStructuredSessionChild(input: {
   inheritedEnvToDelete: readonly string[]
   cliRuntimeCommand?: string
 }): SealedStructuredSessionChild {
-  // Why: pair before naming the child so this app's CLI dir stays ahead of a runtime dir holding another `orca`.
+  // Why: pair before naming the child so this app's CLI dir stays ahead of a runtime dir holding another `kairo`.
   const paired = input.cliRuntimeCommand
     ? withCliRuntimeOnPath(input.cliRuntimeCommand, input.env, { platform: process.platform })
     : input.env
@@ -143,7 +143,7 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
 }
 
 /** A sealed child's environment without its caller identity; the structured marker stays, so
- *  Orca's CLI refuses to guess a caller rather than name another chat. */
+ *  Kairo's CLI refuses to guess a caller rather than name another chat. */
 export function withoutCallerIdentity(
   env: Readonly<Record<string, string>>,
   envToDelete: readonly string[]

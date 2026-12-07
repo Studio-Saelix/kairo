@@ -1,4 +1,4 @@
-// Orca's turn handing an agent a workspace: the chat draws it as a divider naming the workspace, and the
+// Kairo's turn handing an agent a workspace: the chat draws it as a divider naming the workspace, and the
 // owner's goal (if any) as their own words, never as the turn's text, which is the agent's context.
 import type { AgentJournalItemBody } from '../agent-session/journal/agent-session-journal-types'
 import type { NativeChatBlock } from './native-chat-types'

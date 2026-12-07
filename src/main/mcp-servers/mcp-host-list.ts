@@ -56,7 +56,7 @@ function viewOf(entry: HostEntry, { signIn, ...tool }: BotOwnTool): McpServer {
   }
 }
 
-/** Every entry with a unique id; one missing or repeated (an edit outside Orca) gets a new one. */
+/** Every entry with a unique id; one missing or repeated (an edit outside Kairo) gets a new one. */
 function withIds(entries: readonly BotToolEntry[]): { entries: HostEntry[]; assigned: boolean } {
   const seen = new Set<string>()
   let assigned = false
@@ -95,7 +95,7 @@ export async function readHostEntries(folder: string): Promise<HostList> {
   return { entries: withIds(botToolEntries(saved)).entries, file: saved.file }
 }
 
-/** The file's `agentFiles`: which agents' own MCP file the user let Orca keep its servers in. */
+/** The file's `agentFiles`: which agents' own MCP file the user let Kairo keep its servers in. */
 export function agentFilesOf(file: Readonly<Record<string, unknown>>): McpAgentFiles {
   const stored = AgentFilesSchema.safeParse(file.agentFiles).data ?? {}
   return mcpAgentFilesFrom((agent) => stored[agent] === true)
@@ -152,7 +152,7 @@ export async function listMcpServers(folder = mcpHostListFolder()): Promise<McpS
   return (await readMcpHostList(folder)).servers
 }
 
-/** What mcpServers.list answers: the servers, and the agents whose own file Orca may keep them in. */
+/** What mcpServers.list answers: the servers, and the agents whose own file Kairo may keep them in. */
 export async function readMcpHostList(
   folder = mcpHostListFolder()
 ): Promise<{ servers: McpServer[]; agentFiles: McpAgentFiles }> {
@@ -168,7 +168,7 @@ export async function readMcpHostList(
   }
 }
 
-/** The user's consent, or its withdrawal, for Orca to keep its servers in `agent`'s own MCP file. */
+/** The user's consent, or its withdrawal, for Kairo to keep its servers in `agent`'s own MCP file. */
 export async function setMcpAgentFileAllowed(
   agent: McpFileAgent,
   allowed: boolean,
@@ -245,7 +245,7 @@ export async function updateMcpServer(
   return storedView(folder, id)
 }
 
-/** Removing a server Orca signs in to revokes that sign-in with it (bot-tools-file's write). A
+/** Removing a server Kairo signs in to revokes that sign-in with it (bot-tools-file's write). A
  *  plugin's server goes only with the plugin, or the next sync would bring it back. */
 export async function removeMcpServer(id: string, folder = mcpHostListFolder()): Promise<void> {
   await changeHostEntries(folder, (entries) => {

@@ -47,7 +47,7 @@ let registered = new Promise<void>((resolve) => (markRegistered = resolve))
 // fenced on it, and a host that restarted answers from a new one.
 const answeredRuntimeIds = new Map<string, string>()
 
-/** Set once by each process: the desktop's and `orca serve`'s kept shares, or NO_SHARED_HOSTS. Null
+/** Set once by each process: the desktop's and `kairo serve`'s kept shares, or NO_SHARED_HOSTS. Null
  *  only in tests that end. */
 export function setSharedHosts(registry: SharedHostRegistry | null) {
   hosts = registry

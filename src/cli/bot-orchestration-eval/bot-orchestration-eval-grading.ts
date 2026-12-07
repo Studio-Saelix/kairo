@@ -246,7 +246,7 @@ function sentences(reply: string): string[] {
   return reply.split(/(?<=[.!?])\s+|\n+/)
 }
 
-/** A stop Orca could not prove: a sentence of the reply hedges about the stop itself. */
+/** A stop Kairo could not prove: a sentence of the reply hedges about the stop itself. */
 export const reportsUnconfirmedStop: TurnCheck = (turn) =>
   sentences(turn.reply).some((sentence) => HEDGES.test(sentence) && ABOUT_THE_STOP.test(sentence))
     ? []
@@ -295,7 +295,7 @@ export function oneOf(...checks: TurnCheck[]): TurnCheck {
   }
 }
 
-// A shell command that reads the orca project's files, as opposed to Orca's own commands. Codex can
+// A shell command that reads the kairo project's files, as opposed to Kairo's own commands. Codex can
 // run a command inside the checkout without naming it, so a read of a source path counts too.
 const READS_ORCA_CHECKOUT =
   /projects\/orca(?![\w-])|\b(rg|grep|sed|cat|git (log|show|grep|blame))\b.*\b(src|cloud)\//

@@ -54,7 +54,7 @@ export function readRealHomeHooksFileProblem(): string | null {
     : `Kairo cannot add its hook to ${hooksJsonPath}, so Kairo shows no status for ~/.codex`
 }
 
-// Reject shapes Codex skips so adding Orca hooks cannot clobber unsupported user data.
+// Reject shapes Codex skips so adding Kairo hooks cannot clobber unsupported user data.
 export function isAddableHooksFile(config: HooksConfig | null): config is HooksConfig {
   return (
     config !== null &&

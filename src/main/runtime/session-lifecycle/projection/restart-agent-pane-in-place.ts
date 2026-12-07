@@ -15,7 +15,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 export type AgentPaneRestartRefusal =
   /** Not a live terminal of this host's own (an SSH relay or another server's pane). */
   | 'not_local'
-  /** A client viewing the pane would be left on a dead pane by an older Orca. */
+  /** A client viewing the pane would be left on a dead pane by an older Kairo. */
   | 'viewer_cannot_follow'
   | 'no_resume_command'
   | 'busy'
@@ -132,7 +132,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
       ) {
         return refuse('busy')
       }
-      // A conversation started outside Orca holds no claim; it may have appeared during that await.
+      // A conversation started outside Kairo holds no claim; it may have appeared during that await.
       if (await liveElsewhere()) {
         return refuse('busy')
       }
@@ -249,7 +249,7 @@ export abstract class OrcaRuntimeWithRestartAgentPaneInPlace extends OrcaRuntime
     }
   }
 
-  /** What a restart refuses last, with no await before its stop: a viewer an older Orca would
+  /** What a restart refuses last, with no await before its stop: a viewer an older Kairo would
    *  leave on a dead pane, or a saved layout that gives the pane to another terminal or lacks its
    *  tab, so the binding retire after the stop would refuse. Reads the partition the retire reads. */
   protected restartRefusalBeforeStop(

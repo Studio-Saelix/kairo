@@ -169,6 +169,7 @@ export function provenOutcome(
 ): Partial<LegacyJournalRetirementOutcome> {
   return {
     outcome,
+    ...(outcome === 'delete_failed' ? { delete_step: 'helper', delete_errno: 'other' } : {}),
     // Counts that cover every page; a walk resumed from progress without them covers fewer.
     completeness: proven.whole ? 'complete' : 'partial',
     cumulative: proven.whole && proven.counts !== null,
@@ -179,12 +180,20 @@ export function provenOutcome(
   }
 }
 
+export function createLegacyRetirementHold(
+  layout: JournalLegacyProof['layout'],
+  { proof, store }: LegacyProofObservation,
+  { counts, whole }: JournalLegacyProof['walked']
+): LegacySourceHeld {
+  return { version: 2, phase: 'held', layout, proof, store, counts, whole }
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /**
- * The original as the last older-Orca reconcile absorbed it, so the content proof reads what this
+ * The original as the last older-Kairo reconcile absorbed it, so the content proof reads what this
  * store has already taken in; null keeps the original for this attempt.
  */
 export async function observeLegacySource(

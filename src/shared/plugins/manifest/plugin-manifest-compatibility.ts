@@ -4,7 +4,7 @@ import { satisfiesOrcaEngineRange } from './plugin-manifest'
 /** Newest manifest format this build reads. */
 export const PLUGIN_MANIFEST_VERSION_CURRENT = 2
 
-/** Lenient pre-read of a manifest the strict schema rejected. A plugin built for a newer Orca
+/** Lenient pre-read of a manifest the strict schema rejected. A plugin built for a newer Kairo
  *  fails on fields this build has never heard of; naming the version gap is the useful fix. */
 export function pluginManifestCompatibilityError(raw: unknown, hostVersion: string): string | null {
   if (typeof raw !== 'object' || raw === null) {
@@ -29,7 +29,7 @@ export function pluginManifestCompatibilityError(raw: unknown, hostVersion: stri
   return null
 }
 
-/** Why before any download: a release for a newer Orca stays listed, but fetching bytes this
+/** Why before any download: a release for a newer Kairo stays listed, but fetching bytes this
  *  build will refuse only delays the real answer. */
 export function pluginCatalogReleaseCompatibilityError(
   release: PluginCatalogRelease,

@@ -110,7 +110,7 @@ function hasForegroundAgentTerminal(
   return false
 }
 
-// Why three sources: Orca-launched tabs, hook-reported agents (SSH too), and an agent typed in a local pane.
+// Why three sources: Kairo-launched tabs, hook-reported agents (SSH too), and an agent typed in a local pane.
 function hasAgentTerminal(state: AppState, agent: NoticeAgent, previous?: AppState): boolean {
   const tabChanges = previous
     ? readRecordChanges(state.tabsByWorktree, previous.tabsByWorktree)

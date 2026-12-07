@@ -54,7 +54,7 @@ function isOrdinaryPersonMessage(
   )
 }
 
-/** A Stop took it back where Orca proves the agent never received it. */
+/** A Stop took it back where Kairo proves the agent never received it. */
 function withdrawnUnwritten(submission: AgentJournalSubmission): boolean {
   return (
     dispatchWasWithdrawn(submission) &&

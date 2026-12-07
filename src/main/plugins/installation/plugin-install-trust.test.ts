@@ -46,7 +46,7 @@ describe('plugin install trust', () => {
     plugin: { url: plugin, ref: 'main' }
   })
   const refused = (key: string): string =>
-    `${key} uses a name reserved for official Orca plugins; Kairo installs it only from Orca's official catalog`
+    `${key} uses a name reserved for official Kairo plugins; Kairo installs it only from Kairo's official catalog`
 
   it.each<[string, PluginInstallSource, boolean]>([
     [

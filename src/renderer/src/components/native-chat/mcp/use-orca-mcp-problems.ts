@@ -11,7 +11,7 @@ import { useStableMcpTarget } from '@/components/settings/mcp-servers/use-mcp-se
 const NONE: Readonly<Record<string, BotToolProblem>> = {}
 
 /**
- * The problems of an at-rest chat's Orca servers (`ids`, a comma-joined key; none when empty) by
+ * The problems of an at-rest chat's Kairo servers (`ids`, a comma-joined key; none when empty) by
  * server id, from the check Settings runs over just those; re-runs on `refreshKey` (re-opening
  * `/mcp`, Retry, or Settings changes) and cancels when the tray closes or the agent starts.
  */

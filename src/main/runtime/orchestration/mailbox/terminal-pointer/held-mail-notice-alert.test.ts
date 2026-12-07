@@ -61,7 +61,7 @@ async function heldNoticeWorker(options: { closeDispatchDuringScreenRead: boolea
   const readTerminal = runtime.readTerminal.bind(runtime)
   vi.spyOn(runtime, 'readTerminal').mockImplementation(async (...args) => {
     if (options.closeDispatchDuringScreenRead) {
-      // The worker reported done while Orca read its screen for the alert.
+      // The worker reported done while Kairo read its screen for the alert.
       db.db
         .prepare("UPDATE dispatch_contexts SET status = 'completed' WHERE id = ?")
         .run(dispatch.id)

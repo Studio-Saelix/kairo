@@ -39,7 +39,7 @@ function matchCopy(error: string, code: keyof Copy): Record<string, string> | nu
   return match ? { ...match.groups } : null
 }
 
-// Codex's account-tier refusal; Orca's own "Model ... is not available" copy; any CLI naming a refused model.
+// Codex's account-tier refusal; Kairo's own "Model ... is not available" copy; any CLI naming a refused model.
 const ACCOUNT_TIER_MODEL =
   /The '([^']+)' model is not supported when using (\w+) with a ChatGPT account/
 const REFUSED_MODEL =

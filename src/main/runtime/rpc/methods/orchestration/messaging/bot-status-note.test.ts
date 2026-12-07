@@ -411,7 +411,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
       runtime: mail.runtime,
       caller: { kind: 'desktop' }
     } as unknown as RpcContext)
-  // The first reply Orca stored to that ask: where it went and which thread it is on.
+  // The first reply Kairo stored to that ask: where it went and which thread it is on.
   const replyTo = (askId: string) =>
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: both columns are TEXT.
     mail.db.db

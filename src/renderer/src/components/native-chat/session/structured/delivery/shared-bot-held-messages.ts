@@ -1,4 +1,4 @@
-// A teammate's messages held in Orca Cloud for a shared agent's host that was away: drawn in their
+// A teammate's messages held in Kairo Cloud for a shared agent's host that was away: drawn in their
 // chat as sent messages until the host's journal has them, each with the cloud's word on it.
 import { useMemo } from 'react'
 import { toast } from 'sonner'

@@ -1,4 +1,4 @@
-// Map local Antigravity subagent and Swarm worker reports onto Orca's shared child-session path.
+// Map local Antigravity subagent and Swarm worker reports onto Kairo's shared child-session path.
 
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'

@@ -36,7 +36,7 @@ export function useMobileNativeChatRowRenderer({
   actionablePromptIds: readonly string[] | undefined
 }): ({ item, index }: { item: NativeChatMessage; index: number }) => React.JSX.Element {
   const t = useMobileTranslation()
-  // Once per chat: a notice only a newer Orca fixes names the chat's computer.
+  // Once per chat: a notice only a newer Kairo fixes names the chat's computer.
   const hostUpdateLine = useHostUpdateToast().message
   const unsent = useMemo(
     () => mobileNativeChatUnsentNotices(turnJournal, agent, t, hostUpdateLine),

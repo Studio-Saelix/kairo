@@ -100,21 +100,24 @@ function keyed(error: RuntimeClientError, requestId: string, unsent = false): ne
 
 function sentTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Orca runtime to respond.'),
+    new RuntimeClientError(
+      'runtime_timeout',
+      'Timed out waiting for the Kairo runtime to respond.'
+    ),
     requestId
   )
 }
 
 function sentUnavailable({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_unavailable', 'Orca closed the connection before responding.'),
+    new RuntimeClientError('runtime_unavailable', 'Kairo closed the connection before responding.'),
     requestId
   )
 }
 
 function unsentUnavailable({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_unavailable', 'This terminal could not connect to Orca.'),
+    new RuntimeClientError('runtime_unavailable', 'This terminal could not connect to Kairo.'),
     requestId,
     true
   )
@@ -122,7 +125,10 @@ function unsentUnavailable({ requestId }: SentAttempt): never {
 
 function unsentPreflightTimeout({ requestId }: SentAttempt): never {
   keyed(
-    new RuntimeClientError('runtime_timeout', 'Timed out waiting for the Orca runtime to respond.'),
+    new RuntimeClientError(
+      'runtime_timeout',
+      'Timed out waiting for the Kairo runtime to respond.'
+    ),
     requestId,
     true
   )
@@ -156,7 +162,7 @@ function accessDenied({ requestId }: SentAttempt): never {
   keyed(
     new RuntimeClientError(
       'runtime_access_denied',
-      'This command is not allowed to reach the Orca runtime (EACCES).',
+      'This command is not allowed to reach the Kairo runtime (EACCES).',
       { systemCode: 'EACCES' }
     ),
     requestId

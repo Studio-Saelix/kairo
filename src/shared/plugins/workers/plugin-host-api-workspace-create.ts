@@ -14,7 +14,7 @@ import {
 } from './plugin-host-api-workspace-methods'
 import { spec, WORKER_ONLY } from './plugin-host-method-spec'
 
-/** Host API 1.8: create workspaces and resume agents, as `orca worktree create` and a resume do. */
+/** Host API 1.8: create workspaces and resume agents, as `kairo worktree create` and a resume do. */
 
 const workspaceCreateParams = lazyZodSchema(() =>
   z
@@ -23,7 +23,7 @@ const workspaceCreateParams = lazyZodSchema(() =>
       projectId: z.string().min(1).max(PLUGIN_HOST_ID_MAX_LENGTH),
       /** The project's host, as `project.list` gives it; needed only when two hosts have it. */
       hostId: z.string().min(1).max(PLUGIN_HOST_ID_MAX_LENGTH).optional(),
-      /** The workspace's name, which its branch takes too; Orca picks one when absent. */
+      /** The workspace's name, which its branch takes too; Kairo picks one when absent. */
       name: pluginLabelNameSchema.optional(),
       /** The branch or ref to start from; the project's default when absent. */
       baseBranch: z
@@ -42,7 +42,7 @@ const workspaceCreateParams = lazyZodSchema(() =>
       /** `skip`: create it without the project's setup script. Absent: setup runs as the project's
        *  settings say, and a project set to ask is refused. */
       setup: z.literal('skip').optional(),
-      /** Shows the new workspace in Orca's window; default false. */
+      /** Shows the new workspace in Kairo's window; default false. */
       open: z.boolean().optional()
     })
     .refine((params) => params.prompt === undefined || params.agent !== undefined, {
@@ -75,7 +75,7 @@ const agentResumeResult = lazyZodSchema(() =>
   z.object({
     /** The terminal the session runs in, as `terminal.read` and `terminal.sendText` take it. */
     terminalId: pluginTerminalIdSchema,
-    /** False when an Orca terminal already ran this session; `terminalId` is that terminal. */
+    /** False when a Kairo terminal already ran this session; `terminalId` is that terminal. */
     started: z.boolean()
   })
 )

@@ -68,7 +68,7 @@ function createPanelWebview(panel: BrowserExtensionSidePanel, host: HTMLDivEleme
   const stopPassthrough = registerWebviewDragPassthroughSurface((passthrough) =>
     setPointerPassthrough(webview, passthrough)
   )
-  // Why handled here: Orca's guest preload turns window.close() into this message (a native close
+  // Why handled here: Kairo's guest preload turns window.close() into this message (a native close
   // would destroy the guest under the live <webview>); Chrome closes the panel.
   webview.addEventListener('ipc-message', (event) => {
     if (event.channel === BROWSER_GUEST_WINDOW_CLOSE_CHANNEL) {

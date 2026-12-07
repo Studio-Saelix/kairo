@@ -56,13 +56,13 @@ function getManagedScriptPath(): string {
 
 type ManagedEntryScan = { events: CursorEvent[]; outdated: boolean }
 
-// Events whose Orca entries differ from the single entry this build writes; retired events always count.
+// Events whose Kairo entries differ from the single entry this build writes; retired events always count.
 async function scanManagedEntries(
   configPath: string,
   scriptPath: string
 ): Promise<ManagedEntryScan> {
   const scan: ManagedEntryScan = { events: [], outdated: false }
-  // A missing or unreadable file has no Orca entries to repair.
+  // A missing or unreadable file has no Kairo entries to repair.
   const raw = await readFile(configPath, 'utf8').catch(() => null)
   const hooks = raw === null ? {} : (parseHooksJsonText(raw)?.hooks ?? {})
   for (const [eventName, definitions] of Object.entries(hooks)) {
@@ -108,7 +108,7 @@ export class CursorHookService {
       )
     }
     await refreshManagedScriptIfPresent(scriptPath, getManagedScript())
-    // Cursor desktop runs these entries without the CLI that gates install(); update only what Orca already owns.
+    // Cursor desktop runs these entries without the CLI that gates install(); update only what Kairo already owns.
     const scan = await scanManagedEntries(getConfigPath(), scriptPath)
     if (scan.outdated) {
       this.install(scan.events, { onlyOwnedEvents: true })
@@ -185,7 +185,7 @@ export class CursorHookService {
     for (const eventName of events) {
       const command = getManagedCommand(scriptPath, eventName)
       const current = Array.isArray(nextHooks[eventName]) ? nextHooks[eventName] : []
-      // The refresh scan read the file earlier; skip events the user has since cleared of Orca entries.
+      // The refresh scan read the file earlier; skip events the user has since cleared of Kairo entries.
       if (
         options.onlyOwnedEvents &&
         !current.some((definition) =>

@@ -19,6 +19,7 @@ import type { AgentSessionTokenUsage } from '../agent-session/conversation-conte
 import type { AgentSessionOrcaStop } from '../agent-session/lifecycle/stopping/agent-session-orca-stop'
 import type { AgentSessionFailureFact } from '../agent-session/failures/agent-session-failure'
 import type {
+  AgentJournalBoundedPayload,
   AgentJournalMessageSendMode,
   AgentJournalMessageState,
   AgentJournalPosition,
@@ -68,21 +69,19 @@ export type NativeChatTextBlock = {
   providerFrame?: {
     provider: string
     kind: string
-    payload: {
-      head: string
-      byteLength: number
-      digest: string
-      truncated: boolean
-    }
+    payload: AgentJournalBoundedPayload
   }
   /** On a status line that reports a failure: what failed, typed. */
   failure?: AgentSessionFailureFact
-  /** On the line about a reply Orca's own stop cut off: why, and the turn it cut. */
+  /** Host also published live retry activity for this root retry row; transcript hides it. */
+  liveRetryShown?: true
+  /** On the line about a reply Kairo's own stop cut off: why, and the turn it cut. */
   orcaStop?: AgentSessionOrcaStop & { turnItemId?: string }
   /** On the "Forked from" divider: the source chat it links to. */
   forkedFrom?: AgentSessionForkedFromMark
   /** On a harness-switched divider: which harnesses the chat switched between. */
   harnessSwitch?: AgentSessionHarnessSwitchRow
+  compaction?: { tokensBefore?: number; tokensAfter?: number; idle?: true }
   /** On a usage-limit line: the turn the limit ended, which its Continue picks up. */
   usageLimitTurnItemId?: string
   /** On an automation's result note: the run and its result. */
@@ -288,9 +287,9 @@ export type NativeChatMessage = AgentJournalProducerLinkage & {
   completedAt?: number
   /** On a conversation command the user sent, such as `/compact`: the command it names. */
   command?: { name: string }
-  /** On a user-role message another agent sent through Orca: who, as the journal recorded it. */
+  /** On a user-role message another agent sent through Kairo: who, as the journal recorded it. */
   from?: AgentMessageSource
-  /** On a user-role message Orca delivered from a connector: who asked and where, for its tag. */
+  /** On a user-role message Kairo delivered from a connector: who asked and where, for its tag. */
   asker?: ConnectorMessageAsker
   /** On a person's message typed on a paired computer under a named account; drawn only when that is
    *  not the viewer (`typistOtherThanViewer`). */
@@ -300,8 +299,8 @@ export type NativeChatMessage = AgentJournalProducerLinkage & {
   /** What the chat draws in place of its text, which stays the readable form copy and titles use:
    *  a Slack message's markup as Slack shows it (see `slackMarkupShownText`). Display only. */
   drawnMarkdown?: string
-  /** On Orca's own turn to a bot it just created: a notice row, never the person's bubble. On an
-   *  owner's card answer: nothing, since the card shows its receipt. On Orca's turn handing the bot a
+  /** On Kairo's own turn to a bot it just created: a notice row, never the person's bubble. On an
+   *  owner's card answer: nothing, since the card shows its receipt. On Kairo's turn handing the bot a
    *  workspace: a divider, and the owner's goal as their words. */
   orcaNotice?: 'bot-created' | 'card-answer' | 'took-over'
   /** Beside `took-over`: what its divider and goal show. */
@@ -336,6 +335,9 @@ export type NativeChatMessage = AgentJournalProducerLinkage & {
   /** Client-derived submission facts; never persisted and independent of transcript placement. */
   deliveryState?: 'pending' | 'unknown'
   queuedMessageId?: string
+  /** A person's steer the host holds, under `queuedMessageId`, until the running turn takes it in:
+   *  drawn as sent, though still queued, and read by a question card as its queue card. */
+  steers?: true
   /** Unsent rows belong to no turn. Draw at journal position, or after the conversation when unplaced. */
   unsent?: true
   /** This client's send, made while the chat read Stopping, that the host has not recorded yet. */

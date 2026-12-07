@@ -7,13 +7,13 @@ import {
   type WorkerTurnStopDispatch
 } from './worker-turn-stop-report'
 
-/** The one id Orca writes a start's outcome (it failed, or never became ready) under, wherever the
- *  worker runs: a paired Orca's import keeps it, so its Run home knows the report is Orca's own. */
+/** The one id Kairo writes a start's outcome (it failed, or never became ready) under, wherever the
+ *  worker runs: a paired Kairo's import keeps it, so its Run home knows the report is Kairo's own. */
 export function startOutcomeReportId(dispatchId: string): string {
   return stopReportId(dispatchId, 'start-outcome')
 }
 
-/** That id, only for an outcome this Orca's own delivery would take as the Dispatch's worker's, by
+/** That id, only for an outcome this Kairo's own delivery would take as the Dispatch's worker's, by
  *  the same check: so the Run home, which cannot see the worker, admits exactly what local would. */
 export function startOutcomeReportIdFor(
   db: OrchestrationDb,

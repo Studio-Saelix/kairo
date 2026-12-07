@@ -104,7 +104,7 @@ export class WslMoveOrchestratorSidecar {
     return this.awaitingList
   }
 
-  /** Holds each installed distro with Orca projects and no record; later ones move normally. */
+  /** Holds each installed distro with Kairo projects and no record; later ones move normally. */
   holdListedDistros(records: Records, alive: () => boolean): Promise<boolean> | null {
     if (!this.awaitingList || this.listing) {
       return null
@@ -134,7 +134,7 @@ export class WslMoveOrchestratorSidecar {
     return true
   }
 
-  /** A finished move comes back as `done`; any other distro with Orca projects waits for the user. */
+  /** A finished move comes back as `done`; any other distro with Kairo projects waits for the user. */
   private async heldRecordFor(distro: string): Promise<WslMoveOrchestratorRecord | null> {
     // A failed check holds: wrongly holding costs a click, wrongly moving undoes a decline.
     const inUse = await Promise.resolve()

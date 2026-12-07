@@ -115,7 +115,7 @@ export async function currentTerminalMcpFingerprints<Pane extends FingerprintedP
     return answers
   }
   const hostFolder = deps.hostFolder ?? mcpHostListFolder()
-  // Fresh for each count: an edit made outside Orca moves no epoch, and a restart stops agents on it.
+  // Fresh for each count: an edit made outside Kairo moves no epoch, and a restart stops agents on it.
   const snapshot = await readBotToolsSnapshot(hostFolder).catch(() => null)
   const bySettings = new Map<string, Promise<string | null>>()
   for (const pane of panes) {
@@ -201,7 +201,7 @@ export async function withTerminalMcpServers(
   if (offered.tools.servers.length === 0) {
     return { command: input.command, pane: pane(fingerprintOf(offered)) }
   }
-  // Clear Orca's managed-home markers so codexSourceHome() and readUserClaudeConfigDir() read
+  // Clear Kairo's managed-home markers so codexSourceHome() and readUserClaudeConfigDir() read
   // the actual home/config dir this terminal launches with rather than falling back to defaults.
   const ownEnv: NodeJS.ProcessEnv = {
     ...effectiveLaunchEnv({ env: input.env, envToDelete: input.envToDelete }),
@@ -275,7 +275,7 @@ export async function withTerminalMcpServers(
   )
   if (!delivery.delivered) {
     console.warn(
-      `[mcp-servers] ${adapter.agent}'s terminal starts without Orca's servers: ${delivery.reason}`
+      `[mcp-servers] ${adapter.agent}'s terminal starts without Kairo's servers: ${delivery.reason}`
     )
     return { command: input.command, pane: pane(null) }
   }

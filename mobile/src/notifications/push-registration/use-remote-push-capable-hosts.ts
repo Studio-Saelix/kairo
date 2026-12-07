@@ -9,7 +9,7 @@ export type RemotePushHostSupport = {
   supported: boolean
   // False while a connected host’s capability remains unanswered.
   resolved: boolean
-  /** Hosts that answered without push: their Orca is too old to send it. */
+  /** Hosts that answered without push: their Kairo is too old to send it. */
   outdatedHostIds: readonly string[]
 }
 

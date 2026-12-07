@@ -32,6 +32,7 @@ export type CodexOpenedThread = {
   /** Present, including null, only when this app-server reports the effective tier. */
   serviceTier?: string | null
   sandbox?: CodexSandboxPolicy
+  ephemeral?: true
 }
 
 function nonEmptyString(value: unknown): string | null {
@@ -76,7 +77,7 @@ function isCodexActiveWriterError(
   )
 }
 
-/** Set keys merge after Codex's inheritance filter, preserving Orca identity under inherit = core. */
+/** Set keys merge after Codex's inheritance filter, preserving Kairo identity under inherit = core. */
 function shellEnvironmentSetConfig(
   env: Record<string, string> | undefined
 ): Record<string, string> {
@@ -97,6 +98,7 @@ export async function openCodexThread(
     threadConfig?: Record<string, unknown>
     commandEnv?: Record<string, string>
     developerInstructions?: string
+    ephemeral?: boolean
   },
   /** null: no deadline; the start that opens the thread bounds it (`signal`). */
   timeoutMs: number | null | undefined,
@@ -117,6 +119,7 @@ export async function openCodexThread(
         ...threadSettings,
         // Codex shows a server's form in Full Access only on a user thread.
         threadSource: 'user',
+        ...(launch.ephemeral ? { ephemeral: true } : {}),
         ...(launch.model ? { model: launch.model } : {}),
         // A resumed thread keeps the instructions it started with; Codex ignores new ones.
         ...(launch.developerInstructions
@@ -232,11 +235,15 @@ export async function openCodexThread(
   const serviceTierKnown = Object.hasOwn(result, 'serviceTier')
   const serviceTier = nonEmptyString(result.serviceTier)
   const sandbox = readCodexSandboxPolicy(result.sandbox)
+  const ephemeral =
+    thread.ephemeral === true ||
+    (launch.ephemeral === true && (!resumeThreadId || supersededThreadId !== undefined))
   return {
     threadId,
     reportedPermissionMode: reportedCodexPermissionMode(result),
     ...(supersededThreadId === undefined ? {} : { supersededThreadId }),
     thread,
+    ...(ephemeral ? { ephemeral: true as const } : {}),
     ...(thread.historyMode === 'legacy' || thread.historyMode === 'paginated'
       ? { historyMode: thread.historyMode }
       : {}),
@@ -247,7 +254,7 @@ export async function openCodexThread(
   }
 }
 
-/** Unrecognized policies remain the agent's settings rather than a guessed Orca mode. */
+/** Unrecognized policies remain the agent's settings rather than a guessed Kairo mode. */
 export function reportedCodexPermissionMode(reply: Record<string, unknown>): string | null {
   const approval = reply.approvalPolicy ?? reply.approval_policy
   const reviewer = reply.approvalsReviewer ?? reply.approvals_reviewer
@@ -269,6 +276,6 @@ export function reportedCodexPermissionMode(reply: Record<string, unknown>): str
   if (full && approval === 'never') {
     return 'full-access'
   }
-  // Orca's Ask is read-only, so a writable workspace is never named Ask: it edits without asking.
+  // Kairo's Ask is read-only, so a writable workspace is never named Ask: it edits without asking.
   return null
 }

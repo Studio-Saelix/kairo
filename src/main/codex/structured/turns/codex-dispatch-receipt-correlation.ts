@@ -6,6 +6,21 @@ import { CODEX_USER_MESSAGE_ORDINAL } from '../journal/codex-turn-ordinals'
 export const MAX_CODEX_PENDING_DISPATCH_ECHOES = 256
 export const MAX_CODEX_RECORDED_TURN_ENDS = 64
 
+export function ensureDispatchEchoCapacity(
+  armed: ReadonlyMap<string, { turnEnded?: true }>,
+  forget: (id: string) => boolean
+): boolean {
+  if (armed.size < MAX_CODEX_PENDING_DISPATCH_ECHOES) {
+    return true
+  }
+  for (const [id, entry] of armed) {
+    if (entry.turnEnded) {
+      return forget(id)
+    }
+  }
+  return false
+}
+
 export type CodexExpectedDispatchReceipt = {
   threadId: string
   via: AgentJournalTurnJoin
@@ -99,7 +114,7 @@ export function createCodexDispatchReceiptCorrelation(
   return {
     sentVia,
     /** How a send was taken, read at its echo into a turn: a start echoed into a turn an earlier
-     *  send's echo already opened joined it (`steer`), even when Orca never learned that turn's id
+     *  send's echo already opened joined it (`steer`), even when Kairo never learned that turn's id
      *  (its start's reply timed out). Records the turn's first echoed send. */
     echoedVia: (id: string, threadId: string, turnId: string): AgentJournalTurnJoin | null => {
       const key = turnKey(threadId, turnId)

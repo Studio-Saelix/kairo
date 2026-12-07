@@ -19,7 +19,7 @@ async function readHostFile(folder: string): Promise<Record<string, unknown>> {
   return parseJsonObject(text) ?? {}
 }
 
-/** Which agents' own MCP file the user let Orca keep its servers in. */
+/** Which agents' own MCP file the user let Kairo keep its servers in. */
 export async function readMcpAgentFiles(folder = mcpHostListFolder()): Promise<McpAgentFiles> {
   return agentFilesOf(await readHostFile(folder))
 }

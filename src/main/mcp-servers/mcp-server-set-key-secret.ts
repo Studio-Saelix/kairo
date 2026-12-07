@@ -21,7 +21,7 @@ let inFlightDaemonKey: Promise<Buffer> | null = null
 
 /**
  * This install's key for `mcpServerSetKey`: 32 random bytes kept in userData sealed by the OS
- * keychain through Orca's secret store, so the file itself needs no privacy. Where nothing can seal
+ * keychain through Kairo's secret store, so the file itself needs no privacy. Where nothing can seal
  * it (a host with no keychain, such as an SSH host or a keyring-less Linux desktop), the key belongs
  * to the daemon start new chats go to: derived in memory from that authenticated start's private
  * token and its launch nonce, so an agent it kept still matches after the app or orcad restarts, a

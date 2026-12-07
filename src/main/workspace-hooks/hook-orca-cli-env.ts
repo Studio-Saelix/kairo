@@ -4,7 +4,7 @@ import { prependOrcaCliDirToChildPath } from '../cli/launchers/orca-cli-child-pa
 import { getManagedWslCliDir, getWslCliCommandName } from '../cli/wsl/wsl-managed-cli'
 import { WSL_MANAGED_CLI_PATH_RESTORE } from '../wsl/execution/wsl-managed-cli-path-restore'
 
-// A hook isn't a pane: an Orca started from an Orca terminal must not lend that pane's identity.
+// A hook isn't a pane: a Kairo started from a Kairo terminal must not lend that pane's identity.
 const INHERITED_PANE_IDENTITY_KEYS = [
   'KAIRO_TERMINAL_HANDLE',
   'ORCA_PANE_KEY',
@@ -14,7 +14,7 @@ const INHERITED_PANE_IDENTITY_KEYS = [
   'ORCA_WORKTREE_ID'
 ] as const
 
-/** Give an in-process hook this app's `orca` CLI, as terminals get it. */
+/** Give an in-process hook this app's `kairo` CLI, as terminals get it. */
 export function applyHostHookOrcaCliEnv(env: Record<string, string | undefined>): void {
   for (const key of INHERITED_PANE_IDENTITY_KEYS) {
     delete env[key]

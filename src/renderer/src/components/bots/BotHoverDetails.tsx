@@ -174,7 +174,7 @@ function BotHoverHostIcon({
   const t = useTranslate()
   // A teammate's agent runs on its owner's computer.
   const shared = useSharedBotHostOf(hostId) !== null
-  // A paired browser's local runtime is the server running Orca.
+  // A paired browser's local runtime is the server running Kairo.
   const paired = hostId === LOCAL_EXECUTION_HOST_ID && isPairedWebClientWindow()
   const Icon = shared || (hostId === LOCAL_EXECUTION_HOST_ID && !paired) ? Laptop : Server
   const label = useAppStore((state) => {

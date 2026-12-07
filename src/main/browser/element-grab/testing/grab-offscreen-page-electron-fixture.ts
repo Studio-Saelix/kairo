@@ -10,7 +10,7 @@ const PAGE = `<!doctype html><meta charset="utf-8"><title>Serve</title>
 
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
-/** A serve page: an offscreen window with the offscreen page preload, as `orca serve` renders it. */
+/** A serve page: an offscreen window with the offscreen page preload, as `kairo serve` renders it. */
 async function run(): Promise<void> {
   app.on('window-all-closed', () => {})
   const isolatedHome = process.env.HOME

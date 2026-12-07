@@ -1,4 +1,4 @@
-// Window-only: this desktop's view of the agents shared with its Orca account. Their hosts are reached
+// Window-only: this desktop's view of the agents shared with its Kairo account. Their hosts are reached
 // as paired servers through runtimeEnvironments (shared-host-keys.ts); this computer's own phones only
 // ask for keys of their own (bots-share-phone.ts).
 import { BrowserWindow, ipcMain } from 'electron'

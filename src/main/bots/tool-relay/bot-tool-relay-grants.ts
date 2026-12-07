@@ -1,6 +1,6 @@
-// Who may use Orca's relay in this run, and where each tool sits on it. A bot's token reaches its
+// Who may use Kairo's relay in this run, and where each tool sits on it. A bot's token reaches its
 // home's tools under /bot-tools; the host's token, shared by every non-bot session, reaches the host
-// MCP list's under /mcp-servers, and its command servers Orca runs once under /mcp-processes. A bot
+// MCP list's under /mcp-servers, and its command servers Kairo runs once under /mcp-processes. A bot
 // that takes the host list reaches all of them with its own token.
 import { createHash, randomBytes } from 'node:crypto'
 import { resolve } from 'node:path'
@@ -29,7 +29,7 @@ export function relayToolUrl(
   return `${origin}/${scope === 'bot' ? 'bot-tools' : 'mcp-servers'}/${credentialId}/mcp${normalizeArrayItems ? NORMALIZE_QUERY : ''}`
 }
 
-/** A host list command server's address: Orca runs it once on the host for every session. */
+/** A host list command server's address: Kairo runs it once on the host for every session. */
 export function relayProcessUrl(
   origin: string,
   serverId: string,
@@ -40,14 +40,14 @@ export function relayProcessUrl(
 
 /** What a request path names; null for any other path. */
 export type RelayToolPath =
-  /** A tool whose saved values Orca adds, by its credential id, in its grant's folder. */
+  /** A tool whose saved values Kairo adds, by its credential id, in its grant's folder. */
   | {
       scope: keyof RelayFolders
       credentialId: string
       process?: undefined
       normalizeArrayItems: boolean
     }
-  /** A command server in the host's list that Orca runs once, by its id. */
+  /** A command server in the host's list that Kairo runs once, by its id. */
   | { scope: 'host'; process: string; credentialId?: undefined; normalizeArrayItems: boolean }
 
 export function relayToolPath(path: string): RelayToolPath | null {
@@ -82,7 +82,7 @@ const resolvedFolders = (folders: RelayFolders): RelayFolders => ({
 })
 
 /**
- * One token per owner for this run of Orca; only a hash of it is kept as the grant's key. Agents a
+ * One token per owner for this run of Kairo; only a hash of it is kept as the grant's key. Agents a
  * daemon kept from an earlier run carry that run's token, which the daemon hands back (`adopt`).
  */
 export class RelayGrants {
@@ -153,7 +153,7 @@ export class RelayGrants {
   }
 
   /**
-   * A kept agent's token from an earlier run of Orca, reaching `folders` as the current config names
+   * A kept agent's token from an earlier run of Kairo, reaching `folders` as the current config names
    * them. It becomes the owner's current one when the owner has none yet, so new launches share it.
    * Unverified bot grants drop `host` so a daemon's cache can never grant host MCP access blindly.
    */

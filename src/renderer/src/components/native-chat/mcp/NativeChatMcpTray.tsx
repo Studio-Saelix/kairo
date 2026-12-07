@@ -112,7 +112,7 @@ export function NativeChatMcpTray({
     setRetries((count) => count + 1)
     void readAgain().finally(() => setRetrying(false))
   }, [readAgain])
-  // Before the agent starts, Orca checks its own servers and signs in to them itself.
+  // Before the agent starts, Kairo checks its own servers and signs in to them itself.
   const { problems, checking } = useOrcaMcpProblems(
     host,
     agent,
@@ -166,7 +166,7 @@ type McpTrayViewProps = {
   runtime: 'local' | 'remote'
   /** The chat's host, as a command that won't start names it. */
   hostName?: string
-  /** Opens Orca's own sign-in to a server it signs in to itself. */
+  /** Opens Kairo's own sign-in to a server it signs in to itself. */
   signInWithOrca?: (server: AgentSessionMcpServer) => void
   run: (operation: McpServerAction) => void
   retry: () => void
@@ -371,7 +371,7 @@ function McpTrayList({
   const pending = state.pending
   const atRest = isTrayAtRest(state)
   const groups = groupAgentSessionMcpServers(state.servers)
-  // Orca's group sits above the agent's own, so the list grows to keep them in view.
+  // Kairo's group sits above the agent's own, so the list grows to keep them in view.
   const tall = groups.some((group) => group.source === ORCA_MCP_SOURCE)
   return (
     <div
@@ -381,7 +381,7 @@ function McpTrayList({
       )}
     >
       {groups.map((group) => {
-        // Servers the agent reports no source for are its own; under Orca's, say whose.
+        // Servers the agent reports no source for are its own; under Kairo's, say whose.
         const label =
           group.source !== null ? mcpSourceLabel(group.source, t) : tall ? agentLabel : undefined
         return (

@@ -86,7 +86,7 @@ export function assertBrowserHostPageCommandAdmission(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The client hosting this page is too old for atomic `orca mouse click`. Update Orca on that client.'
+      'The client hosting this page is too old for atomic `orca mouse click`. Update Kairo on that client.'
     )
   }
   if (
@@ -98,7 +98,7 @@ export function assertBrowserHostPageCommandAdmission(
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
-      'The client hosting this page is too old for positioned mouse down/up. Update Orca on that client or run `orca mouse move` first.'
+      'The client hosting this page is too old for positioned mouse down/up. Update Kairo on that client or run `orca mouse move` first.'
     )
   }
   if (

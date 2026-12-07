@@ -120,7 +120,7 @@ function runGuarded(request: CodexHookPassWorkerRequest): CodexHookPassWorkerRes
         agent: 'codex',
         state: 'error',
         configPath: getConfigPath(request.runtimeHomePath),
-        // A stripped pass published nothing, so Orca's hooks may still be there until the next pass.
+        // A stripped pass published nothing, so Kairo's hooks may still be there until the next pass.
         managedHooksPresent: request.mode === 'strip',
         detail: `Codex hooks could not be ${request.mode === 'strip' ? 'removed' : 'written'}: ${conflict} kept changing`
       }

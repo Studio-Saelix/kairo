@@ -95,7 +95,7 @@ export function WindowsFirewallNotice({
           toast.success(
             t(
               'auto.components.mobile.WindowsFirewallNotice.repair-success',
-              'Windows Firewall now allows Orca Mobile on private networks'
+              'Windows Firewall now allows Kairo Mobile on private networks'
             )
           )
           return
@@ -150,7 +150,7 @@ export function WindowsFirewallNotice({
                 : blockingRuleDetected
                   ? t(
                       'auto.components.mobile.WindowsFirewallNotice.blocked-title',
-                      'Windows may be blocking Orca Mobile'
+                      'Windows may be blocking Kairo Mobile'
                     )
                   : t(
                       'auto.components.mobile.WindowsFirewallNotice.missing-title',
@@ -161,7 +161,7 @@ export function WindowsFirewallNotice({
               {networkIsPublic
                 ? t(
                     'auto.components.mobile.WindowsFirewallNotice.public-description',
-                    'Change this trusted Wi-Fi network to Private before allowing Orca Mobile connections.'
+                    'Change this trusted Wi-Fi network to Private before allowing Kairo Mobile connections.'
                   )
                 : blockingRuleDetected
                   ? t(

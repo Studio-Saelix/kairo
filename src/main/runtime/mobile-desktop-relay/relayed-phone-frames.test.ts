@@ -192,10 +192,10 @@ describe('RelayedPhoneReplies', () => {
       const first = relay.request('probe-ttl-1', () => true, 1_000)
       const second = relay.request('probe-ttl-2', () => true, 1_000)
       const firstRejection = expect(first).rejects.toThrow(
-        'Timed out confirming the executing Orca server.'
+        'Timed out confirming the executing Kairo server.'
       )
       const secondRejection = expect(second).rejects.toThrow(
-        'Timed out confirming the executing Orca server.'
+        'Timed out confirming the executing Kairo server.'
       )
       await vi.advanceTimersByTimeAsync(1_000)
       await firstRejection

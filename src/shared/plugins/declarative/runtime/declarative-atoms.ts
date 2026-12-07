@@ -166,7 +166,7 @@ export function derived<T>(compute: () => T): OrcaAtom<T> {
   return create(compute(), { readonly: true, compute })
 }
 
-/** A read-only atom only Orca updates (for example `ctx.visible`). */
+/** A read-only atom only Kairo updates (for example `ctx.visible`). */
 export function hostAtom<T>(initial: T): { atom: OrcaAtom<T>; set: (value: T) => void } {
   const result = create(initial, { readonly: true })
   return { atom: result, set: (value) => assign(result[ATOM], value, false) }
@@ -300,7 +300,7 @@ export function applyStorageValue(key: string, value: unknown): void {
 }
 
 /**
- * `orca plugin shot --act`: remembers every plugin-written atom's value; the returned function
+ * `kairo plugin shot --act`: remembers every plugin-written atom's value; the returned function
  * sets them back as plugin code would, so persisted atoms store their old values again.
  */
 export function captureAtomValues(): () => void {

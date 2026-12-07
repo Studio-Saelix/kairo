@@ -39,7 +39,7 @@ export const STRUCTURED_AGENT_SESSION_AGENTS_METHODS = [
           agent: definition.agent,
           capabilities: {
             ...definition.capabilities,
-            // Orca lists the servers of an agent with no `/mcp` of its own.
+            // Kairo lists the servers of an agent with no `/mcp` of its own.
             mcpServers: true
           },
           ...(definition.managedRuntime?.() ? { managedRuntime: true as const } : {})

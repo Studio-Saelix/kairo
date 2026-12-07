@@ -46,7 +46,7 @@ type AutomationDetailProps = {
   onRecoverHistory?: (action: AutomationHostRecoveryAction) => void
   onOpenRun: (run: AutomationRun) => void
   onShowAllRuns: () => void
-  /** Moves a row its host's Orca server now serves onto that server. */
+  /** Moves a row its host's Kairo server now serves onto that server. */
   onMigrate?: (automation: Automation) => void
   isMigrating?: boolean
 }

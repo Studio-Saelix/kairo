@@ -1,7 +1,7 @@
 // Where agy keeps its login in a file (SSH, WSL, containers, Linux without a session bus), it reads
 // it from the app data folder it runs with: `<home>/antigravity-acp/antigravity-oauth-token` on an
-// Orca home, never agy's own `~/.gemini/antigravity-cli/…`. A copy, refreshed at each chat start,
-// lets the login agy signs in with serve Orca's homes too. Not a link: agy rewrites the file in
+// Kairo home, never agy's own `~/.gemini/antigravity-cli/…`. A copy, refreshed at each chat start,
+// lets the login agy signs in with serve Kairo's homes too. Not a link: agy rewrites the file in
 // place on refresh, and through a link a running chat would write its login back into `~/.gemini`,
 // undoing a logout or an account switch.
 
@@ -40,17 +40,25 @@ async function sweepTemps(folder: string): Promise<void> {
   )
 }
 
-/** Keeps an Orca home holding a private copy of agy's own login file for a Google method, and none
- *  for a key or gcloud, which mustn't find one, nor once agy has no login (signed out). Orca's
- *  server never wrote this file, so whatever is there is Orca's copy. Keyring hosts have no login
+/** Keeps a Kairo home holding a private copy of agy's own login file for a Google method, and none
+ *  for a key or gcloud, which mustn't find one, nor once agy has no login (signed out). Kairo's
+ *  server never wrote this file, so whatever is there is Kairo's copy. Keyring hosts have no login
  *  file and share the OS login. Never fails the launch; false when the home may not hold agy's
  *  current login. */
-export async function copyAgyLoginIntoOrcaHome(
+export function copyAgyLoginIntoOrcaHome(
   chatHome: string,
   userHome: string,
   google: boolean
 ): Promise<boolean | 'pending'> {
-  const folder = join(chatHome, ANTIGRAVITY_ACP_HOME)
+  return copyAgyLoginIntoAppDataDir(join(chatHome, ANTIGRAVITY_ACP_HOME), userHome, google)
+}
+
+/** Keeps an app-data folder holding a private copy of agy's own login file for a Google method. */
+export async function copyAgyLoginIntoAppDataDir(
+  folder: string,
+  userHome: string,
+  google: boolean
+): Promise<boolean | 'pending'> {
   const file = join(folder, TOKEN_FILE)
   const target = join(userHome, '.gemini', 'antigravity-cli', TOKEN_FILE)
   let recoveredFromSwitch = false

@@ -58,7 +58,7 @@ export const PLUGIN_AUTHORING_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       "Not sandboxed: this runs the plugin's code and tests on this machine with your user's full access, outside Kairo's plugin sandbox. Run it only on code you trust.",
       'Runs every *.test.ts(x) (also .mts, .js, .jsx, .mjs) under the folder, skipping node_modules, .orca, dist and dot-folders. The folder defaults to the current one.',
-      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. No config: `orca` and `orca/testing` resolve to the files this Kairo ships, and sources are transpiled and imported exactly as Kairo loads them.",
+      "Uses Node's built-in test runner (node:test), or the plugin's own vitest when it has one in node_modules. No config: `kairo` and `orca/testing` resolve to the files this Kairo ships, and sources are transpiled and imported exactly as Kairo loads them.",
       'Runs on the `node` on PATH when it is 20.6 or newer, else on the Node built into Kairo, so no Node install is needed. It does not reach the Kairo app.',
       "Exit code: the runner's (0 when every test passes). With --json the runner output goes to stderr and one result object to stdout."
     ],

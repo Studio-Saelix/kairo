@@ -26,7 +26,7 @@ export type UpdateCandidate = {
   entry: PluginListEntry
   preview: PluginMarketplaceHostInstallPreview | null
   error: boolean
-  /** Oldest Orca the update runs on, when this Orca is older. */
+  /** Oldest Kairo the update runs on, when this Kairo is older. */
   needsOrca: string | null
   /** Read with the preview, so a review's lines are complete before it can be approved. */
   installedManifest: PluginManifest | null
@@ -103,7 +103,7 @@ function editorGrowthLines(
   // Why generic without the installed manifest: nothing to compare against yet.
   const growth = installed
     ? editorGrowth(installed, next)
-    : { files: [], defaults: [], other: true }
+    : { files: [], defaults: [], contentKinds: [], other: true }
   const lines = [
     ...(growth.files.length > 0
       ? [
@@ -122,8 +122,21 @@ function editorGrowthLines(
             { value0: growth.defaults.join(', ') }
           )
         ]
-      : [])
+      : []),
+    // Why its own line: the same file types reach the editor in a new form.
+    ...growth.contentKinds.map((kind) =>
+      kind === 'bytes'
+        ? t(
+            'auto.components.settings.PluginUpdateAllDialog.readsRawBytes',
+            'Can now read and change non-text files it opens, such as images'
+          )
+        : t(
+            'auto.components.settings.PluginUpdateAllDialog.changesContentKind',
+            'Now handles the files it opens differently'
+          )
+    )
   ]
+  // Why the generic line when nothing names it: main still found the editors reach further.
   return growth.other || lines.length === 0
     ? [...lines, contributionGrowthLabel('customEditors', t)]
     : lines
@@ -138,7 +151,7 @@ const replacementLine = (command: string, action: string, t: Translate): string 
 
 /** What main found the update adds over the installed version, as review lines. */
 export function updateChanges(
-  preview: PluginMarketplaceHostInstallPreview,
+  preview: Pick<PluginMarketplaceHostInstallPreview, 'manifest' | 'accessGrowth'>,
   t: Translate,
   /** The installed manifest, when loaded: names the file types a grown editor reaches. */
   installedManifest?: EditorManifest | null,
@@ -165,7 +178,7 @@ export function updateChanges(
       ? editorGrowthLines(installedManifest, preview.manifest, t)
       : [contributionGrowthLabel(point, t)]
   )
-  // Why named: "Commands" alone would hide that one takes over an Orca action.
+  // Why named: "Commands" alone would hide that one takes over a Kairo action.
   const replacements = growth?.contributions.includes('commands')
     ? preview.manifest.contributes.commands.flatMap((command) =>
         command.replaces &&

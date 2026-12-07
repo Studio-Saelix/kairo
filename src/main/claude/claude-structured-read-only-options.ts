@@ -1,4 +1,4 @@
-// A read-only Claude session (a bot's look-around or tidy-up): every tool call is decided by Orca.
+// A read-only Claude session (a bot's look-around or tidy-up): every tool call is decided by Kairo.
 import type { HookCallback, Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
 import {
   LOOK_AROUND_DISALLOWED_TOOLS,
@@ -41,11 +41,11 @@ export const claudeReadOnlyPreToolUse: HookCallback = preToolUse('look-around')
 
 export type ClaudeReadOnlyOptions = Pick<
   ClaudeAgentSdkOptions,
-  'hooks' | 'disallowedTools' | 'tools' | 'strictMcpConfig' | 'settings'
+  'hooks' | 'disallowedTools' | 'tools' | 'strictMcpConfig' | 'settings' | 'persistSession'
 >
 
-/** A reply-only run also gets no built-in tools, no MCP servers from any config, and none of the
- *  hooks the user's settings or plugins configure. */
+/** A reply-only run also gets no built-in tools, no MCP servers from any config, none of the
+ *  hooks the user's settings or plugins configure, and no saved transcript on disk. */
 export function claudeReadOnlyOptions(
   mode: ReadOnlySessionMode = 'look-around'
 ): ClaudeReadOnlyOptions {
@@ -55,5 +55,11 @@ export function claudeReadOnlyOptions(
   }
   return mode === 'look-around'
     ? guarded
-    : { ...guarded, tools: [], strictMcpConfig: true, settings: { disableAllHooks: true } }
+    : {
+        ...guarded,
+        tools: [],
+        strictMcpConfig: true,
+        settings: { disableAllHooks: true },
+        persistSession: false
+      }
 }

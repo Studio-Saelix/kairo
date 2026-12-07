@@ -1,4 +1,4 @@
-// Signs agy itself in from Orca: `agy acp --login` on this host prints Google's link, which only the
+// Signs agy itself in from Kairo: `agy acp --login` on this host prints Google's link, which only the
 // starting client sees, and reads back the code that client pastes. One flow per host. Its login is
 // agy's own, the one terminal agy and every Antigravity chat use.
 
@@ -51,7 +51,7 @@ export function reserveAntigravityAutomaticLoginWrite(): (() => void) | undefine
   }
 }
 
-/** While a sign-in runs, agy's slot may hold a login Orca hasn't saved yet. */
+/** While a sign-in runs, agy's slot may hold a login Kairo hasn't saved yet. */
 export function antigravitySignInHoldsNativeLogin(): boolean {
   return active !== null
 }
@@ -78,7 +78,7 @@ function publish(
     return
   }
   const flow = { ...next, flowId: current.id, owner: current.owner, intent: current.intent }
-  antigravityChatSignIn.set({ auth: auth ?? value.auth, flow })
+  antigravityChatSignIn.set({ ...value, auth: auth ?? value.auth, flow })
   if (settled(next.phase)) {
     current.ended.abort()
   }
@@ -258,11 +258,12 @@ export function readAntigravityChatSignInStatus(
   owner: string
 ): accountTypes.AntigravityChatSignInStatus {
   const { value, revision } = antigravityChatSignIn.get()
+  const invalidation = value.invalidation ? { invalidation: value.invalidation } : {}
   if (!value.flow) {
-    return { revision, auth: value.auth, flow: null }
+    return { revision, auth: value.auth, flow: null, ...invalidation }
   }
   const { owner: starter, ...state } = value.flow
   const { phase, error } = state
   const flow = starter === owner ? state : { flowId: null, phase, ...(error ? { error } : {}) }
-  return { revision, auth: value.auth, flow }
+  return { revision, auth: value.auth, flow, ...invalidation }
 }

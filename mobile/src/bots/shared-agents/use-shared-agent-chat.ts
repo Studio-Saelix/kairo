@@ -16,7 +16,7 @@ import type { ConnectionState } from '../../transport/connection/connection-stat
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 
 const noTerminal = async () => false
-// The chat reaches its host over the phone's own link, live or held for it in Orca Cloud, never
+// The chat reaches its host over the phone's own link, live or held for it in Kairo Cloud, never
 // through the paired computer: its composer stays open whatever that computer's connection does.
 export const SHARED_AGENT_CHAT_CONNECTION = 'connected' satisfies ConnectionState
 const noConnection = async () => null

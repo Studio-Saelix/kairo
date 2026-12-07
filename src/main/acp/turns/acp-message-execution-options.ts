@@ -179,11 +179,12 @@ function withListedModel(
   ) {
     return options
   }
-  const listed = session.options.read().models.map((entry) => entry.id)
+  const { models } = session.options.read()
+  const listed = models.map((entry) => entry.id)
   if (listed.includes(chatModelIds?.get(model) ?? model)) {
     return options
   }
-  const named = unlistedChatModel?.(model, listed)
+  const named = unlistedChatModel?.(model, models)
   if (named) {
     return {
       ...rest,
@@ -204,7 +205,7 @@ function offeredEffort(session: AcpStructuredSession, effort: string | undefined
     : effort
 }
 
-/** Orca's own words name the agent and the next step; the agent's reply stays a diagnostic. */
+/** Kairo's own words name the agent and the next step; the agent's reply stays a diagnostic. */
 function modelCommandRefusal(
   error: AcpModelCommandRefusedError,
   value: string,

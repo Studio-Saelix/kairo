@@ -246,7 +246,7 @@ export abstract class CliInstallLocation {
 
     if (this.platform === 'win32') {
       // Why a Kairo-owned wrapper instead of the bundled launcher: adding resources/bin to PATH
-      // would publish Orca's executable names, and Kairo must never claim them.
+      // would publish Kairo's executable names, and Kairo must never claim them.
       return join(this.localAppDataPath, 'Programs', PRODUCT_NAME, 'bin', WINDOWS_CLI_COMMAND_NAME)
     }
 

@@ -1,4 +1,4 @@
-// Linked accounts for a host's Orca account: this computer's, or a paired server's (`hostName`).
+// Linked accounts for a host's Kairo account: this computer's, or a paired server's (`hostName`).
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { SettingsSubsectionHeader } from '@/components/settings/form-controls/SettingsFormControls'
@@ -75,7 +75,7 @@ function useTrip(
 
 type LinkedAccountsProps = { hostId: ExecutionHostId; hostName: string | null }
 
-/** Hidden, and never asks the host, until this account's Orca Cloud takes shares. */
+/** Hidden, and never asks the host, until this account's Kairo Cloud takes shares. */
 export function LinkedAccountsSettings(props: LinkedAccountsProps): React.JSX.Element | null {
   return useTeamSharingOffered() ? <LinkedAccountsSection {...props} /> : null
 }

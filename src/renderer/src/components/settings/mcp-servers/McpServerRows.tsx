@@ -153,8 +153,8 @@ function shortPath(path: string): string {
 }
 
 /**
- * A server set up in the host's agents: Move to Orca, or from ⋯, copy it or open its files. When
- * Orca's list reaches none of its agents, Move would take nothing out, so the row offers Copy.
+ * A server set up in the host's agents: Move to Kairo, or from ⋯, copy it or open its files. When
+ * Kairo's list reaches none of its agents, Move would take nothing out, so the row offers Copy.
  */
 export function McpDiscoveredRow({
   server,

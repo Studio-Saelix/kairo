@@ -72,7 +72,7 @@ export async function discoverModelsLocal(
   if (!planned.ok) {
     return { success: false, error: planned.error }
   }
-  // Chats and text tasks run Orca's copy of an agent the user hasn't installed (#53831); listing its models must too.
+  // Chats and text tasks run Kairo's copy of an agent the user hasn't installed (#53831); listing its models must too.
   const managed = input.agentCommandOverride?.trim()
     ? null
     : await managedGenerationBinary(

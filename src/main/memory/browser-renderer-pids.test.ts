@@ -35,7 +35,7 @@ describe('collectBrowserRendererPids', () => {
 
     const pids = collectBrowserRendererPids(
       [
-        makeWc(defaultSession, 100), // Orca main window
+        makeWc(defaultSession, 100), // Kairo main window
         makeWc(pluginSession, 101), // Plugin frame <webview>
         makeWc(docPreviewSession, 102), // Doc preview <webview>
         makeWc(browserDefaultSession, 200, { subframePids: [200, 201] }), // Local tab + OOPIF
@@ -52,7 +52,7 @@ describe('collectBrowserRendererPids', () => {
     expect(isBrowserSession).toHaveBeenCalledTimes(6)
   })
 
-  it('keeps any PID shared with an Orca UI surface or its subframes out of browser PIDs', () => {
+  it('keeps any PID shared with a Kairo UI surface or its subframes out of browser PIDs', () => {
     const defaultSession = { name: 'default' }
     const browserSession = { name: 'browser' }
 

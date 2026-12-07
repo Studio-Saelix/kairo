@@ -1,6 +1,6 @@
 export type TuiAgent =
   | 'claude'
-  | 'claude-agent-teams' // Claude Code Agent Teams via Orca native panes
+  | 'claude-agent-teams' // Claude Code Agent Teams via Kairo native panes
   | 'codebuddy'
   | 'openclaude'
   | 'codex'
@@ -8,10 +8,12 @@ export type TuiAgent =
   | 'opencode'
   | 'opencode2' // OpenCode 2 beta
   | 'mimo-code'
+  | 'minimax-code' // MiniMax Code
   | 'pi' // Pi (pi.dev)
   | 'omp' // OMP (omp.sh)
   | 'qoder'
   | 'qoder-cn' // Qoder CLI China
+  | 'gemini'
   | 'antigravity'
   | 'aider'
   | 'goose'

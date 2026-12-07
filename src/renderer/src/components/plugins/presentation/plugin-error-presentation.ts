@@ -64,7 +64,7 @@ export function pluginInstallErrorMessage(cause: unknown): string {
   )
 }
 
-/** `installed`: a copy Orca installed, so its user can't edit the manifest; dev folders can. */
+/** `installed`: a copy Kairo installed, so its user can't edit the manifest; dev folders can. */
 export function invalidPluginErrorMessage(
   detailValue: string,
   installed = false,
