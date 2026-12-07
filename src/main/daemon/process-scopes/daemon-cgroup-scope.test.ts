@@ -164,7 +164,8 @@ describe('legacy scope migration', () => {
     expect(migratedCommands[0]?.command).toBe('busctl')
     expect(migratedCommands[0]?.args).toContain('kairo-daemon-new-nonce.scope')
     expect(migratedCommands[0]?.args).toContain('2')
-    expect(migratedCommands[0]?.args.slice(-3, -1)).toEqual(['10', '11'])
+    expect(migratedCommands[0]?.args.slice(-6, -4)).toEqual(['10', '11'])
+    expect(migratedCommands[0]?.args).toContain('TasksMax')
   })
 
   it('never migrates into a user manager that dies at logout', async () => {

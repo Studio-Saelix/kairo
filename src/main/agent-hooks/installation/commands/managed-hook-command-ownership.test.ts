@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createManagedCommandMatcher } from './managed-hook-command-matching'
+import { createManagedCommandMatcher, removeManagedCommands } from './managed-hook-command-matching'
 import { POSIX_HOOK_ASYNC_FLAG, wrapPosixHookCommand } from './posix-hook-command'
 import {
   wrapRuntimeHomeHookCommand,

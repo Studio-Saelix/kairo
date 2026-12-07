@@ -181,6 +181,8 @@ export function buildDurableDaemonScopeCommand(
       '--scope',
       `--unit=${daemonScopeUnitName(launchNonce)}`,
       '--property=TimeoutStopSec=5s',
+      // Remove systemd's 15% DefaultTasksMax on the multi-agent daemon scope; parent slice limits still apply.
+      '--property=TasksMax=infinity',
       '--collect',
       '--quiet',
       '--',
