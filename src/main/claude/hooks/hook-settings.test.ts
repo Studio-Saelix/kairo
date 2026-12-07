@@ -88,8 +88,8 @@ describe('POSIX Claude-compatible async PermissionRequest ownership', () => {
   )(
     'keeps the async opt-in in one entry and removes it: $settings.scriptBaseName, remote=$remote',
     ({ settings, remote }) => {
-      const scriptFileName = `${settings.scriptBaseName}.sh`
-      const scriptPath = `/home/dev/.orca/agent-hooks/${scriptFileName}`
+      const scriptFileName = `kairo-${settings.scriptBaseName}.sh`
+      const scriptPath = `/home/dev/.kairo/agent-hooks/${scriptFileName}`
       const hookFor = (eventName: string): HookCommandConfig =>
         remote
           ? getPosixManagedEventHook(eventName, scriptPath)

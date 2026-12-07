@@ -120,22 +120,24 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
         'set',
         '_lfs'
       ])
-    ).toBe(`orca checkpoint ref=${ref}\n\nOrca-Checkpoint-Lfs-Filters: ["_lfs","custom+lfs","lfs"]`)
+    ).toBe(
+      `orca checkpoint ref=${ref}\n\nKairo-Checkpoint-Lfs-Filters: ["_lfs","custom+lfs","lfs"]`
+    )
 
     expect(parseCheckpointLfsFilters(`orca checkpoint ref=${ref}`)).toEqual([])
     expect(
       parseCheckpointLfsFilters(
-        `orca checkpoint ref=${ref}\r\n\r\nOrca-Checkpoint-Lfs-Filters: ["lfs","custom+lfs","_lfs","x=y","bad\\nkey","","unspecified","unset","set",123]\r\n`
+        `orca checkpoint ref=${ref}\r\n\r\nKairo-Checkpoint-Lfs-Filters: ["lfs","custom+lfs","_lfs","x=y","bad\\nkey","","unspecified","unset","set",123]\r\n`
       )
     ).toEqual(['lfs', 'custom+lfs', '_lfs'])
     expect(
-      parseCheckpointLfsFilters(`feat: spoofed commit\n\nOrca-Checkpoint-Lfs-Filters: ["lfs"]`)
+      parseCheckpointLfsFilters(`feat: spoofed commit\n\nKairo-Checkpoint-Lfs-Filters: ["lfs"]`)
     ).toEqual([])
     expect(
-      parseCheckpointLfsFilters(`orca checkpoint ref=${ref}\n\nOrca-Checkpoint-Lfs-Filters: {bad`)
+      parseCheckpointLfsFilters(`orca checkpoint ref=${ref}\n\nKairo-Checkpoint-Lfs-Filters: {bad`)
     ).toEqual([])
     expect(
-      parseCheckpointLfsFilters(`orca checkpoint ref=${ref}\n\nOrca-Checkpoint-Lfs-Filters: "lfs"`)
+      parseCheckpointLfsFilters(`orca checkpoint ref=${ref}\n\nKairo-Checkpoint-Lfs-Filters: "lfs"`)
     ).toEqual([])
 
     const signedCommit = [

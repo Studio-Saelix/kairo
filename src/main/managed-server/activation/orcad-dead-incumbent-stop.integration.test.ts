@@ -54,7 +54,7 @@ function deadPid(): string {
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'orcad-dead-incumbent-'))
-  remoteDir = join(root, '.orca-remote', 'orcad-0.1.0+old')
+  remoteDir = join(root, '.kairo-remote', 'orcad-0.1.0+old')
   mkdirSync(remoteDir, { recursive: true })
   mkdirSync(join(root, '.orca'), { recursive: true })
   writeFileSync(join(remoteDir, ORCAD_PID_FILENAME), `${deadPid()}\n`)
@@ -169,7 +169,7 @@ describeOnPosix('rolling back past an incumbent that could not start', () => {
   })
 
   it('restores without relaunching the incumbent after the candidate fails', async () => {
-    const candidateDir = join(root, '.orca-remote', 'orcad-0.2.0+new')
+    const candidateDir = join(root, '.kairo-remote', 'orcad-0.2.0+new')
     mkdirSync(candidateDir, { recursive: true })
     writeFileSync(join(candidateDir, ORCAD_PID_FILENAME), `${deadPid()}\n`)
     const lock = lockControl()
@@ -232,7 +232,7 @@ describeOnPosix('proving a stop when the incumbent runtime cannot start', () => 
   it('reads the data-root owners through the candidate slot', async () => {
     // A slot that names a Bun build target but has no runtime exits 78 before reading anything.
     writeFileSync(join(remoteDir, ORCAD_BUILD_TARGET_FILENAME), 'linux-x64')
-    const candidateDir = join(root, '.orca-remote', 'orcad-0.2.0+new')
+    const candidateDir = join(root, '.kairo-remote', 'orcad-0.2.0+new')
     mkdirSync(candidateDir, { recursive: true })
     expect(await slotProvenStopped(options(), remoteDir)).toBe(false)
     expect(await slotProvenStopped(options(), remoteDir, [candidateDir])).toBe(true)

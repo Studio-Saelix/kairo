@@ -101,7 +101,7 @@ describe('discardCopilotListingSession', () => {
 
     await discardCopilotListingSession({
       sessionId: listingId,
-      cwd: 'c:/users/alice/appdata/local/orca/run-1/',
+      cwd: 'c:/users/alice/appdata/local/kairo/run-1/',
       accountHomePath,
       runAgent
     })

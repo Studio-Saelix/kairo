@@ -71,7 +71,7 @@ describe('agent hook token auth and argv isolation', () => {
             res.writeHead(403).end()
             return
           }
-          if (req.headers['x-orca-hook-decision'] === 'claude-pre-tool-use-v1') {
+          if (req.headers['x-kairo-hook-decision'] === 'claude-pre-tool-use-v1') {
             res.writeHead(200, { 'content-type': 'application/json' })
             res.end(
               '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"allow"}}'
@@ -95,7 +95,7 @@ describe('agent hook token auth and argv isolation', () => {
     })
 
     it('keeps hook and launch tokens off curl argv across all POSIX scripts and fallbacks', async () => {
-      const endpointDir = join(workDir, 'Application Support', 'orca', 'agent-hooks')
+      const endpointDir = join(workDir, 'Application Support', 'kairo', 'agent-hooks')
       const endpointFile = join(endpointDir, 'endpoint.env')
       expect(
         writeEndpointFile(endpointDir, endpointFile, {

@@ -89,18 +89,18 @@ describe('orchestration mutation recovery', () => {
   it.each([
     [
       'split',
-      ['orca', 'orchestration', 'send', '--pairing-code', 'split-secret', '--subject', 'status'],
+      ['kairo', 'orchestration', 'send', '--pairing-code', 'split-secret', '--subject', 'status'],
       'split-secret'
     ],
     [
       'equals',
-      ['orca', 'orchestration', 'send', '--pairing-code=equals-secret', '--subject', 'status'],
+      ['kairo', 'orchestration', 'send', '--pairing-code=equals-secret', '--subject', 'status'],
       'equals-secret'
     ],
     [
       'dispatch split',
       [
-        'orca',
+        'kairo',
         'orchestration',
         'send',
         '--dispatch-capability',
@@ -113,7 +113,7 @@ describe('orchestration mutation recovery', () => {
     [
       'dispatch equals',
       [
-        'orca',
+        'kairo',
         'orchestration',
         'send',
         '--dispatch-capability=equals-dispatch-secret',
@@ -150,7 +150,7 @@ describe('orchestration mutation recovery', () => {
         'This mail is still being delivered on devB; nothing more was applied.',
         {
           orchestrationRequestId: 'request_slow',
-          originalCommand: ['orca', 'orchestration', 'send', '--on', 'devB', '--subject', 'hi']
+          originalCommand: ['kairo', 'orchestration', 'send', '--on', 'devB', '--subject', 'hi']
         }
       )
     )
@@ -161,7 +161,7 @@ describe('orchestration mutation recovery', () => {
     expect(result.data).toMatchObject({
       recovery: {
         retryCommand: [
-          'orca',
+          'kairo',
           'orchestration',
           'send',
           '--on',
@@ -180,7 +180,7 @@ describe('orchestration mutation recovery', () => {
   it('keeps plain Windows cmd tokens unquoted while still quoting spaces, =, and percent signs', () => {
     const rendered = renderCommand(
       [
-        'orca-dev',
+        'kairo-dev',
         'orchestration',
         'send',
         '--on',
@@ -196,16 +196,16 @@ describe('orchestration mutation recovery', () => {
     )
 
     expect(rendered).toBe(
-      'orca-dev orchestration send --on devB --subject "two words" "--note=100"^%" safe" --retry-request request_slow'
+      'kairo-dev orchestration send --on devB --subject "two words" "--note=100"^%" safe" --retry-request request_slow'
     )
   })
 
   it('renders for the active Windows shell instead of ComSpec, which every Windows shell inherits', () => {
-    const command = ['orca', 'send', "--note=it's 100%"]
+    const command = ['kairo', 'send', "--note=it's 100%"]
     const comSpec = { ComSpec: 'C:\\Windows\\System32\\cmd.exe' }
     const globalShell = { SHELL: 'C:\\msys64\\usr\\bin\\bash.exe' }
-    const powerShell = "orca send '--note=it''s 100%'"
-    const posix = `orca send '--note=it'"'"'s 100%'`
+    const powerShell = "kairo send '--note=it''s 100%'"
+    const posix = `kairo send '--note=it'"'"'s 100%'`
 
     expect(renderCommand(command, 'win32', comSpec)).toBe(powerShell)
     expect(renderCommand(command, 'win32', { ...comSpec, ...globalShell })).toBe(powerShell)
@@ -214,24 +214,24 @@ describe('orchestration mutation recovery', () => {
       posix
     )
     expect(renderCommand(command, 'win32', { ...comSpec, PROMPT: '$P$G' })).toBe(
-      'orca send "--note=it\'s 100"^%""'
+      'kairo send "--note=it\'s 100"^%""'
     )
     // A cmd user with a global SHELL keeps the cmd hints they got before.
     expect(renderCommand(command, 'win32', { ...comSpec, ...globalShell, PROMPT: '$P$G' })).toBe(
-      'orca send "--note=it\'s 100"^%""'
+      'kairo send "--note=it\'s 100"^%""'
     )
   })
 
   it('leaves PowerShell barewords unquoted unless PowerShell would reparse them', () => {
     expect(
       renderCommand(
-        ['orca', 'orchestration', 'worker-show', '--dispatch', 'd1', '--json'],
+        ['kairo', 'orchestration', 'worker-show', '--dispatch', 'd1', '--json'],
         'win32',
         {}
       )
     ).toBe('kairo orchestration worker-show --dispatch d1 --json')
     expect(
-      renderCommand(['C:\\Kairo\\orca.cmd', '1e5', '-Dmaven.test=1', 'two words'], 'win32', {})
-    ).toBe("& 'C:\\Kairo\\orca.cmd' '1e5' '-Dmaven.test=1' 'two words'")
+      renderCommand(['C:\\Kairo\\kairo.cmd', '1e5', '-Dmaven.test=1', 'two words'], 'win32', {})
+    ).toBe("& 'C:\\Kairo\\kairo.cmd' '1e5' '-Dmaven.test=1' 'two words'")
   })
 })

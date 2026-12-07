@@ -4,18 +4,26 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { removeTreeSync } from '../../../shared/file-write/windows-transient-lock-removal'
 import { CliInstaller } from '../cli-installer'
+import { buildWindowsForwarder } from '../launchers/cli-dev-launcher'
 
 describe('Windows CLI PATH registration with quoted entries', () => {
   it('recognizes, avoids duplicating, and removes quoted user PATH entries', async () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-cli-path-'))
     try {
       const localAppData = join(root, 'John Smith', 'Local')
-      const resourcesPath = join(localAppData, 'Programs', 'orca', 'resources')
+      const resourcesPath = join(localAppData, 'Programs', 'Kairo', 'resources')
       const binDir = join(resourcesPath, 'bin')
       mkdirSync(binDir, { recursive: true })
-      writeFileSync(join(binDir, 'orca.exe'), 'stub')
+      writeFileSync(join(binDir, 'kairo.exe'), 'stub')
+      const commandDir = join(localAppData, 'Programs', 'Kairo', 'bin')
+      mkdirSync(commandDir, { recursive: true })
+      writeFileSync(
+        join(commandDir, 'kairo.cmd'),
+        buildWindowsForwarder(join(binDir, 'kairo.exe')),
+        'utf8'
+      )
 
-      let registryPath = `"%LOCALAPPDATA%\\Programs\\orca\\resources\\bin\\";C:\\Tools`
+      let registryPath = `"%LOCALAPPDATA%\\Programs\\Kairo\\bin";C:\\Tools`
       const written: string[] = []
       const installer = new CliInstaller({
         platform: 'win32',
@@ -43,7 +51,7 @@ describe('Windows CLI PATH registration with quoted entries', () => {
       await installer.install()
       expect(written).toEqual([])
 
-      registryPath = `"${binDir}";"C:\\Program Files\\Tools"`
+      registryPath = `"${commandDir}";"C:\\Program Files\\Tools"`
       await installer.remove()
       expect(written).toEqual(['"C:\\Program Files\\Tools"'])
     } finally {

@@ -6,7 +6,7 @@ it('keeps the parentheses that belong to a link address', () => {
     markdownToDocText('See [Kairo](https://en.wikipedia.org/wiki/Orca_(disambiguation)) first.')
   ).toMatchObject({
     text: 'See Kairo first.',
-    spans: [{ start: 4, end: 8, link: 'https://en.wikipedia.org/wiki/Orca_(disambiguation)' }]
+    spans: [{ start: 4, end: 9, link: 'https://en.wikipedia.org/wiki/Orca_(disambiguation)' }]
   })
 })
 
