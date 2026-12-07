@@ -83,6 +83,9 @@ export function startMiotsuPush(deps: MiotsuPushStartupDeps): MiotsuPushService 
       'miotsuBuildRepoIds' in updates ||
       'miotsuBuildRepositoryMappings' in updates
     ) {
+      if (updates.miotsuReceiveBuilds === false) {
+        next.stopRunningBuilds()
+      }
       next.resumeBuilds()
       notifyMiotsuPushStatusChanged()
     }

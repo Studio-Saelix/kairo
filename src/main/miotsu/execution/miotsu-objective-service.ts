@@ -35,7 +35,9 @@ import {
   type MiotsuObjectiveExecutionPorts
 } from './miotsu-objective-executor'
 import type { MiotsuObjectiveRuntime } from './miotsu-objective-service-context'
+import type { WorkerStopReceipt } from '../../../shared/orchestration/workers/orchestration-worker-stop-receipt'
 import { KAIRO_OBJECTIVE_EXECUTION_CAPABILITIES } from './miotsu-objective-execution-constraints'
+import { selectionOf } from './miotsu-objective-run-selection'
 import { transitionIssueThrough } from './miotsu-objective-issue-transition-adapter'
 import { reportObjectiveStatus } from './miotsu-objective-status-operations'
 import {
@@ -55,13 +57,13 @@ export type MiotsuObjectiveServiceOptions = Readonly<{
   createKey?: () => string
   execution?: MiotsuObjectiveExecutionPorts
   transitionIssue?: MiotsuObjectiveRuntime['transitionIssue']
-  stopWorker?: (dispatchId: string) => Promise<void>
+  stopWorker?: (dispatchId: string) => Promise<WorkerStopReceipt>
 }>
 
 /** The consumer side of Execution Profile v1. All writes go through the pinned API client. */
 export class MiotsuObjectiveService {
   private readonly runtime: MiotsuObjectiveRuntime
-  private readonly stopWorker?: (dispatchId: string) => Promise<void>
+  private readonly stopWorker?: (dispatchId: string) => Promise<WorkerStopReceipt>
   /** Set by the build engine so the scheduler submits its advance through the job mailbox. */
   advanceRouter?: MiotsuObjectiveAdvanceRouter
   readonly executor: MiotsuObjectiveExecutor
@@ -247,7 +249,7 @@ export class MiotsuObjectiveService {
       : this.executor.retry(association, args.issueId, args.actionKey ?? `retry:${args.issueId}`)
   }
 
-  /** Cancels the claim through the profile and stops every later local dispatch and write. */
+  /** Stops every local dispatch first; the claim is cancelled only once no worker can still write. */
   async cancelExecution(
     args: MiotsuObjectiveSelection & {
       objective: string
@@ -256,9 +258,23 @@ export class MiotsuObjectiveService {
       actionKey?: string
     }
   ): Promise<MiotsuObjectiveCancelClaimResult> {
-    const association = this.associationFor(args.runId, args.objective)
-    if (association !== null) {
-      this.executor.cancel(association, args.reason, args.actionKey ?? `cancel:${args.runId}`)
+    try {
+      await this.stopExecution({
+        objective: args.objective,
+        runId: args.runId,
+        reason: args.reason,
+        ...(args.actionKey === undefined ? {} : { actionKey: args.actionKey })
+      })
+    } catch (error) {
+      return {
+        ok: false,
+        error: {
+          code: 'execution_unavailable',
+          message: `Kairo could not stop the running objective workers: ${
+            error instanceof Error ? error.message : String(error)
+          }`
+        }
+      }
     }
     return cancelObjectiveClaim(this.runtime, args)
   }
@@ -307,17 +323,5 @@ export class MiotsuObjectiveService {
 
   renewActiveStatuses(): Promise<void> {
     return renewActiveObjectiveStatuses(this.runtime, this.advanceRouter)
-  }
-}
-
-function selectionOf(association: MiotsuObjectiveRunAssociation): {
-  installationId: string
-  apiOrigin: string
-  account: string
-} {
-  return {
-    installationId: association.installationId,
-    apiOrigin: association.apiOrigin,
-    account: association.account
   }
 }

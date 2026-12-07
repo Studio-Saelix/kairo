@@ -5,6 +5,12 @@ import {
   slugifyForWorkspaceName
 } from '../../../shared/workspace/naming/workspace-name'
 import type { MiotsuBuildConnection } from './miotsu-build-objective-types'
+import { miotsuBuildConnectionKey } from './miotsu-build-store'
+
+/** One mailbox per connection and objective, shared by every transition of that job. */
+export function jobKey(connection: MiotsuBuildConnection, objectiveId: string): string {
+  return `${miotsuBuildConnectionKey(connection)}\u0000${objectiveId}`
+}
 
 export function selectionOf(connection: MiotsuBuildConnection): MiotsuBuildSelection {
   return {

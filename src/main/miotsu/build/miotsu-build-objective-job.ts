@@ -42,15 +42,13 @@ export async function startObjectiveJob(
   if (stored !== null && stored.revision < job.revision && stored.runId !== null) {
     // A newer revision first stops the live Run; only then may it own the branch.
     const reason = `A newer objective revision ${job.revision} arrived; this Run stopped.`
-    await ctx.ports
-      .fenceRun({
+    try {
+      await ctx.ports.fenceRun({
         selection: selectionOf(job.connection),
         objectiveId: job.objectiveId,
         runId: stored.runId,
         reason
       })
-      .catch(() => undefined)
-    try {
       await ctx.ports.stopRun({
         selection: selectionOf(job.connection),
         objectiveId: job.objectiveId,
@@ -58,13 +56,17 @@ export async function startObjectiveJob(
         reason
       })
     } catch (error) {
-      await ctx.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        `stopping: ${error instanceof Error ? error.message : String(error)}`,
-        stored
-      )
+      await ctx.put(job.connection, {
+        objectiveId: job.objectiveId,
+        revision: job.revision,
+        stage: 'stopping',
+        reason: `stopping: ${error instanceof Error ? error.message : String(error)}`,
+        branch: stored.branch,
+        repoId: stored.repoId,
+        workspaceId: stored.workspaceId,
+        runId: stored.runId,
+        claimId: stored.claimId
+      })
       return
     }
   }
@@ -72,8 +74,8 @@ export async function startObjectiveJob(
   let previous: MiotsuBuildRecord | null =
     stored !== null && stored.revision === job.revision ? stored : null
   if (
-    previous?.stage === 'blocked' &&
-    previous.reason?.startsWith('stopping:') === true &&
+    (previous?.stage === 'stopping' ||
+      (previous?.stage === 'blocked' && previous.reason?.startsWith('stopping:') === true)) &&
     previous.runId !== null
   ) {
     try {
@@ -84,13 +86,17 @@ export async function startObjectiveJob(
         reason: 'Retry the stop that a newer revision needs.'
       })
     } catch (error) {
-      await ctx.block(
-        job.connection,
-        job.objectiveId,
-        job.revision,
-        `stopping: ${error instanceof Error ? error.message : String(error)}`,
-        previous
-      )
+      await ctx.put(job.connection, {
+        objectiveId: job.objectiveId,
+        revision: job.revision,
+        stage: 'stopping',
+        reason: `stopping: ${error instanceof Error ? error.message : String(error)}`,
+        branch: previous.branch,
+        repoId: previous.repoId,
+        workspaceId: previous.workspaceId,
+        runId: previous.runId,
+        claimId: previous.claimId
+      })
       return
     }
     await ctx.put(job.connection, {

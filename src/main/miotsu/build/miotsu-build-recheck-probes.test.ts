@@ -324,9 +324,9 @@ it('recheck stopping: a failed stop blocks revision 4 until the stop is retried 
   revision(t, 4)
   await t.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ revision: 4 }))
   await t.engine.whenIdle()
-  const blocked = await t.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
-  expect(blocked?.stage).toBe('blocked')
-  expect(blocked?.reason ?? '').toContain('stopping:')
+  const stopping = await t.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
+  expect(stopping?.stage).toBe('stopping')
+  expect(stopping?.reason ?? '').toContain('stopping:')
   expect(t.context.db.listActiveMiotsuObjectiveRuns().some((r) => r.revision === 4)).toBe(false)
   t.ports.stopRun = cached
   await t.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ revision: 4 }))

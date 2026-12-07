@@ -185,6 +185,67 @@ export const withObjectives = defineFixture({
   )
 })
 
+export const stoppingAndBlocked = defineFixture({
+  width: 780,
+  render: () => (
+    <div className="bg-background">
+      <MiotsuObjectiveList
+        objectives={[
+          objective,
+          {
+            ...objective,
+            objectiveId: 'obj-01J0BLOCKED',
+            revision: 1,
+            desiredOutcome: 'Add a health check script.',
+            status: 'available',
+            document: {
+              ...objective.document,
+              targets: [{ issueId: 45, identifier: 'MKT-45', number: 45 }],
+              ready: [45]
+            },
+            requiredWork: [{ issueId: 45, issueKind: 'code' }],
+            repositories: [
+              {
+                provider: 'github',
+                repositoryRef: 'studio/miotsu',
+                baseBranch: 'main',
+                issueIds: [45]
+              }
+            ]
+          }
+        ]}
+        received={received}
+        builds={[
+          {
+            objectiveId: objective.objectiveId,
+            revision: objective.revision,
+            phase: 'stopping',
+            reason:
+              'stopping: Could not stop every Dispatch for Run run-7: the worker process is still alive',
+            branch: 'dev/mkt-42',
+            workspaceId: 'repo::/tmp/mkt-42',
+            updatedAt: '2026-12-04T09:19:00.000Z'
+          },
+          {
+            objectiveId: 'obj-01J0BLOCKED',
+            revision: 1,
+            phase: 'blocked',
+            reason:
+              'No project is enabled for Miotsu builds on this computer. Add one in Settings > Integrations > Miotsu.',
+            branch: null,
+            workspaceId: null,
+            updatedAt: '2026-12-04T09:19:00.000Z'
+          }
+        ]}
+        delivery={{ deliveryId: 'kairo-test-delivery', displayName: 'Studio' }}
+        loading={false}
+        error={null}
+        onRetry={() => undefined}
+      />
+    </div>
+  )
+})
+
 export const empty = defineFixture({
   width: 780,
   render: () => (

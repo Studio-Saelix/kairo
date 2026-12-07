@@ -22,13 +22,11 @@ import type {
   MiotsuBuildEngineContext,
   PreviousBuildRecord
 } from './miotsu-build-objective-types'
+import { stopRunningBuilds as stopRunningBuildsForBuildEngine } from './miotsu-build-stop-running'
 import { cancelJobFor, fenceCancelFor } from './miotsu-build-engine-cancel'
+import { jobKey } from './miotsu-build-objective-values'
 
 export type { MiotsuBuildConnection } from './miotsu-build-objective-types'
-
-function jobKey(connection: MiotsuBuildConnection, objectiveId: string): string {
-  return `${miotsuBuildConnectionKey(connection)}\u0000${objectiveId}`
-}
 
 /**
  * One owner for every transition of a Miotsu job. Frames, cancels, newer revisions,
@@ -166,6 +164,19 @@ export class MiotsuBuildEngine {
 
   statuses(connection: MiotsuBuildConnection): Promise<readonly MiotsuBuildStatus[]> {
     return this.store.statuses(miotsuBuildConnectionKey(connection))
+  }
+
+  /** Turning receiving off stops every Run Kairo already started here, before it can write more. */
+  stopRunningBuilds(connection: MiotsuBuildConnection, reason: string): Promise<void> {
+    return stopRunningBuildsForBuildEngine(
+      {
+        store: this.store,
+        ports: this.ports,
+        put: (record) => this.put(connection, record)
+      },
+      connection,
+      reason
+    )
   }
 
   private async handle(event: MiotsuJobEvent, guard: MiotsuJobGuard): Promise<void> {

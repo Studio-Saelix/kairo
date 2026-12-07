@@ -13,7 +13,7 @@ import type { MiotsuBuildEngine } from '../build/miotsu-build-engine'
 
 export type MiotsuPushBuildEngine = Pick<
   MiotsuBuildEngine,
-  'enqueueFrame' | 'enqueueObjective' | 'resume' | 'statuses'
+  'enqueueFrame' | 'enqueueObjective' | 'resume' | 'statuses' | 'stopRunningBuilds'
 >
 
 export type MiotsuPushOpenInput = Readonly<{ cursor: string | null; signal: AbortSignal }>

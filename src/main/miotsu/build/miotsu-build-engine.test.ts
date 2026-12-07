@@ -231,6 +231,92 @@ describe('Miotsu build engine', () => {
     expect(await test.engine.statuses(CONNECTION)).toEqual([])
   })
 
+  it('shows stopping and stays retryable when a cancel cannot prove the worker stopped', async () => {
+    const test = await harness()
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.whenIdle()
+    test.ports.stopRun = async () => {
+      throw new Error('the worker process is still alive')
+    }
+
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, {
+      type: 'cancel',
+      cursor: 'c-2',
+      objectiveId: 'obj-01J0EXAMPLE',
+      revision: 3,
+      cancelledAt: '2026-12-07T09:10:00.000Z'
+    })
+    await test.engine.whenIdle()
+
+    const record = await test.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
+    expect(record?.stage).toBe('stopping')
+    expect(record?.reason).toContain('stopping:')
+    expect(record?.reason).toContain('still alive')
+    expect(await test.engine.statuses(CONNECTION)).toMatchObject([{ phase: 'stopping' }])
+
+    test.ports.stopRun = async () => undefined
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, {
+      type: 'cancel',
+      cursor: 'c-3',
+      objectiveId: 'obj-01J0EXAMPLE',
+      revision: 3,
+      cancelledAt: '2026-12-07T09:11:00.000Z'
+    })
+    await test.engine.whenIdle()
+
+    expect(
+      await test.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
+    ).toMatchObject({ stage: 'cancelled', reason: null })
+    expect(await test.engine.statuses(CONNECTION)).toEqual([])
+  })
+
+  it('does not hand the worktree to a newer revision while the old worker is unproven', async () => {
+    const test = await harness()
+    await test.store.put({
+      connectionKey: miotsuBuildConnectionKey(CONNECTION),
+      objectiveId: 'obj-01J0EXAMPLE',
+      revision: 3,
+      stage: 'started',
+      reason: null,
+      branch: 'dev/mkt-42',
+      repoId: REPO_ID,
+      workspaceId: `${REPO_ID}::/tmp/old`,
+      runId: 'run-old',
+      claimId: 'claim-old',
+      updatedAt: '2026-12-06T09:00:00.000Z'
+    })
+    test.ports.stopRun = async () => {
+      throw new Error('workers still write')
+    }
+
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ revision: 4 }))
+    await test.engine.whenIdle()
+
+    const record = await test.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
+    expect(record?.revision).toBe(4)
+    expect(record?.stage).toBe('stopping')
+    expect(record?.runId).toBe('run-old')
+    expect(record?.reason).toContain('workers still write')
+    expect(test.dispatchTasks).toHaveLength(0)
+  })
+
+  it('stops the running worker when receiving builds is turned off', async () => {
+    const test = await harness()
+    await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame())
+    await test.engine.whenIdle()
+    const stopped: string[] = []
+    test.ports.stopRun = async (input) => {
+      stopped.push(input.runId)
+    }
+
+    await test.engine.stopRunningBuilds(CONNECTION, 'Receive builds was turned off.')
+
+    expect(stopped).toHaveLength(1)
+    const record = await test.store.get(miotsuBuildConnectionKey(CONNECTION), 'obj-01J0EXAMPLE')
+    expect(record?.stage).toBe('blocked')
+    expect(record?.reason).toContain('Receive builds was turned off.')
+  })
+
   it('ignores a cancel frame for an older revision', async () => {
     const test = await harness({ objective: { revision: 4 } })
     await test.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ revision: 4 }))

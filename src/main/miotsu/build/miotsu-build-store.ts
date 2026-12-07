@@ -12,6 +12,7 @@ export type MiotsuBuildStage =
   | 'workspace'
   | 'claimed'
   | 'started'
+  | 'stopping'
   | 'blocked'
   | 'done'
   | 'cancelled'
@@ -105,13 +106,15 @@ export class MiotsuBuildStore {
               phase:
                 record.stage === 'blocked'
                   ? 'blocked'
-                  : record.stage === 'started'
-                    ? 'running'
-                    : record.stage === 'claimed'
-                      ? 'starting'
-                      : record.stage === 'workspace'
+                  : record.stage === 'stopping'
+                    ? 'stopping'
+                    : record.stage === 'started'
+                      ? 'running'
+                      : record.stage === 'claimed'
                         ? 'starting'
-                        : 'waiting',
+                        : record.stage === 'workspace'
+                          ? 'starting'
+                          : 'waiting',
               reason: record.reason,
               branch: record.branch,
               workspaceId: record.workspaceId,
@@ -209,6 +212,7 @@ function isBuildRecord(value: unknown, connectionKey: string): value is MiotsuBu
       value.stage === 'workspace' ||
       value.stage === 'claimed' ||
       value.stage === 'started' ||
+      value.stage === 'stopping' ||
       value.stage === 'blocked' ||
       value.stage === 'done' ||
       value.stage === 'cancelled') &&

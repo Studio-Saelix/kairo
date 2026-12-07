@@ -32613,6 +32613,7 @@
           "waiting": "Waiting",
           "starting": "Starting",
           "running": "Running",
+          "stopping": "Stopping",
           "blocked": "Blocked"
         }
       }
