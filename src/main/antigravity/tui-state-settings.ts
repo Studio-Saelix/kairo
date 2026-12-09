@@ -22,6 +22,7 @@ import {
 } from '../agent-hooks/installation/configuration/hooks-json-write-async'
 import { HOOK_PARENT_CAPTURE } from '../agent-hooks/installation/scripts/hook-process-capture'
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
+import { applicationAgentHookRemotePath } from '../../shared/app-lifecycle/identity/application-home'
 import { restoreManagedScript } from '../agent-hooks/installation/scripts/managed-hook-script-refresh'
 import { writeManagedScriptRemote } from '../agent-hooks/installation/scripts/managed-script-write-remote'
 import { ConcurrentFileEditError } from '../filesystem/concurrent-file-edit-guard'
@@ -186,7 +187,7 @@ export async function removeLocalAntigravityTuiStateSettings(
 export async function installRemoteAntigravityTuiStateSettings(sftp: SFTPWrapper, homeDir: string) {
   const home = homeDir.replace(/\/$/, '')
   const settingsPath = `${home}/.gemini/antigravity-cli/settings.json`
-  const scriptPath = `${home}/.orca/agent-hooks/${POSIX_SCRIPT}`
+  const scriptPath = applicationAgentHookRemotePath(home, POSIX_SCRIPT)
   const command = getAntigravityTuiStatePosixCommand(scriptPath)
   try {
     let scriptWritten = false

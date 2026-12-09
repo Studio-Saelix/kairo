@@ -46,9 +46,9 @@ describe('removePluginHookFiles', () => {
   ])('drops the OpenCode TUI entry from tui.jsonc and %s', async (_name, list, expected) => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-opencode-hook-files-'))
     dirs.push(dir)
-    const entry = join(dir, 'plugins', 'orca-opencode-status-tui', 'tui.js')
-    mkdirSync(join(dir, 'plugins', 'orca-opencode-status-tui'), { recursive: true })
-    writeFileSync(entry, 'process.env.ORCA_AGENT_HOOK_PORT\n')
+    const entry = join(dir, 'plugins', 'kairo-opencode-status-tui', 'tui.js')
+    mkdirSync(join(dir, 'plugins', 'kairo-opencode-status-tui'), { recursive: true })
+    writeFileSync(entry, '// @kairo-managed-opencode-plugin\nprocess.env.ORCA_AGENT_HOOK_PORT\n')
     const configPath = join(dir, 'tui.jsonc')
     const wrap = (body: string): string =>
       `{\n  "plugin": ${body.replaceAll('"H"', `"${pathToFileURL(entry).href}"`)}\n}\n`

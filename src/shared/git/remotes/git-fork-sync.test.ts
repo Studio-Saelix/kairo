@@ -182,7 +182,7 @@ describe('syncForkDefaultBranch', () => {
     ['ssh://git@github-work/me/orca', 'ssh://git@github-work/stablyai/orca.git', 'github.com'],
     // The SSH alias on origin does not affect an upstream on the saved host.
     ['git@github-work:me/orca', 'https://github.com/stablyai/orca.git', 'github.com'],
-    ['https://github.com/me/orca', 'https://github.com/StablyAI/Kairo.GIT', 'github.com']
+    ['https://github.com/me/orca', 'https://github.com/StablyAI/Orca.GIT', 'github.com']
   ])('syncs origin %s with upstream %s on saved host %s', async (origin, upstream, host) => {
     const { runGit, pushes } = forkRunner({ origin, upstream })
 

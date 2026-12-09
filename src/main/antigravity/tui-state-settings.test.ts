@@ -12,7 +12,7 @@ const execFileAsync = promisify(execFile)
 
 it('applies, falls back, respects opt-out, removes cleanly, and surfaces removal write errors', async () => {
   const cmd = tui.getAntigravityTuiStatePosixCommand(
-    '/u/.orca/agent-hooks/antigravity-tui-state.sh'
+    '/u/.kairo/agent-hooks/kairo-antigravity-tui-state.sh'
   )
   const apply = tui.applyManagedAntigravityTuiState
   const strip = tui.removeManagedAntigravityTuiState
@@ -89,7 +89,8 @@ it.skipIf(process.platform === 'win32')(
         ORCA_AGENT_HOOK_ENV: 'production',
         ORCA_AGENT_HOOK_VERSION: '1',
         ORCA_AGENT_HOOK_ENDPOINT: endpoint,
-        ORCA_HOOK_AGENT_PID: String(process.pid)
+        ORCA_HOOK_AGENT_PID: String(process.pid),
+        KAIRO_AGENT_HOOK: '1'
       }
       const send = async (agent_state: string, conversation_id: string) => {
         const p = execFileAsync('/bin/sh', [script], { env })

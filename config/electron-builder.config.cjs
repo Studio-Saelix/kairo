@@ -792,7 +792,11 @@ module.exports = {
       if (existsSync(orcaSidecarBin)) {
         await signMacStandaloneHelper(orcaSidecarBin, 'orca sidecar', context.packager)
       }
-      await signMacStandaloneHelper(packagedTerminalHostBin, 'kairo terminal host', context.packager)
+      await signMacStandaloneHelper(
+        packagedTerminalHostBin,
+        'kairo terminal host',
+        context.packager
+      )
       // Strip unreachable foreign CPU slices from host-macOS fat binaries before signing.
       thinMacFatResourceBinaries(resourcesDir, macSliceArch(context.arch, 'macOS binary thinning'))
       await signMacComputerUseHelper(join(resourcesDir, 'Kairo Computer Use.app'), context.packager)
