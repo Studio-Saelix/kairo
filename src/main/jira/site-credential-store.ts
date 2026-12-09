@@ -1,5 +1,9 @@
-import { inCredentialFileOrder, credentialFileExists } from '../credentials/credential-file-io'
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises'
+import {
+  inCredentialFileOrder,
+  credentialFileExists,
+  replaceCredentialMetadataFile
+} from '../credentials/credential-file-io'
+import { mkdir, readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { applicationHomePath } from '../../shared/app-lifecycle/identity/application-home'
 import { writeEncryptedCredential } from '../credentials/integration-credential-file'
@@ -169,10 +173,7 @@ export async function writeSiteFile(file: JiraSiteFile): Promise<void> {
   return inCredentialFileOrder(getSiteFilePath(), async () => {
     await ensureOrcaDir()
     const next = await selectableSiteFile(file)
-    await writeFile(getSiteFilePath(), JSON.stringify(next, null, 2), {
-      encoding: 'utf-8',
-      mode: 0o600
-    })
+    await replaceCredentialMetadataFile(getSiteFilePath(), JSON.stringify(next, null, 2))
     siteFileCache.invalidate()
   })
 }

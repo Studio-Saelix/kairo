@@ -140,14 +140,17 @@ export function automationRunPrompt(
   ].join('\n')
 }
 
-/** A wait's run at its deadline: no event came, and the bot is told so in Kairo's words. */
+/** A wait's run at its deadline or 7-day expiry: no event came, and the bot is told so in Kairo's words. */
 export function automationDeadlinePrompt(
   prompt: string,
   by: number,
-  waitedForEvent: boolean
+  waitedForEvent: boolean,
+  expired = false
 ): string {
-  const line = waitedForEvent
-    ? `[Kairo: the deadline ${new Date(by).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
-    : `[Kairo: it is ${new Date(by).toISOString()}, the time you were asked to act at. This is the only run.]`
+  const line = expired
+    ? `[Kairo: nothing you were waiting for came within 7 days (expired ${new Date(by).toISOString()}). This is the wait's only run — wait again, move the item, or close it.]`
+    : waitedForEvent
+      ? `[Kairo: the deadline ${new Date(by).toISOString()} came before the event you were waiting for. This is the wait's only run.]`
+      : `[Kairo: it is ${new Date(by).toISOString()}, the time you were asked to act at. This is the only run.]`
   return [prompt, '', line].join('\n')
 }

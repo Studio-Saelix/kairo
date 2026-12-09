@@ -5,6 +5,7 @@ import { useAppStore } from '@/store/index'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { useBotShareReceiveRequest } from '@/components/bots/sharing/bot-share-receive-open'
 import { useHandToBotRequest } from '@/components/bots/hand-to-bot/hand-to-bot-open'
+import { DiscordSetupMount } from '@/components/bots/discord/DiscordSetupMount'
 import { SlackSetupMount } from '@/components/bots/slack/SlackSetupMount'
 import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending-worktree-creation'
 import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
@@ -156,6 +157,7 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       <BotTemplatesMount />
       <HandToBotMount />
       <SlackSetupMount />
+      <DiscordSetupMount />
       <Suspense fallback={null}>
         <GitHubInstallMount />
       </Suspense>
@@ -219,6 +221,7 @@ export function AppWorkspaceShell(props: {
       <div
         className="app-shell-frame flex flex-row flex-1 min-h-0 overflow-hidden"
         data-shell-card=""
+        data-shell-card-no-status-bar={layout.statusBarShown === false ? '' : undefined}
       >
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
@@ -261,6 +264,7 @@ export function AppWorkspaceShell(props: {
               data-workspace-shell-content=""
               data-shell-card-inset-left={insetCardLeft ? '' : undefined}
               data-shell-card-right-connected={connectedToRightSidebar ? '' : undefined}
+              data-shell-card-settings={layout.activeView === 'settings' ? '' : undefined}
             >
               {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
               {layout.stackedSidebarOpen ? (

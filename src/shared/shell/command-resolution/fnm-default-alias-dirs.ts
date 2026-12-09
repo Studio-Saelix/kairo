@@ -1,39 +1,54 @@
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
+import type { CliFsReads } from './cli-fs-reads'
 
-/** fnm keeps installs under FNM_DIR, else a platform data dir; `default` is a symlink to one version. */
-function getFnmBaseDirectories(platform: NodeJS.Platform, homePath: string): string[] {
-  if (platform === 'win32') {
-    const fnmDir = process.env.FNM_DIR
-    const appData = process.env.APPDATA || join(homePath, 'AppData', 'Roaming')
-    return fnmDir ? [fnmDir] : [join(appData, 'fnm'), join(homePath, '.fnm')]
+/** fnm `default` alias dirs seeded into startup PATH (no I/O). POSIX: legacy ~/.fnm only, on purpose.
+ *  Windows: FNM_DIR, else %APPDATA%\fnm, else legacy ~\.fnm; node.exe has no bin subdir (#11356). */
+export function getFnmPathSeedDirectories(platform: NodeJS.Platform, homePath: string): string[] {
+  if (platform !== 'win32') {
+    return [join(homePath, '.fnm', 'aliases', 'default', 'bin')]
   }
-  // fnm's Linux default is the XDG data dir, not the legacy ~/.fnm; macOS uses Application Support.
-  return [
-    process.env.FNM_DIR,
-    join(homePath, '.local', 'share', 'fnm'),
-    join(homePath, 'Library', 'Application Support', 'fnm'),
-    join(homePath, '.fnm')
-  ].filter((dir): dir is string => Boolean(dir))
+  const fnmDir = process.env.FNM_DIR
+  const appData = process.env.APPDATA || join(homePath, 'AppData', 'Roaming')
+  const baseDirs = fnmDir ? [fnmDir] : [join(appData, 'fnm'), join(homePath, '.fnm')]
+  return baseDirs.map((baseDir) => join(baseDir, 'aliases', 'default'))
 }
 
-/** fnm's `default` alias dir. Windows: no bin subdir (node.exe lives at the version root). */
-export function getFnmDefaultAliasDirectories(
+// fnm's XDG lookup ignores relative values; a relative FNM_DIR would resolve against Orca's cwd, not the user's shell.
+function absoluteEnvDir(name: string): string | undefined {
+  const value = process.env[name]
+  return value && posix.isAbsolute(value) ? value : undefined
+}
+
+/** PATH-miss fallback fnm `default` alias dirs: on POSIX every existing fnm base dir, in fnm's order
+ *  (src/directories.rs): FNM_DIR, the XDG data dir, legacy ~/.fnm, then macOS's Application Support.
+ *  Later dirs stay so a CLI left in an older install is still found. Run with cli-fs-reads. */
+export function* fnmDefaultAliasDirectories(
   platform: NodeJS.Platform,
   homePath: string
-): string[] {
-  const directories = getFnmBaseDirectories(platform, homePath).map((baseDir) =>
-    platform === 'win32'
-      ? join(baseDir, 'aliases', 'default')
-      : join(baseDir, 'aliases', 'default', 'bin')
-  )
-  return [...new Set(directories)]
+): CliFsReads<string[]> {
+  if (platform === 'win32') {
+    return getFnmPathSeedDirectories(platform, homePath)
+  }
+  const dataHome = absoluteEnvDir('XDG_DATA_HOME') ?? join(homePath, '.local', 'share')
+  const fnmDir = absoluteEnvDir('FNM_DIR')
+  const baseDirs = [...(fnmDir ? [fnmDir] : []), join(dataHome, 'fnm'), join(homePath, '.fnm')]
+  if (platform === 'darwin') {
+    baseDirs.push(join(homePath, 'Library', 'Application Support', 'fnm'))
+  }
+  const directories: string[] = []
+  for (const baseDir of new Set(baseDirs)) {
+    if ((yield { kind: 'dirs', path: baseDir }) !== null) {
+      directories.push(join(baseDir, 'aliases', 'default', 'bin'))
+    }
+  }
+  return directories
 }
 
 /** Windows fnm default only backfills a missing node; leading PATH would shadow an inherited system/nvm-windows/`fnm use` Node. */
 export function isWindowsFnmDefaultAliasDir(path: string): boolean {
   return (
     process.platform === 'win32' &&
-    getFnmDefaultAliasDirectories(process.platform, homedir()).includes(path)
+    getFnmPathSeedDirectories(process.platform, homedir()).includes(path)
   )
 }
