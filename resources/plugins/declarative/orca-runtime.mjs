@@ -687,7 +687,7 @@ function evaluateOrcaTree(component, editsSeen = /* @__PURE__ */ new Map()) {
   function hostNode(type, props, key, parentPath, depth) {
     if (!/^[A-Z]/.test(type)) {
       throw new TypeError(
-        `<${type.slice(0, 64)}> is not an Kairo component; panels never render DOM`
+        `<${type.slice(0, 64)}> is not a Kairo component; panels never render DOM`
       );
     }
     const path = `${parentPath}/${key}`;

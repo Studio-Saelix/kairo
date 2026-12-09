@@ -296,7 +296,7 @@ it('shows a clean idle worker evicted on quit as Idle across dock, fleet, and ac
   await worker.current.host.flushAllStreamedEvents({ trigger: 'quit' })
 
   expect(worker.record().lease.deathEvidence?.evictedIdle).toBe(true)
-  // Simulate an Kairo restart where the in-memory structured worker registry starts empty.
+  // Simulate a Kairo restart where the in-memory structured worker registry starts empty.
   structuredWorkerIdentities.forget(HANDLE)
 
   const dock = worker.readDock()

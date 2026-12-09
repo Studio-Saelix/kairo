@@ -53,7 +53,7 @@ function stringEntries(value: unknown): Record<string, string> | undefined {
 }
 
 /**
- * Recognizes an Kairo-owned stdio bridge entry even when the user added fields Kairo won't import
+ * Recognizes a Kairo-owned stdio bridge entry even when the user added fields Kairo won't import
  * (such as `disabledTools` or `enabledTools`), so delivery can keep its disable/filter intact.
  */
 export function rawOrcaBridgeEntry(

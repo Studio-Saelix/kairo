@@ -60,7 +60,7 @@ export function localizeWslDistroMissingText(
     .join('\n')
 }
 
-/** Every line is this refusal: an uninstalled distro is a user state, not an Kairo bug to report. */
+/** Every line is this refusal: an uninstalled distro is a user state, not a Kairo bug to report. */
 export function isWslDistroMissingOnlyText(text: string): boolean {
   const lines = stripClientEnvironmentFooter(text)
     .split('\n')

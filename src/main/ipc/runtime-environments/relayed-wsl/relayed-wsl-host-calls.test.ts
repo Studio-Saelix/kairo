@@ -93,7 +93,7 @@ describe('relayed WSL host calls', () => {
       relaying([RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY], 'unavailable'),
       /isn’t connected/
     ],
-    ['an older machine', relaying([]), /needs an Kairo update/]
+    ['an older machine', relaying([]), /needs a Kairo update/]
   ])('refuses without sending on %s', async (_case, snapshot, message) => {
     if (snapshot) {
       snapshots.set('windows', snapshot)

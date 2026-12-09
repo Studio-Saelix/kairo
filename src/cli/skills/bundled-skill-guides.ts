@@ -5028,7 +5028,7 @@ const KAIRO_PLUGIN_AUTHORING_TESTING_REFERENCE_MARKDOWN = [
   "- `columnsOf(target: Target, view?: { width?: number })`: Table: the column keys Kairo shows at `width` px (wide when omitted), after `hideBelow`.",
   "- `rowsOf(target: Target)`: Table: row keys in the order Kairo draws them.",
   "- `valueOf(target: Target)`: What Kairo shows in a value control: text, a flag, a number, a tab, or selected keys.",
-  "- `emit(event: E, payload: OrcaEvents[E])`: An Kairo event: `theme`, or a workspace or agent event the panel subscribed to.",
+  "- `emit(event: E, payload: OrcaEvents[E])`: A Kairo event: `theme`, or a workspace or agent event the panel subscribed to.",
   "- `post(event: K, payload: PluginPanelEvents[K])`: What the plugin's worker posts with `orca.panels.post`; `plugin.on` handlers hear it.",
   "- `post(event: Undeclared<N, PluginPanelEvents>, payload?: JsonValue)`",
   "- `setVisible(visible: boolean)`",

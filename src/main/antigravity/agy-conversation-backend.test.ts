@@ -187,7 +187,7 @@ it('hashes only Kairo-delivered servers when orcaMcpServerNames excludes forward
     })
   ).toBeUndefined()
 
-  // Recording with a forwarded own server alongside an Kairo server hashes only Kairo's.
+  // Recording with a forwarded own server alongside a Kairo server hashes only Kairo's.
   const recorded = AGY_CONVERSATION_BACKEND.record(
     {
       mcpServers: [orcaServer, httpServer('figma')],
