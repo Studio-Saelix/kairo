@@ -151,7 +151,7 @@ export async function latestAgentCliRelease(source: AgentCliReleaseSource): Prom
     case 'claude':
       return refreshClaudeLatest()
     case 'claude-npm':
-      // Reads the channel with the release, hourly, as Orca's own Claude lookup does.
+      // Reads the channel with the release, hourly, as Kairo's own Claude lookup does.
       return lookUpVersion('npm @anthropic-ai/claude-code channel', async () =>
         npmDistTagVersion('@anthropic-ai/claude-code', await claudeUpdateChannel())
       )

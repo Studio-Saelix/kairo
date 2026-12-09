@@ -50,7 +50,7 @@ beforeEach(() => {
   setTrustedUIRendererWebContentsId(1)
 })
 
-it('accepts only Orca app windows, never guest content', () => {
+it('accepts only Kairo app windows, never guest content', () => {
   expect(isOrcaAppWindowRenderer(main.contents)).toBe(true)
   expect(isOrcaAppWindowRenderer(space.contents)).toBe(true)
   expect(isOrcaAppWindowRenderer(popout.contents)).toBe(true)

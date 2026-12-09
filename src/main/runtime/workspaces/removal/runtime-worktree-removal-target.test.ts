@@ -304,7 +304,7 @@ it('reports branchDeleted and branchDeleteOutcome through worktree.rm RPC', asyn
     await gitInUnmerged(['add', 'work.txt'])
     await gitInUnmerged([
       '-c',
-      'user.name=Orca',
+      'user.name=Kairo',
       '-c',
       'user.email=test@example.invalid',
       'commit',

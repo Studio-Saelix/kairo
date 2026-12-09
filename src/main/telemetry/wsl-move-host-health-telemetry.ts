@@ -1,6 +1,6 @@
 /**
  * Host health after a WSL move: whether a moved distro's host connects or fails within a week of
- * the move. Rides the host status changes Orca already publishes (no polling, no extra connect),
+ * the move. Rides the host status changes Kairo already publishes (no polling, no extra connect),
  * and reads the move journal only when a distro's host turns ready or failed.
  */
 import type { EventProps } from '../../shared/telemetry/telemetry-event-classification'

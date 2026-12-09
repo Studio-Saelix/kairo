@@ -18,7 +18,7 @@ async function initRepo(repoPath: string, files: Record<string, string>): Promis
   await fs.mkdir(repoPath, { recursive: true })
   git(repoPath, 'init', '-b', 'main')
   git(repoPath, 'config', 'user.email', 'test@orca.local')
-  git(repoPath, 'config', 'user.name', 'Orca Test')
+  git(repoPath, 'config', 'user.name', 'Kairo Test')
   await fs.writeFile(path.join(repoPath, '.gitignore'), '.env\n', 'utf8')
   git(repoPath, 'add', '.gitignore')
   git(repoPath, 'commit', '-m', 'init')

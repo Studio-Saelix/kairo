@@ -2,7 +2,7 @@ export const HISTORY_SWIPE_GESTURE_CHANNEL = 'history-swipe:gesture'
 export const HISTORY_SWIPE_WHEEL_CHANNEL = 'history-swipe:wheel'
 /** Main tells the frame the swipe locked horizontally; the next gesture-channel message unlocks it. */
 export const HISTORY_SWIPE_LOCK_CHANNEL = 'history-swipe:lock'
-/** Renderer reports whether Orca app history can navigate back/forward so main skips locking unavailable directions. */
+/** Renderer reports whether Kairo app history can navigate back/forward so main skips locking unavailable directions. */
 export const HISTORY_SWIPE_AVAILABILITY_CHANNEL = 'history-swipe:availability'
 
 export type HistorySwipeDirection = 'back' | 'forward'
@@ -21,7 +21,7 @@ export type HistorySwipeIndicatorState = {
   direction: HistorySwipeDirection
   /** Travel divided by trigger distance (0..2.5); >= 1 means releasing navigates. */
   progress: number
-  /** The browser page the swipe is over, or null for Orca's own UI. */
+  /** The browser page the swipe is over, or null for Kairo's own UI. */
   browserPageId: string | null
 }
 

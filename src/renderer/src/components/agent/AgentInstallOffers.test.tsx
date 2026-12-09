@@ -347,7 +347,7 @@ it('says why a relayed WSL host cannot list its agents instead of the generic fa
               detectionFailed: true,
               isRefreshing: false,
               needsServerUpdate: false,
-              hostUnavailableReason: 'This WSL host is stopped. Start it in Orca on hostbox.',
+              hostUnavailableReason: 'This WSL host is stopped. Start it in Kairo on hostbox.',
               refresh: async () => []
             }
           }}
@@ -358,7 +358,7 @@ it('says why a relayed WSL host cannot list its agents instead of the generic fa
     </DropdownMenu>
   )
 
-  expect(screen.getByText('This WSL host is stopped. Start it in Orca on hostbox.')).toBeTruthy()
+  expect(screen.getByText('This WSL host is stopped. Start it in Kairo on hostbox.')).toBeTruthy()
   expect(screen.queryByText('Couldn’t list terminal agents for this workspace')).toBeNull()
 })
 

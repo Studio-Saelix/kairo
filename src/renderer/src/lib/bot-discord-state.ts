@@ -1,4 +1,4 @@
-// Each host account's Discord links and servers as Orca Cloud reports them, read on demand and
+// Each host account's Discord links and servers as Kairo Cloud reports them, read on demand and
 // shared by every Discord surface for that host (createConnectorHostState).
 import { useEffect, useState } from 'react'
 import {

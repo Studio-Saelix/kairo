@@ -127,7 +127,7 @@ export function routeHistorySwipe(
     return
   }
   let indicator: HistorySwipeIndicatorState | null = null
-  // Why: when the page has no history in this direction, fall through to Orca's app history (browserPageId: null).
+  // Why: when the page has no history in this direction, fall through to Kairo's app history (browserPageId: null).
   if (update.kind === 'progress') {
     const browserPageId =
       page && canPageGo(page.guest, update.direction) ? page.browserPageId : null

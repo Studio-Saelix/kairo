@@ -1,4 +1,4 @@
-// Discord connector cloud routes for the signed-in Orca account.
+// Discord connector cloud routes for the signed-in Kairo account.
 import { z } from 'zod'
 import {
   BOT_DISCORD_GUILD_IN_USE,

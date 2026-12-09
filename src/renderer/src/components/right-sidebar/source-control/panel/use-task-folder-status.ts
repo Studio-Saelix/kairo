@@ -7,7 +7,7 @@ import {
   type TaskFolderSourceControlRoute
 } from '@/runtime/source-control/git/runtime-task-folder-client'
 
-/** Why the last read failed: an Orca too old to serve it, or the host's own reason. */
+/** Why the last read failed: an Kairo too old to serve it, or the host's own reason. */
 export type TaskFolderStatusFailure = { kind: 'outdated-host' } | { kind: 'failed'; reason: string }
 
 /** The Task Folder's repositories; a failed read keeps the last snapshot, labeled, instead of looking clean. */

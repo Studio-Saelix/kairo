@@ -230,7 +230,7 @@ export class BotItemsWrites extends BotItemsEdits {
       .map((row) => String(row.uid))
   }
 
-  /** Note-only Waiting items past 3 days: one Orca check-back comment per Waiting episode. */
+  /** Note-only Waiting items past 3 days: one Kairo check-back comment per Waiting episode. */
   waitingCheckBacks(now = Date.now(), bots: readonly string[] = [], skip: readonly string[] = []) {
     const tx = <T>(write: () => T) => this.transaction(write)
     const add = (u: string, a: BotItemActor, d: Record<string, unknown>, t: number) =>

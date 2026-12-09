@@ -70,11 +70,11 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       'Use --workspace to run in an existing worktree. With --repo or a project target, the automation creates a new worktree per run; with no target, a local create runs in the current Kairo worktree unless you pass --workspace-mode new-per-run.',
       'Use --setup run|skip for repository setup on new-per-run automations. Explicit choices override the repository setup policy and need a host running current Kairo. When omitted on create, no choice is saved; current Kairo skips setup.',
       'Use --precheck to run a command only before scheduled runs; exit code 0 continues, any other exit, error, or timeout skips the run.',
-      'Use --precheck-timeout <seconds> to set the time limit (default 60 seconds). Skips appear in Kairo run history and orca automations runs --id <automation-id> as skipped_precheck.',
-      'Run now in Kairo and orca automations run intentionally bypass the precheck so you can test or override the scheduled condition.',
+      'Use --precheck-timeout <seconds> to set the time limit (default 60 seconds). Skips appear in Kairo run history and kairo automations runs --id <automation-id> as skipped_precheck.',
+      'Run now in Kairo and kairo automations run intentionally bypass the precheck so you can test or override the scheduled condition.',
       'Use --reuse-session only with existing-workspace automations to submit later runs to the previous live automation session when it is still available. Use --fresh-session to disable reuse.',
       "Use --bot <name> to run as a bot, in its folder with its agent; --provider and the project flags do not apply. --runs-in new (default) starts a new conversation each run, except that one made from a chat other than its Home Chat runs in that chat, so its results reach whoever asked there, and one made from a group room runs in that room as its owner's post; chat continues the bot's Chat; chat:<id> (from `kairo bot chats`) continues that chat, and a run fails if it was closed. --results-to says where the result goes: chat (the default), thread, none, channel:<channel> (a #name, link or id), or linear:<issue> (a bot on Linear; ENG-123 or a link); keep the default unless asked for another place. thread answers in the Slack thread, pull request or issue the event happened on, where the run can also post updates with `kairo bot reply`; it is the default for an automation that only Slack, GitHub or Linear events start, and needs --runs-in new. create and show print where the result goes as `results to:`.",
-      'Use --on "<source>.<event> [in=<place>,<place>] [subject=<one>] [contains="<text>"] [from=<people>] [except=<people>]" (repeatable, bots only) to start a run each time the event happens, whoever does it (from= narrows it to some people, by @name or id, and except= leaves some out; project= keeps a Linear rule to issues in those projects; on=mine keeps a slack.reaction to reactions on your own messages); it takes the place of --trigger, and both together are refused (make two automations for a schedule and events). `orca automations trigger-options` lists the events, and `kairo bot connectors` the bot\'s workspaces and teams as refs for in=.',
+      'Use --on "<source>.<event> [in=<place>,<place>] [subject=<one>] [contains="<text>"] [from=<people>] [except=<people>]" (repeatable, bots only) to start a run each time the event happens, whoever does it (from= narrows it to some people, by @name or id, and except= leaves some out; project= keeps a Linear rule to issues in those projects; on=mine keeps a slack.reaction to reactions on your own messages); it takes the place of --trigger, and both together are refused (make two automations for a schedule and events). `kairo automations trigger-options` lists the events, and `kairo bot connectors` the bot\'s workspaces and teams as refs for in=.',
       "Use --agent <agent> [--model <id>] [--effort <level>] (bots only, with --runs-in new) to run a bot's automation on another agent or model than the bot's own; it keeps the bot's folder, memory, connectors and results. Use it instead of a project automation when a bot's job needs another model. Without --agent, --model and --effort apply to the bot's current agent.",
       'Use --item <n> (bots only) to link the automation to your item n, so the item shows what will wake you for it.',
       "Use --once (bots only) for a wait: it runs a single time, on the first matching --on event, and is then deleted. Add --by <ISO time> to also run it at that time if no event came first; the run's prompt then says the deadline came. Without --by it wakes on the event, or once after 7 days if nothing came. With --runs-in chat or no run target, a wait runs in the chat that made it (or the bot's Chat if made elsewhere, or if that chat is closed when it fires) and reports there; one made while replying in a thread answers in that thread, so leave out --runs-in and --results-to for it (and --agent, --model and --effort: it runs on that chat's agent): with --runs-in new or chat:<id> it won't answer in that thread. --results-to channel:<channel> or linear:<issue> adds a copy of the result there (in a channel, a new top-level post); none adds none and doesn't stop that thread answer; thread (with --runs-in new) answers in the event's thread, running in the chat that owns it when one is open. With --by and no --on it is a one-time reminder.",
@@ -197,9 +197,9 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],
     notes: [
-      'Use the full automation UUID from orca automations list; shortened prefixes are not accepted.',
+      'Use the full automation UUID from kairo automations list; shortened prefixes are not accepted.',
       'Like Run now in Kairo, this manually starts a run without executing the precheck; prechecks gate scheduled runs only.',
-      'A queued or dispatching run has been accepted but may not have a workspace or terminal yet. Use orca automations runs --id <automation-id> to follow its progress.'
+      'A queued or dispatching run has been accepted but may not have a workspace or terminal yet. Use kairo automations runs --id <automation-id> to follow its progress.'
     ],
     examples: [
       'kairo automations run 497bafa9-5a97-4f85-9e48-2b211b8f31fa',
@@ -209,14 +209,14 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['automations', 'cancel-run'],
     summary: 'Cancel an automation run Kairo still shows as running',
-    usage: 'orca automations cancel-run <automation-id> --run <run-id> [--json]',
+    usage: 'kairo automations cancel-run <automation-id> --run <run-id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id', 'run'],
     positionalArgs: ['id'],
     notes: [
       'Marks a started (dispatched) run as failed so it no longer counts as running, for example one a Kairo restart left stuck. A run still starting is refused until it has started. It does not stop an agent that is still working; close its chat or terminal for that.',
       'A run that already finished is left as it is.'
     ],
-    examples: ['orca automations cancel-run 2f9e... --run 8c1d... --json']
+    examples: ['kairo automations cancel-run 2f9e... --run 8c1d... --json']
   },
   {
     path: ['automations', 'runs'],

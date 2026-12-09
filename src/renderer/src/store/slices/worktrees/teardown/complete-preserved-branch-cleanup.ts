@@ -23,7 +23,7 @@ export async function completePreservedBranchCleanup({
   if (!preservedBranch) {
     return false
   }
-  // A detached checkout's commits live only on the branch Orca just made, so the always-delete
+  // A detached checkout's commits live only on the branch Kairo just made, so the always-delete
   // preference never applies to it.
   const honorsAlwaysDelete = preservedBranch.reason !== 'detached-commits'
   const autoDeleted =

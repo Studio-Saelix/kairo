@@ -141,7 +141,7 @@ export async function sweepDeletedWorkspaceChatHistory(
     return { transcripts: result, orcaChats: result }
   }
   const foldersMs = performance.now() - foldersStarted
-  // Run Orca chats first so a long transcript pass cannot starve them.
+  // Run Kairo chats first so a long transcript pass cannot starve them.
   const { listNativeChats, forgetNativeChats, isOrcaChatsEnabled } = deps
   const nativeChats =
     listNativeChats && forgetNativeChats && isOrcaChatsEnabled?.()

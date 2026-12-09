@@ -44,7 +44,7 @@ function getPreservedBranchTitle(isWorkspace: boolean, reason: PreservedBranchRe
     : translate('auto.store.slices.worktrees.2e17f825d4', 'Worktree deleted, branch kept')
 }
 
-// Orca created a detached checkout's branch itself, so "Git couldn't delete it" would hide that
+// Kairo created a detached checkout's branch itself, so "Git couldn't delete it" would hide that
 // Force Delete discards the only ref holding the user's commits.
 function getPreservedBranchDescription(reason: PreservedBranchReason): string {
   return reason === 'detached-commits'

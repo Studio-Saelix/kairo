@@ -21,7 +21,7 @@ afterEach(() => {
 const COMMITTED_PATH =
   '/srv/agent-session-attachments/11111111-2222-4333-8444-555555555555/shot.png'
 const COMMITTED_WINDOWS_PATH =
-  'C:\\Users\\me\\AppData\\Roaming\\Orca\\agent-session-attachments\\11111111-2222-4333-8444-555555555555\\shot.png'
+  'C:\\Users\\me\\AppData\\Roaming\\Kairo\\agent-session-attachments\\11111111-2222-4333-8444-555555555555\\shot.png'
 
 it('abandons a read an invalidation supersedes mid-decode, and the reread succeeds', async () => {
   // Two slices of base64, so the decode yields once between them.

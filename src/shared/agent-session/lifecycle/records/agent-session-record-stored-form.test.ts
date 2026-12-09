@@ -324,7 +324,7 @@ it('stores a delivered kill in the form older builds read and reads only that ex
 it('round-trips optional evictedIdle death evidence and reads older evidence without it', () => {
   const base = {
     kind: 'exit-observed' as const,
-    detail: 'closed by Orca',
+    detail: 'closed by Kairo',
     observedAt: 40,
     ownerFence: 2
   }

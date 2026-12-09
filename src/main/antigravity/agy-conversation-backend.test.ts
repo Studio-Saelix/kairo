@@ -169,7 +169,7 @@ it('tracks MCP server name sets and triggers mcp-servers-changed when servers ar
   ).toBe('mcp-servers-changed')
 })
 
-it('hashes only Orca-delivered servers when orcaMcpServerNames excludes forwarded own servers', () => {
+it('hashes only Kairo-delivered servers when orcaMcpServerNames excludes forwarded own servers', () => {
   const httpServer = (name: string) => ({
     type: 'http' as const,
     name,
@@ -187,7 +187,7 @@ it('hashes only Orca-delivered servers when orcaMcpServerNames excludes forwarde
     })
   ).toBeUndefined()
 
-  // Recording with a forwarded own server alongside an Orca server hashes only Orca's.
+  // Recording with a forwarded own server alongside an Kairo server hashes only Kairo's.
   const recorded = AGY_CONVERSATION_BACKEND.record(
     {
       mcpServers: [orcaServer, httpServer('figma')],
@@ -205,7 +205,7 @@ it('hashes only Orca-delivered servers when orcaMcpServerNames excludes forwarde
     })
   ).toBeUndefined()
 
-  // Removing Orca's server still triggers replacement even if own servers remain.
+  // Removing Kairo's server still triggers replacement even if own servers remain.
   expect(
     AGY_CONVERSATION_BACKEND.replacementReasonBeforeResume?.(recorded, {
       mcpServers: [httpServer('figma')],

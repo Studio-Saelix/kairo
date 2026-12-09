@@ -398,7 +398,7 @@ describe('managed policy update keys', () => {
 
   it('parses update keys from Windows reg.exe DWORD and REG_SZ output', async () => {
     const stdout = [
-      'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Orca',
+      'HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\StablyAI\\Kairo',
       '    DisableUpdates    REG_DWORD    0x0',
       '    UpdateChannel    REG_SZ    stable',
       '    MinimumVersion    REG_SZ    1.4.260',

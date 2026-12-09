@@ -38,7 +38,7 @@ function missingDistroMessage(
     lines.push(
       t(
         'auto.components.terminal.pane.TerminalErrorToast.wslBridgeDistroMissing',
-        "This project's files are in that distro. If you removed it, reinstall or import it, or remove the project from Orca."
+        "This project's files are in that distro. If you removed it, reinstall or import it, or remove the project from Kairo."
       )
     )
   }
@@ -60,7 +60,7 @@ export function localizeWslDistroMissingText(
     .join('\n')
 }
 
-/** Every line is this refusal: an uninstalled distro is a user state, not an Orca bug to report. */
+/** Every line is this refusal: an uninstalled distro is a user state, not an Kairo bug to report. */
 export function isWslDistroMissingOnlyText(text: string): boolean {
   const lines = stripClientEnvironmentFooter(text)
     .split('\n')

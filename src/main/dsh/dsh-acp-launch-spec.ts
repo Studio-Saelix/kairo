@@ -77,7 +77,7 @@ async function dshListingSessionFolderArgs(folder: string, args: string[]): Prom
 
 const DSH_PERMISSION_MODE_ENV = 'DSH_PERMISSION_MODE'
 
-// DSH reads this for its sandbox and approval policy; Chat permissions come from Orca.
+// DSH reads this for its sandbox and approval policy; Chat permissions come from Kairo.
 export function scrubDshAcpEnvironment(
   env: Record<string, string>,
   inherited: NodeJS.ProcessEnv,

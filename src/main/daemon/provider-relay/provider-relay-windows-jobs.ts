@@ -206,7 +206,7 @@ export class ProviderRelayWindowsJobs {
   }
 
   /**
-   * After the root's exit, ends now what an agent Orca stopped left in its job. True once the job
+   * After the root's exit, ends now what an agent Kairo stopped left in its job. True once the job
    * that held its whole tree is ended: no process the agent started inside it still runs.
    */
   endExited(relayId: string): boolean {

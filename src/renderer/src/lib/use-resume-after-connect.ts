@@ -16,7 +16,7 @@ import type { ConnectorConnectRedeem } from '../../../../cloud/packages/connecto
 
 /**
  * A setup surface's sign-in trip: `start` and `anotherAccount` run it as `owner`, `onStepAside` runs
- * when its page opens in Orca's browser (behind the surface), and `onLinked` runs once when that trip,
+ * when its page opens in Kairo's browser (behind the surface), and `onLinked` runs once when that trip,
  * and no other, links, so the surface carries on without a second click.
  */
 export function useResumeAfterConnect(

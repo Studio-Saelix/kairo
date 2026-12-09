@@ -7,7 +7,7 @@ import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle
 type ResultsTarget = Pick<AutomationBotTarget, 'runsIn' | 'chat' | 'resultsTo' | 'home'>
 type ResultsPlace = Extract<AutomationBotTarget['resultsTo'], object>
 
-/** A channel by its #name where Orca saved one, else by its id. */
+/** A channel by its #name where Kairo saved one, else by its id. */
 function channelName(place: ResultsPlace): string {
   const name = botResultsPlace(place)
   return name.startsWith('#') ? name : `channel ${name}`
@@ -19,12 +19,12 @@ function placeText(place: ResultsPlace): string {
     : `Linear issue ${botResultsPlace(place)} (a comment)`
 }
 
-/** The Home Chat its "chat" runs and results use: a teammate's when Orca saved one for them. */
+/** The Home Chat its "chat" runs and results use: a teammate's when Kairo saved one for them. */
 function homeChat(target: ResultsTarget): string {
   return target.home ? 'the Home Chat of the teammate it is for' : "the bot's Chat"
 }
 
-/** What a closed chat changes: Orca runs one it chose in the Home Chat, where a named place still
+/** What a closed chat changes: Kairo runs one it chose in the Home Chat, where a named place still
  *  gets its post; a chat a person chose fails the run, so nothing posts. */
 function closedChatText(
   chat: NonNullable<AutomationBotTarget['chat']>,

@@ -14,7 +14,7 @@ it('keeps the preload close channel in sync with the shared constant', () => {
   expect(PRELOAD_BROWSER_GUEST_WINDOW_CLOSE_CHANNEL).toBe(BROWSER_GUEST_WINDOW_CLOSE_CHANNEL)
 })
 
-it('routes window.close to Orca and lets strict page code reassign it', () => {
+it('routes window.close to Kairo and lets strict page code reassign it', () => {
   const page = new Window()
   vi.stubGlobal('window', page)
   const requestClose = vi.fn()

@@ -53,7 +53,7 @@ async function fetchReleasePublishedAtMs(
     const response = await fetchFn(url, {
       headers: {
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'Orca'
+        'User-Agent': 'Kairo'
       },
       signal: AbortSignal.timeout(RELEASE_AGE_FETCH_TIMEOUT_MS)
     })

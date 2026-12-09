@@ -79,7 +79,7 @@ describe('grantClaudeFolderTrust', () => {
     if (process.platform !== 'win32') {
       expect(statSync(file).mode & 0o777).toBe(0o600)
     }
-    // A config Claude wrote after Orca's probe is never replaced.
+    // A config Claude wrote after Kairo's probe is never replaced.
     await expect(createClaudeGlobalConfig(file, {})).resolves.toBe('exists')
     expect(readConfig(file)).toEqual({ projects: { '/wt': { hasTrustDialogAccepted: true } } })
     expect(readdirSync(root)).toEqual(['.claude.json'])

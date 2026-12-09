@@ -53,7 +53,7 @@ export function localMultiRepoFolderRuntimePreference(
     )
   )
   const [first] = preferences
-  // Repos agree on where they run; Orca's own Git placement is kept only when they agree on it too.
+  // Repos agree on where they run; Kairo's own Git placement is kept only when they agree on it too.
   const runsWith = (p: LocalWindowsRuntimePreference) =>
     p.kind === 'wsl' ? `wsl:${p.distro}` : p.kind
   const agreed =

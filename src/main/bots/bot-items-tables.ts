@@ -143,7 +143,7 @@ export class BotItemsTables {
            updated_at = ?, others_last_event_id = CASE WHEN ? THEN ? ELSE others_last_event_id END
          WHERE uid = ?`
       )
-      // Automated Orca events and snooze/unsnooze never reset the stale clock; unseen tracks any non-owner event.
+      // Automated Kairo events and snooze/unsnooze never reset the stale clock; unseen tracks any non-owner event.
       .run(
         id,
         Number(actor.kind !== 'orca' && kind !== 'snoozed' && kind !== 'unsnoozed'),

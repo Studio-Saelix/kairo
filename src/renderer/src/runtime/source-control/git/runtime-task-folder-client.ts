@@ -33,7 +33,7 @@ export type TaskFolderSourceControlRoute = {
 const UNSERVED_RELAY_METHOD =
   /^Method '[^']+' is not served by this computer, so it is not relayed$/
 
-/** Only an explicit unknown-method refusal, by the host or the computer relaying to it, proves an older Orca. */
+/** Only an explicit unknown-method refusal, by the host or the computer relaying to it, proves an older Kairo. */
 export function isUnknownTaskFolderMethodError(error: unknown): boolean {
   if (!error || typeof error !== 'object' || !('code' in error)) {
     return false

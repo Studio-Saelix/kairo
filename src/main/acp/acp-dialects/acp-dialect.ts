@@ -375,10 +375,10 @@ export type AcpDialect = {
   }
   /** The agent reads a mentioned file only from a resource link, not from `@path` text. */
   linksFileMentions?: true
-  /** The agent runs slash commands named mid-prompt; this keeps Orca's prepended context from
+  /** The agent runs slash commands named mid-prompt; this keeps Kairo's prepended context from
    *  naming one, leaving the person's own words as sent. */
   escapeContextCommands?(text: string): string
-  /** The agent joins a prompt's text blocks with nothing between them, so Orca ends each one that
+  /** The agent joins a prompt's text blocks with nothing between them, so Kairo ends each one that
    *  another follows with a break. */
   gluesTextBlocks?: true
   /** The agent advertises image prompts but drops image blocks, so images go as file references. */

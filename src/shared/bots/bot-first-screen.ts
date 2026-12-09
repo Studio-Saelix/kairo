@@ -113,7 +113,7 @@ export function nativeChatFirstScreenSignIn(
 
 /** Ended once the host has a turn record that no longer runs, refused the kickoff before any turn
  *  opened (its agent failed to start), or no longer owes it because its agent ended before taking it
- *  (it exited, or Orca restarted); before that the kickoff is still starting. */
+ *  (it exited, or Kairo restarted); before that the kickoff is still starting. */
 export function nativeChatKickoffEnded(session: KickoffSession): boolean {
   if (session.isWorking) {
     return false

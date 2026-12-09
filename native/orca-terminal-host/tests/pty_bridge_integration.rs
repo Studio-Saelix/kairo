@@ -448,7 +448,7 @@ fn ctrl_c_interrupts_conpty_child_of_host_started_in_new_process_group() {
     use std::os::windows::process::CommandExt;
     const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 
-    // Orca starts the host detached; Windows disables Ctrl+C for a new process group.
+    // Kairo starts the host detached; Windows disables Ctrl+C for a new process group.
     let mut host = HostHarness::start_with(|command| {
         command.creation_flags(CREATE_NEW_PROCESS_GROUP);
     });

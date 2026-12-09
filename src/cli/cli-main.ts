@@ -1,5 +1,5 @@
 // General Kairo CLI dispatcher, lazy-loaded by `src/cli/index.ts` so lightweight subcommands like
-// `orca mcp stdio-bridge` never import command specs, host selectors, or environment stores.
+// `kairo mcp stdio-bridge` never import command specs, host selectors, or environment stores.
 import {
   findCommandSpec,
   isCommandGroup,

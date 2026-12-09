@@ -178,7 +178,7 @@ describe('Stage 2 automatic moves', () => {
     }
   )
 
-  it("never turns Orca's own cancel into an answer", async () => {
+  it("never turns Kairo's own cancel into an answer", async () => {
     vi.mocked(ports.start).mockResolvedValueOnce({
       outcome: 'refused',
       code: 'wsl_move_cancelled'

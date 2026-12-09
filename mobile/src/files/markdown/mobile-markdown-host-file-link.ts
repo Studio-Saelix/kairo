@@ -136,7 +136,7 @@ export function buildMobileMarkdownHostPathRequest(
     const cwd = parentDirectoryOfAbsolutePath(params.absolutePath)
     return cwd ? { requestPath: path, cwd, line, column } : null
   }
-  // Chat attachments live in Orca's internal store, so relative links resolve against the chat's workspace root.
+  // Chat attachments live in Kairo's internal store, so relative links resolve against the chat's workspace root.
   if (params.source === 'chatAttachment') {
     if (WINDOWS_DRIVE_RELATIVE_PATTERN.test(path)) {
       return null

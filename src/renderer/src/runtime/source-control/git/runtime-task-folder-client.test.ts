@@ -18,7 +18,7 @@ describe('taskFolderSourceControlTarget', () => {
 })
 
 describe('isUnknownTaskFolderMethodError', () => {
-  it("treats the host's and an older relaying computer's unknown-method refusals as an older Orca", () => {
+  it("treats the host's and an older relaying computer's unknown-method refusals as an older Kairo", () => {
     expect(isUnknownTaskFolderMethodError({ code: 'method_not_found', message: 'x' })).toBe(true)
     expect(
       isUnknownTaskFolderMethodError({

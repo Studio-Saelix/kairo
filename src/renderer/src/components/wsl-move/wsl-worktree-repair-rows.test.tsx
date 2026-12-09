@@ -64,7 +64,7 @@ describe('the move dialog’s Not moving list', () => {
     fireEvent.click(getByRole('button', { name: 'Repair' }))
     expect(onRepair).not.toHaveBeenCalled()
     expect(getByRole('alert').textContent).toContain(
-      'Git for Windows and Orca on this computer can’t use them'
+      'Git for Windows and Kairo on this computer can’t use them'
     )
     fireEvent.click(getByRole('button', { name: 'Cancel' }))
     expect(buttons(container)).toEqual(['Repair'])

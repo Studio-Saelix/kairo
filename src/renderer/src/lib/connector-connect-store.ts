@@ -121,7 +121,7 @@ export function useConnectorConnect(
 let watching = false
 let shownAccount: string | null = null
 
-// A trip on this window's own host belongs to the Orca account that started it; another starts clean.
+// A trip on this window's own host belongs to the Kairo account that started it; another starts clean.
 // Starts on first use, not import: state is pristine until then, and importers may mock the store.
 function watchSignedInAccount(): void {
   if (watching) {

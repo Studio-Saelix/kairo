@@ -1,4 +1,4 @@
-// Real Git: scanning, evaluating, and unregistering prunable worktrees whose directories were removed outside Orca.
+// Real Git: scanning, evaluating, and unregistering prunable worktrees whose directories were removed outside Kairo.
 import { execFile } from 'node:child_process'
 import { chmod, mkdir, mkdtemp, readFile, realpath, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

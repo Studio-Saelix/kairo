@@ -955,7 +955,7 @@ mod win32 {
             flags |= CREATE_UNICODE_ENVIRONMENT;
         }
 
-        // Orca launches the host detached (CREATE_NEW_PROCESS_GROUP), which makes it ignore Ctrl+C,
+        // Kairo launches the host detached (CREATE_NEW_PROCESS_GROUP), which makes it ignore Ctrl+C,
         // and children inherit that flag. Restore default handling so ^C stops shell commands.
         // SAFETY: A null handler only toggles this process's inherited ignore-Ctrl+C flag.
         unsafe {

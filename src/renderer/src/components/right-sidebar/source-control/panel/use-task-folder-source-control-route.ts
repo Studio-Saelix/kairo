@@ -8,7 +8,7 @@ import type { ExecutionHostId } from '../../../../../../shared/execution-host/ex
 /**
  * Route a Task Folder's unified Source Control to the host that owns its checkouts; `null` is no
  * Task Folder, or a host with no route (SSH). No support check gates it: the panel's own read
- * reports an offline host, and an older Orca's method-not-found becomes the update message.
+ * reports an offline host, and an older Kairo's method-not-found becomes the update message.
  */
 export function useTaskFolderSourceControlRoute(
   taskFolder: { worktreeId: string; hostId: ExecutionHostId | null | undefined } | null

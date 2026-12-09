@@ -16,7 +16,7 @@ export function registerAppRestartHandling(): void {
   )
 }
 
-/** Orca's own app windows; webviews, guests and other windows never qualify. */
+/** Kairo's own app windows; webviews, guests and other windows never qualify. */
 export function isOrcaAppWindowRenderer(sender: WebContents): boolean {
   return (
     isTrustedUIRenderer(sender) ||

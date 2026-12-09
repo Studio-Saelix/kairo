@@ -41,7 +41,7 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
       '--retry-request <id>   Replay the send with this request ID; never sends twice'
   },
   'agent wait': {
-    'request-id': '--request-id <id>      The request ID `orca agent send` printed',
+    'request-id': '--request-id <id>      The request ID `kairo agent send` printed',
     timeout: '--timeout <seconds>    How long to wait (default 60, at most 600)'
   },
   'emulator gesture': {

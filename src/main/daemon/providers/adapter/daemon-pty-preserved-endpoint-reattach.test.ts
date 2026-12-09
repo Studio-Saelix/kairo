@@ -39,7 +39,7 @@ function dropControlSockets(server: DaemonServer): void {
   }
 }
 
-// STA-23829: a daemon kept from an older Orca (no respawn) must still re-attach its panes after a drop.
+// STA-23829: a daemon kept from an older Kairo (no respawn) must still re-attach its panes after a drop.
 describe.skipIf(process.platform === 'win32')('kept daemon endpoint loss', () => {
   let dir: string | undefined
   let server: DaemonServer | undefined

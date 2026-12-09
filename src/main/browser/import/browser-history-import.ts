@@ -50,7 +50,7 @@ export async function readBrowserHistory(
     case 'permission-denied':
       return {
         ok: false,
-        error: `macOS denied access to ${browser.label} history. Grant Full Disk Access to Orca in System Settings.`
+        error: `macOS denied access to ${browser.label} history. Grant Full Disk Access to Kairo in System Settings.`
       }
     case 'error':
       return { ok: false, error: `Could not read ${browser.label} browsing history.` }

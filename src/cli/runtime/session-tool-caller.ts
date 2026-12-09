@@ -175,7 +175,7 @@ function readNonEmptyString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null
 }
 
-/** Synced `orca mcp connect --agent antigravity` bridges stay inert inside `agy acp`, where Orca delivers host servers directly. */
+/** Synced `kairo mcp connect --agent antigravity` bridges stay inert inside `agy acp`, where Kairo delivers host servers directly. */
 export function isInertAntigravityMcpConnect(
   commandPath: readonly string[],
   flags: ReadonlyMap<string, string | boolean>,

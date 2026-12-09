@@ -48,7 +48,7 @@ const replyLine = (stepIndex: number, text: string) =>
     content: text
   })
 
-/** The `<USER_REQUEST>` agy 1.5.25 writes for Orca's prompt: its text blocks joined with nothing
+/** The `<USER_REQUEST>` agy 1.5.25 writes for Kairo's prompt: its text blocks joined with nothing
  *  between them, images and U+200B dropped (observed over `agy acp`). */
 async function agyRecordedRequest(
   journal: Journal,
@@ -115,7 +115,7 @@ async function seedRoomTurns(harness: Harness, sessionId: string) {
     source?: { kind: string }
     context: string
   }[] = [
-    // Agent mail gets Orca's context as its own leading block.
+    // Agent mail gets Kairo's context as its own leading block.
     {
       own: {
         kind: 'message',
@@ -168,7 +168,7 @@ const userItemIds = (items: Awaited<ReturnType<Harness['readItems']>>) =>
     item.body.kind === 'message' && item.body.role === 'user' ? [item.itemId] : []
   )
 
-it('keeps native turns whose Orca context went to agy as separate blocks', async () => {
+it('keeps native turns whose Kairo context went to agy as separate blocks', async () => {
   const sessionId = 'session-59497-context-blocks'
   const harness = await setupAntigravityReconcileHarness(sessionId)
   const { requests, transcript, cursor } = await seedRoomTurns(harness, sessionId)

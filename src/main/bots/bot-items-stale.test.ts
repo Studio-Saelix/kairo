@@ -45,7 +45,7 @@ describe('bot item stale clock and surfacing', () => {
     return store
   }
 
-  it('keeps lastActivityAt unchanged on Orca and snooze events and moves it on bot events', () => {
+  it('keeps lastActivityAt unchanged on Kairo and snooze events and moves it on bot events', () => {
     const store = openStore()
     const t0 = 1_000_000
     const { uid } = store.add(

@@ -41,7 +41,7 @@ index e586cd6..458e087 100644
  exports.getAllProcesses = exports.getProcessTree = exports.getProcessCpuUsage = exports.getProcessList = exports.filterProcessList = exports.buildProcessTree = exports.ProcessDataFlag = void 0;
  const util_1 = require("util");
 -const native = process.platform === 'win32' ? require('../build/Release/windows_process_tree.node') : undefined;
-+// Orca's per-ABI build, published into package dirs shared across worktrees, wins over build/Release.
++// Kairo's per-ABI build, published into package dirs shared across worktrees, wins over build/Release.
 +const orcaNativeBuild = `${__dirname}/../build/orca-napi-win32-${process.arch}/windows_process_tree.node`;
 +const native = process.platform === 'win32' ? require(require('fs').existsSync(orcaNativeBuild) ? orcaNativeBuild : '../build/Release/windows_process_tree.node') : undefined;
 +exports.getProcessCreationTime = native === undefined ? undefined : native.getProcessCreationTime;
@@ -87,7 +87,7 @@ index 7b53aad..10f51c3 100644
  import { promisify } from 'util';
  
 -const native = process.platform === 'win32' ? require('../build/Release/windows_process_tree.node') : undefined;
-+// Orca's per-ABI build, published into package dirs shared across worktrees, wins over build/Release.
++// Kairo's per-ABI build, published into package dirs shared across worktrees, wins over build/Release.
 +const orcaNativeBuild = `${__dirname}/../build/orca-napi-win32-${process.arch}/windows_process_tree.node`;
 +const native = process.platform === 'win32' ? require(require('fs').existsSync(orcaNativeBuild) ? orcaNativeBuild : '../build/Release/windows_process_tree.node') : undefined;
 +export const getProcessCreationTime: ((pid: number) => number | undefined) | undefined = native?.getProcessCreationTime;
@@ -459,7 +459,7 @@ index 716051d..25907c0 100644
 +// memory reads across every pid on a timer -- is the credential-dumping
 +// primitive this reader exists to not perform, so it is absent from the binary
 +// rather than one anomalous NTSTATUS away. Electron's floor is Windows 10, so
-+// every OS Orca supports has this class; if a hooked ntdll refuses it anyway,
++// every OS Kairo supports has this class; if a hooked ntdll refuses it anyway,
 +// the command line comes back empty, which callers already handle, instead of
 +// silently reinstating the primitive on exactly the instrumented machines this
 +// reader was written for.
@@ -608,7 +608,7 @@ index 0000000..77778b2
 --- /dev/null
 +++ b/src/process_job.cc
 @@ -0,0 +1,556 @@
-+// Orca: a kill-on-close job object that holds a whole process tree.
++// Kairo: a kill-on-close job object that holds a whole process tree.
 +//
 +// Job membership survives a parent's exit and jobs nest (Windows 8+), so every
 +// process started inside the job stays a member, orphans included, and
@@ -616,11 +616,11 @@ index 0000000..77778b2
 +// nothing inside can leave it (MSYS shells would otherwise move every
 +// ordinary child out). releaseJob clears kill-on-close first, so
 +// its members outlive the handle. The handles are not inheritable, so a member
-+// never keeps the job alive past Orca.
++// never keeps the job alive past Kairo.
 +//
 +// createKillOnCloseJob(true) adds BREAKAWAY_OK, so a member that asks for
 +// breakaway (an installer or updater) starts outside the job, as it would
-+// outside Orca. MSYS shells ask for it for every child once they see the flag,
++// outside Kairo. MSYS shells ask for it for every child once they see the flag,
 +// so Git Bash's children then leave the job too and outlive its end.
 +
 +#include "process_job.h"
@@ -788,8 +788,8 @@ index 0000000..77778b2
 +  return std::wstring(text.begin(), text.end());
 +}
 +
-+// The child's end of one stdio pipe; Orca connects to it before the child runs. One instance,
-+// so whoever connects first is the only reader or writer, and Orca resumes the child only after
++// The child's end of one stdio pipe; Kairo connects to it before the child runs. One instance,
++// so whoever connects first is the only reader or writer, and Kairo resumes the child only after
 +// its own three connections succeed.
 +HANDLE CreateChildPipe(const std::wstring& name, DWORD direction) {
 +  SECURITY_ATTRIBUTES attributes{};
@@ -1170,7 +1170,7 @@ index 0000000..e93d028
 --- /dev/null
 +++ b/src/process_job.h
 @@ -0,0 +1,18 @@
-+// Orca: a kill-on-close job object that holds a whole process tree.
++// Kairo: a kill-on-close job object that holds a whole process tree.
 +
 +#ifndef SRC_PROCESS_JOB_H_
 +#define SRC_PROCESS_JOB_H_
@@ -1194,7 +1194,7 @@ index 0000000..e3141c5
 --- /dev/null
 +++ b/src/process_launch.cc
 @@ -0,0 +1,140 @@
-+// Orca: start a detached process outside the caller's job object.
++// Kairo: start a detached process outside the caller's job object.
 +//
 +// Win32-OpenSSH puts every session's shell in a job with KILL_ON_JOB_CLOSE, so
 +// anything a session starts dies when the session ends. The same job carries
@@ -1340,7 +1340,7 @@ index 0000000..88872a1
 --- /dev/null
 +++ b/src/process_launch.h
 @@ -0,0 +1,10 @@
-+// Orca: start a detached process outside the caller's job object.
++// Kairo: start a detached process outside the caller's job object.
 +
 +#ifndef SRC_PROCESS_LAUNCH_H_
 +#define SRC_PROCESS_LAUNCH_H_

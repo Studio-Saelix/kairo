@@ -33,7 +33,7 @@ export async function writeStructuredAgentSessionOrcaNote(
   })
 }
 
-/** Writes one Orca switch notice per cut identity, revising in place only when text changes. */
+/** Writes one Kairo switch notice per cut identity, revising in place only when text changes. */
 export function createAutomaticSwitchNoteWriter(
   host: Pick<StructuredAgentSessionHost, 'deps' | 'conversation'>,
   isOpen: (id: string) => boolean,

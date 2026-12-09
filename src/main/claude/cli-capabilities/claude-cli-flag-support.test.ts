@@ -53,7 +53,7 @@ it('proves stdin MCP server delivery from 2.1.326 and remembers a CLI that refus
   )
 
   for (const refusal of [
-    // The SDK's words when it ends the session, as Orca's control request rethrows them.
+    // The SDK's words when it ends the session, as Kairo's control request rethrows them.
     'This Claude Code (version 2.1.300) is too old to read MCP servers from the initialize request, so it started without them.',
     "claude stream-json exited (code 1): error: unknown option '--await-initialize'"
   ]) {

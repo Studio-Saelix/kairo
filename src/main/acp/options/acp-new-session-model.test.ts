@@ -148,7 +148,7 @@ describe('a new Antigravity chat and the model in agy settings.json', () => {
     expect(JSON.parse(resumeCursor ?? '{}').model).toBe('gemini-4-carbon-high')
   })
 
-  it("reads the host settings.json only for chats on agy's own home, not on a home Orca owns", async () => {
+  it("reads the host settings.json only for chats on agy's own home, not on a home Kairo owns", async () => {
     const home = mkdtempSync(join(tmpdir(), 'orca-agy-configured-model-'))
     try {
       mkdirSync(join(home, '.gemini', 'antigravity-cli'), { recursive: true })

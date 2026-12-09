@@ -1,4 +1,4 @@
-// How `orca drive|docs|sheets` print their answers: Kairo's own lines plain, every file name and
+// How `kairo drive|docs|sheets` print their answers: Kairo's own lines plain, every file name and
 // every text someone else wrote fenced as content, and the whole answer capped.
 import type {
   DocsComment,
@@ -58,7 +58,7 @@ export function formatDriveList(view: DriveListView, more: string): string {
   return [
     capToolOutput(
       [
-        `${view.files.length} file${view.files.length === 1 ? '' : 's'}${view.folder ? ` in folder ${view.folder.id}` : ''} for ${view.account}; \`orca drive read <id>\` opens one.`,
+        `${view.files.length} file${view.files.length === 1 ? '' : 's'}${view.folder ? ` in folder ${view.folder.id}` : ''} for ${view.account}; \`kairo drive read <id>\` opens one.`,
         untrustedContent('files as Drive lists them', view.files.map(fileLine).join('\n'))
       ].join('\n'),
       'Pass --limit for fewer.'
@@ -92,7 +92,7 @@ export function formatDriveRead(view: DriveReadView): string {
     ...partLine(view.part),
     ...(view.nextOffset !== undefined
       ? [
-          `More: orca drive read ${view.ref ? `"${view.ref}"` : view.file.id} --offset ${view.nextOffset}${accountFlag(view.account)}`
+          `More: kairo drive read ${view.ref ? `"${view.ref}"` : view.file.id} --offset ${view.nextOffset}${accountFlag(view.account)}`
         ]
       : [])
   ].join('\n')

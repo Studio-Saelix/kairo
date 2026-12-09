@@ -138,7 +138,7 @@ function machineRefusalForThisClient<TResult>(
   if (response.ok || response.error.code !== 'remote_runtime_unavailable' || !fromMachine) {
     return response
   }
-  const message = `${machine.name} can’t reach this WSL host right now. If it’s stopped, start it in Orca on ${machine.name}, then try again.`
+  const message = `${machine.name} can’t reach this WSL host right now. If it’s stopped, start it in Kairo on ${machine.name}, then try again.`
   return { ...response, error: { ...response.error, message } }
 }
 

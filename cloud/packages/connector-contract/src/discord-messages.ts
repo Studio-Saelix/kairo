@@ -67,7 +67,7 @@ export const ConnectorDiscordGuildsResponseSchema = z.object({
   guilds: tolerantArray(ConnectorDiscordGuildListEntrySchema)
 })
 
-// POST `${discord}/guilds/:guildId/join`: attach this Orca account to an already-installed server.
+// POST `${discord}/guilds/:guildId/join`: attach this Kairo account to an already-installed server.
 export const ConnectorDiscordJoinGuildRequestSchema = z.object({ v: z.literal(1) })
 export const ConnectorDiscordJoinGuildResponseSchema = z.object({
   guild: ConnectorDiscordGuildSchema

@@ -1,4 +1,4 @@
-// Shared wording and identity for Orca's automatic-switch journal notes so main and renderer stay in sync.
+// Shared wording and identity for Kairo's automatic-switch journal notes so main and renderer stay in sync.
 
 import { parseAgentJournalItemKey } from './agent-session-journal-item-key'
 import type { AgentJournalRenderItem } from './agent-session-journal-types'
@@ -13,7 +13,7 @@ export function automaticSwitchMovedToSentence(accountLabel: string): string {
   return `Moved to ${accountLabel}.`
 }
 
-/** True when this chat's latest Orca automatic-switch note moved it to `accountLabel`. */
+/** True when this chat's latest Kairo automatic-switch note moved it to `accountLabel`. */
 export function didLatestAutomaticSwitchMoveTo(
   items: readonly AgentJournalRenderItem[] | undefined,
   accountLabel: string | undefined

@@ -74,7 +74,7 @@ describe('worktree branch deletion merge proof against the real Git binary', () 
     await git(['push', '-q', '-u', 'origin', 'feature'], worktreePath)
     const head = (await git(['rev-parse', 'HEAD'], worktreePath)).trim()
 
-    // `git branch -d` would accept `@{upstream}` containment; Orca must prove merge into base first.
+    // `git branch -d` would accept `@{upstream}` containment; Kairo must prove merge into base first.
     const result = await removeWorktree(repoPath, worktreePath, false)
 
     expect(result).toEqual({

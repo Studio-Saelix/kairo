@@ -111,7 +111,7 @@ it('uses routed mode for local sign-in and keeps it running when the last holder
   expect(started.has(key)).toBe(true)
 })
 
-it('keeps a routed sign-in alive when Settings unmounts while the Orca browser is opening', async () => {
+it('keeps a routed sign-in alive when Settings unmounts while the Kairo browser is opening', async () => {
   const key = startedKey(remoteBot, 'vercel')
   const release = holdHostSignIn(key)
   const deferred = Promise.withResolvers<boolean>()

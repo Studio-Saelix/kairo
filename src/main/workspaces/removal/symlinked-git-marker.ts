@@ -54,11 +54,11 @@ export async function isSymlinkMarkerConversion(
   }
 }
 
-/** `git worktree remove` rejects a symlinked `.git` even with --force; refuse before Orca tears anything down. */
+/** `git worktree remove` rejects a symlinked `.git` even with --force; refuse before Kairo tears anything down. */
 export function assertGitCanRemoveMarker(worktreePath: string, gitdir: string | undefined): void {
   if (gitdir !== undefined && isSymlinkMarkerIdentity(gitdir)) {
     throw new CheckoutIdentityRefusal(
-      `Git cannot remove ${worktreePath} while its .git is a symlink (git-annex), so Orca left it in place. Restore the .git file first, for example from an orca.yaml archive hook (the CLI runs it only with --run-hooks).`
+      `Git cannot remove ${worktreePath} while its .git is a symlink (git-annex), so Kairo left it in place. Restore the .git file first, for example from an orca.yaml archive hook (the CLI runs it only with --run-hooks).`
     )
   }
 }

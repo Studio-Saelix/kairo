@@ -299,7 +299,7 @@ function isAnswer(event: BotItemEventRecord): boolean {
   return event.kind === 'commented' && typeof event.data.answers === 'string'
 }
 
-/** Orca's 3-day check-back on a note-only Waiting item. */
+/** Kairo's 3-day check-back on a note-only Waiting item. */
 function isWaitingCheckBack(event: BotItemEventRecord): boolean {
   return (
     event.kind === 'commented' &&

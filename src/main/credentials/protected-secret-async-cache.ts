@@ -203,7 +203,7 @@ function isSecretUnavailableError(error: unknown): boolean {
     return false
   }
   return (
-    error.message.startsWith('secrets_unavailable:') || error.message.includes('Orca disconnected')
+    error.message.startsWith('secrets_unavailable:') || error.message.includes('Kairo disconnected')
   )
 }
 

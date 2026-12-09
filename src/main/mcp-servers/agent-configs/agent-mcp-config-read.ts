@@ -43,7 +43,7 @@ export type AgentMcpConfigName = {
   disabled: boolean
 }
 
-/** An Orca-owned bridge entry found in an agent's file, even with user-added flags or tool filters. */
+/** An Kairo-owned bridge entry found in an agent's file, even with user-added flags or tool filters. */
 export type AgentMcpBridgeEntry = {
   configName: string
   env?: Record<string, string>

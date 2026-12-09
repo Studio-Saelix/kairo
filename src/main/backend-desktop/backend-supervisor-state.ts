@@ -23,7 +23,7 @@ export type BackendSupervisorOptions = {
 }
 
 export function backendRoleMessages(role: BackendSupervisorRole) {
-  const n = role === 'runtime' ? 'Orca backend' : 'Usage'
+  const n = role === 'runtime' ? 'Kairo backend' : 'Usage'
   const a = role === 'runtime' ? 'restarting it' : 'refreshing the usage view'
   return {
     disconnected: `${n} disconnected. Try again after it reconnects.`,

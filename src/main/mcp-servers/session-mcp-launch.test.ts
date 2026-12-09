@@ -262,7 +262,7 @@ describe('the MCP servers a chat launches with', () => {
       listRepos: () => [
         {
           id: 'repo-1',
-          displayName: 'Orca',
+          displayName: 'Kairo',
           path: '/work/orca',
           badgeColor: '#000000',
           addedAt: 0
@@ -279,7 +279,7 @@ describe('the MCP servers a chat launches with', () => {
       listProjects: () => [
         {
           id: 'proj-1',
-          displayName: 'Orca Project',
+          displayName: 'Kairo Project',
           badgeColor: '#000000',
           sourceRepoIds: ['repo-1'],
           createdAt: 0,

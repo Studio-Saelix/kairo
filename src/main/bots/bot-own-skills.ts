@@ -96,7 +96,7 @@ async function createSkillLink(
 }
 
 /** Removes the links `createSkillLink` made in `targetDir` whose skills/<entry> is gone. Only a link
- *  pointing at exactly that folder is Orca's; any other file, folder or link is left alone. */
+ *  pointing at exactly that folder is Kairo's; any other file, folder or link is left alone. */
 async function pruneDanglingSkillLinks(
   realHome: string,
   targetDir: string,

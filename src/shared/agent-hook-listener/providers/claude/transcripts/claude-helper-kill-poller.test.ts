@@ -93,7 +93,7 @@ it('retires a turn-limited background agent from its lead notification, not an e
 
 it('keeps a restored agent working when a restart replays its earlier turn-limit stop', async () => {
   const { transcriptPath, state, published, poller, send, working } = createHarness()
-  // The agent stopped at its limit and was resumed while Orca was closed, so its SubagentStart was lost.
+  // The agent stopped at its limit and was resumed while Kairo was closed, so its SubagentStart was lost.
   seedClaudeSubagentRosterFromSnapshots(state, 'pane', [
     { id: AGENT, state: 'working', startedAt: Date.parse('2026-12-07T10:19:06.000Z') }
   ])

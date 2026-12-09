@@ -137,7 +137,7 @@ describe('a person every linked Slack workspace lists', () => {
     event: 'mentioned',
     from: ['@Sam']
   }
-  // Orca Cloud's merged lists, workspace by workspace: an Enterprise Grid user keeps one id in each.
+  // Kairo Cloud's merged lists, workspace by workspace: an Enterprise Grid user keeps one id in each.
   const listing =
     (...people: { id: string; name: string }[]): TriggerPeopleSearch =>
     async () =>

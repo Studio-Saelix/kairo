@@ -42,7 +42,7 @@ export class RuntimeEnvironmentStoreError extends Error {
 /** Another process replaced the registry after this command read it, so it was not written. */
 export class EnvironmentStoreConflictError extends RuntimeEnvironmentStoreError {
   constructor() {
-    super('runtime_error', 'Another Orca process is changing the saved servers. Try again.')
+    super('runtime_error', 'Another Kairo process is changing the saved servers. Try again.')
   }
 }
 

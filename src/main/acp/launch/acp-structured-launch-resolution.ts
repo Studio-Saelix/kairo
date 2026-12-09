@@ -69,7 +69,7 @@ export type AcpStructuredLaunch = StructuredAgentCommand &
     toolFree?: { cwd: string }
     /** The bot's own tools and `spec.ownMcpServers`, opened with each session; absent: none. */
     mcpServers?: McpServer[]
-    /** Names of Orca-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
+    /** Names of Kairo-delivered servers in `mcpServers` (excluding `spec.ownMcpServers`). */
     orcaMcpServerNames?: readonly string[]
     /** Whether this launch runs in a bot home (tracks Antigravity MCP scope even when empty). */
     botScopedMcp?: true

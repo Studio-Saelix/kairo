@@ -1,4 +1,4 @@
-// How one turn's messages read: whom each acts for, by Orca's own records, and so whom the turn does.
+// How one turn's messages read: whom each acts for, by Kairo's own records, and so whom the turn does.
 import type {
   AgentJournalItemBody,
   AgentJournalRenderItem
@@ -62,7 +62,7 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
   const wokenAt = body.memorySource
     ? (lookups.automationPlace?.(body.automationRun) ?? null)
     : undefined
-  // A person's connector message whose asker didn't parse is someone Orca can't name, never the owner;
+  // A person's connector message whose asker didn't parse is someone Kairo can't name, never the owner;
   // an event no one asked through acts for its conversation, like an automation's prompt.
   if (body.origin === 'connector' && !body.memorySource) {
     return { kind: 'asker', asker: { kind: 'unknown' }, ...(wokenAt ? { wokenAt } : {}) }
@@ -79,7 +79,7 @@ function readItem(body: AgentJournalItemBody, lookups: BotActingTurnLookups): It
     kind: 'conversation',
     ...(wokenAt !== undefined ? { wokenAt } : {}),
     ...(body.memorySource && body.triggeredBy ? { triggeredBy: body.triggeredBy } : {}),
-    // Only Orca writes a run's record on a message; no client can send one.
+    // Only Kairo writes a run's record on a message; no client can send one.
     ...(body.automationRun
       ? { run: body.automationRun.home ? { home: body.automationRun.home } : {} }
       : {})
@@ -119,7 +119,7 @@ export function readTurnWindow(
   )
   const first = readings.find((entry) => entry.reading.kind === 'request')
   if (first) {
-    // The people each request was for, from Orca's records, never the sending bot's text; with the
+    // The people each request was for, from Kairo's records, never the sending bot's text; with the
     // conversation's and anyone stamped in the same turn, so a mixed turn is held to the least trusted.
     const records = requestIds.map((messageId) => lookups.botRequestActsFor(messageId))
     const origin = records.find((record) => record?.origin)?.origin
@@ -191,7 +191,7 @@ export function readTurnWindow(
     const ran = openers.some((entry) => entry.reading.kind === 'conversation' && entry.reading.run)
     // Only the newest turn: one a worker's report reads back to is not the turn now running.
     const typedByOwner = index === 0 && window.every((item) => typedInOrcaByOwner(item, sends))
-    // An unstamped message is the owner's own; a paired device Orca can't place as the owner asked
+    // An unstamped message is the owner's own; a paired device Kairo can't place as the owner asked
     // as someone it can't name.
     const askedBy = openers.flatMap((entry): readonly BotRequestAsker[] =>
       entry.reading.kind === 'asker'

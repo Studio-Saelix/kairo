@@ -213,7 +213,7 @@ export class SharedMcpProcess {
         console.warn(`[mcp-servers] ${this.name}'s shared process failed to start`, error)
       })
       child.once('exit', (code, signal) => {
-        // Its stdout ending usually stops it just before this; that wasn't Orca's request.
+        // Its stdout ending usually stops it just before this; that wasn't Kairo's request.
         if (!this.stopRequested) {
           const reason = `${this.name}'s shared process exited (${signal ?? code})`
           console.warn(`[mcp-servers] ${reason}`)

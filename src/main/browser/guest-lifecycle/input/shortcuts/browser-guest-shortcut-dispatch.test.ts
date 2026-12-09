@@ -114,7 +114,7 @@ describe('forwardGuestShortcutInput worktree navigation', () => {
     return { handled, sent }
   }
 
-  it('hands a rebound chord from a focused page to Orca, even from a page text field', () => {
+  it('hands a rebound chord from a focused page to Kairo, even from a page text field', () => {
     const keybindings = { 'worktree.navigateUp': ['Mod+Shift+K'] }
     expect(forward({ key: 'K', code: 'KeyK', shift: true }, keybindings)).toEqual({
       handled: true,

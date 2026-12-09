@@ -212,7 +212,7 @@ describe('addWorktree recovery for stale missing registrations', () => {
 })
 
 describe('addWorktree when git fails after creating the checkout', () => {
-  // What Orca's create flows pass after picking and claiming a path that does not exist.
+  // What Kairo's create flows pass after picking and claiming a path that does not exist.
   const provenAbsent = { pathProvenAbsent: true }
 
   async function writeFailingHook(extraCommands = ''): Promise<void> {

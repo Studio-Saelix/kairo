@@ -165,7 +165,7 @@ export const wslMoveUndoSchema = lazyZodSchema(() =>
 )
 
 // A moved distro's host connecting or failing to within 7 days of the move: at most one row of
-// each outcome per move per run, from host status changes Orca already publishes (no polling).
+// each outcome per move per run, from host status changes Kairo already publishes (no polling).
 export const wslMoveHostHealthSchema = lazyZodSchema(() =>
   z
     .object({

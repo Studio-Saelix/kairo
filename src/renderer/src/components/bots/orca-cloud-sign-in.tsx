@@ -98,7 +98,7 @@ export function orcaCloudSignInReason(what: 'slack' | 'github' | 'linear' | 'dis
     case 'discord':
       return translate(
         'bots.cloudSignIn.discord',
-        'Discord connects through Orca Cloud. Sign in to Orca to continue.'
+        'Discord connects through Kairo Cloud. Sign in to Kairo to continue.'
       )
   }
 }

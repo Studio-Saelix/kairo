@@ -141,7 +141,7 @@ export function getRemoteServerManualUpdateHelp(
   if (support?.reason === 'disabled-by-host-policy') {
     return t(
       'auto.components.settings.RemoteServerUpdateStatus.disabledByHostPolicyHelp',
-      'Remote updates are off: this server’s administrator turned off Orca updates.'
+      'Remote updates are off: this server’s administrator turned off Kairo updates.'
     )
   }
   if (support?.reason === 'unpackaged-build') {

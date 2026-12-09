@@ -8,7 +8,7 @@ import {
 export type HistorySwipeUiApi = {
   /** Two-finger history swipe progress for the back/forward indicator; null hides it. */
   onHistorySwipe: (callback: (indicator: HistorySwipeIndicatorState | null) => void) => () => void
-  /** Reports whether Orca app history can navigate back/forward so main avoids locking unavailable swipes. */
+  /** Reports whether Kairo app history can navigate back/forward so main avoids locking unavailable swipes. */
   setHistorySwipeAvailability: (availability: HistorySwipeAvailability) => void
 }
 

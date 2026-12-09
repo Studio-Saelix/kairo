@@ -350,7 +350,7 @@ describe('antigravity per-chat session store', () => {
         env: testEnv
       })
     ).toBe(join(parentSlot, 'brain'))
-    // An `agy` wrapper that re-exports HOME still opens the slot Orca prepared.
+    // An `agy` wrapper that re-exports HOME still opens the slot Kairo prepared.
     expect(
       resolveAntigravityBrainDir({
         args: ['acp', ...(slotArgs?.args ?? [])],

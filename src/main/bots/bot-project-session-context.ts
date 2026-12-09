@@ -77,7 +77,7 @@ export function getBotMcpWorkspaceKey(
   return getBotPrimaryProjectRepoId(bot, store) ?? folderWorkspaceKey(bot.folderWorkspaceId)
 }
 
-/** Shared resolver for a bot's host-list MCP workspace key across launch, `orca mcp connect`, and MCP tray metadata. */
+/** Shared resolver for a bot's host-list MCP workspace key across launch, `kairo mcp connect`, and MCP tray metadata. */
 export function resolveBotMcpWorkspaceKey(
   bot: Pick<Bot, 'projectId' | 'folderWorkspaceId'> | null | undefined,
   runtime: {
@@ -247,7 +247,7 @@ export async function buildBotBoundProjectInstructions(
 
   const sections: string[] = [
     `## Bound Project`,
-    `You are bound to the Orca project **${project.displayName}**. Use this project as your default repository context when answering questions or starting workers.`
+    `You are bound to the Kairo project **${project.displayName}**. Use this project as your default repository context when answering questions or starting workers.`
   ]
   if (memberLines.length > 0) {
     sections.push(`Repositories & folders:\n${memberLines.join('\n')}`)

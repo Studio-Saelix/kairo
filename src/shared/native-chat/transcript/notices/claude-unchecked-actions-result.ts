@@ -27,7 +27,7 @@ export function isClaudeUncheckedActionsResult(value: unknown): boolean {
   )
 }
 
-/** Rows written before Orca read this case carry the reply as their text and the frame beside it. */
+/** Rows written before Kairo read this case carry the reply as their text and the frame beside it. */
 export function isClaudeUncheckedActionsFrame(
   frame: NativeChatTextBlock['providerFrame']
 ): boolean {

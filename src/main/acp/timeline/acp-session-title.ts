@@ -115,7 +115,7 @@ export class AcpSessionTitleTracker {
       retry.title === normalized &&
       retry.explicitRename &&
       (retry.renameRequestId === null || !this.acknowledgedRenames.has(retry.renameRequestId))
-    // Seed baseline on a title-less resume without firing so stale snapshots never clobber Orca names.
+    // Seed baseline on a title-less resume without firing so stale snapshots never clobber Kairo names.
     if (!live || (resumed && !this.knows(id) && !unacknowledgedRename)) {
       this.failedRetry.delete(id)
       this.queuedExplicit.delete(id)

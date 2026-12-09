@@ -631,7 +631,7 @@ final class MobileWebShellDocument: NSObject, WKNavigationDelegate, WKUIDelegate
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
     MobileWebShellWarmUp.release()
     clearBridgeTarget()
-    // Jetsam takes WebContent while Orca is backgrounded; the report can arrive as the app resumes, before it is active.
+    // Jetsam takes WebContent while Kairo is backgrounded; the report can arrive as the app resumes, before it is active.
     let background = webView.window == nil || UIApplication.shared.applicationState != .active
     emit(loadState.failed(.renderProcessGone, background: background))
   }

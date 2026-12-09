@@ -102,13 +102,13 @@ describe('resolveRepoExecutionHostPlatform for a paired machine’s relayed WSL 
   })
 
   it.each([
-    ['stopped', { stopped: true as const }, 'reconnectServer', /Start it in Orca on Windows PC/],
-    ['outdated', { needsUpdate: true as const }, 'updateServer', /Update Orca .* on Windows PC/],
+    ['stopped', { stopped: true as const }, 'reconnectServer', /Start it in Kairo on Windows PC/],
+    ['outdated', { needsUpdate: true as const }, 'updateServer', /Update Kairo .* on Windows PC/],
     [
       'unreachable',
       { relay: 'unavailable' as const },
       'reconnectServer',
-      /start it in Orca on Windows PC/
+      /start it in Kairo on Windows PC/
     ]
   ])('withholds a launch on a %s host as its machine lists it', (_c, patch, recovery, reason) => {
     setRelayedWslHosts([
@@ -156,7 +156,7 @@ describe('resolveRepoExecutionHostPlatform for a paired machine’s relayed WSL 
     expect(fact).toMatchObject({
       kind: 'withheld',
       recovery: 'reconnectServer',
-      reason: expect.stringMatching(/Orca on Windows PC isn’t connected/)
+      reason: expect.stringMatching(/Kairo on Windows PC isn’t connected/)
     })
     expect(fact).not.toHaveProperty('pending')
   })

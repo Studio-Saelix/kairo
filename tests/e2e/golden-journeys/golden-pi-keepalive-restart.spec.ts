@@ -53,7 +53,7 @@ function readStubEvents(logFile: string): StubEvent[] {
     })
 }
 
-test('Pi chat keeps running mid-text, mid-tool, and in a dialog across Orca restart', async (// oxlint-disable-next-line no-empty-pattern -- Owns its app launches through a restart session.
+test('Pi chat keeps running mid-text, mid-tool, and in a dialog across Kairo restart', async (// oxlint-disable-next-line no-empty-pattern -- Owns its app launches through a restart session.
 {}, testInfo) => {
   // Launches two Electron instances back-to-back with a live daemon relay hand-off between them.
   test.setTimeout(180_000)
