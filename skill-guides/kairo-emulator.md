@@ -29,7 +29,7 @@ be a Mac, so a Linux `kairo serve` or SSH host can drive only Android devices.
 
 ## Prerequisites
 
-- Mobile Emulator enabled in Settings. While it is disabled, `ORCA emulator devices` and
+- Mobile Emulator enabled in Settings. While it is disabled, `KAIRO emulator devices` and
   `attach` fail with `emulator_disabled`.
 - macOS with the Xcode Command Line Tools (`xcrun --version`).
 - A booted simulator (`xcrun simctl list devices booted`), or let `attach` boot one.
@@ -81,6 +81,11 @@ and retry.
 
 - All coordinates are normalized 0..1 with a top-left origin, never pixels. Tap an `ax`
   element at its frame center: `x + width / 2`, `y + height / 2`.
+- `gesture` takes a JSON array of 2 to 64 touch points, or `{"points":[...]}`; one point
+  object alone is rejected. Each point is `{"type":"begin","x":0.5,"y":0.8}` with `type`
+  `begin`, `move`, or `end`: send `begin`, then any `move` points, then `end`. Kairo paces the
+  points itself; there is no delay or duration field. An optional integer `edge` marks a system
+  edge gesture: 0 none, 1 left, 2 top, 3 bottom, 4 right.
 - Prefer `tap` over `gesture` for a single tap. A separate gesture begin/end pair can be
   interpreted as a long press because of WebSocket overhead; `tap` sends the quick sequence.
 - `type` accepts any text. Text that is not US keyboard text, or any text once the simulator's
@@ -105,6 +110,7 @@ and retry.
 KAIRO emulator list --json
 KAIRO emulator attach "iPhone 16 Pro" --json
 KAIRO emulator tap 0.5 0.8 --json
+KAIRO emulator gesture '[{"type":"begin","x":0.5,"y":0.8},{"type":"move","x":0.5,"y":0.4},{"type":"end","x":0.5,"y":0.2}]' --json
 KAIRO emulator type "user@example.com" --json
 KAIRO emulator button home --json
 KAIRO emulator ax --json

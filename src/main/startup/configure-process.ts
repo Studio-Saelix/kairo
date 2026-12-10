@@ -170,7 +170,8 @@ export function patchPackagedProcessPath(): void {
         // GUI PATH omits agent-specific install directories (#829).
         join(home, '.opencode/bin'),
         join(home, '.vite-plus/bin'),
-        join(home, '.grok/bin')
+        join(home, '.grok/bin'),
+        join(home, '.minimax-code/bin')
       )
     }
 
@@ -225,7 +226,7 @@ export function configureDevUserDataPath(isDev: boolean): void {
   }
   const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
   if (overrideUserDataPath) {
-    // Why: run-electron-vite-dev.mjs resolves a per-worktree (or shared orca-dev) profile here; repros also pass isolated ones.
+    // Why: run-electron-vite-dev.mjs resolves a per-worktree (or shared kairo-dev) profile here; repros also pass isolated ones.
     app.setPath('userData', overrideUserDataPath)
     return
   }

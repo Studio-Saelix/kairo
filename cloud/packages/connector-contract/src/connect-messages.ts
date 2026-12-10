@@ -1,13 +1,12 @@
 import { z } from 'zod'
 
-// Connecting Linear or GitHub in one browser trip: the owner signs in (and installs Orca there if it
-// is missing), and the browser hands the result back to the Orca that started it.
-// Slack (POST `${slack}/connect` and `…/connect/redeem`) is a sign-in only, with these same schemas:
-// it links the person in the Slack workspace they signed in to (the redeem's workspace is the Slack
-// team) and installs nothing, so install answers 'none'.
+// Connecting Linear or GitHub in one browser trip: the owner signs in (and installs Kairo there if it
+// is missing), and the browser hands the result back to the Kairo that started it.
+// Slack and Discord (POST `${slack|discord}/connect` and `…/connect/redeem`) are sign-in only,
+// with these same schemas: they link the person and install nothing, so install answers 'none'.
 
 // The sources a person connects in one browser trip, each at `${CONNECTOR_PATHS[source]}/connect`.
-export const CONNECTOR_CONNECT_SOURCES = ['linear', 'github', 'slack'] as const
+export const CONNECTOR_CONNECT_SOURCES = ['linear', 'github', 'slack', 'discord'] as const
 export type ConnectorConnectSource = (typeof CONNECTOR_CONNECT_SOURCES)[number]
 
 // 32 random bytes, base64url: the loopback's nonce, and the one-time result code.
@@ -18,10 +17,10 @@ export const CONNECT_LOGIN_KEY_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
 // Where the cloud's last redirect lands on the starting machine:
 // http://127.0.0.1:<loopbackPort>/connector/done?r=<result>&n=<loopbackNonce>. Without a loopback,
-// the browser ends on a page whose "Open Orca" opens orca://<linear|github>/link?t=<result>.
+// the browser ends on a page whose "Open Kairo" opens orca://<linear|github>/link?t=<result>.
 export const CONNECTOR_CONNECT_LOOPBACK_PATH = '/connector/done'
 
-// POST `${linear|github|slack}/connect`: starts a trip for the signed-in account; a new start voids the
+// POST `${linear|github|slack|discord}/connect`: starts a trip for the signed-in account; a new start voids the
 // account's earlier one. The loopback is given whole or not at all. switchAccount asks the service to
 // offer its account picker again ("Not you?"). loginKey (Linear): the Mac also wants the person's
 // read,write login, sealed to this X25519 key (connect-login-seal.ts); without it the trip only
@@ -43,7 +42,7 @@ export const ConnectorConnectStartRequestSchema = z
   })
 export const ConnectorConnectStartSchema = z.object({ authorizeUrl: z.string().url() })
 
-// What the trip did about installing Orca where the person works: installed (now or already),
+// What the trip did about installing Kairo where the person works: installed (now or already),
 // needs_admin (Linear: they can't install it; a workspace admin can), requested (GitHub: an
 // organization owner has to approve), none (not installed: the install was cancelled or failed).
 export const CONNECTOR_CONNECT_INSTALL_OUTCOMES = [
@@ -53,7 +52,7 @@ export const CONNECTOR_CONNECT_INSTALL_OUTCOMES = [
   'none'
 ] as const
 
-// POST `${linear|github|slack}/connect/redeem` {v:1, result}: links the account to whom the trip proved,
+// POST `${linear|github|slack|discord}/connect/redeem` {v:1, result}: links the account to whom the trip proved,
 // spending the code. Only the account that started the trip may redeem it.
 export const ConnectorConnectRedeemRequestSchema = z.object({ v: z.literal(1), result: Code })
 

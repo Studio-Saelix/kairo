@@ -2,7 +2,7 @@
   "name": "@orca/docs",
   "version": "0.1.0",
   "private": true,
-  "description": "Open-source Orca product documentation site (https://orca.dev/docs)",
+  "description": "Open-source Kairo product documentation site (https://orca.dev/docs)",
   "scripts": {
     "dev": "next dev --port 3004",
     "build": "next build",
@@ -36,7 +36,7 @@
     "oxlint": "1.91.0",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vercel": "64.0.2"
+    "vercel": "68.6.0"
   },
   "engines": {
     "node": "24.x"

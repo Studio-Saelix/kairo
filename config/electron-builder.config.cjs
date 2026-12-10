@@ -137,19 +137,24 @@ const { generateNodeCompileCache } = require('./scripts/generate-node-compile-ca
 // Dev channels need release bundle ID/signature/notarization so Squirrel.Mac accepts updates and macOS retains app identity.
 const isMacHourly = process.env.ORCA_MAC_HOURLY === '1'
 const isMacAdhoc = process.env.ORCA_MAC_ADHOC === '1'
-// Keep Windows dev flags separate: mac flags enable hardened runtime/notarization/global signing, which would demand an unavailable Windows cert.
+// Keep Windows/Linux dev flags separate: mac flags enable hardened runtime/notarization/global signing, which would demand an unavailable cert.
 const isWinHourly = process.env.ORCA_WIN_HOURLY === '1'
 const isWinAdhoc = process.env.ORCA_WIN_ADHOC === '1'
 const isWinDevChannel = isWinHourly || isWinAdhoc
+const isLinuxHourly = process.env.ORCA_LINUX_HOURLY === '1'
+const isLinuxAdhoc = process.env.ORCA_LINUX_ADHOC === '1'
+const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
 const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
 const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
 // A release build names the Kairo feed so electron-builder writes app-update.yml and the
 // latest-linux.yml manifest; --publish never still keeps uploads in the release job.
 const kairoUpdateFeedUrl = process.env.KAIRO_UPDATE_FEED_URL?.trim() || null
 const localBuildVersion =
-  isMacRelease || isWinDevChannel ? undefined : process.env.ORCA_LOCAL_BUILD_VERSION
-const isHourlyChannel = isMacHourly || isWinHourly
-const isAdhocChannel = isMacAdhoc || isWinAdhoc
+  isMacRelease || isWinDevChannel || isLinuxDevChannel
+    ? undefined
+    : process.env.ORCA_LOCAL_BUILD_VERSION
+const isHourlyChannel = isMacHourly || isWinHourly || isLinuxHourly
+const isAdhocChannel = isMacAdhoc || isWinAdhoc || isLinuxAdhoc
 const devChannelBuildVersion = isHourlyChannel
   ? process.env.ORCA_HOURLY_BUILD_VERSION
   : isAdhocChannel
@@ -188,7 +193,7 @@ const bundledPluginResources = {
   from: 'resources/plugins/launch',
   to: 'plugins/launch'
 }
-// electron-builder always drops `*.d.ts` from app files, so `orca plugin types` reads these copies.
+// electron-builder always drops `*.d.ts` from app files, so `kairo plugin types` reads these copies.
 const pluginAuthorTypingsResources = {
   from: 'resources/plugins',
   to: 'plugins',
@@ -240,7 +245,7 @@ const commonExtraResources = [
   emojiShortcodeDatasetResource
 ]
 // electron-builder replaces these defaults when `depends` is configured; retain
-// Electron's loader requirements alongside Orca's headless-host dependencies.
+// Electron's loader requirements alongside Kairo's headless-host dependencies.
 const debElectronRuntimeDependencies = [
   'libgtk-3-0',
   'libnotify4',
@@ -443,12 +448,12 @@ module.exports = {
     'out/main/plugins/catalog/plugin-catalog-release-entry.js',
     'out/main/environment-doctor/environment-doctor.js',
     'out/main/environment-doctor/environment-doctor-host.js',
-    // `orca plugin test` and `orca plugin check` load the runtime, kit and hooks in Node.
+    // `kairo plugin test` and `kairo plugin check` load the runtime, kit and hooks in Node.
     'resources/plugins/declarative/*.mjs',
     'out/main/skills/bundled-skill-install/bundled-skill-local-host.js',
     'out/main/skills/bundled-skill-install/bundled-skill-installation.js',
     'out/main/startup/network-compatibility/http1-compatibility-marker.js',
-    // `orca agent hooks` gives main hook code an app environment in the CLI process.
+    // `kairo agent hooks` gives main hook code an app environment in the CLI process.
     'out/main/backend/node-service-environment.js',
     'out/main/mcp-servers/agent-files/mcp-connect-bridge.js',
     'out/main/daemon-entry.js',
@@ -626,6 +631,17 @@ module.exports = {
         'orca_menu_dead_key.node'
       )
       await signMacStandaloneHelper(menuDeadKeyAddon, 'Menu dead-key guard', context.packager)
+      const historySwipeAddon = buildMacNativeAddon(
+        resourcesDir,
+        architecture,
+        'macos-history-swipe',
+        'orca_history_swipe.node'
+      )
+      await signMacStandaloneHelper(
+        historySwipeAddon,
+        'History swipe lift monitor',
+        context.packager
+      )
       const version = context.packager.appInfo.version
       let commit = process.env.ORCA_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
       if (commit === 'unknown') {
@@ -776,20 +792,24 @@ module.exports = {
       if (existsSync(orcaSidecarBin)) {
         await signMacStandaloneHelper(orcaSidecarBin, 'orca sidecar', context.packager)
       }
-      await signMacStandaloneHelper(packagedTerminalHostBin, 'orca terminal host', context.packager)
+      await signMacStandaloneHelper(
+        packagedTerminalHostBin,
+        'kairo terminal host',
+        context.packager
+      )
       // Strip unreachable foreign CPU slices from host-macOS fat binaries before signing.
       thinMacFatResourceBinaries(resourcesDir, macSliceArch(context.arch, 'macOS binary thinning'))
-      await signMacComputerUseHelper(join(resourcesDir, 'Orca Computer Use.app'), context.packager)
-      const menuBarApp = join(resourcesDir, 'Orca Menu Bar.app')
+      await signMacComputerUseHelper(join(resourcesDir, 'Kairo Computer Use.app'), context.packager)
+      const menuBarApp = join(resourcesDir, 'Kairo Menu Bar.app')
       if (!existsSync(join(menuBarApp, 'Contents', 'MacOS', 'orca-menu-bar'))) {
-        throw new Error('Missing Orca Menu Bar helper app')
+        throw new Error('Missing Kairo Menu Bar helper app')
       }
       await signMacStandaloneHelper(
         join(menuBarApp, 'Contents', 'MacOS', 'orca-menu-bar'),
         'orca-menu-bar',
         context.packager
       )
-      await signMacStandaloneHelper(menuBarApp, 'Orca Menu Bar app', context.packager)
+      await signMacStandaloneHelper(menuBarApp, 'Kairo Menu Bar app', context.packager)
       await signMacStandaloneHelper(
         join(resourcesDir, '..', 'MacOS', 'orca-notification-status'),
         'orca-notification-status',
@@ -920,9 +940,9 @@ module.exports = {
       // afterPack signs it before the orcad template hashes it.
       '/Contents/Resources/agent-browser-darwin-[^/]+$',
       // afterPack signs this permission-free nested app before sealing the outer bundle.
-      '/Contents/Resources/Orca Menu Bar\\.app(?:/|$)',
+      '/Contents/Resources/Kairo Menu Bar\\.app(?:/|$)',
       // afterPack signs these with their own entitlements; osx-sign would replace them with entitlementsInherit (#27320).
-      '/Contents/Resources/Orca Computer Use\\.app(?:/|$)',
+      '/Contents/Resources/Kairo Computer Use\\.app(?:/|$)',
       '/Contents/MacOS/orca-(notification-status|keyboard-layout|process-footprint|socket-owner|provider-exec)$',
       ...macTerminalHostSignIgnore
     ],
@@ -944,12 +964,12 @@ module.exports = {
         to: 'agent-browser-darwin-${arch}'
       },
       {
-        from: 'native/computer-use-macos/.build/release/Orca Computer Use.app',
-        to: 'Orca Computer Use.app'
+        from: 'native/computer-use-macos/.build/release/Kairo Computer Use.app',
+        to: 'Kairo Computer Use.app'
       },
       {
-        from: 'native/menu-bar-macos/.build/release/Orca Menu Bar.app',
-        to: 'Orca Menu Bar.app'
+        from: 'native/menu-bar-macos/.build/release/Kairo Menu Bar.app',
+        to: 'Kairo Menu Bar.app'
       },
       featureWallResources
     ],
@@ -1093,7 +1113,7 @@ module.exports = {
   // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
   // beforeBuild performs targeted rebuild then returns false to skip optional cpu-features.
   npmRebuild: true,
-  // Kairo never embeds Orca's publish provider. A release build opts into the Kairo generic feed
+  // Kairo never embeds Kairo's publish provider. A release build opts into the Kairo generic feed
   // through KAIRO_UPDATE_FEED_URL; uploads still happen only in the release job.
   publish: kairoUpdateFeedUrl ? [{ provider: 'generic', url: kairoUpdateFeedUrl }] : null
 }
@@ -1145,7 +1165,7 @@ function stripGroupWorldWritePermissions(rootDir) {
 async function signMacComputerUseHelper(helperAppPath, packager) {
   if (!existsSync(helperAppPath)) {
     if (isMacRelease) {
-      throw new Error(`Missing Orca Computer Use helper app at ${helperAppPath}`)
+      throw new Error(`Missing Kairo Computer Use helper app at ${helperAppPath}`)
     }
     return
   }
@@ -1159,10 +1179,10 @@ async function signMacComputerUseHelper(helperAppPath, packager) {
     findInstalledMacSigningIdentity(codeSigningInfo?.keychainFile) ??
     (isMacRelease ? null : '-')
   if (!identity) {
-    throw new Error('Missing signing identity for Orca Computer Use helper app')
+    throw new Error('Missing signing identity for Kairo Computer Use helper app')
   }
   // Why: TCC grants attach to this nested app's code identity. Sign it before
-  // the outer Orca.app is sealed so production builds preserve that identity.
+  // the outer Kairo.app is sealed so production builds preserve that identity.
   execFileSync('codesign', codesignArgs(identity, helperAppPath), { stdio: 'inherit' })
   execFileSync('codesign', ['--verify', '--deep', '--strict', helperAppPath], {
     stdio: 'inherit'

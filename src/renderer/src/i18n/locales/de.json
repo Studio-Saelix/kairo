@@ -165,7 +165,7 @@
       },
       "statusDetails": {
         "runningListUnavailable": "Windows hat nicht gemeldet, ob die Distribution läuft.",
-        "guestUnanswered": "Die Distribution läuft, hat aber nicht auf Orcas Prüfanfrage geantwortet.",
+        "guestUnanswered": "Die Distribution läuft, hat aber nicht auf Kairos Prüfanfrage geantwortet.",
         "orcadUnanswered": "Der Kairo-Server in der Distribution hat nicht geantwortet.",
         "restartGaveUp_one": "Der Kairo-Server in {{distro}} konnte nach {{count}} Versuch nicht neu gestartet werden",
         "restartGaveUp_other": "Der Kairo-Server in {{distro}} konnte nach {{count}} Versuchen nicht neu gestartet werden",
@@ -321,10 +321,9 @@
     "googleCookieClear": {
       "signInKeyword": "Anmeldung",
       "unavailable": "Für dieses Profil auf dem ausgewählten Host nicht verfügbar.",
-      "explanation": "Google bindet Anmeldungen an den Browser, in dem sie erfolgt sind, daher importiert Kairo keine Google-Cookies aus anderen Browsern. Wenn Google am falschen Konto hängt oder dich immer wieder abmeldet, lösche die Google-Cookies aus dem aktiven Profil und melde dich dann in Kairo erneut bei Google an. Andere Websites bleiben angemeldet.",
       "action": "Google-Cookies löschen…",
       "confirmTitle": "Google-Cookies aus {{profile}} löschen?",
-      "confirmDescription": "Du wirst in Orcas Browser für dieses Profil von Google abgemeldet. Andere Websites bleiben angemeldet.",
+      "confirmDescription": "Du wirst in Kairos Browser für dieses Profil von Google abgemeldet. Andere Websites bleiben angemeldet.",
       "clear": "Löschen",
       "cancel": "Abbrechen",
       "cleared": "Google-Cookies aus {{profile}} gelöscht.",
@@ -946,7 +945,9 @@
         "gitBlameKeywordAuthor": "Autor",
         "gitBlameKeywordCommit": "Commit",
         "gitBlameToggleDescription": "Autor und Alter der Zeile am Cursor anzeigen. Klicke darauf, um den Commit zu öffnen.",
-        "antigravityToggleDescription": "Nutzung des Antigravity-Abonnements für den aktiven Arbeitsbereich anzeigen."
+        "antigravityToggleDescription": "Nutzung des Antigravity-Abonnements für den aktiven Arbeitsbereich anzeigen.",
+        "copilotToggleDescription": "Verbleibendes KI-Guthaben für dein GitHub Copilot CLI-Konto anzeigen.",
+        "deepseekToggleDescription": "DeepSeek-API-Prepaid-Guthaben anzeigen."
       },
       "menuBarIcon": {
         "description": "Eine Kairo-Verknüpfung und eine Aktivitätsanzeige in der macOS-Menüleiste anzeigen.",
@@ -1213,7 +1214,7 @@
         "hide": "Passwort ausblenden",
         "show": "Passwort anzeigen",
         "offerToSave": "Speichern von Passwörtern anbieten",
-        "offerToSaveDescription": "Nach der Anmeldung auf einer Website in Orcas Browser anbieten, die Anmeldedaten zu speichern.",
+        "offerToSaveDescription": "Nach der Anmeldung auf einer Website in Kairos Browser anbieten, die Anmeldedaten zu speichern.",
         "fillReauth": "Vor dem Ausfüllen nach Touch ID fragen",
         "fillReauthDescription": "Für einen gemeinsam genutzten Computer. Beim Anzeigen oder Kopieren eines Passworts wird bereits gefragt.",
         "noReauth": "Dieser Computer kann deine Identität nicht mit Touch ID bestätigen, daher werden Passwörter ohne Prüfung angezeigt und ausgefüllt.",
@@ -1237,7 +1238,7 @@
         "searchLabel": "Passwörter durchsuchen",
         "deleteAllAction": "Löschen…",
         "title": "Passwörter",
-        "description": "Gespeicherte Anmeldedaten für Orcas Browser: hinzufügen, importieren, bearbeiten und löschen.",
+        "description": "Gespeicherte Anmeldedaten für Kairos Browser: hinzufügen, importieren, bearbeiten und löschen.",
         "httpSuffix": " · http"
       },
       "memorySaver": {
@@ -1352,6 +1353,7 @@
       "modelListFallback": "Integrierte Liste. Kairo konnte von diesem Host keine Modellliste abrufen.",
       "chatUnavailableOnWindows": "{{value0}} Chat ist unter Windows noch nicht verfügbar, daher öffnet sich {{value0}} auf diesem Host in einem Terminal. Chats auf einem macOS- oder Linux-Host funktionieren weiterhin.",
       "undetectedCommandHint": "Wenn die {{agent}}-CLI außerhalb von PATH installiert ist, gib den vollständigen Pfad zu ihrer ausführbaren Datei auf diesem Host ein.",
+      "chatCommandTerminalOnly": "Die Befehl-Einstellung gilt nur, wenn {{agent}} in der CLI geöffnet wird. Chats starten {{agent}} mit {{command}}.",
       "agentActions": "Aktionen für {{agent}}",
       "newAgentsTitle": "Neue Agenten",
       "permissionModeSurfaceDifference": "Terminals verwenden {{terminal}}; neue Chats verwenden {{mode}}.",
@@ -1401,7 +1403,7 @@
         }
       },
       "about": {
-        "title": "Orca-Updates",
+        "title": "Kairo-Updates",
         "version": "Kairo {{version}}"
       },
       "confirmations": {
@@ -1463,7 +1465,7 @@
         "title": "Befehlszeile",
         "otherTerminals": "{{command}} in anderen Terminals",
         "skillTitle": "Kairo-Skill für Agenten",
-        "description": "Orcas eigene Terminals haben es bereits."
+        "description": "Kairos eigene Terminals haben es bereits."
       },
       "previewTabs": {
         "title": "Vorschau-Tabs",
@@ -1955,11 +1957,11 @@
       },
       "notifyCouldNotFinishOnHostDescription": "Die Ausführung einer Automatisierung oder eines Workers schlägt fehl. Nur mit {{host}} gekoppelte Smartphones erhalten die Benachrichtigung.",
       "group": {
-        "noAccount": "Orca-Konto",
+        "noAccount": "Kairo-Konto",
         "notSignedIn": "Nicht angemeldet · {{computers}}",
         "yourAccount": "dein Konto · {{computers}}",
-        "signedOut": "Von Orca abgemeldet",
-        "signInChanged": "Orca-Anmeldung geändert",
+        "signedOut": "Von Kairo abgemeldet",
+        "signInChanged": "Kairo-Anmeldung geändert",
         "updateNeeded": "Aktualisiere Kairo auf {{host}}, um seine Bots hier zu verwalten",
         "offline": "{{host}} nicht erreichbar"
       },
@@ -2131,7 +2133,7 @@
       "openFailed": "Der Browser konnte nicht geöffnet werden. Erneut versuchen."
     },
     "mobile": {
-      "teamDisabledRelay": "Orca Relay ist vom Team ausgeschaltet. LAN verwenden."
+      "teamDisabledRelay": "Kairo Relay ist vom Team ausgeschaltet. LAN verwenden."
     },
     "computerUse": {
       "teamDisabled": "Computer Use ist vom Team ausgeschaltet."
@@ -2143,7 +2145,9 @@
       "teamDisabled": "„Computer wach halten“ ist vom Team ausgeschaltet."
     },
     "artifacts": {
-      "teamDisabled": "Das Teilen von Artefakten ist vom Team ausgeschaltet."
+      "teamDisabled": "Das Teilen von Artefakten ist vom Team ausgeschaltet.",
+      "hostReadFailed": "Die Einstellungen zur Veröffentlichung von Artefakten konnten von {{host}} nicht geladen werden.",
+      "hostUnsupported": "Auf {{host}} ist das Veröffentlichen von Artefakten nicht verfügbar."
     },
     "navigation": {
       "accounts": {
@@ -2199,10 +2203,10 @@
         "staleTerminals_other": "{{count}} Agenten-Terminals verwenden eine ältere MCP-Einrichtung",
         "staleTerminalsOnHost_one": "{{count}} Agenten-Terminal auf {{host}} verwendet eine ältere MCP-Einrichtung",
         "staleTerminalsOnHost_other": "{{count}} Agenten-Terminals auf {{host}} verwenden eine ältere MCP-Einrichtung",
-        "staleTerminalsRestart_one": "Starte es neu, um Orcas MCP-Server wieder zu verbinden.",
-        "staleTerminalsRestart_other": "Starte sie neu, um Orcas MCP-Server wieder zu verbinden.",
-        "staleTerminalsRestartManual_one": "Starte es selbst neu, um Orcas MCP-Server wieder zu verbinden.",
-        "staleTerminalsRestartManual_other": "Starte sie selbst neu, um Orcas MCP-Server wieder zu verbinden.",
+        "staleTerminalsRestart_one": "Starte es neu, um Kairos MCP-Server wieder zu verbinden.",
+        "staleTerminalsRestart_other": "Starte sie neu, um Kairos MCP-Server wieder zu verbinden.",
+        "staleTerminalsRestartManual_one": "Starte es selbst neu, um Kairos MCP-Server wieder zu verbinden.",
+        "staleTerminalsRestartManual_other": "Starte sie selbst neu, um Kairos MCP-Server wieder zu verbinden.",
         "staleTerminalsRestartSome_one": "Davon kannst du {{restartable}} hier fortsetzen. Starte das andere selbst neu.",
         "staleTerminalsRestartSome_other": "Davon kannst du {{restartable}} hier fortsetzen. Starte die anderen {{count}} selbst neu.",
         "addedMany": "{{count}} Server hinzugefügt",
@@ -2315,7 +2319,7 @@
       "sectionTitle": "Nachrichten von anderen Computern",
       "tooltip": "Agenten auf erlaubten Computern können Bots hier Nachrichten und Anfragen senden.",
       "switchLabel": "Agenten auf {{server}} erlauben, Bots hier Nachrichten zu senden",
-      "updateServer": "Orca auf {{server}} aktualisieren",
+      "updateServer": "Kairo auf {{server}} aktualisieren",
       "sharedAgent": "{{agent}} (geteilt)"
     },
     "about": {
@@ -2377,7 +2381,7 @@
         "checkForUpdates": "Nach Updates suchen"
       },
       "channel": {
-        "unknownVersion": "Orca {{version}} ist kein Release-Build, daher lässt sich der Kanal hier nicht ändern.",
+        "unknownVersion": "Kairo {{version}} ist kein Release-Build, daher lässt sich der Kanal hier nicht ändern.",
         "running": "Läuft",
         "title": "Kanal",
         "switch": "Wechseln",
@@ -2416,7 +2420,7 @@
     "showStatusBar": "Statusleiste anzeigen",
     "showTasksButton": "Schaltfläche „Aufgaben“ anzeigen",
     "showAutomationsButton": "Schaltfläche „Automatisierungen“ anzeigen",
-    "showMobileButton": "Schaltfläche „Orca Mobile“ anzeigen",
+    "showMobileButton": "Schaltfläche „Kairo Mobile“ anzeigen",
     "showTitlebarAppName": "App-Namen in der Titelleiste anzeigen",
     "view": "Ansicht",
     "reload": "Neu laden",
@@ -2692,7 +2696,6 @@
           "localBaseRefRefreshTurnedOff": "Kairo aktualisiert den lokalen Branch {{value0}} nicht mehr",
           "localBaseRefRefreshTurnedOffDescription": "Unter Einstellungen › {{value0}} wieder aktivieren.",
           "localBaseRefRefreshTurnOffFailed": "{{value0}} konnte nicht deaktiviert werden",
-          "0216895fb5": "Branch konnte nicht gelöscht werden",
           "c6cf133786": "Dieser Arbeitsbereich ist nicht mehr verfügbar.",
           "5366d13eec": "Arbeitsbereich gelöscht, Branch beibehalten",
           "2e17f825d4": "Worktree gelöscht, Branch beibehalten",
@@ -2760,11 +2763,11 @@
             "319d7cf39b": "Cloud-Profil erstellt",
             "d6e764e7db": "Dieses Profil erneut verbinden",
             "f0c9e11a6d": "Cloud-Profil konnte nicht erstellt werden",
-            "8b8fa73174": "Die Anmeldung bei Orca Cloud ist nicht konfiguriert",
+            "8b8fa73174": "Die Anmeldung bei Kairo Cloud ist nicht konfiguriert",
             "33290e88ed": "Profil konnte nicht verbunden werden",
             "9fcb07a796": "Profil verbunden",
             "2f6c78a039": "Profil-Authentifizierung konnte nicht aktualisiert werden",
-            "a37b5e6d37": "Von Orca abgemeldet",
+            "a37b5e6d37": "Von Kairo abgemeldet",
             "83600521e7": "Abmelden fehlgeschlagen",
             "76deec8f58": "Organisation konnte nicht gewechselt werden",
             "7d4bc516ee": "Profil konnte nicht gewechselt werden",
@@ -2906,11 +2909,6 @@
       },
       "floating": {
         "workspace": {
-          "tab": {
-            "creation": {
-              "f3785eddc2": "Neuer Browser-Tab"
-            }
-          },
           "availability": {
             "desktopOnly": "Nur in der Desktop-App."
           }
@@ -3525,7 +3523,7 @@
             "updateServer": "Der Simulator von {{host}} konnte hier nicht angezeigt werden. Aktualisiere Kairo auf {{host}} und versuche es erneut."
           },
           "emulatorRuntimeTarget": {
-            "ambiguousOwner": "Orca konnte nicht feststellen, auf welchem Computer sich dieser Arbeitsbereich befindet. Öffne ihn noch einmal und versuche es erneut."
+            "ambiguousOwner": "Kairo konnte nicht feststellen, auf welchem Computer sich dieser Arbeitsbereich befindet. Öffne ihn noch einmal und versuche es erneut."
           }
         }
       },
@@ -3680,7 +3678,7 @@
       },
       "useMacTccAttributionSeveredNotice": {
         "title": "macOS-Berechtigungen gelten möglicherweise nicht für Kairo-Terminals",
-        "description": "Die laufenden Kairo-Terminals werden von einem Daemon bereitgestellt, der von einer früheren Kairo-Installation gestartet wurde. macOS wendet Orcas Berechtigungen für Accessibility, Automation oder geschützte Dateien möglicherweise nicht auf diese Terminals an. Den Daemon unter „Sitzungen verwalten“ neu starten, um den Zugriff wiederherzustellen. Dadurch werden alle laufenden Kairo-Terminals geschlossen.",
+        "description": "Die laufenden Kairo-Terminals werden von einem Daemon bereitgestellt, der von einer früheren Kairo-Installation gestartet wurde. macOS wendet Kairos Berechtigungen für Accessibility, Automation oder geschützte Dateien möglicherweise nicht auf diese Terminals an. Den Daemon unter „Sitzungen verwalten“ neu starten, um den Zugriff wiederherzustellen. Dadurch werden alle laufenden Kairo-Terminals geschlossen.",
         "openManageSessions": "„Sitzungen verwalten“ öffnen",
         "dismiss": "Ausblenden",
         "folderAccessTitle": "Terminals können {{folder}} nicht lesen",
@@ -4758,7 +4756,6 @@
         "0037b21794": "Nicht speichern",
         "21295c6b8c": "Ungespeicherte Änderungen",
         "5c1d2a32bb": "Editor wird geladen…",
-        "f0600556b3": "Unbenannte Markdown-Datei konnte nicht erstellt werden.",
         "37da0d736f": "Neuer Browser-Tab",
         "a2a279b32a": "Zeitüberschreitung oder Fehler beim Speichern. Vor dem Schließen die Fehler beheben.",
         "46e08bc5c8": "Diese Datei enthält ungespeicherte Änderungen.",
@@ -4822,7 +4819,7 @@
         "compatibilityModeFailed": "Kompatibilitätsmodus konnte nicht aktiviert werden. {{message}}",
         "moreSinceLastUpdate": "+{{count}} weitere seit der letzten Aktualisierung",
         "downloadingPercent": "Wird heruntergeladen… {{percent}}%",
-        "restartToInstallFailed": "Orca konnte zur Installation der Aktualisierung nicht neu gestartet werden.",
+        "restartToInstallFailed": "Kairo konnte zur Installation der Aktualisierung nicht neu gestartet werden.",
         "http1RetryAvailable": "Kairo kann es im HTTP/1.1-Kompatibilitätsmodus erneut versuchen.",
         "restarting": "Neustart…",
         "updateCheckFailed": "Suche nach Aktualisierungen fehlgeschlagen",
@@ -5575,7 +5572,8 @@
             "ptyAllocationLimit": "Das System kann keine weiteren pty-Geräte zuweisen. Einige ungenutzte Terminals in Kairo oder einem anderen Programm schließen und anschließend erneut versuchen.",
             "terminalProcessLimit": "Das System kann keinen weiteren Terminal-Prozess starten. Ungenutzte Terminals schließen oder ungenutzte Prozesse beenden und anschließend erneut versuchen.",
             "hostTerminalCap": "Auf dem Host laufen bereits so viele Terminals, wie Kairo zulässt. Ein nicht mehr benötigtes Terminal schließen und anschließend erneut versuchen.",
-            "copyErrorDetails": "Fehlerdetails kopieren"
+            "copyErrorDetails": "Fehlerdetails kopieren",
+            "wslBridgeDistroMissing": "Die Dateien dieses Projekts liegen in dieser Distribution. Wenn du sie entfernt hast, installiere oder importiere sie erneut, oder entferne das Projekt aus Kairo."
           },
           "TerminalProcessExitOverlay": {
             "capacityTitle": "Konsolenlimit von Git Bash erreicht",
@@ -6213,7 +6211,9 @@
             "addAnotherAccount": "Weiteres Konto hinzufügen…",
             "windowWeeks": "{{value0}} Wo.",
             "museUsageMenu": "Muse-Nutzung",
-            "antigravityUsageMenu": "Antigravity-Nutzung"
+            "antigravityUsageMenu": "Antigravity-Nutzung",
+            "copilotUsageMenu": "Copilot-Nutzung",
+            "deepseekUsageMenu": "DeepSeek-Guthaben"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Konto verbinden",
@@ -6647,6 +6647,16 @@
           "UsageDisplayToggle": {
             "showRemaining": "Verbleibende Nutzung anzeigen",
             "showUsed": "Verbrauchte Nutzung anzeigen"
+          },
+          "prepaidBalance": {
+            "balanceTitle": "Guthaben",
+            "currencyBalance": "Guthaben ({{currency}})",
+            "granted": "Gewährt: {{amount}}",
+            "insufficientBalance": "Nicht genügend Guthaben für API-Aufrufe",
+            "insufficientShort": "Guthaben reicht nicht aus",
+            "noBalanceEntries": "Kein Guthaben gemeldet",
+            "splitShort": "(Aufgeladen: {{toppedUp}} · Gewährt: {{granted}})",
+            "toppedUp": "Aufgeladen: {{amount}}"
           }
         }
       },
@@ -7028,8 +7038,8 @@
           "connectHost": "Verbindung zum SSH-Host herstellen"
         },
         "SkillShareDialog": {
-          "reconnect": "Vor dem Teilen das Orca-Konto erneut verbinden.",
-          "unconfigured": "Vor dem Teilen ein Konto bei Orca Cloud verbinden.",
+          "reconnect": "Vor dem Teilen das Kairo-Konto erneut verbinden.",
+          "unconfigured": "Vor dem Teilen ein Konto bei Kairo Cloud verbinden.",
           "prepareFailed": "Dieser Skill konnte nicht zum Teilen vorbereitet werden.",
           "publishCancelled": "Upload abgebrochen. Die vorbereitete Kopie ist für einen erneuten Versuch weiterhin verfügbar.",
           "publishFailed": "Dieser Skill konnte nicht veröffentlicht werden. Die vorbereitete Kopie ist für einen erneuten Versuch weiterhin verfügbar.",
@@ -7110,7 +7120,7 @@
           "0142581727": "Wird hochgeladen…",
           "bf02d6ed9e": "Was hat sich in dieser Version geändert?",
           "f0c0411549": "Versionshinweise",
-          "c15d90c10b": "Ein verbundenes Konto bei Orca Cloud ist erforderlich.",
+          "c15d90c10b": "Ein verbundenes Konto bei Kairo Cloud ist erforderlich.",
           "b3b1d4b911": "SHA-256",
           "2dca0b720b": "Neue Skill-Version veröffentlichen",
           "bundleReady": "Link zum Skill-Paket bereit",
@@ -7237,7 +7247,7 @@
           "installing": "Download, Überprüfung und Installation laufen…",
           "selectSkill": "Mindestens einen Skill auswählen.",
           "chooseWorkspace": "Einen Arbeitsbereich auswählen.",
-          "reconnectBeforeInstalling": "Vor dem Installieren das Orca-Konto erneut verbinden.",
+          "reconnectBeforeInstalling": "Vor dem Installieren das Kairo-Konto erneut verbinden.",
           "bundleVerificationFailed": "Die Installation ist fehlgeschlagen, bevor Kairo das angeforderte Paket überprüfen konnte.",
           "destinationAlreadyFinished": "Die Installation war am Ziel bereits abgeschlossen.",
           "enterShareLink": "Einen Freigabelink für einen Kairo-Skill eingeben.",
@@ -7245,10 +7255,10 @@
           "requestedVersionVerificationFailed": "Die Installation ist fehlgeschlagen, bevor Kairo die angeforderte Version überprüfen konnte.",
           "versionVerificationFailed": "Kairo konnte die angeforderte Version nicht überprüfen.",
           "inspectManagedFailed": "Kairo konnte die verwalteten Installationen auf diesem Rechner nicht prüfen.",
-          "reconnectForVersionHistory": "Zum Laden des Versionsverlaufs das Orca-Konto erneut verbinden.",
+          "reconnectForVersionHistory": "Zum Laden des Versionsverlaufs das Kairo-Konto erneut verbinden.",
           "versionHistoryUnavailable": "Für diesen Skill ist kein Versionsverlauf verfügbar.",
           "bundleSkillsMissing": "Diese Version enthält keinen der installierten Skills aus dem Paket.",
-          "reconnectBeforeVersionChange": "Vor einem Versionswechsel das Orca-Konto erneut verbinden.",
+          "reconnectBeforeVersionChange": "Vor einem Versionswechsel das Kairo-Konto erneut verbinden.",
           "removeFailed": "Kairo konnte diesen Skill nicht sicher entfernen.",
           "agentsLabel": "Agenten",
           "agentNotInstalled": "Nicht installiert",
@@ -7394,7 +7404,7 @@
           "installAvailable": "Installation verfügbar",
           "otherBuild": "Von einer anderen Kairo-Version installiert",
           "otherBuildKept": "Beibehalten: von einer anderen Kairo-Version geschrieben",
-          "differsFromOrca": "Diese Kopie weicht von Orcas Kopie ab",
+          "differsFromOrca": "Diese Kopie weicht von Kairos Kopie ab",
           "replaceMovesFolder": "Beim Ersetzen wird der gesamte Ordner einschließlich zusätzlicher Dateien nach {{folder}} verschoben.",
           "replaceMovesFolderOnHost": "Beim Ersetzen wird der gesamte Ordner einschließlich zusätzlicher Dateien nach {{folder}} auf {{host}} verschoben.",
           "replaceMovesLink": "Beim Ersetzen wird dieser Link nach {{folder}} verschoben.",
@@ -7455,8 +7465,8 @@
                   "confirmedTitle": "Auto-Sync ist aktiviert",
                   "confirmedBody": "Kairo aktualisiert {{branch}}, wenn du einen Arbeitsbereich erstellst. <settings>Einstellungen</settings>",
                   "promptTitle": "{{branch}} aktuell halten?",
-                  "promptBody_one": "Lokaler Branch {{branch}} liegt <count>{{count}} Commit zurück</count>. Orca kann ihn synchronisieren, damit KI-Diffs genau bleiben.",
-                  "promptBody_other": "Lokaler Branch {{branch}} liegt <count>{{count}} Commits zurück</count>. Orca kann ihn synchronisieren, damit KI-Diffs genau bleiben.",
+                  "promptBody_one": "Lokaler Branch {{branch}} liegt <count>{{count}} Commit zurück</count>. Kairo kann ihn synchronisieren, damit KI-Diffs genau bleiben.",
+                  "promptBody_other": "Lokaler Branch {{branch}} liegt <count>{{count}} Commits zurück</count>. Kairo kann ihn synchronisieren, damit KI-Diffs genau bleiben.",
                   "notNow": "Nicht jetzt",
                   "keepUpToDate": "Aktuell halten"
                 }
@@ -7838,7 +7848,7 @@
           "80611a8b10": "Suchen",
           "0c3395fd32": "Worktrees und Browser-Tabs durchsuchen",
           "c86d83b5c3": "Neu",
-          "1b5c41caee": "Orca Mobile",
+          "1b5c41caee": "Kairo Mobile",
           "f323383e9a": "Automatisierungen",
           "e7ad3c540d": "Jira-Aufgaben öffnen",
           "c39ab10000": "Linear-Aufgaben öffnen",
@@ -8672,10 +8682,7 @@
                 "e61d78054f": "Lokale Branches werden gelöscht: {{value0}}",
                 "1e1a5f6763": "Lokale Branches gelöscht: {{value0}}",
                 "43d9395605": "{{value0}} gelöscht, {{value1}} nicht gelöscht",
-                "d42f1f14e0_one": "Für {{count}} Branch erneut versuchen",
-                "d42f1f14e0_other": "Für {{count}} Branches erneut versuchen",
                 "cea24c2b7d": "{{count}} Arbeitsbereiche entfernt",
-                "d42f1f14e0": "Für {{count}} Branches erneut versuchen",
                 "0e0379f24a_one": "{{count}} Branch beibehalten",
                 "0e0379f24a_other": "{{count}} Branches beibehalten",
                 "0e0379f24a": "{{count}} Branches beibehalten"
@@ -8937,13 +8944,13 @@
         "MacFolderAccessFixDialog": {
           "stepAllow": "Kairo unter „Files and Folders“ zulassen",
           "openSystemSettings": "System Settings öffnen",
-          "stepRestart": "Orcas Terminaldienst neu starten",
+          "stepRestart": "Kairos Terminaldienst neu starten",
           "restartConsequence": "Offene Terminals und Agenten werden neu gestartet.",
           "restarting": "Wird neu gestartet…",
           "restart": "Neu starten",
           "restartFailed": "Neustart fehlgeschlagen. Unter Einstellungen → Terminal → Sitzungen verwalten erneut versuchen.",
           "title": "Zugriff auf {{folder}} wiederherstellen",
-          "lead": "macOS blockiert den Zugriff von Orcas Terminaldienst auf diesen Ordner.",
+          "lead": "macOS blockiert den Zugriff von Kairos Terminaldienst auf diesen Ordner.",
           "done": "Abschließen",
           "cancel": "Abbrechen",
           "stepAllowUnknown": "Überprüfung nicht möglich. Überspringen, falls bereits erlaubt.",
@@ -9014,8 +9021,6 @@
           "0c7f915b01": "Gemini CLI-Anmeldedaten verwenden",
           "973741a871": "Vorhandene Gemini CLI-Sitzungen weiterhin verfügbar halten. Gemini-Anmeldedaten ermöglichen keine Anmeldung bei Antigravity.",
           "0c64dc2a64": "Gemini CLI (veraltet)",
-          "db209ee572": "Entfernen",
-          "8a0f870153": "Erneut authentifizieren",
           "3d245ef7d9": "Codex meldet, dass diese Anmeldung nicht mehr aktuell ist",
           "589eba1eee": "Erneute Authentifizierung nötig",
           "e74831fb6b": "Aktiv",
@@ -9208,7 +9213,7 @@
         "AppearancePane": {
           "b707773a0d": "Wenn aktiviert, läuft Kairo beim Schließen des Fensters im Infobereich weiter, statt beendet zu werden.",
           "0cd9b8228f": "Das im Dock und im Fensterwechsler angezeigte App-Symbol auswählen.",
-          "61d842eca0": "Die Verknüpfung zu Orca Mobile in der Seitenleiste anzeigen. Sie bleibt über den Werkzeugkasten verfügbar.",
+          "61d842eca0": "Die Verknüpfung zu Kairo Mobile in der Seitenleiste anzeigen. Sie bleibt über den Werkzeugkasten verfügbar.",
           "dc29f3cc0d": "Seitenleiste",
           "ef89200c1f": "außerhalb eines Terminal-Bereichs.",
           "fd89b5487c": "Hell",
@@ -9242,7 +9247,7 @@
           "3a5d06686d": "Statusleiste",
           "7be0027489": "Schaltfläche „Automatisierungen“ anzeigen",
           "8063dd3b6b": "App-Name in der Titelleiste",
-          "d2b4ddbea0": "Schaltfläche „Orca Mobile“ anzeigen",
+          "d2b4ddbea0": "Schaltfläche „Kairo Mobile“ anzeigen",
           "657a7230a2": "IDE-Schriftart",
           "95a5581f66": "Beim Schließen in den Infobereich minimieren",
           "e90c5d745a": "Fenster und Seitenleiste"
@@ -9261,7 +9266,7 @@
           "cfd82406dd": "Wird gespeichert…",
           "40e7be7850": "Gespeichert",
           "7c7e34a66d": "Ungespeicherte Änderungen",
-          "commandTemplateDescription": "<basePrompt>{basePrompt}</basePrompt> verwenden, um Orcas <promptLink>integrierten Prompt für Branch-Namen</promptLink> einzubinden. Auch <firstPrompt>{firstPrompt}</firstPrompt> und <assistantMessage>{assistantMessage}</assistantMessage> können referenziert werden. Kairo generiert nur das letzte Segment, etwa <example>fix-login-flow</example>; die Einstellung für das Branch-Präfix gilt weiterhin."
+          "commandTemplateDescription": "<basePrompt>{basePrompt}</basePrompt> verwenden, um Kairos <promptLink>integrierten Prompt für Branch-Namen</promptLink> einzubinden. Auch <firstPrompt>{firstPrompt}</firstPrompt> und <assistantMessage>{assistantMessage}</assistantMessage> können referenziert werden. Kairo generiert nur das letzte Segment, etwa <example>fix-login-flow</example>; die Einstellung für das Branch-Präfix gilt weiterhin."
         },
         "BaseRefPicker": {
           "1b8e54151f": "Keine passenden Branches gefunden.",
@@ -9318,12 +9323,6 @@
           "8e636cae25": "Profil „{{value0}}“ entfernt.",
           "796d846483": "Keine Cookies importiert",
           "c29648fe5b": "Aktiv",
-          "b4c167764d": "{{value0}} Cookies aus einer Datei in {{value1}} importiert.",
-          "a3f8c2d1e0b4": "{{value0}} Cookies aus {{value1}} ({{value2}}) in {{value3}} importiert.",
-          "b4e9d3f2a1c5": "{{value0}} Cookies aus {{value1}} in {{value2}} importiert.",
-          "c5a273a809": "Aus {{value0}}",
-          "80bffd32bf": "Cookies importieren",
-          "bd7d68f138": "Aus Datei…",
           "removeProfile": "Profil entfernen",
           "removeFailed": "Profil „{{value0}}“ konnte nicht entfernt werden."
         },
@@ -9352,15 +9351,11 @@
           "af8c83ed61": "Cookies aus Chrome, Edge oder anderen Browsern importieren, damit Agenten bestehende Anmeldungen wiederverwenden können.",
           "68ea76eb71": "Den Browser Use-Skill installieren, damit Agenten den Browser von Kairo bedienen können.",
           "96b91c6349": "Coding-Agenten diesen Browser mit bestehenden Anmeldungen steuern lassen.",
-          "2ea4617e3a": "{{value0}} Cookies aus {{value1}}{{value2}} importiert.",
           "2ccfc9cff8": "Importieren",
           "0462565413": "Erneut importieren",
-          "8f2675c2f3": "{{value0}} Cookies aus Datei importiert.",
-          "5301857d88": "Aus {{value0}}",
           "finishSteps": "Coding-Agenten diesen Browser mit bestehenden Anmeldungen steuern lassen. Dazu die folgenden Schritte abschließen.",
           "b3e79d1c51": "Browser-Cookies importieren",
           "507fdae102": "Browsersteuerung durch Agenten",
-          "4ab048c0b8": "Aus Datei…",
           "4451b3c0a6": "Browser Use-Skill installieren"
         },
         "BrowserUseSkillStep": {
@@ -9597,7 +9592,7 @@
         "FloatingWorkspacePane": {
           "3c900e26e5": "Das Tastenkürzel funktioniert unabhängig davon, wo die Umschaltfläche angezeigt wird.",
           "505001823e": "Verzeichnis für den schwebenden Arbeitsbereich auswählen",
-          "81afb79785": "Neue Terminal-Tabs im schwebenden Arbeitsbereich starten hier. Markdown-Notizen werden in Orcas eigenem schwebenden Arbeitsbereich gespeichert.",
+          "81afb79785": "Neue Terminal-Tabs im schwebenden Arbeitsbereich starten hier. Markdown-Notizen werden in Kairos eigenem schwebenden Arbeitsbereich gespeichert.",
           "41eb95f7f0": "Zeigt die Schaltfläche und das Panel des schwebenden Arbeitsbereichs an.",
           "37df688d6f": "Den schwebenden Arbeitsbereich aktivieren und festlegen, wo neue Tabs starten.",
           "172d1d75c3": "Schwebenden Arbeitsbereich aktivieren",
@@ -9923,7 +9918,7 @@
           "b2c384cfd6": "Keine Schnittstellen gefunden"
         },
         "MobilePane": {
-          "dd3cd78d04": "Mit Orca Mobile scannen",
+          "dd3cd78d04": "Mit Kairo Mobile scannen",
           "ee56f1c7e4": "Beim Verlassen der mobilen App",
           "3939fd062c": "Beim Widerrufen des Gerätezugriffs wird die Verbindung sofort getrennt.",
           "254a6d09e4": "Gekoppelt",
@@ -9942,7 +9937,7 @@
           "6436e56546": "QR-Code für die mobile Kopplung",
           "1b1b70279a": "Noch keine Geräte gekoppelt.",
           "1592afcc7a": "Noch keine Geräte gekoppelt. Den QR-Code mit der mobilen Kairo-App scannen.",
-          "pairingQrError": "Dieser Kopplungscode konnte nicht als QR-Code dargestellt werden. Stattdessen in Orca Mobile kopieren.",
+          "pairingQrError": "Dieser Kopplungscode konnte nicht als QR-Code dargestellt werden. Stattdessen in Kairo Mobile kopieren.",
           "pairingCodeReady": "Kopplungscode bereit",
           "copyPairingCode": "Kopplungscode kopieren",
           "diagnosticsCopied": "Diagnosedaten kopiert",
@@ -9955,14 +9950,14 @@
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
-          "installIntro": "Installiere Orca Mobile aus dem",
+          "installIntro": "Installiere Kairo Mobile aus dem",
           "installOutro": ", dann kopple es unten.",
           "androidApkLabel": "Android-APK",
           "e7a3ae8c4e": "Mobil",
           "174f4a3c6d": "Terminals und Agenten vom Smartphone aus steuern.",
-          "682293cadf": "Die Orca Mobile-Schaltfläche oben in der linken Seitenleiste anzeigen.",
-          "d4f2b65f30": "Die Orca Mobile-Verknüpfung in der Seitenleiste anzeigen.",
-          "49089c92b3": "Schaltfläche „Orca Mobile“ anzeigen"
+          "682293cadf": "Die Kairo Mobile-Schaltfläche oben in der linken Seitenleiste anzeigen.",
+          "d4f2b65f30": "Die Kairo Mobile-Verknüpfung in der Seitenleiste anzeigen.",
+          "49089c92b3": "Schaltfläche „Kairo Mobile“ anzeigen"
         },
         "NotificationsPane": {
           "2772d2f257": "Benachrichtigungen überspringen, wenn der auslösende Worktree bereits sichtbar ist.",
@@ -10262,47 +10257,22 @@
           "removeProjectCheckout": "Diesen Checkout aus Kairo entfernen. Andere Checkouts dieses Projekts bleiben erhalten.",
           "ee5a290616": "Als Ordner geöffnet. Git-Funktionen sind für diesen Arbeitsbereich nicht verfügbar.",
           "323debba71": "Typ:",
-          "hostSetupStateReady": "Bereit",
-          "hostSetupStateNotSetUp": "Nicht eingerichtet",
-          "hostSetupStateSettingUp": "Wird eingerichtet",
-          "hostSetupStateError": "Fehler",
-          "hostSetupStateUnsupported": "Nicht unterstützt",
-          "removeSetup": "Entfernen",
           "hostSetupBlockedVersion": "Kairo-Serverversion ist inkompatibel",
           "hostSetupMissingCapability": "Kairo auf diesem Host aktualisieren, um Projekte einzurichten",
-          "hostSetupConnectionRequired": "Diesen Host vor dem Importieren oder Klonen des Projekts verbinden",
           "setupExistingFolderPathPlaceholder": "/path/to/project/on/host",
           "cloneUrlPlaceholder": "Repository-URL",
           "cloneDestinationPlaceholder": "/destination/on/host",
           "setupKindGit": "Git-Repo",
           "setupKindFolder": "Ordner",
           "settingUpHost": "Wird importiert…",
-          "addingProject": "Wird hinzugefügt…",
-          "setupHost": "Projekt hinzufügen",
           "cloningHost": "Wird geklont…",
           "cloneHost": "Klonen",
-          "creatingPendingSetup": "Wird hinzugefügt…",
           "499a437335": "Identität",
           "hostSetupCheckingCapability": "Host-Funktionen werden geprüft",
-          "addProjectHost": "Projekt auf einem Host hinzufügen",
-          "addProjectHostHelp": "Auswählen, wo dieses Projekt zusätzlich verfügbar sein soll.",
-          "closeHostSetup": "Schließen",
-          "setupHostLabel": "Host",
-          "browseFolder": "Ordner auswählen",
-          "browseFolderHelp": "Einen vorhandenen Checkout oder Ordner auf diesem Host verwenden.",
-          "otherWaysToAdd": "Weitere Möglichkeiten zum Hinzufügen",
           "cloneFromUrl": "Von URL klonen",
-          "cloneFromUrlHelp": "Dieses Repository auf den ausgewählten Host klonen.",
-          "addPlannedHost": "Host-Platzhalter hinzufügen",
-          "addPlannedHostHelp": "Diesen Host vormerken und das Hinzufügen des Projekts später abschließen.",
           "existingFolder": "Vorhandener Ordner",
-          "addPlannedHostToHost": "{{host}} hinzufügen",
-          "addPlannedHostConfirm": "Hier wird nur vermerkt, dass das Projekt auf diesem Host verfügbar sein soll. Der Ordner kann später hinzugefügt oder das Repository geklont werden.",
           "projectRuntimeDescription": "Auswählen, ob dieses Projekt unter Windows oder WSL ausgeführt wird.",
-          "hostStateDisconnected": "Getrennt",
-          "hostStateUnknown": "Unbekannt",
           "nestedHostLabel": "{{value0}} über {{value1}}",
-          "hostStateWorkspaceWindowClosed": "Arbeitsbereichsfenster geschlossen",
           "externalWorktrees": "Externe Worktrees",
           "externalWorktreesDescription": "Für dieses Projekt abweichend festlegen, ob außerhalb von Kairo erstellte Worktrees angezeigt werden.",
           "externalWorktreesInherited": "Globale Einstellung wird verwendet: {{value0}}",
@@ -10525,7 +10495,7 @@
           "linearTitle": "Linear",
           "linearDescription": "Funktionsweise von Linear in Kairo, Einrichtungscheckliste, Agenten-Skill und Beispiel-Prompts.",
           "tasksDescription": "Anbieter verbinden, den Linear-Skill installieren und festlegen, was unter „Aufgaben“ angezeigt wird.",
-          "remoteServersDescription": "Orca auf einem anderen Rechner ausführen und von hier aus damit arbeiten.",
+          "remoteServersDescription": "Kairo auf einem anderen Rechner ausführen und von hier aus damit arbeiten.",
           "noSettingsFoundForQuery": "Keine Einstellungen für „{{value0}}“ gefunden",
           "045db77e21": "SSH-Hosts",
           "c0900fa64a": "Aufgabenquellen",
@@ -11284,7 +11254,7 @@
             "5bff6a2ef0": "Seitenleiste",
             "5e5b8878bf": "Telefon",
             "74618577c7": "mobil",
-            "682293cadf": "Die Orca Mobile-Schaltfläche oben in der linken Seitenleiste anzeigen.",
+            "682293cadf": "Die Kairo Mobile-Schaltfläche oben in der linken Seitenleiste anzeigen.",
             "4c920ab2d1": "Zeitplan",
             "58f4e22fa2": "Automatisierung",
             "b186f3cefb": "Automatisierungen",
@@ -11431,7 +11401,7 @@
             },
             "37e6b58b0e": "Zoom der Benutzeroberfläche",
             "931c53cd16": "Claude-Nutzung",
-            "1b404ee6ad": "Schaltfläche „Orca Mobile“ anzeigen",
+            "1b404ee6ad": "Schaltfläche „Kairo Mobile“ anzeigen",
             "183e6b8ef9": "ZCode-Nutzung",
             "d408ece868": "Beim Schließen in den Infobereich minimieren",
             "585be839e9": "Gemini-Nutzung",
@@ -12126,7 +12096,7 @@
               "1ad6fb6230": "Standardgerät",
               "ac0a985873": "Emulator-Skill",
               "9353854ff3": "kairo emulator",
-              "d4b7833894": "Orca-CLI",
+              "d4b7833894": "Kairo-CLI",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "xcode",
               "bec7231663": "ipad",
@@ -12199,7 +12169,7 @@
               "f213400800": "Mobil",
               "671eb4173c": "Terminals und Agenten vom Smartphone aus steuern.",
               "ffd52a96e4": "Mobil",
-              "682293cadf": "Die Orca Mobile-Schaltfläche oben in der linken Seitenleiste anzeigen.",
+              "682293cadf": "Die Kairo Mobile-Schaltfläche oben in der linken Seitenleiste anzeigen.",
               "e4f4daea0e": "Relay",
               "5d5af8e041": "iphone",
               "74618577c7": "Mobil",
@@ -12208,7 +12178,7 @@
               "6cf5f54ce1": "Schaltfläche",
               "648eeada79": "Ausblenden",
               "ac79fe4a04": "Anzeigen",
-              "b305668a18": "Schaltfläche „Orca Mobile“ anzeigen"
+              "b305668a18": "Schaltfläche „Kairo Mobile“ anzeigen"
             }
           }
         },
@@ -12514,7 +12484,7 @@
             "ca6a0c2df7": "Tastenkürzel",
             "groupShortcut": "Tastenkürzel für {{value0}}",
             "4811a8264a": "Terminal hat Vorrang",
-            "afda131738": "Orca hat Vorrang",
+            "afda131738": "Kairo hat Vorrang",
             "0ecfc47434": "Konflikt",
             "0f8cb15582": "Agent",
             "f1adebbe8c": "Shell",
@@ -13157,7 +13127,9 @@
           "runtimeSessionWarning": "Für {{value0}} wird die Ausführung in der aktuellen Laufzeitumgebung fortgesetzt. Vor dem Fortfahren Aufgaben abschließen lassen oder Terminals neu starten.",
           "pendingRuntimeChange": "Änderung der Laufzeitumgebung ausstehend. Neue Arbeiten im Projekt verwenden nach dem Anwenden die ausgewählte Laufzeitumgebung.",
           "cancel": "Abbrechen",
-          "applyRuntimeChange": "Änderung der Laufzeitumgebung anwenden"
+          "applyRuntimeChange": "Änderung der Laufzeitumgebung anwenden",
+          "distroMissingUnnamed": "Die WSL-Distribution dieses Projekts ist nicht installiert. Wähle eine installierte Distribution oder stelle dieses Projekt auf Windows um.",
+          "followsGlobalDefault": "Dieses Projekt folgt der Standardeinstellung unter Einstellungen > Projektlaufzeitumgebung."
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 ist gesetzt – das Erstellen und Senden von Diagnosedateien ist deaktiviert.",
@@ -13256,13 +13228,13 @@
           "notificationPlayground": "Testbereich für Benachrichtigungen",
           "notificationPlaygroundDescription": "Auslöser nur für die Entwicklung, um das Meldungslayout, Aktionen zur Fehlerbehebung und den Zeilenumbruch langer Texte zu prüfen.",
           "devOnly": "Nur für die Entwicklung",
-          "orcaCloud": "Orca Cloud",
+          "orcaCloud": "Kairo Cloud",
           "orcaCloudDescription": "Vorschau der Anmeldung beim eigenen Cloud-Dienst nur für die Entwicklung. In der Produktionsversion ausgeblendet; in der Entwicklung erscheint sie auch in der Kontoauswahl der Seitenleiste, sobald ORCA_CLOUD_API_URL und ORCA_CLOUD_CLIENT_ID gesetzt sind.",
           "orcaCloudStatus": "Status",
           "orcaCloudSignOut": "Abmelden",
           "orcaCloudConnect": "Profil verbinden",
           "orcaCloudRefresh": "Status aktualisieren",
-          "orcaCloudNotConfigured": "ORCA_CLOUD_API_URL und ORCA_CLOUD_CLIENT_ID setzen, um die Anmeldung bei Orca Cloud in dieser Entwicklungsversion als Vorschau zu testen.",
+          "orcaCloudNotConfigured": "ORCA_CLOUD_API_URL und ORCA_CLOUD_CLIENT_ID setzen, um die Anmeldung bei Kairo Cloud in dieser Entwicklungsversion als Vorschau zu testen.",
           "deleteAnywayClicked": "„Trotzdem löschen“ angeklickt"
         },
         "EphemeralVmRecipeRow": {
@@ -13411,9 +13383,9 @@
           "reconnecting": "Wird erneut verbunden",
           "unavailable": "Nicht verfügbar",
           "pathGroup": "Verbindungsweg vom Smartphone zu diesem Computer",
-          "anywhereTitle": "Orca Relay",
+          "anywhereTitle": "Kairo Relay",
           "anywhereDescription": "Das Smartphone kann Mobilfunk oder ein beliebiges WLAN nutzen. Eine Anmeldung ist nur für Relay erforderlich.",
-          "relayUnavailable": "Orca Relay ist in diesem Build nicht verfügbar. LAN verwenden.",
+          "relayUnavailable": "Kairo Relay ist in diesem Build nicht verfügbar. LAN verwenden.",
           "signIn": "Für Relay anmelden",
           "signInAgain": "Erneut anmelden",
           "localTitle": "LAN",
@@ -13424,7 +13396,7 @@
         },
         "MobilePairingSetupSection": {
           "title": "Smartphone koppeln",
-          "overview": "Einen QR-Code generieren und anschließend in Orca Mobile unter „Pair Desktop“ scannen.",
+          "overview": "Einen QR-Code generieren und anschließend in Kairo Mobile unter „Pair Desktop“ scannen.",
           "step1Title": "Verbindung",
           "step2Title": "Adresse dieses Computers",
           "step2LocalDescription": "Das Smartphone muss diese Adresse über Tailscale oder WLAN erreichen können.",
@@ -13457,7 +13429,7 @@
           "manageConnectionLink": "Integrationen"
         },
         "MobileRelayBetaNotice": {
-          "notice": "Orca Relay befindet sich in der Betaphase."
+          "notice": "Kairo Relay befindet sich in der Betaphase."
         },
         "EditorFontFamilySetting": {
           "description": "Schriftart für Datei-Editoren und Diff-Ansichten. Leer lassen, um die Terminal-Schriftart zu übernehmen.",
@@ -13546,7 +13518,7 @@
           "reconsent": "Seit der letzten Prüfung dieses Plugins haben sich Berechtigungen, die Vertrauensstufe des Hintergrundprozesses oder die enthaltenen Anweisungen geändert. Vor der Ausführung erneut prüfen.",
           "instructionalWarning": "Dieses Plugin hat keinen Hintergrundprozess. Seine Anweisungen können bei der Nutzung durch Benutzer oder Agenten dennoch Aktionen auslösen. Vor der Aktivierung die folgenden Anweisungen und Befehle prüfen.",
           "mcpServersWarning": "Gibt deinen Agenten seine MCP-Server, die Programme starten und in ihrem Namen handeln können",
-          "declarativeWarning": "Dieses Plugin stellt ausschließlich validierte Inhalte bereit. Es führt keinen Hintergrundprozess aus und erhält keinen Zugriff auf die Orca-API.",
+          "declarativeWarning": "Dieses Plugin stellt ausschließlich validierte Inhalte bereit. Es führt keinen Hintergrundprozess aus und erhält keinen Zugriff auf die Kairo-API.",
           "enable": "Plugin aktivieren",
           "capability": {
             "workspaceRead": "Namen, Branch und Terminal-Liste des fokussierten Worktrees lesen",
@@ -13597,7 +13569,7 @@
           "gitUrlRequired": "Eine Repository-URL eingeben.",
           "gitUrlInvalid": "Einen Repository-Link wie https://github.com/owner/repo, owner/repo oder eine SSH-URL verwenden.",
           "title": "Plugin installieren",
-          "description": "Bei der Installation wird das Plugin in Orca kopiert und seine Berechtigungen werden zur Prüfung angezeigt. Plugin-Code wird erst nach der Aktivierung ausgeführt.",
+          "description": "Bei der Installation wird das Plugin in Kairo kopiert und seine Berechtigungen werden zur Prüfung angezeigt. Plugin-Code wird erst nach der Aktivierung ausgeführt.",
           "source": "Installationsquelle",
           "localTab": "Lokaler Ordner",
           "gitTab": "Git-URL",
@@ -13653,7 +13625,7 @@
           "refreshFailed": "Dieser Marktplatz konnte nicht aktualisiert werden. Sein letzter gültiger zwischengespeicherter Index ist weiterhin verfügbar.",
           "removeFailed": "Dieser Marktplatz konnte nicht entfernt werden.",
           "title": "Marktplatzquellen",
-          "description": "Marktplätze sind auf eine Referenz fixierte Git-Repositorys. Für private Repositorys verwendet Orca die vorhandenen Git-Zugangsdaten des Systems.",
+          "description": "Marktplätze sind auf eine Referenz fixierte Git-Repositorys. Für private Repositorys verwendet Kairo die vorhandenen Git-Zugangsdaten des Systems.",
           "urlLabel": "Git-URL",
           "urlDescription": "Eine HTTPS- oder SSH-URL zu einem Repository verwenden, das orca-marketplace.json enthält.",
           "urlPlaceholder": "https://git.example.com/team/plugins.git",
@@ -13696,7 +13668,7 @@
           "settingsUpdateFailed": "Plugin-Einstellungen konnten nicht gespeichert werden.",
           "install": "Plugin installieren",
           "title": "Plugins",
-          "description": "Orca-Plugins installieren und verwalten. Plugins laufen auf diesem Computer, auch für SSH-Arbeitsbereiche.",
+          "description": "Kairo-Plugins installieren und verwalten. Plugins laufen auf diesem Computer, auch für SSH-Arbeitsbereiche.",
           "logsFailed": "Plugin-Protokolle konnten nicht geladen werden.",
           "rollbackFailed": "Dieses Plugin konnte nicht zurückgesetzt werden. Möglicherweise ist keine vorherige unveränderliche Version verfügbar.",
           "alpha": "Alpha",
@@ -13730,7 +13702,7 @@
           "incompatible": "Dieses Plugin erfordert eine andere Kairo-Version.",
           "installUnsafePath": "Das Plugin enthält einen unsicheren Dateipfad oder symbolischen Link und wurde nicht installiert.",
           "installLimit": "Das Plugin überschreitet die von Kairo vorgegebenen Grenzen für Installationsgröße oder Dateianzahl.",
-          "installGit": "Orca konnte die fixierte Git-Revision nicht abrufen. URL, #ref, Zugriffsrechte und die Git-Konfiguration des Systems prüfen.",
+          "installGit": "Kairo konnte die fixierte Git-Revision nicht abrufen. URL, #ref, Zugriffsrechte und die Git-Konfiguration des Systems prüfen.",
           "invalidManifestMissing": "Im Stammordner des Plugins fehlt orca-plugin.json. Die Datei hinzufügen und anschließend die Plugins aktualisieren.",
           "invalidManifest": "orca-plugin.json ist ungültig. Die Datei korrigieren und anschließend die Plugins aktualisieren.",
           "installedManifestUnloadable": "Diese Version kann in dieser Kairo-Version nicht geladen werden. Aktualisieren oder neu installieren.",
@@ -13888,7 +13860,7 @@
           "63b8513f1e": "„Sitzungen verwalten“ öffnen"
         },
         "artifacts": {
-          "signIn": "Bei Orca anmelden",
+          "signIn": "Bei Kairo anmelden",
           "title": "Artefakte",
           "description": "HTML- und Markdown-Dateien mit dem Team teilen und ihre öffentlichen Links verwalten.",
           "howToTitle": "Artefakte verwenden",
@@ -13902,7 +13874,7 @@
           "showButtonDescription": "Die Verknüpfung zu Artefakten in der Seitenleiste anzeigen.",
           "openArtifactsDescriptionV2": "Über das Konto geteilte Links in der Vorschau anzeigen, kopieren und verwalten.",
           "signInTitle": "Zum Teilen von Artefakten anmelden",
-          "signInDescription": "Mit dem Orca-Konto Artefakte hochladen und ihre öffentlichen Links verwalten.",
+          "signInDescription": "Mit dem Kairo-Konto Artefakte hochladen und ihre öffentlichen Links verwalten.",
           "signInAgain": "Erneut anmelden",
           "enableStepTitle": "Teilen von Artefakten aktivieren",
           "enableStepWebDescription": "In der Kairo-Desktop-App auf dem Host-Gerät „Einstellungen → Artefakte“ öffnen und die Veröffentlichung aktivieren.",
@@ -13983,9 +13955,9 @@
           "linkDescription": "Geteilte Pakete sind in Kairo weder durchsuchbar noch gelistet. Der Link dient als Zugangsschlüssel und sollte daher nur an vertrauenswürdige Personen weitergegeben werden.",
           "signInTitle": "Zum Teilen von Skills anmelden",
           "signInWebDescription": "Veröffentlichung und Link-Verwaltung sind in der Kairo-Desktop-App verfügbar.",
-          "signInDescription": "Mit dem Orca-Konto Pakete veröffentlichen und ihre Links verwalten. Empfänger benötigen kein Konto.",
+          "signInDescription": "Mit dem Kairo-Konto Pakete veröffentlichen und ihre Links verwalten. Empfänger benötigen kein Konto.",
           "signInAgain": "Erneut anmelden",
-          "signIn": "Bei Orca anmelden",
+          "signIn": "Bei Kairo anmelden",
           "howToTitle": "Skills teilen",
           "howToDescription": "Einen Skill oder ein Paket, etwa eine Sammlung von 30 Skills, über einen Link veröffentlichen.",
           "openSkillsDescription": "Ein Paket veröffentlichen, über einen Link installieren oder installierte und geteilte Skills verwalten.",
@@ -14094,7 +14066,14 @@
           "08db7947d8": "Eingebettete Bilder"
         },
         "CopilotAccountsSection": {
-          "statusLoadFailed": "Der Anmeldestatus der Copilot CLI konnte nicht gelesen werden"
+          "statusLoadFailed": "Der Anmeldestatus der Copilot CLI konnte nicht gelesen werden",
+          "aicRemaining": "Verbleibendes KI-Guthaben",
+          "noAllowance": "Copilot hat für dieses Konto kein KI-Guthabenkontingent gemeldet.",
+          "refreshUsage": "Nutzung aktualisieren",
+          "resets": "Zurücksetzung: {{when}}",
+          "usageDescription": "Die Statusleiste zeigt dein verbleibendes KI-Guthaben. Chat und Completions findest du in den Nutzungsdetails.",
+          "usageLabel": "Nutzung",
+          "usageTitle": "KI-Guthaben"
         },
         "CursorAccountsSection": {
           "source": {
@@ -14156,7 +14135,7 @@
             "updateAnyway": "Trotzdem aktualisieren",
             "notNow": "Jetzt nicht",
             "forceUpdate": "Auf diesem Host laufen Terminals. Sie laufen während des Updates weiter, und ihre Bereiche verbinden sich erneut, wenn der Kairo-Server neu startet.",
-            "forceUpdateUncounted": "Kairo konnte die Terminals auf diesem Host nicht zählen. Das Update wird nur ausgeführt, wenn dort kein Terminal-Daemon läuft, und alle Terminals, die Orcas Server selbst ausführt, werden beendet."
+            "forceUpdateUncounted": "Kairo konnte die Terminals auf diesem Host nicht zählen. Das Update wird nur ausgeführt, wenn dort kein Terminal-Daemon läuft, und alle Terminals, die Kairos Server selbst ausführt, werden beendet."
           },
           "description": "Kairo installiert sich auf einem leeren SSH-Host und hält sich selbst aktuell.",
           "deploy": {
@@ -14415,7 +14394,7 @@
           "restartAsWslHost": {
             "button": "Als WSL-Host neu starten",
             "title": "Als WSL-Host neu starten?",
-            "description": "Beendet alle Terminals und Agenten auf {{host}}, auch die von einem SSH-Host geöffneten, und startet Orcas Server dann als WSL-Host neu.",
+            "description": "Beendet alle Terminals und Agenten auf {{host}}, auch die von einem SSH-Host geöffneten, und startet Kairos Server dann als WSL-Host neu.",
             "cancel": "Abbrechen",
             "action": "Terminals beenden und neu starten"
           }
@@ -14427,8 +14406,8 @@
           "cancel": "Abbrechen",
           "confirm": "Neu starten",
           "terminalsUnknown": "Kairo konnte nicht feststellen, ob auf diesem Host Terminals laufen, und hat den Kairo-Server daher nicht neu gestartet.",
-          "terminalsRunning_one": "Auf diesem Host läuft noch {{count}} Terminal. Dieses schließen und anschließend den Orca-Server neu starten.",
-          "terminalsRunning_other": "Auf diesem Host laufen noch {{count}} Terminals. Diese schließen und anschließend den Orca-Server neu starten."
+          "terminalsRunning_one": "Auf diesem Host läuft noch {{count}} Terminal. Dieses schließen und anschließend den Kairo-Server neu starten.",
+          "terminalsRunning_other": "Auf diesem Host laufen noch {{count}} Terminals. Diese schließen und anschließend den Kairo-Server neu starten."
         },
         "RuntimeRepairDialog": {
           "title": "{{name}} erneut koppeln",
@@ -14623,7 +14602,7 @@
           "attentionSharedNotCurrent": "Handlungsbedarf · Die von diesem Ordner verwendete gemeinsame Kopie stammt nicht von Kairo",
           "resultUpdateSkippedPlaces": "{{result}} · Aktualisierung an {{places}} Stellen übersprungen: {{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · Aktualisierung bei {{agent}} übersprungen: {{reason}}",
-          "attentionDiffersFromOrca": "Handlungsbedarf · Diese Kopie weicht von Orcas Kopie ab",
+          "attentionDiffersFromOrca": "Handlungsbedarf · Diese Kopie weicht von Kairos Kopie ab",
           "replaceMovesCopyToBackup": "Beim Ersetzen wird die aktuelle Kopie einschließlich zusätzlicher Dateien in eine Sicherungskopie verschoben.",
           "replaceMovesCopyToFolder": "Beim Ersetzen wird die aktuelle Kopie einschließlich zusätzlicher Dateien nach {{folder}} verschoben.",
           "replaceMovesCopyToFolderOnHost": "Beim Ersetzen wird die aktuelle Kopie einschließlich zusätzlicher Dateien nach {{folder}} auf {{host}} verschoben."
@@ -14696,7 +14675,7 @@
           "readyToUpdate": "Bereit zum Aktualisieren",
           "movedRepository": "Stammt aus einem anderen Repository",
           "newMcpServers": "MCP-Server",
-          "replacesAction": "{{value0}} wird anstelle von Orcas {{value1}} ausgeführt"
+          "replacesAction": "{{value0}} wird anstelle von Kairos {{value1}} ausgeführt"
         },
         "PluginUpdateReview": {
           "title": "Update für {{value0}} prüfen",
@@ -14828,7 +14807,7 @@
           "editsFileTypes": "Öffnet und bearbeitet {{value0}}-Dateien in Kairo. Es kann die geöffneten Dateien lesen.",
           "install": "Installieren und aktivieren",
           "keepOff": "Ausgeschaltet lassen",
-          "replacesAction": "{{value0}} wird anstelle von Orcas {{value1}} ausgeführt. Du kannst das auf der Plugin-Seite wieder umstellen."
+          "replacesAction": "{{value0}} wird anstelle von Kairos {{value1}} ausgeführt. Du kannst das auf der Plugin-Seite wieder umstellen."
         },
         "PluginListEmptyStates": {
           "noFilterMatches": "Keine Plugins entsprechen diesen Filtern",
@@ -15114,7 +15093,7 @@
         "StatusBarUsageFormatSetting": {
           "reset": "Zurücksetzen",
           "previewLabel": "Vorschau",
-          "previewBuiltin": "Leer lassen, um Orcas integriertes Format zu verwenden.",
+          "previewBuiltin": "Leer lassen, um Kairos integriertes Format zu verwenden.",
           "placeholder": {
             "provider": "Name des Anbieters",
             "plan": "Tarif (Codex)",
@@ -15153,6 +15132,12 @@
           "shownPluginCount_one": "{{count}} passendes Plugin angezeigt, einschließlich dieses Plugins",
           "shownPluginCount_other": "{{count}} passende Plugins angezeigt, einschließlich dieses Plugins",
           "samePublisher": "Weitere unter {{value0}} aufgeführte Plugins"
+        },
+        "DeepSeekAccountsSection": {
+          "usingEnvOnHostHelp": "Kairo liest DEEPSEEK_API_KEY aus der Umgebung des Hosts „{{host}}“. Speichere unten einen Schlüssel, damit Kairo diesen stattdessen verwendet.",
+          "keyStoredOnHostHelpNoName": "Der Schlüssel wird auf dem Remote-Server gespeichert und zur Guthabenabfrage von dort ausschließlich an api.deepseek.com gesendet. Er hat Vorrang vor DEEPSEEK_API_KEY.",
+          "usingEnvOnHostHelpNoName": "Kairo liest DEEPSEEK_API_KEY aus der Umgebung des Remote-Servers. Speichere unten einen Schlüssel, damit Kairo diesen stattdessen verwendet.",
+          "notConfiguredOnHostHelpNoName": "Speichere unten einen DeepSeek-API-Schlüssel oder setze DEEPSEEK_API_KEY auf dem Remote-Server."
         }
       },
       "right": {
@@ -15208,7 +15193,7 @@
             "gitlabMoreActions": "Weitere MR-Aktionen",
             "gitlabLinkAnother": "Weiteren MR verknüpfen",
             "reviewUpdatedAt": "{{review}} aktualisiert {{time}}",
-            "5c1e8f0a7d": "Vor dem Start eines Agenten den Prompt prüfen. Nach der Übermittlung des Prompts markiert Orca die ausgewählten Threads auf der Plattform als erledigt.",
+            "5c1e8f0a7d": "Vor dem Start eines Agenten den Prompt prüfen. Nach der Übermittlung des Prompts markiert Kairo die ausgewählten Threads auf der Plattform als erledigt.",
             "3b7d0e95c2": "Agent gestartet. Threads als erledigt markiert: {{value0}}, fehlgeschlagen: {{value1}}.{{value2}}",
             "9e41c7a6d8": "Agent gestartet. Threads als erledigt markiert: {{value0}}.",
             "6f2a8d13b4": "Agent gestartet.",
@@ -17090,15 +17075,15 @@
           "aa97420ba4": "Installationslink kopieren",
           "ac1eb64952": "Android",
           "711e6f4b47": "iOS",
-          "e75647ace0": "Scanne diesen Download-QR-Code mit der Kamera deines Smartphones. Orca Mobile ist schon installiert? Weiter zu Schritt 2 für den Kopplungs-QR-Code.",
+          "e75647ace0": "Scanne diesen Download-QR-Code mit der Kamera deines Smartphones. Kairo Mobile ist schon installiert? Weiter zu Schritt 2 für den Kopplungs-QR-Code.",
           "0d9b33299e": "App herunterladen.",
           "92ddfdfa1f": "Schritt 1 von 2",
           "ff48d9d520": "Weiteres Gerät koppeln",
           "f9cbf4bb53": "Gerätezugriff widerrufen",
           "34f878d04f": "Zugriff für {{value0}} widerrufen",
           "94829abdb1": "Gekoppelt",
-          "266c18c105": "Orca Mobile öffnen, um die Arbeit fortzusetzen, oder ein weiteres Gerät koppeln.",
-          "5410d55d79": "Orca Mobile",
+          "266c18c105": "Kairo Mobile öffnen, um die Arbeit fortzusetzen, oder ein weiteres Gerät koppeln.",
+          "5410d55d79": "Kairo Mobile",
           "10d27b4cba": "Loslegen",
           "da1d5e5ed0": "Verfügbar für",
           "ec0607bf66": "Unterstützte mobile Plattformen",
@@ -17108,7 +17093,7 @@
           "e59a252eca": "Code erneut generieren",
           "d0b52871ce": "Die Smartphones sind gekoppelt.",
           "051978a785": "Das Smartphone ist gekoppelt.",
-          "pairingQrError": "Dieser Kopplungscode konnte nicht als QR-Code dargestellt werden. Stattdessen in Orca Mobile kopieren.",
+          "pairingQrError": "Dieser Kopplungscode konnte nicht als QR-Code dargestellt werden. Stattdessen in Kairo Mobile kopieren.",
           "noRelayCode": "Kein Kopplungscode verfügbar",
           "noPairingCode": "Kein Kopplungscode verfügbar",
           "qrSignInRequired": "Anmelden, um einen Relay-Kopplungscode zu erstellen",
@@ -17123,7 +17108,7 @@
           "androidHelp": {
             "guide": "Installationsanleitung"
           },
-          "openAppAndScan": "Orca Mobile öffnen, auf <strong>Desktop koppeln</strong> tippen und den Code scannen."
+          "openAppAndScan": "Kairo Mobile öffnen, auf <strong>Desktop koppeln</strong> tippen und den Code scannen."
         },
         "MobilePage": {
           "e17393c6a3": "Smartphone-Vorschau",
@@ -17140,7 +17125,7 @@
         },
         "MobilePageToolbar": {
           "ad2284a9e2": "Schließen · Esc",
-          "9883b58693": "Orca Mobile schließen",
+          "9883b58693": "Kairo Mobile schließen",
           "fb5f28330e": "In der Seitenleiste anzeigen",
           "c669abcf8f": "Aus der Seitenleiste ausblenden",
           "e1c7b4a92d": "Unter Einstellungen > Mobil konfigurieren.",
@@ -17149,7 +17134,7 @@
         "PhoneCarousel": {
           "96d651cb87": "Terminal-Sitzung",
           "93217b41c1": "Worktree-Liste",
-          "89c7713645": "Orca Mobile-Startbildschirm"
+          "89c7713645": "Kairo Mobile-Startbildschirm"
         },
         "mobile": {
           "platform": {
@@ -17220,24 +17205,24 @@
           "remove-custom": "{{address}} entfernen"
         },
         "WindowsFirewallNotice": {
-          "repair-success": "Windows Firewall lässt Orca Mobile jetzt in privaten Netzwerken zu",
+          "repair-success": "Windows Firewall lässt Kairo Mobile jetzt in privaten Netzwerken zu",
           "repair-failed": "Die Regeln von Windows Firewall konnten nicht aktualisiert werden",
           "public-title": "Windows stuft dieses Netzwerk als öffentlich ein",
           "missing-title": "Smartphone-Verbindungen durch Windows Firewall zulassen",
-          "public-description": "Dieses vertrauenswürdige Wi-Fi-Netzwerk auf „Private“ umstellen, bevor Orca Mobile-Verbindungen zugelassen werden.",
+          "public-description": "Dieses vertrauenswürdige Wi-Fi-Netzwerk auf „Private“ umstellen, bevor Kairo Mobile-Verbindungen zugelassen werden.",
           "missing-description": "Windows blockiert möglicherweise den Kopplungsserver. Eine Regel für diese Kairo-App und TCP-Port {{port}} in Netzwerken vom Typ „Private“ hinzufügen.",
           "open-settings": "Netzwerkeinstellungen öffnen",
           "waiting": "Warten auf Windows…",
           "allow": "Smartphone-Verbindungen zulassen",
           "repair-unverified": "Der Zugriff durch Windows Firewall konnte nicht überprüft werden",
-          "blocked-title": "Windows blockiert möglicherweise Orca Mobile",
+          "blocked-title": "Windows blockiert möglicherweise Kairo Mobile",
           "blocked-description": "Eine vorhandene eingehende Regel vom Typ „Block“ kann die Kopplungsausnahme außer Kraft setzen. Die Reparatur entfernt widersprüchliche TCP-Regeln für diese Kairo-App und lässt anschließend Port {{port}} in Netzwerken vom Typ „Private“ zu.",
           "repair": "Firewall-Zugriff reparieren",
-          "relay-note": "Die Kopplung funktioniert weiterhin über Orca Relay – diese Freigabe ermöglicht zusätzlich die schnellere lokale Verbindung."
+          "relay-note": "Die Kopplung funktioniert weiterhin über Kairo Relay – diese Freigabe ermöglicht zusätzlich die schnellere lokale Verbindung."
         },
         "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Erneuter Versuch mit Orca Relay…",
-          "unavailableTitle": "Orca Relay ist auf diesem Desktop-Computer nicht verfügbar.",
+          "retryingTitle": "Erneuter Versuch mit Kairo Relay…",
+          "unavailableTitle": "Kairo Relay ist auf diesem Desktop-Computer nicht verfügbar.",
           "title": "Relay-Kopplungscode konnte nicht erstellt werden.",
           "retryingBody": "Ein neuer Kopplungscode wird erstellt. Dies kann über eine entfernte Verbindung einen Moment dauern.",
           "unavailableBody": "LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln.",
@@ -17246,10 +17231,10 @@
           "retrying": "Wird erneut versucht…",
           "retry": "Relay erneut versuchen",
           "copyDiagnostics": "Diagnosedaten kopieren",
-          "reconnectTitle": "Die Sitzung des Orca-Kontos ist abgelaufen.",
-          "reconnectBody": "Erneut anmelden, um Orca Relay zu nutzen, oder LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln.",
-          "notEntitledTitle": "Orca Relay ist in diesem Orca-Konto nicht enthalten.",
-          "rateLimitedBody": "Orca Relay ist ausgelastet. Eine Minute warten und erneut versuchen oder LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln."
+          "reconnectTitle": "Die Sitzung des Kairo-Kontos ist abgelaufen.",
+          "reconnectBody": "Erneut anmelden, um Kairo Relay zu nutzen, oder LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln.",
+          "notEntitledTitle": "Kairo Relay ist in diesem Kairo-Konto nicht enthalten.",
+          "rateLimitedBody": "Kairo Relay ist ausgelastet. Eine Minute warten und erneut versuchen oder LAN verwenden, um über Tailscale oder dasselbe Wi‑Fi-Netzwerk zu koppeln."
         },
         "relayClockSkewMessage": {
           "message": "Die Uhr deines Computers geht um etwa {{seconds}} Sekunden falsch. Aktiviere die automatische Zeiteinstellung und versuche es erneut."
@@ -17301,8 +17286,7 @@
             "bbc177f98f": "Aktivieren",
             "adc281394d": "Ausblenden",
             "8cf80db43b": "Die Kairo-CLI und den Agenten-Skill einrichten, damit Agenten sich über Kairo koordinieren können.",
-            "2a3c5ddf5e": "Orchestrierung aktivieren",
-            "8b14ba6c17": "Neuen Browser-Tab öffnen"
+            "2a3c5ddf5e": "Orchestrierung aktivieren"
           },
           "FloatingTerminalToggleButton": {
             "3b04b065b5": "Schwebenden Arbeitsbereich anzeigen",
@@ -17326,7 +17310,7 @@
             "b8dc9dd8a2": "Installiert",
             "1b51644c2d": "Agenten die Steuerung des Desktops ermöglichen: den Cursor bewegen, klicken und in beliebigen Apps tippen.",
             "362a07517d": "Computersteuerung",
-            "5e8fe5a72d": "Agenten direkten Zugriff auf Orcas Browser geben, damit sie Seiten testen, Screenshots erstellen und anhand der angezeigten Inhalte handeln können.",
+            "5e8fe5a72d": "Agenten direkten Zugriff auf Kairos Browser geben, damit sie Seiten testen, Screenshots erstellen und anhand der angezeigten Inhalte handeln können.",
             "e638da007a": "Browsersteuerung durch Agenten",
             "c61c91e642": "Agenten die Koordination über Kairo ermöglichen, um große Aufgaben mit mehreren Schritten bis zum Abschluss voranzubringen.",
             "ac07f8887f": "Agenten-Orchestrierung",
@@ -17540,7 +17524,7 @@
                     "copy": {
                       "workOnTwoTasks": "Zwei Aufgaben gleichzeitig bearbeiten",
                       "62bac8f43c": "Gleichzeitig in 2 verschiedenen Worktrees arbeiten. Jeder ist isoliert (auch innerhalb desselben Projekts). Ideal, um 2 Funktionen gleichzeitig zu entwickeln.",
-                      "908898c3ee": "Orcas Browser verwenden",
+                      "908898c3ee": "Kairos Browser verwenden",
                       "43781563c3": "Die Web-App direkt in Kairo nutzen. Ein beliebiges Element auswählen und dessen exakten Quellcode und Stile mit einem Klick an einen Agenten senden.",
                       "29aa2c2077": "Benachrichtigungen aktivieren",
                       "71bd9a8c95": "Sofort erfahren, wenn ein Agent fertig ist, Aufmerksamkeit benötigt oder blockiert wird.",
@@ -17553,7 +17537,7 @@
                       "2cf795433b": "Arbeit in mehreren Repos starten",
                       "42525ba8a4": "Wichtige Repos in Kairo einbinden, um die Arbeit mit Agenten ohne Ordnersuche zu starten.",
                       "agentSkillsName": "Agenten mit Kairo-Skills ausstatten",
-                      "agentSkillsDescription": "Die Skills installieren, mit denen Agenten Orcas Browser steuern, den Computer bedienen und Aufgaben mit mehreren Schritten koordinieren."
+                      "agentSkillsDescription": "Die Skills installieren, mit denen Agenten Kairos Browser steuern, den Computer bedienen und Aufgaben mit mehreren Schritten koordinieren."
                     }
                   }
                 }
@@ -19074,14 +19058,7 @@
           },
           "BrowserImportHintButton": {
             "05e675fe96": "Hinweis ausblenden",
-            "77351d22f5": "Browser-Einstellungen",
-            "e0e125e074": "Aus Datei…",
-            "0c6d254eca": "Aus {{value0}}",
-            "244266c122": "Importieren…",
-            "e52a955e6f": "Diese Funktion ist jederzeit unter Einstellungen > Browser verfügbar.",
-            "4f5ffaa6a1": "Browserdaten importieren",
-            "02e89014c5": "{{value0}} Cookies aus {{value1}}{{value2}} importiert.",
-            "d40d584769": "{{value0}} Cookies aus Datei importiert."
+            "4f5ffaa6a1": "Browserdaten importieren"
           },
           "BrowserMobileDriverOverlay": {
             "a6914ee43f": "Steuerung zurückholen",
@@ -20377,7 +20354,7 @@
       },
       "artifacts": {
         "ArtifactsPage": {
-          "signInAgain": "Erneut bei Orca anmelden, um Artefakte zu laden.",
+          "signInAgain": "Erneut bei Kairo anmelden, um Artefakte zu laden.",
           "loadFailed": "Artefakte konnten nicht geladen werden.",
           "deleteDescription": "„{{name}}“ wird unter seinem öffentlichen Link nicht mehr verfügbar sein.",
           "delete": "Löschen",
@@ -20385,8 +20362,8 @@
           "title": "Artefakte",
           "refresh": "Aktualisieren",
           "shareSignInHeading": "Zum Teilen von Artefakten anmelden",
-          "shareSignInCopy": "Mit dem Orca-Konto Artefakte hochladen und ihre öffentlichen Links verwalten.",
-          "signIn": "Bei Orca anmelden",
+          "shareSignInCopy": "Mit dem Kairo-Konto Artefakte hochladen und ihre öffentlichen Links verwalten.",
+          "signIn": "Bei Kairo anmelden",
           "empty": "Keine geteilten Artefakte",
           "emptyCopy": "Eine HTML- oder Markdown-Datei öffnen und „Als Artefakt teilen“ auswählen oder den Agenten bitten, sie zu teilen.",
           "deleteArtifact": "Artefakt löschen",
@@ -20397,10 +20374,10 @@
           "publishingOffCopy": "Auf diesem Gerät können noch keine öffentlichen Artefakt-Links erstellt werden. Das Veröffentlichen unter Einstellungen → Artefakte erlauben. Anschließend eine geöffnete HTML- oder Markdown-Datei teilen oder den Agenten darum bitten.",
           "openArtifactsSettings": "Artefakteinstellungen",
           "retry": "Erneut versuchen",
-          "reconnectHeading": "Erneut bei Orca anmelden",
+          "reconnectHeading": "Erneut bei Kairo anmelden",
           "reconnectCopy": "Erneut anmelden, um die über das Konto geteilten Artefakte anzuzeigen und zu verwalten.",
           "signInAgainAction": "Erneut anmelden",
-          "unconfiguredCopy": "Die Anmeldung mit einem Orca-Konto ist auf diesem Computer noch nicht eingerichtet.",
+          "unconfiguredCopy": "Die Anmeldung mit einem Kairo-Konto ist auf diesem Computer noch nicht eingerichtet.",
           "deleteManyDescription_one": "{{count}} Artefakt wird unter seinem öffentlichen Link nicht mehr verfügbar sein.",
           "deleteManyDescription_other": "{{count}} Artefakte werden unter ihren öffentlichen Links nicht mehr verfügbar sein.",
           "deleteNamedFailed": "„{{name}}“ konnte nicht gelöscht werden.",
@@ -20437,7 +20414,7 @@
           "a4a49da6af": "Als Artefakt teilen",
           "confirmTitle": "Als Artefakt teilen",
           "confirmDescription": "Dadurch wird die aktuelle Datei unter einem Link veröffentlicht, den alle mit der URL aufrufen können.",
-          "accountTitle": "Orca-Konto",
+          "accountTitle": "Kairo-Konto",
           "accountDescription": "Anmelden, um diesen Link zu erstellen und zu verwalten.",
           "signInAgain": "Erneut anmelden",
           "signIn": "Anmelden",
@@ -20454,7 +20431,7 @@
         },
         "artifact-publish-flow": {
           "9a078a0c65": "Teilen von Artefakten ist nicht verfügbar",
-          "bba20daa6d": "Bei Orca anmelden und erneut versuchen.",
+          "bba20daa6d": "Bei Kairo anmelden und erneut versuchen.",
           "54b1805328": "Artefakt konnte nicht geteilt werden",
           "430019efd0": "Artefakt geteilt",
           "2fc727c831": "Artefakt aktualisiert",
@@ -20761,10 +20738,10 @@
           }
         },
         "PluginCommandReplacementRow": {
-          "title": "{{value0}} wird anstelle von Orcas {{value1}} ausgeführt",
+          "title": "{{value0}} wird anstelle von Kairos {{value1}} ausgeführt",
           "conflict": "Nicht verwendet: {{value0}} wurde zuerst installiert und ersetzt es",
-          "detail": "Über das Tastenkürzel, die Befehlspalette und Menüs. Schlägt das Plugin fehl, wird Orcas eigene Version ausgeführt.",
-          "switch": "{{value0}} anstelle von Orcas {{value1}} verwenden"
+          "detail": "Über das Tastenkürzel, die Befehlspalette und Menüs. Schlägt das Plugin fehl, wird Kairos eigene Version ausgeführt.",
+          "switch": "{{value0}} anstelle von Kairos {{value1}} verwenden"
         },
         "PluginCatalogLinkDialog": {
           "failed": "Dieser Katalog konnte nicht hinzugefügt werden.",
@@ -20824,7 +20801,7 @@
         "listLabel": "Agenten",
         "untitled": "Agent ohne Titel",
         "resumedAutomatically": "Automatisch fortgesetzt.",
-        "changeInSettings": "In den Einstellungen ändern",
+        "changeInSettings": "Einstellungen",
         "dismissAll": "Alle verwerfen",
         "open": "Öffnen",
         "dismiss": "Verwerfen",
@@ -20843,7 +20820,13 @@
         "needYou_one": "{{count}} braucht dich",
         "needYou_other": "{{count}} brauchen dich",
         "resumedCount_one": "Fortgesetzt: {{count}}",
-        "resumedCount_other": "Fortgesetzt: {{count}}"
+        "resumedCount_other": "Fortgesetzt: {{count}}",
+        "groupNeedsYou_one": "Braucht dich · {{count}}",
+        "groupNeedsYou_other": "Brauchen dich · {{count}}",
+        "groupResuming_one": "Wird fortgesetzt · {{count}}",
+        "groupResuming_other": "Werden fortgesetzt · {{count}}",
+        "groupStopped_one": "Angehalten · {{count}}",
+        "groupStopped_other": "Angehalten · {{count}}"
       },
       "RunTargetCombobox": {
         "noWslDistros": "Keine WSL-Distributionen gefunden",
@@ -21452,7 +21435,8 @@
         "compactionTokens": "{{before}} → {{after}} Tokens",
         "compactionTokensBefore": "von {{before}} Tokens",
         "compactionTokensAfter": "jetzt {{after}} Tokens",
-        "idleCompaction": "Kontext im Leerlauf komprimiert"
+        "idleCompaction": "Kontext im Leerlauf komprimiert",
+        "harnessSwitched": "Von {{from}} zu {{to}} gewechselt"
       },
       "composer": {
         "send": "Senden",
@@ -21718,6 +21702,7 @@
         "working": "Arbeitet…",
         "stopping": "Wird gestoppt…",
         "waitingFor": "Warten auf {{agent}}…",
+        "sendingTo": "Wird an {{agent}} gesendet…",
         "queueAfterStop": "Nachricht zur Bearbeitung nach dem Stopp in die Warteschlange stellen",
         "sendAfterStop": "Nachricht zur Bearbeitung nach dem Stopp senden",
         "thinking": "Denkt nach",
@@ -22788,6 +22773,8 @@
         "signedIn": "Angemeldet. Erneut senden.",
         "notSent": "Nicht gesendet: {{agent}} ist nicht angemeldet.",
         "notSignedIn": "{{agent}} ist nicht angemeldet.",
+        "notSignedInOnAccount": "{{agent}} ist nicht mit dem Konto „{{account}}“ angemeldet.",
+        "switchedAccountNotSignedIn": "Kairo hat diesen Chat auf das Konto „{{account}}“ umgestellt. Das Konto ist nicht angemeldet.",
         "opensAntigravitySettings": "Öffnet Einstellungen → Konten → Antigravity",
         "signIn": "Anmelden",
         "signsInClaudeAccount": "Meldet dieses Claude-Konto an",
@@ -23177,6 +23164,9 @@
         "goneNotAdded": "Die Notizen zu {{name}} wurden nicht hinzugefügt.",
         "closeAdds": "Wird beim Schließen zu deiner Nachricht hinzugefügt",
         "closeAndAdd": "Schließen und Notizen zur Nachricht hinzufügen"
+      },
+      "harnessSwitch": {
+        "pendingNextTurn": "Wechsel zu {{agent}} für deine nächste Nachricht"
       }
     },
     "tab": {
@@ -23421,11 +23411,11 @@
           "pairedScanStreamClosed": "Stream der Suche nach zu bereinigenden Arbeitsbereichen geschlossen"
         },
         "relativeTime": {
-          "never": "Nie",
           "justNow": "Gerade eben",
           "minutesAgo": "vor {{value0}} Min.",
           "hoursAgo": "vor {{value0}} Std.",
-          "daysAgo": "vor {{value0}} Tagen"
+          "daysAgo": "vor {{value0}} Tagen",
+          "unknown": "Aktivität unbekannt"
         },
         "host": {
           "label": "Host: {{value0}}",
@@ -23463,7 +23453,6 @@
           "updatesAvailable": "Neuigkeiten verfügbar. Aktualisieren"
         },
         "row": {
-          "sizeLabel": "Größe",
           "reviewLabel": "Review",
           "statusLabel": "Status",
           "signalsLabel": "Signale",
@@ -23621,7 +23610,7 @@
         "copySessionIdError": "Sitzungs-ID konnte nicht kopiert werden",
         "copySessionIdUnavailable": "Keine Sitzungs-ID zum Kopieren",
         "copyOrcaSessionId": "Kairo-Sitzungs-ID kopieren",
-        "orcaSessionIdTooltip": "Orcas ID für diesen Agenten, getrennt von der eigenen Sitzungs-ID der Agenten-CLI. Agenten verwenden sie, um sich über Kairo gegenseitig anzusprechen.",
+        "orcaSessionIdTooltip": "Kairos ID für diesen Agenten, getrennt von der eigenen Sitzungs-ID der Agenten-CLI. Agenten verwenden sie, um sich über Kairo gegenseitig anzusprechen.",
         "orcaSessionIdCopied": "Kairo-Sitzungs-ID kopiert",
         "orcaSessionIdCopyFailed": "Kairo-Sitzungs-ID konnte nicht kopiert werden"
       },
@@ -23963,9 +23952,6 @@
           "deleteDescription": "„Löschen“ entfernt den Arbeitsbereich und seinen Ordner.",
           "archive": "Archivieren",
           "delete": "Löschen",
-          "matchesCount": "Trifft derzeit auf {{count}} Arbeitsbereiche zu",
-          "hideMatches": "Ausblenden",
-          "showMatches": "Anzeigen",
           "merged": "Gemergte Arbeitsbereiche löschen",
           "mergedDescription": "Der Pull Request ist gemergt und alles im Arbeitsbereich ist darin enthalten.",
           "unchanged": "Unveränderte Arbeitsbereiche löschen",
@@ -23978,8 +23964,6 @@
           "orchestrationWorkersDescription": "Arbeitsbereiche, die ein Orchestrierungs-Worker verwendet hat, sobald der Koordinator ihn freigegeben hat.",
           "inactiveDescription_one": "Seit 1 Tag keine Aktivität.",
           "inactiveDescription_other": "Seit {{count}} Tagen keine Aktivität.",
-          "matchesCount_one": "Trifft derzeit auf 1 Arbeitsbereich zu",
-          "matchesCount_other": "Trifft derzeit auf {{count}} Arbeitsbereiche zu",
           "checking": "Es wird geprüft, welche Arbeitsbereiche die Regel erfüllen…",
           "checkFailed": "Es konnte nicht geprüft werden, welche Arbeitsbereiche die Regel erfüllen."
         },
@@ -24038,7 +24022,7 @@
           "pinned": "Angeheftet",
           "noRuleMatched": "Keine Regel trifft zu",
           "recentlyActive": "In der letzten Stunde verwendet",
-          "activeWorkspace": "Gerade geöffnet",
+          "activeWorkspace": "Aktuell geöffnet",
           "agentRunning": "Agent läuft",
           "terminalRunning": "Terminal führt einen Prozess aus",
           "terminalUnknown": "Terminalstatus unbekannt",
@@ -24127,8 +24111,7 @@
         },
         "pinAndKeep": {
           "description": "Ausgewählte Arbeitsbereiche werden angeheftet, wenn du bestätigst. Angeheftete Arbeitsbereiche sind von der automatischen Bereinigung ausgenommen, bis du die Anheftung aufhebst.",
-          "named": "{{name}} anheften und behalten",
-          "label": "Anheften und behalten"
+          "named": "{{name}} anheften und behalten"
         },
         "chatHistory": {
           "title": "Chatverlauf"
@@ -24153,8 +24136,6 @@
         "workspaceCleanup": {
           "title": "Bereinigung von Arbeitsbereichen",
           "description": "Regeln nur für {{name}}. „Globale Einstellung verwenden“ folgt Einstellungen / Bereinigung von Arbeitsbereichen.",
-          "usingGlobal": "Globale Einstellung: {{rules}}",
-          "globalDefault": "Globaler Standard: {{rules}}",
           "useGlobal": "Globale Einstellung verwenden",
           "off": "Aus",
           "custom": "Benutzerdefiniert",
@@ -24183,7 +24164,7 @@
       "recoverServer": {
         "titleOnHost": "Alte Sperre auf {{host}} aufheben?",
         "titleGeneric": "Alte Sperre aufheben?",
-        "summary": "Ein früherer Lauf hat eine Sperre hinterlassen, daher kann Orcas Server nicht starten.",
+        "summary": "Ein früherer Lauf hat eine Sperre hinterlassen, daher kann Kairos Server nicht starten.",
         "confirmCheckHomeFolder": "Kein anderer Rechner, der diesen Home-Ordner teilt, führt Kairo aus",
         "details": "Details",
         "clearing": "Wird aufgehoben…"
@@ -24497,7 +24478,6 @@
       "filesDropFailed": "Dateien konnten nicht abgelegt werden.",
       "filesUploadFailed": "Dateien konnten nicht hochgeladen werden.",
       "filesResolveDroppedFailed": "Abgelegte Dateien konnten nicht aufgelöst werden.",
-      "markdownCreateFailed": "Unbenannte Markdown-Datei konnte nicht erstellt werden.",
       "markdownOpenFailed": "Markdown-Datei konnte nicht geöffnet werden.",
       "fileDuplicateFailed": "„{{name}}“ konnte nicht dupliziert werden.",
       "fileCreateFailed": "„{{name}}“ konnte nicht erstellt werden.",
@@ -24693,9 +24673,9 @@
       "message": "Kairo konnte seine lokale Befehlsübertragung nicht starten.",
       "detail": "Kairo funktioniert weiterhin, aber Befehle wie kairo status, kairo terminal und orchestration sind in dieser Sitzung nicht verfügbar.\n\n{{guidance}}\n\nUrsache: {{cause}}",
       "guidance": {
-        "permissionDenied": "Kairo konnte seine Laufzeitdatei nicht schreiben. Die Berechtigungen für Orcas Datenordner prüfen und anschließend neu starten.",
+        "permissionDenied": "Kairo konnte seine Laufzeitdatei nicht schreiben. Die Berechtigungen für Kairos Datenordner prüfen und anschließend neu starten.",
         "storageUnavailable": "Der Datenträger ist möglicherweise voll oder schreibgeschützt. Speicherplatz freigeben und Kairo anschließend neu starten.",
-        "invalidPath": "Orcas Datenordner fehlt möglicherweise, wurde verschoben oder sein Pfad ist zu lang. Den Ordner wiederherstellen oder einen kürzeren Pfad verwenden und Kairo anschließend neu starten.",
+        "invalidPath": "Kairos Datenordner fehlt möglicherweise, wurde verschoben oder sein Pfad ist zu lang. Den Ordner wiederherstellen oder einen kürzeren Pfad verwenden und Kairo anschließend neu starten.",
         "addressInUse": "Ein anderer Prozess belegt möglicherweise den Port. Kairo neu starten, um es erneut zu versuchen.",
         "unknown": "Kairo neu starten, um es erneut zu versuchen."
       }
@@ -24993,7 +24973,7 @@
     "variables": {
       "assistantMessage": "Die erste Antwort des Agenten, sofern sie Kairo vorliegt.",
       "baseBranch": "Der im Editor „PR erstellen“ ausgewählte Ziel-Branch.",
-      "basePrompt": "Orcas integrierter Prompt für diese Aktion, einschließlich des Kontexts, den Kairo sicher erfassen kann.",
+      "basePrompt": "Kairos integrierter Prompt für diese Aktion, einschließlich des Kontexts, den Kairo sicher erfassen kann.",
       "branch": "Der aktuelle Branch-Name in der Quellcodeverwaltung.",
       "changedFiles": "Eine Zusammenfassung der zwischen dem Branch und dem Basis-Branch geänderten Dateien.",
       "commitSummary": "Eine durch Zeilenumbrüche getrennte Liste der Commits auf dem Branch im Vergleich zum Basis-Branch.",
@@ -25086,6 +25066,7 @@
         "kimiConfigInvalid": "Die Konfiguration von Kimi ist ungültig. Vor einem erneuten Versuch die Modell- und Anbieterkonfiguration auf dem Ausführungshost prüfen.",
         "kimiContinueSessionConflict": "Kimi hat widersprüchliche Optionen erhalten: --continue, --session. Vor einem erneuten Versuch das Textgenerierungsrezept oder die CLI-Argumente korrigieren.",
         "commandTemplateEmptyDictationCleanup": "Die Befehlsvorlage für die Diktatnachbearbeitung ist leer.",
+        "claudeCliCannotRunToolFree": "Claude Code braucht ein Update.",
         "dictationCleanupAgentUnsupported": "Unter Einstellungen -> Spracheingabe -> Nachbearbeitung einen unterstützten Agenten für die KI-Nachbearbeitung auswählen. Unterstützte Agenten: {{agents}} oder Benutzerdefinierter Befehl.",
         "agentCannotGenerateDictationCleanup": "Agent „{{agent}}“ unterstützt keine Diktatnachbearbeitung. Unterstützte Agenten: {{agents}} oder Benutzerdefinierter Befehl."
       },
@@ -25458,7 +25439,7 @@
       "failed": "Der Bereich konnte nicht in einen neuen Tab verschoben werden."
     },
     "claudeOldTerminalBanner": {
-      "title": "Dieses Terminal wurde vor Orcas Update für Claude-Konten geöffnet. Daher verwendet claude hier die Anmeldung von „Systemstandard“.",
+      "title": "Dieses Terminal wurde vor Kairos Update für Claude-Konten geöffnet. Daher verwendet claude hier die Anmeldung von „Systemstandard“.",
       "dialogTitle": "Warum claude hier nicht das ausgewählte Konto verwendet",
       "dialogDescription": "Kairo speichert jedes Claude-Konto jetzt in einem eigenen Ordner. In einem neuen Terminal verwendet claude das ausgewählte Konto.",
       "dialogCause": "Bei Terminals, die vor diesem Update geöffnet wurden, gilt das nicht. Daher meldet sich claude hier mit den Anmeldedaten von „Systemstandard“ an. Ein neues Terminal öffnen, um das ausgewählte Konto zu verwenden."
@@ -25893,12 +25874,6 @@
     },
     "rename": {
       "action": "Umbenennen",
-      "title": "Konto umbenennen",
-      "description": "Nur der in Kairo angezeigte Name ändert sich. Leer lassen, um {{email}} anzuzeigen.",
-      "label": "Anzeigename",
-      "reset": "Auf Standard zurücksetzen",
-      "cancel": "Abbrechen",
-      "save": "Speichern",
       "unsupportedHost": "Aktualisiere Kairo auf {{host}}, um diese Einstellung dort zu ändern."
     },
     "lastSignedInTooltip": "Zuletzt angemeldet: {{value0}}",
@@ -25964,7 +25939,7 @@
       "branchSetupScript": "Einrichtungsskript des Branches",
       "runOnce": "Einmal ausführen",
       "alwaysTrust": "Immer vertrauen",
-      "alwaysTrustScope": "Mit „Immer vertrauen“ führt Orca künftige Befehle aus <code>orca.yaml</code> in <repo/> auch nach Änderungen ohne Nachfrage aus."
+      "alwaysTrustScope": "Mit „Immer vertrauen“ führt Kairo künftige Befehle aus <code>orca.yaml</code> in <repo/> auch nach Änderungen ohne Nachfrage aus."
     },
     "delete": {
       "loss": {
@@ -26696,6 +26671,18 @@
         "attemptsExhausted": "Der Vorgang wurde nach mehreren Versuchen nicht abgeschlossen"
       },
       "finishPending": "Ein früherer Verschiebevorgang auf den {{distro}}-Host wurde dort abgeschlossen. Kairo schließt ihn hier beim Neustart oder sofort über „Erneut prüfen“ ab."
+    },
+    "bridgePrompt": {
+      "label": "Projekte auf den Host {{distro}} verschieben",
+      "titleOne": "1 Projekt auf den Host {{distro}} verschieben",
+      "titleMany": "{{n}} Projekte auf den Host {{distro}} verschieben",
+      "why": "Git und Terminals werden schneller und zuverlässiger.",
+      "waits": "Läuft in diesen Projekten noch etwas, wartet das Verschieben darauf. Kairo beendet es nicht für dich.",
+      "move": "Verschieben…",
+      "notNow": "Nicht jetzt",
+      "dontAskAgain": "Nicht mehr fragen",
+      "choiceFailed": "Deine Auswahl konnte nicht gespeichert werden. Versuch es erneut.",
+      "choiceBusy": "Diese Auswahl konnte nicht gespeichert werden, solange {{distro}} beschäftigt ist. Versuch es gleich noch einmal."
     }
   },
   "onboarding": {
@@ -26842,7 +26829,7 @@
     "message": "Alle Terminal-Sitzungen stoppen und Kairo beenden?",
     "detail": "Kairo schließt alle Terminal-Tabs und stoppt ihre Sitzungen, einschließlich der in Terminals laufenden Agenten, und beendet sich dann. Beim normalen Beenden laufen die Sitzungen weiter, sodass Kairo beim nächsten Start die Verbindung wiederherstellt. Terminal-Sitzungen auf entfernten Hosts laufen dort möglicherweise weiter. Nicht gespeicherte Arbeit in Terminals geht verloren, und die geschlossenen Tabs werden beim nächsten Start nicht wiederhergestellt. Dies kann nicht rückgängig gemacht werden.",
     "failed": "Nicht alle Terminal-Sitzungen konnten gestoppt werden, daher blieb Kairo geöffnet.",
-    "stopping": "Terminal-Sitzungen werden gestoppt, anschließend wird Orca beendet…",
+    "stopping": "Terminal-Sitzungen werden gestoppt, anschließend wird Kairo beendet…",
     "ok": "OK",
     "unavailableMessage": "Kairo kann derzeit nicht alle Terminal-Sitzungen stoppen.",
     "unavailableDetail": "Es wurde nichts gestoppt. Erneut versuchen, sobald die Terminals geöffnet sind. Wenn ein Terminal meldet, dass es in einer neueren Version von Kairo geöffnet wurde, das Terminal zuerst erneut öffnen. Wenn die Terminals bereits geöffnet sind, Kairo beenden und erneut öffnen, anschließend erneut versuchen."
@@ -27397,12 +27384,12 @@
         "signIn": "Der Agent wartet darauf, dass du dich anmeldest.",
         "prompt": "Der Agent wurde an einer Abfrage angehalten, die deine Antwort braucht."
       },
-      "earlierRunQueued": "Ein früherer geplanter Lauf wartete noch auf seinen Start, daher hat Orca diesen übersprungen.",
+      "earlierRunQueued": "Ein früherer geplanter Lauf wartete noch auf seinen Start, daher hat Kairo diesen übersprungen.",
       "precheckDidNotExit": "Die Vorprüfung wurde nicht innerhalb von {{seconds}} s beendet.",
       "newWorkspaceDidNotStart": "Der neue Arbeitsbereich und sein Agent sind nicht innerhalb von {{seconds}} s gestartet.",
       "chatDidNotTakeRun": "Der Chat des Agenten hat diesen Lauf nicht innerhalb von {{seconds}} s angenommen.",
       "terminalDidNotStart": "Das Terminal des Agenten ist nicht innerhalb von {{seconds}} s gestartet.",
-      "runCancelled": "Abgebrochen, bevor Orca das Ende dieses Laufs gesehen hat."
+      "runCancelled": "Abgebrochen, bevor Kairo das Ende dieses Laufs gesehen hat."
     },
     "extraAgentArgs": {
       "errors": {
@@ -27439,7 +27426,7 @@
       "resultsToChannelNeedsSlack": "Einen Kanal (zuerst Slack verbinden)",
       "resultsToThread": "Den Thread des Ereignisses",
       "resultsToThreadNeedsEvents": "Den Thread des Ereignisses (nur Ereignisse, neue Unterhaltung)",
-      "resultsToThreadUnsupported": "Den Thread des Ereignisses (Orca Cloud unterstützt das noch nicht)",
+      "resultsToThreadUnsupported": "Den Thread des Ereignisses (Kairo Cloud unterstützt das noch nicht)",
       "resultsToNone": "Nirgendwohin",
       "channelPlaceholder": "#kanal oder ein Slack-Link",
       "channelLabel": "Kanal",
@@ -27519,8 +27506,8 @@
     },
     "wontFire": "Wird nicht ausgeführt: benötigt den Connector {{connectors}}",
     "eventsWontFire": "Läuft nur nach Zeitplan: benötigt den Connector {{connectors}}",
-    "webhooksOff": "Wird nicht ausgeführt: Orca Cloud unterstützt noch keine Webhooks",
-    "webhooksOffScheduled": "Läuft nur nach Zeitplan: Orca Cloud unterstützt noch keine Webhooks",
+    "webhooksOff": "Wird nicht ausgeführt: Kairo Cloud unterstützt noch keine Webhooks",
+    "webhooksOffScheduled": "Läuft nur nach Zeitplan: Kairo Cloud unterstützt noch keine Webhooks",
     "openConnectors": "Connectors öffnen",
     "hostUnreachable": "{{host}} konnte nicht erreicht werden. Erneut versuchen, sobald der Host wieder verfügbar ist."
   },
@@ -27904,7 +27891,7 @@
     },
     "connectors": {
       "addNamed": "{{name}} hinzufügen",
-      "signInChanged": "Die Orca-Anmeldung dieses Computers hat sich geändert. Melde dich erneut an, um die Verbindung wiederherzustellen.",
+      "signInChanged": "Die Kairo-Anmeldung dieses Computers hat sich geändert. Melde dich erneut an, um die Verbindung wiederherzustellen.",
       "addAnotherWorkspace": "Weiteren Arbeitsbereich hinzufügen",
       "addGitHubAccess": "Repositorys oder Organisationen hinzufügen",
       "addAnotherOrg": "Weitere Organisation hinzufügen",
@@ -28000,6 +27987,9 @@
         "cancelRunning": "Generieren abbrechen",
         "edit": "Beschreibung bearbeiten",
         "signedOut": "{{agent}} ist nicht angemeldet. Melde dich dort an und versuche es dann erneut.",
+        "signIn": "Anmelden",
+        "signInAgent": "Bei {{agent}} anmelden",
+        "signInToGenerate": "Zum Generieren anmelden…",
         "usageLimit": "{{agent}} hat sein Nutzungslimit erreicht. Versuche es später erneut.",
         "noImage": "{{agent}} hat kein Bild erzeugt. Formuliere deine Beschreibung um.",
         "timedOut": "{{agent}} hat zu lange gebraucht. Versuche es erneut.",
@@ -28048,7 +28038,7 @@
         "description": "Dein Linear-Konto in jedem Arbeitsbereich, damit Linear weiß, dass deine Anfragen von dir stammen.",
         "linkedAs": "Verknüpft als {{name}}",
         "unlink": "Verknüpfung aufheben",
-        "linkHelp": "Um dein Linear-Konto zu verknüpfen oder es von einem anderen Orca-Konto hierher zu verschieben, verbinde Linear über die Konnektoren eines Bots.",
+        "linkHelp": "Um dein Linear-Konto zu verknüpfen oder es von einem anderen Kairo-Konto hierher zu verschieben, verbinde Linear über die Konnektoren eines Bots.",
         "descriptionOnHost": "Der Linear-Benutzer, als der die Bots von {{host}} handeln und dem sie gehören. {{host}} behält seine Anmeldung.",
         "reconnect": "Erneut verbinden",
         "linkFromApp": "Verknüpfe Linear über Kairo auf einem Computer, der mit {{host}} gekoppelt ist."
@@ -28056,13 +28046,13 @@
       "errors": {
         "off": "Linear kommt bald.",
         "notLinked": "Verbinde Linear über die Konnektoren eines Bots, um dein Konto zu verknüpfen.",
-        "alreadyLinked": "Dieses Orca-Konto ist in diesem Arbeitsbereich mit einem anderen Linear-Benutzer verknüpft. Hebe die Verknüpfung zuerst unter Einstellungen › Bots › Linear auf.",
+        "alreadyLinked": "Dieses Kairo-Konto ist in diesem Arbeitsbereich mit einem anderen Linear-Benutzer verknüpft. Hebe die Verknüpfung zuerst unter Einstellungen › Bots › Linear auf.",
         "notAMember": "Nur Vollmitglieder des Linear-Arbeitsbereichs können dort Personen auswählen.",
         "rateLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
         "unavailable": "Linear hat nicht geantwortet. Versuche es erneut.",
-        "signedOut": "Melde dich bei Orca Cloud an, um Linear zu verbinden.",
-        "unreachable": "Orca Cloud war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
-        "wrongAccount": "Diese Anmeldung wurde von einem anderen Orca-Konto gestartet. Verbinde Linear erneut von diesem aus.",
+        "signedOut": "Melde dich bei Kairo Cloud an, um Linear zu verbinden.",
+        "unreachable": "Kairo Cloud war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+        "wrongAccount": "Diese Anmeldung wurde von einem anderen Kairo-Konto gestartet. Verbinde Linear erneut von diesem aus.",
         "replaced": "Der Verbindungsversuch mit Linear wurde nicht abgeschlossen. Möglicherweise hat ihn ein neuerer Versuch mit Linear oder GitHub ersetzt. Starte die Einrichtung erneut."
       },
       "howToAsk": "Erwähne <code>@Kairo {{handle}}</code> in einem Issue oder füge das Label <code>bot:{{handle}}</code> hinzu.",
@@ -28148,7 +28138,7 @@
         "otherComputer": "Ein Bot auf einem anderen Computer",
         "title": "GitHub",
         "description": "Dein GitHub-Konto, damit deine Bots wissen, welche Kommentare von dir stammen.",
-        "linked": "Mit diesem Orca-Konto verknüpft",
+        "linked": "Mit diesem Kairo-Konto verknüpft",
         "unlink": "Verknüpfung aufheben",
         "unlinked": "Füge GitHub über die Konnektoren eines Bots hinzu, um dein Konto zu verknüpfen.",
         "descriptionOnHost": "Der GitHub-Benutzer, als der die Bots von {{host}} arbeiten und dem sie gehören.",
@@ -28157,16 +28147,16 @@
         "linkedAs": "Verknüpft als {{login}}",
         "reconnect": "Erneut verbinden",
         "linkFromApp": "Verknüpfe GitHub über Kairo auf einem Computer, der mit {{host}} gekoppelt ist.",
-        "linkedOnHost": "Mit dem Orca-Konto von {{host}} verknüpft"
+        "linkedOnHost": "Mit dem Kairo-Konto von {{host}} verknüpft"
       },
       "errors": {
         "off": "GitHub kommt bald.",
         "rateLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
         "unavailable": "GitHub hat nicht geantwortet. Versuche es erneut.",
-        "signedOut": "Melde dich bei Orca Cloud an, um GitHub zu verbinden.",
-        "unreachable": "Orca Cloud war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
-        "wrongAccount": "Diese Anmeldung wurde von einem anderen Orca-Konto gestartet. Melde dich von diesem aus erneut bei GitHub an.",
-        "alreadyLinked": "Dieses Orca-Konto ist mit einem anderen GitHub-Benutzer verknüpft. Hebe die Verknüpfung zuerst unter Einstellungen › Bots › GitHub auf.",
+        "signedOut": "Melde dich bei Kairo Cloud an, um GitHub zu verbinden.",
+        "unreachable": "Kairo Cloud war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+        "wrongAccount": "Diese Anmeldung wurde von einem anderen Kairo-Konto gestartet. Melde dich von diesem aus erneut bei GitHub an.",
+        "alreadyLinked": "Dieses Kairo-Konto ist mit einem anderen GitHub-Benutzer verknüpft. Hebe die Verknüpfung zuerst unter Einstellungen › Bots › GitHub auf.",
         "replaced": "Der Verbindungsversuch mit GitHub wurde nicht abgeschlossen. Möglicherweise hat ihn ein neuerer Versuch mit Linear oder GitHub ersetzt. Starte die Einrichtung erneut."
       },
       "howToAsk": "Erwähne <code>{{mention}} {{handle}} …</code> in einem Issue oder Pull Request.",
@@ -28187,14 +28177,12 @@
         "many": "{{bots}} antworten jetzt auf GitHub. Sie stoppen, bis du dich wieder als @{{login}} anmeldest."
       },
       "pill": {
-        "on": "<name/> ist auf GitHub",
         "saved": "GitHub hat deine Änderungen gespeichert",
         "addedRepositories_one": "{{count}} Repository hinzugefügt",
         "addedRepositories_other": "{{count}} Repositorys hinzugefügt",
         "added": "{{names}} hinzugefügt",
         "adding": "GitHub-Einrichtung für <name/>",
         "stop": "Hinzufügen von {{name}} zu GitHub stoppen",
-        "review": "Prüfen",
         "expand": "Ausklappen",
         "stopTip": "Stoppen"
       },
@@ -28424,7 +28412,7 @@
       "colorGraphite": "Graphit",
       "colorInk": "Tinte",
       "computer": "Computer",
-      "computerAccountHint": "Wo der Bot läuft, bei Orca angemeldet als {{account}}.",
+      "computerAccountHint": "Wo der Bot läuft, bei Kairo angemeldet als {{account}}.",
       "useChatDefaults": "Chat-Standardeinstellungen verwenden",
       "chatDefault": "Wie im Chat",
       "usingChatDefault": "Dein Chat-Standard wird verwendet. Ausführungen im Hintergrund nutzen deine Einstellung unter „Agenten“.",
@@ -28477,7 +28465,7 @@
       "wslSetup": {
         "waiting": "Warte auf {{distro}}…",
         "starting": "{{distro}} wird gestartet",
-        "installing": "Orcas Server wird in ~/.kairo-remote installiert",
+        "installing": "Kairos Server wird in ~/.kairo-remote installiert",
         "connecting": "Verbindung wird hergestellt",
         "findingAgents": "Agenten in {{distro}} werden gesucht",
         "installingHint": "Beim ersten Mal wird auch die Linux-Node-Laufzeit heruntergeladen.",
@@ -28488,7 +28476,7 @@
         "title": "{{distro}} wird als Host eingerichtet",
         "subtitle": "Beim ersten Mal etwa eine Minute. Deine Windows-Dateien und andere Distributionen bleiben unberührt.",
         "cancel": "Abbrechen",
-        "failedGeneric": "Orcas Server ist in der Distribution nicht gestartet. Die Details zeigen, was ihn gestoppt hat."
+        "failedGeneric": "Kairos Server ist in der Distribution nicht gestartet. Die Details zeigen, was ihn gestoppt hat."
       },
       "wslNoAgent": {
         "field": "Kein Agent in {{distro}}",
@@ -29149,6 +29137,7 @@
           "reply": "Bin dran."
         },
         "connectAnother": "Weiteren Slack-Workspace verbinden",
+        "continue": "Einrichtung fortsetzen",
         "connect": "Slack verbinden",
         "openInSlack": "In Slack anschreiben",
         "cancel": "Abbrechen"
@@ -29172,7 +29161,7 @@
         "step1": "Suche in den Slack-App-Einstellungen nach „Your App Configuration Tokens“ und wähle „Generate Token“.",
         "step2": "Wähle den Workspace für deinen Bot aus.",
         "step3": "Kopiere das Refresh Token und füge es unten ein.",
-        "kept": "Orca Cloud speichert dieses Token verschlüsselt, sodass deine nächsten Bots in diesem Workspace nur einen Klick brauchen.",
+        "kept": "Kairo Cloud speichert dieses Token verschlüsselt, sodass deine nächsten Bots in diesem Workspace nur einen Klick brauchen.",
         "label": "Konfigurations-Refresh-Token",
         "accessPasted": "Das ist das Access Token. Kopiere das Refresh Token, das daneben steht.",
         "openSettings": "Slack-App-Einstellungen öffnen",
@@ -29186,10 +29175,10 @@
         "reconnectFor": "Workspace {{teamId}}",
         "reconnect": "Erneut verbinden",
         "forgotten": "Vergessen. Bots, die dort bereits sind, bleiben in Slack; neue Bots brauchen dort ein neues Token.",
-        "description": "Für Slack speichert Orca Cloud pro Workspace ein verschlüsseltes Token, um die App jedes Bots zu erstellen.",
+        "description": "Für Slack speichert Kairo Cloud pro Workspace ein verschlüsseltes Token, um die App jedes Bots zu erstellen.",
         "forget": "Vergessen",
         "title": "Slack-Workspaces",
-        "descriptionFor": "Orca Cloud speichert pro Workspace ein verschlüsseltes Token für {{account}}. Der Slack-Nutzer, der den Workspace verbunden hat, ist Eigentümer der Bots, die Orca Cloud dort installiert.",
+        "descriptionFor": "Kairo Cloud speichert pro Workspace ein verschlüsseltes Token für {{account}}. Der Slack-Nutzer, der den Workspace verbunden hat, ist Eigentümer der Bots, die Kairo Cloud dort installiert.",
         "installedBy": "{{bot}}, installiert von @{{user}}"
       },
       "errors": {
@@ -29199,19 +29188,19 @@
         "slackUnavailable": "Slack hat nicht geantwortet. Versuche es erneut.",
         "slackRefused": "Slack hat die Einrichtung der App abgelehnt.",
         "slackRefusedReason": "Slack hat die Einrichtung der App abgelehnt: {{reason}}",
-        "unknownBot": "Orca Cloud kennt diesen Bot noch nicht. Versuche es in einer Minute erneut.",
+        "unknownBot": "Kairo Cloud kennt diesen Bot noch nicht. Versuche es in einer Minute erneut.",
         "wrongWorkspace": "Die Slack-App dieses Bots befindet sich in einem anderen Workspace. Entferne sie zuerst aus Slack.",
         "notInstalled": "Füge diesen Bot zuerst zu Slack hinzu.",
-        "signedOut": "Melde dich bei Orca Cloud an, um Slack zu verbinden.",
-        "unreachable": "Orca Cloud war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+        "signedOut": "Melde dich bei Kairo Cloud an, um Slack zu verbinden.",
+        "unreachable": "Kairo Cloud war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
         "handOffExpired": "Diese Übergabe ist abgelaufen oder wurde bereits verwendet. Versuche es erneut."
       },
       "howToAsk": "Erwähne <code>@{{name}}</code> in einem Kanal oder sende ihm eine Direktnachricht.",
       "handOff": {
         "confirmMac": "Kairo auf diesem Mac erstellt die Slack-App mit dem Token von {{email}}. {{host}} erhält nur die App dieses Bots.",
         "confirm": "Kairo auf diesem Computer erstellt die Slack-App mit dem Token von {{email}}. {{host}} erhält nur die App dieses Bots.",
-        "offerMac": "Dieser Mac ist bei Orca mit dem Konto {{email}} angemeldet. Für {{workspace}} ist in diesem Konto bereits ein Token vorhanden.",
-        "offer": "Dieser Computer ist bei Orca mit dem Konto {{email}} angemeldet. Für {{workspace}} ist in diesem Konto bereits ein Token vorhanden.",
+        "offerMac": "Dieser Mac ist bei Kairo mit dem Konto {{email}} angemeldet. Für {{workspace}} ist in diesem Konto bereits ein Token vorhanden.",
+        "offer": "Dieser Computer ist bei Kairo mit dem Konto {{email}} angemeldet. Für {{workspace}} ist in diesem Konto bereits ein Token vorhanden.",
         "use": "Verwenden →",
         "question": "Stattdessen die Slack-Anmeldung von {{device}} verwenden?",
         "firstQuestion": "{{device}} ist bereits bei Slack angemeldet. Diese Anmeldung verwenden?",
@@ -29242,7 +29231,7 @@
         "why": "Slack akzeptiert das gespeicherte Token dieses Workspaces nicht mehr.",
         "submit": "Erneut verbinden",
         "about": "Über Slack-Tokens",
-        "kept": "Orca Cloud speichert das neue Token verschlüsselt, sodass deine nächsten Bots hier nur einen Klick brauchen.",
+        "kept": "Kairo Cloud speichert das neue Token verschlüsselt, sodass deine nächsten Bots hier nur einen Klick brauchen.",
         "mineMac": "Das Token dieses Macs ist abgelaufen. Füge ein neues ein.",
         "mine": "Das Token dieses Computers ist abgelaufen. Füge ein neues ein.",
         "paste": "Füge ein neues Token ein, um die Verbindung wiederherzustellen.",
@@ -29270,8 +29259,8 @@
         "reconnectFailed": "Kairo kann {{host}} immer noch nicht erreichen."
       },
       "approve": {
-        "noteUntil": "Funktioniert einmal, bis {{time}}. Melde dich dort mit deinem eigenen Konto bei Slack an; Orca Cloud gibt die Genehmigung an {{host}} weiter.",
-        "note": "Funktioniert einmal. Melde dich dort mit deinem eigenen Konto bei Slack an; Orca Cloud gibt die Genehmigung an {{host}} weiter.",
+        "noteUntil": "Funktioniert einmal, bis {{time}}. Melde dich dort mit deinem eigenen Konto bei Slack an; Kairo Cloud gibt die Genehmigung an {{host}} weiter.",
+        "note": "Funktioniert einmal. Melde dich dort mit deinem eigenen Konto bei Slack an; Kairo Cloud gibt die Genehmigung an {{host}} weiter.",
         "noteUntilHere": "Funktioniert einmal, bis {{time}}. Melde dich dort mit deinem eigenen Konto bei Slack an.",
         "noteHere": "Funktioniert einmal. Melde dich dort mit deinem eigenen Konto bei Slack an.",
         "linkLabel": "Slack-Genehmigungslink",
@@ -29312,7 +29301,7 @@
     },
     "deepLink": {
       "missing": "Diese Unterhaltung ist auf diesem Computer nicht geöffnet.",
-      "unreachable": "{{hosts}} nicht erreichbar. Der Bot ist möglicherweise dort. Öffne den Link erneut, sobald Orca die Verbindung wiederherstellen kann.",
+      "unreachable": "{{hosts}} nicht erreichbar. Der Bot ist möglicherweise dort. Öffne den Link erneut, sobald Kairo die Verbindung wiederherstellen kann.",
       "pick": "Mehr als ein Computer hat einen Bot für diesen Link: {{hosts}}. Öffne ihn über die Seitenleiste.",
       "updateNeeded": "Aktualisiere Kairo auf {{hosts}}, um diesen Bot hier zu öffnen."
     },
@@ -29466,7 +29455,7 @@
       "heading": "Zugriffsanfragen",
       "decline": "Ablehnen",
       "full": "Entferne jemanden, bevor du {{person}} hinzufügst.",
-      "notOwner": "Diese Anfrage gilt für ein anderes Orca-Konto. Melde dich als Eigentümer des Bots an, um sie zu prüfen.",
+      "notOwner": "Diese Anfrage gilt für ein anderes Kairo-Konto. Melde dich als Eigentümer des Bots an, um sie zu prüfen.",
       "expired": "Diese Anfrage wurde bereits geöffnet oder ist abgelaufen. Öffne die Einstellungen des Bots, um zu sehen, was noch aussteht.",
       "failed": "Diese Anfrage konnte nicht geöffnet werden. Prüfe deine Verbindung und versuche es erneut.",
       "notHere": "Diese Anfrage gilt für einen Bot auf einem anderen Computer. Öffne den Link auf dem Computer, auf dem er läuft.",
@@ -29600,7 +29589,7 @@
       "errors": {
         "notFound": "Dieser Webhook wurde gelöscht.",
         "unavailable": "Webhooks sind gerade nicht verfügbar.",
-        "signedOut": "Pausiert, solange du von Orca abgemeldet bist."
+        "signedOut": "Pausiert, solange du von Kairo abgemeldet bist."
       },
       "calls": {
         "refused": "Abgelehnt ×{{count}}",
@@ -30186,8 +30175,8 @@
       "warnings": "{{count}} Warnungen",
       "nothingFound": "Nichts gefunden",
       "whereLine": "{{where}}, Zeile {{line}}",
-      "reconnect": "Melde dich erneut bei Orca an, um zu teilen.",
-      "signIn": "Melde dich bei Orca an, um zu teilen.",
+      "reconnect": "Melde dich erneut bei Kairo an, um zu teilen.",
+      "signIn": "Melde dich bei Kairo an, um zu teilen.",
       "receive": {
         "fromLinkMenu": "Aus einem Link…",
         "fromLink": "Aus einem Link",
@@ -30242,8 +30231,8 @@
         "prepareAgain": "Dieser Bot wurde inzwischen in einem anderen Fenster geteilt. Öffne „Bot teilen…“ erneut.",
         "stopped": "Dieser Link wurde deaktiviert. Veröffentliche erneut, um einen neuen Link zu erstellen.",
         "moved": "Dieser Link wurde an anderer Stelle aktualisiert. Öffne „Bot teilen…“ erneut, um ihn zu sehen.",
-        "unavailable": "Orca Cloud nimmt noch keine geteilten Bots an.",
-        "avatarRefused": "Orca Cloud hat das Bild des Bots abgelehnt. Wähle ein anderes Bild und versuche es erneut.",
+        "unavailable": "Kairo Cloud nimmt noch keine geteilten Bots an.",
+        "avatarRefused": "Kairo Cloud hat das Bild des Bots abgelehnt. Wähle ein anderes Bild und versuche es erneut.",
         "tooLarge": "Dieser Bot ist zu groß zum Teilen. Lass einen Teil des Gedächtnisses oder einige Skills weg und versuche es erneut."
       },
       "duplicateSkill": "Gleicher Name, in {{folder}} · nicht geteilt",
@@ -30263,9 +30252,9 @@
     },
     "host": {
       "errors": {
-        "signedOut": "Melde {{host}} bei Orca Cloud an, um {{service}} zu verbinden.",
-        "accountChanged": "Die Orca-Anmeldung von {{host}} hat sich geändert. Beginne noch einmal.",
-        "accountChangedHere": "Die Orca-Anmeldung dieses Computers hat sich geändert. Beginne noch einmal.",
+        "signedOut": "Melde {{host}} bei Kairo Cloud an, um {{service}} zu verbinden.",
+        "accountChanged": "Die Kairo-Anmeldung von {{host}} hat sich geändert. Beginne noch einmal.",
+        "accountChangedHere": "Die Kairo-Anmeldung dieses Computers hat sich geändert. Beginne noch einmal.",
         "notRouted": "Die Seite von {{service}} muss im Kairo-Browser für {{host}} geöffnet werden. Verbinde {{host}} erneut und beginne dann noch einmal."
       },
       "thisComputer": "diesem Computer",
@@ -30282,45 +30271,45 @@
         "start": "Auf {{host}} anmelden",
         "trust": "Alle, deren Gerät mit {{host}} gekoppelt ist, können die Konnektoren des dort angemeldeten Kontos nutzen.",
         "updateFirst": "Aktualisiere Kairo auf {{host}} und melde es dann von hier aus an.",
-        "unconfigured": "Kairo auf {{host}} wurde ohne Unterstützung für die Anmeldung bei Orca Cloud erstellt. Installiere dort die Release-Version von Kairo, um es anzumelden.",
-        "unread": "Die Orca-Anmeldung von {{host}} konnte nicht gelesen werden.",
+        "unconfigured": "Kairo auf {{host}} wurde ohne Unterstützung für die Anmeldung bei Kairo Cloud erstellt. Installiere dort die Release-Version von Kairo, um es anzumelden.",
+        "unread": "Die Kairo-Anmeldung von {{host}} konnte nicht gelesen werden.",
         "readAgain": "Erneut versuchen"
       },
       "notice": {
         "notReachingHost": "Slack, Linear und GitHub erreichen die Bots auf {{host}} nicht.",
         "notReaching": "Slack, Linear und GitHub erreichen {{name}} nicht.",
         "updateNeeded": "Aktualisiere Kairo auf {{host}}, um die Konnektoren von {{name}} von hier aus einzurichten.",
-        "unreachable": "{{host}} kann Orca Cloud nicht erreichen.",
-        "cantSave": "{{host}} kann keine Orca-Anmeldung speichern: {{reason}}",
+        "unreachable": "{{host}} kann Kairo Cloud nicht erreichen.",
+        "cantSave": "{{host}} kann keine Kairo-Anmeldung speichern: {{reason}}",
         "cantSaveNext": "Entsperre auf {{host}} den Schlüsselbund oder richte einen ein. Starte Kairo dort neu und melde den Host hier an.",
-        "lapsed": "Die Orca-Anmeldung von {{host}} für {{email}} hat sich geändert.",
-        "lapsedNoEmail": "Die Orca-Anmeldung von {{host}} hat sich geändert.",
-        "signedOut": "{{host}} ist bei Orca abgemeldet.",
+        "lapsed": "Die Kairo-Anmeldung von {{host}} für {{email}} hat sich geändert.",
+        "lapsedNoEmail": "Die Kairo-Anmeldung von {{host}} hat sich geändert.",
+        "signedOut": "{{host}} ist bei Kairo abgemeldet.",
         "linksBelong": "Die Konnektoren von {{name}} gehören zum Konto {{email}}.",
-        "signedOutFirst": "{{host}} ist bei Orca abgemeldet, daher kann {{name}} Slack, Linear oder GitHub noch nicht nutzen.",
-        "linksBelongElsewhere": "Die Konnektoren von {{name}} gehören zu einem anderen Orca-Konto."
+        "signedOutFirst": "{{host}} ist bei Kairo abgemeldet, daher kann {{name}} Slack, Linear oder GitHub noch nicht nutzen.",
+        "linksBelongElsewhere": "Die Konnektoren von {{name}} gehören zu einem anderen Kairo-Konto."
       }
     },
     "cloudSignIn": {
-      "automationScheduledOnly": "Läuft nur nach Zeitplan: Seine Ereignisse sind pausiert, solange du bei Orca abgemeldet bist",
-      "automationPaused": "Pausiert, solange bei Orca abgemeldet",
-      "botOff": "Bei Orca abgemeldet · Slack, Ereignisse, Teilen aus",
-      "accessRequests": "Zugriffsanfragen erfordern eine Orca-Anmeldung.",
+      "automationScheduledOnly": "Läuft nur nach Zeitplan: Seine Ereignisse sind pausiert, solange du bei Kairo abgemeldet bist",
+      "automationPaused": "Pausiert, solange bei Kairo abgemeldet",
+      "botOff": "Bei Kairo abgemeldet · Slack, Ereignisse, Teilen aus",
+      "accessRequests": "Zugriffsanfragen erfordern eine Kairo-Anmeldung.",
       "signIn": "Anmelden",
-      "slack": "Slack wird über Orca Cloud verbunden. Melde dich bei Orca an, um fortzufahren.",
-      "github": "GitHub wird über Orca Cloud verbunden. Melde dich bei Orca an, um fortzufahren.",
-      "linear": "Linear wird über Orca Cloud verbunden. Melde dich bei Orca an, um fortzufahren.",
+      "slack": "Slack wird über Kairo Cloud verbunden. Melde dich bei Kairo an, um fortzufahren.",
+      "github": "GitHub wird über Kairo Cloud verbunden. Melde dich bei Kairo an, um fortzufahren.",
+      "linear": "Linear wird über Kairo Cloud verbunden. Melde dich bei Kairo an, um fortzufahren.",
       "cancel": "Abbrechen",
       "paused": "Pausiert, solange abgemeldet",
       "needsSignIn": "Anmeldung erforderlich",
-      "toldBot": "Ich bin jetzt bei Orca Cloud angemeldet.",
-      "signedIn": "Bei Orca angemeldet",
+      "toldBot": "Ich bin jetzt bei Kairo Cloud angemeldet.",
+      "signedIn": "Bei Kairo angemeldet",
       "continue": "Weiter",
-      "webhooksChat": "Webhooks erfordern eine Orca-Cloud-Anmeldung. Ich erstelle den Webhook, sobald du angemeldet bist.",
-      "eventsChat": "{{source}}-Ereignisse erfordern eine Orca-Cloud-Anmeldung. Ich speichere diese Regel, sobald du angemeldet bist.",
-      "webhooksHostChat": "Für Webhooks muss {{host}} bei Orca Cloud angemeldet sein. Ich erstelle ihn, sobald das der Fall ist.",
-      "eventsHostChat": "Für {{source}}-Ereignisse muss {{host}} bei Orca Cloud angemeldet sein. Ich speichere diese Regel, sobald das der Fall ist.",
-      "webhooksNotReaching": "Orca Cloud erreicht {{name}} nicht. Deshalb lassen sich noch keine Webhooks erstellen."
+      "webhooksChat": "Webhooks erfordern eine Kairo-Cloud-Anmeldung. Ich erstelle den Webhook, sobald du angemeldet bist.",
+      "eventsChat": "{{source}}-Ereignisse erfordern eine Kairo-Cloud-Anmeldung. Ich speichere diese Regel, sobald du angemeldet bist.",
+      "webhooksHostChat": "Für Webhooks muss {{host}} bei Kairo Cloud angemeldet sein. Ich erstelle ihn, sobald das der Fall ist.",
+      "eventsHostChat": "Für {{source}}-Ereignisse muss {{host}} bei Kairo Cloud angemeldet sein. Ich speichere diese Regel, sobald das der Fall ist.",
+      "webhooksNotReaching": "Kairo Cloud erreicht {{name}} nicht. Deshalb lassen sich noch keine Webhooks erstellen."
     },
     "tabs": {
       "homeDetail": "Home: der Hauptchat des Bots. Hier findest du sein Gedächtnis, seine Automatisierungen und die Anfragen anderer.",
@@ -30334,7 +30323,7 @@
       "computerFoot": "Seine Konnektoren, Werkzeuge und Dateien liegen auf diesem Computer.",
       "pairedServer": "Gekoppelter Server · betreibt die Chats, Werkzeuge und Automatisierungen dieses Bots",
       "thisComputerDetail": "Dieser Computer",
-      "orcaAccount": "Orca-Konto",
+      "orcaAccount": "Kairo-Konto",
       "folder": "Ordner",
       "copyPath": "Pfad kopieren",
       "topicFiles": "Themendateien",
@@ -30518,7 +30507,7 @@
       "appAdded": "Die Google-App deines Teams wurde hinzugefügt",
       "disconnect": {
         "title": "Verbindung zu {{email}} trennen?",
-        "revokeNote": "Bots nutzen dieses Konto hier nicht mehr, und Google widerruft Orcas Zugriff überall, wo er erlaubt war.",
+        "revokeNote": "Bots nutzen dieses Konto hier nicht mehr, und Google widerruft Kairos Zugriff überall, wo er erlaubt war.",
         "removeNote": "Bots nutzen dieses Konto hier nicht mehr. Die Bot-Einstellungen bleiben erhalten. Über „Google verbinden“ aktivierst du die Nutzung des Kontos wieder.",
         "confirm": "Verbindung trennen",
         "remove": "Von diesem Computer entfernen",
@@ -30589,7 +30578,7 @@
       "importSetupFile": "Datei importieren",
       "hostChoice": {
         "description": "Wähle, wie sich {{bot}} bei deinem Gmail, Kalender und Drive anmeldet.",
-        "orca": "Von Orca gehostet",
+        "orca": "Von Kairo gehostet",
         "soon": "Bald",
         "orcaNote": "Mit Google anmelden.",
         "self": "Selbst gehostet",
@@ -30812,8 +30801,6 @@
     "installAgent": "{{agent}} installieren",
     "chatTag": "(Chat)",
     "agents": "Agenten",
-    "noChat": "Kein Chat für {{agent}}",
-    "noTerminal": "Kein Terminal für {{agent}}",
     "openAsChat": "Als Chat öffnen",
     "openAsTerminal": "Als Terminal öffnen"
   },
@@ -31216,6 +31203,7 @@
   },
   "workspaceCleanup": {
     "removal": {
+      "gitUnconfirmed": "Die Prüfung mit Git war nicht möglich, daher konnte die Bereinigung nicht abgeschlossen werden",
       "replacementCheckoutKept": "Der Ordner blieb erhalten, da ihn jetzt ein neuer Checkout nutzt"
     }
   }

@@ -1,6 +1,6 @@
 {
   "auto.App.03a14f6b5b": {
-    "ko": "페이지를 다시 시도하거나 다른 Orca 화면으로 이동하세요."
+    "ko": "페이지를 다시 시도하거나 다른 Kairo 화면으로 이동하세요."
   },
   "auto.App.8d1e160ed1": {
     "ko": "사이드바를 다시 시도하거나 탭을 전환해 이 화면을 다시 불러오세요."
@@ -507,7 +507,7 @@
     "ko": "워크트리"
   },
   "auto.components.automations.AutomationMissedRunGraceField.3d70c185c8": {
-    "ko": "Orca 또는 실행 호스트를 예약된 시간에 사용할 수 없었다면, 이 기간 안에 다시 사용 가능해졌을 때 Orca가 놓친 실행을 한 번 실행합니다. 더 오래된 놓친 실행은 건너뜁니다."
+    "ko": "Kairo 또는 실행 호스트를 예약된 시간에 사용할 수 없었다면, 이 기간 안에 다시 사용 가능해졌을 때 Orca가 놓친 실행을 한 번 실행합니다. 더 오래된 놓친 실행은 건너뜁니다."
   },
   "auto.components.automations.AutomationMissedRunGraceField.529dc6c0b7": {
     "ko": "유예 없음"
@@ -1398,7 +1398,7 @@
     "ko": "이 저장소"
   },
   "auto.components.right.sidebar.SourceControlAgentActionDialogForm.23280cbab1": {
-    "ko": "이 템플릿에는 {basePrompt}가 포함되어 있지 않아 에이전트가 Orca 기본 프롬프트를 받지 못합니다."
+    "ko": "이 템플릿에는 {basePrompt}가 포함되어 있지 않아 에이전트가 Kairo 기본 프롬프트를 받지 못합니다."
   },
   "auto.components.right.sidebar.SourceControlAgentActionDialogForm.6cefcdfba1": {
     "ko": "나중에 소스 제어 AI 설정에서 변경할 수 있습니다."
@@ -1629,7 +1629,7 @@
     "ko": "이 컴퓨터"
   },
   "auto.components.settings.BrowserPane.c0f85056d9": {
-    "ko": "이 Orca 서버의 브라우저 프로필입니다."
+    "ko": "이 Kairo 서버의 브라우저 프로필입니다."
   },
   "auto.components.settings.BrowserPane.cd47bc9622": {
     "ko": "새 브라우저 탭의 기본 프로필을 선택합니다. 쿠키를 가져오고 탭별로 프로필을 전환하려면 다음을 이용하세요:"
@@ -1749,7 +1749,7 @@
     "ko": "SSH 저장소는 원격 파일 시스템을 통해 읽힙니다. 스타터 생성은 워크스페이스 루트 구성으로 제한됩니다."
   },
   "auto.components.settings.MobileEmulatorExamples.4daa95f25a": {
-    "ko": "Orca CLI 스킬이 설치된 프로젝트의 Claude Code, Codex 또는 다른 에이전트에 이들 중 하나를 붙여넣으세요."
+    "ko": "Kairo CLI 스킬이 설치된 프로젝트의 Claude Code, Codex 또는 다른 에이전트에 이들 중 하나를 붙여넣으세요."
   },
   "auto.components.settings.MobileEmulatorSettingsPane.a4f1c82d90": {
     "ko": "비활성화됨"
@@ -1856,35 +1856,8 @@
   "auto.components.settings.RepositoryIconPicker.b2d7fd2116": {
     "ko": "아이콘"
   },
-  "auto.components.settings.RepositoryPane.addPlannedHost": {
-    "ko": "호스트 자리표시자 추가"
-  },
-  "auto.components.settings.RepositoryPane.addPlannedHostConfirm": {
-    "ko": "이 프로젝트를 이 호스트에서 사용할 예정이라는 사실만 기록합니다. 폴더 추가나 복제는 나중에 할 수 있습니다."
-  },
-  "auto.components.settings.RepositoryPane.addPlannedHostHelp": {
-    "ko": "이 호스트를 기억해 두고 나중에 프로젝트 추가를 완료합니다."
-  },
-  "auto.components.settings.RepositoryPane.addPlannedHostToHost": {
-    "ko": "{{host}} 추가"
-  },
-  "auto.components.settings.RepositoryPane.addProjectHost": {
-    "ko": "프로젝트를 호스트에 추가"
-  },
-  "auto.components.settings.RepositoryPane.addProjectHostHelp": {
-    "ko": "이 프로젝트를 추가로 사용할 위치를 선택하세요."
-  },
-  "auto.components.settings.RepositoryPane.browseFolder": {
-    "ko": "폴더 찾아보기"
-  },
-  "auto.components.settings.RepositoryPane.browseFolderHelp": {
-    "ko": "이 호스트의 기존 체크아웃 또는 폴더를 사용합니다."
-  },
   "auto.components.settings.RepositoryPane.cloneFromUrl": {
     "ko": "URL에서 복제"
-  },
-  "auto.components.settings.RepositoryPane.cloneFromUrlHelp": {
-    "ko": "이 저장소를 선택한 호스트에 복제합니다."
   },
   "auto.components.settings.RepositoryPane.cloneHost": {
     "ko": "복제"
@@ -1895,35 +1868,17 @@
   "auto.components.settings.RepositoryPane.cloningHost": {
     "ko": "복제 중..."
   },
-  "auto.components.settings.RepositoryPane.creatingPendingSetup": {
-    "ko": "추가 중..."
-  },
   "auto.components.settings.RepositoryPane.existingFolder": {
     "ko": "기존 폴더"
   },
   "auto.components.settings.RepositoryPane.hostSetupBlockedVersion": {
-    "ko": "Orca 서버 버전이 호환되지 않습니다."
+    "ko": "Kairo 서버 버전이 호환되지 않습니다."
   },
   "auto.components.settings.RepositoryPane.hostSetupCheckingCapability": {
     "ko": "호스트 기능 확인 중"
   },
   "auto.components.settings.RepositoryPane.hostSetupMissingCapability": {
     "ko": "프로젝트를 설정하려면 이 호스트의 Orca를 업데이트하세요."
-  },
-  "auto.components.settings.RepositoryPane.hostSetupStateError": {
-    "ko": "오류"
-  },
-  "auto.components.settings.RepositoryPane.hostSetupStateNotSetUp": {
-    "ko": "설정되지 않음"
-  },
-  "auto.components.settings.RepositoryPane.hostSetupStateSettingUp": {
-    "ko": "설정 중"
-  },
-  "auto.components.settings.RepositoryPane.hostSetupStateUnsupported": {
-    "ko": "지원되지 않음"
-  },
-  "auto.components.settings.RepositoryPane.otherWaysToAdd": {
-    "ko": "다른 추가 방법"
   },
   "auto.components.settings.RepositoryPane.projectRuntime": {
     "ko": "프로젝트 런타임"
@@ -2154,7 +2109,7 @@
     "ko": "사용자 지정 및 커뮤니티 테마를 자동으로 가져오려면 Warp 테마 폴더에 YAML 파일로 저장되어 있어야 합니다. Warp의 공개 테마 저장소를 복제했다면 ‘폴더 선택’을 눌러 복제한 폴더에서 테마를 가져오세요."
   },
   "auto.components.settings.WarpThemeImportModal.description": {
-    "ko": "Warp 테마를 Orca 터미널 테마로 가져옵니다."
+    "ko": "Warp 테마를 Kairo 터미널 테마로 가져옵니다."
   },
   "auto.components.settings.WarpThemeImportModal.found_in_source": {
     "ko": " ({{value0}})"
@@ -2193,7 +2148,7 @@
     "ko": "Warp에서 테마 가져오기"
   },
   "auto.components.settings.WarpThemeImportModal.yaml_description": {
-    "ko": "YAML 파일(Warp 형식)을 Orca 터미널 테마로 가져옵니다."
+    "ko": "YAML 파일(Warp 형식)을 Kairo 터미널 테마로 가져옵니다."
   },
   "auto.components.settings.WarpThemeImportModal.yaml_no_themes_found": {
     "ko": "선택한 파일에서 테마를 찾을 수 없습니다."
@@ -2733,13 +2688,13 @@
     "ko": "사용량"
   },
   "auto.components.settings.providerAccountScope.localRateLimit": {
-    "ko": "{{value0}} API 예산은 이 데스크톱 클라이언트의 CLI에서 가져옵니다. 서버 소유 예산을 보려면 설정 > 원격 Orca 서버 > 고급을 사용하세요."
+    "ko": "{{value0}} API 예산은 이 데스크톱 클라이언트의 CLI에서 가져옵니다. 서버 소유 예산을 보려면 설정 > 원격 Kairo 서버 > 고급을 사용하세요."
   },
   "auto.components.settings.providerAccountScope.remoteServer": {
     "ko": "원격 서버: {{value0}}"
   },
   "auto.components.settings.providerAccountScope.remoteServerRateLimit": {
-    "ko": "{{value0}} API 예산은 이 원격 서버의 CLI에서 가져옵니다. 다른 기본 런타임 예산을 보려면 설정 > 원격 Orca 서버 > 고급을 사용하세요."
+    "ko": "{{value0}} API 예산은 이 원격 서버의 CLI에서 가져옵니다. 다른 기본 런타임 예산을 보려면 설정 > 원격 Kairo 서버 > 고급을 사용하세요."
   },
   "auto.components.settings.quick.commands.search.2d8aff42be": {
     "ko": "실행"
@@ -2844,7 +2799,7 @@
     "ko": "TUI"
   },
   "auto.components.settings.shortcuts.search.afda131738": {
-    "ko": "Orca 먼저"
+    "ko": "Kairo 먼저"
   },
   "auto.components.settings.shortcuts.search.ca6a0c2df7": {
     "ko": "단축키"
@@ -3108,13 +3063,13 @@
     "ko": "버퍼"
   },
   "auto.components.settings.terminal.search.warp_import.description": {
-    "ko": "Warp 테마를 Orca 터미널 테마로 가져옵니다."
+    "ko": "Warp 테마를 Kairo 터미널 테마로 가져옵니다."
   },
   "auto.components.settings.terminal.search.warp_import.title": {
     "ko": "Warp에서 테마 가져오기"
   },
   "auto.components.settings.terminal.search.yaml_import.description": {
-    "ko": "테마 YAML 파일을 Orca 터미널 테마로 가져옵니다."
+    "ko": "테마 YAML 파일을 Kairo 터미널 테마로 가져옵니다."
   },
   "auto.components.settings.terminal.search.yaml_import.title": {
     "ko": "YAML에서 가져오기"
@@ -3303,7 +3258,7 @@
     "ko": "{{value0}}을(를) 제거할까요?"
   },
   "auto.components.sidebar.HostRemoveDialog.4d5e6f7a8b": {
-    "ko": "이 작업은 이 서버를 제거할 수 있는 Orca 서버 설정을 엽니다."
+    "ko": "이 작업은 이 서버를 제거할 수 있는 Kairo 서버 설정을 엽니다."
   },
   "auto.components.sidebar.HostRemoveDialog.5e6f7a8b9c": {
     "ko": "이 컴퓨터에서 저장된 SSH 호스트와 인증 정보를 제거합니다. 원격 파일은 삭제되지 않습니다."
@@ -3492,7 +3447,7 @@
     "ko": "읽지 않음:"
   },
   "auto.components.sidebar.WorktreeVisibilityDialog.83a5ba8dd1": {
-    "ko": "Orca 외부 워크트리"
+    "ko": "Kairo 외부 워크트리"
   },
   "auto.components.sidebar.add.repo.local.start.actions.runtimeBrowseDescription": {
     "ko": "이 호스트의 기존 Git 저장소 또는 폴더"
@@ -3630,7 +3585,7 @@
     "ko": "사용량 개요 새로고침"
   },
   "auto.components.stats.stats.search.26bb901fcd": {
-    "ko": "Orca 통계, Claude/Codex/OpenCode 통합 사용량 분석, 토큰, 캐시, 모델, 세션"
+    "ko": "Kairo 통계, Claude/Codex/OpenCode 통합 사용량 분석, 토큰, 캐시, 모델, 세션"
   },
   "auto.components.stats.usage.overview.sections.1dd166c920": {
     "ko": "적음"
@@ -3903,7 +3858,7 @@
     "ko": "SSH를 통해 기존 머신의 파일, 터미널, Git, 워크스페이스를 사용합니다."
   },
   "auto.hooks.useSettingsNavigationMetadata.3d65d3f1b9": {
-    "ko": "Orca 및 코딩 에이전트의 모바일 에뮬레이터 지원을 구성합니다."
+    "ko": "Kairo 및 코딩 에이전트의 모바일 에뮬레이터 지원을 구성합니다."
   },
   "auto.hooks.useSettingsNavigationMetadata.40d80bad8a": {
     "ko": "베타"
@@ -3966,7 +3921,7 @@
     "ko": "리소스 관리자를 표시합니다. 클릭하면 CPU, 메모리, 세션, 데몬 제어, 워크스페이스 디스크 스캔을 볼 수 있습니다."
   },
   "settings.appearance.statusBar.sshToggleDescription": {
-    "ko": "사용 가능한 SSH 및 원격 Orca 호스트가 있으면 표시합니다."
+    "ko": "사용 가능한 SSH 및 원격 Kairo 호스트가 있으면 표시합니다."
   },
   "auto.components.right.sidebar.AiVaultPanelControls.selectAllAgents": {
     "ko": "모두 선택"
@@ -3987,7 +3942,7 @@
     "ko": "대시보드 닫기"
   },
   "dashboardPopout.recoverableError.title": {
-    "ko": "Orca 대시보드에서 오류가 발생했습니다."
+    "ko": "Kairo 대시보드에서 오류가 발생했습니다."
   },
   "dashboardPopout.recoverableError.description": {
     "ko": "대시보드 렌더링을 완료하지 못했습니다. 다시 시도해 다시 마운트하거나 다시 열어 보세요."
@@ -4110,7 +4065,7 @@
     "ko": "커서 모양"
   },
   "auto.components.settings.TerminalAppearanceSection.d455f2ef4f": {
-    "ko": "Orca 터미널 창의 기본 커서 모양입니다."
+    "ko": "Kairo 터미널 창의 기본 커서 모양입니다."
   },
   "auto.components.settings.TerminalAppearanceSection.048aac8a64": {
     "ko": "터미널 타이포그래피"
@@ -4173,7 +4128,7 @@
     "ko": "터미널 커서의 불투명도입니다."
   },
   "auto.components.settings.terminal.search.275a9d6395": {
-    "ko": "Orca 터미널 창의 기본 커서 모양입니다."
+    "ko": "Kairo 터미널 창의 기본 커서 모양입니다."
   },
   "auto.components.settings.terminal.search.98c18f2c77": {
     "ko": "터미널 텍스트 글꼴 두께를 제어합니다."
@@ -4326,7 +4281,7 @@
     "ko": "터미널이 보호된 파일을 읽지 못하면 작업을 저장한 뒤 터미널 → 세션 관리에서 닫으세요. 새 터미널도 영향을 받는다면 데몬을 다시 시작하세요. 다시 시작하면 현재 터미널이 모두 닫힙니다."
   },
   "auto.components.settings.CliSection.e8012c03a1": {
-    "ko": "에이전트가 Orca 워크스페이스, 터미널 및 진행 명령을 사용할 수 있도록 합니다."
+    "ko": "에이전트가 Kairo 워크스페이스, 터미널 및 진행 명령을 사용할 수 있도록 합니다."
   },
   "auto.components.settings.CliSection.36a6f919ba": {
     "ko": "에이전트가 Orca를 활용해 워크스페이스, 터미널 및 진행 상황을 관리할 수 있도록 합니다."
@@ -4398,10 +4353,10 @@
     "ko": "{{value0}}개 오프라인"
   },
   "auto.components.settings.GeneralRemoteServerUpdates.title": {
-    "ko": "원격 Orca 서버"
+    "ko": "원격 Kairo 서버"
   },
   "auto.components.settings.GeneralRemoteServerUpdates.description": {
-    "ko": "이 클라이언트에서 페어링된 Orca 서버를 확인하고 업데이트합니다."
+    "ko": "이 클라이언트에서 페어링된 Kairo 서버를 확인하고 업데이트합니다."
   },
   "auto.components.settings.GeneralRemoteServerUpdates.reviewServers": {
     "ko": "서버 업데이트 확인"
@@ -4422,10 +4377,10 @@
     "ko": "이 서버 업데이트"
   },
   "auto.components.settings.RemoteServerUpdateDialog.title": {
-    "ko": "원격 Orca 서버 업데이트"
+    "ko": "원격 Kairo 서버 업데이트"
   },
   "auto.components.settings.RemoteServerUpdateDialog.description": {
-    "ko": "페어링된 서버를 확인하고, 지원되는 설치본을 이 Orca 클라이언트에서 업데이트합니다."
+    "ko": "페어링된 서버를 확인하고, 지원되는 설치본을 이 Kairo 클라이언트에서 업데이트합니다."
   },
   "auto.components.settings.RemoteServerUpdateDialog.restartWarning": {
     "ko": "업데이트하면 이 서버들이 다시 시작됩니다. {{value0}} 및 {{value1}}의 연결이 잠시 끊길 수 있습니다."
@@ -4590,7 +4545,7 @@
     "ko": "Z.AI 브라우저 로그인"
   },
   "auto.components.settings.ExperimentalPane.agentHibernation.copy": {
-    "ko": "설정된 유휴 시간이 지난 백그라운드 에이전트 터미널을 중지하고, 다시 열 때 지원되는 세션을 재개합니다. 에이전트 절전은 Orca에서 시작한 에이전트의 시작 옵션을 보존합니다. 수동으로 시작한 에이전트는 현재 Orca 기본값으로 재개될 수 있습니다. 안전 모델을 조정하는 동안 제공되는 실험적 기능입니다."
+    "ko": "설정된 유휴 시간이 지난 백그라운드 에이전트 터미널을 중지하고, 다시 열 때 지원되는 세션을 재개합니다. 에이전트 절전은 Orca에서 시작한 에이전트의 시작 옵션을 보존합니다. 수동으로 시작한 에이전트는 현재 Kairo 기본값으로 재개될 수 있습니다. 안전 모델을 조정하는 동안 제공되는 실험적 기능입니다."
   },
   "auto.components.settings.ExperimentalPane.agentHibernation.description": {
     "ko": "설정된 유휴 시간이 지난 백그라운드 에이전트 터미널을 중지하고, 다시 열 때 지원되는 세션을 재개합니다."
@@ -4599,7 +4554,7 @@
     "ko": "에이전트"
   },
   "auto.components.settings.experimental.search.agentHibernation.description": {
-    "ko": "설정된 유휴 시간이 지난 백그라운드 에이전트 터미널을 중지하고, 다시 열 때 지원되는 세션을 재개합니다. 에이전트 절전은 Orca에서 시작한 에이전트의 시작 옵션을 보존합니다. 수동으로 시작한 에이전트는 현재 Orca 기본값으로 재개될 수 있습니다."
+    "ko": "설정된 유휴 시간이 지난 백그라운드 에이전트 터미널을 중지하고, 다시 열 때 지원되는 세션을 재개합니다. 에이전트 절전은 Orca에서 시작한 에이전트의 시작 옵션을 보존합니다. 수동으로 시작한 에이전트는 현재 Kairo 기본값으로 재개될 수 있습니다."
   },
   "auto.components.settings.experimental.search.newWorktreeCardStyle.worktree": {
     "ko": "워크트리"
@@ -4806,10 +4761,10 @@
     "ko": "에이전트 오케스트레이션"
   },
   "auto.components.settings.MobileEmulatorAgentControlRow.d94ca6a623": {
-    "ko": "에이전트가 모바일 에뮬레이터 제어를 포함하여 Orca CLI 명령을 사용할 수 있도록 합니다."
+    "ko": "에이전트가 모바일 에뮬레이터 제어를 포함하여 Kairo CLI 명령을 사용할 수 있도록 합니다."
   },
   "auto.components.settings.MobileEmulatorAgentControlRow.ff4b7e65d6": {
-    "ko": "코딩 에이전트가 Orca CLI 명령을 사용하여 활성 모바일 에뮬레이터를 제어하도록 합니다."
+    "ko": "코딩 에이전트가 Kairo CLI 명령을 사용하여 활성 모바일 에뮬레이터를 제어하도록 합니다."
   },
   "auto.components.settings.MobileEmulatorAgentControlRow.2a674aa810": {
     "ko": "에이전트 모바일 에뮬레이터 제어"
@@ -4821,13 +4776,13 @@
     "ko": "새 모바일 에뮬레이터 작업을 표시하고 에이전트가 활성 에뮬레이터에 연결할 수 있도록 합니다."
   },
   "auto.components.settings.MobileEmulatorSettingsPane.bc39d0f115": {
-    "ko": "Orca 및 코딩 에이전트에 대한 모바일 에뮬레이터 지원을 구성합니다."
+    "ko": "Kairo 및 코딩 에이전트에 대한 모바일 에뮬레이터 지원을 구성합니다."
   },
   "auto.components.settings.MobileEmulatorSettingsPane.b2fd62ea75": {
     "ko": "새 에뮬레이터 탭 및 에이전트 연결 명령을 위한 기본 장치입니다. 자동 선택은 이미 실행 중인 장치를 선호합니다."
   },
   "auto.components.settings.Settings.01f9d36292": {
-    "ko": "Orca 및 코딩 에이전트에 대한 모바일 에뮬레이터 지원을 구성합니다."
+    "ko": "Kairo 및 코딩 에이전트에 대한 모바일 에뮬레이터 지원을 구성합니다."
   },
   "auto.components.settings.mobile.emulator.search.f8b871d655": {
     "ko": "에이전트 CLI"
@@ -4839,7 +4794,7 @@
     "ko": "에이전트 에뮬레이터"
   },
   "auto.components.settings.mobile.emulator.search.9595354cff": {
-    "ko": "Orca 및 코딩 에이전트에 대한 모바일 에뮬레이터 지원을 구성합니다."
+    "ko": "Kairo 및 코딩 에이전트에 대한 모바일 에뮬레이터 지원을 구성합니다."
   },
   "auto.components.settings.MobileEmulatorSdkStatus.b94ff260e6": {
     "ko": "Android Studio 다운로드"
@@ -4864,12 +4819,6 @@
   },
   "auto.components.settings.RepositoryPane.8984d06520": {
     "ko": "워크트리를 생성할 때 사용할 기본 기준 브랜치 또는 참조입니다."
-  },
-  "auto.components.settings.RepositoryPane.hostStateDisconnected": {
-    "ko": "연결 끊김"
-  },
-  "auto.components.settings.RepositoryPane.hostStateUnknown": {
-    "ko": "알 수 없음"
   },
   "auto.components.settings.RepositoryPane.nestedHostLabel": {
     "ko": "{{value0}} ({{value1}} 경유)"
@@ -4968,7 +4917,7 @@
     "ko": "링크가 Orca에서 열리므로, {{chord}}+클릭 시 시스템 기본 브라우저에서 대신 열립니다."
   },
   "auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionOrca": {
-    "ko": "링크가 시스템 기본 브라우저에서 열립니다. 활성화하면 {{chord}}+클릭 시 Orca 내장 브라우저에서 대신 열립니다."
+    "ko": "링크가 시스템 기본 브라우저에서 열립니다. 활성화하면 {{chord}}+클릭 시 Kairo 내장 브라우저에서 대신 열립니다."
   },
   "auto.components.settings.BrowserTerminalLinkActionsSetting.actionsLabel": {
     "ko": "동작 메뉴 표시"
@@ -4980,7 +4929,7 @@
     "ko": "공개 목록에 표시되지 않는 링크로 스킬을 공유하세요. 링크가 있는 사람은 누구나 설치할 수 있습니다."
   },
   "auto.components.settings.shareSkills.allowAgentPublishing": {
-    "ko": "에이전트와 Orca CLI의 스킬 링크 게시 허용"
+    "ko": "에이전트와 Kairo CLI의 스킬 링크 게시 허용"
   },
   "auto.components.settings.shareSkills.allowAgentPublishingDescription": {
     "ko": "설치된 스킬 중 명령에 이름을 명시한 스킬을 게시하도록 허용합니다. 스킬 폴더에는 스크립트, 설정 또는 비밀정보가 포함될 수 있으므로 기본적으로 꺼져 있습니다."
@@ -5142,16 +5091,16 @@
     "ko": "계속"
   },
   "auto.components.settings.SshTargetForm.allowRemoteCliControl": {
-    "ko": "이 호스트가 워크스페이스의 Orca 브라우저 탭을 제어하도록 허용"
+    "ko": "이 호스트가 워크스페이스의 Kairo 브라우저 탭을 제어하도록 허용"
   },
   "auto.components.settings.SshTargetForm.allowRemoteCliControlHelp": {
-    "ko": "새 호스트에서는 기본적으로 켜져 있습니다. 이 호스트의 에이전트와 orca 명령은 이 호스트의 워크스페이스에서만, 연결되어 있는 동안에만 이 데스크톱의 Orca 브라우저 탭을 열고 읽고 사용할 수 있습니다. 제어 중인 탭에는 호스트 이름이 표시됩니다. 이 호스트에서 이전 버전의 Orca가 시작한 터미널에서 orca 오케스트레이션 명령을 실행하려면 이 설정도 켜져 있어야 합니다. 파일, 클립보드, 쿠키는 읽을 수 없습니다."
+    "ko": "새 호스트에서는 기본적으로 켜져 있습니다. 이 호스트의 에이전트와 orca 명령은 이 호스트의 워크스페이스에서만, 연결되어 있는 동안에만 이 데스크톱의 Kairo 브라우저 탭을 열고 읽고 사용할 수 있습니다. 제어 중인 탭에는 호스트 이름이 표시됩니다. 이 호스트에서 이전 버전의 Orca가 시작한 터미널에서 orca 오케스트레이션 명령을 실행하려면 이 설정도 켜져 있어야 합니다. 파일, 클립보드, 쿠키는 읽을 수 없습니다."
   },
   "auto.components.settings.AdvancedNetworkSettingsSection.3e431564b5": {
     "ko": "localhost, 127.0.0.1, *.internal"
   },
   "auto.components.settings.AdvancedNetworkSettingsSection.823e0f15b1": {
-    "ko": "Orca 네트워크 요청 및 로컬 터미널의 자식 프로세스에 사용할 프록시 URL입니다."
+    "ko": "Kairo 네트워크 요청 및 로컬 터미널의 자식 프로세스에 사용할 프록시 URL입니다."
   },
   "auto.components.settings.cli.source.control.integration.cards.d5b3be8ecd": {
     "ko": "다시 확인"
@@ -5238,10 +5187,10 @@
     "ko": "휴대폰에서 터미널과 에이전트를 제어하세요."
   },
   "auto.components.settings.MobileRelayBetaNotice.notice": {
-    "ko": "Orca Relay는 베타 버전입니다."
+    "ko": "Kairo Relay는 베타 버전입니다."
   },
   "auto.components.settings.MobilePairingConnectionOptions.relaySignInDetail": {
-    "ko": "이 데스크톱에서 Orca에 로그인하고 휴대폰 연결을 Orca 서버를 통해 전달합니다. LAN 연결에는 계정이 필요하지 않습니다."
+    "ko": "이 데스크톱에서 Orca에 로그인하고 휴대폰 연결을 Kairo 서버를 통해 전달합니다. LAN 연결에는 계정이 필요하지 않습니다."
   },
   "auto.components.settings.SshPassphraseDialog.ce4fdf7914": {
     "ko": "다음 연결 대상에 사용할 SSH 키의 암호 문구를 입력하세요:"

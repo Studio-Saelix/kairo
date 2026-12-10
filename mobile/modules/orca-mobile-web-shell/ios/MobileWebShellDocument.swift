@@ -238,6 +238,8 @@ final class MobileWebShellDocument: NSObject, WKNavigationDelegate, WKUIDelegate
 
   override init() {
     let configuration = WKWebViewConfiguration()
+    // Keep iPadOS on mobile viewport and touch semantics instead of desktop mode's viewport-ignoring mouse simulation.
+    configuration.defaultWebpagePreferences.preferredContentMode = .mobile
     configuration.allowsInlineMediaPlayback = true
     configuration.mediaTypesRequiringUserActionForPlayback = .all
     // WebKit cannot disable DOM storage/databases; isolate with a non-persistent store, per-session origin and unmount destruction.
@@ -257,6 +259,8 @@ final class MobileWebShellDocument: NSObject, WKNavigationDelegate, WKUIDelegate
     webView.backgroundColor = .clear
     webView.scrollView.backgroundColor = .clear
     webView.scrollView.contentInsetAdjustmentBehavior = .never
+    // Root document is full-viewport (body overflow:hidden); prevent outer rubber-banding while inner scrollers keep bounce.
+    webView.scrollView.bounces = false
     hideKeyboardAccessoryBar(of: webView)
     ignoreKeyboardNotifications(in: webView)
     for name in [
@@ -627,7 +631,7 @@ final class MobileWebShellDocument: NSObject, WKNavigationDelegate, WKUIDelegate
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
     MobileWebShellWarmUp.release()
     clearBridgeTarget()
-    // Jetsam takes WebContent while Orca is backgrounded; the report can arrive as the app resumes, before it is active.
+    // Jetsam takes WebContent while Kairo is backgrounded; the report can arrive as the app resumes, before it is active.
     let background = webView.window == nil || UIApplication.shared.applicationState != .active
     emit(loadState.failed(.renderProcessGone, background: background))
   }

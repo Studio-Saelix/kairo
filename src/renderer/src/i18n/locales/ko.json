@@ -186,7 +186,8 @@
         "gitBlameKeywordAuthor": "작성자",
         "gitBlameKeywordCommit": "커밋",
         "gitBlameToggleDescription": "커서가 있는 줄의 작성자와 경과 시간을 표시합니다. 클릭하면 커밋이 열립니다.",
-        "antigravityToggleDescription": "활성 워크스페이스에 대한 Antigravity 구독 사용량을 표시합니다."
+        "antigravityToggleDescription": "활성 워크스페이스에 대한 Antigravity 구독 사용량을 표시합니다.",
+        "deepseekToggleDescription": "DeepSeek API 선불 잔액을 표시합니다."
       },
       "menuBarIcon": {
         "description": "macOS 메뉴 바에 Kairo 바로가기 및 활동 표시기를 유지합니다.",
@@ -592,6 +593,7 @@
       "modelListFallback": "기본 제공 목록입니다. Kairo가 이 호스트에서 모델 목록을 가져오지 못했습니다.",
       "chatUnavailableOnWindows": "{{value0}} Chat은 아직 Windows에서 사용할 수 없으므로 이 호스트에서는 {{value0}}이(가) 터미널에서 열립니다. macOS 또는 Linux 호스트의 채팅은 계속 사용할 수 있습니다.",
       "undetectedCommandHint": "{{agent}} CLI가 PATH 외부에 설치되어 있다면 이 호스트의 실행 파일 전체 경로를 입력하세요.",
+      "chatCommandTerminalOnly": "“명령” 설정은 {{agent}}을(를) CLI로 열 때만 적용됩니다. 채팅은 {{command}}(으)로 {{agent}}을(를) 실행합니다.",
       "agentActions": "{{agent}} 작업",
       "showAgentDetails": "{{agent}} 세부 정보 표시",
       "hideAgentDetails": "{{agent}} 세부 정보 숨기기",
@@ -1028,11 +1030,11 @@
       },
       "notifyCouldNotFinishOnHostDescription": "자동화 실행이나 워커가 실패할 때. {{host}}에 페어링된 휴대폰만 알림을 받습니다.",
       "group": {
-        "noAccount": "Orca 계정",
+        "noAccount": "Kairo 계정",
         "notSignedIn": "로그인되지 않음 · {{computers}}",
         "yourAccount": "내 계정 · {{computers}}",
-        "signedOut": "Orca에서 로그아웃됨",
-        "signInChanged": "Orca 로그인이 변경됨",
+        "signedOut": "Kairo에서 로그아웃됨",
+        "signInChanged": "Kairo 로그인이 변경됨",
         "updateNeeded": "여기서 봇을 관리하려면 {{host}}의 Kairo를 업데이트하세요",
         "offline": "{{host}}에 연결할 수 없음"
       },
@@ -1227,7 +1229,7 @@
       "openFailed": "브라우저를 열 수 없습니다. 다시 시도하세요."
     },
     "mobile": {
-      "teamDisabledRelay": "팀에서 Orca Relay를 꺼 두었습니다. LAN을 사용하세요."
+      "teamDisabledRelay": "팀에서 Kairo Relay를 꺼 두었습니다. LAN을 사용하세요."
     },
     "computerUse": {
       "teamDisabled": "팀에서 컴퓨터 사용을 꺼 두었습니다."
@@ -1239,7 +1241,9 @@
       "teamDisabled": "팀에서 컴퓨터 절전 방지를 꺼 두었습니다."
     },
     "artifacts": {
-      "teamDisabled": "팀에서 아티팩트 공유를 꺼 두었습니다."
+      "teamDisabled": "팀에서 아티팩트 공유를 꺼 두었습니다.",
+      "hostReadFailed": "{{host}}에서 아티팩트 게시 설정을 불러올 수 없습니다.",
+      "hostUnsupported": "{{host}}에서는 아티팩트를 게시할 수 없습니다."
     },
     "navigation": {
       "accounts": {
@@ -1354,7 +1358,7 @@
         "title": "탭"
       },
       "about": {
-        "title": "Orca 업데이트",
+        "title": "Kairo 업데이트",
         "version": "Kairo {{version}}"
       },
       "inlineBlameTitle": "인라인 Git blame",
@@ -1543,7 +1547,7 @@
       "sectionTitle": "다른 컴퓨터에서 온 메시지",
       "tooltip": "허용된 컴퓨터의 에이전트는 여기 있는 봇에게 메시지와 요청을 보낼 수 있습니다.",
       "switchLabel": "{{server}}의 에이전트가 여기 있는 봇에게 메시지를 보내도록 허용",
-      "updateServer": "{{server}}의 Orca를 업데이트하세요",
+      "updateServer": "{{server}}의 Kairo를 업데이트하세요",
       "sharedAgent": "{{agent}} (공유됨)"
     },
     "about": {
@@ -1605,7 +1609,7 @@
         "checkForUpdates": "업데이트 확인"
       },
       "channel": {
-        "unknownVersion": "Orca {{version}}은(는) 릴리스 빌드가 아니어서 여기서 채널을 변경할 수 없습니다.",
+        "unknownVersion": "Kairo {{version}}은(는) 릴리스 빌드가 아니어서 여기서 채널을 변경할 수 없습니다.",
         "running": "실행 중",
         "title": "채널",
         "switch": "전환",
@@ -1905,7 +1909,6 @@
           "localBaseRefNotUpdatedDirty": "{{value0}}에 커밋되지 않은 변경 사항이 있습니다.",
           "localBaseRefNotUpdatedNotFastForward": "{{value0}}에 로컬 전용 커밋이 있습니다.",
           "localBaseRefNotUpdatedError": "Git 오류입니다.",
-          "0216895fb5": "브랜치를 삭제하지 못했습니다.",
           "5366d13eec": "워크스페이스가 삭제되었고 브랜치는 유지되었습니다",
           "2e17f825d4": "워크트리가 삭제되었고 브랜치는 유지되었습니다",
           "runtimeScopeForbiddenTitle": "이 연결은 제한된(모바일) 액세스입니다",
@@ -1988,11 +1991,11 @@
             "319d7cf39b": "클라우드 프로필이 생성되었습니다",
             "d6e764e7db": "이 프로필을 다시 연결하세요",
             "f0c9e11a6d": "클라우드 프로필을 생성하지 못했습니다",
-            "8b8fa73174": "Orca Cloud 로그인이 구성되어 있지 않습니다",
+            "8b8fa73174": "Kairo Cloud 로그인이 구성되어 있지 않습니다",
             "33290e88ed": "프로필을 연결하지 못했습니다",
             "9fcb07a796": "프로필이 연결되었습니다",
             "2f6c78a039": "프로필 인증을 새로고침하지 못했습니다",
-            "a37b5e6d37": "Orca에서 로그아웃했습니다",
+            "a37b5e6d37": "Kairo에서 로그아웃했습니다",
             "83600521e7": "로그아웃하지 못했습니다",
             "76deec8f58": "조직을 전환하지 못했습니다",
             "7d4bc516ee": "프로필을 전환하지 못했습니다",
@@ -2134,11 +2137,6 @@
       },
       "floating": {
         "workspace": {
-          "tab": {
-            "creation": {
-              "f3785eddc2": "새 브라우저 탭"
-            }
-          },
           "availability": {
             "desktopOnly": "데스크톱 앱에서만 사용할 수 있습니다."
           }
@@ -3973,7 +3971,6 @@
         "0037b21794": "저장하지 않음",
         "21295c6b8c": "저장되지 않은 변경사항",
         "5c1d2a32bb": "편집기 로드 중...",
-        "f0600556b3": "제목 없는 markdown 파일을 생성하지 못했습니다.",
         "37da0d736f": "새 브라우저 탭",
         "a2a279b32a": "저장 시간이 초과되었거나 실패했습니다. 닫기 전에 오류를 수정하세요.",
         "46e08bc5c8": "이 파일에는 저장되지 않은 변경사항이 있습니다.",
@@ -4790,7 +4787,8 @@
             "terminalProcessLimit": "시스템에서 터미널 프로세스를 더 시작할 수 없습니다. 사용하지 않는 터미널을 닫거나 불필요한 프로세스를 종료한 후 다시 시도하세요.",
             "hostTerminalCap": "호스트에서 이미 Kairo가 허용하는 최대 개수의 터미널이 실행 중입니다. 더 이상 필요 없는 터미널을 닫은 후 다시 시도하세요.",
             "ownerHostMismatch": "이 터미널의 저장된 세션은 다른 호스트 연결에 속해 있어 Kairo가 여기에서 다시 연결할 수 없습니다. 계속하려면 새 터미널을 여세요.",
-            "copyErrorDetails": "오류 세부 정보 복사"
+            "copyErrorDetails": "오류 세부 정보 복사",
+            "wslBridgeDistroMissing": "이 프로젝트의 파일은 해당 배포판에 있습니다. 배포판을 제거했다면 다시 설치하거나 가져오거나, Kairo에서 프로젝트를 제거하세요."
           },
           "TerminalProcessExitOverlay": {
             "capacityTitle": "Git Bash 콘솔 한도에 도달했습니다",
@@ -5440,7 +5438,8 @@
             "staleCodexSessions_other": "Codex 세션 {{count}}개가 아직 이전 계정을 사용하고 있습니다.",
             "windowWeeks": "{{value0}}주",
             "museUsageMenu": "Muse 사용량",
-            "antigravityUsageMenu": "Antigravity 사용량"
+            "antigravityUsageMenu": "Antigravity 사용량",
+            "deepseekUsageMenu": "DeepSeek 잔액"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "계정 연결",
@@ -5862,6 +5861,16 @@
           "UsageDisplayToggle": {
             "showRemaining": "남은 사용량 표시",
             "showUsed": "사용한 사용량 표시"
+          },
+          "prepaidBalance": {
+            "balanceTitle": "잔액",
+            "currencyBalance": "잔액 ({{currency}})",
+            "granted": "지급액 {{amount}}",
+            "insufficientBalance": "API 호출에 필요한 잔액이 부족합니다",
+            "insufficientShort": "잔액 부족",
+            "noBalanceEntries": "잔액 정보가 없습니다",
+            "splitShort": "(충전액 {{toppedUp}} · 지급액 {{granted}})",
+            "toppedUp": "충전액 {{amount}}"
           }
         }
       },
@@ -6326,8 +6335,8 @@
           "remote": "연결된 런타임"
         },
         "SkillShareDialog": {
-          "reconnect": "공유하기 전에 Orca 계정을 다시 연결하세요.",
-          "unconfigured": "공유하기 전에 Orca Cloud 계정을 연결하세요.",
+          "reconnect": "공유하기 전에 Kairo 계정을 다시 연결하세요.",
+          "unconfigured": "공유하기 전에 Kairo Cloud 계정을 연결하세요.",
           "prepareFailed": "이 스킬을 공유할 수 있도록 준비할 수 없습니다.",
           "publishCancelled": "업로드가 취소되었습니다. 준비된 사본은 아직 다시 시도할 수 있습니다.",
           "publishFailed": "이 스킬을 게시할 수 없습니다. 준비된 사본은 아직 다시 시도할 수 있습니다.",
@@ -6408,7 +6417,7 @@
           "0142581727": "업로드 중…",
           "bf02d6ed9e": "이번 버전에서는 무엇이 바뀌었나요?",
           "f0c0411549": "릴리스 노트",
-          "c15d90c10b": "연결된 Orca Cloud 계정이 필요합니다.",
+          "c15d90c10b": "연결된 Kairo Cloud 계정이 필요합니다.",
           "b3b1d4b911": "SHA-256",
           "2dca0b720b": "새 스킬 버전 게시",
           "bundleReady": "스킬 번들 링크 준비됨",
@@ -6469,7 +6478,7 @@
           "installing": "다운로드, 확인, 설치 중…",
           "selectSkill": "스킬을 하나 이상 선택하세요.",
           "chooseWorkspace": "워크스페이스를 선택하세요.",
-          "reconnectBeforeInstalling": "설치하기 전에 Orca 계정을 다시 연결하세요.",
+          "reconnectBeforeInstalling": "설치하기 전에 Kairo 계정을 다시 연결하세요.",
           "bundleVerificationFailed": "Kairo가 요청한 번들을 확인하기 전에 설치가 실패했습니다.",
           "destinationAlreadyFinished": "대상에서는 이미 설치를 완료했습니다.",
           "enterShareLink": "Kairo 스킬 공유 링크를 입력하세요.",
@@ -6477,10 +6486,10 @@
           "requestedVersionVerificationFailed": "Kairo가 요청한 버전을 확인하기 전에 설치가 실패했습니다.",
           "versionVerificationFailed": "Kairo가 요청한 버전을 확인할 수 없습니다.",
           "inspectManagedFailed": "Kairo가 이 시스템의 관리 설치를 검사할 수 없습니다.",
-          "reconnectForVersionHistory": "버전 기록을 로드하려면 Orca 계정을 다시 연결하세요.",
+          "reconnectForVersionHistory": "버전 기록을 로드하려면 Kairo 계정을 다시 연결하세요.",
           "versionHistoryUnavailable": "이 스킬에는 버전 기록을 사용할 수 없습니다.",
           "bundleSkillsMissing": "이 버전에는 설치된 번들 스킬이 포함되어 있지 않습니다.",
-          "reconnectBeforeVersionChange": "버전을 변경하기 전에 Orca 계정을 다시 연결하세요.",
+          "reconnectBeforeVersionChange": "버전을 변경하기 전에 Kairo 계정을 다시 연결하세요.",
           "removeFailed": "Kairo는 이 스킬을 안전하게 제거할 수 없었습니다.",
           "agentsLabel": "에이전트",
           "agentNotInstalled": "설치되지 않음",
@@ -7636,10 +7645,10 @@
                   "442552c656": "설정을 열고 다시 시도하세요.",
                   "dismiss": "닫기",
                   "confirmedTitle": "자동 동기화가 켜졌습니다",
-                  "confirmedBody": "워크스페이스를 만들 때 Orca가 {{branch}}을(를) 업데이트합니다. <settings>설정</settings>",
+                  "confirmedBody": "워크스페이스를 만들 때 Kairo가 {{branch}}을(를) 업데이트합니다. <settings>설정</settings>",
                   "promptTitle": "{{branch}}을(를) 최신 상태로 유지할까요?",
-                  "promptBody_one": "로컬 {{branch}}이(가) <count>{{count}}개 커밋 뒤처져 있습니다</count>. Orca가 동기화하여 AI diff를 정확하게 유지할 수 있습니다.",
-                  "promptBody_other": "로컬 {{branch}}이(가) <count>{{count}}개 커밋 뒤처져 있습니다</count>. Orca가 동기화하여 AI diff를 정확하게 유지할 수 있습니다.",
+                  "promptBody_one": "로컬 {{branch}}이(가) <count>{{count}}개 커밋 뒤처져 있습니다</count>. Kairo가 동기화하여 AI diff를 정확하게 유지할 수 있습니다.",
+                  "promptBody_other": "로컬 {{branch}}이(가) <count>{{count}}개 커밋 뒤처져 있습니다</count>. Kairo가 동기화하여 AI diff를 정확하게 유지할 수 있습니다.",
                   "notNow": "나중에",
                   "keepUpToDate": "최신 상태로 유지"
                 }
@@ -7910,10 +7919,7 @@
                 "e61d78054f": "로컬 브랜치 삭제 중: {{value0}}",
                 "1e1a5f6763": "삭제된 로컬 브랜치: {{value0}}",
                 "43d9395605": "{{value0}} 삭제됨, {{value1}} 삭제되지 않음",
-                "d42f1f14e0_one": "브랜치 {{count}}개 다시 시도",
-                "d42f1f14e0_other": "브랜치 {{count}}개 다시 시도",
                 "cea24c2b7d": "{{count}} 워크스페이스가 제거되었습니다.",
-                "d42f1f14e0": "브랜치 {{count}}개 다시 시도",
                 "0e0379f24a_one": "{{count}} 브랜치 유지",
                 "0e0379f24a_other": "{{count}}개 브랜치 유지",
                 "0e0379f24a": "{{count}}개 브랜치 유지"
@@ -8210,8 +8216,6 @@
           "0c7f915b01": "Gemini CLI 자격 증명 사용",
           "973741a871": "기존 Gemini CLI 세션은 계속 사용할 수 있습니다. Gemini 자격 증명으로는 Antigravity에 로그인되지 않습니다.",
           "0c64dc2a64": "Gemini CLI (레거시)",
-          "db209ee572": "제거",
-          "8a0f870153": "재인증",
           "3d245ef7d9": "Codex에서 이 로그인이 오래되었다고 보고했습니다.",
           "589eba1eee": "재인증 필요",
           "e74831fb6b": "활성",
@@ -8408,7 +8412,7 @@
         "AppearancePane": {
           "b707773a0d": "활성화하면 창을 닫아도 Kairo가 종료되지 않고 시스템 트레이에서 계속 실행됩니다.",
           "0cd9b8228f": "Dock 및 창 전환기에 표시된 앱 아이콘을 선택합니다.",
-          "61d842eca0": "사이드바에 Orca Mobile 바로가기를 표시합니다. 도구 상자에서는 계속 사용할 수 있습니다.",
+          "61d842eca0": "사이드바에 Kairo Mobile 바로가기를 표시합니다. 도구 상자에서는 계속 사용할 수 있습니다.",
           "dc29f3cc0d": "사이드바",
           "ef89200c1f": "터미널 창에 없을 때.",
           "fd89b5487c": "라이트",
@@ -8518,12 +8522,6 @@
           "8e636cae25": "프로필 '{{value0}}'이(가) 삭제되었습니다.",
           "796d846483": "가져온 쿠키가 없습니다.",
           "c29648fe5b": "활성",
-          "b4c167764d": "파일에서 {{value0}}개의 쿠키를 {{value1}}에 가져왔습니다.",
-          "a3f8c2d1e0b4": "{{value1}} ({{value2}})에서 {{value0}}개의 쿠키를 {{value3}}(으)로 가져왔습니다.",
-          "b4e9d3f2a1c5": "{{value1}}에서 {{value0}}개의 쿠키를 {{value2}}(으)로 가져왔습니다.",
-          "c5a273a809": "{{value0}}에서",
-          "80bffd32bf": "쿠키 가져오기",
-          "bd7d68f138": "파일에서…",
           "removeProfile": "프로필 삭제",
           "removeFailed": "프로필 '{{value0}}' 삭제에 실패했습니다."
         },
@@ -8552,15 +8550,11 @@
           "af8c83ed61": "에이전트가 로그인을 재사용할 수 있도록 Chrome, Edge 또는 기타 브라우저에서 쿠키를 가져옵니다.",
           "68ea76eb71": "에이전트가 Kairo의 브라우저를 작동할 수 있도록 브라우저 사용 스킬을 설치하세요.",
           "96b91c6349": "코딩 에이전트가 로그인을 통해 이 브라우저를 구동하게 하세요.",
-          "2ea4617e3a": "{{value1}}{{value2}}에서 {{value0}} 쿠키를 가져왔습니다.",
           "2ccfc9cff8": "가져오기",
           "0462565413": "다시 가져오기",
-          "8f2675c2f3": "파일에서 {{value0}}개의 쿠키를 가져왔습니다.",
-          "5301857d88": "{{value0}}에서",
           "finishSteps": "코딩 에이전트가 로그인된 상태로 이 브라우저를 조작하게 합니다. 아래 단계를 완료하세요.",
           "b3e79d1c51": "브라우저 쿠키 가져오기",
           "507fdae102": "에이전트 브라우저 사용",
-          "4ab048c0b8": "파일에서…",
           "4451b3c0a6": "브라우저 사용 스킬 설치"
         },
         "BrowserUseSkillStep": {
@@ -9103,7 +9097,7 @@
           "6436e56546": "모바일 페어링을 위한 QR 코드",
           "1b1b70279a": "아직 페어링된 기기가 없습니다.",
           "1592afcc7a": "아직 페어링된 기기가 없습니다. Kairo 모바일 앱으로 QR 코드를 스캔하세요.",
-          "pairingQrError": "이 페어링 코드를 QR 코드로 표시할 수 없습니다. 대신 Orca Mobile에 복사하세요.",
+          "pairingQrError": "이 페어링 코드를 QR 코드로 표시할 수 없습니다. 대신 Kairo Mobile에 복사하세요.",
           "pairingCodeReady": "페어링 코드 준비됨",
           "copyPairingCode": "페어링 코드 복사",
           "diagnosticsCopied": "진단이 복사되었습니다.",
@@ -9118,12 +9112,12 @@
           "b5a2ed83ff": "앱스토어",
           "e7a3ae8c4e": "모바일",
           "174f4a3c6d": "휴대폰에서 터미널과 에이전트를 제어하세요.",
-          "682293cadf": "왼쪽 사이드바 상단에 Orca Mobile 버튼을 표시합니다.",
-          "d4f2b65f30": "사이드바에 Orca Mobile 바로가기를 표시합니다.",
-          "installIntro": "다음 스토어에서 Orca Mobile 설치",
+          "682293cadf": "왼쪽 사이드바 상단에 Kairo Mobile 버튼을 표시합니다.",
+          "d4f2b65f30": "사이드바에 Kairo Mobile 바로가기를 표시합니다.",
+          "installIntro": "다음 스토어에서 Kairo Mobile 설치",
           "installOutro": "하고 아래에서 페어링하세요.",
           "androidApkLabel": "Android APK",
-          "49089c92b3": "Orca Mobile 버튼 표시"
+          "49089c92b3": "Kairo Mobile 버튼 표시"
         },
         "NotificationsPane": {
           "2772d2f257": "알림을 발생시킨 워크트리가 이미 화면에 보이면 알림을 건너뜁니다.",
@@ -9418,44 +9412,20 @@
           "ee5a290616": "폴더로 열렸습니다. 이 워크스페이스에서는 Git 기능을 사용할 수 없습니다.",
           "323debba71": "유형:",
           "499a437335": "표시 정보",
-          "hostSetupStateReady": "준비됨",
-          "hostSetupStateNotSetUp": "설정되지 않음",
-          "hostSetupStateSettingUp": "설정 중",
-          "hostSetupStateError": "오류",
-          "hostSetupStateUnsupported": "지원되지 않음",
-          "removeSetup": "제거",
           "hostSetupBlockedVersion": "Kairo 서버 버전이 호환되지 않습니다.",
           "hostSetupMissingCapability": "프로젝트를 설정하려면 이 호스트의 Kairo를 업데이트하세요.",
-          "hostSetupConnectionRequired": "프로젝트를 가져오거나 복제하기 전에 이 호스트에 연결하세요.",
           "setupExistingFolderPathPlaceholder": "/path/to/project/on/host",
           "cloneUrlPlaceholder": "저장소 URL",
           "cloneDestinationPlaceholder": "/destination/on/host",
           "setupKindGit": "Git 저장소",
           "setupKindFolder": "폴더",
           "settingUpHost": "가져오는 중...",
-          "addingProject": "추가 중...",
-          "setupHost": "프로젝트 추가",
           "cloningHost": "복제 중...",
           "cloneHost": "복제",
-          "creatingPendingSetup": "추가 중...",
           "hostSetupCheckingCapability": "호스트 기능 확인 중",
-          "addProjectHost": "프로젝트를 호스트에 추가",
-          "addProjectHostHelp": "이 프로젝트를 추가로 사용할 위치를 선택하세요.",
-          "closeHostSetup": "닫기",
-          "setupHostLabel": "호스트",
-          "browseFolder": "폴더 찾아보기",
-          "browseFolderHelp": "이 호스트의 기존 체크아웃 또는 폴더를 사용합니다.",
-          "otherWaysToAdd": "다른 추가 방법",
           "cloneFromUrl": "URL에서 복제",
-          "cloneFromUrlHelp": "이 저장소를 선택한 호스트에 복제합니다.",
-          "addPlannedHost": "호스트 자리표시자 추가",
-          "addPlannedHostHelp": "이 호스트를 기억해 두고 나중에 프로젝트 추가를 완료합니다.",
           "existingFolder": "기존 폴더",
-          "addPlannedHostToHost": "{{host}} 추가",
-          "addPlannedHostConfirm": "이 프로젝트를 이 호스트에서 사용할 예정이라는 사실만 기록합니다. 폴더 추가나 복제는 나중에 할 수 있습니다.",
           "projectRuntimeDescription": "이 프로젝트를 Windows에서 실행할지 WSL에서 실행할지 선택합니다.",
-          "hostStateDisconnected": "연결 끊김",
-          "hostStateUnknown": "알 수 없음",
           "nestedHostLabel": "{{value0}} ({{value1}} 경유)",
           "externalWorktrees": "외부 워크트리",
           "externalWorktreesDescription": "이 프로젝트에서 Kairo 외부 워크트리를 표시할지 재정의합니다.",
@@ -9464,7 +9434,6 @@
           "hide": "숨기기",
           "externalWorktreesGlobal": "전역 기본값: {{value0}}",
           "useGlobal": "전역 설정 사용",
-          "hostStateWorkspaceWindowClosed": "워크스페이스 창이 닫혔습니다.",
           "07deadaa00": "표시 이름",
           "41ccd99b57": "프로젝트 런타임",
           "38df44846b": "기본 워크트리 기준 참조",
@@ -9680,7 +9649,7 @@
           "linearTitle": "Linear",
           "linearDescription": "Kairo에서 Linear가 작동하는 방식, 설정 체크리스트, 에이전트 스킬, 프롬프트 예시입니다.",
           "tasksDescription": "공급자를 연결하고 Linear 스킬을 설치한 다음 작업에 표시할 항목을 선택하세요.",
-          "remoteServersDescription": "다른 컴퓨터에서 Orca를 실행하고 여기에서 작업하세요.",
+          "remoteServersDescription": "다른 컴퓨터에서 Kairo를 실행하고 여기에서 작업하세요.",
           "noSettingsFoundForQuery": "\"{{value0}}\"에 대한 설정을 찾을 수 없습니다.",
           "045db77e21": "SSH 호스트",
           "c0900fa64a": "작업 소스",
@@ -10434,7 +10403,7 @@
             "5bff6a2ef0": "사이드바",
             "5e5b8878bf": "핸드폰",
             "74618577c7": "모바일",
-            "682293cadf": "왼쪽 사이드바 상단에 Orca Mobile 버튼을 표시합니다.",
+            "682293cadf": "왼쪽 사이드바 상단에 Kairo Mobile 버튼을 표시합니다.",
             "4c920ab2d1": "일정",
             "58f4e22fa2": "오토메이션",
             "b186f3cefb": "자동화",
@@ -11350,7 +11319,7 @@
               "f213400800": "모바일",
               "671eb4173c": "휴대폰에서 터미널과 에이전트를 제어하세요.",
               "ffd52a96e4": "모바일",
-              "682293cadf": "왼쪽 사이드바 상단에 Orca Mobile 버튼을 표시합니다.",
+              "682293cadf": "왼쪽 사이드바 상단에 Kairo Mobile 버튼을 표시합니다.",
               "e4f4daea0e": "릴레이",
               "5d5af8e041": "iPhone",
               "74618577c7": "모바일",
@@ -11359,7 +11328,7 @@
               "6cf5f54ce1": "단추",
               "648eeada79": "숨기기",
               "ac79fe4a04": "표시",
-              "b305668a18": "Orca Mobile 버튼 표시"
+              "b305668a18": "Kairo Mobile 버튼 표시"
             }
           }
         },
@@ -11668,7 +11637,7 @@
           "search": {
             "ca6a0c2df7": "단축키",
             "4811a8264a": "터미널 우선",
-            "afda131738": "Orca 먼저",
+            "afda131738": "Kairo 먼저",
             "0ecfc47434": "충돌",
             "0f8cb15582": "에이전트",
             "f1adebbe8c": "셸",
@@ -12266,7 +12235,7 @@
                   "40f678df73": "Azure DevOps 자격 증명이 구성되어 있지만 인증할 수 없습니다. 토큰, API 기본 URL, 저장소 권한을 확인하고, 환경 변수가 변경되었다면 Kairo를 다시 시작하세요.",
                   "7bd345e3f6": "환경 변수를 설정하세요.",
                   "186a6689df": "ORCA_AZURE_DEVOPS_API_BASE_URL",
-                  "b8a10b07c1": ". Orca가 Git 원격에서 API 기본 URL을 추론할 수 없는 경우에만",
+                  "b8a10b07c1": ". Kairo가 Git 원격에서 API 기본 URL을 추론할 수 없는 경우에만",
                   "fbfd237f5e": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN",
                   "087feb92f1": ",",
                   "48842720d2": "ORCA_AZURE_DEVOPS_TOKEN",
@@ -12389,7 +12358,9 @@
           "runtimeSessionWarning": "{{value0}}은 현재 런타임에서 계속 실행됩니다. 계속하기 전에 작업이 끝나게 하거나 터미널을 다시 시작하세요.",
           "pendingRuntimeChange": "런타임 변경이 대기 중입니다. 적용한 뒤 새 프로젝트 작업은 선택한 런타임을 사용합니다.",
           "cancel": "취소",
-          "applyRuntimeChange": "런타임 변경 적용"
+          "applyRuntimeChange": "런타임 변경 적용",
+          "distroMissingUnnamed": "이 프로젝트의 WSL 배포판이 설치되어 있지 않습니다. 설치된 배포판을 선택하거나 이 프로젝트를 Windows로 전환하세요.",
+          "followsGlobalDefault": "이 프로젝트는 설정 > 프로젝트 런타임의 기본값을 따릅니다."
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1이 설정되어 있어 진단 파일 만들기와 보내기가 비활성화되었습니다.",
@@ -12488,13 +12459,13 @@
           "notificationPlayground": "알림 테스트",
           "notificationPlaygroundDescription": "토스트 레이아웃, 복구 액션, 긴 텍스트 줄바꿈을 확인하기 위한 개발 전용 트리거입니다.",
           "devOnly": "개발 전용",
-          "orcaCloud": "Orca Cloud",
+          "orcaCloud": "Kairo Cloud",
           "orcaCloudDescription": "자사 클라우드 로그인의 개발자 전용 미리보기. 프로덕션에서는 숨겨집니다. 개발 환경에서는 ORCA_CLOUD_API_URL과 ORCA_CLOUD_CLIENT_ID가 설정되면 사이드바 계정 전환기에도 표시됩니다.",
           "orcaCloudStatus": "상태",
           "orcaCloudSignOut": "로그아웃",
           "orcaCloudConnect": "프로필 연결",
           "orcaCloudRefresh": "상태 새로고침",
-          "orcaCloudNotConfigured": "ORCA_CLOUD_API_URL과 ORCA_CLOUD_CLIENT_ID를 설정하여 이 개발 빌드에서 Orca Cloud 로그인을 미리보세요.",
+          "orcaCloudNotConfigured": "ORCA_CLOUD_API_URL과 ORCA_CLOUD_CLIENT_ID를 설정하여 이 개발 빌드에서 Kairo Cloud 로그인을 미리보세요.",
           "deleteAnywayClicked": "무시하고 삭제를 클릭했습니다."
         },
         "EphemeralVmRecipeRow": {
@@ -12645,9 +12616,9 @@
           "signIn": "Relay용 로그인",
           "localDescription": "휴대폰이 이 Wi‑Fi에 있거나 Tailscale로 연결되어 있어야 합니다. 계정이 필요하지 않습니다.",
           "pathGroup": "휴대폰이 이 컴퓨터에 연결되는 방식",
-          "anywhereTitle": "Orca Relay",
+          "anywhereTitle": "Kairo Relay",
           "anywhereDescription": "휴대폰이 모바일 네트워크 또는 모든 Wi‑Fi에서 연결할 수 있습니다. 로그인은 Relay에만 필요합니다.",
-          "relayUnavailable": "이 빌드에서는 Orca Relay를 사용할 수 없습니다. LAN을 사용하세요.",
+          "relayUnavailable": "이 빌드에서는 Kairo Relay를 사용할 수 없습니다. LAN을 사용하세요.",
           "signInAgain": "다시 로그인",
           "localTitle": "LAN",
           "retrying": "다시 시도 중",
@@ -12659,7 +12630,7 @@
           "regenerate": "다시 생성",
           "generate": "QR 코드 생성",
           "refresh": "네트워크 인터페이스 새로고침",
-          "overview": "QR 코드를 생성한 후 Orca Mobile의 Pair Desktop에서 스캔하세요.",
+          "overview": "QR 코드를 생성한 후 Kairo Mobile의 Pair Desktop에서 스캔하세요.",
           "step1Title": "연결 방식",
           "step2Title": "이 컴퓨터의 주소",
           "step2LocalDescription": "휴대폰이 Tailscale 또는 Wi‑Fi를 통해 이 주소에 접근할 수 있어야 합니다.",
@@ -12689,7 +12660,7 @@
           "manageConnectionLink": "연동"
         },
         "MobileRelayBetaNotice": {
-          "notice": "Orca Relay는 베타 버전입니다."
+          "notice": "Kairo Relay는 베타 버전입니다."
         },
         "EditorFontFamilySetting": {
           "description": "파일 편집기 및 diff 보기에서 사용되는 글꼴입니다. 비워두면 터미널 글꼴을 따릅니다.",
@@ -13208,7 +13179,7 @@
           "63b8513f1e": "세션 관리 열기"
         },
         "artifacts": {
-          "signIn": "Orca에 로그인",
+          "signIn": "Kairo에 로그인",
           "title": "아티팩트",
           "description": "팀과 HTML 및 Markdown 파일을 공유하고 공개 링크를 관리하세요.",
           "howToTitle": "아티팩트 사용 방법",
@@ -13222,7 +13193,7 @@
           "showButtonDescription": "사이드바에 아티팩트 바로가기를 표시합니다.",
           "openArtifactsDescriptionV2": "계정을 통해 공유된 링크를 미리보기하고, 복사하고, 관리하세요.",
           "signInTitle": "아티팩트를 공유하려면 로그인하세요.",
-          "signInDescription": "Orca 계정을 사용하여 아티팩트를 업로드하고 공개 링크를 관리하세요.",
+          "signInDescription": "Kairo 계정을 사용하여 아티팩트를 업로드하고 공개 링크를 관리하세요.",
           "signInAgain": "다시 로그인",
           "enableStepTitle": "아티팩트 공유 활성화",
           "enableStepWebDescription": "호스트 기기의 Kairo 데스크톱 앱에서 설정 → 아티팩트를 열고 게시를 활성화합니다.",
@@ -13260,9 +13231,9 @@
           "linkDescription": "공유 번들은 Kairo에서 검색하거나 나열할 수 없습니다. 링크는 자격 증명이므로 신뢰하는 사람에게만 보내세요.",
           "signInTitle": "스킬을 공유하려면 로그인하세요.",
           "signInWebDescription": "게시 및 링크 관리는 Kairo 데스크톱 앱에서 사용할 수 있습니다.",
-          "signInDescription": "Orca 계정을 사용하여 번들을 게시하고 해당 링크를 관리하세요. 수신자에게는 계정이 필요하지 않습니다.",
+          "signInDescription": "Kairo 계정을 사용하여 번들을 게시하고 해당 링크를 관리하세요. 수신자에게는 계정이 필요하지 않습니다.",
           "signInAgain": "다시 로그인",
-          "signIn": "Orca에 로그인",
+          "signIn": "Kairo에 로그인",
           "howToTitle": "스킬 공유 방법",
           "howToDescription": "하나의 링크 뒤에 30개의 스킬 모음과 같은 하나의 스킬 또는 번들을 게시합니다.",
           "openSkillsDescription": "번들을 게시하거나, 링크에서 설치하거나, ​​설치 및 공유된 스킬을 관리하세요.",
@@ -13362,7 +13333,14 @@
           "08db7947d8": "인라인 이미지"
         },
         "CopilotAccountsSection": {
-          "statusLoadFailed": "Copilot CLI 로그인 정보를 읽을 수 없습니다"
+          "statusLoadFailed": "Copilot CLI 로그인 정보를 읽을 수 없습니다",
+          "aicRemaining": "남은 AI 크레딧",
+          "noAllowance": "Copilot이 이 계정에 할당된 AI 크레딧이 없다고 보고했습니다.",
+          "refreshUsage": "사용량 새로 고침",
+          "resets": "초기화: {{when}}",
+          "usageDescription": "상태 표시줄에 남은 AI 크레딧이 표시됩니다. 사용량 세부 정보에 Chat과 Completions가 표시됩니다.",
+          "usageLabel": "사용량",
+          "usageTitle": "AI 크레딧"
         },
         "CursorAccountsSection": {
           "dashboardLink": "Cursor 대시보드",
@@ -13733,7 +13711,7 @@
           "title": "Kairo 서버 다시 시작",
           "description": "Kairo는 현재 연결에서 이 호스트의 Kairo 서버를 다시 시작합니다. 열려 있는 터미널은 계속 접근이 막힌 상태로 남으므로, 호스트에서 실행 중인 터미널이 없을 때만 다시 시작합니다. 먼저 터미널을 닫으세요.",
           "terminalsUnknown": "이 호스트에서 터미널이 실행 중인지 확인하지 못해 Kairo 서버를 다시 시작하지 않았습니다.",
-          "terminalsRunning_other": "이 호스트에서 터미널 {{count}}개가 아직 실행 중입니다. 닫은 후 Orca 서버를 다시 시작하세요.",
+          "terminalsRunning_other": "이 호스트에서 터미널 {{count}}개가 아직 실행 중입니다. 닫은 후 Kairo 서버를 다시 시작하세요.",
           "cancel": "취소",
           "confirm": "다시 시작"
         },
@@ -14366,6 +14344,12 @@
           "shownPluginCount_one": "이 플러그인을 포함해 일치하는 플러그인 {{count}}개 표시 중",
           "shownPluginCount_other": "이 플러그인을 포함해 일치하는 플러그인 {{count}}개 표시 중",
           "samePublisher": "{{value0}}(으)로 등록된 다른 플러그인"
+        },
+        "DeepSeekAccountsSection": {
+          "usingEnvOnHostHelp": "Kairo는 {{host}}의 환경 변수 DEEPSEEK_API_KEY를 읽습니다. 아래에서 키를 저장하면 해당 키를 대신 사용합니다.",
+          "keyStoredOnHostHelpNoName": "키는 원격 서버에 저장되며, 잔액을 확인할 때 해당 서버에서 api.deepseek.com으로만 전송됩니다. 저장된 키는 DEEPSEEK_API_KEY보다 우선합니다.",
+          "usingEnvOnHostHelpNoName": "Kairo는 원격 서버의 환경 변수 DEEPSEEK_API_KEY를 읽습니다. 아래에서 키를 저장하면 해당 키를 대신 사용합니다.",
+          "notConfiguredOnHostHelpNoName": "아래에서 DeepSeek API 키를 저장하거나 원격 서버에서 DEEPSEEK_API_KEY를 설정하세요."
         }
       },
       "right": {
@@ -14421,7 +14405,7 @@
             "gitlabMoreActions": "더 많은 MR 작업",
             "gitlabLinkAnother": "다른 MR 연결",
             "reviewUpdatedAt": "{{review}} {{time}} 업데이트됨",
-            "5c1e8f0a7d": "에이전트를 시작하기 전에 프롬프트를 확인하세요. 프롬프트가 전달된 후 Orca가 선택한 호스트 스레드를 해결합니다.",
+            "5c1e8f0a7d": "에이전트를 시작하기 전에 프롬프트를 확인하세요. 프롬프트가 전달된 후 Kairo가 선택한 호스트 스레드를 해결합니다.",
             "3b7d0e95c2": "에이전트를 시작했습니다. 해결된 스레드: {{value0}}개, 실패: {{value1}}개.{{value2}}",
             "9e41c7a6d8": "에이전트를 시작했습니다. 해결된 스레드: {{value0}}개.",
             "6f2a8d13b4": "에이전트를 시작했습니다.",
@@ -16303,14 +16287,14 @@
           "aa97420ba4": "설치 링크 복사",
           "ac1eb64952": "Android",
           "711e6f4b47": "iOS",
-          "e75647ace0": "휴대폰 카메라로 이 다운로드용 QR 코드를 스캔하세요. 이미 Orca Mobile이 있나요? 페어링 QR 코드를 보려면 2단계로 이동하세요.",
+          "e75647ace0": "휴대폰 카메라로 이 다운로드용 QR 코드를 스캔하세요. 이미 Kairo Mobile이 있나요? 페어링 QR 코드를 보려면 2단계로 이동하세요.",
           "0d9b33299e": "앱 다운로드.",
           "92ddfdfa1f": "2단계 중 1단계",
           "ff48d9d520": "다른 기기와 페어링",
           "f9cbf4bb53": "기기 연결 권한 해제",
           "34f878d04f": "{{value0}} 연결 권한 해제",
           "94829abdb1": "페어링됨",
-          "266c18c105": "Orca Mobile을 열어 중단한 부분부터 다시 시작하거나 다른 기기를 페어링하세요.",
+          "266c18c105": "Kairo Mobile을 열어 중단한 부분부터 다시 시작하거나 다른 기기를 페어링하세요.",
           "5410d55d79": "Kairo 모바일",
           "10d27b4cba": "시작하기",
           "da1d5e5ed0": "지원 플랫폼",
@@ -16321,7 +16305,7 @@
           "e59a252eca": "코드 재생성",
           "d0b52871ce": "휴대전화가 페어링되었습니다.",
           "051978a785": "휴대전화가 페어링되었습니다.",
-          "pairingQrError": "이 페어링 코드를 QR 코드로 표시할 수 없습니다. 대신 Orca Mobile에 복사하세요.",
+          "pairingQrError": "이 페어링 코드를 QR 코드로 표시할 수 없습니다. 대신 Kairo Mobile에 복사하세요.",
           "directAddressDisclosure": "로컬 연결",
           "directAddressHint": "선택 사항. 근처에 있을 때(같은 Wi‑Fi 또는 Tailscale) 휴대폰이 사용할 주소를 고르세요. 보통 Relay보다 빠릅니다. 외부에 있을 때는 여전히 Relay를 사용합니다.",
           "noRelayCode": "사용 가능한 페어링 코드가 없습니다.",
@@ -16336,7 +16320,7 @@
           "androidHelp": {
             "guide": "설치 가이드"
           },
-          "openAppAndScan": "Orca Mobile을 열고 <strong>데스크톱 페어링</strong>을 탭한 다음 코드를 스캔하세요."
+          "openAppAndScan": "Kairo Mobile을 열고 <strong>데스크톱 페어링</strong>을 탭한 다음 코드를 스캔하세요."
         },
         "MobilePage": {
           "e17393c6a3": "휴대폰 미리보기",
@@ -16433,24 +16417,24 @@
           "remove-custom": "{{address}} 제거"
         },
         "WindowsFirewallNotice": {
-          "repair-success": "이제 Windows 방화벽이 개인 네트워크에서 Orca Mobile을 허용합니다",
+          "repair-success": "이제 Windows 방화벽이 개인 네트워크에서 Kairo Mobile을 허용합니다",
           "repair-failed": "Windows 방화벽 규칙을 업데이트할 수 없습니다",
           "public-title": "Windows가 이 네트워크를 공용으로 표시합니다",
           "missing-title": "Windows 방화벽에서 휴대폰 연결 허용",
-          "public-description": "Orca Mobile 연결을 허용하기 전에 이 신뢰할 수 있는 Wi-Fi 네트워크를 개인으로 변경하세요.",
+          "public-description": "Kairo Mobile 연결을 허용하기 전에 이 신뢰할 수 있는 Wi-Fi 네트워크를 개인으로 변경하세요.",
           "missing-description": "Windows가 페어링 서버를 차단할 수 있습니다. 개인 네트워크에서 이 Kairo 앱과 TCP 포트 {{port}}에 대한 규칙을 추가하세요.",
           "open-settings": "네트워크 설정 열기",
           "waiting": "Windows 대기 중…",
           "allow": "휴대폰 연결 허용",
           "repair-unverified": "Windows 방화벽 액세스를 확인할 수 없습니다",
-          "blocked-title": "Windows가 Orca Mobile을 차단하고 있을 수 있습니다",
+          "blocked-title": "Windows가 Kairo Mobile을 차단하고 있을 수 있습니다",
           "blocked-description": "기존 인바운드 차단 규칙이 페어링 예외보다 우선할 수 있습니다. 복구를 실행하면 이 Kairo 앱의 충돌하는 TCP 규칙을 제거한 다음 개인 네트워크에서 포트 {{port}}을(를) 허용합니다.",
           "repair": "방화벽 액세스 복구",
-          "relay-note": "페어링은 Orca Relay를 통해 계속 작동합니다. 허용하면 더 빠른 로컬 연결이 추가될 뿐입니다."
+          "relay-note": "페어링은 Kairo Relay를 통해 계속 작동합니다. 허용하면 더 빠른 로컬 연결이 추가될 뿐입니다."
         },
         "MobileRelayMintFailureNotice": {
-          "retryingTitle": "Orca 릴레이를 다시 시도하는 중…",
-          "unavailableTitle": "이 데스크톱에서는 Orca Relay를 사용할 수 없습니다.",
+          "retryingTitle": "Kairo 릴레이를 다시 시도하는 중…",
+          "unavailableTitle": "이 데스크톱에서는 Kairo Relay를 사용할 수 없습니다.",
           "title": "Relay 페어링 코드를 생성할 수 없습니다.",
           "retryingBody": "새로운 페어링 코드를 생성합니다. 원격 연결에서는 잠시 시간이 걸릴 수 있습니다.",
           "unavailableBody": "Tailscale 또는 동일한 Wi-Fi를 통해 페어링하려면 LAN을 사용하세요.",
@@ -16459,10 +16443,10 @@
           "retrying": "다시 시도 중…",
           "retry": "릴레이 다시 시도",
           "copyDiagnostics": "진단 복사",
-          "reconnectTitle": "Orca 계정 세션이 만료되었습니다.",
-          "reconnectBody": "Orca Relay를 사용하려면 다시 로그인하거나 LAN을 사용하여 Tailscale 또는 동일한 Wi-Fi를 통해 페어링하세요.",
-          "notEntitledTitle": "이 Orca 계정에는 Orca Relay가 포함되어 있지 않습니다.",
-          "rateLimitedBody": "Orca Relay가 사용 중입니다. 1분 정도 기다렸다가 다시 시도하거나, LAN을 사용해 Tailscale 또는 동일한 Wi‑Fi로 페어링하세요."
+          "reconnectTitle": "Kairo 계정 세션이 만료되었습니다.",
+          "reconnectBody": "Kairo Relay를 사용하려면 다시 로그인하거나 LAN을 사용하여 Tailscale 또는 동일한 Wi-Fi를 통해 페어링하세요.",
+          "notEntitledTitle": "이 Kairo 계정에는 Kairo Relay가 포함되어 있지 않습니다.",
+          "rateLimitedBody": "Kairo Relay가 사용 중입니다. 1분 정도 기다렸다가 다시 시도하거나, LAN을 사용해 Tailscale 또는 동일한 Wi‑Fi로 페어링하세요."
         },
         "relayClockSkewMessage": {
           "message": "컴퓨터 시계가 약 {{seconds}}초 어긋나 있습니다. 자동 시간 설정을 켠 다음 다시 시도하세요."
@@ -16514,8 +16498,7 @@
             "bbc177f98f": "활성화",
             "adc281394d": "닫기",
             "8cf80db43b": "에이전트가 Kairo를 통해 조정할 수 있도록 Kairo CLI 및 에이전트 스킬을 설정합니다.",
-            "2a3c5ddf5e": "오케스트레이션 활성화",
-            "8b14ba6c17": "새 브라우저 탭"
+            "2a3c5ddf5e": "오케스트레이션 활성화"
           },
           "FloatingTerminalToggleButton": {
             "3b04b065b5": "플로팅 워크스페이스 표시",
@@ -18287,14 +18270,7 @@
           },
           "BrowserImportHintButton": {
             "05e675fe96": "힌트 숨기기",
-            "77351d22f5": "브라우저 설정",
-            "e0e125e074": "파일에서…",
-            "0c6d254eca": "{{value0}}에서",
-            "244266c122": "가져오기…",
-            "e52a955e6f": "언제든지 설정 > 브라우저에서 찾을 수 있습니다.",
-            "4f5ffaa6a1": "브라우저 데이터 가져오기",
-            "02e89014c5": "{{value1}}{{value2}}에서 {{value0}} 쿠키를 가져왔습니다.",
-            "d40d584769": "파일에서 {{value0}}개의 쿠키를 가져왔습니다."
+            "4f5ffaa6a1": "브라우저 데이터 가져오기"
           },
           "BrowserMobileDriverOverlay": {
             "a6914ee43f": "제어권 가져오기",
@@ -19563,14 +19539,14 @@
         "ArtifactsPage": {
           "deleteDescription": "“{{name}}”은(는) 공개 링크에서 더 이상 사용할 수 없습니다.",
           "delete": "삭제",
-          "signInAgain": "아티팩트를 로드하려면 Orca에 다시 로그인하세요.",
+          "signInAgain": "아티팩트를 로드하려면 Kairo에 다시 로그인하세요.",
           "loadFailed": "아티팩트를 로드할 수 없습니다.",
           "deleteFailed": "아티팩트를 삭제할 수 없습니다.",
           "title": "아티팩트",
           "refresh": "새로고침",
           "shareSignInHeading": "로그인하여 아티팩트 공유",
-          "shareSignInCopy": "Orca 계정을 사용하여 아티팩트를 업로드하고 공개 링크를 관리하세요.",
-          "signIn": "Orca에 로그인",
+          "shareSignInCopy": "Kairo 계정을 사용하여 아티팩트를 업로드하고 공개 링크를 관리하세요.",
+          "signIn": "Kairo에 로그인",
           "empty": "공유 아티팩트 없음",
           "emptyCopy": "HTML 또는 Markdown 파일을 열고 아티팩트로 공유를 선택하거나 에이전트에게 공유를 요청하세요.",
           "deleteArtifact": "아티팩트 삭제",
@@ -19581,10 +19557,10 @@
           "publishingOffCopy": "이 기기에서는 아직 공개 아티팩트 링크를 생성할 수 있는 항목이 없습니다. 설정 → 아티팩트에서 게시를 허용한 다음 열려 있는 HTML 또는 Markdown 파일에서 공유하거나 에이전트에게 문의하세요.",
           "openArtifactsSettings": "아티팩트 설정",
           "retry": "다시 시도",
-          "reconnectHeading": "Orca에 다시 로그인하세요.",
+          "reconnectHeading": "Kairo에 다시 로그인하세요.",
           "reconnectCopy": "계정을 통해 공유된 아티팩트를 보고 관리하려면 다시 로그인하세요.",
           "signInAgainAction": "다시 로그인",
-          "unconfiguredCopy": "Orca 계정 로그인이 이 컴퓨터에 아직 구성되지 않았습니다.",
+          "unconfiguredCopy": "Kairo 계정 로그인이 이 컴퓨터에 아직 구성되지 않았습니다.",
           "deleteManyDescription_other": "아티팩트 {{count}}개를 공개 링크에서 더 이상 사용할 수 없습니다.",
           "deleteNamedFailed": "“{{name}}”을(를) 삭제할 수 없습니다.",
           "deleteBatchStopped_other": "“{{name}}”을(를) 삭제할 수 없습니다. 나머지 {{count}}개는 삭제되지 않았습니다.",
@@ -19594,7 +19570,7 @@
           "a4a49da6af": "아티팩트로 공유",
           "confirmTitle": "아티팩트로 공유",
           "confirmDescription": "현재 파일이 URL을 아는 사람 누구나 볼 수 있는 링크에 게시됩니다.",
-          "accountTitle": "Orca 계정",
+          "accountTitle": "Kairo 계정",
           "accountDescription": "이 링크를 만들고 관리하려면 로그인하세요.",
           "signInAgain": "다시 로그인",
           "signIn": "로그인",
@@ -19611,7 +19587,7 @@
         },
         "artifact-publish-flow": {
           "9a078a0c65": "아티팩트 공유를 사용할 수 없습니다",
-          "bba20daa6d": "Orca에 로그인한 후 다시 시도하세요.",
+          "bba20daa6d": "Kairo에 로그인한 후 다시 시도하세요.",
           "54b1805328": "아티팩트를 공유할 수 없습니다",
           "430019efd0": "아티팩트를 공유했습니다",
           "2fc727c831": "아티팩트가 업데이트되었습니다",
@@ -20063,15 +20039,18 @@
         "stateStopped": "중지됨",
         "resumingOne": "재개하는 중: {{name}}…",
         "failedOne": "재개하지 못함: {{name}}",
-        "failedSome_one": "재개하지 못함: {{total}}개 중 {{count}}개",
-        "failedSome_other": "재개하지 못함: {{total}}개 중 {{count}}개",
+        "failedSome_one": "재개 실패: {{count}}/{{total}}개",
+        "failedSome_other": "재개 실패: {{count}}/{{total}}개",
         "resumedOne": "재개됨: {{name}}",
         "resumedMany_one": "재개됨: 에이전트 {{count}}개",
         "resumedMany_other": "재개됨: 에이전트 {{count}}개",
         "needYou_one": "{{count}}개 확인 필요",
         "needYou_other": "{{count}}개 확인 필요",
         "resumedCount_one": "재개됨: {{count}}개",
-        "resumedCount_other": "재개됨: {{count}}개"
+        "resumedCount_other": "재개됨: {{count}}개",
+        "groupNeedsYou_other": "확인 필요 · {{count}}",
+        "groupResuming_other": "재개 중 · {{count}}",
+        "groupStopped_other": "중지됨 · {{count}}"
       },
       "RunTargetCombobox": {
         "noWslDistros": "WSL 배포판을 찾을 수 없음",
@@ -20853,6 +20832,7 @@
         "working": "작업 중…",
         "stopping": "중지하는 중…",
         "waitingFor": "{{agent}} 응답 대기 중…",
+        "sendingTo": "{{agent}}에 보내는 중…",
         "queueAfterStop": "중지 후에 실행할 메시지를 대기열에 추가",
         "sendAfterStop": "중지 후에 실행할 메시지 보내기",
         "thinking": "생각 중",
@@ -21087,7 +21067,8 @@
         "compactionTokens": "{{before}} → {{after}} 토큰",
         "compactionTokensBefore": "{{before}} 토큰에서",
         "compactionTokensAfter": "현재 {{after}} 토큰",
-        "idleCompaction": "유휴 중 컨텍스트 압축됨"
+        "idleCompaction": "유휴 중 컨텍스트 압축됨",
+        "harnessSwitched": "전환 완료: {{from}} 대신 {{to}}"
       },
       "providerFrame": {
         "byteCount_one": "{{count}}바이트",
@@ -22061,6 +22042,8 @@
         "signedIn": "로그인했습니다. 다시 보내세요.",
         "notSent": "보내지 않음: {{agent}}에 로그인하지 않았습니다.",
         "notSignedIn": "{{agent}}에 로그인하지 않았습니다.",
+        "notSignedInOnAccount": "{{agent}}에 ‘{{account}}’ 계정으로 로그인하지 않았습니다.",
+        "switchedAccountNotSignedIn": "Kairo가 이 채팅을 ‘{{account}}’ 계정으로 전환했지만, 해당 계정에는 로그인되어 있지 않습니다.",
         "opensAntigravitySettings": "설정 → 계정 → Antigravity를 엽니다",
         "signIn": "로그인",
         "signsInClaudeAccount": "이 Claude 계정으로 로그인합니다",
@@ -22389,6 +22372,9 @@
         "goneNotAdded": "{{name}}의 메모가 추가되지 않았습니다.",
         "closeAdds": "닫으면 메시지에 추가됩니다",
         "closeAndAdd": "닫고 메모를 메시지에 추가"
+      },
+      "harnessSwitch": {
+        "pendingNextTurn": "다음 메시지에서 전환됩니다: {{agent}}"
       }
     },
     "tab": {
@@ -22633,11 +22619,11 @@
           "githubPullRequestNumber": "PR #{{value0}}"
         },
         "relativeTime": {
-          "never": "없음",
           "justNow": "방금",
           "minutesAgo": "{{value0}}분 전",
           "hoursAgo": "{{value0}}시간 전",
-          "daysAgo": "{{value0}}일 전"
+          "daysAgo": "{{value0}}일 전",
+          "unknown": "활동 알 수 없음"
         },
         "host": {
           "label": "호스트: {{value0}}",
@@ -22675,7 +22661,6 @@
           "updatesAvailable": "업데이트가 있습니다. 새로고침"
         },
         "row": {
-          "sizeLabel": "크기",
           "reviewLabel": "리뷰",
           "statusLabel": "상태",
           "signalsLabel": "신호",
@@ -23181,9 +23166,6 @@
           "deleteDescription": "삭제하면 워크스페이스와 해당 폴더가 제거됩니다.",
           "archive": "보관",
           "delete": "삭제",
-          "matchesCount": "현재 워크스페이스 {{count}}개 해당",
-          "hideMatches": "숨기기",
-          "showMatches": "표시",
           "merged": "병합된 워크스페이스 삭제",
           "mergedDescription": "PR이 병합되었고 워크스페이스의 모든 내용이 PR에 포함된 경우입니다.",
           "unchanged": "변경 없는 워크스페이스 삭제",
@@ -23196,8 +23178,6 @@
           "orchestrationWorkersDescription": "오케스트레이션 워커가 사용한 워크스페이스 중 코디네이터가 해제한 것입니다.",
           "inactiveDescription_one": "1일 동안 활동이 없습니다.",
           "inactiveDescription_other": "{{count}}일 동안 활동이 없습니다.",
-          "matchesCount_one": "현재 워크스페이스 1개 해당",
-          "matchesCount_other": "현재 워크스페이스 {{count}}개 해당",
           "checking": "해당하는 워크스페이스 확인 중…",
           "checkFailed": "해당하는 워크스페이스를 확인할 수 없습니다."
         },
@@ -23345,8 +23325,7 @@
         },
         "pinAndKeep": {
           "description": "확인하면 선택한 워크스페이스가 고정됩니다. 고정한 워크스페이스는 고정을 해제할 때까지 자동 정리에서 제외됩니다.",
-          "named": "{{name}} 고정하고 유지",
-          "label": "고정하고 유지"
+          "named": "{{name}} 고정하고 유지"
         },
         "chatHistory": {
           "title": "채팅 기록"
@@ -23371,8 +23350,6 @@
         "workspaceCleanup": {
           "title": "워크스페이스 정리",
           "description": "{{name}}에만 적용되는 규칙입니다. 전역 설정 사용은 설정 / 워크스페이스 정리를 따릅니다.",
-          "usingGlobal": "전역 설정 사용 중: {{rules}}",
-          "globalDefault": "전역 기본값: {{rules}}",
           "useGlobal": "전역 설정 사용",
           "off": "꺼짐",
           "custom": "사용자 지정",
@@ -23670,7 +23647,6 @@
       "filesDropFailed": "파일을 놓지 못했습니다.",
       "filesUploadFailed": "파일을 업로드하지 못했습니다.",
       "filesResolveDroppedFailed": "놓은 파일을 확인하지 못했습니다.",
-      "markdownCreateFailed": "제목 없는 markdown 파일을 생성하지 못했습니다.",
       "markdownOpenFailed": "Markdown 파일을 열지 못했습니다.",
       "fileDuplicateFailed": "'{{name}}'을(를) 복제하지 못했습니다.",
       "fileCreateFailed": "'{{name}}'을(를) 만들지 못했습니다.",
@@ -23907,7 +23883,6 @@
     "googleCookieClear": {
       "signInKeyword": "로그인",
       "unavailable": "선택한 호스트에서 이 프로필을 사용할 수 없습니다.",
-      "explanation": "Google은 로그인 상태를 로그인한 브라우저에 연결하므로 Kairo는 다른 브라우저에서 Google 쿠키를 가져오지 않습니다. Google이 잘못된 계정에 고정되어 있거나 계속 로그아웃된다면 활성 프로필의 Google 쿠키를 지운 다음 Kairo에서 Google에 다시 로그인하세요. 다른 사이트는 로그인 상태로 유지됩니다.",
       "action": "Google 쿠키 지우기…",
       "confirmTitle": "{{profile}}의 Google 쿠키를 지울까요?",
       "confirmDescription": "이 프로필에서는 Kairo 브라우저에서 Google 로그아웃됩니다. 다른 사이트는 로그인 상태로 유지됩니다.",
@@ -25042,6 +25017,7 @@
         "kimiConfigInvalid": "Kimi의 구성이 잘못되었습니다. 다시 시도하기 전에 실행 호스트의 모델 및 공급자 구성을 확인하세요.",
         "kimiContinueSessionConflict": "Kimi가 충돌하는 옵션을 받았습니다: --continue, --session. 다시 시도하기 전에 텍스트 생성 레시피 또는 CLI 인수를 수정하세요.",
         "commandTemplateEmptyDictationCleanup": "받아쓰기 정리용 명령 템플릿이 비어 있습니다.",
+        "claudeCliCannotRunToolFree": "Claude Code를 업데이트해야 합니다.",
         "dictationCleanupAgentUnsupported": "설정 -> 음성 -> 정리에서 AI 정리를 지원하는 에이전트를 선택하세요. 지원하는 에이전트: {{agents}}, 또는 사용자 지정 명령.",
         "agentCannotGenerateDictationCleanup": "에이전트 \"{{agent}}\"은(는) 받아쓰기 정리를 지원하지 않습니다. 지원하는 에이전트: {{agents}}, 또는 사용자 지정 명령."
       },
@@ -25671,12 +25647,6 @@
     },
     "rename": {
       "action": "이름 바꾸기",
-      "title": "계정 이름 변경",
-      "description": "Kairo에 표시되는 이름만 바뀝니다. 비워 두면 {{email}}이(가) 표시됩니다.",
-      "label": "표시 이름",
-      "reset": "기본값으로 재설정",
-      "cancel": "취소",
-      "save": "저장",
       "unsupportedHost": "이 설정을 변경하려면 {{host}}의 Kairo를 업데이트하세요."
     },
     "lastSignedInTooltip": "마지막 로그인: {{value0}}",
@@ -27181,8 +27151,6 @@
     "installAgent": "{{agent}} 설치",
     "chatTag": "(채팅)",
     "agents": "에이전트",
-    "noChat": "{{agent}}에는 채팅이 없습니다",
-    "noTerminal": "{{agent}}에는 터미널이 없습니다",
     "openAsChat": "채팅으로 열기",
     "openAsTerminal": "터미널로 열기",
     "workspaceStartupFailed": "{{agent}}을(를) 시작할 수 없습니다. 이 설정의 인수를 확인하고 다시 시도하세요.",
@@ -27357,6 +27325,18 @@
         "attemptsExhausted": "여러 번 시도했지만 완료되지 않았습니다"
       },
       "finishPending": "{{distro}} 호스트로의 이전 이동은 호스트에서 완료되었습니다. Kairo가 다시 시작할 때 또는 지금 다시 확인을 누르면 여기에서 마무리합니다."
+    },
+    "bridgePrompt": {
+      "label": "프로젝트를 {{distro}} 호스트로 이동",
+      "titleOne": "프로젝트 1개를 {{distro}} 호스트로 이동",
+      "titleMany": "프로젝트 {{n}}개를 {{distro}} 호스트로 이동",
+      "why": "Git과 터미널이 더 빠르고 안정적으로 작동합니다.",
+      "waits": "이 프로젝트에서 아직 실행 중인 작업이 있으면 이동은 끝날 때까지 기다립니다. Kairo가 대신 중지하지 않습니다.",
+      "move": "이동…",
+      "notNow": "나중에",
+      "dontAskAgain": "다시 묻지 않기",
+      "choiceFailed": "선택을 저장하지 못했습니다. 다시 시도하세요.",
+      "choiceBusy": "{{distro}}이(가) 사용 중이라 이 선택을 저장하지 못했습니다. 잠시 후 다시 시도하세요."
     }
   },
   "automations": {
@@ -27409,12 +27389,12 @@
       "botMissing": "이 자동화를 실행하는 봇이 더 이상 존재하지 않습니다.",
       "botFolderMissing": "봇의 폴더를 더 이상 사용할 수 없습니다.",
       "botPaused": "{{bot}}이(가) 일시 중지되어 Kairo가 이 실행을 건너뛰었습니다.",
-      "earlierRunQueued": "이전 예약 실행이 아직 시작을 기다리고 있어 Orca가 이 실행을 건너뛰었습니다.",
+      "earlierRunQueued": "이전 예약 실행이 아직 시작을 기다리고 있어 Kairo가 이 실행을 건너뛰었습니다.",
       "precheckDidNotExit": "사전 검사가 {{seconds}}초 안에 끝나지 않았습니다.",
       "newWorkspaceDidNotStart": "새 워크스페이스와 에이전트가 {{seconds}}초 안에 시작되지 않았습니다.",
       "chatDidNotTakeRun": "에이전트의 채팅이 {{seconds}}초 안에 이 실행을 받지 않았습니다.",
       "terminalDidNotStart": "에이전트의 터미널이 {{seconds}}초 안에 시작되지 않았습니다.",
-      "runCancelled": "Orca가 완료를 확인하기 전에 취소되었습니다."
+      "runCancelled": "Kairo가 완료를 확인하기 전에 취소되었습니다."
     },
     "extraAgentArgs": {
       "errors": {
@@ -27451,7 +27431,7 @@
       "resultsToChannelNeedsSlack": "채널(먼저 Slack 연결 필요)",
       "resultsToThread": "이벤트의 스레드",
       "resultsToThreadNeedsEvents": "이벤트의 스레드(이벤트 발생 시에만, 매번 새 대화)",
-      "resultsToThreadUnsupported": "이벤트의 스레드(Orca Cloud는 아직 지원하지 않음)",
+      "resultsToThreadUnsupported": "이벤트의 스레드(Kairo Cloud는 아직 지원하지 않음)",
       "resultsToNone": "보내지 않음",
       "channelPlaceholder": "#채널 또는 Slack 링크",
       "channelLabel": "채널",
@@ -27523,8 +27503,8 @@
     },
     "wontFire": "실행되지 않음: {{connectors}} 커넥터가 필요합니다",
     "eventsWontFire": "일정에 따라서만 실행됨: {{connectors}} 커넥터가 필요합니다",
-    "webhooksOff": "실행되지 않음: Orca Cloud는 아직 웹훅을 지원하지 않습니다",
-    "webhooksOffScheduled": "일정에 따라서만 실행됨: Orca Cloud는 아직 웹훅을 지원하지 않습니다",
+    "webhooksOff": "실행되지 않음: Kairo Cloud는 아직 웹훅을 지원하지 않습니다",
+    "webhooksOffScheduled": "일정에 따라서만 실행됨: Kairo Cloud는 아직 웹훅을 지원하지 않습니다",
     "openConnectors": "커넥터 열기",
     "hostUnreachable": "{{host}}에 연결할 수 없습니다. 다시 연결되면 다시 시도하세요."
   },
@@ -28005,7 +27985,7 @@
     },
     "connectors": {
       "addNamed": "{{name}} 추가",
-      "signInChanged": "이 컴퓨터의 Orca 로그인이 변경되었습니다. 다시 연결하려면 다시 로그인하세요.",
+      "signInChanged": "이 컴퓨터의 Kairo 로그인이 변경되었습니다. 다시 연결하려면 다시 로그인하세요.",
       "addAnotherWorkspace": "다른 워크스페이스 추가",
       "addGitHubAccess": "저장소 또는 조직 추가",
       "addAnotherOrg": "다른 조직 추가",
@@ -28100,6 +28080,9 @@
         "cancelRunning": "생성 취소",
         "edit": "설명 수정",
         "signedOut": "{{agent}}에 로그인되어 있지 않습니다. 로그인한 다음 다시 시도하세요.",
+        "signIn": "로그인",
+        "signInAgent": "{{agent}}에 로그인",
+        "signInToGenerate": "생성하려면 로그인하세요…",
         "usageLimit": "{{agent}}이(가) 사용 한도에 도달했습니다. 나중에 다시 시도하세요.",
         "noImage": "{{agent}}이(가) 이미지를 만들지 않았습니다. 설명을 다르게 바꿔 보세요.",
         "timedOut": "{{agent}}이(가) 너무 오래 걸렸습니다. 다시 시도하세요.",
@@ -28148,7 +28131,7 @@
         "description": "워크스페이스별 내 Linear 계정입니다. Linear가 어떤 요청이 내 것인지 아는 데 사용됩니다.",
         "linkedAs": "{{name}}(으)로 연결됨",
         "unlink": "연결 해제",
-        "linkHelp": "Linear 계정을 연결하거나 다른 Orca 계정에서 이곳으로 옮기려면 봇의 커넥터에서 Linear를 연결하세요.",
+        "linkHelp": "Linear 계정을 연결하거나 다른 Kairo 계정에서 이곳으로 옮기려면 봇의 커넥터에서 Linear를 연결하세요.",
         "descriptionOnHost": "{{host}}의 봇이 이 Linear 사용자로 작업하며, 이 사용자가 봇을 소유합니다. 로그인 정보는 {{host}}에 보관됩니다.",
         "reconnect": "다시 연결",
         "linkFromApp": "{{host}}에 페어링된 컴퓨터의 Kairo에서 Linear를 연결하세요."
@@ -28156,13 +28139,13 @@
       "errors": {
         "off": "Linear는 곧 지원됩니다.",
         "notLinked": "계정을 연결하려면 봇의 커넥터에서 Linear를 연결하세요.",
-        "alreadyLinked": "이 Orca 계정은 해당 워크스페이스의 다른 Linear 사용자와 연결되어 있습니다. 먼저 설정 › Bots › Linear에서 연결을 해제하세요.",
+        "alreadyLinked": "이 Kairo 계정은 해당 워크스페이스의 다른 Linear 사용자와 연결되어 있습니다. 먼저 설정 › Bots › Linear에서 연결을 해제하세요.",
         "notAMember": "Linear 워크스페이스의 정식 멤버만 그 워크스페이스에서 사람을 선택할 수 있습니다.",
         "rateLimited": "시도 횟수가 너무 많습니다. 1분 뒤에 다시 시도하세요.",
         "unavailable": "Linear가 응답하지 않았습니다. 다시 시도하세요.",
-        "signedOut": "Linear를 연결하려면 Orca Cloud에 로그인하세요.",
-        "unreachable": "Orca Cloud에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
-        "wrongAccount": "이 로그인은 다른 Orca 계정에서 시작되었습니다. 이 계정에서 Linear를 다시 연결하세요.",
+        "signedOut": "Linear를 연결하려면 Kairo Cloud에 로그인하세요.",
+        "unreachable": "Kairo Cloud에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+        "wrongAccount": "이 로그인은 다른 Kairo 계정에서 시작되었습니다. 이 계정에서 Linear를 다시 연결하세요.",
         "replaced": "Linear 연결이 완료되지 않았습니다. 더 최근에 시작한 Linear 또는 GitHub 연결 요청이 이 요청을 대체했을 수 있습니다. 다시 시작하세요."
       },
       "howToAsk": "이슈에서 <code>@Kairo {{handle}}</code>을(를) 멘션하거나 <code>bot:{{handle}}</code> 라벨을 추가하세요.",
@@ -28248,7 +28231,7 @@
         "otherComputer": "다른 컴퓨터의 봇",
         "title": "GitHub",
         "description": "내 GitHub 계정입니다. 봇이 어떤 댓글이 내 것인지 아는 데 사용됩니다.",
-        "linked": "이 Orca 계정에 연결됨",
+        "linked": "이 Kairo 계정에 연결됨",
         "unlink": "연결 해제",
         "unlinked": "계정을 연결하려면 봇의 커넥터에서 GitHub를 추가하세요.",
         "descriptionOnHost": "{{host}}의 봇이 이 GitHub 사용자로 작업하며, 이 사용자가 봇을 소유합니다.",
@@ -28257,16 +28240,16 @@
         "linkedAs": "{{login}}(으)로 연결됨",
         "reconnect": "다시 연결",
         "linkFromApp": "{{host}}에 페어링된 컴퓨터의 Kairo에서 GitHub를 연결하세요.",
-        "linkedOnHost": "{{host}}의 Orca 계정에 연결됨"
+        "linkedOnHost": "{{host}}의 Kairo 계정에 연결됨"
       },
       "errors": {
         "off": "GitHub는 곧 지원됩니다.",
         "rateLimited": "시도 횟수가 너무 많습니다. 1분 뒤에 다시 시도하세요.",
         "unavailable": "GitHub가 응답하지 않았습니다. 다시 시도하세요.",
-        "signedOut": "GitHub를 연결하려면 Orca Cloud에 로그인하세요.",
-        "unreachable": "Orca Cloud에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
-        "wrongAccount": "이 로그인은 다른 Orca 계정에서 시작되었습니다. 이 계정에서 GitHub로 다시 로그인하세요.",
-        "alreadyLinked": "이 Orca 계정은 다른 GitHub 사용자와 연결되어 있습니다. 먼저 설정 › Bots › GitHub에서 연결을 해제하세요.",
+        "signedOut": "GitHub를 연결하려면 Kairo Cloud에 로그인하세요.",
+        "unreachable": "Kairo Cloud에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+        "wrongAccount": "이 로그인은 다른 Kairo 계정에서 시작되었습니다. 이 계정에서 GitHub로 다시 로그인하세요.",
+        "alreadyLinked": "이 Kairo 계정은 다른 GitHub 사용자와 연결되어 있습니다. 먼저 설정 › Bots › GitHub에서 연결을 해제하세요.",
         "replaced": "GitHub 연결이 완료되지 않았습니다. 더 최근에 시작한 Linear 또는 GitHub 연결 요청이 이 요청을 대체했을 수 있습니다. 다시 시작하세요."
       },
       "howToAsk": "이슈나 PR에서 <code>{{mention}} {{handle}} …</code>을(를) 멘션하세요.",
@@ -28287,13 +28270,11 @@
         "many": "현재 {{bots}}이(가) GitHub에서 응답하고 있습니다. @{{login}}(으)로 다시 로그인할 때까지 모두 중지됩니다."
       },
       "pill": {
-        "on": "<name/> · GitHub 연결됨",
         "saved": "GitHub에서 변경 사항을 저장했습니다",
         "addedRepositories_other": "저장소 {{count}}개를 추가했습니다",
         "added": "{{names}}을(를) 추가했습니다",
         "adding": "GitHub에 <name/> 추가 중",
         "stop": "GitHub에 {{name}} 추가 중지",
-        "review": "리뷰",
         "expand": "확장",
         "stopTip": "중지"
       },
@@ -28909,7 +28890,7 @@
       "colorGraphite": "흑연색",
       "colorInk": "잉크색",
       "computer": "컴퓨터",
-      "computerAccountHint": "Orca에 {{account}}(으)로 로그인한 상태에서 봇이 실행되는 위치입니다.",
+      "computerAccountHint": "Kairo에 {{account}}(으)로 로그인한 상태에서 봇이 실행되는 위치입니다.",
       "useChatDefaults": "채팅 기본값 사용",
       "chatDefault": "채팅 기본값",
       "usingChatDefault": "채팅 기본값을 사용합니다. 백그라운드 실행에는 에이전트 설정이 적용됩니다.",
@@ -29726,6 +29707,7 @@
           "reply": "바로 시작하겠습니다."
         },
         "connectAnother": "다른 Slack 워크스페이스 연결",
+        "continue": "설정 계속하기",
         "connect": "Slack 연결",
         "openInSlack": "Slack에서 메시지 보내기",
         "cancel": "취소"
@@ -29749,7 +29731,7 @@
         "step1": "Slack 앱 설정에서 “Your App Configuration Tokens”를 찾아 Generate Token을 선택하세요.",
         "step2": "봇을 둘 워크스페이스를 선택하세요.",
         "step3": "Refresh Token을 복사해 아래에 붙여넣으세요.",
-        "kept": "Orca Cloud가 이 토큰을 암호화해 보관하므로, 이 워크스페이스에 다음 봇을 추가할 때는 한 번만 누르면 됩니다.",
+        "kept": "Kairo Cloud가 이 토큰을 암호화해 보관하므로, 이 워크스페이스에 다음 봇을 추가할 때는 한 번만 누르면 됩니다.",
         "label": "구성 Refresh Token",
         "accessPasted": "Access Token을 붙여넣었습니다. 바로 옆에 있는 Refresh Token을 복사하세요.",
         "openSettings": "Slack 앱 설정 열기",
@@ -29763,10 +29745,10 @@
         "reconnectFor": "워크스페이스 {{teamId}}",
         "reconnect": "다시 연결",
         "forgotten": "저장된 토큰을 삭제했습니다. 이미 그곳에 있는 봇은 Slack에 그대로 남고, 그곳에 추가할 새 봇에는 새 토큰이 필요합니다.",
-        "description": "Slack의 경우 Orca Cloud는 각 봇의 앱을 만들기 위해 워크스페이스마다 암호화된 토큰을 하나씩 보관합니다.",
+        "description": "Slack의 경우 Kairo Cloud는 각 봇의 앱을 만들기 위해 워크스페이스마다 암호화된 토큰을 하나씩 보관합니다.",
         "forget": "저장된 토큰 삭제",
         "title": "Slack 워크스페이스",
-        "descriptionFor": "Orca Cloud는 {{account}}의 워크스페이스마다 암호화된 토큰을 하나씩 보관합니다. 토큰을 연결한 Slack 사용자가 그 토큰으로 설치한 봇을 소유합니다.",
+        "descriptionFor": "Kairo Cloud는 {{account}}의 워크스페이스마다 암호화된 토큰을 하나씩 보관합니다. 토큰을 연결한 Slack 사용자가 그 토큰으로 설치한 봇을 소유합니다.",
         "installedBy": "{{bot}}, @{{user}}이(가) 설치함"
       },
       "errors": {
@@ -29776,19 +29758,19 @@
         "slackUnavailable": "Slack이 응답하지 않았습니다. 다시 시도하세요.",
         "slackRefused": "Slack이 앱 설정을 거부했습니다.",
         "slackRefusedReason": "Slack이 앱 설정을 거부했습니다: {{reason}}",
-        "unknownBot": "Orca Cloud에 아직 이 봇이 등록되지 않았습니다. 1분 뒤에 다시 시도하세요.",
+        "unknownBot": "Kairo Cloud에 아직 이 봇이 등록되지 않았습니다. 1분 뒤에 다시 시도하세요.",
         "wrongWorkspace": "이 봇의 Slack 앱은 다른 워크스페이스에 있습니다. 먼저 Slack에서 제거하세요.",
         "notInstalled": "먼저 이 봇을 Slack에 추가하세요.",
-        "signedOut": "Slack을 연결하려면 Orca Cloud에 로그인하세요.",
-        "unreachable": "Orca Cloud에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+        "signedOut": "Slack을 연결하려면 Kairo Cloud에 로그인하세요.",
+        "unreachable": "Kairo Cloud에 연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
         "handOffExpired": "인계가 만료되었거나 이미 사용되었습니다. 다시 시도하세요."
       },
       "howToAsk": "채널에서 <code>@{{name}}</code>을(를) 멘션하거나 다이렉트 메시지를 보내세요.",
       "handOff": {
         "confirmMac": "이 Mac의 Kairo가 {{email}}의 토큰으로 Slack 앱을 만듭니다. {{host}}에는 이 봇의 앱만 전달됩니다.",
         "confirm": "이 컴퓨터의 Kairo가 {{email}}의 토큰으로 Slack 앱을 만듭니다. {{host}}에는 이 봇의 앱만 전달됩니다.",
-        "offerMac": "이 Mac은 {{email}} 계정으로 Orca에 로그인되어 있으며, 이 계정에는 이미 {{workspace}}용 토큰이 있습니다.",
-        "offer": "이 컴퓨터는 {{email}} 계정으로 Orca에 로그인되어 있으며, 이 계정에는 이미 {{workspace}}용 토큰이 있습니다.",
+        "offerMac": "이 Mac은 {{email}} 계정으로 Kairo에 로그인되어 있으며, 이 계정에는 이미 {{workspace}}용 토큰이 있습니다.",
+        "offer": "이 컴퓨터는 {{email}} 계정으로 Kairo에 로그인되어 있으며, 이 계정에는 이미 {{workspace}}용 토큰이 있습니다.",
         "use": "이 토큰 사용 →",
         "question": "대신 {{device}}의 Slack 로그인을 사용할까요?",
         "firstQuestion": "{{device}}이(가) 이미 Slack에 로그인되어 있습니다. 그 로그인을 사용할까요?",
@@ -29819,7 +29801,7 @@
         "why": "Slack이 이 워크스페이스의 저장된 토큰을 더 이상 허용하지 않습니다.",
         "submit": "다시 연결",
         "about": "Slack 토큰 정보",
-        "kept": "Orca Cloud가 새 토큰을 암호화해 보관하므로, 여기에 추가하는 다음 bots부터는 클릭 한 번이면 됩니다.",
+        "kept": "Kairo Cloud가 새 토큰을 암호화해 보관하므로, 여기에 추가하는 다음 bots부터는 클릭 한 번이면 됩니다.",
         "mineMac": "이 Mac의 토큰이 만료되었습니다. 새 토큰을 붙여넣으세요.",
         "mine": "이 컴퓨터의 토큰이 만료되었습니다. 새 토큰을 붙여넣으세요.",
         "paste": "다시 연결하려면 새 토큰을 붙여넣으세요.",
@@ -29847,8 +29829,8 @@
         "reconnectFailed": "Kairo가 여전히 {{host}}에 연결할 수 없습니다."
       },
       "approve": {
-        "noteUntil": "{{time}}까지 한 번만 사용할 수 있습니다. 그곳에서 내 계정으로 Slack에 로그인하세요. Orca Cloud가 승인을 {{host}}에 전달합니다.",
-        "note": "한 번만 사용할 수 있습니다. 그곳에서 내 계정으로 Slack에 로그인하세요. Orca Cloud가 승인을 {{host}}에 전달합니다.",
+        "noteUntil": "{{time}}까지 한 번만 사용할 수 있습니다. 그곳에서 내 계정으로 Slack에 로그인하세요. Kairo Cloud가 승인을 {{host}}에 전달합니다.",
+        "note": "한 번만 사용할 수 있습니다. 그곳에서 내 계정으로 Slack에 로그인하세요. Kairo Cloud가 승인을 {{host}}에 전달합니다.",
         "noteUntilHere": "{{time}}까지 한 번만 사용할 수 있습니다. 그곳에서 내 계정으로 Slack에 로그인하세요.",
         "noteHere": "한 번만 사용할 수 있습니다. 그곳에서 내 계정으로 Slack에 로그인하세요.",
         "linkLabel": "Slack 승인 링크",
@@ -30034,7 +30016,7 @@
       "heading": "접근 권한 요청",
       "decline": "거절",
       "full": "{{person}}님을 추가하려면 먼저 다른 사람을 제거하세요.",
-      "notOwner": "이 요청은 다른 Orca 계정에 대한 것입니다. 검토하려면 봇 소유자 계정으로 로그인하세요.",
+      "notOwner": "이 요청은 다른 Kairo 계정에 대한 것입니다. 검토하려면 봇 소유자 계정으로 로그인하세요.",
       "expired": "이 요청은 이미 열렸거나 만료되었습니다. 대기 중인 항목을 보려면 봇 설정을 여세요.",
       "failed": "이 요청을 열지 못했습니다. 연결을 확인하고 다시 시도하세요.",
       "notHere": "이 요청은 다른 컴퓨터에 있는 봇에 대한 것입니다. 봇을 실행하는 컴퓨터에서 링크를 여세요.",
@@ -30166,7 +30148,7 @@
       "errors": {
         "notFound": "이 웹훅은 삭제되었습니다.",
         "unavailable": "지금은 웹훅을 사용할 수 없습니다.",
-        "signedOut": "Orca에서 로그아웃되어 일시 중지되었습니다."
+        "signedOut": "Kairo에서 로그아웃되어 일시 중지되었습니다."
       },
       "calls": {
         "refused": "거부됨 ×{{count}}",
@@ -30646,8 +30628,8 @@
       "warnings": "경고 {{count}}개",
       "nothingFound": "발견된 항목 없음",
       "whereLine": "{{where}}, {{line}}번째 줄",
-      "reconnect": "공유하려면 Orca에 다시 로그인하세요.",
-      "signIn": "공유하려면 Orca에 로그인하세요.",
+      "reconnect": "공유하려면 Kairo에 다시 로그인하세요.",
+      "signIn": "공유하려면 Kairo에 로그인하세요.",
       "receive": {
         "fromLinkMenu": "링크에서…",
         "fromLink": "링크에서",
@@ -30702,8 +30684,8 @@
         "prepareAgain": "그사이 다른 창에서 이 봇이 공유되었습니다. 봇 공유를 다시 여세요.",
         "stopped": "이 링크는 중지되었습니다. 새 링크를 만들려면 게시하세요.",
         "moved": "이 링크가 다른 곳에서 업데이트되었습니다. 확인하려면 봇 공유를 다시 여세요.",
-        "unavailable": "Orca Cloud는 아직 봇 공유를 지원하지 않습니다.",
-        "avatarRefused": "Orca Cloud가 봇 사진을 거부했습니다. 다른 사진을 선택한 다음 다시 시도하세요.",
+        "unavailable": "Kairo Cloud는 아직 봇 공유를 지원하지 않습니다.",
+        "avatarRefused": "Kairo Cloud가 봇 사진을 거부했습니다. 다른 사진을 선택한 다음 다시 시도하세요.",
         "tooLarge": "이 봇은 너무 커서 공유할 수 없습니다. 메모리나 스킬 일부를 제외한 다음 다시 시도하세요."
       },
       "duplicateSkill": "같은 이름, {{folder}}에 있음 · 공유되지 않음",
@@ -30723,9 +30705,9 @@
     },
     "host": {
       "errors": {
-        "signedOut": "{{service}}을(를) 연결하려면 {{host}}에서 Orca Cloud에 로그인하세요.",
-        "accountChanged": "{{host}}의 Orca 로그인이 변경되었습니다. 다시 시작하세요.",
-        "accountChangedHere": "이 컴퓨터의 Orca 로그인이 변경되었습니다. 다시 시작하세요.",
+        "signedOut": "{{service}}을(를) 연결하려면 {{host}}에서 Kairo Cloud에 로그인하세요.",
+        "accountChanged": "{{host}}의 Kairo 로그인이 변경되었습니다. 다시 시작하세요.",
+        "accountChangedHere": "이 컴퓨터의 Kairo 로그인이 변경되었습니다. 다시 시작하세요.",
         "notRouted": "{{host}}에서는 {{service}} 페이지를 Kairo 브라우저에서 열어야 합니다. {{host}}을(를) 다시 연결한 다음 다시 시작하세요."
       },
       "thisComputer": "이 컴퓨터",
@@ -30742,45 +30724,45 @@
         "start": "{{host}}에서 로그인",
         "trust": "{{host}}에 페어링된 기기의 사용자는 누구나 해당 계정의 커넥터를 사용할 수 있습니다.",
         "updateFirst": "{{host}}의 Kairo를 업데이트한 다음 여기서 로그인하세요.",
-        "unconfigured": "{{host}}의 Kairo는 Orca Cloud 로그인 기능 없이 빌드되었습니다. 로그인하려면 해당 컴퓨터에 Kairo 릴리스 빌드를 설치하세요.",
-        "unread": "{{host}}의 Orca 로그인 정보를 읽지 못했습니다.",
+        "unconfigured": "{{host}}의 Kairo는 Kairo Cloud 로그인 기능 없이 빌드되었습니다. 로그인하려면 해당 컴퓨터에 Kairo 릴리스 빌드를 설치하세요.",
+        "unread": "{{host}}의 Kairo 로그인 정보를 읽지 못했습니다.",
         "readAgain": "다시 시도하세요"
       },
       "notice": {
         "notReachingHost": "Slack, Linear, GitHub에서 {{host}}의 봇에 연결할 수 없습니다.",
         "notReaching": "Slack, Linear, GitHub에서 {{name}}에 연결할 수 없습니다.",
         "updateNeeded": "여기서 {{name}}의 커넥터를 설정하려면 {{host}}의 Kairo를 업데이트하세요.",
-        "unreachable": "{{host}}에서 Orca Cloud에 연결할 수 없습니다.",
-        "cantSave": "{{host}}에서 Orca 로그인 정보를 저장할 수 없습니다: {{reason}}",
+        "unreachable": "{{host}}에서 Kairo Cloud에 연결할 수 없습니다.",
+        "cantSave": "{{host}}에서 Kairo 로그인 정보를 저장할 수 없습니다: {{reason}}",
         "cantSaveNext": "{{host}}에서 키체인을 잠금 해제하거나 설정하고 그곳에서 Kairo를 다시 시작한 다음 여기서 로그인하세요.",
-        "lapsed": "{{host}}의 {{email}} Orca 로그인이 변경되었습니다.",
-        "lapsedNoEmail": "{{host}}의 Orca 로그인이 변경되었습니다.",
-        "signedOut": "{{host}}이(가) Orca에서 로그아웃되었습니다.",
+        "lapsed": "{{host}}의 {{email}} Kairo 로그인이 변경되었습니다.",
+        "lapsedNoEmail": "{{host}}의 Kairo 로그인이 변경되었습니다.",
+        "signedOut": "{{host}}이(가) Kairo에서 로그아웃되었습니다.",
         "linksBelong": "{{name}}의 커넥터는 {{email}} 계정에 속합니다.",
-        "signedOutFirst": "{{host}}이(가) Orca에서 로그아웃되어 {{name}}은(는) 아직 Slack, Linear, GitHub를 사용할 수 없습니다.",
-        "linksBelongElsewhere": "{{name}}의 커넥터는 다른 Orca 계정에 속합니다."
+        "signedOutFirst": "{{host}}이(가) Kairo에서 로그아웃되어 {{name}}은(는) 아직 Slack, Linear, GitHub를 사용할 수 없습니다.",
+        "linksBelongElsewhere": "{{name}}의 커넥터는 다른 Kairo 계정에 속합니다."
       }
     },
     "cloudSignIn": {
-      "automationScheduledOnly": "일정에 따라서만 실행됨: Orca에서 로그아웃된 동안 이벤트는 일시 중지됨",
-      "automationPaused": "Orca에서 로그아웃되어 일시 중지됨",
-      "botOff": "Orca에서 로그아웃됨 · Slack, 이벤트, 공유 꺼짐",
-      "accessRequests": "접근 권한 요청을 받으려면 Orca에 로그인해야 합니다.",
+      "automationScheduledOnly": "일정에 따라서만 실행됨: Kairo에서 로그아웃된 동안 이벤트는 일시 중지됨",
+      "automationPaused": "Kairo에서 로그아웃되어 일시 중지됨",
+      "botOff": "Kairo에서 로그아웃됨 · Slack, 이벤트, 공유 꺼짐",
+      "accessRequests": "접근 권한 요청을 받으려면 Kairo에 로그인해야 합니다.",
       "signIn": "로그인",
-      "slack": "Slack은 Orca Cloud를 통해 연결됩니다. 계속하려면 Orca에 로그인하세요.",
-      "github": "GitHub는 Orca Cloud를 통해 연결됩니다. 계속하려면 Orca에 로그인하세요.",
-      "linear": "Linear는 Orca Cloud를 통해 연결됩니다. 계속하려면 Orca에 로그인하세요.",
+      "slack": "Slack은 Kairo Cloud를 통해 연결됩니다. 계속하려면 Kairo에 로그인하세요.",
+      "github": "GitHub는 Kairo Cloud를 통해 연결됩니다. 계속하려면 Kairo에 로그인하세요.",
+      "linear": "Linear는 Kairo Cloud를 통해 연결됩니다. 계속하려면 Kairo에 로그인하세요.",
       "cancel": "취소",
       "paused": "로그아웃되어 일시 중지됨",
       "needsSignIn": "로그인 필요",
-      "toldBot": "이제 Orca Cloud에 로그인했습니다.",
-      "signedIn": "Orca에 로그인됨",
+      "toldBot": "이제 Kairo Cloud에 로그인했습니다.",
+      "signedIn": "Kairo에 로그인됨",
       "continue": "계속",
-      "webhooksChat": "웹훅을 사용하려면 Orca Cloud에 로그인해야 합니다. 로그인하면 만들겠습니다.",
-      "eventsChat": "{{source}} 이벤트를 사용하려면 Orca Cloud에 로그인해야 합니다. 로그인하면 이 규칙을 저장하겠습니다.",
-      "webhooksHostChat": "웹훅을 사용하려면 {{host}}이(가) Orca Cloud에 로그인되어 있어야 합니다. 로그인되면 만들겠습니다.",
-      "eventsHostChat": "{{source}} 이벤트를 사용하려면 {{host}}이(가) Orca Cloud에 로그인되어 있어야 합니다. 로그인되면 이 규칙을 저장하겠습니다.",
-      "webhooksNotReaching": "Orca Cloud가 {{name}}에 연결되지 않아 아직 웹훅을 만들 수 없습니다."
+      "webhooksChat": "웹훅을 사용하려면 Kairo Cloud에 로그인해야 합니다. 로그인하면 만들겠습니다.",
+      "eventsChat": "{{source}} 이벤트를 사용하려면 Kairo Cloud에 로그인해야 합니다. 로그인하면 이 규칙을 저장하겠습니다.",
+      "webhooksHostChat": "웹훅을 사용하려면 {{host}}이(가) Kairo Cloud에 로그인되어 있어야 합니다. 로그인되면 만들겠습니다.",
+      "eventsHostChat": "{{source}} 이벤트를 사용하려면 {{host}}이(가) Kairo Cloud에 로그인되어 있어야 합니다. 로그인되면 이 규칙을 저장하겠습니다.",
+      "webhooksNotReaching": "Kairo Cloud가 {{name}}에 연결되지 않아 아직 웹훅을 만들 수 없습니다."
     },
     "tabs": {
       "homeDetail": "홈: 봇의 기본 채팅입니다. 메모리, 자동화, 다른 사람의 요청이 여기로 들어옵니다.",
@@ -30794,7 +30776,7 @@
       "computerFoot": "커넥터, 도구, 파일은 이 컴퓨터에 있습니다.",
       "pairedServer": "페어링된 서버 · 이 봇의 채팅, 도구, 자동화를 실행",
       "thisComputerDetail": "이 컴퓨터",
-      "orcaAccount": "Orca 계정",
+      "orcaAccount": "Kairo 계정",
       "folder": "폴더",
       "copyPath": "경로 복사",
       "topicFiles": "주제 파일",
@@ -31085,7 +31067,7 @@
       "importSetupFile": "파일 가져오기",
       "hostChoice": {
         "description": "{{bot}}이(가) 내 Gmail, 캘린더, 드라이브에 로그인할 방식을 선택하세요.",
-        "orca": "Orca 호스팅",
+        "orca": "Kairo 호스팅",
         "soon": "출시 예정",
         "orcaNote": "Google로 로그인합니다.",
         "self": "직접 호스팅",
@@ -31581,6 +31563,7 @@
   },
   "workspaceCleanup": {
     "removal": {
+      "gitUnconfirmed": "Git에서 확인할 수 없어 정리를 완료하지 못했습니다",
       "replacementCheckoutKept": "새 체크아웃이 이 폴더를 사용 중이므로 폴더를 그대로 두었습니다"
     }
   }

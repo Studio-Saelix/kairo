@@ -64,7 +64,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   an existing workspace selector; `new-child` and `new-top-level` create Git
   worktrees only). For another existing workspace—when the user names or passes
   one, when work is expected to continue on an existing workspace already in
-  progress (such as a branch, PR or lane from `ORCA worktree ps` with no live
+  progress (such as a branch, PR or lane from `KAIRO worktree ps` with no live
   worker to message), or when `SOUL.md` says to—pass `--worktree <selector>`
   and omit `--repo` (add `--on <server>` on a paired server); message a live
   worker already running there rather than starting a second one, and never
@@ -96,7 +96,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   (load `references/placement-and-remote.md` first).
 - Bots: status never wakes. A bot's `--type status` to another bot or to its
   own other chat goes on an item, and the other bot reads it there. To answer a
-  bot waiting on you, use `ORCA orchestration reply --id <message_id>`; to make
+  bot waiting on you, use `KAIRO orchestration reply --id <message_id>`; to make
   one act, send `--type question` or `--type handoff`. While that bot waits on
   your answer to its question or handoff (24 hours, or until its item closes),
   a status to it is refused: reply to it instead. A reply can follow an earlier

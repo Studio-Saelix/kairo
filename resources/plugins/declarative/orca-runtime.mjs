@@ -386,7 +386,7 @@ var PLUGIN_DECLARATIVE_MESSAGES = {
   persist: "ui.persist",
   /** guest → host, `{ document, entries: [{ key, version, value? }] }`: keyed memory atoms changed. */
   retain: "ui.retain",
-  /** host → guest, `{ document }`: remember every atom's value before `orca plugin shot --act`. */
+  /** host → guest, `{ document }`: remember every atom's value before `kairo plugin shot --act`. */
   snapshot: "ui.snapshot",
   /** host → guest, `{ document }`: put the atoms back to the last `ui.snapshot`. */
   restore: "ui.restore"
@@ -433,7 +433,7 @@ var PLUGIN_DECLARATIVE_COMPONENT_PROPS = {
   EmptyState: ["title", "description", "icon"],
   Link: ["href", "onPress"],
   Code: ["block"],
-  // Catalog 2 (Orca 1.4.247).
+  // Catalog 2 (Kairo 1.4.247).
   Textarea: [
     "label",
     "labelHidden",
@@ -511,9 +511,9 @@ var PLUGIN_DECLARATIVE_COMPONENT_PROPS = {
   KeyValue: ["label", "items"],
   Callout: ["tone", "title", "icon"],
   Skeleton: ["shape", "lines", "label"],
-  // Catalog 3 (also Orca 1.4.247).
+  // Catalog 3 (also Kairo 1.4.247).
   RelativeTime: ["at", "format", "tone", "muted"],
-  // Catalog 4 (Orca 1.4.248).
+  // Catalog 4 (Kairo 1.4.248).
   Box: [
     "direction",
     "gap",
@@ -687,7 +687,7 @@ function evaluateOrcaTree(component, editsSeen = /* @__PURE__ */ new Map()) {
   function hostNode(type, props, key, parentPath, depth) {
     if (!/^[A-Z]/.test(type)) {
       throw new TypeError(
-        `<${type.slice(0, 64)}> is not an Orca component; panels never render DOM`
+        `<${type.slice(0, 64)}> is not a Kairo component; panels never render DOM`
       );
     }
     const path = `${parentPath}/${key}`;
@@ -947,7 +947,7 @@ function createPanelContext(onRetain) {
 // src/shared/plugins/declarative/runtime/declarative-persist-queue.ts
 var PERSIST_DEBOUNCE_MS = 400;
 function createPersistQueue(options) {
-  const pending = /* @__PURE__ */ new Set();
+  const pending = /* @__PURE__ */ new Map();
   let timer = null;
   function flush() {
     if (timer !== null) {
@@ -955,7 +955,7 @@ function createPersistQueue(options) {
       timer = null;
     }
     const entries = [];
-    for (const target of pending) {
+    for (const target of pending.values()) {
       const entry = persistedEntry(target);
       if (!entry) {
         continue;
@@ -974,8 +974,16 @@ function createPersistQueue(options) {
   }
   return {
     add(target) {
-      pending.add(target);
+      const key = persistedEntry(target)?.key;
+      if (key === void 0) {
+        return;
+      }
+      pending.set(key, target);
       timer ??= setTimeout(flush, PERSIST_DEBOUNCE_MS);
+    },
+    holds: (key) => pending.has(key),
+    drop: (key) => {
+      pending.delete(key);
     },
     flush
   };
@@ -987,25 +995,31 @@ function createDeclarativeStorageSync(options) {
   const loads = /* @__PURE__ */ new Set();
   const writtenSince = /* @__PURE__ */ new Map();
   let generation = 0;
-  function load(key) {
+  function load(key, first) {
     if (!storage2) {
       return;
     }
     const startedAt = generation;
     const task = storage2.get(key).then((value) => {
-      if ((writtenSince.get(key) ?? -1) < startedAt) {
-        applyStorageValue(key, value ?? void 0);
+      if ((writtenSince.get(key) ?? -1) >= startedAt) {
+        return;
       }
+      if (first) {
+        options.queue.drop(key);
+      } else if (options.queue.holds(key)) {
+        return;
+      }
+      applyStorageValue(key, value ?? void 0);
     }).catch(options.report).finally(() => loads.delete(task));
     loads.add(task);
   }
   watchStorageAtoms((key) => {
     generation += 1;
-    load(key);
+    load(key, true);
   });
   const subscription = storage2?.onDidChange(({ key }) => {
     generation += 1;
-    load(key);
+    load(key, false);
   });
   return {
     write(entries) {
@@ -1031,7 +1045,6 @@ function createDeclarativeStorageSync(options) {
   };
 }
 function createDeclarativePersistence(options) {
-  const storageSync = createDeclarativeStorageSync(options);
   const queue = createPersistQueue({
     report: options.report,
     post: (all) => {
@@ -1041,6 +1054,7 @@ function createDeclarativePersistence(options) {
       }
     }
   });
+  const storageSync = createDeclarativeStorageSync({ ...options, queue });
   watchPersistedAtoms(queue.add);
   return {
     flush: queue.flush,
@@ -1327,7 +1341,7 @@ function hostError(code, message) {
   return Object.assign(new Error(message), { code, retryable: code === "timeout" });
 }
 function unavailable(what) {
-  return Promise.reject(hostError("unavailable", `${what} is not available in this Orca`));
+  return Promise.reject(hostError("unavailable", `${what} is not available in this Kairo`));
 }
 function isComponentTag(name) {
   return Object.hasOwn(PLUGIN_DECLARATIVE_COMPONENT_PROPS, name);
@@ -1374,7 +1388,7 @@ function createOrcaSdk(source) {
     }
   });
   const env2 = Object.freeze({
-    /** Orca's UI language (BCP-47); the guest's `navigator.language` follows the OS instead. */
+    /** Kairo's UI language (BCP-47); the guest's `navigator.language` follows the OS instead. */
     get locale() {
       return source.bridge()?.locale ?? "en";
     },
@@ -1405,7 +1419,7 @@ function createOrcaSdk(source) {
   const ui2 = Object.freeze({
     /** Grows with the component catalog. */
     catalog: PLUGIN_DECLARATIVE_CATALOG_VERSION,
-    /** Whether this Orca draws `component`, and accepts `prop` on it when given. */
+    /** Whether this Kairo draws `component`, and accepts `prop` on it when given. */
     has(component, prop) {
       if (!isComponentTag(component)) {
         return false;
@@ -1420,7 +1434,7 @@ function createOrcaSdk(source) {
 // src/shared/plugins/declarative/runtime/declarative-data-sdk.ts
 function unavailable2(what) {
   return Promise.reject(
-    Object.assign(new Error(`${what} is not available in this Orca`), {
+    Object.assign(new Error(`${what} is not available in this Kairo`), {
       code: "unavailable",
       retryable: false
     })

@@ -38,9 +38,18 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['emulator', 'gesture'],
     summary: 'Send a multi-point gesture sequence',
-    usage: "orca emulator gesture '<json>' [--device <id>] [--worktree <selector>] [--json]",
+    usage: "kairo emulator gesture '<json>' [--device <id>] [--worktree <selector>] [--json]",
     allowedFlags: [...GLOBAL_FLAGS, 'points', 'device', 'emulator', 'worktree'],
-    positionalArgs: ['points']
+    positionalArgs: ['points'],
+    notes: [
+      '<json> is an array of 2 to 64 touch points, or {"points":[...]}; one point alone is rejected.',
+      'Each point is {"type":"begin"|"move"|"end","x":<0..1>,"y":<0..1>}, top-left origin.',
+      'Send begin, then any move points, then end. Kairo paces the points; there is no delay field.',
+      'iOS only: an optional integer "edge" marks a system edge gesture (0 none, 1 left, 2 top, 3 bottom, 4 right).'
+    ],
+    examples: [
+      'kairo emulator gesture \'[{"type":"begin","x":0.5,"y":0.8},{"type":"move","x":0.5,"y":0.4},{"type":"end","x":0.5,"y":0.2}]\' --json'
+    ]
   },
   {
     path: ['emulator', 'button'],
@@ -59,7 +68,7 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['emulator', 'exec'],
     summary:
-      'Raw passthrough (e.g. orca emulator exec --command "tap 0.5 0.7" or "ca-debug blended on")',
+      'Raw passthrough (e.g. kairo emulator exec --command "tap 0.5 0.7" or "ca-debug blended on")',
     usage: 'kairo emulator exec --command <cmd> [--device <id>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'command', 'device', 'emulator', 'worktree']
   },
@@ -96,7 +105,7 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
     path: ['emulator', 'permissions'],
     summary: 'Grant/revoke an Android runtime permission, or reset all runtime grants',
     usage:
-      'kairo emulator permissions <grant|revoke> <package> <permission> [--device <id>] [--json]\n       orca emulator permissions reset [--device <id>] [--json]',
+      'kairo emulator permissions <grant|revoke> <package> <permission> [--device <id>] [--json]\n       kairo emulator permissions reset [--device <id>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'device',
