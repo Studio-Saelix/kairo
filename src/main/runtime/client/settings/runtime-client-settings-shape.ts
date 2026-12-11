@@ -25,6 +25,7 @@ export type RuntimeClientSettings = Pick<
   GlobalSettings,
   | 'defaultTuiAgent'
   | 'objectiveReviewerAgent'
+  | 'defaultWorktreeHostId'
   | 'newWorkspaceSetupOnly'
   | 'disabledTuiAgents'
   | 'agentCmdOverrides'

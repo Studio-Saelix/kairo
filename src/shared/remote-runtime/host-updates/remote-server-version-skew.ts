@@ -1,6 +1,22 @@
 import { isValidAppVersion } from '../../app-lifecycle/identity/app-version'
 import { compareKairoAppVersions } from '../../app-lifecycle/identity/kairo-version'
 
+/** Whether the remote host runs an older Kairo version than this client. */
+export function isRemoteServerOlderThanClientVersion(
+  hostVersion: string | null | undefined,
+  clientVersion: string | null | undefined
+): boolean {
+  const currentVersion = hostVersion?.trim() || null
+  const localVersion = clientVersion?.trim() || null
+  return (
+    currentVersion !== null &&
+    localVersion !== null &&
+    isValidAppVersion(currentVersion) &&
+    isValidAppVersion(localVersion) &&
+    compareKairoAppVersions(currentVersion, localVersion) < 0
+  )
+}
+
 /** This app's version when the server runs a newer one; updating the server can't close that gap. */
 export function getRemoteServerNewerThanClientVersion(entry: {
   currentVersion: string | null

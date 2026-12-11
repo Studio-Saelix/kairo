@@ -16,6 +16,7 @@ import {
   type BotHostSignInView
 } from '@/lib/bot-host-orca-account'
 import { useBotHostHas, useBotHostVerified } from '@/lib/bot-host-status'
+import { useIsManagedWslExecutionHost } from '@/lib/bot-host-orca-account-browser'
 import { useAppStore } from '@/store'
 import { BOTS_CONNECTORS_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
 import { botHasConnector, type Bot } from '../../../../shared/bot-types'
@@ -27,6 +28,7 @@ import { joinSentences } from '../../../../shared/text/sentence-joining'
 import { useBotHostLabel } from './use-bot-host-label'
 import { BotHostSignInBlocked, useBotHostSignInFromHere } from './bot-host-sign-in-from-here'
 import { openBotConnectorsTab } from './bot-settings-open'
+import { linkedTo } from './bot-host-notice-linked-to'
 
 /** What the notice says for a server bot; null says nothing. */
 export type BotHostNoticeState =
@@ -87,27 +89,6 @@ export function botHostNoticeState(input: {
   return null
 }
 
-/** The host forgets the email at an explicit sign-out; its links still record their account. */
-function linkedTo(
-  owners: (string | null)[],
-  hostEmail: string | undefined,
-  own: { userId: string; email: string } | null
-): { email: string | null } | null {
-  const known = owners.filter((owner): owner is string => owner !== null)
-  if (owners.length === 0) {
-    return null
-  }
-  if (hostEmail) {
-    return { email: hostEmail }
-  }
-  if (known.length === 0) {
-    return null
-  }
-  return own && known.every((owner) => owner === own.userId)
-    ? { email: own.email }
-    : { email: null }
-}
-
 /**
  * The sign-in moves to a bot's Connectors tab first. From Settings the browser page leaves
  * Settings; from a chat the setup dialog closes. The tab keeps the code, the failure, and Cancel
@@ -124,12 +105,14 @@ function SignInWaiting({
   hostId,
   view,
   firstSignIn,
-  host
+  host,
+  openInSystemBrowser = false
 }: {
   hostId: ExecutionHostId
   view: Extract<BotHostSignInView, { phase: 'waiting' }>
   firstSignIn: boolean
   host: string
+  openInSystemBrowser?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const code = view.prompt.userCode
@@ -138,17 +121,29 @@ function SignInWaiting({
       <p role="status" className="flex items-start gap-1.5 text-muted-foreground">
         <Loader2 className="mt-0.5 size-3 shrink-0 animate-spin" />
         <span>
-          {firstSignIn
-            ? t(
-                'bots.host.signIn.waitingFirst',
-                'Log in with the Kairo account {{host}} should use, in Kairo’s browser for {{host}}. Check the page shows {{code}}.',
-                { host, code }
-              )
-            : t(
-                'bots.host.signIn.waiting',
-                'Approve in Kairo’s browser for {{host}}. Check the page shows {{code}}.',
-                { host, code }
-              )}
+          {openInSystemBrowser
+            ? firstSignIn
+              ? t(
+                  'bots.host.signIn.waitingFirstSystemBrowser',
+                  'Log in with the Kairo account {{host}} should use in your browser. Check the page shows {{code}}.',
+                  { host, code }
+                )
+              : t(
+                  'bots.host.signIn.waitingSystemBrowser',
+                  'Approve in your browser. Check the page shows {{code}}.',
+                  { code }
+                )
+            : firstSignIn
+              ? t(
+                  'bots.host.signIn.waitingFirst',
+                  'Log in with the Kairo account {{host}} should use, in Kairo’s browser for {{host}}. Check the page shows {{code}}.',
+                  { host, code }
+                )
+              : t(
+                  'bots.host.signIn.waiting',
+                  'Approve in Kairo’s browser for {{host}}. Check the page shows {{code}}.',
+                  { host, code }
+                )}
         </span>
       </p>
       <div className="flex items-center gap-1">
@@ -159,6 +154,7 @@ function SignInWaiting({
             void window.api.ui
               .writeClipboardText(view.prompt.verificationUrl)
               .then(() => toast.success(t('bots.host.signIn.copied', 'Link copied.')))
+              .catch(() => undefined)
           }
         >
           {t('bots.host.signIn.copyLink', 'Copy link')}
@@ -186,8 +182,17 @@ export function BotHostSignInControl({
   firstSignIn: boolean
 }): React.JSX.Element {
   const signIn = useBotHostSignIn(hostId)
+  const openInSystemBrowser = useIsManagedWslExecutionHost(hostId)
   if (signIn.phase === 'waiting') {
-    return <SignInWaiting hostId={hostId} view={signIn} firstSignIn={firstSignIn} host={host} />
+    return (
+      <SignInWaiting
+        hostId={hostId}
+        view={signIn}
+        firstSignIn={firstSignIn}
+        host={host}
+        openInSystemBrowser={openInSystemBrowser}
+      />
+    )
   }
   return (
     <div className="flex flex-col gap-1">
@@ -198,7 +203,9 @@ export function BotHostSignInControl({
         className="self-start"
         disabled={signIn.phase === 'starting'}
         onClick={() => {
-          showSignInBesidePage(hostId, bot)
+          if (!openInSystemBrowser) {
+            showSignInBesidePage(hostId, bot)
+          }
           void startBotHostSignIn(hostId, bot ?? undefined)
         }}
       >

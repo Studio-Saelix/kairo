@@ -17,12 +17,13 @@ function hasSqliteProfileStorage(version: string): boolean {
   return isKairoLineAppVersion(version)
 }
 
-export function profileStateBuildCompatibilityError(
+// Shown verbatim in every locale; the renderer supplies it rather than trusting status params.
+export const PROFILE_STATE_LATEST_JSON_ROLLBACK_COMMAND =
+  'orca profile state rollback --latest-json --profile-id <id>'
+
+export function predatesSqliteProfileStorage(
   currentVersion: string,
   targetVersion: string
-): string | null {
-  if (!hasSqliteProfileStorage(currentVersion) || hasSqliteProfileStorage(targetVersion)) {
-    return null
-  }
-  return 'This build predates SQLite profile storage. Quit Kairo and run the current CLI’s “orca profile state rollback --latest-json --profile-id <id>” for each profile before installing it manually.'
+): boolean {
+  return hasSqliteProfileStorage(currentVersion) && !hasSqliteProfileStorage(targetVersion)
 }

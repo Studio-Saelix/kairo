@@ -236,16 +236,22 @@ export function MobileBotGitHubSetup(props: {
               accent
               title={t('bots.github.setup.install', 'Install the Kairo app')}
               subtitle={
-                trip.status === 'linked' && trip.link?.install === 'requested'
+                state?.ipAllowListBlocked
                   ? t(
-                      'bots.github.connect.requested',
-                      'An owner of the organization has been asked to approve the Kairo app.'
+                      'bots.github.connect.ipAllowList',
+                      'Your organization\'s IP allow list blocks Kairo. In your GitHub organization settings, under IP allow list, turn on "Enable IP allow list configuration for installed GitHub Apps".'
                     )
-                  : t(
-                      'bots.github.connect.notInstalled',
-                      'The Kairo app is not on any of your repositories yet.'
-                    )
+                  : trip.status === 'linked' && trip.link?.install === 'requested'
+                    ? t(
+                        'bots.github.connect.requested',
+                        'An owner of the organization has been asked to approve the Kairo app.'
+                      )
+                    : t(
+                        'bots.github.connect.notInstalled',
+                        'The Kairo app is not on any of your repositories yet.'
+                      )
               }
+              subtitleLines={state?.ipAllowListBlocked ? 0 : 2}
               accessory={
                 opened ? <ActivityIndicator size="small" color={colors.textSecondary} /> : undefined
               }
