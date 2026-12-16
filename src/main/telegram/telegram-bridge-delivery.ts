@@ -76,10 +76,10 @@ export async function postTelegramPrompt(
   }
   const token = randomBytes(4).toString('hex')
   const isApproval = prompt.kind === 'approval'
-  // Outside a DM an Orca-raised prompt shows neither its text nor its option labels.
+  // Outside a DM a Kairo-raised prompt shows neither its text nor its option labels.
   const masked = prompt.raisedBy === 'orca' && target.kind !== 'dm'
   const text = masked
-    ? 'Needs attention in Orca.'
+    ? 'Needs attention in Kairo.'
     : isApproval
       ? prompt.summary
         ? `${prompt.tool}\n\n${prompt.summary}`
@@ -177,7 +177,7 @@ export async function resolveTelegramCallback(params: {
     .catch(() => undefined)
 }
 
-/** A prompt answered in Orca: its Telegram message loses its buttons and says so. */
+/** A prompt answered in Kairo: its Telegram message loses its buttons and says so. */
 export async function retireTelegramPrompt(
   client: TelegramBotApiClient,
   prompts: Map<string, PendingTelegramPrompt>,
@@ -189,8 +189,8 @@ export async function retireTelegramPrompt(
     }
     prompts.delete(token)
     const how = answered.answeredWith
-      ? `${entry.isApproval ? '' : 'Selected: '}${answered.answeredWith} in Orca`
-      : 'Answered in Orca'
+      ? `${entry.isApproval ? '' : 'Selected: '}${answered.answeredWith} in Kairo`
+      : 'Answered in Kairo'
     await client
       .editMessageText({
         chatId: entry.chatId,

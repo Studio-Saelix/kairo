@@ -41,7 +41,7 @@ const updateBot =
 const pairingClient = (ctx: RpcContext) =>
   createTelegramPairingClient({ cloud: () => ctx.runtime.getConnectorCloud() })
 
-function resolveOrcaVersion(): string {
+function resolveKairoVersion(): string {
   try {
     return getAppEnvironment().getVersion() || process.env.npm_package_version || 'unknown'
   } catch {
@@ -201,7 +201,7 @@ export const BOT_TELEGRAM_METHODS = [
           telegramBotId,
           credential: h.getCredential(telegramBotId),
           poller: h.getPollerDiagnostics(telegramBotId),
-          orcaVersion: resolveOrcaVersion()
+          kairoVersion: resolveKairoVersion()
         })
         return ok({ json: JSON.stringify(bundle, null, 2) })
       })

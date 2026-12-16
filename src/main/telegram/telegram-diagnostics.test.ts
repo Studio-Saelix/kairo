@@ -6,6 +6,7 @@ describe('telegram-diagnostics', () => {
     const fakeToken = ['777001', `TEST_ONLY_diag_${'z'.repeat(22)}`].join(':')
     const bundle = buildTelegramDiagnosticsBundle({
       telegramBotId: '777001',
+      kairoVersion: '0.4.0',
       credential: {
         telegramBotId: '777001',
         botToken: fakeToken,
@@ -46,6 +47,7 @@ describe('telegram-diagnostics', () => {
     const json = JSON.stringify(bundle)
     expect(maskTelegramBotId('777001')).toBe('***001')
     expect(bundle.maskedBotId).toBe('***001')
+    expect(bundle.kairoVersion).toBe('0.4.0')
     expect(bundle.pollingConflict).toBe(true)
     expect(json).not.toContain('scout_a8f29c10fe_bot')
     expect(json).not.toContain(fakeToken)
