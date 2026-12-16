@@ -1,8 +1,8 @@
-// Per-app encrypted credential store for local Feishu/Lark Custom Apps (~/.orca/lark/apps.enc).
+// Per-app encrypted credential store for local Feishu/Lark Custom Apps (~/.kairo/lark/apps.enc).
 import { chmod, mkdir, readFile, unlink } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import * as z from 'zod'
+import { applicationHomePath } from '../../shared/app-lifecycle/identity/application-home'
 import {
   LarkGroupMsgStatusSchema,
   LarkRegionSchema,
@@ -62,7 +62,7 @@ export type LarkAppCredentialInput = Omit<LarkAppCredential, 'updatedAt'> & {
 export type LarkAppCredentialPatch = Partial<Omit<LarkAppCredential, 'appId'>>
 
 export function defaultLarkCredentialStorePath(): string {
-  return join(homedir(), '.orca', 'lark', 'apps.enc')
+  return join(applicationHomePath(), 'lark', 'apps.enc')
 }
 
 function isEnoentError(error: unknown): boolean {

@@ -1,8 +1,8 @@
-// Atomic async JSON state store for local Telegram bots (~/.orca/telegram/state.json).
+// Atomic async JSON state store for local Telegram bots (~/.kairo/telegram/state.json).
 import { chmod, mkdir, open, readFile, rename, rm } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
-import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { applicationHomePath } from '../../shared/app-lifecycle/identity/application-home'
 import {
   emptyTelegramBotState,
   parsePersistedTelegramState,
@@ -23,7 +23,7 @@ const MAX_GROUPS_PER_BOT = 256
 const DEFAULT_PERSIST_DEBOUNCE_MS = 50
 
 export function defaultTelegramStatePath(): string {
-  return join(homedir(), '.orca', 'telegram', 'state.json')
+  return join(applicationHomePath(), 'telegram', 'state.json')
 }
 
 export class TelegramStateStore {

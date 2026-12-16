@@ -94,7 +94,7 @@ async function main() {
   // Windows pwsh does not expand bash-style $TAG argv; fall back to exported TAG.
   const tag = process.argv[2] || process.env.TAG
   const token = process.env.GH_TOKEN || process.env.GITHUB_TOKEN
-  const repo = process.env.GITHUB_REPOSITORY || 'stablyai/orca'
+  const repo = process.env.GITHUB_REPOSITORY || 'Studio-Saelix/kairo'
   const restored = await restorePublishedDesktopReleasesToDraft({
     repo,
     tag,
