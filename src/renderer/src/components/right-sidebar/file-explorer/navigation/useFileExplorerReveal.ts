@@ -191,6 +191,7 @@ export function useFileExplorerReveal({
     displayRootPath
   ])
 
+  // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- The scroll timer is cleared by cancelRevealScroll on each change and unmount; the flash timer lives in a caller-owned ref.
   useEffect(() => {
     if (
       !pendingExplorerReveal ||

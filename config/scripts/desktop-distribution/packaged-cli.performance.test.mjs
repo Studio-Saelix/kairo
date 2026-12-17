@@ -21,9 +21,9 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const mac = platform === 'darwin'
       const app = join(home, 'Kairo.app', 'Contents')
       const resources = join(app, mac ? 'Resources' : 'resources')
-      const name = mac ? 'orca' : 'orca-ide'
+      const name = 'kairo'
       const launcher = join(resources, 'bin', name)
-      const electron = join(app, mac ? 'MacOS/Kairo' : 'orca-ide')
+      const electron = join(app, mac ? 'MacOS/Kairo' : 'kairo')
       const metadata = join(resources, 'app.asar.unpacked/out/package.json')
       for (const file of [launcher, electron, metadata]) {
         mkdirSync(dirname(file), { recursive: true })
@@ -90,7 +90,7 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
 
     it('keeps platform precedence when the default profiles are distinct', ({ skip }) => {
       const { config, run } = fixture()
-      install(join(config, 'orca'), 'lower')
+      install(join(config, 'kairo'), 'lower')
       if (existsSync(join(config, 'Kairo'))) {
         skip()
       }

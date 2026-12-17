@@ -226,6 +226,7 @@ export function OnboardingInlineCommandTerminal({
     focusTerminalTabSurface(createdTab.id)
   }, [autoScrollIntoView, command, createdTab, prepareCommandForShell])
 
+  // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- Cleanup clears the insertion and retry timers.
   useEffect(() => {
     if (!tabId || !cwd) {
       return

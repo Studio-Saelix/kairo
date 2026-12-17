@@ -196,6 +196,7 @@ export function useBotsSidebarReveal(
     [attempt, finish]
   )
 
+  // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- Cleanup removes the request listener that arms every timer here.
   useEffect(() => {
     const onRequest = (event: Event): void => {
       const detail =

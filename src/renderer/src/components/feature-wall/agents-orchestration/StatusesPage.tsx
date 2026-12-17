@@ -52,6 +52,7 @@ export function StatusesPage(props: { active: boolean; reducedMotion: boolean })
   const [claudeIdx, setClaudeIdx] = useState(0)
   const [claudeFading, setClaudeFading] = useState(false)
 
+  // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- Cleanup clears every scheduled timeout; the early returns schedule none.
   useEffect(() => {
     if (!active) {
       setRevealed({ claude: false, opencode: false, codex: false })

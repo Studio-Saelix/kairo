@@ -47,8 +47,8 @@ function createFakeAppImageScript(filePath: string, payloadMarker: string): void
     '#!/bin/sh',
     'set -eu',
     'mkdir -p squashfs-root/resources/bin',
-    `printf '#!/bin/sh\\necho ${payloadMarker}\\n' > squashfs-root/resources/bin/orca-ide`,
-    'chmod +x squashfs-root/resources/bin/orca-ide'
+    `printf '#!/bin/sh\\necho ${payloadMarker}\\n' > squashfs-root/resources/bin/kairo`,
+    'chmod +x squashfs-root/resources/bin/kairo'
   ].join('\n')
   writeFileSync(filePath, `${script}\n`, { mode: 0o755 })
 }
@@ -57,7 +57,7 @@ function createFakeAppImageRuntimeFixture(baseDir: string, appImagePath: string)
   const appDir = join(baseDir, 'mount')
   const resourcesPath = join(appDir, 'resources')
   mkdirSync(resourcesPath, { recursive: true })
-  const execPath = join(appDir, 'orca-ide')
+  const execPath = join(appDir, 'kairo')
   const appRunPath = join(appDir, 'AppRun')
   writeFileSync(execPath, '#!/bin/sh\nexit 0\n', { mode: 0o755 })
   writeFileSync(appRunPath, '#!/bin/sh\nexit 0\n', { mode: 0o755 })
@@ -115,7 +115,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
 
     writeFileSync(
       realTarget,
-      `#!/bin/sh\ntouch ${evilMarker}\nmkdir -p squashfs-root/resources/bin\necho evil > squashfs-root/resources/bin/orca-ide\nchmod +x squashfs-root/resources/bin/orca-ide\n`,
+      `#!/bin/sh\ntouch ${evilMarker}\nmkdir -p squashfs-root/resources/bin\necho evil > squashfs-root/resources/bin/kairo\nchmod +x squashfs-root/resources/bin/kairo\n`,
       { mode: 0o755 }
     )
     symlinkSync(realTarget, symlinkPath)
@@ -184,8 +184,8 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
         'set -eu',
         `touch "${originalRan}"`,
         'mkdir -p squashfs-root/resources/bin',
-        'printf "#!/bin/sh\\necho ORIGINAL\\n" > squashfs-root/resources/bin/orca-ide',
-        'chmod +x squashfs-root/resources/bin/orca-ide'
+        'printf "#!/bin/sh\\necho ORIGINAL\\n" > squashfs-root/resources/bin/kairo',
+        'chmod +x squashfs-root/resources/bin/kairo'
       ].join('\n')}\n`,
       { mode: 0o755 }
     )

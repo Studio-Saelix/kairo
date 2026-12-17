@@ -210,7 +210,7 @@ describe('publishHermesSessionToolEnv', () => {
     })
     await writeFile(join(sessionsDir(), 'closed-bot.json'), JSON.stringify({ orcaBot: '1' }))
     try {
-      const pluginFile = join(home, 'plugins', 'orca-status', '__init__.py')
+      const pluginFile = join(home, 'plugins', 'kairo-status', '__init__.py')
       const script = [
         'import importlib.util, json, os, sys, types',
         'spec = importlib.util.spec_from_file_location("orca_status", sys.argv[1])',
