@@ -120,6 +120,13 @@ const {
   verifyAppImageNodeRuntimeServesPty
 } = require('./scripts/desktop-distribution/linux/appimage-node-runtime.cjs')
 const {
+  buildElectronBuilderExtraMetadata,
+  isWindowsElectronBuilderTarget
+} = require('./scripts/desktop-distribution/windows/windows-pe-short-version.cjs')
+const {
+  verifyWindowsInstallerArchive
+} = require('./scripts/desktop-distribution/windows/verify-windows-installer-archive.cjs')
+const {
   buildMacShipItScheduling
 } = require('./scripts/desktop-distribution/macos/macos-shipit-scheduling.cjs')
 const {
@@ -164,6 +171,14 @@ const devChannelBuildVersion = isHourlyChannel
 const appId = desktopIdentity.applicationId
 const cliCommandName = desktopIdentity.runtime.cliCommandName
 const windowsCliExecutableName = `${cliCommandName}.exe`
+const rootPackageVersion = JSON.parse(
+  readFileSync(join(__dirname, '..', 'package.json'), 'utf8')
+).version
+const isWindowsBuild = isWindowsElectronBuilderTarget()
+const extraMetadata = buildElectronBuilderExtraMetadata({
+  versionOverride: devChannelBuildVersion ?? localBuildVersion,
+  packageVersion: rootPackageVersion
+})
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
   to: 'onboarding/feature-wall'
@@ -200,9 +215,9 @@ const pluginAuthorTypingsResources = {
   filter: ['declarative/*.d.ts', 'types/*.d.ts']
 }
 // Packaged main/CLI/SSH/speech paths lack pnpm links; copy runtime closure so bare requires cannot fall through to checkout dependencies.
-// Ship only the 166KB emoji dataset used by worktree naming, not all 49MB of emojibase-data.
+// Ship the vendored 166KB emoji dataset used by worktree naming at the same runtime require path.
 const emojiShortcodeDatasetResource = {
-  from: 'node_modules/emojibase-data/en/shortcodes/emojibase.json',
+  from: 'src/shared/text/emojibase-en-shortcodes.json',
   to: 'node_modules/emojibase-data/en/shortcodes/emojibase.json'
 }
 // The native dependency rebuild runs after beforePack and replaces node-pty/build.
@@ -328,11 +343,12 @@ module.exports = {
   protocols: [{ name: desktopIdentity.productName, schemes: [desktopIdentity.runtime.urlScheme] }],
   releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
-  ...(devChannelBuildVersion
-    ? { extraMetadata: { version: devChannelBuildVersion } }
-    : localBuildVersion
-      ? { extraMetadata: { version: localBuildVersion } }
-      : {}),
+  // Temporary while on SignPath quota: omit the INTEGRITY/ELECTRONASAR resource from Orca.exe
+  // so Orca.exe stays byte-identical across patch releases and hits the signed PE cache.
+  // Re-enable once Windows signing moves to Azure Artifact Signing.
+  // electron-builder only accepts disableAsarIntegrity at top level, so scope it to Windows builds.
+  ...(isWindowsBuild ? { disableAsarIntegrity: true } : {}),
+  ...(Object.keys(extraMetadata).length > 0 ? { extraMetadata } : {}),
   directories: {
     buildResources: 'resources/build'
   },
@@ -355,7 +371,6 @@ module.exports = {
     // Worktree-local build, typecheck, test, and lint caches are development inputs.
     '!.cache{,/**/*}',
     '!.tmp{,/**/*}',
-    '!.anti-slop-plugin{,/**/*}',
     '!.mcp.json',
     '!docs{,/**/*}',
     '!mobile{,/**/*}',
@@ -499,9 +514,12 @@ module.exports = {
       writeFileSync(join(resourcesDir, 'package-type'), packageType)
     }
   },
-  artifactBuildCompleted: ({ file, arch }) => {
+  artifactBuildCompleted: async ({ file, arch, target }) => {
     if (file.endsWith('.AppImage')) {
       verifyStaticAppImagePackage(file, arch)
+    }
+    if (file.endsWith('.exe') && (!target || target.name === 'nsis')) {
+      await verifyWindowsInstallerArchive(file)
     }
   },
   // electron-builder calls this with the context alone. The second parameter is the bundle root,

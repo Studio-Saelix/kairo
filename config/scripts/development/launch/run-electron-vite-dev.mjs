@@ -1,21 +1,12 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readFileSync,
-  readlinkSync,
-  renameSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 
 import { prepareDevCliTerminalWrappers } from './dev-cli-terminal-wrapper.mjs'
+import { restoreElectronFrameworkSymlinks } from './electron-framework-symlinks.mjs'
 import {
   collectDevBundles,
   DEV_BUNDLE_MARKER_FILENAME,
@@ -27,6 +18,7 @@ import {
 import { startDevStorageReclaim } from '../../worktree-storage/dev-storage-reclaim.mjs'
 import {
   announceDevInstance,
+  canonicalizeFilesystemPath,
   dropInheritedDevInstanceEnv,
   resolveDevInstancePorts,
   resolveDevProfile,
@@ -92,7 +84,7 @@ if (useStableElectronName) {
 }
 // Why: --help/--version exit immediately; binding probe sockets or printing instance lines is noise.
 const isHelpOrVersion = forwardedRaw.some((a) => a === '--help' || a === '-h' || a === '--version')
-dropInheritedDevInstanceEnv(process.env, repoRoot)
+dropInheritedDevInstanceEnv(process.env, repoRoot, { mode: requestedProfileMode })
 
 function readGitValue(args) {
   try {
@@ -134,7 +126,9 @@ function seedDevInstanceIdentityEnv() {
   const identitySeed = process.env.ORCA_DEV_INSTANCE_KEY || repoRoot
   const dockTitle = process.env.ORCA_DEV_DOCK_TITLE || createDockTitle(branch, label)
 
-  process.env.KAIRO_DEV_REPO_ROOT ||= repoRoot
+  process.env.KAIRO_DEV_REPO_ROOT = canonicalizeFilesystemPath(
+    process.env.KAIRO_DEV_REPO_ROOT || repoRoot
+  )
   process.env.ORCA_DEV_INSTANCE_KEY ||= identitySeed
   if (branch) {
     process.env.ORCA_DEV_BRANCH ||= branch
@@ -377,46 +371,6 @@ function prepareMacDevElectronApp() {
   process.env.ELECTRON_EXEC_PATH = executablePath
 }
 
-function isSymlink(filePath) {
-  try {
-    return lstatSync(filePath).isSymbolicLink()
-  } catch {
-    return false
-  }
-}
-
-function ensureRelativeSymlink(linkPath, target) {
-  if (isSymlink(linkPath)) {
-    try {
-      if (readlinkSync(linkPath) === target) {
-        return
-      }
-    } catch {}
-  }
-
-  const targetPath = path.join(path.dirname(linkPath), target)
-  if (!existsSync(targetPath)) {
-    return
-  }
-
-  rmSync(linkPath, { recursive: true, force: true })
-  symlinkSync(target, linkPath)
-}
-
-function restoreElectronFrameworkSymlinks(appPath) {
-  const frameworkPath = path.join(appPath, 'Contents', 'Frameworks', 'Electron Framework.framework')
-  const versionsPath = path.join(frameworkPath, 'Versions')
-  if (!existsSync(path.join(versionsPath, 'A'))) {
-    return
-  }
-
-  // Restore flattened relative framework symlinks after copy so Chromium finds canonical bundle resources.
-  ensureRelativeSymlink(path.join(versionsPath, 'Current'), 'A')
-  for (const entry of ['Electron Framework', 'Resources', 'Libraries', 'Helpers']) {
-    ensureRelativeSymlink(path.join(frameworkPath, entry), `Versions/Current/${entry}`)
-  }
-}
-
 function readGitCommonDir() {
   const value = readGitValue(['rev-parse', '--git-common-dir'])
   return value ? path.resolve(repoRoot, value) : null
@@ -477,6 +431,8 @@ const devProfile = resolveDevProfile({
 })
 // Why: Electron main reads this; without it main falls back to the shared Kairo dev profile.
 process.env.ORCA_DEV_USER_DATA_PATH = devProfile.userDataPath
+// Why: ORCA_DEV_PROFILE is a launch input; clear it so an overridden mode does not leak into dev terminals.
+delete process.env.ORCA_DEV_PROFILE
 if (!isHelpOrVersion) {
   await prepareDevProfile(devProfile)
 }

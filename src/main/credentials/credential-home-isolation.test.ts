@@ -10,6 +10,9 @@ import { getMiniMaxCookiePath } from '../minimax/minimax-cookie-store'
 import { getOpenAiKeyPath } from '../speech/openai-api-key-store'
 import { getZcodePlanApiKeyPath } from '../zcode/zcode-plan-api-key-store'
 import { botToolCredentialsPath } from '../bots/bot-tool-credentials'
+import { defaultTelegramStatePath } from '../telegram/telegram-state-store'
+import { defaultTelegramCredentialStorePath } from '../telegram/telegram-credential-store'
+import { defaultLarkCredentialStorePath } from '../lark/lark-credential-store'
 
 describe('application-owned credential isolation', () => {
   it('keeps Kairo credential stores inside the Kairo home, never Kairo home', () => {
@@ -25,6 +28,9 @@ describe('application-owned credential isolation', () => {
     expect(botToolCredentialsPath('/tmp/kairo-bot')).toMatch(
       new RegExp(`^${home.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/bot-tool-credentials/`)
     )
+    expect(defaultTelegramStatePath()).toBe(join(home, 'telegram', 'state.json'))
+    expect(defaultTelegramCredentialStorePath()).toBe(join(home, 'telegram', 'bots.enc'))
+    expect(defaultLarkCredentialStorePath()).toBe(join(home, 'lark', 'apps.enc'))
     expect(home.endsWith('.kairo')).toBe(true)
   })
 })
