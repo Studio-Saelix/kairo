@@ -148,7 +148,7 @@ export async function pickCalendar(
       ? `Several calendars are named "${id}"; pass one's id: ${matches.map((entry) => entry.id).join(', ')}.`
       : looksLikeId
         ? `${api.email} has no calendar ${id}. \`kairo calendar list --calendars\` lists them.`
-        : `No calendar is named "${id}". \`orca calendar list --calendars\` lists them.`
+        : `No calendar is named "${id}". \`kairo calendar list --calendars\` lists them.`
   )
 }
 

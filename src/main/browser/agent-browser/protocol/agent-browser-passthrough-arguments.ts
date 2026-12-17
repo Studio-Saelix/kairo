@@ -123,7 +123,7 @@ const TAB_HINT = 'Use the typed tab commands (tab list, tab create, tab switch, 
 const VIEWPORT_HINT = 'Use the typed viewport or set device command.'
 const NOT_THE_PAGE = 'It acts outside the selected Kairo page.'
 const COOKIE_CLEAR_HINT =
-  "It clears every site's cookies and signs the user out everywhere. Use `orca cookie delete --name <name> --domain <domain>`."
+  "It clears every site's cookies and signs the user out everywhere. Use `kairo cookie delete --name <name> --domain <domain>`."
 
 // Commands that leave Kairo's page: connect/tab/window/close retarget or create targets behind
 // Kairo's tab model; inspect opens the system browser; stream serves an unguarded command relay;

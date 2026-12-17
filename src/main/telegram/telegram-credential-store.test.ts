@@ -176,7 +176,7 @@ describe('TelegramCredentialStore', () => {
     expect(readFileSync(filePath).equals(futurePayload)).toBe(true)
   })
 
-  it('keeps standard-profile Telegram credential and state paths under ~/.orca/telegram', () => {
+  it('keeps standard-profile Telegram credential and state paths under ~/.kairo/telegram', () => {
     const fakeAppData = join(tmpdir(), 'orca-app-data-standard-telegram')
     setAppEnvironment({
       getPath: (name) => (name === 'appData' ? fakeAppData : join(fakeAppData, 'Kairo')),
@@ -190,14 +190,14 @@ describe('TelegramCredentialStore', () => {
 
     for (const userDataPath of [
       join(fakeAppData, 'Kairo'),
-      join(fakeAppData, 'orca-dev'),
-      join(homedir(), '.orca')
+      join(fakeAppData, 'kairo-dev'),
+      join(homedir(), '.kairo')
     ]) {
       expect(defaultTelegramCredentialStorePath(userDataPath)).toBe(
-        join(homedir(), '.orca', 'telegram', 'bots.enc')
+        join(homedir(), '.kairo', 'telegram', 'bots.enc')
       )
       expect(defaultTelegramStatePath(userDataPath)).toBe(
-        join(homedir(), '.orca', 'telegram', 'state.json')
+        join(homedir(), '.kairo', 'telegram', 'state.json')
       )
       const service = new TelegramHostService({
         userDataPath,
@@ -206,8 +206,8 @@ describe('TelegramCredentialStore', () => {
         host: () => ({}),
         isEnabled: () => false
       })
-      expect(service.credentialStore.path).toBe(join(homedir(), '.orca', 'telegram', 'bots.enc'))
-      expect(service.stateStore.path).toBe(join(homedir(), '.orca', 'telegram', 'state.json'))
+      expect(service.credentialStore.path).toBe(join(homedir(), '.kairo', 'telegram', 'bots.enc'))
+      expect(service.stateStore.path).toBe(join(homedir(), '.kairo', 'telegram', 'state.json'))
       service.stop()
     }
   })

@@ -185,7 +185,7 @@ describe('Slack refs from other sources', () => {
   it.each(['STA-335', '4K-12', 'linear:org:ENG-1', 'stablyai/orca#12'])(
     'refuses %s before calling Kairo Cloud',
     async (ref) => {
-      await expect(runRead({ ref }, {})).rejects.toThrow('`orca slack` works only in Slack')
+      await expect(runRead({ ref }, {})).rejects.toThrow('`kairo slack` works only in Slack')
     }
   )
 

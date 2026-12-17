@@ -32,7 +32,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
       '--environment and --pairing-code are rejected rather than ignored: paired servers come from this machine\u2019s pairing store, so a routed answer would describe two machines at once.',
       'To see which of these hosts a project is set up on, run `kairo project setups --environment local` for this machine and `kairo project setups --environment <id>` for each paired server.'
     ],
-    examples: ['kairo host list', 'kairo host list --json', 'orca host list --include-wsl']
+    examples: ['kairo host list', 'kairo host list --json', 'kairo host list --include-wsl']
   },
   {
     path: ['host', 'rm'],

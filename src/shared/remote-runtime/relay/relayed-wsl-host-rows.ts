@@ -1,5 +1,5 @@
 // The WSL hosts one paired machine's `mobileRelay.hosts.list` answer names as its own. Read by the
-// desktop window's catalog and by `orca host list`, so both list the same hosts under the same ids.
+// desktop window's catalog and by `kairo host list`, so both list the same hosts under the same ids.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { parseExecutionHostId } from '../../execution-host/execution-host'

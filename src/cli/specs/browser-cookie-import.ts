@@ -5,14 +5,14 @@ export const BROWSER_COOKIE_IMPORT_SPECS: readonly CommandSpec[] = [
   {
     path: ['cookie', 'sources'],
     summary: 'List installed browsers and profiles available for cookie import',
-    usage: 'orca cookie sources [--json]',
+    usage: 'kairo cookie sources [--json]',
     allowedFlags: [...GLOBAL_FLAGS]
   },
   {
     path: ['cookie', 'import'],
     summary: 'Import site cookies from another browser into a Kairo profile',
     usage:
-      'orca cookie import --from <family> [--browser-profile <dir>] --domain <site> [--domain <site>...] [--page <id> | --profile <id>] [--worktree <selector>] [--json]',
+      'kairo cookie import --from <family> [--browser-profile <dir>] --domain <site> [--domain <site>...] [--page <id> | --profile <id>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'from', 'browser-profile', 'domain', 'profile', 'worktree'],
     repeatableFlags: ['domain'],
     notes: [
@@ -23,7 +23,7 @@ export const BROWSER_COOKIE_IMPORT_SPECS: readonly CommandSpec[] = [
     path: ['cookie', 'refresh'],
     summary: 'Refresh previously imported site cookies from their source browser',
     usage:
-      'orca cookie refresh [--page <id> | --profile <id>] [--include-changed] [--worktree <selector>] [--json]',
+      'kairo cookie refresh [--page <id> | --profile <id>] [--include-changed] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'profile', 'include-changed', 'worktree'],
     booleanFlags: ['include-changed'],
     notes: [

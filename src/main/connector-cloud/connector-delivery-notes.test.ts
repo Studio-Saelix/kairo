@@ -107,7 +107,7 @@ describe('delivery notes', () => {
 })
 
 describe('bare Slack mentions', () => {
-  const file = `orca slack read slack:${THREAD}:1800000000.000100 --download F123`
+  const file = `kairo slack read slack:${THREAD}:1800000000.000100 --download F123`
   const root = {
     kind: 'earlier',
     userId: 'U2',

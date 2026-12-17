@@ -134,8 +134,8 @@ describe('Windows bridge updater feed and readiness', () => {
       probeRemoteServerTagReadiness('v1.4.306', { hostPlatform: 'win32' })
     ).resolves.toEqual({ readiness: 'ready', daemonProtocolVersion: null })
     expect(probedUrls.sort()).toEqual([
-      'https://github.com/stablyai/orca/releases/download/v1.4.306/stable-arm64.yml',
-      'https://github.com/stablyai/orca/releases/download/v1.4.306/stable.yml'
+      'https://github.com/Studio-Saelix/kairo/releases/download/v1.4.306/stable-arm64.yml',
+      'https://github.com/Studio-Saelix/kairo/releases/download/v1.4.306/stable.yml'
     ])
   })
 })

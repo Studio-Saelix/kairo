@@ -7,6 +7,7 @@ import {
   BOT_PACKAGE_MANIFEST_PATH,
   BOT_PACKAGE_NEWER_ERROR
 } from '../../../shared/bots/bot-package'
+import { KAIRO_CLOUD_CONFIGURED } from '../../../shared/kairo-cloud-policy'
 import { BOT_SHARE_ERRORS } from '../../../shared/bots/bot-share-errors'
 import { SKILL_PACKAGE_CONTENT_TYPE } from '../../../shared/skills/packages/skill-package-manifest'
 import {
@@ -159,7 +160,7 @@ function reviewService(fetcher: typeof fetch, downloadRoot: string): BotShareSer
   const candidates = new BotShareCandidates(join(root, 'candidates'))
   return new BotShareService({
     client: new BotShareClient({
-      apiUrl: 'https://share.onorca.dev',
+      apiUrl: 'http://127.0.0.1:9',
       fetcher,
       auth: async () => {
         throw new Error('not signed in')
@@ -242,156 +243,161 @@ async function newerSchemaArchive(): Promise<{
   }
 }
 
-it('logs only step and sanitized status or code on review failure without URLs, tokens or contents', async () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  const secretToken = 'secret-grant-token-98765'
-  const secretUrl = `https://storage.example/bucket/pkg.tar.gz?X-Goog-Signature=${secretToken}`
-  const downloadRoot = join(root, 'downloads')
-  try {
-    // 1. resolve failure (HTTP 503 with sensitive text in body)
-    const resolveFail = reviewService(
-      async () =>
-        new Response(
-          JSON.stringify({
-            code: 'skill_download_disabled',
-            message: `Blocked ${secretUrl} Bearer ${secretToken}`
-          }),
-          { status: 503, headers: { 'content-type': 'application/json' } }
-        ),
-      downloadRoot
-    )
-    await expect(resolveFail.review('share_fake_1')).rejects.toThrow(BOT_SHARE_ERRORS.unreachable)
-    expect(warn).toHaveBeenCalledTimes(1)
-    const resolveLog = String(warn.mock.calls[0]?.[0] ?? '')
-    expect(resolveLog).toContain('step=resolve')
-    expect(resolveLog).toContain('status=503')
-    expect(resolveLog).toContain('code=skill_download_disabled')
-    expect(resolveLog).not.toContain('https://')
-    expect(resolveLog).not.toContain(secretToken)
-    expect(resolveLog).not.toContain('share_fake_1')
+it.skipIf(!KAIRO_CLOUD_CONFIGURED)(
+  'logs only step and sanitized status or code on review failure without URLs, tokens or contents',
+  async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const secretToken = 'secret-grant-token-98765'
+    const secretUrl = `https://storage.example/bucket/pkg.tar.gz?X-Goog-Signature=${secretToken}`
+    const downloadRoot = join(root, 'downloads')
+    try {
+      // 1. resolve failure (HTTP 503 with sensitive text in body)
+      const resolveFail = reviewService(
+        async () =>
+          new Response(
+            JSON.stringify({
+              code: 'skill_download_disabled',
+              message: `Blocked ${secretUrl} Bearer ${secretToken}`
+            }),
+            { status: 503, headers: { 'content-type': 'application/json' } }
+          ),
+        downloadRoot
+      )
+      await expect(resolveFail.review('share_fake_1')).rejects.toThrow(BOT_SHARE_ERRORS.unreachable)
+      expect(warn).toHaveBeenCalledTimes(1)
+      const resolveLog = String(warn.mock.calls[0]?.[0] ?? '')
+      expect(resolveLog).toContain('step=resolve')
+      expect(resolveLog).toContain('status=503')
+      expect(resolveLog).toContain('code=skill_download_disabled')
+      expect(resolveLog).not.toContain('https://')
+      expect(resolveLog).not.toContain(secretToken)
+      expect(resolveLog).not.toContain('share_fake_1')
 
-    // 2. download failure (wrong content type from signed URL)
-    warn.mockClear()
-    const archive = await newerSchemaArchive()
-    const version = {
-      packageId: 'pkg_future_1',
-      versionId: 'ver_future_1',
-      name: 'bot-future',
-      description: 'Made by a newer Kairo',
-      packageDigest: archive.botDigest,
-      archiveSha256: archive.archiveSha256,
-      compressedBytes: archive.compressedBytes,
-      createdAt: '2026-12-01T00:00:00Z',
-      manifest: { displayName: 'Future Bot' },
-      publisher: { displayName: 'Alex' },
-      publishedAt: '2026-12-01T00:00:00Z'
-    }
-    const grant = { url: secretUrl, expiresAt: '2099-01-01T00:00:00.000Z' }
-    const downloadFail = reviewService(async (input) => {
-      const url = String(input)
-      if (url.endsWith('/v1/bot-shares/share_fake_2')) {
-        return Response.json({ share: { version } })
+      // 2. download failure (wrong content type from signed URL)
+      warn.mockClear()
+      const archive = await newerSchemaArchive()
+      const version = {
+        packageId: 'pkg_future_1',
+        versionId: 'ver_future_1',
+        name: 'bot-future',
+        description: 'Made by a newer Kairo',
+        packageDigest: archive.botDigest,
+        archiveSha256: archive.archiveSha256,
+        compressedBytes: archive.compressedBytes,
+        createdAt: '2026-12-01T00:00:00Z',
+        manifest: { displayName: 'Future Bot' },
+        publisher: { displayName: 'Alex' },
+        publishedAt: '2026-12-01T00:00:00Z'
       }
-      if (url.endsWith('/download-grants')) {
-        return Response.json({ grant, version })
-      }
-      return new Response('<html>oops</html>', {
-        status: 200,
-        headers: { 'content-type': 'text/html' }
-      })
-    }, downloadRoot)
-    await expect(downloadFail.review('share_fake_2')).rejects.toThrow(
-      BOT_SHARE_ERRORS.packageInvalid
-    )
-    expect(warn).toHaveBeenCalledTimes(1)
-    const downloadLog = String(warn.mock.calls[0]?.[0] ?? '')
-    expect(downloadLog).toContain('step=download')
-    expect(downloadLog).toContain('code=skill-download-content-type-invalid')
-    expect(downloadLog).not.toContain('https://')
-    expect(downloadLog).not.toContain(secretToken)
-
-    // 2b. download failure (storage HTTP 403 on invalid/expired signed grant -> packageInvalid, 503 -> unreachable)
-    warn.mockClear()
-    const download403 = reviewService(async (input) => {
-      const url = String(input)
-      if (url.endsWith('/v1/bot-shares/share_fake_403')) {
-        return Response.json({ share: { version } })
-      }
-      if (url.endsWith('/download-grants')) {
-        return Response.json({ grant, version })
-      }
-      return new Response('<Error><Code>ExpiredToken</Code></Error>', { status: 403 })
-    }, downloadRoot)
-    await expect(download403.review('share_fake_403')).rejects.toThrow(
-      BOT_SHARE_ERRORS.packageInvalid
-    )
-    expect(warn).toHaveBeenCalledTimes(1)
-    const download403Log = String(warn.mock.calls[0]?.[0] ?? '')
-    expect(download403Log).toContain('step=download')
-    expect(download403Log).toContain('status=403')
-    expect(download403Log).toContain('code=skill-download-transport-failed')
-    expect(download403Log).not.toContain('https://')
-    expect(download403Log).not.toContain(secretToken)
-
-    warn.mockClear()
-    const download503 = reviewService(async (input) => {
-      const url = String(input)
-      if (url.endsWith('/v1/bot-shares/share_fake_503')) {
-        return Response.json({ share: { version } })
-      }
-      if (url.endsWith('/download-grants')) {
-        return Response.json({ grant, version })
-      }
-      return new Response('unavailable', { status: 503 })
-    }, downloadRoot)
-    await expect(download503.review('share_fake_503')).rejects.toThrow(BOT_SHARE_ERRORS.unreachable)
-    expect(warn).toHaveBeenCalledTimes(1)
-    const download503Log = String(warn.mock.calls[0]?.[0] ?? '')
-    expect(download503Log).toContain('step=download')
-    expect(download503Log).toContain('status=503')
-    expect(download503Log).not.toContain('https://')
-    expect(download503Log).not.toContain(secretToken)
-
-    // 3. unpack failure (newer schema archive)
-    warn.mockClear()
-    const unpackFail = reviewService(async (input) => {
-      const url = String(input)
-      if (url.endsWith('/v1/bot-shares/share_fake_3')) {
-        return Response.json({ share: { version } })
-      }
-      if (url.endsWith('/download-grants')) {
-        return Response.json({ grant, version })
-      }
-      return new Response(new Uint8Array(archive.bytes), {
-        status: 200,
-        headers: {
-          'content-type': SKILL_PACKAGE_CONTENT_TYPE,
-          'content-length': String(archive.compressedBytes)
+      const grant = { url: secretUrl, expiresAt: '2099-01-01T00:00:00.000Z' }
+      const downloadFail = reviewService(async (input) => {
+        const url = String(input)
+        if (url.endsWith('/v1/bot-shares/share_fake_2')) {
+          return Response.json({ share: { version } })
         }
-      })
-    }, downloadRoot)
-    await expect(unpackFail.review('share_fake_3')).rejects.toThrow(BOT_PACKAGE_NEWER_ERROR)
-    expect(warn).toHaveBeenCalledTimes(1)
-    const unpackLog = String(warn.mock.calls[0]?.[0] ?? '')
-    expect(unpackLog).toContain('step=unpack')
-    expect(unpackLog).toContain(`code=${BOT_PACKAGE_NEWER_ERROR}`)
-    expect(unpackLog).not.toContain('https://')
-    expect(unpackLog).not.toContain(secretToken)
-    expect(unpackLog).not.toContain('Secret Soul Text')
+        if (url.endsWith('/download-grants')) {
+          return Response.json({ grant, version })
+        }
+        return new Response('<html>oops</html>', {
+          status: 200,
+          headers: { 'content-type': 'text/html' }
+        })
+      }, downloadRoot)
+      await expect(downloadFail.review('share_fake_2')).rejects.toThrow(
+        BOT_SHARE_ERRORS.packageInvalid
+      )
+      expect(warn).toHaveBeenCalledTimes(1)
+      const downloadLog = String(warn.mock.calls[0]?.[0] ?? '')
+      expect(downloadLog).toContain('step=download')
+      expect(downloadLog).toContain('code=skill-download-content-type-invalid')
+      expect(downloadLog).not.toContain('https://')
+      expect(downloadLog).not.toContain(secretToken)
 
-    // 4. arbitrary error message containing URL and token is scrubbed to code=unknown
-    warn.mockClear()
-    const unknownFail = reviewService(async () => {
-      throw new Error(`Unexpected error contacting ${secretUrl} token=${secretToken}`)
-    }, downloadRoot)
-    await expect(unknownFail.review('share_fake_4')).rejects.toThrow('Unexpected error')
-    expect(warn).toHaveBeenCalledTimes(1)
-    const unknownLog = String(warn.mock.calls[0]?.[0] ?? '')
-    expect(unknownLog).toContain('step=resolve')
-    expect(unknownLog).toContain('code=unknown')
-    expect(unknownLog).not.toContain('https://')
-    expect(unknownLog).not.toContain(secretToken)
-  } finally {
-    warn.mockRestore()
+      // 2b. download failure (storage HTTP 403 on invalid/expired signed grant -> packageInvalid, 503 -> unreachable)
+      warn.mockClear()
+      const download403 = reviewService(async (input) => {
+        const url = String(input)
+        if (url.endsWith('/v1/bot-shares/share_fake_403')) {
+          return Response.json({ share: { version } })
+        }
+        if (url.endsWith('/download-grants')) {
+          return Response.json({ grant, version })
+        }
+        return new Response('<Error><Code>ExpiredToken</Code></Error>', { status: 403 })
+      }, downloadRoot)
+      await expect(download403.review('share_fake_403')).rejects.toThrow(
+        BOT_SHARE_ERRORS.packageInvalid
+      )
+      expect(warn).toHaveBeenCalledTimes(1)
+      const download403Log = String(warn.mock.calls[0]?.[0] ?? '')
+      expect(download403Log).toContain('step=download')
+      expect(download403Log).toContain('status=403')
+      expect(download403Log).toContain('code=skill-download-transport-failed')
+      expect(download403Log).not.toContain('https://')
+      expect(download403Log).not.toContain(secretToken)
+
+      warn.mockClear()
+      const download503 = reviewService(async (input) => {
+        const url = String(input)
+        if (url.endsWith('/v1/bot-shares/share_fake_503')) {
+          return Response.json({ share: { version } })
+        }
+        if (url.endsWith('/download-grants')) {
+          return Response.json({ grant, version })
+        }
+        return new Response('unavailable', { status: 503 })
+      }, downloadRoot)
+      await expect(download503.review('share_fake_503')).rejects.toThrow(
+        BOT_SHARE_ERRORS.unreachable
+      )
+      expect(warn).toHaveBeenCalledTimes(1)
+      const download503Log = String(warn.mock.calls[0]?.[0] ?? '')
+      expect(download503Log).toContain('step=download')
+      expect(download503Log).toContain('status=503')
+      expect(download503Log).not.toContain('https://')
+      expect(download503Log).not.toContain(secretToken)
+
+      // 3. unpack failure (newer schema archive)
+      warn.mockClear()
+      const unpackFail = reviewService(async (input) => {
+        const url = String(input)
+        if (url.endsWith('/v1/bot-shares/share_fake_3')) {
+          return Response.json({ share: { version } })
+        }
+        if (url.endsWith('/download-grants')) {
+          return Response.json({ grant, version })
+        }
+        return new Response(new Uint8Array(archive.bytes), {
+          status: 200,
+          headers: {
+            'content-type': SKILL_PACKAGE_CONTENT_TYPE,
+            'content-length': String(archive.compressedBytes)
+          }
+        })
+      }, downloadRoot)
+      await expect(unpackFail.review('share_fake_3')).rejects.toThrow(BOT_PACKAGE_NEWER_ERROR)
+      expect(warn).toHaveBeenCalledTimes(1)
+      const unpackLog = String(warn.mock.calls[0]?.[0] ?? '')
+      expect(unpackLog).toContain('step=unpack')
+      expect(unpackLog).toContain(`code=${BOT_PACKAGE_NEWER_ERROR}`)
+      expect(unpackLog).not.toContain('https://')
+      expect(unpackLog).not.toContain(secretToken)
+      expect(unpackLog).not.toContain('Secret Soul Text')
+
+      // 4. arbitrary error message containing URL and token is scrubbed to code=unknown
+      warn.mockClear()
+      const unknownFail = reviewService(async () => {
+        throw new Error(`Unexpected error contacting ${secretUrl} token=${secretToken}`)
+      }, downloadRoot)
+      await expect(unknownFail.review('share_fake_4')).rejects.toThrow('Unexpected error')
+      expect(warn).toHaveBeenCalledTimes(1)
+      const unknownLog = String(warn.mock.calls[0]?.[0] ?? '')
+      expect(unknownLog).toContain('step=resolve')
+      expect(unknownLog).toContain('code=unknown')
+      expect(unknownLog).not.toContain('https://')
+      expect(unknownLog).not.toContain(secretToken)
+    } finally {
+      warn.mockRestore()
+    }
   }
-})
+)

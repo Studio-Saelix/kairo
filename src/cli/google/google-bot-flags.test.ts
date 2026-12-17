@@ -10,7 +10,7 @@ const OlderHostParams = z.object({ botId: z.string(), on: z.boolean() })
 
 // Hints name the invoked CLI; pin the default name.
 beforeEach(() => {
-  vi.stubEnv('ORCA_CLI_COMMAND', 'orca')
+  vi.stubEnv('KAIRO_CLI_COMMAND', 'orca')
 })
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -51,7 +51,7 @@ function run(
   return { done: GOOGLE_HANDLERS['google bot']!(ctx), call }
 }
 
-describe('kairo google bot', () => {
+describe('orca google bot', () => {
   it('sends --accounts as a list with Google on, and --on/--off without one', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const accounts = run({ accounts: ' Me@Work.com,me@gmail.com,me@work.com ' })

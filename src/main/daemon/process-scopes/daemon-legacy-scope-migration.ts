@@ -178,7 +178,7 @@ export async function migrateVerifiedLegacyDaemonScope(
   // Cheap async evidence first: the launch-path scope probes below block main, and most adoptions
   // find an already-migrated daemon.
   const legacy = await readProcesses(pid)
-  if (!legacy || !isDurableDaemonScopeSupported(deps)) {
+  if (!legacy || !(await isDurableDaemonScopeSupported(deps))) {
     return false
   }
   try {

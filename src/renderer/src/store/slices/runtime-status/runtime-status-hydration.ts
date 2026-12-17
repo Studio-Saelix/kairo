@@ -38,7 +38,7 @@ export function hasCompleteRuntimeStatusCoverage(
 }
 
 /**
- * Probes listed hosts without a status, e.g. one `orca environment add` just saved (#55586). Each
+ * Probes listed hosts without a status, e.g. one `kairo environment add` just saved (#55586). Each
  * pairing is asked once, so hosts whose probe records nothing (manually disconnected) or is still
  * in flight are not re-asked on every catalog event.
  */

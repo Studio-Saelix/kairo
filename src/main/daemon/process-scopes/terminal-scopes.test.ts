@@ -33,12 +33,12 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
     const resolved = resolveTerminalScopes({
       env: { PATH: `${shim}:/usr/bin:/bin` },
       platform: 'linux',
-      daemonScope: 'orca-daemon-test.scope',
+      daemonScope: 'kairo-daemon-test.scope',
       unifiedCgroup: () => true,
       run: (program) => ({
         code: 0,
         timedOut: false,
-        stdout: program === 'busctl' ? '' : '0::/user.slice/orca_ptys_x.slice/run-1.scope\n'
+        stdout: program === 'busctl' ? '' : '0::/user.slice/kairo_ptys_x.slice/run-1.scope\n'
       })
     })
 
@@ -48,7 +48,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
   it('reuses an already-loaded slice only when BindsTo matches and never stops a reused slice on probe failure', () => {
     const calls: string[][] = []
     const reused = ensureBoundTerminalSlice(
-      'orca_ptys_host1.slice',
+      'kairo_ptys_host1.slice',
       'orca-terminal-host-1.scope',
       {},
       (program, args) => {
@@ -63,13 +63,13 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
     expect(calls.map((c) => c[0])).toEqual(['busctl', 'systemctl'])
 
     const mismatched = ensureBoundTerminalSlice(
-      'orca_ptys_host1.slice',
+      'kairo_ptys_host1.slice',
       'orca-terminal-host-1.scope',
       {},
       (program) =>
         program === 'busctl'
           ? { code: 1, timedOut: false, stdout: '' }
-          : { code: 0, timedOut: false, stdout: 'BindsTo=orca-daemon-other.scope\n' }
+          : { code: 0, timedOut: false, stdout: 'BindsTo=kairo-daemon-other.scope\n' }
     )
     expect(mismatched).toEqual({ ok: false, timedOut: false })
 
@@ -77,7 +77,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
     const failedProbe = resolveTerminalScopes({
       env: { PATH: '/usr/bin:/bin' },
       platform: 'linux',
-      daemonScope: 'orca-daemon-reused.scope',
+      daemonScope: 'kairo-daemon-reused.scope',
       unifiedCgroup: () => true,
       findExecutable: (name) => `/usr/bin/${name}`,
       run: (program, args) => {
@@ -85,7 +85,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
           return { code: 1, timedOut: false, stdout: '' }
         }
         if (program === 'systemctl' && args.includes('show')) {
-          return { code: 0, timedOut: false, stdout: 'BindsTo=orca-daemon-reused.scope\n' }
+          return { code: 0, timedOut: false, stdout: 'BindsTo=kairo-daemon-reused.scope\n' }
         }
         if (program === 'systemctl' && args.includes('stop')) {
           stoppedSlices.push(args.at(-1) ?? '')
@@ -103,7 +103,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
 
   it('ensureBoundTerminalSliceAsync creates, reuses matching BindsTo, and surfaces timeouts asynchronously', async () => {
     const created = await ensureBoundTerminalSliceAsync(
-      'orca_ptys_host2.slice',
+      'kairo_ptys_host2.slice',
       'orca-terminal-host-2.scope',
       {},
       async () => ({ code: 0, timedOut: false, stdout: '' })
@@ -111,7 +111,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
     expect(created).toEqual({ ok: true, created: true })
 
     const reused = await ensureBoundTerminalSliceAsync(
-      'orca_ptys_host2.slice',
+      'kairo_ptys_host2.slice',
       'orca-terminal-host-2.scope',
       {},
       async (program) =>
@@ -122,7 +122,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
     expect(reused).toEqual({ ok: true, created: false })
 
     const timedOut = await ensureBoundTerminalSliceAsync(
-      'orca_ptys_host2.slice',
+      'kairo_ptys_host2.slice',
       'orca-terminal-host-2.scope',
       {},
       async () => ({ code: null, timedOut: true, stdout: '' })
@@ -137,8 +137,8 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
       const callsFile = join(shim, 'systemctl-calls.txt')
       const cgroupFile = join(shim, 'self-cgroup')
       const ownerFile = join(shim, 'pty-host-v1.owner')
-      const ownScope = 'orca-daemon-old.scope'
-      const otherScope = 'orca-daemon-new.scope'
+      const ownScope = 'kairo-daemon-old.scope'
+      const otherScope = 'kairo-daemon-new.scope'
       const hostScope = 'orca-terminal-host-h1.scope'
 
       writeFileSync(cgroupFile, `0::/user.slice/${ownScope}\n`)
@@ -152,7 +152,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
         writeFileSync(callsFile, '')
         execFileSync(
           '/bin/sh',
-          ['-c', script, 'orca-daemon-scope-watch', '999999999', ownScope, ownerFile],
+          ['-c', script, 'kairo-daemon-scope-watch', '999999999', ownScope, ownerFile],
           { input: '', env: { PATH: `${shim}:/usr/bin:/bin` } }
         )
         return readFileSync(callsFile, 'utf8').trim().split('\n').filter(Boolean)
@@ -192,8 +192,8 @@ describe.skipIf(process.platform === 'win32')('replacement daemon after a crashe
     shim = mkdtempSync(join(tmpdir(), 'orca-orphan-host-'))
     const callsFile = join(shim, 'systemctl-calls.txt')
     const ownerFile = terminalHostOwnerFilePath(shim)
-    const deadScope = 'orca-daemon-dead.scope'
-    const ownScope = 'orca-daemon-new.scope'
+    const deadScope = 'kairo-daemon-dead.scope'
+    const ownScope = 'kairo-daemon-new.scope'
     const hostScope = 'orca-terminal-host-old.scope'
     writeFileSync(callsFile, '')
     writeFileSync(

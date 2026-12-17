@@ -35,7 +35,7 @@ function areaOfCommand(command: string): FirstLookArea | null {
     if ((first === 'claude' || first === 'codex') && second === 'mcp') {
       return 'tools'
     }
-    if (first && /orca/i.test(first)) {
+    if (first && /orca|kairo/i.test(first)) {
       if (second === 'repo' && third === 'list') {
         return 'projects'
       }

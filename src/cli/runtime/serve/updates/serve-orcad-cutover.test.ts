@@ -472,7 +472,7 @@ describe.skipIf(process.platform === 'win32')('supervised server cutover', () =>
     const profile = await createCutoverProfile()
     const before = await profile.record()
     const beforeState = await readFile(join(profile.userDataPath, PROFILE_MEMBER), 'utf8')
-    const snapshotsDir = join(profile.userDataPath, '.orca-remote', 'orcad-state-snapshots')
+    const snapshotsDir = join(profile.userDataPath, '.kairo-remote', 'orcad-state-snapshots')
     const snapshotsBefore = await readdir(snapshotsDir)
     const commands: string[] = []
     const observed = recordingTransport(commands, undefined, (command) => {

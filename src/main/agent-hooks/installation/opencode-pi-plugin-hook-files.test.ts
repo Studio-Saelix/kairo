@@ -126,7 +126,9 @@ describe('removePluginHookFiles', () => {
     expect(removal.error).toBe('ENOSPC: no space left on device, write')
     expect(readFileSync(configPath, 'utf8')).toBe(original)
     expect(readdirSync(dir).sort()).toEqual(['plugins', 'tui.jsonc'])
-    expect(readFileSync(entry, 'utf8')).toBe('process.env.ORCA_AGENT_HOOK_PORT\n')
+    expect(readFileSync(entry, 'utf8')).toBe(
+      '// @kairo-managed-opencode-plugin\nprocess.env.ORCA_AGENT_HOOK_PORT\n'
+    )
   })
 
   it.skipIf(process.platform === 'win32')(

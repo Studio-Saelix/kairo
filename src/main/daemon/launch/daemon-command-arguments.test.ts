@@ -154,10 +154,10 @@ describe('daemon command arguments', () => {
         })
       ).toMatch(/scope/)
 
-      // Host in orca-daemon-* scope (v1.4.292-299 or fallback) -> declined.
+      // Host in kairo-daemon-* scope (v1.4.292-299 or fallback) -> declined.
       writeFileSync(
         join(procRoot, '4242', 'cgroup'),
-        '0::/user.slice/user-1000.slice/user@1000.service/orca-daemon-old.scope\n'
+        '0::/user.slice/user-1000.slice/user@1000.service/kairo-daemon-old.scope\n'
       )
       expect(
         await liveHandoverDeclineReason('cross-protocol', {
@@ -190,12 +190,12 @@ describe('daemon command arguments', () => {
         })
       ).toBeNull()
 
-      // Unscoped host adopted by a scoped daemon (orca-daemon-*) -> declined (F2).
+      // Unscoped host adopted by a scoped daemon (kairo-daemon-*) -> declined (F2).
       writeFileSync(join(procRoot, '4242', 'cgroup'), '0::/user.slice/session-1.scope\n')
       writeFileSync(daemonPidPath, JSON.stringify({ pid: 4141 }))
       writeFileSync(
         join(procRoot, '4141', 'cgroup'),
-        '0::/user.slice/user-1000.slice/user@1000.service/orca-daemon-new.scope\n'
+        '0::/user.slice/user-1000.slice/user@1000.service/kairo-daemon-new.scope\n'
       )
       expect(
         await liveHandoverDeclineReason('cross-protocol', {

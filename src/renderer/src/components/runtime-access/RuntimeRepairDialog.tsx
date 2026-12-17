@@ -178,7 +178,7 @@ function RuntimeRepairForm({
         <p id="runtime-repair-access-link-help" className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.RuntimeRepairDialog.accessLinkHelp',
-            'On a server with no screen, run `orca pair` there to get a link.'
+            'On a server with no screen, run `kairo pair` there to get a link.'
           )}
         </p>
       </div>

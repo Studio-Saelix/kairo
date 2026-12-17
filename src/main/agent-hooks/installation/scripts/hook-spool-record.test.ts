@@ -80,6 +80,7 @@ describe('POSIX hook spool record', () => {
             args: [scriptPath],
             env: {
               PATH: '/usr/bin:/bin',
+              KAIRO_AGENT_HOOK: '1',
               ORCA_PANE_KEY: 'tab1:pane1',
               ORCA_AGENT_HOOK_ENDPOINT: endpoint
             },
@@ -130,6 +131,7 @@ describe('POSIX hook spool record', () => {
         )
         const env = {
           PATH: '/usr/bin:/bin',
+          KAIRO_AGENT_HOOK: '1',
           ORCA_PANE_KEY: 'tab1:local',
           ORCA_AGENT_HOOK_ENDPOINT: endpoint
         }

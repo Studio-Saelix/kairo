@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 
 const netFetch = vi.hoisted(() => vi.fn())
-vi.mock('electron', () => ({ net: { fetch: netFetch } }))
+vi.mock('../network/main-session-fetch', () => ({ mainSessionFetch: netFetch }))
 
 import { fetchChangelog } from './releases/updater-changelog'
 

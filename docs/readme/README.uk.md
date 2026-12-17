@@ -93,8 +93,6 @@
 
 З’єднайте Kairo з мобільним застосунком, щоб отримувати сповіщення, коли агент потребує вашої участі, відповідати в чаті й продовжувати роботу на будь-якій зі своїх машин, навіть коли ви не за комп’ютером.
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK 0.0.78](https://github.com/stablyai/orca/releases/download/android-v0.0.78/app-release.apk) · [Документація →](https://orca.dev/docs/mobile)
-
 </td>
 <td width="50%">
   <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="Мобільний застосунок Kairo отримує сповіщення, що Claude потребує відповіді; користувач відкриває сеанс і відповідає, після чого агент відкриває пул-реквест" width="100%" /></picture></a>
@@ -299,9 +297,6 @@ yay -S stably-orca-bin
 ### Мобільний застосунок — iOS, Android
 
 З’єднайте мобільний застосунок із настільним, щоб стежити за агентами й керувати ними з телефона.
-
-- **iOS:** [Завантажити в App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Завантажити APK 0.0.78](https://github.com/stablyai/orca/releases/download/android-v0.0.78/app-release.apk) · [Посібник зі встановлення](https://orca.dev/docs/android-apk)
 
 ---
 

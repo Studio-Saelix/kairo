@@ -39,7 +39,7 @@ const getPairingQR: MobileApi['getPairingQR'] = async (args) => {
       reason: 'pair_from_terminal',
       guidance: translate(
         'components.mobile.web.pairFromTerminal',
-        'To pair a phone with this server, open a terminal and run `orca pair --mobile`.'
+        'To pair a phone with this server, open a terminal and run `kairo pair --mobile`.'
       )
     }
   }

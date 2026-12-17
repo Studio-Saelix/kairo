@@ -13,7 +13,7 @@ const IN_2020 = Date.parse('2020-06-15T12:00:00Z')
 // Continuation commands are quoted for the caller's shell; pin POSIX and the default CLI name.
 beforeEach(() => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
-  vi.stubEnv('ORCA_CLI_COMMAND', 'orca')
+  vi.stubEnv('KAIRO_CLI_COMMAND', 'orca')
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -53,7 +53,7 @@ describe('Google read output', () => {
       '[Kairo: attachment gmail:att:m1:1: a .pdf, 2 KB; --download gmail:att:m1:1 saves it]'
     )
     expect(text).toContain(
-      'More: kairo gmail read gmail:thread:t1 --offset 20000 --account ada@acme.dev'
+      'More: orca gmail read gmail:thread:t1 --offset 20000 --account ada@acme.dev'
     )
     // Gmail answers have no Now: line, so an old message's date must carry its year.
     expect(read(IN_2020)).toMatch(/\nDate: \w{3} \d{1,2} \w{3} 2020 \d{2}:\d{2}\n/)
@@ -154,7 +154,7 @@ describe('Google read output', () => {
       nextPageToken: 'c2'
     })
     expect(paged.split('\n').at(-1)).toBe(
-      'Next page: kairo calendar list --calendar primary --from 2026-11-03T00:00:00-05:00 --to 2026-11-05T00:00:00-05:00 --page c2 --account ada@acme.dev'
+      'Next page: orca calendar list --calendar primary --from 2026-11-03T00:00:00-05:00 --to 2026-11-05T00:00:00-05:00 --page c2 --account ada@acme.dev'
     )
   })
 
@@ -177,7 +177,7 @@ describe('Google read output', () => {
       'x'
     )
     const lines = page.split('\n')
-    expect(lines.at(-1)).toBe('Next page: kairo gmail search x --page p2 --account ada@acme.dev')
+    expect(lines.at(-1)).toBe('Next page: orca gmail search x --page p2 --account ada@acme.dev')
     expect(lines.at(-2)).toMatch(/^\[Kairo: truncated at 20000 of \d+ characters\./)
     expect(lines.at(-3)).toBe('>>>')
     const dated = formatGmailSearch(
@@ -223,7 +223,7 @@ describe('Google read output', () => {
   })
 
   it('names the Linux desktop CLI in the next-page command', () => {
-    vi.stubEnv('ORCA_CLI_COMMAND', '/opt/stably-orca/orca-ide')
+    vi.stubEnv('KAIRO_CLI_COMMAND', '/opt/stably-orca/orca-ide')
     const page = formatGmailSearch(
       {
         account: 'ada@acme.dev',

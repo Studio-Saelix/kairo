@@ -170,21 +170,21 @@ describe('bot folder names', () => {
 
   it.each([
     ['Kairo desktop', join('home', 'me', 'Library', 'Application Support', 'Kairo')],
-    ['orca-dev', join('home', 'me', 'Library', 'Application Support', 'orca-dev')],
-    ['default ~/.orca', join('home', 'me', '.orca')],
-    ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Kairo')],
-    ['a shared-home server', join('home', 'me', '.orca-0a1b2c3d')]
-  ])('keeps connector folders for %s under ~/.orca', (_label, userData) => {
+    ['kairo-dev', join('home', 'me', 'Library', 'Application Support', 'kairo-dev')],
+    ['default ~/.kairo', join('home', 'me', '.kairo')],
+    ['the headless server under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Kairo')],
+    ['a shared-home server', join('home', 'me', '.kairo-0a1b2c3d')]
+  ])('keeps connector folders for %s under ~/.kairo', (_label, userData) => {
     const envPaths = {
       appData: join('home', 'me', 'Library', 'Application Support'),
       home: join('home', 'me'),
       xdgDataHome: join('home', 'me', '.local', 'share')
     }
     expect(connectorStateFolder('telegram', userData, envPaths)).toBe(
-      join('home', 'me', '.orca', 'telegram')
+      join('home', 'me', '.kairo', 'telegram')
     )
     expect(connectorStateFolder('lark', userData, envPaths)).toBe(
-      join('home', 'me', '.orca', 'lark')
+      join('home', 'me', '.kairo', 'lark')
     )
   })
 
@@ -199,7 +199,7 @@ describe('bot folder names', () => {
   })
 
   it('names only the local bots root group as the Bots group', () => {
-    const root = join('home', 'me', '.orca', 'bots')
+    const root = join('home', 'me', '.kairo', 'bots')
     expect(isBotsProjectGroup({ parentPath: root, connectionId: null }, root)).toBe(true)
     expect(isBotsProjectGroup({ parentPath: root, connectionId: 'ssh-1' }, root)).toBe(false)
     expect(isBotsProjectGroup({ parentPath: join('home', 'me'), connectionId: null }, root)).toBe(

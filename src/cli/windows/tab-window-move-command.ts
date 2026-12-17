@@ -120,7 +120,7 @@ function moveFailureMessage(code: ClaimRefusalCode): string {
     case 'busy':
       return 'This workspace is already moving between windows. Retry in a moment.'
     case 'invalid_target':
-      return "That window does not show this tab's workspace. Pick one from `orca window list`."
+      return "That window does not show this tab's workspace. Pick one from `kairo window list`."
     case 'item_not_found':
       return 'That tab is no longer open.'
     case 'host_outdated':

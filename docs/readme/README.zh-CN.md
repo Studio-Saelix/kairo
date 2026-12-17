@@ -36,8 +36,6 @@
 
 用手机监控并指挥你的智能体 — 智能体完成时收到通知，随时随地发送后续指令。
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Android APK](https://orca.dev/download/android) · [文档 →](https://orca.dev/docs/mobile)
-
 </td>
 <td width="50%">
   <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Kairo 桌面端与移动 companion 应用" width="100%" /></picture></a>
@@ -233,7 +231,6 @@ yay -S stably-orca-bin
 
 与桌面应用配对，用手机监控并指挥你的智能体。
 
-- **iOS:** [从 App Store 下载](https://apps.apple.com/us/app/orca-ide/id6766130217)
 - **Android:** [下载 APK](https://orca.dev/download/android)
 
 ---

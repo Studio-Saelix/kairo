@@ -61,14 +61,14 @@ export function resolveWindowFocusKey(
   if (titleMatches.length > 1) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `Ambiguous window title "${trimmed}": matched ${titleMatches.length} windows. Use the window key from \`orca window list\`.`,
+      `Ambiguous window title "${trimmed}": matched ${titleMatches.length} windows. Use the window key from \`kairo window list\`.`,
       { matches: titleMatches.map((entry) => ({ windowKey: entry.windowKey, title: entry.title })) }
     )
   }
 
   throw new RuntimeClientError(
     'window_not_found',
-    `Window not found: ${trimmed}. Run \`orca window list\` to see open windows.`
+    `Window not found: ${trimmed}. Run \`kairo window list\` to see open windows.`
   )
 }
 

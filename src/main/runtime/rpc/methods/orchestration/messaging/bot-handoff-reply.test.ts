@@ -183,6 +183,6 @@ it('keeps thread posting for a cross-bot Slack handoff', async () => {
   journals[RANGER_THREAD] = [message('ask', askedBy('U_DANA', 'Dana', 'owner'))]
   const sent = await mail.sent(RANGER_THREAD, { to: 'bot:Docs', type: 'handoff', body: 'Review' })
   const handoff = mail.db.getMessageById(sent.message.id)!
-  expect(handoff.payload).toContain('orca slack post slack:T1:C1:1712.1')
+  expect(handoff.payload).toContain('kairo slack post slack:T1:C1:1712.1')
   expect(handoff.payload).toContain(`orchestration reply --id ${handoff.id}`)
 })

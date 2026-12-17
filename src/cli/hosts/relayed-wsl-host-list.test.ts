@@ -1,4 +1,4 @@
-// `orca host list --include-wsl` lists each paired machine's own WSL hosts from that machine's catalog. Listing
+// `kairo host list --include-wsl` lists each paired machine's own WSL hosts from that machine's catalog. Listing
 // never names a WSL host in `executionHost`, so it reaches none and never wakes a stopped distro.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RUNTIME_CLIENT_RELAY_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/relay/mobile-desktop-relay-contract'
