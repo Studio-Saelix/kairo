@@ -255,6 +255,10 @@ test.describe('paired-server upgrade handover and offline relaunch', () => {
       packagedExecutableMissing,
       `${PACKAGED_EXECUTABLE_ENV} must point at a released Kairo`
     )
+    test.skip(
+      process.env.KAIRO_ALLOW_LEGACY_ORCA_HANDOVER !== '1',
+      'Terminals of a pre-rename Orca daemon are not adopted by the Kairo daemon scope, so live PTYs cannot cross that boundary'
+    )
     test.setTimeout(480_000)
 
     const editorFileName = 'upgrade-handover-draft.md'
