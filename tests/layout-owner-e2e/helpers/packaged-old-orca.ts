@@ -38,6 +38,11 @@ export const packagedExecutable = process.env[PACKAGED_EXECUTABLE_ENV]
 
 export const packagedExecutableMissing = !packagedExecutable || !existsSync(packagedExecutable)
 
+// A pre-rename Orca build names its daemon scope orca-daemon-/orca_ptys_, which a Kairo daemon never adopts.
+export const packagedExecutableIsOrcaBuild =
+  !packagedExecutableMissing &&
+  /^orca(-ide)?(\.exe)?$/i.test(path.basename(packagedExecutable ?? ''))
+
 // CI must fail rather than silently skip old-release coverage when the pinned release is absent.
 if (process.env.CI && packagedExecutableMissing) {
   throw new Error(

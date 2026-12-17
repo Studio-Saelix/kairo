@@ -42,12 +42,14 @@ Set up Git access on the machine running Kairo. For HTTPS, use a Git credential 
 
 Make sure members can read both the catalog and the repositories it lists. Someone who can browse the catalog but can't read a private plugin repository will see the listing and fail at install time.
 
-## Official and community catalogs
+## Upstream catalogs
 
-- [Orca Official Plugins](https://github.com/stablyai/orca-plugins) contains the source for Orca's own plugins and the catalog that distributes them.
+Kairo is built on the open source Orca project, whose catalogs you can add as sources.
+
+- [Orca Official Plugins](https://github.com/stablyai/orca-plugins) holds the source for the Orca project's own plugins and the catalog that distributes them.
 - [Orca Community Plugins](https://github.com/stablyai/orca-community-plugins) lists plugins from independent publishers. Listings go through automated checks. Review the publisher and requested access yourself.
 
-Orca normally includes the community catalog by default. If you removed it, you can add it again with Git URL `https://github.com/stablyai/orca-community-plugins.git` and ref `main`.
+Kairo never adds the community catalog at startup. It adds it only when your team's required plugin installation needs its listings. To add it yourself, use Git URL `https://github.com/stablyai/orca-community-plugins.git` and ref `main`. If you remove it, it stays removed.
 
 ## Refresh or remove a source
 
@@ -58,7 +60,7 @@ Kairo gets updates from the catalog you installed the plugin from. If several ca
 To choose a specific source, use the [Kairo CLI](/docs/cli/overview) with `--catalog`. If the plugin is already installed from another source, remove it first. Replace the sample ID and URL with your plugin ID and configured catalog URL. On Linux, use `orca-ide` in place of `orca`.
 
 ```bash
-orca plugin install acme.dusk --catalog https://github.com/acme/orca-plugins.git
+kairo plugin install acme.dusk --catalog https://github.com/acme/orca-plugins.git
 ```
 
 ## If a plugin is missing
