@@ -22,9 +22,9 @@ describe.skipIf(process.platform === 'win32')('packaged AppImage serve entrypoin
         mkdirSync(dir, { recursive: true })
       }
       mkdirSync(join(appOutDir, 'resources/bin'), { recursive: true })
-      cpSync('resources/linux/bin/orca-ide', join(appOutDir, 'resources/bin/orca-ide'))
+      cpSync('resources/linux/bin/kairo', join(appOutDir, 'resources/bin/kairo'))
       writeFileSync(
-        join(appOutDir, 'orca-ide'),
+        join(appOutDir, 'kairo'),
         `#!/usr/bin/env node
 console.log(JSON.stringify({args:process.argv.slice(2),node:process.env.ELECTRON_RUN_AS_NODE,
   options:process.env.NODE_OPTIONS,saved:process.env.ORCA_NODE_OPTIONS,appimage:process.env.APPIMAGE}));
@@ -42,7 +42,7 @@ process.exit(17);
       writeAppImageServeLauncher({
         appOutDir,
         packager: {
-          executableName: 'orca-ide',
+          executableName: 'kairo',
           appInfo: { productName: 'Kairo', productFilename: 'Kairo' },
           config: { appImage: {} }
         }
@@ -53,7 +53,7 @@ process.exit(17);
         arch: Arch.x64,
         output: join(root, 'orca.AppImage'),
         options: {
-          executableName: 'orca-ide',
+          executableName: 'kairo',
           productName: 'Kairo',
           productFilename: 'Kairo',
           desktopEntry: '[Desktop Entry]\nType=Application\nName=Kairo\nExec=AppRun\n',

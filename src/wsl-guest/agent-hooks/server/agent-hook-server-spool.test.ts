@@ -249,7 +249,7 @@ it('drops queued spooled events for a pane when a live Stop arrives before attac
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      'x-orca-agent-hook-token': token
+      'x-kairo-agent-hook-token': token
     },
     body: JSON.stringify({
       paneKey,

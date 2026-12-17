@@ -26,6 +26,7 @@ vi.mock('electron', () => ({
   ipcMain: {},
   shell: { openPath: vi.fn(async () => '') }
 }))
+vi.mock('../system-default-open-path', () => ({ openPathWithSystemDefault: vi.fn(async () => '') }))
 vi.mock('../observability', () => ({
   collectDiagnosticBundle: vi.fn(async () => {
     state.nextBundle += 1
