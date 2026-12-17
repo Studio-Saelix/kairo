@@ -213,7 +213,7 @@ export abstract class OrcaRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
     return {
       scope: {
         id: worktree.id,
-        path: worktree.path,
+        path: worktree.taskFolderRoot ?? worktree.path,
         connectionId: resolution.connectionId,
         repo,
         folderWorkspace: null

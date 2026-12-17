@@ -1,4 +1,4 @@
-import { net } from 'electron'
+import { mainSessionFetch } from '../../network/main-session-fetch'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'
 import { APPLICATION_PROMOTIONAL_CONTENT_CONFIGURED } from '../../../shared/application-external-services-policy'
 import { recordRolloutPayload } from '../rollout/rollout-flags'
@@ -14,7 +14,7 @@ export async function fetchNudge(): Promise<NudgeConfig | null> {
     return null
   }
   try {
-    const res = await net.fetch('https://orca.dev/whats-new/nudge.json', {
+    const res = await mainSessionFetch('https://orca.dev/whats-new/nudge.json', {
       signal: AbortSignal.timeout(5000)
     })
     if (!res.ok) {

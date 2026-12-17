@@ -1,4 +1,4 @@
-import { net } from 'electron'
+import { mainSessionFetch } from '../../network/main-session-fetch'
 import { z } from 'zod'
 import type { ChangelogData } from '../../../shared/updater/update-status-types'
 import { APPLICATION_CHANGELOG_CONFIGURED } from '../../../shared/application-external-services-policy'
@@ -27,7 +27,6 @@ const changelogEntrySchema = lazyZodSchema(() =>
 
 const changelogFeedSchema = lazyZodSchema(() => z.array(changelogEntrySchema).max(200))
 
-// Electron net.fetch honors app proxy/certificate settings and avoids renderer CORS.
 export async function fetchChangelog(
   incomingVersion: string,
   localVersion: string
@@ -38,7 +37,7 @@ export async function fetchChangelog(
   let json: unknown
   try {
     json = await fetchKairoContentFeedJson(KAIRO_CHANGELOG_FEED_URL, {
-      fetchImpl: (url, init) => net.fetch(url, init)
+      fetchImpl: (url, init) => mainSessionFetch(url, init)
     })
   } catch {
     return null

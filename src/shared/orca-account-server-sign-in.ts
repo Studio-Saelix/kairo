@@ -73,8 +73,27 @@ export function isKairoCloudSignInPage(url: string): boolean {
   return url.startsWith(KAIRO_CLOUD_SIGN_IN_PAGE_PREFIX)
 }
 
-/** Whether `url` is an https page of Kairo Cloud's own sign-in site. */
-export function isOrcaCloudSignInPage(url: string): boolean {
+/** Whether `url` has the same http(s) origin as `expectedUrl` (an origin or endpoint URL) with no userinfo. */
+export function isOnOrcaCloudOrigin(url: string, expectedUrl: string): boolean {
+  try {
+    const actual = new URL(url)
+    const expected = new URL(expectedUrl)
+    return (
+      (actual.protocol === 'https:' || actual.protocol === 'http:') &&
+      actual.origin === expected.origin &&
+      !actual.username &&
+      !actual.password
+    )
+  } catch {
+    return false
+  }
+}
+
+/** Whether `url` is a page of the sign-in site of the cloud this build is configured to use. */
+export function isOrcaCloudSignInPage(url: string, configuredOrigin?: string | null): boolean {
+  if (configuredOrigin) {
+    return isOnOrcaCloudOrigin(url, configuredOrigin)
+  }
   return ORCA_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
 }
 
@@ -93,6 +112,9 @@ export type OrcaAccountSignInStatus = {
   phase: HostAccountSignInPhase
   prompt?: OrcaAccountSignInPrompt
   error?: string
+  /** A HOST_COPY code for `error`; a client that knows it shows its own words, else `error`. */
+  errorCode?: string
+  errorParams?: Record<string, string>
   account?: OrcaAccountServerStatus
 }
 
@@ -106,7 +128,8 @@ export function isSameOrcaCloudOrigin(
   try {
     const client = new URL(clientAuthorizeEndpoint).origin
     return (
-      request.authorizeOrigin === client && new URL(request.authorizeEndpoint).origin === client
+      request.authorizeOrigin === client &&
+      isOnOrcaCloudOrigin(request.authorizeEndpoint, clientAuthorizeEndpoint)
     )
   } catch {
     return false

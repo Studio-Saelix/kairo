@@ -1,12 +1,7 @@
 import type React from 'react'
-import { useId, useState } from 'react'
-import { CircleCheck, Clock, Info, Loader2 } from 'lucide-react'
-import { useAppStore } from '../../../store/index'
-import { useNow } from '@/lib/window-activity/use-now'
-import { Button } from '../../ui/button'
-import { Label } from '../../ui/label'
-import { Progress } from '../../ui/progress'
-import { Tooltip, TooltipContent, TooltipTrigger } from '../../ui/tooltip'
+import { useId } from 'react'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsSegmentedControl } from '../form-controls/SettingsFormControls'
 import { translate } from '@/i18n/i18n'
@@ -22,14 +17,9 @@ import {
   normalizeUpdateDelayDays,
   UPDATE_DELAY_DAY_OPTIONS
 } from '../../../../../shared/updater/update-delay'
-import {
-  formatUpdateDelayDate,
-  getUpdateDelayDescription,
-  getUpdateDelayTitle
-} from './update-delay-copy'
-
-const MINUTE_MS = 60 * 1000
-const DAY_MS = 24 * 60 * MINUTE_MS
+import { getUpdateDelayDescription, getUpdateDelayTitle } from './update-delay-copy'
+import { getUpdateDelaySearchEntry } from './updates-search'
+import { appStoreActions } from '@/store/actions'
 
 // Intl formatter caches key on option identity, so this must be a module constant.
 const DAY_UNIT_FORMAT: Intl.NumberFormatOptions = {
@@ -62,25 +52,16 @@ export function UpdateDelaySetting({
 }: { forceVisible?: boolean } = {}): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const delayDays = useAppStore((s) => normalizeUpdateDelayDays(s.settings?.updateDelayDays))
-  const teamDelayDays = useAppStore(
-    (s) => getOrcaCloudTeamCapabilities(s.orcaProfileAuthStatus)?.teamPolicy?.updateDelayDays
+  const delayDays = useAppStoreKey('settings', (settings) =>
+    normalizeUpdateDelayDays(settings?.updateDelayDays)
   )
-  const updateSettings = useAppStore((s) => s.updateSettings)
-  const updateStatus = useAppStore((s) => s.updateStatus)
-  const [lastDelayedUpdate, setLastDelayedUpdate] = useState<DelayedUpdate | undefined>()
-  // Keep the panel mounted through re-checks without mutating refs during render.
-  const delayedUpdate =
-    updateStatus.state === 'checking'
-      ? lastDelayedUpdate
-      : updateStatus.state === 'not-available'
-        ? updateStatus.delayedUpdate
-        : undefined
-  if (delayedUpdate !== lastDelayedUpdate) {
-    setLastDelayedUpdate(delayedUpdate)
-  }
-  const checking = updateStatus.state === 'checking'
-  const now = useNow(MINUTE_MS, Boolean(delayedUpdate))
+  const teamDelayDays = useAppStoreKey(
+    'orcaProfileAuthStatus',
+    (orcaProfileAuthStatus) =>
+      getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy?.updateDelayDays
+  )
+  const updateSettings = appStoreActions.updateSettings
+  const updateStatus = useAppStoreKey('updateStatus')
   const labelId = useId()
   const descriptionId = useId()
   const title = getUpdateDelayTitle(t)
@@ -105,17 +86,7 @@ export function UpdateDelaySetting({
     <SearchableSetting
       title={title}
       description={description}
-      keywords={[
-        'update',
-        'delay',
-        'cooldown',
-        'defer',
-        'wait',
-        'stable',
-        'security',
-        'supply chain'
-      ]}
-      className="space-y-3 py-3"
+      keywords={getUpdateDelaySearchEntry().keywords}
       forceVisible={forceVisible}
     >
       <div className="space-y-2">

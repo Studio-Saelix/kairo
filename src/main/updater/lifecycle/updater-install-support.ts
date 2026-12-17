@@ -2,12 +2,16 @@ import { hasAutomaticInstallBlockingWork } from './automatic-install-blocking-wo
 import { prepareRendererForUpdate } from '../../window/renderer-relays/native-unload-coordinator'
 import { wslMoveInstallHold } from './updater-wsl-move-install-hold'
 import { app } from 'electron'
-import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
+import {
+  updaterCodedMessage,
+  type UpdaterCodedMessage
+} from '../../../shared/updater/updater-failure-copy'
 import {
   isWindowsSignatureCheckUnavailableFailure,
   isWindowsSignatureMismatchFailure
 } from '../../../shared/updater/updater-windows-signature-check'
 import { redactLinuxPackageInstallText } from '../linux-package/linux-package-install-diagnostic'
+import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 import { getTrackedLinuxPackageArtifact } from '../linux-package/linux-package-update-recovery'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { disarmUpdateInstallExitWatchdog } from '../update-install-exit-watchdog'
@@ -24,6 +28,7 @@ import {
   type UpdateInstallTrigger
 } from './updater-state'
 import { releaseServeSupervisorPark } from './serve-supervisor-install-park'
+import { resumeWindowListAfterInstallerAbort } from './updater-installer-session-release'
 import {
   managesUpdates,
   teamAllowsUpdate,
@@ -135,10 +140,7 @@ export abstract class UpdaterInstallSupport extends UpdaterSignatureGate {
         }
       )
     }
-    this.sendErrorStatus(
-      'This kairo serve process was not started by an update-capable supervisor. Keep it running and update Kairo through its service manager.',
-      true
-    )
+    this.sendErrorStatus(updaterCodedMessage('serveNotSupervised'), true)
     return true
   }
 
@@ -219,6 +221,7 @@ export abstract class UpdaterInstallSupport extends UpdaterSignatureGate {
     this.clearMacDeferredStagingTimer()
     disarmUpdateInstallExitWatchdog()
     resetMacInstallState()
+    resumeWindowListAfterInstallerAbort()
     void releaseServeSupervisorPark()
   }
 
@@ -230,10 +233,13 @@ export abstract class UpdaterInstallSupport extends UpdaterSignatureGate {
   }
 
   /** macOS quitting re-stages a Squirrel-rejected update; elsewhere restart is not known to help. */
-  protected getPreCommitInstallFailureMessage(): string {
-    return process.platform === 'darwin'
-      ? 'Could not restart to install the update. Quit and reopen Kairo, then try again.'
-      : 'Could not start the update installer. Kairo remains open.'
+  protected getPreCommitInstallFailure(error: unknown): UpdaterCodedMessage {
+    const base = updaterCodedMessage(
+      process.platform === 'darwin' ? 'restartToInstallFailedMac' : 'installerStartFailed'
+    )
+    const message = this.withInstallFailureCause(base.message, error)
+    // An appended native cause is no longer the coded sentence, so it stays the host's English.
+    return message === base.message ? base : { message }
   }
 
   /** Force repeated failures through the preload abort relay or identical retries leave the renderer stuck at its restart checkpoint. */
@@ -249,7 +255,7 @@ export abstract class UpdaterInstallSupport extends UpdaterSignatureGate {
     // Sanitize even without a tracked artifact so home paths, usernames and terminal escapes cannot leak into recovery cards.
     const redacted =
       redactLinuxPackageInstallText(raw, getTrackedLinuxPackageArtifact()?.path ?? null) ?? ''
-    const cause = redacted.slice(0, this.installFailureCauseMaxLength)
+    const cause = sliceAtCodeUnitLimit(redacted, this.installFailureCauseMaxLength)
     if (!cause || cause === 'Unknown error') {
       return baseMessage
     }

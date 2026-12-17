@@ -1,10 +1,8 @@
+import { trackAppRailSettingsWrite } from '../ui/app-rail-preview-preferences'
 import { normalizeNativeChatAppearanceSettings } from '../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { StateCreator } from 'zustand'
 import type { AppState } from '../../types'
-import {
-  runtimeStatusSubscriptionsFor,
-  type RuntimeStatuses
-} from '../runtime-status/views/runtime-status-subscriptions'
+import { runtimeStatusSubscriptionsFor } from '../runtime-status/views/runtime-status-subscriptions'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { toast } from 'sonner'
 import {
@@ -20,7 +18,10 @@ import { normalizeTerminalCustomThemes } from '../../../../../shared/terminal-th
 import { normalizeTaskProviderSettings } from '../../../../../shared/work-items/task-providers'
 import { normalizeOpenInApplications } from '../../../../../shared/editor/launch/open-in-applications'
 import { createSettingsSearchState, type SettingsSearchState } from './settings-search-state'
-import { isRuntimeCatalogListingStale } from '../runtime-status/runtime-status-hydration'
+import {
+  hasCompleteRuntimeStatusCoverage,
+  isRuntimeCatalogListingStale
+} from '../runtime-status/runtime-status-hydration'
 import { normalizeDisabledTuiAgents } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { sanitizeAgentLaunchProfileUpdates } from '../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import { bumpProviderRuntimeSessionGeneration } from '@/runtime/hosts/observations/provider-runtime-context'
@@ -141,14 +142,14 @@ function normalizeSettingsUpdates(
 async function persistSettingsUpdates(
   set: ownerHydration.SettingsStateSetter,
   updates: Partial<GlobalSettings>,
-  currentSettings: GlobalSettings | null,
+  { settings: currentSettings, appRailPreview }: Pick<AppState, 'settings' | 'appRailPreview'>,
   supportedRuntimeEnvironmentId: string | null,
   sourceDefaultsSupportedRuntimeEnvironmentId: string | null,
   shouldPublish: () => boolean,
   onAcknowledged?: (settings: GlobalSettings) => void
 ): Promise<void> {
   const normalizedUpdates = normalizeSettingsUpdates(updates, currentSettings)
-  await persistVisibilityAwareSettings({
+  const write = persistVisibilityAwareSettings({
     normalizedUpdates,
     currentSettings,
     supportedRuntimeEnvironmentId,
@@ -157,17 +158,13 @@ async function persistSettingsUpdates(
     onAcknowledged,
     set
   })
-}
-
-/** Every known host has a recorded status entry, and no entry survives for a host that is gone. */
-function hasCompleteRuntimeStatusCoverage(
-  runtimeEnvironments: AppState['runtimeEnvironments'],
-  statuses: RuntimeStatuses
-): boolean {
-  return (
-    new Set(runtimeEnvironments.map(({ id }) => id)).size === statuses.size &&
-    runtimeEnvironments.every(({ id }) => statuses.has(id))
-  )
+  const keepingPreview =
+    appRailPreview?.saving &&
+    updates.experimentalAppRail === true &&
+    updates.experimentalActivityCenter === true
+  return appRailPreview && !keepingPreview
+    ? trackAppRailSettingsWrite(set, appRailPreview, updates, write)
+    : write
 }
 
 async function verifyRuntimeEnvironmentReachable(environmentId: string | null): Promise<void> {
@@ -225,7 +222,7 @@ export const createSettingsSlice: StateCreator<AppState, [], [], SettingsSlice> 
       await persistSettingsUpdates(
         set,
         updates,
-        get().settings,
+        get(),
         get().worktreeVisibilityDefaultsSupportedRuntimeEnvironmentId,
         get().worktreeVisibilitySourceDefaultsSupportedRuntimeEnvironmentId,
         shouldPublish
@@ -246,7 +243,7 @@ export const createSettingsSlice: StateCreator<AppState, [], [], SettingsSlice> 
     await persistSettingsUpdates(
       set,
       updates,
-      get().settings,
+      get(),
       get().worktreeVisibilityDefaultsSupportedRuntimeEnvironmentId,
       get().worktreeVisibilitySourceDefaultsSupportedRuntimeEnvironmentId,
       shouldPublish,

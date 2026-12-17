@@ -12,9 +12,10 @@ import { AGENT_CLI_REMOTE_REQUIREMENTS_CONFIGURED } from '../../shared/applicati
 import { KAIRO_AGENT_MODEL_REQUIREMENTS_FEED_URL } from '../../shared/content-feeds/kairo-content-feeds'
 import { fetchKairoContentFeedJson } from '../content-feeds/fetch-kairo-content-feed'
 import bundled from './agent-cli-model-requirements.json'
+import { createAgentCliCachedLookup } from './agent-cli-cached-lookup'
 
-const REFRESH_MS = 60 * 60_000
 const LIST_TIMEOUT_MS = 10_000
+const ON_DEMAND_TTL_MS = 5 * 60_000
 
 // Agents an older app doesn't know are kept here and skipped on lookup, so the file can grow.
 const listSchema = lazyZodSchema(() =>
@@ -38,11 +39,13 @@ const listSchema = lazyZodSchema(() =>
 export type AgentCliModelRequirementList = z.infer<typeof listSchema>
 
 const BUNDLED_LIST = listSchema.parse(bundled)
-
-let fetched: { list: AgentCliModelRequirementList | null; at: number } | null = null
-let lookup: Promise<void> | null = null
+let lastInvalidatedSignature = JSON.stringify(BUNDLED_LIST)
 
 async function fetchList(): Promise<AgentCliModelRequirementList> {
+  // Without a configured feed the bundled list is the only source and no request is made.
+  if (!AGENT_CLI_REMOTE_REQUIREMENTS_CONFIGURED) {
+    return BUNDLED_LIST
+  }
   const json = await fetchKairoContentFeedJson(KAIRO_AGENT_MODEL_REQUIREMENTS_FEED_URL, {
     fetchImpl: (url, init) => getMainHttpClient().fetch(url, init),
     timeoutMs: LIST_TIMEOUT_MS
@@ -50,55 +53,61 @@ async function fetchList(): Promise<AgentCliModelRequirementList> {
   return listSchema.parse(json)
 }
 
+const readPublishedList = createAgentCliCachedLookup('model list', fetchList)
+
 /** The published list, else the one this build shipped with. */
 async function currentList(): Promise<AgentCliModelRequirementList> {
-  if (!AGENT_CLI_REMOTE_REQUIREMENTS_CONFIGURED) {
-    return BUNDLED_LIST
-  }
-  if (!fetched || Date.now() - fetched.at >= REFRESH_MS) {
-    lookup ??= fetchList()
-      .then((list) => {
-        fetched = { list, at: Date.now() }
-      })
-      .catch((error: unknown) => {
-        // Waits out the hour on the last good list, so an offline host isn't asked on every check.
-        fetched = { list: fetched?.list ?? null, at: Date.now() }
-        console.warn('[agent-cli-update] model list lookup failed:', error)
-      })
-      .finally(() => {
-        lookup = null
-      })
-    await lookup
-  }
-  return fetched?.list ?? BUNDLED_LIST
+  return (await readPublishedList()) ?? BUNDLED_LIST
 }
 
-/** Models `installed` is too old for that `latest` brings, in list order (newest first). */
-export function modelsNeedingCliUpdate(
+export async function refreshModelRequirementsOnDemand(): Promise<{
+  list: AgentCliModelRequirementList
+  changed: boolean
+}> {
+  const list = (await readPublishedList({ onDemandTtlMs: ON_DEMAND_TTL_MS })) ?? BUNDLED_LIST
+  const signature = JSON.stringify(list)
+  const changed = signature !== lastInvalidatedSignature
+  lastInvalidatedSignature = signature
+  return { list, changed }
+}
+
+export const splitModelsNeedingCliUpdate = (
   list: AgentCliModelRequirementList,
   agent: AgentCliUpdateAgent,
   installed: string,
   latest: string
-): AgentCliModelRequirement[] {
-  return list.models
-    .filter(
-      (model) =>
-        model.agent === agent &&
-        compareAppVersions(installed, model.minVersion) < 0 &&
-        compareAppVersions(latest, model.minVersion) >= 0
-    )
-    .map(({ id, name, minVersion }) => ({ id, name, minVersion }))
+): { reachable: AgentCliModelRequirement[]; channelLagged: AgentCliModelRequirement[] } => {
+  const reachable: AgentCliModelRequirement[] = []
+  const channelLagged: AgentCliModelRequirement[] = []
+  for (const { agent: a, id, name, minVersion } of list.models) {
+    if (a === agent && compareAppVersions(installed, minVersion) < 0) {
+      ;(compareAppVersions(latest, minVersion) >= 0 ? reachable : channelLagged).push({
+        id,
+        name,
+        minVersion
+      })
+    }
+  }
+  return { reachable, channelLagged }
 }
 
-export async function readModelsNeedingCliUpdate(
+export const modelsNeedingCliUpdate = (
+  list: AgentCliModelRequirementList,
   agent: AgentCliUpdateAgent,
   installed: string,
   latest: string
-): Promise<AgentCliModelRequirement[]> {
-  return modelsNeedingCliUpdate(await currentList(), agent, installed, latest)
-}
+): AgentCliModelRequirement[] =>
+  splitModelsNeedingCliUpdate(list, agent, installed, latest).reachable
 
-export function resetAgentCliModelRequirementsForTests(): void {
-  fetched = null
-  lookup = null
-}
+export const readModelsNeedingCliUpdate = async (
+  agent: AgentCliUpdateAgent,
+  installed: string,
+  latest: string
+) => modelsNeedingCliUpdate(await currentList(), agent, installed, latest)
+
+export const readSplitModelsNeedingCliUpdate = async (
+  agent: AgentCliUpdateAgent,
+  installed: string,
+  latest: string,
+  list?: AgentCliModelRequirementList
+) => splitModelsNeedingCliUpdate(list ?? (await currentList()), agent, installed, latest)

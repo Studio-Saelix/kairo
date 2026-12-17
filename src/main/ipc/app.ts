@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { hostname } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { app, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import type { AppIdentity } from '../../shared/app-lifecycle/identity/app-identity'
 import type { MarkdownDocument } from '../../shared/file-listing/file-document'
 import type { FloatingTerminalCwdRequest } from '../../shared/ui-chrome/ui-chrome-types'
@@ -13,19 +13,21 @@ import {
   announceRuntimeRelaunch,
   relaunchApp,
   runBeforeRelaunchCleanup,
-  scheduleAppRelaunchExit
+  scheduleAppRelaunchExit,
+  setBeforeRelaunchHook
 } from '../startup/quit/app-relaunch'
 import {
   registerAppRestartHandling,
   routeAppRestartRequest
 } from './renderer-requests/app-restart-request'
 import { setWindowMaterialSuppressed } from '../window/presentation/window-material-suppression'
-import { isTrustedUIRenderer } from './ui'
+import { resolveSenderWindow } from '../window/app-window-routing'
+import { isFullTrustUIRenderer } from './ui'
 import { handleAppQuitRequest } from './renderer-requests/app-quit-request'
 import { quitProcess } from '../startup/quit/process-quit-request'
 import type { Store } from '../persistence/loading-store/store'
 import { getDevInstanceIdentity } from '../startup/profile-startup/dev-instance-identity'
-import { setUnreadDockBadgeCount } from '../dock/unread-badge'
+import { reportUnreadDockBadgeCount } from '../dock/unread-dock-badge-coordinator'
 import {
   destroySystemTray,
   inspectSystemTrayForQA,
@@ -64,7 +66,7 @@ async function pickFloatingMarkdownDocument(
     properties: ['openFile'],
     filters: [{ name: 'Markdown', extensions: ['md', 'mdx', 'markdown'] }]
   } satisfies Electron.OpenDialogOptions
-  const parentWindow = BrowserWindow.fromWebContents(event.sender)
+  const parentWindow = resolveSenderWindow(event.sender)
   const result = parentWindow
     ? await dialog.showOpenDialog(parentWindow, options)
     : await dialog.showOpenDialog(options)
@@ -82,7 +84,7 @@ async function pickFloatingWorkspaceDirectory(
   event: IpcMainInvokeEvent,
   store: Store
 ): Promise<string | null> {
-  const parentWindow = BrowserWindow.fromWebContents(event.sender)
+  const parentWindow = resolveSenderWindow(event.sender)
   const options = {
     // Creation belongs to explicit file actions; this picker selects existing directories.
     properties: ['openDirectory']
@@ -129,11 +131,12 @@ function resolveDevFeatureWallAssetDir(): string {
 }
 
 export function registerAppHandlers(store: Store, options: RegisterAppHandlersOptions): void {
+  setBeforeRelaunchHook(options.onBeforeRelaunch)
   registerAppRestartHandling()
   if (process.env.ORCA_E2E_MENU_BAR === '1' && process.env.ORCA_E2E_USER_DATA_DIR) {
     ipcMain.handle('e2e:menuBar', (event, command: unknown) => {
       if (
-        !isTrustedUIRenderer(event.sender) ||
+        !isFullTrustUIRenderer(event.sender) ||
         !command ||
         typeof command !== 'object' ||
         !('operation' in command)
@@ -264,9 +267,7 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
   })
 
   ipcMain.handle('app:setWindowMaterialSuppressed', (event, suppressed: unknown) => {
-    const window = isTrustedUIRenderer(event.sender)
-      ? BrowserWindow.fromWebContents(event.sender)
-      : null
+    const window = isFullTrustUIRenderer(event.sender) ? resolveSenderWindow(event.sender) : null
     if (window && typeof suppressed === 'boolean') {
       setWindowMaterialSuppressed(window, suppressed)
     }
@@ -310,8 +311,8 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
 
   registerMacSymbolicHotkeysProbeHandler(readCommandStdout)
 
-  ipcMain.handle('app:setUnreadDockBadgeCount', (_event, count: number) => {
-    setUnreadDockBadgeCount(Number.isFinite(count) ? count : 0)
+  ipcMain.handle('app:setUnreadDockBadgeCount', (event, count: number) => {
+    reportUnreadDockBadgeCount(event.sender.id, count)
   })
 
   ipcMain.handle(
