@@ -1,3 +1,4 @@
+import { startInstalledBundleReplacedWatch } from './installed-bundle-replaced-watch'
 import { readBrowserTabLiveRowFields } from '../browser/guest-lifecycle/manager/browser-tab-live-row-fields'
 import { app, nativeTheme, powerMonitor, shell, webContents } from 'electron'
 import { performance } from 'node:perf_hooks'
@@ -33,13 +34,6 @@ import {
   type DesktopCoreNative
 } from '../core-desktop/desktop-core-composition'
 import { WORKTREE_TRASH_SWEEP_FALLBACK_MS } from '../core-desktop/desktop-core-deferred-maintenance'
-import { recordDurableCrashBreadcrumb } from '../crash-reporting/breadcrumbs/durable-crash-breadcrumb'
-import {
-  showMainWindowFromTray,
-  showMessageBoxOnMainWindow
-} from './main-window/main-window-actions'
-import { readInstalledBundleChange } from './quit/installed-bundle-replacement'
-import { installedBundleRestart, isQuittingOrUpdating } from './quit/installed-bundle-restart'
 import { createElectronRuntimeDesktopHostPorts } from '../host/electron-runtime-host-ports'
 import type { Store } from '../persistence/loading-store/store'
 import type { RuntimeDesktopWindowStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -238,43 +232,6 @@ function desktopCoreNative(store: Store): DesktopCoreNative {
     startThemeAndSpeech: (fallbackMs) => startThemeAndSpeech(store, fallbackMs),
     startCrashObservers: startProcessCrashObservers
   }
-}
-
-function startInstalledBundleReplacedWatch(fallbackMs: number): void {
-  if (!app.isPackaged) {
-    return
-  }
-  runAfterFirstWindowShown(() => {
-    void import('./quit/installed-bundle-replaced-prompt')
-      .then(({ createInstalledBundleReplacedWatch }) => {
-        const watch = createInstalledBundleReplacedWatch({
-          readChange: readInstalledBundleChange,
-          isQuitting: isQuittingOrUpdating,
-          showMessageBox: (options) => {
-            const win = mainWindow()
-            if (win && !win.isDestroyed()) {
-              showMainWindowFromTray()
-            }
-            return showMessageBoxOnMainWindow(options)
-          },
-          restart: () => {
-            // Shares the renderer-exit relaunch guard so accepting during its quit cannot register twice.
-            void installedBundleRestart.requestRestart().catch((error: unknown) => {
-              console.warn('[app] Failed to restart for replaced bundle:', error)
-            })
-          },
-          recordBreadcrumb: (change) =>
-            recordDurableCrashBreadcrumb('installed_bundle_replaced', {
-              runningVersion: change.runningVersion,
-              installedVersion: change.installedVersion
-            })
-        })
-        app.on('browser-window-focus', watch.onAppFocused)
-      })
-      .catch((error: unknown) =>
-        console.warn('[startup] Could not load installed bundle replaced watch:', error)
-      )
-  }, fallbackMs)
 }
 
 export async function initializeReadyRuntimeServices(): Promise<void> {

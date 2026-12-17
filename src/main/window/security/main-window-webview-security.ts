@@ -1,7 +1,11 @@
 import {
+  isAdmissibleDocPreviewAttach,
+  isAdmissibleExtensionPageAttach,
+  associateCreatedGuest
+} from './main-window-webview-admission'
+import {
   admitBrowserPageAttach,
   isBrowserPageAttachMarker,
-  associateBrowserPageAttach,
   closeBrowserMemoryRenderer,
   startBrowserPageAttach
 } from '../../browser/guest-lifecycle/browser-page-memory'
@@ -31,15 +35,8 @@ import {
 } from '../../browser/routing/sessions/browser-route-session-runtime'
 import '../../../shared/orca-profiles/constants'
 import { ORCA_BROWSER_BLANK_URL } from '../../../shared/browser/browser-blank-page'
-import {
-  DOC_PREVIEW_PARTITION,
-  parseDocPreviewUrl
-} from '../../../shared/document-preview/doc-preview-scheme'
 import { setDocPreviewFailureSink } from '../../browser/document-preview/doc-preview-failure-notice'
-import {
-  getDocPreviewGrant,
-  revokeAllDocPreviewGrants
-} from '../../browser/document-preview/doc-preview-grant-registry'
+import { revokeAllDocPreviewGrants } from '../../browser/document-preview/doc-preview-grant-registry'
 import { revokeDocPreviewGrantsForWebContents } from '../../browser/document-preview/doc-preview-grant-owners'
 import {
   installDocPreviewProtocolHandler,
@@ -54,14 +51,10 @@ import { registerHostFrameNavigationGuard } from './host-frame-navigation-guard'
 import { installPrivilegedWindowNavigationPolicy } from './privileged-window-navigation'
 import { holdWebviewFirstLoadUntilReady } from './webview-first-load-hold'
 import { hardenPluginFrameGuestPreferences } from './plugin-frame-guest-preferences'
-import { parseChromeExtensionUrl } from '../../../shared/browser/extensions/browser-extension-url'
 import { isBrowserExtensionSupportEnabled } from '../../browser/extensions/browser-extension-support'
 import {
   admitBrowserExtensionSidePanelAttachIfLoaded,
-  associateBrowserExtensionSidePanelGuestIfLoaded,
-  getBrowserExtensionSessionForProfileIfLoaded,
   holdWebviewFirstLoadForExtensionsIfLoaded,
-  isBrowserExtensionEnabledInProfileIfLoaded,
   isBrowserExtensionSidePanelAttachMarkerIfLoaded,
   linkBrowserExtensionsToRouteSessionIfLoaded,
   startBrowserExtensionSidePanelGuestIfLoaded
@@ -74,45 +67,8 @@ import {
   attachPluginFrameGuest,
   isPluginFramePartition
 } from '../../plugins/panels/guest-isolation/plugin-frame-guest-registry'
-import { ELECTRON_EMITTER_MAX_LISTENERS_PER_EVENT } from '../electron-emitter-listener-budget'
-
-/** orca-preview is outside normal browser URL admission; require the doc partition and a main-minted user-preview grant. */
-function isAdmissibleDocPreviewAttach(partition: string, src: string): boolean {
-  if (partition !== DOC_PREVIEW_PARTITION) {
-    return false
-  }
-  const target = parseDocPreviewUrl(src)
-  return target !== null && getDocPreviewGrant(target.grantId) !== null
-}
-
-/**
- * Why its own rule: extension pages (options, tabs.create) are not typed URLs, so they attach only
- * in a partition whose extension profile has that extension installed and enabled: a local
- * profile's, or an SSH page's. This-device and doc-preview partitions never qualify.
- */
-function isAdmissibleExtensionPageAttach(profileId: string | null, src: string): boolean {
-  const extensionUrl = parseChromeExtensionUrl(src)
-  if (!extensionUrl || !profileId || !isBrowserExtensionSupportEnabled()) {
-    return false
-  }
-  // Loaded covers one Settings is still turning on; enabled covers one its profile has yet to load.
-  return Boolean(
-    getBrowserExtensionSessionForProfileIfLoaded(profileId)?.extensions.getExtension(
-      extensionUrl.extensionId
-    ) || isBrowserExtensionEnabledInProfileIfLoaded(profileId, extensionUrl.extensionId)
-  )
-}
 
 let activeWebviewHostCount = 0
-
-function associateCreatedGuest(_event: Electron.Event, guest: Electron.WebContents): void {
-  // Each browser subsystem watches a page's lifetime, so a restore alone passes Node's default 10.
-  if (guest.getType() === 'webview') {
-    guest.setMaxListeners(ELECTRON_EMITTER_MAX_LISTENERS_PER_EVENT)
-  }
-  associateBrowserPageAttach(guest)
-  associateBrowserExtensionSidePanelGuestIfLoaded(guest)
-}
 
 export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): void {
   installNativeChatVisualGuestTheme(mainWindow)

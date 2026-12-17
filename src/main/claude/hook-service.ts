@@ -5,7 +5,6 @@ import {
   listClaudeProfileHomes,
   listClaudeProfileHomesAsync
 } from '../claude-accounts/profiles/claude-profile-homes'
-import type { AgentHookSource } from '../../shared/agent-hook-listener/transport/agent-hook-relay'
 import type { SFTPWrapper } from 'ssh2'
 import type {
   AgentHookInstallState,
@@ -52,8 +51,7 @@ import {
   getStatusLineScriptPath,
   findManagedEventHookForms,
   removeManagedHooks,
-  removeManagedStatusLine,
-  type ClaudeCompatibleHookSettings
+  removeManagedStatusLine
 } from './hooks/hook-settings'
 import { claudeAcceptsExecFormHooks } from './cli-capabilities/claude-hook-event-versions'
 import {
@@ -67,22 +65,11 @@ import {
   type ClaudeManagedHookPlan
 } from './hooks/claude-managed-hook-events'
 
-type ClaudeHookServiceOptions = {
-  agent: AgentHookInstallStatus['agent']
-  displayName: string
-  settings: ClaudeCompatibleHookSettings
-  source?: AgentHookSource
-  hookPlan?: ClaudeManagedHookPlan
-}
-
-type ClaudeHookInstallOptions = {
-  claudeVersion?: string
-  spoolClaudeToolEvents?: boolean
-}
-
-type ClaudeHookTargetOptions = ClaudeHookInstallOptions & {
-  configDir?: string
-}
+import type {
+  ClaudeHookInstallOptions,
+  ClaudeHookServiceOptions,
+  ClaudeHookTargetOptions
+} from './hook-service-options'
 
 const DEFAULT_CLAUDE_HOOK_SERVICE_OPTIONS: ClaudeHookServiceOptions = {
   agent: 'claude',
