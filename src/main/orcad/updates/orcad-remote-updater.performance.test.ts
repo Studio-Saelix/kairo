@@ -209,7 +209,7 @@ describe('orcad remote updater performance contracts', () => {
       const host = getRemoteHostPlatform('linux-x64')
       const sha = (c: string): string => c.repeat(64)
       const makeRuntime = async (c: string, mtime: number): Promise<void> => {
-        const dir = join(root, '.orca-remote', 'runtimes', `node-${sha(c)}`)
+        const dir = join(root, '.kairo-remote', 'runtimes', `node-${sha(c)}`)
         await mkdir(join(dir, 'bin'), { recursive: true })
         await writeFile(join(dir, 'bin', 'node'), '#!/bin/sh\n')
         await chmod(join(dir, 'bin', 'node'), 0o755)
@@ -267,7 +267,7 @@ describe('orcad remote updater performance contracts', () => {
 
   it('starts no further slot runtime-pin reads after cancellation', async () => {
     const root = await mkdtemp(join(tmpdir(), 'orcad-pin-cancel-'))
-    const remoteRoot = join(root, '.orca-remote')
+    const remoteRoot = join(root, '.kairo-remote')
     const host = getRemoteHostPlatform('linux-x64')
     const versions = Array.from({ length: 10 }, (_, i) => `0.1.0+${String(i).padStart(12, '0')}`)
     try {

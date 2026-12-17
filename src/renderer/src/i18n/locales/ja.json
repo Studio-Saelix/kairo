@@ -3289,7 +3289,7 @@
         "parentViewFailed": "Claude は親の会話を開けませんでした。Claude ペインでもう一度お試しください。",
         "childViewFailed": "Claude はこの Agent を開けませんでした。Claude ペインでもう一度お試しください。",
         "parentNavigationSetup": "Claude は親の会話を開けませんでした。設定 → Agent でサブ Agent ナビゲーションを有効にしてから、このペインで Claude を再起動してください。",
-        "subagentNavigationSetup": "設定 → Agent で Claude CLI のサブ Agent ナビゲーションを有効にしてから、Kairo で Claude 2.1.300 以降を起動してください。keybindings.json で Ctrl+Alt+G、H、または V が引き続き command:orca-agent-view に割り当てられていることを確認してください。",
+        "subagentNavigationSetup": "設定 → Agent で Claude CLI のサブ Agent ナビゲーションを有効にしてから、Kairo で Claude 2.1.300 以降を起動してください。keybindings.json で Ctrl+Alt+G、H、または V が引き続き command:kairo-agent-view に割り当てられていることを確認してください。",
         "permissionPrompt": "Agent を切り替える前に、Claude の権限確認に応答してください。",
         "subagentNavigationPolicyBlocked": "組織の Claude ポリシーでプラグインがブロックされているため、Kairo はサイドバーからサブ Agent を開けません。"
       },
@@ -14741,7 +14741,7 @@
           "success": "{{name}} と再ペアリングしました",
           "failed": "再ペアリングに失敗しました",
           "descriptionShareComputer": "{{name}} はこのコンピューターを受け付けなくなりました。{{name}} で「設定 → リモート Kairo サーバー → このコンピューターを共有」を開き、別の Kairo 用のリンクを作成してここに貼り付けてください。",
-          "accessLinkHelp": "画面のないサーバーでは、そのサーバーで `orca pair` を実行してリンクを取得してください。"
+          "accessLinkHelp": "画面のないサーバーでは、そのサーバーで `kairo pair` を実行してリンクを取得してください。"
         },
         "usageCredentialHost": {
           "outdated": "このキーを {{host}} に保存するには、そのホストの Kairo を更新してください。",
@@ -25451,7 +25451,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "スマートフォンをこのサーバーとペアリングするには、ターミナルを開いて `orca pair --mobile` を実行してください。"
+        "pairFromTerminal": "スマートフォンをこのサーバーとペアリングするには、ターミナルを開いて `kairo pair --mobile` を実行してください。"
       }
     }
   },

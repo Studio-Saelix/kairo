@@ -44,7 +44,7 @@ it('preserves JSONC comments and trailing commas through install and removal', (
 })
 
 it('installs into a keybindings.json saved with a UTF-8 BOM and keeps the BOM', () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-'))
+  const root = mkdtempSync(join(tmpdir(), 'kairo-agent-view-'))
   roots.push(root)
   const path = join(root, 'keybindings.json')
   const withoutBom = JSON.stringify({
@@ -158,17 +158,17 @@ it.each([false, true])(
 )
 
 it('retires Kairo binding from minified and BOM-prefixed keybindings without corrupting user bindings', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-'))
+  const root = mkdtempSync(join(tmpdir(), 'kairo-agent-view-'))
   roots.push(root)
   const settings = join(root, 'settings.json')
   const bindings = join(root, 'keybindings.json')
   const seedLegacy = (): void => {
-    const legacy = join(root, 'skills', 'orca-agent-view')
+    const legacy = join(root, 'skills', 'kairo-agent-view')
     mkdirSync(join(legacy, '.claude-plugin'), { recursive: true })
     writeFileSync(
-      join(legacy, '.claude-plugin', 'orca-managed.json'),
+      join(legacy, '.claude-plugin', 'kairo-managed.json'),
       JSON.stringify({
-        owner: 'stablyai/orca/claude-agent-view',
+        owner: 'io.saelix.kairo/claude-agent-view',
         binding: { context: 'Chat', chord: 'ctrl+alt+g' }
       })
     )
@@ -178,7 +178,7 @@ it('retires Kairo binding from minified and BOM-prefixed keybindings without cor
   seedLegacy()
   writeFileSync(
     bindings,
-    '{"bindings":[{"context":"Chat","bindings":{"ctrl+a":"user:action"}},{"context":"Chat","bindings":{"ctrl+alt+g":"command:orca-agent-view"}}]}'
+    '{"bindings":[{"context":"Chat","bindings":{"ctrl+a":"user:action"}},{"context":"Chat","bindings":{"ctrl+alt+g":"command:kairo-agent-view"}}]}'
   )
   await refreshClaudeAgentView(settings)
   const minifiedRetired = readFileSync(bindings, 'utf8')
@@ -193,7 +193,7 @@ it('retires Kairo binding from minified and BOM-prefixed keybindings without cor
   seedLegacy()
   writeFileSync(
     bindings,
-    '{"bindings":[{"context":"Chat","bindings":{"ctrl+alt+g":"command:orca-agent-view"}},{"context":"Chat","bindings":{"ctrl+alt+g":"user:action"}}]}'
+    '{"bindings":[{"context":"Chat","bindings":{"ctrl+alt+g":"command:kairo-agent-view"}},{"context":"Chat","bindings":{"ctrl+alt+g":"user:action"}}]}'
   )
   await refreshClaudeAgentView(settings)
   const reversedRetired = readFileSync(bindings, 'utf8')
@@ -209,7 +209,7 @@ it('retires Kairo binding from minified and BOM-prefixed keybindings without cor
   const bom = String.fromCharCode(0xfeff)
   writeFileSync(
     bindings,
-    `${bom}{"bindings":[{"context":"Chat","extra":true,"bindings":{"ctrl+alt+g":"command:orca-agent-view",}}]}`
+    `${bom}{"bindings":[{"context":"Chat","extra":true,"bindings":{"ctrl+alt+g":"command:kairo-agent-view",}}]}`
   )
   await refreshClaudeAgentView(settings)
   const sharedRetired = readFileSync(bindings, 'utf8')
@@ -222,7 +222,7 @@ it('retires Kairo binding from minified and BOM-prefixed keybindings without cor
   seedLegacy()
   writeFileSync(
     bindings,
-    '{"bindings":[{"context":"Chat","bindings":{"ctrl+alt+g":"command:orca-agent-view"}} // keep\r,{"context":"Chat","bindings":{"ctrl+a":"user"}}]}'
+    '{"bindings":[{"context":"Chat","bindings":{"ctrl+alt+g":"command:kairo-agent-view"}} // keep\r,{"context":"Chat","bindings":{"ctrl+a":"user"}}]}'
   )
   await refreshClaudeAgentView(settings)
   const bareCrRetired = readFileSync(bindings, 'utf8')

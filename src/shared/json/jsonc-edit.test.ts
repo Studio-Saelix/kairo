@@ -13,7 +13,7 @@ describe('editJsoncPath', () => {
     expect(editJsoncPath('[{"a":1},{"b":2},{"c":3}]', [1], undefined)).toBe('[{"a":1},{"c":3}]')
 
     const nested =
-      '{"bindings":[{"context":"Chat","bindings":{"ctrl+a":"user:action"}},{"context":"Chat","bindings":{"ctrl+alt+g":"command:orca-agent-view"}}]}'
+      '{"bindings":[{"context":"Chat","bindings":{"ctrl+a":"user:action"}},{"context":"Chat","bindings":{"ctrl+alt+g":"command:kairo-agent-view"}}]}'
     const removed = editJsoncPath(nested, ['bindings', 1], undefined)
     expect(removed).toBe('{"bindings":[{"context":"Chat","bindings":{"ctrl+a":"user:action"}}]}')
     expect(JSON.parse(removed)).toEqual({

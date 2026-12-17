@@ -1,5 +1,7 @@
 // Static action method names on useAppStore (verified by src/renderer/src/store/actions.test.ts).
 const ACTION_KEY_LIST = [
+  'checkMiotsuConnection checkMiotsuPushStatus connectMiotsu revokeMiotsuConnection',
+  'setMiotsuPushStatus verifyMiotsuConnection',
   'acknowledgeAgents acquireEditorFileOperationProvenance activateMarkdownLink activateTab',
   'addActivityMarkSeed addBrowserHistoryEntry addBrowserPageAnnotation addCustomPet',
   'addDiffComment addNonGitFolder addPRConversationComment addPRReviewCommentReply addRepo',
@@ -18,7 +20,7 @@ const ACTION_KEY_LIST = [
   'clearAiVaultSearchFocusRequest clearAppearanceAccordionDeepLink clearBrowserHistory',
   'clearBrowserPageAnnotations clearBrowserProfileCookies clearBrowserSessionImportState',
   'clearClientHostedBrowserCloseIntents clearCodexRestartNotice clearDeliveredDiffComments',
-  'clearDismissedUpdateVersion clearEditorDraft clearEditorDrafts clearFeedbackDraft',
+  'clearDismissedUpdateVersion clearEditorDraft clearEditorDrafts',
   'clearFileSearch clearGitBranchCompare clearHostWorkspaceStatuses',
   'clearLocalDetectedAgentContextsForProjects clearLocalDetectedAgents clearManuallyUnreadTurns',
   'clearMigrationUnsupportedPty clearNativeChatLaunchDraft clearNativeChatLaunchPrompt',
@@ -197,7 +199,7 @@ const ACTION_KEY_LIST = [
   'setEditorDraft setEditorFontZoomLevel setEditorViewMode setEnvironmentRemovedSshTargetLabels',
   'setEnvironmentSshConnectionState setEnvironmentSshTargetsMetadata',
   'setEphemeralVmWorkspaceWaking setExplorerDisplayRootForWorktree setExternalMutation',
-  'setFeedbackDraft setFilterRepoIds setFloatingWorkspacePanelOpen setFloatingWorkspacePath',
+  'setFilterRepoIds setFloatingWorkspacePanelOpen setFloatingWorkspacePath',
   'setGeneratedTabTitleFromAgentPrompt setGeneratedTabTitlesFromAgentPrompts',
   'setGitBranchCompareResult setGitStatus setGithubTaskDrawerWorkItem setGroupBy',
   'setHideAutomationGeneratedWorkspaces setHideBotCreatedWorkspaces setHideCliCreatedWorkspaces',

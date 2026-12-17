@@ -3969,7 +3969,7 @@
         "parentViewFailed": "Claude n'a pas pu ouvrir la conversation parente. Réessayez dans le volet Claude.",
         "childViewFailed": "Claude n'a pas pu ouvrir cet agent. Réessayez dans le volet Claude.",
         "parentNavigationSetup": "Claude n'a pas pu ouvrir la conversation parente. Activez la navigation entre sous-agents dans Paramètres → Agents, puis redémarrez Claude dans ce volet.",
-        "subagentNavigationSetup": "Activez la navigation des sous-agents Claude CLI dans Paramètres → Agents, puis lancez Claude 2.1.300+ dans Kairo. Vérifiez que keybindings.json associe toujours Ctrl+Alt+G, H ou V à command:orca-agent-view.",
+        "subagentNavigationSetup": "Activez la navigation des sous-agents Claude CLI dans Paramètres → Agents, puis lancez Claude 2.1.300+ dans Kairo. Vérifiez que keybindings.json associe toujours Ctrl+Alt+G, H ou V à command:kairo-agent-view.",
         "permissionPrompt": "Répondez à la demande d’autorisation de Claude avant de changer d’agent.",
         "subagentNavigationPolicyBlocked": "La politique Claude de votre organisation bloque les plugins ; Kairo ne peut donc pas ouvrir les sous-agents depuis la barre latérale."
       },
@@ -15583,7 +15583,7 @@
           "success": "Réappairé avec {{name}}",
           "failed": "Échec du réappairage",
           "descriptionShareComputer": "{{name}} n’accepte plus cet ordinateur. Sur {{name}}, ouvrez Réglages → Serveurs Kairo distants → Partager cet ordinateur, créez un lien pour un autre Kairo, puis collez-le ici.",
-          "accessLinkHelp": "Sur un serveur sans écran, exécutez `orca pair` sur place pour obtenir un lien."
+          "accessLinkHelp": "Sur un serveur sans écran, exécutez `kairo pair` sur place pour obtenir un lien."
         },
         "usageCredentialHost": {
           "outdated": "Mettez à jour Kairo sur {{host}} pour y enregistrer cette clé.",
@@ -26521,7 +26521,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "Pour appairer un téléphone avec ce serveur, ouvrez un terminal et exécutez `orca pair --mobile`."
+        "pairFromTerminal": "Pour appairer un téléphone avec ce serveur, ouvrez un terminal et exécutez `kairo pair --mobile`."
       }
     }
   },

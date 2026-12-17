@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '../../../shared/observability/application-observability-policy'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { getDefaultSettings } from '../../../shared/orca-profiles/constants'
 import { workspaceCreatedSchema } from '../../../shared/telemetry/schemas/telemetry-app-event-schemas'
@@ -200,169 +201,178 @@ describe('workspace create and multi-repo telemetry emission', () => {
     return client
   }
 
-  it('emits Task Folder properties for git and plain-folder creates and omits them for normal creates', async () => {
-    const client = await initClient(true)
-    const { beginWorkspaceCreateTelemetry, trackRuntimeWorkspaceCreate } =
-      await import('./workspace-create-telemetry')
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'emits Task Folder properties for git and plain-folder creates and omits them for normal creates',
+    async () => {
+      const client = await initClient(true)
+      const { beginWorkspaceCreateTelemetry, trackRuntimeWorkspaceCreate } =
+        await import('./workspace-create-telemetry')
 
-    const gitTaskFolder = beginWorkspaceCreateTelemetry({
-      source: 'sidebar',
-      entryPoint: 'app',
-      repoPath: '/tmp/secret-git-root',
-      fromExistingBranch: false,
-      isFolder: false
-    })
-    gitTaskFolder.succeeded(undefined, { taskFolderMembers: makeMembers(4) })
+      const gitTaskFolder = beginWorkspaceCreateTelemetry({
+        source: 'sidebar',
+        entryPoint: 'app',
+        repoPath: '/tmp/secret-git-root',
+        fromExistingBranch: false,
+        isFolder: false
+      })
+      gitTaskFolder.succeeded(undefined, { taskFolderMembers: makeMembers(4) })
 
-    const folderTaskFolder = beginWorkspaceCreateTelemetry({
-      source: 'sidebar',
-      entryPoint: 'app',
-      repoPath: '/tmp/secret-folder-root',
-      fromExistingBranch: false,
-      isFolder: true
-    })
-    folderTaskFolder.succeeded(undefined, { taskFolderMembers: makeMembers(2) })
+      const folderTaskFolder = beginWorkspaceCreateTelemetry({
+        source: 'sidebar',
+        entryPoint: 'app',
+        repoPath: '/tmp/secret-folder-root',
+        fromExistingBranch: false,
+        isFolder: true
+      })
+      folderTaskFolder.succeeded(undefined, { taskFolderMembers: makeMembers(2) })
 
-    const normalGit = beginWorkspaceCreateTelemetry({
-      source: 'sidebar',
-      entryPoint: 'app',
-      repoPath: '/tmp/secret-normal-git',
-      fromExistingBranch: true,
-      isFolder: false
-    })
-    normalGit.succeeded(undefined, { taskFolderMembers: undefined })
+      const normalGit = beginWorkspaceCreateTelemetry({
+        source: 'sidebar',
+        entryPoint: 'app',
+        repoPath: '/tmp/secret-normal-git',
+        fromExistingBranch: true,
+        isFolder: false
+      })
+      normalGit.succeeded(undefined, { taskFolderMembers: undefined })
 
-    await trackRuntimeWorkspaceCreate({}, async (events) => {
-      events.begin('/tmp/secret-runtime-folder', { isFolder: true })
-      return { worktree: { taskFolderMembers: makeMembers(3) } }
-    })
+      await trackRuntimeWorkspaceCreate({}, async (events) => {
+        events.begin('/tmp/secret-runtime-folder', { isFolder: true })
+        return { worktree: { taskFolderMembers: makeMembers(3) } }
+      })
 
-    await vi.waitFor(() => {
+      await vi.waitFor(() => {
+        const created = (fakeInstances[0]?.captured ?? []).filter(
+          (m) => m.event === 'workspace_created'
+        )
+        expect(created).toHaveLength(4)
+      })
+
       const created = (fakeInstances[0]?.captured ?? []).filter(
         (m) => m.event === 'workspace_created'
       )
-      expect(created).toHaveLength(4)
-    })
+      const serialized = JSON.stringify(created)
+      expect(serialized).not.toContain('secret-')
 
-    const created = (fakeInstances[0]?.captured ?? []).filter(
-      (m) => m.event === 'workspace_created'
-    )
-    const serialized = JSON.stringify(created)
-    expect(serialized).not.toContain('secret-')
+      const byRoot = created.map((m) => ({
+        source: m.properties.source,
+        task_folder_root: m.properties.task_folder_root,
+        task_folder_member_count_bucket: m.properties.task_folder_member_count_bucket
+      }))
+      expect(byRoot).toEqual(
+        expect.arrayContaining([
+          {
+            source: 'sidebar',
+            task_folder_root: 'git',
+            task_folder_member_count_bucket: '4-7'
+          },
+          {
+            source: 'sidebar',
+            task_folder_root: 'folder',
+            task_folder_member_count_bucket: '2-3'
+          },
+          {
+            source: 'sidebar',
+            task_folder_root: undefined,
+            task_folder_member_count_bucket: undefined
+          },
+          {
+            source: 'unknown',
+            task_folder_root: 'folder',
+            task_folder_member_count_bucket: '2-3'
+          }
+        ])
+      )
 
-    const byRoot = created.map((m) => ({
-      source: m.properties.source,
-      task_folder_root: m.properties.task_folder_root,
-      task_folder_member_count_bucket: m.properties.task_folder_member_count_bucket
-    }))
-    expect(byRoot).toEqual(
-      expect.arrayContaining([
-        {
-          source: 'sidebar',
-          task_folder_root: 'git',
-          task_folder_member_count_bucket: '4-7'
-        },
-        {
-          source: 'sidebar',
-          task_folder_root: 'folder',
-          task_folder_member_count_bucket: '2-3'
-        },
-        {
-          source: 'sidebar',
-          task_folder_root: undefined,
-          task_folder_member_count_bucket: undefined
-        },
-        {
-          source: 'unknown',
-          task_folder_root: 'folder',
-          task_folder_member_count_bucket: '2-3'
-        }
+      await client.shutdownTelemetry()
+    }
+  )
+
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'emits multi_repo_project_changed only when member count rises to 2+',
+    async () => {
+      const client = await initClient(true)
+      const { projectMemberCount, trackMultiRepoProjectChanged } =
+        await import('../../telemetry/multi-repo-project-telemetry')
+
+      expect(projectMemberCount(undefined)).toBe(0)
+      expect(projectMemberCount({ sourceRepoIds: ['r1'] })).toBe(1)
+      expect(projectMemberCount({ sourceRepoIds: [], members: [] })).toBe(0)
+      expect(
+        projectMemberCount({
+          sourceRepoIds: ['r1'],
+          members: [
+            { id: 'm1', displayName: 'a', kind: 'git' },
+            { id: 'm2', displayName: 'b', kind: 'git' }
+          ]
+        })
+      ).toBe(2)
+
+      // No-op: edit, removal, and single-member create emit nothing.
+      trackMultiRepoProjectChanged('members_added', 2, 2)
+      trackMultiRepoProjectChanged('members_added', 3, 2)
+      trackMultiRepoProjectChanged('members_added', 0, 1)
+
+      // Single-repo -> multi-repo via Settings, then adding another member, plus group upgrades.
+      trackMultiRepoProjectChanged('members_added', 1, 2)
+      trackMultiRepoProjectChanged('members_added', 2, 4)
+      trackMultiRepoProjectChanged('group_upgraded', 0, 3)
+      trackMultiRepoProjectChanged('group_upgraded', 3, 3)
+
+      const events = (fakeInstances[0]?.captured ?? []).filter(
+        (m) => m.event === 'multi_repo_project_changed'
+      )
+      expect(events.map((m) => m.properties)).toEqual([
+        expect.objectContaining({
+          action: 'members_added',
+          member_count_bucket: '2-3',
+          added_count_bucket: '1',
+          was_multi_repo: false
+        }),
+        expect.objectContaining({
+          action: 'members_added',
+          member_count_bucket: '4-7',
+          added_count_bucket: '2-3',
+          was_multi_repo: true
+        }),
+        expect.objectContaining({
+          action: 'group_upgraded',
+          member_count_bucket: '2-3',
+          added_count_bucket: '2-3',
+          was_multi_repo: false
+        }),
+        expect.objectContaining({
+          action: 'group_upgraded',
+          member_count_bucket: '2-3',
+          added_count_bucket: '0',
+          was_multi_repo: true
+        })
       ])
-    )
 
-    await client.shutdownTelemetry()
-  })
+      await client.shutdownTelemetry()
+    }
+  )
 
-  it('emits multi_repo_project_changed only when member count rises to 2+', async () => {
-    const client = await initClient(true)
-    const { projectMemberCount, trackMultiRepoProjectChanged } =
-      await import('../../telemetry/multi-repo-project-telemetry')
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'respects telemetry opt-out and emits nothing for workspace_created or multi_repo_project_changed',
+    async () => {
+      const client = await initClient(false)
+      const { beginWorkspaceCreateTelemetry } = await import('./workspace-create-telemetry')
+      const { trackMultiRepoProjectChanged } =
+        await import('../../telemetry/multi-repo-project-telemetry')
 
-    expect(projectMemberCount(undefined)).toBe(0)
-    expect(projectMemberCount({ sourceRepoIds: ['r1'] })).toBe(1)
-    expect(projectMemberCount({ sourceRepoIds: [], members: [] })).toBe(0)
-    expect(
-      projectMemberCount({
-        sourceRepoIds: ['r1'],
-        members: [
-          { id: 'm1', displayName: 'a', kind: 'git' },
-          { id: 'm2', displayName: 'b', kind: 'git' }
-        ]
+      const folderTaskFolder = beginWorkspaceCreateTelemetry({
+        source: 'sidebar',
+        entryPoint: 'app',
+        repoPath: '/tmp/opted-out-folder',
+        fromExistingBranch: false,
+        isFolder: true
       })
-    ).toBe(2)
+      folderTaskFolder.succeeded(undefined, { taskFolderMembers: makeMembers(2) })
+      trackMultiRepoProjectChanged('members_added', 1, 2)
 
-    // No-op: edit, removal, and single-member create emit nothing.
-    trackMultiRepoProjectChanged('members_added', 2, 2)
-    trackMultiRepoProjectChanged('members_added', 3, 2)
-    trackMultiRepoProjectChanged('members_added', 0, 1)
+      expect(fakeInstances.flatMap((instance) => instance.captured)).toHaveLength(0)
 
-    // Single-repo -> multi-repo via Settings, then adding another member, plus group upgrades.
-    trackMultiRepoProjectChanged('members_added', 1, 2)
-    trackMultiRepoProjectChanged('members_added', 2, 4)
-    trackMultiRepoProjectChanged('group_upgraded', 0, 3)
-    trackMultiRepoProjectChanged('group_upgraded', 3, 3)
-
-    const events = (fakeInstances[0]?.captured ?? []).filter(
-      (m) => m.event === 'multi_repo_project_changed'
-    )
-    expect(events.map((m) => m.properties)).toEqual([
-      expect.objectContaining({
-        action: 'members_added',
-        member_count_bucket: '2-3',
-        added_count_bucket: '1',
-        was_multi_repo: false
-      }),
-      expect.objectContaining({
-        action: 'members_added',
-        member_count_bucket: '4-7',
-        added_count_bucket: '2-3',
-        was_multi_repo: true
-      }),
-      expect.objectContaining({
-        action: 'group_upgraded',
-        member_count_bucket: '2-3',
-        added_count_bucket: '2-3',
-        was_multi_repo: false
-      }),
-      expect.objectContaining({
-        action: 'group_upgraded',
-        member_count_bucket: '2-3',
-        added_count_bucket: '0',
-        was_multi_repo: true
-      })
-    ])
-
-    await client.shutdownTelemetry()
-  })
-
-  it('respects telemetry opt-out and emits nothing for workspace_created or multi_repo_project_changed', async () => {
-    const client = await initClient(false)
-    const { beginWorkspaceCreateTelemetry } = await import('./workspace-create-telemetry')
-    const { trackMultiRepoProjectChanged } =
-      await import('../../telemetry/multi-repo-project-telemetry')
-
-    const folderTaskFolder = beginWorkspaceCreateTelemetry({
-      source: 'sidebar',
-      entryPoint: 'app',
-      repoPath: '/tmp/opted-out-folder',
-      fromExistingBranch: false,
-      isFolder: true
-    })
-    folderTaskFolder.succeeded(undefined, { taskFolderMembers: makeMembers(2) })
-    trackMultiRepoProjectChanged('members_added', 1, 2)
-
-    expect(fakeInstances.flatMap((instance) => instance.captured)).toHaveLength(0)
-
-    await client.shutdownTelemetry()
-  })
+      await client.shutdownTelemetry()
+    }
+  )
 })

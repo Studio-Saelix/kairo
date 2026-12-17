@@ -267,8 +267,8 @@ describe('automation run owner notices', () => {
         'run-42',
         RUN_CHAT_SESSION,
         'Run rm -rf build',
-        'kairo automations runs --id auto-1',
-        'kairo automations cancel-run --id auto-1 --run run-42'
+        'orca automations runs --id auto-1',
+        'orca automations cancel-run --id auto-1 --run run-42'
       ]) {
         expect(sent?.body).toContain(expected)
       }
@@ -311,8 +311,8 @@ describe('automation run owner notices', () => {
         priority: 'high'
       })
       expect(quiet?.body).toContain('10 min')
-      expect(quiet?.body).toContain('kairo automations runs --id auto-1')
-      expect(quiet?.body).toContain('kairo automations cancel-run --id auto-1 --run run-42')
+      expect(quiet?.body).toContain('orca automations runs --id auto-1')
+      expect(quiet?.body).toContain('orca automations cancel-run --id auto-1 --run run-42')
       expect(harness.notified).toHaveLength(2)
       afterRestart.abort()
     })
@@ -460,7 +460,7 @@ describe('automation run owner notices', () => {
         priority: 'high'
       })
       expect(mail?.body).toContain('agent-interactive-prompt')
-      expect(mail?.body).toContain('kairo automations cancel-run --id auto-1 --run run-term-1')
+      expect(mail?.body).toContain('orca automations cancel-run --id auto-1 --run run-term-1')
       expect(notified).toEqual([{ handle: BOT_HOME_ADDRESS, type: 'escalation' }])
     })
   })

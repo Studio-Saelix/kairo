@@ -4082,7 +4082,7 @@ const KAIRO_PLUGIN_AUTHORING_MARKDOWN = [
   "| Changing or refusing terminal text, workspace creates or agent launches and prompts | `trusted-worker`; `main`, `contributes.hooks`                       | `--template hook`; `references/recipes.md`       |",
   "| A virtual machine environment recipe                                                | `declarative`; `contributes.vmRecipes`                              | hand-written; fields in `references/manifest.md` |",
   "| A status bar item (a worker can update it)                                          | `declarative`; `contributes.statusBarItems`                         | `references/recipes.md`                          |",
-  "| An MCP server for agents Orca launches                                              | `declarative`; `contributes.mcpServers`                             | hand-written; fields in `references/manifest.md` |",
+  "| An MCP server for agents Kairo launches                                             | `declarative`; `contributes.mcpServers`                             | hand-written; fields in `references/manifest.md` |",
   "",
   "Examples are in `examples/plugins/` of github.com/Studio-Saelix/kairo. Sidebar cards, task sources,",
   "connections and skills are reserved and not buildable yet: say so instead of faking",

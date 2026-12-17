@@ -113,12 +113,12 @@ describe('agent-home session file cleanup ownership boundary', () => {
     writeFileSync(externalTarget, makeOrcaSessionJson(stateDir, 'dead-symlink-token'))
 
     const hermesHome = join(fakeHome, '.hermes')
-    const hermesSessions = join(hermesHome, 'orca-sessions')
-    const hermesProfileSessions = join(hermesHome, 'profiles', 'work', 'orca-sessions')
+    const hermesSessions = join(hermesHome, 'kairo-sessions')
+    const hermesProfileSessions = join(hermesHome, 'profiles', 'work', 'kairo-sessions')
     const customHermesHome = join(root, 'custom-hermes')
-    const customHermesSessions = join(customHermesHome, 'orca-sessions')
+    const customHermesSessions = join(customHermesHome, 'kairo-sessions')
     const agyHome = join(fakeHome, '.gemini', 'antigravity-cli')
-    const agySessions = join(agyHome, 'orca-sessions')
+    const agySessions = join(agyHome, 'kairo-sessions')
 
     for (const dir of [hermesSessions, hermesProfileSessions, customHermesSessions, agySessions]) {
       mkdirSync(dir, { recursive: true })
@@ -133,8 +133,8 @@ describe('agent-home session file cleanup ownership boundary', () => {
     mkdirSync(join(agyHome, 'conversations'), { recursive: true })
     writeFileSync(join(agyHome, 'conversations', 'c1.pb'), 'conversation-bytes')
 
-    const hermesSiblingsBefore = checksumTree(hermesHome, 'orca-sessions')
-    const agySiblingsBefore = checksumTree(agyHome, 'orca-sessions')
+    const hermesSiblingsBefore = checksumTree(hermesHome, 'kairo-sessions')
+    const agySiblingsBefore = checksumTree(agyHome, 'kairo-sessions')
 
     const nowMs = Date.UTC(2026, 11, 10, 12, 0, 0)
     const eightDaysAgo = new Date(nowMs - 8 * 86_400_000)
@@ -248,7 +248,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     expect(result.failed).toBe(0)
     expect(result.removed).toBe(7)
 
-    // Dead Kairo files removed; empty Antigravity orca-sessions dir removed; Hermes dirs kept
+    // Dead Kairo files removed; empty Antigravity kairo-sessions dir removed; Hermes dirs kept
     expect(existsSync(deadHermes)).toBe(false)
     expect(existsSync(deadHermesTmp)).toBe(false)
     expect(existsSync(deadProfile)).toBe(false)
@@ -282,15 +282,15 @@ describe('agent-home session file cleanup ownership boundary', () => {
     }
 
     // Siblings byte-identical
-    expect(checksumTree(hermesHome, 'orca-sessions')).toEqual(hermesSiblingsBefore)
-    expect(checksumTree(agyHome, 'orca-sessions')).toEqual(agySiblingsBefore)
+    expect(checksumTree(hermesHome, 'kairo-sessions')).toEqual(hermesSiblingsBefore)
+    expect(checksumTree(agyHome, 'kairo-sessions')).toEqual(agySiblingsBefore)
   })
 
-  it('keeps Antigravity orca-sessions dir when another install file remains, and removes nothing on null roster or live-token race', async () => {
+  it('keeps Antigravity kairo-sessions dir when another install file remains, and removes nothing on null roster or live-token race', async () => {
     const root = makeTempDir('orca-agent-home-edge-')
     const fakeHome = join(root, 'home')
     const stateDir = join(root, 'orca-userdata')
-    const agySessions = join(fakeHome, '.gemini', 'antigravity-cli', 'orca-sessions')
+    const agySessions = join(fakeHome, '.gemini', 'antigravity-cli', 'kairo-sessions')
     mkdirSync(stateDir, { recursive: true })
     mkdirSync(agySessions, { recursive: true })
 
@@ -373,7 +373,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     // Symlinked provider-home root is never scanned or unlinked through
     if (process.platform !== 'win32') {
       const realLinkedHome = join(root, 'linked-hermes-target')
-      const linkedSessions = join(realLinkedHome, 'orca-sessions')
+      const linkedSessions = join(realLinkedHome, 'kairo-sessions')
       mkdirSync(linkedSessions, { recursive: true })
       const linkedDeadFile = join(linkedSessions, 'sess-through-symlink.json')
       writeFileSync(linkedDeadFile, makeOrcaSessionJson(stateDir, 'tok-linked-dead'))
@@ -432,7 +432,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     const root = makeTempDir('orca-agent-home-cursor-')
     const fakeHome = join(root, 'home')
     const stateDir = join(root, 'orca-userdata')
-    const hermesSessions = join(fakeHome, '.hermes', 'orca-sessions')
+    const hermesSessions = join(fakeHome, '.hermes', 'kairo-sessions')
     mkdirSync(stateDir, { recursive: true })
     mkdirSync(hermesSessions, { recursive: true })
 

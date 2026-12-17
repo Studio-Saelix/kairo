@@ -3342,7 +3342,7 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "Activa la navegación de subagentes de Claude CLI en Configuración → Agentes y luego inicia Claude 2.1.300+ en Kairo. Comprueba que keybindings.json siga asignando Ctrl+Alt+G, H o V a command:orca-agent-view.",
+        "subagentNavigationSetup": "Activa la navegación de subagentes de Claude CLI en Configuración → Agentes y luego inicia Claude 2.1.300+ en Kairo. Comprueba que keybindings.json siga asignando Ctrl+Alt+G, H o V a command:kairo-agent-view.",
         "permissionPrompt": "Responde a la solicitud de permiso de Claude antes de cambiar de agente.",
         "openParentConversation": "Abrir la conversación principal",
         "parentViewFailed": "Claude no pudo abrir la conversación principal. Vuelve a intentarlo en el panel de Claude.",
@@ -14960,7 +14960,7 @@
           "success": "Emparejado de nuevo con {{name}}",
           "failed": "No se pudo volver a emparejar",
           "descriptionShareComputer": "{{name}} ya no acepta este equipo. En {{name}}, abre Ajustes → Servidores remotos de Kairo → Compartir este equipo, crea un enlace para otro Kairo y pégalo aquí.",
-          "accessLinkHelp": "En un servidor sin pantalla, ejecuta `orca pair` allí para obtener un enlace."
+          "accessLinkHelp": "En un servidor sin pantalla, ejecuta `kairo pair` allí para obtener un enlace."
         },
         "usageCredentialHost": {
           "outdated": "Actualiza Kairo en {{host}} para guardar esta clave allí.",
@@ -25898,7 +25898,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "Para emparejar un teléfono con este servidor, abre una terminal y ejecuta `orca pair --mobile`."
+        "pairFromTerminal": "Para emparejar un teléfono con este servidor, abre una terminal y ejecuta `kairo pair --mobile`."
       }
     }
   },

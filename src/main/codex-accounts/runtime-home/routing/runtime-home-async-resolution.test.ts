@@ -181,7 +181,7 @@ describe('CodexRuntimeHomeService async polled home resolution', () => {
     const { CodexRuntimeHomeService } = await import('../../runtime-home-service')
     const service = new CodexRuntimeHomeService(asStore(store))
 
-    rmSync(join(homeB, '.orca-managed-home'), { force: true })
+    rmSync(join(homeB, '.kairo-managed-home'), { force: true })
     await expect(service.resolveCodexManagedAccountHomeForInactiveFetch(accountB)).resolves.toEqual(
       {
         kind: 'skip'
@@ -189,7 +189,7 @@ describe('CodexRuntimeHomeService async polled home resolution', () => {
     )
 
     if (process.platform !== 'win32' && process.getuid?.() !== 0) {
-      const markerA = join(homeA, '.orca-managed-home')
+      const markerA = join(homeA, '.kairo-managed-home')
       chmodSync(markerA, 0o000)
       try {
         await expect(service.prepareForRateLimitFetch()).resolves.toEqual({ kind: 'skip' })

@@ -246,7 +246,7 @@ it('shows the one-time manual update tip only for old Linux orcad servers', () =
     })
   )
   expect(manualOnlyText).toBe(
-    'Install the newer Kairo release on the server, then restart orca serve.'
+    'Install the newer Kairo release on the server, then restart kairo serve.'
   )
   expect(manualOnlyText).not.toContain('Remote updates are off')
   expect(manualOnlyText).not.toContain('apt or dnf')

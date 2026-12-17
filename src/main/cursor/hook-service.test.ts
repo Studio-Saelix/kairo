@@ -211,7 +211,7 @@ describe.skipIf(process.platform === 'win32')('CursorHookService remote install'
 
   it('wraps remote commands in /bin/sh -c and strips retired events', async () => {
     const configPath = join(remoteHome, '.cursor', 'hooks.json')
-    const remoteScriptPath = `${remoteHome}/.orca/agent-hooks/cursor-hook.sh`
+    const remoteScriptPath = `${remoteHome}/.kairo/agent-hooks/kairo-cursor-hook.sh`
     const legacyPrompt = getPosixManagedCommand(remoteScriptPath, 'beforeSubmitPrompt')
     const legacyRetired = getPosixManagedCommand(remoteScriptPath, 'stop')
 

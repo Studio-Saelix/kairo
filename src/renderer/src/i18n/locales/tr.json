@@ -4341,7 +4341,7 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "Ayarlar → Ajanlar bölümünde Claude CLI alt ajanları arasında gezinmeyi etkinleştirin, ardında Kairo'da Claude 2.1.300+ sürümünü başlatın. keybindings.json dosyasında Ctrl+Alt+G, H veya V tuşlarının hâlâ command:orca-agent-view komutuna atandığını kontrol edin.",
+        "subagentNavigationSetup": "Ayarlar → Ajanlar bölümünde Claude CLI alt ajanları arasında gezinmeyi etkinleştirin, ardında Kairo'da Claude 2.1.300+ sürümünü başlatın. keybindings.json dosyasında Ctrl+Alt+G, H veya V tuşlarının hâlâ command:kairo-agent-view komutuna atandığını kontrol edin.",
         "permissionPrompt": "Ajanlar arasında geçiş yapmadan önce Claude'un izin istemini yanıtlayın.",
         "openParentConversation": "Üst konuşmayı aç",
         "parentViewFailed": "Claude, üst konuşmayı açamadı. Claude bölmesinde yeniden deneyin.",
@@ -15764,7 +15764,7 @@
           "success": "{{name}} ile yeniden eşleştirildi",
           "failed": "Yeniden eşleştirilemedi",
           "descriptionShareComputer": "{{name}} artık bu bilgisayarı kabul etmiyor. {{name}} üzerinde Ayarlar → Uzak Kairo Sunucuları → Bu bilgisayarı paylaş bölümünü açın, başka bir Kairo için bağlantı oluşturun ve buraya yapıştırın.",
-          "accessLinkHelp": "Ekranı olmayan bir sunucuda bağlantı almak için orada `orca pair` komutunu çalıştırın."
+          "accessLinkHelp": "Ekranı olmayan bir sunucuda bağlantı almak için orada `kairo pair` komutunu çalıştırın."
         },
         "usageCredentialHost": {
           "outdated": "Bu anahtarı oraya kaydetmek için {{host}} üzerindeki Kairo'yı güncelleyin.",
@@ -26498,7 +26498,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "Bu sunucuyla bir telefon eşleştirmek için bir terminal açın ve `orca pair --mobile` komutunu çalıştırın."
+        "pairFromTerminal": "Bu sunucuyla bir telefon eşleştirmek için bir terminal açın ve `kairo pair --mobile` komutunu çalıştırın."
       }
     }
   },

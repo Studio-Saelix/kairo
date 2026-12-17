@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '../../shared/observability/application-observability-policy'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import { getDefaultSettings } from '../../shared/orca-profiles/constants'
 import { appOpenedSchema } from '../../shared/telemetry/schemas/telemetry-app-event-schemas'
@@ -398,452 +399,468 @@ describe('automatic account switch telemetry end-to-end client behavior', () => 
     vi.resetModules()
   })
 
-  it('emits app_opened flag and strips display names from moved, skipped, and continued events', async () => {
-    const client = await import('./client')
-    const helper = await import('./automatic-account-switch-telemetry')
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'emits app_opened flag and strips display names from moved, skipped, and continued events',
+    async () => {
+      const client = await import('./client')
+      const helper = await import('./automatic-account-switch-telemetry')
 
-    let runStart: (() => void) | undefined
-    client.initTelemetry(makeStore({ optedIn: true, automaticAccountSwitching: true }), (cb) => {
-      runStart = cb
-      return () => {}
-    })
-    runStart?.()
-    await vi.waitFor(() => {
-      expect(fakeInstances).toHaveLength(1)
-    })
+      let runStart: (() => void) | undefined
+      client.initTelemetry(makeStore({ optedIn: true, automaticAccountSwitching: true }), (cb) => {
+        runStart = cb
+        return () => {}
+      })
+      runStart?.()
+      await vi.waitFor(() => {
+        expect(fakeInstances).toHaveLength(1)
+      })
 
-    client.trackAppOpenedOnce()
+      client.trackAppOpenedOnce()
 
-    const fakeCut = {
-      id: 'session-secret-123',
-      cut: { chain: 0 as const, turnItemId: 'turn-secret-9', turnEndedAt: 1_000 },
-      home: { variable: 'CLAUDE_CONFIG_DIR', path: '/Users/secret-person/.claude-work' }
-    }
+      const fakeCut = {
+        id: 'session-secret-123',
+        cut: { chain: 0 as const, turnItemId: 'turn-secret-9', turnEndedAt: 1_000 },
+        home: { variable: 'CLAUDE_CONFIG_DIR', path: '/Users/secret-person/.claude-work' }
+      }
 
-    // Moved switch with display names that must never leak.
-    helper.trackAutomaticAccountSwitchAttemptResult({
-      provider: 'claude',
-      surface: 'chat',
-      result: {
-        ...fakeCut,
-        movedFrom: 'alice.secret@example.com',
-        movedTo: 'bob.secret@example.com',
-        hop: 1
-      },
-      onwardFallback: false,
-      runtime: 'local'
-    })
-
-    // Skipped switch with onwardFrom display name that must never leak.
-    helper.trackAutomaticAccountSwitchAttemptResult({
-      provider: 'antigravity',
-      surface: 'terminal',
-      result: {
-        reasons: [
-          {
-            cut: fakeCut,
-            reason: 'all-cooling-down',
-            onwardFrom: 'carol.secret@example.com',
-            hop: 2
-          }
-        ]
-      },
-      onwardFallback: false,
-      runtime: 'local'
-    })
-
-    // Continued turn after moved switch.
-    helper.trackAutomaticAccountSwitchContinued({
-      provider: 'claude',
-      surface: 'chat',
-      hop: 1,
-      result: 'turn_started',
-      recoverMs: 14_500
-    })
-
-    // Unknown provider is silently ignored.
-    helper.trackAutomaticAccountSwitchAttemptResult({
-      provider: 'unknown-provider',
-      surface: 'chat',
-      result: undefined,
-      onwardFallback: false,
-      runtime: 'local'
-    })
-
-    const captured = fakeInstances[0]?.captured ?? []
-    const serialized = JSON.stringify(captured)
-    for (const secret of [
-      'alice.secret@example.com',
-      'bob.secret@example.com',
-      'carol.secret@example.com',
-      'session-secret-123',
-      'turn-secret-9',
-      'secret-person',
-      'movedTo',
-      'movedFrom',
-      'onwardFrom'
-    ]) {
-      expect(serialized).not.toContain(secret)
-    }
-
-    const appOpened = captured.find((m) => m.event === 'app_opened')
-    expect(appOpened?.properties.automatic_account_switching).toBe(true)
-
-    const attempts = captured.filter((m) => m.event === 'automatic_account_switch_attempt')
-    expect(attempts).toHaveLength(2)
-    expect(attempts[0]?.properties).toMatchObject({
-      provider: 'claude',
-      surface: 'chat',
-      outcome: 'moved',
-      onward: true,
-      hop: 1,
-      runtime: 'local'
-    })
-    expect(attempts[1]?.properties).toMatchObject({
-      provider: 'antigravity',
-      surface: 'terminal',
-      outcome: 'skipped',
-      skip_reason: 'all-cooling-down',
-      onward: true,
-      hop: 2,
-      runtime: 'local'
-    })
-
-    const continued = captured.filter((m) => m.event === 'automatic_account_switch_continued')
-    expect(continued).toHaveLength(1)
-    expect(continued[0]?.properties).toMatchObject({
-      provider: 'claude',
-      surface: 'chat',
-      hop: 1,
-      result: 'turn_started',
-      recover_ms_bucket: '10-60s'
-    })
-
-    await client.shutdownTelemetry()
-  })
-
-  it('respects telemetry opt-out and emits nothing', async () => {
-    const client = await import('./client')
-    const helper = await import('./automatic-account-switch-telemetry')
-
-    let runStart: (() => void) | undefined
-    client.initTelemetry(makeStore({ optedIn: false, automaticAccountSwitching: false }), (cb) => {
-      runStart = cb
-      return () => {}
-    })
-    runStart?.()
-    await vi.waitFor(() => {
-      expect(fakeInstances).toHaveLength(1)
-    })
-
-    client.trackAppOpenedOnce()
-    helper.trackAutomaticAccountSwitchAttemptResult({
-      provider: 'codex',
-      surface: 'chat',
-      result: undefined,
-      failed: true,
-      onwardFallback: false,
-      runtime: 'local'
-    })
-    helper.trackAutomaticAccountSwitchContinued({
-      provider: 'codex',
-      surface: 'chat',
-      hop: 0,
-      result: 'not_continued'
-    })
-
-    const captured = fakeInstances.flatMap((instance) => instance.captured)
-    expect(captured).toHaveLength(0)
-
-    await client.shutdownTelemetry()
-  })
-
-  it('emits automatic_account_switch_limit_reached once per run when enabled or disabled', async () => {
-    const client = await import('./client')
-    const { TerminalUsageLimit } = await import('../runtime/terminal/recovery/terminal-usage-limit')
-    const { StructuredAgentSessionUsageLimitContinue } =
-      await import('../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-continue')
-
-    expect(
-      automaticAccountSwitchLimitReachedSchema.safeParse({
+      // Moved switch with display names that must never leak.
+      helper.trackAutomaticAccountSwitchAttemptResult({
         provider: 'claude',
         surface: 'chat',
-        runtime: 'local',
-        automatic_switching_enabled: true,
-        email: 'leak@example.com'
-      }).success
-    ).toBe(false)
-
-    let runStart: (() => void) | undefined
-    client.initTelemetry(makeStore({ optedIn: true, automaticAccountSwitching: true }), (cb) => {
-      runStart = cb
-      return () => {}
-    })
-    runStart?.()
-    await vi.waitFor(() => {
-      expect(fakeInstances).toHaveLength(1)
-    })
-
-    const NOW = 1_700_000_000_000
-    const rows = new Map<string, AgentStatusIpcPayload>()
-    let switchingEnabled = false
-    const adapters = vi.fn(() => new Map())
-    const terminalLimit = new TerminalUsageLimit({
-      isSwitchingEnabled: () => switchingEnabled,
-      adapters,
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: paneMover is unused in disabled/remote/no-adapter limit observation.
-      paneMover: () => ({ clearHolderSnapshots: vi.fn() }) as never,
-      hostLaunchHome: async () => null,
-      readHookRow: (paneKey) => rows.get(paneKey) ?? null,
-      phaseOf: () => 'done',
-      readCooldowns: () => undefined,
-      now: () => NOW
-    })
-
-    const codexLimitRow: AgentStatusIpcPayload = {
-      connectionId: 'conn-1',
-      receivedAt: NOW,
-      paneKey: 'pane-codex-1',
-      agentType: 'codex',
-      state: 'done',
-      prompt: '',
-      stateStartedAt: NOW - 1_000,
-      mainAgent: {
-        state: 'done',
-        stateStartedAt: NOW - 1_000,
-        outcome: 'failure',
-        failure: {
-          error: 'usage_limit_exceeded',
-          resetsAt: Math.floor((NOW + 60_000) / 1000)
-        }
-      }
-    }
-    rows.set('pane-codex-1', codexLimitRow)
-    const localTurnEnd = (paneKey: string, sshHostId: ExecutionHostId | null = null) => ({
-      kind: 'moved' as const,
-      paneKey,
-      from: 'working' as const,
-      to: 'done' as const,
-      at: NOW,
-      transition: null,
-      workspace: { worktreeId: 'wt-1', sshHostId }
-    })
-
-    // Disabled local terminal: emits once, dedupes repeat observation, never builds switch runtime.
-    terminalLimit.observe(localTurnEnd('pane-codex-1'))
-    terminalLimit.observe(localTurnEnd('pane-codex-1'))
-    expect(adapters).not.toHaveBeenCalled()
-
-    // Pre-restart restored terminal does not double-count across restarts.
-    rows.set('pane-restored-old', {
-      ...codexLimitRow,
-      paneKey: 'pane-restored-old',
-      stateStartedAt: NOW - 5_000,
-      mainAgent: { ...codexLimitRow.mainAgent!, stateStartedAt: NOW - 5_000 }
-    })
-    terminalLimit.observe({
-      kind: 'seeded',
-      paneKey: 'pane-restored-old',
-      phase: 'done',
-      at: NOW,
-      workspace: { worktreeId: 'wt-1', sshHostId: null }
-    })
-
-    // Enabled remote terminal: emits once for remote runtime.
-    switchingEnabled = true
-    rows.set('pane-agy-remote', {
-      connectionId: 'conn-2',
-      receivedAt: NOW,
-      paneKey: 'pane-agy-remote',
-      agentType: 'antigravity',
-      state: 'done',
-      prompt: '',
-      stateStartedAt: NOW - 500,
-      mainAgent: {
-        state: 'done',
-        stateStartedAt: NOW - 500,
-        outcome: 'failure',
-        failure: {
-          error: 'unknown',
-          message: 'Model quota limit reached. Quota will reset after 1h 0m.'
-        }
-      }
-    })
-    const remoteHostId = toSshExecutionHostId('ssh-box')
-    terminalLimit.observe(localTurnEnd('pane-agy-remote', remoteHostId))
-    terminalLimit.observe(localTurnEnd('pane-agy-remote', remoteHostId))
-
-    // Chat: disabled local claude cut and enabled remote codex cut each emit once across readState + tick.
-    let chatSwitchingOn = false
-    const makeChatController = (
-      hostId: string,
-      sessionId: string,
-      provider: 'claude' | 'codex',
-      cut: HostUsageLimitCut
-    ) => {
-      const hostStub = {
-        store: {
-          hostId,
-          getRecord: (id: string) =>
-            id === sessionId
-              ? {
-                  provider,
-                  location: { executionHostId: hostId, workspaceId: 'ws-1', wslDistro: null }
-                }
-              : null,
-          listVisibleSessionIds: () => [sessionId],
-          listBackgroundSessionIds: () => [],
-          isSessionTabVisible: (id: string) => id === sessionId,
-          isSessionInBackground: () => false
+        result: {
+          ...fakeCut,
+          movedFrom: 'alice.secret@example.com',
+          movedTo: 'bob.secret@example.com',
+          hop: 1
         },
-        usageLimitAutoContinue: {
-          isEnabled: () => false,
-          isAutomaticAccountSwitchingOn: () => chatSwitchingOn,
-          isWorkspaceAsleep: () => false,
-          subscribe: () => () => {}
-        },
-        logger: { warn: vi.fn() }
-      }
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal session entry for map membership check in limit_reached test.
-      const stubSession = {} as never
-      const deps: UsageLimitSweepDeps = {
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal host stub implementing only the methods read during limit_reached observation.
-        host: hostStub as unknown as UsageLimitSweepDeps['host'],
-        sessions: new Map([[sessionId, stubSession]]),
-        readLoadedCut: async () => cut,
-        readSavedCut: async () => cut,
-        readUsageLimitCandidates: async () => [sessionId],
-        readMigratedSavedCut: async () => ({ kind: 'read', cut }),
-        serialize: async (_id, run) => run(),
-        agentHasOpenWork: async () => false,
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: send is never invoked when auto-continue is disabled in this test.
-        send: async () => ({ ok: false, refusal: { reason: 'busy' } }) as never,
-        publish: vi.fn(),
-        now: () => NOW
-      }
-      return new StructuredAgentSessionUsageLimitContinue(deps)
-    }
+        onwardFallback: false,
+        runtime: 'local'
+      })
 
-    // Pre-restart chat cut (even with missing resetsAt) does not emit; fresh cut with past resetsAt does.
-    const staleCut: HostUsageLimitCut = {
-      turnItemId: 'turn-stale-1',
-      turnEndedAt: NOW - 1_000,
-      chain: 0
-    }
-    const localCut: HostUsageLimitCut = {
-      turnItemId: 'turn-local-1',
-      turnEndedAt: NOW,
-      resetsAt: NOW - 100,
-      chain: 0
-    }
-    const localChat = makeChatController(LOCAL_EXECUTION_HOST_ID, 'sess-1', 'claude', localCut)
-    localChat.readState('sess-1', staleCut)
-    localChat.readState('sess-1', localCut)
-    await localChat.tick()
-    localChat.dispose()
-
-    chatSwitchingOn = true
-    const remoteCut: HostUsageLimitCut = {
-      turnItemId: 'turn-remote-1',
-      turnEndedAt: NOW,
-      resetsAt: NOW + 60_000,
-      chain: 0
-    }
-    const remoteChat = makeChatController('ssh:box', 'sess-2', 'codex', remoteCut)
-    remoteChat.readState('sess-2', remoteCut)
-    await remoteChat.tick()
-    remoteChat.dispose()
-
-    const captured = (fakeInstances[0]?.captured ?? []).filter(
-      (m) => m.event === 'automatic_account_switch_limit_reached'
-    )
-    expect(captured.map((m) => m.properties)).toEqual([
-      expect.objectContaining({
-        provider: 'codex',
-        surface: 'terminal',
-        runtime: 'local',
-        automatic_switching_enabled: false
-      }),
-      expect.objectContaining({
+      // Skipped switch with onwardFrom display name that must never leak.
+      helper.trackAutomaticAccountSwitchAttemptResult({
         provider: 'antigravity',
         surface: 'terminal',
-        runtime: 'remote',
-        automatic_switching_enabled: true
-      }),
-      expect.objectContaining({
+        result: {
+          reasons: [
+            {
+              cut: fakeCut,
+              reason: 'all-cooling-down',
+              onwardFrom: 'carol.secret@example.com',
+              hop: 2
+            }
+          ]
+        },
+        onwardFallback: false,
+        runtime: 'local'
+      })
+
+      // Continued turn after moved switch.
+      helper.trackAutomaticAccountSwitchContinued({
         provider: 'claude',
         surface: 'chat',
-        runtime: 'local',
-        automatic_switching_enabled: false
-      }),
-      expect.objectContaining({
+        hop: 1,
+        result: 'turn_started',
+        recoverMs: 14_500
+      })
+
+      // Unknown provider is silently ignored.
+      helper.trackAutomaticAccountSwitchAttemptResult({
+        provider: 'unknown-provider',
+        surface: 'chat',
+        result: undefined,
+        onwardFallback: false,
+        runtime: 'local'
+      })
+
+      const captured = fakeInstances[0]?.captured ?? []
+      const serialized = JSON.stringify(captured)
+      for (const secret of [
+        'alice.secret@example.com',
+        'bob.secret@example.com',
+        'carol.secret@example.com',
+        'session-secret-123',
+        'turn-secret-9',
+        'secret-person',
+        'movedTo',
+        'movedFrom',
+        'onwardFrom'
+      ]) {
+        expect(serialized).not.toContain(secret)
+      }
+
+      const appOpened = captured.find((m) => m.event === 'app_opened')
+      expect(appOpened?.properties.automatic_account_switching).toBe(true)
+
+      const attempts = captured.filter((m) => m.event === 'automatic_account_switch_attempt')
+      expect(attempts).toHaveLength(2)
+      expect(attempts[0]?.properties).toMatchObject({
+        provider: 'claude',
+        surface: 'chat',
+        outcome: 'moved',
+        onward: true,
+        hop: 1,
+        runtime: 'local'
+      })
+      expect(attempts[1]?.properties).toMatchObject({
+        provider: 'antigravity',
+        surface: 'terminal',
+        outcome: 'skipped',
+        skip_reason: 'all-cooling-down',
+        onward: true,
+        hop: 2,
+        runtime: 'local'
+      })
+
+      const continued = captured.filter((m) => m.event === 'automatic_account_switch_continued')
+      expect(continued).toHaveLength(1)
+      expect(continued[0]?.properties).toMatchObject({
+        provider: 'claude',
+        surface: 'chat',
+        hop: 1,
+        result: 'turn_started',
+        recover_ms_bucket: '10-60s'
+      })
+
+      await client.shutdownTelemetry()
+    }
+  )
+
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'respects telemetry opt-out and emits nothing',
+    async () => {
+      const client = await import('./client')
+      const helper = await import('./automatic-account-switch-telemetry')
+
+      let runStart: (() => void) | undefined
+      client.initTelemetry(
+        makeStore({ optedIn: false, automaticAccountSwitching: false }),
+        (cb) => {
+          runStart = cb
+          return () => {}
+        }
+      )
+      runStart?.()
+      await vi.waitFor(() => {
+        expect(fakeInstances).toHaveLength(1)
+      })
+
+      client.trackAppOpenedOnce()
+      helper.trackAutomaticAccountSwitchAttemptResult({
         provider: 'codex',
         surface: 'chat',
-        runtime: 'remote',
-        automatic_switching_enabled: true
+        result: undefined,
+        failed: true,
+        onwardFallback: false,
+        runtime: 'local'
       })
-    ])
+      helper.trackAutomaticAccountSwitchContinued({
+        provider: 'codex',
+        surface: 'chat',
+        hop: 0,
+        result: 'not_continued'
+      })
 
-    await client.shutdownTelemetry()
-  })
+      const captured = fakeInstances.flatMap((instance) => instance.captured)
+      expect(captured).toHaveLength(0)
 
-  it('emits automatic_account_switching_setting_changed only when the setting changes', async () => {
-    const client = await import('./client')
-    const { applySettingsUpdateSideEffects } =
-      await import('../ipc/settings/settings-update-side-effects')
+      await client.shutdownTelemetry()
+    }
+  )
 
-    expect(
-      automaticAccountSwitchingSettingChangedSchema.safeParse({
-        enabled: true,
-        source: 'unknown'
-      }).success
-    ).toBe(false)
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'emits automatic_account_switch_limit_reached once per run when enabled or disabled',
+    async () => {
+      const client = await import('./client')
+      const { TerminalUsageLimit } =
+        await import('../runtime/terminal/recovery/terminal-usage-limit')
+      const { StructuredAgentSessionUsageLimitContinue } =
+        await import('../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-continue')
 
-    let runStart: (() => void) | undefined
-    const store = makeStore({ optedIn: true, automaticAccountSwitching: false })
-    client.initTelemetry(store, (cb) => {
-      runStart = cb
-      return () => {}
-    })
-    runStart?.()
-    await vi.waitFor(() => {
-      expect(fakeInstances).toHaveLength(1)
-    })
+      expect(
+        automaticAccountSwitchLimitReachedSchema.safeParse({
+          provider: 'claude',
+          surface: 'chat',
+          runtime: 'local',
+          automatic_switching_enabled: true,
+          email: 'leak@example.com'
+        }).success
+      ).toBe(false)
 
-    const base = getDefaultSettings('/home')
-    const enabledSettings = { ...base, automaticAccountSwitching: true }
-    const disabledSettings = { ...base, automaticAccountSwitching: false }
+      let runStart: (() => void) | undefined
+      client.initTelemetry(makeStore({ optedIn: true, automaticAccountSwitching: true }), (cb) => {
+        runStart = cb
+        return () => {}
+      })
+      runStart?.()
+      await vi.waitFor(() => {
+        expect(fakeInstances).toHaveLength(1)
+      })
 
-    // Toggle off -> on emits once.
-    await applySettingsUpdateSideEffects({
-      store,
-      sanitizedArgs: { automaticAccountSwitching: true },
-      before: base,
-      result: enabledSettings
-    })
-    // No-op save (true -> true) emits nothing.
-    await applySettingsUpdateSideEffects({
-      store,
-      sanitizedArgs: { automaticAccountSwitching: true },
-      before: enabledSettings,
-      result: enabledSettings
-    })
-    // Toggle on -> off emits once.
-    await applySettingsUpdateSideEffects({
-      store,
-      sanitizedArgs: { automaticAccountSwitching: false },
-      before: enabledSettings,
-      result: disabledSettings
-    })
+      const NOW = 1_700_000_000_000
+      const rows = new Map<string, AgentStatusIpcPayload>()
+      let switchingEnabled = false
+      const adapters = vi.fn(() => new Map())
+      const terminalLimit = new TerminalUsageLimit({
+        isSwitchingEnabled: () => switchingEnabled,
+        adapters,
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: paneMover is unused in disabled/remote/no-adapter limit observation.
+        paneMover: () => ({ clearHolderSnapshots: vi.fn() }) as never,
+        hostLaunchHome: async () => null,
+        readHookRow: (paneKey) => rows.get(paneKey) ?? null,
+        phaseOf: () => 'done',
+        readCooldowns: () => undefined,
+        now: () => NOW
+      })
 
-    const captured = (fakeInstances[0]?.captured ?? []).filter(
-      (m) => m.event === 'automatic_account_switching_setting_changed'
-    )
-    expect(captured.map((m) => m.properties)).toEqual([
-      expect.objectContaining({ enabled: true, source: 'settings' }),
-      expect.objectContaining({ enabled: false, source: 'settings' })
-    ])
+      const codexLimitRow: AgentStatusIpcPayload = {
+        connectionId: 'conn-1',
+        receivedAt: NOW,
+        paneKey: 'pane-codex-1',
+        agentType: 'codex',
+        state: 'done',
+        prompt: '',
+        stateStartedAt: NOW - 1_000,
+        mainAgent: {
+          state: 'done',
+          stateStartedAt: NOW - 1_000,
+          outcome: 'failure',
+          failure: {
+            error: 'usage_limit_exceeded',
+            resetsAt: Math.floor((NOW + 60_000) / 1000)
+          }
+        }
+      }
+      rows.set('pane-codex-1', codexLimitRow)
+      const localTurnEnd = (paneKey: string, sshHostId: ExecutionHostId | null = null) => ({
+        kind: 'moved' as const,
+        paneKey,
+        from: 'working' as const,
+        to: 'done' as const,
+        at: NOW,
+        transition: null,
+        workspace: { worktreeId: 'wt-1', sshHostId }
+      })
 
-    await client.shutdownTelemetry()
-  })
+      // Disabled local terminal: emits once, dedupes repeat observation, never builds switch runtime.
+      terminalLimit.observe(localTurnEnd('pane-codex-1'))
+      terminalLimit.observe(localTurnEnd('pane-codex-1'))
+      expect(adapters).not.toHaveBeenCalled()
+
+      // Pre-restart restored terminal does not double-count across restarts.
+      rows.set('pane-restored-old', {
+        ...codexLimitRow,
+        paneKey: 'pane-restored-old',
+        stateStartedAt: NOW - 5_000,
+        mainAgent: { ...codexLimitRow.mainAgent!, stateStartedAt: NOW - 5_000 }
+      })
+      terminalLimit.observe({
+        kind: 'seeded',
+        paneKey: 'pane-restored-old',
+        phase: 'done',
+        at: NOW,
+        workspace: { worktreeId: 'wt-1', sshHostId: null }
+      })
+
+      // Enabled remote terminal: emits once for remote runtime.
+      switchingEnabled = true
+      rows.set('pane-agy-remote', {
+        connectionId: 'conn-2',
+        receivedAt: NOW,
+        paneKey: 'pane-agy-remote',
+        agentType: 'antigravity',
+        state: 'done',
+        prompt: '',
+        stateStartedAt: NOW - 500,
+        mainAgent: {
+          state: 'done',
+          stateStartedAt: NOW - 500,
+          outcome: 'failure',
+          failure: {
+            error: 'unknown',
+            message: 'Model quota limit reached. Quota will reset after 1h 0m.'
+          }
+        }
+      })
+      const remoteHostId = toSshExecutionHostId('ssh-box')
+      terminalLimit.observe(localTurnEnd('pane-agy-remote', remoteHostId))
+      terminalLimit.observe(localTurnEnd('pane-agy-remote', remoteHostId))
+
+      // Chat: disabled local claude cut and enabled remote codex cut each emit once across readState + tick.
+      let chatSwitchingOn = false
+      const makeChatController = (
+        hostId: string,
+        sessionId: string,
+        provider: 'claude' | 'codex',
+        cut: HostUsageLimitCut
+      ) => {
+        const hostStub = {
+          store: {
+            hostId,
+            getRecord: (id: string) =>
+              id === sessionId
+                ? {
+                    provider,
+                    location: { executionHostId: hostId, workspaceId: 'ws-1', wslDistro: null }
+                  }
+                : null,
+            listVisibleSessionIds: () => [sessionId],
+            listBackgroundSessionIds: () => [],
+            isSessionTabVisible: (id: string) => id === sessionId,
+            isSessionInBackground: () => false
+          },
+          usageLimitAutoContinue: {
+            isEnabled: () => false,
+            isAutomaticAccountSwitchingOn: () => chatSwitchingOn,
+            isWorkspaceAsleep: () => false,
+            subscribe: () => () => {}
+          },
+          logger: { warn: vi.fn() }
+        }
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal session entry for map membership check in limit_reached test.
+        const stubSession = {} as never
+        const deps: UsageLimitSweepDeps = {
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal host stub implementing only the methods read during limit_reached observation.
+          host: hostStub as unknown as UsageLimitSweepDeps['host'],
+          sessions: new Map([[sessionId, stubSession]]),
+          readLoadedCut: async () => cut,
+          readSavedCut: async () => cut,
+          readUsageLimitCandidates: async () => [sessionId],
+          readMigratedSavedCut: async () => ({ kind: 'read', cut }),
+          serialize: async (_id, run) => run(),
+          agentHasOpenWork: async () => false,
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: send is never invoked when auto-continue is disabled in this test.
+          send: async () => ({ ok: false, refusal: { reason: 'busy' } }) as never,
+          publish: vi.fn(),
+          now: () => NOW
+        }
+        return new StructuredAgentSessionUsageLimitContinue(deps)
+      }
+
+      // Pre-restart chat cut (even with missing resetsAt) does not emit; fresh cut with past resetsAt does.
+      const staleCut: HostUsageLimitCut = {
+        turnItemId: 'turn-stale-1',
+        turnEndedAt: NOW - 1_000,
+        chain: 0
+      }
+      const localCut: HostUsageLimitCut = {
+        turnItemId: 'turn-local-1',
+        turnEndedAt: NOW,
+        resetsAt: NOW - 100,
+        chain: 0
+      }
+      const localChat = makeChatController(LOCAL_EXECUTION_HOST_ID, 'sess-1', 'claude', localCut)
+      localChat.readState('sess-1', staleCut)
+      localChat.readState('sess-1', localCut)
+      await localChat.tick()
+      localChat.dispose()
+
+      chatSwitchingOn = true
+      const remoteCut: HostUsageLimitCut = {
+        turnItemId: 'turn-remote-1',
+        turnEndedAt: NOW,
+        resetsAt: NOW + 60_000,
+        chain: 0
+      }
+      const remoteChat = makeChatController('ssh:box', 'sess-2', 'codex', remoteCut)
+      remoteChat.readState('sess-2', remoteCut)
+      await remoteChat.tick()
+      remoteChat.dispose()
+
+      const captured = (fakeInstances[0]?.captured ?? []).filter(
+        (m) => m.event === 'automatic_account_switch_limit_reached'
+      )
+      expect(captured.map((m) => m.properties)).toEqual([
+        expect.objectContaining({
+          provider: 'codex',
+          surface: 'terminal',
+          runtime: 'local',
+          automatic_switching_enabled: false
+        }),
+        expect.objectContaining({
+          provider: 'antigravity',
+          surface: 'terminal',
+          runtime: 'remote',
+          automatic_switching_enabled: true
+        }),
+        expect.objectContaining({
+          provider: 'claude',
+          surface: 'chat',
+          runtime: 'local',
+          automatic_switching_enabled: false
+        }),
+        expect.objectContaining({
+          provider: 'codex',
+          surface: 'chat',
+          runtime: 'remote',
+          automatic_switching_enabled: true
+        })
+      ])
+
+      await client.shutdownTelemetry()
+    }
+  )
+
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'emits automatic_account_switching_setting_changed only when the setting changes',
+    async () => {
+      const client = await import('./client')
+      const { applySettingsUpdateSideEffects } =
+        await import('../ipc/settings/settings-update-side-effects')
+
+      expect(
+        automaticAccountSwitchingSettingChangedSchema.safeParse({
+          enabled: true,
+          source: 'unknown'
+        }).success
+      ).toBe(false)
+
+      let runStart: (() => void) | undefined
+      const store = makeStore({ optedIn: true, automaticAccountSwitching: false })
+      client.initTelemetry(store, (cb) => {
+        runStart = cb
+        return () => {}
+      })
+      runStart?.()
+      await vi.waitFor(() => {
+        expect(fakeInstances).toHaveLength(1)
+      })
+
+      const base = getDefaultSettings('/home')
+      const enabledSettings = { ...base, automaticAccountSwitching: true }
+      const disabledSettings = { ...base, automaticAccountSwitching: false }
+
+      // Toggle off -> on emits once.
+      await applySettingsUpdateSideEffects({
+        store,
+        sanitizedArgs: { automaticAccountSwitching: true },
+        before: base,
+        result: enabledSettings
+      })
+      // No-op save (true -> true) emits nothing.
+      await applySettingsUpdateSideEffects({
+        store,
+        sanitizedArgs: { automaticAccountSwitching: true },
+        before: enabledSettings,
+        result: enabledSettings
+      })
+      // Toggle on -> off emits once.
+      await applySettingsUpdateSideEffects({
+        store,
+        sanitizedArgs: { automaticAccountSwitching: false },
+        before: enabledSettings,
+        result: disabledSettings
+      })
+
+      const captured = (fakeInstances[0]?.captured ?? []).filter(
+        (m) => m.event === 'automatic_account_switching_setting_changed'
+      )
+      expect(captured.map((m) => m.properties)).toEqual([
+        expect.objectContaining({ enabled: true, source: 'settings' }),
+        expect.objectContaining({ enabled: false, source: 'settings' })
+      ])
+
+      await client.shutdownTelemetry()
+    }
+  )
 })

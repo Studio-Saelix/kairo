@@ -4341,7 +4341,7 @@
         }
       },
       "claudeAgentRowView": {
-        "subagentNavigationSetup": "Die Navigation zwischen Claude-CLI-Subagenten unter Einstellungen → Agenten aktivieren, dann Claude 2.1.300+ in Kairo starten. Prüfen, ob keybindings.json Ctrl+Alt+G, H oder V weiterhin command:orca-agent-view zuweist.",
+        "subagentNavigationSetup": "Die Navigation zwischen Claude-CLI-Subagenten unter Einstellungen → Agenten aktivieren, dann Claude 2.1.300+ in Kairo starten. Prüfen, ob keybindings.json Ctrl+Alt+G, H oder V weiterhin command:kairo-agent-view zuweist.",
         "permissionPrompt": "Vor dem Wechseln zwischen Agenten Claudes Berechtigungsabfrage beantworten.",
         "openParentConversation": "Übergeordnete Unterhaltung öffnen",
         "parentViewFailed": "Claude konnte die übergeordnete Unterhaltung nicht öffnen. Versuche es im Claude-Bereich erneut.",
@@ -15758,7 +15758,7 @@
           "success": "Erneut mit {{name}} gekoppelt",
           "failed": "Erneute Kopplung fehlgeschlagen",
           "descriptionShareComputer": "{{name}} akzeptiert diesen Computer nicht mehr. Auf {{name}} „Einstellungen → Entfernte Kairo-Server → Diesen Computer freigeben“ öffnen, einen Link für eine weitere Kairo-Instanz erstellen und hier einfügen.",
-          "accessLinkHelp": "Führe auf einem Server ohne Bildschirm dort `orca pair` aus, um einen Link zu erhalten."
+          "accessLinkHelp": "Führe auf einem Server ohne Bildschirm dort `kairo pair` aus, um einen Link zu erhalten."
         },
         "usageCredentialHost": {
           "outdated": "Kairo auf {{host}} aktualisieren, um diesen Schlüssel dort zu speichern.",
@@ -26495,7 +26495,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "Um ein Smartphone mit diesem Server zu koppeln, öffne ein Terminal und führe `orca pair --mobile` aus."
+        "pairFromTerminal": "Um ein Smartphone mit diesem Server zu koppeln, öffne ein Terminal und führe `kairo pair --mobile` aus."
       }
     }
   },

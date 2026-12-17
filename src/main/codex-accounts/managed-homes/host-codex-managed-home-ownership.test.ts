@@ -93,7 +93,7 @@ describe('assertOwnedHostCodexManagedHomePath', () => {
     const accountsRoot = join(userDataDir, 'codex-accounts')
     const accountHome = join(accountsRoot, 'account-1', 'home')
     mkdirSync(accountHome, { recursive: true })
-    const markerPath = join(accountHome, '.orca-managed-home')
+    const markerPath = join(accountHome, '.kairo-managed-home')
     writeFileSync(markerPath, 'account-1\n', 'utf-8')
 
     const options = {

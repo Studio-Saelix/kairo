@@ -28,9 +28,9 @@ describe('application-owned credential isolation', () => {
     expect(botToolCredentialsPath('/tmp/kairo-bot')).toMatch(
       new RegExp(`^${home.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/bot-tool-credentials/`)
     )
-    expect(defaultTelegramStatePath()).toBe(join(home, 'telegram', 'state.json'))
-    expect(defaultTelegramCredentialStorePath()).toBe(join(home, 'telegram', 'bots.enc'))
-    expect(defaultLarkCredentialStorePath()).toBe(join(home, 'lark', 'apps.enc'))
+    expect(defaultTelegramStatePath(home)).toBe(join(home, 'telegram', 'state.json'))
+    expect(defaultTelegramCredentialStorePath(home)).toBe(join(home, 'telegram', 'bots.enc'))
+    expect(defaultLarkCredentialStorePath(home)).toBe(join(home, 'lark', 'apps.enc'))
     expect(home.endsWith('.kairo')).toBe(true)
   })
 })

@@ -4544,7 +4544,7 @@
         "childViewFailed": "Claude не удалось открыть этого агента. Повторите попытку в панели Claude.",
         "parentNavigationSetup": "Claude не удалось открыть родительский разговор. Включите навигацию по субагентам в разделе «Настройки → Агенты», затем перезапустите Claude в этой панели.",
         "permissionPrompt": "Ответьте на запрос разрешения Claude, прежде чем переключать агентов.",
-        "subagentNavigationSetup": "Включите переход к подагентам Claude CLI в разделе «Настройки → Агенты», затем запустите Claude 2.1.300+ в Kairo. Убедитесь, что в keybindings.json сочетания Ctrl+Alt+G, H или V по-прежнему привязаны к command:orca-agent-view.",
+        "subagentNavigationSetup": "Включите переход к подагентам Claude CLI в разделе «Настройки → Агенты», затем запустите Claude 2.1.300+ в Kairo. Убедитесь, что в keybindings.json сочетания Ctrl+Alt+G, H или V по-прежнему привязаны к command:kairo-agent-view.",
         "subagentNavigationPolicyBlocked": "Политика Claude вашей организации блокирует плагины, поэтому Kairo не может открывать подагентов из боковой панели."
       },
       "wslHostWindowsDriveRefusal": {
@@ -16294,7 +16294,7 @@
           "success": "Повторное сопряжение с {{name}} выполнено",
           "failed": "Повторное сопряжение не удалось",
           "descriptionShareComputer": "{{name}} больше не принимает этот компьютер. На {{name}} откройте «Настройки → Удалённые серверы Kairo → Поделиться этим компьютером», создайте ссылку для другой Kairo и вставьте её здесь.",
-          "accessLinkHelp": "На сервере без экрана выполните там `orca pair`, чтобы получить ссылку."
+          "accessLinkHelp": "На сервере без экрана выполните там `kairo pair`, чтобы получить ссылку."
         },
         "usageCredentialHost": {
           "outdated": "Обновите Kairo на {{host}}, чтобы сохранять ключ там.",
@@ -27476,7 +27476,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "Чтобы связать телефон с этим сервером, откройте терминал и выполните `orca pair --mobile`."
+        "pairFromTerminal": "Чтобы связать телефон с этим сервером, откройте терминал и выполните `kairo pair --mobile`."
       }
     }
   },

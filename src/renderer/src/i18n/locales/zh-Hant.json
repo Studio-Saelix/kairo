@@ -4345,7 +4345,7 @@
         "parentViewFailed": "Claude 無法開啟上層對話。請在 Claude 窗格中再試一次。",
         "childViewFailed": "Claude 無法開啟此代理程式。請在 Claude 窗格中再試一次。",
         "parentNavigationSetup": "Claude 無法開啟上層對話。請在「設定 → 代理程式」中啟用子代理程式導覽，然後在此窗格中重新啟動 Claude。",
-        "subagentNavigationSetup": "請先在「設定 → 代理程式」啟用 Claude CLI 子代理程式導覽，再於 Kairo 中啟動 Claude 2.1.300+。請確認 keybindings.json 仍將 Ctrl+Alt+G、H 或 V 繫結至 command:orca-agent-view。",
+        "subagentNavigationSetup": "請先在「設定 → 代理程式」啟用 Claude CLI 子代理程式導覽，再於 Kairo 中啟動 Claude 2.1.300+。請確認 keybindings.json 仍將 Ctrl+Alt+G、H 或 V 繫結至 command:kairo-agent-view。",
         "permissionPrompt": "切換代理程式前，請先回應 Claude 的權限提示。",
         "subagentNavigationPolicyBlocked": "你所屬組織的 Claude 原則封鎖了外掛程式，因此 Kairo 無法從側邊欄開啟子代理程式。"
       },
@@ -15761,7 +15761,7 @@
           "success": "已與 {{name}} 重新配對",
           "failed": "重新配對失敗",
           "descriptionShareComputer": "{{name}} 已不再接受這臺電腦連線。請在 {{name}} 上開啟「設定 → 遠端 Kairo 伺服器 → 共用這臺電腦」，建立供另一個 Kairo 使用的連結，再貼到這裡。",
-          "accessLinkHelp": "在沒有螢幕的伺服器上，請在該伺服器上執行 `orca pair` 以取得連結。"
+          "accessLinkHelp": "在沒有螢幕的伺服器上，請在該伺服器上執行 `kairo pair` 以取得連結。"
         },
         "usageCredentialHost": {
           "outdated": "請更新 {{host}} 上的 Kairo，才能將此金鑰儲存在該主機上。",
@@ -26498,7 +26498,7 @@
     },
     "mobile": {
       "web": {
-        "pairFromTerminal": "若要將手機與此伺服器配對，請開啟終端機並執行 `orca pair --mobile`。"
+        "pairFromTerminal": "若要將手機與此伺服器配對，請開啟終端機並執行 `kairo pair --mobile`。"
       }
     }
   },
