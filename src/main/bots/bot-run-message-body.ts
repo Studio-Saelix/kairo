@@ -64,7 +64,7 @@ export function botMessageBody(
   { memorySource, triggeredBy, automationRun, images = [], quoted = [] }: BotRunFields = {}
 ): StructuredAgentSessionFirstMessage['body'] {
   const imageBlocks = images.map(({ path }) => ({ type: 'image-ref' as const, path }))
-  // A run's text is its owner's prompt, then Orca's words on the event and what others wrote.
+  // A run's text is its owner's prompt, then Kairo's words on the event and what others wrote.
   const spans =
     automationRun && automationRun.instructionsLength < text.length
       ? [...quoted, [automationRun.instructionsLength, text.length] as const]

@@ -114,7 +114,7 @@ describe('O(1) DEC-2026 protection, deferred collapse, and post-collapse restore
     await writeAndWait(terminal, 'settled\x1b[?2026l')
     expect(isPaneHoldingSynchronizedFrame(pane)).toBe(false)
 
-    // Pending output in Orca's output queue.
+    // Pending output in Kairo's output queue.
     const entry = createQueueEntry(terminal, { foreground: false })
     queuedByTerminal.set(terminal, entry)
     enqueueChunk(entry, '\x1b[?2026h')

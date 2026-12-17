@@ -135,7 +135,7 @@ export type WslMoveOrchestratorRecord = {
    */
   retakeAutomations?: string[]
   /**
-   * What Orca's own moves (Stage 2) did while the user was away, shown until they dismiss it,
+   * What Kairo's own moves (Stage 2) did while the user was away, shown until they dismiss it,
    * whatever state the distro reaches since.
    */
   notice?: WslMoveOrchestratorNotice
@@ -211,7 +211,7 @@ export type WslMoveOrchestratorUserAction =
   | 'remove-not-found'
   /** The renderer added these present projects' folders on the host (`projects`: kind:id keys). */
   | 'added-on-host'
-  /** The user dismissed the notice of a move Orca made on its own. */
+  /** The user dismissed the notice of a move Kairo made on its own. */
   | 'notice-seen'
 
 export const WSL_MOVE_ORCHESTRATOR_STATUS_CHANNEL = 'wslMoveOrchestrator:status'

@@ -92,7 +92,7 @@ function failedLine(failure: BotToolSignInFailure): string {
       'This sign-in expired. Start again in Kairo.'
     )
   }
-  return translate('auth.callback.returnAndTryAgain', 'Return to Orca and try again.')
+  return translate('auth.callback.returnAndTryAgain', 'Return to Kairo and try again.')
 }
 
 /**

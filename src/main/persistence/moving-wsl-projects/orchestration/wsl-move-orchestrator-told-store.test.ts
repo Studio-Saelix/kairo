@@ -35,7 +35,7 @@ describe('a told stored park in the sidecar', () => {
   })
 
   it('keeps toldOf, so the notice the user dismissed does not come back after a restart', async () => {
-    // What an older build stored: Orca's own attempts spent, and nothing told.
+    // What an older build stored: Kairo's own attempts spent, and nothing told.
     const legacy: WslMoveOrchestratorRecord = {
       distro: 'Ubuntu',
       state: { kind: 'parked', reason: 'attempts-exhausted' },

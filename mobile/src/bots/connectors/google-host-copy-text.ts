@@ -2,7 +2,7 @@ import { HOST_COPY } from '../../../../src/shared/host-copy/host-copy'
 import { GOOGLE_CREDENTIALS_PAGE } from '../../../../src/shared/google/google-client-config'
 import type { Translate } from '../../i18n/mobile-i18n'
 
-/** Where to get a Desktop app client file; the link is always Orca's own constant, never the host's. */
+/** Where to get a Desktop app client file; the link is always Kairo's own constant, never the host's. */
 function desktopClientSteps(t: Translate): string {
   return t('hostCopy.desktopClientSteps', HOST_COPY.desktopClientSteps, {
     page: GOOGLE_CREDENTIALS_PAGE

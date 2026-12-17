@@ -4,7 +4,7 @@ import { pluginTestingFiles } from './plugin-test-runner'
 
 // The launcher sets this before the CLI loads; the CLI consumes it at load.
 const appRoot = vi.hoisted(() => {
-  const root = '/Applications/Orca.app/Contents/Resources/app.asar.unpacked'
+  const root = '/Applications/Kairo.app/Contents/Resources/app.asar.unpacked'
   process.env.ORCA_CLI_APP_ROOT = root
   return root
 })

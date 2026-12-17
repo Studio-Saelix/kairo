@@ -16,7 +16,7 @@ vi.mock('@orca/process-host', () => ({ runProcess: vi.fn() }))
 type FileHooks = {
   beforeReaddir: ((path: string) => Promise<void> | undefined) | null
   afterStat: ((path: string) => void) | null
-  /** Orca's data folder, which holds the chat slots. */
+  /** Kairo's data folder, which holds the chat slots. */
   userData: string
 }
 const files = vi.hoisted((): FileHooks => ({ beforeReaddir: null, afterStat: null, userData: '' }))
@@ -59,7 +59,7 @@ const present = (path: string) =>
     () => false
   )
 
-/** A chat Orca starts with agy's login in the keychain, so with no login file in its slot. */
+/** A chat Kairo starts with agy's login in the keychain, so with no login file in its slot. */
 async function startChat(chat: string): Promise<void> {
   await mkdir(slotDir(chat), { recursive: true })
   expect(await copyAgyLoginIntoAppDataDir(slotDir(chat), home, true)).toBe(true)
@@ -114,7 +114,7 @@ describe.skipIf(process.platform === 'win32')('a login agy moved into a chat slo
     await startChat('chat-d')
     await agyStrandsLoginIn('chat-c')
 
-    // Orca's sign-in check, as at the next chat start: two at once.
+    // Kairo's sign-in check, as at the next chat start: two at once.
     expect(await Promise.all([agyCredentialPresence(home), agyCredentialPresence(home)])).toEqual([
       'present',
       'present'
@@ -122,7 +122,7 @@ describe.skipIf(process.platform === 'win32')('a login agy moved into a chat slo
     expect(await readFile(agyLogin(), 'utf8')).toBe(LOGIN)
     expect(await readFile(slotLogin('chat-c'), 'utf8')).toBe(LOGIN)
 
-    // The other chat's slot gets Orca's copy of it on its next start.
+    // The other chat's slot gets Kairo's copy of it on its next start.
     await startChat('chat-d')
     expect(await readFile(slotLogin('chat-d'), 'utf8')).toBe(LOGIN)
 
@@ -176,7 +176,7 @@ describe.skipIf(process.platform === 'win32')('a login agy moved into a chat slo
     expect(await publishStrandedAgyLoginFromSlots(home, home, 'absent')).toBe(false)
     await startChat('chat-c')
     expect(await publishStrandedAgyLoginFromSlots(home, home, 'present')).toBe(false)
-    // `agy logout` in a terminal, seen by Orca before the chat's agy next refreshes its login.
+    // `agy logout` in a terminal, seen by Kairo before the chat's agy next refreshes its login.
     expect(await publishStrandedAgyLoginFromSlots(home, home, 'absent')).toBe(false)
     await writeFile(slotLogin('chat-c'), LOGIN, { mode: 0o600 })
 
@@ -218,7 +218,7 @@ describe.skipIf(process.platform === 'win32')('a login agy moved into a chat slo
     expect(await present(agyLogin())).toBe(false)
   })
 
-  it('is told apart from a copy an earlier Orca left in a slot', async () => {
+  it('is told apart from a copy an earlier Kairo left in a slot', async () => {
     await mkdir(slotDir('chat-b'), { recursive: true })
     await writeFile(slotLogin('chat-b'), LOGIN, { mode: 0o600 })
 

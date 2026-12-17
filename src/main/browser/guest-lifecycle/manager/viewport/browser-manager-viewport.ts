@@ -248,7 +248,7 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
           })()
     )
     // Record before awaiting again so a later detach cannot be overwritten by stale applied metrics.
-    // A kept device user agent stays the page's identity, so Orca's mobile one must not follow.
+    // A kept device user agent stays the page's identity, so Kairo's mobile one must not follow.
     if (metricsApplied) {
       this.recordAppliedViewportOverride(
         browserTabId,

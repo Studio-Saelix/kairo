@@ -47,7 +47,7 @@ export type RuntimeMobileSessionTerminalTab = {
   viewMode?: 'terminal' | 'chat'
   launchDraft?: string
   launchDraftCreatedAt?: number
-  /** Options Orca launched this agent with, sent only until its process is typed into; older hosts omit it. */
+  /** Options Kairo launched this agent with, sent only until its process is typed into; older hosts omit it. */
   appliedSessionOptions?: Record<string, SessionOptionValue>
   isActive: boolean
 }

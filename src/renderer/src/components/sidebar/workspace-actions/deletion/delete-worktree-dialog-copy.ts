@@ -76,7 +76,7 @@ function taskDeletionDescription(multiple: boolean, t: Translate): string {
   return multiple
     ? t(
         'worktree.delete.taskBatchDescription',
-        'Removes these workspaces from Orca and deletes their Git worktrees, including ignored files. Original repositories and linked folders are kept.'
+        'Removes these workspaces from Kairo and deletes their Git worktrees, including ignored files. Original repositories and linked folders are kept.'
       )
     : t(
         'worktree.delete.taskDescription',
@@ -113,7 +113,7 @@ export function getDeleteWorktreeDialogCopy(
         : args.isFolderWorkspaceDelete
           ? t(
               'auto.components.sidebar.DeleteWorktreeDialog.removeSingleFolderFromOrca',
-              'Removes it from Orca. The folder on disk is kept.'
+              'Removes it from Kairo. The folder on disk is kept.'
             )
           : t(
               'auto.components.sidebar.DeleteWorktreeDialog.deleteSingleWorktreeAndBranch',
@@ -213,7 +213,7 @@ export function getTaskDeletionReview(
     : taskStatuses.includes(null)
       ? t(
           'worktree.delete.taskUnavailable',
-          'Orca couldn’t check every repository. Restore missing checkouts to their original paths and try again.'
+          'Kairo couldn’t check every repository. Restore missing checkouts to their original paths and try again.'
         )
       : null
   const taskBlocked = taskWarning !== null || taskStatuses.includes(undefined)

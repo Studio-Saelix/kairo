@@ -277,7 +277,7 @@ export const prPopover = defineFixture({
   }
 })
 
-/** A local linked .html row's click: System Browser, Orca Browser, Reveal in File Manager. */
+/** A local linked .html row's click: System Browser, Kairo Browser, Reveal in File Manager. */
 export const localHtmlFilePopover = defineFixture({
   width: 400,
   store: {
@@ -301,7 +301,7 @@ export const localHtmlFilePopover = defineFixture({
   }
 })
 
-/** A remote paired linked .html row's click: Orca Browser, Download & open, Download. */
+/** A remote paired linked .html row's click: Kairo Browser, Download & open, Download. */
 export const remoteHtmlFilePopover = defineFixture({
   width: 400,
   store: {

@@ -77,7 +77,7 @@ describe('Antigravity chat naming consent', () => {
 })
 
 describe("a provider's title for a bot's chats", () => {
-  // Orca session ids, so a /clear chain resolves to its root.
+  // Kairo session ids, so a /clear chain resolves to its root.
   const SIDE_CHAT = '00000000-0000-4000-8000-0000000000a1'
   const OWNER_HOME = '00000000-0000-4000-8000-0000000000b1'
   const OWNER_HOME_CLEARED = '00000000-0000-4000-8000-0000000000b2'

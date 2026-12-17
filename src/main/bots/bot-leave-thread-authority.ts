@@ -37,7 +37,7 @@ function eligible(
   if (body.origin === undefined) {
     return typedInOrcaByPerson(item, sends)
   }
-  // Orca marks a run's prompt itself; the event's quoted words never make one.
+  // Kairo marks a run's prompt itself; the event's quoted words never make one.
   if (body.origin === 'automation-run') {
     return readAutomationRunMessage(body.automationRun) !== undefined
   }

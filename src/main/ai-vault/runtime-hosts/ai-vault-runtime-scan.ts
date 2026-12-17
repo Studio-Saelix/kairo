@@ -22,7 +22,7 @@ export type RuntimeAiVaultScanOptions = {
   signal?: AbortSignal
   /** An automatic refresh: sent as a poll, so it never wakes or keeps awake an idle host. */
   background?: boolean
-  /** A person's list of this one host: it may start the host if Orca stopped it idle. */
+  /** A person's list of this one host: it may start the host if Kairo stopped it idle. */
   wake?: boolean
 }
 

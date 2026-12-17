@@ -64,7 +64,7 @@ function Pane(): React.JSX.Element {
       <SettingsSection
         id="workspace-cleanup"
         title="Workspace Cleanup"
-        description="Remove workspaces you're done with. Before removing anything, Orca checks again for unsaved work."
+        description="Remove workspaces you're done with. Before removing anything, Kairo checks again for unsaved work."
         forceVisible
       >
         <WorkspaceCleanupSettingsPane

@@ -1,4 +1,4 @@
-// E9: a browser tunnel to a WSL host its Orca stopped idle is never dialled, at start or on a
+// E9: a browser tunnel to a WSL host its Kairo stopped idle is never dialled, at start or on a
 // reconnect: each dial spawns wsl.exe through the loopback bridge, which could boot the distro.
 import { expect, it, vi } from 'vitest'
 

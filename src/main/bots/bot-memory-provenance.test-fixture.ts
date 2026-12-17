@@ -203,7 +203,7 @@ export function bot(memory: string, turnEndWaitMs?: number) {
     writeSoul: (text: string) => files.set(SOUL, text),
     raceNextRead: (line: string) => (racing = line),
     remove: () => files.delete(MEMORY),
-    /** Forget, as Settings runs it, or as a chat's own `orca bot memory forget` does. */
+    /** Forget, as Settings runs it, or as a chat's own `kairo bot memory forget` does. */
     forget: (fact: string, sessionId?: string) =>
       record.forget(
         'bot-1',

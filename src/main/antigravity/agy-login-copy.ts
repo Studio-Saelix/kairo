@@ -1,6 +1,6 @@
 // Where agy keeps its login in a file (SSH, WSL, containers, Linux without a session bus), it reads
 // it from the app data folder it runs with: `<home>/antigravity-acp/antigravity-oauth-token[-unified]`
-// on an Kairo home, never agy's own `~/.gemini/antigravity-cli/…`. A copy of the slot agy reads, with
+// on a Kairo home, never agy's own `~/.gemini/antigravity-cli/…`. A copy of the slot agy reads, with
 // its unified session flag, refreshed at each chat start, lets the login agy signs in with serve
 // Kairo's homes too. Not a link: agy rewrites the file in place on refresh, and through a link a
 // running chat would write its login back into `~/.gemini`, undoing a logout or an account switch.
@@ -185,7 +185,7 @@ export async function copyAgyLoginIntoAppDataDir(
     if (!login) {
       staleCopyNeedsReplacement ||= Boolean(entry)
       await settleCopiedSlot(folder, null, false)
-      // Unmarked, a login agy strands here later is left as it was before Orca recovered any; agy
+      // Unmarked, a login agy strands here later is left as it was before Kairo recovered any; agy
       // on its unified login reads no legacy one, so none it strands then is to be recovered.
       await (
         slot === 'unified' || keyringBypassed

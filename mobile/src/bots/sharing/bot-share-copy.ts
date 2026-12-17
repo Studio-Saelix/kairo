@@ -59,10 +59,10 @@ function copyFor(code: BotShareErrorCode): string {
     case BOT_SHARE_ERRORS.unreachable:
       return translate(
         'bots.share.error.unreachable',
-        "Couldn't reach Orca Cloud. Check your connection and try again."
+        "Couldn't reach Kairo Cloud. Check your connection and try again."
       )
     case BOT_SHARE_ERRORS.newerSchema:
-      return translate('bots.share.error.newerSchema', 'Update Orca to open this shared bot.')
+      return translate('bots.share.error.newerSchema', 'Update Kairo to open this shared bot.')
     case BOT_SHARE_ERRORS.packageInvalid:
       return translate(
         'bots.share.error.packageInvalid',

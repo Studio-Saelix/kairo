@@ -219,7 +219,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const deadReason = (id: string, host = machine) =>
       `${WORKTREE_CREATE_PREPARATION_LOCK_PREFIX}${deadPid}:${id}${host ? `:machine=${host}` : ''}`
 
-    // 1. Real Orca preparation whose git admin registration is subsequently lost (must be reclaimed + marker removed last).
+    // 1. Real Kairo preparation whose git admin registration is subsequently lost (must be reclaimed + marker removed last).
     const orphanId = `${deadPid}-66666666-6666-4666-8666-666666666666`
     const orphaned = join(prepRoot, orphanId)
     await prepareWorktreeCreateCheckout(repo, orphaned, 'HEAD', deadReason('orphan-owned'), {})
@@ -231,7 +231,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const orphanMarker = join(prepRoot, `${orphanId}.orca-prep.json`)
     expect((await lstat(orphanMarker)).isFile()).toBe(true)
 
-    // 2. Unowned checkout with a copied/dangling .git file and NO Orca marker must be preserved.
+    // 2. Unowned checkout with a copied/dangling .git file and NO Kairo marker must be preserved.
     const unowned = join(prepRoot, `${deadPid}-77777777-7777-4777-8777-777777777777`)
     execFileSync('git', ['worktree', 'add', '--detach', unowned], { cwd: repo })
     const unownedAdmin = execFileSync('git', ['rev-parse', '--absolute-git-dir'], {
@@ -363,7 +363,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const liveQuarantineMarker = join(prepRoot, `${liveQuarantineId}.orca-prep.json`)
     await rename(liveQuarantineOrig, liveQuarantineDir)
 
-    // Interrupted dead-PID quarantine containing a locked live Orca preparation descendant must be preserved.
+    // Interrupted dead-PID quarantine containing a locked live Kairo preparation descendant must be preserved.
     const nestedPrepQuarantineId = `${deadPid}-13131313-1313-4131-8131-131313131313`
     const nestedPrepOrig = join(prepRoot, nestedPrepQuarantineId)
     await prepareWorktreeCreateCheckout(

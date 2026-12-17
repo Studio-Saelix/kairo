@@ -1,6 +1,6 @@
 /**
- * Whether the user is away from Orca, for Stage 2's automatic move: it sleeps their terminals, so
- * it starts only after a while with no input anywhere on the computer, or with Orca's window
+ * Whether the user is away from Kairo, for Stage 2's automatic move: it sleeps their terminals, so
+ * it starts only after a while with no input anywhere on the computer, or with Kairo's window
  * minimized, hidden or gone. A visible window with recent input means they are there.
  */
 import { powerMonitor } from 'electron'
@@ -30,7 +30,7 @@ function idleSeconds(readIdleSeconds: () => number): number | null {
 export function wslMovePresenceFrom(
   readIdleSeconds: () => number,
   window: AwayWindow | null,
-  /** Ms since the computer last woke; null when it hasn't since Orca started watching. */
+  /** Ms since the computer last woke; null when it hasn't since Kairo started watching. */
   sinceResumeMs: number | null
 ): WslMovePresence {
   const resumed = sinceResumeMs !== null && sinceResumeMs < WSL_MOVE_RESUME_GRACE_MS

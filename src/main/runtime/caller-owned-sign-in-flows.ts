@@ -20,7 +20,7 @@ const OWNER_SILENCE_MS = 90_000
 const CANCEL_WAIT_MS = 10_000
 const NOT_ACTIVE = 'This sign-in is no longer active in this client.'
 
-/** The policy's words for a failure; Orca's own copy keeps its code unless the policy cut or reworded it,
+/** The policy's words for a failure; Kairo's own copy keeps its code unless the policy cut or reworded it,
  *  or coded it itself. */
 function describeFailure(
   policy: Pick<CallerOwnedSignInPolicy<string, unknown>, 'describeFailure'>,

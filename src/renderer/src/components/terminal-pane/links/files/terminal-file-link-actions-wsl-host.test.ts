@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerWindowsPathAccessEnvironments } from '@/lib/files/os-open/windows-path-access'
 import { buildFileLinkActions } from './terminal-file-link-actions'
 
-const WINDOWS_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Orca'
+const WINDOWS_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Kairo'
 const WSL_HOST = {
   id: 'wsl-ubuntu',
   orcadDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }

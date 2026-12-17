@@ -74,7 +74,7 @@ export function dropOutsideWindow(
       if (target === currentWindowKey()) {
         return undefined
       }
-      // Inside the edge margin, only transfer if the release landed on another Orca window.
+      // Inside the edge margin, only transfer if the release landed on another Kairo window.
       if (decision === 'cancel' && target === null) {
         return undefined
       }

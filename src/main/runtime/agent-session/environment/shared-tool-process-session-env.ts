@@ -41,7 +41,7 @@ export type SharedToolProcessSessionEnvGap = (input: {
 
 export type SharedToolProcessConfig = {
   publishSessionEnv: PublishSharedToolProcessSessionEnv
-  /** Read before a chat that must run Orca commands as itself starts. */
+  /** Read before a chat that must run Kairo commands as itself starts. */
   sessionEnvGap: SharedToolProcessSessionEnvGap
   /** Publishes per-chat inline visuals env and prompt instructions through the shared tool process. */
   deliverVisuals?: true

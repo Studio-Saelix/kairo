@@ -145,7 +145,7 @@ describe('Lark prompt lifecycle', () => {
     return { server, service, stateStore, fake }
   }
 
-  it('posts prompts without an in-memory turn and masks Orca-raised prompts in groups', async () => {
+  it('posts prompts without an in-memory turn and masks Kairo-raised prompts in groups', async () => {
     const { server, stateStore, fake } = await createHarness()
     const dmExternalId = larkConversationExternalId(APP_SCOUT, 'oc_dm_no_turn')
     stateStore.upsertThread({
@@ -222,7 +222,7 @@ describe('Lark prompt lifecycle', () => {
       ).toBe(true)
     )
 
-    // Group prompt raised in Orca is masked without leaking tool/summary/options.
+    // Group prompt raised in Kairo is masked without leaking tool/summary/options.
     fake.emit({
       kind: 'prompt',
       conversation: { source: 'lark', externalId: groupExternalId },
@@ -243,7 +243,7 @@ describe('Lark prompt lifecycle', () => {
           (op) =>
             op.kind === 'reply' &&
             op.targetId === 'om_group_root_saved' &&
-            op.content?.includes('Needs attention in Orca.')
+            op.content?.includes('Needs attention in Kairo.')
         )
       ).toBe(true)
     )
@@ -258,7 +258,7 @@ describe('Lark prompt lifecycle', () => {
     ).toHaveLength(1)
   })
 
-  it('greys out open cards when answered in Orca, superseded, turn-ended, or clicked while stale', async () => {
+  it('greys out open cards when answered in Kairo, superseded, turn-ended, or clicked while stale', async () => {
     const { server, service, fake } = await createHarness()
     const externalId = larkConversationExternalId(APP_SCOUT, 'oc_dm_retire')
     const base = {
@@ -267,7 +267,7 @@ describe('Lark prompt lifecycle', () => {
       paneKey: 'pane:dm'
     }
 
-    // 1) Answered in Orca (approval with option label).
+    // 1) Answered in Kairo (approval with option label).
     const approval: ConnectorPrompt = {
       promptId: 'prompt_orca_ans',
       kind: 'approval',
@@ -295,7 +295,7 @@ describe('Lark prompt lifecycle', () => {
     expect(approvalCard.body?.elements?.some((el: { tag?: string }) => el.tag === 'button')).toBe(
       false
     )
-    expect(approvalPatch.content).toContain('✓ Allow in Orca')
+    expect(approvalPatch.content).toContain('✓ Allow in Kairo')
     expect(
       service.router.promptCards.find(`${APP_SCOUT}:${approvalOp.messageId}`) !== undefined
     ).toBe(false)
@@ -333,7 +333,7 @@ describe('Lark prompt lifecycle', () => {
     )!
     expect(JSON.parse(supPatch.content ?? '{}').header?.template).toBe('grey')
     expect(supPatch.content).toContain('This prompt is no longer pending.')
-    expect(supPatch.content).not.toContain('Answered in Orca')
+    expect(supPatch.content).not.toContain('Answered in Kairo')
     expect(service.router.promptCards.find(`${APP_SCOUT}:${firstOp.messageId}`) !== undefined).toBe(
       false
     )
@@ -386,7 +386,7 @@ describe('Lark prompt lifecycle', () => {
     )!
     expect(JSON.parse(endPatch.content ?? '{}').header?.template).toBe('grey')
     expect(endPatch.content).toContain('This prompt is no longer pending.')
-    expect(endPatch.content).not.toContain('Answered in Orca')
+    expect(endPatch.content).not.toContain('Answered in Kairo')
     expect(
       service.router.promptCards.find(`${APP_SCOUT}:${secondOp.messageId}`) !== undefined
     ).toBe(false)
@@ -452,7 +452,7 @@ describe('Lark prompt lifecycle', () => {
       service.router.promptCards.find(`${APP_SCOUT}:${staleOpenOp.messageId}`) !== undefined
     ).toBe(false)
   })
-  it('closes a card answered in Orca mid-post and refuses stale taps without reopening', async () => {
+  it('closes a card answered in Kairo mid-post and refuses stale taps without reopening', async () => {
     const { server, fake } = await createHarness()
     const externalId = larkConversationExternalId(APP_SCOUT, 'oc_dm_race')
     const base = {
@@ -494,7 +494,7 @@ describe('Lark prompt lifecycle', () => {
     release()
     await vi.waitFor(() => expect(cardOp('Race')).toBeDefined())
     await vi.waitFor(() => expect(patches(cardOp('Race')!.messageId)).toHaveLength(1))
-    expect(patches(cardOp('Race')!.messageId)[0]!.content).toContain('✓ Allow in Orca')
+    expect(patches(cardOp('Race')!.messageId)[0]!.content).toContain('✓ Allow in Kairo')
 
     fake.emit({ ...base, kind: 'prompt', prompt: prompt('prompt_stale', 'Stale') })
     await vi.waitFor(() => expect(cardOp('Stale')).toBeDefined())

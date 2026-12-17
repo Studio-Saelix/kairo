@@ -26,7 +26,7 @@ function idleStoppedHost() {
   return { environmentId, gate, wakeIdleStopped }
 }
 
-describe('opening a relayed request on a WSL host Orca stopped idle', () => {
+describe('opening a relayed request on a WSL host Kairo stopped idle', () => {
   it('never wakes it for a client-event stream a paired client opened on its own', async () => {
     const { environmentId, gate, wakeIdleStopped } = idleStoppedHost()
     await expect(

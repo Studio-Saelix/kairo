@@ -68,7 +68,7 @@ export function unparsedRemoteRuntimeFrameError(
   const tooLarge = parseError instanceof JsonTextStructureCapacityError
   return new RemoteRuntimeClientError(
     'invalid_runtime_response',
-    'Remote Orca runtime returned an invalid response frame.',
+    'Remote Kairo runtime returned an invalid response frame.',
     { ...details, ...(tooLarge ? { data: { reason: JSON_STRUCTURE_LIMIT_REASON } } : {}) }
   )
 }

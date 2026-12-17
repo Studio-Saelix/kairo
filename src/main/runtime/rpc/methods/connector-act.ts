@@ -163,7 +163,7 @@ export async function actAsBot(
     throw new ConnectorActError(
       'connector_not_connected',
       cloudStatus === 'ok' && cloud?.isIdle()
-        ? 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `orca bot connectors --offer <slack|linear|github>` to link one.'
+        ? 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `kairo bot connectors --offer <slack|linear|github>` to link one.'
         : "Kairo isn't connected to Kairo Cloud: sign in to Kairo Cloud and connect a bot to Slack, Linear or GitHub, then try again."
     )
   }

@@ -91,7 +91,7 @@ function tokenizeWindowsStartupCommand(
         quote === '"' &&
         char === '$' &&
         (value[index + 1] === '(' || value[index + 1] === '{')
-      // cmd expands %VAR% inside quotes too; ! stays literal, as Orca's cmd quoting assumes delayed expansion is off.
+      // cmd expands %VAR% inside quotes too; ! stays literal, as Kairo's cmd quoting assumes delayed expansion is off.
       shellExpands ||= shell === 'cmd' ? char === '%' : quote === '"' && char === '$'
       // quotePowerShellLiteral doubles ‘ ’ ‚ ‛; a lone one stays text so typed smart apostrophes still launch.
       if (

@@ -137,7 +137,7 @@ export const ConnectorBotSlackPostAsResponse = lazyZodSchema(() =>
 )
 export type ConnectorBotSlackPostAsResponse = z.infer<typeof ConnectorBotSlackPostAsResponse>
 
-// GET `…/slack/members` with this also lists the workspace's other Orca bots (never this one) as app
+// GET `…/slack/members` with this also lists the workspace's other Kairo bots (never this one) as app
 // entries; the cloud ignores it before it knew the flag. Who can ask pickers leave it off.
 export const slackMembersIncludeBots = (on?: boolean): string => (on ? '&includeBots=1' : '')
 
@@ -150,7 +150,7 @@ export const ConnectorBotSlackMembersResponse = lazyZodSchema(() =>
         name: z.string(),
         // Left out when they have none, or by a cloud that predates it.
         avatarUrl: optionalConnectorAvatarUrl,
-        // Another Slack app's bot user, not a person; its name already says "(app)". Another Orca bot
+        // Another Slack app's bot user, not a person; its name already says "(app)". Another Kairo bot
         // only with includeBots.
         app: z.literal(true).optional().catch(undefined)
       })

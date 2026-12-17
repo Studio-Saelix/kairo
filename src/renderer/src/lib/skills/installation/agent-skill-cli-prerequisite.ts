@@ -57,12 +57,12 @@ async function showOrcaCliRegistrationPromptToast(delayMs = 700): Promise<void> 
   toast.message(
     translate(
       'auto.lib.agentSkillCliPrerequisite.registrationToastTitle',
-      'Orca needs to register its CLI on PATH.'
+      'Kairo needs to register its CLI on PATH.'
     ),
     {
       description: translate(
         'auto.lib.agentSkillCliPrerequisite.registrationToastDescription',
-        'Approve the system prompt so skill setup can use the Orca CLI command.'
+        'Approve the system prompt so skill setup can use the Kairo CLI command.'
       )
     }
   )

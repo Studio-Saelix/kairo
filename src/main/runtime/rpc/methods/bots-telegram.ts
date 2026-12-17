@@ -208,7 +208,7 @@ export const BOT_TELEGRAM_METHODS = [
           telegramBotId,
           credential: h.getCredential(telegramBotId),
           poller: h.getPollerDiagnostics(telegramBotId),
-          kairoVersion: resolveKairoVersion()
+          kairoVersion: resolveOrcaVersion()
         })
         return ok(diagnosticsJson(bundle))
       })

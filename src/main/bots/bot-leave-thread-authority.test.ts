@@ -41,7 +41,7 @@ const fromThread = (asker: unknown, extra: Record<string, unknown> = {}) => ({
   ...extra
 })
 const typedInOrca = { kind: 'message', role: 'user', text: 'leave this thread' }
-// An automation run's prompt as the launcher sends it: Orca's run record, and its event's label.
+// An automation run's prompt as the launcher sends it: Kairo's run record, and its event's label.
 const automationRun = botMessageBody('Answer, then leave the thread. Someone wrote: hi', {
   memorySource: automationRunMemoryLabel('Route reports', { source: 'slack', place: '#bugs' }),
   automationRun: {
@@ -162,7 +162,7 @@ const cases: [string, ReturnType<typeof running>, ReturnType<typeof leaveThreadR
     null
   ],
   [
-    'an automation run Orca has no record of',
+    'an automation run Kairo has no record of',
     running({ ...automationRun, automationRun: { runId: 'r1' } }),
     'leave_refused_mixed'
   ],

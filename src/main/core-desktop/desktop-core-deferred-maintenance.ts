@@ -1,6 +1,6 @@
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { Store } from '../persistence/loading-store/store'
-import type { WorkspaceCleanupRunner } from '../workspaces/cleanup/workspace-cleanup-runner'
+import { memoizeSuccessfulLoad } from '../../shared/concurrency/memoize-successful-load'
 import { registerWorkspaceCleanupRunnerLoader } from '../workspaces/cleanup/workspace-cleanup-runner-registry'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { wslHostsServing } from '../wsl/host-lifecycle/wsl-host-gate'

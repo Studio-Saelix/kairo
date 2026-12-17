@@ -485,7 +485,7 @@ describe('LarkHostService + LarkBridge', () => {
       ).toBe(true)
     )
 
-    // Subsequent Orca-typed turn-ended must NOT post to Lark; flush with a sentinel DM so async handlers finish.
+    // Subsequent Kairo-typed turn-ended must NOT post to Lark; flush with a sentinel DM so async handlers finish.
     fake.emit({
       kind: 'turn-ended',
       conversation: { source: 'lark', externalId },

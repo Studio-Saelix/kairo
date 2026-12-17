@@ -80,7 +80,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     path: ['bot', 'asks'],
     summary:
       'List your newest asks: pending, answered-delivered, answered, answered-not-delivered or cancelled:<cause>',
-    usage: 'orca bot asks [--json]',
+    usage: 'kairo bot asks [--json]',
     allowedFlags: [...GLOBAL_FLAGS]
   },
   {

@@ -66,7 +66,7 @@ export function formatAttachmentPreviewError(message: string, t: Translate = tra
     case 'Unable to read this attachment on this device. The file may have been removed or changed.':
       return t(
         'components.native-chat.textAttachmentPreview.stagedReadFailed',
-        "Orca can't read this file. It may have been moved or changed. Attach it again."
+        "Kairo can't read this file. It may have been moved or changed. Attach it again."
       )
     case 'This file is too large to preview.':
       return t(

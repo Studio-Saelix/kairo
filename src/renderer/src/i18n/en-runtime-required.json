@@ -838,9 +838,9 @@
           "syncedServerSingular": "Synced {{count}} server"
         },
         "SshPaneToolbar": {
+          "hostCount": "{{count}} hosts",
           "hostCount_one": "{{count}} host",
-          "hostCount_other": "{{count}} hosts",
-          "hostCount": "{{count}} hosts"
+          "hostCount_other": "{{count}} hosts"
         },
         "WarpThemeImportModal": {
           "found_theme": "Found {{value0}} themes",
@@ -869,9 +869,9 @@
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
         },
         "restartServer": {
+          "terminalsRunning": "{{count}} terminals are still running on this host. Close them, then restart Kairo’s server.",
           "terminalsRunning_one": "{{count}} terminal is still running on this host. Close it, then restart Kairo’s server.",
-          "terminalsRunning_other": "{{count}} terminals are still running on this host. Close them, then restart Kairo’s server.",
-          "terminalsRunning": "{{count}} terminals are still running on this host. Close them, then restart Kairo’s server."
+          "terminalsRunning_other": "{{count}} terminals are still running on this host. Close them, then restart Kairo’s server."
         },
         "serverList": {
           "sharedLinks_one": "Shared · {{count}} link",
@@ -2018,9 +2018,9 @@
     "share": {
       "ownersComputer": "{{name}}’s computer",
       "review": {
+        "files": "{{count}} files",
         "files_one": "{{count}} file",
-        "files_other": "{{count}} files",
-        "files": "{{count}} files"
+        "files_other": "{{count}} files"
       }
     },
     "slack": {
@@ -3533,12 +3533,12 @@
   },
   "sessionHistory": {
     "status": {
+      "roots": "{{roots}} session folders could not be checked.",
       "roots_one": "{{count}} session folder could not be checked.",
       "roots_other": "{{count}} session folders could not be checked.",
+      "unreadable": "{{failed}} sessions could not be read and will be retried.",
       "unreadable_one": "{{count}} session could not be read and will be retried.",
-      "unreadable_other": "{{count}} sessions could not be read and will be retried.",
-      "roots": "{{roots}} session folders could not be checked.",
-      "unreadable": "{{failed}} sessions could not be read and will be retried."
+      "unreadable_other": "{{count}} sessions could not be read and will be retried."
     }
   },
   "sessionSearch": {
@@ -3569,9 +3569,9 @@
       "connectorRequests_one": "{{count}} request",
       "connectorRequests_other": "{{count}} requests",
       "lookAround": {
+        "suggestions": "{{value}} suggestions",
         "suggestions_one": "{{count}} suggestion",
-        "suggestions_other": "{{count}} suggestions",
-        "suggestions": "{{value}} suggestions"
+        "suggestions_other": "{{count}} suggestions"
       },
       "memoryHistory": {
         "aChat": "A chat",
@@ -3589,11 +3589,11 @@
         "keptOne": "Kept a line another chat wrote over",
         "owner": "You, in Settings",
         "secret": "{{author}} · Can’t be undone: it held a secret",
+        "tidied": "Tidied {{count}} lines",
         "tidied_one": "Tidied {{count}} line",
         "tidied_other": "Tidied {{count}} lines",
         "tidyUp": "Tidy-up · Undo puts back all of its MEMORY.md changes",
-        "undo": "Undo",
-        "tidied": "Tidied {{count}} lines"
+        "undo": "Undo"
       },
       "skills": {
         "count_one": "{{count}} skill",
@@ -3602,38 +3602,38 @@
       "tidyUp": {
         "alsoTidied_one": "Also tidied {{count}} line",
         "alsoTidied_other": "Also tidied {{count}} lines",
+        "changes": "{{count}} changes",
         "changes_one": "{{count}} change",
         "changes_other": "{{count}} changes",
+        "filed": "Filed {{count}} lines into memory/{{topic}}.md",
         "filed_one": "Filed {{count}} line into memory/{{topic}}.md",
         "filed_other": "Filed {{count}} lines into memory/{{topic}}.md",
         "fromChatsAt_one": "From {{count}} chat · {{at}}",
         "fromChatsAt_other": "From {{count}} chats · {{at}}",
         "learnedCount_one": "Learned {{count}} thing",
         "learnedCount_other": "Learned {{count}} things",
+        "merged": "Merged {{count}} repeated lines",
         "merged_one": "Merged {{count}} repeated line",
         "merged_other": "Merged {{count}} repeated lines",
+        "moved": "Moved {{count}} old lines to memory/archive.md",
         "moved_one": "Moved {{count}} old line to memory/archive.md",
         "moved_other": "Moved {{count}} old lines to memory/archive.md",
+        "readChats": "read {{count}} chats",
         "readChats_one": "read {{count}} chat",
-        "readChats_other": "read {{count}} chats",
-        "changes": "{{count}} changes",
-        "filed": "Filed {{count}} lines into memory/{{topic}}.md",
-        "merged": "Merged {{count}} repeated lines",
-        "moved": "Moved {{count}} old lines to memory/archive.md",
-        "readChats": "read {{count}} chats"
+        "readChats_other": "read {{count}} chats"
       }
     },
     "browser": {
       "passwords": {
+        "importInvalid": "{{count}} unreadable rows",
         "importInvalid_one": "{{count}} unreadable row",
         "importInvalid_other": "{{count}} unreadable rows",
+        "imported": "Imported {{count}} passwords",
         "imported_one": "Imported {{count}} password",
         "imported_other": "Imported {{count}} passwords",
+        "neverHeading": "Never saved for {{count}} sites",
         "neverHeading_one": "Never saved for {{count}} site",
-        "neverHeading_other": "Never saved for {{count}} sites",
-        "importInvalid": "{{count}} unreadable rows",
-        "imported": "Imported {{count}} passwords",
-        "neverHeading": "Never saved for {{count}} sites"
+        "neverHeading_other": "Never saved for {{count}} sites"
       }
     },
     "deleteAccount": {
@@ -3650,6 +3650,18 @@
         "previewOpenFailed": "could not open review file",
         "sendingDisabled": "sending diagnostics is disabled",
         "sendingNotConfigured": "sending diagnostics is not configured for this build"
+      }
+    },
+    "general": {
+      "about": {
+        "manualUpgrade": "This build does not check for updates. Install newer Kairo versions from the release page.",
+        "manualUpgradeAppImage": "This build does not check for updates. Download a newer Kairo AppImage from the release page and replace this one.",
+        "manualUpgradeDeb": "This build does not check for updates. Download the newer Kairo deb package from the release page and install it with your package manager.",
+        "manualUpgradeRpm": "This build does not check for updates. Download the newer Kairo rpm package from the release page and install it with your package manager.",
+        "manualUpgradeStatus": "Updates are installed from the release page; this build does not check for them.",
+        "manualUpgradeStatusAppImage": "Updates are installed by downloading the AppImage from the release page; this build does not check for them.",
+        "manualUpgradeStatusDeb": "Updates are installed from the deb package; this build does not check for them.",
+        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them."
       }
     },
     "mcp": {
@@ -3830,18 +3842,6 @@
       "summary": {
         "problems_one": "1 item needs you before you delete the app.",
         "problems_other": "{{count}} items need you before you delete the app."
-      }
-    },
-    "general": {
-      "about": {
-        "manualUpgrade": "This build does not check for updates. Install newer Kairo versions from the release page.",
-        "manualUpgradeAppImage": "This build does not check for updates. Download a newer Kairo AppImage from the release page and replace this one.",
-        "manualUpgradeDeb": "This build does not check for updates. Download the newer Kairo deb package from the release page and install it with your package manager.",
-        "manualUpgradeRpm": "This build does not check for updates. Download the newer Kairo rpm package from the release page and install it with your package manager.",
-        "manualUpgradeStatus": "Updates are installed from the release page; this build does not check for them.",
-        "manualUpgradeStatusAppImage": "Updates are installed by downloading the AppImage from the release page; this build does not check for them.",
-        "manualUpgradeStatusDeb": "Updates are installed from the deb package; this build does not check for them.",
-        "manualUpgradeStatusRpm": "Updates are installed from the rpm package; this build does not check for them."
       }
     }
   },
@@ -4164,6 +4164,7 @@
   },
   "updates": {
     "failure": {
+      "applicationUpdatesDisabled": "Application updates are not configured for this build.",
       "automaticInstallCheckpointFailed": "Kairo could not save the current window before restarting. Try installing the update again.",
       "automaticInstallTerminalBusy": "Some terminals would end on restart. Kairo will try again on a later update check.",
       "channelUnsupportedPlatform": "{{channel}} builds are produced only for macOS, Windows, and Linux.",
@@ -4202,8 +4203,7 @@
       "serveUpdateIncomplete": "The server update did not complete: {{reason}}",
       "unknownReleaseChannel": "Unknown release channel \"{{channel}}\".",
       "unsignedDevChannel": "{{channel}} builds are unsigned, and this signed build only installs updates signed by Kairo's publisher. Download the installer from the release page and run it once — updates work normally from there, including back to Stable.",
-      "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes.",
-      "applicationUpdatesDisabled": "Application updates are not configured for this build."
+      "updateServerUnreachable": "Couldn't reach the update server. Try again in a few minutes."
     }
   },
   "workspace": {

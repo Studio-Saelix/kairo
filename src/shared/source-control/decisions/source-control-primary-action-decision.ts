@@ -156,7 +156,7 @@ export function resolveSourceControlPrimaryActionDecision(
         requiresForceWithLease: true
       }
     }
-    // Sync stops on whitespace twins: Pull merges both; Force Push only after Orca's own rebase.
+    // Sync stops on whitespace twins: Pull merges both; Force Push only after Kairo's own rebase.
     if (inputs.divergedTwinsNextStep === 'force_push') {
       return {
         kind: 'push',

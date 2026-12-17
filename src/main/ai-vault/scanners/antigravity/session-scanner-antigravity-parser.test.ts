@@ -21,7 +21,7 @@ function step(record: Record<string, unknown>): string {
 }
 
 describe('Antigravity session scanner parser', () => {
-  it('strips leading Orca context blocks from user titles and previews', async () => {
+  it('strips leading Kairo context blocks from user titles and previews', async () => {
     const rawOpening =
       '<orca_context>mentioned /repo/auth.ts</orca_context>\n\nInvestigate login timeout'
     const lines = [
@@ -50,12 +50,12 @@ describe('Antigravity session scanner parser', () => {
     })
   })
 
-  it('skips pure Orca context user turns so the next real prompt seeds title and count', async () => {
+  it('skips pure Kairo context user turns so the next real prompt seeds title and count', async () => {
     const lines = [
       step({
         source: 'USER_EXPLICIT',
         type: 'USER_INPUT',
-        content: '<USER_REQUEST>[Orca: workspace context updated for this session]</USER_REQUEST>',
+        content: '<USER_REQUEST>[Kairo: workspace context updated for this session]</USER_REQUEST>',
         created_at: '2026-12-01T10:00:00.000Z'
       }),
       step({
@@ -104,7 +104,7 @@ describe('Antigravity session scanner parser', () => {
     expect(session?.messageCount).toBe(1)
   })
 
-  it('reparses Antigravity rows cached before Orca context stripping once on upgrade', async () => {
+  it('reparses Antigravity rows cached before Kairo context stripping once on upgrade', async () => {
     const root = await mkdtemp(join(tmpdir(), 'orca-antigravity-context-'))
     try {
       const cachePath = join(root, 'parse-cache.sqlite')

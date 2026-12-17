@@ -7,7 +7,7 @@ import { commitCompanionMember } from './project-worktree-companion-actions'
 import type * as TaskFolderGit from './task-folder-git'
 import { companionStore, git } from './project-worktree-companion.test-fixture'
 
-// Runs right after Orca's `git add`, as another program staging at the same moment would.
+// Runs right after Kairo's `git add`, as another program staging at the same moment would.
 const afterAdd = vi.hoisted((): { run: (() => Promise<void>) | null } => ({ run: null }))
 vi.mock('./task-folder-git', async (importOriginal) => {
   const actual = await importOriginal<typeof TaskFolderGit>()
@@ -43,7 +43,7 @@ async function memberWithSubmodule(): Promise<{ root: string; lib: string }> {
   git(lib, 'init', '-q', '-b', 'main')
   git(lib, 'commit', '--allow-empty', '-qm', 'lib')
   git(root, 'init', '-q', '-b', 'main')
-  // Orca's own commit runs without the fixture's -c identity; CI runners have none globally.
+  // Kairo's own commit runs without the fixture's -c identity; CI runners have none globally.
   git(root, 'config', 'user.name', 'Test')
   git(root, 'config', 'user.email', 'test@example.invalid')
   await fs.writeFile(path.join(root, 'app.ts'), 'one\n')
@@ -87,7 +87,7 @@ it('commits the reviewed files of a member whose submodule only has untracked bu
   expect(git(root, 'status', '--porcelain', '--', 'app.ts')).toBe('')
 })
 
-it('still refuses when another program stages a file while Orca stages the review', async () => {
+it('still refuses when another program stages a file while Kairo stages the review', async () => {
   const { root, lib } = await memberWithSubmodule()
   await fs.writeFile(path.join(root, 'app.ts'), 'two\n')
   await fs.writeFile(path.join(lib, 'build.log'), 'out\n')

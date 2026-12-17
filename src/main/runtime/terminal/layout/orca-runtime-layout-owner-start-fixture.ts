@@ -151,7 +151,7 @@ function createLayoutOwnerRuntime<T extends OrcaRuntimeService>(
   return { runtime, store, spawn, renameTerminal, session: () => session }
 }
 
-// A worktree with `count` terminal tabs, as `orca terminal` sees it from that worktree's directory.
+// A worktree with `count` terminal tabs, as `kairo terminal` sees it from that worktree's directory.
 export async function setupTerminals(count: number, deps?: RuntimeConstructionDependencies) {
   const { runtime, store } = createLayoutOwnerRuntime(OrcaRuntimeService, deps)
   const worktree = `id:${WORKTREE_ID}`

@@ -43,7 +43,7 @@ export function attachWorkspaceDocGuestInput({
       return browserPageId !== null && getWorkspaceDocPageGuest(browserPageId, host.id) === guest
     }
   })
-  // Why: a focused preview swallows keys, so Orca's window shortcuts (Ctrl+Tab, close tab) are
+  // Why: a focused preview swallows keys, so Kairo's window shortcuts (Ctrl+Tab, close tab) are
   // forwarded to its own host as for plugin frames; browser-page chords except zoom stay with the document.
   const disposeShortcutForwarding = setupGuestShortcutForwarding({
     browserTabId: `workspace-doc:${guest.id}`,

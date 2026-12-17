@@ -4,7 +4,7 @@ export type HostCopyErrorData = {
   hostCopy: { code: HostCopyCode; params?: Record<string, string> }
 }
 
-/** A host failure in Orca's own words: the English `message` every reader shows, plus the code and
+/** A host failure in Kairo's own words: the English `message` every reader shows, plus the code and
  *  params a newer reader translates, which the runtime RPC sends as `error.data`. */
 export class HostCopyError extends Error {
   readonly data: HostCopyErrorData

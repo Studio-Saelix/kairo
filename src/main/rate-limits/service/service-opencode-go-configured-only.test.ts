@@ -170,7 +170,7 @@ describe('OpenCode Go under the configured-only policy', () => {
     )
     wirePolicy(service, { disabledTuiAgents: ['opencode', 'opencode2'] })
     try {
-      // No Go credential in Orca's settings, so the first poll records the configured-only skip.
+      // No Go credential in Kairo's settings, so the first poll records the configured-only skip.
       await service.refresh()
       // A Console Go login answers the explicit refresh.
       expect((await service.refreshOpenCodeGo()).opencodeGo?.session?.usedPercent).toBe(33)

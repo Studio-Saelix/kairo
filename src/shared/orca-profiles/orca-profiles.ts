@@ -55,7 +55,7 @@ export type OrcaProfileAuthState = 'local' | 'unconfigured' | 'connected' | 'rec
 export type OrcaProfileAuthStatus = {
   activeProfileId: string
   configured: boolean
-  /** Configured Orca Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
+  /** Configured Kairo Cloud sign-in origin (e.g. production or staging), when cloud auth is configured. */
   signInOrigin?: string
   state: OrcaProfileAuthState
   persistence: OrcaCloudSessionPersistence
@@ -111,7 +111,7 @@ export type SwitchOrcaProfileArgs = {
   profileId: string
 }
 
-/** A committed switch or move always quits; relaunch-failed means the user must reopen Orca. */
+/** A committed switch or move always quits; relaunch-failed means the user must reopen Kairo. */
 export type OrcaProfileAppExit = 'relaunching' | 'relaunch-failed'
 
 export type SwitchOrcaProfileResult = {

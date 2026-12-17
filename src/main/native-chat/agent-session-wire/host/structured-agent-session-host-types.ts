@@ -217,7 +217,7 @@ export type StructuredAgentSessionHostDeps = {
   isProviderSwitchReleased?: () => boolean
   /** Execution-host path for a new floating session. */
   resolveWorkspacePath?: (workspaceId: string) => Promise<string>
-  /** Whether Orca no longer has the workspace a chat ran in; absent: never. */
+  /** Whether Kairo no longer has the workspace a chat ran in; absent: never. */
   isWorkspaceGone?: (workspaceId: string, hostId: ExecutionHostId) => boolean
   /** Whether picking another saved Antigravity account moves this usage-limited chat; absent: never. */
   canSwitchAntigravityAccount?: (record: AgentSessionRecord) => Promise<boolean>

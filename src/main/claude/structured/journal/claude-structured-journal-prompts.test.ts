@@ -61,7 +61,7 @@ async function stopTurn(prompts: ClaudeJournalPrompts, refused = false): Promise
   await cancelClaudeTurn(session, 2_000)
 }
 
-it("records an aborted SDK request as aborted: Orca can't tell a withdrawal from a Stop or exit", () => {
+it("records an aborted SDK request as aborted: Kairo can't tell a withdrawal from a Stop or exit", () => {
   const card = openCard()
   card.prompts.cancel('r')
   expect(card.cause()).toBe('aborted')
@@ -73,7 +73,7 @@ it('records that the agent ended for a request the SDK dropped as its output end
   expect(card.cause()).toBe('agentEnded')
 })
 
-it("records that the turn ended for a card Claude dropped on Orca's Stop", async () => {
+it("records that the turn ended for a card Claude dropped on Kairo's Stop", async () => {
   const card = openCard()
   await stopTurn(card.prompts)
   expect(card.cause()).toBe('turnEnded')

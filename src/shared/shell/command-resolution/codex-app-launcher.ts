@@ -50,7 +50,7 @@ export const normalizePathDir = (entry: string, platform: NodeJS.Platform): stri
     : posix.normalize(s).replace(/\/+$/, '')
 }
 
-/** Preserve a desktop-app launcher that the user already added to PATH ahead of Orca's managed copy. */
+/** Preserve a desktop-app launcher that the user already added to PATH ahead of Kairo's managed copy. */
 export function isCodexAppFallback(
   command: string,
   pathEnv?: string | null,

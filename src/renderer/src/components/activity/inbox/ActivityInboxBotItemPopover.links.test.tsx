@@ -192,7 +192,7 @@ let windowOpenSpy: { mockRestore: () => void } | null = null
 
 beforeEach(() => {
   vi.clearAllMocks()
-  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Orca' })
+  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X) Kairo' })
   windowOpenSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
   Object.defineProperty(window, 'api', {
     configurable: true,

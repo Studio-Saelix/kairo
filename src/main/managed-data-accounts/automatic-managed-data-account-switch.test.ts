@@ -236,7 +236,7 @@ describe.skipIf(process.platform === 'win32')(
       expect(state.settings.automaticAccountSwitchHandledCuts?.opencode ?? []).toEqual([])
     })
 
-    it('stays consistent when Orca stops between the profile move and the saved switch state', async () => {
+    it('stays consistent when Kairo stops between the profile move and the saved switch state', async () => {
       const { service, state, run } = await harness('opencode', openCodeProfiles)
       const save = state.settings
       let crash = true

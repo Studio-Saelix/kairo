@@ -43,7 +43,7 @@ const cases: { name: string; target: TelegramConversationTarget; isPrivate: bool
 
 describe('Telegram delivery privacy by chat', () => {
   it.each(cases)(
-    '$name: masks Orca prompts and adds a footer only outside private chats',
+    '$name: masks Kairo prompts and adds a footer only outside private chats',
     async ({ target, isPrivate }) => {
       const client = new RecordingClient()
       const stateStore = new MemoryStateStore('/nonexistent/telegram-state.json')

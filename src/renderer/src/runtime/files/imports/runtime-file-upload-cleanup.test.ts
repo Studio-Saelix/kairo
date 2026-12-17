@@ -1,4 +1,4 @@
-// An upload is a person's act and may wake a WSL host Orca stopped idle; the cleanup that follows
+// An upload is a person's act and may wake a WSL host Kairo stopped idle; the cleanup that follows
 // it (temp file delete, partial-directory rollback) is not, and must never wake one on its own.
 import { beforeEach, expect, it, vi } from 'vitest'
 import { toRelayedWslHostEnvironmentId } from '../../../../../shared/remote-runtime/relay/relayed-wsl-host-id'

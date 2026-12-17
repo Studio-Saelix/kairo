@@ -102,7 +102,7 @@ describe('CallerOwnedSignInFlows host copy failures', () => {
   }
   const coded = () => new HostCopyError('skillSourceRepo', { name: 'orca' })
 
-  it("sends Orca's own copy with its code and params when the policy passes it through", async () => {
+  it("sends Kairo's own copy with its code and params when the policy passes it through", async () => {
     const status = await failedWith(coded(), (error) => ({ error }))
     expect(status).toMatchObject({
       phase: 'failed',

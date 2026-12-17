@@ -27,9 +27,9 @@ const KNOWN_CLI_DETAILS: {
     fallback: 'CLI registration is unavailable on this build.'
   },
   {
-    test: 'CLI registration is managed on the Orca server, not in the web browser.',
+    test: 'CLI registration is managed on the Kairo server, not in the web browser.',
     key: 'auto.web.preloadApi.cliManagedOnServer',
-    fallback: 'CLI registration is managed on the Orca server, not in the web browser.'
+    fallback: 'CLI registration is managed on the Kairo server, not in the web browser.'
   },
   {
     test: 'WSL CLI registration is unavailable.',
@@ -136,9 +136,9 @@ const KNOWN_CLI_DETAILS: {
     vars: (match) => ({ path: match?.[1] ?? 'orca' })
   },
   {
-    test: /^(.+) does not point to the current Orca AppImage payload\.?$/,
+    test: /^(.+) does not point to the current Kairo AppImage payload\.?$/,
     key: 'auto.lib.cli.detail.appImagePayloadStale',
-    fallback: '{{commandPath}} does not point to the current Orca AppImage payload.',
+    fallback: '{{commandPath}} does not point to the current Kairo AppImage payload.',
     vars: (match) => ({ commandPath: match?.[1] ?? 'orca' })
   },
   {

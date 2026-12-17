@@ -282,7 +282,7 @@ export function resolveDropdownItems(
     !(
       inputs.suppressPullAfterRebase &&
       HIDDEN_AFTER_ORCA_REBASE.has(item.kind) &&
-      // After Orca's rebase over twins, Pull stays as the alternative to Force Push.
+      // After Kairo's rebase over twins, Pull stays as the alternative to Force Push.
       !(item.kind === 'pull' && inputs.divergedTwinsNextStep === 'force_push')
     ) &&
     // Idle rows (nothing to push, pull or rebase) would run nothing, so they are not listed.

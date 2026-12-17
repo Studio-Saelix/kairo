@@ -13,7 +13,7 @@ import { useWindowWidth } from './use-window-width'
 export function useRightSidebarPanelWidth(): { maxWidth: number; renderedWidth: number } {
   const windowWidth = useWindowWidth()
   const savedWidth = useAppStoreKey('rightSidebarWidth')
-  // `orca plugin shot --width` sizes the panel for one capture, so it may cover the left column.
+  // `kairo plugin shot --width` sizes the panel for one capture, so it may cover the left column.
   const captureWidth = usePluginViewCaptureStore((s) => s.panelWidth)
   const occupiedWidth = useAppStore(
     captureWidth === null ? selectRightSidebarOccupiedWidth : selectRightSidebarActivityBarWidth

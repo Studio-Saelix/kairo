@@ -207,7 +207,7 @@ describe('Antigravity chat naming', () => {
     expect((await readdir(outside)).sort()).toEqual(['keep', run(1)])
   })
 
-  it("starts no agy when Orca inherited one of agy's own sign-in selectors", async () => {
+  it("starts no agy when Kairo inherited one of agy's own sign-in selectors", async () => {
     const { title, children } = await nameChat('present', undefined, undefined, {
       AGY_ADC_AUTH: '1'
     })

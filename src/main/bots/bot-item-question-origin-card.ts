@@ -129,7 +129,7 @@ export function botItemQuestionChoices(item: Pick<AskedItem, 'question'>): strin
   return labels
 }
 
-/** The 2-line Slack card body plus Open in Orca link; `--comment` context and option details stay in Orca. */
+/** The 2-line Slack card body plus Open in Kairo link; `--comment` context and option details stay in Kairo. */
 export function botItemQuestionCardText(item: AskedItem): string {
   const head = `❓ ${formatBotItemNumber(item.number)} ${singleLine(item.title)}`
   const decisions = item.question?.decisions ?? []
@@ -137,11 +137,11 @@ export function botItemQuestionCardText(item: AskedItem): string {
   const questionLine = firstQuestion
     ? `${cutChars(firstQuestion, MAX_QUESTION_LINE_CHARS)}${decisions.length > 1 ? ` (+${decisions.length - 1} more)` : ''}`
     : ''
-  const link = `[Open in Orca](item:${item.number})`
+  const link = `[Open in Kairo](item:${item.number})`
   return questionLine ? `${head}\n${questionLine}\n${link}` : `${head}\n${link}`
 }
 
-/** Replacement line when an open ask is settled in Orca before a Slack button press. */
+/** Replacement line when an open ask is settled in Kairo before a Slack button press. */
 export function botItemQuestionSettledText(
   item: Pick<BotItem, 'number' | 'title'>,
   resolution: BotItemQuestionOriginResolution
@@ -149,7 +149,7 @@ export function botItemQuestionSettledText(
   const head = `❓ ${formatBotItemNumber(item.number)} ${singleLine(item.title)}`
   switch (resolution) {
     case 'answered':
-      return `${head} · ✓ Answered in Orca`
+      return `${head} · ✓ Answered in Kairo`
     case 'done':
       return `${head} · ✓ Done`
     case 'canceled':

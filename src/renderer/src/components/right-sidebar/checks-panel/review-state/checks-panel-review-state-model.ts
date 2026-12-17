@@ -67,7 +67,7 @@ export type ChecksPanelReviewStateInput = {
   hasUpstream: boolean | undefined
   hasCurrentBranch: boolean
   requiresForcePushWithLease?: boolean
-  /** Upstream holds another version of a local commit; force_push only after Orca's own rebase. */
+  /** Upstream holds another version of a local commit; force_push only after Kairo's own rebase. */
   divergedTwins?: { action: 'pull' | 'force_push'; upstream: string }
 }
 

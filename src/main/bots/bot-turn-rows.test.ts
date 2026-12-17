@@ -31,7 +31,7 @@ it('counts the owner’s words, at the host or on a device it could not compare,
   expect(turnOpenedBy({ by: 'host' })).toBe(true)
   expect(turnOpenedBy({ ...device, own: true })).toBe(true)
   expect(turnOpenedBy({ ...device, own: false })).toBe(false)
-  // A host with no account of its own (`orca serve`, SSH, WSL) stamps no `own` on its paired devices.
+  // A host with no account of its own (`kairo serve`, SSH, WSL) stamps no `own` on its paired devices.
   expect(turnOpenedBy({ by: 'device', deviceId: 'd1' })).toBe(true)
   expect(turnOpenedBy({ by: 'agent', deviceId: 'd1' })).toBe(true)
   const shares: Bot['shares'] = [

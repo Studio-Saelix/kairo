@@ -36,7 +36,7 @@ export type ProviderTimelineJoin = {
   scopeItems?: readonly string[]
 }
 
-/** A withdrawal with no cause records `aborted`: Orca cannot tell why the agent dropped it. */
+/** A withdrawal with no cause records `aborted`: Kairo cannot tell why the agent dropped it. */
 export type ProviderTimelineWithdrawalCause = Extract<
   AgentJournalPromptCancelCause,
   'turnEnded' | 'agentEnded'

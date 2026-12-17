@@ -62,8 +62,8 @@ function makeEligibilityInput(
 function makeUpdateInfo(version: string): UpdateInfo {
   return {
     version,
-    files: [{ url: `Orca-${version}-x64.exe`, sha512: 'abc', size: 1000 }],
-    path: `Orca-${version}-x64.exe`,
+    files: [{ url: `Kairo-${version}-x64.exe`, sha512: 'abc', size: 1000 }],
+    path: `Kairo-${version}-x64.exe`,
     sha512: 'abc',
     releaseDate: '2026-12-12T00:00:00.000Z'
   }
@@ -170,7 +170,7 @@ function makeRunnerHarness(overrides: Partial<OneHopRunnerDeps<FakeToken>> = {})
     }),
     loadAutoUpdater: () => updater,
     createUpdaterLogger: () => null,
-    resolveInstallDirectory: () => 'C:\\Users\\Alice\\AppData\\Local\\Programs\\Orca',
+    resolveInstallDirectory: () => 'C:\\Users\\Alice\\AppData\\Local\\Programs\\Kairo',
     createFinishingWindow: () => fakeWindow.handle,
     setStartupUpdateInstallInProgress,
     armExitWatchdog,
@@ -334,14 +334,14 @@ describe('runWindowsBridgeOneHop', () => {
       const result = await runWindowsBridgeOneHop(h.deps)
       expect(result).toEqual({ action: 'installing', targetVersion: '1.4.308' })
       expect(h.updater.feedOptions).toMatchObject({ provider: 'generic', channel: expectedChannel })
-      expect(h.updater.installDirectory).toBe('C:\\Users\\Alice\\AppData\\Local\\Programs\\Orca')
+      expect(h.updater.installDirectory).toBe('C:\\Users\\Alice\\AppData\\Local\\Programs\\Kairo')
       expect(h.updater.receivedDownloadToken).toBe(h.token)
       expect(h.updater.quitAndInstallCalls).toEqual([[false, true]])
       expect(h.fakeWindow.progress).toEqual([
         { detail: 'Downloading update, please wait...', percent: null },
         { detail: 'Downloading update, please wait...', percent: null },
         { detail: 'Downloading update, please wait...', percent: 42 },
-        { detail: 'Installing… Orca will reopen in a moment', percent: null }
+        { detail: 'Installing… Kairo will reopen in a moment', percent: null }
       ])
       expect(h.setStartupUpdateInstallInProgress).toHaveBeenCalledWith(true)
       expect(h.armExitWatchdog).toHaveBeenCalledTimes(1)

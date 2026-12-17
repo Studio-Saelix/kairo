@@ -7,7 +7,7 @@ import { registerOrcaProfileAuthIpcBridge } from '@/components/orca-profiles/orc
 import type { OrcaProfileAuthStatus } from '../../../../../shared/orca-profiles/orca-profiles'
 
 const REFUSAL = "Remove these bots' connectors or move the bots first: Bug investigation."
-const RETRY_REFUSAL = 'Orca Cloud refused the sign-in.'
+const RETRY_REFUSAL = 'Kairo Cloud refused the sign-in.'
 const signedOut: OrcaProfileAuthStatus = {
   activeProfileId: 'default',
   configured: true,

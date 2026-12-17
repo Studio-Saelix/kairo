@@ -1,4 +1,4 @@
-// Checks every listed host's bots so two Orca computers never share one Feishu/Lark App ID.
+// Checks every listed host's bots so two Kairo computers never share one Feishu/Lark App ID.
 import { readBots } from '@/lib/bot-catalog'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'

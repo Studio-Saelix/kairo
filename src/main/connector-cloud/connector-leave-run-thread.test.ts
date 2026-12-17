@@ -41,7 +41,7 @@ afterEach(async () => {
   rmSync(testState.dir, { recursive: true, force: true })
 })
 
-/** bot1's chat linked to the run's conversation, as a run adopts it (`keepsThread`: by this Orca). */
+/** bot1's chat linked to the run's conversation, as a run adopts it (`keepsThread`: by this Kairo). */
 async function runChat(keepsThread: boolean) {
   const store = createStore()
   const group = store.createProjectGroup({

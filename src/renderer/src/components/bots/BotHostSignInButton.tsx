@@ -6,7 +6,6 @@ import { startBotHostSignIn } from '@/lib/bot-host-orca-account'
 import { showSignInBesidePage } from './BotConnectorsHostNotice'
 import { BotHostSignInBlocked, useBotHostSignInFromHere } from './bot-host-sign-in-from-here'
 import type { Bot } from '../../../../shared/bot-types'
-import { appStoreActions } from '@/store/actions'
 
 /**
  * A setup dialog's way out of "signed out of Kairo": the sign-in of the computer the bot runs on.

@@ -71,7 +71,7 @@ export type AgentCliUpdateRunResult =
   /** `command` is set once Kairo ran one; absent when nothing ran or the host predates it. */
   | { ok: false; output: string; command?: string }
 
-/** Models on Orca's list that even the newest release on this install channel does not yet bring. */
+/** Models on Kairo's list that even the newest release on this install channel does not yet bring. */
 export type AgentCliChannelLag = {
   agent: AgentCliUpdateAgent
   installedVersion: string

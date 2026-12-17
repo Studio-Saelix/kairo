@@ -3,6 +3,7 @@ import { renderServeService, serveServiceArgs } from './serve-service-unit'
 
 const base = {
   homeDir: '/home/me',
+  systemdUnitDir: '/home/me/.config/systemd/user',
   command: '/home/me/.local/bin/kairo',
   userDataPath: '/home/me/.config/Kairo',
   defaultUserDataPath: '/home/me/.config/Kairo',

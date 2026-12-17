@@ -4,7 +4,7 @@ import type { McpAppCsp } from './native-chat-mcp-app'
 
 export const MCP_APP_DOCUMENT_HANDSHAKE = 'orca-mcp-app-document'
 
-/** Only declared origins; never Orca's own, and no nested frames, which the host frame guard blocks. */
+/** Only declared origins; never Kairo's own, and no nested frames, which the host frame guard blocks. */
 export function mcpAppContentSecurityPolicy(csp: McpAppCsp | undefined): string {
   const resources = csp?.resourceDomains?.join(' ') ?? ''
   const listOr = (domains: string[] | undefined, fallback: string): string =>

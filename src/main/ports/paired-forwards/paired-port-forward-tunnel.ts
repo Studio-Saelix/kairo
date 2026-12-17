@@ -24,7 +24,7 @@ export type PairedPortForwardDial = {
   /** Why a host that bounds nothing it is sent is refused, when the tunnel shares a socket. */
   connectionWindowRefusal?: string
 }
-/** `wake`: a person's act dials it, which may wake a host Orca stopped idle; every other dial may not. */
+/** `wake`: a person's act dials it, which may wake a host Kairo stopped idle; every other dial may not. */
 export type PairedPortForwardDialOptions = { wake: boolean }
 const outboundMemoryBudgets = new BrowserNetworkTunnelOutboundMemoryBudgetRegistry()
 

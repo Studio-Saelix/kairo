@@ -39,12 +39,12 @@ export function translateHostAccessLinkError(
     case 'unsupported-version':
       return t(
         'auto.lib.remotePairingCopy.unsupportedVersion',
-        'This access link uses an unsupported version. Update Orca on both devices and generate a new link.'
+        'This access link uses an unsupported version. Update Kairo on both devices and generate a new link.'
       )
     case 'incompatible-payload':
       return t(
         'auto.lib.remotePairingCopy.incompatiblePayload',
-        'This access link is invalid or incompatible with this version of Orca. Generate a new link on the other host.'
+        'This access link is invalid or incompatible with this version of Kairo. Generate a new link on the other host.'
       )
     case 'mobile-only':
       return t(

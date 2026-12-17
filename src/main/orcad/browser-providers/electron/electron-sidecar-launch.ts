@@ -22,7 +22,7 @@ export type LaunchedElectronSidecar = {
   capabilities: readonly string[]
 }
 
-/** Spawns the installed Orca Electron binary in headless `--serve` mode and waits for `browser.headless.v1`. */
+/** Spawns the installed Kairo Electron binary in headless `--serve` mode and waits for `browser.headless.v1`. */
 export async function launchElectronSidecarRuntime(options: {
   executablePath: string
   profile: ElectronSidecarProfile

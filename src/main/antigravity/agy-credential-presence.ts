@@ -42,7 +42,7 @@ export type AgyCredentialPresenceOptions = {
   signal?: AbortSignal
 }
 
-// False where Orca's data folder can't be resolved.
+// False where Kairo's data folder can't be resolved.
 const strandedLoginPublished = async (
   homePath: string,
   keychainItem: 'absent' | 'present',

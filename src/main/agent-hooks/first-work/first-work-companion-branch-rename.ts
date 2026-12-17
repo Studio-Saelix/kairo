@@ -13,7 +13,7 @@ import type { FirstWorkAttempt } from './first-work-rename-attempts'
 import { renameCheckedOutBranch } from './first-work-rename-recheck'
 import { reportingVerdictBuilders } from './first-work-rename-verdicts'
 
-/** Task Folder Git companions Orca created on the anchor's generated branch. */
+/** Task Folder Git companions Kairo created on the anchor's generated branch. */
 export function companionsOnBranch(
   taskFolder: FirstWorkTaskFolder | undefined,
   branch: string

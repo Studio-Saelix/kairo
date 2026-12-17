@@ -396,8 +396,7 @@
       "botRemoved": "Bot deleted",
       "botUnavailable": "Unable to load bot",
       "workspaceRemoved": "Source workspace removed"
-    },
-    "worktreeCardsUpdateNotice": {}
+    }
   },
   "app": {
     "saving": {
@@ -2455,15 +2454,7 @@
       "1b4d825e0e": "Update delay",
       "teamManaged": "Set by your team",
       "keywordDefer": "defer",
-      "keywordSupplyChain": "supply chain",
-      "availableSoon": "Available to you {{relative}}",
-      "availableOn": "Available to you {{date}} ({{relative}})",
-      "clearedTitle": "Kairo {{version}} is ready",
-      "heldTitle": "Kairo {{version}} is on hold",
-      "released": "Released {{released}}",
-      "progress": "Time until Kairo {{version}} is available",
-      "ab7e864374": "About update delay",
-      "ee1d96f74a": "Skip delay once"
+      "keywordSupplyChain": "supply chain"
     },
     "editorFormatOnSave": {
       "description": "Format text before manual saves and auto save. Configure a formatter command in Settings > Projects. Off by default.",
@@ -7321,8 +7312,7 @@
             "filePathsCannotContainEmptySegments": "File paths cannot contain empty segments.",
             "filePathsCannotContainDotSegments": "File paths cannot contain . or .. segments.",
             "filePathsCannotContainTildeSegments": "File paths cannot contain ~ segments."
-          },
-          "TabBarQuickCommandAddActions": {}
+          }
         }
       },
       "status": {
@@ -8004,8 +7994,7 @@
             "localActive": "Local · Active",
             "localBadge": "Local",
             "noMachines": "No matching machines"
-          },
-          "AntigravityUsageNoticeRow": {}
+          }
         }
       },
       "stats": {
@@ -9185,14 +9174,6 @@
           "descriptionWithSource": "From <file>{{source}}</file>. Saving runs this whenever Kairo creates a worktree for {{repo}}.",
           "notImported": "Not imported",
           "notImportedHint": "These settings have no Kairo equivalent and won't be saved."
-        },
-        "SidebarFeedbackDialog": {
-          "updateFirstTitle": "Update Kairo first?",
-          "updateFirstDescription": "New version {{version}} is out and may already fix this.",
-          "updateFirstScreenshotsLost": "Screenshots won't be kept after the restart.",
-          "sendAnyway": "Send anyway",
-          "updateFirstStopped": "The update didn't finish.",
-          "updateFirstTextKept": "Your text will be back the next time you send feedback."
         },
         "SidebarFilter": {
           "e3b3898218": "Add project",
@@ -11063,8 +11044,7 @@
           "02dc082e70": "Could not start the update download.",
           "ceb579abaf": "Check for app updates and install a newer Kairo version.",
           "6d27bd46e3": "Check for updates",
-          "externallyManagedVersionAvailable": "Version {{version}} is available. Update Kairo through your system package manager — Kairo cannot install this release itself.",
-          "8a52ca1d02": "Release notes"
+          "externallyManagedVersionAvailable": "Version {{version}} is available. Update Kairo through your system package manager — Kairo cannot install this release itself."
         },
         "GeneralWorkspaceSettingsSection": {
           "3d538a98f7": "Choose apps available from a workspace's Open in menu.",
@@ -14927,7 +14907,7 @@
           "restarting": "Restarting…",
           "updated": "Updated",
           "failed": "Update failed",
-          "nodeServerHelp": "Install the newer Kairo release on the server, then restart orca serve.",
+          "nodeServerHelp": "Install the newer Kairo release on the server, then restart kairo serve.",
           "oldOrcadUpdateHelp": "This server is on an older version that doesn't support cross-machine updates. Update it once on the server itself, then you can update it from here.",
           "updaterNotStartedHelp": "Kairo on this server has not started its updater. Restart Kairo there and check again, or update it on the server.",
           "headlessServeHelp": "This server runs kairo serve without an update supervisor. Update Kairo on the server, then restart its service.",
@@ -18363,10 +18343,7 @@
             "createInProgress": "Create PR in progress...",
             "workspaceHostUnresolved": "The workspace host is unresolved. Refresh the workspace and retry.",
             "branchDiscoveryFailed": "Branch discovery failed."
-          },
-          "Search": {},
-          "FileExplorerNameFilter": {},
-          "FileExplorerViewSwitch": {}
+          }
         }
       },
       "repo": {
@@ -22058,7 +22035,6 @@
           "clearSearch": "Clear search",
           "notInstalled": "Not installed"
         },
-        "PluginListGroup": {},
         "PluginListRow": {
           "official": "Official"
         }
@@ -25470,8 +25446,7 @@
           "morePaths_other": "and {{count}} more local-only paths",
           "incompleteNotice": "Check stopped early; more local-only files in this worktree may also be deleted.",
           "listLabel": "Local-only files that will be deleted"
-        },
-        "ignoredFiles": {}
+        }
       },
       "atRiskLocalFiles": {
         "namesWithCount": "{{names}} +{{value0}}",
@@ -28092,8 +28067,7 @@
       "chatsUseKey": "New chats use this key",
       "chatsUseLogin": "New chats use this login",
       "terminalUses": "agy in the terminal uses this account",
-      "chatsUseActive": "New chats use the active account",
-      "usageMeter": {}
+      "chatsUseActive": "New chats use the active account"
     },
     "claude": {
       "added": "Account added. Select it to use it for the next Claude you start.",
@@ -34581,8 +34555,7 @@
       "footnote": "Slack messages aren’t affected. You can change this anytime in Settings › Bots.",
       "usePrevious": "Use previous",
       "keepNew": "Keep new default"
-    },
-    "pairedServers": {}
+    }
   },
   "plugins": {
     "blockedByTeam": "Blocked by your team.",
@@ -35613,12 +35586,6 @@
           "blocked": "Blocked"
         }
       }
-    }
-  },
-  "antigravity": {
-    "usage": {
-      "toast": {},
-      "disclaimer": {}
     }
   }
 }

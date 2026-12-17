@@ -84,7 +84,7 @@ describe('live Full access policy', () => {
     }
   })
 
-  it('stops carrying Full access into Plan once Orca learns Claude refuses bypass', () => {
+  it('stops carrying Full access into Plan once Kairo learns Claude refuses bypass', () => {
     let refused = false
     const policy = createClaudeFullAccessPolicy('s1', false, () => refused)
     policy.observe(status('bypassPermissions') + status('plan') + request('waiting'))

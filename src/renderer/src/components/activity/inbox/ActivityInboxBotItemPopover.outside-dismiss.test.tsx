@@ -44,7 +44,7 @@ function makeLinkRequest(): LinkActionRequest {
     destination: 'https://github.com/stablyai/orca/pull/66528',
     anchorX: 120,
     anchorY: 120,
-    primary: { label: 'Open in Orca Browser', external: false, run: vi.fn() },
+    primary: { label: 'Open in Kairo Browser', external: false, run: vi.fn() },
     restoreFocus: vi.fn()
   }
 }

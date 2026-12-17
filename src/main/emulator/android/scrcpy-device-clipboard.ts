@@ -8,7 +8,7 @@ const LENGTH_HEADER_BYTES = 5
 // The server's whole message buffer; a longer body means the stream is out of step.
 const MAX_MESSAGE_BYTES = 1 << 18
 
-// On Android 15 the server reports Orca's own clipboard writes back within about 60 ms, and one
+// On Android 15 the server reports Kairo's own clipboard writes back within about 60 ms, and one
 // copy up to twice. The window is long enough for a slow device and too short to copy the same text by hand.
 export const SCRCPY_CLIPBOARD_ECHO_WINDOW_MS = 2000
 
@@ -56,7 +56,7 @@ export class ScrcpyDeviceClipboard {
   private recent: { text: string; until: number }[] = []
   private desynced = false
 
-  /** Sees each outgoing control message: text Orca puts on the device clipboard comes back as a report, not a copy. */
+  /** Sees each outgoing control message: text Kairo puts on the device clipboard comes back as a report, not a copy. */
   noteControlMessage(message: Buffer, now = Date.now()): void {
     const text = decodeSetClipboardText(message)
     if (text !== null) {
@@ -98,7 +98,7 @@ export class ScrcpyDeviceClipboard {
       const marker = this.remember(text, now)
       void written.then((ok) => {
         if (!ok) {
-          // Only this copy's marker: Orca may have written the same text to the device since.
+          // Only this copy's marker: Kairo may have written the same text to the device since.
           this.recent = this.recent.filter((entry) => entry !== marker)
         }
       })

@@ -122,7 +122,7 @@ async function admitInStoreOrSlot(store: string, transcriptPath: string): Promis
 export const ANTIGRAVITY_TRANSCRIPT_IMPORT: StructuredAgentTranscriptImport = {
   ...directories,
   // A host chat drops inherited API keys, so an agy set up for one would fail every prompt;
-  // Orca's managed antigravity-agy-chat home runs non-Google auth for slot conversations only.
+  // Kairo's managed antigravity-agy-chat home runs non-Google auth for slot conversations only.
   accountHomeCandidates: async (input) => {
     const selectedPath = agentSessionAccountHomePath(input.selectedAccountHome) ?? ''
     if (isAgyOrcaChatHome(selectedPath)) {

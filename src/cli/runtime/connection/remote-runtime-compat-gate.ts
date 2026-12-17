@@ -54,7 +54,7 @@ export class RemoteRuntimeCompatGate {
     signal?: AbortSignal
     envelope?: RuntimeOrchestrationEnvelope
     requestSelection?: RuntimeRequestSelection
-    /** `orca status` on a relayed WSL host: a probe that never wakes it. */
+    /** `kairo status` on a relayed WSL host: a probe that never wakes it. */
     relayedStatusProbe?: boolean
   }): Promise<RuntimeRpcResponse<TResult>> {
     // A recipe VM's server is gone while the VM sleeps; only the desktop that owns it can wake it.
@@ -131,7 +131,7 @@ export class RemoteRuntimeCompatGate {
         return relayedProbeRefusal(status, name)
       }
       // The relay judges a link by the request that opens it: a status read is a probe it lets
-      // wake a host Orca stopped idle only rarely, while a person's call always may. This command
+      // wake a host Kairo stopped idle only rarely, while a person's call always may. This command
       // is a person's, so a cheap read wakes the host, and its status is read again.
       await this.sendVetted(args, connection, route, name, { method: RELAYED_WSL_WAKE_READ_METHOD })
       status = await read()
@@ -160,7 +160,7 @@ export class RemoteRuntimeCompatGate {
     route: RelayedWslRoute,
     name: string
   ): Promise<RuntimeRpcResponse<TResult>> {
-    // `orca status`/`orca open` probe: tagged so the machine's relay never wakes the host for it.
+    // `kairo status`/`kairo open` probe: tagged so the machine's relay never wakes the host for it.
     const response = await this.sendVetted<TResult>(args, connection, route, name, {
       method: 'status.get',
       envelope: args.relayedStatusProbe ? { idlePassive: true } : undefined
@@ -228,12 +228,12 @@ export class RemoteRuntimeCompatGate {
   }
 }
 
-/** Its machine can't reach the WSL host now: stopped, or stopped idle by its Orca. */
+/** Its machine can't reach the WSL host now: stopped, or stopped idle by its Kairo. */
 function isHostUnreachable(response: RuntimeRpcResponse<unknown>): boolean {
   return response.ok === false && response.error.code === 'remote_runtime_unavailable'
 }
 
-/** `orca status` reads without waking, so it says the host may only be idle. */
+/** `kairo status` reads without waking, so it says the host may only be idle. */
 function relayedProbeRefusal<TResult>(
   response: RuntimeRpcResponse<TResult>,
   machineName: string
@@ -241,7 +241,7 @@ function relayedProbeRefusal<TResult>(
   if (response.ok) {
     return response
   }
-  const message = `${machineName} can’t reach this WSL host right now: it is idle or stopped. A command that names it wakes an idle host; start a stopped one in Orca on ${machineName}.`
+  const message = `${machineName} can’t reach this WSL host right now: it is idle or stopped. A command that names it wakes an idle host; start a stopped one in Kairo on ${machineName}.`
   return { ...response, error: { ...response.error, message } }
 }
 

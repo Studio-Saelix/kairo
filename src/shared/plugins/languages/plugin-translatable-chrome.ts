@@ -24,7 +24,7 @@
 //   - controls that install, enable, update, review, remove, roll back, run,
 //     create files, copy to the clipboard or change settings, even when the
 //     change is reversible;
-//   - provenance and identity — source labels such as Bundled with Orca, Local
+//   - provenance and identity — source labels such as Bundled with Kairo, Local
 //     folder and Git URL, the repository, plugin ID and content hash;
 //   - version requirements, the language switch and its Switch back escape
 //     hatch, and a language pack's own coverage;

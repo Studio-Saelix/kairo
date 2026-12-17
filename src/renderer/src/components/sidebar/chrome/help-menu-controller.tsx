@@ -61,7 +61,10 @@ export function useHelpMenuController(
       if (mountedRef.current) {
         setIsRestartingOrca(false)
         toast.error(
-          t('auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3', "Couldn't restart Kairo."),
+          t(
+            'auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3',
+            "Couldn't restart Kairo."
+          ),
           { description: readIpcErrorDetail(error) }
         )
       }

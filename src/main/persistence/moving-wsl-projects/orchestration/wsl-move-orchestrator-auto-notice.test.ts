@@ -1,9 +1,9 @@
-// Orca's own move tells the user what moved until they dismiss it, whatever the distro does next.
+// Kairo's own move tells the user what moved until they dismiss it, whatever the distro does next.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WslMoveOrchestrator } from '../wsl-move-orchestrator'
 import { fakePorts, type Fake } from './wsl-move-orchestrator.test-support'
 
-describe("the notice of Orca's own move", () => {
+describe("the notice of Kairo's own move", () => {
   let ports: Fake
   let orchestrator: WslMoveOrchestrator
   const notice = () => orchestrator.list()[0]?.notice

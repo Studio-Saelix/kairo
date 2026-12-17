@@ -24,7 +24,7 @@ async function commitFile(cwd: string, name: string, content: string): Promise<v
 }
 
 function configureClone(cwd: string): void {
-  git(cwd, ['config', 'user.name', 'Orca Test'])
+  git(cwd, ['config', 'user.name', 'Kairo Test'])
   git(cwd, ['config', 'user.email', 'orca@example.invalid'])
 }
 

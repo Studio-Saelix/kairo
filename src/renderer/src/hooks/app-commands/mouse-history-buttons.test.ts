@@ -4,7 +4,7 @@ import { installMouseHistoryButtons } from './mouse-history-buttons'
 import { resolveWindowShortcutAction } from '../../../../shared/keybindings/window-shortcut-policy'
 
 describe('mouse history side buttons and Linux worktree history defaults', () => {
-  it('steps history on Orca surfaces, yields to embedded browser viewports, and disarms on drag-out or blur', () => {
+  it('steps history on Kairo surfaces, yields to embedded browser viewports, and disarms on drag-out or blur', () => {
     const navigated: ('back' | 'forward')[] = []
     const uninstall = installMouseHistoryButtons(window, (dir) => navigated.push(dir))
 
@@ -20,7 +20,7 @@ describe('mouse history side buttons and Linux worktree history defaults', () =>
     document.body.append(chrome, browserViewport, remoteViewport)
 
     try {
-      // Back and Forward on Orca chrome fire on release and prevent default browser navigation.
+      // Back and Forward on Kairo chrome fire on release and prevent default browser navigation.
       for (const [button, expected] of [
         [3, 'back'],
         [4, 'forward']
@@ -38,7 +38,7 @@ describe('mouse history side buttons and Linux worktree history defaults', () =>
       }
       expect(navigated).toEqual(['back', 'forward'])
 
-      // Press inside a browser viewport yields to the page, even if released over Orca chrome.
+      // Press inside a browser viewport yields to the page, even if released over Kairo chrome.
       for (const pageTarget of [browserInner, remoteInner]) {
         const pageDown = new MouseEvent('mousedown', { button: 3, bubbles: true, cancelable: true })
         const chromeUp = new MouseEvent('mouseup', { button: 3, bubbles: true, cancelable: true })

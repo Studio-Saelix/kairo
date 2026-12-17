@@ -401,7 +401,7 @@
 4 src/main/daemon/launch/local-terminal-daemon-stop.ts
 1 src/main/daemon/observability/daemon-file-log.ts
 2 src/main/daemon/permissions/daemon-tcc-attribution.ts
-10 src/main/daemon/process-scopes/daemon-cgroup-scope.ts
+6 src/main/daemon/process-scopes/daemon-cgroup-scope.ts
 3 src/main/daemon/process-scopes/daemon-legacy-scope-migration.ts # one-shot startup migration reuses the launch-path sync systemd probes; only reachable once the verified daemon is proven to sit in a legacy app scope (reviewer-signed exception)
 1 src/main/daemon/process-scopes/daemon-rttime-limit.ts
 2 src/main/daemon/process-scopes/terminal-scopes-runtime.ts

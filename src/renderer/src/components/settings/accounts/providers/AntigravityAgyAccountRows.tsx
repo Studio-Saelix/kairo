@@ -350,7 +350,7 @@ export function AntigravityAgyAccountRows({
       </p>
     )
   } else if (showSetup && !signIn && !adc && state?.currentAccount) {
-    // Where Orca can't run agy's sign-in (a WSL distro), adding an account takes these steps.
+    // Where Kairo can't run agy's sign-in (a WSL distro), adding an account takes these steps.
     cards.push(
       <p
         key="add-help"

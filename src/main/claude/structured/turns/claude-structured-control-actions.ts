@@ -24,7 +24,7 @@ export function supportsClaudeQueuedInterruptCancellation(session: ClaudeSession
 
 export type ClaudeTurnCancellationGuard = () => boolean | Promise<boolean>
 
-/** A card Claude drops after Orca's interrupt records that its turn ended, unless Claude refused. */
+/** A card Claude drops after Kairo's interrupt records that its turn ended, unless Claude refused. */
 async function interruptMarkingOpenCards<T>(
   session: ClaudeSession,
   interrupt: () => Promise<T>

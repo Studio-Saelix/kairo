@@ -111,7 +111,7 @@ function reviewWarning(
   if (legacy) {
     return t(
       'sourceControl.multiRepo.upgradeActions',
-      'Update Orca on the host to commit and push safely.'
+      'Update Kairo on the host to commit and push safely.'
     )
   }
   if (targets.some((repo) => repo.error)) {

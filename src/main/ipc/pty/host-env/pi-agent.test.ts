@@ -11,7 +11,7 @@ const EXPECTED_HOST_CREDENTIAL_KEYS = [
 ] as const
 
 describe('getInheritedAgentSessionStampEnvKeysToDelete', () => {
-  it('includes all Orca host credential keys unless overridden in spawnEnv', () => {
+  it('includes all Kairo host credential keys unless overridden in spawnEnv', () => {
     const defaultDeletions = getInheritedAgentSessionStampEnvKeysToDelete(undefined)
     for (const key of EXPECTED_HOST_CREDENTIAL_KEYS) {
       expect(defaultDeletions).toContain(key)

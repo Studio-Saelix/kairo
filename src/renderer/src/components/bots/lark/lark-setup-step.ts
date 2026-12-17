@@ -175,7 +175,7 @@ export const larkManualPermissionsJson = (): string =>
 
 export const formatLarkPairingCommand = (code: string): string => `pair ${code}`
 
-/** The name people DM or @mention in Feishu/Lark: the Lark app's own name, falling back to the Orca agent name. */
+/** The name people DM or @mention in Feishu/Lark: the Lark app's own name, falling back to the Kairo agent name. */
 export function larkAppDisplayName(
   appBotName: string | undefined,
   fallbackBotName: string,

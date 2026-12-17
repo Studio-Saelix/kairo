@@ -27,11 +27,11 @@ async function showReopenOrcaNotice(
     defaultId: 0,
     title,
     message: title,
-    detail: translateMain('orcaProfiles.reopenNotice.detail', 'Reopen Orca to finish.')
+    detail: translateMain('orcaProfiles.reopenNotice.detail', 'Reopen Kairo to finish.')
   })
 }
 
-/** Pass reopenNotice only when the change committed; a failed relaunch then tells the user to reopen Orca. */
+/** Pass reopenNotice only when the change committed; a failed relaunch then tells the user to reopen Kairo. */
 export function scheduleProfileRelaunch(
   reason: ProfileRelaunchReason,
   sender: WebContents,
@@ -47,7 +47,7 @@ export function scheduleProfileRelaunch(
   try {
     relaunchApp(reason)
   } catch {
-    // The profile change cannot be undone, so Orca still quits; relaunchApp recorded the failure.
+    // The profile change cannot be undone, so Kairo still quits; relaunchApp recorded the failure.
     if (reopenNotice) {
       void showReopenOrcaNotice(sender, reopenNotice)
         .catch(() => {})

@@ -62,7 +62,7 @@ describe('Claude permission requests in a read-only session (#56822)', () => {
 describe('Claude permission requests the SDK aborts', () => {
   it.each([
     ['ended with the agent', CLAUDE_AGENT_ENDED_ABORT, { agentEnded: true }],
-    ['withdrawn for a reason Orca cannot see', undefined, {}]
+    ['withdrawn for a reason Kairo cannot see', undefined, {}]
   ] as const)('says when a request %s', async (_, reason, cause) => {
     const emit = vi.fn()
     const { canUseTool } = claudeLaunchPermissions(

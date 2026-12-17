@@ -152,7 +152,7 @@ describe('a pane whose terminal the host no longer has', () => {
       writeFileSync(join(getDaemonRuntimeDirPath(), 'daemon-v55.pid'), JSON.stringify({ pid }))
     }
 
-    // #37909: an older daemon Orca never reconnected still runs the agent; a fresh start duplicates it.
+    // #37909: an older daemon Kairo never reconnected still runs the agent; a fresh start duplicates it.
     it('holds the pane while that daemon may still run', async () => {
       const { store, retired } = deadBindingStore()
       hostWithoutTheTerminal()

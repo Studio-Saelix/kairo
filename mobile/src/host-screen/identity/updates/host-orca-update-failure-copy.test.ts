@@ -39,7 +39,7 @@ const CODES: UpdaterFailureCode[] = [
 ]
 const REASON = { reason: 'Could not invoke the native updater.' }
 
-describe('host Orca update failure copy', () => {
+describe('host Kairo update failure copy', () => {
   it('keeps the code and params a computer sends on an updater failure', async () => {
     const coded = updaterCodedMessage('serveUpdateIncomplete', REASON)
     const snapshot = await readSnapshot(computerReporting({ state: 'error', ...coded }), 1_000)
@@ -48,7 +48,7 @@ describe('host Orca update failure copy', () => {
   })
 
   it('reads an older host and malformed codes as the host English', async () => {
-    const message = 'Could not start the update installer. Orca remains open.'
+    const message = 'Could not start the update installer. Kairo remains open.'
     for (const status of [
       { state: 'error', message },
       { state: 'error', message, messageCode: 7, messageParams: { reason: { nested: true } } }

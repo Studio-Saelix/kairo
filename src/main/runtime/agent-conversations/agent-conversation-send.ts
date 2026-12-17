@@ -185,7 +185,7 @@ async function admitTarget(
     const command = request.text.trimEnd().toLowerCase()
     throw new AgentConversationRefusal(
       CODES.unavailable,
-      `\`orca agent send\` can't run ${command} on a chat. Clear the conversation in Orca instead. Nothing was sent.`
+      `\`orca agent send\` can't run ${command} on a chat. Clear the conversation in Kairo instead. Nothing was sent.`
     )
   }
   // Minted here on this host's clock: the chat admits only its own `<ms>-<hex>` operation shape.

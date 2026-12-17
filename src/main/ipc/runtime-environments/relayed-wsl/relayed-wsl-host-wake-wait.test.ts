@@ -58,7 +58,7 @@ vi.mock('./relayed-wsl-host-connection', () => ({
       if (timesOut.value) {
         throw new RemoteRuntimeClientError(
           'runtime_timeout',
-          'Timed out waiting for the remote Orca runtime to respond.'
+          'Timed out waiting for the remote Kairo runtime to respond.'
         )
       }
       return { id: 'r', ok: true, result: {}, _meta: { runtimeId: 'windows-runtime' } }
@@ -152,7 +152,7 @@ describe('a call to a relayed WSL host its machine lists idle', () => {
     const failure = await call({ wake: true }).catch((error: unknown) => error)
     expect(failure).toMatchObject({
       code: 'runtime_timeout',
-      message: 'Timed out waiting for the remote Orca runtime to respond.'
+      message: 'Timed out waiting for the remote Kairo runtime to respond.'
     })
     expect(isRecoverableRemoteRuntimeConnectionError(toRemoteRuntimeClientErrorLike(failure))).toBe(
       true

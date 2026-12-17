@@ -19,11 +19,11 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       const home = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cli-')))
       onTestFinished(() => rmSync(home, { recursive: true, force: true }))
       const mac = platform === 'darwin'
-      const app = join(home, 'Orca.app', 'Contents')
+      const app = join(home, 'Kairo.app', 'Contents')
       const resources = join(app, mac ? 'Resources' : 'resources')
       const name = mac ? 'orca' : 'orca-ide'
       const launcher = join(resources, 'bin', name)
-      const electron = join(app, mac ? 'MacOS/Orca' : 'orca-ide')
+      const electron = join(app, mac ? 'MacOS/Kairo' : 'orca-ide')
       const metadata = join(resources, 'app.asar.unpacked/out/package.json')
       for (const file of [launcher, electron, metadata]) {
         mkdirSync(dirname(file), { recursive: true })
@@ -63,10 +63,10 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
       writeFileSync(join(runtime, 'orca-runtime'), `#!/bin/sh\necho "${output}"\n`, { mode: 0o755 })
     }
 
-    it('reads the version once and falls back to the capital-Orca runtime', () => {
+    it('reads the version once and falls back to the capital-Kairo runtime', () => {
       const { custom, config, run } = fixture()
       mkdirSync(join(custom, 'runtime/bun-aot'), { recursive: true })
-      install(join(config, 'Orca'), '$@')
+      install(join(config, 'Kairo'), '$@')
       const { stdout, stderr, status } = run()
       expect(status).toBe(0)
       expect(stdout.trim()).toBe('--orca-internal-child cli status')
@@ -91,10 +91,10 @@ describe.skipIf(process.platform === 'win32').each(['darwin', 'linux'])(
     it('keeps platform precedence when the default profiles are distinct', ({ skip }) => {
       const { config, run } = fixture()
       install(join(config, 'orca'), 'lower')
-      if (existsSync(join(config, 'Orca'))) {
+      if (existsSync(join(config, 'Kairo'))) {
         skip()
       }
-      install(join(config, 'Orca'), 'upper')
+      install(join(config, 'Kairo'), 'upper')
       expect(run().stdout.trim()).toBe(platform === 'darwin' ? 'upper' : 'lower')
     })
   }

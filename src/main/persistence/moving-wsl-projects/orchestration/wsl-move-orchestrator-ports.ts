@@ -30,7 +30,7 @@ export type WslMoveInUseCheck = { droppingLostHold?: boolean }
 export type WslMoveHostReadiness = 'ready' | 'not-running' | 'unverifiable' | 'failed'
 
 /**
- * `away`: Orca's own move may start. Otherwise why not: recent input with the window shown,
+ * `away`: Kairo's own move may start. Otherwise why not: recent input with the window shown,
  * an idle time the OS couldn't give, or the computer just woke (its idle time can't be trusted).
  */
 export type WslMovePresence = 'away' | 'active' | 'idle-unreadable' | 'resumed'
@@ -70,7 +70,7 @@ export type WslMoveOrchestratorPorts = {
   /** Whether the distro's host connection is ready now; never connects. Gates timer steps. */
   isHostReady: (distro: string) => boolean
   /**
-   * Whether the user is away (idle a while, or the window hidden): Orca's own move sleeps their
+   * Whether the user is away (idle a while, or the window hidden): Kairo's own move sleeps their
    * terminals, so it starts only then. Cheap, no subprocess: it is asked on every automatic step.
    */
   presence: () => WslMovePresence

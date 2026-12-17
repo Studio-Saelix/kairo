@@ -242,7 +242,7 @@ export function useProjectSecretsState(project: Project | null, yamlHooks: OrcaH
         throw new Error(
           t(
             'settings.project.secrets.hostUnsupported',
-            'Update Orca on {{host}} to manage secrets there.',
+            'Update Kairo on {{host}} to manage secrets there.',
             { host: activeHostLabel }
           )
         )

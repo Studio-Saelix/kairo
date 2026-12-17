@@ -61,7 +61,7 @@ describe('an organization-policy refusal keeps its code on the way out', () => {
       false
     )
     if (!configState.configured) {
-      throw new Error('expected a configured Orca Cloud')
+      throw new Error('expected a configured Kairo Cloud')
     }
     const result = await signInCurrentOrcaProfileWithCode('/user-data', configState.config, {
       code: 'c',

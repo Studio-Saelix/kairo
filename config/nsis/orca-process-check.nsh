@@ -14,10 +14,10 @@
 ; be closed", whose silent default quits before any file has been changed.
 ; A process this non-elevated installer cannot open (UAC-elevated, or another user's) is skipped,
 ; as the stock check skipped one whose path it could not read; the uninstaller's rollback still
-; guards the files it holds. Before scanning, the installer writes %LOCALAPPDATA%\Orca\install.lock
+; guards the files it holds. Before scanning, the installer writes %LOCALAPPDATA%\Kairo\install.lock
 ; with its PID (removed in customInstall or on Quit) so a paired SSH orcad running an elevated
 ; Session 0 browser sidecar stops it and holds restart until the install completes. While the scan
-; finds no openable process in $INSTDIR, a sharing-violation probe on Orca.exe waits out the
+; finds no openable process in $INSTDIR, a sharing-violation probe on Kairo.exe waits out the
 ; initial grace window for an invisible sidecar to finish exiting without prompting or terminating.
 !define ORCA_UPDATE_EXIT_GRACE_MS 22000
 
@@ -26,7 +26,7 @@
   !error "orca-process-check.nsh assumes a 32-bit NSIS (PROCESSENTRY32W is 556 bytes)"
 !endif
 
-; Sync %LOCALAPPDATA%\Orca\install.lock with windowsInstallLockPath() in
+; Sync %LOCALAPPDATA%\Kairo\install.lock with windowsInstallLockPath() in
 ; src/shared/remote-runtime/serve-supervisor/serve-bundle-coordination.ts.
 !macro ORCA_WRITE_INSTALL_LOCK PID_REG
   Push $R4
@@ -35,9 +35,9 @@
   ${If} $installMode == "all"
     SetShellVarContext current
   ${EndIf}
-  CreateDirectory "$LOCALAPPDATA\Orca"
-  StrCpy $R5 "$LOCALAPPDATA\Orca\install.lock.${PID_REG}.tmp"
-  StrCpy $R6 "$LOCALAPPDATA\Orca\install.lock"
+  CreateDirectory "$LOCALAPPDATA\Kairo"
+  StrCpy $R5 "$LOCALAPPDATA\Kairo\install.lock.${PID_REG}.tmp"
+  StrCpy $R6 "$LOCALAPPDATA\Kairo\install.lock"
   ClearErrors
   FileOpen $R4 "$R5" w
   ${IfNot} ${Errors}
@@ -66,7 +66,7 @@
   ${If} $installMode == "all"
     SetShellVarContext current
   ${EndIf}
-  Delete "$LOCALAPPDATA\Orca\install.lock"
+  Delete "$LOCALAPPDATA\Kairo\install.lock"
   ClearErrors
   ${If} $installMode == "all"
     SetShellVarContext all
@@ -213,7 +213,7 @@
       ${If} $4 < 0
         StrCpy $R5 "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
         ; FILE_WRITE_DATA | DELETE (0x10002), no sharing (0), OPEN_EXISTING (3): fails with
-        ; ERROR_SHARING_VIOLATION (32) or ERROR_LOCK_VIOLATION (33) while any process executes Orca.exe.
+        ; ERROR_SHARING_VIOLATION (32) or ERROR_LOCK_VIOLATION (33) while any process executes Kairo.exe.
         System::Call "kernel32::CreateFileW(w R5, i 0x10002, i 0, p 0, i 3, i 0x80, p 0) p .R4 ?e"
         Pop $R6
         ${If} $R4 <> -1

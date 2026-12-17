@@ -240,8 +240,8 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(agyReceipt.injected).toBe(true)
     expect(agy.delivered).toHaveLength(1)
     expect(agy.delivered[0]).toBe(
-      'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task ' +
-        `from Orca by running \`orca-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
+      'You are a worker started by Kairo, the multi-agent IDE you are running in. Get your task ' +
+        `from Kairo by running \`orca-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
         'then follow it.'
     )
     expect(getOrcaDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)

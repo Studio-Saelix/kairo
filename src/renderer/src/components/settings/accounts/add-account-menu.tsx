@@ -96,7 +96,7 @@ export function AddAccountMenu({
               )
             : t(
                 'auto.components.settings.AccountsPane.340d6f7a85',
-                'Each account keeps its own local sign-in context in Orca. Account auth stays on this device.'
+                'Each account keeps its own local sign-in context in Kairo. Account auth stays on this device.'
               )}
         </p>
       )}

@@ -1,4 +1,4 @@
-// `orca bot asks` as text: one line per ask, newest first.
+// `kairo bot asks` as text: one line per ask, newest first.
 import type { BotAskRow } from '../../shared/bots/bot-ask-row'
 import { BOT_CHAT_ID_PREFIX } from '../../shared/bots/bot-chat-row'
 import { ago, oneLine } from '../workspaces/worktree-ps-format'

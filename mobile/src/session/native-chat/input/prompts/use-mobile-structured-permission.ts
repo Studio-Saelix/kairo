@@ -7,7 +7,7 @@ import {
   type StructuredPermissionContext
 } from './mobile-structured-agent-prompts'
 
-/** A chat's approval card, with Orca's own approval words in the phone's language. */
+/** A chat's approval card, with Kairo's own approval words in the phone's language. */
 export function useMobileStructuredPermission(
   prompt: StructuredApprovalItem | null,
   context?: string | StructuredPermissionContext | null

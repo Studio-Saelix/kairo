@@ -311,7 +311,7 @@ export class SharedBotHostStore {
     this.kept = anyRemoved ? { ...this.kept, shares: unread } : this.kept
     const puts = (changes.put ?? []).filter((entry) => !this.hasUnread(entry.shareId))
     if (puts.length !== (changes.put?.length ?? 0)) {
-      console.warn('[shared-agents] not keeping a second entry for a share this Orca cannot read')
+      console.warn('[shared-agents] not keeping a second entry for a share this Kairo cannot read')
     }
     puts.forEach((entry) => {
       this.removed.delete(entry.environmentId)

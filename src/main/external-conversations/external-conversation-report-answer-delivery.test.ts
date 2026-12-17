@@ -230,7 +230,7 @@ describe('report turn answerDeliveryId attribution from Dispatch creator turn', 
     )
   })
 
-  it('leaves a worker started outside any Slack ask without a delivery id and keeps its report in Orca', async () => {
+  it('leaves a worker started outside any Slack ask without a delivery id and keeps its report in Kairo', async () => {
     const r = rig!
     const localOpener = r.admitMessage('msg-local-turn', localMessage('Run a local check'))
     expect(r.startTurn(localOpener, NOW)).toBe(false)
@@ -246,7 +246,7 @@ describe('report turn answerDeliveryId attribution from Dispatch creator turn', 
       opener: reportOpener,
       outcome: 'success',
       at: NOW + 3_000,
-      assistantText: 'Local report stays in Orca.'
+      assistantText: 'Local report stays in Kairo.'
     })
 
     expect(r.postedThreadReplies().turnEndedEvents).toEqual([])

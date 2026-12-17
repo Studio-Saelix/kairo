@@ -191,7 +191,7 @@ export async function runMultiWindowBotPopoutJourney(testInfo: TestInfo): Promis
       sideTabWindowKey
     )
 
-    // 5. Run `orca bot chats open --focus` from a terminal in main for Home Chat and for the popped-out side chat.
+    // 5. Run `kairo bot chats open --focus` from a terminal in main for Home Chat and for the popped-out side chat.
     await verifyCliBotChatsOpenFocusRouting({
       app: currentApp,
       mainPage,

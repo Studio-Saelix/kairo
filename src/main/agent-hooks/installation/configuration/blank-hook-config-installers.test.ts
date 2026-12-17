@@ -79,7 +79,7 @@ afterEach(() => {
   rmSync(home, { recursive: true, force: true })
 })
 
-/** Installs over the user's settings, so the rolling .bak holds them together with Orca's hooks. */
+/** Installs over the user's settings, so the rolling .bak holds them together with Kairo's hooks. */
 async function installedBackup(installer: Installer): Promise<string> {
   const configPath = installer.getStatus().configPath
   mkdirSync(dirname(configPath), { recursive: true })
@@ -98,7 +98,7 @@ it.each(INSTALLERS)(
     writeFileSync(configPath, NUL_FILLED)
 
     expect(installer.getStatus().state).toBe('installed')
-    // The .bak already holds Orca's hooks, so only the blank bytes on disk make this write.
+    // The .bak already holds Kairo's hooks, so only the blank bytes on disk make this write.
     expect((await installer.install()).state).toBe('installed')
     expect(readFileSync(configPath, 'utf8')).toBe(backup)
     expect(readFileSync(`${configPath}.bak`, 'utf8')).toBe(backup)

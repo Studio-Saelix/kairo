@@ -27,7 +27,7 @@ function getConfiguredHandoffPath(): string | null {
     : null
 }
 
-// Read once and cleared so agents and nested `orca serve` launches do not inherit the claim.
+// Read once and cleared so agents and nested `kairo serve` launches do not inherit the claim.
 const appImageRelaunchTarget = process.env[SERVE_APPIMAGE_RELAUNCH_ENV]
 delete process.env[SERVE_APPIMAGE_RELAUNCH_ENV]
 // electron-updater replaces APPIMAGE; only the file the supervisor watches leads to a restart.
@@ -43,7 +43,7 @@ export function hasServeUpdateSupervisor(): boolean {
   )
 }
 
-// electron-updater runs a just-installed AppImage once with this flag; that run must not launch Orca.
+// electron-updater runs a just-installed AppImage once with this flag; that run must not launch Kairo.
 export function exitIfAppImagePostInstall(): boolean {
   if (process.platform === 'linux' && process.env.APPIMAGE_EXIT_AFTER_INSTALL === 'true') {
     app.exit(0)

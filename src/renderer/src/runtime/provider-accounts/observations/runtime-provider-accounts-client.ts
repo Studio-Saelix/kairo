@@ -298,7 +298,7 @@ export function renameUnsupportedOnOldHost(error: unknown, hostLabel: string | n
     hostLabel === null
       ? translate(
           'accounts.rename.unsupportedHostNoName',
-          'Update Orca on the remote server to change this setting there.'
+          'Update Kairo on the remote server to change this setting there.'
         )
       : translate(
           'accounts.rename.unsupportedHost',

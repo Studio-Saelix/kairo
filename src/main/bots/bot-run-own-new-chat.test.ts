@@ -1,4 +1,4 @@
-// A bot run whose own turn starts a new Home Chat (`orca bot new-chat`) is cut by that close. The
+// A bot run whose own turn starts a new Home Chat (`kairo bot new-chat`) is cut by that close. The
 // chat host, its journal, the Home replacement and the run's turn watch are real; the bot record and
 // its new Home's start are the test's.
 import { afterEach, expect, it } from 'vitest'
@@ -112,7 +112,7 @@ async function runningInHome(said: string) {
 
 it('a run that starts a new Home Chat from its own turn ends as it asked, with what it said', async () => {
   const { chats, ended, home } = await runningInHome('Wrote today’s notes.')
-  // `orca bot new-chat` from the Home itself: the caller is the chat it replaces.
+  // `kairo bot new-chat` from the Home itself: the caller is the chat it replaces.
   const next = await chats.reset('bot-1', 'owner', HOME)
   expect(home()).toBe(next)
   expect(await ended).toEqual({ outcome: 'success', message: 'Wrote today’s notes.' })

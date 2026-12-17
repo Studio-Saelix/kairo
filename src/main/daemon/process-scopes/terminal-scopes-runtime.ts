@@ -262,8 +262,8 @@ export async function initializeAppProviderOwnerScope(pidPath: string | null): P
 }
 
 /**
- * Moves a native provider owner (and its agent) out of the Orca app's or daemon's cgroup on Linux,
- * so a heavy agent cannot starve Orca. The daemon reuses its terminal slice (its relayed agents end
+ * Moves a native provider owner (and its agent) out of the Kairo app's or daemon's cgroup on Linux,
+ * so a heavy agent cannot starve Kairo. The daemon reuses its terminal slice (its relayed agents end
  * with it anyway); the app uses an unbound slice, only once the daemon's terminal slice proves this
  * user manager accepts scopes. Terminal limits (TasksMax, memory) are not applied.
  */

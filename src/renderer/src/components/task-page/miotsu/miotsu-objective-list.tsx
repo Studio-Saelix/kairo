@@ -8,7 +8,7 @@ import type {
   MiotsuBuildPhase,
   MiotsuBuildStatus
 } from '../../../../../shared/miotsu/miotsu-build-types'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import { mergeMiotsuObjectiveRows, type MiotsuObjectiveDelivery } from './miotsu-objective-rows'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
@@ -144,7 +144,7 @@ function ObjectiveRow({
   source: 'stream' | 'reset' | null
 }): React.JSX.Element {
   const t = useTranslate()
-  const setActiveWorktree = useAppStore((state) => state.setActiveWorktree)
+  const setActiveWorktree = appStoreActions.setActiveWorktree
   return (
     <div className="flex min-h-12 items-start gap-3 px-(--rail-page-gutter) py-2.5">
       <span className="w-16 shrink-0 truncate pt-0.5 font-mono text-2xs text-muted-foreground">

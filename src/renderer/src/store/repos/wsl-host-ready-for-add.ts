@@ -33,7 +33,7 @@ function unavailableMessage(
 
 /**
  * Brings a WSL host up for the user's Add folder; false once a toast told why it could not.
- * A runtime call's wake boots only a host Orca stopped idle; one stopped from outside
+ * A runtime call's wake boots only a host Kairo stopped idle; one stopped from outside
  * (`wsl --terminate`) stays parked or unconnected, so the click runs the user's Start. On a host
  * already connecting, main queues that Start behind the connect in flight, so it waits for it.
  */

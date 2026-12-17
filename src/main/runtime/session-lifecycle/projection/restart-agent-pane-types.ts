@@ -1,7 +1,7 @@
 export type AgentPaneRestartRefusal =
   /** Not a live terminal of this host's own (an SSH relay or another server's pane). */
   | 'not_local'
-  /** A client viewing the pane would be left on a dead pane by an older Orca. */
+  /** A client viewing the pane would be left on a dead pane by an older Kairo. */
   | 'viewer_cannot_follow'
   | 'no_resume_command'
   | 'busy'

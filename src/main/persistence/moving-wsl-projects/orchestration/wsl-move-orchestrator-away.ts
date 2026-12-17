@@ -1,5 +1,5 @@
 /**
- * Orca's own moves that wait for the user to step away: re-checked every few minutes on a timer of
+ * Kairo's own moves that wait for the user to step away: re-checked every few minutes on a timer of
  * their own (no other commit replaces it) while the last step waited for that, or could not yet
  * tell whether the distro runs, and reported at most once a day per distro.
  */
@@ -11,7 +11,7 @@ import type {
 import { WSL_MOVE_ORCHESTRATOR_UNPAUSED_RETRY_MS } from './wsl-move-orchestrator-failures'
 import type { WslMoveOrchestratorStepEnd } from './wsl-move-orchestrator-step'
 
-/** Ms between checks while Orca's own move waits for the user to step away. */
+/** Ms between checks while Kairo's own move waits for the user to step away. */
 export const WSL_MOVE_ORCHESTRATOR_AWAY_RECHECK_MS = 5 * 60_000
 const REPORT_EVERY_MS = 24 * 60 * 60_000
 

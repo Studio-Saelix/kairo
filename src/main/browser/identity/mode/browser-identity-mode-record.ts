@@ -67,7 +67,7 @@ function parseRecord(raw: string): BrowserIdentityModeReadResult {
   if (!isBrowserIdentityModeFileInput(parsed)) {
     return unhealthyResult('corrupt')
   }
-  // Ignore extra fields from older Orca versions so legacy records still load.
+  // Ignore extra fields from older Kairo versions so legacy records still load.
   const { version, mode, explicitSelection } = parsed
   // Classify future versions before validating current-version fields.
   if (typeof version === 'number' && version > BROWSER_IDENTITY_MODE_VERSION) {

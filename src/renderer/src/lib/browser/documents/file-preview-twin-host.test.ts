@@ -65,7 +65,7 @@ describe('getWorkspaceFilePreviewPlan for a twin worktree id', () => {
       url: 'file:///src/index.html',
       title: 'index.html'
     })
-    // The SSH copy has no Orca server to read the file from, so it never falls back to this machine's path.
+    // The SSH copy has no Kairo server to read the file from, so it never falls back to this machine's path.
     const ssh = getWorkspaceFilePreviewPlan(state, 'twin', '/src/index.html', false, 'ssh:c1')
     expect(ssh.status).toBe('unsupported')
     expect(ssh).not.toEqual(getWorkspaceFilePreviewPlan(state, 'twin', '/src/index.html'))

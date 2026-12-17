@@ -167,7 +167,7 @@ describe.each([
     expect(systemHookEnabled()).toBe(false)
   })
 
-  it('promotes an in-Orca approval again once a later pass completes its snapshot', () => {
+  it('promotes an in-Kairo approval again once a later pass completes its snapshot', () => {
     setSystemHookEnabled(false)
     interruption.beforeSnapshot = true
     runPass(runtimeHome())
@@ -207,7 +207,7 @@ describe.each(['refresh', 'install'] as const)('guarded %s pass', (mode) => {
     await runPass()
 
     const provenancePath = getProvenancePath(runtimeHome())
-    // Were it readable, this empty provenance would make the in-Orca approval below promotable.
+    // Were it readable, this empty provenance would make the in-Kairo approval below promotable.
     writeFileSync(provenancePath, JSON.stringify({ version: 2, entries: {} }))
     writeFileSync(join(runtimeHome(), 'config.toml'), runtimeConfigWithInOrcaApproval())
     unreadable.path = provenancePath

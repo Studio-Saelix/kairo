@@ -111,7 +111,7 @@ function read_packaged_version() {
 if [ "${ORCA_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ]; then
 	AOT_CANDIDATES=("${ORCA_USER_DATA_PATH:-}")
 	if [ -n "${HOME:-}" ]; then
-		AOT_CANDIDATES+=("$HOME/Library/Application Support/Orca" "$HOME/Library/Application Support/orca")
+		AOT_CANDIDATES+=("$HOME/Library/Application Support/Kairo" "$HOME/Library/Application Support/orca")
 	fi
 	AOT_ROOTS=()
 	for AOT_USER_DATA in "${AOT_CANDIDATES[@]}"; do

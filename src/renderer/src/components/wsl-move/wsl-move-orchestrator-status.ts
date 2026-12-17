@@ -57,7 +57,7 @@ function announce(
     if (record.state.kind === before) {
       continue
     }
-    // Orca's own moves have a notice that stays until dismissed instead.
+    // Kairo's own moves have a notice that stays until dismissed instead.
     if (wslMoveVisibleNotice(record)) {
       continue
     }

@@ -48,13 +48,13 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   agentDidNotStartSlept:
     "{{agent}} did not start (the machine may have slept or startup timed out), so it never received this run's prompt. Run the automation again.",
   agentResultNotRecorded:
-    "Orca restarted before this run's result was recorded. Open {{agent}}'s chat to see how it ended.",
+    "Kairo restarted before this run's result was recorded. Open {{agent}}'s chat to see how it ended.",
   agentCommandMissing:
     'Automation agent did not start; this host could not run its command ({{missingCommandLine}}).',
   agentNoResultWithin6h:
     '{{agent}} did not report a result within 6 hours. Open the chat before running again.',
   agentUnconfirmedAfterRestart:
-    '{{agent}} could not confirm this run after Orca restarted. Open its workspace before running again.',
+    '{{agent}} could not confirm this run after Kairo restarted. Open its workspace before running again.',
   agentStoppedReporting:
     "{{agent}} stopped reporting this run's result. Open the chat before running again.",
   runCancelled: 'Cancelled before Kairo saw it finish.',

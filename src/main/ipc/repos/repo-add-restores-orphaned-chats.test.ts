@@ -130,7 +130,7 @@ describe('desktop re-add of a removed project (#40409)', () => {
     const [repo] = store.getRepos()
     expect(await shown).toEqual(['chat-1'])
     expect(repo.id).not.toBe(OLD)
-    // A folder project's root id is `<repoId>::<path>`, which Orca records as a git-worktree location.
+    // A folder project's root id is `<repoId>::<path>`, which Kairo records as a git-worktree location.
     expect(chats.locations()).toEqual([
       { workspaceId: `${repo.id}::${dir}`, workspaceKind: 'git-worktree' }
     ])

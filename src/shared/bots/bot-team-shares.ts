@@ -79,7 +79,7 @@ export const BotSharePeopleFields = {
   itemsSeenBy: lazyZodSchema(() =>
     z.record(z.string(), z.number().int().nonnegative()).optional().catch(undefined)
   ),
-  /** Each teammate's own `itemsCleared`, by Orca account. */
+  /** Each teammate's own `itemsCleared`, by Kairo account. */
   itemsClearedBy: lazyZodSchema(() =>
     z.record(z.string(), z.number().int().nonnegative()).optional().catch(undefined)
   ),

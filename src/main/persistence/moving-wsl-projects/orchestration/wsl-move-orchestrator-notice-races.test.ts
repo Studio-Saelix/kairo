@@ -1,4 +1,4 @@
-// The user dismisses the notice of Orca's own move while a later step of the distro is under way:
+// The user dismisses the notice of Kairo's own move while a later step of the distro is under way:
 // the step goes on (a notice is not a choice about the move), and never brings the notice back.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { wslMoveJournalKey } from '../../../../shared/wsl-move/wsl-move-cutover'

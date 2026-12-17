@@ -52,7 +52,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
         'auto.components.settings.general.search.externalKeyword',
         'external'
       ),
-      ...translateSearchKeyword('settings.general.search.keywords.nonOrca', 'non-Orca'),
+      ...translateSearchKeyword('settings.general.search.keywords.nonOrca', 'non-Kairo'),
       ...translateSearchKeyword('auto.components.settings.general.search.visibility', 'visibility'),
       ...translateSearchKeyword('auto.components.settings.general.search.sidebar', 'sidebar'),
       ...translateSearchKeyword('auto.components.settings.agents.search.87fffe6c20', 'show'),
@@ -293,8 +293,5 @@ export const getGeneralUpdatesHeadingSearchEntries = createLocalizedCatalog(() =
 export function getGeneralUpdatesCardSearchEntries(
   options?: GeneralUpdateSearchOptions
 ): SettingsSearchEntry[] {
-  return [
-    ...getGeneralUpdatesHeadingSearchEntries(),
-    ...getGeneralUpdateSearchEntries(options)
-  ]
+  return [...getGeneralUpdatesHeadingSearchEntries(), ...getGeneralUpdateSearchEntries(options)]
 }

@@ -278,7 +278,7 @@ export function checksPanelOperationLabel(
   }
 }
 
-/** Twins need Pull (merge both) or Force Push; only Orca's own matching rebase makes Force Push the one step. */
+/** Twins need Pull (merge both) or Force Push; only Kairo's own matching rebase makes Force Push the one step. */
 export function checksPanelDivergedTwins(
   remoteStatus: GitUpstreamStatus | undefined,
   orcaRebase: OrcaRebaseMarker | null,

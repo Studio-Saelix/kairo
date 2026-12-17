@@ -336,7 +336,7 @@
       "failedPolicy": "This update is not allowed by your update policy.",
       "failedServerPolicy": "This server’s administrator policy does not allow this update.",
       "failedVersionMismatch": "The downloaded update changed before installation. Check again before retrying.",
-      "failedRuntimeChanged": "Orca restarted since it was checked. Check again before retrying.",
+      "failedRuntimeChanged": "Kairo restarted since it was checked. Check again before retrying.",
       "failedGone": "The computer no longer offers this update.",
       "failedDownload": "The download was interrupted.",
       "failedTimeout": "The computer stopped answering about the update.",
@@ -359,11 +359,11 @@
       "updateComputerFirst": "Update {{computer}} first",
       "updateInstructions": "Update instructions:",
       "failure": {
-        "restartToInstallFailedMac": "Could not restart to install the update. Quit and reopen Orca, then try again.",
-        "installerStartFailed": "Could not start the update installer. Orca remains open.",
-        "runningInstancesCheckFailed": "Could not check for other running Orca instances. Orca remains open. Try again. If the check keeps failing, close the other Orca instances and background orca serve servers, then quit Orca to let the update install on exit. Reopen Orca afterwards.",
-        "serveRestartPrepareFailed": "Could not prepare the supervised server restart. Orca remains running.",
-        "serveNotSupervised": "This orca serve process was not started by an update-capable supervisor. Keep it running and update Orca through its service manager.",
+        "restartToInstallFailedMac": "Could not restart to install the update. Quit and reopen Kairo, then try again.",
+        "installerStartFailed": "Could not start the update installer. Kairo remains open.",
+        "runningInstancesCheckFailed": "Could not check for other running Kairo instances. Kairo remains open. Try again. If the check keeps failing, close the other Kairo instances and background orca serve servers, then quit Kairo to let the update install on exit. Reopen Kairo afterwards.",
+        "serveRestartPrepareFailed": "Could not prepare the supervised server restart. Kairo remains running.",
+        "serveNotSupervised": "This orca serve process was not started by an update-capable supervisor. Keep it running and update Kairo through its service manager.",
         "serveUpdateIncomplete": "The server update did not complete: {{reason}}"
       }
     },
@@ -374,7 +374,7 @@
       "title": "Update Kairo on {{host}}"
     },
     "removalRefusal": {
-      "useAppHostList": "Remove this host from the host list in the Orca app."
+      "useAppHostList": "Remove this host from the host list in the Kairo app."
     },
     "routeNotice": {
       "worktreeMissing": "That workspace no longer exists on this host."
@@ -813,23 +813,23 @@
       "beforeBoundary": "Before {{boundary}}: {{likelyCause}}",
       "relayResumeRejected": "Relay rejected the saved resume credential.",
       "relayUnavailable": "Relay service was temporarily unavailable.",
-      "relayUnavailableRetry": "Relay service was temporarily unavailable and asked Orca to retry in {{delay}}.",
-      "keepOpenRetryAuto": "Keep Orca open; recovery should retry automatically.",
+      "relayUnavailableRetry": "Relay service was temporarily unavailable and asked Kairo to retry in {{delay}}.",
+      "keepOpenRetryAuto": "Keep Kairo open; recovery should retry automatically.",
       "suspendedDial": "Connection deadline delivery was delayed; the app may have been suspended.",
-      "suspendedDialNextStep": "Orca is re-dialing to check the connection. Keep the app open while it retries.",
+      "suspendedDialNextStep": "Kairo is re-dialing to check the connection. Keep the app open while it retries.",
       "connectedHost": "The connected host",
       "livenessTimeout": "{{path}} stopped answering authenticated health checks.",
-      "livenessTimeoutNextStep": "Orca closed the stale session and started recovery.",
+      "livenessTimeoutNextStep": "Kairo closed the stale session and started recovery.",
       "relaySessionFailed": "The active Relay session closed unexpectedly.",
-      "relaySessionFailedNextStep": "Orca started Relay recovery; the event history includes the cell close reason.",
+      "relaySessionFailedNextStep": "Kairo started Relay recovery; the event history includes the cell close reason.",
       "authRejected": "The desktop rejected this device during authentication.",
       "authRejectedNextStep": "Confirm the device is still paired; pair it again if the rejection repeats.",
       "tailscaleTimeout": "The saved Tailscale endpoint did not answer before the connection timeout.",
       "directTimeout": "The saved direct endpoint did not answer before the connection timeout.",
-      "relayRecoveryInProgress": "Relay recovery is in progress; keep Orca open while it retries.",
+      "relayRecoveryInProgress": "Relay recovery is in progress; keep Kairo open while it retries.",
       "checkNetworkAndDesktop": "Check the local/VPN network and confirm the desktop is awake.",
-      "handshakeTimeout": "The endpoint opened, but the encrypted Orca handshake did not finish.",
-      "handshakeTimeoutNextStep": "Confirm the desktop is running a compatible Orca version and retry.",
+      "handshakeTimeout": "The endpoint opened, but the encrypted Kairo handshake did not finish.",
+      "handshakeTimeoutNextStep": "Confirm the desktop is running a compatible Kairo version and retry.",
       "relayPending": "Relay recovery is selected, but no more specific failure is recorded yet.",
       "relayPendingNextStep": "Keep this page open while the next recovery event is recorded.",
       "unknown": "No single failure cause can be determined from the recorded events.",
@@ -837,13 +837,13 @@
       "pathTailscaleDirect": "Tailscale/direct",
       "pathLanDirect": "LAN/direct",
       "relayHostOffline": "Relay answered, but the desktop is not connected to it (close code {{code}}, host offline).",
-      "relayHostOfflineNextStep": "Check the desktop is awake, Orca is running, and it is signed in to Orca Cloud.",
+      "relayHostOfflineNextStep": "Check the desktop is awake, Kairo is running, and it is signed in to Kairo Cloud.",
       "relayCredentialRefused": "Relay refused this device’s relay credential (close code {{code}}).",
       "relayCredentialRefusedNextStep": "Connect once on the desktop's network to refresh Relay access, or re-pair.",
       "relayUnreachable": "The phone could not reach the Relay cell (transport close {{code}}).",
       "relayUnreachableNextStep": "Check this phone’s network connection; Relay recovery retries automatically.",
       "relayDialClosedRetry": "Relay closed the dial with code {{code}}; recovery will retry.",
-      "relayDialClosedNextStep": "Keep Orca open while Relay recovery retries.",
+      "relayDialClosedNextStep": "Keep Kairo open while Relay recovery retries.",
       "repairPhone": "Re-pair this phone.",
       "relayDialBeforeCell": "The Relay dial failed before the cell answered."
     },
@@ -5705,9 +5705,9 @@
       "failedToLoadJobLog": "Failed to load job log",
       "requestFailed": "Request failed",
       "unableToLoadPrDetails": "Unable to load pull request details.",
-      "connectionChanged": "The Orca server connection changed. Try again.",
-      "targetCheckTimedOut": "Timed out confirming the executing Orca server.",
-      "desktopUpdateRequired": "Update Orca desktop to edit this item or load its repository options."
+      "connectionChanged": "The Kairo server connection changed. Try again.",
+      "targetCheckTimedOut": "Timed out confirming the executing Kairo server.",
+      "desktopUpdateRequired": "Update Kairo desktop to edit this item or load its repository options."
     },
     "createReviewFailure": {
       "baseAndTitleRequired": "base branch and title are required.",
@@ -6340,7 +6340,7 @@
       "createToken": "Create an API token",
       "failed": "Connection failed",
       "serverNeedsUpdate": "This server needs a Kairo update first. Connect Jira in Kairo desktop instead.",
-      "updateHost": "Update Orca on this host to browse Jira on mobile."
+      "updateHost": "Update Kairo on this host to browse Jira on mobile."
     },
     "github": {
       "needsNewerOrca": "Editing GitHub items needs a newer version.",
@@ -6374,7 +6374,7 @@
     },
     "projectBoard": {
       "addProjectFailed": "Failed to add project.",
-      "addRepoBeforeCreateWorkspace": "Add the project item repository to Orca before creating a workspace.",
+      "addRepoBeforeCreateWorkspace": "Add the project item repository to Kairo before creating a workspace.",
       "commentNotDeletableOnMobile": "This project comment cannot be deleted from mobile.",
       "commentNotEditableOnMobile": "This project comment cannot be edited from mobile.",
       "deleteCommentFailed": "Failed to delete comment",
@@ -8605,8 +8605,8 @@
         "unavailable": "Kairo Cloud doesn’t accept bot shares yet.",
         "avatarRefused": "Kairo Cloud refused the bot’s picture. Pick another picture, then try again.",
         "tooLarge": "This bot is too large to share. Leave out some memory or skills, then try again.",
-        "unreachable": "Couldn't reach Orca Cloud. Check your connection and try again.",
-        "newerSchema": "Update Orca to open this shared bot.",
+        "unreachable": "Couldn't reach Kairo Cloud. Check your connection and try again.",
+        "newerSchema": "Update Kairo to open this shared bot.",
         "packageInvalid": "This shared bot couldn't be opened. Ask the person who shared it for a new link."
       },
       "reconnect": "Sign in to Kairo again to share.",
@@ -9086,8 +9086,8 @@
       "ctrlC": "Ctrl+C"
     },
     "bridge": {
-      "envelopeUngranted": "this app version cannot send extra request fields; update the Orca app",
-      "requestOversized": "This action sends too much at once to reach Orca. Try it on fewer files."
+      "envelopeUngranted": "this app version cannot send extra request fields; update the Kairo app",
+      "requestOversized": "This action sends too much at once to reach Kairo. Try it on fewer files."
     }
   },
   "automations": {
@@ -9306,10 +9306,10 @@
       "agentInterruptedOpenChat": "{{agent}} was Interrupted. Open the chat or run the automation again.",
       "agentDidNotComplete": "{{agent}} did not complete this run. Open the chat and try again.",
       "agentDidNotStartSlept": "{{agent}} did not start (the machine may have slept or startup timed out), so it never received this run's prompt. Run the automation again.",
-      "agentResultNotRecorded": "Orca restarted before this run's result was recorded. Open {{agent}}'s chat to see how it ended.",
+      "agentResultNotRecorded": "Kairo restarted before this run's result was recorded. Open {{agent}}'s chat to see how it ended.",
       "agentCommandMissing": "Automation agent did not start; this host could not run its command ({{missingCommandLine}}).",
       "agentNoResultWithin6h": "{{agent}} did not report a result within 6 hours. Open the chat before running again.",
-      "agentUnconfirmedAfterRestart": "{{agent}} could not confirm this run after Orca restarted. Open its workspace before running again.",
+      "agentUnconfirmedAfterRestart": "{{agent}} could not confirm this run after Kairo restarted. Open its workspace before running again.",
       "agentStoppedReporting": "{{agent}} stopped reporting this run's result. Open the chat before running again."
     },
     "botTarget": {
@@ -9605,7 +9605,7 @@
           "antigravityRateLimited": "Antigravity usage is not available right now. The Antigravity API is rate-limiting this account.",
           "antigravityNotEntitled": "Antigravity usage is not available. This account is signed in but not entitled to Antigravity quota.",
           "antigravityServerError": "Antigravity usage is not available right now. The Antigravity API returned a server error.",
-          "antigravityUsageCommandUnsupported": "Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Orca stopped asking rather than spend quota on it. Update `agy` and restart Orca.",
+          "antigravityUsageCommandUnsupported": "Antigravity usage is not available. This version of the Antigravity CLI answers `/usage` as a prompt instead of a command, so Kairo stopped asking rather than spend quota on it. Update `agy` and restart Kairo.",
           "antigravityCliStartFailed": "Antigravity usage is not available. The Antigravity CLI could not be started: {{error}}.",
           "antigravityUnsupportedSystemProxy": "Antigravity usage is not available. The OS system proxy uses a protocol (SOCKS4/QUIC) that `agy` does not support. Configure an HTTP, HTTPS, or SOCKS5 proxy under Settings → Advanced → Network.",
           "antigravityConflictingSystemProxy": "Antigravity usage is not available. The OS PAC proxy routes Antigravity’s quota and OAuth endpoints through different proxies, which `agy` cannot represent at once. Configure a single proxy under Settings → Advanced → Network.",
@@ -9945,42 +9945,42 @@
   },
   "hostCopy": {
     "transcriptUnavailable": "Transcript unavailable",
-    "mcpServerRemoved": "Orca removed this server. Your next message restarts the chat without it.",
+    "mcpServerRemoved": "Kairo removed this server. Your next message restarts the chat without it.",
     "antigravitySigningInSelectLater": "Antigravity is signing in. Select an account after it finishes.",
     "antigravityIdentifyUnreachable": "Could not reach Google to identify the Antigravity account; nothing was saved.",
     "antigravityKeychainUnanswered": "The keychain didn't answer. Unlock it and try again.",
-    "antigravityKeychainDenied": "Orca was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts.",
+    "antigravityKeychainDenied": "Kairo was denied access to agy's login in the keychain. Allow it when asked to show or switch accounts.",
     "antigravityMultipleSignInRequests": "Antigravity started more than one Google sign-in request.",
     "orcaAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
     "orcaAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
     "gitAmInProgress": "Finish or abort the git am in progress before committing.",
     "noMergeInProgress": "There is no merge in progress.",
-    "googleSignInNetwork": "Orca couldn’t reach Google from this computer. Check your VPN, proxy or HTTPS inspection, then try again.",
-    "googleSignInInvalidClient": "Google rejected this app’s client secret. Download the client file again and import it in Orca.",
-    "googleSignInInvalidGrant": "Google says this sign-in was already used or has expired. Start again in Orca.",
-    "googleSignInRefused": "Google didn’t finish the sign-in. Start again in Orca.",
+    "googleSignInNetwork": "Kairo couldn’t reach Google from this computer. Check your VPN, proxy or HTTPS inspection, then try again.",
+    "googleSignInInvalidClient": "Google rejected this app’s client secret. Download the client file again and import it in Kairo.",
+    "googleSignInInvalidGrant": "Google says this sign-in was already used or has expired. Start again in Kairo.",
+    "googleSignInRefused": "Google didn’t finish the sign-in. Start again in Kairo.",
     "googleSignInNoAccount": "Google didn’t say which account signed in. Try again.",
     "googleSignInNoRefreshToken": "Google didn’t return a lasting sign-in. Try again.",
-    "googleSignInSaveFailed": "Orca couldn’t save the Google account on this computer. Try again.",
-    "googleSignInExpired": "The Google sign-in expired. Start again in Orca.",
+    "googleSignInSaveFailed": "Kairo couldn’t save the Google account on this computer. Try again.",
+    "googleSignInExpired": "The Google sign-in expired. Start again in Kairo.",
     "googleSignInCancelled": "The Google sign-in was cancelled.",
-    "googleSignInPortUnavailable": "Orca couldn't open a local port for Google to return to.",
-    "googleSignInFailed": "The Google sign-in failed. Start again in Orca.",
+    "googleSignInPortUnavailable": "Kairo couldn't open a local port for Google to return to.",
+    "googleSignInFailed": "The Google sign-in failed. Start again in Kairo.",
     "googleSignInNotStarted": "The Google sign-in did not start.",
     "desktopClientSteps": "In Google Cloud Console, open Credentials ({{page}}), choose Create credentials › OAuth client ID › Desktop app, then click Download JSON in the \"OAuth client created\" dialog.",
     "googleClientFileTooLarge": "This file is too large to be a Google client file. {{steps}}",
     "googleClientFileNotJson": "This isn't a Google client file (it isn't JSON). {{steps}}",
     "googleClientFileNotClient": "This isn't a Google client file. {{steps}}",
     "googleClientFileServiceAccount": "This is a service-account key, which can't sign a person in. Choose a Desktop app client instead. {{steps}}",
-    "googleClientFileSavedSignIn": "This is a saved Google sign-in, not a client file. Don't share it; Orca signs you in itself. {{steps}}",
+    "googleClientFileSavedSignIn": "This is a saved Google sign-in, not a client file. Don't share it; Kairo signs you in itself. {{steps}}",
     "googleClientFileWebClient": "This is a Web app client. Choose a Desktop app client. {{steps}}",
     "googleClientFileNotOAuth": "This isn't a Google OAuth client file. {{steps}}",
     "googleClientFileNoSecret": "This Desktop app client file has no client secret. Google includes it only in the file you download right after creating a client. {{steps}}",
     "googleClientFileDamaged": "This Desktop app client file is damaged. {{steps}}",
     "googleReadinessUnreachable": "Couldn't reach Google.",
-    "claudeUnrenderableContent": "Claude sent content Orca cannot display yet",
+    "claudeUnrenderableContent": "Claude sent content Kairo cannot display yet",
     "commandNotStarted": "The command has not started yet.",
-    "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it."
+    "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Kairo cancelled it."
   },
   "workspaceRepos": {
     "defaults": "Project defaults",

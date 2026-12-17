@@ -1997,7 +1997,6 @@
       "readyAnnouncement": "계정 확인을 마쳤습니다. 삭제를 확인하려면 이메일을 입력하세요.",
       "blocker": {
         "manualSupportDetail": "이메일로 계정 삭제를 도와 드립니다.",
-        "emailSupport": "help@stably.ai로 이메일 보내기",
         "ownerTitle": "{{name}}의 소유자입니다",
         "ownerTitleGeneric": "팀 소유자입니다",
         "memberTitle": "{{name}}에 속해 있습니다",
@@ -2158,7 +2157,6 @@
         "secretsTitle": "시크릿",
         "descriptionShort": "터미널이나 에이전트가 시작될 때 각 호스트에서 확인됩니다.",
         "readySummary": "{{total}}개 중 {{ready}}개 준비됨",
-        "docsLink": "문서",
         "targetHost": "호스트 바인딩",
         "checkShort": "확인",
         "emptyState": "아직 시크릿이 없습니다",
@@ -3182,13 +3180,6 @@
       },
       "pluginCommandKeybindings": {
         "group": "플러그인"
-      },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "additionalErrors_one": "추가 이미지 {{count}}개를 첨부할 수 없습니다."
-          }
-        }
       },
       "activateAiVaultStructuredSession": {
         "gone": "이 채팅은 더 이상 이 호스트에 없으므로 여기에서 다시 열 수 없습니다.",
@@ -7961,14 +7952,6 @@
           "descriptionWithSource": "<file>{{source}}</file>에서 가져왔습니다. 저장하면 Kairo가 {{repo}}의 워크트리를 만들 때마다 이 스크립트를 실행합니다.",
           "notImported": "가져오지 않음",
           "notImportedHint": "이 설정들은 Kairo에 대응하는 항목이 없어 저장되지 않습니다."
-        },
-        "SidebarFeedbackDialog": {
-          "updateFirstTitle": "Orca를 먼저 업데이트할까요?",
-          "updateFirstDescription": "새 버전 {{version}}이(가) 출시되었으며 이미 해결되었을 수 있습니다.",
-          "updateFirstScreenshotsLost": "다시 시작하면 스크린샷은 유지되지 않습니다.",
-          "sendAnyway": "그래도 보내기",
-          "updateFirstStopped": "업데이트를 완료하지 못했습니다.",
-          "updateFirstTextKept": "다음에 피드백을 보낼 때 작성한 내용이 그대로 있습니다."
         },
         "SidebarFilter": {
           "e3b3898218": "프로젝트 추가",
@@ -13754,7 +13737,7 @@
           "restarting": "다시 시작 중…",
           "updated": "업데이트됨",
           "failed": "업데이트 실패",
-          "nodeServerHelp": "서버에 최신 Kairo 릴리스를 설치한 다음 orca serve를 다시 시작하세요.",
+          "nodeServerHelp": "서버에 최신 Kairo 릴리스를 설치한 다음 kairo serve를 다시 시작하세요.",
           "updaterNotStartedHelp": "이 서버의 Kairo가 업데이터를 시작하지 않았습니다. 서버에서 Kairo를 다시 시작한 후 다시 확인하거나 서버에서 업데이트하세요.",
           "headlessServeHelp": "이 서버는 업데이트 감독 프로세스 없이 kairo serve를 실행합니다. 서버에서 Kairo를 업데이트한 다음 서비스를 다시 시작하세요.",
           "systemPackageHelp": "서버의 패키지 관리자로 Orca를 업데이트하세요(예: .deb 또는 .rpm이면 apt나 dnf).",
@@ -14159,9 +14142,6 @@
           "saveFailed": "가시성 기본값을 저장할 수 없습니다.",
           "updateServer": "소스 기본값을 구성하려면 이 서버를 업데이트하세요.",
           "updateServerDefaults": "표시 기본값을 구성하려면 이 서버를 업데이트하세요."
-        },
-        "orcaAccount": {
-          "mdmManaged": "조직 정책에 따라 이 기기에서 로그인해야 합니다."
         },
         "automations": {
           "title": "자동화",
@@ -20843,7 +20823,6 @@
           "clearSearch": "검색 지우기",
           "notInstalled": "설치되지 않음"
         },
-        "PluginListGroup": {},
         "PluginListRow": {
           "official": "공식"
         }
@@ -24983,12 +24962,6 @@
           "sectionDescription": "{{host}}이(가) 에이전트와 터미널에 대해 보내는 알림입니다.",
           "loadFailed": "{{host}}의 알림을 불러오지 못했습니다.",
           "retry": "다시 시도"
-        }
-      },
-      "orcaAccount": {
-        "server": {
-          "wslConnecting": "{{host}}에 연결 중…",
-          "wslNotConnected": "Kairo 계정을 보거나 로그인하려면 설정 → 원격 Kairo 서버에서 {{host}}에 연결하세요."
         }
       },
       "hostScope": {

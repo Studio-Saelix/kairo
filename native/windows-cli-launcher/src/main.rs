@@ -153,7 +153,7 @@ fn resolve_desktop_bun_aot_runtime(resources_directory: &Path) -> Option<PathBuf
     }
     if let Some(appdata) = env::var_os("APPDATA").filter(|v| !v.is_empty()) {
         let base = PathBuf::from(appdata);
-        user_data_candidates.push(base.join("Orca"));
+        user_data_candidates.push(base.join("Kairo"));
         user_data_candidates.push(base.join("orca"));
     }
     let mut roots = user_data_candidates

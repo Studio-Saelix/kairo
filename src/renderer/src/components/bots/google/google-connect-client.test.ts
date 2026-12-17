@@ -65,7 +65,7 @@ it('opens and reopens paired Google sign-in in the regular browser and finishes 
 
 it('rejects a failed sign-in with the host English and its HOST_COPY code', async () => {
   const target = { kind: 'environment', environmentId: 'server' } as const
-  const english = 'The Google sign-in expired. Start again in Orca.'
+  const english = 'The Google sign-in expired. Start again in Kairo.'
   vi.mocked(callRuntimeRpc).mockImplementation(async (_target, method) => {
     switch (method) {
       case 'google.signIn.start':

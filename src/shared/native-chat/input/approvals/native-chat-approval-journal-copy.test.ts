@@ -70,7 +70,7 @@ describe('approvalJournalOptionLabel', () => {
 })
 
 describe('approvalJournalTitle', () => {
-  it('says Orca titles and interpolates the tool', () => {
+  it('says Kairo titles and interpolates the tool', () => {
     expect(approvalJournalTitle(approval({ title: 'Allow Bash?', toolName: 'Bash' }), say)).toBe(
       '<title:Bash>'
     )
@@ -86,7 +86,7 @@ describe('approvalJournalTitle', () => {
     expect(approvalJournalTitle(plan, say)).toBe('<planReviewTitle>')
   })
 
-  it('keeps titles Orca did not write', () => {
+  it('keeps titles Kairo did not write', () => {
     for (const body of [
       approval({ title: 'Allow Bash?' }),
       approval({ title: 'Allow Bash?', toolName: 'Read' }),
@@ -126,7 +126,7 @@ describe('reader projections', () => {
     expect(card.options.map((option) => option.label)).toEqual(['Allow', 'Stop', 'Ask me later'])
   })
 
-  it("says Orca's copy in the reader's words", () => {
+  it("says Kairo's copy in the reader's words", () => {
     const card = chatApprovalFromJournal(codex, say)
     expect(card.title).toBe('<applyFileChangesTitle>')
     expect(card.description).toBe('<writeAccess:C:\\$&\\repo>')

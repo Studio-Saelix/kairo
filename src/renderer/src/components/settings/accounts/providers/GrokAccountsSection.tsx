@@ -121,7 +121,7 @@ export function GrokAccountsSection(): React.JSX.Element {
                 {tokenFresh
                   ? t(
                       'auto.components.settings.GrokAccountsSection.b36fa2c908',
-                      'Signed in. Orca reads the Grok CLI session stored on disk.'
+                      'Signed in. Kairo reads the Grok CLI session stored on disk.'
                     )
                   : usageUnsupported
                     ? t(

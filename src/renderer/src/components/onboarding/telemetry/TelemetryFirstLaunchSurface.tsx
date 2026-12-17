@@ -2,7 +2,6 @@ import { Suspense, useState } from 'react'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
-import { useAppStore } from '../../../store/index'
 import { APPLICATION_TELEMETRY_CONFIGURED } from '../../../../../shared/observability/application-observability-policy'
 
 const LazyFirstLaunchBanner = lazyWithRetry(

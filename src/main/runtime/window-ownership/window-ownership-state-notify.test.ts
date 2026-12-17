@@ -118,13 +118,14 @@ describe('WindowOwnershipService state-change notifications (persistence#10)', (
     const titles = new WindowTitleStatusCoordinator({
       ownerOf: (ws) => h.service.ownerOf(ws),
       listFullWindowKeys: () => [...h.liveWindows],
-      getBaseTitle: (windowKey) => (windowKey === MAIN_WINDOW_KEY ? 'Orca' : `${windowKey} — Orca`),
+      getBaseTitle: (windowKey) =>
+        windowKey === MAIN_WINDOW_KEY ? 'Kairo' : `${windowKey} — Kairo`,
       setWindowTitle: (windowKey, title) => {
         appliedTitles.set(windowKey, title)
       }
     })
     titles.recordPaneStatus('pane-1', ID_1, 'working')
-    expect(appliedTitles.get(MAIN_WINDOW_KEY)).toBe('◌ Orca')
+    expect(appliedTitles.get(MAIN_WINDOW_KEY)).toBe('◌ Kairo')
 
     const observedOwners: string[] = []
     h.service.onStateChanged(() => {
@@ -143,8 +144,8 @@ describe('WindowOwnershipService state-change notifications (persistence#10)', (
     }
 
     expect(observedOwners).toEqual([claimed.windowKey])
-    expect(appliedTitles.get(MAIN_WINDOW_KEY)).toBe('Orca')
-    expect(appliedTitles.get(claimed.windowKey)).toBe(`◌ ${claimed.windowKey} — Orca`)
+    expect(appliedTitles.get(MAIN_WINDOW_KEY)).toBe('Kairo')
+    expect(appliedTitles.get(claimed.windowKey)).toBe(`◌ ${claimed.windowKey} — Kairo`)
 
     // Rollback must keep provisional state private: no state-change or has-claims notification fires.
     const failing = createHarness({ failMoveForPty: 'pty-fail' })

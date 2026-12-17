@@ -187,7 +187,7 @@ export type BrowserCookieImportSummary = {
   refresh?: {
     refreshedSites: string[]
     upToDateSites: string[]
-    /** Changed in Orca since the import (a sign-out, another account); left alone. */
+    /** Changed in Kairo since the import (a sign-out, another account); left alone. */
     keptChangedSites: string[]
   }
   warning?: {

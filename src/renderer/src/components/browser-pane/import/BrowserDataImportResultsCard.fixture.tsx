@@ -3,7 +3,7 @@ import { BrowserDataImportResultsCard } from './BrowserDataImportResultsCard'
 
 const PROFILE_DIR = '/Users/alex/Library/Application Support/Google/Chrome/Default'
 const LOG_PATH =
-  '/Users/alex/Library/Application Support/Orca/logs/browser-cookie-import-2026-12-13T05-41-02.log'
+  '/Users/alex/Library/Application Support/Kairo/logs/browser-cookie-import-2026-12-13T05-41-02.log'
 
 // Import failures quote the profile database or log file path; they must wrap inside the dialog.
 export const longPathErrors = defineFixture({
@@ -43,7 +43,7 @@ export const longPathErrors = defineFixture({
               id: 'cjpalhdlnbpafiamejdnhcphjbkeiagm',
               name: 'uBlock Origin',
               reason:
-                "EACCES: permission denied, mkdir 'C:\\Users\\alex\\AppData\\Roaming\\Orca\\browser-extension-staging\\cjpalhdlnbpafiamejdnhcphjbkeiagm'"
+                "EACCES: permission denied, mkdir 'C:\\Users\\alex\\AppData\\Roaming\\Kairo\\browser-extension-staging\\cjpalhdlnbpafiamejdnhcphjbkeiagm'"
             }
           ],
           error: `ENOENT: no such file or directory, open '${PROFILE_DIR}/Extensions/fmkadmapgofadopljbjfkapdkoienihi/manifest.json'`

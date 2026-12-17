@@ -157,7 +157,7 @@ it.each([false, true])(
   }
 )
 
-it('retires Orca binding from minified and BOM-prefixed keybindings without corrupting user bindings', async () => {
+it('retires Kairo binding from minified and BOM-prefixed keybindings without corrupting user bindings', async () => {
   const root = mkdtempSync(join(tmpdir(), 'orca-agent-view-'))
   roots.push(root)
   const settings = join(root, 'settings.json')
@@ -174,7 +174,7 @@ it('retires Orca binding from minified and BOM-prefixed keybindings without corr
     )
   }
 
-  // Minified user block followed by Orca's appended block (last array element).
+  // Minified user block followed by Kairo's appended block (last array element).
   seedLegacy()
   writeFileSync(
     bindings,
@@ -189,7 +189,7 @@ it('retires Orca binding from minified and BOM-prefixed keybindings without corr
     bindings: [{ context: 'Chat', bindings: { 'ctrl+a': 'user:action' } }]
   })
 
-  // Same-chord reversed pair: Orca's block precedes a user block that binds the same chord.
+  // Same-chord reversed pair: Kairo's block precedes a user block that binds the same chord.
   seedLegacy()
   writeFileSync(
     bindings,

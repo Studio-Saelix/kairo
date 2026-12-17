@@ -3,7 +3,7 @@
  * needs no download: the kill switch is a patch release that sets it to 0. A cached WSL hosts
  * policy that names Stage 2 (none is published any more) still decides it instead, and then the
  * rules below hold. The cached policy read at launch caps it; nothing moves on its own until a
- * download this run confirms it, so a cache that went stale while Orca was closed, or a launch
+ * download this run confirms it, so a cache that went stale while Kairo was closed, or a launch
  * racing a kill switch publish, never starts a move. A failed download proves nothing: the run
  * waits for the next one (every few hours) and stays off meanwhile, which is stricter than
  * trusting a cache younger than some age. The cache can't date itself anyway: an equal revision

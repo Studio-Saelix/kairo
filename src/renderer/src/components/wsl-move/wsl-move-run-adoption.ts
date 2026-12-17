@@ -12,7 +12,7 @@ import {
 } from './wsl-move-dialog-store'
 
 export function adoptWslMoveProgress(progress: WslMoveProgressEvent): void {
-  // Orca's own move never opens a dialog over the user's work; its status line tells them.
+  // Kairo's own move never opens a dialog over the user's work; its status line tells them.
   if (progress.initiator === 'auto') {
     return
   }

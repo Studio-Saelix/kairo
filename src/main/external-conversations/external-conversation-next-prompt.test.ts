@@ -211,7 +211,7 @@ describe('two prompts raised at once', () => {
     expect(r.shown()).toEqual(['approval-1', 'approval-2'])
   })
 
-  it('tells the first answered in Orca before showing the second', async () => {
+  it('tells the first answered in Kairo before showing the second', async () => {
     const r = (active = rig())
     await r.seam.send(r.host, THREAD, 'delivery-1', { text: 'tidy both folders' })
     r.setRow('working')
@@ -249,7 +249,7 @@ describe('two prompts raised at once', () => {
     expect(r.shown()).toEqual(['approval-1'])
   })
 
-  it('tells an answer given in Orca before the next prompt whose hold ended meanwhile', async () => {
+  it('tells an answer given in Kairo before the next prompt whose hold ended meanwhile', async () => {
     const r = (active = rig())
     await r.seam.send(r.host, THREAD, 'delivery-1', { text: 'tidy both folders' })
     r.setRow('working')

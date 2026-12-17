@@ -30,7 +30,7 @@ function hasAnyModifier(event: MouseEvent): boolean {
 
 /**
  * Steps worktree history on mouse Back/Forward side buttons (DOM buttons 3/4) when the press
- * starts and ends on an Orca surface, yielding to embedded browser pages and preventing the host
+ * starts and ends on a Kairo surface, yielding to embedded browser pages and preventing the host
  * document from navigating away.
  */
 export function installMouseHistoryButtons(

@@ -3,7 +3,7 @@ import { LoaderCircle } from 'lucide-react'
 import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
 import { buildMiotsuTokenSettingsUrl } from '../../../../../shared/miotsu/miotsu-browser-url'
 import { RailPageScroll } from '@/components/rail-page/RailPage'
-import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import { useMiotsuPushStatus } from '@/hooks/use-miotsu-push-status'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
@@ -22,8 +22,8 @@ export function TaskPageMiotsuContent({
 }: {
   model: TaskPageComposerActionsModel
 }): React.JSX.Element {
-  const openSettingsPage = useAppStore((state) => state.openSettingsPage)
-  const openSettingsTarget = useAppStore((state) => state.openSettingsTarget)
+  const openSettingsPage = appStoreActions.openSettingsPage
+  const openSettingsTarget = appStoreActions.openSettingsTarget
   const [actionError, setActionError] = useState<string | null>(null)
   const {
     miotsuStatusReady,

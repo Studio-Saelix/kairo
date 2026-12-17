@@ -191,7 +191,7 @@ function agentCliInstallation(
     if (found === null || isPathInsideOrEqual(managedRuntime.root(dataDirectory), found)) {
       return false
     }
-    // Keep an existing Orca-managed Codex active ahead of the desktop-app fallback.
+    // Keep an existing Kairo-managed Codex active ahead of the desktop-app fallback.
     return !(
       agent === 'codex' &&
       isCodexAppFallback(found, env.PATH ?? env.Path) &&

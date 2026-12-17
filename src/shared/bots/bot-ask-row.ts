@@ -2,5 +2,5 @@
  *  `answered-not-delivered` or `cancelled:<cause>`. */
 export type JournalBotAsk = { question: string; state: string; at: number }
 
-/** One of a bot's own asks, as `orca bot asks` lists it; `chatId` is the chat's Orca session id. */
+/** One of a bot's own asks, as `kairo bot asks` lists it; `chatId` is the chat's Kairo session id. */
 export type BotAskRow = JournalBotAsk & { chatId: string }

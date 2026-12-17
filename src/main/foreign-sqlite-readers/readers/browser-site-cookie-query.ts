@@ -187,7 +187,7 @@ function newestFirefoxCookieAt(db: SyncDatabase, site: string, nowMs: number): n
   return null
 }
 
-/** When a source profile last wrote a cookie Orca could import for the site; null if it has none. */
+/** When a source profile last wrote a cookie Kairo could import for the site; null if it has none. */
 export function newestImportableCookieAt(
   db: SyncDatabase,
   browserFamily: string,

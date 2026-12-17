@@ -1,4 +1,4 @@
-// Drains filled Feishu/Lark rows from Orca's shared journal reply outbox with bounded backoff retry.
+// Drains filled Feishu/Lark rows from Kairo's shared journal reply outbox with bounded backoff retry.
 import type { JournalConnectorReplyRow } from '../../shared/agent-session/journal/journal-connector-reply'
 import type { ConversationEvent } from '../external-conversations/external-conversation-events'
 import {

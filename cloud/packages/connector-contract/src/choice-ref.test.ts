@@ -10,8 +10,8 @@ describe('reply.choices.ref contract', () => {
   it('exports feature flag, optional delivery choice, clearChoices on edit, and decodes post-item-ask refs', () => {
     expect(CONNECTOR_CLOUD_REPLY_CHOICES_REF_FEATURE).toBe('reply.choices.ref')
     expect(
-      ConnectorActionArgsSchema.parse({ text: '❓ #41 Fix · ✓ Answered in Orca', clearChoices: true })
-    ).toEqual({ text: '❓ #41 Fix · ✓ Answered in Orca', clearChoices: true })
+      ConnectorActionArgsSchema.parse({ text: '❓ #41 Fix · ✓ Answered in Kairo', clearChoices: true })
+    ).toEqual({ text: '❓ #41 Fix · ✓ Answered in Kairo', clearChoices: true })
     expect(
       ConnectorDeliverySchema.parse({
         deliveryId: 'd1',

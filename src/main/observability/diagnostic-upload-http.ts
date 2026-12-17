@@ -58,7 +58,7 @@ async function postRaw(
 
   let response: Response
   try {
-    // Route through Orca's proxy-aware main HTTP stack and never follow redirects with upload tokens.
+    // Route through Kairo's proxy-aware main HTTP stack and never follow redirects with upload tokens.
     response = await mainSessionFetch(parsed.href, {
       method: 'POST',
       headers,

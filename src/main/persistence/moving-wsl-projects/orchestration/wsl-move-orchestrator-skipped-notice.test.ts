@@ -1,4 +1,4 @@
-// Orca's own move tells the user which projects it left on this computer for a path conflict:
+// Kairo's own move tells the user which projects it left on this computer for a path conflict:
 // with no dialog, nothing else would say that they still open through the bridge.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -33,7 +33,7 @@ const movedLeaving = (left: typeof refused): WslMoveResult => ({
   refused: left
 })
 
-/** Whether Orca's own run, finding only `refused` left, would tell the user of it now. */
+/** Whether Kairo's own run, finding only `refused` left, would tell the user of it now. */
 function earnsLeftBehind(record: WslMoveOrchestratorRecord): boolean {
   const outcome = classifyWslMoveOutcome({
     outcome: 'refused',

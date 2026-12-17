@@ -20,17 +20,17 @@ export function localizeGitHubTargetError(message: string, t: Translate): string
     case GITHUB_CONNECTION_CHANGED:
       return t(
         'sourceControl.reviewErrors.connectionChanged',
-        'The Orca server connection changed. Try again.'
+        'The Kairo server connection changed. Try again.'
       )
     case GITHUB_TARGET_CHECK_TIMED_OUT:
       return t(
         'sourceControl.reviewErrors.targetCheckTimedOut',
-        'Timed out confirming the executing Orca server.'
+        'Timed out confirming the executing Kairo server.'
       )
     case GITHUB_DESKTOP_UPDATE_REQUIRED:
       return t(
         'sourceControl.reviewErrors.desktopUpdateRequired',
-        'Update Orca desktop to edit this item or load its repository options.'
+        'Update Kairo desktop to edit this item or load its repository options.'
       )
     default:
       return null

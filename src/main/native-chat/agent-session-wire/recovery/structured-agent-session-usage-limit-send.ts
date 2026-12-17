@@ -15,7 +15,7 @@ import {
 
 /** Sends per 10 s pass; 64 limited chats freed by one reset start over about 5 minutes. */
 const USAGE_LIMIT_CONTINUE_SENDS_PER_PASS = 2
-/** Restarts counted at once before the next stopped chat waits. Work Orca did not restart never
+/** Restarts counted at once before the next stopped chat waits. Work Kairo did not restart never
  *  counts: a host busier than this would hold a stopped chat for good. */
 const USAGE_LIMIT_CONTINUE_MAX_RESTARTS = 12
 /** One idle reading can fall between a turn's writes; a restart is done once it stays idle this long. */

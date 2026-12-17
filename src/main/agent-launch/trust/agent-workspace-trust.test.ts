@@ -107,7 +107,7 @@ describe('applyAgentWorkspaceTrust', () => {
     const forgedWorktreeKey = toClaudeTrustKey(forgedWorktree, keyStyle)
     const forgedWorktreesParentKey = toClaudeTrustKey(forgedWorktreesParent, keyStyle)
 
-    // Pre-seed only the worktree key (as older Orca did); mainRepo must still be added.
+    // Pre-seed only the worktree key (as older Kairo did); mainRepo must still be added.
     writeFileSync(
       join(childHome, '.claude.json'),
       JSON.stringify({ projects: { [wtKey]: { hasTrustDialogAccepted: true } } }),

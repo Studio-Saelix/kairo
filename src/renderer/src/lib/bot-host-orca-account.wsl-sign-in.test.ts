@@ -18,7 +18,7 @@ afterEach(() => {
 })
 
 describe('validateBotHostApprovalUrl', () => {
-  it('accepts production Orca Cloud approval pages by default and when configured', () => {
+  it('accepts production Kairo Cloud approval pages by default and when configured', () => {
     expect(validateBotHostApprovalUrl('https://login.onorca.dev/device?code=ABCD-1234')).toEqual({
       ok: true
     })
@@ -38,7 +38,7 @@ describe('validateBotHostApprovalUrl', () => {
     })
   })
 
-  it('accepts a configured staging Orca Cloud sign-in origin and rejects mismatched origins', async () => {
+  it('accepts a configured staging Kairo Cloud sign-in origin and rejects mismatched origins', async () => {
     const openUrl = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('api', { shell: { openUrl } })
     useAppStore.setState({
@@ -84,7 +84,7 @@ describe('validateBotHostApprovalUrl', () => {
     expect(openUrl).toHaveBeenCalledWith(stagingUrl)
   })
 
-  it('refuses non-Orca or spoofed URLs under both default and configured origins', () => {
+  it('refuses non-Kairo or spoofed URLs under both default and configured origins', () => {
     for (const configuredOrigin of [undefined, 'https://auth-staging.onorca.dev']) {
       for (const hostileUrl of [
         'http://login.onorca.dev/device?code=ABCD-1234',
@@ -138,8 +138,8 @@ describe('sign-in wait retry bounds', () => {
   })
 })
 
-describe('remote host Orca Cloud approval browser routing', () => {
-  it('opens Orca Cloud approval links in the desktop browser for SSH and headless hosts and blocks hostile origins', async () => {
+describe('remote host Kairo Cloud approval browser routing', () => {
+  it('opens Kairo Cloud approval links in the desktop browser for SSH and headless hosts and blocks hostile origins', async () => {
     const openUrl = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('api', { shell: { openUrl } })
     const approvalUrl = 'https://login.onorca.dev/device?code=ABCD-1234'

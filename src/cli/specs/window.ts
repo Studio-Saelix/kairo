@@ -4,7 +4,7 @@ import { LOCAL_COMMAND_FLAGS } from '../arguments/args'
 export const WINDOW_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['window', 'list'],
-    summary: 'List open Orca desktop windows',
+    summary: 'List open Kairo desktop windows',
     usage: 'orca window list [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS],
     notes: [
@@ -14,7 +14,7 @@ export const WINDOW_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['window', 'focus'],
-    summary: 'Focus an Orca desktop window (or reopen the main window)',
+    summary: 'Focus a Kairo desktop window (or reopen the main window)',
     usage: 'orca window focus <window> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'window'],
     positionalArgs: ['window'],
@@ -33,7 +33,7 @@ export const WINDOW_COMMAND_SPECS: CommandSpec[] = [
     booleanFlags: ['new-window', 'back', 'focus'],
     valueFlags: ['tab'],
     notes: [
-      "Moves a workspace tab (terminal, editor, chat), not a browser page. --tab takes the `tab <id>` shown by `orca terminal list`, or the id from the tab menu's Copy Tab ID.",
+      "Moves a workspace tab (terminal, editor, chat), not a browser page. --tab takes the `tab <id>` shown by `kairo terminal list`, or the id from the tab menu's Copy Tab ID.",
       '--window accepts a window key, a unique key prefix or a unique title from `orca window list`; it must be the workspace window or one of its tab windows. --back returns the tab to its workspace window.',
       'The tab moves without raising any window; --focus brings its new window forward.'
     ],

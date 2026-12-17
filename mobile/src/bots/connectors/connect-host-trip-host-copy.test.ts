@@ -7,7 +7,7 @@ vi.mock('../../platform/external-links/external-link', () => ({
   openExternalLink: async () => true
 }))
 
-const EXPIRED = 'The Google sign-in expired. Start again in Orca.'
+const EXPIRED = 'The Google sign-in expired. Start again in Kairo.'
 
 /** Starts a Google trip whose host answers the start with `status`. */
 async function startedWith(status: Record<string, unknown>) {

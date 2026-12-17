@@ -39,7 +39,7 @@ function finishedFine(block: NativeChatBlock): boolean {
 }
 
 /** On a phone a finished background command or subagent folds with its turn; one still running,
- *  failed or stopped stays out of the fold, as Orca cards always do. */
+ *  failed or stopped stays out of the fold, as Kairo cards always do. */
 export function mobileNativeChatOutlivesTurn(message: NativeChatMessage, shared: boolean): boolean {
   if (!shared || isNativeChatOrcaCard(message)) {
     return shared

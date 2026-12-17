@@ -29,7 +29,7 @@ export class LinearError extends Error {
   }
 }
 
-// A 2xx response whose body Orca could not read: the request was accepted, so a write may have committed.
+// A 2xx response whose body Kairo could not read: the request was accepted, so a write may have committed.
 export class ResponseUnreadableLinearError extends LinearError {
   constructor(message: string, details: LinearErrorDetails = {}) {
     super(message, details)

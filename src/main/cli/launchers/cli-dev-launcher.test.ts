@@ -52,7 +52,7 @@ describe.skipIf(process.platform === 'win32')('cli-dev-launcher POSIX shims', ()
         env: {
           PATH: `${path.dirname(process.execPath)}${path.delimiter}/usr/bin${path.delimiter}/bin`,
           EXPANDED: 'SHOULD_NOT_EXPAND',
-          ORCA_CLI_COMMAND: '/Applications/Orca.app/Contents/Resources/bin/orca'
+          ORCA_CLI_COMMAND: '/Applications/Kairo.app/Contents/Resources/bin/orca'
         },
         encoding: 'utf8'
       })

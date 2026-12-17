@@ -28,7 +28,7 @@ async function agyText(
   return blocks.map((block) => (block.type === 'text' ? block.text : '')).join('')
 }
 
-it('escapes quoted spans of the words, after any context Orca prepends, and nothing else', async () => {
+it('escapes quoted spans of the words, after any context Kairo prepends, and nothing else', async () => {
   const words = '/plan mine\nthem: /compact now'
   const quoted = [[words.indexOf('them'), words.length]] as const
   const own: AgentJournalMessageItem = {

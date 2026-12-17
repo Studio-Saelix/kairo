@@ -49,8 +49,8 @@ export function mergeCookieImportRecord(
 const fingerprintIdentity = (c: CookieFingerprint): string => `${c.n}\0${c.d}\0${c.p}`
 
 /**
- * Whether Orca's copy of a site moved since it was imported: an imported cookie now has another
- * value or is gone before its expiry, or a new HttpOnly cookie appeared (e.g. a sign-in in Orca).
+ * Whether Kairo's copy of a site moved since it was imported: an imported cookie now has another
+ * value or is gone before its expiry, or a new HttpOnly cookie appeared (e.g. a sign-in in Kairo).
  * Non-HttpOnly cookies added later (analytics, preferences) don't count.
  */
 export function siteChangedSinceImport(
@@ -72,10 +72,10 @@ export function siteChangedSinceImport(
   return imported.some((cookie) => {
     const hashes = currentHashes.get(fingerprintIdentity(cookie))
     if (hashes) {
-      // A live replacement with a new value is a change in Orca, even past the old expiry.
+      // A live replacement with a new value is a change in Kairo, even past the old expiry.
       return !hashes.has(cookie.h)
     }
-    // Expiring on its own isn't a change in Orca.
+    // Expiring on its own isn't a change in Kairo.
     return cookie.e === undefined || cookie.e > nowSeconds
   })
 }

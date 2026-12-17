@@ -1,7 +1,6 @@
 import { CrewChanges } from '../crew/crew-changes'
 import Database from '../../../sqlite/sync-database'
 import { WorkerChangeNotifier, type WorkerChangeDb } from './worker-change-notifier'
-import { MIOTSU_OBJECTIVE_SCHEMA_INDEXES } from './miotsu-objective-schema-indexes'
 import { isSqliteCorruption } from '../../../sqlite/sqlite-read-failure'
 import { isUnusableDatabaseError } from '../../../sqlite/versioned-cache-database'
 import { SqliteIdleShrinkTimer } from '../../../sqlite/row-cache/sqlite-idle-shrink-timer'

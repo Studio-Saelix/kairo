@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Proves that `systemd-run --user --scope --slice=<slice>` (the launch Orca uses for terminals and
+# Proves that `systemd-run --user --scope --slice=<slice>` (the launch Kairo uses for terminals and
 # provider owners on Linux) keeps the launched pid, inherited fds 3-7, and literal `${VAR}` args.
 # Run as the desktop user. Creates only a transient test slice/scope and a temp dir; both are removed on exit.
 set -u
@@ -28,7 +28,7 @@ if systemd-run --help 2>/dev/null | grep -q -- '--expand-environment='; then
   EXPAND_FLAG=(--expand-environment=no)
 fi
 
-# Same shape as Orca: user bus via XDG_RUNTIME_DIR, session bus address removed, env wrapper inside.
+# Same shape as Kairo: user bus via XDG_RUNTIME_DIR, session bus address removed, env wrapper inside.
 RUNTIME_DIR="/run/user/$(id -u)"
 for fd in 3 4 5 6 7; do : >"$TMP/fd$fd"; done
 (

@@ -1,5 +1,5 @@
 // E9: a paired client's automatic reads (catalog loads, status syncs, tagged as polls) never wake a
-// WSL host Orca stopped idle (waking may boot the distro); a person's call through the relay does.
+// WSL host Kairo stopped idle (waking may boot the distro); a person's call through the relay does.
 import { describe, expect, it, vi } from 'vitest'
 import { noteWslHostIdleStop } from './wsl-host-idle-stop'
 import { phoneWakeFor, WslHostPhoneGate } from './wsl-host-phone-reach'

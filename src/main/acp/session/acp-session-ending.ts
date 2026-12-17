@@ -69,7 +69,7 @@ export function closeAcpCompactingJournal(
 ): void {
   closeAcpSessionJournal(
     session,
-    `${session.spec.agent} ACP agent ${exited ? 'exited' : 'closed by Orca'}`,
+    `${session.spec.agent} ACP agent ${exited ? 'exited' : 'closed by Kairo'}`,
     undefined,
     exited && !session.closeRequested ? { state: 'interrupted', completedAt: at } : undefined,
     at

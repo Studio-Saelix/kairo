@@ -49,7 +49,7 @@ export type RuntimeMobileSessionProjectionHost = {
     getRows: (paneKey: string, terminalHandle: string | null) => AgentStatusIpcPayload[]
   ): RuntimeAgentRowSnapshot | null
   getTrackedTitle(ptyId: string | null): string | null
-  /** The options Orca launched the PTY's process with, while nobody has typed into it. */
+  /** The options Kairo launched the PTY's process with, while nobody has typed into it. */
   getUntypedLaunchSessionOptions(
     pty: RuntimePtyWorktreeRecord
   ): Readonly<Record<string, SessionOptionValue>> | undefined

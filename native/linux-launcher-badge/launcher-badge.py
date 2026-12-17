@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Orca Linux launcher badge helper.
+"""Kairo Linux launcher badge helper.
 
 Docks that implement the Unity LauncherEntry API (Ubuntu Dock, dash-to-dock,
 KDE Plasma task manager) draw a count bubble on an app icon when a session-bus
 peer emits ``com.canonical.Unity.LauncherEntry.Update`` for the app's desktop
 file. They drop the entry as soon as the emitting connection disappears, so the
-emitter must outlive the badge: this process holds one connection for Orca's
+emitter must outlive the badge: this process holds one connection for Kairo's
 lifetime, reads one non-negative integer per line from stdin and republishes
 it. EOF, SIGTERM or SIGINT hides the badge before exiting, so a crashed parent
 never leaves a stale count behind.
 
-A dock that restarts while Orca stays open (extension disabled and enabled,
+A dock that restarts while Kairo stays open (extension disabled and enabled,
 shell reload) comes back with no launcher state and has missed every earlier
 signal. Docks take the ``com.canonical.Unity`` bus name when they start, so the
 helper replays the current count each time that name gains an owner, the same

@@ -231,7 +231,10 @@ test.describe('cold server reboot with dead PTYs: every pane becomes startable',
   test('old desktop on new server: reboot with dead PTYs lets every split pane start a fresh terminal', async ({
     testRepoPath
   }, testInfo) => {
-    test.skip(packagedExecutableMissing, `${PACKAGED_EXECUTABLE_ENV} must point at a released Orca`)
+    test.skip(
+      packagedExecutableMissing,
+      `${PACKAGED_EXECUTABLE_ENV} must point at a released Kairo`
+    )
     test.setTimeout(360_000)
 
     const host = await startHeadlessOracleHost('electron')

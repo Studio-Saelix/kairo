@@ -1,7 +1,7 @@
 import type { CanUseTool, OnElicitation } from '@anthropic-ai/claude-agent-sdk'
 import type { ManagedProviderProcess } from '../provider-process/managed-provider-process'
 
-/** The reason Orca gives a Claude permission request's abort when the agent ended. The SDK aborts
+/** The reason Kairo gives a Claude permission request's abort when the agent ended. The SDK aborts
  *  every open request alike on end of output, as it aborts one Claude withdrew. */
 export const CLAUDE_AGENT_ENDED_ABORT = new Error('the Claude agent ended')
 

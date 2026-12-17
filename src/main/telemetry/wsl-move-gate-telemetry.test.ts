@@ -39,7 +39,7 @@ describe('wsl_move initiator', () => {
       return { outcome: 'moved', migrationId: 'm1', phase: 'retained', reloadRequired: true }
     })
     expect(seen).toEqual(['auto'])
-    // The window keeps Orca's own move out of the move dialog by this tag.
+    // The window keeps Kairo's own move out of the move dialog by this tag.
     expect(progress).toHaveBeenCalledWith({
       distro: 'Ubuntu',
       step: 'preparing',

@@ -154,7 +154,7 @@ export async function runTrackedWslMove(
     progress: (event) => {
       observed.phase = event.phase ?? observed.phase
       observed.bytesTotal = event.bytesTotal ?? observed.bytesTotal
-      // The window keeps Orca's own move out of the move dialog.
+      // The window keeps Kairo's own move out of the move dialog.
       deps.progress({ ...event, initiator })
     }
   }

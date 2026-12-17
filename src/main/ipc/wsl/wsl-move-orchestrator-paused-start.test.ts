@@ -12,7 +12,7 @@ function deps(
   return { quiesce: { sleepWorkspaces: sleep } }
 }
 
-describe("which of Orca's moves spend an attempt", () => {
+describe("which of Kairo's moves spend an attempt", () => {
   it('counts a refusal once the terminals were put to sleep (an automation started since the gate)', async () => {
     const sleep = vi.fn(async (_ids: readonly string[]): Promise<Slept> => ({
       failedWorktreeIds: []

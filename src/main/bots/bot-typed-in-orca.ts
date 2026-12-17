@@ -110,7 +110,7 @@ export function botMessageTypist(
 
 /** Typed by someone the host knows is not the owner: a teammate the agent is shared with, or a paired
  *  device (or an agent's CLI over its pairing) the host found on another account. Unlike
- *  `typedOnAnotherDevice`, a device the host couldn't compare with an account of its own (`orca serve`,
+ *  `typedOnAnotherDevice`, a device the host couldn't compare with an account of its own (`kairo serve`,
  *  an SSH or WSL host) is one its owner paired. Acting for the owner and the turn window keep the
  *  stricter `typedOnAnotherDevice` on purpose. */
 export function typedByKnownOther(

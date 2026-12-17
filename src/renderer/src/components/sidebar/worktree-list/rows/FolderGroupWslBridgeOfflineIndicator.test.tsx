@@ -145,7 +145,7 @@ describe("a leftover bridge folder group's header", () => {
   it('with moves paused, says so and offers only Remove', async () => {
     renderHeader(true, { acceptsNewWork: false })
     await openMenu()
-    expect(await screen.findByRole('menuitem', { name: 'Remove from Orca…' })).toBeTruthy()
+    expect(await screen.findByRole('menuitem', { name: 'Remove from Kairo…' })).toBeTruthy()
     expect(screen.queryByRole('menuitem', { name: 'Move to Ubuntu host…' })).toBeNull()
     expect(
       screen.getByText(

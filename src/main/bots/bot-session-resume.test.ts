@@ -118,7 +118,7 @@ it.each(['person', 'mail'] as const)(
     await chat.resumed()
     expect(await chat.turn()).toEqual({ soulSent: true, named: ['memory'] })
 
-    // An Orca restart forgets what the chat had.
+    // A Kairo restart forgets what the chat had.
     const restarted = bot('Be brief.', '- 2026-11-01 ships on Fridays', kind)
     await restarted.resumed()
     expect(await restarted.turn()).toEqual({ soulSent: true, named: ['soul', 'memory'] })

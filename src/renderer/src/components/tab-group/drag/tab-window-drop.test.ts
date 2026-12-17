@@ -151,7 +151,7 @@ describe('dropTabOutsideWindow', () => {
     } as unknown as typeof window.api
   }
 
-  it('opens a new tab window at the drop point when released over another Orca window that owns a different workspace', async () => {
+  it('opens a new tab window at the drop point when released over another Kairo window that owns a different workspace', async () => {
     // Window A (main) is maximized on display A (0..1920); Window B (win-b) is maximized on display B (1920..3840) owning workspace B.
     const snapshot: WindowOwnershipSnapshot = {
       claims: [

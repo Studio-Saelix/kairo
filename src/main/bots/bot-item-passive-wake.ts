@@ -1,4 +1,4 @@
-// Passive-wake decision for owner item status writes: suppresses owed mail when Orca would only
+// Passive-wake decision for owner item status writes: suppresses owed mail when Kairo would only
 // tell the bot to stay silent, while preserving Activity rows and truthful `woke` outcomes.
 import {
   isLiveBotItemWorker,

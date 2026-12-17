@@ -74,7 +74,7 @@ export async function dispatchSafely(
   }
 }
 
-/** `sent`, and where Orca's context ends in it. Its `quoted` spans place the quotes in `own`'s
+/** `sent`, and where Kairo's context ends in it. Its `quoted` spans place the quotes in `own`'s
  *  words, so they go only where those words can be found in `sent`. */
 export function dispatchedBody(
   own: AgentJournalMessageItem,

@@ -1,4 +1,4 @@
-// E9: a browser-host lease never dials a WSL host again once its Orca stopped it idle. Each dial
+// E9: a browser-host lease never dials a WSL host again once its Kairo stopped it idle. Each dial
 // spawns wsl.exe through the loopback bridge, which could boot the distro with no one asking.
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { RemoteRuntimeTransportSubscriptionCallbacks } from '../../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
@@ -66,7 +66,7 @@ beforeEach(() => {
 })
 
 it.each([true, false])(
-  'never dials a WSL host its Orca stopped idle (reconnect: %s), and ends the lease',
+  'never dials a WSL host its Kairo stopped idle (reconnect: %s), and ends the lease',
   async (reconnect) => {
     mocks.idleStopped = true
     const { lease, onFailure } = connection(reconnect)

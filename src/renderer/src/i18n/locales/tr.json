@@ -2846,7 +2846,7 @@
         "title": "{{name}} Kairo'ya taşınsın mı?",
         "allTitle": "{{count}} sunucu Kairo'ya taşınsın mı?",
         "line": "Kairo, bu ana makinenin MCP sunucu listesinde yeni veya mevcut bir girdi kullanır. Uygun kopyaları {{agents}} ayarlarından kaldırmaya çalışır. Kairo, bir ayar dosyasından girdi kaldırmadan önce o dosyayı yedekler.",
-        "allLine": "Kairo sunucuları tek tek taşır ve biri tamamlanamazsa durur. Sırası gelen her sunucu için bu ana makinenin MCP sunucu listesinde yeni veya mevcut bir girdi kullanır ve uygun kopyaları {{agents}} ayarlarından kaldırmaya çalışır. Orca, bir ayar dosyasından girdi kaldırmadan önce o dosyayı yedekler.",
+        "allLine": "Kairo sunucuları tek tek taşır ve biri tamamlanamazsa durur. Sırası gelen her sunucu için bu ana makinenin MCP sunucu listesinde yeni veya mevcut bir girdi kullanır ve uygun kopyaları {{agents}} ayarlarından kaldırmaya çalışır. Kairo, bir ayar dosyasından girdi kaldırmadan önce o dosyayı yedekler.",
         "confirm": "Taşı",
         "allTitle_one": "{{count}} sunucu Kairo'ya taşınsın mı?",
         "allTitle_other": "{{count}} sunucu Kairo'ya taşınsın mı?"
@@ -3044,7 +3044,6 @@
       "readyAnnouncement": "Hesap kontrolü tamamlandı. Onaylamak için e-posta adresinizi yazın.",
       "blocker": {
         "manualSupportDetail": "Hesabınızı silmenize e-postayla yardımcı olacağız.",
-        "emailSupport": "help@stably.ai adresine e-posta gönder",
         "ownerTitle": "{{name}} ekibinin sahibisiniz",
         "ownerTitleGeneric": "Bir ekibin sahibisiniz",
         "memberTitle": "{{name}} ekibindesiniz",
@@ -3205,7 +3204,6 @@
         "secretsTitle": "Gizli bilgiler",
         "descriptionShort": "Bir terminal veya ajan başlatıldığında her ana makinede çözümlenir.",
         "readySummary": "{{total}} öğeden {{ready}} tanesi hazır",
-        "docsLink": "Belgeler",
         "targetHost": "Ana makinedeki bağlamalar",
         "checkShort": "Kontrol et",
         "emptyState": "Henüz gizli bilgi yok",
@@ -9047,14 +9045,6 @@
           "notImported": "İçe aktarılmadı",
           "notImportedHint": "Bu ayarların Kairo’da karşılığı yok ve ayarlar kaydedilmeyecek."
         },
-        "SidebarFeedbackDialog": {
-          "updateFirstTitle": "Önce Kairo güncellensin mi?",
-          "updateFirstDescription": "Yeni sürüm {{version}} çıktı ve bu sorunu zaten düzeltmiş olabilir.",
-          "updateFirstScreenshotsLost": "Ekran görüntüleri yeniden başlatmadan sonra korunmaz.",
-          "sendAnyway": "Yine de gönder",
-          "updateFirstStopped": "Güncelleme tamamlanamadı.",
-          "updateFirstTextKept": "Bir sonraki geri bildiriminizde metniniz yerinde olacak."
-        },
         "SidebarFilter": {
           "e3b3898218": "Proje ekle",
           "92a23e6d07": "Filtreleri sıfırla",
@@ -14795,7 +14785,7 @@
           "restarting": "Yeniden başlatılıyor…",
           "updated": "Güncellendi",
           "failed": "Güncelleme başarısız oldu",
-          "nodeServerHelp": "Sunucuya yeni Kairo sürümünü kurun, ardından orca serve komutunu yeniden başlatın.",
+          "nodeServerHelp": "Sunucuya yeni Kairo sürümünü kurun, ardından kairo serve komutunu yeniden başlatın.",
           "updaterNotStartedHelp": "Bu sunucudaki Kairo güncelleyicisini başlatmadı. Kairo'yı orada yeniden başlatıp tekrar kontrol edin ya da sunucuda güncelleyin.",
           "headlessServeHelp": "Bu sunucu kairo serve komutunu bir güncelleme denetleyicisi olmadan çalıştırıyor. Kairo'yı sunucuda güncelleyin, ardından hizmetini yeniden başlatın.",
           "systemPackageHelp": "Kairo'yı sunucuda paket yöneticisiyle güncelleyin; örneğin .deb veya .rpm için apt ya da dnf ile.",
@@ -15222,9 +15212,6 @@
           "keywordUpload": "yükle",
           "09f41ce46c": "Artifact'ler düğmesini göster",
           "7b2b114099": "Artifact'leri aç"
-        },
-        "orcaAccount": {
-          "mdmManaged": "Kuruluşunuz bu cihazda oturum açmanızı zorunlu kılıyor."
         },
         "automations": {
           "showButtonDescription": "Otomasyonlar kısayolunu kenar çubuğunda gösterin.",
@@ -21906,8 +21893,7 @@
         },
         "PluginListRow": {
           "official": "Resmi"
-        },
-        "PluginListGroup": {}
+        }
       },
       "terminalPane": {
         "useManualTerminalWorktreeParking": {
@@ -26028,12 +26014,6 @@
           "sectionDescription": "{{host}} üzerindeki ajan ve terminaller için gönderilen uyarılar.",
           "loadFailed": "{{host}} üzerindeki bildirim ayarları yüklenemedi.",
           "retry": "Yeniden dene"
-        }
-      },
-      "orcaAccount": {
-        "server": {
-          "wslConnecting": "{{host}} ana makinesine bağlanıyor…",
-          "wslNotConnected": "Kairo hesabını görmek veya oturum açmak için Ayarlar → Uzak Kairo sunucuları bölümünden {{host}} ana makinesini bağlayın."
         }
       },
       "hostScope": {
@@ -32908,7 +32888,7 @@
         "reconnecting": "{{host}} bağlantısının yeniden kurulması bekleniyor…",
         "reconnectingNext": "{{host}} yeniden bağlandığında Kairo, Slack'i tekrar kontrol eder.",
         "offline": "Kairo, {{host}} sunucusuna ulaşamıyor.",
-        "offlineNext": "{{host}} üzerinde Kairo'nın çalıştığını kontrol edip yeniden bağlanın. {{host}} yeniden bağlandığında Orca, Slack'i tekrar kontrol eder.",
+        "offlineNext": "{{host}} üzerinde Kairo'nın çalıştığını kontrol edip yeniden bağlanın. {{host}} yeniden bağlandığında Kairo, Slack'i tekrar kontrol eder.",
         "otherUser": "Bağlantıyı başka bir Slack hesabı onayladı.",
         "otherUserNext": "Slack bağlantısını başka bir hesap onayladığı için {{bot}} sizin adınıza işlem yapamıyor. Yeni bir bağlantı alın ve kendi Slack hesabınızda oturum açtıktan sonra onaylayın.",
         "expired": "Slack oturum açma işlemi tamamlanmadı.",

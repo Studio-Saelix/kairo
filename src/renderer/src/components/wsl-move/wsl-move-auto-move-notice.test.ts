@@ -26,7 +26,7 @@ async function load() {
   return (await import('./wsl-move-auto-move-notice')).showWslAutoMoveNotices
 }
 
-describe('the notice for what Orca moved on its own', () => {
+describe('the notice for what Kairo moved on its own', () => {
   beforeEach(() => {
     toast.mockReset()
     toast.dismiss.mockReset()

@@ -34,7 +34,8 @@ function defaultAppDataPath(home: string): string {
 function resolveProfileStatePaths(userDataPath?: string): ProfileStatePaths {
   const home = homedir()
   const hasEnv = hasAppEnvironment()
-  const userData = userDataPath ?? (hasEnv ? getCanonicalUserDataPath() : join(home, APPLICATION_HOME))
+  const userData =
+    userDataPath ?? (hasEnv ? getCanonicalUserDataPath() : join(home, APPLICATION_HOME))
   const appData = hasEnv ? getAppEnvironment().getPath('appData') : defaultAppDataPath(home)
   return {
     userData,

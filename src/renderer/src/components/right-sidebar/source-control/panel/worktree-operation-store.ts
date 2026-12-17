@@ -40,7 +40,7 @@ export type OrcaRebaseMarker = {
   upstreamOid: string
   state: 'done' | 'active'
   behind?: number
-  // Resulting local HEAD of the proven Orca rebase; required for collision Force Push promotion.
+  // Resulting local HEAD of the proven Kairo rebase; required for collision Force Push promotion.
   headOid?: string
 }
 

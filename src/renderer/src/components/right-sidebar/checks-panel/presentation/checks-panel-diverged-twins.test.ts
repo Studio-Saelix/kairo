@@ -43,7 +43,7 @@ function stateFor(status: GitUpstreamStatus, rebase = marker, pushTarget?: GitPu
 }
 
 describe('Checks panel diverged twins', () => {
-  it('offers Pull unless Orca rebase produced the exact local tip', () => {
+  it('offers Pull unless Kairo rebase produced the exact local tip', () => {
     expect(stateFor(twins, null)).toMatchObject({
       title: 'Branch has diverged',
       description:

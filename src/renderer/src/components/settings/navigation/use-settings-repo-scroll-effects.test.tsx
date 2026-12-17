@@ -16,7 +16,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const TARGET_TITLE = 'Delete Orca chats when a workspace is deleted'
+const TARGET_TITLE = 'Delete Kairo chats when a workspace is deleted'
 const TARGET_ID = `settings-title:${TARGET_TITLE}`
 
 function renderAgentsDeepLink(options?: {

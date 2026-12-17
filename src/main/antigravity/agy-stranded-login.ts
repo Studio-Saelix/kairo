@@ -1,8 +1,8 @@
 // agy treats any failed keychain write as a lost keychain: it moves the shared login into the
 // token file of the app-data folder it runs with and deletes the keychain item. Chats refresh the
 // same token at the same moment and race on that write (#60728), and a chat's folder is a slot no
-// other agy reads. Orca publishes that login to agy's own token file, where the fallback of an agy
-// run outside Orca leaves it and every agy finds it.
+// other agy reads. Kairo publishes that login to agy's own token file, where the fallback of an agy
+// run outside Kairo leaves it and every agy finds it.
 
 import type { Dirent } from 'node:fs'
 import { readdir, rm, stat, unlink, writeFile } from 'node:fs/promises'
@@ -25,7 +25,7 @@ import {
 } from './native-credential-slot'
 
 const TOKEN_FILE = 'antigravity-oauth-token'
-/** Left where Orca starts agy on its legacy login with no login file. A login beside one is agy's
+/** Left where Kairo starts agy on its legacy login with no login file. A login beside one is agy's
  *  own fallback write, to recover; one without is never recovered, whoever wrote it. */
 export const AGY_NO_LOGIN_MARKER = `${TOKEN_FILE}.orca-empty`
 const STAT_BATCH = 64
@@ -34,7 +34,7 @@ type KeychainItem = 'present' | 'absent' | 'locked'
 /** `unpublished`: a stranded login is still to publish, so look again. */
 type Outcome = 'published' | 'none' | 'unpublished'
 
-// Elsewhere agy's keyring writes don't race, and on a file-store host a slot's login is Orca's copy.
+// Elsewhere agy's keyring writes don't race, and on a file-store host a slot's login is Kairo's copy.
 const strandsLoginsHere = (env: NodeJS.ProcessEnv = process.env): boolean =>
   process.platform === 'darwin' && !forcesAntigravityFileStore(env)
 
@@ -46,7 +46,7 @@ const mtimeMs = (path: string): Promise<number | null> =>
 
 const marker = (folder: string): string => join(folder, AGY_NO_LOGIN_MARKER)
 
-/** Records that Orca left no login in `folder`, so one found there later is agy's own. */
+/** Records that Kairo left no login in `folder`, so one found there later is agy's own. */
 export async function markAgyLoginAbsent(
   folder: string,
   env: NodeJS.ProcessEnv = process.env
@@ -63,7 +63,7 @@ export async function markAgyLoginAbsent(
   )
 }
 
-/** For a `folder` whose later login isn't to be recovered: a copy Orca is about to make, or what
+/** For a `folder` whose later login isn't to be recovered: a copy Kairo is about to make, or what
  *  agy on its unified login strands there. */
 export async function unmarkAgyLoginAbsent(folder: string): Promise<void> {
   if (process.platform === 'darwin') {
@@ -177,8 +177,8 @@ async function publishInTurn(
       return 'unpublished'
     }
     // Claimed before the publish, and published only from a slot this call claimed, so a later
-    // sign-out is never undone from a login a running chat still keeps here. Orca stopping between
-    // the two leaves that login unpublished, as it was before Orca recovered any.
+    // sign-out is never undone from a login a running chat still keeps here. Kairo stopping between
+    // the two leaves that login unpublished, as it was before Kairo recovered any.
     const mine = await claimed(stranded)
     if (!login) {
       return 'none'
@@ -226,7 +226,7 @@ export async function publishStrandedAgyLogin(
   }
   const checkKeychain = keychainItem ?? (() => agyKeychainLogin(userHome, env))
   // Unqueued when nothing is stranded, as at nearly every chat start. A folder mid-publish waits
-  // its turn, so Orca never copies a login in just before the marker is put back.
+  // its turn, so Kairo never copies a login in just before the marker is put back.
   if (
     !folders.some((folder) => claiming.has(folder)) &&
     (await strandedLogins(folders)).length === 0
@@ -239,7 +239,7 @@ export async function publishStrandedAgyLogin(
 export const antigravitySessionSlotsRoot = (dataDirectory: string): string =>
   join(dataDirectory, 'agy-sessions')
 
-/** `publishStrandedAgyLogin` over every chat slot under Orca's `dataDirectory`, for a caller that
+/** `publishStrandedAgyLogin` over every chat slot under Kairo's `dataDirectory`, for a caller that
  *  just read whether agy has its keychain item. True when a login was published. */
 export async function publishStrandedAgyLoginFromSlots(
   dataDirectory: string,

@@ -161,7 +161,7 @@ export const getAccountsOpencodeSearchEntries = createLocalizedCatalog(() => [
     ),
     description: translate(
       'auto.components.settings.AccountsPane.opencodeGo.apiKey.description',
-      'Optional override. Orca otherwise uses the key OpenCode saved when you ran /connect, then OPENCODE_API_KEY.'
+      'Optional override. Kairo otherwise uses the key OpenCode saved when you ran /connect, then OPENCODE_API_KEY.'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.accounts.search.8dcbef1856', 'opencode', {

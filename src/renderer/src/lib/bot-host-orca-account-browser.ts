@@ -31,7 +31,7 @@ export const MAX_SIGN_IN_FOLLOW_MS = 15 * 60_000
 
 export type OpenApprovalPageResult = { ok: true } | { ok: false; error: string | null }
 
-/** Only Orca Cloud's own page may open in this computer's default browser for a remote host. */
+/** Only Kairo Cloud's own page may open in this computer's default browser for a remote host. */
 export function validateBotHostApprovalUrl(
   url: string,
   configuredSignInOrigin: string | null | undefined = useAppStore.getState().orcaProfileAuthStatus

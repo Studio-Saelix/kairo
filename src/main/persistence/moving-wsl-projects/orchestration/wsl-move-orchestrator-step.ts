@@ -105,11 +105,11 @@ async function settle<T extends WslMovePreview | WslMoveResult>(
 }
 
 /**
- * `away`: Orca's own move was due but the user is at the computer (why); nothing was touched or
+ * `away`: Kairo's own move was due but the user is at the computer (why); nothing was touched or
  * spent, and the caller checks again later.
  */
 /**
- * Why Orca's own step stopped short, to check again soon: the user was at the computer (`away`
+ * Why Kairo's own step stopped short, to check again soon: the user was at the computer (`away`
  * names how present), or its re-check could not tell whether the distro runs (`unverified`).
  * `held`: a timer step that learned nothing (no host up), which leaves any re-check as it was.
  */
@@ -224,7 +224,7 @@ export async function runWslMoveOrchestratorStep(
   if (trigger !== 'user' && !record.userAsked && !ports.autoMovesBridgeProjects()) {
     return
   }
-  // Stage 2 runs for this distro: a forever-park an older build stored from Orca's own attempts is
+  // Stage 2 runs for this distro: a forever-park an older build stored from Kairo's own attempts is
   // told of now (once), never while Stage 2 is off or for a step the user asked for.
   const told = trigger === 'user' ? record : withWslMoveStoredParkTold(record)
   if (told !== record) {
@@ -241,7 +241,7 @@ export async function runWslMoveOrchestratorStep(
     // Nothing learned about the user or the distro: a re-check waiting for the user stays armed.
     return { held: true }
   }
-  // Orca's own move sleeps the user's terminals: never while they are at the computer. Before the
+  // Kairo's own move sleeps the user's terminals: never while they are at the computer. Before the
   // host is touched or an attempt is spent; the caller checks again later.
   const own = trigger !== 'user' && !record.userAsked
   const present = own ? userPresent(ports) : undefined
@@ -297,7 +297,7 @@ export async function runWslMoveOrchestratorStep(
     : undefined
   // The port asks this just before the driver claims the run, and the driver again right before it
   // pauses anything: a kill switch that landed during the preview, the pane wait or the driver's
-  // preparation still stops Orca's own move there, and so does the user's return.
+  // preparation still stops Kairo's own move there, and so does the user's return.
   let cameBack: WslMoveOrchestratorStepEnd
   const stillWanted = (): boolean => {
     if (changedUnder(started) || (initiator === 'auto' && !ports.autoMovesBridgeProjects())) {
@@ -331,7 +331,7 @@ export async function runWslMoveOrchestratorStep(
   return undefined
 }
 
-/** Why Orca's own move waits, or nothing when the user is away and it may go ahead. */
+/** Why Kairo's own move waits, or nothing when the user is away and it may go ahead. */
 function userPresent(
   ports: Pick<WslMoveOrchestratorPorts, 'presence'>
 ): WslMoveOrchestratorStepEnd {

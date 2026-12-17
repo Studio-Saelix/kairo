@@ -18,7 +18,7 @@ it('reads the ask a tool-free run launches with, not its chat’s full access (#
 })
 
 it.each(['auto', 'full-access', 'own'] as const)(
-  'runs a Codex look-around’s turns asking, not its bot’s %s, so Orca’s allow-list answers its approvals',
+  'runs a Codex look-around’s turns asking, not its bot’s %s, so Kairo’s allow-list answers its approvals',
   async (permissionMode) => {
     const record = { sessionId: 'look-1', provider: 'codex', permissionMode }
     await expect(structuredAgentSessionLaunchPermission(deps, record)).resolves.toBe('ask')

@@ -18,14 +18,14 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['target'],
     notes: [
       'Without --new-window, starts Kairo without taking the foreground and does nothing when a Kairo window is already open. Agents should run it only when the user asks or `kairo status --json` reports Kairo is not running or still cannot connect after about 30 seconds of retries, never to retry a failed command.',
-      'With --new-window <project|workspace> or --new-window --bot <bot>, opens that project, workspace, or bot in its own desktop window (starting Orca first if needed). Pass --project, --worktree, or --bot to disambiguate, and --host when the same target exists on multiple hosts.'
+      'With --new-window <project|workspace> or --new-window --bot <bot>, opens that project, workspace, or bot in its own desktop window (starting Kairo first if needed). Pass --project, --worktree, or --bot to disambiguate, and --host when the same target exists on multiple hosts.'
     ],
     examples: [
       'kairo open',
       'kairo open --json',
-      'orca open --new-window acme-api',
-      'orca open --new-window branch:fix-login',
-      'orca open --new-window --bot layout-owner'
+      'kairo open --new-window acme-api',
+      'kairo open --new-window branch:fix-login',
+      'kairo open --new-window --bot layout-owner'
     ]
   },
   ...SERVE_COMMAND_SPECS,
@@ -109,7 +109,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'Needs an explicit workspace: --worktree current and active are refused, and the error names the selector they resolve to right now, as `git worktree remove` needs a path. For a non-root folder workspace, removes its Kairo entry and stops its sessions without deleting the folder or touching Git. The folder project root cannot be removed with this command. For a group folder workspace (folder:<id>, or a path:/name: selector that matches one), Kairo forgets it and the folder stays on disk; --delete-branch is refused; --run-hooks runs its group Archive script on supported hosts.',
       'Use --worktree "id:<full-instance-id>" with the full id from kairo worktree list --json to select one folder workspace; several entries can share the same path.',
-      'Works from a terminal or agent session inside the workspace it removes: after every check passes, Orca answers with removing: true and stopsCaller: true, then stops that workspace, the caller included, and removes it. A failure after that answer keeps the workspace and reaches only the Orca log. An Orca too old to answer first refuses instead.',
+      'Works from a terminal or agent session inside the workspace it removes: after every check passes, Kairo answers with removing: true and stopsCaller: true, then stops that workspace, the caller included, and removes it. A failure after that answer keeps the workspace and reaches only the Kairo log. A Kairo too old to answer first refuses instead.',
       'Repo-defined orca.yaml archive hooks are skipped unless --run-hooks is passed.',
       'With --run-hooks, a failed archive hook blocks the removal: nothing is stopped, deleted or deregistered, and the command exits non-zero with error code worktree_archive_hook_failed. --force does not waive this.',
       'Pass --allow-failed-archive-hook to delete anyway after the hook has run and failed; the waived failure is reported back on result.archiveHookOverride. It requires --run-hooks and is rejected without it, because with no hook running there is no failure to waive.',

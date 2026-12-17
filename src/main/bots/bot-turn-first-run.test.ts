@@ -1,4 +1,4 @@
-// First-run rules ask a bot to write SOUL.md only while it is confirmed missing or Orca's seed (#52596);
+// First-run rules ask a bot to write SOUL.md only while it is confirmed missing or Kairo's seed (#52596);
 // any other SOUL.md, or one that could not be read, gets the append-only rule.
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'

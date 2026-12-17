@@ -166,7 +166,7 @@ export async function assertProjectHostSetupMutationRuntimeCapabilities(
     await assertRuntimeEnvironmentCapability(
       target.environmentId,
       PROJECT_FOLDER_LINK_RUNTIME_CAPABILITY,
-      'Update Orca on this host to link folder projects.',
+      'Update Kairo on this host to link folder projects.',
       15_000
     )
   }

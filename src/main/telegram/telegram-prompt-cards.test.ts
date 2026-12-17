@@ -163,7 +163,7 @@ it('closes Telegram prompt cards when answered elsewhere, superseded, or their t
   h.emit(GROUP, { kind: 'prompt', prompt: approval('p-g', 'masked', 'orca') })
   h.emit(GROUP, { kind: 'prompt', prompt: approval('p-g', 'masked', 'orca') })
   await vi.waitFor(() => expect(h.sent('first summary')).toHaveLength(1))
-  await vi.waitFor(() => expect(h.sent('Needs attention in Orca.')).toHaveLength(1))
+  await vi.waitFor(() => expect(h.sent('Needs attention in Kairo.')).toHaveLength(1))
 
   h.emit(DM, { kind: 'prompt', prompt: approval('p-2', 'second') })
   await vi.waitFor(() =>
@@ -177,7 +177,7 @@ it('closes Telegram prompt cards when answered elsewhere, superseded, or their t
   h.emit(DM, { kind: 'turn-started', at: 200 })
   h.emit(DM, { kind: 'turn-ended', turnId: 100, stopReason: 'success', at: 210 })
   await vi.waitFor(() => expect(h.sent('second summary')).toHaveLength(1))
-  // Once posted, a tap still reaches Orca, so the old end left the card open.
+  // Once posted, a tap still reaches Kairo, so the old end left the card open.
   h.setNextAnswer({ outcome: 'refused', reason: 'agent_not_reachable' })
   await vi.waitFor(async () => {
     await h.tap('second summary')
@@ -200,7 +200,7 @@ it('closes Telegram prompt cards when answered elsewhere, superseded, or their t
     answeredWith: 'Allow'
   })
   await vi.waitFor(() =>
-    expect(h.edits('third summary')).toEqual(['third\n\nthird summary\n\n✓ Allow in Orca'])
+    expect(h.edits('third summary')).toEqual(['third\n\nthird summary\n\n✓ Allow in Kairo'])
   )
 })
 
@@ -246,7 +246,7 @@ it('closes a Telegram card whose prompt was answered while the card was still po
   release()
 
   await vi.waitFor(() =>
-    expect(h.edits('race summary')).toEqual(['race\n\nrace summary\n\n✓ Allow in Orca'])
+    expect(h.edits('race summary')).toEqual(['race\n\nrace summary\n\n✓ Allow in Kairo'])
   )
 })
 

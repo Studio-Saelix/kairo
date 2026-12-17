@@ -74,7 +74,7 @@ const createAuthStatusReader: StateCreator<
       })
       .catch((err: unknown) => {
         if (pending === request) {
-          console.error('Failed to fetch Orca profile auth status:', err)
+          console.error('Failed to fetch Kairo profile auth status:', err)
           set({ orcaProfileAuthStatusError: formatAuthStatusError(err) })
         }
         return null

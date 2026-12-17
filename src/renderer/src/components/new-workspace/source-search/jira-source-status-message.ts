@@ -5,7 +5,7 @@ import type { JiraUrlSourceState } from './use-jira-url-source'
 export function getJiraSourceStatusMessage(
   jiraSource: JiraUrlSourceState,
   t: Translate = translate,
-  /** Set when the source runs on a relayed WSL host: Jira is connected in Orca on this machine. */
+  /** Set when the source runs on a relayed WSL host: Jira is connected in Kairo on this machine. */
   relayedWslMachine: string | null = null
 ): string {
   if (jiraSource.loading) {
@@ -19,7 +19,7 @@ export function getJiraSourceStatusMessage(
       return relayedWslMachine
         ? t(
             'auto.components.new.workspace.SmartWorkspaceNameField.jiraDisconnectedRelayedWsl',
-            'Connect Jira for this project’s WSL host in Orca on {{machine}} to link this issue',
+            'Connect Jira for this project’s WSL host in Kairo on {{machine}} to link this issue',
             { machine: relayedWslMachine }
           )
         : t(

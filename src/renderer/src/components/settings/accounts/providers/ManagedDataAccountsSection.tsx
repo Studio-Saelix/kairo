@@ -151,7 +151,7 @@ export function ManagedDataAccountsSection({
               <p>
                 {t(
                   'accounts.managedData.upgrade',
-                  'If accounts do not appear, update or restart the Orca host.'
+                  'If accounts do not appear, update or restart the Kairo host.'
                 )}
               </p>
             )}

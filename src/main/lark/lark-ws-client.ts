@@ -1,6 +1,6 @@
 /**
- * Minimal Feishu/Lark WebSocket Long Connection client over `ws` + Orca's proxy-aware network stack.
- * Replaces `@larksuiteoapi/node-sdk` WSClient + EventDispatcher for Orca's Lark connector.
+ * Minimal Feishu/Lark WebSocket Long Connection client over `ws` + Kairo's proxy-aware network stack.
+ * Replaces `@larksuiteoapi/node-sdk` WSClient + EventDispatcher for Kairo's Lark connector.
  *
  * Protocol reference (@larksuiteoapi/node-sdk@1.77.0 lib/index.js):
  * - Event envelope unwrap & dispatch (RequestHandle.parse / EventDispatcher): 100893-100916, 101100-101123

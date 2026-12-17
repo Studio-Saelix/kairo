@@ -130,7 +130,7 @@ export function remoteRuntimeRecoveryCopy(
         ),
         body: t(
           'auto.components.terminal.pane.TerminalRemoteRuntimeReconnectBanner.terminalNotFoundBody',
-          'Orca reattaches it when it comes back. Reconnect to try now.'
+          'Kairo reattaches it when it comes back. Reconnect to try now.'
         )
       }
   }

@@ -1654,9 +1654,9 @@
         "foundTaken": "Ya agregado",
         "addMany_one": "Agregar {{count}} servidor",
         "addMany_other": "Agregar {{count}} servidores",
+        "addMany_many": "Agregar {{count}} servidores",
         "found_one": "Se encontró {{count}} servidor",
         "found_other": "Se encontraron {{count}} servidores",
-        "addMany_many": "Agregar {{count}} servidores",
         "found_many": "Se encontraron {{count}} servidores"
       },
       "empty": {
@@ -1667,9 +1667,9 @@
         "copyNote": "Copia las direcciones y los comandos de {{host}}. Las claves guardadas y los inicios de sesión no se copian.",
         "copied_one": "Se copió {{count}} servidor de {{host}}",
         "copied_other": "Se copiaron {{count}} servidores de {{host}}",
+        "copied_many": "Se copiaron {{count}} servidores de {{host}}",
         "copiedPartial": "Se copiaron {{copied}} de {{total}} servidores antes de un error: {{reason}}",
-        "copyProgress": "Copiando servidores de {{host}} ({{done}} de {{total}})… Las claves guardadas y los inicios de sesión no se copian.",
-        "copied_many": "Se copiaron {{count}} servidores de {{host}}"
+        "copyProgress": "Copiando servidores de {{host}} ({{done}} de {{total}})… Las claves guardadas y los inicios de sesión no se copian."
       },
       "addServer": "Agregar un servidor",
       "toast": {
@@ -1708,37 +1708,37 @@
         "repoOff": "{{name}} desactivado en {{repo}}",
         "someOn_one": "{{name}} activado para {{count}} agente",
         "someOn_other": "{{name}} activado para {{count}} agentes",
+        "someOn_many": "{{name}} activado para {{count}} agentes",
         "someOff_one": "{{name}} desactivado para {{count}} agente",
         "someOff_other": "{{name}} desactivado para {{count}} agentes",
+        "someOff_many": "{{name}} desactivado para {{count}} agentes",
         "addedMany_one": "Se agregó {{count}} servidor",
         "addedMany_other": "Se agregaron {{count}} servidores",
+        "addedMany_many": "Se agregaron {{count}} servidores",
         "newSessionsAllBusy_one": "Se aplica a las sesiones nuevas. {{count}} sesión en ejecución sigue trabajando.",
         "newSessionsAllBusy_other": "Se aplica a las sesiones nuevas. {{count}} sesiones en ejecución siguen trabajando.",
+        "newSessionsAllBusy_many": "Se aplica a las sesiones nuevas. {{count}} sesiones en ejecución siguen trabajando.",
         "newSessionsSomeBusy_one": "Se aplica a las sesiones nuevas. {{count}} sigue trabajando.",
         "newSessionsSomeBusy_other": "Se aplica a las sesiones nuevas. {{count}} siguen trabajando.",
+        "newSessionsSomeBusy_many": "Se aplica a las sesiones nuevas. {{count}} siguen trabajando.",
         "staleTerminalsAllBusy_one": "{{count}} sesión en ejecución sigue trabajando. Reiníciala cuando esté inactiva para volver a conectar los servidores MCP de Kairo.",
         "staleTerminalsAllBusy_other": "{{count}} sesiones en ejecución siguen trabajando. Reinícialas cuando estén inactivas para volver a conectar los servidores MCP de Kairo.",
+        "staleTerminalsAllBusy_many": "{{count}} sesiones en ejecución siguen trabajando. Reinícialas cuando estén inactivas para volver a conectar los servidores MCP de Kairo.",
         "staleTerminalsRestartSomeAndBusy_one": "{{restartable}} inactivas se pueden reanudar aquí, {{busy}} siguen trabajando y 1 debes reiniciarla tú.",
         "staleTerminalsRestartSomeAndBusy_other": "{{restartable}} inactivas se pueden reanudar aquí, {{busy}} siguen trabajando y {{count}} debes reiniciarlas tú.",
+        "staleTerminalsRestartSomeAndBusy_many": "{{restartable}} inactivas se pueden reanudar aquí, {{busy}} siguen trabajando y {{count}} debes reiniciarlas tú.",
         "staleTerminalsRestartIdleBusy_one": "{{restartable}} inactivas se pueden reanudar aquí. {{count}} sigue trabajando.",
         "staleTerminalsRestartIdleBusy_other": "{{restartable}} inactivas se pueden reanudar aquí. {{count}} siguen trabajando.",
+        "staleTerminalsRestartIdleBusy_many": "{{restartable}} inactivas se pueden reanudar aquí. {{count}} siguen trabajando.",
         "restarted_one": "Se reinició {{count}} sesión",
         "restarted_other": "Se reiniciaron {{count}} sesiones",
+        "restarted_many": "Se reiniciaron {{count}} sesiones",
         "restartedSkippedDetail_one": "Se omitió {{count}} sesión porque sigue trabajando o no se puede reanudar.",
         "restartedSkippedDetail_other": "Se omitieron {{count}} sesiones porque siguen trabajando o no se pueden reanudar.",
+        "restartedSkippedDetail_many": "Se omitieron {{count}} sesiones porque siguen trabajando o no se pueden reanudar.",
         "restartNone": "No se reinició ninguna sesión",
         "restartIdle_one": "Reiniciar {{count}} sesión inactiva",
         "restartIdle_other": "Reiniciar {{count}} sesiones inactivas",
-        "someOn_many": "{{name}} activado para {{count}} agentes",
-        "someOff_many": "{{name}} desactivado para {{count}} agentes",
-        "addedMany_many": "Se agregaron {{count}} servidores",
-        "newSessionsAllBusy_many": "Se aplica a las sesiones nuevas. {{count}} sesiones en ejecución siguen trabajando.",
-        "newSessionsSomeBusy_many": "Se aplica a las sesiones nuevas. {{count}} siguen trabajando.",
-        "staleTerminalsAllBusy_many": "{{count}} sesiones en ejecución siguen trabajando. Reinícialas cuando estén inactivas para volver a conectar los servidores MCP de Kairo.",
-        "staleTerminalsRestartSomeAndBusy_many": "{{restartable}} inactivas se pueden reanudar aquí, {{busy}} siguen trabajando y {{count}} debes reiniciarlas tú.",
-        "staleTerminalsRestartIdleBusy_many": "{{restartable}} inactivas se pueden reanudar aquí. {{count}} siguen trabajando.",
-        "restarted_many": "Se reiniciaron {{count}} sesiones",
-        "restartedSkippedDetail_many": "Se omitieron {{count}} sesiones porque siguen trabajando o no se pueden reanudar.",
         "restartIdle_many": "Reiniciar {{count}} sesiones inactivas"
       },
       "fileAgent": {
@@ -1813,10 +1813,10 @@
         "moved": "{{name}} movido a Kairo",
         "movedMany_one": "{{count}} servidor movido a Kairo",
         "movedMany_other": "{{count}} servidores movidos a Kairo",
+        "movedMany_many": "{{count}} servidores movidos a Kairo",
         "movedPartial": "Se movieron {{moved}} de {{total}} servidores antes de un error: {{reason}}",
         "summary_one": "Se encontró {{count}} servidor en {{agents}}",
         "summary_other": "Se encontraron {{count}} servidores en {{agents}}",
-        "movedMany_many": "{{count}} servidores movidos a Kairo",
         "summary_many": "Se encontraron {{count}} servidores en {{agents}}"
       },
       "signedInToast": "Sesión iniciada en {{name}}",
@@ -1845,8 +1845,8 @@
       "move": {
         "title": "¿Mover {{name}} a Kairo?",
         "allTitle": "¿Mover {{count}} servidores a Kairo?",
-        "line": "Kairo usa una entrada nueva o existente en la lista de servidores MCP de este host. Intenta quitar las copias aptas de los ajustes de {{agents}}. Antes de quitar entradas de un archivo de ajustes, Orca crea una copia de seguridad de ese archivo.",
-        "allLine": "Kairo mueve los servidores de uno en uno y se detiene si alguno falla. Para cada servidor que procesa, usa una entrada nueva o existente en la lista de servidores MCP de este host e intenta quitar las copias aptas de los ajustes de {{agents}}. Antes de quitar entradas de un archivo de ajustes, Orca crea una copia de seguridad de ese archivo.",
+        "line": "Kairo usa una entrada nueva o existente en la lista de servidores MCP de este host. Intenta quitar las copias aptas de los ajustes de {{agents}}. Antes de quitar entradas de un archivo de ajustes, Kairo crea una copia de seguridad de ese archivo.",
+        "allLine": "Kairo mueve los servidores de uno en uno y se detiene si alguno falla. Para cada servidor que procesa, usa una entrada nueva o existente en la lista de servidores MCP de este host e intenta quitar las copias aptas de los ajustes de {{agents}}. Antes de quitar entradas de un archivo de ajustes, Kairo crea una copia de seguridad de ese archivo.",
         "confirm": "Mover",
         "allTitle_one": "¿Mover {{count}} servidor a Kairo?",
         "allTitle_other": "¿Mover {{count}} servidores a Kairo?",
@@ -2045,7 +2045,6 @@
       "readyAnnouncement": "Comprobación de la cuenta terminada. Escribe tu correo electrónico para confirmar.",
       "blocker": {
         "manualSupportDetail": "Te ayudaremos a eliminarla por correo electrónico.",
-        "emailSupport": "Escribir a help@stably.ai",
         "ownerTitle": "Eres propietario de {{name}}",
         "ownerTitleGeneric": "Eres propietario de un equipo",
         "memberTitle": "Eres miembro de {{name}}",
@@ -2075,9 +2074,9 @@
       "header": {
         "repoCount_one": "{{count}} repositorio",
         "repoCount_other": "{{count}} repositorios",
+        "repoCount_many": "{{count}} repositorios",
         "folderCount_one": "{{count}} carpeta",
         "folderCount_other": "{{count}} carpetas",
-        "repoCount_many": "{{count}} repositorios",
         "folderCount_many": "{{count}} carpetas"
       },
       "dangerZone": "Zona de peligro",
@@ -2150,6 +2149,7 @@
         "refreshNoneFound": "No se encontraron nuevos repositorios en la carpeta",
         "refreshAdded_one": "Se agregó {{count}} repositorio desde la carpeta",
         "refreshAdded_other": "Se agregaron {{count}} repositorios desde la carpeta",
+        "refreshAdded_many": "Se agregaron {{count}} repositorios desde la carpeta",
         "title": "Repositorios y carpetas",
         "description": "Los espacios de trabajo nuevos incluyen estos miembros. Los cambios en las carpetas vinculadas se comparten.",
         "addMenu": "Agregar",
@@ -2157,8 +2157,7 @@
         "refreshFolderRepos": "Buscar repositorios en la carpeta…",
         "connectGitHubRepo": "Conectar repositorio de GitHub…",
         "connectGitHubRepoSoon": "GitHub App · Próximamente con Cloud",
-        "linkExistingSubmenu": "Vincular repositorio existente",
-        "refreshAdded_many": "Se agregaron {{count}} repositorios desde la carpeta"
+        "linkExistingSubmenu": "Vincular repositorio existente"
       },
       "secrets": {
         "duplicateName": "{{name}} ya existe",
@@ -2209,7 +2208,6 @@
         "secretsTitle": "Secretos",
         "descriptionShort": "Se resuelven en cada host cuando se inicia una terminal o un agente.",
         "readySummary": "{{ready}} de {{total}} listos",
-        "docsLink": "Documentación",
         "targetHost": "Vínculos en el host",
         "checkShort": "Comprobar",
         "emptyState": "Aún no hay secretos",
@@ -2227,9 +2225,11 @@
         "sourceControl": "Control de código fuente y GitHub",
         "memberCount_one": "{{count}} miembro",
         "memberCount_other": "{{count}} miembros",
+        "memberCount_many": "{{count}} miembros",
         "envCount": "{{count}} env",
         "secretCount_one": "{{count}} secreto",
         "secretCount_other": "{{count}} secretos",
+        "secretCount_many": "{{count}} secretos",
         "none": "Ninguno",
         "generalDesc": "Nombre visible, icono, proyecto de Jira y visibilidad en la barra lateral",
         "contextGroup": "Contexto del proyecto",
@@ -2243,9 +2243,7 @@
         "worktreesDesc": "Rutas compartidas, ajustes preestablecidos de sparse checkout y formateador",
         "hostsDesc": "Configuración de hosts y preferencias locales del entorno de ejecución",
         "agentsDesc": "Política de confianza de carpetas y perfil compartido del navegador",
-        "sourceControlDesc": "Sincronización de forks, cuenta de GitHub y configuración de commits con IA",
-        "memberCount_many": "{{count}} miembros",
-        "secretCount_many": "{{count}} secretos"
+        "sourceControlDesc": "Sincronización de forks, cuenta de GitHub y configuración de commits con IA"
       },
       "general": {
         "identityDesc": "Nombre, icono y valores predeterminados del proyecto."
@@ -2676,14 +2674,17 @@
           "localBaseRefRefreshTurnOffFailed": "No se pudo desactivar {{value0}}",
           "localBaseRefLocalOnlyCommits_one": "{{count}} commit solo en {{value0}} local.",
           "localBaseRefLocalOnlyCommits_other": "{{count}} commits solo en {{value0}} local.",
+          "localBaseRefLocalOnlyCommits_many": "{{count}} commits solo en {{value0}} local.",
           "localBaseRefSync": "Sincronizar",
           "localBaseRefSyncing": "Sincronizando…",
           "localBaseRefSyncTooltip_one": "Mover {{count}} commit a una rama nueva y luego hacer que la rama local coincida con {{value0}}",
           "localBaseRefSyncTooltip_other": "Mover {{count}} commits a una rama nueva y luego hacer que la rama local coincida con {{value0}}",
+          "localBaseRefSyncTooltip_many": "Mover {{count}} commits a una rama nueva y luego hacer que la rama local coincida con {{value0}}",
           "localBaseRefStopChecking": "Dejar de comprobar {{value0}}",
           "localBaseRefSynced": "{{value0}} sincronizada",
           "localBaseRefSyncedMoved_one": "La rama nueva {{value0}} tiene tu {{count}} commit",
           "localBaseRefSyncedMoved_other": "La rama nueva {{value0}} tiene tus {{count}} commits",
+          "localBaseRefSyncedMoved_many": "La rama nueva {{value0}} tiene tus {{count}} commits",
           "localBaseRefSyncedDetail": "{{value0}} ahora coincide con {{value1}}.",
           "localBaseRefUndo": "Deshacer",
           "localBaseRefUndoing": "Deshaciendo…",
@@ -2706,10 +2707,7 @@
           "localBaseRefUndoUncertain": "{{value0}} todavía tiene tus commits",
           "localBaseRefSyncUnverifiable": "Kairo no pudo confirmar que {{value0}} esté libre.",
           "localBaseRefSyncNotEligible": "{{value0}} local ya no cumple los requisitos para Sincronizar.",
-          "localBaseRefUndoUnavailable": "Ya no se puede deshacer.",
-          "localBaseRefLocalOnlyCommits_many": "{{count}} commits solo en {{value0}} local.",
-          "localBaseRefSyncTooltip_many": "Mover {{count}} commits a una rama nueva y luego hacer que la rama local coincida con {{value0}}",
-          "localBaseRefSyncedMoved_many": "La rama nueva {{value0}} tiene tus {{count}} commits"
+          "localBaseRefUndoUnavailable": "Ya no se puede deshacer."
         },
         "repos": {
           "2975400634": "Actualiza el servidor Kairo para abrir carpetas que no sean Git en este host.",
@@ -3239,11 +3237,6 @@
       },
       "pluginCommandKeybindings": {
         "group": "Plugins"
-      },
-      "feedback": {
-        "image": {
-          "attachments": {}
-        }
       },
       "dropSkipReason": {
         "missing": "Ya no está en su ruta original.",
@@ -4508,8 +4501,8 @@
         "statusMergedInto": "Mergeado en {{base}}",
         "statusChecksFailing_one": "{{count}} check fallido",
         "statusChecksFailing_other": "{{count}} checks fallidos",
-        "statusNeedsLocalRepo": "Requiere un repositorio local",
         "statusChecksFailing_many": "{{count}} checks fallidos",
+        "statusNeedsLocalRepo": "Requiere un repositorio local",
         "readyForReview": "Pasar a revisión",
         "mergeOptions": "Opciones de merge",
         "moreActions": "Más acciones",
@@ -6402,8 +6395,8 @@
             "confirmHostReset": "Se usará un crédito de reinicio del límite de solicitudes de Codex para {{account}} en {{host}} y se reiniciará de inmediato su límite de uso actual.",
             "4025a6f62f": "Ilimitado",
             "a95969101f_one": "{{value0}} crédito",
-            "a95969101f_many": "{{value0}} créditos",
             "a95969101f_other": "{{value0}} créditos",
+            "a95969101f_many": "{{value0}} créditos",
             "signedOutAccounts": "Sesión cerrada",
             "addAnotherAccount": "Agregar otra cuenta…",
             "windowWeeks": "{{value0}} sem",
@@ -6414,8 +6407,10 @@
             "retryResetTooltip": "El reinicio no se completó. Al reintentar no se gastará un segundo reinicio",
             "useResetTooltip_one": "Usa 1 de {{count}} reinicio",
             "useResetTooltip_other": "Usa 1 de {{count}} reinicios",
+            "useResetTooltip_many": "Usa 1 de {{count}} reinicios",
             "rateLimitResetsUnsupportedAntigravity_one": "{{count}} reinicio disponible · canjéalo en Antigravity",
             "rateLimitResetsUnsupportedAntigravity_other": "{{count}} reinicios disponibles · canjéalos en Antigravity",
+            "rateLimitResetsUnsupportedAntigravity_many": "{{count}} reinicios disponibles · canjéalos en Antigravity",
             "resetClaudeLimitTitle": "¿Reiniciar el límite de Claude?",
             "claudeUseSingleKindTooltip": "Usa 1 de {{count}} {{kind}}",
             "claudeResetKindSessionTitle": "Reinicio de 5 horas",
@@ -6424,12 +6419,16 @@
             "claudeResetKindFullTitle": "Reinicio completo",
             "claudeResetKindSession_one": "reinicio de 5 horas",
             "claudeResetKindSession_other": "reinicios de 5 horas",
+            "claudeResetKindSession_many": "reinicios de 5 horas",
             "claudeResetKindWeekly_one": "reinicio semanal",
             "claudeResetKindWeekly_other": "reinicios semanales",
+            "claudeResetKindWeekly_many": "reinicios semanales",
             "claudeResetKindFable_one": "reinicio de Fable",
             "claudeResetKindFable_other": "reinicios de Fable",
+            "claudeResetKindFable_many": "reinicios de Fable",
             "claudeResetKindFull_one": "reinicio completo",
             "claudeResetKindFull_other": "reinicios completos",
+            "claudeResetKindFull_many": "reinicios completos",
             "claudeResetEffectSession": "repone su límite de 5 horas ahora",
             "claudeResetEffectWeekly": "repone su límite semanal ahora",
             "claudeResetEffectFable": "devuelve lo que usó Fable a su límite semanal",
@@ -6449,15 +6448,9 @@
             "claudeRetryResetTooltip": "El reinicio no se completó. Al reintentar no se gastará un segundo reinicio",
             "claudeUseMultiKindTooltip_one": "Usa 1 de {{count}} reinicio",
             "claudeUseMultiKindTooltip_other": "Usa 1 de {{count}} reinicios",
+            "claudeUseMultiKindTooltip_many": "Usa 1 de {{count}} reinicios",
             "claudeLimitResetsAvailable_one": "{{count}} reinicio disponible",
             "claudeLimitResetsAvailable_other": "{{count}} reinicios disponibles",
-            "useResetTooltip_many": "Usa 1 de {{count}} reinicios",
-            "rateLimitResetsUnsupportedAntigravity_many": "{{count}} reinicios disponibles · canjéalos en Antigravity",
-            "claudeResetKindSession_many": "reinicios de 5 horas",
-            "claudeResetKindWeekly_many": "reinicios semanales",
-            "claudeResetKindFable_many": "reinicios de Fable",
-            "claudeResetKindFull_many": "reinicios completos",
-            "claudeUseMultiKindTooltip_many": "Usa 1 de {{count}} reinicios",
             "claudeLimitResetsAvailable_many": "{{count}} reinicios disponibles"
           },
           "StatusBarUsageEmptyCta": {
@@ -6672,8 +6665,8 @@
             "f21b2ba897": "Créditos",
             "56c0d70577": "Ilimitado",
             "87b5bda4d3_one": "{{value0}} crédito disponible",
-            "87b5bda4d3_many": "{{value0}} créditos disponibles",
             "87b5bda4d3_other": "{{value0}} créditos disponibles",
+            "87b5bda4d3_many": "{{value0}} créditos disponibles",
             "deepseek": {
               "expired": {
                 "apiKey": "La clave API de DeepSeek fue rechazada. Reemplázala en Configuración."
@@ -8163,14 +8156,6 @@
           "notImported": "No importado",
           "notImportedHint": "Estos ajustes no tienen equivalente en Kairo y no se guardarán."
         },
-        "SidebarFeedbackDialog": {
-          "updateFirstTitle": "¿Actualizar Kairo primero?",
-          "updateFirstDescription": "La nueva versión {{version}} ya está disponible y quizá ya lo solucione.",
-          "updateFirstScreenshotsLost": "Las capturas de pantalla no se conservarán tras el reinicio.",
-          "sendAnyway": "Enviar de todos modos",
-          "updateFirstStopped": "La actualización no se completó.",
-          "updateFirstTextKept": "Tu texto seguirá aquí la próxima vez que envíes comentarios."
-        },
         "SidebarFilter": {
           "e3b3898218": "Agregar proyecto",
           "92a23e6d07": "Restablecer filtros",
@@ -9105,8 +9090,8 @@
                 "0e0379f24a": "{{count}} ramas conservadas",
                 "branchesToReview_one": "{{count}} rama por revisar",
                 "branchesToReview_other": "{{count}} ramas por revisar",
-                "review": "Revisar",
-                "branchesToReview_many": "{{count}} ramas por revisar"
+                "branchesToReview_many": "{{count}} ramas por revisar",
+                "review": "Revisar"
               }
             }
           }
@@ -13968,7 +13953,7 @@
           "restarting": "Reiniciando…",
           "updated": "Actualizado",
           "failed": "Error al actualizar",
-          "nodeServerHelp": "Instala la versión más reciente de Kairo en el servidor y luego reinicia orca serve.",
+          "nodeServerHelp": "Instala la versión más reciente de Kairo en el servidor y luego reinicia kairo serve.",
           "updaterNotStartedHelp": "Kairo en este servidor no ha iniciado su actualizador. Reinicia Kairo allí y vuelve a comprobarlo, o actualízalo en el servidor.",
           "headlessServeHelp": "Este servidor ejecuta kairo serve sin un supervisor de actualizaciones. Actualiza Kairo en el servidor y luego reinicia su servicio.",
           "systemPackageHelp": "Actualiza Kairo en el servidor con su gestor de paquetes, por ejemplo con apt o dnf para un .deb o .rpm.",
@@ -14482,9 +14467,6 @@
           "keywordUpload": "subir",
           "09f41ce46c": "Botón Mostrar artefactos",
           "7b2b114099": "Artefactos abiertos"
-        },
-        "orcaAccount": {
-          "mdmManaged": "Tu organización exige iniciar sesión en este dispositivo."
         },
         "automations": {
           "title": "Automatizaciones",
@@ -15166,8 +15148,8 @@
           "makeLocalDefault": "Abrir proyectos nuevos en este equipo",
           "updateArrow": "→ {{version}}",
           "sharedLinks_one": "Compartido · {{count}} enlace",
-          "sharedLinks_many": "Compartido · {{count}} enlaces",
-          "sharedLinks_other": "Compartido · {{count}} enlaces"
+          "sharedLinks_other": "Compartido · {{count}} enlaces",
+          "sharedLinks_many": "Compartido · {{count}} enlaces"
         },
         "networkAddress": {
           "tailscale": "Tailscale · {{address}}",
@@ -15448,9 +15430,9 @@
           "fullAccessSummary": "Ejecuta su propio código. Puede leer tus archivos, usar tus inicios de sesión guardados, claves SSH y la red, ejecutar otros programas y controlar Kairo, incluidas tus terminales y agentes. Las actualizaciones pueden cambiar su código.",
           "allPermissions_one": "{{count}} permiso",
           "allPermissions_other": "Los {{count}} permisos",
+          "allPermissions_many": "Los {{count}} permisos",
           "permissionsList": "Permisos",
-          "accessUnconfirmed": "Acceso aún sin confirmar",
-          "allPermissions_many": "Los {{count}} permisos"
+          "accessUnconfirmed": "Acceso aún sin confirmar"
         },
         "PluginPageAction": {
           "contentOnly": "Solo contenido",
@@ -16265,8 +16247,8 @@
             "discardFailed_many": "No se pudieron descartar {{count}} archivos",
             "discardFailedWithSample": "{{error}} (por ejemplo, {{paths}})",
             "discardStagedKeptWorktree_one": "Se quitó {{count}} archivo del área de preparación sin cambiar su copia de trabajo",
-            "discardStagedKeptWorktree_many": "Se quitaron {{count}} archivos del área de preparación sin cambiar sus copias de trabajo",
             "discardStagedKeptWorktree_other": "Se quitaron {{count}} archivos del área de preparación sin cambiar sus copias de trabajo",
+            "discardStagedKeptWorktree_many": "Se quitaron {{count}} archivos del área de preparación sin cambiar sus copias de trabajo",
             "compareBaseCommitsAhead_one": "{{count}} commit por delante de {{ref}}",
             "compareBaseCommitsAhead_other": "{{count}} commits por delante de {{ref}}",
             "compareBaseCommitsAhead_many": "{{count}} commits por delante de {{ref}}",
@@ -21168,7 +21150,6 @@
           "clearSearch": "Borrar búsqueda",
           "notInstalled": "No instalado"
         },
-        "PluginListGroup": {},
         "PluginListRow": {
           "official": "Oficial"
         }
@@ -21219,10 +21200,10 @@
           "deleteNamedFailed": "No se pudo eliminar «{{name}}».",
           "deleteBatchStopped_one": "No se pudo eliminar «{{name}}». {{count}} más no se eliminó.",
           "deleteBatchStopped_other": "No se pudo eliminar «{{name}}». {{count}} más no se eliminaron.",
+          "deleteBatchStopped_many": "No se pudo eliminar «{{name}}». {{count}} más no se eliminaron.",
           "deleted_one": "{{count}} artefacto eliminado",
           "deleted_other": "{{count}} artefactos eliminados",
-          "deleted_many": "{{count}} artefactos eliminados",
-          "deleteBatchStopped_many": "No se pudo eliminar «{{name}}». {{count}} más no se eliminaron."
+          "deleted_many": "{{count}} artefactos eliminados"
         },
         "ArtifactPublishButton": {
           "a4a49da6af": "Compartir como artefacto",
@@ -21696,17 +21677,17 @@
         "resumedCount_other": "Reanudados: {{count}}",
         "resumedCount_many": "Reanudados: {{count}}",
         "groupNeedsYou_one": "Te necesita · {{count}}",
-        "groupNeedsYou_many": "Te necesitan · {{count}}",
         "groupNeedsYou_other": "Te necesitan · {{count}}",
+        "groupNeedsYou_many": "Te necesitan · {{count}}",
         "groupResuming_one": "Reanudando · {{count}}",
-        "groupResuming_many": "Reanudando · {{count}}",
         "groupResuming_other": "Reanudando · {{count}}",
+        "groupResuming_many": "Reanudando · {{count}}",
         "groupStopped_one": "Detenido · {{count}}",
-        "groupStopped_many": "Detenidos · {{count}}",
         "groupStopped_other": "Detenidos · {{count}}",
+        "groupStopped_many": "Detenidos · {{count}}",
         "didntResumeOn_one": "{{count}} agente no se reanudó en {{machine}}.",
-        "didntResumeOn_many": "{{count}} agentes no se reanudaron en {{machine}}.",
-        "didntResumeOn_other": "{{count}} agentes no se reanudaron en {{machine}}."
+        "didntResumeOn_other": "{{count}} agentes no se reanudaron en {{machine}}.",
+        "didntResumeOn_many": "{{count}} agentes no se reanudaron en {{machine}}."
       },
       "RunTargetCombobox": {
         "noWslDistros": "No se encontraron distribuciones WSL",
@@ -23074,8 +23055,8 @@
         "foldedCount": "{{count}} mensajes",
         "foldedCount_one": "{{count}} mensaje",
         "foldedCount_other": "{{count}} mensajes",
-        "foldedSinglePreview": "{{subject}} y {{more}} más",
-        "foldedCount_many": "{{count}} mensajes"
+        "foldedCount_many": "{{count}} mensajes",
+        "foldedSinglePreview": "{{subject}} y {{more}} más"
       },
       "goal": {
         "placeholder": "Describe tu objetivo y define resultados medibles para obtener mejores resultados",
@@ -23629,10 +23610,10 @@
         "changes_many": "{{count}} cambios",
         "reviewChanges_one": "Revisar {{count}} cambio",
         "reviewChanges_other": "Revisar {{count}} cambios",
+        "reviewChanges_many": "Revisar {{count}} cambios",
         "turnedOff_one": "Limpieza desactivada: falló {{count}} limpieza. {{error}}",
-        "turnedOff_many": "Limpieza desactivada: fallaron las últimas {{count}} limpiezas. {{error}}",
         "turnedOff_other": "Limpieza desactivada: fallaron las últimas {{count}} limpiezas. {{error}}",
-        "reviewChanges_many": "Revisar {{count}} cambios"
+        "turnedOff_many": "Limpieza desactivada: fallaron las últimas {{count}} limpiezas. {{error}}"
       },
       "tookOver": "Se hizo cargo de {{workspace}}",
       "memoryUpdated": {
@@ -23998,9 +23979,9 @@
         "workersAndSubagentsRegion": "Trabajadores y subagentes",
         "subagentCount_one": "{{count}} subagente",
         "subagentCount_other": "{{count}} subagentes",
+        "subagentCount_many": "{{count}} subagentes",
         "subagentsAndCommandsRegion": "Subagentes y comandos en segundo plano",
         "allMixedRegion": "Trabajadores, subagentes y comandos en segundo plano",
-        "subagentCount_many": "{{count}} subagentes",
         "unknownAgent": "Agente"
       },
       "webhookSetup": {
@@ -24169,14 +24150,14 @@
         "play": "Reproducir",
         "remove": "Quitar",
         "removeNote": "Quitar nota {{number}}",
-        "removed_many": "{{count}} quitadas",
         "removed_one": "{{count}} quitada",
         "removed_other": "{{count}} quitadas",
+        "removed_many": "{{count}} quitadas",
         "save": "Guardar",
         "seek": "Posición",
-        "showNotes_many": "Mostrar notas ({{count}})",
         "showNotes_one": "Mostrar notas ({{count}})",
         "showNotes_other": "Mostrar notas ({{count}})",
+        "showNotes_many": "Mostrar notas ({{count}})",
         "speed": "Velocidad de reproducción {{speed}}×",
         "stepBlocked": "Cierra o borra las notas para cambiar de imagen",
         "title": "Notas",
@@ -24469,9 +24450,9 @@
           "button": "Listo",
           "titleWithKept_one": "Se eliminaron {{deleted}} de {{total}} espacios de trabajo · se conservó {{count}} carpeta para un nuevo checkout",
           "titleWithKept_other": "Se eliminaron {{deleted}} de {{total}} espacios de trabajo · se conservaron {{count}} carpetas para nuevos checkouts",
+          "titleWithKept_many": "Se eliminaron {{deleted}} de {{total}} espacios de trabajo · se conservaron {{count}} carpetas para nuevos checkouts",
           "singleTitleWithKept_one": "Se eliminó {{deleted}} de {{total}} espacio de trabajo · se conservó {{count}} carpeta para un nuevo checkout",
           "singleTitleWithKept_other": "Se eliminó {{deleted}} de {{total}} espacio de trabajo · se conservaron {{count}} carpetas para nuevos checkouts",
-          "titleWithKept_many": "Se eliminaron {{deleted}} de {{total}} espacios de trabajo · se conservaron {{count}} carpetas para nuevos checkouts",
           "singleTitleWithKept_many": "Se eliminó {{deleted}} de {{total}} espacio de trabajo · se conservaron {{count}} carpetas para nuevos checkouts"
         },
         "deleting": {
@@ -25287,12 +25268,6 @@
           "sectionDescription": "Alertas que envía {{host}} para sus agentes y terminales.",
           "loadFailed": "No se pudieron cargar las notificaciones de {{host}}.",
           "retry": "Reintentar"
-        }
-      },
-      "orcaAccount": {
-        "server": {
-          "wslConnecting": "Conectando a {{host}}…",
-          "wslNotConnected": "Conecta {{host}} en Configuración → Servidores remotos de Kairo para ver o iniciar sesión en su cuenta de Kairo."
         }
       },
       "hostScope": {
@@ -26412,15 +26387,15 @@
       "copyFailed": "No se pudo copiar",
       "copiedElements_one": "Copiado",
       "copiedElements_other": "{{count}} elementos copiados",
+      "copiedElements_many": "{{count}} elementos copiados",
       "cutElements_one": "Cortado",
       "cutElements_other": "{{count}} elementos cortados",
+      "cutElements_many": "{{count}} elementos cortados",
       "selectedElements_one": "1 elemento seleccionado",
       "selectedElements_other": "{{count}} elementos seleccionados",
+      "selectedElements_many": "{{count}} elementos seleccionados",
       "removedElement": "Quitado de la selección",
-      "selectionLimit": "Máximo {{max}} elementos por selección",
-      "copiedElements_many": "{{count}} elementos copiados",
-      "cutElements_many": "{{count}} elementos cortados",
-      "selectedElements_many": "{{count}} elementos seleccionados"
+      "selectionLimit": "Máximo {{max}} elementos por selección"
     },
     "notices": {
       "permission": {
@@ -26479,14 +26454,14 @@
       "submit": "Importar",
       "result": {
         "passwordsCount_one": "{{count}} contraseña añadida",
-        "passwordsCount_many": "{{count}} contraseñas añadidas",
         "passwordsCount_other": "{{count}} contraseñas añadidas",
+        "passwordsCount_many": "{{count}} contraseñas añadidas",
         "cookiesCount_one": "{{count}} cookie importada",
-        "cookiesCount_many": "{{count}} cookies importadas",
         "cookiesCount_other": "{{count}} cookies importadas",
+        "cookiesCount_many": "{{count}} cookies importadas",
         "historyCount_one": "{{count}} página importada",
-        "historyCount_many": "{{count}} páginas importadas",
         "historyCount_other": "{{count}} páginas importadas",
+        "historyCount_many": "{{count}} páginas importadas",
         "extensionsCount": "Instaladas: {{count}}",
         "extensionsAlready": "Ya instaladas: {{count}}"
       },
@@ -26585,11 +26560,11 @@
       "retry": "Reintentar",
       "notNow": "Ahora no",
       "imported_one": "Se importó {{count}} cookie de {{site}} desde {{browser}}",
-      "imported_many": "Se importaron {{count}} cookies de {{site}} desde {{browser}}",
       "imported_other": "Se importaron {{count}} cookies de {{site}} desde {{browser}}",
+      "imported_many": "Se importaron {{count}} cookies de {{site}} desde {{browser}}",
       "importedCount_one": "Se importó {{countLabel}} cookie de {{site}} desde {{browser}}",
-      "importedCount_many": "Se importaron {{countLabel}} cookies de {{site}} desde {{browser}}",
       "importedCount_other": "Se importaron {{countLabel}} cookies de {{site}} desde {{browser}}",
+      "importedCount_many": "Se importaron {{countLabel}} cookies de {{site}} desde {{browser}}",
       "settingLabel": "Sugerir importar inicios de sesión en páginas de inicio de sesión",
       "settingDescription": "Cuando se abre una página de inicio de sesión y otro navegador de este equipo tiene cookies más recientes de ese sitio, ofrece importar solo ese sitio.",
       "bannerLabel": "Importación de inicio de sesión del navegador",
@@ -26607,19 +26582,19 @@
       "menuItem": "Actualizar desde {{source}}",
       "rowAllSites": "todos los sitios",
       "rowSiteCount_one": "{{count}} sitio",
-      "rowSiteCount_many": "{{count}} sitios",
       "rowSiteCount_other": "{{count}} sitios",
+      "rowSiteCount_many": "{{count}} sitios",
       "justNow": "ahora mismo",
       "rowRefreshed": "actualizado {{time}}",
       "rowImported": "importado {{time}}",
       "rowSummary": "{{source}} · {{scope}} · {{when}}",
       "toast": {
         "refreshed_one": "Se actualizó {{count}} sitio desde {{source}}",
-        "refreshed_many": "Se actualizaron {{count}} sitios desde {{source}}",
         "refreshed_other": "Se actualizaron {{count}} sitios desde {{source}}",
+        "refreshed_many": "Se actualizaron {{count}} sitios desde {{source}}",
         "keptChanged_one": "Se mantuvo {{count}} sitio modificado en Kairo: {{sites}}",
-        "keptChanged_many": "Se mantuvieron {{count}} sitios modificados en Kairo: {{sites}}",
         "keptChanged_other": "Se mantuvieron {{count}} sitios modificados en Kairo: {{sites}}",
+        "keptChanged_many": "Se mantuvieron {{count}} sitios modificados en Kairo: {{sites}}",
         "moreSites": "{{sites}} y {{count}} más",
         "refreshTheseToo": "Actualizar estos también",
         "upToDate": "Ya está actualizado",
@@ -27718,8 +27693,8 @@
     "windowMenu": {
       "openInNewWindow": "Abrir en una ventana nueva",
       "openCountInNewWindow_one": "Abrir {{count}} espacio de trabajo en una ventana nueva",
-      "openCountInNewWindow_many": "Abrir {{count}} espacios de trabajo en una ventana nueva",
       "openCountInNewWindow_other": "Abrir {{count}} espacios de trabajo en una ventana nueva",
+      "openCountInNewWindow_many": "Abrir {{count}} espacios de trabajo en una ventana nueva",
       "openProjectInNewWindow": "Abrir proyecto en una ventana nueva",
       "moveToWindow": "Mover a ventana",
       "showWindow": "Mostrar ventana",
@@ -27899,26 +27874,26 @@
       "restarting": "Reiniciando…",
       "restartAllCount": "Reiniciar todo ({{count}})",
       "confirmTitle_one": "¿Reiniciar {{count}} sesión de Codex?",
-      "confirmTitle_many": "¿Reiniciar {{count}} sesiones de Codex?",
       "confirmTitle_other": "¿Reiniciar {{count}} sesiones de Codex?",
+      "confirmTitle_many": "¿Reiniciar {{count}} sesiones de Codex?",
       "confirmWorkspaces_one": "{{count}} espacio de trabajo",
-      "confirmWorkspaces_many": "{{count}} espacios de trabajo",
       "confirmWorkspaces_other": "{{count}} espacios de trabajo",
+      "confirmWorkspaces_many": "{{count}} espacios de trabajo",
       "confirmFreshSessions_one": "{{count}} inicia un chat nuevo",
-      "confirmFreshSessions_many": "{{count}} inician un chat nuevo",
       "confirmFreshSessions_other": "{{count}} inician un chat nuevo",
+      "confirmFreshSessions_many": "{{count}} inician un chat nuevo",
       "confirmBusySessions": "{{count}} en uso",
       "confirmActivityUnverified": "Actividad sin verificar",
       "confirmRunningTasksMayStop": "Las tareas en ejecución podrían detenerse",
       "bulkRestarting_one": "Reiniciando {{count}} sesión de Codex en {{account}}.",
-      "bulkRestarting_many": "Reiniciando {{count}} sesiones de Codex en {{account}}.",
       "bulkRestarting_other": "Reiniciando {{count}} sesiones de Codex en {{account}}.",
+      "bulkRestarting_many": "Reiniciando {{count}} sesiones de Codex en {{account}}.",
       "bulkDeferredRemoteNote_one": "{{count}} sesión remota se reiniciará al abrirse.",
-      "bulkDeferredRemoteNote_many": "{{count}} sesiones remotas se reiniciarán al abrirse.",
       "bulkDeferredRemoteNote_other": "{{count}} sesiones remotas se reiniciarán al abrirse.",
+      "bulkDeferredRemoteNote_many": "{{count}} sesiones remotas se reiniciarán al abrirse.",
       "bulkQueuedRemote_one": "Se puso en cola {{count}} sesión remota de Codex para reiniciarse en {{account}} al abrirse.",
-      "bulkQueuedRemote_many": "Se pusieron en cola {{count}} sesiones remotas de Codex para reiniciarse en {{account}} al abrirse.",
-      "bulkQueuedRemote_other": "Se pusieron en cola {{count}} sesiones remotas de Codex para reiniciarse en {{account}} al abrirse."
+      "bulkQueuedRemote_other": "Se pusieron en cola {{count}} sesiones remotas de Codex para reiniciarse en {{account}} al abrirse.",
+      "bulkQueuedRemote_many": "Se pusieron en cola {{count}} sesiones remotas de Codex para reiniciarse en {{account}} al abrirse."
     },
     "codexTerminalServerIsolationNotice": {
       "openSettings": "Abrir ajustes",
@@ -28128,8 +28103,8 @@
       "changedDraft": "Los archivos o las ramas cambiaron. Revisa la selección antes de hacer commit.",
       "reviewed": "Confirmar selección",
       "selectedCount_one": "1 archivo seleccionado",
-      "selectedCount_many": "{{count}} archivos seleccionados",
       "selectedCount_other": "{{count}} archivos seleccionados",
+      "selectedCount_many": "{{count}} archivos seleccionados",
       "upgradeActions": "Actualiza Kairo en el host para hacer commit y push de forma segura.",
       "unavailableWarning": "Actualiza o excluye los repositorios no disponibles para continuar.",
       "detached": "Cambia a una rama antes de hacer commit o push.",
@@ -28138,8 +28113,8 @@
       "missingCheckout": "Restaura el checkout original en {{path}} y luego actualiza.",
       "stagedCount": "{{count}} solo preparados",
       "stagedCount_one": "{{count}} solo preparado",
-      "stagedCount_many": "{{count}} solo preparados",
       "stagedCount_other": "{{count}} solo preparados",
+      "stagedCount_many": "{{count}} solo preparados",
       "unavailableDiff": "Archivo o checkout no disponible. Restáuralo o actualiza la lista de repositorios.",
       "retryDiff": "Reintentar diff"
     },
@@ -28571,13 +28546,16 @@
       "notInTab": "Sin pestaña",
       "count_one": "{{count}} PTY",
       "count_other": "{{count}} PTY",
+      "count_many": "{{count}} PTY",
       "endAllNamed": "Finalizar todos los PTY en {{group}}",
       "endAll": "Finalizar todos",
       "endAllConfirmTitle": "¿Finalizar todas las terminales?",
       "endAllRunningCount_one": "{{count}} sesión está ejecutando un agente u otro programa.",
       "endAllRunningCount_other": "{{count}} sesiones están ejecutando agentes u otros programas.",
+      "endAllRunningCount_many": "{{count}} sesiones están ejecutando agentes u otros programas.",
       "endAllUnverifiableCount_one": "No se pudo comprobar si hay trabajo en ejecución en {{count}} terminal.",
       "endAllUnverifiableCount_other": "No se pudo comprobar si hay trabajo en ejecución en {{count}} terminales.",
+      "endAllUnverifiableCount_many": "No se pudo comprobar si hay trabajo en ejecución en {{count}} terminales.",
       "checkingProcesses": "Comprobando procesos…",
       "endAllConfirmWarning": "Finalizar estas terminales detiene sus procesos y puede hacer que pierdas trabajo sin guardar.",
       "refreshFailed": "No se pudo actualizar. Se muestran los últimos PTY observados.",
@@ -28588,9 +28566,6 @@
       "notEnded": "No finalizado",
       "endRefusedCount_one": "No se pudo finalizar {{count}} terminal.",
       "endRefusedCount_other": "No se pudieron finalizar {{count}} terminales.",
-      "count_many": "{{count}} PTY",
-      "endAllRunningCount_many": "{{count}} sesiones están ejecutando agentes u otros programas.",
-      "endAllUnverifiableCount_many": "No se pudo comprobar si hay trabajo en ejecución en {{count}} terminales.",
       "endRefusedCount_many": "No se pudieron finalizar {{count}} terminales."
     },
     "resources": "Recursos",
@@ -28635,8 +28610,8 @@
       "cleanUpAction": "Limpiar",
       "orphanActiveSub": "En ejecución sin pestaña abierta",
       "orphanCount_one": "{{count}} terminal huérfana",
-      "orphanCount_many": "{{count}} terminales huérfanas",
       "orphanCount_other": "{{count}} terminales huérfanas",
+      "orphanCount_many": "{{count}} terminales huérfanas",
       "orphanEmptySub": "Sin terminales huérfanas",
       "orphanTitle": "Terminales huérfanas",
       "tab": "Limpieza",
@@ -29194,17 +29169,17 @@
       "rateLimitedInMinuteSignedOut": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente un minuto o ejecuta `gh auth login` para que Kairo pueda usar el límite más alto de tu cuenta.",
       "rateLimitedInMinutes_one": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minuto.",
       "rateLimitedInMinutes_other": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minutos.",
+      "rateLimitedInMinutes_many": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minutos.",
       "rateLimitedInMinutesSignedOut_one": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minuto o ejecuta `gh auth login` para que Kairo pueda usar el límite más alto de tu cuenta.",
       "rateLimitedInMinutesSignedOut_other": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minutos o ejecuta `gh auth login` para que Kairo pueda usar el límite más alto de tu cuenta.",
+      "rateLimitedInMinutesSignedOut_many": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minutos o ejecuta `gh auth login` para que Kairo pueda usar el límite más alto de tu cuenta.",
       "teamUpdatePolicy": "Tu equipo gestiona las actualizaciones de Kairo.",
       "restartToInstallFailedMac": "No se pudo reiniciar para instalar la actualización. Sal de Kairo, vuelve a abrirlo e inténtalo de nuevo.",
       "installerStartFailed": "No se pudo iniciar el instalador de la actualización. Kairo sigue abierto.",
       "runningInstancesCheckFailed": "No se pudo comprobar si hay otras instancias de Kairo en ejecución. Kairo sigue abierto. Inténtalo de nuevo. Si la comprobación sigue fallando, cierra las demás instancias de Kairo y los servidores orca serve en segundo plano, y sal de Kairo para que la actualización se instale al salir. Luego vuelve a abrir Kairo.",
       "serveRestartPrepareFailed": "No se pudo preparar el reinicio supervisado del servidor. Kairo sigue en ejecución.",
       "serveNotSupervised": "Este proceso orca serve no fue iniciado por un supervisor capaz de actualizar. Déjalo en ejecución y actualiza Kairo mediante su gestor de servicios.",
-      "serveUpdateIncomplete": "La actualización del servidor no se completó: {{reason}}",
-      "rateLimitedInMinutes_many": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minutos.",
-      "rateLimitedInMinutesSignedOut_many": "Se alcanzó el límite de velocidad de GitHub. Inténtalo de nuevo en aproximadamente {{count}} minutos o ejecuta `gh auth login` para que Kairo pueda usar el límite más alto de tu cuenta."
+      "serveUpdateIncomplete": "La actualización del servidor no se completó: {{reason}}"
     },
     "automatic": {
       "downloading": "Descargando Kairo {{version}}…",
@@ -30111,8 +30086,8 @@
       "projectMenu": "Mover al host {{distro}}…",
       "hostRowOfferMove": "Mover proyectos…",
       "hostRowOffer_one": "{{count}} proyecto abre archivos de esta distro desde Windows.",
-      "hostRowOffer_many": "{{count}} proyectos abren archivos de esta distro desde Windows.",
-      "hostRowOffer_other": "{{count}} proyectos abren archivos de esta distro desde Windows."
+      "hostRowOffer_other": "{{count}} proyectos abren archivos de esta distro desde Windows.",
+      "hostRowOffer_many": "{{count}} proyectos abren archivos de esta distro desde Windows."
     },
     "blockers": {
       "title": "Antes de que estos proyectos puedan moverse",
@@ -30321,11 +30296,11 @@
       "autoStoppedNoticeDetail": "Revisa el host {{distro}} en Configuración y luego selecciona Verificar de nuevo.",
       "autoLeftBehindNotice": "Algunos proyectos de {{distro}} permanecen en este equipo.",
       "autoMovedNoticeSkipped_one": "{{count}} proyecto permaneció en este equipo porque su carpeta ya es un proyecto en el host de WSL. Elimina la copia que no necesites. Para conservar la copia de este equipo, elimina primero el proyecto en el host {{distro}} y luego usa Mover proyectos en ese host en Configuración.",
-      "autoMovedNoticeSkipped_many": "{{count}} proyectos permanecieron en este equipo porque su carpeta ya es un proyecto en el host de WSL. Elimina la copia que no necesites. Para conservar la copia de este equipo, elimina primero el proyecto en el host {{distro}} y luego usa Mover proyectos en ese host en Configuración.",
       "autoMovedNoticeSkipped_other": "{{count}} proyectos permanecieron en este equipo porque su carpeta ya es un proyecto en el host de WSL. Elimina la copia que no necesites. Para conservar la copia de este equipo, elimina primero el proyecto en el host {{distro}} y luego usa Mover proyectos en ese host en Configuración.",
+      "autoMovedNoticeSkipped_many": "{{count}} proyectos permanecieron en este equipo porque su carpeta ya es un proyecto en el host de WSL. Elimina la copia que no necesites. Para conservar la copia de este equipo, elimina primero el proyecto en el host {{distro}} y luego usa Mover proyectos en ese host en Configuración.",
       "autoMovedNoticeSkippedNamed_one": "{{count}} proyecto permaneció en este equipo porque su carpeta ya es un proyecto en el host de WSL: {{names}}. Elimina la copia que no necesites. Para conservar la copia de este equipo, elimina primero el proyecto en el host {{distro}} y luego usa Mover proyectos en ese host en Configuración.",
-      "autoMovedNoticeSkippedNamed_many": "{{count}} proyectos permanecieron en este equipo porque su carpeta ya es un proyecto en el host de WSL: {{names}}. Elimina la copia que no necesites. Para conservar la copia de este equipo, elimina primero el proyecto en el host {{distro}} y luego usa Mover proyectos en ese host en Configuración.",
       "autoMovedNoticeSkippedNamed_other": "{{count}} proyectos permanecieron en este equipo porque su carpeta ya es un proyecto en el host de WSL: {{names}}. Elimina la copia que no necesites. Para conservar la copia de este equipo, elimina primero el proyecto en el host {{distro}} y luego usa Mover proyectos en ese host en Configuración.",
+      "autoMovedNoticeSkippedNamed_many": "{{count}} proyectos permanecieron en este equipo porque su carpeta ya es un proyecto en el host de WSL: {{names}}. Elimina la copia que no necesites. Para conservar la copia de este equipo, elimina primero el proyecto en el host {{distro}} y luego usa Mover proyectos en ese host en Configuración.",
       "autoMovedNoticeSkippedNamesMore": "{{names}} y {{others}} más"
     },
     "bridgePrompt": {
@@ -30552,14 +30527,14 @@
         "linearProject_other": "{{count}} proyectos de Linear",
         "linearProject_many": "{{count}} proyectos de Linear",
         "githubAccount_one": "una cuenta de GitHub",
-        "githubAccount_many": "{{count}} cuentas de GitHub",
         "githubAccount_other": "{{count}} cuentas de GitHub",
+        "githubAccount_many": "{{count}} cuentas de GitHub",
         "slackWorkspace_one": "un espacio de trabajo de Slack",
-        "slackWorkspace_many": "{{count}} espacios de trabajo de Slack",
         "slackWorkspace_other": "{{count}} espacios de trabajo de Slack",
+        "slackWorkspace_many": "{{count}} espacios de trabajo de Slack",
         "linearWorkspace_one": "un espacio de trabajo de Linear",
-        "linearWorkspace_many": "{{count}} espacios de trabajo de Linear",
-        "linearWorkspace_other": "{{count}} espacios de trabajo de Linear"
+        "linearWorkspace_other": "{{count}} espacios de trabajo de Linear",
+        "linearWorkspace_many": "{{count}} espacios de trabajo de Linear"
       },
       "newDraft": "Configura una automatización que se ejecute cuando ",
       "addDraft": "Cambia la automatización «{{name}}» para que también se ejecute cuando ",
@@ -33019,7 +32994,7 @@
         "reconnecting": "Esperando a que {{host}} se vuelva a conectar…",
         "reconnectingNext": "Kairo volverá a comprobar Slack cuando {{host}} vuelva a estar disponible.",
         "offline": "Kairo no puede conectar con {{host}}.",
-        "offlineNext": "Comprueba que Kairo se esté ejecutando en {{host}} y vuelve a conectar. Orca volverá a comprobar Slack cuando {{host}} vuelva a estar disponible.",
+        "offlineNext": "Comprueba que Kairo se esté ejecutando en {{host}} y vuelve a conectar. Kairo volverá a comprobar Slack cuando {{host}} vuelva a estar disponible.",
         "otherUser": "Otra cuenta de Slack aprobó la conexión.",
         "otherUserNext": "Alguien con la sesión iniciada en otra cuenta de Slack aprobó el enlace de Slack, así que {{bot}} no puede actuar en tu nombre. Obtén un enlace nuevo y apruébalo con la sesión iniciada en tu propia cuenta de Slack.",
         "expired": "El inicio de sesión de Slack no terminó.",
@@ -33079,8 +33054,8 @@
       "removeAll": "Quitar todos",
       "removeAllPrompt": "¿Quitar los {{count}}?",
       "removeAllPrompt_one": "¿Quitar {{count}}?",
-      "removeAllPrompt_many": "¿Quitar los {{count}}?",
       "removeAllPrompt_other": "¿Quitar los {{count}}?",
+      "removeAllPrompt_many": "¿Quitar los {{count}}?",
       "showLess": "Mostrar menos"
     },
     "automations": {
@@ -34898,30 +34873,30 @@
       "moveBackFailed": "No se pudo devolver el bot a la ventana principal.",
       "moveBackToMainWindow": "Devolver a la ventana principal",
       "openCountInNewWindow_one": "Abrir {{count}} bot en una ventana nueva",
-      "openCountInNewWindow_many": "Abrir {{count}} bots en una ventana nueva",
-      "openCountInNewWindow_other": "Abrir {{count}} bots en una ventana nueva"
+      "openCountInNewWindow_other": "Abrir {{count}} bots en una ventana nueva",
+      "openCountInNewWindow_many": "Abrir {{count}} bots en una ventana nueva"
     },
     "batchMenu": {
       "pauseDisabled": "Pausar bots",
       "pauseCount_one": "Pausar {{count}} bot",
-      "pauseCount_many": "Pausar {{count}} bots",
       "pauseCount_other": "Pausar {{count}} bots",
+      "pauseCount_many": "Pausar {{count}} bots",
       "resumeCount_one": "Reanudar {{count}} bot",
-      "resumeCount_many": "Reanudar {{count}} bots",
       "resumeCount_other": "Reanudar {{count}} bots",
+      "resumeCount_many": "Reanudar {{count}} bots",
       "markCountRead": "Marcar {{count}} como leído",
       "markCountUnread": "Marcar {{count}} como no leído",
       "deleteDisabled": "Eliminar bots…",
       "deleteCount_one": "Eliminar {{count}} bot…",
-      "deleteCount_many": "Eliminar {{count}} bots…",
       "deleteCount_other": "Eliminar {{count}} bots…",
+      "deleteCount_many": "Eliminar {{count}} bots…",
       "deleteTitle_one": "¿Eliminar {{count}} bot?",
-      "deleteTitle_many": "¿Eliminar {{count}} bots?",
       "deleteTitle_other": "¿Eliminar {{count}} bots?",
+      "deleteTitle_many": "¿Eliminar {{count}} bots?",
       "deleteDescription": "Sus carpetas permanecen en el disco, con su alma y su memoria: {{names}}.",
       "deleteConfirm_one": "Eliminar {{count}} bot",
-      "deleteConfirm_many": "Eliminar {{count}} bots",
       "deleteConfirm_other": "Eliminar {{count}} bots",
+      "deleteConfirm_many": "Eliminar {{count}} bots",
       "andMore": "{{names}} y {{count}} más"
     },
     "sideChats": "Chats secundarios",
@@ -35331,13 +35306,13 @@
     "hideInstructions": "Ocultar instrucciones",
     "machinesCount": "{{count}} máquinas",
     "machinesCount_one": "{{count}} máquina",
-    "machinesCount_many": "{{count}} máquinas",
     "machinesCount_other": "{{count}} máquinas",
+    "machinesCount_many": "{{count}} máquinas",
     "popoverTitle": "Actualizaciones de CLI",
     "retryFailedCount": "Reintentar fallidas ({{count}})",
     "retryFailedCount_one": "Reintentar fallida ({{count}})",
-    "retryFailedCount_many": "Reintentar fallidas ({{count}})",
     "retryFailedCount_other": "Reintentar fallidas ({{count}})",
+    "retryFailedCount_many": "Reintentar fallidas ({{count}})",
     "runInTerminal": "Ejecutar en la terminal",
     "runInTerminalWithVersion": "Ejecutar en la terminal ({{versions}})",
     "showCommand": "Mostrar comando",
@@ -35345,8 +35320,8 @@
     "showInstructions": "Mostrar instrucciones",
     "updateAllCount": "Actualizar todo ({{count}})",
     "updateAllCount_one": "Actualizar todo ({{count}})",
-    "updateAllCount_many": "Actualizar todo ({{count}})",
     "updateAllCount_other": "Actualizar todo ({{count}})",
+    "updateAllCount_many": "Actualizar todo ({{count}})",
     "updateFailedFallback": "Error al actualizar."
   },
   "backgroundWorkerPaused": {
@@ -35370,18 +35345,18 @@
       "notChecked": "No se pudieron comprobar algunas carpetas de tus espacios de trabajo ahora mismo, así que todavía no se eliminó nada.",
       "left_one": "No se eliminó {{count, number}} chat esta vez.",
       "left_other": "No se eliminaron {{count, number}} chats esta vez.",
+      "left_many": "No se eliminaron {{count, number}} chats esta vez.",
       "reclaimed": "Se liberarán aproximadamente {{size}} en segundo plano.",
       "deleted_one": "Se eliminó {{count, number}} chat antiguo",
       "deleted_other": "Se eliminaron {{count, number}} chats antiguos",
+      "deleted_many": "Se eliminaron {{count, number}} chats antiguos",
       "confirmTitle": "¿Liberar {{size}}?",
       "confirmDescription_one": "Elimina {{count, number}} chat de espacios de trabajo que ya eliminaste. A partir de ahora, Kairo también los eliminará automáticamente (puedes desactivarlo en <settingsLink>Configuración > Agentes</settingsLink>). Los chats de tus espacios de trabajo actuales se conservan.",
       "confirmDescription_other": "Elimina {{count, number}} chats de espacios de trabajo que ya eliminaste. A partir de ahora, Kairo también los eliminará automáticamente (puedes desactivarlo en <settingsLink>Configuración > Agentes</settingsLink>). Los chats de tus espacios de trabajo actuales se conservan.",
+      "confirmDescription_many": "Elimina {{count, number}} chats de espacios de trabajo que ya eliminaste. A partir de ahora, Kairo también los eliminará automáticamente (puedes desactivarlo en <settingsLink>Configuración > Agentes</settingsLink>). Los chats de tus espacios de trabajo actuales se conservan.",
       "freeUpSpace": "Liberar espacio",
       "deletedWorkspacesTitle": "Tienes aproximadamente {{size}} en chats de espacios de trabajo eliminados",
-      "deletedWorkspacesDescription": "Libera espacio eliminándolos.",
-      "left_many": "No se eliminaron {{count, number}} chats esta vez.",
-      "deleted_many": "Se eliminaron {{count, number}} chats antiguos",
-      "confirmDescription_many": "Elimina {{count, number}} chats de espacios de trabajo que ya eliminaste. A partir de ahora, Kairo también los eliminará automáticamente (puedes desactivarlo en <settingsLink>Configuración > Agentes</settingsLink>). Los chats de tus espacios de trabajo actuales se conservan."
+      "deletedWorkspacesDescription": "Libera espacio eliminándolos."
     },
     "hiddenTabs": {
       "title": "Ahorra memoria de las pestañas inactivas",
@@ -35531,29 +35506,29 @@
       "resumingProgress": "Reanudando {{done}}/{{total}}",
       "updatesCount_one": "{{count}} actualización",
       "updatesCount_other": "{{count}} actualizaciones",
+      "updatesCount_many": "{{count}} actualizaciones",
       "ariaWithMore": "{{headline}}, más en espera",
       "popoverLabel": "Agentes y actualizaciones",
       "actionFor": "{{action}}, {{name}}",
       "toCheck_one": "{{count}} por comprobar",
       "toCheck_other": "{{count}} por comprobar",
+      "toCheck_many": "{{count}} por comprobar",
       "failed_one": "{{count}} fallido",
       "failed_other": "{{count}} fallidos",
+      "failed_many": "{{count}} fallidos",
       "resumed_one": "{{count}} reanudado",
       "resumed_other": "{{count}} reanudados",
+      "resumed_many": "{{count}} reanudados",
       "showAgents": "Mostrar agentes",
       "updatesNeedAttention_one": "{{count}} actualización requiere atención",
       "updatesNeedAttention_other": "{{count}} actualizaciones requieren atención",
+      "updatesNeedAttention_many": "{{count}} actualizaciones requieren atención",
       "updatesWithAttention": "{{updates}}, {{attention}}",
       "needAttention_one": "{{count}} requiere atención",
       "needAttention_other": "{{count}} requieren atención",
+      "needAttention_many": "{{count}} requieren atención",
       "busy": "Ocupado",
-      "busyOn": "Ocupado: {{names}}",
-      "updatesCount_many": "{{count}} actualizaciones",
-      "toCheck_many": "{{count}} por comprobar",
-      "failed_many": "{{count}} fallidos",
-      "resumed_many": "{{count}} reanudados",
-      "updatesNeedAttention_many": "{{count}} actualizaciones requieren atención",
-      "needAttention_many": "{{count}} requieren atención"
+      "busyOn": "Ocupado: {{names}}"
     },
     "plugins": {
       "unavailableOnPage": "No disponible en esta página"
@@ -35571,10 +35546,13 @@
         "failedSingle": "No se pudo eliminar \"{{name}}\"",
         "failedCount_one": "No se pudo eliminar {{count}} espacio de trabajo",
         "failedCount_other": "No se pudieron eliminar {{count}} espacios de trabajo",
+        "failedCount_many": "No se pudieron eliminar {{count}} espacios de trabajo",
         "keptFolders_one": "Se conservó {{count}} carpeta para un nuevo checkout",
         "keptFolders_other": "Se conservaron {{count}} carpetas para nuevos checkouts",
+        "keptFolders_many": "Se conservaron {{count}} carpetas para nuevos checkouts",
         "moreCount_one": "+{{count}} más",
         "moreCount_other": "+{{count}} más",
+        "moreCount_many": "+{{count}} más",
         "details": "Detalles",
         "reason": {
           "uncommittedChanges": "Cambios sin confirmar",
@@ -35587,10 +35565,7 @@
           "forceNeedsApproval": "Requiere confirmación antes de forzar la eliminación",
           "hostOwnerUnclear": "Propietario del host incierto",
           "removalFailed": "Error al eliminar"
-        },
-        "failedCount_many": "No se pudieron eliminar {{count}} espacios de trabajo",
-        "keptFolders_many": "Se conservaron {{count}} carpetas para nuevos checkouts",
-        "moreCount_many": "+{{count}} más"
+        }
       }
     },
     "setup": {
@@ -35601,10 +35576,13 @@
       "changeRules": "Cambiar reglas",
       "deleted_one": "Se eliminó {{count}} espacio de trabajo",
       "deleted_other": "Se eliminaron {{count}} espacios de trabajo",
+      "deleted_many": "Se eliminaron {{count}} espacios de trabajo",
       "deletedWithSize_one": "Se eliminó {{count}} espacio de trabajo y se liberaron {{size}}",
       "deletedWithSize_other": "Se eliminaron {{count}} espacios de trabajo y se liberaron {{size}}",
+      "deletedWithSize_many": "Se eliminaron {{count}} espacios de trabajo y se liberaron {{size}}",
       "deleting_one": "Eliminando {{count}} espacio de trabajo…",
       "deleting_other": "Eliminando {{count}} espacios de trabajo…",
+      "deleting_many": "Eliminando {{count}} espacios de trabajo…",
       "enabledDescription": "Ningún espacio de trabajo coincide con tus reglas en este momento. {{continues}}",
       "enabledTitle": "La limpieza automática está activada",
       "continues": "Kairo seguirá eliminando los espacios de trabajo que coincidan con tus reglas de limpieza.",
@@ -35612,16 +35590,13 @@
       "failedDescription": "Tus reglas siguen activas y se volverá a intentar en la próxima ejecución.",
       "kept_one": "{{count}} no se eliminó porque cambió o está en uso. {{continues}}",
       "kept_other": "{{count}} no se eliminaron porque cambiaron o están en uso. {{continues}}",
+      "kept_many": "{{count}} no se eliminaron porque cambiaron o están en uso. {{continues}}",
       "noDeletions": "No se eliminó ningún espacio de trabajo",
       "notSavedDescription": "No se eliminó nada y tus reglas no cambiaron.",
       "notSavedTitle": "No se pudo activar la limpieza automática",
       "partialError": "{{summary}}. Tus reglas siguen activas y la próxima ejecución intentará con el resto.",
       "unknownDescription": "Revisa Limpieza de espacios de trabajo en Configuración para ver qué se eliminó.",
-      "unknownTitle": "Es posible que la limpieza siga en curso",
-      "deleted_many": "Se eliminaron {{count}} espacios de trabajo",
-      "deletedWithSize_many": "Se eliminaron {{count}} espacios de trabajo y se liberaron {{size}}",
-      "deleting_many": "Eliminando {{count}} espacios de trabajo…",
-      "kept_many": "{{count}} no se eliminaron porque cambiaron o están en uso. {{continues}}"
+      "unknownTitle": "Es posible que la limpieza siga en curso"
     }
   },
   "files": {
@@ -35643,8 +35618,8 @@
       "include": "Incluir {{name}}",
       "selected": "{{count}} de {{total}}",
       "selected_one": "{{count}} de {{total}}",
-      "selected_many": "{{count}} de {{total}}",
-      "selected_other": "{{count}} de {{total}}"
+      "selected_other": "{{count}} de {{total}}",
+      "selected_many": "{{count}} de {{total}}"
     }
   },
   "orchestration": {
@@ -35835,8 +35810,8 @@
     "moveBack": "Devolver",
     "moveBackFailed": "No se pudieron devolver las pestañas.",
     "chip_one": "{{count}} pestaña en {{window}}",
-    "chip_many": "{{count}} pestañas en {{window}}",
     "chip_other": "{{count}} pestañas en {{window}}",
+    "chip_many": "{{count}} pestañas en {{window}}",
     "hostOutdated": "Actualiza Kairo en el servidor de este espacio de trabajo para mover sus pestañas entre ventanas."
   },
   "agentOptions": {

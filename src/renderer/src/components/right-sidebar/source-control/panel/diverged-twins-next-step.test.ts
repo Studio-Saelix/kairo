@@ -23,7 +23,7 @@ const base = {
 }
 
 describe('resolveDivergedTwinsNextStep', () => {
-  it('keeps Pull primary after Orca rebased when Push goes to another remote', () => {
+  it('keeps Pull primary after Kairo rebased when Push goes to another remote', () => {
     expect(resolveDivergedTwinsNextStep(base)).toBe('force_push')
     expect(
       resolveDivergedTwinsNextStep({

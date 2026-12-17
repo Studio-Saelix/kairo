@@ -315,7 +315,7 @@ it('spares external-auth 401 retries and classifies gateway/upstream-api_error 4
   }
 })
 
-it('never leaks error_during_execution diagnostics or flips kind from errors[] when Orca interrupts an auth retry', () => {
+it('never leaks error_during_execution diagnostics or flips kind from errors[] when Kairo interrupts an auth retry', () => {
   const { items, send } = claudeChat()
   send(retry(401, 3))
   send({

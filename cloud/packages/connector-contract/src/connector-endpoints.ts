@@ -20,7 +20,7 @@ export const CONNECTOR_PATHS = {
   // `${bots}/<bot id>/slack`: GET its Slack state, DELETE its install. POST `…/slack/apps` creates
   // or resumes its Slack app and answers the link that installs it. GET `…/slack/members?q=` lists
   // the installed app's workspace's full members whose names match, for the bot's Who can ask;
-  // `&includeBots=1` also lists the workspace's other Orca bots as apps (automation from= lookups).
+  // `&includeBots=1` also lists the workspace's other Kairo bots as apps (automation from= lookups).
   // POST `…/posts` posts as the bot. PUT `…/avatar` sets the bot's picture, which its app's icon follows.
   // POST `…/linear/comments` comments on a Linear issue as the bot.
   bots: '/v1/connector/bots',

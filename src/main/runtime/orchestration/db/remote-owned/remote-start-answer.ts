@@ -11,7 +11,7 @@ import {
  *  server's unobserved-prompt correction may still change it. */
 export const ANSWERED_HERE = 3
 
-/** What a server's answer to a start says, for the Task this Orca placed there. */
+/** What a server's answer to a start says, for the Task this Kairo placed there. */
 export type RemoteStartAnswer = {
   taskId: string
   peerRunId?: string
@@ -38,7 +38,7 @@ export function settleRemoteStartAnswer(
   if (otherRun || (params.answeredTaskId && params.answeredTaskId !== params.taskId)) {
     throw new OrchestrationError(
       'invalid_argument',
-      `The server answered for ${otherRun ? `Run ${params.peerRunId}` : `Task ${params.answeredTaskId}`}, not the one this Orca placed there, so its answer confirms nothing here.`
+      `The server answered for ${otherRun ? `Run ${params.peerRunId}` : `Task ${params.answeredTaskId}`}, not the one this Kairo placed there, so its answer confirms nothing here.`
     )
   }
   if (params.failure === undefined) {

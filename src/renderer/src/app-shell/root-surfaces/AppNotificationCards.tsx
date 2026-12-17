@@ -36,7 +36,7 @@ const UpdateCard = lazy(() =>
 
 export const AGENT_CLI_INVITE_AFTER_ONBOARDING_MS = 48 * 60 * 60 * 1000
 
-/** New users get the auto-update ask once they've lived with Orca for two days. */
+/** New users get the auto-update ask once they've lived with Kairo for two days. */
 export function isAgentCliInviteAllowed(onboardingClosedAt: number | null, now: number): boolean {
   return (
     onboardingClosedAt !== null && now - onboardingClosedAt >= AGENT_CLI_INVITE_AFTER_ONBOARDING_MS

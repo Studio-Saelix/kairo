@@ -1,7 +1,7 @@
 import { PrioritySemaphore } from '../../../../shared/concurrency/priority-semaphore'
 
 // A page read hauls the accessibility tree through the UI thread. Reads from many pages stacked
-// into stalls of hundreds of ms, and back to back they kept Orca's window busy most of the time (#60396).
+// into stalls of hundreds of ms, and back to back they kept Kairo's window busy most of the time (#60396).
 
 /** A read that hit its cap hauled no tree, so other pages do not rest that long after it. */
 const MAX_REST_MS = 1_000

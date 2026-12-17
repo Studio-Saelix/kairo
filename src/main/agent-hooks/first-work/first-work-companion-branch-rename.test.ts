@@ -37,7 +37,7 @@ async function initRepo(repoPath: string): Promise<void> {
   await fs.mkdir(repoPath, { recursive: true })
   git(repoPath, 'init', '-b', 'main')
   git(repoPath, 'config', 'user.email', 'test@orca.local')
-  git(repoPath, 'config', 'user.name', 'Orca Test')
+  git(repoPath, 'config', 'user.name', 'Kairo Test')
   git(repoPath, 'commit', '--allow-empty', '-m', 'init')
 }
 

@@ -1997,7 +1997,6 @@
       "readyAnnouncement": "アカウントの確認が完了しました。確認のためメールアドレスを入力してください。",
       "blocker": {
         "manualSupportDetail": "メールでアカウントの削除をサポートします。",
-        "emailSupport": "help@stably.ai にメール",
         "ownerTitle": "{{name}} のオーナーです",
         "ownerTitleGeneric": "チームのオーナーです",
         "memberTitle": "{{name}} に所属しています",
@@ -2158,7 +2157,6 @@
         "secretsTitle": "シークレット",
         "descriptionShort": "ターミナルや Agent の起動時に各ホストで解決されます。",
         "readySummary": "{{total}} 件中 {{ready}} 件が準備完了",
-        "docsLink": "ドキュメント",
         "targetHost": "ホスト上のバインディング",
         "checkShort": "確認",
         "emptyState": "シークレットはまだありません",
@@ -3182,13 +3180,6 @@
       },
       "pluginCommandKeybindings": {
         "group": "プラグイン"
-      },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "additionalErrors_one": "追加の {{count}} 枚の画像を添付できませんでした。"
-          }
-        }
       },
       "activateAiVaultStructuredSession": {
         "gone": "このチャットはこのホスト上に存在しないため、ここで再度開くことはできません。",
@@ -7961,14 +7952,6 @@
           "descriptionWithSource": "取得元: <file>{{source}}</file>。保存すると、Kairo が {{repo}} のワークツリーを作成するたびに実行されます。",
           "notImported": "インポートされない設定",
           "notImportedHint": "これらの設定には Kairo で対応するものがないため、保存されません。"
-        },
-        "SidebarFeedbackDialog": {
-          "updateFirstTitle": "先に Kairo をアップデートしますか？",
-          "updateFirstDescription": "新しいバージョン {{version}} が公開されており、すでに修正されている可能性があります。",
-          "updateFirstScreenshotsLost": "再起動するとスクリーンショットは保持されません。",
-          "sendAnyway": "このまま送信",
-          "updateFirstStopped": "アップデートが完了しませんでした。",
-          "updateFirstTextKept": "次にフィードバックを送信するときに、入力したテキストが戻ります。"
         },
         "SidebarFilter": {
           "e3b3898218": "プロジェクトを追加",
@@ -13754,7 +13737,7 @@
           "restarting": "再起動中…",
           "updated": "更新済み",
           "failed": "更新に失敗しました",
-          "nodeServerHelp": "サーバーに新しい Kairo リリースをインストールしてから、orca serve を再起動してください。",
+          "nodeServerHelp": "サーバーに新しい Kairo リリースをインストールしてから、kairo serve を再起動してください。",
           "updaterNotStartedHelp": "このサーバーの Kairo はアップデーターを起動していません。サーバーで Kairo を再起動してもう一度確認するか、サーバー上で更新してください。",
           "headlessServeHelp": "このサーバーは更新スーパーバイザーなしで kairo serve を実行しています。サーバーで Kairo を更新してから、サービスを再起動してください。",
           "systemPackageHelp": "サーバーのパッケージマネージャーで Kairo を更新してください（.deb や .rpm の場合は apt や dnf など）。",
@@ -14249,9 +14232,6 @@
           "keywordUpload": "アップロード",
           "09f41ce46c": "「成果物を表示」ボタン",
           "7b2b114099": "オープンアーティファクト"
-        },
-        "orcaAccount": {
-          "mdmManaged": "このデバイスでは、組織のポリシーによりサインインが必須になっています。"
         },
         "automations": {
           "showButtonDescription": "サイドバーにオートメーションのショートカットを表示します。",
@@ -20843,7 +20823,6 @@
           "clearSearch": "検索をクリア",
           "notInstalled": "未インストール"
         },
-        "PluginListGroup": {},
         "PluginListRow": {
           "official": "公式"
         }
@@ -24736,12 +24715,6 @@
           "sectionDescription": "{{host}} がその Agent とターミナルについて送信する通知です。",
           "loadFailed": "{{host}} の通知を読み込めませんでした。",
           "retry": "再試行"
-        }
-      },
-      "orcaAccount": {
-        "server": {
-          "wslConnecting": "{{host}} に接続中…",
-          "wslNotConnected": "この Kairo アカウントを表示またはサインインするには、「設定 → リモート Kairo サーバー」で {{host}} に接続してください。"
         }
       },
       "hostScope": {

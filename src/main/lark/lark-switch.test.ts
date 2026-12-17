@@ -39,7 +39,7 @@ describe('lark-switch', () => {
     await setFlag(null)
   })
 
-  it('is on by default and off only while Orca Cloud sends the flag as false', async () => {
+  it('is on by default and off only while Kairo Cloud sends the flag as false', async () => {
     const seen: boolean[] = []
     const unwatch = onLarkConnectorSwitched((on) => seen.push(on))
     try {

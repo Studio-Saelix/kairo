@@ -81,7 +81,7 @@ function clickLink(
 }
 
 beforeEach(() => {
-  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Orca' })
+  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Kairo' })
   vi.stubGlobal('window', { api: { shell: { openFilePath } } })
   registerWindowsPathAccessEnvironments(() => [WSL_HOST])
   resolveHostWorkspaceFile.mockRejectedValue(COULD_NOT_CONNECT)

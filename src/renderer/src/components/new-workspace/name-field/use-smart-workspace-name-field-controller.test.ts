@@ -90,7 +90,7 @@ describe('useSmartWorkspaceNameFieldController', () => {
     expect(result.current.open).toBe(false)
   })
 
-  it('names the paired machine whose Orca connects Jira for a relayed WSL host’s source', () => {
+  it('names the paired machine whose Kairo connects Jira for a relayed WSL host’s source', () => {
     const windows: Pick<PublicKnownRuntimeEnvironment, 'id' | 'name'> = {
       id: 'windows',
       name: 'Windows PC'

@@ -3,7 +3,7 @@ import { checkAgentLaunchModelPreferences } from './agent-launch-model-preferenc
 import { resolveAgentSessionOptionLaunch } from '../../agent-session/options/launch/agent-session-option-launch'
 import { getAgentSessionOptionLaunchCatalog } from '../../agent-session/options/agent-session-option-catalog'
 
-// Codex advertises these for gpt-6.3-astra; Orca's seed lists no such model, so its ladder is the whole vocabulary.
+// Codex advertises these for gpt-6.3-astra; Kairo's seed lists no such model, so its ladder is the whole vocabulary.
 const ADVERTISED_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max', 'ultra', 'persistent']
 
 describe('checkAgentLaunchModelPreferences for the Codex effort ladder', () => {
@@ -55,7 +55,7 @@ describe('checkAgentLaunchModelPreferences for the Codex effort ladder', () => {
 })
 
 describe('checkAgentLaunchModelPreferences for the Grok effort ladder', () => {
-  it('accepts max for a BYOK model Orca does not seed and launches it unchanged', () => {
+  it('accepts max for a BYOK model Kairo does not seed and launches it unchanged', () => {
     expect(
       checkAgentLaunchModelPreferences({ agent: 'grok', model: 'deepseek-flash', effort: 'max' })
     ).toEqual({ preferences: { model: 'deepseek-flash', effort: 'max' } })
@@ -67,7 +67,7 @@ describe('checkAgentLaunchModelPreferences for the Grok effort ladder', () => {
     })
   })
 
-  it('keeps max off the picker menu for models Orca does not seed', () => {
+  it('keeps max off the picker menu for models Kairo does not seed', () => {
     const effort = getAgentSessionOptionLaunchCatalog('grok')?.unknownModelOptions?.find(
       (option) => option.id === 'effort'
     )

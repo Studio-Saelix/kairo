@@ -27,7 +27,6 @@ import {
   readUpdateNeededBotHosts
 } from './bot-catalog-snapshot'
 import { openBotHome, openBotHomeTab, refreshBots } from './bot-catalog'
-import { hostNames, sayUnreachable } from './bot-link-host-labels'
 import { botHostTarget, botTarget } from './bot-hosts'
 import { routeBotOpen } from './workspace/ownership/route-bot-open'
 import {

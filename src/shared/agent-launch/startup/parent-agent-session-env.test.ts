@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { stripInheritedAgentSessionEnv } from './parent-agent-session-env'
 
 describe('stripInheritedAgentSessionEnv host credential boundary', () => {
-  it('strips inherited Orca host integration tokens on POSIX and Windows (case-insensitively)', () => {
+  it('strips inherited Kairo host integration tokens on POSIX and Windows (case-insensitively)', () => {
     const posixEnv: NodeJS.ProcessEnv = {
       PATH: '/usr/bin',
       ORCA_AZURE_DEVOPS_API_BASE_URL: 'https://tfs.example',

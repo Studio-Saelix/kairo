@@ -280,7 +280,7 @@ it('unwraps echoed Antigravity background-task notices across surfaces while pre
       `| a | b |\n| --- | --- |\n${t1('t/task-17d')}\n| \`c1 |\n\n| c2\` |`
     ],
     [`user\n${t1('t/task-18')}\nmodel\n${t1('t/task-17')}`, t1('t/task-17')],
-    [`${unclosed}\n[Orca: output truncated — 32000 bytes total, digest abc123]`, doneSummary],
+    [`${unclosed}\n[Kairo: output truncated — 32000 bytes total, digest abc123]`, doneSummary],
     [`${unclosed}\n… (32000 bytes)`, doneSummary]
   ]) {
     check(input!, expected!)
@@ -373,7 +373,7 @@ it('cuts echoed `user` turns of Antigravity wake prompts from the reply they tra
     '<USER_REQUEST>',
     'Check the deploy.',
     '',
-    '[Orca: it is 2026-12-14T09:00:00.000Z, the time you were asked to act at. This is the only run.]',
+    '[Kairo: it is 2026-12-14T09:00:00.000Z, the time you were asked to act at. This is the only run.]',
     '',
     'You are responding in the shared group "Ops" as "Helper".',
     '',

@@ -1,4 +1,4 @@
-// A Home Chat whose own turn starts a new Home Chat (`orca bot new-chat`) closes under that turn,
+// A Home Chat whose own turn starts a new Home Chat (`kairo bot new-chat`) closes under that turn,
 // cutting it with no verdict: the runs watching the chat read that cut as the end the turn asked for.
 import type { BotRunSend } from './bot-run-turn-watch'
 

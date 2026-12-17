@@ -2,7 +2,7 @@ import type { ProviderRateLimits } from '../../../shared/agent-usage/rate-limits
 import { hasOpenCodeGoConfiguredCredential } from './provider-usage-gate'
 import type { OpenCodeGoResolvedConfig } from './service-types'
 
-/** A Go credential set up in Orca that failed shows its error, never OpenCode spend. */
+/** A Go credential set up in Kairo that failed shows its error, never OpenCode spend. */
 export function applyOpenCodeGoApiKeyErrorFallback(
   result: PromiseSettledResult<ProviderRateLimits>,
   opencodeSkipped: boolean,

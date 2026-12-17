@@ -137,7 +137,7 @@ export function AntigravityAccountsSection({
     disabled: !chatsHere || agyInstalled !== true
   })
   const directory = useContext(ProviderDirectory)
-  // A pick moves new chats between agy's own home and Orca's, which the description follows.
+  // A pick moves new chats between agy's own home and Kairo's, which the description follows.
   const reread = () => void run('List', undefined, true)
   const chatAuth = useAntigravityChatAuth(owner, chatsHere, reread)
   const signInControls = chatsHere && agyInstalled === true ? signIn : undefined

@@ -1,4 +1,4 @@
-// Once WSL hosts take new work, Orca no longer offers WSL as a runtime for Windows projects: the
+// Once WSL hosts take new work, Kairo no longer offers WSL as a runtime for Windows projects: the
 // bridge that served it is going away, and agents in WSL run on a WSL host instead. A project or
 // default already on WSL keeps showing it and keeps working; leaving it is one-way, so the pickers
 // confirm first. Stored values never change on their own. With hosts off, nothing here changes.

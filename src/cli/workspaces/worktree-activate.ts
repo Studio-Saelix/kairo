@@ -34,7 +34,7 @@ function formatWorktreeActivate(
 export const WORKTREE_ACTIVATE_HANDLERS: Record<string, CommandHandler> = {
   // Opening a workspace is the request that wakes a sleeping recipe VM behind it (#36923).
   'worktree activate': async ({ flags, client, cwd, json }) => {
-    refuseRelayedWslWindowCommand(client, '`orca worktree activate`')
+    refuseRelayedWslWindowCommand(client, '`kairo worktree activate`')
     const worktree = await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
     const folderId = folderIdOfSelector(worktree)
     if (folderId !== undefined) {

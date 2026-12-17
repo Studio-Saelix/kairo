@@ -12,14 +12,15 @@ import {
 } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 
 /** The visible off switch and the per-project allowlist for automatic builds. */
 export function MiotsuBuildSettings(): React.JSX.Element | null {
   const t = useTranslate()
-  const settings = useAppStore((state) => state.settings)
-  const repos = useAppStore((state) => state.repos)
-  const updateSettings = useAppStore((state) => state.updateSettings)
+  const settings = useAppStoreKey('settings')
+  const repos = useAppStoreKey('repos')
+  const updateSettings = appStoreActions.updateSettings
   const [overrideRef, setOverrideRef] = useState('')
   const [overrideRepoId, setOverrideRepoId] = useState('')
   const [originByRepo, setOriginByRepo] = useState<Record<string, string | null>>({})

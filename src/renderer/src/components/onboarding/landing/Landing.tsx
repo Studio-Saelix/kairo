@@ -9,7 +9,6 @@ import {
   isPreflightIssueDismissed
 } from './landing-preflight-dismissal'
 import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
-import { useMountedRef } from '@/hooks/useMountedRef'
 import { NewWorkspaceComposerModal } from '@/components/new-workspace/composer/new-workspace-composer-modal-preload'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PreflightIssue } from './landing-preflight-issues'

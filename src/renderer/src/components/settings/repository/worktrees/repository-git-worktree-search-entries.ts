@@ -21,7 +21,7 @@ function getRepositoryGitWorktreeSearchParts(repo: Repo, t: Translate = translat
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.external',
           'external',
-          { aliases: ['non-Orca'] }
+          { aliases: ['non-Kairo'] }
         ),
         ...translateSearchKeyword(
           'auto.components.settings.repository.search.visibility',

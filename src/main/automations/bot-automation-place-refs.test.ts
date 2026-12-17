@@ -88,7 +88,7 @@ describe('withPlaceRefs: resultsTo', () => {
 
   it('keeps legacy fallback on transient lookup errors', async () => {
     const resolve = vi.fn<ConnectorRefResolver>(async () => {
-      throw new Error("Orca Cloud couldn't look up the target")
+      throw new Error("Kairo Cloud couldn't look up the target")
     })
 
     const slack = await withPlaceRefs(resolve, 'agent-1', {

@@ -164,7 +164,7 @@ export async function callRuntimeFileImportMutation<TResult>(
   method: string,
   params: unknown,
   timeoutMs: number,
-  /** Cleanup nobody asked for: it must never wake a host Orca stopped idle. */
+  /** Cleanup nobody asked for: it must never wake a host Kairo stopped idle. */
   options?: { background?: boolean }
 ): Promise<TResult> {
   session.assertCurrent()

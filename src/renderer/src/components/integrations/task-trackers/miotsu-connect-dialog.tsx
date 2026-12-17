@@ -5,7 +5,7 @@ import type { MiotsuCredentialError } from '../../../../../shared/miotsu/miotsu-
 import { isMiotsuLoopbackHttpUrl } from '../../../../../shared/miotsu/miotsu-connection-url'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { preventOutsideDismissWhenDirty } from '@/lib/overlay-interaction/outside-dismiss-guard'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -33,7 +33,7 @@ export function MiotsuConnectDialog({
   hostTarget: RuntimeClientTarget
 }): React.JSX.Element {
   const t = useTranslate()
-  const connectMiotsu = useAppStore((state) => state.connectMiotsu)
+  const connectMiotsu = appStoreActions.connectMiotsu
   const mountedRef = useMountedRef()
   const urlId = useId()
   const tokenId = useId()

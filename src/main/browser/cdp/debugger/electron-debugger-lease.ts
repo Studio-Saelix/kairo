@@ -21,7 +21,7 @@ const debuggerLeases = new WeakMap<WebContents, DebuggerLeaseState>()
 const leaseDetachListeners = new Set<(webContents: WebContents) => void>()
 const viewportOnlyAttaches = new WeakSet<WebContents>()
 
-/** Orca attached this debugger only to emulate a viewport, which a page's next load reapplies. */
+/** Kairo attached this debugger only to emulate a viewport, which a page's next load reapplies. */
 export function noteViewportOnlyDebuggerAttach(webContents: WebContents): void {
   viewportOnlyAttaches.add(webContents)
 }
@@ -46,7 +46,7 @@ export function hasActiveScreencastDebuggerLease(webContents: WebContents): bool
   return (debuggerLeases.get(webContents)?.screencastOwners.size ?? 0) > 0
 }
 
-/** Orca's own detach drops the page's device metrics; listeners put a held size back. */
+/** Kairo's own detach drops the page's device metrics; listeners put a held size back. */
 export function onElectronDebuggerLeaseDetached(
   listener: (webContents: WebContents) => void
 ): () => void {

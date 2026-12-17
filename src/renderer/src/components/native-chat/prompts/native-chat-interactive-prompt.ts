@@ -50,6 +50,6 @@ const PIECES: Record<keyof typeof COPY, (values?: { value0: string }) => string>
 export const sayNativeChatApprovalTranslated: NativeChatApprovalSay = (id, values) =>
   PIECES[id](values)
 
-/** A journal approval's title in the UI language: Orca's own title translated, an agent's as sent. */
+/** A journal approval's title in the UI language: Kairo's own title translated, an agent's as sent. */
 export const approvalJournalTitleTranslated = (body: Parameters<typeof approvalJournalTitle>[0]) =>
   approvalJournalTitle(body, sayNativeChatApprovalTranslated)

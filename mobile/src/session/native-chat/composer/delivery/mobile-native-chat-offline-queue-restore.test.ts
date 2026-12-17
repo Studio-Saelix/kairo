@@ -35,7 +35,7 @@ function queuedSend(text: string) {
   return { text, skills: [], skillOrigin: null, images: [], files: [] }
 }
 
-// A structured send that was on its way when Orca closed; its answer never came.
+// A structured send that was on its way when Kairo closed; its answer never came.
 const MID_SEND = {
   id: 'mid-send',
   kind: 'structured',

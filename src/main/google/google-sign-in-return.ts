@@ -148,7 +148,7 @@ export function googleCallbackQuery(
     throw new Error(
       translate(
         'bots.google.callback.pasteWholeAddress',
-        "That address isn't from the Google sign-in Orca just started on this computer. Start again in Orca. Paste the whole address from the browser."
+        "That address isn't from the Google sign-in Kairo just started on this computer. Start again in Kairo. Paste the whole address from the browser."
       )
     )
   }

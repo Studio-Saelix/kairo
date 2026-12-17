@@ -853,7 +853,7 @@ describe('collectPinnedDaemonVersions', () => {
       JSON.stringify({
         pid: process.pid,
         binaryPath:
-          'C:\\Users\\user\\AppData\\Local\\Orca\\daemon-host-profiles\\0123456789abcdef\\1.4.307\\build-abc\\resources\\bin\\orca-terminal-host.exe'
+          'C:\\Users\\user\\AppData\\Local\\Kairo\\daemon-host-profiles\\0123456789abcdef\\1.4.307\\build-abc\\resources\\bin\\orca-terminal-host.exe'
       })
     )
     expect(collectPinnedDaemonVersions(runtimeDir)).toEqual({
@@ -865,7 +865,7 @@ describe('collectPinnedDaemonVersions', () => {
       JSON.stringify({
         pid: process.pid,
         binaryPath:
-          'C:\\Users\\user\\AppData\\Local\\Orca\\daemon-host\\1.4.306\\build-def\\resources\\bin\\orca-terminal-host.exe'
+          'C:\\Users\\user\\AppData\\Local\\Kairo\\daemon-host\\1.4.306\\build-def\\resources\\bin\\orca-terminal-host.exe'
       })
     )
     expect(collectPinnedDaemonVersions(runtimeDir)).toEqual({

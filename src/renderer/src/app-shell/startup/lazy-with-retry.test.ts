@@ -43,7 +43,7 @@ it('contains Vite CSS preload failures from replaced app.asar bundles as LazyChu
   const cssPreloadFailure = (): Promise<never> =>
     Promise.reject(
       new Error(
-        'Unable to preload CSS for file:///Applications/Orca.app/Contents/Resources/app.asar/out/renderer/assets/foo.css'
+        'Unable to preload CSS for file:///Applications/Kairo.app/Contents/Resources/app.asar/out/renderer/assets/foo.css'
       )
     )
 

@@ -442,7 +442,7 @@ it('a run whose turn was cut before recording an outcome ends interrupted, not u
     fence: 1
   })
   journal.accept('run', codexAcceptedSend('chat', codexEcho(0), echoes.sentVia('run')))
-  // As the host records a turn whose agent exited with Orca.
+  // As the host records a turn whose agent exited with Kairo.
   journal.writeTurn('interrupted', undefined, agentJournalSubmissionKey('run'))
   const host = {
     subscribeTurnCompletions: () => () => {},

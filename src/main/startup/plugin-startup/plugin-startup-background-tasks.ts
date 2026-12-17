@@ -1,7 +1,6 @@
 import type { DesktopCore } from '../../core-desktop/desktop-core'
 import type { Store } from '../../persistence/loading-store/store'
 import type { PluginService } from '../../plugins/plugin-service'
-import type { PluginMarketplaceServicesPair } from './lazy-plugin-marketplace-services'
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
 
 export function createPluginAutoUpdateStartupController(input: {

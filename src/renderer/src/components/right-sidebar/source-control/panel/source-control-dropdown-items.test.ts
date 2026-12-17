@@ -133,7 +133,7 @@ describe('resolveDropdownItems owner-approved differences from main', () => {
     expect(menuRows(dirty)).toEqual(expect.arrayContaining(['commit_sync Pull first', 'pull ↓1']))
   })
 
-  it('keeps Pull but not Force Push in the menu once Force Push is primary after Orca rebased', () => {
+  it('keeps Pull but not Force Push in the menu once Force Push is primary after Kairo rebased', () => {
     expect(menuRows(CHANGED_STATES.twinsAfterOrcaRebase)).toEqual(['pull ↓1', '---', 'fetch'])
   })
 

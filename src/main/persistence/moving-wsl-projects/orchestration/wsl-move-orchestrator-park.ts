@@ -9,7 +9,7 @@ type Parked = Extract<WslMoveOrchestratorState, { kind: 'parked' }>
 /**
  * What may move a parked distro again without the user: a new build, a new build while automatic
  * attempts are left, the next start (which settles it), or nothing. `answered`: the user chose
- * this park (or its prompt), so nothing of Orca's own moves it and there is nothing to tell them.
+ * this park (or its prompt), so nothing of Kairo's own moves it and there is nothing to tell them.
  */
 type ParkedRearm = 'new-build' | 'new-build-while-attempts-left' | 'restart' | 'never' | 'answered'
 
@@ -61,7 +61,7 @@ export function parkedMayStart(
 }
 
 /**
- * A park Orca's own moves stay out of for good though the user never chose it: they need to hear
+ * A park Kairo's own moves stay out of for good though the user never chose it: they need to hear
  * of it. Derived from what re-arms the park, so a new forever-park cannot go untold.
  */
 export function parkedNeedsAttention(state: Parked, attemptsLeft: boolean): boolean {

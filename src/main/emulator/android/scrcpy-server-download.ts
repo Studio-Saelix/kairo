@@ -77,7 +77,7 @@ async function downloadScrcpyServerJar(path: string): Promise<string> {
   return path
 }
 
-/** Follows the release redirects through the app's HTTP stack so Orca's Network Proxy setting, the OS proxy and headless proxy env apply. */
+/** Follows the release redirects through the app's HTTP stack so Kairo's Network Proxy setting, the OS proxy and headless proxy env apply. */
 async function fetchScrcpyServerBytes(
   url: string,
   signal: AbortSignal,

@@ -11,7 +11,7 @@ import { SessionSearchStore } from './session-search-store'
 const V1_4_308_TITLE =
   '<orca_context>mentioned /repo/auth.ts</orca_context> Investigate login timeout'
 
-it('rereads an Antigravity search row indexed with its Orca context block once', async () => {
+it('rereads an Antigravity search row indexed with its Kairo context block once', async () => {
   const harness = await openSessionSearchIndexerHarness('orca-antigravity-context-repair')
   const home = join(harness.root, 'provider-home')
   const brain = join(home, '.gemini', 'antigravity-cli', 'brain')

@@ -1,4 +1,4 @@
-// QA: a WSL host Orca stopped idle was relaunched without anyone asking. This desktop's own reads of
+// QA: a WSL host Kairo stopped idle was relaunched without anyone asking. This desktop's own reads of
 // its paired servers (the project catalog cache, the sidebar's server rows) run on contact, ready or
 // a change, never because a person asked: they prepare the host as background, which never wakes
 // it (phoneWakeFor, pinned in runtime-environment-managed-tunnel.phone-wake.test.ts).

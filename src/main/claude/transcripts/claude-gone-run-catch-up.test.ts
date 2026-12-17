@@ -765,7 +765,7 @@ it('interrupts the running turn when Claude resumes work after a usage-limit ref
 })
 
 it('settles a refusal when later Claude output moves its status out of the history tail', async () => {
-  const followUp = prompt('u2', 'a-limit-err', 6, 'Follow-up outside Orca')
+  const followUp = prompt('u2', 'a-limit-err', 6, 'Follow-up outside Kairo')
   const later = Array.from({ length: 1100 }, (_, index) =>
     reply(
       `follow-up-${index}`,

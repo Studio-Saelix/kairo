@@ -39,7 +39,7 @@ describe('ScrcpyDeviceClipboard', () => {
     }
   })
 
-  it("drops the server's report of text Orca wrote, and a repeated report of one copy", () => {
+  it("drops the server's report of text Kairo wrote, and a repeated report of one copy", () => {
     const clipboard = new ScrcpyDeviceClipboard()
     clipboard.noteControlMessage(encodeSetClipboard('typed', true), 1000)
     const echoes = Buffer.concat([clipboardMessage('typed'), clipboardMessage('typed')])
@@ -60,7 +60,7 @@ describe('ScrcpyDeviceClipboard', () => {
     expect(delivered(clipboard, copy, 500)).toEqual(['id-42'])
   })
 
-  it("keeps Orca's later write of the same text an echo when the earlier host write fails", async () => {
+  it("keeps Kairo's later write of the same text an echo when the earlier host write fails", async () => {
     const clipboard = new ScrcpyDeviceClipboard()
     const copy = clipboardMessage('id-42')
     const failed = Promise.resolve(false)

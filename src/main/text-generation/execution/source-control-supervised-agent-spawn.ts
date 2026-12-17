@@ -20,7 +20,7 @@ export function nativeAgentLookupOptions(
   if (process.platform === 'win32') {
     return { pathEnv: env.PATH ?? env.Path ?? null }
   }
-  // Match native chats' install discovery from the agent's cwd, not Orca's.
+  // Match native chats' install discovery from the agent's cwd, not Kairo's.
   const cwd = (input.useCwdForNative ? input.cwd : undefined) ?? process.cwd()
   return { pathEnv: pathEnvRelativeTo(env.PATH, cwd), homePath: env.HOME }
 }

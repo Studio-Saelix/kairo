@@ -82,19 +82,19 @@ export function deriveSidebarUpdatePillView(st: PillState, o: PillOpts = {}) {
         : t('sidebarPill.prep', 'Preparing…')
   } else if (appKind === 'fail') {
     phase = 'failed'
-    label = t('sidebarPill.orcaFail', 'Orca failed')
+    label = t('sidebarPill.orcaFail', 'Kairo failed')
     ak = 'retry'
   } else {
     phase = 'offer'
     if (appKind === 'ready' || appKind === 'ready-man') {
-      label = t('sidebarPill.ready', 'Orca ready')
-      title = appVer ? t('sidebarPill.readyTitle', 'Orca v{{v}} ready', { v: appVer }) : undefined
+      label = t('sidebarPill.ready', 'Kairo ready')
+      title = appVer ? t('sidebarPill.readyTitle', 'Kairo v{{v}} ready', { v: appVer }) : undefined
       ak = appKind === 'ready' ? 'restart' : null
     } else {
       label =
         appKind === 'wait'
           ? t('updates.installBlock.waitingLabel', 'Update waiting')
-          : t('sidebarPill.avail', 'Orca update')
+          : t('sidebarPill.avail', 'Kairo update')
       ak = appKind === 'avail' ? 'update' : null
     }
   }

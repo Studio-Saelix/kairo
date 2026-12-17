@@ -14,7 +14,7 @@ function cookie(name: string, hash: string, expires?: number): CookieFingerprint
 }
 
 describe('cookie import record', () => {
-  it('treats a sign-out, rotation, or new HttpOnly cookie as changed in Orca, but not expiry or script cookies', () => {
+  it('treats a sign-out, rotation, or new HttpOnly cookie as changed in Kairo, but not expiry or script cookies', () => {
     const imported = [cookie('user_session', 'a'), cookie('_gh_sess', 'b', NOW + 60)]
     expect(siteChangedSinceImport(imported, imported, NOW)).toBe(false)
     expect(siteChangedSinceImport(imported, [...imported, cookie('_ga', 'z')], NOW)).toBe(false)

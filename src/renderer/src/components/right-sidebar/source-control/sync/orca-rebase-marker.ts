@@ -64,7 +64,7 @@ export function orcaRebaseMarkerMatches(
   )
 }
 
-/** Collision Force Push promotion requires the exact local tip Orca's own rebase produced. */
+/** Collision Force Push promotion requires the exact local tip Kairo's own rebase produced. */
 export function orcaRebaseMarkerMatchesCollisionHead(
   marker: OrcaRebaseMarker | null,
   branchName: string,

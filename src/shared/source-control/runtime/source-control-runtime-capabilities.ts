@@ -31,7 +31,7 @@ export const GITLAB_MR_INVOLVEMENT_UPDATE_REQUIRED_MESSAGE =
 // Older servers drop `query` from gitlab.listIssues and would list issues the search does not match.
 export const GITLAB_ISSUE_SEARCH_RUNTIME_CAPABILITY = 'gitlab.listIssues.query.v1' as const
 export const GITLAB_ISSUE_SEARCH_UPDATE_REQUIRED_MESSAGE =
-  'Searching issues requires a newer Orca server. Update the server and try again.'
+  'Searching issues requires a newer Kairo server. Update the server and try again.'
 // Commit-message generation: the host plans Antigravity with the model the user configured.
 // Kept for pre-#50123 clients; v1.4.286 also advertised it while retiring agy -p, so do not gate on it.
 export const ANTIGRAVITY_CONFIGURED_MODEL_RUNTIME_CAPABILITY =

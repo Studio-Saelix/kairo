@@ -59,7 +59,7 @@ export function localReplyAccount(key: ConversationKey): string | null {
     : null
 }
 
-/** `orca bot reply` in a local connector's chat: a report row its own drainer posts, once per reply id. */
+/** `kairo bot reply` in a local connector's chat: a report row its own drainer posts, once per reply id. */
 export async function queueLocalReply(
   journal: ConnectorReplyJournal | null | undefined,
   { paneKey, replyId, key, text, turnId }: LocalReply
@@ -161,7 +161,7 @@ export function localReplyText(fill: Filled['fill'], botName?: string): string |
   if (outcome === 'answered' && prose) {
     return prose
   }
-  return localFailureText(fill, botName) ?? outcomeSentence(outcome, 'Orca', toolsRan)
+  return localFailureText(fill, botName) ?? outcomeSentence(outcome, 'Kairo', toolsRan)
 }
 
 export async function drainLocalReplies(

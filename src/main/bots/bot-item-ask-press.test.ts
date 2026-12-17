@@ -187,7 +187,7 @@ describe('handleBotItemAskPress', () => {
   it('records nothing and posts one idempotent stale notice when the ask already moved on', async () => {
     const { store, uid, ask, acts, deps } = makeFixture()
     const firstAskId = ask('First question?')
-    // Answered in Orca before Slack button press arrives.
+    // Answered in Kairo before Slack button press arrives.
     store.ownerComment(uid, 'Merge now', { kind: 'owner' }, [], NOW + 10, 'orca-1', firstAskId)
 
     const result = await handleBotItemAskPress(deps, {

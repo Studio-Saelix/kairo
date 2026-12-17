@@ -6,7 +6,7 @@ import { FlowSchema } from './use-host-orca-sign-in'
 
 const failed = { flowId: 'f1', revision: 3, phase: 'failed', error: 'English refusal' }
 
-describe('the host Orca sign-in flow reader', () => {
+describe('the host Kairo sign-in flow reader', () => {
   it('keeps a coded refusal with its params', () => {
     expect(
       FlowSchema.parse({

@@ -26,7 +26,7 @@ type Candidate = {
   installedVersion: string
   release: AgentCliLookupResult<string>
   cli: Pick<OwnAgentCli, 'program' | 'realPath' | 'env'>
-  /** Host environment before Orca adds startup prompt suppression. */
+  /** Host environment before Kairo adds startup prompt suppression. */
   userEnv: NodeJS.ProcessEnv
   settings: AgentCliUpdateSettings
 }

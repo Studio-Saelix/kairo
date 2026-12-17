@@ -215,7 +215,7 @@ function orcaUpdateFailureLine(error: string | null, t: Translate): string {
     case 'remote_update_runtime_changed':
       return t(
         'host.updates.failedRuntimeChanged',
-        'Orca restarted since it was checked. Check again before retrying.'
+        'Kairo restarted since it was checked. Check again before retrying.'
       )
     case 'remote_update_not_available':
     case 'remote_update_status_unavailable':

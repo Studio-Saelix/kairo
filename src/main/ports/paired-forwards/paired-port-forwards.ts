@@ -180,7 +180,7 @@ export function ensurePairedPortForward(args: {
     const hostKey = await requireForwardableServer(args.environmentId)
     const tunnel = tunnelFor(args.environmentId, hostKey)
     if (args.verify) {
-      // The person's Forward: the one dial that may wake a host Orca stopped idle.
+      // The person's Forward: the one dial that may wake a host Kairo stopped idle.
       await tunnel.ensureConnected({ wake: true }).catch(retireIdleTunnelAfter(args.environmentId))
     }
     // Every paired forward dials the server's own loopback, so its port and owner name the service.

@@ -28,7 +28,7 @@ export function getExpectedTeardownScope(
 ): ExpectedTeardownScope {
   return resolveExpectedTeardownScope({
     isQuitting: state.isQuitting,
-    // Preflight and deferred macOS staging leave Orca live; only native install tears down processes.
+    // Preflight and deferred macOS staging leave Kairo live; only native install tears down processes.
     isQuittingForUpdate: isNativeUpdateInstallUnderWay(),
     isExpectedRendererReload:
       webContentsId !== undefined && state.expectedRendererReload.matches(webContentsId),

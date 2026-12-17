@@ -1,6 +1,6 @@
 /**
  * A brand-new project on a Windows drive (`C:\…`) added while the global default runtime is WSL
- * runs on Windows once WSL hosts take new work: Orca no longer creates WSL-runtime Windows-drive
+ * runs on Windows once WSL hosts take new work: Kairo no longer creates WSL-runtime Windows-drive
  * projects (the bridge is going away). The repo id is queued for a one-time notice, which offers
  * "Keep on C:\, run agents in <distro>" on the WSL host, so the WSL intent is never dropped
  * silently. With WSL hosts off there is no host to point to, so nothing changes.

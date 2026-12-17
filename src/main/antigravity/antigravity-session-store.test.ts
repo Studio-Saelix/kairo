@@ -694,7 +694,7 @@ describe('antigravity per-chat session store', () => {
     expect(new Set(await readdir(join(dataDir, 'agy-sessions')))).toEqual(beforeSlots)
   })
 
-  it('shares plugin_bin via Orca fallback when canonical is absent, then canonical once present, replacing legacy slot copies', async () => {
+  it('shares plugin_bin via Kairo fallback when canonical is absent, then canonical once present, replacing legacy slot copies', async () => {
     const { dataDir, userHome, geminiDir, canonical } = await makeRoot('orca-agy-plugin-bin-')
     const prepare = (sessionId: string) =>
       prepareAntigravitySessionStore({
@@ -708,7 +708,7 @@ describe('antigravity per-chat session store', () => {
         clearOverrideAuthState: false
       })
 
-    // Missing canonical is never created; slots share Orca's fallback folder outside agy-sessions.
+    // Missing canonical is never created; slots share Kairo's fallback folder outside agy-sessions.
     const { slotDir: coldSlot } = await prepare('chat-no-canon')
     await expect(stat(canonical)).rejects.toMatchObject({ code: 'ENOENT' })
     const fallbackRoot = join(dataDir, 'agy-plugin-bin')
@@ -790,7 +790,7 @@ describe('antigravity per-chat session store', () => {
       expect((await lstat(join(emptyAliasSlot, 'plugin_bin'))).isSymbolicLink()).toBe(false)
       await rm(join(canonical, 'plugin_bin'), { force: true })
 
-      // Same alias protection holds for Orca-owned homes during idle strip.
+      // Same alias protection holds for Kairo-owned homes during idle strip.
       const orcaHomeCanon = join(dataDir, 'antigravity-agy-chat', 'antigravity-acp')
       await mkdir(orcaHomeCanon, { recursive: true })
       const orcaAliasedSlot = antigravitySessionSlotDir(dataDir, 'chat-orca-aliased')

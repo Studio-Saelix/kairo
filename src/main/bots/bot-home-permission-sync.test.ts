@@ -261,7 +261,7 @@ describe("a bot's Permissions pick applies to its existing Home chat", () => {
       await sync()
       expect(mode()).toBe('auto')
 
-      // Picking back the mode Orca last gave it still leaves it the person's.
+      // Picking back the mode Kairo last gave it still leaves it the person's.
       await pick('ask', 2)
       settings = { agentPermissionDefault: 'full-access' }
       await sync()

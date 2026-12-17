@@ -93,7 +93,7 @@ export async function admitCodexTurnPermission(
     _inheritRunning,
     body
   ) => {
-    // A read-only thread's approvals are answered by Orca's allow-list, which sees them only under Ask.
+    // A read-only thread's approvals are answered by Kairo's allow-list, which sees them only under Ask.
     const mode = session.readOnly ? 'ask' : chosen
     if (mode === 'auto' && !prepared) {
       return { kind: 'prepare' }

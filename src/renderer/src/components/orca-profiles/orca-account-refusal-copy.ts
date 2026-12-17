@@ -2,7 +2,7 @@
 import type { Translate } from '@/i18n/use-translate'
 import { HOST_COPY } from '../../../../shared/host-copy/host-copy'
 
-/** An Orca account organization-policy refusal in the UI language; null for any other code or a
+/** A Kairo account organization-policy refusal in the UI language; null for any other code or a
  *  refusal missing its policy error, so the caller shows the host's English. */
 export function orcaAccountRefusalText(
   code: string,

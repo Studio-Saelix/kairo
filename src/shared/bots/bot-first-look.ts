@@ -146,7 +146,7 @@ function agentWorkspacesFromText(output: string): number | undefined {
   if (output.startsWith('No worktrees found.')) {
     return 0
   }
-  // `orca worktree ps` quotes an id with spaces or backslashes (every Windows path).
+  // `kairo worktree ps` quotes an id with spaces or backslashes (every Windows path).
   const blocks = output.split(/\n\s*\n/).filter((block) => /^--worktree ['"]?id:/m.test(block))
   if (blocks.length === 0) {
     return undefined

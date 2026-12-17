@@ -29,7 +29,7 @@ export function readCrashNulFilledHookConfigBackup<T>(
   }
   try {
     const backupPath = `${resolveHooksJsonWritePath(configPath)}.bak`
-    // The writers refuse to replace a symlinked .bak, so it is never Orca's backup.
+    // The writers refuse to replace a symlinked .bak, so it is never Kairo's backup.
     if (!lstatSync(backupPath).isFile()) {
       return null
     }

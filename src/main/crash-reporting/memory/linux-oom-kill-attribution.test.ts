@@ -208,7 +208,7 @@ describe('readLinuxOomKillCounters', () => {
 })
 
 describe('buildLinuxOomKillDetails', () => {
-  it('attributes an Orca cgroup memcg-limit kill with pre-gone host and cgroup PSI', () => {
+  it('attributes a Kairo cgroup memcg-limit kill with pre-gone host and cgroup PSI', () => {
     const details = buildLinuxOomKillDetails(
       {
         vmstatOomKill: 5,

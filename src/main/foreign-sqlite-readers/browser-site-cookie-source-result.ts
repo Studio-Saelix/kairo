@@ -1,7 +1,7 @@
 import type { BrowserSignInImportSource } from '../../shared/browser/cookies/browser-sign-in-import-offer'
 
 export type SiteCookieSource = BrowserSignInImportSource & {
-  /** When the profile last wrote a cookie Orca could import for the site, in ms since the epoch. */
+  /** When the profile last wrote a cookie Kairo could import for the site, in ms since the epoch. */
   newestCookieAt: number
 }
 

@@ -258,7 +258,7 @@ export async function assertNothingShownTwice(
   await expect
     .poll(
       async () => {
-        // Playwright includes <webview> guest WebContents in app.windows(); inspect only Orca app windows.
+        // Playwright includes <webview> guest WebContents in app.windows(); inspect only Kairo app windows.
         const openPages = app.windows().filter((page) => !page.isClosed())
         const isAppWindow = await Promise.all(
           openPages.map((page) =>

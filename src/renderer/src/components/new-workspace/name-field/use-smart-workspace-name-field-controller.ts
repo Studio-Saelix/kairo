@@ -118,7 +118,7 @@ export function useSmartWorkspaceNameFieldController(props: SmartWorkspaceNameFi
     open: focus.open && !search.crossRepoPrompt && !search.disabled && search.mode !== 'text'
   }
 }
-/** The machine whose Orca connects Jira for a source on a relayed WSL host; null for any other. */
+/** The machine whose Kairo connects Jira for a source on a relayed WSL host; null for any other. */
 function useJiraRelayedWslMachine(
   context: SmartWorkspaceNameFieldProps['jiraSourceContext']
 ): string | null {

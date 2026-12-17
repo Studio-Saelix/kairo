@@ -511,7 +511,7 @@ describe('empty selector flags', () => {
     if (path[0] === 'slack' || (path[0] === 'bot' && path[1] === 'reply')) {
       vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, 'session-1')
     }
-    // `orca skills share` refuses a forwarded invocation before it reads any flag.
+    // `kairo skills share` refuses a forwarded invocation before it reads any flag.
     if (path[0] === 'skills') {
       vi.stubEnv('ORCA_CLI_CWD', undefined)
     }

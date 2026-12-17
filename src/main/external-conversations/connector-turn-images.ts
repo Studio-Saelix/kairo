@@ -14,7 +14,7 @@ async function storeAskerImage(name: string, bytes: Buffer): Promise<string> {
   return await attachments.storeFile(name, bytes)
 }
 
-/** Cloud connectors fetch turn images through Orca Cloud's `read --download`; local connectors pass
+/** Cloud connectors fetch turn images through Kairo Cloud's `read --download`; local connectors pass
  *  their already-saved `images` directly on `ConnectorMessage`. */
 export function connectorTurnImages(sources: {
   cloud: () => (ConnectorTransport & { cloudFeatures(): ReadonlySet<string> | null }) | null

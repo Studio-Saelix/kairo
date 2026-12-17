@@ -187,7 +187,7 @@ const runPass = (store: IndexStore, roots: ReturnType<typeof isolatedScanRoots>,
     listings: new SessionSearchDirectoryListings()
   })
 
-describe('Orca journal incremental search indexing', () => {
+describe('Kairo journal incremental search indexing', () => {
   let root = ''
 
   beforeEach(async () => {
@@ -592,7 +592,7 @@ const STORES: [string, (path: string) => Promise<IndexStore>][] = [
   ]
 ]
 
-describe.each(STORES)('Orca journal search index writes (%s)', (_name, openStore) => {
+describe.each(STORES)('Kairo journal search index writes (%s)', (_name, openStore) => {
   let root = ''
 
   beforeEach(async () => {

@@ -26,7 +26,7 @@ export type ClaudePromptSettle = (response: ClaudePromptReply | null) => void
 /** Prefix separating MCP elicitation prompt keys from `canUseTool` request IDs. */
 export const CLAUDE_MCP_ELICITATION_PROMPT_PREFIX = 'mcp-elicitation:'
 
-/** An MCP server's request for input: the card Orca draws, and how the person's answer reads back.
+/** An MCP server's request for input: the card Kairo draws, and how the person's answer reads back.
  *  `reply(null)` is a dismissal. */
 export type ClaudeElicitationForm = {
   body: AgentJournalApprovalItem | AgentJournalQuestionItem

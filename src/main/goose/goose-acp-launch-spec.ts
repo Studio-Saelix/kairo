@@ -13,7 +13,7 @@ import {
   type StructuredAgentSessionHistory
 } from '../native-chat/conversation-adoption/structured-agent-cli-conversations'
 
-// Goose's identifier flags can resume any stored session, including an ACP session an Orca chat owns;
+// Goose's identifier flags can resume any stored session, including an ACP session a Kairo chat owns;
 // `--fork` copies the session into a new ID instead.
 function parseGooseResumeArgs(args: readonly string[]): StructuredAgentResumeInvocation | null {
   if ((!args.includes('--resume') && !args.includes('-r')) || args.includes('--fork')) {

@@ -236,7 +236,7 @@ export type RuntimeWorktreeCreateResult = {
 export type RuntimeWorktreeRemoveResult = RemoveWorktreeResult & {
   removed: boolean
   warning?: string
-  /** Replied on acceptance because the caller runs inside the target; Orca stops it next, then deletes. */
+  /** Replied on acceptance because the caller runs inside the target; Kairo stops it next, then deletes. */
   stopsCaller?: true
 }
 

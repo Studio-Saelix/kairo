@@ -19,7 +19,6 @@ import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
 import {
   getGeneralCliSearchEntries,
   getGeneralNavigationSearchEntries,
-  getGeneralUpdateSearchEntries,
   getGeneralPreviewTabsSearchEntry,
   getGeneralUpdatesCardSearchEntries
 } from './general-search'

@@ -1,5 +1,5 @@
-// An item's Needs you, posted once by Orca as a 2-line Slack card (with choice buttons when
-// eligible) in the Slack thread or DM its chat answers, and edited in place if settled in Orca first.
+// An item's Needs you, posted once by Kairo as a 2-line Slack card (with choice buttons when
+// eligible) in the Slack thread or DM its chat answers, and edited in place if settled in Kairo first.
 import type { Bot } from '../../shared/bot-types'
 import { formatBotItemNumber } from '../../shared/bots/bot-items'
 import { hostNotSignedIn, type OrcaSignInServer } from '../../shared/bots/host-orca-sign-in'
@@ -86,9 +86,9 @@ export type BotItemQuestionOriginDeps = {
 export const BOT_ITEM_QUESTION_ORIGIN_COPY = {
   notPosted: (number: number, reason: string) =>
     `Item ${formatBotItemNumber(number)}'s question wasn't posted in the Slack thread: ${reason}.`,
-  cloudOff: "Orca Cloud isn't connected",
+  cloudOff: "Kairo Cloud isn't connected",
   refused: 'Slack refused it',
-  failed: "Orca Cloud couldn't post it"
+  failed: "Kairo Cloud couldn't post it"
 }
 
 function rememberPosted(map: Map<string, PostedOriginAsk>, entry: PostedOriginAsk): boolean {
@@ -115,7 +115,7 @@ function failureReason(sent: { status: number | null; error?: string | null }): 
 }
 
 /** After a write that set Needs you, under the owner notice's gate: posts the 2-line card (and
- *  choices when eligible) in the item's Slack thread in the background. A failure leaves one Orca
+ *  choices when eligible) in the item's Slack thread in the background. A failure leaves one Kairo
  *  note, never a later post. */
 export function postBotItemQuestionToOrigin(
   deps: BotItemQuestionOriginDeps,
@@ -169,7 +169,7 @@ async function editPostedOriginAsk(
 }
 
 /** Best-effort in-place edit when an open ask that was posted to Slack is answered, re-asked, or
- *  moved out of Needs you in Orca. No-ops immediately when no Slack post was sent for that ask. */
+ *  moved out of Needs you in Kairo. No-ops immediately when no Slack post was sent for that ask. */
 export function settleBotItemQuestionOrigin(
   deps: Pick<BotItemQuestionOriginDeps, 'act' | 'cloudFeatures' | 'signedOut' | 'posted'>,
   uid: string,
@@ -306,7 +306,7 @@ async function post(
     after &&
     (after.item.status !== 'needs_you' || after.item.questionEvent !== record.questionEvent)
   ) {
-    // A Slack button press already settled the card in place; never overwrite it with Answered in Orca.
+    // A Slack button press already settled the card in place; never overwrite it with Answered in Kairo.
     if (deps.wasPressed?.(record.uid, askEventId)) {
       return
     }

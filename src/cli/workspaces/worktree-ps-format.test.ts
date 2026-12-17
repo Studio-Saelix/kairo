@@ -78,7 +78,7 @@ function firstLookWorkspaceCount(output: string): number | undefined {
         source: 'transcript',
         timestamp: 1,
         blocks: [
-          { type: 'tool-call', name: 'Bash', callId: '1', input: { command: 'orca worktree ps' } },
+          { type: 'tool-call', name: 'Bash', callId: '1', input: { command: 'kairo worktree ps' } },
           { type: 'tool-result', callId: '1', output, isError: false }
         ]
       }

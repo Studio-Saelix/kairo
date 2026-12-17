@@ -36,8 +36,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function createClaudeFullAccessPolicy(
   providerSessionId: string,
   live = false,
-  /** Orca learned Claude refuses bypass. Claude reports no change while it stays in Plan, so a
-   *  refusal Orca never reads (settings changed mid-Plan) shows only once Plan ends. */
+  /** Kairo learned Claude refuses bypass. Claude reports no change while it stays in Plan, so a
+   *  refusal Kairo never reads (settings changed mid-Plan) shows only once Plan ends. */
   bypassRefused: () => boolean = () => false
 ): ClaudeFullAccessPolicy {
   const decoder = new StringDecoder('utf8')
@@ -97,7 +97,7 @@ export function createClaudeFullAccessPolicy(
     if (frame.type === 'control_response') {
       // Initialize's reply resends requests still waiting for an answer.
       const response = isRecord(frame.response) ? frame.response : null
-      // Initialize's reply also names the mode Claude opened in, ahead of any Plan Orca restores.
+      // Initialize's reply also names the mode Claude opened in, ahead of any Plan Kairo restores.
       const opened = readClaudeOpenedPermissionMode(response?.response)
       if (mode === undefined && opened !== null && opened !== 'plan') {
         beforePlan = readClaudePermissionMode(opened)

@@ -1,5 +1,5 @@
-// Sweeps Orca-written per-chat session files inside agent homes (`<home>/orca-sessions/`),
-// driven by SHARED_TOOL_PROCESS_SESSION_FILES. Only files proven to be Orca's and whose token
+// Sweeps Kairo-written per-chat session files inside agent homes (`<home>/orca-sessions/`),
+// driven by SHARED_TOOL_PROCESS_SESSION_FILES. Only files proven to be Kairo's and whose token
 // is no longer live or kept are removed; everything else in the agent home is untouched.
 
 import type { Dirent } from 'node:fs'

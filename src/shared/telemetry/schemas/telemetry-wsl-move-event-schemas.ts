@@ -105,7 +105,7 @@ export const WSL_MOVE_ORCHESTRATOR_TRANSITION_VALUES = [
   // Retired with the R38 Restore; kept so older builds' rows still validate.
   'restore_offered',
   'distro_replaced',
-  // Not state changes: Orca's own move waiting for the user (once a day), and its notice.
+  // Not state changes: Kairo's own move waiting for the user (once a day), and its notice.
   'away_wait',
   'notice_shown',
   'notice_seen',
@@ -113,7 +113,7 @@ export const WSL_MOVE_ORCHESTRATOR_TRANSITION_VALUES = [
   'host_unverified'
 ] as const
 
-/** Why Orca's own move waited: input with the window shown, no idle time, or a fresh wake. */
+/** Why Kairo's own move waited: input with the window shown, no idle time, or a fresh wake. */
 export const WSL_MOVE_ORCHESTRATOR_PRESENCE_VALUES = [
   'active',
   'idle_unreadable',

@@ -152,7 +152,7 @@ export function applyWslMoveMenuMove(
   moved: WslMoveOrchestratorRecord,
   now: number
 ): WslMoveOrchestratorRecord {
-  // The user moved the distro's projects themselves: what Orca's own moves could not do is moot.
+  // The user moved the distro's projects themselves: what Kairo's own moves could not do is moot.
   const record = withoutWslMoveNeedsAttention(moved)
   const { state } = record
   const choice =

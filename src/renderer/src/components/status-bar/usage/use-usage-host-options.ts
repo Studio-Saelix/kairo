@@ -29,7 +29,7 @@ export type UsageMachineView = {
   followLabel: string | null
   shownHostId: ExecutionHostId | null
   shownLabel: string | null
-  /** True when Orca knows a machine besides this computer, so a pick is possible. */
+  /** True when Kairo knows a machine besides this computer, so a pick is possible. */
   hasOtherMachines: boolean
 }
 
@@ -169,7 +169,7 @@ export function useLocalMachineLabel(enabled: boolean): string {
   )
 }
 
-/** Local machine first, then each Orca server; unreachable remotes stay listed if pinned or active. */
+/** Local machine first, then each Kairo server; unreachable remotes stay listed if pinned or active. */
 export function useUsageMachineOptions(
   pickedHostId: ExecutionHostId | null,
   followHostId: ExecutionHostId | null = null

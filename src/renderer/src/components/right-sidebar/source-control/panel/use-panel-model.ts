@@ -37,7 +37,7 @@ export function resolveDivergedTwinsNextStep(args: {
   if (args.conflictOperation !== 'unknown' || !hasUpstreamPatchIdCollision(args.remoteStatus)) {
     return undefined
   }
-  // Same rule as Checks: Force Push alone only after Orca's own rebase, when it lands on the upstream.
+  // Same rule as Checks: Force Push alone only after Kairo's own rebase, when it lands on the upstream.
   const forcePushResolves =
     checksPanelDivergedTwins(args.remoteStatus, args.orcaRebase, args.branchName, args.pushTarget)
       ?.action === 'force_push' &&
@@ -120,7 +120,7 @@ export function useSourceControlPanelModel() {
     pushTarget: activeWorktree?.pushTarget,
     statusHead: activeGitStatusHead
   })
-  // Twins without a proven Orca rewrite (e.g. the tip moved since) fall back to Pull.
+  // Twins without a proven Kairo rewrite (e.g. the tip moved since) fall back to Pull.
   const suppressPullAfterRebase = orcaRebaseApplies && divergedTwinsNextStep !== 'pull'
   const {
     handleAbortMerge,

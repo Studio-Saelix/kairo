@@ -8,7 +8,7 @@ import type { Readable, Writable } from 'node:stream'
  * Linux docks that implement the Unity LauncherEntry D-Bus API (Ubuntu Dock, dash-to-dock,
  * KDE Plasma) draw a count bubble for `application://<desktop file>`, but they drop the entry as
  * soon as the emitting bus connection disappears. Electron's `app.setBadgeCount` only reaches
- * them through libunity on a Unity session, so Orca keeps one long-lived helper that owns the
+ * them through libunity on a Unity session, so Kairo keeps one long-lived helper that owns the
  * connection and republishes whatever count it is fed on stdin (#41918).
  */
 

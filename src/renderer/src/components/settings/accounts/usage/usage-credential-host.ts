@@ -70,7 +70,7 @@ function unnamedHostAccessNotice(access: UsageCredentialAccess, t: Translate): s
   if (access === 'outdated') {
     return t(
       'auto.components.settings.usageCredentialHost.outdatedNoName',
-      'Update Orca on the remote server to save this key there.'
+      'Update Kairo on the remote server to save this key there.'
     )
   }
   if (access === 'unreachable') {
@@ -96,11 +96,11 @@ export function usageCredentialUnreadableNotice(
     return unreadable === 'sealed-elsewhere'
       ? t(
           'auto.components.settings.usageCredentialHost.sealedElsewhereForgettableNoName',
-          'Saved by another Orca app on the remote server, which this one cannot read. Change it in that app, or forget it here.'
+          'Saved by another Kairo app on the remote server, which this one cannot read. Change it in that app, or forget it here.'
         )
       : t(
           'auto.components.settings.usageCredentialHost.unreadableKeyNoName',
-          'Orca on the remote server cannot read the saved key. Replace it or forget it.'
+          'Kairo on the remote server cannot read the saved key. Replace it or forget it.'
         )
   }
   return unreadable === 'sealed-elsewhere'

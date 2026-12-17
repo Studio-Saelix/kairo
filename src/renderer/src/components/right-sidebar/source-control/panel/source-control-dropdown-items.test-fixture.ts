@@ -125,7 +125,7 @@ export const CHANGED_STATES: Record<string, DropdownActionInputs> = {
     divergedTwinsNextStep: 'pull',
     primaryActionKind: 'pull'
   }),
-  // Twins after Orca's own rebase produced this tip: Force Push is primary, Pull stays listed.
+  // Twins after Kairo's own rebase produced this tip: Force Push is primary, Pull stays listed.
   twinsAfterOrcaRebase: state({
     upstreamStatus: TWINS,
     rebaseBehindCount: 0,

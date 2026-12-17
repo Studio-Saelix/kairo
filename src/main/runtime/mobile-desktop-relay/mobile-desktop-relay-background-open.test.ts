@@ -1,5 +1,5 @@
 // E9: a request its client tagged a poll (a catalog load, a status sync) opens its link without
-// waking a WSL host Orca stopped idle; a person's own request through the same relay still may.
+// waking a WSL host Kairo stopped idle; a person's own request through the same relay still may.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -159,7 +159,7 @@ describe('a relayed request opening a link to a WSL host', () => {
 })
 
 describe('how long a link’s open waits on a waking WSL host', () => {
-  // The host's wake (a distro boot plus Orca's start) takes 20-25 s; here it ends after 30 s.
+  // The host's wake (a distro boot plus Kairo's start) takes 20-25 s; here it ends after 30 s.
   async function openWhileWaking(
     request: { id: string; method: string; idlePassive?: boolean },
     scope: RelayedPhone['delegatedScope']

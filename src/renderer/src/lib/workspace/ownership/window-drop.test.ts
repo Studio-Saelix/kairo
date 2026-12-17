@@ -184,7 +184,7 @@ describe('dropOutsideWindow', () => {
     expect(move).not.toHaveBeenCalled()
   })
 
-  it('transfers a release within the 36 px edge margin when hit-testing lands on another Orca window', async () => {
+  it('transfers a release within the 36 px edge margin when hit-testing lands on another Kairo window', async () => {
     const dropTarget = vi.fn(async () => 'win-b')
     const move = vi.fn(async () => ({ ok: true as const, windowKey: 'win-b' }))
     installViewportAndDropTarget(dropTarget)

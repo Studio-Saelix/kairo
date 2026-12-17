@@ -87,7 +87,7 @@ async function applyBotHomePermission(
       if (!mode) {
         continue
       }
-      // On a mode Orca didn't give it (allowing provider-handoff conversion): picked in that chat, so it keeps it.
+      // On a mode Kairo didn't give it (allowing provider-handoff conversion): picked in that chat, so it keeps it.
       const expected =
         entry !== undefined
           ? (resolveCompatiblePermissionMode(record.provider, undefined, entry) ?? entry)

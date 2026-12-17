@@ -151,7 +151,7 @@ describe('a chat hears of MEMORY.md edited outside it', () => {
     const forgetCommand: AgentJournalItemBody = {
       kind: 'tool-call',
       name: 'Bash',
-      input: { command: 'orca bot memory forget --fact "owner fact"' },
+      input: { command: 'kairo bot memory forget --fact "owner fact"' },
       state: 'completed'
     }
     expect(await forget('owner fact', 's1')).toBe(true)

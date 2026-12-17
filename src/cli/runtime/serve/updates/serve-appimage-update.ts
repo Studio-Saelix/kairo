@@ -49,7 +49,7 @@ export function resolveAppImageBuildWatch(
   return appImagePath && runningKey ? { appImagePath, runningKey } : null
 }
 
-/** Always set, so a value inherited from an Orca server cannot claim a watch this supervisor lacks. */
+/** Always set, so a value inherited from a Kairo server cannot claim a watch this supervisor lacks. */
 export function withServeAppImageRelaunch(
   env: NodeJS.ProcessEnv,
   relaunchTarget: string | null

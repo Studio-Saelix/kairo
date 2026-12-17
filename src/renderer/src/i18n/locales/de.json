@@ -2845,7 +2845,7 @@
       "move": {
         "title": "{{name}} zu Kairo verschieben?",
         "allTitle": "{{count}} Server zu Kairo verschieben?",
-        "line": "Kairo verwendet einen neuen oder vorhandenen Eintrag in der MCP-Serverliste dieses Hosts. Orca versucht, infrage kommende Kopien aus den Einstellungen für {{agents}} zu entfernen. Bevor Einträge aus einer Einstellungsdatei entfernt werden, sichert Orca diese Datei.",
+        "line": "Kairo verwendet einen neuen oder vorhandenen Eintrag in der MCP-Serverliste dieses Hosts. Kairo versucht, infrage kommende Kopien aus den Einstellungen für {{agents}} zu entfernen. Bevor Einträge aus einer Einstellungsdatei entfernt werden, sichert Kairo diese Datei.",
         "allLine": "Kairo entfernt sie aus den Einstellungen von {{agents}} und behält eine Sicherung.",
         "confirm": "Verschieben",
         "allTitle_one": "{{count}} Server zu Kairo verschieben?",
@@ -3044,7 +3044,6 @@
       "readyAnnouncement": "Kontoprüfung abgeschlossen. Gib zur Bestätigung deine E-Mail-Adresse ein.",
       "blocker": {
         "manualSupportDetail": "Wir helfen dir per E-Mail beim Löschen.",
-        "emailSupport": "E-Mail an help@stably.ai",
         "ownerTitle": "Du bist Eigentümer von {{name}}",
         "ownerTitleGeneric": "Du bist Eigentümer eines Teams",
         "memberTitle": "Du bist Mitglied von {{name}}",
@@ -3205,7 +3204,6 @@
         "secretsTitle": "Secrets",
         "descriptionShort": "Wird auf jedem Host aufgelöst, wenn ein Terminal oder Agent startet.",
         "readySummary": "{{ready}} von {{total}} bereit",
-        "docsLink": "Doku",
         "targetHost": "Bindungen auf Host",
         "checkShort": "Prüfen",
         "emptyState": "Noch keine Secrets",
@@ -9049,14 +9047,6 @@
           "notImported": "Nicht importiert",
           "notImportedHint": "Für diese Einstellungen gibt es in Kairo keine Entsprechung, sie werden nicht gespeichert."
         },
-        "SidebarFeedbackDialog": {
-          "updateFirstTitle": "Kairo zuerst aktualisieren?",
-          "updateFirstDescription": "Neue Version {{version}} ist verfügbar und behebt das vielleicht schon.",
-          "updateFirstScreenshotsLost": "Screenshots gehen beim Neustart verloren.",
-          "sendAnyway": "Trotzdem senden",
-          "updateFirstStopped": "Das Update wurde nicht abgeschlossen.",
-          "updateFirstTextKept": "Dein Text ist wieder da, wenn du das nächste Mal Feedback sendest."
-        },
         "SidebarFilter": {
           "e3b3898218": "Projekt hinzufügen",
           "92a23e6d07": "Filter zurücksetzen",
@@ -14789,7 +14779,7 @@
           "restarting": "Wird neu gestartet…",
           "updated": "Aktualisiert",
           "failed": "Aktualisierung fehlgeschlagen",
-          "nodeServerHelp": "Installiere die neuere Kairo-Version auf dem Server und starte dann orca serve neu.",
+          "nodeServerHelp": "Installiere die neuere Kairo-Version auf dem Server und starte dann kairo serve neu.",
           "updaterNotStartedHelp": "Kairo auf diesem Server hat seinen Updater nicht gestartet. Starte Kairo dort neu und prüfe erneut, oder aktualisiere es auf dem Server.",
           "headlessServeHelp": "Dieser Server führt kairo serve ohne Update-Supervisor aus. Aktualisiere Kairo auf dem Server und starte dann den Dienst neu.",
           "systemPackageHelp": "Aktualisiere Kairo auf dem Server über dessen Paketmanager, zum Beispiel mit apt oder dnf für ein .deb- oder .rpm-Paket.",
@@ -15216,9 +15206,6 @@
           "keywordUpload": "hochladen",
           "09f41ce46c": "Artefakte-Schaltfläche anzeigen",
           "7b2b114099": "Artefakte öffnen"
-        },
-        "orcaAccount": {
-          "mdmManaged": "Deine Organisation verlangt auf diesem Gerät eine Anmeldung."
         },
         "automations": {
           "showButtonDescription": "Die Verknüpfung zu Automatisierungen in der Seitenleiste anzeigen.",
@@ -21903,8 +21890,7 @@
         },
         "PluginListRow": {
           "official": "Offiziell"
-        },
-        "PluginListGroup": {}
+        }
       },
       "terminalPane": {
         "useManualTerminalWorktreeParking": {
@@ -26025,12 +26011,6 @@
           "sectionDescription": "Hinweise, die {{host}} für seine Agenten und Terminals sendet.",
           "loadFailed": "Die Benachrichtigungen von {{host}} konnten nicht geladen werden.",
           "retry": "Erneut versuchen"
-        }
-      },
-      "orcaAccount": {
-        "server": {
-          "wslConnecting": "Verbindung zu {{host}} wird hergestellt…",
-          "wslNotConnected": "Verbinde {{host}} unter Einstellungen → Entfernte Kairo-Server, um dessen Kairo-Konto anzuzeigen oder anzumelden."
         }
       },
       "hostScope": {
@@ -32162,7 +32142,7 @@
         "reconnecting": "Warte darauf, dass sich {{host}} wieder verbindet…",
         "reconnectingNext": "Kairo prüft Slack erneut, sobald {{host}} wieder da ist.",
         "offline": "Kairo kann {{host}} nicht erreichen.",
-        "offlineNext": "Prüfe, ob Kairo auf {{host}} läuft, und verbinde dich dann erneut. Orca prüft Slack erneut, sobald {{host}} wieder da ist.",
+        "offlineNext": "Prüfe, ob Kairo auf {{host}} läuft, und verbinde dich dann erneut. Kairo prüft Slack erneut, sobald {{host}} wieder da ist.",
         "otherUser": "Ein anderes Slack-Konto hat die Verbindung genehmigt.",
         "otherUserNext": "Jemand, der bei einem anderen Slack-Konto angemeldet ist, hat den Slack-Link genehmigt, daher kann {{bot}} nicht in deinem Namen handeln. Hol dir einen neuen Link und genehmige ihn, während du bei deinem eigenen Slack-Konto angemeldet bist.",
         "expired": "Die Slack-Anmeldung wurde nicht abgeschlossen.",

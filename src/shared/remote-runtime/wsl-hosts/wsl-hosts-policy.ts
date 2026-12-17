@@ -27,7 +27,7 @@ const WslHostsPolicySchema = lazyZodSchema(() =>
      * means that default. A policy that names it still wins over the default. Older names are never read
      * again, and never published: builds up to v1.4.304 obey `autoMove` and can boot a distro that
      * is stopping; v1.4.305–v1.4.309 obey `autoMoveStage2` without the Stage 2 hardening (they
-     * retry path conflicts, show the move dialog on Orca's own attempts, and sleep terminals the
+     * retry path conflicts, show the move dialog on Kairo's own attempts, and sleep terminals the
      * user can see).
      */
     autoMoveStage2Hardened: z

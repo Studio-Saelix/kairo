@@ -39,7 +39,7 @@ type PersistSelection = (args: {
 
 export type NativeChatPtySessionOptionsSurface = SessionOptionsSurface & {
   recordOutgoingCommand(command: string): void
-  /** Fills what the chat holds no value for with the options Orca launched its agent with. */
+  /** Fills what the chat holds no value for with the options Kairo launched its agent with. */
   fillAppliedSessionOptions(values: Readonly<Record<string, SessionOptionValue>>): void
   /** Applies what the running agent reports. `forNewModel` holds values that are not news on their
    *  own (an unchanged effort) but describe a model the session switches to. */

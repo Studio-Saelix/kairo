@@ -117,7 +117,7 @@ async function sleepFromSidebar(page: Page, worktreeId: string): Promise<void> {
 }
 
 test.describe('layout compat: current desktop on a released origin/main server', () => {
-  test.skip(packagedExecutableMissing, `${PACKAGED_EXECUTABLE_ENV} must point at a released Orca`)
+  test.skip(packagedExecutableMissing, `${PACKAGED_EXECUTABLE_ENV} must point at a released Kairo`)
 
   test('new-desktop-on-old-server: baseline split/drag/rename/restart plus tab create, close pane, and sleep/wake', async ({
     testRepoPath

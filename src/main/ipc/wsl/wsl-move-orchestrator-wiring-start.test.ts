@@ -1,5 +1,5 @@
 // The start port hands the orchestrator's stillWanted to the driver as its last check before the
-// pause, so a user back by then stops Orca's own move with nothing slept.
+// pause, so a user back by then stops Kairo's own move with nothing slept.
 import { describe, expect, it, vi } from 'vitest'
 import type { WslMoveOrchestratorPorts } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-ports'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'

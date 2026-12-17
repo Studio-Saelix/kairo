@@ -29,7 +29,7 @@ const afterRead = vi.hoisted(() => {
 const diskFull = vi.hoisted(() => ({ on: false }))
 /** A drive with no hard links (FAT/exFAT, SMB, \\wsl$). */
 const noHardLinks = vi.hoisted(() => ({ on: false }))
-/** The agent creates the file just as Orca's exclusive create fails with a non-EEXIST error. */
+/** The agent creates the file just as Kairo's exclusive create fails with a non-EEXIST error. */
 const createFailsAfterPeer = vi.hoisted(() => {
   const state: { path: string | null } = { path: null }
   return state

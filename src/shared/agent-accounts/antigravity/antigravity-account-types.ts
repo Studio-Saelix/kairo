@@ -91,7 +91,7 @@ export type AntigravityChatSignInState = {
   /** agy launched the browser on this host; only a local desktop client skips opening `url`. */
   hostOpenedBrowser?: true
   error?: string
-  /** Set when `error` is Orca's own HOST_COPY text; absent from older hosts. */
+  /** Set when `error` is Kairo's own HOST_COPY text; absent from older hosts. */
   errorCode?: string
 }
 

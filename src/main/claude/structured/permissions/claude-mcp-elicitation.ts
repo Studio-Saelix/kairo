@@ -96,8 +96,8 @@ function confirmForm(request: ElicitationRequest): ClaudeElicitationForm {
   }
 }
 
-/** An MCP server's request for input, on the cards Orca already draws for ACP and Codex agents.
- *  Null for a request Orca cannot show in full; Claude is then told the person declined. */
+/** An MCP server's request for input, on the cards Kairo already draws for ACP and Codex agents.
+ *  Null for a request Kairo cannot show in full; Claude is then told the person declined. */
 export function claudeElicitationForm(request: ElicitationRequest): ClaudeElicitationForm | null {
   if (request.mode === 'url') {
     try {

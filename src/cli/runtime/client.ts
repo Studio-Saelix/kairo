@@ -219,7 +219,7 @@ export class RuntimeClient {
     return response
   }
 
-  /** `probe`: `orca status`/`orca open` only read a relayed WSL host's status, never waking it;
+  /** `probe`: `kairo status`/`kairo open` only read a relayed WSL host's status, never waking it;
    *  every other command's status read is a person's and wakes an idle host. */
   async getCliStatus(options?: { probe?: true }): Promise<RuntimeRpcSuccess<CliStatusResult>> {
     if (this.remoteSelected) {

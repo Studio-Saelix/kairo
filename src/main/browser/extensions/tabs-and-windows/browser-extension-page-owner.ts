@@ -10,7 +10,7 @@ import { hasNonMainWorkspaceOwner } from '../../../window/app-window-routing'
 import { ownerOfWorkspaceBrowserPage } from '../../../runtime/window-ownership/window-ownership-reader'
 import { browserManager } from '../../guest-lifecycle/manager/browser-manager'
 
-/** Resolve a browser page (or outer browser tab) to its Orca workspace identity via browserManager or main's layout. */
+/** Resolve a browser page (or outer browser tab) to its Kairo workspace identity via browserManager or main's layout. */
 export function resolveWorkspaceForBrowserPage(browserPageId: string): WorkspaceIdentity | null {
   const runtime = state.core.runtime
   const worktreeId = browserManager.getWorktreeIdForTab(browserPageId)

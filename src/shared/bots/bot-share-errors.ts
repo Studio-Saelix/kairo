@@ -16,9 +16,9 @@ export const BOT_SHARE_ERRORS = {
   signIn: 'bot_share_sign_in',
   /** The Kairo sign-in needs renewing. */
   reconnect: 'bot_share_reconnect',
-  /** Orca Cloud couldn't be reached while opening a shared link. */
+  /** Kairo Cloud couldn't be reached while opening a shared link. */
   unreachable: 'bot_share_unreachable',
-  /** The shared bot package requires a newer Orca schema. */
+  /** The shared bot package requires a newer Kairo schema. */
   newerSchema: 'bot-package-newer-schema',
   /** The shared bot package was damaged, unverifiable, or its download grant expired. */
   packageInvalid: 'bot_share_package_invalid'

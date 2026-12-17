@@ -1,4 +1,4 @@
-// Commands that act on a desktop window, or that hand work back to the caller's own Orca, refuse a
+// Commands that act on a desktop window, or that hand work back to the caller's own Kairo, refuse a
 // WSL host relayed by another computer instead of acting on the wrong machine.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HandlerContext } from '../dispatch/dispatch'
@@ -6,7 +6,7 @@ import { WORKTREE_ACTIVATE_HANDLERS } from '../workspaces/worktree-activate'
 import { refuseAgentServerRoute } from '../orchestration/identity/agent-server-route'
 
 vi.mock('../runtime/client', () => ({
-  // The caller's own Orca vouches that this is one of its agents.
+  // The caller's own Kairo vouches that this is one of its agents.
   RuntimeClient: class {
     async call() {
       return {

@@ -261,7 +261,7 @@ export const longErrorPathsNarrow = defineFixture({
     <ComposerDialogHarness
       repo={LONG_REPO}
       presets={LONG_PRESETS_32}
-      projectError="Folder not found. Orca cannot find /src/platform_monorepo_workspace_orchestration_service/packages/service_with_a_very_long_directory_name_without_break_points. Remove and re-import this folder workspace."
+      projectError="Folder not found. Kairo cannot find /src/platform_monorepo_workspace_orchestration_service/packages/service_with_a_very_long_directory_name_without_break_points. Remove and re-import this folder workspace."
       createError={formatWorkspaceCreateError(
         new Error(
           "ENOENT: no such file or directory, mkdir '/src/platform_monorepo_workspace_orchestration_service/worktrees/feature_very_long_directory_name_without_break_points'"

@@ -29,7 +29,7 @@ export function relaunchWithoutNoNewPrivs(options?: Electron.RelaunchOptions): b
   if (process.platform !== 'linux') {
     return electronRelaunch(options)
   }
-  // Electron's relauncher helper sets NO_NEW_PRIVS, which the relaunched Orca would pass to its
+  // Electron's relauncher helper sets NO_NEW_PRIVS, which the relaunched Kairo would pass to its
   // daemon and every terminal, breaking sudo and rootless podman (#66269). It would also rerun a
   // FUSE-mounted AppImage's binary after the mount is torn down, and the AppImage file could not
   // mount again through setuid fusermount under NO_NEW_PRIVS.
@@ -53,7 +53,7 @@ function electronRelaunch(options?: Electron.RelaunchOptions): boolean {
 
 function spawnRelaunchHelper(command: string[], env: NodeJS.ProcessEnv): boolean {
   try {
-    // Outermost so the relaunched Orca holds no Chromium IPC socket of this process and, for a
+    // Outermost so the relaunched Kairo holds no Chromium IPC socket of this process and, for a
     // mounted AppImage, no keepalive pipe that would hold the old mount and its FUSE server.
     const helper = spawnProcess({
       program: packagedLinuxProviderExecPath(),

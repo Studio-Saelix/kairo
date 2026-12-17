@@ -25,7 +25,7 @@ const XVFB_INSTALL_GUIDANCE =
 let xvfbProcess: ChildProcess | null = null
 let servesOnOwnVirtualDisplay = false
 
-/** True once serve runs on an Xvfb Orca started or reused for itself, where no window can be seen. */
+/** True once serve runs on an Xvfb Kairo started or reused for itself, where no window can be seen. */
 export function isServeOnOwnVirtualDisplay(): boolean {
   return servesOnOwnVirtualDisplay
 }

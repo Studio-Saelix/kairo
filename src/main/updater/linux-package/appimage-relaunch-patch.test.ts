@@ -147,7 +147,7 @@ describe.skipIf(process.platform === 'win32')('Linux AppImage relaunch helper pa
       ])
 
       const logFile = join(root, 'generations.jsonl')
-      const appImage = join(root, 'Orca.AppImage')
+      const appImage = join(root, 'Kairo.AppImage')
       const updaterModule = resolve(
         REPO_ROOT,
         'node_modules/electron-updater/out/AppImageUpdater.js'
@@ -195,7 +195,7 @@ fs.appendFileSync(logFile, JSON.stringify({
   pathHasOldMount: (process.env.PATH || '').includes('/tmp/.mount_orca_old_')
 }) + '\\n')
 if (gen >= 3) process.exit(0)
-const nextInstaller = path.join(root, 'Orca-next-' + gen + '.AppImage')
+const nextInstaller = path.join(root, 'Kairo-next-' + gen + '.AppImage')
 fs.copyFileSync(appImage, nextInstaller)
 fs.chmodSync(nextInstaller, 0o755)
 const origLoad = Module._load

@@ -13,7 +13,7 @@ export function storedSenderName(from: string | undefined): string | undefined {
   return isBackgroundWakeSender(from) ? BACKGROUND_WAKE_SENDER : from
 }
 
-/** Whether mail from this sender gets a `[Reply: ...]` line: Orca's own system senders take no reply. */
+/** Whether mail from this sender gets a `[Reply: ...]` line: Kairo's own system senders take no reply. */
 export function offersReplyHint(from: string | undefined): boolean {
   return from !== BOT_ITEM_MAIL_SENDER && !isBackgroundWakeSender(from)
 }

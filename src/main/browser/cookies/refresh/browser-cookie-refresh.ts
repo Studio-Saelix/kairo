@@ -130,7 +130,7 @@ export async function recordBrowserCookieImport(
   })
 }
 
-/** Plans which recorded sites to refresh and which changed in Orca and should be kept. */
+/** Plans which recorded sites to refresh and which changed in Kairo and should be kept. */
 export async function prepareCookieRefresh(
   browser: DetectedBrowser,
   partition: string,
@@ -155,7 +155,7 @@ export async function finishCookieRefresh(
   plan: CookieRefreshPlan,
   imported: BrowserCookieImportResult | null
 ): Promise<BrowserCookieImportResult> {
-  // A source that signed out or expired leaves Orca's jar alone rather than failing Refresh.
+  // A source that signed out or expired leaves Kairo's jar alone rather than failing Refresh.
   if (
     imported &&
     !imported.ok &&

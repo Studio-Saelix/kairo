@@ -1,11 +1,11 @@
 ---
 title: Build a plugin and catalog
-description: Create an Orca theme, generate a pinned release, validate orca-catalog.json, and share a custom Git catalog with your team or publish a community plugin.
+description: Create a Kairo theme, generate a pinned release, validate orca-catalog.json, and share a custom Git catalog with your team or publish a community plugin.
 ---
 
 This walkthrough puts a theme called **Dusk** and a catalog called **Acme Plugins** in one Git repository. Your teammates add the repository once. After that, you can publish more plugins and updates through the same catalog.
 
-You'll need Git, the [Orca CLI](/docs/cli/overview), and a clone of a repository you can push to. Run the commands from the repository root. On Linux, substitute `orca-ide` for `orca`. The example uses the `main` branch of `acme/orca-plugins`. Replace the owner, repository URL, and branch with your own throughout.
+You'll need Git, the [Kairo CLI](/docs/cli/overview), and a clone of a repository you can push to. Run the commands from the repository root. On Linux, substitute `orca-ide` for `orca`. The example uses the `main` branch of `acme/orca-plugins`. Replace the owner, repository URL, and branch with your own throughout.
 
 ## Create a theme
 
@@ -15,13 +15,13 @@ orca plugin validate ./plugins/dusk
 orca plugin inspect ./plugins/dusk
 ```
 
-Open `plugins/dusk/orca-plugin.json`. This manifest gives the plugin its ID (`dusk`), version, minimum Orca version, and the path to its theme. Edit the colors in `plugins/dusk/themes/dark.json`. To try the result, add `plugins/dusk` under **Settings → Plugins → ⋯ → Development folders…** and select **Dusk** in **Appearance**.
+Open `plugins/dusk/orca-plugin.json`. This manifest gives the plugin its ID (`dusk`), version, minimum Kairo version, and the path to its theme. Edit the colors in `plugins/dusk/themes/dark.json`. To try the result, add `plugins/dusk` under **Settings → Plugins → ⋯ → Development folders…** and select **Dusk** in **Appearance**.
 
 Have a plugin already? Use its directory in the commands below. If it lives in a separate repository, run the release commands there and return to the catalog repository to edit the catalog.
 
 ## Generate a release
 
-Validate your edits and commit the plugin **before** generating a release. Orca reads the files from the current Git commit (`HEAD`). Uncommitted changes won't be included.
+Validate your edits and commit the plugin **before** generating a release. Kairo reads the files from the current Git commit (`HEAD`). Uncommitted changes won't be included.
 
 ```bash
 orca plugin validate ./plugins/dusk
@@ -30,7 +30,7 @@ git commit -m "Add the Dusk theme"
 orca plugin release-entry ./plugins/dusk
 ```
 
-The CLI prints a source path and a JSON release object. The commit identifies the exact revision to download. The content hash lets Orca verify the files in the plugin directory before installing them.
+The CLI prints a source path and a JSON release object. The commit identifies the exact revision to download. The content hash lets Kairo verify the files in the plugin directory before installing them.
 
 ## Write the catalog
 
@@ -92,15 +92,15 @@ If the plugin lives in another repository, push its release commit there first. 
 orca://plugins/acme.dusk?catalog=https%3A%2F%2Fgithub.com%2Facme%2Forca-plugins.git
 ```
 
-Orca asks before adding an unfamiliar catalog. The recipient can inspect the plugin before installing it.
+Kairo asks before adding an unfamiliar catalog. The recipient can inspect the plugin before installing it.
 
 ## Add another plugin or update Dusk
 
-For **another plugin**, give it a separate directory and a unique ID. Commit it, run `orca plugin release-entry` on its directory, and append a new object to `plugins` with its own source and releases.
+For **another plugin**, give it a separate directory and a unique ID. Commit it, run `kairo plugin release-entry` on its directory, and append a new object to `plugins` with its own source and releases.
 
-For **a new version**, bump `version` in the plugin manifest, commit the changes, and generate a fresh release. Insert it **first** in the existing plugin's `releases` array. Orca offers the first compatible release, so keeping the previous one lets older clients continue installing it when you raise the minimum Orca version.
+For **a new version**, bump `version` in the plugin manifest, commit the changes, and generate a fresh release. Insert it **first** in the existing plugin's `releases` array. Kairo offers the first compatible release, so keeping the previous one lets older clients continue installing it when you raise the minimum Kairo version.
 
-In both cases, validate the catalog again, commit it, push, and use **Refresh catalogs** in Orca to check the listing.
+In both cases, validate the catalog again, commit it, push, and use **Refresh catalogs** in Kairo to check the listing.
 
 ## Publish to the community catalog
 

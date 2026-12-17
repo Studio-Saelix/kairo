@@ -37,7 +37,7 @@ type TerminalRunRecord = {
   /** When main committed a process it started (spawn, split or cold restore); null for one it
    *  attached to, whose start main never saw. */
   processStartedAt: number | null
-  /** Options on the command Orca started this process with. */
+  /** Options on the command Kairo started this process with. */
   launchSessionOptions?: Readonly<Record<string, SessionOptionValue>>
 }
 
@@ -168,7 +168,7 @@ export class TerminalRunFactsRegister {
     }
   }
 
-  /** The options Orca launched this process with, only while no input has driven it (pointer
+  /** The options Kairo launched this process with, only while no input has driven it (pointer
    *  reports included, as a click can pick in a TUI): after that they may no longer hold. */
   readUntypedLaunchSessionOptions(
     ptyId: string,

@@ -163,7 +163,7 @@ export function NativeChatUserMessageRow({
   if (folded && !unfoldedForFind) {
     return <div ref={rowRef} hidden />
   }
-  // The quote a reply carries is for the agent; the user sees it as one compact line. Orca never
+  // The quote a reply carries is for the agent; the user sees it as one compact line. Kairo never
   // writes one into a connector asker's words, so text shaped like it there shows as typed.
   const replyQuote = from || message.asker ? null : nativeChatReplyQuoteOf(markdown)
   const shownMarkdown = replyQuote?.rest ?? markdown

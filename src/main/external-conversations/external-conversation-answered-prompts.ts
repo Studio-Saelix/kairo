@@ -82,7 +82,7 @@ export class AnsweredPrompts {
 
   /**
    * The chat's news, passed on. Prompt news names the prompt whose attention hold ended: told only
-   * when that prompt is the first pending, and never before an answer given in Orca is.
+   * when that prompt is the first pending, and never before an answer given in Kairo is.
    */
   tell(news: ChatNews): void {
     const paneKey = chatPaneKey(news.sessionId)
@@ -138,7 +138,7 @@ export class AnsweredPrompts {
       this.next(paneKey)
       return
     }
-    // Working again, or on to another prompt (they leave the list only answered): answered in Orca.
+    // Working again, or on to another prompt (they leave the list only answered): answered in Kairo.
     if (this.working(paneKey) || (first !== undefined && first !== shown.prompt.promptId)) {
       this.shown.delete(paneKey)
       this.settling.add(paneKey)

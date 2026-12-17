@@ -23,7 +23,7 @@ type MachineState = {
   machineAnswersNext: boolean
   // The machines paired here.
   paired: string[]
-  // The distro itself is stopped (not stopped idle by Orca): nothing runs, nothing may start it.
+  // The distro itself is stopped (not stopped idle by Kairo): nothing runs, nothing may start it.
   distroStopped: boolean
 }
 const { state } = vi.hoisted(() => {

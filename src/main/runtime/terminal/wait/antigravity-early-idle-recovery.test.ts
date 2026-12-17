@@ -274,7 +274,7 @@ describe('Antigravity early OSC 7501 idle and dropped-paste recovery (#63212)', 
     }
     internals.registerPty('pty-agy-repaste', 'wt-63212')
     const pty = internals.ptysById.get('pty-agy-repaste')!
-    // Match `orca terminal create --command "agy ..."` (no launchAgent, only launchCommandAgent).
+    // Match `kairo terminal create --command "agy ..."` (no launchAgent, only launchCommandAgent).
     pty.launchCommandAgent = 'antigravity'
     const handle = internals.issuePtyHandle(pty)
     let slowTimer: NodeJS.Timeout | undefined

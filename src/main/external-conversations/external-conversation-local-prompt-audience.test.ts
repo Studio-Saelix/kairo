@@ -142,7 +142,7 @@ function rig(pendingAtStart = false) {
       workLinks: async () => []
     }
   }
-  // No Orca Cloud connection: nothing says the cloud routes prompts by who raised them.
+  // No Kairo Cloud connection: nothing says the cloud routes prompts by who raised them.
   const seam = new ExternalConversationSeam({
     store,
     receipts: new DeliveryReceipts(() => db),
@@ -198,7 +198,7 @@ afterEach(() => {
   active = null
 })
 
-describe('prompts of a worker-woken turn with no Orca Cloud connection', () => {
+describe('prompts of a worker-woken turn with no Kairo Cloud connection', () => {
   it('reach a local bridge watch', () => {
     const r = (active = rig())
     const events = r.watch(true)

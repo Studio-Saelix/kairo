@@ -1,5 +1,5 @@
 // Buttoned prompt cards of desktop connectors (Feishu/Lark, Telegram): one card per prompt, closed
-// when the prompt is answered in Orca, superseded, or its turn ends. The card is recorded before it
+// when the prompt is answered in Kairo, superseded, or its turn ends. The card is recorded before it
 // is posted, so one whose prompt settles mid-post is closed as soon as the post returns.
 import type { ConnectorPrompt } from '../../shared/connectors/connector-cloud-contract'
 import type { ConversationEvent } from './external-conversation-events'

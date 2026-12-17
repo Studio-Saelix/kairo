@@ -1,5 +1,5 @@
 // Ported word for word from orca-cloud's connector-copy.ts (failed, botPaused) for the connectors
-// Orca runs itself. They can't mention people, so the owner reads as the cloud's fallback.
+// Kairo runs itself. They can't mention people, so the owner reads as the cloud's fallback.
 import type { ConnectorFailure } from './connector-failure-contract'
 
 const OWNER = 'the bot’s owner'
@@ -39,7 +39,7 @@ export function connectorFailureSentence(
   const { botName: bot } = party
   const named = failure.agentName
   const agent = named ?? 'The agent'
-  const actor = bot ?? 'Orca'
+  const actor = bot ?? 'Kairo'
   switch (failure.category) {
     case 'signed_out':
       return `${actor} can’t use ${named ?? 'its agent'} until ${OWNER} signs in again.`
@@ -62,7 +62,7 @@ export function connectorFailureSentence(
         ? `${bot}’s folder is missing on ${ownersMachine}, so it can’t run.`
         : `The folder is missing on ${ownersMachine}.`
     case 'unconfirmed':
-      return `Lost track of this on ${ownersMachine}. It may still finish. Check Orca.`
+      return `Lost track of this on ${ownersMachine}. It may still finish. Check Kairo.`
     case 'agent_error':
       return `${agent} ran into an error, so ${actor} stopped. Send again to retry.`
   }
@@ -71,6 +71,6 @@ export function connectorFailureSentence(
 /** A paused bot's notice: its owner is told to turn it back on, anyone else whom to ask. */
 export function botPausedSentence(botName: string, toOwner: boolean): string {
   return toOwner
-    ? `${botName} is paused. Turn it back on in Orca.`
+    ? `${botName} is paused. Turn it back on in Kairo.`
     : `${botName} is paused. Ask ${OWNER} to turn it back on.`
 }

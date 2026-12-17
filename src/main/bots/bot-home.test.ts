@@ -169,10 +169,10 @@ describe('bot folder names', () => {
   })
 
   it.each([
-    ['Orca desktop', join('home', 'me', 'Library', 'Application Support', 'Orca')],
+    ['Kairo desktop', join('home', 'me', 'Library', 'Application Support', 'Kairo')],
     ['orca-dev', join('home', 'me', 'Library', 'Application Support', 'orca-dev')],
     ['default ~/.orca', join('home', 'me', '.orca')],
-    ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Orca')],
+    ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Kairo')],
     ['a shared-home server', join('home', 'me', '.orca-0a1b2c3d')]
   ])('keeps connector folders for %s under ~/.orca', (_label, userData) => {
     const envPaths = {

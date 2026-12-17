@@ -13,7 +13,7 @@ function host(endpoint: string, source: RuntimeEnvironmentSource = 'manual') {
 describe('which refused hosts a new access link repairs', () => {
   it('is only a user-paired host reached directly', () => {
     expect(isDirectUserPairedRuntimeEnvironment(host('ws://192.0.2.10:6768'))).toBe(true)
-    // A user-added Relay host and an Orca-created VM keep their own recovery and Retry.
+    // A user-added Relay host and a Kairo-created VM keep their own recovery and Retry.
     expect(isDirectUserPairedRuntimeEnvironment(host(`orca-relay:${'H'.repeat(16)}`))).toBe(false)
     expect(isDirectUserPairedRuntimeEnvironment(host('ws://10.0.0.5:6768', 'ephemeral-vm'))).toBe(
       false

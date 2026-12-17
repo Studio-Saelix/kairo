@@ -81,7 +81,7 @@ describe('withClaudeAgentViewPlugin', () => {
     ).toBe("claude --append-system-prompt -- --plugin-dir '/tmp/plugin' -- 'prompt'")
   })
 
-  it('keeps the plugin path after Orca’s terminal MCP config token, a --prefill value of --, and a prompt', () => {
+  it('keeps the plugin path after Kairo’s terminal MCP config token, a --prefill value of --, and a prompt', () => {
     expect(
       withClaudeAgentViewPlugin(
         "claude '--resume' 'sid' '--mcp-config=/a b/claude-1.json' -- hi",
@@ -192,7 +192,7 @@ describe('withClaudeAgentViewPlugin', () => {
     ).toBe('claude --plugin-dir "C:\\tmp\\plugin" --add-dir %VAR% -- "hi"')
   })
 
-  it('treats quoted literals and Orca’s own quoting as static', () => {
+  it('treats quoted literals and Kairo’s own quoting as static', () => {
     expect(
       withClaudeAgentViewPlugin("claude --resume abc 'price $5'", '/tmp/plugin', 'posix')
     ).toBe("claude --resume abc 'price $5' --plugin-dir '/tmp/plugin'")

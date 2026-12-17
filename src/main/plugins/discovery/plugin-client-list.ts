@@ -80,7 +80,7 @@ export async function listInstalledPluginsWhileDisabled(input: {
     discoverPlugins({
       pluginsDir,
       devPluginPaths: normalizePluginIdList(input.settings.devPluginPaths),
-      hostVersion: pluginHostVersion(input.appVersion),
+      hostVersion: pluginHostVersion(),
       persistLockfileRecovery: false
     }),
     killListStore.read().catch(() => null)
@@ -123,7 +123,7 @@ export async function readInstalledPluginManifestWhileDisabled(input: {
   const discovered = await discoverPlugins({
     pluginsDir: getUserPluginsDir(input.userDataPath),
     devPluginPaths: normalizePluginIdList(input.settings.devPluginPaths),
-    hostVersion: pluginHostVersion(input.appVersion),
+    hostVersion: pluginHostVersion(),
     persistLockfileRecovery: false
   })
   const plugin = discovered.find((candidate) => candidate.pluginKey === input.pluginKey)

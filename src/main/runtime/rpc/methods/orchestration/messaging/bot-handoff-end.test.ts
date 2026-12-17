@@ -50,7 +50,7 @@ it('a worker still running behind many newer finished ones holds the chat workin
   expect(botChatWorking(db, ROOT)).toBe(true)
 })
 
-it("another chat's worker and a non-Orca session id read as not working", () => {
+it("another chat's worker and a non-Kairo session id read as not working", () => {
   workerBy(testOrcaSessionId('7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f'))
   expect(botChatWorking(db, ROOT)).toBe(false)
   expect(botChatWorking(db, 'chat')).toBe(false)

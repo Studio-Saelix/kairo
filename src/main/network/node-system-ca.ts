@@ -93,19 +93,19 @@ function resolveOsTrustCa(): readonly string[] | undefined {
   }
 }
 
-/** Opt Orca's headless HTTP client into per-request OS CA trust; never mutates Node TLS defaults. */
+/** Opt Kairo's headless HTTP client into per-request OS CA trust; never mutates Node TLS defaults. */
 export function enableOsTrustForOrcaRequests(): void {
   if (initialized) {
     return
   }
   initialized = true
   if (!('bun' in process.versions)) {
-    // Skip process-wide if any global fetch dispatcher is already installed before Orca starts.
+    // Skip process-wide if any global fetch dispatcher is already installed before Kairo starts.
     if (readGlobalDispatchers().some((value) => value !== undefined)) {
       return
     }
     // Trigger Node's built-in lazy global dispatcher so later setGlobalDispatcher() calls are detectable by identity.
-    // On any throw or rejection from a custom global fetch, fail safe and skip Orca OS trust.
+    // On any throw or rejection from a custom global fetch, fail safe and skip Kairo OS trust.
     if (typeof globalThis.fetch === 'function') {
       try {
         void Promise.resolve(globalThis.fetch('data:,')).catch(() => {
@@ -120,7 +120,7 @@ export function enableOsTrustForOrcaRequests(): void {
   enabled = true
 }
 
-/** Check policy on every call and return the memoized default+system CA list for Orca's own HTTPS requests. */
+/** Check policy on every call and return the memoized default+system CA list for Kairo's own HTTPS requests. */
 export function getOsTrustCa(): Promise<readonly string[] | undefined> {
   return enabled ? Promise.resolve(resolveOsTrustCa()) : Promise.resolve(undefined)
 }

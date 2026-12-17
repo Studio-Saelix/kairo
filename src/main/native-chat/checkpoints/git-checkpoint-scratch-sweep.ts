@@ -12,7 +12,7 @@ const SCRATCH_FILE_RE = new RegExp(
 
 const lastSweepByRoot = new Map<string, number>()
 
-/** Throttled sweep of orphaned Orca scratch `.lock` files under `gitCommonDir` older than ten minutes.
+/** Throttled sweep of orphaned Kairo scratch `.lock` files under `gitCommonDir` older than ten minutes.
  *  Orphaned `objects/tmp_objdir-*` dirs are left to `git prune`, which already expires them. */
 export async function sweepStaleCheckpointScratch(gitCommonDir: string): Promise<void> {
   const now = Date.now()

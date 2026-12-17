@@ -67,7 +67,7 @@ describe('unknown --repo refusal', () => {
 
   it('names the --repo selector and points at repo list', () => {
     expect(formatCliError(repoNotFound(), { repoSelector: 'nope' })).toBe(
-      'No project matches --repo "nope".\nNext step: Run `orca repo list` to see each project id and name.'
+      'No project matches --repo "nope".\nNext step: Run `kairo repo list` to see each project id and name.'
     )
   })
 
@@ -79,7 +79,7 @@ describe('unknown --repo refusal', () => {
         remoteServer: { label: '--environment m4air', flag: '--environment m4air' }
       })
     ).toBe(
-      'No project matches --repo "nope".\nNext step: Run `orca repo list --environment m4air` to see each project id and name on that server.'
+      'No project matches --repo "nope".\nNext step: Run `kairo repo list --environment m4air` to see each project id and name on that server.'
     )
   })
 
@@ -91,7 +91,7 @@ describe('unknown --repo refusal', () => {
         remoteServer: { label: 'ORCA_ENVIRONMENT=m4air' }
       })
     ).toBe(
-      'No project matches --repo "nope".\nNext step: Run `orca repo list` to see each project id and name on the paired server selected by ORCA_ENVIRONMENT=m4air.'
+      'No project matches --repo "nope".\nNext step: Run `kairo repo list` to see each project id and name on the paired server selected by ORCA_ENVIRONMENT=m4air.'
     )
   })
 

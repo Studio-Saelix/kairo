@@ -1,4 +1,4 @@
-/** The standard MCP Apps style variables, read from Orca's theme tokens. */
+/** The standard MCP Apps style variables, read from Kairo's theme tokens. */
 export function mcpAppStyleVariables(
   tokens: Readonly<Record<string, string>>
 ): Record<string, string> {

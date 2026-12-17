@@ -41,7 +41,7 @@ export const packagedExecutableMissing = !packagedExecutable || !existsSync(pack
 // CI must fail rather than silently skip old-release coverage when the pinned release is absent.
 if (process.env.CI && packagedExecutableMissing) {
   throw new Error(
-    `${PACKAGED_EXECUTABLE_ENV} must point at an existing released Orca executable in CI (got ${JSON.stringify(packagedExecutable ?? '')})`
+    `${PACKAGED_EXECUTABLE_ENV} must point at an existing released Kairo executable in CI (got ${JSON.stringify(packagedExecutable ?? '')})`
   )
 }
 

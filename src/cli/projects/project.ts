@@ -142,7 +142,7 @@ export const PROJECT_HANDLERS: Record<string, CommandHandler> = {
     if (kind === 'folder' && isRepoKeyedProjectId(args.projectId)) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Use the Orca app to link folders across hosts. The CLI cannot verify the source folder.'
+        'Use the Kairo app to link folders across hosts. The CLI cannot verify the source folder.'
       )
     }
     const result = await callProjectHostSetup<{ result: ProjectHostSetupResult }>(

@@ -29,7 +29,7 @@ export const PARENT_AGENT_SESSION_STAMP_ENV_KEYS = [
   'CODEX_WINDOWS_REGISTERED_CORE'
 ] as const
 
-// Host-owned integration tokens read by Orca itself; child agents, chats, and terminals should not inherit them.
+// Host-owned integration tokens read by Kairo itself; child agents, chats, and terminals should not inherit them.
 export const ORCA_HOST_CREDENTIAL_ENV_KEYS = [
   'ORCA_AZURE_DEVOPS_TOKEN',
   'ORCA_AZURE_DEVOPS_PAT',

@@ -62,7 +62,7 @@ it("shows Kairo's own status move as a plain row, not an avatar card", () => {
   expect(container.querySelector('[data-item-activity-card]')).toBeNull()
 })
 
-it('hides the sender header on Orca-authored comments while keeping person and agent headers', () => {
+it('hides the sender header on Kairo-authored comments while keeping person and agent headers', () => {
   const at = new Date(2026, 11, 10, 4, 39).getTime()
   const events: BotItemEvent[] = [
     {
@@ -115,8 +115,8 @@ it('hides the sender header on Orca-authored comments while keeping person and a
   for (const orcaCard of [checkBackCard, statusNoteCard]) {
     expect(orcaCard?.querySelector('b')).toBeNull()
     expect(orcaCard?.querySelector('[aria-hidden]')).toBeNull()
-    expect(orcaCard?.textContent).not.toContain('Orca')
-    expect(orcaCard?.getAttribute('aria-label')).not.toContain('Orca')
+    expect(orcaCard?.textContent).not.toContain('Kairo')
+    expect(orcaCard?.getAttribute('aria-label')).not.toContain('Kairo')
     expect(orcaCard?.querySelector('time')).not.toBeNull()
   }
   expect(checkBackCard?.textContent).toContain(

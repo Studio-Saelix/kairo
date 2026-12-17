@@ -136,7 +136,7 @@ export function isPaneOwnerUnverifiedError(error: string): boolean {
   return lines.length > 0 && lines.every((line) => line.includes(PANE_OWNER_UNVERIFIED_MARKER))
 }
 
-/** Held while a daemon this host never asked may still run the pane; quitting Orca releases it. */
+/** Held while a daemon this host never asked may still run the pane; quitting Kairo releases it. */
 export function isPaneOwnerUnaskedDaemonError(error: string): boolean {
   return error.includes(PANE_OWNER_UNASKED_DAEMON_ERROR)
 }
@@ -205,7 +205,7 @@ export function humanizeTerminalError(
       .replaceAll(PANE_OWNER_UNASKED_DAEMON_ERROR, () =>
         t(
           'auto.components.terminal.pane.TerminalErrorToast.ownerUnaskedDaemon',
-          "An older terminal service may still be running this terminal, so Orca didn't start a second copy. Quit and reopen Orca to try reconnecting it."
+          "An older terminal service may still be running this terminal, so Kairo didn't start a second copy. Quit and reopen Kairo to try reconnecting it."
         )
       )
       .replaceAll(PANE_OWNER_UNVERIFIED_MARKER, () => explanation)

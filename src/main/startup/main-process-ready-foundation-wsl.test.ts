@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 // Stops the foundation right after the mapped drive load, so nothing past it runs.
 const STOP = new Error('stop after the mapped drive load')
 const fixture = vi.hoisted(() => ({
-  state: { isServeMode: false, devInstanceIdentity: { appName: 'Orca', appUserModelId: 'orca' } },
+  state: { isServeMode: false, devInstanceIdentity: { appName: 'Kairo', appUserModelId: 'orca' } },
   loadWslMappedDriveStartup: vi.fn()
 }))
 

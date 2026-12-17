@@ -29,7 +29,7 @@ beforeEach(async () => {
   work = join(root, 'work')
   git(root, ['init', '-q', '--bare', 'remote.git'])
   git(root, ['init', '-q', 'work'])
-  git(work, ['config', 'user.name', 'Orca Test'])
+  git(work, ['config', 'user.name', 'Kairo Test'])
   git(work, ['config', 'user.email', 'orca@example.invalid'])
   git(work, ['config', 'core.autocrlf', 'false'])
   git(work, ['remote', 'add', 'origin', remote])

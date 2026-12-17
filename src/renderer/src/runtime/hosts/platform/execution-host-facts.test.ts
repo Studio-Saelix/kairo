@@ -174,7 +174,7 @@ describe('resolveRepoExecutionHostPlatform for a paired machine’s relayed WSL 
     listIdle()
     expect(factOn(new Map([['windows-pc', { status: null, checkedAt: 1 }]]))).toMatchObject({
       recovery: 'reconnectServer',
-      reason: expect.stringMatching(/Orca on Windows PC isn’t connected/)
+      reason: expect.stringMatching(/Kairo on Windows PC isn’t connected/)
     })
   })
 

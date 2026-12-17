@@ -56,24 +56,24 @@ export function BrowserUseCookieImportStep({
     reason === 'repo'
       ? t(
           'settings.browserUse.importIntoRepo',
-          "Bring your existing logins into Orca so agents can reach authenticated pages. Imports into {{profile}}, the profile this repo's new tabs use.",
+          "Bring your existing logins into Kairo so agents can reach authenticated pages. Imports into {{profile}}, the profile this repo's new tabs use.",
           { profile: profileLabel }
         )
       : reason === 'workspace'
         ? t(
             'settings.browserUse.importIntoWorkspace',
-            "Bring your existing logins into Orca so agents can reach authenticated pages. Imports into {{profile}}, the profile this workspace's new tabs use.",
+            "Bring your existing logins into Kairo so agents can reach authenticated pages. Imports into {{profile}}, the profile this workspace's new tabs use.",
             { profile: profileLabel }
           )
         : reason === 'new-tabs'
           ? t(
               'settings.browserUse.importIntoNewTabs',
-              'Bring your existing logins into Orca so agents can reach authenticated pages. Imports into {{profile}}, the profile new tabs use.',
+              'Bring your existing logins into Kairo so agents can reach authenticated pages. Imports into {{profile}}, the profile new tabs use.',
               { profile: profileLabel }
             )
           : t(
               'settings.browserUse.importIntoProfile',
-              'Bring your existing logins into Orca so agents can reach authenticated pages. Imports into {{profile}}.',
+              'Bring your existing logins into Kairo so agents can reach authenticated pages. Imports into {{profile}}.',
               { profile: profileLabel }
             )
 

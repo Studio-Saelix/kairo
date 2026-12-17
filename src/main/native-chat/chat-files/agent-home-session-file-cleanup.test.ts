@@ -103,7 +103,7 @@ function makeHermesRecord(sessionId: string, homePath: string): ChatFileCleanupR
 }
 
 describe('agent-home session file cleanup ownership boundary', () => {
-  it('removes only dead Orca-shaped files for this userData and leaves all foreign, live, symlink, other-install, and sibling files untouched', async () => {
+  it('removes only dead Kairo-shaped files for this userData and leaves all foreign, live, symlink, other-install, and sibling files untouched', async () => {
     const root = makeTempDir('orca-agent-home-cleanup-')
     const fakeHome = join(root, 'home')
     const stateDir = join(root, 'orca-userdata')
@@ -140,7 +140,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     const eightDaysAgo = new Date(nowMs - 8 * 86_400_000)
     const oneDayAgo = new Date(nowMs - 1 * 86_400_000)
 
-    // Removable dead Orca files
+    // Removable dead Kairo files
     const deadHermes = join(hermesSessions, 'sess-dead-1.json')
     const deadHermesTmp = join(hermesSessions, 'sess-dead-2.json.abcdef012345.tmp')
     const deadProfile = join(hermesProfileSessions, 'sess-profile-dead.json')
@@ -248,7 +248,7 @@ describe('agent-home session file cleanup ownership boundary', () => {
     expect(result.failed).toBe(0)
     expect(result.removed).toBe(7)
 
-    // Dead Orca files removed; empty Antigravity orca-sessions dir removed; Hermes dirs kept
+    // Dead Kairo files removed; empty Antigravity orca-sessions dir removed; Hermes dirs kept
     expect(existsSync(deadHermes)).toBe(false)
     expect(existsSync(deadHermesTmp)).toBe(false)
     expect(existsSync(deadProfile)).toBe(false)

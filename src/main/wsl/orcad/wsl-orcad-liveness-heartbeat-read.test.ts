@@ -149,7 +149,7 @@ describe('a heartbeat with no proving watch after an unsignalled terminate', () 
     harness.identityReads.length = 0
     harness.published.length = 0
 
-    // `wsl --terminate`, unseen by Orca; the next heartbeat lands inside the lease.
+    // `wsl --terminate`, unseen by Kairo; the next heartbeat lands inside the lease.
     wsl.listed = []
     wsl.lists = 0
     await vi.advanceTimersByTimeAsync(5_000)

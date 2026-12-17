@@ -193,7 +193,7 @@ export type WslMoveProgressEvent = {
    * for the window to give back while nothing else is selected.
    */
   focusBeforePause?: WslMoveFocusBeforePause
-  /** `auto`: Orca's own move (Stage 2), which never opens the move dialog. */
+  /** `auto`: Kairo's own move (Stage 2), which never opens the move dialog. */
   initiator?: WslMoveInitiator
 }
 

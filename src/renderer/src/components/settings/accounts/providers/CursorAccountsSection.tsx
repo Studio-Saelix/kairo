@@ -172,7 +172,7 @@ export function CursorAccountsSection(): React.JSX.Element {
                       )
                     : t(
                         'auto.components.settings.CursorAccountsSection.signedInGeneric',
-                        'Signed in. Orca reads the Cursor session stored on this computer.'
+                        'Signed in. Kairo reads the Cursor session stored on this computer.'
                       )
                   : t(
                       'auto.components.settings.CursorAccountsSection.expired',

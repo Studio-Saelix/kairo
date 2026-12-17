@@ -45,7 +45,7 @@ export type ProviderProcessExit = {
   processless: boolean
   /** Root absence is known independently of the missing CLI wait status. */
   outcomeLost?: true
-  /** The CLI's native owner ended without reporting it, as when both are killed from outside Orca. */
+  /** The CLI's native owner ended without reporting it, as when both are killed from outside Kairo. */
   ownerLost?: true
   /** Why the terminal daemon stopped a relayed agent itself; absent for the agent's own exit. */
   relayStop?: ProviderRelayStopReason
@@ -160,7 +160,7 @@ export function spawnManagedProviderProcess(
       code,
       signal,
       processless: false,
-      // Only a native owner loses an outcome; Orca never signals it, and it ignores TERM, INT and HUP.
+      // Only a native owner loses an outcome; Kairo never signals it, and it ignores TERM, INT and HUP.
       ...(child.outcomeLost ? { outcomeLost: true, ownerLost: true } : {})
     })
   const onChildError = (error: unknown): void => {

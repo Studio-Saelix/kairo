@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 
-/** `accounts.json` for one provider; `signedOutAt` is set only after Orca saw a sign-in fail. */
+/** `accounts.json` for one provider; `signedOutAt` is set only after Kairo saw a sign-in fail. */
 export const managedDataAccountStateSchema = lazyZodSchema(() =>
   z.object({
     accounts: z

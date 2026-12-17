@@ -105,7 +105,7 @@ describe('one-click addRepo and WSL hosts', () => {
     addLocal.mockResolvedValue({ error: 'stop after the local add request' })
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     Object.defineProperty(navigator, 'userAgent', {
-      value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Orca',
+      value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Kairo',
       configurable: true
     })
     vi.stubGlobal('api', { shell: { pickDirectory }, repos: { pickFolder, add: addLocal } })

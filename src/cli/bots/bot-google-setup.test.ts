@@ -24,7 +24,7 @@ describe('orca bot google-setup set --account', () => {
   })
 })
 
-describe('orca bot google-setup show', () => {
+describe('kairo bot google-setup show', () => {
   it('says where the path card is while no path is picked', () => {
     const run: GoogleSetupRun = {
       id: 'run-1',

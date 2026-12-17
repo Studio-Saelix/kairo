@@ -140,7 +140,7 @@ export type GitHubPRFile = {
   status: 'added' | 'modified' | 'removed' | 'renamed' | 'copied' | 'changed' | 'unchanged'
   additions: number
   deletions: number
-  /** Skips the contents read. Older Orca runtimes also send true for large text files; current ones send false. */
+  /** Skips the contents read. Older Kairo runtimes also send true for large text files; current ones send false. */
   isBinary: boolean
   /** Modified-side line numbers that GitHub accepts for inline review comments. */
   reviewCommentLineNumbers?: number[]

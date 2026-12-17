@@ -38,7 +38,7 @@ describe('ClaudeSubagentNavigationSetting', () => {
     expect(screen.getByText('Claude CLI subagent navigation')).toBeTruthy()
     expect(
       screen.getByText(
-        'Click a Claude CLI subagent in the sidebar to open it in its terminal. Uses a small Orca plugin in Claude CLI terminals only. Turn off to stop loading it.'
+        'Click a Claude CLI subagent in the sidebar to open it in its terminal. Uses a small Kairo plugin in Claude CLI terminals only. Turn off to stop loading it.'
       )
     ).toBeTruthy()
     expect(screen.getByRole('button', { name: 'About the Claude plugin' })).toBeTruthy()
@@ -188,7 +188,7 @@ describe('viewClaudeAgentFromRow policy toast', () => {
     await viewClaudeAgentFromRow(row)
 
     expect(infoSpy).toHaveBeenCalledWith(
-      'Your organization’s Claude policy blocks plugins, so Orca can’t open subagents from the sidebar.'
+      'Your organization’s Claude policy blocks plugins, so Kairo can’t open subagents from the sidebar.'
     )
   })
 })

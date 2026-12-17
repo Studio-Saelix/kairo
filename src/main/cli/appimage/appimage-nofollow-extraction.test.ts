@@ -91,7 +91,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
   it('extracts a regular AppImage through /proc/self/fd/3 and closes descriptors on success and cache hit', async () => {
     const dir = makeTempDir()
     const cacheRootPath = join(dir, 'cache')
-    const appImagePath = join(dir, 'Orca.AppImage')
+    const appImagePath = join(dir, 'Kairo.AppImage')
     createFakeAppImageScript(appImagePath, 'VALID_PAYLOAD')
 
     const first = await ensureAppImageExtractedRoot({ appImagePath, cacheRootPath })
@@ -111,7 +111,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
     const cacheRootPath = join(dir, 'cache')
     const realTarget = join(dir, 'real.AppImage')
     const evilMarker = join(dir, 'evil-ran')
-    const symlinkPath = join(dir, 'Orca.AppImage')
+    const symlinkPath = join(dir, 'Kairo.AppImage')
 
     writeFileSync(
       realTarget,
@@ -137,7 +137,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
   it('blocks symlink and pathname replacement between runtime validation and extraction', async () => {
     const dir = makeTempDir()
     const cacheRootPath = join(dir, 'cache')
-    const appImagePath = join(dir, 'Orca.AppImage')
+    const appImagePath = join(dir, 'Kairo.AppImage')
     const evilTarget = join(dir, 'evil.sh')
     const evilMarker = join(dir, 'evil-executed')
 
@@ -172,7 +172,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
   it('executes only the bound fd and rejects publication on symlink swap during extraction', async () => {
     const dir = makeTempDir()
     const cacheRootPath = join(dir, 'cache')
-    const appImagePath = join(dir, 'Orca.AppImage')
+    const appImagePath = join(dir, 'Kairo.AppImage')
     const evilTarget = join(dir, 'evil.sh')
     const evilMarker = join(dir, 'evil-mid-extract')
     const originalRan = join(dir, 'original-ran')
@@ -217,7 +217,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
   it('rejects ABA metadata reuse during fresh extraction even when size and mtime are restored', async () => {
     const dir = makeTempDir()
     const cacheRootPath = join(dir, 'cache')
-    const appImagePath = join(dir, 'Orca.AppImage')
+    const appImagePath = join(dir, 'Kairo.AppImage')
     const fixedTime = new Date(1_700_000_000_000)
     createFakeAppImageScript(appImagePath, 'MARKER_AAA')
     utimesSync(appImagePath, fixedTime, fixedTime)
@@ -247,7 +247,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
   it('rejects cache-hit ABA reuse even when replacement recreates prior pathname metadata', async () => {
     const dir = makeTempDir()
     const cacheRootPath = join(dir, 'cache')
-    const appImagePath = join(dir, 'Orca.AppImage')
+    const appImagePath = join(dir, 'Kairo.AppImage')
     const fixedTime = new Date(1_700_000_000_000)
     createFakeAppImageScript(appImagePath, 'CACHE_V1')
     utimesSync(appImagePath, fixedTime, fixedTime)
@@ -296,7 +296,7 @@ describe.skipIf(!isLinux)('AppImage no-follow descriptor extraction (#17321)', (
   it('rejects before/after descriptor-identity drift on permission change and closes fds on error and cancellation', async () => {
     const dir = makeTempDir()
     const cacheRootPath = join(dir, 'cache')
-    const appImagePath = join(dir, 'Orca.AppImage')
+    const appImagePath = join(dir, 'Kairo.AppImage')
     createFakeAppImageScript(appImagePath, 'DRIFT_TEST')
 
     // 1. Before/after descriptor drift via chmod removing execute bit mid-extraction.

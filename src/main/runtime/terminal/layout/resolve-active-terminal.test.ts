@@ -13,7 +13,7 @@ it('resolves the terminal tab the desktop shows when --terminal is omitted, not 
   const second = terminals[1]
   await showInWindow(second!.tabId!)
 
-  // `orca terminal send --text ...` run from this worktree's directory, without --terminal.
+  // `kairo terminal send --text ...` run from this worktree's directory, without --terminal.
   const handle = await runtime.resolveActiveTerminal(worktree)
 
   expect(handle).toBe(second!.handle)

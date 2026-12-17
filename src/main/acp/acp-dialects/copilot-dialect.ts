@@ -46,7 +46,7 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   }
 }
 
-// apply_patch is titled by its bare name, so a patch input Orca reads already renders as the edit
+// apply_patch is titled by its bare name, so a patch input Kairo reads already renders as the edit
 // card; the completion's diffs are the same edits rebuilt from the result's git diff. A cut patch
 // stops rendering, so only one every client receives whole may stand in for the diffs.
 function diffRepeatsCall(call: AgentJournalToolCallItem, diffCount: number): boolean {

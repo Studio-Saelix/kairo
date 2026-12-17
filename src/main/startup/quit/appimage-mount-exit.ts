@@ -218,7 +218,7 @@ export function installAppImageMountExit(): Promise<void> {
         sessionId !== null &&
         pid !== process.pid &&
         executable?.startsWith(`${runtimeRoot}/`) &&
-        // Detached processes Orca keeps past quit (daemon, provider supervisors) run in their own session.
+        // Detached processes Kairo keeps past quit (daemon, provider supervisors) run in their own session.
         readSessionIdSync(pid) === sessionId
       ) {
         helpers.push(`${pid}=${executable}`)

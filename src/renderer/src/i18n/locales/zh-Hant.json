@@ -2669,8 +2669,8 @@
       "move": {
         "title": "要將 {{name}} 移至 Kairo 嗎？",
         "allTitle": "要將 {{count}} 個伺服器移至 Kairo 嗎？",
-        "line": "Kairo 會使用此主機 MCP 伺服器清單上的新項目或現有項目。它會嘗試從 {{agents}} 的設定中移除符合條件的副本。從設定檔移除項目之前，Orca 會先備份該檔案。",
-        "allLine": "Kairo 會逐一移動伺服器，若有任何一個失敗就會停止。對於處理到的每個伺服器，Orca 會使用此主機 MCP 伺服器清單上的新項目或現有項目，並嘗試從 {{agents}} 的設定中移除符合條件的副本。從設定檔移除項目之前，Orca 會先備份該檔案。",
+        "line": "Kairo 會使用此主機 MCP 伺服器清單上的新項目或現有項目。它會嘗試從 {{agents}} 的設定中移除符合條件的副本。從設定檔移除項目之前，Kairo 會先備份該檔案。",
+        "allLine": "Kairo 會逐一移動伺服器，若有任何一個失敗就會停止。對於處理到的每個伺服器，Kairo 會使用此主機 MCP 伺服器清單上的新項目或現有項目，並嘗試從 {{agents}} 的設定中移除符合條件的副本。從設定檔移除項目之前，Kairo 會先備份該檔案。",
         "confirm": "移動",
         "allTitle_other": "要將 {{count}} 個伺服器移至 Kairo 嗎？",
         "allTitle_one": "要將 {{count}} 個伺服器移至 Kairo 嗎？"
@@ -3044,7 +3044,6 @@
       "readyAnnouncement": "帳戶檢查完成。請輸入你的電子郵件地址以確認。",
       "blocker": {
         "manualSupportDetail": "我們會透過電子郵件協助你刪除帳戶。",
-        "emailSupport": "寄信至 help@stably.ai",
         "ownerTitle": "你是 {{name}} 的擁有者",
         "ownerTitleGeneric": "你是某個團隊的擁有者",
         "memberTitle": "你是 {{name}} 的成員",
@@ -3205,7 +3204,6 @@
         "secretsTitle": "機密",
         "descriptionShort": "在終端機或代理程式啟動時於各主機解析。",
         "readySummary": "{{ready}} / {{total}} 已就緒",
-        "docsLink": "文件",
         "targetHost": "主機上的繫結",
         "checkShort": "檢查",
         "emptyState": "尚無機密",
@@ -4229,13 +4227,6 @@
       },
       "pluginCommandKeybindings": {
         "group": "外掛"
-      },
-      "feedback": {
-        "image": {
-          "attachments": {
-            "additionalErrors_one": "還有 {{count}} 張圖片無法附加。"
-          }
-        }
       },
       "activateAiVaultStructuredSession": {
         "gone": "此聊天不再在此主機上，因此無法在此處重新開啟。",
@@ -9058,14 +9049,6 @@
           "descriptionWithSource": "來自 <file>{{source}}</file>。儲存後，Kairo 每次為 {{repo}} 建立工作樹時都會執行此指令碼。",
           "notImported": "未匯入",
           "notImportedHint": "這些設定在 Kairo 中沒有對應項目，因此不會儲存。"
-        },
-        "SidebarFeedbackDialog": {
-          "updateFirstTitle": "先更新 Kairo？",
-          "updateFirstDescription": "新版本 {{version}} 已推出，可能已修正此問題。",
-          "updateFirstScreenshotsLost": "重新啟動後不會保留螢幕截圖。",
-          "sendAnyway": "仍要傳送",
-          "updateFirstStopped": "更新未完成。",
-          "updateFirstTextKept": "下次傳送回饋時，你輸入的內容仍會保留。"
         },
         "SidebarFilter": {
           "e3b3898218": "新增專案",
@@ -14799,7 +14782,7 @@
           "restarting": "正在重新啟動…",
           "updated": "已更新",
           "failed": "更新失敗",
-          "nodeServerHelp": "請在伺服器上安裝較新的 Kairo 版本，然後重新啟動 orca serve。",
+          "nodeServerHelp": "請在伺服器上安裝較新的 Kairo 版本，然後重新啟動 kairo serve。",
           "updaterNotStartedHelp": "此伺服器上的 Kairo 尚未啟動更新程式。請在伺服器上重新啟動 Kairo 後再檢查一次，或直接在伺服器上更新。",
           "headlessServeHelp": "此伺服器執行 kairo serve 時沒有更新監督程式。請在伺服器上更新 Kairo，然後重新啟動其服務。",
           "systemPackageHelp": "請使用伺服器的套件管理員更新 Kairo，例如 .deb 或 .rpm 使用 apt 或 dnf。",
@@ -15226,9 +15209,6 @@
           "keywordUpload": "上傳",
           "09f41ce46c": "顯示成品按鈕",
           "7b2b114099": "開啟成品"
-        },
-        "orcaAccount": {
-          "mdmManaged": "你的組織要求在此裝置上登入。"
         },
         "automations": {
           "showButtonDescription": "在側邊欄顯示自動化捷徑。",
@@ -21913,8 +21893,7 @@
         },
         "PluginListRow": {
           "official": "官方"
-        },
-        "PluginListGroup": {}
+        }
       },
       "terminalPane": {
         "useManualTerminalWorktreeParking": {
@@ -26032,12 +26011,6 @@
         "updateFailed": "無法更新 {{host}} 上的設定。",
         "thisComputer": "這台電腦",
         "aRemoteServer": "遠端伺服器"
-      },
-      "orcaAccount": {
-        "server": {
-          "wslConnecting": "正在連線至 {{host}}…",
-          "wslNotConnected": "請在「設定 → 遠端 Kairo 伺服器」中連線至 {{host}}，以檢視或登入其 Kairo 帳戶。"
-        }
       },
       "git": {
         "branchPrefixHostGitUsername": "{{host}} 上的 Git 使用者名稱"
@@ -32230,7 +32203,7 @@
         "reconnecting": "正在等待 {{host}} 重新連線…",
         "reconnectingNext": "{{host}} 恢復連線後，Kairo 會再次檢查 Slack。",
         "offline": "Kairo 無法連線到 {{host}}。",
-        "offlineNext": "請確認 {{host}} 上的 Kairo 正在執行，然後重新連線。{{host}} 恢復連線後，Orca 會再次檢查 Slack。",
+        "offlineNext": "請確認 {{host}} 上的 Kairo 正在執行，然後重新連線。{{host}} 恢復連線後，Kairo 會再次檢查 Slack。",
         "otherUser": "連線是由另一個 Slack 帳戶核准的。",
         "otherUserNext": "有人用另一個 Slack 帳戶核准了連線，因此 {{bot}} 無法以你的身分操作。請取得新連結，再用你自己的 Slack 帳戶登入並核准連線。",
         "expired": "Slack 登入沒有完成。",
