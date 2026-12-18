@@ -6,6 +6,16 @@ export const UPDATER_FAILURE_COPY = {
     'macOS is still preparing the update. If this persists, quit and reopen Kairo.',
   automaticInstallCheckpointFailed:
     'Kairo could not save the current window before restarting. Try installing the update again.',
+  restartToInstallFailedMac:
+    'Could not restart to install the update. Quit and reopen Kairo, then try again.',
+  installerStartFailed: 'Could not start the update installer. Kairo remains open.',
+  runningInstancesCheckFailed:
+    'Could not check for other running Kairo instances. Kairo remains open. Try again. If the check keeps failing, close the other Kairo instances and background orca serve servers, then quit Kairo to let the update install on exit. Reopen Kairo afterwards.',
+  serveRestartPrepareFailed:
+    'Could not prepare the supervised server restart. Kairo remains running.',
+  serveNotSupervised:
+    'This orca serve process was not started by an update-capable supervisor. Keep it running and update Kairo through its service manager.',
+  serveUpdateIncomplete: 'The server update did not complete: {{reason}}',
   releaseNotReady: "A newer release isn't available for this device yet. Check again later.",
   applicationUpdatesDisabled: 'Application updates are not configured for this build.',
   updateServerUnreachable: "Couldn't reach the update server. Try again in a few minutes.",

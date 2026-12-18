@@ -35,6 +35,15 @@ import {
   serviceEntry,
   terminalDaemonEntry
 } from './orca-uninstall-background-processes'
+import {
+  commandStillRegisteredDetail,
+  disableHooksFailedDetail,
+  hooksStillPresentDetail,
+  hostNotConnectedDetail,
+  otherBuildUsesHooksDetail,
+  otherBuildUsesScriptsDetail,
+  stillUsedByAgentsDetail
+} from './orca-uninstall-detail-copy'
 import { orcaUninstallErrorText as errorText } from './orca-uninstall-error-text'
 
 /** What the desktop app supplies to the cleanup. */
@@ -126,7 +135,7 @@ function registryOutcome(
     return { state: 'removed', detail: null }
   }
   if (status.state === 'error' || status.managedHooksPresent) {
-    return { state: 'error', detail: status.detail ?? 'Kairo hooks are still in this file.' }
+    return { state: 'error', detail: status.detail ?? hooksStillPresentDetail() }
   }
   return { state: 'removed', detail: null }
 }
@@ -146,12 +155,12 @@ async function runAgentHooks(
     plan.agents.map((entry) => (pending.includes(entry) ? { ...entry, ...outcome(entry) } : entry))
   const otherBuild = plan.otherOrcaBuildName
   if (otherBuild) {
-    return update(() => ({ state: 'kept-shared', detail: `${otherBuild} still uses these hooks.` }))
+    return update(() => ({ state: 'kept-shared', detail: otherBuildUsesHooksDetail(otherBuild) }))
   }
   try {
     await host.disableAgentStatusHooks()
   } catch (error) {
-    const detail = `Could not turn off agent status hooks: ${errorText(error)}`
+    const detail = disableHooksFailedDetail(errorText(error))
     return update(() => ({ state: 'error', detail }))
   }
   const pluginRemovals = new Map<string, PluginHookRemoval>(
@@ -201,7 +210,7 @@ async function runCliCommand(
   try {
     const status = await host.removeCli()
     return isOrcaOwnedCli(status)
-      ? { ...entry, state: 'error', detail: status.detail ?? 'The command is still registered.' }
+      ? { ...entry, state: 'error', detail: status.detail ?? commandStillRegisteredDetail() }
       : { ...entry, state: 'removed', detail: null }
   } catch (error) {
     return { ...entry, state: 'error', detail: errorText(error) }
@@ -217,7 +226,11 @@ async function runHookScripts(
     return entry
   }
   if (plan.otherOrcaBuildName) {
-    return { ...entry, state: 'kept-shared', detail: `${plan.otherOrcaBuildName} still uses them.` }
+    return {
+      ...entry,
+      state: 'kept-shared',
+      detail: otherBuildUsesScriptsDetail(plan.otherOrcaBuildName)
+    }
   }
   // Hook entries left in an agent's config still call these scripts on every event.
   const stillHooked = plan.agents.filter(
@@ -225,7 +238,7 @@ async function runHookScripts(
   )
   if (stillHooked.length > 0) {
     const names = stillHooked.map((agent) => agent.agent).join(', ')
-    return { ...entry, state: 'kept-shared', detail: `Still used by ${names}.` }
+    return { ...entry, state: 'kept-shared', detail: stillUsedByAgentsDetail(names) }
   }
   try {
     const dir = join(applicationHomePath(host.homeDir), 'agent-hooks')
@@ -253,7 +266,7 @@ async function runSshHosts(
     }
     // A Retry targets the host, so try it even if it was offline when the plan was built.
     if (!entry.connected && only === null) {
-      results.push({ ...entry, state: 'needs-user', detail: 'Not connected.' })
+      results.push({ ...entry, state: 'needs-user', detail: hostNotConnectedDetail() })
       continue
     }
     try {

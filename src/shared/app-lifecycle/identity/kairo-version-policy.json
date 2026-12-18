@@ -6,8 +6,8 @@
   },
   "upstream": {
     "repository": "stablyai/orca",
-    "baseTag": "v1.4.305",
-    "baseVersion": "1.4.305"
+    "baseTag": "v1.4.312",
+    "baseVersion": "1.4.312"
   },
   "versionReset": {
     "upstreamReservedLine": {

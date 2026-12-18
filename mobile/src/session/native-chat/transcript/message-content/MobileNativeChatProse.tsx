@@ -134,7 +134,8 @@ export function Prose({
           content={text}
           tone="userMessage"
           slackMentions={slackMentions}
-          rangeSelectable
+          // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
+          rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
           {...prose}
           onLongPress={onLongPress}
           renderImage={renderImage}
@@ -153,7 +154,8 @@ export function Prose({
           streaming={growing || revealing}
           renderVisual={renderVisual}
           tone="reply"
-          rangeSelectable
+          // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
+          rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
           {...prose}
           onLongPress={onLongPress}
           renderImage={renderImage}

@@ -9,7 +9,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
@@ -283,6 +283,24 @@ export function readPriorBaseline(root, env = process.env) {
   return baselineAt(root, mainCommit)
 }
 
+const LOCALE_DIRECTORIES = ['src/renderer/src/i18n/locales', 'mobile/src/i18n/locales']
+const UPSTREAM_CONTACT_ADDRESS = /[\w.+-]+@stably\.ai/i
+
+// A translation must not send users to the upstream vendor's mailbox.
+export function findUpstreamContactAddresses(root) {
+  const found = []
+  for (const directory of LOCALE_DIRECTORIES) {
+    for (const name of readdirSync(path.join(root, directory)).filter((n) => n.endsWith('.json'))) {
+      const text = readFileSync(path.join(root, directory, name), 'utf8')
+      const match = text.match(UPSTREAM_CONTACT_ADDRESS)
+      if (match) {
+        found.push(`${directory}/${name}: ${match[0]}`)
+      }
+    }
+  }
+  return found
+}
+
 export function main(root, argv) {
   const prune = argv.includes('--prune')
   const valuesByCatalog = readCatalogs(root)
@@ -304,6 +322,10 @@ export function main(root, argv) {
   const growth = findBaselineGrowth(baseline, priorBaseline)
   let exitCode = 0
 
+  for (const address of findUpstreamContactAddresses(root)) {
+    console.error(`Upstream contact address in a locale catalog: ${address}`)
+    exitCode = 1
+  }
   for (const problem of problems) {
     const kind = problem.known ? 'changed' : 'new'
     console.error(`${problem.catalog}: ${problem.key} (${kind})\n  ${problem.value}`)

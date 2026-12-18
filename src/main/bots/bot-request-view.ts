@@ -2,12 +2,10 @@
 // how to answer and where the answer appears, and what the sender does when an answer comes back.
 import { CONNECTOR_SOURCE_NAMES } from '../../shared/connectors/external-conversation-link'
 import { CLI_COMMAND_NAME } from '../../shared/app-lifecycle/identity/product-identity'
+import { slackPlaceOfConversation } from '../../shared/connectors/slack-place'
 import { BOT_QUIET_MARKER } from '../../shared/bot-quiet-result'
 import { slackThreadPostCommand } from '../../shared/bots/bot-item-report-hint'
-import type { BotRequestConversation, BotWakingPlace } from './bot-request-asker'
 import type { AutomationTriggeredBy, BotRequestAsker } from '../../shared/bots/bot-acts-for'
-import type { BotRequestPurpose } from './bot-request-policy'
-import type { BotGroupPeerScope } from '../../shared/bots/bot-group-schema'
 import { clipAtWord } from '../../shared/text/surrogate-safe-text-slice'
 import {
   pairedSenderName,
@@ -15,47 +13,9 @@ import {
 } from '../../shared/orchestration/mailbox/paired-sender-name'
 import { selfNamedSenderName } from '../../shared/orchestration/mailbox/sender-address-name'
 import { AUTOMATION_EVENT_SOURCE_NAMES } from '../automations/automation-event-prompt'
+import type { BotRequestRecord } from './bot-request-record'
+export type { BotRequestRecord }
 import { BOT_REQUEST_UNREAD_NOTE } from './bot-request-pending-view'
-
-/** What Kairo keeps beside the mail: never written from the sender's own fields. */
-export type BotRequestRecord = {
-  group?: BotGroupPeerScope
-  /** The uid of the item `send --item` named: an ask about it stops waiting once it is closed or gone. */
-  item?: string
-  fromBotId: string | null
-  fromBotName: string | null
-  /** Sent by an agent on a computer paired with this one, either side of the pairing ('' when
-   *  unnamed; see PairedSender); `fromBotName` is then that computer's bot. */
-  fromPairedComputer?: string
-  /** Read only, from records saved before `fromPairedComputer`: a paired server's agent. */
-  fromPairedServer?: string
-  /** Read only, from records saved before `fromPairedComputer`: a paired computer (null unnamed). */
-  fromComputer?: string | null
-  /** Sent by a worker that bot started, for it; the answer goes to the worker. */
-  fromWorker?: boolean
-  toBotId: string
-  toBotName: string
-  purpose: BotRequestPurpose
-  depth: number
-  askers: BotRequestAsker[]
-  /** Who asked the sending turn, for its labels and answer route; absent on records before it. */
-  askedBy?: BotRequestAsker[]
-  /** The original message's text, when a person's. */
-  request: string | null
-  conversation: BotRequestConversation | null
-  /** What started the sending automation's conversation, for the record. */
-  triggeredBy?: AutomationTriggeredBy
-  /** The event that started this chain, from the host's own record of the run; every request the
-   *  chain sends carries it on. */
-  origin?: AutomationTriggeredBy
-  /** The thread, issue or pull request the chain started in, from the host's record of the turn that
-   *  woke there; every request the chain sends carries it on. */
-  originPlace?: BotWakingPlace
-  /** The sending chat, when the turn that sent it was its conversation's: answers to it go there. */
-  askedInConversation?: string
-  /** The request from another chat the sending turn was answering: what comes back goes on there. */
-  answersRequest?: string
-}
 
 const CHANNELS = new Set(['public_channel', 'private_channel', 'channel'])
 
@@ -73,10 +33,9 @@ export function botRequestAnswerRef(record: BotRequestRecord): string | null {
   if (record.purpose !== 'handoff' || conversation?.source !== 'slack' || !inChannel) {
     return null
   }
-  // A Slack conversation is `team:channel:thread:botUser` (the cloud's perThreadBotConversationId).
-  const [team, channel, thread] = conversation.externalId.split(':')
-  return team && channel && thread
-    ? ['slack', team, channel, thread].map((part) => encodeURIComponent(part)).join(':')
+  const place = slackPlaceOfConversation(conversation)
+  return place?.threadTs && !place.channelId.startsWith('D')
+    ? `slack:${place.teamId}:${place.channelId}:${place.threadTs}`
     : null
 }
 
@@ -159,16 +118,14 @@ function originLine(record: BotRequestRecord): Record<string, string> {
  *  there on its own card, whoever asked. A worker's request has no card: its answer goes to the
  *  worker. */
 export function answeredOnCard(
-  record: Pick<BotRequestRecord, 'fromWorker' | 'askedInConversation'>
+  record: Pick<BotRequestRecord, 'fromWorker' | 'askedInConversation' | 'cardless'>
 ): boolean {
-  return !record.fromWorker && record.askedInConversation === undefined
+  return !record.fromWorker && record.askedInConversation === undefined && !record.cardless
 }
 
 /** Shown on the card, and the sending turn answers no one outside its chat, so the card is enough;
  *  a turn answering another chat's request passes the answer on there. */
-function answerStaysOnCard(
-  record: Pick<BotRequestRecord, 'fromWorker' | 'askedInConversation' | 'answersRequest'>
-): boolean {
+function answerStaysOnCard(record: BotRequestRecord): boolean {
   return answeredOnCard(record) && record.answersRequest === undefined
 }
 
@@ -204,7 +161,7 @@ export function botRequestView(
   record: BotRequestRecord,
   messageId: string,
   from: string,
-  passedId?: string
+  questionLinked = false
 ): Record<string, string> {
   const sender = senderOf(record, from)
   const askers = askersOf(record)
@@ -218,13 +175,13 @@ export function botRequestView(
     }
   }
   const reply = (body: string) =>
-    `${CLI_COMMAND_NAME} orchestration reply --id ${passedId ?? messageId} --body '${body}'`
+    `${CLI_COMMAND_NAME} orchestration reply --id ${messageId} --body '${body}'`
   const kind =
     record.purpose === 'handoff'
       ? 'handoff: the job is yours now'
       : 'question: answer it; the job stays theirs'
   const base = { from: sender, for: askers, ...originLine(record), kind }
-  const ref = passedId ? null : botRequestAnswerRef(record)
+  const ref = questionLinked ? null : botRequestAnswerRef(record)
   if (ref) {
     return {
       ...base,
@@ -237,8 +194,8 @@ export function botRequestView(
     ...base,
     answer: reply('<your answer>'),
     answerAppears:
-      passedId || record.purpose === 'question'
-        ? `${passedId ? 'the asking agent' : sender}'s conversation, waking it to finish the job`
+      questionLinked || record.purpose === 'question'
+        ? `${sender}'s conversation, waking it to finish the job`
         : answerStaysOnCard(record)
           ? `${sender}'s conversation, where your owner reads it`
           : `${sender}'s conversation, which passes it on to ${askers}`
@@ -246,7 +203,7 @@ export function botRequestView(
 }
 
 /** The sender's receipt line once the request is sent. */
-export function botRequestSentNext(record: BotRequestRecord): string {
+export function botRequestSentNext(record: BotRequestRecord, questionLinked = false): string {
   const bot = record.toBotName
   if (record.purpose === 'status') {
     return `${bot} has this as information; nothing comes back.`
@@ -256,7 +213,7 @@ export function botRequestSentNext(record: BotRequestRecord): string {
       ? `${bot} answers you by mail, which wakes you; the room shows its answer on ${bot}'s turn, so finish the job with it without repeating it.`
       : `${bot} has it now; the room shows its answer on ${bot}'s turn when it comes. Tell the asker in one line that ${bot} has it.`
   }
-  if (record.purpose === 'question') {
+  if (record.purpose === 'question' || questionLinked) {
     return `${
       answerStaysOnCard(record)
         ? `${bot} answers you by mail, which wakes you; your owner sees the answer on its card, so finish the job with it without repeating it.`
@@ -299,7 +256,9 @@ export function botAnswerView(
         ? `${record.toBotName} already posted its answer where it was asked, so don't post it again; stay silent with ${BOT_QUIET_MARKER}.`
         : owners
           ? `${ON_THE_CARD} ${ONLY_WHATS_NEW}`
-          : `Pass this answer on to ${askersOf(record)} as your final message.`
+          : record.answersRequest
+            ? "Check which request this result belongs to. If it answers an outstanding question from another chat, use orca orchestration reply --id <original-question-id> --body '<answer>'. A final chat message alone does not answer agent mail."
+            : `Pass this answer on to ${askersOf(record)} as your final message.`
   return { from: record.toBotName, answers: `your ${record.purpose}`, next }
 }
 
@@ -323,7 +282,9 @@ export function botRequestUnansweredText(
   record: BotRequestRecord,
   why: BotRequestNoticeWhy,
   /** On a failure: why, as its chat words it; absent when the host recorded no reason. */
-  failure?: string
+  failure?: string,
+  /** True when the recipient had already read the request before it was dropped. */
+  wasRead = false
 ): string {
   const bot = record.toBotName
   const failedTurn = `${bot}'s turn failed${failure ? `: ${failure}` : ' with an error.'}`
@@ -332,23 +293,25 @@ export function botRequestUnansweredText(
     return `${failedTurn} Your ${record.purpose} hasn't been handled yet; ${bot} continues on its own when the limit resets, so don't redo it.`
   }
   // A handoff it read is its job now: no reply yet isn't a refusal.
-  if (why === 'ended' && record.purpose === 'handoff' && (record.group || answeredOnCard(record))) {
-    return `${bot} read your handoff and ended its turn without a reply; the job is still ${bot}'s, so don't redo it or call it dropped. ${record.group ? `The room shows ${bot}'s turn.` : `Your owner's card reads that ${bot} has it.`}`
+  const tracked = record.group || record.cardless || answeredOnCard(record)
+  if (why === 'ended' && record.purpose === 'handoff' && tracked) {
+    return `${bot} read your handoff and ended its turn without a reply; the job is still ${bot}'s, so don't redo it or call it dropped. ${record.group ? `The room shows ${bot}'s turn.` : record.cardless ? `Tell ${askersOf(record)} in one line that ${bot} has it.` : `Your owner's card reads that ${bot} has it.`}`
   }
+  const verb = wasRead ? 'answered' : 'read'
   const what =
     why === 'ended'
       ? `${bot} ended its turn without answering your ${record.purpose}`
       : why === 'failed'
         ? `${failedTurn} It ended without answering your ${record.purpose}`
         : why === 'new-chat'
-          ? `${bot} started a new Chat before it read your ${record.purpose}`
+          ? `${bot} started a new Chat before it ${verb} your ${record.purpose}`
           : why === 'withdrawn'
-            ? `${bot}'s owner removed your ${record.purpose} before ${bot} read it`
+            ? `${bot}'s owner removed your ${record.purpose} before ${bot} ${verb} it`
             : why === 'chat-deleted'
-              ? `${bot}'s chat was deleted before it read your ${record.purpose}`
+              ? `${bot}'s chat was deleted before it ${verb} your ${record.purpose}`
               : why === 'unpaired'
                 ? `${bot}'s owner unpaired its computer from this one before ${bot} answered your ${record.purpose}`
-                : `${bot} was ${why} before it read your ${record.purpose}`
+                : `${bot} was ${why} before it ${verb} your ${record.purpose}`
   return record.fromWorker
     ? `${what}, so do it yourself or tell ${record.fromBotName} that ${bot} couldn't take it.`
     : `${what}, so do it yourself or tell ${askersOf(record)} that ${bot} couldn't take it.`
@@ -361,10 +324,10 @@ export function botRequestPayload(
   messageId: string,
   from: string,
   images: readonly string[] = [],
-  passedId?: string
+  questionLinked = false
 ): string {
   return JSON.stringify({
-    botRequest: botRequestView(record, messageId, from, passedId),
+    botRequest: botRequestView(record, messageId, from, questionLinked),
     ...(images.length > 0 ? { images } : {})
   })
 }

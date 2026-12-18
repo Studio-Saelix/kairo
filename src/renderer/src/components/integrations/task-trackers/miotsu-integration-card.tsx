@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useMiotsuPushStatus } from '@/hooks/use-miotsu-push-status'
 import { useTranslate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
 import {
   IntegrationCardDetails,
@@ -31,14 +32,14 @@ export function MiotsuIntegrationCard({
   hostTarget: RuntimeClientTarget
 }): React.JSX.Element {
   const t = useTranslate()
-  const connections = useAppStore((state) => state.miotsuConnections)
-  const protection = useAppStore((state) => state.miotsuCredentialProtection)
-  const statusError = useAppStore((state) => state.miotsuStatusError)
-  const statusChecked = useAppStore((state) => state.miotsuStatusChecked)
-  const statusContextKey = useAppStore((state) => state.miotsuStatusContextKey)
-  const checkMiotsuConnection = useAppStore((state) => state.checkMiotsuConnection)
-  const verifyMiotsuConnection = useAppStore((state) => state.verifyMiotsuConnection)
-  const revokeMiotsuConnection = useAppStore((state) => state.revokeMiotsuConnection)
+  const connections = useAppStoreKey('miotsuConnections')
+  const protection = useAppStoreKey('miotsuCredentialProtection')
+  const statusError = useAppStoreKey('miotsuStatusError')
+  const statusChecked = useAppStoreKey('miotsuStatusChecked')
+  const statusContextKey = useAppStoreKey('miotsuStatusContextKey')
+  const checkMiotsuConnection = appStoreActions.checkMiotsuConnection
+  const verifyMiotsuConnection = appStoreActions.verifyMiotsuConnection
+  const revokeMiotsuConnection = appStoreActions.revokeMiotsuConnection
   const mountedRef = useMountedRef()
   const contextKey = miotsuTargetKey(hostTarget)
   const checking = !statusChecked || statusContextKey !== contextKey

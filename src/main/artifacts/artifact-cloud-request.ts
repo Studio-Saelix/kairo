@@ -1,3 +1,4 @@
+import { mainSessionFetch } from '../network/main-session-fetch'
 import {
   ARTIFACT_CLOUD_REQUEST_TIMEOUT_MS,
   ARTIFACT_RATE_LIMIT_MAX_RETRY_DELAY_SECONDS,
@@ -45,7 +46,7 @@ function sendArtifactRequest(
   if (!KAIRO_CLOUD_CONFIGURED) {
     return Promise.reject(new Error(KAIRO_CLOUD_UNAVAILABLE_MESSAGE))
   }
-  return fetch(`${apiUrl}/v1/artifacts${path}`, {
+  return mainSessionFetch(`${apiUrl}/v1/artifacts${path}`, {
     method: options.method ?? 'GET',
     headers: {
       authorization: `Bearer ${token}`,

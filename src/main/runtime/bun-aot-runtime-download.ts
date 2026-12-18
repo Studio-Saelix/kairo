@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createWriteStream } from 'node:fs'
-import { chmod, mkdir, rename, rm } from 'node:fs/promises'
+import { access, chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
 import {
@@ -9,6 +9,7 @@ import {
   MAIN_RELEASE_REPO,
   normalizeTagToVersion
 } from '../../shared/updater/release-channel'
+import { mainSessionFetch } from '../network/main-session-fetch'
 
 export type BunAotDownloadErrorCode =
   | 'aborted'
@@ -69,6 +70,53 @@ export function bunAotRuntimeInstallPath(
   return join(userDataPath, 'runtime', 'bun-aot', appVersion, `orca-runtime${exeSuffix}`)
 }
 
+export function bunAotCliEnabledMarkerPath(userDataPath: string, appVersion: string): string {
+  return join(userDataPath, 'runtime', 'bun-aot', appVersion, '.cli-enabled')
+}
+
+export async function syncBunAotCliMarker(options: {
+  userDataPath: string
+  appVersion: string
+  enabled: boolean
+  binaryPresent: boolean
+}): Promise<void> {
+  const markerPath = bunAotCliEnabledMarkerPath(options.userDataPath, options.appVersion)
+  if (options.enabled && options.binaryPresent) {
+    await mkdir(dirname(markerPath), { recursive: true }).catch(() => {})
+    await writeFile(markerPath, '1\n').catch(() => {})
+  } else {
+    await rm(markerPath, { force: true }).catch(() => {})
+  }
+}
+
+/** Runs marker updates for one app version in order, reading the setting when each one runs.
+ *  An update queued while the runtime was on cannot restore the marker after opt-out. */
+export function createBunAotCliMarkerSync(options: {
+  userDataPath: string
+  appVersion: string
+  isEnabled: () => boolean
+}): (knownBinaryPresent?: boolean) => Promise<void> {
+  const { userDataPath, appVersion } = options
+  let queue: Promise<void> = Promise.resolve()
+  return (knownBinaryPresent) => {
+    queue = queue.then(async () => {
+      const binaryPresent =
+        knownBinaryPresent ??
+        (await access(bunAotRuntimeInstallPath(userDataPath, appVersion)).then(
+          () => true,
+          () => false
+        ))
+      await syncBunAotCliMarker({
+        userDataPath,
+        appVersion,
+        enabled: options.isEnabled(),
+        binaryPresent
+      })
+    })
+    return queue
+  }
+}
+
 export function bunAotRuntimeDownloadUrl(
   appVersion: string,
   platform: SupportedBunAotPlatform,
@@ -115,7 +163,7 @@ export async function downloadAndVerifyBunAotBinary(options: {
   try {
     let response: Response
     try {
-      response = await fetch(url, { signal, redirect: 'follow' })
+      response = await mainSessionFetch(url, { signal, redirect: 'follow' })
     } catch (error: unknown) {
       throwIfAborted(signal)
       throw new BunAotDownloadError(
@@ -126,7 +174,9 @@ export async function downloadAndVerifyBunAotBinary(options: {
     if (!response.ok || !response.body) {
       throw new BunAotDownloadError(
         'http_error',
-        `HTTP ${String(response.status)} downloading Bun AOT runtime.`,
+        response.status === 404
+          ? 'Bun AOT runtime binary is not available for this Kairo release and platform (HTTP 404). Update to the latest release or continue using the standard runtime.'
+          : `HTTP ${String(response.status)} downloading Bun AOT runtime.`,
         response.status
       )
     }
@@ -223,7 +273,7 @@ async function fetchRequiredSha256(url: string, signal: AbortSignal): Promise<st
   throwIfAborted(signal)
   let res: Response
   try {
-    res = await fetch(url, { signal, redirect: 'follow' })
+    res = await mainSessionFetch(url, { signal, redirect: 'follow' })
   } catch (error: unknown) {
     throwIfAborted(signal)
     throw new BunAotDownloadError(

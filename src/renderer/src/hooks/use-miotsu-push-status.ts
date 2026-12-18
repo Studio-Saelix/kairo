@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 import type { MiotsuPushStatus } from '../../../shared/miotsu/miotsu-push-types'
 import type { RuntimeClientTarget } from '../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { appStoreActions } from '@/store/actions'
 
 /**
  * Keeps the renderer's push health current and follows main's status pushes. Every mount reads
@@ -12,9 +13,9 @@ export function useMiotsuPushStatus(
   target: RuntimeClientTarget,
   enabled = true
 ): MiotsuPushStatus | null {
-  const status = useAppStore((state) => state.miotsuPushStatus)
-  const check = useAppStore((state) => state.checkMiotsuPushStatus)
-  const setStatus = useAppStore((state) => state.setMiotsuPushStatus)
+  const status = useAppStoreKey('miotsuPushStatus')
+  const check = appStoreActions.checkMiotsuPushStatus
+  const setStatus = appStoreActions.setMiotsuPushStatus
   const targetRef = useRef(target)
   const targetKey = miotsuTargetKey(target)
 

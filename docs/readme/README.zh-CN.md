@@ -36,8 +36,6 @@
 
 用手机监控并指挥你的智能体 — 智能体完成时收到通知，随时随地发送后续指令。
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Android APK](https://orca.dev/download/android) · [文档 →](https://orca.dev/docs/mobile)
-
 </td>
 <td width="50%">
   <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/feature-wall/mobile-companion-app-showcase.gif" type="image/gif"><img src="../assets/feature-wall/mobile-companion-app-showcase.jpg" alt="Kairo 桌面端与移动 companion 应用" width="100%" /></picture></a>
@@ -233,7 +231,6 @@ yay -S stably-orca-bin
 
 与桌面应用配对，用手机监控并指挥你的智能体。
 
-- **iOS:** [从 App Store 下载](https://apps.apple.com/us/app/orca-ide/id6766130217)
 - **Android:** [下载 APK](https://orca.dev/download/android)
 
 ---
@@ -244,7 +241,7 @@ yay -S stably-orca-bin
 - **Twitter / X:** 关注 **[@orca_build](https://x.com/orca_build)** 获取更新和公告。
 - **微信:** 扫码加入 Kairo 社区微信群。
 
-  <img src="../assets/wechat-qr.png" alt="Kairo 社区微信群 26 群二维码" width="160" />
+  <img src="../assets/wechat-qr.png" alt="Kairo 社区微信群二维码" width="160" />
 
 - **反馈与想法:** 我们发布很快。缺少什么功能？[提交功能请求](https://github.com/stablyai/orca/issues)。
 - **隐私:** 查看[隐私与遥测文档](https://orca.dev/docs/telemetry)，了解 Kairo 收集哪些匿名使用数据以及如何退出。

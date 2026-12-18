@@ -2,6 +2,7 @@ import type React from 'react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '../../../store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
@@ -64,15 +65,15 @@ function ManualUpdateRow({
     </div>
   )
 }
+import { getCheckForUpdatesSearchEntry } from './updates-search'
 
 export function GeneralUpdateSettingsSection({
   headerAction
 }: { headerAction?: React.ReactNode } = {}): React.JSX.Element {
   const t = useTranslate()
-  const updateStatus = useAppStore((s) => s.updateStatus)
-  const appIcon = useAppStore((s) => s.settings?.appIcon)
+  const updateStatus = useAppStoreKey('updateStatus')
   // Why: searching the card's name (or its old About name) means the whole card, not rows that also match.
-  const searchQuery = useAppStore((s) => s.settingsSearchQuery)
+  const searchQuery = useAppStoreKey('settingsSearchQuery')
   const showAllRows = matchesSettingsSearch(searchQuery, getGeneralUpdatesTitleSearchEntries())
   // Older hosts omit error versions; retain the target for accurate failure copy. Derived state,
   // not a ref, so the render stays pure.
@@ -92,10 +93,14 @@ export function GeneralUpdateSettingsSection({
 
   const [appVersion, setAppVersion] = useState<string | null>(null)
   const [linuxPackageType, setLinuxPackageType] = useState<LinuxPackageType | null>(null)
-  const installTarget = useAppStore((s) => s.retainedUpdateTarget)
-  const automaticUpdateMode = useAppStore((s) => resolveAutomaticUpdateMode(s.settings))
-  const teamPolicy = useAppStore(
-    (s) => getOrcaCloudTeamCapabilities(s.orcaProfileAuthStatus)?.teamPolicy
+  const installTarget = useAppStoreKey('retainedUpdateTarget')
+  const appIcon = useAppStoreKey('settings', (settings) => settings?.appIcon)
+  const automaticUpdateMode = useAppStoreKey('settings', (settings) =>
+    resolveAutomaticUpdateMode(settings)
+  )
+  const teamPolicy = useAppStoreKey(
+    'orcaProfileAuthStatus',
+    (orcaProfileAuthStatus) => getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
   )
   const teamDelayDays = teamPolicy?.updateDelayDays
   const updatesDisabledByTeam = teamDisablesUpdatesFor(teamPolicy, appVersion)
@@ -220,7 +225,7 @@ export function GeneralUpdateSettingsSection({
               )
             : t(manualCopy.titleKey, manualCopy.titleFallback)
         }
-        keywords={['about', 'update', 'version', 'release notes', 'download']}
+        keywords={getCheckForUpdatesSearchEntry().keywords}
         forceVisible={showAllRows}
       >
         {APPLICATION_UPDATES_CONFIGURED ? (

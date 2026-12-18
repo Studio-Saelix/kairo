@@ -45,7 +45,7 @@ export const ROOT_HELP_TEXT_SECONDARY = [
   '  kairo account add [--agent claude|codex] [--json]',
   '  kairo account list [--json]',
   '  kairo account select --agent claude --account <id|email|system> [--json]',
-  '  kairo host list [--json]',
+  '  kairo host list [--include-wsl] [--json]',
   '  kairo host rm --host ssh:<target-id> [--json]',
   '  orca environment add --name <name> --pairing-code <code> [--json]',
   '  orca environment list [--json]',

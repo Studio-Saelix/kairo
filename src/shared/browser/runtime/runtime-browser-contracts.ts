@@ -11,6 +11,7 @@ import type {
 import type { BROWSER_UNAVAILABLE_ERROR_CODE } from '../../remote-runtime/session-graph/runtime-session-contracts'
 import type {
   BrowserScreencastAgentCursorResult,
+  BrowserScreencastClipboardWriteResult,
   BrowserScreencastContextMenuResult,
   BrowserScreencastDialogClosedResult,
   BrowserScreencastDialogResult,
@@ -32,6 +33,7 @@ export type {
   BrowserFileChooserAnswerResult,
   BrowserFileChooserRequest,
   BrowserScreencastAgentCursorResult,
+  BrowserScreencastClipboardWriteResult,
   BrowserScreencastContextMenuResult,
   BrowserScreencastDialogClosedResult,
   BrowserScreencastDialogResult,
@@ -156,6 +158,7 @@ export type BrowserScreencastResult =
   | BrowserScreencastDriverResult
   | BrowserScreencastDownloadResult
   | BrowserScreencastPrintResult
+  | BrowserScreencastClipboardWriteResult
   | BrowserScreencastViewportUpdatedResult
   | BrowserScreencastViewportUpdateFailedResult
   | BrowserScreencastErrorResult
@@ -242,7 +245,7 @@ export type BrowserCheckResult = { checked: boolean }
 export type BrowserFocusResult = { focused: string }
 export type BrowserClearResult = { cleared: string }
 export type BrowserSelectAllResult = { selected: string }
-export type BrowserKeypressResult = { pressed: string }
+export type BrowserKeypressResult = { pressed: string; clipboardText?: string }
 export type BrowserPdfResult = { data: string }
 /** One slice of a print handed to the viewer; the last slice releases it on the host. */
 export type BrowserReadPrintPdfResult = RuntimeFileReadChunkResult
@@ -259,7 +262,7 @@ export type BrowserCookie = {
 }
 
 export type BrowserCookieGetResult = { cookies: BrowserCookie[] }
-export type BrowserCookieSetResult = { success: boolean }
+export type BrowserCookieSetResult = { set: boolean }
 export type BrowserCookieDeleteResult = { deleted: boolean }
 
 export type BrowserViewportResult = {
@@ -268,6 +271,8 @@ export type BrowserViewportResult = {
   deviceScaleFactor: number
   mobile: boolean
 }
+
+export type BrowserViewportResetResult = { reset: true }
 
 export type BrowserGeolocationResult = {
   latitude: number

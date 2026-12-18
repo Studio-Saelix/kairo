@@ -76,7 +76,12 @@ export function readClaudeReportedPermissionMode(
   ) {
     return undefined
   }
-  switch (message.permissionMode) {
+  return readClaudePermissionMode(message.permissionMode)
+}
+
+/** Claude's wire name for a permission mode, in Kairo's names; null for one Kairo doesn't know. */
+export function readClaudePermissionMode(mode: unknown): string | null {
+  switch (mode) {
     case 'default':
       return 'ask'
     case 'acceptEdits':

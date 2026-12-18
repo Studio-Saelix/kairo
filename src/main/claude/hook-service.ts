@@ -5,7 +5,6 @@ import {
   listClaudeProfileHomes,
   listClaudeProfileHomesAsync
 } from '../claude-accounts/profiles/claude-profile-homes'
-import type { AgentHookSource } from '../../shared/agent-hook-listener/transport/agent-hook-relay'
 import type { SFTPWrapper } from 'ssh2'
 import type {
   AgentHookInstallState,
@@ -52,8 +51,7 @@ import {
   getStatusLineScriptPath,
   findManagedEventHookForms,
   removeManagedHooks,
-  removeManagedStatusLine,
-  type ClaudeCompatibleHookSettings
+  removeManagedStatusLine
 } from './hooks/hook-settings'
 import { claudeAcceptsExecFormHooks } from './cli-capabilities/claude-hook-event-versions'
 import {
@@ -67,21 +65,11 @@ import {
   type ClaudeManagedHookPlan
 } from './hooks/claude-managed-hook-events'
 
-type ClaudeHookServiceOptions = {
-  agent: AgentHookInstallStatus['agent']
-  displayName: string
-  settings: ClaudeCompatibleHookSettings
-  source?: AgentHookSource
-  hookPlan?: ClaudeManagedHookPlan
-}
-
-type ClaudeHookInstallOptions = {
-  claudeVersion?: string
-}
-
-type ClaudeHookTargetOptions = ClaudeHookInstallOptions & {
-  configDir?: string
-}
+import type {
+  ClaudeHookInstallOptions,
+  ClaudeHookServiceOptions,
+  ClaudeHookTargetOptions
+} from './hook-service-options'
 
 const DEFAULT_CLAUDE_HOOK_SERVICE_OPTIONS: ClaudeHookServiceOptions = {
   agent: 'claude',
@@ -100,13 +88,15 @@ export class ClaudeHookService {
     return process.platform === 'win32' && this.options.agent === 'claude'
   }
 
-  private managedScript(target: 'local' | 'posix' = 'local'): string {
+  private managedScript(target: 'local' | 'posix' = 'local', spoolTools = false): string {
+    const isClaude = this.options.agent === 'claude'
     return getManagedScript(target, {
       source: this.options.source,
-      skipWhenDevinImportsClaude: this.options.agent === 'claude',
-      skipWhenGrokImportsClaude: this.options.agent === 'claude',
-      skipWhenCursorImportsClaude: this.options.agent === 'claude',
-      decidesPreToolUse: this.options.agent === 'claude'
+      skipWhenDevinImportsClaude: isClaude,
+      skipWhenGrokImportsClaude: isClaude,
+      skipWhenCursorImportsClaude: isClaude,
+      decidesPreToolUse: isClaude,
+      spoolToolEvents: isClaude && spoolTools
     })
   }
 
@@ -146,20 +136,17 @@ export class ClaudeHookService {
       getInstalledManagedEventHookForms(eventName, scriptPath, this.options.settings, exePath)
     )
     const presentCount = matchedForms.length
-    const managedHooksPresent = presentCount > 0
-    let state: AgentHookInstallState
-    let detail: string | null
-    if (missing.length === 0) {
-      state = 'installed'
-      detail = null
-    } else if (presentCount === 0) {
-      state = 'not_installed'
-      detail = null
-    } else {
-      state = 'partial'
-      detail = `Managed hook missing for events: ${missing.join(', ')}`
+    const state: AgentHookInstallState =
+      missing.length === 0 ? 'installed' : presentCount === 0 ? 'not_installed' : 'partial'
+    const detail =
+      state === 'partial' ? `Managed hook missing for events: ${missing.join(', ')}` : null
+    const status = {
+      agent: this.options.agent,
+      state,
+      configPath,
+      managedHooksPresent: presentCount > 0,
+      detail
     }
-    const status = { agent: this.options.agent, state, configPath, managedHooksPresent, detail }
     const exeRegistered = matchedForms.some((form) => form > 0)
     return this.usesWindowsEntry
       ? getWindowsClaudeHookFileStatus(status, scriptPath, exeRegistered)
@@ -268,7 +255,8 @@ export class ClaudeHookService {
       )
 
       // Publish scripts before settings can reference them.
-      await writeManagedScriptRemote(sftp, remoteScriptPath, this.managedScript('posix'))
+      const script = this.managedScript('posix', options.spoolClaudeToolEvents)
+      await writeManagedScriptRemote(sftp, remoteScriptPath, script)
       // Remote relays lack the statusline route, and remote account usage cannot be attributed locally.
       await writeHooksJsonRemote(sftp, remoteConfigPath, nextConfig)
       if (this.options.agent === 'claude') {

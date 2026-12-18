@@ -4,11 +4,11 @@
 # This is a RATCHET: counts may only go DOWN.
 # Prune after removing intervals: pnpm check:recurring-timer-ratchet --prune
 1 src/cli/orchestration/messages/check-keepalive.ts
-1 src/cli/runtime/serve/updates/mac-app-update-bundle.ts
 1 src/cli/runtime/serve/supervision/serve-supervised-service.ts
+1 src/cli/runtime/serve/updates/mac-app-update-bundle.ts
 1 src/main/agent-hooks/server/server-opencode-binder.ts
-1 src/main/automations/observation/retained-run-reconciliation.ts
 1 src/main/automations/automation-service.ts
+1 src/main/automations/observation/retained-run-reconciliation.ts
 1 src/main/backend/backend-desktop-owner-watch.ts # why: Linux backend polls main's pid every 2 s and stops once main is gone; Node exposes no exit event for a non-child pid
 1 src/main/bots/bot-access-request-watch.ts
 1 src/main/browser/extensions/native-messaging/browser-extension-native-ports.ts
@@ -33,8 +33,8 @@
 1 src/main/ipc/worktrees/git/worktree-git-common-narrow-watch.ts
 1 src/main/ipc/worktrees/git/worktree-git-common-native-upgrade-poll.ts
 1 src/main/ipc/wsl/wsl-host-automation-wake-wiring.ts
-1 src/main/miotsu/execution/miotsu-objective-scheduler.ts # why: five-minute claim lease heartbeat; it is unref'd and stops when the scheduler is stopped
 1 src/main/miotsu/execution/miotsu-objective-execution-dispatch.ts # why: fenced launch lease heartbeat renews every third of the lease while a worker start is in flight and stops after the result
+1 src/main/miotsu/execution/miotsu-objective-scheduler.ts # why: five-minute claim lease heartbeat; it is unref'd and stops when the scheduler is stopped
 1 src/main/native-chat/agent-session-attachments/agent-session-attachment-sweep.ts
 1 src/main/native-chat/agent-session-wire/host/structured-agent-session-lease-renewer.ts
 1 src/main/native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-continue.ts
@@ -43,21 +43,21 @@
 1 src/main/orca-profiles/orca-server-sign-in.ts
 1 src/main/orcad/browser-providers/orcad-browser-install-park.ts
 1 src/main/orcad/diagnostics/orcad-event-loop-watchdog.ts
-1 src/main/orcad/instance-lock/orcad-lock-clone-machine.ts
 1 src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts
+1 src/main/orcad/instance-lock/orcad-lock-clone-machine.ts
 1 src/main/plugins/catalog/plugin-auto-updater.ts
 1 src/main/plugins/catalog/plugin-kill-list-service.ts
-1 src/main/plugins/installation/plugin-git-repository.ts
 1 src/main/plugins/development/plugin-service-housekeeping.ts
+1 src/main/plugins/installation/plugin-git-repository.ts
 1 src/main/remote-policies/release-asset-policy-live-update.ts
 1 src/main/runtime/agent-state-rules/agent-state-rules-live-update.ts
-1 src/main/runtime/mobile-cloud-relay/desktop-relay-service.ts
 3 src/main/runtime/mobile-cloud-relay/control-channel/relay-control-liveness.ts
+1 src/main/runtime/mobile-cloud-relay/desktop-relay-service.ts
 1 src/main/runtime/rpc/methods/orchestration/messaging/check-run.ts
 1 src/main/runtime/rpc/mobile/mobile-socket-wiring.ts
-1 src/main/runtime/rpc/transports/websocket/remote-runtime-server-heartbeat.ts
 1 src/main/runtime/rpc/server/runtime-metadata-ownership-watch.ts
 1 src/main/runtime/rpc/transports/unix-socket-transport.ts
+1 src/main/runtime/rpc/transports/websocket/remote-runtime-server-heartbeat.ts
 1 src/main/runtime/sidebar-inputs/workspace-rows/paired-server-rows-producer.ts
 1 src/main/runtime/terminal/input/agent-prompt-permission-hold.ts
 1 src/main/runtime/terminal/output/terminal-derived-agent-facts.ts
@@ -65,7 +65,7 @@
 1 src/main/ssh/legacy-relay/bridge/legacy-relay-daily-activity.ts
 1 src/main/ssh/legacy-relay/cli/legacy-relay-cli-call-limits.ts
 1 src/main/ssh/port-forwarding/ssh-tcp-forwarding-probe.ts
-1 src/main/ssh/protocol/ssh-channel-multiplexer.ts
+1 src/main/ssh/protocol/ssh-channel-multiplexer-core.ts
 1 src/main/startup/configure-process.ts
 1 src/main/startup/diagnostics/event-loop-stall-probe.ts
 1 src/main/startup/main-window/synthetic-title-runtime.ts
@@ -78,22 +78,20 @@
 1 src/renderer/src/components/browser-pane/host-guest/viewport/browser-client-page-position-driver.ts
 1 src/renderer/src/components/contextual-tours/use-contextual-tour.ts
 1 src/renderer/src/components/feature-tips/FeatureTipRotatingSlot.tsx
-1 src/renderer/src/components/right-sidebar/plugin-panels/health/plugin-panel-watchdog.ts
-1 src/renderer/src/components/maintenance/terminal-daemon/SeveredTerminalDaemonBanner.tsx
 1 src/renderer/src/components/maintenance/terminal-daemon/StalledTerminalDaemonBanner.tsx
+1 src/renderer/src/components/right-sidebar/plugin-panels/health/plugin-panel-watchdog.ts
 1 src/renderer/src/components/sidebar/workspace-card/activity/prompt-cache-countdown-clock.ts
-1 src/renderer/src/components/status-bar/resources/use-resource-memory-snapshot.ts
 1 src/renderer/src/components/status-bar/host-connections/use-runtime-host-resources.ts
+1 src/renderer/src/components/status-bar/resources/use-resource-memory-snapshot.ts
 1 src/renderer/src/components/tab-bar/strip/tab-strip-drag-scroll.ts
 1 src/renderer/src/components/terminal-pane/pty-transport/delivery/terminal-delivery-watchdog.ts
 1 src/renderer/src/components/terminal-pane/pty-transport/remote-runtime/recovery/RemoteRuntimeRecoveryCard.tsx
 1 src/renderer/src/components/terminal-pane/render-health/terminal-render-desync-sentinel.ts
-1 src/renderer/src/lib/window-activity/use-now.ts
-1 src/renderer/src/lib/agent-session/hibernation/agent-hibernation-coordinator.ts
 1 src/renderer/src/diagnostics/crash-reporting/crash-diagnostics.ts
+1 src/renderer/src/lib/agent-session/hibernation/agent-hibernation-schedule.ts
+1 src/renderer/src/lib/window-activity/use-now.ts
 1 src/renderer/src/lib/window-activity/window-visibility-interval.ts
-1 src/renderer/src/runtime/agent-orchestration/worker-auto-close.ts
 1 src/renderer/src/runtime/hosts/wsl/wsl-refused-read-watch.ts
+1 src/shared/agent-hook-listener/presence/tmux-agent-hook-owner.ts
 1 src/shared/remote-runtime/control/remote-runtime-shared-control-app-heartbeat.ts
 1 src/shared/remote-runtime/remote-runtime-socket-liveness.ts
-1 src/shared/agent-hook-listener/presence/tmux-agent-hook-owner.ts

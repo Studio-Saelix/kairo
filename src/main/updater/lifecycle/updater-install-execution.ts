@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { releaseSessionsForInstaller } from './updater-installer-session-release'
+import * as installerSessionRelease from './updater-installer-session-release'
 import { withUpdaterSpan } from '../../observability/instrumentation'
 import { runWithLaunchPath } from '../../startup/shell-environment/hydrate-shell-path'
 import {
@@ -13,6 +13,7 @@ import { armUpdateInstallExitWatchdog } from '../update-install-exit-watchdog'
 import { getLinuxPackageInstallRefusal } from '../linux-package/linux-package-install-refusal'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
+import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import { requestServeUpdateHandoff, failServeUpdateHandoff } from '../serve-update-handoff'
 import { UpdaterMacInstallPreflight } from '../mac-install/updater-mac-install-preflight'
 import { prepareThisProcessShipItStaging } from '../mac-install/shipit-leftover-recovery'
@@ -125,6 +126,8 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         }
         if (
           this.updateInstallMode === 'supervised-headless-serve' &&
+          // Linux supervisors watch the AppImage file instead of a handoff record.
+          process.platform === 'darwin' &&
           !requestServeUpdateHandoff(pendingVersion)
         ) {
           recordUpdaterLifecycle(
@@ -135,10 +138,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
               message: 'Could not persist supervised serve update handoff'
             }
           )
-          this.sendErrorStatus(
-            'Could not prepare the supervised server restart. Kairo remains running.',
-            true
-          )
+          this.sendErrorStatus(updaterCodedMessage('serveRestartPrepareFailed'), true)
           this.resetQuitForUpdateState()
           // Mark the span failed; returning alone would trace an aborted handoff as success.
           span.fail('Could not persist the supervised serve update handoff')
@@ -148,6 +148,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         // Mark before native invoke so synchronous errors can recover; pre-native errors cannot.
         setMacInstallPreflightInProgress(false)
         this.quitAndInstallNativeInvoked = true
+        installerSessionRelease.freezeWindowListForInstaller()
         // Invoke before destroying PTYs/close guards so synchronous failure leaves the app usable.
         const supervisorOwnsRelaunch = this.updateInstallMode === 'supervised-headless-serve'
         const silent = trigger !== 'manual' || supervisorOwnsRelaunch
@@ -189,7 +190,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
           return
         }
 
-        const windowCount = releaseSessionsForInstaller()
+        const windowCount = installerSessionRelease.releaseSessionsForInstaller()
         span.addEvent('local_pty_kill_all')
         span.addEvent('window_close_listeners_removed', { windowCount })
 
@@ -201,14 +202,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
     } catch (error) {
       // Past commit the installer is waiting for this process to exit; keep the handoff and watchdog intact.
       if (this.updateInstallCommitted) {
-        recordUpdaterLifecycle(
-          'post_commit_cleanup_failed',
-          { errorType: error instanceof Error ? error.name : typeof error },
-          {
-            level: 'warn',
-            message: 'Update install cleanup failed after commit; install already applied'
-          }
-        )
+        this.recordPostCommitCleanupFailure(error)
         return
       }
       const quitAndInstallNativeInvokedBeforeReset = this.quitAndInstallNativeInvoked
@@ -235,9 +229,9 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
       this.sendInstallFailureStatus({
         state: 'error',
         // A synchronous throw carries the same installer text the 'error' event would have.
-        message: quitAndInstallNativeInvokedBeforeReset
-          ? this.withInstallFailureCause(this.getPreCommitInstallFailureMessage(), error)
-          : 'Could not restart to install the update. Quit and reopen Kairo, then try again.'
+        ...(quitAndInstallNativeInvokedBeforeReset
+          ? this.getPreCommitInstallFailure(error)
+          : updaterCodedMessage('restartToInstallFailedMac'))
       })
     }
   }
@@ -271,17 +265,21 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
       version: this.getPendingInstallVersion() || null
     })
     try {
-      releaseSessionsForInstaller()
+      installerSessionRelease.releaseSessionsForInstaller()
     } catch (error) {
-      recordUpdaterLifecycle(
-        'post_commit_cleanup_failed',
-        { errorType: error instanceof Error ? error.name : typeof error },
-        {
-          level: 'warn',
-          message: 'Update install cleanup failed after commit; install already applied'
-        }
-      )
+      this.recordPostCommitCleanupFailure(error)
     }
+  }
+
+  private recordPostCommitCleanupFailure(error: unknown): void {
+    recordUpdaterLifecycle(
+      'post_commit_cleanup_failed',
+      { errorType: error instanceof Error ? error.name : typeof error },
+      {
+        level: 'warn',
+        message: 'Update install cleanup failed after commit; install already applied'
+      }
+    )
   }
 
   // Only Squirrel errors end staging; unrelated background-check errors must leave it active.
@@ -319,10 +317,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         message: 'Update install could not start; recovered app state'
       }
     )
-    this.sendInstallFailureStatus({
-      state: 'error',
-      message: this.withInstallFailureCause(this.getPreCommitInstallFailureMessage(), error)
-    })
+    this.sendInstallFailureStatus({ state: 'error', ...this.getPreCommitInstallFailure(error) })
     return true
   }
 }

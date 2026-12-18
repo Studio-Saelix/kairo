@@ -5,11 +5,10 @@ import { useNativeChatToolRunScroll as useToolRunScroll } from './viewport/scrol
 import { NativeChatTranscriptColumn } from './NativeChatTranscriptColumn'
 import { NativeChatNewRowsAnnouncement } from './viewport/new-rows/NativeChatNewRowsMarker'
 import { useNativeChatNewRowsMarker } from './viewport/new-rows/native-chat-new-rows-marker'
-import { useNativeChatReaderActs } from './viewport/new-rows/use-native-chat-reader-acts'
 import { useNativeChatRowTypography } from './viewport/virtualization/use-native-chat-row-typography'
 import { useNativeChatShownRows } from './conversation/slots/use-native-chat-shown-rows'
 import { useCallback, useMemo, useRef } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatShowsTurnDiffSummary } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useNativeChatTranscriptProjection } from './conversation/projection/use-native-chat-transcript-projection'
 import { useNativeChatQuestionReceipts } from './conversation/projection/use-native-chat-question-receipts'
@@ -134,7 +133,9 @@ export function NativeChatMessageList({
   const shown = useNativeChatShownRows(turnRows)
   const { messages: rows, turnKeys, structureMessages } = shown
   const latestTurnKey = turnKeys.findLast((key) => key !== undefined)
-  const showTurnDiffs = useAppStore((state) => nativeChatShowsTurnDiffSummary(state.settings))
+  const showTurnDiffs = useAppStoreKey('settings', (settings) =>
+    nativeChatShowsTurnDiffSummary(settings)
+  )
   const turns = scope.conversationTurns
   const turnDiffs = useNativeChatTurnDiffs(showTurnDiffs && !turnBot ? turns : null, rowsInOrder)
   const openedPullRequests = useNativeChatTurnOpenedPullRequests(turns, rowsInOrder)
@@ -292,14 +293,10 @@ export function NativeChatMessageList({
     navigation.beginNavigation()
     transcriptScroll.recordReaderScroll()
   }, [navigation, transcriptScroll])
-  const { onReaderAct, onTranscriptFocus } = useNativeChatReaderActs(
-    transcriptWindow.releaseEndPin,
-    newRows.readerActed
-  )
   const readerInput = useNativeChatReaderScrollInput(scrollRef, {
     onReaderScroll,
     onTakeScroll: transcriptWindow.cancelAlign,
-    onReaderAct,
+    onReaderAct: transcriptWindow.releaseEndPin,
     onLeaveEnd: readerLeavesEnd,
     onScrollGesture: transcriptScroll.forwardedGesture
   })
@@ -327,7 +324,6 @@ export function NativeChatMessageList({
     onToggleExpandedTurn: toggleExpandedTurn,
     onOpenSubagent: scope.open,
     onScrollMessageToTop: scrollMessageToTop,
-    readerAtEnd,
     onRevealDiff: navigation.revealDiff
   })
 
@@ -338,7 +334,7 @@ export function NativeChatMessageList({
           {scope.header}
           <NativeChatTranscriptViewport
             scrollRef={scrollRef}
-            scrollerProps={{ onScroll, onFocus: onTranscriptFocus, ...readerInput.scrollerProps }}
+            scrollerProps={{ onScroll, ...readerInput.scrollerProps }}
             toolRunScroll={toolRunScroll}
             forwardedGesture={readerInput.forwardedGesture}
             // An older window's end isn't the latest, so the jump stays offered there.
@@ -365,7 +361,7 @@ export function NativeChatMessageList({
             {showOlderHistory && (
               <NativeChatOlderHistoryRow olderHistory={olderHistory} loadingEarlier={paging} />
             )}
-            <div className={nativeChatTranscriptOuterClass(rail.visible, scope.inSheet)}>
+            <div className={nativeChatTranscriptOuterClass(scope.inSheet)}>
               <NativeChatTranscriptColumn
                 ref={measureContent}
                 botFindUnfolded={botChat ? unfoldedForFind : undefined}
@@ -396,7 +392,12 @@ export function NativeChatMessageList({
             </div>
           </NativeChatTranscriptViewport>
           {workerChip}
-          <NativeChatDockedTaskList key={session.sessionId} messages={messages} />
+          <NativeChatDockedTaskList
+            key={session.sessionId}
+            messages={turnRows.structureMessages ?? turnRows.messages}
+            turnKeys={turnRows.turnKeys}
+            inline={scope.inSheet}
+          />
         </div>
       </NativeChatPullRequestChangeContext.Provider>
     </NativeChatBotHomeScope>

@@ -53,8 +53,8 @@ describe('generated bundled skill metadata', () => {
     expect(Object.keys(ledger.skills).sort()).toEqual(sourceNames)
     expect(sourceNames.every((name) => name.startsWith('kairo-'))).toBe(true)
     expect(await directories(new URL('skills/', REPO_ROOT))).toEqual(sourceNames)
-    expect(await markdownNames(new URL('skill-guides/', REPO_ROOT))).toEqual(sourceNames)
-    expect(await markdownNames(new URL('skill-stubs/', REPO_ROOT))).toEqual(sourceNames)
+    expect(await markdownNames(new URL('src/cli/skills/guides/', REPO_ROOT))).toEqual(sourceNames)
+    expect(await markdownNames(new URL('src/cli/skills/stubs/', REPO_ROOT))).toEqual(sourceNames)
   })
 
   it('keeps frontmatter, aliases, and release digests Kairo-owned', async () => {

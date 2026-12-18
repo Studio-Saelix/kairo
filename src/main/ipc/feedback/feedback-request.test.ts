@@ -1,13 +1,16 @@
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
+import { setMainHttpClient } from '../../network/http-client'
+import { FEEDBACK_API_URL, postFeedback } from './feedback-request'
 
-const netFetch = vi.hoisted(() => vi.fn())
-vi.mock('electron', () => ({ net: { fetch: netFetch } }))
-
-import { postFeedback } from './feedback-request'
+afterEach(() => {
+  setMainHttpClient(null)
+})
 
 it('refuses to post feedback while upstream feedback is unconfigured', async () => {
+  const fetch = vi.fn()
+  setMainHttpClient({ proxySession: () => null, fetch })
   await expect(
-    postFeedback('https://orca.dev/v1/feedback', {
+    postFeedback(FEEDBACK_API_URL, {
       feedback: 'hello',
       submissionType: 'feedback',
       githubLogin: null,
@@ -18,5 +21,5 @@ it('refuses to post feedback while upstream feedback is unconfigured', async () 
       arch: 'x64'
     })
   ).rejects.toThrow('Feedback submission is not configured for this build.')
-  expect(netFetch).not.toHaveBeenCalled()
+  expect(fetch).not.toHaveBeenCalled()
 })

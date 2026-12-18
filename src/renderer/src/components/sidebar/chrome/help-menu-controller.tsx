@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 
 const LazyHelpMenuItems = lazyWithRetry(
   () => import('./HelpMenuItems').then((module) => ({ default: module.HelpMenuItems })),
@@ -64,7 +65,7 @@ export function useHelpMenuController(
             'auto.components.sidebar.SidebarSettingsHelpMenu.4e8f5710d3',
             "Couldn't restart Kairo."
           ),
-          { description: error instanceof Error ? error.message : undefined }
+          { description: readIpcErrorDetail(error) }
         )
       }
     })

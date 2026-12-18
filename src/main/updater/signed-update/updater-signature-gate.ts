@@ -6,7 +6,10 @@ import { updaterCodedMessage } from '../../../shared/updater/updater-failure-cop
 import { UpdaterCheckState } from '../lifecycle/updater-check-state'
 import { clearTrackedLinuxPackageArtifact } from '../linux-package/linux-package-update-recovery'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
-import { getGenericUpdateFeedOptions } from '../updater-generic-feed-options'
+import {
+  getGenericUpdateFeedOptions,
+  type GenericUpdateFeedConfigOptions
+} from '../updater-generic-feed-options'
 import { fetchUpdateSignature } from './update-signature-fetch'
 import {
   resolveUpdatePlatform,
@@ -21,12 +24,12 @@ import { isVerifiedUpdateArtifactForInstall } from './verified-update-artifact'
  */
 export abstract class UpdaterSignatureGate extends UpdaterCheckState {
   /** Record the base so the gate fetches `.sig` beside the artifact it just downloaded. */
-  protected applyUpdateFeed(url: string): void {
+  protected applyUpdateFeed(url: string, options?: GenericUpdateFeedConfigOptions): void {
     if (!isKairoReleaseDownloadUrl(url)) {
       throw new Error(`Refusing a non-Kairo update feed: ${url}`)
     }
     this.activeUpdateFeedUrl = url
-    this.getAutoUpdater().setFeedURL(getGenericUpdateFeedOptions(url))
+    this.getAutoUpdater().setFeedURL(getGenericUpdateFeedOptions(url, options))
   }
 
   /** A new check or download invalidates the previous artifact's verdict before any install. */

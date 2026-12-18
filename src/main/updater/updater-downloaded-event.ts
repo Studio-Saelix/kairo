@@ -1,5 +1,6 @@
 import { app } from 'electron'
 import { preExtractDownloadedAppImageUpdate } from '../cli/appimage/appimage-copy-pre-extraction'
+import { prestageBunAotRuntimeForUpdate } from '../runtime/bun-aot-runtime-lifecycle'
 import {
   resolveLinuxPackageDownloadedStatus,
   shouldIgnoreDownloadedUpdateEvent
@@ -64,6 +65,7 @@ export function handleUpdateDownloaded(
     void preExtractDownloadedAppImageUpdate(info.downloadedFile, (filePath) =>
       linuxPackageRecovery.isInUpdaterPendingCache(filePath)
     )
+    void prestageBunAotRuntimeForUpdate(info.version)
     const linuxPackageStatus = resolveLinuxPackageDownloadedStatus(info)
     if (linuxPackageStatus) {
       context.sendStatus(linuxPackageStatus)

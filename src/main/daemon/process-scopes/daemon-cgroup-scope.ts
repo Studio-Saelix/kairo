@@ -1,8 +1,7 @@
 // Detached process groups still inherit service cgroups; a separate user scope survives service shutdown.
-// Keep launch probes synchronous so readiness listeners attach in the spawn tick.
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { runProcessSync } from '@orca/process-host'
+import { runProcess } from '@orca/process-host'
 import type { ProcessResult } from '@orca/process-host/process-spec'
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { cgroupPathFromProcLine, userManagerOutlivesCaller } from './daemon-user-manager-lifetime'
@@ -55,13 +54,13 @@ export function resolveUserRuntimeDir(
 type SystemdRunVersionProbe = (
   binary: string,
   timeoutMs: number
-) => Pick<ProcessResult, 'code' | 'timedOut'>
+) => Promise<Pick<ProcessResult, 'code' | 'timedOut'>> | Pick<ProcessResult, 'code' | 'timedOut'>
 
 function runSystemdRunVersionProbe(
   binary: string,
   timeoutMs: number
-): Pick<ProcessResult, 'code' | 'timedOut'> {
-  return runProcessSync({ program: binary, args: ['--version'], stdio: 'ignore', timeoutMs })
+): Promise<Pick<ProcessResult, 'code' | 'timedOut'>> {
+  return runProcess({ program: binary, args: ['--version'], stdio: 'ignore', timeoutMs })
 }
 
 export type ScopeProbeDeps = {
@@ -70,7 +69,7 @@ export type ScopeProbeDeps = {
   canonicalRuntimeDir?: string | null
   systemdBootPath?: string
   runVersionProbe?: SystemdRunVersionProbe
-  outlivesCaller?: () => boolean
+  outlivesCaller?: () => Promise<boolean> | boolean
 }
 
 // Explicit null disables the canonical directory; undefined uses the host default.
@@ -80,7 +79,7 @@ export function resolveCanonicalRuntimeDir(deps: ScopeProbeDeps): string | null 
     : CANONICAL_USER_RUNTIME_DIR
 }
 
-export function isDurableDaemonScopeSupported(deps: ScopeProbeDeps = {}): boolean {
+export async function isDurableDaemonScopeSupported(deps: ScopeProbeDeps = {}): Promise<boolean> {
   const {
     env = process.env,
     platform = process.platform,
@@ -98,12 +97,12 @@ export function isDurableDaemonScopeSupported(deps: ScopeProbeDeps = {}): boolea
   if (!resolveUserRuntimeDir(env, canonicalRuntimeDir)) {
     return false
   }
-  if (!outlivesCaller()) {
+  if (!(await outlivesCaller())) {
     // A live user bus alone does not prove the manager survives logout.
     return false
   }
   try {
-    const probe = runVersionProbe(SYSTEMD_RUN_BINARY, SYSTEMD_RUN_PROBE_TIMEOUT_MS)
+    const probe = await runVersionProbe(SYSTEMD_RUN_BINARY, SYSTEMD_RUN_PROBE_TIMEOUT_MS)
     // Timeouts and non-zero exits cannot establish usable scope support.
     return probe.code === 0 && !probe.timedOut
   } catch {
@@ -164,10 +163,11 @@ export function scopeUnitFromCgroupPath(path: string): string | null {
 export function buildDurableDaemonScopeCommand(
   execPath: string,
   scriptArgs: string[],
-  launchNonce: string,
+  unitOrNonce: string,
   env: NodeJS.ProcessEnv,
   canonicalRuntimeDir: string | null = CANONICAL_USER_RUNTIME_DIR
 ): DurableDaemonScopeCommand {
+  const unit = unitOrNonce.endsWith('.scope') ? unitOrNonce : daemonScopeUnitName(unitOrNonce)
   const runtimeDir = resolveUserRuntimeDir(env, canonicalRuntimeDir)
   const scopeEnv: NodeJS.ProcessEnv = runtimeDir
     ? { ...env, XDG_RUNTIME_DIR: runtimeDir }
@@ -179,7 +179,7 @@ export function buildDurableDaemonScopeCommand(
     args: [
       '--user',
       '--scope',
-      `--unit=${daemonScopeUnitName(launchNonce)}`,
+      `--unit=${unit}`,
       '--property=TimeoutStopSec=5s',
       // Remove systemd's 15% DefaultTasksMax on the multi-agent daemon scope; parent slice limits still apply.
       '--property=TasksMax=infinity',

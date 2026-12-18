@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { GOOGLE_BOT_ACCOUNTS_RUNTIME_CAPABILITY } from '../../shared/google/google-connect-types'
 import type { HandlerContext } from '../dispatch/dispatch'
@@ -7,6 +7,14 @@ import { formatGoogleStatus } from './google-status-format'
 
 // google.bot.set's params on a host from before account choice (v1.4.273): a list is dropped.
 const OlderHostParams = z.object({ botId: z.string(), on: z.boolean() })
+
+// Hints name the invoked CLI; pin the default name.
+beforeEach(() => {
+  vi.stubEnv('KAIRO_CLI_COMMAND', 'orca')
+})
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
 
 function run(
   flags: Record<string, string | boolean>,
@@ -43,7 +51,7 @@ function run(
   return { done: GOOGLE_HANDLERS['google bot']!(ctx), call }
 }
 
-describe('kairo google bot', () => {
+describe('orca google bot', () => {
   it('sends --accounts as a list with Google on, and --on/--off without one', async () => {
     vi.spyOn(console, 'log').mockImplementation(() => {})
     const accounts = run({ accounts: ' Me@Work.com,me@gmail.com,me@work.com ' })

@@ -1,12 +1,13 @@
+import type { SubmissionRejectionFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import type { StructuredAgentSessionHostSession } from '../host/structured-agent-session-host-types'
-import type { StructuredAgentSessionHostRuntimeState } from '../host/structured-agent-session-host-runtime-state'
-import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
-import type { StructuredAgentSessionSinkBarrier } from '../journal-ingress/structured-agent-session-event-sink'
 import type { StructuredAgentSessionLeaseStore } from '../host/structured-agent-session-lease-release'
+import type { StructuredAgentSessionSinkBarrier } from '../journal-ingress/structured-agent-session-event-sink'
 import type {
   StructuredAgentSessionLeftoverStore,
   StructuredAgentSessionLeftoverSettlementInput
 } from './structured-agent-session-leftover-settlement'
+import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
+import type { StructuredAgentSessionHostRuntimeState } from '../host/structured-agent-session-host-runtime-state'
 import type { StructuredAgentSessionStartFlights } from '../startup/structured-agent-session-start-flight'
 import type { StructuredAgentSessionStartupAttempts } from '../startup/structured-agent-session-startup-attempt'
 
@@ -34,7 +35,7 @@ export type StructuredAgentSessionChildExitContext<
   startupAttempts?: Pick<StructuredAgentSessionStartupAttempts, 'childEnded' | 'ownsOpen'>
   /** Retain exits between background-start spawn and publication. */
   startFlights?: Pick<StructuredAgentSessionStartFlights, 'deferExit' | 'ownsChild'>
-  abortBound?: (sessionId: string) => void
+  abortBound?: (sessionId: string, failure?: SubmissionRejectionFact) => boolean
   serialize: <T>(sessionId: string, task: () => Promise<T>) => Promise<T>
   now: () => number
   logger: StructuredAgentSessionLogger

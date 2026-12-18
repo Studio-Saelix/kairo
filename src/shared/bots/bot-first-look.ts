@@ -35,7 +35,7 @@ function areaOfCommand(command: string): FirstLookArea | null {
     if ((first === 'claude' || first === 'codex') && second === 'mcp') {
       return 'tools'
     }
-    if (first && /orca/i.test(first)) {
+    if (first && /orca|kairo/i.test(first)) {
       if (second === 'repo' && third === 'list') {
         return 'projects'
       }
@@ -146,7 +146,8 @@ function agentWorkspacesFromText(output: string): number | undefined {
   if (output.startsWith('No worktrees found.')) {
     return 0
   }
-  const blocks = output.split(/\n\s*\n/).filter((block) => /^--worktree id:/m.test(block))
+  // `kairo worktree ps` quotes an id with spaces or backslashes (every Windows path).
+  const blocks = output.split(/\n\s*\n/).filter((block) => /^--worktree ['"]?id:/m.test(block))
   if (blocks.length === 0) {
     return undefined
   }

@@ -63,6 +63,7 @@ desktop.ini
 /.cache/vite/
 /.cache/vite.lock/
 /.cache/typecheck/
+/cloud/.cache/typecheck/
 /.cache/fixtures/
 /.cache/check-changed.json
 
@@ -112,6 +113,8 @@ docs/**
 !docs/mobile-terminal-shortcut-bar.md
 !docs/releases/
 !docs/releases/**
+!docs/connectors/
+!docs/connectors/**
 
 .stably/*
 !.stably/docs/

@@ -93,8 +93,6 @@
 
 З’єднайте Kairo з мобільним застосунком, щоб отримувати сповіщення, коли агент потребує вашої участі, відповідати в чаті й продовжувати роботу на будь-якій зі своїх машин, навіть коли ви не за комп’ютером.
 
-[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK 0.0.73](https://github.com/stablyai/orca/releases/download/android-v0.0.73/app-release.apk) · [Документація →](https://orca.dev/docs/mobile)
-
 </td>
 <td width="50%">
   <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="Мобільний застосунок Kairo отримує сповіщення, що Claude потребує відповіді; користувач відкриває сеанс і відповідає, після чого агент відкриває пул-реквест" width="100%" /></picture></a>
@@ -300,18 +298,15 @@ yay -S stably-orca-bin
 
 З’єднайте мобільний застосунок із настільним, щоб стежити за агентами й керувати ними з телефона.
 
-- **iOS:** [Завантажити в App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
-- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Завантажити APK 0.0.73](https://github.com/stablyai/orca/releases/download/android-v0.0.73/app-release.apk) · [Посібник зі встановлення](https://orca.dev/docs/android-apk)
-
 ---
 
 ## Спільнота й підтримка
 
 - **Discord:** Приєднуйтеся до спільноти в **[Discord](https://discord.gg/fzjDKHxv8Q)**.
 - **Twitter / X:** Підпишіться на **[@orca_build](https://x.com/orca_build)**, щоб отримувати новини й оголошення.
-- **WeChat:** Відскануйте QR-код, щоб приєднатися до групи 26 спільноти Kairo у WeChat.
+- **WeChat:** Відскануйте QR-код, щоб приєднатися до групи спільноти Kairo у WeChat.
 
-  <img src="../assets/wechat-qr.png" alt="QR-код WeChat для групи 26 спільноти Kairo" width="160" />
+  <img src="../assets/wechat-qr.png" alt="QR-код WeChat для групи спільноти Kairo" width="160" />
 
 - **Відгуки й ідеї:** Ми швидко випускаємо оновлення. Чогось бракує? [Запропонуйте нову можливість](https://github.com/stablyai/orca/issues).
 - **Конфіденційність:** У [документації про конфіденційність і телеметрію](https://orca.dev/docs/telemetry) описано, які анонімні дані про використання збирає Kairo та як вимкнути їх збирання.
