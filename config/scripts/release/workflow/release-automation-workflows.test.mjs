@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { checkPerformanceSection } from '../../../../.github/scripts/check-pr-performance-section.mjs'
+import {
+  checkPerformanceSection,
+  checkProblemSection
+} from '../../../../.github/scripts/check-pr-sections.mjs'
 import { parse } from 'yaml'
 import { expect, it } from 'vitest'
 import { classifyPrJobs } from '../../workflow/source-routing/pr-code-change-scope.mjs'
@@ -119,7 +122,7 @@ it('pins every third-party action in a job or composite that holds a secret or w
   }
 })
 
-it('excludes the generated changelog from formatting and answers the Performance check', () => {
+it('excludes the generated changelog from formatting and answers the required section checks', () => {
   const formatter = JSON.parse(readFileSync('.oxfmtrc.json', 'utf8'))
   expect(formatter.ignorePatterns).toContain('docs/releases/CHANGELOG.md')
 
@@ -130,6 +133,9 @@ it('excludes the generated changelog from formatting and answers the Performance
   expect(
     checkPerformanceSection(`release notes\n\n${config['pull-request-footer']}`)
   ).toMatchObject({ ok: true })
+  expect(checkProblemSection(`release notes\n\n${config['pull-request-footer']}`)).toMatchObject({
+    ok: true
+  })
 })
 
 it('keeps release-please configuration on Kairo version zero and a changelog outside the root', () => {
