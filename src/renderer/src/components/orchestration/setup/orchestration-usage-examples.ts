@@ -1,10 +1,10 @@
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
+import { KAIRO_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import type { SkillUsageExample } from '../../../lib/skills/examples/skill-usage-example'
 
-const HANDOFF_COMMAND = `/${ORCA_CLI_SKILL_NAME}`
-const HANDOFF_GUIDE = `Use ${HANDOFF_COMMAND}. If the skill is missing, run "kairo skills get ${ORCA_CLI_SKILL_NAME}".`
+const HANDOFF_COMMAND = `/${KAIRO_CLI_SKILL_NAME}`
+const HANDOFF_GUIDE = `Use ${HANDOFF_COMMAND}. If the skill is missing, run "kairo skills get ${KAIRO_CLI_SKILL_NAME}".`
 
 export const getOrchestrationUsageExamples = createLocalizedCatalog((): SkillUsageExample[] => [
   {

@@ -5,8 +5,8 @@ import { posix, resolve, win32 } from 'node:path'
 import type { RequestPermissionRequest } from '../generated/acp-protocol.generated'
 import { tokenizeSimpleCommand } from './acp-simple-command-tokenizer'
 
-const BARE_ORCA_LAUNCHER_POSIX = /^orca(?:-dev|-ide)?$/
-const BARE_ORCA_LAUNCHER_WIN32 = /^orca(?:-dev|-ide)?(?:\.exe)?$/i
+const BARE_ORCA_LAUNCHER_POSIX = /^kairo(?:-dev)?$/
+const BARE_ORCA_LAUNCHER_WIN32 = /^kairo(?:-dev)?(?:\.exe)?$/i
 
 const COMMAND_INPUT_KEYS = ['CommandLine', 'command_line', 'commandLine', 'command'] as const
 const CWD_INPUT_KEYS = ['Cwd', 'WorkingDirectory', 'working_dir', 'workingDir', 'cwd'] as const
@@ -113,16 +113,9 @@ function expectedBareStem(
   return BARE_ORCA_LAUNCHER_POSIX.test(stem) ? stem : null
 }
 
-function matchesPinnedBareStem(
-  stem: string,
-  pinnedStem: string,
-  platform: NodeJS.Platform
-): boolean {
-  if (stem === pinnedStem) {
-    return true
-  }
-  // Packaged Linux desktops pin ORCA_CLI_COMMAND to `<shim>/orca` while worker prompts run `orca-ide`.
-  return platform === 'linux' && pinnedStem === 'orca' && stem === 'orca-ide'
+function matchesPinnedBareStem(stem: string, pinnedStem: string): boolean {
+  // Kairo's CLI keeps one name on every platform, so the pinned launcher must match exactly.
+  return stem === pinnedStem
 }
 
 function matchOrcaLauncher(
@@ -130,7 +123,7 @@ function matchOrcaLauncher(
   orcaCliCommand: string | undefined,
   platform: NodeJS.Platform
 ): { kind: 'bare'; stem: string } | { kind: 'exact' } | null {
-  // Fail closed if this host did not resolve and pin ORCA_CLI_COMMAND (e.g. Linux shim setup failed).
+  // Fail closed if this host did not resolve and pin KAIRO_CLI_COMMAND (e.g. Linux shim setup failed).
   if (!orcaCliCommand) {
     return null
   }
@@ -144,12 +137,10 @@ function matchOrcaLauncher(
           return null
         }
         const stem = hasExeSuffix ? token.toLowerCase().slice(0, -4) : token.toLowerCase()
-        return matchesPinnedBareStem(stem, pinnedStem, platform) ? { kind: 'bare', stem } : null
+        return matchesPinnedBareStem(stem, pinnedStem) ? { kind: 'bare', stem } : null
       }
     } else if (BARE_ORCA_LAUNCHER_POSIX.test(token)) {
-      return matchesPinnedBareStem(token, pinnedStem, platform)
-        ? { kind: 'bare', stem: token }
-        : null
+      return matchesPinnedBareStem(token, pinnedStem) ? { kind: 'bare', stem: token } : null
     }
   }
   const actual = canonicalAbsolutePath(token, platform)

@@ -49,33 +49,33 @@ describe('withInvokedCliCommandInNextStep', () => {
   it.runIf(process.platform === 'linux')(
     'rewrites executable commands without corrupting quoted selectors',
     () => {
-      vi.stubEnv('ORCA_CLI_COMMAND', 'orca-ide')
+      vi.stubEnv('KAIRO_CLI_COMMAND', 'kairo-dev')
       expect(
         withInvokedCliCommandInNextStep(
-          "Run `kairo computer get-app-state --app <app> --json --environment 'orca dev'` to see what the app shows now."
+          "Run `orca computer get-app-state --app <app> --json --environment 'orca dev'` to see what the app shows now."
         )
       ).toBe(
-        "Run `orca-ide computer get-app-state --app <app> --json --environment 'orca dev'` to see what the app shows now."
+        "Run `kairo-dev computer get-app-state --app <app> --json --environment 'orca dev'` to see what the app shows now."
       )
       expect(
         withInvokedCliCommandInNextStep(
-          "Run `kairo computer get-app-state --app <app> --json --environment 'run orca dev'` to see what the app shows now."
+          "Run `orca computer get-app-state --app <app> --json --environment 'run orca dev'` to see what the app shows now."
         )
       ).toBe(
-        "Run `orca-ide computer get-app-state --app <app> --json --environment 'run orca dev'` to see what the app shows now."
+        "Run `kairo-dev computer get-app-state --app <app> --json --environment 'run orca dev'` to see what the app shows now."
       )
       expect(
         withInvokedCliCommandInNextStep(
-          "kairo status --environment 'it'\\''$ orca `orca dev`' --json"
+          "orca status --environment 'it'\\''$ orca `orca dev`' --json"
         )
-      ).toBe("orca-ide status --environment 'it'\\''$ orca `orca dev`' --json")
+      ).toBe("kairo-dev status --environment 'it'\\''$ orca `orca dev`' --json")
       expect(
         withInvokedCliCommandInNextStep(
-          "Do not re-run 'kairo open' to recover, or check 'kairo status --json'."
+          "Do not re-run 'orca open' to recover, or check 'orca status --json'."
         )
-      ).toBe("Do not re-run 'orca-ide open' to recover, or check 'orca-ide status --json'.")
+      ).toBe("Do not re-run 'kairo-dev open' to recover, or check 'kairo-dev status --json'.")
       expect(withInvokedCliCommandInNextStep('Element "a`b" not found. Run `orca snapshot`.')).toBe(
-        'Element "a`b" not found. Run `orca-ide snapshot`.'
+        'Element "a`b" not found. Run `kairo-dev snapshot`.'
       )
     }
   )

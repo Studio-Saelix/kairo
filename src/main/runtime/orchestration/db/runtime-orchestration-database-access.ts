@@ -95,11 +95,8 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
   getExistingOrchestrationDbForReceipts(): OrchestrationDb | null {
     // eslint-disable-next-line curly -- Keeps the early exit beside its guard.
     if (this.orchestrationDbClosedForQuit) return null
-    const file = this.orchestrationDbPath()
-    const existing = Boolean(
-      this._orchestrationDb || (existsSync(file) && orchestrationDbClassLoaded())
-    )
-    return existing ? this.getOrchestrationDbForReceipts() : null
+    const loaded = orchestrationDbClassLoaded() && existsSync(this.orchestrationDbPath())
+    return this._orchestrationDb || loaded ? this.getOrchestrationDbForReceipts() : null
   }
 
   getOrchestrationDb(): OrchestrationDb {

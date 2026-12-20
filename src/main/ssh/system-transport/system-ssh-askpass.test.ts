@@ -331,7 +331,7 @@ describe('SshConnection system SSH askpass integration', () => {
               if (info.command.includes('FOLLOWUP-OK')) {
                 stream.write('FOLLOWUP-OK\n')
               } else {
-                stream.write('ORCA-SYSTEM-SSH-OK\n')
+                stream.write('KAIRO-SYSTEM-SSH-OK\n')
               }
               stream.exit(0)
               stream.end()
@@ -468,7 +468,7 @@ describe('SshConnection system SSH askpass integration', () => {
           '  exit 255',
           'fi',
           'SSH_ASKPASS_PROMPT=none "$SSH_ASKPASS" "Confirm user presence for key ED25519-SK SHA256:abc" >/dev/null || exit 255',
-          'echo "ORCA-SYSTEM-SSH-OK"',
+          'echo "KAIRO-SYSTEM-SSH-OK"',
           'exit 0',
           ''
         ].join('\n'),

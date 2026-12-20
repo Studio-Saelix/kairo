@@ -15,12 +15,12 @@ vi.mock('../windows/windows-native-registry', () => ({
   })
 }))
 
-// Data values Windows 11 25H2 wrote when com.stablyai.orca was added to, then removed from, the
-// Priority only list through the shell's QuietHours service.
-const LISTS_ORCA =
+// Data values Windows 11 25H2 wrote when an app was added to, then removed from, the Priority only
+// list through the shell's QuietHours service, with Kairo's application id as the listed app.
+const LISTS_KAIRO =
   '43 42 01 00 0A 02 01 00 2A 06 FB 8A 91 D9 06 2A 2B 0E 3E 43 42 01 00 C2 0A 01 CD 14 06 02 05 ' +
-  '00 01 01 01 02 01 03 01 04 00 CC 28 12 01 11 63 00 6F 00 6D 00 2E 00 73 00 74 00 61 00 62 00 ' +
-  '6C 00 79 00 61 00 69 00 2E 00 6F 00 72 00 63 00 61 00 00 00 00 00'
+  '00 01 01 01 02 01 03 01 04 00 CC 28 12 01 0F 69 00 6F 00 2E 00 73 00 61 00 65 00 6C 00 69 00 ' +
+  '78 00 2E 00 6B 00 61 00 69 00 72 00 6F 00 00 00 00 00'
 const LISTS_NO_APPS =
   '43 42 01 00 0A 02 01 00 2A 06 AC 8B 91 D9 06 2A 2B 0E 17 43 42 01 00 C2 0A 01 CD 14 06 02 05 ' +
   '00 01 01 01 02 01 03 01 04 00 00 00 00 00'
@@ -33,7 +33,7 @@ describe('Windows Focus Assist Priority only', () => {
   afterAll(() => Object.defineProperty(process, 'platform', { value: platform }))
 
   it('lets the sound play when the priority list names Kairo', async () => {
-    readPriorityOnlyProfile.mockReturnValue(bytes(LISTS_ORCA))
+    readPriorityOnlyProfile.mockReturnValue(bytes(LISTS_KAIRO))
     await expect(isOrcaSilencedByFocus()).resolves.toBe(false)
   })
 

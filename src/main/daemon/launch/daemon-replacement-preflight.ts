@@ -1,16 +1,13 @@
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { DaemonReplaceReason } from '../../../shared/telemetry/daemon-lifecycle-telemetry'
-import { migrateVerifiedLegacyDaemonScope } from '../process-scopes/daemon-legacy-scope-migration'
+import { migrateOrRelaxAdoptedDaemonScope } from '../process-scopes/daemon-legacy-scope-migration'
 import * as tasksMax from '../process-scopes/daemon-scope-tasks-max'
 import { isDaemonStaleForCurrentBundle } from './daemon-bundle-staleness'
 import { DaemonEndpointOwnershipError } from './daemon-endpoint-adoption'
 import { checkDaemonHealth, getMacDaemonSystemResolverHealth } from '../health/daemon-health'
 import * as launchPaths from './daemon-launch-paths'
 import { trackDaemonReplaced } from '../observability/daemon-lifecycle-event'
-import {
-  getDaemonLaunchIdentity,
-  readVerifiedDaemonPid
-} from '../endpoint/identity/daemon-pid-identity'
+import { getDaemonLaunchIdentity } from '../endpoint/identity/daemon-pid-identity'
 import * as incarnation from '../endpoint/identity/daemon-endpoint-incarnation'
 import { cleanupDaemonForProtocol } from './daemon-protocol-cleanup'
 import { getDaemonPidPath, type DaemonProcessHandle } from './daemon-spawner'
@@ -192,22 +189,14 @@ export async function prepareDaemonReplacement(
     )
   }
   if (health === 'healthy') {
-    // Only migrate a daemon this profile has verified, never a scope-name coincidence.
-    const verifiedPid = await readVerifiedDaemonPid(runtimeDir, socketPath, tokenPath)
-    if (verifiedPid && (await migrateVerifiedLegacyDaemonScope(verifiedPid.pid, options.launchNonce))) {
-      console.warn(
-        `[daemon] Migrated adopted daemon PID ${verifiedPid.pid} out of a legacy app scope into a durable Kairo scope`
-      )
-    } else if (
-      pidRecord &&
-      (await tasksMax.relaxAdoptedDaemonScopeTasksMax(pidRecord.pid, {
-        deadlineMs: recoveryDeadlineMs
-      }))
-    ) {
-      console.warn(
-        `[daemon] Lifted DefaultTasksMax on adopted daemon PID ${pidRecord.pid}'s durable scope`
-      )
-    }
+    await migrateOrRelaxAdoptedDaemonScope({
+      runtimeDir,
+      socketPath,
+      tokenPath,
+      pid: pidRecord?.pid,
+      launchNonce: options.launchNonce,
+      deadlineMs: recoveryDeadlineMs
+    })
     // Check image loss before path mismatch can preserve it as a normal target for fresh terminals.
     if (inspectDaemonHostImage(pidRecord).verdict === 'severed') {
       return retireIdle('severed_host_image')

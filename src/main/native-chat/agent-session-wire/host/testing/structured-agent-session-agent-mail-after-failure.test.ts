@@ -224,7 +224,7 @@ it.each(['resume', 'relay'])(
     expect((await rig.submission(withdrawn))?.rejection).toMatchObject({ neverReachedAgent: true })
     const first = hostTestOperationId()
     const pending = relay(first, run)
-    expect(await received(first)).toMatch(/Orca sent this automation run[\s\S]*check/)
+    expect(await received(first)).toMatch(/Kairo sent this automation run[\s\S]*check/)
     expect(await rig.queuePause()).toEqual({ reason: 'stopped' })
     await rig.settleAccepted(first, 'daily')
     await pending

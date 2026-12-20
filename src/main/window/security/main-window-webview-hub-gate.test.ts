@@ -10,6 +10,8 @@ vi.mock('electron', async () => {
   return {
     app: Object.assign(new Emitter(), { getPath: () => '/tmp/orca-test-userdata' }),
     ipcMain: new Emitter(),
+    // Kairo's artifact preview check compares each attached guest's session.
+    session: { fromPartition: () => ({}) },
     shell: { openExternal: vi.fn() }
   }
 })

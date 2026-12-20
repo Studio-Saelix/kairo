@@ -10,7 +10,9 @@ import { botRulesBlock, buildBotPreamble } from './bot-preamble'
 import { withTeamSharingOn } from './team-share/team-sharing-switch.test-fixture'
 
 // Trim before raising: static core stays at or under 11,000 chars (~2.75k tokens) per agent.
-const MAX_STATIC_CHARS = 11_000
+// Kairo adds one character per product or CLI name ("Kairo"/"kairo" against "Orca"/"orca").
+const KAIRO_NAME_HEADROOM = 40
+const MAX_STATIC_CHARS = 11_000 + KAIRO_NAME_HEADROOM
 const WINDOWS_SANDBOX_HEADROOM = process.platform === 'win32' ? 400 : 0
 const SHARING_HEADROOM = 100
 

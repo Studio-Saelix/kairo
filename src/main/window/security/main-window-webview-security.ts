@@ -45,7 +45,12 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     // Artifact previews are untrusted shared pages in their own in-memory session: no preload, no
     // profile storage, no profile/extension policy.
     if (isArtifactPreviewPartition(partition)) {
-      if (!isAdmissibleArtifactPreviewAttach(partition, typeof params.src === 'string' ? params.src : '')) {
+      if (
+        !isAdmissibleArtifactPreviewAttach(
+          partition,
+          typeof params.src === 'string' ? params.src : ''
+        )
+      ) {
         event.preventDefault()
         return
       }

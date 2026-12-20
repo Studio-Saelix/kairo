@@ -51,8 +51,8 @@ afterEach(() => {
 
 it('rejects a Home created through a parent that was swapped during the reservation', async () => {
   installFakeAppEnvironment({ getPath: () => home })
-  const projects = join(home, 'orca', 'projects')
-  const aside = join(home, 'orca', 'projects.real')
+  const projects = join(home, 'kairo', 'projects')
+  const aside = join(home, 'kairo', 'projects.real')
   const decoy = join(home, 'decoy')
   mkdirSync(projects, { recursive: true })
   mkdirSync(decoy)
@@ -81,7 +81,7 @@ it('rejects a Home created through a parent that was swapped during the reservat
 it('never adopts an existing Home when the parent is restored before the first inspection', async () => {
   mkdirSync(home, { recursive: true })
   installFakeAppEnvironment({ getPath: () => home })
-  const projects = join(home, 'orca', 'projects')
+  const projects = join(home, 'kairo', 'projects')
   const leaf = join(projects, 'Home')
   mkdirSync(leaf, { recursive: true })
   writeFileSync(join(leaf, 'private.txt'), 'existing')
@@ -106,7 +106,7 @@ it('does not reuse a reserved Home whose parent was redirected before the relaun
   mkdirSync(home, { recursive: true })
   installFakeAppEnvironment({ getPath: () => home })
   const reservation = join(home, 'reservation')
-  const projects = join(home, 'orca', 'projects')
+  const projects = join(home, 'kairo', 'projects')
   expect((await createInitialHomeProject(reservation))?.path).toBe(join(projects, 'Home'))
 
   renameSync(projects, `${projects}.real`)

@@ -239,7 +239,7 @@ export async function acquireAcpStructuredSession(input: {
     spec,
     cwd: launch.cwd,
     ...childState.acpSpawnedChildFields(spawnedLaunch, connection.kept),
-    orcaCliCommand: spawnedLaunch.env.ORCA_CLI_COMMAND,
+    orcaCliCommand: spawnedLaunch.env.KAIRO_CLI_COMMAND,
     windowsPathext: childState.readWindowsPathext(spawnedLaunch.env),
     hasActiveWorkerDispatch: () => deps.hasActiveWorkerDispatch?.(sessionId) === true,
     ...launchPermission,

@@ -37,7 +37,7 @@ export function registerDeferredDesktopCoreServices(
         .startAtLaunch()
         .catch((error: unknown) =>
           console.warn('[workspace-cleanup] deferred startup failed:', error)
-      )
+        )
     ])
     if (!isQuitting()) {
       scheduleStalePluginGitTempSweep()
