@@ -148,7 +148,7 @@ function featureLabel(feature: UnsupportedBrowserExtensionFeature): string {
   }
 }
 
-/** What the extension asks for that Orca cannot do yet. */
+/** What the extension asks for that Kairo cannot do yet. */
 export function browserExtensionUnsupportedFeatureLabels(permissions: string[]): string[] {
   return unsupportedBrowserExtensionFeatures(permissions).map(featureLabel)
 }

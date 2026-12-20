@@ -623,7 +623,7 @@
       "explanation": "繼續後，代理程式會先檢查其上一步是否已完成。"
     },
     "restartNote": {
-      "continued": "Orca 在重新啟動後已請代理程式繼續。",
+      "continued": "Kairo 在重新啟動後已請代理程式繼續。",
       "refused": "Orca 在重新啟動後無法繼續此聊天。請傳送訊息以繼續。",
       "unconfirmed": "Orca 在重新啟動後已請此代理程式繼續，但無法確認它是否照做。傳送其他訊息前，請先查看它的最新回覆。",
       "notConnected": "Orca 在重新啟動後無法重新連線到此聊天，因此未請代理程式繼續。"
@@ -2358,15 +2358,15 @@
         "switch": "將此聊天張貼到 Slack",
         "delete": "從 Slack 刪除",
         "channel": "同時張貼到 {{channel}} 討論串",
-        "detailChannel": "你的訊息與 {{bot}} 的回覆。{{channel}} 中的所有人都看得到。工具呼叫與工作者會留在 Orca 中。",
-        "detailExternal": "你的訊息與 {{bot}} 的回覆。{{channel}} 中的所有人都看得到，包括你工作區以外的人。工具呼叫與工作者會留在 Orca 中。",
+        "detailChannel": "你的訊息與 {{bot}} 的回覆。{{channel}} 中的所有人都看得到。工具呼叫與工作者會留在 Kairo 中。",
+        "detailExternal": "你的訊息與 {{bot}} 的回覆。{{channel}} 中的所有人都看得到，包括你工作區以外的人。工具呼叫與工作者會留在 Kairo 中。",
         "detailFallback": "以 {{bot}} 的身分並附上你的名字張貼。請在 Slack 中更新，才能以你的名字張貼。",
-        "detailOwnDm": "你的訊息與 {{bot}} 的回覆。只有你看得到此私訊。工具呼叫與工作者會留在 Orca 中。",
+        "detailOwnDm": "你的訊息與 {{bot}} 的回覆。只有你看得到此私訊。工具呼叫與工作者會留在 Kairo 中。",
         "detailRemoved": "{{bot}} 已從頻道中移除。",
         "detailRemovedFrom": "{{bot}} 已從 {{channel}} 中移除。",
-        "detailSomeonesDm": "你的訊息與 {{bot}} 的回覆。此私訊中的對方會看到。工具呼叫與工作者會留在 Orca 中。",
-        "detailTheirDm": "你的訊息與 {{bot}} 的回覆。{{name}} 會在自己的私訊中看到。工具呼叫與工作者會留在 Orca 中。",
-        "detailThread": "你的訊息與 {{bot}} 的回覆。頻道中的所有人都看得到。工具呼叫與工作者會留在 Orca 中。",
+        "detailSomeonesDm": "你的訊息與 {{bot}} 的回覆。此私訊中的對方會看到。工具呼叫與工作者會留在 Kairo 中。",
+        "detailTheirDm": "你的訊息與 {{bot}} 的回覆。{{name}} 會在自己的私訊中看到。工具呼叫與工作者會留在 Kairo 中。",
+        "detailThread": "你的訊息與 {{bot}} 的回覆。頻道中的所有人都看得到。工具呼叫與工作者會留在 Kairo 中。",
         "detailUnavailable": "此 Slack 討論串已被刪除，或其頻道已封存。",
         "failed": "未張貼到 Slack",
         "failedEmpty": "未張貼到 Slack · 沒有可張貼的內容",
@@ -2375,9 +2375,9 @@
         "headingChannel": "{{channel}} 中的 Slack 討論串",
         "headingDm": "Slack 私訊",
         "headingThread": "Slack 討論串",
-        "off": "僅限 Orca",
-        "offNotInChannel": "僅限 Orca · 不在頻道中",
-        "offUnavailable": "僅限 Orca · 討論串無法使用",
+        "off": "僅限 Kairo",
+        "offNotInChannel": "僅限 Kairo · 不在頻道中",
+        "offUnavailable": "僅限 Kairo · 討論串無法使用",
         "ownDm": "同時張貼到你與 {{bot}} 的私訊",
         "posting": "正在張貼到 Slack…",
         "shortChannel": "{{channel}} 討論串",
@@ -5174,7 +5174,7 @@
         "edited": "已編輯：{{fact}}",
         "forgot": "已忘記：{{fact}}",
         "forgotMany": "已忘記 {{count}} 行",
-        "kept": "Orca · {{chat}} 已覆寫",
+        "kept": "Kairo · {{chat}} 已覆寫",
         "keptMany": "保留了其他聊天覆寫的 {{count}} 行",
         "keptOne": "保留了另一個聊天覆寫的一行",
         "owner": "你，在設定中",
@@ -6573,7 +6573,7 @@
       "noUpdateOffered": "如果沒有顯示可用的更新，Kairo 將無法在此裝置上執行。"
     },
     "shellTooOld": {
-      "title": "更新 Orca 以開啟此工作區",
+      "title": "更新 Kairo 以開啟此工作區",
       "body": "此版本的應用程式無法開啟它下載的工作區。"
     }
   },

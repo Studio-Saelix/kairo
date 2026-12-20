@@ -107,7 +107,7 @@ export type AntigravityWorkspaceResolverOptions = {
     filePath: string,
     onError?: () => void
   ) => Promise<AiVaultSession['antigravityOpeningPrompt']>
-  /** Known workspace cwd from Orca's journal for active isolated slot conversations. */
+  /** Known workspace cwd from Kairo's journal for active isolated slot conversations. */
   slotJournalCwd?: (historyPath: string, sessionId: string) => string | null
 }
 

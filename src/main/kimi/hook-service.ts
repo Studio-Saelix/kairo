@@ -149,7 +149,7 @@ function checkedKimiConfig(
       text === null
         ? 'Could not read Kimi config.toml'
         : hooks?.unsafe
-          ? 'Could not safely update a hand-edited Orca hook. Check its [[hooks]] table in config.toml.'
+          ? 'Could not safely update a hand-edited Kairo hook. Check its [[hooks]] table in config.toml.'
           : 'Could not verify Kimi hooks. Close the unfinished string or array in config.toml and try again.'
   }
 }

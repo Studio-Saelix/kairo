@@ -107,7 +107,7 @@ function demandBotSubsystems(): void {
   })
 }
 
-/** An Orca sign-in brings the connector its conversations. */
+/** A Kairo sign-in brings the connector its conversations. */
 export function demandBotSubsystemsIfSignedIn(): void {
   if (!loadedBotSubsystems() && signedInToOrcaCloud()) {
     demandBotSubsystems()

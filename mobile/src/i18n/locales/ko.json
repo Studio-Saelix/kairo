@@ -967,7 +967,7 @@
       "explanation": "계속하면 에이전트가 먼저 마지막 단계가 완료되었는지 확인합니다."
     },
     "restartNote": {
-      "continued": "Orca가 재시작 후 에이전트에게 계속하도록 요청했습니다.",
+      "continued": "Kairo가 재시작 후 에이전트에게 계속하도록 요청했습니다.",
       "refused": "Orca가 재시작 후 이 채팅을 계속하지 못했습니다. 메시지를 보내 계속하세요.",
       "unconfirmed": "Orca가 재시작 후 이 에이전트에게 계속하도록 요청했지만 실제로 계속했는지 확인할 수 없습니다. 다른 메시지를 보내기 전에 최신 응답을 확인하세요.",
       "notConnected": "Orca가 재시작 후 이 채팅에 다시 연결할 수 없어 에이전트에게 계속하도록 요청하지 않았습니다."
@@ -2315,15 +2315,15 @@
         "switch": "이 채팅을 Slack에 게시",
         "delete": "Slack에서 삭제",
         "channel": "{{channel}} 스레드에도 게시",
-        "detailChannel": "내 메시지와 {{bot}}의 답변입니다. {{channel}}의 모든 사람이 볼 수 있습니다. 도구 호출과 워커는 Orca에만 남습니다.",
-        "detailExternal": "내 메시지와 {{bot}}의 답변입니다. 워크스페이스 밖의 사람을 포함해 {{channel}}의 모든 사람이 볼 수 있습니다. 도구 호출과 워커는 Orca에만 남습니다.",
+        "detailChannel": "내 메시지와 {{bot}}의 답변입니다. {{channel}}의 모든 사람이 볼 수 있습니다. 도구 호출과 워커는 Kairo에만 남습니다.",
+        "detailExternal": "내 메시지와 {{bot}}의 답변입니다. 워크스페이스 밖의 사람을 포함해 {{channel}}의 모든 사람이 볼 수 있습니다. 도구 호출과 워커는 Kairo에만 남습니다.",
         "detailFallback": "{{bot}}(으)로 사용자 이름과 함께 게시됩니다. 사용자 이름으로 게시하려면 Slack에서 업데이트하세요.",
-        "detailOwnDm": "내 메시지와 {{bot}}의 답변입니다. 이 DM은 나만 볼 수 있습니다. 도구 호출과 워커는 Orca에만 남습니다.",
+        "detailOwnDm": "내 메시지와 {{bot}}의 답변입니다. 이 DM은 나만 볼 수 있습니다. 도구 호출과 워커는 Kairo에만 남습니다.",
         "detailRemoved": "{{bot}}이(가) 채널에서 제거되었습니다.",
         "detailRemovedFrom": "{{bot}}이(가) {{channel}}에서 제거되었습니다.",
-        "detailSomeonesDm": "내 메시지와 {{bot}}의 답변입니다. 이 DM의 상대방이 볼 수 있습니다. 도구 호출과 워커는 Orca에만 남습니다.",
-        "detailTheirDm": "내 메시지와 {{bot}}의 답변입니다. {{name}}이(가) 자신의 DM에서 볼 수 있습니다. 도구 호출과 워커는 Orca에만 남습니다.",
-        "detailThread": "내 메시지와 {{bot}}의 답변입니다. 채널의 모든 사람이 볼 수 있습니다. 도구 호출과 워커는 Orca에만 남습니다.",
+        "detailSomeonesDm": "내 메시지와 {{bot}}의 답변입니다. 이 DM의 상대방이 볼 수 있습니다. 도구 호출과 워커는 Kairo에만 남습니다.",
+        "detailTheirDm": "내 메시지와 {{bot}}의 답변입니다. {{name}}이(가) 자신의 DM에서 볼 수 있습니다. 도구 호출과 워커는 Kairo에만 남습니다.",
+        "detailThread": "내 메시지와 {{bot}}의 답변입니다. 채널의 모든 사람이 볼 수 있습니다. 도구 호출과 워커는 Kairo에만 남습니다.",
         "detailUnavailable": "이 Slack 스레드가 삭제되었거나 채널이 보관되었습니다.",
         "failed": "Slack에 게시되지 않음",
         "failedEmpty": "Slack에 게시하지 못함 · 게시할 내용 없음",
@@ -2332,9 +2332,9 @@
         "headingChannel": "{{channel}}의 Slack 스레드",
         "headingDm": "Slack DM",
         "headingThread": "Slack 스레드",
-        "off": "Orca에만 표시",
-        "offNotInChannel": "Orca에만 표시 · 채널에 없음",
-        "offUnavailable": "Orca에만 표시 · 스레드를 사용할 수 없음",
+        "off": "Kairo에만 표시",
+        "offNotInChannel": "Kairo에만 표시 · 채널에 없음",
+        "offUnavailable": "Kairo에만 표시 · 스레드를 사용할 수 없음",
         "ownDm": "{{bot}}과(와)의 내 DM에도 게시",
         "posting": "Slack에 게시하는 중…",
         "shortChannel": "{{channel}} 스레드",
@@ -5180,7 +5180,7 @@
         "edited": "편집: {{fact}}",
         "forgot": "잊음: {{fact}}",
         "forgotMany": "{{count}}줄 잊음",
-        "kept": "Orca · {{chat}}에서 덮어씀",
+        "kept": "Kairo · {{chat}}에서 덮어씀",
         "keptMany": "다른 채팅이 덮어쓴 {{count}}줄 유지",
         "keptOne": "다른 채팅이 덮어쓴 줄 유지",
         "owner": "나(설정에서)",
@@ -6579,7 +6579,7 @@
       "noUpdateOffered": "업데이트가 표시되지 않으면 이 기기에서는 Kairo를 실행할 수 없습니다."
     },
     "shellTooOld": {
-      "title": "이 워크스페이스를 열려면 Orca를 업데이트하세요",
+      "title": "이 워크스페이스를 열려면 Kairo를 업데이트하세요",
       "body": "이 버전의 앱으로는 다운로드한 워크스페이스를 열 수 없습니다."
     }
   },

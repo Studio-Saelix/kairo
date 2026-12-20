@@ -39,7 +39,7 @@ export function holdWindowsAwake(
   const includeDisplay =
     !options.omitDisplay && (options.keepScreenOn === true || modernStandby !== false)
   try {
-    // System survives a dark, locked or disconnected screen; execution keeps Orca running in standby.
+    // System survives a dark, locked or disconnected screen; execution keeps Kairo running in standby.
     let types = native.POWER_REQUEST_SYSTEM | native.POWER_REQUEST_EXECUTION
     // Modern Standby starts at display-off and on battery ends the other requests 5 min past the sleep timeout; unknown hardware counts as Modern Standby.
     if (includeDisplay) {
@@ -89,7 +89,7 @@ function probeWindowsPower(
   }
 }
 
-/** Whether staying awake holds the screen on here anyway: Modern Standby, or hardware Orca can't read. */
+/** Whether staying awake holds the screen on here anyway: Modern Standby, or hardware Kairo can't read. */
 export function windowsNeedsScreenOn(): boolean {
   return probeWindowsPower(console) ? !traditionalSleep : confirmedModernStandby
 }
@@ -180,7 +180,7 @@ function onAcPower(listener: () => void): () => void {
   }
 }
 
-const KEEP_AWAKE_REASON = 'Orca is keeping this computer awake'
+const KEEP_AWAKE_REASON = 'Kairo is keeping this computer awake'
 const RETRY_MS = 30_000
 // Consecutive refusals double the retry delay up to this many base delays.
 const MAX_RETRY_BACKOFF_FACTOR = 16

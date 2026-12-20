@@ -16,7 +16,7 @@ export const AGENT_HOOK_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS],
     examples: [
       'kairo agent hooks status',
-      'orca agent hooks status --environment my-ssh-host',
+      'kairo agent hooks status --environment my-ssh-host',
       'kairo agent hooks status --json'
     ]
   },

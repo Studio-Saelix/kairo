@@ -54,7 +54,7 @@ export type AntigravityAccountVault = {
   accountOrder?: string[]
   selectedAccountId: string | null
   pendingAutomaticSelection?: string
-  /** Saved accounts whose Orca-started agy processes ran under `selectedAccountId` and may have
+  /** Saved accounts whose Kairo-started agy processes ran under `selectedAccountId` and may have
    *  written their login back before a launch verified `selectedAccountId`. */
   driftingAccountIds?: string[]
   /** Older builds drop it when they write the vault; Kairo then reads the login again on request. */

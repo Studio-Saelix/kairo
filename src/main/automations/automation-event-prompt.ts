@@ -27,8 +27,8 @@ function googleLines(event: AutomationRunEvent): string[] {
     const messageId = event.key.startsWith(prefix) ? event.key.slice(prefix.length) : ''
     if (/^[A-Za-z0-9]+$/.test(messageId)) {
       return [
-        `\`orca gmail read gmail:msg:${messageId} --account ${google.account}\` reads just this email.`,
-        `\`orca gmail read ${google.ref} --account ${google.account}\` reads the full conversation.`
+        `\`kairo gmail read gmail:msg:${messageId} --account ${google.account}\` reads just this email.`,
+        `\`kairo gmail read ${google.ref} --account ${google.account}\` reads the full conversation.`
       ]
     }
   }

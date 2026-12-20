@@ -14,7 +14,7 @@ export type SystemPackage = {
   installedVersion: string
   /** The version the upgrade command installs, from the package lists already on this host. */
   candidateVersion: string
-  /** What the user runs; the package manager needs root, so Orca can't run it. */
+  /** What the user runs; the package manager needs root, so Kairo can't run it. */
   upgradeCommand: string
 }
 

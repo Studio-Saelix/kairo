@@ -5,7 +5,7 @@
  *
  * This judges such a lock dead only when every one of these checked conditions holds:
  * - this process is the WSL host orcad the launch guard started (ORCA_WSL_ORCAD_HOST=1 on a WSL
- *   guest), not a manual `orca serve` that may run nested in a sandbox;
+ *   guest), not a manual `kairo serve` that may run nested in a sandbox;
  * - the lock and this process both record a machine identity, and they match;
  * - the data root is on local disk, and on the same device as `/` (the distro's own disk, not a
  *   `wsl --mount` disk another distro may share);
@@ -210,10 +210,10 @@ export function sameBootForeignNamespaceRefusal(
   if (ended) {
     return {
       refusal:
-        'Its PID namespace ended on this boot (the WSL distro restarted). Orca reclaims it when the ' +
-        'Orca app next connects to this distro as a WSL host. A hand-started `orca serve` or an SSH ' +
-        'connection into this distro does not; for those, connect once from the Orca app, or delete ' +
-        'the lock once you are sure nothing runs Orca for this profile.'
+        'Its PID namespace ended on this boot (the WSL distro restarted). Kairo reclaims it when the ' +
+        'Kairo app next connects to this distro as a WSL host. A hand-started `kairo serve` or an SSH ' +
+        'connection into this distro does not; for those, connect once from the Kairo app, or delete ' +
+        'the lock once you are sure nothing runs Kairo for this profile.'
     }
   }
   return isSameBootForeignLinuxPidNamespace(holder, self, platform)

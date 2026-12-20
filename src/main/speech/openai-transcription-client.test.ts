@@ -38,7 +38,7 @@ describe('OpenAiTranscriptionSession', () => {
       expect(form.get('model')).toBe('gpt-transcribe')
       expect(form.getAll('languages[]')).toEqual(['de'])
       expect(form.has('language')).toBe(false)
-      expect(form.getAll('keywords[]')).toEqual(['Orca', 'transcribe.cpp'])
+      expect(form.getAll('keywords[]')).toEqual(['Kairo', 'transcribe.cpp'])
       const file = form.get('file')
       if (!(file instanceof File)) {
         throw new Error('Expected WAV upload')
@@ -57,7 +57,7 @@ describe('OpenAiTranscriptionSession', () => {
         supportsKeywords: true
       }),
       'de',
-      ['Orca', 'Vec<T>', 'two\nlines', 'two\rlines', '   ', 'transcribe.cpp']
+      ['Kairo', 'Vec<T>', 'two\nlines', 'two\rlines', '   ', 'transcribe.cpp']
     )
     const input = new Float32Array([
       -2,
@@ -102,7 +102,7 @@ describe('OpenAiTranscriptionSession', () => {
         label: '127.0.0.1:8000'
       }),
       'es',
-      ['Orca']
+      ['Kairo']
     )
     session.feedAudio(new Float32Array(160), 16000)
 
@@ -131,7 +131,7 @@ describe('OpenAiTranscriptionSession', () => {
         label: '127.0.0.1:8000'
       }),
       'en',
-      ['Orca']
+      ['Kairo']
     )
     session.feedAudio(new Float32Array(160), 16000)
 
@@ -198,13 +198,13 @@ describe('OpenAiTranscriptionSession', () => {
         supportsKeywords: true
       }),
       'en',
-      ['Orca']
+      ['Kairo']
     )
     session.feedAudio(new Float32Array(160), 16000)
 
     expect(await session.finish()).toBe('recovered dictation')
     expect(attempts).toHaveLength(2)
-    expect(attempts[0].getAll('keywords[]')).toEqual(['Orca'])
+    expect(attempts[0].getAll('keywords[]')).toEqual(['Kairo'])
     expect(attempts[1].has('keywords[]')).toBe(false)
     expect(attempts[1].get('model')).toBe('gpt-transcribe')
     expect(attempts[1].getAll('languages[]')).toEqual(['en'])

@@ -1125,7 +1125,7 @@
       "pasteHintCopyLink": "Tarayıcı otomatik olarak açılamadı. “Bağlantıyı kopyala” düğmesine dokunun, bağlantıyı tarayıcınızda açın, ardından son adresi buraya yapıştırın."
     },
     "restartNote": {
-      "continued": "Orca, yeniden başlatmanın ardından ajandan devam etmesini istedi.",
+      "continued": "Kairo, yeniden başlatmanın ardından ajandan devam etmesini istedi.",
       "refused": "Orca yeniden başlatmanın ardından bu sohbeti sürdüremedi. Devam etmek için bir mesaj gönderin.",
       "unconfirmed": "Orca yeniden başlatmanın ardından ajandan devam etmesini istedi ancak devam ettiğini doğrulayamadı. Yeni bir mesaj göndermeden önce son yanıtını kontrol edin.",
       "notConnected": "Orca yeniden başlatmanın ardından bu sohbete yeniden bağlanamadığı için ajandan devam etmesini istemedi."
@@ -2316,15 +2316,15 @@
         "switch": "Bu sohbeti Slack’te paylaş",
         "delete": "Slack’ten sil",
         "channel": "{{channel}} kanalındaki yazışmaya da gönderilir",
-        "detailChannel": "{{channel}} kanalındaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
-        "detailExternal": "Çalışma alanınızın dışından katılanlar dâhil, {{channel}} kanalındaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
+        "detailChannel": "{{channel}} kanalındaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar Kairo’da kalır.",
+        "detailExternal": "Çalışma alanınızın dışından katılanlar dâhil, {{channel}} kanalındaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar Kairo’da kalır.",
         "detailFallback": "Mesajlar adınız belirtilerek {{bot}} hesabından gönderilir. Kendi hesabınızdan göndermek için Slack’te ayarı güncelleyin.",
-        "detailOwnDm": "Mesajlarınız ve {{bot}} botunun yanıtları bu özel yazışmada görünür. Yazışmayı yalnızca siz görebilirsiniz. Araç çağrıları ve alt ajanlar Orca’da kalır.",
+        "detailOwnDm": "Mesajlarınız ve {{bot}} botunun yanıtları bu özel yazışmada görünür. Yazışmayı yalnızca siz görebilirsiniz. Araç çağrıları ve alt ajanlar Kairo’da kalır.",
         "detailRemoved": "{{bot}} kanaldan kaldırıldı.",
         "detailRemovedFrom": "{{bot}}, {{channel}} kanalından kaldırıldı.",
-        "detailSomeonesDm": "Mesajlarınız ve {{bot}} botunun yanıtları, bu özel yazışmadaki kişi tarafından görülebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
-        "detailTheirDm": "Mesajlarınız ve {{bot}} botunun yanıtları, {{name}} tarafından özel yazışmada görülebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
-        "detailThread": "Kanaldaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar Orca’da kalır.",
+        "detailSomeonesDm": "Mesajlarınız ve {{bot}} botunun yanıtları, bu özel yazışmadaki kişi tarafından görülebilir. Araç çağrıları ve alt ajanlar Kairo’da kalır.",
+        "detailTheirDm": "Mesajlarınız ve {{bot}} botunun yanıtları, {{name}} tarafından özel yazışmada görülebilir. Araç çağrıları ve alt ajanlar Kairo’da kalır.",
+        "detailThread": "Kanaldaki herkes mesajlarınızı ve {{bot}} botunun yanıtlarını görebilir. Araç çağrıları ve alt ajanlar Kairo’da kalır.",
         "detailUnavailable": "Bu Slack yazışması silinmiş veya kanalı arşivlenmiş.",
         "failed": "Slack’e gönderilmedi",
         "failedEmpty": "Slack’e gönderilmedi · Gönderilecek içerik yok",
@@ -2333,9 +2333,9 @@
         "headingChannel": "{{channel}} kanalındaki Slack yazışması",
         "headingDm": "Slack özel iletisi",
         "headingThread": "Slack konuşma dizisi",
-        "off": "Yalnızca Orca’da",
-        "offNotInChannel": "Yalnızca Orca’da · Kanalda değil",
-        "offUnavailable": "Yalnızca Orca’da · Yazışmaya erişilemiyor",
+        "off": "Yalnızca Kairo’da",
+        "offNotInChannel": "Yalnızca Kairo’da · Kanalda değil",
+        "offUnavailable": "Yalnızca Kairo’da · Yazışmaya erişilemiyor",
         "ownDm": "{{bot}} ile özel yazışmanıza da gönderilir",
         "posting": "Slack’e gönderiliyor…",
         "shortChannel": "{{channel}} ileti dizisi",
@@ -5176,7 +5176,7 @@
         "edited": "Düzenlendi: {{fact}}",
         "forgot": "Unutuldu: {{fact}}",
         "forgotMany": "{{count}} satır unutuldu",
-        "kept": "Orca · {{chat}} bunun üzerine yazdı",
+        "kept": "Kairo · {{chat}} bunun üzerine yazdı",
         "keptMany": "Başka sohbetlerin üzerine yazdığı {{count}} satır korundu",
         "keptOne": "Başka bir sohbetin üzerine yazdığı satır korundu",
         "owner": "Siz, Ayarlar üzerinden",
@@ -6577,7 +6577,7 @@
       "noUpdateOffered": "Güncelleme sunulmuyorsa Kairo bu cihazda çalışamaz."
     },
     "shellTooOld": {
-      "title": "Bu çalışma alanını açmak için Orca’yı güncelleyin",
+      "title": "Bu çalışma alanını açmak için Kairo’yı güncelleyin",
       "body": "Uygulamanın bu sürümü indirdiği çalışma alanını açamıyor."
     }
   },

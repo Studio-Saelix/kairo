@@ -45,7 +45,7 @@ async function initRepo(
   await git(dir, 'init', ...extraInitArgs)
   await git(dir, 'symbolic-ref', 'HEAD', 'refs/heads/main')
   await git(dir, 'config', 'user.email', 'cow-test@orca.test')
-  await git(dir, 'config', 'user.name', 'Orca CoW Test')
+  await git(dir, 'config', 'user.name', 'Kairo CoW Test')
   await mkdir(join(dir, 'src'), { recursive: true })
   await writeFile(join(dir, 'README.md'), 'v1\n')
   await writeFile(join(dir, 'src', 'run.sh'), '#!/bin/sh\necho ok\n')

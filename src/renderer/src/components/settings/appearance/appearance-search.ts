@@ -233,7 +233,7 @@ export function getTilingWindowModeEntry(t: Translate = translate): SettingsSear
     title: t('settings.appearance.tilingWindowMode.title', 'Tiling window manager mode'),
     description: t(
       'settings.appearance.tilingWindowMode.description',
-      'Hide minimize and maximize controls and move tabs to the top. Use your window manager to move or resize Orca.'
+      'Hide minimize and maximize controls and move tabs to the top. Use your window manager to move or resize Kairo.'
     ),
     keywords: [
       ...translateSearchKeyword(

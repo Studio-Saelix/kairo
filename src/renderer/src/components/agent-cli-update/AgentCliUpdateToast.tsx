@@ -28,7 +28,7 @@ export function AgentCliUpdateToast({
   total: number
   settled: number
   failed: number
-  /** Failed CLIs Retry would start again; fewer than `failed` when Orca can only explain some. */
+  /** Failed CLIs Retry would start again; fewer than `failed` when Kairo can only explain some. */
   retryable?: number
   /** Whether Update has CLIs to start; an offer of hand-updated CLIs only has none. */
   canUpdate: boolean

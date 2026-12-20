@@ -56,7 +56,7 @@ export function exitedSplitPaneFacts(
     exitCode: Number.isFinite(exitCode) ? exitCode : UNVERIFIED_PROCESS_EXIT_CODE,
     local: pty?.connectionId == null,
     freshSpawn: run.freshSpawn,
-    // Excludes Orca's own 'launch' writes so untouched startup failures stay visible for diagnostics.
+    // Excludes Kairo's own 'launch' writes so untouched startup failures stay visible for diagnostics.
     inputSeen: run.firstUserInputAt !== null || runs.readLastDrivingInputAt(ptyId) !== null,
     outputSeen: pty?.lastOutputAt != null,
     shown: options.viewShown === true

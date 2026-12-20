@@ -295,7 +295,7 @@ describe('deliverBotRunResult status table', () => {
       homeNote: null
     },
     {
-      name: 'owner delivery succeeds even when Orca Cloud is signed out',
+      name: 'owner delivery succeeds even when Kairo Cloud is signed out',
       result: makeResult({
         automation: { bot: { botId: BOT.id, runsIn: 'new', resultsTo: 'owner' } },
         target: { runsIn: 'new', resultsTo: 'owner', letBotReact: false }

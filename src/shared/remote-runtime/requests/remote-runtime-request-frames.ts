@@ -115,19 +115,19 @@ export function remoteRuntimeReadyError(
     case 'invalid':
       return new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote Orca runtime returned an invalid E2EE handshake frame.',
+        'Remote Kairo runtime returned an invalid E2EE handshake frame.',
         details
       )
     case 'downgrade_refused':
       return new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote Orca runtime attempted an E2EE downgrade.',
+        'Remote Kairo runtime attempted an E2EE downgrade.',
         details
       )
     case 'unexpected':
       return new RemoteRuntimeClientError(
         'invalid_runtime_response',
-        'Remote Orca runtime returned an unexpected E2EE handshake frame.',
+        'Remote Kairo runtime returned an unexpected E2EE handshake frame.',
         details
       )
   }

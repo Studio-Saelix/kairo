@@ -110,7 +110,7 @@ export async function answerChatWorkerApproval(input: {
     return {
       ok: false,
       code: 'approval_requires_person',
-      message: `Only a person can allow ${approvalId} for this session, from Orca or the worker itself. You can allow it once or deny it with a reason, or leave it for the person.`
+      message: `Only a person can allow ${approvalId} for this session, from Kairo or the worker itself. You can allow it once or deny it with a reason, or leave it for the person.`
     }
   }
   if (

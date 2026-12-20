@@ -5,7 +5,7 @@ const OWN_LOCK_OBEYED_SINCE = 257
 
 let obeyed: Promise<boolean> | null = null
 
-/** Whether Orca's systemd-inhibit lock alone keeps this Linux computer awake; a failed check is asked again. */
+/** Whether Kairo's systemd-inhibit lock alone keeps this Linux computer awake; a failed check is asked again. */
 export function isOwnSleepLockObeyed(): Promise<boolean> {
   obeyed ??= runProcess({
     program: 'systemd-inhibit',

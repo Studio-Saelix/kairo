@@ -329,7 +329,7 @@ describe.skipIf(process.platform === 'win32')('reclaim tool on a restarted WSL d
     expect(result).toMatchObject({
       status: 'refused',
       message: expect.stringContaining(
-        'Orca reclaims it when the Orca app next connects to this distro as a WSL host. A hand-started `orca serve` or an SSH connection into this distro does not'
+        'Kairo reclaims it when the Kairo app next connects to this distro as a WSL host. A hand-started `kairo serve` or an SSH connection into this distro does not'
       )
     })
     expect(existsSync(lockPath)).toBe(true)

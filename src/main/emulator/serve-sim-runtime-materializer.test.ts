@@ -66,7 +66,7 @@ describe('materializeServeSimRuntime', () => {
     expect(existsSync(join(targetRootDir, '1.2.3-x64'))).toBe(false)
   })
 
-  it('recopies when the bundled serve-sim changes under the same Orca version', () => {
+  it('recopies when the bundled serve-sim changes under the same Kairo version', () => {
     rootDir = mkdtempSync(join(tmpdir(), 'orca-serve-sim-mat-'))
     const targetRootDir = join(rootDir, 'serve-sim-runtime')
     const bundledPackageDir = createBundledServeSim(join(rootDir, 'bundle'), 'old-helper')

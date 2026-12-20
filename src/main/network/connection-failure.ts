@@ -52,7 +52,7 @@ export function connectionFailure(error: unknown): {
     if (netError && CHROMIUM_TIMEOUT_ERRORS.has(netError)) {
       return { reason: 'connect_timeout', code: netError }
     }
-    // The proxy guard cancels default-session requests while Orca's proxy policy failed to apply:
+    // The proxy guard cancels default-session requests while Kairo's proxy policy failed to apply:
     // fail closed rather than reach the network some other way, and say so.
     if (netError === 'net::ERR_BLOCKED_BY_CLIENT') {
       return { reason: 'proxy_policy_unavailable', code: netError }

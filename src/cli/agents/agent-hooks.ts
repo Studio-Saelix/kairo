@@ -195,7 +195,7 @@ export const AGENT_HOOK_HANDLERS: Record<string, CommandHandler> = {
         if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
           throw new RuntimeClientError(
             'incompatible_runtime',
-            'This Orca server does not report agent hook status yet. Update the server and try again.'
+            'This Kairo server does not report agent hook status yet. Update the server and try again.'
           )
         }
         throw error

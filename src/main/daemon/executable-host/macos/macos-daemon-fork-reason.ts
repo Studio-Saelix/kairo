@@ -26,7 +26,7 @@ export function macDaemonForkDowngradesLaunchd(
 
 /**
  * Fail-closed check: returns true unless the incumbent identity positively proves it was NOT
- * launched from the macOS stable-bundle (`Orca Agents.app`) launchd helper.
+ * launched from the macOS stable-bundle (`Kairo Agents.app`) launchd helper.
  */
 export function isMacLaunchdIncumbentIdentity(
   identity: { providerSpawn?: boolean; spawnerExecPath?: string | null } | null | undefined,

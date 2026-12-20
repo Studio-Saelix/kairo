@@ -77,7 +77,7 @@ export function PluginUpdateVersions({
 }): React.JSX.Element {
   const t = useTranslate()
   const text = `${from ? `${from} → ` : ''}${preview.manifest.version}`
-  // Why the release's repository: Orca's community mirror has no branches to show history on.
+  // Why the release's repository: Kairo's community mirror has no branches to show history on.
   const history = pluginSourceHistoryUrl({
     gitUrl: pluginListingRepositoryUrl({
       pluginKey: preview.pluginKey,

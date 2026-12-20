@@ -21,7 +21,7 @@ export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() =>
     title: translate('auto.components.settings.general.search.0e030ce4e3', 'Workspace directory'),
     description: translate(
       'auto.components.settings.general.search.d0bc793689',
-      'Where Orca creates workspace folders.'
+      'Where Kairo creates workspace folders.'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.general.search.7baf524b04', 'workspace'),
@@ -272,7 +272,7 @@ export const getGeneralUpdatesTitleSearchEntries = createLocalizedCatalog(() => 
   {
     title: translate('settings.general.about.title', 'Updates'),
     keywords: [
-      ...translateSearchKeyword('settings.general.search.keywords.orcaUpdates', 'Orca Updates'),
+      ...translateSearchKeyword('settings.general.search.keywords.orcaUpdates', 'Kairo Updates'),
       ...translateSearchKeyword('settings.general.search.keywords.about', 'about'),
       ...translateSearchKeyword('settings.general.search.keywords.aboutTitle', 'About'),
       ...translateSearchKeyword('settings.general.search.keywords.update', 'update'),

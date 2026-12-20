@@ -374,7 +374,7 @@ export function ZcodePlanAccountsSection({
         <p className="text-xs text-muted-foreground">
           {t(
             'auto.components.settings.ZcodePlanAccountsSection.keyHelp',
-            'Use your coding tool’s plan key. Changing sites changes where Orca sends it.'
+            'Use your coding tool’s plan key. Changing sites changes where Kairo sends it.'
           )}
         </p>
       </SearchableSetting>

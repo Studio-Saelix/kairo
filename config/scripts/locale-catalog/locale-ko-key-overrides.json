@@ -1905,7 +1905,7 @@
     "ko": "명령 또는 키 검색"
   },
   "auto.components.settings.ShortcutTerminalPolicyControl.0f55c6f15c": {
-    "ko": "Orca와 터미널이 같은 단축키를 사용할 때 어느 쪽에서 처리할지 선택하세요."
+    "ko": "Kairo와 터미널이 같은 단축키를 사용할 때 어느 쪽에서 처리할지 선택하세요."
   },
   "auto.components.settings.ShortcutsPane.4b7ae34062": {
     "ko": "파일을 직접 편집하세요."
@@ -2763,7 +2763,7 @@
     "ko": "단축키"
   },
   "auto.components.settings.shortcuts.search.ebd7d81e1d": {
-    "ko": "Orca와 터미널이 같은 단축키를 사용할 때 어느 쪽에서 처리할지 선택하세요."
+    "ko": "Kairo와 터미널이 같은 단축키를 사용할 때 어느 쪽에서 처리할지 선택하세요."
   },
   "auto.components.settings.shortcuts.search.f1adebbe8c": {
     "ko": "셸"
@@ -4419,7 +4419,7 @@
     "ko": "저장된 키 삭제"
   },
   "auto.components.settings.ZcodePlanAccountsSection.keyHelp": {
-    "ko": "코딩 도구의 플랜 키를 사용하세요. 사이트를 바꾸면 Orca가 키를 전송하는 위치도 바뀝니다."
+    "ko": "코딩 도구의 플랜 키를 사용하세요. 사이트를 바꾸면 Kairo가 키를 전송하는 위치도 바뀝니다."
   },
   "auto.components.settings.ZcodePlanAccountsSection.usageTitle": {
     "ko": "요금제 사용량"
@@ -4482,7 +4482,7 @@
     "ko": "Z.AI 브라우저 로그인"
   },
   "auto.components.settings.ExperimentalPane.agentHibernation.copy": {
-    "ko": "유휴 백그라운드 에이전트 터미널을 일정 시간 후 중지합니다. 다시 열면 지원되는 세션을 재개합니다. Orca가 시작한 에이전트는 실행 옵션을 유지합니다. 그 외에는 현재 기본값을 사용할 수 있습니다. 실험적 기능입니다."
+    "ko": "유휴 백그라운드 에이전트 터미널을 일정 시간 후 중지합니다. 다시 열면 지원되는 세션을 재개합니다. Kairo가 시작한 에이전트는 실행 옵션을 유지합니다. 그 외에는 현재 기본값을 사용할 수 있습니다. 실험적 기능입니다."
   },
   "auto.components.settings.ExperimentalPane.agentHibernation.description": {
     "ko": "유휴 백그라운드 에이전트 터미널을 일정 시간 후 중지합니다. 다시 열면 지원되는 세션을 재개합니다."
@@ -4851,7 +4851,7 @@
     "ko": "{{chord}}+클릭하면 링크를 시스템 브라우저에서 엽니다."
   },
   "auto.components.settings.BrowserLinkRoutingModifierSetting.descriptionOrca": {
-    "ko": "{{chord}}+클릭하면 링크를 시스템 브라우저 대신 Orca에서 엽니다."
+    "ko": "{{chord}}+클릭하면 링크를 시스템 브라우저 대신 Kairo에서 엽니다."
   },
   "auto.components.settings.BrowserTerminalLinkActionsSetting.actionsLabelV2": {
     "ko": "동작 메뉴 표시"
@@ -4956,7 +4956,7 @@
     "ko": "에이전트 작업 완료"
   },
   "auto.components.settings.FloatingWorkspacePane.81afb79785": {
-    "ko": "새 플로팅 터미널이 여기서 시작됩니다. 메모는 Orca의 플로팅 워크스페이스에 유지됩니다."
+    "ko": "새 플로팅 터미널이 여기서 시작됩니다. 메모는 Kairo의 플로팅 워크스페이스에 유지됩니다."
   },
   "auto.components.settings.FloatingWorkspacePane.12aa09f10c": {
     "ko": "터미널 디렉터리"
@@ -5220,7 +5220,7 @@
     "ko": "암호 문구를 입력하세요"
   },
   "auto.components.settings.AutoRenameBranchFromWorkSetting.commandTemplateDescription": {
-    "ko": "<basePrompt>{basePrompt}</basePrompt>로 <promptLink>내장 프롬프트</promptLink>를 포함하세요. 문맥에는 <firstPrompt>{firstPrompt}</firstPrompt>와 <assistantMessage>{assistantMessage}</assistantMessage>를 사용하세요. Orca가 생성한 이름(예: <example>fix-login-flow</example>)에 접두사를 추가합니다."
+    "ko": "<basePrompt>{basePrompt}</basePrompt>로 <promptLink>내장 프롬프트</promptLink>를 포함하세요. 문맥에는 <firstPrompt>{firstPrompt}</firstPrompt>와 <assistantMessage>{assistantMessage}</assistantMessage>를 사용하세요. Kairo가 생성한 이름(예: <example>fix-login-flow</example>)에 접두사를 추가합니다."
   },
   "auto.components.settings.GitPane.refreshLocalBaseDescription": {
     "ko": "워크스페이스 생성 시 원격 기준 브랜치를 새로고침하고 로컬 브랜치(예: <mainBranch>main</mainBranch> 또는 <masterBranch>master</masterBranch>)를 fast-forward 하여 <diffCommand>git diff main...HEAD</diffCommand> 등의 비교를 정확하게 합니다. 커밋하지 않은 변경 사항이나 로컬 전용 커밋이 있는 브랜치는 건너뜁니다."

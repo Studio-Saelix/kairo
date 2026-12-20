@@ -10,7 +10,7 @@ export type WslHostConnectRequest = {
   withdrawPendingRemoval?: boolean
   /** R38's Move to host: connects a running distro only; never boots one (main-process callers). */
   noBoot?: boolean
-  /** Orca's own automatic step, not the user's act: never launches past a held lasting refusal. */
+  /** Kairo's own automatic step, not the user's act: never launches past a held lasting refusal. */
   background?: boolean
   /**
    * The user's own click (the host row's Connect, Move to host): only it may pair with the server

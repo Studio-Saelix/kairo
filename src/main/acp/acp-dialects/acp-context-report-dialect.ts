@@ -15,7 +15,7 @@ export type AcpContextReportCommand = {
   read(reply: string): AcpContextReport | null
 }
 
-/** Commands Orca sends for itself, whose replies the chat does not show. */
+/** Commands Kairo sends for itself, whose replies the chat does not show. */
 export type AcpHiddenCommands = {
   /** The agent's own model command resolves selections its model option cannot name. */
   modelCommand?: AcpModelCommand

@@ -19,9 +19,9 @@ const RM_OPTIONS = { recursive: true, force: true, maxRetries: 3, retryDelay: 50
 
 /** Where one update's npm runs log and the environment that sends them there; empty until its updater starts. */
 export type NpmRunLogs = {
-  /** Orca-owned temp folder (always removed when the update finishes). */
+  /** Kairo-owned temp folder (always removed when the update finishes). */
   dir?: string
-  /** User-configured logs-dir observed read-only (never modified or deleted by Orca). */
+  /** User-configured logs-dir observed read-only (never modified or deleted by Kairo). */
   userDir?: string
   /** Log filenames already present in `userDir` before this update started. */
   existingLogs?: Set<string>
@@ -158,7 +158,7 @@ async function readNpmLoggingPolicy(
 }
 
 /**
- * Env for Orca's own read-only npm probes. Always points `npm_config_logs_dir` to an Orca-owned
+ * Env for Kairo's own read-only npm probes. Always points `npm_config_logs_dir` to a Kairo-owned
  * empty folder so npm's `#cleanLogs` at `logs-max=0` never deletes files from `~/.npm/_logs` or a
  * user's configured `logs-dir`.
  */
@@ -177,7 +177,7 @@ export function probeNpmEnv(
   }
 }
 
-/** Runs `fn` with an isolated Orca-owned temp folder for npm probes and deletes it afterwards. */
+/** Runs `fn` with an isolated Kairo-owned temp folder for npm probes and deletes it afterwards. */
 export async function withTempProbeDir<T>(
   baseDir: string | undefined,
   fn: (probeDir: string) => Promise<T>
@@ -229,7 +229,7 @@ export async function watchNpmRuns(
   }
 }
 
-/** Removes Orca's temporary npm log folder for this update, never touching a user-configured logs-dir. */
+/** Removes Kairo's temporary npm log folder for this update, never touching a user-configured logs-dir. */
 export async function cleanupNpmRunLogs(logs: NpmRunLogs): Promise<void> {
   if (!logs.dir) {
     return
@@ -246,7 +246,7 @@ function isInsideTempDir(candidate: string, dir: string, realDir: string): boole
   )
 }
 
-/** Strips npm's "A complete log..." lines when they point inside Orca's soon-to-be-deleted temp dir. */
+/** Strips npm's "A complete log..." lines when they point inside Kairo's soon-to-be-deleted temp dir. */
 export function stripTempLogPointerLines(lines: string[], dir: string, realDir: string): string[] {
   const kept: string[] = []
   for (let i = 0; i < lines.length; i++) {
@@ -273,7 +273,7 @@ export function stripTempLogPointerLines(lines: string[], dir: string, realDir: 
   return kept
 }
 
-/** Strips pointers to Orca's temporary npm log folder from plain updater output before showing it. */
+/** Strips pointers to Kairo's temporary npm log folder from plain updater output before showing it. */
 export async function stripNpmTempLogPointers(text: string, dir?: string): Promise<string> {
   if (!dir || !text || !text.includes(COMPLETE_LOG_PREFIX)) {
     return text

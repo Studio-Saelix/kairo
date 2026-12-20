@@ -108,7 +108,7 @@ function renderLink(
   ctx: MarkdownInlineContext,
   outer: SpanStyle
 ): ReactNode {
-  // A link that is a path to a file, as Orca links one in the text, reads as the path it is.
+  // A link that is a path to a file, as Kairo links one in the text, reads as the path it is.
   const path = routeMarkdownHref(url).kind === 'file' && isFilePathCodeSpan(label)
   return (
     <MarkdownText

@@ -263,7 +263,7 @@ async function syncFileOnce(
   const pendingCleanup =
     record && adding.size === 0 && hasIncompleteMcpAgentBlock(edit, next, deps.userDataPath)
   if (pendingCleanup) {
-    deps.log(`[mcp-servers] An incomplete Orca block remains in ${path}, so cleanup will retry`)
+    deps.log(`[mcp-servers] An incomplete Kairo block remains in ${path}, so cleanup will retry`)
   }
   await deps.ledger.set(
     path,

@@ -101,7 +101,7 @@ function failedStart(id: string, origin: 'host' | undefined): void {
   })
 }
 
-it("keeps a room post another bot handed off when the bot's start fails, but not Orca's own continue", () => {
+it("keeps a room post another bot handed off when the bot's start fails, but not Kairo's own continue", () => {
   failedStart('handoff', undefined)
   failedStart('continue', 'host')
   expect(journalDomainQueueRow(db, target, 'handoff')?.card).toMatchObject({

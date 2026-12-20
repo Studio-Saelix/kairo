@@ -7,7 +7,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-// PR #70882 put the Orca account pane above Stats, so opening Usage details re-read auth on every visit.
+// PR #70882 put the Kairo account pane above Stats, so opening Usage details re-read auth on every visit.
 it('reuses a recent auth status read for surface mounts but not for explicit refreshes', async () => {
   vi.useFakeTimers()
   const authStatus = vi.fn().mockResolvedValue({ state: 'local', configured: true })

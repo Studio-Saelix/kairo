@@ -149,7 +149,7 @@ describe("panes main's frame adds to the tab the user is typing in", () => {
     }
   }
 
-  it("keeps the user's keyboard when an agent's `orca terminal split` or another window adds a pane", () => {
+  it("keeps the user's keyboard when an agent's `kairo terminal split` or another window adds a pane", () => {
     // This window asked for no split, so the pane it draws mounts beside the user's.
     drawSplitFrame(LEAF_B)
 

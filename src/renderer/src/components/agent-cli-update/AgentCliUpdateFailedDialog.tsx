@@ -78,7 +78,7 @@ function FailedDialog({ request }: { request: AgentCliUpdateFailureRequest }): R
       reason={update?.message ?? null}
       detailsFinishedAt={failed?.finishedAt ?? null}
       action={
-        // An install Orca can only explain has nothing to try again.
+        // An install Kairo can only explain has nothing to try again.
         update?.message ? undefined : (
           <Button
             type="button"

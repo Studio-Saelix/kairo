@@ -31,7 +31,7 @@ describeOnWindows('Windows power requests against the real addon', () => {
       }
       context.skip()
     }
-    const reason = `Orca power request test ${randomUUID()}`
+    const reason = `Kairo power request test ${randomUUID()}`
     const release = holdWindowsAwake(reason)
     try {
       expect(release).not.toBeNull()

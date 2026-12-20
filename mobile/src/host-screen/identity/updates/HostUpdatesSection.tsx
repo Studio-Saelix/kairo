@@ -249,7 +249,7 @@ export function HostUpdatesSection(props: {
     // phone, or one whose updater hasn't found the version yet, updates from its own window.
     (props.openUpdate && (!automatic || !orcaDue)
       ? support && support.installMode !== 'interactive'
-        ? t('host.edit.updateStepsServer', 'Update Orca on the server, then restart it.')
+        ? t('host.edit.updateStepsServer', 'Update Kairo on the server, then restart it.')
         : t('host.edit.updateStepsDesktop', 'On the computer, open Kairo and check for updates.')
       : null)
   if (listed.length === 0 && !orcaDue && !servers.anyDue) {

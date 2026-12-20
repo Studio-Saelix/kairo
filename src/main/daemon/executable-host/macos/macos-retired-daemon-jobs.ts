@@ -35,7 +35,7 @@ export type RetiredMacDaemonJob = {
 // Only the current profile's rows should count against runProcess's capture limit.
 function profileJobRows(stdout: Readable, prefix: string): Readable {
   const matches = new PassThrough()
-  // A PID, status and exact Orca label fit in a fraction of this, even with a role suffix.
+  // A PID, status and exact Kairo label fit in a fraction of this, even with a role suffix.
   const lines = new SearchSubprocessLineAccumulator(4096, 'discard')
   const keep = (line: string): void => {
     if (line.trimStart().split(/\s+/, 3)[2]?.startsWith(prefix)) {

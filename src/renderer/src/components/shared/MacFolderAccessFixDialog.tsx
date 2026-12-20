@@ -367,7 +367,7 @@ function FolderAccessFix({
             {adoptedNonce
               ? t(
                   'components.shared.useDaemonActions.adoptedDescription',
-                  'Orca connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
+                  'Kairo connected to an existing terminal service. Restarting it will end its terminals and agents, including those with no open tab. Unsaved work will be lost.'
                 )
               : t(
                   'auto.components.shared.MacFolderAccessFixDialog.lead',

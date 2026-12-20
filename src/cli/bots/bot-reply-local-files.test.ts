@@ -1,4 +1,4 @@
-// CLI wiring for `orca bot reply --file`: timeout, payload, max-files check, and cloud redirect.
+// CLI wiring for `kairo bot reply --file`: timeout, payload, max-files check, and cloud redirect.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

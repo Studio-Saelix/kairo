@@ -1342,16 +1342,16 @@
               "cookiesSkipped_other": "{{value0}} cookies skipped.",
               "otherUndecryptableCookies_one": "{{count}} more cookie could not be decrypted for another reason.",
               "otherUndecryptableCookies_other": "{{count}} more cookies could not be decrypted for another reason.",
-              "partitionSkipped_one": "{{value0}} cookie was not imported because its site-partition could not be read. Sign in to that site again in Orca.",
-              "partitionSkipped_other": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Orca.",
+              "partitionSkipped_one": "{{value0}} cookie was not imported because its site-partition could not be read. Sign in to that site again in Kairo.",
+              "partitionSkipped_other": "{{value0}} cookies were not imported because their site-partition could not be read. Sign in to those sites again in Kairo.",
               "undecryptableKeyringMixed_one": "{{value0}} cookie could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyringMixed_other": "{{value0}} cookies could not be decrypted because the system keyring was unavailable; {{value1}} more could not be decrypted for another reason. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyring_one": "{{value0}} cookie could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableKeyring_other": "{{value0}} cookies could not be decrypted because the system keyring was unavailable. Unlock your login keyring (or install a Secret Service provider such as gnome-keyring) and import again.",
               "undecryptableUnknown_one": "{{value0}} cookie could not be decrypted and was skipped. Close the source browser completely and try the import again.",
               "undecryptableUnknown_other": "{{value0}} cookies could not be decrypted and were skipped. Close the source browser completely and try the import again.",
-              "undecryptableUnrecognizedReason_one": "{{value0}} cookie could not be decrypted and was skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.",
-              "undecryptableUnrecognizedReason_other": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again."
+              "undecryptableUnrecognizedReason_one": "{{value0}} cookie could not be decrypted and was skipped for a reason this version of Kairo does not recognize. Update Kairo to see the details, then try the import again.",
+              "undecryptableUnrecognizedReason_other": "{{value0}} cookies could not be decrypted and were skipped for a reason this version of Kairo does not recognize. Update Kairo to see the details, then try the import again."
             }
           }
         }
@@ -2250,15 +2250,15 @@
         "commentBodyRequired": "Comment body is required",
         "discussionIdRequired": "Discussion id is required",
         "issuePermissionDenied": "You don't have permission to edit this issue. Check your GitLab token scopes.",
-        "issueSearchUpdateRequired": "Searching issues requires a newer Orca server. Update the server and try again.",
+        "issueSearchUpdateRequired": "Searching issues requires a newer Kairo server. Update the server and try again.",
         "jobLogFailed": "Failed to load the job log: {{detail}}",
         "jobLogPermissionDenied": "You don't have permission to read this job's log. Check your GitLab token scopes.",
         "jobProjectNotFound": "Could not find this job's GitLab project.",
         "mergeRequestTitleUnreadable": "Could not read the current merge request title",
-        "mrInvolvementUpdateRequired": "Filtering merge requests by you requires a newer Orca server. Update the server and try again.",
+        "mrInvolvementUpdateRequired": "Filtering merge requests by you requires a newer Kairo server. Update the server and try again.",
         "projectUnresolved": "Could not resolve GitLab project for this repository",
         "rateLimited": "GitLab rate limit hit. Try again in a few minutes.",
-        "readyForReviewUpdateRequired": "Marking a merge request ready requires a newer Orca server. Update the server and try again.",
+        "readyForReviewUpdateRequired": "Marking a merge request ready requires a newer Kairo server. Update the server and try again.",
         "readyTitleConflict": "Cannot update the title while marking a merge request ready",
         "unexpectedResponse": "Unexpected response from GitLab"
       },
@@ -2745,7 +2745,7 @@
         "settingsRejected": "Codex could not apply the selected model and effort. This goal change was not sent. Check the selection and try again.",
         "settingsUnconfirmed": "Codex did not confirm the selected model and effort. This goal change was not sent. Check the chat and try again.",
         "stopUnconfirmed": "Codex could not confirm Stop. Check the chat before continuing.",
-        "workloadUnconfirmed": "Codex accepted Stop. Orca could not verify that all background work ended. Check for running commands before continuing."
+        "workloadUnconfirmed": "Codex accepted Stop. Kairo could not verify that all background work ended. Check for running commands before continuing."
       },
       "lookAround": {
         "turnedOff_one": "Look around turned off: the last {{count}} look failed. Turn it back on in Settings.",
@@ -3414,7 +3414,7 @@
     "googleSignInSaveFailed": "Kairo couldn’t save the Google account on this computer. Try again.",
     "mcpServerRemoved": "Kairo removed this server. Your next message restarts the chat without it.",
     "noMergeInProgress": "There is no merge in progress.",
-    "orcaAccountCertificateFailed": "Orca couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.",
+    "orcaAccountCertificateFailed": "Kairo couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.",
     "orcaAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
     "orcaAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
     "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Kairo cancelled it.",

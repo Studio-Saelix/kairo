@@ -108,7 +108,7 @@ export function tmuxValue(parsed: ParsedTmuxArgs, flag: string): string | undefi
 const TMUX_ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
 const RESERVED_TMUX_ENV_KEYS = new Set(['TMUX', 'TMUX_PANE', 'PATH'])
 
-/** Parses repeated tmux `-e KEY=VALUE` flags while protecting Orca's shim wiring keys. */
+/** Parses repeated tmux `-e KEY=VALUE` flags while protecting Kairo's shim wiring keys. */
 export function parseTmuxEnvOverrides(
   entries: readonly string[] | undefined
 ): Record<string, string> {

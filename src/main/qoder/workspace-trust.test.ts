@@ -34,7 +34,7 @@ describe('markQoderWorkspaceTrusted', () => {
     const cliHome = join(root, 'cli-home')
 
     markQoderWorkspaceTrusted(workspace, { QODERCN_CLI_HOME: cliHome }, home, '.qoder-cn')
-    // Qoder resolves a relative or `~` value against its cwd, so Orca keeps the default root.
+    // Qoder resolves a relative or `~` value against its cwd, so Kairo keeps the default root.
     markQoderWorkspaceTrusted(workspace, { QODER_CONFIG_DIR: '~/alt' }, home, '.qoder')
 
     expect(trustedDirectories(join(cliHome, '.qoder-cn'))).toEqual([workspace])

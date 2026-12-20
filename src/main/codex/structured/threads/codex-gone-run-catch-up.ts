@@ -1,4 +1,4 @@
-// A Codex run that ended while Orca was closed may have written its final usage-limit failure
+// A Codex run that ended while Kairo was closed may have written its final usage-limit failure
 // to its thread rollout JSONL. Read that tail (no Codex process) before stale settlement.
 
 import {

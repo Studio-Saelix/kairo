@@ -495,7 +495,7 @@ it('keeps an unsent direct automation after restart without claiming a personal 
   })
 })
 
-it("keeps a room handoff unsent at restart as an unattended card, but not Orca's continue", () => {
+it("keeps a room handoff unsent at restart as an unattended card, but not Kairo's continue", () => {
   const f = fixture()
   f.admit('handoff', { origin: undefined, source: undefined })
   f.admit('continue', { origin: 'host', source: undefined })

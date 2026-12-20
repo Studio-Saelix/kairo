@@ -3,7 +3,7 @@ import { tuiAgentDisplayName } from '../../../../../../src/shared/agent-launch/c
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 
-// The name Orca gives a worker it launched for a task, when the agent named it nothing better.
+// The name Kairo gives a worker it launched for a task, when the agent named it nothing better.
 const LAUNCH_NAME = /^(?:worker-)?task_[0-9a-f]{6,}$/i
 
 /** A worker named only by its launch id reads by its agent ("Claude worker"); any other name stands. */

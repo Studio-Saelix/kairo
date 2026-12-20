@@ -7,7 +7,7 @@ export type ExitedPaneRetentionFacts = {
   local: boolean
   /** Whether this runtime freshly spawned the process for its pane (not reattached/restored). */
   freshSpawn: boolean
-  /** Whether real user driving input reached the process (excludes Orca launch/orchestration writes). */
+  /** Whether real user driving input reached the process (excludes Kairo launch/orchestration writes). */
   userInputSeen: boolean
   /** Whether this pane is the sole pane left in its tab. */
   solePane: boolean

@@ -320,7 +320,7 @@ describe('bot item Slack origin provenance and transactional intents', () => {
     reopened.dispose()
   })
 
-  it('marks partial Orca answers continue_in_orca, keeps plain comments open, and preserves waiting structured asks', () => {
+  it('marks partial Kairo answers continue_in_orca, keeps plain comments open, and preserves waiting structured asks', () => {
     const { store } = openDb({ slackIntentsEnabled: true })
     const uid = addItem(store)
     store.set(

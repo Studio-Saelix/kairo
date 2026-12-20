@@ -17,7 +17,7 @@ export const browserColorProbe: ColorProbe = (value) => {
   return probeComputedColor(value)
 }
 
-/** For Orca's own computed CSS, including relative colors. Validate plugin colors with browserColorProbe. */
+/** For Kairo's own computed CSS, including relative colors. Validate plugin colors with browserColorProbe. */
 export const probeComputedColor: ColorProbe = (value) => {
   if (typeof CSS === 'undefined' || !CSS.supports('color', value)) {
     return null

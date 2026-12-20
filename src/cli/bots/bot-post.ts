@@ -1,4 +1,4 @@
-// `orca bot post --to owner`: proactive post to a bot's paired owner DM.
+// `kairo bot post --to owner`: proactive post to a bot's paired owner DM.
 import { randomUUID } from 'node:crypto'
 import { getPresentStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { callerChat } from '../automations/automation-caller-chat'

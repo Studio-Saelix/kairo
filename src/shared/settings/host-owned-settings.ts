@@ -37,7 +37,7 @@ export type AutomaticAccountSwitchFloors = Partial<Record<AutomaticAccountSwitch
 export type AutomaticAccountSwitchSettings = {
   automaticAccountSwitching?: AutomaticAccountSwitching
   accountCooldowns?: AccountCooldowns
-  // The cooldowns Orca guessed because the limit named no reset, each as the value it wrote.
+  // The cooldowns Kairo guessed because the limit named no reset, each as the value it wrote.
   accountFallbackCooldowns?: AccountCooldowns
   automaticAccountSwitchHandledCuts?: AutomaticAccountSwitchHandledCuts
   // When a person last picked the host account or turned switching off; earlier quota stops never switch.

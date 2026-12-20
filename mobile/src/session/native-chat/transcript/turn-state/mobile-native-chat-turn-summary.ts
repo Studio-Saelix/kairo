@@ -33,7 +33,7 @@ export type MobileNativeChatTurnSummary = {
   /** Kinds of step and their counts: edits first, then in the order the turn first used them. */
   clauses: readonly NativeChatToolRunClause[]
   failed: number
-  /** Orca workers the turn started; their start rows fold into the turn like its steps. */
+  /** Kairo workers the turn started; their start rows fold into the turn like its steps. */
   workers: number
 }
 
@@ -233,7 +233,7 @@ export function mobileNativeChatTurnSummaries(
     summaryByLastRow.set(lastRow, { rows: turnRows, summary })
     summaries.set(turnKey, summary)
   }
-  // Orca workers the turn started count beside its steps.
+  // Kairo workers the turn started count beside its steps.
   for (const [turnKey, started] of workersByTurn) {
     const steps = summaries.get(turnKey) ?? { clauses: [], failed: 0, workers: 0 }
     summaries.set(turnKey, { ...steps, workers: started.size })

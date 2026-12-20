@@ -18,7 +18,7 @@ export const CONNECTOR_LINK_TOKEN_PATTERN = /^[A-Za-z0-9_-]{1,512}$/
 // 32 random bytes, base64url: the cloud's one-time connect result code (connect-messages.ts).
 export const CONNECTOR_CONNECT_CODE_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
-// Loopback path Orca Cloud redirects to when a trip supplies loopbackPort + loopbackNonce (connect-messages.ts).
+// Loopback path Kairo Cloud redirects to when a trip supplies loopbackPort + loopbackNonce (connect-messages.ts).
 export const CONNECTOR_CONNECT_LOOPBACK_PATH = '/connector/done'
 
 /** A connect trip's `orca://<source>/link?t=<result>`, its result unchecked against the cloud contract. */

@@ -83,7 +83,7 @@ function sendAll(batch: AgentSessionQueueBatch, clientMessageId = hostTestOperat
   return batchRequest(rig!, batch, clientMessageId)()
 }
 
-// The previous Orca refuses a chat holding any submission key its format-1 schema lacks.
+// The previous Kairo refuses a chat holding any submission key its format-1 schema lacks.
 const PREVIOUS_ORCA_KEYS =
   'acceptedSequence clientMessageId dispatchState fence handoverRecorded origin payloadFingerprint providerItemId queuedMessageId reason resolvedAt submittedAt submittedSequence'
 async function expectPreviousOrcaOpens(id: string) {

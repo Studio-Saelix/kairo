@@ -529,7 +529,7 @@ fn is_valid_osc_query_reply(body: &[u8]) -> bool {
         }
         // OSC 10..=19 dynamic color replies: `10;rgb:...`, `11;rgb:...`, etc.
         10..=19 => is_valid_color_spec(rest),
-        // Orca Program Status Protocol reply (`protocol.ts`): `7501;?:states=...:kinds=...`
+        // Kairo Program Status Protocol reply (`protocol.ts`): `7501;?:states=...:kinds=...`
         // Each `:` segment must be `<key>=<comma-separated tokens>`; rejects `7501;?` and `7501;?:junk`.
         7501 => {
             let Some(attrs) = rest.strip_prefix(b"?:") else {

@@ -25,7 +25,7 @@ function framedLabel(label: string): string {
   return printableAgentLabel(label).replace(/[\\"[\]]/g, '\\$&') || 'Agent'
 }
 
-/** Agent mentions inserted as pills; plain quoted text mentioning "(Orca agent" is not one. */
+/** Agent mentions inserted as pills; plain quoted text mentioning "(Kairo agent" is not one. */
 export function promptHasAgentReferences(document: JSONContent | undefined): boolean {
   return (
     document !== undefined &&

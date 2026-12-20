@@ -192,7 +192,7 @@ export async function npmFailureReason(update: {
   /** Read after the update, and behind `latest` when both are known. */
   installed: string | null
   latest: string | null
-  /** False when Orca stopped the updater, which is then the reason. */
+  /** False when Kairo stopped the updater, which is then the reason. */
   endedOnItsOwn: boolean
 }): Promise<string> {
   const { installed, latest } = update

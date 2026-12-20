@@ -221,7 +221,7 @@ export const CONNECTOR_METHODS = [
       return placed ?? { place: null }
     }
   }),
-  // `orca bot post --to owner`: proactive post to the bot's paired owner DM on a desktop connector.
+  // `kairo bot post --to owner`: proactive post to the bot's paired owner DM on a desktop connector.
   defineMethod({
     name: 'connector.postOwner',
     permission: 'workspace',

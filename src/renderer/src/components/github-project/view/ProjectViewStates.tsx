@@ -243,7 +243,7 @@ export function ProjectItemsEmptyState({
         {table.hiddenByRepoSelection
           ? t(
               'projectViews.empty.repoSelection',
-              'GitHub returned items, but none match the repositories selected in Orca.'
+              'GitHub returned items, but none match the repositories selected in Kairo.'
             )
           : t(
               'auto.components.github.project.ProjectViewList.4f57d2e0b1',

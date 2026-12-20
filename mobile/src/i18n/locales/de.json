@@ -623,7 +623,7 @@
       "explanation": "Beim Fortfahren prüft der Agent zuerst, ob sein letzter Schritt abgeschlossen wurde."
     },
     "restartNote": {
-      "continued": "Orca hat den Agenten nach dem Neustart gebeten fortzufahren.",
+      "continued": "Kairo hat den Agenten nach dem Neustart gebeten fortzufahren.",
       "refused": "Orca konnte diesen Chat nach dem Neustart nicht fortsetzen. Eine Nachricht senden, um ihn fortzusetzen.",
       "unconfirmed": "Orca hat diesen Agenten nach dem Neustart zum Fortfahren aufgefordert, konnte aber nicht bestätigen, dass er es getan hat. Vor einer weiteren Nachricht seine letzte Antwort prüfen.",
       "notConnected": "Orca konnte diesen Chat nach dem Neustart nicht wiederverbinden und hat den Agenten daher nicht zum Fortfahren aufgefordert."
@@ -2340,15 +2340,15 @@
         "switch": "Diesen Chat in Slack posten",
         "delete": "Aus Slack löschen",
         "channel": "Wird auch im Thread in {{channel}} gepostet",
-        "detailChannel": "Deine Nachrichten und die Antworten von {{bot}}. Alle in {{channel}} können sie sehen. Werkzeugaufrufe und Worker bleiben in Orca.",
-        "detailExternal": "Deine Nachrichten und die Antworten von {{bot}}. Alle in {{channel}} können sie sehen, auch Personen außerhalb deines Arbeitsbereichs. Werkzeugaufrufe und Worker bleiben in Orca.",
+        "detailChannel": "Deine Nachrichten und die Antworten von {{bot}}. Alle in {{channel}} können sie sehen. Werkzeugaufrufe und Worker bleiben in Kairo.",
+        "detailExternal": "Deine Nachrichten und die Antworten von {{bot}}. Alle in {{channel}} können sie sehen, auch Personen außerhalb deines Arbeitsbereichs. Werkzeugaufrufe und Worker bleiben in Kairo.",
         "detailFallback": "Wird als {{bot}} mit deinem Namen gepostet. In Slack aktualisieren, um unter deinem Namen zu posten.",
-        "detailOwnDm": "Deine Nachrichten und die Antworten von {{bot}}. Nur du siehst diese DM. Werkzeugaufrufe und Worker bleiben in Orca.",
+        "detailOwnDm": "Deine Nachrichten und die Antworten von {{bot}}. Nur du siehst diese DM. Werkzeugaufrufe und Worker bleiben in Kairo.",
         "detailRemoved": "{{bot}} wurde aus dem Channel entfernt.",
         "detailRemovedFrom": "{{bot}} wurde aus {{channel}} entfernt.",
-        "detailSomeonesDm": "Deine Nachrichten und die Antworten von {{bot}}. Die Person in dieser DM sieht sie. Werkzeugaufrufe und Worker bleiben in Orca.",
-        "detailTheirDm": "Deine Nachrichten und die Antworten von {{bot}}. {{name}} sieht sie in der eigenen DM. Werkzeugaufrufe und Worker bleiben in Orca.",
-        "detailThread": "Deine Nachrichten und die Antworten von {{bot}}. Alle im Channel können sie sehen. Werkzeugaufrufe und Worker bleiben in Orca.",
+        "detailSomeonesDm": "Deine Nachrichten und die Antworten von {{bot}}. Die Person in dieser DM sieht sie. Werkzeugaufrufe und Worker bleiben in Kairo.",
+        "detailTheirDm": "Deine Nachrichten und die Antworten von {{bot}}. {{name}} sieht sie in der eigenen DM. Werkzeugaufrufe und Worker bleiben in Kairo.",
+        "detailThread": "Deine Nachrichten und die Antworten von {{bot}}. Alle im Channel können sie sehen. Werkzeugaufrufe und Worker bleiben in Kairo.",
         "detailUnavailable": "Dieser Slack-Thread wurde gelöscht oder sein Channel archiviert.",
         "failed": "Nicht in Slack gepostet",
         "failedEmpty": "Nicht in Slack gepostet · nichts zu posten",
@@ -2357,9 +2357,9 @@
         "headingChannel": "Slack-Thread in {{channel}}",
         "headingDm": "Slack-DM",
         "headingThread": "Slack-Thread",
-        "off": "Nur in Orca",
-        "offNotInChannel": "Nur in Orca · nicht im Channel",
-        "offUnavailable": "Nur in Orca · Thread nicht verfügbar",
+        "off": "Nur in Kairo",
+        "offNotInChannel": "Nur in Kairo · nicht im Channel",
+        "offUnavailable": "Nur in Kairo · Thread nicht verfügbar",
         "ownDm": "Wird auch in deine DM mit {{bot}} gepostet",
         "posting": "Wird in Slack gepostet…",
         "shortChannel": "Thread in {{channel}}",
@@ -5178,7 +5178,7 @@
         "edited": "Bearbeitet: {{fact}}",
         "forgot": "Vergessen: {{fact}}",
         "forgotMany": "{{count}} Zeilen vergessen",
-        "kept": "Orca · {{chat}} hat es überschrieben",
+        "kept": "Kairo · {{chat}} hat es überschrieben",
         "keptMany": "{{count}} Zeilen behalten, die von anderen Chats überschrieben wurden",
         "keptOne": "Eine Zeile behalten, die ein anderer Chat überschrieben hat",
         "owner": "Du, in den Einstellungen",
@@ -6577,7 +6577,7 @@
       "noUpdateOffered": "Wenn kein Update angeboten wird, kann Kairo auf diesem Gerät nicht ausgeführt werden."
     },
     "shellTooOld": {
-      "title": "Orca aktualisieren, um diesen Arbeitsbereich zu öffnen",
+      "title": "Kairo aktualisieren, um diesen Arbeitsbereich zu öffnen",
       "body": "Diese App-Version kann den heruntergeladenen Arbeitsbereich nicht öffnen."
     }
   },

@@ -357,7 +357,7 @@ warning: failed to install @moonshot-ai/kimi-code@2.10.1: update install exited 
       })
     ).split('\n\n')
 
-    // Every probe with logs_max=0 must point logs_dir to an isolated Orca temp dir so npm never cleans user logs.
+    // Every probe with logs_max=0 must point logs_dir to an isolated Kairo temp dir so npm never cleans user logs.
     expect(npm.probeEnvs.length).toBeGreaterThan(0)
     for (const probeEnv of npm.probeEnvs) {
       expect(probeEnv.npm_config_logs_max).toBe('0')

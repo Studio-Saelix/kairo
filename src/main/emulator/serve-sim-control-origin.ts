@@ -14,7 +14,7 @@ function isOrcaPageOrigin(origin: string, devRendererUrl: string | undefined): b
   }
 }
 
-/** serve-sim 0.1.49+ refuses cross-origin WebSocket upgrades, and Orca's page origin (file:// or the
+/** serve-sim 0.1.49+ refuses cross-origin WebSocket upgrades, and Kairo's page origin (file:// or the
  *  dev server) is never the helper's. Its loopback check still applies to the socket, as for main's. */
 export function installServeSimControlOriginPolicy(
   target: Session,

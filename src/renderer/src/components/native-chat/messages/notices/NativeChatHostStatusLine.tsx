@@ -73,7 +73,7 @@ function NativeChatWarningHostStatusCard({
     presentation === 'antigravity-outdated' && hostCanUpdate && !updated
       ? (setup?.update ?? null)
       : null
-  // A row Orca can only explain has no update to start.
+  // A row Kairo can only explain has no update to start.
   const explained = update?.update?.message
   const running = update?.run?.phase === 'running' || update?.run?.phase === 'queued'
   const failed = update?.run?.phase === 'failed'

@@ -38,7 +38,7 @@ export function workerApprovalAccess({
   if (params.decision === 'allowForSession' && !person) {
     throw new OrchestrationError(
       'approval_requires_person',
-      `Only a person can allow ${params.prompt} for this session, from Orca or the worker itself. You can allow it once or deny it with a reason, or leave it for the person.`,
+      `Only a person can allow ${params.prompt} for this session, from Kairo or the worker itself. You can allow it once or deny it with a reason, or leave it for the person.`,
       { effectsApplied: false }
     )
   }

@@ -83,7 +83,7 @@ fn agent(name: &str) -> Option<Agent> {
             // Background sessions inherit pane env (#9236); Grok/Devin replay Claude hooks.
             // Exit before draining: callers may hold stdin open indefinitely (#24907).
             exit_vars: &["CLAUDE_JOB_DIR", "GROK_HOOK_EVENT", "DEVIN_PROJECT_DIR"],
-            // A VS Code extension session can inherit the launching Orca pane's hook credentials.
+            // A VS Code extension session can inherit the launching Kairo pane's hook credentials.
             exit_values: &[("CLAUDE_CODE_ENTRYPOINT", "claude-vscode")],
             reply: CLAUDE_REPLY,
             stdin_limits: None,

@@ -123,7 +123,7 @@ export async function handleTelegramTurnEndReply(input: {
       externalId,
       target,
       markdown: ownedReply,
-      botName: bot?.name ?? 'Orca'
+      botName: bot?.name ?? 'Kairo'
     }).then(
       () => true,
       () => false

@@ -129,7 +129,7 @@ export class PluginMarketplaceInstaller {
         ...(images ? { images } : {}),
         ...(vmRecipeIdentities !== undefined ? { vmRecipeIdentities } : {}),
         ...(moved ? { repositoryMoved: true as const } : {}),
-        // Why: the update review links history there; Orca's community mirror has no branches.
+        // Why: the update review links history there; Kairo's community mirror has no branches.
         ...(authorRepository ? { authorRepository } : {})
       }
     } finally {

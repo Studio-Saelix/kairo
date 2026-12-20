@@ -4,7 +4,7 @@ import { BOT_AGENTS } from '../../shared/bot-types'
 import { botRulesSections } from './bot-preamble'
 import { withTeamSharingOn } from './team-share/team-sharing-switch.test-fixture'
 
-const OFFER = 'orca bot connectors --offer <slack|linear|github|google>'
+const OFFER = 'kairo bot connectors --offer <slack|linear|github|google>'
 
 /** The one line of `text` holding `needle`, so a clause is checked in its own bullet. */
 function bullet(text: string, needle: string): string {
@@ -25,24 +25,24 @@ function expectMcpRoute(): void {
 
     const mcpLine = bullet(identity, 'MCP servers')
     expect(mcpLine).toContain('skip native setup and are not working around signed-out connectors')
-    expect(mcpLine).toContain('`orca bot tools`')
+    expect(mcpLine).toContain('`kairo bot tools`')
     expect(mcpLine).toContain('pass on its own sign-in error.')
 
     const woken = bullet(identity, 'Never comment, review or post there')
-    expect(woken).toContain('`orca slack` or an MCP server: that answers twice')
+    expect(woken).toContain('`kairo slack` or an MCP server: that answers twice')
 
     const work = bullet(identity, 'Everything else is work, done as your owner')
     expect(work).toContain('GitHub with `gh` (`issue|pr view|checks|diff|edit|comment|review`')
-    expect(work).toContain('Linear with `orca linear` (`issue|search|list-issues|comment add')
+    expect(work).toContain('Linear with `kairo linear` (`issue|search|list-issues|comment add')
 
     const slack = bullet(identity, 'Slack is always you, the bot')
-    expect(slack).toContain('`orca slack`')
+    expect(slack).toContain('`kairo slack`')
     expect(slack).toContain('slack edit <ref>')
 
     const attribution = bullet(identity, 'Attribution & reviews:')
     expect(attribution).toContain('on `gh` or MCP writes for non-owners')
-    expect(attribution).toContain('`orca linear` adds it')
-    expect(attribution).toContain('`orca slack` never does')
+    expect(attribution).toContain('`kairo linear` adds it')
+    expect(attribution).toContain('`kairo slack` never does')
   }
 }
 

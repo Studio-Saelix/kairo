@@ -7,11 +7,11 @@ import { TAKEN } from './bot-turn-rules.test-fixture'
 const OLD_LAYOUT_RULES_BLOCK = [
   '## Tools',
   '',
-  '- List projects with `orca repo list`.',
+  '- List projects with `kairo repo list`.',
   '',
   '## Rules',
   '',
-  '- When Orca notes a worker for this conversation, send follow-ups on that work to it.'
+  '- When Kairo notes a worker for this conversation, send follow-ups on that work to it.'
 ].join('\n')
 
 describe('bot turn rules update across preamble layouts', () => {

@@ -14,7 +14,7 @@ import type { ConversationPane } from './external-conversation-types'
 import type { WorkersSnapshot } from './external-conversation-workers'
 
 export type ConversationEvent =
-  // actsFor: whom the linked chat acts for, once Orca recorded it.
+  // actsFor: whom the linked chat acts for, once Kairo recorded it.
   | (ConversationPane & {
       kind: 'linked'
       agent: ExternalConversationLink['agent']
@@ -22,7 +22,7 @@ export type ConversationEvent =
     })
   // The linked chat was deleted, so its thread is free.
   | (ConversationPane & { kind: 'unlinked' })
-  // answered: the agent worked past this prompt, so someone answered it in Orca.
+  // answered: the agent worked past this prompt, so someone answered it in Kairo.
   | (ConversationPane & {
       kind: 'prompt'
       prompt: ConnectorPrompt
@@ -41,13 +41,13 @@ export type ConversationEvent =
       stopReason: AgentTurnOutcome | null
       lastAssistantMessage?: string
       at: number
-      /** Whether a connector delivery or someone in Orca asked for the turn. */
+      /** Whether a connector delivery or someone in Kairo asked for the turn. */
       origin?: ConnectorTurnOrigin
       /** Why a failed turn failed. */
       failure?: ConnectorFailure
       /** Pull requests the conversation's bot work opened. */
       links?: ConnectorWorkLink[]
-      /** An Orca-typed turn whose owner's words posted to the Slack thread: its reply posts too. */
+      /** A Kairo-typed turn whose owner's words posted to the Slack thread: its reply posts too. */
       mirror?: true
       /** The thread's turn state only: its answer goes through the reply outbox. */
       stateOnly?: true

@@ -90,7 +90,7 @@ export function watchBrowserWindowReadiness(
   contents.once?.('destroyed', cleanup)
 }
 
-/** Follows whether Orca's main window can take browser tab requests (reset on reload/crash). */
+/** Follows whether Kairo's main window can take browser tab requests (reset on reload/crash). */
 export function watchBrowserMainWindowReadiness(window: BrowserWindow): void {
   watchBrowserWindowReadiness(window, { isMain: true })
 }

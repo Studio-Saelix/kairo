@@ -51,7 +51,7 @@ export function journalUnsentSendBatch(
 }
 
 /** The person's send, a direct automation run, or a senderless room post (no origin); never
- *  Orca's own host send or another agent's mail. Failed start and restart both keep these. */
+ *  Kairo's own host send or another agent's mail. Failed start and restart both keep these. */
 export function unsentSendIsOwnersWork(
   sourceKind: string | null | undefined,
   origin: 'client' | 'host' | null | undefined,

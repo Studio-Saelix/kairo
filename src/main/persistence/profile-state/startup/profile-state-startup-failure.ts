@@ -245,7 +245,7 @@ export function profileStateWalFailureText(
   return [
     translate(
       'profileState.startupFailure.walSharedMemoryUnavailable',
-      'Orca could not use SQLite WAL shared memory in {{directory}}.',
+      'Kairo could not use SQLite WAL shared memory in {{directory}}.',
       { directory }
     ),
     translate(
@@ -258,7 +258,7 @@ export function profileStateWalFailureText(
     ),
     translate(
       'profileState.startupFailure.walDirectorySettings',
-      'Set {{cliSetting}} for the Orca CLI or {{serverSetting}} when starting orcad directly.',
+      'Set {{cliSetting}} for the Kairo CLI or {{serverSetting}} when starting orcad directly.',
       { cliSetting: 'ORCA_USER_DATA_PATH', serverSetting: 'ORCA_USER_DATA' }
     )
   ].join('\n')

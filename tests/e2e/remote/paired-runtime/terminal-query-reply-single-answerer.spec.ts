@@ -98,7 +98,7 @@ test('a host terminal answers each query once while a paired desktop views it', 
   orcaPage,
   testRepoPath
 }, testInfo) => {
-  // ConPTY answers DA1 itself, so the count would not show which Orca client replied.
+  // ConPTY answers DA1 itself, so the count would not show which Kairo client replied.
   test.skip(process.platform === 'win32', 'ConPTY answers DA1 on Windows')
   // Two app launches, each allowed a cold start, plus five probes.
   test.setTimeout(300_000)

@@ -14,7 +14,7 @@ export async function buildServePairingReadiness(
   rpc: Pick<OrcaRuntimeRpcServer, 'getWebSocketEndpoint' | 'createPairingOffer'>
 ): Promise<Pick<ServeReadiness, 'boundEndpoint' | 'advertisedEndpoint' | 'pairing'>> {
   const boundEndpoint = rpc.getWebSocketEndpoint()
-  // A phone can't dial the loopback a wildcard bind advertises; pick the address `orca pair --mobile` would.
+  // A phone can't dial the loopback a wildcard bind advertises; pick the address `kairo pair --mobile` would.
   const pairingAddress =
     options.pairingAddress ||
     (options.mobilePairing && boundEndpoint

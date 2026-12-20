@@ -70,7 +70,7 @@ export function botHomeLifecycle(
     // Read before the close, which makes another tab its workspace's active one.
     const wasActive =
       hadOld && replaced !== null && of === 'owner' && deps.isTabActive?.(bot, replaced) === true
-    // The Home's own turn asked (`orca bot new-chat`), so the close cuts that turn as it asked.
+    // The Home's own turn asked (`kairo bot new-chat`), so the close cuts that turn as it asked.
     const ownTurn = hadOld && replaced !== null && replaced === requestedBy
     if (hadOld && replaced) {
       const unmark = ownTurn ? markChatClosingOnItsOwnTurn(replaced) : () => {}

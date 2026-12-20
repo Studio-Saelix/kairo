@@ -17,7 +17,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /**
- * A raw entry's on/off switch and Orca bridge ownership. OpenCode 1 deep-merges its files, so a
+ * A raw entry's on/off switch and Kairo bridge ownership. OpenCode 1 deep-merges its files, so a
  * later entry omitting its own switch or transport keeps the earlier file's.
  */
 export function agentMcpEntryState(

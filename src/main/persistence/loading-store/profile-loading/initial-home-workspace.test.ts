@@ -75,7 +75,7 @@ it('rejects a Home created through a parent that was swapped during the reservat
   const project = await createInitialHomeProject()
 
   expect(readdirSync(decoy)).toEqual(['Home'])
-  expect(project?.path).toBe(join(home, 'Orca Home'))
+  expect(project?.path).toBe(join(home, 'Kairo Home'))
 })
 
 it('never adopts an existing Home when the parent is restored before the first inspection', async () => {
@@ -99,7 +99,7 @@ it('never adopts an existing Home when the parent is restored before the first i
     }
   }
 
-  expect((await createInitialHomeProject())?.path).toBe(join(home, 'Orca Home'))
+  expect((await createInitialHomeProject())?.path).toBe(join(home, 'Kairo Home'))
 })
 
 it('does not reuse a reserved Home whose parent was redirected before the relaunch', async () => {
@@ -113,5 +113,5 @@ it('does not reuse a reserved Home whose parent was redirected before the relaun
   mkdirSync(join(home, 'decoy', 'Home'), { recursive: true })
   symlinkSync(join(home, 'decoy'), projects, 'junction')
 
-  expect((await createInitialHomeProject(reservation))?.path).toBe(join(home, 'Orca Home'))
+  expect((await createInitialHomeProject(reservation))?.path).toBe(join(home, 'Kairo Home'))
 })

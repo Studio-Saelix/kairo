@@ -623,7 +623,7 @@
       "explanation": "続行すると、Agent はまず最後の手順が完了したかどうかを確認します。"
     },
     "restartNote": {
-      "continued": "再起動後、Orca は Agent に続行を依頼しました。",
+      "continued": "再起動後、Kairo は Agent に続行を依頼しました。",
       "refused": "再起動後、Orca はこのチャットを続行できませんでした。続けるにはメッセージを送信してください。",
       "unconfirmed": "再起動後、Orca はこの Agent に続行を依頼しましたが、実行されたかどうか確認できませんでした。別のメッセージを送信する前に、最新の返信を確認してください。",
       "notConnected": "再起動後、Orca はこのチャットに再接続できなかったため、Agent に続行を依頼していません。"
@@ -2336,15 +2336,15 @@
         "switch": "このチャットを Slack に投稿",
         "delete": "Slack から削除",
         "channel": "{{channel}} のスレッドにも投稿します",
-        "detailChannel": "あなたのメッセージと {{bot}} の返信です。{{channel}} の全員が見られます。ツール呼び出しとワーカーは Orca 内にとどまります。",
-        "detailExternal": "あなたのメッセージと {{bot}} の返信です。ワークスペース外の人を含め、{{channel}} の全員が見られます。ツール呼び出しとワーカーは Orca 内にとどまります。",
+        "detailChannel": "あなたのメッセージと {{bot}} の返信です。{{channel}} の全員が見られます。ツール呼び出しとワーカーは Kairo 内にとどまります。",
+        "detailExternal": "あなたのメッセージと {{bot}} の返信です。ワークスペース外の人を含め、{{channel}} の全員が見られます。ツール呼び出しとワーカーは Kairo 内にとどまります。",
         "detailFallback": "あなたの名前を添えて {{bot}} として投稿します。あなたの名前で投稿するには Slack で更新してください。",
-        "detailOwnDm": "あなたのメッセージと {{bot}} の返信です。この DM が見えるのはあなただけです。ツール呼び出しとワーカーは Orca 内にとどまります。",
+        "detailOwnDm": "あなたのメッセージと {{bot}} の返信です。この DM が見えるのはあなただけです。ツール呼び出しとワーカーは Kairo 内にとどまります。",
         "detailRemoved": "{{bot}} はチャンネルから削除されました。",
         "detailRemovedFrom": "{{bot}} は {{channel}} から削除されました。",
-        "detailSomeonesDm": "あなたのメッセージと {{bot}} の返信です。この DM の相手に表示されます。ツール呼び出しとワーカーは Orca 内にとどまります。",
-        "detailTheirDm": "あなたのメッセージと {{bot}} の返信です。{{name}} さんの DM に表示されます。ツール呼び出しとワーカーは Orca 内にとどまります。",
-        "detailThread": "あなたのメッセージと {{bot}} の返信です。チャンネルの全員が見られます。ツール呼び出しとワーカーは Orca 内にとどまります。",
+        "detailSomeonesDm": "あなたのメッセージと {{bot}} の返信です。この DM の相手に表示されます。ツール呼び出しとワーカーは Kairo 内にとどまります。",
+        "detailTheirDm": "あなたのメッセージと {{bot}} の返信です。{{name}} さんの DM に表示されます。ツール呼び出しとワーカーは Kairo 内にとどまります。",
+        "detailThread": "あなたのメッセージと {{bot}} の返信です。チャンネルの全員が見られます。ツール呼び出しとワーカーは Kairo 内にとどまります。",
         "detailUnavailable": "この Slack スレッドは削除されたか、チャンネルがアーカイブされました。",
         "failed": "Slack に投稿されませんでした",
         "failedEmpty": "Slack に投稿されませんでした · 投稿する内容がありません",
@@ -2353,9 +2353,9 @@
         "headingChannel": "{{channel}} の Slack スレッド",
         "headingDm": "Slack DM",
         "headingThread": "Slack スレッド",
-        "off": "Orca のみ",
-        "offNotInChannel": "Orca のみ · チャンネルに参加していません",
-        "offUnavailable": "Orca のみ · スレッドを利用できません",
+        "off": "Kairo のみ",
+        "offNotInChannel": "Kairo のみ · チャンネルに参加していません",
+        "offUnavailable": "Kairo のみ · スレッドを利用できません",
         "ownDm": "{{bot}} とのあなたの DM にも投稿します",
         "posting": "Slack に投稿しています…",
         "shortChannel": "{{channel}} のスレッド",
@@ -5174,7 +5174,7 @@
         "edited": "編集: {{fact}}",
         "forgot": "削除: {{fact}}",
         "forgotMany": "{{count}} 行を削除しました",
-        "kept": "Orca · {{chat}} が上書きしました",
+        "kept": "Kairo · {{chat}} が上書きしました",
         "keptMany": "他のチャットが上書きした {{count}} 行を残しました",
         "keptOne": "別のチャットが上書きした 1 行を残しました",
         "owner": "あなた(設定から)",
@@ -6573,7 +6573,7 @@
       "noUpdateOffered": "アップデートが表示されない場合、このデバイスでは Kairo を使用できません。"
     },
     "shellTooOld": {
-      "title": "このワークスペースを開くには Orca を更新してください",
+      "title": "このワークスペースを開くには Kairo を更新してください",
       "body": "このバージョンのアプリでは、ダウンロードしたワークスペースを開けません。"
     }
   },

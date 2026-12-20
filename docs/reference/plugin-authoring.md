@@ -290,8 +290,8 @@ plugin.on('todos.changed', ({ count }) => {})
 - JSON inputs can be up to 64 KiB and answers up to 1 MiB. A plugin can post up to 200 messages
   per 10 seconds, each up to 256 KiB. Answers and posts may contain up to 10,000 objects (including
   arrays) and 100 levels of nesting.
-- `orca.panels.post` is fire and forget. If Orca drops a post for exceeding a limit, check
-  `orca plugin logs <plugin-key>` for the reason.
+- `orca.panels.post` is fire and forget. If Kairo drops a post for exceeding a limit, check
+  `kairo plugin logs <plugin-key>` for the reason.
 - Only the same plugin's panels and worker can reach each other.
 
 Storage, settings and secrets are the plugin's own, shared by every surface:

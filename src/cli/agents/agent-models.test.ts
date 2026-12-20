@@ -95,7 +95,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe('orca agent models without --agent', () => {
+describe('kairo agent models without --agent', () => {
   it('lists models across every enabled installed agent that supports discovery, grouped by agent', async () => {
     const { client, call } = createClient({
       'alpha-agent': {

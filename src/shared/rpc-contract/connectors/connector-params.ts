@@ -22,7 +22,7 @@ export const CONNECTOR_REPLY_ERROR_CODES = [
   'not_this_bots_conversation',
   // Asked with pagesAsFiles: the text holds a whole HTML page, which Slack gets as an .html file.
   'html_document_as_file',
-  // Asked with files on a cloud conversation: CLI uploads direct to Orca Cloud instead.
+  // Asked with files on a cloud conversation: CLI uploads direct to Kairo Cloud instead.
   'cloud_files_redirect'
 ] as const
 
@@ -111,7 +111,7 @@ export const ConnectorSlackMirrorPost = lazyZodSchema(() =>
 /** What the cloud says of the chat's thread for its menu. */
 export const ConnectorSlackMirrorStatus = lazyZodSchema(() => z.object(createMirrorChat()))
 
-/** `orca bot post --to owner`: post first to a bot's paired owner DM. */
+/** `kairo bot post --to owner`: post first to a bot's paired owner DM. */
 export const ConnectorPostOwner = lazyZodSchema(() =>
   z.object({
     botId: z.string().min(1).optional(),

@@ -179,7 +179,7 @@ export function BunAotRuntimeExperimentalSetting({
               {!enabled && activeInSession
                 ? t(
                     'settings.experimental.bunAotRuntime.restartDisableBanner',
-                    'Restart Orca to switch back to Electron. This experimental switch will be hidden after restart.'
+                    'Restart Kairo to switch back to Electron. This experimental switch will be hidden after restart.'
                   )
                 : t(
                     'settings.experimental.bunAotRuntime.restartBanner',

@@ -44,7 +44,7 @@ export async function addWorktreeWithCowTemplate(args: {
     onCheckoutStderr,
     options
   } = args
-  // Use Orca's PID+machine lock reason so concurrent prune skips it while crash recovery can reclaim it.
+  // Use Kairo's PID+machine lock reason so concurrent prune skips it while crash recovery can reclaim it.
   const lockReason = createWorktreePreparationLockReason(
     randomUUID(),
     await readCowTemplateMachineIdentity()

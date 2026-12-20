@@ -57,7 +57,7 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
     ],
     examples: [
       'kairo agent models',
-      'orca agent models --agent antigravity --json',
+      'kairo agent models --agent antigravity --json',
       'kairo agent models --agent pi --worktree current'
     ]
   }

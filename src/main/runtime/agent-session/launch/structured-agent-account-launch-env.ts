@@ -50,7 +50,7 @@ export async function structuredAgentAccountLaunchContext(
   }
 }
 
-/** Lazy memoized launch-context resolver for agents whose own MCP config Orca reads. */
+/** Lazy memoized launch-context resolver for agents whose own MCP config Kairo reads. */
 export function lazyAgentAccountLaunchContext(
   agent: string,
   runtime: Parameters<typeof structuredAgentHostLaunchSources>[1]

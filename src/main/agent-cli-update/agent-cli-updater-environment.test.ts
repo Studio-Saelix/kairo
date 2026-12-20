@@ -40,7 +40,7 @@ describe('agentCliUpdaterEnvironment', () => {
     home: string
   }>([
     {
-      name: "none set, installed into Orca's runtime home",
+      name: "none set, installed into Kairo's runtime home",
       platform: 'linux',
       env: { HOME: '/home/dev' },
       realPath:

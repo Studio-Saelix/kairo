@@ -206,7 +206,7 @@ describe('BotWhoCanAskPage with Feishu/Lark and Telegram', () => {
     Reflect.set(window, 'api', originalApi)
   })
 
-  it('lists Feishu/Lark and Telegram with the same members as their cards and no Orca sign-in banner when signed out', async () => {
+  it('lists Feishu/Lark and Telegram with the same members as their cards and no Kairo sign-in banner when signed out', async () => {
     await refreshBotLark(LOCAL_EXECUTION_HOST_ID)
     await refreshBotTelegram(LOCAL_EXECUTION_HOST_ID)
 
@@ -223,8 +223,8 @@ describe('BotWhoCanAskPage with Feishu/Lark and Telegram', () => {
     expect(within(page).getByText('Jordan Lee')).toBeTruthy()
     expect(within(telegramCard).getByText('Jordan Lee')).toBeTruthy()
 
-    // Signed-out Orca Cloud must not show a false sign-in banner on local connectors.
-    expect(screen.queryByText('Access requests need Orca sign-in.')).toBeNull()
+    // Signed-out Kairo Cloud must not show a false sign-in banner on local connectors.
+    expect(screen.queryByText('Access requests need Kairo sign-in.')).toBeNull()
   })
 
   it('disables Add and renders notYet when Lark or Telegram is not ready', async () => {

@@ -70,10 +70,10 @@ export function unwrapIpcErrorMessage(
         'projectSetup.sourceLinkUnconfirmed',
         'The destination was added, but the source link could not be confirmed. Reconnect the source and retry this setup.'
       )
-    case 'Update Orca on this host to link folder projects.':
+    case 'Update Kairo on this host to link folder projects.':
       return t(
         'projectSetup.folderLinkUpdateRequired',
-        'Update Orca on this host to link folder projects.'
+        'Update Kairo on this host to link folder projects.'
       )
     default: {
       // Main's offline-bridge refusal is English text (the IPC contract); show the locale's copy.

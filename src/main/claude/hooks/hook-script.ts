@@ -88,7 +88,7 @@ export function getManagedScript(
     // CLAUDE_CODE_SUBPROCESS_ENV_SCRUB drops ORCA_PANE_KEY; restore it before any guard or spool reads it.
     ...buildPosixScrubSafeEnvRestoreLines(),
     ...buildPosixHookPayloadCapture('exit', POSIX_HOOK_STDIN_EXEC),
-    // A VS Code extension session can inherit the launching Orca pane's hook credentials.
+    // A VS Code extension session can inherit the launching Kairo pane's hook credentials.
     ...(skipExternal ? buildPosixClaudeVSCodeHookGuardLines() : []),
     ...(decides ? buildPosixClaudeDecisionModeLines() : []),
     ...(skipExternal

@@ -60,7 +60,7 @@ export function formatBotTools(
     const problem = problems[tool.name]
     return `${tool.name}  ${tool.detail}${problem ? `  (${problemText(problem)})` : ''}`
   })
-  // Bots name their agent as the product does; show the inherited line whenever Orca reads it.
+  // Bots name their agent as the product does; show the inherited line whenever Kairo reads it.
   const showInherited = tools.inherited.length > 0 || INHERITED_CONFIG_AGENTS.has(tools.agent)
   const agent = tools.agent === 'claude' ? 'Claude Code' : formatAgentTypeLabel(tools.agent)
   return [

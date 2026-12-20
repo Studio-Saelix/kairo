@@ -70,7 +70,7 @@ it('matches a repeated request once per recorded turn when agy omitted the inter
   ).toBe(true)
 
   // Work/byte budget bounds context-prefix scanning independently of cell (262,144) and comparison (32,768) caps.
-  const ctxPrefix = `[Orca: your live work now]\n<<<\n${'x'.repeat(60_000)}\n>>\n`
+  const ctxPrefix = `[Kairo: your live work now]\n<<<\n${'x'.repeat(60_000)}\n>>\n`
   const makeStep = (fullText: string, i: number): AntigravityTranscriptTurn => ({
     ...repliedStep,
     user: { ...repliedStep.user!, recordId: `w-${i}`, fullText, boundedText: fullText }
@@ -102,7 +102,7 @@ it('matches a repeated request once per recorded turn when agy omitted the inter
   )
   expect(
     matchesAntigravityPromptText(
-      `[Orca: your live work now]\n<<<\nbody\n>>>\n\n${lead}`,
+      `[Kairo: your live work now]\n<<<\nbody\n>>>\n\n${lead}`,
       leadDigest,
       lead.length,
       false,

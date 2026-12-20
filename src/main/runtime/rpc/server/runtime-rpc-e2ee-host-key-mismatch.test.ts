@@ -115,7 +115,7 @@ it('classifies a rotated host key as host_key_mismatch across direct transports 
   const freshConnection = pairedRuntimeConnectionFromOffer(parsePairingCode(freshOffer.pairingUrl)!)
   const stalePinnedConnection = { ...savedConnection, endpoint: freshConnection.endpoint }
 
-  // 1. Latched client dialing rotated server via own-socket request (`orca status`).
+  // 1. Latched client dialing rotated server via own-socket request (`kairo status`).
   expectHostKeyMismatch(
     await sendRemoteRuntimeRequestOnOwnSocket(
       stalePinnedConnection,

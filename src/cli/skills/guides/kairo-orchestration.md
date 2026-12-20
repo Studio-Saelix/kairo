@@ -83,7 +83,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   project, or when your workspace has no project: load
   `references/placement-and-remote.md` ("Which machine"). Otherwise your
   current workspace's project runs where you are, with no host check.
-- Add `--model` only if the user named one. If it is not one of your agent's models, run `ORCA agent models` to find the installed agent that has it, and use that agent.
+- Add `--model` only if the user named one. If it is not one of your agent's models, run `KAIRO agent models` to find the installed agent that has it, and use that agent.
 - If `worker-start` fails, do not rerun it; read `failedStage` and load
   `references/recovery-and-cleanup.md`.
 - To talk to a worker, use
@@ -93,15 +93,15 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   A finished or closed worker you started in this Run can take direct follow-up
   work too—locally or on a paired server advertising
   `orchestration.remote-owned-workers.v1`—instead of starting a second worker
-  with `worker-start`: Orca continues it in place or reopens its saved
+  with `worker-start`: Kairo continues it in place or reopens its saved
   conversation/thread as a follow-up Task that reports with `worker_done` (do
   not pass `--on` for a Dispatch follow-up). Use the default `--type status`
   (or `dispatch`/`handoff`), not `--type question` (which refuses finished
   workers); the `--subject` becomes the follow-up task title, and the receipt
   reports `follow_up`, `reopened`, or `started_fresh`. Find a finished worker's
-  `dispatch:<dispatch_id>` from `ORCA orchestration worker-list`, its Item link,
-  or a bot's `ORCA bot work list`; if its Item is closed or no longer listed,
-  check `ORCA bot item list --all` then `ORCA bot item show <n>` (do not scan
+  `dispatch:<dispatch_id>` from `KAIRO orchestration worker-list`, its Item link,
+  or a bot's `KAIRO bot work list`; if its Item is closed or no longer listed,
+  check `KAIRO bot item list --all` then `KAIRO bot item show <n>` (do not scan
   unrelated Items). Only the chat coordinating that Run can send follow-ups to
   its finished worker; if `send` refuses with `consumer_fenced` (started from
   another chat) or if a legacy paired-server attachment refuses with
@@ -113,7 +113,7 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   no Item or already belongs to open Item `<n>` (never pass `--item` to a
   paired-server worker, and do not rebind a worker to a different Item—omit
   `--item`, or reopen its completed Item with
-  `ORCA bot item set <n> --status in-progress`, asking first if your owner
+  `KAIRO bot item set <n> --status in-progress`, asking first if your owner
   canceled it). Only a worker you started counts; unrelated work, an
   independent/blind review, an explicit fresh start, and parallel work each get
   a new worker (the same folder alone is not a continuation).

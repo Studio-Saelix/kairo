@@ -723,7 +723,7 @@ describe('Lark Card JSON 2.0 builder', () => {
       tookMs: 19_000,
       steps: [{ title: 'Scanning module', status: 'completed' }],
       totalSteps: 3,
-      footerText: 'Stopped on Orca. · Harbor'
+      footerText: 'Stopped on Kairo. · Harbor'
     })
     expect(stoppedWithSteps.config.summary).toEqual({ content: 'Stopped after 19s · 3 steps' })
     expect(stoppedWithSteps.body.elements).toEqual([
@@ -734,13 +734,13 @@ describe('Lark Card JSON 2.0 builder', () => {
           title: { tag: 'plain_text', content: 'Stopped after 19s · 3 steps' }
         })
       }),
-      { tag: 'markdown', content: '<font color="grey">Stopped on Orca. · Harbor</font>' }
+      { tag: 'markdown', content: '<font color="grey">Stopped on Kairo. · Harbor</font>' }
     ])
 
     const stoppedQuick = buildSettledStatusCard({
       kind: 'stopped',
       tookMs: 5_000,
-      footerText: 'Stopped on Orca. · Harbor'
+      footerText: 'Stopped on Kairo. · Harbor'
     })
     expect(stoppedQuick.body.elements).toEqual([
       {
@@ -748,7 +748,7 @@ describe('Lark Card JSON 2.0 builder', () => {
         icon: { tag: 'standard_icon', token: 'stop_outlined', color: 'grey' },
         text: { tag: 'plain_text', content: 'Stopped after 5s', lines: 1 }
       },
-      { tag: 'markdown', content: '<font color="grey">Stopped on Orca. · Harbor</font>' }
+      { tag: 'markdown', content: '<font color="grey">Stopped on Kairo. · Harbor</font>' }
     ])
   })
 })

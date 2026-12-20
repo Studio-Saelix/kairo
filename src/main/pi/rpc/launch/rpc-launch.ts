@@ -34,7 +34,7 @@ export type PiRpcLaunchOptions = {
   tools?: PiToolLimit
   /** Kairo's background-work bridge for this launch; absent when it could not be prepared. */
   backgroundWork?: PiBackgroundWorkLaunch
-  /** Orca's background-compaction hook extension path; absent when unavailable or limited-tools. */
+  /** Kairo's background-compaction hook extension path; absent when unavailable or limited-tools. */
   backgroundCompactionExtension?: string
   /** The extension that registers a bot's own tools, and the servers it reads; absent: none. */
   botTools?: { extension: string; servers: string }

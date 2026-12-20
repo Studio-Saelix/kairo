@@ -39,7 +39,7 @@ export function agentCliUnwritableInstallNote(
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   return translate(
     'agentCliUpdate.unwritableInstall',
-    "Orca can't update {{agent}}: it's installed in {{directory}}, which this account can't write to. Update it with the tool that installed it.",
+    "Kairo can't update {{agent}}: it's installed in {{directory}}, which this account can't write to. Update it with the tool that installed it.",
     { agent: AGENT_CLI_PRODUCT_NAMES[agent], directory }
   )
 }

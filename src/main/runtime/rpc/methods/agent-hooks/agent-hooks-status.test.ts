@@ -19,7 +19,7 @@ import { parsePairingCode } from '../../../../../shared/remote-runtime/pairing/p
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import type { RpcContext } from '../../core'
 
-// Hook status reads the agent configs in the host home, independently of Orca's user data.
+// Hook status reads the agent configs in the host home, independently of Kairo's user data.
 const home = vi.hoisted(() => ({ dir: '' }))
 vi.mock('node:os', async (importOriginal) => ({
   ...(await importOriginal<object>()),

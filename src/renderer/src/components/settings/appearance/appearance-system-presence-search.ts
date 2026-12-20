@@ -13,7 +13,7 @@ const getSystemTrayEntryCatalog = createLocalizedCatalog((): SettingsSearchEntry
     ),
     description: translate(
       'auto.components.settings.appearance.search.4d5b9427b5',
-      'Close the window to keep Kairo running in the tray. On Linux without a detected tray, Orca minimizes.'
+      'Close the window to keep Kairo running in the tray. On Linux without a detected tray, Kairo minimizes.'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.appearance.search.tray.tray', 'tray'),

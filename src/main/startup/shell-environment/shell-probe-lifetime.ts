@@ -66,7 +66,7 @@ export function bindShellProbeLifetime(
   return { kill, release: () => process.off('exit', kill) }
 }
 
-/** Shell PATH order first, then Orca's own entries the shell lacks, so nothing reachable before goes missing. */
+/** Shell PATH order first, then Kairo's own entries the shell lacks, so nothing reachable before goes missing. */
 export function keepOrcaPathEntries(
   captured: NodeJS.ProcessEnv,
   orcaEnv: NodeJS.ProcessEnv

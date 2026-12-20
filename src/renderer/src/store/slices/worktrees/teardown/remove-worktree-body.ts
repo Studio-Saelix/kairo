@@ -91,7 +91,7 @@ export function createCompleteWorktreeRemoval(
     if (!policy.forgetLocalOnly) {
       removalGenerationGuard?.assertCurrent()
     }
-    // Why: forget-local clears Orca's records via local IPC regardless of host — the remote is gone or unreachable.
+    // Why: forget-local clears Kairo's records via local IPC regardless of host — the remote is gone or unreachable.
     const target = runtimeTargetForOwnerEnvironment(removalRoute?.runtimeEnvironmentId ?? null)
     const unprovableRemoteRouting = policy.forgetLocalOnly
       ? null

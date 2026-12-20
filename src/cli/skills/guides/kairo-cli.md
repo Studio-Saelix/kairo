@@ -413,7 +413,7 @@ This guide covers worktrees, terminals, and handoffs on its own. At a gate below
 | Running as a bot: Google (`gmail`, `calendar`, `drive`, `docs`, `sheets`, `contacts`), `google status`, and `google default` | `references/google.md` |
 | Running as a bot: Items writing style, `item:<n>` links, `--expected-version`, `needs-you`, `waiting`, mail routing, and bounded `memory/` search | `references/items.md` |
 | Running as a bot: taking over a workspace, paired servers (`--on`, `--on-client`), other bots, `bot chats`, `--chat new`, `bot create --offer`, `look-around`, `new-chat`, `work forget` | `references/takeover.md` |
-| Using a card when a chart, structured table or visual comparison clarifies a Slack message | `references/slack-cards.md` |
+| Using a card when a chart, structured table or visual comparison clarifies a Slack reply | `references/slack-cards.md` |
 | Running as a bot that uses or sets up an app through Composio, or starts on its events | `references/composio.md` |
 | Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery | `references/google-setup.md` |
 | Running as a bot made to take over a bot from another app (OpenClaw, Hermes, OpenBot, an export): what to read, the plan | `references/bot-import.md` |

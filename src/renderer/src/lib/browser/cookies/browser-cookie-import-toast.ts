@@ -38,7 +38,7 @@ function formatCookieImportWarning(warning: CookieImportWarning): string {
             value0: warning.failedCookies,
             count: warning.failedCookies,
             defaultValue_one:
-              '{{value0}} cookie could not be decrypted and was skipped for a reason this version of Orca does not recognize. Update Orca to see the details, then try the import again.'
+              '{{value0}} cookie could not be decrypted and was skipped for a reason this version of Kairo does not recognize. Update Kairo to see the details, then try the import again.'
           }
         )
       }
@@ -232,7 +232,7 @@ function partitionSkippedImportMessage(summary: BrowserCookieImportSummary): str
       value0: summary.partitionSkippedCookies,
       count: summary.partitionSkippedCookies,
       defaultValue_one:
-        '{{value0}} cookie was not imported because its site-partition could not be read. Sign in to that site again in Orca.'
+        '{{value0}} cookie was not imported because its site-partition could not be read. Sign in to that site again in Kairo.'
     }
   )
 }

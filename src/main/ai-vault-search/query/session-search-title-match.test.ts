@@ -139,7 +139,7 @@ it('lists the closest title first: the whole title, then its first words, then w
 it('grades a named session by the name that matched, not only by its index title', async () => {
   const index = await openSessionSearchHarness('ss-title-fit-named')
   try {
-    // Session 1 is named "Agecom" in Orca; its index title is its first prompt.
+    // Session 1 is named "Agecom" in Kairo; its index title is its first prompt.
     addTitledSession(index.db, 1, 'Help me draft an email', 'agecom agecom agecom agecom', 3)
     addTitledSession(index.db, 2, 'Agecom marketing video', 'unrelated', 2)
     addTitledSession(index.db, 3, 'agecom listing page', 'unrelated', 1)

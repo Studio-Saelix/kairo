@@ -32,12 +32,12 @@ describe('Windows Focus Assist Priority only', () => {
   beforeAll(() => Object.defineProperty(process, 'platform', { value: 'win32' }))
   afterAll(() => Object.defineProperty(process, 'platform', { value: platform }))
 
-  it('lets the sound play when the priority list names Orca', async () => {
+  it('lets the sound play when the priority list names Kairo', async () => {
     readPriorityOnlyProfile.mockReturnValue(bytes(LISTS_ORCA))
     await expect(isOrcaSilencedByFocus()).resolves.toBe(false)
   })
 
-  it('keeps the sound muted when the priority list omits Orca', async () => {
+  it('keeps the sound muted when the priority list omits Kairo', async () => {
     readPriorityOnlyProfile.mockReturnValue(bytes(LISTS_NO_APPS))
     await expect(isOrcaSilencedByFocus()).resolves.toBe(true)
   })

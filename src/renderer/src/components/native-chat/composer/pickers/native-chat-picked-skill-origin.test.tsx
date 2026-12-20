@@ -167,14 +167,14 @@ it('clears stale picked-skill origin when a skill pill is deleted in leading, qu
   expect(readNativeChatComposerDraft(forkScope).skillOrigin).toBeUndefined()
   expect(forkMount.latest.current!.picker.isPickedSkill(' /fork')).toBe(false)
   expect(forkMount.latest.current!.resume.matchesDraft(' /fork')).toBe(true)
-  // Undo restores the live skill pill, which resumes overriding Orca's /fork command.
+  // Undo restores the live skill pill, which resumes overriding Kairo's /fork command.
   act(() => {
     expect(forkMount.editor.commands.undo()).toBe(true)
   })
   expect(forkMount.latest.current!.draft).toBe('/fork /fork')
   expect(forkMount.latest.current!.picker.isPickedSkill('/fork /fork')).toBe(true)
   expect(forkMount.latest.current!.resume.matchesDraft('/fork /fork')).toBe(false)
-  // Re-delete pill and verify Send runs Orca's /fork command.
+  // Re-delete pill and verify Send runs Kairo's /fork command.
   act(() => {
     forkMount.editor.commands.setTextSelection(1)
     expect(nativeChatPromptPillKey(forkMount.editor.view, 'Delete')).toBe(true)

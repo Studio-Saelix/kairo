@@ -39,7 +39,7 @@ export async function ownerServers(
   const inherited = enabledUserServers(effective)
   const taken = new Set<string>()
   for (const [name, state] of effective) {
-    // Active entries (user or Orca bridge) and name-list disables collide with a same-named own tool.
+    // Active entries (user or Kairo bridge) and name-list disables collide with a same-named own tool.
     if (!state.disabled || state.listedOff) {
       taken.add(name)
     }

@@ -631,7 +631,7 @@
       "explanation": "Continuez, et l'agent vérifiera d'abord si sa dernière étape s'est terminée."
     },
     "restartNote": {
-      "continued": "Orca a demandé à l’agent de poursuivre après le redémarrage.",
+      "continued": "Kairo a demandé à l’agent de poursuivre après le redémarrage.",
       "refused": "Orca n'a pas pu poursuivre ce chat après le redémarrage. Envoyez un message pour le poursuivre.",
       "unconfirmed": "Orca a demandé à cet agent de poursuivre après le redémarrage, mais n'a pas pu confirmer qu'il l'a fait. Vérifiez sa dernière réponse avant d'envoyer un autre message.",
       "notConnected": "Orca n'a pas pu reconnecter ce chat après le redémarrage et n'a donc pas demandé à l'agent de poursuivre."
@@ -2403,15 +2403,15 @@
         "switch": "Publier ce chat dans Slack",
         "delete": "Supprimer de Slack",
         "channel": "Publie aussi dans le fil de {{channel}}",
-        "detailChannel": "Vos messages et les réponses envoyées par {{bot}}. Tous les membres de {{channel}} peuvent les voir. Les appels d’outils et les workers restent dans Orca.",
-        "detailExternal": "Vos messages et les réponses envoyées par {{bot}}. Tous les membres de {{channel}} peuvent les voir, y compris les personnes extérieures à votre espace de travail. Les appels d’outils et les workers restent dans Orca.",
+        "detailChannel": "Vos messages et les réponses envoyées par {{bot}}. Tous les membres de {{channel}} peuvent les voir. Les appels d’outils et les workers restent dans Kairo.",
+        "detailExternal": "Vos messages et les réponses envoyées par {{bot}}. Tous les membres de {{channel}} peuvent les voir, y compris les personnes extérieures à votre espace de travail. Les appels d’outils et les workers restent dans Kairo.",
         "detailFallback": "Publie en tant que {{bot}} avec votre nom. Mettez à jour dans Slack pour publier sous votre nom.",
-        "detailOwnDm": "Vos messages et les réponses envoyées par {{bot}}. Vous seul voyez ce DM. Les appels d’outils et les workers restent dans Orca.",
+        "detailOwnDm": "Vos messages et les réponses envoyées par {{bot}}. Vous seul voyez ce DM. Les appels d’outils et les workers restent dans Kairo.",
         "detailRemoved": "{{bot}} a été retiré du canal.",
         "detailRemovedFrom": "{{bot}} a été retiré de {{channel}}.",
-        "detailSomeonesDm": "Vos messages et les réponses envoyées par {{bot}}. La personne de ce DM les voit. Les appels d’outils et les workers restent dans Orca.",
-        "detailTheirDm": "Vos messages et les réponses envoyées par {{bot}}. {{name}} les voit dans son DM. Les appels d’outils et les workers restent dans Orca.",
-        "detailThread": "Vos messages et les réponses envoyées par {{bot}}. Tous les membres du canal peuvent les voir. Les appels d’outils et les workers restent dans Orca.",
+        "detailSomeonesDm": "Vos messages et les réponses envoyées par {{bot}}. La personne de ce DM les voit. Les appels d’outils et les workers restent dans Kairo.",
+        "detailTheirDm": "Vos messages et les réponses envoyées par {{bot}}. {{name}} les voit dans son DM. Les appels d’outils et les workers restent dans Kairo.",
+        "detailThread": "Vos messages et les réponses envoyées par {{bot}}. Tous les membres du canal peuvent les voir. Les appels d’outils et les workers restent dans Kairo.",
         "detailUnavailable": "Ce fil Slack a été supprimé ou son canal a été archivé.",
         "failed": "Non publié dans Slack",
         "failedEmpty": "Non publié dans Slack · rien à publier",
@@ -2420,9 +2420,9 @@
         "headingChannel": "Fil Slack dans {{channel}}",
         "headingDm": "DM Slack",
         "headingThread": "Fil Slack",
-        "off": "Uniquement dans Orca",
-        "offNotInChannel": "Uniquement dans Orca · absent du canal",
-        "offUnavailable": "Uniquement dans Orca · fil indisponible",
+        "off": "Uniquement dans Kairo",
+        "offNotInChannel": "Uniquement dans Kairo · absent du canal",
+        "offUnavailable": "Uniquement dans Kairo · fil indisponible",
         "ownDm": "Publie aussi dans votre DM avec {{bot}}",
         "posting": "Publication dans Slack…",
         "shortChannel": "Fil de {{channel}}",
@@ -5314,7 +5314,7 @@
         "edited": "Modifié : {{fact}}",
         "forgot": "Oublié : {{fact}}",
         "forgotMany": "{{count}} lignes oubliées",
-        "kept": "Orca · {{chat}} l'a écrasée",
+        "kept": "Kairo · {{chat}} l'a écrasée",
         "keptMany": "{{count}} lignes écrasées par d'autres chats ont été conservées",
         "keptOne": "Une ligne écrasée par un autre chat a été conservée",
         "owner": "Vous, dans les paramètres",
@@ -6746,7 +6746,7 @@
       "noUpdateOffered": "Si aucune mise à jour n'est proposée, Kairo ne peut pas fonctionner sur cet appareil."
     },
     "shellTooOld": {
-      "title": "Mettez Orca à jour pour ouvrir cet espace de travail",
+      "title": "Mettez Kairo à jour pour ouvrir cet espace de travail",
       "body": "Cette version de l'application ne peut pas ouvrir l'espace de travail qu'elle a téléchargé."
     }
   },

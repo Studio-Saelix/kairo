@@ -45,7 +45,7 @@ export function AgentCliUpdateCard({
   const groups = useAgentCliUpdateGroups()
   const prefersReducedMotion = usePrefersReducedMotion()
   const allRows = useMemo(() => groups.flatMap((group) => group.rows), [groups])
-  // A row Orca can only explain stays in the status bar list; a popup would offer nothing to do.
+  // A row Kairo can only explain stays in the status bar list; a popup would offer nothing to do.
   const rows = useMemo(() => allRows.filter((row) => !row.update?.message), [allRows])
   const offerKeys = useMemo(() => rows.flatMap((row) => agentCliUpdateOfferKey(row) ?? []), [rows])
   const [memory, setMemory] = useState<AgentCliUpdateCardMemory>(readAgentCliUpdateCardMemory)

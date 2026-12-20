@@ -72,7 +72,7 @@ function readPastedServer(
     line === null ||
     !parsed?.ok ||
     parsed.spans.some((span) => span.divergesFromShell) ||
-    // Why: Orca runs the command without a shell, so `$TOKEN` would reach the server as those letters.
+    // Why: Kairo runs the command without a shell, so `$TOKEN` would reach the server as those letters.
     expandsVariable(line, backslashEscapes)
   ) {
     throw new Error(
@@ -255,7 +255,7 @@ function mcpAddLineServer(
 /**
  * The servers a Custom server paste names: a URL, a start command, an `mcpServers` JSON block
  * (or one entry of it), or `claude mcp add` / `claude mcp add-json` / `codex mcp add` lines.
- * Names the paste chose (JSON keys, `mcp add` names) are last-wins; a name Orca made up from a URL
+ * Names the paste chose (JSON keys, `mcp add` names) are last-wins; a name Kairo made up from a URL
  * or command never replaces or gets replaced, it takes a free `-N` suffix. Throws when it names none.
  */
 export function parseMcpServersPaste(
