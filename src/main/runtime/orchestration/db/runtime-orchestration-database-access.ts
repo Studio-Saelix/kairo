@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs'
 import type { TerminalIdentityReadContext } from '../../terminal/query/terminal-identity-read-context'
 import { getWorkerTerminalAutoReleaseScheduler } from '../terminal-authority/release/worker-terminal-auto-release-scheduler'
-import { OrchestrationDb } from './orchestration-db'
+import type { OrchestrationDb } from './orchestration-db'
+import { constructOrchestrationDb, orchestrationDbClassLoaded } from './orchestration-db-class'
 import { hasOrchestrationState } from './orchestration-state-probe'
 import {
   OrchestrationDbMaintenance,
@@ -70,7 +71,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
       throw new Error('The orchestration database is closed for quit.')
     }
     if (!this._orchestrationDb) {
-      const db = new OrchestrationDb(this.orchestrationDbPath())
+      const db = constructOrchestrationDb(this.orchestrationDbPath())
       this._orchestrationDb = db
       // Preserve off-main-thread WAL checkpointing for receipt writes without arming an idle 5s poll timer.
       const checkpoints = checkpointOffMainThread(db, { pollWhenIdle: false })
@@ -94,7 +95,10 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
   getExistingOrchestrationDbForReceipts(): OrchestrationDb | null {
     // eslint-disable-next-line curly -- Keeps the early exit beside its guard.
     if (this.orchestrationDbClosedForQuit) return null
-    const existing = Boolean(this._orchestrationDb || existsSync(this.orchestrationDbPath()))
+    const file = this.orchestrationDbPath()
+    const existing = Boolean(
+      this._orchestrationDb || (existsSync(file) && orchestrationDbClassLoaded())
+    )
     return existing ? this.getOrchestrationDbForReceipts() : null
   }
 
@@ -156,7 +160,7 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
   }
 
   /** Offers restored mail a few mailboxes at a time; stops on DB close or host shutdown. */
-  private readonly restoredMailRedrive = createRuntimeRestoredMailRedrive({
+  protected readonly restoredMailRedrive = createRuntimeRestoredMailRedrive({
     hasDb: () => this._orchestrationDb !== null,
     closedForQuit: () => this.orchestrationDbClosedForQuit,
     resolveTarget: (handle) => this.resolveStructuredMailboxTarget(handle),
