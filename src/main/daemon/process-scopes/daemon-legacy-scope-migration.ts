@@ -15,6 +15,9 @@ import {
   type ScopeProbeDeps
 } from './daemon-cgroup-scope'
 
+import { readVerifiedDaemonPid } from '../endpoint/identity/daemon-pid-identity'
+import { relaxAdoptedDaemonScopeTasksMax } from './daemon-scope-tasks-max'
+
 const SYSTEMD_SCOPE_MIGRATION_TIMEOUT_MS = 5_000
 
 type SystemdScopeMigrationRunner = (
@@ -194,5 +197,30 @@ export async function migrateVerifiedLegacyDaemonScope(
     return result.code === 0 && !result.timedOut
   } catch {
     return false
+  }
+}
+
+/** Adopted healthy daemon: migrate its verified legacy scope, else lift a saturated durable scope's TasksMax. */
+export async function migrateOrRelaxAdoptedDaemonScope(args: {
+  runtimeDir: string
+  socketPath: string
+  tokenPath: string
+  pid: number | undefined
+  launchNonce: string
+  deadlineMs: number
+}): Promise<void> {
+  // Only migrate a daemon this profile has verified, never a scope-name coincidence.
+  const verified = await readVerifiedDaemonPid(args.runtimeDir, args.socketPath, args.tokenPath)
+  if (verified && (await migrateVerifiedLegacyDaemonScope(verified.pid, args.launchNonce))) {
+    console.warn(
+      `[daemon] Migrated adopted daemon PID ${verified.pid} out of a legacy app scope into a durable Kairo scope`
+    )
+  } else if (
+    args.pid !== undefined &&
+    (await relaxAdoptedDaemonScopeTasksMax(args.pid, { deadlineMs: args.deadlineMs }))
+  ) {
+    console.warn(
+      `[daemon] Lifted DefaultTasksMax on adopted daemon PID ${args.pid}'s durable scope`
+    )
   }
 }

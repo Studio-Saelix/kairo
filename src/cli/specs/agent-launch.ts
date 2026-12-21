@@ -46,15 +46,17 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['agent', 'models'],
-    summary: 'List the provider model IDs an agent can use at launch',
-    usage: 'kairo agent models --agent <id> [--worktree <selector>] [--json]',
+    summary: 'List the provider model IDs installed agents can use at launch',
+    usage: 'kairo agent models [--agent <id>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'agent', 'worktree'],
     notes: [
-      'Use a listed model ID with --model in `kairo agent launch` or `kairo orchestration worker-start`. Find agent IDs with `kairo agent installed`.',
-      'Pass --worktree to read the catalog where that workspace runs agents. A Kairo terminal uses its caller workspace by default. Other shells and explicitly selected remote servers use the connected host catalog.',
-      'On the first query, Kairo waits for the provider to list models. Some providers open a temporary discovery session. JSON includes result.models[].id, the catalog origin and its timestamp.'
+      'Omit --agent to list models across every installed agent that supports model listing, grouped by agent. Pass --agent <id> to query one agent (find IDs with `kairo agent installed`).',
+      'Use a listed model ID with --model in `kairo agent launch` or `kairo orchestration worker-start`.',
+      'Pass --worktree to read the catalog where that workspace runs agents. An Kairo terminal uses its caller workspace by default. Other shells and explicitly selected remote servers use the connected host catalog.',
+      'On the first query, Kairo waits for the provider to list models. Some providers open a temporary discovery session. With --agent, JSON includes result.models[].id, the catalog origin and its timestamp; without --agent, JSON returns an array of `{ agent, models }` entries.'
     ],
     examples: [
+      'kairo agent models',
       'kairo agent models --agent antigravity --json',
       'kairo agent models --agent pi --worktree current'
     ]

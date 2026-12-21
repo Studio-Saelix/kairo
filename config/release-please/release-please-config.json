@@ -65,5 +65,5 @@
     }
   },
   "always-update": true,
-  "pull-request-footer": "## Performance\n\nNone, because a release pull request only records changes already merged to main and adds no runtime work.\n"
+  "pull-request-footer": "## Problem\n\nChanges merged to main are not in a published release yet.\n\n## Performance\n\nNone, because a release pull request only records changes already merged to main and adds no runtime work.\n"
 }

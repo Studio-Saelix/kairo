@@ -80,8 +80,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
       updater.disableDifferentialDownload = true
       updater.setFeedURL(getGenericUpdateFeedOptions(feed.url))
       const attemptId = this.beginUpdateCheckAttempt()
-      this.markUpdateCheckLaunched(attemptId)
-      await updater.checkForUpdates()
+      await this.launchUpdateCheck(attemptId)
       this.handleSettledUpdateCheckPromise(attemptId)
     } catch (error) {
       this.userInitiatedCheck = false
@@ -182,8 +181,7 @@ export abstract class UpdaterBuildSelection extends UpdaterMenuChecks {
       console.info(`[updater] pinned to ${channel} build ${target.tag} → ${target.feedUrl}`)
       this.applyUpdateFeed(target.feedUrl, { releaseChannel: channel, useLegacyWindowsChannel })
       this.availableReleaseUrl = target.feedUrl
-      this.markUpdateCheckLaunched(attemptId)
-      await updater.checkForUpdates()
+      await this.launchUpdateCheck(attemptId)
       this.handleSettledUpdateCheckPromise(attemptId)
     } catch (error) {
       this.userInitiatedCheck = false

@@ -189,7 +189,7 @@ export function getDiagnosticBundleDescription(
   return uploadEnabled
     ? t(
         'auto.components.settings.PrivacyDiagnosticBundleControls.19ec5e29b3',
-        'Collects recent app activity and errors into a redacted file you can review before sending. Nothing is uploaded until you choose to send it.'
+        'Review a redacted file of recent activity and errors. Nothing uploads until you choose to send it.'
       )
     : t(
         'settings.diagnostics.localOnlyDescription',

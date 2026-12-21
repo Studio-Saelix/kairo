@@ -2,6 +2,10 @@
 
 <!-- One or two sentences in plain language. No jargon. What does a user notice? -->
 
+## Problem
+
+<!-- What goes wrong, for whom? -->
+
 ## What Changed
 
 <!-- Before and after as the user experiences it, plus the mechanism you changed. Keep scope tight. -->

@@ -199,14 +199,11 @@ export abstract class UpdaterReleaseFeed extends UpdaterInstallExecution {
     console.info(
       `[updater] prerelease manifest missing for ${primaryTag}; retrying once against ${url}`
     )
-    const autoUpdater = this.getAutoUpdater()
     this.applyUpdateFeed(url)
     this.userInitiatedCheck = Boolean(userInitiated)
     this.backgroundCheckLaunchPending = !userInitiated
     this.armUpdateCheckStallTimer(attemptId)
-    this.markUpdateCheckLaunched(attemptId)
-    void autoUpdater
-      .checkForUpdates()
+    void this.launchUpdateCheck(attemptId)
       .then(() => this.handleSettledUpdateCheckPromise(attemptId))
       .catch((err) => {
         if (!this.isActiveUpdateCheckAttempt(attemptId)) {

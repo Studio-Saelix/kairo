@@ -39,11 +39,12 @@ import { installOrchestrationCacheRevisions } from './cache-revisions/orchestrat
 import { installUnreadWorkerReportDispatchesSchema } from './messages/unread-worker-report-dispatches-schema'
 import { installOpenBotRequestsSchema } from './bot-requests/bot-request-open-index'
 import { WorkerDockSourcePresence } from './worker-dock-source-presence'
+import { registerOrchestrationDbClass } from './orchestration-db-class'
 
 class OrchestrationDbCore {
   readonly crewChanges = new CrewChanges()
   db!: Database.Database
-  // Keep the 32 MiB page cache warm across active read-heavy periods; shrink after 60s of write idleness.
+  // Keep the 32 MiB page cache warm across active reads and writes; shrink after 60s of idleness.
   private readonly idleShrink = new SqliteIdleShrinkTimer(60_000)
   private readonly getShrinkableDb = (): Database.Database | null => (this.closed ? null : this.db)
   workerDockSources!: WorkerDockSourcePresence
@@ -186,6 +187,7 @@ class OrchestrationDbCore {
       }
     )
     hardenOrchestrationDatabaseFiles(dbPath)
+    this.db.onActivity(() => this.idleShrink.noteActivity(this.getShrinkableDb))
     this.idleShrink.schedule(this.getShrinkableDb)
   }
 
@@ -212,6 +214,10 @@ class OrchestrationDbCore {
     }
   }
 
+  get isClosed(): boolean {
+    return this.closed
+  }
+
   /** Runs once, just before the connection closes; returns its removal. */
   onClose(listener: () => void): () => void {
     this.closeListeners.add(listener)
@@ -220,6 +226,7 @@ class OrchestrationDbCore {
 
   close(): void {
     this.closed = true
+    this.db.onActivity(null)
     this.idleShrink.clear()
     for (const listener of this.closeListeners) {
       listener()
@@ -242,3 +249,5 @@ attachOrchestrationDbMethods(OrchestrationDbCore)
 export const OrchestrationDb = OrchestrationDbCore as new (
   dbPath: (string & {}) | ':memory:'
 ) => OrchestrationDb
+
+registerOrchestrationDbClass(OrchestrationDb)
