@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState, Platform, Pressable, ScrollView, Text, View } from 'react-native'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { CRASH_REPORT_UPLOADS_CONFIGURED } from '../../../../src/shared/observability/application-observability-policy'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { MessageBox } from '../../components/composer-input/MessageBox'
 import { groupFieldStylesSheet } from '../../components/composer-input/composer-input-styles'
@@ -53,7 +54,7 @@ export function MobileCrashReportPrompt() {
   const askNext = useCallback((): void => {
     try {
       // A launch in the background (a push, on iOS) shows no sheet; ask when someone is looking.
-      if (currentAppStateStatus() !== 'active') {
+      if (!CRASH_REPORT_UPLOADS_CONFIGURED || currentAppStateStatus() !== 'active') {
         return
       }
       // One a failed send kept is not offered twice in a launch, and must not hold back the others.

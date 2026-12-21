@@ -4,6 +4,7 @@ import { Platform } from 'react-native'
 import { OrcaCrashCapture } from '../../../modules/orca-crash-capture/src'
 import { randomV4Uuid } from '../../platform/random-v4-uuid'
 import { postMobileFeedback, type MobileFeedbackPostResult } from '../mobile-feedback-post'
+import { CRASH_REPORT_UPLOADS_CONFIGURED } from '../../../../src/shared/observability/application-observability-policy'
 import { crashErrorName, crashMessageLine, crashRouteLabel } from './crash-message-line'
 import { normalizeCrashStack } from './crash-stack-frames'
 import {
@@ -285,6 +286,9 @@ export async function submitMobileCrashReport(
   report: MobileCrashReport,
   notes: string
 ): Promise<MobileFeedbackPostResult> {
+  if (!CRASH_REPORT_UPLOADS_CONFIGURED) {
+    return { ok: false, error: 'request failed' }
+  }
   return postMobileFeedback({
     feedback: formatMobileCrashReportText(report, notes),
     submissionType: 'crash',
