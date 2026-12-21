@@ -67,6 +67,16 @@ export type BrowserSnapshotDelta =
 /** A passkey (WebAuthn) request the page is waiting on; Kairo's browser has no UI to complete it. */
 export type BrowserPasskeyRequest = { origin: string }
 
+export type BrowserAuthNoticeKind = 'http-auth-error' | 'sign-in-page' | 'not-found-sign-in-prompt'
+
+export type BrowserAuthNotice = {
+  kind: BrowserAuthNoticeKind
+  httpStatus?: number
+  profileId: string
+  profileLabel: string
+  importedFrom?: string
+}
+
 export type BrowserSnapshotResult = {
   browserPageId: string
   snapshot: string | BrowserSnapshotDelta
@@ -74,6 +84,8 @@ export type BrowserSnapshotResult = {
   refs: BrowserSnapshotRef[]
   url: string
   title: string
+  httpStatus?: number
+  authNotice?: BrowserAuthNotice
   passkeyRequest?: BrowserPasskeyRequest
 }
 
@@ -82,6 +94,10 @@ export type BrowserActionEffects = {
   /** Set only when the action changed them. */
   url?: string
   title?: string
+  /** Set when the settled page has an HTTP error status (>= 400). */
+  httpStatus?: number
+  /** Set when a settled navigation looks like a sign-in wall or auth-gated error. */
+  authNotice?: BrowserAuthNotice
   /** A navigation was still loading at the settle cap, so no page changes are listed. */
   loading?: boolean
   loadError?: string
@@ -174,6 +190,8 @@ export type BrowserTabInfo = {
   url: string
   title: string
   active: boolean
+  /** Main-frame committed HTTP status code when live and > 0; absent for non-HTTP or unloaded tabs. */
+  httpStatus?: number
   loadError?: BrowserLoadError | null
   certificateFailure?: BrowserCertificateFailure | null
   worktreeId?: string | null
@@ -218,10 +236,13 @@ export type BrowserTabProfileCloneResult = {
 
 export type BrowserProfileListResult = {
   profiles: BrowserSessionProfile[]
+  /** Configured default profile for new tabs (`null` = built-in `'default'`). Older runtimes omit it. */
+  defaultProfileId?: string | null
   executorRuntimeId?: string
 }
 export type BrowserProfileCreateResult = { profile: BrowserSessionProfile | null }
 export type BrowserProfileDeleteResult = { deleted: boolean; profileId: string }
+export type { BrowserProfileSetDefaultResult } from '../workspaces/browser-workspace-types'
 export type BrowserDetectedProfileInfo = { name: string; directory: string; account?: string }
 
 export type BrowserDetectedInfo = {

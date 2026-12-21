@@ -99,6 +99,9 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
         activeView: state.previousViewBeforeSpace
       })),
     openSkillsPage: () => {
+      if (!get().settings?.skillsPageAvailable) {
+        return
+      }
       if (!isMainWindow()) {
         routeAppViewToMainWindow({ view: 'skills' })
         return
@@ -118,6 +121,9 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
     botTemplateSelected: null,
     selectBotTemplate: (templateId) => set({ botTemplateSelected: templateId }),
     openSkillShare: (link) => {
+      if (!get().settings?.skillsPageAvailable) {
+        return
+      }
       get().recordViewVisit('skills')
       set((state) => ({
         activeView: 'skills',
@@ -128,6 +134,9 @@ export function createUiViewActions(set: UISliceSet, get: UISliceGet): Partial<U
     },
     clearPendingSkillShare: () => set({ pendingSkillShareLink: null }),
     openSkillsSharedLinks: () => {
+      if (!get().settings?.skillsPageAvailable) {
+        return
+      }
       get().recordViewVisit('skills')
       set((state) => ({
         activeView: 'skills',

@@ -24,7 +24,7 @@
 <h3 align="center"><a href="https://orca.dev/download"><ins>Download Kairo</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Explore bots →</ins></a></h3>
 
 <p align="center">
-  <img src="docs/assets/readme-hero.jpg" alt="Kairo desktop app with a coordinator agent running worker agents in parallel workspaces, and the Kairo mobile app in the corner" width="960" />
+  <img src="docs/assets/readme-hero.jpg" alt="Kairo desktop app with bots, an agent chat, a diff and its changed files, and the Kairo mobile app in front showing the same fix in a bot chat" width="960" />
 </p>
 
 ## Features
@@ -307,6 +307,8 @@ Pair with your desktop app to monitor and steer your agents from your phone.
 - **WeChat:** Scan to join the Kairo community WeChat group.
 
   <img src="docs/assets/wechat-qr.png" alt="WeChat QR code for the Kairo community group" width="160" />
+
+  If the group is full, check back in 24 hours.
 
 - **Feedback &amp; Ideas:** We ship fast. Missing something? [Request a new feature](https://github.com/stablyai/orca/issues).
 - **Privacy:** See the [privacy &amp; telemetry docs](https://orca.dev/docs/telemetry) for what anonymous usage data Kairo collects and how to opt out.

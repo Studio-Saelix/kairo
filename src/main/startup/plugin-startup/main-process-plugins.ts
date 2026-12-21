@@ -45,6 +45,10 @@ import {
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
 import { PLUGIN_INSTALL_STATS_CONFIGURED } from '../../../shared/application-external-services-policy'
 import {
+  livePluginChordCommands,
+  setPluginChordCommands
+} from '../../plugins/commands/plugin-chord-claims'
+import {
   createPluginAutoUpdateStartupController,
   createPluginEffectiveEnablementSync
 } from './plugin-startup-background-tasks'
@@ -157,6 +161,10 @@ export async function initializeMainProcessPlugins(
       bundledPluginRoot
     })
     const pluginService = core.pluginService
+    setPluginChordCommands(() => {
+      const service = core.pluginService
+      return service ? livePluginChordCommands(service.contentPacks.commands.list(), service) : []
+    })
     const pluginAutoUpdater = new LazyPluginAutoUpdater({
       core,
       store,

@@ -138,7 +138,8 @@ try {
   }
 } finally {
   stopServersFrom(install)
-  rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+  // SIGKILLed servers can still be exiting and writing while the larger install tree is removed.
+  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
 }
 
 function verifyChecksum() {

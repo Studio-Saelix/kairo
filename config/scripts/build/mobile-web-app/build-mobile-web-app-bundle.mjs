@@ -45,6 +45,11 @@ import {
 } from './mobile-web-app-page-styles.mjs'
 import { PAGE_GLOBALS_BANNER, bannerOnlyWhereScriptsRunFirst } from './page-globals-banner.mjs'
 import {
+  buildWithSourceMaps,
+  shippedSourceMapsOrNone,
+  writeMobileWebSourceMaps
+} from './mobile-web-source-maps.mjs'
+import {
   ROUTE_ENTRY_NAMESPACE,
   entryStaticClosure,
   isScriptOutput,
@@ -57,13 +62,12 @@ const mobileDir = join(projectDir, 'mobile')
 const defaultAppDir = join(mobileDir, 'app')
 const entryPoint = join(mobileDir, 'web-entry', 'index.tsx')
 // Use packager guard’s output directory or independent constants can drift into missing packaged bundles.
-const { MOBILE_WEB_BUNDLE_DIR: defaultOutDir } = createRequire(import.meta.url)(
-  '../../desktop-distribution/runtime-verification/verify-packaged-mobile-web-bundle.cjs'
-)
+const require = createRequire(import.meta.url)
+const {
+  MOBILE_WEB_BUNDLE_DIR: defaultOutDir
+} = require('../../desktop-distribution/runtime-verification/verify-packaged-mobile-web-bundle.cjs')
 // The desktop serves this page, so a dark switch the desktop was built with reaches it too.
-const { turnedOnDarkBuildDefines } = createRequire(import.meta.url)(
-  '../../../dark-build-switches.cjs'
-)
+const { turnedOnDarkBuildDefines } = require('../../../dark-build-switches.cjs')
 
 // Tie each Metro/RN-Web shim to the option implementing it so missing options fail with the shim’s name.
 export const MOBILE_WEB_APP_SHIMS = [
@@ -303,7 +307,7 @@ export function mobileWebAppBuildOptions(
     mainFields: ['browser', 'module', 'main'],
     charset: 'utf8',
     legalComments: 'none',
-    // Omit maps carrying absolute checkout paths; keep unhashed/unwritten metafile for output/import classification.
+    // No maps here: the shipped build adds external ones (buildWithSourceMaps). Keep unhashed/unwritten metafile for output/import classification.
     sourcemap: false,
     metafile: true,
     logLevel: 'silent',
@@ -364,7 +368,7 @@ export function mobileWebAppBuildOptions(
       'process.env.NODE_ENV': '"production"',
       'process.env.EXPO_OS': '"web"',
       'process.env.EXPO_ROUTER_IMPORT_MODE': '"sync"',
-      ...createRequire(import.meta.url)('../kairo-cloud-defines.cjs').kairoCloudBuildDefines(),
+      ...require('../kairo-cloud-defines.cjs').kairoCloudBuildDefines(),
       // Named on the page an older iPhone gets instead of the app.
       'process.env.ORCA_IOS_MINIMUM': JSON.stringify(readMobileIosMinimum()),
       // Only a switch asked for: an off build stays byte-identical, and its switch reads off.
@@ -539,7 +543,7 @@ export async function buildMobileWebAppScripts(routes) {
   const sharedModules = sharedModulesToMerge(split.metafile, entryOutputPath)
   const anchoredLazyModules = lazyModulesToAnchor(split.metafile, entryOutputPath)
   const catalogKeep = catalogKeyFilter(await pageCatalogKeyEvidence(split.metafile, mobileDir))
-  const result = await esbuild.build(
+  const result = await buildWithSourceMaps(
     mobileWebAppBuildOptions(routes, sharedModules, anchoredLazyModules, catalogKeep)
   )
   return { ...result, catalogKeep }
@@ -553,6 +557,7 @@ export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
   const entryOutputPath = entryOutput(result.metafile)
   const outputFiles = bannerOnlyWhereScriptsRunFirst(result.metafile, result.outputFiles)
   const renamed = renameOutputsByContent(result.metafile, outputFiles)
+  const sourceMaps = shippedSourceMapsOrNone(result, outputFiles, renamed, projectDir)
   const entry = renamed.get(basename(entryOutputPath))
   const byName = (left, right) => (left.name < right.name ? -1 : 1)
   const others = [...renamed.entries()]
@@ -566,6 +571,7 @@ export async function bundleMobileWebApp({ appDir = defaultAppDir } = {}) {
   const catalogOutputs = localeCatalogOutputs(result.metafile)
   return {
     script: entry.bytes,
+    sourceMaps,
     chunks,
     images,
     catalogChunks: chunks.filter(({ emittedName }) => catalogOutputs.has(emittedName)),
@@ -618,7 +624,7 @@ export async function buildMobileWebAppBundle({
     desktopVersion,
     protocolWindow,
     // scriptFacts: entryStaticBytes, entryStaticAssets, chunkCount and routeChunks, returned as they are.
-    { script, chunks, images, catalogChunks, routeKeys, catalogKeep, ...scriptFacts },
+    { script, sourceMaps, chunks, images, catalogChunks, routeKeys, catalogKeep, ...scriptFacts },
     scrollbarStyle
   ] = await Promise.all([
     readDesktopVersion(),
@@ -668,6 +674,7 @@ export async function buildMobileWebAppBundle({
   })
   return {
     manifest,
+    sourceMaps,
     outDir,
     routeKeys,
     ...scriptFacts,
@@ -686,8 +693,12 @@ if (isDirectInvocation(import.meta.url, process.argv[1])) {
     process.exit(1)
   }
   try {
-    const { manifest, outDir, routeKeys, entryStaticBytes, chunkCount } =
+    const { manifest, sourceMaps, outDir, routeKeys, entryStaticBytes, chunkCount } =
       await buildMobileWebAppBundle({ brotli: true })
+    await writeMobileWebSourceMaps({ outDir, sourceMaps, manifest, projectDir }).catch((error) => {
+      // Maps are published for crash reports; the page ships without them.
+      console.warn(`[build-mobile-web-app-bundle] no source maps written: ${error.message}`)
+    })
     console.log(
       `[build-mobile-web-app-bundle] OK — ${String(routeKeys.length)} route(s), ` +
         `${String(chunkCount)} chunk(s), ${String(entryStaticBytes)} bytes before the first route, ` +

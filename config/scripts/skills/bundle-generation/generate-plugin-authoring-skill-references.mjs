@@ -459,7 +459,11 @@ export async function buildPluginAuthoringReferences(repoRoot = REPO_ROOT) {
   }
   return Object.entries(files).map(([name, content]) => ({
     path: path.join(repoRoot, ...REFERENCE_DIR, name),
-    content
+    // Sources keep upstream's product name in prose; identifiers such as OrcaWorkerApi stay.
+    content: content
+      .replace(/\b([Aa])n Orca\b/g, '$1 Kairo')
+      .replace(/\bOrca\b/g, 'Kairo')
+      .replace(/\bORCA\b/g, 'KAIRO')
   }))
 }
 

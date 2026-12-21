@@ -39,10 +39,10 @@ export type PluginHookFiles = { agent: PluginHookAgent; paths: string[] }
 export type PluginHookRemoval = PluginHookFiles & { error: string | null }
 
 // Kairo-owned plugin files carry a distinct marker, never the shared hook env names.
-const OPENCODE_MARKER = '@kairo-managed-opencode-plugin'
+export const OPENCODE_MARKER = '@kairo-managed-opencode-plugin'
 const PI_MARKER = '@kairo-managed-pi-extension'
-const OPENCODE_PLUGIN_FILES = [ORCA_OPENCODE_PLUGIN_FILE, 'kairo-opencode2-status.js']
-const PI_EXTENSION_FILES = [
+export const OPENCODE_PLUGIN_FILES = [ORCA_OPENCODE_PLUGIN_FILE, 'kairo-opencode2-status.js']
+export const PI_EXTENSION_FILES = [
   ORCA_PI_EXTENSION_FILE,
   ORCA_PI_PREFILL_EXTENSION_FILE,
   ORCA_PI_AGENT_STATUS_EXTENSION_FILE
