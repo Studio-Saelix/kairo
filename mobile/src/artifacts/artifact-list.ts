@@ -2,8 +2,8 @@ import * as z from 'zod'
 import { defineRpcOperation } from '../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
 
-// Kairo Cloud serves shares from its own configurable origin, so only the scheme and /a/<slug> path are checked.
-export const SHARE_URL_PATTERN = /^https:\/\/[^/?#\s]+\/a\/[A-Za-z0-9_-]{1,128}$/
+// Kairo Cloud serves shares from its own configurable origin, so only an https hostname (no userinfo) and the /a/<slug> path are checked.
+export const SHARE_URL_PATTERN = /^https:\/\/[A-Za-z0-9.-]+(?::\d{1,5})?\/a\/[A-Za-z0-9_-]{1,128}$/
 
 const item = z
   .object({
