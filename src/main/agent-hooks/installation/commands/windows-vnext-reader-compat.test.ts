@@ -54,105 +54,105 @@ const psBody = (
 
 describe('v-next Windows pane-guarded hook command reader compatibility', () => {
   it('recognizes, replaces without duplicating, and removes every v-next Windows form across all agents', () => {
-    const devHooks = 'C:\\Users\\dev\\.orca\\agent-hooks'
-    const spHooks = 'C:\\Users\\Alice Smith\\.orca\\agent-hooks'
-    const uniHooks = 'C:\\Users\\李\\.orca\\agent-hooks'
-    const pctHooks = 'C:\\Users\\B %B\\.orca\\agent-hooks'
+    const devHooks = 'C:\\Users\\dev\\.kairo\\agent-hooks'
+    const spHooks = 'C:\\Users\\Alice Smith\\.kairo\\agent-hooks'
+    const uniHooks = 'C:\\Users\\李\\.kairo\\agent-hooks'
+    const pctHooks = 'C:\\Users\\B %B\\.kairo\\agent-hooks'
     const userHook = { type: 'command' as const, command: 'echo user-hook', timeout: 10 }
 
     // 1. Guarded cmd forms (unquoted caret, quoted, shell-neutral, argv, cmd-inline) + #65488 caret.
     const cmdCases: [string, string][] = [
       [
         'antigravity-pre-tool-use.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c (${PANE_CMD} exit 0) ^& if exist ${devHooks}\\antigravity-pre-tool-use.cmd (call ${devHooks}\\antigravity-pre-tool-use.cmd 2^>nul ^|^| exit /b 0)`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c (${PANE_CMD} exit 0) ^& if exist ${devHooks}\\kairo-antigravity-pre-tool-use.cmd (call ${devHooks}\\kairo-antigravity-pre-tool-use.cmd 2^>nul ^|^| exit /b 0)`
       ],
       [
         'antigravity-stop.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c (${PANE_CMD} (echo {}^& exit 0)) ^& if exist ${devHooks}\\antigravity-stop.cmd (call ${devHooks}\\antigravity-stop.cmd 2^>nul ^|^| exit /b 0) else (echo {})`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c (${PANE_CMD} (echo {}^& exit 0)) ^& if exist ${devHooks}\\kairo-antigravity-stop.cmd (call ${devHooks}\\kairo-antigravity-stop.cmd 2^>nul ^|^| exit /b 0) else (echo {})`
       ],
       [
         'antigravity-stop.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c if exist ${devHooks}\\antigravity-stop.cmd (call ${devHooks}\\antigravity-stop.cmd 2^>nul ^|^| exit /b 0) else (echo {})`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c if exist ${devHooks}\\kairo-antigravity-stop.cmd (call ${devHooks}\\kairo-antigravity-stop.cmd 2^>nul ^|^| exit /b 0) else (echo {})`
       ],
       [
         'antigravity-tui-state.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\antigravity-tui-state.cmd (call ${devHooks}\\antigravity-tui-state.cmd 2>nul || exit /b 0)"`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-antigravity-tui-state.cmd (call ${devHooks}\\kairo-antigravity-tui-state.cmd 2>nul || exit /b 0)"`
       ],
       [
         'copilot-hook.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\copilot-hook.cmd (call ${devHooks}\\copilot-hook.cmd SessionStart 2>nul || exit /b 0) else (echo {})"`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\kairo-copilot-hook.cmd (call ${devHooks}\\kairo-copilot-hook.cmd SessionStart 2>nul || exit /b 0) else (echo {})"`
       ],
       [
         'gemini-hook.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\gemini-hook.cmd (call ${devHooks}\\gemini-hook.cmd 2>nul || exit /b 0) else (echo {})"`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\kairo-gemini-hook.cmd (call ${devHooks}\\kairo-gemini-hook.cmd 2>nul || exit /b 0) else (echo {})"`
       ],
       [
         'grok-hook.cmd',
-        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\grok-hook.cmd (call ${devHooks}\\grok-hook.cmd 2>nul || exit /b 0)"`
+        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-grok-hook.cmd (call ${devHooks}\\kairo-grok-hook.cmd 2>nul || exit /b 0)"`
       ],
       [
         'codebuddy-hook.cmd',
-        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\codebuddy-hook.cmd (call ${devHooks}\\codebuddy-hook.cmd 2>nul || exit /b 0) else (echo {})"`
+        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\kairo-codebuddy-hook.cmd (call ${devHooks}\\kairo-codebuddy-hook.cmd 2>nul || exit /b 0) else (echo {})"`
       ],
       [
         'claude-hook.cmd',
-        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\orca-agent-hook.exe (call ${devHooks}\\orca-agent-hook.exe claude 2>nul || exit /b 0) else (echo {})"`
+        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\kairo-agent-hook.exe (call ${devHooks}\\kairo-agent-hook.exe claude 2>nul || exit /b 0) else (echo {})"`
       ],
       [
         'claude-hook.cmd',
-        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\claude-hook.cmd (call ${devHooks}\\claude-hook.cmd 2>nul || exit /b 0) else (echo {})"`
+        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\kairo-claude-hook.cmd (call ${devHooks}\\kairo-claude-hook.cmd 2>nul || exit /b 0) else (echo {})"`
       ],
       [
         'claude-statusline.cmd',
-        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\claude-statusline.cmd (call ${devHooks}\\claude-statusline.cmd 2>nul || exit /b 0)"`
+        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-claude-statusline.cmd (call ${devHooks}\\kairo-claude-statusline.cmd 2>nul || exit /b 0)"`
       ],
       [
         'jcode-hook.cmd',
-        `'C:\\Windows\\System32\\cmd.exe' /d /v:off /c (${PANE_CMD} exit 0) & if exist '${spHooks}\\jcode-hook.cmd' (call '${spHooks}\\jcode-hook.cmd' 2>nul || exit /b 0)`
+        `'C:\\Windows\\System32\\cmd.exe' /d /v:off /c (${PANE_CMD} exit 0) & if exist '${spHooks}\\kairo-jcode-hook.cmd' (call '${spHooks}\\kairo-jcode-hook.cmd' 2>nul || exit /b 0)`
       ],
       [
         'jcode-hook.cmd',
-        `'C:\\Windows\\System32\\cmd.exe' /d /v:off /c (${PANE_CMD} exit 0) & if exist '${uniHooks}\\jcode-hook.cmd' (call '${uniHooks}\\jcode-hook.cmd' 2>nul || exit /b 0)`
+        `'C:\\Windows\\System32\\cmd.exe' /d /v:off /c (${PANE_CMD} exit 0) & if exist '${uniHooks}\\kairo-jcode-hook.cmd' (call '${uniHooks}\\kairo-jcode-hook.cmd' 2>nul || exit /b 0)`
       ],
       [
         'cursor-before-submit-prompt-hook.cmd',
-        `(${PANE_CMD} (echo {"continue":true}& exit 0)) & if exist ${devHooks}\\cursor-before-submit-prompt-hook.cmd (call ${devHooks}\\cursor-before-submit-prompt-hook.cmd 2>nul || exit /b 0) else (echo {"continue":true})`
+        `(${PANE_CMD} (echo {"continue":true}& exit 0)) & if exist ${devHooks}\\kairo-cursor-before-submit-prompt-hook.cmd (call ${devHooks}\\kairo-cursor-before-submit-prompt-hook.cmd 2>nul || exit /b 0) else (echo {"continue":true})`
       ],
       [
         'cursor-hook.cmd',
-        `(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\cursor-hook.cmd (call ${devHooks}\\cursor-hook.cmd 2>nul || exit /b 0) else (echo {})`
+        `(${PANE_CMD} (echo {}& exit 0)) & if exist ${devHooks}\\kairo-cursor-hook.cmd (call ${devHooks}\\kairo-cursor-hook.cmd 2>nul || exit /b 0) else (echo {})`
       ],
       [
         'kiro-hook.cmd',
-        `(${PANE_CMD} exit 0) & if exist ${devHooks}\\kiro-hook.cmd (call ${devHooks}\\kiro-hook.cmd 2>nul || exit /b 0)`
+        `(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-kiro-hook.cmd (call ${devHooks}\\kairo-kiro-hook.cmd 2>nul || exit /b 0)`
       ],
       [
         'kimi-hook.cmd',
-        `(${PANE_CMD} exit 0) & if exist ${devHooks}\\kimi-hook.cmd (call ${devHooks}\\kimi-hook.cmd 2>nul || exit /b 0)`
+        `(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-kimi-hook.cmd (call ${devHooks}\\kairo-kimi-hook.cmd 2>nul || exit /b 0)`
       ],
       [
         'droid-hook.cmd',
-        `(${PANE_CMD} exit 0) & if exist ${devHooks}\\droid-hook.cmd (call ${devHooks}\\droid-hook.cmd 2>nul || exit /b 0)`
+        `(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-droid-hook.cmd (call ${devHooks}\\kairo-droid-hook.cmd 2>nul || exit /b 0)`
       ],
       [
         'command-code-hook.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\command-code-hook.cmd (call ${devHooks}\\command-code-hook.cmd 2>nul || exit /b 0)"`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-command-code-hook.cmd (call ${devHooks}\\kairo-command-code-hook.cmd 2>nul || exit /b 0)"`
       ],
       [
         'devin-hook.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\devin-hook.cmd (call ${devHooks}\\devin-hook.cmd 2>nul || exit /b 0)"`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-devin-hook.cmd (call ${devHooks}\\kairo-devin-hook.cmd 2>nul || exit /b 0)"`
       ],
       [
         'dsh-hook.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\dsh-hook.cmd (call ${devHooks}\\dsh-hook.cmd 2>nul || exit /b 0)"`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-dsh-hook.cmd (call ${devHooks}\\kairo-dsh-hook.cmd 2>nul || exit /b 0)"`
       ],
       [
         'muse-hook.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\muse-hook.cmd (call ${devHooks}\\muse-hook.cmd 2>nul || exit /b 0)"`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-muse-hook.cmd (call ${devHooks}\\kairo-muse-hook.cmd 2>nul || exit /b 0)"`
       ],
       [
         'zcode-hook.cmd',
-        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\zcode-hook.cmd (call ${devHooks}\\zcode-hook.cmd 2>nul || exit /b 0)"`
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-zcode-hook.cmd (call ${devHooks}\\kairo-zcode-hook.cmd 2>nul || exit /b 0)"`
       ]
     ]
     for (const [script, cmd] of cmdCases) {
@@ -163,23 +163,32 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
 
     // 2. Encoded PowerShell forms (pane-guarded, inline-prefixed, and Claude B %B native exe).
     const cursorSpPrompt = encodePs(
-      `${psPane('{"continue":true}')}try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch {}; [Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; $env:ORCA_CURSOR_HOOK_RESPONSE = '{"continue":true}'; if (Test-Path -LiteralPath '${spHooks}\\cursor-hook.cmd' -PathType Leaf) { & '${spHooks}\\cursor-hook.cmd'; exit $LASTEXITCODE }; Write-Output '{"continue":true}'; exit 0`,
+      `${psPane('{"continue":true}')}try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch {}; [Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; $env:ORCA_CURSOR_HOOK_RESPONSE = '{"continue":true}'; if (Test-Path -LiteralPath '${spHooks}\\kairo-cursor-hook.cmd' -PathType Leaf) { & '${spHooks}\\kairo-cursor-hook.cmd'; exit $LASTEXITCODE }; Write-Output '{"continue":true}'; exit 0`,
       `(${PANE_CMD} (echo {"continue":true}& exit 0)) & `
     )
     const cursorSpStop = encodePs(
-      `${psPane('{}')}try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch {}; [Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; $env:ORCA_CURSOR_HOOK_RESPONSE = '{}'; if (Test-Path -LiteralPath '${spHooks}\\cursor-hook.cmd' -PathType Leaf) { & '${spHooks}\\cursor-hook.cmd'; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`,
+      `${psPane('{}')}try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch {}; [Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; $env:ORCA_CURSOR_HOOK_RESPONSE = '{}'; if (Test-Path -LiteralPath '${spHooks}\\kairo-cursor-hook.cmd' -PathType Leaf) { & '${spHooks}\\kairo-cursor-hook.cmd'; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`,
       `(${PANE_CMD} (echo {}& exit 0)) & `
     )
     const psCases: [string, string][] = [
       ['cursor-hook.cmd', cursorSpPrompt],
       ['cursor-hook.cmd', cursorSpStop],
-      ['kiro-hook.cmd', encodePs(psBody(`${spHooks}\\kiro-hook.cmd`), `(${PANE_CMD} exit 0) & `)],
-      ['kimi-hook.cmd', encodePs(psBody(`${spHooks}\\kimi-hook.cmd`), `(${PANE_CMD} exit 0) & `)],
-      ['droid-hook.cmd', encodePs(psBody(`${spHooks}\\droid-hook.cmd`), `(${PANE_CMD} exit 0) & `)],
+      [
+        'kiro-hook.cmd',
+        encodePs(psBody(`${spHooks}\\kairo-kiro-hook.cmd`), `(${PANE_CMD} exit 0) & `)
+      ],
+      [
+        'kimi-hook.cmd',
+        encodePs(psBody(`${spHooks}\\kairo-kimi-hook.cmd`), `(${PANE_CMD} exit 0) & `)
+      ],
+      [
+        'droid-hook.cmd',
+        encodePs(psBody(`${spHooks}\\kairo-droid-hook.cmd`), `(${PANE_CMD} exit 0) & `)
+      ],
       [
         'copilot-hook.cmd',
         encodePs(
-          psBody(`${spHooks}\\copilot-hook.cmd`, {
+          psBody(`${spHooks}\\kairo-copilot-hook.cmd`, {
             env: "$env:ORCA_COPILOT_HOOK_EVENT = 'SessionStart'; ",
             fallback: '{}'
           })
@@ -187,15 +196,22 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       ],
       [
         'antigravity-stop.cmd',
-        encodePs(psBody(`${spHooks}\\antigravity-stop.cmd`, { fallback: '{"decision":""}' }))
+        encodePs(psBody(`${spHooks}\\kairo-antigravity-stop.cmd`, { fallback: '{"decision":""}' }))
       ],
-      ['gemini-hook.cmd', encodePs(psBody(`${spHooks}\\gemini-hook.cmd`, { fallback: '{}' }))],
-      ['grok-hook.cmd', encodePs(psBody(`${spHooks}\\grok-hook.cmd`))],
-      ['jcode-hook.cmd', encodePs(psBody(`${pctHooks}\\jcode-hook.cmd`))],
+      [
+        'gemini-hook.cmd',
+        encodePs(psBody(`${spHooks}\\kairo-gemini-hook.cmd`, { fallback: '{}' }))
+      ],
+      ['grok-hook.cmd', encodePs(psBody(`${spHooks}\\kairo-grok-hook.cmd`))],
+      ['jcode-hook.cmd', encodePs(psBody(`${pctHooks}\\kairo-jcode-hook.cmd`))],
       [
         'claude-hook.cmd',
         encodePs(
-          psBody(`${pctHooks}\\orca-agent-hook.exe`, { arg: 'claude', fallback: '{}', drain: true })
+          psBody(`${pctHooks}\\kairo-agent-hook.exe`, {
+            arg: 'claude',
+            fallback: '{}',
+            drain: true
+          })
         )
       ]
     ]
@@ -207,7 +223,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
 
     // 3. Unencoded PowerShell for Qwen Code, Qoder, and Qoder CN.
     for (const script of ['qwen-code-hook.cmd', 'qoder-hook.cmd', 'qoder-cn-hook.cmd']) {
-      const unencoded = `${psPane('{}')}$scriptPath = Join-Path $env:USERPROFILE '.orca\\agent-hooks\\${script}'; if (Test-Path -LiteralPath $scriptPath -PathType Leaf) { & $scriptPath; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
+      const unencoded = `${psPane('{}')}$scriptPath = Join-Path $env:USERPROFILE '.kairo\\agent-hooks\\kairo-${script}'; if (Test-Path -LiteralPath $scriptPath -PathType Leaf) { & $scriptPath; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
       const m = createManagedCommandMatcher(script)
       expect(m(unencoded), script).toBe(true)
       expect(
@@ -237,9 +253,9 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       timeout: 10
     })
     for (const sr of ['C:\\Windows', 'D:\\', 'D:\\Custom Windows', 'D:\\Fenêtres']) {
-      const h = vNextNative(sr, `${spHooks}\\orca-agent-hook.exe`)
+      const h = vNextNative(sr, `${spHooks}\\kairo-agent-hook.exe`)
       expect(parseWindowsNativeHookGuard(h.command, h.args)).toEqual({
-        exePath: `${spHooks}\\orca-agent-hook.exe`,
+        exePath: `${spHooks}\\kairo-agent-hook.exe`,
         agent: 'claude'
       })
     }
@@ -248,13 +264,13 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const claudePlan = getClaudeManagedHookPlan('2.1.353')
     const mainClaudeHook = {
       type: 'command' as const,
-      command: `${devHooks}\\claude-hook.cmd`,
+      command: `${devHooks}\\kairo-claude-hook.cmd`,
       timeout: 10
     }
     const vNextClaudeCfg = {
       hooks: {
         Stop: [
-          { hooks: [vNextNative('C:\\Windows', `${spHooks}\\orca-agent-hook.exe`), userHook] }
+          { hooks: [vNextNative('C:\\Windows', `${spHooks}\\kairo-agent-hook.exe`), userHook] }
         ],
         UserPromptSubmit: [{ hooks: [{ type: 'command' as const, command: cmdCases[8][1] }] }]
       },
@@ -275,10 +291,10 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     expect(
       applyManagedStatusLine(
         vNextClaudeCfg,
-        `${devHooks}\\claude-statusline.cmd`,
+        `${devHooks}\\kairo-claude-statusline.cmd`,
         'claude-statusline.cmd'
       ).statusLine
-    ).toEqual({ type: 'command', command: `${devHooks}\\claude-statusline.cmd` })
+    ).toEqual({ type: 'command', command: `${devHooks}\\kairo-claude-statusline.cmd` })
     expect(
       removeManagedStatusLine(vNextClaudeCfg, 'claude-statusline.cmd').config.statusLine
     ).toBeUndefined()
@@ -311,7 +327,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const kiroV3 = {
       hooks: [
         {
-          name: 'orca-agent-status-agentSpawn',
+          name: 'kairo-agent-status-agentSpawn',
           trigger: 'agentSpawn',
           action: { type: 'command', command: cmdCases[15][1] }
         },
@@ -344,12 +360,12 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     )
 
     // 6. Runtime-home v-next Windows pane guard (and main emitters remain unchanged).
-    const mainRt = wrapRuntimeHomeHookCommand('claude-hook', { neutralJsonWhenMissing: true })
+    const mainRt = wrapRuntimeHomeHookCommand('kairo-claude-hook', { neutralJsonWhenMissing: true })
     const vNextRt = mainRt.replace(
       'msys*|cygwin*|win32*) if [ -f ',
       'msys*|cygwin*|win32*) if [ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ] && [ -f '
     )
-    const vNextStatusRt = wrapRuntimeHomeHookCommand('claude-statusline')
+    const vNextStatusRt = wrapRuntimeHomeHookCommand('kairo-claude-statusline')
       .replace(
         'msys*|cygwin*|win32*) if [ -f ',
         'msys*|cygwin*|win32*) if [ -n "${ORCA_PANE_KEY-}${ORCA_AGENT_PANE-}" ] && [ -f '
@@ -362,13 +378,13 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     expect(createManagedCommandMatcher('claude-statusline.cmd')(vNextStatusRt)).toBe(true)
     expect(mainRt).not.toContain('msys*|cygwin*|win32*) if [ -n "${ORCA_PANE_KEY-}')
     expect(
-      buildWindowsGuardedCmdHookCommand(`${devHooks}\\antigravity-stop.cmd`, {
+      buildWindowsGuardedCmdHookCommand(`${devHooks}\\kairo-antigravity-stop.cmd`, {
         env: { SystemRoot: 'C:\\Windows' }
       })
     ).not.toContain('ORCA_PANE_KEY')
     // Drive-root SystemRoot (D:\ -> D:/System32/WindowsPowerShell/v1.0/powershell.exe) encoded fallbacks.
     const driveRootPs = encodePs(
-      psBody(`${spHooks}\\claude-hook.cmd`, { fallback: '{}', drain: true })
+      psBody(`${spHooks}\\kairo-claude-hook.cmd`, { fallback: '{}', drain: true })
     ).replace('C:/Windows/System32/', 'D:/System32/')
     const driveRootCfg = {
       hooks: {
@@ -385,7 +401,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     ).toBe(true)
 
     expect(
-      buildWindowsNativeHookGuard(`${devHooks}\\orca-agent-hook.exe`, 'claude', {
+      buildWindowsNativeHookGuard(`${devHooks}\\kairo-agent-hook.exe`, 'claude', {
         SystemRoot: 'C:\\Windows'
       })?.args
     ).not.toContain('ORCA_PANE_KEY')
@@ -398,8 +414,8 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
   })
 
   it('preserves user-edited v-next lookalikes and stays linear on malformed inputs', () => {
-    const devHooks = 'C:\\Users\\dev\\.orca\\agent-hooks'
-    const spHooks = 'C:\\Users\\Alice Smith\\.orca\\agent-hooks'
+    const devHooks = 'C:\\Users\\dev\\.kairo\\agent-hooks'
+    const spHooks = 'C:\\Users\\Alice Smith\\.kairo\\agent-hooks'
     const mClaude = createManagedCommandMatcher('claude-hook.cmd')
     const mCursor = isCursorManagedCommand
     const mGrok = createManagedCommandMatcher('grok-hook.cmd')
@@ -407,7 +423,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const mCopilot = createManagedCommandMatcher('copilot-hook.cmd')
 
     const cursorSpPrompt = encodePs(
-      `${psPane('{"continue":true}')}try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch {}; [Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; $env:ORCA_CURSOR_HOOK_RESPONSE = '{"continue":true}'; if (Test-Path -LiteralPath '${spHooks}\\cursor-hook.cmd' -PathType Leaf) { & '${spHooks}\\cursor-hook.cmd'; exit $LASTEXITCODE }; Write-Output '{"continue":true}'; exit 0`,
+      `${psPane('{"continue":true}')}try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch {}; [Console]::InputEncoding = New-Object System.Text.UTF8Encoding; $OutputEncoding = [Console]::InputEncoding; $env:ORCA_CURSOR_HOOK_RESPONSE = '{"continue":true}'; if (Test-Path -LiteralPath '${spHooks}\\kairo-cursor-hook.cmd' -PathType Leaf) { & '${spHooks}\\kairo-cursor-hook.cmd'; exit $LASTEXITCODE }; Write-Output '{"continue":true}'; exit 0`,
       `(${PANE_CMD} (echo {"continue":true}& exit 0)) & `
     )
     const editEnc = (cmd: string, a: string, b: string) =>
@@ -433,15 +449,15 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
 
     // Guarded Antigravity rejects injected ORCA_ANTIGRAVITY_EVENT; unguarded pwsh native exe stays user-owned.
     const agyEdited = encodePs(
-      psBody(`${spHooks}\\antigravity-stop.cmd`, {
+      psBody(`${spHooks}\\kairo-antigravity-stop.cmd`, {
         env: "$env:ORCA_ANTIGRAVITY_EVENT = 'Mine'; ",
         fallback: '{"decision":""}'
       })
     )
     const unguardedPwshNative = encodePs(
-      `try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch {}; if (Test-Path -LiteralPath '${spHooks}\\orca-agent-hook.exe' -PathType Leaf) { & '${spHooks}\\orca-agent-hook.exe' 'claude'; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
+      `try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force -ErrorAction SilentlyContinue } catch {}; if (Test-Path -LiteralPath '${spHooks}\\kairo-agent-hook.exe' -PathType Leaf) { & '${spHooks}\\kairo-agent-hook.exe' 'claude'; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
     ).replace(PS_EXE, 'C:/Tools/pwsh.exe')
-    const envBeforePanePayload = `$env:ORCA_COPILOT_HOOK_EVENT = 'Stop'; ${psPane('{}')}if (Test-Path -LiteralPath '${spHooks}\\copilot-hook.cmd' -PathType Leaf) { & '${spHooks}\\copilot-hook.cmd' 'Stop'; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
+    const envBeforePanePayload = `$env:ORCA_COPILOT_HOOK_EVENT = 'Stop'; ${psPane('{}')}if (Test-Path -LiteralPath '${spHooks}\\kairo-copilot-hook.cmd' -PathType Leaf) { & '${spHooks}\\kairo-copilot-hook.cmd' 'Stop'; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
     expect(mAgyStop(agyEdited)).toBe(false)
     expect(mClaude(unguardedPwshNative)).toBe(false)
     expect(mCopilot(encodePs(envBeforePanePayload))).toBe(false)
@@ -451,7 +467,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
 
     expect(
       mGrok(
-        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\grok-hook.cmd (call ${devHooks}\\grok-hook.cmd mine 2>nul || exit /b 0)"`
+        `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-grok-hook.cmd (call ${devHooks}\\kairo-grok-hook.cmd mine 2>nul || exit /b 0)"`
       )
     ).toBe(false)
 
@@ -459,9 +475,9 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const driveRootPs = (script: string) =>
       encodePs(script).replace(PS_EXE, 'D:/System32/WindowsPowerShell/v1.0/powershell.exe')
     const copilotDriveStop = driveRootPs(
-      psBody(`${spHooks}\\copilot-hook.cmd`, { arg: 'Stop', fallback: '{}' })
+      psBody(`${spHooks}\\kairo-copilot-hook.cmd`, { arg: 'Stop', fallback: '{}' })
     )
-    const copilotCurrentStop = `C:\\Windows\\System32\\cmd.exe /d /c ${devHooks}\\copilot-hook.cmd Stop`
+    const copilotCurrentStop = `C:\\Windows\\System32\\cmd.exe /d /c ${devHooks}\\kairo-copilot-hook.cmd Stop`
     const rawNonArrayArgs: { command: string; args?: string[] } = JSON.parse(
       JSON.stringify({ command: copilotDriveStop, args: 'mine' })
     )
@@ -512,7 +528,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       )
     ).toBe(false)
     const agyAltCmd = driveRootPs(
-      psBody(`${spHooks}\\antigravity-stop.cmd`, { fallback: '{"decision":""}' })
+      psBody(`${spHooks}\\kairo-antigravity-stop.cmd`, { fallback: '{"decision":""}' })
     )
     const agyAltBundle = {
       PostAgent: [
@@ -528,7 +544,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       )
     ).toBe(false)
     const agyAltConfig = {
-      'orca-status': {
+      'kairo-status': {
         PostAgent: [
           { bash: agyAltCmd, args: ['mine'] },
           { bash: agyAltCmd, Args: ['mine'] },
@@ -537,7 +553,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       }
     }
     expect(removeInstalledConfig(agyAltConfig)).toBe(true)
-    expect(agyAltConfig['orca-status'].PostAgent).toEqual([
+    expect(agyAltConfig['kairo-status'].PostAgent).toEqual([
       { bash: agyAltCmd, args: ['mine'] },
       { bash: agyAltCmd, Args: ['mine'] }
     ])
@@ -545,7 +561,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const nestedStringArgsHook: { type: 'command'; command: string; args?: string[] } = JSON.parse(
       JSON.stringify({
         type: 'command',
-        command: driveRootPs(psBody(`${spHooks}\\claude-hook.cmd`, { fallback: '{}' })),
+        command: driveRootPs(psBody(`${spHooks}\\kairo-claude-hook.cmd`, { fallback: '{}' })),
         args: 'mine'
       })
     )
@@ -559,7 +575,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     expect(removeManagedHooks(claudeNestedConfig, 'claude-hook.cmd').changed).toBe(false)
     const claudeApplied = applyManagedHooks(
       claudeNestedConfig,
-      () => ({ type: 'command', command: `${devHooks}\\claude-hook.cmd` }),
+      () => ({ type: 'command', command: `${devHooks}\\kairo-claude-hook.cmd` }),
       'claude-hook.cmd',
       getClaudeManagedHookPlan('2.1.353'),
       false
@@ -571,7 +587,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const statusWithArgs = {
       statusLine: {
         type: 'command',
-        command: `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\claude-statusline.cmd (call ${devHooks}\\claude-statusline.cmd 2>nul || exit /b 0)"`,
+        command: `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-claude-statusline.cmd (call ${devHooks}\\kairo-claude-statusline.cmd 2>nul || exit /b 0)"`,
         args: ['mine']
       }
     }
@@ -580,11 +596,11 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const kiroWithArgs = {
       hooks: [
         {
-          name: 'orca-agent-status-agentSpawn',
+          name: 'kairo-agent-status-agentSpawn',
           trigger: 'agentSpawn',
           action: {
             type: 'command',
-            command: `(${PANE_CMD} exit 0) & if exist ${devHooks}\\kiro-hook.cmd (call ${devHooks}\\kiro-hook.cmd 2>nul || exit /b 0)`,
+            command: `(${PANE_CMD} exit 0) & if exist ${devHooks}\\kairo-kiro-hook.cmd (call ${devHooks}\\kairo-kiro-hook.cmd 2>nul || exit /b 0)`,
             args: ['mine']
           }
         }
@@ -595,20 +611,20 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     )
     const extExe = [{ command: 'C:\\Tools\\agent-hooks\\orca-agent-hook.exe', args: ['claude'] }]
     expect(removeManagedCommands(extExe, mClaude)).toHaveLength(1)
-    const badNat = `/d /v:off /c 2>nul ${devHooks}\\orca-agent-hook.exe claude || (echo {}& exit 0)`
+    const badNat = `/d /v:off /c 2>nul ${devHooks}\\kairo-agent-hook.exe claude || (echo {}& exit 0)`
     expect(parseWindowsNativeHookGuard('X:\\Tools\\cmd.exe', badNat.split(' '))).toBeNull()
 
     // Cmd-wrapped encoded PowerShell forms (shell-neutral, quoted, argv, unquoted) and Copilot event/arg parity.
     const copEnv = "$env:ORCA_COPILOT_HOOK_EVENT = 'Stop'; "
     const copB = (env: string, arg?: string) =>
-      psBody(`${spHooks}\\copilot-hook.cmd`, { env, arg, fallback: '{}' })
-    const psSn = psBody(`${spHooks}\\claude-hook.cmd`, { fallback: '{}' })
+      psBody(`${spHooks}\\kairo-copilot-hook.cmd`, { env, arg, fallback: '{}' })
+    const psSn = psBody(`${spHooks}\\kairo-claude-hook.cmd`, { fallback: '{}' })
     const psCop = copB(copEnv, 'Stop')
     const psCopMis = copB(copEnv, 'SessionStart')
     const psCopLeg = copB(copEnv)
     const psCopDup = copB(`${copEnv}${copEnv}`, 'Stop')
-    const psJc = psBody('C:\\Users\\B %B\\.orca\\agent-hooks\\jcode-hook.cmd')
-    const psAgy = psBody(`${spHooks}\\antigravity-pre-tool-use.cmd`)
+    const psJc = psBody('C:\\Users\\B %B\\.kairo\\agent-hooks\\kairo-jcode-hook.cmd')
+    const psAgy = psBody(`${spHooks}\\kairo-antigravity-pre-tool-use.cmd`)
     const snWrap = `C:/Windows/System32/cmd.exe /d/v:off/c "(${PANE_CMD} (echo {}& exit 0)) & ${encodePs(psSn)}"`
     const qWrap = `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} (echo {}& exit 0)) & ${encodePs(psCop)}"`
     const qWrapMis = `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} (echo {}& exit 0)) & ${encodePs(psCopMis)}"`
@@ -628,7 +644,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     const snDr = `D:/System32/cmd.exe /d/v:off/c "(${PANE_CMD} (echo {}& exit 0)) & ${driveRootPs(psSn)}"`
     expect(mClaude(snDr)).toBe(true)
     const legacyPs = encodePs(
-      `if (Test-Path -LiteralPath '${spHooks}\\claude-hook.cmd' -PathType Leaf) { & '${spHooks}\\claude-hook.cmd'; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
+      `if (Test-Path -LiteralPath '${spHooks}\\kairo-claude-hook.cmd' -PathType Leaf) { & '${spHooks}\\kairo-claude-hook.cmd'; exit $LASTEXITCODE }; Write-Output '{}'; exit 0`
     )
     const badCmdPs = [
       snWrap.replace('C:/Windows', 'D:/Windows'),
@@ -637,21 +653,23 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     ]
     expect(badCmdPs.some(mClaude)).toBe(false)
     const curEnv = "$env:ORCA_CURSOR_HOOK_RESPONSE = '{}'; "
-    const curPs = encodePs(psBody(`${spHooks}\\cursor-hook.cmd`, { env: curEnv, fallback: '{}' }))
+    const curPs = encodePs(
+      psBody(`${spHooks}\\kairo-cursor-hook.cmd`, { env: curEnv, fallback: '{}' })
+    )
     const badCurCmd = `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(${PANE_CMD} (echo {}& exit 0)) & ${curPs}"`
     expect(mCursor(badCurCmd)).toBe(false)
 
     // Edited runtime-home case arms, POSIX operands, empty PS fallback, and malformed elif chains stay preserved.
-    const rt = wrapRuntimeHomeHookCommand('claude-hook', { neutralJsonWhenMissing: true })
+    const rt = wrapRuntimeHomeHookCommand('kairo-claude-hook', { neutralJsonWhenMissing: true })
     expect(
       [
         rt.replace('case "${HOME-}" in ', 'case "${HOME-}" in /custom) echo user ;; '),
         rt.replace(
-          '/bin/sh "${HOME-}/.orca/agent-hooks/claude-hook.sh"',
+          '/bin/sh "${HOME-}/.kairo/agent-hooks/kairo-claude-hook.sh"',
           '/bin/sh "/custom/agent-hooks/claude-hook.sh"'
         ),
         rt.replace(
-          '[ -f "${HOME-}/.orca/agent-hooks/claude-hook.sh" ]',
+          '[ -f "${HOME-}/.kairo/agent-hooks/kairo-claude-hook.sh" ]',
           '[ -f "/custom/agent-hooks/claude-hook.sh" ]'
         ),
         `${rt.slice(0, rt.lastIndexOf(' ;; *) ') + 7)}if ${'[ -n "${HOME-}" ]; then /agent-hooks/claude-hook.sh; elif '.repeat(2000)}bad; then bad; fi ;; esac; fi`,

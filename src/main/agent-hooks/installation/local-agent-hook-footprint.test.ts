@@ -270,7 +270,7 @@ describe('readLocalAgentHookFootprint', () => {
       }
       const before = snapshotTree(home)
       await install(home)
-      for (const rel of ['.orca', 'userData', join('.config', 'orca')]) {
+      for (const rel of ['.kairo', '.orca', 'userData', join('.config', 'orca')]) {
         rmSync(join(home, rel), { recursive: true, force: true })
       }
       const changed = Object.entries(snapshotTree(home))
@@ -329,7 +329,7 @@ describe('readLocalAgentHookFootprint', () => {
         statusLine: { type: 'command', command: 'bash ~/.local/bin/claude-statusline.sh' },
         hooks: {
           Stop: [
-            { command: 'echo my-orca-agent-status-widget' },
+            { command: 'echo my-kairo-agent-status-widget' },
             { command: `powershell -EncodedCommand ${benignPs}` }
           ]
         }
@@ -341,7 +341,7 @@ describe('readLocalAgentHookFootprint', () => {
     )
     writeFile(
       join(home, '.hermes', 'config.yaml'),
-      'plugins:\n  enabled:\n    - my-orca-status-widget\n'
+      'plugins:\n  enabled:\n    - my-kairo-status-widget\n'
     )
     writeFile(join(home, '.config', 'opencode', 'tui.json'), '{"plugin":["my-tui-plugin"]}\n')
     writeFile(join(home, '.zshrc'), 'export PATH="$HOME/.local/bin:$PATH"\n')
@@ -484,7 +484,7 @@ describe('readLocalAgentHookFootprint', () => {
     expect(lowerWin.hasInvalidOverride).toBe(false)
     expect(
       lowerWin.fileProbes.some(
-        (p) => p.path.includes('C:\\custom') && p.path.endsWith('orca-titlebar-spinner.ts')
+        (p) => p.path.includes('C:\\custom') && p.path.endsWith('kairo-titlebar-spinner.ts')
       )
     ).toBe(true)
 
@@ -556,10 +556,10 @@ describe('readLocalAgentHookFootprint', () => {
       [
         'truncated dsh marker',
         '.dsh/cordis.patch.yml',
-        '# >>> orca-managed-dsh-hooks (managed by Orca; do not edit) >>>\n'
+        '# >>> kairo-managed-dsh-hooks (managed by Kairo; do not edit) >>>\n'
       ],
-      ['grok cleanup marker', '.grok/hooks/orca-status.json.orca-cleaned-symlink', '{}'],
-      ['nul amp plugin', '.config/amp/plugins/orca-agent-status.ts', Buffer.alloc(32)],
+      ['grok cleanup marker', '.grok/hooks/kairo-status.json.orca-cleaned-symlink', '{}'],
+      ['nul amp plugin', '.config/amp/plugins/kairo-agent-status.ts', Buffer.alloc(32)],
       [
         'encoded ps',
         '.claude/settings.json',
@@ -568,7 +568,7 @@ describe('readLocalAgentHookFootprint', () => {
       ['shared config .bak', '.claude/settings.json.bak', stopCmd(CLAUDE_CMD)],
       [
         'orca-named .bak',
-        '.codex/orca-agent-status.config.toml.bak',
+        '.codex/kairo-agent-status.config.toml.bak',
         '# BEGIN ORCA AGENT STATUS HOOKS\n'
       ]
     ]
@@ -577,7 +577,7 @@ describe('readLocalAgentHookFootprint', () => {
         [
           'hermes profile yaml',
           '.hermes/profiles/work/config.yaml',
-          'plugins:\n  enabled:\n    - orca-status\n'
+          'plugins:\n  enabled:\n    - kairo-status\n'
         ],
         [
           'kiro list hook',
@@ -587,7 +587,7 @@ describe('readLocalAgentHookFootprint', () => {
         [
           'kiro v3 hook name',
           '.kiro/agents/custom.json',
-          '{"hooks":[{"name":"orca-agent-status-SessionStart","action":{"command":"echo ok"}}]}'
+          '{"hooks":[{"name":"kairo-agent-status-SessionStart","action":{"command":"echo ok"}}]}'
         ]
       )
     }
@@ -606,7 +606,7 @@ describe('readLocalAgentHookFootprint', () => {
         'pi launch settings',
         (h) => {
           const dir = join(h, 'custom-pi')
-          writeFile(join(dir, 'extensions', 'orca-titlebar-spinner.ts'), '')
+          writeFile(join(dir, 'extensions', 'kairo-titlebar-spinner.ts'), '')
           return { agentDefaultEnv: { pi: { PI_CODING_AGENT_DIR: dir } } }
         }
       ],

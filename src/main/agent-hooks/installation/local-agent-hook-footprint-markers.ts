@@ -56,7 +56,7 @@ const WHOLE_NAME_MARKERS = [
   'ORCA_ANTIGRAVITY_EVENT',
   'ORCA_COPILOT_HOOK_EVENT'
 ]
-const PREFIX_MARKERS = [OPENCODE_MARKER, 'orca-agent-status', 'orca-agent-hook-form=']
+const PREFIX_MARKERS = [OPENCODE_MARKER, 'kairo-agent-status', 'kairo-agent-hook-form=']
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const alternation = (values: readonly string[]): string =>
   [...new Set(values.map((value) => escapeRegExp(value.toLowerCase())))].join('|')

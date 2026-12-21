@@ -5,7 +5,7 @@ import { openDirectorySync } from '../../open-directory'
 
 export type OrcaRootTrace = 'absent' | 'present' | 'unknown'
 
-// Check saved markers first (1 stat); Windows treats any existing Orca folder as a trace.
+// Check saved markers first (1 stat); Windows treats any existing Kairo folder as a trace.
 export function readOrcaRootTrace(
   roots: readonly string[],
   savedProfileMarkers: readonly string[] = [],
@@ -43,7 +43,7 @@ export const savedOrcaProfileMarkers = (userDataPath: string): string[] =>
     join(userDataPath, name)
   )
 
-export const ORCA_FOLDER_NAMES = ['orca', 'Orca', 'orca-dev', 'orca-dev-wt']
+export const ORCA_FOLDER_NAMES = ['kairo', 'Kairo', 'kairo-dev', 'kairo-dev-wt']
 export const ORCA_FOLDER_PARENTS = ['.config', '.local/share', 'Library/Application Support']
 
 export function knownOrcaAccountRoots(
@@ -72,8 +72,8 @@ export function knownOrcaAccountRoots(
   return [
     ...new Set([
       ...inheritedRoots,
-      join(home, '.orca'),
-      join(home, '.orca-remote'),
+      join(home, '.kairo'),
+      join(home, '.kairo-remote'),
       ...parents.flatMap((parent) => ORCA_FOLDER_NAMES.map((name) => join(parent, name)))
     ])
   ]

@@ -42,7 +42,7 @@ type AgentFootprintSpec = {
 
 const SETTINGS = 'settings.json'
 export const HERMES_PLUGIN_PATH = `plugins/${HERMES_PLUGIN_NAME}`
-const GROK_HOOK = 'hooks/orca-status.json'
+const GROK_HOOK = 'hooks/kairo-status.json'
 const GROK_FILES = [GROK_HOOK, `${GROK_HOOK}${GROK_SYMLINK_CLEANUP_MARKER_SUFFIX}`]
 const cliSettingsSpec = (
   homeDir: string,
@@ -60,7 +60,7 @@ const AGENT_SPECS: Record<AgentHookTarget, AgentFootprintSpec> = {
   codex: {
     homeDir: '.codex',
     configFiles: ['hooks.json', 'config.toml'],
-    orcaNamedFiles: ['orca-agent-status.config.toml'],
+    orcaNamedFiles: ['kairo-agent-status.config.toml'],
     homeEnv: ['CODEX_HOME']
   },
   qoder: cliSettingsSpec('.qoder', ['QODER_CONFIG_DIR'], 'QODER_CLI_HOME'),
@@ -81,7 +81,7 @@ const AGENT_SPECS: Record<AgentHookTarget, AgentFootprintSpec> = {
   },
   'command-code': { homeDir: '.commandcode', configFiles: [SETTINGS] },
   grok: { homeDir: '.grok', orcaNamedFiles: GROK_FILES, homeEnv: ['GROK_HOME'] },
-  copilot: { homeDir: '.copilot', orcaNamedFiles: ['hooks/orca.json'], homeEnv: ['COPILOT_HOME'] },
+  copilot: { homeDir: '.copilot', orcaNamedFiles: ['hooks/kairo.json'], homeEnv: ['COPILOT_HOME'] },
   hermes: {
     homeDir: '.hermes',
     configFiles: ['config.yaml'],

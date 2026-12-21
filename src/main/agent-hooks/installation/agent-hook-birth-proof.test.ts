@@ -247,7 +247,7 @@ it('stays legacy and writes nothing when the local footprint reader finds an exi
   mkdirSync(join(home, '.claude'), { recursive: true })
   writeFileSync(
     join(home, '.claude', 'settings.json'),
-    JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: 'orca-agent-status stop' }] }] } })
+    JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: 'kairo-agent-status stop' }] }] } })
   )
   const store = createAsyncTestStore(scope)
   await startProof(store, { readFootprint: localFootprint(home) })
@@ -577,13 +577,13 @@ it('treats every Orca data root, inherited custom root, SQLite-only entry, and s
     'user-data/orca-profile-index.json.bak',
     'user-data/orca-data.json',
     'user-data/orca-profile-state.sqlite',
-    'home/.orca/marker',
-    'home/.orca-remote/marker',
-    'home/.config/orca/x',
-    'home/.local/share/Orca/x',
-    'home/Library/Application Support/orca-dev/x',
-    'xdg-cfg/orca-dev-wt/x',
-    'xdg-data/orca/x',
+    'home/.kairo/marker',
+    'home/.kairo-remote/marker',
+    'home/.config/kairo/x',
+    'home/.local/share/Kairo/x',
+    'home/Library/Application Support/kairo-dev/x',
+    'xdg-cfg/kairo-dev-wt/x',
+    'xdg-data/kairo/x',
     'custom-A/orca-profile-index.json',
     'custom-legacy/orca-profile-index.json'
   ]
@@ -627,6 +627,6 @@ it('treats every Orca data root, inherited custom root, SQLite-only entry, and s
     'win32'
   )
   expect(readOrcaRootTrace(winRoots, [], false)).toBe('absent')
-  mkdirSync(join(winHome, 'AppData', 'Roaming', 'orca'), { recursive: true })
+  mkdirSync(join(winHome, 'AppData', 'Roaming', 'kairo'), { recursive: true })
   expect(readOrcaRootTrace(winRoots, [], false)).toBe('present')
 })

@@ -99,7 +99,7 @@ function createFakeBin(dir: string, name: string): string {
 }
 
 function managedScriptFileName(agent: string): string {
-  return process.platform === 'win32' ? `${agent}-hook.cmd` : `${agent}-hook.sh`
+  return process.platform === 'win32' ? `kairo-${agent}-hook.cmd` : `kairo-${agent}-hook.sh`
 }
 
 describe('managed hook selection', () => {
@@ -155,7 +155,7 @@ describe('managed hook selection', () => {
     const waiting = { agentHookAdmission: AGENT_HOOK_BIRTH_ADMISSION, agentCmdOverrides: overrides }
     expect(await installManagedAgentHooks(waiting, { agents: TEST_AGENTS })).toEqual([])
     expect(readFileSync(cursorConfigPath, 'utf8')).toBe(sentinel)
-    expect(existsSync(join(testHome, '.orca'))).toBe(false)
+    expect(existsSync(join(testHome, '.kairo'))).toBe(false)
 
     const live: AgentHookInstallStatus[] = TEST_AGENTS.map((agent) => ({
       agent,
@@ -183,7 +183,7 @@ describe('managed hook selection', () => {
       ['kimi', 'not_installed', undefined],
       ['openclaude', 'not_installed', undefined]
     ])
-    const scriptDir = join(testHome, '.orca', 'agent-hooks')
+    const scriptDir = join(testHome, '.kairo', 'agent-hooks')
     mkdirSync(scriptDir, { recursive: true })
     const cursorScript = join(scriptDir, managedScriptFileName('cursor'))
     writeFileSync(cursorScript, 'untouched')
@@ -219,7 +219,7 @@ describe('managed hook selection', () => {
     await Promise.all([install, remove])
     const config = join(testHome, '.kimi-code', 'config.toml')
     const contents = existsSync(config) ? readFileSync(config, 'utf8') : ''
-    expect(contents).not.toContain('orca-managed-kimi-hooks')
+    expect(contents).not.toContain('kairo-managed-kimi-hooks')
     await expect(
       installManagedAgentHooks(settings, {
         agents: ['kimi'],
@@ -241,7 +241,7 @@ describe('managed hook selection', () => {
       { ...admitted, agentCmdOverrides: overrides },
       { agents: ['kimi'] }
     )
-    expect(readFileSync(path, 'utf8')).toContain('orca-managed-kimi-hooks')
+    expect(readFileSync(path, 'utf8')).toContain('kairo-managed-kimi-hooks')
     await applyAgentStatusHooksEnabled(
       true,
       {
@@ -262,7 +262,7 @@ describe('managed hook selection', () => {
     const runtimeHomePath = join(testHome, 'managed')
     mkdirSync(systemHomePath)
     mkdirSync(runtimeHomePath)
-    const retired = codexStopHook('/bin/sh "/old/agent-hooks/codex-hook.sh"')
+    const retired = codexStopHook('/bin/sh "/old/.kairo/agent-hooks/kairo-codex-hook.sh"')
     const systemHooks = join(systemHomePath, 'hooks.json')
     const runtimeHooks = join(runtimeHomePath, 'hooks.json')
     writeFileSync(systemHooks, retired)
