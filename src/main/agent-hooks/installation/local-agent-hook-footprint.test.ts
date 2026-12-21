@@ -558,7 +558,7 @@ describe('readLocalAgentHookFootprint', () => {
         '.dsh/cordis.patch.yml',
         '# >>> kairo-managed-dsh-hooks (managed by Kairo; do not edit) >>>\n'
       ],
-      ['grok cleanup marker', '.grok/hooks/kairo-status.json.orca-cleaned-symlink', '{}'],
+      ['grok cleanup marker', '.grok/hooks/kairo-status.json.kairo-cleaned-symlink', '{}'],
       ['nul amp plugin', '.config/amp/plugins/kairo-agent-status.ts', Buffer.alloc(32)],
       [
         'encoded ps',

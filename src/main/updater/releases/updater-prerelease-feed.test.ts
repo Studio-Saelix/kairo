@@ -7,7 +7,7 @@ vi.mock('../../network/http-client', () => ({
   getMainHttpClient: () => ({ fetch: mainHttpFetchMock, proxySession: () => null })
 }))
 
-const RELEASES = 'https://github.com/stablyai/orca/releases'
+const RELEASES = 'https://github.com/Studio-Saelix/kairo/releases'
 const NOW = Date.parse('2026-12-18T20:00:00Z')
 
 function serveFeed(entries: { tag: string; updated: string }[]): void {

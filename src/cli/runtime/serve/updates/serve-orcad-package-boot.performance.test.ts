@@ -16,7 +16,7 @@ async function packageBootCommands(unrelatedDirs: number, active: boolean): Prom
     '{"schemaVersion":3}'
   )
   for (let i = 0; i < unrelatedDirs; i++) {
-    await mkdir(join(profile.userDataPath, '.orca-remote', `orcad-0.0.${i}+aaaaaaaaaaaa`))
+    await mkdir(join(profile.userDataPath, '.kairo-remote', `orcad-0.0.${i}+aaaaaaaaaaaa`))
   }
   if (!active) {
     await profile.writeRecord({ active: null, activeAppVersion: undefined })

@@ -54,7 +54,7 @@ afterEach(async () => {
 async function orphanedExtractionJournal(): Promise<string> {
   const ownerToken = randomUUID()
   const destinationRoot = join(stateDirectory, 'skills')
-  const extractionPath = join(destinationRoot, `.orca-skill-extract-${ownerToken}`)
+  const extractionPath = join(destinationRoot, `.kairo-skill-extract-${ownerToken}`)
   await mkdir(join(stateDirectory, 'extraction-journals'), { recursive: true })
   await writeFile(
     join(stateDirectory, 'extraction-journals', `${ownerToken}.json`),
@@ -100,7 +100,7 @@ it("leaves a live install's extraction to that install", async () => {
 async function stagedDeleteJournal(name: string): Promise<string> {
   const skillsRoot = join(stateDirectory, 'skills')
   const canonicalPath = join(skillsRoot, name)
-  const stagedPath = join(skillsRoot, `.${name}.orca-skill-delete-kept`)
+  const stagedPath = join(skillsRoot, `.${name}.kairo-skill-delete-kept`)
   await writeSkillDeleteJournal(stateDirectory, {
     schemaVersion: 1,
     operation: 'delete',

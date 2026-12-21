@@ -48,7 +48,7 @@ export function renderBotBlockWithChatApps(
     return sections.block
   }
   const hasSlack = chatApps.includes('slack')
-  const extraLines = buildNonSlackChatAppLines('orca', chatApps)
+  const extraLines = buildNonSlackChatAppLines('kairo', chatApps)
   if (hasSlack && extraLines.length === 0) {
     return sections.block
   }

@@ -47,7 +47,8 @@ export abstract class UpdaterSignatureGate extends UpdaterCheckState {
    * flag only for that registration, then fail closed until the async gate passes.
    */
   protected armQuitInstallHandler(): void {
-    if (!this.autoUpdater) {
+    // Arming a team-deferred mac download would make MacUpdater replace what macOS already prepared.
+    if (!this.autoUpdater || this.macTeamDownloadDeferred) {
       return
     }
     this.autoUpdater.autoInstallOnAppQuit = true

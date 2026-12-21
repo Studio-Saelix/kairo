@@ -188,7 +188,7 @@ export type BotRulesOwner = Pick<Bot, 'name'> & BotChatAppLinks & BotWakeConnect
 
 /** Short lines for connected non-Slack chat apps with an available entry point, built per bot outside the shared cache. */
 export const botChatAppLines = (chatApps: readonly ChatAppSource[] | undefined): string[] =>
-  buildNonSlackChatAppLines('orca', chatApps)
+  buildNonSlackChatAppLines('kairo', chatApps)
 
 export function buildBotPreamble(
   input: {

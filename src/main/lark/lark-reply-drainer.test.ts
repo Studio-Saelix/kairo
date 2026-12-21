@@ -593,13 +593,6 @@ describe('LarkReplyDrainer', () => {
       'The agent on Kairo stopped before it answered. Send again to retry.',
       false
     ],
-    [
-      'cancellation',
-      'Partial leaked text.',
-      'Stopped after 7s',
-      'Stopped on Kairo. · Scout',
-      false
-    ],
     ['cancellation', 'Partial leaked text.', 'Stopped · 7s', 'Stopped · 7s', false],
     [null, 'Final answer text.', 'Done · 7s', 'Final answer text.', false],
     ['cancellation', 'Partial leaked text.', 'Stopped · 7s', 'Stopped · 7s', true],

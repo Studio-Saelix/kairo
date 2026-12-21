@@ -44,7 +44,7 @@ async function fixture(): Promise<{
   canonicalDirectory: string
   file: string
 }> {
-  const home = await mkdtemp(join(tmpdir(), 'orca-skill-delete-service-'))
+  const home = await mkdtemp(join(tmpdir(), 'kairo-skill-delete-service-'))
   roots.push(home)
   const canonicalDirectory = join(home, '.agents', 'skills', 'demo')
   await mkdir(canonicalDirectory, { recursive: true })
@@ -108,7 +108,7 @@ describe('deleteSkills', () => {
   it('finishes a delete journal startup kept before reusing its slot', async () => {
     const { home, stateDirectory, canonicalDirectory, file } = await fixture()
     const skillsRoot = join(home, '.agents', 'skills')
-    const keptStaging = join(skillsRoot, '.demo.orca-skill-delete-kept')
+    const keptStaging = join(skillsRoot, '.demo.kairo-skill-delete-kept')
     await mkdir(keptStaging)
     await writeSkillDeleteJournal(stateDirectory, {
       schemaVersion: 1,
@@ -141,7 +141,7 @@ describe('deleteSkills', () => {
     const { home, stateDirectory, canonicalDirectory, file } = await fixture()
     const skillsRoot = join(home, '.agents', 'skills')
     const otherSpelling = join(skillsRoot, 'Demo')
-    const otherStaging = join(skillsRoot, '.Demo.orca-skill-delete-kept')
+    const otherStaging = join(skillsRoot, '.Demo.kairo-skill-delete-kept')
     await mkdir(otherStaging)
     const journalPath = skillDeleteJournalPath(stateDirectory, canonicalDirectory)
     await mkdir(join(journalPath, '..'), { recursive: true })

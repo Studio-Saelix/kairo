@@ -1,5 +1,6 @@
 import { EventEmitter, once } from 'node:events'
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import type * as UpdateSignature from '../signed-update/update-signature'
 import type * as FsPromises from 'node:fs/promises'
 import { createRequire, Module } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -24,7 +25,7 @@ vi.mock('node:fs/promises', async (original) => {
     run: (...args: Args) => Promise<Result>
   ) => {
     return async (...args: Args): Promise<Result> => {
-      if (fault.call === call && String(args[0]).includes('com.stablyai.orca.ShipIt')) {
+      if (fault.call === call && String(args[0]).includes('io.saelix.kairo.ShipIt')) {
         throw Object.assign(new Error(fault.code), { code: fault.code })
       }
       return run(...args)
@@ -54,6 +55,11 @@ vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => li
 vi.mock('../releases/updater-prerelease-feed', () => ({
   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: ['v1.1.0'] })
 }))
+// Kairo release builds verify a downloaded artifact's signature; this harness has no artifact.
+vi.mock('../signed-update/update-signature', async (original) => ({
+  ...(await original<typeof UpdateSignature>()),
+  verifyKairoUpdateSignature: async () => ({ ok: true, kid: 'test' })
+}))
 vi.mock('../releases/updater-changelog', () => ({ fetchChangelog: async () => null }))
 vi.mock('../nudges/nudge-campaign', () => ({ fetchNudge: async () => null }))
 vi.mock('../updater-lifecycle-diagnostics', () => ({ recordUpdaterLifecycle: () => {} }))
@@ -69,7 +75,7 @@ vi.mock('./macos-update-running-instances', () => ({
 const requireHere = createRequire(import.meta.url)
 const electronId = createRequire(requireHere.resolve('electron-updater')).resolve('electron')
 const SHIPIT_RUNNING =
-  '/Applications/Orca.app/Contents/Frameworks/Squirrel.framework/Resources/ShipIt com.stablyai.orca.ShipIt /state'
+  '/Applications/Kairo.app/Contents/Frameworks/Squirrel.framework/Resources/ShipIt io.saelix.kairo.ShipIt /state'
 
 /** Squirrel.Mac as MacUpdater sees it. Electron announces the quit inside quitAndInstall, before closing windows. */
 class FakeSquirrel extends EventEmitter {
@@ -119,12 +125,12 @@ const { platform, execPath } = process
 
 beforeEach(async () => {
   home = mkdtempSync(join(tmpdir(), 'orca-mac-restart-'))
-  cache = join(home, 'Library', 'Caches', 'com.stablyai.orca.ShipIt')
-  coordination = join(home, 'Library', 'Application Support', 'orca', 'bundle-coordination')
+  cache = join(home, 'Library', 'Caches', 'io.saelix.kairo.ShipIt')
+  coordination = join(home, 'Library', 'Application Support', 'Kairo', 'bundle-coordination')
   vi.stubEnv('HOME', home)
   vi.stubEnv('USERPROFILE', home)
   Object.defineProperty(process, 'platform', { value: 'darwin' })
-  process.execPath = '/Applications/Orca.app/Contents/MacOS/Orca'
+  process.execPath = '/Applications/Kairo.app/Contents/MacOS/Kairo'
   vi.useFakeTimers({ now: 0, toFake: ['setTimeout', 'clearTimeout', 'Date'] })
   vi.clearAllMocks()
   policy = undefined

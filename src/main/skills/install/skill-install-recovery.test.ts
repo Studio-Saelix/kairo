@@ -280,7 +280,7 @@ describe('skill install recovery', () => {
       ...update,
       signal: controller.signal,
       filesystem: abortAfterRenamingCanonical(canonicalPath, controller, (source, target) => {
-        if (target === canonicalPath && source.includes('.orca-backup-')) {
+        if (target === canonicalPath && source.includes('.kairo-backup-')) {
           throw new Error('simulated-exit-after-backup-restore')
         }
       })

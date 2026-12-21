@@ -9,7 +9,7 @@ type SymlinkCleanupMarker = {
   contentsHash: string
 }
 
-export const GROK_SYMLINK_CLEANUP_MARKER_SUFFIX = '.orca-cleaned-symlink'
+export const GROK_SYMLINK_CLEANUP_MARKER_SUFFIX = '.kairo-cleaned-symlink'
 
 function markerPath(configPath: string): string {
   return `${configPath}${GROK_SYMLINK_CLEANUP_MARKER_SUFFIX}`

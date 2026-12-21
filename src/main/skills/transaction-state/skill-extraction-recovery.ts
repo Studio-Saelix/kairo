@@ -13,7 +13,7 @@ import { isWslDistroRunningForBackgroundWork } from '../../wsl/discovery/wsl-bac
 const MAX_PENDING_EXTRACTIONS = 64
 const MAX_EXTRACTION_JOURNAL_BYTES = 64 * 1024
 const OWNER_TOKEN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
-const EXTRACTION_ROOT_PREFIX = '.orca-skill-extract-'
+const EXTRACTION_ROOT_PREFIX = '.kairo-skill-extract-'
 
 export type SkillExtractionJournalV1 = {
   schemaVersion: 1

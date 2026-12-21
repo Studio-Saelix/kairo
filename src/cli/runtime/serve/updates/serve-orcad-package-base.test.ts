@@ -82,7 +82,7 @@ describe.skipIf(process.platform === 'win32')(
     it('waits when it cannot tell whether a package without a server already took an update', async () => {
       const profile = await createPackageProfile('1.4.290')
       await rm(join(profile.appRoot, '..', 'orcad-template', 'orcad-template.json'))
-      const remote = join(profile.userDataPath, '.orca-remote')
+      const remote = join(profile.userDataPath, '.kairo-remote')
       await chmod(remote, 0o600)
       try {
         await expect(profile.select()).resolves.toMatchObject({ kind: 'blocked', retry: true })

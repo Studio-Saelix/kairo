@@ -1,9 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type * as KairoCloudPolicy from '../../../shared/kairo-cloud-policy'
 import { setMainHttpClient } from '../../network/http-client'
 import { SkillCloudService } from './skill-cloud-package-service'
 
 const sharing = { enabled: true }
 
+vi.mock('../../../shared/kairo-cloud-policy', async (original) => ({
+  ...(await original<typeof KairoCloudPolicy>()),
+  KAIRO_CLOUD_CONFIGURED: true
+}))
 vi.mock('../../orca-profiles/profile-index-store', () => ({
   ensureActiveOrcaProfile: () => ({ profile: { id: 'p', cloud: { userId: 'u' } } })
 }))
