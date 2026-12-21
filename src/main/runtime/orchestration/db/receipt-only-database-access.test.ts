@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -23,6 +23,7 @@ import {
   type OrchestrationCheckpointThread
 } from './maintenance/orchestration-checkpoint-thread'
 import type { OrchestrationDb } from './orchestration-db'
+import * as orchestrationDbClass from './orchestration-db-class'
 
 const CHAT = testOrcaSessionId('6f1c2d3e-4a5b-4c6d-8e7f-9a0b1c2d3e4f')
 const ADDRESS = `orca_session_id:${CHAT}`
@@ -225,4 +226,16 @@ it('keeps OrchestrationDbMaintenance stopped across cold agent.send, chat callba
     coldRuntime._orchestrationDb = origDb
     coldRuntime.orchestrationDbServicesStarted = origStarted
   }
+})
+
+it('returns null from getExistingOrchestrationDb when the file exists but the database class has not loaded', async () => {
+  directory = mkdtempSync(join(tmpdir(), 'orca-existing-db-'))
+  const dbPath = join(directory, 'orchestration.sqlite')
+  writeFileSync(dbPath, '')
+  const { runtime } = h.setup(false, null, join(directory, 'unused.sqlite'))
+  const coldRuntime = asColdRuntime(runtime)
+  coldRuntime._orchestrationDb = null
+  coldRuntime.orchestrationDbPath = () => dbPath
+  vi.spyOn(orchestrationDbClass, 'orchestrationDbClassLoaded').mockReturnValue(false)
+  expect(runtime.getExistingOrchestrationDb()).toBeNull()
 })

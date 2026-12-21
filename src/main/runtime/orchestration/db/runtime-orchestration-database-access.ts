@@ -146,7 +146,8 @@ export abstract class RuntimeOrchestrationDatabaseAccess extends OrcaRuntimeWith
     if (this.orchestrationDbClosedForQuit) {
       return null
     }
-    if (!(this._orchestrationDb || existsSync(this.orchestrationDbPath()))) {
+    const exists = orchestrationDbClassLoaded() && existsSync(this.orchestrationDbPath())
+    if (!(this._orchestrationDb || exists)) {
       return null
     }
     const db = this.openOrchestrationDbHandle()

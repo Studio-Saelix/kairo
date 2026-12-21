@@ -81,7 +81,7 @@ jobs:
                 state: 'closed', state_reason: 'not_planned',
                 body: reason === 'malware'
                   ? '_Removed: this issue contained a malware download command._'
-                  : `_Closed automatically: GitHub accounts must be at least ${MIN_ACCOUNT_AGE_DAYS} days old to open issues here. Please reopen it later or ask in Discord._`,
+                  : `_Closed automatically: GitHub accounts must be at least ${MIN_ACCOUNT_AGE_DAYS} days old to open issues here. Please try again later._`,
               });
               await github.rest.issues.lock({ owner, repo, issue_number: issue.number, lock_reason: 'spam' });
               removed.push(`issue ${issue.html_url} by ${issue.user.login} (${reason})`);
