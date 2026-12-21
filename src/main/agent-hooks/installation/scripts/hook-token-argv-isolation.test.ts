@@ -125,6 +125,7 @@ describe('agent hook token auth and argv isolation', () => {
               HOME: workDir,
               ORCA_PANE_KEY: PANE_KEY,
               ORCA_AGENT_HOOK_ENDPOINT: endpoint,
+              KAIRO_AGENT_HOOK: '1',
               CLAUDE_CODE_ENTRYPOINT: entrypoint
             },
             input: '{"hook_event_name":"Stop"}',

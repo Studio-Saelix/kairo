@@ -218,8 +218,8 @@ describe('getAllowedRoots cache invalidation', () => {
       const fallbackWorkspaceDir = 'C:\\workspaces'
       const ubuntuHome = '\\\\wsl.localhost\\Ubuntu\\home\\dev'
       const debianHome = '\\\\wsl.localhost\\Debian\\home\\dev'
-      const ubuntuMirroredRoot = resolve(win32.join(ubuntuHome, 'orca', 'workspaces'))
-      const debianMirroredRoot = resolve(win32.join(debianHome, 'orca', 'workspaces'))
+      const ubuntuMirroredRoot = resolve(win32.join(ubuntuHome, 'kairo', 'workspaces'))
+      const debianMirroredRoot = resolve(win32.join(debianHome, 'kairo', 'workspaces'))
       const resolvedFallbackRoot = resolve(fallbackWorkspaceDir)
 
       store.updateSettings({ workspaceDir: fallbackWorkspaceDir })

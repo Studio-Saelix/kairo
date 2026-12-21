@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import nacl from 'tweetnacl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type WebSocket from 'ws'
+import type * as KairoCloudPolicy from '../../../shared/kairo-cloud-policy'
 import {
   CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE,
   CONNECTOR_PATHS
@@ -23,12 +24,14 @@ import {
   type OrcaCloudAuthConfig
 } from '../cloud-auth/profile-cloud-auth-config'
 
+// Kairo resolves cloud auth only behind its cloud gate, with the API URL from its dev override.
+vi.mock('../../../shared/kairo-cloud-policy', async (importOriginal) => ({
+  ...(await importOriginal<typeof KairoCloudPolicy>()),
+  KAIRO_CLOUD_CONFIGURED: true
+}))
+
 function testAuthConfig(apiUrl: string): OrcaCloudAuthConfig {
-  const resolved = getOrcaCloudAuthConfig(
-    { ORCA_CLOUD_API_URL: apiUrl, ORCA_CLOUD_CLIENT_ID: 'orca-desktop' },
-    false,
-    false
-  )
+  const resolved = getOrcaCloudAuthConfig({ KAIRO_CLOUD_API_URL: apiUrl }, false, false)
   if (!resolved.configured) {
     throw new Error('expected configured test auth config')
   }

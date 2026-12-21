@@ -165,7 +165,7 @@ function workspaceRootForMirrorHome(
   }
   // Keep the configured folder shape, so a profile on ~/orca/workspaces keeps that path in WSL
   // and a fresh Kairo profile mirrors ~/kairo/workspaces instead of adopting Kairo's directory.
-  const relativeRoot = relative(homedir(), workspaceDir)
+  const relativeRoot = isAbsolute(workspaceDir) ? relative(homedir(), workspaceDir) : ''
   const segments =
     relativeRoot && !relativeRoot.startsWith('..') && !isAbsolute(relativeRoot)
       ? relativeRoot.split(sep)
