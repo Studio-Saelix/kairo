@@ -318,7 +318,7 @@ describe('getAllowedRoots cache invalidation', () => {
     try {
       const store = createStore()
       const ubuntuHome = '\\\\wsl.localhost\\Ubuntu\\home\\dev'
-      store.updateSettings({ workspaceDir: 'C:\\Users\\dev\\orca\\workspaces' })
+      store.updateSettings({ workspaceDir: 'C:\\Users\\dev\\kairo\\workspaces' })
       store.addRepo({
         id: 'repo-web',
         path: 'C:\\src\\web',
@@ -342,8 +342,8 @@ describe('getAllowedRoots cache invalidation', () => {
       runtimeMocks.runtimes = new Map([['repo-web', wsl]])
 
       const roots = await getAllowedRoots(store)
-      expect(roots).toContain(resolve(win32.join(ubuntuHome, 'orca', 'workspaces')))
-      expect(roots).toContain(resolve('C:\\Users\\dev\\orca\\workspaces'))
+      expect(roots).toContain(resolve(win32.join(ubuntuHome, 'kairo', 'workspaces')))
+      expect(roots).toContain(resolve('C:\\Users\\dev\\kairo\\workspaces'))
     } finally {
       Object.defineProperty(process, 'platform', platformDescriptor)
     }

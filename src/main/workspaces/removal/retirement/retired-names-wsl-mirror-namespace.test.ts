@@ -68,7 +68,7 @@ function createStore() {
   }
 }
 
-const unmirrored = { nestWorkspaces: false, workspaceDir: 'C:\\orca\\workspaces' }
+const unmirrored = { nestWorkspaces: false, workspaceDir: 'C:\\kairo\\workspaces' }
 const mirrored = { ...unmirrored, wslMirrorDistro: 'Ubuntu' }
 
 it("keeps a removed twin's retired names, including ones stored under the old Windows key", async () => {
@@ -116,6 +116,6 @@ it('writes to the mirrored key once a distro listed while stopped has started', 
   await retireGeneratedWorktreeName(store, repo('later'), fedora, 'new-name')
 
   expect(store.namespaceKeys()).toEqual([
-    'local:windows:\\\\wsl.localhost\\fedora\\home\\me\\orca\\workspaces\\orca-retirement-probe'
+    'local:windows:\\\\wsl.localhost\\fedora\\home\\me\\kairo\\workspaces\\orca-retirement-probe'
   ])
 })
