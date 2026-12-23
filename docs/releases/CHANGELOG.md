@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.0](https://github.com/Studio-Saelix/kairo/compare/v0.6.0...v0.7.0) (2026-12-23)
+
+
+### Features
+
+* **sync:** sync upstream v1.4.312 ([e2a2e0e](https://github.com/Studio-Saelix/kairo/commit/e2a2e0e7f60a7df40cb1908fc1903f16c29a5b32))
+* **sync:** sync upstream v1.4.314 ([0fedc58](https://github.com/Studio-Saelix/kairo/commit/0fedc58208310c0264a7eaa3b6020f676948ba41))
+* **sync:** sync upstream v1.4.317 ([f5f529b](https://github.com/Studio-Saelix/kairo/commit/f5f529bf66f5af02e164e1e9486e16c5a07a4d27))
+
 ## [0.6.0](https://github.com/Studio-Saelix/kairo/compare/v0.5.0...v0.6.0) (2026-12-17)
 
 
