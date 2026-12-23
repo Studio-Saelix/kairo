@@ -1,8 +1,10 @@
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { detectLocalManagedAgentCliPresence } from './local-agent-cli-presence'
+import { applyWindowsAppPath } from '../../pty/environment/windows-app-path'
+import * as windowsEnvPath from '../../pty/environment/windows-environment-path'
 
 const directories: string[] = []
 let previousFnmDir: string | undefined
@@ -172,5 +174,38 @@ describe('detectLocalManagedAgentCliPresence', () => {
       state: 'found',
       executablePath: '/Users/alice/bin/claude'
     })
+  })
+
+  it('finds a Windows agent CLI in a long-PATH tail directory beyond the child PATH budget', async () => {
+    const tailDir = `C:\\tail-agent\\${'b'.repeat(120)}\\bin`
+    const longPersisted = [
+      ...Array.from(
+        { length: 340 },
+        (_, i) => `C:\\vendor\\dir-${String(i).padStart(3, '0')}\\${'a'.repeat(80)}`
+      ),
+      tailDir
+    ]
+    let fittedPath: string | undefined
+    const spy = vi
+      .spyOn(windowsEnvPath, 'mergePersistedWindowsPathAsync')
+      .mockImplementation(async (env) => {
+        applyWindowsAppPath(env, longPersisted.join(';'), { platform: 'win32' })
+        fittedPath = env.Path ?? env.PATH
+      })
+    try {
+      const presence = await detectLocalManagedAgentCliPresence(claudeTarget, null, {
+        platform: 'win32',
+        guestWindowsDriveMounts: [],
+        fileProbe: createFileProbe([`${tailDir}\\claude.EXE`])
+      })
+      expect(fittedPath).toBeDefined()
+      expect(fittedPath).not.toContain(tailDir)
+      expect(presence.claude).toEqual({
+        state: 'found',
+        executablePath: `${tailDir}\\claude.EXE`
+      })
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

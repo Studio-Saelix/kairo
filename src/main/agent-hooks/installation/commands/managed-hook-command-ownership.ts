@@ -1,34 +1,38 @@
-import { parseWindowsGuardedCmdHookCommand } from './windows-guarded-cmd-hook-command'
+import { COPILOT_EVENTS } from '../../../copilot/copilot-managed-hook-definitions'
+import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from './windows-native-hook-executable'
+import { escapeRegExp, NATIVE_EXE_SUFFIX, NATIVE_HOOK_GUARD } from './managed-hook-guards'
+import {
+  POSIX_WRAPPER_LEADING_PREFIXES,
+  SHELL_METACHAR_PATTERN,
+  DIRECT_POSIX_SHELL_PREFIX,
+  SIMPLE_ENV_ASSIGNMENT,
+  WINDOWS_CMD_CODEX_LAUNCHER,
+  WINDOWS_CMD_DIRECT_LAUNCHER
+} from './managed-hook-command-patterns'
 import { isOrcaPosixCondition, unquoteSinglePosixToken } from './posix-condition-clauses'
+import { parseWindowsGuardedCmdHookCommandDetails } from './windows-guarded-cmd-hook-command'
+import { parseOrcaRuntimeHomeCommand } from './runtime-home-hook-command'
+import {
+  isManagedPowerShellEncodedCommand,
+  isManagedPowerShellScript,
+  type PowerShellOwnershipDeps
+} from './windows-powershell-hook-launcher'
 import { HOOK_PARENT_CAPTURE } from '../scripts/hook-process-capture'
 import {
   POSIX_HOOK_NEUTRAL_JSON_EXEC_DRAIN_COMMAND,
   POSIX_HOOK_STDIN_BACKGROUND_DRAIN_COMMAND,
   POSIX_HOOK_STDIN_DRAIN_COMMAND,
-  WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD,
-  WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD
+  WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD
 } from '../scripts/hook-stdin-contract'
-import {
-  HISTORICAL_KAIRO_HOOK_GUARD,
-  NATIVE_EXE_SUFFIX,
-  NATIVE_HOOK_GUARD,
-  POWERSHELL_HOME_BRANCH,
-  POWERSHELL_TEST_PATH_BRANCH
-} from './managed-hook-guards'
 
-import {
-  DIRECT_POSIX_SHELL_PREFIX,
-  POSIX_WRAPPER_LEADING_PREFIXES,
-  POWERSHELL_ENCODED_COMMAND,
-  POWERSHELL_ENV_ASSIGNMENT,
-  POWERSHELL_POLICY_PREFIX,
-  POWERSHELL_PROGRESS_PREFIX,
-  POWERSHELL_UTF8_PREFIX,
-  SHELL_METACHAR_PATTERN,
-  SIMPLE_ENV_ASSIGNMENT,
-  WINDOWS_CMD_CODEX_LAUNCHER,
-  WINDOWS_CMD_DIRECT_LAUNCHER
-} from './managed-hook-command-patterns'
+const COPILOT_EVENT_SET: ReadonlySet<string> = new Set(COPILOT_EVENTS)
+const STRICT_KAIRO_NATIVE_EXE = new RegExp(
+  `^(?:[A-Za-z]:\\/+|\\/+)(?:[^/\\r\\n]+\\/+)*\\.kairo\\/agent-hooks\\/${escapeRegExp(WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME)}$`,
+  'i'
+)
+
+const isAllowedBatchArg = (agent: string, arg: string | undefined): boolean =>
+  arg === undefined || (agent === 'copilot' && COPILOT_EVENT_SET.has(arg))
 
 export function isManagedScriptPathValue(
   pathValue: string,
@@ -46,7 +50,11 @@ function isManagedScriptPath(rawPath: string, scriptNames: ReadonlySet<string>):
   return unquoted !== null && isManagedScriptPathValue(unquoted, scriptNames)
 }
 
-function isManagedDirectShellCommand(command: string, scriptNames: ReadonlySet<string>): boolean {
+function isManagedDirectShellCommand(
+  command: string,
+  scriptNames: ReadonlySet<string>,
+  exactRawPath?: string
+): boolean {
   let rest = command.trim()
   if (rest.startsWith(HOOK_PARENT_CAPTURE)) {
     rest = rest.slice(HOOK_PARENT_CAPTURE.length).trimStart()
@@ -58,7 +66,9 @@ function isManagedDirectShellCommand(command: string, scriptNames: ReadonlySet<s
     rest = rest.slice(0, -' || :'.length).trimEnd()
   }
   const withoutShell = rest.replace(DIRECT_POSIX_SHELL_PREFIX, '')
-  return isManagedScriptPath(withoutShell, scriptNames)
+  return exactRawPath !== undefined
+    ? withoutShell === exactRawPath
+    : isManagedScriptPath(withoutShell, scriptNames)
 }
 
 function isManagedNativeExecutableCommand(command: string, agentName: string): boolean {
@@ -98,77 +108,15 @@ function isManagedNativeExecutableCommand(command: string, agentName: string): b
   return args.length === 1 || (args.length === 2 && /^[A-Za-z0-9_.-]+$/.test(args[1]))
 }
 
-function isOrcaPowerShellTail(tail: string): boolean {
-  let rest = tail.trim()
-  if (rest.startsWith(';')) {
-    rest = rest.slice(1).trimStart()
-  }
-  if (!rest) {
-    return true
-  }
-  rest = rest.replace(/^Write-Output\s+'(?:[^']|'')*';\s*/i, '')
-  if (rest.startsWith(WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD)) {
-    rest = rest.slice(WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD.length).trimStart()
-    if (rest.startsWith(';')) {
-      rest = rest.slice(1).trimStart()
-    }
-  }
-  rest = rest.replace(/^\[Console\]::In\.ReadToEnd\(\)\s*\|\s*Out-Null(?:;\s*)?/i, '')
-  rest = rest.replace(/^Write-Output\s+'\{\}';\s*/i, '')
-  rest = rest.replace(/^exit\s+0$/i, '')
-  return rest.trim().length === 0
-}
-
-function isManagedPowerShellEncodedCommand(
-  command: string,
-  scriptNames: ReadonlySet<string>
-): boolean {
-  const match = command.trim().match(POWERSHELL_ENCODED_COMMAND)
-  if (!match) {
-    return false
-  }
-  let decoded: string
-  try {
-    decoded = Buffer.from(match[1], 'base64').toString('utf16le').trim()
-  } catch {
-    return false
-  }
-  let rest = decoded
-    .replace(POWERSHELL_PROGRESS_PREFIX, '')
-    .replace(POWERSHELL_POLICY_PREFIX, '')
-    .replace(POWERSHELL_UTF8_PREFIX, '')
-  while (POWERSHELL_ENV_ASSIGNMENT.test(rest)) {
-    rest = rest.replace(POWERSHELL_ENV_ASSIGNMENT, '')
-  }
-  return isManagedPowerShellScript(rest, scriptNames)
-}
-
-function isManagedPowerShellScript(script: string, scriptNames: ReadonlySet<string>): boolean {
-  const trimmed = script.trim().replace(HISTORICAL_KAIRO_HOOK_GUARD, '').trimStart()
-  const literalMatch = trimmed.match(POWERSHELL_TEST_PATH_BRANCH)
-  if (literalMatch) {
-    const firstPath = literalMatch[1].replaceAll("''", "'")
-    const secondPath = literalMatch[2].replaceAll("''", "'")
-    return (
-      isManagedScriptPathValue(firstPath, scriptNames) &&
-      isManagedScriptPathValue(secondPath, scriptNames) &&
-      isOrcaPowerShellTail(literalMatch[3])
-    )
-  }
-
-  const homeMatch = trimmed.match(POWERSHELL_HOME_BRANCH)
-  return homeMatch !== null && scriptNames.has(homeMatch[1]) && isOrcaPowerShellTail(homeMatch[2])
-}
-
 function isOrcaPosixFallback(fallback: string): boolean {
   let rest = fallback.trim()
   rest = rest.replace(/^printf[ \t]+'%s\\n'[ \t]+'[^']*'(?:\\''[^']*')*;\s*/, '')
   rest = rest.replace(/^printf[ \t]+'\{\}\\n';\s*/, '')
   if (rest.startsWith(WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD)) {
-    rest = rest.slice(WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD.length).trimStart()
-    if (rest.startsWith(';')) {
-      rest = rest.slice(1).trimStart()
-    }
+    rest = rest
+      .slice(WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD.length)
+      .trimStart()
+      .replace(/^;\s*/, '')
   }
   if (rest.endsWith("; printf '{}\\n'")) {
     rest = rest.slice(0, -"; printf '{}\\n'".length).trimEnd()
@@ -185,31 +133,21 @@ function isOrcaPosixFallback(fallback: string): boolean {
 }
 
 function isOrcaRuntimeHomeFallback(fallback: string): boolean {
-  const match = fallback
-    .trim()
-    .match(
-      /^case\s+"\$\{OSTYPE-\}"\s+in\s+msys\*\|cygwin\*\|win32\*\)\s+([\s\S]+?)\s+;;\s+\*\)\s+([\s\S]+?)\s+;;\s+esac$/
-    )
-  return match !== null && isOrcaPosixFallback(match[1]) && isOrcaPosixFallback(match[2])
-}
-
-function isOrcaRuntimeHomeWindowsBranch(branch: string, scriptNames: ReadonlySet<string>): boolean {
-  const outer = branch
-    .trim()
-    .match(
-      /^if\s+\[\s+-f\s+("\$\{HOME-\}\/\.kairo\/agent-hooks\/[^"]+")\s+\];\s+then\s+case\s+"\$\{HOME-\}"\s+in\s+[\s\S]+?\)\s+if\s+\[\s+-f\s+"\$\{SYSTEMROOT-\}\/System32\/WindowsPowerShell\/v1\.0\/powershell\.exe"\s+\];\s+then\s+([\s\S]+?);\s+else\s+([\s\S]+?);\s+fi\s+;;\s+\*\)\s+("\$\{HOME-\}\/\.kairo\/agent-hooks\/[^"]+")\s+;;\s+esac;\s+else\s+([\s\S]+?);\s+fi$/
-    )
+  const s = fallback.trim()
+  const pre = 'case "${OSTYPE-}" in msys*|cygwin*|win32*) '
+  const i = s.startsWith(pre) && s.endsWith(' ;; esac') ? s.indexOf(' ;; *) ', pre.length) : -1
   return (
-    outer !== null &&
-    isManagedScriptPath(outer[1], scriptNames) &&
-    isManagedPowerShellEncodedCommand(outer[2], scriptNames) &&
-    isOrcaPosixFallback(outer[3]) &&
-    isManagedScriptPath(outer[4], scriptNames) &&
-    isOrcaPosixFallback(outer[5])
+    i !== -1 &&
+    isOrcaPosixFallback(s.slice(pre.length, i)) &&
+    isOrcaPosixFallback(s.slice(i + 7, -8))
   )
 }
 
-function isManagedPosixIfWrapper(command: string, scriptNames: ReadonlySet<string>): boolean {
+function isManagedPosixIfWrapper(
+  command: string,
+  scriptNames: ReadonlySet<string>,
+  exactRawPath?: string
+): boolean {
   const trimmed = command.trim()
   if (!trimmed.startsWith('if ') || !trimmed.endsWith('; fi')) {
     return false
@@ -234,14 +172,15 @@ function isManagedPosixIfWrapper(command: string, scriptNames: ReadonlySet<strin
     }
     const condition = rest.slice(0, thenIdx)
     const afterThen = rest.slice(thenIdx + '; then '.length)
-    const nextElif = afterThen.indexOf('; elif ')
-    const nextElse = afterThen.indexOf('; else ')
-    const nextIdx =
-      nextElif !== -1 && (nextElse === -1 || nextElif < nextElse) ? nextElif : nextElse
+    const nextIdx = afterThen.search(/; (?:elif|else) /)
     const body = nextIdx === -1 ? afterThen : afterThen.slice(0, nextIdx)
+    const pathMatches =
+      exactRawPath !== undefined
+        ? (path: string) => path === exactRawPath
+        : (path: string) => isManagedScriptPath(path, scriptNames)
     if (
-      !isOrcaPosixCondition(condition, (path) => isManagedScriptPath(path, scriptNames)) ||
-      !isManagedDirectShellCommand(body, scriptNames)
+      !isOrcaPosixCondition(condition, pathMatches) ||
+      !isManagedDirectShellCommand(body, scriptNames, exactRawPath)
     ) {
       return false
     }
@@ -251,7 +190,7 @@ function isManagedPosixIfWrapper(command: string, scriptNames: ReadonlySet<strin
   return hasManagedBranch
 }
 
-function isManagedPosixWrapperCommand(command: string, scriptNames: ReadonlySet<string>): boolean {
+function isManagedPosixWrapperCommand(command: string, deps: PowerShellOwnershipDeps): boolean {
   let rest = command.trim()
   if (rest.startsWith('/bin/sh -c ')) {
     const unwrapped = unquoteSinglePosixToken(rest.slice('/bin/sh -c '.length))
@@ -263,33 +202,49 @@ function isManagedPosixWrapperCommand(command: string, scriptNames: ReadonlySet<
   for (const prefix of POSIX_WRAPPER_LEADING_PREFIXES) {
     rest = rest.replace(prefix, '')
   }
-
-  const runtimeHomeMatch = rest.match(
-    /^if\s+\[\s+-z\s+"\$\{HOME-\}"\s+\];\s+then\s+([\s\S]+?);\s+else\s+case\s+"\$\{OSTYPE-\}"\s+in\s+msys\*\|cygwin\*\|win32\*\)\s+([\s\S]+?)\s+;;\s+\*\)\s+(if\s+[\s\S]+?)\s+;;\s+esac;\s+fi$/
-  )
-  if (runtimeHomeMatch) {
+  const runtimeHome = parseOrcaRuntimeHomeCommand(rest)
+  if (runtimeHome) {
+    const [missing, winScript, psInv, psFb, winFb, posix, scriptBase] = runtimeHome
+    const exactPosixOperand = `"\${HOME-}/.kairo/agent-hooks/${scriptBase}.sh"`
     return (
-      isOrcaRuntimeHomeFallback(runtimeHomeMatch[1]) &&
-      isOrcaRuntimeHomeWindowsBranch(runtimeHomeMatch[2], scriptNames) &&
-      isManagedPosixIfWrapper(runtimeHomeMatch[3], scriptNames)
+      isOrcaRuntimeHomeFallback(missing) &&
+      isManagedScriptPath(winScript, deps.scriptNames) &&
+      isManagedPowerShellEncodedCommand(psInv, deps) &&
+      isOrcaPosixFallback(psFb) &&
+      isOrcaPosixFallback(winFb) &&
+      isManagedPosixIfWrapper(posix, deps.scriptNames, exactPosixOperand)
     )
   }
-
-  return isManagedPosixIfWrapper(rest, scriptNames)
+  return isManagedPosixIfWrapper(rest, deps.scriptNames)
 }
 
-function isManagedWindowsCmdCommand(command: string, scriptNames: ReadonlySet<string>): boolean {
+function isManagedWindowsCmdCommand(
+  command: string,
+  scriptNames: ReadonlySet<string>,
+  agentName: string
+): boolean {
   const trimmed = command.trim()
-  const guardedPath = parseWindowsGuardedCmdHookCommand(trimmed)
-  if (guardedPath !== null) {
-    return isManagedScriptPathValue(guardedPath, scriptNames)
+  const guarded = parseWindowsGuardedCmdHookCommandDetails(trimmed)
+  if (guarded !== null) {
+    if (STRICT_KAIRO_NATIVE_EXE.test(guarded.scriptPath.replaceAll('\\', '/'))) {
+      return guarded.args.length === 1 && guarded.args[0] === agentName
+    }
+    return (
+      isManagedScriptPathValue(guarded.scriptPath, scriptNames) &&
+      guarded.args.length <= 1 &&
+      isAllowedBatchArg(agentName, guarded.args[0])
+    )
   }
   const codexMatch = trimmed.match(WINDOWS_CMD_CODEX_LAUNCHER)
   if (codexMatch) {
     return isManagedScriptPathValue(codexMatch[1], scriptNames)
   }
   const directMatch = trimmed.match(WINDOWS_CMD_DIRECT_LAUNCHER)
-  return directMatch !== null && isManagedScriptPathValue(directMatch[1], scriptNames)
+  return (
+    directMatch !== null &&
+    isManagedScriptPathValue(directMatch[1], scriptNames) &&
+    isAllowedBatchArg(agentName, directMatch[2])
+  )
 }
 
 /** True only when Kairo owns the entire command string, never for composite user commands. */
@@ -298,13 +253,20 @@ export function isOwnedManagedHookCommand(
   scriptNames: ReadonlySet<string>,
   agentName: string
 ): boolean {
+  const deps: PowerShellOwnershipDeps = {
+    scriptNames,
+    agentName,
+    nativeExeSuffix: NATIVE_EXE_SUFFIX,
+    isManagedScriptPathValue,
+    isAllowedBatchArg
+  }
   return (
     isManagedDirectShellCommand(command, scriptNames) ||
     isManagedNativeExecutableCommand(command, agentName) ||
-    isManagedWindowsCmdCommand(command, scriptNames) ||
-    isManagedPowerShellEncodedCommand(command, scriptNames) ||
+    isManagedWindowsCmdCommand(command, scriptNames, agentName) ||
+    isManagedPowerShellEncodedCommand(command, deps) ||
     // `shell: 'powershell'` entries carry the script unencoded.
-    isManagedPowerShellScript(command, scriptNames) ||
-    isManagedPosixWrapperCommand(command, scriptNames)
+    isManagedPowerShellScript(command, deps) ||
+    isManagedPosixWrapperCommand(command, deps)
   )
 }

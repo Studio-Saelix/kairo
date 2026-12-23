@@ -138,13 +138,13 @@ function contextPart(
     case 'no_access':
       return `[Kairo: from ${personText(source, item)}, who does not have access ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'issue':
-      return `[Kairo: the issue as written ${CONTEXT}]\n${fenceQuotedText(item.text)}`
+    case 'forwarded':
+      return `[Kairo: ${item.kind === 'issue' ? 'the issue as written' : 'forwarded messages'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'unreadable':
       return '[Kairo: the earlier messages in this thread couldn’t be read]'
-    case 'bot': {
-      const name = shownName(item.name)
-      return `[Kairo: posted in the thread by ${name === null ? 'a bot' : `the bot ${name}`} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
-    }
+    case 'quoted':
+    case 'bot':
+      return `[Kairo: ${item.kind === 'quoted' ? `the message being replied to${shownName(item.name) ? `, from ${shownName(item.name)}` : ''}` : `posted in the thread by ${shownName(item.name) ? `the bot ${shownName(item.name)}` : 'a bot'}`} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'more': {
       const read = threadReadCommand(source, asker)
       return `[Kairo: more was posted in this thread than fits here; read the rest${read ? ` with \`${read}\`` : ''}]`

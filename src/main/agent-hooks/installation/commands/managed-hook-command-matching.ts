@@ -1,14 +1,21 @@
 import { kairoAgentHookFileName } from '../../../../shared/app-lifecycle/identity/application-home'
-import { getWindowsNativeHookAgent } from './windows-native-hook-executable'
+import {
+  getWindowsNativeHookAgent,
+  WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME
+} from './windows-native-hook-executable'
 import { parseWindowsNativeHookGuard } from './windows-native-hook-guard-command'
 import {
   isManagedScriptPathValue,
   isOwnedManagedHookCommand
 } from './managed-hook-command-ownership'
-import { NATIVE_EXE_SUFFIX } from './managed-hook-guards'
 
 import type { HookCommandConfig, HookDefinition } from '../configuration/hook-config-schema'
 import { isPlainObject } from '../configuration/hooks-json-read'
+
+const STRICT_KAIRO_NATIVE_EXE = new RegExp(
+  `^(?:[A-Za-z]:\\/+|\\/+)(?:[^/\\r\\n]+\\/+)*\\.kairo\\/agent-hooks\\/${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME.replaceAll('.', '\\.')}$`,
+  'i'
+)
 
 const POSIX_SIMPLE_SHELL_EXECUTABLE = /^(?:\/bin\/sh|sh|bash|cmd|cmd\.exe)$/i
 const CMD_EXECUTABLE = /^cmd(?:\.exe)?$/i
@@ -55,7 +62,9 @@ export function removeManagedCommands(
       return [definition]
     }
     const directCommandKeys = ['command', 'bash', 'powershell'] as const
-    const directManagedKeys = directCommandKeys.filter((key) => isManagedCommand(definition[key]))
+    const directManagedKeys = directCommandKeys.filter((key) =>
+      directDefinitionKeyIsManaged(definition, key, isManagedCommand)
+    )
     const hasNestedHooks = Array.isArray(definition.hooks)
     const hasManagedNestedHook =
       hasNestedHooks &&
@@ -68,6 +77,9 @@ export function removeManagedCommands(
     const nextDefinition: HookDefinition = { ...definition }
     for (const key of directManagedKeys) {
       delete nextDefinition[key]
+      if (key === 'command' && Array.isArray(nextDefinition.args)) {
+        delete nextDefinition.args
+      }
     }
 
     if (hasManagedNestedHook) {
@@ -96,7 +108,10 @@ function hookHasManagedCommand(hook: HookCommandConfig, matches: ManagedCommandP
   if (!isPlainObject(hook) || typeof hook.command !== 'string') {
     return false
   }
-  const args = Array.isArray(hook.args) ? hook.args : []
+  if (hook.args !== undefined && !Array.isArray(hook.args)) {
+    return false
+  }
+  const args = hook.args ?? []
   if (args.length === 0) {
     return matches(hook.command)
   }
@@ -106,7 +121,7 @@ function hookHasManagedCommand(hook: HookCommandConfig, matches: ManagedCommandP
   const guard = parseWindowsNativeHookGuard(hook.command, args)
   if (guard) {
     return (
-      NATIVE_EXE_SUFFIX.test(guard.exePath.replaceAll('\\', '/')) &&
+      STRICT_KAIRO_NATIVE_EXE.test(guard.exePath.replaceAll('\\', '/')) &&
       matches.execForm?.([guard.agent]) === true
     )
   }
@@ -124,12 +139,12 @@ function hookHasManagedCommand(hook: HookCommandConfig, matches: ManagedCommandP
     }
     return false
   }
-  const isNativeExecutable = NATIVE_EXE_SUFFIX.test(normalizedCommand)
+  const isNativeExecutable = STRICT_KAIRO_NATIVE_EXE.test(normalizedCommand)
   if (isNativeExecutable && matches.execForm) {
     // A spaced exe or script path cannot survive joining and re-splitting.
     return matches.execForm(args)
   }
-  if (isNativeExecutable || POWERSHELL_EXECUTABLE.test(normalizedCommand)) {
+  if (POWERSHELL_EXECUTABLE.test(normalizedCommand)) {
     // Joining is only faithful when each configured argument is a single token.
     return args.every((arg) => /^\S+$/.test(arg)) && matches(`${hook.command} ${args.join(' ')}`)
   }
@@ -148,15 +163,35 @@ export function withPreviousManagedAsync(
   return async === undefined ? hook : { ...hook, async }
 }
 
+export function hasNonEmptySiblingArgs(record: Record<string, unknown>): boolean {
+  return record.args !== undefined && !(Array.isArray(record.args) && record.args.length === 0)
+}
+
+function directDefinitionKeyIsManaged(
+  definition: HookDefinition,
+  key: 'command' | 'bash' | 'powershell',
+  isManagedCommand: ManagedCommandPredicate
+): boolean {
+  const value = definition[key]
+  if (typeof value !== 'string') {
+    return false
+  }
+  // Kairo never writes sibling `args` on top-level definitions; preserve any definition that carries them.
+  if (hasNonEmptySiblingArgs(definition)) {
+    return false
+  }
+  return isManagedCommand(value)
+}
+
 export function hookDefinitionHasManagedCommand(
   definition: HookDefinition,
   isManagedCommand: ManagedCommandPredicate
 ): boolean {
   return (
     isPlainObject(definition) &&
-    (isManagedCommand(definition.command) ||
-      isManagedCommand(definition.bash) ||
-      isManagedCommand(definition.powershell) ||
+    (directDefinitionKeyIsManaged(definition, 'command', isManagedCommand) ||
+      directDefinitionKeyIsManaged(definition, 'bash', isManagedCommand) ||
+      directDefinitionKeyIsManaged(definition, 'powershell', isManagedCommand) ||
       (Array.isArray(definition.hooks) &&
         definition.hooks.some((hook) => hookHasManagedCommand(hook, isManagedCommand))))
   )

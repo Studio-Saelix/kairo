@@ -29,6 +29,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         join(repoRoot, 'config/scripts/native-build/windows/build-windows-cli-launcher.mjs')
       ],
       arch: readArg('--arch'),
+      installTarget: process.argv.includes('--install-target'),
       outputPath: binName === 'kairo' ? output : join(dirname(output), `${binName}.exe`),
       buildEnv: (version) => ({
         ORCA_LAUNCHER_VERSION: version,

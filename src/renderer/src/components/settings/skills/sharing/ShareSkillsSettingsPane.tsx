@@ -67,7 +67,7 @@ export function ShareSkillsSettingsPane({
     if (agentSharing.state === 'unsupported') {
       return t(
         'settings.shareSkills.hostUnsupported',
-        'Skill publishing is unavailable on {{host}}.',
+        '{{host}} needs a newer Kairo to share skills. Update Kairo on {{host}}.',
         {
           host: hostLabel
         }
