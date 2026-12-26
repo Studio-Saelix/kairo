@@ -161,6 +161,29 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
     expect(kept.rows.map((row) => row.record_id).sort()).toEqual(['open', 'recent'])
   })
 
+  it('keeps open work, bots and questions for as long as nothing about them changes', async () => {
+    const bot = {
+      kind: 'bot',
+      id: 'bot:b-1',
+      cause: { kind: 'bot', id: 'b-1' },
+      name: 'Feature Agent',
+      state: 'available'
+    }
+    const asking = item('asking', { state: 'needs_you', question })
+    const epoch = randomUUID()
+    await report({ epoch, seq: 0, records: [bot, item('open'), asking] })
+    await db.query(
+      `UPDATE host_work SET reported_at = reported_at - interval '30 days',
+              closed_at = closed_at - interval '30 days' WHERE account_id = $1`,
+      [account]
+    )
+    expect((await report({ epoch, seq: 1 })).status).toBe(204)
+    await runRetention(db)
+    expect(await shown()).toEqual(['asking', 'bot:b-1', 'open'])
+    const asked = (await listWork(db, key, account)).find(({ id }) => id === 'asking')
+    expect(asked?.question).toEqual(question)
+  })
+
   it('tells an open page of a change, and hangs up once its session ends', async () => {
     const family = await db.query('INSERT INTO session_families (account_id) VALUES ($1) RETURNING id', [
       account

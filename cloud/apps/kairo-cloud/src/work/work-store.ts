@@ -60,7 +60,9 @@ export async function applyWorkReport(
         `INSERT INTO host_work
            (account_id, machine_id, record_id, team_id, cause, kind, record, question, closed_at)
          SELECT $1, $2, r.id, $1, r.cause, r.kind, r.record, decode(r.question, 'base64'),
-                LEAST(to_timestamp(r.closed_ms / 1000.0), now())
+                -- LEAST skips nulls, so without the CASE open work would count as closed now.
+                CASE WHEN r.closed_ms IS NOT NULL
+                     THEN LEAST(to_timestamp(r.closed_ms / 1000.0), now()) END
            FROM jsonb_to_recordset($3::jsonb)
              AS r (id text, cause jsonb, kind text, record jsonb, question text, closed_ms float8)
          ON CONFLICT (account_id, machine_id, record_id) DO UPDATE
