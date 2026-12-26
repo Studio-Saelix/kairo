@@ -66,19 +66,21 @@ function useLook(): [Look, (change: Partial<Look>) => void] {
     const repaint = (): void => paintLook(look)
     const scheme = window.matchMedia('(prefers-color-scheme: dark)')
     scheme.addEventListener('change', repaint)
-    const hourly = look.followHour ? window.setInterval(repaint, 60_000) : undefined
-    return () => {
-      scheme.removeEventListener('change', repaint)
-      window.clearInterval(hourly)
-    }
+    return () => scheme.removeEventListener('change', repaint)
   }, [look])
-  const change = useCallback((next: Partial<Look>) => {
-    setLook((current) => {
-      const changed = { ...current, ...next }
+  useEffect(() => {
+    if (!look.followHour) return
+    const everyMinute = window.setInterval(() => paintLook(look), 60_000)
+    return () => window.clearInterval(everyMinute)
+  }, [look])
+  const change = useCallback(
+    (next: Partial<Look>) => {
+      const changed = { ...look, ...next }
       store(LOOK_KEY, changed)
-      return changed
-    })
-  }, [])
+      setLook(changed)
+    },
+    [look]
+  )
   return [look, change]
 }
 
@@ -229,20 +231,15 @@ function App({ viewer }: { viewer: Viewer }): ReactNode {
   const returnFocus = useRef<Element | null>(null)
 
   const toggleSidebar = useCallback(() => {
-    setSidebar((open) => {
-      store(SIDEBAR_KEY, !open)
-      return !open
-    })
-  }, [])
+    store(SIDEBAR_KEY, !sidebar)
+    setSidebar(!sidebar)
+  }, [sidebar])
   const select = useCallback((next: Selection | null) => {
+    setSelection(next)
     if (next !== null) {
-      setSelection((current) => {
-        if (current === null) returnFocus.current = document.activeElement
-        return next
-      })
+      returnFocus.current ??= document.activeElement
       return
     }
-    setSelection(null)
     const target = returnFocus.current
     returnFocus.current = null
     if (target instanceof HTMLElement) target.focus({ preventScroll: true })
