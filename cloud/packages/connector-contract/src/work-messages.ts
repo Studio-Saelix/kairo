@@ -1,0 +1,129 @@
+import { z } from 'zod'
+
+// What a machine's bots are doing, for Kairo Cloud's console (ADR-0012). A machine asks with GET
+// whether the cloud takes it, then PUTs reports: one whole (seq 0) and afterwards only what changed.
+// An empty report every CONNECTOR_WORK_HEARTBEAT_MS says that what the cloud holds is still true.
+export const CONNECTOR_WORK_PATH = '/v1/connector/work'
+export const CONNECTOR_WORK_HEARTBEAT_MS = 60_000
+
+export const WORK_LIMITS = {
+  records: 500,
+  id: 200,
+  title: 200,
+  waitsFor: 200,
+  steps: 20,
+  links: 20,
+  questionText: 2_000,
+  questionParts: 5,
+  prompt: 500,
+  options: 8,
+  option: 150,
+  url: 2_048
+} as const
+
+const L = WORK_LIMITS
+const Id = z.string().min(1).max(L.id)
+const Title = z.string().min(1).max(L.title)
+const Time = z.number().int().nonnegative()
+const Link = z.url({ protocol: /^https?$/ }).max(L.url)
+
+export const WORK_STATES = [
+  'planned',
+  'working',
+  'waiting',
+  'needs_you',
+  'done',
+  'failed',
+  'canceled'
+] as const
+export const WORK_BOT_STATES = ['working', 'needs_you', 'available', 'paused'] as const
+
+// Who caused a record: a bot, a person, or Kairo itself.
+const Cause = z.object({
+  kind: z.enum(['bot', 'person', 'kairo']),
+  id: Id.optional(),
+  name: Title.optional()
+})
+
+const Question = z.object({
+  askedAt: Time,
+  text: z.string().max(L.questionText),
+  parts: z
+    .array(
+      z.object({
+        prompt: z.string().min(1).max(L.prompt),
+        options: z.array(z.string().min(1).max(L.option)).max(L.options),
+        recommended: z.number().int().nonnegative().optional()
+      })
+    )
+    .max(L.questionParts)
+})
+
+const Bot = z.object({
+  kind: z.literal('bot'),
+  id: Id,
+  cause: Cause,
+  name: Title,
+  state: z.enum(WORK_BOT_STATES)
+})
+
+// objective: a Miotsu objective this machine runs. task: one of its issues. item: what a bot keeps on
+// its own list for its owner.
+const Work = z.object({
+  kind: z.enum(['objective', 'task', 'item']),
+  id: Id,
+  cause: Cause,
+  title: Title,
+  state: z.enum(WORK_STATES),
+  number: z.number().int().positive().optional(),
+  parentId: Id.optional(),
+  botId: Id.optional(),
+  handedBy: Title.optional(),
+  waitsFor: z.string().min(1).max(L.waitsFor).optional(),
+  waitsOn: z.array(Id).max(L.links).optional(),
+  steps: z
+    .array(z.object({ title: Title.optional(), agent: Title.optional(), state: z.enum(WORK_STATES) }))
+    .max(L.steps)
+    .optional(),
+  pullRequests: z
+    .array(
+      z.object({
+        ref: Title,
+        url: Link,
+        state: z.enum(['open', 'draft', 'merged', 'closed']).optional()
+      })
+    )
+    .max(L.links)
+    .optional(),
+  issue: z.object({ key: Title, title: Title.optional(), url: Link.optional() }).optional(),
+  question: Question.optional(),
+  createdAt: Time,
+  changedAt: Time,
+  closedAt: Time.optional()
+})
+
+export const WorkRecordSchema = z.discriminatedUnion('kind', [Bot, Work])
+
+export const WorkReportSchema = z
+  .object({
+    v: z.literal(1),
+    // One run of reports: a new epoch starts at seq 0, which replaces everything the cloud holds.
+    epoch: z.uuid(),
+    seq: z.number().int().nonnegative(),
+    records: z.array(WorkRecordSchema).max(L.records),
+    removed: z.array(Id).max(L.records),
+    // Records that didn't fit, so the console can say that it shows only part.
+    leftOut: z.number().int().nonnegative()
+  })
+  .refine((report) => {
+    const ids = [...report.records.map((record) => record.id), ...report.removed]
+    return new Set(ids).size === ids.length
+  })
+
+export type WorkRecord = z.infer<typeof WorkRecordSchema>
+export type WorkItemRecord = z.infer<typeof Work>
+export type WorkBotRecord = z.infer<typeof Bot>
+export type WorkQuestion = z.infer<typeof Question>
+export type WorkState = (typeof WORK_STATES)[number]
+export type WorkBotState = (typeof WORK_BOT_STATES)[number]
+export type WorkReport = z.infer<typeof WorkReportSchema>

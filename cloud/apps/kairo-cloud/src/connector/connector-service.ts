@@ -5,12 +5,14 @@ import { z } from 'zod'
 import {
   CONNECTOR_CONTRACT_VERSION,
   CONNECTOR_LIMITS,
+  CONNECTOR_WORK_PATH,
   ConnectorAcksRequestSchema,
   ConnectorDeliverySchema,
   ConnectorEventsRequestSchema,
   ConnectorHelloRequestSchema,
   ConnectorPollRequestSchema,
-  ConnectorReplyRequestSchema
+  ConnectorReplyRequestSchema,
+  WorkReportSchema
 } from '@orca-cloud/connector-contract'
 import type { ConnectorHelloRequest } from '@orca-cloud/connector-contract'
 import { BearerError, verifyBearer, type BearerIdentity } from '../auth/jwt.js'
@@ -21,6 +23,7 @@ import { createGitHubHandlers } from '../github/github-service.js'
 import type { GitHubApi } from '../github/github-api.js'
 import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
+import { applyWorkReport } from '../work/work-store.js'
 import {
   leaseDeliveries,
   listUnsettled,
@@ -37,6 +40,7 @@ export const CONNECTOR_V1_FEATURES = ['triggers.own'] as const
 const MAX_ACKS_PER_REQUEST = 200
 const DEFAULT_HELLO_THROTTLE = { capacity: 10, refillPerMs: 1 / 1_000 } as const
 const DEFAULT_POLL_THROTTLE = { capacity: 5, refillPerMs: 1 / 1_000 } as const
+const DEFAULT_WORK_THROTTLE = { capacity: 20, refillPerMs: 1 / 1_000 } as const
 
 type ConnectorVariables = { connector: BearerIdentity & { mid: string } }
 
@@ -52,6 +56,8 @@ type ConnectorDeps = Readonly<{
   shutdown?: AbortSignal
   now?: () => number
   throttle?: { hello?: TokenBucketOptions; poll?: TokenBucketOptions }
+  // Seals open questions at rest. Absent, the work route answers as unsupported.
+  encryptionKey?: Buffer
   // Absent when the deployment has no GitHub App; the routes then keep answering as unsupported.
   github?: Readonly<{
     config: Config['github']
@@ -168,6 +174,7 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   const activePolls = new Set<string>()
   const helloThrottle = new TokenBucket({ ...DEFAULT_HELLO_THROTTLE, ...deps.throttle?.hello, now })
   const pollThrottle = new TokenBucket({ ...DEFAULT_POLL_THROTTLE, ...deps.throttle?.poll, now })
+  const workThrottle = new TokenBucket({ ...DEFAULT_WORK_THROTTLE, now })
 
   const router = new Hono<{ Variables: ConnectorVariables }>()
 
@@ -547,6 +554,29 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     }
     return c.json({ status: 'queued' as const })
   })
+
+  // Asked first by a host, so it never sends its work to a cloud that would drop it.
+  const { encryptionKey } = deps
+  if (encryptionKey !== undefined) {
+    router.get(CONNECTOR_WORK_PATH, (c) => c.json({ v: 1 as const }))
+    router.put(CONNECTOR_WORK_PATH, throttle(workThrottle, 'work'), async (c) => {
+      const { sub, mid } = identity(c)
+      const parsed = WorkReportSchema.safeParse(await readJson(c))
+      if (!parsed.success) {
+        return error(c, 400, 'invalid_request')
+      }
+      const outcome = await applyWorkReport(
+        db,
+        encryptionKey,
+        { accountId: sub, machineId: mid },
+        parsed.data
+      )
+      if (outcome === 'machine_revoked') {
+        return error(c, 403, 'machine_mismatch')
+      }
+      return outcome === 'taken' ? c.body(null, 204) : error(c, 409, 'work_out_of_step')
+    })
+  }
 
   router.post('/v1/connector/actions', (c) =>
     c.json({

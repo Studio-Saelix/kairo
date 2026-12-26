@@ -4,6 +4,9 @@ import { bodyLimit } from 'hono/body-limit'
 import type { Config } from '../config.js'
 import type { Database } from '../db/pool.js'
 import { checkReadiness } from '../db/readiness.js'
+import type { DeliveryNotifier } from '../connector/connector-notifier.js'
+import { listReportingHosts, listWork, WORK_ROW_LIMIT } from '../work/work-store.js'
+import { consoleLiveStream } from './console-live.js'
 import { openSecretText, SecretBoxError } from '../auth/secret-box.js'
 import { advanceTotpStep, findAccountById, insertAuditEvent, revokeFamily, revokeHostKeysForMachine } from '../identity/identity-store.js'
 import { CONSOLE_CLIENT_ID } from '../identity/authorize-request.js'
@@ -59,6 +62,7 @@ const MAX_ACTION_BODY_BYTES = 8 * 1024
 // Client-side routes that all answer with the same shell; anything else under /admin stays a 404.
 const CONSOLE_PAGES = [
   '/admin',
+  '/admin/board',
   '/admin/hosts',
   '/admin/connectors',
   '/admin/deliveries',
@@ -79,6 +83,9 @@ export type ConsoleDeps = Readonly<{
   expectedMigration: number
   // The artifact blob store is optional: without the artifact surface, rows are still soft-deleted.
   blobs?: ArtifactBlobStore
+  // Absent, open pages refresh on their own timer only.
+  notifier?: DeliveryNotifier
+  shutdown?: AbortSignal
   now?: () => number
 }>
 
@@ -515,6 +522,18 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
       triggers: await listTriggers(db, accountIdOf(c))
     })
   )
+  router.get('/admin/api/work', requireSession, async (c) =>
+    json(c, 200, {
+      limit: WORK_ROW_LIMIT,
+      hosts: await listReportingHosts(db, accountIdOf(c)),
+      records: await listWork(db, deps.encryptionKey, accountIdOf(c))
+    })
+  )
+  const live = consoleLiveStream({ db, notifier: deps.notifier, shutdown: deps.shutdown })
+  router.get('/admin/api/live', requireSession, (c) => {
+    noStore(c)
+    return live(c, c.get('consoleSession'))
+  })
   router.get('/admin/api/github', requireSession, async (c) =>
     json(c, 200, {
       links: await listGitHubLinks(db, accountIdOf(c)),

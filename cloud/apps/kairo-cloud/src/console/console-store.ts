@@ -1,4 +1,5 @@
 import type { Database, Queryable, Row } from '../db/pool.js'
+import { forgetHostWork } from '../work/work-store.js'
 
 // How long a replaced token stays usable for a request already in flight with the old cookie.
 export const CONSOLE_TOKEN_GRACE_MS = 60_000
@@ -139,6 +140,18 @@ function toSession(row: Row): ConsoleSessionRow {
   }
 }
 
+// For a held stream, which presents its cookie once and must still end with its session.
+export async function isConsoleSessionLive(db: Queryable, id: string): Promise<boolean> {
+  const result = await db.query(
+    `SELECT 1 FROM console_sessions cs
+       JOIN session_families sf ON sf.id = cs.family_id
+       JOIN accounts a ON a.id = cs.account_id
+      WHERE cs.id = $1 AND ${LIVE_SESSION}`,
+    [id]
+  )
+  return result.rows.length > 0
+}
+
 export async function revokeConsoleSession(tx: Queryable, id: string): Promise<void> {
   await tx.query(
     'UPDATE console_sessions SET revoked_at = COALESCE(revoked_at, now()) WHERE id = $1',
@@ -171,8 +184,8 @@ export async function liveMachineExists(
   return result.rows.length > 0
 }
 
-// Sets machines.revoked_at once; false means it was missing or already revoked. The caller revokes
-// the machine's host keys in the same transaction.
+// Sets machines.revoked_at once and drops what the machine reported; false means it was missing or
+// already revoked. The caller revokes the machine's host keys in the same transaction.
 export async function revokeMachine(
   tx: Queryable,
   accountId: string,
@@ -184,5 +197,9 @@ export async function revokeMachine(
       RETURNING id`,
     [accountId, machineId]
   )
-  return result.rows.length > 0
+  if (result.rows.length === 0) {
+    return false
+  }
+  await forgetHostWork(tx, { accountId, machineId })
+  return true
 }

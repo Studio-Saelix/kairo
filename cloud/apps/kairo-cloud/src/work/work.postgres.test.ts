@@ -1,0 +1,202 @@
+import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto'
+import { Hono } from 'hono'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import {
+  CONNECTOR_AUDIENCE,
+  CONNECTOR_PURPOSE,
+  loadSigningKeys,
+  signJwt
+} from '../auth/signing-keys.js'
+import { createDeliveryNotifier, type DeliveryNotifier } from '../connector/connector-notifier.js'
+import { createConnectorRoutes } from '../connector/connector-service.js'
+import { consoleLiveStream } from '../console/console-live.js'
+import { revokeMachine } from '../console/console-store.js'
+import { loadMigrations, migrate } from '../db/migrate.js'
+import { createDatabase, type Database } from '../db/pool.js'
+import { createLogger } from '../logger.js'
+import { runRetention } from '../maintenance/retention.js'
+import { listReportingHosts, listWork } from './work-store.js'
+
+const databaseUrl = process.env.TEST_DATABASE_URL
+const ISSUER = 'http://127.0.0.1:8080'
+const DAY_MS = 24 * 60 * 60 * 1000
+const silent = createLogger('error', () => {})
+
+function item(id: string, overrides: Record<string, unknown> = {}) {
+  return {
+    kind: 'item',
+    id,
+    cause: { kind: 'bot', id: 'b-1', name: 'Feature Agent' },
+    title: `Work ${id}`,
+    state: 'working',
+    botId: 'b-1',
+    createdAt: 1,
+    changedAt: 1,
+    ...overrides
+  }
+}
+
+const question = {
+  askedAt: 1,
+  text: 'Which guide should name the plan?',
+  parts: [{ prompt: 'Pick a name', options: ['Starter guide', 'First steps'] }]
+}
+
+describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
+  const schema = `kairo_work_test_${randomBytes(6).toString('hex')}`
+  const key = randomBytes(32)
+  let admin: Database
+  let db: Database
+  let notifier: DeliveryNotifier
+  let routes: Hono
+  let account: string
+  let token: string
+  let keys: ReturnType<typeof loadSigningKeys>
+
+  const seedAccount = async (): Promise<string> => {
+    const inserted = await db.query(
+      `INSERT INTO accounts (email, password_hash, totp_secret) VALUES ($1, 'x', 'x') RETURNING id`,
+      [`${randomUUID()}@example.test`]
+    )
+    return String(inserted.rows[0]?.id)
+  }
+
+  const report = (body: Record<string, unknown>, bearer = token): Promise<Response> =>
+    Promise.resolve(
+      routes.request('/v1/connector/work', {
+        method: 'PUT',
+        headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ v: 1, removed: [], records: [], leftOut: 0, ...body })
+      })
+    )
+
+  const shown = async (accountId = account): Promise<string[]> =>
+    (await listWork(db, key, accountId)).map(({ id }) => id).sort()
+
+  beforeAll(async () => {
+    const url = new URL(databaseUrl as string)
+    admin = createDatabase(url.href, silent)
+    await admin.query(`CREATE SCHEMA ${schema}`)
+    url.searchParams.set('options', `-c search_path=${schema},public`)
+    db = createDatabase(url.href, silent)
+    await migrate(db, loadMigrations())
+    notifier = createDeliveryNotifier(url.href, silent)
+    const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
+    const material = privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64')
+    keys = loadSigningKeys({ kid: 'test-1', material }, undefined)
+    routes = createConnectorRoutes({ db, logger: silent, keys, issuer: ISSUER, encryptionKey: key })
+  }, 60_000)
+
+  afterAll(async () => {
+    await notifier?.close()
+    await db?.close()
+    await admin?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`)
+    await admin?.close()
+  })
+
+  beforeEach(async () => {
+    account = await seedAccount()
+    await db.query(`INSERT INTO machines (account_id, machine_id) VALUES ($1, 'm-1')`, [account])
+    const signed = await signJwt(keys, {
+      audience: CONNECTOR_AUDIENCE,
+      purpose: CONNECTOR_PURPOSE,
+      subject: account,
+      issuer: ISSUER,
+      expiresInSeconds: 300,
+      extraClaims: { mid: 'm-1' }
+    })
+    token = signed.token
+  })
+
+  it('catches up without losing or doubling work after a missed report', async () => {
+    const epoch = randomUUID()
+    expect((await report({ epoch, seq: 0, records: [item('a'), item('b')] })).status).toBe(204)
+    const delta = { epoch, seq: 1, records: [item('a', { state: 'done' })], removed: ['b'] }
+    expect((await report(delta)).status).toBe(204)
+    expect(await shown()).toEqual(['a'])
+
+    expect((await report(delta)).status).toBe(409)
+    expect((await report({ epoch, seq: 3, records: [item('d')] })).status).toBe(409)
+    expect((await report({ epoch: randomUUID(), seq: 1 })).status).toBe(409)
+    expect(await shown()).toEqual(['a'])
+
+    const whole = { epoch: randomUUID(), seq: 0, records: [item('a'), item('c')] }
+    expect((await report(whole)).status).toBe(204)
+    expect(await shown()).toEqual(['a', 'c'])
+  })
+
+  it('keeps a question unreadable in the database and away from other accounts', async () => {
+    await report({
+      epoch: randomUUID(),
+      seq: 0,
+      records: [item('a', { state: 'needs_you', question })]
+    })
+    const stored = await db.query('SELECT host_work::text AS row FROM host_work')
+    expect(String(stored.rows[0]?.row)).not.toContain('guide')
+    expect(await listWork(db, key, account)).toMatchObject([{ id: 'a', question }])
+    expect(await listWork(db, randomBytes(32), account)).toMatchObject([{ id: 'a', question: null }])
+    const other = await seedAccount()
+    expect(await shown(other)).toEqual([])
+    expect(await listReportingHosts(db, other)).toEqual([])
+  })
+
+  it('drops everything a revoked host reported and takes nothing more from it', async () => {
+    const epoch = randomUUID()
+    await report({ epoch, seq: 0, records: [item('a')] })
+    await db.withTransaction((tx) => revokeMachine(tx, account, 'm-1'))
+    expect((await db.query('SELECT 1 FROM host_work WHERE account_id = $1', [account])).rows).toEqual([])
+    expect((await report({ epoch, seq: 1, records: [item('b')] })).status).toBe(403)
+    expect(await shown()).toEqual([])
+  })
+
+  it('forgets closed work after seven days, even from a host that never returns', async () => {
+    const closed = (days: number) => ({ state: 'done', closedAt: Date.now() - days * DAY_MS })
+    await report({
+      epoch: randomUUID(),
+      seq: 0,
+      records: [item('open'), item('recent', closed(6)), item('old', closed(8))]
+    })
+    expect(await shown()).toEqual(['open', 'recent'])
+    await runRetention(db)
+    const kept = await db.query('SELECT record_id FROM host_work WHERE account_id = $1', [account])
+    expect(kept.rows.map((row) => row.record_id).sort()).toEqual(['open', 'recent'])
+  })
+
+  it('tells an open page of a change, and hangs up once its session ends', async () => {
+    const family = await db.query('INSERT INTO session_families (account_id) VALUES ($1) RETURNING id', [
+      account
+    ])
+    const session = await db.query(
+      `INSERT INTO console_sessions (account_id, family_id, token_hash, expires_at)
+       VALUES ($1, $2, $3, now() + interval '1 hour') RETURNING id`,
+      [account, family.rows[0]?.id, randomBytes(32)]
+    )
+    const id = String(session.rows[0]?.id)
+    const page = new Hono()
+    const live = consoleLiveStream({ db, notifier, pingMs: 50 })
+    page.get('/live', (c) => live(c, { id, accountId: account }))
+    const response = await page.request('/live')
+    const reader = (response.body as ReadableStream<Uint8Array>).getReader()
+    const decoder = new TextDecoder()
+    const readUntil = async (wanted: string): Promise<void> => {
+      for (;;) {
+        const { done, value } = await reader.read()
+        expect(done).toBe(false)
+        if (decoder.decode(value).includes(wanted)) {
+          return
+        }
+      }
+    }
+    await readUntil('event: work')
+    await readUntil('still here')
+    await report({ epoch: randomUUID(), seq: 0, records: [item('a')] })
+    await readUntil('event: work')
+
+    await db.query('UPDATE session_families SET revoked_at = now() WHERE id = $1', [family.rows[0]?.id])
+    for (;;) {
+      if ((await reader.read()).done) {
+        break
+      }
+    }
+  })
+})
