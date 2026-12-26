@@ -58,6 +58,8 @@ describe.skipIf(!databaseUrl)('migrations against PostgreSQL', () => {
       'host_key_nonces',
       'host_keys',
       'host_triggers',
+      'host_work',
+      'host_work_reports',
       'machines',
       'refresh_tokens',
       'schema_migrations',

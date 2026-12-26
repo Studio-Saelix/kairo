@@ -24,6 +24,7 @@ import { installLarkHost } from '../lark/lark-host-install'
 import { splitBotsByOlderBuildSupport } from '../../shared/bots/bot-older-build-support'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../orca-profiles/cloud-auth/active-team-capabilities'
+import { installConsoleWork } from '../console-work/console-work-install'
 
 const LINEAR_LOGIN_REFRESH_DELAY_MS = 30_000
 
@@ -156,6 +157,7 @@ export function installConnectorHost({
     )
     runtime.onBotsWritten(() => webhooks.botsWritten())
     void webhooks.start()
+    stops.push(installConsoleWork(runtime, store, connector))
   }
   // Once the account's orgs are known, people saved before orgs had rows go in each of them.
   gitHubInstallations.onChange(() => {

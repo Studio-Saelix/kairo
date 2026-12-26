@@ -37,7 +37,6 @@ function item(id: string, overrides: Record<string, unknown> = {}) {
 }
 
 const question = {
-  askedAt: 1,
   text: 'Which guide should name the plan?',
   parts: [{ prompt: 'Pick a name', options: ['Starter guide', 'First steps'] }]
 }

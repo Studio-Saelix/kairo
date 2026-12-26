@@ -46,7 +46,6 @@ const Cause = z.object({
 })
 
 const Question = z.object({
-  askedAt: Time,
   text: z.string().max(L.questionText),
   parts: z
     .array(
