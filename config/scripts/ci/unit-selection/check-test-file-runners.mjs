@@ -70,7 +70,16 @@ const NON_UNIT_TEST_RUNNERS = [
       "'src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'"
     ]
   },
-  ...['kairo-cloud', 'push', 'relay'].map((app) => ({
+  {
+    name: 'cloud kairo-cloud',
+    include: [
+      'cloud/apps/kairo-cloud/src/**/*.test.ts',
+      'cloud/apps/kairo-cloud/console-client/**/*.test.ts'
+    ],
+    sources: ['cloud/apps/kairo-cloud/vitest.config.ts'],
+    mirrors: ["include: ['src/**/*.test.ts', 'console-client/**/*.test.ts']"]
+  },
+  ...['push', 'relay'].map((app) => ({
     name: `cloud ${app}`,
     include: [`cloud/apps/${app}/src/**/*.test.ts`],
     sources: [`cloud/apps/${app}/vitest.config.ts`],
