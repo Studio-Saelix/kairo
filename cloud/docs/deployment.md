@@ -220,6 +220,7 @@ or Sencho health checks.
 ### The console (`/admin`)
 
 The console is served by the same app on the identity origin, never on the artifacts origin.
+`pnpm build` bundles its pages into `dist/console-client`, and the app refuses to start without them.
 Caddy needs no change: `https://<KAIRO_CLOUD_HOST>/admin` is the entry point and redirects to
 `/admin/login` when there is no live session. Sign-in reuses the existing authorize page and needs
 the account's password and a current TOTP code. `AUTH_ALLOWED_CLIENT_IDS` must include
