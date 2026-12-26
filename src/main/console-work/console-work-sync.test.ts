@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type {
-  WorkRecord,
-  WorkReport
+import {
+  WorkReportSchema,
+  type WorkRecord,
+  type WorkReport
 } from '../../../cloud/packages/connector-contract/src/work-messages'
-import { ConsoleWorkSync, type ConsoleWorkSyncDeps } from './console-work-sync'
-
-type Cloud = NonNullable<ReturnType<ConsoleWorkSyncDeps['cloud']>>
+import { requestConnector } from '../connector-cloud/connector-cloud-request'
+import { ConsoleWorkSync } from './console-work-sync'
 
 const bot = (id: string, state: 'working' | 'available' = 'available'): WorkRecord => ({
   kind: 'bot',
@@ -15,32 +15,40 @@ const bot = (id: string, state: 'working' | 'available' = 'available'): WorkReco
   state
 })
 
-const refused = (status: number | null) => ({ ok: false, status, error: null, retryAfterMs: null })
+type Rig = {
+  account: string | null
+  work: WorkRecord[]
+  offers: number
+  takesWork: boolean
+  /** Statuses for the next reports; null loses the answer. 204 once empty. */
+  answers: (number | null)[]
+}
 
 function rig() {
   const seen: { account: string | null; report: WorkReport }[] = []
-  const state = {
-    account: 'a' as string | null,
-    work: [bot('one')],
-    offers: 0,
-    offer: { ok: true, value: { v: 1 } } as unknown,
-    answers: [] as unknown[]
-  }
-  const call = async (
-    _path: string,
-    body: unknown,
-    _schema: unknown,
-    options: { method: string }
-  ) => {
-    if (options.method === 'GET') {
+  const state: Rig = { account: 'a', work: [bot('one')], offers: 0, takesWork: true, answers: [] }
+  const fetchImpl: typeof fetch = async (_url, init) => {
+    if (init?.method === 'GET') {
       state.offers++
-      return state.offer
+      return state.takesWork ? Response.json({ v: 1 }) : new Response(null, { status: 404 })
     }
-    seen.push({ account: state.account, report: body as WorkReport })
-    return state.answers.shift() ?? { ok: true, value: undefined }
+    const report = WorkReportSchema.parse(JSON.parse(String(init?.body)))
+    seen.push({ account: state.account, report })
+    const status = state.answers.length > 0 ? state.answers.shift() : 204
+    if (!status) {
+      throw new TypeError('connection lost')
+    }
+    return new Response(null, { status })
   }
   const sync = new ConsoleWorkSync({
-    cloud: () => ({ call: call as Cloud['call'], signedInAccount: () => state.account }),
+    cloud: () => ({
+      call: (path, body, schema, options) =>
+        requestConnector(
+          { url: `https://cloud.test${path}`, body, method: options?.method, fetchImpl },
+          schema
+        ),
+      signedInAccount: () => state.account
+    }),
     read: async () => state.work
   })
   return { state, seen, sync, reports: () => seen.map(({ report }) => report) }
@@ -71,11 +79,11 @@ it('sends everything once, then only what changed, then empty reports', async ()
 it('starts over whole after a lost answer or when the cloud lost its place', async () => {
   const { state, sync, reports } = rig()
   await sync.run()
-  state.answers = [refused(null)]
+  state.answers = [null]
   await sync.run()
   await sync.run()
   expect(reports().map(({ seq }) => seq)).toEqual([0, 1, 0])
-  state.answers = [refused(409)]
+  state.answers = [409]
   await sync.run()
   expect(reports().map(({ seq }) => seq)).toEqual([0, 1, 0, 1, 0])
   expect(new Set(reports().map(({ epoch }) => epoch)).size).toBe(3)
@@ -84,12 +92,12 @@ it('starts over whole after a lost answer or when the cloud lost its place', asy
 
 it('sends nothing to a cloud without the route, and asks it again after a sign-in', async () => {
   const { state, sync, reports } = rig()
-  state.offer = refused(404)
+  state.takesWork = false
   await sync.run()
   await sync.run()
   expect(state.offers).toBe(1)
   expect(reports()).toEqual([])
-  state.offer = { ok: true, value: { v: 1 } }
+  state.takesWork = true
   sync.retry()
   await vi.advanceTimersByTimeAsync(2_000)
   expect(reports()).toHaveLength(1)
