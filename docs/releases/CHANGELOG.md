@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.0](https://github.com/Studio-Saelix/kairo/compare/v0.7.0...v0.8.0) (2026-12-26)
+
+
+### Features
+
+* **kairo-cloud:** give the console its new look ([#100](https://github.com/Studio-Saelix/kairo/issues/100)) ([3e68d51](https://github.com/Studio-Saelix/kairo/commit/3e68d510c186506a08b581f181578b5aade012f4))
+* **kairo-cloud:** show bots' work live in the console ([#102](https://github.com/Studio-Saelix/kairo/issues/102)) ([f02846e](https://github.com/Studio-Saelix/kairo/commit/f02846e905c42cdb9cb8e017a5ab6a231633af01))
+
 ## [0.7.0](https://github.com/Studio-Saelix/kairo/compare/v0.6.0...v0.7.0) (2026-12-23)
 
 
