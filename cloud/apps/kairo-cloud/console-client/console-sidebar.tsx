@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import { hostLabel, hostState, type ConsoleContextValue } from './console-data.js'
+import { hostLabel, hostState, type Bot, type ConsoleContextValue } from './console-data.js'
 import { Glyph, Icon } from './console-icons.js'
 import { AREA_LABELS, PAGES, type Page } from './console-routes.js'
 import { MOD_KEY } from './console-text.js'
+import { botWork, topLevelWork } from './work-data.js'
 
 function SidebarItem({
   icon,
@@ -34,7 +35,16 @@ function Sidebar({ page, console }: { page: Page; console: ConsoleContextValue }
   const bots = data.bots.body?.bots ?? []
   const away = hosts.filter((host) => hostState(host) === 'offline').length
   const waiting = data.deliveries.body?.machines.reduce((sum, machine) => sum + machine.openCount, 0) ?? 0
+  const asking = topLevelWork(data).filter((entry) => entry.state === 'needs_you').length
+  const botDetail = (bot: Bot): ReactNode => {
+    const work = botWork(data, bot.machineId, bot.botId)
+    if (work === null) {
+      return bot.paused ? <small>Paused</small> : undefined
+    }
+    return work.word === 'Available' ? undefined : <small>{work.word}</small>
+  }
   const details: Record<string, string> = {
+    '/admin/board': asking > 0 ? `${asking} for you` : '',
     '/admin/hosts': away > 0 ? `${away} away` : '',
     '/admin/deliveries': waiting > 0 ? String(waiting) : ''
   }
@@ -84,7 +94,7 @@ function Sidebar({ page, console }: { page: Page; console: ConsoleContextValue }
                 </span>
               }
               label={bot.name}
-              detail={bot.paused ? <small>Paused</small> : undefined}
+              detail={botDetail(bot)}
               current={
                 selection?.kind === 'bot' &&
                 selection.machineId === bot.machineId &&

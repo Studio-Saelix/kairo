@@ -1,4 +1,5 @@
 import type { Queryable } from '../db/pool.js'
+import { WORK_FRESH_SECONDS } from '../work/work-store.js'
 
 const asDate = (value: unknown): Date =>
   value instanceof Date ? value : new Date(String(value))
@@ -39,6 +40,8 @@ export type HostRow = Readonly<{
   orcaVersion: string | null
   helloReceivedAt: Date | null
   lastPollAt: Date | null
+  // The newest of its polls and its work reports; a host whose bots use no connector only reports.
+  lastHeardAt: Date | null
   online: boolean
 }>
 
@@ -51,15 +54,18 @@ export async function listHosts(db: Queryable, accountId: string): Promise<HostR
             ch.hello->>'orcaVersion' AS orca_version,
             ch.hello_received_at,
             ch.last_poll_at,
-            (ch.last_poll_at IS NOT NULL
-              AND ch.last_poll_at > now() - ($2::int) * interval '1 second') AS online
+            GREATEST(ch.last_poll_at, wr.reported_at) AS last_heard_at,
+            COALESCE(ch.last_poll_at > now() - $2::int * interval '1 second', false)
+              OR COALESCE(wr.reported_at > now() - $4::int * interval '1 second', false) AS online
        FROM machines m
        LEFT JOIN connector_hosts ch
          ON ch.account_id = m.account_id AND ch.machine_id = m.machine_id
+       LEFT JOIN host_work_reports wr
+         ON wr.account_id = m.account_id AND wr.machine_id = m.machine_id
       WHERE m.account_id = $1
-      ORDER BY ch.last_poll_at DESC NULLS LAST, m.machine_id
+      ORDER BY last_heard_at DESC NULLS LAST, m.machine_id
       LIMIT $3`,
-    [accountId, HOST_ONLINE_WINDOW_SECONDS, HOST_LIMIT]
+    [accountId, HOST_ONLINE_WINDOW_SECONDS, HOST_LIMIT, WORK_FRESH_SECONDS]
   )
   return result.rows.map((row) => ({
     machineId: asString(row.machine_id),
@@ -73,6 +79,7 @@ export async function listHosts(db: Queryable, accountId: string): Promise<HostR
     orcaVersion: asStringOrNull(row.orca_version),
     helloReceivedAt: asDateOrNull(row.hello_received_at),
     lastPollAt: asDateOrNull(row.last_poll_at),
+    lastHeardAt: asDateOrNull(row.last_heard_at),
     online: row.online === true
   }))
 }

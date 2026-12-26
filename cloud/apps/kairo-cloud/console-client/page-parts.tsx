@@ -144,3 +144,16 @@ export function Named({ name, about }: { name: ReactNode; about?: ReactNode }): 
     </span>
   )
 }
+
+export function Facts({ children }: { children: ReactNode }): ReactNode {
+  return <dl className="facts">{children}</dl>
+}
+
+export function Fact({ label, children }: { label: string; children: ReactNode }): ReactNode {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}

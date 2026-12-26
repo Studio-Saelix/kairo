@@ -12,9 +12,12 @@ const PATHS = {
   appearance: 'M12 4a8 8 0 1 0 0 16zM12 4a8 8 0 0 1 0 16',
   bots: 'M5 9h14v10H5zM12 9V5M9 13.5v1M15 13.5v1M2.5 13v3M21.5 13v3',
   search: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M20 20l-4.5-4.5',
+  board: 'M5 4h4v16H5zM10.5 4h4v10h-4zM16 4h4v13h-4z',
+  work: 'M5 6h14M5 12h14M5 18h8',
   more: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
   sidebar: 'M4 5h16v14H4zM9.5 5v14',
   close: 'M6 6l12 12M18 6L6 18',
+  back: 'M15 6l-6 6 6 6',
   chevron: 'M9 6l6 6-6 6',
   open: 'M9 5H5v14h14v-4M13 5h6v6M19 5l-8 8',
   signOut: 'M9 5H5v14h4M13 8l4 4-4 4M17 12H9'
@@ -30,7 +33,7 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }): Re
   )
 }
 
-export type Tone = 'good' | 'away' | 'warn' | 'bad' | 'done' | 'quiet'
+export type Tone = 'good' | 'away' | 'warn' | 'bad' | 'done' | 'quiet' | 'wait' | 'todo'
 
 // One shape per state, so none of them leans on colour alone.
 const GLYPHS: Record<Tone, ReactNode> = {
@@ -39,7 +42,14 @@ const GLYPHS: Record<Tone, ReactNode> = {
   warn: <path d="M7 .8 13.2 7 7 13.2.8 7z" className="fill" />,
   bad: <path d="m3 3 8 8M11 3l-8 8" className="stroke heavy" />,
   done: <path d="m2.5 7.4 3 3L11.5 4" className="stroke heavy" />,
-  quiet: <path d="M3.5 7h7" className="stroke" />
+  quiet: <path d="M3.5 7h7" className="stroke" />,
+  wait: (
+    <>
+      <circle cx="7" cy="7" r="5" className="stroke" />
+      <path d="M7 2a5 5 0 0 0 0 10z" className="fill" />
+    </>
+  ),
+  todo: <circle cx="7" cy="7" r="5" className="stroke" />
 }
 
 export function Glyph({ tone, size = 14 }: { tone: Tone; size?: number }): ReactNode {

@@ -88,6 +88,7 @@ const connector = createConnectorRoutes({
   keys,
   issuer: config.publicBaseUrl,
   notifier,
+  encryptionKey,
   shutdown: shutdownSignal.signal,
   // GitHub routes exist only once an App is configured; until then they stay unsupported.
   ...(config.github.appId === undefined
@@ -141,6 +142,8 @@ const consoleRoutes = createConsoleRoutes({
   config,
   encryptionKey,
   expectedMigration,
+  notifier,
+  shutdown: shutdownSignal.signal,
   ...(artifactBlobs === undefined ? {} : { blobs: artifactBlobs })
 })
 // With two public origins configured, neither host reaches the other's surface — even when a tunnel

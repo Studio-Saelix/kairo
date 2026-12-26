@@ -4,6 +4,7 @@ import { artifactLabel, hostLabel, machineLabel, useConsole } from './console-da
 import { Icon, type IconName } from './console-icons.js'
 import { PAGES } from './console-routes.js'
 import { agentName, formatUntil } from './console-text.js'
+import { ownerLabel, topLevelWork, workState } from './work-data.js'
 
 type Entry = Readonly<{
   key: string
@@ -67,6 +68,16 @@ export function SearchPalette({
         group: 'Pages',
         icon: page.icon,
         run: open(page.path)
+      })),
+      ...topLevelWork(data).map((entry) => ({
+        key: `work/${entry.machineId}/${entry.id}`,
+        label: entry.title,
+        about: `${workState(data, entry).word}, ${ownerLabel(data, entry)}`,
+        group: 'Work',
+        icon: 'work' as const,
+        run: open('/admin/board', () =>
+          select({ kind: 'work', machineId: entry.machineId, id: entry.id })
+        )
       })),
       ...(data.hosts.body?.hosts ?? []).map((host) => ({
         key: `host/${host.machineId}`,

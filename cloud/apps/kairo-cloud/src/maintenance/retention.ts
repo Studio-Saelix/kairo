@@ -1,4 +1,5 @@
 import type { Database, Queryable } from '../db/pool.js'
+import { WORK_RETENTION_DAYS } from '../work/work-store.js'
 
 // The only place the audit retention is defined. Nothing outside this module supplies a number.
 export const AUDIT_RETENTION_DAYS = 90
@@ -13,6 +14,7 @@ export type RetentionCounts = Readonly<{
   githubPendingLinks: number
   webhookDeliveries: number
   consoleSessions: number
+  closedWork: number
 }>
 
 export type MaintenanceCounts = RetentionCounts & Readonly<{ auditEvents: number }>
@@ -27,7 +29,7 @@ async function affected(
 }
 
 // Runs as the app role on its daily interval: expired one-use codes, expired refresh tokens (with
-// their ciphertext), expired nonce rows, expired pending links and old webhook dedupe rows. It never
+// their ciphertext), expired nonce rows, expired pending links, old webhook dedupe rows and closed work. It never
 // touches audit_events, which the app role may only append to.
 export async function runRetention(db: Database): Promise<RetentionCounts> {
   return db.withTransaction(async (tx) => {
@@ -55,6 +57,11 @@ export async function runRetention(db: Database): Promise<RetentionCounts> {
       tx,
       'DELETE FROM console_sessions WHERE expires_at < now() OR revoked_at IS NOT NULL'
     )
+    const closedWork = await affected(
+      tx,
+      `DELETE FROM host_work WHERE closed_at < now() - $1 * interval '1 day'`,
+      [WORK_RETENTION_DAYS]
+    )
     return {
       authCodes,
       refreshTokens,
@@ -62,7 +69,8 @@ export async function runRetention(db: Database): Promise<RetentionCounts> {
       hostKeyNonces,
       githubPendingLinks,
       webhookDeliveries,
-      consoleSessions
+      consoleSessions,
+      closedWork
     }
   })
 }

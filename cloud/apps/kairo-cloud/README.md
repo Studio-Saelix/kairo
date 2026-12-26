@@ -184,6 +184,8 @@ per-machine token bucket and answer `429` with `Retry-After` when it is empty.
 | POST   | `/v1/connector/events`      | Keep only the `snapshot` high-water mark per `helloRev`          |
 | POST   | `/v1/connector/replies`     | Accept settlement fields only and answer `{status:'queued'}`     |
 | POST   | `/v1/connector/actions`     | `{ok:false, refusal:'unsupported', message}`                     |
+| GET    | `/v1/connector/work`        | `{v:1}`: this cloud takes a host's work for the console          |
+| PUT    | `/v1/connector/work`        | A host's work, whole or changed since the last report (ADR-0012) |
 
 **Queue contract.** Per conversation the head is the lowest `queued` `seq`; a leased-but-unreceived
 head hands out nothing, while `received` releases the next row and `done` settles. The head rule is

@@ -1,0 +1,147 @@
+import { hostLabel, machineLabel, type ConsoleData, type WorkEntry, type WorkRow } from './console-data.js'
+import type { Tone } from './console-icons.js'
+import { formatWhen } from './console-text.js'
+
+const STATES: Readonly<Record<WorkEntry['state'], { tone: Tone; now: string; lastKnown?: string }>> = {
+  needs_you: { tone: 'warn', now: 'Needs you', lastKnown: 'Needed you' },
+  working: { tone: 'good', now: 'Working', lastKnown: 'Was working' },
+  waiting: { tone: 'wait', now: 'Waiting', lastKnown: 'Was waiting' },
+  planned: { tone: 'todo', now: 'Planned', lastKnown: 'Was planned' },
+  // How something ended stays true while its host is away.
+  done: { tone: 'done', now: 'Done' },
+  failed: { tone: 'bad', now: 'Failed' },
+  canceled: { tone: 'quiet', now: 'Canceled' }
+}
+const BOT_STATES = {
+  needs_you: { tone: 'warn', now: 'Needs you', lastKnown: 'Needed you' },
+  working: { tone: 'good', now: 'Working', lastKnown: 'Was working' },
+  available: { tone: 'quiet', now: 'Available', lastKnown: 'Was available' },
+  paused: { tone: 'quiet', now: 'Paused', lastKnown: 'Was paused' }
+} as const satisfies Record<string, { tone: Tone; now: string; lastKnown: string }>
+
+const URGENCY: readonly WorkEntry['state'][] = ['needs_you', 'working', 'waiting', 'planned']
+
+export const LANES: readonly { state: WorkEntry['state']; label: string }[] = [
+  { state: 'needs_you', label: 'Needs you' },
+  { state: 'working', label: 'Working' },
+  { state: 'waiting', label: 'Waiting' },
+  { state: 'planned', label: 'Planned' }
+]
+
+export function isClosed(entry: WorkEntry): boolean {
+  return !URGENCY.includes(entry.state)
+}
+
+export function isWork(row: WorkRow): row is WorkEntry {
+  return row.kind !== 'bot'
+}
+
+/** What has a card of its own, most urgent first: a bot's items and whole objectives. */
+export function topLevelWork(data: ConsoleData): WorkEntry[] {
+  const rank = (entry: WorkEntry): number => (isClosed(entry) ? URGENCY.length : URGENCY.indexOf(entry.state))
+  return (data.work.body?.records ?? [])
+    .filter(isWork)
+    .filter((entry) => entry.kind !== 'task')
+    .toSorted((a, b) => rank(a) - rank(b) || b.changedAt - a.changedAt)
+}
+
+export function findWork(data: ConsoleData, machineId: string, id: string): WorkEntry | undefined {
+  return data.work.body?.records
+    .filter(isWork)
+    .find((entry) => entry.machineId === machineId && entry.id === id)
+}
+
+export function tasksOf(data: ConsoleData, objective: WorkEntry): WorkEntry[] {
+  return (data.work.body?.records ?? [])
+    .filter(isWork)
+    .filter((entry) => entry.machineId === objective.machineId && entry.parentId === objective.id)
+    .toSorted((a, b) => a.createdAt - b.createdAt)
+}
+
+/** The first thing it waits for that is itself still open. */
+export function blockerOf(data: ConsoleData, entry: WorkEntry): WorkEntry | undefined {
+  return entry.waitsOn
+    ?.map((id) => findWork(data, entry.machineId, id))
+    .find((other) => other !== undefined && other.state !== 'done')
+}
+
+/** When its host last confirmed it, and whether that is recent enough to call it the state now. */
+export function hostWord(
+  data: ConsoleData,
+  machineId: string
+): { isFresh: boolean; reportedAt: string | null } {
+  const host = data.work.body?.hosts.find((entry) => entry.machineId === machineId)
+  return { isFresh: host?.isFresh ?? false, reportedAt: host?.reportedAt ?? null }
+}
+
+export function workState(data: ConsoleData, entry: WorkEntry): { tone: Tone; word: string } {
+  const { tone, now, lastKnown } = STATES[entry.state]
+  return lastKnown === undefined || hostWord(data, entry.machineId).isFresh
+    ? { tone, word: now }
+    : { tone: 'away', word: lastKnown }
+}
+
+export function botWork(
+  data: ConsoleData,
+  machineId: string,
+  botId: string
+): { tone: Tone; word: string } | null {
+  const row = data.work.body?.records.find(
+    (entry) => entry.machineId === machineId && entry.id === `bot:${botId}`
+  )
+  if (row?.kind !== 'bot') {
+    return null
+  }
+  const { tone, now, lastKnown } = BOT_STATES[row.state]
+  return hostWord(data, machineId).isFresh ? { tone, word: now } : { tone: 'away', word: lastKnown }
+}
+
+export function botName(data: ConsoleData, machineId: string, botId: string): string | undefined {
+  const row = data.work.body?.records.find(
+    (entry) => entry.machineId === machineId && entry.id === `bot:${botId}`
+  )
+  return row?.kind === 'bot'
+    ? row.name
+    : data.bots.body?.bots.find((bot) => bot.machineId === machineId && bot.botId === botId)?.name
+}
+
+export function ownerLabel(data: ConsoleData, entry: WorkEntry): string {
+  if (entry.botId === undefined) {
+    return entry.kind === 'task' ? 'Step of an objective' : 'Miotsu objective'
+  }
+  return botName(data, entry.machineId, entry.botId) ?? 'A bot'
+}
+
+export function stamp(time: number): string {
+  return new Date(time).toISOString()
+}
+
+/** Every fact here carries its time; one from a host that went quiet says so first. */
+export function asOf(data: ConsoleData, entry: WorkEntry): string {
+  const { isFresh, reportedAt } = hostWord(data, entry.machineId)
+  if (isClosed(entry) || isFresh || reportedAt === null) {
+    return formatWhen(stamp(entry.closedAt ?? entry.changedAt))
+  }
+  return `Last known ${formatWhen(reportedAt).toLowerCase()}`
+}
+
+export function leftOutNotes(data: ConsoleData): string[] {
+  return (data.work.body?.hosts ?? [])
+    .filter((host) => host.leftOut > 0)
+    .map((host) => `${host.leftOut} more on ${machineLabel(data, host.machineId)}`)
+}
+
+/** Null once some host reports its work; until then, why there is none to show. */
+export function whyNoWork(data: ConsoleData): string | null {
+  if ((data.work.body?.hosts.length ?? 0) > 0) {
+    return null
+  }
+  const hosts = data.hosts.body?.hosts.filter((host) => host.revokedAt === null) ?? []
+  if (hosts.length === 0) {
+    return 'Sign in from Kairo on a computer, and what its bots do appears here.'
+  }
+  const [only] = hosts
+  return hosts.length === 1 && only !== undefined
+    ? `${hostLabel(only)} doesn’t report its work yet. It needs a newer Kairo.`
+    : 'None of your hosts reports its work yet. They need a newer Kairo.'
+}

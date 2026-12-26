@@ -27,6 +27,8 @@ export const REQUIRED_TABLES = [
   'host_bots',
   'host_triggers',
   'deliveries',
+  'host_work_reports',
+  'host_work',
   'webhook_deliveries',
   'github_links',
   'github_installations',
