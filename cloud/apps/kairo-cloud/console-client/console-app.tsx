@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { createRoot } from 'react-dom/client'
 import { readStored, store } from './browser-storage.js'
+import { BoardPage } from './board-page.js'
 import {
   ArtifactsPage,
   AuditPage,
@@ -53,6 +54,8 @@ function PageBody({
   onSignOut: () => void
 }): ReactNode {
   switch (path) {
+    case '/admin/board':
+      return <BoardPage />
     case '/admin/hosts':
       return <HostsPage />
     case '/admin/connectors':

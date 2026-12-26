@@ -3,7 +3,7 @@ import type { Selection } from './console-data.js'
 const ATTRIBUTE = 'data-mention'
 
 // Only what a page names in passing has a preview: a row of its own already opens its details.
-export type PreviewEntity = Extract<Selection, { kind: 'host' | 'bot' }>
+export type PreviewEntity = Extract<Selection, { kind: 'host' | 'bot' | 'work' }>
 export type Mention = Readonly<{ entity: PreviewEntity; element: HTMLElement }>
 
 export function mention(entity: PreviewEntity): { className: string; [ATTRIBUTE]: string } {
@@ -37,5 +37,12 @@ export function mentionUnder(event: PointerEvent): Mention | null {
 }
 
 export function entityKey(entity: PreviewEntity): string {
-  return entity.kind === 'host' ? `host/${entity.machineId}` : `bot/${entity.machineId}/${entity.botId}`
+  switch (entity.kind) {
+    case 'host':
+      return `host/${entity.machineId}`
+    case 'bot':
+      return `bot/${entity.machineId}/${entity.botId}`
+    case 'work':
+      return `work/${entity.machineId}/${entity.id}`
+  }
 }

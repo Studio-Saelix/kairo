@@ -1,6 +1,7 @@
 # ADR-0011: A read-only console on the identity origin; no host control
 
-Status: accepted by the owner, 2026-12-01: the recommended scope, a read-only console plus two cloud-side actions (delete an artifact, revoke a machine); host control deferred. Design: [`dashboard-design.md`](../dashboard-design.md).
+Status: accepted by the owner, 2026-12-01: the recommended scope, a read-only console plus two cloud-side actions (delete an artifact, revoke a machine); host control deferred. Design: [`dashboard-design.md`](../dashboard-design.md).  
+Decision 4 is amended by [ADR-0012](./0012-console-shows-work.md).
 
 ## Context
 

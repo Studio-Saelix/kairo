@@ -25,20 +25,11 @@ import {
 } from './console-data.js'
 import { Icon } from './console-icons.js'
 import { agentName, count, formatBytes, formatUntil, platformName, readableKind } from './console-text.js'
+import { Fact, Facts } from './page-parts.js'
 import { StepUpForm } from './step-up-form.js'
-
-function Facts({ children }: { children: ReactNode }): ReactNode {
-  return <dl className="facts">{children}</dl>
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }): ReactNode {
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  )
-}
+import { findWork, isClosed, ownerLabel, topLevelWork } from './work-data.js'
+import { WorkDetails } from './work-details.js'
+import { WorkState } from './work-parts.js'
 
 function rulePlaces(trigger: Trigger): string {
   const places = Array.isArray(trigger.rule.in)
@@ -61,8 +52,8 @@ function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; trigge
         <Fact label="System">{platformName(host.platform)}</Fact>
         {host.orcaVersion !== null && <Fact label="Kairo version">{host.orcaVersion}</Fact>}
         {host.ownerName !== null && <Fact label="Owner">{host.ownerName}</Fact>}
-        <Fact label="Last asked for work">
-          <Moment at={host.lastPollAt} />
+        <Fact label="Last heard from">
+          <Moment at={host.lastHeardAt} />
         </Fact>
         <Fact label="Last seen">
           <Moment at={host.lastSeenAt} />
@@ -132,6 +123,9 @@ function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; trigge
 
 function BotDetails({ bot }: { bot: Bot }): ReactNode {
   const { data, select } = useConsole()
+  const list = topLevelWork(data).filter(
+    (entry) => entry.machineId === bot.machineId && entry.botId === bot.botId && !isClosed(entry)
+  )
   return (
     <>
       {bot.purpose !== null && bot.purpose.length > 0 && <p className="lead">{bot.purpose}</p>}
@@ -154,6 +148,24 @@ function BotDetails({ bot }: { bot: Bot }): ReactNode {
         <Fact label="Shared with">{bot.shareCount}</Fact>
         <Fact label="Workspaces">{bot.workspaceCount}</Fact>
       </Facts>
+      {list.length > 0 && (
+        <section>
+          <h3>On its list</h3>
+          <ul className="links">
+            {list.map((entry) => (
+              <li key={entry.id}>
+                <button
+                  type="button"
+                  onClick={() => select({ kind: 'work', machineId: entry.machineId, id: entry.id })}
+                >
+                  <span>{entry.title}</span>
+                  <WorkState entry={entry} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <p className="fine-print">
         This is a copy from the host. Pausing and editing a bot stay in the Kairo desktop app.
       </p>
@@ -261,6 +273,17 @@ type Opened = Readonly<{ kind: string; title: string; about: string; body: React
 function useOpened(selection: Selection): Opened | null {
   const { data } = useConsole()
   switch (selection.kind) {
+    case 'work': {
+      const entry = findWork(data, selection.machineId, selection.id)
+      return entry === undefined
+        ? null
+        : {
+            kind: entry.kind === 'objective' ? 'Objective' : entry.kind === 'task' ? 'Step' : 'Work',
+            title: entry.title,
+            about: `${ownerLabel(data, entry)} on ${machineLabel(data, entry.machineId)}`,
+            body: <WorkDetails entry={entry} />
+          }
+    }
     case 'host': {
       const host = data.hosts.body?.hosts.find((entry) => entry.machineId === selection.machineId)
       if (host === undefined) {

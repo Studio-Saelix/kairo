@@ -1,98 +1,25 @@
 import type { ReactNode } from 'react'
 import { DeliveryState, HostState, MachineName, Moment, hostAbout } from './cloud-pages.js'
 import {
-  artifactLabel,
   deliveryKey,
   hostLabel,
   hostState,
   useConsole,
   type ConsoleData,
-  type Delivery,
-  type Selection
+  type Delivery
 } from './console-data.js'
-import { Glyph, State, type Tone } from './console-icons.js'
-import { count, formatBytes, formatExact, formatUntil, formatWhen, readableKind } from './console-text.js'
+import { Glyph, State } from './console-icons.js'
+import { count, formatExact, formatWhen, readableKind } from './console-text.js'
 import { Empty, Loaded, Named, PageHead, RecordTable, Section } from './page-parts.js'
-
-const EXPIRY_NOTICE_MS = 3 * 24 * 60 * 60 * 1000
-const SLOW_DELIVERY_MS = 10 * 60 * 1000
-
-type Notice = Readonly<{
-  key: string
-  tone: Tone
-  title: string
-  detail: string
-  selection?: Selection
-}>
-
-function noticesFrom(data: ConsoleData): Notice[] {
-  const notices: Notice[] = []
-  const now = Date.now()
-  const backlog = data.deliveries.body?.machines ?? []
-  for (const host of data.hosts.body?.hosts ?? []) {
-    if (hostState(host) === 'revoked') {
-      continue
-    }
-    const queue = backlog.find((entry) => entry.machineId === host.machineId)
-    const waiting = queue?.openCount ?? 0
-    const selection: Selection = { kind: 'host', machineId: host.machineId }
-    if (hostState(host) === 'offline') {
-      const last = host.lastPollAt === null ? 'It has not asked for work yet.' : `Last heard from ${formatWhen(host.lastPollAt).toLowerCase()}.`
-      notices.push({
-        key: `offline/${host.machineId}`,
-        tone: 'away',
-        title: `${hostLabel(host)} can’t be reached`,
-        detail: waiting === 0 ? last : `${last} ${count(waiting, 'event waits', 'events wait')} for it.`,
-        selection
-      })
-    } else if (queue?.oldestOpenAt && now - Date.parse(queue.oldestOpenAt) > SLOW_DELIVERY_MS) {
-      notices.push({
-        key: `slow/${host.machineId}`,
-        tone: 'warn',
-        title: `${count(waiting, 'event waits', 'events wait')} on ${hostLabel(host)}`,
-        detail: `The oldest came ${formatWhen(queue.oldestOpenAt).toLowerCase()}.`,
-        selection
-      })
-    }
-    if (queue !== undefined && queue.expiredLast24h > 0) {
-      notices.push({
-        key: `expired/${host.machineId}`,
-        tone: 'bad',
-        title: `${count(queue.expiredLast24h, 'event')} expired on ${hostLabel(host)}`,
-        detail: 'In the last 24 hours, before the host took them.',
-        selection
-      })
-    }
-  }
-  for (const installation of data.github.body?.installations ?? []) {
-    if (installation.suspendedAt === null) {
-      continue
-    }
-    notices.push({
-      key: `suspended/${installation.installationId}`,
-      tone: 'bad',
-      title: `GitHub suspended ${installation.targetLogin}`,
-      detail: 'Its events no longer arrive. Lift the suspension on GitHub.',
-      selection: { kind: 'installation', installationId: installation.installationId }
-    })
-  }
-  for (const artifact of data.artifacts.body?.artifacts ?? []) {
-    const left = Date.parse(artifact.expiresAt) - now
-    if (left <= 0 || left > EXPIRY_NOTICE_MS) {
-      continue
-    }
-    notices.push({
-      key: `expires/${artifact.slug}`,
-      tone: 'warn',
-      title: `“${artifactLabel(artifact)}” expires soon`,
-      detail: `${formatUntil(artifact.expiresAt)}, its page stops working.`,
-      selection: { kind: 'artifact', slug: artifact.slug }
-    })
-  }
-  return notices
-}
+import { noticesFrom } from './overview-notices.js'
+import { isClosed, ownerLabel, topLevelWork, whyNoWork } from './work-data.js'
+import { WorkState, WorkTime } from './work-parts.js'
 
 function headline(data: ConsoleData): string {
+  const asking = topLevelWork(data).filter((entry) => entry.state === 'needs_you').length
+  if (asking > 0) {
+    return `${count(asking, 'bot question waits', 'bot questions wait')} for you`
+  }
   const hosts = data.hosts.body?.hosts.filter((host) => hostState(host) !== 'revoked')
   if (hosts === undefined) {
     return 'Overview'
@@ -125,25 +52,26 @@ function Figure({ label, value, children }: { label: string; value: ReactNode; c
 function Figures({ data }: { data: ConsoleData }): ReactNode {
   const hosts = data.hosts.body?.hosts.filter((host) => hostState(host) !== 'revoked')
   const machines = data.deliveries.body?.machines
-  const bots = data.bots.body?.bots
-  const artifacts = data.artifacts.body?.summary
-  const unread = <span className="unread">–</span>
+  const open = topLevelWork(data).filter((entry) => !isClosed(entry))
+  const reports = (data.work.body?.hosts.length ?? 0) > 0
+  const inState = (state: string): number => open.filter((entry) => entry.state === state).length
   const waiting = machines?.reduce((sum, machine) => sum + machine.openCount, 0)
   const expired = machines?.reduce((sum, machine) => sum + machine.expiredLast24h, 0)
-  const paused = bots?.filter((bot) => bot.paused).length
+  const unread = <span className="unread">–</span>
+  const noWork = data.work.body === null ? 'Not read yet' : 'No host reports it yet'
   return (
     <dl className="figures">
+      <Figure label="Need you" value={reports ? inState('needs_you') : unread}>
+        {reports ? `of ${open.length} open` : noWork}
+      </Figure>
+      <Figure label="At work" value={reports ? inState('working') : unread}>
+        {reports ? `${inState('waiting')} waiting` : noWork}
+      </Figure>
       <Figure label="Hosts online" value={hosts === undefined ? unread : hosts.filter((host) => host.online).length}>
         {hosts === undefined ? 'Not read yet' : `of ${hosts.length}`}
       </Figure>
-      <Figure label="Bots" value={bots?.length ?? unread}>
-        {paused === undefined ? 'Not read yet' : paused === 0 ? 'None paused' : `${paused} paused`}
-      </Figure>
       <Figure label="Events waiting" value={waiting ?? unread}>
         {expired === undefined ? 'Not read yet' : `${expired} expired in 24 h`}
-      </Figure>
-      <Figure label="Artifacts" value={artifacts?.count ?? unread}>
-        {artifacts === undefined ? 'Not read yet' : formatBytes(artifacts.totalBytes)}
       </Figure>
     </dl>
   )
@@ -171,8 +99,9 @@ function DeliveryStrip({ recent }: { recent: readonly Delivery[] }): ReactNode {
 export function OverviewPage(): ReactNode {
   const { data, go, select, selection, viewer } = useConsole()
   const notices = noticesFrom(data)
-  const allRead = [data.hosts, data.deliveries, data.github, data.artifacts].every((entry) => entry.body !== null)
-  const anyFailed = [data.hosts, data.deliveries, data.github, data.artifacts].some((entry) => entry.failed)
+  const moving = topLevelWork(data).filter((entry) => !isClosed(entry) && entry.state !== 'needs_you')
+  const allRead = [data.work, data.hosts, data.deliveries, data.github, data.artifacts].every((entry) => entry.body !== null)
+  const anyFailed = [data.work, data.hosts, data.deliveries, data.github, data.artifacts].some((entry) => entry.failed)
   const lastSettled = data.deliveries.body?.recent[0]?.settledAt
   return (
     <>
@@ -180,13 +109,49 @@ export function OverviewPage(): ReactNode {
         title={headline(data)}
         lede={
           lastSettled == null
-            ? 'Your hosts, their events and what you share.'
+            ? 'Your bots’ work, your hosts and their events.'
             : `The last event was settled ${formatWhen(lastSettled).toLowerCase()}.`
         }
       />
       <Figures data={data} />
       <div className="columns">
         <div>
+          <Section
+            title="In progress"
+            note={
+              <button type="button" className="link" onClick={() => go('/admin/board')}>
+                Open the board
+              </button>
+            }
+          >
+            <Loaded resource={data.work} what="the work">
+              {() =>
+                moving.length === 0 ? (
+                  <Empty>{whyNoWork(data) ?? 'Nothing is moving right now.'}</Empty>
+                ) : (
+                  <RecordTable
+                    label="In progress"
+                    rows={moving.slice(0, 6)}
+                    rowKey={(entry) => `${entry.machineId}/${entry.id}`}
+                    onOpen={(entry) => select({ kind: 'work', machineId: entry.machineId, id: entry.id })}
+                    isOpen={(entry) =>
+                      selection?.kind === 'work' &&
+                      selection.machineId === entry.machineId &&
+                      selection.id === entry.id
+                    }
+                    columns={[
+                      {
+                        label: 'Work',
+                        render: (entry) => <Named name={entry.title} about={ownerLabel(data, entry)} />
+                      },
+                      { label: 'State', render: (entry) => <WorkState entry={entry} /> },
+                      { label: 'Changed', wideOnly: true, render: (entry) => <WorkTime entry={entry} /> }
+                    ]}
+                  />
+                )
+              }
+            </Loaded>
+          </Section>
           <Section
             title="Hosts"
             note={
@@ -211,9 +176,9 @@ export function OverviewPage(): ReactNode {
                       { label: 'Host', render: (host) => <Named name={hostLabel(host)} about={hostAbout(host)} /> },
                       { label: 'State', render: (host) => <HostState host={host} /> },
                       {
-                        label: 'Last asked for work',
+                        label: 'Last heard from',
                         wideOnly: true,
-                        render: (host) => <Moment at={host.lastPollAt} />
+                        render: (host) => <Moment at={host.lastHeardAt} />
                       }
                     ]}
                   />

@@ -25,6 +25,7 @@ import {
 } from './console-text.js'
 import { mention } from './entity-mention.js'
 import { Empty, Loaded, Named, PageHead, RecordTable, Section } from './page-parts.js'
+import { botWork } from './work-data.js'
 
 const HOST_STATES: Record<ReturnType<typeof hostState>, { tone: Tone; word: string }> = {
   online: { tone: 'good', word: 'Online' },
@@ -41,6 +42,10 @@ export function HostState({ host }: { host: Host }): ReactNode {
 export function BotState({ bot }: { bot: Bot }): ReactNode {
   const { data } = useConsole()
   const host = data.hosts.body?.hosts.find((entry) => entry.machineId === bot.machineId)
+  const work = botWork(data, bot.machineId, bot.botId)
+  if (work !== null) {
+    return <State tone={work.tone}>{work.word}</State>
+  }
   if (host !== undefined && hostState(host) !== 'online') {
     return <State tone="away">{bot.paused ? 'Was paused' : 'Was active'}</State>
   }
@@ -122,7 +127,7 @@ export function HostsPage(): ReactNode {
                     wideOnly: true,
                     render: (host) => bots.filter((bot) => bot.machineId === host.machineId).length
                   },
-                  { label: 'Last asked for work', wideOnly: true, render: (host) => <Moment at={host.lastPollAt} /> }
+                  { label: 'Last heard from', wideOnly: true, render: (host) => <Moment at={host.lastHeardAt} /> }
                 ]}
               />
             </Section>

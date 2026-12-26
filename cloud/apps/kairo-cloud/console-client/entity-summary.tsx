@@ -7,11 +7,14 @@ import {
   type ConsoleData,
   type Host,
   type Resource,
-  type ResourceName
+  type ResourceName,
+  type WorkEntry
 } from './console-data.js'
 import type { IconName, Tone } from './console-icons.js'
 import { agentName, count, formatClock, formatWhen } from './console-text.js'
 import type { PreviewEntity } from './entity-mention.js'
+import { blockerOf, findWork, hostWord, isClosed, ownerLabel } from './work-data.js'
+import { WorkState, WorkTime } from './work-parts.js'
 
 const MAX_RELATED = 4
 
@@ -30,7 +33,8 @@ export const ENTITY_KINDS: Readonly<
   Record<PreviewEntity['kind'], { label: string; icon: IconName }>
 > = {
   host: { label: 'Host', icon: 'hosts' },
-  bot: { label: 'Bot', icon: 'bots' }
+  bot: { label: 'Bot', icon: 'bots' },
+  work: { label: 'Work', icon: 'work' }
 }
 
 function hostFreshness(host: Host | undefined): EntitySummary['freshness'] {
@@ -44,14 +48,14 @@ function hostFreshness(host: Host | undefined): EntitySummary['freshness'] {
       return {
         tone: 'away',
         text:
-          host.lastPollAt === null
-            ? 'It has not asked for work yet'
-            : `Last heard from ${formatWhen(host.lastPollAt).toLowerCase()}`
+          host.lastHeardAt === null
+            ? 'It has not been heard from yet'
+            : `Last heard from ${formatWhen(host.lastHeardAt).toLowerCase()}`
       }
     case 'online':
       return {
         tone: 'good',
-        text: host.lastPollAt === null ? 'Connected' : `Asked for work ${formatWhen(host.lastPollAt).toLowerCase()}`
+        text: host.lastHeardAt === null ? 'Connected' : `Heard from ${formatWhen(host.lastHeardAt).toLowerCase()}`
       }
   }
 }
@@ -74,9 +78,47 @@ function relatedHost(data: ConsoleData, machineId: string): Related[] {
     : [{ entity: { kind: 'host', machineId }, label: hostLabel(host), state: <HostState host={host} /> }]
 }
 
+function relatedWork(entry: WorkEntry): Related {
+  return {
+    entity: { kind: 'work', machineId: entry.machineId, id: entry.id },
+    label: entry.title,
+    state: <WorkState entry={entry} />
+  }
+}
+
 export function summarizeEntity(data: ConsoleData, entity: PreviewEntity): EntitySummary | null {
-  const read = entity.kind === 'host' ? data.hosts : data.bots
+  const read = { host: data.hosts, bot: data.bots, work: data.work }[entity.kind]
   switch (entity.kind) {
+    case 'work': {
+      const entry = findWork(data, entity.machineId, entity.id)
+      if (entry === undefined) {
+        return null
+      }
+      const { isFresh, reportedAt } = hostWord(data, entry.machineId)
+      const waits = blockerOf(data, entry)
+      const parent =
+        entry.parentId === undefined ? undefined : findWork(data, entry.machineId, entry.parentId)
+      return {
+        title: entry.title,
+        about: `${parent?.title ?? ownerLabel(data, entry)}, on ${machineLabel(data, entry.machineId)}`,
+        state: <WorkState entry={entry} />,
+        facts: [
+          [isClosed(entry) ? 'Closed' : 'Last change', <WorkTime key="time" entry={entry} />],
+          ...(entry.waitsFor === undefined ? [] : ([['Waits for', entry.waitsFor]] as const))
+        ],
+        related: [
+          ...(waits === undefined ? [] : [relatedWork(waits)]),
+          ...relatedHost(data, entry.machineId)
+        ],
+        freshness:
+          read.failed || reportedAt === null
+            ? readFreshness(read)
+            : {
+                tone: isFresh ? 'good' : 'away',
+                text: `${isFresh ? 'Confirmed' : 'Last known'} ${formatWhen(reportedAt).toLowerCase()}`
+              }
+      }
+    }
     case 'host': {
       const host = hostOf(data, entity.machineId)
       if (host === undefined) {

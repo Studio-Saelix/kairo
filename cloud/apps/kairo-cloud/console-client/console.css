@@ -980,6 +980,166 @@ dd .link {
   background: var(--bad);
 }
 
+/* Work */
+.lanes {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 20px 10px;
+}
+
+.lanes section {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: var(--panel);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--ink) 4%, transparent), transparent 82%);
+}
+
+.dark .lanes section {
+  background: linear-gradient(170deg, color-mix(in srgb, #fff 4.5%, transparent), transparent 82%);
+}
+
+.lanes h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 6px 2px;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.lanes h2 small {
+  font-variant-numeric: tabular-nums;
+  font-weight: 450;
+}
+
+.lanes .quiet-text {
+  padding: 0 6px 4px;
+  font-size: 13px;
+}
+
+.lanes-note {
+  padding: 4px 28px 8px;
+  color: var(--mid);
+  font-size: 13px;
+}
+
+.work-card {
+  display: grid;
+  width: 100%;
+  gap: 5px;
+  padding: 11px 12px 9px;
+  border-radius: var(--inner);
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  box-shadow: var(--lift);
+  animation: rise 0.28s var(--ease);
+  transition: background 0.16s;
+}
+
+.dark .work-card {
+  background: color-mix(in srgb, #fff 6%, transparent);
+}
+
+.work-card:hover,
+.dark .work-card:hover {
+  background: color-mix(in srgb, var(--accent) 7%, var(--card));
+}
+
+.work-card[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--accent) 11%, var(--card));
+}
+
+.work-card strong {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.work-card small {
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.work-foot {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--mid);
+  font-size: 12.5px;
+}
+
+.work-foot .glyph {
+  flex: none;
+}
+
+.work-foot > span:not(.visually-hidden) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.work-foot time {
+  flex: none;
+}
+
+.work-steps {
+  display: flex;
+  gap: 3px;
+  padding: 3px 0 2px;
+}
+
+.work-steps i {
+  height: 4px;
+  max-width: 28px;
+  flex: 1;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  transition: background 0.4s;
+}
+
+.work-steps .done {
+  background: var(--accent);
+}
+
+.work-steps .working {
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.work-steps .failed {
+  background: var(--bad);
+}
+
+.question {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--inner);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.question h3 {
+  margin: 0;
+}
+
+.question p {
+  white-space: pre-line;
+}
+
+.question li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0 3px 12px;
+}
+
+.question div p {
+  font-weight: 500;
+}
+
 /* Previews */
 .mention {
   color: var(--ink);
@@ -1243,6 +1403,24 @@ dd .link {
 
 .links button:hover {
   background: var(--wash);
+}
+
+.links.steps button,
+.steps.plain li {
+  display: grid;
+  align-items: start;
+  justify-content: stretch;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 6px;
+}
+
+.steps .glyph {
+  margin-top: 4px;
+}
+
+.steps small {
+  display: block;
 }
 
 .rules li {
@@ -1627,6 +1805,12 @@ dd .link {
 }
 
 /* Widths */
+@container page (max-width: 900px) {
+  .lanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @container page (max-width: 760px) {
   .columns {
     grid-template-columns: minmax(0, 1fr);
@@ -1666,6 +1850,19 @@ dd .link {
 
   .themes {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .lanes {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 12px 10px;
+  }
+
+  .lanes [data-empty] {
+    display: none;
+  }
+
+  .lanes-note {
+    padding: 4px 20px 8px;
   }
 }
 

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { Readiness } from '../src/db/readiness.js'
 import type {
   ArtifactSummary,
@@ -12,6 +12,7 @@ import type {
   HostRow,
   TriggerRow
 } from '../src/console/console-read-store.js'
+import type { ReportingHost, WorkRow as StoredWorkRow } from '../src/work/work-store.js'
 
 type Wire<T> = T extends Date
   ? string
@@ -27,6 +28,8 @@ export type Trigger = Wire<TriggerRow>
 export type Installation = Wire<GitHubInstallationRow>
 export type Backlog = Wire<DeliveryBacklogRow>
 export type Delivery = Wire<DeliveryOutcomeRow>
+export type WorkRow = Wire<StoredWorkRow>
+export type WorkEntry = Exclude<WorkRow, { kind: 'bot' }>
 export type Artifact = Wire<ConsoleArtifactRow> & { publicUrl: string }
 
 type ResourceBodies = {
@@ -37,6 +40,7 @@ type ResourceBodies = {
   artifacts: { limit: number; summary: ArtifactSummary; artifacts: Artifact[] }
   audit: { limit: number; events: Wire<AuditRow>[] }
   readiness: { expectedMigration: number; readiness: Readiness }
+  work: { limit: number; hosts: Wire<ReportingHost>[]; records: WorkRow[] }
 }
 
 export type ResourceName = keyof ResourceBodies
@@ -51,6 +55,7 @@ export type Resource<Name extends ResourceName> = Readonly<{
 export type ConsoleData = { [Name in ResourceName]: Resource<Name> }
 
 const NAMES: readonly ResourceName[] = [
+  'work',
   'hosts',
   'bots',
   'github',
@@ -70,8 +75,17 @@ export function useConsoleData(operator: boolean): {
     () => Object.fromEntries(NAMES.map((name) => [name, UNREAD])) as ConsoleData
   )
   const lastRefresh = useRef(0)
+  const asked = useRef<Partial<Record<ResourceName, number>>>({})
 
   const read = useCallback(async (name: ResourceName) => {
+    const turn = (asked.current[name] ?? 0) + 1
+    asked.current[name] = turn
+    // Reads overlap when a change arrives mid-read; an older answer must not replace a newer one.
+    const put = (change: Partial<Resource<ResourceName>>): void => {
+      if (asked.current[name] === turn) {
+        setData((current) => ({ ...current, [name]: { ...current[name], ...change } }))
+      }
+    }
     try {
       const response = await fetch(`/admin/api/${name}`, { headers: { accept: 'application/json' } })
       if (response.status === 401) {
@@ -82,9 +96,9 @@ export function useConsoleData(operator: boolean): {
         throw new Error(String(response.status))
       }
       const body = await response.json()
-      setData((current) => ({ ...current, [name]: { body, readAt: Date.now(), failed: false } }))
+      put({ body, readAt: Date.now(), failed: false })
     } catch {
-      setData((current) => ({ ...current, [name]: { ...current[name], failed: true } }))
+      put({ failed: true })
     }
   }, [])
 
@@ -108,10 +122,42 @@ export function useConsoleData(operator: boolean): {
     }
   }, [refresh])
 
+  useLiveWork(useCallback(() => void Promise.all([read('work'), read('hosts')]), [read]))
+
   return { data, refresh }
 }
 
+// The stream says only that work changed. It opens with one such word, so a page that was away or
+// lost its connection reads what it missed. The minute's refresh still runs where it can't open.
+function useLiveWork(onChange: () => void): void {
+  const isVisible = useSyncExternalStore(followVisibility, () => document.visibilityState === 'visible')
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!isVisible) {
+      return
+    }
+    const source = new EventSource('/admin/api/live')
+    source.addEventListener('work', onChange)
+    // The browser reopens a lost connection itself, but not one that the server refused.
+    const timer = window.setInterval(() => {
+      if (source.readyState === EventSource.CLOSED) {
+        setAttempt((count) => count + 1)
+      }
+    }, REFRESH_MS)
+    return () => {
+      window.clearInterval(timer)
+      source.close()
+    }
+  }, [attempt, isVisible, onChange])
+}
+
+function followVisibility(changed: () => void): () => void {
+  document.addEventListener('visibilitychange', changed)
+  return () => document.removeEventListener('visibilitychange', changed)
+}
+
 export type Selection =
+  | { kind: 'work'; machineId: string; id: string }
   | { kind: 'host'; machineId: string }
   | { kind: 'bot'; machineId: string; botId: string }
   | { kind: 'installation'; installationId: string }

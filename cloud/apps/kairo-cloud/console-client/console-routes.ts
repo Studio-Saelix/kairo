@@ -29,6 +29,7 @@ export const AREA_LABELS: Readonly<Record<AreaKey, string>> = {
 
 export const PAGES: readonly Page[] = [
   { path: '/admin', label: 'Today', title: 'Overview', icon: 'overview', area: 'overview' },
+  { path: '/admin/board', label: 'Board', title: 'Board', icon: 'board', area: 'overview' },
   { path: '/admin/hosts', label: 'Hosts', title: 'Hosts', icon: 'hosts', area: 'cloud', group: 'Reach' },
   { path: '/admin/connectors', label: 'Connectors', title: 'Connectors', icon: 'connectors', area: 'cloud', group: 'Reach' },
   { path: '/admin/deliveries', label: 'Deliveries', title: 'Deliveries', icon: 'deliveries', area: 'cloud', group: 'Reach' },
@@ -40,9 +41,9 @@ export const PAGES: readonly Page[] = [
 
 export const PHONE_TABS: readonly string[] = [
   '/admin',
+  '/admin/board',
   '/admin/hosts',
-  '/admin/deliveries',
-  '/admin/artifacts'
+  '/admin/deliveries'
 ]
 
 export function pageAt(path: string): Page {
