@@ -15,6 +15,7 @@ const PATHS = {
   more: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
   sidebar: 'M4 5h16v14H4zM9.5 5v14',
   close: 'M6 6l12 12M18 6L6 18',
+  back: 'M15 6l-6 6 6 6',
   chevron: 'M9 6l6 6-6 6',
   open: 'M9 5H5v14h14v-4M13 5h6v6M19 5l-8 8',
   signOut: 'M9 5H5v14h4M13 8l4 4-4 4M17 12H9'

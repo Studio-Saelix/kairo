@@ -29,6 +29,7 @@ import { Rail } from './console-rail.js'
 import { PAGES, PHONE_TABS, usePage, type Page } from './console-routes.js'
 import { SidebarPane } from './console-sidebar.js'
 import { DetailsPanel } from './details-panel.js'
+import { EntityPreview } from './entity-preview.js'
 import { OverviewPage } from './overview-page.js'
 import { ProfileItems } from './profile-menu.js'
 import { SearchPalette } from './search-palette.js'
@@ -239,6 +240,7 @@ function App({ viewer }: { viewer: Viewer }): ReactNode {
       {searching && (
         <SearchPalette onClose={() => setSearching(false)} onToggleSidebar={toggleSidebar} />
       )}
+      {!searching && <EntityPreview key={page.path} onOpen={select} />}
       <p className={message === '' ? 'visually-hidden' : 'toast'} role="status">
         {message}
       </p>

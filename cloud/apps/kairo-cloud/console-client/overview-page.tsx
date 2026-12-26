@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react'
-import { DeliveryState, HostState, Moment, hostAbout } from './cloud-pages.js'
+import { DeliveryState, HostState, MachineName, Moment, hostAbout } from './cloud-pages.js'
 import {
   artifactLabel,
   deliveryKey,
   hostLabel,
   hostState,
-  machineLabel,
   useConsole,
   type ConsoleData,
   type Delivery,
@@ -251,7 +250,7 @@ export function OverviewPage(): ReactNode {
                           render: (delivery) => (
                             <Named
                               name={readableKind(delivery.kind)}
-                              about={machineLabel(data, delivery.machineId)}
+                              about={<MachineName machineId={delivery.machineId} />}
                             />
                           )
                         },

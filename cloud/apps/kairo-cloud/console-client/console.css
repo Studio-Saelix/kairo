@@ -980,6 +980,171 @@ dd .link {
   background: var(--bad);
 }
 
+/* Previews */
+.mention {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--mid) 70%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+.preview {
+  position: fixed;
+  width: 316px;
+  height: fit-content;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--panel);
+  background:
+    linear-gradient(118deg, color-mix(in srgb, #fff 50%, transparent), transparent 46%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 6%, var(--card)), var(--card) 62%);
+  box-shadow: var(--float);
+  color: var(--ink);
+  outline: none;
+  animation: preview-in 0.15s var(--ease);
+  inset: auto;
+  scrollbar-width: none;
+}
+
+.dark .preview {
+  background:
+    linear-gradient(118deg, color-mix(in srgb, #fff 4%, transparent), transparent 46%),
+    color-mix(in srgb, #fff 3%, var(--card));
+}
+
+.preview-body {
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px 12px;
+}
+
+.preview-body.onward {
+  animation: preview-onward 0.2s var(--ease);
+}
+
+.preview-body.back {
+  animation: preview-back 0.2s var(--ease);
+}
+
+@keyframes preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.98);
+  }
+}
+
+@keyframes preview-onward {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes preview-back {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+.preview header {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.preview header strong,
+.preview header small {
+  display: block;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.preview header .icon-button {
+  width: 30px;
+  height: 30px;
+}
+
+.preview-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--control);
+  background: var(--wash);
+  place-items: center;
+}
+
+.preview-lead p {
+  overflow-wrap: anywhere;
+}
+
+.preview .facts > div {
+  grid-template-columns: 108px minmax(0, 1fr);
+  padding: 2px 0;
+}
+
+.preview .links button {
+  min-height: 32px;
+}
+
+.preview .links button > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview .button {
+  justify-self: start;
+}
+
+.preview-freshness {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mid);
+  font-size: 13px;
+}
+
+.preview.sheet {
+  width: auto;
+  max-width: none;
+  max-height: 82vh;
+  animation: preview-sheet 0.24s var(--ease);
+  inset: auto 8px calc(8px + env(safe-area-inset-bottom));
+}
+
+.preview.sheet::backdrop {
+  background: rgb(0, 0, 0, 0.32);
+  animation: settle 0.16s;
+}
+
+.preview.sheet .preview-body {
+  gap: 13px;
+  padding: 18px;
+}
+
+.preview.sheet .links button,
+.preview.sheet .button {
+  min-height: 44px;
+}
+
+.preview.sheet .button {
+  justify-content: center;
+  justify-self: stretch;
+}
+
+@keyframes preview-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
 /* Details */
 .details {
   z-index: 2;
@@ -1613,6 +1778,11 @@ dd .link {
     display: none;
   }
 
+  .records button {
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   .rail-tabs {
     display: grid;
     width: 100%;
@@ -1742,6 +1912,7 @@ dd .link {
 
 @media (forced-colors: active) {
   .pane,
+  .preview,
   .popover,
   .palette,
   .button,
