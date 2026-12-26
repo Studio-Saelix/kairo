@@ -31,7 +31,9 @@ function noticesFrom(data: ConsoleData): Notice[] {
   const now = Date.now()
   const backlog = data.deliveries.body?.machines ?? []
   for (const host of data.hosts.body?.hosts ?? []) {
-    if (hostState(host) === 'revoked') continue
+    if (hostState(host) === 'revoked') {
+      continue
+    }
     const queue = backlog.find((entry) => entry.machineId === host.machineId)
     const waiting = queue?.openCount ?? 0
     const selection: Selection = { kind: 'host', machineId: host.machineId }
@@ -64,7 +66,9 @@ function noticesFrom(data: ConsoleData): Notice[] {
     }
   }
   for (const installation of data.github.body?.installations ?? []) {
-    if (installation.suspendedAt === null) continue
+    if (installation.suspendedAt === null) {
+      continue
+    }
     notices.push({
       key: `suspended/${installation.installationId}`,
       tone: 'bad',
@@ -75,7 +79,9 @@ function noticesFrom(data: ConsoleData): Notice[] {
   }
   for (const artifact of data.artifacts.body?.artifacts ?? []) {
     const left = Date.parse(artifact.expiresAt) - now
-    if (left <= 0 || left > EXPIRY_NOTICE_MS) continue
+    if (left <= 0 || left > EXPIRY_NOTICE_MS) {
+      continue
+    }
     notices.push({
       key: `expires/${artifact.slug}`,
       tone: 'warn',
@@ -89,11 +95,19 @@ function noticesFrom(data: ConsoleData): Notice[] {
 
 function headline(data: ConsoleData): string {
   const hosts = data.hosts.body?.hosts.filter((host) => hostState(host) !== 'revoked')
-  if (hosts === undefined) return 'Overview'
-  if (hosts.length === 0) return 'No computer is connected yet'
+  if (hosts === undefined) {
+    return 'Overview'
+  }
+  if (hosts.length === 0) {
+    return 'No computer is connected yet'
+  }
   const away = hosts.filter((host) => hostState(host) === 'offline').length
-  if (away === 0) return hosts.length === 1 ? 'Your host is online' : `All ${hosts.length} hosts are online`
-  if (away === hosts.length) return hosts.length === 1 ? 'Your host can’t be reached' : 'No host can be reached'
+  if (away === 0) {
+    return hosts.length === 1 ? 'Your host is online' : `All ${hosts.length} hosts are online`
+  }
+  if (away === hosts.length) {
+    return hosts.length === 1 ? 'Your host can’t be reached' : 'No host can be reached'
+  }
   return `${away} of ${hosts.length} hosts can’t be reached`
 }
 

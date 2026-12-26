@@ -11,12 +11,12 @@ export type Page = Readonly<{
   group?: string
 }>
 
-export const RAIL_AREAS: ReadonlyArray<{
+export const RAIL_AREAS: readonly {
   key: AreaKey
   label: string
   icon: IconName
   path: string
-}> = [
+}[] = [
   { key: 'overview', label: 'Overview', icon: 'overview', path: '/admin' },
   { key: 'cloud', label: 'Cloud', icon: 'cloud', path: '/admin/hosts' }
 ]
@@ -58,7 +58,9 @@ export function usePage(): { page: Page; go: (path: string) => void } {
     return () => window.removeEventListener('popstate', follow)
   }, [])
   const go = useCallback((next: string) => {
-    if (next !== window.location.pathname) window.history.pushState(null, '', next)
+    if (next !== window.location.pathname) {
+      window.history.pushState(null, '', next)
+    }
     setPath(next)
   }, [])
   const page = pageAt(path)

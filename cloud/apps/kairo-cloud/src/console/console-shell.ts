@@ -27,6 +27,7 @@ ${meta('console-operator', options.operator ? 'true' : 'false')}
 <script src="${options.assets.scriptPath}" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div id="console-root"></div>
 <noscript><p class="plain-page">Kairo Cloud needs JavaScript to show this page.</p></noscript>
 </body>

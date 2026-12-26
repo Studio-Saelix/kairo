@@ -37,7 +37,9 @@ export function loadConsoleAssets(): ConsoleAssets {
   const files = new Map<string, ConsoleAsset>()
   for (const name of manifest.files) {
     const contentType = CONTENT_TYPES[extname(name)]
-    if (contentType === undefined) throw new Error(`Unexpected console asset ${name}`)
+    if (contentType === undefined) {
+      throw new Error(`Unexpected console asset ${name}`)
+    }
     files.set(name, { body: new Uint8Array(readFileSync(new URL(name, CLIENT_DIR))), contentType })
   }
   return {

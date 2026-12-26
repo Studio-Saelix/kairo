@@ -20,7 +20,9 @@ export async function submitStepUpAction(
   fetchImpl: typeof fetch = fetch
 ): Promise<StepUpResult> {
   const totp = options.totp.trim()
-  if (totp.length === 0) return refused('step_up_required')
+  if (totp.length === 0) {
+    return refused('step_up_required')
+  }
   let response: Response
   try {
     response = await fetchImpl(options.url, {
@@ -36,7 +38,9 @@ export async function submitStepUpAction(
   } catch {
     return refused('network')
   }
-  if (response.ok) return { ok: true }
+  if (response.ok) {
+    return { ok: true }
+  }
   const body: unknown = await response.json().catch(() => null)
   const code =
     typeof body === 'object' && body !== null && 'error' in body && typeof body.error === 'string'

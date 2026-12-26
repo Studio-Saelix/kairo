@@ -31,7 +31,9 @@ const result = await build({
 const files = Object.keys(result.metafile.outputs).map((file) => basename(file))
 const only = (extension) => {
   const matches = files.filter((file) => file.endsWith(extension))
-  if (matches.length !== 1) throw new Error(`expected one ${extension} file, got ${matches.length}`)
+  if (matches.length !== 1) {
+    throw new Error(`expected one ${extension} file, got ${matches.length}`)
+  }
   return matches[0]
 }
 writeFileSync(

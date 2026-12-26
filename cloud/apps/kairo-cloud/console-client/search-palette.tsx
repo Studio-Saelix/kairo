@@ -21,10 +21,15 @@ function score(entry: Entry, words: readonly string[]): number {
   const about = entry.about.toLowerCase()
   let total = 0
   for (const word of words) {
-    if (label.startsWith(word)) total += 4
-    else if (label.includes(word)) total += 2
-    else if (about.includes(word)) total += 1
-    else return 0
+    if (label.startsWith(word)) {
+      total += 4
+    } else if (label.includes(word)) {
+      total += 2
+    } else if (about.includes(word)) {
+      total += 1
+    } else {
+      return 0
+    }
   }
   return total
 }
@@ -102,7 +107,9 @@ export function SearchPalette({
 
   const results = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-    if (words.length === 0) return entries.slice(0, MAX_RESULTS)
+    if (words.length === 0) {
+      return entries.slice(0, MAX_RESULTS)
+    }
     return entries
       .map((entry) => ({ entry, score: score(entry, words) }))
       .filter((result) => result.score > 0)
@@ -117,7 +124,9 @@ export function SearchPalette({
   }, [current, results])
 
   const choose = (entry: Entry | undefined): void => {
-    if (entry === undefined) return
+    if (entry === undefined) {
+      return
+    }
     onClose()
     entry.run()
   }
@@ -125,7 +134,9 @@ export function SearchPalette({
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       const step = event.key === 'ArrowDown' ? 1 : -1
-      if (results.length > 0) setActive((current + step + results.length) % results.length)
+      if (results.length > 0) {
+        setActive((current + step + results.length) % results.length)
+      }
     } else if (event.key === 'Enter') {
       event.preventDefault()
       choose(results[current])
@@ -142,7 +153,9 @@ export function SearchPalette({
         onClose()
       }}
       onPointerDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
+        if (event.target === event.currentTarget) {
+          onClose()
+        }
       }}
     >
       <div className="palette-inner">

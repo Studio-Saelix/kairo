@@ -15,7 +15,7 @@ import type {
 
 type Wire<T> = T extends Date
   ? string
-  : T extends ReadonlyArray<infer Item>
+  : T extends readonly (infer Item)[]
     ? Wire<Item>[]
     : T extends object
       ? { [Key in keyof T]: Wire<T[Key]> }
@@ -78,7 +78,9 @@ export function useConsoleData(operator: boolean): {
         window.location.assign('/admin/login')
         return
       }
-      if (!response.ok) throw new Error(String(response.status))
+      if (!response.ok) {
+        throw new Error(String(response.status))
+      }
       const body = await response.json()
       setData((current) => ({ ...current, [name]: { body, readAt: Date.now(), failed: false } }))
     } catch {
@@ -132,7 +134,9 @@ export const ConsoleContext = createContext<ConsoleContextValue | null>(null)
 
 export function useConsole(): ConsoleContextValue {
   const value = useContext(ConsoleContext)
-  if (value === null) throw new Error('useConsole needs a ConsoleContext')
+  if (value === null) {
+    throw new Error('useConsole needs a ConsoleContext')
+  }
   return value
 }
 
@@ -141,7 +145,9 @@ export function hostLabel(host: Host): string {
 }
 
 export function hostState(host: Host): 'online' | 'offline' | 'revoked' {
-  if (host.revokedAt !== null) return 'revoked'
+  if (host.revokedAt !== null) {
+    return 'revoked'
+  }
   return host.online ? 'online' : 'offline'
 }
 

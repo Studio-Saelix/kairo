@@ -45,7 +45,7 @@ function Choice<Value extends string>({
 }: {
   label: string
   value: Value
-  options: ReadonlyArray<{ value: Value; label: string }>
+  options: readonly { value: Value; label: string }[]
   onChange: (value: Value) => void
 }): ReactNode {
   return (
@@ -69,12 +69,12 @@ function Choice<Value extends string>({
   )
 }
 
-const MODES: ReadonlyArray<{ value: Mode; label: string }> = [
+const MODES: readonly { value: Mode; label: string }[] = [
   { value: 'system', label: 'Like the system' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' }
 ]
-const GLASS: ReadonlyArray<{ value: Glass; label: string }> = [
+const GLASS: readonly { value: Glass; label: string }[] = [
   { value: 'quiet', label: 'Quiet' },
   { value: 'full', label: 'Full' },
   { value: 'off', label: 'Off' }

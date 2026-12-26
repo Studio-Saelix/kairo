@@ -11,6 +11,8 @@ const dayAndClock = new Intl.DateTimeFormat(undefined, {
 })
 const exact = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
 
+export const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl'
+
 export function formatClock(time: number): string {
   return clock.format(time)
 }
@@ -22,23 +24,37 @@ export function formatExact(value: string): string {
 export function formatWhen(value: string, now = Date.now()): string {
   const time = new Date(value).getTime()
   const age = now - time
-  if (age < MINUTE && age > -MINUTE) return 'Just now'
-  if (age > 0 && age < HOUR) return `${Math.floor(age / MINUTE)} min ago`
-  if (age > 0 && age < DAY) return `${Math.floor(age / HOUR)} h ago`
+  if (age < MINUTE && age > -MINUTE) {
+    return 'Just now'
+  }
+  if (age > 0 && age < HOUR) {
+    return `${Math.floor(age / MINUTE)} min ago`
+  }
+  if (age > 0 && age < DAY) {
+    return `${Math.floor(age / HOUR)} h ago`
+  }
   return dayAndClock.format(time)
 }
 
 export function formatUntil(value: string, now = Date.now()): string {
   const left = new Date(value).getTime() - now
-  if (left <= 0) return 'Expired'
-  if (left < HOUR) return `In ${Math.max(1, Math.floor(left / MINUTE))} min`
-  if (left < DAY) return `In ${Math.floor(left / HOUR)} h`
+  if (left <= 0) {
+    return 'Expired'
+  }
+  if (left < HOUR) {
+    return `In ${Math.max(1, Math.floor(left / MINUTE))} min`
+  }
+  if (left < DAY) {
+    return `In ${Math.floor(left / HOUR)} h`
+  }
   const days = Math.round(left / DAY)
   return `In ${days} ${days === 1 ? 'day' : 'days'}`
 }
 
 export function formatBytes(value: number): string {
-  if (!Number.isFinite(value) || value <= 0) return '0 B'
+  if (!Number.isFinite(value) || value <= 0) {
+    return '0 B'
+  }
   const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB']
   let amount = value
   let unit = 0

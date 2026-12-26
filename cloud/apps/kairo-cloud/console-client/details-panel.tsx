@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import {
   BotState,
   DeliveryState,
@@ -25,7 +25,7 @@ import {
 } from './console-data.js'
 import { Icon } from './console-icons.js'
 import { agentName, count, formatBytes, formatUntil, platformName, readableKind } from './console-text.js'
-import { submitStepUpAction } from './step-up-action.js'
+import { StepUpForm } from './step-up-form.js'
 
 function Facts({ children }: { children: ReactNode }): ReactNode {
   return <dl className="facts">{children}</dl>
@@ -37,101 +37,6 @@ function Fact({ label, children }: { label: string; children: ReactNode }): Reac
       <dt>{label}</dt>
       <dd>{children}</dd>
     </div>
-  )
-}
-
-function StepUpAction({
-  label,
-  warning,
-  url,
-  done,
-  onDone
-}: {
-  label: string
-  warning: string
-  url: string
-  done: string
-  onDone?: () => void
-}): ReactNode {
-  const { viewer, refresh, announce } = useConsole()
-  const [asking, setAsking] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-  const input = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    if (asking) input.current?.focus()
-  }, [asking])
-
-  const submit = async (event: FormEvent): Promise<void> => {
-    event.preventDefault()
-    if (busy) return
-    setBusy(true)
-    setProblem(null)
-    const result = await submitStepUpAction({
-      url,
-      csrfToken: viewer.csrfToken,
-      totp: input.current?.value ?? ''
-    })
-    setBusy(false)
-    if (!result.ok) {
-      setProblem(result.message)
-      input.current?.focus()
-      input.current?.select()
-      return
-    }
-    setAsking(false)
-    announce(done)
-    onDone?.()
-    void refresh()
-  }
-
-  if (!asking) {
-    return (
-      <button type="button" className="button danger-text" onClick={() => setAsking(true)}>
-        {label}
-      </button>
-    )
-  }
-  return (
-    <form className="step-up" onSubmit={(event) => void submit(event)} aria-busy={busy}>
-      <p>{warning}</p>
-      <label>
-        Authenticator code
-        <input
-          ref={input}
-          name="totp"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="[0-9]{6}"
-          maxLength={6}
-          required
-          aria-invalid={problem !== null}
-        />
-      </label>
-      {problem !== null && (
-        <p className="problem" role="alert">
-          {problem}
-        </p>
-      )}
-      <div className="buttons">
-        <button type="submit" className="button danger" disabled={busy}>
-          {busy ? 'One moment' : label}
-        </button>
-        <button
-          type="button"
-          className="button"
-          disabled={busy}
-          onClick={() => {
-            setAsking(false)
-            setProblem(null)
-          }}
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
   )
 }
 
@@ -214,7 +119,7 @@ function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; trigge
         <p className="fine-print">Bots and rules are copied from the host when it last connected.</p>
       )}
       {hostState(host) !== 'revoked' && (
-        <StepUpAction
+        <StepUpForm
           label="Revoke machine"
           warning={`${hostLabel(host)} loses its keys and can’t connect again until someone signs in on it.`}
           url={`/admin/api/machines/${encodeURIComponent(host.machineId)}/revoke`}
@@ -340,7 +245,7 @@ function ArtifactDetails({ artifact }: { artifact: Artifact }): ReactNode {
         {artifact.originalFileName !== null && <Fact label="File">{artifact.originalFileName}</Fact>}
       </Facts>
       <p className="fine-print">Anyone with the link can open this page.</p>
-      <StepUpAction
+      <StepUpForm
         label="Delete artifact"
         warning="Its public page stops working and its stored files are removed. This can’t be undone."
         url={`/admin/api/artifacts/${encodeURIComponent(artifact.slug)}/delete`}
@@ -358,7 +263,9 @@ function useOpened(selection: Selection): Opened | null {
   switch (selection.kind) {
     case 'host': {
       const host = data.hosts.body?.hosts.find((entry) => entry.machineId === selection.machineId)
-      if (host === undefined) return null
+      if (host === undefined) {
+        return null
+      }
       const bots = data.bots.body?.bots.filter((bot) => bot.machineId === host.machineId) ?? []
       const triggers = data.bots.body?.triggers.filter((entry) => entry.machineId === host.machineId) ?? []
       return {

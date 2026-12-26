@@ -113,7 +113,9 @@ function fromLch(lightness: number, chroma: number, hue: number): string {
       -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
     ]
     const inGamut = rgb.every((value) => value > -0.002 && value < 1.002)
-    if (inGamut || reduced < 0.002) return toHex(rgb.map((value) => toGamma(Math.max(0, value))))
+    if (inGamut || reduced < 0.002) {
+      return toHex(rgb.map((value) => toGamma(Math.max(0, value))))
+    }
   }
 }
 
@@ -167,7 +169,9 @@ function leadingStop(theme: SkyTheme): Lch {
 }
 
 function surfaceColors(theme: SkyTheme, dark: boolean): SurfaceColors {
-  if (theme.id === KAIRO.id) return KAIRO_COLORS[dark ? 'dark' : 'light']
+  if (theme.id === KAIRO.id) {
+    return KAIRO_COLORS[dark ? 'dark' : 'light']
+  }
   const [leadLightness, leadChroma, hue] = leadingStop(theme)
   const byLightness = theme.stops.toSorted((a, b) => lchOf(a)[0] - lchOf(b)[0])
   const darkest = byLightness[0] as string
@@ -239,11 +243,15 @@ function surfaceColors(theme: SkyTheme, dark: boolean): SurfaceColors {
 }
 
 function glowColors(theme: SkyTheme, dark: boolean): readonly string[] {
-  if (theme.id === KAIRO.id) return KAIRO_GLOW[dark ? 'dark' : 'light']
+  if (theme.id === KAIRO.id) {
+    return KAIRO_GLOW[dark ? 'dark' : 'light']
+  }
   return theme.stops.map((stop) => {
     const [lightness, chroma, hue] = lchOf(stop)
     if (dark) {
-      if (lightness >= 0.2 && lightness <= 0.36) return stop
+      if (lightness >= 0.2 && lightness <= 0.36) {
+        return stop
+      }
       return fromLch(Math.min(0.34, Math.max(0.24, lightness)), Math.min(chroma, hue > 0 && hue < 1 ? 0.06 : 0.1), hue)
     }
     return lightness >= 0.86 ? stop : fromLch(0.875, Math.min(Math.max(chroma, 0.02), 0.085), hue)
@@ -273,7 +281,9 @@ export function paintLook(look: Look): void {
   const colors = surfaceColors(theme, dark)
   // Text on glass needs a little more ink than text on a solid panel.
   const painted = { ...colors, mid: mix(colors.mid, colors.ink, dark ? 0.1 : 0.3) }
-  for (const [name, value] of Object.entries(painted)) root.style.setProperty(`--${name}`, value)
+  for (const [name, value] of Object.entries(painted)) {
+    root.style.setProperty(`--${name}`, value)
+  }
 
   const edges = theme.id === KAIRO.id ? KAIRO_EDGE : theme.stops
   edges.forEach((stop, index) => root.style.setProperty(`--sky-${index + 1}`, stop))

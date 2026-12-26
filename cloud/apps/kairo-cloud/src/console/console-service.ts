@@ -328,7 +328,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
 
   const callback = async (c: Context): Promise<Response> => {
     const login = readLogin(c)
-    if (!login) return html(c, 400, renderConsoleError(assets, 'This sign-in expired. Start again.'))
+    if (!login) {
+      return html(c, 400, renderConsoleError(assets, 'This sign-in expired. Start again.'))
+    }
     if (c.req.query('error')) {
       c.header('Set-Cookie', `${LOGIN_COOKIE}=; Path=/; Max-Age=0; Secure`, { append: true })
       return html(c, 400, renderConsoleError(assets, 'Sign-in was not approved.'))
@@ -498,7 +500,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   })
 
   router.post('/admin/sign-out', requireSession, csrfGuard, signOut)
-  for (const path of CONSOLE_PAGES) router.get(path, requireSession, shell)
+  for (const path of CONSOLE_PAGES) {
+    router.get(path, requireSession, shell)
+  }
 
   router.get('/admin/api/hosts', requireSession, async (c) =>
     json(c, 200, { limit: HOST_LIMIT, hosts: await listHosts(db, accountIdOf(c)) })
