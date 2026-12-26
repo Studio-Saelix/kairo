@@ -18,18 +18,8 @@ import type { ArtifactBlobStore } from '../artifacts/artifact-blob-store.js'
 import { isArtifactSlug } from '../artifacts/artifact-slug.js'
 import { markArtifactDeleted } from '../artifacts/artifact-store.js'
 import { CONSOLE_HEADERS } from './console-page.js'
-import { CONSOLE_ASSETS } from './console-assets.js'
-import {
-  renderArtifactsPage,
-  renderAuditPage,
-  renderConnectorsPage,
-  renderConsoleError,
-  renderDeliveriesPage,
-  renderHostsPage,
-  renderOverviewPage,
-  type ConsoleSessionInfo,
-  type SectionResult
-} from './console-pages.js'
+import { loadConsoleAssets } from './console-assets.js'
+import { renderConsoleError, renderConsoleShell } from './console-shell.js'
 import {
   CONSOLE_TOKEN_GRACE_MS,
   consumeConsoleSession,
@@ -42,6 +32,10 @@ import {
   type ConsoleSessionRow
 } from './console-store.js'
 import {
+  ARTIFACT_LIMIT,
+  AUDIT_LIMIT,
+  DELIVERY_OUTCOME_LIMIT,
+  HOST_LIMIT,
   listAuditRows,
   listBots,
   listConsoleArtifacts,
@@ -62,6 +56,17 @@ const LOGIN_COOKIE_TTL_SECONDS = 10 * 60
 // A step-up TOTP must have been entered inside this window; advanceTotpStep also makes it one-use.
 export const STEP_UP_WINDOW_MS = 5 * 60_000
 const MAX_ACTION_BODY_BYTES = 8 * 1024
+// Client-side routes that all answer with the same shell; anything else under /admin stays a 404.
+const CONSOLE_PAGES = [
+  '/admin',
+  '/admin/hosts',
+  '/admin/connectors',
+  '/admin/deliveries',
+  '/admin/artifacts',
+  '/admin/audit',
+  '/admin/account',
+  '/admin/appearance'
+] as const
 const CONTROL = /[\u0000-\u001f\u007f]/
 
 type ConsoleSession = ConsoleSessionRow
@@ -113,6 +118,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { consoleSession: ConsoleSession } }> {
   const { db, logger, config } = deps
   const now = deps.now ?? (() => Date.now())
+  const assets = loadConsoleAssets()
   const pageSecret = derivePageSecret(config.session.signingKey)
   const callbackUrl = `${config.publicBaseUrl}/admin/callback`
   const router = new Hono<{ Variables: { consoleSession: ConsoleSession } }>()
@@ -322,15 +328,17 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
 
   const callback = async (c: Context): Promise<Response> => {
     const login = readLogin(c)
-    if (!login) return html(c, 400, renderConsoleError('This sign-in expired. Start again.'))
+    if (!login) {
+      return html(c, 400, renderConsoleError(assets, 'This sign-in expired. Start again.'))
+    }
     if (c.req.query('error')) {
       c.header('Set-Cookie', `${LOGIN_COOKIE}=; Path=/; Max-Age=0; Secure`, { append: true })
-      return html(c, 400, renderConsoleError('Sign-in was not approved.'))
+      return html(c, 400, renderConsoleError(assets, 'Sign-in was not approved.'))
     }
     const code = c.req.query('code') ?? ''
     const state = c.req.query('state') ?? ''
     if (!code || !safeEqual(state, login.state)) {
-      return html(c, 400, renderConsoleError('This sign-in could not be verified.'))
+      return html(c, 400, renderConsoleError(assets, 'This sign-in could not be verified.'))
     }
 
     const redemption: AuthorizationRedemptionInput = {
@@ -346,7 +354,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
       return html(
         c,
         redeemed.status === 403 ? 403 : 400,
-        renderConsoleError('Sign-in could not be completed.')
+        renderConsoleError(assets, 'Sign-in could not be completed.')
       )
     }
 
@@ -387,111 +395,35 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   const isOperator = (session: ConsoleSession): boolean =>
     config.console.operatorAccountIds.includes(session.accountId)
 
-  // A section never turns a failed query into an empty table: it carries the failure to the page.
-  const section = async <T>(run: () => Promise<T>): Promise<SectionResult<T>> => {
-    try {
-      return { ok: true, value: await run() }
-    } catch (caught) {
-      logger.warn('console page query failed', errorFields(caught))
-      return { ok: false }
-    }
-  }
-
-  const pageIdentity = (c: Context): {
-    session: ConsoleSessionInfo
-    csrfToken: string
-    operator: boolean
-  } => {
+  const shell = (c: Context): Response => {
     const session = c.get('consoleSession')
-    return {
-      session: { email: session.email, displayName: session.displayName },
-      csrfToken: consoleCsrf(session.id),
-      operator: isOperator(session)
-    }
-  }
-
-  const overviewPage = async (c: Context): Promise<Response> => {
-    const identity = pageIdentity(c)
-    const accountId = accountIdOf(c)
-    const [hosts, outcomes, artifacts, audit] = await Promise.all([
-      section(() => listHosts(db, accountId)),
-      section(() => listDeliveryOutcomes(db, accountId)),
-      section(() => summarizeArtifacts(db, accountId)),
-      section(() => listAuditRows(db, accountId))
-    ])
-    const readiness = identity.operator
-      ? await section(() => checkReadiness(db, deps.expectedMigration, logger))
-      : ({ ok: false } as const)
     return html(
       c,
       200,
-      renderOverviewPage({
-        ...identity,
-        expectedMigration: deps.expectedMigration,
-        readiness,
-        hosts,
-        outcomes,
-        artifacts,
-        audit
+      renderConsoleShell({
+        assets,
+        session: { email: session.email, displayName: session.displayName },
+        csrfToken: consoleCsrf(session.id),
+        operator: isOperator(session)
       })
     )
   }
 
-  const hostsPage = async (c: Context): Promise<Response> => {
-    const identity = pageIdentity(c)
-    const accountId = accountIdOf(c)
-    const [hosts, bots, triggers] = await Promise.all([
-      section(() => listHosts(db, accountId)),
-      section(() => listBots(db, accountId)),
-      section(() => listTriggers(db, accountId))
-    ])
-    return html(c, 200, renderHostsPage({ ...identity, hosts, bots, triggers }))
-  }
+  const artifactsBaseUrl = (config.artifacts.publicUrl ?? config.publicBaseUrl).replace(/\/+$/, '')
 
-  const connectorsPage = async (c: Context): Promise<Response> => {
-    const identity = pageIdentity(c)
-    const accountId = accountIdOf(c)
-    const [links, installations] = await Promise.all([
-      section(() => listGitHubLinks(db, accountId)),
-      section(() => listGitHubInstallations(db, accountId))
-    ])
-    return html(c, 200, renderConnectorsPage({ ...identity, links, installations }))
-  }
-
-  const deliveriesPage = async (c: Context): Promise<Response> => {
-    const identity = pageIdentity(c)
-    const accountId = accountIdOf(c)
-    const [hosts, backlog, outcomes] = await Promise.all([
-      section(() => listHosts(db, accountId)),
-      section(() => listDeliveryBacklog(db, accountId)),
-      section(() => listDeliveryOutcomes(db, accountId))
-    ])
-    return html(c, 200, renderDeliveriesPage({ ...identity, hosts, backlog, outcomes }))
-  }
-
-  const artifactsPage = async (c: Context): Promise<Response> => {
-    const identity = pageIdentity(c)
-    const accountId = accountIdOf(c)
+  const artifactsBody = async (accountId: string) => {
     const [artifacts, summary] = await Promise.all([
-      section(() => listConsoleArtifacts(db, accountId)),
-      section(() => summarizeArtifacts(db, accountId))
+      listConsoleArtifacts(db, accountId),
+      summarizeArtifacts(db, accountId)
     ])
-    return html(
-      c,
-      200,
-      renderArtifactsPage({
-        ...identity,
-        artifacts,
-        summary,
-        publicUrl: config.artifacts.publicUrl ?? config.publicBaseUrl
-      })
-    )
-  }
-
-  const auditPage = async (c: Context): Promise<Response> => {
-    const identity = pageIdentity(c)
-    const audit = await section(() => listAuditRows(db, accountIdOf(c)))
-    return html(c, 200, renderAuditPage({ ...identity, audit }))
+    return {
+      limit: ARTIFACT_LIMIT,
+      summary,
+      artifacts: artifacts.map((artifact) => ({
+        ...artifact,
+        publicUrl: `${artifactsBaseUrl}/a/${encodeURIComponent(artifact.slug)}`
+      }))
+    }
   }
 
   // ---- actions ---------------------------------------------------------------------------
@@ -561,22 +493,19 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   router.get('/admin/sign-in', startSignIn)
   router.get('/admin/callback', callback)
   router.get('/admin/assets/:name', (c) => {
-    const asset = CONSOLE_ASSETS.get(c.req.param('name'))
+    const asset = assets.files.get(c.req.param('name'))
     if (!asset) return c.notFound()
     noStore(c)
     return c.body(asset.body, 200, { 'Content-Type': asset.contentType })
   })
 
   router.post('/admin/sign-out', requireSession, csrfGuard, signOut)
-  router.get('/admin', requireSession, overviewPage)
-  router.get('/admin/hosts', requireSession, hostsPage)
-  router.get('/admin/connectors', requireSession, connectorsPage)
-  router.get('/admin/deliveries', requireSession, deliveriesPage)
-  router.get('/admin/artifacts', requireSession, artifactsPage)
-  router.get('/admin/audit', requireSession, auditPage)
+  for (const path of CONSOLE_PAGES) {
+    router.get(path, requireSession, shell)
+  }
 
   router.get('/admin/api/hosts', requireSession, async (c) =>
-    json(c, 200, { hosts: await listHosts(db, accountIdOf(c)) })
+    json(c, 200, { limit: HOST_LIMIT, hosts: await listHosts(db, accountIdOf(c)) })
   )
   router.get('/admin/api/bots', requireSession, async (c) =>
     json(c, 200, {
@@ -594,18 +523,20 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   )
   router.get('/admin/api/deliveries', requireSession, async (c) =>
     json(c, 200, {
+      limit: DELIVERY_OUTCOME_LIMIT,
       machines: await listDeliveryBacklog(db, accountIdOf(c)),
       recent: await listDeliveryOutcomes(db, accountIdOf(c))
     })
   )
   router.get('/admin/api/artifacts', requireSession, async (c) =>
-    json(c, 200, { artifacts: await listConsoleArtifacts(db, accountIdOf(c)) })
+    json(c, 200, await artifactsBody(accountIdOf(c)))
   )
   router.get('/admin/api/audit', requireSession, async (c) =>
-    json(c, 200, { events: await listAuditRows(db, accountIdOf(c)) })
+    json(c, 200, { limit: AUDIT_LIMIT, events: await listAuditRows(db, accountIdOf(c)) })
   )
   router.get('/admin/api/readiness', requireSession, requireOperator, async (c) =>
     json(c, 200, {
+      expectedMigration: deps.expectedMigration,
       readiness: await checkReadiness(db, deps.expectedMigration, logger)
     })
   )
@@ -631,7 +562,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
       ...errorFields(caught)
     })
     if (c.req.path.startsWith('/admin/api/')) return json(c, 500, { error: 'internal' })
-    return html(c, 500, renderConsoleError('Something went wrong.'))
+    return html(c, 500, renderConsoleError(assets, 'Something went wrong.'))
   })
 
   return router
