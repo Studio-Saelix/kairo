@@ -139,6 +139,40 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
     expect(await listReportingHosts(db, other)).toEqual([])
   })
 
+  it('shows what a host read about pull requests and issues, and takes a host that sends neither', async () => {
+    const read = {
+      pullRequests: [
+        {
+          ref: 'studio/app#812',
+          url: 'https://github.com/studio/app/pull/812',
+          state: 'open',
+          title: 'Sign in with a passkey',
+          checks: 'failure',
+          review: 'changes_requested',
+          conflicts: false,
+          readAt: 5
+        }
+      ],
+      issue: { key: 'KAI-42', state: { name: 'In Progress', type: 'started' }, readAt: 6 }
+    }
+    const older = {
+      pullRequests: [{ ref: 'studio/app#9', url: 'https://github.com/studio/app/pull/9', state: 'open' }],
+      issue: { key: 'KAI-9' }
+    }
+    // A host newer than this cloud says more than it knows; the rest still counts.
+    const newer = { ...read, issue: { ...read.issue, later: 'x' } }
+    await report({
+      epoch: randomUUID(),
+      seq: 0,
+      records: [item('a', read), item('b', older), item('c', newer)]
+    })
+    const byId = new Map((await listWork(db, key, account)).map((row) => [row.id, row]))
+    expect(byId.get('a')).toMatchObject(read)
+    expect(byId.get('b')).toMatchObject(older)
+    expect(byId.get('c')).toMatchObject(read)
+    expect(JSON.stringify(byId.get('c'))).not.toContain('later')
+  })
+
   it('drops everything a revoked host reported and takes nothing more from it', async () => {
     const epoch = randomUUID()
     await report({ epoch, seq: 0, records: [item('a')] })

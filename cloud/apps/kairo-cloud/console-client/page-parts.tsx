@@ -145,6 +145,14 @@ export function Named({ name, about }: { name: ReactNode; about?: ReactNode }): 
   )
 }
 
+export function Outside({ href, children }: { href: string; children: ReactNode }): ReactNode {
+  return (
+    <a className="link" href={href} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  )
+}
+
 export function Facts({ children }: { children: ReactNode }): ReactNode {
   return <dl className="facts">{children}</dl>
 }

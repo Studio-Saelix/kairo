@@ -60,7 +60,11 @@ function item(overrides: Partial<BotItem> = {}): BotItem {
 }
 
 it('sends an item without its description, reports, files or prompt-made titles', () => {
-  const record = consoleItemRecord(item(), () => ({ title: null, issue: null }))
+  const record = consoleItemRecord(
+    item(),
+    () => ({ title: null, issue: null }),
+    (known) => known
+  )
   expect(JSON.stringify(record)).not.toContain('SECRET')
   expect(record).toMatchObject({
     title: 'Usage page',
@@ -79,7 +83,12 @@ it('sends an item without its description, reports, files or prompt-made titles'
 })
 
 it('drops the question once the item no longer waits on the owner', () => {
-  expect(consoleItemRecord(item({ status: 'working' }), () => undefined).question).toBeUndefined()
+  const record = consoleItemRecord(
+    item({ status: 'working' }),
+    () => undefined,
+    (known) => known
+  )
+  expect(record.question).toBeUndefined()
 })
 
 it('keeps a title made from a prompt on this computer', () => {

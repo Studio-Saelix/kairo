@@ -1,22 +1,24 @@
 // A bot's items and Miotsu objectives as Kairo Cloud's console may show them (ADR-0012): titles, states
 // and open questions. Prompts, reports, code and tool output never pass through here.
-import { botItemLinksOnePerChain, type BotItem } from '../../shared/bots/bot-items'
+import { botItemLinksOnePerChain, botItemPrUrl, type BotItem } from '../../shared/bots/bot-items'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import {
   WORK_LIMITS,
   WorkRecordSchema,
   type WorkItemRecord,
+  type WorkPullRequest,
   type WorkQuestion,
   type WorkRecord,
   type WorkState
 } from '../../../cloud/packages/connector-contract/src/work-messages'
 import type { ConsoleObjectiveRow, ConsoleObjectiveTaskRow } from './console-work-orchestration'
+import type { ConsolePullRequests } from './console-work-pull-requests'
 
 export const CONSOLE_CLOSED_WORK_MS = 7 * 24 * 60 * 60_000
 // Under the cloud's 1 MiB request cap, with room for the report around the records.
 const MAX_RECORD_BYTES = 900_000
 
-/** What a linked Dispatch adds to its item, read once: neither changes over its life. */
+/** What a linked Dispatch adds to its item. */
 export type ConsoleDispatchFacts = {
   /** Null when the Task has no title of its own, since the stand-in is the first line of its prompt. */
   title: string | null
@@ -58,12 +60,16 @@ function questionOf({ question }: BotItem): WorkQuestion | null {
   return { text: sliceAtCodeUnitLimit(text, WORK_LIMITS.questionText), parts }
 }
 
-function pullRequestsOf(item: BotItem): NonNullable<WorkItemRecord['pullRequests']> {
-  const byUrl = new Map<string, NonNullable<WorkItemRecord['pullRequests']>[number]>()
+function pullRequestsOf(item: BotItem, pullRequest: ConsolePullRequests): WorkPullRequest[] {
+  const byUrl = new Map<string, WorkPullRequest>()
   for (const link of item.links) {
     const pr = link.kind === 'pr' || link.kind === 'dispatch' ? link.pr : null
-    if (pr?.shown) {
-      byUrl.set(pr.url, { ref: pr.ref, url: pr.url, state: pr.state })
+    const url = pr?.shown ? pr.url : link.kind === 'pr' ? botItemPrUrl(link.ref) : null
+    if (url) {
+      byUrl.set(
+        url,
+        pullRequest(pr?.shown ? { ref: pr.ref, url, state: pr.state } : { ref: link.ref, url })
+      )
     }
   }
   return [...byUrl.values()].slice(0, WORK_LIMITS.links)
@@ -71,7 +77,8 @@ function pullRequestsOf(item: BotItem): NonNullable<WorkItemRecord['pullRequests
 
 export function consoleItemRecord(
   item: BotItem,
-  factsOf: (dispatchId: string) => ConsoleDispatchFacts | undefined
+  factsOf: (dispatchId: string) => ConsoleDispatchFacts | undefined,
+  pullRequest: ConsolePullRequests
 ): WorkItemRecord {
   const workers = botItemLinksOnePerChain(item.links).flatMap((link) =>
     link.kind === 'dispatch' ? [link] : []
@@ -91,7 +98,7 @@ export function consoleItemRecord(
   })
   const issue = workers.map((worker) => factsOf(worker.latest ?? worker.ref)?.issue).find(Boolean)
   const question = item.status === 'needs_you' ? questionOf(item) : null
-  const pullRequests = pullRequestsOf(item)
+  const pullRequests = pullRequestsOf(item, pullRequest)
   const maker = item.madeBy ?? item.owner
   const handedBy = item.madeBy && item.madeBy.botId !== item.owner.botId ? item.madeBy.name : null
   return {
@@ -150,7 +157,9 @@ function taskState(task: ConsoleObjectiveTaskRow): WorkState {
 
 export function consoleObjectiveRecords(
   row: ConsoleObjectiveRow,
-  tasks: readonly ConsoleObjectiveTaskRow[]
+  tasks: readonly ConsoleObjectiveTaskRow[],
+  issueOf: (task: ConsoleObjectiveTaskRow) => WorkItemRecord['issue'] | null,
+  pullRequest: ConsolePullRequests
 ): WorkItemRecord[] {
   const cause = { kind: 'person' as const, id: row.principalId }
   const state = objectiveState(row)
@@ -172,6 +181,8 @@ export function consoleObjectiveRecords(
       const own = taskState(task)
       const changedAt = task.completedAt ?? task.startedAt ?? task.createdAt
       const waitsOn = own === 'waiting' ? task.deps.map((dep) => `task:${dep}`) : []
+      const issue = issueOf(task) ?? (task.issueKey ? { key: task.issueKey } : null)
+      const pullRequests = task.pullRequests.slice(0, WORK_LIMITS.links).map(pullRequest)
       return {
         kind: 'task',
         id: `task:${task.id}`,
@@ -179,7 +190,8 @@ export function consoleObjectiveRecords(
         cause,
         title: oneLine(task.title ?? 'Untitled step', WORK_LIMITS.title),
         state: own,
-        ...(task.issueKey ? { issue: { key: task.issueKey } } : {}),
+        ...(issue ? { issue } : {}),
+        ...(pullRequests.length > 0 ? { pullRequests } : {}),
         ...(waitsOn.length > 0 ? { waitsOn: waitsOn.slice(0, WORK_LIMITS.links) } : {}),
         createdAt: task.createdAt,
         changedAt,

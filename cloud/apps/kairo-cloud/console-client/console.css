@@ -1434,6 +1434,21 @@ dd .link {
   line-height: 1.45;
 }
 
+.issue-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+}
+
+.pull-requests li {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
 .button {
   display: inline-flex;
   min-height: 36px;

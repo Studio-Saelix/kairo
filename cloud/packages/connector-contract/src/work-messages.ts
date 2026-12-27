@@ -37,6 +37,10 @@ export const WORK_STATES = [
   'canceled'
 ] as const
 export const WORK_BOT_STATES = ['working', 'needs_you', 'available', 'paused'] as const
+export const WORK_PR_CHECKS = ['success', 'pending', 'failure', 'neutral'] as const
+export const WORK_PR_REVIEWS = ['approved', 'changes_requested', 'review_required'] as const
+// Miotsu's own state types. A project names its states itself, so only the type says what one means.
+export const WORK_ISSUE_STATES = ['backlog', 'unstarted', 'started', 'completed', 'canceled'] as const
 
 // Who caused a record: a bot, a person, or Kairo itself.
 const Cause = z.object({
@@ -89,12 +93,27 @@ const Work = z.object({
       z.object({
         ref: Title,
         url: Link,
-        state: z.enum(['open', 'draft', 'merged', 'closed']).optional()
+        state: z.enum(['open', 'draft', 'merged', 'closed']).optional(),
+        title: Title.optional(),
+        checks: z.enum(WORK_PR_CHECKS).optional(),
+        review: z.enum(WORK_PR_REVIEWS).optional(),
+        conflicts: z.boolean().optional(),
+        // When the machine read these facts from GitHub.
+        readAt: Time.optional()
       })
     )
     .max(L.links)
     .optional(),
-  issue: z.object({ key: Title, title: Title.optional(), url: Link.optional() }).optional(),
+  issue: z
+    .object({
+      key: Title,
+      title: Title.optional(),
+      url: Link.optional(),
+      state: z.object({ name: Title, type: z.enum(WORK_ISSUE_STATES).optional() }).optional(),
+      // When the machine read its state from Miotsu.
+      readAt: Time.optional()
+    })
+    .optional(),
   question: Question.optional(),
   createdAt: Time,
   changedAt: Time,
@@ -122,6 +141,8 @@ export const WorkReportSchema = z
 export type WorkRecord = z.infer<typeof WorkRecordSchema>
 export type WorkItemRecord = z.infer<typeof Work>
 export type WorkBotRecord = z.infer<typeof Bot>
+export type WorkPullRequest = NonNullable<WorkItemRecord['pullRequests']>[number]
+export type WorkIssue = NonNullable<WorkItemRecord['issue']>
 export type WorkQuestion = z.infer<typeof Question>
 export type WorkState = (typeof WORK_STATES)[number]
 export type WorkBotState = (typeof WORK_BOT_STATES)[number]

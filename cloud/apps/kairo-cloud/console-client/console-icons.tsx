@@ -14,6 +14,7 @@ const PATHS = {
   search: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M20 20l-4.5-4.5',
   board: 'M5 4h4v16H5zM10.5 4h4v10h-4zM16 4h4v13h-4z',
   work: 'M5 6h14M5 12h14M5 18h8',
+  pullRequest: 'M7 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M7 8.5v7M7 15.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M17 15.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M17 15.5V9a3 3 0 0 0-3-3h-2',
   more: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
   sidebar: 'M4 5h16v14H4zM9.5 5v14',
   close: 'M6 6l12 12M18 6L6 18',
