@@ -57,7 +57,12 @@ export type Glass = 'quiet' | 'full' | 'off'
 export type Mode = 'system' | 'light' | 'dark'
 export type Look = Readonly<{ theme: string; followHour: boolean; mode: Mode; glass: Glass }>
 
-export const DEFAULT_LOOK: Look = { theme: 'kairo', followHour: false, mode: 'system', glass: 'quiet' }
+export const DEFAULT_LOOK: Look = {
+  theme: 'kairo',
+  followHour: false,
+  mode: 'system',
+  glass: 'quiet'
+}
 
 type Lch = readonly [lightness: number, chroma: number, hue: number]
 type SurfaceColors = Record<
@@ -258,7 +263,7 @@ function glowColors(theme: SkyTheme, dark: boolean): readonly string[] {
   })
 }
 
-export function themeById(id: string): SkyTheme {
+function themeById(id: string): SkyTheme {
   return SKY_THEMES.find((theme) => theme.id === id) ?? KAIRO
 }
 

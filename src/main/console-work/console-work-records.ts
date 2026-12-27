@@ -188,7 +188,8 @@ export function consoleObjectiveRecords(
     ...tasks.map((task): WorkItemRecord => {
       const own = taskState(task)
       const changedAt = task.completedAt ?? task.startedAt ?? task.createdAt
-      const waitsOn = own === 'waiting' ? task.deps.map((dep) => `task:${dep}`) : []
+      const after = task.deps.slice(0, WORK_LIMITS.links).map((dep) => `task:${dep}`)
+      const waitsOn = own === 'waiting' ? after : []
       const issue = issueOf(task) ?? (task.issueKey ? { key: task.issueKey } : null)
       const pullRequests = task.pullRequests.slice(0, WORK_LIMITS.links).map(pullRequest)
       return {
@@ -200,7 +201,8 @@ export function consoleObjectiveRecords(
         state: own,
         ...(issue ? { issue } : {}),
         ...(pullRequests.length > 0 ? { pullRequests } : {}),
-        ...(waitsOn.length > 0 ? { waitsOn: waitsOn.slice(0, WORK_LIMITS.links) } : {}),
+        ...(waitsOn.length > 0 ? { waitsOn } : {}),
+        ...(after.length > 0 ? { after } : {}),
         createdAt: task.createdAt,
         changedAt,
         // A task stays with its objective: the board shows an open objective's finished steps too.

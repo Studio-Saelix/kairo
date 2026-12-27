@@ -1,84 +1,159 @@
 import type { ConsoleAutomation } from '@orca-cloud/connector-contract'
 import { useState, type ReactNode } from 'react'
 import { AskFirst, Problem, SentLately, useAction } from './action-parts.js'
+import {
+  KIND_ICONS,
+  RUNS,
+  automationIdOf,
+  automationKind,
+  automationOwner,
+  automationsOf,
+  nextRun,
+  startsOn
+} from './automation-data.js'
 import { EditAutomation } from './automation-form.js'
-import { MachineName } from './cloud-pages.js'
+import { MachineName } from './cloud-parts.js'
 import { whyNoActions } from './console-actions.js'
-import { hostState, machineLabel, useConsole, type AutomationEntry, type ConsoleData } from './console-data.js'
-import { State, type Tone } from './console-icons.js'
-import { count, formatExact, formatWhen } from './console-text.js'
-import { Empty, Fact, Facts, Loaded, Named, PageHead, RecordTable, Section } from './page-parts.js'
-import { When } from './work-parts.js'
-import { botName, hostWord, stamp, whyNoWork } from './work-data.js'
-
-type Run = NonNullable<AutomationEntry['lastRun']>
-const RUNS: Readonly<Record<Run['state'], { tone: Tone; word: string }>> = {
-  running: { tone: 'good', word: 'Running' },
-  done: { tone: 'done', word: 'Done' },
-  failed: { tone: 'bad', word: 'Failed' },
-  stopped: { tone: 'quiet', word: 'Stopped' },
-  skipped: { tone: 'quiet', word: 'Skipped' }
-}
-
-const idOf = (entry: AutomationEntry): string => entry.id.replace(/^automation:/, '')
-
-export function automationsOf(data: ConsoleData): AutomationEntry[] {
-  return (data.work.body?.records ?? [])
-    .filter((row): row is AutomationEntry => row.kind === 'automation')
-    .toSorted((a, b) => (a.nextRunAt ?? Infinity) - (b.nextRunAt ?? Infinity) || a.title.localeCompare(b.title))
-}
-
-export const findAutomation = (data: ConsoleData, machineId: string, id: string): AutomationEntry | undefined =>
-  automationsOf(data).find((entry) => entry.machineId === machineId && entry.id === id)
-
-export function automationAbout(data: ConsoleData, entry: AutomationEntry): string {
-  const by =
-    entry.botId === undefined ? (entry.project ?? 'A project') : (botName(data, entry.machineId, entry.botId) ?? 'A bot')
-  return `${by} on ${machineLabel(data, entry.machineId)}`
-}
-
-const startsOn = (entry: AutomationEntry): string => {
-  const events = entry.events?.join(', ')
-  return [entry.schedule, events === undefined ? undefined : `Events: ${events}`].filter(Boolean).join('. ') || 'By hand'
-}
-
-function AutomationState({ entry }: { entry: AutomationEntry }): ReactNode {
-  const { data } = useConsole()
-  if (!hostWord(data, entry.machineId).isFresh) {
-    return <State tone="away">{entry.state === 'on' ? 'Was on' : 'Was paused'}</State>
-  }
-  return entry.state === 'on' ? <State tone="good">On</State> : <State tone="quiet">Paused</State>
-}
-
-function LastRun({ run }: { run: Run | undefined }): ReactNode {
-  if (run === undefined) {
-    return <span className="quiet-text">Never</span>
-  }
-  const { tone, word } = RUNS[run.state]
-  return <State tone={tone}>{word}</State>
-}
+import { hostState, machineLabel, useConsole, type AutomationEntry } from './console-data.js'
+import { Icon } from './console-icons.js'
+import { formatDay, formatExact } from './console-text.js'
+import { useView } from './console-view.js'
+import { BotLine } from './bot-line.js'
+import { Fact, Facts, Loaded, PageHead, Switch } from './page-parts.js'
+import { hostWord, stamp, whyNoWork } from './work-data.js'
 
 function NextRun({ entry }: { entry: AutomationEntry }): ReactNode {
-  if (entry.nextRunAt === undefined) {
-    return <span className="quiet-text">{entry.state === 'paused' ? 'Paused' : 'On its events'}</span>
+  const { data } = useConsole()
+  if (entry.state === 'paused') {
+    return 'Paused'
   }
-  const at = stamp(entry.nextRunAt)
+  if (entry.nextRunAt === undefined) {
+    return hostWord(data, entry.machineId).isFresh
+      ? 'On the next one'
+      : `When ${machineLabel(data, entry.machineId)} is back`
+  }
+  const { day, clock } = nextRun(entry.nextRunAt)
   return (
-    <time dateTime={at} title={formatExact(at)}>
-      {formatWhen(at)}
+    <time dateTime={stamp(entry.nextRunAt)} title={formatExact(stamp(entry.nextRunAt))}>
+      {day}, {clock}
     </time>
   )
 }
 
-function Controls({ entry, onEdit }: { entry: AutomationEntry; onEdit: (opened: ConsoleAutomation) => void }): ReactNode {
+function LastRun({ entry }: { entry: AutomationEntry }): ReactNode {
+  const { lastRun } = entry
+  if (lastRun === undefined) {
+    return 'Not run yet'
+  }
+  return lastRun.state === 'running' ? 'Running' : `${RUNS[lastRun.state].word}, ${formatDay(lastRun.startedAt)}`
+}
+
+function OnSwitch({ entry }: { entry: AutomationEntry }): ReactNode {
+  const { data } = useConsole()
+  const { act, isBusy } = useAction(entry.machineId)
+  const isOn = entry.state === 'on'
+  return (
+    <Switch
+      on={isOn}
+      label={entry.title}
+      disabled={isBusy || whyNoActions(data, entry.machineId) !== null}
+      onChange={() =>
+        void act(
+          { do: 'automation.pause', automationId: automationIdOf(entry), paused: isOn },
+          { done: isOn ? 'It’s paused.' : 'It’s on again.' }
+        )
+      }
+    />
+  )
+}
+
+function Row({ entry }: { entry: AutomationEntry }): ReactNode {
+  const { data, select, selection } = useConsole()
+  const { project } = useView()
+  const isOpen =
+    selection?.kind === 'automation' && selection.machineId === entry.machineId && selection.id === entry.id
+  const about = [automationOwner(data, entry), project === '' ? entry.project : undefined]
+  return (
+    <div className="table-row" data-on={isOpen || undefined}>
+      <button type="button" onClick={() => select({ kind: 'automation', machineId: entry.machineId, id: entry.id })}>
+        <Icon name={KIND_ICONS[automationKind(entry)]} size={16} />
+        <span>
+          <strong>{entry.title}</strong>
+          <small>{about.filter(Boolean).join(', ')}</small>
+        </span>
+      </button>
+      <span className="cell">{startsOn(data, entry)}</span>
+      <span className="cell">
+        <NextRun entry={entry} />
+      </span>
+      <span className={entry.lastRun?.state === 'failed' ? 'cell is-bad' : 'cell'}>
+        <LastRun entry={entry} />
+      </span>
+      <OnSwitch entry={entry} />
+    </div>
+  )
+}
+
+export function AutomationsPage(): ReactNode {
+  const { data, select } = useConsole()
+  const { project, automationKind: kind } = useView()
+  const all = automationsOf(data, project)
+  const automations = all.filter((entry) => kind === 'all' || automationKind(entry) === kind)
+  return (
+    <>
+      <PageHead
+        title="Automations"
+        lede="What starts your bots without you"
+        end={
+          <button type="button" className="button" onClick={() => select({ kind: 'new-automation' })}>
+            <Icon name="plus" size={15} />
+            New automation
+          </button>
+        }
+      />
+      <Loaded resource={data.work} what="automations">
+        {() =>
+          automations.length === 0 ? (
+            <p className="nothing-here">
+              {all.length > 0
+                ? 'None of this kind.'
+                : project === ''
+                  ? (whyNoWork(data) ?? 'There is none yet. An automation made in Kairo appears here by itself.')
+                  : 'None for this project.'}
+            </p>
+          ) : (
+            <div className="table">
+              <div className="table-head">
+                <span>Name</span>
+                <span>Starts</span>
+                <span>Next</span>
+                <span>Last run</span>
+                <span className="number">On</span>
+              </div>
+              {automations.map((entry) => (
+                <Row key={`${entry.machineId}/${entry.id}`} entry={entry} />
+              ))}
+            </div>
+          )
+        }
+      </Loaded>
+    </>
+  )
+}
+
+function Buttons({
+  entry,
+  onEdit
+}: {
+  entry: AutomationEntry
+  onEdit: (opened: ConsoleAutomation) => void
+}): ReactNode {
   const { data, select } = useConsole()
   const { machineId, lastRun } = entry
-  const automationId = idOf(entry)
+  const automationId = automationIdOf(entry)
   const { act, isBusy, problem } = useAction(machineId)
   const host = data.hosts.body?.hosts.find((one) => one.machineId === machineId)
   const isAway = host === undefined || hostState(host) !== 'online'
-  const isPaused = entry.state === 'paused'
-  const pause = { do: 'automation.pause', automationId, paused: !isPaused } as const
 
   const open = async (): Promise<void> => {
     const result = await act({ do: 'automation.open', automationId })
@@ -88,19 +163,12 @@ function Controls({ entry, onEdit }: { entry: AutomationEntry; onEdit: (opened: 
   }
   return (
     <>
+      {isAway && <p className="muted note">It can be edited while its computer is on.</p>}
       <div className="buttons">
-        <button
-          type="button"
-          className="button"
-          disabled={isBusy}
-          onClick={() => void act(pause, { done: isPaused ? 'It’s on again.' : 'It’s paused.' })}
-        >
-          {isPaused ? 'Resume' : 'Pause'}
-        </button>
         <button type="button" className="button" disabled={isBusy || isAway} onClick={() => void open()}>
           Edit
         </button>
-        {lastRun?.state === 'running' && lastRun.canStop === true ? (
+        {lastRun?.state === 'running' && lastRun.canStop === true && (
           <AskFirst
             label="Stop the run"
             question="Its agent stops where it is, and the run counts as ended. What it already did stays."
@@ -108,15 +176,6 @@ function Controls({ entry, onEdit }: { entry: AutomationEntry; onEdit: (opened: 
             action={{ do: 'automation.stop', automationId, runId: lastRun.id }}
             machineId={machineId}
             done="The run is stopped."
-          />
-        ) : (
-          <AskFirst
-            label="Run now"
-            question="It starts at once on that computer, beside its schedule."
-            yes="Run it"
-            action={{ do: 'automation.run', automationId }}
-            machineId={machineId}
-            done="It’s running."
           />
         )}
         <AskFirst
@@ -130,27 +189,59 @@ function Controls({ entry, onEdit }: { entry: AutomationEntry; onEdit: (opened: 
           onDone={() => select(null)}
         />
       </div>
-      {isAway && <p className="fine-print">It can be edited while its computer is on.</p>}
       {lastRun?.state === 'running' && lastRun.canStop !== true && (
-        <p className="fine-print">The run that is on now can only be stopped in Kairo.</p>
+        <p className="muted note">The run that is on now can only be stopped in Kairo.</p>
       )}
       <Problem>{problem}</Problem>
     </>
   )
 }
 
+function RunNow({ entry }: { entry: AutomationEntry }): ReactNode {
+  const { data } = useConsole()
+  const { isFresh } = hostWord(data, entry.machineId)
+  const why = whyNoActions(data, entry.machineId)
+  return (
+    <>
+      {why === null && (
+        <AskFirst
+          label={
+            <>
+              <Icon name="play" size={15} />
+              Run now
+            </>
+          }
+          question="It starts at once on that computer, beside its schedule."
+          yes="Run it"
+          action={{ do: 'automation.run', automationId: automationIdOf(entry) }}
+          machineId={entry.machineId}
+          done="It’s running."
+          isWide
+        />
+      )}
+      <p className="muted note">
+        {why ?? (
+          <>
+            {isFresh ? 'Runs on ' : 'This only happens if it’s back within 5 minutes: '}
+            <MachineName machineId={entry.machineId} />.
+          </>
+        )}
+      </p>
+    </>
+  )
+}
+
 export function AutomationDetails({ entry }: { entry: AutomationEntry }): ReactNode {
-  const { data, select } = useConsole()
+  const { data } = useConsole()
   const [opened, setOpened] = useState<ConsoleAutomation | null>(null)
   const { machineId, botId, lastRun } = entry
-  const why = whyNoActions(data, machineId)
   if (opened !== null) {
     return (
       <EditAutomation
         // Another version starts the form over.
         key={opened.version}
         machineId={machineId}
-        automationId={idOf(entry)}
+        automationId={automationIdOf(entry)}
         opened={opened}
         onOpened={setOpened}
         onClose={() => setOpened(null)}
@@ -159,98 +250,45 @@ export function AutomationDetails({ entry }: { entry: AutomationEntry }): ReactN
   }
   return (
     <>
+      <div className="switch-line">
+        <OnSwitch entry={entry} />
+        <span>{entry.state === 'on' ? 'On' : 'Paused'}</span>
+      </div>
       <Facts>
-        <Fact label="State">
-          <AutomationState entry={entry} />
-        </Fact>
-        <Fact label="Starts">{startsOn(entry)}</Fact>
-        <Fact label="Next run">
+        <Fact label="Project">{entry.project ?? 'Not reported yet'}</Fact>
+        <Fact label="Starts">{startsOn(data, entry)}</Fact>
+        <Fact label="Next">
           <NextRun entry={entry} />
         </Fact>
-        <Fact label="Last run">
-          <LastRun run={lastRun} />
-          {lastRun !== undefined && (
-            <small className="under">
-              Started <When at={lastRun.startedAt} />
-              {lastRun.byHand ? ', by hand' : ''}
-            </small>
-          )}
-        </Fact>
-        {botId !== undefined && (
-          <Fact label="Bot">
-            <button type="button" className="link" onClick={() => select({ kind: 'bot', machineId, botId })}>
-              {botName(data, machineId, botId) ?? 'A bot'}
-            </button>
-          </Fact>
-        )}
         <Fact label="Host">
-          <button type="button" className="link" onClick={() => select({ kind: 'host', machineId })}>
-            {machineLabel(data, machineId)}
-          </button>
+          <MachineName machineId={machineId} />
         </Fact>
       </Facts>
-      {why === null ? <Controls entry={entry} onEdit={setOpened} /> : <p className="fine-print">{why}</p>}
-      <SentLately machineId={machineId} target={idOf(entry)} />
-      <p className="fine-print">What it tells its agent stays on the computer. It’s read from there when you edit it.</p>
-    </>
-  )
-}
-
-export function AutomationsPage(): ReactNode {
-  const { data, select, selection } = useConsole()
-  const automations = automationsOf(data)
-  const on = automations.filter((entry) => entry.state === 'on').length
-  return (
-    <>
-      <PageHead title="Automations" lede="What your computers do by themselves, on a schedule or when something happens." />
-      <Loaded resource={data.work} what="automations">
-        {() => (
-          <Section
-            title={automations.length === 0 ? 'Automations' : `${on} of ${count(automations.length, 'automation')} on`}
-            note={
-              <button type="button" className="button" onClick={() => select({ kind: 'new-automation' })}>
-                New automation
-              </button>
-            }
-          >
-            {automations.length === 0 ? (
-              <Empty>
-                {whyNoWork(data) ?? 'There is none yet. An automation made in Kairo appears here by itself.'}
-              </Empty>
-            ) : (
-              <RecordTable
-                label="Automations"
-                rows={automations}
-                rowKey={(entry) => `${entry.machineId}/${entry.id}`}
-                onOpen={(entry) => select({ kind: 'automation', machineId: entry.machineId, id: entry.id })}
-                isOpen={(entry) =>
-                  selection?.kind === 'automation' &&
-                  selection.machineId === entry.machineId &&
-                  selection.id === entry.id
-                }
-                columns={[
-                  {
-                    label: 'Automation',
-                    render: (entry) => (
-                      <Named
-                        name={entry.title}
-                        about={
-                          <>
-                            {startsOn(entry)}, on <MachineName machineId={entry.machineId} />
-                          </>
-                        }
-                      />
-                    )
-                  },
-                  { label: 'State', render: (entry) => <AutomationState entry={entry} /> },
-                  { label: 'Next run', wideOnly: true, render: (entry) => <NextRun entry={entry} /> },
-                  { label: 'Last run', wideOnly: true, render: (entry) => <LastRun run={entry.lastRun} /> }
-                ]}
-              />
-            )}
-          </Section>
-        )}
-      </Loaded>
+      <RunNow entry={entry} />
+      <h3>Last runs</h3>
+      {lastRun === undefined ? (
+        <p className="muted">Not run yet.</p>
+      ) : (
+        <Facts>
+          <Fact label={formatDay(lastRun.startedAt)}>
+            <span className={lastRun.state === 'failed' ? 'is-bad' : undefined}>
+              {RUNS[lastRun.state].word}
+              {lastRun.byHand && ', started by hand'}
+            </span>
+          </Fact>
+        </Facts>
+      )}
+      {botId !== undefined && (
+        <>
+          <h3>Bot</h3>
+          <BotLine machineId={machineId} botId={botId} />
+        </>
+      )}
+      {whyNoActions(data, machineId) === null && <Buttons entry={entry} onEdit={setOpened} />}
+      <SentLately machineId={machineId} target={automationIdOf(entry)} />
+      <p className="muted note">
+        What it tells its agent stays on the computer. It’s read from there when you edit it.
+      </p>
     </>
   )
 }

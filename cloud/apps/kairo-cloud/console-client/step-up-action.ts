@@ -1,4 +1,4 @@
-export type StepUpResult = { ok: true } | { ok: false; code: string; message: string }
+type StepUpResult = { ok: true } | { ok: false; code: string; message: string }
 
 const MESSAGES: Readonly<Record<string, string>> = {
   step_up_required: 'Enter your authenticator code to continue.',

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { BotState, HostState, hostAbout } from './cloud-pages.js'
+import { BotState, HostState, hostAbout } from './cloud-parts.js'
 import {
   hostLabel,
   hostState,
@@ -11,7 +11,7 @@ import {
   type WorkEntry
 } from './console-data.js'
 import { State, type IconName, type Tone } from './console-icons.js'
-import { agentName, count, formatClock, formatWhen } from './console-text.js'
+import { agentName, count, formatClock, ago } from './console-text.js'
 import type { PreviewEntity } from './entity-mention.js'
 import { PullRequestState, pullRequestFacts } from './pull-requests.js'
 import { blockerOf, findWork, hostWord, isClosed, ownerLabel, stamp } from './work-data.js'
@@ -19,9 +19,9 @@ import { WorkState, WorkTime } from './work-parts.js'
 
 const MAX_RELATED = 4
 
-export type Related = Readonly<{ entity: PreviewEntity; label: string; state: ReactNode }>
+type Related = Readonly<{ entity: PreviewEntity; label: string; state: ReactNode }>
 
-export type EntitySummary = Readonly<{
+type EntitySummary = Readonly<{
   title: string
   about: string
   state: ReactNode
@@ -49,15 +49,12 @@ function hostFreshness(host: Host | undefined): EntitySummary['freshness'] {
     case 'offline':
       return {
         tone: 'away',
-        text:
-          host.lastHeardAt === null
-            ? 'It has not been heard from yet'
-            : `Last heard from ${formatWhen(host.lastHeardAt).toLowerCase()}`
+        text: host.lastHeardAt === null ? 'It has not been heard from yet' : `Last heard from ${ago(host.lastHeardAt)}`
       }
     case 'online':
       return {
         tone: 'good',
-        text: host.lastHeardAt === null ? 'Connected' : `Heard from ${formatWhen(host.lastHeardAt).toLowerCase()}`
+        text: host.lastHeardAt === null ? 'Connected' : `Heard from ${ago(host.lastHeardAt)}`
       }
   }
 }
@@ -77,7 +74,13 @@ function relatedHost(data: ConsoleData, machineId: string): Related[] {
   const host = hostOf(data, machineId)
   return host === undefined
     ? []
-    : [{ entity: { kind: 'host', machineId }, label: hostLabel(host), state: <HostState host={host} /> }]
+    : [
+        {
+          entity: { kind: 'host', machineId },
+          label: hostLabel(host),
+          state: <HostState host={host} />
+        }
+      ]
 }
 
 function relatedWork(entry: WorkEntry): Related {
@@ -117,7 +120,7 @@ export function summarizeEntity(data: ConsoleData, entity: PreviewEntity): Entit
             ? readFreshness(read)
             : {
                 tone: isFresh ? 'good' : 'away',
-                text: `${isFresh ? 'Confirmed' : 'Last known'} ${formatWhen(reportedAt).toLowerCase()}`
+                text: `${isFresh ? 'Confirmed' : 'Last known'} ${ago(reportedAt)}`
               }
       }
     }
@@ -141,7 +144,7 @@ export function summarizeEntity(data: ConsoleData, entity: PreviewEntity): Entit
         freshness:
           pr.readAt === undefined
             ? { tone: 'away', text: 'Not read from GitHub yet' }
-            : { tone: 'quiet', text: `Read from GitHub ${formatWhen(stamp(pr.readAt)).toLowerCase()}` }
+            : { tone: 'quiet', text: `Read from GitHub ${ago(stamp(pr.readAt))}` }
       }
     }
     case 'host': {

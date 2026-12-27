@@ -1,7 +1,8 @@
 import { artifactLabel, countedHosts, hostLabel, hostState, type ConsoleData, type Selection } from './console-data.js'
 import type { Tone } from './console-icons.js'
-import { count, formatUntil, formatWhen } from './console-text.js'
-import { asOf, ownerLabel, topLevelWork, workState } from './work-data.js'
+import { ago, count, formatDay, formatSpan, formatUntil } from './console-text.js'
+import { slowestStage } from './work-stages.js'
+import { openWork } from './work-story.js'
 
 const EXPIRY_NOTICE_MS = 3 * 24 * 60 * 60 * 1000
 const SLOW_DELIVERY_MS = 10 * 60 * 1000
@@ -17,27 +18,29 @@ type Notice = Readonly<{
 export function noticesFrom(data: ConsoleData): Notice[] {
   const notices: Notice[] = []
   const now = Date.now()
-  const backlog = data.deliveries.body?.machines ?? []
-  for (const entry of topLevelWork(data).filter(({ state }) => state === 'needs_you')) {
+  const slowest = slowestStage(data, openWork(data, ''))
+  if (slowest !== undefined) {
     notices.push({
-      key: `work/${entry.machineId}/${entry.id}`,
-      tone: workState(data, entry).tone,
-      title: entry.title,
-      detail: `${ownerLabel(data, entry)} asks you something. ${asOf(data, entry)}.`,
-      selection: { kind: 'work', machineId: entry.machineId, id: entry.id }
+      key: 'slowest',
+      tone: 'wait',
+      title: `${slowest.name} holds up ${count(slowest.waiting, 'objective')}`,
+      detail: `Longest wait ${formatSpan(slowest.longestWait)}`
     })
   }
+  const backlog = data.deliveries.body?.machines ?? []
   for (const host of countedHosts(data) ?? []) {
     const queue = backlog.find((entry) => entry.machineId === host.machineId)
     const waiting = queue?.openCount ?? 0
     const selection: Selection = { kind: 'host', machineId: host.machineId }
     if (hostState(host) === 'offline') {
-      const last = host.lastHeardAt === null ? 'It has not been heard from yet.' : `Last heard from ${formatWhen(host.lastHeardAt).toLowerCase()}.`
       notices.push({
         key: `offline/${host.machineId}`,
         tone: 'away',
-        title: `${hostLabel(host)} can’t be reached`,
-        detail: waiting === 0 ? last : `${last} ${count(waiting, 'event waits', 'events wait')} for it.`,
+        title:
+          host.lastHeardAt === null
+            ? `${hostLabel(host)} has not been heard from yet`
+            : `${hostLabel(host)} has been away since ${formatDay(Date.parse(host.lastHeardAt))}`,
+        detail: waiting === 0 ? 'Nothing waits for it' : `${count(waiting, 'event waits', 'events wait')} for it`,
         selection
       })
     } else if (queue?.oldestOpenAt && now - Date.parse(queue.oldestOpenAt) > SLOW_DELIVERY_MS) {
@@ -45,7 +48,7 @@ export function noticesFrom(data: ConsoleData): Notice[] {
         key: `slow/${host.machineId}`,
         tone: 'warn',
         title: `${count(waiting, 'event waits', 'events wait')} on ${hostLabel(host)}`,
-        detail: `The oldest came ${formatWhen(queue.oldestOpenAt).toLowerCase()}.`,
+        detail: `The oldest came ${ago(queue.oldestOpenAt)}.`,
         selection
       })
     }

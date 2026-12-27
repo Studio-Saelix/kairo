@@ -1,13 +1,93 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useConsole } from './console-data.js'
+import { Icon } from './console-icons.js'
 import { formatClock } from './console-text.js'
 
-export function PageHead({ title, lede }: { title: string; lede?: ReactNode }): ReactNode {
+export function PageHead({ title, lede, end }: { title: string; lede?: ReactNode; end?: ReactNode }): ReactNode {
   return (
     <header className="page-head">
-      <h1>{title}</h1>
-      {lede !== undefined && <p>{lede}</p>}
+      <div>
+        <h1>{title}</h1>
+        {lede !== undefined && <p>{lede}</p>}
+      </div>
+      {end !== undefined && <div className="page-head-end">{end}</div>}
     </header>
+  )
+}
+
+/** A list too long to show at once, folded behind how many more there are. */
+export function Fold({ label, children }: { label: string; children: ReactNode }): ReactNode {
+  const [isOpen, setOpen] = useState(false)
+  return (
+    <>
+      {isOpen && children}
+      <button type="button" className="fold" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+        {isOpen ? 'Show less' : label}
+        <Icon name="chevron" size={14} />
+      </button>
+    </>
+  )
+}
+
+/** Holds the place of a fact that no computer sends yet. */
+export function NotReported({ children = 'Not reported yet' }: { children?: ReactNode }): ReactNode {
+  return <span className="tag">{children}</span>
+}
+
+export function Switch({
+  on,
+  label,
+  disabled,
+  onChange
+}: {
+  on: boolean
+  label: string
+  disabled?: boolean
+  onChange: () => void
+}): ReactNode {
+  return (
+    <button
+      type="button"
+      className="switch"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onChange}
+    />
+  )
+}
+
+/** A few choices side by side, one of them picked. */
+export function Segmented<Value extends string>({
+  label,
+  value,
+  options,
+  disabled,
+  onChange
+}: {
+  label: string
+  value: Value
+  options: readonly { value: Value; label: string }[]
+  disabled?: boolean
+  onChange?: (value: Value) => void
+}): ReactNode {
+  return (
+    <span className="segmented" role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <label key={option.value}>
+          <input
+            type="radio"
+            name={label}
+            value={option.value}
+            checked={option.value === value}
+            disabled={disabled}
+            onChange={() => onChange?.(option.value)}
+          />
+          <span>{option.label}</span>
+        </label>
+      ))}
+    </span>
   )
 }
 
@@ -24,7 +104,7 @@ export function Section({
     <section className="section">
       <div className="section-head">
         <h2>{title}</h2>
-        {note !== undefined && <span className="note">{note}</span>}
+        {note}
       </div>
       {children}
     </section>
@@ -73,75 +153,6 @@ export function Loaded<Body>({
       )}
       {children(resource.body)}
     </>
-  )
-}
-
-export type Column<Row> = Readonly<{
-  label: string
-  render: (row: Row) => ReactNode
-  // Dropped on narrow pages; the details panel holds the same fact.
-  wideOnly?: boolean
-  align?: 'end'
-}>
-
-export function RecordTable<Row>({
-  label,
-  rows,
-  columns,
-  rowKey,
-  onOpen,
-  isOpen
-}: {
-  label: string
-  rows: readonly Row[]
-  columns: readonly Column<Row>[]
-  rowKey: (row: Row) => string
-  onOpen?: (row: Row) => void
-  isOpen?: (row: Row) => boolean
-}): ReactNode {
-  const classOf = (column: Column<Row>): string =>
-    [column.wideOnly === true ? 'wide-only' : '', column.align ?? ''].join(' ').trim()
-  return (
-    <table className={onOpen === undefined ? 'records' : 'records openable'} aria-label={label}>
-      <thead>
-        <tr>
-          {columns.map((column) => (
-            <th key={column.label} scope="col" className={classOf(column)}>
-              {column.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => {
-          const open = isOpen?.(row) ?? false
-          return (
-            <tr key={rowKey(row)} data-open={open || undefined}>
-              {columns.map((column, index) => (
-                <td key={column.label} className={classOf(column)}>
-                  {index === 0 && onOpen !== undefined ? (
-                    <button type="button" aria-expanded={open} onClick={() => onOpen(row)}>
-                      {column.render(row)}
-                    </button>
-                  ) : (
-                    column.render(row)
-                  )}
-                </td>
-              ))}
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
-  )
-}
-
-export function Named({ name, about }: { name: ReactNode; about?: ReactNode }): ReactNode {
-  return (
-    <span className="named">
-      <strong>{name}</strong>
-      {about !== undefined && <small>{about}</small>}
-    </span>
   )
 }
 

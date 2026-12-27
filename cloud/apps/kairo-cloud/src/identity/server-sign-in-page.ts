@@ -1,7 +1,14 @@
-import { escapeHtml, renderAuthPage } from './authorize-page.js'
+import {
+  TOTP_FIELD,
+  codeBox,
+  escapeHtml,
+  platformLabel,
+  renderAuthPage,
+  renderCredentialFields,
+  renderHeader
+} from './authorize-page.js'
+import { KEY_ICON } from './auth-page-look.js'
 import type { OpenServerRequest } from './server-sign-in-store.js'
-
-const PLATFORMS: Record<string, string> = { macos: 'macOS', linux: 'Linux', windows: 'Windows' }
 
 type Fields = Readonly<Record<string, string>>
 
@@ -15,9 +22,6 @@ function errorBox(error: string | undefined): string {
   return error === undefined ? '' : `<div class="error" role="alert">${escapeHtml(error)}</div>`
 }
 
-const TOTP_FIELD = `<label for="totp">Code from your authenticator app</label>
-<input id="totp" name="totp" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6">`
-
 /** Says nothing about the request: who may know what it is depends on who signs in. */
 export function renderServerSignInFirst(options: {
   path: string
@@ -27,17 +31,12 @@ export function renderServerSignInFirst(options: {
 }): string {
   return renderAuthPage(
     'Sign in to Kairo',
-    `<h1>A computer wants to join Kairo Cloud</h1>
-<p>Sign in to see which one. Signing in doesn’t let it join.</p>
+    `${renderHeader('A computer wants to join Kairo Cloud', 'Sign in to see which one. Signing in doesn’t let it join.')}
 ${errorBox(options.error)}
 <form method="post" action="${escapeHtml(options.path)}" autocomplete="on">
 ${hidden(options.fields)}
-<label for="email">Email</label>
-<input id="email" name="email" type="email" autocomplete="username" required maxlength="254" value="${escapeHtml(options.email ?? '')}">
-<label for="password">Password</label>
-<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024">
-${TOTP_FIELD}
-<div class="row"><button type="submit" class="approve" name="action" value="sign-in">Sign in</button></div>
+${renderCredentialFields(options.email)}
+<button type="submit" class="approve" name="action" value="sign-in">Sign in</button>
 </form>`
   )
 }
@@ -56,14 +55,15 @@ export function renderServerApproval(options: {
   const { request, account, startedFrom } = options
   const name = escapeHtml(request.machineLabel)
   const lede = startedFrom
-    ? `<p>You started this from Kairo on <strong>${escapeHtml(startedFrom.machineName ?? 'one of your computers')}</strong>. Check that Kairo shows the same code.</p>`
-    : `<div class="warning" role="note"><strong>None of your computers asked for this.</strong> Go on only if you started it yourself, on the server. If someone sent you this link, refuse.</div>`
+    ? renderHeader(
+        'Let this computer join?',
+        `You started this from Kairo on <strong>${escapeHtml(startedFrom.machineName ?? 'one of your computers')}</strong>. Check that Kairo shows the same code.`
+      )
+    : `${renderHeader('Let this computer join?')}
+<div class="warning" role="note"><strong>None of your computers asked for this.</strong> Go on only if you started it yourself, on the server. If someone sent you this link, refuse.</div>`
   const rows: [string, string][] = [
-    ...(startedFrom
-      ? [['Code', `<span class="code">${escapeHtml(request.userCode)}</span>`] satisfies [string, string]]
-      : []),
     ['Calls itself', name],
-    ['System', escapeHtml(PLATFORMS[request.machinePlatform] ?? request.machinePlatform)],
+    ['System', platformLabel(request.machinePlatform)],
     ['Joins', escapeHtml(account.email)]
   ]
   const leaves =
@@ -72,10 +72,10 @@ export function renderServerApproval(options: {
       : ''
   return renderAuthPage(
     'Let a computer join Kairo Cloud',
-    `<h1>Let this computer join?</h1>
-${lede}
+    `${lede}
+${startedFrom ? codeBox(request.userCode) : ''}
 ${errorBox(options.error)}
-<dl>${rows.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('')}</dl>
+<dl>${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
 <p>It will report its work, take events for its bots, and share artifacts and skills as you. It can’t open this console or reach your other computers.</p>
 ${leaves}
 <form method="post" action="${escapeHtml(options.path)}" autocomplete="off">
@@ -83,18 +83,17 @@ ${hidden(options.fields)}
 ${
   startedFrom
     ? ''
-    : `<label for="user_code">Code on the server’s screen</label>
-<input id="user_code" name="user_code" type="text" autocapitalize="characters" spellcheck="false" required maxlength="16" placeholder="XXXX-XXXX">`
+    : `<label class="field">Code on the server’s screen
+<input class="digits" name="user_code" type="text" autocapitalize="characters" spellcheck="false" required maxlength="16" placeholder="XXXX-XXXX"></label>`
 }
 ${options.codeGiven ? '' : TOTP_FIELD}
-<div class="row">
-<button type="submit" class="approve" name="action" value="approve">Let it join</button>
+<button type="submit" class="approve" name="action" value="approve">${KEY_ICON}Let it join</button>
 <button type="submit" name="action" value="refuse" formnovalidate>Refuse</button>
-</div>
-</form>`
+</form>`,
+    66
   )
 }
 
 export function renderServerSignInDone(title: string, message: string): string {
-  return renderAuthPage(title, `<h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p>`)
+  return renderAuthPage(title, renderHeader(escapeHtml(title), escapeHtml(message)), 100)
 }

@@ -1,208 +1,112 @@
 import type { ReactNode } from 'react'
+import { MachineName, Moment, hostAbout, installationAbout } from './cloud-parts.js'
 import {
   artifactLabel,
-  countedHosts,
   deliveryKey,
   hostLabel,
   hostState,
   machineLabel,
   useConsole,
   type Artifact,
-  type Bot,
-  type Delivery,
-  type Host,
-  type Installation
+  type Delivery
 } from './console-data.js'
-import { State, type Tone } from './console-icons.js'
+import { Glyph, Icon, type Tone } from './console-icons.js'
 import {
   auditName,
-  agentName,
   count,
   formatBytes,
+  formatClock,
+  formatDay,
   formatExact,
   formatUntil,
-  formatWhen,
-  platformName,
   readableKind
 } from './console-text.js'
-import { mention } from './entity-mention.js'
-import { Empty, Loaded, Named, PageHead, RecordTable, Section } from './page-parts.js'
-import { botWork } from './work-data.js'
+import { Empty, Loaded, PageHead } from './page-parts.js'
 
-const HOST_STATES: Record<ReturnType<typeof hostState>, { tone: Tone; word: string }> = {
-  online: { tone: 'good', word: 'Online' },
-  offline: { tone: 'away', word: 'Offline' },
-  revoked: { tone: 'quiet', word: 'Revoked' }
+const HOST_TONES: Readonly<Record<ReturnType<typeof hostState>, Tone>> = {
+  online: 'good',
+  offline: 'away',
+  revoked: 'quiet'
 }
 
-export function HostState({ host }: { host: Host }): ReactNode {
-  const { tone, word } = HOST_STATES[hostState(host)]
-  return <State tone={tone}>{word}</State>
-}
-
-// The cloud holds a copy, so a bot on a host that went away reads as last known.
-export function BotState({ bot }: { bot: Bot }): ReactNode {
-  const { data } = useConsole()
-  const host = data.hosts.body?.hosts.find((entry) => entry.machineId === bot.machineId)
-  const work = botWork(data, bot.machineId, bot.botId)
-  if (work !== null) {
-    return <State tone={work.tone}>{work.word}</State>
-  }
-  if (host !== undefined && hostState(host) !== 'online') {
-    return <State tone="away">{bot.paused ? 'Was paused' : 'Was active'}</State>
-  }
-  return bot.paused ? <State tone="quiet">Paused</State> : <State tone="good">Active</State>
-}
-
-// A host that can't be reached explains itself where it is named. One that is fine is only a name.
-export function MachineName({ machineId }: { machineId: string }): ReactNode {
-  const { data } = useConsole()
-  const host = data.hosts.body?.hosts.find((entry) => entry.machineId === machineId)
-  const name = machineLabel(data, machineId)
-  return host === undefined || hostState(host) === 'online' ? (
-    name
-  ) : (
-    <span {...mention({ kind: 'host', machineId })}>{name}</span>
+function Record({
+  tone,
+  name,
+  about,
+  when,
+  state,
+  isBad = false,
+  isOpen = false,
+  onOpen
+}: {
+  tone: Tone
+  name: ReactNode
+  about: ReactNode
+  when?: ReactNode
+  state?: ReactNode
+  isBad?: boolean
+  isOpen?: boolean
+  onOpen?: () => void
+}): ReactNode {
+  const cells = (
+    <>
+      <Glyph tone={tone} />
+      <span>
+        <strong>{name}</strong>
+        <small>{about}</small>
+      </span>
+      <span className="muted wide-only">{when}</span>
+      <span className={isBad ? 'is-bad' : undefined}>{state}</span>
+    </>
   )
-}
-
-export function InstallationState({ installation }: { installation: Installation }): ReactNode {
-  return installation.suspendedAt === null ? (
-    <State tone="good">Connected</State>
+  return onOpen === undefined ? (
+    <div className="row row-record">{cells}</div>
   ) : (
-    <State tone="bad">Suspended</State>
+    <button type="button" className="row row-record" aria-pressed={isOpen} onClick={onOpen}>
+      {cells}
+    </button>
   )
-}
-
-export function DeliveryState({ delivery }: { delivery: Delivery }): ReactNode {
-  return delivery.state === 'done' ? (
-    <State tone="done">Done</State>
-  ) : (
-    <State tone="bad">Expired</State>
-  )
-}
-
-export function Moment({ at, empty = 'Never' }: { at: string | null; empty?: string }): ReactNode {
-  return at === null ? (
-    <span className="quiet-text">{empty}</span>
-  ) : (
-    <time dateTime={at} title={formatExact(at)}>
-      {formatWhen(at)}
-    </time>
-  )
-}
-
-export function hostAbout(host: Host): string {
-  if (!host.runsWork) {
-    return `${platformName(host.platform)}, only shows another host’s work`
-  }
-  return host.orcaVersion === null
-    ? platformName(host.platform)
-    : `${platformName(host.platform)}, Kairo ${host.orcaVersion}`
-}
-
-export function installationAbout(installation: Installation): string {
-  const repositories = count(installation.repositories.length, 'repository', 'repositories')
-  return installation.repositorySelection === 'all' ? 'GitHub, all repositories' : `GitHub, ${repositories}`
 }
 
 export function HostsPage(): ReactNode {
   const { data, select, selection } = useConsole()
-  const bots = data.bots.body?.bots ?? []
   return (
     <>
-      <PageHead title="Hosts" lede="The computers that run your bots." />
+      <PageHead
+        title="Hosts"
+        lede="Machines that run your bots"
+        end={
+          <button type="button" className="button" onClick={() => select({ kind: 'add-computer' })}>
+            <Icon name="plus" size={15} />
+            Add a computer
+          </button>
+        }
+      />
       <Loaded resource={data.hosts} what="hosts">
-        {({ hosts, limit }) =>
+        {({ hosts }) =>
           hosts.length === 0 ? (
             <Empty>No computer has joined yet.</Empty>
           ) : (
-            <Section title={count(countedHosts(data)?.length ?? 0, 'host')} note={`Showing up to ${limit}`}>
-              <RecordTable
-                label="Hosts"
-                rows={hosts}
-                rowKey={(host) => host.machineId}
-                onOpen={(host) => select({ kind: 'host', machineId: host.machineId })}
-                isOpen={(host) => selection?.kind === 'host' && selection.machineId === host.machineId}
-                columns={[
-                  { label: 'Host', render: (host) => <Named name={hostLabel(host)} about={hostAbout(host)} /> },
-                  { label: 'State', render: (host) => <HostState host={host} /> },
-                  {
-                    label: 'Bots',
-                    wideOnly: true,
-                    render: (host) => bots.filter((bot) => bot.machineId === host.machineId).length
-                  },
-                  { label: 'Last heard from', wideOnly: true, render: (host) => <Moment at={host.lastHeardAt} /> }
-                ]}
-              />
-            </Section>
-          )
-        }
-      </Loaded>
-      <Section title="Add a computer">
-        <ul className="rules">
-          <li>
-            <Named name="A computer you use" about="Sign in from Kairo on it." />
-          </li>
-          <li>
-            <Named
-              name="A server Kairo is connected to"
-              about="In Kairo, open the connectors of a bot on that server and choose Sign in."
-            />
-          </li>
-          <li>
-            <Named
-              name="Any other server"
-              about={
-                <>
-                  Run <code>kairo auth login</code> on it.
-                </>
-              }
-            />
-          </li>
-        </ul>
-        <p className="fine-print">
-          Each one joins only after you approve it with your authenticator code. Connecting two computers in Kairo
-          doesn’t add either of them here.
-        </p>
-      </Section>
-      <Loaded resource={data.bots} what="bots">
-        {({ bots: all }) =>
-          all.length === 0 ? null : (
-            <Section title={count(all.length, 'bot')} note="Copied from each host when it last connected">
-              <RecordTable
-                label="Bots"
-                rows={all}
-                rowKey={(bot) => `${bot.machineId}/${bot.botId}`}
-                onOpen={(bot) => select({ kind: 'bot', machineId: bot.machineId, botId: bot.botId })}
-                isOpen={(bot) =>
-                  selection?.kind === 'bot' &&
-                  selection.machineId === bot.machineId &&
-                  selection.botId === bot.botId
-                }
-                columns={[
-                  {
-                    label: 'Bot',
-                    render: (bot) => (
-                      <Named
-                        name={bot.name}
-                        about={
-                          <>
-                            {agentName(bot.agent)} on <MachineName machineId={bot.machineId} />
-                          </>
-                        }
-                      />
-                    )
-                  },
-                  { label: 'State', render: (bot) => <BotState bot={bot} /> },
-                  {
-                    label: 'Purpose',
-                    wideOnly: true,
-                    render: (bot) => <span className="clip">{bot.purpose}</span>
+            <div className="rows wide">
+              {hosts.map((host) => (
+                <Record
+                  key={host.machineId}
+                  tone={HOST_TONES[hostState(host)]}
+                  name={hostLabel(host)}
+                  about={hostAbout(host)}
+                  when={hostState(host) === 'offline' ? null : <Moment at={host.revokedAt ?? host.lastHeardAt} />}
+                  state={
+                    hostState(host) === 'online'
+                      ? 'Live'
+                      : hostState(host) === 'offline' && host.lastHeardAt !== null
+                        ? `Last heard ${formatClock(Date.parse(host.lastHeardAt))}`
+                        : 'Revoked'
                   }
-                ]}
-              />
-            </Section>
+                  isOpen={selection?.kind === 'host' && selection.machineId === host.machineId}
+                  onOpen={() => select({ kind: 'host', machineId: host.machineId })}
+                />
+              ))}
+            </div>
           )
         }
       </Loaded>
@@ -214,141 +118,100 @@ export function ConnectorsPage(): ReactNode {
   const { data, select, selection } = useConsole()
   return (
     <>
-      <PageHead title="Connectors" lede="Where events come from. GitHub is the only one today." />
+      <PageHead title="Connectors" lede="Where events come from" />
       <Loaded resource={data.github} what="connectors">
-        {({ installations, links }) => (
-          <>
-            <Section title="GitHub accounts and organizations">
-              {installations.length === 0 ? (
-                <Empty>The Kairo GitHub App is not installed anywhere yet.</Empty>
-              ) : (
-                <RecordTable
-                  label="GitHub accounts and organizations"
-                  rows={installations}
-                  rowKey={(installation) => installation.installationId}
-                  onOpen={(installation) =>
-                    select({ kind: 'installation', installationId: installation.installationId })
-                  }
-                  isOpen={(installation) =>
-                    selection?.kind === 'installation' &&
-                    selection.installationId === installation.installationId
-                  }
-                  columns={[
-                    {
-                      label: 'Name',
-                      render: (installation) => (
-                        <Named name={installation.targetLogin} about={installationAbout(installation)} />
-                      )
-                    },
-                    {
-                      label: 'State',
-                      render: (installation) => <InstallationState installation={installation} />
-                    },
-                    { label: 'Type', wideOnly: true, render: (installation) => installation.targetType }
-                  ]}
+        {({ installations, links }) =>
+          installations.length === 0 && links.length === 0 ? (
+            <Empty>The Kairo GitHub App is not installed anywhere yet.</Empty>
+          ) : (
+            <div className="rows wide">
+              {installations
+                .toSorted((a, b) => Number(a.suspendedAt !== null) - Number(b.suspendedAt !== null))
+                .map((installation) => (
+                  <Record
+                    key={installation.installationId}
+                    tone={installation.suspendedAt === null ? 'good' : 'bad'}
+                    name={installation.targetLogin}
+                    about={installationAbout(installation)}
+                    state={installation.suspendedAt === null ? 'Connected' : 'Suspended'}
+                    isBad={installation.suspendedAt !== null}
+                    isOpen={
+                      selection?.kind === 'installation' && selection.installationId === installation.installationId
+                    }
+                    onOpen={() => select({ kind: 'installation', installationId: installation.installationId })}
+                  />
+                ))}
+              {links.map((link) => (
+                <Record
+                  key={link.githubUserId}
+                  tone="good"
+                  name={link.login}
+                  about="GitHub sign-in, linked to your account"
+                  state="Linked"
                 />
-              )}
-            </Section>
-            <Section title="Linked GitHub sign-ins">
-              {links.length === 0 ? (
-                <Empty>No GitHub sign-in is linked to your account.</Empty>
-              ) : (
-                <RecordTable
-                  label="Linked GitHub sign-ins"
-                  rows={links}
-                  rowKey={(link) => link.githubUserId}
-                  columns={[
-                    { label: 'Sign-in', render: (link) => <Named name={link.login} /> },
-                    { label: 'Linked', render: (link) => <Moment at={link.linkedAt} /> }
-                  ]}
-                />
-              )}
-            </Section>
-          </>
-        )}
+              ))}
+            </div>
+          )
+        }
       </Loaded>
     </>
   )
+}
+
+/** What it is about: `sencho#421` for GitHub, and where it comes from for anything whose name is only an id. */
+function subjectOf({ conversationKey }: Delivery): string {
+  const [source = '', ...subject] = conversationKey.split(':')
+  return source === 'github' ? (subject.join(':').split('/').at(-1) ?? 'GitHub') : `From ${readableKind(source)}`
 }
 
 export function DeliveriesPage(): ReactNode {
   const { data, select, selection } = useConsole()
   return (
     <>
-      <PageHead title="Deliveries" lede="Events on their way to a host. What they contain is never shown here." />
+      <PageHead title="Deliveries" lede="Events on their way to a host" />
       <Loaded resource={data.deliveries} what="deliveries">
-        {({ machines, recent, limit }) => (
-          <>
-            <Section title="Waiting, by host">
-              {machines.length === 0 ? (
-                <Empty>Nothing has been sent to a host yet.</Empty>
-              ) : (
-                <RecordTable
-                  label="Waiting deliveries by host"
-                  rows={machines}
-                  rowKey={(machine) => machine.machineId}
-                  onOpen={(machine) => select({ kind: 'host', machineId: machine.machineId })}
-                  isOpen={(machine) =>
-                    selection?.kind === 'host' && selection.machineId === machine.machineId
+        {({ machines, recent }) => {
+          const waiting = machines.filter((machine) => machine.openCount > 0)
+          return waiting.length === 0 && recent.length === 0 ? (
+            <Empty>Nothing has been sent to a host yet.</Empty>
+          ) : (
+            <div className="rows wide">
+              {waiting.map((machine) => (
+                <Record
+                  key={machine.machineId}
+                  tone="wait"
+                  name={`${count(machine.openCount, 'event')} for ${machineLabel(data, machine.machineId)}`}
+                  about={
+                    machine.expiredLast24h === 0
+                      ? 'Kept until it is back'
+                      : `Kept until it is back, ${machine.expiredLast24h} expired in 24 h`
                   }
-                  columns={[
-                    {
-                      label: 'Host',
-                      render: (machine) => <Named name={machineLabel(data, machine.machineId)} />
-                    },
-                    {
-                      label: 'Waiting',
-                      render: (machine) =>
-                        machine.openCount === 0 ? (
-                          <span className="quiet-text">None</span>
-                        ) : (
-                          <State tone="warn">{machine.openCount}</State>
-                        )
-                    },
-                    {
-                      label: 'Oldest',
-                      wideOnly: true,
-                      render: (machine) => <Moment at={machine.oldestOpenAt} empty="None" />
-                    },
-                    {
-                      label: 'Expired in 24 h',
-                      wideOnly: true,
-                      render: (machine) => machine.expiredLast24h
-                    }
-                  ]}
+                  when={<Moment at={machine.oldestOpenAt} />}
+                  state="Waiting"
+                  isOpen={selection?.kind === 'host' && selection.machineId === machine.machineId}
+                  onOpen={() => select({ kind: 'host', machineId: machine.machineId })}
                 />
-              )}
-            </Section>
-            <Section title="Settled lately" note={`Showing the latest ${limit}`}>
-              {recent.length === 0 ? (
-                <Empty>No event has been settled yet.</Empty>
-              ) : (
-                <RecordTable
-                  label="Settled deliveries"
-                  rows={recent}
-                  rowKey={deliveryKey}
-                  onOpen={(delivery) => select({ kind: 'delivery', key: deliveryKey(delivery) })}
-                  isOpen={(delivery) =>
-                    selection?.kind === 'delivery' && selection.key === deliveryKey(delivery)
+              ))}
+              {recent.map((delivery) => (
+                <Record
+                  key={deliveryKey(delivery)}
+                  tone={delivery.state === 'done' ? 'good' : 'bad'}
+                  name={subjectOf(delivery)}
+                  about={
+                    <>
+                      {readableKind(delivery.kind)}, to <MachineName machineId={delivery.machineId} />
+                    </>
                   }
-                  columns={[
-                    {
-                      label: 'Event',
-                      render: (delivery) => (
-                        <Named
-                          name={readableKind(delivery.kind)}
-                          about={<MachineName machineId={delivery.machineId} />}
-                        />
-                      )
-                    },
-                    { label: 'Result', render: (delivery) => <DeliveryState delivery={delivery} /> },
-                    { label: 'Settled', wideOnly: true, render: (delivery) => <Moment at={delivery.settledAt} /> }
-                  ]}
+                  when={<Moment at={delivery.settledAt} />}
+                  state={delivery.state === 'done' ? 'Done' : 'Expired'}
+                  isBad={delivery.state !== 'done'}
+                  isOpen={selection?.kind === 'delivery' && selection.key === deliveryKey(delivery)}
+                  onOpen={() => select({ kind: 'delivery', key: deliveryKey(delivery) })}
                 />
-              )}
-            </Section>
-          </>
-        )}
+              ))}
+            </div>
+          )
+        }}
       </Loaded>
     </>
   )
@@ -361,39 +224,28 @@ function artifactType(artifact: Artifact): string {
 
 export function ArtifactsPage(): ReactNode {
   const { data, select, selection } = useConsole()
-  const summary = data.artifacts.body?.summary
   return (
     <>
-      <PageHead
-        title="Artifacts"
-        lede={
-          summary === undefined
-            ? 'Pages that anyone with the link can open.'
-            : `${count(summary.count, 'page')}, ${formatBytes(summary.totalBytes)}. Anyone with a link can open its page.`
-        }
-      />
+      <PageHead title="Artifacts" lede="Pages and files your agents published" />
       <Loaded resource={data.artifacts} what="artifacts">
-        {({ artifacts, limit }) =>
+        {({ artifacts }) =>
           artifacts.length === 0 ? (
             <Empty>Nothing has been shared yet.</Empty>
           ) : (
-            <Section title="Shared pages" note={`Showing the latest ${limit}`}>
-              <RecordTable
-                label="Artifacts"
-                rows={artifacts}
-                rowKey={(artifact) => artifact.slug}
-                onOpen={(artifact) => select({ kind: 'artifact', slug: artifact.slug })}
-                isOpen={(artifact) => selection?.kind === 'artifact' && selection.slug === artifact.slug}
-                columns={[
-                  {
-                    label: 'Page',
-                    render: (artifact) => <Named name={artifactLabel(artifact)} about={artifactType(artifact)} />
-                  },
-                  { label: 'Expires', render: (artifact) => formatUntil(artifact.expiresAt) },
-                  { label: 'Created', wideOnly: true, render: (artifact) => <Moment at={artifact.createdAt} /> }
-                ]}
-              />
-            </Section>
+            <div className="rows wide">
+              {artifacts.map((artifact) => (
+                <Record
+                  key={artifact.slug}
+                  tone="good"
+                  name={artifactLabel(artifact)}
+                  about={artifactType(artifact)}
+                  when={<Moment at={artifact.createdAt} />}
+                  state={formatUntil(artifact.expiresAt)}
+                  isOpen={selection?.kind === 'artifact' && selection.slug === artifact.slug}
+                  onOpen={() => select({ kind: 'artifact', slug: artifact.slug })}
+                />
+              ))}
+            </div>
           )
         }
       </Loaded>
@@ -405,32 +257,35 @@ export function AuditPage(): ReactNode {
   const { data } = useConsole()
   return (
     <>
-      <PageHead title="Audit" lede="What happened on your account, newest first. Entries show what and when, not the detail." />
+      <PageHead title="Audit" lede="What happened, and when" />
       <Loaded resource={data.audit} what="the audit log">
-        {({ events, limit }) =>
+        {({ events }) =>
           events.length === 0 ? (
             <Empty>Nothing has been recorded yet.</Empty>
           ) : (
-            <Section title="Entries" note={`Showing the latest ${limit}`}>
-              <RecordTable
-                label="Audit entries"
-                rows={events.map((event, index) => ({ ...event, index }))}
-                rowKey={(event) => `${event.createdAt}/${event.index}`}
-                columns={[
-                  {
-                    label: 'What',
-                    render: (event) => (
-                      <Named
-                        name={auditName(event.kind)}
-                        about={event.machineId === null ? undefined : machineLabel(data, event.machineId)}
-                      />
-                    )
-                  },
-                  { label: 'Stored as', wideOnly: true, render: (event) => <code>{event.kind}</code> },
-                  { label: 'When', render: (event) => <Moment at={event.createdAt} /> }
-                ]}
-              />
-            </Section>
+            <div className="rows wide">
+              {events.map((event, index) => (
+                <Record
+                  key={`${event.createdAt}/${index}`}
+                  tone={
+                    /refused|rejected|failed|locked|expired/.test(event.kind)
+                      ? 'bad'
+                      : /revoked|suspended/.test(event.kind)
+                        ? 'wait'
+                        : 'good'
+                  }
+                  name={auditName(event.kind)}
+                  about={[event.kind, event.machineId !== null && machineLabel(data, event.machineId)]
+                    .filter(Boolean)
+                    .join(', ')}
+                  when={
+                    <time dateTime={event.createdAt} title={formatExact(event.createdAt)}>
+                      {formatDay(Date.parse(event.createdAt))}
+                    </time>
+                  }
+                />
+              ))}
+            </div>
           )
         }
       </Loaded>

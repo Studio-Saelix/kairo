@@ -181,7 +181,10 @@ const CASES: Record<string, Case> = {
     expected: [200],
     send: get(() => '/v1/desktop/auth/clients/orca-server', none)
   },
-  'GET /.well-known/jwks.json': { expected: [200], send: get(() => '/.well-known/jwks.json', none) },
+  'GET /.well-known/jwks.json': {
+    expected: [200],
+    send: get(() => '/.well-known/jwks.json', none)
+  },
   'POST /v1/server-sign-in/requests': {
     expected: [400],
     send: post(() => '/v1/server-sign-in/requests', none)
@@ -299,7 +302,10 @@ const CASES: Record<string, Case> = {
     send: get(() => '/v1/connector/github/users?q=someone', asHost)
   },
   'GET /oauth/github/start': { expected: [400], send: get(() => '/oauth/github/start', none) },
-  'GET /oauth/github/callback': { expected: [400], send: get(() => '/oauth/github/callback', none) },
+  'GET /oauth/github/callback': {
+    expected: [400],
+    send: get(() => '/oauth/github/callback', none)
+  },
   'ALL /v1/connector/bot-pages': refusedConnector('/v1/connector/bot-pages'),
   'GET /v1/connector/wake': refusedConnector('/v1/connector/wake'),
   'ALL /v1/shares': refusedConnector('/v1/shares'),
@@ -379,7 +385,10 @@ const CASES: Record<string, Case> = {
   'DELETE /v1/skill-shares/:shareId': {
     expected: [404],
     send: (world, own, other) =>
-      world.request(`/v1/skill-shares/${other.shareId}`, { method: 'DELETE', headers: asDesktop(own) })
+      world.request(`/v1/skill-shares/${other.shareId}`, {
+        method: 'DELETE',
+        headers: asDesktop(own)
+      })
   },
   'DELETE /v1/skill-packages/:packageId': {
     expected: [404],
@@ -418,9 +427,31 @@ const CASES: Record<string, Case> = {
     send: post(() => '/admin/sign-out', inConsole)
   },
   ...Object.fromEntries(
-    ['', '/board', '/inbox', '/automations', '/hosts', '/connectors', '/deliveries', '/artifacts', '/audit', '/account', '/appearance'].map(
-      (name) => [`GET /admin${name}`, page(`/admin${name}`)]
-    )
+    [
+      '',
+      '/next',
+      '/status',
+      '/inbox',
+      '/board',
+      '/work',
+      '/bots',
+      '/bot',
+      '/automations',
+      '/insights',
+      '/usage',
+      '/delivery',
+      '/limits',
+      '/people',
+      '/alerts',
+      '/page-insight',
+      '/hosts',
+      '/connectors',
+      '/deliveries',
+      '/artifacts',
+      '/audit',
+      '/account',
+      '/appearance'
+    ].map((name) => [`GET /admin${name}`, page(`/admin${name}`)])
   ),
   ...Object.fromEntries(
     ['hosts', 'bots', 'work', 'actions', 'github', 'deliveries', 'artifacts', 'audit'].map((name) => [
@@ -624,7 +655,10 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
   }, 60_000)
 
   it('gives each team its own organization, and keeps today’s for the first', () => {
-    expect(ada.desktop.cloud).toMatchObject({ activeOrgId: 'org-configured', activeOrgName: 'Configured' })
+    expect(ada.desktop.cloud).toMatchObject({
+      activeOrgId: 'org-configured',
+      activeOrgName: 'Configured'
+    })
     expect(ben.desktop.cloud).toMatchObject({ activeOrgName: 'Ben’s team' })
     expect(ben.desktop.cloud.activeOrgId).not.toBe('org-configured')
   })
@@ -653,7 +687,14 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
   })
 
   it('sends a GitHub event only to the team that can see where it happened', async () => {
-    const rule = { id: 't', automationId: 'a', botId: 'bot', source: 'github', event: 'pr_opened', graceMinutes: 5 }
+    const rule = {
+      id: 't',
+      automationId: 'a',
+      botId: 'bot',
+      source: 'github',
+      event: 'pr_opened',
+      graceMinutes: 5
+    }
     for (const { person } of [ada, ben]) {
       await world.db.query(
         `INSERT INTO host_triggers (account_id, machine_id, trigger_id, automation_id, source, event, rule)

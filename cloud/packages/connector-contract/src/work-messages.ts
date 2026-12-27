@@ -92,6 +92,8 @@ const Work = z.object({
   handedBy: Title.optional(),
   waitsFor: z.string().min(1).max(L.waitsFor).optional(),
   waitsOn: z.array(Id).max(L.links).optional(),
+  // A task: every step it comes after, whether that one is done or not.
+  after: z.array(Id).max(L.links).optional(),
   steps: z
     .array(z.object({ title: Title.optional(), agent: Title.optional(), state: z.enum(WORK_STATES) }))
     .max(L.steps)
@@ -117,6 +119,8 @@ const Work = z.object({
       key: Title,
       title: Title.optional(),
       url: Link.optional(),
+      // The Miotsu project it is in, by name.
+      project: Title.optional(),
       state: z.object({ name: Title, type: z.enum(WORK_ISSUE_STATES).optional() }).optional(),
       // When the machine read its state from Miotsu.
       readAt: Time.optional()

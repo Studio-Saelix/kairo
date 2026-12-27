@@ -1,14 +1,12 @@
 import { useRef, type FormEvent, type ReactNode } from 'react'
-import { AwayNote, Problem, SentLately, useAction } from './action-parts.js'
+import { AwayNote, Problem, useAction } from './action-parts.js'
 import { whyNoActions } from './console-actions.js'
 import { useConsole, type WorkEntry } from './console-data.js'
 import { CodeField } from './step-up-form.js'
-import { ownerLabel } from './work-data.js'
+import { itemIdOf, ownerLabel } from './work-data.js'
 
 type Question = NonNullable<WorkEntry['question']>
 type Part = Question['parts'][number]
-
-const itemIdOf = (entry: WorkEntry): string => entry.id.replace(/^item:/, '')
 
 function Options({ part, name }: { part: Part; name: string }): ReactNode {
   return (
@@ -139,8 +137,4 @@ export function QuestionForm({
       )}
     </section>
   )
-}
-
-export function QuestionHistory({ entry }: { entry: WorkEntry }): ReactNode {
-  return <SentLately machineId={entry.machineId} target={itemIdOf(entry)} />
 }

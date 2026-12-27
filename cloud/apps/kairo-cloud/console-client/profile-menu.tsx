@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useConsole } from './console-data.js'
 import { Icon } from './console-icons.js'
-import { AREA_LABELS, PAGES, type Page } from './console-routes.js'
-
-function initials(name: string, email: string): string {
-  const words = (name || email).split(/[\s@._-]+/).filter(Boolean)
-  return words
-    .slice(0, name ? 2 : 1)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join('')
-}
+import { PAGES, type Page } from './console-routes.js'
+import { Face } from './pictures.js'
 
 export function ProfileItems({
   page,
@@ -28,16 +21,13 @@ export function ProfileItems({
   return (
     <div className="profile-items" role="group" aria-label="Your profile">
       <header>
-        <span className="face" aria-hidden="true">
-          {initials(viewer.name, viewer.email)}
-        </span>
+        <Face name={viewer.name || viewer.email} size={30} isYou isHere />
         <span>
           <strong>{viewer.name || viewer.email}</strong>
-          <small>{viewer.name ? viewer.email : viewer.operator ? 'Operator' : 'Member'}</small>
-          <small>{viewer.team}</small>
+          <small>Owner, {viewer.team}</small>
         </span>
       </header>
-      <h2>{AREA_LABELS.settings}</h2>
+      <h3>Settings</h3>
       {PAGES.filter((entry) => entry.area === 'settings').map((entry) => (
         <button
           key={entry.path}
@@ -46,12 +36,12 @@ export function ProfileItems({
           onClick={() => open(entry.path)}
         >
           <Icon name={entry.icon} size={16} />
-          {entry.title}
+          <span>{entry.title}</span>
         </button>
       ))}
-      <button type="button" className="sign-out" onClick={onSignOut}>
+      <button type="button" onClick={onSignOut}>
         <Icon name="signOut" size={16} />
-        Sign out
+        <span>Sign out</span>
       </button>
     </div>
   )
@@ -96,17 +86,17 @@ export function ProfileMenu({
       <button
         ref={opener}
         type="button"
-        className="face"
+        className="profile-button"
         aria-label={`Profile and settings, ${viewer.name || viewer.email}`}
         title="Profile and settings"
         aria-current={page.area === 'settings' ? 'page' : undefined}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {initials(viewer.name, viewer.email)}
+        <Face name={viewer.name || viewer.email} size={30} isYou isHere />
       </button>
       {open && (
-        <div className="popover">
+        <div className="profile-menu">
           <ProfileItems page={page} onLeave={() => setOpen(false)} onSignOut={onSignOut} />
         </div>
       )}

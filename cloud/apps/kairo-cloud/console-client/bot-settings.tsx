@@ -1,8 +1,7 @@
 import type { ConsoleBot } from '@orca-cloud/connector-contract'
-import { useState, type FormEvent, type ReactNode } from 'react'
-import { AwayNote, Problem, SentLately, useAction } from './action-parts.js'
-import { whyNoActions } from './console-actions.js'
-import { hostState, useConsole, type Bot } from './console-data.js'
+import { useEffect, useEffectEvent, useState, type FormEvent, type ReactNode } from 'react'
+import { AwayNote, Problem, useAction } from './action-parts.js'
+import { useConsole, type Bot } from './console-data.js'
 
 const NOTICES: readonly { key: keyof ConsoleBot['notifications']; label: string }[] = [
   { key: 'needsPermission', label: 'When it needs permission' },
@@ -10,37 +9,7 @@ const NOTICES: readonly { key: keyof ConsoleBot['notifications']; label: string 
   { key: 'couldNotFinish', label: 'When it couldn’t finish' }
 ]
 
-function MessageForm({ bot }: { bot: Bot }): ReactNode {
-  const { act, isBusy, problem } = useAction(bot.machineId)
-  const send = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
-    event.preventDefault()
-    const form = event.currentTarget
-    const text = String(new FormData(form).get('text') ?? '').trim()
-    if (isBusy || text === '') {
-      return
-    }
-    const result = await act({ do: 'bot.message', botId: bot.botId, text }, { done: `${bot.name} has your message.` })
-    if (result.ok) {
-      form.reset()
-    }
-  }
-  return (
-    <form className="ask" onSubmit={(event) => void send(event)} aria-busy={isBusy}>
-      <label className="field">
-        Message {bot.name}
-        <textarea name="text" rows={3} maxLength={8000} required />
-      </label>
-      <p className="fine-print">It goes to the bot’s Chat. Its reply shows in Kairo, not here yet.</p>
-      <AwayNote machineId={bot.machineId} isHeld />
-      <Problem>{problem}</Problem>
-      <button type="submit" className="button" disabled={isBusy}>
-        {isBusy ? 'One moment' : 'Send'}
-      </button>
-    </form>
-  )
-}
-
-function BotSettings({
+function SettingsForm({
   bot,
   opened,
   onOpened,
@@ -103,7 +72,7 @@ function BotSettings({
       <AwayNote machineId={bot.machineId} isHeld />
       <Problem>{problem}</Problem>
       <div className="buttons">
-        <button type="submit" className="button" disabled={isBusy}>
+        <button type="submit" className="button primary" disabled={isBusy}>
           {isBusy ? 'One moment' : 'Save'}
         </button>
         {newer !== null && (
@@ -119,17 +88,11 @@ function BotSettings({
   )
 }
 
-export function BotControls({ bot, isPaused }: { bot: Bot; isPaused: boolean }): ReactNode {
-  const { data } = useConsole()
+/** What the bot is, read from its own computer each time, so an older copy is never saved over it. */
+export function BotSettings({ bot }: { bot: Bot }): ReactNode {
+  const { select } = useConsole()
   const { act, isBusy, problem } = useAction(bot.machineId)
   const [opened, setOpened] = useState<ConsoleBot | null>(null)
-  const why = whyNoActions(data, bot.machineId)
-  if (why !== null) {
-    return <p className="fine-print">{why}</p>
-  }
-  const host = data.hosts.body?.hosts.find((entry) => entry.machineId === bot.machineId)
-  const isAway = host === undefined || hostState(host) !== 'online'
-  const pause = { do: 'bot.pause', botId: bot.botId, paused: !isPaused } as const
 
   const open = async (): Promise<void> => {
     const result = await act({ do: 'bot.open', botId: bot.botId })
@@ -137,38 +100,32 @@ export function BotControls({ bot, isPaused }: { bot: Bot; isPaused: boolean }):
       setOpened(result.answer.bot)
     }
   }
+  const openFirst = useEffectEvent(open)
+  useEffect(() => void openFirst(), [])
 
-  if (opened !== null) {
+  if (opened === null) {
     return (
-      <BotSettings
-        // Another version starts the form over.
-        key={JSON.stringify(opened)}
-        bot={bot}
-        opened={opened}
-        onOpened={setOpened}
-        onClose={() => setOpened(null)}
-      />
+      <>
+        <p className="muted note" role="status">
+          {isBusy ? 'Reading its settings from its computer.' : 'Its settings can be read while its computer is on.'}
+        </p>
+        <Problem>{problem}</Problem>
+        {!isBusy && (
+          <button type="button" className="button is-block" onClick={() => void open()}>
+            Try again
+          </button>
+        )}
+      </>
     )
   }
   return (
-    <>
-      <MessageForm bot={bot} />
-      <div className="buttons">
-        <button
-          type="button"
-          className="button"
-          disabled={isBusy}
-          onClick={() => void act(pause, { done: isPaused ? `${bot.name} is back on.` : `${bot.name} is paused.` })}
-        >
-          {isPaused ? 'Resume' : 'Pause'}
-        </button>
-        <button type="button" className="button" disabled={isBusy || isAway} onClick={() => void open()}>
-          Settings
-        </button>
-      </div>
-      {isAway && <p className="fine-print">Its settings can be opened while its computer is on.</p>}
-      <Problem>{problem}</Problem>
-      <SentLately machineId={bot.machineId} target={bot.botId} />
-    </>
+    <SettingsForm
+      // Another version starts the form over.
+      key={JSON.stringify(opened)}
+      bot={bot}
+      opened={opened}
+      onOpened={setOpened}
+      onClose={() => select(null)}
+    />
   )
 }

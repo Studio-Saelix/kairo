@@ -8,7 +8,7 @@ ADR-0011 keeps anything the console doesn't need off the page. The redesign adds
 
 ## Decision
 
-1. **Shown:** objectives and tasks (title, state, stage, what each waits for, who has it, who handed it over), bots (state, current task), open questions with their choices, automations (name, schedule, last and next run), the number, title and state of linked Miotsu issues, and the number, title, state, checks, review and conflicts of linked pull requests.
+1. **Shown:** objectives and tasks (title, state, stage, what each waits for, who has it, who handed it over), bots (state, current task), open questions with their choices, automations (name, schedule, last and next run), the number, title, project and state of linked Miotsu issues, and the number, title, state, checks, review and conflicts of linked pull requests.
 2. **Never shown or stored:** code, diffs, file contents, terminal output, tool inputs and results, prompts, credentials and IP addresses. Delivery payloads and audit `detail` stay hidden, as ADR-0011 says.
 3. **Kept for how long:**
 

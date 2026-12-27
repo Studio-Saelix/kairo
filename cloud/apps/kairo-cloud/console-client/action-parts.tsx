@@ -1,6 +1,6 @@
 import type { ConsoleAction } from '@orca-cloud/connector-contract'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Moment } from './cloud-pages.js'
+import { Moment } from './cloud-parts.js'
 import { awayNote, sendAction, sentState, type ActionResult } from './console-actions.js'
 import { machineLabel, useConsole } from './console-data.js'
 import { State } from './console-icons.js'
@@ -75,15 +75,17 @@ export function AskFirst({
   machineId,
   done,
   withCode = false,
+  isWide = false,
   onDone
 }: {
-  label: string
+  label: ReactNode
   question: string
   yes: string
   action: ConsoleAction
   machineId: string
   done: string
   withCode?: boolean
+  isWide?: boolean
   onDone?: () => void
 }): ReactNode {
   const { act, isBusy, problem, complain } = useAction(machineId)
@@ -109,7 +111,11 @@ export function AskFirst({
 
   if (!isAsking) {
     return (
-      <button type="button" className={withCode ? 'button danger-text' : 'button'} onClick={() => setAsking(true)}>
+      <button
+        type="button"
+        className={`button ${withCode ? 'danger-text' : ''} ${isWide ? 'is-block' : ''}`}
+        onClick={() => setAsking(true)}
+      >
         {label}
       </button>
     )

@@ -121,6 +121,7 @@ it('reads an issue in the background, then again only when it is due', async () 
     key: 'KAI-42',
     title: 'Usage page',
     url: 'https://miotsu.test/dev/KAI/42',
+    project: 'Kairo',
     state: { name: 'In Progress', type: 'started' },
     readAt: 0
   }

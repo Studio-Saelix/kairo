@@ -40,7 +40,7 @@ export class ConsoleIssues {
   private readonly kept = new BoundedMap<string, Kept>({ maxEntries: ISSUES_MAX })
   private readonly projects = new BoundedMap<
     string,
-    { readAt: number; states: readonly MiotsuProjectState[] }
+    { readAt: number; name: string; states: readonly MiotsuProjectState[] }
   >({ maxEntries: 100 })
   private readonly due = new Map<string, ConsoleIssueRef>()
   private reading: Promise<void> | null = null
@@ -98,7 +98,10 @@ export class ConsoleIssues {
     }
     const { issue } = result
     const readAt = this.now()
-    const state = await this.stateOf({ ...ref, account: result.connection.account }, issue)
+    const { state, project } = await this.placeOf(
+      { ...ref, account: result.connection.account },
+      issue
+    )
     const type = WORK_ISSUE_STATES.find((known) => known === state?.stateType?.toLowerCase())
     const title = oneLine(issue.title)
     const name = state ? oneLine(state.name) : ''
@@ -106,31 +109,35 @@ export class ConsoleIssues {
       key: oneLine(issue.identifier),
       ...(title ? { title } : {}),
       ...(issue.webUrl ? { url: issue.webUrl } : {}),
+      ...(project ? { project } : {}),
       ...(name ? { state: { name, ...(type ? { type } : {}) }, readAt } : {})
     }
   }
 
-  private async stateOf(
+  private async placeOf(
     connection: Connection,
     issue: MiotsuIssue
-  ): Promise<MiotsuProjectState | undefined> {
+  ): Promise<{ state?: MiotsuProjectState | undefined; project?: string }> {
     const project = issue.projectRef ?? issue.projectKey
     if (project === null) {
-      return undefined
+      return {}
     }
     const key = keyOf(connection, project)
     const kept = this.projects.get(key)
     const known = kept?.states.find((state) => state.id === issue.stateId)
+    const before = kept ? { state: known, project: kept.name } : {}
     if (known && kept && this.now() - kept.readAt < PROJECT_EVERY_MS) {
-      return known
+      return before
     }
     const { installationId, apiOrigin, account } = connection
     const result = await this.source.getProject({ installationId, apiOrigin, account, project })
     if (!result.ok) {
-      return known
+      return before
     }
-    this.projects.set(key, { readAt: this.now(), states: result.project.states })
-    return result.project.states.find((state) => state.id === issue.stateId)
+    const { states } = result.project
+    const name = oneLine(result.project.name ?? '')
+    this.projects.set(key, { readAt: this.now(), name, states })
+    return { state: states.find((state) => state.id === issue.stateId), project: name }
   }
 }
 

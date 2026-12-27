@@ -65,9 +65,21 @@ const MAX_ACTION_BODY_BYTES = 8 * 1024
 // Client-side routes that all answer with the same shell; anything else under /admin stays a 404.
 const CONSOLE_PAGES = [
   '/admin',
-  '/admin/board',
+  '/admin/next',
+  '/admin/status',
   '/admin/inbox',
+  '/admin/board',
+  '/admin/work',
+  '/admin/bots',
+  '/admin/bot',
   '/admin/automations',
+  '/admin/insights',
+  '/admin/usage',
+  '/admin/delivery',
+  '/admin/limits',
+  '/admin/people',
+  '/admin/alerts',
+  '/admin/page-insight',
   '/admin/hosts',
   '/admin/connectors',
   '/admin/deliveries',
@@ -206,10 +218,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     return c.redirect('/admin/login', 302)
   }
 
-  const requireSession: MiddlewareHandler<{ Variables: { consoleSession: ConsoleSession } }> = async (
-    c,
-    next
-  ) => {
+  const requireSession: MiddlewareHandler<{
+    Variables: { consoleSession: ConsoleSession }
+  }> = async (c, next) => {
     const presented = cookieValue(c.req.header('cookie'), CONSOLE_COOKIE)
     if (!presented) return unauthorized(c)
     const nextToken = randomToken()
@@ -229,10 +240,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
 
   // Deployment-wide data has no owning account, so it is gated on the configured operator list.
   // An empty list fails closed rather than treating every signed-in account as an operator.
-  const requireOperator: MiddlewareHandler<{ Variables: { consoleSession: ConsoleSession } }> = async (
-    c,
-    next
-  ) => {
+  const requireOperator: MiddlewareHandler<{
+    Variables: { consoleSession: ConsoleSession }
+  }> = async (c, next) => {
     if (!config.console.operatorAccountIds.includes(c.get('consoleSession').accountId)) {
       return json(c, 403, { error: 'operator_only' })
     }

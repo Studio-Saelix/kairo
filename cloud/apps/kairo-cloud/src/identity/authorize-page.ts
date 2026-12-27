@@ -1,9 +1,11 @@
-import type { AuthorizeRequest } from './authorize-request.js'
+import { CONSOLE_CLIENT_ID, type AuthorizeRequest } from './authorize-request.js'
+import { KAIRO_MARK, KEY_ICON, orbit, signInStyle } from './auth-page-look.js'
 
 // No inline script anywhere; styles are the only inline resource and form posts stay same-origin.
 export const AUTH_PAGE_CSP = [
   "default-src 'none'",
   "style-src 'unsafe-inline'",
+  "font-src 'self'",
   "form-action 'self'",
   "base-uri 'none'",
   "frame-ancestors 'none'"
@@ -48,25 +50,6 @@ export function shortUserCode(seed: string): string {
   return groups.join('-')
 }
 
-const STYLE = `
-  :root { color-scheme: light dark; }
-  body { font: 15px/1.5 system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; background: #101418; color: #e8edf2; }
-  main { width: min(478px, calc(100% - 24px)); box-sizing: border-box; background: #171d24; border: 1px solid #2a333d; border-radius: 12px; padding: 28px; }
-  h1 { font-size: 18px; margin: 0 0 4px; }
-  p { margin: 0 0 16px; color: #aab6c2; }
-  .code { font: 600 20px/1 ui-monospace, monospace; letter-spacing: 2px; color: #e8edf2; }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 16px 0; font-size: 13px; }
-  dt { color: #8795a3; } dd { margin: 0; overflow-wrap: anywhere; }
-  label { display: block; margin: 12px 0 4px; font-size: 13px; color: #c6d0da; }
-  input { width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 8px; border: 1px solid #33404c; background: #0f1419; color: inherit; font: inherit; }
-  /* The approving button comes first in the page because Enter presses the first one. */
-  .row { display: flex; flex-direction: row-reverse; gap: 10px; margin-top: 20px; }
-  button { flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #33404c; background: #1f2933; color: inherit; cursor: pointer; font: inherit; }
-  button.approve { background: #2563eb; border-color: #2563eb; color: #fff; }
-  .warning { background: #33290f; border: 1px solid #6b5520; color: #ffe9b8; padding: 10px 12px; border-radius: 8px; margin: 12px 0 16px; }
-  .error { background: #3a1d22; border: 1px solid #6b2b35; color: #ffd9df; padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; }
-`
-
 function hidden(name: string, value: string | undefined): string {
   return value === undefined ? '' : `<input type="hidden" name="${name}" value="${escapeHtml(value)}">`
 }
@@ -88,27 +71,71 @@ function requestFields(request: AuthorizeRequest): string {
   ].join('')
 }
 
-function descriptionRows(request: AuthorizeRequest, userCode: string): string {
-  const rows: Array<[string, string]> = [['Code', `<span class="code">${escapeHtml(userCode)}</span>`]]
-  if (request.machineLabel) rows.push(['Device', escapeHtml(request.machineLabel)])
-  if (request.machinePlatform) rows.push(['Platform', escapeHtml(request.machinePlatform)])
-  if (request.signInFrom) rows.push(['Requested from', escapeHtml(request.signInFrom)])
-  rows.push(['Profile', `Kairo desktop (${escapeHtml(request.localProfileId)})`])
-  return rows.map(([label, value]) => `<dt>${label}</dt><dd>${value}</dd>`).join('')
+const PLATFORMS: Record<string, string> = {
+  darwin: 'macOS',
+  macos: 'macOS',
+  linux: 'Linux',
+  win32: 'Windows',
+  windows: 'Windows'
 }
 
-export function renderAuthPage(title: string, body: string): string {
+export const platformLabel = (platform: string): string => escapeHtml(PLATFORMS[platform] ?? platform)
+
+export function codeBox(userCode: string): string {
+  return `<p class="code">${userCode.split('-').map(escapeHtml).join('<i>-</i>')}</p>`
+}
+
+function descriptionRows(request: AuthorizeRequest): string {
+  const rows: [string, string][] = []
+  if (request.machineLabel) {
+    rows.push(['Computer', escapeHtml(request.machineLabel)])
+  }
+  if (request.machinePlatform) {
+    rows.push(['System', platformLabel(request.machinePlatform)])
+  }
+  if (request.signInFrom) {
+    rows.push(['Asked from', escapeHtml(request.signInFrom)])
+  }
+  rows.push(['Profile', `Kairo desktop (${escapeHtml(request.localProfileId)})`])
+  return rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')
+}
+
+export function renderHeader(title: string, lede?: string): string {
+  return `<header><h1>${title}</h1>${lede === undefined ? '' : `<p>${lede}</p>`}</header>`
+}
+
+export function renderCredentialFields(email: string | undefined): string {
+  return `<label class="field">Email
+<input name="email" type="email" autocomplete="username" required maxlength="254" value="${escapeHtml(email ?? '')}"></label>
+<label class="field">Password
+<input name="password" type="password" autocomplete="current-password" required maxlength="1024"></label>
+${TOTP_FIELD}`
+}
+
+export const TOTP_FIELD = `<label class="field">Code from your authenticator app
+<input class="digits" name="totp" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6"></label>`
+
+// Kairo Cloud sends no mail, so what helps here is whoever runs the server.
+const HELP = `<details class="help"><summary>Can’t sign in?</summary>
+<p>Kairo Cloud sends no mail, so there is no reset link. Whoever runs the server can set a new password with its account command.</p></details>`
+
+/** `at` is how far along the orbit the dot stands, so each page shows how close signing in is to done. */
+export function renderAuthPage(title: string, body: string, at = 22): string {
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(title)}</title>
-<style>${STYLE}</style>
+<style>${signInStyle()}</style>
 </head>
 <body>
+${orbit(at)}
 <main>
+${KAIRO_MARK}
+<div class="body">
 ${body}
+</div>
 </main>
 </body>
 </html>`
@@ -121,37 +148,36 @@ export function renderSignInPage(options: {
   email?: string
   error?: string
 }): string {
-  const error = options.error
-    ? `<div class="error" role="alert">${escapeHtml(options.error)}</div>`
-    : ''
+  const { request } = options
+  const error = options.error ? `<div class="error" role="alert">${escapeHtml(options.error)}</div>` : ''
+  const isConsole = request.clientId === CONSOLE_CLIENT_ID
+  const what = isConsole
+    ? renderHeader('Sign in to Kairo Cloud')
+    : `${renderHeader('Connect this computer?', 'Compare the code with the one Kairo shows on it.')}
+${codeBox(options.userCode)}
+<dl>${descriptionRows(request)}</dl>`
   return renderAuthPage(
     'Sign in to Kairo',
-    `<h1>Approve sign-in</h1>
-<p>Sign in and approve to connect this desktop to Kairo Cloud. Signing in alone does not approve it.</p>
+    `${what}
 ${error}
-<dl>${descriptionRows(options.request, options.userCode)}</dl>
 <form method="post" action="/v1/desktop/auth/authorize" autocomplete="on">
-${requestFields(options.request)}
+${requestFields(request)}
 ${hidden('csrf', options.csrf)}
-<label for="email">Email</label>
-<input id="email" name="email" type="email" autocomplete="username" required maxlength="254" value="${escapeHtml(options.email ?? '')}">
-<label for="password">Password</label>
-<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024">
-<label for="totp">Authenticator code</label>
-<input id="totp" name="totp" type="text" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6">
-<div class="row">
-<button type="submit" class="approve" name="decision" value="approve">Approve</button>
-<button type="submit" name="decision" value="deny" formnovalidate>Deny</button>
-</div>
-</form>`
+${renderCredentialFields(options.email)}
+<button type="submit" class="approve" name="decision" value="approve">${isConsole ? 'Sign in' : `${KEY_ICON}The codes match, connect`}</button>
+<button type="submit" name="decision" value="deny" formnovalidate>${isConsole ? 'Cancel' : 'Don’t connect'}</button>
+</form>
+<footer>${isConsole ? HELP : '<span>Started this yourself? If not, don’t connect.</span>'}</footer>`,
+    isConsole ? 22 : 66
   )
 }
 
 export function renderErrorPage(message: string): string {
   return renderAuthPage(
     'Kairo sign-in error',
-    `<h1>Sign-in could not continue</h1>
+    `${renderHeader('Sign-in could not continue')}
 <div class="error" role="alert">${escapeHtml(message)}</div>
-<p>Return to Kairo and start the sign-in again.</p>`
+<p>Return to Kairo and start the sign-in again.</p>`,
+    14
   )
 }

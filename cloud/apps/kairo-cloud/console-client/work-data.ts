@@ -1,32 +1,27 @@
 import { hostLabel, machineLabel, type Bot, type ConsoleData, type WorkEntry, type WorkRow } from './console-data.js'
 import type { Tone } from './console-icons.js'
-import { formatWhen } from './console-text.js'
+import { ago, formatWhen } from './console-text.js'
 
 const STATES: Readonly<Record<WorkEntry['state'], { tone: Tone; now: string; lastKnown?: string }>> = {
-  needs_you: { tone: 'warn', now: 'Needs you', lastKnown: 'Needed you' },
-  working: { tone: 'good', now: 'Working', lastKnown: 'Was working' },
+  needs_you: { tone: 'warn', now: 'Needs you', lastKnown: 'Had a question' },
+  working: { tone: 'working', now: 'Working', lastKnown: 'Was working' },
   waiting: { tone: 'wait', now: 'Waiting', lastKnown: 'Was waiting' },
-  planned: { tone: 'todo', now: 'Planned', lastKnown: 'Was planned' },
+  planned: { tone: 'todo', now: 'Not started' },
   // How something ended stays true while its host is away.
   done: { tone: 'done', now: 'Done' },
   failed: { tone: 'bad', now: 'Failed' },
   canceled: { tone: 'quiet', now: 'Canceled' }
 }
 const BOT_STATES = {
-  needs_you: { tone: 'warn', now: 'Needs you', lastKnown: 'Needed you' },
-  working: { tone: 'good', now: 'Working', lastKnown: 'Was working' },
-  available: { tone: 'quiet', now: 'Available', lastKnown: 'Was available' },
+  needs_you: { tone: 'warn', now: 'Needs you', lastKnown: 'Had a question' },
+  working: { tone: 'working', now: 'Working', lastKnown: 'Was working' },
+  available: { tone: 'quiet', now: 'Idle', lastKnown: 'Was idle' },
   paused: { tone: 'quiet', now: 'Paused', lastKnown: 'Was paused' }
 } as const satisfies Record<string, { tone: Tone; now: string; lastKnown: string }>
 
 const URGENCY: readonly WorkEntry['state'][] = ['needs_you', 'working', 'waiting', 'planned']
 
-export const LANES: readonly { state: WorkEntry['state']; label: string }[] = [
-  { state: 'needs_you', label: 'Needs you' },
-  { state: 'working', label: 'Working' },
-  { state: 'waiting', label: 'Waiting' },
-  { state: 'planned', label: 'Planned' }
-]
+export const itemIdOf = (entry: WorkEntry): string => entry.id.replace(/^item:/, '')
 
 export function isClosed(entry: WorkEntry): boolean {
   return !URGENCY.includes(entry.state)
@@ -74,8 +69,17 @@ export function hostWord(
   return { isFresh: host?.isFresh ?? false, reportedAt: host?.reportedAt ?? null }
 }
 
+/** A step that only waits for steps before it in the same objective: its turn hasn't come yet. */
+export function isInLine(data: ConsoleData, entry: WorkEntry): boolean {
+  return (
+    entry.kind === 'task' &&
+    entry.state === 'waiting' &&
+    (entry.waitsOn?.every((id) => findWork(data, entry.machineId, id)?.parentId === entry.parentId) ?? false)
+  )
+}
+
 export function workState(data: ConsoleData, entry: WorkEntry): { tone: Tone; word: string } {
-  const { tone, now, lastKnown } = STATES[entry.state]
+  const { tone, now, lastKnown } = STATES[isInLine(data, entry) ? 'planned' : entry.state]
   return lastKnown === undefined || hostWord(data, entry.machineId).isFresh
     ? { tone, word: now }
     : { tone: 'away', word: lastKnown }
@@ -132,7 +136,7 @@ export function asOf(data: ConsoleData, entry: WorkEntry): string {
   if (isClosed(entry) || isFresh || reportedAt === null) {
     return formatWhen(stamp(entry.closedAt ?? entry.changedAt))
   }
-  return `Last known ${formatWhen(reportedAt).toLowerCase()}`
+  return `Last known ${ago(reportedAt)}`
 }
 
 export function leftOutNotes(data: ConsoleData): string[] {
@@ -154,4 +158,47 @@ export function whyNoWork(data: ConsoleData): string | null {
   return hosts.length === 1 && only !== undefined
     ? `${hostLabel(only)} doesn’t report its work yet. It needs a newer Kairo.`
     : 'None of your hosts reports its work yet. They need a newer Kairo.'
+}
+
+export type BotView = Readonly<{
+  machineId: string
+  id: string
+  name: string
+  tone: Tone
+  word: string
+  /** What the cloud keeps of it besides its work. Missing until its computer has connected once. */
+  bot: Bot | undefined
+}>
+
+const BOT_ORDER: readonly Tone[] = ['warn', 'away', 'working']
+
+/** Every bot, the ones that need something first. */
+export function botsOf(data: ConsoleData): BotView[] {
+  const listed = data.bots.body?.bots ?? []
+  const reported = (data.work.body?.records ?? [])
+    .filter((row) => row.kind === 'bot')
+    .map((row) => ({ machineId: row.machineId, id: row.id.replace(/^bot:/, ''), name: row.name }))
+  const others = listed
+    .filter((bot) => !reported.some((row) => row.machineId === bot.machineId && row.id === bot.botId))
+    .map((bot) => ({ machineId: bot.machineId, id: bot.botId, name: bot.name }))
+  const rank = (tone: Tone): number => (BOT_ORDER.includes(tone) ? BOT_ORDER.indexOf(tone) : BOT_ORDER.length)
+  return [...reported, ...others]
+    .map((row) => {
+      const bot = listed.find((entry) => entry.machineId === row.machineId && entry.botId === row.id)
+      return { ...row, ...(botWork(data, row.machineId, row.id) ?? quietState(bot)), bot }
+    })
+    .toSorted((a, b) => rank(a.tone) - rank(b.tone) || a.name.localeCompare(b.name))
+}
+
+const quietState = (bot: Bot | undefined): { tone: Tone; word: string } => ({
+  tone: 'quiet',
+  word: bot?.paused ? 'Paused' : 'Idle'
+})
+
+/** What is on a bot's list and still open, the one it is on first. */
+export function openWorkOf(data: ConsoleData, machineId: string, botId: string): WorkEntry[] {
+  return (data.work.body?.records ?? [])
+    .filter(isWork)
+    .filter((entry) => entry.machineId === machineId && entry.botId === botId && !isClosed(entry))
+    .toSorted((a, b) => URGENCY.indexOf(a.state) - URGENCY.indexOf(b.state) || b.changedAt - a.changedAt)
 }

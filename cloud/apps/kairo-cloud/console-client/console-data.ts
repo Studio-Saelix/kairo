@@ -12,6 +12,7 @@ import type {
   HostRow,
   TriggerRow
 } from '../src/console/console-read-store.js'
+import type { Target } from './console-routes.js'
 import type { ConsoleActionRow } from '../src/actions/console-action-store.js'
 import type { ReportingHost, WorkRow as StoredWorkRow } from '../src/work/work-store.js'
 
@@ -27,7 +28,7 @@ export type Host = Wire<HostRow>
 export type Bot = Wire<BotRow>
 export type Trigger = Wire<TriggerRow>
 export type Installation = Wire<GitHubInstallationRow>
-export type Backlog = Wire<DeliveryBacklogRow>
+type Backlog = Wire<DeliveryBacklogRow>
 export type Delivery = Wire<DeliveryOutcomeRow>
 export type WorkRow = Wire<StoredWorkRow>
 export type AutomationEntry = Extract<WorkRow, { kind: 'automation' }>
@@ -91,7 +92,9 @@ export function useConsoleData(operator: boolean): {
       }
     }
     try {
-      const response = await fetch(`/admin/api/${name}`, { headers: { accept: 'application/json' } })
+      const response = await fetch(`/admin/api/${name}`, {
+        headers: { accept: 'application/json' }
+      })
       if (response.status === 401) {
         window.location.assign('/admin/login')
         return
@@ -166,18 +169,28 @@ export type Selection =
   | { kind: 'bot'; machineId: string; botId: string }
   | { kind: 'automation'; machineId: string; id: string }
   | { kind: 'new-automation' }
+  | { kind: 'bot-settings'; machineId: string; botId: string }
+  | { kind: 'add-computer' }
   | { kind: 'installation'; installationId: string }
   | { kind: 'delivery'; key: string }
   | { kind: 'artifact'; slug: string }
 
-export type Viewer = Readonly<{ email: string; name: string; team: string; operator: boolean; csrfToken: string }>
+export type Viewer = Readonly<{
+  email: string
+  name: string
+  team: string
+  operator: boolean
+  csrfToken: string
+}>
 
 export type ConsoleContextValue = Readonly<{
   viewer: Viewer
   data: ConsoleData
   refresh: () => Promise<void>
   selection: Selection | null
+  /** Opens work or a bot on its page, and anything else beside the page. */
   select: (selection: Selection | null) => void
+  openChat: (bot: Target) => void
   go: (path: string) => void
   announce: (message: string) => void
 }>

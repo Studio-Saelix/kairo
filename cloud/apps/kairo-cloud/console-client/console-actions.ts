@@ -37,8 +37,7 @@ const STATE_WORDS: Readonly<Record<SentAction['state'], { tone: Tone; word: stri
   unknown: { tone: 'warn', word: 'Unclear, check in Kairo' }
 }
 
-export const refusalWords = (reason: string | null): string =>
-  REFUSED[reason ?? 'failed'] ?? 'Kairo couldn’t do this.'
+const refusalWords = (reason: string | null): string => REFUSED[reason ?? 'failed'] ?? 'Kairo couldn’t do this.'
 
 export function sentState(action: SentAction): { tone: Tone; word: string; why?: string } {
   const state = STATE_WORDS[action.state]
@@ -69,7 +68,12 @@ export function awayNote(data: ConsoleData, machineId: string, isHeld: boolean):
 }
 
 export async function sendAction(
-  request: { machineId: string; requestId: string; action: ConsoleAction; totp?: string | undefined },
+  request: {
+    machineId: string
+    requestId: string
+    action: ConsoleAction
+    totp?: string | undefined
+  },
   csrfToken: string,
   fetchImpl: typeof fetch = fetch
 ): Promise<ActionResult> {

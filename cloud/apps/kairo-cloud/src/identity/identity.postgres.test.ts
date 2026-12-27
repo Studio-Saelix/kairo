@@ -36,7 +36,10 @@ function sha256(value: string): Buffer {
   return createHash('sha256').update(value).digest()
 }
 
-function hostKeyPair(): { privateKey: ReturnType<typeof generateKeyPairSync>['privateKey']; x: string } {
+function hostKeyPair(): {
+  privateKey: ReturnType<typeof generateKeyPairSync>['privateKey']
+  x: string
+} {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519')
   const jwk = publicKey.export({ format: 'jwk' }) as { x: string }
   return { privateKey, x: jwk.x }
@@ -102,7 +105,12 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     clock = Date.now()
     logs = []
     const logger: Logger = createLogger('debug', (line) => logs.push(line))
-    backoff = new FailureBackoff({ threshold: 3, baseDelayMs: 1_000, maxDelayMs: 60_000, now: () => clock })
+    backoff = new FailureBackoff({
+      threshold: 3,
+      baseDelayMs: 1_000,
+      maxDelayMs: 60_000,
+      now: () => clock
+    })
     app = createApp({
       version: 'test',
       db,
@@ -136,7 +144,9 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
   }
 
   async function fetchPage(params: URLSearchParams, headers: Record<string, string> = {}) {
-    const response = await app.request(`/v1/desktop/auth/authorize?${params.toString()}`, { headers })
+    const response = await app.request(`/v1/desktop/auth/authorize?${params.toString()}`, {
+      headers
+    })
     const page = await response.text()
     const csrf = /name="csrf" value="([^"]*)"/.exec(page)?.[1]
     return { response, page, csrf }
@@ -275,7 +285,10 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
       'refreshToken'
     ])
     expect(session.organizations).toEqual([])
-    expect(session.capabilities).toEqual({ flags: { 'connector.hostKey': true }, refreshedAt: expect.any(Number) })
+    expect(session.capabilities).toEqual({
+      flags: { 'connector.hostKey': true },
+      refreshedAt: expect.any(Number)
+    })
     expect(session.expiresAt).toBeGreaterThan(1_600_000_000_000)
     expect(session.cloud.userId).toBe(accountId)
     expect(session.cloud.cloudProfileId).toBe(accountId)
@@ -300,12 +313,14 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     expect(csp).not.toContain("script-src 'self'")
     expect(page).not.toMatch(/<script/i)
     expect(page).toContain('<form method="post" action="/v1/desktop/auth/authorize"')
-    expect(page).toMatch(/class="code">[A-Z2-9]{4}-[A-Z2-9]{4}</)
+    expect(page).toMatch(/class="code">[A-Z2-9]{4}<i>-<\/i>[A-Z2-9]{4}</)
   })
 
   it('rejects a wrong PKCE verifier', async () => {
     const obtained = await obtainCode()
-    const response = await exchange(obtained, { codeVerifier: randomBytes(32).toString('base64url') })
+    const response = await exchange(obtained, {
+      codeVerifier: randomBytes(32).toString('base64url')
+    })
     expect(response.status).toBe(400)
     expect(await response.json()).toEqual({ error: 'invalid_grant' })
   })
@@ -376,7 +391,7 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     const { response, page } = await fetchPage(authorizeParams(), { cookie })
     expect(response.status).toBe(200)
     expect(response.headers.get('location')).toBeNull()
-    expect(page).toContain('Approve sign-in')
+    expect(page).toContain('Connect this computer?')
     expect(page).toContain('name="password"')
   })
 

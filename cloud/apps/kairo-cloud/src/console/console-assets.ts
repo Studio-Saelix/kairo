@@ -25,12 +25,24 @@ export type ConsoleAssets = Readonly<{
   files: ReadonlyMap<string, ConsoleAsset>
 }>
 
+/** The console's own font, for the sign-in pages. None while the console isn't built. */
+export function consoleFontPath(): string | null {
+  try {
+    const { files } = readManifest()
+    const font = files.find((name) => extname(name) === '.woff2')
+    return font === undefined ? null : `/admin/assets/${font}`
+  } catch {
+    return null
+  }
+}
+
+const readManifest = (): z.infer<typeof ManifestSchema> =>
+  ManifestSchema.parse(JSON.parse(readFileSync(new URL('manifest.json', CLIENT_DIR), 'utf8')))
+
 export function loadConsoleAssets(): ConsoleAssets {
   let manifest: z.infer<typeof ManifestSchema>
   try {
-    manifest = ManifestSchema.parse(
-      JSON.parse(readFileSync(new URL('manifest.json', CLIENT_DIR), 'utf8'))
-    )
+    manifest = readManifest()
   } catch (caught) {
     throw new Error('The console client is not built. Run `pnpm build:console`.', { cause: caught })
   }
