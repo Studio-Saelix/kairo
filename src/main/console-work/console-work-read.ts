@@ -7,6 +7,7 @@ import {
 } from '../../shared/bots/bot-items'
 import { BoundedMap } from '../../shared/collections/bounded-map'
 import { getWorkspaceAttachments } from '../../shared/workspace-attachments/workspace-attachments'
+import { getMiotsuIssueService } from '../miotsu/issues/miotsu-issue-service'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import type { BotItemRecord } from '../bots/bot-items-schema'
@@ -17,7 +18,9 @@ import {
   type WorkItemRecord,
   type WorkRecord
 } from '../../../cloud/packages/connector-contract/src/work-messages'
+import { ConsoleIssues, type ConsoleIssueRef } from './console-work-issues'
 import { readConsoleDispatch, readConsoleObjectives } from './console-work-orchestration'
+import { consolePullRequests, type ConsolePullRequests } from './console-work-pull-requests'
 import {
   CONSOLE_CLOSED_WORK_MS,
   consoleItemRecord,
@@ -28,6 +31,9 @@ import {
 const OPEN_ITEMS_MAX = 200
 const DISPATCH_FACTS_MAX = 2_000
 
+type Dispatch = ConsoleDispatchFacts & { issueRef: ConsoleIssueRef | null }
+const NO_ISSUE = { issue: null, issueRef: null }
+
 type ReadRuntime = Pick<
   OrcaRuntimeService,
   'bots' | 'botItems' | 'botChatTreeIndex' | 'getAgentStatusSnapshotFn' | 'getOrchestrationDb'
@@ -35,13 +41,20 @@ type ReadRuntime = Pick<
 
 export function consoleWorkReader(
   runtime: ReadRuntime,
-  store: Pick<RuntimeStore, 'getWorktreeMeta'>
+  store: Pick<RuntimeStore, 'getWorktreeMeta' | 'getGitHubCache'>,
+  changed: () => void
 ): () => Promise<WorkRecord[]> {
-  const dispatchFacts = new BoundedMap<string, ConsoleDispatchFacts>({
-    maxEntries: DISPATCH_FACTS_MAX
-  })
-  const factsOf = (dispatchId: string): ConsoleDispatchFacts | undefined => {
-    const kept = dispatchFacts.get(dispatchId)
+  const issues = new ConsoleIssues(
+    {
+      getIssue: (args) => getMiotsuIssueService().getIssue(args),
+      getProject: (args) => getMiotsuIssueService().getProject(args)
+    },
+    changed
+  )
+  // Neither a Dispatch's title nor its issue changes over its life; how the issue stands does.
+  const dispatches = new BoundedMap<string, Dispatch>({ maxEntries: DISPATCH_FACTS_MAX })
+  const dispatchOf = (dispatchId: string): Dispatch | undefined => {
+    const kept = dispatches.get(dispatchId)
     if (kept) {
       return kept
     }
@@ -49,18 +62,30 @@ export function consoleWorkReader(
     if (!row) {
       return undefined
     }
-    const facts = {
+    const dispatch = {
       title: row.title,
-      issue: row.worktreeId ? miotsuIssueOf(store, row.worktreeId) : null
+      ...(row.worktreeId ? miotsuIssueOf(store, row.worktreeId) : NO_ISSUE)
     }
     // A worker gets its worktree after it starts, so only a placed one is kept.
     if (row.worktreeId) {
-      dispatchFacts.set(dispatchId, facts)
+      dispatches.set(dispatchId, dispatch)
     }
-    return facts
+    return dispatch
+  }
+  const factsOf = (
+    dispatchId: string,
+    closedAt: number | null
+  ): ConsoleDispatchFacts | undefined => {
+    const dispatch = dispatchOf(dispatchId)
+    const read = dispatch?.issueRef ? issues.read(dispatch.issueRef, closedAt) : null
+    return dispatch && { title: dispatch.title, issue: read ?? dispatch.issue }
   }
 
-  const itemsOf = async (items: BotItemsRemote, bot: Bot): Promise<WorkItemRecord[]> => {
+  const itemsOf = async (
+    items: BotItemsRemote,
+    bot: Bot,
+    pullRequest: ConsolePullRequests
+  ): Promise<WorkItemRecord[]> => {
     const now = Date.now()
     // Null people: the owner's own items. What teammates ask of a shared bot isn't the owner's to show.
     const scope = { botId: bot.id, actsForAccounts: null, skipCounts: true }
@@ -92,16 +117,19 @@ export function consoleWorkReader(
       ...closed.items.filter((item) => (item.closedAt ?? 0) > now - CONSOLE_CLOSED_WORK_MS)
     ]
     const views = await runtime.botItems.views(shown, true)
-    return views.map((view) => consoleItemRecord(view, factsOf))
+    return views.map((view) =>
+      consoleItemRecord(view, (dispatchId) => factsOf(dispatchId, view.closedAt), pullRequest)
+    )
   }
 
   return async () => {
     const bots = runtime.bots.enabled() ? runtime.bots.list() : []
     const items = bots.length > 0 ? await runtime.botItems.existingStore(false) : null
     const activity = agentActivityByBot(runtime)
+    const pullRequest = consolePullRequests(store.getGitHubCache().pr)
     const records: WorkRecord[] = []
     for (const bot of bots) {
-      const own = items ? await itemsOf(items, bot) : []
+      const own = items ? await itemsOf(items, bot, pullRequest) : []
       records.push(
         {
           kind: 'bot',
@@ -118,7 +146,14 @@ export function consoleWorkReader(
       runtime.getOrchestrationDb(),
       closedAfter
     )) {
-      records.push(...consoleObjectiveRecords(objective, tasks))
+      records.push(
+        ...consoleObjectiveRecords(
+          objective,
+          tasks,
+          (task) => (task.issueRef ? issues.read(task.issueRef, task.completedAt) : null),
+          pullRequest
+        )
+      )
     }
     return records.filter(
       (record) => record.kind === 'bot' || (record.closedAt ?? Infinity) > closedAfter
@@ -154,7 +189,7 @@ function agentActivityByBot(
 function miotsuIssueOf(
   store: Pick<RuntimeStore, 'getWorktreeMeta'>,
   worktreeId: string
-): WorkItemRecord['issue'] | null {
+): Pick<Dispatch, 'issue' | 'issueRef'> {
   const meta = store.getWorktreeMeta(worktreeId)
   const attached = meta
     ? getWorkspaceAttachments(meta).find(
@@ -162,11 +197,23 @@ function miotsuIssueOf(
       )
     : undefined
   const key = attached?.miotsuIdentifier ?? attached?.identifier
-  return attached && key
-    ? {
-        key,
-        ...(attached.title ? { title: attached.title.slice(0, WORK_LIMITS.title) } : {}),
-        ...(attached.url ? { url: attached.url } : {})
-      }
-    : null
+  if (!attached || !key) {
+    return NO_ISSUE
+  }
+  const { miotsuInstallationId, miotsuApiOrigin, miotsuIssueId } = attached
+  return {
+    issue: {
+      key,
+      ...(attached.title ? { title: attached.title.slice(0, WORK_LIMITS.title) } : {}),
+      ...(attached.url ? { url: attached.url } : {})
+    },
+    issueRef:
+      miotsuInstallationId && miotsuApiOrigin && miotsuIssueId
+        ? {
+            installationId: miotsuInstallationId,
+            apiOrigin: miotsuApiOrigin,
+            issue: miotsuIssueId
+          }
+        : null
+  }
 }

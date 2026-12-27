@@ -10,10 +10,11 @@ import {
   type ResourceName,
   type WorkEntry
 } from './console-data.js'
-import type { IconName, Tone } from './console-icons.js'
+import { State, type IconName, type Tone } from './console-icons.js'
 import { agentName, count, formatClock, formatWhen } from './console-text.js'
 import type { PreviewEntity } from './entity-mention.js'
-import { blockerOf, findWork, hostWord, isClosed, ownerLabel } from './work-data.js'
+import { PullRequestState, pullRequestFacts } from './pull-requests.js'
+import { blockerOf, findWork, hostWord, isClosed, ownerLabel, stamp } from './work-data.js'
 import { WorkState, WorkTime } from './work-parts.js'
 
 const MAX_RELATED = 4
@@ -34,7 +35,8 @@ export const ENTITY_KINDS: Readonly<
 > = {
   host: { label: 'Host', icon: 'hosts' },
   bot: { label: 'Bot', icon: 'bots' },
-  work: { label: 'Work', icon: 'work' }
+  work: { label: 'Work', icon: 'work' },
+  'pull-request': { label: 'Pull request', icon: 'pullRequest' }
 }
 
 function hostFreshness(host: Host | undefined): EntitySummary['freshness'] {
@@ -87,7 +89,7 @@ function relatedWork(entry: WorkEntry): Related {
 }
 
 export function summarizeEntity(data: ConsoleData, entity: PreviewEntity): EntitySummary | null {
-  const read = { host: data.hosts, bot: data.bots, work: data.work }[entity.kind]
+  const read = { host: data.hosts, bot: data.bots, work: data.work, 'pull-request': data.work }[entity.kind]
   switch (entity.kind) {
     case 'work': {
       const entry = findWork(data, entity.machineId, entity.id)
@@ -117,6 +119,29 @@ export function summarizeEntity(data: ConsoleData, entity: PreviewEntity): Entit
                 tone: isFresh ? 'good' : 'away',
                 text: `${isFresh ? 'Confirmed' : 'Last known'} ${formatWhen(reportedAt).toLowerCase()}`
               }
+      }
+    }
+    case 'pull-request': {
+      const entry = findWork(data, entity.machineId, entity.id)
+      const pr = entry?.pullRequests?.find((one) => one.url === entity.url)
+      if (entry === undefined || pr === undefined) {
+        return null
+      }
+      return {
+        title: pr.title ?? pr.ref,
+        about: pr.title === undefined ? 'Its title hasn’t been read yet' : pr.ref,
+        state: <PullRequestState pr={pr} />,
+        facts: pullRequestFacts(pr).map(({ label, tone, word }) => [
+          label,
+          <State key={label} tone={tone}>
+            {word}
+          </State>
+        ]),
+        related: [relatedWork(entry)],
+        freshness:
+          pr.readAt === undefined
+            ? { tone: 'away', text: 'Not read from GitHub yet' }
+            : { tone: 'quiet', text: `Read from GitHub ${formatWhen(stamp(pr.readAt)).toLowerCase()}` }
       }
     }
     case 'host': {

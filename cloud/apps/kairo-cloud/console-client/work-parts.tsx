@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useConsole, type WorkEntry } from './console-data.js'
 import { Glyph, State } from './console-icons.js'
-import { formatExact } from './console-text.js'
+import { formatExact, formatWhen } from './console-text.js'
 import { mention } from './entity-mention.js'
 import { asOf, blockerOf, ownerLabel, stamp, tasksOf, workState } from './work-data.js'
 
@@ -17,6 +17,16 @@ export function WorkTime({ entry }: { entry: WorkEntry }): ReactNode {
   return (
     <time dateTime={at} title={formatExact(at)}>
       {asOf(data, entry)}
+    </time>
+  )
+}
+
+/** When a host read something elsewhere, as part of a sentence. */
+export function When({ at }: { at: number }): ReactNode {
+  const iso = stamp(at)
+  return (
+    <time dateTime={iso} title={formatExact(iso)}>
+      {formatWhen(iso).toLowerCase()}
     </time>
   )
 }

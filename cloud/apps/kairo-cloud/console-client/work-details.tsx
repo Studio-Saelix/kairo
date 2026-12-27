@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
 import { Moment } from './cloud-pages.js'
 import { machineLabel, useConsole, type WorkEntry } from './console-data.js'
-import { Glyph } from './console-icons.js'
+import { Glyph, State } from './console-icons.js'
 import { agentName, count } from './console-text.js'
-import { Fact, Facts } from './page-parts.js'
+import { Fact, Facts, Outside } from './page-parts.js'
+import { PullRequestNumbers, PullRequests } from './pull-requests.js'
 import { botName, findWork, hostWord, isClosed, stamp, tasksOf, workState } from './work-data.js'
-import { WaitsFor, WorkState } from './work-parts.js'
-
-const PR_STATES = { open: 'Open', draft: 'Draft', merged: 'Merged', closed: 'Closed' } as const
+import { WaitsFor, When, WorkState } from './work-parts.js'
 
 function Question({ question }: { question: NonNullable<WorkEntry['question']> }): ReactNode {
   return (
@@ -52,7 +51,10 @@ function Tasks({ tasks }: { tasks: readonly WorkEntry[] }): ReactNode {
                 <Glyph tone={tone} />
                 <span>
                   {task.title}
-                  <small>{task.state === 'waiting' && task.waitsOn ? <WaitsFor entry={task} /> : word}</small>
+                  <small>
+                    {task.state === 'waiting' && task.waitsOn ? <WaitsFor entry={task} /> : word}
+                    <PullRequestNumbers entry={task} />
+                  </small>
                 </span>
               </button>
             </li>
@@ -86,11 +88,31 @@ function Workers({ entry, steps }: { entry: WorkEntry; steps: NonNullable<WorkEn
   )
 }
 
-function Outside({ href, children }: { href: string; children: ReactNode }): ReactNode {
+const ISSUE_TONES = {
+  backlog: 'todo',
+  unstarted: 'todo',
+  started: 'good',
+  completed: 'done',
+  canceled: 'quiet'
+} as const
+
+function Issue({ issue }: { issue: NonNullable<WorkEntry['issue']> }): ReactNode {
+  const { key, title, url, state, readAt } = issue
   return (
-    <a className="link" href={href} target="_blank" rel="noopener noreferrer">
-      {children}
-    </a>
+    <>
+      {url === undefined ? key : <Outside href={url}>{key}</Outside>}
+      {title !== undefined && <small> {title}</small>}
+      {state !== undefined && (
+        <div className="issue-state">
+          <State tone={state.type === undefined ? 'quiet' : ISSUE_TONES[state.type]}>{state.name}</State>
+          {readAt !== undefined && (
+            <small>
+              Read <When at={readAt} />
+            </small>
+          )}
+        </div>
+      )}
+    </>
   )
 }
 
@@ -138,8 +160,7 @@ export function WorkDetails({ entry }: { entry: WorkEntry }): ReactNode {
         </Fact>
         {issue !== undefined && (
           <Fact label="Miotsu issue">
-            {issue.url === undefined ? issue.key : <Outside href={issue.url}>{issue.key}</Outside>}
-            {issue.title !== undefined && <small> {issue.title}</small>}
+            <Issue issue={issue} />
           </Fact>
         )}
         <Fact label="Added">
@@ -151,19 +172,7 @@ export function WorkDetails({ entry }: { entry: WorkEntry }): ReactNode {
       </Facts>
       {tasks.length > 0 && <Tasks tasks={tasks} />}
       {entry.steps !== undefined && <Workers entry={entry} steps={entry.steps} />}
-      {entry.pullRequests !== undefined && (
-        <section>
-          <h3>{count(entry.pullRequests.length, 'pull request')}</h3>
-          <ul className="rules">
-            {entry.pullRequests.map((pr) => (
-              <li key={pr.url}>
-                <Outside href={pr.url}>{pr.ref}</Outside>
-                {pr.state !== undefined && <small>{PR_STATES[pr.state]}</small>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <PullRequests entry={entry} />
       <p className="fine-print">
         {isFresh || reportedAt === null ? (
           'Kept true by its host, which reports every minute.'

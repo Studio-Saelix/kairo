@@ -8,15 +8,15 @@ import { ConsoleWorkSync } from './console-work-sync'
 /** Reports only to Kairo Cloud, never to another connector service a build may name. */
 export function installConsoleWork(
   runtime: OrcaRuntimeService,
-  store: Pick<RuntimeStore, 'getWorktreeMeta'>,
+  store: Pick<RuntimeStore, 'getWorktreeMeta' | 'getGitHubCache'>,
   cloud: ConnectorCloud
 ): () => void {
   if (!KAIRO_CLOUD_CONFIGURED) {
     return () => {}
   }
-  const sync = new ConsoleWorkSync({
+  const sync: ConsoleWorkSync = new ConsoleWorkSync({
     cloud: () => cloud,
-    read: consoleWorkReader(runtime, store)
+    read: consoleWorkReader(runtime, store, () => sync.changed())
   })
   const stops = [
     runtime.onClientEvent(

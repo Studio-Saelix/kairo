@@ -1,9 +1,11 @@
 // What the console shows of orchestration's own records, read without their prompts and results.
 import { buildOrchestrationTaskDisplayMetadata } from '../../shared/orchestration/orchestration-task-display'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
+import { botItemPrRefOfUrl } from '../../shared/bots/bot-items'
 import { exposeUtcTimestamp } from '../runtime/orchestration/db/utc-timestamp'
 import { integer, text } from '../bots/bot-work-rows'
 import type { SqliteRow } from '../sqlite/sqlite-statement'
+import type { ConsoleIssueRef } from './console-work-issues'
 
 const OBJECTIVES_MAX = 50
 // How a Miotsu objective names its issue in a Task's brief (miotsu-objective-task-graph.ts).
@@ -25,6 +27,10 @@ export type ConsoleObjectiveTaskRow = {
   /** Null when it would only repeat the first line of the prompt. */
   title: string | null
   issueKey: string | null
+  /** Its issue in Miotsu, by the connection the objective came through. */
+  issueRef: ConsoleIssueRef | null
+  /** The pull requests Kairo saw this step open. */
+  pullRequests: { ref: string; url: string }[]
   status: string
   /** Null for a Task that nothing checks. */
   gate: string | null
@@ -46,8 +52,9 @@ export function readConsoleObjectives(
 ): { objective: ConsoleObjectiveRow; tasks: ConsoleObjectiveTaskRow[] }[] {
   const rows = db.db
     .prepare(
-      `SELECT r.run_id, r.objective_id, r.principal_id, r.objective_status, r.created_at,
-              r.updated_at, runs.objective AS title, c.paused, c.completed_at
+      `SELECT r.installation_id, r.api_origin, r.account, r.run_id, r.objective_id,
+              r.principal_id, r.objective_status, r.created_at, r.updated_at,
+              runs.objective AS title, c.paused, c.completed_at
          FROM miotsu_objective_runs r
          JOIN runs ON runs.id = r.run_id
          LEFT JOIN miotsu_objective_execution_controls c
@@ -64,9 +71,14 @@ export function readConsoleObjectives(
     .all(new Date(closedAfter).toISOString(), OBJECTIVES_MAX)
   const tasksOf = db.db.prepare(
     `SELECT t.id, t.spec, t.task_title, t.status, t.deps, t.created_at, t.completed_at,
-            g.gate_state,
+            g.gate_state, b.issue_id,
+            CASE WHEN json_valid(e.payload)
+                 THEN json_extract(e.payload, '$.implementation.prRefs') END AS pull_requests,
             (SELECT MAX(d.dispatched_at) FROM dispatch_contexts d WHERE d.task_id = t.id) AS started_at
-       FROM tasks t LEFT JOIN task_completion_gates g ON g.task_id = t.id
+       FROM tasks t
+       LEFT JOIN task_completion_gates g ON g.task_id = t.id
+       LEFT JOIN miotsu_objective_issue_bindings b ON b.task_id = t.id
+       LEFT JOIN miotsu_objective_issue_evidence e ON e.task_id = t.id
       WHERE t.run_id = ? ORDER BY t.created_at, t.id`
   )
   return rows.map((row) => {
@@ -86,6 +98,8 @@ export function readConsoleObjectives(
         id: text(task, 'id'),
         title: ownTitle(task),
         issueKey: ISSUE_KEY.exec(text(task, 'spec'))?.[1] ?? null,
+        issueRef: issueRefOf(row, integer(task, 'issue_id')),
+        pullRequests: pullRequestLinks(task.pull_requests),
         status: text(task, 'status'),
         gate: task.gate_state === null ? null : text(task, 'gate_state'),
         deps: dependencies(task.deps),
@@ -97,13 +111,39 @@ export function readConsoleObjectives(
   })
 }
 
-function dependencies(stored: unknown): string[] {
+function issueRefOf(objective: SqliteRow, issueId: number | null): ConsoleIssueRef | null {
+  return issueId === null
+    ? null
+    : {
+        installationId: text(objective, 'installation_id'),
+        apiOrigin: text(objective, 'api_origin'),
+        account: text(objective, 'account'),
+        issue: String(issueId)
+      }
+}
+
+function list(stored: unknown): unknown[] {
   try {
     const parsed: unknown = typeof stored === 'string' ? JSON.parse(stored) : []
-    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []
+    return Array.isArray(parsed) ? parsed : []
   } catch {
     return []
   }
+}
+
+function dependencies(stored: unknown): string[] {
+  return list(stored).filter((id): id is string => typeof id === 'string')
+}
+
+function pullRequestLinks(stored: unknown): { ref: string; url: string }[] {
+  return list(stored).flatMap((entry) => {
+    const url =
+      typeof entry === 'object' && entry !== null && 'url' in entry && typeof entry.url === 'string'
+        ? entry.url
+        : ''
+    const ref = botItemPrRefOfUrl(url)
+    return ref ? [{ ref, url }] : []
+  })
 }
 
 /** A Task no one titled is stored under its prompt's first line, which must stay on this computer. */

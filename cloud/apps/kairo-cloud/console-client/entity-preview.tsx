@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { useConsole } from './console-data.js'
+import { useConsole, type Selection } from './console-data.js'
 import { Glyph, Icon } from './console-icons.js'
 import { entityKey, mentionFrom, mentionUnder, type Mention, type PreviewEntity } from './entity-mention.js'
 import { ENTITY_KINDS, summarizeEntity } from './entity-summary.js'
@@ -265,7 +265,7 @@ function PreviewBody({
 }: {
   entity: PreviewEntity
   previews: EntityPreviews
-  onOpen: (entity: PreviewEntity) => void
+  onOpen: (selection: Selection) => void
 }): ReactNode {
   const { data } = useConsole()
   const { preview, follow, goBack, close } = previews
@@ -317,16 +317,23 @@ function PreviewBody({
               ))}
             </ul>
           )}
-          <button
-            type="button"
-            className="button"
-            onClick={() => {
-              close()
-              onOpen(entity)
-            }}
-          >
-            Open details
-          </button>
+          {entity.kind === 'pull-request' ? (
+            <a className="button" href={entity.url} target="_blank" rel="noopener noreferrer">
+              <Icon name="open" size={16} />
+              Open on GitHub
+            </a>
+          ) : (
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                close()
+                onOpen(entity)
+              }}
+            >
+              Open details
+            </button>
+          )}
           <p className="preview-freshness">
             <Glyph tone={summary.freshness.tone} size={11} />
             {summary.freshness.text}
@@ -337,7 +344,7 @@ function PreviewBody({
   )
 }
 
-export function EntityPreview({ onOpen }: { onOpen: (entity: PreviewEntity) => void }): ReactNode {
+export function EntityPreview({ onOpen }: { onOpen: (selection: Selection) => void }): ReactNode {
   const previews = useEntityPreviews()
   useMentionGestures(previews)
   const { preview } = previews
