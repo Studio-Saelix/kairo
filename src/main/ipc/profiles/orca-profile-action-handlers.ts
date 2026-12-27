@@ -36,6 +36,8 @@ import {
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
+import type { BotInviteCloudCall } from '../../bots/team-share/bot-invite-email'
+import { confirmServerSignIn } from '../../orca-profiles/cloud-auth/confirm-server-sign-in'
 import { cancelOrcaCloudSignIn } from '../../orca-profiles/cloud-auth/profile-cloud-sign-in-progress'
 import { isSignInRequiredByManagedPolicy } from '../../orca-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './orca-profile-id-arg'
@@ -50,6 +52,8 @@ const ServerSignInConfirmationArgs = lazyZodSchema(() =>
 export type RegisterOrcaProfileHandlersOptions = {
   onBeforeRelaunch?: () => void | Promise<void>
   onRelaunchCommitted?: () => void
+  /** Null in a build without Kairo Cloud. */
+  accountCloudCall?: () => BotInviteCloudCall | null
 }
 
 function findProjectsByPathArgsFromUnknown(args: unknown): FindOrcaProfileProjectsByPathArgs {
@@ -256,8 +260,9 @@ export function registerOrcaProfileActionHandlers(
     'orcaProfiles:confirmServerSignIn',
     async (_event, rawArgs: unknown): Promise<void> => {
       const confirmation = ServerSignInConfirmationArgs.safeParse(rawArgs)
-      if (confirmation.success) {
-        await orcaAccount.confirmServerSignIn(confirmation.data)
+      const call = options.accountCloudCall?.()
+      if (call && confirmation.success) {
+        await confirmServerSignIn(call, confirmation.data)
       }
     }
   )

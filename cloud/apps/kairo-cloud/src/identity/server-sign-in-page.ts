@@ -58,7 +58,7 @@ export function renderServerApproval(options: {
   const lede = startedFrom
     ? `<p>You started this from Kairo on <strong>${escapeHtml(startedFrom.machineName ?? 'one of your computers')}</strong>. Check that Kairo shows the same code.</p>`
     : `<div class="warning" role="note"><strong>None of your computers asked for this.</strong> Go on only if you started it yourself, on the server. If someone sent you this link, refuse.</div>`
-  const rows: Array<[string, string]> = [
+  const rows: [string, string][] = [
     ...(startedFrom
       ? [['Code', `<span class="code">${escapeHtml(request.userCode)}</span>`] satisfies [string, string]]
       : []),

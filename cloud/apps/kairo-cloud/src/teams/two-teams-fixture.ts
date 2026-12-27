@@ -7,8 +7,7 @@ import { createArtifactRoutes } from '../artifacts/artifact-service.js'
 import { hashPassword } from '../auth/password.js'
 import { decodeEncryptionKey, sealSecret } from '../auth/secret-box.js'
 import { loadSigningKeys } from '../auth/signing-keys.js'
-import { totpAt } from '../auth/totp.js'
-import { parseConfig } from '../config.js'
+import { generateTotpSecret, totpAt } from '../auth/totp.js'
 import { createDeliveryNotifier } from '../connector/connector-notifier.js'
 import { createConnectorRoutes } from '../connector/connector-service.js'
 import { createConsoleRoutes } from '../console/console-service.js'
@@ -23,9 +22,8 @@ import { deriveSkillSecrets } from '../skills/skill-signing.js'
 import { createSkillBlobStore } from '../skills/skill-storage.js'
 import { createGitHubWebhookRoutes } from '../webhooks/github-webhook-service.js'
 import { createTeamFor } from './team-store.js'
+import { ARTIFACTS_ORIGIN, ORIGIN, twoTeamsConfig } from './two-teams-config.js'
 
-export const ORIGIN = 'https://cloud.test'
-export const ARTIFACTS_ORIGIN = 'https://pages.test'
 export const WEBHOOK_SECRET = 'webhook-secret'
 export const PASSWORD = 'correct horse battery staple'
 const LOOPBACK = 'http://127.0.0.1:49152/auth/callback'
@@ -62,23 +60,7 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
   const material = privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64')
   const sealedWith = randomBytes(32).toString('base64')
-  const config = parseConfig({
-    PUBLIC_BASE_URL: ORIGIN,
-    KAIRO_ARTIFACTS_PUBLIC_URL: ARTIFACTS_ORIGIN,
-    DATABASE_URL: databaseUrl,
-    SESSION_SIGNING_KEY: material,
-    SESSION_SIGNING_KEY_ID: 'test-1',
-    TOKEN_ENCRYPTION_KEY: sealedWith,
-    AUTH_ORG_ID: 'org-configured',
-    AUTH_ORG_NAME: 'Configured',
-    GITHUB_APP_ID: '123456',
-    GITHUB_APP_SLUG: 'kairo-test',
-    GITHUB_CLIENT_ID: 'client-id',
-    GITHUB_CLIENT_SECRET: 'client-secret',
-    // Nothing listens here: no test may reach GitHub.
-    GITHUB_API_BASE_URL: 'http://127.0.0.1:9',
-    GITHUB_OAUTH_BASE_URL: 'http://127.0.0.1:9'
-  })
+  const config = twoTeamsConfig(databaseUrl, material, sealedWith)
   const keys = loadSigningKeys({ kid: 'test-1', material }, undefined)
   const encryptionKey = decodeEncryptionKey(sealedWith)
   const files = await mkdtemp(join(tmpdir(), 'kairo-teams-'))
@@ -275,7 +257,7 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
     sendJson(path, { totp }, { cookie: session.cookie, 'x-kairo-csrf': session.csrf, origin: ORIGIN })
 
   const addPerson = async (email: string, team: string | null): Promise<Person> => {
-    const secret = email.startsWith('a') ? 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP' : 'KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU'
+    const secret = generateTotpSecret()
     const inserted = await db.query(
       `INSERT INTO accounts (email, password_hash, totp_secret) VALUES ($1, $2, $3) RETURNING id`,
       [email, passwordHash, sealSecret(encryptionKey, secret)]

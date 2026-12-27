@@ -3,11 +3,10 @@ import { readFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { newArtifactSlug } from '../artifacts/artifact-slug.js'
+import { ARTIFACTS_ORIGIN, ORIGIN } from './two-teams-config.js'
 import {
-  ARTIFACTS_ORIGIN,
   bearer,
   newHostKey,
-  ORIGIN,
   startTwoTeamsWorld,
   WEBHOOK_SECRET,
   type ConsoleSession,

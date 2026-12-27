@@ -179,7 +179,8 @@ export async function registerCoreHandlers(
     }
     registerOrcaProfileHandlers(store, orcaAccount, {
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,
-      onRelaunchCommitted: lifecycleOptions.onRelaunchCommitted
+      onRelaunchCommitted: lifecycleOptions.onRelaunchCommitted,
+      accountCloudCall: () => runtime.botCloudAuth
     })
     registerLazyBrowserHubHandlers((hub, registrar) => {
       hub.setAgentBrowserBridgeRef(runtime.getAgentBrowserBridge())

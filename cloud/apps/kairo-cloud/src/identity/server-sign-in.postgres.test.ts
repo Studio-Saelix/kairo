@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { ORIGIN } from '../teams/two-teams-config.js'
 import {
   bearer,
   hiddenField,
   newHostKey,
-  ORIGIN,
   PASSWORD,
   startTwoTeamsWorld,
   type Person,

@@ -1,6 +1,6 @@
 import type { Database, Queryable } from '../db/pool.js'
 import { verifyPassword } from '../auth/password.js'
-import { FailureBackoff, Semaphore, SemaphoreBusyError } from '../auth/rate-limit.js'
+import { type FailureBackoff, Semaphore, SemaphoreBusyError } from '../auth/rate-limit.js'
 import { openSecretText, SecretBoxError } from '../auth/secret-box.js'
 import { verifyTotpStep } from '../auth/totp.js'
 import type { Logger } from '../logger.js'

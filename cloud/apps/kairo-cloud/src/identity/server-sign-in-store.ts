@@ -1,5 +1,6 @@
 import type { Queryable, Row } from '../db/pool.js'
 
+export const REQUEST_ID = /^[A-Z2-9]{12}$/
 export const REQUEST_TTL_SECONDS = 5 * 60
 // An approval later than this could reach the server after it stopped waiting.
 const APPROVAL_MARGIN_SECONDS = 10
