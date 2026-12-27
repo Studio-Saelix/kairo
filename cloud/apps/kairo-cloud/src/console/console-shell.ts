@@ -1,7 +1,7 @@
 import { escapeHtml } from '../identity/authorize-page.js'
 import type { ConsoleAssets } from './console-assets.js'
 
-export type ConsoleSessionInfo = Readonly<{ email: string; displayName: string | null }>
+export type ConsoleSessionInfo = Readonly<{ email: string; displayName: string | null; team: string }>
 
 function meta(name: string, content: string): string {
   return `<meta name="${name}" content="${escapeHtml(content)}">`
@@ -21,6 +21,7 @@ export function renderConsoleShell(options: {
 ${meta('csrf-token', options.csrfToken)}
 ${meta('console-email', options.session.email)}
 ${meta('console-name', options.session.displayName ?? '')}
+${meta('console-team', options.session.team)}
 ${meta('console-operator', options.operator ? 'true' : 'false')}
 <title>Kairo Cloud</title>
 <link rel="stylesheet" href="${options.assets.stylesheetPath}">

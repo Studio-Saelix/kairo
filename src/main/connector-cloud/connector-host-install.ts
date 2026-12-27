@@ -157,7 +157,7 @@ export function installConnectorHost({
     )
     runtime.onBotsWritten(() => webhooks.botsWritten())
     void webhooks.start()
-    stops.push(installConsoleWork(runtime, store, connector))
+    stops.push(installConsoleWork(runtime, store, connector, userDataPath))
   }
   // Once the account's orgs are known, people saved before orgs had rows go in each of them.
   gitHubInstallations.onChange(() => {

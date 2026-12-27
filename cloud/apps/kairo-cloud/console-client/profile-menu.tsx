@@ -34,6 +34,7 @@ export function ProfileItems({
         <span>
           <strong>{viewer.name || viewer.email}</strong>
           <small>{viewer.name ? viewer.email : viewer.operator ? 'Operator' : 'Member'}</small>
+          <small>{viewer.team}</small>
         </span>
       </header>
       <h2>{AREA_LABELS.settings}</h2>

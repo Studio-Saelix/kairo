@@ -164,7 +164,7 @@ export type Selection =
   | { kind: 'delivery'; key: string }
   | { kind: 'artifact'; slug: string }
 
-export type Viewer = Readonly<{ email: string; name: string; operator: boolean; csrfToken: string }>
+export type Viewer = Readonly<{ email: string; name: string; team: string; operator: boolean; csrfToken: string }>
 
 export type ConsoleContextValue = Readonly<{
   viewer: Viewer
@@ -195,6 +195,11 @@ export function hostState(host: Host): 'online' | 'offline' | 'revoked' {
     return 'revoked'
   }
   return host.online ? 'online' : 'offline'
+}
+
+/** The computers to count: still joined, and running work rather than only showing another host's. */
+export function countedHosts(data: ConsoleData): Host[] | undefined {
+  return data.hosts.body?.hosts.filter((host) => hostState(host) !== 'revoked' && host.runsWork)
 }
 
 export function machineLabel(data: ConsoleData, machineId: string): string {

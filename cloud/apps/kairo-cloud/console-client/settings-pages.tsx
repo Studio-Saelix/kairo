@@ -21,6 +21,10 @@ export function AccountPage({ onSignOut }: { onSignOut: () => void }): ReactNode
             <dd>{viewer.email}</dd>
           </div>
           <div>
+            <dt>Team</dt>
+            <dd>{viewer.team}</dd>
+          </div>
+          <div>
             <dt>Role</dt>
             <dd>{viewer.operator ? 'Operator, sees the state of this server' : 'Member'}</dd>
           </div>

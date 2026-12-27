@@ -112,7 +112,7 @@ function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; trigge
       {hostState(host) !== 'revoked' && (
         <StepUpForm
           label="Revoke machine"
-          warning={`${hostLabel(host)} loses its keys and can’t connect again until someone signs in on it.`}
+          warning={`${hostLabel(host)} is signed out of Kairo Cloud and loses its connection at once. Signing in on it again brings it back.`}
           url={`/admin/api/machines/${encodeURIComponent(host.machineId)}/revoke`}
           done="Machine revoked."
         />

@@ -207,6 +207,40 @@ describe('remote host Kairo Cloud approval browser routing', () => {
     })
   })
 
+  it('confirms the sign-in it started before the page opens, and opens it even if that fails', async () => {
+    const order: string[] = []
+    const openUrl = vi.fn(async () => void order.push('open'))
+    const confirmServerSignIn = vi.fn(async () => {
+      order.push('confirm')
+      throw new Error('no such channel')
+    })
+    vi.stubGlobal('api', { shell: { openUrl }, orcaProfiles: { confirmServerSignIn } })
+    const prompt = {
+      kind: 'approve-in-browser' as const,
+      verificationUrl: 'https://login.onorca.dev/connect/ABCDEFGHJKLM',
+      userCode: 'ABCD-2345',
+      machineLabel: 'ubuntu-vm',
+      expiresAt: 1_700_000_000_000
+    }
+    const flow = {
+      flowId: 'flow-confirm',
+      provider: 'sign-in' as const,
+      revision: 1,
+      phase: 'waiting' as const,
+      prompt
+    }
+    const first = await resolveWaitingSignInPrompt('runtime:ubuntu-ssh', flow, false, null)
+    expect(first.kind).toBe('show')
+    expect(order).toEqual(['confirm', 'open'])
+    expect(confirmServerSignIn).toHaveBeenCalledWith({
+      verificationUrl: prompt.verificationUrl,
+      userCode: prompt.userCode
+    })
+
+    await resolveWaitingSignInPrompt('runtime:ubuntu-ssh', flow, true, prompt)
+    expect(confirmServerSignIn).toHaveBeenCalledOnce()
+  })
+
   it('loads the configured staging origin when orcaProfileAuthStatus is still null at startup', async () => {
     const openUrl = vi.fn().mockResolvedValue(undefined)
     const authStatus = vi.fn().mockResolvedValue({

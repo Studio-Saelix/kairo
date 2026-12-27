@@ -13,6 +13,7 @@ import { consoleLiveStream } from '../console/console-live.js'
 import { revokeMachine } from '../console/console-store.js'
 import { loadMigrations, migrate } from '../db/migrate.js'
 import { createDatabase, type Database } from '../db/pool.js'
+import { createTeamFor } from '../teams/team-store.js'
 import { createLogger } from '../logger.js'
 import { runRetention } from '../maintenance/retention.js'
 import { listReportingHosts, listWork } from './work-store.js'
@@ -57,7 +58,9 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
       `INSERT INTO accounts (email, password_hash, totp_secret) VALUES ($1, 'x', 'x') RETURNING id`,
       [`${randomUUID()}@example.test`]
     )
-    return String(inserted.rows[0]?.id)
+    const id = String(inserted.rows[0]?.id)
+    await createTeamFor(db, { accountId: id, name: null, fallbackName: 'Team' })
+    return id
   }
 
   const report = (body: Record<string, unknown>, bearer = token): Promise<Response> =>

@@ -1,4 +1,5 @@
 import type { Database, Queryable } from '../db/pool.js'
+import { pruneServerRequests } from '../identity/server-sign-in-store.js'
 import { WORK_RETENTION_DAYS } from '../work/work-store.js'
 
 // The only place the audit retention is defined. Nothing outside this module supplies a number.
@@ -15,6 +16,7 @@ export type RetentionCounts = Readonly<{
   webhookDeliveries: number
   consoleSessions: number
   closedWork: number
+  serverRequests: number
 }>
 
 export type MaintenanceCounts = RetentionCounts & Readonly<{ auditEvents: number }>
@@ -62,6 +64,7 @@ export async function runRetention(db: Database): Promise<RetentionCounts> {
       `DELETE FROM host_work WHERE closed_at < now() - $1 * interval '1 day'`,
       [WORK_RETENTION_DAYS]
     )
+    const serverRequests = await pruneServerRequests(tx)
     return {
       authCodes,
       refreshTokens,
@@ -70,7 +73,8 @@ export async function runRetention(db: Database): Promise<RetentionCounts> {
       githubPendingLinks,
       webhookDeliveries,
       consoleSessions,
-      closedWork
+      closedWork,
+      serverRequests
     }
   })
 }

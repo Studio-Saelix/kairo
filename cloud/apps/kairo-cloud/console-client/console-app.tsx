@@ -263,6 +263,7 @@ if (root !== null) {
         viewer={{
           email: metaContent('console-email'),
           name: metaContent('console-name'),
+          team: metaContent('console-team'),
           operator: metaContent('console-operator') === 'true',
           csrfToken: metaContent('csrf-token')
         }}

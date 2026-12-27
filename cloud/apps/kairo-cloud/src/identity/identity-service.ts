@@ -3,16 +3,14 @@ import { Hono, type Context } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod'
 import type { Config } from '../config.js'
-import type { Database } from '../db/pool.js'
+import type { Database, Queryable } from '../db/pool.js'
 import {
   SecretBoxError,
   openSecretText,
   sealSecret,
   decodeEncryptionKey
 } from '../auth/secret-box.js'
-import { verifyPassword } from '../auth/password.js'
-import { FailureBackoff, Semaphore, SemaphoreBusyError } from '../auth/rate-limit.js'
-import { verifyTotpStep } from '../auth/totp.js'
+import { FailureBackoff } from '../auth/rate-limit.js'
 import { BearerError, verifyBearer } from '../auth/jwt.js'
 import {
   ACCESS_AUDIENCE,
@@ -34,14 +32,16 @@ import {
 import { createRequestToken, derivePageSecret, verifyRequestToken } from './request-token.js'
 import { isHostProof, verifyHostProof, type HostProof } from './host-proof.js'
 import { clientIpFrom } from './client-ip.js'
+import { createCredentialCheck } from './credential-check.js'
+import { mountServerSignIn, SERVER_CLIENT_ID } from './server-sign-in-service.js'
+import { machineOfServerCode } from './server-sign-in-store.js'
+import { teamOf } from '../teams/team-store.js'
 import {
-  advanceTotpStep,
   consumeAuthCode,
   consumeHostProofNonce,
   countLiveHostKeys,
   countLiveMachines,
   createSessionFamily,
-  findAccountByEmail,
   findAccountById,
   findLiveRefreshForAccount,
   findSessionForFamily,
@@ -55,12 +55,15 @@ import {
   loadRefreshTokenForUpdate,
   lockAccount,
   lockMachine,
+  lockSignIn,
   markAccountLogin,
   markGraceReplayed,
   markRefreshUsed,
+  reinstateMachine,
   revokeFamily,
   revokeHostKeysForMachine,
   setRefreshSuccessor,
+  tieSignIn,
   touchHostKey,
   touchMachine,
   touchSession,
@@ -78,14 +81,7 @@ export const MAX_HOST_KEYS_PER_ACCOUNT = 20
 export const MAX_MACHINES_PER_ACCOUNT = 20
 export const MAX_JSON_BODY_BYTES = 64 * 1024
 export const MAX_FORM_BODY_BYTES = 8 * 1024
-export const MAX_PASSWORD_LENGTH = 1024
-export const MAX_TOTP_LENGTH = 16
-export const MAX_EMAIL_LENGTH = 320
 const SIGN_IN_PAGE_TTL_MS = 10 * 60_000
-
-// A real scrypt hash of a random value, so an unknown account costs one hash like a known one.
-const DUMMY_PASSWORD_HASH =
-  'scrypt$32768$8$1$64$LgMVakGZhNEdqd/CMOGX3w==$Ps8rCt5BOI3n3QilH85bp22f2IjH+U6OsFkxzYqNfxK2E4h20X9WtCV9TSNU2D7grdA2WyNSyMQg+iGQ7qU0RA=='
 
 const CONTROL = /[\u0000-\u001f\u007f]/
 const CONTROL_GLOBAL = /[\u0000-\u001f\u007f]/g
@@ -157,13 +153,13 @@ export type AuthorizationRedemption =
 export async function redeemAuthorizationCode(
   deps: Readonly<{ db: Database; now: () => number }>,
   input: AuthorizationRedemptionInput,
-  expectedClientId: string
+  expectedClientIds: readonly string[]
 ): Promise<AuthorizationRedemption> {
   const consumed = await consumeAuthCode(deps.db, sha256(input.code))
   if (!consumed) return { ok: false, status: 400, code: 'invalid_grant' }
   // The row is the source of truth for the client; every mismatch is one indistinguishable error.
   if (
-    consumed.clientId !== expectedClientId ||
+    !expectedClientIds.includes(consumed.clientId) ||
     !safeEqual(pkceChallenge(input.codeVerifier), consumed.codeChallenge) ||
     consumed.redirectUri !== input.redirectUri ||
     consumed.state !== input.state ||
@@ -185,15 +181,16 @@ function sessionFlags(now: number) {
   }
 }
 
-function cloudSummary(account: AccountRow, config: Config) {
+async function cloudSummary(db: Queryable, account: AccountRow, config: Config) {
+  const team = await teamOf(db, account.id, config.auth)
   // Single-profile v1: the account is the profile, so both ids are the same stable value.
   return {
     cloudProfileId: account.id,
     userId: account.id,
     email: account.email,
     ...(account.displayName ? { displayName: account.displayName } : {}),
-    activeOrgId: config.auth.organizationId,
-    activeOrgName: config.auth.organizationName,
+    activeOrgId: team.orgId,
+    activeOrgName: team.name,
     linkedAt: account.createdAt.getTime()
   }
 }
@@ -202,7 +199,7 @@ type SessionPayload = Readonly<{
   accessToken: string
   refreshToken: string
   expiresAt: number
-  cloud: ReturnType<typeof cloudSummary>
+  cloud: Awaited<ReturnType<typeof cloudSummary>>
   organizations: readonly unknown[]
   capabilities: ReturnType<typeof sessionFlags>
 }>
@@ -215,10 +212,16 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
   const backoff =
     deps.backoff ??
     new FailureBackoff({ threshold: 5, baseDelayMs: 30_000, maxDelayMs: 15 * 60_000, now })
-  const scryptSemaphore = new Semaphore(2, { maxQueue: 64, timeoutMs: 5_000 })
+  const credentials = createCredentialCheck({
+    db,
+    logger,
+    encryptionKey: deps.encryptionKey,
+    backoff,
+    trustedProxyHops: config.auth.trustedProxyHops,
+    now
+  })
   const maxHostKeys = deps.maxHostKeysPerAccount ?? MAX_HOST_KEYS_PER_ACCOUNT
   const maxMachines = deps.maxMachinesPerAccount ?? MAX_MACHINES_PER_ACCOUNT
-  let dummyHash: Promise<string> | null = null
 
   const router = new Hono()
 
@@ -290,7 +293,7 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     accessToken: input.access.token,
     refreshToken: input.refreshToken,
     expiresAt: input.access.expiresAt,
-    cloud: cloudSummary(input.account, config),
+    cloud: await cloudSummary(db, input.account, config),
     organizations: [],
     capabilities: sessionFlags(now())
   })
@@ -335,14 +338,6 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
       incoming?.socket?.remoteAddress,
       config.auth.trustedProxyHops
     )
-  }
-
-  const backoffKeysFor = (email: string, ip: string | null): string[] => {
-    const keys = [`email:${email.toLowerCase()}`]
-    // With no trusted proxy, every caller shares the proxy's socket address; an IP bucket then
-    // locks out unrelated users instead of isolating an attacker.
-    if (config.auth.trustedProxyHops > 0) keys.push(`ip:${ip ?? 'unknown'}`)
-    return keys
   }
 
   const authCookieValue = (accountId: string, expiresAt: number): string => {
@@ -436,116 +431,40 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     }
 
     const email = (body.email ?? '').trim()
-    const password = body.password ?? ''
-    const totp = (body.totp ?? '').trim()
-    if (!email || !password || !totp) {
-      return html(
-        c,
-        400,
-        renderSignInPage({ request, userCode, csrf, error: 'Email, password and code are required.' })
-      )
-    }
-    // Cap the fields before scrypt sees them; the form body itself is already size-limited.
-    if (email.length > MAX_EMAIL_LENGTH || password.length > MAX_PASSWORD_LENGTH || totp.length > MAX_TOTP_LENGTH) {
-      return html(c, 400, renderErrorPage('The sign-in form is not valid.'))
-    }
-
-    const ip = clientIp(c)
-    const backoffKeys = backoffKeysFor(email, ip)
-    const waitMs = Math.max(...backoffKeys.map((key) => backoff.retryAfterMs(key)))
-    if (waitMs > 0) {
-      const seconds = Math.ceil(waitMs / 1000)
-      return html(
-        c,
-        429,
-        renderSignInPage({
-          request,
-          userCode,
-          csrf,
-          email,
-          error: `Too many attempts. Try again in ${seconds} second${seconds === 1 ? '' : 's'}.`
-        }),
-        { 'Retry-After': String(seconds) }
-      )
-    }
-
-    const account = await findAccountByEmail(db, email)
-    const stored = account?.passwordHash ?? DUMMY_PASSWORD_HASH
-    let verified: boolean
-    try {
-      verified = await scryptSemaphore.run(() => verifyPassword(password, stored))
-    } catch (caught) {
-      if (!(caught instanceof SemaphoreBusyError)) throw caught
-      logger.warn('scrypt queue saturated', { reason: caught.message })
-      return html(
-        c,
-        503,
-        renderErrorPage('Sign-in is busy. Try again shortly.'),
-        { 'Retry-After': '5' }
-      )
-    }
-    if (!account || !verified) {
-      for (const key of backoffKeys) backoff.recordFailure(key)
-      await safeAudit(db, logger, { accountId: account?.id ?? null, kind: 'sign_in_failed' })
-      return html(
-        c,
-        401,
-        renderSignInPage({ request, userCode, csrf, email, error: 'Invalid email or password.' })
-      )
-    }
-    if (account.disabledAt) {
-      for (const key of backoffKeys) backoff.recordFailure(key)
-      return html(c, 403, renderErrorPage('This account is disabled.'))
-    }
-
-    let secret: string
-    try {
-      secret = openSecretText(deps.encryptionKey, account.totpSecret)
-    } catch (caught) {
-      if (!(caught instanceof SecretBoxError)) throw caught
-      logger.error('stored TOTP secret could not be decrypted', { accountId: account.id })
-      return html(c, 500, renderErrorPage('Sign-in is temporarily unavailable.'))
-    }
-    const totpStep = verifyTotpStep(secret, totp, now())
-    if (totpStep === null) {
-      for (const key of backoffKeys) backoff.recordFailure(key)
-      await safeAudit(db, logger, { accountId: account.id, kind: 'totp_failed' })
-      return html(
-        c,
-        401,
-        renderSignInPage({ request, userCode, csrf, email, error: 'Invalid authentication code.' })
-      )
-    }
-
-    for (const key of backoffKeys) backoff.recordSuccess(key)
     const code = randomToken()
-    const accepted = await db.withTransaction(async (tx) => {
-      // One transaction with the step advance: two sign-ins cannot both spend the same code step.
-      if (!(await advanceTotpStep(tx, account.id, totpStep))) return false
-      await insertAuthCode(tx, {
-        codeHash: sha256(code),
-        accountId: account.id,
-        clientId: request.clientId,
-        codeChallenge: request.codeChallenge,
-        redirectUri: request.redirectUri,
-        nonce: request.nonce,
-        state: request.state,
-        scope: request.scope,
-        localProfileId: request.localProfileId,
-        ttlSeconds: AUTH_CODE_TTL_MS / 1000
-      })
-      await markAccountLogin(tx, account.id)
-      return true
-    })
-    if (!accepted) {
-      for (const key of backoffKeys) backoff.recordFailure(key)
-      await safeAudit(db, logger, { accountId: account.id, kind: 'totp_replayed' })
+    const result = await credentials.password(
+      { email, password: body.password ?? '', totp: (body.totp ?? '').trim(), ip: clientIp(c) },
+      async (tx, { id }) => {
+        await insertAuthCode(tx, {
+          codeHash: sha256(code),
+          accountId: id,
+          clientId: request.clientId,
+          codeChallenge: request.codeChallenge,
+          redirectUri: request.redirectUri,
+          nonce: request.nonce,
+          state: request.state,
+          scope: request.scope,
+          localProfileId: request.localProfileId,
+          ttlSeconds: AUTH_CODE_TTL_MS / 1000
+        })
+        await markAccountLogin(tx, id)
+      }
+    )
+    if (!result.ok) {
+      const headers =
+        result.retryAfterSeconds === undefined
+          ? undefined
+          : { 'Retry-After': String(result.retryAfterSeconds) }
       return html(
         c,
-        401,
-        renderSignInPage({ request, userCode, csrf, email, error: 'Invalid authentication code.' })
+        result.status,
+        result.show === 'stop'
+          ? renderErrorPage(result.message)
+          : renderSignInPage({ request, userCode, csrf, email, error: result.message }),
+        headers
       )
     }
+    const { account } = result
     await safeAudit(db, logger, { accountId: account.id, kind: 'sign_in' })
 
     const target = new URL(request.redirectUri)
@@ -566,16 +485,25 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     const body = SessionBody.safeParse(await readJson(c))
     if (!body.success) return error(c, 400, 'invalid_request')
 
-    // The desktop endpoint only redeems codes it minted; a console code must use the console callback.
-    const redeemed = await redeemAuthorizationCode({ db, now }, body.data, 'orca-desktop')
+    // Codes for Kairo on a machine only; a console code must use the console callback.
+    const redeemed = await redeemAuthorizationCode({ db, now }, body.data, [
+      'orca-desktop',
+      SERVER_CLIENT_ID
+    ])
     if (!redeemed.ok) return error(c, redeemed.status, redeemed.code)
     const account = redeemed.account
+    const server =
+      redeemed.clientId === SERVER_CLIENT_ID
+        ? await machineOfServerCode(db, sha256(body.data.code))
+        : null
 
     const access = await issueAccessToken(account.id)
     const refreshToken = randomToken()
     await db.withTransaction((tx) =>
       createSessionFamily(tx, {
         accountId: account.id,
+        clientId: redeemed.clientId,
+        machine: server,
         refreshTokenHash: sha256(refreshToken),
         refreshTokenCiphertext: sealSecret(deps.encryptionKey, refreshToken),
         refreshExpiresInSeconds: REFRESH_TOKEN_TTL_SECONDS,
@@ -727,7 +655,7 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     const account = await findAccountById(db, auth.sub)
     if (!account || account.disabledAt) return error(c, 401, 'invalid_token')
     return json(c, 200, {
-      cloud: cloudSummary(account, config),
+      cloud: await cloudSummary(db, account, config),
       organizations: [],
       capabilities: sessionFlags(now())
     })
@@ -738,11 +666,14 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     if (!auth.ok) return auth.response
     const body = ProfileBody.safeParse(await readJson(c))
     if (!body.success) return error(c, 400, 'invalid_request')
-    if (body.data.orgId !== undefined && body.data.orgId !== config.auth.organizationId) {
-      return error(c, 404, 'unknown_org')
-    }
     const account = await findAccountById(db, auth.sub)
     if (!account || account.disabledAt) return error(c, 401, 'invalid_token')
+    if (
+      body.data.orgId !== undefined &&
+      body.data.orgId !== (await teamOf(db, account.id, config.auth)).orgId
+    ) {
+      return error(c, 404, 'unknown_org')
+    }
     const live = await findLiveRefreshForAccount(db, sha256(body.data.refreshToken), account.id)
     if (!live) return error(c, 401, 'invalid_refresh_token')
 
@@ -774,11 +705,13 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     if (!auth.ok) return auth.response
     const body = OrgBody.safeParse(await readJson(c))
     if (!body.success) return error(c, 400, 'invalid_request')
-    if (body.data.orgId !== config.auth.organizationId) return error(c, 404, 'unknown_org')
     const account = await findAccountById(db, auth.sub)
     if (!account || account.disabledAt) return error(c, 401, 'invalid_token')
+    if (body.data.orgId !== (await teamOf(db, account.id, config.auth)).orgId) {
+      return error(c, 404, 'unknown_org')
+    }
     return json(c, 200, {
-      cloud: cloudSummary(account, config),
+      cloud: await cloudSummary(db, account, config),
       organizations: [],
       capabilities: sessionFlags(now())
     })
@@ -818,19 +751,12 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     const account = await findAccountById(db, auth.sub)
     if (!account || account.disabledAt) return error(c, 401, 'invalid_token')
 
-    const existing = await db.query(
-      'SELECT revoked_at FROM machines WHERE account_id = $1 AND machine_id = $2',
-      [account.id, machineId]
-    )
-    if (existing.rows[0] && existing.rows[0].revoked_at !== null) {
-      return error(c, 403, 'machine_mismatch')
-    }
-
     return mintConnectorToken(c, {
       account,
       machineId,
       proof: isHostProof(hostKey) ? hostKey : undefined,
       hasProofField: hostKey !== undefined,
+      familyId: auth.familyId,
       sessionCreatedAt: auth.createdAt
     })
   })
@@ -842,6 +768,7 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
       machineId: string
       proof: HostProof | undefined
       hasProofField: boolean
+      familyId: string
       sessionCreatedAt: Date
     }
   ): Promise<Response> {
@@ -870,13 +797,36 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     const outcome = await db.withTransaction(async (tx) => {
       // Serialises the account-wide key cap and first-bind decisions across concurrent mints.
       if (!(await lockAccount(tx, account.id))) return 'invalid_token' as const
+      const signIn = await lockSignIn(tx, input.familyId)
+      if (!signIn) {
+        return 'invalid_token' as const
+      }
+      // One sign-in connects one machine, or revoking that machine could leave the sign-in at work.
+      if (signIn.machineId !== null && signIn.machineId !== machineId) {
+        return 'machine_mismatch' as const
+      }
       let machine = await lockMachine(tx, account.id, machineId)
-      if (machine?.revokedAt) return 'machine_mismatch' as const
+      if (machine?.revokedAt) {
+        // Only signing in again after the revoke brings a machine back. An older sign-in just showed
+        // which machine it belongs to, so it ends here.
+        if (!sessionFresh || signIn.createdAt.getTime() <= machine.revokedAt.getTime()) {
+          await revokeFamily(tx, input.familyId, 'machine_revoked')
+          return 'machine_mismatch' as const
+        }
+        if ((await countLiveMachines(tx, account.id)) >= maxMachines) {
+          return 'machine_limit' as const
+        }
+        await reinstateMachine(tx, account.id, machineId)
+        await insertAuditEvent(tx, { accountId: account.id, machineId, kind: 'machine_reinstated' })
+      }
       if (!machine) {
         if ((await countLiveMachines(tx, account.id)) >= maxMachines) {
           return 'machine_limit' as const
         }
-        machine = await insertMachine(tx, account.id, machineId, {})
+        machine = await insertMachine(tx, account.id, machineId, {
+          ...(signIn.label === null ? {} : { name: signIn.label }),
+          ...(signIn.platform === null ? {} : { platform: signIn.platform })
+        })
         // Another transaction may have won the insert; re-read it under the same lock.
         if (!machine) machine = await lockMachine(tx, account.id, machineId)
         if (!machine) return 'machine_mismatch' as const
@@ -911,6 +861,9 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
         await touchHostKey(tx, match.id)
       }
 
+      if (signIn.machineId === null) {
+        await tieSignIn(tx, input.familyId, machineId)
+      }
       await touchMachine(tx, account.id, machineId)
       await insertAuditEvent(tx, {
         accountId: account.id,
@@ -937,6 +890,23 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     })
     return json(c, 200, { connectorToken: token.token, expiresAt: token.expiresAt })
   }
+
+  mountServerSignIn(router, {
+    db,
+    logger,
+    publicBaseUrl: config.publicBaseUrl,
+    pageSecret,
+    credentials,
+    authCodeTtlSeconds: AUTH_CODE_TTL_MS / 1000,
+    clientIp,
+    sessionAuth,
+    jsonBody,
+    formBody,
+    readJson,
+    json,
+    html,
+    now
+  })
 
   // ---- JWKS ------------------------------------------------------------------------------
 

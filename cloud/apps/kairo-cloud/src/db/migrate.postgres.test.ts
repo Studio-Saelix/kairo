@@ -63,6 +63,7 @@ describe.skipIf(!databaseUrl)('migrations against PostgreSQL', () => {
       'machines',
       'refresh_tokens',
       'schema_migrations',
+      'server_sign_in_requests',
       'session_families',
       'sessions',
       'skill_idempotency',
@@ -70,6 +71,8 @@ describe.skipIf(!databaseUrl)('migrations against PostgreSQL', () => {
       'skill_package_versions',
       'skill_packages',
       'skill_shares',
+      'team_members',
+      'teams',
       'webhook_deliveries'
     ])
 

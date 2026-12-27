@@ -61,6 +61,7 @@ export function createWebOrcaProfilesApi(): Partial<PreloadApi> {
         activeProfileId: DEFAULT_LOCAL_ORCA_PROFILE_ID,
         profiles: [createDefaultLocalOrcaProfile(0)]
       }),
+      confirmServerSignIn: async () => {},
       selectOrg: async () => ({
         status: 'unconfigured',
         auth: await webOrcaProfileAuthStatus()

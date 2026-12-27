@@ -16,6 +16,7 @@ import { base32Encode, totpAt } from '../auth/totp.js'
 import { parseConfig, type Config } from '../config.js'
 import { latestVersion, loadMigrations, migrate } from '../db/migrate.js'
 import { createDatabase, type Database } from '../db/pool.js'
+import { createTeamFor } from '../teams/team-store.js'
 import { createLogger } from '../logger.js'
 import { createApp } from '../server.js'
 import { createArtifactBlobStore } from '../artifacts/artifact-blob-store.js'
@@ -101,6 +102,7 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
        VALUES ($1, $2, $3, $4, $5) RETURNING id`,
       [id, email, email.split('@')[0], passwordHash, sealSecret(encryptionKey, secret)]
     )
+    await createTeamFor(db, { accountId: id, name: null, fallbackName: 'Team' })
     return String(inserted.rows[0]?.id)
   }
 
@@ -562,7 +564,7 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     ).toBeNull()
   })
 
-  it('revoked machine cannot mint a connector token', async () => {
+  it('revoked machine cannot mint a connector token or use its sign-in', async () => {
     const signed = await consoleSignIn('a@example.test', SECRET_A)
     const access = await signJwt(keys, {
       audience: ACCESS_AUDIENCE,
@@ -575,6 +577,8 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     await db.withTransaction((tx) =>
       createSessionFamily(tx, {
         accountId: accountA,
+        clientId: 'orca-desktop',
+        machine: null,
         refreshTokenHash: sha256(randomBytes(8)),
         refreshTokenCiphertext: Buffer.from([0]),
         refreshExpiresInSeconds: 3600,
@@ -625,8 +629,9 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     )
     expect(revoked.status).toBe(200)
     const after = await mint('machine-a')
-    expect(after.status).toBe(403)
-    expect(((await after.json()) as Json).error).toBe('machine_mismatch')
+    // Its sign-in ended with it, so not even the account's own routes answer.
+    expect(after.status).toBe(401)
+    expect(((await after.json()) as Json).error).toBe('invalid_token')
   })
 
   it('never lets one account read another account rows through any endpoint', async () => {

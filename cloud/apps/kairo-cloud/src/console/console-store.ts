@@ -1,4 +1,5 @@
 import type { Database, Queryable, Row } from '../db/pool.js'
+import { revokeHostKeysForMachine, revokeSignInsForMachine } from '../identity/identity-store.js'
 import { forgetHostWork } from '../work/work-store.js'
 
 // How long a replaced token stays usable for a request already in flight with the old cookie.
@@ -22,7 +23,7 @@ const asStringOrNull = (value: unknown): string | null =>
 
 export async function insertConsoleFamily(tx: Queryable, accountId: string): Promise<string> {
   const result = await tx.query(
-    'INSERT INTO session_families (account_id) VALUES ($1) RETURNING id',
+    `INSERT INTO session_families (account_id, client_id) VALUES ($1, 'kairo-console') RETURNING id`,
     [accountId]
   )
   return String(result.rows[0]?.id)
@@ -140,6 +141,20 @@ function toSession(row: Row): ConsoleSessionRow {
   }
 }
 
+/** Whose console session a browser holds, for a page outside the console. It never renews the session. */
+export async function findConsoleAccount(db: Queryable, tokenHash: Buffer): Promise<string | null> {
+  const result = await db.query(
+    `SELECT cs.account_id FROM console_sessions cs
+       JOIN session_families sf ON sf.id = cs.family_id
+       JOIN accounts a ON a.id = cs.account_id
+      WHERE (cs.token_hash = $1
+         OR (cs.previous_token_hash = $1 AND cs.previous_token_valid_until > now()))
+        AND ${LIVE_SESSION}`,
+    [tokenHash]
+  )
+  return result.rows[0] ? String(result.rows[0].account_id) : null
+}
+
 // For a held stream, which presents its cookie once and must still end with its session.
 export async function isConsoleSessionLive(db: Queryable, id: string): Promise<boolean> {
   const result = await db.query(
@@ -184,8 +199,8 @@ export async function liveMachineExists(
   return result.rows.length > 0
 }
 
-// Sets machines.revoked_at once and drops what the machine reported; false means it was missing or
-// already revoked. The caller revokes the machine's host keys in the same transaction.
+// Ends a machine: its connection, keys, sign-ins and what it reported. False means it was missing or
+// already revoked.
 export async function revokeMachine(
   tx: Queryable,
   accountId: string,
@@ -200,6 +215,8 @@ export async function revokeMachine(
   if (result.rows.length === 0) {
     return false
   }
+  await revokeHostKeysForMachine(tx, accountId, machineId)
+  await revokeSignInsForMachine(tx, accountId, machineId)
   await forgetHostWork(tx, { accountId, machineId })
   return true
 }

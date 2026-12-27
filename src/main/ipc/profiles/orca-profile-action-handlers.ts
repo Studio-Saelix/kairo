@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import { z } from 'zod'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
   CreateLocalOrcaProfileArgs,
@@ -32,8 +33,11 @@ import {
   flushActiveProfileBeforeFileMutation,
   flushActiveProfileBeforeRelaunch
 } from '../../orca-profiles/storage/profile-persistence-deadline'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
+import type { BotInviteCloudCall } from '../../bots/team-share/bot-invite-email'
+import { confirmServerSignIn } from '../../orca-profiles/cloud-auth/confirm-server-sign-in'
 import { cancelOrcaCloudSignIn } from '../../orca-profiles/cloud-auth/profile-cloud-sign-in-progress'
 import { isSignInRequiredByManagedPolicy } from '../../orca-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './orca-profile-id-arg'
@@ -41,9 +45,15 @@ import { scheduleProfileRelaunch } from './orca-profile-relaunch'
 import { transferProjectArgsFromUnknown } from './orca-profile-project-transfer-args'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
+const ServerSignInConfirmationArgs = lazyZodSchema(() =>
+  z.object({ verificationUrl: z.string().max(2_048), userCode: z.string().max(32) })
+)
+
 export type RegisterOrcaProfileHandlersOptions = {
   onBeforeRelaunch?: () => void | Promise<void>
   onRelaunchCommitted?: () => void
+  /** Null in a build without Kairo Cloud. */
+  accountCloudCall?: () => BotInviteCloudCall | null
 }
 
 function findProjectsByPathArgsFromUnknown(args: unknown): FindOrcaProfileProjectsByPathArgs {
@@ -244,6 +254,17 @@ export function registerOrcaProfileActionHandlers(
 
   ipc.handle('orcaProfiles:signOutCurrent', (): Promise<SignOutCurrentOrcaProfileResult> =>
     orcaAccount.signOut()
+  )
+
+  ipc.handle(
+    'orcaProfiles:confirmServerSignIn',
+    async (_event, rawArgs: unknown): Promise<void> => {
+      const confirmation = ServerSignInConfirmationArgs.safeParse(rawArgs)
+      const call = options.accountCloudCall?.()
+      if (call && confirmation.success) {
+        await confirmServerSignIn(call, confirmation.data)
+      }
+    }
   )
 
   ipc.handle(

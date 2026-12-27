@@ -110,6 +110,8 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     await db.withTransaction((tx) =>
       createSessionFamily(tx, {
         accountId,
+        clientId: 'orca-desktop',
+        machine: null,
         refreshTokenHash: randomBytes(32),
         refreshTokenCiphertext: Buffer.from([0]),
         refreshExpiresInSeconds: 3600,

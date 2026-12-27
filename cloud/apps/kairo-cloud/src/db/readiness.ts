@@ -16,6 +16,9 @@ const UNDEFINED_TABLE = '42P01'
 // A restore can restore the ledger but omit a table; the version alone is not a working schema.
 export const REQUIRED_TABLES = [
   'accounts',
+  'teams',
+  'team_members',
+  'server_sign_in_requests',
   'auth_codes',
   'sessions',
   'session_families',

@@ -32,4 +32,4 @@ Two properties are part of the decision because the security review showed the d
 
 - We own authentication code, which is the highest-risk code in the service. Mitigations: standard libraries only, a small surface, an independent security review before deployment, and integration tests for replay, PKCE mismatch, refresh reuse and token forgery.
 - Replacing this module with an OIDC provider later stays possible: the endpoints and token shapes are the interface, so an adapter can sit in front of a real IdP.
-- Single-tenant by design: no public sign-up, accounts created by an operator command.
+- No public sign-up: accounts are created by an operator command. Each account has a team of its own, as [ADR-0013](./0013-teams-and-connected-computers.md) decides; this first allowed a single customer.

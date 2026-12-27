@@ -3,6 +3,7 @@ import type {
   AccountDeletionStartArgs,
   AccountDeletionStartResult
 } from '../../../shared/orca-profiles/account-deletion'
+import type { ServerSignInConfirmation } from '../../../shared/orca-account-server-sign-in'
 import type {
   OrcaCloudSignInProgress,
   ConnectCurrentOrcaProfileResult,
@@ -50,6 +51,8 @@ export type OrcaProfileApi = {
   cancelSignIn: () => Promise<void>
   refreshAuth: () => Promise<RefreshCurrentOrcaProfileAuthResult>
   signOutCurrent: () => Promise<SignOutCurrentOrcaProfileResult>
+  /** Best effort, before the approval page of a server sign-in this window started opens. */
+  confirmServerSignIn: (args: ServerSignInConfirmation) => Promise<void>
   selectOrg: (args: SelectOrcaProfileOrgArgs) => Promise<SelectOrcaProfileOrgResult>
   accountDeletionPreview: () => Promise<AccountDeletionPreviewResult>
   accountDeletionStart: (args: AccountDeletionStartArgs) => Promise<AccountDeletionStartResult>

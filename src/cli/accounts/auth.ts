@@ -115,7 +115,7 @@ export async function runAuthLogin(
           '',
           `  ${prompt.verificationUrl}`,
           '',
-          `and check that it shows this code:  ${prompt.userCode}`,
+          `and enter this code if the page asks for it:  ${prompt.userCode}`,
           ...(warning ? ['', warning] : []),
           '',
           'Waiting for you to approve… (Ctrl+C to cancel)',

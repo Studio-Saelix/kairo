@@ -82,11 +82,18 @@ export async function openBotHostApprovalPage(url: string): Promise<OpenApproval
 
 /** Validates a waiting approval URL on every revision, and opens the browser on the first. */
 export async function ensureBotHostApprovalPrompt(
-  url: string,
+  { verificationUrl, userCode }: OrcaAccountApprovalPrompt,
   opened: boolean
 ): Promise<OpenApprovalPageResult> {
-  const check = validateBotHostApprovalUrl(url, await loadConfiguredSignInOrigin())
-  return !check.ok || opened ? check : await openBotHostApprovalPage(url)
+  const check = validateBotHostApprovalUrl(verificationUrl, await loadConfiguredSignInOrigin())
+  if (!check.ok || opened) {
+    return check
+  }
+  // This window started the sign-in, so its page needn't ask for the code; without this it does.
+  await window.api?.orcaProfiles
+    ?.confirmServerSignIn?.({ verificationUrl, userCode })
+    .catch(() => undefined)
+  return await openBotHostApprovalPage(verificationUrl)
 }
 
 /** Message shown when a host returns a sign-in prompt older than approve-in-browser. */
@@ -117,7 +124,7 @@ export async function resolveWaitingSignInPrompt(
   if (!isOrcaAccountApprovalPrompt(flow.prompt)) {
     return { kind: 'fail', error: botHostUpdateRequiredError(hostId) }
   }
-  const result = await ensureBotHostApprovalPrompt(flow.prompt.verificationUrl, opened)
+  const result = await ensureBotHostApprovalPrompt(flow.prompt, opened)
   if (!result.ok) {
     return { kind: 'fail', error: result.error }
   }

@@ -87,10 +87,26 @@ export function readableKind(kind: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+const AUDIT_NAMES: Readonly<Record<string, string>> = {
+  host_request_approved: 'Computer allowed to join',
+  host_request_refused: 'Computer refused',
+  host_request_locked: 'Join request closed after wrong codes',
+  host_key_bound: 'Computer connected',
+  machine_reinstated: 'Revoked computer came back',
+  console_machine_revoked: 'Computer revoked'
+}
+
+/** Names of the entries whose stored kind doesn't say enough by itself. */
+export function auditName(kind: string): string {
+  return AUDIT_NAMES[kind] ?? readableKind(kind)
+}
+
 const PLATFORMS: Readonly<Record<string, string>> = {
   linux: 'Linux',
   darwin: 'macOS',
-  win32: 'Windows'
+  macos: 'macOS',
+  win32: 'Windows',
+  windows: 'Windows'
 }
 
 export function platformName(platform: string | null): string {
