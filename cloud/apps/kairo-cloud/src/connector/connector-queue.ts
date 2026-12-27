@@ -1,9 +1,15 @@
 import { randomUUID } from 'node:crypto'
-import { CONNECTOR_LIMITS, CONNECTOR_PLACE_SOURCES } from '@orca-cloud/connector-contract'
+import {
+  CONNECTOR_LIMITS,
+  CONNECTOR_PLACE_SOURCES,
+  CONSOLE_GROUP_FEATURES,
+  CONSOLE_SOURCE
+} from '@orca-cloud/connector-contract'
 import type { ConnectorInboxConversation } from '@orca-cloud/connector-contract'
 import { insertAuditEvent } from '../identity/identity-store.js'
 import type { Database, Queryable } from '../db/pool.js'
 import type { Logger } from '../logger.js'
+import { tellConsole } from '../work/work-store.js'
 
 export const DELIVERY_LEASE_MS = CONNECTOR_LIMITS.leaseMs
 export const DELIVERY_GRACE_MS = CONNECTOR_LIMITS.leasedExpiryGraceMs
@@ -18,6 +24,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const PLACE_SOURCES: readonly string[] = CONNECTOR_PLACE_SOURCES
 
 export type NewDelivery = Readonly<{
+  // The caller's own id for it, when it has to know one before the row exists.
+  id?: string
   conversation: ConnectorInboxConversation
   // The kind-specific fields the poll returns beside deliveryId, seq, expiresAt and conversation.
   payload: Record<string, unknown>
@@ -36,7 +44,7 @@ export type EnqueueResult =
   | { kind: 'enqueued'; id: string; seq: number }
   | { kind: 'duplicate' }
   | { kind: 'full'; queued: number; bytes: number }
-  | { kind: 'refused'; reason: 'no_hello' | 'source' | 'trigger' }
+  | { kind: 'refused'; reason: 'no_hello' | CapabilityRefusal }
 
 export type LeaseResult =
   | { kind: 'ok'; first: boolean; deliveries: QueuedDelivery[] }
@@ -58,6 +66,11 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const stringList = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
 
+const kindOf = (payload: Record<string, unknown>): string | undefined =>
+  typeof payload.kind === 'string' ? payload.kind : undefined
+
+type CapabilityRefusal = 'source' | 'trigger' | 'switched_off'
+
 type Capabilities = Readonly<{ sources: readonly string[]; features: readonly string[] }>
 
 const capabilitiesOf = (hello: unknown): Capabilities => {
@@ -68,9 +81,14 @@ const capabilitiesOf = (hello: unknown): Capabilities => {
 // The hello is the machine's promise: it takes a trigger and a place source only when it listed one.
 const capabilityRefusal = (
   capabilities: Capabilities,
-  kind: string | undefined,
+  payload: Record<string, unknown>,
   source: string | undefined
-): 'source' | 'trigger' | null => {
+): CapabilityRefusal | null => {
+  const kind = kindOf(payload)
+  if (source === CONSOLE_SOURCE) {
+    const feature = Object.entries(CONSOLE_GROUP_FEATURES).find(([group]) => group === payload.group)?.[1]
+    return feature !== undefined && capabilities.features.includes(feature) ? null : 'switched_off'
+  }
   if (kind === 'trigger' && !capabilities.features.includes('trigger')) return 'trigger'
   if (source !== undefined && PLACE_SOURCES.includes(source) && !capabilities.sources.includes(source)) {
     return 'source'
@@ -80,9 +98,6 @@ const capabilityRefusal = (
 
 const sourceOf = (conversation: unknown): string | undefined =>
   isRecord(conversation) && typeof conversation.source === 'string' ? conversation.source : undefined
-
-const kindOf = (payload: Record<string, unknown>): string | undefined =>
-  typeof payload.kind === 'string' ? payload.kind : undefined
 
 const expireUnsupported = async (
   tx: Queryable,
@@ -96,10 +111,16 @@ const expireUnsupported = async (
   if (input.ids.length === 0) return
   const updated = await tx.query(
     `UPDATE deliveries
-        SET state = 'expired', settled_at = now(), lease_until = NULL, result = $4::jsonb
+        SET state = 'expired', settled_at = now(), lease_until = NULL, result = $4::jsonb,
+            payload = payload - 'sealed'
       WHERE account_id = $1 AND machine_id = $2 AND id = ANY($3::uuid[]) AND state = 'queued'
       RETURNING id`,
-    [input.accountId, input.machineId, input.ids, JSON.stringify({ refused: 'unsupported' })]
+    [
+      input.accountId,
+      input.machineId,
+      input.ids,
+      JSON.stringify({ refused: input.reason === 'switched_off' ? input.reason : 'unsupported' })
+    ]
   )
   for (const row of updated.rows) {
     await insertAuditEvent(tx, {
@@ -149,7 +170,7 @@ export async function enqueueDeliveryIn(
   if (hello === undefined) return { kind: 'refused' as const, reason: 'no_hello' as const }
   const refusal = capabilityRefusal(
     capabilitiesOf(hello),
-    kindOf(delivery.payload),
+    delivery.payload,
     delivery.conversation.source
   )
   if (refusal !== null) return { kind: 'refused' as const, reason: refusal }
@@ -188,7 +209,7 @@ export async function enqueueDeliveryIn(
     [accountId, machineId, key]
   )
   const seq = asNumber(next.rows[0]?.seq)
-  const id = randomUUID()
+  const id = delivery.id ?? randomUUID()
   const inserted = await tx.query(
     `INSERT INTO deliveries
        (id, account_id, machine_id, conversation_key, seq, kind, dedupe_key, payload, expires_at)
@@ -287,7 +308,7 @@ export async function leaseDeliveries(
       const payload = (delivery.payload ?? {}) as Record<string, unknown>
       const reason = capabilityRefusal(
         capabilities,
-        kindOf(payload),
+        payload,
         sourceOf(payload.conversation)
       )
       if (reason !== null) {
@@ -382,10 +403,11 @@ export async function settleAcks(
     }
     const updated = await tx.query(
       `UPDATE deliveries
-          SET state = 'done', result = $4::jsonb, settled_at = now(), lease_until = NULL
+          SET state = 'done', result = $4::jsonb, settled_at = now(), lease_until = NULL,
+              payload = payload - 'sealed'
         WHERE id = $3 AND account_id = $1 AND machine_id = $2
           AND state IN ('queued', 'received')
-        RETURNING id`,
+        RETURNING id, CASE WHEN kind = 'console_action' THEN payload->>'do' END AS action`,
       [input.accountId, input.machineId, ack.deliveryId, JSON.stringify(ack.result ?? {})]
     )
     if (updated.rows[0]) {
@@ -393,13 +415,20 @@ export async function settleAcks(
         typeof ack.result === 'object' && ack.result !== null && 'outcome' in ack.result
           ? String((ack.result as { outcome: unknown }).outcome)
           : 'unknown'
+      const action = updated.rows[0].action
       settled.push({ deliveryId: ack.deliveryId, outcome })
       await insertAuditEvent(tx, {
         accountId: input.accountId,
         machineId: input.machineId,
-        kind: 'connector_delivery_settled',
+        kind:
+          typeof action === 'string'
+            ? `console_action_${outcome === 'accepted' ? 'done' : outcome}.${action}`
+            : 'connector_delivery_settled',
         detail: { deliveryId: ack.deliveryId, outcome }
       })
+      if (typeof action === 'string') {
+        await tellConsole(tx, input.accountId)
+      }
       await tx.query('SELECT pg_notify($1, $2)', [
         'kairo_delivery',
         `${input.accountId}:${input.machineId}`
@@ -418,7 +447,7 @@ export async function runConnectorMaintenance(
   return await db.withTransaction(async (tx) => {
     const expired = await tx.query(
       `UPDATE deliveries
-          SET state = 'expired', settled_at = now(), lease_until = NULL
+          SET state = 'expired', settled_at = now(), lease_until = NULL, payload = payload - 'sealed'
         WHERE state IN ${OPEN_STATES}
           AND expires_at + ($1::bigint * interval '1 millisecond') < now()`,
       [DELIVERY_GRACE_MS]

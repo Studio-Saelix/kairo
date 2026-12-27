@@ -44,7 +44,7 @@ function Sidebar({ page, console }: { page: Page; console: ConsoleContextValue }
     return work.word === 'Available' ? undefined : <small>{work.word}</small>
   }
   const details: Record<string, string> = {
-    '/admin/board': asking > 0 ? `${asking} for you` : '',
+    '/admin/inbox': asking > 0 ? `${asking} for you` : '',
     '/admin/hosts': away > 0 ? `${away} away` : '',
     '/admin/deliveries': waiting > 0 ? String(waiting) : ''
   }

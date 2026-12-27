@@ -11,8 +11,11 @@ const MESSAGES: Readonly<Record<string, string>> = {
   network: 'Could not reach Kairo Cloud. Check your connection and try again.'
 }
 
+export const stepUpMessage = (code: string): string =>
+  MESSAGES[code] ?? `The action failed (${code}). Try again.`
+
 function refused(code: string): StepUpResult {
-  return { ok: false, code, message: MESSAGES[code] ?? `The action failed (${code}). Try again.` }
+  return { ok: false, code, message: stepUpMessage(code) }
 }
 
 export async function submitStepUpAction(

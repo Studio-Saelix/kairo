@@ -1,3 +1,5 @@
+import type { ConsoleActionName } from '@orca-cloud/connector-contract'
+
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
@@ -96,8 +98,36 @@ const AUDIT_NAMES: Readonly<Record<string, string>> = {
   console_machine_revoked: 'Computer revoked'
 }
 
+export const ACTION_NAMES: Readonly<Record<ConsoleActionName, string>> = {
+  'bot.message': 'Message to a bot',
+  'bot.pause': 'Pause or resume a bot',
+  'bot.open': 'Look at a bot’s settings',
+  'bot.update': 'Change to a bot',
+  'question.answer': 'Answer to a bot',
+  'automation.open': 'Look at an automation',
+  'automation.create': 'New automation',
+  'automation.update': 'Change to an automation',
+  'automation.pause': 'Pause or resume an automation',
+  'automation.run': 'Run of an automation',
+  'automation.stop': 'Stop of a run',
+  'automation.delete': 'Delete of an automation'
+}
+
+const ACTION_ENDS: Readonly<Record<string, string>> = {
+  done: 'done',
+  refused: 'refused by the computer',
+  expired: 'not done in time',
+  unknown: 'unclear how it ended',
+  unsupported: 'not known to the computer'
+}
+
 /** Names of the entries whose stored kind doesn't say enough by itself. */
 export function auditName(kind: string): string {
+  const [, end, action] = /^console_action(?:_([a-z]+))?\.(.+)$/.exec(kind) ?? []
+  if (action !== undefined && Object.hasOwn(ACTION_NAMES, action)) {
+    const name = ACTION_NAMES[action as keyof typeof ACTION_NAMES]
+    return end === undefined ? `${name}, sent from here` : `${name}, ${ACTION_ENDS[end] ?? end}`
+  }
   return AUDIT_NAMES[kind] ?? readableKind(kind)
 }
 

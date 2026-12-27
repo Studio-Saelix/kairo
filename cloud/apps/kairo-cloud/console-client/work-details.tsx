@@ -5,31 +5,9 @@ import { Glyph, State } from './console-icons.js'
 import { agentName, count } from './console-text.js'
 import { Fact, Facts, Outside } from './page-parts.js'
 import { PullRequestNumbers, PullRequests } from './pull-requests.js'
+import { QuestionForm, QuestionHistory } from './question-form.js'
 import { botName, findWork, hostWord, isClosed, stamp, tasksOf, workState } from './work-data.js'
 import { WaitsFor, When, WorkState } from './work-parts.js'
-
-function Question({ question }: { question: NonNullable<WorkEntry['question']> }): ReactNode {
-  return (
-    <section className="question">
-      <h3>It asks you</h3>
-      {question.text !== '' && <p>{question.text}</p>}
-      {question.parts.map((part) => (
-        <div key={part.prompt}>
-          <p>{part.prompt}</p>
-          <ul>
-            {part.options.map((option, index) => (
-              <li key={option}>
-                {option}
-                {index === part.recommended && <small>Suggested</small>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      <p className="fine-print">Answer it in Kairo, on the desktop or your phone.</p>
-    </section>
-  )
-}
 
 function Tasks({ tasks }: { tasks: readonly WorkEntry[] }): ReactNode {
   const { data, select } = useConsole()
@@ -124,7 +102,8 @@ export function WorkDetails({ entry }: { entry: WorkEntry }): ReactNode {
   const tasks = entry.kind === 'objective' ? tasksOf(data, entry) : []
   return (
     <>
-      {entry.question && <Question question={entry.question} />}
+      {entry.question && <QuestionForm entry={entry} question={entry.question} heading="It asks you" />}
+      <QuestionHistory entry={entry} />
       <Facts>
         <Fact label="State">
           <WorkState entry={entry} />

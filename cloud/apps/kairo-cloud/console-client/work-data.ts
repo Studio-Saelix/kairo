@@ -1,4 +1,4 @@
-import { hostLabel, machineLabel, type ConsoleData, type WorkEntry, type WorkRow } from './console-data.js'
+import { hostLabel, machineLabel, type Bot, type ConsoleData, type WorkEntry, type WorkRow } from './console-data.js'
 import type { Tone } from './console-icons.js'
 import { formatWhen } from './console-text.js'
 
@@ -33,7 +33,7 @@ export function isClosed(entry: WorkEntry): boolean {
 }
 
 export function isWork(row: WorkRow): row is WorkEntry {
-  return row.kind !== 'bot'
+  return row.kind !== 'bot' && row.kind !== 'automation'
 }
 
 /** What has a card of its own, most urgent first: a bot's items and whole objectives. */
@@ -94,6 +94,16 @@ export function botWork(
   }
   const { tone, now, lastKnown } = BOT_STATES[row.state]
   return hostWord(data, machineId).isFresh ? { tone, word: now } : { tone: 'away', word: lastKnown }
+}
+
+/** What its computer last said, which is newer than the copy the bots' list keeps. */
+export function isBotPaused(data: ConsoleData, bot: Pick<Bot, 'machineId' | 'botId' | 'paused'>): boolean {
+  const row = data.work.body?.records.find(
+    (entry) => entry.machineId === bot.machineId && entry.id === `bot:${bot.botId}`
+  )
+  return row?.kind === 'bot' && row.state !== 'working' && row.state !== 'needs_you'
+    ? row.state === 'paused'
+    : bot.paused
 }
 
 export function botName(data: ConsoleData, machineId: string, botId: string): string | undefined {

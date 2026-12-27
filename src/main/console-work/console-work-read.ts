@@ -14,9 +14,9 @@ import type { BotItemRecord } from '../bots/bot-items-schema'
 import type { BotItemsRemote } from '../bots/bot-items-ops'
 import {
   WORK_LIMITS,
+  type WorkBotRecord,
   type WorkBotState,
-  type WorkItemRecord,
-  type WorkRecord
+  type WorkItemRecord
 } from '../../../cloud/packages/connector-contract/src/work-messages'
 import { ConsoleIssues, type ConsoleIssueRef } from './console-work-issues'
 import { readConsoleDispatch, readConsoleObjectives } from './console-work-orchestration'
@@ -43,7 +43,7 @@ export function consoleWorkReader(
   runtime: ReadRuntime,
   store: Pick<RuntimeStore, 'getWorktreeMeta' | 'getGitHubCache'>,
   changed: () => void
-): () => Promise<WorkRecord[]> {
+): () => Promise<(WorkBotRecord | WorkItemRecord)[]> {
   const issues = new ConsoleIssues(
     {
       getIssue: (args) => getMiotsuIssueService().getIssue(args),
@@ -127,7 +127,7 @@ export function consoleWorkReader(
     const items = bots.length > 0 ? await runtime.botItems.existingStore(false) : null
     const activity = agentActivityByBot(runtime)
     const pullRequest = consolePullRequests(store.getGitHubCache().pr)
-    const records: WorkRecord[] = []
+    const records: (WorkBotRecord | WorkItemRecord)[] = []
     for (const bot of bots) {
       const own = items ? await itemsOf(items, bot, pullRequest) : []
       records.push(

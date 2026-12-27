@@ -5,6 +5,9 @@ import { z } from 'zod'
 // An empty report every CONNECTOR_WORK_HEARTBEAT_MS says that what the cloud holds is still true.
 export const CONNECTOR_WORK_PATH = '/v1/connector/work'
 export const CONNECTOR_WORK_HEARTBEAT_MS = 60_000
+// What a cloud's answer to GET lists beyond bots and work. An older one lists nothing, and refuses a
+// whole report over one record it doesn't know.
+export const CONNECTOR_WORK_AUTOMATIONS = 'automations'
 
 export const WORK_LIMITS = {
   records: 500,
@@ -51,12 +54,17 @@ const Cause = z.object({
 
 const Question = z.object({
   text: z.string().max(L.questionText),
+  // Names this very question, so an answer to one the bot has moved on from is refused.
+  id: Id.optional(),
+  // The bot said that every answer can be undone. Without it the console asks for a code.
+  undoable: z.literal(true).optional(),
   parts: z
     .array(
       z.object({
         prompt: z.string().min(1).max(L.prompt),
         options: z.array(z.string().min(1).max(L.option)).max(L.options),
-        recommended: z.number().int().nonnegative().optional()
+        recommended: z.number().int().nonnegative().optional(),
+        multi: z.literal(true).optional()
       })
     )
     .max(L.questionParts)
@@ -120,7 +128,37 @@ const Work = z.object({
   closedAt: Time.optional()
 })
 
-export const WorkRecordSchema = z.discriminatedUnion('kind', [Bot, Work])
+export const WORK_RUN_STATES = ['running', 'done', 'failed', 'stopped', 'skipped'] as const
+
+// Sent only to a cloud whose offer lists CONNECTOR_WORK_AUTOMATIONS. Its instructions never are.
+const Automation = z.object({
+  kind: z.literal('automation'),
+  id: Id,
+  cause: Cause,
+  title: Title,
+  state: z.enum(['on', 'paused']),
+  botId: Id.optional(),
+  // The project it runs in, for one that no bot runs.
+  project: Title.optional(),
+  // When it runs, in words, and what else starts it.
+  schedule: Title.optional(),
+  events: z.array(Title).max(L.links).optional(),
+  nextRunAt: Time.optional(),
+  lastRun: z
+    .object({
+      id: Id,
+      state: z.enum(WORK_RUN_STATES),
+      startedAt: Time,
+      // A person started it, by hand.
+      byHand: z.literal(true).optional(),
+      // Its agent works where the machine can stop it without stopping anything else.
+      canStop: z.literal(true).optional()
+    })
+    .optional(),
+  changedAt: Time
+})
+
+export const WorkRecordSchema = z.discriminatedUnion('kind', [Bot, Work, Automation])
 
 export const WorkReportSchema = z
   .object({
@@ -132,8 +170,11 @@ export const WorkReportSchema = z
     removed: z.array(Id).max(L.records),
     // Records that didn't fit, so the console can say that it shows only part.
     leftOut: z.number().int().nonnegative(),
-    // The machine itself: its name, and false where it only shows another machine's work.
-    host: z.object({ name: Title, runsWork: z.boolean() }).optional()
+    // The machine itself: its name, false where it only shows another machine's work, and whether its
+    // owner lets the console act there (an older Kairo doesn't say, since it can't).
+    host: z
+      .object({ name: Title, runsWork: z.boolean(), takesActions: z.boolean().optional() })
+      .optional()
   })
   .refine((report) => {
     const ids = [...report.records.map((record) => record.id), ...report.removed]
@@ -143,6 +184,7 @@ export const WorkReportSchema = z
 export type WorkRecord = z.infer<typeof WorkRecordSchema>
 export type WorkItemRecord = z.infer<typeof Work>
 export type WorkBotRecord = z.infer<typeof Bot>
+export type WorkAutomationRecord = z.infer<typeof Automation>
 export type WorkPullRequest = NonNullable<WorkItemRecord['pullRequests']>[number]
 export type WorkIssue = NonNullable<WorkItemRecord['issue']>
 export type WorkQuestion = z.infer<typeof Question>

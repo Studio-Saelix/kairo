@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { createRoot } from 'react-dom/client'
 import { readStored, store } from './browser-storage.js'
+import { AutomationsPage } from './automations-page.js'
 import { BoardPage } from './board-page.js'
 import {
   ArtifactsPage,
@@ -31,6 +32,7 @@ import { PAGES, PHONE_TABS, usePage, type Page } from './console-routes.js'
 import { SidebarPane } from './console-sidebar.js'
 import { DetailsPanel } from './details-panel.js'
 import { EntityPreview } from './entity-preview.js'
+import { InboxPage } from './inbox-page.js'
 import { OverviewPage } from './overview-page.js'
 import { ProfileItems } from './profile-menu.js'
 import { SearchPalette } from './search-palette.js'
@@ -56,6 +58,10 @@ function PageBody({
   switch (path) {
     case '/admin/board':
       return <BoardPage />
+    case '/admin/inbox':
+      return <InboxPage />
+    case '/admin/automations':
+      return <AutomationsPage />
     case '/admin/hosts':
       return <HostsPage />
     case '/admin/connectors':
@@ -86,7 +92,7 @@ function MoreSheet({
   onClose: () => void
   onSignOut: () => void
 }): ReactNode {
-  const others = PAGES.filter((entry) => entry.area === 'cloud' && !PHONE_TABS.includes(entry.path))
+  const others = PAGES.filter((entry) => entry.area !== 'settings' && !PHONE_TABS.includes(entry.path))
   return (
     <>
       <button type="button" className="scrim" aria-label="Close" onClick={onClose} />
@@ -107,6 +113,10 @@ function MoreSheet({
     </>
   )
 }
+
+// Escape closes the details, but never with something half written in them.
+const isTyping = (target: EventTarget | null): boolean =>
+  target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type === 'text')
 
 function App({ viewer }: { viewer: Viewer }): ReactNode {
   const { page, go: openPath } = usePage()
@@ -185,7 +195,7 @@ function App({ viewer }: { viewer: Viewer }): ReactNode {
       } else if (withMod && event.key.toLowerCase() === 'b') {
         event.preventDefault()
         toggleSidebar()
-      } else if (event.key === 'Escape' && !searching) {
+      } else if (event.key === 'Escape' && !searching && !isTyping(event.target)) {
         if (more) {
           setMore(false)
         } else if (selection !== null) {

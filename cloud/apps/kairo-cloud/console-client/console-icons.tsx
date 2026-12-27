@@ -13,6 +13,8 @@ const PATHS = {
   bots: 'M5 9h14v10H5zM12 9V5M9 13.5v1M15 13.5v1M2.5 13v3M21.5 13v3',
   search: 'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M20 20l-4.5-4.5',
   board: 'M5 4h4v16H5zM10.5 4h4v10h-4zM16 4h4v13h-4z',
+  inbox: 'M4 13l3-8h10l3 8v6H4zM4 13h5l1.5 2.5h3L15 13h5',
+  automations: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8v4l3 2',
   work: 'M5 6h14M5 12h14M5 18h8',
   pullRequest: 'M7 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M7 8.5v7M7 15.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M17 15.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M17 15.5V9a3 3 0 0 0-3-3h-2',
   more: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',

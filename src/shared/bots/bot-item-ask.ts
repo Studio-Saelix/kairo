@@ -37,7 +37,10 @@ const QuestionSchema = lazyZodSchema(() =>
       /** Index into `options`. */
       recommended: z.number().int().min(0).optional(),
       /** Pick several: every pick posts in one reply. */
-      multi: z.boolean().optional()
+      multi: z.boolean().optional(),
+      /** The agent says every answer can be undone, so its owner may give one away from their computer
+       *  without proving again who they are. */
+      undoable: z.boolean().optional()
     })
     .refine(
       (question) =>
@@ -125,7 +128,12 @@ export function botItemAskText(ask: BotItemAsk): string {
 export type BotItemQuickReply = { label: string; detail?: string; recommended: boolean }
 
 /** One question line of a Needs you comment, with its quick replies; `multi` takes several of them. */
-export type BotItemDecision = { question: string; replies: BotItemQuickReply[]; multi?: true }
+export type BotItemDecision = {
+  question: string
+  replies: BotItemQuickReply[]
+  multi?: true
+  undoable?: true
+}
 
 /** How a question comment reads: its body (`--comment`), then each question line (`--ask`) with its
  *  quick replies (`--option`). A comment with no ask is all body. */
@@ -145,7 +153,8 @@ export function botItemQuestionShape(data: Record<string, unknown>): BotItemQues
         ...(option.detail ? { detail: option.detail } : {}),
         recommended: question.recommended === index
       })),
-      ...(question.multi ? { multi: true as const } : {})
+      ...(question.multi ? { multi: true as const } : {}),
+      ...(question.undoable ? { undoable: true as const } : {})
     }))
   }
 }

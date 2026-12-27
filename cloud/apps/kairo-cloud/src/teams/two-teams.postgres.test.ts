@@ -418,12 +418,12 @@ const CASES: Record<string, Case> = {
     send: post(() => '/admin/sign-out', inConsole)
   },
   ...Object.fromEntries(
-    ['', '/board', '/hosts', '/connectors', '/deliveries', '/artifacts', '/audit', '/account', '/appearance'].map(
+    ['', '/board', '/inbox', '/automations', '/hosts', '/connectors', '/deliveries', '/artifacts', '/audit', '/account', '/appearance'].map(
       (name) => [`GET /admin${name}`, page(`/admin${name}`)]
     )
   ),
   ...Object.fromEntries(
-    ['hosts', 'bots', 'work', 'github', 'deliveries', 'artifacts', 'audit'].map((name) => [
+    ['hosts', 'bots', 'work', 'actions', 'github', 'deliveries', 'artifacts', 'audit'].map((name) => [
       `GET /admin/api/${name}`,
       page(`/admin/api/${name}`)
     ])
@@ -440,6 +440,19 @@ const CASES: Record<string, Case> = {
       await opened.body?.cancel()
       return new Response(null, { status: opened.status })
     }
+  },
+  'POST /admin/api/actions': {
+    expected: [404],
+    send: (world, own) =>
+      world.sendJson(
+        '/admin/api/actions',
+        {
+          machineId: 'only-in-the-first-team',
+          requestId: randomUUID(),
+          action: { do: 'bot.pause', botId: 'bot', paused: true }
+        },
+        { ...inConsole(own), 'x-kairo-csrf': own.console.csrf, origin: ORIGIN }
+      )
   },
   'POST /admin/api/artifacts/:slug/delete': {
     expected: [404],

@@ -1,5 +1,6 @@
 import type { Database, Queryable, Row } from '../db/pool.js'
 import { revokeHostKeysForMachine, revokeSignInsForMachine } from '../identity/identity-store.js'
+import { dropConsoleActions } from '../actions/console-action-store.js'
 import { forgetHostWork } from '../work/work-store.js'
 
 // How long a replaced token stays usable for a request already in flight with the old cookie.
@@ -199,7 +200,7 @@ export async function liveMachineExists(
   return result.rows.length > 0
 }
 
-// Ends a machine: its connection, keys, sign-ins and what it reported. False means it was missing or
+// Ends a machine: its connection, keys, sign-ins, what still waits for it and what it reported. False means it was missing or
 // already revoked.
 export async function revokeMachine(
   tx: Queryable,
@@ -217,6 +218,7 @@ export async function revokeMachine(
   }
   await revokeHostKeysForMachine(tx, accountId, machineId)
   await revokeSignInsForMachine(tx, accountId, machineId)
+  await dropConsoleActions(tx, { accountId, machineId }, 'revoked')
   await forgetHostWork(tx, { accountId, machineId })
   return true
 }

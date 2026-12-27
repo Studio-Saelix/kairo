@@ -16,6 +16,7 @@ export function consoleHostReader(
   runtime: Pick<OrcaRuntimeService, 'readMachineName'>,
   store: {
     getBots?: () => readonly unknown[]
+    getSettings: () => { consoleBotActionsEnabled?: boolean }
     getRepos: () => readonly Parameters<typeof getRepoExecutionHostId>[0][]
   },
   userDataPath: string
@@ -29,6 +30,12 @@ export function consoleHostReader(
     (await listEnvironments(userDataPath)).length === 0
   return async () => {
     const name = runtime.readMachineName().trim().slice(0, WORK_LIMITS.title)
-    return name ? { name, runsWork: await runsWork().catch(() => true) } : null
+    return name
+      ? {
+          name,
+          runsWork: await runsWork().catch(() => true),
+          takesActions: store.getSettings().consoleBotActionsEnabled === true
+        }
+      : null
   }
 }

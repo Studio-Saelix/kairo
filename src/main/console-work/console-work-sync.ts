@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import {
+  CONNECTOR_WORK_AUTOMATIONS,
   CONNECTOR_WORK_HEARTBEAT_MS,
   CONNECTOR_WORK_PATH,
   type WorkRecord,
@@ -19,13 +20,17 @@ const CHANGE_DELAY_MS = 1_500
 // A cloud without the route may be updated; a signed-out one is asked again at the next sign-in too.
 const UNSUPPORTED_RETRY_MS = 60 * 60_000
 
-const WorkOffer = lazyZodSchema(() => z.object({ v: z.literal(1) }))
+const WorkOffer = lazyZodSchema(() =>
+  z.object({ v: z.literal(1), takes: z.array(z.string()).optional() })
+)
 
 type Held = { epoch: string; seq: number; records: Map<string, string> }
 
 export type ConsoleWorkSyncDeps = {
   cloud: () => Pick<ConnectorCloud, 'call' | 'signedInAccount'> | null
   read: () => Promise<WorkRecord[]>
+  /** Asked for only by a cloud that says it takes them: an older one refuses the whole report. */
+  automations: () => WorkRecord[]
   host: () => Promise<ConsoleHost | null>
   now?: () => number
 }
@@ -35,6 +40,7 @@ export class ConsoleWorkSync {
   // What the cloud holds after the last report it took; null when that isn't known.
   private held: Held | null = null
   private offered = false
+  private takesAutomations = false
   private askAgainAt = 0
   private timer: ReturnType<typeof setTimeout> | null = null
   private dueAt = Infinity
@@ -113,7 +119,10 @@ export class ConsoleWorkSync {
     if (!cloud || !account || !(await this.takesWork(cloud))) {
       return
     }
-    const { records, leftOut } = fittingConsoleRecords(await this.deps.read())
+    const work = await this.deps.read()
+    const { records, leftOut } = fittingConsoleRecords(
+      this.takesAutomations ? [...work, ...this.deps.automations()] : work
+    )
     const next = new Map(records.map((record) => [record.id, JSON.stringify(record)]))
     const about = { leftOut, host: (await this.deps.host()) ?? undefined }
     if (await this.report(cloud, account, records, next, about)) {
@@ -136,6 +145,8 @@ export class ConsoleWorkSync {
       background: true
     })
     this.offered = answer.ok
+    this.takesAutomations =
+      answer.ok && answer.value.takes?.includes(CONNECTOR_WORK_AUTOMATIONS) === true
     if (!answer.ok && answer.status === 404) {
       this.askAgainAt = this.now() + UNSUPPORTED_RETRY_MS
     }

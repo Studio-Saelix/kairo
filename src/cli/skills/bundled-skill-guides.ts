@@ -1099,6 +1099,7 @@ const KAIRO_CLI_ITEMS_REFERENCE_MARKDOWN = [
   "",
   "- `--comment` is the context shown with the question. Keep it short; for longer context, use `--comment-file <path>` instead of `--comment` in the same call so the question carries its own context.",
   "- `--ask` is the question line under it: one line under 140 characters ending in `?`. One decision per `--ask`; several `--ask` in one call are fine, each with its own `--option` values, and each waits for its own answer.",
+  "- `--undoable` after an `--ask` says that whatever your owner answers can be undone afterwards, so they can answer from a browser without a sign-in code. Leave it out when an answer merges, releases, deletes, sends to someone else or spends money.",
   "- `--option` is optional; each becomes a quick-reply button under that question. Your owner may pick one or answer in their own words.",
   "- Use plain words, not hashes, IDs, or review labels like `D4` or `P2`; link those instead.",
   "- Kairo may print a Tip after the write; the ask is already posted, so set Needs you again only if the tip fits.",

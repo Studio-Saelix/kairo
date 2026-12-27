@@ -12,9 +12,10 @@ import type {
   HostRow,
   TriggerRow
 } from '../src/console/console-read-store.js'
+import type { ConsoleActionRow } from '../src/actions/console-action-store.js'
 import type { ReportingHost, WorkRow as StoredWorkRow } from '../src/work/work-store.js'
 
-type Wire<T> = T extends Date
+export type Wire<T> = T extends Date
   ? string
   : T extends readonly (infer Item)[]
     ? Wire<Item>[]
@@ -29,7 +30,8 @@ export type Installation = Wire<GitHubInstallationRow>
 export type Backlog = Wire<DeliveryBacklogRow>
 export type Delivery = Wire<DeliveryOutcomeRow>
 export type WorkRow = Wire<StoredWorkRow>
-export type WorkEntry = Exclude<WorkRow, { kind: 'bot' }>
+export type AutomationEntry = Extract<WorkRow, { kind: 'automation' }>
+export type WorkEntry = Exclude<WorkRow, { kind: 'bot' | 'automation' }>
 export type Artifact = Wire<ConsoleArtifactRow> & { publicUrl: string }
 
 type ResourceBodies = {
@@ -40,6 +42,7 @@ type ResourceBodies = {
   artifacts: { limit: number; summary: ArtifactSummary; artifacts: Artifact[] }
   audit: { limit: number; events: Wire<AuditRow>[] }
   readiness: { expectedMigration: number; readiness: Readiness }
+  actions: { limit: number; actions: Wire<ConsoleActionRow>[] }
   work: { limit: number; hosts: Wire<ReportingHost>[]; records: WorkRow[] }
 }
 
@@ -56,6 +59,7 @@ export type ConsoleData = { [Name in ResourceName]: Resource<Name> }
 
 const NAMES: readonly ResourceName[] = [
   'work',
+  'actions',
   'hosts',
   'bots',
   'github',
@@ -122,7 +126,7 @@ export function useConsoleData(operator: boolean): {
     }
   }, [refresh])
 
-  useLiveWork(useCallback(() => void Promise.all([read('work'), read('hosts')]), [read]))
+  useLiveWork(useCallback(() => void Promise.all((['work', 'actions', 'hosts'] as const).map(read)), [read]))
 
   return { data, refresh }
 }
@@ -160,6 +164,8 @@ export type Selection =
   | { kind: 'work'; machineId: string; id: string }
   | { kind: 'host'; machineId: string }
   | { kind: 'bot'; machineId: string; botId: string }
+  | { kind: 'automation'; machineId: string; id: string }
+  | { kind: 'new-automation' }
   | { kind: 'installation'; installationId: string }
   | { kind: 'delivery'; key: string }
   | { kind: 'artifact'; slug: string }

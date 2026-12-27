@@ -13,6 +13,7 @@ import type { ExternalConversationSeam } from '../external-conversations/externa
 import type { ConnectorAccountTransport } from './connector-transport'
 import type { ConnectorWakeSocketFactory } from './connector-wake-socket'
 import type { RequestDelivery } from './connector-deliveries'
+import type { ConsoleActions } from '../console-actions/console-actions'
 
 export type ConnectorRuntimeKind = 'desktop' | 'serve'
 
@@ -73,6 +74,8 @@ export type ConnectorMachine = {
   ) => Promise<ConnectorDeliveryResult>
   /** Whether this host opted into Slack item-question cards (`experimentalSlackQuestionCards`). */
   itemAskCardsEnabled?: () => boolean
+  /** What its owner may do here from Kairo Cloud's console, listed only while they allow it. */
+  consoleActions?: ConsoleActions
   /** The cloud took a hello: what it takes now, and the hooks deleted while this machine was away. */
   helloAnswered?: (answer: { webhookTombstones?: string[] }) => void
   /** Signed out or switched account: drop what the linked conversations' cloud was last shown. */

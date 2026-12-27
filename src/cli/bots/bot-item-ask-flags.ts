@@ -1,5 +1,5 @@
-// `--ask "<question>" --option "<label>[ | <detail>]"... [--recommended <n>] [--multi]`, once per decision.
-// An --option, --recommended or --multi belongs to the --ask before it, so the flags' order is the
+// `--ask "<question>" --option "<label>[ | <detail>]"... [--recommended <n>] [--multi] [--undoable]`, once per decision.
+// An --option, --recommended, --multi or --undoable belongs to the --ask before it, so the flags' order is the
 // grouping; the parsed flag map loses that order, so it is read again from the command line.
 import { CLI_BOOLEAN_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { botItemAskText, type BotItemAsk } from '../../shared/bots/bot-item-ask'
@@ -12,9 +12,10 @@ type AskQuestion = {
   options: { label: string; detail?: string }[]
   recommended?: number
   multi?: boolean
+  undoable?: boolean
 }
 
-const ASK_FLAGS = new Set(['ask', 'option', 'recommended', 'multi'])
+const ASK_FLAGS = new Set(['ask', 'option', 'recommended', 'multi', 'undoable'])
 
 /** Each flag and its value in command-line order, read the way the CLI's own parser reads them. */
 function orderedFlags(
@@ -61,7 +62,7 @@ export function botItemAskFromFlags(
   booleanFlags: readonly string[]
 ): { questions: AskQuestion[] } | undefined {
   const asks = getRepeatedStringFlag(flags, 'ask')
-  const strays = ['option', 'recommended', 'multi'].filter((name) => flags.has(name))
+  const strays = ['option', 'recommended', 'multi', 'undoable'].filter((name) => flags.has(name))
   if (asks.length === 0) {
     if (flags.has('ask')) {
       // `--ask ""`: a question with no words is no question, never a quiet plain comment.
@@ -82,9 +83,9 @@ export function botItemAskFromFlags(
       continue
     }
     const question = questions.at(-1) ?? fail(`--${name} goes after the --ask it belongs to.`)
-    if (name === 'multi') {
+    if (name === 'multi' || name === 'undoable') {
       // A boolean: `--multi=false` would read as on, so any value is refused.
-      question.multi = value === true ? true : fail('--multi takes no value.')
+      question[name] = value === true ? true : fail(`--${name} takes no value.`)
     } else if (value === true) {
       fail(`--${name} needs a value.`)
     } else if (name === 'option') {

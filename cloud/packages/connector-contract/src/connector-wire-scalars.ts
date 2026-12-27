@@ -1,6 +1,7 @@
 import { OpaqueIdSchema } from '@orca-cloud/push-contract'
 import { z } from 'zod'
 import { CONNECTOR_LIMITS } from './connector-limits.js'
+import { CONSOLE_SOURCE } from './console-action-messages.js'
 
 /** Opaque to the cloud: the machine encodes [repoHostId, repoId], or a folder's project group. */
 export const PlaceIdSchema = z.string().min(1).max(512)
@@ -35,10 +36,16 @@ export const ConnectorShareConversationSchema = z.object({
   source: z.literal('orca'),
   externalId: OpaqueIdSchema
 })
+// What a person asks from Kairo Cloud's console, one queue per bot or automation (console-action-messages.ts).
+export const ConnectorConsoleConversationSchema = z.object({
+  source: z.literal(CONSOLE_SOURCE),
+  externalId: OpaqueIdSchema
+})
 // Any inbox row's conversation.
 export const ConnectorInboxConversationSchema = z.union([
   ConnectorConversationSchema,
-  ConnectorShareConversationSchema
+  ConnectorShareConversationSchema,
+  ConnectorConsoleConversationSchema
 ])
 export type ConnectorInboxConversation = z.infer<typeof ConnectorInboxConversationSchema>
 

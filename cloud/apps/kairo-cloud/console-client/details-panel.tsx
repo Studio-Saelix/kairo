@@ -1,4 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { AutomationDetails, automationAbout, findAutomation } from './automations-page.js'
+import { NewAutomation } from './automation-form.js'
+import { BotControls } from './bot-controls.js'
 import {
   BotState,
   DeliveryState,
@@ -27,7 +30,7 @@ import { Icon } from './console-icons.js'
 import { agentName, count, formatBytes, formatUntil, platformName, readableKind } from './console-text.js'
 import { Fact, Facts } from './page-parts.js'
 import { StepUpForm } from './step-up-form.js'
-import { findWork, isClosed, ownerLabel, topLevelWork } from './work-data.js'
+import { findWork, isBotPaused, isClosed, ownerLabel, topLevelWork } from './work-data.js'
 import { WorkDetails } from './work-details.js'
 import { WorkState } from './work-parts.js'
 
@@ -166,9 +169,7 @@ function BotDetails({ bot }: { bot: Bot }): ReactNode {
           </ul>
         </section>
       )}
-      <p className="fine-print">
-        This is a copy from the host. Pausing and editing a bot stay in the Kairo desktop app.
-      </p>
+      <BotControls bot={bot} isPaused={isBotPaused(data, bot)} />
     </>
   )
 }
@@ -284,6 +285,24 @@ function useOpened(selection: Selection): Opened | null {
             body: <WorkDetails entry={entry} />
           }
     }
+    case 'automation': {
+      const entry = findAutomation(data, selection.machineId, selection.id)
+      return entry === undefined
+        ? null
+        : {
+            kind: 'Automation',
+            title: entry.title,
+            about: automationAbout(data, entry),
+            body: <AutomationDetails entry={entry} />
+          }
+    }
+    case 'new-automation':
+      return {
+        kind: 'Automation',
+        title: 'New automation',
+        about: 'Something a bot does by itself, on a schedule.',
+        body: <NewAutomation />
+      }
     case 'host': {
       const host = data.hosts.body?.hosts.find((entry) => entry.machineId === selection.machineId)
       if (host === undefined) {

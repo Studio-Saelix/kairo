@@ -73,6 +73,7 @@ export type DispatchMachine = Pick<
   | 'shareDeclined'
   | 'shareSend'
   | 'itemAnswer'
+  | 'consoleActions'
 >
 export type RequestDelivery = Extract<ConnectorDelivery, { kind: 'start' | 'send' }>
 export type SendDelivery = Extract<ConnectorDelivery, { kind: 'send' }>
@@ -106,6 +107,13 @@ export function dispatchDelivery(
   outboxAccount: string | null = null,
   carriedBefore?: Promise<boolean>
 ): DispatchedDelivery | null {
+  // Read apart from the rest: it belongs to no conversation and only this Kairo's owner sends one.
+  const asked = machine.consoleActions?.take(raw)
+  if (asked) {
+    return msLeft(asked.expiresAt) < CONNECTOR_CLIENT_LIMITS.minDeadlineLeftMs
+      ? refuse(asked.deliveryId, { outcome: 'expired' })
+      : doneResult(asked.deliveryId, asked.run)
+  }
   const parsed = ConnectorDelivery.safeParse(raw)
   if (!parsed.success) {
     const id = ConnectorDeliveryId.safeParse(raw)

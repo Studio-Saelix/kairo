@@ -25,7 +25,7 @@ export type ConsoleDispatchFacts = {
   issue: WorkItemRecord['issue'] | null
 }
 
-const oneLine = (text: string, limit: number): string =>
+export const oneLine = (text: string, limit: number): string =>
   sliceAtCodeUnitLimit(text.replace(/\s+/g, ' ').trim(), limit)
 
 const named = (id: string, name: string | null): { id: string; name?: string } => ({
@@ -54,10 +54,18 @@ function questionOf({ question }: BotItem): WorkQuestion | null {
     options: decision.replies
       .slice(0, WORK_LIMITS.options)
       .map((reply) => sliceAtCodeUnitLimit(reply.label, WORK_LIMITS.option)),
-    ...recommendedOf(decision.replies)
+    ...recommendedOf(decision.replies),
+    ...(decision.multi ? { multi: true as const } : {})
   }))
   const text = parts.length > 0 ? (question.gist ?? '') : question.text
-  return { text: sliceAtCodeUnitLimit(text, WORK_LIMITS.questionText), parts }
+  return {
+    id: question.eventId,
+    text: sliceAtCodeUnitLimit(text, WORK_LIMITS.questionText),
+    parts,
+    ...(question.decisions?.length && question.decisions.every((decision) => decision.undoable)
+      ? { undoable: true as const }
+      : {})
+  }
 }
 
 function pullRequestsOf(item: BotItem, pullRequest: ConsolePullRequests): WorkPullRequest[] {

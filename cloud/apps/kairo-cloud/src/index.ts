@@ -8,6 +8,7 @@ import { createLogger, errorFields } from './logger.js'
 import { createIdentityRoutes, encryptionKeyFrom } from './identity/identity-service.js'
 import { createConnectorRoutes } from './connector/connector-service.js'
 import { createDeliveryNotifier } from './connector/connector-notifier.js'
+import { ConsoleAnswers } from './actions/console-answers.js'
 import { runConnectorMaintenance } from './connector/connector-queue.js'
 import { runRetention } from './maintenance/retention.js'
 import { createArtifactRoutes } from './artifacts/artifact-service.js'
@@ -82,6 +83,7 @@ const db = createDatabase(config.databaseUrl, logger)
 const identity = createIdentityRoutes({ db, logger, config, keys, encryptionKey })
 const notifier = createDeliveryNotifier(config.databaseUrl, logger)
 const shutdownSignal = new AbortController()
+const consoleAnswers = new ConsoleAnswers()
 const connector = createConnectorRoutes({
   db,
   logger,
@@ -89,6 +91,7 @@ const connector = createConnectorRoutes({
   issuer: config.publicBaseUrl,
   notifier,
   encryptionKey,
+  consoleAnswers,
   shutdown: shutdownSignal.signal,
   // GitHub routes exist only once an App is configured; until then they stay unsupported.
   ...(config.github.appId === undefined
@@ -143,6 +146,7 @@ const consoleRoutes = createConsoleRoutes({
   encryptionKey,
   expectedMigration,
   notifier,
+  answers: consoleAnswers,
   shutdown: shutdownSignal.signal,
   ...(artifactBlobs === undefined ? {} : { blobs: artifactBlobs })
 })
