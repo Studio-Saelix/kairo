@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0](https://github.com/Studio-Saelix/kairo/compare/v0.7.0...v0.8.0) (2026-12-27)
+
+
+### Features
+
+* **kairo-cloud:** give the console its new look ([#100](https://github.com/Studio-Saelix/kairo/issues/100)) ([3e68d51](https://github.com/Studio-Saelix/kairo/commit/3e68d510c186506a08b581f181578b5aade012f4))
+* **kairo-cloud:** show bots' work live in the console ([#102](https://github.com/Studio-Saelix/kairo/issues/102)) ([f02846e](https://github.com/Studio-Saelix/kairo/commit/f02846e905c42cdb9cb8e017a5ab6a231633af01))
+* **kairo-cloud:** show how pull requests and issues stand ([#104](https://github.com/Studio-Saelix/kairo/issues/104)) ([e2ba0a0](https://github.com/Studio-Saelix/kairo/commit/e2ba0a03ec1bafa4ff596c2cc1d682079bd02913))
+
+
+### Bug Fixes
+
+* **ci:** make the native toolchain image resilient to mirror outages ([24ccb0e](https://github.com/Studio-Saelix/kairo/commit/24ccb0e15a646cf321d4df3f6c5d52a98a71320b))
+
 ## [0.7.0](https://github.com/Studio-Saelix/kairo/compare/v0.6.0...v0.7.0) (2026-12-23)
 
 
