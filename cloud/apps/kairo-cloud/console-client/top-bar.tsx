@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { hostState, useConsole } from './console-data.js'
+import { countedHosts, useConsole } from './console-data.js'
 import { Glyph, Icon } from './console-icons.js'
 import { AREA_LABELS, type Page } from './console-routes.js'
 import { MOD_KEY } from './console-text.js'
@@ -16,7 +16,7 @@ export function TopBar({
   onSearch: () => void
 }): ReactNode {
   const { data, go } = useConsole()
-  const hosts = data.hosts.body?.hosts.filter((host) => hostState(host) !== 'revoked') ?? []
+  const hosts = countedHosts(data) ?? []
   const online = hosts.filter((host) => host.online).length
   return (
     <div className="top-bar">

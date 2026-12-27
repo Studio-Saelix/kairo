@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import {
   artifactLabel,
+  countedHosts,
   deliveryKey,
   hostLabel,
   hostState,
@@ -14,6 +15,7 @@ import {
 } from './console-data.js'
 import { State, type Tone } from './console-icons.js'
 import {
+  auditName,
   agentName,
   count,
   formatBytes,
@@ -91,6 +93,9 @@ export function Moment({ at, empty = 'Never' }: { at: string | null; empty?: str
 }
 
 export function hostAbout(host: Host): string {
+  if (!host.runsWork) {
+    return `${platformName(host.platform)}, only shows another host’s work`
+  }
   return host.orcaVersion === null
     ? platformName(host.platform)
     : `${platformName(host.platform)}, Kairo ${host.orcaVersion}`
@@ -110,9 +115,9 @@ export function HostsPage(): ReactNode {
       <Loaded resource={data.hosts} what="hosts">
         {({ hosts, limit }) =>
           hosts.length === 0 ? (
-            <Empty>No computer has connected yet. Sign in from Kairo on a computer to add it.</Empty>
+            <Empty>No computer has joined yet.</Empty>
           ) : (
-            <Section title={count(hosts.length, 'host')} note={`Showing up to ${limit}`}>
+            <Section title={count(countedHosts(data)?.length ?? 0, 'host')} note={`Showing up to ${limit}`}>
               <RecordTable
                 label="Hosts"
                 rows={hosts}
@@ -134,6 +139,33 @@ export function HostsPage(): ReactNode {
           )
         }
       </Loaded>
+      <Section title="Add a computer">
+        <ul className="rules">
+          <li>
+            <Named name="A computer you use" about="Sign in from Kairo on it." />
+          </li>
+          <li>
+            <Named
+              name="A server Kairo is connected to"
+              about="In Kairo, open the connectors of a bot on that server and choose Sign in."
+            />
+          </li>
+          <li>
+            <Named
+              name="Any other server"
+              about={
+                <>
+                  Run <code>kairo auth login</code> on it.
+                </>
+              }
+            />
+          </li>
+        </ul>
+        <p className="fine-print">
+          Each one joins only after you approve it with your authenticator code. Connecting two computers in Kairo
+          doesn’t add either of them here.
+        </p>
+      </Section>
       <Loaded resource={data.bots} what="bots">
         {({ bots: all }) =>
           all.length === 0 ? null : (
@@ -385,7 +417,15 @@ export function AuditPage(): ReactNode {
                 rows={events.map((event, index) => ({ ...event, index }))}
                 rowKey={(event) => `${event.createdAt}/${event.index}`}
                 columns={[
-                  { label: 'What', render: (event) => readableKind(event.kind) },
+                  {
+                    label: 'What',
+                    render: (event) => (
+                      <Named
+                        name={auditName(event.kind)}
+                        about={event.machineId === null ? undefined : machineLabel(data, event.machineId)}
+                      />
+                    )
+                  },
                   { label: 'Stored as', wideOnly: true, render: (event) => <code>{event.kind}</code> },
                   { label: 'When', render: (event) => <Moment at={event.createdAt} /> }
                 ]}

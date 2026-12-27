@@ -127,22 +127,29 @@ export async function disableAccount(db: Queryable, id: string): Promise<void> {
 }
 
 export async function listAccounts(db: Queryable): Promise<
-  Array<{
+  {
     id: string
     email: string
     displayName: string | null
+    // Null for the team that goes by the configured organization's name.
+    team: string | null
     disabledAt: Date | null
     createdAt: Date
     lastLoginAt: Date | null
-  }>
+  }[]
 > {
   const result = await db.query(
-    'SELECT id, email, display_name, disabled_at, created_at, last_login_at FROM accounts ORDER BY created_at'
+    `SELECT a.id, a.email, a.display_name, a.disabled_at, a.created_at, a.last_login_at, t.name AS team
+       FROM accounts a
+       LEFT JOIN team_members m ON m.account_id = a.id
+       LEFT JOIN teams t ON t.id = m.team_id
+      ORDER BY a.created_at`
   )
   return result.rows.map((row) => ({
     id: String(row.id),
     email: String(row.email),
     displayName: asStringOrNull(row.display_name),
+    team: asStringOrNull(row.team),
     disabledAt: asDateOrNull(row.disabled_at),
     createdAt: asDate(row.created_at),
     lastLoginAt: asDateOrNull(row.last_login_at)
@@ -213,6 +220,9 @@ export async function createSessionFamily(
   tx: Queryable,
   input: {
     accountId: string
+    clientId: string
+    // What a server called itself when it asked to join.
+    machine: { label: string; platform: string } | null
     refreshTokenHash: Buffer
     refreshTokenCiphertext: Buffer
     refreshExpiresInSeconds: number
@@ -223,8 +233,9 @@ export async function createSessionFamily(
   }
 ): Promise<{ familyId: string; refreshId: string; createdAt: Date }> {
   const family = await tx.query(
-    'INSERT INTO session_families (account_id) VALUES ($1) RETURNING id, created_at',
-    [input.accountId]
+    `INSERT INTO session_families (account_id, client_id, machine_label, machine_platform)
+     VALUES ($1, $2, $3, $4) RETURNING id, created_at`,
+    [input.accountId, input.clientId, input.machine?.label ?? null, input.machine?.platform ?? null]
   )
   const familyId = String(family.rows[0]?.id)
   const createdAt = asDate(family.rows[0]?.created_at)
@@ -384,6 +395,57 @@ export async function revokeFamiliesForAccount(
   )
 }
 
+export type SignInRow = Readonly<{
+  createdAt: Date
+  machineId: string | null
+  label: string | null
+  platform: string | null
+}>
+
+/** Null once the sign-in ended, also when a revoke did it while this request was on its way. */
+export async function lockSignIn(tx: Queryable, familyId: string): Promise<SignInRow | null> {
+  const result = await tx.query(
+    `SELECT created_at, machine_id, machine_label, machine_platform FROM session_families
+      WHERE id = $1 AND revoked_at IS NULL FOR UPDATE`,
+    [familyId]
+  )
+  const row = result.rows[0]
+  return row
+    ? {
+        createdAt: asDate(row.created_at),
+        machineId: asStringOrNull(row.machine_id),
+        label: asStringOrNull(row.machine_label),
+        platform: asStringOrNull(row.machine_platform)
+      }
+    : null
+}
+
+export async function tieSignIn(tx: Queryable, familyId: string, machineId: string): Promise<void> {
+  await tx.query('UPDATE session_families SET machine_id = $2 WHERE id = $1', [familyId, machineId])
+}
+
+/**
+ * Ends every sign-in of a machine. One from before sign-ins were tied to machines, which never
+ * connected since, can't be told apart: then every sign-in that names no machine ends too.
+ */
+export async function revokeSignInsForMachine(
+  tx: Queryable,
+  accountId: string,
+  machineId: string
+): Promise<void> {
+  const found = await tx.query(
+    `SELECT id, machine_id FROM session_families
+      WHERE account_id = $1 AND revoked_at IS NULL AND client_id <> 'kairo-console'
+        AND (machine_id = $2 OR (machine_id IS NULL AND NOT EXISTS (
+          SELECT 1 FROM session_families WHERE account_id = $1 AND machine_id = $2)))
+      ORDER BY id FOR UPDATE`,
+    [accountId, machineId]
+  )
+  for (const row of found.rows) {
+    await revokeFamily(tx, String(row.id), 'machine_revoked')
+  }
+}
+
 export async function findLiveRefreshForAccount(
   db: Queryable,
   tokenHash: Buffer,
@@ -449,6 +511,17 @@ export async function insertMachine(
     machineId: String(row.machine_id),
     revokedAt: asDateOrNull(row.revoked_at)
   }
+}
+
+export async function reinstateMachine(
+  tx: Queryable,
+  accountId: string,
+  machineId: string
+): Promise<void> {
+  await tx.query('UPDATE machines SET revoked_at = NULL WHERE account_id = $1 AND machine_id = $2', [
+    accountId,
+    machineId
+  ])
 }
 
 export async function touchMachine(tx: Queryable, accountId: string, machineId: string): Promise<void> {

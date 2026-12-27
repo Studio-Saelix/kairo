@@ -124,7 +124,7 @@ describe.skipIf(!databaseUrl)('restricted database roles', () => {
 
     await expect(
       appDb.query(
-        `SELECT kind, created_at, account_id FROM ${schema}.audit_events ORDER BY created_at`
+        `SELECT kind, created_at, account_id, machine_id FROM ${schema}.audit_events ORDER BY created_at`
       )
     ).resolves.toBeDefined()
     await expect(

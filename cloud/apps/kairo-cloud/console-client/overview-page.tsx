@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { DeliveryState, HostState, MachineName, Moment, hostAbout } from './cloud-pages.js'
 import {
+  countedHosts,
   deliveryKey,
   hostLabel,
   hostState,
@@ -9,7 +10,7 @@ import {
   type Delivery
 } from './console-data.js'
 import { Glyph, State } from './console-icons.js'
-import { count, formatExact, formatWhen, readableKind } from './console-text.js'
+import { auditName, count, formatExact, formatWhen, readableKind } from './console-text.js'
 import { Empty, Loaded, Named, PageHead, RecordTable, Section } from './page-parts.js'
 import { noticesFrom } from './overview-notices.js'
 import { isClosed, ownerLabel, topLevelWork, whyNoWork } from './work-data.js'
@@ -20,7 +21,7 @@ function headline(data: ConsoleData): string {
   if (asking > 0) {
     return `${count(asking, 'bot question waits', 'bot questions wait')} for you`
   }
-  const hosts = data.hosts.body?.hosts.filter((host) => hostState(host) !== 'revoked')
+  const hosts = countedHosts(data)
   if (hosts === undefined) {
     return 'Overview'
   }
@@ -50,7 +51,7 @@ function Figure({ label, value, children }: { label: string; value: ReactNode; c
 }
 
 function Figures({ data }: { data: ConsoleData }): ReactNode {
-  const hosts = data.hosts.body?.hosts.filter((host) => hostState(host) !== 'revoked')
+  const hosts = countedHosts(data)
   const machines = data.deliveries.body?.machines
   const open = topLevelWork(data).filter((entry) => !isClosed(entry))
   const reports = (data.work.body?.hosts.length ?? 0) > 0
@@ -293,7 +294,7 @@ export function OverviewPage(): ReactNode {
                   <ul className="plain-list">
                     {events.slice(0, 6).map((event, index) => (
                       <li key={`${event.createdAt}/${index}`}>
-                        <span>{readableKind(event.kind)}</span>
+                        <span>{auditName(event.kind)}</span>
                         <Moment at={event.createdAt} />
                       </li>
                     ))}

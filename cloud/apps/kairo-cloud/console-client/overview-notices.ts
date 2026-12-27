@@ -1,4 +1,4 @@
-import { artifactLabel, hostLabel, hostState, type ConsoleData, type Selection } from './console-data.js'
+import { artifactLabel, countedHosts, hostLabel, hostState, type ConsoleData, type Selection } from './console-data.js'
 import type { Tone } from './console-icons.js'
 import { count, formatUntil, formatWhen } from './console-text.js'
 import { asOf, ownerLabel, topLevelWork, workState } from './work-data.js'
@@ -27,10 +27,7 @@ export function noticesFrom(data: ConsoleData): Notice[] {
       selection: { kind: 'work', machineId: entry.machineId, id: entry.id }
     })
   }
-  for (const host of data.hosts.body?.hosts ?? []) {
-    if (hostState(host) === 'revoked') {
-      continue
-    }
+  for (const host of countedHosts(data) ?? []) {
     const queue = backlog.find((entry) => entry.machineId === host.machineId)
     const waiting = queue?.openCount ?? 0
     const selection: Selection = { kind: 'host', machineId: host.machineId }

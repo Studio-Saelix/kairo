@@ -6,10 +6,12 @@ import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import {
   CONNECTOR_WORK_HEARTBEAT_MS,
   CONNECTOR_WORK_PATH,
-  type WorkRecord
+  type WorkRecord,
+  type WorkReport
 } from '../../../cloud/packages/connector-contract/src/work-messages'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
 import { SIGNED_OUT as ACCOUNT_CHANGED } from '../connector-cloud/connector-cloud-request'
+import type { ConsoleHost } from './console-work-host'
 import { fittingConsoleRecords } from './console-work-records'
 
 // Long enough to gather one turn's writes, short enough that a finished task shows at once.
@@ -24,6 +26,7 @@ type Held = { epoch: string; seq: number; records: Map<string, string> }
 export type ConsoleWorkSyncDeps = {
   cloud: () => Pick<ConnectorCloud, 'call' | 'signedInAccount'> | null
   read: () => Promise<WorkRecord[]>
+  host: () => Promise<ConsoleHost | null>
   now?: () => number
 }
 
@@ -112,12 +115,13 @@ export class ConsoleWorkSync {
     }
     const { records, leftOut } = fittingConsoleRecords(await this.deps.read())
     const next = new Map(records.map((record) => [record.id, JSON.stringify(record)]))
-    if (await this.report(cloud, account, records, next, leftOut)) {
+    const about = { leftOut, host: (await this.deps.host()) ?? undefined }
+    if (await this.report(cloud, account, records, next, about)) {
       return
     }
     // The cloud lost its place (restored, or another run of this computer reported): start over whole.
     this.held = null
-    await this.report(cloud, account, records, next, leftOut)
+    await this.report(cloud, account, records, next, about)
   }
 
   private async takesWork(cloud: Pick<ConnectorCloud, 'call'>): Promise<boolean> {
@@ -144,7 +148,7 @@ export class ConsoleWorkSync {
     account: string,
     records: readonly WorkRecord[],
     next: Map<string, string>,
-    leftOut: number
+    about: Pick<WorkReport, 'leftOut' | 'host'>
   ): Promise<boolean> {
     // The account can change while the work is read; one person's work never goes to another's console.
     if (cloud.signedInAccount() !== account) {
@@ -166,7 +170,7 @@ export class ConsoleWorkSync {
           ? records.filter((record) => held.records.get(record.id) !== next.get(record.id))
           : records,
         removed: held ? [...held.records.keys()].filter((id) => !next.has(id)) : [],
-        leftOut
+        ...about
       },
       z.undefined(),
       {

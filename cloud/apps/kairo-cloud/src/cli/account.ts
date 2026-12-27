@@ -14,8 +14,9 @@ import {
   revokeMachinesForAccount,
   updatePasswordHash
 } from '../identity/identity-store.js'
+import { createTeamFor } from '../teams/team-store.js'
 
-const FLAGS = new Set(['--email', '--password-stdin', '--totp-stdin'])
+const FLAGS = new Set(['--email', '--team', '--password-stdin', '--totp-stdin'])
 const BOOLEAN_FLAGS = new Set(['--password-stdin', '--totp-stdin'])
 
 type Command = 'create' | 'reset-password' | 'disable' | 'list'
@@ -35,7 +36,7 @@ function parseArgs(argv: readonly string[]): Parsed {
   const command = argv[0]
   if (!command || !COMMANDS.has(command as Command)) {
     throw new UsageError(
-      'usage: account <create|reset-password|disable|list> [--email <email>] [--password-stdin] [--totp-stdin]'
+      'usage: account <create|reset-password|disable|list> [--email <email>] [--team <name>] [--password-stdin] [--totp-stdin]'
     )
   }
   const values = new Map<string, string>()
@@ -67,6 +68,15 @@ function emailOf(parsed: Parsed): string {
     throw new UsageError('--email must be a valid address')
   }
   return email
+}
+
+// Each new account starts a team of its own (ADR-0013).
+function teamNameOf(parsed: Parsed): string | null {
+  const name = parsed.values.get('--team')?.trim() ?? null
+  if (name !== null && (name.length === 0 || name.length > 128)) {
+    throw new UsageError('--team must be 1-128 characters')
+  }
+  return name
 }
 
 async function readStdinLines(): Promise<string[]> {
@@ -127,13 +137,18 @@ async function run(db: Database, parsed: Parsed): Promise<Record<string, unknown
       const { password, totpSecret } = await readPasswordAndTotp(parsed)
       if (await findAccountByEmail(db, email)) throw new UsageError(`account ${email} already exists`)
       const secret = totpSecret ?? generateTotpSecret()
-      const account = await createAccount(db, {
-        email,
-        passwordHash: await hashPassword(password),
-        totpSealed: sealSecret(encryptionKey(), secret)
+      const name = teamNameOf(parsed)
+      const passwordHash = await hashPassword(password)
+      const totpSealed = sealSecret(encryptionKey(), secret)
+      const { account, team } = await db.withTransaction(async (tx) => {
+        const created = await createAccount(tx, { email, passwordHash, totpSealed })
+        const fallbackName = (email.split('@')[0] ?? email).slice(0, 128)
+        const team = await createTeamFor(tx, { accountId: created.id, name, fallbackName })
+        return { account: created, team }
       })
       return {
         created: account,
+        team: team.name,
         ...(totpSecret
           ? {}
           : { totpSecret: secret, totpUri: totpUri(secret, account.email) })
@@ -167,6 +182,7 @@ async function run(db: Database, parsed: Parsed): Promise<Record<string, unknown
           id: account.id,
           email: account.email,
           displayName: account.displayName,
+          team: account.team,
           disabled: account.disabledAt !== null,
           createdAt: account.createdAt.toISOString(),
           lastLoginAt: account.lastLoginAt?.toISOString() ?? null

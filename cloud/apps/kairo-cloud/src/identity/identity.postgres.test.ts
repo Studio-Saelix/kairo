@@ -9,6 +9,7 @@ import { totpAt } from '../auth/totp.js'
 import { parseConfig, type Config } from '../config.js'
 import { latestVersion, loadMigrations, migrate } from '../db/migrate.js'
 import { createDatabase, type Database } from '../db/pool.js'
+import { createTeamFor } from '../teams/team-store.js'
 import { createLogger, type Logger } from '../logger.js'
 import { runAuditRetention, runRetention } from '../maintenance/retention.js'
 import { createApp } from '../server.js'
@@ -89,7 +90,7 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
 
   beforeEach(async () => {
     await db.query(
-      'TRUNCATE audit_events, host_key_nonces, host_keys, refresh_tokens, session_families, sessions, auth_codes, machines, accounts RESTART IDENTITY CASCADE'
+      'TRUNCATE audit_events, host_key_nonces, host_keys, refresh_tokens, session_families, sessions, auth_codes, machines, accounts, teams RESTART IDENTITY CASCADE'
     )
     const inserted = await db.query(
       `INSERT INTO accounts (email, display_name, password_hash, totp_secret)
@@ -97,6 +98,7 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
       [EMAIL, 'Owner', passwordHash, sealSecret(encryptionKey, TOTP_SECRET)]
     )
     accountId = String(inserted.rows[0]?.id)
+    await createTeamFor(db, { accountId: accountId, name: null, fallbackName: 'Team' })
     clock = Date.now()
     logs = []
     const logger: Logger = createLogger('debug', (line) => logs.push(line))

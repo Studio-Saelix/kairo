@@ -8,18 +8,20 @@ import type { DeliveryNotifier } from '../connector/connector-notifier.js'
 import { listReportingHosts, listWork, WORK_ROW_LIMIT } from '../work/work-store.js'
 import { consoleLiveStream } from './console-live.js'
 import { openSecretText, SecretBoxError } from '../auth/secret-box.js'
-import { advanceTotpStep, findAccountById, insertAuditEvent, revokeFamily, revokeHostKeysForMachine } from '../identity/identity-store.js'
+import { advanceTotpStep, findAccountById, insertAuditEvent, revokeFamily } from '../identity/identity-store.js'
 import { CONSOLE_CLIENT_ID } from '../identity/authorize-request.js'
 import {
   redeemAuthorizationCode,
   type AuthorizationRedemptionInput
 } from '../identity/identity-service.js'
 import { derivePageSecret } from '../identity/request-token.js'
+import { teamOf } from '../teams/team-store.js'
 import { TOTP_STEP_SECONDS, verifyTotpStep } from '../auth/totp.js'
 import { errorFields, type Logger } from '../logger.js'
 import type { ArtifactBlobStore } from '../artifacts/artifact-blob-store.js'
 import { isArtifactSlug } from '../artifacts/artifact-slug.js'
 import { markArtifactDeleted } from '../artifacts/artifact-store.js'
+import { CONSOLE_COOKIE, cookieValue } from './console-cookie.js'
 import { CONSOLE_HEADERS } from './console-page.js'
 import { loadConsoleAssets } from './console-assets.js'
 import { renderConsoleError, renderConsoleShell } from './console-shell.js'
@@ -51,7 +53,6 @@ import {
   summarizeArtifacts
 } from './console-read-store.js'
 
-export const CONSOLE_COOKIE = '__Host-kairo-console'
 const LOGIN_COOKIE = '__Host-kairo_console_login'
 const CONSOLE_PROFILE_ID = 'console'
 const CONSOLE_SESSION_TTL_SECONDS = 12 * 60 * 60
@@ -99,21 +100,6 @@ function safeEqual(left: string, right: string): boolean {
 
 function randomToken(): string {
   return Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url')
-}
-
-function cookieValue(c: Context, name: string): string | null {
-  const header = c.req.header('cookie')
-  if (!header) return null
-  const part = header
-    .split(';')
-    .map((value) => value.trim())
-    .find((value) => value.startsWith(`${name}=`))
-  if (!part) return null
-  try {
-    return decodeURIComponent(part.slice(name.length + 1))
-  } catch {
-    return null
-  }
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -168,7 +154,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   }
 
   const readLogin = (c: Context): { state: string; nonce: string; verifier: string } | null => {
-    const raw = cookieValue(c, LOGIN_COOKIE)
+    const raw = cookieValue(c.req.header('cookie'), LOGIN_COOKIE)
     if (!raw) return null
     const separator = raw.lastIndexOf('.')
     if (separator <= 0) return null
@@ -218,7 +204,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     c,
     next
   ) => {
-    const presented = cookieValue(c, CONSOLE_COOKIE)
+    const presented = cookieValue(c.req.header('cookie'), CONSOLE_COOKIE)
     if (!presented) return unauthorized(c)
     const nextToken = randomToken()
     const used = await consumeConsoleSession(db, {
@@ -356,7 +342,7 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
       state,
       localProfileId: CONSOLE_PROFILE_ID
     }
-    const redeemed = await redeemAuthorizationCode({ db, now }, redemption, CONSOLE_CLIENT_ID)
+    const redeemed = await redeemAuthorizationCode({ db, now }, redemption, [CONSOLE_CLIENT_ID])
     if (!redeemed.ok) {
       return html(
         c,
@@ -402,14 +388,15 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   const isOperator = (session: ConsoleSession): boolean =>
     config.console.operatorAccountIds.includes(session.accountId)
 
-  const shell = (c: Context): Response => {
+  const shell = async (c: Context): Promise<Response> => {
     const session = c.get('consoleSession')
+    const team = await teamOf(db, session.accountId, config.auth)
     return html(
       c,
       200,
       renderConsoleShell({
         assets,
-        session: { email: session.email, displayName: session.displayName },
+        session: { email: session.email, displayName: session.displayName, team: team.name },
         csrfToken: consoleCsrf(session.id),
         operator: isOperator(session)
       })
@@ -479,7 +466,6 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
 
     const revoked = await db.withTransaction(async (tx) => {
       if (!(await revokeMachine(tx, session.accountId, machineId))) return false
-      await revokeHostKeysForMachine(tx, session.accountId, machineId)
       await insertAuditEvent(tx, {
         accountId: session.accountId,
         machineId,

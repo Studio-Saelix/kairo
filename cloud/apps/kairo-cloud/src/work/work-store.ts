@@ -40,12 +40,21 @@ export async function applyWorkReport(
       return 'out_of_step'
     }
     await tx.query(
-      `INSERT INTO host_work_reports (account_id, machine_id, epoch, seq, left_out)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO host_work_reports
+         (account_id, machine_id, epoch, seq, left_out, host_name, runs_work)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        ON CONFLICT (account_id, machine_id) DO UPDATE
          SET epoch = EXCLUDED.epoch, seq = EXCLUDED.seq, left_out = EXCLUDED.left_out,
-             reported_at = now()`,
-      [accountId, machineId, report.epoch, report.seq, report.leftOut]
+             host_name = EXCLUDED.host_name, runs_work = EXCLUDED.runs_work, reported_at = now()`,
+      [
+        accountId,
+        machineId,
+        report.epoch,
+        report.seq,
+        report.leftOut,
+        report.host?.name ?? null,
+        report.host?.runsWork ?? null
+      ]
     )
     await tx.query(
       isWhole
@@ -59,7 +68,7 @@ export async function applyWorkReport(
       await tx.query(
         `INSERT INTO host_work
            (account_id, machine_id, record_id, team_id, cause, kind, record, question, closed_at)
-         SELECT $1, $2, r.id, $1, r.cause, r.kind, r.record, decode(r.question, 'base64'),
+         SELECT $1, $2, r.id, (SELECT team_id FROM team_members WHERE account_id = $1), r.cause, r.kind, r.record, decode(r.question, 'base64'),
                 -- LEAST skips nulls, so without the CASE open work would count as closed now.
                 CASE WHEN r.closed_ms IS NOT NULL
                      THEN LEAST(to_timestamp(r.closed_ms / 1000.0), now()) END

@@ -5,6 +5,7 @@ import {
   type WorkReport
 } from '../../../cloud/packages/connector-contract/src/work-messages'
 import { requestConnector } from '../connector-cloud/connector-cloud-request'
+import type { ConsoleHost } from './console-work-host'
 import { ConsoleWorkSync } from './console-work-sync'
 
 const bot = (id: string, state: 'working' | 'available' = 'available'): WorkRecord => ({
@@ -22,11 +23,19 @@ type Rig = {
   takesWork: boolean
   /** Statuses for the next reports; null loses the answer. 204 once empty. */
   answers: (number | null)[]
+  host: ConsoleHost | null
 }
 
 function rig() {
   const seen: { account: string | null; report: WorkReport }[] = []
-  const state: Rig = { account: 'a', work: [bot('one')], offers: 0, takesWork: true, answers: [] }
+  const state: Rig = {
+    account: 'a',
+    work: [bot('one')],
+    offers: 0,
+    takesWork: true,
+    answers: [],
+    host: null
+  }
   const fetchImpl: typeof fetch = async (_url, init) => {
     if (init?.method === 'GET') {
       state.offers++
@@ -49,7 +58,8 @@ function rig() {
         ),
       signedInAccount: () => state.account
     }),
-    read: async () => state.work
+    read: async () => state.work,
+    host: async () => state.host
   })
   return { state, seen, sync, reports: () => seen.map(({ report }) => report) }
 }
@@ -122,4 +132,19 @@ it('never sends work read for one account as another', async () => {
   await sync.run()
   expect(seen).toHaveLength(2)
   sync.stop()
+})
+
+it('says each time which computer it is, and whether it only shows another one’s work', async () => {
+  const { state, sync, reports } = rig()
+  state.host = { name: 'Studio Mac', runsWork: false }
+  await sync.run()
+  state.host = { name: 'Studio Mac', runsWork: true }
+  await sync.run()
+  state.host = null
+  await sync.run()
+  expect(reports().map(({ host }) => host)).toEqual([
+    { name: 'Studio Mac', runsWork: false },
+    { name: 'Studio Mac', runsWork: true },
+    undefined
+  ])
 })

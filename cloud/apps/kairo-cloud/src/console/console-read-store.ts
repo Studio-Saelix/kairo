@@ -43,12 +43,15 @@ export type HostRow = Readonly<{
   // The newest of its polls and its work reports; a host whose bots use no connector only reports.
   lastHeardAt: Date | null
   online: boolean
+  // False for a computer that only shows another host's work. An older Kairo doesn't say.
+  runsWork: boolean
 }>
 
 export async function listHosts(db: Queryable, accountId: string): Promise<HostRow[]> {
   const result = await db.query(
     `SELECT m.machine_id, m.name, m.platform, m.last_seen_at, m.revoked_at,
-            ch.hello->>'hostName' AS host_name,
+            COALESCE(ch.hello->>'hostName', wr.host_name) AS host_name,
+            wr.runs_work IS NOT false AS runs_work,
             ch.hello->>'ownerName' AS owner_name,
             ch.hello->>'runtime' AS runtime,
             ch.hello->>'orcaVersion' AS orca_version,
@@ -80,7 +83,8 @@ export async function listHosts(db: Queryable, accountId: string): Promise<HostR
     helloReceivedAt: asDateOrNull(row.hello_received_at),
     lastPollAt: asDateOrNull(row.last_poll_at),
     lastHeardAt: asDateOrNull(row.last_heard_at),
-    online: row.online === true
+    online: row.online === true,
+    runsWork: row.runs_work === true
   }))
 }
 
@@ -327,18 +331,22 @@ export async function listConsoleArtifacts(
   }))
 }
 
-export type AuditRow = Readonly<{ kind: string; createdAt: Date }>
+export type AuditRow = Readonly<{ kind: string; createdAt: Date; machineId: string | null }>
 
-// The column grant covers exactly kind, created_at and account_id; `detail` is not readable.
+// The column grant covers exactly kind, created_at, account_id and machine_id; `detail` is not readable.
 export async function listAuditRows(db: Queryable, accountId: string): Promise<AuditRow[]> {
   const result = await db.query(
-    `SELECT kind, created_at FROM audit_events
+    `SELECT kind, created_at, machine_id FROM audit_events
       WHERE account_id = $1
       ORDER BY created_at DESC
       LIMIT $2`,
     [accountId, AUDIT_LIMIT]
   )
-  return result.rows.map((row) => ({ kind: asString(row.kind), createdAt: asDate(row.created_at) }))
+  return result.rows.map((row) => ({
+    kind: asString(row.kind),
+    createdAt: asDate(row.created_at),
+    machineId: asStringOrNull(row.machine_id)
+  }))
 }
 
 export type ArtifactSummary = Readonly<{ count: number; totalBytes: number }>

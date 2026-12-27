@@ -9,6 +9,13 @@ const CODE_CHALLENGE = /^[A-Za-z0-9_-]{43,128}$/
 const ALLOWED_SCOPES = new Set(['openid', 'profile', 'email', 'offline_access'])
 const CONTROL = /[\u0000-\u001f\u007f]/
 
+const scopeWords = (scope: string): string[] => scope.split(/\s+/).filter(Boolean)
+
+export function isAllowedScope(scope: string): boolean {
+  const words = scopeWords(scope)
+  return words.includes('openid') && words.every((word) => ALLOWED_SCOPES.has(word))
+}
+
 export type AuthorizeRequest = Readonly<{
   clientId: string
   responseType: 'code'
@@ -111,11 +118,8 @@ export function parseAuthorizeRequest(
   }
 
   const scope = readSingle(source, 'scope')
-  const scopes = scope?.split(/\s+/).filter(Boolean) ?? []
-  if (scopes.length === 0 || !scopes.includes('openid')) {
-    return invalid('The requested scope is not supported.')
-  }
-  if (scopes.some((value) => !ALLOWED_SCOPES.has(value))) {
+  const scopes = scopeWords(scope ?? '')
+  if (!isAllowedScope(scope ?? '')) {
     return invalid('The requested scope is not supported.')
   }
 

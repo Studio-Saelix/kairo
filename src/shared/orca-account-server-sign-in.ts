@@ -59,6 +59,12 @@ export type OrcaAccountApprovalPrompt = {
   expiresAt: number
 }
 
+/** What a signed-in computer confirms of a server's sign-in that it started. */
+export type ServerSignInConfirmation = Pick<
+  OrcaAccountApprovalPrompt,
+  'verificationUrl' | 'userCode'
+>
+
 // Why a fixed list: a paired computer sends this link and the phone opens it, so the phone can't take
 // that computer's word for which site its Kairo Cloud is.
 // Why a prefix and not `new URL().origin`: React Native's URL reads parts with regexes, not a real

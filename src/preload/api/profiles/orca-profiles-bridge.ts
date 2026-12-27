@@ -61,6 +61,7 @@ export const orcaProfilesApi = {
   cancelSignIn: () => ipcRenderer.invoke('orcaProfiles:cancelSignIn'),
   refreshAuth: () => ipcRenderer.invoke('orcaProfiles:refreshAuth'),
   signOutCurrent: () => ipcRenderer.invoke('orcaProfiles:signOutCurrent'),
+  confirmServerSignIn: (args) => ipcRenderer.invoke('orcaProfiles:confirmServerSignIn', args),
   selectOrg: (args) => ipcRenderer.invoke('orcaProfiles:selectOrg', args),
   accountDeletionPreview: () => ipcRenderer.invoke('orcaProfiles:accountDeletionPreview'),
   accountDeletionStart: (args) => ipcRenderer.invoke('orcaProfiles:accountDeletionStart', args)

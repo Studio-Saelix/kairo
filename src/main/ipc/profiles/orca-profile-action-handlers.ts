@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import { z } from 'zod'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
   CreateLocalOrcaProfileArgs,
@@ -32,6 +33,7 @@ import {
   flushActiveProfileBeforeFileMutation,
   flushActiveProfileBeforeRelaunch
 } from '../../orca-profiles/storage/profile-persistence-deadline'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { normalizeExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { OrcaAccountService } from '../../orca-profiles/orca-account-service'
 import { cancelOrcaCloudSignIn } from '../../orca-profiles/cloud-auth/profile-cloud-sign-in-progress'
@@ -40,6 +42,10 @@ import { profileIdFromArgs } from './orca-profile-id-arg'
 import { scheduleProfileRelaunch } from './orca-profile-relaunch'
 import { transferProjectArgsFromUnknown } from './orca-profile-project-transfer-args'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
+
+const ServerSignInConfirmationArgs = lazyZodSchema(() =>
+  z.object({ verificationUrl: z.string().max(2_048), userCode: z.string().max(32) })
+)
 
 export type RegisterOrcaProfileHandlersOptions = {
   onBeforeRelaunch?: () => void | Promise<void>
@@ -244,6 +250,16 @@ export function registerOrcaProfileActionHandlers(
 
   ipc.handle('orcaProfiles:signOutCurrent', (): Promise<SignOutCurrentOrcaProfileResult> =>
     orcaAccount.signOut()
+  )
+
+  ipc.handle(
+    'orcaProfiles:confirmServerSignIn',
+    async (_event, rawArgs: unknown): Promise<void> => {
+      const confirmation = ServerSignInConfirmationArgs.safeParse(rawArgs)
+      if (confirmation.success) {
+        await orcaAccount.confirmServerSignIn(confirmation.data)
+      }
+    }
   )
 
   ipc.handle(

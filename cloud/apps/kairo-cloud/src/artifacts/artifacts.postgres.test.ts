@@ -173,6 +173,8 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     await db.withTransaction((tx) =>
       createSessionFamily(tx, {
         accountId,
+        clientId: 'orca-desktop',
+        machine: null,
         refreshTokenHash: sha256(randomBytes(8)),
         refreshTokenCiphertext: Buffer.from([0]),
         refreshExpiresInSeconds: 3600,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { hostLabel, hostState, type Bot, type ConsoleContextValue } from './console-data.js'
+import { countedHosts, hostLabel, hostState, type Bot, type ConsoleContextValue } from './console-data.js'
 import { Glyph, Icon } from './console-icons.js'
 import { AREA_LABELS, PAGES, type Page } from './console-routes.js'
 import { MOD_KEY } from './console-text.js'
@@ -31,7 +31,7 @@ function Sidebar({ page, console }: { page: Page; console: ConsoleContextValue }
   const { data, go, select, selection } = console
   const pages = PAGES.filter((entry) => entry.area === page.area)
   const groups = [...new Set(pages.map((entry) => entry.group))]
-  const hosts = data.hosts.body?.hosts.filter((host) => hostState(host) !== 'revoked') ?? []
+  const hosts = countedHosts(data) ?? []
   const bots = data.bots.body?.bots ?? []
   const away = hosts.filter((host) => hostState(host) === 'offline').length
   const waiting = data.deliveries.body?.machines.reduce((sum, machine) => sum + machine.openCount, 0) ?? 0

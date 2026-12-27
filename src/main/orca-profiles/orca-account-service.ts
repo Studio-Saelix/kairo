@@ -24,6 +24,8 @@ import {
   previewCurrentOrcaAccountDeletion,
   startCurrentOrcaAccountDeletion
 } from './cloud-auth/account-deletion-service'
+import type { ServerSignInConfirmation } from '../../shared/orca-account-server-sign-in'
+import { confirmServerSignIn } from './cloud-auth/confirm-server-sign-in'
 import { refreshCurrentOrcaProfileAuth } from './cloud-auth/profile-cloud-capability-refresh'
 import type { OrcaCloudAuthConfig } from './cloud-auth/profile-cloud-auth-config'
 import { signInCurrentOrcaProfileWithCode } from './cloud-auth/profile-cloud-code-sign-in'
@@ -151,6 +153,10 @@ export class OrcaAccountService {
       this.hooks.onAuthMutation?.()
     }
     return result
+  }
+
+  confirmServerSignIn(confirmation: ServerSignInConfirmation): Promise<void> {
+    return confirmServerSignIn(this.userDataPath(), confirmation)
   }
 
   accountDeletionPreview(): Promise<AccountDeletionPreviewResult> {

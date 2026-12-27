@@ -131,7 +131,9 @@ export const WorkReportSchema = z
     records: z.array(WorkRecordSchema).max(L.records),
     removed: z.array(Id).max(L.records),
     // Records that didn't fit, so the console can say that it shows only part.
-    leftOut: z.number().int().nonnegative()
+    leftOut: z.number().int().nonnegative(),
+    // The machine itself: its name, and false where it only shows another machine's work.
+    host: z.object({ name: Title, runsWork: z.boolean() }).optional()
   })
   .refine((report) => {
     const ids = [...report.records.map((record) => record.id), ...report.removed]
