@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { Bot } from '../../shared/bot-types'
+import { makeTestBot } from '../../shared/bots/bot.test-fixture'
 import { ConsoleBotSchema } from '../../../cloud/packages/connector-contract/src/console-action-messages'
 import { localBotHomeFilesystem } from '../bots/bot-home'
 import SyncDatabase from '../sqlite/sync-database'
@@ -32,7 +32,7 @@ const act = (action: BotAction): Promise<ConsoleOutcome> =>
     {
       rpc,
       bot: (botId) =>
-        botId === 'ada' ? ({ id: 'ada', name: 'Ada', notifications } as Bot) : undefined,
+        botId === 'ada' ? makeTestBot({ id: 'ada', name: 'Ada', notifications }) : undefined,
       homeFolder: () => home,
       files: localBotHomeFilesystem,
       sendToChat

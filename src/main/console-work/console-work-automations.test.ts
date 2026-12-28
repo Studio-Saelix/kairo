@@ -34,7 +34,9 @@ const records = (automations: object[], runs: object[] = []) =>
   consoleAutomationRecords(
     {
       getRepos: () => [],
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a record reads only the fields `nightly` gives.
       listAutomations: () => automations as Automation[],
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a record reads only the fields `run` gives.
       listAutomationRuns: () => runs as AutomationRun[]
     },
     NOW

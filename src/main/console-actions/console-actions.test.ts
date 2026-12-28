@@ -24,13 +24,14 @@ afterEach(() => db.close())
 /** One poll's delivery, in a Kairo that starts afresh with what the last one wrote down. */
 async function deliver(action: unknown, deliveryId = 'd1', msLeft = 60_000): Promise<unknown> {
   const consoleActions = consoleActionsOf({ allowed: () => allowed, run, receipts: () => db })
-  const machine: Partial<DispatchMachine> = { consoleActions }
+  const machine: DispatchMachine = { consoleActions, runTrigger: async () => false }
   const unused = {}
   const dispatched = dispatchDelivery(
-    // A console action reaches no conversation, so neither of these two is ever read.
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a console action reaches no conversation, so nothing reads the seam.
     unused as ExternalConversationSeam,
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a console action reaches no conversation, so nothing reads the host.
     unused as ExternalConversationHost,
-    machine as DispatchMachine,
+    machine,
     { deliveryId, kind: 'console_action', action, expiresAt: 1 },
     () => msLeft
   )

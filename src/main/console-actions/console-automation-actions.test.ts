@@ -34,7 +34,9 @@ const act = (action: AutomationAction): Promise<ConsoleOutcome> =>
   runAutomationAction(
     {
       rpc,
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the actions read only the fields `review` gives.
       automations: () => automations as Automation[],
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the actions read only the fields `working` gives.
       runs: () => runs as AutomationRun[],
       bot: (botId) => (botId === 'ada' ? { agent: 'claude' } : undefined),
       stopChat
