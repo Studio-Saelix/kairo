@@ -75,7 +75,7 @@ export type ConnectorMachine = {
   /** Whether this host opted into Slack item-question cards (`experimentalSlackQuestionCards`). */
   itemAskCardsEnabled?: () => boolean
   /** What its owner may do here from Kairo Cloud's console, listed only while they allow it. */
-  consoleActions?: ConsoleActions
+  consoleActions?: ConsoleActions | undefined
   /** The cloud took a hello: what it takes now, and the hooks deleted while this machine was away. */
   helloAnswered?: (answer: { webhookTombstones?: string[] }) => void
   /** Signed out or switched account: drop what the linked conversations' cloud was last shown. */

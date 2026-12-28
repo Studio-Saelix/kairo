@@ -26,7 +26,8 @@ export function consoleScheduleOf(
         hour: schedule.hour,
         minute: schedule.minute
       }
-    default:
+    case 'custom':
+    case 'invalid':
       return { kind: 'custom', text: automation.rrule }
   }
 }

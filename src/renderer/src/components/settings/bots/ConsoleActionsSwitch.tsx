@@ -1,6 +1,7 @@
 import { useBotHostOrcaAccount } from '@/lib/bot-host-orca-account'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { useTranslate } from '@/i18n/use-translate'
+import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import {
@@ -19,12 +20,11 @@ export function ConsoleActionsSwitch({
   const t = useTranslate()
   const account = useBotHostOrcaAccount(computer.hostId)
   const settings = useAppStoreKey('settings')
-  const updateSettings = useAppStoreKey('updateSettings')
   const { setting, readOnly, update } = useHostSetting({
     owner: botHostTarget(computer.hostId),
     settingKey: 'consoleBotActionsEnabled',
     localSettings: settings ?? {},
-    updateLocalSettings: updateSettings,
+    updateLocalSettings: appStoreActions.updateSettings,
     updateFailedMessage: getHostSettingUpdateFailedMessage(computer.name, t)
   })
   // A build with no Kairo Cloud behind it has nothing to allow.

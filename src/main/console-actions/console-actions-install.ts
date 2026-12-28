@@ -1,3 +1,4 @@
+import { KAIRO_CLOUD_CONFIGURED } from '../../shared/kairo-cloud-policy'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import { runtimeBotChats } from '../bots/bot-chat-session'
 import { botHomeFolder, localBotHomeFilesystem } from '../bots/bot-home'
@@ -19,7 +20,11 @@ export function installConsoleActions(
   runtime: OrcaRuntimeService,
   store: Pick<RuntimeStore, 'getSettings'> &
     Required<Pick<RuntimeStore, 'listAutomations' | 'listAutomationRuns'>>
-): ConsoleActions {
+): ConsoleActions | undefined {
+  // Only for Kairo Cloud, never for another connector service a build may name.
+  if (!KAIRO_CLOUD_CONFIGURED) {
+    return undefined
+  }
   const rpc = consoleRpc(runtime)
   const bot = (botId: string) =>
     runtime.bots.enabled() ? runtime.bots.list().find((entry) => entry.id === botId) : undefined
