@@ -27,26 +27,40 @@ const snapshot = (sessionId: string, text: string): AgentSessionSubscribeEvent =
   sessionId,
   fence: 1,
   page: {
+    sessionId,
     epoch: `epoch-${sessionId}`,
+    direction: 'tail',
     items: [words('one', text, 1)],
+    removedItemIds: [],
     submissions: [],
-    direction: 'older',
-    window: { epoch: `epoch-${sessionId}`, fromSequence: 1, throughSequence: 1 },
-    olderCursor: null,
-    hasMore: false
-  } as never
+    window: {
+      oldest: { epoch: `epoch-${sessionId}`, sequence: 1 },
+      newest: { epoch: `epoch-${sessionId}`, sequence: 1 },
+      nextCursor: { epoch: `epoch-${sessionId}`, sequence: 1 }
+    },
+    hasOlder: false,
+    hasNewer: false
+  }
 })
 
 function rig() {
   const updates: ConsoleChatUpdate[] = []
-  const state = {
-    account: 'a' as string | null,
+  const state: {
+    account: string | null
+    allowed: boolean
+    /** Statuses for the next updates; an object is the answer. Watching once empty. */
+    answers: (number | object)[]
+    chat: FollowedChat | null
+    emit: (event: AgentSessionSubscribeEvent) => void
+    followed: string[]
+    stopped: number
+  } = {
+    account: 'a',
     allowed: true,
-    // Statuses for the next updates; an object is the answer. Watching once empty.
-    answers: [] as (number | object)[],
-    chat: { sessionId: 's1', facts: facts() } as FollowedChat | null,
-    emit: (_event: AgentSessionSubscribeEvent): void => {},
-    followed: [] as string[],
+    answers: [],
+    chat: { sessionId: 's1', facts: facts() },
+    emit: () => {},
+    followed: [],
     stopped: 0
   }
   const fetchImpl: typeof fetch = async (_url, init) => {
