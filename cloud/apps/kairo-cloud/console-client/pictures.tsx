@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Glyph, type Tone } from './console-icons.js'
+import { paintOrb, type Ink, type OrbShape, type OrbSize } from './orb-shapes.js'
 
 export function Monogram({ name, tone }: { name: string; tone?: Tone }): ReactNode {
   return (
@@ -17,6 +18,8 @@ function initials(name: string, most: number): string {
     words.length > 1 ? words.slice(0, most).map((word) => word.charAt(0)) : [(words[0] ?? '').slice(0, most)]
   return letters.join('').toUpperCase()
 }
+
+const SHOWN_SIZE = { 64: 52, 20: 20 } as const
 
 export function Face({
   name,
@@ -40,86 +43,58 @@ export function Face({
   )
 }
 
-const DOTS = 260
-const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
-
-type Draw = (context: CanvasRenderingContext2D, size: number, time: number) => void
-
-/** Work: a ball of dots, evenly spread, that turns. */
-const drawBall: Draw = (context, size, time) => {
-  const radius = size * 0.43
-  const dots = Math.round(DOTS * Math.min(1, size / 52))
-  for (let index = 0; index < dots; index += 1) {
-    const y = 1 - (2 * (index + 0.5)) / dots
-    const ring = Math.sqrt(1 - y * y)
-    const angle = index * GOLDEN_ANGLE + time / 2600
-    const depth = (Math.sin(angle) * ring + 1) / 2
-    context.globalAlpha = 0.12 + depth * 0.88
-    context.beginPath()
-    context.arc(size / 2 + Math.cos(angle) * ring * radius, size / 2 + y * radius, 0.4 + depth * (size / 60), 0, 7)
-    context.fill()
+/** An element's color in numbers, whatever way the theme writes it. */
+function inkOf(element: Element): Ink {
+  const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!context) {
+    return [0, 0, 0]
   }
+  context.fillStyle = getComputedStyle(element).color
+  context.fillRect(0, 0, 1, 1)
+  const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data
+  return [red, green, blue]
 }
 
-/** Anything else: a still ring, a little out of round, its line made of fine strands. */
-const drawRing: Draw = (context, size) => {
-  const strands = size > 30 ? 5 : 2
-  context.lineWidth = Math.max(0.8, size / 48)
-  for (let strand = 0; strand < strands; strand += 1) {
-    const reach = size * (0.33 + strand * (size > 30 ? 0.013 : 0.03))
-    context.globalAlpha = 0.34 + strand * 0.06
-    context.beginPath()
-    for (let step = 0; step <= 90; step += 1) {
-      const angle = (step / 90) * Math.PI * 2
-      const radius = reach * (1 + 0.07 * Math.sin(3 * angle + 0.5 + strand * 0.09) + 0.03 * Math.sin(5 * angle + 1.2))
-      context.lineTo(size / 2 + Math.cos(angle) * radius, size / 2 + Math.sin(angle) * radius)
-    }
-    context.stroke()
-  }
-}
-
-// It moves only while its bot works, so movement always means work.
-export function Orb({ tone, size }: { tone: Tone; size: number }): ReactNode {
+/** What a bot is up to, as a shape. It moves only while its bot works, so movement always means work. */
+export function Orb({ tone, size, shape = 'working' }: { tone: Tone; size: OrbSize; shape?: OrbShape }): ReactNode {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const shown = tone === 'working' ? shape : 'still'
   useEffect(() => {
     const context = canvas.current?.getContext('2d')
-    if (!canvas.current || !context) {
+    if (!context) {
       return
     }
-    const scale = window.devicePixelRatio || 1
-    canvas.current.width = size * scale
-    canvas.current.height = size * scale
-    const paint = tone === 'working' ? drawBall : drawRing
+    const scale = Math.min(2, window.devicePixelRatio || 1)
+    context.canvas.width = size * scale
+    context.canvas.height = size * scale
+    const page = document.documentElement
+    let look = { ink: inkOf(context.canvas), isDark: page.classList.contains('dark') }
     const draw = (time: number): void => {
-      // Read at each turn, since a change of theme repaints nothing else here.
-      const ink = canvas.current === null ? '' : getComputedStyle(canvas.current).color
       context.setTransform(scale, 0, 0, scale, 0, 0)
-      context.clearRect(0, 0, size, size)
-      context.fillStyle = ink
-      context.strokeStyle = ink
-      paint(context, size, time)
+      paintOrb(context, { shape: shown, size, seconds: time / 1000, ...look })
     }
-    const isStill = tone !== 'working' || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    draw(performance.now())
+    const repaint = new MutationObserver(() => {
+      look = { ink: inkOf(context.canvas), isDark: page.classList.contains('dark') }
+      draw(performance.now())
+    })
+    repaint.observe(page, { attributes: true, attributeFilter: ['class', 'style'] })
     let frame = 0
     const turn = (time: number): void => {
       draw(time)
       frame = window.requestAnimationFrame(turn)
     }
-    if (isStill) {
-      draw(0)
-      const repaint = new MutationObserver(() => draw(0))
-      repaint.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['class', 'style']
-      })
-      return () => repaint.disconnect()
+    if (shown !== 'still' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      frame = window.requestAnimationFrame(turn)
     }
-    frame = window.requestAnimationFrame(turn)
-    return () => window.cancelAnimationFrame(frame)
-  }, [size, tone])
+    return () => {
+      window.cancelAnimationFrame(frame)
+      repaint.disconnect()
+    }
+  }, [size, shown, tone])
   return (
     <span className={`orb ${tone}`} aria-hidden="true">
-      <canvas ref={canvas} style={{ width: size, height: size }} />
+      <canvas ref={canvas} style={{ width: SHOWN_SIZE[size], height: SHOWN_SIZE[size] }} />
     </span>
   )
 }

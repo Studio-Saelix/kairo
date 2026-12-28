@@ -1,4 +1,4 @@
-import { CONSOLE_GROUP_FEATURES } from '@orca-cloud/connector-contract'
+import { CONSOLE_CHAT_FEATURE, CONSOLE_GROUP_FEATURES } from '@orca-cloud/connector-contract'
 import type { Queryable } from '../db/pool.js'
 import { WORK_FRESH_SECONDS } from '../work/work-store.js'
 
@@ -94,17 +94,30 @@ export async function findActionHost(
   db: Queryable,
   accountId: string,
   machineId: string
-): Promise<{ isOnline: boolean; takesActions: boolean } | null> {
+): Promise<{ isOnline: boolean; takesActions: boolean; showsChats: boolean } | null> {
   const result = await db.query(
     `SELECT ch.last_poll_at > now() - $3::int * interval '1 second' AS online,
-            ch.hello->'features' ?| $4::text[] AS takes_actions
+            ch.hello->'features' ?| $4::text[] AS takes_actions,
+            ch.hello->'features' ? $5::text AS shows_chats
        FROM machines m
        LEFT JOIN connector_hosts ch ON ch.account_id = m.account_id AND ch.machine_id = m.machine_id
       WHERE m.account_id = $1 AND m.machine_id = $2 AND m.revoked_at IS NULL`,
-    [accountId, machineId, HOST_ONLINE_WINDOW_SECONDS, Object.values(CONSOLE_GROUP_FEATURES)]
+    [
+      accountId,
+      machineId,
+      HOST_ONLINE_WINDOW_SECONDS,
+      Object.values(CONSOLE_GROUP_FEATURES),
+      CONSOLE_CHAT_FEATURE
+    ]
   )
   const row = result.rows[0]
-  return row ? { isOnline: row.online === true, takesActions: row.takes_actions === true } : null
+  return row
+    ? {
+        isOnline: row.online === true,
+        takesActions: row.takes_actions === true,
+        showsChats: row.shows_chats === true
+      }
+    : null
 }
 
 export type BotRow = Readonly<{

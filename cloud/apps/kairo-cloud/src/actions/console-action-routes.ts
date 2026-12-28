@@ -49,7 +49,9 @@ export type ConsoleActionDeps = Readonly<{
 
 /** Whether an action can't be taken back, so a session alone isn't enough for it (ADR-0014). */
 const needsCode = (action: ConsoleAction, question: { undoable?: true | undefined } | null): boolean =>
-  action.do === 'automation.delete' || (action.do === 'question.answer' && question?.undoable !== true)
+  action.do === 'automation.delete' ||
+  (action.do === 'chat.back' && action.files !== undefined) ||
+  (action.do === 'question.answer' && question?.undoable !== true)
 
 export function createConsoleActionRoutes(deps: ConsoleActionDeps): Hono<SessionVariables> {
   const { db, encryptionKey, answers } = deps
@@ -87,6 +89,10 @@ export function createConsoleActionRoutes(deps: ConsoleActionDeps): Hono<Session
         return json(c, 400, { error: 'invalid_action' })
       }
       const { machineId, requestId, action, totp } = parsed.data
+      // Only the page's own stream opens one, for as long as the page is there to see it.
+      if (action.do === 'chat.open') {
+        return json(c, 400, { error: 'invalid_action' })
+      }
       // Sent again after a lost answer: what became of it, and no second code.
       const earlier = await findConsoleAction(db, accountId, machineId, { requestId })
       if (earlier) {

@@ -9,6 +9,7 @@ import { createIdentityRoutes, encryptionKeyFrom } from './identity/identity-ser
 import { createConnectorRoutes } from './connector/connector-service.js'
 import { createDeliveryNotifier } from './connector/connector-notifier.js'
 import { ConsoleAnswers } from './actions/console-answers.js'
+import { ConsoleChatRelay } from './chats/console-chat-relay.js'
 import { runConnectorMaintenance } from './connector/connector-queue.js'
 import { runRetention } from './maintenance/retention.js'
 import { createArtifactRoutes } from './artifacts/artifact-service.js'
@@ -84,6 +85,7 @@ const identity = createIdentityRoutes({ db, logger, config, keys, encryptionKey 
 const notifier = createDeliveryNotifier(config.databaseUrl, logger)
 const shutdownSignal = new AbortController()
 const consoleAnswers = new ConsoleAnswers()
+const chats = new ConsoleChatRelay()
 const connector = createConnectorRoutes({
   db,
   logger,
@@ -92,6 +94,7 @@ const connector = createConnectorRoutes({
   notifier,
   encryptionKey,
   consoleAnswers,
+  chats,
   shutdown: shutdownSignal.signal,
   // GitHub routes exist only once an App is configured; until then they stay unsupported.
   ...(config.github.appId === undefined
@@ -147,6 +150,7 @@ const consoleRoutes = createConsoleRoutes({
   expectedMigration,
   notifier,
   answers: consoleAnswers,
+  chats,
   shutdown: shutdownSignal.signal,
   ...(artifactBlobs === undefined ? {} : { blobs: artifactBlobs })
 })

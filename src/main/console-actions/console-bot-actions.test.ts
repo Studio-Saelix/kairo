@@ -18,7 +18,7 @@ const AGENT = { kind: 'bot', botId: 'ada', chatId: 'chat' } as const
 
 let home: string
 const rpc = vi.fn<(method: string, params: unknown) => Promise<ConsoleOutcome>>()
-const sendToChat = vi.fn(async () => {})
+const send = vi.fn(async (): Promise<ConsoleOutcome> => ({ ok: true }))
 
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'kairo-console-bot-'))
@@ -35,7 +35,7 @@ const act = (action: BotAction): Promise<ConsoleOutcome> =>
         botId === 'ada' ? makeTestBot({ id: 'ada', name: 'Ada', notifications }) : undefined,
       homeFolder: () => home,
       files: localBotHomeFilesystem,
-      sendToChat
+      send
     },
     action
   )
@@ -46,7 +46,10 @@ const open = async () => {
 
 it('sends a message as its owner, and pauses through Kairo’s own update', async () => {
   await act({ do: 'bot.message', botId: 'ada', text: 'Hello' })
-  expect(sendToChat).toHaveBeenCalledWith('ada', 'Hello')
+  expect(send).toHaveBeenCalledWith(
+    expect.objectContaining({ id: 'ada' }),
+    expect.objectContaining({ text: 'Hello' })
+  )
   await act({ do: 'bot.pause', botId: 'ada', paused: true })
   expect(rpc).toHaveBeenCalledWith('bots.update', { botId: 'ada', updates: { paused: true } })
   expect(await act({ do: 'bot.pause', botId: 'gone', paused: true })).toEqual({

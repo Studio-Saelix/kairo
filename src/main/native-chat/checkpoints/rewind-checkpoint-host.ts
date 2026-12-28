@@ -8,7 +8,11 @@ import type {
 } from '../agent-session-wire/host/structured-agent-session-host-types'
 import { hostStructuredAgentSessionCurrentWork } from '../agent-session-wire/observations/structured-agent-session-host-current-work'
 import { rewindCheckpointStorage } from './rewind-checkpoint-storage'
-import { RewindCheckpointService, type RewindFileRestoreOutcome } from './rewind-checkpoint-service'
+import {
+  RewindCheckpointService,
+  type RewindFileRestoreOutcome,
+  type RewindRestoreList
+} from './rewind-checkpoint-service'
 import {
   ACTIVE_RESTORE_SCOPE_TIMEOUT_MS,
   createRestoreFenceDeadline,
@@ -35,6 +39,7 @@ export type StructuredAgentSessionRewindCheckpoints = {
     sessionId: string,
     itemId: string
   ) => Promise<AgentSessionRewindReason | null>
+  listRestoreForRewind: (sessionId: string, itemId: string) => Promise<RewindRestoreList>
   restoreForRewind: (
     sessionId: string,
     itemId: string,
@@ -239,6 +244,8 @@ export function createStructuredAgentSessionRewindCheckpoints(
       getService().checkRewindCheckpoint({ sessionId, itemId, isWorkspaceBusy, signal }),
     preflightRestoreForRewind: (sessionId, itemId) =>
       getService().preflightRestoreForRewind({ sessionId, itemId, isWorkspaceBusy }),
+    listRestoreForRewind: (sessionId, itemId) =>
+      getService().listRestoreForRewind({ sessionId, itemId, isWorkspaceBusy }),
     restoreForRewind: (sessionId, itemId, operationId) => {
       const workspaceId = readHost().deps.store.getRecord(sessionId)?.location.workspaceId
       return getService().restoreForRewind({

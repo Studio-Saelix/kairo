@@ -282,6 +282,7 @@ export class StructuredAgentSessionHost {
 
   rewind = this.mutations.rewind
   checkRewindCheckpoint = this.rewindCheckpoints.checkRewindCheckpoint
+  listRestoreForRewind = this.rewindCheckpoints.listRestoreForRewind
   deleteSessionCheckpoints = this.rewindCheckpoints.deleteSessionCheckpoints
 
   conversationCommand = this.conversationCommands.run

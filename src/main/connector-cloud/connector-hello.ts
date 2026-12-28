@@ -26,6 +26,7 @@ import {
 } from '../../shared/connector-cloud-features'
 import type { ConnectorResult } from './connector-cloud-request'
 import { CONSOLE_GROUP_FEATURES } from '../../../cloud/packages/connector-contract/src/console-action-messages'
+import { CONSOLE_CHAT_FEATURE } from '../../../cloud/packages/connector-contract/src/console-chat-messages'
 import { ITEM_LINKS_FEATURE } from '../../../cloud/packages/connector-contract/src/item-links'
 import type { ConnectorMachine, ConnectorTransport } from './connector-machine'
 import { jsonBytes } from './connector-snapshot'
@@ -209,7 +210,7 @@ export function connectorHello(
       ...FEATURES,
       ...(machine.prEvent ? ['prEvents'] : []),
       ...(said.itemAskCard ? [CONNECTOR_ITEM_ASK_CARD_FEATURE] : []),
-      ...(said.consoleBots ? [CONSOLE_GROUP_FEATURES.bots] : [])
+      ...(said.consoleBots ? [CONSOLE_GROUP_FEATURES.bots, CONSOLE_CHAT_FEATURE] : [])
     ],
     sources: SOURCES,
     ...(botPages ? { botPages } : said.bots ? { bots: said.bots } : {})

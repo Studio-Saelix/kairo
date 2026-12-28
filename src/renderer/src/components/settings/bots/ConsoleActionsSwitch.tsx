@@ -45,7 +45,7 @@ export function ConsoleActionsSwitch({
               )
             : t(
                 'settings.bots.consoleActionsDescription',
-                'When you sign in to Kairo Cloud in a browser, you can answer and message the bots on {{host}}, and change them and its automations. Kairo Cloud can’t turn this on.',
+                'When you sign in to Kairo Cloud in a browser, you can read and answer the bots on {{host}}, stop them or go back in their chats, and change them and its automations. Kairo Cloud can’t turn this on.',
                 { host: computer.name }
               )
       }

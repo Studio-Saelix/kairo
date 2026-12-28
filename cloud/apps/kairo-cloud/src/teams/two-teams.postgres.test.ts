@@ -271,6 +271,14 @@ const CASES: Record<string, Case> = {
     expected: [200],
     send: post(() => '/v1/connector/actions', asHost)
   },
+  'POST /v1/connector/chat': {
+    expected: [200],
+    send: post(
+      () => '/v1/connector/chat',
+      asHost,
+      () => ({ v: 1, watchId: randomUUID(), seq: 0, items: [] })
+    )
+  },
   'POST /v1/connector/github/connect': {
     expected: [200, 400],
     send: post(() => '/v1/connector/github/connect', asHost)
@@ -470,6 +478,19 @@ const CASES: Record<string, Case> = {
       const opened = await world.request('/admin/api/live', { headers: inConsole(own) })
       await opened.body?.cancel()
       return new Response(null, { status: opened.status })
+    }
+  },
+  // What goes through it has tests beside it; here the first event is enough.
+  'GET /admin/api/chat': {
+    expected: [200],
+    send: async (world, own) => {
+      const opened = await world.request('/admin/api/chat?machine=only-in-the-first-team&bot=bot', {
+        headers: inConsole(own)
+      })
+      const reader = opened.body?.getReader()
+      const first = await reader?.read()
+      await reader?.cancel()
+      return new Response(first?.value, { status: opened.status })
     }
   },
   'POST /admin/api/actions': {

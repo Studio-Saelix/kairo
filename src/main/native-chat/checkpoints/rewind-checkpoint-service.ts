@@ -16,8 +16,10 @@ import {
   WorkspaceLockMap,
   type RewindCheckpointWorkspaceBusyCheck,
   type RewindFileRestoreOutcome,
+  type RewindRestoreList,
   type WorkspaceScope
 } from './rewind-checkpoint-budget'
+import { listGitCheckpointRestore } from './git-checkpoint-restore-list'
 import {
   runRewindCheckpointCaptureAttempt,
   saveRewindCheckpointRow
@@ -30,7 +32,8 @@ export {
   checkpointScopeRefPrefix,
   turnCheckpointRef,
   type RewindCheckpointWorkspaceBusyCheck,
-  type RewindFileRestoreOutcome
+  type RewindFileRestoreOutcome,
+  type RewindRestoreList
 }
 
 export class RewindCheckpointService {
@@ -229,6 +232,20 @@ export class RewindCheckpointService {
       : availability.reason === 'workspace-busy'
         ? 'workspace-busy'
         : 'checkpoint-unavailable'
+  }
+
+  /** What restoring files to `itemId` would change; nothing is touched. */
+  async listRestoreForRewind(
+    input: Parameters<RewindCheckpointService['preflightRestoreForRewind']>[0]
+  ): Promise<RewindRestoreList> {
+    const reason = await this.preflightRestoreForRewind(input)
+    if (reason) {
+      return { ok: false, reason }
+    }
+    const { sessionId, itemId } = input
+    const row = await this.storage.read({ kind: 'lookup', sessionId, itemId })
+    const changes = row && (await listGitCheckpointRestore(row, row.checkpointRef))
+    return changes ? { ok: true, changes } : { ok: false, reason: 'checkpoint-unavailable' }
   }
 
   hasActiveRestore = (excludingSessionId?: string) =>
