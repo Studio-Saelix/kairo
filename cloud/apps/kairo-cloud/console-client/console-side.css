@@ -314,12 +314,6 @@
   color: var(--ink);
 }
 
-.chat-who .orbit,
-.chat-who .orbit canvas {
-  width: 52px;
-  height: 52px;
-}
-
 .chat-tabs {
   display: flex;
   align-items: center;
@@ -583,6 +577,11 @@ button.crew-bot:hover strong {
 
 .crew-bot .icon {
   color: var(--mid);
+}
+
+.crew-got {
+  margin-top: -4px;
+  padding-left: 44px;
 }
 
 .crew-now {
@@ -1167,19 +1166,20 @@ button.crew-bot:hover strong {
 /* The three views of a chat */
 .chat-views {
   display: flex;
-  gap: 22px;
+  gap: 20px;
   box-shadow: inset 0 -1px 0 var(--hairline);
   font-size: 13px;
   font-weight: 500;
 }
 
 .chat-views button {
-  min-height: 32px;
+  min-height: 34px;
+  padding: 0 2px;
   color: var(--mid);
 }
 
 .chat-views [aria-selected='true'] {
-  box-shadow: inset 0 -1.5px 0 var(--ink);
+  box-shadow: inset 0 -1px 0 var(--ink);
   color: var(--ink);
 }
 
@@ -1188,6 +1188,10 @@ button.crew-bot:hover strong {
   flex: none;
   color: var(--mid);
   place-items: center;
+}
+
+.orb.away {
+  opacity: 0.5;
 }
 
 .orb.working {

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CONSOLE_CHAT_LIMITS, ConsoleChatFilesSchema } from './console-chat-messages.js'
 
 // What a person asks of a machine from Kairo Cloud's console (ADR-0014). Each action comes as one
 // delivery on the machine's own queue, under a source of its own, so the machine can tell it from an
@@ -29,6 +30,7 @@ const Id = z.string().min(1).max(L.id)
 const Hour = z.number().int().min(0).max(23)
 const Minute = z.number().int().min(0).max(59)
 const Version = z.string().min(1).max(L.version)
+const ChatId = z.string().min(1).max(CONSOLE_CHAT_LIMITS.id)
 const words = (max: number) => z.string().trim().min(1).max(max)
 
 // Which of a bot's notices this machine sends its owner.
@@ -68,7 +70,15 @@ const Answer = z
   .refine((answer) => answer.options.length > 0 || answer.text !== undefined)
 
 export const ConsoleActionSchema = z.discriminatedUnion('do', [
-  z.object({ do: z.literal('bot.message'), botId: Id, text: words(L.text) }),
+  z.object({
+    do: z.literal('bot.message'),
+    botId: Id,
+    // One of its other chats; its home chat where absent.
+    chatId: ChatId.optional(),
+    text: words(L.text),
+    // Read it in the middle of the running turn instead of at the next step.
+    now: z.literal(true).optional()
+  }),
   z.object({ do: z.literal('bot.pause'), botId: Id, paused: z.boolean() }),
   z.object({ do: z.literal('bot.open'), botId: Id }),
   z
@@ -81,6 +91,28 @@ export const ConsoleActionSchema = z.discriminatedUnion('do', [
       purpose: z.object({ text: z.string().max(L.document), version: Version }).optional()
     })
     .refine((bot) => bot.name !== undefined || bot.notifications !== undefined || bot.purpose !== undefined),
+  // Shows one chat to the page that asked, until no page has it open. Nothing of it is stored.
+  z.object({ do: z.literal('chat.open'), botId: Id, chatId: ChatId.optional(), watchId: z.uuid() }),
+  z.object({ do: z.literal('chat.stop'), botId: Id, chatId: ChatId, turnId: ChatId }),
+  // Something written while the bot was busy: read it now, or take it back.
+  z.object({
+    do: z.literal('chat.queued'),
+    botId: Id,
+    chatId: ChatId,
+    messageId: ChatId,
+    now: z.boolean()
+  }),
+  // Lists the files that going back would change.
+  z.object({ do: z.literal('chatfiles.open'), botId: Id, chatId: ChatId, itemId: ChatId }),
+  z.object({
+    do: z.literal('chat.back'),
+    botId: Id,
+    chatId: ChatId,
+    itemId: ChatId,
+    epoch: ChatId,
+    // Restores the files too, exactly the ones listed under this version.
+    files: Version.optional()
+  }),
   z.object({
     do: z.literal('question.answer'),
     itemId: Id,
@@ -114,6 +146,11 @@ export const CONSOLE_ACTION_GROUPS = {
   'bot.pause': 'bots',
   'bot.open': 'bots',
   'bot.update': 'bots',
+  'chat.open': 'bots',
+  'chat.stop': 'bots',
+  'chat.queued': 'bots',
+  'chat.back': 'bots',
+  'chatfiles.open': 'bots',
   'question.answer': 'bots',
   'automation.open': 'bots',
   'automation.create': 'bots',
@@ -134,6 +171,10 @@ export const CONSOLE_REFUSALS = [
   // Edited on the machine since it was opened. The answer holds what it says now.
   'changed',
   'not_running',
+  // Going back waits until the chat is idle.
+  'busy',
+  // This chat, or its agent, can't do it.
+  'unsupported',
   'too_long',
   // The machine's own words follow in `message`.
   'invalid',
@@ -162,6 +203,7 @@ export type ConsoleBot = z.infer<typeof ConsoleBotSchema>
 export const ConsoleAnswerSchema = z.object({
   automation: ConsoleAutomationSchema.optional(),
   bot: ConsoleBotSchema.optional(),
+  files: ConsoleChatFilesSchema.optional(),
   message: z.string().max(L.message).optional()
 })
 export type ConsoleAnswer = z.infer<typeof ConsoleAnswerSchema>

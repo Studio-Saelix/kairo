@@ -6,7 +6,9 @@ import {
   CONNECTOR_CONTRACT_VERSION,
   CONNECTOR_LIMITS,
   CONNECTOR_WORK_AUTOMATIONS,
+  CONNECTOR_CHAT_PATH,
   CONNECTOR_WORK_PATH,
+  ConsoleChatUpdateSchema,
   ConnectorAcksRequestSchema,
   ConnectorDeliverySchema,
   ConnectorEventsRequestSchema,
@@ -26,6 +28,7 @@ import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
 import { applyWorkReport } from '../work/work-store.js'
 import type { ConsoleAnswers } from '../actions/console-answers.js'
+import type { ConsoleChatRelay } from '../chats/console-chat-relay.js'
 import {
   CONSOLE_ACTION_KIND,
   consoleGroupsOf,
@@ -50,6 +53,8 @@ const MAX_ACKS_PER_REQUEST = 200
 const DEFAULT_HELLO_THROTTLE = { capacity: 10, refillPerMs: 1 / 1_000 } as const
 const DEFAULT_POLL_THROTTLE = { capacity: 5, refillPerMs: 1 / 1_000 } as const
 const DEFAULT_WORK_THROTTLE = { capacity: 20, refillPerMs: 1 / 1_000 } as const
+// A host may follow a few chats at once, each about twice a second.
+const CHAT_THROTTLE = { capacity: 60, refillPerMs: 20 / 1_000 } as const
 
 type ConnectorVariables = { connector: BearerIdentity & { mid: string } }
 
@@ -67,6 +72,7 @@ type ConnectorDeps = Readonly<{
   throttle?: { hello?: TokenBucketOptions; poll?: TokenBucketOptions }
   // Seals open questions and console actions at rest. Absent, neither is served.
   encryptionKey?: Buffer
+  chats?: ConsoleChatRelay
   // Hands what a host answers to the console page that waits for it.
   consoleAnswers?: ConsoleAnswers
   // Absent when the deployment has no GitHub App; the routes then keep answering as unsupported.
@@ -188,6 +194,7 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   const helloThrottle = new TokenBucket({ ...DEFAULT_HELLO_THROTTLE, ...deps.throttle?.hello, now })
   const pollThrottle = new TokenBucket({ ...DEFAULT_POLL_THROTTLE, ...deps.throttle?.poll, now })
   const workThrottle = new TokenBucket({ ...DEFAULT_WORK_THROTTLE, now })
+  const chatThrottle = new TokenBucket({ ...CHAT_THROTTLE, now })
 
   const router = new Hono<{ Variables: ConnectorVariables }>()
 
@@ -607,6 +614,19 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
         return error(c, 403, 'machine_mismatch')
       }
       return outcome === 'taken' ? c.body(null, 204) : error(c, 409, 'work_out_of_step')
+    })
+  }
+
+  // Passes a chat straight on to the pages that have it open, and keeps none of it.
+  const { chats } = deps
+  if (chats !== undefined) {
+    router.post(CONNECTOR_CHAT_PATH, throttle(chatThrottle, 'chat'), async (c) => {
+      const { sub, mid } = identity(c)
+      const parsed = ConsoleChatUpdateSchema.safeParse(await readJson(c))
+      if (!parsed.success) {
+        return error(c, 400, 'invalid_request')
+      }
+      return c.json(chats.take({ accountId: sub, machineId: mid }, parsed.data))
     })
   }
 

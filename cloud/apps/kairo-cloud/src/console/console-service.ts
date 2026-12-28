@@ -8,6 +8,8 @@ import type { DeliveryNotifier } from '../connector/connector-notifier.js'
 import { listReportingHosts, listWork, WORK_ROW_LIMIT } from '../work/work-store.js'
 import { createConsoleActionRoutes } from '../actions/console-action-routes.js'
 import type { ConsoleAnswers } from '../actions/console-answers.js'
+import type { ConsoleChatRelay } from '../chats/console-chat-relay.js'
+import { consoleChatStream } from '../chats/console-chat-stream.js'
 import { consoleLiveStream } from './console-live.js'
 import { openSecretText, SecretBoxError } from '../auth/secret-box.js'
 import { advanceTotpStep, findAccountById, insertAuditEvent, revokeFamily } from '../identity/identity-store.js'
@@ -105,6 +107,7 @@ export type ConsoleDeps = Readonly<{
   shutdown?: AbortSignal
   // Absent, the console only shows and never asks a host to do anything.
   answers?: ConsoleAnswers
+  chats?: ConsoleChatRelay
   now?: () => number
 }>
 
@@ -578,6 +581,20 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   )
 
   if (deps.answers !== undefined) {
+    if (deps.chats !== undefined) {
+      const chat = consoleChatStream({
+        db,
+        encryptionKey: deps.encryptionKey,
+        relay: deps.chats,
+        answers: deps.answers,
+        shutdown: deps.shutdown,
+        now
+      })
+      router.get('/admin/api/chat', requireSession, (c) => {
+        noStore(c)
+        return chat(c, c.get('consoleSession'))
+      })
+    }
     router.route(
       '/',
       createConsoleActionRoutes({

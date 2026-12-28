@@ -17,8 +17,8 @@ export type ConsoleBotDeps = {
   bot: (botId: string) => Bot | undefined
   homeFolder: (bot: Bot) => string
   files: Pick<BotHomeFilesystem, 'readText' | 'replaceText'>
-  /** Its Chat's turn, as its owner typed it; settles once the chat has the message. */
-  sendToChat: (botId: string, text: string) => Promise<void>
+  /** A chat's turn, as its owner typed it; settles once the chat has the message. */
+  send: (bot: Bot, message: Extract<BotAction, { do: 'bot.message' }>) => Promise<ConsoleOutcome>
 }
 
 const PURPOSE_FILE = 'SOUL.md'
@@ -34,8 +34,7 @@ export async function runBotAction(
   }
   switch (action.do) {
     case 'bot.message':
-      await deps.sendToChat(bot.id, action.text)
-      return { ok: true }
+      return deps.send(bot, action)
     case 'bot.pause':
       return deps.rpc('bots.update', { botId: bot.id, updates: { paused: action.paused } })
     case 'bot.open': {

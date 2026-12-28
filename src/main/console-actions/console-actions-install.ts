@@ -1,7 +1,10 @@
 import { KAIRO_CLOUD_CONFIGURED } from '../../shared/kairo-cloud-policy'
-import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
-import { runtimeBotChats } from '../bots/bot-chat-session'
+import { requireStructuredHost } from '../bots/bot-chat-session'
 import { botHomeFolder, localBotHomeFilesystem } from '../bots/bot-home'
+import { runChatAction, type ChatAction } from '../console-chats/console-chat-actions'
+import { sendAsOwner } from '../console-chats/console-chat-message'
+import { consoleChatRows } from '../console-chats/console-chat-session'
+import { consoleChatWatches } from '../console-chats/console-chat-watches'
 import { stopChat } from '../external-conversations/external-conversation-chat'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
@@ -15,6 +18,7 @@ import type { ConsoleAction } from '../../../cloud/packages/connector-contract/s
 
 const isAutomation = (action: ConsoleAction): action is AutomationAction =>
   action.do.startsWith('automation.')
+const isChat = (action: ConsoleAction): action is ChatAction => action.do.startsWith('chat')
 
 export function installConsoleActions(
   runtime: OrcaRuntimeService,
@@ -28,13 +32,23 @@ export function installConsoleActions(
   const rpc = consoleRpc(runtime)
   const bot = (botId: string) =>
     runtime.bots.enabled() ? runtime.bots.list().find((entry) => entry.id === botId) : undefined
+  const allowed = () => store.getSettings().consoleBotActionsEnabled === true
+  const rows = consoleChatRows(runtime)
   const bots = {
     rpc,
     bot,
     homeFolder: botHomeFolder,
     files: localBotHomeFilesystem,
-    sendToChat: (botId: string, text: string) => sendAsOwner(runtime, botId, text)
+    send: sendAsOwner(runtime, rows)
   }
+  const host = () => requireStructuredHost(runtime)
+  const watches = consoleChatWatches({
+    bot,
+    rows,
+    host,
+    cloud: () => runtime.getConnectorCloud(),
+    allowed
+  })
   const automations = {
     rpc,
     bot,
@@ -44,7 +58,7 @@ export function installConsoleActions(
       (await stopChat(getStructuredAgentSessionHost(), { sessionId })).outcome === 'accepted'
   }
   return consoleActionsOf({
-    allowed: () => store.getSettings().consoleBotActionsEnabled === true,
+    allowed,
     receipts: () => runtime.getOrchestrationDb(),
     run: (action, deliveryId) => {
       if (action.do === 'question.answer') {
@@ -67,27 +81,12 @@ export function installConsoleActions(
           deliveryId
         )
       }
+      if (isChat(action)) {
+        return runChatAction({ bot, rows, watches, host }, action)
+      }
       return isAutomation(action)
         ? runAutomationAction(automations, action, deliveryId)
         : runBotAction(bots, action satisfies BotAction)
     }
-  })
-}
-
-/** Settles once the bot's chat has the message; its answer comes in its own time. */
-function sendAsOwner(runtime: OrcaRuntimeService, botId: string, text: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    runtimeBotChats(runtime)
-      .sendToChat(botId, 'owner', text, undefined, {
-        messageId: mintAgentSessionOperationId(Date.now()),
-        admitted: () => resolve()
-      })
-      .then(({ outcome }) => {
-        if (outcome.kind === 'refused') {
-          reject(new Error('The chat refused the message.'))
-        } else {
-          resolve()
-        }
-      }, reject)
   })
 }

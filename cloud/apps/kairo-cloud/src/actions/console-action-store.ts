@@ -32,7 +32,11 @@ const REPLACES_ITSELF: ReadonlySet<ConsoleActionName> = new Set(['bot.pause', 'a
 type HostKey = Readonly<{ accountId: string; machineId: string }>
 
 export const targetOf = (action: ConsoleAction): string =>
-  'automationId' in action ? action.automationId : 'itemId' in action ? action.itemId : action.botId
+  'automationId' in action
+    ? action.automationId
+    : action.do === 'question.answer'
+      ? action.itemId
+      : action.botId
 
 export const newActionId = (): string => randomUUID()
 
@@ -196,7 +200,7 @@ export async function listConsoleActions(db: Queryable, accountId: string): Prom
   const result = await db.query(
     `${SELECT_ACTIONS}
       WHERE account_id = $1 AND kind = '${CONSOLE_ACTION_KIND}'
-        AND payload->>'do' NOT IN ('bot.open', 'automation.open')
+        AND payload->>'do' NOT LIKE '%.open'
       ORDER BY created_at DESC LIMIT $2`,
     [accountId, CONSOLE_ACTION_LIMIT]
   )

@@ -15,7 +15,9 @@ const REFUSED: Readonly<Record<string, string>> = {
   not_found: 'It’s no longer on that computer.',
   question_closed: 'This question is closed. It was answered already, or the bot moved on.',
   changed: 'It changed in Kairo since you opened it here.',
-  not_running: 'That run already ended.',
+  not_running: 'That already ended.',
+  busy: 'It’s busy right now. Stop it or wait until it’s done, then try again.',
+  unsupported: 'This chat can’t do that.',
   too_long: 'It’s too long to open here. Open it in Kairo.',
   invalid: 'Kairo didn’t accept this.',
   failed: 'Kairo couldn’t do this. Try again, or do it in Kairo.'

@@ -44,6 +44,7 @@ import { leadOf, topOf } from './work-story.js'
 import './console.css'
 import './console-pages.css'
 import './console-side.css'
+import './console-chat.css'
 
 const SIDEBAR_KEY = 'kairo-cloud-sidebar'
 const SIDE_KEY = 'kairo-cloud-side'

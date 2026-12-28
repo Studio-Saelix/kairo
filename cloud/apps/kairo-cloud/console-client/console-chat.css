@@ -1,0 +1,639 @@
+/* A bot's chat: what was said, what was done, and who helped */
+.chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 6px;
+  overflow: hidden;
+  border-radius: var(--small);
+  background: var(--wash);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.shimmer {
+  background: linear-gradient(100deg, var(--mid) 38%, var(--ink) 50%, var(--mid) 62%) 0 0 / 260% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.6s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+.message {
+  overflow-wrap: anywhere;
+}
+
+.message p,
+.message-text {
+  white-space: pre-line;
+}
+
+.message > * + p,
+.message > * + ul,
+.message > * + ol,
+.message > * + pre {
+  margin-top: 8px;
+}
+
+.message ul,
+.message ol {
+  padding-left: 18px;
+  list-style: disc;
+  line-height: 1.5;
+}
+
+.message ol {
+  list-style: decimal;
+}
+
+.message li + li {
+  margin-top: 2px;
+}
+
+.message a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.message code {
+  padding: 1px 4px;
+  border-radius: var(--small);
+  background: var(--wash);
+  font-size: 12.5px;
+}
+
+.message pre {
+  padding: 8px 10px;
+  overflow: auto;
+  border-radius: var(--control);
+  background: var(--wash);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.message.mine.theirs {
+  background: color-mix(in srgb, var(--sky-2, var(--accent)) 17%, var(--card));
+}
+
+.message-by {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.message-text {
+  display: block;
+}
+
+.message-actions {
+  display: flex;
+  margin: 2px 0 0 -7px;
+}
+
+.message-actions button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--control);
+  color: var(--mid);
+  place-items: center;
+}
+
+.message-actions .solid .icon {
+  fill: currentColor;
+  opacity: 0.7;
+  stroke: none;
+}
+
+.message-actions button:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.chat-note {
+  color: var(--mid);
+  font-size: 12.5px;
+}
+
+.tool-group > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  margin-left: -6px;
+  padding: 4px 10px 4px 6px;
+  border-radius: var(--inner);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.tool-group > button:hover {
+  background: var(--wash);
+}
+
+.tool-group > button strong {
+  margin-left: 2px;
+  font-weight: 500;
+}
+
+.tool-group > button small {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tool-group > button > .icon {
+  color: var(--mid);
+  stroke-width: 2.4;
+  transform: rotate(90deg);
+  transition: transform var(--smooth) var(--ease);
+}
+
+.tool-group > button[aria-expanded='true'] > .icon {
+  transform: rotate(-90deg);
+}
+
+.tool-stack {
+  display: flex;
+  flex: none;
+}
+
+.tool-stack i {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--control);
+  background: var(--card);
+  box-shadow: var(--lift);
+  place-items: center;
+}
+
+.tool-stack i + i {
+  margin-left: -4px;
+}
+
+.tool-group ol {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: var(--inner);
+  background: var(--tile);
+  box-shadow: var(--lift);
+  animation: rise var(--smooth) var(--ease);
+}
+
+.tool-group li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 9px;
+  min-height: 32px;
+  font-size: 13.5px;
+}
+
+.tool-group li .chips {
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+
+.tool-group li > small {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.working-now > button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 20px auto auto 14px 1fr;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.working-now small {
+  font-variant-numeric: tabular-nums;
+}
+
+.working-now > button .icon {
+  color: var(--mid);
+  transition: transform var(--swift);
+}
+
+.working-now [aria-expanded='true'] .icon {
+  transform: rotate(90deg);
+}
+
+.working-now ol {
+  padding: 2px 0 0 9px;
+}
+
+.working-now li {
+  position: relative;
+  padding: 3px 0 7px 19px;
+  color: var(--mid);
+  animation: rise var(--slow) var(--ease);
+}
+
+.working-now li:before {
+  position: absolute;
+  top: 11px;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--mid);
+  content: '';
+}
+
+.working-now li.on {
+  color: var(--ink);
+}
+
+.working-now li.on:before {
+  background: var(--accent);
+}
+
+.working-now li:not(:last-child):after {
+  position: absolute;
+  top: 19px;
+  bottom: -8px;
+  left: 0;
+  width: 1px;
+  background: var(--hairline);
+  content: '';
+}
+
+.working-now .chips {
+  margin-top: 5px;
+}
+
+.chat-queue {
+  padding: 0 12px 6px;
+}
+
+.chat-queue li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 14px minmax(0, 1fr) auto 28px;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 2px 2px 2px 10px;
+  border-radius: var(--control);
+  background: var(--wash);
+  font-size: 13.5px;
+  animation: rise var(--smooth) var(--ease);
+}
+
+.chat-queue li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-queue .icon {
+  color: var(--mid);
+}
+
+.chat-queue .icon-button {
+  width: 28px;
+  height: 28px;
+}
+
+.chat-queue + .problem {
+  margin: 0 12px 6px;
+}
+
+.read-when {
+  display: flex;
+  gap: 2px;
+  margin: 0 auto 0 -7px;
+}
+
+.read-when button {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--control);
+  color: var(--mid);
+  font-size: 12.5px;
+}
+
+.read-when button[aria-checked='true'] {
+  background: var(--wash);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.activity > :first-child {
+  margin-top: 0;
+}
+
+.activity-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--mid);
+  font-size: 13px;
+}
+
+.activity-head strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.activity-log {
+  position: relative;
+  padding-left: var(--rail);
+}
+
+.activity-log > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.activity-log path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--accent) 42%, transparent);
+  stroke-width: 1.5;
+}
+
+.activity-log path.aside {
+  stroke: var(--hairline);
+  stroke-dasharray: 3 3;
+}
+
+.activity-log circle {
+  fill: color-mix(in srgb, var(--accent) 62%, var(--card));
+}
+
+.activity-log circle.bad {
+  fill: var(--bad);
+}
+
+.activity-log circle.ask {
+  fill: var(--warn);
+}
+
+.activity-log circle.aside {
+  fill: var(--card);
+  stroke: var(--mid);
+  stroke-width: 1;
+}
+
+.activity-log circle.running {
+  fill: var(--accent);
+  animation: beat 1.8s ease-in-out infinite;
+}
+
+.activity-log circle.unheard {
+  fill: var(--card);
+  stroke: var(--mid);
+  stroke-dasharray: 2 2;
+  stroke-width: 1.5;
+}
+
+@keyframes beat {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.activity-log li {
+  position: relative;
+  padding: 5px 0 7px;
+}
+
+.activity-log h3 {
+  padding: 8px 0 5px;
+  color: var(--mid);
+  font-size: 12.5px;
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+
+.activity-log svg + li h3 {
+  padding-top: 0;
+}
+
+.activity-line {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.activity-line p {
+  color: var(--mid);
+  font-size: 13.5px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
+.activity-line strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.activity-line small {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.activity-line small.bad-text {
+  color: var(--bad);
+}
+
+.activity-line time {
+  color: var(--mid);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+}
+
+.activity-log li.aside strong {
+  color: var(--mid);
+  font-weight: 400;
+}
+
+.activity-log li.aside .chip {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--mid);
+}
+
+.back-here {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  margin-left: -6px;
+  padding: 0 6px;
+  border-radius: var(--small);
+  color: var(--mid);
+  font-size: 12.5px;
+}
+
+.back-here:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .back-here {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% - 26px);
+    right: 0;
+    background: var(--card);
+    box-shadow: var(--lift);
+    opacity: 0;
+  }
+
+  .back-here:hover {
+    background: var(--card);
+  }
+
+  .activity-log li:hover .back-here,
+  .back-here:focus-visible {
+    opacity: 1;
+  }
+}
+
+.go-back {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: var(--inner);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  box-shadow: var(--float);
+  font-size: 13.5px;
+  animation: rise var(--smooth) var(--ease);
+}
+
+.go-back p + p {
+  margin-top: 8px;
+}
+
+.go-back ul {
+  max-height: 168px;
+  margin: 4px 0;
+  overflow: auto;
+}
+
+.go-back li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.go-back li span {
+  direction: rtl;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.go-back .buttons {
+  align-items: center;
+  margin-top: 8px;
+}
+
+.go-back .buttons .link {
+  margin-left: auto;
+}
+
+.context-use {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.context-use small {
+  font-size: 12px;
+}
+
+.context-use .meter.high i {
+  background: var(--warn);
+}
+
+.helpers .chip {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@media (max-width: 860px) {
+  .back-here {
+    height: 36px;
+  }
+
+  .read-when button {
+    height: 40px;
+    padding: 0 12px;
+  }
+
+  .chat-queue li {
+    grid-template-columns: 14px minmax(0, 1fr) auto 40px;
+  }
+
+  .chat-queue .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .working-now > button,
+  .tool-group > button {
+    min-height: 44px;
+  }
+
+  .message-actions {
+    margin-left: -12px;
+  }
+
+  .message-actions button {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    background: none;
+    color: inherit;
+    animation: none;
+  }
+
+  .activity-log circle.running {
+    animation: none;
+  }
+
+  .chat-queue li,
+  .go-back,
+  .tool-group ol,
+  .working-now li {
+    animation: none;
+  }
+}

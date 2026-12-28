@@ -186,6 +186,7 @@ per-machine token bucket and answer `429` with `Retry-After` when it is empty.
 | POST   | `/v1/connector/actions`     | `{ok:false, refusal:'unsupported', message}`                     |
 | GET    | `/v1/connector/work`        | `{v:1}`: this cloud takes a host's work for the console          |
 | PUT    | `/v1/connector/work`        | A host's work, whole or changed since the last report (ADR-0012) |
+| POST   | `/v1/connector/chat`        | A chat someone has open, and each change to it; kept in memory   |
 
 **Queue contract.** Per conversation the head is the lowest `queued` `seq`; a leased-but-unreceived
 head hands out nothing, while `received` releases the next row and `done` settles. The head rule is
@@ -198,6 +199,10 @@ reject a source or trigger the machine's hello did not list. Idempotency is
 **Console actions (ADR-0014).** `POST /admin/api/actions` queues one listed action for one of the
 person's own hosts, and `GET /admin/api/actions` says how the latest ones went. The host takes them only while
 **Allow changes from Kairo Cloud** is on in its Kairo, under **Settings**, then **Bots**.
+
+**Open chats.** `GET /admin/api/chat?machine=&bot=&chat=` streams one chat to a page. It asks the host
+through the same queue, and the host answers on `POST /v1/connector/chat` until the cloud says that
+nobody has the chat open any more. One process passes chats on in memory, so run one.
 
 **Known limitation — stale hello.** Hellos have no client instance counter, so a retired process's
 late hello can replace the current snapshot and force a `409`/re-hello cycle. `replaceHello` bumps

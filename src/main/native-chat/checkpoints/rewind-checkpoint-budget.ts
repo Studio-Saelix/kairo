@@ -4,6 +4,7 @@ import type { AgentSessionRewindCheckpointUnavailableReason } from '../../../sha
 import type { AgentSessionRewindReason } from '../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
 import { GitCommandTimeoutError } from '../../../shared/git/commands/git-command-timeout'
 import { CHECKPOINT_REFS_PREFIX } from './git-checkpoint-env'
+import type { CheckpointRestoreChange } from './git-checkpoint-restore-list'
 
 export const BASELINE_CAPTURE_BUDGET_MS = 5_000
 export const RESTORE_MUTATION_TIMEOUT_MS = 30_000
@@ -37,6 +38,10 @@ export type RewindCheckpointWorkspaceBusyCheck = (
 export type RewindFileRestoreOutcome =
   | { ok: true }
   | { ok: false; reason: AgentSessionRewindReason; rollbackIncomplete?: boolean }
+
+export type RewindRestoreList =
+  | { ok: true; changes: CheckpointRestoreChange[] }
+  | { ok: false; reason: AgentSessionRewindReason }
 
 function scopeHash(sessionId: string): string {
   return createHash('sha256').update(sessionId).digest('hex').slice(0, 24)

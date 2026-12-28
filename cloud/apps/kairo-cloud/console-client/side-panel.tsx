@@ -64,7 +64,7 @@ export function SidePanel({ page, open, onFold }: { page: Page; open: boolean; o
         ) : talk === 'page' ? (
           <InsightPanel page={page} />
         ) : (
-          <ChatPanel target={chat} />
+          <ChatPanel target={chat} isOpen={open} />
         )}
       </div>
     </aside>

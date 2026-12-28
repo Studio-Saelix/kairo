@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ConsoleAnswers } from '../actions/console-answers.js'
+import { ConsoleChatRelay } from '../chats/console-chat-relay.js'
 import { createArtifactBlobStore } from '../artifacts/artifact-blob-store.js'
 import { createArtifactRoutes } from '../artifacts/artifact-service.js'
 import { hashPassword } from '../auth/password.js'
@@ -74,6 +75,7 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
 
   const buildApp = () => {
     const answers = new ConsoleAnswers()
+    const chats = new ConsoleChatRelay()
     return createApp({
       version: 'test',
       db,
@@ -88,6 +90,7 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
         notifier,
         encryptionKey,
         consoleAnswers: answers,
+        chats,
         pollHoldMs: 0,
         recheckMs: 10,
         github: { config: config.github, publicBaseUrl: ORIGIN }
@@ -119,6 +122,7 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
         blobs,
         notifier,
         answers,
+        chats,
         now
       }),
       hosts: {
