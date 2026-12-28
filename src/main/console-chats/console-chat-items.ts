@@ -250,9 +250,18 @@ export function consoleChatItem(
     }
     case 'status':
       return statusNote(common, body)
-    default:
-      return null
+    // Kairo's own marks between messages; the console has no place for them.
+    case 'agent-handoff':
+    case 'agent-start':
+    case 'automation-run-not-started':
+    case 'automation-saved':
+    case 'bot-item-note':
+    case 'tool-added':
+    case 'turn':
+    case 'wait-ended':
+      break
   }
+  return null
 }
 
 function statusNote(
