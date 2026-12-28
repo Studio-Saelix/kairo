@@ -195,6 +195,10 @@ cannot parse is settled `expired` with `{refused:'unsupported'}` and audited. En
 reject a source or trigger the machine's hello did not list. Idempotency is
 `INSERT … ON CONFLICT DO NOTHING`, and a full queue is a distinct `full` outcome, not a duplicate.
 
+**Console actions (ADR-0014).** `POST /admin/api/actions` queues one listed action for one of the
+person's own hosts, and `GET /admin/api/actions` says how the latest ones went. The host takes them only while
+**Allow changes from Kairo Cloud** is on in its Kairo, under **Settings**, then **Bots**.
+
 **Known limitation — stale hello.** Hellos have no client instance counter, so a retired process's
 late hello can replace the current snapshot and force a `409`/re-hello cycle. `replaceHello` bumps
 `helloRev` exactly once per accepted hello; the protocol has no field to fence the older snapshot,

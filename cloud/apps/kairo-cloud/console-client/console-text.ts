@@ -1,15 +1,14 @@
+import type { ConsoleActionName } from '@orca-cloud/connector-contract'
+
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
-const clock = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
-const dayAndClock = new Intl.DateTimeFormat(undefined, {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit'
-})
-const exact = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
+// The page is in English, so its days and times read the same way everywhere: `21 Dec`, `06:30`.
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
+const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' })
+const exact = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium' })
 
 export const MOD_KEY = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘' : 'Ctrl'
 
@@ -27,13 +26,33 @@ export function formatWhen(value: string, now = Date.now()): string {
   if (age < MINUTE && age > -MINUTE) {
     return 'Just now'
   }
-  if (age > 0 && age < HOUR) {
-    return `${Math.floor(age / MINUTE)} min ago`
-  }
   if (age > 0 && age < DAY) {
-    return `${Math.floor(age / HOUR)} h ago`
+    return `${formatSpan(age)} ago`
   }
-  return dayAndClock.format(time)
+  return daysFromToday(time, now) === -1 ? 'Yesterday' : day.format(time)
+}
+
+/** The same, inside a sentence. */
+export const ago = (value: string): string =>
+  formatWhen(value).replace(/^(Just|Yesterday)/, (word) => word.toLowerCase())
+
+function daysFromToday(time: number, now = Date.now()): number {
+  return Math.round((new Date(time).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / DAY)
+}
+
+/** A clock time for today, and the day alone for any other. */
+export function formatDay(time: number): string {
+  const days = daysFromToday(time)
+  return days === 0 ? clock.format(time) : days === -1 ? 'Yesterday' : day.format(time)
+}
+
+/** `Today`, `Tomorrow`, `Mon 28 Dec`, or the date where it is further off. */
+export function formatComing(time: number): string {
+  const days = daysFromToday(time)
+  if (days === 0) {
+    return 'Today'
+  }
+  return days === 1 ? 'Tomorrow' : days < 7 ? `${weekday.format(time)} ${day.format(time)}` : day.format(time)
 }
 
 export function formatUntil(value: string, now = Date.now()): string {
@@ -49,6 +68,25 @@ export function formatUntil(value: string, now = Date.now()): string {
   }
   const days = Math.round(left / DAY)
   return `In ${days} ${days === 1 ? 'day' : 'days'}`
+}
+
+/** How long something has gone on: `30 min`, `3 h 10`, `2 days`. */
+export function formatSpan(time: number): string {
+  const minutes = Math.max(0, Math.floor(time / MINUTE))
+  if (minutes < 60) {
+    return `${minutes}\u00a0min`
+  }
+  const hours = Math.floor(minutes / 60)
+  return hours < 48
+    ? `${hours}\u00a0h\u00a0${String(minutes % 60).padStart(2, '0')}`
+    : `${Math.floor(hours / 24)}\u00a0days`
+}
+
+const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine']
+
+/** A count that opens a sentence. */
+export function spelled(amount: number): string {
+  return NUMBERS[amount] ?? String(amount)
 }
 
 export function formatBytes(value: number): string {
@@ -96,8 +134,36 @@ const AUDIT_NAMES: Readonly<Record<string, string>> = {
   console_machine_revoked: 'Computer revoked'
 }
 
+export const ACTION_NAMES: Readonly<Record<ConsoleActionName, string>> = {
+  'bot.message': 'Message to a bot',
+  'bot.pause': 'Pause or resume a bot',
+  'bot.open': 'Look at a bot’s settings',
+  'bot.update': 'Change to a bot',
+  'question.answer': 'Answer to a bot',
+  'automation.open': 'Look at an automation',
+  'automation.create': 'New automation',
+  'automation.update': 'Change to an automation',
+  'automation.pause': 'Pause or resume an automation',
+  'automation.run': 'Run of an automation',
+  'automation.stop': 'Stop of a run',
+  'automation.delete': 'Delete of an automation'
+}
+
+const ACTION_ENDS: Readonly<Record<string, string>> = {
+  done: 'done',
+  refused: 'refused by the computer',
+  expired: 'not done in time',
+  unknown: 'unclear how it ended',
+  unsupported: 'not known to the computer'
+}
+
 /** Names of the entries whose stored kind doesn't say enough by itself. */
 export function auditName(kind: string): string {
+  const [, end, action] = /^console_action(?:_([a-z]+))?\.(.+)$/.exec(kind) ?? []
+  if (action !== undefined && Object.hasOwn(ACTION_NAMES, action)) {
+    const name = ACTION_NAMES[action as keyof typeof ACTION_NAMES]
+    return end === undefined ? `${name}, sent from here` : `${name}, ${ACTION_ENDS[end] ?? end}`
+  }
   return AUDIT_NAMES[kind] ?? readableKind(kind)
 }
 

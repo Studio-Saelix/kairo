@@ -9,53 +9,88 @@ import {
 } from 'react'
 import { createRoot } from 'react-dom/client'
 import { readStored, store } from './browser-storage.js'
-import { BoardPage } from './board-page.js'
-import {
-  ArtifactsPage,
-  AuditPage,
-  ConnectorsPage,
-  DeliveriesPage,
-  HostsPage
-} from './cloud-pages.js'
+import { AutomationsPage } from './automations-page.js'
+import { BoardPage, StatusPage } from './board-page.js'
+import { BotPage, BotsPage } from './bots-page.js'
+import { ArtifactsPage, AuditPage, ConnectorsPage, DeliveriesPage, HostsPage } from './cloud-pages.js'
 import {
   ConsoleContext,
   useConsoleData,
   type ConsoleContextValue,
+  type ConsoleData,
   type Selection,
   type Viewer
 } from './console-data.js'
-import { Icon } from './console-icons.js'
+import { Glyph } from './console-icons.js'
 import { useLook } from './console-look.js'
-import { Rail } from './console-rail.js'
-import { PAGES, PHONE_TABS, usePage, type Page } from './console-routes.js'
+import { MoreSheet, Rail } from './console-rail.js'
+import { targetPath, usePlace, type RAIL_AREAS, type Page, type Target } from './console-routes.js'
 import { SidebarPane } from './console-sidebar.js'
-import { DetailsPanel } from './details-panel.js'
+import { formatClock } from './console-text.js'
+import { ViewContext, useConsoleView } from './console-view.js'
 import { EntityPreview } from './entity-preview.js'
-import { OverviewPage } from './overview-page.js'
-import { ProfileItems } from './profile-menu.js'
+import { InboxPage } from './inbox-page.js'
+import { DeliveryPage, InsightsPage, LimitsPage, ProvidersPage } from './insights-pages.js'
+import { ObjectivePage } from './objective-page.js'
+import { OverviewPage, UpNextPage } from './overview-page.js'
+import { PeoplePage } from './people-page.js'
 import { SearchPalette } from './search-palette.js'
-import { AccountPage, AppearancePage } from './settings-pages.js'
+import { AccountPage, AlertsPage, AppearancePage, PageInsightPage } from './settings-pages.js'
+import { SidePanel } from './side-panel.js'
 import type { Look } from './sky-themes.js'
 import { TopBar } from './top-bar.js'
+import { findWork } from './work-data.js'
+import { leadOf, topOf } from './work-story.js'
 import './console.css'
+import './console-pages.css'
+import './console-side.css'
 
 const SIDEBAR_KEY = 'kairo-cloud-sidebar'
-const ROOMY_WIDTH = 1000
+const SIDE_KEY = 'kairo-cloud-side'
+const PHONE_WIDTH = 860
+const SIDEBAR_WIDTH = 1000
+const SIDE_WIDTH = 1280
+
+const isPhone = (): boolean => window.innerWidth <= PHONE_WIDTH
 
 function PageBody({
-  path,
+  page,
+  target,
   look,
   onLook,
   onSignOut
 }: {
-  path: string
+  page: Page
+  target: Target | null
   look: Look
   onLook: (change: Partial<Look>) => void
   onSignOut: () => void
 }): ReactNode {
-  switch (path) {
+  switch (page.path) {
+    case '/admin/next':
+      return <UpNextPage />
+    case '/admin/inbox':
+      return <InboxPage target={target} />
     case '/admin/board':
       return <BoardPage />
+    case '/admin/status':
+      return <StatusPage />
+    case '/admin/work':
+      return <ObjectivePage target={target} />
+    case '/admin/bots':
+      return <BotsPage />
+    case '/admin/bot':
+      return <BotPage target={target} />
+    case '/admin/automations':
+      return <AutomationsPage />
+    case '/admin/insights':
+      return <InsightsPage />
+    case '/admin/usage':
+      return <ProvidersPage />
+    case '/admin/delivery':
+      return <DeliveryPage />
+    case '/admin/limits':
+      return <LimitsPage />
     case '/admin/hosts':
       return <HostsPage />
     case '/admin/connectors':
@@ -64,90 +99,127 @@ function PageBody({
       return <DeliveriesPage />
     case '/admin/artifacts':
       return <ArtifactsPage />
+    case '/admin/people':
+      return <PeoplePage />
     case '/admin/audit':
       return <AuditPage />
     case '/admin/account':
       return <AccountPage onSignOut={onSignOut} />
     case '/admin/appearance':
       return <AppearancePage look={look} onChange={onLook} />
+    case '/admin/alerts':
+      return <AlertsPage />
+    case '/admin/page-insight':
+      return <PageInsightPage />
     default:
       return <OverviewPage />
   }
 }
 
-function MoreSheet({
-  page,
-  go,
-  onClose,
-  onSignOut
-}: {
-  page: Page
-  go: (path: string) => void
-  onClose: () => void
-  onSignOut: () => void
-}): ReactNode {
-  const others = PAGES.filter((entry) => entry.area === 'cloud' && !PHONE_TABS.includes(entry.path))
-  return (
-    <>
-      <button type="button" className="scrim" aria-label="Close" onClick={onClose} />
-      <div className="more-sheet pane" role="group" aria-label="More">
-        {others.map((entry) => (
-          <button
-            key={entry.path}
-            type="button"
-            aria-current={entry.path === page.path ? 'page' : undefined}
-            onClick={() => go(entry.path)}
-          >
-            <Icon name={entry.icon} size={16} />
-            {entry.title}
-          </button>
-        ))}
-        <ProfileItems page={page} onLeave={onClose} onSignOut={onSignOut} />
-      </div>
-    </>
+/** A side of the frame: open or folded, as this browser last had it. A phone starts with both folded. */
+function useFold(key: string, roomyWidth: number): [boolean, (open: boolean) => void] {
+  const [isOpen, setOpen] = useState(() => {
+    const stored = readStored(key)
+    return !isPhone() && (typeof stored === 'boolean' ? stored : window.innerWidth >= roomyWidth)
+  })
+  const change = useCallback(
+    (open: boolean) => {
+      if (!isPhone()) {
+        store(key, open)
+      }
+      setOpen(open)
+    },
+    [key]
   )
+  return [isOpen, change]
+}
+
+/** The bot that has this work now, whose chat goes with its page. */
+function botOf(data: ConsoleData, { machineId, id }: Target): Target | null {
+  const entry = findWork(data, machineId, id)
+  const botId = entry === undefined ? undefined : (leadOf(data, topOf(data, entry)).botId ?? entry.botId)
+  return botId === undefined ? null : { machineId, id: botId }
+}
+
+// Escape closes a panel, but never with something half written in it.
+const isTyping = (target: EventTarget | null): boolean =>
+  target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type === 'text')
+
+/** Says so once when the page can't be read again, since everything on it is then older than it looks. */
+function LostLine({ data, onRetry }: { data: ConsoleData; onRetry: () => void }): ReactNode {
+  const { failed, readAt } = data.work
+  return failed && readAt !== null ? (
+    <p className="lost-line" role="status">
+      <Glyph tone="away" />
+      <span>This page lost its connection. Everything below is from {formatClock(readAt)}.</span>
+      <button type="button" className="link" onClick={onRetry}>
+        Connect again
+      </button>
+    </p>
+  ) : null
 }
 
 function App({ viewer }: { viewer: Viewer }): ReactNode {
-  const { page, go: openPath } = usePage()
+  const { page, target, address, go: openPath } = usePlace()
   const { data, refresh } = useConsoleData(viewer.operator)
+  const view = useConsoleView()
   const [look, changeLook] = useLook()
-  const [sidebar, setSidebar] = useState(() => {
-    const stored = readStored(SIDEBAR_KEY)
-    return typeof stored === 'boolean' ? stored : window.innerWidth >= ROOMY_WIDTH
-  })
+  const [sidebar, setSidebar] = useFold(SIDEBAR_KEY, SIDEBAR_WIDTH)
+  const [side, setSide] = useFold(SIDE_KEY, SIDE_WIDTH)
   const [selection, setSelection] = useState<Selection | null>(null)
   const [searching, setSearching] = useState(false)
   const [more, setMore] = useState(false)
   const [message, setMessage] = useState('')
   const main = useRef<HTMLElement>(null)
-  const returnFocus = useRef<Element | null>(null)
+  const { setChat, setTalk, talk } = view
 
-  const toggleSidebar = useCallback(() => {
-    store(SIDEBAR_KEY, !sidebar)
-    setSidebar(!sidebar)
-  }, [sidebar])
-  const select = useCallback((next: Selection | null) => {
-    setSelection(next)
-    if (next !== null) {
-      returnFocus.current ??= document.activeElement
-      return
+  const foldAll = useCallback(() => {
+    setMore(false)
+    if (isPhone()) {
+      setSidebar(false)
+      setSide(false)
     }
-    const target = returnFocus.current
-    returnFocus.current = null
-    if (target instanceof HTMLElement) {
-      target.focus({ preventScroll: true })
-    }
-  }, [])
+  }, [setSide, setSidebar])
   const go = useCallback(
     (path: string) => {
       setSelection(null)
-      setMore(false)
-      returnFocus.current = null
+      foldAll()
       openPath(path)
       main.current?.focus({ preventScroll: true })
     },
-    [openPath]
+    [foldAll, openPath]
+  )
+  const openChat = useCallback(
+    (bot: Target) => {
+      foldAll()
+      setSelection(null)
+      setChat(bot)
+      setTalk('bots')
+      setSide(true)
+    },
+    [foldAll, setChat, setSide, setTalk]
+  )
+  const select = useCallback(
+    (next: Selection | null) => {
+      if (next?.kind === 'work') {
+        const bot = botOf(data, next)
+        if (bot !== null) {
+          setChat(bot)
+        }
+        go(targetPath('/admin/work', next))
+      } else if (next?.kind === 'bot') {
+        const bot = { machineId: next.machineId, id: next.botId }
+        setChat(bot)
+        go(targetPath('/admin/bot', bot))
+      } else {
+        setSelection(next)
+        if (next !== null) {
+          foldAll()
+          setSide(true)
+        }
+      }
+    },
+    [data, foldAll, go, setChat, setSide]
   )
   const signOut = useCallback(async () => {
     const response = await fetch('/admin/sign-out', {
@@ -166,7 +238,7 @@ function App({ viewer }: { viewer: Viewer }): ReactNode {
     if (main.current) {
       main.current.scrollTop = 0
     }
-  }, [page])
+  }, [address])
 
   useEffect(() => {
     if (message === '') {
@@ -179,74 +251,87 @@ function App({ viewer }: { viewer: Viewer }): ReactNode {
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       const withMod = (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey
-      if (withMod && event.key.toLowerCase() === 'k') {
+      const key = event.key.toLowerCase()
+      if (withMod && key === 'k') {
         event.preventDefault()
         setSearching(true)
-      } else if (withMod && event.key.toLowerCase() === 'b') {
+      } else if (withMod && key === 'b') {
         event.preventDefault()
-        toggleSidebar()
-      } else if (event.key === 'Escape' && !searching) {
-        if (more) {
-          setMore(false)
-        } else if (selection !== null) {
-          select(null)
+        setSidebar(!sidebar)
+      } else if (withMod && (key === 'j' || key === 'i')) {
+        event.preventDefault()
+        const wanted = key === 'i' ? 'page' : talk
+        const isShown = side && selection === null && talk === wanted
+        setSelection(null)
+        setTalk(wanted)
+        setSide(!isShown)
+      } else if (event.key === 'Escape' && !searching && !isTyping(event.target)) {
+        if (selection !== null) {
+          setSelection(null)
+        } else {
+          foldAll()
         }
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [more, searching, select, selection, toggleSidebar])
+  }, [foldAll, searching, selection, setSide, setSidebar, setTalk, side, sidebar, talk])
 
   const context = useMemo<ConsoleContextValue>(
-    () => ({ viewer, data, refresh, selection, select, go, announce: setMessage }),
-    [viewer, data, refresh, selection, select, go]
+    () => ({ viewer, data, refresh, selection, select, openChat, go, announce: setMessage }),
+    [viewer, data, refresh, selection, select, openChat, go]
   )
+  // Until a chat is picked, the one beside a bot or its work is that bot's own.
+  const pageBot = target === null ? null : page.path === '/admin/bot' ? target : botOf(data, target)
+  const chat = view.chat ?? pageBot
   const signOutNow = (): void => void signOut()
+  const openArea = (area: (typeof RAIL_AREAS)[number]): void => {
+    if (area.key === page.area && !sidebar && !isPhone()) {
+      setSidebar(true)
+    }
+    if (area.key === 'inbox') {
+      view.setBox('all')
+    }
+    go(area.path)
+  }
 
   return (
     <ConsoleContext value={context}>
-      <div className="sky" aria-hidden="true" />
-      <div className="frame" data-sidebar={sidebar} data-details={selection !== null}>
-        <Rail
-          page={page}
-          more={more}
-          onArea={(area) => {
-            if (area.key !== page.area) {
-              go(area.path)
-            } else if (!sidebar) {
-              toggleSidebar()
-            }
-          }}
-          onPage={go}
-          onMore={() => setMore(!more)}
-          onSignOut={signOutNow}
-        />
-        <SidebarPane page={page} console={context} open={sidebar} onFold={toggleSidebar} />
-        <div className="middle pane">
-          <TopBar
-            page={page}
-            sidebar={sidebar}
-            onSidebar={toggleSidebar}
-            onSearch={() => setSearching(true)}
-          />
-          <main id="main" ref={main} tabIndex={-1}>
-            <div className="page" key={page.path}>
-              <PageBody path={page.path} look={look} onLook={changeLook} onSignOut={signOutNow} />
-            </div>
-          </main>
+      <ViewContext value={chat === view.chat ? view : { ...view, chat }}>
+        <div className="sky" aria-hidden="true" />
+        <div className="frame" data-sidebar={sidebar} data-side={side} data-more={more}>
+          <Rail page={page} more={more} onArea={openArea} onMore={() => setMore(!more)} onSignOut={signOutNow} />
+          <SidebarPane page={page} target={target} open={sidebar} side={side} onFold={() => setSidebar(false)} />
+          <div className="middle pane">
+            <TopBar
+              page={page}
+              target={target}
+              sidebar={sidebar}
+              side={side}
+              onSidebar={() => setSidebar(true)}
+              onSearch={() => setSearching(true)}
+              onChat={() => {
+                setSelection(null)
+                setSide(true)
+              }}
+            />
+            <LostLine data={data} onRetry={() => void refresh()} />
+            <main id="main" ref={main} tabIndex={-1}>
+              <div className="page" key={page.path + (page.isOfOne && target !== null ? target.id : '')}>
+                <PageBody page={page} target={target} look={look} onLook={changeLook} onSignOut={signOutNow} />
+              </div>
+            </main>
+          </div>
+          <SidePanel page={page} open={side} onFold={() => setSide(false)} />
+          <button type="button" className="scrim" aria-label="Close" tabIndex={-1} onClick={foldAll} />
+          {more && <MoreSheet page={page} onArea={openArea} onClose={() => setMore(false)} onSignOut={signOutNow} />}
         </div>
-        <aside className="details" aria-label="Details" inert={selection === null}>
-          {selection !== null && <DetailsPanel selection={selection} />}
-        </aside>
-        {more && <MoreSheet page={page} go={go} onClose={() => setMore(false)} onSignOut={signOutNow} />}
-      </div>
-      {searching && (
-        <SearchPalette onClose={() => setSearching(false)} onToggleSidebar={toggleSidebar} />
-      )}
-      {!searching && <EntityPreview key={page.path} onOpen={select} />}
-      <p className={message === '' ? 'visually-hidden' : 'toast'} role="status">
-        {message}
-      </p>
+        {searching && <SearchPalette onClose={() => setSearching(false)} onSidebar={() => setSidebar(!sidebar)} />}
+        {!searching && <EntityPreview key={address} onOpen={select} />}
+        <p className={message === '' ? 'visually-hidden' : 'toast'} role="status">
+          {message}
+        </p>
+      </ViewContext>
     </ConsoleContext>
   )
 }

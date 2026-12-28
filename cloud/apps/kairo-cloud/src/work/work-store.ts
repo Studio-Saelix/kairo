@@ -30,7 +30,7 @@ export async function applyWorkReport(
       return 'machine_revoked'
     }
     const held = await tx.query(
-      `SELECT epoch, seq, reported_at > now() - $3::int * interval '1 second' AS fresh
+      `SELECT epoch, seq, takes_actions, reported_at > now() - $3::int * interval '1 second' AS fresh
          FROM host_work_reports WHERE account_id = $1 AND machine_id = $2 FOR UPDATE`,
       [accountId, machineId, WORK_FRESH_SECONDS]
     )
@@ -41,11 +41,12 @@ export async function applyWorkReport(
     }
     await tx.query(
       `INSERT INTO host_work_reports
-         (account_id, machine_id, epoch, seq, left_out, host_name, runs_work)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+         (account_id, machine_id, epoch, seq, left_out, host_name, runs_work, takes_actions)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        ON CONFLICT (account_id, machine_id) DO UPDATE
          SET epoch = EXCLUDED.epoch, seq = EXCLUDED.seq, left_out = EXCLUDED.left_out,
-             host_name = EXCLUDED.host_name, runs_work = EXCLUDED.runs_work, reported_at = now()`,
+             host_name = EXCLUDED.host_name, runs_work = EXCLUDED.runs_work,
+             takes_actions = EXCLUDED.takes_actions, reported_at = now()`,
       [
         accountId,
         machineId,
@@ -53,7 +54,8 @@ export async function applyWorkReport(
         report.seq,
         report.leftOut,
         report.host?.name ?? null,
-        report.host?.runsWork ?? null
+        report.host?.runsWork ?? null,
+        report.host?.takesActions ?? null
       ]
     )
     await tx.query(
@@ -80,7 +82,13 @@ export async function applyWorkReport(
         [accountId, machineId, JSON.stringify(report.records.map((record) => rowOf(key, record)))]
       )
     }
-    if (isWhole || last?.fresh !== true || report.records.length + report.removed.length > 0) {
+    const switched = (last?.takes_actions ?? null) !== (report.host?.takesActions ?? null)
+    if (
+      isWhole ||
+      switched ||
+      last?.fresh !== true ||
+      report.records.length + report.removed.length > 0
+    ) {
       await tellConsole(tx, accountId)
     }
     return 'taken'
@@ -118,6 +126,8 @@ export type ReportingHost = Readonly<{
   reportedAt: Date
   isFresh: boolean
   leftOut: number
+  // Whether its owner lets the console act there. Null from a Kairo too old to take actions.
+  takesActions: boolean | null
 }>
 
 type Shown<T> = T extends WorkRecord
@@ -127,7 +137,7 @@ export type WorkRow = Readonly<Shown<WorkRecord>>
 
 export async function listReportingHosts(db: Queryable, accountId: string): Promise<ReportingHost[]> {
   const result = await db.query(
-    `SELECT machine_id, reported_at, left_out,
+    `SELECT machine_id, reported_at, left_out, takes_actions,
             reported_at > now() - $2::int * interval '1 second' AS fresh
        FROM host_work_reports WHERE account_id = $1 ORDER BY machine_id`,
     [accountId, WORK_FRESH_SECONDS]
@@ -136,7 +146,8 @@ export async function listReportingHosts(db: Queryable, accountId: string): Prom
     machineId: String(row.machine_id),
     reportedAt: row.reported_at as Date,
     isFresh: row.fresh === true,
-    leftOut: Number(row.left_out)
+    leftOut: Number(row.left_out),
+    takesActions: row.takes_actions === null ? null : row.takes_actions === true
   }))
 }
 
@@ -174,4 +185,21 @@ function openQuestion(key: Buffer, sealed: Buffer): WorkQuestion | null {
     }
     throw caught
   }
+}
+
+/** The question an answer names, or null once its bot asks nothing or something else. */
+export async function findOpenQuestion(
+  db: Queryable,
+  key: Buffer,
+  { accountId, machineId }: HostKey,
+  { itemId, questionId }: Readonly<{ itemId: string; questionId: string }>
+): Promise<WorkQuestion | null> {
+  const result = await db.query(
+    `SELECT question FROM host_work
+      WHERE account_id = $1 AND machine_id = $2 AND record_id = $3 AND question IS NOT NULL`,
+    [accountId, machineId, `item:${itemId}`]
+  )
+  const row = result.rows[0]
+  const question = row ? openQuestion(key, row.question as Buffer) : null
+  return question?.id === questionId ? question : null
 }

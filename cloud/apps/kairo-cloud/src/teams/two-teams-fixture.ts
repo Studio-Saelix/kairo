@@ -2,6 +2,7 @@ import { createHash, generateKeyPairSync, randomBytes, sign, type KeyObject } fr
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ConsoleAnswers } from '../actions/console-answers.js'
 import { createArtifactBlobStore } from '../artifacts/artifact-blob-store.js'
 import { createArtifactRoutes } from '../artifacts/artifact-service.js'
 import { hashPassword } from '../auth/password.js'
@@ -71,8 +72,9 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
   let clock = Date.now()
   const now = (): number => clock
 
-  const buildApp = () =>
-    createApp({
+  const buildApp = () => {
+    const answers = new ConsoleAnswers()
+    return createApp({
       version: 'test',
       db,
       expectedMigration,
@@ -85,6 +87,7 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
         issuer: ORIGIN,
         notifier,
         encryptionKey,
+        consoleAnswers: answers,
         pollHoldMs: 0,
         recheckMs: 10,
         github: { config: config.github, publicBaseUrl: ORIGIN }
@@ -115,6 +118,7 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
         expectedMigration,
         blobs,
         notifier,
+        answers,
         now
       }),
       hosts: {
@@ -123,6 +127,7 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
         trustedProxyHops: 0
       }
     })
+  }
   let app = buildApp()
 
   const request = async (path: string, init: RequestInit = {}, origin = ORIGIN): Promise<Response> =>

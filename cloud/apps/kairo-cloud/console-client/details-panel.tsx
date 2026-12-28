@@ -1,13 +1,10 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import {
-  BotState,
-  DeliveryState,
-  HostState,
-  InstallationState,
-  Moment,
-  hostAbout,
-  installationAbout
-} from './cloud-pages.js'
+import { findAutomation } from './automation-data.js'
+import { AutomationDetails } from './automations-page.js'
+import { NewAutomation } from './automation-form.js'
+import { BotLine } from './bot-line.js'
+import { BotSettings } from './bot-settings.js'
+import { DeliveryState, InstallationState, Moment, hostAbout, installationAbout } from './cloud-parts.js'
 import {
   artifactLabel,
   deliveryKey,
@@ -27,32 +24,26 @@ import { Icon } from './console-icons.js'
 import { agentName, count, formatBytes, formatUntil, platformName, readableKind } from './console-text.js'
 import { Fact, Facts } from './page-parts.js'
 import { StepUpForm } from './step-up-form.js'
-import { findWork, isClosed, ownerLabel, topLevelWork } from './work-data.js'
-import { WorkDetails } from './work-details.js'
-import { WorkState } from './work-parts.js'
 
 function rulePlaces(trigger: Trigger): string {
   const places = Array.isArray(trigger.rule.in)
     ? trigger.rule.in.filter((place): place is string => typeof place === 'string')
     : []
   const people = typeof trigger.rule.fromCount === 'number' ? trigger.rule.fromCount : 0
-  const where = places.length === 0 ? 'Anywhere' : places.join(', ')
+  const where = places.length === 0 ? 'Anywhere' : places.map((place) => place.split('/').at(-1)).join(', ')
   return people === 0 ? where : `${where}, from ${count(people, 'person', 'people')}`
 }
 
 function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; triggers: Trigger[] }): ReactNode {
-  const { data, select } = useConsole()
+  const { data } = useConsole()
   const queue = data.deliveries.body?.machines.find((entry) => entry.machineId === host.machineId)
   return (
     <>
       <Facts>
-        <Fact label="State">
-          <HostState host={host} />
-        </Fact>
         <Fact label="System">{platformName(host.platform)}</Fact>
         {host.orcaVersion !== null && <Fact label="Kairo version">{host.orcaVersion}</Fact>}
         {host.ownerName !== null && <Fact label="Owner">{host.ownerName}</Fact>}
-        <Fact label="Last heard from">
+        <Fact label="Last asked">
           <Moment at={host.lastHeardAt} />
         </Fact>
         <Fact label="Last seen">
@@ -60,8 +51,8 @@ function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; trigge
         </Fact>
         {queue !== undefined && (
           <>
-            <Fact label="Events waiting">{queue.openCount}</Fact>
-            <Fact label="Expired in 24 h">{queue.expiredLast24h}</Fact>
+            <Fact label="Open deliveries">{queue.openCount}</Fact>
+            {queue.expiredLast24h > 0 && <Fact label="Expired in 24 h">{queue.expiredLast24h}</Fact>}
           </>
         )}
         {host.revokedAt !== null && (
@@ -69,45 +60,29 @@ function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; trigge
             <Moment at={host.revokedAt} />
           </Fact>
         )}
-        <Fact label="Machine id">
-          <code>{host.machineId}</code>
-        </Fact>
       </Facts>
-      {bots.length > 0 && (
-        <section>
-          <h3>{count(bots.length, 'bot')}</h3>
-          <ul className="links">
-            {bots.map((bot) => (
-              <li key={bot.botId}>
-                <button
-                  type="button"
-                  onClick={() => select({ kind: 'bot', machineId: bot.machineId, botId: bot.botId })}
-                >
-                  <span>{bot.name}</span>
-                  <BotState bot={bot} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {triggers.length > 0 && (
         <section>
-          <h3>{count(triggers.length, 'event rule')}</h3>
-          <ul className="rules">
+          <h3>Event rules</h3>
+          <Facts>
             {triggers.map((trigger) => (
-              <li key={trigger.triggerId}>
-                <strong>{readableKind(trigger.event)}</strong>
-                <small>
-                  {readableKind(trigger.source)}. {rulePlaces(trigger)}.
-                </small>
-              </li>
+              <Fact key={trigger.triggerId} label={readableKind(trigger.event)}>
+                {rulePlaces(trigger)}
+              </Fact>
             ))}
-          </ul>
+          </Facts>
+        </section>
+      )}
+      {bots.length > 0 && (
+        <section>
+          <h3>Bots</h3>
+          {bots.map((bot) => (
+            <BotLine key={bot.botId} machineId={bot.machineId} botId={bot.botId} />
+          ))}
         </section>
       )}
       {(bots.length > 0 || triggers.length > 0) && (
-        <p className="fine-print">Bots and rules are copied from the host when it last connected.</p>
+        <p className="muted note">Bots and rules are copied from the host when it last connected.</p>
       )}
       {hostState(host) !== 'revoked' && (
         <StepUpForm
@@ -121,53 +96,28 @@ function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; trigge
   )
 }
 
-function BotDetails({ bot }: { bot: Bot }): ReactNode {
-  const { data, select } = useConsole()
-  const list = topLevelWork(data).filter(
-    (entry) => entry.machineId === bot.machineId && entry.botId === bot.botId && !isClosed(entry)
-  )
+function AddComputer(): ReactNode {
   return (
     <>
-      {bot.purpose !== null && bot.purpose.length > 0 && <p className="lead">{bot.purpose}</p>}
-      <Facts>
-        <Fact label="State">
-          <BotState bot={bot} />
-        </Fact>
-        <Fact label="Runs on">
-          <button
-            type="button"
-            className="link"
-            onClick={() => select({ kind: 'host', machineId: bot.machineId })}
-          >
-            {machineLabel(data, bot.machineId)}
-          </button>
-        </Fact>
-        <Fact label="Agent">{agentName(bot.agent)}</Fact>
-        {bot.handle !== null && <Fact label="Handle">{bot.handle}</Fact>}
-        <Fact label="Members">{bot.memberCount}</Fact>
-        <Fact label="Shared with">{bot.shareCount}</Fact>
-        <Fact label="Workspaces">{bot.workspaceCount}</Fact>
-      </Facts>
-      {list.length > 0 && (
-        <section>
-          <h3>On its list</h3>
-          <ul className="links">
-            {list.map((entry) => (
-              <li key={entry.id}>
-                <button
-                  type="button"
-                  onClick={() => select({ kind: 'work', machineId: entry.machineId, id: entry.id })}
-                >
-                  <span>{entry.title}</span>
-                  <WorkState entry={entry} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <p className="fine-print">
-        This is a copy from the host. Pausing and editing a bot stay in the Kairo desktop app.
+      <ul className="rules">
+        <li>
+          <strong>A computer you use</strong>
+          <small>Sign in from Kairo on it.</small>
+        </li>
+        <li>
+          <strong>A server Kairo is connected to</strong>
+          <small>In Kairo, open the connectors of a bot on that server and choose Sign in.</small>
+        </li>
+        <li>
+          <strong>Any other server</strong>
+          <small>
+            Run <code>kairo auth login</code> on it.
+          </small>
+        </li>
+      </ul>
+      <p className="muted note">
+        Each one joins only after you approve it with your authenticator code. Connecting two computers in Kairo doesn’t
+        add either of them here.
       </p>
     </>
   )
@@ -197,7 +147,7 @@ function InstallationDetails({ installation }: { installation: Installation }): 
           </ul>
         </section>
       )}
-      <p className="fine-print">GitHub decides which repositories Kairo sees, and whether it is suspended.</p>
+      <p className="muted note">GitHub decides which repositories Kairo sees, and whether it is suspended.</p>
     </>
   )
 }
@@ -230,7 +180,7 @@ function DeliveryDetails({ delivery }: { delivery: Delivery }): ReactNode {
           <code>{delivery.conversationKey}</code>
         </Fact>
       </Facts>
-      <p className="fine-print">What the event contains and what the host answered are never shown here.</p>
+      <p className="muted note">What the event contains and what the host answered are never shown here.</p>
     </>
   )
 }
@@ -256,7 +206,7 @@ function ArtifactDetails({ artifact }: { artifact: Artifact }): ReactNode {
         <Fact label="Type">{artifact.sourceContentType}</Fact>
         {artifact.originalFileName !== null && <Fact label="File">{artifact.originalFileName}</Fact>}
       </Facts>
-      <p className="fine-print">Anyone with the link can open this page.</p>
+      <p className="muted note">Anyone with the link can open this page.</p>
       <StepUpForm
         label="Delete artifact"
         warning="Its public page stops working and its stored files are removed. This can’t be undone."
@@ -268,22 +218,39 @@ function ArtifactDetails({ artifact }: { artifact: Artifact }): ReactNode {
   )
 }
 
-type Opened = Readonly<{ kind: string; title: string; about: string; body: ReactNode }>
+type Opened = Readonly<{ title: string; about: string; body: ReactNode }>
 
 function useOpened(selection: Selection): Opened | null {
   const { data } = useConsole()
   switch (selection.kind) {
-    case 'work': {
-      const entry = findWork(data, selection.machineId, selection.id)
-      return entry === undefined
+    // These have pages of their own.
+    case 'work':
+    case 'bot':
+      return null
+    case 'automation': {
+      const entry = findAutomation(data, selection.machineId, selection.id)
+      return entry === undefined ? null : { title: entry.title, about: '', body: <AutomationDetails entry={entry} /> }
+    }
+    case 'new-automation':
+      return {
+        title: 'New automation',
+        about: 'Something a bot does by itself, on a schedule.',
+        body: <NewAutomation />
+      }
+    case 'bot-settings': {
+      const bot = data.bots.body?.bots.find(
+        (entry) => entry.machineId === selection.machineId && entry.botId === selection.botId
+      )
+      return bot === undefined
         ? null
         : {
-            kind: entry.kind === 'objective' ? 'Objective' : entry.kind === 'task' ? 'Step' : 'Work',
-            title: entry.title,
-            about: `${ownerLabel(data, entry)} on ${machineLabel(data, entry.machineId)}`,
-            body: <WorkDetails entry={entry} />
+            title: bot.name,
+            about: `${agentName(bot.agent)} on ${machineLabel(data, bot.machineId)}`,
+            body: <BotSettings bot={bot} />
           }
     }
+    case 'add-computer':
+      return { title: 'Add a computer', about: 'Three ways to connect one.', body: <AddComputer /> }
     case 'host': {
       const host = data.hosts.body?.hosts.find((entry) => entry.machineId === selection.machineId)
       if (host === undefined) {
@@ -292,24 +259,10 @@ function useOpened(selection: Selection): Opened | null {
       const bots = data.bots.body?.bots.filter((bot) => bot.machineId === host.machineId) ?? []
       const triggers = data.bots.body?.triggers.filter((entry) => entry.machineId === host.machineId) ?? []
       return {
-        kind: 'Host',
         title: hostLabel(host),
         about: hostAbout(host),
         body: <HostDetails host={host} bots={bots} triggers={triggers} />
       }
-    }
-    case 'bot': {
-      const bot = data.bots.body?.bots.find(
-        (entry) => entry.machineId === selection.machineId && entry.botId === selection.botId
-      )
-      return bot === undefined
-        ? null
-        : {
-            kind: 'Bot',
-            title: bot.name,
-            about: `${agentName(bot.agent)} on ${machineLabel(data, bot.machineId)}`,
-            body: <BotDetails bot={bot} />
-          }
     }
     case 'installation': {
       const installation = data.github.body?.installations.find(
@@ -318,7 +271,6 @@ function useOpened(selection: Selection): Opened | null {
       return installation === undefined
         ? null
         : {
-            kind: 'Connector',
             title: installation.targetLogin,
             about: installationAbout(installation),
             body: <InstallationDetails installation={installation} />
@@ -329,7 +281,6 @@ function useOpened(selection: Selection): Opened | null {
       return delivery === undefined
         ? null
         : {
-            kind: 'Delivery',
             title: readableKind(delivery.kind),
             about: machineLabel(data, delivery.machineId),
             body: <DeliveryDetails delivery={delivery} />
@@ -340,7 +291,6 @@ function useOpened(selection: Selection): Opened | null {
       return artifact === undefined
         ? null
         : {
-            kind: 'Artifact',
             title: artifactLabel(artifact),
             about: artifact.originalFileName ?? artifact.sourceContentType,
             body: <ArtifactDetails artifact={artifact} />
@@ -350,7 +300,6 @@ function useOpened(selection: Selection): Opened | null {
 }
 
 export function DetailsPanel({ selection }: { selection: Selection }): ReactNode {
-  const { select } = useConsole()
   const opened = useOpened(selection)
   const heading = useRef<HTMLHeadingElement>(null)
   const identity = JSON.stringify(selection)
@@ -358,22 +307,14 @@ export function DetailsPanel({ selection }: { selection: Selection }): ReactNode
     heading.current?.focus({ preventScroll: true })
   }, [identity])
   return (
-    <div className="details-inner pane">
-      <div className="details-bar">
-        <span>{opened?.kind ?? 'Details'}</span>
-        <button type="button" className="icon-button" aria-label="Close details" onClick={() => select(null)}>
-          <Icon name="close" />
-        </button>
-      </div>
-      <div className="details-body" key={identity}>
-        <header>
-          <h2 ref={heading} tabIndex={-1}>
-            {opened?.title ?? 'No longer listed'}
-          </h2>
-          <p>{opened?.about ?? 'It was removed, or it is older than what this page shows.'}</p>
-        </header>
-        {opened?.body}
-      </div>
+    <div className="details" key={identity}>
+      <h2 ref={heading} tabIndex={-1}>
+        {opened?.title ?? 'No longer listed'}
+      </h2>
+      {opened?.about !== '' && (
+        <p className="muted">{opened?.about ?? 'It was removed, or it is older than what this page shows.'}</p>
+      )}
+      {opened?.body}
     </div>
   )
 }

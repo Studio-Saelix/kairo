@@ -5,6 +5,7 @@ import { z } from 'zod'
 import {
   CONNECTOR_CONTRACT_VERSION,
   CONNECTOR_LIMITS,
+  CONNECTOR_WORK_AUTOMATIONS,
   CONNECTOR_WORK_PATH,
   ConnectorAcksRequestSchema,
   ConnectorDeliverySchema,
@@ -14,7 +15,7 @@ import {
   ConnectorReplyRequestSchema,
   WorkReportSchema
 } from '@orca-cloud/connector-contract'
-import type { ConnectorHelloRequest } from '@orca-cloud/connector-contract'
+import type { ConnectorHelloRequest, ConsoleAnswer } from '@orca-cloud/connector-contract'
 import { BearerError, verifyBearer, type BearerIdentity } from '../auth/jwt.js'
 import type { SigningKeys } from '../auth/signing-keys.js'
 import type { Config } from '../config.js'
@@ -24,6 +25,14 @@ import type { GitHubApi } from '../github/github-api.js'
 import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
 import { applyWorkReport } from '../work/work-store.js'
+import type { ConsoleAnswers } from '../actions/console-answers.js'
+import {
+  CONSOLE_ACTION_KIND,
+  consoleGroupsOf,
+  dropConsoleActions,
+  knownRefusal,
+  openConsoleAction
+} from '../actions/console-action-store.js'
 import {
   leaseDeliveries,
   listUnsettled,
@@ -56,8 +65,10 @@ type ConnectorDeps = Readonly<{
   shutdown?: AbortSignal
   now?: () => number
   throttle?: { hello?: TokenBucketOptions; poll?: TokenBucketOptions }
-  // Seals open questions at rest. Absent, the work route answers as unsupported.
+  // Seals open questions and console actions at rest. Absent, neither is served.
   encryptionKey?: Buffer
+  // Hands what a host answers to the console page that waits for it.
+  consoleAnswers?: ConsoleAnswers
   // Absent when the deployment has no GitHub App; the routes then keep answering as unsupported.
   github?: Readonly<{
     config: Config['github']
@@ -112,10 +123,12 @@ const hostState = async (
   return { kind: 'ok', helloRev: current }
 }
 
-const deliveryOf = (row: QueuedDelivery): unknown => {
-  const conversation = row.payload.conversation
+const deliveryOf = (row: QueuedDelivery, encryptionKey: Buffer | undefined): unknown => {
+  const { conversation, kind } = row.payload
   const candidate = {
-    ...row.payload,
+    ...(kind === CONSOLE_ACTION_KIND && encryptionKey !== undefined
+      ? { kind, action: openConsoleAction(encryptionKey, row.payload) }
+      : row.payload),
     deliveryId: row.id,
     seq: row.seq,
     expiresAt: row.expiresAt.getTime(),
@@ -365,6 +378,11 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
         }
       }
 
+      // Turning a group off takes back what still waits in it.
+      await dropConsoleActions(tx, { accountId, machineId }, 'switched_off', {
+        exceptGroups: consoleGroupsOf(hello.features)
+      })
+
       await insertAuditEvent(tx, {
         accountId,
         machineId,
@@ -419,7 +437,7 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
         const unparseable: string[] = []
         let bytes = 0
         for (const row of leased.deliveries) {
-          const delivery = deliveryOf(row)
+          const delivery = deliveryOf(row, deps.encryptionKey)
           if (delivery === null) {
             unparseable.push(row.id)
             continue
@@ -511,13 +529,25 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     if (parsed.data.acks.length > MAX_ACKS_PER_REQUEST) return error(c, 400, 'invalid_request')
     const state = await hostState(db, sub, mid, parsed.data.helloRev)
     if (state.kind !== 'ok') return hostError(c, state)
-    await db.withTransaction(async (tx) => {
-      await settleAcks(tx, {
-        accountId: sub,
-        machineId: mid,
-        acks: parsed.data.acks as readonly Ack[]
-      })
+    const answers = new Map<string, ConsoleAnswer>()
+    const acks = parsed.data.acks.map((ack): Ack => {
+      if (ack.step !== 'done' || !('console' in ack.result)) {
+        return ack
+      }
+      // Passed on below, once the delivery proves to be this host's, and kept out of its record.
+      const { console: answer, ...result } = ack.result
+      answers.set(ack.deliveryId, answer ?? {})
+      return {
+        ...ack,
+        result: 'reason' in result ? { ...result, reason: knownRefusal(result.reason) } : result
+      }
     })
+    const settled = await db.withTransaction(async (tx) =>
+      settleAcks(tx, { accountId: sub, machineId: mid, acks })
+    )
+    for (const { deliveryId } of settled) {
+      deps.consoleAnswers?.settled(deliveryId, answers.get(deliveryId))
+    }
     return c.body(null, 204)
   })
 
@@ -558,7 +588,9 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   // Asked first by a host, so it never sends its work to a cloud that would drop it.
   const { encryptionKey } = deps
   if (encryptionKey !== undefined) {
-    router.get(CONNECTOR_WORK_PATH, (c) => c.json({ v: 1 as const }))
+    router.get(CONNECTOR_WORK_PATH, (c) =>
+      c.json({ v: 1 as const, takes: [CONNECTOR_WORK_AUTOMATIONS] })
+    )
     router.put(CONNECTOR_WORK_PATH, throttle(workThrottle, 'work'), async (c) => {
       const { sub, mid } = identity(c)
       const parsed = WorkReportSchema.safeParse(await readJson(c))

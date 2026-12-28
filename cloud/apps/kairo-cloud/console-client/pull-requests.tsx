@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import type { WorkEntry } from './console-data.js'
 import { State, type Tone } from './console-icons.js'
 import { count } from './console-text.js'
-import { mention } from './entity-mention.js'
 import { Outside } from './page-parts.js'
 import { When } from './work-parts.js'
 
@@ -101,16 +100,4 @@ export function PullRequests({ entry }: { entry: WorkEntry }): ReactNode {
       </ul>
     </section>
   )
-}
-
-/** The numbers alone, in a list of steps: the card saves opening each step to see how it stands. */
-export function PullRequestNumbers({ entry }: { entry: WorkEntry }): ReactNode {
-  return entry.pullRequests?.map((pr) => (
-    <span key={pr.url}>
-      ,{' '}
-      <span {...mention({ kind: 'pull-request', machineId: entry.machineId, id: entry.id, url: pr.url })}>
-        {pr.ref.replace(/^.*#/, '#')}
-      </span>
-    </span>
-  ))
 }

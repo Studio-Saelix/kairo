@@ -6,6 +6,8 @@ import type { Database } from '../db/pool.js'
 import { checkReadiness } from '../db/readiness.js'
 import type { DeliveryNotifier } from '../connector/connector-notifier.js'
 import { listReportingHosts, listWork, WORK_ROW_LIMIT } from '../work/work-store.js'
+import { createConsoleActionRoutes } from '../actions/console-action-routes.js'
+import type { ConsoleAnswers } from '../actions/console-answers.js'
 import { consoleLiveStream } from './console-live.js'
 import { openSecretText, SecretBoxError } from '../auth/secret-box.js'
 import { advanceTotpStep, findAccountById, insertAuditEvent, revokeFamily } from '../identity/identity-store.js'
@@ -63,7 +65,21 @@ const MAX_ACTION_BODY_BYTES = 8 * 1024
 // Client-side routes that all answer with the same shell; anything else under /admin stays a 404.
 const CONSOLE_PAGES = [
   '/admin',
+  '/admin/next',
+  '/admin/status',
+  '/admin/inbox',
   '/admin/board',
+  '/admin/work',
+  '/admin/bots',
+  '/admin/bot',
+  '/admin/automations',
+  '/admin/insights',
+  '/admin/usage',
+  '/admin/delivery',
+  '/admin/limits',
+  '/admin/people',
+  '/admin/alerts',
+  '/admin/page-insight',
   '/admin/hosts',
   '/admin/connectors',
   '/admin/deliveries',
@@ -87,6 +103,8 @@ export type ConsoleDeps = Readonly<{
   // Absent, open pages refresh on their own timer only.
   notifier?: DeliveryNotifier
   shutdown?: AbortSignal
+  // Absent, the console only shows and never asks a host to do anything.
+  answers?: ConsoleAnswers
   now?: () => number
 }>
 
@@ -200,10 +218,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     return c.redirect('/admin/login', 302)
   }
 
-  const requireSession: MiddlewareHandler<{ Variables: { consoleSession: ConsoleSession } }> = async (
-    c,
-    next
-  ) => {
+  const requireSession: MiddlewareHandler<{
+    Variables: { consoleSession: ConsoleSession }
+  }> = async (c, next) => {
     const presented = cookieValue(c.req.header('cookie'), CONSOLE_COOKIE)
     if (!presented) return unauthorized(c)
     const nextToken = randomToken()
@@ -223,10 +240,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
 
   // Deployment-wide data has no owning account, so it is gated on the configured operator list.
   // An empty list fails closed rather than treating every signed-in account as an operator.
-  const requireOperator: MiddlewareHandler<{ Variables: { consoleSession: ConsoleSession } }> = async (
-    c,
-    next
-  ) => {
+  const requireOperator: MiddlewareHandler<{
+    Variables: { consoleSession: ConsoleSession }
+  }> = async (c, next) => {
     if (!config.console.operatorAccountIds.includes(c.get('consoleSession').accountId)) {
       return json(c, 403, { error: 'operator_only' })
     }
@@ -560,6 +576,22 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     actionBody,
     revokeMachineAction
   )
+
+  if (deps.answers !== undefined) {
+    router.route(
+      '/',
+      createConsoleActionRoutes({
+        db,
+        encryptionKey: deps.encryptionKey,
+        answers: deps.answers,
+        requireSession,
+        csrfGuard,
+        requireStepUp,
+        shutdown: deps.shutdown,
+        now
+      })
+    )
+  }
 
   router.onError((caught, c) => {
     logger.error('console request failed', {

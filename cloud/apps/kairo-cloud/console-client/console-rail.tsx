@@ -1,32 +1,46 @@
 import type { ReactNode } from 'react'
+import { useConsole } from './console-data.js'
 import { Icon, KairoMark, type IconName } from './console-icons.js'
-import { PAGES, PHONE_TABS, RAIL_AREAS, type Page } from './console-routes.js'
-import { ProfileMenu } from './profile-menu.js'
+import { PHONE_AREAS, RAIL_AREAS, type AreaKey, type Page } from './console-routes.js'
+import { useView } from './console-view.js'
+import { ProfileItems, ProfileMenu } from './profile-menu.js'
+import { questionsOf } from './work-story.js'
+
+type Area = (typeof RAIL_AREAS)[number]
 
 function RailButton({
-  icon,
+  area,
   label,
+  icon,
   current,
-  expanded,
+  waiting = 0,
   onOpen
 }: {
-  icon: IconName
+  area: AreaKey
   label: string
+  icon: IconName
   current: boolean
-  expanded?: boolean
+  waiting?: number
   onOpen: () => void
 }): ReactNode {
   return (
     <button
       type="button"
-      className="rail-button"
+      className={`rail-button area-${area}`}
       title={label}
       aria-current={current ? 'page' : undefined}
-      aria-expanded={expanded}
       onClick={onOpen}
     >
       <Icon name={icon} size={19} />
       <span>{label}</span>
+      {waiting > 0 && (
+        <>
+          <b className="rail-count" aria-hidden="true">
+            {waiting}
+          </b>
+          <span className="visually-hidden">, {waiting} to decide</span>
+        </>
+      )}
     </button>
   )
 }
@@ -35,52 +49,78 @@ export function Rail({
   page,
   more,
   onArea,
-  onPage,
   onMore,
   onSignOut
 }: {
   page: Page
   more: boolean
-  onArea: (area: (typeof RAIL_AREAS)[number]) => void
-  onPage: (path: string) => void
+  onArea: (area: Area) => void
   onMore: () => void
   onSignOut: () => void
 }): ReactNode {
+  const { data } = useConsole()
+  const { isSnoozed } = useView()
+  const waiting = questionsOf(data).filter((entry) => !isSnoozed(`${entry.machineId}/${entry.id}`)).length
+  const isUnderMore = !RAIL_AREAS.slice(0, PHONE_AREAS).some((area) => area.key === page.area)
   return (
     <nav className="rail" aria-label="Areas">
       <div className="rail-mark">
         <KairoMark />
       </div>
-      <div className="rail-areas">
-        {RAIL_AREAS.map((entry) => (
-          <RailButton
-            key={entry.key}
-            icon={entry.icon}
-            label={entry.label}
-            current={entry.key === page.area}
-            onOpen={() => onArea(entry)}
-          />
-        ))}
-      </div>
-      <div className="rail-tabs">
-        {PAGES.filter((entry) => PHONE_TABS.includes(entry.path)).map((entry) => (
-          <RailButton
-            key={entry.path}
-            icon={entry.icon}
-            label={entry.title}
-            current={entry.path === page.path}
-            onOpen={() => onPage(entry.path)}
-          />
-        ))}
+      {RAIL_AREAS.map((area) => (
         <RailButton
-          icon="more"
-          label="More"
-          current={!PHONE_TABS.includes(page.path)}
-          expanded={more}
-          onOpen={onMore}
+          key={area.key}
+          area={area.key}
+          label={area.label}
+          icon={area.icon}
+          current={area.key === page.area}
+          waiting={area.key === 'inbox' ? waiting : 0}
+          onOpen={() => onArea(area)}
         />
+      ))}
+      <div className="rail-end">
+        <ProfileMenu page={page} onSignOut={onSignOut} />
       </div>
-      <ProfileMenu page={page} onSignOut={onSignOut} />
+      <button
+        type="button"
+        className="rail-button rail-more"
+        aria-expanded={more}
+        aria-current={isUnderMore ? 'page' : undefined}
+        onClick={onMore}
+      >
+        <Icon name="more" size={19} />
+        <span>More</span>
+      </button>
     </nav>
+  )
+}
+
+/** On a phone: the areas with no tab of their own, and the profile. */
+export function MoreSheet({
+  page,
+  onArea,
+  onClose,
+  onSignOut
+}: {
+  page: Page
+  onArea: (area: Area) => void
+  onClose: () => void
+  onSignOut: () => void
+}): ReactNode {
+  return (
+    <div className="more-sheet pane" role="group" aria-label="More areas">
+      {RAIL_AREAS.slice(PHONE_AREAS).map((area) => (
+        <button
+          key={area.key}
+          type="button"
+          aria-current={area.key === page.area ? 'page' : undefined}
+          onClick={() => onArea(area)}
+        >
+          <Icon name={area.icon} />
+          <span>{area.label}</span>
+        </button>
+      ))}
+      <ProfileItems page={page} onLeave={onClose} onSignOut={onSignOut} />
+    </div>
   )
 }

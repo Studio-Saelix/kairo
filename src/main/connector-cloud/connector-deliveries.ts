@@ -8,10 +8,7 @@ import {
 import { opaqueSlackPlaceFromRef, parseSlackPlace } from '../../shared/connectors/slack-place'
 import { teamSharingOn } from '../bots/team-share/team-sharing-switch'
 import { isBotItemAskChoicePostId } from '../bots/bot-item-question-origin-card'
-import {
-  connectorThreadNote,
-  type ConnectorMessageTiming
-} from '../../shared/connector-asker-prompt'
+import { connectorThreadNote } from '../../shared/connector-asker-prompt'
 import type { ExternalConversationHost } from '../external-conversations/external-conversation-host'
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import { placeLaunchTarget } from './connector-places'
@@ -20,7 +17,7 @@ import type { ConnectorMachine } from './connector-machine'
 import { mutedDeliveryResult } from './connector-thread-mute'
 import type { Delivery } from '../external-conversations/external-conversation-types'
 import { connectorDeliveryReply } from '../external-conversations/connector-acknowledgement'
-import { deliveryNote } from './connector-delivery-notes'
+import { deliveryNote, sentTiming } from './connector-delivery-notes'
 import { recordedInTurn } from './connector-delivery-automations'
 
 export type DispatchedDelivery = {
@@ -73,6 +70,7 @@ export type DispatchMachine = Pick<
   | 'shareDeclined'
   | 'shareSend'
   | 'itemAnswer'
+  | 'consoleActions'
 >
 export type RequestDelivery = Extract<ConnectorDelivery, { kind: 'start' | 'send' }>
 export type SendDelivery = Extract<ConnectorDelivery, { kind: 'send' }>
@@ -82,19 +80,6 @@ export type ThreadDelivery = Extract<
 >
 const requestText = (delivery: RequestDelivery) =>
   delivery.kind === 'start' ? delivery.prompt : delivery.text
-
-function sentTiming(
-  delivery: RequestDelivery,
-  msLeft: (expiresAt: number) => number
-): { sent?: ConnectorMessageTiming } {
-  if (delivery.askedAt === undefined) {
-    return {}
-  }
-  const cloudNow = delivery.expiresAt - msLeft(delivery.expiresAt)
-  return {
-    sent: { askedAt: delivery.askedAt, waitedMs: Math.max(0, cloudNow - delivery.askedAt) }
-  }
-}
 
 export function dispatchDelivery(
   seam: ExternalConversationSeam,
@@ -106,6 +91,13 @@ export function dispatchDelivery(
   outboxAccount: string | null = null,
   carriedBefore?: Promise<boolean>
 ): DispatchedDelivery | null {
+  // Read apart from the rest: it belongs to no conversation and only this Kairo's owner sends one.
+  const asked = machine.consoleActions?.take(raw)
+  if (asked) {
+    return msLeft(asked.expiresAt) < CONNECTOR_CLIENT_LIMITS.minDeadlineLeftMs
+      ? refuse(asked.deliveryId, { outcome: 'expired' })
+      : doneResult(asked.deliveryId, asked.run)
+  }
   const parsed = ConnectorDelivery.safeParse(raw)
   if (!parsed.success) {
     const id = ConnectorDeliveryId.safeParse(raw)

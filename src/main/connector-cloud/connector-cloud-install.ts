@@ -1,3 +1,4 @@
+import { installConsoleActions } from '../console-actions/console-actions-install'
 import { ConnectorBotPurposes } from './connector-bot-purposes'
 import { onTeamSharingSwitched, teamSharingOn } from '../bots/team-share/team-sharing-switch'
 import type { ConnectorBotGoogle } from './connector-bot-google'
@@ -160,6 +161,9 @@ export function createConnectorCloud({
         )
     }
   }
+  const consoleActions = installConsoleActions(runtime, store)
+  const triggers = () =>
+    connectorTriggers(store.listAutomations(), (hookId) => webhooks.pausing(hookId))
   const slackDrain = installRuntimeBotItemSlackDrain(runtime, store)
   return new ConnectorCloud({
     userDataPath,
@@ -199,8 +203,7 @@ export function createConnectorCloud({
             : undefined
         ])
       },
-      triggers: () =>
-        connectorTriggers(store.listAutomations(), (hookId) => webhooks.pausing(hookId)),
+      triggers,
       runTrigger: (delivery) =>
         runTriggerDelivery(
           {
@@ -255,6 +258,7 @@ export function createConnectorCloud({
       itemAnswer: (delivery) =>
         handleBotItemAnswerDelivery(runtimeBotItemAnswerDeps(runtime), delivery),
       itemAskCardsEnabled: () => store.getSettings().experimentalSlackQuestionCards === true,
+      consoleActions,
       helloAnswered: (answer) => {
         webhooks.helloAnswered(answer)
         migratePlaces()
@@ -269,10 +273,8 @@ export function createConnectorCloud({
         onHelloAnswered?.()
       },
       wantsConnection: () =>
-        hostNeedsConnector(
-          store.getBots?.() ?? [],
-          connectorTriggers(store.listAutomations(), (hookId) => webhooks.pausing(hookId))
-        ),
+        consoleActions?.allowed() === true ||
+        hostNeedsConnector(store.getBots?.() ?? [], triggers()),
       onHelloInputsChanged: (listener) => {
         // One hello per write, once Google's read has what it changed.
         runtime.onBotsWritten(() => void google.botsWritten(listener))

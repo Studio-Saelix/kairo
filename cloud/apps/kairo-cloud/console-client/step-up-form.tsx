@@ -1,6 +1,31 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { useConsole } from './console-data.js'
 import { submitStepUpAction } from './step-up-action.js'
+
+export function CodeField({
+  input,
+  isWrong
+}: {
+  input: RefObject<HTMLInputElement | null>
+  isWrong: boolean
+}): ReactNode {
+  return (
+    <label className="code-field">
+      Authenticator code
+      <input
+        ref={input}
+        name="totp"
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9]{6}"
+        maxLength={6}
+        required
+        aria-invalid={isWrong}
+      />
+    </label>
+  )
+}
 
 export function StepUpForm({
   label,
@@ -62,20 +87,7 @@ export function StepUpForm({
   return (
     <form className="step-up" onSubmit={(event) => void submit(event)} aria-busy={busy}>
       <p>{warning}</p>
-      <label>
-        Authenticator code
-        <input
-          ref={input}
-          name="totp"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="[0-9]{6}"
-          maxLength={6}
-          required
-          aria-invalid={problem !== null}
-        />
-      </label>
+      <CodeField input={input} isWrong={problem !== null} />
       {problem !== null && (
         <p className="problem" role="alert">
           {problem}

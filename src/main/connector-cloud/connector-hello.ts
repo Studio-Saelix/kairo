@@ -25,6 +25,7 @@ import {
   CONNECTOR_SHARE_NAMES_FEATURE
 } from '../../shared/connector-cloud-features'
 import type { ConnectorResult } from './connector-cloud-request'
+import { CONSOLE_GROUP_FEATURES } from '../../../cloud/packages/connector-contract/src/console-action-messages'
 import { ITEM_LINKS_FEATURE } from '../../../cloud/packages/connector-contract/src/item-links'
 import type { ConnectorMachine, ConnectorTransport } from './connector-machine'
 import { jsonBytes } from './connector-snapshot'
@@ -41,7 +42,8 @@ import { jsonBytes } from './connector-snapshot'
 // sharing is on, since while it is off each one is answered unsupported and the cloud keeps it.
 // answers.itemLinks: an agent's item link reaches the cloud only for an item this machine has
 // (connector-item-links.ts). item.ask.card: Slack item-question cards and standalone item_answer
-// deliveries, listed only while enabled and this machine handles itemAnswer.
+// deliveries, listed only while enabled and this machine handles itemAnswer. console.bots: its owner
+// may act here from Kairo Cloud's console, listed only while the switch in Settings is on.
 const FEATURES = [
   'answer',
   CONNECTOR_ANSWER_TEXT_FEATURE,
@@ -86,6 +88,8 @@ export type ConnectorHelloSaid = {
   hostKey: string | null
   /** Whether this machine advertises `item.ask.card` (host setting opted in and itemAnswer wired). */
   itemAskCard: boolean
+  /** Whether its owner lets Kairo Cloud's console act on the bots and automations here. */
+  consoleBots: boolean
 }
 
 /**
@@ -103,16 +107,18 @@ export function connectorHelloSaid(
   // Only from a machine that takes share_send: without it, the cloud holds nothing for this machine.
   const hostKey = machine.shareSend?.hostKey() ?? null
   const itemAskCard = Boolean(machine.itemAnswer && machine.itemAskCardsEnabled?.() === true)
+  const consoleBots = machine.consoleActions?.allowed() === true
+  const said = { triggers, hostKey, itemAskCard, consoleBots }
   const { maxHelloBots } = CONNECTOR_CLIENT_LIMITS
   if (bots.length <= maxHelloBots) {
-    return { bots, paged: false, cut: false, triggers, hostKey, itemAskCard }
+    return { bots, paged: false, cut: false, ...said }
   }
   if (cloudFeatures === null) {
-    return { bots: null, paged: false, cut: false, triggers, hostKey, itemAskCard }
+    return { bots: null, paged: false, cut: false, ...said }
   }
   return cloudFeatures.has('bots.pages' satisfies ConnectorCloudFeature)
-    ? { bots, paged: true, cut: false, triggers, hostKey, itemAskCard }
-    : { bots: bots.slice(0, maxHelloBots), paged: false, cut: true, triggers, hostKey, itemAskCard }
+    ? { bots, paged: true, cut: false, ...said }
+    : { bots: bots.slice(0, maxHelloBots), paged: false, cut: true, ...said }
 }
 
 function helloBotPages(said: ConnectorHelloSaid) {
@@ -202,7 +208,8 @@ export function connectorHello(
     features: [
       ...FEATURES,
       ...(machine.prEvent ? ['prEvents'] : []),
-      ...(said.itemAskCard ? [CONNECTOR_ITEM_ASK_CARD_FEATURE] : [])
+      ...(said.itemAskCard ? [CONNECTOR_ITEM_ASK_CARD_FEATURE] : []),
+      ...(said.consoleBots ? [CONSOLE_GROUP_FEATURES.bots] : [])
     ],
     sources: SOURCES,
     ...(botPages ? { botPages } : said.bots ? { bots: said.bots } : {})

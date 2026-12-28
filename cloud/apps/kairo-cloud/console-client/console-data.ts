@@ -12,9 +12,11 @@ import type {
   HostRow,
   TriggerRow
 } from '../src/console/console-read-store.js'
+import type { Target } from './console-routes.js'
+import type { ConsoleActionRow } from '../src/actions/console-action-store.js'
 import type { ReportingHost, WorkRow as StoredWorkRow } from '../src/work/work-store.js'
 
-type Wire<T> = T extends Date
+export type Wire<T> = T extends Date
   ? string
   : T extends readonly (infer Item)[]
     ? Wire<Item>[]
@@ -26,10 +28,11 @@ export type Host = Wire<HostRow>
 export type Bot = Wire<BotRow>
 export type Trigger = Wire<TriggerRow>
 export type Installation = Wire<GitHubInstallationRow>
-export type Backlog = Wire<DeliveryBacklogRow>
+type Backlog = Wire<DeliveryBacklogRow>
 export type Delivery = Wire<DeliveryOutcomeRow>
 export type WorkRow = Wire<StoredWorkRow>
-export type WorkEntry = Exclude<WorkRow, { kind: 'bot' }>
+export type AutomationEntry = Extract<WorkRow, { kind: 'automation' }>
+export type WorkEntry = Exclude<WorkRow, { kind: 'bot' | 'automation' }>
 export type Artifact = Wire<ConsoleArtifactRow> & { publicUrl: string }
 
 type ResourceBodies = {
@@ -40,6 +43,7 @@ type ResourceBodies = {
   artifacts: { limit: number; summary: ArtifactSummary; artifacts: Artifact[] }
   audit: { limit: number; events: Wire<AuditRow>[] }
   readiness: { expectedMigration: number; readiness: Readiness }
+  actions: { limit: number; actions: Wire<ConsoleActionRow>[] }
   work: { limit: number; hosts: Wire<ReportingHost>[]; records: WorkRow[] }
 }
 
@@ -56,6 +60,7 @@ export type ConsoleData = { [Name in ResourceName]: Resource<Name> }
 
 const NAMES: readonly ResourceName[] = [
   'work',
+  'actions',
   'hosts',
   'bots',
   'github',
@@ -87,7 +92,9 @@ export function useConsoleData(operator: boolean): {
       }
     }
     try {
-      const response = await fetch(`/admin/api/${name}`, { headers: { accept: 'application/json' } })
+      const response = await fetch(`/admin/api/${name}`, {
+        headers: { accept: 'application/json' }
+      })
       if (response.status === 401) {
         window.location.assign('/admin/login')
         return
@@ -122,7 +129,7 @@ export function useConsoleData(operator: boolean): {
     }
   }, [refresh])
 
-  useLiveWork(useCallback(() => void Promise.all([read('work'), read('hosts')]), [read]))
+  useLiveWork(useCallback(() => void Promise.all((['work', 'actions', 'hosts'] as const).map(read)), [read]))
 
   return { data, refresh }
 }
@@ -160,18 +167,30 @@ export type Selection =
   | { kind: 'work'; machineId: string; id: string }
   | { kind: 'host'; machineId: string }
   | { kind: 'bot'; machineId: string; botId: string }
+  | { kind: 'automation'; machineId: string; id: string }
+  | { kind: 'new-automation' }
+  | { kind: 'bot-settings'; machineId: string; botId: string }
+  | { kind: 'add-computer' }
   | { kind: 'installation'; installationId: string }
   | { kind: 'delivery'; key: string }
   | { kind: 'artifact'; slug: string }
 
-export type Viewer = Readonly<{ email: string; name: string; team: string; operator: boolean; csrfToken: string }>
+export type Viewer = Readonly<{
+  email: string
+  name: string
+  team: string
+  operator: boolean
+  csrfToken: string
+}>
 
 export type ConsoleContextValue = Readonly<{
   viewer: Viewer
   data: ConsoleData
   refresh: () => Promise<void>
   selection: Selection | null
+  /** Opens work or a bot on its page, and anything else beside the page. */
   select: (selection: Selection | null) => void
+  openChat: (bot: Target) => void
   go: (path: string) => void
   announce: (message: string) => void
 }>

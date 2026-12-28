@@ -16,11 +16,21 @@ const bot = (id: string, state: 'working' | 'available' = 'available'): WorkReco
   state
 })
 
+const nightly: WorkRecord = {
+  kind: 'automation',
+  id: 'automation:nightly',
+  cause: { kind: 'bot', id: 'one' },
+  title: 'Nightly',
+  state: 'on',
+  changedAt: 1
+}
+
 type Rig = {
   account: string | null
   work: WorkRecord[]
   offers: number
   takesWork: boolean
+  takes: string[] | undefined
   /** Statuses for the next reports; null loses the answer. 204 once empty. */
   answers: (number | null)[]
   host: ConsoleHost | null
@@ -33,13 +43,16 @@ function rig() {
     work: [bot('one')],
     offers: 0,
     takesWork: true,
+    takes: undefined,
     answers: [],
     host: null
   }
   const fetchImpl: typeof fetch = async (_url, init) => {
     if (init?.method === 'GET') {
       state.offers++
-      return state.takesWork ? Response.json({ v: 1 }) : new Response(null, { status: 404 })
+      return state.takesWork
+        ? Response.json({ v: 1, takes: state.takes })
+        : new Response(null, { status: 404 })
     }
     const report = WorkReportSchema.parse(JSON.parse(String(init?.body)))
     seen.push({ account: state.account, report })
@@ -59,6 +72,7 @@ function rig() {
       signedInAccount: () => state.account
     }),
     read: async () => state.work,
+    automations: () => [nightly],
     host: async () => state.host
   })
   return { state, seen, sync, reports: () => seen.map(({ report }) => report) }
@@ -147,4 +161,14 @@ it('says each time which computer it is, and whether it only shows another oneâ€
     { name: 'Studio Mac', runsWork: true },
     undefined
   ])
+})
+
+it('reports automations only to a cloud that takes them', async () => {
+  const older = rig()
+  await older.sync.run()
+  expect(older.reports()[0]?.records.map(({ id }) => id)).toEqual(['one'])
+  const newer = rig()
+  newer.state.takes = ['automations']
+  await newer.sync.run()
+  expect(newer.reports()[0]?.records.map(({ id }) => id)).toEqual(['one', 'automation:nightly'])
 })

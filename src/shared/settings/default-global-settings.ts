@@ -159,6 +159,7 @@ export function buildDefaultSettings(args: DefaultGlobalSettingsArgs): GlobalSet
     nestedWorkerMaxDepthDefaultedToFour: true,
     orchestrationWorkerAutoReleaseEnabled: true,
     orchestrationCoordinatorApprovalsEnabled: false,
+    consoleBotActionsEnabled: false,
     showArtifactsButton: false,
     showSkillsButton: false,
     showPluginsButton: true,

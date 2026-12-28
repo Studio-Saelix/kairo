@@ -1,4 +1,4 @@
-export type StepUpResult = { ok: true } | { ok: false; code: string; message: string }
+type StepUpResult = { ok: true } | { ok: false; code: string; message: string }
 
 const MESSAGES: Readonly<Record<string, string>> = {
   step_up_required: 'Enter your authenticator code to continue.',
@@ -11,8 +11,11 @@ const MESSAGES: Readonly<Record<string, string>> = {
   network: 'Could not reach Kairo Cloud. Check your connection and try again.'
 }
 
+export const stepUpMessage = (code: string): string =>
+  MESSAGES[code] ?? `The action failed (${code}). Try again.`
+
 function refused(code: string): StepUpResult {
-  return { ok: false, code, message: MESSAGES[code] ?? `The action failed (${code}). Try again.` }
+  return { ok: false, code, message: stepUpMessage(code) }
 }
 
 export async function submitStepUpAction(

@@ -140,8 +140,8 @@ export type ConnectorBotWorkspace = {
 }
 
 export type ConnectorDeliveryResult =
-  | { outcome: 'accepted'; reopened?: true; inTurn?: true; muted?: true }
-  | { outcome: 'refused'; reason: string; failure?: ConnectorFailure }
+  | { outcome: 'accepted'; reopened?: true; inTurn?: true; muted?: true; console?: object }
+  | { outcome: 'refused'; reason: string; failure?: ConnectorFailure; console?: object }
   | { outcome: 'unknown'; reason: string }
   | { outcome: 'expired' | 'unsupported' }
 

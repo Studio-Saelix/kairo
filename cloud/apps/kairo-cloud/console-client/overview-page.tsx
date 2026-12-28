@@ -1,309 +1,385 @@
 import type { ReactNode } from 'react'
-import { DeliveryState, HostState, MachineName, Moment, hostAbout } from './cloud-pages.js'
-import {
-  countedHosts,
-  deliveryKey,
-  hostLabel,
-  hostState,
-  useConsole,
-  type ConsoleData,
-  type Delivery
-} from './console-data.js'
-import { Glyph, State } from './console-icons.js'
-import { auditName, count, formatExact, formatWhen, readableKind } from './console-text.js'
-import { Empty, Loaded, Named, PageHead, RecordTable, Section } from './page-parts.js'
-import { noticesFrom } from './overview-notices.js'
-import { isClosed, ownerLabel, topLevelWork, whyNoWork } from './work-data.js'
-import { WorkState, WorkTime } from './work-parts.js'
+import { automationKind, automationOwner, automationsOf, nextRun } from './automation-data.js'
+import { MachineName } from './cloud-parts.js'
+import { countedHosts, hostLabel, useConsole, type AutomationEntry, type WorkEntry } from './console-data.js'
+import { Glyph, State, WarningSign, type Tone } from './console-icons.js'
+import { targetPath } from './console-routes.js'
+import { count, formatClock, formatSpan, spelled } from './console-text.js'
+import { useView } from './console-view.js'
+import { updatesOf } from './inbox-updates.js'
+import { Empty, Fold, Loaded, PageHead, Section } from './page-parts.js'
+import { AnswerTrack, Answers, questionKey, questionText, questionTitle, sentAnswer } from './question-answers.js'
+import { botsOf, hostWord, ownerLabel, whyNoWork } from './work-data.js'
+import { WorkRows } from './work-parts.js'
+import { STAGES, countStages, flowLine } from './work-stages.js'
+import { isWorthALook, leadOf, openWork, projectOf, projectsOf, questionsOf, sinceChange } from './work-story.js'
 
-function headline(data: ConsoleData): string {
-  const asking = topLevelWork(data).filter((entry) => entry.state === 'needs_you').length
-  if (asking > 0) {
-    return `${count(asking, 'bot question waits', 'bot questions wait')} for you`
-  }
-  const hosts = countedHosts(data)
-  if (hosts === undefined) {
-    return 'Overview'
-  }
-  if (hosts.length === 0) {
-    return 'No computer is connected yet'
-  }
-  const away = hosts.filter((host) => hostState(host) === 'offline').length
-  if (away === 0) {
-    return hosts.length === 1 ? 'Your host is online' : `All ${hosts.length} hosts are online`
-  }
-  if (away === hosts.length) {
-    return hosts.length === 1 ? 'Your host can’t be reached' : 'No host can be reached'
-  }
-  return `${away} of ${hosts.length} hosts can’t be reached`
-}
+const FIRST_NOTICES = 5
 
-function Figure({ label, value, children }: { label: string; value: ReactNode; children: ReactNode }): ReactNode {
+const FIGURES = [
+  { label: 'Agents spawned', className: 'dots', parts: 34 },
+  { label: 'Agent time', className: 'split-bar', parts: 1 },
+  { label: 'PRs created', className: 'pr-marks', parts: 6 }
+] as const
+
+/** Kairo's own three totals. Its computers count them, and don't send them here yet. */
+export function LifeFigures(): ReactNode {
   return (
-    <div className="figure">
-      <dt>{label}</dt>
-      <dd>
-        <span className="figure-value">{value}</span>
-        <small>{children}</small>
-      </dd>
-    </div>
-  )
-}
-
-function Figures({ data }: { data: ConsoleData }): ReactNode {
-  const hosts = countedHosts(data)
-  const machines = data.deliveries.body?.machines
-  const open = topLevelWork(data).filter((entry) => !isClosed(entry))
-  const reports = (data.work.body?.hosts.length ?? 0) > 0
-  const inState = (state: string): number => open.filter((entry) => entry.state === state).length
-  const waiting = machines?.reduce((sum, machine) => sum + machine.openCount, 0)
-  const expired = machines?.reduce((sum, machine) => sum + machine.expiredLast24h, 0)
-  const unread = <span className="unread">–</span>
-  const noWork = data.work.body === null ? 'Not read yet' : 'No host reports it yet'
-  return (
-    <dl className="figures">
-      <Figure label="Need you" value={reports ? inState('needs_you') : unread}>
-        {reports ? `of ${open.length} open` : noWork}
-      </Figure>
-      <Figure label="At work" value={reports ? inState('working') : unread}>
-        {reports ? `${inState('waiting')} waiting` : noWork}
-      </Figure>
-      <Figure label="Hosts online" value={hosts === undefined ? unread : hosts.filter((host) => host.online).length}>
-        {hosts === undefined ? 'Not read yet' : `of ${hosts.length}`}
-      </Figure>
-      <Figure label="Events waiting" value={waiting ?? unread}>
-        {expired === undefined ? 'Not read yet' : `${expired} expired in 24 h`}
-      </Figure>
-    </dl>
-  )
-}
-
-function DeliveryStrip({ recent }: { recent: readonly Delivery[] }): ReactNode {
-  const expired = recent.filter((delivery) => delivery.state !== 'done').length
-  return (
-    <div
-      className="strip"
-      role="img"
-      aria-label={`${count(recent.length, 'settled event')}, ${expired} expired, oldest first`}
-    >
-      {recent.toReversed().map((delivery) => (
-        <i
-          key={deliveryKey(delivery)}
-          className={delivery.state === 'done' ? undefined : 'expired'}
-          title={`${readableKind(delivery.kind)}, ${delivery.state}, ${formatExact(delivery.settledAt ?? delivery.createdAt)}`}
-        />
+    <div className="figures">
+      {FIGURES.map(({ label, className, parts }) => (
+        <div key={label} className="figure">
+          <h2>{label}</h2>
+          <p className="figure-value">–</p>
+          <div className={className} aria-hidden="true">
+            {Array.from({ length: parts }, (_, index) => (
+              <i key={index} />
+            ))}
+          </div>
+          <small>Not reported yet</small>
+        </div>
       ))}
     </div>
   )
 }
 
+function Projects({ work }: { work: readonly WorkEntry[] }): ReactNode {
+  const { data } = useConsole()
+  const { project, setProject } = useView()
+  const names = projectsOf(data)
+  if (names.length === 0) {
+    return <Empty>A project shows up here once a bot works on one of its Miotsu issues.</Empty>
+  }
+  return (
+    <div className="projects">
+      <div className="project-row project-head" aria-hidden="true">
+        <span>Project</span>
+        <span className="spread">
+          {STAGES.map((stage) => (
+            <i key={stage}>{stage}</i>
+          ))}
+        </span>
+        <span>For you</span>
+        <span>Held up</span>
+      </div>
+      {names.map((name) => {
+        const entries = work.filter((entry) => projectOf(data, entry) === name)
+        const stages = countStages(data, entries)
+        const asking = questionsOf(data, name).length
+        const held = entries.filter(
+          (entry) =>
+            ['failed', 'waiting'].includes(leadOf(data, entry).state) || !hostWord(data, entry.machineId).isFresh
+        ).length
+        return (
+          <button
+            key={name}
+            type="button"
+            className="project-row"
+            aria-pressed={project === name}
+            onClick={() => setProject(project === name ? '' : name)}
+          >
+            <span>
+              <strong>{name}</strong>
+              <small>{entries.length} active</small>
+            </span>
+            <span
+              className="spread"
+              role="img"
+              aria-label={
+                stages
+                  .filter(({ here }) => here > 0)
+                  .map(({ here, name: stage }) => `${here} in ${stage}`)
+                  .join(', ') || 'No stage known'
+              }
+            >
+              {stages.map(({ name: stage, here, waiting }) => (
+                <i
+                  key={stage}
+                  className={[here > 0 && 'on', waiting > 0 && 'needs'].filter(Boolean).join(' ') || undefined}
+                  aria-hidden="true"
+                >
+                  {here > 0 && here}
+                </i>
+              ))}
+            </span>
+            <span className={asking > 0 ? 'is-warn' : 'muted'}>
+              {asking > 0 && <Glyph tone="warn" />}
+              {asking}
+              <span className="phone-label"> for you</span>
+            </span>
+            <span className={held > 0 ? undefined : 'muted'}>
+              {held}
+              <span className="phone-label"> held up</span>
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function QuestionCard({ entry }: { entry: WorkEntry }): ReactNode {
+  const { data, go } = useConsole()
+  const { answers } = useView()
+  const words = answers[questionKey(entry)]
+  const isAnswered = words !== undefined || sentAnswer(data, entry) !== undefined
+  const about = [projectOf(data, entry), ownerLabel(data, entry), `${formatSpan(sinceChange(entry))} ago`]
+  const text = questionText(entry)
+  return (
+    <li>
+      <strong>{questionTitle(entry)}</strong>
+      <p>
+        {about.filter(Boolean).join(', ')}. {text}
+      </p>
+      {isAnswered ? (
+        <AnswerTrack entry={entry} words={words} />
+      ) : (
+        <Answers
+          entry={entry}
+          onDetails={() => go(targetPath('/admin/inbox', { machineId: entry.machineId, id: entry.id }))}
+        />
+      )}
+    </li>
+  )
+}
+
+function Questions({ asking }: { asking: readonly WorkEntry[] }): ReactNode {
+  return (
+    <section className="question-cards">
+      <h2>
+        <WarningSign />
+        {asking.length} {asking.length === 1 ? 'needs' : 'need'} your answer
+      </h2>
+      <ul>
+        {asking.map((entry) => (
+          <QuestionCard key={questionKey(entry)} entry={entry} />
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** What starts by itself next, soonest first. */
+export function UpNext({ entries }: { entries: readonly AutomationEntry[] }): ReactNode {
+  const { data, select } = useConsole()
+  if (entries.length === 0) {
+    return <p className="muted">Nothing is planned.</p>
+  }
+  return (
+    <div className="rows">
+      {entries.map((entry) => {
+        const { day, clock } = nextRun(entry.nextRunAt ?? 0)
+        return (
+          <button
+            key={`${entry.machineId}/${entry.id}`}
+            type="button"
+            className="row row-next"
+            onClick={() => select({ kind: 'automation', machineId: entry.machineId, id: entry.id })}
+          >
+            <time>{day === 'Today' ? clock : `${day}, ${clock}`}</time>
+            <span>
+              <strong>{entry.title}</strong>
+              <small>
+                {automationOwner(data, entry)}, {automationKind(entry)}
+              </small>
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function usePlanned(): AutomationEntry[] {
+  const { data } = useConsole()
+  const { project } = useView()
+  return automationsOf(data, project).filter((entry) => entry.state === 'on' && entry.nextRunAt !== undefined)
+}
+
+function Hosts(): ReactNode {
+  const { data, select } = useConsole()
+  const bots = botsOf(data)
+  return (
+    <div className="rows">
+      {(countedHosts(data) ?? []).map((host) => {
+        const about = [
+          count(bots.filter((bot) => bot.machineId === host.machineId).length, 'bot'),
+          host.orcaVersion === null ? undefined : `Kairo ${host.orcaVersion}`
+        ]
+        return (
+          <button
+            key={host.machineId}
+            type="button"
+            className="row row-pair"
+            onClick={() => select({ kind: 'host', machineId: host.machineId })}
+          >
+            <span>
+              <strong>{hostLabel(host)}</strong>
+              <small>{about.filter(Boolean).join(', ')}</small>
+            </span>
+            {host.online ? (
+              <State tone="good">Live</State>
+            ) : (
+              <State tone="away">
+                {host.lastHeardAt === null
+                  ? 'Not heard from yet'
+                  : `Last heard ${formatClock(Date.parse(host.lastHeardAt))}`}
+              </State>
+            )}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function SinceLastLook(): ReactNode {
+  const { data } = useConsole()
+  const { lookedAt } = useView()
+  const updates = updatesOf(data).filter((update) => update.at > lookedAt)
+  const failed = updates.filter(({ tone }) => tone === 'bad').length
+  const handed = openWork(data, '').filter((entry) => entry.handedBy !== undefined && entry.createdAt > lookedAt).length
+  const held = (data.deliveries.body?.machines ?? []).filter((machine) => machine.openCount > 0)
+  const rows: { label: ReactNode; words: string; tone: Tone }[] = [
+    {
+      label: 'Finished',
+      words: String(updates.filter(({ tone }) => tone === 'done').length),
+      tone: 'good'
+    },
+    { label: 'Handed over', words: `${handed} between bots`, tone: 'good' },
+    { label: 'Failed', words: String(failed), tone: failed > 0 ? 'bad' : 'quiet' },
+    ...held.map((machine) => ({
+      label: (
+        <>
+          Held for <MachineName machineId={machine.machineId} />
+        </>
+      ),
+      words: count(machine.openCount, 'event'),
+      tone: 'quiet' as const
+    }))
+  ]
+  return (
+    <section className="changes">
+      <h2>
+        Since you last looked <small>From {formatClock(lookedAt)}</small>
+      </h2>
+      <dl>
+        {rows.map(({ label, words, tone }, index) => (
+          <div key={index}>
+            <dt>{label}</dt>
+            <dd>
+              <i className={tone} />
+              {words}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
 export function OverviewPage(): ReactNode {
-  const { data, go, select, selection, viewer } = useConsole()
-  const notices = noticesFrom(data)
-  const moving = topLevelWork(data).filter((entry) => !isClosed(entry) && entry.state !== 'needs_you')
-  const allRead = [data.work, data.hosts, data.deliveries, data.github, data.artifacts].every((entry) => entry.body !== null)
-  const anyFailed = [data.work, data.hosts, data.deliveries, data.github, data.artifacts].some((entry) => entry.failed)
-  const lastSettled = data.deliveries.body?.recent[0]?.settledAt
+  const { data, go } = useConsole()
+  const { project, setProject, isSnoozed, answers } = useView()
+  const work = openWork(data, project)
+  const asking = questionsOf(data, project).filter((entry) => !isSnoozed(`${entry.machineId}/${entry.id}`))
+  const waiting = asking.filter(
+    (entry) => answers[questionKey(entry)] === undefined && sentAnswer(data, entry) === undefined
+  ).length
+  const notable = work.filter((entry) => isWorthALook(data, entry))
+  const planned = usePlanned()
   return (
     <>
       <PageHead
-        title={headline(data)}
-        lede={
-          lastSettled == null
-            ? 'Your bots’ work, your hosts and their events.'
-            : `The last event was settled ${formatWhen(lastSettled).toLowerCase()}.`
+        title={
+          waiting === 0
+            ? 'Nothing waits for you'
+            : `${spelled(waiting)} ${waiting === 1 ? 'decision waits' : 'decisions wait'} for you`
         }
+        lede={flowLine(data, work)}
       />
-      <Figures data={data} />
-      <div className="columns">
-        <div>
-          <Section
-            title="In progress"
-            note={
-              <button type="button" className="link" onClick={() => go('/admin/board')}>
-                Open the board
-              </button>
-            }
-          >
-            <Loaded resource={data.work} what="the work">
-              {() =>
-                moving.length === 0 ? (
-                  <Empty>{whyNoWork(data) ?? 'Nothing is moving right now.'}</Empty>
-                ) : (
-                  <RecordTable
-                    label="In progress"
-                    rows={moving.slice(0, 6)}
-                    rowKey={(entry) => `${entry.machineId}/${entry.id}`}
-                    onOpen={(entry) => select({ kind: 'work', machineId: entry.machineId, id: entry.id })}
-                    isOpen={(entry) =>
-                      selection?.kind === 'work' &&
-                      selection.machineId === entry.machineId &&
-                      selection.id === entry.id
-                    }
-                    columns={[
-                      {
-                        label: 'Work',
-                        render: (entry) => <Named name={entry.title} about={ownerLabel(data, entry)} />
-                      },
-                      { label: 'State', render: (entry) => <WorkState entry={entry} /> },
-                      { label: 'Changed', wideOnly: true, render: (entry) => <WorkTime entry={entry} /> }
-                    ]}
-                  />
-                )
-              }
-            </Loaded>
-          </Section>
-          <Section
-            title="Hosts"
-            note={
-              <button type="button" className="link" onClick={() => go('/admin/hosts')}>
-                Open all
-              </button>
-            }
-          >
-            <Loaded resource={data.hosts} what="hosts">
-              {({ hosts: all }) => {
-                const hosts = all.filter((host) => hostState(host) !== 'revoked')
-                return hosts.length === 0 ? (
-                  <Empty>Sign in from Kairo on a computer to add it.</Empty>
-                ) : (
-                  <RecordTable
-                    label="Hosts"
-                    rows={hosts.slice(0, 6)}
-                    rowKey={(host) => host.machineId}
-                    onOpen={(host) => select({ kind: 'host', machineId: host.machineId })}
-                    isOpen={(host) => selection?.kind === 'host' && selection.machineId === host.machineId}
-                    columns={[
-                      { label: 'Host', render: (host) => <Named name={hostLabel(host)} about={hostAbout(host)} /> },
-                      { label: 'State', render: (host) => <HostState host={host} /> },
-                      {
-                        label: 'Last heard from',
-                        wideOnly: true,
-                        render: (host) => <Moment at={host.lastHeardAt} />
-                      }
-                    ]}
-                  />
-                )
-              }}
-            </Loaded>
-          </Section>
-          <Section
-            title="Settled events"
-            note={
-              <button type="button" className="link" onClick={() => go('/admin/deliveries')}>
-                Open all
-              </button>
-            }
-          >
-            <Loaded resource={data.deliveries} what="deliveries">
-              {({ recent }) =>
-                recent.length === 0 ? (
-                  <Empty>No event has been settled yet.</Empty>
-                ) : (
-                  <>
-                    <DeliveryStrip recent={recent} />
-                    <RecordTable
-                      label="Settled events"
-                      rows={recent.slice(0, 5)}
-                      rowKey={deliveryKey}
-                      onOpen={(delivery) => select({ kind: 'delivery', key: deliveryKey(delivery) })}
-                      isOpen={(delivery) =>
-                        selection?.kind === 'delivery' && selection.key === deliveryKey(delivery)
-                      }
-                      columns={[
-                        {
-                          label: 'Event',
-                          render: (delivery) => (
-                            <Named
-                              name={readableKind(delivery.kind)}
-                              about={<MachineName machineId={delivery.machineId} />}
-                            />
-                          )
-                        },
-                        { label: 'Result', render: (delivery) => <DeliveryState delivery={delivery} /> },
-                        {
-                          label: 'Settled',
-                          wideOnly: true,
-                          render: (delivery) => <Moment at={delivery.settledAt} />
-                        }
-                      ]}
-                    />
-                  </>
-                )
-              }
-            </Loaded>
-          </Section>
-        </div>
-        <div className="well">
-          <Section title="Worth a look">
-            {notices.length > 0 ? (
-              <ul className="notices">
-                {notices.map((notice) => (
-                  <li key={notice.key}>
-                    <button type="button" onClick={() => select(notice.selection ?? null)}>
-                      <Glyph tone={notice.tone} />
-                      <Named name={notice.title} about={notice.detail} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Empty>
-                {allRead ? 'Nothing needs you right now.' : anyFailed ? 'Some of this could not be read.' : 'Reading…'}
-              </Empty>
-            )}
-          </Section>
-          {viewer.operator && (
-            <Section title="This server" note="Operators only">
-              <Loaded resource={data.readiness} what="the server state">
-                {({ readiness, expectedMigration }) =>
-                  readiness.ready ? (
-                    <p className="line">
-                      <State tone="good">Ready</State>
-                      <small>Database at version {readiness.current}</small>
-                    </p>
-                  ) : (
-                    <div className="line">
-                      <State tone="bad">Not ready</State>
-                      <small>
-                        {readableKind(readiness.reason)}. Database at version {readiness.current ?? 'unknown'}, this
-                        build expects {expectedMigration}.
-                        {readiness.missing !== undefined &&
-                          readiness.missing.length > 0 &&
-                          ` Missing tables: ${readiness.missing.join(', ')}.`}
-                      </small>
-                    </div>
+      <LifeFigures />
+      <Loaded resource={data.work} what="the work">
+        {() => (
+          <div className="columns">
+            <div>
+              <Section
+                title="Projects"
+                note={
+                  <button
+                    type="button"
+                    className="link"
+                    onClick={() => (project === '' ? go('/admin/board') : setProject(''))}
+                  >
+                    {project === '' ? 'Open the Board' : 'Show all'}
+                  </button>
+                }
+              >
+                <Projects work={openWork(data, '')} />
+              </Section>
+              <Section
+                title="Worth a look"
+                note={
+                  work.length > 0 && (
+                    <small>
+                      {work.length - notable.length - asking.length} of {work.length} on track
+                    </small>
                   )
                 }
-              </Loaded>
-            </Section>
-          )}
-          <Section
-            title="Audit"
-            note={
-              <button type="button" className="link" onClick={() => go('/admin/audit')}>
-                Open all
-              </button>
-            }
-          >
-            <Loaded resource={data.audit} what="the audit log">
-              {({ events }) =>
-                events.length === 0 ? (
-                  <Empty>Nothing has been recorded yet.</Empty>
+              >
+                {notable.length === 0 ? (
+                  <p className="muted">{whyNoWork(data) ?? 'Nothing is held up.'}</p>
                 ) : (
-                  <ul className="plain-list">
-                    {events.slice(0, 6).map((event, index) => (
-                      <li key={`${event.createdAt}/${index}`}>
-                        <span>{auditName(event.kind)}</span>
-                        <Moment at={event.createdAt} />
-                      </li>
-                    ))}
-                  </ul>
-                )
-              }
-            </Loaded>
-          </Section>
+                  <WorkRows entries={notable.slice(0, FIRST_NOTICES)} />
+                )}
+                {notable.length > FIRST_NOTICES && (
+                  <Fold label={`${notable.length - FIRST_NOTICES} more`}>
+                    <WorkRows entries={notable.slice(FIRST_NOTICES)} />
+                  </Fold>
+                )}
+              </Section>
+            </div>
+            <div className="well">
+              {asking.length > 0 && <Questions asking={asking} />}
+              <Section
+                title="Up next"
+                note={
+                  <button type="button" className="link" onClick={() => go('/admin/next')}>
+                    Open all
+                  </button>
+                }
+              >
+                <UpNext entries={planned.slice(0, 3)} />
+              </Section>
+              <Section
+                title="Hosts"
+                note={
+                  <button type="button" className="link" onClick={() => go('/admin/hosts')}>
+                    Open all
+                  </button>
+                }
+              >
+                <Hosts />
+              </Section>
+            </div>
+          </div>
+        )}
+      </Loaded>
+      {project === '' && (
+        <div className="inset">
+          <SinceLastLook />
         </div>
+      )}
+    </>
+  )
+}
+
+export function UpNextPage(): ReactNode {
+  const planned = usePlanned()
+  return (
+    <>
+      <PageHead title="Up next" lede="What starts by itself, and what it waits for" />
+      <div className="wide padded">
+        <UpNext entries={planned} />
       </div>
     </>
   )

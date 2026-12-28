@@ -2,6 +2,7 @@ import { KAIRO_CLOUD_CONFIGURED } from '../../shared/kairo-cloud-policy'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { consoleAutomationRecords } from './console-work-automations'
 import { consoleHostReader } from './console-work-host'
 import { consoleWorkReader } from './console-work-read'
 import { ConsoleWorkSync } from './console-work-sync'
@@ -9,7 +10,16 @@ import { ConsoleWorkSync } from './console-work-sync'
 /** Reports only to Kairo Cloud, never to another connector service a build may name. */
 export function installConsoleWork(
   runtime: OrcaRuntimeService,
-  store: Pick<RuntimeStore, 'getWorktreeMeta' | 'getGitHubCache' | 'getBots' | 'getRepos'>,
+  store: Pick<
+    RuntimeStore,
+    | 'getWorktreeMeta'
+    | 'getGitHubCache'
+    | 'getBots'
+    | 'getRepos'
+    | 'getSettings'
+    | 'onSettingsChanged'
+  > &
+    Required<Pick<RuntimeStore, 'listAutomations' | 'listAutomationRuns'>>,
   cloud: ConnectorCloud,
   userDataPath: string
 ): () => void {
@@ -19,17 +29,19 @@ export function installConsoleWork(
   const sync: ConsoleWorkSync = new ConsoleWorkSync({
     cloud: () => cloud,
     read: consoleWorkReader(runtime, store, () => sync.changed()),
+    automations: () => consoleAutomationRecords(store),
     host: consoleHostReader(runtime, store, userDataPath)
   })
   const stops = [
     runtime.onClientEvent(
       (event) => {
-        if (event.type === 'botsChanged') {
+        if (event.type === 'botsChanged' || event.type === 'automationsChanged') {
           sync.changed()
         }
       },
       { consumesTerminalSideEffects: false }
     ),
+    store.onSettingsChanged?.(() => sync.changed()) ?? (() => {}),
     cloud.onBack((why) => {
       if (why !== 'answered') {
         sync.retry()

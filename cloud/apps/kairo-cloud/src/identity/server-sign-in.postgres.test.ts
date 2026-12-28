@@ -121,7 +121,11 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
     const joined = await exchange(asked, String(answer.code))
     expect(joined.status).toBe(200)
     const session = (await joined.json()) as { accessToken: string; cloud: Record<string, unknown> }
-    expect(session.cloud).toMatchObject({ userId: ada.id, activeOrgId: 'org-configured', activeOrgName: 'Configured' })
+    expect(session.cloud).toMatchObject({
+      userId: ada.id,
+      activeOrgId: 'org-configured',
+      activeOrgName: 'Configured'
+    })
 
     expect((await world.connect(ada, session, 'arm-1')).status).toBe(200)
     const second = await world.connect(ada, session, 'arm-2')
@@ -153,7 +157,7 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
       await world.request(pathOf(asked), { headers: { cookie: console.cookie } })
     ).text()
     expect(own).toContain('You started this from Kairo on <strong>Studio</strong>')
-    expect(own).toContain(asked.userCode)
+    expect(own).toContain(asked.userCode.replace('-', '<i>-</i>'))
 
     // Someone else's desktop vouches for nothing here.
     const other = await openAs(ben, asked)
@@ -211,7 +215,10 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
     const cancelled = await ask()
     const waiting = await openAs(ada, cancelled)
     const close = (claimToken: string): Promise<Response> =>
-      world.sendJson('/v1/server-sign-in/requests/close', { requestId: cancelled.requestId, claimToken })
+      world.sendJson('/v1/server-sign-in/requests/close', {
+        requestId: cancelled.requestId,
+        claimToken
+      })
     await close('not-the-claim')
     expect(await poll(cancelled)).toMatchObject({ status: 'pending' })
     await close(cancelled.claimToken)
@@ -226,7 +233,13 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
     const oldPage = await openAs(ada, old)
     await world.db.query('UPDATE server_sign_in_requests SET expires_at = now() WHERE id = $1', [old.requestId])
     expect(
-      (await world.sendForm(pathOf(old), { ...fieldsOf(oldPage), action: 'approve', user_code: old.userCode })).status
+      (
+        await world.sendForm(pathOf(old), {
+          ...fieldsOf(oldPage),
+          action: 'approve',
+          user_code: old.userCode
+        })
+      ).status
     ).toBe(404)
     expect(await poll(old)).toMatchObject({ status: 'expired' })
 
@@ -253,7 +266,11 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
   it('cannot vouch for another server, and warns before it leaves an account', async () => {
     const first = await ask()
     const page = await openAs(ada, first)
-    await world.sendForm(pathOf(first), { ...fieldsOf(page), action: 'approve', user_code: first.userCode })
+    await world.sendForm(pathOf(first), {
+      ...fieldsOf(page),
+      action: 'approve',
+      user_code: first.userCode
+    })
     const { code } = await poll(first)
     const session = (await (await exchange(first, String(code))).json()) as { accessToken: string }
 
@@ -350,7 +367,10 @@ describe.skipIf(!databaseUrl)('a revoked machine', () => {
     await revoke('laptop')
 
     // Signed in before the revoke and never connected, so nothing said whose it was until now.
-    expect(await world.connect(ada, idle, 'laptop', key)).toMatchObject({ status: 403, error: 'machine_mismatch' })
+    expect(await world.connect(ada, idle, 'laptop', key)).toMatchObject({
+      status: 403,
+      error: 'machine_mismatch'
+    })
     expect((await listArtifacts(idle.accessToken)).status).toBe(401)
 
     const after = await world.signInDesktop(ada)

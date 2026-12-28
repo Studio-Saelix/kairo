@@ -3,11 +3,13 @@ import { z } from 'zod'
 import { CONNECTOR_LIMITS } from './connector-limits.js'
 import {
   ConnectorActsForSchema,
+  ConnectorConsoleConversationSchema,
   ConnectorConversationSchema,
   ConnectorInboxConversationSchema,
   ConnectorShareConversationSchema,
   PlaceIdSchema
 } from './connector-wire-scalars.js'
+import { ConsoleActionSchema, ConsoleAnswerSchema } from './console-action-messages.js'
 import { ConnectorEarlierOwnSchema } from './earlier-own-messages.js'
 import { OptionalConnectorFailureSchema } from './failure-messages.js'
 import {
@@ -297,7 +299,14 @@ export const ConnectorDeliverySchema = z.discriminatedUnion('kind', [
       kind: z.literal('item_answer'),
       ...ItemAnswerFields
     })
-    .refine(isValidItemAnswer)
+    .refine(isValidItemAnswer),
+  // Sent only to a machine that lists the action's group (console-action-messages.ts).
+  z.object({
+    ...DeliveryBase,
+    conversation: ConnectorConsoleConversationSchema,
+    kind: z.literal('console_action'),
+    action: ConsoleActionSchema
+  })
 ])
 
 const absent = z.never().optional()
@@ -329,12 +338,15 @@ export const ConnectorDeliveryResultSchema = z.discriminatedUnion('outcome', [
     reopened: z.literal(true).optional(),
     muted: z.literal(true).optional(),
     // The machine ran the automations the start or send carried, in its turn.
-    inTurn: z.literal(true).optional()
+    inTurn: z.literal(true).optional(),
+    // To a console action only.
+    console: ConsoleAnswerSchema.optional()
   }),
   z.object({
     outcome: z.literal('refused'),
     reason: z.string().min(1),
-    failure: OptionalConnectorFailureSchema
+    failure: OptionalConnectorFailureSchema,
+    console: ConsoleAnswerSchema.optional()
   }),
   // Includes `no_local_record` when a restart finds no receipt; never resent.
   z.object({ outcome: z.literal('unknown'), reason: z.string().min(1) }),
