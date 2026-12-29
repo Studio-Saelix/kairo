@@ -86,19 +86,19 @@ it('emits Windows backslash commands on plain SystemRoot and keeps slash output 
   vi.stubEnv('WINDIR', '')
   try {
     const isManaged = createManagedCommandMatcher('copilot-hook.cmd')
-    const plainPath = 'C:\\Users\\dev\\.orca\\agent-hooks\\copilot-hook.cmd'
+    const plainPath = 'C:\\Users\\dev\\.kairo\\agent-hooks\\kairo-copilot-hook.cmd'
     const plainPreTool = getManagedCommand(plainPath, 'PreToolUse')
     expect(plainPreTool).toBe(
-      'C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.orca\\agent-hooks\\copilot-hook.cmd PreToolUse'
+      'C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.kairo\\agent-hooks\\kairo-copilot-hook.cmd PreToolUse'
     )
     expect(getManagedCommand(plainPath, 'subagentStart')).toBe(
-      'C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.orca\\agent-hooks\\copilot-hook.cmd subagentStart'
+      'C:\\Windows\\System32\\cmd.exe /d /c C:\\Users\\dev\\.kairo\\agent-hooks\\kairo-copilot-hook.cmd subagentStart'
     )
     expect(isManaged(plainPreTool)).toBe(true)
 
     const fallbackPaths = [
-      'C:\\Users\\Jane Doe\\.orca\\agent-hooks\\copilot-hook.cmd',
-      'C:\\Users\\A&B\\.orca\\agent-hooks\\copilot-hook.cmd'
+      'C:\\Users\\Jane Doe\\.kairo\\agent-hooks\\kairo-copilot-hook.cmd',
+      'C:\\Users\\A&B\\.kairo\\agent-hooks\\kairo-copilot-hook.cmd'
     ]
     for (const scriptPath of fallbackPaths) {
       const encodedPayload = wrapWindowsHookCommand(scriptPath, {
