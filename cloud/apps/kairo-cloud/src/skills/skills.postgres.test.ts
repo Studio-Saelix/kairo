@@ -764,7 +764,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     expect(tampered.status).toBe(403)
     expect(await tampered.json()).toEqual({ code: 'skill_upload_policy_invalid' })
 
-    const wrongBody = await uploadToPolicy(policy, archiveFor('policy-skill-other'))
+    // Random, so that it doesn't compress to less than the archive the policy is for.
+    const larger = archiveFor(`policy-skill-${randomBytes(64).toString('hex')}`)
+    const wrongBody = await uploadToPolicy(policy, larger)
     expect(wrongBody.status).toBeGreaterThanOrEqual(400)
     expect(((await wrongBody.json()) as Json).code).toBe('skill_package_compressed_size_limit')
 
