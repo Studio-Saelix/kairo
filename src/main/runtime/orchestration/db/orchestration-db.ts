@@ -43,7 +43,7 @@ import { StructuredMailSendStore } from './messages/structured-mail-send-store'
 import { MutationReceiptStore } from './mutation-receipts/mutation-receipt-store'
 import { PeerRunStore } from './peer-runs/peer-run-store'
 import { WorkerDockSourcePresence } from './worker-dock-source-presence'
-import { registerOrchestrationDbClass, type OrchestrationDbClass } from './orchestration-db-class'
+import { registerOrchestrationDbClass } from './orchestration-db-class'
 import { OrchestrationConnection } from './orchestration-connection'
 import { RunStore } from './runs/run-store'
 import { RunBindingStore } from './runs/run-binding'
@@ -122,7 +122,7 @@ import {
   type MiotsuObjectiveExecutionStoreMethods
 } from './miotsu-objectives/miotsu-objective-execution-store'
 
-class OrchestrationDbBase extends OrchestrationConnection {
+export class OrchestrationDb extends OrchestrationConnection {
   readonly runs = new RunStore(this)
   readonly runBindings = new RunBindingStore(this)
   readonly runDeliveries = new RunDeliveryStore(this)
@@ -285,16 +285,16 @@ class OrchestrationDbBase extends OrchestrationConnection {
 }
 
 /** Miotsu objective stores attached to the prototype, matching the other attached stores. */
-export type OrchestrationDb = OrchestrationDbBase &
-  MiotsuObjectiveRunStoreMethods &
-  MiotsuObjectiveReceiptStoreMethods &
-  MiotsuObjectiveExecutionStoreMethods
+// oxlint-disable-next-line typescript/no-unsafe-declaration-merging, typescript/consistent-type-definitions -- SAFETY: prototype-attached Miotsu stores extend OrchestrationDb's type.
+export interface OrchestrationDb
+  extends
+    MiotsuObjectiveRunStoreMethods,
+    MiotsuObjectiveReceiptStoreMethods,
+    MiotsuObjectiveExecutionStoreMethods {}
 
-attachMiotsuObjectiveRunStore(OrchestrationDbBase)
-attachMiotsuObjectiveReceiptStore(OrchestrationDbBase)
-attachMiotsuObjectiveExecutionStore(OrchestrationDbBase)
-// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the prototype attachments add the Miotsu methods this type exposes.
-export const OrchestrationDb = OrchestrationDbBase as OrchestrationDbClass
+attachMiotsuObjectiveRunStore(OrchestrationDb)
+attachMiotsuObjectiveReceiptStore(OrchestrationDb)
+attachMiotsuObjectiveExecutionStore(OrchestrationDb)
 
 /** Only the connection: what read queries need, so a reader thread's read-only one runs them too. */
 export type OrchestrationDbConnection = Pick<OrchestrationDb, 'db'>
