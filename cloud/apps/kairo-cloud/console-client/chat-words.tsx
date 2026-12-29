@@ -1,4 +1,8 @@
 import type { ReactNode } from 'react'
+import type { NameFinder } from './chat-names.js'
+import { useConsole } from './console-data.js'
+import { mention, type PreviewEntity } from './entity-mention.js'
+import { summarizeEntity } from './entity-summary.js'
 
 // Bots write Markdown. This reads the few forms that matter in a chat, and leaves the rest as written.
 const FENCE = /^```/
@@ -7,20 +11,50 @@ const NUMBER = /^\s*\d+[.)]\s+/
 const HEADING = /^#{1,6}\s+/
 const INLINE = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/
 
-function Inline({ text }: { text: string }): ReactNode {
+/** Opens what it names: a page here, or the site it lives on. Resting on it shows a card first. */
+function Named({ name, entity }: { name: string; entity: PreviewEntity }): ReactNode {
+  const { data, select } = useConsole()
+  if (entity.kind !== 'issue' && entity.kind !== 'pull-request') {
+    return (
+      <button type="button" {...mention(entity)} onClick={() => select(entity)}>
+        {name}
+      </button>
+    )
+  }
+  const href = entity.kind === 'pull-request' ? entity.url : summarizeEntity(data, entity)?.open?.href
+  return (
+    <a {...mention(entity)} href={href} tabIndex={0} target="_blank" rel="noreferrer noopener">
+      {name}
+    </a>
+  )
+}
+
+/** Words with the names in them marked. Null marks none, as while they are still being written. */
+export function NamedText({ text, names }: { text: string; names: NameFinder | null }): ReactNode {
+  return names === null
+    ? text
+    : names.inText(text).map((part, index) => (typeof part === 'string' ? part : <Named key={index} {...part} />))
+}
+
+function Inline({ text, names }: { text: string; names: NameFinder | null }): ReactNode {
   return text.split(INLINE).map((part, index) => {
     if (index % 2 === 0) {
-      return part
+      return <NamedText key={index} text={part} names={names} />
     }
     if (part.startsWith('`')) {
       return <code key={index}>{part.slice(1, -1)}</code>
     }
     if (part.startsWith('**')) {
-      return <strong key={index}>{part.slice(2, -2)}</strong>
+      return (
+        <strong key={index}>
+          <NamedText text={part.slice(2, -2)} names={names} />
+        </strong>
+      )
     }
-    const [, label, href] = /^\[([^\]]+)\]\((.+)\)$/.exec(part) ?? []
+    const [, label = part, href = ''] = /^\[([^\]]+)\]\((.+)\)$/.exec(part) ?? []
+    const entity = names?.atLink(href)
     return (
-      <a key={index} href={href} target="_blank" rel="noreferrer noopener">
+      <a key={index} {...(entity && mention(entity))} href={href} target="_blank" rel="noreferrer noopener">
         {label}
       </a>
     )
@@ -63,7 +97,7 @@ function blocksOf(text: string): Block[] {
   return blocks
 }
 
-export function ChatWords({ text }: { text: string }): ReactNode {
+export function ChatWords({ text, names }: { text: string; names: NameFinder | null }): ReactNode {
   return blocksOf(text).map(({ kind, lines }, index) => {
     switch (kind) {
       case 'code':
@@ -79,7 +113,7 @@ export function ChatWords({ text }: { text: string }): ReactNode {
           <List key={index} className={kind}>
             {lines.map((line, item) => (
               <li key={item}>
-                <Inline text={line.replace(kind === 'bullets' ? BULLET : NUMBER, '')} />
+                <Inline text={line.replace(kind === 'bullets' ? BULLET : NUMBER, '')} names={names} />
               </li>
             ))}
           </List>
@@ -94,7 +128,7 @@ export function ChatWords({ text }: { text: string }): ReactNode {
       case 'text':
         return (
           <p key={index}>
-            <Inline text={lines.join('\n')} />
+            <Inline text={lines.join('\n')} names={names} />
           </p>
         )
     }

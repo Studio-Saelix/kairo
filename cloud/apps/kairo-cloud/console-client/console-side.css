@@ -1227,50 +1227,6 @@ button.crew-bot:hover strong {
   accent-color: var(--accent);
 }
 
-.preview .links button {
-  min-height: 32px;
-}
-
-.preview .links button > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.preview.sheet .links button,
-.preview.sheet .button {
-  min-height: 44px;
-}
-
-.links {
-  margin: 0 -8px;
-}
-
-.links button {
-  display: flex;
-  width: 100%;
-  min-height: 36px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 8px;
-  border-radius: var(--control);
-}
-
-.links button:hover {
-  background: var(--wash);
-}
-
-.links.steps button,
-.steps.plain li {
-  display: grid;
-  align-items: start;
-  justify-content: stretch;
-  grid-template-columns: 14px minmax(0, 1fr);
-  gap: 10px;
-  padding-block: 6px;
-}
-
 .rules li {
   padding: 5px 0;
   overflow-wrap: anywhere;

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { useConsole, type Selection } from './console-data.js'
-import { Glyph, Icon } from './console-icons.js'
+import type { Selection } from './console-data.js'
+import { EntityCard } from './entity-card.js'
 import { entityKey, mentionFrom, mentionUnder, type Mention, type PreviewEntity } from './entity-mention.js'
-import { ENTITY_KINDS, summarizeEntity } from './entity-summary.js'
+import { ENTITY_KINDS } from './entity-summary.js'
 
 const REST_MS = 380
 const NEXT_REST_MS = 110
@@ -79,6 +79,7 @@ function useMentionGestures(previews: EntityPreviews): void {
     let closedAt = 0
     let press = { x: 0, y: 0 }
     let swallowClick = false
+    let wasTouched = false
     let spaceHeld = false
 
     const closeSoon = (): void => {
@@ -135,6 +136,7 @@ function useMentionGestures(previews: EntityPreviews): void {
     const onPointerDown = (event: PointerEvent): void => {
       window.clearTimeout(rest)
       swallowClick = false
+      wasTouched = event.pointerType !== 'mouse'
       if (isInPreview(event.target)) {
         return
       }
@@ -163,12 +165,19 @@ function useMentionGestures(previews: EntityPreviews): void {
     }
     const endHold = (): void => window.clearTimeout(hold)
     const onClick = (event: MouseEvent): void => {
-      if (!swallowClick) {
+      // A finger can't rest on a name, so a tap on one that is a button of its own shows its card.
+      // A key press also clicks, with no detail, and opens what the name opens.
+      const named = wasTouched && event.detail > 0 && !swallowClick ? mentionFrom(event.target) : null
+      const tapped = named?.element.matches('a, button') ? named : null
+      if (!swallowClick && tapped === null) {
         return
       }
       swallowClick = false
       event.preventDefault()
       event.stopPropagation()
+      if (tapped !== null) {
+        latest.current.show(tapped, 'touch')
+      }
     }
     const onContextMenu = (event: Event): void => {
       if (swallowClick) {
@@ -196,7 +205,7 @@ function useMentionGestures(previews: EntityPreviews): void {
         event.preventDefault()
         event.stopPropagation()
         spaceHeld = true
-        const button = (event.target as Element).closest<HTMLElement>('button')
+        const button = found.element.closest<HTMLElement>('button')
         if (!event.repeat) {
           show({ ...found, element: button ?? found.element }, 'keyboard')
         }
@@ -258,92 +267,6 @@ function placeBeside(card: HTMLElement, preview: Preview): void {
   card.style.maxHeight = `${isAbove ? above : below}px`
 }
 
-function PreviewBody({
-  entity,
-  previews,
-  onOpen
-}: {
-  entity: PreviewEntity
-  previews: EntityPreviews
-  onOpen: (selection: Selection) => void
-}): ReactNode {
-  const { data } = useConsole()
-  const { preview, follow, goBack, close } = previews
-  const kind = ENTITY_KINDS[entity.kind]
-  const summary = summarizeEntity(data, entity)
-  const hasTrail = (preview?.trail.length ?? 0) > 1
-  return (
-    <div className={`preview-body ${preview?.motion ?? 'in'}`} key={entityKey(entity)}>
-      <header>
-        {hasTrail ? (
-          <button type="button" className="icon-button" aria-label="Back to the preview before" onClick={goBack}>
-            <Icon name="back" size={16} />
-          </button>
-        ) : (
-          <span className="preview-icon">
-            <Icon name={kind.icon} size={16} />
-          </span>
-        )}
-        <span>
-          <small>{kind.label}</small>
-          <strong>{summary?.title ?? 'Not available'}</strong>
-        </span>
-      </header>
-      {summary === null ? (
-        <p>It was removed, or it isn’t shared with you.</p>
-      ) : (
-        <>
-          <div className="preview-lead">
-            {summary.state}
-            <p>{summary.about}</p>
-          </div>
-          <dl className="facts">
-            {summary.facts.map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          {summary.related.length > 0 && (
-            <ul className="links">
-              {summary.related.map((related) => (
-                <li key={entityKey(related.entity)}>
-                  <button type="button" onClick={() => follow(related.entity)}>
-                    <span>{related.label}</span>
-                    {related.state}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {entity.kind === 'pull-request' ? (
-            <a className="button" href={entity.url} target="_blank" rel="noopener noreferrer">
-              <Icon name="open" size={16} />
-              Open on GitHub
-            </a>
-          ) : (
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                close()
-                onOpen(entity)
-              }}
-            >
-              Open details
-            </button>
-          )}
-          <p className="preview-freshness">
-            <Glyph tone={summary.freshness.tone} size={11} />
-            {summary.freshness.text}
-          </p>
-        </>
-      )}
-    </div>
-  )
-}
-
 export function EntityPreview({ onOpen }: { onOpen: (selection: Selection) => void }): ReactNode {
   const previews = useEntityPreviews()
   useMentionGestures(previews)
@@ -382,7 +305,15 @@ export function EntityPreview({ onOpen }: { onOpen: (selection: Selection) => vo
       aria-label={`${ENTITY_KINDS[entity.kind].label} preview`}
       tabIndex={-1}
     >
-      <PreviewBody entity={entity} previews={previews} onOpen={onOpen} />
+      <EntityCard
+        key={entityKey(entity)}
+        entity={entity}
+        motion={preview.motion}
+        onFollow={previews.follow}
+        onBack={preview.trail.length > 1 ? previews.goBack : undefined}
+        onClose={() => previews.close()}
+        onOpen={onOpen}
+      />
     </div>
   )
 }

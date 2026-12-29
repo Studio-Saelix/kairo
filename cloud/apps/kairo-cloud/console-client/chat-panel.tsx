@@ -194,6 +194,7 @@ function BotChat({ view, isOpen }: { view: BotView; isOpen: boolean }): ReactNod
         <ChatThread
           key={`thread/${olderId}`}
           chat={chat}
+          bot={view}
           name={name}
           isHeard={isHeard}
           note={note}
