@@ -8,7 +8,7 @@ const IN_2020 = Date.parse('2020-06-15T12:00:00Z')
 // Continuation commands are quoted for the caller's shell; pin POSIX and the default CLI name.
 beforeEach(() => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
-  vi.stubEnv('KAIRO_CLI_COMMAND', 'orca')
+  vi.stubEnv('KAIRO_CLI_COMMAND', 'kairo')
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -49,7 +49,7 @@ describe('Google read output', () => {
       '[Kairo: attachment gmail:att:m1:1: a .pdf, 2 KB; --download gmail:att:m1:1 --account ada@acme.dev --environment local saves it]'
     )
     expect(text).toContain(
-      'More: orca gmail read gmail:thread:t1 --offset 20000 --account ada@acme.dev'
+      'More: kairo gmail read gmail:thread:t1 --offset 20000 --account ada@acme.dev'
     )
     // Gmail answers have no Now: line, so an old message's date must carry its year.
     expect(read(IN_2020)).toMatch(/\nDate: \w{3} \d{1,2} \w{3} 2020 \d{2}:\d{2}\n/)

@@ -7,7 +7,7 @@ describe('orcaCliInvocations and runsOrcaOrchestrationWait', () => {
     expect(runsOrcaOrchestrationWait('kairo orchestration check 2>&1 --wait')).toBe(true)
     expect(runsOrcaOrchestrationWait('kairo orchestration check &>out.log --wait')).toBe(true)
     expect(runsOrcaOrchestrationWait('kairo orchestration check >"out.log" --wait')).toBe(true)
-    expect(runsOrcaOrchestrationWait('orca >out".log" orchestration check --wait')).toBe(true)
+    expect(runsOrcaOrchestrationWait('kairo >out".log" orchestration check --wait')).toBe(true)
     expect(runsOrcaOrchestrationWait('kairo orchestration check &> --wait')).toBe(false)
     expect(runsOrcaOrchestrationWait('kairo orchestration check > --wait')).toBe(false)
     expect(runsOrcaOrchestrationWait('kairo orchestration check 2>&1 | tee log.txt --wait')).toBe(
@@ -20,18 +20,18 @@ describe('orcaCliInvocations and runsOrcaOrchestrationWait', () => {
   })
 
   it('preserves quoted and escaped redirection-like arguments', () => {
-    expect(parseOrcaBrowserCommand('orca type --input ">" --page p1')?.pageId).toBe('p1')
-    expect(parseOrcaBrowserCommand("orca type --input '>' --page p1")?.pageId).toBe('p1')
-    expect(orcaCliInvocations('orca type --input ">" --page p1')).toEqual([
+    expect(parseOrcaBrowserCommand('kairo type --input ">" --page p1')?.pageId).toBe('p1')
+    expect(parseOrcaBrowserCommand("kairo type --input '>' --page p1")?.pageId).toBe('p1')
+    expect(orcaCliInvocations('kairo type --input ">" --page p1')).toEqual([
       ['type', '--input', '>', '--page', 'p1']
     ])
-    expect(orcaCliInvocations('orca type --input \\> --page p1')).toEqual([
+    expect(orcaCliInvocations('kairo type --input \\> --page p1')).toEqual([
       ['type', '--input', '>', '--page', 'p1']
     ])
-    expect(orcaCliInvocations('orca type --input ">out.log" --page p1')).toEqual([
+    expect(orcaCliInvocations('kairo type --input ">out.log" --page p1')).toEqual([
       ['type', '--input', '>out.log', '--page', 'p1']
     ])
-    expect(orcaCliInvocations('orca type --input \\>out.log --page p1')).toEqual([
+    expect(orcaCliInvocations('kairo type --input \\>out.log --page p1')).toEqual([
       ['type', '--input', '>out.log', '--page', 'p1']
     ])
   })
@@ -49,7 +49,7 @@ describe('orcaCliInvocations and runsOrcaOrchestrationWait', () => {
   })
 
   it('preserves Windows executable paths without corrupting backslashes', () => {
-    expect(orcaCliInvocations('C:\\Users\\dev\\orca.exe orchestration check --wait')).toEqual([
+    expect(orcaCliInvocations('C:\\Users\\dev\\kairo.exe orchestration check --wait')).toEqual([
       ['orchestration', 'check', '--wait']
     ])
   })
