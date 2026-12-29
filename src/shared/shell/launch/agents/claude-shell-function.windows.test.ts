@@ -65,7 +65,7 @@ it.skipIf(process.platform !== 'win32').each(['powershell.exe', 'pwsh.exe'])(
       expect(refused.stdout).not.toContain('ran')
       expect(refused.stderr).toContain('multi-line prompt')
     } finally {
-      await rm(root, { recursive: true, force: true })
+      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     }
   }
 )
