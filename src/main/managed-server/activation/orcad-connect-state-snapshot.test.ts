@@ -39,7 +39,7 @@ describe.skipIf(process.platform === 'win32')('the SSH connect state snapshot', 
 
   // Idle hints skip recovery's own reads, so a journal or a held fence must never read as idle.
   it('reports an interrupted activation and a held fence', async () => {
-    const remoteDir = join(home, '.orca-remote')
+    const remoteDir = join(home, '.kairo-remote')
     mkdirSync(join(remoteDir, '.orcad-activation-transaction', '.install-lock'), {
       recursive: true
     })
@@ -59,7 +59,7 @@ describe.skipIf(process.platform === 'win32')('the SSH connect state snapshot', 
   })
 
   it('never reads zero-filled files, as a power cut leaves them, as absent', async () => {
-    const remoteDir = join(home, '.orca-remote')
+    const remoteDir = join(home, '.kairo-remote')
     const transactionDir = join(remoteDir, '.orcad-activation-transaction')
     mkdirSync(transactionDir, { recursive: true })
     writeFileSync(join(remoteDir, 'orcad-active.json'), Buffer.alloc(64))
@@ -72,7 +72,7 @@ describe.skipIf(process.platform === 'win32')('the SSH connect state snapshot', 
 
   // A shell variable drops NULs, which would turn this damaged record back into valid JSON.
   it('never reads a zero-padded record as valid', async () => {
-    const remoteDir = join(home, '.orca-remote')
+    const remoteDir = join(home, '.kairo-remote')
     mkdirSync(remoteDir, { recursive: true })
     const record = Buffer.from(JSON.stringify(emptyOrcadActivationRecord()))
     writeFileSync(join(remoteDir, 'orcad-active.json'), Buffer.concat([record, Buffer.alloc(64)]))

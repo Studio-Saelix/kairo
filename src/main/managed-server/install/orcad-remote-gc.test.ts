@@ -14,7 +14,7 @@ it.skipIf(process.platform === 'win32')(
   'keeps a slot while an unreported daemon runs from it, then removes it',
   async () => {
     const home = realpathSync(mkdtempSync(join(tmpdir(), 'orcad-gc-')))
-    const slot = (version: string) => join(home, '.orca-remote', `orcad-${version}`)
+    const slot = (version: string) => join(home, '.kairo-remote', `orcad-${version}`)
     for (const version of ['1.0.0+aaaaaaaaaaaa', '2.0.0+bbbbbbbbbbbb', '3.0.0+cccccccccccc']) {
       mkdirSync(slot(version), { recursive: true })
       writeFileSync(join(slot(version), '.install-complete'), '')
@@ -27,7 +27,7 @@ it.skipIf(process.platform === 'win32')(
         conn: createLocalOrcadHostTransport(),
         host: getRemoteHostPlatform('linux-x64'),
         remoteHome: home,
-        userDataDir: join(home, '.orca'),
+        userDataDir: join(home, '.kairo'),
         currentDirAbsPath: slot('3.0.0+cccccccccccc'),
         record: { ...emptyOrcadActivationRecord(), active: '3.0.0+cccccccccccc' },
         liveDaemonVersion: '3.0.0+cccccccccccc'
