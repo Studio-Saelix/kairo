@@ -37,7 +37,10 @@ export function deletionBlocker({ teams }: AccountDeletionPreview, t: Translate)
 export function deletionCheckFailed(t: Translate): AccountNotice {
   return {
     title: t('account.delete.failedTitle', 'Couldn’t delete your account'),
-    message: t('account.delete.failedMessage', 'Try again, or contact your Kairo Cloud administrator.')
+    message: t(
+      'account.delete.failedMessage',
+      'Try again, or contact your Kairo Cloud administrator.'
+    )
   }
 }
 
@@ -57,7 +60,10 @@ export function deletionDoubt(
   if (result.status === 'started_with_problem') {
     return {
       title: t('account.delete.startedTitle', 'Deletion started, but hit a problem'),
-      message: t('account.delete.startedMessage', 'Contact your Kairo Cloud administrator if you need help.')
+      message: t(
+        'account.delete.startedMessage',
+        'Contact your Kairo Cloud administrator if you need help.'
+      )
     }
   }
   return NOTHING_CHANGED.includes(result.errorCode)

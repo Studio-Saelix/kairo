@@ -232,7 +232,7 @@ function workItemIdentity(item: WorkspaceIntentWorkItem): string {
 }
 
 const LEADING_TITLE_LABELS =
-  /^(?:(?:\[[^\]]*\]|【[^】]*】|[\w-]+(?:\([^)]*\))?!?(?=[:：]))[:：]?\s*)+/
+  /^(?:(?:\[[^\]]*\]|\u3010[^\u3011]*\u3011|[\w-]+(?:\([^)]*\))?!?(?=[:\uff1a]))[:\uff1a]?\s*)+/
 
 // `[Bug]: 登录失败` would be named only `bug`.
 function onlyLabelSurvivesSlug(subject: string): boolean {
