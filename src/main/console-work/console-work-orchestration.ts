@@ -5,7 +5,7 @@ import { botItemPrRefOfUrl } from '../../shared/bots/bot-items'
 import { exposeUtcTimestamp } from '../runtime/orchestration/db/utc-timestamp'
 import { integer, text } from '../bots/bot-work-rows'
 import type { SqliteRow } from '../sqlite/sqlite-statement'
-import type { ConsoleIssueRef } from './console-work-issues'
+import type { MiotsuIssueRef } from './console-work-miotsu-issues'
 
 const OBJECTIVES_MAX = 50
 // How a Miotsu objective names its issue in a Task's brief (miotsu-objective-task-graph.ts).
@@ -28,7 +28,7 @@ export type ConsoleObjectiveTaskRow = {
   title: string | null
   issueKey: string | null
   /** Its issue in Miotsu, by the connection the objective came through. */
-  issueRef: ConsoleIssueRef | null
+  issueRef: MiotsuIssueRef | null
   /** The pull requests Kairo saw this step open. */
   pullRequests: { ref: string; url: string }[]
   status: string
@@ -111,7 +111,7 @@ export function readConsoleObjectives(
   })
 }
 
-function issueRefOf(objective: SqliteRow, issueId: number | null): ConsoleIssueRef | null {
+function issueRefOf(objective: SqliteRow, issueId: number | null): MiotsuIssueRef | null {
   return issueId === null
     ? null
     : {

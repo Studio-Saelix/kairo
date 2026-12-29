@@ -9,7 +9,7 @@ import { useView } from './console-view.js'
 import { Empty, Fold, Loaded, Outside, PageHead, Section } from './page-parts.js'
 import { PullRequests } from './pull-requests.js'
 import { AnswerTrack, Answers, questionKey, questionText, sentAnswer } from './question-answers.js'
-import { blockerOf, botName, findWork, hostWord, isClosed, isInLine, ownerLabel, stamp, tasksOf } from './work-data.js'
+import { blockerOf, botName, findWork, hostWord, isClosed, isInLine, issuesIn, ownerLabel, shortKey, stamp, tasksOf, toolOf } from './work-data.js'
 import { WorkFlow } from './work-flow.js'
 import { Story, WorkRows } from './work-parts.js'
 import { STAGES, currentStage } from './work-stages.js'
@@ -115,20 +115,31 @@ function HandedOver({ parts }: { parts: readonly WorkEntry[] }): ReactNode {
   )
 }
 
-function InMiotsu({ parts }: { parts: readonly WorkEntry[] }): ReactNode {
+function Issues({ entry, parts }: { entry: WorkEntry; parts: readonly WorkEntry[] }): ReactNode {
   const issues = parts.flatMap(({ issue }) => (issue === undefined ? [] : [issue]))
-  return issues.length === 0 ? (
-    <p className="muted">No issue is linked.</p>
-  ) : (
-    <div className="rows">
-      {issues.map(({ key, title, url }) => (
-        <div key={key} className="row row-issue">
-          <small className="mono">{url === undefined ? key : <Outside href={url}>{key}</Outside>}</small>
-          <strong>{title ?? 'Not read yet'}</strong>
-        </div>
-      ))}
-    </div>
-  )
+  if (issues.length === 0) {
+    return (
+      <Section title={entry.kind === 'objective' ? `In ${toolOf(entry)}` : 'Issues'}>
+        <p className="muted">No issue is linked.</p>
+      </Section>
+    )
+  }
+  return [...new Set(issues.map(toolOf))].map((tool) => (
+    <Section key={tool} title={issuesIn(tool)} note={<small>Titles and plans stay there</small>}>
+      <div className="rows">
+        {issues
+          .filter((issue) => toolOf(issue) === tool)
+          .map(({ key, title, url }) => (
+            <div key={key} className="row row-issue">
+              <small className="mono" title={key}>
+                {url === undefined ? shortKey(key) : <Outside href={url}>{shortKey(key)}</Outside>}
+              </small>
+              <strong>{title ?? 'Not read yet'}</strong>
+            </div>
+          ))}
+      </div>
+    </Section>
+  ))
 }
 
 function Objective({ entry }: { entry: WorkEntry }): ReactNode {
@@ -149,7 +160,7 @@ function Objective({ entry }: { entry: WorkEntry }): ReactNode {
     <>
       <PageHead
         title={entry.title}
-        lede={[projectOf(data, entry), entry.kind === 'objective' ? 'Miotsu objective' : ownerLabel(data, entry)]
+        lede={[projectOf(data, entry), entry.kind === 'objective' ? `${toolOf(entry)} objective` : ownerLabel(data, entry)]
           .filter(Boolean)
           .join(', ')}
         end={
@@ -193,9 +204,7 @@ function Objective({ entry }: { entry: WorkEntry }): ReactNode {
           <Section title="Handed over">
             <HandedOver parts={parts} />
           </Section>
-          <Section title="In Miotsu" note={<small>Titles and plans stay there</small>}>
-            <InMiotsu parts={parts} />
-          </Section>
+          <Issues entry={entry} parts={parts} />
           {pulls.length > 0 && (
             <Section title="On GitHub">
               {pulls.map((part) => (

@@ -185,7 +185,7 @@ export function AlertsPage(): ReactNode {
 
 const READS = [
   ['Figures on the open page', 'Counts, times, tokens and costs, already added up', 'Always'],
-  ['Names', 'Of projects, objectives, bots and Miotsu issues', 'Your choice'],
+  ['Names', 'Of projects, objectives, bots and issues', 'Your choice'],
   ['Text from bot chats', 'Off unless you want answers about what was said', 'Your choice'],
   ['Code, files, keys and sign-in details', 'Kairo Cloud doesn’t hold your code, and never passes on the rest', 'Never']
 ] as const

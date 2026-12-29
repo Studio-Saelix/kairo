@@ -19,25 +19,29 @@ function nodesOf(data: ConsoleData, entry: WorkEntry): Node[] {
   if (tasks.length > 0) {
     return tasks.map((task) => ({ entry: task, key: task.id, who: who(task) }))
   }
-  return [
-    { entry, key: entry.id, who: who(entry) },
-    ...(entry.steps ?? []).map((step, index) => ({
-      // A worker has no record of its own: it reads as its bot's work, with its own title and state.
-      entry: {
-        ...entry,
-        id: `${entry.id}/${index}`,
-        title: step.title ?? 'Untitled step',
-        state: step.state,
-        after: [entry.id]
-      },
-      key: `${entry.id}/${index}`,
-      who: step.agent === undefined ? `Worker of ${who(entry)}` : `Worker of ${who(entry)}, ${agentName(step.agent)}`
-    }))
-  ]
+  const { steps = [] } = entry
+  if (steps.length === 0) {
+    return [{ entry, key: entry.id, who: who(entry) }]
+  }
+  return steps.map((step, index) => ({
+    // A worker has no record of its own: it reads as its bot's work, with its own title and state.
+    entry: { ...entry, id: `${entry.id}/${index}`, title: step.title ?? 'Untitled step', state: step.state },
+    key: `${entry.id}/${index}`,
+    who: step.agent === undefined ? `Worker of ${who(entry)}` : `Worker of ${who(entry)}, ${agentName(step.agent)}`
+  }))
 }
 
-/** Each step one column after the last thing it comes after. */
-function columnsOf(nodes: readonly Node[]): Node[][] {
+type Column = Readonly<{ heading: string; nodes: readonly Node[] }>
+
+/** One column for each stage. Where a step has none, each step one column after the last it comes after. */
+function columnsOf(nodes: readonly Node[]): Column[] {
+  const byStage = STAGES.map((heading, stage) => ({
+    heading,
+    nodes: nodes.filter(({ entry }) => stageOf(entry) === stage)
+  }))
+  if (nodes.every(({ entry }) => stageOf(entry) !== undefined)) {
+    return byStage.filter((column) => column.nodes.length > 0)
+  }
   const depths = new Map<string, number>()
   const depthOf = (node: Node, seen: readonly string[]): number => {
     const known = depths.get(node.key)
@@ -53,13 +57,13 @@ function columnsOf(nodes: readonly Node[]): Node[][] {
   for (const node of nodes) {
     ;(columns[depthOf(node, [])] ??= []).push(node)
   }
-  return columns
-}
-
-function headingOf(column: readonly Node[], index: number): string {
-  const stages = new Set(column.map(({ entry }) => stageOf(entry)))
-  const [stage] = stages
-  return stages.size === 1 && stage !== undefined ? (STAGES[stage] ?? '') : `Step ${index + 1}`
+  return columns.map((column, index) => {
+    // A stage is named only where all of it is in this one column.
+    const whole = byStage.find(
+      (stage) => stage.nodes.length === column.length && column.every((node) => stage.nodes.includes(node))
+    )
+    return { heading: whole?.heading ?? `Step ${index + 1}`, nodes: column }
+  })
 }
 
 function FlowNode({ node }: { node: Node }): ReactNode {
@@ -85,14 +89,14 @@ export function WorkFlow({ entry }: { entry: WorkEntry }): ReactNode {
   const { data } = useConsole()
   const columns = columnsOf(nodesOf(data, entry))
   const isUnderWay = (step: WorkEntry): boolean => step.state !== 'planned' && !isInLine(data, step)
-  const rows = Math.max(...columns.map((column) => column.length))
+  const rows = Math.max(...columns.map(({ nodes }) => nodes.length))
   const height = rows * ROW
   const middleOf = (column: readonly Node[], index: number): number =>
     (index + 0.5) * ROW + ((rows - column.length) * ROW) / 2
-  const placed = columns.flatMap((column, x) => column.map((node, y) => ({ node, x, middle: middleOf(column, y) })))
+  const placed = columns.flatMap(({ nodes }, x) => nodes.map((node, y) => ({ node, x, middle: middleOf(nodes, y) })))
   const lines = placed.flatMap((to) =>
     placed
-      .filter(({ node }) => to.node.entry.after?.includes(node.key))
+      .filter(({ node, x }) => x < to.x && to.node.entry.after?.includes(node.key))
       .map((from) => {
         const start = (from.x + 1) * COLUMN - 5
         const end = to.x * COLUMN + 5
@@ -108,8 +112,8 @@ export function WorkFlow({ entry }: { entry: WorkEntry }): ReactNode {
     <>
       <div className="flow-wide" aria-hidden="true">
         <div className="flow-head" style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}>
-          {columns.map((column, index) => (
-            <span key={index}>{headingOf(column, index)}</span>
+          {columns.map(({ heading }) => (
+            <span key={heading}>{heading}</span>
           ))}
         </div>
         <div className="flow-body" style={{ height }}>
@@ -133,23 +137,23 @@ export function WorkFlow({ entry }: { entry: WorkEntry }): ReactNode {
         </div>
       </div>
       <ol className="flow-narrow">
-        {columns.map((column, index) => (
+        {columns.map(({ heading, nodes }) => (
           <li
-            key={index}
+            key={heading}
             className={
-              column.every(({ entry: step }) => step.state === 'done')
+              nodes.every(({ entry: step }) => step.state === 'done')
                 ? 'passed'
-                : column.some(({ entry: step }) => isUnderWay(step))
+                : nodes.some(({ entry: step }) => isUnderWay(step))
                   ? 'here'
                   : undefined
             }
           >
             <h3>
-              {headingOf(column, index)}
-              {column.length > 1 && <small>{column.length} side by side</small>}
+              {heading}
+              {nodes.length > 1 && <small>{nodes.length} side by side</small>}
             </h3>
             <div>
-              {column.map((node) => (
+              {nodes.map((node) => (
                 <FlowNode key={node.key} node={node} />
               ))}
             </div>

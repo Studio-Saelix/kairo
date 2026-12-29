@@ -101,4 +101,13 @@ describe('chatNames', () => {
       'work:Restore a host'
     ])
   })
+
+  it('opens an issue by its number too, unless a pull request could be meant', () => {
+    const issue = (key: string) => ({ issue: { key, tool: { id: 'github', name: 'GitHub' } } })
+    const one = finder([work('a', issue('studio/app#12'))])
+    expect(named(one, 'Fixes #12, which is studio/app#12.')).toEqual(['issue:#12'])
+    const two = finder([work('a', { ...issue('studio/app#12'), pullRequests: [pr('web', 12)] })])
+    expect(named(two, 'Fixes #12.')).toEqual([])
+    expect(named(two, 'Fixes studio/app#12.')).toEqual(['issue:studio/app#12'])
+  })
 })

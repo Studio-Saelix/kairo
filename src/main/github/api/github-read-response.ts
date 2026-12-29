@@ -122,6 +122,7 @@ export function mapIssueInfo(data: {
   html_url?: string
   labels?: { name: string; color?: string | null }[]
   body?: string | null
+  state_reason?: string | null
 }): IssueInfo {
   return {
     number: data.number,
@@ -129,6 +130,7 @@ export function mapIssueInfo(data: {
     state: data.state?.toLowerCase() === 'open' ? 'open' : 'closed',
     url: data.html_url ?? data.url ?? '',
     ...extractGitHubLabelData(data.labels),
-    ...(typeof data.body === 'string' ? { description: data.body } : {})
+    ...(typeof data.body === 'string' ? { description: data.body } : {}),
+    ...(data.state_reason ? { stateReason: data.state_reason } : {})
   }
 }

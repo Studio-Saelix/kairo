@@ -2,13 +2,15 @@ import { expect, it, vi } from 'vitest'
 import type { PRInfo } from '../../shared/github/pull-requests/pull-request-types'
 import type { MiotsuIssue } from '../../shared/miotsu/miotsu-issue-types'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { ConsoleIssues, type ConsoleIssueSource } from './console-work-issues'
+import { ConsoleIssues } from './console-work-issues'
+import { ConsoleMiotsuIssues, type MiotsuIssueSource } from './console-work-miotsu-issues'
 import { readConsoleObjectives } from './console-work-orchestration'
 import { consolePullRequests } from './console-work-pull-requests'
 import { consoleObjectiveRecords, fittingConsoleRecords } from './console-work-records'
 
 const MINUTE = 60_000
 const URL_812 = 'https://github.com/studio/app/pull/812'
+const MIOTSU = { id: 'miotsu', name: 'Miotsu' }
 const REF = { installationId: 'i', apiOrigin: 'https://miotsu.test', issue: '42' }
 
 function pullRequest(overrides: Partial<PRInfo> = {}): PRInfo {
@@ -50,7 +52,7 @@ function issue(stateId: string): MiotsuIssue {
   }
 }
 
-function miotsu(): { source: ConsoleIssueSource; state: { id: string; isDown: boolean } } {
+function miotsu(): { source: MiotsuIssueSource; state: { id: string; isDown: boolean } } {
   const connection = { installationId: 'i', apiOrigin: 'https://miotsu.test', account: 'a' }
   const state = { id: 'doing', isDown: false }
   const down = { ok: false as const, error: { code: 'transport' as const, message: 'down' } }
@@ -114,38 +116,40 @@ it('reads an issue in the background, then again only when it is due', async () 
   let now = 0
   const changed = vi.fn()
   const { source, state } = miotsu()
-  const issues = new ConsoleIssues(source, changed, () => now)
-  expect(issues.read(REF, null)).toBeNull()
+  const link = new ConsoleMiotsuIssues(source, () => now).linkOf(REF)
+  const issues = new ConsoleIssues(changed, () => now)
+  expect(issues.read(link, null)).toBeNull()
   await issues.settled()
   const first = {
     key: 'KAI-42',
+    tool: MIOTSU,
     title: 'Usage page',
     url: 'https://miotsu.test/dev/KAI/42',
     project: 'Kairo',
     state: { name: 'In Progress', type: 'started' },
     readAt: 0
   }
-  expect(issues.read(REF, null)).toEqual(first)
+  expect(issues.read(link, null)).toEqual(first)
   expect(changed).toHaveBeenCalledTimes(1)
 
   now = 5 * MINUTE
-  issues.read(REF, null)
+  issues.read(link, null)
   await issues.settled()
   // The same facts, confirmed: nothing to report at once.
   expect(changed).toHaveBeenCalledTimes(1)
-  expect(issues.read(REF, null)).toEqual({ ...first, readAt: now })
+  expect(issues.read(link, null)).toEqual({ ...first, readAt: now })
 
   state.id = 'done'
   now = 10 * MINUTE
-  issues.read(REF, null)
+  issues.read(link, null)
   await issues.settled()
   expect(changed).toHaveBeenCalledTimes(2)
-  expect(issues.read(REF, null)?.state).toEqual({ name: 'Shipped', type: 'completed' })
+  expect(issues.read(link, null)?.state).toEqual({ name: 'Shipped', type: 'completed' })
   expect(source.getProject).toHaveBeenCalledTimes(1)
 
   // Long after its work closed, an issue is hardly read.
   now = 120 * MINUTE
-  issues.read(REF, 10 * MINUTE)
+  issues.read(link, 10 * MINUTE)
   await issues.settled()
   expect(source.getIssue).toHaveBeenCalledTimes(3)
 })
@@ -153,20 +157,20 @@ it('reads an issue in the background, then again only when it is due', async () 
 it('keeps the last known state, with its time, while Miotsu is away', async () => {
   let now = 1
   const { source, state } = miotsu()
+  const link = new ConsoleMiotsuIssues(source, () => now).linkOf(REF)
   const issues = new ConsoleIssues(
-    source,
     () => {},
     () => now
   )
   state.id = 'odd'
-  issues.read(REF, null)
+  issues.read(link, null)
   await issues.settled()
   state.isDown = true
   now = 60 * MINUTE
-  issues.read(REF, null)
+  issues.read(link, null)
   await issues.settled()
-  expect(issues.read(REF, null)).toMatchObject({ state: { name: 'Parked' }, readAt: 1 })
-  expect(issues.read(REF, null)?.state).not.toHaveProperty('type')
+  expect(issues.read(link, null)).toMatchObject({ state: { name: 'Parked' }, readAt: 1 })
+  expect(issues.read(link, null)?.state).not.toHaveProperty('type')
 })
 
 it('ties an objective step to its issue and the pull request Kairo saw it open', () => {
@@ -209,6 +213,9 @@ it('ties an objective step to its issue and the pull request Kairo saw it open',
   expect(JSON.stringify(records)).not.toContain('SECRET')
   expect(fittingConsoleRecords(records)).toMatchObject({
     leftOut: 0,
-    records: [{}, { issue: { key: 'KAI-42' }, pullRequests: [{ checks: 'failure', readAt: 5 }] }]
+    records: [
+      { tool: MIOTSU },
+      { issue: { key: 'KAI-42', tool: MIOTSU }, pullRequests: [{ checks: 'failure', readAt: 5 }] }
+    ]
   })
 })

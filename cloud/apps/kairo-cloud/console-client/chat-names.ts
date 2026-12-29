@@ -1,4 +1,4 @@
-import { hostLabel, hostState, type ConsoleData } from './console-data.js'
+import { hostLabel, hostState, type ConsoleData, type WorkEntry } from './console-data.js'
 import type { Target } from './console-routes.js'
 import type { PreviewEntity } from './entity-mention.js'
 import { isWork } from './work-data.js'
@@ -23,11 +23,23 @@ export function chatNames(data: ConsoleData, bot: Target): NameFinder {
   const work = (data.work.body?.records ?? []).filter(isWork).toSorted((a, b) => rank(a) - rank(b))
   const names = new Map<string, PreviewEntity>()
   const links = new Map<string, PreviewEntity>()
-  // A bare number says nothing about its repository, so it counts only where one pull request can be meant.
-  const numbers = new Map<string, { rank: number; urls: Set<string> }>()
+  // A bare number says nothing about its repository, so it counts only where one thing can be meant.
+  const numbers = new Map<string, { rank: number; meant: Map<string, PreviewEntity> }>()
   const add = (name: string, entity: PreviewEntity): void => {
     if (!names.has(name)) {
       names.set(name, entity)
+    }
+  }
+  const addNumber = (ref: string, entry: WorkEntry, entity: PreviewEntity): void => {
+    const number = /#(\d+)$/.exec(ref)?.[1]
+    if (number === undefined) {
+      return
+    }
+    const known = numbers.get(number)
+    if (known === undefined) {
+      numbers.set(number, { rank: rank(entry), meant: new Map([[ref, entity]]) })
+    } else if (known.rank === rank(entry) && !known.meant.has(ref)) {
+      known.meant.set(ref, entity)
     }
   }
   for (const entry of work) {
@@ -36,20 +48,16 @@ export function chatNames(data: ConsoleData, bot: Target): NameFinder {
       add(entry.title, { kind: 'work', ...at })
     }
     if (entry.issue !== undefined) {
-      add(entry.issue.key, { kind: 'issue', ...at })
+      const entity = { kind: 'issue', ...at } as const
+      add(entry.issue.key, entity)
+      addNumber(entry.issue.key, entry, entity)
     }
     for (const { ref, url } of entry.pullRequests ?? []) {
       const entity = { kind: 'pull-request', ...at, url } as const
       add(ref, entity)
       add(url, entity)
       links.set(url, links.get(url) ?? entity)
-      const number = /#(\d+)$/.exec(ref)?.[1]
-      const known = number === undefined ? undefined : numbers.get(number)
-      if (number !== undefined && known === undefined) {
-        numbers.set(number, { rank: rank(entry), urls: new Set([url]) })
-      } else if (known?.rank === rank(entry)) {
-        known.urls.add(url)
-      }
+      addNumber(ref, entry, entity)
     }
   }
   for (const host of data.hosts.body?.hosts ?? []) {
@@ -58,8 +66,8 @@ export function chatNames(data: ConsoleData, bot: Target): NameFinder {
     }
   }
   const byNumber = (number: string | undefined): PreviewEntity | undefined => {
-    const [url, other] = (number === undefined ? undefined : numbers.get(number)?.urls) ?? []
-    return url === undefined || other !== undefined ? undefined : links.get(url)
+    const [one, other] = (number === undefined ? undefined : numbers.get(number)?.meant.values()) ?? []
+    return other === undefined ? one : undefined
   }
   // Longer names first, so a title wins over a shorter one inside it.
   const known = [...names.keys()].toSorted((a, b) => b.length - a.length).map(escaped)
