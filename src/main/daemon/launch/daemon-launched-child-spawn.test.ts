@@ -137,7 +137,7 @@ describe('daemon runtime from an AppImage', () => {
 
       const daemonEnv = vi.mocked(forkProcess).mock.calls[0]?.[0].env
       const copy = daemonEnv?.ORCA_APPIMAGE_GENERATION_ROOT ?? ''
-      expect(copy.startsWith(join(base, 'cache/orca/appimage/'))).toBe(true)
+      expect(copy.startsWith(join(base, 'cache/kairo/appimage/'))).toBe(true)
       expect(daemonEnv?.ORCA_APPIMAGE_APP_VERSION).toBe('1.4.316')
 
       spawnedRuntime('daemon-relay-entry.js')

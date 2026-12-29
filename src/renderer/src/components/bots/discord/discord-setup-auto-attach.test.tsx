@@ -284,7 +284,7 @@ async function stepAsideToOrcaBrowser() {
   fireEvent.pointerDown(openInTrigger)
   fireEvent.click(openInTrigger)
   await flush()
-  fireEvent.click(screen.getByRole('menuitem', { name: /Orca browser on this computer/ }))
+  fireEvent.click(screen.getByRole('menuitem', { name: /Kairo browser on this computer/ }))
   await flush(12)
   return runtime
 }
