@@ -194,7 +194,7 @@ it.each(['local', 'env-1'] as const)(
     const note = (state: BotWorkWorker['state']) =>
       botWorkTurnNote(
         { row, worker: { ...worker('d-open'), host, idle: true, state }, workspace: null },
-        'orca',
+        'kairo',
         { codeWork: 'self', questions: 'needs-you' }
       )
     expect(note('working')).toContain('kairo orchestration send --to dispatch:d-open')
