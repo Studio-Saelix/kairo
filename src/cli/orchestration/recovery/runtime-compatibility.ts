@@ -1,5 +1,4 @@
 import { basename } from 'node:path'
-import { isOrcaDevProfile } from '#shared/cli/orca-dev-profile'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import { isKairoDevProfile } from '#shared/cli/kairo-dev-profile'
 import {
