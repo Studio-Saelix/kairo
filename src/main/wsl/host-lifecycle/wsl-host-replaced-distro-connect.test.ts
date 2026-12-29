@@ -166,9 +166,9 @@ describe('Connect on a distro the registry shows replaced', () => {
     ['by the user’s Connect', 'no server', null, NEW_GUID, DeployWentOnError]
   ])('%s, a distro with %s', async (who, _what, key, registry, outcome) => {
     const guestHome = join(userDataPath, 'guest')
-    mkdirSync(join(guestHome, '.orca'), { recursive: true })
+    mkdirSync(join(guestHome, '.kairo'), { recursive: true })
     if (key) {
-      const keyFile = join(guestHome, '.orca', 'orca-e2ee-keypair.json')
+      const keyFile = join(guestHome, '.kairo', 'orca-e2ee-keypair.json')
       writeFileSync(keyFile, JSON.stringify({ publicKeyB64: key }))
     }
     pinWslHostLinuxUsers([{ distro: 'Ubuntu', linuxUser: 'root' }])
