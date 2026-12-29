@@ -18,9 +18,9 @@ it.skipIf(process.platform === 'win32')(
     const homePath = mkdtempSync(join(tmpdir(), 'orca-keybindings-'))
     onTestFinished(() => rmSync(homePath, { recursive: true, force: true }))
     const linkedFile = join(homePath, 'dotfiles', 'keybindings.json')
-    const configPath = join(homePath, '.orca', 'keybindings.json')
+    const configPath = join(homePath, '.kairo', 'keybindings.json')
     mkdirSync(join(homePath, 'dotfiles'))
-    mkdirSync(join(homePath, '.orca'))
+    mkdirSync(join(homePath, '.kairo'))
     writeFileSync(linkedFile, '{"version":1,"keybindings":{},"platforms":{}}')
     symlinkSync(linkedFile, configPath)
 
