@@ -83,7 +83,7 @@ let selected: string
 let distros = 0
 let service: ClaudeRuntimeAuthService
 
-const profilesDir = () => join(wsl.home, '.local/share/orca/claude-profiles')
+const profilesDir = () => join(wsl.home, '.kairo/claude-profiles')
 const pointer = () => {
   const file = join(profilesDir(), 'selected-wsl-made-up-data')
   return existsSync(file) ? readFileSync(file, 'utf8') : null
