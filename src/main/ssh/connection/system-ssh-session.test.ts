@@ -38,7 +38,7 @@ describe.runIf(process.platform !== 'win32')('commands after a lost connection',
             const reply = replies.shift() ?? 'answer'
             const channel = accept()
             if (reply !== 'keep running') {
-              channel.write('ORCA-SYSTEM-SSH-OK\n')
+              channel.write('KAIRO-SYSTEM-SSH-OK\n')
               channel.exit(reply === 'answer' ? 0 : 1)
               channel.end()
             }

@@ -287,7 +287,7 @@ export class SystemSshSession {
 
     try {
       // Probe before platform detection: raw echo works in POSIX, cmd and PowerShell; /bin/sh wrapping does not.
-      const channel = spawnTrackedSystemSshChannel(this.commandHost, 'echo ORCA-SYSTEM-SSH-OK', {
+      const channel = spawnTrackedSystemSshChannel(this.commandHost, 'echo KAIRO-SYSTEM-SSH-OK', {
         wrapCommand: false,
         closeStdin: true
       })
