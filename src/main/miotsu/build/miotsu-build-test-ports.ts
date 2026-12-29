@@ -201,7 +201,7 @@ export function createTestPorts(input: TestPortsInput): MiotsuBuildEnginePorts {
         revision: association.revision
       })) {
         if (binding.dispatchId !== null && !binding.dispatchId.startsWith('pending:')) {
-          context.db.abandonWorkerDispatch(binding.dispatchId, input.reason)
+          context.db.workerAbandonment.abandonWorkerDispatch(binding.dispatchId, input.reason)
         }
       }
     },

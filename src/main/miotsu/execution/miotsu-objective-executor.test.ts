@@ -164,7 +164,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     if (adopted.ok) {
       expect(adopted.adopted).toBe(true)
     }
-    expect(reopened.listTasks({ runId: association.runId })).toHaveLength(before)
+    expect(reopened.tasks.listTasks({ runId: association.runId })).toHaveLength(before)
     reopened.close()
     context.db = reopened
   })
@@ -807,6 +807,6 @@ describe('Miotsu objective binding and constrained execution', () => {
     expect(reopened.getMiotsuObjectiveIssueEvidence(bindingKey(association), 101)?.state).toBe(
       'verified'
     )
-    expect(reopened.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('passed')
+    expect(reopened.tasks.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('passed')
   })
 })

@@ -55,7 +55,7 @@ function completeTask(
   taskId: string,
   result: unknown
 ): void {
-  context.db.completeActiveDispatchesForTask(taskId)
+  context.db.dispatchCompletion.completeActiveDispatchesForTask(taskId)
   context.db.taskStatus.updateTaskStatus(taskId, 'completed', JSON.stringify(result))
 }
 
@@ -80,7 +80,7 @@ function reviewTasksFor(
   implementationTaskId: string
 ) {
   return context.db
-    .listTasks({ runId: association.runId })
+    .tasks.listTasks({ runId: association.runId })
     .filter((task) => task.parent_id === implementationTaskId)
 }
 
@@ -115,7 +115,7 @@ function reviewTask(
       baseBranch: 'main'
     })
   })
-  context.db.createStartingWorkerDispatch({
+  context.db.workerStarts.createStartingWorkerDispatch({
     taskId: task.id,
     taskRunId: runId,
     creator: { kind: 'system' },
@@ -130,7 +130,7 @@ function implementationAgent(
   taskId: string,
   runId: string
 ): void {
-  context.db.createStartingWorkerDispatch({
+  context.db.workerStarts.createStartingWorkerDispatch({
     taskId,
     taskRunId: runId,
     creator: { kind: 'system' },

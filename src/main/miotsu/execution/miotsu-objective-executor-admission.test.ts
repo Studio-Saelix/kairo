@@ -362,7 +362,7 @@ describe('Miotsu objective dispatch admission', () => {
     const executor = new MiotsuObjectiveExecutor(context.db, ports())
     executor.pause(association, 'operator paused', 'pause-admission')
     expect(() =>
-      context.db.createDispatchContext({
+      context.db.dispatches.createDispatchContext({
         taskId: task.id,
         assigneeHandle: 'agent-paused',
         creator: { kind: 'system' },

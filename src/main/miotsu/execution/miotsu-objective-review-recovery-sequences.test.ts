@@ -73,27 +73,27 @@ async function startedObjective(): Promise<{
 }
 
 function completeImplementation(context: TestContext, taskId: string, runId: string): void {
-  context.db.createStartingWorkerDispatch({
+  context.db.workerStarts.createStartingWorkerDispatch({
     taskId,
     taskRunId: runId,
     creator: { kind: 'system' },
     maxDepth: 10,
     startOptions: { agent: 'codex' }
   })
-  context.db.completeActiveDispatchesForTask(taskId)
+  context.db.dispatchCompletion.completeActiveDispatchesForTask(taskId)
   context.db.taskStatus.updateTaskStatus(taskId, 'completed', JSON.stringify({ outcome: 'completed' }))
 }
 
 function dispatchReview(context: TestContext, runId: string) {
   return vi.fn(async (task: { taskId: string; issueId: number }) => {
-    const started = context.db.createStartingWorkerDispatch({
+    const started = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: task.taskId,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'claude' }
     })
-    context.db.markWorkerDispatchReady(started.dispatch.id)
+    context.db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
     return { ok: true as const, dispatchId: started.dispatch.id }
   })
 }
@@ -104,7 +104,7 @@ function latestReviewTask(
   implementationTaskId: string
 ) {
   return context.db
-    .listTasks({ runId: association.runId })
+    .tasks.listTasks({ runId: association.runId })
     .filter((task) => task.parent_id === implementationTaskId)
     .sort((left, right) => reviewTaskReviewAttempt(left) - reviewTaskReviewAttempt(right))
     .at(-1)!

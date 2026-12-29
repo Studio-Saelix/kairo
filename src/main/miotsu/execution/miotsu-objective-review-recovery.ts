@@ -151,7 +151,7 @@ export function settleReviewAsCompleted(
 ): void {
   const active = getActiveDispatchForTask(db, task.id)
   if (active !== undefined) {
-    db.completeDispatch(active.id)
+    db.dispatchCompletion.completeDispatch(active.id)
   }
   if (db.tasks.getTask(task.id)?.status === 'completed') {
     return

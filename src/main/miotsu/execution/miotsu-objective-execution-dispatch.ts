@@ -41,7 +41,7 @@ export async function dispatchReadyObjectiveTasks(
   const key = objectiveBindingKey(association)
   const bindingsByTask = new Map(snapshot.bindings.map((binding) => [binding.taskId, binding]))
   const ready = db
-    .listTasks({ runId: association.runId, ready: true })
+    .tasks.listTasks({ runId: association.runId, ready: true })
     .filter((task) => bindingsByTask.has(task.id))
   const capabilityLimit = Math.min(
     objective.constraints.maxConcurrentWorkers,

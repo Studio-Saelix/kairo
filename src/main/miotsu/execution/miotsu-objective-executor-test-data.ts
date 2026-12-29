@@ -273,14 +273,14 @@ export function completeObjectiveReview(
       baseBranch: binding.baseBranch
     })
   })
-  const dispatch = context.db.createStartingWorkerDispatch({
+  const dispatch = context.db.workerStarts.createStartingWorkerDispatch({
     taskId: task.id,
     taskRunId: binding.runId,
     creator: { kind: 'system' },
     maxDepth: 10,
     startOptions: { agent: 'reviewer-test-agent' }
   })
-  context.db.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
+  context.db.workerAbandonment.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
   const nonce = objectiveReviewTaskNonce(task)
   context.db.taskStatus.updateTaskStatus(
     task.id,

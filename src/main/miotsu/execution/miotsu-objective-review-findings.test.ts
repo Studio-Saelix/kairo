@@ -79,14 +79,14 @@ function completeReview(
   body: string,
   messageId: string
 ): void {
-  const dispatch = context.db.createStartingWorkerDispatch({
+  const dispatch = context.db.workerStarts.createStartingWorkerDispatch({
     taskId: reviewId,
     taskRunId: context.db.tasks.getTask(reviewId)!.run_id,
     creator: { kind: 'system' },
     maxDepth: 10,
     startOptions: { agent: 'claude' }
   })
-  context.db.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
+  context.db.workerAbandonment.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
   const nonce = objectiveReviewTaskNonce(context.db.tasks.getTask(reviewId)!)
   const withNonce =
     nonce === null || /^[ \t]*nonce[ \t]*:/im.test(body) ? body : `${body}\nNonce: ${nonce}`
@@ -117,14 +117,14 @@ function complete(
 async function reviewWithProse(body: string, messageId: string) {
   const { context, association, objective: objectiveRecord } = await startedObjective()
   const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
-  const dispatch = context.db.createStartingWorkerDispatch({
+  const dispatch = context.db.workerStarts.createStartingWorkerDispatch({
     taskId: binding.taskId,
     taskRunId: association.runId,
     creator: { kind: 'system' },
     maxDepth: 10,
     startOptions: { agent: 'codex' }
   })
-  context.db.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
+  context.db.workerAbandonment.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
   const review = reviewTask(context, association.runId, binding.taskId, binding.attempts)
   completeReview(context, review.id, body, messageId)
   const read = readIndependentObjectiveReview(context.db, {
@@ -177,14 +177,14 @@ describe('objective review finding formats', () => {
     const { context, association } = await startedObjective()
     const runId = association.runId
     const implementation = context.db.tasks.createTask({ spec: 'Implement it', runId })
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
+    const implementationDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: implementation.id,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    context.db.workerAbandonment.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
     context.db.taskStatus.updateTaskStatus(
       implementation.id,
       'completed',
@@ -238,14 +238,14 @@ describe('objective review finding formats', () => {
     const { context, association } = await startedObjective()
     const runId = association.runId
     const implementation = context.db.tasks.createTask({ spec: 'Implement it', runId })
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
+    const implementationDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: implementation.id,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    context.db.workerAbandonment.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
     context.db.taskStatus.updateTaskStatus(
       implementation.id,
       'completed',
@@ -301,14 +301,14 @@ describe('objective review finding formats', () => {
   it('refuses an approval whose body only says no blocking findings', async () => {
     const { context, association } = await startedObjective()
     const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
+    const implementationDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: binding.taskId,
       taskRunId: association.runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    context.db.workerAbandonment.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
     const review = reviewTask(context, association.runId, binding.taskId, binding.attempts)
     completeReview(
       context,
@@ -332,24 +332,24 @@ describe('objective review finding formats', () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     const runId = association.runId
     const implementation = context.db.tasks.createTask({ spec: 'Implement it', runId })
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
+    const implementationDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: implementation.id,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    context.db.workerAbandonment.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
     complete(context, implementation.id)
     const review = reviewTask(context, runId, implementation.id, 0)
-    const reviewDispatch = context.db.createStartingWorkerDispatch({
+    const reviewDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: review.id,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'claude' }
     })
-    context.db.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
+    context.db.workerAbandonment.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
     context.db.taskStatus.updateTaskStatus(
       review.id,
       'completed',

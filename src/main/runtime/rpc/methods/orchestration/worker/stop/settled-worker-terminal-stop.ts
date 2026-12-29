@@ -19,7 +19,7 @@ export async function settleAlreadySettledWorker(
     alreadySettled: true,
     processAction: 'none'
   }
-  const resource = db.getWorkerTerminalResourceByOwner(dispatchId)
+  const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(dispatchId)
   if (!resource || resource.ownership_state !== 'owned') {
     return settled
   }

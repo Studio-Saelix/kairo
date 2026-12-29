@@ -48,7 +48,7 @@ describe('Miotsu objective Run association', () => {
     const again = first.adoptMiotsuObjectiveRun(adoptInput(3))
     expect(again.runId).toBe(adopted.runId)
     expect(again.executionRef).toBe(adopted.executionRef)
-    expect(first.getRun(adopted.runId)?.objective).toBe('Ship the objective endpoint.')
+    expect(first.runs.getRun(adopted.runId)?.objective).toBe('Ship the objective endpoint.')
     first.close()
 
     const reopened = new OrchestrationDb(path)

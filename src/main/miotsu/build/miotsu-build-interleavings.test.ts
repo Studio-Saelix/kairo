@@ -165,7 +165,7 @@ describe('Miotsu job interleavings', () => {
       for (const run of runs) {
         perRevision.set(run.revision, (perRevision.get(run.revision) ?? 0) + 1)
         const dispatched = test.context.db
-          .listTasks({ runId: run.runId })
+          .tasks.listTasks({ runId: run.runId })
           .filter((task) => task.status === 'dispatched')
         expect(new Set(dispatched.map((task) => task.id)).size).toBe(dispatched.length)
       }
