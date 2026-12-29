@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { app, autoUpdater, powerMonitor } from 'electron'
+import type * as UpdateSignature from '../signed-update/update-signature'
 import { UpdaterSetup } from '../lifecycle/updater-setup'
 import { beginMacUpdateDownload } from './updater-mac-install'
 
@@ -27,6 +28,11 @@ vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => js
 vi.mock('../releases/updater-prerelease-feed', () => ({
   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: ['v1.1.0'] })
 }))
+// Kairo release builds verify a downloaded artifact's signature; this harness has no artifact.
+vi.mock('../signed-update/update-signature', async (original) => ({
+  ...(await original<typeof UpdateSignature>()),
+  verifyKairoUpdateSignature: async () => ({ ok: true, kid: 'test' })
+}))
 vi.mock('../releases/updater-changelog', () => ({ fetchChangelog: async () => null }))
 
 const jsUpdater = Object.assign(new EventEmitter(), {
@@ -51,6 +57,7 @@ beforeEach(async () => {
   await vi.advanceTimersByTimeAsync(0)
   updater.downloadUpdate()
   jsUpdater.emit('update-downloaded', { version: '1.1.0' })
+  await vi.advanceTimersByTimeAsync(0)
   expect(updater.quitAndInstall('manual')).toEqual({ accepted: true, deferred: true })
 })
 

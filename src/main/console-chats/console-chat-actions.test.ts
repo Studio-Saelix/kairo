@@ -13,7 +13,12 @@ const calls = {
 }
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the actions under test call only these.
 const host = {
-  ...calls,
+  mutations: { cancel: calls.cancel, rewind: calls.rewind },
+  queued: {
+    queuedMessageSend: calls.queuedMessageSend,
+    queuedMessageDelete: calls.queuedMessageDelete
+  },
+  listRestoreForRewind: calls.listRestoreForRewind,
   deps: { store: { getConversation: () => ({ currentFence: 3 }) } }
 } as unknown as StructuredAgentSessionHost
 const open = vi.fn(async () => ({ ok: true as const }))
