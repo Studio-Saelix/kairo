@@ -202,12 +202,12 @@ overrides:
 
 packageExtensionsChecksum: sha256-hD4K546rvu3DGnZW5PX8Tqqr4QjRASqsJM/FInqDNGY=
 
-pnpmfileChecksum: sha256-YKYPSRJBXMuAT8LA5TRsoetc/EOg37LxVs4xRg2anhQ=
+pnpmfileChecksum: sha256-W1nwPaCS+K/lMJnrNg742/e1kn4bILKY+1sIwIENZf8=
 
 patchedDependencies:
   '@radix-ui/react-menu@2.1.24': a21d18697be25b83f91656d94ba7a64aaaf9eead32e404dacc23297c3363083b
   '@vscode/tree-sitter-wasm@0.3.1': 5d0ec04c18c7d6ca0ee781618004b2c3743533ca3e630f64196a5c0623db4ecd
-  '@vscode/windows-process-tree@0.8.0': 67450c573f1c72742e4e9ae27deb1379b63104d45110a75a970cc6ad3a006bf1
+  '@vscode/windows-process-tree@0.8.0': c3288f2792974d93a66d38aaffe58650d3359065f13e23688f263bd94f0bf8d7
   electron-updater@6.8.12: 10acc5f496a86d6f4e551fe83181c71822f9842f26f8994657e5a157de8991ae
   lint-staged@16.4.0: b3b398fa76585526ea579cbb07949ce69c2456afb5ab0b49e10de2de4ea76f6d
   micromark-core-commonmark@2.0.4: 279bc0999aabf7368201a81155cbedbf2b99b4c04bb35b694f27af00896daeb2
@@ -748,7 +748,7 @@ importers:
         version: 0.6.0
       '@vscode/windows-process-tree':
         specifier: 0.8.0
-        version: 0.8.0(patch_hash=67450c573f1c72742e4e9ae27deb1379b63104d45110a75a970cc6ad3a006bf1)
+        version: 0.8.0(patch_hash=c3288f2792974d93a66d38aaffe58650d3359065f13e23688f263bd94f0bf8d7)
       transcribe-cpp:
         specifier: 0.6.0
         version: 0.6.0
@@ -11184,7 +11184,7 @@ snapshots:
 
   '@vscode/tree-sitter-wasm@0.3.1(patch_hash=5d0ec04c18c7d6ca0ee781618004b2c3743533ca3e630f64196a5c0623db4ecd)': {}
 
-  '@vscode/windows-process-tree@0.8.0(patch_hash=67450c573f1c72742e4e9ae27deb1379b63104d45110a75a970cc6ad3a006bf1)':
+  '@vscode/windows-process-tree@0.8.0(patch_hash=c3288f2792974d93a66d38aaffe58650d3359065f13e23688f263bd94f0bf8d7)':
     dependencies:
       node-addon-api: 7.1.0
     optional: true
