@@ -191,10 +191,7 @@ export async function proveIdentity(session: Session, runtime: Runtime): Promise
   check(launchdService(pid).startsWith('io.saelix.kairo.terminal.'), 'launchd owns the daemon')
   const daemon = codeIdentity(pid)
   const app = codeIdentity(process.pid)
-  check(
-    daemon.identifier === 'io.saelix.kairo',
-    'the live process is signed as io.saelix.kairo'
-  )
+  check(daemon.identifier === 'io.saelix.kairo', 'the live process is signed as io.saelix.kairo')
   check(
     app.requirement && daemon.requirement === app.requirement,
     "it has the app's designated requirement"
