@@ -18,9 +18,9 @@ it('links an address written in angle brackets and keeps malformed ones literal'
   ).toMatchObject({
     text: 'See Kairo, u, and b.',
     spans: [
-      { start: 4, end: 8, link: 'https://en.wikipedia.org/wiki/Orca_(film)' },
-      { start: 10, end: 11, link: 'https://x.com/a)b' },
-      { start: 17, end: 18, link: 'https://x.com/b' }
+      { start: 4, end: 9, link: 'https://en.wikipedia.org/wiki/Orca_(film)' },
+      { start: 11, end: 12, link: 'https://x.com/a)b' },
+      { start: 18, end: 19, link: 'https://x.com/b' }
     ]
   })
 
