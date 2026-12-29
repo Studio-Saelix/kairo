@@ -1,6 +1,7 @@
 import type { ConsoleChatItem } from '@orca-cloud/connector-contract'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { ChatWords } from './chat-words.js'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { chatNames, type NameFinder } from './chat-names.js'
+import { ChatWords, NamedText } from './chat-words.js'
 import {
   chatBlocks,
   didWords,
@@ -14,7 +15,9 @@ import {
   type Step
 } from './chat-story.js'
 import type { OpenChat } from './console-chats.js'
+import { useConsole } from './console-data.js'
 import { Glyph, Icon } from './console-icons.js'
+import type { Target } from './console-routes.js'
 import { count, formatClock } from './console-text.js'
 import { Orb } from './pictures.js'
 
@@ -154,7 +157,17 @@ const NOTE_WORDS = {
   shortened: 'It shortened what it keeps in mind of this chat.'
 } as const
 
-function Block({ block, name, isHeard }: { block: ChatBlock; name: string; isHeard: boolean }): ReactNode {
+function Block({
+  block,
+  name,
+  names,
+  isHeard
+}: {
+  block: ChatBlock
+  name: string
+  names: NameFinder
+  isHeard: boolean
+}): ReactNode {
   if (block.kind === 'steps') {
     return <StepGroup steps={block.steps} isHeard={isHeard} />
   }
@@ -170,7 +183,7 @@ function Block({ block, name, isHeard }: { block: ChatBlock; name: string; isHea
   if (item.by === 'bot') {
     return (
       <div className="message">
-        <ChatWords text={item.text} />
+        <ChatWords text={item.text} names={item.live ? null : names} />
         {rest}
         {!item.live && <CopyWords text={item.text} />}
       </div>
@@ -179,7 +192,9 @@ function Block({ block, name, isHeard }: { block: ChatBlock; name: string; isHea
   return (
     <div className={item.by === 'you' ? 'message mine' : 'message mine theirs'}>
       {item.by === 'other' && <span className="message-by">{item.name ?? 'Someone else'}</span>}
-      <span className="message-text">{item.text}</span>
+      <span className="message-text">
+        <NamedText text={item.text} names={names} />
+      </span>
       {rest}
       <small>
         Read by {name}, {formatClock(item.at)}
@@ -191,12 +206,14 @@ function Block({ block, name, isHeard }: { block: ChatBlock; name: string; isHea
 /** What was said, and in between how much was done. */
 export function ChatThread({
   chat,
+  bot: { machineId, id },
   name,
   isHeard,
   note,
   after
 }: {
   chat: OpenChat
+  bot: Target
   name: string
   isHeard: boolean
   note: ReactNode
@@ -204,9 +221,12 @@ export function ChatThread({
 }): ReactNode {
   const box = useRef<HTMLDivElement>(null)
   const isAtEnd = useRef(true)
+  const { data } = useConsole()
+  const names = useMemo(() => chatNames(data, { machineId, id }), [data, machineId, id])
   const { items, state } = chat
   useEffect(() => {
-    if (box.current && isAtEnd.current) {
+    // Moving the words under an open card would close it.
+    if (box.current && isAtEnd.current && document.querySelector('.preview') === null) {
       box.current.scrollTop = box.current.scrollHeight
     }
   })
@@ -221,7 +241,13 @@ export function ChatThread({
       {state?.hasOlder && <p className="chat-note">Older messages are in Kairo.</p>}
       {note}
       {chatBlocks(items).map((block) => (
-        <Block key={block.kind === 'steps' ? block.id : block.item.id} block={block} name={name} isHeard={isHeard} />
+        <Block
+          key={block.kind === 'steps' ? block.id : block.item.id}
+          block={block}
+          name={name}
+          names={names}
+          isHeard={isHeard}
+        />
       ))}
       {after}
       {isHeard && state?.turn && <Working items={items} startedAt={state.turn.startedAt} />}

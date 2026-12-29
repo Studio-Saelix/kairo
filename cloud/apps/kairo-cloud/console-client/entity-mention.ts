@@ -5,6 +5,8 @@ const ATTRIBUTE = 'data-mention'
 // Only what a page names in passing has a preview: a row of its own already opens its details.
 export type PreviewEntity =
   | Extract<Selection, { kind: 'host' | 'bot' | 'work' }>
+  // The issue behind a piece of work, by that work.
+  | { kind: 'issue'; machineId: string; id: string }
   // A pull request, on the work that reports it.
   | { kind: 'pull-request'; machineId: string; id: string; url: string }
 export type Mention = Readonly<{ entity: PreviewEntity; element: HTMLElement }>
@@ -22,7 +24,11 @@ export function mentionFrom(target: EventTarget | null): Mention | null {
   const element =
     target.closest<HTMLElement>(selector) ?? target.closest('button')?.querySelector<HTMLElement>(selector)
   const stored = element?.getAttribute(ATTRIBUTE)
-  return element && stored ? { element, entity: JSON.parse(stored) as PreviewEntity } : null
+  if (!element || !stored) {
+    return null
+  }
+  const entity: PreviewEntity = JSON.parse(stored)
+  return { element, entity }
 }
 
 export function mentionUnder(event: PointerEvent): Mention | null {
@@ -46,7 +52,8 @@ export function entityKey(entity: PreviewEntity): string {
     case 'bot':
       return `bot/${entity.machineId}/${entity.botId}`
     case 'work':
-      return `work/${entity.machineId}/${entity.id}`
+    case 'issue':
+      return `${entity.kind}/${entity.machineId}/${entity.id}`
     case 'pull-request':
       return `pull-request/${entity.machineId}/${entity.id}/${entity.url}`
   }
