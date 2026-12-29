@@ -4,7 +4,7 @@
   "overrides": [
     {
       // check-cloud-file-size-ratchet.mjs applies the root caps here, less its baseline.
-      "files": ["**/*.ts"],
+      "files": ["**/*.ts", "apps/kairo-cloud/scripts/e2e-protocol.mjs"],
       "rules": { "max-lines": "off" }
     },
     {

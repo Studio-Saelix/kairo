@@ -237,7 +237,7 @@ function historicalSkillDigests() {
   const namesByBlob = new Map()
   for (const line of log.split('\n')) {
     const match = SKILL_FILE_RAW_LINE.exec(line)
-    if (match && !/^0+$/u.test(match[1])) {
+    if (match && !/^0+$/u.test(match[1]) && isKairoSkillName(match[2])) {
       namesByBlob.set(match[1], match[2])
     }
   }

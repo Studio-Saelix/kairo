@@ -249,7 +249,7 @@ it('forks from the founding home when the last account was removed or no longer 
   expect(startedHomes).toEqual([original.path])
   expect(await readdir(launched.path)).toEqual([])
 
-  await writeFile(join(launched.path, '.orca-managed-home-linked'), 'last')
+  await writeFile(join(launched.path, '.kairo-managed-home-linked'), 'last')
   const { child, childHome } = await fork(rig)
   expect(child).toContain('After switching accounts')
   expect(childHome).toEqual(original)

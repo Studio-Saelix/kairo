@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 /** Read-only check whether a distro's retired Codex home holds a sign-in or an interrupted drain. */
 import { WSL_CODEX_RUNTIME_HOME_SEGMENTS } from '../../pty/shell-startup/codex-home-wsl-env'
 import {

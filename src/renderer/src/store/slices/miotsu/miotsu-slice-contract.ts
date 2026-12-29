@@ -1,5 +1,4 @@
-import type { StateCreator } from 'zustand'
-import type { AppState } from '../../types'
+import type { AppStoreGet, AppStoreSet } from '../../types'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   MiotsuConnectArgs,
@@ -39,6 +38,5 @@ export type MiotsuSlice = {
   ) => Promise<MiotsuDisconnectResult>
 }
 
-export type MiotsuSliceStateCreator = StateCreator<AppState, [], [], MiotsuSlice>
-export type MiotsuSliceSet = Parameters<MiotsuSliceStateCreator>[0]
-export type MiotsuSliceGet = Parameters<MiotsuSliceStateCreator>[1]
+export type MiotsuSliceSet = AppStoreSet
+export type MiotsuSliceGet = AppStoreGet

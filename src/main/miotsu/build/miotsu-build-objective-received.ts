@@ -18,31 +18,32 @@ export async function markObjectiveReceived(
   if (
     existing !== null &&
     existing.revision < revision &&
-    (existing.stage === 'started' || existing.stage === 'workspace' || existing.stage === 'claimed')
+    (existing.stage === 'started' ||
+      existing.stage === 'workspace' ||
+      existing.stage === 'claimed') &&
+    existing.runId !== null
   ) {
     // The live Run must stop before its worktree can serve a newer revision.
-    if (existing.runId !== null) {
-      try {
-        await ctx.ports.stopRun({
-          selection: selectionOf(connection),
-          objectiveId,
-          runId: existing.runId,
-          reason: `A newer objective revision ${revision} arrived; this Run stopped.`
-        })
-      } catch (error) {
-        await ctx.put(connection, {
-          objectiveId,
-          revision,
-          stage: 'stopping',
-          reason: `stopping: ${error instanceof Error ? error.message : String(error)}`,
-          branch: existing.branch,
-          repoId: existing.repoId,
-          workspaceId: existing.workspaceId,
-          runId: existing.runId,
-          claimId: existing.claimId
-        })
-        return
-      }
+    try {
+      await ctx.ports.stopRun({
+        selection: selectionOf(connection),
+        objectiveId,
+        runId: existing.runId,
+        reason: `A newer objective revision ${revision} arrived; this Run stopped.`
+      })
+    } catch (error) {
+      await ctx.put(connection, {
+        objectiveId,
+        revision,
+        stage: 'stopping',
+        reason: `stopping: ${error instanceof Error ? error.message : String(error)}`,
+        branch: existing.branch,
+        repoId: existing.repoId,
+        workspaceId: existing.workspaceId,
+        runId: existing.runId,
+        claimId: existing.claimId
+      })
+      return
     }
   }
   if (

@@ -37,7 +37,9 @@ export async function resolveInstallation(
       ORDER BY gi.account_id, gi.github_user_id`,
     [installationId]
   )
-  if (result.rows.length === 0) return { kind: 'unknown' }
+  if (result.rows.length === 0) {
+    return { kind: 'unknown' }
+  }
   const live = result.rows.filter((row) => row.suspended_at === null && row.disabled_at === null)
   if (live.length === 0) {
     return result.rows.every((row) => row.disabled_at === null)
@@ -61,7 +63,9 @@ async function loadOwners(
   const owners = new Map<string, string>()
   for (const row of result.rows) {
     const accountId = String(row.account_id)
-    if (!owners.has(accountId)) owners.set(accountId, String(row.github_user_id))
+    if (!owners.has(accountId)) {
+      owners.set(accountId, String(row.github_user_id))
+    }
   }
   return owners
 }
@@ -84,16 +88,28 @@ async function loadMembers(
     const hello = row.hello
     if (isRecord(hello) && Array.isArray(hello.bots)) {
       for (const bot of hello.bots) {
-        if (!isRecord(bot) || typeof bot.id !== 'string' || !Array.isArray(bot.sharedAppWorkspaces)) {
+        if (
+          !isRecord(bot) ||
+          typeof bot.id !== 'string' ||
+          !Array.isArray(bot.sharedAppWorkspaces)
+        ) {
           continue
         }
         const set = byBot.get(bot.id) ?? new Set<string>()
         for (const workspace of bot.sharedAppWorkspaces) {
-          if (!isRecord(workspace) || workspace.source !== 'github') continue
-          if (String(workspace.workspaceId) !== installationId) continue
-          if (!Array.isArray(workspace.members)) continue
+          if (!isRecord(workspace) || workspace.source !== 'github') {
+            continue
+          }
+          if (String(workspace.workspaceId) !== installationId) {
+            continue
+          }
+          if (!Array.isArray(workspace.members)) {
+            continue
+          }
           for (const member of workspace.members) {
-            if (typeof member === 'string') set.add(member)
+            if (typeof member === 'string') {
+              set.add(member)
+            }
           }
         }
         byBot.set(bot.id, set)
@@ -124,7 +140,9 @@ async function loadRules(
   )
   return result.rows.flatMap((row) => {
     const parsed = ConnectorTriggerSchema.safeParse(row.rule)
-    if (!parsed.success || parsed.data.source !== 'github') return []
+    if (!parsed.success || parsed.data.source !== 'github') {
+      return []
+    }
     return [
       {
         accountId: String(row.account_id),
@@ -160,10 +178,7 @@ function sourceEventOf(event: NormalizedGitHubEvent): ConnectorSourceEvent {
   }
 }
 
-function triggerEventOf(
-  event: NormalizedGitHubEvent,
-  fromOwner: boolean
-): Record<string, unknown> {
+function triggerEventOf(event: NormalizedGitHubEvent, fromOwner: boolean): Record<string, unknown> {
   return {
     key: event.contentKey,
     actorId: event.actorId,
@@ -201,7 +216,9 @@ export async function ingestGitHubEvent(
        RETURNING provider`,
       [event.contentKey, deliveryId, accounts[0] ?? null]
     )
-    if (inserted.rows.length === 0) return 'duplicate'
+    if (inserted.rows.length === 0) {
+      return 'duplicate'
+    }
 
     const owners = await loadOwners(tx, accounts)
     const members = await loadMembers(tx, accounts, event.installationId)
@@ -215,7 +232,9 @@ export async function ingestGitHubEvent(
 
     for (const stored of rules) {
       const ownerUserId = owners.get(stored.accountId)
-      if (ownerUserId === undefined) continue
+      if (ownerUserId === undefined) {
+        continue
+      }
       const isOwner = event.actorId === ownerUserId
       // fromOwner is legal only on pr_opened; the contract says other owner events must not carry it.
       const fromOwner = event.event === 'pr_opened' && isOwner
@@ -228,7 +247,9 @@ export async function ingestGitHubEvent(
         event.event === 'ci_failed' ||
         privileged ||
         (stored.rule.from?.includes(event.actorId) ?? false)
-      if (!personGate) continue
+      if (!personGate) {
+        continue
+      }
       if (
         !matchesTrigger(stored.rule, sourceEvent, {
           botUserId: appBotUserId,
@@ -283,8 +304,12 @@ export async function ingestGitHubEvent(
         continue
       }
       accepted += 1
-      if (result.kind === 'enqueued') enqueued += 1
-      if (result.kind === 'duplicate') deliveryDuplicates += 1
+      if (result.kind === 'enqueued') {
+        enqueued += 1
+      }
+      if (result.kind === 'duplicate') {
+        deliveryDuplicates += 1
+      }
     }
 
     // A full host is transient and skippable while another host took the event. Only an event no
@@ -354,7 +379,9 @@ export async function applyInstallationLifecycle(
        RETURNING provider`,
       [contentKey, deliveryId]
     )
-    if (inserted.rows.length === 0) return 'duplicate'
+    if (inserted.rows.length === 0) {
+      return 'duplicate'
+    }
 
     const outcome = await applyLifecycleIn(tx, event, payload, installationId)
     await tx.query(
@@ -370,7 +397,9 @@ export async function applyInstallationLifecycle(
 // treated as "no ordering information" rather than a reason to reject the event.
 function signedInstant(payload: InstallationLifecyclePayload): string | null {
   const value = payload.installation.updated_at
-  if (value === undefined) return null
+  if (value === undefined) {
+    return null
+  }
   const parsed = Date.parse(value)
   return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null
 }
@@ -400,7 +429,9 @@ async function applyLifecycleIn(
           RETURNING installation_id`,
         [installationId, orderBy]
       )
-      if ((removed.rowCount ?? 0) > 0) return 'applied'
+      if ((removed.rowCount ?? 0) > 0) {
+        return 'applied'
+      }
       return (await rowExists(tx, installationId)) ? 'ignored' : 'unknown'
     }
     if (payload.action === 'suspend' || payload.action === 'unsuspend') {
@@ -414,7 +445,9 @@ async function applyLifecycleIn(
           RETURNING installation_id`,
         [installationId, payload.action === 'suspend', orderBy]
       )
-      if ((updated.rowCount ?? 0) > 0) return 'applied'
+      if ((updated.rowCount ?? 0) > 0) {
+        return 'applied'
+      }
       return (await rowExists(tx, installationId)) ? 'ignored' : 'unknown'
     }
     if (payload.action === 'created') {
@@ -460,17 +493,23 @@ async function applyLifecycleIn(
     return 'ignored'
   }
 
-  if (payload.action !== 'added' && payload.action !== 'removed') return 'ignored'
+  if (payload.action !== 'added' && payload.action !== 'removed') {
+    return 'ignored'
+  }
   const known = await tx.query(
     `SELECT repositories, installation_updated_at
        FROM github_installations WHERE installation_id = $1 LIMIT 1`,
     [installationId]
   )
-  if (known.rows.length === 0) return 'unknown'
+  if (known.rows.length === 0) {
+    return 'unknown'
+  }
   const storedAt = known.rows[0]?.installation_updated_at
   if (orderBy !== null && storedAt !== null && storedAt !== undefined) {
     const stored = new Date(String(storedAt)).getTime()
-    if (Number.isFinite(stored) && stored > Date.parse(orderBy)) return 'ignored'
+    if (Number.isFinite(stored) && stored > Date.parse(orderBy)) {
+      return 'ignored'
+    }
   }
   const selection = payload.repository_selection ?? payload.installation.repository_selection
   if (selection === 'all') {
@@ -490,7 +529,9 @@ async function applyLifecycleIn(
   for (const repo of payload.repositories_added ?? []) {
     next.set(repo.full_name, { fullName: repo.full_name })
   }
-  for (const repo of payload.repositories_removed ?? []) next.delete(repo.full_name)
+  for (const repo of payload.repositories_removed ?? []) {
+    next.delete(repo.full_name)
+  }
   await tx.query(
     `UPDATE github_installations
         SET repositories = $2::jsonb, repository_selection = $3,

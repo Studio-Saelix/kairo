@@ -8,11 +8,7 @@ import { app, BrowserWindow, nativeImage } from 'electron'
 import classicIcon from '../../../../resources/icon.png?asset'
 import classicDevIcon from '../../../../resources/icon-dev.png?asset'
 import classicDevMacIcon from '../../../../resources/icon-dev-mac.png?asset'
-import {
-  CUSTOM_APP_ICON_ID,
-  normalizeAppIconId,
-  type BuiltInAppIconId
-} from '#shared/app-lifecycle/identity/app-icon'
+import { CUSTOM_APP_ICON_ID, normalizeAppIconId } from '#shared/app-lifecycle/identity/app-icon'
 import { getCustomAppIconPath, getCustomAppIconRevision, hasCustomAppIcon } from './custom-app-icon'
 import { fitAppIconToPlatformShape } from './platform-app-icon-shape'
 import { toError } from '#shared/errors/to-error'
@@ -21,9 +17,6 @@ const isMac = process.platform === 'darwin'
 
 // The -mac variants sit in Apple's 824/1024 icon tile; Windows and Linux keep their larger tiles (#5357).
 const classic = () => (app.isPackaged ? classicIcon : isMac ? classicDevMacIcon : classicDevIcon)
-const APP_ICON_PATHS = {
-  classic: app.isPackaged ? classicIcon : isMac ? classicDevMacIcon : classicDevIcon
-} satisfies Record<BuiltInAppIconId, string>
 
 type ExecFile = (
   file: string,
@@ -68,7 +61,7 @@ export function getAppIconPath(value: unknown): string {
     // A missing import (removed file, copied settings) falls back instead of showing a blank tile.
     return hasCustomAppIcon() ? getCustomAppIconPath() : classic()
   }
-  return iconId === 'classic' ? classic() : APP_ICON_PATHS[iconId]
+  return classic()
 }
 
 let customAppIconImageCache: { revision: number; image: Electron.NativeImage } | null = null

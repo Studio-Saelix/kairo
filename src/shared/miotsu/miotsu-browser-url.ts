@@ -41,10 +41,12 @@ export function normalizeMiotsuHttpsUrl(
   if (policy.allowQuery !== true && url.search !== '') {
     return null
   }
-  if (url.hash !== '' && policy.allowFragment !== true) {
-    if (policy.allowCommentFragment !== true || !COMMENT_FRAGMENT.test(url.hash)) {
-      return null
-    }
+  if (
+    url.hash !== '' &&
+    policy.allowFragment !== true &&
+    (policy.allowCommentFragment !== true || !COMMENT_FRAGMENT.test(url.hash))
+  ) {
+    return null
   }
   return url.toString()
 }

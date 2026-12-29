@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 import type { ApplyLayoutResult } from './terminal-layout-state'
 import type { MobileDisplayModes } from './mobile-display-modes'
 import { clampTerminalViewport } from '#shared/terminal/viewport/terminal-viewport'

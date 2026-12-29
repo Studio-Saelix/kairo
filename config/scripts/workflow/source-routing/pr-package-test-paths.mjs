@@ -105,6 +105,7 @@ const SHARED_PACKAGE_PREFIXES = [
   'src/packages/',
   'src/preload/',
   'src/shared/cli/',
+  'src/shared/orchestration/workers/orchestration-worker-view-results.ts',
   'src/shared/desktop-distribution/',
   'src/shared/remote-runtime/orcad-distribution/',
   'src/wsl-guest/',

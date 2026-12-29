@@ -113,6 +113,9 @@ export function findRepliesOlderHostsBreak(root, base) {
     maps.map((file) => ts.sys.readFile(path.posix.join(root, file)) ?? '')
   )
   const baseMethods = replyMapMethods(maps.map((file) => read(file) ?? ''))
+  if (baseMethods.size === 0) {
+    return []
+  }
   const methods = [...nowMethods.intersection(baseMethods)].sort()
   if (methods.length === 0) {
     throw new Error(

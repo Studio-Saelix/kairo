@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 import { isTelemetryEnabled, track } from '../../../telemetry/client'
 import { legacyJournalRetirementSchema } from '#shared/telemetry/schemas/telemetry-legacy-journal-retirement-schema'
 import { setLegacyJournalRetirementHost } from './journal-legacy-retirement-outcome'

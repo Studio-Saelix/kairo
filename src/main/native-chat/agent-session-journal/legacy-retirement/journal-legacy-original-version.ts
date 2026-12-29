@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 import { JournalLegacyRetentionError } from './journal-legacy-retention-error'
 import { readStoredQueuedMessageRow } from '../queued-messages/queued-message-stored-row'
 import { isUnsettledQueuedMessage } from '../queued-messages/queued-message-table'

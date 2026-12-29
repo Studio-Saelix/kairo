@@ -85,7 +85,9 @@ function toApplied(row: Row): AppliedMigration {
 
 async function readApplied(tx: Queryable): Promise<AppliedMigration[]> {
   const exists = await tx.query("SELECT to_regclass('schema_migrations') IS NOT NULL AS present")
-  if (exists.rows[0]?.present !== true) return []
+  if (exists.rows[0]?.present !== true) {
+    return []
+  }
   const result = await tx.query(
     'SELECT version, name, checksum FROM schema_migrations ORDER BY version'
   )
@@ -109,7 +111,9 @@ export type MigrateResult = { plan: MigrationPlan; appliedNow: number[] }
 // applies the file and its ledger row or rolls back completely.
 function isRetryable(error: unknown): boolean {
   const code = (error as { code?: unknown }).code
-  if (code === '40001' || code === '40P01') return true
+  if (code === '40001' || code === '40P01') {
+    return true
+  }
   return (
     code === 'XX000' &&
     /tuple concurrently updated|deadlock detected/i.test(String((error as Error).message))
@@ -125,10 +129,14 @@ export async function migrate(
 ): Promise<MigrateResult> {
   const plan = await db.withTransaction(async (tx) => {
     await tx.query('SELECT pg_advisory_xact_lock($1)', [MIGRATION_LOCK_KEY])
-    if (!options.dryRun) await tx.query(CREATE_LEDGER)
+    if (!options.dryRun) {
+      await tx.query(CREATE_LEDGER)
+    }
     return planMigrations(files, await readApplied(tx))
   })
-  if (options.dryRun) return { plan, appliedNow: [] }
+  if (options.dryRun) {
+    return { plan, appliedNow: [] }
+  }
 
   const appliedNow: number[] = []
   for (const migration of plan.pending) {
@@ -158,7 +166,9 @@ async function applyOnce(
         const existing = await tx.query('SELECT 1 FROM schema_migrations WHERE version = $1', [
           migration.version
         ])
-        if (existing.rows.length > 0) return false
+        if (existing.rows.length > 0) {
+          return false
+        }
         await tx.query(migration.sql)
         // ON CONFLICT keeps the ledger write idempotent even if a lock is ever bypassed.
         const ledger = await tx.query(
@@ -169,7 +179,9 @@ async function applyOnce(
         return (ledger.rowCount ?? 0) > 0
       })
     } catch (error) {
-      if (attempt >= MIGRATION_ATTEMPTS || !isRetryable(error)) throw error
+      if (attempt >= MIGRATION_ATTEMPTS || !isRetryable(error)) {
+        throw error
+      }
       logger?.warn('migration retried after a concurrent catalog change', {
         version: migration.version,
         attempt
@@ -188,7 +200,9 @@ export function describePlan(plan: MigrationPlan): string {
   lines.push(
     ...plan.pending.map((m) => `  pending  ${label(m)}  sha256:${m.checksum.slice(0, 12)}`)
   )
-  if (plan.pending.length === 0) lines.push('  (up to date)')
+  if (plan.pending.length === 0) {
+    lines.push('  (up to date)')
+  }
   return lines.join('\n')
 }
 
@@ -203,7 +217,9 @@ async function main(argv: readonly string[]): Promise<number> {
   try {
     databaseUrl = parseDatabaseUrl(process.env)
   } catch (error) {
-    if (!(error instanceof ConfigError)) throw error
+    if (!(error instanceof ConfigError)) {
+      throw error
+    }
     process.stderr.write(`${error.message}\n`)
     return 1
   }

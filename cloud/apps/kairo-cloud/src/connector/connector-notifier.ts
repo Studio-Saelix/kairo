@@ -14,10 +14,7 @@ export type DeliveryNotifier = Readonly<{
 }>
 
 // One shared LISTEN connection: a poll waits on it instead of holding a pooled client or a transaction.
-export function createDeliveryNotifier(
-  connectionString: string,
-  logger: Logger
-): DeliveryNotifier {
+export function createDeliveryNotifier(connectionString: string, logger: Logger): DeliveryNotifier {
   let client: pg.Client | null = null
   let connecting: Promise<void> | null = null
   let closed = false
@@ -25,7 +22,8 @@ export function createDeliveryNotifier(
   const consoleListeners = new Map<string, Set<() => void>>()
 
   const tellConsoles = (accountId?: string): void => {
-    const told = accountId === undefined ? [...consoleListeners.values()] : [consoleListeners.get(accountId)]
+    const told =
+      accountId === undefined ? [...consoleListeners.values()] : [consoleListeners.get(accountId)]
     for (const set of told) {
       for (const listener of set ?? []) {
         listener()
@@ -35,19 +33,29 @@ export function createDeliveryNotifier(
 
   const resolveKey = (key: string): void => {
     const set = waiters.get(key)
-    if (!set) return
+    if (!set) {
+      return
+    }
     waiters.delete(key)
-    for (const resolve of set) resolve()
+    for (const resolve of set) {
+      resolve()
+    }
   }
 
   const resolveAll = (): void => {
     const all = [...waiters.values()]
     waiters.clear()
-    for (const set of all) for (const resolve of set) resolve()
+    for (const set of all) {
+      for (const resolve of set) {
+        resolve()
+      }
+    }
   }
 
   const connect = async (): Promise<void> => {
-    if (closed || client) return
+    if (closed || client) {
+      return
+    }
     if (!connecting) {
       connecting = (async () => {
         const next = new pg.Client({
@@ -55,14 +63,18 @@ export function createDeliveryNotifier(
           application_name: 'kairo-cloud-notify'
         })
         next.on('notification', (message) => {
-          if (message.channel === DELIVERY_CHANNEL && message.payload) resolveKey(message.payload)
+          if (message.channel === DELIVERY_CHANNEL && message.payload) {
+            resolveKey(message.payload)
+          }
           if (message.channel === CONSOLE_CHANNEL && message.payload) {
             tellConsoles(message.payload)
           }
         })
         next.on('error', (error) => {
           logger.warn('delivery listener failed', errorFields(error))
-          if (client === next) client = null
+          if (client === next) {
+            client = null
+          }
           resolveAll()
           void reconnectForConsoles()
           // Drop the broken socket instead of leaking it for the life of the process.
@@ -112,9 +124,13 @@ export function createDeliveryNotifier(
       }
     },
     async wait(key, timeoutMs) {
-      if (closed) return
+      if (closed) {
+        return
+      }
       await connect()
-      if (closed) return
+      if (closed) {
+        return
+      }
       await new Promise<void>((resolve) => {
         const set = waiters.get(key) ?? new Set<() => void>()
         waiters.set(key, set)
@@ -122,7 +138,9 @@ export function createDeliveryNotifier(
         const finish = (): void => {
           clearTimeout(timer)
           set.delete(finish)
-          if (set.size === 0) waiters.delete(key)
+          if (set.size === 0) {
+            waiters.delete(key)
+          }
           resolve()
         }
         set.add(finish)

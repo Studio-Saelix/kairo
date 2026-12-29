@@ -59,6 +59,7 @@ function hostKeyPair(): {
   return { privateKey, x: jwk.x }
 }
 
+// oxlint-disable-next-line typescript/no-explicit-any -- SAFETY: test JSON payloads are asserted through these dynamic records.
 type Json = Record<string, any>
 
 describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
@@ -78,10 +79,14 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
   let accountA: string
   let accountB: string
 
-  const withHost = (host: string, init: RequestInit = {}): RequestInit => ({
-    ...init,
-    headers: { host, ...((init.headers as Record<string, string> | undefined) ?? {}) }
-  })
+  const withHost = (host: string, init: RequestInit = {}): RequestInit => {
+    const headers: Record<string, string> = {}
+    if (init.headers) {
+      Object.assign(headers, init.headers)
+    }
+    headers.host = host
+    return { ...init, headers }
+  }
 
   const request = async (path: string, init: RequestInit = {}): Promise<Response> =>
     app.request(new URL(path, ISSUER), withHost('127.0.0.1:8080', init))
@@ -118,9 +123,13 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     const raw = response.headers
       .getSetCookie()
       .find((value) => value.startsWith('__Host-kairo-console='))
-    if (!raw) return
+    if (!raw) {
+      return
+    }
     const pair = raw.split(';')[0] as string
-    if (!pair.endsWith('=')) signed.cookie = pair
+    if (!pair.endsWith('=')) {
+      signed.cookie = pair
+    }
   }
 
   async function sessionGet(
@@ -128,13 +137,12 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     path: string,
     init: RequestInit = {}
   ): Promise<Response> {
-    const response = await request(path, {
-      ...init,
-      headers: {
-        ...((init.headers as Record<string, string> | undefined) ?? {}),
-        cookie: signed.cookie
-      }
-    })
+    const headers: Record<string, string> = {}
+    if (init.headers) {
+      Object.assign(headers, init.headers)
+    }
+    headers.cookie = signed.cookie
+    const response = await request(path, { ...init, headers })
     adoptCookie(signed, response)
     return response
   }
@@ -146,7 +154,14 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
       db,
       expectedMigration,
       logger,
-      identity: createIdentityRoutes({ db, logger, config: overrides, keys, encryptionKey, now: () => clock }),
+      identity: createIdentityRoutes({
+        db,
+        logger,
+        config: overrides,
+        keys,
+        encryptionKey,
+        now: () => clock
+      }),
       console: createConsoleRoutes({
         db,
         logger,
@@ -190,7 +205,9 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     expect(csrf).toBeTruthy()
 
     const form = new URLSearchParams()
-    for (const [key, value] of authorizeUrl.searchParams) form.set(key, value)
+    for (const [key, value] of authorizeUrl.searchParams) {
+      form.set(key, value)
+    }
     form.set('csrf', csrf as string)
     form.set('decision', 'approve')
     form.set('email', email)
@@ -206,7 +223,7 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     })
     expect(approval.status).toBe(302)
     const callbackUrl = new URL(approval.headers.get('location') as string)
-    const raw = decodeURIComponent((loginCookie.split('=').slice(1).join('=')))
+    const raw = decodeURIComponent(loginCookie.split('=').slice(1).join('='))
     const [payload] = raw.split('.')
     const parsed = JSON.parse(Buffer.from(payload as string, 'base64url').toString('utf8'))
     return {
@@ -243,8 +260,12 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
       'content-type': 'application/json',
       cookie: signed.cookie
     }
-    if (options.origin !== null) headers.origin = options.origin ?? ISSUER
-    if (options.token !== null) headers['x-kairo-csrf'] = options.token ?? signed.csrf
+    if (options.origin !== null) {
+      headers.origin = options.origin ?? ISSUER
+    }
+    if (options.token !== null) {
+      headers['x-kairo-csrf'] = options.token ?? signed.csrf
+    }
     return request(path, {
       method: 'POST',
       headers,
@@ -308,7 +329,9 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     await db?.close()
     await admin?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`)
     await admin?.close()
-    if (root !== undefined) await rm(root, { recursive: true, force: true })
+    if (root !== undefined) {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 
   beforeEach(async () => {
@@ -419,23 +442,17 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     const out = await action(signed, '/admin/sign-out')
     expect(out.status).toBe(204)
     expect((await sessionGet(signed, '/admin')).status).toBe(302)
-    expect(
-      (await sessionGet(signed, '/admin/api/hosts')).status
-    ).toBe(401)
+    expect((await sessionGet(signed, '/admin/api/hosts')).status).toBe(401)
 
     signed = await consoleSignIn('a@example.test', SECRET_A)
     await db.query('UPDATE session_families SET revoked_at = now()')
     expect((await sessionGet(signed, '/admin')).status).toBe(302)
-    expect(
-      (await sessionGet(signed, '/admin/api/hosts')).status
-    ).toBe(401)
+    expect((await sessionGet(signed, '/admin/api/hosts')).status).toBe(401)
 
     signed = await consoleSignIn('a@example.test', SECRET_A)
     await db.query('UPDATE accounts SET disabled_at = now() WHERE id = $1', [accountA])
     expect((await sessionGet(signed, '/admin')).status).toBe(302)
-    expect(
-      (await sessionGet(signed, '/admin/api/hosts')).status
-    ).toBe(401)
+    expect((await sessionGet(signed, '/admin/api/hosts')).status).toBe(401)
   })
 
   it('rejects a missing CSRF token or a foreign Origin without running the action', async () => {
@@ -488,19 +505,13 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     expect(await noTotp.json()).toEqual({ error: 'step_up_required' })
 
     const stale = totpAt(SECRET_A, clock - 10 * 60_000) as string
-    const staleDelete = await action(
-      signed,
-      `/admin/api/artifacts/${slug}/delete`,
-      { totp: stale }
-    )
+    const staleDelete = await action(signed, `/admin/api/artifacts/${slug}/delete`, { totp: stale })
     expect(staleDelete.status).toBe(403)
     expect(await staleDelete.json()).toEqual({ error: 'step_up_invalid' })
 
-    const staleRevoke = await action(
-      signed,
-      '/admin/api/machines/machine-a/revoke',
-      { totp: stale }
-    )
+    const staleRevoke = await action(signed, '/admin/api/machines/machine-a/revoke', {
+      totp: stale
+    })
     expect(staleRevoke.status).toBe(403)
     expect(
       (await db.query('SELECT deleted_at FROM artifacts WHERE slug = $1', [slug])).rows[0]
@@ -511,11 +522,9 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
         ?.revoked_at
     ).toBeNull()
 
-    const deleted = await action(
-      signed,
-      `/admin/api/artifacts/${slug}/delete`,
-      { totp: freshTotp(SECRET_A) }
-    )
+    const deleted = await action(signed, `/admin/api/artifacts/${slug}/delete`, {
+      totp: freshTotp(SECRET_A)
+    })
     expect(deleted.status).toBe(200)
     expect(await deleted.json()).toEqual({ deleted: true, slug })
     expect(
@@ -524,21 +533,15 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     ).not.toBeNull()
     expect(await blobs.readPage({ accountId: accountA, slug, version: 1 })).toBeNull()
 
-    const second = await action(
-      signed,
-      `/admin/api/artifacts/${slug}/delete`,
-      { totp: freshTotp(SECRET_A) }
-    )
+    const second = await action(signed, `/admin/api/artifacts/${slug}/delete`, {
+      totp: freshTotp(SECRET_A)
+    })
     expect(second.status).toBe(404)
     expect(await second.json()).toEqual({ error: 'artifact_not_found' })
 
     await insertMachine(accountA, 'machine-b')
     const totp = freshTotp(SECRET_A)
-    const revoked = await action(
-      signed,
-      '/admin/api/machines/machine-a/revoke',
-      { totp }
-    )
+    const revoked = await action(signed, '/admin/api/machines/machine-a/revoke', { totp })
     expect(revoked.status).toBe(200)
     expect(await revoked.json()).toEqual({ revoked: true, machineId: 'machine-a' })
     expect(
@@ -551,11 +554,7 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     ).not.toBeNull()
 
     // The same step cannot authorise a second action, even for a different machine.
-    const replay = await action(
-      signed,
-      '/admin/api/machines/machine-b/revoke',
-      { totp }
-    )
+    const replay = await action(signed, '/admin/api/machines/machine-b/revoke', { totp })
     expect(replay.status).toBe(403)
     expect(await replay.json()).toEqual({ error: 'step_up_invalid' })
     expect(
@@ -622,11 +621,9 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
       })
 
     expect((await mint('machine-a')).status).toBe(200)
-    const revoked = await action(
-      signed,
-      '/admin/api/machines/machine-a/revoke',
-      { totp: freshTotp(SECRET_A) }
-    )
+    const revoked = await action(signed, '/admin/api/machines/machine-a/revoke', {
+      totp: freshTotp(SECRET_A)
+    })
     expect(revoked.status).toBe(200)
     const after = await mint('machine-a')
     // Its sign-in ended with it, so not even the account's own routes answer.
@@ -638,44 +635,108 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     await insertMachine(accountA, 'machine-a')
     await insertMachine(accountB, 'machine-b')
     for (const [accountId, machineId, hostName, botId, botName, member, event, kind, payload] of [
-      [accountA, 'machine-a', 'host-alpha', 'bot-a', 'alpha-bot', 'member-a-secret', 'pr_opened', 'alpha_delivery_kind', 'alpha-delivery-payload'],
-      [accountB, 'machine-b', 'host-beta', 'bot-b', 'beta-bot', 'member-b-secret', 'beta_event', 'beta_delivery_kind', 'beta-delivery-payload']
+      [
+        accountA,
+        'machine-a',
+        'host-alpha',
+        'bot-a',
+        'alpha-bot',
+        'member-a-secret',
+        'pr_opened',
+        'alpha_delivery_kind',
+        'alpha-delivery-payload'
+      ],
+      [
+        accountB,
+        'machine-b',
+        'host-beta',
+        'bot-b',
+        'beta-bot',
+        'member-b-secret',
+        'beta_event',
+        'beta_delivery_kind',
+        'beta-delivery-payload'
+      ]
     ] as const) {
       await db.query(
         `INSERT INTO connector_hosts (account_id, machine_id, hello_rev, hello_received_at, hello, last_poll_at)
          VALUES ($1, $2, 1, now(), $3::jsonb, now())`,
-        [accountId, machineId, JSON.stringify({ hostName, platform: 'linux', runtime: 'serve', orcaVersion: '1.0.0', ownerName: 'Owner' })]
+        [
+          accountId,
+          machineId,
+          JSON.stringify({
+            hostName,
+            platform: 'linux',
+            runtime: 'serve',
+            orcaVersion: '1.0.0',
+            ownerName: 'Owner'
+          })
+        ]
       )
       await db.query(
         `INSERT INTO host_bots (account_id, machine_id, bot_id, record)
          VALUES ($1, $2, $3, $4::jsonb)`,
-        [accountId, machineId, botId, JSON.stringify({ id: botId, name: botName, agent: 'claude', paused: false, members: [member] })]
+        [
+          accountId,
+          machineId,
+          botId,
+          JSON.stringify({
+            id: botId,
+            name: botName,
+            agent: 'claude',
+            paused: false,
+            members: [member]
+          })
+        ]
       )
       await db.query(
         `INSERT INTO host_triggers (account_id, machine_id, trigger_id, automation_id, source, event, rule)
          VALUES ($1, $2, $3, $4, 'github', $5, $6::jsonb)`,
-        [accountId, machineId, `trigger-${botId}`, `automation-${botId}`, event, JSON.stringify({ id: `trigger-${botId}`, source: 'github', event, from: [member] })]
+        [
+          accountId,
+          machineId,
+          `trigger-${botId}`,
+          `automation-${botId}`,
+          event,
+          JSON.stringify({ id: `trigger-${botId}`, source: 'github', event, from: [member] })
+        ]
       )
       await db.query(
         `INSERT INTO deliveries
            (account_id, machine_id, conversation_key, seq, kind, dedupe_key, payload, state, expires_at, settled_at)
          VALUES ($1, $2, $3, 1, $4, $5, $6::jsonb, 'done', now() + interval '1 hour', now())`,
-        [accountId, machineId, `conversation-${machineId}`, kind, `dedupe-${machineId}`, JSON.stringify({ secret: payload })]
+        [
+          accountId,
+          machineId,
+          `conversation-${machineId}`,
+          kind,
+          `dedupe-${machineId}`,
+          JSON.stringify({ secret: payload })
+        ]
       )
       await db.query(
         `INSERT INTO github_links (account_id, github_user_id, login) VALUES ($1, $2, $3)`,
-        [accountId, accountId === accountA ? 1001 : 1002, accountId === accountA ? 'github-a' : 'github-b']
+        [
+          accountId,
+          accountId === accountA ? 1001 : 1002,
+          accountId === accountA ? 'github-a' : 'github-b'
+        ]
       )
       await db.query(
         `INSERT INTO github_installations
            (installation_id, account_id, github_user_id, target_type, target_login)
          VALUES ($1, $2, $3, 'Organization', $4)`,
-        [accountId === accountA ? 9001 : 9002, accountId, accountId === accountA ? 1001 : 1002, accountId === accountA ? 'target-a' : 'target-b']
+        [
+          accountId === accountA ? 9001 : 9002,
+          accountId,
+          accountId === accountA ? 1001 : 1002,
+          accountId === accountA ? 'target-a' : 'target-b'
+        ]
       )
-      await db.query(
-        'INSERT INTO audit_events (account_id, kind) VALUES ($1, $2)',
-        [accountId, accountId === accountA ? 'alpha_audit' : 'beta_audit']
-      )
+      await db.query('INSERT INTO audit_events (account_id, kind) VALUES ($1, $2)', [
+        accountId,
+        accountId === accountA ? 'alpha_audit' : 'beta_audit'
+      ])
     }
     await insertArtifact(accountA, newArtifactSlug(), 'alpha-artifact')
     await insertArtifact(accountB, newArtifactSlug(), 'beta-artifact')
@@ -707,7 +768,9 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
       const response = await sessionGet(signed, path)
       expect(response.status, path).toBe(200)
       const text = await response.text()
-      for (const marker of foreignMarkers) expect(text, `${path} leaked ${marker}`).not.toContain(marker)
+      for (const marker of foreignMarkers) {
+        expect(text, `${path} leaked ${marker}`).not.toContain(marker)
+      }
       // Member lists and delivery payloads are never part of any response.
       expect(text, path).not.toContain('member-a-secret')
       expect(text, path).not.toContain('alpha-delivery-payload')
@@ -716,7 +779,9 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     expect(await (await sessionGet(signed, '/admin/api/hosts')).text()).toContain('machine-a')
     expect(await (await sessionGet(signed, '/admin/api/bots')).text()).toContain('alpha-bot')
     expect(await (await sessionGet(signed, '/admin/api/github')).text()).toContain('github-a')
-    expect(await (await sessionGet(signed, '/admin/api/deliveries')).text()).toContain('alpha_delivery_kind')
+    expect(await (await sessionGet(signed, '/admin/api/deliveries')).text()).toContain(
+      'alpha_delivery_kind'
+    )
     expect(await (await sessionGet(signed, '/admin/api/audit')).text()).toContain('alpha_audit')
   })
 
@@ -727,10 +792,12 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     await insertMachine(accountA, 'machine-a')
 
     expect(
-      (await action(signed, `/admin/api/artifacts/${slug}/delete`, { totp: freshTotp(SECRET_A) })).status
+      (await action(signed, `/admin/api/artifacts/${slug}/delete`, { totp: freshTotp(SECRET_A) }))
+        .status
     ).toBe(200)
     expect(
-      (await action(signed, '/admin/api/machines/machine-a/revoke', { totp: freshTotp(SECRET_A) })).status
+      (await action(signed, '/admin/api/machines/machine-a/revoke', { totp: freshTotp(SECRET_A) }))
+        .status
     ).toBe(200)
 
     const rows = await db.query(
@@ -773,9 +840,7 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
   })
 
   const consoleCookieOf = (response: Response): string | undefined =>
-    response.headers
-      .getSetCookie()
-      .find((value) => value.startsWith('__Host-kairo-console='))
+    response.headers.getSetCookie().find((value) => value.startsWith('__Host-kairo-console='))
 
   const storedTokenHash = async (): Promise<string> =>
     String(
@@ -896,13 +961,17 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
     await insertMachine(accountA, 'machine-a')
 
     const totp = freshTotp(SECRET_A)
-    const missing = await action(signed, `/admin/api/artifacts/${newArtifactSlug()}/delete`, { totp })
+    const missing = await action(signed, `/admin/api/artifacts/${newArtifactSlug()}/delete`, {
+      totp
+    })
     expect(missing.status).toBe(404)
     const deleted = await action(signed, `/admin/api/artifacts/${slug}/delete`, { totp })
     expect(deleted.status).toBe(200)
 
     const second = freshTotp(SECRET_A)
-    const missingMachine = await action(signed, '/admin/api/machines/absent/revoke', { totp: second })
+    const missingMachine = await action(signed, '/admin/api/machines/absent/revoke', {
+      totp: second
+    })
     expect(missingMachine.status).toBe(404)
     const revoked = await action(signed, '/admin/api/machines/machine-a/revoke', { totp: second })
     expect(revoked.status).toBe(200)
@@ -954,9 +1023,10 @@ describe.skipIf(!databaseUrl)('console against PostgreSQL', () => {
       .replaceAll('<account-uuid>', accountA)
     await db.query(sql)
 
-    const sessions = await db.query('SELECT revoked_at FROM console_sessions WHERE account_id = $1', [
-      accountA
-    ])
+    const sessions = await db.query(
+      'SELECT revoked_at FROM console_sessions WHERE account_id = $1',
+      [accountA]
+    )
     expect(sessions.rows).toHaveLength(2)
     expect(sessions.rows.every((row) => row.revoked_at !== null)).toBe(true)
     expect(

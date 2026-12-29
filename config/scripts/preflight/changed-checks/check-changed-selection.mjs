@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { affectsLocalizationExtraction } from '../../localization/extraction-policy/localization-extraction-change-scope.mjs'
+import { COLOCATED_TEST_STEMS } from './colocated-test-stems.mjs'
 import {
   classifyPrJobs,
   isDocsOnlyPath
@@ -22,18 +23,6 @@ const FULL_SUITE_TRIGGER =
 // Only module-graph files can make Vitest's `related` selection meaningful.
 const IMPORTABLE = /\.(?:[cm]?[jt]sx?|json|css|scss|svg|html|wasm|ya?ml|txt|sql)$/
 const UNIT_TEST_FILE = /\.test\.[cm]?[jt]sx?$/
-const COLOCATED_TEST_STEMS = new Map([
-  ['config/scripts/preflight/changed-checks/check-changed-mobile-tests.mjs', 'check-changed'],
-  // The collector's rules live beside it; their fixture suite is the collector's.
-  [
-    'config/scripts/static-analysis/ratchets/react-compiler/mobile-module-graph.mjs',
-    'check-mobile-react-compiler-hazard-ratchet'
-  ],
-  [
-    'config/scripts/static-analysis/ratchets/react-compiler/react-compiler-render-ownership-hazards.mjs',
-    'check-mobile-react-compiler-hazard-ratchet'
-  ]
-])
 
 const SOURCE_ROOTS = ['src/', 'mobile/', 'tests/', 'config/']
 const TEST_FILE = /\.(?:test|spec|e2e|bench)\.[cm]?[jt]sx?$/

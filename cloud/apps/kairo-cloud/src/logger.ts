@@ -11,7 +11,9 @@ export type Logger = {
 
 // Only the class, message and code: driver errors can carry connection strings in other fields.
 export function errorFields(error: unknown): LogFields {
-  if (!(error instanceof Error)) return { error: String(error) }
+  if (!(error instanceof Error)) {
+    return { error: String(error) }
+  }
   const code = (error as { code?: unknown }).code
   return {
     error: { name: error.name, message: error.message, ...(code === undefined ? {} : { code }) }
@@ -27,7 +29,9 @@ export function createLogger(
   const emit =
     (entryLevel: LogLevel) =>
     (msg: string, fields: LogFields = {}): void => {
-      if (LOG_LEVELS.indexOf(entryLevel) < threshold) return
+      if (LOG_LEVELS.indexOf(entryLevel) < threshold) {
+        return
+      }
       write(
         JSON.stringify({
           level: entryLevel,

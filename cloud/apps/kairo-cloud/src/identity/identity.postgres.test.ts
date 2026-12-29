@@ -1,7 +1,15 @@
 import { createHash, generateKeyPairSync, randomBytes, sign } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { SigningKey, SigningKeys } from '../auth/signing-keys.js'
-import { ACCESS_AUDIENCE, CONNECTOR_AUDIENCE, CONNECTOR_PURPOSE, SESSION_PURPOSE, loadSigningKeys, signJwt, verifyJwt } from '../auth/signing-keys.js'
+import {
+  ACCESS_AUDIENCE,
+  CONNECTOR_AUDIENCE,
+  CONNECTOR_PURPOSE,
+  SESSION_PURPOSE,
+  loadSigningKeys,
+  signJwt,
+  verifyJwt
+} from '../auth/signing-keys.js'
 import { hashPassword } from '../auth/password.js'
 import { FailureBackoff } from '../auth/rate-limit.js'
 import { decodeEncryptionKey, sealSecret } from '../auth/secret-box.js'
@@ -45,6 +53,7 @@ function hostKeyPair(): {
   return { privateKey, x: jwk.x }
 }
 
+// oxlint-disable-next-line typescript/no-explicit-any -- SAFETY: test JSON payloads are asserted through these dynamic records.
 type Json = Record<string, any>
 
 describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
@@ -63,10 +72,16 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
 
   beforeAll(async () => {
     const url = new URL(databaseUrl as string)
-    admin = createDatabase(url.href, createLogger('error', () => {}))
+    admin = createDatabase(
+      url.href,
+      createLogger('error', () => {})
+    )
     await admin.query(`CREATE SCHEMA ${schema}`)
     url.searchParams.set('options', `-c search_path=${schema},public`)
-    db = createDatabase(url.href, createLogger('error', () => {}))
+    db = createDatabase(
+      url.href,
+      createLogger('error', () => {})
+    )
 
     const signingMaterial = p256Material()
     const encryptionKeyBase64 = randomBytes(32).toString('base64')
@@ -101,7 +116,7 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
       [EMAIL, 'Owner', passwordHash, sealSecret(encryptionKey, TOTP_SECRET)]
     )
     accountId = String(inserted.rows[0]?.id)
-    await createTeamFor(db, { accountId: accountId, name: null, fallbackName: 'Team' })
+    await createTeamFor(db, { accountId, name: null, fallbackName: 'Team' })
     clock = Date.now()
     logs = []
     const logger: Logger = createLogger('debug', (line) => logs.push(line))
@@ -341,7 +356,7 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
   })
 
   it('rejects a mismatched redirect, state, nonce and local profile id', async () => {
-    const mismatches: Array<Record<string, string>> = [
+    const mismatches: Record<string, string>[] = [
       { redirectUri: 'http://127.0.0.1:49153/auth/callback' },
       { state: 'other-state' },
       { nonce: 'other-nonce' },
@@ -370,7 +385,11 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
   })
 
   it('rejects a foreign redirect URI without redirecting to it', async () => {
-    for (const redirect of ['https://evil.test/auth/callback', 'http://127.0.0.1:1/other', 'http://localhost:49152/auth/callback']) {
+    for (const redirect of [
+      'https://evil.test/auth/callback',
+      'http://127.0.0.1:1/other',
+      'http://localhost:49152/auth/callback'
+    ]) {
       const response = await app.request(
         `/v1/desktop/auth/authorize?${authorizeParams({ redirect_uri: redirect }).toString()}`
       )
@@ -500,7 +519,12 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
   it('rejects forged, expired and wrong-audience JWTs', async () => {
     const signedIn = await signIn()
     const foreign = loadSigningKeys({ kid: 'foreign', material: p256Material() }, undefined)
-    const forge = (options: { audience?: string; purpose?: string; issuer?: string; now?: number }) =>
+    const forge = (options: {
+      audience?: string
+      purpose?: string
+      issuer?: string
+      now?: number
+    }) =>
       signJwt(foreign, {
         audience: options.audience ?? ACCESS_AUDIENCE,
         purpose: options.purpose ?? SESSION_PURPOSE,
@@ -563,14 +587,15 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     expect(verified.sub).toBe(signedIn.session.cloud.userId)
     expect(verified.mid).toBe('machine-1')
 
-    const machine = await db.query('SELECT last_seen_at FROM machines WHERE account_id = $1 AND machine_id = $2', [
-      accountId,
-      'machine-1'
-    ])
+    const machine = await db.query(
+      'SELECT last_seen_at FROM machines WHERE account_id = $1 AND machine_id = $2',
+      [accountId, 'machine-1']
+    )
     expect(machine.rows[0]?.last_seen_at).not.toBeNull()
     const bound = await db.query("SELECT detail FROM audit_events WHERE kind = 'host_key_bound'")
     expect(bound.rows).toHaveLength(1)
-    expect((bound.rows[0]?.detail as Json).reset).toBe(false)
+    const detail = bound.rows[0]?.detail as Json | undefined
+    expect(detail?.reset).toBe(false)
   })
 
   it('answers a stale host proof with serverTime', async () => {
@@ -619,18 +644,31 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     expect((await mint(signedIn.session, 'machine-1', proof(first, 'machine-1'))).status).toBe(200)
 
     // An unrelated sign-in refreshes accounts.last_login_at but must not make this old session fresh.
-    await db.query("UPDATE sessions SET created_at = now() - interval '11 minutes' WHERE account_id = $1", [accountId])
+    await db.query(
+      "UPDATE sessions SET created_at = now() - interval '11 minutes' WHERE account_id = $1",
+      [accountId]
+    )
     clock += 30_000
     await signIn()
-    const stale = await mint(signedIn.session, 'machine-1', proof(replacement, 'machine-1', { mode: 'reset' }))
+    const stale = await mint(
+      signedIn.session,
+      'machine-1',
+      proof(replacement, 'machine-1', { mode: 'reset' })
+    )
     expect(stale.status).toBe(403)
     expect(((await stale.json()) as Json).error).toBe('recent_sign_in_required')
 
     clock += 30_000
     const fresh = await signIn()
-    const reset = await mint(fresh.session, 'machine-1', proof(replacement, 'machine-1', { mode: 'reset' }))
+    const reset = await mint(
+      fresh.session,
+      'machine-1',
+      proof(replacement, 'machine-1', { mode: 'reset' })
+    )
     expect(reset.status).toBe(200)
-    expect((await mint(fresh.session, 'machine-1', proof(replacement, 'machine-1'))).status).toBe(200)
+    expect((await mint(fresh.session, 'machine-1', proof(replacement, 'machine-1'))).status).toBe(
+      200
+    )
   })
 
   it('refuses a machine revoked mid-session', async () => {
@@ -647,7 +685,11 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     const signedIn = await signIn()
     const session = signedIn.session
 
-    const capabilities = await post('/v1/desktop/auth/capabilities', {}, bearer(session.accessToken))
+    const capabilities = await post(
+      '/v1/desktop/auth/capabilities',
+      {},
+      bearer(session.accessToken)
+    )
     expect(capabilities.status).toBe(200)
     const capabilityBody = (await capabilities.json()) as Json
     expect(capabilityBody.cloud.userId).toBe(accountId)
@@ -663,9 +705,15 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     const updated = (await profile.json()) as Json
     expect(updated.cloud.displayName).toBe('Renamed Owner')
     // Profile rotates the access token; the previous jti is no longer current for this family.
-    expect((await post('/v1/desktop/auth/capabilities', {}, bearer(session.accessToken))).status).toBe(401)
+    expect(
+      (await post('/v1/desktop/auth/capabilities', {}, bearer(session.accessToken))).status
+    ).toBe(401)
 
-    const unknownOrg = await post('/v1/desktop/auth/org', { orgId: 'org-unknown' }, bearer(updated.accessToken))
+    const unknownOrg = await post(
+      '/v1/desktop/auth/org',
+      { orgId: 'org-unknown' },
+      bearer(updated.accessToken)
+    )
     expect(unknownOrg.status).toBe(404)
     expect(await unknownOrg.json()).toEqual({ error: 'unknown_org' })
 
@@ -766,9 +814,13 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     expect(bodies[0]?.refreshToken).toBe(bodies[1]?.refreshToken)
     const successor = bodies[0]?.refreshToken as string
 
-    const stored = await db.query('SELECT used_at FROM refresh_tokens WHERE token_hash = $1', [sha256(successor)])
+    const stored = await db.query('SELECT used_at FROM refresh_tokens WHERE token_hash = $1', [
+      sha256(successor)
+    ])
     expect(stored.rows[0]?.used_at).toBeNull()
-    const family = await db.query('SELECT revoked_at FROM session_families ORDER BY created_at DESC LIMIT 1')
+    const family = await db.query(
+      'SELECT revoked_at FROM session_families ORDER BY created_at DESC LIMIT 1'
+    )
     expect(family.rows[0]?.revoked_at).toBeNull()
   })
 
@@ -782,7 +834,9 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     const replay = await refresh(first)
     expect(replay.status).toBe(401)
     expect(await replay.json()).toEqual({ error: 'invalid_refresh_token' })
-    const family = await db.query('SELECT revoked_at, revoked_reason FROM session_families ORDER BY created_at DESC LIMIT 1')
+    const family = await db.query(
+      'SELECT revoked_at, revoked_reason FROM session_families ORDER BY created_at DESC LIMIT 1'
+    )
     expect(family.rows[0]?.revoked_at).not.toBeNull()
     expect(family.rows[0]?.revoked_reason).toBe('refresh_reuse')
   })
@@ -799,19 +853,27 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
 
     const replay = await refresh(second)
     expect(replay.status).toBe(401)
-    const family = await db.query('SELECT revoked_at FROM session_families ORDER BY created_at DESC LIMIT 1')
+    const family = await db.query(
+      'SELECT revoked_at FROM session_families ORDER BY created_at DESC LIMIT 1'
+    )
     expect(family.rows[0]?.revoked_at).not.toBeNull()
     expect((await refresh(third)).status).toBe(401)
 
     const audited = await db.query(
       "SELECT detail FROM audit_events WHERE kind = 'refresh_grace_replayed' ORDER BY id"
     )
-    expect(audited.rows.map((row) => (row.detail as Json).outcome)).toEqual(['accepted', 'rejected'])
+    expect(audited.rows.map((row) => (row.detail as Json).outcome)).toEqual([
+      'accepted',
+      'rejected'
+    ])
   })
 
   it('refuses a first host-key bind from a session older than ten minutes', async () => {
     const signedIn = await signIn()
-    await db.query("UPDATE sessions SET created_at = now() - interval '11 minutes' WHERE account_id = $1", [accountId])
+    await db.query(
+      "UPDATE sessions SET created_at = now() - interval '11 minutes' WHERE account_id = $1",
+      [accountId]
+    )
     const key = hostKeyPair()
     const response = await mint(signedIn.session, 'machine-unseen', proof(key, 'machine-unseen'))
     expect(response.status).toBe(403)
@@ -822,8 +884,12 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
 
   it('invalidates access tokens on logout and password reset', async () => {
     const first = await signIn()
-    expect((await post('/v1/desktop/auth/logout', { refreshToken: first.session.refreshToken })).status).toBe(204)
-    expect((await post('/v1/desktop/auth/capabilities', {}, bearer(first.session.accessToken))).status).toBe(401)
+    expect(
+      (await post('/v1/desktop/auth/logout', { refreshToken: first.session.refreshToken })).status
+    ).toBe(204)
+    expect(
+      (await post('/v1/desktop/auth/capabilities', {}, bearer(first.session.accessToken))).status
+    ).toBe(401)
     expect((await refresh(first.session.refreshToken)).status).toBe(401)
 
     clock += 30_000
@@ -832,13 +898,15 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
       await updatePasswordHash(tx, accountId, passwordHash)
       await revokeFamiliesForAccount(tx, accountId, 'password_reset')
     })
-    expect((await post('/v1/desktop/auth/capabilities', {}, bearer(second.session.accessToken))).status).toBe(401)
+    expect(
+      (await post('/v1/desktop/auth/capabilities', {}, bearer(second.session.accessToken))).status
+    ).toBe(401)
     expect((await refresh(second.session.refreshToken)).status).toBe(401)
   })
 
   it('answers an oversized body on every unauthenticated route with 413', async () => {
     const oversized = 'x'.repeat(1024 * 1024)
-    const attempts: Array<[string, string]> = [
+    const attempts: [string, string][] = [
       ['/v1/desktop/auth/refresh', 'application/json'],
       ['/v1/desktop/auth/session', 'application/json'],
       ['/v1/desktop/auth/authorize', 'application/x-www-form-urlencoded']
@@ -859,8 +927,14 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     const first = hostKeyPair()
     const second = hostKeyPair()
     expect((await mint(signedIn.session, 'machine-1', proof(first, 'machine-1'))).status).toBe(200)
-    expect((await mint(signedIn.session, 'machine-1', proof(second, 'machine-1', { mode: 'reset' }))).status).toBe(200)
-    expect((await mint(signedIn.session, 'machine-1', proof(first, 'machine-1', { mode: 'reset' }))).status).toBe(200)
+    expect(
+      (await mint(signedIn.session, 'machine-1', proof(second, 'machine-1', { mode: 'reset' })))
+        .status
+    ).toBe(200)
+    expect(
+      (await mint(signedIn.session, 'machine-1', proof(first, 'machine-1', { mode: 'reset' })))
+        .status
+    ).toBe(200)
     expect((await mint(signedIn.session, 'machine-1', proof(first, 'machine-1'))).status).toBe(200)
   })
 
@@ -886,9 +960,10 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
       mint(signedIn.session, 'machine-race', proof(key, 'machine-race'))
     ])
     expect(responses.map((response) => response.status)).toEqual([200, 200])
-    const keys = await db.query('SELECT count(*)::int AS count FROM host_keys WHERE machine_id = $1', [
-      'machine-race'
-    ])
+    const keys = await db.query(
+      'SELECT count(*)::int AS count FROM host_keys WHERE machine_id = $1',
+      ['machine-race']
+    )
     expect(keys.rows[0]?.count).toBe(1)
   })
 
@@ -915,7 +990,9 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
 
   it('rejects an authorization code whose stored client is no longer allowed', async () => {
     const obtained = await obtainCode()
-    await db.query("UPDATE auth_codes SET client_id = 'other-client' WHERE code_hash = $1", [sha256(obtained.code as string)])
+    await db.query("UPDATE auth_codes SET client_id = 'other-client' WHERE code_hash = $1", [
+      sha256(obtained.code as string)
+    ])
     const response = await exchange(obtained)
     expect(response.status).toBe(400)
     expect(await response.json()).toEqual({ error: 'invalid_grant' })
@@ -929,7 +1006,9 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
 
     const mismatch = await refresh(first, { 'user-agent': 'someone-else/1.0' })
     expect(mismatch.status).toBe(401)
-    const family = await db.query('SELECT revoked_at FROM session_families ORDER BY created_at DESC LIMIT 1')
+    const family = await db.query(
+      'SELECT revoked_at FROM session_families ORDER BY created_at DESC LIMIT 1'
+    )
     expect(family.rows[0]?.revoked_at).not.toBeNull()
     expect((await refresh(rotated.refreshToken as string, agent)).status).toBe(401)
   })
@@ -940,7 +1019,10 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
        VALUES ($1, $2, 'orca-desktop', 'challenge', $3, 'openid', now() - interval '1 minute')`,
       [randomBytes(32), accountId, REDIRECT]
     )
-    const family = await db.query('INSERT INTO session_families (account_id) VALUES ($1) RETURNING id', [accountId])
+    const family = await db.query(
+      'INSERT INTO session_families (account_id) VALUES ($1) RETURNING id',
+      [accountId]
+    )
     await db.query(
       `INSERT INTO refresh_tokens (family_id, token_hash, token_ciphertext, created_at, expires_at, used_at)
        VALUES ($1, $2, $3, now() - interval '10 minutes', now() - interval '1 minute', now() - interval '5 minutes')`,
@@ -955,18 +1037,27 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
       "INSERT INTO audit_events (account_id, kind, created_at) VALUES ($1, 'old_event', now() - interval '100 days')",
       [accountId]
     )
-    await db.query("INSERT INTO audit_events (account_id, kind) VALUES ($1, 'fresh_event')", [accountId])
+    await db.query("INSERT INTO audit_events (account_id, kind) VALUES ($1, 'fresh_event')", [
+      accountId
+    ])
 
     const counts = await runRetention(db)
     expect(counts.authCodes).toBe(1)
     expect(counts.refreshTokens).toBe(1)
     expect(counts.hostKeyNonces).toBe(1)
     // The app's daily sweep never touches audit rows, even as the owner connection.
-    expect((await db.query('SELECT count(*)::int AS count FROM audit_events')).rows[0]?.count).toBe(2)
+    expect((await db.query('SELECT count(*)::int AS count FROM audit_events')).rows[0]?.count).toBe(
+      2
+    )
     // The owner-run one-shot prunes them at the fixed 90-day retention.
     expect(await runAuditRetention(db)).toBe(1)
-    expect((await db.query('SELECT count(*)::int AS count FROM audit_events')).rows[0]?.count).toBe(1)
-    expect((await db.query("SELECT count(*)::int AS count FROM audit_events WHERE kind = 'fresh_event'")).rows[0]?.count).toBe(1)
+    expect((await db.query('SELECT count(*)::int AS count FROM audit_events')).rows[0]?.count).toBe(
+      1
+    )
+    expect(
+      (await db.query("SELECT count(*)::int AS count FROM audit_events WHERE kind = 'fresh_event'"))
+        .rows[0]?.count
+    ).toBe(1)
   })
 
   it('keeps tokens, codes, passwords and TOTP secrets out of logs', async () => {
@@ -974,7 +1065,9 @@ describe.skipIf(!databaseUrl)('identity against PostgreSQL', () => {
     const first = signedIn.session.refreshToken as string
     const rotated = (await (await refresh(first)).json()) as Json
     const key = hostKeyPair()
-    const minted = (await (await mint(rotated, 'machine-1', proof(key, 'machine-1'))).json()) as Json
+    const minted = (await (
+      await mint(rotated, 'machine-1', proof(key, 'machine-1'))
+    ).json()) as Json
 
     const joined = logs.join('\n')
     for (const secret of [

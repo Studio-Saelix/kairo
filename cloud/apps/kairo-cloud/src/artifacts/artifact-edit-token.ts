@@ -11,7 +11,9 @@ export function artifactEditTokenHash(token: string): Buffer {
 }
 
 export function editTokenMatches(presented: string | undefined, storedHash: Buffer): boolean {
-  if (!presented) return false
+  if (!presented) {
+    return false
+  }
   const presentedHash = artifactEditTokenHash(presented)
   return presentedHash.length === storedHash.length && timingSafeEqual(presentedHash, storedHash)
 }

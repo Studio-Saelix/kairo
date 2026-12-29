@@ -18,9 +18,13 @@ function refuse(reason: string): never {
 }
 
 export function multipartBoundary(contentType: string | undefined): string | null {
-  if (!contentType) return null
+  if (!contentType) {
+    return null
+  }
   const match = /^multipart\/form-data\s*;(.*)$/i.exec(contentType.trim())
-  if (!match) return null
+  if (!match) {
+    return null
+  }
   const boundary = /(?:^|;)\s*boundary=(?:"([^"]{1,70})"|([^;\s]{1,70}))(?:\s*;|\s*$)/i.exec(
     match[1] ?? ''
   )
@@ -41,17 +45,23 @@ class ChunkReader {
 
   private async fill(): Promise<boolean> {
     const next = await this.iterator.next()
-    if (next.done === true) return false
+    if (next.done === true) {
+      return false
+    }
     const chunk = Buffer.isBuffer(next.value) ? next.value : Buffer.from(next.value)
     this.total += chunk.length
-    if (this.total > this.maxBytes) refuse('body_too_large')
+    if (this.total > this.maxBytes) {
+      refuse('body_too_large')
+    }
     this.buffer = this.buffer.length === 0 ? chunk : Buffer.concat([this.buffer, chunk])
     return true
   }
 
   async readExact(length: number): Promise<Buffer> {
     while (this.buffer.length < length) {
-      if (!(await this.fill())) refuse('body_truncated')
+      if (!(await this.fill())) {
+        refuse('body_truncated')
+      }
     }
     const value = this.buffer.subarray(0, length)
     this.buffer = this.buffer.subarray(length)
@@ -62,13 +72,17 @@ class ChunkReader {
   async readUntil(delimiter: Buffer, limit: number): Promise<Buffer | null> {
     for (;;) {
       const index = this.buffer.indexOf(delimiter)
-      if (index >= 0) {
+      if (index !== -1) {
         const value = this.buffer.subarray(0, index)
         this.buffer = this.buffer.subarray(index + delimiter.length)
         return value
       }
-      if (this.buffer.length > limit) refuse('part_too_large')
-      if (!(await this.fill())) return null
+      if (this.buffer.length > limit) {
+        refuse('part_too_large')
+      }
+      if (!(await this.fill())) {
+        return null
+      }
     }
   }
 
@@ -81,11 +95,15 @@ class ChunkReader {
     let written = 0
     for (;;) {
       const index = this.buffer.indexOf(delimiter)
-      if (index >= 0) {
+      if (index !== -1) {
         const value = this.buffer.subarray(0, index)
         written += value.length
-        if (written > limit) refuse('file_too_large')
-        if (value.length > 0) await write(value)
+        if (written > limit) {
+          refuse('file_too_large')
+        }
+        if (value.length > 0) {
+          await write(value)
+        }
         this.buffer = this.buffer.subarray(index + delimiter.length)
         return { bytes: written, matched: true }
       }
@@ -94,11 +112,15 @@ class ChunkReader {
       if (safe > 0) {
         const value = this.buffer.subarray(0, safe)
         written += value.length
-        if (written > limit) refuse('file_too_large')
+        if (written > limit) {
+          refuse('file_too_large')
+        }
         await write(value)
         this.buffer = this.buffer.subarray(safe)
       }
-      if (!(await this.fill())) return { bytes: written, matched: false }
+      if (!(await this.fill())) {
+        return { bytes: written, matched: false }
+      }
     }
   }
 
@@ -110,7 +132,9 @@ class ChunkReader {
         }
         this.buffer = Buffer.alloc(0)
       }
-      if (!(await this.fill())) return
+      if (!(await this.fill())) {
+        return
+      }
     }
   }
 }
@@ -123,19 +147,31 @@ function parsePartHeaders(block: Buffer): Part {
   let contentType = ''
   for (const line of text.split('\r\n')) {
     const separator = line.indexOf(':')
-    if (separator <= 0) continue
+    if (separator <= 0) {
+      continue
+    }
     const name = line.slice(0, separator).trim().toLowerCase()
     const value = line.slice(separator + 1).trim()
-    if (name === 'content-disposition') disposition = value
-    if (name === 'content-type') contentType = value
+    if (name === 'content-disposition') {
+      disposition = value
+    }
+    if (name === 'content-type') {
+      contentType = value
+    }
   }
-  if (disposition === null) refuse('part_headers_invalid')
+  if (disposition === null) {
+    refuse('part_headers_invalid')
+  }
   const match = /^form-data\s*;(.*)$/i.exec(disposition)
-  if (match === null) refuse('part_headers_invalid')
+  if (match === null) {
+    refuse('part_headers_invalid')
+  }
   const parameters = match[1] ?? ''
   const field = /(?:^|;)\s*name="([^"]{1,128})"/.exec(parameters)
   const file = /(?:^|;)\s*filename="([^"]{1,255})"/.exec(parameters)
-  if (field === null || field[1] === undefined) refuse('part_headers_invalid')
+  if (field === null || field[1] === undefined) {
+    refuse('part_headers_invalid')
+  }
   return { name: field[1], filename: file?.[1] ?? null, contentType }
 }
 
@@ -158,22 +194,30 @@ export async function readUploadMultipart(input: {
   write: (chunk: Buffer) => Promise<void>
 }): Promise<UploadBodyResult> {
   const boundary = multipartBoundary(input.contentType)
-  if (boundary === null) refuse('content_type_invalid')
+  if (boundary === null) {
+    refuse('content_type_invalid')
+  }
   const reader = new ChunkReader(input.body, input.maxBytes)
   const delimiter = Buffer.from(`\r\n--${boundary}`, 'latin1')
   const leading = Buffer.from(`--${boundary}`, 'latin1')
 
   const open = await reader.readUntil(Buffer.from('\r\n'), 256)
-  if (open === null || !open.equals(leading)) refuse('multipart_invalid')
+  if (open === null || !open.equals(leading)) {
+    refuse('multipart_invalid')
+  }
 
   const fields: Record<string, string> = {}
   let file: { bytes: number } | null = null
 
   for (;;) {
     // The file must be the last part; a field or a second file after it is not the client's shape.
-    if (file !== null) refuse('multipart_order_invalid')
+    if (file !== null) {
+      refuse('multipart_order_invalid')
+    }
     const headerBlock = await reader.readUntil(Buffer.from('\r\n\r\n'), HEADER_LIMIT)
-    if (headerBlock === null) refuse('body_truncated')
+    if (headerBlock === null) {
+      refuse('body_truncated')
+    }
     const part = parsePartHeaders(headerBlock)
 
     if (part.name === 'file') {
@@ -181,14 +225,18 @@ export async function readUploadMultipart(input: {
         refuse('file_part_invalid')
       }
       const streamed = await reader.streamUntil(delimiter, input.maxFileBytes, input.write)
-      if (!streamed.matched) refuse('body_truncated')
+      if (!streamed.matched) {
+        refuse('body_truncated')
+      }
       file = { bytes: streamed.bytes }
     } else {
       if (Object.keys(fields).length >= MAX_FIELDS || fields[part.name] !== undefined) {
         refuse('field_invalid')
       }
       const value = await reader.readUntil(delimiter, FIELD_LIMIT)
-      if (value === null) refuse('body_truncated')
+      if (value === null) {
+        refuse('body_truncated')
+      }
       fields[part.name] = value.toString('utf8')
     }
 
@@ -197,9 +245,13 @@ export async function readUploadMultipart(input: {
       await reader.drain()
       break
     }
-    if (!next.equals(Buffer.from('\r\n'))) refuse('multipart_invalid')
+    if (!next.equals(Buffer.from('\r\n'))) {
+      refuse('multipart_invalid')
+    }
   }
 
-  if (file === null) refuse('file_part_missing')
+  if (file === null) {
+    refuse('file_part_missing')
+  }
   return { fields, bytes: file.bytes }
 }

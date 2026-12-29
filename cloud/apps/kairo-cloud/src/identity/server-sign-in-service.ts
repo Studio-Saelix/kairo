@@ -31,6 +31,7 @@ const text = (max: number) =>
     .string()
     .min(1)
     .max(max)
+    // oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
     .refine((value) => !/[\u0000-\u001f\u007f]/.test(value))
 
 const StartBody = z.object({
@@ -77,7 +78,10 @@ const randomToken = (): string =>
   Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url')
 // The alphabet has 32 letters, so no letter is likelier than another.
 const randomLetters = (count: number): string =>
-  Array.from(crypto.getRandomValues(new Uint8Array(count)), (byte) => CODE_ALPHABET[byte % 32]).join('')
+  Array.from(
+    crypto.getRandomValues(new Uint8Array(count)),
+    (byte) => CODE_ALPHABET[byte % 32]
+  ).join('')
 
 /** Lets a server that Kairo runs on ask to join an account, and a person decide (ADR-0013). */
 export function mountServerSignIn(router: Hono, deps: ServerSignInDeps): void {

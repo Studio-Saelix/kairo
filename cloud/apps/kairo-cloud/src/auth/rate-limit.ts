@@ -26,9 +26,11 @@ export class FailureBackoff {
   // Milliseconds the caller must wait, or 0 when the key may try now.
   retryAfterMs(key: string): number {
     const entry = this.entries.get(key)
-    if (!entry) return 0
+    if (!entry) {
+      return 0
+    }
     const remaining = entry.blockedUntil - this.now()
-    return remaining > 0 ? remaining : 0
+    return Math.max(remaining, 0)
   }
 
   recordFailure(key: string): void {
@@ -99,7 +101,9 @@ export class Semaphore {
         reject,
         timer: setTimeout(() => {
           const index = this.waiters.indexOf(waiter)
-          if (index >= 0) this.waiters.splice(index, 1)
+          if (index !== -1) {
+            this.waiters.splice(index, 1)
+          }
           reject(new SemaphoreBusyError('scrypt queue timed out'))
         }, this.timeoutMs)
       }
@@ -111,6 +115,8 @@ export class Semaphore {
   private release(): void {
     this.active -= 1
     const next = this.waiters.shift()
-    if (next) next.grant()
+    if (next) {
+      next.grant()
+    }
   }
 }

@@ -315,10 +315,9 @@ export class TaskStore extends OrchestrationStore {
   }
 
   getTaskCompletionGate(taskId: string): TaskCompletionGate | null {
+    const statement = this.db.prepare('SELECT * FROM task_completion_gates WHERE task_id = ?')
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns the row selected by the fixed query.
-    const row = this.db
-      .prepare('SELECT * FROM task_completion_gates WHERE task_id = ?')
-      .get(taskId) as TaskCompletionGateRow | undefined
+    const row = statement.get(taskId) as TaskCompletionGateRow | undefined
     return row === undefined ? null : exposeTaskCompletionGate(row)
   }
 

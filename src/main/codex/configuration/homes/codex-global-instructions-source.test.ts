@@ -66,7 +66,7 @@ it.each([
   mkdirSync(source, { recursive: true })
   writeFileSync(join(source, 'AGENTS.md'), 'private account A instructions\n')
   if (marked) {
-    writeFileSync(join(source, '.orca-managed-home'), 'account-a\n')
+    writeFileSync(join(source, '.kairo-managed-home'), 'account-a\n')
   }
   vi.stubEnv('CODEX_HOME', source)
 
@@ -105,7 +105,7 @@ it.skipIf(process.platform === 'win32')(
     const customFile = join(customHome, 'AGENTS.md')
     mkdirSync(privateHome)
     mkdirSync(customHome)
-    writeFileSync(join(privateHome, '.orca-managed-home'), 'account-a\n')
+    writeFileSync(join(privateHome, '.kairo-managed-home'), 'account-a\n')
     writeFileSync(join(privateHome, 'AGENTS.md'), 'private instructions\n')
     symlinkSync(join(privateHome, 'AGENTS.md'), customFile)
     vi.stubEnv('CODEX_HOME', customHome)

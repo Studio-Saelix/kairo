@@ -127,7 +127,7 @@ function ViewerBody({
   const editor = useNativeChatNotesEditor({ notes, offset, imageSrc: frame?.src })
   const startWithNotes = Boolean(notes?.length) || (startAnnotating && annotatable)
   const [wantsAnnotating, setAnnotating] = useState(startWithNotes)
-  const [panelHidden, setPanelHidden] = useState(true)
+  const [panelHiddenState, setPanelHidden] = useState(true)
   const isVideo = kind === 'video'
   const videoContext = isVideo ? (videoTab ? 'tab' : 'chat') : undefined
   const pinned = useNotedImage(currentSrc, refreshingSrc, editor.imageSrc)
@@ -187,7 +187,8 @@ function ViewerBody({
       ? notePlacement.locked(t, hasNotes ? originalSrc : null, failed, editor.notes.length === 0)
       : undefined
   const showNotes = annotating || editor.status?.kind === 'error'
-  const emptied = !panelHidden && editor.notes.length === 0
+  const emptied = !panelHiddenState && editor.notes.length === 0
+  const panelHidden = panelHiddenState || emptied
   // Never while a video frame is read: over the picture, the list would be in it.
   const listOpen = !panelHidden && showNotes && !emptied && !video.capturing
   // Focus stays on the viewport for keyboard pan, zoom, stepping, and Escape.
@@ -275,7 +276,6 @@ function ViewerBody({
   // Undo can take the last note from under an open list: it closes for good, not only for now.
   useEffect(() => {
     if (emptied) {
-      setPanelHidden(true)
       focusMedia()
     }
   }, [emptied, focusMedia])

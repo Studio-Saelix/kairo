@@ -79,7 +79,9 @@ function header(entry: RawTarEntry): Buffer {
   let prefix = Buffer.alloc(0)
   if (path.length > 100) {
     const slash = path.lastIndexOf(0x2f, 100)
-    if (slash <= 0) throw new Error('fixture path does not fit ustar')
+    if (slash <= 0) {
+      throw new Error('fixture path does not fit ustar')
+    }
     prefix = path.subarray(0, slash)
     name = path.subarray(slash + 1)
   }
@@ -98,7 +100,9 @@ function header(entry: RawTarEntry): Buffer {
   Buffer.from('kairo', 'latin1').copy(block, 265)
   Buffer.from('kairo', 'latin1').copy(block, 297)
   let sum = 0
-  for (const byte of block) sum += byte
+  for (const byte of block) {
+    sum += byte
+  }
   Buffer.from(`${sum.toString(8).padStart(6, '0')}\0 `, 'latin1').copy(block, 148)
   return block
 }
@@ -109,9 +113,13 @@ export function rawTar(entries: readonly RawTarEntry[]): Buffer {
   for (const entry of entries) {
     parts.push(header(entry))
     const bytes = entry.bytes ?? Buffer.alloc(0)
-    if (bytes.length > 0) parts.push(bytes)
+    if (bytes.length > 0) {
+      parts.push(bytes)
+    }
     const padding = (BLOCK - (bytes.length % BLOCK)) % BLOCK
-    if (padding > 0) parts.push(Buffer.alloc(padding))
+    if (padding > 0) {
+      parts.push(Buffer.alloc(padding))
+    }
   }
   return Buffer.concat(parts)
 }
@@ -184,7 +192,9 @@ export function bundleManifest(input: {
     skills,
     bundleDigest: sha256(
       Buffer.from(
-        JSON.stringify(skills.map((skill) => ({ id: skill.id, name: skill.name, digest: skill.digest })))
+        JSON.stringify(
+          skills.map((skill) => ({ id: skill.id, name: skill.name, digest: skill.digest }))
+        )
       )
     )
   }
@@ -272,7 +282,10 @@ export function policyMultipart(
   const parts: Buffer[] = []
   for (const [name, value] of Object.entries(fields)) {
     parts.push(
-      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`, 'utf8')
+      Buffer.from(
+        `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`,
+        'utf8'
+      )
     )
   }
   parts.push(

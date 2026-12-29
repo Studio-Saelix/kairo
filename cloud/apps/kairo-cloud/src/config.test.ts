@@ -15,7 +15,9 @@ function problemsOf(env: Record<string, string | undefined>): readonly string[] 
   try {
     parseConfig(env)
   } catch (error) {
-    if (error instanceof ConfigError) return error.problems
+    if (error instanceof ConfigError) {
+      return error.problems
+    }
     throw error
   }
   throw new Error('expected parseConfig to reject')
@@ -107,7 +109,8 @@ describe('parseConfig', () => {
   it('defaults the console operator list to empty and parses a comma-separated one', () => {
     expect(parseConfig(valid).console.operatorAccountIds).toEqual([])
     expect(
-      parseConfig({ ...valid, CONSOLE_OPERATOR_ACCOUNT_IDS: ' a , b ,, ' }).console.operatorAccountIds
+      parseConfig({ ...valid, CONSOLE_OPERATOR_ACCOUNT_IDS: ' a , b ,, ' }).console
+        .operatorAccountIds
     ).toEqual(['a', 'b'])
   })
 
@@ -128,7 +131,6 @@ describe('parseConfig', () => {
     expect(problems).toContain('GITHUB_CLIENT_ID: is required when GITHUB_APP_ID is set')
     expect(problems).toContain('GITHUB_CLIENT_SECRET: is required when GITHUB_APP_ID is set')
   })
-
 
   it('accepts an App with OAuth credentials and defaults the GitHub origins', () => {
     const config = parseConfig({

@@ -57,7 +57,9 @@ async function readStatusTotals(db: Queryable) {
        ) AS artifact_totals`,
     [DELIVERY_GRACE_MS, ARTIFACT_LIMITS.sweepGraceMs]
   )
-  if (!row) throw new Error('monitoring totals missing')
+  if (!row) {
+    throw new Error('monitoring totals missing')
+  }
   return {
     queue: {
       queued: Number(row.queued),

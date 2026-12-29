@@ -27,7 +27,7 @@ it('refuses a lost attempt, a replaced login, a foreign marker and a missing hom
   ).rejects.toMatchObject(refused)
   await expect(desktop.prepareCodexStructuredLaunch(input)).rejects.toMatchObject(refused)
   writeFileSync(join(a, 'auth.json'), auth(aId))
-  writeFileSync(join(a, '.orca-managed-home'), 'B\n')
+  writeFileSync(join(a, '.kairo-managed-home'), 'B\n')
   await expect(desktop.prepareCodexStructuredLaunch(input)).rejects.toMatchObject(refused)
   renameSync(a, `${a}-gone`)
   await expect(desktop.prepareCodexStructuredLaunch(input)).rejects.toMatchObject(refused)

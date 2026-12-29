@@ -550,9 +550,8 @@ describe('on a server that went back to an older Kairo while the file with its t
         openFilesByWorktree: { [WS]: Object.values(draft(typed)) }
       }
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: handler arguments as the preload sends them.
-      await sessionHandlers().get(channel)!(
-        ...([{}, next, toRuntimeExecutionHostId(ENV)] as never[])
-      )
+      const args = [{}, next, toRuntimeExecutionHostId(ENV)] as never[]
+      await sessionHandlers().get(channel)!(...args)
       await restart()
       await expectOffered(typed, 'typed before')
     }

@@ -59,7 +59,9 @@ export class HourlyRateLimiter {
     const now = this.now()
     let window = this.windows.get(key)
     if (window === undefined || window.resetAt <= now) {
-      if (this.windows.size >= this.maxKeys) this.prune(now)
+      if (this.windows.size >= this.maxKeys) {
+        this.prune(now)
+      }
       window = { count: 0, resetAt: now + this.windowMs }
       this.windows.set(key, window)
     }
@@ -78,7 +80,9 @@ export class HourlyRateLimiter {
 
   private prune(now: number): void {
     for (const [key, window] of this.windows) {
-      if (window.resetAt <= now) this.windows.delete(key)
+      if (window.resetAt <= now) {
+        this.windows.delete(key)
+      }
     }
   }
 }

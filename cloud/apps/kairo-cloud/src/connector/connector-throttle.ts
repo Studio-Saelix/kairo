@@ -43,7 +43,9 @@ export class TokenBucket {
     bucket.tokens = Math.min(this.capacity, bucket.tokens + refilled)
     bucket.updatedAt = now
     const waitMs = bucket.tokens >= 1 ? 0 : Math.ceil((1 - bucket.tokens) / this.refillPerMs)
-    if (bucket.tokens >= 1) bucket.tokens -= 1
+    if (bucket.tokens >= 1) {
+      bucket.tokens -= 1
+    }
     this.buckets.set(key, bucket)
     this.enforceBounds(now)
     return waitMs
@@ -58,7 +60,9 @@ export class TokenBucket {
     // One full TTL pass every 512 takes keeps the per-request cost flat.
     if (this.takes % 512 === 0) {
       for (const [key, bucket] of this.buckets) {
-        if (now - bucket.updatedAt > this.idleTtlMs) this.buckets.delete(key)
+        if (now - bucket.updatedAt > this.idleTtlMs) {
+          this.buckets.delete(key)
+        }
       }
     }
     if (this.buckets.size > this.maxEntries) {
@@ -66,7 +70,9 @@ export class TokenBucket {
       const drop = this.buckets.size - Math.floor(this.maxEntries * 0.9)
       for (let i = 0; i < drop; i += 1) {
         const entry = oldest[i]
-        if (entry !== undefined) this.buckets.delete(entry[0])
+        if (entry !== undefined) {
+          this.buckets.delete(entry[0])
+        }
       }
     }
   }

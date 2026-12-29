@@ -47,7 +47,7 @@ function fixture() {
   const account = join(root, 'account')
   mkdirSync(join(store, 'thread-writer-locks'), { recursive: true })
   mkdirSync(join(account, 'sessions'), { recursive: true })
-  writeFileSync(join(account, '.orca-managed-home'), 'account-1\n')
+  writeFileSync(join(account, '.kairo-managed-home'), 'account-1\n')
   writeFileSync(join(account, 'sessions', ROLLOUT), 'account history\n')
   writeFileSync(join(account, 'state_5.sqlite'), 'index')
   const homes = { accountHome: account, storeHome: store, onWarning: () => {} }

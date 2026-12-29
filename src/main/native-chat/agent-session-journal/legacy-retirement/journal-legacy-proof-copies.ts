@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 import { JOURNAL_DOMAIN_PROFILE_TABLES } from '../database/journal-domain-profile-columns'
 import type Database from '../../../sqlite/sync-database'
 import { JournalLegacyRetentionError } from './journal-legacy-retention-error'

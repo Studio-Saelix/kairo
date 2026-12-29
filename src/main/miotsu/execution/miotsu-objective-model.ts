@@ -40,10 +40,12 @@ export function parseMiotsuObjectivePage(value: unknown): MiotsuObjectivePage | 
     items.push(objective)
   }
   const cursor = value.nextCursor
-  if (cursor !== null && cursor !== undefined) {
-    if (typeof cursor !== 'string' || cursor.length === 0 || cursor.length > 2048) {
-      return null
-    }
+  if (
+    cursor !== null &&
+    cursor !== undefined &&
+    (typeof cursor !== 'string' || cursor.length === 0 || cursor.length > 2048)
+  ) {
+    return null
   }
   return { items, nextCursor: typeof cursor === 'string' ? cursor : null }
 }

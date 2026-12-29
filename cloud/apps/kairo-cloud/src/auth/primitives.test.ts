@@ -1,7 +1,14 @@
 import { generateKeyPairSync, randomBytes } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { hashPassword, parsePasswordHash, verifyPassword } from './password.js'
-import { base32Decode, base32Encode, generateTotpSecret, totpAt, verifyTotp, verifyTotpStep } from './totp.js'
+import {
+  base32Decode,
+  base32Encode,
+  generateTotpSecret,
+  totpAt,
+  verifyTotp,
+  verifyTotpStep
+} from './totp.js'
 import { decodeEncryptionKey, openSecretText, sealSecret } from './secret-box.js'
 import { FailureBackoff, Semaphore, SemaphoreBusyError } from './rate-limit.js'
 import {
@@ -69,7 +76,8 @@ describe('secret box', () => {
     const sealed = sealSecret(key, 'TOTP-SECRET-VALUE')
     expect(openSecretText(key, sealed)).toBe('TOTP-SECRET-VALUE')
     const tampered = Buffer.from(sealed)
-    tampered[tampered.length - 1] = (tampered[tampered.length - 1] as number) ^ 1
+    const last = tampered.length - 1
+    tampered[last] = tampered.readUInt8(last) ^ 1
     expect(() => openSecretText(key, tampered)).toThrow()
     expect(() => openSecretText(randomBytes(32), sealed)).toThrow()
     expect(() => decodeEncryptionKey(Buffer.alloc(16).toString('base64'))).toThrow()
@@ -79,7 +87,12 @@ describe('secret box', () => {
 describe('failure backoff', () => {
   it('blocks after the threshold, doubles, and forgets on success', () => {
     let clock = 1_000
-    const backoff = new FailureBackoff({ threshold: 3, baseDelayMs: 1_000, maxDelayMs: 8_000, now: () => clock })
+    const backoff = new FailureBackoff({
+      threshold: 3,
+      baseDelayMs: 1_000,
+      maxDelayMs: 8_000,
+      now: () => clock
+    })
     backoff.recordFailure('a')
     backoff.recordFailure('a')
     expect(backoff.retryAfterMs('a')).toBe(0)
@@ -155,7 +168,13 @@ describe('JWTs and JWKS', () => {
     const expired = await signJwt(keys, { ...base, now: now - 3_600_000 })
     const foreign = loadSigningKeys({ kid: 'foreign', material: p256() }, undefined, now)
     const unknownKid = await signJwt(foreign, base)
-    for (const token of [wrongAudience.token, wrongPurpose.token, wrongIssuer.token, expired.token, unknownKid.token]) {
+    for (const token of [
+      wrongAudience.token,
+      wrongPurpose.token,
+      wrongIssuer.token,
+      expired.token,
+      unknownKid.token
+    ]) {
       await expect(
         verifyJwt(keys, token, {
           audience: ACCESS_AUDIENCE,
@@ -173,7 +192,11 @@ describe('JWTs and JWKS', () => {
       { kid: 'old', material: previousMaterial, notAfter: now + 60_000 },
       now
     )
-    expect(publicJwks(rotation, now).keys.map((key) => key.kid).sort()).toEqual(['new', 'old'])
+    expect(
+      publicJwks(rotation, now)
+        .keys.map((key) => key.kid)
+        .sort()
+    ).toEqual(['new', 'old'])
     expect(publicJwks(rotation, now + 120_000).keys.map((key) => key.kid)).toEqual(['new'])
   })
 

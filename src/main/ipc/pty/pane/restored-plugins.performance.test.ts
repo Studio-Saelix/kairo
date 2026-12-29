@@ -100,7 +100,7 @@ it.each([30, 300])(
       expect(panes.every((p) => p?.outcome.kind === 'adopted')).toBe(true)
       expect([passes.mock.calls.length, changed.mock.calls.length, visits]).toEqual([1, 1, count])
       expect([...waitingPlugins.values()].some((files) => files.opencode)).toBe(false)
-      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'orca-opencode-status.js')
+      const plugin = (base: string) => join(base, 'opencode', 'plugins', 'kairo-opencode-status.js')
       expect(existsSync(plugin(home))).toBe(true)
       const late = join(home, 'late')
       vi.stubEnv('XDG_CONFIG_HOME', late)
@@ -143,7 +143,7 @@ it.each([30, 300])(
             .ORCA_OMP_STATUS_EXTENSION
         const fallback = beforeQuit(false)
         const extension = beforeQuit(true)
-        expect(extension).toBe(join(ompHome, 'extensions', 'orca-agent-status.ts'))
+        expect(extension).toBe(join(ompHome, 'extensions', 'kairo-agent-status.ts'))
         expect(fallback).not.toBe(extension)
         waitingPlugins.clear()
         const probe = Promise.withResolvers<void>()

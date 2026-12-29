@@ -8,7 +8,9 @@ const ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567'
 export function newArtifactSlug(): string {
   const bytes = randomBytes(26)
   let slug = ''
-  for (const byte of bytes) slug += ALPHABET[byte & 31]
+  for (const byte of bytes) {
+    slug += ALPHABET[byte & 31]
+  }
   return slug
 }
 

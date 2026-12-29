@@ -8,6 +8,8 @@ on:
       - 'src/main/sqlite/**'
       - 'src/main/orcad/**'
       - 'src/main/runtime/**'
+      - 'src/main/workspaces/creation/selected-review-branch.ts'
+      - 'src/main/workspaces/creation/worktree-create-branch.ts'
       - 'src/main/bun-runtime/**'
       - 'src/main/claude/**'
       - 'src/main/daemon/pty-subprocess/**'

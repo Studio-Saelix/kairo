@@ -15,7 +15,12 @@ import type { Database } from '../db/pool.js'
 import { AUTH_PAGE_HEADERS, renderErrorPage } from '../identity/authorize-page.js'
 import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
-import { createGitHubApi, type GitHubApi, type GitHubInstallation, type GitHubUser } from './github-api.js'
+import {
+  createGitHubApi,
+  type GitHubApi,
+  type GitHubInstallation,
+  type GitHubUser
+} from './github-api.js'
 import { createAppBotUserIdResolver } from './github-app-bot.js'
 import {
   claimTripByState,
@@ -72,13 +77,19 @@ export function decideInstall(
   login: string
 ): ConnectorConnectInstallOutcome {
   const target = addAccess?.workspace?.toLowerCase()
-  if (!target) return installations.length > 0 ? 'installed' : addAccess ? 'requested' : 'none'
-  if (installations.some((entry) => entry.accountLogin.toLowerCase() === target)) return 'installed'
+  if (!target) {
+    return installations.length > 0 ? 'installed' : addAccess ? 'requested' : 'none'
+  }
+  if (installations.some((entry) => entry.accountLogin.toLowerCase() === target)) {
+    return 'installed'
+  }
   return target === login.toLowerCase() ? 'none' : 'needs_admin'
 }
 
 function htmlError(c: GitHubContext, message: string, status: 400 | 404 = 400): Response {
-  for (const [name, value] of Object.entries(AUTH_PAGE_HEADERS)) c.header(name, value)
+  for (const [name, value] of Object.entries(AUTH_PAGE_HEADERS)) {
+    c.header(name, value)
+  }
   return c.html(renderErrorPage(message), status)
 }
 
@@ -136,7 +147,9 @@ export function createGitHubHandlers(deps: GitHubServiceDeps): Readonly<{
 
   const authorizeUrl = (state: string): string => {
     const url = new URL('/login/oauth/authorize', config.oauthBaseUrl)
-    if (config.clientId) url.searchParams.set('client_id', config.clientId)
+    if (config.clientId) {
+      url.searchParams.set('client_id', config.clientId)
+    }
     url.searchParams.set('redirect_uri', redirectUri)
     url.searchParams.set('state', state)
     url.searchParams.set('prompt', 'select_account')
@@ -152,9 +165,13 @@ export function createGitHubHandlers(deps: GitHubServiceDeps): Readonly<{
       return invalid(c)
     }
     const parsed = ConnectorConnectStartRequestSchema.safeParse(body)
-    if (!parsed.success) return invalid(c)
+    if (!parsed.success) {
+      return invalid(c)
+    }
     const workspace = parsed.data.addAccess?.workspace
-    if (workspace !== undefined && !GITHUB_LOGIN_PATTERN.test(workspace)) return invalid(c)
+    if (workspace !== undefined && !GITHUB_LOGIN_PATTERN.test(workspace)) {
+      return invalid(c)
+    }
 
     const tripId = randomUUID()
     await insertPendingTrip(db, {
@@ -281,17 +298,25 @@ export function createGitHubHandlers(deps: GitHubServiceDeps): Readonly<{
       return invalid(c)
     }
     const parsed = ConnectorConnectRedeemRequestSchema.safeParse(body)
-    if (!parsed.success) return invalid(c)
+    if (!parsed.success) {
+      return invalid(c)
+    }
     const redeemed = await redeemTrip(db, {
       codeHash: sha256(parsed.data.result),
       accountId: sub,
       machineId: mid
     })
-    if (redeemed.kind === 'wrong_account') return c.json({ error: 'wrong_account' }, 409)
-    if (redeemed.kind === 'expired') return c.json({ error: 'expired' }, 409)
+    if (redeemed.kind === 'wrong_account') {
+      return c.json({ error: 'wrong_account' }, 409)
+    }
+    if (redeemed.kind === 'expired') {
+      return c.json({ error: 'expired' }, 409)
+    }
     const trip = redeemed.trip
     const user = trip.accountLink
-    if (!user) return c.json({ error: 'expired' }, 409)
+    if (!user) {
+      return c.json({ error: 'expired' }, 409)
+    }
     await audit({
       accountId: sub,
       machineId: mid,
@@ -329,7 +354,9 @@ export function createGitHubHandlers(deps: GitHubServiceDeps): Readonly<{
         defaultBotId: link.defaultBotId
       })),
       installations: installations.flatMap((installation) => {
-        if (seen.has(installation.installationId)) return []
+        if (seen.has(installation.installationId)) {
+          return []
+        }
         seen.add(installation.installationId)
         return [
           {
@@ -349,9 +376,13 @@ export function createGitHubHandlers(deps: GitHubServiceDeps): Readonly<{
   const unlink = async (c: GitHubContext): Promise<Response> => {
     const { sub, mid } = identity(c)
     const userId = c.req.query('userId')
-    if (userId !== undefined && !GITHUB_ID_PATTERN.test(userId)) return invalid(c)
+    if (userId !== undefined && !GITHUB_ID_PATTERN.test(userId)) {
+      return invalid(c)
+    }
     const removed = await unlinkGitHub(db, sub, userId ?? null)
-    if (removed === null) return notLinked(c)
+    if (removed === null) {
+      return notLinked(c)
+    }
     await audit({
       accountId: sub,
       machineId: mid,
@@ -370,9 +401,13 @@ export function createGitHubHandlers(deps: GitHubServiceDeps): Readonly<{
       return invalid(c)
     }
     const parsed = DefaultBotBody.safeParse(body)
-    if (!parsed.success) return invalid(c)
+    if (!parsed.success) {
+      return invalid(c)
+    }
     const updated = await setDefaultBot(db, sub, parsed.data.userId ?? null, parsed.data.botId)
-    if (!updated) return notLinked(c)
+    if (!updated) {
+      return notLinked(c)
+    }
     await audit({
       accountId: sub,
       machineId: mid,
@@ -385,7 +420,9 @@ export function createGitHubHandlers(deps: GitHubServiceDeps): Readonly<{
   const users = async (c: GitHubContext): Promise<Response> => {
     const query = c.req.query('q') ?? ''
     // A malformed login never reaches GitHub: no API call, no rate-limit spend.
-    if (!GITHUB_LOGIN_PATTERN.test(query)) return invalid(c)
+    if (!GITHUB_LOGIN_PATTERN.test(query)) {
+      return invalid(c)
+    }
     try {
       const hits = await api.searchUsers(query)
       const members = hits

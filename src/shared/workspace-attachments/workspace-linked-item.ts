@@ -45,19 +45,18 @@ export function normalizeWorkspaceLinkedItem(value: unknown): WorkspaceLinkedIte
   if (raw.type !== 'issue' && raw.type !== 'pr' && raw.type !== 'mr') {
     return null
   }
-  if (raw.provider === 'miotsu') {
-    if (
-      raw.type !== 'issue' ||
+  if (
+    raw.provider === 'miotsu' &&
+    (raw.type !== 'issue' ||
       raw.number !== 0 ||
       typeof raw.miotsuIssueId !== 'string' ||
       raw.miotsuIssueId.trim().length === 0 ||
       typeof raw.miotsuInstallationId !== 'string' ||
       raw.miotsuInstallationId.trim().length === 0 ||
       typeof raw.miotsuApiOrigin !== 'string' ||
-      raw.miotsuApiOrigin.trim().length === 0
-    ) {
-      return null
-    }
+      raw.miotsuApiOrigin.trim().length === 0)
+  ) {
+    return null
   }
   if (
     typeof raw.number !== 'number' ||

@@ -11,7 +11,9 @@ export class SecretBoxError extends Error {
 // Base64 of exactly 32 bytes, as TOKEN_ENCRYPTION_KEY is validated.
 export function decodeEncryptionKey(encoded: string): Buffer {
   const key = Buffer.from(encoded, 'base64')
-  if (key.length !== 32) throw new SecretBoxError('TOKEN_ENCRYPTION_KEY must decode to 32 bytes')
+  if (key.length !== 32) {
+    throw new SecretBoxError('TOKEN_ENCRYPTION_KEY must decode to 32 bytes')
+  }
   return key
 }
 
@@ -25,7 +27,9 @@ export function sealSecret(key: Buffer, plaintext: string | Buffer): Buffer {
 }
 
 export function openSecret(key: Buffer, sealed: Buffer): Buffer {
-  if (sealed.length < IV_BYTES + TAG_BYTES) throw new SecretBoxError('sealed value is truncated')
+  if (sealed.length < IV_BYTES + TAG_BYTES) {
+    throw new SecretBoxError('sealed value is truncated')
+  }
   const iv = sealed.subarray(0, IV_BYTES)
   const tag = sealed.subarray(IV_BYTES, IV_BYTES + TAG_BYTES)
   const ciphertext = sealed.subarray(IV_BYTES + TAG_BYTES)

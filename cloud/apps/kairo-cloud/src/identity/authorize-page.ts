@@ -36,7 +36,9 @@ export function shortUserCode(seed: string): string {
   const groups: string[] = []
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
   let hash = 0
-  for (const character of seed) hash = (hash * 31 + character.charCodeAt(0)) >>> 0
+  for (const character of seed) {
+    hash = (hash * 31 + character.charCodeAt(0)) >>> 0
+  }
   for (let group = 0; group < 2; group += 1) {
     let value = hash
     let code = ''
@@ -51,7 +53,9 @@ export function shortUserCode(seed: string): string {
 }
 
 function hidden(name: string, value: string | undefined): string {
-  return value === undefined ? '' : `<input type="hidden" name="${name}" value="${escapeHtml(value)}">`
+  return value === undefined
+    ? ''
+    : `<input type="hidden" name="${name}" value="${escapeHtml(value)}">`
 }
 
 function requestFields(request: AuthorizeRequest): string {
@@ -79,7 +83,8 @@ const PLATFORMS: Record<string, string> = {
   windows: 'Windows'
 }
 
-export const platformLabel = (platform: string): string => escapeHtml(PLATFORMS[platform] ?? platform)
+export const platformLabel = (platform: string): string =>
+  escapeHtml(PLATFORMS[platform] ?? platform)
 
 export function codeBox(userCode: string): string {
   return `<p class="code">${userCode.split('-').map(escapeHtml).join('<i>-</i>')}</p>`
@@ -149,7 +154,9 @@ export function renderSignInPage(options: {
   error?: string
 }): string {
   const { request } = options
-  const error = options.error ? `<div class="error" role="alert">${escapeHtml(options.error)}</div>` : ''
+  const error = options.error
+    ? `<div class="error" role="alert">${escapeHtml(options.error)}</div>`
+    : ''
   const isConsole = request.clientId === CONSOLE_CLIENT_ID
   const what = isConsole
     ? renderHeader('Sign in to Kairo Cloud')

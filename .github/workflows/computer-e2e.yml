@@ -38,6 +38,7 @@ on:
       - 'native/windows-cli-launcher/**'
       - 'skills/kairo-computer-use/SKILL.md'
       - 'src/cli/**'
+      - 'src/shared/orchestration/workers/orchestration-worker-view-results.ts'
       - 'src/main/computer/**'
       - 'src/main/runtime/rpc/dispatcher.ts'
       - 'src/main/runtime/rpc/responses/rpc-response.ts'

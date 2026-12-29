@@ -7,6 +7,7 @@ export const CONSOLE_CLIENT_ID = 'kairo-console'
 const CONSOLE_CALLBACK_PATH = '/admin/callback'
 const CODE_CHALLENGE = /^[A-Za-z0-9_-]{43,128}$/
 const ALLOWED_SCOPES = new Set(['openid', 'profile', 'email', 'offline_access'])
+// oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
 const CONTROL = /[\u0000-\u001f\u007f]/
 
 const scopeWords = (scope: string): string[] => scope.split(/\s+/).filter(Boolean)
@@ -50,13 +51,18 @@ export const AUTHORIZE_PARAM_NAMES = [
   'sign_in_from'
 ] as const
 
-function readSingle(source: URLSearchParams | Record<string, unknown>, name: string): string | undefined | null {
+function readSingle(
+  source: URLSearchParams | Record<string, unknown>,
+  name: string
+): string | undefined | null {
   if (source instanceof URLSearchParams) {
     const values = source.getAll(name)
     return values.length > 1 ? null : values[0]
   }
   const value = source[name]
-  if (value === undefined) return undefined
+  if (value === undefined) {
+    return undefined
+  }
   return typeof value === 'string' ? value : null
 }
 
@@ -71,7 +77,9 @@ function text(
   required: boolean
 ): { ok: true; value: string | undefined } | { ok: false; message: string } {
   if (value === undefined || value === '') {
-    return required ? { ok: false, message: `${field} is required.` } : { ok: true, value: undefined }
+    return required
+      ? { ok: false, message: `${field} is required.` }
+      : { ok: true, value: undefined }
   }
   if (value.length > max || CONTROL.test(value)) {
     return { ok: false, message: `${field} is not valid.` }
@@ -84,7 +92,9 @@ export function parseAuthorizeRequest(
   config: Config
 ): AuthorizeParseResult {
   for (const name of AUTHORIZE_PARAM_NAMES) {
-    if (readSingle(source, name) === null) return invalid(`${name} must appear once.`)
+    if (readSingle(source, name) === null) {
+      return invalid(`${name} must appear once.`)
+    }
   }
 
   const clientId = readSingle(source, 'client_id')
@@ -124,17 +134,49 @@ export function parseAuthorizeRequest(
   }
 
   const nonce = text(readSingle(source, 'nonce') ?? undefined, 'nonce', 512, true)
-  if (!nonce.ok) return invalid(nonce.message)
+  if (!nonce.ok) {
+    return invalid(nonce.message)
+  }
   const state = text(readSingle(source, 'state') ?? undefined, 'state', 512, true)
-  if (!state.ok) return invalid(state.message)
-  const localProfileId = text(readSingle(source, 'local_profile_id') ?? undefined, 'local_profile_id', 256, true)
-  if (!localProfileId.ok) return invalid(localProfileId.message)
-  const machineLabel = text(readSingle(source, 'machine_label') ?? undefined, 'machine_label', 128, false)
-  if (!machineLabel.ok) return invalid(machineLabel.message)
-  const machinePlatform = text(readSingle(source, 'machine_platform') ?? undefined, 'machine_platform', 128, false)
-  if (!machinePlatform.ok) return invalid(machinePlatform.message)
-  const signInFrom = text(readSingle(source, 'sign_in_from') ?? undefined, 'sign_in_from', 64, false)
-  if (!signInFrom.ok) return invalid(signInFrom.message)
+  if (!state.ok) {
+    return invalid(state.message)
+  }
+  const localProfileId = text(
+    readSingle(source, 'local_profile_id') ?? undefined,
+    'local_profile_id',
+    256,
+    true
+  )
+  if (!localProfileId.ok) {
+    return invalid(localProfileId.message)
+  }
+  const machineLabel = text(
+    readSingle(source, 'machine_label') ?? undefined,
+    'machine_label',
+    128,
+    false
+  )
+  if (!machineLabel.ok) {
+    return invalid(machineLabel.message)
+  }
+  const machinePlatform = text(
+    readSingle(source, 'machine_platform') ?? undefined,
+    'machine_platform',
+    128,
+    false
+  )
+  if (!machinePlatform.ok) {
+    return invalid(machinePlatform.message)
+  }
+  const signInFrom = text(
+    readSingle(source, 'sign_in_from') ?? undefined,
+    'sign_in_from',
+    64,
+    false
+  )
+  if (!signInFrom.ok) {
+    return invalid(signInFrom.message)
+  }
 
   return {
     ok: true,

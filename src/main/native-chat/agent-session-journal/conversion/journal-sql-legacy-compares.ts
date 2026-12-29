@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 import type { JournalSqlOwner } from '../journal-sql-owner'
 import type { JournalSqlReaderPool } from '../journal-sql-reader-pool'
 import { isSqliteCorruption, isSqliteStorageFailure } from '../../../sqlite/sqlite-read-failure'

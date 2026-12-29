@@ -8,9 +8,13 @@ export function verifyGitHubSignature(
   raw: Buffer,
   header: string | undefined
 ): boolean {
-  if (header === undefined) return false
+  if (header === undefined) {
+    return false
+  }
   const match = SIGNATURE.exec(header)
-  if (match === null) return false
+  if (match === null) {
+    return false
+  }
   const expected = createHmac('sha256', secret).update(raw).digest()
   const given = Buffer.from(match[1] as string, 'hex')
   return given.length === expected.length && timingSafeEqual(given, expected)

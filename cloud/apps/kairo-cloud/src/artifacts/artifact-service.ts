@@ -11,8 +11,17 @@ import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
 import type { ArtifactBlobStore } from './artifact-blob-store.js'
 import { decodeArtifactCursor, encodeArtifactCursor } from './artifact-cursor.js'
-import { artifactEditTokenHash, editTokenMatches, newArtifactEditToken } from './artifact-edit-token.js'
-import { ARTIFACT_LIMITS, HourlyRateLimiter, type ArtifactLimitOverrides, type RateLimitScope } from './artifact-limits.js'
+import {
+  artifactEditTokenHash,
+  editTokenMatches,
+  newArtifactEditToken
+} from './artifact-edit-token.js'
+import {
+  ARTIFACT_LIMITS,
+  HourlyRateLimiter,
+  type ArtifactLimitOverrides,
+  type RateLimitScope
+} from './artifact-limits.js'
 import { renderArtifactPage } from './artifact-render.js'
 import { isArtifactSlug, newArtifactSlug } from './artifact-slug.js'
 import {
@@ -48,6 +57,7 @@ export const ARTIFACT_PAGE_CSP = [
   "connect-src 'none'"
 ].join('; ')
 
+// oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
 const CONTROL = /[\u0000-\u001f\u007f]/
 const IDEMPOTENCY_KEY = /^[\x21-\x7e]{1,255}$/
 const SLUG_CONSTRAINT = 'artifacts_slug_key'
@@ -90,9 +100,7 @@ const sha256 = (value: string | Buffer): Buffer => createHash('sha256').update(v
 
 // The idempotency hash covers the document, not its JSON presentation, so a replay may reorder keys.
 function writeBodyHash(body: WriteBody): Buffer {
-  return sha256(
-    JSON.stringify([body.contentType, body.content, body.fileName, body.title ?? null])
-  )
+  return sha256(JSON.stringify([body.contentType, body.content, body.fileName, body.title ?? null]))
 }
 
 function cleanText(value: string): string | null {
@@ -160,7 +168,9 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
 
   const allow = (c: Context, key: string, limit: number, scope: RateLimitScope): void => {
     const decision = limiter.take(key, limit)
-    if (!decision.allowed) throw new RateLimited(decision, scope)
+    if (!decision.allowed) {
+      throw new RateLimited(decision, scope)
+    }
   }
 
   const readJson = async (c: Context): Promise<unknown> => {
@@ -173,10 +183,14 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
 
   const writeBody = async (c: Context): Promise<WriteBody> => {
     const parsed = WriteBody.safeParse(await readJson(c))
-    if (!parsed.success) throw new ArtifactHttpError(400, 'invalid_request')
+    if (!parsed.success) {
+      throw new ArtifactHttpError(400, 'invalid_request')
+    }
     const body = parsed.data
     for (const field of [body.fileName, body.title ?? '']) {
-      if (CONTROL.test(field)) throw new ArtifactHttpError(400, 'invalid_request')
+      if (CONTROL.test(field)) {
+        throw new ArtifactHttpError(400, 'invalid_request')
+      }
     }
     if (Buffer.byteLength(body.content, 'utf8') > limits.maxContentBytes) {
       throw new ArtifactHttpError(413, 'content_too_large')
@@ -225,7 +239,9 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
       )
       return identity.sub
     } catch (caught) {
-      if (caught instanceof BearerError) throw new ArtifactHttpError(caught.status, caught.code)
+      if (caught instanceof BearerError) {
+        throw new ArtifactHttpError(caught.status, caught.code)
+      }
       throw caught
     }
   }
@@ -233,11 +249,15 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
   // Artifact HTML must never run on the identity origin: the auth cookie is Path=/, so same-origin
   // uploader script could drive /v1/desktop/auth/*. An unrecognised or absent host is a miss.
   const pageHostOnly = async (c: Context, next: () => Promise<void>): Promise<Response | void> => {
-    if (requestHostKey(c, trustedProxyHops) !== publicHost) return notFound(c)
+    if (requestHostKey(c, trustedProxyHops) !== publicHost) {
+      return notFound(c)
+    }
     await next()
   }
   const apiHostOnly = async (c: Context, next: () => Promise<void>): Promise<Response | void> => {
-    if (requestHostKey(c, trustedProxyHops) !== identityHost) return notFound(c)
+    if (requestHostKey(c, trustedProxyHops) !== identityHost) {
+      return notFound(c)
+    }
     await next()
   }
 
@@ -300,7 +320,9 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
     let cursor: { createdAtKey: string; id: string } | undefined
     if (raw !== undefined) {
       const decoded = decodeArtifactCursor(raw)
-      if (!decoded) throw new ArtifactHttpError(400, 'invalid_cursor')
+      if (!decoded) {
+        throw new ArtifactHttpError(400, 'invalid_cursor')
+      }
       cursor = decoded
     }
     const rows = await listArtifacts(db, {
@@ -368,7 +390,9 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
       await blobs.write({ accountId, slug, version: 1 }, { source: file.source, page: file.page })
       try {
         const outcome = await db.withTransaction(async (tx) => {
-          if (!(await lockAccount(tx, accountId))) return { kind: 'gone' as const }
+          if (!(await lockAccount(tx, accountId))) {
+            return { kind: 'gone' as const }
+          }
           const current = await accountUsage(tx, accountId)
           if (
             current.artifacts >= limits.maxArtifactsPerAccount ||
@@ -393,7 +417,9 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
             requestSha256: requestHash,
             artifactId: artifact.id
           })
-          if (recorded) return { kind: 'created' as const, artifact, editToken }
+          if (recorded) {
+            return { kind: 'created' as const, artifact, editToken }
+          }
           // A concurrent request owns this key: drop this attempt's row in the same transaction.
           await tx.query('DELETE FROM artifacts WHERE id = $1', [artifact.id])
           return { kind: 'conflict' as const }
@@ -407,15 +433,23 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
           return created(c, outcome.artifact, outcome.editToken)
         }
         await blobs.removeArtifact({ accountId, slug }).catch(() => {})
-        if (outcome.kind === 'quota') throw new ArtifactHttpError(413, 'artifact_quota_exceeded')
-        if (outcome.kind === 'gone') throw new ArtifactHttpError(401, 'invalid_token')
+        if (outcome.kind === 'quota') {
+          throw new ArtifactHttpError(413, 'artifact_quota_exceeded')
+        }
+        if (outcome.kind === 'gone') {
+          throw new ArtifactHttpError(401, 'invalid_token')
+        }
         return replay(c, accountId, key, requestHash)
       } catch (caught) {
         await blobs.removeArtifact({ accountId, slug }).catch(() => {})
-        if (caught instanceof ArtifactHttpError) throw caught
+        if (caught instanceof ArtifactHttpError) {
+          throw caught
+        }
         const code = (caught as { code?: unknown }).code
         const constraint = String((caught as { constraint?: unknown }).constraint ?? '')
-        if (code === '23505' && constraint === SLUG_CONSTRAINT) continue
+        if (code === '23505' && constraint === SLUG_CONSTRAINT) {
+          continue
+        }
         throw caught
       }
     }
@@ -426,7 +460,9 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
     const accountId = await accountOf(c)
     allow(c, `write:${accountId}`, limits.writeLimitPerHour, 'account')
     const slug = c.req.param('slug')
-    if (!isArtifactSlug(slug)) return notFound(c)
+    if (!isArtifactSlug(slug)) {
+      return notFound(c)
+    }
     const body = await writeBody(c)
     const page = renderArtifactPage(body.contentType, body.content)
     const byteSize = Buffer.byteLength(body.content, 'utf8')
@@ -442,7 +478,9 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
         if (!storedHash || !editTokenMatches(c.req.header('x-kairo-edit-token'), storedHash)) {
           return { kind: 'forbidden' as const }
         }
-        if (artifact.expiresAt.getTime() <= now()) return { kind: 'expired' as const }
+        if (artifact.expiresAt.getTime() <= now()) {
+          return { kind: 'expired' as const }
+        }
         // Same order as create: the account lock serialises the byte quota across artifacts.
         await lockAccount(tx, accountId)
         const usage = await accountUsage(tx, accountId)
@@ -463,10 +501,14 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
           lifetimeMs: limits.lifetimeMs
         })
         // A delete committed while this update held the row: nothing to bump any more.
-        if (!updated) throw new ArtifactGone()
+        if (!updated) {
+          throw new ArtifactGone()
+        }
         return { kind: 'ok' as const, artifact: updated }
       })
-      if (outcome.kind === 'missing') return notFound(c)
+      if (outcome.kind === 'missing') {
+        return notFound(c)
+      }
       if (outcome.kind === 'forbidden') {
         await audit({
           accountId,
@@ -475,8 +517,12 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
         })
         return fail(c, 403, 'edit_token_invalid')
       }
-      if (outcome.kind === 'expired') return fail(c, 410, 'artifact_expired')
-      if (outcome.kind === 'quota') throw new ArtifactHttpError(413, 'artifact_quota_exceeded')
+      if (outcome.kind === 'expired') {
+        return fail(c, 410, 'artifact_expired')
+      }
+      if (outcome.kind === 'quota') {
+        throw new ArtifactHttpError(413, 'artifact_quota_exceeded')
+      }
       if (previousVersion !== null) {
         await blobs
           .removeVersion({ accountId, slug, version: previousVersion })
@@ -504,7 +550,9 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
       if (writtenVersion !== null) {
         await blobs.removeVersion({ accountId, slug, version: writtenVersion }).catch(() => {})
       }
-      if (caught instanceof ArtifactGone) return notFound(c)
+      if (caught instanceof ArtifactGone) {
+        return notFound(c)
+      }
       throw caught
     }
   })
@@ -513,9 +561,13 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
     const accountId = await accountOf(c)
     allow(c, `write:${accountId}`, limits.writeLimitPerHour, 'account')
     const slug = c.req.param('slug')
-    if (!isArtifactSlug(slug)) return notFound(c)
+    if (!isArtifactSlug(slug)) {
+      return notFound(c)
+    }
     const deleted = await markArtifactDeleted(db, accountId, slug)
-    if (deleted === null) return notFound(c)
+    if (deleted === null) {
+      return notFound(c)
+    }
     await blobs
       .removeArtifact({ accountId, slug })
       .catch((caught: unknown) =>
@@ -529,10 +581,16 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
   router.get('/a/:slug', async (c) => {
     allow(c, `page:${clientIp(c)}`, limits.readLimitPerHour, 'network')
     const slug = c.req.param('slug')
-    if (!isArtifactSlug(slug)) return notFound(c)
+    if (!isArtifactSlug(slug)) {
+      return notFound(c)
+    }
     const artifact = await findArtifactBySlug(db, slug)
-    if (!artifact || artifact.deletedAt !== null) return notFound(c)
-    if (artifact.expiresAt.getTime() <= now()) return fail(c, 410, 'artifact_expired')
+    if (!artifact || artifact.deletedAt !== null) {
+      return notFound(c)
+    }
+    if (artifact.expiresAt.getTime() <= now()) {
+      return fail(c, 410, 'artifact_expired')
+    }
     const page = await blobs.readPage({
       accountId: artifact.accountId,
       slug,
@@ -559,8 +617,12 @@ export function createArtifactRoutes(deps: ArtifactServiceDeps): Hono {
     if (caught instanceof ArtifactHttpError) {
       return fail(c, caught.status, caught.code, caught.extra)
     }
-    if (caught instanceof BearerError) return fail(c, caught.status, caught.code)
-    if (caught instanceof z.ZodError) return fail(c, 400, 'invalid_request')
+    if (caught instanceof BearerError) {
+      return fail(c, caught.status, caught.code)
+    }
+    if (caught instanceof z.ZodError) {
+      return fail(c, 400, 'invalid_request')
+    }
     logger.error('artifact request failed', {
       path: c.req.path,
       ...errorFields(caught)

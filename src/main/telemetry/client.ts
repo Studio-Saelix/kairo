@@ -201,7 +201,6 @@ export function track<N extends events.EventName>(name: N, props: events.EventPr
   const id = activeInstallId()
   if (!APPLICATION_TELEMETRY_CONFIGURED || !id || !storeRef) {
     return false
-    return false
   }
   if (name === 'remote_outcome_observed') {
     const key = props && typeof props === 'object' && 'key' in props ? props.key : null

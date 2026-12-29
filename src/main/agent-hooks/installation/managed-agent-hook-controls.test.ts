@@ -642,7 +642,7 @@ describe('managed hook selection', () => {
     const runtimeHomePath = join(accountsRoot, 'acct-1', 'home')
     mkdirSync(systemHomePath, { recursive: true })
     mkdirSync(runtimeHomePath, { recursive: true })
-    writeFileSync(join(runtimeHomePath, '.orca-managed-home'), 'acct-1\n')
+    writeFileSync(join(runtimeHomePath, '.kairo-managed-home'), 'acct-1\n')
     writeFileSync(
       join(runtimeHomePath, 'auth.json'),
       JSON.stringify({

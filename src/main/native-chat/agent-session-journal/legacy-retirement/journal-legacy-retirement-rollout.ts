@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 import { dirname, relative } from 'node:path'
 import { journalRetirementDesktop } from './journal-legacy-retirement-desktop'
 import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'

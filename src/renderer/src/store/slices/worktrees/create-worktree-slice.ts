@@ -1,6 +1,6 @@
 import { createObserveTerminalGitHubPullRequestLink } from './session/worktree-terminal-reference'
-import type { StateCreator } from 'zustand'
-import type { AppState } from '../../types'
+import type { StateCreator, StoreApi } from 'zustand'
+import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
 import { runtimeStatusSubscriptionsFor } from '../runtime-status/views/runtime-status-subscriptions'
 import type { WorktreeSlice } from './worktree-slice-contract'
 import { createWithPendingSidebarParent } from './metadata/pending-sidebar-parents'
@@ -109,7 +109,9 @@ export const createWorktreeSlice: StateCreator<AppState, [], [], WorktreeSlice> 
 
 /** Already-async actions whose code loads on first call, off the renderer boot graph. */
 function createLazyWorktreeActions(
-  ...[set, get, api]: Parameters<StateCreator<AppState, [], [], WorktreeSlice>>
+  set: AppStoreSet,
+  get: AppStoreGet,
+  api: StoreApi<AppState>
 ): Pick<WorktreeSlice, 'createWorktree' | 'removeWorktree' | 'forceDeletePreservedBranch'> {
   const deferred = createLazyActionGroup(() =>
     import('./worktree-deferred-actions').then(({ createDeferredWorktreeActions }) =>

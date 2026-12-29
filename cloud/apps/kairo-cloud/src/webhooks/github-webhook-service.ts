@@ -9,10 +9,7 @@ import { clientIpFrom } from '../identity/client-ip.js'
 import { insertAuditEvent } from '../identity/identity-store.js'
 import { errorFields, type Logger } from '../logger.js'
 import { verifyGitHubSignature } from './github-signature.js'
-import {
-  InstallationLifecycleSchema,
-  normalizeGitHubEvent
-} from './github-webhook-payload.js'
+import { InstallationLifecycleSchema, normalizeGitHubEvent } from './github-webhook-payload.js'
 import {
   applyInstallationLifecycle,
   ingestGitHubEvent,
@@ -31,6 +28,7 @@ export const WEBHOOK_RATE_LIMIT: TokenBucketOptions = { capacity: 120, refillPer
 // At 5 MB per body, a handful of concurrent buffers is already 40 MB; more is an OOM lever.
 export const WEBHOOK_MAX_CONCURRENT_BODIES = 8
 const REJECTION_LOG_INTERVAL_MS = 5_000
+// oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
 const CONTROL_AND_BIDI = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g
 
 export type GitHubWebhookDeps = Readonly<{
@@ -119,7 +117,9 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
   ): Promise<Response> => {
     counters.reject(reason)
     logRejection(reason)
-    if (audit) await auditRejection(c, reason)
+    if (audit) {
+      await auditRejection(c, reason)
+    }
     return c.json({ error: reason }, status)
   }
 
@@ -156,7 +156,9 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
           activeBodies -= 1
         }
       })()
-      if (raw.byteLength > GITHUB_WEBHOOK_MAX_BYTES) return tooLarge(c)
+      if (raw.byteLength > GITHUB_WEBHOOK_MAX_BYTES) {
+        return tooLarge(c)
+      }
       if (!verifyGitHubSignature(secret, raw, c.req.header('x-hub-signature-256'))) {
         return reject(c, 'invalid_signature', 401)
       }
@@ -189,16 +191,23 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
           counters.reject('lifecycle_failed')
           throw error
         })
-        if (outcome === 'unknown') counters.reject('lifecycle_unknown')
-        else if (outcome === 'duplicate') counters.hit('lifecycle_duplicate')
-        else counters.accept(outcome === 'applied' ? 'lifecycle' : 'lifecycle_ignored')
+        if (outcome === 'unknown') {
+          counters.reject('lifecycle_unknown')
+        } else if (outcome === 'duplicate') {
+          counters.hit('lifecycle_duplicate')
+        } else {
+          counters.accept(outcome === 'applied' ? 'lifecycle' : 'lifecycle_ignored')
+        }
         return c.body(null, 204)
       }
 
       const normalized = normalizeGitHubEvent(githubEvent, payload, now())
       if (normalized.kind !== 'event') {
-        if (normalized.reason === 'shape') counters.reject('unsupported_shape')
-        else counters.hit(`unsupported_${normalized.reason}`)
+        if (normalized.reason === 'shape') {
+          counters.reject('unsupported_shape')
+        } else {
+          counters.hit(`unsupported_${normalized.reason}`)
+        }
         return c.body(null, 204)
       }
       const event = normalized.event
@@ -238,8 +247,11 @@ export function createGitHubWebhookRoutes(deps: GitHubWebhookDeps): Hono {
             deliveryId
           }
         )
-        if (outcome === 'duplicate') counters.hit(outcome)
-        else counters.accept(outcome)
+        if (outcome === 'duplicate') {
+          counters.hit(outcome)
+        } else {
+          counters.accept(outcome)
+        }
         logger.info('github webhook', {
           event: event.githubEvent,
           action: event.action,

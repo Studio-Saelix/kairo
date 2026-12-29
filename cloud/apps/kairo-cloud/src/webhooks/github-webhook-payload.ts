@@ -157,6 +157,7 @@ export type NormalizeResult =
 
 const MAX_TEXT = CONNECTOR_LIMITS.maxTriggerTextLength
 const MAX_DISPLAY = CONNECTOR_LIMITS.maxDisplayTextLength
+// oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
 const CONTROL_AND_BIDI = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g
 const SHA = /^[0-9a-f]{40}([0-9a-f]{24})?$/
 const GITHUB_URL = 'https://github.com/'
@@ -167,7 +168,9 @@ function clean(value: string, max: number): string {
 }
 
 function safeUrl(value: string | undefined): string | undefined {
-  if (value === undefined || value.length > 2048 || !value.startsWith(GITHUB_URL)) return undefined
+  if (value === undefined || value.length > 2048 || !value.startsWith(GITHUB_URL)) {
+    return undefined
+  }
   try {
     const url = new URL(value)
     return url.protocol === 'https:' && url.hostname === 'github.com' ? value : undefined
@@ -177,7 +180,9 @@ function safeUrl(value: string | undefined): string | undefined {
 }
 
 function occurredAt(value: string | undefined, fallback: number): number {
-  if (value === undefined) return fallback
+  if (value === undefined) {
+    return fallback
+  }
   const parsed = Date.parse(value)
   // A payload clock ahead of receipt must not make the event look newer than it is.
   return Number.isFinite(parsed) && parsed >= 0 ? Math.min(Math.trunc(parsed), fallback) : fallback
@@ -229,9 +234,13 @@ function pullRequestRef(
   repoId: string
 ): GitHubPullRequestRef | undefined {
   const head = pullRequest?.head
-  if (pullRequest === undefined || head === undefined || head === null) return undefined
+  if (pullRequest === undefined || head === undefined || head === null) {
+    return undefined
+  }
   const headSha = head.sha.toLowerCase()
-  if (!SHA.test(headSha)) return undefined
+  if (!SHA.test(headSha)) {
+    return undefined
+  }
   return {
     repoId,
     number: pullRequest.number,
@@ -267,7 +276,9 @@ export function normalizeGitHubEvent(
   now: number
 ): NormalizeResult {
   const parsed = EnvelopeSchema.safeParse(rawPayload)
-  if (!parsed.success) return { kind: 'unsupported', reason: 'shape' }
+  if (!parsed.success) {
+    return { kind: 'unsupported', reason: 'shape' }
+  }
   const payload = parsed.data
   const installation = payload.installation
   const repository = payload.repository
@@ -276,7 +287,9 @@ export function normalizeGitHubEvent(
     return { kind: 'unsupported', reason: 'shape' }
   }
   const action = payload.action
-  if (action === undefined) return { kind: 'unsupported', reason: 'action' }
+  if (action === undefined) {
+    return { kind: 'unsupported', reason: 'action' }
+  }
 
   const installationId = String(installation.id)
   const repoId = String(repository.id)
@@ -299,16 +312,22 @@ export function normalizeGitHubEvent(
 
   if (githubEvent === 'pull_request') {
     const pullRequest = payload.pull_request
-    if (pullRequest === undefined) return { kind: 'unsupported', reason: 'shape' }
+    if (pullRequest === undefined) {
+      return { kind: 'unsupported', reason: 'shape' }
+    }
     const kind =
       action === 'closed'
         ? pullRequest.merged === true
           ? 'pr_merged'
           : 'pr_closed'
         : pullRequestMapping(action)
-    if (kind === null) return { kind: 'unsupported', reason: 'action' }
+    if (kind === null) {
+      return { kind: 'unsupported', reason: 'action' }
+    }
     const sha = pullRequest.head?.sha.toLowerCase()
-    if (sha === undefined || !SHA.test(sha)) return { kind: 'unsupported', reason: 'shape' }
+    if (sha === undefined || !SHA.test(sha)) {
+      return { kind: 'unsupported', reason: 'shape' }
+    }
     const subject = `${fullName}#${pullRequest.number}`
     const pr = pullRequestRef(pullRequest, repoId)
     const label = payload.label ? clean(payload.label.name, MAX_DISPLAY) : undefined
@@ -359,10 +378,7 @@ export function normalizeGitHubEvent(
         subject,
         subjectRef: `${inRef}:${pullRequest.number}`,
         url: safeUrl(review.html_url),
-        text: clean(
-          `${review.state}${review.body ? `: ${review.body}` : ''}`,
-          MAX_TEXT
-        ),
+        text: clean(`${review.state}${review.body ? `: ${review.body}` : ''}`, MAX_TEXT),
         ...(pr === undefined ? {} : { pr })
       }
     }
@@ -415,16 +431,22 @@ export function normalizeGitHubEvent(
   }
 
   if (githubEvent === 'check_run' || githubEvent === 'check_suite') {
-    if (action !== 'completed') return { kind: 'unsupported', reason: 'action' }
+    if (action !== 'completed') {
+      return { kind: 'unsupported', reason: 'action' }
+    }
     const checkRun = githubEvent === 'check_run' ? payload.check_run : undefined
     const checkSuite = githubEvent === 'check_suite' ? payload.check_suite : undefined
     const check = checkRun ?? checkSuite
-    if (check === undefined) return { kind: 'unsupported', reason: 'shape' }
+    if (check === undefined) {
+      return { kind: 'unsupported', reason: 'shape' }
+    }
     if (check.conclusion !== 'failure' && check.conclusion !== 'timed_out') {
       return { kind: 'unsupported', reason: 'conclusion' }
     }
     const sha = check.head_sha.toLowerCase()
-    if (!SHA.test(sha)) return { kind: 'unsupported', reason: 'shape' }
+    if (!SHA.test(sha)) {
+      return { kind: 'unsupported', reason: 'shape' }
+    }
     const name =
       checkRun !== undefined
         ? checkRun.name

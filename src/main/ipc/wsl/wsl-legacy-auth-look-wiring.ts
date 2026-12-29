@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 import { lookForLegacyWslAuth } from '../../codex-accounts/legacy-wsl-auth-drain/legacy-wsl-auth-look'
 import { saveLegacyWslAuthLook } from '../../codex-accounts/legacy-wsl-auth-drain/legacy-wsl-auth-free-distros'
 import { isWslDistroRunning } from '../../wsl/discovery/wsl-background-distro-gate'

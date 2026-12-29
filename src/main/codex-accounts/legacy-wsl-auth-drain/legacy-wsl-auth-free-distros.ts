@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 /**
  * What the looks into distros (by registration GUID) found, kept across launches: `free` of a
  * retired Codex sign-in, or something `left`. In neither: no answer yet. Only for counting: a

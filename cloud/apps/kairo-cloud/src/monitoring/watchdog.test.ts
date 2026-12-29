@@ -29,8 +29,12 @@ it('reports failures, dedupes notifications across runs, and recovers when data 
       })
       request.setEncoding('utf8')
       let body = ''
-      for await (const part of request) body += part
-      if (notifyStatus === 204) notifications.push(JSON.parse(body))
+      for await (const part of request) {
+        body += part
+      }
+      if (notifyStatus === 204) {
+        notifications.push(JSON.parse(body))
+      }
       response.writeHead(notifyStatus).end()
       return
     }

@@ -1,3 +1,4 @@
+// COMPAT(legacy-pre-1.4.326): older profiles and hosts from before v1.4.326; revisit 2027-06-30.
 import type { z } from 'zod'
 import {
   LEGACY_JOURNAL_RETIREMENT_COUNT_BUCKETS,

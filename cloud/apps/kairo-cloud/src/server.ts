@@ -28,7 +28,7 @@ export type AppDeps = {
   skills?: Hono
   // The console (/admin) is mounted when identity is configured. It answers only on the identity
   // host, like every non-/a surface.
-  console?: Hono<any>
+  console?: Hono
   // Both public origins, when artifact pages exist. Every non-probe request must name one of them:
   // /a/* answers only on the artifact origin and everything else only on the identity origin.
   hosts?: Readonly<{ identity: string; artifacts: string; trustedProxyHops: number }>
@@ -48,7 +48,10 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
     if (readiness.ready) {
       if (lastReadinessProblem !== null) {
         lastReadinessProblem = null
-        logger.info('readiness restored', { current: readiness.current, expected: expectedMigration })
+        logger.info('readiness restored', {
+          current: readiness.current,
+          expected: expectedMigration
+        })
       }
       return
     }
@@ -57,7 +60,9 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
       readiness.current ?? 'null',
       readiness.missing?.join(',') ?? ''
     ].join(':')
-    if (signature === lastReadinessProblem) return
+    if (signature === lastReadinessProblem) {
+      return
+    }
     lastReadinessProblem = signature
     logger.warn('readiness failed', {
       reason: readiness.reason,
@@ -114,14 +119,20 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
     const artifactsHost = hostKey(deps.hosts.artifacts)
     const hops = deps.hosts.trustedProxyHops
     app.use('*', async (c, next) => {
-      if (PROBE_PATHS.has(c.req.path)) return next()
+      if (PROBE_PATHS.has(c.req.path)) {
+        return next()
+      }
       const host = requestHostKey(c, hops)
       if (c.req.path.startsWith('/a/')) {
-        if (artifactsHost !== null && host === artifactsHost) return next()
+        if (artifactsHost !== null && host === artifactsHost) {
+          return next()
+        }
         c.header('Cache-Control', 'no-store')
         return c.json({ code: 'artifact_not_found' }, 404)
       }
-      if (identityHost !== null && host === identityHost) return next()
+      if (identityHost !== null && host === identityHost) {
+        return next()
+      }
       return c.json({ error: 'not_found' }, 404)
     })
   }
@@ -145,12 +156,24 @@ export function createApp(deps: AppDeps): Hono<{ Variables: RequestIdVariables }
     return c.body(formatCloudMetrics(await statusForProbe()))
   })
 
-  if (deps.identity) app.route('/', deps.identity)
-  if (deps.connector) app.route('/', deps.connector)
-  if (deps.webhooks) app.route('/', deps.webhooks)
-  if (deps.artifacts) app.route('/', deps.artifacts)
-  if (deps.skills) app.route('/', deps.skills)
-  if (deps.console) app.route('/', deps.console)
+  if (deps.identity) {
+    app.route('/', deps.identity)
+  }
+  if (deps.connector) {
+    app.route('/', deps.connector)
+  }
+  if (deps.webhooks) {
+    app.route('/', deps.webhooks)
+  }
+  if (deps.artifacts) {
+    app.route('/', deps.artifacts)
+  }
+  if (deps.skills) {
+    app.route('/', deps.skills)
+  }
+  if (deps.console) {
+    app.route('/', deps.console)
+  }
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404))
 

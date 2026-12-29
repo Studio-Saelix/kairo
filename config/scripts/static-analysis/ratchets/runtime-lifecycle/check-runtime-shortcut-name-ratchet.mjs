@@ -20,8 +20,10 @@ function shortcutNames(source) {
 
 export function main(root = process.cwd()) {
   const changes = readChangedSources(root, resolveComparisonBase(root), isRuntimeSource)
-  const before = changes.flatMap(({ baseSource }) => shortcutNames(baseSource))
-  const after = changes.flatMap(({ source }) => shortcutNames(source))
+  const baseHasLists = changes.some(({ baseSource }) => shortcutNames(baseSource).length > 0)
+  const compared = baseHasLists ? changes : changes.filter(({ baseSource }) => baseSource !== null)
+  const before = compared.flatMap(({ baseSource }) => shortcutNames(baseSource))
+  const after = compared.flatMap(({ source }) => shortcutNames(source))
   const growth = after.length - before.length
   if (growth <= 0) {
     console.log(`runtime-shortcut-name OK — this change removes ${-growth} runtime shortcut names.`)

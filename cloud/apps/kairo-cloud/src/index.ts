@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { createAdaptorServer } from '@hono/node-server'
-import { ConfigError, describeConfig, isLoopbackOrigin, parseConfig, type Config } from './config.js'
+import {
+  ConfigError,
+  describeConfig,
+  isLoopbackOrigin,
+  parseConfig,
+  type Config
+} from './config.js'
 import { loadSigningKeys } from './auth/signing-keys.js'
 import { latestVersion, loadMigrations } from './db/migrate.js'
 import { createDatabase } from './db/pool.js'
@@ -33,7 +39,9 @@ let config: Config
 try {
   config = parseConfig(process.env)
 } catch (error) {
-  if (!(error instanceof ConfigError)) throw error
+  if (!(error instanceof ConfigError)) {
+    throw error
+  }
   process.stderr.write(`${error.message}\n`)
   process.exit(1)
 }
@@ -74,7 +82,9 @@ try {
   )
   encryptionKey = encryptionKeyFrom(config)
 } catch (error) {
-  if (!(error instanceof Error)) throw error
+  if (!(error instanceof Error)) {
+    throw error
+  }
   process.stderr.write(`Invalid identity configuration: ${error.message}\n`)
   process.exit(1)
 }
@@ -139,9 +149,9 @@ const skills =
         secrets: deriveSkillSecrets(config.session.signingKey),
         trustedProxyHops: config.auth.trustedProxyHops
       })
-void skillBlobs?.prepare().catch((error: unknown) =>
-  logger.warn('skill storage not prepared', errorFields(error))
-)
+void skillBlobs
+  ?.prepare()
+  .catch((error: unknown) => logger.warn('skill storage not prepared', errorFields(error)))
 const consoleRoutes = createConsoleRoutes({
   db,
   logger,
@@ -172,21 +182,24 @@ const maintenance = setInterval(() => {
 maintenance.unref()
 // The app's own daily interval prunes everything except audit rows, which the runtime role may not
 // delete. Audit retention is the owner-run maintenance one-shot (Compose `maintenance` profile).
-const retention = setInterval(() => {
-  void runRetention(db)
-    .then((counts) => logger.info('retention complete', counts))
-    .catch((error: unknown) => logger.warn('retention failed', errorFields(error)))
-  if (artifactBlobs !== undefined) {
-    void sweepArtifactBlobs(db, artifactBlobs)
-      .then((counts) => logger.info('artifact sweep complete', counts))
-      .catch((error: unknown) => logger.warn('artifact sweep failed', errorFields(error)))
-  }
-  if (skillBlobs !== undefined) {
-    void sweepSkillStorage(db, skillBlobs)
-      .then((counts) => logger.info('skill sweep complete', counts))
-      .catch((error: unknown) => logger.warn('skill sweep failed', errorFields(error)))
-  }
-}, 24 * 60 * 60_000)
+const retention = setInterval(
+  () => {
+    void runRetention(db)
+      .then((counts) => logger.info('retention complete', counts))
+      .catch((error: unknown) => logger.warn('retention failed', errorFields(error)))
+    if (artifactBlobs !== undefined) {
+      void sweepArtifactBlobs(db, artifactBlobs)
+        .then((counts) => logger.info('artifact sweep complete', counts))
+        .catch((error: unknown) => logger.warn('artifact sweep failed', errorFields(error)))
+    }
+    if (skillBlobs !== undefined) {
+      void sweepSkillStorage(db, skillBlobs)
+        .then((counts) => logger.info('skill sweep complete', counts))
+        .catch((error: unknown) => logger.warn('skill sweep failed', errorFields(error)))
+    }
+  },
+  24 * 60 * 60_000
+)
 retention.unref()
 // Expired uploads and their quarantine files are swept hourly: the policy lives 15 minutes and a
 // retained quarantine file is the only state an abandoned upload leaves behind.
@@ -247,7 +260,9 @@ server.listen(config.port, () => {
 
 let stopping = false
 function shutdown(signal: NodeJS.Signals): void {
-  if (stopping) return
+  if (stopping) {
+    return
+  }
   stopping = true
   logger.info('shutdown requested', { signal, timeoutMs: config.shutdownTimeoutMs })
   const deadline = setTimeout(() => {
@@ -271,7 +286,9 @@ function shutdown(signal: NodeJS.Signals): void {
       clearTimeout(deadline)
       clearInterval(maintenance)
       clearInterval(retention)
-      if (skillSweep !== undefined) clearInterval(skillSweep)
+      if (skillSweep !== undefined) {
+        clearInterval(skillSweep)
+      }
       logger.info('shutdown complete')
     })
     .catch((error: unknown) => {

@@ -321,7 +321,7 @@ export class MiotsuBuildEngine {
     }
     const written = await this.store.putIfCurrent({
       ...record,
-      connectionKey: connectionKey,
+      connectionKey,
       updatedAt: this.ports.now()
     })
     if (written) {
