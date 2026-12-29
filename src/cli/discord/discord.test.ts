@@ -1,4 +1,4 @@
-// CLI tests for `orca discord read` and `--download` streaming via `/files/discord`.
+// CLI tests for `kairo discord read` and `--download` streaming via `/files/discord`.
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -90,7 +90,7 @@ async function runDiscordRead(flags: Record<string, string>, rpcResult: unknown,
   return { printed: printed.join('\n'), calls }
 }
 
-describe('orca discord CLI registration and /files/discord download streaming', () => {
+describe('kairo discord CLI registration and /files/discord download streaming', () => {
   it('registers only discord read with Slack-matching paging and download flags', () => {
     expect(DISCORD_COMMAND_SPECS.map((s) => s.path.join(' '))).toEqual(['discord read'])
     expect(Object.keys(DISCORD_HANDLERS)).toEqual(['discord read'])
@@ -221,10 +221,11 @@ describe('orca discord CLI registration and /files/discord download streaming', 
       401,
       {
         error: 'download_expired',
-        message: 'The link to this file expired; run the same `orca discord read --download` again.'
+        message:
+          'The link to this file expired; run the same `kairo discord read --download` again.'
       },
       'download_expired',
-      'orca discord read --download'
+      'kairo discord read --download'
     ],
     [
       404,
@@ -239,7 +240,7 @@ describe('orca discord CLI registration and /files/discord download streaming', 
       "Discord didn't send"
     ],
     [502, null, 'unavailable', "Discord didn't send bug.png"],
-    [401, null, 'download_expired', 'orca discord read --download']
+    [401, null, 'download_expired', 'kairo discord read --download']
   ])(
     'surfaces /files/discord HTTP %i errors cleanly and unlinks the target file',
     async (status, body, expectedCode, expectedSnippet) => {
@@ -300,7 +301,7 @@ describe('orca discord CLI registration and /files/discord download streaming', 
   it('refuses cross-app refs and forwarded shells before RPC', async () => {
     await expect(runDiscordRead({ ref: 'slack:T1:C1' }, {})).rejects.toMatchObject({
       code: 'wrong_source',
-      message: expect.stringContaining('`orca discord` works only in Discord')
+      message: expect.stringContaining('`kairo discord` works only in Discord')
     })
     await expect(runDiscordRead({ ref: 'linear:org:ENG-1' }, {})).rejects.toMatchObject({
       code: 'invalid_argument',
@@ -311,7 +312,7 @@ describe('orca discord CLI registration and /files/discord download streaming', 
     vi.stubEnv('ORCA_CLI_WSL_DISTRO', '')
     await expect(runDiscordRead({ ref: MSG_REF, download: FILE_ID }, {})).rejects.toMatchObject({
       code: 'invalid_environment',
-      message: expect.stringContaining('forwards orca to another machine')
+      message: expect.stringContaining('forwards `kairo` to another machine')
     })
   })
 })

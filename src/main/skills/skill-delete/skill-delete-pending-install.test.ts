@@ -102,7 +102,7 @@ async function deleteDemo(at: Fixture, filesystem = nativeSkillInstallFilesystem
 it('keeps the record of a skill installed where an unfinished delete left its journal', async () => {
   const at = await fixture()
   await install(at, 'v1')
-  expect(await deleteDemo(at, filesystemKeeping(/orca-skill-delete-/))).toBe('partial')
+  expect(await deleteDemo(at, filesystemKeeping(/kairo-skill-delete-/))).toBe('partial')
   await install(at, 'v2')
 
   await recoverPendingSkillTransactions(at.stateDirectory)
@@ -139,7 +139,7 @@ it.each([
     install(at, 'v2', {
       ...nativeSkillInstallFilesystem,
       rename: async (from, to) => {
-        if (/\.orca-(staging|backup)-/.test(from)) {
+        if (/\.(?:orca-staging|kairo-backup)-/.test(from)) {
           throw new Error('EBUSY')
         }
         await nativeSkillInstallFilesystem.rename(from, to)
@@ -148,7 +148,7 @@ it.each([
   ).rejects.toThrow('EBUSY')
   const leftovers = await readdir(at.skillsRoot)
   const staging = leftovers.find((name) => name.startsWith('.demo.orca-staging-'))!
-  const backup = leftovers.find((name) => name.startsWith('.demo.orca-backup-'))!
+  const backup = leftovers.find((name) => name.startsWith('.demo.kairo-backup-'))!
   await cp(join(at.skillsRoot, backup), at.skill, { recursive: true })
   const notes = join(at.skillsRoot, staging, 'my-notes.md')
   if (edit) {

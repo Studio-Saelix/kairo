@@ -122,6 +122,7 @@ import {
   type MiotsuObjectiveExecutionStoreMethods
 } from './miotsu-objectives/miotsu-objective-execution-store'
 
+// oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: the interface below extends this class's type with prototype-attached Miotsu stores.
 export class OrchestrationDb extends OrchestrationConnection {
   readonly runs = new RunStore(this)
   readonly runBindings = new RunBindingStore(this)

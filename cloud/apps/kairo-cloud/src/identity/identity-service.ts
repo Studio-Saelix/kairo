@@ -88,8 +88,8 @@ export const MAX_FORM_BODY_BYTES = 8 * 1024
 const SIGN_IN_PAGE_TTL_MS = 10 * 60_000
 
 // oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
-// oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
 const CONTROL = /[\u0000-\u001f\u007f]/
+// oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
 const CONTROL_GLOBAL = /[\u0000-\u001f\u007f]/g
 const AUTH_COOKIE = '__Host-kairo_auth'
 
