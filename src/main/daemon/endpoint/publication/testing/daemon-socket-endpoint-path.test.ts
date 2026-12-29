@@ -8,7 +8,10 @@ import { DaemonClient } from '../../../transport/client/daemon-client'
 import { checkDaemonHealthWithCoverage } from '../../../health/daemon-health'
 import { createOutOfProcessLauncher } from '../../../launch/daemon-out-of-process-launcher'
 import { getDaemonSocketPath, getDaemonTokenPath } from '../../../launch/daemon-spawner'
-import { SHORT_DAEMON_SOCKET_DIR_PREFIX, shortDaemonSocketDir } from '../daemon-socket-endpoint-path'
+import {
+  SHORT_DAEMON_SOCKET_DIR_PREFIX,
+  shortDaemonSocketDir
+} from '../daemon-socket-endpoint-path'
 
 describe.skipIf(process.platform === 'win32')('relocated endpoint binds (#17840)', () => {
   // Skipped describes still run their body during collection, and win32 has no getuid.

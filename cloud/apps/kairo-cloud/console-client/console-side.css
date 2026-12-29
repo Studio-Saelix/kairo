@@ -330,8 +330,17 @@
     linear-gradient(118deg, color-mix(in srgb, #fff 62%, transparent), transparent 46%),
     linear-gradient(
       180deg,
-      color-mix(in srgb, color-mix(in srgb, var(--sky-1, var(--accent)) 62%, var(--mid)) 17%, transparent),
-      color-mix(in srgb, color-mix(in srgb, var(--sky-2, var(--accent)) 70%, var(--mid)) 9%, transparent) 58%,
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--sky-1, var(--accent)) 62%, var(--mid)) 17%,
+        transparent
+      ),
+      color-mix(
+          in srgb,
+          color-mix(in srgb, var(--sky-2, var(--accent)) 70%, var(--mid)) 9%,
+          transparent
+        )
+        58%,
       color-mix(in srgb, var(--card) 20%, transparent)
     );
   backdrop-filter: blur(20px) saturate(1.7);
@@ -591,8 +600,17 @@ button.crew-bot:hover strong {
     linear-gradient(118deg, color-mix(in srgb, #fff 62%, transparent), transparent 46%),
     linear-gradient(
       180deg,
-      color-mix(in srgb, color-mix(in srgb, var(--sky-1, var(--accent)) 62%, var(--mid)) 17%, transparent),
-      color-mix(in srgb, color-mix(in srgb, var(--sky-2, var(--accent)) 70%, var(--mid)) 9%, transparent) 58%,
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--sky-1, var(--accent)) 62%, var(--mid)) 17%,
+        transparent
+      ),
+      color-mix(
+          in srgb,
+          color-mix(in srgb, var(--sky-2, var(--accent)) 70%, var(--mid)) 9%,
+          transparent
+        )
+        58%,
       color-mix(in srgb, var(--card) 20%, transparent)
     );
   backdrop-filter: blur(20px) saturate(1.7);
@@ -740,8 +758,16 @@ button.crew-bot:hover strong {
 
 .side .on-page {
   background:
-    radial-gradient(120% 210px at 18% 0, color-mix(in srgb, var(--sky-1) 26%, transparent), transparent 78%),
-    radial-gradient(90% 190px at 100% 4%, color-mix(in srgb, var(--sky-2) 30%, transparent), transparent 76%),
+    radial-gradient(
+      120% 210px at 18% 0,
+      color-mix(in srgb, var(--sky-1) 26%, transparent),
+      transparent 78%
+    ),
+    radial-gradient(
+      90% 190px at 100% 4%,
+      color-mix(in srgb, var(--sky-2) 30%, transparent),
+      transparent 76%
+    ),
     linear-gradient(
       165deg,
       var(--glass-side),
@@ -752,8 +778,16 @@ button.crew-bot:hover strong {
 
 .dark .side .on-page {
   background:
-    radial-gradient(120% 210px at 18% 0, color-mix(in srgb, var(--sky-1) 11%, transparent), transparent 78%),
-    radial-gradient(90% 190px at 100% 4%, color-mix(in srgb, var(--sky-2) 15%, transparent), transparent 76%),
+    radial-gradient(
+      120% 210px at 18% 0,
+      color-mix(in srgb, var(--sky-1) 11%, transparent),
+      transparent 78%
+    ),
+    radial-gradient(
+      90% 190px at 100% 4%,
+      color-mix(in srgb, var(--sky-2) 15%, transparent),
+      transparent 76%
+    ),
     linear-gradient(
       165deg,
       var(--glass-side),
@@ -903,13 +937,21 @@ button.crew-bot:hover strong {
 }
 
 .crew-line > .crew-now {
-  --b: color-mix(in srgb, color-mix(in srgb, var(--sky-1, var(--accent)) 50%, var(--mid)) 5%, var(--card));
+  --b: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--sky-1, var(--accent)) 50%, var(--mid)) 5%,
+    var(--card)
+  );
   background:
     linear-gradient(270deg, color-mix(in srgb, #fff 70%, transparent), transparent 58%),
     linear-gradient(
       90deg,
       transparent 14%,
-      color-mix(in srgb, color-mix(in srgb, var(--sky-1, var(--accent)) 62%, var(--mid)) 20%, transparent)
+      color-mix(
+        in srgb,
+        color-mix(in srgb, var(--sky-1, var(--accent)) 62%, var(--mid)) 20%,
+        transparent
+      )
     ),
     linear-gradient(90deg, var(--b) 16%, color-mix(in srgb, var(--b) 30%, transparent));
   box-shadow:
@@ -923,7 +965,11 @@ button.crew-bot:hover strong {
   --b: color-mix(in srgb, #fff 3%, var(--card));
   background:
     linear-gradient(270deg, color-mix(in srgb, #fff 7%, transparent), transparent 62%),
-    linear-gradient(90deg, transparent 14%, color-mix(in srgb, var(--sky-2, var(--accent)) 14%, transparent)),
+    linear-gradient(
+      90deg,
+      transparent 14%,
+      color-mix(in srgb, var(--sky-2, var(--accent)) 14%, transparent)
+    ),
     linear-gradient(90deg, var(--b) 16%, color-mix(in srgb, var(--b) 30%, transparent));
   box-shadow:
     inset -1px 1px color-mix(in srgb, #fff 22%, transparent),
@@ -943,7 +989,11 @@ button.crew-bot:hover strong {
   line-height: 1.45;
   background:
     linear-gradient(118deg, color-mix(in srgb, #fff 46%, transparent), transparent 50%),
-    color-mix(in srgb, color-mix(in srgb, var(--sky-1, var(--accent)) 50%, var(--mid)) 14%, transparent);
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--sky-1, var(--accent)) 50%, var(--mid)) 14%,
+      transparent
+    );
   box-shadow:
     inset 1px 1px 0 var(--edge),
     0 0 0 0.5px color-mix(in srgb, var(--ink) 7%, transparent);

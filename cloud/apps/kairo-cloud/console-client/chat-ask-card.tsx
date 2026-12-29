@@ -35,7 +35,9 @@ export function AskCard({ entry }: { entry: WorkEntry }): ReactNode {
         <button
           type="button"
           className="link"
-          onClick={() => go(targetPath('/admin/inbox', { machineId: entry.machineId, id: entry.id }))}
+          onClick={() =>
+            go(targetPath('/admin/inbox', { machineId: entry.machineId, id: entry.id }))
+          }
         >
           Details
         </button>
@@ -61,7 +63,9 @@ export function AskCard({ entry }: { entry: WorkEntry }): ReactNode {
                 </span>
               </button>
             ))}
-            {(question?.parts.length ?? 0) < 2 && <OwnOption number={choices.length + 1} onSend={answering.write} />}
+            {(question?.parts.length ?? 0) < 2 && (
+              <OwnOption number={choices.length + 1} onSend={answering.write} />
+            )}
             <Problem>{answering.problem}</Problem>
           </>
         )
@@ -71,7 +75,13 @@ export function AskCard({ entry }: { entry: WorkEntry }): ReactNode {
   )
 }
 
-function OwnOption({ number, onSend }: { number: number; onSend: (words: string) => void }): ReactNode {
+function OwnOption({
+  number,
+  onSend
+}: {
+  number: number
+  onSend: (words: string) => void
+}): ReactNode {
   const [words, setWords] = useState('')
   return (
     <form

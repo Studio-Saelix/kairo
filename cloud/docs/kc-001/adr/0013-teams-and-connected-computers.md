@@ -26,12 +26,13 @@ The owner wants several independent people on one Kairo Cloud, each with their o
 7. **One request, one host.** The host starts it, either from **Sign in on <server>** in a paired Kairo or from its own terminal, because a server without a screen may have no other way in. It lasts 5 minutes, works once, and can only be collected by the host that started it. A cancelled, refused or expired request can't be used again.
 8. **The page says who asked:**
 
-   | Started from | What the page shows |
-   | --- | --- |
-   | A Kairo already signed in to this account | Which of your hosts asked, with a code to compare |
-   | The server's own terminal | That none of your hosts asked for this, and a field for the code on the server's screen. The link never contains the code |
+   | Started from                              | What the page shows                                                                                                       |
+   | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+   | A Kairo already signed in to this account | Which of your hosts asked, with a code to compare                                                                         |
+   | The server's own terminal                 | That none of your hosts asked for this, and a field for the code on the server's screen. The link never contains the code |
 
    In the first case Kairo confirms the request to the cloud with its own sign-in, so a link from a stranger can't look like that. The server's name is shown as what the server calls itself.
+
 9. **Approving needs a fresh authenticator code,** and the password too when that browser isn't signed in. Five wrong codes close the request. Being signed in never approves anything by itself.
 10. **What an approved host can do:** what a signed-in desktop can do today, which is to report its work, collect events for its bots, and share artifacts and skills as that person. It can't open the console, confirm or approve another host's request, or act on another host. If it was signed in to another account, the page says that it will leave that one.
 11. **Limits:** requests are limited by network address and in total, and a team keeps its limit of 20 hosts.

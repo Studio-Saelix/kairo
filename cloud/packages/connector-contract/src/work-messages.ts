@@ -43,7 +43,13 @@ export const WORK_BOT_STATES = ['working', 'needs_you', 'available', 'paused'] a
 export const WORK_PR_CHECKS = ['success', 'pending', 'failure', 'neutral'] as const
 export const WORK_PR_REVIEWS = ['approved', 'changes_requested', 'review_required'] as const
 // Miotsu's own state types. A project names its states itself, so only the type says what one means.
-export const WORK_ISSUE_STATES = ['backlog', 'unstarted', 'started', 'completed', 'canceled'] as const
+export const WORK_ISSUE_STATES = [
+  'backlog',
+  'unstarted',
+  'started',
+  'completed',
+  'canceled'
+] as const
 
 // Who caused a record: a bot, a person, or Kairo itself.
 const Cause = z.object({
@@ -95,7 +101,9 @@ const Work = z.object({
   // A task: every step it comes after, whether that one is done or not.
   after: z.array(Id).max(L.links).optional(),
   steps: z
-    .array(z.object({ title: Title.optional(), agent: Title.optional(), state: z.enum(WORK_STATES) }))
+    .array(
+      z.object({ title: Title.optional(), agent: Title.optional(), state: z.enum(WORK_STATES) })
+    )
     .max(L.steps)
     .optional(),
   pullRequests: z

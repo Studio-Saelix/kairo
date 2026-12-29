@@ -1,7 +1,11 @@
 import { access, readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, join, posix, win32 } from 'node:path'
 import { windowsRegisteredInstallDirectories } from '../windows/windows-registered-install-directories'
-import { CLI_COMMAND_NAME, PRODUCT_APPLICATION_ID, PRODUCT_NAME } from '#shared/app-lifecycle/identity/product-identity'
+import {
+  CLI_COMMAND_NAME,
+  PRODUCT_APPLICATION_ID,
+  PRODUCT_NAME
+} from '#shared/app-lifecycle/identity/product-identity'
 import type { OrcaUninstallInstallKind } from '../../shared/uninstall/orca-uninstall-types'
 
 export type OrcaInstallIdentity = {

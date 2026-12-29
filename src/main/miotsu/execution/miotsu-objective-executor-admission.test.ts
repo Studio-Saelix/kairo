@@ -318,7 +318,11 @@ describe('Miotsu objective dispatch admission', () => {
     const executor = new MiotsuObjectiveExecutor(context.db, ports())
     context.db.taskStatus.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'crash' }))
     executor.retry(association, 101, 'retry-a')
-    context.db.taskStatus.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'crash again' }))
+    context.db.taskStatus.updateTaskStatus(
+      task.id,
+      'failed',
+      JSON.stringify({ code: 'crash again' })
+    )
     const sameAction = executor.retry(association, 101, 'retry-a')
     expect(sameAction?.bindings.find((binding) => binding.issueId === 101)?.attempts).toBe(1)
     expect(context.db.tasks.getTask(task.id)!.status).toBe('failed')
@@ -328,7 +332,11 @@ describe('Miotsu objective dispatch admission', () => {
     )
     expect(context.db.tasks.getTask(task.id)!.status).toBe('ready')
     // A, B, then A again is still a replay of A, not a third retry.
-    context.db.taskStatus.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'third crash' }))
+    context.db.taskStatus.updateTaskStatus(
+      task.id,
+      'failed',
+      JSON.stringify({ code: 'third crash' })
+    )
     executor.retry(association, 101, 'retry-a')
     expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.attempts).toBe(
       2

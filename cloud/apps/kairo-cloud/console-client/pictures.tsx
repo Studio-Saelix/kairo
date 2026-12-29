@@ -15,7 +15,9 @@ export function Monogram({ name, tone }: { name: string; tone?: Tone }): ReactNo
 function initials(name: string, most: number): string {
   const words = name.split(/[\s@._-]+|\b(?:of|the|and|for)\b/i).filter(Boolean)
   const letters =
-    words.length > 1 ? words.slice(0, most).map((word) => word.charAt(0)) : [(words[0] ?? '').slice(0, most)]
+    words.length > 1
+      ? words.slice(0, most).map((word) => word.charAt(0))
+      : [(words[0] ?? '').slice(0, most)]
   return letters.join('').toUpperCase()
 }
 
@@ -56,7 +58,15 @@ function inkOf(element: Element): Ink {
 }
 
 /** What a bot is up to, as a shape. It moves only while its bot works, so movement always means work. */
-export function Orb({ tone, size, shape = 'working' }: { tone: Tone; size: OrbSize; shape?: OrbShape }): ReactNode {
+export function Orb({
+  tone,
+  size,
+  shape = 'working'
+}: {
+  tone: Tone
+  size: OrbSize
+  shape?: OrbShape
+}): ReactNode {
   const canvas = useRef<HTMLCanvasElement>(null)
   const shown = tone === 'working' ? shape : 'still'
   useEffect(() => {

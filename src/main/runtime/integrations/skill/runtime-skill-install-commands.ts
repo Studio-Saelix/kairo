@@ -84,7 +84,10 @@ export class RuntimeSkillInstallCommands {
     await this.refuseSshDestination(destination)
     await this.host.skillTransactionRecovery
     return {
-      allowedDownloadOrigins: skillPackageDownloadOrigins(!this.host.isPackaged(), this.host.isPackaged()),
+      allowedDownloadOrigins: skillPackageDownloadOrigins(
+        !this.host.isPackaged(),
+        this.host.isPackaged()
+      ),
       authority: this.authority(),
       stateDirectory: this.userDataPath(),
       requireHttps: this.host.isPackaged(),

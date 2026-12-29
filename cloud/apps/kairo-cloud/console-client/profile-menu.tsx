@@ -47,13 +47,7 @@ export function ProfileItems({
   )
 }
 
-export function ProfileMenu({
-  page,
-  onSignOut
-}: {
-  page: Page
-  onSignOut: () => void
-}): ReactNode {
+export function ProfileMenu({ page, onSignOut }: { page: Page; onSignOut: () => void }): ReactNode {
   const { viewer } = useConsole()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)

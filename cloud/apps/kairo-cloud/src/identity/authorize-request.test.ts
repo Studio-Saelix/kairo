@@ -43,11 +43,23 @@ describe('authorize request validation', () => {
   })
 
   it('rejects a foreign redirect, a foreign client, a plain challenge and unknown scopes', () => {
-    expect(parseAuthorizeRequest({ ...base, redirect_uri: 'https://evil.test/auth/callback' }, config).ok).toBe(false)
-    expect(parseAuthorizeRequest({ ...base, redirect_uri: 'http://localhost:49152/auth/callback' }, config).ok).toBe(false)
-    expect(parseAuthorizeRequest({ ...base, redirect_uri: 'http://127.0.0.1:0/auth/callback' }, config).ok).toBe(false)
+    expect(
+      parseAuthorizeRequest({ ...base, redirect_uri: 'https://evil.test/auth/callback' }, config).ok
+    ).toBe(false)
+    expect(
+      parseAuthorizeRequest(
+        { ...base, redirect_uri: 'http://localhost:49152/auth/callback' },
+        config
+      ).ok
+    ).toBe(false)
+    expect(
+      parseAuthorizeRequest({ ...base, redirect_uri: 'http://127.0.0.1:0/auth/callback' }, config)
+        .ok
+    ).toBe(false)
     expect(parseAuthorizeRequest({ ...base, client_id: 'other' }, config).ok).toBe(false)
-    expect(parseAuthorizeRequest({ ...base, code_challenge_method: 'plain' }, config).ok).toBe(false)
+    expect(parseAuthorizeRequest({ ...base, code_challenge_method: 'plain' }, config).ok).toBe(
+      false
+    )
     expect(parseAuthorizeRequest({ ...base, scope: 'openid admin' }, config).ok).toBe(false)
   })
 

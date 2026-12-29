@@ -54,7 +54,7 @@ The catalog lives at `src/renderer/src/i18n/locales/zh-Hant.json` and is maintai
 | read-only / timeout / header   | 唯讀 / 逾時 / 標頭                  |
 | generate / sample / DM         | 產生 / 範例 / 私訊                  |
 | connector / push with lease    | 連接器 / 使用 lease 推送            |
-| bot / Bots (Kairo feature)      | bot / Bots，不用機器人              |
+| bot / Bots (Kairo feature)     | bot / Bots，不用機器人              |
 | pin / unpin                    | 固定 / 取消固定                     |
 | worker (orchestration)         | 工作者                              |
 

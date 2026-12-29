@@ -42,7 +42,12 @@ const hash = (a: number, b: number): number => {
 
 /** How points in space land on the picture, for a ball turned by `yaw` and tipped by `tilt`. */
 function camera(yaw: number, tilt: number, size: number, scale = 1): (point: Point) => Point {
-  const [sinTilt, cosTilt, sinYaw, cosYaw] = [Math.sin(tilt), Math.cos(tilt), Math.sin(yaw), Math.cos(yaw)]
+  const [sinTilt, cosTilt, sinYaw, cosYaw] = [
+    Math.sin(tilt),
+    Math.cos(tilt),
+    Math.sin(yaw),
+    Math.cos(yaw)
+  ]
   return ([x, y, z]) => {
     const turned = -x * sinYaw + z * cosYaw
     return [
@@ -82,7 +87,11 @@ const orbits =
       const [h1, h2, h3] = [hash(orbit, 1.7), hash(orbit, 5.2), hash(orbit, 8.9)]
       const radius = (size / 2) * 0.82 * (0.45 + 0.52 * h1)
       const phi = Math.acos(2 * h2 - 1)
-      const [nx, ny, nz] = [Math.sin(phi) * Math.cos(h1 * TURN), Math.cos(phi), Math.sin(phi) * Math.sin(h1 * TURN)]
+      const [nx, ny, nz] = [
+        Math.sin(phi) * Math.cos(h1 * TURN),
+        Math.cos(phi),
+        Math.sin(phi) * Math.sin(h1 * TURN)
+      ]
       const length = Math.max(1e-6, Math.hypot(nx, ny))
       const [ux, uy] = [-ny / length, nx / length]
       const [vx, vy, vz] = [-nz * uy, nz * ux, nx * uy - ny * ux]
@@ -92,7 +101,14 @@ const orbits =
       }
       const path = Array.from({ length: o.path }, (_, index): Dot => {
         const [x, y, z] = at((index / o.path) * TURN)
-        return { x, y, z, r: o.pathR * scale, white: 0.72, alpha: 0.5 * (0.4 + 0.3 * (z / radius + 1)) }
+        return {
+          x,
+          y,
+          z,
+          r: o.pathR * scale,
+          white: 0.72,
+          alpha: 0.5 * (0.4 + 0.3 * (z / radius + 1))
+        }
       })
       const speed = (0.25 + 0.55 * h3) * (h3 > 0.5 ? 1 : -1)
       const particles = Array.from({ length: 3 }, (_, index): Dot => {
@@ -105,7 +121,13 @@ const orbits =
   }
 
 /** A globe that a line of light runs around. */
-const globe = (o: { rings: number; density: number; r: number; rDepth: number; scan: number }): Frame => {
+const globe = (o: {
+  rings: number
+  density: number
+  r: number
+  rDepth: number
+  scan: number
+}): Frame => {
   const points = ringPoints(o.rings, o.density)
   return (size, time) => {
     const place = camera(time * 0.5, 0.4 + 0.06 * Math.sin(time * 0.35), size, (size / 2) * 0.82)
@@ -114,7 +136,8 @@ const globe = (o: { rings: number; density: number; r: number; rDepth: number; s
       const [x, y, z] = place(point)
       const depth = (z + 1) / 2
       const away = angle + time * 0.5 - light
-      const lit = Math.exp(-(Math.atan2(Math.sin(away), Math.cos(away)) ** 2) / 0.18) * Math.max(0, z)
+      const lit =
+        Math.exp(-(Math.atan2(Math.sin(away), Math.cos(away)) ** 2) / 0.18) * Math.max(0, z)
       return {
         x,
         y,
@@ -145,11 +168,20 @@ function movesAt(time: number): { made: readonly number[]; active: number } {
   const eased = 1 - (1 - Math.min(1, (within / MOVE_SECONDS - slot) / 0.7)) ** 3
   const active = slot < many ? slot : 2 * many - 1 - slot
   const part = slot < many ? eased : 1 - eased
-  return { made: MOVES.map((_, index) => (index < active ? 1 : index === active ? part : 0)), active }
+  return {
+    made: MOVES.map((_, index) => (index < active ? 1 : index === active ? part : 0)),
+    active
+  }
 }
 
 /** A ball whose slices turn like a puzzle, solved and mixed again. */
-const puzzle = (o: { rings: number; density: number; r: number; rDepth: number; rActive: number }): Frame => {
+const puzzle = (o: {
+  rings: number
+  density: number
+  r: number
+  rDepth: number
+  rActive: number
+}): Frame => {
   const points = ringPoints(o.rings, o.density)
   return (size, time) => {
     const place = camera(time * 0.55, 0.35 + 0.1 * Math.sin(time * 0.9), size, (size / 2) * 0.82)
@@ -191,7 +223,15 @@ const CAMERA_TILT = 0.3
 
 /** A waving band around a faint ball or, seen from the front, a ring a little out of round. */
 const band =
-  (o: { lanes: number; along: number; ball: number; isRing: boolean; r: number; rDepth: number; wave: number }): Frame =>
+  (o: {
+    lanes: number
+    along: number
+    ball: number
+    isRing: boolean
+    r: number
+    rDepth: number
+    wave: number
+  }): Frame =>
   (size, time) => {
     const radius = (size / 2) * 0.78
     const place = camera(0, CAMERA_TILT, size)
@@ -211,7 +251,9 @@ const band =
       Array.from({ length: o.along }, (_, index): Dot => {
         const angle = (index / o.along) * TURN
         const wave =
-          (0.16 * Math.sin(angle * 3 - time * 1.7 + lane * 0.22) + 0.07 * Math.sin(angle * 5 + time * 1.1)) * o.wave
+          (0.16 * Math.sin(angle * 3 - time * 1.7 + lane * 0.22) +
+            0.07 * Math.sin(angle * 5 + time * 1.1)) *
+          o.wave
         const off = (lane - middle) * 0.075 + (o.isRing ? 0 : wave)
         const point: Point = [
           Math.cos(angle),
@@ -236,39 +278,97 @@ const band =
   }
 
 /** Each shape at both sizes, with how fast its time runs. */
-const SHAPES: Readonly<Record<OrbShape, Readonly<Record<OrbSize, { speed: number; frame: Frame }>>>> = {
+const SHAPES: Readonly<
+  Record<OrbShape, Readonly<Record<OrbSize, { speed: number; frame: Frame }>>>
+> = {
   working: {
-    64: { speed: 1.885, frame: orbits({ orbits: 12, path: 40, pathR: 1.305, r: 1.74, rDepth: 2.32 }) },
+    64: {
+      speed: 1.885,
+      frame: orbits({ orbits: 12, path: 40, pathR: 1.305, r: 1.74, rDepth: 2.32 })
+    },
     20: { speed: 3.9, frame: orbits({ orbits: 3, path: 10, pathR: 2.7, r: 3.6, rDepth: 4.8 }) }
   },
   searching: {
     64: { speed: 2.015, frame: globe({ rings: 11, density: 29, r: 1, rDepth: 2.835, scan: 4.08 }) },
-    20: { speed: 2.665, frame: globe({ rings: 6, density: 14, r: 1.3125, rDepth: 3.719, scan: 4.335 }) }
+    20: {
+      speed: 2.665,
+      frame: globe({ rings: 6, density: 14, r: 1.3125, rDepth: 3.719, scan: 4.335 })
+    }
   },
   solving: {
-    64: { speed: 1.82, frame: puzzle({ rings: 9, density: 24, r: 0.9135, rDepth: 2.588, rActive: 0.457 }) },
-    20: { speed: 1.95, frame: puzzle({ rings: 4, density: 12, r: 1.425, rDepth: 4.0375, rActive: 0.7125 }) }
+    64: {
+      speed: 1.82,
+      frame: puzzle({ rings: 9, density: 24, r: 0.9135, rDepth: 2.588, rActive: 0.457 })
+    },
+    20: {
+      speed: 1.95,
+      frame: puzzle({ rings: 4, density: 12, r: 1.425, rDepth: 4.0375, rActive: 0.7125 })
+    }
   },
   composing: {
-    64: { speed: 2.34, frame: band({ lanes: 12, along: 44, ball: 38, isRing: false, r: 1.356, rDepth: 2.095, wave: 1 }) },
-    20: { speed: 3.12, frame: band({ lanes: 10, along: 20, ball: 8, isRing: false, r: 1.475, rDepth: 2.28, wave: 1 }) }
+    64: {
+      speed: 2.34,
+      frame: band({
+        lanes: 12,
+        along: 44,
+        ball: 38,
+        isRing: false,
+        r: 1.356,
+        rDepth: 2.095,
+        wave: 1
+      })
+    },
+    20: {
+      speed: 3.12,
+      frame: band({ lanes: 10, along: 20, ball: 8, isRing: false, r: 1.475, rDepth: 2.28, wave: 1 })
+    }
   },
   still: {
-    64: { speed: 0, frame: band({ lanes: 11, along: 50, ball: 0, isRing: true, r: 1.998, rDepth: 3.088, wave: 0.368 }) },
-    20: { speed: 0, frame: band({ lanes: 8, along: 17, ball: 0, isRing: true, r: 2.23, rDepth: 3.447, wave: 0.565 }) }
+    64: {
+      speed: 0,
+      frame: band({
+        lanes: 11,
+        along: 50,
+        ball: 0,
+        isRing: true,
+        r: 1.998,
+        rDepth: 3.088,
+        wave: 0.368
+      })
+    },
+    20: {
+      speed: 0,
+      frame: band({
+        lanes: 8,
+        along: 17,
+        ball: 0,
+        isRing: true,
+        r: 2.23,
+        rDepth: 3.447,
+        wave: 0.565
+      })
+    }
   }
 }
 const SMALLEST_DOT = 0.3
 
 export function paintOrb(
   context: CanvasRenderingContext2D,
-  { shape, size, seconds, ink, isDark }: { shape: OrbShape; size: OrbSize; seconds: number; ink: Ink; isDark: boolean }
+  {
+    shape,
+    size,
+    seconds,
+    ink,
+    isDark
+  }: { shape: OrbShape; size: OrbSize; seconds: number; ink: Ink; isDark: boolean }
 ): void {
   const { speed, frame } = SHAPES[shape][size]
   context.clearRect(0, 0, size, size)
   for (const dot of frame(size, seconds * speed).toSorted((a, b) => a.z - b.z)) {
     const white = Math.min(1, Math.max(0, dot.white))
-    const [red, green, blue] = ink.map((part) => Math.round(isDark ? part * (1 - white) : part + (255 - part) * white))
+    const [red, green, blue] = ink.map((part) =>
+      Math.round(isDark ? part * (1 - white) : part + (255 - part) * white)
+    )
     context.fillStyle = `rgba(${red},${green},${blue},${dot.alpha})`
     context.beginPath()
     context.arc(dot.x, dot.y, Math.max(SMALLEST_DOT, dot.r), 0, TURN)

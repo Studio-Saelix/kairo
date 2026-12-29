@@ -38,7 +38,10 @@ function take(held: Held, change: ChatChange): Held {
 }
 
 /** What a chat holds after one more message about it. */
-export function mergeChat(held: Pick<Held, 'state' | 'items'>, change: ChatChange): Pick<Held, 'state' | 'items'> {
+export function mergeChat(
+  held: Pick<Held, 'state' | 'items'>,
+  change: ChatChange
+): Pick<Held, 'state' | 'items'> {
   const known = new Map(change.whole ? [] : held.items.map((item) => [item.id, item]))
   for (const item of change.items) {
     known.set(item.id, item)
@@ -96,7 +99,11 @@ export function useOpenChat(
     if (!isWatching || isRefused) {
       return
     }
-    const query = new URLSearchParams({ machine: machineId, bot: botId, ...(chatId === null ? {} : { chat: chatId }) })
+    const query = new URLSearchParams({
+      machine: machineId,
+      bot: botId,
+      ...(chatId === null ? {} : { chat: chatId })
+    })
     const source = new EventSource(`/admin/api/chat?${query}`)
     source.addEventListener('status', ({ data }: MessageEvent<ConsoleChatStatus>) => {
       setHeld((now) => ({ ...now, status: data }))

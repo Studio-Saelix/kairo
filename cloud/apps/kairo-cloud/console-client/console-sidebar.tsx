@@ -2,7 +2,14 @@ import type { ReactNode } from 'react'
 import { automationKind, automationsOf } from './automation-data.js'
 import { countedHosts, hostLabel, hostState, useConsole, type WorkEntry } from './console-data.js'
 import { Glyph, Icon, type IconName } from './console-icons.js'
-import { PAGES, areaLabel, hasProjects, isTarget, type Page, type Target } from './console-routes.js'
+import {
+  PAGES,
+  areaLabel,
+  hasProjects,
+  isTarget,
+  type Page,
+  type Target
+} from './console-routes.js'
 import { MOD_KEY } from './console-text.js'
 import { useView, type AutomationKind, type InboxBox } from './console-view.js'
 import { updatesOf } from './inbox-updates.js'
@@ -68,7 +75,9 @@ function PageItems({
   ends?: Readonly<Record<string, ReactNode>>
 }): ReactNode {
   const { go } = useConsole()
-  return PAGES.filter((entry) => entry.area === page.area && entry.group === group && !entry.isOfOne).map((entry) => (
+  return PAGES.filter(
+    (entry) => entry.area === page.area && entry.group === group && !entry.isOfOne
+  ).map((entry) => (
     <SideItem
       key={entry.path}
       icon={<Icon name={entry.icon} size={16} />}
@@ -235,7 +244,11 @@ function AutomationItems(): ReactNode {
       key={key}
       icon={<Icon name={icon} size={16} />}
       label={label}
-      end={key === 'all' ? automations.length : automations.filter((entry) => automationKind(entry) === key).length}
+      end={
+        key === 'all'
+          ? automations.length
+          : automations.filter((entry) => automationKind(entry) === key).length
+      }
       current={current === key}
       onOpen={() => {
         setAutomationKind(key)
@@ -248,7 +261,8 @@ function AutomationItems(): ReactNode {
 function CloudItems({ page }: { page: Page }): ReactNode {
   const { data } = useConsole()
   const away = (countedHosts(data) ?? []).filter((host) => hostState(host) === 'offline').length
-  const waiting = data.deliveries.body?.machines.reduce((sum, machine) => sum + machine.openCount, 0) ?? 0
+  const waiting =
+    data.deliveries.body?.machines.reduce((sum, machine) => sum + machine.openCount, 0) ?? 0
   const ends = {
     '/admin/hosts': away > 0 ? `${away} away` : undefined,
     '/admin/deliveries': waiting
@@ -261,7 +275,15 @@ function CloudItems({ page }: { page: Page }): ReactNode {
   ))
 }
 
-function AreaItems({ page, target, side }: { page: Page; target: Target | null; side: boolean }): ReactNode {
+function AreaItems({
+  page,
+  target,
+  side
+}: {
+  page: Page
+  target: Target | null
+  side: boolean
+}): ReactNode {
   const { data, select, openChat } = useConsole()
   const { talk, chat } = useView()
   switch (page.area) {
@@ -287,7 +309,9 @@ function AreaItems({ page, target, side }: { page: Page; target: Target | null; 
         <>
           <PageItems page={page} ends={{ '/admin/bots': botsOf(data).length }} />
           <BotItems
-            isCurrent={(bot) => page.path === '/admin/bot' && isTarget(target, bot.machineId, bot.id)}
+            isCurrent={(bot) =>
+              page.path === '/admin/bot' && isTarget(target, bot.machineId, bot.id)
+            }
             onOpen={({ machineId, id }) => select({ kind: 'bot', machineId, botId: id })}
           />
           <Rooms />
@@ -350,12 +374,17 @@ export function SidebarPane({
   const { data, go } = useConsole()
   const { project, setProject } = useView()
   const isScoped = hasProjects(page)
-  const elsewhere = project === '' ? 0 : questionsOf(data).length - questionsOf(data, project).length
+  const elsewhere =
+    project === '' ? 0 : questionsOf(data).length - questionsOf(data, project).length
   return (
     <aside className="sidebar" aria-label={areaLabel(page.area)} inert={!open}>
       <div className="sidebar-inner">
         <div className="sidebar-head">
-          {isScoped ? <ProjectPicker page={page} target={target} /> : <strong>{areaLabel(page.area)}</strong>}
+          {isScoped ? (
+            <ProjectPicker page={page} target={target} />
+          ) : (
+            <strong>{areaLabel(page.area)}</strong>
+          )}
           <button
             type="button"
             className="icon-button"

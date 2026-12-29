@@ -1,7 +1,8 @@
 import { normalizeAgentSessionConversationName } from '../conversation-naming/agent-session-conversation-name'
 import { defaultAgentChatLabel } from '../conversation-naming/agent-session-chat-label'
 
-export const CONTINUE_OPENING = 'Continue work from the prior Kairo session using the context below.'
+export const CONTINUE_OPENING =
+  'Continue work from the prior Kairo session using the context below.'
 export const NEXT_MESSAGE_OPENING =
   'The saved chat history below provides context for the new user message that follows it.'
 export const READ_ONLY_LINE =

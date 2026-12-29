@@ -1,4 +1,13 @@
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode
+} from 'react'
 import { automationsOf, startsOn } from './automation-data.js'
 import { hostAbout } from './cloud-parts.js'
 import {
@@ -53,7 +62,13 @@ function aboutWork(data: ConsoleData, entry: WorkEntry): string {
   return lead === entry ? workState(data, entry).word : lead.title
 }
 
-export function SearchPalette({ onClose, onSidebar }: { onClose: () => void; onSidebar: () => void }): ReactNode {
+export function SearchPalette({
+  onClose,
+  onSidebar
+}: {
+  onClose: () => void
+  onSidebar: () => void
+}): ReactNode {
   const { data, go, select, openChat } = useConsole()
   const { setProject, isSnoozed } = useView()
   const [query, setQuery] = useState('')

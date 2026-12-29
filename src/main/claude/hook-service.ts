@@ -6,9 +6,7 @@ import {
   listClaudeProfileHomesAsync
 } from '../claude-accounts/profiles/claude-profile-homes'
 import type { SFTPWrapper } from 'ssh2'
-import type {
-  AgentHookInstallStatus
-} from '../../shared/agent-hook-listener/configuration/agent-hook-types'
+import type { AgentHookInstallStatus } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
 import { errorMessage } from '../../shared/errors/error-message'
 import {
   hooksJsonErrorStatus,

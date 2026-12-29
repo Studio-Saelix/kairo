@@ -99,7 +99,11 @@ describe.skipIf(!databaseUrl)('console chats', () => {
     helloRev = ((await answer.json()) as { helloRev: number }).helloRev
   }
   const collect = async () => {
-    const answer = await world.sendJson('/v1/connector/poll', { v: 1, helloRev, holdMs: 0 }, bearer(host))
+    const answer = await world.sendJson(
+      '/v1/connector/poll',
+      { v: 1, helloRev, holdMs: 0 },
+      bearer(host)
+    )
     const { deliveries } = (await answer.json()) as {
       deliveries: { deliveryId: string; action: { do: string; watchId: string } }[]
     }
@@ -123,7 +127,11 @@ describe.skipIf(!databaseUrl)('console chats', () => {
     throw new Error('the host was asked nothing')
   }
   const send = async (update: object, token = host) => {
-    const answer = await world.sendJson(CONNECTOR_CHAT_PATH, { v: 1, items: [], ...update }, bearer(token))
+    const answer = await world.sendJson(
+      CONNECTOR_CHAT_PATH,
+      { v: 1, items: [], ...update },
+      bearer(token)
+    )
     expect(answer.status).toBe(200)
     return (await answer.json()) as { watching: boolean; whole?: true }
   }

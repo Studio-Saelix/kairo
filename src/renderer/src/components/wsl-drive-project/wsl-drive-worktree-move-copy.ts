@@ -215,7 +215,10 @@ export function worktreeMoveProblem(
       ]
     case 'move-pending':
       return [
-        t('wslDriveWorktreeMove.result.movePending', 'An earlier move finishes when Kairo restarts.')
+        t(
+          'wslDriveWorktreeMove.result.movePending',
+          'An earlier move finishes when Kairo restarts.'
+        )
       ]
     case 'not-moved':
       return result.worktrees.flatMap((row) => {

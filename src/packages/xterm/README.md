@@ -10,7 +10,7 @@ The folders match upstream's, so its diffs line up:
 | `src/`, `typings/`, `css/`           | `@xterm/xterm`                                |
 | `headless/`                          | `@xterm/headless`, built from the same `src/` |
 | `addons/addon-*/`                    | one package per addon                         |
-| `scripts/`, `tests/`, `*.config.mts` | Kairo's build, upstream merge and test setup   |
+| `scripts/`, `tests/`, `*.config.mts` | Kairo's build, upstream merge and test setup  |
 
 Each package is a pnpm workspace member, and the root `package.json` links to it with `workspace:*`. The mobile app has
 its own npm copy and patch under `mobile/patches`.
@@ -19,13 +19,13 @@ its own npm copy and patch under `mobile/patches`.
 
 Run these from the repo root:
 
-| Command                                | What it does                                                    |
-| -------------------------------------- | --------------------------------------------------------------- |
-| `pnpm xterm build`                     | Builds every package, or restores the build from the cache      |
-| `pnpm xterm test`                      | Runs xterm's unit tests                                         |
+| Command                                | What it does                                                     |
+| -------------------------------------- | ---------------------------------------------------------------- |
+| `pnpm xterm build`                     | Builds every package, or restores the build from the cache       |
+| `pnpm xterm test`                      | Runs xterm's unit tests                                          |
 | `pnpm xterm upstream [--diff]`         | Shows new upstream commits, likely conflicts and Kairo's changes |
-| `pnpm xterm merge-upstream [<commit>]` | Merges upstream, by default the commit of the newest release    |
-| `pnpm xterm check:upstream-build`      | Checks that our tools reproduce xterm's published bundles       |
+| `pnpm xterm merge-upstream [<commit>]` | Merges upstream, by default the commit of the newest release     |
+| `pnpm xterm check:upstream-build`      | Checks that our tools reproduce xterm's published bundles        |
 
 ## Changing xterm
 

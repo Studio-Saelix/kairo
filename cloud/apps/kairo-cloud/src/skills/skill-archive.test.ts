@@ -94,7 +94,9 @@ describe('inspectSkillArchive', () => {
     const summary = await inspect(
       skillArchive({
         ...LEGACY,
-        files: skillFiles('demo', [{ path: 'notes.txt', bytes: Buffer.from('one\r\ntwo\r\n', 'utf8') }])
+        files: skillFiles('demo', [
+          { path: 'notes.txt', bytes: Buffer.from('one\r\ntwo\r\n', 'utf8') }
+        ])
       })
     )
     expect(summary.layout).toBe('legacy')
@@ -142,9 +144,7 @@ describe('inspectSkillArchive', () => {
     },
     {
       name: 'a symbolic link entry',
-      archive: rawLegacy([
-        { path: 'skill/SKILL.md', type: '2', bytes: Buffer.from('SKILL.md') }
-      ]),
+      archive: rawLegacy([{ path: 'skill/SKILL.md', type: '2', bytes: Buffer.from('SKILL.md') }]),
       reason: 'tar_entry_type_invalid'
     },
     {
@@ -161,7 +161,9 @@ describe('inspectSkillArchive', () => {
       name: 'a path deeper than 16 segments',
       archive: skillArchive({
         ...LEGACY,
-        files: skillFiles('demo', [{ path: `${'a/'.repeat(16)}file.txt`, bytes: Buffer.from('deep') }])
+        files: skillFiles('demo', [
+          { path: `${'a/'.repeat(16)}file.txt`, bytes: Buffer.from('deep') }
+        ])
       }),
       reason: 'path_invalid'
     },
@@ -241,8 +243,7 @@ describe('inspectSkillArchive', () => {
     const digest = (summary.manifest as { packageDigest: string }).packageDigest
     const tar = skillArchive({
       ...LEGACY,
-      mutate: (raw) =>
-        Buffer.from(raw.toString('latin1').replace(digest, '0'.repeat(64)), 'latin1')
+      mutate: (raw) => Buffer.from(raw.toString('latin1').replace(digest, '0'.repeat(64)), 'latin1')
     })
     expect(await refusal(tar)).toBe('digest_mismatch')
   })
@@ -454,9 +455,17 @@ describe('validateSkillPath', () => {
   })
 
   it('refuses a legacy package name the package grammar cannot store', async () => {
-    const trailingHyphen = skillArchive({ ...LEGACY, name: 'legacy-', files: skillFiles('legacy-') })
+    const trailingHyphen = skillArchive({
+      ...LEGACY,
+      name: 'legacy-',
+      files: skillFiles('legacy-')
+    })
     expect(await refusal(trailingHyphen)).toBe('package_name_invalid')
-    const dottedLegacy = skillArchive({ ...LEGACY, name: 'legacy.name', files: skillFiles('legacy.name') })
+    const dottedLegacy = skillArchive({
+      ...LEGACY,
+      name: 'legacy.name',
+      files: skillFiles('legacy.name')
+    })
     expect(await refusal(dottedLegacy)).toBe('manifest_invalid')
   })
 })

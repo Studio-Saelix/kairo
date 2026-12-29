@@ -11,7 +11,11 @@ export function BotLine({ machineId, botId }: { machineId: string; botId: string
   const now = openWorkOf(data, machineId, botId)[0]?.title ?? view?.word
   return (
     <div className="rows">
-      <button type="button" className="row row-bot" onClick={() => openChat({ machineId, id: botId })}>
+      <button
+        type="button"
+        className="row row-bot"
+        onClick={() => openChat({ machineId, id: botId })}
+      >
         <Monogram name={view?.name ?? 'Bot'} tone={view?.tone ?? 'quiet'} />
         <span>
           <strong>{view?.name ?? 'A bot'}</strong>

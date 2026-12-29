@@ -29,7 +29,11 @@ export function PeoplePage(): ReactNode {
     <>
       <PageHead
         title="People"
-        lede={others.length === 0 ? `Only you use ${viewer.team}` : `${others.length + 1} people share ${viewer.team}`}
+        lede={
+          others.length === 0
+            ? `Only you use ${viewer.team}`
+            : `${others.length + 1} people share ${viewer.team}`
+        }
         end={
           <>
             <NotReported>Not built yet</NotReported>
@@ -87,15 +91,23 @@ export function PeoplePage(): ReactNode {
       </Section>
       <Section title="A computer stays with its owner">
         <p>
-          Whoever connects a computer decides what can be done on it from here. Kairo Cloud can never do more than that
-          computer allows.
+          Whoever connects a computer decides what can be done on it from here. Kairo Cloud can
+          never do more than that computer allows.
         </p>
       </Section>
     </>
   )
 }
 
-function Person({ name, isYou, computers }: { name: string; isYou: boolean; computers: string }): ReactNode {
+function Person({
+  name,
+  isYou,
+  computers
+}: {
+  name: string
+  isYou: boolean
+  computers: string
+}): ReactNode {
   return (
     <div className="table-row person">
       <span className="person-name">

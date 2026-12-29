@@ -64,7 +64,8 @@ export const BROWSER_ADVANCED_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarg
     path: ['browser', 'intercept', 'enable'],
     retiredPaths: [['intercept', 'enable']],
     summary: 'Enable request interception (pause matching requests)',
-    usage: 'kairo browser intercept enable [--patterns <glob,...>] [--worktree <selector>] [--json]',
+    usage:
+      'kairo browser intercept enable [--patterns <glob,...>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'patterns', 'worktree']
   },
   {

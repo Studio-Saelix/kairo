@@ -3,7 +3,11 @@ import type { Context } from 'hono'
 import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
 import { CONSOLE_CHAT_BEAT_MS } from '@orca-cloud/connector-contract'
-import { findConsoleAction, newActionId, queueConsoleAction } from '../actions/console-action-store.js'
+import {
+  findConsoleAction,
+  newActionId,
+  queueConsoleAction
+} from '../actions/console-action-store.js'
 import type { ConsoleAnswers } from '../actions/console-answers.js'
 import { findActionHost } from '../console/console-read-store.js'
 import { isConsoleSessionLive } from '../console/console-store.js'
@@ -67,7 +71,11 @@ export function consoleChatStream(
     if (action?.state !== 'refused') {
       return null
     }
-    return action.reason === 'switched_off' ? 'switched_off' : action.reason === 'not_found' ? 'gone' : null
+    return action.reason === 'switched_off'
+      ? 'switched_off'
+      : action.reason === 'not_found'
+        ? 'gone'
+        : null
   }
 
   return (c, { id: sessionId, accountId }) => {
@@ -160,7 +168,7 @@ export function consoleChatStream(
           await say(await statusNow())
           await stream.write(': still here\n\n')
           // What the host sends goes straight on; the checks above come round on their own time.
-          for (let left = tickMs; left > 0 && !stream.aborted && ended === null; ) {
+          for (let left = tickMs; left > 0 && !stream.aborted && ended === null;) {
             const since = now()
             if (changes.length === 0) {
               await changed(left)

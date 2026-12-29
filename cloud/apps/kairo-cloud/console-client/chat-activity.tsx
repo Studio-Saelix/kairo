@@ -31,7 +31,10 @@ function pathsOf(rows: readonly ActivityRow[], ys: readonly number[]): Path[] {
         const from = open.get(joined)
         if (from !== undefined) {
           const x = laneX(joined)
-          paths.push({ d: `M${x} ${ys[from]}V${y - 16}C${x} ${y - 5} ${laneX(0)} ${y - 9} ${laneX(0)} ${y}`, isAside })
+          paths.push({
+            d: `M${x} ${ys[from]}V${y - 16}C${x} ${y - 5} ${laneX(0)} ${y - 9} ${laneX(0)} ${y}`,
+            isAside
+          })
           open.delete(joined)
         }
       }
@@ -45,7 +48,10 @@ function pathsOf(rows: readonly ActivityRow[], ys: readonly number[]): Path[] {
       paths.push({ d: `M${x} ${ys[from]}V${y}`, isAside })
     } else if (start !== undefined) {
       const root = laneX(0)
-      paths.push({ d: `M${root} ${start}C${root} ${start + 12} ${x} ${start + 6} ${x} ${start + 20}V${y}`, isAside })
+      paths.push({
+        d: `M${root} ${start}C${root} ${start + 12} ${x} ${start + 6} ${x} ${start + 20}V${y}`,
+        isAside
+      })
     }
     open.set(lane, index)
   })
@@ -109,10 +115,14 @@ function GoBack({
       }}
     >
       <p>
-        Go back to here? {after === 1 ? 'The step after it stays' : `The ${after} steps after it stay`} in this list, set
-        aside, until you close the page. {files === null && `Files on ${machine} stay as they are.`}
+        Go back to here?{' '}
+        {after === 1 ? 'The step after it stays' : `The ${after} steps after it stay`} in this list,
+        set aside, until you close the page.{' '}
+        {files === null && `Files on ${machine} stay as they are.`}
       </p>
-      {files !== null && files.total === 0 && <p>No files changed since then, so they stay as they are.</p>}
+      {files !== null && files.total === 0 && (
+        <p>No files changed since then, so they stay as they are.</p>
+      )}
       {files !== null && files.total > 0 && (
         <>
           <p>
@@ -184,7 +194,8 @@ export function ChatActivity({
     }
     const measure = (): void => {
       const next = [...element.querySelectorAll<HTMLElement>(':scope > li')].map(
-        (item) => item.offsetTop + (item.querySelector<HTMLElement>('.activity-line')?.offsetTop ?? 0) + 11
+        (item) =>
+          item.offsetTop + (item.querySelector<HTMLElement>('.activity-line')?.offsetTop ?? 0) + 11
       )
       setYs((now) => (now.join() === next.join() ? now : next))
     }
@@ -214,7 +225,9 @@ export function ChatActivity({
     <div className="messages activity" ref={box}>
       <p className="activity-head">
         <strong>{count(rows.filter(({ isAside }) => !isAside).length, 'step')}</strong>
-        <span>{!isHeard ? heardAt : running > 0 ? `${running} running` : 'Nothing is running'}</span>
+        <span>
+          {!isHeard ? heardAt : running > 0 ? `${running} running` : 'Nothing is running'}
+        </span>
       </p>
       {chat.state?.hasOlder && <p className="chat-note">Older steps are in Kairo.</p>}
       <ol className="activity-log" ref={list} style={railStyle}>
@@ -238,22 +251,33 @@ export function ChatActivity({
           const after = rows.slice(index + 1).filter(({ isAside }) => !isAside).length
           const { id, backTo } = row
           return (
-            <li key={id} className={[row.isAside && 'aside', row.isRunning && isHeard && 'running'].filter(Boolean).join(' ')}>
+            <li
+              key={id}
+              className={[row.isAside && 'aside', row.isRunning && isHeard && 'running']
+                .filter(Boolean)
+                .join(' ')}
+            >
               {row.heading !== undefined && <h3>{row.heading}</h3>}
               <div className="activity-line">
                 <p>
-                  <strong>{row.who ?? name}</strong> {!isHeard ? row.words.replace(/^is /, 'was ') : row.words}
+                  <strong>{row.who ?? name}</strong>{' '}
+                  {!isHeard ? row.words.replace(/^is /, 'was ') : row.words}
                   {row.chip !== undefined && (
                     <>
                       {' '}
                       <span className="chip">{row.chip}</span>
                     </>
                   )}
-                  {row.more !== undefined && <small className={row.tone === 'bad' ? 'bad-text' : ''}> {row.more}</small>}
+                  {row.more !== undefined && (
+                    <small className={row.tone === 'bad' ? 'bad-text' : ''}> {row.more}</small>
+                  )}
                 </p>
                 <time dateTime={new Date(row.at).toISOString()}>{formatClock(row.at)}</time>
               </div>
-              {backTo !== undefined && !row.isAside && isHeard && canGoBack &&
+              {backTo !== undefined &&
+                !row.isAside &&
+                isHeard &&
+                canGoBack &&
                 (asked === id ? (
                   <GoBack
                     row={{ ...row, backTo }}

@@ -31,7 +31,12 @@ const KAIRO: SkyTheme = {
 
 export const SKY_THEMES: readonly SkyTheme[] = [
   KAIRO,
-  sky('astronomical-dawn', 'Astronomical Dawn', '04:58', ['#0B1026', '#1B2350', '#3A3F7A', '#6E5A93']),
+  sky('astronomical-dawn', 'Astronomical Dawn', '04:58', [
+    '#0B1026',
+    '#1B2350',
+    '#3A3F7A',
+    '#6E5A93'
+  ]),
   sky('blue-hour', 'Blue Hour', '06:12', ['#1E2A5A', '#3E5A9A', '#8FA6CF', '#D7C3D3']),
   sky('first-light', 'First Light', '06:47', ['#4B5E9C', '#A58CB8', '#F2A7A0', '#FFD3A5']),
   sky('morning-haze', 'Morning Haze', '08:30', ['#8FB8E0', '#BFD6EC', '#E8EEF3', '#F7EFE2']),
@@ -48,9 +53,19 @@ export const SKY_THEMES: readonly SkyTheme[] = [
   altitude('karman-line', 'Kármán Line', '100 km', ['#21569E', '#174A8D', '#123E82', '#0D306F']),
   altitude('low-orbit', 'Low Orbit', '400 km', ['#1C458E', '#113B7D', '#102C6A', '#0E235E']),
   altitude('pleiades', 'Pleiades', '444 ly', ['#443784', '#322B71', '#252266', '#1C1B5A']),
-  altitude('orion-nebula', 'Orion Nebula', '1,344 ly', ['#5C3976', '#4E2F6A', '#2A1E56', '#1D164D']),
+  altitude('orion-nebula', 'Orion Nebula', '1,344 ly', [
+    '#5C3976',
+    '#4E2F6A',
+    '#2A1E56',
+    '#1D164D'
+  ]),
   altitude('andromeda', 'Andromeda', '2.5 Mly', ['#283167', '#19234F', '#0A1845', '#061242']),
-  altitude('edge-of-light', 'Edge of Light', '13.8 Bly', ['#0D1D46', '#051333', '#02102F', '#000B29'])
+  altitude('edge-of-light', 'Edge of Light', '13.8 Bly', [
+    '#0D1D46',
+    '#051333',
+    '#02102F',
+    '#000B29'
+  ])
 ]
 
 export type Glass = 'quiet' | 'full' | 'off'
@@ -76,7 +91,11 @@ const toGamma = (value: number): number =>
   value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055
 
 function channels(hex: string): [number, number, number] {
-  return [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255) as [number, number, number]
+  return [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255) as [
+    number,
+    number,
+    number
+  ]
 }
 
 function toHex(values: readonly number[]): string {
@@ -90,7 +109,9 @@ function toHex(values: readonly number[]): string {
 
 function mix(from: string, to: string, share: number): string {
   const end = channels(to)
-  return toHex(channels(from).map((value, index) => value * (1 - share) + (end[index] as number) * share))
+  return toHex(
+    channels(from).map((value, index) => value * (1 - share) + (end[index] as number) * share)
+  )
 }
 
 // OKLab, so a palette keeps its hue while its lightness moves to where text stays readable.
@@ -237,7 +258,9 @@ function surfaceColors(theme: SkyTheme, dark: boolean): SurfaceColors {
   const chroma = Math.min(Math.max(leadChroma, 0.07), dark ? 0.14 : 0.17)
   let lightness = dark ? Math.max(leadLightness, 0.74) : Math.min(leadLightness, 0.5)
   let lead = fromLch(lightness, chroma, hue)
-  while (Math.min(contrast(lead, muted), contrast(lead, hover), contrast(lead, colors.side)) < 4.55) {
+  while (
+    Math.min(contrast(lead, muted), contrast(lead, hover), contrast(lead, colors.side)) < 4.55
+  ) {
     lightness += dark ? 0.01 : -0.01
     lead = fromLch(lightness, chroma, hue)
   }
@@ -257,7 +280,11 @@ function glowColors(theme: SkyTheme, dark: boolean): readonly string[] {
       if (lightness >= 0.2 && lightness <= 0.36) {
         return stop
       }
-      return fromLch(Math.min(0.34, Math.max(0.24, lightness)), Math.min(chroma, hue > 0 && hue < 1 ? 0.06 : 0.1), hue)
+      return fromLch(
+        Math.min(0.34, Math.max(0.24, lightness)),
+        Math.min(chroma, hue > 0 && hue < 1 ? 0.06 : 0.1),
+        hue
+      )
     }
     return lightness >= 0.86 ? stop : fromLch(0.875, Math.min(Math.max(chroma, 0.02), 0.085), hue)
   })
@@ -293,7 +320,10 @@ export function paintLook(look: Look): void {
   const edges = theme.id === KAIRO.id ? KAIRO_EDGE : theme.stops
   edges.forEach((stop, index) => root.style.setProperty(`--sky-${index + 1}`, stop))
   glowColors(theme, dark).forEach((glow, index) =>
-    root.style.setProperty(`--glow-${index + 1}`, look.glass === 'quiet' ? mix(colors.bg, glow, 0.45) : glow)
+    root.style.setProperty(
+      `--glow-${index + 1}`,
+      look.glass === 'quiet' ? mix(colors.bg, glow, 0.45) : glow
+    )
   )
   root.classList.toggle('dark', dark)
   root.dataset.glass = look.glass

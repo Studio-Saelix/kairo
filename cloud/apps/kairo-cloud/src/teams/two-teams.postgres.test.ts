@@ -72,9 +72,7 @@ const workOf = (name: string): Record<string, unknown> => ({
   leftOut: 0,
   removed: [],
   host: { name, runsWork: true },
-  records: [
-    { kind: 'bot', id: 'bot:1', name, state: 'working', cause: { kind: 'kairo' } }
-  ]
+  records: [{ kind: 'bot', id: 'bot:1', name, state: 'working', cause: { kind: 'kairo' } }]
 })
 
 const asDesktop = (own: Member): Record<string, string> => bearer(own.desktop.accessToken)
@@ -162,20 +160,32 @@ const CASES: Record<string, Case> = {
   },
   'POST /v1/desktop/auth/org': {
     expected: [404],
-    send: post(() => '/v1/desktop/auth/org', asDesktop, (other) => ({
-      orgId: other.desktop.cloud.activeOrgId
-    }))
+    send: post(
+      () => '/v1/desktop/auth/org',
+      asDesktop,
+      (other) => ({
+        orgId: other.desktop.cloud.activeOrgId
+      })
+    )
   },
   'POST /v1/desktop/auth/logout': {
     expected: [204],
-    send: post(() => '/v1/desktop/auth/logout', none, () => ({ refreshToken: 'unknown' }))
+    send: post(
+      () => '/v1/desktop/auth/logout',
+      none,
+      () => ({ refreshToken: 'unknown' })
+    )
   },
   // The same machine id as the first team's: it gets a machine of its own.
   'POST /v1/desktop/auth/connector-token': {
     expected: [403],
-    send: post(() => '/v1/desktop/auth/connector-token', asDesktop, () => ({
-      machineId: 'only-in-the-first-team'
-    }))
+    send: post(
+      () => '/v1/desktop/auth/connector-token',
+      asDesktop,
+      () => ({
+        machineId: 'only-in-the-first-team'
+      })
+    )
   },
   'GET /v1/desktop/auth/clients/:clientId': {
     expected: [200],
@@ -191,24 +201,36 @@ const CASES: Record<string, Case> = {
   },
   'POST /v1/server-sign-in/requests/poll': {
     expected: [404],
-    send: post(() => '/v1/server-sign-in/requests/poll', none, (other) => ({
-      requestId: other.requestId,
-      claimToken: 'guessed'
-    }))
+    send: post(
+      () => '/v1/server-sign-in/requests/poll',
+      none,
+      (other) => ({
+        requestId: other.requestId,
+        claimToken: 'guessed'
+      })
+    )
   },
   'POST /v1/server-sign-in/requests/close': {
     expected: [204],
-    send: post(() => '/v1/server-sign-in/requests/close', none, (other) => ({
-      requestId: other.requestId,
-      claimToken: 'guessed'
-    }))
+    send: post(
+      () => '/v1/server-sign-in/requests/close',
+      none,
+      (other) => ({
+        requestId: other.requestId,
+        claimToken: 'guessed'
+      })
+    )
   },
   'POST /v1/server-sign-in/requests/confirm': {
     expected: [404],
-    send: post(() => '/v1/server-sign-in/requests/confirm', asDesktop, (other) => ({
-      requestId: other.requestId,
-      userCode: 'AAAA-AAAA'
-    }))
+    send: post(
+      () => '/v1/server-sign-in/requests/confirm',
+      asDesktop,
+      (other) => ({
+        requestId: other.requestId,
+        userCode: 'AAAA-AAAA'
+      })
+    )
   },
   // Whoever has the link may see what a server calls itself, but not which of your machines asked.
   'GET /connect/:id': {
@@ -227,11 +249,20 @@ const CASES: Record<string, Case> = {
 
   'PUT /v1/connector/hello': {
     expected: [200],
-    send: post(() => '/v1/connector/hello', asHost, () => hello('ben', INSTALLATION), 'PUT')
+    send: post(
+      () => '/v1/connector/hello',
+      asHost,
+      () => hello('ben', INSTALLATION),
+      'PUT'
+    )
   },
   'POST /v1/connector/poll': {
     expected: [200, 409],
-    send: post(() => '/v1/connector/poll', asHost, () => ({ v: 1, helloRev: 1, holdMs: 0 }))
+    send: post(
+      () => '/v1/connector/poll',
+      asHost,
+      () => ({ v: 1, helloRev: 1, holdMs: 0 })
+    )
   },
   'POST /v1/connector/acks': {
     expected: [204],
@@ -265,7 +296,12 @@ const CASES: Record<string, Case> = {
   'GET /v1/connector/work': { expected: [200], send: get(() => '/v1/connector/work', asHost) },
   'PUT /v1/connector/work': {
     expected: [204],
-    send: post(() => '/v1/connector/work', asHost, () => workOf('ben'), 'PUT')
+    send: post(
+      () => '/v1/connector/work',
+      asHost,
+      () => workOf('ben'),
+      'PUT'
+    )
   },
   'POST /v1/connector/actions': {
     expected: [200],
@@ -293,7 +329,12 @@ const CASES: Record<string, Case> = {
   },
   'DELETE /v1/connector/github/link': {
     expected: [204, 404],
-    send: post(() => '/v1/connector/github/link', asHost, () => ({ userId: '1001' }), 'DELETE')
+    send: post(
+      () => '/v1/connector/github/link',
+      asHost,
+      () => ({ userId: '1001' }),
+      'DELETE'
+    )
   },
   'PUT /v1/connector/github/default-bot': {
     expected: [204, 400, 404],
@@ -334,7 +375,12 @@ const CASES: Record<string, Case> = {
   'POST /v1/artifacts': { expected: [400, 415, 422], send: post(() => '/v1/artifacts', asDesktop) },
   'PUT /v1/artifacts/:slug': {
     expected: [400, 403, 404],
-    send: post(({ slug }) => `/v1/artifacts/${slug}`, asDesktop, () => ({}), 'PUT')
+    send: post(
+      ({ slug }) => `/v1/artifacts/${slug}`,
+      asDesktop,
+      () => ({}),
+      'PUT'
+    )
   },
   'DELETE /v1/artifacts/:slug': {
     expected: [404],
@@ -462,10 +508,9 @@ const CASES: Record<string, Case> = {
     ].map((name) => [`GET /admin${name}`, page(`/admin${name}`)])
   ),
   ...Object.fromEntries(
-    ['hosts', 'bots', 'work', 'actions', 'github', 'deliveries', 'artifacts', 'audit'].map((name) => [
-      `GET /admin/api/${name}`,
-      page(`/admin/api/${name}`)
-    ])
+    ['hosts', 'bots', 'work', 'actions', 'github', 'deliveries', 'artifacts', 'audit'].map(
+      (name) => [`GET /admin/api/${name}`, page(`/admin/api/${name}`)]
+    )
   ),
   'GET /admin/api/readiness': {
     expected: [403],
@@ -534,7 +579,12 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
     await world?.stop()
   })
 
-  const seed = async (email: string, team: string | null, mark: string, githubUser: number): Promise<Member> => {
+  const seed = async (
+    email: string,
+    team: string | null,
+    mark: string,
+    githubUser: number
+  ): Promise<Member> => {
     const { db } = world
     const person = await world.addPerson(email, team)
     const desktop = await world.signInDesktop(person)
@@ -553,11 +603,10 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
        VALUES ($1, $2, $3, 1, $3, $3, $4::jsonb, 'queued', now() + interval '1 hour') RETURNING id`,
       [person.id, SHARED_MACHINE, mark, JSON.stringify({ text: mark })]
     )
-    await db.query('INSERT INTO github_links (account_id, github_user_id, login) VALUES ($1, $2, $3)', [
-      person.id,
-      githubUser,
-      mark
-    ])
+    await db.query(
+      'INSERT INTO github_links (account_id, github_user_id, login) VALUES ($1, $2, $3)',
+      [person.id, githubUser, mark]
+    )
     await db.query(
       `INSERT INTO github_installations
          (installation_id, account_id, github_user_id, target_type, target_login, repository_selection)
@@ -573,16 +622,20 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
     const [packageId, versionId, shareId] = ['pkg', 'ver', 'share'].map(
       (kind) => `${kind}-${randomBytes(8).toString('hex')}`
     ) as [string, string, string]
-    await db.query('INSERT INTO skill_packages (id, account_id, name, description) VALUES ($1, $2, $3, $3)', [
-      packageId,
-      person.id,
-      mark
-    ])
+    await db.query(
+      'INSERT INTO skill_packages (id, account_id, name, description) VALUES ($1, $2, $3, $3)',
+      [packageId, person.id, mark]
+    )
     await db.query(
       `INSERT INTO skill_package_versions
          (id, package_id, archive_sha256, compressed_bytes, package_digest, manifest, storage_key)
        VALUES ($1, $2, $3, 10, $3, $4::jsonb, $1)`,
-      [versionId, packageId, 'a'.repeat(64), JSON.stringify({ name: mark, description: mark, files: [] })]
+      [
+        versionId,
+        packageId,
+        'a'.repeat(64),
+        JSON.stringify({ name: mark, description: mark, files: [] })
+      ]
     )
     await db.query('INSERT INTO skill_shares (id, package_id, url) VALUES ($1, $2, $3)', [
       shareId,
@@ -642,7 +695,10 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
       )
       rows[String(table)] = found.rows.map(({ row }) => row)
     }
-    const account = await world.db.query('SELECT to_jsonb(a) AS row FROM accounts a WHERE id = $1', [person.id])
+    const account = await world.db.query(
+      'SELECT to_jsonb(a) AS row FROM accounts a WHERE id = $1',
+      [person.id]
+    )
     return { ...rows, accounts: account.rows }
   }
 
@@ -654,7 +710,9 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
 
   it('tries every route the service has', () => {
     const routes = new Set(world.app().routes.map(({ method, path }) => `${method} ${path}`))
-    const untried = [...routes].filter((route) => !(route in CASES) && !CHECKS_AND_MISSES.includes(route))
+    const untried = [...routes].filter(
+      (route) => !(route in CASES) && !CHECKS_AND_MISSES.includes(route)
+    )
     expect(untried).toEqual([])
     expect(Object.keys(CASES).filter((route) => !routes.has(route))).toEqual([])
   })
@@ -665,7 +723,9 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
     for (const [route, { expected, send, isPublicLink }] of Object.entries(CASES)) {
       const answer = await send(world, ben, ada)
       const text = await answer.text()
-      expect(expected, `${route} answered ${answer.status}: ${text.slice(0, 200)}`).toContain(answer.status)
+      expect(expected, `${route} answered ${answer.status}: ${text.slice(0, 200)}`).toContain(
+        answer.status
+      )
       if (!isPublicLink) {
         expect(text, `${route} shows the other team`).not.toContain(MARK)
         expect(text, `${route} names the other account`).not.toContain(ada.person.id)
@@ -685,7 +745,9 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
   })
 
   it('tells only the team whose work changed', async () => {
-    const open = async (own: Member): Promise<{ seen: () => string; close: () => Promise<void> }> => {
+    const open = async (
+      own: Member
+    ): Promise<{ seen: () => string; close: () => Promise<void> }> => {
       const stream = await world.request('/admin/api/live', { headers: inConsole(own) })
       const reader = stream.body?.getReader()
       let seen = ''
@@ -702,7 +764,9 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
     await delay(500)
     const [adasFirst, bensFirst] = [adas.seen(), bens.seen()]
     await world.sendJson('/v1/connector/work', workOf(MARK), asHost(ada), 'PUT')
-    await expect.poll(() => adas.seen().length, { timeout: 5_000 }).toBeGreaterThan(adasFirst.length)
+    await expect
+      .poll(() => adas.seen().length, { timeout: 5_000 })
+      .toBeGreaterThan(adasFirst.length)
     expect(bens.seen()).toBe(bensFirst)
     await Promise.all([adas.close(), bens.close()])
   })
@@ -723,15 +787,21 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
         [person.id, SHARED_MACHINE, JSON.stringify(rule)]
       )
     }
-    const fixture = readFileSync(new URL('../webhooks/__fixtures__/pr-opened-owner.json', import.meta.url), 'utf8')
+    const fixture = readFileSync(
+      new URL('../webhooks/__fixtures__/pr-opened-owner.json', import.meta.url),
+      'utf8'
+    )
     const countOf = async (person: Person): Promise<number> => {
-      const found = await world.db.query('SELECT count(*)::int AS count FROM deliveries WHERE account_id = $1', [
-        person.id
-      ])
+      const found = await world.db.query(
+        'SELECT count(*)::int AS count FROM deliveries WHERE account_id = $1',
+        [person.id]
+      )
       return Number(found.rows[0]?.count)
     }
     const send = async (installation: string, sender: string): Promise<void> => {
-      const event = JSON.parse(fixture.replaceAll('5001', sender).replaceAll('70001', installation)) as Record<string, unknown>
+      const event = JSON.parse(
+        fixture.replaceAll('5001', sender).replaceAll('70001', installation)
+      ) as Record<string, unknown>
       const raw = JSON.stringify({ ...event, installation: { id: Number(installation) } })
       const answer = await world.request('/webhooks/github', {
         method: 'POST',
@@ -745,10 +815,15 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
       })
       expect(answer.status).toBe(204)
     }
-    await world.db.query('INSERT INTO github_app_settings (singleton, app_bot_user_id) VALUES (true, 50001)')
+    await world.db.query(
+      'INSERT INTO github_app_settings (singleton, app_bot_user_id) VALUES (true, 50001)'
+    )
     const before = [await countOf(ada.person), await countOf(ben.person)]
     await send(INSTALLATION, '1001')
-    expect([await countOf(ada.person), await countOf(ben.person)]).toEqual([Number(before[0]) + 1, before[1]])
+    expect([await countOf(ada.person), await countOf(ben.person)]).toEqual([
+      Number(before[0]) + 1,
+      before[1]
+    ])
     await send('40002', '1002')
     expect([await countOf(ada.person), await countOf(ben.person)]).toEqual([
       Number(before[0]) + 1,
@@ -757,9 +832,14 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
   })
 
   it('revokes a machine in one team and leaves its namesake in the other', async () => {
-    const revoked = await world.consoleAction(ben.person, ben.console, `/admin/api/machines/${SHARED_MACHINE}/revoke`)
+    const revoked = await world.consoleAction(
+      ben.person,
+      ben.console,
+      `/admin/api/machines/${SHARED_MACHINE}/revoke`
+    )
     expect(revoked.status).toBe(200)
-    const work = (own: Member): Promise<Response> => world.request('/v1/connector/work', { headers: asHost(own) })
+    const work = (own: Member): Promise<Response> =>
+      world.request('/v1/connector/work', { headers: asHost(own) })
     expect((await work(ben)).status).toBe(403)
     expect((await work(ada)).status).toBe(200)
     expect((await world.request('/v1/artifacts', { headers: asDesktop(ben) })).status).toBe(401)
@@ -767,7 +847,9 @@ describe.skipIf(!databaseUrl)('two teams on one Kairo Cloud', () => {
 
     const again = await world.signInDesktop(ben.person)
     expect((await world.connect(ben.person, again, SHARED_MACHINE, newHostKey())).status).toBe(200)
-    const hosts = await (await world.request('/admin/api/hosts', { headers: inConsole(ben) })).text()
+    const hosts = await (
+      await world.request('/admin/api/hosts', { headers: inConsole(ben) })
+    ).text()
     expect(hosts).not.toContain(MARK)
   })
 })

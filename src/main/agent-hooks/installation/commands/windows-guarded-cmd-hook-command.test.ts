@@ -170,6 +170,4 @@ describe('Windows guarded cmd.exe batch hook command', () => {
       )
     ).toBe(false)
   })
-
-
 })

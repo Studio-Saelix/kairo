@@ -12,7 +12,9 @@ function crumbOf(page: Page, box: string, bot: string | undefined): string {
   if (page.path === '/admin/bot') {
     return bot ?? page.label
   }
-  return page.area === 'inbox' ? (BOXES.find((entry) => entry.key === box)?.label ?? page.label) : page.label
+  return page.area === 'inbox'
+    ? (BOXES.find((entry) => entry.key === box)?.label ?? page.label)
+    : page.label
 }
 
 export function TopBar({
@@ -70,12 +72,28 @@ export function TopBar({
         )}
         <span>{areaLabel(page.area)}</span>
         <Icon name="chevron" size={14} />
-        <strong>{crumbOf(page, box, target === null ? undefined : botName(data, target.machineId, target.id))}</strong>
+        <strong>
+          {crumbOf(
+            page,
+            box,
+            target === null ? undefined : botName(data, target.machineId, target.id)
+          )}
+        </strong>
       </p>
       {hosts.length > 0 && (
-        <button type="button" className={data.hosts.failed ? 'reach lost' : 'reach'} onClick={() => go('/admin/hosts')}>
+        <button
+          type="button"
+          className={data.hosts.failed ? 'reach lost' : 'reach'}
+          onClick={() => go('/admin/hosts')}
+        >
           <Glyph tone={isAllHeard ? 'good' : 'away'} />
-          <span>{data.hosts.failed ? 'Not connected' : isAllHeard ? 'Live' : `${online} of ${hosts.length} live`}</span>
+          <span>
+            {data.hosts.failed
+              ? 'Not connected'
+              : isAllHeard
+                ? 'Live'
+                : `${online} of ${hosts.length} live`}
+          </span>
         </button>
       )}
       <button

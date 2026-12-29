@@ -12,12 +12,12 @@ Implement the missing services to speak the published contract, and leave the Ka
 
 ## Options considered
 
-| Option | Rejected because |
-|---|---|
-| Self-host the upstream cloud | The parts we need are not public; running relay/push gets us no connector |
+| Option                         | Rejected because                                                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Self-host the upstream cloud   | The parts we need are not public; running relay/push gets us no connector                                                   |
 | New protocol + new client path | Discards 4.5k lines of shared contract, breaks the Add Apps UI and every existing bot automation, guarantees upstream drift |
-| Use Orca's hosted service | Violates the objective |
-| Composio as the backbone | Composio event ingress is itself an Orca cloud service (`composio-events-ingress.ts`) |
+| Use Orca's hosted service      | Violates the objective                                                                                                      |
+| Composio as the backbone       | Composio event ingress is itself an Orca cloud service (`composio-events-ingress.ts`)                                       |
 
 ## Consequences
 

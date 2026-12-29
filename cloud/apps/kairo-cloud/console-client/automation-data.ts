@@ -21,7 +21,8 @@ export const KIND_ICONS = {
   webhook: 'hook'
 } as const satisfies Record<Exclude<AutomationKind, 'all'>, IconName>
 
-export const automationIdOf = (entry: AutomationEntry): string => entry.id.replace(/^automation:/, '')
+export const automationIdOf = (entry: AutomationEntry): string =>
+  entry.id.replace(/^automation:/, '')
 
 /** What starts it. One with a schedule beside its events counts as scheduled. */
 export function automationKind(entry: AutomationEntry): Exclude<AutomationKind, 'all'> {
@@ -35,10 +36,17 @@ export function automationsOf(data: ConsoleData, project = ''): AutomationEntry[
   return (data.work.body?.records ?? [])
     .filter((row): row is AutomationEntry => row.kind === 'automation')
     .filter((entry) => project === '' || entry.project === project)
-    .toSorted((a, b) => (a.nextRunAt ?? Infinity) - (b.nextRunAt ?? Infinity) || a.title.localeCompare(b.title))
+    .toSorted(
+      (a, b) =>
+        (a.nextRunAt ?? Infinity) - (b.nextRunAt ?? Infinity) || a.title.localeCompare(b.title)
+    )
 }
 
-export const findAutomation = (data: ConsoleData, machineId: string, id: string): AutomationEntry | undefined =>
+export const findAutomation = (
+  data: ConsoleData,
+  machineId: string,
+  id: string
+): AutomationEntry | undefined =>
   automationsOf(data).find((entry) => entry.machineId === machineId && entry.id === id)
 
 export function automationOwner(data: ConsoleData, entry: AutomationEntry): string {
@@ -49,7 +57,10 @@ export function automationOwner(data: ConsoleData, entry: AutomationEntry): stri
 
 export function startsOn(data: ConsoleData, entry: AutomationEntry): string {
   return (
-    [entry.schedule === undefined ? undefined : plainSchedule(entry.schedule), ...eventsOf(data, entry)]
+    [
+      entry.schedule === undefined ? undefined : plainSchedule(entry.schedule),
+      ...eventsOf(data, entry)
+    ]
       .filter(Boolean)
       .join('. ') || 'By hand'
   )
@@ -68,13 +79,16 @@ function plainSchedule(words: string): string {
 /** What sets it off, from the rules its computer copied here, or only where it comes from. */
 function eventsOf(data: ConsoleData, entry: AutomationEntry): string[] {
   const rules = (data.bots.body?.triggers ?? []).filter(
-    ({ machineId, automationId }) => machineId === entry.machineId && automationId === automationIdOf(entry)
+    ({ machineId, automationId }) =>
+      machineId === entry.machineId && automationId === automationIdOf(entry)
   )
   if (entry.events === undefined || rules.length === 0) {
     return entry.events === undefined ? [] : [`On ${entry.events.join(', ')}`]
   }
   return rules.map(({ event, rule }) => {
-    const places = Array.isArray(rule.in) ? rule.in.filter((place) => typeof place === 'string') : []
+    const places = Array.isArray(rule.in)
+      ? rule.in.filter((place) => typeof place === 'string')
+      : []
     const where = places.map((place) => place.split('/').at(-1)).join(' or ')
     return where === '' ? readableKind(event) : `${readableKind(event)} in ${where}`
   })

@@ -6,15 +6,15 @@ resources, and it does not replace Sencho's own documentation.
 
 The stack is in [`cloud/apps/kairo-cloud`](../apps/kairo-cloud):
 
-| Service    | Role                                                                 |
-| ---------- | -------------------------------------------------------------------- |
-| `caddy`    | Public 80/443, automatic HTTPS, HSTS, 45 MB body cap, JSON error shape |
-| `app`      | Node 24 service as `kairo_app` (no DDL), `/healthz` healthcheck       |
-| `postgres` | PostgreSQL 17, owner role, named volume, no published port            |
-| `migrate`  | One-shot forward-only migrations as the owner; `app` waits for exit 0 |
-| `backup`   | One-shot `pg_dump` as `kairo_backup` (read-only) + `age`, `--profile backup` |
-| `maintenance` | One-shot audit pruning as the owner, `--profile maintenance`        |
-| `watchdog` | One-shot readiness and alert check, `--profile monitor` |
+| Service       | Role                                                                         |
+| ------------- | ---------------------------------------------------------------------------- |
+| `caddy`       | Public 80/443, automatic HTTPS, HSTS, 45 MB body cap, JSON error shape       |
+| `app`         | Node 24 service as `kairo_app` (no DDL), `/healthz` healthcheck              |
+| `postgres`    | PostgreSQL 17, owner role, named volume, no published port                   |
+| `migrate`     | One-shot forward-only migrations as the owner; `app` waits for exit 0        |
+| `backup`      | One-shot `pg_dump` as `kairo_backup` (read-only) + `age`, `--profile backup` |
+| `maintenance` | One-shot audit pruning as the owner, `--profile maintenance`                 |
+| `watchdog`    | One-shot readiness and alert check, `--profile monitor`                      |
 
 Only Caddy publishes ports. `postgres` lives on an internal network with no gateway; the app is on
 that network and on the edge network, which is also its only egress path to GitHub. Three roles:
@@ -452,22 +452,22 @@ the app and Caddy root filesystems are read-only.
 
 ## 12. Troubleshooting
 
-| Symptom | Check | Fix |
-| --- | --- | --- |
-| `/readyz` 503 with `"msg":"readiness failed","reason":"database_unavailable"` | `docker compose ps postgres`, `docker compose logs postgres`, `docker compose exec postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` | Start/restart postgres, free disk, check `POSTGRES_PASSWORD` matches the owner role. The app retries the pool; no restart needed if only the DB was down. |
-| `/readyz` 503, `"reason":"migrations_pending"` with `current`/`expected` in the log | `docker compose logs migrate`; compare `current` with the image's newest `migrations/NNNN_*.sql` | Run `docker compose run --rm migrate`. Never edit an applied migration; add the next number. |
-| `/readyz` 503, `"reason":"database_ahead_of_build"` | `current` is higher than `expected`; the image is older than the schema (rollback after a migration) | Roll forward to the image that shipped the migration, or restore a pre-migration backup into a separate database. |
-| `/readyz` 503, `"reason":"schema_incomplete"` with `missingTables` | A restore or manual change dropped a core table while `schema_migrations` still matches | Restore the missing table from a backup; do not fake the ledger. |
-| `/readyz` 503, `"reason":"migrations_not_applied"` | The ledger table itself is absent (empty database) | Run `docker compose run --rm migrate`. |
-| Backup exits with `permission denied for table audit_events` | The backup container must connect as `kairo_backup`; `docker compose config` shows `PGUSER` and `PGPASSWORD` | Never point the dump at `kairo_app` (it cannot read audit) or at the owner. Re-run `docker compose run --rm migrate` so `0009` grants the backup role `SELECT`. |
-| `maintenance` exits with `permission denied for table audit_events` | It must run as the owner (`--profile maintenance`), not the app role | Use `docker compose --profile maintenance run --rm maintenance`; the app role has no delete path to the audit log by design. |
-| Caddy returns 502 (JSON `proxy_error`) | `docker compose ps app`, `docker compose logs app`, `docker compose exec caddy wget -qO- http://app:8080/healthz` | The app is down or unhealthy. Check the config error printed at startup (it lists every invalid variable). `caddy` starts before the app is ready on a cold boot and answers 502 until then. |
-| No certificate / TLS errors | `docker compose logs caddy`, DNS `A`/`AAAA`, `ufw status`, ports 80/443 reachable from outside | Point DNS at the VM first, open 80/443, remove a stale `Caddyfile` override, then `docker compose restart caddy`. |
-| GitHub webhook returns 401 or 429 | The App's webhook secret vs `GITHUB_WEBHOOK_SECRET` (at least 32 bytes); `"msg":"github webhook rejected"` is aggregated per reason, not per attempt | 401: set the same secret in GitHub and `.env`, then `docker compose up -d --no-deps app`. 429: a per-IP bucket is saturated; GitHub retries; check for a flood in the Caddy access log. |
-| App restart logs "shutdown timed out" and exits 1 | `docker compose logs app`; `SHUTDOWN_TIMEOUT_MS` vs `CONNECTOR_LIMITS.pollTimeoutMs` | Keep `SHUTDOWN_TIMEOUT_MS` above 70 s (default 75 s) and Compose `stop_grace_period` above it (90 s). Held polls are woken first; a timeout here is a bug, not a quota to raise casually. |
-| Auth fails with `host_proof_stale`, JWT `invalid_token`, or certificate renewal errors | `timedatectl`, `systemctl status systemd-timesyncd`; if tokens stopped at a rotation deadline, check `SESSION_SIGNING_KEY_NOT_AFTER` | Correct the clock (`sudo timedatectl set-ntp true`). A current key past `not_after` refuses to sign by design; set the deadline on the previous key only and promote a live current key. |
-| Container exits with "Invalid configuration" | `docker compose logs app` (the list has no secret values) | Fix the named variables in `.env`. Common causes: placeholder `SESSION_SIGNING_KEY`, non-URL-safe `POSTGRES_PASSWORD`/`KAIRO_APP_PASSWORD`, `PUBLIC_BASE_URL` not matching `KAIRO_CLOUD_HOST`. |
-| Disk full | `df -h`, `docker system df`, `du -sh backups` | Prune old images (`docker image prune`), copy backups off-box, check retention. Never delete the `pgdata` volume to reclaim space. |
+| Symptom                                                                                | Check                                                                                                                                                 | Fix                                                                                                                                                                                            |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/readyz` 503 with `"msg":"readiness failed","reason":"database_unavailable"`          | `docker compose ps postgres`, `docker compose logs postgres`, `docker compose exec postgres sh -c 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` | Start/restart postgres, free disk, check `POSTGRES_PASSWORD` matches the owner role. The app retries the pool; no restart needed if only the DB was down.                                      |
+| `/readyz` 503, `"reason":"migrations_pending"` with `current`/`expected` in the log    | `docker compose logs migrate`; compare `current` with the image's newest `migrations/NNNN_*.sql`                                                      | Run `docker compose run --rm migrate`. Never edit an applied migration; add the next number.                                                                                                   |
+| `/readyz` 503, `"reason":"database_ahead_of_build"`                                    | `current` is higher than `expected`; the image is older than the schema (rollback after a migration)                                                  | Roll forward to the image that shipped the migration, or restore a pre-migration backup into a separate database.                                                                              |
+| `/readyz` 503, `"reason":"schema_incomplete"` with `missingTables`                     | A restore or manual change dropped a core table while `schema_migrations` still matches                                                               | Restore the missing table from a backup; do not fake the ledger.                                                                                                                               |
+| `/readyz` 503, `"reason":"migrations_not_applied"`                                     | The ledger table itself is absent (empty database)                                                                                                    | Run `docker compose run --rm migrate`.                                                                                                                                                         |
+| Backup exits with `permission denied for table audit_events`                           | The backup container must connect as `kairo_backup`; `docker compose config` shows `PGUSER` and `PGPASSWORD`                                          | Never point the dump at `kairo_app` (it cannot read audit) or at the owner. Re-run `docker compose run --rm migrate` so `0009` grants the backup role `SELECT`.                                |
+| `maintenance` exits with `permission denied for table audit_events`                    | It must run as the owner (`--profile maintenance`), not the app role                                                                                  | Use `docker compose --profile maintenance run --rm maintenance`; the app role has no delete path to the audit log by design.                                                                   |
+| Caddy returns 502 (JSON `proxy_error`)                                                 | `docker compose ps app`, `docker compose logs app`, `docker compose exec caddy wget -qO- http://app:8080/healthz`                                     | The app is down or unhealthy. Check the config error printed at startup (it lists every invalid variable). `caddy` starts before the app is ready on a cold boot and answers 502 until then.   |
+| No certificate / TLS errors                                                            | `docker compose logs caddy`, DNS `A`/`AAAA`, `ufw status`, ports 80/443 reachable from outside                                                        | Point DNS at the VM first, open 80/443, remove a stale `Caddyfile` override, then `docker compose restart caddy`.                                                                              |
+| GitHub webhook returns 401 or 429                                                      | The App's webhook secret vs `GITHUB_WEBHOOK_SECRET` (at least 32 bytes); `"msg":"github webhook rejected"` is aggregated per reason, not per attempt  | 401: set the same secret in GitHub and `.env`, then `docker compose up -d --no-deps app`. 429: a per-IP bucket is saturated; GitHub retries; check for a flood in the Caddy access log.        |
+| App restart logs "shutdown timed out" and exits 1                                      | `docker compose logs app`; `SHUTDOWN_TIMEOUT_MS` vs `CONNECTOR_LIMITS.pollTimeoutMs`                                                                  | Keep `SHUTDOWN_TIMEOUT_MS` above 70 s (default 75 s) and Compose `stop_grace_period` above it (90 s). Held polls are woken first; a timeout here is a bug, not a quota to raise casually.      |
+| Auth fails with `host_proof_stale`, JWT `invalid_token`, or certificate renewal errors | `timedatectl`, `systemctl status systemd-timesyncd`; if tokens stopped at a rotation deadline, check `SESSION_SIGNING_KEY_NOT_AFTER`                  | Correct the clock (`sudo timedatectl set-ntp true`). A current key past `not_after` refuses to sign by design; set the deadline on the previous key only and promote a live current key.       |
+| Container exits with "Invalid configuration"                                           | `docker compose logs app` (the list has no secret values)                                                                                             | Fix the named variables in `.env`. Common causes: placeholder `SESSION_SIGNING_KEY`, non-URL-safe `POSTGRES_PASSWORD`/`KAIRO_APP_PASSWORD`, `PUBLIC_BASE_URL` not matching `KAIRO_CLOUD_HOST`. |
+| Disk full                                                                              | `df -h`, `docker system df`, `du -sh backups`                                                                                                         | Prune old images (`docker image prune`), copy backups off-box, check retention. Never delete the `pgdata` volume to reclaim space.                                                             |
 
 ## 12a. Skill sharing
 
@@ -500,7 +500,7 @@ Only the app and containers that can reach its Compose network can read `GET /st
 because the container definition is unchanged. Restart it explicitly, then verify both public
 origins before enabling the monitor:
 
-```sh
+````sh
 docker compose restart caddy
 curl -s -o /dev/null -w '%{http_code}\n' https://$KAIRO_CLOUD_HOST/status   # 404
 ``` Keep the app port unpublished in production. From the Compose project directory, run:
@@ -508,7 +508,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://$KAIRO_CLOUD_HOST/status   # 40
 ```sh
 docker compose exec -T app wget -qO- http://127.0.0.1:8080/status
 docker compose exec -T app wget -qO- http://127.0.0.1:8080/metrics
-```
+````
 
 `/status` returns JSON and answers `503` when readiness or the aggregate query fails. Read the app
 logs for the reason. `/metrics` returns Prometheus text with `kairo_ready 0` while unready and omits
@@ -547,12 +547,12 @@ rotation.
 * * * * * cd /opt/kairo/cloud/apps/kairo-cloud && flock -n /var/lib/kairo-cloud/watchdog/lock docker compose --progress quiet --profile monitor run --rm --no-deps -T watchdog >> /var/log/kairo-cloud-watchdog.log
 ```
 
-| Fingerprint | When it fires | First check |
-| --- | --- | --- |
-| `kairo-cloud.unready` | Either `/readyz` or `/status` is unreachable, unready or returns unusable data | Check `docker compose ps app postgres migrate` and `docker compose logs --tail=100 app postgres migrate`. Check for failed migrations, storage pressure and DB connectivity. |
-| `kairo-cloud.queue_age` | A queued delivery is older than `ALERT_QUEUE_AGE_SECONDS` (900) | Check polling and blocked conversations in `/status`. On the expected bot host, check the connector logs for stale hellos, missing acknowledgements or a stopped connector. |
-| `kairo-cloud.host_silence` | An enabled host that previously polled has been silent longer than `ALERT_HOST_SILENCE_SECONDS` (600) | Check **Hosts** in the owning account's console for the last poll. Check the host's Kairo process, network and connector sign-in. Revoke decommissioned hosts through the console. |
-| `kairo-cloud.webhook_rejections` | The last hour contains more rejections than `ALERT_REJECTIONS_PER_HOUR` (50) | Check rejection counts by reason in `/status`, app logs and GitHub delivery history. Look for a webhook secret mismatch, a saturated rate limit or repeated ingest retries. |
+| Fingerprint                      | When it fires                                                                                         | First check                                                                                                                                                                        |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kairo-cloud.unready`            | Either `/readyz` or `/status` is unreachable, unready or returns unusable data                        | Check `docker compose ps app postgres migrate` and `docker compose logs --tail=100 app postgres migrate`. Check for failed migrations, storage pressure and DB connectivity.       |
+| `kairo-cloud.queue_age`          | A queued delivery is older than `ALERT_QUEUE_AGE_SECONDS` (900)                                       | Check polling and blocked conversations in `/status`. On the expected bot host, check the connector logs for stale hellos, missing acknowledgements or a stopped connector.        |
+| `kairo-cloud.host_silence`       | An enabled host that previously polled has been silent longer than `ALERT_HOST_SILENCE_SECONDS` (600) | Check **Hosts** in the owning account's console for the last poll. Check the host's Kairo process, network and connector sign-in. Revoke decommissioned hosts through the console. |
+| `kairo-cloud.webhook_rejections` | The last hour contains more rejections than `ALERT_REJECTIONS_PER_HOUR` (50)                          | Check rejection counts by reason in `/status`, app logs and GitHub delivery history. Look for a webhook secret mismatch, a saturated rate limit or repeated ingest retries.        |
 
 An alert repeats at most once per `ALERT_REPEAT_SECONDS` (3600). When an alerted condition clears,
 the watchdog sends a recovery with the same fingerprint. It leaves queue, host and rejection
@@ -566,18 +566,18 @@ Sencho owns the lifecycle once the app is registered; this runbook only names th
 register. Use Sencho's own documentation for the registration syntax and API—do not duplicate it
 here.
 
-| Field | Value |
-| --- | --- |
-| Name | `kairo-cloud` |
-| Repository / branch | `Studio-Saelix/kairo` at the release tag |
-| Project directory | `/opt/kairo/cloud/apps/kairo-cloud` |
-| Compose file | `compose.yaml` |
-| Health URL | `https://<KAIRO_CLOUD_HOST>/readyz` (200 only when DB and schema match) |
-| Migrate command | `docker compose run --rm migrate` |
-| Backup command | `docker compose --profile backup run --rm backup` |
-| Maintenance command | `docker compose --profile maintenance run --rm maintenance` |
-| Upgrade | get the image (`docker compose build app migrate` for the local tag, `docker compose pull` for a registry tag) → `docker compose run --rm migrate` → `docker compose up -d --no-deps app caddy` |
-| Rollback | re-run `app` with the kept `kairo-cloud:rollback-YYYYMMDD` tag |
+| Field               | Value                                                                                                                                                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name                | `kairo-cloud`                                                                                                                                                                                   |
+| Repository / branch | `Studio-Saelix/kairo` at the release tag                                                                                                                                                        |
+| Project directory   | `/opt/kairo/cloud/apps/kairo-cloud`                                                                                                                                                             |
+| Compose file        | `compose.yaml`                                                                                                                                                                                  |
+| Health URL          | `https://<KAIRO_CLOUD_HOST>/readyz` (200 only when DB and schema match)                                                                                                                         |
+| Migrate command     | `docker compose run --rm migrate`                                                                                                                                                               |
+| Backup command      | `docker compose --profile backup run --rm backup`                                                                                                                                               |
+| Maintenance command | `docker compose --profile maintenance run --rm maintenance`                                                                                                                                     |
+| Upgrade             | get the image (`docker compose build app migrate` for the local tag, `docker compose pull` for a registry tag) → `docker compose run --rm migrate` → `docker compose up -d --no-deps app caddy` |
+| Rollback            | re-run `app` with the kept `kairo-cloud:rollback-YYYYMMDD` tag                                                                                                                                  |
 
 Enable Sencho's Docker **Container Crash Detected**, **Container OOM Kill** and **Healthcheck
 failed** notifications for the long-running services. The app container healthcheck uses `/healthz`.

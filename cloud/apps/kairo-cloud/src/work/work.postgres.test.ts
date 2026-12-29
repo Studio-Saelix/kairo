@@ -136,7 +136,9 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
     const stored = await db.query('SELECT host_work::text AS row FROM host_work')
     expect(String(stored.rows[0]?.row)).not.toContain('guide')
     expect(await listWork(db, key, account)).toMatchObject([{ id: 'a', question }])
-    expect(await listWork(db, randomBytes(32), account)).toMatchObject([{ id: 'a', question: null }])
+    expect(await listWork(db, randomBytes(32), account)).toMatchObject([
+      { id: 'a', question: null }
+    ])
     const other = await seedAccount()
     expect(await shown(other)).toEqual([])
     expect(await listReportingHosts(db, other)).toEqual([])
@@ -159,7 +161,9 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
       issue: { key: 'KAI-42', state: { name: 'In Progress', type: 'started' }, readAt: 6 }
     }
     const older = {
-      pullRequests: [{ ref: 'studio/app#9', url: 'https://github.com/studio/app/pull/9', state: 'open' }],
+      pullRequests: [
+        { ref: 'studio/app#9', url: 'https://github.com/studio/app/pull/9', state: 'open' }
+      ],
       issue: { key: 'KAI-9' }
     }
     // A host newer than this cloud says more than it knows; the rest still counts.
@@ -180,7 +184,9 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
     const epoch = randomUUID()
     await report({ epoch, seq: 0, records: [item('a')] })
     await db.withTransaction((tx) => revokeMachine(tx, account, 'm-1'))
-    expect((await db.query('SELECT 1 FROM host_work WHERE account_id = $1', [account])).rows).toEqual([])
+    expect(
+      (await db.query('SELECT 1 FROM host_work WHERE account_id = $1', [account])).rows
+    ).toEqual([])
     expect((await report({ epoch, seq: 1, records: [item('b')] })).status).toBe(403)
     expect(await shown()).toEqual([])
   })
@@ -222,9 +228,10 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
   })
 
   it('tells an open page of a change, and hangs up once its session ends', async () => {
-    const family = await db.query('INSERT INTO session_families (account_id) VALUES ($1) RETURNING id', [
-      account
-    ])
+    const family = await db.query(
+      'INSERT INTO session_families (account_id) VALUES ($1) RETURNING id',
+      [account]
+    )
     const session = await db.query(
       `INSERT INTO console_sessions (account_id, family_id, token_hash, expires_at)
        VALUES ($1, $2, $3, now() + interval '1 hour') RETURNING id`,
@@ -251,7 +258,9 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
     await report({ epoch: randomUUID(), seq: 0, records: [item('a')] })
     await readUntil('event: work')
 
-    await db.query('UPDATE session_families SET revoked_at = now() WHERE id = $1', [family.rows[0]?.id])
+    await db.query('UPDATE session_families SET revoked_at = now() WHERE id = $1', [
+      family.rows[0]?.id
+    ])
     for (;;) {
       if ((await reader.read()).done) {
         break

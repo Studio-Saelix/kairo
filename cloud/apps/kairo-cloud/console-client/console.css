@@ -34,17 +34,23 @@
   --wash: color-mix(in srgb, var(--ink) 5%, transparent);
   --tint: color-mix(in srgb, var(--ink) 7%, transparent);
   --hairline: color-mix(in srgb, var(--ink) 11%, transparent);
-  --well-near: color-mix(in srgb, color-mix(in srgb, var(--accent) 34%, var(--ink)) 6%, transparent);
+  --well-near: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--accent) 34%, var(--ink)) 6%,
+    transparent
+  );
   --well-far: color-mix(in srgb, color-mix(in srgb, var(--accent) 34%, var(--ink)) 2%, transparent);
   --lift:
-    inset 0 1px 0 color-mix(in srgb, #fff 80%, transparent), 0 0 0 0.5px color-mix(in srgb, var(--ink) 9%, transparent),
-    0 1px 2px rgb(var(--shadow), 0.07), 0 8px 16px -12px rgb(var(--shadow), 0.22);
+    inset 0 1px 0 color-mix(in srgb, #fff 80%, transparent),
+    0 0 0 0.5px color-mix(in srgb, var(--ink) 9%, transparent), 0 1px 2px rgb(var(--shadow), 0.07),
+    0 8px 16px -12px rgb(var(--shadow), 0.22);
   --float:
     inset 0 1px 0 color-mix(in srgb, #fff 90%, transparent),
     0 0 0 0.5px color-mix(in srgb, var(--ink) 10%, transparent), 0 2px 6px rgb(var(--shadow), 0.08),
     0 22px 44px -20px rgb(var(--shadow), 0.34);
   --sunk:
-    inset 0 1px 2px rgb(var(--shadow), 0.13), inset 0 0 0 0.5px color-mix(in srgb, var(--ink) 10%, transparent),
+    inset 0 1px 2px rgb(var(--shadow), 0.13),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--ink) 10%, transparent),
     0 1px 0 color-mix(in srgb, #fff 70%, transparent);
   --c1: #257de0;
   --c2: #f47230;
@@ -82,11 +88,13 @@
   --well-near: color-mix(in srgb, #fff 5%, transparent);
   --well-far: color-mix(in srgb, #fff 1.5%, transparent);
   --lift:
-    inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent), 0 0 0 0.5px color-mix(in srgb, #fff 8%, transparent),
-    0 1px 2px rgb(0, 0, 0, 0.4), 0 10px 18px -12px rgb(0, 0, 0, 0.7);
+    inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent),
+    0 0 0 0.5px color-mix(in srgb, #fff 8%, transparent), 0 1px 2px rgb(0, 0, 0, 0.4),
+    0 10px 18px -12px rgb(0, 0, 0, 0.7);
   --float:
-    inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent), 0 0 0 0.5px color-mix(in srgb, #fff 10%, transparent),
-    0 2px 8px rgb(0, 0, 0, 0.4), 0 24px 48px -18px rgb(0, 0, 0, 0.8);
+    inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent),
+    0 0 0 0.5px color-mix(in srgb, #fff 10%, transparent), 0 2px 8px rgb(0, 0, 0, 0.4),
+    0 24px 48px -18px rgb(0, 0, 0, 0.8);
   --sunk:
     inset 0 1px 3px rgb(0, 0, 0, 0.45), inset 0 0 0 0.5px color-mix(in srgb, #fff 9%, transparent),
     0 1px 0 color-mix(in srgb, #fff 5%, transparent);
@@ -388,7 +396,12 @@ h2:focus-visible {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(118deg, transparent 30%, color-mix(in srgb, var(--glow-4) 70%, transparent) 47%, transparent 58%),
+    linear-gradient(
+      118deg,
+      transparent 30%,
+      color-mix(in srgb, var(--glow-4) 70%, transparent) 47%,
+      transparent 58%
+    ),
     radial-gradient(70% 90% at 0 0, var(--glow-1), transparent 72%),
     radial-gradient(60% 80% at 100% 4%, var(--glow-2), transparent 74%),
     radial-gradient(75% 80% at 92% 100%, var(--glow-3), transparent 76%),
@@ -422,7 +435,11 @@ h2:focus-visible {
       color-mix(in srgb, var(--edge) 40%, transparent) 50%,
       transparent 100%
     ),
-    radial-gradient(46% 40% at 100% 100%, color-mix(in srgb, var(--sky-2) 55%, transparent), transparent 100%);
+    radial-gradient(
+      46% 40% at 100% 100%,
+      color-mix(in srgb, var(--sky-2) 55%, transparent),
+      transparent 100%
+    );
 }
 
 [data-glass='off'] .pane:after {
@@ -655,7 +672,12 @@ h2:focus-visible {
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: linear-gradient(165deg, var(--main), var(--main) 55%, color-mix(in srgb, var(--main) 78%, transparent));
+  background: linear-gradient(
+    165deg,
+    var(--main),
+    var(--main) 55%,
+    color-mix(in srgb, var(--main) 78%, transparent)
+  );
   box-shadow: 0 26px 60px -40px rgb(var(--shadow), 0.4);
 }
 
@@ -927,7 +949,12 @@ h2:focus-visible {
   left: 100%;
   width: 26px;
   pointer-events: none;
-  background: linear-gradient(90deg, rgb(var(--shadow), 0.2), rgb(var(--shadow), 0.06) 38%, transparent);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--shadow), 0.2),
+    rgb(var(--shadow), 0.06) 38%,
+    transparent
+  );
   mask: linear-gradient(transparent, #000 5%, #000 34%, rgb(0, 0, 0, 0.35) 68%, transparent 94%);
 }
 

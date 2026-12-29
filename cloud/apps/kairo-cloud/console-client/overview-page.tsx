@@ -1,18 +1,39 @@
 import type { ReactNode } from 'react'
 import { automationKind, automationOwner, automationsOf, nextRun } from './automation-data.js'
 import { MachineName } from './cloud-parts.js'
-import { countedHosts, hostLabel, useConsole, type AutomationEntry, type WorkEntry } from './console-data.js'
+import {
+  countedHosts,
+  hostLabel,
+  useConsole,
+  type AutomationEntry,
+  type WorkEntry
+} from './console-data.js'
 import { Glyph, State, WarningSign, type Tone } from './console-icons.js'
 import { targetPath } from './console-routes.js'
 import { count, formatClock, formatSpan, spelled } from './console-text.js'
 import { useView } from './console-view.js'
 import { updatesOf } from './inbox-updates.js'
 import { Empty, Fold, Loaded, PageHead, Section } from './page-parts.js'
-import { AnswerTrack, Answers, questionKey, questionText, questionTitle, sentAnswer } from './question-answers.js'
+import {
+  AnswerTrack,
+  Answers,
+  questionKey,
+  questionText,
+  questionTitle,
+  sentAnswer
+} from './question-answers.js'
 import { botsOf, hostWord, ownerLabel, whyNoWork } from './work-data.js'
 import { WorkRows } from './work-parts.js'
 import { STAGES, countStages, flowLine } from './work-stages.js'
-import { isWorthALook, leadOf, openWork, projectOf, projectsOf, questionsOf, sinceChange } from './work-story.js'
+import {
+  isWorthALook,
+  leadOf,
+  openWork,
+  projectOf,
+  projectsOf,
+  questionsOf,
+  sinceChange
+} from './work-story.js'
 
 const FIRST_NOTICES = 5
 
@@ -67,7 +88,8 @@ function Projects({ work }: { work: readonly WorkEntry[] }): ReactNode {
         const asking = questionsOf(data, name).length
         const held = entries.filter(
           (entry) =>
-            ['failed', 'waiting'].includes(leadOf(data, entry).state) || !hostWord(data, entry.machineId).isFresh
+            ['failed', 'waiting'].includes(leadOf(data, entry).state) ||
+            !hostWord(data, entry.machineId).isFresh
         ).length
         return (
           <button
@@ -94,7 +116,10 @@ function Projects({ work }: { work: readonly WorkEntry[] }): ReactNode {
               {stages.map(({ name: stage, here, waiting }) => (
                 <i
                   key={stage}
-                  className={[here > 0 && 'on', waiting > 0 && 'needs'].filter(Boolean).join(' ') || undefined}
+                  className={
+                    [here > 0 && 'on', waiting > 0 && 'needs'].filter(Boolean).join(' ') ||
+                    undefined
+                  }
                   aria-hidden="true"
                 >
                   {here > 0 && here}
@@ -122,7 +147,11 @@ function QuestionCard({ entry }: { entry: WorkEntry }): ReactNode {
   const { answers } = useView()
   const words = answers[questionKey(entry)]
   const isAnswered = words !== undefined || sentAnswer(data, entry) !== undefined
-  const about = [projectOf(data, entry), ownerLabel(data, entry), `${formatSpan(sinceChange(entry))} ago`]
+  const about = [
+    projectOf(data, entry),
+    ownerLabel(data, entry),
+    `${formatSpan(sinceChange(entry))} ago`
+  ]
   const text = questionText(entry)
   return (
     <li>
@@ -135,7 +164,9 @@ function QuestionCard({ entry }: { entry: WorkEntry }): ReactNode {
       ) : (
         <Answers
           entry={entry}
-          onDetails={() => go(targetPath('/admin/inbox', { machineId: entry.machineId, id: entry.id }))}
+          onDetails={() =>
+            go(targetPath('/admin/inbox', { machineId: entry.machineId, id: entry.id }))
+          }
         />
       )}
     </li>
@@ -192,7 +223,9 @@ export function UpNext({ entries }: { entries: readonly AutomationEntry[] }): Re
 function usePlanned(): AutomationEntry[] {
   const { data } = useConsole()
   const { project } = useView()
-  return automationsOf(data, project).filter((entry) => entry.state === 'on' && entry.nextRunAt !== undefined)
+  return automationsOf(data, project).filter(
+    (entry) => entry.state === 'on' && entry.nextRunAt !== undefined
+  )
 }
 
 function Hosts(): ReactNode {
@@ -237,7 +270,9 @@ function SinceLastLook(): ReactNode {
   const { lookedAt } = useView()
   const updates = updatesOf(data).filter((update) => update.at > lookedAt)
   const failed = updates.filter(({ tone }) => tone === 'bad').length
-  const handed = openWork(data, '').filter((entry) => entry.handedBy !== undefined && entry.createdAt > lookedAt).length
+  const handed = openWork(data, '').filter(
+    (entry) => entry.handedBy !== undefined && entry.createdAt > lookedAt
+  ).length
   const held = (data.deliveries.body?.machines ?? []).filter((machine) => machine.openCount > 0)
   const rows: { label: ReactNode; words: string; tone: Tone }[] = [
     {
@@ -281,7 +316,9 @@ export function OverviewPage(): ReactNode {
   const { data, go } = useConsole()
   const { project, setProject, isSnoozed, answers } = useView()
   const work = openWork(data, project)
-  const asking = questionsOf(data, project).filter((entry) => !isSnoozed(`${entry.machineId}/${entry.id}`))
+  const asking = questionsOf(data, project).filter(
+    (entry) => !isSnoozed(`${entry.machineId}/${entry.id}`)
+  )
   const waiting = asking.filter(
     (entry) => answers[questionKey(entry)] === undefined && sentAnswer(data, entry) === undefined
   ).length

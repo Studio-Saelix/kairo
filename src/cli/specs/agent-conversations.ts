@@ -24,7 +24,10 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['agent', 'show'],
     summary: 'Show where an agent is, by its Kairo session ID',
-    rootHelp: { section: 'Agents', summary: 'Show where an agent is open, by its Kairo session ID' },
+    rootHelp: {
+      section: 'Agents',
+      summary: 'Show where an agent is open, by its Kairo session ID'
+    },
     usage: 'kairo agent show <id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],

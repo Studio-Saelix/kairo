@@ -81,7 +81,9 @@ function linearCommentNotFound(commentId: string): LinearAgentAccessError {
     'linear_comment_not_found',
     `No Linear issue comment ${commentId} was found.`,
     {
-      nextSteps: ['Run `kairo linear issue <id> --comments --json` and pass a comment `id` from it.']
+      nextSteps: [
+        'Run `kairo linear issue <id> --comments --json` and pass a comment `id` from it.'
+      ]
     }
   )
 }

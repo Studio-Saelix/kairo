@@ -286,7 +286,8 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     path: ['browser', 'exec'],
     retiredPaths: [['exec']],
     summary: 'Run any agent-browser command against the active browser tab',
-    usage: 'kairo browser exec --command "<agent-browser command>" [--worktree <selector>] [--json]',
+    usage:
+      'kairo browser exec --command "<agent-browser command>" [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'command', 'worktree'],
     notes: [
       'Inside double quotes, \\" is a literal quote. Put a value ending in a backslash in single quotes (for example, \'C:\\my files\\\'), double a trailing backslash before a closing double quote on desktop (\\\\"), or use a typed command such as kairo browser fill.'

@@ -103,7 +103,10 @@ export function AppearanceSidebarAdvancedSettings({
         keywords={sidebarEntries[2]?.keywords}
       >
         <SettingsSwitchRow
-          label={t('auto.components.settings.AppearancePane.d2b4ddbea0', 'Show Kairo Mobile button')}
+          label={t(
+            'auto.components.settings.AppearancePane.d2b4ddbea0',
+            'Show Kairo Mobile button'
+          )}
           // Explain the remaining Toolbox route so hiding the shortcut cannot imply feature removal.
           description={t(
             'auto.components.settings.AppearancePane.61d842eca0',

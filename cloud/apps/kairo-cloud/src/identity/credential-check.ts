@@ -4,7 +4,12 @@ import { type FailureBackoff, Semaphore, SemaphoreBusyError } from '../auth/rate
 import { openSecretText, SecretBoxError } from '../auth/secret-box.js'
 import { verifyTotpStep } from '../auth/totp.js'
 import type { Logger } from '../logger.js'
-import { advanceTotpStep, findAccountByEmail, insertAuditEvent, type AccountRow } from './identity-store.js'
+import {
+  advanceTotpStep,
+  findAccountByEmail,
+  insertAuditEvent,
+  type AccountRow
+} from './identity-store.js'
 
 // A real scrypt hash of a random value, so an unknown account costs one hash like a known one.
 const DUMMY_PASSWORD_HASH =
@@ -79,7 +84,10 @@ export function createCredentialCheck(deps: {
     try {
       await insertAuditEvent(db, { accountId, kind })
     } catch (error) {
-      logger.warn('audit write failed', { kind, error: error instanceof Error ? error.name : 'unknown' })
+      logger.warn('audit write failed', {
+        kind,
+        error: error instanceof Error ? error.name : 'unknown'
+      })
     }
   }
 

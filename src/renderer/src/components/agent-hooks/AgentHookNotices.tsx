@@ -262,7 +262,10 @@ function failureBody(failed: FailedAgentHook[], vars: { agent: string }, t: Tran
     case 'read':
       fileSentence = many
         ? t('agentHooks.failedReadMany', 'Kairo couldn’t read their <file>settings files</file>.')
-        : t('agentHooks.failedRead', 'Kairo couldn’t read the <file>{{agent}} settings file</file>.')
+        : t(
+            'agentHooks.failedRead',
+            'Kairo couldn’t read the <file>{{agent}} settings file</file>.'
+          )
       break
   }
   const paths = failed.flatMap(({ configPath }) => configPath || [])

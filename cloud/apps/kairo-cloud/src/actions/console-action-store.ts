@@ -69,7 +69,8 @@ export async function queueConsoleAction(
         sealed: sealSecret(key, JSON.stringify(action)).toString('base64')
       },
       dedupeKey: `${CONSOLE_SOURCE}:${input.requestId}`,
-      expiresAt: input.now + (isHeld ? CONNECTOR_LIMITS.requestWaitMs : CONNECTOR_LIMITS.deliveryTtlMs)
+      expiresAt:
+        input.now + (isHeld ? CONNECTOR_LIMITS.requestWaitMs : CONNECTOR_LIMITS.deliveryTtlMs)
     }
   })
   if (queued.kind === 'enqueued') {
@@ -85,7 +86,10 @@ export async function queueConsoleAction(
 }
 
 /** A queued action as the host reads it, or null when it was sealed with a key that was replaced since. */
-export function openConsoleAction(key: Buffer, payload: Record<string, unknown>): ConsoleAction | null {
+export function openConsoleAction(
+  key: Buffer,
+  payload: Record<string, unknown>
+): ConsoleAction | null {
   try {
     const opened = openSecretText(key, Buffer.from(String(payload.sealed), 'base64'))
     return ConsoleActionSchema.parse(JSON.parse(opened))
@@ -132,7 +136,14 @@ export async function dropConsoleActions(
   }
 }
 
-export type ConsoleActionState = 'waiting' | 'sent' | 'done' | 'refused' | 'expired' | 'replaced' | 'unknown'
+export type ConsoleActionState =
+  | 'waiting'
+  | 'sent'
+  | 'done'
+  | 'refused'
+  | 'expired'
+  | 'replaced'
+  | 'unknown'
 
 export type ConsoleActionRow = Readonly<{
   id: string
@@ -196,7 +207,10 @@ const actionRow = (row: Record<string, unknown>): ConsoleActionRow => ({
   settledAt: (row.settled_at as Date | null) ?? null
 })
 
-export async function listConsoleActions(db: Queryable, accountId: string): Promise<ConsoleActionRow[]> {
+export async function listConsoleActions(
+  db: Queryable,
+  accountId: string
+): Promise<ConsoleActionRow[]> {
   const result = await db.query(
     `${SELECT_ACTIONS}
       WHERE account_id = $1 AND kind = '${CONSOLE_ACTION_KIND}'

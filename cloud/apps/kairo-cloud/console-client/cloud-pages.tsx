@@ -94,7 +94,11 @@ export function HostsPage(): ReactNode {
                   tone={HOST_TONES[hostState(host)]}
                   name={hostLabel(host)}
                   about={hostAbout(host)}
-                  when={hostState(host) === 'offline' ? null : <Moment at={host.revokedAt ?? host.lastHeardAt} />}
+                  when={
+                    hostState(host) === 'offline' ? null : (
+                      <Moment at={host.revokedAt ?? host.lastHeardAt} />
+                    )
+                  }
                   state={
                     hostState(host) === 'online'
                       ? 'Live'
@@ -136,9 +140,12 @@ export function ConnectorsPage(): ReactNode {
                     state={installation.suspendedAt === null ? 'Connected' : 'Suspended'}
                     isBad={installation.suspendedAt !== null}
                     isOpen={
-                      selection?.kind === 'installation' && selection.installationId === installation.installationId
+                      selection?.kind === 'installation' &&
+                      selection.installationId === installation.installationId
                     }
-                    onOpen={() => select({ kind: 'installation', installationId: installation.installationId })}
+                    onOpen={() =>
+                      select({ kind: 'installation', installationId: installation.installationId })
+                    }
                   />
                 ))}
               {links.map((link) => (
@@ -161,7 +168,9 @@ export function ConnectorsPage(): ReactNode {
 /** What it is about: `sencho#421` for GitHub, and where it comes from for anything whose name is only an id. */
 function subjectOf({ conversationKey }: Delivery): string {
   const [source = '', ...subject] = conversationKey.split(':')
-  return source === 'github' ? (subject.join(':').split('/').at(-1) ?? 'GitHub') : `From ${readableKind(source)}`
+  return source === 'github'
+    ? (subject.join(':').split('/').at(-1) ?? 'GitHub')
+    : `From ${readableKind(source)}`
 }
 
 export function DeliveriesPage(): ReactNode {
@@ -199,7 +208,8 @@ export function DeliveriesPage(): ReactNode {
                   name={subjectOf(delivery)}
                   about={
                     <>
-                      {readableKind(delivery.kind)}, to <MachineName machineId={delivery.machineId} />
+                      {readableKind(delivery.kind)}, to{' '}
+                      <MachineName machineId={delivery.machineId} />
                     </>
                   }
                   when={<Moment at={delivery.settledAt} />}
@@ -275,7 +285,10 @@ export function AuditPage(): ReactNode {
                         : 'good'
                   }
                   name={auditName(event.kind)}
-                  about={[event.kind, event.machineId !== null && machineLabel(data, event.machineId)]
+                  about={[
+                    event.kind,
+                    event.machineId !== null && machineLabel(data, event.machineId)
+                  ]
                     .filter(Boolean)
                     .join(', ')}
                   when={

@@ -12,7 +12,13 @@ import { readStored, store } from './browser-storage.js'
 import { AutomationsPage } from './automations-page.js'
 import { BoardPage, StatusPage } from './board-page.js'
 import { BotPage, BotsPage } from './bots-page.js'
-import { ArtifactsPage, AuditPage, ConnectorsPage, DeliveriesPage, HostsPage } from './cloud-pages.js'
+import {
+  ArtifactsPage,
+  AuditPage,
+  ConnectorsPage,
+  DeliveriesPage,
+  HostsPage
+} from './cloud-pages.js'
 import {
   ConsoleContext,
   useConsoleData,
@@ -139,13 +145,15 @@ function useFold(key: string, roomyWidth: number): [boolean, (open: boolean) => 
 /** The bot that has this work now, whose chat goes with its page. */
 function botOf(data: ConsoleData, { machineId, id }: Target): Target | null {
   const entry = findWork(data, machineId, id)
-  const botId = entry === undefined ? undefined : (leadOf(data, topOf(data, entry)).botId ?? entry.botId)
+  const botId =
+    entry === undefined ? undefined : (leadOf(data, topOf(data, entry)).botId ?? entry.botId)
   return botId === undefined ? null : { machineId, id: botId }
 }
 
 // Escape closes a panel, but never with something half written in it.
 const isTyping = (target: EventTarget | null): boolean =>
-  target instanceof HTMLTextAreaElement || (target instanceof HTMLInputElement && target.type === 'text')
+  target instanceof HTMLTextAreaElement ||
+  (target instanceof HTMLInputElement && target.type === 'text')
 
 /** Says so once when the page can't be read again, since everything on it is then older than it looks. */
 function LostLine({ data, onRetry }: { data: ConsoleData; onRetry: () => void }): ReactNode {
@@ -302,8 +310,20 @@ function App({ viewer }: { viewer: Viewer }): ReactNode {
       <ViewContext value={chat === view.chat ? view : { ...view, chat }}>
         <div className="sky" aria-hidden="true" />
         <div className="frame" data-sidebar={sidebar} data-side={side} data-more={more}>
-          <Rail page={page} more={more} onArea={openArea} onMore={() => setMore(!more)} onSignOut={signOutNow} />
-          <SidebarPane page={page} target={target} open={sidebar} side={side} onFold={() => setSidebar(false)} />
+          <Rail
+            page={page}
+            more={more}
+            onArea={openArea}
+            onMore={() => setMore(!more)}
+            onSignOut={signOutNow}
+          />
+          <SidebarPane
+            page={page}
+            target={target}
+            open={sidebar}
+            side={side}
+            onFold={() => setSidebar(false)}
+          />
           <div className="middle pane">
             <TopBar
               page={page}
@@ -319,16 +339,43 @@ function App({ viewer }: { viewer: Viewer }): ReactNode {
             />
             <LostLine data={data} onRetry={() => void refresh()} />
             <main id="main" ref={main} tabIndex={-1}>
-              <div className="page" key={page.path + (page.isOfOne && target !== null ? target.id : '')}>
-                <PageBody page={page} target={target} look={look} onLook={changeLook} onSignOut={signOutNow} />
+              <div
+                className="page"
+                key={page.path + (page.isOfOne && target !== null ? target.id : '')}
+              >
+                <PageBody
+                  page={page}
+                  target={target}
+                  look={look}
+                  onLook={changeLook}
+                  onSignOut={signOutNow}
+                />
               </div>
             </main>
           </div>
           <SidePanel page={page} open={side} onFold={() => setSide(false)} />
-          <button type="button" className="scrim" aria-label="Close" tabIndex={-1} onClick={foldAll} />
-          {more && <MoreSheet page={page} onArea={openArea} onClose={() => setMore(false)} onSignOut={signOutNow} />}
+          <button
+            type="button"
+            className="scrim"
+            aria-label="Close"
+            tabIndex={-1}
+            onClick={foldAll}
+          />
+          {more && (
+            <MoreSheet
+              page={page}
+              onArea={openArea}
+              onClose={() => setMore(false)}
+              onSignOut={signOutNow}
+            />
+          )}
         </div>
-        {searching && <SearchPalette onClose={() => setSearching(false)} onSidebar={() => setSidebar(!sidebar)} />}
+        {searching && (
+          <SearchPalette
+            onClose={() => setSearching(false)}
+            onSidebar={() => setSidebar(!sidebar)}
+          />
+        )}
         {!searching && <EntityPreview key={address} onOpen={select} />}
         <p className={message === '' ? 'visually-hidden' : 'toast'} role="status">
           {message}

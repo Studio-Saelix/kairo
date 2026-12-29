@@ -6,7 +6,14 @@ import { useView } from './console-view.js'
 import { Empty, Fold, Loaded, PageHead, Section } from './page-parts.js'
 import { isInLine, leftOutNotes, ownerLabel, tasksOf, whyNoWork } from './work-data.js'
 import { StageAndSpan, WorkCard, WorkRows } from './work-parts.js'
-import { STAGES, countStages, currentStage, flowLine, lastStage, slowestStage } from './work-stages.js'
+import {
+  STAGES,
+  countStages,
+  currentStage,
+  flowLine,
+  lastStage,
+  slowestStage
+} from './work-stages.js'
 import {
   columnOf,
   isWorthALook,
@@ -61,7 +68,10 @@ function StageLine({ entry }: { entry: WorkEntry }): ReactNode {
       <span className="stage-name">
         <strong>{entry.title}</strong>
         <small>
-          {[project === '' && projectOf(data, entry), ownerLabel(data, lead.botId === undefined ? entry : lead)]
+          {[
+            project === '' && projectOf(data, entry),
+            ownerLabel(data, lead.botId === undefined ? entry : lead)
+          ]
             .filter(Boolean)
             .join(', ')}
         </small>
@@ -103,14 +113,18 @@ export function BoardPage(): ReactNode {
   const first = isMany ? work.filter(isPressing) : work
   const rest = isMany ? work.filter((entry) => !isPressing(entry)) : []
   const leftOut = leftOutNotes(data)
-  const line = (entry: WorkEntry): ReactNode => <StageLine key={`${entry.machineId}/${entry.id}`} entry={entry} />
+  const line = (entry: WorkEntry): ReactNode => (
+    <StageLine key={`${entry.machineId}/${entry.id}`} entry={entry} />
+  )
   return (
     <>
       <PageHead title="Board" lede={flowLine(data, work)} />
       <Loaded resource={data.work} what="the board">
         {() =>
           work.length === 0 ? (
-            <Empty>{whyNoWork(data) ?? 'Nothing is on a bot’s list. New work appears here by itself.'}</Empty>
+            <Empty>
+              {whyNoWork(data) ?? 'Nothing is on a bot’s list. New work appears here by itself.'}
+            </Empty>
           ) : (
             <>
               <div className="stages">
@@ -118,7 +132,10 @@ export function BoardPage(): ReactNode {
                   <span>{count(work.length, 'objective')}</span>
                   <span className="stage-track">
                     {stages.map(({ name, index, here, waiting }) => (
-                      <span key={name} className={index === slowest?.index ? 'stage is-slowest' : 'stage'}>
+                      <span
+                        key={name}
+                        className={index === slowest?.index ? 'stage is-slowest' : 'stage'}
+                      >
                         <strong>{name}</strong>
                         <small>
                           {here || 'Clear'}
@@ -129,7 +146,9 @@ export function BoardPage(): ReactNode {
                   </span>
                 </div>
                 {first.map(line)}
-                {rest.length > 0 && <Fold label={`${rest.length} more on track`}>{rest.map(line)}</Fold>}
+                {rest.length > 0 && (
+                  <Fold label={`${rest.length} more on track`}>{rest.map(line)}</Fold>
+                )}
               </div>
               {slowest !== undefined && (
                 <Section title={`Waiting for ${slowest.name}`}>
@@ -137,7 +156,8 @@ export function BoardPage(): ReactNode {
                     entries={work
                       .filter(
                         (entry) =>
-                          leadOf(data, entry).state === 'waiting' && currentStage(data, entry) === slowest.index
+                          leadOf(data, entry).state === 'waiting' &&
+                          currentStage(data, entry) === slowest.index
                       )
                       .slice(0, 5)}
                   />
@@ -166,7 +186,9 @@ export function StatusPage(): ReactNode {
   const { data } = useConsole()
   const { project } = useView()
   const work = openWork(data, project)
-  const card = (entry: WorkEntry): ReactNode => <WorkCard key={`${entry.machineId}/${entry.id}`} entry={entry} />
+  const card = (entry: WorkEntry): ReactNode => (
+    <WorkCard key={`${entry.machineId}/${entry.id}`} entry={entry} />
+  )
   return (
     <>
       <PageHead title="By status" lede="What each objective is doing right now" />
@@ -182,9 +204,15 @@ export function StatusPage(): ReactNode {
                     {label}
                     <span>{cards.length}</span>
                   </h2>
-                  {cards.length === 0 ? <p className="muted">None.</p> : cards.slice(0, FIRST_CARDS).map(card)}
+                  {cards.length === 0 ? (
+                    <p className="muted">None.</p>
+                  ) : (
+                    cards.slice(0, FIRST_CARDS).map(card)
+                  )}
                   {cards.length > FIRST_CARDS && (
-                    <Fold label={`${cards.length - FIRST_CARDS} more`}>{cards.slice(FIRST_CARDS).map(card)}</Fold>
+                    <Fold label={`${cards.length - FIRST_CARDS} more`}>
+                      {cards.slice(FIRST_CARDS).map(card)}
+                    </Fold>
                   )}
                 </section>
               )

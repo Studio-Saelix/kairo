@@ -52,7 +52,10 @@ describe.skipIf(!databaseUrl)('restricted database roles', () => {
     const backupUrl = new URL(url.href)
     backupUrl.username = backupRole
     backupUrl.password = backupPassword
-    backupDb = createDatabase(withOptions(backupUrl, `-c search_path=${schema},public`).href, logger)
+    backupDb = createDatabase(
+      withOptions(backupUrl, `-c search_path=${schema},public`).href,
+      logger
+    )
 
     const inserted = await db.query(
       `INSERT INTO accounts (email, password_hash, totp_secret)
@@ -80,12 +83,12 @@ describe.skipIf(!databaseUrl)('restricted database roles', () => {
   })
 
   it('cannot create or drop tables even though normal DML works', async () => {
-    await expect(appDb.query(`CREATE TABLE ${schema}.forbidden (id integer)`)).rejects.toMatchObject(
-      { code: '42501' }
-    )
     await expect(
-      appDb.query(`DROP TABLE ${schema}.audit_events`)
+      appDb.query(`CREATE TABLE ${schema}.forbidden (id integer)`)
     ).rejects.toMatchObject({ code: '42501' })
+    await expect(appDb.query(`DROP TABLE ${schema}.audit_events`)).rejects.toMatchObject({
+      code: '42501'
+    })
 
     await expect(
       appDb.query(`UPDATE ${schema}.accounts SET display_name = 'app' WHERE id = $1`, [accountId])
@@ -100,18 +103,18 @@ describe.skipIf(!databaseUrl)('restricted database roles', () => {
       appDb.query(`INSERT INTO ${schema}.audit_events (kind) VALUES ('app_row')`)
     ).resolves.toBeDefined()
 
-    await expect(
-      appDb.query(`DELETE FROM ${schema}.audit_events`)
-    ).rejects.toMatchObject({ code: '42501' })
-    await expect(
-      appDb.query(`SELECT * FROM ${schema}.audit_events`)
-    ).rejects.toMatchObject({ code: '42501' })
+    await expect(appDb.query(`DELETE FROM ${schema}.audit_events`)).rejects.toMatchObject({
+      code: '42501'
+    })
+    await expect(appDb.query(`SELECT * FROM ${schema}.audit_events`)).rejects.toMatchObject({
+      code: '42501'
+    })
     await expect(
       appDb.query(`UPDATE ${schema}.audit_events SET kind = 'rewritten'`)
     ).rejects.toMatchObject({ code: '42501' })
-    await expect(
-      appDb.query(`TRUNCATE ${schema}.audit_events`)
-    ).rejects.toMatchObject({ code: '42501' })
+    await expect(appDb.query(`TRUNCATE ${schema}.audit_events`)).rejects.toMatchObject({
+      code: '42501'
+    })
   })
 
   it('can read the console audit columns but never detail', async () => {
@@ -127,12 +130,12 @@ describe.skipIf(!databaseUrl)('restricted database roles', () => {
         `SELECT kind, created_at, account_id, machine_id FROM ${schema}.audit_events ORDER BY created_at`
       )
     ).resolves.toBeDefined()
-    await expect(
-      appDb.query(`SELECT detail FROM ${schema}.audit_events`)
-    ).rejects.toMatchObject({ code: '42501' })
-    await expect(
-      appDb.query(`SELECT id, kind FROM ${schema}.audit_events`)
-    ).rejects.toMatchObject({ code: '42501' })
+    await expect(appDb.query(`SELECT detail FROM ${schema}.audit_events`)).rejects.toMatchObject({
+      code: '42501'
+    })
+    await expect(appDb.query(`SELECT id, kind FROM ${schema}.audit_events`)).rejects.toMatchObject({
+      code: '42501'
+    })
   })
 
   it('has no path to audit deletion: the prune function is gone', async () => {
@@ -150,9 +153,9 @@ describe.skipIf(!databaseUrl)('restricted database roles', () => {
       appDb.query(`INSERT INTO ${schema}.schema_migrations (version, name, checksum)
                    VALUES (9999, 'forged', 'x')`)
     ).rejects.toMatchObject({ code: '42501' })
-    await expect(
-      appDb.query(`DELETE FROM ${schema}.schema_migrations`)
-    ).rejects.toMatchObject({ code: '42501' })
+    await expect(appDb.query(`DELETE FROM ${schema}.schema_migrations`)).rejects.toMatchObject({
+      code: '42501'
+    })
     await expect(
       appDb.query(`SELECT max(version) AS version FROM ${schema}.schema_migrations`)
     ).resolves.toBeDefined()
@@ -166,15 +169,17 @@ describe.skipIf(!databaseUrl)('restricted database roles', () => {
     await expect(
       backupDb.query(`SELECT count(*)::int AS count FROM ${schema}.accounts`)
     ).resolves.toBeDefined()
-    await expect(backupDb.query('SELECT max(version) FROM schema_migrations')).resolves.toBeDefined()
+    await expect(
+      backupDb.query('SELECT max(version) FROM schema_migrations')
+    ).resolves.toBeDefined()
 
     // ...and no way to write, change the schema or the ledger.
     await expect(
       backupDb.query(`INSERT INTO ${schema}.audit_events (kind) VALUES ('backup_row')`)
     ).rejects.toMatchObject({ code: '42501' })
-    await expect(
-      backupDb.query(`DELETE FROM ${schema}.audit_events`)
-    ).rejects.toMatchObject({ code: '42501' })
+    await expect(backupDb.query(`DELETE FROM ${schema}.audit_events`)).rejects.toMatchObject({
+      code: '42501'
+    })
     await expect(
       backupDb.query(`UPDATE ${schema}.accounts SET display_name = 'backup' WHERE id = $1`, [
         accountId

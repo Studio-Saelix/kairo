@@ -17,11 +17,7 @@ import { MiotsuUnavailable } from './miotsu-unavailable'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 
-export function TaskPageMiotsuContent({
-  groups
-}: {
-  groups: TaskPageGroups
-}): React.JSX.Element {
+export function TaskPageMiotsuContent({ groups }: { groups: TaskPageGroups }): React.JSX.Element {
   const {
     miotsuStatusReady,
     miotsuConnection,

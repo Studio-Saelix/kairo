@@ -29,7 +29,6 @@ export default function Landing(): React.JSX.Element {
   const moveDownLabel = t('auto.components.Landing.moveDownWorkspace', 'Move down workspace')
   const hasProjects = repos.length > 0
 
-
   const createWorktreeShortcut = useShortcutKeyDetails('workspace.create')
   const previousWorktreeShortcut = useShortcutKeyDetails('worktree.navigateUp')
   const nextWorktreeShortcut = useShortcutKeyDetails('worktree.navigateDown')
@@ -95,7 +94,6 @@ export default function Landing(): React.JSX.Element {
           <LandingShortcutList shortcuts={shortcuts} />
         </div>
       </div>
-
     </div>
   )
 }

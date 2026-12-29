@@ -40,8 +40,8 @@ export async function dispatchReadyObjectiveTasks(
   }
   const key = objectiveBindingKey(association)
   const bindingsByTask = new Map(snapshot.bindings.map((binding) => [binding.taskId, binding]))
-  const ready = db
-    .tasks.listTasks({ runId: association.runId, ready: true })
+  const ready = db.tasks
+    .listTasks({ runId: association.runId, ready: true })
     .filter((task) => bindingsByTask.has(task.id))
   const capabilityLimit = Math.min(
     objective.constraints.maxConcurrentWorkers,
@@ -220,7 +220,9 @@ export async function dispatchReadyObjectiveTasks(
       // A takeover can reserve the slot while the stale holder's launch still wins the Task claim.
       // Adopt that admitted Dispatch instead of leaving it in flight and unowned.
       const owner =
-        db.tasks.getTask(task.id)?.status === 'dispatched' ? db.dispatches.getDispatchContext(task.id) : undefined
+        db.tasks.getTask(task.id)?.status === 'dispatched'
+          ? db.dispatches.getDispatchContext(task.id)
+          : undefined
       const current = db.getMiotsuObjectiveIssueBinding(key, binding.issueId)
       if (
         owner?.id === launched.dispatchId &&

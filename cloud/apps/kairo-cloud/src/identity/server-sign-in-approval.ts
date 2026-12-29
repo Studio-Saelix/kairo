@@ -37,7 +37,10 @@ export function mountServerApproval(router: Hono, deps: ServerSignInDeps): void 
     try {
       await insertAuditEvent(db, { accountId, kind })
     } catch (error) {
-      logger.warn('audit write failed', { kind, error: error instanceof Error ? error.name : 'unknown' })
+      logger.warn('audit write failed', {
+        kind,
+        error: error instanceof Error ? error.name : 'unknown'
+      })
     }
   }
 
@@ -125,7 +128,9 @@ export function mountServerApproval(router: Hono, deps: ServerSignInDeps): void 
 
   const consoleAccount = async (c: Context): Promise<AccountRow | null> => {
     const token = cookieValue(c.req.header('cookie'), CONSOLE_COOKIE)
-    const accountId = token ? await findConsoleAccount(db, createHash('sha256').update(token).digest()) : null
+    const accountId = token
+      ? await findConsoleAccount(db, createHash('sha256').update(token).digest())
+      : null
     const account = accountId ? await findAccountById(db, accountId) : null
     return account && !account.disabledAt ? account : null
   }
@@ -164,7 +169,11 @@ export function mountServerApproval(router: Hono, deps: ServerSignInDeps): void 
 
   router.get(`${SERVER_APPROVAL_PATH}/:id`, async (c) => {
     if (!views.take(deps.clientIp(c) ?? 'unknown', PAGE_VIEWS_PER_WINDOW).allowed) {
-      return html(c, 429, renderServerSignInDone('Too many tries', 'Wait a few minutes, then try again.'))
+      return html(
+        c,
+        429,
+        renderServerSignInDone('Too many tries', 'Wait a few minutes, then try again.')
+      )
     }
     const id = c.req.param('id').toUpperCase()
     const request = REQUEST_ID.test(id) ? await findOpenServerRequest(db, id) : null
@@ -178,7 +187,11 @@ export function mountServerApproval(router: Hono, deps: ServerSignInDeps): void 
   router.post(`${SERVER_APPROVAL_PATH}/:id`, deps.formBody, async (c) => {
     const site = c.req.header('sec-fetch-site')
     if (site !== undefined && site !== 'same-origin') {
-      return html(c, 403, renderServerSignInDone('This page can’t be used', 'Open the link from Kairo again.'))
+      return html(
+        c,
+        403,
+        renderServerSignInDone('This page can’t be used', 'Open the link from Kairo again.')
+      )
     }
     const form = z.record(z.string(), z.unknown()).parse(await c.req.parseBody())
     const field = (name: string): string => {
@@ -209,11 +222,20 @@ export function mountServerApproval(router: Hono, deps: ServerSignInDeps): void 
       }
       return result.show === 'stop'
         ? stopped(c, result)
-        : askToSignIn(c, id, result.status, { email, error: result.message, ...retryHeaders(result) })
+        : askToSignIn(c, id, result.status, {
+            email,
+            error: result.message,
+            ...retryHeaders(result)
+          })
     }
 
     const accountId = field('account')
-    const proven = verifyRequestToken(pageSecret, field('proven'), provenFields(id, accountId), now())
+    const proven = verifyRequestToken(
+      pageSecret,
+      field('proven'),
+      provenFields(id, accountId),
+      now()
+    )
     const signedIn = await consoleAccount(c)
     const known = proven ? await findAccountById(db, accountId) : signedIn
     if (
@@ -253,9 +275,12 @@ export function mountServerApproval(router: Hono, deps: ServerSignInDeps): void 
     if (proven) {
       approved = await answerServerRequest(db, { id, accountId, status: 'approved' })
     } else {
-      const result = await credentials.code({ account: known, totp: field('totp').trim(), ip }, async (tx) => {
-        approved = await answerServerRequest(tx, { id, accountId, status: 'approved' })
-      })
+      const result = await credentials.code(
+        { account: known, totp: field('totp').trim(), ip },
+        async (tx) => {
+          approved = await answerServerRequest(tx, { id, accountId, status: 'approved' })
+        }
+      )
       if (!result.ok) {
         if (result.reason === 'wrong_code' && (await noteWrongCode(request, accountId))) {
           return locked(c)
@@ -275,7 +300,10 @@ export function mountServerApproval(router: Hono, deps: ServerSignInDeps): void 
     return html(
       c,
       200,
-      renderServerSignInDone('It can join', 'The computer connects in a few seconds. You can close this page.')
+      renderServerSignInDone(
+        'It can join',
+        'The computer connects in a few seconds. You can close this page.'
+      )
     )
   })
 }

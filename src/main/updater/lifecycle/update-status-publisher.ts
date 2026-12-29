@@ -2,10 +2,7 @@ import type { BrowserWindow } from 'electron'
 import { statusesEqual } from '../releases/updater-fallback'
 import { isWindowsSignatureCheckUnavailableFailure } from '#shared/updater/updater-windows-signature-check'
 import type { UpdateCheckOptions, UpdateStatus } from '#shared/updater/update-status-types'
-import {
-  updaterCodedMessage,
-  type UpdaterCodedMessage
-} from '#shared/updater/updater-failure-copy'
+import { updaterCodedMessage, type UpdaterCodedMessage } from '#shared/updater/updater-failure-copy'
 import type { UpdateCheckRun } from '../checks/update-check-run'
 import { getRetainedLinuxPackageManualInstallStatus } from '../linux-package/linux-package-downloaded-status'
 import { isMacInstallerReady } from '../mac-install/updater-mac-install'

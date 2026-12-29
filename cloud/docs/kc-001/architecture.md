@@ -10,18 +10,18 @@ This document decides how Kairo gets an independently operated cloud for connect
 
 ## 1. What the code actually contains (verified)
 
-| Fact | Evidence |
-|---|---|
-| The connector *client* is intact in Kairo | `src/main/connector-cloud/**` (~69 files); only test/branding strings changed since the fork (`git diff --stat 5126a8cd64b..HEAD -- src/main/connector-cloud` = +12/−12) |
-| The connector *service* is not in either repo | `cloud/README.md`: "The hosted service is run by Orca and is not in this repository; Orca talks to it only through this contract" |
-| The wire contract is public and complete enough to implement against | `cloud/packages/connector-contract/src/*` (~4.5k lines): paths in `connector-endpoints.ts`, deliveries in `delivery-messages.ts`, rules + `matchesTrigger` in `trigger-messages.ts`, hello in `hello-messages.ts` |
-| One compile-time constant disables every hosted connector path | `src/shared/orca-cloud-policy.ts` `ORCA_HOSTED_CLOUD_CONFIGURED = false` → `getOrcaCloudAuthConfig()` unconfigured → `createConnectorCloud()` returns `null` |
-| The desktop mints its connector token from the *auth* service, not the connector | `POST {api}/v1/desktop/auth/connector-token`, body `{machineId, hostKey?}` → `{connectorToken, expiresAt}`; token carries `(sub, mid)` = (account, machine) |
-| Matching happens cloud-side | `matchesTrigger` (`trigger-messages.ts:212`) is shared contract code; the host re-checks rule ownership locally (`connector-triggers.ts`) |
-| Relay and push servers are in-repo; identity service is not | `cloud/apps/relay` (+ ingress), `cloud/apps/push`; `login.onorca.dev` is absent from both repos |
-| `cloud/apps/connector-wake` is Cloudflare-only and useless alone | Durable Object + wrangler; long polling is a supported fallback |
-| Licence permits a hosted fork with the notice kept | MIT, © Lovecast Inc.; no trademark grant for the Orca name |
-| Kairo is 488 upstream commits behind; `cloud/` differs from upstream by 11 files | KC-A1 §1, KC-A2 §5 |
+| Fact                                                                             | Evidence                                                                                                                                                                                                          |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The connector _client_ is intact in Kairo                                        | `src/main/connector-cloud/**` (~69 files); only test/branding strings changed since the fork (`git diff --stat 5126a8cd64b..HEAD -- src/main/connector-cloud` = +12/−12)                                          |
+| The connector _service_ is not in either repo                                    | `cloud/README.md`: "The hosted service is run by Orca and is not in this repository; Orca talks to it only through this contract"                                                                                 |
+| The wire contract is public and complete enough to implement against             | `cloud/packages/connector-contract/src/*` (~4.5k lines): paths in `connector-endpoints.ts`, deliveries in `delivery-messages.ts`, rules + `matchesTrigger` in `trigger-messages.ts`, hello in `hello-messages.ts` |
+| One compile-time constant disables every hosted connector path                   | `src/shared/orca-cloud-policy.ts` `ORCA_HOSTED_CLOUD_CONFIGURED = false` → `getOrcaCloudAuthConfig()` unconfigured → `createConnectorCloud()` returns `null`                                                      |
+| The desktop mints its connector token from the _auth_ service, not the connector | `POST {api}/v1/desktop/auth/connector-token`, body `{machineId, hostKey?}` → `{connectorToken, expiresAt}`; token carries `(sub, mid)` = (account, machine)                                                       |
+| Matching happens cloud-side                                                      | `matchesTrigger` (`trigger-messages.ts:212`) is shared contract code; the host re-checks rule ownership locally (`connector-triggers.ts`)                                                                         |
+| Relay and push servers are in-repo; identity service is not                      | `cloud/apps/relay` (+ ingress), `cloud/apps/push`; `login.onorca.dev` is absent from both repos                                                                                                                   |
+| `cloud/apps/connector-wake` is Cloudflare-only and useless alone                 | Durable Object + wrangler; long polling is a supported fallback                                                                                                                                                   |
+| Licence permits a hosted fork with the notice kept                               | MIT, © Lovecast Inc.; no trademark grant for the Orca name                                                                                                                                                        |
+| Kairo is 488 upstream commits behind; `cloud/` differs from upstream by 11 files | KC-A1 §1, KC-A2 §5                                                                                                                                                                                                |
 
 Consequences: we are **not** self-hosting an existing connector backend (it does not exist publicly), and we are **not** inventing a new client protocol. We implement the published contract ourselves.
 
@@ -86,18 +86,18 @@ They share one process and one transaction boundary. Module boundaries are direc
 
 ## 4. Stack
 
-| Choice | Decision | Why |
-|---|---|---|
-| Language | TypeScript on Node 24 | same as `cloud/` and the contract package; one type system end to end |
-| HTTP | Hono + `@hono/node-server` | already used by `cloud/apps/relay` and `cloud/apps/push`; small, no codegen |
-| Validation | `zod` schemas from `@orca-cloud/connector-contract` | reusing the contract *is* the compatibility guarantee |
-| DB | PostgreSQL 17 | durable queue, JSONB payloads, `LISTEN/NOTIFY`, mature backup story; matches relay/push precedent |
-| DB access | `pg` with plain SQL + versioned migrations | no ORM; the schema is small and reviewed by hand |
-| JWT | `jose` (ES256, JWKS endpoint) | standard, auditable; needed for relay/wake compatibility later |
-| Password hashing | Node `crypto.scrypt` (N=2^15, r=8, p=1) | no native dependency, no ARM64 build risk |
-| HTTP client (GitHub) | built-in `fetch` | no dependency |
-| Testing | `vitest` + `node:test` interop, contract fixtures from `cloud/packages/connector-contract/src/test-fixtures` | fixtures already exist for webhooks and deliveries |
-| Container | `node:24.22.2-alpine` multi-arch, non-root, read-only rootfs where possible | match `cloud/` pins; verify `linux/arm64` digest at build time |
+| Choice               | Decision                                                                                                     | Why                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Language             | TypeScript on Node 24                                                                                        | same as `cloud/` and the contract package; one type system end to end                             |
+| HTTP                 | Hono + `@hono/node-server`                                                                                   | already used by `cloud/apps/relay` and `cloud/apps/push`; small, no codegen                       |
+| Validation           | `zod` schemas from `@orca-cloud/connector-contract`                                                          | reusing the contract _is_ the compatibility guarantee                                             |
+| DB                   | PostgreSQL 17                                                                                                | durable queue, JSONB payloads, `LISTEN/NOTIFY`, mature backup story; matches relay/push precedent |
+| DB access            | `pg` with plain SQL + versioned migrations                                                                   | no ORM; the schema is small and reviewed by hand                                                  |
+| JWT                  | `jose` (ES256, JWKS endpoint)                                                                                | standard, auditable; needed for relay/wake compatibility later                                    |
+| Password hashing     | Node `crypto.scrypt` (N=2^15, r=8, p=1)                                                                      | no native dependency, no ARM64 build risk                                                         |
+| HTTP client (GitHub) | built-in `fetch`                                                                                             | no dependency                                                                                     |
+| Testing              | `vitest` + `node:test` interop, contract fixtures from `cloud/packages/connector-contract/src/test-fixtures` | fixtures already exist for webhooks and deliveries                                                |
+| Container            | `node:24.22.2-alpine` multi-arch, non-root, read-only rootfs where possible                                  | match `cloud/` pins; verify `linux/arm64` digest at build time                                    |
 
 Explicitly rejected: Redis, Kafka, RabbitMQ (Postgres `SKIP LOCKED` + `NOTIFY` covers the workload), an ORM, a second language, Kubernetes.
 
@@ -115,7 +115,7 @@ Several teams, each apart from the others ([ADR-0013](./adr/0013-teams-and-conne
 - **Tokens** — access token: ES256 JWT, 15 min, `aud=kairo-cloud-api`, `iss` checked, algorithm pinned; refresh token: opaque 32-byte random, hashed (SHA-256) at rest, rotating. **Reuse within 60 s returns the same successor** — the client replays once after an ambiguous failure and only a successor session keeps it signed in (`profile-cloud-session-refresh.ts:133-134`); any other reuse revokes the session family and answers `401 {error:'invalid_refresh_token'}`. Session response shape is the client's (`profile-cloud-client.ts:159-171`): `expiresAt`, `cloud.linkedAt` and `capabilities.refreshedAt` are **epoch milliseconds**; `cloud.userId` and `cloud.cloudProfileId` are stable across refresh, and `cloud.userId` is the same string as the connector token's `sub` (`connector-token-mint.ts:106-108`).
 - **Revocation** — disabling an account, signing out or unlinking revokes its session families and machines. A session family is tied to one machine at its first connector-token mint, so revoking a machine ends its sign-in and key too; only a sign-in made after the revoke, and less than 10 minutes old, brings the machine back. Connector requests join `accounts.disabled_at` and `machines.revoked_at`; a held poll re-checks before handing out a delivery, so revocation outlives neither the hold nor the token window silently.
 - **Machine** — `(account_id, machine_id)` where `machine_id` is the desktop's per-install id. Registered at first connector-token mint; carries name, platform, created/last-seen, revoked flag.
-- **Host key proof (mandatory in v1)** — capabilities advertise `connector.hostKey`, so the client signs an Ed25519 proof over `orca-connector-host-proof/v1\nuserId\nmachineId\npublicKey\nsignedAt\nnonce\nmint|reset` (`connector-host-key.ts:121`). The mint verifies the signature, a ±120 s window (answering `host_proof_stale` with `serverTime` so the client learns the offset), a single-use nonce store of at least that window, and a first-use (TOFU) binding of public key → `(account, machine)`. A different key is `host_key_mismatch`; per-account key count is capped (`host_key_limit`); `reset` is accepted only when **the requesting session itself** was created within 10 minutes, else `recent_sign_in_required` (an account-wide freshness check would let any live session reset a machine after someone else signed in). A first key binding for a machine is held to the same session-age gate. This costs no client change and closes the practical hole, with one residual: a stolen *fresh* session can still first-bind a machine id that has no key yet, because the protocol cannot prove machine identity before a key exists. That is accepted, audited, and alerted on.
+- **Host key proof (mandatory in v1)** — capabilities advertise `connector.hostKey`, so the client signs an Ed25519 proof over `orca-connector-host-proof/v1\nuserId\nmachineId\npublicKey\nsignedAt\nnonce\nmint|reset` (`connector-host-key.ts:121`). The mint verifies the signature, a ±120 s window (answering `host_proof_stale` with `serverTime` so the client learns the offset), a single-use nonce store of at least that window, and a first-use (TOFU) binding of public key → `(account, machine)`. A different key is `host_key_mismatch`; per-account key count is capped (`host_key_limit`); `reset` is accepted only when **the requesting session itself** was created within 10 minutes, else `recent_sign_in_required` (an account-wide freshness check would let any live session reset a machine after someone else signed in). A first key binding for a machine is held to the same session-age gate. This costs no client change and closes the practical hole, with one residual: a stolen _fresh_ session can still first-bind a machine id that has no key yet, because the protocol cannot prove machine identity before a key exists. That is accepted, audited, and alerted on.
 - **Connector token** — ES256 JWT, 5 min, claims `{sub: accountId, mid: machineId, aud: 'kairo-connector', purpose: 'connector', iss, iat, exp, jti}`. Minted only against a live session, a registered machine and a verified host proof. The connector service verifies signature, `iss`, `aud`, `purpose`, `exp` and current machine state — this is the only identity the connector routes trust.
 - **Capabilities** — `flags: { 'connector.hostKey': true }` plus `refreshedAt`. No team policy, no console origin, no `relay.use`. Every flag we set is a promise; an absent flag is the client's existing default.
 - **Concurrency limits** — scrypt runs under a small global semaphore (a 32 MiB hash per attempt is a memory-exhaustion lever on a 4 GB host), plus per-account and per-IP backoff.
@@ -131,20 +131,20 @@ Why not an off-the-shelf IdP (Zitadel/Keycloak/Authentik/Ory): the desktop expec
 
 All routes take `Authorization: Bearer <connector token>`. Errors are `{error, reason?, message?}` with the contract's codes; `409 hello_required` for a stale `helloRev`; `401` forces one token re-mint on the client.
 
-| Route | v1 behaviour |
-|---|---|
-| `PUT /v1/connector/hello` | Replace the host's bot and rule snapshot atomically; allocate a new monotonically increasing `helloRev`; return `{helloRev, features:[...]}`. Unknown rule fields are dropped, never the hello. |
-| `POST /v1/connector/poll` | Long poll (hold ≤ 50 s). Return queued deliveries for `(sub, mid)`, at most 20 and ≤ 8 MiB; `unsettled` only in the first poll after a hello; `serverNow`; `holdMs`. |
-| `POST /v1/connector/acks` | `received` stops the 30 s lease; `done` settles (first `done` wins) and releases the conversation's next delivery. Answers **204**; the client parses its answer as `undefined`. |
-| `POST /v1/connector/events` | Accept batches, keep only the `snapshot` high-water mark per `helloRev`, return 204. Event bodies are not retained. |
-| `POST /v1/connector/replies` | Accept and keep only settlement fields (delivery id, outcome, counts). Agent prose is **not** stored: it can contain code or secrets, and "source code never leaves the host" must stay true. |
-| `POST /v1/connector/actions` | v1 does not implement `find`, so it is **not advertised** and rules keep `owner/name` places. Every unimplemented route answers the client's error JSON (`{error:'unsupported'}`) or 204/404 as its reader expects — never 500 and never a hang. |
-| `GET /v1/connector/github/state` | The client's shape from §8 (it includes `accounts[]`) from stored links. `GET /github/users?q=` must match `GITHUB_LOGIN_PATTERN` **before** the login reaches a GitHub API path. |
-| `POST /v1/connector/github/connect` | Create a one-use trip, return `{authorizeUrl}` pointing at our OAuth start. |
-| `POST /v1/connector/github/connect/redeem` | Finish the trip: exchange our code, store the identity link, return `{identity, install}`. |
-| `DELETE /v1/connector/github/link`, `PUT /github/default-bot`, `GET /github/users` | Implemented against stored links; the client parses link/default-bot answers as `undefined`, so both answer **204**. |
-| `PUT /v1/connector/bot-pages` | Not built in v1: answers 404 so the client stages nothing. Only relevant above 20 bots on one machine. |
-| Slack, Linear, access requests, shares, links, webhooks | Not in v1. Return the contract's `unknown`/`unsupported` shape so the client disables the affordance rather than erroring. |
+| Route                                                                              | v1 behaviour                                                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PUT /v1/connector/hello`                                                          | Replace the host's bot and rule snapshot atomically; allocate a new monotonically increasing `helloRev`; return `{helloRev, features:[...]}`. Unknown rule fields are dropped, never the hello.                                                  |
+| `POST /v1/connector/poll`                                                          | Long poll (hold ≤ 50 s). Return queued deliveries for `(sub, mid)`, at most 20 and ≤ 8 MiB; `unsettled` only in the first poll after a hello; `serverNow`; `holdMs`.                                                                             |
+| `POST /v1/connector/acks`                                                          | `received` stops the 30 s lease; `done` settles (first `done` wins) and releases the conversation's next delivery. Answers **204**; the client parses its answer as `undefined`.                                                                 |
+| `POST /v1/connector/events`                                                        | Accept batches, keep only the `snapshot` high-water mark per `helloRev`, return 204. Event bodies are not retained.                                                                                                                              |
+| `POST /v1/connector/replies`                                                       | Accept and keep only settlement fields (delivery id, outcome, counts). Agent prose is **not** stored: it can contain code or secrets, and "source code never leaves the host" must stay true.                                                    |
+| `POST /v1/connector/actions`                                                       | v1 does not implement `find`, so it is **not advertised** and rules keep `owner/name` places. Every unimplemented route answers the client's error JSON (`{error:'unsupported'}`) or 204/404 as its reader expects — never 500 and never a hang. |
+| `GET /v1/connector/github/state`                                                   | The client's shape from §8 (it includes `accounts[]`) from stored links. `GET /github/users?q=` must match `GITHUB_LOGIN_PATTERN` **before** the login reaches a GitHub API path.                                                                |
+| `POST /v1/connector/github/connect`                                                | Create a one-use trip, return `{authorizeUrl}` pointing at our OAuth start.                                                                                                                                                                      |
+| `POST /v1/connector/github/connect/redeem`                                         | Finish the trip: exchange our code, store the identity link, return `{identity, install}`.                                                                                                                                                       |
+| `DELETE /v1/connector/github/link`, `PUT /github/default-bot`, `GET /github/users` | Implemented against stored links; the client parses link/default-bot answers as `undefined`, so both answer **204**.                                                                                                                             |
+| `PUT /v1/connector/bot-pages`                                                      | Not built in v1: answers 404 so the client stages nothing. Only relevant above 20 bots on one machine.                                                                                                                                           |
+| Slack, Linear, access requests, shares, links, webhooks                            | Not in v1. Return the contract's `unknown`/`unsupported` shape so the client disables the affordance rather than erroring.                                                                                                                       |
 
 **Feature negotiation.** The hello answer's `features[]` gates what the client sends: `triggers.own`, `triggers.github2`, `places`, `refs`, `botPages`, `wake`. v1 advertises **`triggers.own` only**. `refs` is withheld deliberately: the client writes ref-shaped places only when the hello lists both `refs` and `actions`, and it resolves them through `POST /v1/connector/actions` with verb `find` (`connector-cloud.ts:320-330`), which v1 does not implement. Without `refs` the client writes `owner/name`, which the matcher compares to the payload-derived name. `triggers.github2` is withheld too, so the UI does not offer `pr_closed`, `pr_ready` or `labeled`; `ci_failed` needs no feature.
 
@@ -191,6 +191,7 @@ Failure behaviour: a delivery that is never `done` is re-leased (triggers are `d
 **Matcher identity (breaks the acceptance scenario if wrong).** `matchesTrigger` refuses `event.actorId === bot.botUserId` and requires `actorId === ownerUserId` for `fromOwner` (`trigger-messages.ts:206-231`). One redeem returns one user, so `botUserId` must be the **App's own bot account** (`<app-slug>[bot]`, obtained once from `GET /users/<app-slug>[bot]`), never the linked owner — otherwise every owner-opened PR fails the self-trigger check before `fromOwner` is evaluated. `ownerUserId` is the linked user's numeric id, and the webhook sets `fromOwner:true` exactly when `sender.id === ownerUserId`.
 
 **Webhook ingest.** `POST /webhooks/github`:
+
 1. Read the raw body; verify `X-Hub-Signature-256` (HMAC-SHA256, constant-time) before parsing. Reject over 5 MB.
 2. Reject an unknown or suspended installation **before any write**: those rejections increment aggregate counters only, never a row. Rejections for a known installation may be audited.
 3. Compute the idempotency key from **signed content** (`<object>.id:<action>:<head sha or review id>`), not from the unsigned `X-GitHub-Delivery` header, so a captured body replayed under a fresh GUID cannot create a second run. The header is kept for audit only.
@@ -288,16 +289,16 @@ Exit path (recorded, not executed): when the service stabilises or a second cons
 
 Payloads are not invented here: every request and response body comes from `cloud/packages/connector-contract` (and the client's mirror under `src/shared/connectors/`), which is why the phases below cite schemas rather than prose. **Gates 1–3 block P2–P4**: no identity code before the identity decision, no GitHub work before the App registration decision, and no repository move without the placement decision; gates 4–5 block only deployment.
 
-| Phase | Deliverable | Acceptance criterion (§18) |
-|---|---|---|
-| P1 | Service skeleton, DB schema/migrations, health, config validation, Compose, ARM64 build | ARM64 Compose documented and tested |
-| P2 | Identity: OAuth2+PKCE, sessions, connector-token mint, JWKS, account CLI | Independent authentication works; endpoint configurable |
-| P3 | Connector: hello/poll/acks/deliveries, isolation tests | Authorized hosts connect; duplicates controlled |
-| P4 | GitHub App: connect trip, link state, webhook ingest, matcher | GitHub configurable; events authenticated and processed |
-| P5 | Client seam (C3) + end-to-end fixture → live automation | Existing automation invokes existing bot on the host |
-| P6 | Ops: backup/restore drill, restart/recovery test, docs | Restart and recovery verified |
-| P7 | Independent security + reliability review, remediation | Reviewers verified; CI green where CI exists |
-| P8 | Live OCI deployment after owner approval | Operational completion (not claimed before) |
+| Phase | Deliverable                                                                             | Acceptance criterion (§18)                              |
+| ----- | --------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| P1    | Service skeleton, DB schema/migrations, health, config validation, Compose, ARM64 build | ARM64 Compose documented and tested                     |
+| P2    | Identity: OAuth2+PKCE, sessions, connector-token mint, JWKS, account CLI                | Independent authentication works; endpoint configurable |
+| P3    | Connector: hello/poll/acks/deliveries, isolation tests                                  | Authorized hosts connect; duplicates controlled         |
+| P4    | GitHub App: connect trip, link state, webhook ingest, matcher                           | GitHub configurable; events authenticated and processed |
+| P5    | Client seam (C3) + end-to-end fixture → live automation                                 | Existing automation invokes existing bot on the host    |
+| P6    | Ops: backup/restore drill, restart/recovery test, docs                                  | Restart and recovery verified                           |
+| P7    | Independent security + reliability review, remediation                                  | Reviewers verified; CI green where CI exists            |
+| P8    | Live OCI deployment after owner approval                                                | Operational completion (not claimed before)             |
 
 ---
 
@@ -307,7 +308,7 @@ Payloads are not invented here: every request and response body comes from `clou
 
 1. **Repo placement**: approve development in `cloud/apps/kairo-cloud` for v1, with `Studio-Saelix/kairo-cloud` deferred (recommended), or require the separate repo now.
 2. **Identity**: approve the bespoke OAuth2 service (recommended for contract fit) or mandate an external IdP behind an adapter.
-3. **GitHub App**: org-owned under Studio-Saelix (recommended, so an owner departure does not take the integration with it) or personal; registration restricted to *Only on this account*; the webhook/redirect host is the approved `https://kairo.saelix.com`; confirm no write and no `contents`/`actions` permissions in v1.
+3. **GitHub App**: org-owned under Studio-Saelix (recommended, so an owner departure does not take the integration with it) or personal; registration restricted to _Only on this account_; the webhook/redirect host is the approved `https://kairo.saelix.com`; confirm no write and no `contents`/`actions` permissions in v1.
 4. **Repo visibility / hosting**: where the service's releases and deployment manifests live; who may read them.
 5. **First live deployment**: OCI host, DNS change and public exposure are separate approvals.
 
@@ -315,15 +316,15 @@ Payloads are not invented here: every request and response body comes from `clou
 
 ## 16. ADR index
 
-| ADR | Decision |
-|---|---|
-| 0001 | Contract-preserving hybrid replacement; no new client protocol |
-| 0002 | One deployable modular service, not three microservices |
-| 0003 | TypeScript/Node 24 + Hono + PostgreSQL; no Redis/Kafka/ORM |
-| 0004 | Bespoke OAuth2/PKCE identity service behind the existing endpoints |
-| 0005 | GitHub App with least privilege; bots act as the owner via local `gh` |
-| 0006 | Postgres-backed delivery queue with per-conversation FIFO and idempotency keys |
-| 0007 | Service lives in `cloud/apps/kairo-cloud`; extraction deferred |
-| 0008 | Relay deferred; upstream relay reusable with our issuer when needed |
-| 0009 | Client seam: Kairo cloud policy replaces the Orca hosted-cloud constant |
+| ADR  | Decision                                                                            |
+| ---- | ----------------------------------------------------------------------------------- |
+| 0001 | Contract-preserving hybrid replacement; no new client protocol                      |
+| 0002 | One deployable modular service, not three microservices                             |
+| 0003 | TypeScript/Node 24 + Hono + PostgreSQL; no Redis/Kafka/ORM                          |
+| 0004 | Bespoke OAuth2/PKCE identity service behind the existing endpoints                  |
+| 0005 | GitHub App with least privilege; bots act as the owner via local `gh`               |
+| 0006 | Postgres-backed delivery queue with per-conversation FIFO and idempotency keys      |
+| 0007 | Service lives in `cloud/apps/kairo-cloud`; extraction deferred                      |
+| 0008 | Relay deferred; upstream relay reusable with our issuer when needed                 |
+| 0009 | Client seam: Kairo cloud policy replaces the Orca hosted-cloud constant             |
 | 0010 | Deferred surfaces (Slack, Linear, shares, bot pages, wake) with fail-soft behaviour |

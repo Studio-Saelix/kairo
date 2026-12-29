@@ -81,7 +81,11 @@ function completeImplementation(context: TestContext, taskId: string, runId: str
     startOptions: { agent: 'codex' }
   })
   context.db.dispatchCompletion.completeActiveDispatchesForTask(taskId)
-  context.db.taskStatus.updateTaskStatus(taskId, 'completed', JSON.stringify({ outcome: 'completed' }))
+  context.db.taskStatus.updateTaskStatus(
+    taskId,
+    'completed',
+    JSON.stringify({ outcome: 'completed' })
+  )
 }
 
 function dispatchReview(context: TestContext, runId: string) {
@@ -103,8 +107,8 @@ function latestReviewTask(
   association: MiotsuObjectiveRunAssociation,
   implementationTaskId: string
 ) {
-  return context.db
-    .tasks.listTasks({ runId: association.runId })
+  return context.db.tasks
+    .listTasks({ runId: association.runId })
     .filter((task) => task.parent_id === implementationTaskId)
     .sort((left, right) => reviewTaskReviewAttempt(left) - reviewTaskReviewAttempt(right))
     .at(-1)!

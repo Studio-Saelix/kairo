@@ -91,7 +91,8 @@ describe("the plugin's copy of Kairo's Claude hook", () => {
       `${folder}\\kairo-claude-hook.cmd`,
       `${folder}\\kairo-claude-hook.cmd`.replaceAll('\\', '/'),
       `${folder}\\kairo-agent-hook.exe`,
-      getWindowsManagedLifecycleHook('C:\\Zoë & Co\\.kairo\\agent-hooks\\kairo-claude-hook.cmd').command
+      getWindowsManagedLifecycleHook('C:\\Zoë & Co\\.kairo\\agent-hooks\\kairo-claude-hook.cmd')
+        .command
     ]) {
       writeFileSync(file, settings(command))
       expect(await postsFor(plugin), command).toBe(0)
@@ -103,7 +104,10 @@ describe("the plugin's copy of Kairo's Claude hook", () => {
     expect(await postsFor({ ...plugin, CLAUDE_CONFIG_DIR: custom })).toBe(1)
     expect(await postsFor({ ...plugin, CLAUDE_CONFIG_DIR: join(home, '.claude') })).toBe(0)
 
-    for (const command of ['/usr/local/bin/claude-hook.sh', `${folder}\\kairo-claude-statusline.cmd`]) {
+    for (const command of [
+      '/usr/local/bin/claude-hook.sh',
+      `${folder}\\kairo-claude-statusline.cmd`
+    ]) {
       writeFileSync(file, settings(command))
       expect(await postsFor(plugin), command).toBe(1)
     }

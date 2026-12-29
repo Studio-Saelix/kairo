@@ -86,7 +86,8 @@ export function readObjectiveReviewDispatchState(
 ): ObjectiveReviewDispatchState {
   const active = getActiveDispatchForTask(db, task.id) ?? null
   const dispatch = active ?? db.dispatches.getDispatchContext(task.id) ?? null
-  const worker = dispatch === null ? null : (db.workerDispatches.getWorkerDispatch(dispatch.id) ?? null)
+  const worker =
+    dispatch === null ? null : (db.workerDispatches.getWorkerDispatch(dispatch.id) ?? null)
   const stopped = dispatch !== null && hasStopReport(db, dispatch.id)
   const ended =
     dispatch === null ||

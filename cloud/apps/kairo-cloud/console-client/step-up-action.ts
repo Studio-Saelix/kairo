@@ -2,7 +2,8 @@ type StepUpResult = { ok: true } | { ok: false; code: string; message: string }
 
 const MESSAGES: Readonly<Record<string, string>> = {
   step_up_required: 'Enter your authenticator code to continue.',
-  step_up_invalid: 'That authenticator code was not accepted. Wait for the next code and try again.',
+  step_up_invalid:
+    'That authenticator code was not accepted. Wait for the next code and try again.',
   csrf: 'This page is out of date. Reload it and try again.',
   unauthorized: 'Your session ended. Sign in again.',
   machine_not_found: 'This machine is no longer available.',

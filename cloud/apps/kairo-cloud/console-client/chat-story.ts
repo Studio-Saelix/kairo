@@ -1,4 +1,8 @@
-import type { ConsoleChatItem, ConsoleChatStep, ConsoleChatWorker } from '@orca-cloud/connector-contract'
+import type {
+  ConsoleChatItem,
+  ConsoleChatStep,
+  ConsoleChatWorker
+} from '@orca-cloud/connector-contract'
 import type { OpenChat, SetAside } from './console-chats.js'
 import { count } from './console-text.js'
 import type { OrbShape } from './orb-shapes.js'
@@ -8,20 +12,25 @@ export type Step = Extract<ConsoleChatItem, { kind: 'step' }>
 type Note = Extract<ConsoleChatItem, { kind: 'note' }>
 
 /** What was done, what is being done, and the same done several times. */
-const STEP_WORDS: Readonly<Record<ConsoleChatStep, readonly [did: string, doing: string, many: (n: number) => string]>> =
-  {
-    read: ['read', 'reading', (n) => `read ${n} files`],
-    edit: ['changed', 'changing', (n) => `changed ${n} files`],
-    search: ['searched the files', 'searching the files', (n) => `searched the files ${n} times`],
-    list: ['looked through a folder', 'looking through a folder', (n) => `looked through ${n} folders`],
-    command: ['ran a command', 'running a command', (n) => `ran ${n} commands`],
-    web: ['searched the web', 'searching the web', (n) => `searched the web ${n} times`],
-    browser: ['used the browser', 'using the browser', () => 'used the browser'],
-    app: ['used', 'using', (n) => `used apps ${n} times`],
-    worker: ['started a worker', 'starting a worker', (n) => `split the work between ${n} workers`],
-    plan: ['updated its plan', 'updating its plan', () => 'updated its plan'],
-    tool: ['used', 'using', (n) => `used tools ${n} times`]
-  }
+const STEP_WORDS: Readonly<
+  Record<ConsoleChatStep, readonly [did: string, doing: string, many: (n: number) => string]>
+> = {
+  read: ['read', 'reading', (n) => `read ${n} files`],
+  edit: ['changed', 'changing', (n) => `changed ${n} files`],
+  search: ['searched the files', 'searching the files', (n) => `searched the files ${n} times`],
+  list: [
+    'looked through a folder',
+    'looking through a folder',
+    (n) => `looked through ${n} folders`
+  ],
+  command: ['ran a command', 'running a command', (n) => `ran ${n} commands`],
+  web: ['searched the web', 'searching the web', (n) => `searched the web ${n} times`],
+  browser: ['used the browser', 'using the browser', () => 'used the browser'],
+  app: ['used', 'using', (n) => `used apps ${n} times`],
+  worker: ['started a worker', 'starting a worker', (n) => `split the work between ${n} workers`],
+  plan: ['updated its plan', 'updating its plan', () => 'updated its plan'],
+  tool: ['used', 'using', (n) => `used tools ${n} times`]
+}
 const NAMELESS: Partial<Record<ConsoleChatStep, readonly [string, string]>> = {
   read: ['read a file', 'reading a file'],
   edit: ['changed files', 'changing files'],
@@ -108,7 +117,8 @@ export function shapeOf(items: readonly ConsoleChatItem[]): OrbShape {
   const now = items.findLast(
     (item) =>
       item.worker === undefined &&
-      ((item.kind === 'step' && item.state === 'running') || (item.kind === 'said' && item.live === true))
+      ((item.kind === 'step' && item.state === 'running') ||
+        (item.kind === 'said' && item.live === true))
   )
   return now?.kind === 'step' ? STEP_SHAPES[now.step] : now === undefined ? 'working' : 'composing'
 }
@@ -117,7 +127,10 @@ export const didWords = (run: StepRun): string => capital(wordsOf(run))
 
 /** What the bot itself does right now, and with how many helpers; null while it does nothing we can name. */
 export function doingNow({ items, state }: Pick<OpenChat, 'items' | 'state'>): string | null {
-  const step = items.findLast((item): item is Step => item.kind === 'step' && item.worker === undefined && item.state === 'running')
+  const step = items.findLast(
+    (item): item is Step =>
+      item.kind === 'step' && item.worker === undefined && item.state === 'running'
+  )
   if (step === undefined || state?.turn == null) {
     return null
   }
@@ -137,8 +150,12 @@ export function formatTook(ms: number): string {
 
 /** How long steps took, or null where the computer didn't say. */
 export function tookOf(steps: readonly Step[], now: number): number | null {
-  const spans = steps.map(({ at, endedAt, state }) => (state === 'running' ? now - at : endedAt === undefined ? null : endedAt - at))
-  return spans.every((span) => span !== null) ? spans.reduce((sum, span) => sum + Math.max(0, span), 0) : null
+  const spans = steps.map(({ at, endedAt, state }) =>
+    state === 'running' ? now - at : endedAt === undefined ? null : endedAt - at
+  )
+  return spans.every((span) => span !== null)
+    ? spans.reduce((sum, span) => sum + Math.max(0, span), 0)
+    : null
 }
 
 export type ChatBlock =
@@ -169,7 +186,9 @@ export function chatBlocks(items: readonly ConsoleChatItem[]): ChatBlock[] {
 export function turnRuns(items: readonly ConsoleChatItem[]): StepRun[] {
   const asked = items.findLastIndex((item) => item.kind === 'said' && item.by !== 'bot')
   return stepRuns(
-    items.slice(asked + 1).filter((item): item is Step => item.kind === 'step' && item.worker === undefined)
+    items
+      .slice(asked + 1)
+      .filter((item): item is Step => item.kind === 'step' && item.worker === undefined)
   )
 }
 
@@ -257,7 +276,10 @@ const noteRow = (item: Note, isAside: boolean): Draft => ({
   id: item.id,
   at: item.at,
   worker: item.worker,
-  words: item.text === undefined ? NOTES[item.note](item.open === true) : `${NOTES[item.note](item.open === true)}: ${item.text}`,
+  words:
+    item.text === undefined
+      ? NOTES[item.note](item.open === true)
+      : `${NOTES[item.note](item.open === true)}: ${item.text}`,
   chip: undefined,
   more: undefined,
   tone: item.note === 'problem' ? 'bad' : item.note === 'asks' ? 'ask' : 'step',
@@ -281,7 +303,13 @@ function draftsOf(items: readonly ConsoleChatItem[], isAside: boolean): Draft[] 
     }
     // What it says between two steps is in the chat; here only the end of an answer counts.
     const next = items.slice(index + 1).find(({ worker }) => worker === item.worker)
-    if (item.kind === 'said' && item.by === 'bot' && !item.live && next !== undefined && next.kind !== 'said') {
+    if (
+      item.kind === 'said' &&
+      item.by === 'bot' &&
+      !item.live &&
+      next !== undefined &&
+      next.kind !== 'said'
+    ) {
       return
     }
     flush()
@@ -315,14 +343,18 @@ export function activityRows(
     drafts.splice(index + 1, 0, ...draftsOf(dropped.items, true))
   }
 
-  const nameOf = (id: string): string => workers.find((worker) => worker.id === id)?.name ?? 'Worker'
-  const isDone = (id: string): boolean => workers.find((worker) => worker.id === id)?.state !== 'working'
+  const nameOf = (id: string): string =>
+    workers.find((worker) => worker.id === id)?.name ?? 'Worker'
+  const isDone = (id: string): boolean =>
+    workers.find((worker) => worker.id === id)?.state !== 'working'
   const lanes = new Map<string, number>()
   return drafts.map((draft, index) => {
     const { worker, ...row } = draft
     if (worker === undefined) {
       // It takes a worker's result in once nothing more comes from that one.
-      const joins = [...lanes].filter(([id]) => isDone(id) && !drafts.slice(index).some((later) => later.worker === id))
+      const joins = [...lanes].filter(
+        ([id]) => isDone(id) && !drafts.slice(index).some((later) => later.worker === id)
+      )
       joins.forEach(([id]) => lanes.delete(id))
       return { ...row, who: undefined, lane: 0, joins: joins.map(([, lane]) => lane) }
     }

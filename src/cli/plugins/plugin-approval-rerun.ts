@@ -43,7 +43,13 @@ const withoutApprovalArgs = (rawArgs: readonly string[]): string[] =>
 function formatApprovalRerunCommand(args: readonly string[], fingerprint: string): string {
   const delimiter = args.indexOf('--')
   const optionEnd = delimiter === -1 ? args.length : delimiter
-  return [CLI_COMMAND_NAME, ...args.slice(0, optionEnd), '--approve', fingerprint, ...args.slice(optionEnd)]
+  return [
+    CLI_COMMAND_NAME,
+    ...args.slice(0, optionEnd),
+    '--approve',
+    fingerprint,
+    ...args.slice(optionEnd)
+  ]
     .map(quoteCliCommandArgument)
     .join(' ')
 }

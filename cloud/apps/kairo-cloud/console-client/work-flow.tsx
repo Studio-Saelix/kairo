@@ -31,7 +31,10 @@ function nodesOf(data: ConsoleData, entry: WorkEntry): Node[] {
         after: [entry.id]
       },
       key: `${entry.id}/${index}`,
-      who: step.agent === undefined ? `Worker of ${who(entry)}` : `Worker of ${who(entry)}, ${agentName(step.agent)}`
+      who:
+        step.agent === undefined
+          ? `Worker of ${who(entry)}`
+          : `Worker of ${who(entry)}, ${agentName(step.agent)}`
     }))
   ]
 }
@@ -89,7 +92,9 @@ export function WorkFlow({ entry }: { entry: WorkEntry }): ReactNode {
   const height = rows * ROW
   const middleOf = (column: readonly Node[], index: number): number =>
     (index + 0.5) * ROW + ((rows - column.length) * ROW) / 2
-  const placed = columns.flatMap((column, x) => column.map((node, y) => ({ node, x, middle: middleOf(column, y) })))
+  const placed = columns.flatMap((column, x) =>
+    column.map((node, y) => ({ node, x, middle: middleOf(column, y) }))
+  )
   const lines = placed.flatMap((to) =>
     placed
       .filter(({ node }) => to.node.entry.after?.includes(node.key))
@@ -107,7 +112,10 @@ export function WorkFlow({ entry }: { entry: WorkEntry }): ReactNode {
   return (
     <>
       <div className="flow-wide" aria-hidden="true">
-        <div className="flow-head" style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}>
+        <div
+          className="flow-head"
+          style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}
+        >
           {columns.map((column, index) => (
             <span key={index}>{headingOf(column, index)}</span>
           ))}

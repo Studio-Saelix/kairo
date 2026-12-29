@@ -2,11 +2,11 @@ import { CONSOLE_CHAT_FEATURE, CONSOLE_GROUP_FEATURES } from '@orca-cloud/connec
 import type { Queryable } from '../db/pool.js'
 import { WORK_FRESH_SECONDS } from '../work/work-store.js'
 
-const asDate = (value: unknown): Date =>
-  value instanceof Date ? value : new Date(String(value))
+const asDate = (value: unknown): Date => (value instanceof Date ? value : new Date(String(value)))
 const asDateOrNull = (value: unknown): Date | null =>
   value === null || value === undefined ? null : asDate(value)
-const asString = (value: unknown): string => (value === null || value === undefined ? '' : String(value))
+const asString = (value: unknown): string =>
+  value === null || value === undefined ? '' : String(value)
 const asStringOrNull = (value: unknown): string | null =>
   value === null || value === undefined ? null : String(value)
 const asNumber = (value: unknown): number => Number(value ?? 0)

@@ -79,8 +79,8 @@ function reviewTasksFor(
   association: MiotsuObjectiveRunAssociation,
   implementationTaskId: string
 ) {
-  return context.db
-    .tasks.listTasks({ runId: association.runId })
+  return context.db.tasks
+    .listTasks({ runId: association.runId })
     .filter((task) => task.parent_id === implementationTaskId)
 }
 

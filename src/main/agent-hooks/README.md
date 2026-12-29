@@ -69,7 +69,7 @@ terminal answered queries the way Orca does.
 
 ### Agents that send OSC 7501
 
-| Agent                              | Verified                                 | Probe                                      | Kinds                                        | `msg` content                                                  | Children                        | Kairo integration                                        |
+| Agent                              | Verified                                 | Probe                                      | Kinds                                        | `msg` content                                                  | Children                        | Kairo integration                                       |
 | ---------------------------------- | ---------------------------------------- | ------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------- |
 | Claude Code (`claude`) ¹           | ✅ live, 2.1.355 (since 2.1.295)         | required                                   | all three                                    | task summary, "approve Write: …", "answer: Q? (A · B)", errors | ✅ subagents, background shells | hooks                                                   |
 | Codex (`codex`)                    | ✅ live, 0.179.0                         | sends without asking                       | permission seen; question and auth in source | none                                                           | —                               | hooks                                                   |
@@ -90,7 +90,7 @@ terminal answered queries the way Orca does.
 
 ### Agents that didn't send OSC 7501 when last checked
 
-| Agent                                              | Checked                                   | Kairo integration           |
+| Agent                                              | Checked                                   | Kairo integration          |
 | -------------------------------------------------- | ----------------------------------------- | -------------------------- |
 | Gemini (`gemini`)                                  | source, 0.74.1 (2026-12-24)               | hooks                      |
 | Kilocode (`kilo`)                                  | installed package and source (2026-11-17) | —                          |
@@ -112,7 +112,6 @@ paints, a client answers for a remote Orca host only when that host advertises
 
 ² OpenCode's root record covers the visible session, and its child records are other open sessions,
 not subagents. Kairo ignores them.
-
 
 ## Kairo ownership and compatibility identifiers
 

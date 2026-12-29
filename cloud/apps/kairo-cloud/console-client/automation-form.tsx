@@ -20,7 +20,9 @@ const two = (value: number): string => String(value).padStart(2, '0')
 function readSchedule(form: FormData): ConsoleSchedule | null {
   const kind = form.get('kind')
   const minute = Number(form.get('minute') ?? 0)
-  const [hour = 0, past = 0] = String(form.get('time') ?? '').split(':').map(Number)
+  const [hour = 0, past = 0] = String(form.get('time') ?? '')
+    .split(':')
+    .map(Number)
   switch (kind) {
     case 'hourly':
       return { kind, minute }
@@ -36,14 +38,24 @@ function readSchedule(form: FormData): ConsoleSchedule | null {
   }
 }
 
-function ScheduleFields({ schedule, canBeNone }: { schedule: ConsoleSchedule | null; canBeNone: boolean }): ReactNode {
+function ScheduleFields({
+  schedule,
+  canBeNone
+}: {
+  schedule: ConsoleSchedule | null
+  canBeNone: boolean
+}): ReactNode {
   const [kind, setKind] = useState<ConsoleSchedule['kind'] | 'none'>(schedule?.kind ?? 'none')
   const at = schedule !== null && 'hour' in schedule ? schedule : MORNING
   return (
     <div className="field-row">
       <label className="field">
         When
-        <select name="kind" value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}>
+        <select
+          name="kind"
+          value={kind}
+          onChange={(event) => setKind(event.target.value as typeof kind)}
+        >
           {canBeNone && <option value="none">Only on its events</option>}
           {KINDS.map((entry) => (
             <option key={entry.kind} value={entry.kind}>
@@ -106,7 +118,13 @@ function ScheduleFields({ schedule, canBeNone }: { schedule: ConsoleSchedule | n
   )
 }
 
-function Fields({ opened, timezone }: { opened: ConsoleAutomation | null; timezone: string }): ReactNode {
+function Fields({
+  opened,
+  timezone
+}: {
+  opened: ConsoleAutomation | null
+  timezone: string
+}): ReactNode {
   const zones = Intl.supportedValuesOf('timeZone')
   return (
     <>
@@ -116,7 +134,13 @@ function Fields({ opened, timezone }: { opened: ConsoleAutomation | null; timezo
       </label>
       <label className="field">
         What it does each time
-        <textarea name="instructions" rows={8} maxLength={50_000} defaultValue={opened?.instructions} required />
+        <textarea
+          name="instructions"
+          rows={8}
+          maxLength={50_000}
+          defaultValue={opened?.instructions}
+          required
+        />
       </label>
       <ScheduleFields
         schedule={opened === null ? MORNING : opened.schedule}
@@ -164,7 +188,8 @@ export function EditAutomation({
     }
     const form = new FormData(event.currentTarget)
     const schedule = readSchedule(form)
-    const isMoved = schedule !== null && JSON.stringify(schedule) !== JSON.stringify(opened.schedule)
+    const isMoved =
+      schedule !== null && JSON.stringify(schedule) !== JSON.stringify(opened.schedule)
     const result = await act(
       {
         do: 'automation.update',
@@ -207,7 +232,9 @@ const keyOf = (bot: Bot): string => JSON.stringify([bot.machineId, bot.botId])
 
 export function NewAutomation(): ReactNode {
   const { data, select } = useConsole()
-  const bots = (data.bots.body?.bots ?? []).filter((bot) => whyNoActions(data, bot.machineId) === null)
+  const bots = (data.bots.body?.bots ?? []).filter(
+    (bot) => whyNoActions(data, bot.machineId) === null
+  )
   const [picked, setPicked] = useState<string | null>(null)
   const bot = bots.find((entry) => keyOf(entry) === picked) ?? bots[0]
   const { act, isBusy, problem } = useAction(bot?.machineId ?? '')
@@ -251,10 +278,12 @@ export function NewAutomation(): ReactNode {
       </label>
       <Fields opened={null} timezone={Intl.DateTimeFormat().resolvedOptions().timeZone} />
       <p className="fine-print">
-        Each run is a new conversation with {bot.name}, and its result goes to the bot’s Chat. Make one that runs in a
-        project, or on events, in Kairo.
+        Each run is a new conversation with {bot.name}, and its result goes to the bot’s Chat. Make
+        one that runs in a project, or on events, in Kairo.
       </p>
-      {host !== undefined && hostState(host) !== 'online' && <AwayNote machineId={bot.machineId} isHeld={false} />}
+      {host !== undefined && hostState(host) !== 'online' && (
+        <AwayNote machineId={bot.machineId} isHeld={false} />
+      )}
       <Problem>{problem}</Problem>
       <button type="submit" className="button" disabled={isBusy}>
         {isBusy ? 'One moment' : 'Create'}

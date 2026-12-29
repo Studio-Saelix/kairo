@@ -20,7 +20,9 @@ export function implementationAgentOf(
   }
   const dispatch = db.dispatches.getDispatchContext(implementationTaskId)
   const options =
-    dispatch === undefined ? undefined : db.workerDispatches.getWorkerDispatch(dispatch.id)?.start_options
+    dispatch === undefined
+      ? undefined
+      : db.workerDispatches.getWorkerDispatch(dispatch.id)?.start_options
   return options === undefined ? null : workerStartOptionsAgent(options)
 }
 

@@ -84,7 +84,13 @@ const GLYPHS: Record<Tone, ReactNode> = {
 
 export function Glyph({ tone, size = 14 }: { tone: Tone; size?: number }): ReactNode {
   return (
-    <svg className={`glyph ${tone}`} width={size} height={size} viewBox="0 0 14 14" aria-hidden="true">
+    <svg
+      className={`glyph ${tone}`}
+      width={size}
+      height={size}
+      viewBox="0 0 14 14"
+      aria-hidden="true"
+    >
       {GLYPHS[tone]}
     </svg>
   )
@@ -113,7 +119,14 @@ export function State({ tone, children }: { tone: Tone; children: ReactNode }): 
 
 export function KairoMark({ height = 19 }: { height?: number }): ReactNode {
   return (
-    <svg className="mark" height={height} viewBox="0 0 218 165" fill="none" role="img" aria-label="Kairo Cloud">
+    <svg
+      className="mark"
+      height={height}
+      viewBox="0 0 218 165"
+      fill="none"
+      role="img"
+      aria-label="Kairo Cloud"
+    >
       <g transform="translate(7 7)">
         <path
           d="M27 82C41 61 73 42 108 24 141 7 173 4 190 18"

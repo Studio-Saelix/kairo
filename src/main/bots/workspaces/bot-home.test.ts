@@ -182,7 +182,6 @@ describe('bot folder names', () => {
     )
   })
 
-
   it('names only the local bots root group as the Bots group', () => {
     const root = join('home', 'me', '.kairo', 'bots')
     expect(isBotsProjectGroup({ parentPath: root, connectionId: null }, root)).toBe(true)

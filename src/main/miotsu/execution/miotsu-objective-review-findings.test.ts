@@ -107,7 +107,11 @@ function complete(
   context: Awaited<ReturnType<typeof createObjectiveTestContext>>,
   taskId: string
 ): void {
-  context.db.taskStatus.updateTaskStatus(taskId, 'completed', JSON.stringify({ outcome: 'completed' }))
+  context.db.taskStatus.updateTaskStatus(
+    taskId,
+    'completed',
+    JSON.stringify({ outcome: 'completed' })
+  )
   const binding = context.db.getMiotsuObjectiveIssueBindingByTask(taskId)
   if (binding !== null) {
     completeObjectiveReview(context, binding, taskId)
@@ -184,7 +188,10 @@ describe('objective review finding formats', () => {
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.workerAbandonment.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    context.db.workerAbandonment.abandonWorkerDispatch(
+      implementationDispatch.dispatch.id,
+      'test-runtime'
+    )
     context.db.taskStatus.updateTaskStatus(
       implementation.id,
       'completed',
@@ -245,7 +252,10 @@ describe('objective review finding formats', () => {
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.workerAbandonment.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    context.db.workerAbandonment.abandonWorkerDispatch(
+      implementationDispatch.dispatch.id,
+      'test-runtime'
+    )
     context.db.taskStatus.updateTaskStatus(
       implementation.id,
       'completed',
@@ -308,7 +318,10 @@ describe('objective review finding formats', () => {
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.workerAbandonment.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    context.db.workerAbandonment.abandonWorkerDispatch(
+      implementationDispatch.dispatch.id,
+      'test-runtime'
+    )
     const review = reviewTask(context, association.runId, binding.taskId, binding.attempts)
     completeReview(
       context,
@@ -339,7 +352,10 @@ describe('objective review finding formats', () => {
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.workerAbandonment.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    context.db.workerAbandonment.abandonWorkerDispatch(
+      implementationDispatch.dispatch.id,
+      'test-runtime'
+    )
     complete(context, implementation.id)
     const review = reviewTask(context, runId, implementation.id, 0)
     const reviewDispatch = context.db.workerStarts.createStartingWorkerDispatch({

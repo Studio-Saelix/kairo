@@ -78,11 +78,15 @@ function BotHead({
                   {entry.title ?? `Chat of ${formatDay(entry.at)}`}
                 </option>
               ))}
-              {olderId !== null && shownOlder === undefined && <option value={`${OLDER}${olderId}`}>One moment</option>}
+              {olderId !== null && shownOlder === undefined && (
+                <option value={`${OLDER}${olderId}`}>One moment</option>
+              )}
             </optgroup>
           )}
         </select>
-        <span className={isWorking ? 'doing shimmer' : 'doing'}>{olderId === null ? (doing ?? now?.title ?? word) : view.name}</span>
+        <span className={isWorking ? 'doing shimmer' : 'doing'}>
+          {olderId === null ? (doing ?? now?.title ?? word) : view.name}
+        </span>
         <small>
           {shownOlder !== undefined && `${formatDay(shownOlder.at)}, `}
           {bot === undefined ? 'An agent' : agentName(bot.agent)} on {machineLabel(data, machineId)}
@@ -101,7 +105,9 @@ function noteOn(data: ConsoleData, chat: OpenChat, { machineId, name }: BotView)
     case 'asking':
       return items.length > 0 ? null : `Asking ${machine} for this chat.`
     case 'live':
-      return items.length > 0 || state?.hasOlder ? null : `Nothing was said here yet. Write to ${name} below.`
+      return items.length > 0 || state?.hasOlder
+        ? null
+        : `Nothing was said here yet. Write to ${name} below.`
     case 'away':
       return items.length > 0
         ? `${machine} is away. This is what it said last.`
@@ -115,10 +121,17 @@ function noteOn(data: ConsoleData, chat: OpenChat, { machineId, name }: BotView)
   }
 }
 
-export function ChatPanel({ target, isOpen }: { target: Target | null; isOpen: boolean }): ReactNode {
+export function ChatPanel({
+  target,
+  isOpen
+}: {
+  target: Target | null
+  isOpen: boolean
+}): ReactNode {
   const { data } = useConsole()
   const bots = botsOf(data)
-  const view = bots.find((bot) => target !== null && targetKey(bot) === targetKey(target)) ?? bots[0]
+  const view =
+    bots.find((bot) => target !== null && targetKey(bot) === targetKey(target)) ?? bots[0]
   return view === undefined ? (
     <div className="messages">
       <p className="muted">Your bots show up here once a computer has connected.</p>
@@ -149,14 +162,21 @@ function BotChat({ view, isOpen }: { view: BotView; isOpen: boolean }): ReactNod
     ...chat.items.flatMap((item) => (item.kind === 'said' && item.by === 'you' ? [item.text] : [])),
     ...(chat.state?.queued.map(({ text }) => text) ?? [])
   ])
-  const sent = olderId === null ? (messages[targetKey(view)] ?? []).filter(({ text }) => !known.has(text)) : []
+  const sent =
+    olderId === null ? (messages[targetKey(view)] ?? []).filter(({ text }) => !known.has(text)) : []
   return (
     <>
       <BotHead view={view} chat={chat} olderId={olderId} setOlderId={setOlderId} />
       <div className="chat-tabs">
         <span className="chat-views" role="tablist" aria-label="View">
           {VIEWS.map(({ key, label }) => (
-            <button key={key} type="button" role="tab" aria-selected={shown === key} onClick={() => setShown(key)}>
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={shown === key}
+              onClick={() => setShown(key)}
+            >
               {label}
             </button>
           ))}
@@ -184,7 +204,11 @@ function BotChat({ view, isOpen }: { view: BotView; isOpen: boolean }): ReactNod
           machineId={machineId}
           machine={machineLabel(data, machineId)}
           isHeard={isHeard}
-          heardAt={reportedAt === null ? 'Not heard yet' : `Last heard ${formatClock(Date.parse(reportedAt))}`}
+          heardAt={
+            reportedAt === null
+              ? 'Not heard yet'
+              : `Last heard ${formatClock(Date.parse(reportedAt))}`
+          }
           canGoBack={canShow && chat.state?.goesBack === true}
         >
           {note}
@@ -208,7 +232,13 @@ function BotChat({ view, isOpen }: { view: BotView; isOpen: boolean }): ReactNod
       )}
       {asking !== undefined && <AskCard key={questionKey(asking)} entry={asking} />}
       <ChatQueue view={view} chat={chat} />
-      <Composer key={`write/${olderId}`} view={view} chat={chat} olderId={olderId} onSent={() => setShown('chat')} />
+      <Composer
+        key={`write/${olderId}`}
+        view={view}
+        chat={chat}
+        olderId={olderId}
+        onSent={() => setShown('chat')}
+      />
     </>
   )
 }

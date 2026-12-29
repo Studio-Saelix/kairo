@@ -226,8 +226,7 @@ export async function detectLocalManagedAgentCliPresence<K extends string = Agen
   await maybeHydrateShellPath(options)
   const platform = options.platform ?? process.platform
   const delimiter = options.pathDelimiter ?? pathApiForPlatform(platform).delimiter
-  const guestMounts =
-    options.guestWindowsDriveMounts ?? (await readGuestWindowsDriveMountsAsync())
+  const guestMounts = options.guestWindowsDriveMounts ?? (await readGuestWindowsDriveMountsAsync())
   const searchPath = await resolveSearchPath(options, platform)
   const dirs = pathEntries(searchPath, delimiter, platform).filter(
     (dir) => !isUnderWindowsDriveMount(dir, guestMounts)

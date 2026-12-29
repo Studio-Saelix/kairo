@@ -16,11 +16,7 @@ import { RailPagePrimaryButton, RailPageRefreshButton } from '@/components/rail-
 import { miotsuActionBlockedLabel } from './miotsu-action-labels'
 import { miotsuConnectionKey } from './miotsu-connection-selection'
 
-export function TaskPageMiotsuFilters({
-  groups
-}: {
-  groups: TaskPageGroups
-}): React.JSX.Element {
+export function TaskPageMiotsuFilters({ groups }: { groups: TaskPageGroups }): React.JSX.Element {
   const t = useTranslate()
   const {
     miotsuConnection,

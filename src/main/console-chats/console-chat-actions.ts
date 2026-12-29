@@ -126,7 +126,10 @@ export async function sendQueuedNow(
   if (!envelope) {
     return refusedBecause('not_found')
   }
-  const sent = await host.queued.queuedMessageSend(callerFor({ sessionId }), { envelope, messageId })
+  const sent = await host.queued.queuedMessageSend(callerFor({ sessionId }), {
+    envelope,
+    messageId
+  })
   return sent.ok ? { ok: true } : refusedSaying('invalid', sent.refusal.message)
 }
 

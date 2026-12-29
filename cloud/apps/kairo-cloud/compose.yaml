@@ -16,8 +16,8 @@ x-logging: &logging
     max-size: '10m'
     max-file: '5'
 
-x-app: &app
-  # Prefer a pinned multi-arch tag in production. `build` is the fallback for a fresh clone.
+x-app:
+  &app # Prefer a pinned multi-arch tag in production. `build` is the fallback for a fresh clone.
   image: ${KAIRO_CLOUD_IMAGE:-kairo-cloud:local}
   build:
     context: ../..

@@ -25,8 +25,6 @@ export function sanitizeArtifactHtml(html: string): string {
 
 export function renderArtifactPage(contentType: string, content: string): string {
   const html =
-    contentType === 'text/markdown'
-      ? marked.parse(content, { async: false, gfm: true })
-      : content
+    contentType === 'text/markdown' ? marked.parse(content, { async: false, gfm: true }) : content
   return sanitizeArtifactHtml(html)
 }

@@ -124,10 +124,12 @@ describe('Miotsu objective worker-start adapter', () => {
         hostScope: { kind: 'local', hostId: 'local' }
       } as never
     )
-    vi.spyOn(runtime.parts.workers, 'resolveOrchestrationAgentLauncher').mockImplementation((selector) =>
-      selector === 'codex' ? 'codex' : undefined
+    vi.spyOn(runtime.parts.workers, 'resolveOrchestrationAgentLauncher').mockImplementation(
+      (selector) => (selector === 'codex' ? 'codex' : undefined)
     )
-    vi.spyOn(runtime.parts.workers, 'validateOrchestrationAgentLauncher').mockImplementation(() => undefined)
+    vi.spyOn(runtime.parts.workers, 'validateOrchestrationAgentLauncher').mockImplementation(
+      () => undefined
+    )
     vi.spyOn(runtime.parts.input, 'waitForTerminal').mockResolvedValue({
       handle: 'term_objective',
       condition: 'tui-idle',
@@ -190,7 +192,9 @@ describe('Miotsu objective worker-start adapter', () => {
     if (!launched.ok) {
       return
     }
-    expect(context.db.dispatches.getDispatchContextById(launched.dispatchId)?.task_id).toBe(binding.taskId)
+    expect(context.db.dispatches.getDispatchContextById(launched.dispatchId)?.task_id).toBe(
+      binding.taskId
+    )
     expect(context.db.tasks.getTask(binding.taskId)?.status).toBe('dispatched')
     expect(
       context.db.getMiotsuObjectiveIssueBinding(bindingKey(started.association), 101)

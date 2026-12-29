@@ -42,12 +42,17 @@ export function updatesOf(data: ConsoleData, project = ''): Update[] {
   const away = (project === '' ? (countedHosts(data) ?? []) : [])
     .filter((host) => hostState(host) === 'offline' && host.lastHeardAt !== null)
     .map((host) => {
-      const waiting = data.deliveries.body?.machines.find((entry) => entry.machineId === host.machineId)?.openCount ?? 0
+      const waiting =
+        data.deliveries.body?.machines.find((entry) => entry.machineId === host.machineId)
+          ?.openCount ?? 0
       return {
         key: `${host.machineId}/${host.lastHeardAt}`,
         tone: 'away' as const,
         title: `${hostLabel(host)} went away`,
-        about: waiting > 0 ? `${count(waiting, 'event waits', 'events wait')} for it.` : 'Nothing waits for it.',
+        about:
+          waiting > 0
+            ? `${count(waiting, 'event waits', 'events wait')} for it.`
+            : 'Nothing waits for it.',
         at: Date.parse(host.lastHeardAt ?? ''),
         machineId: host.machineId
       }

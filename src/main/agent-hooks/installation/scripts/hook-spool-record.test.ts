@@ -56,6 +56,4 @@ describe('POSIX hook spool record', () => {
       }
     }
   )
-
-
 })

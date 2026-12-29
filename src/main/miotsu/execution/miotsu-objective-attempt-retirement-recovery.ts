@@ -36,7 +36,9 @@ export function objectiveBranchOccupiedBySibling(
   ignoringIssueIds: ReadonlySet<number>
 ): boolean {
   // A review Dispatch shares the Run and the branch checkout, so any live Dispatch owns it.
-  if (db.tasks.listTasks({ runId: association.runId }).some((task) => task.status === 'dispatched')) {
+  if (
+    db.tasks.listTasks({ runId: association.runId }).some((task) => task.status === 'dispatched')
+  ) {
     return true
   }
   for (const binding of db.listMiotsuObjectiveIssueBindings(key)) {
