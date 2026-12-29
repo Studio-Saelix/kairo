@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setSecretStore, type SecretSealing } from '../../../shared/secure-storage/secret-store'
 import type { OrcaCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
+import type * as CloudAuthConfig from '../cloud-auth/profile-cloud-auth-config'
 import type { OrcaCloudSessionExchangeResponse } from './profile-cloud-session-exchange'
 import type { ActiveOrcaProfileState } from '../profile-index-store'
 import { refreshOrcaCloudCapabilities } from '../cloud-auth/profile-cloud-client'
@@ -59,7 +60,7 @@ const { cloudAuthConfigStub } = vi.hoisted(() => ({
 }))
 
 vi.mock('../cloud-auth/profile-cloud-auth-config', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../cloud-auth/profile-cloud-auth-config')>()),
+  ...(await importOriginal<typeof CloudAuthConfig>()),
   getOrcaCloudAuthConfig: () => cloudAuthConfigStub
 }))
 
