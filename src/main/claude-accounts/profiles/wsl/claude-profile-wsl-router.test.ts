@@ -33,7 +33,7 @@ const SAVED_ACCOUNT = {
   accountUuid: 'uuid-alice',
   organizationUuid: 'org-1',
   authMethod: 'subscription-oauth' as const,
-  managedAuthPath: '/home/alice/.orca/claude-profiles/acct-1',
+  managedAuthPath: '/home/alice/.kairo/claude-profiles/acct-1',
   managedAuthRuntime: 'wsl' as const,
   wslDistro: 'Ubuntu',
   createdAt: 1,
@@ -147,7 +147,7 @@ it('uses guest System default without setup for unsaved, host, or other-distro W
   const legacyPrep = await legacyRouter.prepareLaunch('Ubuntu')
   expect(legacyPrep.provenance).toBe('profile:legacy-wsl:wsl:Ubuntu')
   expect(legacyPrep.envPatch.CLAUDE_CONFIG_DIR).toBe(
-    '/home/alice/.local/share/orca/claude-profiles/legacy-wsl/home'
+    '/home/alice/.kairo/claude-profiles/legacy-wsl/home'
   )
 
   // Control: sign-in in progress still runs guest setup for a provisional ID.
