@@ -37,6 +37,32 @@ vi.mock('../cloud-auth/profile-cloud-client', async (importOriginal) => ({
   ...(await importOriginal<typeof ProfileCloudClient>()),
   revokeOrcaCloudSession: client.revokeOrcaCloudSession
 }))
+const { cloudAuthConfigStub } = vi.hoisted(() => ({
+  cloudAuthConfigStub: {
+    configured: true as const,
+    config: {
+      apiBaseUrl: 'https://auth.example.test',
+      authorizeEndpoint: 'https://auth.example.test/v1/desktop/auth/authorize',
+      sessionEndpoint: 'https://auth.example.test/v1/desktop/auth/session',
+      refreshEndpoint: 'https://auth.example.test/v1/desktop/auth/refresh',
+      capabilitiesEndpoint: 'https://auth.example.test/v1/desktop/auth/capabilities',
+      profileEndpoint: 'https://auth.example.test/v1/desktop/auth/profile',
+      orgEndpoint: 'https://auth.example.test/v1/desktop/auth/org',
+      logoutEndpoint: 'https://auth.example.test/v1/desktop/auth/logout',
+      relayTokenEndpoint: 'https://auth.example.test/v1/desktop/auth/relay-token',
+      connectorTokenEndpoint: 'https://auth.example.test/v1/desktop/auth/connector-token',
+      relayDirectorUrl: 'https://auth.example.test',
+      clientId: 'client-sample',
+      scope: 'openid profile email offline_access'
+    }
+  }
+}))
+
+vi.mock('../cloud-auth/profile-cloud-auth-config', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../cloud-auth/profile-cloud-auth-config')>()),
+  getOrcaCloudAuthConfig: () => cloudAuthConfigStub
+}))
+
 vi.mock('../cloud-auth/profile-artifact-cloud-cleanup', async (importOriginal) => {
   const real = await importOriginal<typeof ArtifactCloudCleanup>()
   const failing = (when: 'failBeforeIndex' | 'failAfterIndex') => () => {
@@ -251,8 +277,7 @@ describe('commitExchangedCloudSession', () => {
   })
 
   it('signs out only the expected account, and leaves a replacement and its services running', async () => {
-    vi.stubEnv('ORCA_CLOUD_API_URL', 'https://auth.example.test')
-    vi.stubEnv('ORCA_CLOUD_CLIENT_ID', 'client-sample')
+    vi.stubEnv('KAIRO_CLOUD_API_URL', 'https://auth.example.test')
     const stopped = vi.fn()
     const account = new OrcaAccountService({
       openBrowser: async () => {},
@@ -541,8 +566,7 @@ describe('commitExchangedCloudSession', () => {
   })
 
   it('persists one unexpectedSignoutEventId per revocation, clears it on sign-in, and skips it on explicit sign-out', async () => {
-    vi.stubEnv('ORCA_CLOUD_API_URL', 'https://auth.example.test')
-    vi.stubEnv('ORCA_CLOUD_CLIENT_ID', 'client-sample')
+    vi.stubEnv('KAIRO_CLOUD_API_URL', 'https://auth.example.test')
 
     const expiredExchange = { ...exchangeFor('user-a', 'a-expired'), expiresAt: 1 }
     signInAs(expiredExchange)
