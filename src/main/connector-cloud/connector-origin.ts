@@ -1,4 +1,4 @@
-import { cleanCloudServiceOrigin } from '../../shared/network/cloud-service-url'
+import { cleanCloudServiceOrigin } from '#shared/network/cloud-service-url'
 import {
   KAIRO_CLOUD_CONFIGURED,
   KAIRO_CLOUD_DEFAULT_ORIGIN,

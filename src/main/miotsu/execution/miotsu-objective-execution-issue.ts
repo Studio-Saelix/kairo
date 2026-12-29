@@ -283,11 +283,11 @@ export async function runObjectiveIssueGate(
   }
   db.db.exec('BEGIN IMMEDIATE')
   try {
-    db.recordTaskResult(binding.taskId, JSON.stringify(evaluation.result))
-    db.setTaskCompletionGate(binding.taskId, 'passed')
+    db.tasks.recordTaskResult(binding.taskId, JSON.stringify(evaluation.result))
+    db.tasks.setTaskCompletionGate(binding.taskId, 'passed')
     db.setMiotsuObjectiveIssueGate(key, binding.issueId, 'passed')
     db.setMiotsuObjectiveIssueEvidenceState(key, binding.issueId, 'verified')
-    db.promoteReadyTasks(binding.taskId)
+    db.tasks.promoteReadyTasks(binding.taskId)
     db.db.exec('COMMIT')
   } catch (error) {
     if (db.db.isTransaction) {

@@ -56,7 +56,7 @@ function completeTask(
   result: unknown
 ): void {
   context.db.completeActiveDispatchesForTask(taskId)
-  context.db.updateTaskStatus(taskId, 'completed', JSON.stringify(result))
+  context.db.taskStatus.updateTaskStatus(taskId, 'completed', JSON.stringify(result))
 }
 
 function completeReviewWithProse(
@@ -99,7 +99,7 @@ function reviewTask(
   attempt: number,
   reviewAttempt = 1
 ) {
-  const task = context.db.createTask({
+  const task = context.db.tasks.createTask({
     runId,
     parentId: implementationTaskId,
     spec: objectiveReviewTaskSpec({

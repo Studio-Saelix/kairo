@@ -46,7 +46,7 @@ export function readObjectiveCompletionAuthority(
           `Issue ${required.issueId} has not passed its completion gate (${binding.gateState}).`
         )
       }
-      const taskGate = db.getTaskCompletionGate(binding.taskId)
+      const taskGate = db.tasks.getTaskCompletionGate(binding.taskId)
       if (taskGate?.state !== 'passed') {
         return refuse('gate_pending', `Task ${binding.taskId} has not passed its completion gate.`)
       }

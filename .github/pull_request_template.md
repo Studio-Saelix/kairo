@@ -1,3 +1,11 @@
+## Linked Issue
+
+**Required for outside contributors: a PR with no linked issue will not be reviewed.** Use `Fixes #123`; `Refs #123` does not count. No issue yet? [Open one first](https://github.com/stablyai/orca/issues/new/choose).
+
+<!-- SPECIAL CASE: If you are a maintainer (member of stablyai org) AVOID opening needless issues. Only attach pre-existing ones -->
+
+Fixes #
+
 ## ELI5
 
 <!-- One or two sentences in plain language. No jargon. What does a user notice? -->

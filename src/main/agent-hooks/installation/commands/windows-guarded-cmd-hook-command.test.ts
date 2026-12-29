@@ -1,8 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { runProcessSync } from '@orca/process-host'
 import {
   buildWindowsGuardedCmdHookCommand,
   parseWindowsGuardedCmdHookCommand,
@@ -28,8 +24,9 @@ describe('Windows guarded cmd.exe batch hook command', () => {
 
     const silent = buildWindowsGuardedCmdHookCommand(preToolPath, { env: ENV })
     expect(silent).toBe(
-      `C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist ${preToolPath} (call ${preToolPath} 2>nul || exit /b 0)"`
+      `C:\\Windows\\System32\\cmd.exe /d /v:off /c if exist ${preToolPath} (call ${preToolPath} 2^>nul ^|^| exit /b 0)`
     )
+    expect(silent).not.toContain('"')
     expect(parseWindowsGuardedCmdHookCommand(silent!)).toBe(preToolPath)
     expect(shouldRepairOrphanedWindowsHookCommand(silent!)).toBe(false)
     expect(createManagedCommandMatcher('antigravity-pre-tool-use.cmd')(silent!)).toBe(true)
@@ -39,11 +36,33 @@ describe('Windows guarded cmd.exe batch hook command', () => {
       env: ENV
     })
     expect(withFallback).toBe(
-      `C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist ${stopPath} (call ${stopPath} 2>nul || exit /b 0) else (echo {})"`
+      `C:\\Windows\\System32\\cmd.exe /d /v:off /c if exist ${stopPath} (call ${stopPath} 2^>nul ^|^| exit /b 0) else (echo {})`
     )
+    expect(withFallback).not.toContain('"')
     expect(parseWindowsGuardedCmdHookCommand(withFallback!)).toBe(stopPath)
     expect(shouldRepairOrphanedWindowsHookCommand(withFallback!)).toBe(false)
     expect(createManagedCommandMatcher('antigravity-stop.cmd')(withFallback!)).toBe(true)
+
+    // Frozen .319 quoted and #73558 pane forms stay owned and are flagged for orphan repair.
+    const legacyQuotedStop = `C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist ${stopPath} (call ${stopPath} 2>nul || exit /b 0) else (echo {})"`
+    const hourlyCaretPreTool = `C:\\Windows\\System32\\cmd.exe /d /v:off /c (if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE exit 0) ^& if exist ${preToolPath} (call ${preToolPath} 2^>nul ^|^| exit /b 0)`
+    const hourlyQuotedPreTool = `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE exit 0) & if exist ${preToolPath} (call ${preToolPath} 2>nul || exit /b 0)"`
+    const hourlyEncodedPreToolB64 =
+      'JABQAHIAbwBnAHIAZQBzAHMAUAByAGUAZgBlAHIAZQBuAGMAZQA9ACcAUwBpAGwAZQBuAHQAbAB5AEMAbwBuAHQAaQBuAHUAZQAnADsAIABpAGYAIAAoAC0AbgBvAHQAIAAoACQAZQBuAHYAOgBPAFIAQwBBAF8AUABBAE4ARQBfAEsARQBZACAALQBvAHIAIAAkAGUAbgB2ADoATwBSAEMAQQBfAEEARwBFAE4AVABfAFAAQQBOAEUAKQApACAAewAgAGUAeABpAHQAIAAwACAAfQA7ACAAdAByAHkAIAB7ACAAUwBlAHQALQBFAHgAZQBjAHUAdABpAG8AbgBQAG8AbABpAGMAeQAgAC0AUwBjAG8AcABlACAAUAByAG8AYwBlAHMAcwAgAC0ARQB4AGUAYwB1AHQAaQBvAG4AUABvAGwAaQBjAHkAIABCAHkAcABhAHMAcwAgAC0ARgBvAHIAYwBlACAALQBFAHIAcgBvAHIAQQBjAHQAaQBvAG4AIABTAGkAbABlAG4AdABsAHkAQwBvAG4AdABpAG4AdQBlACAAfQAgAGMAYQB0AGMAaAAgAHsAfQA7ACAAaQBmACAAKABUAGUAcwB0AC0AUABhAHQAaAAgAC0ATABpAHQAZQByAGEAbABQAGEAdABoACAAJwBDADoAXABVAHMAZQByAHMAXABKAGEAbgBlACAARABvAGUAXAAuAG8AcgBjAGEAXABhAGcAZQBuAHQALQBoAG8AbwBrAHMAXABhAG4AdABpAGcAcgBhAHYAaQB0AHkALQBwAHIAZQAtAHQAbwBvAGwALQB1AHMAZQAuAGMAbQBkACcAIAAtAFAAYQB0AGgAVAB5AHAAZQAgAEwAZQBhAGYAKQAgAHsAIAAmACAAJwBDADoAXABVAHMAZQByAHMAXABKAGEAbgBlACAARABvAGUAXAAuAG8AcgBjAGEAXABhAGcAZQBuAHQALQBoAG8AbwBrAHMAXABhAG4AdABpAGcAcgBhAHYAaQB0AHkALQBwAHIAZQAtAHQAbwBvAGwALQB1AHMAZQAuAGMAbQBkACcAOwAgAGUAeABpAHQAIAAkAEwAQQBTAFQARQBYAEkAVABDAE8ARABFACAAfQA7ACAAZQB4AGkAdAAgADAA'
+    const hourlyEncodedDirect = `C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -EncodedCommand ${hourlyEncodedPreToolB64}`
+    const hourlyEncodedOuterUnquoted = `C:\\Windows\\System32\\cmd.exe /d /v:off /c (if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE exit 0) ^& ${hourlyEncodedDirect}`
+    const hourlyEncodedOuterQuoted = `C:\\Windows\\System32\\cmd.exe /d /v:off /c "(if not defined ORCA_PANE_KEY if not defined ORCA_AGENT_PANE exit 0) & ${hourlyEncodedDirect}"`
+    for (const [script, stale] of [
+      ['antigravity-stop.cmd', legacyQuotedStop],
+      ['antigravity-pre-tool-use.cmd', hourlyCaretPreTool],
+      ['antigravity-pre-tool-use.cmd', hourlyQuotedPreTool],
+      ['antigravity-pre-tool-use.cmd', hourlyEncodedDirect],
+      ['antigravity-pre-tool-use.cmd', hourlyEncodedOuterUnquoted],
+      ['antigravity-pre-tool-use.cmd', hourlyEncodedOuterQuoted]
+    ] as const) {
+      expect(createManagedCommandMatcher(script)(stale), stale).toBe(true)
+      expect(shouldRepairOrphanedWindowsHookCommand(stale), stale).toBe(true)
+    }
 
     // Nonstandard spaced/unsafe SystemRoot refuses cmd fast path rather than hardcoding C:\Windows.
     expect(

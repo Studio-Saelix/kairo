@@ -5,6 +5,7 @@ export const MIOTSU_PUSH_METHODS = [
   defineMethod({
     name: 'miotsu.push.status',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: null,
     handler: async () => {

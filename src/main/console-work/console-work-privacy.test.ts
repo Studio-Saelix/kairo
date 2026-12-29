@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { BotItem } from '../../shared/bots/bot-items'
+import type { BotItem } from '../../shared/bots/items/bot-items'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { readConsoleDispatch } from './console-work-orchestration'
 import { consoleItemRecord, fittingConsoleRecords } from './console-work-records'
@@ -93,13 +93,13 @@ it('drops the question once the item no longer waits on the owner', () => {
 
 it('keeps a title made from a prompt on this computer', () => {
   const db = new OrchestrationDb(':memory:')
-  const run = db.createRun({
+  const run = db.runs.createRun({
     objective: 'x',
     coordinatorHandle: 'term_1',
     coordinatorPaneKey: null
   })
   const dispatchOf = (taskTitle?: string): string => {
-    const task = db.createTask({ runId: run.id, spec: 'SECRET first line\nmore', taskTitle })
+    const task = db.tasks.createTask({ runId: run.id, spec: 'SECRET first line\nmore', taskTitle })
     db.db
       .prepare('INSERT INTO dispatch_contexts (id, run_id, task_id) VALUES (?, ?, ?)')
       .run(`d-${task.id}`, run.id, task.id)

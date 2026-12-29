@@ -5,8 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { runProcess } from '@orca/process-host'
 
 import { buildPosixHookSpoolLines } from './hook-stdin-contract'
-import { getManagedScript as getClaudeManagedScript } from '../../../claude/hooks/hook-script'
-import { readSpoolFile } from '../../../../shared/agent-hook-listener/transport/agent-hook-spool'
+import { readSpoolFile } from '#shared/agent-hook-listener/transport/agent-hook-spool'
 
 describe('POSIX hook spool record', () => {
   it.skipIf(process.platform === 'win32')(
@@ -80,7 +79,6 @@ describe('POSIX hook spool record', () => {
             args: [scriptPath],
             env: {
               PATH: '/usr/bin:/bin',
-              KAIRO_AGENT_HOOK: '1',
               ORCA_PANE_KEY: 'tab1:pane1',
               ORCA_AGENT_HOOK_ENDPOINT: endpoint
             },
@@ -131,7 +129,6 @@ describe('POSIX hook spool record', () => {
         )
         const env = {
           PATH: '/usr/bin:/bin',
-          KAIRO_AGENT_HOOK: '1',
           ORCA_PANE_KEY: 'tab1:local',
           ORCA_AGENT_HOOK_ENDPOINT: endpoint
         }

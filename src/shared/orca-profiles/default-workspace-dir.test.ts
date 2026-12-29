@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { getDefaultWorkspaceDir, getHistoricalDefaultWorkspaceDir } from './constants'
 import { getDefaultCreateProjectParent } from '../../main/runtime/repositories/default-create-project-parent'
-import { computeWorktreePath } from '../../main/ipc/worktrees/paths/worktree-logic'
+import { computeWorktreePath } from '../../main/workspaces/paths/worktree-logic'
 
 describe('Kairo workspace defaults', () => {
   it('gives a fresh profile a Kairo-owned worktree root', () => {

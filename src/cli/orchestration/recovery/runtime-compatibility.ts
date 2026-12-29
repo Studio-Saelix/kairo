@@ -1,9 +1,10 @@
 import { basename } from 'node:path'
+import { isOrcaDevProfile } from '#shared/cli/orca-dev-profile'
 import { RuntimeClientError } from '../../runtime/connection/types'
+import { isKairoDevProfile } from '#shared/cli/kairo-dev-profile'
 import {
   CLI_COMMAND_NAME,
-  CLI_DEV_COMMAND_NAME,
-  isDevProfileUserDataPath
+  CLI_DEV_COMMAND_NAME
 } from '../../../shared/app-lifecycle/identity/product-identity'
 
 // A packaged launcher and a shared tool process publish KAIRO_CLI_COMMAND as their executable's path.
@@ -52,10 +53,7 @@ export async function flushOrchestrationStdout(): Promise<void> {
 }
 
 export function isDevCliInvocation(): boolean {
-  return (
-    process.env.ORCA_DEV_CLI_INVOCATION === '1' ||
-    isDevProfileUserDataPath(process.env.ORCA_USER_DATA_PATH)
-  )
+  return process.env.ORCA_DEV_CLI_INVOCATION === '1' || isKairoDevProfile(process.env)
 }
 
 // Kairo terminals advertise their launcher via KAIRO_CLI_COMMAND; dev launchers are `kairo-dev`,

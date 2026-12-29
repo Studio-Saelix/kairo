@@ -29,6 +29,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.connect',
     permission: 'accounts-admin',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuConnect,
     handler: async (params) => {
@@ -56,6 +57,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.status',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuStatus,
     handler: async (params) =>
@@ -66,6 +68,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.disconnect',
     permission: 'accounts-admin',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuSelection,
     handler: async (params) => {
@@ -83,6 +86,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.verify',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuSelection,
     handler: async (params) => {
@@ -101,6 +105,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.get',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueGet,
     handler: async (params) =>
@@ -114,6 +119,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.list',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueList,
     handler: async (params) =>
@@ -143,6 +149,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.search',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueSearch,
     handler: async (params) =>
@@ -166,6 +173,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.comments',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueComments,
     handler: async (params) =>
@@ -184,6 +192,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.context',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueContext,
     handler: async (params) =>
@@ -198,6 +207,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.create',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueCreate,
     handler: async (params) =>
@@ -217,6 +227,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.comment',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueComment,
     handler: async (params) =>
@@ -231,6 +242,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.transition',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueTransition,
     handler: async (params) =>
@@ -246,6 +258,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.linkPr',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueLinkPullRequest,
     handler: async (params) =>
@@ -260,6 +273,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.issue.unlinkPr',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuIssueUnlinkPullRequest,
     handler: async (params) =>
@@ -272,6 +286,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.projects.list',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuProjectList,
     handler: async (params) =>
@@ -286,6 +301,7 @@ export const MIOTSU_METHODS = [
   defineMethod({
     name: 'miotsu.projects.get',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuProjectGet,
     handler: async (params) =>

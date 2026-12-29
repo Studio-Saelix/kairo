@@ -68,6 +68,9 @@ export async function fetchChangelog(
   // An unlisted release reuses a recent highlight the user may not have seen.
   for (let i = 0; i < entries.length; i++) {
     const candidate = entries[i]
+    if (compareVersions(candidate.version, incomingVersion) > 0) {
+      continue
+    }
 
     // Users may have missed their current version's card; reject only older highlights.
     if (localIndex !== -1) {

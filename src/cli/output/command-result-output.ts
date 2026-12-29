@@ -1,4 +1,3 @@
-import { formatBrowserActionEffects } from '../browser/browser-format'
 import { saveComputerCliScreenshot } from '../computer/computer-format'
 import { redactMiotsuSecretsDeep } from '../../shared/miotsu/miotsu-secret-redaction'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
@@ -17,7 +16,7 @@ export function printResult<TResult>(
     )
     return
   }
-  console.log(formatter(saved.result) + formatBrowserActionEffects(saved.result))
+  console.log(formatter(saved.result))
 }
 
 export function printMiotsuResult<TResult>(

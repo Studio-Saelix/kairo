@@ -5,17 +5,18 @@ import { join } from 'node:path'
 import {
   ORCAD_CLI_ENTRY_FILENAME,
   ORCAD_WINDOWS_CLI_LAUNCHER_FILENAME
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
-import { nodeFileContentsEqual } from '../../../shared/file-content/node-file-content-equality'
-import { CLI_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
+} from '#shared/remote-runtime/orcad-distribution/orcad-artifacts'
+import { nodeFileContentsEqual } from '#shared/file-content/node-file-content-equality'
+import { CLI_COMMAND_NAME } from '#shared/app-lifecycle/identity/product-identity'
 import { buildUnixCliLauncher } from '../../cli/launchers/cli-dev-launcher'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
-import { isBunAotExecutable } from '../../../shared/runtime/bun-compiled-executable'
+import { isBunAotExecutable } from '#shared/runtime/bun-compiled-executable'
 import {
   isBunCompiledExecutable,
   resolveOrcadInstallRoot,
   resolveUserDataPath
 } from '../host-runtime/orcad-app-paths'
+import { orcadCompileCacheEnv } from '../runtime-launch/orcad-compile-cache'
 
 // The native Windows launcher selects server mode when this sibling config exists.
 export const ORCAD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME = 'kairo-launcher.cfg'
@@ -46,7 +47,9 @@ export async function prepareOrcadCliLauncher(): Promise<void> {
     process.execPath,
     entry,
     userDataPath,
-    aotRuntime ? 'bun-aot' : isBunCompiledExecutable() ? 'bun-compiled' : 'node'
+    aotRuntime ? 'bun-aot' : isBunCompiledExecutable() ? 'bun-compiled' : 'node',
+    undefined,
+    orcadCompileCacheEnv(installRoot).NODE_COMPILE_CACHE
   )
   await mkdir(binDir, { recursive: true })
   // Older clients type the Linux desktop `kairo claude-teams` into server terminals.

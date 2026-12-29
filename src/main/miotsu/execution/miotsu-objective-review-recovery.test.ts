@@ -79,7 +79,7 @@ function completeImplementation(context: TestContext, taskId: string, runId: str
     startOptions: { agent: 'codex' }
   })
   context.db.completeActiveDispatchesForTask(taskId)
-  context.db.updateTaskStatus(taskId, 'completed', JSON.stringify({ outcome: 'completed' }))
+  context.db.taskStatus.updateTaskStatus(taskId, 'completed', JSON.stringify({ outcome: 'completed' }))
 }
 
 function dispatchReview(context: TestContext, runId: string) {
@@ -114,8 +114,8 @@ function recordStopReport(
   dispatchId: string,
   output: string
 ): void {
-  const dispatch = context.db.getDispatchContextById(dispatchId)!
-  context.db.insertMessage({
+  const dispatch = context.db.dispatches.getDispatchContextById(dispatchId)!
+  context.db.messages.insertMessage({
     id: `msg_rest_test_${dispatchId}`,
     from: dispatch.assignee_handle ?? `dispatch:${dispatchId}`,
     to: `run:${association.runId}`,
@@ -133,7 +133,7 @@ function recordStopReport(
 }
 
 function expireDispatch(context: TestContext, taskId: string): void {
-  const dispatch = context.db.getDispatchContext(taskId)!
+  const dispatch = context.db.dispatches.getDispatchContext(taskId)!
   context.db.db
     .prepare('UPDATE dispatch_contexts SET created_at = ? WHERE id = ?')
     .run('2000-01-01 00:00:00', dispatch.id)
@@ -178,7 +178,7 @@ describe('objective review without worker_done', () => {
 
     await executor.advance(association, objectiveRecord)
     const review = latestReviewTask(context, association, binding.taskId)
-    const reviewDispatch = context.db.getDispatchContext(review.id)!
+    const reviewDispatch = context.db.dispatches.getDispatchContext(review.id)!
     recordStopReport(
       context,
       association,
@@ -189,7 +189,7 @@ describe('objective review without worker_done', () => {
     const advanced = await executor.advance(association, objectiveRecord)
 
     expect(advanced.passedIssues).toEqual([101])
-    expect(context.db.getTask(review.id)?.status).toBe('completed')
+    expect(context.db.tasks.getTask(review.id)?.status).toBe('completed')
     expect(
       context.db
         .listTasks({ runId: association.runId })
@@ -218,7 +218,7 @@ describe('objective review without worker_done', () => {
 
     await executor.advance(association, objectiveRecord)
     const first = latestReviewTask(context, association, binding.taskId)
-    const firstDispatch = context.db.getDispatchContext(first.id)!
+    const firstDispatch = context.db.dispatches.getDispatchContext(first.id)!
     recordStopReport(
       context,
       association,
@@ -231,8 +231,8 @@ describe('objective review without worker_done', () => {
     expect(advanced.passedIssues).toEqual([])
     expect(advanced.failedIssues).toEqual([])
     expect(dispatch).toHaveBeenCalledTimes(2)
-    expect(context.db.getTask(first.id)?.status).toBe('failed')
-    expect(context.db.getTask(first.id)?.result).toContain('review_unavailable')
+    expect(context.db.tasks.getTask(first.id)?.status).toBe('failed')
+    expect(context.db.tasks.getTask(first.id)?.result).toContain('review_unavailable')
     expect(latestReviewTask(context, association, binding.taskId).id).not.toBe(first.id)
   })
 
@@ -273,7 +273,7 @@ describe('objective review without worker_done', () => {
     recordStopReport(
       context,
       association,
-      context.db.getDispatchContext(first.id)!.id,
+      context.db.dispatches.getDispatchContext(first.id)!.id,
       exactBlock(objectiveReviewTaskNonce(first)!)
     )
     const moved = 'd'.repeat(40)
@@ -290,7 +290,7 @@ describe('objective review without worker_done', () => {
     recordStopReport(
       context,
       association,
-      context.db.getDispatchContext(second.id)!.id,
+      context.db.dispatches.getDispatchContext(second.id)!.id,
       exactBlock(objectiveReviewTaskNonce(second)!, moved)
     )
     advanced = await executor.advance(association, objectiveRecord)
@@ -313,7 +313,7 @@ describe('objective review without worker_done', () => {
       recordStopReport(
         context,
         association,
-        context.db.getDispatchContext(review.id)!.id,
+        context.db.dispatches.getDispatchContext(review.id)!.id,
         exactBlock(objectiveReviewTaskNonce(review)!, head)
       )
       head = moved

@@ -9,7 +9,6 @@ import type { TelemetryConsentState } from '../../../../shared/telemetry/telemet
 import { utcDayIndex } from '../../../../shared/telemetry/telemetry-day'
 
 import '../../../../shared/agent-status/identity/agent-kind'
-
 let lastTerminalUserInputAt: number | null = null
 
 /** Report admitted xterm input once a minute within each UTC day; main owns consent and daily deduplication. */

@@ -58,7 +58,7 @@ export const SYNTHETIC_AGENT_TITLE_PROFILES: Record<string, SyntheticAgentTitleP
     permissionLabel: 'OMP - action required',
     idleLabel: 'OMP ready',
     titleIdentityGroup: 'pi-compatible',
-    // OMP and Kairo’s titlebar extension (main/pi/titlebar-extension-source.ts) title the session; synthesis would erase its name.
+    // OMP and Kairo’s titlebar extension (src/main/pi/managed-extensions/titlebar-extension-source.ts) title the session; synthesis would erase its name.
     synthesizeTerminalTitle: false
   },
   droid: {

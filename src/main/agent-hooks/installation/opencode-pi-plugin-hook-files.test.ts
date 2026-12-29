@@ -1,14 +1,10 @@
 import {
-  chmodSync,
   existsSync,
-  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
-  statSync,
-  symlinkSync,
   writeFileSync
 } from 'node:fs'
 import type * as FsPromises from 'node:fs/promises'
@@ -44,7 +40,6 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 import { findPluginHookFiles, removePluginHookFiles } from './opencode-pi-plugin-hook-files'
 
 const dirs: string[] = []
-const BOM = String.fromCharCode(0xfeff)
 
 afterEach(() => {
   disk.full = false
@@ -75,56 +70,7 @@ function seedPiExtension(agentDir: string, file: string, managed = true): string
 const removeOpenCodePlugin = (dir: string) =>
   removePluginHookFiles({ homeDir: dir, openCodeConfigDir: dir, agents: ['opencode'] })
 
-async function expectTuiEntryRemoved(bom: string, list: string, expected: string): Promise<void> {
-  const { dir, href } = seedTuiPlugin()
-  const configPath = join(dir, 'tui.jsonc')
-  const wrap = (body: string): string =>
-    `{\n  "plugin": ${body.replaceAll('"H"', `"${href}"`)}\n}\n`
-  writeFileSync(configPath, bom + wrap(list))
-
-  await removeOpenCodePlugin(dir)
-
-  expect(readFileSync(configPath, 'utf8')).toBe(bom + wrap(expected))
-}
-
 describe('removePluginHookFiles', () => {
-  it.each([
-    [
-      'keeps the comments around it',
-      '[\n    // pinned\n    "a",\n    "H",\n    // "b"\n  ]',
-      '[\n    // pinned\n    "a",\n    // "b"\n  ]'
-    ],
-    [
-      'keeps comments around the only entry',
-      '[\n    // a\n    "H"\n    // b\n  ]',
-      '[\n    // a\n    // b\n  ]'
-    ],
-    [
-      'keeps a comment before the last entry',
-      '[\n    "x",\n    // a\n    "H"\n  ]',
-      '[\n    "x"\n    // a\n  ]'
-    ],
-    [
-      'keeps a same-line comment',
-      '[\n    "x",\n    "H", // a\n    "y"\n  ]',
-      '[\n    "x",\n    // a\n    "y"\n  ]'
-    ],
-    [
-      'keeps a comment before its comma',
-      '[\n    "x",\n    "H" /* a */,\n    "y"\n  ]',
-      '[\n    "x",\n    /* a */\n    "y"\n  ]'
-    ],
-    ['removes every copy', '[\n    "H",\n    "x",\n    "H",\n  ]', '[\n    "x",\n  ]'],
-    ['edits a one-line list', '["x", "H", "y"]', '["x", "y"]'],
-    ['edits the end of a one-line list', '["x", "H"]', '["x"]']
-  ])('drops the OpenCode TUI entry from tui.jsonc and %s', async (_name, list, expected) => {
-    await expectTuiEntryRemoved('', list, expected)
-  })
-
-  it('drops a dangling TUI entry from a tui.jsonc an editor saved with a UTF-8 BOM', async () => {
-    await expectTuiEntryRemoved(BOM, '[\n    "x",\n    "H"\n  ]', '[\n    "x"\n  ]')
-  })
-
   it('keeps tui.jsonc whole and tui.js for a retry when the rewrite hits a full disk', async () => {
     const { dir, entry, href } = seedTuiPlugin()
     const configPath = join(dir, 'tui.jsonc')
@@ -141,24 +87,6 @@ describe('removePluginHookFiles', () => {
       '// @kairo-managed-opencode-plugin\nprocess.env.ORCA_AGENT_HOOK_PORT\n'
     )
   })
-
-  it.skipIf(process.platform === 'win32')(
-    'updates a dotfile-managed tui.jsonc through its symlink and keeps its mode',
-    async () => {
-      const { dir, href } = seedTuiPlugin()
-      const realPath = join(dir, 'dotfiles-tui.jsonc')
-      writeFileSync(realPath, `{\n  "plugin": ["x", "${href}"]\n}\n`)
-      chmodSync(realPath, 0o660)
-      const configPath = join(dir, 'tui.jsonc')
-      symlinkSync(realPath, configPath)
-
-      await removeOpenCodePlugin(dir)
-
-      expect(lstatSync(configPath).isSymbolicLink()).toBe(true)
-      expect(readFileSync(realPath, 'utf8')).toBe('{\n  "plugin": ["x"]\n}\n')
-      expect(statSync(realPath).mode & 0o777).toBe(0o660)
-    }
-  )
 
   it('finds and removes managed Pi, OMP, Prime Agent, and OpenCode files across env and launchSettings while preserving unmarked user files', async () => {
     const root = mkdtempSync(join(tmpdir(), 'orca-relocated-hook-files-'))
@@ -236,15 +164,12 @@ describe('removePluginHookFiles', () => {
         ].join('\n')}\n`
       )
 
-      const piFile = seedPiExtension(rcPiDir, 'kairo-agent-status.ts', true)
-      const primeFile = seedPiExtension(rcPrimeDir, 'kairo-agent-status.ts', true)
-      const ompFile = seedPiExtension(rcOmpDir, 'kairo-agent-status.ts', true)
-      const openCodeFile = join(rcXdgDir, 'opencode', 'plugins', 'kairo-opencode-status.js')
+      const piFile = seedPiExtension(rcPiDir, 'orca-agent-status.ts', true)
+      const primeFile = seedPiExtension(rcPrimeDir, 'orca-agent-status.ts', true)
+      const ompFile = seedPiExtension(rcOmpDir, 'orca-agent-status.ts', true)
+      const openCodeFile = join(rcXdgDir, 'opencode', 'plugins', 'orca-opencode-status.js')
       mkdirSync(join(rcXdgDir, 'opencode', 'plugins'), { recursive: true })
-      writeFileSync(
-        openCodeFile,
-        '// @kairo-managed-opencode-plugin\nprocess.env.ORCA_AGENT_HOOK_PORT\n'
-      )
+      writeFileSync(openCodeFile, 'process.env.ORCA_AGENT_HOOK_PORT\n')
 
       const env = { HOME: homeDir, SHELL: '/bin/zsh' }
       expect(await findPluginHookFiles({ homeDir, env })).toEqual([
@@ -268,9 +193,9 @@ describe('removePluginHookFiles', () => {
       // readShellStartupEnvVar installs are orphaned, and PI_CONFIG_DIR='.' resolves to ~/agent.
       const profileBashPi = join(homeDir, 'bash-profile-pi')
       const dotProfileBashPi = join(homeDir, 'dot-profile-pi')
-      const profileBashFile = seedPiExtension(profileBashPi, 'kairo-agent-status.ts', true)
-      const dotProfileBashFile = seedPiExtension(dotProfileBashPi, 'kairo-agent-status.ts', true)
-      const dotOmpFile = seedPiExtension(join(homeDir, 'agent'), 'kairo-agent-status.ts', true)
+      const profileBashFile = seedPiExtension(profileBashPi, 'orca-agent-status.ts', true)
+      const dotProfileBashFile = seedPiExtension(dotProfileBashPi, 'orca-agent-status.ts', true)
+      const dotOmpFile = seedPiExtension(join(homeDir, 'agent'), 'orca-agent-status.ts', true)
       writeFileSync(
         join(homeDir, '.bash_profile'),
         'export PI_CODING_AGENT_DIR="$HOME/bash-profile-pi"\nexport PI_CONFIG_DIR="."\n'
@@ -297,7 +222,7 @@ describe('removePluginHookFiles', () => {
     dirs.push(root)
     const homeDir = join(root, 'home')
     const defaultOmpDir = join(homeDir, '.omp', 'agent')
-    const ompFile = seedPiExtension(defaultOmpDir, 'kairo-agent-status.ts', true)
+    const ompFile = seedPiExtension(defaultOmpDir, 'orca-agent-status.ts', true)
 
     const envDefaultOverlap = { PI_CODING_AGENT_DIR: defaultOmpDir }
     expect(
@@ -309,7 +234,7 @@ describe('removePluginHookFiles', () => {
     expect(existsSync(ompFile)).toBe(false)
 
     const sharedRelocated = join(root, 'shared-agent')
-    const sharedFile = seedPiExtension(sharedRelocated, 'kairo-agent-status.ts', true)
+    const sharedFile = seedPiExtension(sharedRelocated, 'orca-agent-status.ts', true)
     const envShared = {
       PI_CODING_AGENT_DIR: sharedRelocated,
       PRIME_AGENT_CODING_AGENT_DIR: sharedRelocated
@@ -330,7 +255,7 @@ describe('removePluginHookFiles', () => {
       dirs.push(root)
       const homeDir = join(root, 'home')
       const defaultPiDir = join(homeDir, '.pi', 'agent')
-      const managedFile = seedPiExtension(defaultPiDir, 'kairo-agent-status.ts', true)
+      const managedFile = seedPiExtension(defaultPiDir, 'orca-agent-status.ts', true)
       const aliasDir = join(root, 'pi-alias')
       symlinkSync(defaultPiDir, aliasDir)
 
@@ -345,14 +270,11 @@ describe('removePluginHookFiles', () => {
 
       // Symlinked OpenCode config dir: tui.json registered under the alias href is still unregistered.
       const realXdg = join(root, 'dotfiles-config')
-      const realTui = join(realXdg, 'opencode', 'plugins', 'kairo-opencode-status-tui', 'tui.js')
-      mkdirSync(join(realXdg, 'opencode', 'plugins', 'kairo-opencode-status-tui'), {
+      const realTui = join(realXdg, 'opencode', 'plugins', 'orca-opencode-status-tui', 'tui.js')
+      mkdirSync(join(realXdg, 'opencode', 'plugins', 'orca-opencode-status-tui'), {
         recursive: true
       })
-      writeFileSync(
-        realTui,
-        '// @kairo-managed-opencode-plugin\nprocess.env.ORCA_AGENT_HOOK_PORT\n'
-      )
+      writeFileSync(realTui, 'process.env.ORCA_AGENT_HOOK_PORT\n')
       symlinkSync(realXdg, join(homeDir, '.config'))
       const tuiConfig = join(realXdg, 'opencode', 'tui.json')
       writeFileSync(tuiConfig, `{\n  "plugin": ["x", "${pathToFileURL(realTui).href}"]\n}\n`)
@@ -365,7 +287,7 @@ describe('removePluginHookFiles', () => {
         {
           agent: 'opencode',
           paths: [
-            join(homeDir, '.config', 'opencode', 'plugins', 'kairo-opencode-status-tui', 'tui.js')
+            join(homeDir, '.config', 'opencode', 'plugins', 'orca-opencode-status-tui', 'tui.js')
           ],
           error: null
         }

@@ -2,7 +2,7 @@
 // A server with saved headers or Kairo's own sign-in becomes Kairo's relay address plus a token, so no
 // saved value reaches the CLI's argv, env or config, and so does a command server Kairo runs once for
 // every session. A bot's token also names the bot to the runtime.
-import { BotFailureError } from '../../shared/bots/bot-failure-copy'
+import { BotFailureError } from '../../shared/bots/core/bot-failure-copy'
 import type { BotToolServer } from '../../shared/bot-tools'
 import {
   BOT_TOOLS_TOKEN_ENV,

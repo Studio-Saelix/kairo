@@ -4,7 +4,7 @@ import {
   localMiotsuWorkBranch,
   isMiotsuWorkBranch
 } from '../../../shared/miotsu/miotsu-objective-branch-scope'
-import { computeValidatedBranchName } from '../../ipc/worktrees/creation/worktree-branch-name'
+import { computeValidatedBranchName } from '../../workspaces/creation/worktree-branch-name'
 import type { MiotsuBuildSettings } from './miotsu-build-ports'
 import type {
   MiotsuBuildEngineContext,

@@ -331,7 +331,7 @@ it('recheck stopping: a failed stop blocks revision 4 until the stop is retried 
   t.ports.stopRun = cached
   await t.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ revision: 4 }))
   await t.engine.whenIdle()
-  const oldTasks = t.context.db.listTasks({ runId: old.runId })
+  const oldTasks = t.context.db.tasks.listTasks({ runId: old.runId })
   const worktrees = (await t.worktrees()).filter((w) => w.branch === 'dev/mkt-42')
   // The retried stop settles the old run's workers before revision 4 owns the branch.
   expect(t.context.db.getMiotsuObjectiveExecutionControl(bindingKey(old))?.cancelled).toBe(true)

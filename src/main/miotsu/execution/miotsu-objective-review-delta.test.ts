@@ -173,7 +173,7 @@ function seedEvidence(
     }
   })
   context.db.setMiotsuObjectiveIssueGate(association, value.issueId, 'passed')
-  context.db.setTaskCompletionGate(binding.taskId, 'passed')
+  context.db.tasks.setTaskCompletionGate(binding.taskId, 'passed')
 }
 
 describe('Miotsu objective review delta', () => {
@@ -469,7 +469,7 @@ describe('Miotsu objective review delta', () => {
       },
       42
     )!
-    context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result()))
+    context.db.taskStatus.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result()))
     const evidence = await context.service.evidence({
       objective: OBJECTIVE,
       runId: claimed.association.runId,

@@ -22,7 +22,7 @@ export function dependenciesReady(
     if (dependencyBinding === null || dependencyBinding.gateState !== 'passed') {
       return false
     }
-    const dependencyTask = db.getTask(dependencyBinding.taskId)
+    const dependencyTask = db.tasks.getTask(dependencyBinding.taskId)
     if (dependencyTask?.status !== 'completed') {
       return false
     }

@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  resolveCompatibilityCliCommand,
-  resolvePackagedWindowsCompatibilityCommand,
-  withInvokedCliCommandInNextStep
-} from './runtime-compatibility'
+import { resolvePackagedWindowsCompatibilityCommand } from './runtime-compatibility'
 
 afterEach(() => {
   vi.unstubAllEnvs()

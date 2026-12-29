@@ -78,7 +78,7 @@ it('reads afresh each time, and leaves no trace of it', async () => {
   await deliver(OPEN)
   await deliver(OPEN)
   expect(run).toHaveBeenCalledTimes(2)
-  expect(db.getMutationReceipt('console:actions', 'd1')).toBeUndefined()
+  expect(db.mutationReceipts.getMutationReceipt('console:actions', 'd1')).toBeUndefined()
 })
 
 it('runs nothing it doesn’t know, or whose time is up', async () => {

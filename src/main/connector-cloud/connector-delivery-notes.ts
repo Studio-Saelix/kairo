@@ -1,6 +1,6 @@
 // Kairo's note after a delivered message: a bare mention's or a mention's and its thread's, and the
 // turn's automations.
-import { isThreadPost, type ConnectorMessageTiming } from '../../shared/connector-asker-prompt'
+import { isThreadPost, type ConnectorMessageTiming } from '#shared/connector-asker-prompt'
 import type { RequestDelivery } from './connector-deliveries'
 import type { TurnAutomations } from './connector-turn-automations'
 import { byPerson } from './connector-thread-mute'
@@ -50,9 +50,8 @@ export function deliveryNote(
   return notes.length === 0 ? {} : { note: notes.join('\n\n') }
 }
 
-/** When the message was written, and how long it waited for this computer. */
 export function sentTiming(
-  delivery: RequestDelivery,
+  delivery: { askedAt?: number; expiresAt: number },
   msLeft: (expiresAt: number) => number
 ): { sent?: ConnectorMessageTiming } {
   if (delivery.askedAt === undefined) {

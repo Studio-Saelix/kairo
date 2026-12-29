@@ -2,8 +2,8 @@ import { CLI_COMMAND_NAME } from '../../app-lifecycle/identity/product-identity'
 import { quotePosixDoubleQuotedUnlessPlain } from '../../shell/launch/shell-argument-quoting'
 
 /** What to do with mail `reply` would refuse: a finished worker's report, or a bot's mail sent to someone
- *  else; or, for status a bot got from another, that there is nothing to answer. The runtime decides,
- *  every renderer prints it. */
+ *  else; or, for status a bot got from another or a bot's answer to a request, that no reply is due.
+ *  The runtime decides, every renderer prints it. */
 export type ReportFollowUpAction =
   // `active`: the report's task already has a follow-up running, which the send steers.
   | { kind: 'send'; dispatchId: string; active: boolean }
@@ -11,7 +11,8 @@ export type ReportFollowUpAction =
   | { kind: 'worker_start' }
   // New mail to the sender: `chat` names the bot chat that sent it, when `to` is `bot:<name>`.
   | { kind: 'mail_sender'; to: string; chat?: string }
-  | { kind: 'information' }
+  // `answer`: the message id of a bot's answer to a request; optional so an older CLI still reads it.
+  | { kind: 'information'; answer?: string }
 
 type FollowUpCommandAction = Exclude<ReportFollowUpAction, { kind: 'information' }>
 
@@ -40,7 +41,9 @@ export function formatReportFollowUpLine(
   cli = CLI_COMMAND_NAME
 ): string {
   if (action.kind === 'information') {
-    return 'For your information: there is nothing to answer'
+    return action.answer
+      ? `This answers your request, so don't acknowledge it; reply to ${action.answer} only if it asks you something`
+      : 'For your information: there is nothing to answer'
   }
   const command = formatReportFollowUpCommand(action, cli)
   switch (action.kind) {

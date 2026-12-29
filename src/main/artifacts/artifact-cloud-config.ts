@@ -1,4 +1,4 @@
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { KAIRO_CLOUD_CONFIGURED, resolveKairoCloudApiUrl } from '../../shared/kairo-cloud-policy'
 
 const LOOPBACK_HOSTS = ['127.0.0.1', 'localhost', '[::1]']

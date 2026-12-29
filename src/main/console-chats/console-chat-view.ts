@@ -7,7 +7,7 @@ import {
 } from '../../../cloud/packages/connector-contract/src/console-chat-messages'
 import type { AgentJournalRenderItem } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { readAgentJournalTurn } from '../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import type { BotChatRow } from '../../shared/bots/bot-chat-row'
+import type { BotChatRow } from '../../shared/bots/chats/bot-chat-row'
 import { selectStructuredAgentSessionContextUsage } from '../../shared/agent-session/conversation-context/structured-agent-session-context-usage'
 import { messageWords } from '../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
 import {

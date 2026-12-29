@@ -6,7 +6,7 @@ import {
   type ConsoleAction,
   type ConsoleBot
 } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import type { BotHomeFilesystem } from '../bots/bot-home'
+import type { BotHomeFilesystem } from '../bots/workspaces/bot-home'
 import { refusedBecause, type ConsoleOutcome } from './console-action-outcome'
 import type { ConsoleRpc } from './console-action-rpc'
 

@@ -1,7 +1,7 @@
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
-import { translateSearchKeyword } from '../search/settings-search-keywords'
+import { searchKeywords } from '../search/settings-search-keywords'
 
 export const getAppIconEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
@@ -10,20 +10,14 @@ export const getAppIconEntries = createLocalizedCatalog((): SettingsSearchEntry[
       'auto.components.settings.appearance.search.e80c2af428',
       'Appears in the Dock and window switcher.'
     ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.appearance.search.2cfb3420c0',
-        'app icon'
-      ),
-      ...translateSearchKeyword('auto.components.settings.appearance.search.1f2880a9d5', 'orca'),
-      ...translateSearchKeyword('auto.components.settings.appearance.search.d18b54ca90', 'dock'),
-      ...translateSearchKeyword('auto.components.settings.appearance.search.e5bc35d59e', 'window'),
-      ...translateSearchKeyword(
-        'auto.components.settings.appearance.search.651f35b2c6',
-        'switcher'
-      ),
-      ...translateSearchKeyword('settings.appearance.appIcon.customKeyword', 'custom'),
-      ...translateSearchKeyword('settings.appearance.appIcon.importKeyword', 'import')
-    ]
+    keywords: searchKeywords([
+      ['auto.components.settings.appearance.search.2cfb3420c0', 'app icon'],
+      ['auto.components.settings.appearance.search.1f2880a9d5', 'orca'],
+      ['auto.components.settings.appearance.search.d18b54ca90', 'dock'],
+      ['auto.components.settings.appearance.search.e5bc35d59e', 'window'],
+      ['auto.components.settings.appearance.search.651f35b2c6', 'switcher'],
+      ['settings.appearance.appIcon.customKeyword', 'custom'],
+      ['settings.appearance.appIcon.importKeyword', 'import']
+    ])
   }
 ])

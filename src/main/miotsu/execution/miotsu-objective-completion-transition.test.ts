@@ -61,7 +61,7 @@ async function completedEvidence(
     },
     ISSUE
   )!
-  context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result()))
+  context.db.taskStatus.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result()))
   context.db.upsertMiotsuObjectiveIssueEvidence({
     installationId: association.installationId,
     apiOrigin: association.apiOrigin,
@@ -75,7 +75,7 @@ async function completedEvidence(
     evidence: observedFromResult(result(), binding.baseBranch)
   })
   context.db.setMiotsuObjectiveIssueGate(association, ISSUE, 'passed')
-  context.db.setTaskCompletionGate(binding.taskId, 'passed')
+  context.db.tasks.setTaskCompletionGate(binding.taskId, 'passed')
   const evidence = await context.service.evidence({
     objective: OBJECTIVE,
     runId,

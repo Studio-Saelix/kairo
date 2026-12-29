@@ -16,11 +16,11 @@ export function dispatchIntentIsInFlight(
 
 /** A reserved or running Dispatch still owns its Task; a settled one lets a retry start fresh. */
 export function dispatchIsInFlight(db: OrchestrationDb, dispatchId: string): boolean {
-  const dispatch = db.getDispatchContextById(dispatchId)
+  const dispatch = db.dispatches.getDispatchContextById(dispatchId)
   if (dispatch === undefined) {
     return false
   }
-  const worker = db.getWorkerDispatch(dispatchId)
+  const worker = db.workerDispatches.getWorkerDispatch(dispatchId)
   if (worker !== undefined) {
     return !['succeeded', 'failed', 'stopped', 'abandoned'].includes(worker.state)
   }

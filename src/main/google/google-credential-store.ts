@@ -18,6 +18,7 @@ import {
   writeEncryptedCredential
 } from '../credentials/integration-credential-file'
 import { googleAccountWritten } from './google-connect-slot'
+import { orcaUserDir } from '../credentials/orca-user-directory'
 
 const ServiceReadinessSchema = lazyZodSchema(() =>
   z.object({
@@ -62,7 +63,7 @@ export const GoogleAccountRecordSchema = lazyZodSchema(() =>
 
 export type GoogleAccountRecord = z.infer<typeof GoogleAccountRecordSchema>
 
-const googleDir = () => join(applicationHomePath(), 'google')
+const googleDir = () => join(orcaUserDir(), 'google')
 const clientPath = () => join(googleDir(), 'client.enc')
 const accountsDir = () => join(googleDir(), 'accounts')
 const defaultAccountPath = () => join(googleDir(), 'default-account.enc')

@@ -35,11 +35,11 @@ Substitute it before running anything; do not create a shell variable or run `KA
 literally. This works the same way in POSIX shells, PowerShell, and cmd.exe.
 
 If the selected executable cannot run, report its exact error and stop. Do not fall through
-to another executable, which could silently target a different Kairo build. Exception: on
-Windows, when `KAIRO_CLI_COMMAND` or `KAIRO_TERMINAL_HANDLE` is set (Kairo supplied the
-executable), a sandboxed shell that reports it as not recognized or access denied before
-Kairo itself runs cannot read Kairo's install. Re-run that command, and later Kairo commands,
-with escalated permissions before giving up.
+to another executable, which could silently target a different Kairo build. Exception: when
+`KAIRO_CLI_COMMAND` or `KAIRO_TERMINAL_HANDLE` is set (Kairo supplied the executable), a
+sandboxed shell that reports it as not found (`No such file or directory`, exit 127), not
+recognized or access denied before Kairo itself runs cannot read Kairo's install. Re-run that
+command, and later Kairo commands, with escalated permissions before giving up.
 
 ## Load the version-matched guide before running Kairo commands
 

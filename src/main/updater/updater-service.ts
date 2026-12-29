@@ -30,6 +30,8 @@ registerUpdaterService({
   isQuittingForUpdate,
   isNativeUpdateInstallUnderWay,
   applyTeamPolicyBeforeQuit,
+  recordInstallOnQuit: () =>
+    APPLICATION_UPDATES_CONFIGURED ? updater.recordInstallOnQuit() : Promise.resolve(),
   applyAutomaticUpdatesSetting
 })
 

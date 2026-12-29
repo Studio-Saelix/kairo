@@ -1,5 +1,5 @@
 /** Reject activation over state a newer host build may already have migrated. */
-import { compareKairoAppVersions } from '../../../shared/app-lifecycle/identity/kairo-version'
+import { compareKairoAppVersions } from '#shared/app-lifecycle/identity/kairo-version'
 import type { OrcadActivationRecord } from './orcad-activation-record'
 
 export type OrcadHostVersionRefusal = 'host-newer'

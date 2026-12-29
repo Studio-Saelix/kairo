@@ -183,15 +183,15 @@ describe('Miotsu objective worker-start adapter', () => {
     })
     const launched = await ports.dispatch!(dispatch)
     if (!launched.ok) {
-      const dispatchRow = context.db.getDispatchContext(binding.taskId)
+      const dispatchRow = context.db.dispatches.getDispatchContext(binding.taskId)
       expect(dispatchRow).toBeDefined()
     }
     expect(launched.ok).toBe(true)
     if (!launched.ok) {
       return
     }
-    expect(context.db.getDispatchContextById(launched.dispatchId)?.task_id).toBe(binding.taskId)
-    expect(context.db.getTask(binding.taskId)?.status).toBe('dispatched')
+    expect(context.db.dispatches.getDispatchContextById(launched.dispatchId)?.task_id).toBe(binding.taskId)
+    expect(context.db.tasks.getTask(binding.taskId)?.status).toBe('dispatched')
     expect(
       context.db.getMiotsuObjectiveIssueBinding(bindingKey(started.association), 101)
     ).toBeTruthy()

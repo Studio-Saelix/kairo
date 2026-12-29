@@ -78,7 +78,7 @@ export async function advanceMiotsuObjectiveExecution(
     if (binding.gateState === 'passed' && evidence?.state === 'verified') {
       continue
     }
-    const task = db.getTask(binding.taskId)
+    const task = db.tasks.getTask(binding.taskId)
     if (task?.status !== 'completed') {
       continue
     }
