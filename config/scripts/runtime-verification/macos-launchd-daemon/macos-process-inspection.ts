@@ -67,7 +67,7 @@ export const uuidOf = (executable = ''): string =>
 export function registeredHelpers(): string[] {
   const dump = run('/bin/sh', [
     '-c',
-    '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -dump Bundle | grep "^path: .*/Orca Agents.app" || true'
+    '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -dump Bundle | grep "^path: .*/Kairo Agents.app" || true'
   ])
   return dump
     .split('\n')

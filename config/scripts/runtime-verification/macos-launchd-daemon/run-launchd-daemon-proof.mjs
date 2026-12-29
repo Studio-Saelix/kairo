@@ -38,7 +38,7 @@ const {
   giveMacExecutableUniqueUuid
 } = require('../../desktop-distribution/macos/macos-executable-uuid.cjs')
 
-const APP_ID = 'com.stablyai.orca'
+const APP_ID = 'io.saelix.kairo'
 const APP_VERSION = '1.0.0'
 const { arch } = process
 const run = (program, args, options = {}) =>
@@ -266,7 +266,7 @@ run('/usr/bin/plutil', [
   entitlementsPath
 ])
 const appPath = await assembleApp(scratch, identity, entitlementsPath, 'next')
-const nodeHelper = join(appPath, 'Contents/Helpers/Orca Agents.app')
+const nodeHelper = join(appPath, 'Contents/Helpers/Kairo Agents.app')
 const ranMarker = join(scratch, 'refused-code-ran')
 const { assets, jitHelper } = await buildProofAssets({
   scratch,

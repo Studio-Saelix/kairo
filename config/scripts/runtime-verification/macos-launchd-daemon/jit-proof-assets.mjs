@@ -88,7 +88,7 @@ export async function buildProofAssets({
   packBundle('broken-hangs', await build('broken-hangs', compile('hangs', HANGS)))
 
   const altered = await build('altered', runtimePath)
-  run('/bin/cp', [marks, join(altered, 'Contents/MacOS/Orca Agents')])
+  run('/bin/cp', [marks, join(altered, 'Contents/MacOS/Kairo Agents')])
   packBundle('altered', altered)
   const alteredInfo = await build('altered-info', marks, { CFBundleShortVersionString: '1.0.0' })
   const alteredPlist = join(alteredInfo, 'Contents/Info.plist')

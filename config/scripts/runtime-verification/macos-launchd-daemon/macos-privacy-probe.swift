@@ -28,7 +28,7 @@ decisions["AutomationFinder"] =
     [0: "granted", -1743: "denied", -1744: "undecided"][automation] ?? String(automation)
 var path = [CChar](repeating: 0, count: 4096)
 proc_pidpath(responsiblePid(getpid()), &path, 4096)
-let appId = "com.stablyai.orca"
+let appId = "io.saelix.kairo"
 let output: [String: Any] = [
     "decisions": decisions,
     "responsible": String(cString: path),

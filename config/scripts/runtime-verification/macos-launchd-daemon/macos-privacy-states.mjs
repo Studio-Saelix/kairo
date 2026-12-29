@@ -6,7 +6,7 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
-const APP_ID = 'com.stablyai.orca'
+const APP_ID = 'io.saelix.kairo'
 const LSREGISTER =
   '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
 const SYSTEM_DB = '/Library/Application Support/com.apple.TCC/TCC.db'
@@ -61,7 +61,7 @@ const privacyRows = () =>
   [SYSTEM_DB, USER_DB].flatMap((db) =>
     sql(
       db,
-      "SELECT service, client, auth_value, hex(csreq) FROM access WHERE client LIKE '%orca%' ORDER BY 1, 2;"
+      "SELECT service, client, auth_value, hex(csreq) FROM access WHERE client LIKE '%kairo%' ORDER BY 1, 2;"
     )
       .split('\n')
       .filter(Boolean)
@@ -72,14 +72,14 @@ function loginItems() {
   assert.match(dump, /Records for UID/, 'the background item list is readable')
   return dump
     .split('\n')
-    .filter((line) => /orca/i.test(line))
+    .filter((line) => /kairo/i.test(line))
     .map((line) => line.trim())
     .sort()
 }
 
 /** Opened by the runner, the app would borrow the runner's permissions; a launchd job answers for itself. */
 async function openAsItsOwnApp(app, args, reportPath, env) {
-  const label = `orca-privacy-proof.${Date.now()}`
+  const label = `kairo-privacy-proof.${Date.now()}`
   const service = `gui/${process.getuid()}/${label}`
   const job = `${reportPath}.plist`
   const log = `${reportPath}.log`
@@ -87,7 +87,7 @@ async function openAsItsOwnApp(app, args, reportPath, env) {
     job,
     JSON.stringify({
       Label: label,
-      ProgramArguments: [join(app, 'Contents/MacOS/Orca'), ...args, reportPath],
+      ProgramArguments: [join(app, 'Contents/MacOS/Kairo'), ...args, reportPath],
       EnvironmentVariables: env,
       RunAtLoad: true,
       StandardOutPath: log,
@@ -186,7 +186,7 @@ function checkLogEntry(state) {
 function promptsSince(startedAt) {
   const since = startedAt.toISOString().slice(0, 19).replace('T', ' ')
   return sh(
-    `TZ=UTC /usr/bin/log show --start '${since}+0000' --info --style compact --predicate 'process == "tccd" AND eventMessage CONTAINS "PROMPT"' 2>/dev/null | grep -i orca || true`
+    `TZ=UTC /usr/bin/log show --start '${since}+0000' --info --style compact --predicate 'process == "tccd" AND eventMessage CONTAINS "PROMPT"' 2>/dev/null | grep -i kairo || true`
   )
 }
 

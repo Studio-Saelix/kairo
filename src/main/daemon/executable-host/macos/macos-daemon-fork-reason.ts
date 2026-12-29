@@ -11,7 +11,7 @@ export type MacStableLaunchFallbackReason =
   | 'exited-before-ready'
   | 'endpoint-taken'
 
-const MAC_STABLE_BUNDLE_EXEC_SUFFIX = '/orca agents.app/contents/macos/orca agents'
+const MAC_STABLE_BUNDLE_EXEC_SUFFIX = '/kairo agents.app/contents/macos/kairo agents'
 const MAC_STABLE_BUNDLE_DIR_MARKER = '/daemon-host/macos/terminal-host-'
 
 // Why this app's latest launch forked instead of using launchd; null after a launchd launch.
