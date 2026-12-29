@@ -56,7 +56,7 @@ beforeEach(async () => {
   updater.checkForUpdatesFromMenu()
   await vi.advanceTimersByTimeAsync(0)
   updater.downloadUpdate()
-  jsUpdater.emit('update-downloaded', { version: '1.1.0' })
+  jsUpdater.emit('update-downloaded', { version: '1.1.0', downloadedFile: 'Kairo.zip' })
   await vi.advanceTimersByTimeAsync(0)
   expect(updater.quitAndInstall('manual')).toEqual({ accepted: true, deferred: true })
 })
