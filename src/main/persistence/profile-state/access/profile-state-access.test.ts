@@ -163,7 +163,7 @@ it('reclaims an exited Windows profile owner across hostname casing differences 
   mockWindowsHost()
   vi.spyOn(os, 'hostname').mockReturnValue('Kairo-Desktop')
   const owner = {
-    host: 'ORCA-DESKTOP',
+    host: 'KAIRO-DESKTOP',
     bootIdentity: null,
     machineIdentity: null,
     processStartIdentity: null
