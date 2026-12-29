@@ -120,6 +120,9 @@
       "wslTranscriptFsSlow": "WSL transcript files are temporarily unavailable because filesystem access is taking too long. Try again shortly or restart Kairo if the issue continues."
     }
   },
+  "appRail": {
+    "resources": "Resources"
+  },
   "auto": {
     "components": {
       "GitHubItemDialog": {
@@ -876,6 +879,13 @@
         "computerUseSummary": {
           "permissionsRequired_one": "{{value0}} permission required before agents can operate app windows.",
           "permissionsRequired_other": "{{value0}} permissions required before agents can operate app windows."
+        },
+        "mobile": {
+          "emulator": {
+            "search": {
+              "d4b7833894": "orca cli"
+            }
+          }
         },
         "restartServer": {
           "terminalsRunning": "{{count}} terminals are still running on this host. Close them, then restart Kairo’s server.",
@@ -3939,6 +3949,9 @@
         "tooLong": "Proxy URL is too long.",
         "unsupportedProtocol": "Use an http, https, socks, socks4, or socks5 proxy URL."
       }
+    },
+    "orcaAccount": {
+      "optional": "(optional)"
     },
     "pages": {
       "agents": "Agents",

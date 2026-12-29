@@ -13,6 +13,7 @@
 2 src/main/agent-hooks/installation/configuration/crash-nul-filled-hook-config-backup.ts # one-shot hook install/status read; the .bak is read only when a crash NUL-filled the hook config (#53927)
 3 src/main/agent-hooks/installation/configuration/hooks-json-read.ts # readCrashNulFilledHookConfigBackup: the .bak is read only when a crash NUL-filled the hook config (#53927)
 6 src/main/agent-hooks/installation/configuration/hooks-json-write.ts # renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 5)
+1 src/main/agent-hooks/installation/local-agent-cli-presence.ts # startup/manual hook-status check reuses install-dir resolution
 1 src/main/agent-hooks/installation/orca-root-trace.ts # one-shot at process entry, consent builds only: must read Kairo's folders before this process writes into them
 4 src/main/agent-hooks/installation/scripts/locked-executable-rename.ts # renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 2)
 6 src/main/agent-hooks/installation/scripts/managed-hook-script-write.ts
@@ -354,6 +355,8 @@
 3 src/main/connector-cloud/connector-host-install.ts
 7 src/main/connector-cloud/connector-token-mint.ts
 1 src/main/connector-cloud/connector-turn-outbox-file.ts # Windows only: the addon load (realpathSync, once per process) and a sync DACL read per staged file, plus a second after a failed check; I/O is async
+1 src/main/console-work/console-work-install.ts # Kairo Cloud console work sync listener reads local SQLite records; one-shot at install
+2 src/main/console-work/console-work-read.ts # Kairo Cloud console work reader reads local bot records
 7 src/main/copilot/hook-service.ts # readHooksJson reads one small settings.json file at most once per install, only on Windows and only while an old slash-form entry is present
 2 src/main/core-desktop/desktop-core-composition.ts # moved unchanged from main-process-ready-runtime.ts (one-shot startup composition)
 1 src/main/core-desktop/desktop-core-shutdown.ts # moved unchanged from main-process-quit.ts (one-shot quit metadata clear)
@@ -404,6 +407,7 @@
 1 src/main/daemon/observability/daemon-file-log.ts
 2 src/main/daemon/permissions/daemon-tcc-attribution.ts
 6 src/main/daemon/process-scopes/daemon-cgroup-scope.ts
+5 src/main/daemon/process-scopes/daemon-legacy-scope-migration.ts # one-shot startup migration reuses the launch-path sync systemd probes and verifies the daemon PID (moved from the upstream replacement preflight, net +1 there); only reachable once the verified daemon is proven to sit in a legacy app scope (reviewer-signed exception)
 1 src/main/daemon/process-scopes/daemon-rttime-limit.ts
 2 src/main/daemon/process-scopes/terminal-scopes-runtime.ts
 2 src/main/daemon/process-scopes/terminal-scopes.ts
@@ -674,6 +678,19 @@
 3 src/main/mcp-servers/terminal/terminal-mcp-wsl-servers.ts # resolves the managed WSL CLI launcher (getManagedWslCliDir) once per data folder per run; settleWslAutomountRoot reads a distro mount root once per distro start (cached after)
 1 src/main/memory/hydrate-local-pty-registry.ts
 13 src/main/mimo/hook-service.ts
+2 src/main/miotsu/execution/miotsu-objective-attempt-retirement-recovery.ts # Miotsu objective execution state reads and writes the local orchestration store
+2 src/main/miotsu/execution/miotsu-objective-completion-authority.ts # Miotsu objective execution state reads and writes the local orchestration store
+3 src/main/miotsu/execution/miotsu-objective-completion-operations.ts # Miotsu objective execution state reads and writes the local orchestration store
+2 src/main/miotsu/execution/miotsu-objective-evidence-operations.ts # Miotsu objective execution state reads and writes the local orchestration store
+4 src/main/miotsu/execution/miotsu-objective-execution-advance.ts # Miotsu objective execution state reads and writes the local orchestration store
+12 src/main/miotsu/execution/miotsu-objective-execution-binding.ts # Miotsu objective execution state reads and writes the local orchestration store
+3 src/main/miotsu/execution/miotsu-objective-execution-dispatch.ts # Miotsu objective execution state reads and writes the local orchestration store
+11 src/main/miotsu/execution/miotsu-objective-execution-issue.ts # Miotsu objective execution state reads and writes the local orchestration store
+6 src/main/miotsu/execution/miotsu-objective-executor.ts # Miotsu objective execution state reads and writes the local orchestration store
+1 src/main/miotsu/execution/miotsu-objective-gate-transition.ts # Miotsu objective execution state reads and writes the local orchestration store
+3 src/main/miotsu/execution/miotsu-objective-merge-recovery.ts # Miotsu objective execution state reads and writes the local orchestration store
+6 src/main/miotsu/execution/miotsu-objective-review-recovery.ts # Miotsu objective execution state reads and writes the local orchestration store
+10 src/main/miotsu/execution/miotsu-objective-review-stage.ts # Miotsu objective execution state reads and writes the local orchestration store
 1 src/main/muse-usage/muse-usage-provider.ts
 1 src/main/muse-usage/store.ts
 1 src/main/muse/hook-config-json.ts # the .bak is read only when a crash NUL-filled the hook config (#53927)
@@ -1075,7 +1092,7 @@
 6 src/main/runtime/orchestration/db/dispatch-depth.ts
 1 src/main/runtime/orchestration/db/federation/paired-server-access-migration.ts # one-shot transaction carrying over paired_server_allowances to paired_server_access at orchestration DB open
 2 src/main/runtime/orchestration/db/legacy/legacy-question-lookup.ts
-1 src/main/runtime/orchestration/db/lifecycle-transition.ts
+2 src/main/runtime/orchestration/db/lifecycle-transition.ts
 3 src/main/runtime/orchestration/db/lifecycle-write-transaction-runner.ts
 3 src/main/runtime/orchestration/db/maintenance/orchestration-db-maintenance.ts
 1 src/main/runtime/orchestration/db/maintenance/run-retirement-write-watch.ts
@@ -1095,11 +1112,19 @@
 2 src/main/runtime/orchestration/db/messages/message-sender-dispatch.ts
 9 src/main/runtime/orchestration/db/messages/role-mailbox-delivery.ts
 4 src/main/runtime/orchestration/db/messages/structured-mail-send-store.ts
+4 src/main/runtime/orchestration/db/miotsu-objectives/miotsu-objective-evidence-store.ts # Kairo Miotsu objective evidence records live in the local orchestration store
+3 src/main/runtime/orchestration/db/miotsu-objectives/miotsu-objective-execution-control-store.ts # Kairo Miotsu objective control records live in the local orchestration store
+25 src/main/runtime/orchestration/db/miotsu-objectives/miotsu-objective-execution-store.ts # Kairo Miotsu objective execution records live in the local orchestration store
+15 src/main/runtime/orchestration/db/miotsu-objectives/miotsu-objective-issue-binding-store.ts # Kairo Miotsu objective issue bindings live in the local orchestration store
+2 src/main/runtime/orchestration/db/miotsu-objectives/miotsu-objective-lease-store.ts # Kairo Miotsu objective lease records live in the local orchestration store
+3 src/main/runtime/orchestration/db/miotsu-objectives/miotsu-objective-receipts-store.ts # Kairo Miotsu objective receipts live in the local orchestration store
+4 src/main/runtime/orchestration/db/miotsu-objectives/miotsu-objective-review-attempt-store.ts # Kairo Miotsu objective review attempts live in the local orchestration store
+17 src/main/runtime/orchestration/db/miotsu-objectives/miotsu-objective-runs-store.ts # Kairo Miotsu objective runs live in the local orchestration store
 2 src/main/runtime/orchestration/db/mutation-receipts/mutation-receipt-capacity.ts
 1 src/main/runtime/orchestration/db/mutation-receipts/mutation-receipt-store.ts
 1 src/main/runtime/orchestration/db/orchestration-connection.ts # moved from orchestration-db.ts
 4 src/main/runtime/orchestration/db/orchestration-database.ts # legacyLiveBytes: once per clean desktop quit, one page-1 pragma statement on the runtime's own connection (~0.05 ms)
-24 src/main/runtime/orchestration/db/orchestration-db.ts # sets aside a corrupt database file once at open, installs unread_worker_report_dispatches and open_bot_requests side tables and triggers, runs one-shot paired_server_access carryover migration once at database open, installs cache revision triggers, and runs one-shot ensurePostMigrationColumns and ensureRuntimeIndexesAndTriggers moved out into schema/ensure-runtime-schema-indexes.ts
+27 src/main/runtime/orchestration/db/orchestration-db.ts # sets aside a corrupt database file once at open, installs unread_worker_report_dispatches and open_bot_requests side tables and triggers, runs one-shot paired_server_access carryover migration once at database open, installs cache revision triggers, and runs one-shot ensurePostMigrationColumns and ensureRuntimeIndexesAndTriggers moved out into schema/ensure-runtime-schema-indexes.ts
 1 src/main/runtime/orchestration/db/peer-runs/peer-worker-reports.ts
 1 src/main/runtime/orchestration/db/questions/question-threads.ts
 2 src/main/runtime/orchestration/db/questions/readerless-run-questions.ts
@@ -1117,7 +1142,7 @@
 2 src/main/runtime/orchestration/db/runs/run-binding.ts
 3 src/main/runtime/orchestration/db/runs/run-coordinator-handover.ts
 1 src/main/runtime/orchestration/db/runs/run-store.ts # moved from run-lookup.ts and run-create.ts
-12 src/main/runtime/orchestration/db/schema/create-tables.ts
+20 src/main/runtime/orchestration/db/schema/create-tables.ts
 10 src/main/runtime/orchestration/db/schema/migrate-legacy-contract-storage.ts
 1 src/main/runtime/orchestration/db/schema/migrate-mailbox-pointer-enter-v33.ts
 1 src/main/runtime/orchestration/db/schema/migrate-role-mailbox-delivery-v34.ts
@@ -1146,9 +1171,9 @@
 16 src/main/runtime/orchestration/db/schema/schema-column-probes.ts
 1 src/main/runtime/orchestration/db/schema/structured-worker-orca-session-backfill.ts
 3 src/main/runtime/orchestration/db/schema/worker-dock-schema.ts # one backfill transaction when the worker dock tables are first installed at database open; later dock facts are written by triggers inside lifecycle statements that were already synchronous
-4 src/main/runtime/orchestration/db/tasks/task-start-claim.ts
-10 src/main/runtime/orchestration/db/tasks/task-status-transition.ts
-4 src/main/runtime/orchestration/db/tasks/task-store.ts
+6 src/main/runtime/orchestration/db/tasks/task-start-claim.ts
+11 src/main/runtime/orchestration/db/tasks/task-status-transition.ts
+5 src/main/runtime/orchestration/db/tasks/task-store.ts
 4 src/main/runtime/orchestration/db/worker-dispatch/worker-created-worktrees.ts
 5 src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-abandon.ts
 17 src/main/runtime/orchestration/db/worker-dispatch/worker-dispatch-outcome.ts # the same ready transaction lifts the Task block of a start seen only late, inside orchestration DB writes that were already synchronous
@@ -1610,7 +1635,8 @@
 1 src/main/updater/linux-package/updater-package-recovery.ts
 8 src/main/updater/serve-update-handoff.ts
 1 src/main/updater/update-install-exit-watchdog.ts
-2 src/main/updater/updater-events.ts
+2 src/main/updater/updater-downloaded-event.ts # TEMPORARY: removed by the updater staging PR
+2 src/main/updater/updater-events.ts # TEMPORARY: removed by the updater staging PR
 2 src/main/updater/windows-bridge-onehop/startup.ts # one-shot Windows signing-bridge startup/shutdown reusing resolveWindowsUpdateInstallDirectory and armUpdateInstallExitWatchdog (#66318)
 6 src/main/usage/scan-worker/usage-scan-worker-spawn.ts
 1 src/main/warp-themes/auto-discovered-theme-files.ts

@@ -17067,6 +17067,10 @@
           "noArgs": "No args",
           "repoCustomArgs": "Repository custom args",
           "globalCustomArgs": "Global custom args"
+        },
+        "orcaAccount": {
+          "signInAgain": "Sign in again",
+          "signIn": "Sign in to Kairo"
         }
       },
       "right": {
