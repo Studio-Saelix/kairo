@@ -40,7 +40,7 @@ describe('portable settings', () => {
     expect(unsafe.filter((key) => portable.includes(key))).toEqual([])
   })
 
-  it('accepts every default, so a file Orca writes is one it can read', () => {
+  it('accepts every default, so a file Kairo writes is one it can read', () => {
     const defaults = getDefaultSettings('/home/u')
     expect(
       PORTABLE_SETTING_KEYS.filter(

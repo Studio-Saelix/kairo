@@ -13,7 +13,7 @@ export type AgentSessionWslOfflineField = { wslOffline?: AgentSessionWslOffline 
 
 export const LAUNCH_PREPARATION_COPY = {
   launchPreparationFailed:
-    "Orca couldn't prepare {{agent}} to start on the computer running this chat.",
+    "Kairo couldn't prepare {{agent}} to start on the computer running this chat.",
   wslOffline: AUTOMATION_RUN_FAILURE_COPY.wslBridgeOffline,
   wslDriveOffline: AUTOMATION_RUN_FAILURE_COPY.wslBridgeOfflineDrive,
   wslDriveWorkspaceOffline: AUTOMATION_RUN_FAILURE_COPY.wslBridgeOfflineDriveWorkspace

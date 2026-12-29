@@ -130,10 +130,10 @@ If the phone has a stale host entry, remove it from the app and pair again.
 The phone can be inspected through the connected device tooling:
 
 ```bash
-orca browser snapshot --json
-orca browser click --element @e3 --json
-orca browser fill --element @e1 --value "ls" --json
-orca browser screenshot --json
+kairo browser snapshot --json
+kairo browser click --element @e3 --json
+kairo browser fill --element @e1 --value "ls" --json
+kairo browser screenshot --json
 ```
 
 Use `snapshot` first to find the current element refs, then click/fill those refs. After mobile file edits, Metro usually hot reloads automatically, but navigating out of and back into the session screen can be useful because it re-runs `terminal.subscribe`.
@@ -331,7 +331,7 @@ Read on every request, so behaviour can be flipped mid-session without a restart
 
 ## Connecting to Real Orca
 
-1. Start Orca desktop
+1. Start Kairo desktop
 2. In Orca, go to Settings > Mobile and scan the QR code with this app
 3. The QR encodes the connection endpoint, device token, and the desktop's public key for encryption
 

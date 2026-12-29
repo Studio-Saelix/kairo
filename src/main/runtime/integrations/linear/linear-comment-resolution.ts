@@ -63,7 +63,7 @@ export async function resolveLinearCommentParentId(
         'linear_invalid_parent',
         'The reply target is not a comment on this issue.',
         {
-          nextSteps: ['Run `orca linear issue <id> --comments --json` to list valid comment ids.']
+          nextSteps: ['Run `kairo linear issue <id> --comments --json` to list valid comment ids.']
         }
       )
     }
@@ -81,7 +81,7 @@ function linearCommentNotFound(commentId: string): LinearAgentAccessError {
     'linear_comment_not_found',
     `No Linear issue comment ${commentId} was found.`,
     {
-      nextSteps: ['Run `orca linear issue <id> --comments --json` and pass a comment `id` from it.']
+      nextSteps: ['Run `kairo linear issue <id> --comments --json` and pass a comment `id` from it.']
     }
   )
 }

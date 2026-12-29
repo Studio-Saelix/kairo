@@ -142,7 +142,7 @@ export class OrchestrationMailboxPointerHolds {
     }
   }
 
-  /** The agent exited, or Orca pressed its Stop: nothing will run the queued check. */
+  /** The agent exited, or Kairo pressed its Stop: nothing will run the queued check. */
   forgetPty(ptyId: string): void {
     for (const mailbox of this.byPtyId.get(ptyId)?.keys() ?? []) {
       this.drop(ptyId, mailbox)

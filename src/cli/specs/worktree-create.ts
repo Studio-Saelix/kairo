@@ -72,7 +72,7 @@ export const WORKTREE_CREATE_COMMAND_SPEC: CommandSpec = {
     'kairo worktree create --repo id:<repoId> --name related-task --json',
     'kairo worktree create --project github:stablyai/orca --host runtime:03ef704c-b180-4b10-998d-e28fbd5de9a3 --name benchmark --json',
     'kairo worktree create --project example-app --name add-pagination --member api --member web --json',
-    'orca worktree create --repo id:<repoId> --name linear-task --linear-issue https://linear.app/stably/issue/STA-335/test-issue --json',
+    'kairo worktree create --repo id:<repoId> --name linear-task --linear-issue https://linear.app/stably/issue/STA-335/test-issue --json',
     'kairo worktree create --repo id:<repoId> --name agent-task --agent codex --prompt "hi" --json',
     'kairo worktree create --repo id:<repoId> --name folder-child --parent-worktree folder:<folderId> --json',
     'kairo worktree create --repo id:<repoId> --name related-task --parent-worktree active --json',

@@ -7,7 +7,7 @@ import {
 } from '../structured/journal/claude-structured-item-translation'
 
 const NOT_COPIED_NOTE =
-  '[Orca: this chat is a fork. This task stayed with the original chat and does not run in this one. Do not say it is running here, and schedule it again only if the user asks.]'
+  '[Kairo: this chat is a fork. This task stayed with the original chat and does not run in this one. Do not say it is running here, and schedule it again only if the user asks.]'
 
 type ScheduleResult = { tool: string; callId: string; result: Record<string, unknown> }
 

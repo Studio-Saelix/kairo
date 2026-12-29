@@ -6,8 +6,8 @@ import type { WslAccountFacts } from './wsl-orcad-account-facts'
 export class WslDistroReplacedError extends OrcadHostUnsupportedError {
   constructor(distro: string) {
     super(
-      `${distro} was replaced, restored or imported again since Orca last used it. If it is the ` +
-        'distro you want, choose Connect for it in Settings → Remote Orca servers. If not, remove ' +
+      `${distro} was replaced, restored or imported again since Kairo last used it. If it is the ` +
+        'distro you want, choose Connect for it in Settings → Remote Kairo servers. If not, remove ' +
         'the host there. Nothing in the distro is deleted.'
     )
     this.name = 'WslDistroReplacedError'
@@ -30,7 +30,7 @@ export async function refuseReplacedDistro(
   }
   if (!account) {
     throw new Error(
-      `Orca couldn't check whether ${distro} is still the distro it last used. Nothing was changed.`
+      `Kairo couldn't check whether ${distro} is still the distro it last used. Nothing was changed.`
     )
   }
   if (!pairedKey || ownKey !== pairedKey) {

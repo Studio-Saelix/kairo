@@ -144,7 +144,7 @@ describe('orca discord CLI registration and /files/discord download streaming', 
     expect(printed).toContain('Alex wrote, 2023-11-14T22:13:20.000Z')
     expect(printed).toContain('the app DeployBot posted, 2023-11-14T22:14:20.000Z')
     expect(printed).toContain(
-      `[Orca: file ${FILE_ID}: bug.png, image/png, 2 KB; --download ${FILE_ID} saves it]`
+      `[Kairo: file ${FILE_ID}: bug.png, image/png, 2 KB; --download ${FILE_ID} saves it]`
     )
     expect(printed).toContain(`Older: --before ${OLDER_REF}`)
   })
@@ -283,7 +283,7 @@ describe('orca discord CLI registration and /files/discord download streaming', 
     }
   )
 
-  it("never blames this computer's Orca when Orca Cloud can't download", async () => {
+  it("never blames this computer's Kairo when Kairo Cloud can't download", async () => {
     const flags = { ref: MSG_REF, download: FILE_ID }
     const message = "read isn't available in discord yet."
     await expect(
@@ -293,7 +293,7 @@ describe('orca discord CLI registration and /files/discord download streaming', 
       runDiscordRead(flags, { ok: true, result: { messages: [] } })
     ).rejects.toMatchObject({
       code: 'cloud_lacks_direct_files',
-      message: "Orca Cloud didn't send the file; nothing was saved."
+      message: "Kairo Cloud didn't send the file; nothing was saved."
     })
   })
 
@@ -304,7 +304,7 @@ describe('orca discord CLI registration and /files/discord download streaming', 
     })
     await expect(runDiscordRead({ ref: 'linear:org:ENG-1' }, {})).rejects.toMatchObject({
       code: 'invalid_argument',
-      message: expect.stringContaining('orca linear')
+      message: expect.stringContaining('kairo linear')
     })
 
     vi.stubEnv('ORCA_CLI_CWD', '/remote/proj')

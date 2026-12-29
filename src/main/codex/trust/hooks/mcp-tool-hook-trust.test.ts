@@ -16,7 +16,7 @@ const { writeCodexHookInstallEffects } =
   await import('../../hooks/installation/codex-hook-install-effects')
 const { readHookTrustEntries, upsertHookTrustEntries } = await import('../toml/config-toml-trust')
 
-// Stands for the hash Codex recorded: Orca can't compute one, so any other value was invented.
+// Stands for the hash Codex recorded: Kairo can't compute one, so any other value was invented.
 const RECORDED = 'sha256:recorded-by-codex'
 const COMMAND = { type: 'command', command: 'echo hi' }
 const MCP = { type: 'mcp_tool', server: 'demo', tool: 'log', input: { level: 'info' }, timeout: 5 }

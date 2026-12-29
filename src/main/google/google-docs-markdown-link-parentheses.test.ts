@@ -13,10 +13,10 @@ it('keeps the path after nested parentheses in a link destination', async () => 
 it('links an address written in angle brackets and keeps malformed ones literal', async () => {
   expect(
     await markdownToDocText(
-      'See [Orca](<https://en.wikipedia.org/wiki/Orca_(film)>), [u](<https://x.com/a)b>), and [b](<https://x.com/b> "B").'
+      'See [Kairo](<https://en.wikipedia.org/wiki/Orca_(film)>), [u](<https://x.com/a)b>), and [b](<https://x.com/b> "B").'
     )
   ).toMatchObject({
-    text: 'See Orca, u, and b.',
+    text: 'See Kairo, u, and b.',
     spans: [
       { start: 4, end: 8, link: 'https://en.wikipedia.org/wiki/Orca_(film)' },
       { start: 10, end: 11, link: 'https://x.com/a)b' },

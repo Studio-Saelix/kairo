@@ -181,7 +181,7 @@ export class RuntimeTargetUsageReader {
       }
       throw error
     }
-    // Why null: Orca manages no accounts for these, so the reading is the target's System default.
+    // Why null: Kairo manages no accounts for these, so the reading is the target's System default.
     return { reading: isBlocked() ? null : reading, readingAccountId: null }
   }
 

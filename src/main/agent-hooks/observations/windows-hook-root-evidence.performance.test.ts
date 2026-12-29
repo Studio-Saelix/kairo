@@ -61,7 +61,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW })
   host.rows = []
   host.forks = 0
-  start(100, 1, 'Orca.exe')
+  start(100, 1, 'Kairo.exe')
   start(ROOT, 100, 'bash.exe')
   start(510, ROOT, 'bash.exe')
   host.attached = new Set([ROOT, 510])

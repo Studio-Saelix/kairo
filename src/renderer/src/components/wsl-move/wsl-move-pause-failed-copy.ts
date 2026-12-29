@@ -19,13 +19,13 @@ export function wslMovePauseFailedMessage(
   if (detail === 'window-not-saved') {
     return t(
       'wslMove.refusal.windowNotSaved',
-      'Nothing was moved, because an Orca window could not save its unsaved text in time. Try again.'
+      'Nothing was moved, because a Kairo window could not save its unsaved text in time. Try again.'
     )
   }
   if (windowTitle) {
     return t(
       'wslMove.refusal.windowNotPaused',
-      'Nothing was moved, because Orca could not pause its window “{{window}}”. Try again. If this keeps happening, close that window first.',
+      'Nothing was moved, because Kairo could not pause its window “{{window}}”. Try again. If this keeps happening, close that window first.',
       { window: windowTitle }
     )
   }
@@ -41,30 +41,30 @@ export function wslMovePauseFailedMessage(
     return names
       ? t(
           'wslMove.refusal.unknownTerminalsNamed',
-          'Nothing was moved, because Orca can’t tell which folder these terminals are in: {{names}}. Close them, then try again.',
+          'Nothing was moved, because Kairo can’t tell which folder these terminals are in: {{names}}. Close them, then try again.',
           { names }
         )
       : t(
           'wslMove.refusal.unknownTerminals',
-          'Nothing was moved, because Orca can’t tell which folder some open terminals are in. Close any floating, setup and sign-in terminals, then try again.'
+          'Nothing was moved, because Kairo can’t tell which folder some open terminals are in. Close any floating, setup and sign-in terminals, then try again.'
         )
   }
   if (pauseReason === 'exit_outside_daemon') {
     return names
       ? t(
           'wslMove.refusal.outsideTerminalsNamed',
-          'Nothing was moved, because Orca can’t tell which folder these terminals are in: {{names}}. Close them, or restart Orca to close them, then try again.',
+          'Nothing was moved, because Kairo can’t tell which folder these terminals are in: {{names}}. Close them, or restart Kairo to close them, then try again.',
           { names }
         )
       : t(
           'wslMove.refusal.outsideTerminals',
-          'Nothing was moved, because Orca can’t tell which folder some open terminals are in. Restart Orca to close them, then try again.'
+          'Nothing was moved, because Kairo can’t tell which folder some open terminals are in. Restart Kairo to close them, then try again.'
         )
   }
   if (pauseReason === 'exit_daemon_silent') {
     return t(
       'wslMove.refusal.terminalServiceSilent',
-      'Nothing was moved, because Orca’s terminal service did not answer. Try again in a minute. If this keeps happening, restart Orca.'
+      'Nothing was moved, because Kairo’s terminal service did not answer. Try again in a minute. If this keeps happening, restart Kairo.'
     )
   }
   if (pauseReason === 'exit_other_daemon') {
@@ -72,7 +72,7 @@ export function wslMovePauseFailedMessage(
   }
   return t(
     'wslMove.refusal.pauseFailed',
-    'Orca could not pause the terminals in these projects, so nothing was moved. Paused terminals start again when you open them. Try again.'
+    'Kairo could not pause the terminals in these projects, so nothing was moved. Paused terminals start again when you open them. Try again.'
   )
 }
 
@@ -81,23 +81,23 @@ function otherDaemonMessage(otherDaemon: WslMoveRefusal['otherDaemon'], t: Trans
     case 'newer':
       return t(
         'wslMove.refusal.newerTerminalService',
-        'Nothing was moved, because terminals from a newer version of Orca are still running. Reopen them from a terminal that says it was opened in a newer version, or update Orca. Then try again.'
+        'Nothing was moved, because terminals from a newer version of Kairo are still running. Reopen them from a terminal that says it was opened in a newer version, or update Kairo. Then try again.'
       )
     case 'newer-with-chats':
       return t(
         'wslMove.refusal.newerTerminalServiceChats',
-        'Nothing was moved, because a newer version of Orca is still running terminals and chats. Update Orca, or end those chats, then try again.'
+        'Nothing was moved, because a newer version of Kairo is still running terminals and chats. Update Kairo, or end those chats, then try again.'
       )
     case 'older':
       return t(
         'wslMove.refusal.olderTerminalService',
-        'Nothing was moved, because terminals from an older version of Orca are still running. Restart Orca to reconnect to them, then try again.'
+        'Nothing was moved, because terminals from an older version of Kairo are still running. Restart Kairo to reconnect to them, then try again.'
       )
     case 'unknown':
     case undefined:
       return t(
         'wslMove.refusal.unknownTerminalService',
-        'Nothing was moved, because Orca can’t tell whether another version of its terminal service is still running. Try again in a minute. If this keeps happening, restart your computer.'
+        'Nothing was moved, because Kairo can’t tell whether another version of its terminal service is still running. Try again in a minute. If this keeps happening, restart your computer.'
       )
   }
 }

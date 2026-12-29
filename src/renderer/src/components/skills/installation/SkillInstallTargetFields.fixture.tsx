@@ -125,7 +125,7 @@ export const chosenStopped = fields('distro-stopped', { choose: 'pick' })
 export const chosenConnecting = fields('connecting', { choose: 'pick' })
 export const chosenFailed = fields('failed', {
   choose: 'pick',
-  status: { detail: 'Orca’s server exited before it answered.' }
+  status: { detail: 'Kairo’s server exited before it answered.' }
 })
 export const chosenLeftoverFiles = fields('failed', {
   choose: 'pick',

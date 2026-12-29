@@ -177,7 +177,7 @@ export const BROWSER_ADVANCED_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarg
     usage: 'kairo browser set offline [--state <on|off>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'state', 'worktree'],
     notes: [
-      'If Chromium stays open after an orcad crash, run orca browser set offline --state off to reconnect or use --state on to keep it offline.'
+      'If Chromium stays open after an orcad crash, run kairo browser set offline --state off to reconnect or use --state on to keep it offline.'
     ]
   },
   {

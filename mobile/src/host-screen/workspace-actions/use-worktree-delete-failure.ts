@@ -36,11 +36,11 @@ function keptMessage(kept: WorktreeKeptCertainty): string {
   return kept === 'unconfirmed'
     ? translate(
         'hostScreen.worktreeDelete.keptUnconfirmed',
-        "Couldn't check with Git, so Orca kept the workspace."
+        "Couldn't check with Git, so Kairo kept the workspace."
       )
     : translate(
         'hostScreen.worktreeDelete.keptListed',
-        'Git lists a checkout at this path, so Orca kept the workspace.'
+        'Git lists a checkout at this path, so Kairo kept the workspace.'
       )
 }
 

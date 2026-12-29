@@ -22,7 +22,7 @@ export function publishedUsageLimitContinue(
   }
 }
 
-/** Whatever kept Orca's continue from coming, a group stops waiting for it a while after the reset. */
+/** Whatever kept Kairo's continue from coming, a group stops waiting for it a while after the reset. */
 export function groupWaitOver(
   id: string,
   cut: HostUsageLimitCut & { resetsAt: number },

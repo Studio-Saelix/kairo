@@ -1,4 +1,4 @@
-/** A move the user started that fails keeps the bridge online: Orca may never try that distro itself. */
+/** A move the user started that fails keeps the bridge online: Kairo may never try that distro itself. */
 import type { WslMovePreview, WslMoveResult } from '#shared/wsl-move/wsl-move-driver-types'
 import { classifyWslMoveOutcome } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-outcome'
 import {

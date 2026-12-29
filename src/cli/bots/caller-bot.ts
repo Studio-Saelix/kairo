@@ -3,7 +3,7 @@ import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-metho
 import { callerChat } from '../automations/automation-caller-chat'
 import type { HandlerContext } from '../dispatch/dispatch'
 
-/** The bot whose chat runs this command; null outside one, or when Orca can't say. */
+/** The bot whose chat runs this command; null outside one, or when Kairo can't say. */
 export async function readCallerBot(
   client: HandlerContext['client']
 ): Promise<BotRosterEntry | null> {

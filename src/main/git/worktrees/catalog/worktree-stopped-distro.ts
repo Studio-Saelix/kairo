@@ -55,7 +55,7 @@ export async function confirmedStoppedDistro(path: string): Promise<string | und
   return blocked?.state === 'stopped' ? blocked.distro : undefined
 }
 
-/** The distro a look at `path` would start; true when its drive may lead into one Orca can't name. */
+/** The distro a look at `path` would start; true when its drive may lead into one Kairo can't name. */
 export async function distroKeptStopped(path: string): Promise<string | true | null> {
   if (await isOnUnclassifiedDrive(path)) {
     return (await mayStartStoppedDistro()) || null

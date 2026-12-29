@@ -21,7 +21,7 @@ status store.
 - Copilot's `error`, which ends a working row at once, and its `blocked`, which takes one at once.
   While it reports `blocked`, a finished tool's hook doesn't clear the row's wait, and while it reports
   its turn open, a subagent's `Stop` doesn't end the row,
-- Claude's open approval or question on a host without Orca's `PermissionRequest` hook (below), which takes a
+- Claude's open approval or question on a host without Kairo's `PermissionRequest` hook (below), which takes a
   working row after 1.5 seconds. It belongs to that one dialog: a tool's hook doesn't clear it, since the
   asked call may be a twin whose own hook has yet to land. Claude's next report ends it, which comes before the
   asked tool's result, as does a turn end or the next prompt. After that only Claude's next report of a dialog
@@ -32,13 +32,13 @@ The next hook event takes the pane back. The rule lives in
 `src/shared/program-status/`.
 
 Claude ignores `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS` while its settings have a `PermissionRequest`
-hook, whatever tool it is for. So on a host that turns the variable on (Orca's Claude environment, Orca's own
-environment or the login shell), Orca leaves its hook out of Claude's settings, its accounts' and `orca-status-hooks`,
+hook, whatever tool it is for. So on a host that turns the variable on (Kairo's Claude environment, Kairo's own
+environment or the login shell), Kairo leaves its hook out of Claude's settings, its accounts' and `orca-status-hooks`,
 and takes waits from Claude's own report (above). Everywhere else the hook stays and that report changes nothing.
 
 Without the hook, a session outside bypass mode shows that it waits but has no approval card, and a coordinator
-can't answer a worker's prompt. Orca touches only its own hook: another app's, or a `deny` or `ask` rule for Bash, Edit
-or Read, still turns the variable off. SSH and WSL hosts keep the hook. A changed shell profile counts from Orca's
+can't answer a worker's prompt. Kairo touches only its own hook: another app's, or a `deny` or `ask` rule for Bash, Edit
+or Read, still turns the variable off. SSH and WSL hosts keep the hook. A changed shell profile counts from Kairo's
 next start.
 
 The variable lifts more than the prompt before removals such as `rm`: with Claude in Chrome it also skips the
@@ -51,9 +51,9 @@ It comes only from the OSC 7501 channel, lives in `server/program-status/facet-s
 attached to rows at publish time, and never sets state; it only lets Claude and Copilot rows keep theirs. What each surface shows is decided by
 one resolver, `src/shared/program-status/presentation.ts`.
 
-**tmux:** tmux drops OSC 7501 by default, so only hooks reach Orca. Copilot wraps its reports for tmux;
+**tmux:** tmux drops OSC 7501 by default, so only hooks reach Kairo. Copilot wraps its reports for tmux;
 with `set -g allow-passthrough on` in the user's tmux config they arrive (live, 1.0.129, tmux 3.8). Other
-agents weren't checked. Orca doesn't set it, because it lets any program in that tmux pass sequences through.
+agents weren't checked. Kairo doesn't set it, because it lets any program in that tmux pass sequences through.
 
 ## OSC 7501 support matrix
 
@@ -69,7 +69,7 @@ terminal answered queries the way Orca does.
 
 ### Agents that send OSC 7501
 
-| Agent                              | Verified                                 | Probe                                      | Kinds                                        | `msg` content                                                  | Children                        | Orca integration                                        |
+| Agent                              | Verified                                 | Probe                                      | Kinds                                        | `msg` content                                                  | Children                        | Kairo integration                                        |
 | ---------------------------------- | ---------------------------------------- | ------------------------------------------ | -------------------------------------------- | -------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------- |
 | Claude Code (`claude`) ¹           | ✅ live, 2.1.355 (since 2.1.295)         | required                                   | all three                                    | task summary, "approve Write: …", "answer: Q? (A · B)", errors | ✅ subagents, background shells | hooks                                                   |
 | Codex (`codex`)                    | ✅ live, 0.179.0                         | sends without asking                       | permission seen; question and auth in source | none                                                           | —                               | hooks                                                   |
@@ -90,7 +90,7 @@ terminal answered queries the way Orca does.
 
 ### Agents that didn't send OSC 7501 when last checked
 
-| Agent                                              | Checked                                   | Orca integration           |
+| Agent                                              | Checked                                   | Kairo integration           |
 | -------------------------------------------------- | ----------------------------------------- | -------------------------- |
 | Gemini (`gemini`)                                  | source, 0.74.1 (2026-12-24)               | hooks                      |
 | Kilocode (`kilo`)                                  | installed package and source (2026-11-17) | —                          |
@@ -111,7 +111,7 @@ paints, a client answers for a remote Orca host only when that host advertises
 `terminal.program-status.v1`.
 
 ² OpenCode's root record covers the visible session, and its child records are other open sessions,
-not subagents. Orca ignores them.
+not subagents. Kairo ignores them.
 
 
 ## Kairo ownership and compatibility identifiers
@@ -149,7 +149,7 @@ Not today. OSC 7501 has no field for the prompt, tool input, assistant reply, mo
 session id. Native chat, resume, sidebar previews and notification text all need those. An agent
 can move to OSC 7501 only once its OSC 7501 output, or another channel, carries the same data.
 
-Events Orca no longer installs, because the rows are the same without them: Antigravity
+Events Kairo no longer installs, because the rows are the same without them: Antigravity
 `PostInvocation`, and Copilot `subagentStart`, `subagentStop` and `preCompact`. The listener still
 accepts them from older installs. Copilot's `permissionRequest` looks redundant and is not: when
 tools run in parallel, it is what puts the tool awaiting approval on the row.

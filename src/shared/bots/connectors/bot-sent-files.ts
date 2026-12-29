@@ -1,4 +1,4 @@
-// The files an assistant sent to its chat app while it worked, as the row its Orca chat keeps of the send.
+// The files an assistant sent to its chat app while it worked, as the row its Kairo chat keeps of the send.
 import * as z from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import type { AgentJournalStatusItem } from '../../agent-session/journal/agent-session-journal-types'

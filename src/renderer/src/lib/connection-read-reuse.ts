@@ -1,4 +1,4 @@
-// The one rule for when a bot's connection information, read from Orca Cloud, is shown again without
+// The one rule for when a bot's connection information, read from Kairo Cloud, is shown again without
 // asking: for five minutes, unless a setup is unfinished or broken, was started lately, or something
 // changed since the answer was asked for.
 import {

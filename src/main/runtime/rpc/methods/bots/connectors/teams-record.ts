@@ -65,7 +65,7 @@ export async function recordTeams(
         return withSeen(bot, stillConnected(botId, change.seen, change.asked), change.domain)
       }
       disconnectedAt.set(`${botId}:${change.remove}`, ++disconnects)
-      // Written even with no such row (an older Orca drops them): its people go with this write.
+      // Written even with no such row (an older Kairo drops them): its people go with this write.
       return {
         teamsCompanies: botTeamsCompanies(bot).filter((link) => link.companyId !== change.remove)
       }

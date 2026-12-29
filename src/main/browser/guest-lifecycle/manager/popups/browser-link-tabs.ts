@@ -5,7 +5,7 @@ import { mintBrowserPageInitialReferrer } from '../../browser-page-initial-refer
 import type { BrowserPageEvents } from '../../page-activity/browser-page-events'
 import type { BrowserGuestLookup } from '../registration/browser-guest-directory'
 
-/** A link a headless serve page asked to open as an Orca tab beside it. */
+/** A link a headless serve page asked to open as a Kairo tab beside it. */
 export type OffscreenBrowserTabOpenRequest = {
   worktreeId: string
   profileId: string | null
@@ -18,7 +18,7 @@ export type OffscreenBrowserTabOpenRequest = {
 
 type OpenLinkInTab = (url: string, activate: boolean, httpReferrer?: Electron.Referrer) => void
 
-/** Opens a page's link as an Orca tab, in the window showing the page or beside a headless one. */
+/** Opens a page's link as a Kairo tab, in the window showing the page or beside a headless one. */
 export class BrowserLinkTabs {
   private offscreenTabOpener: ((request: OffscreenBrowserTabOpenRequest) => void) | null = null
 
@@ -63,7 +63,7 @@ export class BrowserLinkTabs {
   ): boolean {
     const renderer = this.guests.rendererForPage(browserTabId)
     const open: OpenLinkInTab | null = renderer
-      ? // The renderer owns Orca's tab model; forward the validated URL for materialization.
+      ? // The renderer owns Kairo's tab model; forward the validated URL for materialization.
         (url, activateTab, referrer) => {
           this.inputCredit.consume(browserTabId)
           const referrerToken = referrer

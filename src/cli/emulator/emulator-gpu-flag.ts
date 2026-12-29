@@ -28,13 +28,13 @@ export async function readAndroidGpuFlag(
   if (!runtime.reachable) {
     throw new RuntimeClientError(
       'runtime_unavailable',
-      'Orca could not verify --gpu support, so nothing was started. Retry when the host is reachable.'
+      'Kairo could not verify --gpu support, so nothing was started. Retry when the host is reachable.'
     )
   }
   if (!runtime.capabilities?.includes(EMULATOR_ANDROID_GPU_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This Orca host does not support --gpu, so nothing was started. Update Orca on that host, or omit --gpu.'
+      'This Kairo host does not support --gpu, so nothing was started. Update Kairo on that host, or omit --gpu.'
     )
   }
   return { gpu, preflightRuntimeId: runtime.runtimeId }

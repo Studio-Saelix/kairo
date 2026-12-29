@@ -173,7 +173,7 @@ export class OscLinkProvider implements ILinkProvider {
     };
   }
 
-  // Orca: rows an application wrapped itself, matched by URI and `id` because without an `id`
+  // Kairo: rows an application wrapped itself, matched by URI and `id` because without an `id`
   // each OSC 8 sequence gets its own link id. Only visible rows are read.
   private _getSiblingRanges(range: IBufferRange, linkData: IOscLinkData): IBufferRange[] {
     const firstY = this._bufferService.buffer.ydisp + 1;

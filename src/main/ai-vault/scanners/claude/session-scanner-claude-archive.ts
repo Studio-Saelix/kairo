@@ -22,7 +22,7 @@ const CLAUDE_SESSION_UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
 const ARCHIVE_MARKER_BYTES = 4096
 const ARCHIVE_LOOKUP_CONCURRENCY = 4
 const PROMPT_TAIL_BYTES = 64 * 1024
-// Prompts sent through the Claude SDK, as Orca's own chats do, also unarchive a session.
+// Prompts sent through the Claude SDK, as Kairo's own chats do, also unarchive a session.
 const PROMPT_TURN_ORIGINS = new Set<unknown>([undefined, 'human', 'sdk', 'unknown'])
 const LEGACY_NON_PROMPT = /^(?:<[a-z][\w-]*[\s>]|\[Request interrupted by user[^\]]*\])/
 

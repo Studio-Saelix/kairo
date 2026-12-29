@@ -1,4 +1,4 @@
-// Runtime registration wiring MuseMspSessionAdapter into Orca's structured-agent host.
+// Runtime registration wiring MuseMspSessionAdapter into Kairo's structured-agent host.
 
 import { MuseMspAtRestCommandCatalog } from '../../../muse/msp/msp-model-catalog'
 import { museMspLaunchPart } from '../../../muse/msp/msp-launch'

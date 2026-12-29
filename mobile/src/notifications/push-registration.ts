@@ -286,7 +286,7 @@ export async function unregisterPushForRemovedHost(hostId: string): Promise<() =
 
 // Provider token rollover invalidates delivery, so refresh every connected host immediately.
 export function startPushTokenSync(): () => void {
-  // Orca no longer sends icon counts; opening the app clears one an earlier version left behind.
+  // Kairo no longer sends icon counts; opening the app clears one an earlier version left behind.
   let stopAppState: (() => void) | undefined
   if (Platform.OS === 'ios') {
     if (AppState.currentState === 'active') {

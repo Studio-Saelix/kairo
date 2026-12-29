@@ -99,7 +99,7 @@ describe("a project move's pause of a crashed chat", () => {
   })
 })
 
-it('holds an automatic move for a chat Orca continues once its usage limit resets', async () => {
+it('holds an automatic move for a chat Kairo continues once its usage limit resets', async () => {
   const { current, host, rest, setEnabled } = await relaunchedChat()
   const { workspaceId } = current.store.getConversation(SESSION)!.location
   await rest()

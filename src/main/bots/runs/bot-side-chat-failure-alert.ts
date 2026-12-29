@@ -1,5 +1,5 @@
 // Tells a bot's Home Chat once when one of its side chats has a turn fail (or die with its
-// provider) and Orca will not rerun it. Derived from the failure event and journal with no stored state.
+// provider) and Kairo will not rerun it. Derived from the failure event and journal with no stored state.
 import { createHash } from 'node:crypto'
 import {
   formatOrcaSessionAddress,

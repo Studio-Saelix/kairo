@@ -66,8 +66,8 @@ const SERVER_CALLS: ReadonlySet<string> = new Set([
   'orchestration.workerList',
   'orchestration.requestShow'
 ])
-// A start goes to a server only by --on; a remote Dispatch it names (--retry-of) stays this Orca's claim to check.
-// A check reads mail on this Orca only: a server too old to know the Dispatch it names would take other mail.
+// A start goes to a server only by --on; a remote Dispatch it names (--retry-of) stays this Kairo's claim to check.
+// A check reads mail on this Kairo only: a server too old to know the Dispatch it names would take other mail.
 const STAYS_HERE = new Set(['orchestration.workerStart', 'orchestration.check'])
 
 type Values = Record<string, unknown>
@@ -220,7 +220,7 @@ async function routeServerCall(
         : error
     }))
   ) {
-    // Local receipts and older paired servers stay on this Orca's ordinary path.
+    // Local receipts and older paired servers stay on this Kairo's ordinary path.
     return LOCAL
   }
   if (request.method === 'orchestration.workerStart') {

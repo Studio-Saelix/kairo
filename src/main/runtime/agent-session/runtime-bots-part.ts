@@ -57,9 +57,9 @@ import { ConnectorCloudLink } from './bots/connector-cloud-link'
 import type { RuntimeBots, RuntimeBotsDeps } from './runtime-bots-contract'
 
 export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
-  /** Phones opened by sign-in; null on a host without Orca Cloud. */
+  /** Phones opened by sign-in; null on a host without Kairo Cloud. */
   phoneAccess: Pick<PhoneAccountAccess, 'renew' | 'phones' | 'teammates'> | null = null
-  /** This host's signed-in Orca Cloud calls, set where its connector installs. */
+  /** This host's signed-in Kairo Cloud calls, set where its connector installs. */
   botCloudAuth: BotInviteCloudCall | null = null
   /** The host's access requests; null on a host without a connector. */
   botAccessWatch: Pick<BotAccessRequestWatch, 'list' | 'answered'> | null = null
@@ -297,14 +297,14 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
     this.questions.start(db, notices)
   }
 
-  // Outside conversations and Orca Cloud
+  // Outside conversations and Kairo Cloud
 
   /** The connector seam; null (no store) refuses every connector call. */
   getExternalConversationSeam(): ExternalConversationSeam | null {
     return this.externalConversations.current()
   }
 
-  /** Posts the owner's Orca-typed messages to their bot chats' Slack threads; null without a store. */
+  /** Posts the owner's Kairo-typed messages to their bot chats' Slack threads; null without a store. */
   getSlackMirror(): SlackMirror | null {
     return this.externalConversations.slackMirror()
   }
@@ -323,7 +323,7 @@ export class RuntimeBotsPart implements RuntimeBots, BotMessagingHosts {
     void this.botItems.slackDrain?.onUnlinked(dropped)
   }
 
-  /** Null in `orca serve` and in builds without cloud auth. */
+  /** Null in `kairo serve` and in builds without cloud auth. */
   getConnectorCloud(): ConnectorCloud | null {
     return this.connectorCloud.current()
   }

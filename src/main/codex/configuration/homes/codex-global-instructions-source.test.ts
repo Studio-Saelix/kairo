@@ -119,7 +119,7 @@ it.skipIf(process.platform === 'win32')(
   }
 )
 
-it('refreshes Orca-owned instructions when the configured home changes and keeps account-owned files', () => {
+it('refreshes Kairo-owned instructions when the configured home changes and keeps account-owned files', () => {
   const customHome = join(userDataDir, 'codex-accounts-backup')
   const account = join(userDataDir, 'account')
   const ownAccount = join(userDataDir, 'own-account')

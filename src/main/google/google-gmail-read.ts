@@ -328,7 +328,7 @@ export async function downloadGmailAttachment(
   })
   const bytes = await gmailAttachmentBytes(answer)
   if (!bytes) {
-    throw new GoogleToolError('Google answered in a shape Orca does not understand.')
+    throw new GoogleToolError('Google answered in a shape Kairo does not understand.')
   }
   assertFits(bytes.length)
   return { ...attachment, bytes }

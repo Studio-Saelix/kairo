@@ -441,7 +441,7 @@ export class MouseService implements IMouseService {
       requestedEvents.mousedrag = null;
     } else {
       requestedEvents.mousedrag ??= eventListeners.mousedrag;
-      // Orca: apps re-send ?1000h ?1002h ?1003h mid-press, and ?1000h alone drops the held drag.
+      // Kairo: apps re-send ?1000h ?1002h ?1003h mid-press, and ?1000h alone drops the held drag.
       if (ctx.mouseupListener.value && !ctx.mousedragListener.value) {
         ctx.mousedragListener.value = addDisposableListener(this._getListenerDocument(ctx), 'mousemove', requestedEvents.mousedrag);
       }
@@ -549,7 +549,7 @@ export class MouseService implements IMouseService {
       if (this._mouseStateService.isDefaultEncoding) {
         this._coreService.triggerBinaryEvent(report);
       } else {
-        // Orca: a left press or wheel clears the selection like typing; hover and right-click keep it for copy.
+        // Kairo: a left press or wheel clears the selection like typing; hover and right-click keep it for copy.
         const clearsSelection = e.button === CoreMouseButton.WHEEL || (e.button === CoreMouseButton.LEFT && e.action === CoreMouseAction.DOWN);
         this._coreService.triggerDataEvent(report, true, !clearsSelection);
       }

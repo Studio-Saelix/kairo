@@ -121,7 +121,7 @@ export async function getFolderWorkspaceMissingRepoError(
     const serverFlag = followUpServerFlag(flags)
     return new RuntimeClientError(
       'invalid_argument',
-      `This folder workspace is not a Git repository, and Kairo has no Git repositories registered under ${read.folderWorkspace.folderPath}. Add one with orca repo add --path <repository path>${serverFlag ? ` ${serverFlag}` : ''}, then pass --repo.`,
+      `This folder workspace is not a Git repository, and Kairo has no Git repositories registered under ${read.folderWorkspace.folderPath}. Add one with kairo repo add --path <repository path>${serverFlag ? ` ${serverFlag}` : ''}, then pass --repo.`,
       data
     )
   }

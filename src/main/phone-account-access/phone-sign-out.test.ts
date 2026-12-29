@@ -1,4 +1,4 @@
-// What the computer asks of Orca Cloud when a phone is removed, or its own sign-in ends.
+// What the computer asks of Kairo Cloud when a phone is removed, or its own sign-in ends.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

@@ -16,7 +16,7 @@ const EVENT_TYPES = [
 const DWELL_MS = 60_000
 // gh misses events until its stream attaches, so only reads made after this count as covered.
 const ATTACH_MS = 5_000
-// Bounds how long a listener can outlive a crashed Orca.
+// Bounds how long a listener can outlive a crashed Kairo.
 const LISTEN_MS = 10 * 60_000
 // Older gh, no preview access, or no free subscription: keep polling and ask again later.
 const UNAVAILABLE_PAUSE_MS = 30 * 60_000

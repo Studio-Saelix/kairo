@@ -49,7 +49,7 @@ export type AcpStructuredSessionAdapterDeps = {
     sentAt?: number | null
   }>
   readProcessStartTime?: (pid: number) => Promise<number | null>
-  /** Whether Orca's model catalog for the chat, listed by a fresh process, includes `model`. */
+  /** Whether Kairo's model catalog for the chat, listed by a fresh process, includes `model`. */
   freshlyListsModel?: (sessionId: string, model: string) => Promise<boolean>
   /** Whether `sessionId` currently holds an active orchestration worker dispatch. */
   hasActiveWorkerDispatch?: (sessionId: string) => boolean

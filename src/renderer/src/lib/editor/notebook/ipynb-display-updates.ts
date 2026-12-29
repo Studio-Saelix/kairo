@@ -174,7 +174,7 @@ export function applyNotebookOutput(
   return next
 }
 
-/** Replaces only displays the document still holds as Orca wrote them, never edited or cleared ones. */
+/** Replaces only displays the document still holds as Kairo wrote them, never edited or cleared ones. */
 function replaceDisplays<T>(
   cell: IpynbCell,
   run: CellRun,

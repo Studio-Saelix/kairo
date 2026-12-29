@@ -28,7 +28,7 @@ function keep<V>(map: Map<string, V>, key: string, value: V): void {
 
 /** Keeps the requests a starting turn answers, more of which may join it, for its interim replies. */
 export function noteLarkTurn(externalId: string, at: number, requests: readonly string[]): void {
-  // None for a turn that no message opened, such as one typed in Orca.
+  // None for a turn that no message opened, such as one typed in Kairo.
   if (requests.length > 0) {
     // Told again under another date, it still has those that joined it.
     const known = turnsOf(externalId).findLast(([, ids]) => ids[0] === requests[0])?.[1] ?? []
@@ -63,7 +63,7 @@ export function larkRequests(
   { conversation, fill }: Pick<JournalConnectorReplyRow, 'conversation'> & { fill: AnswerFill },
   ids: readonly string[]
 ): readonly string[] {
-  // An interim reply's id is Orca's own, so its requests are those of its turn.
+  // An interim reply's id is Kairo's own, so its requests are those of its turn.
   if (ids.some(isLocalDirectDeliveryId)) {
     const noted = turns.get(`${conversation.externalId}\0${fill.turnStartedAt}`) ?? []
     return noted.length > MAX_REQUESTS ? [] : noted

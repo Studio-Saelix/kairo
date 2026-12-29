@@ -329,7 +329,7 @@ export function setBunDaemonFailureHandler(handler: BunDaemonFailureHandler | nu
   bunDaemonFailureHandler = handler
 }
 
-/** Null where the daemon has no switch of its own, such as in `orca serve` and on servers. */
+/** Null where the daemon has no switch of its own, such as in `kairo serve` and on servers. */
 export function getBunDaemonFailureHandler(): BunDaemonFailureHandler | null {
   return bunDaemonFailureHandler
 }

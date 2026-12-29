@@ -29,7 +29,7 @@ export type EmulatorDropDevice = {
 
 export type DroppedFiles = {
   paths: string[]
-  /** Where an Orca drag came from; absent for files dropped from outside Orca on this computer. */
+  /** Where a Kairo drag came from; absent for files dropped from outside Kairo on this computer. */
   sourceHostId?: ExecutionHostId
   /** Why other files of the same drop could not be read. */
   failures?: string[]

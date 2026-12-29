@@ -176,7 +176,7 @@ it('follows a held Stop to the key its pane moved to', async () => {
   })
 })
 
-it('saves the held turn with its reply when Orca quits', async () => {
+it('saves the held turn with its reply when Kairo quits', async () => {
   osc('working')
   await stop()
   const statusPath = server.lastStatusPath!

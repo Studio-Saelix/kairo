@@ -61,6 +61,6 @@ export function withAutomationRerunContext(
   return [
     text,
     '',
-    `[Orca: this retries run ${run.rerun.originalRunId}, which was for ${due}. ${zone} Read dates such as "today" or "yesterday" in the instructions from that time, not from now.]`
+    `[Kairo: this retries run ${run.rerun.originalRunId}, which was for ${due}. ${zone} Read dates such as "today" or "yesterday" in the instructions from that time, not from now.]`
   ].join('\n')
 }

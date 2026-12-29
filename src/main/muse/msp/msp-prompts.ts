@@ -1,4 +1,4 @@
-// Interactive MSP userInput questions and multi-stage approvals, mapped to Orca timeline prompts.
+// Interactive MSP userInput questions and multi-stage approvals, mapped to Kairo timeline prompts.
 
 import type {
   AgentJournalApprovalItem,
@@ -215,7 +215,7 @@ export class MuseMspPrompts {
     if (this.open.has(requestKey)) {
       return []
     }
-    // Disarm Muse's autoResolutionMs countdown immediately so Orca UI/mobile/bot users never get timed out.
+    // Disarm Muse's autoResolutionMs countdown immediately so Kairo UI/mobile/bot users never get timed out.
     if (req.autoResolutionMs !== undefined) {
       void this.connection
         .notify('userInput/engaged', {

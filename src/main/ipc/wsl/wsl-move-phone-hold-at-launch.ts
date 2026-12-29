@@ -8,7 +8,7 @@ import { readPersistedPairedDevices } from '../../runtime/rpc/server/pairing/dev
 import { PhoneHoldStart } from './wsl-move-phone-hold-start'
 import { relayedPhoneHold } from './wsl-move-relayed-phones'
 
-/** Whether a phone will hold Orca's own moves, read from disk before the pairing server loads. */
+/** Whether a phone will hold Kairo's own moves, read from disk before the pairing server loads. */
 export async function phoneHoldsWslMoves(userDataPath: string): Promise<boolean> {
   const holdStart = new PhoneHoldStart(userDataPath)
   // The pairing server's own path, which can differ from `userDataPath`.

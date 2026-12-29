@@ -80,7 +80,7 @@ async function askHost(held: HeldSkillReceipt, call: WslHostSkillCall): Promise<
     if (handoversUnderWay.has(held.operationId)) {
       return 'unknown'
     }
-    // First: an install that outlived Orca could otherwise finish right after the host's "no".
+    // First: an install that outlived Kairo could otherwise finish right after the host's "no".
     const reply = await call('skills.cancelInstall', { operationId: held.operationId })
     if (cancelReplySchema.parse(reply).cancelled) {
       return 'unknown'
@@ -181,7 +181,7 @@ export class SkillKeptForWslHostError extends Error {
   constructor(
     readonly distro: string,
     readonly reason: 'host-owns' | 'stopped' | 'unknown',
-    /** The install record Orca could not read, so the user can free, repair or delete it. */
+    /** The install record Kairo could not read, so the user can free, repair or delete it. */
     readonly unreadableRecord?: string
   ) {
     super(`skill-removal-kept-for-wsl-host-${reason}`)

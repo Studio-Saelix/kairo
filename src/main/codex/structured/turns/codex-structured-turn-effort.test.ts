@@ -63,7 +63,7 @@ it.each([
   ['a level above the model runs as its highest', row(LEVELS_TO_XHIGH, 'medium'), 'max', 'xhigh'],
   ['reasoning off is kept', row(LEVELS, 'medium'), 'none', 'none'],
   ['an unsupported ultra runs as the model default', row(LEVELS, 'medium'), 'ultra', 'medium'],
-  ['a level Orca does not know is kept', row(LEVELS, 'medium'), 'turbo', 'turbo'],
+  ['a level Kairo does not know is kept', row(LEVELS, 'medium'), 'turbo', 'turbo'],
   ['a supported effort is kept', row(LEVELS, 'medium'), 'high', 'high'],
   ['unknown levels keep the pick', { defaultReasoningEffort: 'medium' }, 'minimal', 'minimal'],
   ['an unlisted model keeps the pick', null, 'minimal', 'minimal'],

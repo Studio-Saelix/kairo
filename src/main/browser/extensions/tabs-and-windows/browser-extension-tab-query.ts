@@ -188,7 +188,7 @@ function compileTabQueryUrlPattern(pattern: string): TabUrlMatcher | null {
   if (rest === '' || isStandard !== (separator === '://')) {
     return null
   }
-  // Orca loads all extensions with allowFileAccess: false, so file:// URLs never match.
+  // Kairo loads all extensions with allowFileAccess: false, so file:// URLs never match.
   if (scheme === 'file') {
     return () => false
   }
@@ -256,7 +256,7 @@ function windowMatches(
   return flag === undefined || (wanted !== null && windowId === wanted) === flag
 }
 
-/** chrome.tabs.query semantics for the fields Orca owns (url/title, window, activation, status). */
+/** chrome.tabs.query semantics for the fields Kairo owns (url/title, window, activation, status). */
 export function matchesOrcaTabQuery(
   tab: chrome.tabs.Tab,
   query: OrcaTabQuery,

@@ -226,7 +226,7 @@ export function readRequestsLine(read: readonly ReadBotRequest[], mailbox: strin
     )
     .join(', ')
   const more = read.length > LISTED ? ` (+${read.length - LISTED} more)` : ''
-  return `Incoming requests you already read there and haven't answered: ${shown}${more}. They are not sent again: read them in full with \`orca orchestration inbox --terminal ${mailbox} --full\`. They may already be done, so check before redoing any; answer each with \`orca orchestration reply --id <msg> --body '<answer>'\`.`
+  return `Incoming requests you already read there and haven't answered: ${shown}${more}. They are not sent again: read them in full with \`kairo orchestration inbox --terminal ${mailbox} --full\`. They may already be done, so check before redoing any; answer each with \`kairo orchestration reply --id <msg> --body '<answer>'\`.`
 }
 
 /** Call before the replaced Chat's Runs move, while they still name it. Requests that could not move

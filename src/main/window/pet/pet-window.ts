@@ -27,7 +27,7 @@ const CRASH_WINDOW_MS = 60_000
 export type PetWindowOptions = {
   readAnchor: () => PetWindowAnchor | null
   saveAnchor: (anchor: PetWindowAnchor) => void
-  /** The page keeps failing; the caller should put the pet back inside Orca. */
+  /** The page keeps failing; the caller should put the pet back inside Kairo. */
   onUnusable: () => void
 }
 
@@ -136,7 +136,7 @@ export class PetWindow {
   private create(): void {
     const mac = process.platform === 'darwin'
     const window = new BaseWindow({
-      title: 'Orca Pet',
+      title: 'Kairo Pet',
       width: 1,
       height: 1,
       show: false,
@@ -158,7 +158,7 @@ export class PetWindow {
     })
     window.setAlwaysOnTop(true, 'floating')
     if (mac) {
-      // Why skipTransformProcessType: the default turns Orca into a Dock-less accessory app.
+      // Why skipTransformProcessType: the default turns Kairo into a Dock-less accessory app.
       window.setVisibleOnAllWorkspaces(true, {
         visibleOnFullScreen: true,
         skipTransformProcessType: true

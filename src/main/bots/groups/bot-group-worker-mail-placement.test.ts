@@ -89,7 +89,7 @@ function releaseRoom({ threadId, elsewhere }: { threadId?: string; elsewhere?: s
       subject: type,
       type
     })
-  /** Scout's running turn asks Writer, as `orca orchestration send --to bot:Writer` does. */
+  /** Scout's running turn asks Writer, as `kairo orchestration send --to bot:Writer` does. */
   const askWriter = (operationId: string) => {
     const request = {
       fromBotId: 'scout',

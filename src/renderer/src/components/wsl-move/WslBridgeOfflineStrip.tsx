@@ -115,7 +115,7 @@ export function WslBridgeOfflineStrip({
           ) : null}
           {step === 'noDrivePath' ? (
             <Button type="button" size="xs" variant="outline" onClick={project.onRemove}>
-              {t('wslMove.offline.remove', 'Remove from Orca…')}
+              {t('wslMove.offline.remove', 'Remove from Kairo…')}
             </Button>
           ) : null}
           <WslBridgeOfflineMenu project={project} align="end">
@@ -175,7 +175,7 @@ export function WslBridgeOfflineDriveProjectStrip({
             </Button>
           ))}
           <Button type="button" size="xs" variant="outline" onClick={onRemove}>
-            {t('wslMove.offline.remove', 'Remove from Orca…')}
+            {t('wslMove.offline.remove', 'Remove from Kairo…')}
           </Button>
         </>
       }

@@ -137,7 +137,7 @@ export function buildZcodeProviderRuntimeHeadersReply(
       routedModel,
       response: {
         headersApplied: false,
-        errorMessage: 'No ZCode Coding Plan credentials available in Orca'
+        errorMessage: 'No ZCode Coding Plan credentials available in Kairo'
       }
     }
   }

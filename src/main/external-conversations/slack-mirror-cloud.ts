@@ -159,7 +159,7 @@ export async function postSlackMirrorMessage(
   return slackMirrorCall(call, '', post, SlackMirrorPostResponse)
 }
 
-// Orca Cloud takes 1 MiB a request, and base64 makes a file a third larger.
+// Kairo Cloud takes 1 MiB a request, and base64 makes a file a third larger.
 const HTML_MAX_BYTES = 768 * 1024
 
 async function stageFiles(

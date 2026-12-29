@@ -1,6 +1,6 @@
 import { Window } from 'happy-dom'
 
-/** The part of jsdom xterm's tests use, on the DOM Orca's own tests already install. */
+/** The part of jsdom xterm's tests use, on the DOM Kairo's own tests already install. */
 export class JSDOM {
   readonly window: Window
 

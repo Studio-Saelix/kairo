@@ -23,7 +23,7 @@ export const GITHUB_MARK_PR_READY_UPDATE_REQUIRED_MESSAGE =
   'Marking a pull request ready requires a newer Kairo server. Update the server and try again.'
 export const GITHUB_SUBMIT_PR_REVIEW_RUNTIME_CAPABILITY = 'github.submitPRReview.v1' as const
 export const GITHUB_SUBMIT_PR_REVIEW_UPDATE_REQUIRED_MESSAGE =
-  'Submitting a review requires a newer Orca server. Update the server and try again.'
+  'Submitting a review requires a newer Kairo server. Update the server and try again.'
 export const GITLAB_READY_FOR_REVIEW_RUNTIME_CAPABILITY =
   'gitlab.updateMR.readyForReview.v1' as const
 export const GITLAB_READY_FOR_REVIEW_UPDATE_REQUIRED_MESSAGE =

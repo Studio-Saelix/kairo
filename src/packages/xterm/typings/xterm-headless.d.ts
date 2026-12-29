@@ -644,7 +644,7 @@ declare module '@xterm/headless' {
    * The class that represents an xterm.js terminal.
    */
   export class Terminal implements IDisposable {
-    /** Orca: the faster parser, off by default. Applies to every terminal in the process from its next write. */
+    /** Kairo: the faster parser, off by default. Applies to every terminal in the process from its next write. */
     static setFastPath(on: boolean): void;
 
     /**
@@ -899,7 +899,7 @@ declare module '@xterm/headless' {
      * {@link buffer} to reflect the change in the write.
      */
     write(data: string | Uint8Array, callback?: (() => void) & {
-      /** Orca: a throwing handler discarded this write before parsing completed. */
+      /** Kairo: a throwing handler discarded this write before parsing completed. */
       onWriteFailure?: (error: unknown) => void;
     }): void;
 

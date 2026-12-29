@@ -153,7 +153,7 @@ function inlineNodes(nodes: HtmlNode[], target: BodyTarget, marks: AdfMark[] = [
       const link = href ? [{ type: 'link', attrs: { href } }] : []
       const label = inlineNodes(children, target, [...marks, ...link])
       const shown = rawText(node).trim()
-      // Orca opens no other kind of link, so its address stays readable, as in `Share (file://srv/a)`.
+      // Kairo opens no other kind of link, so its address stays readable, as in `Share (file://srv/a)`.
       return href ||
         /^(?:#|$)/.test(address) ||
         [address, address.replace(/^\w+:/, '')].includes(shown)

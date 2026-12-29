@@ -1,6 +1,6 @@
 import type { RemoteServerLayoutManager } from './remote-server-layout-client'
 
-/** Drops what is stored for servers removed by the CLI, or while Orca was closed. */
+/** Drops what is stored for servers removed by the CLI, or while Kairo was closed. */
 export async function forgetServersExcept(
   layouts: RemoteServerLayoutManager,
   isKept: (environmentId: string) => boolean

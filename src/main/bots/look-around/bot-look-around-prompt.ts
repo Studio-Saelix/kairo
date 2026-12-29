@@ -61,9 +61,9 @@ export function lookAroundIdleItemFacts(items: readonly BotIdleItem[], agent?: B
 /** How every look's prompt opens; older looks are known by it. */
 export const LOOK_AROUND_PROMPT_OPENING = 'Look around: find what is waiting on your owner'
 
-/** Codex's POSIX sandbox blocks the CLI's connection to Orca. */
+/** Codex's POSIX sandbox blocks the CLI's connection to Kairo. */
 function posixCodexSandboxEscalationRule(cli: string): string {
-  return `If a sandboxed \`${cli}\` command is blocked from connecting to Orca or reading Orca runtime metadata (EPERM or EACCES), the sandbox cannot reach Orca: re-run that command, and later \`${cli}\` commands including \`${cli} bot suggest\`, with escalated permissions, never chained with \`git\` or \`gh\`.`
+  return `If a sandboxed \`${cli}\` command is blocked from connecting to Kairo or reading Kairo runtime metadata (EPERM or EACCES), the sandbox cannot reach Kairo: re-run that command, and later \`${cli}\` commands including \`${cli} bot suggest\`, with escalated permissions, never chained with \`git\` or \`gh\`.`
 }
 
 export function lookAroundPrompt(input: {

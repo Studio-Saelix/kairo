@@ -194,7 +194,7 @@ export async function saveDownload(
     if (!resolved || !isCommittedAgentSessionAttachmentPath(resolved)) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Refused to read a download outside the Orca attachment store.'
+        'Refused to read a download outside the Kairo attachment store.'
       )
     }
     storedPath = resolved

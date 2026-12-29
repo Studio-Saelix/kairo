@@ -67,7 +67,7 @@ export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string
   syncSystemCodexRulesIntoManagedHome(systemHomePath, targetHome)
 }
 
-/** Where the user keeps AGENTS.md; null when that cannot be read or told apart from an Orca home. */
+/** Where the user keeps AGENTS.md; null when that cannot be read or told apart from a Kairo home. */
 function resolveGlobalInstructionsHome(systemHomePath: string): string | null {
   const userHome = getUserCodexHomeOverride()
   if (!userHome) {

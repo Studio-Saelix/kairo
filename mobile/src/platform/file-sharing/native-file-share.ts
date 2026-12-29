@@ -41,7 +41,7 @@ export function createNativeFileSharer(
   }
 }
 
-// iOS asks for add-only access. From Android 10 the gallery takes a video without storage access, which Orca does not ask for.
+// iOS asks for add-only access. From Android 10 the gallery takes a video without storage access, which Kairo does not ask for.
 function phoneSavesVideos(): boolean {
   return Platform.OS === 'ios' || (Platform.OS === 'android' && Number(Platform.Version) >= 29)
 }
@@ -52,7 +52,7 @@ async function refuseDeniedPhotosAccess(): Promise<void> {
   if (status === PermissionStatus.DENIED) {
     throw new BridgeNativeVerbRefusedError(
       'native_image_permission_denied',
-      'Orca is not allowed to add to Photos'
+      'Kairo is not allowed to add to Photos'
     )
   }
 }

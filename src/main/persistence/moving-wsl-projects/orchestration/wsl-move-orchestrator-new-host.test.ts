@@ -47,7 +47,7 @@ describe('Move to a replaced distro’s host, through the real plan and registry
     })
   })
 
-  it('starts that move as the user’s own once busy work ends, with Orca’s own moves off', async () => {
+  it('starts that move as the user’s own once busy work ends, with Kairo’s own moves off', async () => {
     seedWslMoveCutover(rig.userDataPath, movedUnderOldGuid('m0', ['repo-1']))
     const held = { repoIds: ['repo-1'], folderWorkspaceIds: [], highestGeneration: 1, repos: [] }
     const { ports, orchestrator } = start({

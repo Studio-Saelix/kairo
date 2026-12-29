@@ -1,4 +1,4 @@
-// A signed-in computer and Orca Cloud, through the real connector link, pairing code maker and device
+// A signed-in computer and Kairo Cloud, through the real connector link, pairing code maker and device
 // list; the cloud is a fake that holds this computer to the contract's own schemas.
 import { createHmac } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -318,7 +318,7 @@ afterEach(async () => {
   rmSync(root, { recursive: true, force: true })
 })
 
-describe('when a computer calls Orca Cloud', () => {
+describe('when a computer calls Kairo Cloud', () => {
   it('makes no request signed out, switched off or on a server, and stops at once when turned off', async () => {
     access.start()
     await settle(2 * HOUR_MS)
@@ -493,14 +493,14 @@ describe('a phone that asks to open this computer', () => {
     ['another account’s', () => pass({ sub: 'bob' }), 'not_this_account']
   ])('is refused, with no code made, when its pass is %s', async (_name, made, reason) => {
     await start()
-    // Whatever Orca Cloud says of it.
+    // Whatever Kairo Cloud says of it.
     cloud.asks = [ask({ phonePass: made() })]
     await wakeUp()
     expect(cloud.answers).toEqual([{ id: 'open-1', answer: { v: 1, state: 'refused', reason } }])
     expect(rows()).toEqual([])
   })
 
-  it('is the phone its pass names, whatever Orca Cloud claims, and no other can read its code', async () => {
+  it('is the phone its pass names, whatever Kairo Cloud claims, and no other can read its code', async () => {
     await start()
     cloud.removed = ['rtf_lost']
     cloud.asks = [ask({ accountId: 'bob', sessionId: 'rtf_lost', sealKey: b64(thief.publicKey) })]

@@ -65,7 +65,7 @@ export function prepareLocalCreateSetup(
       defaultTabs: resolveDefaultTabs(create, checkout, yamlHooks, setupDecision, isUnapproved),
       trustMismatch,
       approvalWarning: lacksApproval
-        ? 'orca.yaml setup skipped because it was not approved; approve it in Orca or pass --setup run to run it.'
+        ? 'orca.yaml setup skipped because it was not approved; approve it in Kairo or pass --setup run to run it.'
         : undefined,
       companionWarnings: []
     }

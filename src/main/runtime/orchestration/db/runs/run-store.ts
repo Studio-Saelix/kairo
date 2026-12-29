@@ -67,7 +67,7 @@ type RunCoordinatorParams = {
   objective: string
   coordinatorHandle: string | null
   coordinatorPaneKey: string | null
-  /** The coordinator's bare Orca session id when it is a structured session; see orca-session-address. */
+  /** The coordinator's bare Kairo session id when it is a structured session; see orca-session-address. */
   coordinatorOrcaSessionId?: OrcaSessionId | null
 }
 
@@ -266,7 +266,7 @@ export class RunStore extends OrchestrationStore {
     return run ? exposeRunTimestamps(run) : undefined
   }
 
-  /** Runs bound to this caller by pane or by Orca session id, newest (current) first; a caller without one matches as before. */
+  /** Runs bound to this caller by pane or by Kairo session id, newest (current) first; a caller without one matches as before. */
   runsBoundToCoordinator(caller: OrchestrationCoordinatorKey): RunRow[] {
     if (caller.orcaSessionId === null) {
       return caller.paneKey === null ? [] : this.runsBoundToPane(caller.paneKey)

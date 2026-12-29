@@ -55,7 +55,7 @@ export function withWslMoveUserAskDropped(
   return withWslMoveOrchestratorState(dropped, state, now, answer ? { answer } : {})
 }
 
-/** A wait only Orca's own moves would end, dropped while they are off: the prompt asks instead. */
+/** A wait only Kairo's own moves would end, dropped while they are off: the prompt asks instead. */
 export function withWslMoveOwnWaitDropped(
   ports: Pick<WslMoveOrchestratorPorts, 'autoMovesBridgeProjects' | 'unsettledMove' | 'now'>,
   record: WslMoveOrchestratorRecord

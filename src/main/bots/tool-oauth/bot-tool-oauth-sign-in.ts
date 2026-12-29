@@ -168,7 +168,7 @@ export async function beginBotToolSignIn(
   const stored = entry.record
   const wanted = requestedScope(need)
   const declaresNone = declaresNoScope(need.metadata)
-  // Orca's document where it signs in with one, else a registration: reused only for the issuer and
+  // Kairo's document where it signs in with one, else a registration: reused only for the issuer and
   // exact redirect it was made for, and only if it holds every scope now wanted.
   const client: OAuthClientInformationMixed =
     (await documentClient(need.metadata, signal)) ??

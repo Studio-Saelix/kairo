@@ -74,7 +74,7 @@ export class MovedDraftHandOver {
   }
 
   /**
-   * What an older Orca typed in a moved project's old session. On disk when this returns; throws otherwise.
+   * What an older Kairo typed in a moved project's old session. On disk when this returns; throws otherwise.
    * `wasUsed`: it surely was opened there. Otherwise the texts can be the moved ones, long saved or discarded.
    */
   addFromOlderSession(

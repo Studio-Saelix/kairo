@@ -1,4 +1,4 @@
-// What a chat says when Orca itself, not the agent, ended the agent's work.
+// What a chat says when Kairo itself, not the agent, ended the agent's work.
 import { joinSentences } from '../../text/sentence-joining'
 import { agent } from './agent-session-attachment-failure-words'
 import type { Sentence } from './agent-session-failure-words'

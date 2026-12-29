@@ -166,7 +166,7 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
   const description = folderWorkspaceId
     ? t(
         'wslMove.leftOut.removeFolderConfirm',
-        'This only removes {{name}} from Orca on this computer. Its files stay where they are, and its group’s Archive script doesn’t run.',
+        'This only removes {{name}} from Kairo on this computer. Its files stay where they are, and its group’s Archive script doesn’t run.',
         { name: NAME_TOKEN }
       )
     : onRecipeVmServer || isRuntimeOwnedSshTargetId(sshConnectionId)

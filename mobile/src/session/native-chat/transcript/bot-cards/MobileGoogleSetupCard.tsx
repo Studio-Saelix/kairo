@@ -37,7 +37,7 @@ export function MobileGoogleSetupCard({
       <MobileBotCardFallback
         icon={Globe}
         title={t('chat.botCards.google.fallbackTitle', 'Google setup')}
-        meta={t('chat.botCards.finishOnComputer', 'Finish it in Orca on your computer')}
+        meta={t('chat.botCards.finishOnComputer', 'Finish it in Kairo on your computer')}
         fallback={fallback}
         fontScale={fontScale}
       />

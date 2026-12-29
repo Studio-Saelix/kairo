@@ -1,4 +1,4 @@
-// Where a phone hold reaches: Orca's own moves, the line in the preview, and an offline bridge.
+// Where a phone hold reaches: Kairo's own moves, the line in the preview, and an offline bridge.
 import { afterEach, expect, it, vi } from 'vitest'
 import type { WslMoveDriverDeps } from '../../persistence/moving-wsl-projects/execution/wsl-move-driver-ports'
 import type { WslMoveOrchestratorPorts } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-orchestrator-ports'
@@ -77,7 +77,7 @@ const register = (pairedDevices: PairedDevicesSource): void =>
     pairedDevices
   )
 
-it("holds Orca's own moves for a relayed phone, and warns in the dialog's preview", () => {
+it("holds Kairo's own moves for a relayed phone, and warns in the dialog's preview", () => {
   vi.useFakeTimers({ toFake: ['Date'], now: 0 })
   const devices = [computer]
   register({ list: () => registryOf(devices), settled: () => true })

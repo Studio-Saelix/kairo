@@ -44,7 +44,7 @@ describe.skipIf(process.platform === 'win32')('Gitea credentials from the login 
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it("reads the token and the server URL from one environment, Orca's own first", async () => {
+  it("reads the token and the server URL from one environment, Kairo's own first", async () => {
     const finishProfile = stubHeldLoginShell(
       `export ORCA_GITEA_TOKEN=${shellToken} ORCA_GITEA_API_BASE_URL=https://shell.example`
     )

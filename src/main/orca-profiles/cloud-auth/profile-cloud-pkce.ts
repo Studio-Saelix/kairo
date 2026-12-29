@@ -23,7 +23,7 @@ export type OrcaCloudBrowserReturn = OrcaCloudAuthorizationCode & {
   respond: (outcome: OrcaCloudCallbackOutcome) => void
 }
 
-// Orca Cloud accepts the sign-in for 10 minutes from the page load, which starts after this wait does.
+// Kairo Cloud accepts the sign-in for 10 minutes from the page load, which starts after this wait does.
 const AUTH_TIMEOUT_MS = 11 * 60 * 1000
 const BROWSER_RESPONSE_TIMEOUT_MS = 45 * 1000
 

@@ -104,7 +104,7 @@ export class NoWslMoveProjectExportsError extends Error {
 
 const RETIRED_NAMES_OVER_LIMIT = 'orcad_migration_dormant_retired_names_over_limit'
 const RETIRED_NAMES_REASON =
-  'Orca keeps the names of workspaces removed from this project so it never reuses them, and it has more than the 2,048 a move can carry'
+  'Kairo keeps the names of workspaces removed from this project so it never reuses them, and it has more than the 2,048 a move can carry'
 
 function userFacingReasons(error: unknown): string[] {
   if (error instanceof CrossStoreLinkedWorkspaceMoveError) {
@@ -246,7 +246,7 @@ function namedReasons(
     const why =
       reason === 'saved-state-clash'
         ? ['its saved data clashes with another project in this move']
-        : (details ?? ["Orca can't move some of its saved data yet"])
+        : (details ?? ["Kairo can't move some of its saved data yet"])
     return why.map(
       (detail) => `${projectOf({ kind: kind === 'repo' ? 'repo' : 'folder', id }).name}: ${detail}`
     )

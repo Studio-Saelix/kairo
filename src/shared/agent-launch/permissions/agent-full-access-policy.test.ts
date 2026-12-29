@@ -16,7 +16,7 @@ import { YOLO_TUI_AGENT_ARGS, YOLO_TUI_AGENT_ENV } from './tui-agent-permissions
 
 const AGENTS = Object.keys(TUI_AGENT_CONFIG).filter(isTuiAgent)
 
-/** Orca quotes each token, which would hide a two-word flag from a plain text search. */
+/** Kairo quotes each token, which would hide a two-word flag from a plain text search. */
 const unquoted = (text: string | undefined) => (text ?? '').replaceAll("'", '').replaceAll('"', '')
 
 function launch(

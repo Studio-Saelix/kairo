@@ -1,4 +1,4 @@
-/** Whether Orca's own move of a distro could have anything to do; never opens a drive or the distro. */
+/** Whether Kairo's own move of a distro could have anything to do; never opens a drive or the distro. */
 import type { Store } from '../../persistence/loading-store/store'
 import { wslMoveDriveLettersInUse } from '../../persistence/moving-wsl-projects/manifest-scope/wsl-move-mapped-drives'
 import type { WslMoveScopeState } from '../../persistence/moving-wsl-projects/manifest-scope/wsl-move-scope'
@@ -26,7 +26,7 @@ export async function mayHaveLocalWslMoveWork(
   if (letters.length === 0) {
     return false
   }
-  // A drive remapped while Orca was closed: its saved answer may still name the old place.
+  // A drive remapped while Kairo was closed: its saved answer may still name the old place.
   await reverifyWslMappedDriveLetters(letters)
   const mappedDrives = wslMoveDistroMappedDrivesLastKnown(store, distro, {
     droppingLostHold: true

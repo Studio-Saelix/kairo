@@ -6,7 +6,7 @@ export type DictationSetupError =
   | { kind: 'load' }
   | { kind: 'download' }
   | { kind: 'select' | 'update' }
-  /** The computer, or the server it reaches, needs a newer Orca for voice setup from a phone. */
+  /** The computer, or the server it reaches, needs a newer Kairo for voice setup from a phone. */
   | { kind: 'host-update' }
 
 export function dictationSheetErrorMessage(

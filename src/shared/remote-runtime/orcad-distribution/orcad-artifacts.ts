@@ -194,7 +194,7 @@ export const ORCAD_RIPGREP_LICENSE_ARTIFACTS = [
   'ripgrep/licenses/UNLICENSE'
 ] as const
 
-/** `orca plugin types|test|check` read these from the CLI's app root, at their checkout paths. */
+/** `kairo plugin types|test|check` read these from the CLI's app root, at their checkout paths. */
 export const ORCAD_PLUGIN_AUTHORING_ARTIFACTS = [
   'declarative/orca.d.ts',
   'declarative/orca-components.d.ts',

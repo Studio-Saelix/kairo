@@ -52,7 +52,7 @@ type AgentStartupPlanArgs = AgentLaunchOptionInputs & {
   /** Kairo types into this launch after start, so a startup update prompt would take that input. */
   suppressStartupUpdatePrompt?: boolean
   antigravityAgentViewOnStart?: true
-  /** Orca pastes a prompt or draft into this launch after start rather than carrying it on the line. */
+  /** Kairo pastes a prompt or draft into this launch after start rather than carrying it on the line. */
   pastesPromptAfterStart?: boolean
 }
 
@@ -85,7 +85,7 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
     ...commandInputs,
     agentArgs: usesQuery ? null : args.agentArgs,
     suppressStartupUpdatePrompt: args.suppressStartupUpdatePrompt,
-    // Agent View on Start takes whatever Orca types or pastes after start; an argv prompt reaches the composer.
+    // Agent View on Start takes whatever Kairo types or pastes after start; an argv prompt reaches the composer.
     suppressAntigravityAgentView:
       args.antigravityAgentViewOnStart &&
       Boolean(args.suppressStartupUpdatePrompt || args.pastesPromptAfterStart)

@@ -1,4 +1,4 @@
-// A checkout removed from Orca stays hidden while git lists it, until an import or an Orca re-create.
+// A checkout removed from Kairo stays hidden while git lists it, until an import or a Kairo re-create.
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

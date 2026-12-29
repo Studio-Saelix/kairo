@@ -4,7 +4,7 @@ export const ANDROID_GPU_MODES = ['avd', 'auto', 'host'] as const
 export type AndroidGpuMode = (typeof ANDROID_GPU_MODES)[number]
 
 export type EmulatorBootSettings = {
-  /** Renderer for AVDs Orca boots on this computer; absent means `auto`. */
+  /** Renderer for AVDs Kairo boots on this computer; absent means `auto`. */
   mobileEmulatorAndroidGpu?: AndroidGpuMode
 }
 

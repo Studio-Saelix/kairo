@@ -1,4 +1,4 @@
-// The host half of link lanes: a teammate's Orca holds one Relay link for every agent shared with it,
+// The host half of link lanes: a teammate's Kairo holds one Relay link for every agent shared with it,
 // and each lane of that link is a socket of its own to everything below, with its own handshake, key
 // auth, grant and close. Which device may sign in on one is decided in mobile-socket-device-key.ts.
 import type { WebSocket } from 'ws'

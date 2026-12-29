@@ -10,7 +10,7 @@ import {
 export const ZCODE_INSTRUCTIONS_FILE_MAX_BYTES = 100 * 1024
 
 const NOT_WRITTEN =
-  "Orca couldn't write this chat's instructions into the folder's AGENTS.md, which is where ZCode reads them, so it did not start without them."
+  "Kairo couldn't write this chat's instructions into the folder's AGENTS.md, which is where ZCode reads them, so it did not start without them."
 
 export async function writeZcodeInstructions(cwd: string, text: string): Promise<void> {
   const written = await writeFolderContextFile(cwd, 'AGENTS.md', 'ZCode', text)

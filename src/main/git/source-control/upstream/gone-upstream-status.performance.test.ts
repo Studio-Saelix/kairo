@@ -54,7 +54,7 @@ beforeEach(async () => {
   work = join(root, 'work')
   git(root, ['init', '-q', '--bare', '-b', 'main', 'origin.git'])
   git(root, ['init', '-q', '-b', 'main', 'work'])
-  git(work, ['config', 'user.name', 'Orca Test'])
+  git(work, ['config', 'user.name', 'Kairo Test'])
   git(work, ['config', 'user.email', 'orca@example.invalid'])
   git(work, ['remote', 'add', 'origin', join(root, 'origin.git')])
   await writeFile(join(work, 'base.txt'), 'base\n')

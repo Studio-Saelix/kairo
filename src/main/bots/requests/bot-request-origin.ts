@@ -15,7 +15,7 @@ export function botRequestOriginLabel(origin: AutomationTriggeredBy): string {
 }
 
 export type BotRequestCommandOrigin = {
-  /** Sent by a local command with no Orca session, under a name it gave itself. */
+  /** Sent by a local command with no Kairo session, under a name it gave itself. */
   fromLocalCommand?: true
 }
 
@@ -23,7 +23,7 @@ export function commandOriginLine(record: BotRequestCommandOrigin): Record<strin
   return record.fromLocalCommand
     ? {
         sentBy:
-          'A local command or process without an identified Orca session supplied its own sender name. Orca cannot verify who typed it; it may be automated.'
+          'A local command or process without an identified Kairo session supplied its own sender name. Kairo cannot verify who typed it; it may be automated.'
       }
     : {}
 }

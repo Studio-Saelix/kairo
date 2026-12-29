@@ -1,4 +1,4 @@
-// Orca's checked-in client ID metadata document, and what an authorization server that fetches it
+// Kairo's checked-in client ID metadata document, and what an authorization server that fetches it
 // checks of each request, for tests that play that server.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

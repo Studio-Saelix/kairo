@@ -333,7 +333,7 @@ export function buildOrcadBoot(outfile) {
 
 const LAUNCHER_BUILD_PLACEHOLDER = '__ORCAD_LAUNCHER_BUILD__'
 
-/** Copies the plain launcher, filling in what it must know before any Orca code can load. */
+/** Copies the plain launcher, filling in what it must know before any Kairo code can load. */
 export function buildOrcadLauncher(outfile) {
   const runtimes = Object.fromEntries(
     Object.entries({ ...NODE_RUNTIME_ASSETS, ...NODE_RUNTIME_COMPAT_ASSETS }).map(

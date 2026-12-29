@@ -124,7 +124,7 @@ describe('Antigravity startup hook refresh', () => {
     })
 
     await expect(new AntigravityHookService().refreshManagedScripts()).rejects.toThrow(
-      'changed while Orca was updating it'
+      'changed while Kairo was updating it'
     )
 
     expect(readFileSync(configPath(), 'utf8')).toBe('{ "user saved": "newer configuration" }\n')

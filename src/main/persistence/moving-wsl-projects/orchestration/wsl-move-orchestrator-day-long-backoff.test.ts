@@ -149,7 +149,7 @@ describe('a move whose preview keeps failing', () => {
     expect(orchestrator.list()[0]?.state.kind).toBe('backoff')
   })
 
-  // At the computer Orca never checks further, so old failed set-ups would add up to "for good".
+  // At the computer Kairo never checks further, so old failed set-ups would add up to "for good".
   it.each<[string, boolean, number]>([
     ['forgets failed set-ups', false, 0],
     // One broken move, then a set-up failed by the timer and one by the opened project.

@@ -77,7 +77,7 @@ vi.mock('../profile/metadata', async (load) => ({
   ...(await load<typeof ProfileMetadata>()),
   readMetadata: () => {
     if (!world.desktop) {
-      throw new Error('Orca is not running')
+      throw new Error('Kairo is not running')
     }
     return { runtimeId: 'desktop' }
   }
@@ -102,7 +102,7 @@ vi.mock('../connection/transport', () => ({
 
 const CONNECT_FAILED = {
   code: 'remote_runtime_unavailable',
-  message: 'Could not connect to the remote Orca runtime.'
+  message: 'Could not connect to the remote Kairo runtime.'
 }
 let userDataPath: string
 let port: number

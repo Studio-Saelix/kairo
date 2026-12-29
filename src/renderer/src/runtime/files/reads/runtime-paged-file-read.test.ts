@@ -209,7 +209,7 @@ describe('remote saves larger than one RPC request', () => {
   // shown as landed that the host never wrote would lose the text.
   it('keeps a staged save whose commit reply was lost only when the host holds the text', async () => {
     const text = 'a line of saved text\n'.repeat(45_000)
-    const lost = fail('remote_runtime_unavailable', 'Remote Orca runtime closed the connection.')
+    const lost = fail('remote_runtime_unavailable', 'Remote Kairo runtime closed the connection.')
     /** The host takes begin and chunks; at the commit it may write the file, then answers `reply`. */
     const save = (host: {
       disk: string | Buffer

@@ -214,7 +214,7 @@ function MobileFoldedMailItemRow({
   const [bodyOpen, setBodyOpen] = useState(false)
   const hasBody = item.body.length > 0
   const canOpen = Boolean(openSender && agentMessageSenderCanOpen(item.sender))
-  // Scripts and Orca's own senders have a plain address: nothing to open.
+  // Scripts and Kairo's own senders have a plain address: nothing to open.
   const { terminalHandle, orcaSessionId } = item.sender.party
 
   const rowContent = (

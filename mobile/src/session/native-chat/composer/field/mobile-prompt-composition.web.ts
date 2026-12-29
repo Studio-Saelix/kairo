@@ -49,7 +49,7 @@ function resetPromptComposition(view: EditorView): void {
 // Match ProseMirror's Android composition inactivity limit without scheduling a timer for each reset.
 const LATE_COMMIT_WINDOW_MS = 5000
 
-// A keyboard may deliver a final candidate into the old marked range after Orca rewrites the draft.
+// A keyboard may deliver a final candidate into the old marked range after Kairo rewrites the draft.
 export function createPromptComposition() {
   let text = ''
   let resetAt = 0

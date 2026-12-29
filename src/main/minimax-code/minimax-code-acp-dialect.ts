@@ -22,13 +22,13 @@ const modelInfo = lazyZodSchema(() =>
 
 const patchDetails = lazyZodSchema(() => z.object({ details: z.object({ patch: z.string() }) }))
 
-// Named as the edit tools whose input Orca reads, so new files join the chat's changed files too.
+// Named as the edit tools whose input Kairo reads, so new files join the chat's changed files too.
 function toolName({ name }: ToolCallUpdate): string | undefined {
   return name === 'edit' ? 'Edit' : name === 'write' ? 'Write' : undefined
 }
 
 // An edit's input shows only one match, and a write's input omits the lines it replaced.
-// Use mcode's unified patch as Orca's Diff result instead of its numbered preview.
+// Use mcode's unified patch as Kairo's Diff result instead of its numbered preview.
 function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   const input = update.rawInput
   if (update.status !== 'completed' || !isPlainRecord(input)) {

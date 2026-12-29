@@ -4,7 +4,7 @@ import { basename, join } from 'node:path'
 import { bunAotSqliteLibraryPath } from '../../../../src/shared/runtime/bun-aot-sqlite-library.ts'
 import { buildSqliteMacos, SQLITE_MACOS_PIN } from '../../native-build/macos/build-sqlite-macos.mjs'
 
-/** Bun loads macOS's own SQLite, so macOS slots carry Orca's; other hosts use the one inside Bun. */
+/** Bun loads macOS's own SQLite, so macOS slots carry Kairo's; other hosts use the one inside Bun. */
 export async function stageOrcadMacosSqlite({ orcadBinPath, serverTarget, targetArch, binDir }) {
   const library = bunAotSqliteLibraryPath(orcadBinPath)
   const prebuilt = join(binDir, serverTarget, basename(library))

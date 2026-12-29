@@ -71,7 +71,7 @@ function configuredEnablement(config: string | null): Map<string, boolean> {
 export async function discoverAntigravityPluginSkillSources(args: {
   homeDir: string
   signal?: AbortSignal
-  /** Bypass the last-chat Orca-home filter so deletion guards still protect host plugins. */
+  /** Bypass the last-chat Kairo-home filter so deletion guards still protect host plugins. */
   ignoreChatRoute?: boolean
   /** Pass null for deletion protection so enabled plugins beyond the discovery cap stay guarded. */
   maxPlugins?: number | null

@@ -3,7 +3,7 @@ import { useWorkspaceRuntimeEnvironmentId } from '@/lib/workspace/ownership/work
 import type { WslMoveStayedWorkspace } from '../../../../shared/wsl-move/wsl-move-stayed-workspace'
 
 let workspaces: readonly WslMoveStayedWorkspace[] = []
-/** Notices closed by the user, until Orca restarts or there is something new to say. */
+/** Notices closed by the user, until Kairo restarts or there is something new to say. */
 let closed: readonly WslMoveStayedWorkspace[] = []
 let isFollowing = false
 const listeners = new Set<() => void>()

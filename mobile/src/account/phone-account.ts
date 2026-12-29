@@ -43,7 +43,7 @@ export type PhoneAccountOn = {
 export type PhoneAccountState = 'unknown' | 'off' | PhoneAccountOn
 
 /**
- * What a request to Orca Cloud needs. `unavailable` says nothing about being signed in: no connection,
+ * What a request to Kairo Cloud needs. `unavailable` says nothing about being signed in: no connection,
  * the phone's storage can't be read, or sign-in is off. Never log one.
  */
 export type PhoneToken =

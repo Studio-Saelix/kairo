@@ -153,7 +153,7 @@ async function publishTerminalPlugins(
   }
   hooks.waitingPlugins.set(id, files)
   if (files.probing) {
-    // OMP already has an Orca-owned fallback independent of PATH.
+    // OMP already has a Kairo-owned fallback independent of PATH.
     void catchUpPlugins({ omp: files.omp }, getSettings).catch(() => {})
     const found = await files.probing
     if (hooks.waitingPlugins.get(id) !== files) {

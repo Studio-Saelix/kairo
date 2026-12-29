@@ -296,7 +296,7 @@ export function botAnswerView(
         : owners
           ? `${ON_THE_CARD} ${onlyWhatsNew('the card')}`
           : record.answersRequest
-            ? "Check which request this result belongs to. If it answers an outstanding question from another chat, use orca orchestration reply --id <original-question-id> --body '<answer>'. A final chat message alone does not answer agent mail."
+            ? "Check which request this result belongs to. If it answers an outstanding question from another chat, use kairo orchestration reply --id <original-question-id> --body '<answer>'. A final chat message alone does not answer agent mail."
             : `Pass this answer on to ${askersOf(record)} as your final message.`
   return { from: record.toBotName, answers: `your ${record.purpose}`, next }
 }
@@ -358,7 +358,7 @@ export function botRequestUnansweredText(
 
 /** A bot request's mail payload: its view, and any store images claimed for the receiving chat
  *  (`send --item --file`), delivered as that chat's image blocks. The sender's own `--payload` is
- *  nested, so neither Orca nor the receiving bot reads its fields as Orca's. */
+ *  nested, so neither Kairo nor the receiving bot reads its fields as Kairo's. */
 export function botRequestPayload(
   record: BotRequestRecord,
   messageId: string,

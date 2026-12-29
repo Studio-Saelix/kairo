@@ -331,7 +331,7 @@ describe.each([
     }
   )
 
-  it('keeps the hash Codex stored for a hook with a field missing from the Orca hash', () => {
+  it('keeps the hash Codex stored for a hook with a field missing from the Kairo hash', () => {
     const codexHash = 'sha256:codex-computed'
     const systemToml = join(systemHome(), 'config.toml')
     writeSystemSessionStart([

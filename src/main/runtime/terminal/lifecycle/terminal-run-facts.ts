@@ -18,7 +18,7 @@ export type TerminalRunFacts = {
   freshSpawn: boolean
   /** When input first drove this process, from any client or driver; null if none has. */
   firstUserInputAt: number | null
-  /** Like firstUserInputAt, but not from Orca's own orchestration writes. */
+  /** Like firstUserInputAt, but not from Kairo's own orchestration writes. */
   firstClientInputAt: number | null
 }
 
@@ -270,7 +270,7 @@ export class TerminalRunFactsRegister {
     return this.heldMailNoticeAtByPtyId.get(ptyId) ?? null
   }
 
-  /** The last mailbox notice Orca typed; its delivery can end with no Enter and leave it in the box. */
+  /** The last mailbox notice Kairo typed; its delivery can end with no Enter and leave it in the box. */
   noteTypedMailNotice(ptyId: string, notice: string): void {
     this.typedMailNoticeByPtyId.set(ptyId, notice)
   }

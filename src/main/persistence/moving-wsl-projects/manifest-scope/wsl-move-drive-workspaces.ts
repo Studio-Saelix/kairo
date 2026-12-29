@@ -185,7 +185,7 @@ export async function readWslMoveDriveWorkspaces(
               onDrive,
               onShare,
               openPaths,
-              // Git for Windows spells drive paths with `/`, and Orca follows it for a drive project.
+              // Git for Windows spells drive paths with `/`, and Kairo follows it for a drive project.
               shownPath: (linux) =>
                 isDrivePath(repo.path)
                   ? withForwardSlashes(toWindowsWslPath(linux, distro))
@@ -233,7 +233,7 @@ async function settleDriveWorkspaces(
   for (const path of project.onDrive) {
     const linux = toLinux(path)
     if (linux && reachable.has(linux)) {
-      // One folder saved under several spellings: the one Orca shows names the rest.
+      // One folder saved under several spellings: the one Kairo shows names the rest.
       const spellings = spellingsOf.get(linux) ?? [path]
       const shown = shownPath(linux)
       const chosen =

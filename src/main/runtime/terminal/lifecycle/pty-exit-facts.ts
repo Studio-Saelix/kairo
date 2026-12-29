@@ -57,7 +57,7 @@ export class PtyExitFacts {
     }
   }
 
-  /** Orca's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
+  /** Kairo's own stop, to replace the terminal or because its worktree is gone: no one asked to close it. */
   stoppedUnasked(
     stops: readonly TerminalIntentionalStopKind[],
     pty: RuntimePtyWorktreeRecord | undefined
@@ -69,7 +69,7 @@ export class PtyExitFacts {
     )
   }
 
-  /** Why a worker's process ended, for its Dispatch: a stop Orca made unasked reads as what the host
+  /** Why a worker's process ended, for its Dispatch: a stop Kairo made unasked reads as what the host
    *  saw, or as the end its exit code proves. */
   workerExitCause(
     pty: RuntimePtyWorktreeRecord | undefined,

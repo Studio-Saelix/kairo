@@ -44,7 +44,7 @@ export async function findLarkCandidates(
     const parsedWs = parseLarkRef(workspaceRef)
     if (!parsedWs || parsedWs.kind !== 'workspace') {
       return {
-        error: 'Pass a Feishu / Lark workspace ref from `orca bot connectors` to --workspace.'
+        error: 'Pass a Feishu / Lark workspace ref from `kairo bot connectors` to --workspace.'
       }
     }
     targetApps = apps.filter((app) => app.appId === parsedWs.appId)
@@ -167,7 +167,7 @@ export async function resolveLarkTarget(
         refusal: {
           ok: false,
           refusal: 'ambiguous',
-          message: `Orca couldn't list all of this bot's Feishu / Lark groups, so another ${namesakes} may also be named "${rawRef.trim().replace(/^[@#]/, '')}". Nothing sent. Try again, or pass the ${kind}'s ref:\n  ${exact[0]!.ref}  ${exact[0]!.label}`
+          message: `Kairo couldn't list all of this bot's Feishu / Lark groups, so another ${namesakes} may also be named "${rawRef.trim().replace(/^[@#]/, '')}". Nothing sent. Try again, or pass the ${kind}'s ref:\n  ${exact[0]!.ref}  ${exact[0]!.label}`
         }
       }
     }
@@ -177,7 +177,7 @@ export async function resolveLarkTarget(
         refusal: {
           ok: false,
           refusal: 'ambiguous',
-          message: `"${rawRef.trim()}" is a person, but Orca couldn't list all of this bot's Feishu / Lark groups, so a group may have that name too. Nothing sent. For the person, pass "@${personName}" or their ref; for a group, pass its ref:\n  ${exact[0]!.ref}  ${exact[0]!.label}`
+          message: `"${rawRef.trim()}" is a person, but Kairo couldn't list all of this bot's Feishu / Lark groups, so a group may have that name too. Nothing sent. For the person, pass "@${personName}" or their ref; for a group, pass its ref:\n  ${exact[0]!.ref}  ${exact[0]!.label}`
         }
       }
     }

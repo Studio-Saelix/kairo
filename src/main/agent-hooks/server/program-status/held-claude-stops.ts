@@ -7,7 +7,7 @@ import type { EnrichedAgentHookEventPayload } from '../rows/status-row-types'
 import type { ProgramStatusFacetStore } from './facet-store'
 import { PaneTimers } from './pane-timers'
 
-/** Claude's turn ends once every Stop hook returned, and any of them can block the end. Orca's own hook
+/** Claude's turn ends once every Stop hook returned, and any of them can block the end. Kairo's own hook
  *  can report first, so its Stop waits here until the program no longer reports `working`. */
 export class HeldClaudeStops {
   /** The delay only covers a final report that never arrives. */
@@ -24,7 +24,7 @@ export class HeldClaudeStops {
     previous: EnrichedAgentHookEventPayload | undefined,
     event: AgentHookEventPayload,
     incoming: IncomingAgentHookEvent,
-    /** Absent for what never waits: Orca's own restatements, replays and a Stop now landing. */
+    /** Absent for what never waits: Kairo's own restatements, replays and a Stop now landing. */
     apply: ((event: IncomingAgentHookEvent) => void) | undefined
   ): 'held' | 'landed' | undefined {
     const { paneKey, hookEventName, payload, toolAgentId } = event

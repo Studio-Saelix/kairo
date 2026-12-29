@@ -148,7 +148,7 @@ export async function openBotItemNumber(
 
 /** An item link's open: a newer click or navigation cancels it, so a late read can't pull focus
  *  back. `openPage` shows a bot's page as the link's own navigation, which doesn't cancel it.
- *  With `ignoreAutomaticSelection`, nor does a workspace Orca selects by itself. */
+ *  With `ignoreAutomaticSelection`, nor does a workspace Kairo selects by itself. */
 export function runBotItemLinkOpen(
   key: readonly (string | number)[],
   open: (signal: AbortSignal, openPage: (bot: Bot) => boolean) => Promise<void>,

@@ -67,7 +67,7 @@ const AGENT_SESSION_FAILURE_KINDS = [
   'launchPreparationFailed',
   'conversationOpenInTerminal',
   'conversationOpenElsewhere',
-  /** Orca's own Codex server never let go of the conversation's file; only its exit does. */
+  /** Kairo's own Codex server never let go of the conversation's file; only its exit does. */
   'conversationHeldByOrcaServer',
   'providerExited',
   'restartFailed',
@@ -109,7 +109,7 @@ const AGENT_SESSION_FAILURE_KINDS = [
   'hostFault',
   /** Kairo stopped the agent because its output could not be saved on a full disk. */
   'hostDiskFull',
-  /** Orca stopped an agent whose start never finished. */
+  /** Kairo stopped an agent whose start never finished. */
   'hostStopped',
   /** The provider is retrying a request its API refused; not a failure yet. */
   'providerRetrying',

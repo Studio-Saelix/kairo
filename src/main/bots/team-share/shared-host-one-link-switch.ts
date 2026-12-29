@@ -7,7 +7,7 @@ import {
 
 export const SHARED_HOST_ONE_LINK_TEST_SWITCH = 'ORCA_TEST_SHARED_HOST_ONE_LINK'
 
-/** Off until Orca Cloud says on: as the owner, take lanes; as the teammate, use them. */
+/** Off until Kairo Cloud says on: as the owner, take lanes; as the teammate, use them. */
 export function sharedHostOneLinkOn(): boolean {
   return (
     isActiveCloudFlagOn(ORCA_CLOUD_SHARED_HOST_ONE_LINK_FLAG) ||

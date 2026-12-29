@@ -6,7 +6,7 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['account', 'add'],
     summary: 'Add a managed agent account by signing in on this Kairo host',
-    rootHelp: { section: 'Accounts', summary: 'Add a managed agent account on this Orca host' },
+    rootHelp: { section: 'Accounts', summary: 'Add a managed agent account on this Kairo host' },
     usage:
       'kairo account add [--agent claude|codex|opencode|devin] [--label <name>] [--integration <id>] [--method <id>] [--answer <key=value>]... [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'label', 'integration', 'method', 'answer'],

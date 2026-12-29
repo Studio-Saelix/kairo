@@ -1,6 +1,6 @@
 // The mail that came back for one ask to a paired computer's agent. An ask sent into a thread is
 // answered in that thread, so several asks can share one, and each reply goes to the ask it names,
-// or, when it names this Orca's own reply, to the ask that reply was about.
+// or, when it names this Kairo's own reply, to the ask that reply was about.
 // A decline or unpair notice comes back in the thread named after the ask instead, so both are read.
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { CLIENT_ENVIRONMENT_PREFIX, isClientEnvironment } from './client-ask-environment'
@@ -17,7 +17,7 @@ const text = (value: unknown): string | null => (typeof value === 'string' ? val
 
 type SentClientItem = SentClientAsk | { repliedTo: string | null }
 
-/** A question or handoff this Orca sent, the two that have cards, or its reply to returned mail. */
+/** A question or handoff this Kairo sent, the two that have cards, or its reply to returned mail. */
 function sentClientItem(db: OrchestrationDb, messageId: string): SentClientItem | null {
   const question = db.db
     .prepare('SELECT thread_id, awaiting FROM peer_questions_out WHERE message_id = ?')
@@ -46,7 +46,7 @@ function sentClientItem(db: OrchestrationDb, messageId: string): SentClientItem 
     : { threadId: text(item.thread_id), question: null }
 }
 
-/** The ask a named message is or continues, back through this Orca's replies and the mail each
+/** The ask a named message is or continues, back through this Kairo's replies and the mail each
  *  answered; null when that ends at no known ask. */
 function askContinued(db: OrchestrationDb, named: string, known: Map<string, string | null>) {
   const passed: string[] = []
@@ -111,7 +111,7 @@ export function clientAskReplies(
     )
     .all(messageId, ask?.threadId ?? messageId)
     .filter((row) => {
-      // Orca's own notice that a question's pairing ended came over no conversation.
+      // Kairo's own notice that a question's pairing ended came over no conversation.
       if (!question && !isClientEnvironment(text(row.environment_id))) {
         return false
       }

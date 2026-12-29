@@ -43,7 +43,7 @@ export function structuredAgentSessionEndedChildFailure(
 
 const FAILED_CLOSE_KINDS = new Set<string>(['hostFault', 'hostDiskFull', 'pluginInputRequired'])
 
-/** Orca closed the agent after a failure, so its turn ended unexpectedly whatever the adapter says. */
+/** Kairo closed the agent after a failure, so its turn ended unexpectedly whatever the adapter says. */
 export function isFailedClose(close: StructuredAgentSessionProviderChild['close']): boolean {
   return FAILED_CLOSE_KINDS.has(close?.failure?.kind ?? '')
 }

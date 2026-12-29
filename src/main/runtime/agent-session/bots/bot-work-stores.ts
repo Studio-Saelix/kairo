@@ -38,7 +38,7 @@ export class BotWorkStores {
     })
   }
 
-  /** Sends the item mail a restart left owed and journals what closed while Orca was off. */
+  /** Sends the item mail a restart left owed and journals what closed while Kairo was off. */
   catchUp(): void {
     this.botItems.startRecovery()
     this.journal.catchUp()

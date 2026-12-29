@@ -52,7 +52,7 @@ export function originPatternCovers(granted: string, requested: string): boolean
   }
   const g = parseExtensionMatchPattern(granted)
   const r = parseExtensionMatchPattern(requested)
-  // Orca loads all extensions with allowFileAccess: false, so file:// origins are never covered.
+  // Kairo loads all extensions with allowFileAccess: false, so file:// origins are never covered.
   if (!g || !r || g.scheme === 'file' || r.scheme === 'file') {
     return false
   }

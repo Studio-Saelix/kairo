@@ -8,20 +8,20 @@ export const BROWSER_MOUSE_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     retiredPaths: [['mouse', 'click']],
     summary: 'Click at viewport CSS pixel coordinates',
     usage:
-      'orca browser mouse click --x <n> --y <n> [--button <left|right|middle>] [--worktree <selector>] [--json]',
+      'kairo browser mouse click --x <n> --y <n> [--button <left|right|middle>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'x', 'y', 'button', 'worktree'],
     notes: [
-      'Coordinates are viewport CSS pixels, matching getBoundingClientRect() and desktop `orca browser screenshot` (divide high-DPI external Chromium screenshots by devicePixelRatio).'
+      'Coordinates are viewport CSS pixels, matching getBoundingClientRect() and desktop `kairo browser screenshot` (divide high-DPI external Chromium screenshots by devicePixelRatio).'
     ]
   },
   {
     path: ['browser', 'mouse', 'move'],
     retiredPaths: [['mouse', 'move']],
     summary: 'Move mouse to viewport CSS pixel x,y coordinates',
-    usage: 'orca browser mouse move --x <n> --y <n> [--worktree <selector>] [--json]',
+    usage: 'kairo browser mouse move --x <n> --y <n> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'x', 'y', 'worktree'],
     notes: [
-      'Coordinates are viewport CSS pixels, matching getBoundingClientRect() and desktop `orca browser screenshot` (divide high-DPI external Chromium screenshots by devicePixelRatio).'
+      'Coordinates are viewport CSS pixels, matching getBoundingClientRect() and desktop `kairo browser screenshot` (divide high-DPI external Chromium screenshots by devicePixelRatio).'
     ]
   },
   {
@@ -29,10 +29,10 @@ export const BROWSER_MOUSE_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     retiredPaths: [['mouse', 'down']],
     summary: 'Press mouse button (optionally at viewport CSS pixel x,y coordinates)',
     usage:
-      'orca browser mouse down [--x <n> --y <n>] [--button <left|right|middle|back|forward>] [--worktree <selector>] [--json]',
+      'kairo browser mouse down [--x <n> --y <n>] [--button <left|right|middle|back|forward>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'x', 'y', 'button', 'worktree'],
     notes: [
-      'For single clicks, prefer `orca browser mouse click --x <n> --y <n>` so press and release stay atomic.'
+      'For single clicks, prefer `kairo browser mouse click --x <n> --y <n>` so press and release stay atomic.'
     ]
   },
   {
@@ -40,17 +40,17 @@ export const BROWSER_MOUSE_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     retiredPaths: [['mouse', 'up']],
     summary: 'Release mouse button (optionally at viewport CSS pixel x,y coordinates)',
     usage:
-      'orca browser mouse up [--x <n> --y <n>] [--button <left|right|middle|back|forward>] [--worktree <selector>] [--json]',
+      'kairo browser mouse up [--x <n> --y <n>] [--button <left|right|middle|back|forward>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'x', 'y', 'button', 'worktree'],
     notes: [
-      'For single clicks, prefer `orca browser mouse click --x <n> --y <n>` so press and release stay atomic.'
+      'For single clicks, prefer `kairo browser mouse click --x <n> --y <n>` so press and release stay atomic.'
     ]
   },
   {
     path: ['browser', 'mouse', 'wheel'],
     retiredPaths: [['mouse', 'wheel']],
     summary: 'Scroll wheel',
-    usage: 'orca browser mouse wheel --dy <n> [--dx <n>] [--worktree <selector>] [--json]',
+    usage: 'kairo browser mouse wheel --dy <n> [--dx <n>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'dy', 'dx', 'worktree']
   }
 ])

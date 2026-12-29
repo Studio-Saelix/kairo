@@ -1,4 +1,4 @@
-// The checks a Google setup write passes before it applies: the key is in Orca, Google answers for
+// The checks a Google setup write passes before it applies: the key is in Kairo, Google answers for
 // every chosen service, and the run is still the one the checks read.
 import {
   googleSetupRunActive,
@@ -96,7 +96,7 @@ export async function hostGoogle(): Promise<Pick<
   }
 }
 
-/** Whether the setup's key isn't in Orca; no Google here means no key. */
+/** Whether the setup's key isn't in Kairo; no Google here means no key. */
 export function keyMissing(
   run: GoogleSetupRun,
   google: Awaited<ReturnType<typeof hostGoogle>>
@@ -104,7 +104,7 @@ export function keyMissing(
   return !google || googleSetupKeyBlocker(run, google) !== null
 }
 
-/** The bot marks client done only once the key reached Orca, so a missed download shows at once. */
+/** The bot marks client done only once the key reached Kairo, so a missed download shows at once. */
 export async function refuseClientDoneWithoutKey(
   botId: string,
   run: GoogleSetupRun | null,
@@ -126,7 +126,7 @@ export async function refuseClientDoneWithoutKey(
       applied(botId, 'owner', { action: 'key-missed' })
     }
     throw new InvalidArgumentError(
-      "Orca doesn't have this setup's key, so client isn't done. Your owner's card shows: Make a new key · Import a key file."
+      "Kairo doesn't have this setup's key, so client isn't done. Your owner's card shows: Make a new key · Import a key file."
     )
   }
 }
@@ -141,7 +141,7 @@ export function requireUnchangedRun(
   if (!checked) {
     if (!allowNewRun && current) {
       throw new InvalidArgumentError(
-        'This Google setup changed while Orca checked it. Run `orca bot google-setup show` and carry on from there.'
+        'This Google setup changed while Kairo checked it. Run `kairo bot google-setup show` and carry on from there.'
       )
     }
     return
@@ -155,7 +155,7 @@ export function requireUnchangedRun(
     homeChanged
   ) {
     throw new InvalidArgumentError(
-      'This Google setup changed while Orca checked it. Run `orca bot google-setup show` and carry on from there.'
+      'This Google setup changed while Kairo checked it. Run `kairo bot google-setup show` and carry on from there.'
     )
   }
 }
@@ -261,7 +261,7 @@ export function requireCurrentAnswer(
 ): void {
   const latest = run && googleSetupAnswerCopy(run, card, values)
   if (copy === undefined && latest && card === 'step' && values[0] === 'take-over') {
-    throw new InvalidArgumentError('Update Orca to hand this replacement step back to the bot.')
+    throw new InvalidArgumentError('Update Kairo to hand this replacement step back to the bot.')
   }
   if (
     copy === undefined &&
@@ -269,7 +269,7 @@ export function requireCurrentAnswer(
     (card === 'account' || card === 'services' || (card === 'path' && values[0] !== 'import')) &&
     run?.answers[card]
   ) {
-    throw new InvalidArgumentError('Update Orca to answer this replacement setup card again.')
+    throw new InvalidArgumentError('Update Kairo to answer this replacement setup card again.')
   }
   const connected = card === 'step' && values[0] === 'done' && values[1] === 'connect'
   if (
@@ -293,7 +293,7 @@ export async function requireGoogleSetupRun(
     throw new InvalidArgumentError('This Google setup card changed. Use the latest card in Home.')
   }
   if (!runId && run.restarted) {
-    throw new InvalidArgumentError('Update Orca to answer cards after restarting Google setup.')
+    throw new InvalidArgumentError('Update Kairo to answer cards after restarting Google setup.')
   }
   return run.id
 }

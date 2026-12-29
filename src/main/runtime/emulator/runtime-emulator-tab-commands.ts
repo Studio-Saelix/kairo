@@ -35,7 +35,7 @@ export class RuntimeEmulatorTabCommands {
     if (tabId && tabs.length === 0) {
       throw new EmulatorError(
         'tab_not_found',
-        'No emulator tab with that id is open there. List them with `orca emulator tabs --worktree all`.'
+        'No emulator tab with that id is open there. List them with `kairo emulator tabs --worktree all`.'
       )
     }
     assertNoPinnedTab(tabs)

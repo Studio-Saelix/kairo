@@ -172,7 +172,7 @@ it('keeps everything it cannot check', async () => {
   await expect(kept(DISTRO)).resolves.toEqual([id(DISTRO)])
 })
 
-it('lets go of a worktree removed with Git, by hand or in Orca', async () => {
+it('lets go of a worktree removed with Git, by hand or in Kairo', async () => {
   for (const name of ['on-drive', 'in-distro']) {
     rmSync(join(repo.path, '.git', 'worktrees', name), { recursive: true })
   }

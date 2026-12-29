@@ -132,7 +132,7 @@ function bot(memory: string, start = Date.UTC(2026, 10, 6)) {
 const OLD = '# Memory\n- 2026-11-01 owner fact\n'
 
 describe("a bot's memory history", () => {
-  it("records a chat's addition and Orca's put-back, and undoes the addition for good", async () => {
+  it("records a chat's addition and Kairo's put-back, and undoes the addition for good", async () => {
     const { read, rows, turnEnded, undo, write } = bot(OLD)
     write('# Memory\n- 2026-11-06 releases go out Tuesdays\n- 2026-11-01 owner fact\n')
     await turnEnded()
@@ -207,7 +207,7 @@ describe("a bot's memory history", () => {
     })
   })
 
-  it('undoes a Forget or a rewording whose old line a stale rewrite brought back and Orca kept out', async () => {
+  it('undoes a Forget or a rewording whose old line a stale rewrite brought back and Kairo kept out', async () => {
     const NOON = '- 2026-11-02 deploys at noon'
     const forgotten = bot(`${OLD}${NOON}\n`)
     const earlier = forgotten.read()

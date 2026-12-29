@@ -50,14 +50,14 @@ const CAUSES: Record<WslHostRelaunchCause, { code: string; started: string; lost
     code: ORCAD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
     started: 'was not started as a WSL host (an SSH host usually started it)',
     lost:
-      'This host’s Orca server was restarted as a WSL host, but it came back without the WSL host ' +
+      'This host’s Kairo server was restarted as a WSL host, but it came back without the WSL host ' +
       'marker, likely because an SSH host started it again. Disconnect that SSH host, then restart it now.'
   },
   'distro-id': {
     code: ORCAD_DISTRO_ID_UNPROVEN_DEFERRAL_CODE,
     started: 'was started without this distro’s Windows registration id',
     lost:
-      'This host’s Orca server was restarted, but it came back without this distro’s Windows ' +
+      'This host’s Kairo server was restarted, but it came back without this distro’s Windows ' +
       'registration id. Restart it now.'
   }
 }

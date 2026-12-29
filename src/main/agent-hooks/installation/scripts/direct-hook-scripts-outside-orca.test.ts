@@ -252,7 +252,7 @@ function runScriptWithStdinPayload(
   })
 }
 
-describe('direct hook scripts outside Orca', () => {
+describe('direct hook scripts outside Kairo', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     // Leave mkdtempSync directories to OS/runner temp cleanup; never rm a home directory.
@@ -327,7 +327,7 @@ describe('direct hook scripts outside Orca', () => {
           expectedStdout: '{}\n',
           extraEnv: { ORCA_PANE_KEY: '' }
         },
-        // default cat reader + dynamic neutral reply + empty alias outside Orca
+        // default cat reader + dynamic neutral reply + empty alias outside Kairo
         {
           name: 'cursor-before-submit',
           path: cursorPath,

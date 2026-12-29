@@ -93,7 +93,7 @@ export function buildHydratedTabState(
   const layoutByWorktree: Record<string, TabGroupLayoutNode> = {}
   const tabIdAliasesByWorktree: Record<string, Map<string, Map<string, string>>> = {}
   const persistedEditFileIdsByWorktree = getPersistedEditFileIdsByWorktree(session)
-  // Orca Web saves only its file tabs: a group's other ids hold the places of the tabs the host sends next.
+  // Kairo Web saves only its file tabs: a group's other ids hold the places of the tabs the host sends next.
   const awaitsHostTabs = isWebClientLocation()
 
   for (const [worktreeId, tabs] of Object.entries(

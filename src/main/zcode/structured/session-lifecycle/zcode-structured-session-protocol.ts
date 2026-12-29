@@ -85,7 +85,7 @@ export function handleZcodeServerRequest(
     return
   }
   if (method === 'interaction/requestOfficialMcpAuthHeaders') {
-    ctx.connection.respondWithError(id, -32000, 'Official MCP auth is unavailable in Orca chats')
+    ctx.connection.respondWithError(id, -32000, 'Official MCP auth is unavailable in Kairo chats')
     return
   }
   if (ctx.launch.readOnly) {
@@ -113,7 +113,7 @@ export function handleZcodeServerRequest(
       })
     return
   }
-  ctx.connection.respondWithError(id, -32601, `Orca does not implement ZCode request "${method}"`)
+  ctx.connection.respondWithError(id, -32601, `Kairo does not implement ZCode request "${method}"`)
 }
 
 export function handleZcodeNotification(

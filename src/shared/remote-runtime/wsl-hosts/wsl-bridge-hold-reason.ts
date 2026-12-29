@@ -1,7 +1,7 @@
 /** Why a distro's bridge projects keep the bridge online. Telemetry sends these as they are. */
 import { WSL_HOST_FAILURE_REASON_VALUES } from './wsl-host-failure-reason'
 
-/** Why Orca's own move of a distro doesn't get through, though its host may be up. */
+/** Why Kairo's own move of a distro doesn't get through, though its host may be up. */
 export const WSL_MOVE_STOPPED_REASON_VALUES = [
   'manifest_too_large',
   'host_update_required',
@@ -20,9 +20,9 @@ export const WSL_MOVE_STOPPED_REASON_VALUES = [
   /** The saved moves can't be read, or a newer build wrote them: automatic steps wait. */
   'move_state_unreadable',
   'move_state_newer',
-  /** Their file was damaged, so Orca parked the distro as if the user had declined. */
+  /** Their file was damaged, so Kairo parked the distro as if the user had declined. */
   'move_state_lost',
-  /** A move the user started failed, and Orca may never try that distro itself. */
+  /** A move the user started failed, and Kairo may never try that distro itself. */
   'user_move_failed',
   /** A Windows-drive project that can't be opened at its drive path. */
   'drive_not_convertible'

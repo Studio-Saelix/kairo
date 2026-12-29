@@ -105,7 +105,7 @@ export async function larkMentionText(
   }
 }
 
-/** Orca's line on whom a message tagged, with the ids the agent tags them by. */
+/** Kairo's line on whom a message tagged, with the ids the agent tags them by. */
 export function larkMentionNote(
   event: Pick<LarkInboundMessageEvent, 'mentions'>,
   botOpenId: string | undefined
@@ -118,6 +118,6 @@ export function larkMentionNote(
     }
   }
   return tagged.size > 0
-    ? `[Orca: tagged in their message: ${[...tagged.values()].slice(0, MAX_NOTED_MENTIONS).join(', ')}]`
+    ? `[Kairo: tagged in their message: ${[...tagged.values()].slice(0, MAX_NOTED_MENTIONS).join(', ')}]`
     : undefined
 }

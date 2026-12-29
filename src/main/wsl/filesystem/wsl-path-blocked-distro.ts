@@ -56,7 +56,7 @@ async function blockedDistro(
     startedAfter: performance.now() - leaseMs,
     retryUnverifiable: true
   })
-  // A fresh list has no cache lease but can still beat a boot Orca just started.
+  // A fresh list has no cache lease but can still beat a boot Kairo just started.
   const bootMs = Math.max(WSL_UNC_RUNNING_LEASE_MS, leaseMs)
   const wokenSince = Math.min(readStartedAt, performance.now() - leaseMs - bootMs)
   if (state === 'stopped' && !wasWslDistroWokenSince(distro, wokenSince)) {

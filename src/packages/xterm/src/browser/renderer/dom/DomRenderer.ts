@@ -222,7 +222,7 @@ export class DomRenderer extends Disposable implements IRenderer {
       `${this._terminalSelector} span.${RowCss.BLINK_HIDDEN_CLASS} {` +
       ` visibility: hidden;` +
       `}`;
-    // Orca: toggle only at phase changes. Removing the block rule reveals the cell's own RGB colors.
+    // Kairo: toggle only at phase changes. Removing the block rule reveals the cell's own RGB colors.
     const visibleCursor = `${this._terminalSelector} .${Constants.ROW_CONTAINER_CLASS}:not(.${Constants.CURSOR_OFF_CLASS}) .${RowCss.CURSOR_CLASS}`;
     styles +=
       `${visibleCursor}.${RowCss.CURSOR_STYLE_BLOCK_CLASS} {` +

@@ -31,7 +31,7 @@ const repoAt = (path: string, id = 'repo-1'): Repo => ({
   addedAt: 0
 })
 
-describe("Orca's own move of a distro", () => {
+describe("Kairo's own move of a distro", () => {
   const platform = process.platform
   let userDataPath: string
   let repos: Repo[]
@@ -103,7 +103,7 @@ describe("Orca's own move of a distro", () => {
     expect(await connect()).toEqual({ host: 1, window: 1 })
   })
 
-  // Nothing ever moves there, so Orca would install a host in the distro for nothing.
+  // Nothing ever moves there, so Kairo would install a host in the distro for nothing.
   it('leaves a distro alone whose only projects are on a Windows drive', async () => {
     repos = [repoAt('\\\\wsl.localhost\\Ubuntu\\mnt\\c\\app'), repoAt('Z:\\mnt\\d\\app', 'repo-2')]
     expect(await connect()).toEqual({ host: 0, window: 0 })

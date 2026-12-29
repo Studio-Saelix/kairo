@@ -20,7 +20,7 @@ export type MainWindowStateLifecycle = {
   resumeBoundsPersistence: () => void
 }
 
-// WindowServer surfaces windows ~50-165ms after unlock-screen; wait before retrying when Orca is already key.
+// WindowServer surfaces windows ~50-165ms after unlock-screen; wait before retrying when Kairo is already key.
 const MAC_UNLOCK_FULLSCREEN_DELAY_MS = 500
 // Hold back-to-back show/focus/unlock events in the same burst so a single toggleFullScreen: runs at a time.
 const MAC_FULLSCREEN_ATTEMPT_COOLDOWN_MS = 500

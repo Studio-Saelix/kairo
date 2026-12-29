@@ -220,7 +220,7 @@ export function createClaudeModelCatalogProbe(
       onSettings: (text) => settings.push(parseJsonObject(withoutByteOrderMark(text))),
       onExecutable: (identity) => (file = identity && JSON.stringify(identity))
     })
-    // Settings Orca can't read, or a --settings file (no stamp), may limit the models or the route.
+    // Settings Kairo can't read, or a --settings file (no stamp), may limit the models or the route.
     const ownModels =
       inputStamp === undefined ||
       settings.some((own) => !own || NAMES_MODELS.some((key) => own[key] !== undefined)) ||

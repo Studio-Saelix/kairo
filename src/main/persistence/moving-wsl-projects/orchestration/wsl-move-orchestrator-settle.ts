@@ -1,6 +1,6 @@
 /**
  * The step's settling of an earlier move an interruption left unfinished. It runs whoever started
- * that move and whether or not Orca's own moves are on, and never starts one. Its host is reached
+ * that move and whether or not Kairo's own moves are on, and never starts one. Its host is reached
  * only while the distro runs.
  */
 import { wslHostFailureReason } from '../../../wsl/host-lifecycle/wsl-host-failure-reason'
@@ -61,7 +61,7 @@ export async function settleUnfinishedWslMove(
 }
 
 /**
- * Orca's own step stops here when nothing local could move: neither the host (Orca may have stopped
+ * Kairo's own step stops here when nothing local could move: neither the host (Kairo may have stopped
  * it as idle) nor the window is asked. Also when the user acted meanwhile.
  */
 export async function endsWithNothingToMove(
@@ -79,7 +79,7 @@ export async function endsWithNothingToMove(
   return !mayHaveWork
 }
 
-/** A record read at startup, made true to what survived and to whether Orca's own moves are on. */
+/** A record read at startup, made true to what survived and to whether Kairo's own moves are on. */
 export function adoptWslMoveRecord(
   ports: WslMoveOrchestratorPorts,
   record: WslMoveOrchestratorRecord

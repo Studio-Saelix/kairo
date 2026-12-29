@@ -18,7 +18,7 @@ Orca works with **any CLI agent** — the agent combobox just launches a process
 
 For new launches, Orca pre-fills each supported CLI's permission-bypass flag — `--dangerously-skip-permissions` for Claude, `--dangerously-bypass-approvals-and-sandbox` for Codex, `--yolo` for Gemini / Cursor / Crush / Kimi / Muse / Rovo Dev / Hermes / GitHub Copilot / Command Code, `--mode yolo` for ZCode, plus the equivalent flag for every other agent that exposes one. These flags allow an agent to act without confirming every shell command; review the trust boundary before using them.
 
-Use **Settings → Agents → Agent permissions** when you want to switch all uncustomized terminal-agent launches between **Yolo** and **Manual**. Set the default for new Claude and Codex terminal and structured-chat sessions there as well; an existing chat keeps its own mode. If you already overrode a specific agent's launch arguments or environment, Orca leaves that agent alone so the global switch doesn't erase your custom command.
+Use **Settings → Agents → Agent permissions** when you want to switch all uncustomized terminal-agent launches between **Yolo** and **Manual**. Set the default for new Claude and Codex terminal and structured-chat sessions there as well; an existing chat keeps its own mode. If you already overrode a specific agent's launch arguments or environment, Kairo leaves that agent alone so the global switch doesn't erase your custom command.
 
 To restore prompts for one agent only, edit that agent's default arguments or environment in Settings. Orca treats a non-empty custom value as an explicit override and opts that agent out of future permission-mode migrations.
 

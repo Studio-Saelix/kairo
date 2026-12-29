@@ -61,7 +61,7 @@ export class AntigravityLoginReader {
     private readonly resolveLogin: AntigravityLoginResolver,
     private readonly accountSwitchingEnabled = () => false,
     private readonly withVaultWrite = <T>(operation: () => Promise<T>) => operation(),
-    // While Orca's sign-in runs, agy may rewrite its login in place under the same `cdat`.
+    // While Kairo's sign-in runs, agy may rewrite its login in place under the same `cdat`.
     private readonly signInHoldsLogin = () => false
   ) {}
 

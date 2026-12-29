@@ -34,7 +34,7 @@ export class WorkerStopInputQueue {
     }
   }
 
-  /** No input can still wait behind the agent's turn. False when unknown, as in a process Orca attached to. */
+  /** No input can still wait behind the agent's turn. False when unknown, as in a process Kairo attached to. */
   isEmptySince(handle: string, since: number | undefined): boolean {
     const ptyId = this.host.getPtyId(handle)
     const facts = this.host.runFacts()

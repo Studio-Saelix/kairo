@@ -1,4 +1,4 @@
-// Stands in for Orca's main process around the real daemon launcher.
+// Stands in for Kairo's main process around the real daemon launcher.
 import { randomBytes } from 'node:crypto'
 import { chmodSync, createReadStream, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'

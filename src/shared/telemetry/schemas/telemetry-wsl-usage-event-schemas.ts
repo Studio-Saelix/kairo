@@ -83,7 +83,7 @@ export const wslUsageSnapshotSchema = lazyZodSchema(() =>
         .max(WSL_BRIDGE_HOLD_REASON_VALUES.length)
         .optional(),
       /**
-       * Whether `orca serve` ever ran on this profile, from builds that mark it. That server hosts no
+       * Whether `kairo serve` ever ran on this profile, from builds that mark it. That server hosts no
        * WSL distro and sends no event, so one whose app is never opened is missing here.
        */
       profile_served_by_orca_serve: z.boolean().optional(),
@@ -118,7 +118,7 @@ export const wslUsageSnapshotSchema = lazyZodSchema(() =>
        */
       bridge_projects_windows_drive: countBucketSchema.optional(),
       bridge_projects_distro_worktrees: countBucketSchema.optional(),
-      /** As the unknown drives, for a letter that had no drive when Orca last looked. */
+      /** As the unknown drives, for a letter that had no drive when Kairo last looked. */
       bridge_projects_missing_drive: countBucketSchema.optional(),
       bridge_projects_wsl1: countBucketSchema.optional(),
       bridge_projects_wsl2: countBucketSchema.optional(),
@@ -182,9 +182,9 @@ export const wslUsageSnapshotSchema = lazyZodSchema(() =>
       codex_auth_drain_failed: countBucketSchema.optional(),
       /**
        * Installed user distros not proven free of a retired Codex sign-in, over all launches. Proven:
-       * Orca looked inside and found neither a sign-in nor an unfinished drain. Never looked, a
+       * Kairo looked inside and found neither a sign-in nor an unfinished drain. Never looked, a
        * failed look and a later find all count here. Omitted while the registry is unreadable.
-       * `_left`: of those, where Orca looked and a sign-in, an unfinished drain or a Codex terminal
+       * `_left`: of those, where Kairo looked and a sign-in, an unfinished drain or a Codex terminal
        * on the retired home was there. Omitted also while the saved looks are unreadable.
        */
       codex_auth_drain_unproven: countBucketSchema.optional(),

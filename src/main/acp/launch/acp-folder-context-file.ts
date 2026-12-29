@@ -45,7 +45,7 @@ function restoreLine({ mode, noFinalNewline }: Restore): string {
   return fields ? `<!-- orca:restore${fields} -->\n` : ''
 }
 
-/** The mode someone else gave the file; null for Orca's own, and on Windows, which has none. */
+/** The mode someone else gave the file; null for Kairo's own, and on Windows, which has none. */
 function userMode(mode: number): number | null {
   const bits = mode & 0o777
   return process.platform === 'win32' || bits === PRIVATE_MODE || !(bits & 0o400) ? null : bits

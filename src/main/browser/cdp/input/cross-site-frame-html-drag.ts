@@ -12,7 +12,7 @@ import { isPressHeldInFrame } from './pressed-pointer-route'
 import { CANCELLING_MOUSE_RELEASE } from '../../routing/input-ownership/remote-cli-page-admission'
 
 // Chromium keeps a CDP drag out of the OS only when its press came through the page's own session, so
-// Orca intercepts a drag that its press started in a cross-site frame and delivers it itself.
+// Kairo intercepts a drag that its press started in a cross-site frame and delivers it itself.
 
 /** The frame under the pointer and the point in it; no frame or session for the page itself. */
 type FrameDragTarget = {
@@ -34,7 +34,7 @@ onForgetGuestFrameSessions((webContents) => {
   clientDragSources.delete(webContents)
 })
 
-/** A client that intercepts drags itself also delivers them, so Orca leaves its setting alone. */
+/** A client that intercepts drags itself also delivers them, so Kairo leaves its setting alone. */
 export function noteClientDragInterception(
   webContents: WebContents,
   method: string,

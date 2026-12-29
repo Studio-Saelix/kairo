@@ -72,7 +72,7 @@ export type PtyManagementApi = {
     degraded: boolean
     olderHosts: PtyManagementOlderHost[]
   }>
-  /** New terminals run inside Orca and end with it; false while the severed-daemon warning says so. */
+  /** New terminals run inside Kairo and end with it; false while the severed-daemon warning says so. */
   unkeptTerminals: () => Promise<{ unkept: boolean }>
   killAll: () => Promise<{
     killedCount: number

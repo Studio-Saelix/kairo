@@ -73,7 +73,7 @@ export class ProgramStatusFacetStore {
     return this.byPaneKey.get(paneKey)?.facet
   }
 
-  /** The dialog Claude reports open while no hook of Orca's does, until a hook ends it: only another report opens one again. */
+  /** The dialog Claude reports open while no hook of Kairo's does, until a hook ends it: only another report opens one again. */
   openDialog(paneKey: string): ProgramDialog | undefined {
     const dialog = this.byPaneKey.get(paneKey)?.dialog
     return dialog?.ended || !isClaudeApprovalHookRetired() ? undefined : dialog

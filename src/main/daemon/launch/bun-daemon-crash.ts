@@ -66,7 +66,7 @@ async function settleCrashes(runtimeDir: string): Promise<boolean> {
   for (const run of crashed) {
     const { saved, isThisVersion } = await onFailure('crashed', run.appVersion)
     console.warn(
-      `[daemon] The Bun terminal daemon crashed (pid ${run.pid}); Orca ${run.appVersion ?? ''} uses Node for it from now on`
+      `[daemon] The Bun terminal daemon crashed (pid ${run.pid}); Kairo ${run.appVersion ?? ''} uses Node for it from now on`
     )
     isThisVersionOff ||= isThisVersion
     if (!saved) {

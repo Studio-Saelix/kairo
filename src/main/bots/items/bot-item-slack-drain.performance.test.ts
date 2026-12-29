@@ -1,4 +1,4 @@
-// Guards PR #69308 (STA-30131): every bot item write nudges the Slack drain, and on an Orca server
+// Guards PR #69308 (STA-30131): every bot item write nudges the Slack drain, and on a Kairo server
 // `signedInAccount()` reads the profile index from disk, so a pass with nothing to send never calls it.
 import { expect, it, vi } from 'vitest'
 import { CONNECTOR_ITEM_ASK_CARD_FEATURE } from '#shared/connector-cloud-features'

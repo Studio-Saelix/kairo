@@ -106,7 +106,7 @@ export const BotDiscordServerSchema = lazyZodSchema(() =>
   })
 )
 
-/** A local Telegram bot bound 1:1 to this Orca bot (contains zero secrets). */
+/** A local Telegram bot bound 1:1 to this Kairo bot (contains zero secrets). */
 export const BotTelegramBotSchema = lazyZodSchema(() =>
   z.object({
     telegramBotId: z.string().regex(TELEGRAM_NUMERIC_ID_PATTERN),
@@ -212,7 +212,7 @@ export const BotSchema = lazyZodSchema(() =>
     slack: BotSlackLinkSchema.nullable(),
     /** Every Slack workspace the bot is in, first one first; absent on bots saved before several. */
     slackApps: z.array(BotSlackLinkSchema).max(BOT_MAX_CONNECTOR_WORKSPACES).optional(),
-    /** The workspace whose approval of Orca its Slack setup waits for. Host-only; older hosts drop it. */
+    /** The workspace whose approval of Kairo its Slack setup waits for. Host-only; older hosts drop it. */
     slackPending: z.string().min(1).optional().catch(undefined),
     /** The first of linearWorkspaces, as `slack` is of slackApps. */
     linear: BotLinearLinkSchema.nullable().default(null),

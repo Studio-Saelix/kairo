@@ -80,7 +80,7 @@ function hasEmulatedConditions(): boolean {
   return blocker !== undefined
 }
 
-// isDevToolsOpened() misses DevTools docked in Orca's own view.
+// isDevToolsOpened() misses DevTools docked in Kairo's own view.
 function hasDevTools(guest: WebContents): boolean {
   return !guest.isDestroyed() && (guest.isDevToolsOpened() || !!guest.devToolsWebContents)
 }

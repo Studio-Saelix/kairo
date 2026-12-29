@@ -70,7 +70,7 @@ export function scopeCloudResponse(
   }
 }
 
-/** Dispatches a local desktop connector action without requiring Orca Cloud, or returns null for cloud sources. */
+/** Dispatches a local desktop connector action without requiring Kairo Cloud, or returns null for cloud sources. */
 export async function dispatchLocalConnectorAction(
   input: {
     bot: Bot

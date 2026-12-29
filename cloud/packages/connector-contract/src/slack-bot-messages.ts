@@ -22,7 +22,7 @@ export const ConnectorBotSlackAppResponseSchema = z.object({
 // With `viaOrca`, where one Slack approval serves the whole workspace. Without a `state` it is today's
 // link: from an older cloud, a workspace that isn't set up that way, or when Slack wants this bot
 // approved by itself.
-// - allow: Slack asks the person about Orca first. The bot is then added with nothing more to press.
+// - allow: Slack asks the person about Kairo first. The bot is then added with nothing more to press.
 // - adding: this bot is being added right now.
 // - busy: another bot of theirs is, one at a time. This one wasn't started: ask again shortly.
 // A refusal's `message` is `too_many_new_bots` (try again in an hour) or `too_many_bots` at a limit.
@@ -40,8 +40,8 @@ export const ConnectorBotSlackViaOrcaResponseSchema = z.union([
   ConnectorBotSlackAppResponseSchema
 ])
 
-// A workspace where Orca is allowed once for all bots, as it stands for this person and this bot:
-// - allow: someone of their Orca team allowed it; they still have to, once.
+// A workspace where Kairo is allowed once for all bots, as it stands for this person and this bot:
+// - allow: someone of their Kairo team allowed it; they still have to, once.
 // - waiting: they were sent to Slack for this bot and it hasn't come back. Stays after the link's end.
 // - adding: this bot is being added.
 // - ready: this bot can be added with no Slack page.

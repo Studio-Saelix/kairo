@@ -4,7 +4,7 @@ type ActivationGateState = Exclude<RuntimeDesktopWindowStatus, 'available' | 'op
 
 export type DesktopActivationRequest = {
   background?: boolean
-  /** The user launched Orca again, so a hidden background process must show its window. */
+  /** The user launched Kairo again, so a hidden background process must show its window. */
   userLaunch?: boolean
 }
 

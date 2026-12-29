@@ -22,7 +22,7 @@ type LiveSessionAdoptionParts = {
   markSessionDirty: (sessionId: string) => void
 }
 
-/** Takes over sessions the daemon kept running while no Orca was attached to them. */
+/** Takes over sessions the daemon kept running while no Kairo was attached to them. */
 export class DaemonPtyLiveSessionAdoption {
   constructor(private readonly parts: LiveSessionAdoptionParts) {}
 

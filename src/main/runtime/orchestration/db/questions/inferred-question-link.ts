@@ -1,7 +1,7 @@
 import type { OrchestrationDb } from '../orchestration-db'
 import { workerStartOptions } from '../../workers/launch/worker-launch-observation'
 
-/** Whether Orca tied this Dispatch to its question because it was the only one open; nobody asked. */
+/** Whether Kairo tied this Dispatch to its question because it was the only one open; nobody asked. */
 export function isQuestionLinkInferred(db: OrchestrationDb, dispatchId: string): boolean {
   const worker = db.workerDispatches.getWorkerDispatch(dispatchId)
   return worker !== undefined && workerStartOptions(worker.start_options).questionInferred === true

@@ -102,7 +102,7 @@ export class InPlacePaneRestarts {
       if (!isCurrent) {
         return attempt.refuse(manual ? 'foreground_unverified' : 'busy')
       }
-      // A conversation started outside Orca holds no claim; it may have appeared during that await.
+      // A conversation started outside Kairo holds no claim; it may have appeared during that await.
       if (await attempt.isLiveElsewhere()) {
         noteHold(session, 'shared_session')
         return attempt.refuse(manual ? 'shared_session' : 'busy')

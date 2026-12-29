@@ -31,7 +31,7 @@ export type BotSlackSetupStep =
       teamId: string
       update: boolean
       handOff?: boolean
-      /** Orca is allowed there, yet Slack wants this bot approved by itself. */
+      /** Kairo is allowed there, yet Slack wants this bot approved by itself. */
       ownApproval?: true
     }
   /**
@@ -81,7 +81,7 @@ export type BotSlackSetupStep =
       teamId?: string
       handOff?: boolean
       detail?: string
-      /** Orca's own limit: connecting only this bot still works. */
+      /** Kairo's own limit: connecting only this bot still works. */
       limit?: { teamId: string; sharedAccountId?: string }
     }
 

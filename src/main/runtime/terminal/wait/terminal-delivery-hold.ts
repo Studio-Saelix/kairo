@@ -15,7 +15,7 @@ const ACTIVE_TYPING_HOLD_MS = 1500
 export type PtyDeliveryHold = AntigravityDeliveryScreenHold | 'draft' | 'open-subagent' | 'stopping'
 export type PtyInputHold = Exclude<PtyDeliveryHold, 'draft'>
 
-/** False once Orca wrote after the person: a draft showing then may be Orca's. */
+/** False once Kairo wrote after the person: a draft showing then may be Kairo's. */
 function wasLastTextTypedByUser(facts: TerminalRunFactsRegister, ptyId: string): boolean {
   const typedAt = facts.readLastTypedInputAt(ptyId)
   return typedAt !== null && typedAt === facts.readLastTextInputAt(ptyId)
@@ -27,7 +27,7 @@ export function isPtyActivelyTyping(facts: TerminalRunFactsRegister, ptyId: stri
 }
 
 /** An unsent draft would be submitted with the injected text. One the person typed holds while it
- *  shows; the cap bounds one that may be misread or Orca's own.
+ *  shows; the cap bounds one that may be misread or Kairo's own.
  *  Typed text only: an agent's dim prompt suggestion is not the user's draft (#38015). */
 export function evaluatePtyDeliveryHold(args: {
   ptyId: string
@@ -41,7 +41,7 @@ export function evaluatePtyDeliveryHold(args: {
   /** Rules out a suggestion, which `providerHasDraft` can't. */
   providerHoldsTypedText?: () => boolean
   showsOwnMailNotice?: () => boolean
-  /** Whether Pi's input box holds text, as Orca's Pi extension last reported it. */
+  /** Whether Pi's input box holds text, as Kairo's Pi extension last reported it. */
   reportedDraft?: boolean
 }): PtyDeliveryHold {
   if (args.awaitingUserInput) {

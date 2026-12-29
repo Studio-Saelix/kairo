@@ -81,7 +81,7 @@ export class SessionTabPropertyEdits {
     return { updated: true }
   }
 
-  // Every client, CLI and older Orca reaches this; Home stays pinned and side chats never pin.
+  // Every client, CLI and older Kairo reaches this; Home stays pinned and side chats never pin.
   private refuseBotHomePin(
     worktreeId: string,
     snapshot: RuntimeMobileSessionTabsSnapshot | undefined,

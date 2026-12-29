@@ -22,7 +22,7 @@ async function makeLink(target: string, path: string): Promise<void> {
   }
   await symlink(target, path, process.platform === 'win32' ? 'junction' : 'dir').catch(
     async (error: NodeJS.ErrnoException) => {
-      // Taken counts only when it is this link (another Orca process made it); anything else
+      // Taken counts only when it is this link (another Kairo process made it); anything else
       // there is left alone.
       if (error.code !== 'EEXIST' || (await linkedTo(path)) !== target) {
         throw error

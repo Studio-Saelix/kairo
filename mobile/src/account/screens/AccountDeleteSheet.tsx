@@ -74,7 +74,7 @@ function DeletionQuestion({
   const label = t('account.delete.confirmEmail', 'Type your email to confirm')
   return (
     <ConfirmContent
-      title={t('account.delete.title', 'Delete your Orca account?')}
+      title={t('account.delete.title', 'Delete your Kairo account?')}
       message={t(
         'account.delete.message',
         'This permanently deletes {{email}} and its cloud data. Projects and files on your computers stay.',

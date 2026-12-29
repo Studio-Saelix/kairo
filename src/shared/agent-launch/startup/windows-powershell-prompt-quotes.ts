@@ -12,7 +12,7 @@ import { tokenizeStartupCommand } from './tui-agent-startup-shell'
 
 const POWERSHELL_HOST = /(?:^|[\\/])(?:powershell|pwsh)\.exe$/
 
-/** Whether the line runs an `.exe`, or the agent's own name where no Orca function takes it.
+/** Whether the line runs an `.exe`, or the agent's own name where no Kairo function takes it.
  * Any other override can be a batch file, or an alias or script that reaches such a function and escapes twice.
  * A PowerShell host counts as one of those, since it runs a script. */
 function runsAgentProgram(
@@ -64,8 +64,8 @@ function quotePromptLiteral(prompt: string): string | null {
 }
 
 /** Windows PowerShell 5.1 passes `"` to native programs unescaped, which splits an agent's prompt (#61481).
- * Quote the prompt, which Orca puts last on the line, the way the program will parse it.
- * `escapingWrappers` names Orca's functions in the shell that runs the line; they escape their own arguments. */
+ * Quote the prompt, which Kairo puts last on the line, the way the program will parse it.
+ * `escapingWrappers` names Kairo's functions in the shell that runs the line; they escape their own arguments. */
 export function escapeWindowsPowerShellPrompt(
   command: string,
   launchAgent: TuiAgent | undefined,

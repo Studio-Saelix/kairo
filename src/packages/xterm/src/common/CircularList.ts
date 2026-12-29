@@ -14,7 +14,7 @@ export interface IInsertEvent {
 export interface IDeleteEvent {
   index: number;
   amount: number;
-  // Orca: set when a reflow merged the rows into the row above instead of discarding them.
+  // Kairo: set when a reflow merged the rows into the row above instead of discarding them.
   reflow?: boolean;
 }
 
@@ -96,7 +96,7 @@ export class CircularList<T> extends Disposable implements ICircularList<T> {
         this._array[i] = undefined;
       }
     } else if (newLength < this._length) {
-      // Orca: release vacated tail references so shrunk scrollback buffers can be GC'd immediately.
+      // Kairo: release vacated tail references so shrunk scrollback buffers can be GC'd immediately.
       for (let i = newLength; i < this._length; i++) {
         this._array[this._getCyclicIndex(i)] = undefined;
       }
@@ -227,7 +227,7 @@ export class CircularList<T> extends Disposable implements ICircularList<T> {
     if (count > this._length) {
       count = this._length;
     }
-    // Orca: release trimmed scrollback slots immediately (e.g. ED 3 / clear / Cmd+K).
+    // Kairo: release trimmed scrollback slots immediately (e.g. ED 3 / clear / Cmd+K).
     for (let i = 0; i < count; i++) {
       this._array[this._getCyclicIndex(i)] = undefined;
     }

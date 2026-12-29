@@ -107,7 +107,7 @@ function buildExplicitTerminalAgentUnconfiguredError(
       `Or ${placeNewWorker} to start a new worker.`
     ],
     unverifiable: [
-      `Inspect the terminal before starting a replacement: run \`orca terminal show --terminal ${terminal} --json\`.`,
+      `Inspect the terminal before starting a replacement: run \`kairo terminal show --terminal ${terminal} --json\`.`,
       `Only after confirming no live agent is running there, start a recognized agent CLI in ${terminal} or ${placeNewWorker}.`
     ]
   }[observation]

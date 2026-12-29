@@ -5,12 +5,12 @@ import { latestStructuredAgentSessionPrompt } from './structured-agent-session-l
 import { isStructuredAgentSessionCommandEntry } from './structured-agent-session-command-entry'
 
 /** Who sent a bot chat's newest request: a person (named when a connector says who), or an
- *  automation by its name. Null: the chat holds only Orca's own messages. */
+ *  automation by its name. Null: the chat holds only Kairo's own messages. */
 export type StructuredAgentSessionBotRequest =
   | { from: 'person'; text: string; name?: string }
   | { from: 'automation'; name: string }
 
-// Messages Orca writes itself: a new bot's kickoff, a setup card's click, a hand-over, a restart's resume.
+// Messages Kairo writes itself: a new bot's kickoff, a setup card's click, a hand-over, a restart's resume.
 const ORCA_ORIGINS: ReadonlySet<string> = new Set([
   'bot-created',
   'card-answer',

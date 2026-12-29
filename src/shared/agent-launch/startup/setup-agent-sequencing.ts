@@ -49,7 +49,7 @@ export function createSetupAgentSequenceNonce(): string {
 export function createSequencedSetupAgentCommands(args: {
   runnerScriptPath: string
   startupCommand: string
-  /** Set when Orca built `startupCommand` to launch this agent. */
+  /** Set when Kairo built `startupCommand` to launch this agent. */
   launchAgent?: TuiAgent
   platform: SetupRunnerCommandPlatform
   shell?: SetupRunnerShell

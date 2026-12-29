@@ -11,7 +11,7 @@ export type PetApi = {
 
 export type PetWindowApi = {
   isSupported: () => Promise<boolean>
-  /** Shows or updates the pet's own window; null takes this Orca window's claim on it back. */
+  /** Shows or updates the pet's own window; null takes this Kairo window's claim on it back. */
   present: (presentation: PetWindowPresentation | null) => Promise<void>
   onAction: (listener: (action: PetWindowAction) => void) => () => void
 }

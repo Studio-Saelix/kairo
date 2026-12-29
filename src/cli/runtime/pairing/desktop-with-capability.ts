@@ -4,7 +4,7 @@ import { sendRequest } from '../connection/transport'
 
 const DESKTOP_STATUS_TIMEOUT_MS = 10_000
 
-/** The Orca running on this computer, if it advertises the capability; null when none does. */
+/** The Kairo running on this computer, if it advertises the capability; null when none does. */
 export async function desktopWithCapability(
   userDataPath: string,
   capability: string,

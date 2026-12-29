@@ -107,7 +107,7 @@ const WORKER_ENV_ALLOWLIST = [
   'GIT_SSL_CAPATH',
   'CURL_CA_BUNDLE',
   'REQUESTS_CA_BUNDLE',
-  // The proxy Orca was started with.
+  // The proxy Kairo was started with.
   ...PROXY_ENVIRONMENT_KEYS,
   'NODE_USE_ENV_PROXY'
 ] as const

@@ -33,7 +33,7 @@ export function deltaMoveRefusalLabel(
   if (result.conflictPath) {
     return t(
       'auto.components.settings.deltaMove.pathConflict',
-      'Nothing was moved: {{path}} is already on this host’s Orca server as a different project. To use the server’s project, close this and choose “Keep the server’s version…” from the host’s menu.',
+      'Nothing was moved: {{path}} is already on this host’s Kairo server as a different project. To use the server’s project, close this and choose “Keep the server’s version…” from the host’s menu.',
       { path: result.conflictPath }
     )
   }

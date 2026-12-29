@@ -8,7 +8,7 @@
  *   share one network namespace, so another distro's server shows here too;
  * - the data folder and the file naming the endpoint are on the distro's own disk;
  * - the tables show the probe's own connect or listener, so they are real and cover this network;
- * - no Orca process of this user or root is in another network namespace, whose sockets those
+ * - no Kairo process of this user or root is in another network namespace, whose sockets those
  *   tables leave out.
  */
 const OWNER_LOOK_SCRIPT =
@@ -35,7 +35,7 @@ export const LOOPBACK_OWNER_GONE_SCRIPT = `${OWNER_LOOK_SCRIPT}const gone=(p)=>l
 /**
  * For the user's "Set aside old server files" only: the same proof, also for a connect something
  * accepted without a usable answer, and a doubt that says what the user can do about it:
- * `S:<pid>` a running Orca server, `P:<port>:<here|other|either>` another program on the port,
+ * `S:<pid>` a running Kairo server, `P:<port>:<here|other|either>` another program on the port,
  * `D:<data|slot>` that folder is on another disk, `X:<why>` something could not be read.
  * `settle(answer, clear, host, port, connected, out)` and `sock(answer)` replace an unclear answer.
  */

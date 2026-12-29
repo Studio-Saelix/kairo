@@ -118,7 +118,7 @@ const FLOW_STYLE_DETAIL =
   'The DSH home patch is a flow-style sequence ([…]); rewrite it as a block sequence (one `- ` entry per line) so Kairo can add its hooks without breaking it'
 
 const WITHHELD_DETAIL =
-  'Orca keeps its hooks out of the DSH patch until then: afterwards, restart Orca on this machine to add them.'
+  'Kairo keeps its hooks out of the DSH patch until then: afterwards, restart Kairo on this machine to add them.'
 
 function status(
   configPath: string,
@@ -181,7 +181,7 @@ async function buildStatus(
     : status(configPath, 'partial', `Managed hook missing for events: ${missing.join(', ')}`, true)
 }
 
-/** Installs hooks as an Orca-owned block in the DSH patch layer; user entries outside it are preserved. */
+/** Installs hooks as a Kairo-owned block in the DSH patch layer; user entries outside it are preserved. */
 export class DshHookService {
   async refreshManagedScripts(): Promise<void> {
     await refreshManagedScriptIfPresent(getDshManagedScriptPath(), getManagedScript())
@@ -228,7 +228,7 @@ export class DshHookService {
       { hooks: {} },
       { serialized: buildDshManagedHooksFile(getDshManagedCommand(scriptPath)) }
     )
-    // DSH warns about a row it cannot import, so Orca's block stays out while no profile can load it.
+    // DSH warns about a row it cannot import, so Kairo's block stays out while no profile can load it.
     const nextText = packages.noProfileCanLoad
       ? removeManagedDshPatch(patchText).text
       : applyManagedDshPatch(patchText, managedHooksPath)

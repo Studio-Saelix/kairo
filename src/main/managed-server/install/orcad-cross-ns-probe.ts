@@ -50,7 +50,7 @@ export function compactPosixGuardShell(parts: readonly string[]): string {
 const CROSS_NS_HELLO =
   '{"type":"e2ee_hello","v":2,"clientPublicKeyB64":"CQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=","clientNonceB64":"AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=","capabilities":{"framing":[2],"payloadKinds":["text","binary"]},"context":{"protocol":"orca-mobile-e2ee","initiator":"mobile","responder":"desktop","transport":"direct"}}'
 
-/** `wsl`: Orca's own WSL connection. Any other host (`ssh`) keeps a timed-out connect as UNKNOWN. */
+/** `wsl`: Kairo's own WSL connection. Any other host (`ssh`) keeps a timed-out connect as UNKNOWN. */
 export type OrcadProbeMode = 'ssh' | 'wsl' | 'wsl-set-aside'
 
 export const orcadProbeMode = (wslHost: boolean, setAside = false): OrcadProbeMode =>

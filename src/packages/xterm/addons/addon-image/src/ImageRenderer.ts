@@ -446,7 +446,7 @@ export class ImageRenderer extends Disposable implements IDisposable {
     this._layers.set(layer, ctx);
     this.clearAll(layer);
     if (layer === 'bottom') {
-      // Repaint the main renderer transparently over the newly inserted bottom layer (Orca #23871).
+      // Repaint the main renderer transparently over the newly inserted bottom layer (Kairo #23871).
       this.refreshAll();
     }
   }

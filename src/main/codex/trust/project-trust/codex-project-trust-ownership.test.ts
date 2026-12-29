@@ -235,7 +235,7 @@ describe('Kairo-created project trust lifecycle', () => {
     }
     const refused = `[projects."${PROJECT}"]\ntrust_level = "untrusted"\n`
     const trusted = `[projects."${PROJECT}"]\ntrust_level = "trusted"\n`
-    // A baseline from before Orca recorded the refusals it copied.
+    // A baseline from before Kairo recorded the refusals it copied.
     writeFileSync(
       join(homes.runtimeHomePath, '.orca-config-settings-baseline.json'),
       JSON.stringify({ version: 3, settings: {}, mcpServers: [] })

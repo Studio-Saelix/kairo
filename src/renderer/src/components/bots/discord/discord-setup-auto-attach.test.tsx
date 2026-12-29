@@ -392,7 +392,7 @@ describe('Discord setup auto-attach paths', () => {
     expect(readPendingDiscordInstall(LOCAL_EXECUTION_HOST_ID, cedar.id)).toBeNull()
   })
 
-  it('attaches a server approved while the open setup was stepped aside for the Orca browser', async () => {
+  it('attaches a server approved while the open setup was stepped aside for the Kairo browser', async () => {
     const runtime = await stepAsideToOrcaBrowser()
 
     // Expanding remounts the steps, whose fresh read is the first to see the server.
@@ -404,7 +404,7 @@ describe('Discord setup auto-attach paths', () => {
   })
 
   it.each([{ saveFails: false }, { saveFails: true }])(
-    'saves an Orca browser approval once when setup comes back mid-save, with Add if it fails: $saveFails',
+    'saves a Kairo browser approval once when setup comes back mid-save, with Add if it fails: $saveFails',
     async ({ saveFails }) => {
       const runtime = await stepAsideToOrcaBrowser()
       const read = Promise.withResolvers<void>()
@@ -436,7 +436,7 @@ describe('Discord setup auto-attach paths', () => {
     }
   )
 
-  it("does not attach another Orca account's servers when the account changes while setup is open", async () => {
+  it("does not attach another Kairo account's servers when the account changes while setup is open", async () => {
     const cedar = makeBot('bot-cedar', 'Cedar')
     publishBots([cedar], undefined, LOCAL_EXECUTION_HOST_ID)
     const runtime = setupRuntime([], [cedar])

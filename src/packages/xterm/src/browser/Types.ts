@@ -119,7 +119,7 @@ export interface ILinkifierEvent {
   y2: number;
   cols: number;
   fg: number | undefined;
-  /** Orca: rows of the same link outside its range, in viewport coordinates. */
+  /** Kairo: rows of the same link outside its range, in viewport coordinates. */
   siblings?: { y: number, x1: number, x2: number }[];
 }
 

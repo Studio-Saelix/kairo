@@ -192,7 +192,7 @@ export function automaticAccountSwitchReasonText(
       if (provider === 'codex') {
         return translate(
           'accounts.automaticSwitchReason.noOtherCodexAccount',
-          "{{agent}} is out of usage, and there's no other saved {{agent}} account to switch to. Automatic switching only moves to accounts saved in Orca, not System default.",
+          "{{agent}} is out of usage, and there's no other saved {{agent}} account to switch to. Automatic switching only moves to accounts saved in Kairo, not System default.",
           { agent }
         )
       }

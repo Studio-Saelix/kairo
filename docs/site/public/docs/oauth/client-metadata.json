@@ -1,6 +1,6 @@
 {
   "client_id": "https://orca.dev/docs/oauth/client-metadata.json",
-  "client_name": "Orca",
+  "client_name": "Kairo",
   "client_uri": "https://orca.dev",
   "application_type": "native",
   "redirect_uris": ["http://127.0.0.1/callback"],

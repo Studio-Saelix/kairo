@@ -170,7 +170,7 @@ it('leaves a changed default user at app start to the paired-account try', async
   await vi.waitFor(async () => expect(await holdsUbuntu()).toBe(true))
 })
 
-it("never lets Orca's own Add start a distro that stopped after the list was read", async () => {
+it("never lets Kairo's own Add start a distro that stopped after the list was read", async () => {
   const { service, connect, readOrcadPublicKey } = hostService(failed)
   await service.add({ distro: 'Ubuntu', startIfStopped: false, noBoot: true })
   expect(readOrcadPublicKey).toHaveBeenCalledWith('Ubuntu', true)

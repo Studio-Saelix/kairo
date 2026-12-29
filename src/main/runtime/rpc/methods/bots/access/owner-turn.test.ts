@@ -172,13 +172,13 @@ describe('who may change how a bot works by asking it', () => {
     ['a teammate who joined', [teammate('sam')], true, false],
     ['that teammate, sent together', [sentTogether(teammate('sam'), teammate('sam'))], true, false],
     ['a teammate invited to the changed bot, not joined', [teammate('ann')], false, false],
-    ['someone on a device Orca cannot name', [teammate('zoe')], false, false],
+    ['someone on a device Kairo cannot name', [teammate('zoe')], false, false],
     ['the owner in Slack', [ownerOn('slack')], false, false],
     ['the owner on GitHub', [ownerOn('github')], false, false],
     ['the owner, then the owner in Slack', [typed(), ownerOn('slack')], false, false],
     ["the owner with a worker's mail", [typed(), WORKER_MAIL], false, false],
     ["an agent's command line", [typed({ typedBy: { by: 'agent' } })], false, false],
-    ["Orca's own prompt, as a Look around opens", [[says(), PERSON]], false, false],
+    ["Kairo's own prompt, as a Look around opens", [[says(), PERSON]], false, false],
     [
       "a mention serving an automation's post",
       [mentioned({ automationRun: NIGHTLY })],
@@ -231,16 +231,16 @@ describe('who may change it from outside a chat', () => {
   })
 
   it.each<[string, Partial<RpcContext>]>([
-    ["a person's Orca", { caller: DESKTOP_RPC_CALLER }],
-    ['a terminal outside Orca', {}],
-    ["the owner's shell in Orca", from('term-shell')]
+    ["a person's Kairo", { caller: DESKTOP_RPC_CALLER }],
+    ['a terminal outside Kairo', {}],
+    ["the owner's shell in Kairo", from('term-shell')]
   ])('passes %s', async (_who, context) => {
     await expect(call(context)).resolves.toBeUndefined()
   })
 
   it.each<[string, Partial<RpcContext>]>([
     ['a terminal an agent runs in', from('term-agent')],
-    ["a worker's terminal, before Orca sees its agent run", from('term-worker')],
+    ["a worker's terminal, before Kairo sees its agent run", from('term-worker')],
     [
       'an agent whose commands lose every name with TOKEN in it',
       {
@@ -251,13 +251,13 @@ describe('who may change it from outside a chat', () => {
       }
     ],
     [
-      'an agent Orca started, before Orca sees it run',
+      'an agent Kairo started, before Kairo sees it run',
       {
         orchestrationCompatibilityEvidence: { terminalHandle: 'term-shell', launchToken: 'token' }
       }
     ],
     [
-      'a chat Orca has no record of',
+      'a chat Kairo has no record of',
       {
         orchestrationCompatibilityEvidence: {
           agentSessionId: '11111111-1111-4111-8111-111111111111'

@@ -92,7 +92,7 @@ export class RuntimeAgentLaunchPreparation {
           workspace,
           tabId
         )
-      // wsl.exe can select its default distro before Orca has discovered the name.
+      // wsl.exe can select its default distro before Kairo has discovered the name.
       if (
         getWslContextFromWorktreeId(workspace.id) ||
         isWslShellName(pty.shellOverride) ||

@@ -50,7 +50,7 @@ export function ConnectSourcePage({ model }: { model: ConnectionPresentationMode
         ? null
         : t(
             'components.jiraConnectPrompt.connectHint',
-            'Add your Jira site in Orca desktop under Settings → Integrations, then check again.'
+            'Add your Jira site in Kairo desktop under Settings → Integrations, then check again.'
           ))
   const jiraOnPhone = jiraConnectSupported && !unavailableReason
   return (

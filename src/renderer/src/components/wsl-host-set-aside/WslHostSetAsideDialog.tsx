@@ -11,7 +11,7 @@ import {
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 
-/** Asks before Orca sets an earlier server's files aside; a refusal stays here, ready to retry. */
+/** Asks before Kairo sets an earlier server's files aside; a refusal stays here, ready to retry. */
 export function WslHostSetAsideDialog({
   distro,
   connecting = false,
@@ -37,7 +37,7 @@ export function WslHostSetAsideDialog({
           <DialogDescription>
             {t(
               'sidebar.wslHosts.setAside.description',
-              'Orca can’t tell whether an earlier server in {{distro}} has stopped. If it has, Orca sets that server’s leftover files aside and connects. Nothing is deleted, and nothing running is stopped.',
+              'Kairo can’t tell whether an earlier server in {{distro}} has stopped. If it has, Kairo sets that server’s leftover files aside and connects. Nothing is deleted, and nothing running is stopped.',
               { distro: distro ?? '' }
             )}
           </DialogDescription>

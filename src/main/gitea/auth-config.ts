@@ -25,7 +25,7 @@ function environmentValue(environment: NodeJS.ProcessEnv, name: string): string 
 }
 
 /**
- * The one environment to read the token and server URL from, so they stay a pair: Orca's own, else the login shell's, whose exports a Dock start lacks.
+ * The one environment to read the token and server URL from, so they stay a pair: Kairo's own, else the login shell's, whose exports a Dock start lacks.
  * Never waits for the shell; `firstRun` is set while it has not answered yet.
  */
 async function credentialEnvironment(): Promise<
@@ -112,7 +112,7 @@ export async function configuredGiteaApiBaseUrlForHost(
 }
 
 /**
- * ORCA_GITEA_API_BASE_URL in Orca's own environment keeps its documented process-wide
+ * ORCA_GITEA_API_BASE_URL in Kairo's own environment keeps its documented process-wide
  * reach for uninferable remotes. A server URL from the login shell or Settings only
  * reroutes same-host repos whose SSH/scp remote could not state scheme, port, or
  * subpath, so neither a repo on another host (STA-21656) nor an explicit HTTP(S)

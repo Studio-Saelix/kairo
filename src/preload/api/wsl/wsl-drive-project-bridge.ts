@@ -37,7 +37,7 @@ export type WslDriveProjectApi = {
     projectId: string
     startDistro: boolean
   }) => Promise<DistroWorktreeMovePlan>
-  /** The user's confirmed move; Orca restarts when it worked. */
+  /** The user's confirmed move; Kairo restarts when it worked. */
   moveWorktrees: (request: DistroWorktreeMoveRequest) => Promise<DistroWorktreeMoveResult>
   worktreeMoveNotices: (projectId: string) => Promise<DistroWorktreeMoveNotice[]>
   dismissWorktreeMoveNotice: (migrationId: string) => Promise<void>

@@ -76,7 +76,7 @@ export type BotWorkRecordDeps = {
     sessionId: string,
     message: Pick<AgentJournalMessageItem, 'origin'>
   ) => Promise<BotTurnAddress | null>
-  /** The session's Orca CLI command; the shared default when absent. */
+  /** The session's Kairo CLI command; the shared default when absent. */
   cliCommand?: (sessionId: string) => string
 }
 

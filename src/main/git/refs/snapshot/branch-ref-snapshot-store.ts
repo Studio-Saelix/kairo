@@ -36,7 +36,7 @@ export class BranchRefSnapshotStore {
     this.metadata = new BranchSnapshotMetadata(this.cache)
   }
 
-  /** The owner, without a list that Git has changed outside Orca since. */
+  /** The owner, without a list that Git has changed outside Kairo since. */
   private async currentOwner(identity: BranchSnapshotIdentity): Promise<Owner | null> {
     const owner = this.cache.owner(identity)
     const snapshot = owner?.snapshot

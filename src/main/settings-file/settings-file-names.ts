@@ -11,7 +11,7 @@ import {
 
 /** What the file holds, by the names and words written in it. */
 export type SettingsFileEntries = ReadonlyMap<string, unknown>
-/** The same by Orca's own keys and values, which is all the rest of Orca and the profile see. */
+/** The same by Kairo's own keys and values, which is all the rest of Kairo and the profile see. */
 export type SettingsFileValues = ReadonlyMap<string, unknown>
 
 const newValue = (entries: SettingsFileEntries, key: PortableSettingKey): unknown =>
@@ -23,7 +23,7 @@ function oldValue(entries: SettingsFileEntries, key: PortableSettingKey): unknow
   return isValidPortableSetting(key, value) ? value : fromSettingsFileValue(key, value)
 }
 
-/** The first builds with the file used Orca's own keys and values, so those are still read. The new
+/** The first builds with the file used Kairo's own keys and values, so those are still read. The new
  *  name wins, unless its value is unusable and the old one's is not. */
 function usesOldLine(entries: SettingsFileEntries, key: PortableSettingKey): boolean {
   return (

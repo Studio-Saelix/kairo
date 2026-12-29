@@ -18,7 +18,7 @@ import { RespondToQuestionParams } from '../../../../../../shared/rpc-contract/s
 
 function requirePersonInteractionCaller(ctx: RpcContext, action: string): void {
   if (!isPersonRpcCaller(ctx) || ctx.orchestrationCaller !== undefined) {
-    throw new InvalidArgumentError(`Only a person using Orca desktop or mobile can ${action}.`)
+    throw new InvalidArgumentError(`Only a person using Kairo desktop or mobile can ${action}.`)
   }
 }
 

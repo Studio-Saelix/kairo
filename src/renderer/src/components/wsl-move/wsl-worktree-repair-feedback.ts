@@ -55,7 +55,7 @@ export function reportWslWorktreeRepair(
     toast.error(
       t(
         'wslMove.repair.recordsUnreadable',
-        'Orca could not read this repository’s worktree records at {{path}}. Check that the folder is reachable, then choose Repair again.',
+        'Kairo could not read this repository’s worktree records at {{path}}. Check that the folder is reachable, then choose Repair again.',
         { path: result.path }
       )
     )
@@ -150,7 +150,7 @@ function notRepairedMessage(
   return records.some(({ reason }) => reason === 'unreadable')
     ? t(
         'wslMove.repair.notRepairedUnreadable',
-        'These couldn’t be repaired: {{list}}. For a folder Orca can’t access, connect its drive or check its permissions, then choose Repair again.',
+        'These couldn’t be repaired: {{list}}. For a folder Kairo can’t access, connect its drive or check its permissions, then choose Repair again.',
         { list }
       )
     : t('wslMove.repair.notRepaired', 'These couldn’t be repaired: {{list}}.', { list })

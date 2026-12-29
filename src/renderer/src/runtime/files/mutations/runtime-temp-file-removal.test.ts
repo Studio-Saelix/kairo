@@ -26,7 +26,7 @@ it.each([
       uploadExternalFileToRuntime: async ({ relativePath }: { relativePath: string }) => {
         repo.add(relativePath)
         host.online = false
-        throw new Error('Remote Orca runtime closed the connection.')
+        throw new Error('Remote Kairo runtime closed the connection.')
       }
     },
     runtimeEnvironments: {
@@ -112,7 +112,7 @@ it('asks nothing of a host that was paired again, also when the old pairing retu
     },
     { worktree: 'id:repo::/srv/app', relativePath: '.orca-upload-1', recursive: false },
     readRuntimeHostContact('server'),
-    () => Promise.reject(new Error('Remote Orca runtime closed the connection.'))
+    () => Promise.reject(new Error('Remote Kairo runtime closed the connection.'))
   )
   hostAnswers(false)
 

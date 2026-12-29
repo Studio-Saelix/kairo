@@ -213,7 +213,7 @@ export function MobileNativeChatConnectorOfferRow({
       />
     )
   }
-  // Orca on the computer connects it where this phone has no page for it.
+  // Kairo on the computer connects it where this phone has no page for it.
   const elsewhere =
     openSetup || ownerOnly
       ? null

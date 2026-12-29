@@ -96,10 +96,10 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
   ],
   // OpenCode rows whose previews held text OpenCode adds for the model only.
   ['opencode_synthetic_text_rows_version', `instr(rows.session, '"agent":"opencode"') > 0`],
-  // Handed-off sessions titled with the opening of Orca's hand-off prompt.
+  // Handed-off sessions titled with the opening of Kairo's hand-off prompt.
   [
     'handed_off_title_rows_version',
-    `instr(rows.session, '"title":"Continue work from the prior Orca session') > 0`
+    `instr(rows.session, '"title":"Continue work from the prior Kairo session') > 0`
   ],
   [
     'next_message_title_rows_version',
@@ -110,15 +110,15 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
     'injected_block_title_rows_version',
     `(instr(rows.session, '"agent":"claude"') > 0 AND (instr(rows.session, '"<ide_') > 0 OR instr(rows.session, '"<terminal name=') > 0 OR instr(rows.session, '"<browser') > 0)) OR (instr(rows.session, '"agent":"codex"') > 0 AND instr(rows.session, '"<user_shell_command>') > 0)`
   ],
-  // Orca worker sessions cached before non-Claude/Codex task titles and OpenCode/Hermes origin detection.
+  // Kairo worker sessions cached before non-Claude/Codex task titles and OpenCode/Hermes origin detection.
   [
     'orca_worker_origin_and_title_rows_version',
-    `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0 OR instr(rows.session, '"agent":"hermes"') > 0 OR instr(rows.session, '"title":"You are working inside Orca,') > 0 OR instr(rows.session, '"title":"You are a worker started by Orca,') > 0 OR instr(rows.session, '"title":"Please carry out this task from my Orca coordinator') > 0`
+    `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0 OR instr(rows.session, '"agent":"hermes"') > 0 OR instr(rows.session, '"title":"You are working inside Kairo,') > 0 OR instr(rows.session, '"title":"You are a worker started by Kairo,') > 0 OR instr(rows.session, '"title":"Please carry out this task from my Kairo coordinator') > 0`
   ],
-  // Bot chats titled with the recent-chats list or worker warning Orca puts before the request.
+  // Bot chats titled with the recent-chats list or worker warning Kairo puts before the request.
   [
     'recent_chats_title_rows_version',
-    `instr(rows.session, '"title":"[Orca: your other chats active') > 0 OR instr(rows.session, '"title":"[Orca: Worker status') > 0`
+    `instr(rows.session, '"title":"[Kairo: your other chats active') > 0 OR instr(rows.session, '"title":"[Kairo: Worker status') > 0`
   ],
   // Claude and Qoder rows that previewed injected turns as the user's.
   [

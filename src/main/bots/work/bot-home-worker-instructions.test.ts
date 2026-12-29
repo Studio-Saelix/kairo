@@ -38,7 +38,7 @@ const WORKER_SKILLS =
   '## Skills from linked projects\n\nSkills from Example repo: use them when they fit your task.'
 const WORKER_INSTRUCTIONS =
   `${WORKER_SKILLS}\n\n## Bound Project\n\n` +
-  'You are bound to the Orca project **Example**. Use this project as your default repository context when answering questions or starting workers.'
+  'You are bound to the Kairo project **Example**. Use this project as your default repository context when answering questions or starting workers.'
 
 const bot = makeTestBot({ id: 'bot-1', projectId: 'proj-1', skillProjects: ['repo-1'] })
 const workspaceId = folderWorkspaceKey(bot.folderWorkspaceId)

@@ -140,6 +140,6 @@ describe('matchesOrcaTabQuery url and title filtering', () => {
         CONTEXT
       )
     ).toBe(true)
-    expect(matchesOrcaTabQuery(visible, { title: 'Orca - ?' }, CONTEXT)).toBe(false)
+    expect(matchesOrcaTabQuery(visible, { title: 'Kairo - ?' }, CONTEXT)).toBe(false)
   })
 })

@@ -1,4 +1,4 @@
-// Resolves isolated XDG/auth environment overrides for Orca-managed Muse accounts.
+// Resolves isolated XDG/auth environment overrides for Kairo-managed Muse accounts.
 
 import { resolve } from 'node:path'
 import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'

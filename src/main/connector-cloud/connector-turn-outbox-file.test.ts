@@ -42,7 +42,7 @@ describe('ConnectorTurnEndFile persistence', () => {
     expect(reader.read()).toEqual([event])
   })
 
-  it('keeps a waiting Teams answer out of the list an older Orca reads whole, and its place in the queue', async () => {
+  it('keeps a waiting Teams answer out of the list an older Kairo reads whole, and its place in the queue', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'orca-turn-outbox-'))
     directories.push(dir)
     const path = join(dir, 'turn-ends.json')

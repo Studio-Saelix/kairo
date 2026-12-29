@@ -20,7 +20,7 @@ import {
 } from './wsl-worktrees-in-distro'
 import { WslDriveLinksUnknown } from './WslDriveLinksUnknown'
 
-/** The worktrees WSL Git linked, and what kept Orca from looking. Never reads a distro share. */
+/** The worktrees WSL Git linked, and what kept Kairo from looking. Never reads a distro share. */
 export async function readWslLinkedWorktrees(projectId: string): Promise<WslDriveProjectBlocker[]> {
   const preview = await window.api.wslDriveProject.preview(projectId, 'windows')
   return preview.blockers.filter(({ kind }) => kind !== 'not-wsl-runtime')
@@ -86,7 +86,7 @@ export function WslDriveLinkedWorktrees({
         await checkWslDriveProject(projectId, startDistro, { target: 'windows', runsWindowsGit })
       )
     } catch {
-      toast.error(t('wslDriveProject.checkFailed', 'Orca could not check this project.'))
+      toast.error(t('wslDriveProject.checkFailed', 'Kairo could not check this project.'))
     }
     setIsChecking(false)
   }
@@ -102,7 +102,7 @@ export function WslDriveLinkedWorktrees({
       setLinked(await readWslLinkedWorktrees(projectId))
     } catch {
       // The old list stays: an empty one would read as nothing left to repair.
-      toast.error(t('wslDriveProject.checkFailed', 'Orca could not check this project.'))
+      toast.error(t('wslDriveProject.checkFailed', 'Kairo could not check this project.'))
     }
   }
   const inDistro = worktreesInDistro(projectId, linked)

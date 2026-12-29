@@ -231,7 +231,7 @@ it.each([
   expect(workerState()).toBe(state === 'stopped' ? 'stopped' : 'abandoned')
 })
 
-it('does not confirm the stop of a worker in a process Orca attached to', async () => {
+it('does not confirm the stop of a worker in a process Kairo attached to', async () => {
   fixture.runtime.terminalRunFacts.recordSpawnCommit({
     id: ptyId,
     incarnationId: 'reattached',

@@ -39,7 +39,7 @@ export async function assertDataAccountsSupported(
     if (!snapshot.result.muse) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Update or restart this Orca host to manage Muse accounts.'
+        'Update or restart this Kairo host to manage Muse accounts.'
       )
     }
   }

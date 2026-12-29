@@ -139,7 +139,7 @@ test('a paired server completed receipt is not returned as a local start', async
   ).resolves.toBeUndefined()
 })
 
-const LOST = ['remote_runtime_unavailable', 'Remote Orca runtime stopped responding.'] as const
+const LOST = ['remote_runtime_unavailable', 'Remote Kairo runtime stopped responding.'] as const
 const RECEIPT = { dispatchId: 'dispatch:original', taskId: 'task:original', state: 'ready' }
 
 async function startLosingReply(

@@ -112,7 +112,7 @@ export function botActiveWorkSection(
     staleDays?: number | null
     /** The agent of the turn the section is for. */
     agent?: BotAgent
-    /** The session's Orca CLI command; the shared default when absent. */
+    /** The session's Kairo CLI command; the shared default when absent. */
     cliCommand?: string
   } = {}
 ): BotActiveWorkSection {

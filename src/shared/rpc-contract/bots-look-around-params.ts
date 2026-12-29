@@ -25,7 +25,7 @@ export const BotSuggestion = lazyZodSchema(() =>
   })
 )
 
-/** `orca bot suggest`, from a look-around run: the host knows the run by its chat. */
+/** `kairo bot suggest`, from a look-around run: the host knows the run by its chat. */
 export const BotSuggest = lazyZodSchema(() =>
   BotSuggestion.extend({ callerSessionId: requiredString('Run this from a look-around run.') })
 )

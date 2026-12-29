@@ -173,7 +173,7 @@ describe('the host list in an agent terminal', () => {
     chmodSync(fakeMuse, 0o755)
     const museConfigHome = tempDir('mcp-terminal-muse-cfg-')
     mkdirSync(join(museConfigHome, 'muse'), { recursive: true })
-    // `plain` is already in Muse's settings.json, so Orca must skip it (Muse refuses reserved names on -c).
+    // `plain` is already in Muse's settings.json, so Kairo must skip it (Muse refuses reserved names on -c).
     writeFileSync(
       join(museConfigHome, 'muse', 'settings.json'),
       JSON.stringify({

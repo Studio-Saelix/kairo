@@ -84,7 +84,7 @@ export function botGroupOwnTurn(record: AgentJournalRenderItem | undefined): boo
   )
 }
 
-/** The turn the agent opened with no message asking for it, when this is that turn or Orca carries it on. */
+/** The turn the agent opened with no message asking for it, when this is that turn or Kairo carries it on. */
 export function ownTurnOpener(snapshot: GroupJournal, turnItemId: string): string | null {
   const anchors = structuredAgentTurnAnchors(snapshot.items, snapshot.submissions)
   const turns = [...anchors.keys()]
@@ -102,7 +102,7 @@ export function ownTurnOpener(snapshot: GroupJournal, turnItemId: string): strin
   return null
 }
 
-/** The operation this turn answers: its opener's, or the one whose cut answer Orca carries on in it. */
+/** The operation this turn answers: its opener's, or the one whose cut answer Kairo carries on in it. */
 export function botGroupAnsweredOperation(
   snapshot: GroupJournal,
   turnItemId: string,
@@ -164,7 +164,7 @@ export function botGroupTurnContinued(
     : []
 }
 
-/** Any host send naming no sender and not a queued card: in a group seat, Orca's own continue of
+/** Any host send naming no sender and not a queued card: in a group seat, Kairo's own continue of
  *  the work before it (after a usage limit or a restart, an idle compaction). Room posts name the
  *  person or omit origin, and mail names its sender. */
 export const botGroupOrcaContinue = (
@@ -178,7 +178,7 @@ export const isCommandTurn = (send: AgentJournalSubmission, turnItemId: string):
   structuredAgentSessionCommandTurn(send.clientMessageId).itemId === turnItemId
 
 /** The group operation of the newest turn through this one that a message opened: a turn the agent
- *  opened on its own, as a background task's end wakes it, or Orca's continue opened, continues
+ *  opened on its own, as a background task's end wakes it, or Kairo's continue opened, continues
  *  the one before it, past any compaction. */
 export function botGroupLatestOperation(
   snapshot: GroupJournal,

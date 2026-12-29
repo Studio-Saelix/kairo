@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
   "skills": {
+    "jira-tickets": [
+      "f7d00f6792ea5e926456e7219bdb54626ae40ad987392cacbfc20401124f157c"
+    ],
     "kairo-cli": [
       "2f381f32d2298028779f3554f59cf805d4eb3616eae0f1b4229681f1efb2b9b1",
       "53e2701745c26c9721d43eaf2ef692e7378949842cc19b1c5e15cbb399aebb4d",
@@ -58,6 +61,37 @@
       "54e6cb82d907649a113f84fab5d329439517bc8531803667121945f7f525c39e",
       "d7ac4c2a842ee8ce6baf53a7c26f2d1cefccbb58ed5e9c6e4c28814550098204",
       "fefa241699570a3e688e661a3072efc601ac911f3e531dd5bd7bb7ad14ee97fb"
+    ],
+    "linear-tickets": [
+      "86c41dbe2f405ba7452320d94bfab7602f30a7c6f80269a055ab5f2d78db81c2"
+    ],
+    "orca-cli": [
+      "237d240fc132391f2e90f3df1bdfcbc27e35ec5b9fe43646e950c2deb6cb1b22"
+    ],
+    "orca-computer-use": [
+      "6e2ca6122692a897b49def88cd5c517ca1b7b1ac30601f63e75ff2a38ca06268"
+    ],
+    "orca-emulator": [
+      "7aa5b0d6e609bb8481e15ed61e233eaad231069c11e0b20ac52152e5d1968c65",
+      "f407c909ff011649a0e0b3847f4c9491961dc4e08d77a097373fd6b0414c7b65"
+    ],
+    "orca-emulator-android": [
+      "5e4aaf9b52a422f5ccc54864a17492e2e71bee375217a5646809cba28825edc1"
+    ],
+    "orca-jira": [
+      "b44feea10877e06394625858bb074902dc0e10ef51db4ac21e42fcd58d928514"
+    ],
+    "orca-linear": [
+      "674d645b91eb30891e1713f003e34634fbc1973e57db8f1ff275c0a3d833472d"
+    ],
+    "orca-per-workspace-env": [
+      "a10dedf3ef83e356ab5691c5073e7272572cc69c8c2dd1cd4af971fbe59a0093"
+    ],
+    "orca-plugin-authoring": [
+      "4902c6799b526e7f3c871194f8ff1f48f42979feb22a4ba35ccb37bbc8d8431b"
+    ],
+    "orchestration": [
+      "2bd7ebb2241027b4ec3c1fd94d6dd72e34ce7ee8740f60817d4554ae6a581758"
     ]
   }
 }

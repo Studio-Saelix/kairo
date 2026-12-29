@@ -1,4 +1,4 @@
-// An in-memory reply outbox: what Orca owes a chat, gone once sent.
+// An in-memory reply outbox: what Kairo owes a chat, gone once sent.
 import type { JournalConnectorReplyRow } from '#shared/agent-session/journal/journal-connector-reply'
 import type { ConnectorReplyJournal } from '../../connector-cloud/connector-reply-outbox'
 

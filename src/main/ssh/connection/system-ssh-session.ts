@@ -80,7 +80,7 @@ export class SystemSshSession {
     return this.orcaControlSocketPath() !== null
   }
 
-  /** The control socket of the login that commands reuse, through Orca's ControlMaster or the user's own. */
+  /** The control socket of the login that commands reuse, through Kairo's ControlMaster or the user's own. */
   sharedLoginSocketPath(): string | null {
     // OpenSSH for Windows cannot share a login, whatever the user's config says.
     if (process.platform === 'win32') {
@@ -272,7 +272,7 @@ export class SystemSshSession {
     let interacted = false
     let extendProbeTimeout: (() => void) | null = null
     const askpassBridge = this.askpassBridge
-    // Without askpass (Windows), OpenSSH cannot tell Orca that it asked for a security key touch.
+    // Without askpass (Windows), OpenSSH cannot tell Kairo that it asked for a security key touch.
     const mayHideTouch = !askpassBridge && this.sshPath !== null
     askpassBridge?.beginProbe({
       onInteractionStart: () => {

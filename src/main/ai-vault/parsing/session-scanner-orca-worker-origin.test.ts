@@ -14,7 +14,7 @@ import { parseOpenCode2SqliteSession } from '../scanners/opencode2/session-scann
 import type { FileWithMtime } from '../session-scanner-types'
 
 const DISPATCH_PROMPT = [
-  'You are working inside Orca, a multi-agent IDE.',
+  'You are working inside Kairo, a multi-agent IDE.',
   'Your task ID is: task-42',
   '=== TASK ===',
   'Fix sidebar crash when closing a split pane'
@@ -133,7 +133,7 @@ async function parseHermes(turns: readonly Turn[]) {
   return parseHermesSqliteSession({ dbPath, sessionId: 's1', platform: 'linux' })
 }
 
-describe('Orca worker origin and task title', () => {
+describe('Kairo worker origin and task title', () => {
   it.each([
     ['OpenCode SQLite', parseOpenCodeSqlite],
     ['OpenCode 2 SQLite', parseOpenCode2Sqlite],

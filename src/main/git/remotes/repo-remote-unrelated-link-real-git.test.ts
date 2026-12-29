@@ -25,7 +25,7 @@ beforeEach(async () => {
   vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1')
   vi.stubEnv('GIT_CONFIG_GLOBAL', join(repo, 'no-global-gitconfig'))
   git('init', '-q', '-b', 'main')
-  git('config', 'user.name', 'Orca Test')
+  git('config', 'user.name', 'Kairo Test')
   git('config', 'user.email', 'orca@example.invalid')
 })
 

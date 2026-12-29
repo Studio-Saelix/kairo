@@ -155,7 +155,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.continueInterrupted',
     permission: 'workspace',
     share: 'not-shared',
-    // Continue a turn Orca's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
+    // Continue a turn Kairo's own stop cut off; phones gate on agent-session.continue-interrupted.phone.v1.
     callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
     params: ContinueInterruptedParams,
     handler: async (params, ctx) => {

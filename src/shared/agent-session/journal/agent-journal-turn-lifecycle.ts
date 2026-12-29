@@ -16,7 +16,7 @@ export type AgentJournalTurnLifecycle = {
   outcome?: AgentJournalTurnOutcome
   /** A cancellation Kairo made only to take a newer message, not a Stop; the next turn answers. */
   steered?: true
-  /** Orca ended the agent's own turn after a silence; the agent may still be working on it. */
+  /** Kairo ended the agent's own turn after a silence; the agent may still be working on it. */
   endInferred?: true
   /** Journal key of the user item that opened the turn. A lifecycle row may key
    *  itself when provider output opened a turn with no user item; absent means

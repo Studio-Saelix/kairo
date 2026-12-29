@@ -37,7 +37,7 @@ export function PRSubmitReviewPopover({
   pending: boolean
   verdictReady: boolean
   viewerReview?: GitHubPRViewerReview
-  /** The PR's Files page on GitHub, for line-by-line review Orca doesn't send yet. */
+  /** The PR's Files page on GitHub, for line-by-line review Kairo doesn't send yet. */
   reviewUrl: string
   onSubmit: (event: GitHubPRReviewEvent, body: string) => Promise<boolean>
 }): React.JSX.Element {

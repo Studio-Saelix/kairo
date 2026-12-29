@@ -598,7 +598,7 @@ describe('readWslMoveDriveWorkspaces', () => {
     })
   })
 
-  it('moves every spelling of a folder, naming the one Orca shows', async () => {
+  it('moves every spelling of a folder, naming the one Kairo shows', async () => {
     const share = 'app::\\\\wsl.localhost\\Ubuntu\\mnt\\c\\trees\\App-wt'
     const project = (
       await read(tabs(SLASHED, share, HERE), guest({ '/mnt/c/trees/App-wt': true }))

@@ -17,7 +17,7 @@ function defaultUserDataPath(home: string): string | null {
 /**
  * The installed app uses ~/.orca/settings.json, beside keybindings.json. Dev builds and custom data
  * folders keep their own file, so running one never edits the user's settings. So does each extra
- * Orca profile, whose settings are separate from the default profile's.
+ * Kairo profile, whose settings are separate from the default profile's.
  */
 export function resolveSettingsFilePath(
   userDataPath: string,

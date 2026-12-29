@@ -7,7 +7,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     summary: 'List agents, chats and terminals, with their Kairo session IDs',
     rootHelp: {
       section: 'Agents',
-      summary: 'List open agents, chats and terminals, with their Orca session IDs'
+      summary: 'List open agents, chats and terminals, with their Kairo session IDs'
     },
     usage: 'kairo agent list [--worktree <selector>] [--state <state>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'state'],
@@ -24,7 +24,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['agent', 'show'],
     summary: 'Show where an agent is, by its Kairo session ID',
-    rootHelp: { section: 'Agents', summary: 'Show where an agent is open, by its Orca session ID' },
+    rootHelp: { section: 'Agents', summary: 'Show where an agent is open, by its Kairo session ID' },
     usage: 'kairo agent show <id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],

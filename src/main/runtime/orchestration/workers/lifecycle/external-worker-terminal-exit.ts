@@ -17,7 +17,7 @@ export type TerminalExitFacts = {
   exited?: { ptyId: string; incarnationId: string | null | undefined }
 }
 
-/** Records that a terminal Orca never owned has ended, so its settled workers stop reading
+/** Records that a terminal Kairo never owned has ended, so its settled workers stop reading
  *  `retained`. Several workers may have reused one terminal; a live successor keeps its own row. */
 export function releaseEndedExternalWorkerTerminals(
   db: OrchestrationDb,

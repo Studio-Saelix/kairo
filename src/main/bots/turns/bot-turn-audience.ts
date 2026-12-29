@@ -18,10 +18,10 @@ export type BotTurnAudience =
   /** People the owner shared the bot with, by Kairo account, however they asked (in Kairo, or from
    *  a Slack login linked to that account); one each, in account order. */
   | { kind: 'teammates'; people: readonly BotTurnTeammate[] }
-  /** Someone, or another app, on the bot's Who can ask without a linked Orca account, whichever connector they asked
+  /** Someone, or another app, on the bot's Who can ask without a linked Kairo account, whichever connector they asked
    *  through (Slack, GitHub, Discord, Telegram, Feishu/Lark), alone or beside the owner. */
   | { kind: 'guests' }
-  /** No teammate or guest and not only the owner (someone Orca can't name, a
+  /** No teammate or guest and not only the owner (someone Kairo can't name, a
    *  look-around run), or not recorded yet. */
   | { kind: 'other' }
 

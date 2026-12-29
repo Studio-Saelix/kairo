@@ -116,7 +116,7 @@ async function findSourceProfileDirectory(browser: DetectedBrowser): Promise<str
     : null
 }
 
-/** Turns on extensions Orca already has, and returns the ones it must download. */
+/** Turns on extensions Kairo already has, and returns the ones it must download. */
 async function enableKnownExtensions(
   discovered: readonly DiscoveredChromiumExtension[],
   profileId: string,

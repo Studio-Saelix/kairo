@@ -4,7 +4,7 @@ const SSH_HOST_NOT_SERVED_MESSAGE =
 
 /** Reconnecting cannot help before those projects are moved. */
 export const SSH_HOST_UNMOVED_PROJECTS_MESSAGE =
-  'This computer has projects or folders for this host that its Orca server doesn’t have yet, often added by an older version of Orca. Move them to this host’s Orca server in SSH Hosts settings to continue.'
+  'This computer has projects or folders for this host that its Kairo server doesn’t have yet, often added by an older version of Kairo. Move them to this host’s Kairo server in SSH Hosts settings to continue.'
 
 let holdsUnmovedProjects = (_connectionId: string): boolean => false
 

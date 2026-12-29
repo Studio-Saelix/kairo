@@ -273,7 +273,7 @@ describe('Terminal', () => {
           r();
         });
         await term.writeP('\x1b[?2004h');
-        term.textarea = { value: '' } as HTMLTextAreaElement; // Orca: Vitest reports the late throw mocha hides
+        term.textarea = { value: '' } as HTMLTextAreaElement; // Kairo: Vitest reports the late throw mocha hides
         term.paste('foo');
       });
     });

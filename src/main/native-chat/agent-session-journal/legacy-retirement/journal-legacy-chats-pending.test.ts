@@ -33,7 +33,7 @@ describe('journalLegacySourcePending', () => {
 
   it.each([
     {
-      name: 'an older Orca wrote it after the last absorb',
+      name: 'an older Kairo wrote it after the last absorb',
       saved: { kept: true, receipt: JSON.stringify(copied) },
       current: written
     },

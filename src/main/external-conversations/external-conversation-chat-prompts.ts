@@ -100,7 +100,7 @@ function questionText(item: AgentJournalRenderItem, numbered: boolean): string {
   )
 }
 
-// Orca words these agents' approval options itself; any other agent words its own, even as "Allow".
+// Kairo words these agents' approval options itself; any other agent words its own, even as "Allow".
 const ORCA_WORDED_AGENTS = new Set(['claude', 'codex', 'pi'])
 
 // Options travel by position: a journal option id can be longer than the wire's ids allow.

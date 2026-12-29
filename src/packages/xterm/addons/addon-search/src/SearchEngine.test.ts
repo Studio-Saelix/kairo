@@ -96,7 +96,7 @@ describe('SearchEngine', () => {
       assert.strictEqual(searchEngine.find('llo', 0, 3), undefined); // Should not find partial match that starts before search position
     });
 
-    // Orca: an empty match ends the highlight scan, so nothing after the accent was ever found.
+    // Kairo: an empty match ends the highlight scan, so nothing after the accent was ever found.
     it('should cover the whole cell when a match stops before a combining mark', async () => {
       await writeP(terminal, 'cafe\u0301 cafe');
 

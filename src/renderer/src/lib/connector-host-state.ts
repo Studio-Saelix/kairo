@@ -68,7 +68,7 @@ export function createConnectorHostState<View>({
   returnUrl: (view: View) => string | null
   /** Re-read when the host broadcasts a bot settings change while this returns true. */
   followBotsSettings?: (view: View) => boolean
-  /** What an answer from Orca Cloud says of the setup, which decides whether it is shown again
+  /** What an answer from Kairo Cloud says of the setup, which decides whether it is shown again
    *  without asking (connection-read-reuse). Absent when the host answers by itself: every show asks. */
   setupOf?: (view: View, hostId: ExecutionHostId) => ConnectionSetup
   /** Whose setups make an answer worth asking for again. */

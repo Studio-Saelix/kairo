@@ -1,6 +1,6 @@
 ---
 title: Your first 3-agent session
-description: Go from an empty Orca window to three coding agents running in parallel across isolated git worktrees, with inline diff review and pull request creation.
+description: Go from an empty Kairo window to three coding agents running in parallel across isolated git worktrees, with inline diff review and pull request creation.
 ---
 
 import { Callout, ImagePlaceholder } from '@/components/docs/prose'
@@ -14,13 +14,13 @@ By the end of this walkthrough, you will have three agents working in parallel o
 
 ## 1. Add a repository
 
-Click **Add project** at the top of the sidebar and select a local git checkout. Orca reads the repository's git state and uses your default branch as its **base ref** — the branch every new worktree starts from.
+Click **Add project** at the top of the sidebar and select a local git checkout. Kairo reads the repository's git state and uses your default branch as its **base ref** — the branch every new worktree starts from.
 
 You can change the base ref anytime under the repository's settings.
 
 ## 2. Create a worktree
 
-Click **+** next to the repository name. Enter a task name (for example `fix-login-race`; leave it blank to let Orca generate a name).
+Click **+** next to the repository name. Enter a task name (for example `fix-login-race`; leave it blank to let Kairo generate a name).
 
 <ImagePlaceholder
   src="/docs/videos/default-agent-opening.mp4"
@@ -33,7 +33,7 @@ Confirm the **Branch from** ref. By default this is your base ref (`origin/main`
 
 ## 3. Pick an agent
 
-Choose an agent in the workspace launcher, or open a terminal and select one from its **agent combobox** — Claude Code, Codex, Cursor CLI, or any other [supported agent](/docs/agents/supported). Orca launches the agent inside the worktree using your existing CLI login. Supported agents can also open in [Chat UI](/docs/agents/native-chat) when you choose **Chat** during setup or in **Settings → Agents**.
+Choose an agent in the workspace launcher, or open a terminal and select one from its **agent combobox** — Claude Code, Codex, Cursor CLI, or any other [supported agent](/docs/agents/supported). Kairo launches the agent inside the worktree using your existing CLI login. Supported agents can also open in [Chat UI](/docs/agents/native-chat) when you choose **Chat** during setup or in **Settings → Agents**.
 
 <Callout title="Agent not listed?">
   Install and sign in to the CLI in a regular terminal first, then open **Settings → Agents** and
@@ -63,11 +63,11 @@ Each worktree keeps its own tab and split layout. Watch the sidebar's [status in
 
 Once the agents finish, open each worktree's diff view to compare their approaches. On the strongest solution, use [Annotate AI Diff](/docs/review/annotate-ai-diff) to leave inline comments and send them back as one batched revision prompt.
 
-When the diff looks clean, commit, push, and open a pull request directly from Orca — see [Commit & push from Orca](/docs/review/commit-push). Before deleting the other two worktrees, inspect any uncommitted work you might want to keep; deleting a worktree removes its folder and deletes its branch if merged (unmerged branches are kept for review — see [Preserved branches](/docs/model/worktrees#preserved-branches)).
+When the diff looks clean, commit, push, and open a pull request directly from Kairo — see [Commit & push from Kairo](/docs/review/commit-push). Before deleting the other two worktrees, inspect any uncommitted work you might want to keep; deleting a worktree removes its folder and deletes its branch if merged (unmerged branches are kept for review — see [Preserved branches](/docs/model/worktrees#preserved-branches)).
 
 ## Next steps
 
 - [Worktrees](/docs/model/worktrees) — background creation, shared directories, `.worktreeinclude`, and cleanup rules.
 - [Chat UI](/docs/agents/native-chat) — structured transcripts, inline visuals, queued follow-ups, and Plan mode.
 - [Annotate AI Diff](/docs/review/annotate-ai-diff) — tighten the line-by-line review loop before committing.
-- [Ways to run Orca](/docs/ways-to-run) — move agents to SSH hosts, a Remote Orca Server, or Cloud VMs.
+- [Ways to run Kairo](/docs/ways-to-run) — move agents to SSH hosts, a Remote Kairo Server, or Cloud VMs.

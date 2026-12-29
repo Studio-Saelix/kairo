@@ -20,7 +20,7 @@ export function wslMoveOpenTerminalsClose(count: number, t: Translate = translat
 export function wslMoveRemoveLeavesHistory(distro: string, t: Translate = translate): string {
   return t(
     'wslMove.leftOut.removeLeavesHistory',
-    'Nothing changes on the {{distro}} host. This copy’s tabs and terminal history are removed from Orca, and its chats no longer show under a project. Its automations stay listed but stop running. None of this goes to the host.',
+    'Nothing changes on the {{distro}} host. This copy’s tabs and terminal history are removed from Kairo, and its chats no longer show under a project. Its automations stay listed but stop running. None of this goes to the host.',
     { distro }
   )
 }
@@ -46,7 +46,7 @@ export function wslMoveAddOnHostConfirm(
 export function wslMoveOutsideFoldersStay(distro: string, t: Translate = translate): string {
   return t(
     'wslMove.leftOut.outsideFoldersStay',
-    'Its folders outside {{distro}} don’t come along either. Orca leaves them untouched on disk.',
+    'Its folders outside {{distro}} don’t come along either. Kairo leaves them untouched on disk.',
     { distro }
   )
 }

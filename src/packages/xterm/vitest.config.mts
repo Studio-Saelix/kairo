@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
       'addons/addon-ligatures/src/fontLigatures/index.test.ts',
       // Needs jsdom's computed styles.
       'src/browser/services/MouseCoordsService.test.ts',
-      // Its stub elements predate Orca's composition rewrite, which src/renderer tests cover.
+      // Its stub elements predate Kairo's composition rewrite, which src/renderer tests cover.
       'src/browser/input/CompositionHelper.test.ts'
     ],
     maxWorkers: 2

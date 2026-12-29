@@ -1,5 +1,5 @@
 // @protected-copy: drawn inside the security-surface setup dialog
-// Slack may hold an app Orca has no secrets for: the person looks before another one is made.
+// Slack may hold an app Kairo has no secrets for: the person looks before another one is made.
 import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -22,7 +22,7 @@ export function SlackUncertainStep({
       <p className="text-sm">
         {t(
           'bots.slack.setup.uncertain',
-          'Slack may have created an app named {{name}} that Orca cannot use. Delete it in Slack app settings if it is there, then set up again.',
+          'Slack may have created an app named {{name}} that Kairo cannot use. Delete it in Slack app settings if it is there, then set up again.',
           { name: botName }
         )}
       </p>

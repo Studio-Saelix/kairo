@@ -302,7 +302,7 @@ function describeFailedTurnHold(recipient: string, limit: UsageLimitHold | undef
     return `Queued. ${recipient} stopped at its usage limit and Kairo has not scheduled a continue for it; delivery waits until the chat continues.`
   }
   const why = {
-    none: 'Orca has no reset time to promise',
+    none: 'Kairo has no reset time to promise',
     off: 'automatic continue is off in Settings',
     cancelled: 'automatic continue was cancelled for this chat',
     failed: 'automatic continue gave up on this chat'

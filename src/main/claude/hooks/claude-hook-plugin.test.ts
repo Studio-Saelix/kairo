@@ -54,8 +54,8 @@ describe('CLAUDE_MANAGED_HOOK_COMMAND_PATTERN', () => {
     expect(detects('C:\\Users\\u\\.orca\\agent-hooks\\orca-agent-hook.exe')).toBe(false)
   })
 
-  // Tools that drop only the `hooks` key leave Orca's statusLine behind (#16771).
-  it("does not take Orca's statusLine for a hook", () => {
+  // Tools that drop only the `hooks` key leave Kairo's statusLine behind (#16771).
+  it("does not take Kairo's statusLine for a hook", () => {
     expect(
       detects(getManagedStatusLineCommand('/home/u/.orca/agent-hooks/claude-statusline.sh'))
     ).toBe(false)

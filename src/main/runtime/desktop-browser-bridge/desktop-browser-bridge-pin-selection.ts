@@ -58,7 +58,7 @@ export function resolveDesktopBrowserBridgePin(
       if (rejectConflict) {
         throw new BrowserError(
           DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE,
-          'This browser tab belongs to a different Orca desktop than the one driving this session. Open a new tab on this desktop or run from the desktop that owns the tab.'
+          'This browser tab belongs to a different Kairo desktop than the one driving this session. Open a new tab on this desktop or run from the desktop that owns the tab.'
         )
       }
       return {
@@ -208,8 +208,8 @@ export function selectDesktopBrowserBridgeAttachment<
     throw new BrowserError(
       DESKTOP_BROWSER_BRIDGE_UNAVAILABLE_CODE,
       pageOwner
-        ? 'The Orca desktop that owns this browser tab is not sharing its browser with this host. Reconnect that desktop or leave browser sharing enabled on it, then retry.'
-        : 'The Orca desktop that started this session is not sharing its browser with this host. Reconnect that desktop, or send input from the desktop you want to use, then retry.'
+        ? 'The Kairo desktop that owns this browser tab is not sharing its browser with this host. Reconnect that desktop or leave browser sharing enabled on it, then retry.'
+        : 'The Kairo desktop that started this session is not sharing its browser with this host. Reconnect that desktop, or send input from the desktop you want to use, then retry.'
     )
   }
   return uniqueDesktopBridgeAttachment(resolved)

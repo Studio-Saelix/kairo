@@ -50,7 +50,7 @@ export const DEFAULT_ATTR_DATA = Object.freeze(new AttributeData());
 // Shared empty backing and canonical empty cell content (width = 1, codepoint = 0, fg = 0, bg = 0).
 const EMPTY_LINE_DATA = new Uint32Array(0);
 const DEFAULT_EMPTY_CONTENT = NULL_CELL_WIDTH << Content.WIDTH_SHIFT;
-// Orca: index from the first entry so a single mark near the right margin doesn't allocate a whole row.
+// Kairo: index from the first entry so a single mark near the right margin doesn't allocate a whole row.
 class SparseCells<T> {
   private readonly _values: T[] = [];
 
@@ -81,7 +81,7 @@ class SparseCells<T> {
 
 const MAX_COMPACT_PALETTE = 32;
 
-// Orca: the caller has unpacked the row, invalidated its text cache and limited the run to this row.
+// Kairo: the caller has unpacked the row, invalidated its text cache and limited the run to this row.
 export function writeAsciiCells(cells: Uint32Array, at: number, data: Uint32Array, start: number, end: number, fg: number, bg: number): number {
   let i = start;
   for (; i < end; i++) {
@@ -171,9 +171,9 @@ export class BufferLine implements IBufferLine {
   public _compactFg = 0;
   public _compactBg = 0;
   /** Sparse cache; lazily allocated and only read when `IS_COMBINED_MASK` is set in `_data`. */
-  public _combined: SparseCells<string> | undefined = undefined; // Orca: else the built code adds it later and lines get two layouts. Not for Bun, see typed-source.mjs.
+  public _combined: SparseCells<string> | undefined = undefined; // Kairo: else the built code adds it later and lines get two layouts. Not for Bun, see typed-source.mjs.
   /** Sparse cache; lazily allocated and only read when `HAS_EXTENDED` is set in `_data`. */
-  public _extendedAttrs: SparseCells<IExtendedAttrs> | undefined = undefined; // Orca: same.
+  public _extendedAttrs: SparseCells<IExtendedAttrs> | undefined = undefined; // Kairo: same.
   public length: number;
 
   // INTERNAL - if modifying, use Buffer.setWrapped.
@@ -1073,7 +1073,7 @@ export class BufferLine implements IBufferLine {
     return 0;
   }
 
-  // Orca: each code unit of a serialization run must reproduce one cell with the first cell's style.
+  // Kairo: each code unit of a serialization run must reproduce one cell with the first cell's style.
   public getSameStyleText(start: number, limit: number): string | undefined {
     if (start + 1 >= limit) {
       return;
@@ -1113,7 +1113,7 @@ export class BufferLine implements IBufferLine {
     return this._extendedAttrs !== undefined;
   }
 
-  // Orca: compact and trimmed rows omit only default trailing blanks.
+  // Kairo: compact and trimmed rows omit only default trailing blanks.
   public getStoredLength(): number {
     return this._compactChars !== null ? this._compactChars.length : this._data.length / Constants.CELL_INDICIES;
   }

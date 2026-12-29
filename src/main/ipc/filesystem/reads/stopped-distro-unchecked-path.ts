@@ -9,7 +9,7 @@ import { stoppedDistroOfUncheckedPath } from '../../../workspaces/authorized-roo
 import { isPathAllowed } from '../../../filesystem/access/filesystem-auth'
 
 /**
- * Runs the path check. A click that it refuses looks again for a distro started outside Orca, and a
+ * Runs the path check. A click that it refuses looks again for a distro started outside Kairo, and a
  * refusal that only a stopped distro's Git could lift names that distro. It never allows more itself.
  */
 export async function authorizePastStoppedDistro(

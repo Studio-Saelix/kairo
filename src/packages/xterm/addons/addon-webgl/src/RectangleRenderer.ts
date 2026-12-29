@@ -241,7 +241,7 @@ export class RectangleRenderer extends Disposable {
         inverse = !!(fg & FgFlags.INVERSE);
         if (bg !== currentBg || (fg !== currentFg && (currentInverse || inverse))) {
           // A rectangle needs to be drawn if going from non-default to another color
-          // Orca: style-only bg flags (dim, italic, extended) keep the default color, which the
+          // Kairo: style-only bg flags (dim, italic, extended) keep the default color, which the
           // viewport clear already painted; filling it again ignored a translucent background.
           if ((currentBg & Attributes.CM_MASK) !== Attributes.CM_DEFAULT || (currentInverse && currentFg !== 0)) {
             offset = rectangleCount++ * INDICES_PER_RECTANGLE;

@@ -1,7 +1,7 @@
 // Why slots: Monaco cannot unregister a language, so plugin languages borrow a bounded set of
 // fixed language ids instead of registering a new id per plugin, version and reload.
 export const PLUGIN_SYNTAX_SLOT_LIMIT = 512
-// Separate ids, so editor navigation is offered only for plugin languages Orca can parse.
+// Separate ids, so editor navigation is offered only for plugin languages Kairo can parse.
 export const NAVIGABLE_PLUGIN_SYNTAX_LANGUAGE_IDS: readonly string[] = Array.from(
   { length: PLUGIN_SYNTAX_SLOT_LIMIT },
   (_, index) => `orca-plugin-syntax-navigable-${index}`

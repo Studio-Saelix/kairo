@@ -33,7 +33,7 @@ function assertNoVendoredXtermPatch({ patchedDependencies, workspacePackagePatte
   if (patched.length > 0 && workspacePackagePatterns?.includes(VENDORED_XTERM)) {
     throw new Error(
       `Remove the pnpm patch for ${patched.join(', ')}. ` +
-        'Orca builds xterm from src/packages/xterm: edit the source there instead.'
+        'Kairo builds xterm from src/packages/xterm: edit the source there instead.'
     )
   }
 }

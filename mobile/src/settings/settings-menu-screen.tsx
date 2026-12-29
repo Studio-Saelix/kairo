@@ -21,7 +21,7 @@ export default function SettingsMenuScreen({
   openExternal: (url: string) => Promise<unknown>
   /** About's row value: the installed version, or that an update is out. */
   aboutValue?: string
-  /** Alone above the other groups, where the phone has an Orca account to show. */
+  /** Alone above the other groups, where the phone has a Kairo account to show. */
   accountItem?: MobileSettingsMenuItem
   /** Notices that need the user, between the surfaces and help. */
   children?: ReactNode

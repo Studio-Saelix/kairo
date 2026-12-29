@@ -46,7 +46,7 @@ export function WslDriveProjectGitRow({
   repoIds: readonly string[]
   repoPath: string
   resolution: ProjectExecutionRuntimeResolution
-  /** The saved preference runs Orca's Git on Windows, even while `resolution` needs its distro back. */
+  /** The saved preference runs Kairo's Git on Windows, even while `resolution` needs its distro back. */
   runsWindowsGit: boolean
   /** False in serve-only, after a live block or with the setting off: no new conversion. */
   acceptsNewWork: boolean

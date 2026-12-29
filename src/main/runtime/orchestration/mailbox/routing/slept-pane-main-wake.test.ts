@@ -35,7 +35,7 @@ const READY_TITLE = {
   codex: '\x1b]0;Codex done\x07',
   antigravity: '\x1b]0;Antigravity ready\x07'
 }
-/** Orca's own title at the end of a turn, which the tab keeps after the agent exits. */
+/** Kairo's own title at the end of a turn, which the tab keeps after the agent exits. */
 const SAVED_READY_TITLE = { codex: 'Codex ready', antigravity: 'Antigravity ready' }
 const CODEX_HEADER = '>_ OpenAI Codex (v0.150.0)\r\nmodel: gpt-5\r\ndirectory: ~/repo\r\n'
 const SIBLING_LEAF_ID = '33333333-3333-4333-8333-333333333333'

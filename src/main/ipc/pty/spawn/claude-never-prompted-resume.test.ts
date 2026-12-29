@@ -87,7 +87,7 @@ it.skipIf(process.platform === 'win32')(
     expect(await restore()).toEqual(kept)
     rmSync(join(home, '.claude', 'projects', '-elsewhere'), { recursive: true })
 
-    // A launch-time CLAUDE_CONFIG_DIR that none of Orca's roots name.
+    // A launch-time CLAUDE_CONFIG_DIR that none of Kairo's roots name.
     at('.claude-work', 'projects', '-moved', `${ID}.jsonl`)
     expect(await restore()).toEqual(kept)
     rmSync(join(home, '.claude-work', 'projects', '-moved'), { recursive: true })

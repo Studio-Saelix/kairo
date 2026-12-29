@@ -54,7 +54,7 @@ type BrowserPageTeardownDeps = {
   windowPageRows: Pick<WindowPageRows, 'changed' | 'forgetTab' | 'clearTabMutes'>
 }
 
-/** Takes a page down when it closes, its guest dies, its window goes or Orca quits. */
+/** Takes a page down when it closes, its guest dies, its window goes or Kairo quits. */
 export class BrowserPageTeardown {
   constructor(private readonly deps: BrowserPageTeardownDeps) {}
 
@@ -146,7 +146,7 @@ export class BrowserPageTeardown {
 
   unregisterAll(): void {
     this.deps.grab.cancelAllGrabOps('evicted')
-    this.deps.downloads.cancelAll('Orca is shutting down.')
+    this.deps.downloads.cancelAll('Kairo is shutting down.')
     browserDownloadDestinationReservations.clear()
     // Before the pages go: each one's refresh then reads its tab unmuted, as the window's next start shows it.
     this.deps.windowPageRows.clearTabMutes()

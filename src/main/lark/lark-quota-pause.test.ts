@@ -388,10 +388,10 @@ describe('Feishu/Lark monthly API quota pause (99991403)', () => {
         createdAt: Date.now()
       })
       owe('b1', 'Nightly report', 'open_id:ou_owner')
-      owe('b2', 'Late only because Orca was closed', 'oc_other', 72, secondApp)
+      owe('b2', 'Late only because Kairo was closed', 'oc_other', 72, secondApp)
       await drainer.drain()
       expect(rows.map((r) => r.deliveryId)).toEqual([...group, 'b1'])
-      expect(posted).toEqual([expect.stringContaining('Late only because Orca was closed')])
+      expect(posted).toEqual([expect.stringContaining('Late only because Kairo was closed')])
       expect(patched).toEqual([expect.stringContaining('Done')])
 
       vi.setSystemTime(Date.now() + 72 * HOUR_MS)

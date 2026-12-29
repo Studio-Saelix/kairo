@@ -51,7 +51,7 @@ export async function claimItemMailUploads(
   }
 }
 
-/** The uploads anyone's comments on these items name: `orca bot item show` prints them to the holder. */
+/** The uploads anyone's comments on these items name: `kairo bot item show` prints them to the holder. */
 export async function itemCommentUploads(
   items: BotItemsRemote,
   uids: readonly string[]

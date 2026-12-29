@@ -20,7 +20,7 @@ import {
 
 type GoneUpstreamRead = { branchName: string; status: GitUpstreamStatus | null }
 
-// Any config edit yields a new config object, so a push setting changed outside Orca is never read stale.
+// Any config edit yields a new config object, so a push setting changed outside Kairo is never read stale.
 const lastReads = new WeakMap<StampedGitConfig, GoneUpstreamRead>()
 
 /** Answers from config alone when the tracked ref is gone; null when another ref may stand in for it. */

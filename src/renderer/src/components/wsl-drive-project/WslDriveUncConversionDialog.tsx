@@ -89,7 +89,7 @@ const WslDriveUncConversionDialog = React.memo(function WslDriveUncConversionDia
               ? wayBack
               : t(
                   'wslDriveUnc.opensThroughWsl',
-                  'Orca opens this project through WSL again for now.'
+                  'Kairo opens this project through WSL again for now.'
                 )}
           </p>
         ) : null}

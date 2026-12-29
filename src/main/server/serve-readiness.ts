@@ -36,7 +36,7 @@ export type ServeReadiness = {
   notices?: string[]
 }
 
-/** Only what the person starting the server must act on; `orca status` lists every degradation. */
+/** Only what the person starting the server must act on; `kairo status` lists every degradation. */
 export function serveNotices(status: Pick<RuntimeStatus, 'degradations'>): string[] {
   return (status.degradations ?? [])
     .filter(({ code }) => code === WSL_PROJECTS_NEED_APP_CODE)

@@ -1,4 +1,4 @@
-// Orca's client ID metadata document as this computer sees it, read before a sign-in names it.
+// Kairo's client ID metadata document as this computer sees it, read before a sign-in names it.
 import type { AuthorizationServerMetadata } from '@modelcontextprotocol/sdk/shared/auth.js'
 import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
@@ -51,7 +51,7 @@ async function orcaDocumentState(signal?: AbortSignal): Promise<'served' | 'miss
 }
 
 /**
- * Orca's document as the client, where it signs in with one. Throws `BotToolSignInError` when the
+ * Kairo's document as the client, where it signs in with one. Throws `BotToolSignInError` when the
  * document is missing, which would only open a page that fails. No answer from here is no reason to
  * stop: the server may hold a copy.
  */

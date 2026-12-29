@@ -246,7 +246,7 @@ describe('Teams on this computer', () => {
     const person = { id: guid(7), name: 'Priya', source: 'teams', workspaceId: ACME }
     fake.forced.set(`${STATE_PATH}/${ACME}`, { status: 204 })
     const disconnect = () => call('bots.teams.disconnect', { botId: 'scout', companyId: ACME })
-    // As an older Orca leaves it: the company dropped, its people kept.
+    // As an older Kairo leaves it: the company dropped, its people kept.
     bot = savedBot({ members: [person] })
     await disconnect()
     expect(bot.members).toEqual([])
@@ -616,7 +616,7 @@ describe('what the screens for Teams ask', () => {
       for (const [body, error] of [
         [{ error: 'not_ready', message: `Waiting for ${mail}` }, 'not_ready'],
         [{ error: 'unanswered' }, 'unanswered'],
-        // One that Orca doesn't know could be anybody's words.
+        // One that Kairo doesn't know could be anybody's words.
         [{ error: 'secret_proxy_7' }, 'connect_failed'],
         [{ error: `Failed for ${mail}`, message: `Failed for ${mail}` }, 'connect_failed'],
         [`<p>${mail}</p>`, expect.stringMatching(/^[a-z0-9_]+$/)]

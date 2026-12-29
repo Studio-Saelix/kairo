@@ -12,8 +12,8 @@ import {
 import { findEnclosingGitDir } from '../../source-control/resolve-git-dir'
 import { listWorktreesStrict } from '../catalog/worktree-listing'
 
-const BLOCK_START = '# >>> Orca shared directory links >>>'
-const BLOCK_END = '# <<< Orca shared directory links <<<'
+const BLOCK_START = '# >>> Kairo shared directory links >>>'
+const BLOCK_END = '# <<< Kairo shared directory links <<<'
 // Only rule lines may sit between the markers, so a damaged block never swallows the user's own lines.
 const BLOCK = new RegExp(`^${BLOCK_START}\\r?\\n((?:!?/.*\\r?\\n)*)${BLOCK_END}(?:\\r?\\n|$)`, 'm')
 
@@ -112,7 +112,7 @@ async function isLinkedInAnyCheckout(checkouts: readonly string[], link: string)
   return false
 }
 
-/** Drop Orca's rules once no linked worktree holds the link they were written for. */
+/** Drop Kairo's rules once no linked worktree holds the link they were written for. */
 export async function removeUnusedSharedLinkExcludes(
   repoPath: string,
   options: Pick<GitRuntimeOptions, 'wslDistro'> = {}

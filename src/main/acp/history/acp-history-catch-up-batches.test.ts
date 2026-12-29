@@ -151,7 +151,7 @@ async function openHarness(options?: { withDividerForTurn?: string }) {
   return { journal, sink: deferred.sink, warnings, logger }
 }
 
-/** A chat-sent turn that ended on Orca's own note, or on the agent's reply `msg_reply_<id>`. */
+/** A chat-sent turn that ended on Kairo's own note, or on the agent's reply `msg_reply_<id>`. */
 function sentTurn(
   id: string,
   words: string,
@@ -270,7 +270,7 @@ describe('ACP history catch-up batch splitting', () => {
 
     expect(warnings).toEqual([])
     const texts = messageTexts(await readTestJournalItems(journal))
-    // Left out: an opener answered only after a follow-up can't be told from one sent outside Orca.
+    // Left out: an opener answered only after a follow-up can't be told from one sent outside Kairo.
     expect(texts.filter((text) => text !== 'Fix the login')).toEqual([
       'Initial prompt',
       'Initial reply',

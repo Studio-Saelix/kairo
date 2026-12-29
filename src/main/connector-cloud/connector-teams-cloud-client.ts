@@ -1,4 +1,4 @@
-// A bot's Teams routes on Orca Cloud, for the signed-in Orca account.
+// A bot's Teams routes on Kairo Cloud, for the signed-in Kairo account.
 import {
   BOT_TEAMS_OFF,
   ConnectorBotTeamsFileResponse,

@@ -4,7 +4,7 @@ import { LOCAL_COMMAND_FLAGS } from '../arguments/args'
 const CLOUD_FLAGS = ['api-url']
 
 const PUBLISH_NOTES = [
-  'Publish only when the user explicitly asks to publish through Orca. A request for "a link" or "a page" is not that, and a provider the user names wins.',
+  'Publish only when the user explicitly asks to publish through Kairo. A request for "a link" or "a page" is not that, and a provider the user names wins.',
   'Only a person can allow publishing (Settings → Artifacts), and a team can block it. On artifact_sharing_disabled or sharing_unavailable_on_host nothing was uploaded: do not retry, deliver the file another way.'
 ]
 

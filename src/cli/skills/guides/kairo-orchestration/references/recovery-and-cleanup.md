@@ -21,7 +21,7 @@ changes; the same start against an unchanged failure (an unreachable host)
 fails the same way, so report it instead.
 
 Never retry, replace or restart work the user cancelled, such as a Task with
-result `cancelled`, unless the user asks for it again; Orca does not refuse it.
+result `cancelled`, unless the user asks for it again; Kairo does not refuse it.
 
 `worker-stop` exits 1 with `stop_unknown` when it cannot prove the agent
 stopped; check `worker-show` before acting again.
@@ -59,7 +59,7 @@ blocker; do not blindly repeat stop, retry, or start fresh. After a confirmed
 stop, record the cancellation:
 
 ```text
-ORCA orchestration task-update --id <task_id> --status failed --result cancelled --run <owning_run_id>
+KAIRO orchestration task-update --id <task_id> --status failed --result cancelled --run <owning_run_id>
 ```
 
 For explicit intentional abandonment, use
@@ -117,4 +117,4 @@ when all of this is proven; otherwise keep it and report what is missing:
   the branch. `worker-list` with `scope.source: bound` shows only your own Run.
 
 Check again right before removing, then remove only that worktree with
-`ORCA worktree rm`. Delete its branch only when the user asked for that too.
+`KAIRO worktree rm`. Delete its branch only when the user asked for that too.

@@ -54,7 +54,7 @@ const CapabilitiesResult = lazyZodSchema(() =>
   })
 )
 
-const OWNER_POST = 'orca bot post --to owner'
+const OWNER_POST = 'kairo bot post --to owner'
 
 /** A paired app's tool and detail. The owner post takes no app, so only the one it reaches offers it. */
 async function ownerPostRoute(
@@ -66,7 +66,7 @@ async function ownerPostRoute(
   const target = await ownerPostTarget(runtime, bot.id).catch(() => null)
   return target && target.source !== source
     ? {
-        tool: 'orca bot reply',
+        tool: 'kairo bot reply',
         detail: `replies in waking chats; \`${OWNER_POST}\` currently goes to ${CONNECTOR_SOURCE_NAMES[target.source]}${source === 'telegram' ? '; no history' : ''}`
       }
     : { tool: OWNER_POST, detail: pairedDetail }

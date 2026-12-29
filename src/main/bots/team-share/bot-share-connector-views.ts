@@ -167,7 +167,7 @@ export function botShareDiscordState(
   }
 }
 
-/** Its owner there by name, as Slack's installer is; never Telegram's or Orca's error words. */
+/** Its owner there by name, as Slack's installer is; never Telegram's or Kairo's error words. */
 export function botShareTelegramState(
   state: ConnectorTelegramState,
   sharedBotId: string
@@ -207,7 +207,7 @@ const larkApp = (app: ConnectorLarkAppStatus): ConnectorLarkAppStatus => ({
   overQuota: app.overQuota,
   wsState: app.wsState,
   wsFailureReason: app.wsFailureReason,
-  // Orca's own words, naming the malformed setting; any other detail is the SDK's.
+  // Kairo's own words, naming the malformed setting; any other detail is the SDK's.
   wsFailureDetail: app.wsFailureReason === 'config_error' ? app.wsFailureDetail : undefined,
   pairingCode: app.pairingCode,
   lastInboundMessageAt: app.lastInboundMessageAt
@@ -243,7 +243,7 @@ const ERROR_CODES: ReadonlySet<string> = new Set([
   'signed_out'
 ])
 
-/** Only a code Orca knows passes; other words are the host's, a service's or the SDK's own. */
+/** Only a code Kairo knows passes; other words are the host's, a service's or the SDK's own. */
 const errorCode = (error: string): string => (ERROR_CODES.has(error) ? error : 'connect_failed')
 
 /** A Telegram, Lark or Teams call's answer, with its Lark app seen as in the state and no raw error text. */

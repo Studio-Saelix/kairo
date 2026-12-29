@@ -163,7 +163,7 @@ export function createRuntimeEnvironmentStatusOwner(
           ))
     } catch (error) {
       response = runtimeHostStatusError(error)
-      // The tunnel led to another Orca; rebuilding it tells that from a replaced server.
+      // The tunnel led to another Kairo; rebuilding it tells that from a replaced server.
       wrongServer =
         environment.connectionDependency === 'ssh-tunnel' && isHostKeyMismatchError(error)
       if (!wrongServer && (response.ok || response.error.code !== 'unauthorized')) {

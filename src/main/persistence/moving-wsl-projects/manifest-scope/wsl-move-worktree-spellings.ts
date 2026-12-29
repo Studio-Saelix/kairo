@@ -36,7 +36,7 @@ type WslMoveSpellingScope = {
   distro: string
   repoIds: readonly string[]
   mappedDrives?: readonly WslMappedDrive[]
-  /** Moving workspaces on a Windows drive, each in the spelling Orca shows. */
+  /** Moving workspaces on a Windows drive, each in the spelling Kairo shows. */
   driveFolders?: readonly WslMoveDriveFolder[]
   /** Folders whose saved rows stay on this computer. */
   unmovedPaths?: readonly string[]

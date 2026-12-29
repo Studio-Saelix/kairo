@@ -78,7 +78,7 @@ describe('gitPullRebaseFromBase against a real remote', () => {
     const upstreamPath = join(repoPath, '..', 'upstream')
     git('clone', '--quiet', git('remote', 'get-url', 'origin').trim(), upstreamPath)
     const upstreamGit = (...args: string[]) => git('-C', upstreamPath, ...args)
-    upstreamGit('config', 'user.name', 'Orca Test')
+    upstreamGit('config', 'user.name', 'Kairo Test')
     upstreamGit('config', 'user.email', 'orca@example.test')
     upstreamGit('config', 'commit.gpgSign', 'false')
     upstreamGit('config', 'core.hooksPath', '.git/no-hooks')

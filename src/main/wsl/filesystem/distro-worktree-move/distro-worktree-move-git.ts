@@ -21,10 +21,10 @@ type Move = Pick<MovingDistroWorktree, 'repoPath' | 'entry' | 'targetPath' | 'br
   Pick<DistroWorktreeMove, 'migrationId'>
 
 // Git for Windows can't see the old folder, so without a lock its prune would drop the record.
-const LOCK_REASON = 'Orca moved this worktree to a Windows folder; this one is kept.'
+const LOCK_REASON = 'Kairo moved this worktree to a Windows folder; this one is kept.'
 // Git writes it before anything else in the record, so a checkout without it is somebody else's.
 const targetLockReason = ({ migrationId }: Pick<Move, 'migrationId'>): string =>
-  `Orca is moving a worktree to this folder (${migrationId}).`
+  `Kairo is moving a worktree to this folder (${migrationId}).`
 
 /** Throws when Git refuses a step; `putBranchBack` then puts things back. */
 export async function moveBranchToTarget(git: WindowsGitRunner, move: Move): Promise<void> {

@@ -106,7 +106,7 @@ export function AccountSignInScreen() {
       <View style={styles.space} />
       <OrcaLogo size={38} />
       <Text style={[text.title, text.centred, styles.title]} accessibilityRole="header">
-        {t('account.signIn.title', 'Sign in to Orca')}
+        {t('account.signIn.title', 'Sign in to Kairo')}
       </Text>
       {/* Room for the message is always there, so nothing moves when it appears. */}
       <View style={[styles.space, { minHeight: PROBLEM_HEIGHT * fontScale }]}>

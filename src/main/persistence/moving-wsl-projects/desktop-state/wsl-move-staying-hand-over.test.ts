@@ -217,7 +217,7 @@ it('drops a waiting text when the project was taken back before the next start',
   expect(textsOnHost()).toEqual([])
 })
 
-it('hands over in the same session when the drive comes back after a move with Orca open', async () => {
+it('hands over in the same session when the drive comes back after a move with Kairo open', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   await hostLists({ prunable: true })
   // The drive is back, but the host still answers from its scan of a moment ago.

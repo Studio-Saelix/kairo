@@ -20,7 +20,7 @@ const project = {
   addedAt: 1
 }
 
-it("shows Orca's own failed moves only while a project could still move", () => {
+it("shows Kairo's own failed moves only while a project could still move", () => {
   useAppStore.setState({
     repos: [{ ...project, path: '/home/me/api', executionHostId: 'runtime:wsl%3Aubuntu' }]
   })

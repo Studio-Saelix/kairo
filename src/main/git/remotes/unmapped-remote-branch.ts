@@ -35,7 +35,7 @@ type ExecOptions = ReturnType<typeof gitOptionsForWorktree>
 
 type FetchConfig = {
   rules: Map<string, string[]>
-  /** Branches Orca recorded; a clone can hold other refs beside them, such as origin/pr/7. */
+  /** Branches Kairo recorded; a clone can hold other refs beside them, such as origin/pr/7. */
   recorded: Map<string, Set<string>>
   bases: Set<string>
 }
@@ -237,7 +237,7 @@ async function readBlockingBranches(
   )
 }
 
-/** Names the branches Orca recorded that no local branch or its base still uses. */
+/** Names the branches Kairo recorded that no local branch or its base still uses. */
 async function readLeftoverBranches(
   runGit: GitCommandRunner,
   remoteName: string,

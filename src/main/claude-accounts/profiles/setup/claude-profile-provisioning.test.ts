@@ -374,7 +374,7 @@ it('keeps files edited in the account folder and updates only untouched copies',
   await provisionClaudeProfile(fixture)
   expect(read(names)).toEqual([memory, keys('ctrl+a'), 'v1', 'v1'])
 
-  // The shortcut Orca adds to the account's keybindings.json is no edit.
+  // The shortcut Kairo adds to the account's keybindings.json is no edit.
   await reconcileClaudeAgentViewConfig(account('settings.json'), true)
   writeFileSync(personal('keybindings.json'), keys('ctrl+b'))
   writeFileSync(account('mine.sh'), 'edited')

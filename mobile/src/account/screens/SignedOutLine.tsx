@@ -20,7 +20,7 @@ export function SignedOutLine() {
       style={({ pressed }) => [styles.line, pressed && pressedStyle]}
     >
       <Text style={styles.text}>
-        {t('account.signedOut.line', 'You were signed out of Orca.')}{' '}
+        {t('account.signedOut.line', 'You were signed out of Kairo.')}{' '}
         <Text style={styles.link}>{t('account.signedOut.signIn', 'Sign in')}</Text>
       </Text>
     </Pressable>
@@ -34,7 +34,7 @@ export function OrcaUnreachableLine() {
   return (
     <View style={styles.line}>
       <Text style={styles.text} accessibilityLiveRegion="polite">
-        {t('account.signIn.unreachable', 'Can’t reach Orca. Check your internet connection.')}
+        {t('account.signIn.unreachable', 'Can’t reach Kairo. Check your internet connection.')}
       </Text>
     </View>
   )

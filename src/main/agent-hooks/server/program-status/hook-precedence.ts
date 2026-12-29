@@ -134,7 +134,7 @@ function isCopilotToolHookDuringBlock(
 }
 
 /** Claude's approval or question dialog over a row its hooks still call working: this host goes without
- *  Orca's PermissionRequest hook, or a session's hook has yet to land. */
+ *  Kairo's PermissionRequest hook, or a session's hook has yet to land. */
 export function isClaudeWaitOverWorkingHook(
   previous: EnrichedAgentHookEventPayload | undefined,
   payload: ParsedAgentStatusPayload

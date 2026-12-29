@@ -121,7 +121,7 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
             <p className="text-xs text-muted-foreground">
               {t(
                 'components.settings.hostScope.usageDataThisComputer',
-                'This switch covers only this computer. Servers Orca sets up over WSL or SSH don’t send anonymous usage data themselves. Another computer running the Orca app has its own switch.'
+                'This switch covers only this computer. Servers Kairo sets up over WSL or SSH don’t send anonymous usage data themselves. Another computer running the Kairo app has its own switch.'
               )}
             </p>
           )}

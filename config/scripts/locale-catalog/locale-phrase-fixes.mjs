@@ -3,7 +3,7 @@ import { ZH_PHRASE_FIXES_ROUND5 } from './locale-zh-phrase-fixes-round5.mjs'
 
 import { JA_PHRASE_FIXES } from './locale-ja-phrase-fixes.mjs'
 
-// Why: Orca names the Agent concept 智能体; 代理 stays for proxy, SSH (key) and authentication agents
+// Why: Kairo names the Agent concept 智能体; 代理 stays for proxy, SSH (key) and authentication agents
 // (the OpenSSH/keychain kind, agent forwarding included), and user-agent copy. "SSH agent" as the
 // remote AI agent of an SSH workspace is pinned by key in locale-key-overrides.mjs.
 // The leading \b keeps placeholder names such as {{targetAgent}} from reading as the word "agent".

@@ -106,7 +106,7 @@ export const ConnectorBotSchema = z.object({
   // The chat-service user ids the owner lets ask the bot.
   members: z.array(z.string().min(1).max(32)).max(CONNECTOR_LIMITS.maxBotMembers),
   paused: z.boolean(),
-  // How people name the bot where bots share one app ("@Orca reviewer", label bot:reviewer).
+  // How people name the bot where bots share one app ("@Kairo reviewer", label bot:reviewer).
   handle: z
     .string()
     .max(CONNECTOR_LIMITS.maxBotHandleLength)

@@ -29,7 +29,7 @@ export type NativeChatApprovalJournalSay = (
 
 type JournalCopyId = Parameters<NativeChatApprovalJournalSay>[0]
 
-/** An option Orca itself worded. */
+/** An option Kairo itself worded. */
 export type NativeChatApprovalOwnOption = Extract<
   JournalCopyId,
   'allow' | 'deny' | 'allowForSession' | 'stop' | 'approvePlan' | 'keepPlanning' | 'yes' | 'no'

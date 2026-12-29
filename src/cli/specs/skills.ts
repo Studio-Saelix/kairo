@@ -33,7 +33,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'skill', 'bundle-name', 'release-notes'],
     repeatableFlags: ['skill'],
     notes: [
-      'Share only when the user explicitly asks to share skills through Orca, and only the skills they named: a skill folder can hold scripts, configuration or credentials.',
+      'Share only when the user explicitly asks to share skills through Kairo, and only the skills they named: a skill folder can hold scripts, configuration or credentials.',
       'Requires the default-off permission in Settings → Share Skills.',
       'The bundle name may be human-readable; Kairo converts it to a portable lowercase package name.',
       'Selectors are exact discovery IDs or unambiguous names from `kairo skills installed`.',
@@ -84,7 +84,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Install bundled Kairo skills on this machine',
     rootHelp: {
       section: 'Skills',
-      summary: 'Install bundled Orca skills globally via the community skills CLI'
+      summary: 'Install bundled Kairo skills globally via the community skills CLI'
     },
     usage:
       'kairo skills install [--skill <name>]... [--all] [--agent <name>[,<name>]] ' +

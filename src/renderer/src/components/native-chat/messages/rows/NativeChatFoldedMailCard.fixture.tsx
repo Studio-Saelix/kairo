@@ -25,7 +25,7 @@ function mailRow(
   senders: readonly AgentMessageSender[],
   mail: readonly Mail[]
 ): NativeChatMessage & { from: AgentMessageSource } {
-  let text = mail.length > 1 ? `[Orca: ${mail.length} messages, oldest first]\n\n` : ''
+  let text = mail.length > 1 ? `[Kairo: ${mail.length} messages, oldest first]\n\n` : ''
   const messages = mail.map(({ subject, body, senderIndex }, index): OrchestrationMailMessage => {
     text += '──── From: TERM_WORKER (term_worker) (status) ────\nSubject: '
     const at = text.length

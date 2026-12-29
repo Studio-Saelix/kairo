@@ -163,7 +163,7 @@ it('leaves the fleet alone between five-minute sweeps while the watcher is prima
   await stop()
 })
 
-it('still converges on worktrees added or removed outside Orca with no watcher event', async () => {
+it('still converges on worktrees added or removed outside Kairo with no watcher event', async () => {
   const { unsubscribe: stop } = await startReconciliation()
   await vi.advanceTimersByTimeAsync(30_000)
   const added = addWorktreeEntry('outside-add')

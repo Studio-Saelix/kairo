@@ -28,7 +28,7 @@ export function resolveWindowDropTarget(
   if (hits.length === 1) {
     return hits[0].trust === 'full' ? hits[0].windowKey : source.windowKey
   }
-  // Resolve overlapping candidates by Orca's observed focus order; if undecided, cancel silently.
+  // Resolve overlapping candidates by Kairo's observed focus order; if undecided, cancel silently.
   let winner: AppWindowEntry | null = null
   let maxRank = 0
   let tied = false

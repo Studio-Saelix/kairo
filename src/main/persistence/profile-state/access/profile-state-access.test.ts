@@ -161,7 +161,7 @@ it('reclaims an exited Windows profile owner across hostname casing differences 
   expect(() => process.kill(exitedPid, 0)).toThrow(expect.objectContaining({ code: 'ESRCH' }))
 
   mockWindowsHost()
-  vi.spyOn(os, 'hostname').mockReturnValue('Orca-Desktop')
+  vi.spyOn(os, 'hostname').mockReturnValue('Kairo-Desktop')
   const owner = {
     host: 'ORCA-DESKTOP',
     bootIdentity: null,

@@ -97,7 +97,7 @@ The default shell can be set to PowerShell or CMD under [Settings → Terminal](
 
 On Windows on Arm, use the ARM64 installer for a native build. Its automatic updates stay on the ARM64 update channel.
 
-The installer asks where to put Orca. If you pick a folder that already has other files in it, Orca goes in an `Orca` subfolder. Updates stay in the folder you chose. To move Orca later, run the installer again and pick a new folder.
+The installer asks where to put Kairo. If you pick a folder that already has other files in it, Kairo goes in an `Kairo` subfolder. Updates stay in the folder you chose. To move Kairo later, run the installer again and pick a new folder.
 
 For a silent install, pass the folder with `/D=`. It must be the last argument, without quotes, even if the path has spaces:
 
@@ -105,7 +105,7 @@ For a silent install, pass the folder with `/D=`. It must be the last argument, 
 .\orca-windows-setup.exe /S /D=D:\Apps\Orca
 ```
 
-Orca still keeps its settings, update downloads, and a copy of its terminal host in your Windows user profile.
+Kairo still keeps its settings, update downloads, and a copy of its terminal host in your Windows user profile.
 
 ### Linux
 
@@ -160,4 +160,4 @@ ln -s "$(command -v orca-ide)" ~/.local/bin/orca
 
 - [Your first 3-agent session](/docs/first-session) — add a repository, launch three parallel agents, and review your first diff.
 - [Supported agents](/docs/agents/supported) — see every preconfigured coding CLI and its permission defaults.
-- [Ways to run Orca](/docs/ways-to-run) — run agents over SSH, on a Remote Orca Server, or in Cloud VMs.
+- [Ways to run Kairo](/docs/ways-to-run) — run agents over SSH, on a Remote Kairo Server, or in Cloud VMs.

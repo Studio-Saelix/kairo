@@ -75,7 +75,7 @@ describe('Windows PowerShell agent prompt quotes', () => {
 
   it.each<[string, string, TuiAgent | undefined]>([
     ['a prompt 5.1 already delivers', "gemini --prompt-interactive 'it''s $5 in C:\\x'", 'gemini'],
-    ['an agent whose Orca wrapper escapes', `claude '--' 'say "hi"'`, 'claude'],
+    ['an agent whose Kairo wrapper escapes', `claude '--' 'say "hi"'`, 'claude'],
     [
       "a guarded launch of the pane's omp function",
       withFreshOmpLaunch('omp', 'powershell', ` '--' 'say "hi"'`),

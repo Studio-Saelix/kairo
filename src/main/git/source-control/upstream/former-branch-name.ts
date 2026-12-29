@@ -178,7 +178,7 @@ export async function readOwnedFormerBranchTip(
       return null
     }
     const source = oldest.slice(CREATION.length).replace(/\^\{commit\}$/, '')
-    // Orca starts branches at a commit id and records the ref it came from as the branch's base.
+    // Kairo starts branches at a commit id and records the ref it came from as the branch's base.
     const start = COMMIT_START.test(source)
       ? await getGitConfigValue(runGit, `branch.${branchName}.base`)
       : source

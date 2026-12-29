@@ -72,7 +72,7 @@ export function typedInOrcaByPerson(item: AgentJournalRenderItem, sends: PersonS
 }
 
 /** A person's own words by the host's stamp of where they typed them, which a queued message keeps.
- *  Orca's own prompts (a Look around, an agent's first message) and a room's posts carry no stamp. */
+ *  Kairo's own prompts (a Look around, an agent's first message) and a room's posts carry no stamp. */
 export function typedInOrcaAsStamped(item: AgentJournalRenderItem): boolean {
   return (
     item.body.kind === 'message' &&

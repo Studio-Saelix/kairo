@@ -129,20 +129,20 @@ function contextPart(
     case 'no_access':
       return `[Kairo: from ${personText(source, item)}, who does not have access ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'issue':
-      return `[Orca: the issue as written ${CONTEXT}]\n${fenceQuotedText(item.text)}`
+      return `[Kairo: the issue as written ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'forwarded':
       return `[Kairo: ${shownName(item.name) ? `forwarded message from ${shownName(item.name)}` : 'forwarded messages'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'unreadable':
       return '[Kairo: the earlier messages in this thread couldn’t be read]'
     case 'quoted': {
       const author = shownName(item.name) ?? (item.noAccess ? 'someone' : null)
-      return `[Orca: the message being replied to${author ? `, from ${author}` : ''}${item.noAccess ? ', who does not have access' : ''} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
+      return `[Kairo: the message being replied to${author ? `, from ${author}` : ''}${item.noAccess ? ', who does not have access' : ''} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     }
     case 'bot':
       return `[Kairo: posted in the thread by ${shownName(item.name) ? `the bot ${shownName(item.name)}` : 'a bot'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'more': {
       if (source === 'telegram') {
-        return '[Orca: more was posted in this thread than fits here; older messages are not available]'
+        return '[Kairo: more was posted in this thread than fits here; older messages are not available]'
       }
       const read = threadReadCommand(source, asker)
       return `[Kairo: more was posted in this thread than fits here; read the rest${read ? ` with \`${read}\`` : ''}]`
@@ -171,7 +171,7 @@ function earlierOwnParts(earlier: ConnectorEarlierOwn): string[] {
         fenceQuotedText(message.text),
         ...(message.files ?? []).map((file) =>
           formatConnectorFileLine(file, ref, 'slack', {
-            prefix: 'Orca: ',
+            prefix: 'Kairo: ',
             fallback: notShown('a file in it')
           })
         ),

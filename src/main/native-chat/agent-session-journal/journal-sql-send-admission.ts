@@ -189,7 +189,7 @@ export function applyJournalSqlSendAdmission(
       staleCard = queue && next.kind === 'selected' && next.owed === 'stale'
     }
   }
-  // Orca's own continue, sent for nobody, goes ahead of a group's posts.
+  // Kairo's own continue, sent for nobody, goes ahead of a group's posts.
   const post =
     (input.origin !== 'host' || input.source) && !orchestrationMailNotice(input.body.from)
   queue ||= operation.owesWork === true || (!!post && journalRoomPostWaits(db, scope, facts))

@@ -67,7 +67,7 @@ it('names the linked GitLab issue so that a merge request cannot close another o
     return [linkedIssueDetails?.description, /`(Closes .+?)`/.exec(prompt)?.[1]]
   }
 
-  // Orca opens the merge request in origin's project, so only its own issue is a bare `#12`.
+  // Kairo opens the merge request in origin's project, so only its own issue is a bare `#12`.
   expect(await mention('https://gitlab.com/me/fork/-/issues/12')).toEqual([
     'Body of me/fork',
     'Closes #12'

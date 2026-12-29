@@ -188,7 +188,7 @@ export async function resolveOpenCodeCommandForDelete(): Promise<string | null> 
   }
   const opencode = await lookup('opencode')
   if (opencode) {
-    // A 1.x `opencode` cannot delete 2.x sessions, so Orca's copy is used then.
+    // A 1.x `opencode` cannot delete 2.x sessions, so Kairo's copy is used then.
     const useManagedCopy =
       installedManagedAgentCommand('opencode2') !== null &&
       (await probeOpenCodeCliVersion({ executablePath: opencode, env: process.env })).pluginApi ===

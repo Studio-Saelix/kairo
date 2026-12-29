@@ -114,7 +114,7 @@ export function botsCloudClient(cloud: Pick<ConnectorCloud, 'call'>) {
           { method: 'DELETE' }
         )
       ),
-    /** Creates or resumes the bot's app; the link installs it. `orca`: Orca may add it instead. */
+    /** Creates or resumes the bot's app; the link installs it. `orca`: Kairo may add it instead. */
     setUpSlackApp: async (
       botId: string,
       teamId: string,

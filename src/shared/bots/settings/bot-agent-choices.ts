@@ -183,7 +183,7 @@ export function botHomeOffers(
   return { agents, searchAgents: agents, workspaceTabs: 'teammate' }
 }
 
-/** A bot's side chats on a host whose + menu answered from another client (a teammate's Orca, a
+/** A bot's side chats on a host whose + menu answered from another client (a teammate's Kairo, a
  *  phone): the host's `hostNewChatAgents`, the bot's own agent first, added when none
  *  listed starts; that agent alone until the host answers. */
 export function hostBotSideChatAgents<Reason, Agent extends string>(

@@ -23,10 +23,10 @@ import { check, registeredHelpers, run } from './macos-process-inspection'
 /** What the privacy services logged about the helper, such as an access check or a Local Network lookup. */
 function privacyLogBetween(startedAt: Date, endedAt = new Date()): string[] {
   const predicate =
-    '(process == "tccd" OR process == "nehelper" OR process == "nesessionmanager") AND eventMessage CONTAINS "Orca Agents"'
+    '(process == "tccd" OR process == "nehelper" OR process == "nesessionmanager") AND eventMessage CONTAINS "Kairo Agents"'
   return run('/bin/sh', [
     '-c',
-    `/usr/bin/log show --start @${Math.floor(startedAt.getTime() / 1000)} --end @${Math.ceil(endedAt.getTime() / 1000)} --info --debug --style compact --predicate '${predicate}' | grep "Orca Agents" || true`
+    `/usr/bin/log show --start @${Math.floor(startedAt.getTime() / 1000)} --end @${Math.ceil(endedAt.getTime() / 1000)} --info --debug --style compact --predicate '${predicate}' | grep "Kairo Agents" || true`
   ])
     .split('\n')
     .filter(Boolean)

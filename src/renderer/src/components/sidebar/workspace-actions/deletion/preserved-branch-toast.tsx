@@ -54,7 +54,7 @@ function getPreservedBranchDescription(reason: PreservedBranchReason): string {
   if (reason === 'unverified') {
     return translate(
       'workspaceDeletion.unverifiedBranchDescription',
-      'Orca couldn’t verify the default branch.'
+      'Kairo couldn’t verify the default branch.'
     )
   }
   return reason === 'detached-commits'

@@ -8,7 +8,7 @@ export const AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY = 'automation.owner-fen
 export const AUTOMATION_OWNER_FENCING_UPDATE_REQUIRED_MESSAGE =
   'Editing automations on this host requires a newer Kairo server. Update the HUB and try again.'
 export const AUTOMATION_RERUN_UPDATE_REQUIRED_MESSAGE =
-  'Rerunning a past run on this host requires a newer Orca server. Update the HUB and try again.'
+  'Rerunning a past run on this host requires a newer Kairo server. Update the HUB and try again.'
 export const AUTOMATION_CREATE_IDEMPOTENCY_RUNTIME_CAPABILITY =
   'automation.create-idempotency.v1' as const
 // Older hosts strip extraAgentArgs and would run without the user's arguments.

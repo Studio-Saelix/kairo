@@ -56,7 +56,7 @@ function sensitiveTextCallOptions(params: unknown, onDispatch: () => void): Runt
         if (!capabilities.includes(EMULATOR_SENSITIVE_TEXT_CAPABILITY)) {
           throw new RuntimeClientError(
             'incompatible_runtime',
-            'The Orca running these emulators is too old for `emulator type --text-stdin`. Nothing was sent; update Orca there and try again.'
+            'The Kairo running these emulators is too old for `emulator type --text-stdin`. Nothing was sent; update Kairo there and try again.'
           )
         }
         return params

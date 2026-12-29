@@ -4,7 +4,7 @@ import type { StaleWorktreeBase } from '#shared/worktree/base-refs/stale-worktre
 export type StaleBaseCardCopy = {
   title: string
   impact?: string
-  /** Git's own words, only when Orca cannot name the cause. */
+  /** Git's own words, only when Kairo cannot name the cause. */
   gitOutput?: string
   nextStep?: string
 }

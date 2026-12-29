@@ -101,7 +101,7 @@ export async function createPairedDesktopMobileOffer(
   return offered
 }
 
-// `orca serve --pairing-address 127.0.0.1` suits a tunnel on the client's machine, never a phone.
+// `kairo serve --pairing-address 127.0.0.1` suits a tunnel on the client's machine, never a phone.
 function phoneDialableAddress(address: string | null | undefined): string | null {
   const hostname = resolveAdvertisedPairingHostname(address)
   return address &&

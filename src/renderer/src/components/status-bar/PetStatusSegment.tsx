@@ -170,7 +170,7 @@ function PetStatusSegmentInner(): React.JSX.Element {
           >
             {t(
               'auto.components.status.bar.PetStatusSegment.showOutsideWindow',
-              'Show outside Orca window'
+              'Show outside Kairo window'
             )}
             {canShowOutside === false ? (
               <span className="ml-auto pl-4 text-xs text-muted-foreground">

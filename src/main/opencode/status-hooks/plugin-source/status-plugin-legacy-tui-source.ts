@@ -1,6 +1,6 @@
 export function getLegacyOpenCodeTuiSource(): string[] {
   return String.raw`
-// Orca puts server.js here only where OpenCode 1.x would wait for npm; 1.x skips it, so this copy reports.
+// Kairo puts server.js here only where OpenCode 1.x would wait for npm; 1.x skips it, so this copy reports.
 function replacesServerPlugin(existsSync) {
   const file = "orca-" + ORCA_STATUS_AGENT + "-status.js";
   const overlay = process.env.OPENCODE_CONFIG_DIR;

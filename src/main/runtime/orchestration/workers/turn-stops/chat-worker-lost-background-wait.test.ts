@@ -40,7 +40,7 @@ const statusRow = () => server.getStatusSnapshotForPane(PANE)[0] ?? null
 
 beforeEach(async () => {
   if (!isOrcaSessionId(SESSION)) {
-    throw new Error('test session id must be an Orca session id')
+    throw new Error('test session id must be a Kairo session id')
   }
   db = new OrchestrationDb(':memory:')
   runId = db.runs.createRun({
@@ -91,7 +91,7 @@ function backgroundWaits(): WorkerBackgroundWaits {
   })
 }
 
-/** A real chat turn ends over a background task, then Orca crashes. */
+/** A real chat turn ends over a background task, then Kairo crashes. */
 async function crashWhileWaiting(): Promise<void> {
   const sent = await rig.workingSend()
   await rig.settleAccepted(sent, 'waiting')

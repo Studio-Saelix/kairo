@@ -1,6 +1,6 @@
 export const SETTINGS_FILE_NAME = 'settings.json'
 
-/** What the file held for a key when Orca took a change it has not written to the file yet. */
+/** What the file held for a key when Kairo took a change it has not written to the file yet. */
 export type PendingSettingBase = { base?: unknown; unknownBase?: true }
 
 /** Saved in the profile database beside the last known value of every setting. */

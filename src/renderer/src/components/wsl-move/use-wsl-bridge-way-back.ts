@@ -13,7 +13,7 @@ export function useWslBridgeWayBack(): string {
   const isServerMissing = useWslHostServerFilesMissing()
   const wayBack = t(
     'wslMove.offline.wayBack',
-    'To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart Orca.'
+    'To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart Kairo.'
   )
   return hasHost && !isServerMissing
     ? `${wayBack} ${t(

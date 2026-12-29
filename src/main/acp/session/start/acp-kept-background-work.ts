@@ -69,7 +69,7 @@ export async function carryKeptAcpBackgroundWork(
             namespace,
             wakeTaskIds.has(block.taskId),
             resumedAt,
-            // Orca inferred these pins at turn end, so they stay out of live child work as before.
+            // Kairo inferred these pins at turn end, so they stay out of live child work as before.
             wakeTaskIds.has(block.taskId) && !child.spec.dialect?.detachedCallsReportNoEnd
           )
         )) {

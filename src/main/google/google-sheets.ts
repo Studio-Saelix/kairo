@@ -316,7 +316,7 @@ export async function upsertSheet(
       : await appendRows(api, sheet, tab, newRows)
     if (keepsKeyText) {
       if (!added) {
-        throw new GoogleToolError('Google answered in a shape Orca does not understand.')
+        throw new GoogleToolError('Google answered in a shape Kairo does not understand.')
       }
       const { row, column } = splitA1(added)
       const range = `${quotedTab(tab)}!${columnLetters(column)}${row}`

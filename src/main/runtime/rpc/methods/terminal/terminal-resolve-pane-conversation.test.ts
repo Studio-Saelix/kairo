@@ -118,7 +118,7 @@ it.each([undefined, 'other'])(
   }
 )
 
-it('knows it after Orca restarted during the turn', async () => {
+it('knows it after Kairo restarted during the turn', async () => {
   await startTurn()
   sendToBackground()
   agentHookServer.stop()

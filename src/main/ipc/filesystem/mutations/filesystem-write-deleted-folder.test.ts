@@ -26,7 +26,7 @@ registerFilesystemWriteHandlers(
   ipc
 )
 
-/** An open a.ts whose src folder was then deleted outside Orca (rm -rf, branch switch, git clean). */
+/** An open a.ts whose src folder was then deleted outside Kairo (rm -rf, branch switch, git clean). */
 function deletedWithItsFolder(name: string): string {
   const filePath = join(dir, name, 'src', 'lib', 'a.ts')
   mkdirSync(join(dir, name, 'src', 'lib'), { recursive: true })

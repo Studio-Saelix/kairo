@@ -118,7 +118,7 @@ export function createEnvironmentFromPairingOffer(args: {
   })
 }
 
-/** A recipe VM's own server: paired by its recipe, or deployed by Orca over the VM's SSH target. */
+/** A recipe VM's own server: paired by its recipe, or deployed by Kairo over the VM's SSH target. */
 export function isEphemeralVmRuntimeEnvironment(environment: {
   source?: RuntimeEnvironmentSource
   orcadDeployment?: ManagedOrcadDeploymentSummary | null
@@ -129,7 +129,7 @@ export function isEphemeralVmRuntimeEnvironment(environment: {
   )
 }
 
-/** Includes an SSH recipe VM's server: Orca deploys it, and only its server row can update it by hand. */
+/** Includes an SSH recipe VM's server: Kairo deploys it, and only its server row can update it by hand. */
 function isUserManagedRuntimeEnvironment(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source'>
 ): boolean {

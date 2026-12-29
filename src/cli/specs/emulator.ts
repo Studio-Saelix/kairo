@@ -51,7 +51,7 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Tap an element by its label, or at normalized 0..1 coords',
     rootHelp: { section: 'Mobile Emulator (iOS Simulator / Android)', args: '<x> <y>' },
     usage:
-      'kairo emulator tap <x> <y> [--device <id>] [--worktree <selector>] [--json]\n       orca emulator tap --label <text> [--device <id>] [--worktree <selector>] [--json]',
+      'kairo emulator tap <x> <y> [--device <id>] [--worktree <selector>] [--json]\n       kairo emulator tap --label <text> [--device <id>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'device', 'emulator', 'worktree', 'x', 'y', 'label'],
     positionalArgs: ['x', 'y']
   },
@@ -64,7 +64,7 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
       summary: 'Wait until a label is on screen (--gone: until it is not)'
     },
     usage:
-      'orca emulator wait --label <text> [--gone] [--timeout-ms <ms>] [--device <id>] [--worktree <selector>] [--json]',
+      'kairo emulator wait --label <text> [--gone] [--timeout-ms <ms>] [--device <id>] [--worktree <selector>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'device',
@@ -81,15 +81,15 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Type any text (Android without a stream: US ASCII)',
     rootHelp: { section: 'Mobile Emulator (iOS Simulator / Android)', args: '<text>' },
     usage:
-      'orca emulator type (<text> [--device <id>] | --text-stdin --device <udid|serial>) [--worktree <selector>] [--json]',
+      'kairo emulator type (<text> [--device <id>] | --text-stdin --device <udid|serial>) [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-stdin', 'device', 'emulator', 'worktree'],
     positionalArgs: ['text'],
     notes: [
-      "Use --text-stdin for a password. Orca keeps the text out of process arguments, Orca's own output and logs, and the clipboard. Screenshots, `orca emulator ax` and live viewers still show whatever the field shows.",
+      "Use --text-stdin for a password. Kairo keeps the text out of process arguments, Kairo's own output and logs, and the clipboard. Screenshots, `kairo emulator ax` and live viewers still show whatever the field shows.",
       '--text-stdin needs the exact UDID or serial of a running device, takes US keyboard text only, and on Android needs a live stream. One trailing newline is dropped.',
-      'Success means the keys were sent, not that a field took them. Check with `orca emulator ax`.'
+      'Success means the keys were sent, not that a field took them. Check with `kairo emulator ax`.'
     ],
-    examples: ['pass show test-app/login | orca emulator type --text-stdin --device <udid> --json']
+    examples: ['pass show test-app/login | kairo emulator type --text-stdin --device <udid> --json']
   },
   {
     path: ['emulator', 'key'],
@@ -102,9 +102,9 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
       'Supported keys: Backspace, Delete, Enter, Tab, Escape, Space, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Home, End, PageUp, PageDown (case-insensitive; aliases include Return, Esc, Del, Up, Down, Left, Right).',
       'iOS sends a hardware keyboard event over the active stream, so it needs an attached session.',
       'Android sends the key over the live stream when attached, or with adb shell input keyevent.',
-      'Success means the key was sent, not that the app acted on it. Check with `orca emulator ax`.'
+      'Success means the key was sent, not that the app acted on it. Check with `kairo emulator ax`.'
     ],
-    examples: ['orca emulator key Backspace --json']
+    examples: ['kairo emulator key Backspace --json']
   },
   {
     path: ['emulator', 'gesture'],
@@ -151,20 +151,20 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
     path: ['emulator', 'shake'],
     summary: 'Shake the device (iOS simulators and Android emulators)',
     rootHelp: { section: 'Mobile Emulator (iOS Simulator / Android)', summary: 'Shake the device' },
-    usage: 'orca emulator shake [--device <id>] [--worktree <selector>] [--json]',
+    usage: 'kairo emulator shake [--device <id>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'device', 'emulator', 'worktree']
   },
   {
     path: ['emulator', 'open-url'],
     summary: 'Open a web link or deep link on the device',
     rootHelp: { section: 'Mobile Emulator (iOS Simulator / Android)', args: '<url>' },
-    usage: 'orca emulator open-url <url> [--device <id>] [--worktree <selector>] [--json]',
+    usage: 'kairo emulator open-url <url> [--device <id>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'url', 'device', 'emulator', 'worktree'],
     positionalArgs: ['url'],
     notes: [
       'Quote the URL in your shell. Fails with `emulator_url_unhandled` when no app on the device opens it.'
     ],
-    examples: ["orca emulator open-url 'myapp://orders/42?tab=items' --json"]
+    examples: ["kairo emulator open-url 'myapp://orders/42?tab=items' --json"]
   },
   {
     path: ['emulator', 'screenshot'],
@@ -174,7 +174,7 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
       summary: 'Save a PNG of the device screen and print its path'
     },
     usage:
-      'orca emulator screenshot [--out <path>] [--device <id>] [--worktree <selector>] [--json]',
+      'kairo emulator screenshot [--out <path>] [--device <id>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'out', 'device', 'emulator', 'worktree'],
     notes: [
       'The file is saved on the computer running this command, also when the device is on a paired server.',
@@ -220,7 +220,7 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
       section: 'Mobile Emulator (iOS Simulator / Android)',
       summary: 'List open emulator tabs'
     },
-    usage: 'orca emulator tabs [--worktree <selector>|all] [--json]',
+    usage: 'kairo emulator tabs [--worktree <selector>|all] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
@@ -231,12 +231,12 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
       section: 'Mobile Emulator (iOS Simulator / Android)',
       summary: 'Close the emulator tab'
     },
-    usage: 'orca emulator close-tab [<tabId>] [--worktree <selector>] [--json]',
+    usage: 'kairo emulator close-tab [<tabId>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'tab', 'worktree'],
     valueFlags: ['tab'],
     positionalArgs: ['tab'],
     notes: [
-      'Works like closing the tab in Orca: unless someone else still watches the session, it ends and a device Orca booted shuts down.',
+      'Works like closing the tab in Kairo: unless someone else still watches the session, it ends and a device Kairo booted shuts down.',
       'If any of the tabs is pinned, nothing is closed (tab_pinned).'
     ]
   },

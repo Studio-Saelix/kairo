@@ -170,7 +170,7 @@ export type RuntimePtyWorktreeRecord = RuntimeTerminalTailState & {
   disconnectedAt: number | null
   lastExitCode: number | null
   lastExitCause: TerminalExitCause | null
-  /** Orca ended that process unasked, so its `operator_close` is no close someone asked for. */
+  /** Kairo ended that process unasked, so its `operator_close` is no close someone asked for. */
   lastExitUnasked?: boolean
   /** What the last command printed before the incarnation's PTY exited. */
   lastExitOutput?: { incarnationId: PtyIncarnationId | null; text: string }

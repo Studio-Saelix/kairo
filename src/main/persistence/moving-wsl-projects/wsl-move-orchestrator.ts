@@ -262,7 +262,7 @@ export class WslMoveOrchestrator {
     return { record: this.recordFor(key, distro) }
   }
 
-  /** The startup replaced-distro check, from the registry alone: a moved distro replaced while Orca was closed is offered. */
+  /** The startup replaced-distro check, from the registry alone: a moved distro replaced while Kairo was closed is offered. */
   async recheckMovedDistros(): Promise<void> {
     this.retryLoad()
     await recheckWslMovedDistros({

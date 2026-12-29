@@ -22,7 +22,7 @@ export type BackendCoreHost = {
   desktopTerminal?: BackendTerminalIpcHost['desktopTerminal']
   userDataPath: string
   supervised: boolean
-  /** Only a real `orca serve`: this core also runs as the desktop app's backend. */
+  /** Only a real `kairo serve`: this core also runs as the desktop app's backend. */
   startedByOrcaServe?: boolean
   /** Desktop only: a server's new profile must not gain a project folder. */
   initializeHomeWorkspace?: boolean

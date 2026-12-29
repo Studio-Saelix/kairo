@@ -30,7 +30,7 @@ export type BotLaunchedRules = {
   agent?: BotAgent
   /** The bot's name the launch prompt states. */
   name: string
-  /** The session's resolved Orca CLI command, kept across rules updates. */
+  /** The session's resolved Kairo CLI command, kept across rules updates. */
   cliCommand?: string
   /** Whether the launch gave the agent `block` (a fresh context, or one that rebuilds its prompt). */
   delivered: boolean

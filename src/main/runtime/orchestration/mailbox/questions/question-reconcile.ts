@@ -26,7 +26,7 @@ export type QuestionPartyFacts = {
   handingOver(party: string, mailbox: string): boolean
   /** The taker key of a Dispatch's worker; null while it has none yet. */
   dispatchParty(dispatchId: string): string | null
-  /** Its bot is gone from this Orca, so no answer it waits on can be passed on. */
+  /** Its bot is gone from this Kairo, so no answer it waits on can be passed on. */
   botDeleted(botId: string): boolean
 }
 

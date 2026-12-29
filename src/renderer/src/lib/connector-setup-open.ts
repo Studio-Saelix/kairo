@@ -24,7 +24,7 @@ export function isConnectorSetupRecent(at: number, connector?: SetupConnector): 
   )
 }
 
-/** Whether an open setup confirms an account link that comes back through Orca; Slack's links come
+/** Whether an open setup confirms an account link that comes back through Kairo; Slack's links come
  *  back to its own wait. */
 export function isConnectorSetupOpen(): boolean {
   return Array.from(openCounts).some(([name, count]) => name !== 'slack' && count > 0)

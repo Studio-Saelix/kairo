@@ -3,11 +3,11 @@ import {
   NEXT_MESSAGE_OPENING
 } from '#shared/agent-session/conversation-context/agent-session-continuation-source-title'
 
-/** How the text Orca puts ahead of a person's words can open. */
+/** How the text Kairo puts ahead of a person's words can open. */
 const ORCA_CONTEXT_OPENINGS = [
-  '[Orca: ',
-  '[Orca rules update: ',
-  '[Orca sent this ',
+  '[Kairo: ',
+  '[Kairo rules update: ',
+  '[Kairo sent this ',
   '[Your MEMORY.md changed outside this chat',
   '[Your memory/ topic files changed outside this chat',
   '[Your SOUL.md was updated;',
@@ -19,7 +19,7 @@ const ORCA_CONTEXT_OPENINGS = [
   NEXT_MESSAGE_OPENING
 ]
 
-/** Some agents title a chat with the start of its first prompt, which is Orca's context when any rode ahead. */
+/** Some agents title a chat with the start of its first prompt, which is Kairo's context when any rode ahead. */
 export function isOrcaContextTitle(title: string): boolean {
   return ORCA_CONTEXT_OPENINGS.some((opening) => title.startsWith(opening))
 }

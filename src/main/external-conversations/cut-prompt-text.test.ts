@@ -78,7 +78,7 @@ async function shownIn(source: (typeof APPS)[number], body: object): Promise<str
   return shown.replaceAll('\u2060', '')
 }
 
-it.each(['truncated', '(truncated)', 'rest', 'Open', 'Orca', 'npm test'])(
+it.each(['truncated', '(truncated)', 'rest', 'Open', 'Kairo', 'npm test'])(
   'shows the command %s under a long description, and says that words are missing',
   async (command) => {
     for (const source of APPS) {

@@ -315,7 +315,7 @@ describe('linkBotOwnSkills', () => {
       expect(await readFile(join(home, 'skills/alpha/SKILL.md'), 'utf8')).toContain('Skill alpha')
       expect(await readFile(join(home, 'skills/beta/SKILL.md'), 'utf8')).toContain('Skill beta')
 
-      // Mid-chat addition after migration appears immediately with no Orca call.
+      // Mid-chat addition after migration appears immediately with no Kairo call.
       await writeText(home, 'skills/gamma/SKILL.md', skillDoc('gamma'))
       expect(await readFile(join(home, '.claude/skills/gamma/SKILL.md'), 'utf8')).toContain(
         'Skill gamma'

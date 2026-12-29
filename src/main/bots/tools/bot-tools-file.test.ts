@@ -148,7 +148,7 @@ describe("a bot's tools file", () => {
     }
   })
 
-  it('moves values an older Orca left inline the first time the file is read', async () => {
+  it('moves values an older Kairo left inline the first time the file is read', async () => {
     const folder = tempDir('bot-tools-file-')
     mkdirSync(join(folder, '.orca'), { recursive: true })
     writeFileSync(

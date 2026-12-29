@@ -149,14 +149,14 @@ export function wslMoveRefusalMessage(
       if (refusal.detail === WSL_MOVE_EARLIER_MOVE_WAITS_DETAIL) {
         return t(
           'wslMove.refusal.earlierMoveWaitsForText',
-          'This move did not start. Orca is still finishing an earlier move into {{distro}}, which waits for unsaved changes in the files below. Save or undo those changes, then try again. If a file is not open, reopen the changes view where you edited it, such as All Changes. Restarting Orca also finishes the earlier move, but can discard these changes.',
+          'This move did not start. Kairo is still finishing an earlier move into {{distro}}, which waits for unsaved changes in the files below. Save or undo those changes, then try again. If a file is not open, reopen the changes view where you edited it, such as All Changes. Restarting Kairo also finishes the earlier move, but can discard these changes.',
           { distro }
         )
       }
       if (refusal.detail === 'unsaved-text-not-kept') {
         return t(
           'wslMove.refusal.unsavedTextNotKept',
-          'Nothing was moved, because the move could not keep the unsaved changes in the files below. Save or undo those changes, then try again. If a file is not open, reopen the changes view where you edited it, such as All Changes. Restarting Orca also lets the move start, but can discard these changes.'
+          'Nothing was moved, because the move could not keep the unsaved changes in the files below. Save or undo those changes, then try again. If a file is not open, reopen the changes view where you edited it, such as All Changes. Restarting Kairo also lets the move start, but can discard these changes.'
         )
       }
       return t(
@@ -173,13 +173,13 @@ export function wslMoveRefusalMessage(
     case 'wsl_move_distro_replaced':
       return t(
         'wslMove.refusal.distroReplaced',
-        '{{distro}} was replaced, restored or imported again since Orca last used it, so nothing was moved. To go on with it as it is now, choose Move to host on the {{distro}} host in Settings.',
+        '{{distro}} was replaced, restored or imported again since Kairo last used it, so nothing was moved. To go on with it as it is now, choose Move to host on the {{distro}} host in Settings.',
         { distro }
       )
     case 'wsl_move_distro_unverified':
       return t(
         'wslMove.refusal.distroUnverified',
-        "Orca couldn't check with Windows whether {{distro}} is still the same distro, so nothing was moved. Try again.",
+        "Kairo couldn't check with Windows whether {{distro}} is still the same distro, so nothing was moved. Try again.",
         { distro }
       )
     case 'wsl_move_finished_earlier_move':

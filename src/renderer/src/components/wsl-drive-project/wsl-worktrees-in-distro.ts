@@ -36,7 +36,7 @@ export function withoutWorktrees(
 
 /**
  * For a project on WSL Git with workspaces in the distro: repairing the others on their own would
- * take them from the only Git Orca runs there, so they switch with the move.
+ * take them from the only Git Kairo runs there, so they switch with the move.
  */
 export const withoutRepair = (
   blockers: readonly WslDriveProjectBlocker[]
@@ -62,7 +62,7 @@ export function worktreesInDistro(
     : null
 }
 
-/** Whether Orca lists a workspace of these repos inside a distro. */
+/** Whether Kairo lists a workspace of these repos inside a distro. */
 export const useHasWorkspaceInDistro = (repoIds: readonly string[]): boolean =>
   useAppStoreFields(['worktreesByRepo'], (state) =>
     repoIds.some((id) =>

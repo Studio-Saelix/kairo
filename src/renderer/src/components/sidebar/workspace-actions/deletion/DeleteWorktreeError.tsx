@@ -67,7 +67,7 @@ function getUncheckedSummary(canForceDelete: boolean, t: Translate): string {
     ? getUncheckedRemovalRefusalCopy(t)
     : t(
         'worktree.delete.reason.uncheckedNoForce',
-        "Orca couldn't check this workspace for uncommitted changes or submodules."
+        "Kairo couldn't check this workspace for uncommitted changes or submodules."
       )
 }
 

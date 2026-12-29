@@ -182,7 +182,7 @@ it('moves a replaced Home Chat its open requests once, telling no sender', async
   expect(notice?.body).not.toContain(pointed)
   // The notice only names it, so it must say how to read what was asked.
   expect(notice?.body).toContain(
-    `orca orchestration inbox --terminal ${formatOrcaSessionAddress(NEW_HOME)} --full`
+    `kairo orchestration inbox --terminal ${formatOrcaSessionAddress(NEW_HOME)} --full`
   )
   expect(db.inbox.getMessageById(answered)?.to_handle).toBe(formatOrcaSessionAddress(OLD_HOME))
   expect(db.inbox.getMessageById(otherChat)?.to_handle).not.toBe(formatOrcaSessionAddress(NEW_HOME))

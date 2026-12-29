@@ -57,7 +57,7 @@ it.each([
   )
   const payload = JSON.stringify({ approval: APPROVAL })
   insert.run(approvalReportId('ctx_1', 'apr_1', 'open'), run.id, mailbox, payload)
-  // A worker's own mail may carry the same payload; only Orca's stop reports count.
+  // A worker's own mail may carry the same payload; only Kairo's stop reports count.
   insert.run('msg_from_worker', run.id, mailbox, payload)
   for (let index = 0; index < otherReports; index++) {
     insert.run(`msg_stop_other_${index}`, run.id, 'run:other', payload)

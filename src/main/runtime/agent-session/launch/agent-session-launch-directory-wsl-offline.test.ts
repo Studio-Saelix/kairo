@@ -150,7 +150,7 @@ it('hands back a message whose chat could not start offline, and sends it once i
         body: { blocks: [{ type: 'text', text: 'keep me' }] },
         state: 'returned',
         returnedReason:
-          'Projects in Ubuntu opened from Windows are offline. Move them to the Ubuntu host, or remove them from Orca. If Ubuntu uses WSL 1, convert it first: wsl --set-version Ubuntu 2',
+          'Projects in Ubuntu opened from Windows are offline. Move them to the Ubuntu host, or remove them from Kairo. If Ubuntu uses WSL 1, convert it first: wsl --set-version Ubuntu 2',
         returnedRejection: { wslOffline: { distro: 'Ubuntu' } }
       }
     ])

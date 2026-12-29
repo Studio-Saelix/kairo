@@ -32,7 +32,7 @@ export function journalDomainAdmittedPersonal(card: QueuedMessageAuthor): boolea
   return card.unattended !== true && card.body?.from === undefined
 }
 
-/** A person's own text from Orca, whose queue offers them Resume. Mail, internal cards, automation
+/** A person's own text from Kairo, whose queue offers them Resume. Mail, internal cards, automation
  *  runs and connector messages have nobody there to press it. */
 export function queuedByPersonInOrca(card: QueuedMessageAuthor): boolean {
   return journalDomainAdmittedPersonal(card) && card.body?.origin === undefined

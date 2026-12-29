@@ -25,7 +25,7 @@ import type { OrchestrationMailboxDeliveryTarget } from './routing/mailbox-deliv
 
 type DeliveryRefusal = MailboxDeliveryHold | 'no-terminal' | null
 
-/** Whether Orca may type mail into a terminal now, and what holds it when it may not. */
+/** Whether Kairo may type mail into a terminal now, and what holds it when it may not. */
 export class TerminalMailAdmission {
   /** What tells a resting agent that reports no status from one that is busy. */
   readonly quietComposer: QuietComposerDeps
@@ -55,7 +55,7 @@ export class TerminalMailAdmission {
   refusal(ptyId: string, deliveryTakesOver = false): DeliveryRefusal {
     const { records, input } = this.deps
     const pty = records.ptysById.get(ptyId)
-    // Why first: Orca pressed this agent's Stop key, and its own typing waits for that turn to end.
+    // Why first: Kairo pressed this agent's Stop key, and its own typing waits for that turn to end.
     if (pty && input.terminalTurnStops.holds(ptyId, deliveryTakesOver && pty.connected)) {
       return { kind: 'stopping' }
     }

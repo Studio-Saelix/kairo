@@ -1,4 +1,4 @@
-// Follows the open workspace of a converted SSH host to the host's Orca server.
+// Follows the open workspace of a converted SSH host to the host's Kairo server.
 
 import type { SshManagedServerLinkedProject } from '../../../../../shared/remote-runtime/ssh/ssh-types'
 import { normalizeRuntimePathForComparison } from '../../../../../shared/file-access/cross-platform-path'

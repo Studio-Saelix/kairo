@@ -33,13 +33,13 @@ export function clientReplyConversation(
     toSafeDisplayLine(lastClientAskName(runtime, client.installationId) ?? '') || 'That computer'
   if (!current) {
     throw refusal(
-      `${name} was paired with this Orca again and no longer has this conversation.`,
+      `${name} was paired with this Kairo again and no longer has this conversation.`,
       'Start'
     )
   }
   const { deviceId } = clientEnvironmentParts(current.environment_id ?? '') ?? client
   if (runtime.botShareDevices?.isPairingGone(deviceId)) {
-    throw refusal(`${name} is no longer paired with this Orca.`, 'Once it is paired again, start')
+    throw refusal(`${name} is no longer paired with this Kairo.`, 'Once it is paired again, start')
   }
   return current
 }
@@ -47,7 +47,7 @@ export function clientReplyConversation(
 function refusal(reason: string, start: string): OrchestrationError {
   return new OrchestrationError(
     'request_mismatch',
-    `${reason} No reply was sent. ${start} a new message with \`orca orchestration send --on-client <computer> --to bot:<id>\`; \`orca bot list\` shows both while it is connected.`,
+    `${reason} No reply was sent. ${start} a new message with \`kairo orchestration send --on-client <computer> --to bot:<id>\`; \`kairo bot list\` shows both while it is connected.`,
     { effectsApplied: false }
   )
 }

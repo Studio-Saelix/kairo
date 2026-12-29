@@ -41,7 +41,7 @@ export class RecipeWorkspaceRemovals {
 
   remove(params: RecipeWorkspaceRemoveParams): Promise<RecipeWorkspaceRemoval> {
     if (!this.hooks) {
-      throw new Error('This Orca host cannot remove recipe workspaces.')
+      throw new Error('This Kairo host cannot remove recipe workspaces.')
     }
     return this.hooks.remove(params)
   }

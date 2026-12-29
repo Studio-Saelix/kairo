@@ -101,9 +101,9 @@ function readRealHomeCodexHookStatus(answer: CodexHookAnswer | null): AgentHookI
 }
 
 const describeChangedEvents = (events: readonly string[]): string =>
-  `Managed hook differs from Orca's for events: ${events.join(', ')}`
+  `Managed hook differs from Kairo's for events: ${events.join(', ')}`
 
-/** Events whose hook on disk Codex would hash differently from the one Orca writes. */
+/** Events whose hook on disk Codex would hash differently from the one Kairo writes. */
 function findChangedOrcaEvents(
   hooks: HooksConfig['hooks'],
   slots: ReturnType<typeof findOrcaEntrySlots>,
@@ -163,7 +163,7 @@ function readHomeStatus(
       const refused =
         slots.size === 0
           ? status('not_installed', false, reason)
-          : status('partial', true, `Orca's hook entry is installed, but ${reason}`)
+          : status('partial', true, `Kairo's hook entry is installed, but ${reason}`)
       return { ...refused, failureKind: 'version' }
     }
     if (slots.size === 0) {

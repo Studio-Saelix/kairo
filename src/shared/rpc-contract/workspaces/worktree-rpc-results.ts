@@ -31,7 +31,7 @@ export type WorktreeWithLineage = Worktree & {
   lineage?: WorktreeLineage | null
   /** worktree.show/set: the host's workspace record; older hosts omit it. */
   workspaceLineage?: WorkspaceLineage | null
-  /** A parent in another Orca store; older hosts omit it. */
+  /** A parent in another Kairo store; older hosts omit it. */
   crossStoreLineage?: CrossStoreWorkspaceLineage | null
   git?: GitWorktreeInfo
 }

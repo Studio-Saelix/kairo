@@ -117,8 +117,8 @@ export class PeerMailStore {
     return rows.map((row) => row.environment_id)
   }
 
-  /** Conversations a paired Orca opened here that hold replies it has not acknowledged yet, and, for a
-   *  paired computer that takes asks (`clientEnvironmentId`), this Orca's conversations holding asks for it. */
+  /** Conversations a paired Kairo opened here that hold replies it has not acknowledged yet, and, for a
+   *  paired computer that takes asks (`clientEnvironmentId`), this Kairo's conversations holding asks for it. */
   listPeerConversationIdsWithPendingReplies(
     peerFingerprint: string,
     clientEnvironmentId: string | null = null
@@ -146,11 +146,11 @@ export class PeerMailStore {
     )
   }
 
-  /** The 'peer' conversation a paired Orca opened, created on its first mail; refused for another server's. */
+  /** The 'peer' conversation a paired Kairo opened, created on its first mail; refused for another server's. */
   private openPeerConversation(
     conversationId: string,
     peerFingerprint: string,
-    // Set when the far side is a server this Orca dials: the server opened it for its agents' asks.
+    // Set when the far side is a server this Kairo dials: the server opened it for its agents' asks.
     environmentId: string | null = null
   ): void {
     const conversation = this.getPeerMailConversation(conversationId)

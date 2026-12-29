@@ -281,7 +281,7 @@ export function removeOrcaCreatedAntigravityTrustOffMain(
           ledgerPath
         )
       } catch (error) {
-        console.warn('[antigravity-trust] Failed to remove an Orca-created trust entry:', error)
+        console.warn('[antigravity-trust] Failed to remove a Kairo-created trust entry:', error)
       }
     }
   }

@@ -45,7 +45,7 @@ function makeTar(filename, buf) {
 }
 
 function makeFakeDeb({ version, arch, pkg = 'orca-ide', useZst = false, extra = '' }) {
-  const ctrl = `Package: ${pkg}\nVersion: ${version}\nArchitecture: ${arch}\nMaintainer: Orca <support@orca.dev>\nDescription: Orca IDE\n`
+  const ctrl = `Package: ${pkg}\nVersion: ${version}\nArchitecture: ${arch}\nMaintainer: Kairo <support@orca.dev>\nDescription: Kairo IDE\n`
   const data = useZst
     ? Buffer.from('zstd-placeholder')
     : gzipSync(makeTar('./usr/bin/orca-ide', Buffer.from(`#!/bin/sh\n${extra}\n`)))
@@ -118,7 +118,7 @@ function writeReleaseFixtures(dir, v, o = {}) {
 function createTestGpgKey(baseDir, passphrase, expireDate = '2y') {
   const home = fs.mkdtempSync(join(baseDir, 'gpg-gen-'))
   fs.chmodSync(home, 0o700)
-  const batch = `Key-Type: RSA\nKey-Length: 2048\nKey-Usage: cert\nSubkey-Type: RSA\nSubkey-Length: 2048\nSubkey-Usage: sign\nName-Real: Orca Test Key\nName-Email: test@orca.dev\nExpire-Date: ${expireDate}\n${passphrase ? `Passphrase: ${passphrase}` : '%no-protection'}\n%commit\n`
+  const batch = `Key-Type: RSA\nKey-Length: 2048\nKey-Usage: cert\nSubkey-Type: RSA\nSubkey-Length: 2048\nSubkey-Usage: sign\nName-Real: Kairo Test Key\nName-Email: test@orca.dev\nExpire-Date: ${expireDate}\n${passphrase ? `Passphrase: ${passphrase}` : '%no-protection'}\n%commit\n`
   gpg(home, ['--pinentry-mode', 'loopback', '--gen-key'], batch)
   const fpr = gpg(home, ['--with-colons', '--list-secret-keys'])
     .split('\n')
@@ -264,7 +264,7 @@ function seedSignedAptRepo(r2, versions, key) {
   const rel = join(r2, 'apt/dists/stable/Release')
   fs.writeFileSync(
     rel,
-    `Origin: Orca\nSuite: stable\nAcquire-By-Hash: yes\nSHA256:\n${s256.join('\n')}\nSHA512:\n${s512.join('\n')}\n`
+    `Origin: Kairo\nSuite: stable\nAcquire-By-Hash: yes\nSHA256:\n${s256.join('\n')}\nSHA512:\n${s512.join('\n')}\n`
   )
   gpgSignFile(key, ['--clearsign'], rel, join(r2, 'apt/dists/stable/InRelease'))
   gpgSignFile(key, ['--detach-sign', '--armor'], rel, join(r2, 'apt/dists/stable/Release.gpg'))

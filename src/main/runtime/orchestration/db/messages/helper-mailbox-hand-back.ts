@@ -6,7 +6,7 @@ import { noteRoutedMessagesToRunMailbox } from './run-mailbox-audience-cache'
 /** Mail a settling helper creator never handled, now owned by its Run's mailbox. */
 export type MailHandBack = { mailbox: string; messageIds: string[]; types: string[] }
 
-// Orca's own notice that a question went unanswered is also from `run:`; it can't continue a worker.
+// Kairo's own notice that a question went unanswered is also from `run:`; it can't continue a worker.
 const FROM_COORDINATOR_SQL = `(EXISTS (
   SELECT 1 FROM runs r
   WHERE r.id = messages.run_id AND messages.from_handle IN ${currentRunCoordinatorAddressesSql('r')})

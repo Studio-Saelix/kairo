@@ -31,7 +31,7 @@ export type RuntimeAgentPromptWriteOptions = Omit<
   /** Leave the paste unsent when a dialog shows after it, rather than answer the dialog with Enter. */
   withholdSubmitOnDialog?: boolean
   /** Refuse before the paste when the agent's composer holds text, which the prompt would join.
-   *  `person-typed` lets text that Orca or the CLI left there pass. */
+   *  `person-typed` lets text that Kairo or the CLI left there pass. */
   refuseComposerDraft?: boolean | 'person-typed'
   assertContinuation?: () => void
   skipSubmitRetry?: boolean

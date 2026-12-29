@@ -34,7 +34,7 @@ export function wslDriveProjectBlockerMessage(
     case 'worktree-links-unreadable':
       return t(
         'wslDriveProject.blocker.worktreeLinksUnreadable',
-        'Orca could not read this repository’s worktree records at {{path}}, so it did not convert. Check that the folder is reachable, then try again.',
+        'Kairo could not read this repository’s worktree records at {{path}}, so it did not convert. Check that the folder is reachable, then try again.',
         { path: blocker.path }
       )
     case 'worktree-folder-in-distro':

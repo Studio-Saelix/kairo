@@ -33,11 +33,11 @@ export type UnconfirmedWorkerStartReporterHost = {
   readPromptAftermath: AgentPromptReceipts['readAftermath']
 }
 
-/** Tells coordinators about a worker whose prompt Orca never saw begin a turn. */
+/** Tells coordinators about a worker whose prompt Kairo never saw begin a turn. */
 export class UnconfirmedWorkerStartReporter {
   constructor(private readonly host: UnconfirmedWorkerStartReporterHost) {}
 
-  /** Tells the coordinator once about a start whose turn Orca never saw begin, live or after a
+  /** Tells the coordinator once about a start whose turn Kairo never saw begin, live or after a
    *  restart; a terminal's screen shows whether its brief still waits in the prompt. */
   async report(dispatchId: string, delivery?: UnconfirmedStartDelivery): Promise<void> {
     const db = this.host.getDb()

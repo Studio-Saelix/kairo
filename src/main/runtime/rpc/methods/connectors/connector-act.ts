@@ -56,7 +56,7 @@ function searchedWorkspace(target: ReplyTarget | null | undefined): string {
   if (!workspace) {
     throw new ConnectorActError(
       'connector_invalid_request',
-      "Name the Slack workspace to search: `orca slack find --search '<words>' --workspace <name>` (`orca bot connectors` lists them)."
+      "Name the Slack workspace to search: `kairo slack find --search '<words>' --workspace <name>` (`kairo bot connectors` lists them)."
     )
   }
   return `slack:${workspace}:workspace`
@@ -85,7 +85,7 @@ function connectedCloud(runtime: RpcContext['runtime'], botName: string) {
   const cloud = runtime.getConnectorCloud()
   const features = cloud?.cloudFeatures()
   const cloudStatus = cloud?.status()
-  // Signed out, or a sign-in Orca Cloud refused after its hello (features stay cached): say so, and
+  // Signed out, or a sign-in Kairo Cloud refused after its hello (features stay cached): say so, and
   // on a headless server how it signs in, before calling a cloud that would refuse it.
   if (orcaCloudNeedsSignIn(cloudStatus)) {
     throw signedOutError({ server: orcaSignInServer(runtime), botName })
@@ -94,8 +94,8 @@ function connectedCloud(runtime: RpcContext['runtime'], botName: string) {
     throw new ConnectorActError(
       'connector_not_connected',
       cloudStatus === 'ok' && cloud?.isIdle()
-        ? 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `orca bot connectors --offer <slack|linear|github>` to link one.'
-        : "Orca isn't connected to Orca Cloud: sign in to Orca Cloud and connect a bot to Slack, Linear or GitHub, then try again."
+        ? 'No bot on this host is connected to Slack, Linear, or GitHub yet. Run `kairo bot connectors --offer <slack|linear|github>` to link one.'
+        : "Kairo isn't connected to Kairo Cloud: sign in to Kairo Cloud and connect a bot to Slack, Linear or GitHub, then try again."
     )
   }
   return { cloud, features }
@@ -172,7 +172,7 @@ export async function actAsBot(request: ActRequest, context: RpcContext, turn?: 
   const acknowledge = slackActionAcknowledgement(sessionId, target, verb, ref, args)
   const place = verb === 'find' && args.search && !ref ? searchedWorkspace(target) : ref
   const actsFor = await botTurnFor(runtime, sessionId, { verifiedSessionId }, turn)
-  // A post (its words, or a file and its comment) shows another Orca bot whom its turn acts for.
+  // A post (its words, or a file and its comment) shows another Kairo bot whom its turn acts for.
   // Any other verb says only owner: the cloud believes a host's other answer over its own record.
   const turnFor =
     verb === 'post' || verb === 'reply' || verb === 'attach' || actsFor === 'owner'
@@ -226,13 +226,13 @@ export async function actAsBot(request: ActRequest, context: RpcContext, turn?: 
   if (verb === 'reply' && scoped.ok && verifiedSessionId === sessionId) {
     await noteReplyFiles(request, scoped.result.queued)
   }
-  // A reply lands in the conversation that woke the run, which the bot names as Orca does.
+  // A reply lands in the conversation that woke the run, which the bot names as Kairo does.
   return verb === 'reply' && scoped.ok && target
     ? { ...scoped, result: { ...scoped.result, place: target.place } }
     : scoped
 }
 
-// `orca slack ...`, `orca bot connectors` and `orca bot reply --react`: the calling chat names its bot; the cloud acts as it.
+// `kairo slack ...`, `kairo bot connectors` and `kairo bot reply --react`: the calling chat names its bot; the cloud acts as it.
 export const CONNECTOR_ACT_METHOD = defineMethod({
   name: 'connector.act',
   permission: 'workspace',

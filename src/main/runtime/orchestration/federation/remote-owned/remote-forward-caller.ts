@@ -46,7 +46,7 @@ export function remoteForwardKey(
     : undefined
 }
 
-/** A retry or receipt lookup for a start this Orca already took locally stays local, whatever the server runs now. */
+/** A retry or receipt lookup for a start this Kairo already took locally stays local, whatever the server runs now. */
 export function holdsLocalMutationReceipt(
   db: OrchestrationDb,
   ctx: Pick<RpcContext, 'authenticatedCallerFingerprint'>,

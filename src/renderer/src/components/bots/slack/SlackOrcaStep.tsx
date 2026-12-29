@@ -1,5 +1,5 @@
 // @protected-copy: drawn inside the security-surface setup dialog
-// Slack asks about Orca once for the whole workspace; Orca then adds this bot and later ones.
+// Slack asks about Kairo once for the whole workspace; Kairo then adds this bot and later ones.
 import { Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -51,7 +51,7 @@ export function SlackOrcaStep({
         <p className="text-sm">
           {t(
             'bots.slack.orca.already',
-            '{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.',
+            '{{workspace}} already has Kairo in Slack. Press Allow there to add {{name}}.',
             { workspace: step.teamName ?? step.teamId, name: botName }
           )}
         </p>
@@ -66,7 +66,7 @@ export function SlackOrcaStep({
           <p className="text-sm text-muted-foreground">
             {t(
               'bots.slack.orca.waitingDetail',
-              'Finish in Slack. If an admin has to approve Orca, come back here once they do.'
+              'Finish in Slack. If an admin has to approve Kairo, come back here once they do.'
             )}
           </p>
         </div>

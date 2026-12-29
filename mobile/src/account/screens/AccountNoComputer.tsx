@@ -30,7 +30,7 @@ export function AccountNoComputer(props: {
       <ScrollView contentContainerStyle={styles.content}>
         <Laptop size={26} color={colors.textSecondary} strokeWidth={1.75} />
         <Text style={[text.largeTitle, styles.title]} accessibilityRole="header">
-          {t('account.noComputer.title', 'Open Orca on\nyour computer')}
+          {t('account.noComputer.title', 'Open Kairo on\nyour computer')}
         </Text>
         <Text style={[text.message, styles.message]}>
           {before}
@@ -45,7 +45,7 @@ export function AccountNoComputer(props: {
         />
         {props.unreachable ? (
           <Text style={[text.message, styles.message]} accessibilityLiveRegion="polite">
-            {t('account.signIn.unreachable', 'Can’t reach Orca. Check your internet connection.')}
+            {t('account.signIn.unreachable', 'Can’t reach Kairo. Check your internet connection.')}
           </Text>
         ) : null}
       </ScrollView>

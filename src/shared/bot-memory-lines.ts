@@ -168,7 +168,7 @@ export function dropBotMemoryFact(text: string, fact: string): { text: string; d
 export type BotMemoryLine = {
   line: string
   after: string | null
-  /** An Undo put it back in Orca's record only: the file already had the fact. */
+  /** An Undo put it back in Kairo's record only: the file already had the fact. */
   alreadyInFile?: boolean
 }
 

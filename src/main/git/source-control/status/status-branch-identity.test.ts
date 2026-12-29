@@ -21,7 +21,7 @@ it('distinguishes a branch named (detached) from detached HEAD at the same commi
     await git('init', '--quiet', main)
     await git('-C', main, 'symbolic-ref', 'HEAD', 'refs/heads/(detached)')
     const { stdout: tree } = await git('-C', main, 'write-tree')
-    const identity = ['-c', 'user.name=Orca Test', '-c', 'user.email=orca@example.test']
+    const identity = ['-c', 'user.name=Kairo Test', '-c', 'user.email=orca@example.test']
     const commitTree = ['commit-tree', tree.trim(), '-m', 'Fixture']
     const { stdout: commit } = await git('-C', main, ...identity, ...commitTree)
     await git('-C', main, 'update-ref', 'HEAD', commit.trim())

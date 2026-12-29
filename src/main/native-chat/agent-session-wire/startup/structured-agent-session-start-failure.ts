@@ -39,7 +39,7 @@ export type AgentSessionStartRetry = 'safe' | 'never'
 
 /** An adapter's reading of one error in the chain: the agent's answer, final or declared
  *  temporary; Kairo's own record of its transport ending with no answer once output drained; an
- *  SDK's report of that ending, which tells less than Kairo's record of it; or `never`, Orca's own
+ *  SDK's report of that ending, which tells less than Kairo's record of it; or `never`, Kairo's own
  *  refusal, which only a later send may start again. */
 export type AgentSessionStartAnswer = (
   cause: Error

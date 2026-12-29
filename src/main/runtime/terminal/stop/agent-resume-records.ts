@@ -26,7 +26,7 @@ export type AgentResumeRecordsHost = {
   getTerminalWorktreeIdForPaneKey(paneKey: string): string | null
   getWorkspaceSessionHostIdForWorktree(worktreeId: string): WorkspaceSessionPartitionId
   getWorkspaceSessionHostIdsForTab(worktreeId: string, tabId: string): WorkspaceSessionPartitionId[]
-  /** Main's word on the Orca launch running in this pane now; the one check every saved note passes. */
+  /** Main's word on the Kairo launch running in this pane now; the one check every saved note passes. */
   getLaunchStatementForPaneKey: PaneLaunchConfigOf
 }
 /** The saved record that resumes each pane's agent, kept in step with its hook status. */

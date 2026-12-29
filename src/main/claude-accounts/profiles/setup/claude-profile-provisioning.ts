@@ -283,15 +283,15 @@ export async function provisionClaudeProfile(args: {
       }
       const record: ClaudeProfileCopyRecord = {
         path: join(dirname(args.profileHome), `${name}.copied`),
-        // Orca only ever wrote the import line, so any other memory is the user's.
+        // Kairo only ever wrote the import line, so any other memory is the user's.
         missing: memoryImport ? 'edited' : args.firstSetup ? 'copy' : 'compare-times'
       }
       if (name.toLowerCase() === 'keybindings.json') {
-        // Adding and removing Orca's shortcut can leave other whitespace behind.
+        // Adding and removing Kairo's shortcut can leave other whitespace behind.
         record.userText = (raw, home) =>
           withoutShortcut(raw, home).toString('utf8').replace(/\s/g, '')
       }
-      // The marker is Orca's own state, so it holds no edits to keep.
+      // The marker is Kairo's own state, so it holds no edits to keep.
       return copyClaudeProfileFile(source, target, render, name === markerName ? undefined : record)
     })
   }

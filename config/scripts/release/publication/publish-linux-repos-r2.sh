@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish signed APT and RPM repositories for stable Orca Linux releases to the
+# Publish signed APT and RPM repositories for stable Kairo Linux releases to the
 # public R2 bucket behind https://downloads.orca.dev.
 # Run by .github/workflows/release-mirror-r2.yml after each stable release.
 #
@@ -456,7 +456,7 @@ for arch in ('amd64', 'arm64'):
             bh = os.path.join(bdir, 'by-hash', alg); os.makedirs(bh, exist_ok=True)
             shutil.copyfile(fp, os.path.join(bh, dig))
 hdr = [
-    'Origin: Orca', 'Label: Orca', 'Suite: stable', 'Codename: stable',
+    'Origin: Kairo', 'Label: Kairo', 'Suite: stable', 'Codename: stable',
     'Components: main', 'Architectures: amd64 arm64', 'Acquire-By-Hash: yes',
     'Date: ' + time.strftime('%a, %d %b %Y %H:%M:%S UTC', time.gmtime()),
     'SHA256:', *s256, 'SHA512:', *s512,

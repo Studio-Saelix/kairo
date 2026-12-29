@@ -128,7 +128,7 @@ it.each([
   ['the HTML nests too deeply', 'plain *text*', '<b>'.repeat(20_000)],
   ['the HTML has too many elements', 'plain *text*', '<p>a</p>'.repeat(20_000)],
   ['the HTML has too many lines', 'plain *text*', `<pre>${'a\n'.repeat(6000)}</pre>`],
-  ['Orca stored it as Markdown', '**Fixed**\n# Step', '<p>**Fixed**</p><ol><li>Step</li></ol>']
+  ['Kairo stored it as Markdown', '**Fixed**\n# Step', '<p>**Fixed**</p><ol><li>Step</li></ol>']
 ])('keeps the stored text when %s', async (_reason, description, html) => {
   jiraRequest.mockResolvedValue({
     key: 'A-1',

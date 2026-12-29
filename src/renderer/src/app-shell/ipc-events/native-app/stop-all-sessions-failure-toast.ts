@@ -5,7 +5,7 @@ export function showStopAllFailure(): void {
   toast.error(
     translate(
       'quitAndStopAllSessions.failed',
-      "Couldn't stop every terminal session, so Orca stayed open."
+      "Couldn't stop every terminal session, so Kairo stayed open."
     ),
     { id: 'stop-all-sessions-failed' }
   )

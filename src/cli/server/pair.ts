@@ -65,7 +65,7 @@ function formatPairingDevices({ devices }: PairingListDevicesResult): string {
   }
   return devices
     .map(({ deviceId, name, scope, pairedAt, lastSeenAt, signedIn }) => {
-      const mobile = signedIn ? 'Mobile, signed in to Orca' : 'Mobile'
+      const mobile = signedIn ? 'Mobile, signed in to Kairo' : 'Mobile'
       const kind = scope === 'mobile' ? mobile : 'Remote Kairo'
       const label = escapeTerminalControlCharacters(name, true)
       const id = escapeTerminalControlCharacters(deviceId, true)

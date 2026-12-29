@@ -63,7 +63,7 @@ function activeLinks(host: TelegramActionHost, bot: Bot, workspaceRef?: string):
   }
   const ws = workspaceRef ? parseTelegramRef(workspaceRef) : undefined
   if (workspaceRef && ws?.kind !== 'workspace') {
-    return 'Pass a Telegram workspace ref from `orca bot connectors` to --workspace.'
+    return 'Pass a Telegram workspace ref from `kairo bot connectors` to --workspace.'
   }
   const scoped =
     ws?.kind === 'workspace' ? links.filter((tb) => tb.telegramBotId === ws.telegramBotId) : links

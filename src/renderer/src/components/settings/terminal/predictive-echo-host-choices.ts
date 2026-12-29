@@ -20,7 +20,7 @@ type RemoteHostChoice = {
   aliasHostIds: readonly ExecutionHostId[]
 }
 
-/** All remote hosts, then each one: a server that Orca runs over SSH is one choice covering both of its hosts. */
+/** All remote hosts, then each one: a server that Kairo runs over SSH is one choice covering both of its hosts. */
 export function predictiveEchoHostChoices({
   defaultScopeLabel,
   hostOverrides,

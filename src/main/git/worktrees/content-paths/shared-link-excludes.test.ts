@@ -109,7 +109,7 @@ describe.skipIf(process.platform === 'win32')('shared link excludes', () => {
   })
 
   it('never swallows user lines written into a damaged block', async () => {
-    const damaged = '# >>> Orca shared directory links >>>\n/old\nuser-rule\n'
+    const damaged = '# >>> Kairo shared directory links >>>\n/old\nuser-rule\n'
     writeFileSync(excludePath, damaged)
     const worktree = addWorktreeWithLink('damaged', 'node_modules')
     await excludeSharedDirectoryLinks(primary, worktree, ['node_modules'])

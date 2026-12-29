@@ -68,7 +68,7 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   wslBridgeOfflineDrive:
     'Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Kairo.',
   wslBridgeOfflineDriveWorkspace:
-    'This workspace is inside {{distro}}, which Orca no longer opens from Windows. Remove it from Orca (its files stay in {{distro}}), or open it from a WSL terminal.',
+    'This workspace is inside {{distro}}, which Kairo no longer opens from Windows. Remove it from Kairo (its files stay in {{distro}}), or open it from a WSL terminal.',
   botsOff: 'Bots are turned off in Settings, so Kairo skipped this run.',
   botsOffByTeam: 'Bots are turned off by your team, so Kairo skipped this run.',
   botMissing: 'The bot this automation runs as no longer exists.',

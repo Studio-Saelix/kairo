@@ -17,7 +17,7 @@ function openMemoryDatabase(): DatabaseSync {
 
 /**
  * Points this process at the bundled SQLite before any database opens. Throws when it is missing or
- * is not the pinned build, so the helper never starts and Orca uses Electron's SQLite instead.
+ * is not the pinned build, so the helper never starts and Kairo uses Electron's SQLite instead.
  */
 export function loadBundledSqlite(): void {
   if (process.platform !== 'darwin') {

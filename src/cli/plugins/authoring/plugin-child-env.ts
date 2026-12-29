@@ -116,7 +116,7 @@ export async function createPluginChildEnv(
   const env: NodeJS.ProcessEnv = {}
   for (const [key, value] of Object.entries(base)) {
     const name = envKey(key)
-    // Orca's own state and hook tokens stay out; callers set the few variables the child needs.
+    // Kairo's own state and hook tokens stay out; callers set the few variables the child needs.
     if (value === undefined || replaced.has(name) || hidden.has(name) || name.startsWith('ORCA_')) {
       continue
     }

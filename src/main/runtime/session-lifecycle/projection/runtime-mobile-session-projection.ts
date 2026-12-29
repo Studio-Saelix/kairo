@@ -92,7 +92,7 @@ function projectBrowserTab(
   if (!liveTab && !host.isRendererOwnedMobileBrowserTab(snapshot, tab)) {
     return null
   }
-  // Bridge active means BrowserView/webContents, not Orca tab; the row keeps the renderer's session focus.
+  // Bridge active means BrowserView/webContents, not Kairo tab; the row keeps the renderer's session focus.
   return { ...tab, title: liveTab?.title || tab.title, url: liveTab?.url || tab.url }
 }
 

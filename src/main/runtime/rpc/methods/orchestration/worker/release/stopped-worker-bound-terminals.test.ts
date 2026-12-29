@@ -50,7 +50,7 @@ describe('a worker whose unconfirmed stop is settled by its exit', () => {
     return worker
   }
 
-  /** The exit settled the stop, but Orca ended before it closed the bound terminals. */
+  /** The exit settled the stop, but Kairo ended before it closed the bound terminals. */
   async function stoppedByExit(userKeeps = false) {
     const worker = await unconfirmedStop(userKeeps)
     const { db, runtime } = fixture

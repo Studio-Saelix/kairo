@@ -37,7 +37,7 @@ export function listStoredWorkspaceSessionHostIds(): ExecutionHostId[] {
   return [...hostIds]
 }
 
-/** Every open Orca page writes the shared copy, so a reload prefers the copy this page wrote. */
+/** Every open Kairo page writes the shared copy, so a reload prefers the copy this page wrote. */
 function readStoredSession(hostId?: string | null): WorkspaceSessionState {
   const key = sessionStorageKeyForHost(hostId)
   const storage = window.sessionStorage.getItem(key) ? window.sessionStorage : window.localStorage

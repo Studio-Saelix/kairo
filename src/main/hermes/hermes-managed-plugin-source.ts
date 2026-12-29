@@ -200,7 +200,7 @@ def _endpoint_env(env: dict[str, str]) -> dict[str, str]:
     return env
 
 
-# urlopen would hand the post and its token to a proxy, which cannot reach Orca on this computer.
+# urlopen would hand the post and its token to a proxy, which cannot reach Kairo on this computer.
 _open_direct = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
 
 

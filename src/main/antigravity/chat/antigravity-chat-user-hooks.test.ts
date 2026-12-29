@@ -124,7 +124,7 @@ it.skipIf(process.platform === 'win32')(
   }
 )
 
-it("drops Orca's managed entries, keeps a user entry in orca-status and enabled: false, and leaves source bytes unchanged", async () => {
+it("drops Kairo's managed entries, keeps a user entry in orca-status and enabled: false, and leaves source bytes unchanged", async () => {
   const root = tempFolder()
   const userHome = join(root, 'user')
   const userConfig = join(userHome, '.gemini', 'config')

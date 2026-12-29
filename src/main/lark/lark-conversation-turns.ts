@@ -84,7 +84,7 @@ export class LarkConversationTurns {
     if (!slot) {
       const open = await this.unanswered(run.externalId, { unfilledOnly: true })
       const named = open.filter((row) => answers.includes(row.deliveryId))
-      // None left of those named (typed in Orca, or sent into a turn that ended without them): the
+      // None left of those named (typed in Kairo, or sent into a turn that ended without them): the
       // turn answers the messages the chat has taken.
       ids = idsOf(named.length > 0 ? named : open.filter((row) => !row.queued))
       // One turn runs at a time: the card of a mention still waiting shows this one too.

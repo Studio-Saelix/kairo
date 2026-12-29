@@ -45,7 +45,7 @@ export function useOfflineWorkspaceHostWayOut(distro: string, path: string): Hos
     return {
       wayOutHint: t(
         'wslMove.offline.workspaceRestart',
-        'WSL hosts are off. Restart Orca to open this workspace from Windows again. Your files stay where they are.'
+        'WSL hosts are off. Restart Kairo to open this workspace from Windows again. Your files stay where they are.'
       ),
       wayOutActions: stepActions,
       wayBack: null
@@ -63,7 +63,7 @@ export function useOfflineWorkspaceHostWayOut(distro: string, path: string): Hos
     return {
       wayOutHint: t(
         'wslMove.offline.workspaceWsl1',
-        '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, and you can add this folder on its host. Its tabs and chats stay with this entry.',
+        '{{distro}} uses WSL 1, which can’t run a Kairo host. Convert it with {{command}}, and you can add this folder on its host. Its tabs and chats stay with this entry.',
         { distro, command: wslSetVersion2Command(distro) }
       ),
       wayOutActions: stepActions,
@@ -75,7 +75,7 @@ export function useOfflineWorkspaceHostWayOut(distro: string, path: string): Hos
     return {
       wayOutHint: t(
         'wslMove.offline.workspaceFinishRemoval',
-        'Orca couldn’t finish removing the {{distro}} host. Remove it again in WSL hosts settings, and you can add this folder on it. Its tabs and chats stay with this entry.',
+        'Kairo couldn’t finish removing the {{distro}} host. Remove it again in WSL hosts settings, and you can add this folder on it. Its tabs and chats stay with this entry.',
         { distro }
       ),
       wayOutActions: [openSettings],

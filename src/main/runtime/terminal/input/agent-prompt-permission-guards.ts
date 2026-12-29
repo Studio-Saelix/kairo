@@ -30,7 +30,7 @@ export type AgentPromptPermissionGuardsHost = {
   getOutputSequence(ptyId: string): number
   readWaitScreen(ptyId: string): Promise<RuntimeVisibleTerminalState | null | undefined>
   getRecipientAgent(ptyId: string): TerminalAgent | null
-  /** Whether Pi's input box holds text, as Orca's Pi extension last reported it. */
+  /** Whether Pi's input box holds text, as Kairo's Pi extension last reported it. */
   readReportedDraft(ptyId: string, agent: TerminalAgent | null): boolean | undefined
   /** A mail notice is being typed into this pane now. */
   hasMailFlight(ptyId: string): boolean
@@ -142,7 +142,7 @@ export class AgentPromptPermissionGuards {
     }
   }
 
-  /** Orca's own notice, waiting for its Enter or left behind without one: the sender can't clear it. */
+  /** Kairo's own notice, waiting for its Enter or left behind without one: the sender can't clear it. */
   private holdsOwnMailNotice(ptyId: string): boolean {
     if (this.host.hasMailFlight(ptyId)) {
       return true

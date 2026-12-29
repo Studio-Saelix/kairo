@@ -58,7 +58,7 @@ export type BotsListAnswer = {
   githubEvents2?: boolean
   githubWorkflows?: boolean
   githubCiFinished?: boolean
-  /** The host's name when it is a headless Orca server; null with a window; absent from an older host. */
+  /** The host's name when it is a headless Kairo server; null with a window; absent from an older host. */
   signInServer?: string | null
 }
 

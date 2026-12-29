@@ -312,7 +312,7 @@ function shouldUseOpenSshConfigHost(target: SshTarget): boolean {
   return isOpenSshConfigBackedTarget(target)
 }
 
-/** The saved keys in order. An older Orca can edit identityFile alone, so a list it no longer heads is stale. */
+/** The saved keys in order. An older Kairo can edit identityFile alone, so a list it no longer heads is stale. */
 export function targetIdentityFiles(
   target: Pick<SshTarget, 'identityFile' | 'identityFiles'>
 ): string[] {

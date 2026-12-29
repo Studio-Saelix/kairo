@@ -26,7 +26,7 @@ export function restartContinuationMessage(
     : AGENT_SESSION_RESTART_CONTINUATION_MESSAGE
 }
 
-/** A prompt Orca wrote to continue a chat, not a person; a host may have cut it short. */
+/** A prompt Kairo wrote to continue a chat, not a person; a host may have cut it short. */
 export function isRestartContinuationMessage(prompt: string): boolean {
   return [
     AGENT_SESSION_RESTART_CONTINUATION_MESSAGE,

@@ -135,7 +135,7 @@ export const BotChatOpen = lazyZodSchema(() =>
   })
 )
 
-/** Some of a bot's chats, by the ids `orca bot chats` prints, closed with their history kept. */
+/** Some of a bot's chats, by the ids `kairo bot chats` prints, closed with their history kept. */
 export const BotChatsClose = lazyZodSchema(() =>
   z.object({
     /** The bot by id or name, resolved by the host from its roster alone. */

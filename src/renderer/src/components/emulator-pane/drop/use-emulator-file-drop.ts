@@ -32,7 +32,7 @@ function enqueueDrop(sequence: OsFileDropSequence, run: () => Promise<void>): vo
   sequence.deliveryTail = sequence.deliveryTail.then(run)
 }
 
-/** Adds files dropped on the pane, from the OS or Orca's file explorer, to the device shown. */
+/** Adds files dropped on the pane, from the OS or Kairo's file explorer, to the device shown. */
 export function useEmulatorFileDrop({ worktreeId, deviceId, deviceName }: EmulatorFileDropArgs) {
   const t = useTranslate()
   const rootRef = useRef<HTMLDivElement | null>(null)

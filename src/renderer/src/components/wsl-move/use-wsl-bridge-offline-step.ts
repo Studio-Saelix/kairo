@@ -73,7 +73,7 @@ function wslBridgeOfflineWhy(
     case 'checking':
       return t(
         'wslMove.offline.noLongerOpens',
-        'Orca no longer opens WSL projects from Windows. Your files stay where they are.'
+        'Kairo no longer opens WSL projects from Windows. Your files stay where they are.'
       )
     case 'moving':
       return t(
@@ -84,7 +84,7 @@ function wslBridgeOfflineWhy(
     case 'finishRemoval':
       return t(
         'wslMove.offline.finishRemoval',
-        'Orca couldn’t finish removing the {{distro}} host. Remove it again in WSL hosts settings, then move this project.',
+        'Kairo couldn’t finish removing the {{distro}} host. Remove it again in WSL hosts settings, then move this project.',
         { distro }
       )
     case 'move':

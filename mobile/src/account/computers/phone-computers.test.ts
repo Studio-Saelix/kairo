@@ -5,7 +5,7 @@ import type { connectMobileRelayForPairing } from '../../pairing/mobile-relay-ph
 import { MOBILE_PAIRED_E2EE_PRIMITIVES as primitives } from '../../transport/encryption/mobile-paired-e2ee-primitives'
 import { pairingRelay } from '../../test-support/rpc-recording/fixtures/relay-pairing-fixtures'
 
-// The phone's real sign-in, computer list, pairing and host store against a small Orca Cloud with two
+// The phone's real sign-in, computer list, pairing and host store against a small Kairo Cloud with two
 // computers. Only the socket to a computer is a stand-in.
 
 const device = vi.hoisted(() => ({

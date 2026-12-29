@@ -80,8 +80,8 @@ export class AcpUnansweredPrompts {
     return undefined
   }
 
-  /** Whole, or right after Orca's own context; one that doesn't say where it ends can't be told
-   *  from words typed outside Orca, so it never matches. */
+  /** Whole, or right after Kairo's own context; one that doesn't say where it ends can't be told
+   *  from words typed outside Kairo, so it never matches. */
   private *sentAs(prompt: string, lengths: readonly number[]): Generator<string> {
     if (lengths.includes(prompt.length)) {
       yield acpWordsDigest(prompt)

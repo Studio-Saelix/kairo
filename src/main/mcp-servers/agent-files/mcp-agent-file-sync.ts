@@ -116,7 +116,7 @@ async function syncAgentFile(
       await syncFile(path, edit, new Map(), deps)
     } catch (error) {
       // Its record stays, so the next sync tries again; the file the agent reads now can't wait on it.
-      deps.log(`[mcp-servers] couldn't take Orca's entries out of ${path}: ${String(error)}`)
+      deps.log(`[mcp-servers] couldn't take Kairo's entries out of ${path}: ${String(error)}`)
     }
   }
   // Reuse a known record only if no other file operation has intervened.

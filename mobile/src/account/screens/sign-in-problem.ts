@@ -12,7 +12,7 @@ export function signInProblem(result: SignInResult, t: Translate): string | null
     case 'unknown-company':
       return t('account.workEmail.unknownCompany', 'This email isn’t set up for company sign-in.')
     case 'unreachable':
-      return t('account.signIn.unreachable', 'Can’t reach Orca. Check your internet connection.')
+      return t('account.signIn.unreachable', 'Can’t reach Kairo. Check your internet connection.')
     case 'failed':
       return t('account.signIn.failed', 'Couldn’t sign in. Please try again.')
   }

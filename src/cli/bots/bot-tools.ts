@@ -254,7 +254,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
         'not_found',
         inherited
           ? `${name} comes from your ${botAgentName(tools.agent)}'s own config, not this bot's tools; remove it there.`
-          : `This bot has no tool named ${name}. Run \`orca bot tools\` to see its tools.`
+          : `This bot has no tool named ${name}. Run \`kairo bot tools\` to see its tools.`
       )
     }
     const result = await callBots(client, 'bots.tools.remove', {
@@ -274,7 +274,7 @@ export const BOT_TOOLS_HANDLERS: Record<string, CommandHandler> = {
         if (finish) {
           const selector = getPresentStringFlag(flags, 'bot')
           const again = [
-            `orca bot tools connect ${quoteCliCommandArgument(name)}`,
+            `kairo bot tools connect ${quoteCliCommandArgument(name)}`,
             followUpServerFlag(flags),
             selector && `--bot ${quoteCliCommandArgument(selector)}`
           ]

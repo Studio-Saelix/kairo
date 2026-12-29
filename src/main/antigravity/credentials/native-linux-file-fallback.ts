@@ -72,7 +72,7 @@ export async function readLinuxFallbackCredential(
       platform: 'linux'
     })
     if (appFlag === 'unreadable') {
-      throw new Error('Orca cannot tell which Antigravity login agy uses; refresh before retrying.')
+      throw new Error('Kairo cannot tell which Antigravity login agy uses; refresh before retrying.')
     }
     if (appFlag === 'present') {
       const unified = await readFallbackTokenFile(appDataDir, 'unified')
@@ -241,7 +241,7 @@ export async function resolveHostWriteSlotAccess(
       })
       if (appFlag === 'unreadable') {
         throw new Error(
-          'Orca cannot tell which Antigravity login agy uses; refresh before retrying.'
+          'Kairo cannot tell which Antigravity login agy uses; refresh before retrying.'
         )
       }
       if (appFlag === 'present') {

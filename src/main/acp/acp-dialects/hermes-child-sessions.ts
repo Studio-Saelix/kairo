@@ -1,4 +1,4 @@
-// Map local Hermes state.db subagent observations onto Orca's shared ACP child-session path.
+// Map local Hermes state.db subagent observations onto Kairo's shared ACP child-session path.
 
 import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'

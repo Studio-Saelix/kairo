@@ -20,11 +20,11 @@ export type RuntimeWslProjectsNeedAppReason = 'in_distro' | 'moved'
 
 export const WSL_PROJECTS_NEED_APP_MESSAGES: Record<RuntimeWslProjectsNeedAppReason, string> = {
   in_distro:
-    'This server has projects inside a WSL distro. WSL hosts run only in the Orca app, so for ' +
-    'these projects use the Orca app on this computer as the server instead of `orca serve`.',
+    'This server has projects inside a WSL distro. WSL hosts run only in the Kairo app, so for ' +
+    'these projects use the Kairo app on this computer as the server instead of `kairo serve`.',
   moved:
-    "The Orca app moved some projects to a WSL host, and `orca serve` can't open them. Stop " +
-    '`orca serve` and open the Orca app on this computer to use them.'
+    "The Kairo app moved some projects to a WSL host, and `kairo serve` can't open them. Stop " +
+    '`kairo serve` and open the Kairo app on this computer to use them.'
 }
 
 export type RuntimeBrowserUnavailableReason =

@@ -11,7 +11,7 @@ export const COPILOT_PERMISSION_CARRIERS = [
   '--yolo'
 ] as const
 
-// Zero-operand Copilot CLI switches forwarded by Orca; optional-value flags stay uncertain.
+// Zero-operand Copilot CLI switches forwarded by Kairo; optional-value flags stay uncertain.
 export const COPILOT_LAUNCH_SWITCHES = [
   '--disable-builtin-mcps',
   '--disable-client-telemetry',

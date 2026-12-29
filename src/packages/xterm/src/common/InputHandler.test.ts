@@ -962,7 +962,7 @@ describe('InputHandler', () => {
         assert.equal(inputHandler2.curAttrData.fg & 0xFFFFFF, 50 << 16 | 100 << 8 | 150);
         assert.equal(inputHandler.curAttrData.fg, inputHandler2.curAttrData.fg);
       });
-      // Orca: the form in Vim's term.txt, without a color space field.
+      // Kairo: the form in Vim's term.txt, without a color space field.
       it('CSI 38:2:50:100:150 m', async () => {
         inputHandler.curAttrData.fg = 0xFFFFFFFF;
         inputHandler2.curAttrData.fg = 0xFFFFFFFF;
@@ -2032,7 +2032,7 @@ describe('InputHandler', () => {
       assert.equal(inputHandler.curAttrData.isUnderlineColorPalette(), false);
       assert.equal(inputHandler.curAttrData.isUnderlineColorDefault(), false);
     });
-    // Orca: a pending color costs no cell storage, yet applies whichever way its underline comes on.
+    // Kairo: a pending color costs no cell storage, yet applies whichever way its underline comes on.
     it('keeps the color until an underline needs it', async () => {
       const line = bufferService.buffer!.lines.get(0)!;
       const styled = (x: number): (number | undefined)[] => {
@@ -2691,7 +2691,7 @@ describe('InputHandler', () => {
       inputHandler = new TestInputHandler(bufferService, new MockCharsetService(), coreService, new MockLogService(), optionsService, new MockOscLinkService(), new MockMouseStateService(), new MockUnicodeService());
     });
 
-    // Orca: the failed chunk has already printed its prefix when the handler chain resumes.
+    // Kairo: the failed chunk has already printed its prefix when the handler chain resumes.
     it('starts the next chunk at ground after a resumed handler throws', async () => {
       inputHandler.registerCsiHandler({ final: 'm' }, () => { throw new Error('handler'); });
       inputHandler.registerCsiHandler({ final: 'm' }, () => Promise.resolve(false));

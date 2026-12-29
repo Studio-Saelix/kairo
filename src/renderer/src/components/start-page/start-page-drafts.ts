@@ -70,7 +70,7 @@ function offerDraft(page: StartPageState): void {
     return
   }
   toast.message(
-    translate('startPage.keptAsDraft', "This didn't go through, so Orca kept it as a draft."),
+    translate('startPage.keptAsDraft', "This didn't go through, so Kairo kept it as a draft."),
     {
       description: text,
       action: {

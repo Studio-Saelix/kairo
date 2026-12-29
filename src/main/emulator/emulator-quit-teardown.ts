@@ -1,7 +1,7 @@
 import type { EmulatorBackend } from './backends/emulator-backend'
 import type { EmulatorSessionState } from './emulator-bridge-types'
 
-/** Stops every helper and each device Orca booted. */
+/** Stops every helper and each device Kairo booted. */
 export async function tearDownEmulators(
   backends: readonly EmulatorBackend[],
   sessions: readonly EmulatorSessionState[]

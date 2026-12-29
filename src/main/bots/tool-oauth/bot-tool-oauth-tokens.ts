@@ -115,7 +115,7 @@ async function refreshOnce(key: BotToolOAuthKey): Promise<void> {
             return undefined
           }
           if (lost === 'client' && record.client?.client_id === ORCA_CLIENT_METADATA_URL) {
-            // The server may only have failed to read Orca's document. The row asks for a new sign-in,
+            // The server may only have failed to read Kairo's document. The row asks for a new sign-in,
             // and the tokens stay: the next call tries again and clears this once it works.
             return current.record.lost
               ? undefined

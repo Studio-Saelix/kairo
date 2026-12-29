@@ -27,7 +27,7 @@ export async function withWslProjectHostNextStep(
     ? attachCliErrorData(error, {
         ...refusal,
         nextSteps: [
-          `orca repo add --path ${quoteCliCommandArgument(refusal.linuxPath)} --environment ${quoteCliCommandArgument(host.name)}`
+          `kairo repo add --path ${quoteCliCommandArgument(refusal.linuxPath)} --environment ${quoteCliCommandArgument(host.name)}`
         ]
       })
     : error

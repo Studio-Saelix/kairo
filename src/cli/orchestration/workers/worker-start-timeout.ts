@@ -24,7 +24,7 @@ export async function reconcileWorkerStartTimeout(
   flags: ReadonlyMap<string, string | boolean>,
   error: unknown
 ): Promise<RuntimeRpcSuccess<WorkerStartAgentReceipt> | undefined> {
-  // Forwarded with --on: this Orca answered that it lost the server, which may still be starting the worker.
+  // Forwarded with --on: this Kairo answered that it lost the server, which may still be starting the worker.
   const serverLost =
     error instanceof RuntimeRpcFailureError && error.code === 'remote_runtime_unavailable'
   if (!(isReplyLost(error) || serverLost) || isRequestUnsent(error)) {
@@ -63,7 +63,7 @@ export async function reconcileWorkerStartTimeout(
     return undefined
   }
   const receipt = record.receipt
-  // This Orca has not recorded a start only the server reports, so it cannot be kept open or listed here yet.
+  // This Kairo has not recorded a start only the server reports, so it cannot be kept open or listed here yet.
   if (record.state === 'completed' && !on && isWorkerStartReceipt(receipt)) {
     return { ...response, result: receipt }
   }

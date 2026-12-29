@@ -31,7 +31,7 @@ async function settledSend(error: Error) {
   }
 }
 
-it('keeps a launch Orca refused before any agent ran open to later mail, without replaying it', async () => {
+it('keeps a launch Kairo refused before any agent ran open to later mail, without replaying it', async () => {
   expect(await settledSend(new ProviderRelayFrontMovedError('chat'))).toEqual({
     kind: 'startFailed',
     replayed: false,

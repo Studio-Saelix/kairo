@@ -21,7 +21,7 @@ export function buildPosixClaudeDecisionPreludeLines(): string[] {
     '  if [ -n "$orca_hook_answer" ]; then printf \'%s\\n\' "$orca_hook_answer"; else printf \'{}\\n\'; fi',
     '}',
     'trap orca_hook_finish EXIT',
-    // This reply makes Claude run the prompt hook async. `prompt_id` (2.1.196+) lets Orca order a late prompt;
+    // This reply makes Claude run the prompt hook async. `prompt_id` (2.1.196+) lets Kairo order a late prompt;
     // agents that import Claude's hooks still get `{}`. A tool payload matches early, so a large one is not searched.
     'orca_hook_print_first() {',
     '  orca_hook_printed=1',

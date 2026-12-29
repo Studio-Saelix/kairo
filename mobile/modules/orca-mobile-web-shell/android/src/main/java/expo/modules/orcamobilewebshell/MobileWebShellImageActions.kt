@@ -23,7 +23,7 @@ internal fun presentImageShareSheet(activity: Activity, uri: Uri, mime: String) 
   activity.startActivity(Intent.createChooser(send, null))
 }
 
-/** Copies the image into Pictures/Orca, or a video into Movies/Orca. MediaStore needs no permission for this from Android 10; older versions would need storage access Orca does not ask for. */
+/** Copies the image into Pictures/Orca, or a video into Movies/Orca. MediaStore needs no permission for this from Android 10; older versions would need storage access Kairo does not ask for. */
 internal fun saveImageToGallery(context: Context, uri: Uri, mime: String) {
   if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
     throw CodedException("native_verb_failed", "Saving to the gallery needs Android 10 or later", null)

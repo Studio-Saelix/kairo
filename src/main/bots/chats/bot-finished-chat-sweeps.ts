@@ -169,7 +169,7 @@ async function finishedBotChatsByLastUse(
 }
 
 /** One bounded pass at host start to clear the most recently used finished and quiet chats.
- *  Only tabless chats Orca may close that owe nothing count toward the bound. */
+ *  Only tabless chats Kairo may close that owe nothing count toward the bound. */
 export async function closeFinishedBotChatsOnStart(
   runtime: OrcaRuntimeService,
   botsRoot?: string | null

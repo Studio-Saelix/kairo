@@ -6,7 +6,7 @@ import {
   ORPHANED_WORKTREE_DIRECTORY_MESSAGE
 } from './worktree-removal-safety'
 
-/** Offers Force Delete only where it works: with a failed-removal record, or on a folder Orca created. */
+/** Offers Force Delete only where it works: with a failed-removal record, or on a folder Kairo created. */
 export function leftoverCheckoutRefusal(
   worktreePath: string,
   options: { wslDistro?: string },

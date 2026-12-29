@@ -30,7 +30,7 @@ function optionsForVariant(variant: UpdateCheckVariant): UpdateCheckOptions {
   }
 }
 
-/** Starts the checks Orca runs by itself and the ones a person or paired client asks for. */
+/** Starts the checks Kairo runs by itself and the ones a person or paired client asks for. */
 export class UpdateChecks {
   constructor(
     private readonly updater: {

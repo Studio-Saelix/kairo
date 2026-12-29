@@ -172,22 +172,22 @@ function moveOffer(
   return runsWindowsGit
     ? t(
         'wslDriveWorktreeMove.card.onWindowsGit',
-        '{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive. The old folders stay on disk; Orca deletes nothing in them.',
+        '{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Kairo can recreate them on your Windows drive. The old folders stay on disk; Kairo deletes nothing in them.',
         {
           count: worktrees.length,
           distro,
           defaultValue_one:
-            'One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive. The old folder stays on disk; Orca deletes nothing in it.'
+            'One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Kairo can recreate it on your Windows drive. The old folder stays on disk; Kairo deletes nothing in it.'
         }
       )
     : t(
         'wslDriveWorktreeMove.card.text',
-        '{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Orca deletes nothing in them.',
+        '{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Kairo can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Kairo deletes nothing in them.',
         {
           count: worktrees.length,
           distro,
           defaultValue_one:
-            'One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive and switch this project to Git for Windows. The old folder stays on disk; Orca deletes nothing in it.'
+            'One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Kairo can recreate it on your Windows drive and switch this project to Git for Windows. The old folder stays on disk; Kairo deletes nothing in it.'
         }
       )
 }
@@ -222,13 +222,13 @@ function unknownPlanMessage(
     case 'distro-stopped':
       return t(
         'wslDriveWorktreeMove.card.distroStopped',
-        '{{distro}} isn’t running, so Orca can’t check the workspaces this project has in it.',
+        '{{distro}} isn’t running, so Kairo can’t check the workspaces this project has in it.',
         { distro: plan.distro }
       )
     case 'distro-unverifiable':
       return t(
         'wslDriveWorktreeMove.card.distroUnknown',
-        'Orca can’t tell whether {{distro}} is running, so it didn’t check the workspaces this project has in it.',
+        'Kairo can’t tell whether {{distro}} is running, so it didn’t check the workspaces this project has in it.',
         { distro: plan.distro }
       )
     case 'windows-git-missing':
@@ -236,13 +236,13 @@ function unknownPlanMessage(
     case 'windows-git-too-old':
       return t(
         'wslDriveWorktreeMove.card.gitTooOld',
-        'This project has workspaces inside its WSL distro. To move them to your Windows drive, Orca needs Git for Windows 2.33 or later, and this computer has {{version}}. Update Git for Windows, then check again.',
+        'This project has workspaces inside its WSL distro. To move them to your Windows drive, Kairo needs Git for Windows 2.33 or later, and this computer has {{version}}. Update Git for Windows, then check again.',
         { version: plan.version }
       )
     case 'records-unreadable':
       return t(
         'wslDriveWorktreeMove.card.recordsUnreadable',
-        'Orca couldn’t read this repository’s worktree records, so it can’t move anything.'
+        'Kairo couldn’t read this repository’s worktree records, so it can’t move anything.'
       )
   }
 }

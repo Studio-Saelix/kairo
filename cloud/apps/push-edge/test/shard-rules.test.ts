@@ -124,7 +124,7 @@ it('saves an alert once for all its phones, without its text or IDs', () => {
     })
   }
   const [row] = encodeChanges(changes, IDS)
-  const general = 'New reply. Open Orca to view.'
+  const general = 'New reply. Open Kairo to view.'
   expect(row!.split(general)).toHaveLength(2)
   expect(row).not.toContain('secret')
   const restored = decodeChanges(row!, IDS).filter((change) => change.t === 'queue')
@@ -138,7 +138,7 @@ it('saves an alert once for all its phones, without its text or IDs', () => {
       notificationSeq: 1,
       source: 'agent-task-complete',
       agentState: 'finished',
-      title: 'Orca',
+      title: 'Kairo',
       body: general
     })
   }

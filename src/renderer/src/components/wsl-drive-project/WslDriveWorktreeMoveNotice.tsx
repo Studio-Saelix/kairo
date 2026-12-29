@@ -128,7 +128,7 @@ function FinishedMove({ notice }: { notice: FinishedDistroWorktreeMoveNotice }):
         <p>
           {t(
             'wslDriveWorktreeMove.notice.lineEndingsNotSet',
-            'Orca could not set core.autocrlf in this project’s repository, so Git in WSL terminals may show every file as changed. To fix it, run git config core.autocrlf true there.'
+            'Kairo could not set core.autocrlf in this project’s repository, so Git in WSL terminals may show every file as changed. To fix it, run git config core.autocrlf true there.'
           )}
         </p>
       ) : null}

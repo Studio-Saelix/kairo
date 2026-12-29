@@ -37,7 +37,7 @@ type RemovedWorktreeStore = WorktreeRemovalRepoSource &
   }
 
 /**
- * Whether a Git worktree on this machine was deleted. Its folder must be missing, Orca must hold no
+ * Whether a Git worktree on this machine was deleted. Its folder must be missing, Kairo must hold no
  * row for it (a renamed or archived one keeps its row), and its repo must no longer register it (an
  * unmounted drive's checkouts stay registered). Anything unreadable is false.
  */

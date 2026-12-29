@@ -44,7 +44,7 @@ const StoredTurnEnd = lazyZodSchema(() =>
 )
 
 // Tagged with the account that produced them, so another account never sends them after a relaunch.
-// Teams' wait apart, each with its place in the queue: an Orca from before Teams refuses the whole list with one in it, Slack's too.
+// Teams' wait apart, each with its place in the queue: a Kairo from before Teams refuses the whole list with one in it, Slack's too.
 const StoredOutbox = lazyZodSchema(() =>
   z.object({
     account: z.string().min(1),

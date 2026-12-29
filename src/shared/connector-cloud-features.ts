@@ -56,7 +56,7 @@ export const CONNECTOR_CLOUD_PROMPTS_AUDIENCE_FEATURE = 'prompts.audience'
  *  bot that left the thread; without it no bot leaves a thread on that cloud. */
 export const CONNECTOR_CLOUD_MENTIONED_FEATURE = 'sends.mentioned'
 
-/** The cloud supports `orca bot reply --leave-thread` on Discord guild threads (silence + reopen). */
+/** The cloud supports `kairo bot reply --leave-thread` on Discord guild threads (silence + reopen). */
 export const CONNECTOR_CLOUD_DISCORD_LEAVE_THREAD_FEATURE = 'discord.leaveThread'
 
 /** The cloud takes a turn's answer up to maxLongAnswerBytes; without it this Kairo keeps to
@@ -105,7 +105,7 @@ export const CONNECTOR_CLOUD_BOT_SHARES_FEATURE = 'bots.shares'
  *  contract keeps it. */
 export const CONNECTOR_SHARE_NAMES_FEATURE = 'shareNames'
 
-/** Listed by an Orca that keeps a phone's own share_accept to chat, and connected only while its signed
+/** Listed by a Kairo that keeps a phone's own share_accept to chat, and connected only while its signed
  *  pass counts; the cloud takes such an accept only for a machine that lists it. Its own constant, as
  *  the cloud's contract keeps it. */
 export const CONNECTOR_SHARE_PHONES_FEATURE = 'shares.phones'
@@ -136,7 +136,7 @@ export const CONNECTOR_ITEM_ASK_CARD_REFRESH_FEATURE = 'item.ask.card.refresh'
 /** The cloud reads `source` on `/v1/connector/actions` to scope resolution strictly to that app. */
 export const CONNECTOR_CLOUD_SCOPED_ACTIONS_FEATURE = 'actions.source'
 
-/** Listed only for an account Teams is switched on for: without it this Orca asks, sends and shows
+/** Listed only for an account Teams is switched on for: without it this Kairo asks, sends and shows
  *  nothing of Teams. Its own constant, as the cloud's contract keeps it. */
 export const CONNECTOR_CLOUD_TEAMS_FEATURE = 'teams'
 

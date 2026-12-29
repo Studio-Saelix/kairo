@@ -43,7 +43,7 @@ export function botSlackErrorMessage(
       if (slackOrcaLimit(reason)) {
         return translate(
           'bots.slack.errors.orcaLimit',
-          'Orca can’t add more bots to this Slack workspace right now. You can still connect only this one.'
+          'Kairo can’t add more bots to this Slack workspace right now. You can still connect only this one.'
         )
       }
       return reason

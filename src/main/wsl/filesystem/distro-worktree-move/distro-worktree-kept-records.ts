@@ -11,7 +11,7 @@ import {
 const sameFolder = (a: string, b: string): boolean =>
   win32.resolve(a).toLowerCase() === win32.resolve(b).toLowerCase()
 
-/** A repo's worktree records, without those Orca's own journal says moved out. */
+/** A repo's worktree records, without those Kairo's own journal says moved out. */
 export async function readWorktreeRecordsInUse(
   userDataPath: string,
   commonDir: string

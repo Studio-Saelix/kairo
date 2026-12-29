@@ -97,7 +97,7 @@ export class AgentBrowserSessions {
         )
       }
 
-      // Reset daemon sessions that may retain a CDP port from an earlier Orca process.
+      // Reset daemon sessions that may retain a CDP port from an earlier Kairo process.
       await this.host.helperProcess.closeStaleSession(sessionName)
 
       const { control, paintHolds } = this.host.browserManager

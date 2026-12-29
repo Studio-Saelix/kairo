@@ -4,7 +4,7 @@ import type { ConnectorCloud } from '../../../connector-cloud/connector-cloud'
 import type { ConnectorCloudFeature } from '#shared/connectors/connector-cloud-contract'
 import type { RuntimeCommands } from '../../construction/runtime-commands-contract'
 
-/** This host's link to the Orca Cloud connector, which automations ask what they may use. */
+/** This host's link to the Kairo Cloud connector, which automations ask what they may use. */
 export class ConnectorCloudLink {
   private cloud: ConnectorCloud | null = null
 

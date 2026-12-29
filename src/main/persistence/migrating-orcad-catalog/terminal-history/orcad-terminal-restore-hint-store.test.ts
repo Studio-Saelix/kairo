@@ -79,7 +79,7 @@ describe('orcad terminal restore hint store', () => {
 
     const store = new OrcadTerminalRestoreHintStore(root)
     expect(store.peek(paneB, worktreeId, 2000)).toBeNull()
-    expect(() => store.install(migration('b'), [hint(paneB)], 2000)).toThrow(/newer Orca build/)
+    expect(() => store.install(migration('b'), [hint(paneB)], 2000)).toThrow(/newer Kairo build/)
     expect(readFileSync(storePath, 'utf8')).toBe(text)
   })
 })

@@ -25,7 +25,7 @@ function isVsCodeAskpassScript(path: string, askpassMain: string | undefined): b
   )
 }
 
-/** True only when Orca inherited a bridge whose VS Code window is gone; a live window still answers prompts. */
+/** True only when Kairo inherited a bridge whose VS Code window is gone; a live window still answers prompts. */
 export async function isInheritedVsCodeGitAskpassDead(): Promise<boolean> {
   const handle = process.env.VSCODE_GIT_IPC_HANDLE
   return handle ? (await probeLocalSocket(handle)) === 'absent' : false

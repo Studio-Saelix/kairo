@@ -41,7 +41,7 @@ export const AUTOMATION_EVENT_KINDS = {
     'workflow_finished'
   ],
   linear: ['assigned', 'mentioned', 'issue_created', 'issue_moved'],
-  // Heard and matched on the host that holds the app's connection; never sent to Orca Cloud.
+  // Heard and matched on the host that holds the app's connection; never sent to Kairo Cloud.
   lark: ['message'],
   telegram: ['message'],
   // The automation's own URL; whoever holds its key or signature can call it.
@@ -90,7 +90,7 @@ export function automationEventKind(source: string, event: string): AutomationEv
 export type ConnectorEventSource = Exclude<AutomationEventSource, 'webhook' | GoogleEventSource>
 /** The apps this host is connected to itself, so it matches their rules. */
 export type LocalChatEventSource = 'lark' | 'telegram'
-/** The apps whose events come through Orca Cloud. */
+/** The apps whose events come through Kairo Cloud. */
 export type CloudEventSource = Exclude<ConnectorEventSource, LocalChatEventSource>
 
 /** One rule that starts the automation; the filters narrow where it listens. */
@@ -114,7 +114,7 @@ export type AutomationLocalChatTrigger = Extract<
   AutomationConnectorEventTrigger,
   { source: LocalChatEventSource }
 >
-/** A Slack, GitHub or Linear rule: the ones Orca Cloud matches. */
+/** A Slack, GitHub or Linear rule: the ones Kairo Cloud matches. */
 export type AutomationCloudEventTrigger = Exclude<
   AutomationConnectorEventTrigger,
   AutomationLocalChatTrigger
@@ -126,7 +126,7 @@ export function isLocalChatTrigger<Rule extends { source: string }>(
   return trigger.source === 'lark' || trigger.source === 'telegram'
 }
 
-/** This host answers threads in its own chat apps; the rest need Orca Cloud to. */
+/** This host answers threads in its own chat apps; the rest need Kairo Cloud to. */
 export function hostAnswersThreads(on: readonly { source: string }[] | undefined): boolean {
   return Boolean(on?.length && on.every(isLocalChatTrigger))
 }
@@ -240,7 +240,7 @@ export type AutomationRunEvent = {
   google?: { account: string; ref: string }
   /** The cloud conversation the event came in; a run that answers in the thread links to it. */
   conversation?: { source: AutomationConnectorEventTrigger['source']; externalId: string }
-  /** The Orca account whose cloud brought that conversation. */
+  /** The Kairo account whose cloud brought that conversation. */
   account?: string
   /** The chat that already owns that thread, and whom it acts for (null: not recorded, so the owner
    *  only), as the cloud found it; a run may go into it instead of taking the thread. */

@@ -168,7 +168,7 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     'close-tab': '--close-tab            Also close the emulator tab'
   },
   'emulator close-tab': {
-    tab: '--tab <id>             Emulator tab id, from `orca emulator tabs`'
+    tab: '--tab <id>             Emulator tab id, from `kairo emulator tabs`'
   },
   'file open': {
     line: '--line <n>             Cursor line (1-based)',
@@ -244,7 +244,7 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   },
   'agent models': {
     agent:
-      '--agent <id>           Agent ID from orca agent installed (omit to list all installed agents)'
+      '--agent <id>           Agent ID from kairo agent installed (omit to list all installed agents)'
   },
   'chat rename': {
     session: '--session <id>        Chat session id (defaults to the chat this runs in)',

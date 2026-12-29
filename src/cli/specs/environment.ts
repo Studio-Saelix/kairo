@@ -57,7 +57,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Save a remote Kairo runtime environment from a pairing code',
     rootHelp: {
       section: 'Environments',
-      summary: 'Save a remote Orca runtime from a pairing code'
+      summary: 'Save a remote Kairo runtime from a pairing code'
     },
     usage: 'kairo environment add --name <name> --pairing-code <code> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'pairing-code', 'name'],
@@ -69,7 +69,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['environment', 'list'],
     summary: 'List saved Kairo runtime environments',
-    rootHelp: { section: 'Environments', summary: 'List saved remote Orca runtimes' },
+    rootHelp: { section: 'Environments', summary: 'List saved remote Kairo runtimes' },
     usage: 'kairo environment list [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS],
     notes: [
@@ -79,7 +79,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['environment', 'show'],
     summary: 'Show one saved Kairo runtime environment',
-    rootHelp: { section: 'Environments', summary: 'Show one saved remote Orca runtime' },
+    rootHelp: { section: 'Environments', summary: 'Show one saved remote Kairo runtime' },
     usage: 'kairo environment show --environment <selector> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'environment']
   },
@@ -87,7 +87,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     path: ['environment', 'rm'],
     destructive: true,
     summary: 'Remove one saved Kairo runtime environment',
-    rootHelp: { section: 'Environments', summary: 'Remove a saved remote Orca runtime' },
+    rootHelp: { section: 'Environments', summary: 'Remove a saved remote Kairo runtime' },
     usage: 'kairo environment rm --environment <selector> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'environment']
   }

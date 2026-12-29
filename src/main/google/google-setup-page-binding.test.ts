@@ -298,7 +298,7 @@ describe('Google setup page-text withholding', () => {
     expect(blockedRuns.isLoaded()).toBe(false)
 
     // Once the unreadable blocker clears, passive retries stay fail-closed until the cooldown elapses,
-    // then recover automatically without restarting Orca.
+    // then recover automatically without restarting Kairo.
     rmSync(blockedPath, { recursive: true, force: true })
     now += 4_000
     expect(await blockedCheck({ browserPageId: 'page-wt-1', workspaceId: 'wt-1' })).toBe(true)

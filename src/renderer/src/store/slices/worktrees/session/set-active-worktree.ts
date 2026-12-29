@@ -238,7 +238,7 @@ export function createSetActiveWorktree(
         activeWorkspaceKey: nextActiveWorkspaceKey,
         activeWorkspaceExecutionHostId: executionHostId ?? null,
         activePendingCreationId: null,
-        // The user left for this workspace; one Orca picked changes only what lies under the page.
+        // The user left for this workspace; one Kairo picked changes only what lies under the page.
         startPages: isAutomaticWorkspaceOpen() ? s.startPages : leaveStartPage(s.startPages),
         activeFileId,
         activeBrowserTabId,

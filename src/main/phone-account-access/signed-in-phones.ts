@@ -1,5 +1,5 @@
 // What happens around a phone opened by sign-in: the person is told of it once, and once it is removed
-// here, or listed by Orca Cloud as ended, it may no longer open this computer.
+// here, or listed by Kairo Cloud as ended, it may no longer open this computer.
 import { MAX_REMOVED_SESSIONS } from '#shared/connector-computer-contract'
 import type { AccountPhone } from '../runtime/rpc/server/pairing/device-entry'
 import type { AccountPhonesStore } from './account-phones-store'
@@ -7,16 +7,16 @@ import type { AccountPhonesStore } from './account-phones-store'
 // The sign-in service tries a failed email again no sooner than this.
 const REPORT_AGAIN_MS = 60_000
 
-/** What is still owed after a removal; empty once the phone is signed out of Orca. */
+/** What is still owed after a removal; empty once the phone is signed out of Kairo. */
 export type RemovedPhoneSignOut = {
   /** The sign-in service has not taken the sign-out yet. */
   stillSignedIn?: true
-  /** Nor could that be saved, so it is asked again only until Orca quits. */
+  /** Nor could that be saved, so it is asked again only until Kairo quits. */
   signOutUnsaved?: true
 }
 
 export class SignedInPhones {
-  // As Orca Cloud last listed them; the ones removed here are in the store.
+  // As Kairo Cloud last listed them; the ones removed here are in the store.
   private listed: readonly string[] = []
   // When each phone was last reported, on the clock that doesn't step.
   private readonly reportedAt = new Map<string, number>()
@@ -65,7 +65,7 @@ export class SignedInPhones {
     }
   }
 
-  /** Cuts a phone off here at once and for good, then signs it out of Orca. While the sign-in
+  /** Cuts a phone off here at once and for good, then signs it out of Kairo. While the sign-in
    *  service has not taken that yet, each register asks again. */
   async remove(phone: AccountPhone): Promise<RemovedPhoneSignOut> {
     const { store } = this.deps

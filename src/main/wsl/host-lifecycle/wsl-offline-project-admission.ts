@@ -54,7 +54,7 @@ function refusalOf(sharePath: string, distro: string, drive: boolean): Error {
   }
   const windowsPath = drivePathOf(sharePath) ?? 'this folder from its Windows drive'
   return new Error(
-    `Orca can't open Windows folders through WSL distro '${distro}' anymore. Add ${windowsPath} instead.`
+    `Kairo can't open Windows folders through WSL distro '${distro}' anymore. Add ${windowsPath} instead.`
   )
 }
 

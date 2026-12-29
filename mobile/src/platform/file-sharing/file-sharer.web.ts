@@ -42,7 +42,7 @@ export function useFileSharer(): FileSharer | null {
             ),
             translate(
               'files.fileExplorerRowActions.shareHostOutdated',
-              'Update Orca where this workspace runs to share files'
+              'Update Kairo where this workspace runs to share files'
             )
           )
         }
@@ -71,7 +71,7 @@ export function useFileSharer(): FileSharer | null {
                 throw new FileShareRefusedError(
                   translate(
                     'chat.nativeChatImageViewer.photosAccessDenied',
-                    'Allow Orca to add photos in Settings'
+                    'Allow Kairo to add photos in Settings'
                   )
                 )
               }
@@ -83,7 +83,7 @@ export function useFileSharer(): FileSharer | null {
                 ),
                 translate(
                   'files.filePreviewShare.videoHostOutdated',
-                  'Update Orca where this workspace runs to save videos'
+                  'Update Kairo where this workspace runs to save videos'
                 )
               )
             }

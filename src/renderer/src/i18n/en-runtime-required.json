@@ -1412,7 +1412,7 @@
       },
       "rateLimits": {
         "errors": {
-          "antigravityAccountUnconfirmed": "Antigravity usage is not available. Orca could not confirm which account it belongs to. Refresh usage to try again.",
+          "antigravityAccountUnconfirmed": "Antigravity usage is not available. Kairo could not confirm which account it belongs to. Refresh usage to try again.",
           "antigravityAgyReported": "Antigravity usage is not available. agy reported: {{detail}}",
           "antigravityAgyReportedExit": "Antigravity usage is not available. agy reported (exit {{code}}): {{detail}}",
           "antigravityCliStartFailed": "Antigravity usage is not available. The Antigravity CLI could not be started: {{error}}.",
@@ -2716,7 +2716,7 @@
         "compactionUnconfirmed": "Compaction completion is unconfirmed.",
         "contextFull": "Context is full.",
         "contextFullNotFreed": "Context is full, and compacting could not free enough space. Start a new chat, or shorten large instruction files such as CLAUDE.md.",
-        "conversationHeldByOrcaServer": "Orca's own Codex server still holds this conversation. Close your other Codex chats, wait about two minutes, then try again.",
+        "conversationHeldByOrcaServer": "Kairo's own Codex server still holds this conversation. Close your other Codex chats, wait about two minutes, then try again.",
         "conversationOpenElsewhere": "Another Codex window, terminal or chat has this conversation open. Close it there and try again.",
         "conversationOpenInTerminal": "{{agent}} is already running this conversation in another terminal. Quit {{agent}} there or close that terminal to continue here.",
         "couldNotRestart": "{{agent}} couldn't restart.",
@@ -2865,7 +2865,7 @@
         "continuedInNewHome": "Continued in a new Home Chat.",
         "continuedOutside": "Continued outside this chat.",
         "continuedOutsideRewound": "Continued outside this chat. Earlier replies above are no longer in this conversation's history.",
-        "dshSandboxKept": "This chat was saved with the DeepSeek Harness sandbox on, so commands and file changes start in the sandbox. With Full access, Orca automatically approves requests to run outside it. To work without the sandbox, start a new chat.",
+        "dshSandboxKept": "This chat was saved with the DeepSeek Harness sandbox on, so commands and file changes start in the sandbox. With Full access, Kairo automatically approves requests to run outside it. To work without the sandbox, start a new chat.",
         "forkedFrom": "Forked from",
         "forkedFromSchedules": "Scheduled tasks stayed with the original chat.",
         "forkedFromUnknown": "Forked from another chat",
@@ -3492,7 +3492,7 @@
     "claudeCommandExitedWithoutCode": "Claude command exited with code unknown.",
     "claudeLoginAlreadyUsed": "You signed in as {{login}}, which another Claude account already uses. Sign in again as {{account}}.",
     "claudeLoginMismatch": "You signed in as {{login}}, not {{account}}. Sign in again as {{account}}, or add it as a new account.",
-    "claudeLoginWithoutEmail": "Claude login completed, but Orca could not resolve the account email.",
+    "claudeLoginWithoutEmail": "Claude login completed, but Kairo could not resolve the account email.",
     "claudePastedCodeRejected": "Claude did not accept that code. Start the sign-in again.",
     "claudeSignInDenied": "Claude sign-in was denied. Please try again.",
     "claudeSignInTimedOut": "Claude sign-in took too long to finish.",
@@ -3500,10 +3500,10 @@
     "codexAppServerTimedOut": "codex app-server session exceeded {{limit}}",
     "codexCliCannotRun": "Codex CLI found but could not run — Node.js may not be in your PATH.",
     "codexCliNotFound": "Codex CLI not found.",
-    "codexCustomProviderPinned": "Orca cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider {{provider}}. Keep using the system-default account for this provider, or remove model_provider (or set it to \"openai\") before adding an OAuth account. Orca left your config unchanged.",
+    "codexCustomProviderPinned": "Kairo cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider {{provider}}. Keep using the system-default account for this provider, or remove model_provider (or set it to \"openai\") before adding an OAuth account. Kairo left your config unchanged.",
     "codexLoginExited": "Codex login exited with code {{code}}.",
     "codexLoginExitedWithoutCode": "Codex login exited with code unknown.",
-    "codexLoginWithoutEmail": "Codex login completed, but Orca could not resolve the account email.",
+    "codexLoginWithoutEmail": "Codex login completed, but Kairo could not resolve the account email.",
     "codexNoSignInLink": "Codex did not return a sign-in link.",
     "commandNotStarted": "The command has not started yet.",
     "desktopClientSteps": "In Google Cloud Console, open Credentials ({{page}}), choose Create credentials › OAuth client ID › Desktop app, then click Download JSON in the \"OAuth client created\" dialog.",
@@ -3542,7 +3542,7 @@
     "skillSourceClaudePlugins": "Claude plugins",
     "skillSourceRepo": "Repo {{name}}",
     "transcriptUnavailable": "Transcript unavailable",
-    "workspacePortCannotStopSelf": "Orca cannot stop its own process.",
+    "workspacePortCannotStopSelf": "Kairo cannot stop its own process.",
     "workspacePortHostMismatch": "This port was found on a different host than the workspace runs on. Rescan first.",
     "workspacePortInvalidTarget": "Invalid process or port.",
     "workspacePortLocalOwnedOnly": "Only workspace-owned local processes can be stopped here.",
@@ -3570,10 +3570,10 @@
   "mcpServers": {
     "paste": {
       "badAddCommand": "Check the mcp add command: a name and a URL or command.",
-      "badCommand": "Put the values themselves in the mcp add command: Orca can’t fill in $VARIABLES or other shell expressions.",
+      "badCommand": "Put the values themselves in the mcp add command: Kairo can’t fill in $VARIABLES or other shell expressions.",
       "badJson": "Check the pasted JSON: it doesn’t parse.",
-      "none": "Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported.",
-      "unsupported": "Orca can’t add this server as written: it uses SSE, its own OAuth client, or a value read from the environment."
+      "none": "Kairo found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported.",
+      "unsupported": "Kairo can’t add this server as written: it uses SSE, its own OAuth client, or a value read from the environment."
     }
   },
   "menu": {
@@ -3656,10 +3656,10 @@
   },
   "projectViews": {
     "empty": {
-      "unmatchedRepos_one": "{{count}} item is hidden because its repository isn't added to Orca or couldn't be matched to a GitHub remote.",
-      "unmatchedRepos_other": "{{count}} items are hidden because their repositories aren't added to Orca or couldn't be matched to a GitHub remote.",
-      "unselectedRepos_one": "{{count}} item is hidden because its repository isn't selected in Orca.",
-      "unselectedRepos_other": "{{count}} items are hidden because their repositories aren't selected in Orca."
+      "unmatchedRepos_one": "{{count}} item is hidden because its repository isn't added to Kairo or couldn't be matched to a GitHub remote.",
+      "unmatchedRepos_other": "{{count}} items are hidden because their repositories aren't added to Kairo or couldn't be matched to a GitHub remote.",
+      "unselectedRepos_one": "{{count}} item is hidden because its repository isn't selected in Kairo.",
+      "unselectedRepos_other": "{{count}} items are hidden because their repositories aren't selected in Kairo."
     },
     "error": {
       "tooLargeCount_one": "This view has {{count}} item — too large to render in Kairo. Narrow the view's filter on GitHub.",
@@ -3774,7 +3774,7 @@
         "changedMany": "Changed {{count}} lines",
         "chat": "Chat “{{title}}”",
         "chatFrom": "{{chat}} · from {{source}}",
-        "cli": "From the Orca CLI",
+        "cli": "From the Kairo CLI",
         "edited": "Edited: {{fact}}",
         "forgot": "Forgot: {{fact}}",
         "forgotMany": "Forgot {{count}} lines",
@@ -4141,21 +4141,21 @@
     "wslHosts": {
       "addErrors": {
         "alreadyAdded": "{{distro}} is already a host.",
-        "diskFull": "{{distro}} doesn’t have enough free disk space for Orca’s server. Free up space in {{distro}}, then try again.",
-        "distroListUnavailable": "Windows didn’t give Orca its list of installed WSL distros. Try again in a moment.",
+        "diskFull": "{{distro}} doesn’t have enough free disk space for Kairo’s server. Free up space in {{distro}}, then try again.",
+        "distroListUnavailable": "Windows didn’t give Kairo its list of installed WSL distros. Try again in a moment.",
         "distroStopped": "{{distro}} stopped since the list was read. Choose Start and add to start it.",
-        "distroStoppedInSetUp": "{{distro}} stopped while Orca was setting it up. Add it again to start it.",
+        "distroStoppedInSetUp": "{{distro}} stopped while Kairo was setting it up. Add it again to start it.",
         "distroUnverifiable": "WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.",
-        "nodeDownload": "Orca couldn’t download Node.js for the {{distro}} host. Check your network or proxy, or set a Node.js download mirror.",
-        "nodeDownloadMirrorTried": "Orca couldn’t download Node.js for the {{distro}} host, including from your Node.js download mirror. Check your network or proxy, and the mirror setting.",
-        "nodeDownloadNoMirror": "Orca couldn’t download Node.js for the {{distro}} host. Check your network or proxy, then try again.",
+        "nodeDownload": "Kairo couldn’t download Node.js for the {{distro}} host. Check your network or proxy, or set a Node.js download mirror.",
+        "nodeDownloadMirrorTried": "Kairo couldn’t download Node.js for the {{distro}} host, including from your Node.js download mirror. Check your network or proxy, and the mirror setting.",
+        "nodeDownloadNoMirror": "Kairo couldn’t download Node.js for the {{distro}} host. Check your network or proxy, then try again.",
         "notRegistered": "{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.",
         "sshManaged": "{{distro}} already runs the Kairo server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet.",
         "wsl1": "{{distro}} runs WSL 1, which Kairo no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}"
       },
       "statusDetails": {
-        "downloadingNode": "Downloading Node.js, which the Orca server needs. This can take several minutes on a slow connection.",
-        "downloadingNodeSized": "Downloading Node.js ({{mb}} MB), which the Orca server needs. This can take several minutes on a slow connection.",
+        "downloadingNode": "Downloading Node.js, which the Kairo server needs. This can take several minutes on a slow connection.",
+        "downloadingNodeSized": "Downloading Node.js ({{mb}} MB), which the Kairo server needs. This can take several minutes on a slow connection.",
         "guestUnanswered": "The distro is running but didn’t answer Kairo’s check.",
         "installLockWaitGivesUp_one": "Waiting for another Kairo install in this distro to finish. If it doesn’t, Kairo stops waiting in about {{count}} minute.",
         "installLockWaitGivesUp_other": "Waiting for another Kairo install in this distro to finish. If it doesn’t, Kairo stops waiting in about {{count}} minutes.",
@@ -4171,18 +4171,18 @@
         "runsAsOtherUser": "Runs as {{user}}. To use {{defaultUser}}, remove the host and add it again.",
         "serverIdentityReset": "It runs a reset or reinstalled server, not the one this desktop paired with. Add the host again to pair with it.",
         "serviceUnconfirmed": "The WSL service did not confirm whether the distro runs.",
-        "setAsideContainer": "Orca couldn’t check {{distro}}: Orca is also running in a container there. Nothing was changed. Close it in the container, then try again.",
-        "setAsideHolderUnproven": "Orca can’t confirm that the last server using this data has stopped. Close Orca anywhere else it’s connected to {{distro}}, then try again.",
-        "setAsideMoveFailed": "Orca couldn’t check {{distro}}: the old files couldn’t be moved. Nothing was changed. Make sure its disk isn’t full or read-only, then try again.",
-        "setAsideNoNetworkList": "Orca couldn’t check {{distro}}: its network connections couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.",
-        "setAsideNoProcessList": "Orca couldn’t check {{distro}}: its running programs couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.",
-        "setAsideOtherDisk": "Orca’s data for {{distro}} is on a separate disk that another distro may be using. Move {{folder}} to the distro’s own disk, then try again.",
+        "setAsideContainer": "Kairo couldn’t check {{distro}}: Kairo is also running in a container there. Nothing was changed. Close it in the container, then try again.",
+        "setAsideHolderUnproven": "Kairo can’t confirm that the last server using this data has stopped. Close Kairo anywhere else it’s connected to {{distro}}, then try again.",
+        "setAsideMoveFailed": "Kairo couldn’t check {{distro}}: the old files couldn’t be moved. Nothing was changed. Make sure its disk isn’t full or read-only, then try again.",
+        "setAsideNoNetworkList": "Kairo couldn’t check {{distro}}: its network connections couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.",
+        "setAsideNoProcessList": "Kairo couldn’t check {{distro}}: its running programs couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.",
+        "setAsideOtherDisk": "Kairo’s data for {{distro}} is on a separate disk that another distro may be using. Move {{folder}} to the distro’s own disk, then try again.",
         "setAsidePortHere": "A program in {{distro}} is using port {{port}}. Close it, then try again.",
         "setAsidePortInUse": "A program in {{distro}} or another WSL distro is using port {{port}}. Close it, then try again.",
         "setAsidePortOtherDistro": "A program in another WSL distro is using port {{port}}. Close it, then try again.",
-        "setAsideServerRunning": "An Orca server is still running in {{distro}} (process {{pid}}). Close Orca anywhere else it’s connected to {{distro}}. If the server keeps running, stop it with `kill {{pid}}` in {{distro}}. That also ends its open terminals and agents. Then try again.",
-        "setAsideUnanswered": "Orca couldn’t check {{distro}}: the earlier server didn’t give a clear answer. Nothing was changed. Close Orca anywhere else it’s connected to {{distro}}, then try again. If this keeps happening, run `wsl --shutdown` in Windows and connect again. That also stops every other distro and Docker Desktop.",
-        "setAsideUnfinished": "Orca couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again."
+        "setAsideServerRunning": "A Kairo server is still running in {{distro}} (process {{pid}}). Close Kairo anywhere else it’s connected to {{distro}}. If the server keeps running, stop it with `kill {{pid}}` in {{distro}}. That also ends its open terminals and agents. Then try again.",
+        "setAsideUnanswered": "Kairo couldn’t check {{distro}}: the earlier server didn’t give a clear answer. Nothing was changed. Close Kairo anywhere else it’s connected to {{distro}}, then try again. If this keeps happening, run `wsl --shutdown` in Windows and connect again. That also stops every other distro and Docker Desktop.",
+        "setAsideUnfinished": "Kairo couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again."
       }
     }
   },
@@ -4512,11 +4512,11 @@
   },
   "wslDriveWorktreeMove": {
     "card": {
-      "onWindowsGit_one": "One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive. The old folder stays on disk; Orca deletes nothing in it.",
-      "onWindowsGit_other": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive. The old folders stay on disk; Orca deletes nothing in them.",
-      "text": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Orca deletes nothing in them.",
-      "text_one": "One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Orca can recreate it on your Windows drive and switch this project to Git for Windows. The old folder stays on disk; Orca deletes nothing in it.",
-      "text_other": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Orca can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Orca deletes nothing in them."
+      "onWindowsGit_one": "One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Kairo can recreate it on your Windows drive. The old folder stays on disk; Kairo deletes nothing in it.",
+      "onWindowsGit_other": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Kairo can recreate them on your Windows drive. The old folders stay on disk; Kairo deletes nothing in them.",
+      "text": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Kairo can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Kairo deletes nothing in them.",
+      "text_one": "One workspace of this project is inside {{distro}}, where Git for Windows can’t use it. Kairo can recreate it on your Windows drive and switch this project to Git for Windows. The old folder stays on disk; Kairo deletes nothing in it.",
+      "text_other": "{{count}} workspaces of this project are inside {{distro}}, where Git for Windows can’t use them. Kairo can recreate them on your Windows drive and switch this project to Git for Windows. The old folders stay on disk; Kairo deletes nothing in them."
     },
     "confirm": {
       "closedChats": "{{count}} closed chats stay in the history, but you may not be able to continue them in the new folder: {{names}}",
@@ -4538,8 +4538,8 @@
       "hostRowOffer_other": "{{count}} projects open this distro's files from Windows."
     },
     "keptEdits": {
-      "handedOver_one": "{{count}} edit is now in its own workspace on the WSL host. If you don’t see it there, restart Orca.",
-      "handedOver_other": "{{count}} edits are now in their own workspace on the WSL host. If you don’t see them there, restart Orca.",
+      "handedOver_one": "{{count}} edit is now in its own workspace on the WSL host. If you don’t see it there, restart Kairo.",
+      "handedOver_other": "{{count}} edits are now in their own workspace on the WSL host. If you don’t see them there, restart Kairo.",
       "title_one": "Found {{count}} unsaved edit",
       "title_other": "Found {{count}} unsaved edits"
     },
@@ -4550,15 +4550,15 @@
       "openTerminals_other": "{{count}} open terminals in this project will be closed."
     },
     "offline": {
-      "driveProjectRefusal": "This workspace is inside {{distro}}, which Orca no longer opens from Windows. Remove it from Orca (its files stay in {{distro}}), or open it from a WSL terminal.",
-      "driveRefusal": "Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Orca.",
-      "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca. If {{distro}} uses WSL 1, convert it first: {{command}}"
+      "driveProjectRefusal": "This workspace is inside {{distro}}, which Kairo no longer opens from Windows. Remove it from Kairo (its files stay in {{distro}}), or open it from a WSL terminal.",
+      "driveRefusal": "Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Kairo.",
+      "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Kairo. If {{distro}} uses WSL 1, convert it first: {{command}}"
     },
     "orchestrator": {
-      "autoMovedNoticeBlockedNamed_one": "{{count}} project stayed on this computer because Orca can’t move some of its saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.",
-      "autoMovedNoticeBlockedNamed_other": "{{count}} projects stayed on this computer because Orca can’t move some of their saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.",
-      "autoMovedNoticeBlocked_one": "{{count}} project stayed on this computer because Orca can’t move some of its saved data yet. Move projects on the {{distro}} host in Settings says why.",
-      "autoMovedNoticeBlocked_other": "{{count}} projects stayed on this computer because Orca can’t move some of their saved data yet. Move projects on the {{distro}} host in Settings says why.",
+      "autoMovedNoticeBlockedNamed_one": "{{count}} project stayed on this computer because Kairo can’t move some of its saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.",
+      "autoMovedNoticeBlockedNamed_other": "{{count}} projects stayed on this computer because Kairo can’t move some of their saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.",
+      "autoMovedNoticeBlocked_one": "{{count}} project stayed on this computer because Kairo can’t move some of its saved data yet. Move projects on the {{distro}} host in Settings says why.",
+      "autoMovedNoticeBlocked_other": "{{count}} projects stayed on this computer because Kairo can’t move some of their saved data yet. Move projects on the {{distro}} host in Settings says why.",
       "autoMovedNoticeSkippedNamed_one": "{{count}} project stayed on this computer because its folder is already a project on the WSL host: {{names}}. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
       "autoMovedNoticeSkippedNamed_other": "{{count}} projects stayed on this computer because their folder is already a project on the WSL host: {{names}}. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",
       "autoMovedNoticeSkipped_one": "{{count}} project stayed on this computer because its folder is already a project on the WSL host. Remove the copy you don’t need. To keep this computer’s copy instead, first remove the project on the {{distro}} host, then use Move projects on that host in Settings.",

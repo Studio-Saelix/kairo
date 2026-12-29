@@ -1,4 +1,4 @@
-// One `orca bot connectors` row's state from the problems of a local chat app's links.
+// One `kairo bot connectors` row's state from the problems of a local chat app's links.
 type LinkProblem = { dead?: boolean; text?: string } | null
 
 /** Connected unless every link is dead; what else is wrong joins `restrictions`. */

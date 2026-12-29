@@ -79,7 +79,7 @@ export class RuntimeSkillInstallQueries extends RuntimeSkillInstallCommands {
       throw new Error(SKILL_SSH_UNAVAILABLE)
     }
     await this.host.skillTransactionRecovery
-    // A person opened Manage installs or Share: see a distro started outside Orca. One running list,
+    // A person opened Manage installs or Share: see a distro started outside Kairo. One running list,
     // and only while a "stopped" answer is held; it starts nothing.
     await recheckHeldWslDistros()
     await settleSkillReceiptsWithHosts(

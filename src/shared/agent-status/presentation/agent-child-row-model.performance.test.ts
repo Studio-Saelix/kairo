@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import type { AgentChildWorkView } from '../child-work/agent-status-child-work-view'
 import { buildAgentChildRowModels } from './agent-child-row-model'
 
-// Before #76116, Orca rebuilt the ownership index per row. Count parent reads through the public row builder.
+// Before #76116, Kairo rebuilt the ownership index per row. Count parent reads through the public row builder.
 it.each([
   [100, 200],
   [1000, 2000]

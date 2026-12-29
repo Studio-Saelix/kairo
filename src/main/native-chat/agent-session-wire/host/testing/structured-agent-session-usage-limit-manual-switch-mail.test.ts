@@ -535,7 +535,7 @@ it('continues the stopped turn before its mail when switching moves a limit that
   await eventually(async () => expect((await current.handoff(mail))?.handedOverAt).toBeDefined())
 })
 
-it('releases mail when Orca first looks more than a day after the reset', async () => {
+it('releases mail when Kairo first looks more than a day after the reset', async () => {
   const { current, queueAgent, pass } = await manualPickChat()
   const mail = await queueAgent('check the build', mailNotice())
   const day = 24 * 60 * MINUTE

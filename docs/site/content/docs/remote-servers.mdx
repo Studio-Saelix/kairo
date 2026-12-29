@@ -130,13 +130,13 @@ A paired server can host a bot. The bot's folder, memory and agent stay on the s
 1. Under **Host**, pick the server. Under **Agent**, pick an agent that is signed in there.
 1. Name the bot and select **Create**.
 
-If the server is listed as unavailable, select **Reconnect** when Orca can't reach it, or **Update** when its Orca is too old to run bots.
+If the server is listed as unavailable, select **Reconnect** when Kairo can't reach it, or **Update** when its Kairo is too old to run bots.
 
-An SSH host can host a bot too, once Orca has set up its [managed server](/docs/ssh#managed-orca-server) there. Until then the host shows **Needs Orca server** and can't be picked.
+An SSH host can host a bot too, once Kairo has set up its [managed server](/docs/ssh#managed-orca-server) there. Until then the host shows **Needs Kairo server** and can't be picked.
 
 ## Access and security
 
-Orca creates a separate, revocable token for each paired client. On the server, open **Settings → Remote hosts → Share this computer** to see them under **Active links**.
+Kairo creates a separate, revocable token for each paired client. On the server, open **Settings → Remote hosts → Share this computer** to see them under **Active links**.
 
 - Click **Revoke** beside a link to revoke it. Active clients using that link are disconnected immediately.
 - Creating another link replaces the previous **unused** link. Clients that already paired keep their own grants until you revoke them.
@@ -150,7 +150,7 @@ Use `orca serve` when the host should run without the desktop window—for examp
 
 On headless Linux x64, if you want paired clients to update the server, run it with `--supervise` — the simplest way is [as a service](#orca-serve-as-a-service). If you already have a customized systemd user unit, keep it and skip installation. For a new service, stop any foreground `orca-ide serve` first (the service waits while another Orca serves the same profile), then install the service and create a pairing URL once it is running. With `orca-ide` on `PATH`, run `orca-ide serve service install` and `orca-ide pair --address <server-tailscale-ip-or-lan-address>` (that works for Tailscale and LAN clients by default; if pairing over a public address, pass `--pairing-address <public-hostname>` or `--allow-public` to `serve service install`). For a [server-only tarball](#install-only-the-server-on-linux) install without adding it to `PATH`, invoke `"$HOME/.local/share/orca-server/bin/orca-ide"` directly for both commands (passing `--command "$HOME/.local/share/orca-server/bin/orca-ide"` to `serve service install`), or prepend `"$HOME/.local/share/orca-server/bin"` to `PATH` first.
 
-To run in the foreground instead, install Orca and its bundled CLI on the server, then run:
+To run in the foreground instead, install Kairo and its bundled CLI on the server, then run:
 
 <Callout title="On Linux, start it with orca-ide serve">
   The Linux CLI is named `orca-ide`, because GNOME Orca's screen reader already owns
@@ -259,7 +259,7 @@ orca serve service status
 orca serve service uninstall
 ```
 
-`install` writes a LaunchAgent on macOS or a systemd user unit on Linux that runs `orca serve --supervise --no-pairing` for this profile. Paired-client updates leave the unit file and your data directory intact. Do not rerun `orca serve service install` over a customized unit. It rewrites the file and restarts the service without your manual edits, including custom `Environment=` settings. The supervisor restarts the server with growing delays instead of looping on repeated failures, and waits while an update replaces the app. The service never prints a pairing link to its log — create pairings with [`orca pair`](#pair-without-restarting-the-server) or from the desktop app, or run `orca serve` in a terminal while the service is stopped. On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`), which `install` reports. `status` says whether it is running, and `uninstall` stops it and removes the unit while leaving the terminal daemon and its sessions running. These service commands are not available on Windows yet.
+`install` writes a LaunchAgent on macOS or a systemd user unit on Linux that runs `kairo serve --supervise --no-pairing` for this profile. Paired-client updates leave the unit file and your data directory intact. Do not rerun `kairo serve service install` over a customized unit. It rewrites the file and restarts the service without your manual edits, including custom `Environment=` settings. The supervisor restarts the server with growing delays instead of looping on repeated failures, and waits while an update replaces the app. The service never prints a pairing link to its log — create pairings with [`kairo pair`](#pair-without-restarting-the-server) or from the desktop app, or run `kairo serve` in a terminal while the service is stopped. On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`), which `install` reports. `status` says whether it is running, and `uninstall` stops it and removes the unit while leaving the terminal daemon and its sessions running. These service commands are not available on Windows yet.
 
 Use `orca serve --supervise` directly when another service manager or a container already restarts the process.
 
@@ -327,7 +327,7 @@ orca pair --address 100.64.1.20            # access link for another Orca
 orca-ide pair --mobile --address 100.64.1.20
 ```
 
-It works the same against the desktop app, a foreground `orca serve`, or `orca serve service install`. Only the machine's own user can run it.
+It works the same against the desktop app, a foreground `kairo serve`, or `kairo serve service install`. Only the machine's own user can run it.
 
 A browser paired with the server can show the phone QR code itself: turn on **Kairo Mobile** in the rail's **Customize** menu and open it. When the server listens on the network, QR codes requested by a paired browser or desktop use the server's `--pairing-address`. If it is unset or a loopback address, the server uses its bound address or selects a LAN or Tailscale address. For a one-off override, run `kairo pair --mobile --address` on the server.
 
@@ -352,7 +352,7 @@ ORCA_SERVE_RUNTIME=orcad orca serve --pairing-address 100.64.1.20
 | Lifetime      | While the desktop app is running      | While the foreground process or service is running |
 | WSL hosts     | Yes, on Windows                       | No                                                 |
 
-On Windows, use the desktop app if you have projects inside a WSL distro. [WSL hosts](/docs/wsl-hosts) run only in the app. See [`orca serve` says WSL projects need the Orca app](#orca-serve-says-wsl-projects-need-the-orca-app).
+On Windows, use the desktop app if you have projects inside a WSL distro. [WSL hosts](/docs/wsl-hosts) run only in the app. See [`kairo serve` says WSL projects need the Kairo app](#orca-serve-says-wsl-projects-need-the-orca-app).
 
 ## Remote Orca Server or SSH?
 
@@ -403,14 +403,14 @@ If Orca is already allowed on that network and the client still times out, check
 
 Keep the Orca desktop app open and the PC awake while you use it as a server. `orca serve service` is not available on Windows yet.
 
-### `orca serve` says WSL projects need the Orca app
+### `kairo serve` says WSL projects need the Kairo app
 
-On Windows, `orca serve` and the Orca app use the same projects, but only the app runs [WSL hosts](/docs/wsl-hosts). When some of your projects are inside a WSL distro, `orca serve` prints a note as it starts, `orca status` repeats it, and computers connected to the server see it beside the server in **Settings → Remote hosts**.
+On Windows, `kairo serve` and the Kairo app use the same projects, but only the app runs [WSL hosts](/docs/wsl-hosts). When some of your projects are inside a WSL distro, `kairo serve` prints a note as it starts, `kairo status` repeats it, and computers connected to the server see it beside the server in **Settings → Remote hosts**.
 
-- **Projects opened from a `\\wsl.localhost` path** still open from `orca serve`, but it can't move them onto a WSL host.
-- **Projects the app has moved to a WSL host** can't be opened from `orca serve`.
+- **Projects opened from a `\\wsl.localhost` path** still open from `kairo serve`, but it can't move them onto a WSL host.
+- **Projects the app has moved to a WSL host** can't be opened from `kairo serve`.
 
-To use them from another computer, stop `orca serve`, open the Orca app on the Windows computer, and share it with **Share this computer → Create link**.
+To use them from another computer, stop `kairo serve`, open the Kairo app on the Windows computer, and share it with **Share this computer → Create link**.
 
 ### The access link was shared with the wrong person
 

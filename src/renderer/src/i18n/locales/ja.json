@@ -184,7 +184,7 @@
         "shared": "他のターミナルアプリと共有されます。空き枠ではなく総枠数です。",
         "disconnected": "このホストは切断されています。再接続してターミナルの上限を確認または変更してください。",
         "unsupported": "このホストのターミナルサービスは、まだ上限の変更に対応していません。",
-        "environment": "この Orca インスタンスのターミナル上限は環境変数で設定されています。ここで編集するには、このホストの環境変数による設定を削除してください。",
+        "environment": "この Kairo インスタンスのターミナル上限は環境変数で設定されています。ここで編集するには、このホストの環境変数による設定を削除してください。",
         "savedUnreadable": "このホストに保存されたターミナル上限を読み取れませんでした。{{value}} を使用しています。値を入力し、Enter キーを押して置き換えてください。",
         "failed": "ターミナルの上限を確認できませんでした。もう一度お試しください。",
         "retry": "再試行",
@@ -732,7 +732,7 @@
       "search": {
         "duration": "持続時間"
       },
-      "runtimeWhere": "Orca が Agent を探して起動する場所を選択します。"
+      "runtimeWhere": "Kairo が Agent を探して起動する場所を選択します。"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "シンボリックリンク",
@@ -839,8 +839,8 @@
       "settingsFile": {
         "edit": "ファイルを編集",
         "footer": "移行可能な設定は <path /> に保存されます。",
-        "unreadable": "Orca がこのファイルを読み取れないため、これまでの設定を引き続き使用します。",
-        "unwritable": "Orca がこのファイルに変更を保存できません。",
+        "unreadable": "Kairo がこのファイルを読み取れないため、これまでの設定を引き続き使用します。",
+        "unwritable": "Kairo がこのファイルに変更を保存できません。",
         "pending": "ここでの変更はこのコンピュータに保存されます。",
         "invalid": "値が無効なため適用されなかった設定：{{keys}}",
         "ignored": "このファイルからは指定できない設定：{{keys}}",
@@ -1350,7 +1350,7 @@
         "chatFrom": "{{chat}} · {{source}} から",
         "kept": "Kairo · {{chat}} が上書きしました",
         "owner": "あなた（設定から）",
-        "cli": "Orca CLI から",
+        "cli": "Kairo CLI から",
         "bot": "メモリーから削除 · {{chat}} で実行",
         "undo": "元に戻す",
         "tidyUp": "整理 · 元に戻すと、この整理で行った MEMORY.md の変更をすべて取り消します",
@@ -1538,7 +1538,7 @@
           "urlPlaceholder": "https://example.com/mcp",
           "transport": "Streamable HTTP · localhost はこのボットのコンピュータを指します。",
           "headers": "ヘッダー",
-          "authHint": "ブラウザでのサインインが必要な場合は、Orca がサーバーを確認した後に「サインイン」が表示されます。",
+          "authHint": "ブラウザでのサインインが必要な場合は、Kairo がサーバーを確認した後に「サインイン」が表示されます。",
           "executable": "実行ファイル",
           "commandPlaceholder": "npx",
           "args": "引数",
@@ -1558,7 +1558,7 @@
           "disclosure": "詳細を編集",
           "nameTaken": "{{name}} という名前のツールはすでにあります。別の名前を選んでください。",
           "useName": "{{name}} を使用",
-          "commandWarning": "このコマンドは、このコンピュータ上のこのボットのホームフォルダーで実行されます。ツールを追加または保存するときにも、動作確認のために Orca が実行することがあります。信頼できるソフトウェアのみ追加してください。",
+          "commandWarning": "このコマンドは、このコンピュータ上のこのボットのホームフォルダーで実行されます。ツールを追加または保存するときにも、動作確認のために Kairo が実行することがあります。信頼できるソフトウェアのみ追加してください。",
           "cancel": "キャンセル",
           "saving": "保存中…",
           "save": "変更を保存",
@@ -1577,7 +1577,7 @@
           "unconfirmed": "未確認",
           "checkAgain": "再確認",
           "executionContextOnHost": "{{agent}} · {{host}}",
-          "commandWarningOnHost": "このコマンドは、{{host}} 上のこのボットのホームフォルダーで実行されます。ツールを追加または保存するときにも、動作確認のために Orca が実行することがあります。信頼できるソフトウェアのみ追加してください。",
+          "commandWarningOnHost": "このコマンドは、{{host}} 上のこのボットのホームフォルダーで実行されます。ツールを追加または保存するときにも、動作確認のために Kairo が実行することがあります。信頼できるソフトウェアのみ追加してください。",
           "hideValue": "値を非表示",
           "showValue": "値を表示"
         },
@@ -1807,7 +1807,7 @@
         "restartIdle_other": "待機中の {{count}} 件のセッションを再起動"
       },
       "fileAgent": {
-        "terminalsWait": "{{agent}} のターミナルでは利用できません。Orca に MCP ファイルの編集許可が必要です",
+        "terminalsWait": "{{agent}} のターミナルでは利用できません。Kairo に MCP ファイルの編集許可が必要です",
         "title": "{{agent}} の MCP ファイルの編集を Kairo に許可しますか？",
         "line": "Kairo は {{agent}} の設定（{{file}}）でサーバーを管理します。自分で追加した項目は維持されます。",
         "allow": "許可"
@@ -2390,7 +2390,7 @@
       },
       "shallowCloneRepack": {
         "title": "シャロークローン内の Git ストレージを整理",
-        "description": "部分的な履歴を持つクローンに Git のパックファイルがたまりすぎたときにまとめて、Git の速度を保ちます。Orca は完全なクローンではすでにこれを行っています。Git 2.56 以降が必要です。",
+        "description": "部分的な履歴を持つクローンに Git のパックファイルがたまりすぎたときにまとめて、Git の速度を保ちます。Kairo は完全なクローンではすでにこれを行っています。Git 2.56 以降が必要です。",
         "kw": {
           "git": "git",
           "repack": "repack",
@@ -2400,8 +2400,8 @@
       },
       "macTerminalHostIdentity": {
         "title": "ターミナルのローカルネットワーク接続を維持",
-        "description": "Orca のアップデートやクラッシュの後に、この Mac のターミナルがローカルネットワークに接続できなくなるのを防ぎます。",
-        "copy": "オフの場合、Orca のアップデートやターミナルサービスのクラッシュの後に、この Mac のターミナルがローカルネットワークに接続できなくなることがあります（「No route to host」）。オン・オフの変更は、ターミナルサービスを再起動すると適用されます。再起動すると実行中のセッションは終了します。Orca を終了するだけでは適用されません。",
+        "description": "Kairo のアップデートやクラッシュの後に、この Mac のターミナルがローカルネットワークに接続できなくなるのを防ぎます。",
+        "copy": "オフの場合、Kairo のアップデートやターミナルサービスのクラッシュの後に、この Mac のターミナルがローカルネットワークに接続できなくなることがあります（「No route to host」）。オン・オフの変更は、ターミナルサービスを再起動すると適用されます。再起動すると実行中のセッションは終了します。Kairo を終了するだけでは適用されません。",
         "restartBanner": "変更を適用するには、ターミナルサービスを再起動してください。実行中のセッションは終了します。",
         "restart": "ターミナルを再起動",
         "kw": {
@@ -2744,8 +2744,8 @@
           "cleanup": {
             "9d6e531da6": "ワークスペースはもう存在しません。",
             "changedSinceConfirmation": "確認後にワークスペースが変更されました。削除する前に更新して確認してください。",
-            "hostCollisionUpdateNamedServer": "複数のホストの同じパスにこのワークスペースがあります。安全に削除するには、{{server}} 上の Orca を更新してください。",
-            "hostCollisionUpdateServer": "複数のホストの同じパスにこのワークスペースがあります。安全に削除するには、ペアリング済みサーバー上の Orca を更新してください。",
+            "hostCollisionUpdateNamedServer": "複数のホストの同じパスにこのワークスペースがあります。安全に削除するには、{{server}} 上の Kairo を更新してください。",
+            "hostCollisionUpdateServer": "複数のホストの同じパスにこのワークスペースがあります。安全に削除するには、ペアリング済みサーバー上の Kairo を更新してください。",
             "hostCollision": "エラー: このワークスペースは同じパスの複数のホストに存在します",
             "hostUnresolved": "どのホストがこのワークスペースを所有しているか Kairo で判別できません。プロジェクトを更新して再度確認してください。",
             "gitStatusUnavailable": "Kairo はこのワークスペースの git ステータスを確認できませんでした。再試行するか、ホスト固有のサイドバーまたはプロジェクトリストから削除してください。",
@@ -2808,8 +2808,8 @@
           "localBaseRefRefreshDisableTooltip": "{{value0}} の確認を停止",
           "localBaseRefClose": "閉じる",
           "localBaseRefShallowTitle": "ローカルの {{value0}} を更新できませんでした",
-          "localBaseRefShallowReason": "このリポジトリの履歴は一部しかダウンロードされていません。残りをダウンロードすると、Orca が {{value0}} を最新に保てます。",
-          "localBaseRefShallowDetail": "新しいワークスペースに影響はありません。ダウンロードはターミナルで実行され、大きなリポジトリでは時間がかかることがあります。次にワークスペースを作成するときに、Orca が {{value0}} の更新を再試行します。",
+          "localBaseRefShallowReason": "このリポジトリの履歴は一部しかダウンロードされていません。残りをダウンロードすると、Kairo が {{value0}} を最新に保てます。",
+          "localBaseRefShallowDetail": "新しいワークスペースに影響はありません。ダウンロードはターミナルで実行され、大きなリポジトリでは時間がかかることがあります。次にワークスペースを作成するときに、Kairo が {{value0}} の更新を再試行します。",
           "localBaseRefUnshallow": "ダウンロード",
           "localBaseRefUnshallowTooltip": "ターミナルで {{value0}} を実行します",
           "localBaseRefUnshallowFailed": "このワークスペースのターミナルを開けませんでした",
@@ -2877,7 +2877,7 @@
           "removeProjectHostUnreachable": "サーバーに接続できません。今すぐこのデスクトップから削除すると、再接続時に Kairo がサーバーからも削除します。",
           "removeProjectLocallyNow": "今すぐこのデスクトップから削除",
           "removeProjectHostDisconnected": "サーバーとの接続が切断されています。今すぐこのデスクトップから削除すると、再接続時に Kairo がサーバーからも削除します。",
-          "actionNotLoaded": "もう一度お試しください。それでも失敗する場合は、Orca を再起動してください。"
+          "actionNotLoaded": "もう一度お試しください。それでも失敗する場合は、Kairo を再起動してください。"
         },
         "settings": {
           "e12dab333b": "サーバーの切り替えに失敗しました"
@@ -3709,7 +3709,7 @@
           "antigravityNoQuotaReported": "Antigravity の使用量を取得できません。Antigravity CLI から利用枠が報告されませんでした。",
           "antigravityNoQuotaReportedExit": "Antigravity の使用量を取得できません。Antigravity CLI から利用枠が報告されませんでした (終了コード {{code}})。",
           "antigravitySignedOut": "Antigravity の使用量を取得できません。このアカウントの利用枠を取得するには `agy` でサインインしてください。",
-          "antigravityAccountUnconfirmed": "Antigravity の使用量を取得できません。どのアカウントの使用量かを Orca が確認できませんでした。使用量を更新してもう一度お試しください。",
+          "antigravityAccountUnconfirmed": "Antigravity の使用量を取得できません。どのアカウントの使用量かを Kairo が確認できませんでした。使用量を更新してもう一度お試しください。",
           "antigravityRefreshCancelled": "Antigravity の使用量更新がキャンセルされました。",
           "antigravityCliTooOld": "Antigravity の使用量を取得するには agy {{minVersion}} 以降が必要です（検出: {{detectedVersion}}）。ステータスバーにクォータを表示するには、agy CLI を更新してください。",
           "antigravityCliVersionUnreadable": "agy CLI のバージョンを読み取れなかったため、Antigravity の使用量を取得できません。agy を {{minVersion}} 以降に更新してください。",
@@ -6055,7 +6055,7 @@
             "fitHere": "ここに合わせる"
           },
           "legacyRelayBridge": {
-            "unreachable": "このターミナルは、ホスト上で古いバージョンの Orca によって引き続き実行されています。再接続しています…"
+            "unreachable": "このターミナルは、ホスト上で古いバージョンの Kairo によって引き続き実行されています。再接続しています…"
           },
           "linkOpenHints": {
             "fileMac": "⌘+クリックで開く、⇧⌘+クリックでデフォルトアプリで開く",
@@ -6371,7 +6371,7 @@
             "1fbc51cc77": "ペットを非表示",
             "petFallbackLabel": "ペット",
             "petHiddenLabel": "{{pet}} は非表示",
-            "showOutsideWindow": "Orca ウィンドウの外に表示",
+            "showOutsideWindow": "Kairo ウィンドウの外に表示",
             "outsideUnavailable": "Wayland では利用できません"
           },
           "PortsStatusSegment": {
@@ -6761,7 +6761,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "Vibe を実行して更新",
-                "message": "Orca が動作しているコンピューターのターミナルで vibe を実行してください。起動してから、使用状況を再度取得してください。"
+                "message": "Kairo が動作しているコンピューターのターミナルで vibe を実行してください。起動してから、使用状況を再度取得してください。"
               }
             }
           },
@@ -7788,7 +7788,7 @@
         },
         "managedRemoval": {
           "hostOwns": "このスキルは現在 {{distro}} ホストが管理しています。そちらで削除してください。",
-          "recordUnreadable": "Orca はこのインストール記録を読み取れません：{{path}}。使用しているプログラムを閉じるか、アクセス許可を修復してください。それでも解決しない場合は、このファイルを削除してください。Orca はその後、そのスキルを一覧に表示しなくなりますが、スキルのファイルは保持します。",
+          "recordUnreadable": "Kairo はこのインストール記録を読み取れません：{{path}}。使用しているプログラムを閉じるか、アクセス許可を修復してください。それでも解決しない場合は、このファイルを削除してください。Kairo はその後、そのスキルを一覧に表示しなくなりますが、スキルのファイルは保持します。",
           "removed": "{{removed}} 件を削除しました。",
           "removedPreserved_other": "{{removed}} 件を削除 · 変更済みのスキル {{count}} 件を保持しました。",
           "removedPreserved_one": "{{removed}} 個を削除 · 変更済みの {{count}} 個のスキルを保持しました。"
@@ -8666,7 +8666,7 @@
               "0899ebdb28": "Git はすでにこのワークスペースを忘れていますが、そのディレクトリはまだディスク上にあります。孤立したディレクトリを削除するには、強制削除を使用します。",
               "locked": "このワークスペースは Git によってロックされています。リポジトリで git worktree unlock <worktree-path> を実行してから、削除を再試行してください。",
               "lockedReason": "このワークスペースは Git によってロックされています。Git の報告: {{value0}}。リポジトリで git worktree unlock <worktree-path> を実行してから、削除を再試行してください。",
-              "partialRemoval": "Orca がこの作業ディレクトリを移動しました。一部のファイルはすでに削除された可能性があります。",
+              "partialRemoval": "Kairo がこの作業ディレクトリを移動しました。一部のファイルはすでに削除された可能性があります。",
               "unstoppedPty": "Kairo は、このワークスペース内のすべてのターミナルが終了したことを確認できなかったため、ファイルを削除する前に停止しました。それでも削除するには、「強制削除」を使用してください。",
               "unstoppedPtyLive": "このワークスペースにはまだ実行中のターミナルがあるため、ファイルを削除する前に Kairo が停止しました。強制削除はそれらを強制終了し、保持されているコミットされていない作業をすべて破棄します。",
               "runningAgentSession": "Kairo は、このワークスペース内のすべての Agent セッションが終了したことを確認できなかったため、ファイルを削除する前に停止しました。いずれにせよ、強制削除を使用して削除してください。",
@@ -14794,7 +14794,7 @@
             "defaultServerRowMenu": "実行されませんでした: このサーバーは新しいプロジェクトの既定のホストです。停止する前に、サーバーの ⋯ メニューから既定のホストを変更してください。",
             "chatInterrupted": "更新すると「{{title}}」が中断される可能性があります。チャットが待機状態になったら再試行してください。古いサーバーでは Agent の停止を待つ必要がある場合があります。",
             "chatsRunning": "更新時にサーバーが再起動し、チャットが中断される可能性があります。Agent の作業が終わってから再試行してください。古いサーバーでは待機中のチャットも数える場合があります。",
-            "chatsUncounted": "再起動でチャットが中断されるかどうかを Orca が確認できませんでした。このホストが待機状態になってから更新を再試行してください。"
+            "chatsUncounted": "再起動でチャットが中断されるかどうかを Kairo が確認できませんでした。このホストが待機状態になってから更新を再試行してください。"
           },
           "reassurance": "SSH で接続します。ホストに移るのは Kairo のプロジェクト、タブ、ターミナルの一覧のみです。コードとファイルは元の場所に残ります。"
         },
@@ -14841,7 +14841,7 @@
           "reassurance": "{{host}} 上で動作し、あなた自身の SSH 接続を通じて利用します。コードやファイルは今の場所から動きません。{{host}} に移るのは、Kairo のプロジェクト、タブ、ターミナルの一覧だけです。",
           "launchSessionEnded": "このホストの Kairo サーバーを起動した SSH セッションが終了したため、この Mac のターミナルがローカルネットワークにアクセスできなくなっている可能性があります。Kairo サーバーを再起動すると復元されます。",
           "behindRolledBack": "このアプリより古い Kairo サーバーを実行しています。前回の更新はロールバックされました。[サーバーを更新] で再試行してください。",
-          "behindStartFailed": "このアプリより古い Orca サーバーを実行しています。新しいサーバーは 2 回起動に失敗しました。[サーバーを更新] で再試行してください。",
+          "behindStartFailed": "このアプリより古い Kairo サーバーを実行しています。新しいサーバーは 2 回起動に失敗しました。[サーバーを更新] で再試行してください。",
           "behindNoTemplate": "このアプリでは更新できない Kairo サーバーを実行しています。このビルドにはこのホスト用のサーバーが含まれていません。",
           "behindMigrating": "Kairo サーバーを実行しています。プロジェクトの移動が完了した後に更新されます。",
           "behindCheckFailed": "Kairo サーバーを実行しています。Kairo はこのアプリより古いかどうかを確認できませんでした。",
@@ -14852,12 +14852,12 @@
           "runtimeNoexec": "このホストでは ~/.kairo-remote からのプログラムの実行が許可されていないため、Kairo はそこでサーバーを起動できません。これは通常、ホームフォルダーが noexec でマウントされていることを意味します。ホストの管理者にそこでプログラムの実行を許可するよう依頼してから、再度接続してください。",
           "automationsLeftDisabled_one": "このホストの Kairo サーバーは {{count}} 件の自動化を引き継ぎましたが、再度オンにできませんでした。自動化でオンにしてください。",
           "automationsLeftDisabled_other": "このホストの Kairo サーバーは {{count}} 件の自動化を引き継ぎましたが、再度オンにできませんでした。「自動化」でオンにしてください。",
-          "unsavedEditsAfterRestart": "移動したプロジェクトの未保存の変更は、Orca を再起動すると表示されます。",
+          "unsavedEditsAfterRestart": "移動したプロジェクトの未保存の変更は、Kairo を再起動すると表示されます。",
           "windowsBuildUnsupported": "このホストは Windows 10 および Windows Server 2016 より古いバージョンの Windows を実行しているため、Kairo のサーバーを実行できません。より新しいバージョンの Windows のホスト、または Linux か macOS のホストを使用してください。",
           "windowsNoExtractor": "この Windows ホストには tar.exe も PowerShell の Expand-Archive もないため、Kairo はサーバーを展開できません。ホストに Windows PowerShell 5.1 をインストールしてから、もう一度接続してください。",
           "linkedProjects": "このホストの Kairo サーバーには {{paths}} が既にあったため、このデスクトップはサーバーのコピーを使用します。このデスクトップのタブと {{count}} 件のオートメーションは移動されず、ここで作成したワークツリーは外部ワークツリーとして表示されます。",
           "olderTerminals": "以前のバージョンの Kairo で開始された {{count}} 個のターミナルがこのホストでまだ実行中で、自動では終了しません。そのバージョンの Kairo で閉じるか、ホスト上で終了してから再接続してください。",
-          "runtimeMissingLibrary": "このホストには、Orca のサーバーに必要なシステムライブラリ（通常は libstdc++）がありません。ホストにインストールしてから、もう一度接続してください（Alpine: apk add libstdc++、Debian または Ubuntu: apt install libstdc++6）。"
+          "runtimeMissingLibrary": "このホストには、Kairo のサーバーに必要なシステムライブラリ（通常は libstdc++）がありません。ホストにインストールしてから、もう一度接続してください（Alpine: apk add libstdc++、Debian または Ubuntu: apt install libstdc++6）。"
         },
         "deltaMove": {
           "action": "新規プロジェクトを移動…",
@@ -14867,7 +14867,7 @@
           "nothingNew": "新規に追加するものはありません。",
           "notReflected": "古いバージョンで変更または削除されました。サーバーは自身のコピーを保持します",
           "cancel": "キャンセル",
-          "pathConflict": "何も移動されませんでした: {{path}} は、このホストの Orca サーバーに別のプロジェクトとしてすでに存在します。サーバー側のプロジェクトを使うには、この画面を閉じて、ホストのメニューから「サーバー側の状態を保持…」を選んでください。",
+          "pathConflict": "何も移動されませんでした: {{path}} は、このホストの Kairo サーバーに別のプロジェクトとしてすでに存在します。サーバー側のプロジェクトを使うには、この画面を閉じて、ホストのメニューから「サーバー側の状態を保持…」を選んでください。",
           "confirm": "新規プロジェクトを移動",
           "kind": {
             "repository": "リポジトリ {{name}}",
@@ -15134,10 +15134,10 @@
           "noServers": "サーバーなし",
           "makeLocalDefault": "新しいプロジェクトをこのコンピューターで開く",
           "updateArrow": "→ {{version}}",
-          "wslProjectsMoved": "一部の WSL プロジェクトは、そのコンピューターの Orca アプリでのみ開きます",
-          "wslProjectsMovedHelp": "そのコンピューターの Orca アプリが一部のプロジェクトを WSL ホストへ移動しましたが、orca serve では開けません。そこで orca serve を停止し、Orca アプリを開いて使用してください。",
-          "wslProjectsNeedApp": "その WSL プロジェクトには Orca アプリが必要です",
-          "wslProjectsNeedAppHelp": "このサーバーには WSL ディストリビューション内にプロジェクトがあります。WSL ホストは Orca アプリでのみ動作するため、これらのプロジェクトには orca serve の代わりにそのコンピューターの Orca アプリをサーバーとして使用してください。",
+          "wslProjectsMoved": "一部の WSL プロジェクトは、そのコンピューターの Kairo アプリでのみ開きます",
+          "wslProjectsMovedHelp": "そのコンピューターの Kairo アプリが一部のプロジェクトを WSL ホストへ移動しましたが、kairo serve では開けません。そこで kairo serve を停止し、Kairo アプリを開いて使用してください。",
+          "wslProjectsNeedApp": "その WSL プロジェクトには Kairo アプリが必要です",
+          "wslProjectsNeedAppHelp": "このサーバーには WSL ディストリビューション内にプロジェクトがあります。WSL ホストは Kairo アプリでのみ動作するため、これらのプロジェクトには kairo serve の代わりにそのコンピューターの Kairo アプリをサーバーとして使用してください。",
           "sharedLinks_other": "共有中 · リンク{{count}}件",
           "updatesCount_one": "{{count}} 件のアップデート",
           "sharedLinks_one": "共有中 · {{count}} 件のリンク"
@@ -17917,8 +17917,8 @@
           "defaultDeviceName": "デバイス",
           "pairedTailnetBody": "{{deviceName}} が Tailnet 経由で接続しました。",
           "okay": "OK",
-          "accountPhoneBody": "{{deviceName}} が Orca アカウントで接続しました。",
-          "cliManageBody": "このコンピューターのコマンドラインから作成されました。<code>orca pair</code> を実行した覚えがない場合は、「管理」を選択してください。",
+          "accountPhoneBody": "{{deviceName}} が Kairo アカウントで接続しました。",
+          "cliManageBody": "このコンピューターのコマンドラインから作成されました。<code>kairo pair</code> を実行した覚えがない場合は、「管理」を選択してください。",
           "loopbackManageBody": "{{deviceName}} がこのコンピューターから接続しました。心当たりがない場合は、「管理」を選択してください。",
           "publicManageBody": "{{deviceName}} が外部ネットワークから接続しました。心当たりがない場合は、「管理」を選択してください。"
         },
@@ -17928,11 +17928,11 @@
         },
         "phoneRemoval": {
           "title": "{{deviceName}} を削除しますか？",
-          "description": "Orca からサインアウトされ、コンピュータを開けなくなります。",
+          "description": "Kairo からサインアウトされ、コンピュータを開けなくなります。",
           "remove": "削除",
           "removedHere": "このコンピューターから削除しました",
-          "signOutUnsaved": "スマートフォンをまだサインアウトできていないため、そのスマートフォンからほかのコンピュータを引き続き開けます。Orca は再試行を続けますが、Orca を終了するとそこで止まります。",
-          "stillSignedIn": "スマートフォンをまだサインアウトできていないため、そのスマートフォンからほかのコンピュータを引き続き開けます。Orca は再試行を続けます。",
+          "signOutUnsaved": "スマートフォンをまだサインアウトできていないため、そのスマートフォンからほかのコンピュータを引き続き開けます。Kairo は再試行を続けますが、Kairo を終了するとそこで止まります。",
+          "stillSignedIn": "スマートフォンをまだサインアウトできていないため、そのスマートフォンからほかのコンピュータを引き続き開けます。Kairo は再試行を続けます。",
           "pairedDescription": "もう一度ペアリングするまで接続できません。",
           "removed": "スマートフォンを削除しました",
           "notRemoved": "スマートフォンを削除できませんでした"
@@ -18526,7 +18526,7 @@
           },
           "MobileEmulatorAgentSetupGuideSteps": {
             "21f5687c07": "Kairo CLI スキル",
-            "64fb057667": "このワークツリーの orca emulator コマンドを Agent に教えます。"
+            "64fb057667": "このワークツリーの kairo emulator コマンドを Agent に教えます。"
           },
           "MobileEmulatorTabIntroCallout": {
             "1924982130": "閉じる",
@@ -22085,7 +22085,7 @@
         "codexSystemHomeMissing": "このチャットを開始しようとしたときに Codex の「システムのデフォルト」フォルダーが見つかりませんでした。このチャットを実行しているコンピューターで、同じ HOME を持つターミナルを開き、対応している同じ Codex インストールで `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` を実行してください。Codex が ~/.codex を作成したら、そのコマンドを停止してチャットを再試行してください。",
         "autoPermissionUnavailable": "このコンピュータまたはアカウントでは、{{agent}} は「代わりに承認」を提供していません。別の権限を選択してから、メッセージをもう一度送信してください。",
         "conversationOpenElsewhere": "別の Codex ウィンドウ、ターミナル、またはチャットでこの会話が開かれています。そちらを閉じてから、もう一度お試しください。",
-        "conversationHeldByOrcaServer": "Orca 自身の Codex サーバーでこの会話がまだ開かれています。他の Codex チャットを閉じて 2 分ほど待ってから、もう一度お試しください。",
+        "conversationHeldByOrcaServer": "Kairo 自身の Codex サーバーでこの会話がまだ開かれています。他の Codex チャットを閉じて 2 分ほど待ってから、もう一度お試しください。",
         "sessionBackendChanged": "Antigravity のサインイン状態が変わったため、このチャットは以前のメッセージを含む新しい会話で続行します。",
         "sessionReplacedForMcpServers": "保存された会話の MCP サーバー設定が古くなっている可能性があるため、このチャットは以前のメッセージを引き継いで新しい会話で続行します。",
         "sessionRestoredWithHistory": "{{agent}} は以前のセッションを再開できなかったため、このチャットは以前のメッセージを含む新しい会話で続行します。",
@@ -22346,7 +22346,7 @@
         "uploadTooLarge": "{{name}} は大きすぎます（上限 {{limit}}）",
         "uploadMissing": "{{name}} が見つかりません",
         "uploadUnreadable": "{{name}} を読み取れません",
-        "uploadWslOffline": "{{name}} を添付できません: Orca は {{distro}} 内のこのプロジェクトを Windows から開かなくなりました。先にファイルを Windows のフォルダーにコピーしてください。",
+        "uploadWslOffline": "{{name}} を添付できません: Kairo は {{distro}} 内のこのプロジェクトを Windows から開かなくなりました。先にファイルを Windows のフォルダーにコピーしてください。",
         "uploadOldHost": "{{host}} はファイルを受信できません。そのホストの Kairo を更新してください。",
         "uploadMoreNotAttached": "ほかに {{count}} 件のファイルを添付できませんでした",
         "botCount_one": "{{count}} 個のボット",
@@ -22783,7 +22783,7 @@
         "forkedFromUnknown": "別のチャットから分岐",
         "forkedFromSchedules": "スケジュールされたタスクは元のチャットに残っています。",
         "antigravityOutdated": "Antigravity CLI が 1.5.15 より古いため、このチャットがアイドル状態になるとバックグラウンドのサブ Agent が停止される可能性があり、終了したバックグラウンドコマンドは次のメッセージを送るまで表示されないことがあります。\"agy update\" を実行してから、新規チャットを開始してください。",
-        "dshSandboxKept": "このチャットは DeepSeek Harness のサンドボックスがオンの状態で保存されたため、コマンドとファイルの変更はサンドボックス内で開始されます。フルアクセスでは、サンドボックス外で実行するリクエストを Orca が自動的に承認します。サンドボックスなしで作業するには、新規チャットを開始してください。",
+        "dshSandboxKept": "このチャットは DeepSeek Harness のサンドボックスがオンの状態で保存されたため、コマンドとファイルの変更はサンドボックス内で開始されます。フルアクセスでは、サンドボックス外で実行するリクエストを Kairo が自動的に承認します。サンドボックスなしで作業するには、新規チャットを開始してください。",
         "antigravityUpdated": "Antigravity CLI を更新しました。新しいバージョンを使うには新規チャットを開始してください。",
         "orcaStopReboot": "この応答の処理中に {{machine}} が再起動しました。",
         "orcaStopRebootUnnamed": "この応答の処理中にリモートサーバーが再起動しました。",
@@ -23012,7 +23012,7 @@
         "folderUnavailable": "このコンピュータではフォルダー {{value0}} を開けません",
         "orcaBrowserFailed": "Kairo ブラウザで {{value0}} を開けませんでした",
         "movedProjectFile": "{{file}} はここでは開けません: {{project}} は {{distro}} に移動されました。移動先のプロジェクトからファイルを開いてください。",
-        "movedProjectUnavailable": "{{project}} は {{distro}} に移動されましたが、Orca はそこで見つけられません。"
+        "movedProjectUnavailable": "{{project}} は {{distro}} に移動されましたが、Kairo はそこで見つけられません。"
       },
       "contextUsage": {
         "label": "コンテキスト {{used}} / {{window}} トークン、{{percent}}% 使用済み",
@@ -23115,7 +23115,7 @@
         "connecting": "{{distro}} に接続しています…",
         "startFailed": "{{distro}} を起動できませんでした。設定 → リモート Kairo サーバーで確認してください。",
         "startFailedTitle": "{{distro}} を起動できませんでした",
-        "startFailedNext": "設定 → リモート Orca サーバーで確認してください。",
+        "startFailedNext": "設定 → リモート Kairo サーバーで確認してください。",
         "unverifiable": "Kairo は {{distro}} が実行中かどうかを確認できませんでした",
         "startToSend": "送信するには {{distro}} を起動してください。",
         "startToLoad": "{{distro}} を起動して読み込む",
@@ -23152,8 +23152,8 @@
         "restoreFilesLabel": "ワークスペースのファイルも巻き戻す",
         "restoreFilesDescription": "このターン以降の Agent および手動によるファイル編集を元に戻します。",
         "checkingSnapshot": "ファイルスナップショットを確認中…",
-        "folderUnverified": "Orca はこのドライブの参照先を確認できませんでした。何も変更されていません。もう一度お試しください。繰り返し発生する場合は、Orca を再起動するか更新してください。",
-        "folderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Orca は確認できません。何も変更されていません。",
+        "folderUnverified": "Kairo はこのドライブの参照先を確認できませんでした。何も変更されていません。もう一度お試しください。繰り返し発生する場合は、Kairo を再起動するか更新してください。",
+        "folderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Kairo は確認できません。何も変更されていません。",
         "checkpointUnavailable": "このメッセージのファイルスナップショットは利用できなくなっています。変更は行われていません。",
         "workspaceBusy": "このワークスペースで別のチャットが実行中です。ファイルを巻き戻すには先に停止するか、ファイル変更を保持してください。",
         "gitIndexLocked": "このワークスペースで Git が使用中です（.git/index.lock がロックされています）。他の Git 操作が完了してから、もう一度お試しください。",
@@ -23162,8 +23162,8 @@
         "unavailableWorkspaceBusy": "このワークスペースで別のチャットが実行中です。ファイルを巻き戻すには先に停止してください。",
         "unavailableCaptureFailed": "このメッセージのファイルスナップショットを保存できませんでした。",
         "unavailableNoCheckpoint": "このメッセージのファイルスナップショットは保存されていません。",
-        "unavailableFolderUnverified": "Orca はこのドライブの参照先を確認できませんでした。もう一度お試しください。繰り返し発生する場合は、Orca を再起動するか更新してください。",
-        "unavailableFolderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Orca は確認できません。",
+        "unavailableFolderUnverified": "Kairo はこのドライブの参照先を確認できませんでした。もう一度お試しください。繰り返し発生する場合は、Kairo を再起動するか更新してください。",
+        "unavailableFolderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Kairo は確認できません。",
         "unavailableExpired": "このメッセージのファイルスナップショットは利用できなくなっています。",
         "filesRestoreFailedAfterRewind": "チャットは巻き戻されましたが、ワークスペースファイルを復元できませんでした。ディスク上のファイル変更は保持されています。",
         "filesPartlyRestored": "チャットは巻き戻されましたが、{{folder}} のファイルは一部しか復元されていない可能性があります。以前のファイルのバックアップは {{backupDir}} に保持されています。",
@@ -23432,7 +23432,7 @@
         "unavailable": "プレビューは利用できません。",
         "retry": "再試行",
         "retryKeyHint": "プレビューは利用できません。{{key}} を押して再試行してください。",
-        "bareReferencesStopped": "Orca は #123 のような番号をリンクしなくなりました",
+        "bareReferencesStopped": "Kairo は #123 のような番号をリンクしなくなりました",
         "stopLinkingBareReferences": "#123 のような番号でこのプレビューを表示しない"
       },
       "webPeek": {
@@ -25201,8 +25201,8 @@
         }
       },
       "hostScope": {
-        "usageDataThisComputer": "このスイッチはこのコンピューターだけに適用されます。Orca が WSL または SSH 経由でセットアップしたサーバーは、匿名の使用状況データを自分では送信しません。Orca アプリを実行している別のコンピューターには、専用のスイッチがあります。",
-        "diagnosticsThisComputer": "このファイルの対象はこのコンピューターの Orca で、{{host}} の Orca は含まれません。",
+        "usageDataThisComputer": "このスイッチはこのコンピューターだけに適用されます。Kairo が WSL または SSH 経由でセットアップしたサーバーは、匿名の使用状況データを自分では送信しません。Kairo アプリを実行している別のコンピューターには、専用のスイッチがあります。",
+        "diagnosticsThisComputer": "このファイルの対象はこのコンピューターの Kairo で、{{host}} の Kairo は含まれません。",
         "loadFailed": "このホストの設定を読み込めませんでした。",
         "updateHostToChange": "この設定を変更するには、{{host}} の Kairo を更新してください。",
         "updateFailed": "{{host}} の設定を更新できませんでした。",
@@ -25478,9 +25478,9 @@
           "pathGroup": "スマートフォンから {{host}} への接続方法",
           "relayDescription": "スマートフォンはモバイル回線または任意の Wi‑Fi を利用できます。{{host}} の Orca アカウントを使用します。",
           "relayNotEntitled": "{{host}} がサインインしている Orca アカウントには Orca Relay が含まれていません。",
-          "relayOnlyNote": "Relay のみ: {{host}} は自身からの接続のみを待ち受けているため、スマートフォンは Orca Relay 経由で接続します。",
+          "relayOnlyNote": "Relay のみ: {{host}} は自身からの接続のみを待ち受けているため、スマートフォンは Kairo Relay 経由で接続します。",
           "relaySignedOutTitle": "Relay を使用するには、{{host}} で Orca にサインインする必要があります。",
-          "signInHost": "{{host}} で Orca にサインイン",
+          "signInHost": "{{host}} で Kairo にサインイン",
           "signInWaiting": "ブラウザでサインインを承認してください。確認コード: {{code}}",
           "terminalFallback": "それまでは、{{host}} のターミナルで次を実行してください:",
           "title": "スマートフォンを {{host}} にペアリング",
@@ -25499,7 +25499,7 @@
           "confirmCode": "ブラウザで <userCode>{{code}}</userCode> を確認してください。",
           "signIn": "サインイン",
           "signInAgain": "もう一度サインイン",
-          "mobileGroupHeader": "スマートフォンから直接アクセスするには、各 WSL ホストで Orca にサインインしてください。",
+          "mobileGroupHeader": "スマートフォンから直接アクセスするには、各 WSL ホストで Kairo にサインインしてください。",
           "mobileSignedOutShort": "サインアウト済み",
           "mobileExpiredShort": "サインイン期限切れ",
           "mobileUpdateFirstShort": "先に Kairo を更新",
@@ -26863,16 +26863,16 @@
       "addErrors": {
         "alreadyAdded": "{{distro}} はすでにホストです。",
         "distroStopped": "一覧の読み取り後に {{distro}} が停止しました。「起動して追加」を選択して起動してください。",
-        "distroStoppedInSetUp": "Orca がセットアップしている間に {{distro}} が停止しました。もう一度追加すると起動します。",
+        "distroStoppedInSetUp": "Kairo がセットアップしている間に {{distro}} が停止しました。もう一度追加すると起動します。",
         "distroUnverifiable": "WSL から {{distro}} が実行中かどうかの応答がありませんでした。一覧を更新するか、ダイアログから追加してください（必要に応じて起動します）。",
         "distroListUnavailable": "インストール済みの WSL ディストリビューションの一覧を Windows から取得できませんでした。しばらくしてからもう一度お試しください。",
         "wsl1": "{{distro}} は Kairo がサポートを終了した WSL 1 を使用しています。Windows のターミナルで次のコマンドを実行し、WSL 2 に変換してください: {{command}}",
         "notRegistered": "{{distro}} はインストール済みの WSL ディストリビューションではありません。Windows のターミナルで {{command}} を実行してインストール済みのものを確認するか、再インストールしてからやり直してください。",
         "sshManaged": "{{distro}} ではすでに「{{server}}」の Kairo サーバーが実行されており、このコンピュータは SSH 経由で接続しています。先にそのサーバーを削除してください。WSL ホストへの移行はまだサポートされていません。",
-        "nodeDownload": "Orca は {{distro}} ホスト用の Node.js をダウンロードできませんでした。ネットワークまたはプロキシを確認するか、Node.js のダウンロードミラーを設定してください。",
-        "nodeDownloadMirrorTried": "Orca は {{distro}} ホスト用の Node.js をダウンロードできませんでした。Node.js のダウンロードミラーからもダウンロードできませんでした。ネットワークまたはプロキシ、ミラーの設定を確認してください。",
-        "diskFull": "{{distro}} には Orca のサーバー用の空きディスク容量が足りません。{{distro}} の空き容量を増やしてから、もう一度お試しください。",
-        "nodeDownloadNoMirror": "Orca は {{distro}} ホスト用の Node.js をダウンロードできませんでした。ネットワークまたはプロキシを確認してから、もう一度お試しください。"
+        "nodeDownload": "Kairo は {{distro}} ホスト用の Node.js をダウンロードできませんでした。ネットワークまたはプロキシを確認するか、Node.js のダウンロードミラーを設定してください。",
+        "nodeDownloadMirrorTried": "Kairo は {{distro}} ホスト用の Node.js をダウンロードできませんでした。Node.js のダウンロードミラーからもダウンロードできませんでした。ネットワークまたはプロキシ、ミラーの設定を確認してください。",
+        "diskFull": "{{distro}} には Kairo のサーバー用の空きディスク容量が足りません。{{distro}} の空き容量を増やしてから、もう一度お試しください。",
+        "nodeDownloadNoMirror": "Kairo は {{distro}} ホスト用の Node.js をダウンロードできませんでした。ネットワークまたはプロキシを確認してから、もう一度お試しください。"
       },
       "statusDetails": {
         "runningListUnavailable": "Windows からディストリビューションの実行状態が報告されませんでした。",
@@ -26890,27 +26890,27 @@
         "restartGaveUp_one": "{{count}} 回試行しましたが、{{distro}} の Kairo サーバーを再起動できませんでした",
         "installLockWait_one": "このディストリビューションで別の Kairo インストールが完了するのを待機しています。完了しない場合、約 {{count}} 分後に Kairo が処理を引き継ぎます。",
         "installLockWaitGivesUp_one": "このディストリビューションで別の Kairo インストールが完了するのを待機しています。完了しない場合、約 {{count}} 分後に待機を終了します。",
-        "downloadingNode": "Orca のサーバーに必要な Node.js をダウンロード中です。接続が遅い場合は数分かかることがあります。",
-        "downloadingNodeSized": "Orca のサーバーに必要な Node.js（{{mb}} MB）をダウンロード中です。接続が遅い場合は数分かかることがあります。",
-        "setAsideServerRunning": "{{distro}} で Orca サーバーがまだ実行中です（プロセス {{pid}}）。{{distro}} に接続しているほかの Orca をすべて閉じてください。サーバーが実行され続ける場合は、{{distro}} で `kill {{pid}}` を実行して停止してください。開いているターミナルと Agent も終了します。その後、もう一度お試しください。",
+        "downloadingNode": "Kairo のサーバーに必要な Node.js をダウンロード中です。接続が遅い場合は数分かかることがあります。",
+        "downloadingNodeSized": "Kairo のサーバーに必要な Node.js（{{mb}} MB）をダウンロード中です。接続が遅い場合は数分かかることがあります。",
+        "setAsideServerRunning": "{{distro}} で Kairo サーバーがまだ実行中です（プロセス {{pid}}）。{{distro}} に接続しているほかの Kairo をすべて閉じてください。サーバーが実行され続ける場合は、{{distro}} で `kill {{pid}}` を実行して停止してください。開いているターミナルと Agent も終了します。その後、もう一度お試しください。",
         "setAsidePortHere": "{{distro}} のプログラムがポート {{port}} を使用しています。閉じてから、もう一度お試しください。",
         "setAsidePortOtherDistro": "別の WSL ディストリビューションのプログラムがポート {{port}} を使用しています。閉じてから、もう一度お試しください。",
         "setAsidePortInUse": "{{distro}} または別の WSL ディストリビューションのプログラムがポート {{port}} を使用しています。閉じてから、もう一度お試しください。",
-        "setAsideHolderUnproven": "このデータを最後に使用したサーバーが停止したことを Orca が確認できません。{{distro}} に接続しているほかの Orca をすべて閉じてから、もう一度お試しください。",
-        "setAsideOtherDisk": "{{distro}} の Orca データは、別のディストリビューションが使用している可能性のある別のディスクにあります。{{folder}} をディストリビューション自身のディスクに移動してから、もう一度お試しください。",
-        "setAsideNoNetworkList": "Orca は {{distro}} を確認できませんでした: ネットワーク接続を読み取れませんでした。何も変更されていません。繰り返し発生する場合は、Windows で `wsl --shutdown` を試してから、もう一度接続してください。他のすべてのディストリビューションと Docker Desktop も停止します。",
-        "setAsideNoProcessList": "Orca は {{distro}} を確認できませんでした: 実行中のプログラムを読み取れませんでした。何も変更されていません。繰り返し発生する場合は、Windows で `wsl --shutdown` を試してから、もう一度接続してください。他のすべてのディストリビューションと Docker Desktop も停止します。",
-        "setAsideContainer": "Orca は {{distro}} を確認できませんでした: Orca がコンテナ内でも実行されています。何も変更されていません。コンテナ内の Orca を閉じてから、もう一度お試しください。",
-        "setAsideUnanswered": "Orca は {{distro}} を確認できませんでした: 以前のサーバーから明確な応答がありませんでした。何も変更されていません。{{distro}} に接続している他の Orca をすべて閉じてから、もう一度お試しください。それでも解決しない場合は、Windows で `wsl --shutdown` を実行してから、もう一度接続してください。他のすべてのディストリビューションと Docker Desktop も停止します。",
-        "setAsideMoveFailed": "Orca は {{distro}} を確認できませんでした: 古いファイルを移動できませんでした。何も変更されていません。ディスクに空きがあり、読み取り専用でないことを確認してから、もう一度お試しください。",
-        "setAsideUnfinished": "Orca は {{distro}} を確認できませんでした: 確認中に変化がありました。何も変更されていません。もう一度お試しください。"
+        "setAsideHolderUnproven": "このデータを最後に使用したサーバーが停止したことを Kairo が確認できません。{{distro}} に接続しているほかの Kairo をすべて閉じてから、もう一度お試しください。",
+        "setAsideOtherDisk": "{{distro}} の Kairo データは、別のディストリビューションが使用している可能性のある別のディスクにあります。{{folder}} をディストリビューション自身のディスクに移動してから、もう一度お試しください。",
+        "setAsideNoNetworkList": "Kairo は {{distro}} を確認できませんでした: ネットワーク接続を読み取れませんでした。何も変更されていません。繰り返し発生する場合は、Windows で `wsl --shutdown` を試してから、もう一度接続してください。他のすべてのディストリビューションと Docker Desktop も停止します。",
+        "setAsideNoProcessList": "Kairo は {{distro}} を確認できませんでした: 実行中のプログラムを読み取れませんでした。何も変更されていません。繰り返し発生する場合は、Windows で `wsl --shutdown` を試してから、もう一度接続してください。他のすべてのディストリビューションと Docker Desktop も停止します。",
+        "setAsideContainer": "Kairo は {{distro}} を確認できませんでした: Kairo がコンテナ内でも実行されています。何も変更されていません。コンテナ内の Kairo を閉じてから、もう一度お試しください。",
+        "setAsideUnanswered": "Kairo は {{distro}} を確認できませんでした: 以前のサーバーから明確な応答がありませんでした。何も変更されていません。{{distro}} に接続している他の Kairo をすべて閉じてから、もう一度お試しください。それでも解決しない場合は、Windows で `wsl --shutdown` を実行してから、もう一度接続してください。他のすべてのディストリビューションと Docker Desktop も停止します。",
+        "setAsideMoveFailed": "Kairo は {{distro}} を確認できませんでした: 古いファイルを移動できませんでした。何も変更されていません。ディスクに空きがあり、読み取り専用でないことを確認してから、もう一度お試しください。",
+        "setAsideUnfinished": "Kairo は {{distro}} を確認できませんでした: 確認中に変化がありました。何も変更されていません。もう一度お試しください。"
       },
       "setAside": {
         "button": "古いサーバーファイルを退避…",
         "accessibleLabel": "{{distro}} の古いサーバーファイルを退避…",
-        "needed": "{{distro}} の以前のサーバーが停止したかどうかを Orca が判断できません。",
+        "needed": "{{distro}} の以前のサーバーが停止したかどうかを Kairo が判断できません。",
         "title": "古いサーバーファイルを退避しますか？",
-        "description": "{{distro}} の以前のサーバーが停止したかどうかを Orca が判断できません。停止している場合、Orca はそのサーバーが残したファイルを退避して接続します。何も削除されず、実行中のものも停止されません。",
+        "description": "{{distro}} の以前のサーバーが停止したかどうかを Kairo が判断できません。停止している場合、Kairo はそのサーバーが残したファイルを退避して接続します。何も削除されず、実行中のものも停止されません。",
         "cancel": "キャンセル",
         "action": "退避して接続"
       }
@@ -27013,11 +27013,11 @@
       "existingWhy": "{{distro}} はすでにホストとして実行中のため、Git、ファイル、ターミナルが Windows のファイル共有を経由せず、Linux 上でネイティブに動作します。",
       "existingAccept": "ホストに追加",
       "foldersNotAdded_other": "{{count}} 個の WSL フォルダーを追加できませんでした",
-      "foldersNotAddedWhy": "1 つずつ追加してください。Orca がそれぞれのホストを提示します。",
+      "foldersNotAddedWhy": "1 つずつ追加してください。Kairo がそれぞれのホストを提示します。",
       "hostOnlyExistingTitle": "このフォルダーを {{distro}} ホストに追加",
-      "hostOnlyExistingWhy": "Orca は Windows から WSL フォルダーを開かなくなりました。",
+      "hostOnlyExistingWhy": "Kairo は Windows から WSL フォルダーを開かなくなりました。",
       "hostOnlyTitle": "このフォルダーを追加するには {{distro}} をホストとして実行してください",
-      "hostOnlyWhy": "Orca は Windows から WSL フォルダーを開かなくなりました。ホストでは、Git、ファイル、ターミナルが Linux 内で実行されます。"
+      "hostOnlyWhy": "Kairo は Windows から WSL フォルダーを開かなくなりました。ホストでは、Git、ファイル、ターミナルが Linux 内で実行されます。"
     },
     "hiddenProjects": {
       "hidden": "{{name}} を非表示にしました",
@@ -27103,7 +27103,7 @@
     },
     "botWindow": {
       "offlineNotice": "ホストがオフラインです。再接続されるまで操作できません。",
-      "hostFullNotice": "{{bot}} のコンピュータは接続数の上限に達しています。Orca が引き続き接続を試みます。",
+      "hostFullNotice": "{{bot}} のコンピュータは接続数の上限に達しています。Kairo が引き続き接続を試みます。",
       "offlineBot": "オフラインのボット"
     },
     "tabWindow": {
@@ -27456,7 +27456,7 @@
       "missingMember": "{{name}} は利用できません",
       "loadingOverview": "リポジトリを確認中…",
       "selectRepo": "リポジトリを選択",
-      "repoNotLoaded": "このリポジトリのチェックアウトはまだ Orca に読み込まれていません。"
+      "repoNotLoaded": "このリポジトリのチェックアウトはまだ Kairo に読み込まれていません。"
     },
     "sectionAgentStarted": "{{value0}} で開始しました",
     "actionSaveFailed": "この操作を保存できませんでした。設定でもう一度保存してください。",
@@ -27481,7 +27481,7 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} が認証されていません。次の手順: この環境で {{command}} を実行してください。",
       "authRequiredVariable": "{{providerName}} が認証されていません。次の手順: この環境で {{variable}} を設定してください。",
-      "authRequiredGitea": "Gitea が認証されていません。次の手順：この環境（macOS と Linux ではシェルのプロファイル）で ORCA_GITEA_TOKEN を設定し、Orca を再起動してください。「設定 > 連携」には Gitea サーバー URL のみを入力してください（または ORCA_GITEA_API_BASE_URL を設定してください）。",
+      "authRequiredGitea": "Gitea が認証されていません。次の手順：この環境（macOS と Linux ではシェルのプロファイル）で ORCA_GITEA_TOKEN を設定し、Kairo を再起動してください。「設定 > 連携」には Gitea サーバー URL のみを入力してください（または ORCA_GITEA_API_BASE_URL を設定してください）。",
       "authRequiredBitbucket": "Bitbucket が認証されていません。次の手順: 設定 > 連携 で Bitbucket を接続するか、この環境で ORCA_BITBUCKET_* を設定してください。",
       "signInHintCommand": "この環境で {{command}} を実行してください",
       "signInHintVariable": "この環境で {{variable}} を設定してください",
@@ -27780,9 +27780,9 @@
     }
   },
   "rendererRecovery": {
-    "restart": "Orca を再起動",
-    "restartDetail": "再試行しても解決しない場合は、Orca を再起動してください。再起動すると、Orca のすべてのウィンドウが閉じます。",
-    "restartFailed": "Orca を再起動できませんでした。もう一度試すか、Orca を終了してから開き直してください。",
+    "restart": "Kairo を再起動",
+    "restartDetail": "再試行しても解決しない場合は、Kairo を再起動してください。再起動すると、Kairo のすべてのウィンドウが閉じます。",
+    "restartFailed": "Kairo を再起動できませんでした。もう一度試すか、Kairo を終了してから開き直してください。",
     "reload": "リロード",
     "copyCommands": "コピーコマンド",
     "quit": "やめる",
@@ -27955,8 +27955,8 @@
     "noMainSessions": "この一覧にメインセッションはありません",
     "noSubagents": "この一覧にサブ Agent はありません",
     "showAllSessions": "すべてのセッションを表示",
-    "includesOrcaWorkers": "Orca ワーカーを含む",
-    "orcaWorker": "Orca ワーカー",
+    "includesOrcaWorkers": "Kairo ワーカーを含む",
+    "orcaWorker": "Kairo ワーカー",
     "codexSubagent": "サブ Agent",
     "sessionAccount": "アカウント",
     "sessionAccountUnknown": "不明",
@@ -28355,7 +28355,7 @@
       "errors": {
         "ownerSilent": "このサインインを開始したデバイスが応答しなくなりました。",
         "superseded": "このホスト上でアカウントが変更されたため、サインインが中止されました。やり直してください。",
-        "noPrompt": "サーバーのログインコマンドが1分以内にサインインリンクを表示しませんでした。サーバーの Orca を更新してから、もう一度お試しください。",
+        "noPrompt": "サーバーのログインコマンドが1分以内にサインインリンクを表示しませんでした。サーバーの Kairo を更新してから、もう一度お試しください。",
         "failed": "サインインに失敗しました。もう一度お試しください。"
       }
     },
@@ -28388,7 +28388,7 @@
     },
     "automaticSwitchReason": {
       "noOtherAccount": "{{agent}} の使用量が上限に達しました。保存されている {{agent}} アカウントは 1 つだけのため、切り替え先がありません。",
-      "noOtherCodexAccount": "{{agent}} の使用量が上限に達しましたが、切り替え先となる保存済みの {{agent}} アカウントが他にありません。自動切り替えの対象は Orca に保存されたアカウントのみで、「システムのデフォルト」には切り替わりません。",
+      "noOtherCodexAccount": "{{agent}} の使用量が上限に達しましたが、切り替え先となる保存済みの {{agent}} アカウントが他にありません。自動切り替えの対象は Kairo に保存されたアカウントのみで、「システムのデフォルト」には切り替わりません。",
       "allCoolingDown": "保存されているすべての {{agent}} アカウントが使用量の上限に達しています。いずれかがリセットされると、このチャットは自動的に続行します。",
       "allCoolingDownModel": "保存されているすべての {{agent}} アカウントが {{model}} の使用量の上限に達しています。いずれかがリセットされると、このチャットは自動的に続行します。",
       "allCoolingDownUnnamedModel": "保存されているすべての {{agent}} アカウントがこのモデルの使用量の上限に達しています。いずれかがリセットされると、このチャットは自動的に続行します。",
@@ -28403,7 +28403,7 @@
     "automaticSwitch": {
       "saveFailed": "アカウントの自動切り替え設定を保存できませんでした",
       "title": "アカウントを自動で切り替え",
-      "codexSystemDefaultNote": "自動切り替えの対象は Orca に保存されたアカウントのみです。"
+      "codexSystemDefaultNote": "自動切り替えの対象は Kairo に保存されたアカウントのみです。"
     },
     "pause": {
       "pause": "このアカウントを自動切り替えの対象から一時的に除外",
@@ -28557,8 +28557,8 @@
       "failed": "ペインを新規タブに移動できませんでした。",
       "pending": "ペインを移動中… 入力は一時停止中です。",
       "toTabFailed": "ペインをこのタブに移動できませんでした。",
-      "unconfirmed": "Orca はペインの移動を確認できませんでした。再試行する前にタブを確認してください。",
-      "draftsUnavailable": "保存されたチャットの下書きを Orca が読み込むまで、このペインは移動できません。"
+      "unconfirmed": "Kairo はペインの移動を確認できませんでした。再試行する前にタブを確認してください。",
+      "draftsUnavailable": "保存されたチャットの下書きを Kairo が読み込むまで、このペインは移動できません。"
     },
     "paneTopBanner": {
       "openNewTerminal": "新規ターミナルを開く",
@@ -28580,7 +28580,7 @@
     },
     "manualRecoveryBanner": {
       "title": "このターミナルは応答しなくなりました",
-      "body": "Orca は過去数分間にすでに何度か再接続しました。"
+      "body": "Kairo は過去数分間にすでに何度か再接続しました。"
     },
     "newerDaemonBanner": {
       "failedTitle": "このターミナルを再度開けませんでした",
@@ -28677,7 +28677,7 @@
       "newTabRun": "タブバーからは必ず新しいターミナルでこのコマンドを実行します。"
     },
     "unkeptTerminalsBanner": {
-      "title": "Orca を終了すると、新しいターミナルも終了します",
+      "title": "Kairo を終了すると、新しいターミナルも終了します",
       "body": "このコンピュータのターミナルサービスは、新しいターミナルを実行し続けることができません。修正するにはサービスを再起動してください。再起動すると、開いているターミナルと Agent も終了します。",
       "restart": "サービスを再起動",
       "dismiss": "閉じる"
@@ -28898,8 +28898,8 @@
   "projectViews": {
     "hiddenByRepoScope": "リポジトリの範囲により {{count}} 件を非表示",
     "empty": {
-      "unmatchedRepos_other": "リポジトリが Orca に追加されていないか、GitHub のリモートと照合できなかったため、{{count}} 件の項目が非表示になっています。",
-      "unselectedRepos_other": "リポジトリが Orca で選択されていないため、{{count}} 件の項目が非表示になっています。"
+      "unmatchedRepos_other": "リポジトリが Kairo に追加されていないか、GitHub のリモートと照合できなかったため、{{count}} 件の項目が非表示になっています。",
+      "unselectedRepos_other": "リポジトリが Kairo で選択されていないため、{{count}} 件の項目が非表示になっています。"
     },
     "layout": {
       "board": "ボード",
@@ -29016,7 +29016,7 @@
     "protectedBranchLabel": "保護済み",
     "unverifiedBranchLabel": "デフォルト不明",
     "protectedBranchDescription": "このブランチは保護されています。",
-    "unverifiedBranchDescription": "Orca はデフォルトブランチを確認できませんでした。",
+    "unverifiedBranchDescription": "Kairo はデフォルトブランチを確認できませんでした。",
     "preservedBranchDescription": "Git が安全に削除できませんでした。",
     "detachedCommitsWorkspaceTitle": "ワークスペースを削除し、コミットを保存しました",
     "detachedCommitsWorktreeTitle": "ワークツリーを削除し、コミットを保存しました",
@@ -29862,7 +29862,7 @@
       "gitMissing": "Git for Windows がインストールされていません。git-scm.com からインストールしてから、もう一度お試しください。",
       "wslWorktrees": "これらのワークスペースは WSL の Git で作成されたため、Git for Windows では読み取れません: {{paths}}。「修復」を選ぶと、参照先が Windows のパスに変わります。その後は、Git for Windows で作成したワークスペースと同様に、WSL のターミナルから git で使用できなくなります。代わりに、これらのワークスペースを削除するか、このプロジェクトで WSL の Git を使い続けることもできます。",
       "worktreeFolder": "このプロジェクトの新しいワークスペースは WSL 内に作成するよう設定されています。先にこのプロジェクトの設定で、Windows ドライブ上のフォルダーを選択してください。",
-      "worktreeLinksUnreadable": "Orca は {{path}} にあるこのリポジトリのワークツリー記録を読み取れなかったため、切り替えませんでした。フォルダーにアクセスできることを確認してから、もう一度お試しください。"
+      "worktreeLinksUnreadable": "Kairo は {{path}} にあるこのリポジトリのワークツリー記録を読み取れなかったため、切り替えませんでした。フォルダーにアクセスできることを確認してから、もう一度お試しください。"
     },
     "wslWorktreesOnWindows": "WSL の Git がリンクしたため、Git for Windows はこれらのワークスペースを読み取れません: {{paths}}。「修復」を選んで Windows のパスを参照させてください。WSL の Git も引き続き使う場合、プロジェクトと同じドライブにあるものでは動作しますが、別のドライブにあるものでは動作しません。その後、WSL の Git 独自のワークツリー クリーンアップで削除される場合があります。",
     "legacyDescription": "このプロジェクトの Git は Windows 上で実行されます（ワークスペースコマンドは {{distro}} 内で実行）。すべてに同じ Git を選択してください。ターミナルと Agent は引き続き {{distro}} 内で動作します。",
@@ -29883,7 +29883,7 @@
     "project": {
       "title": "{{name}} を Windows で実行",
       "why": "{{name}} は Windows ドライブ上にありますが、{{distro}} で実行されています。Orca はこのサポートを終了するため、Windows で実行してください (推奨)。Agentは Windows で再度サインインが必要になる場合があります。",
-      "whyMixed": "Orca は {{name}} の Git をすでに Windows で実行していますが、Agent とターミナルは {{distro}} で起動しています。Orca はこの混在構成のサポートを終了します。これらも Windows で実行する（推奨）か、プロジェクトを {{distro}} にクローンしてそこに置いてください。Windows で Agent に再度サインインが必要になる場合があります。",
+      "whyMixed": "Kairo は {{name}} の Git をすでに Windows で実行していますが、Agent とターミナルは {{distro}} で起動しています。Kairo はこの混在構成のサポートを終了します。これらも Windows で実行する（推奨）か、プロジェクトを {{distro}} にクローンしてそこに置いてください。Windows で Agent に再度サインインが必要になる場合があります。",
       "ownTerminal": "{{distro}} のターミナルは引き続き自分で開けます。",
       "cloneOffer": "{{distro}} で作業を続けるには、代わりにリポジトリをそこにクローンしてください。コミットしていない変更はコピーされません。",
       "cloneLater": "{{distro}} で作業を続けるには、設定で WSL ホストとして追加し、そこにリポジトリをクローンしてください。コミットしていない変更はコピーされません。",
@@ -29919,7 +29919,7 @@
     "leaveDefault": "WSL は再選択できません。代わりに各プロジェクトを WSL ホストに追加できます。デフォルトを使用しているプロジェクトも WSL から切り替わります。"
   },
   "wslDriveUnc": {
-    "opensThroughWsl": "当面、Orca はこのプロジェクトを再び WSL 経由で開きます。",
+    "opensThroughWsl": "当面、Kairo はこのプロジェクトを再び WSL 経由で開きます。",
     "chatsBusy": "このプロジェクトの一部のチャットが作業中です。完了を待つか停止してから、もう一度お試しください。",
     "label": "場所",
     "description": "Kairo はこのプロジェクトを WSL 経由で開いています。代わりに {{drivePath}} で開いてください。Git が Windows 上で実行されるため、ここではずっと高速になります。ターミナルと Agent は {{distro}} のままです。",
@@ -30140,8 +30140,8 @@
       "appIconImage": "アプリアイコン画像"
     },
     "pet": {
-      "openOrca": "Orca を開く",
-      "moveInside": "Orca ウィンドウ内に戻す",
+      "openOrca": "Kairo を開く",
+      "moveInside": "Kairo ウィンドウ内に戻す",
       "hide": "ペットを非表示"
     }
   },
@@ -30373,14 +30373,14 @@
       "blockedOtherRepo": "{{path}}（現在、このフォルダーには別のリポジトリのワークツリーがあります）",
       "blockedWindowsGit": "すべてのワークツリーが修復可能である必要があります。次のワークツリーは修復できません。{{list}}。フォルダーがなくなったものは、プロジェクト内で Git for Windows を使い、git worktree remove --force の後にそのパスを指定して実行してください。それ以外は、同じ場所で git worktree list の出力を確認してください。その後、もう一度「修復」を選択してください。",
       "blockedWslGit": "すべてのワークツリーが修復可能である必要があります。次のワークツリーは修復できません。{{list}}。フォルダーがなくなったものは、WSL からプロジェクト内で git worktree remove --force の後にそのパスを指定して実行してください。それ以外は、同じ場所で git worktree list の出力を確認してください。その後、もう一度「修復」を選択してください。",
-      "recordsUnreadable": "Orca は {{path}} にあるこのリポジトリのワークツリー記録を読み取れませんでした。フォルダーにアクセスできることを確認してから、もう一度「修復」を選択してください。",
+      "recordsUnreadable": "Kairo は {{path}} にあるこのリポジトリのワークツリー記録を読み取れませんでした。フォルダーにアクセスできることを確認してから、もう一度「修復」を選択してください。",
       "partial": "一部のワークツリーのリンクは修復しましたが、次のリンクは修復できていません: {{paths}}。もう一度「修復」を選択してください。",
       "done": "ワークツリーのリンクを修復しました。",
       "failed": "Kairo はこれらのワークツリーを修復できませんでした。何も削除されていません。git worktree list で確認してから、もう一度お試しください。",
       "skipped": "WSL 内にあるため、修復ではこれらの変更を行いませんでした: {{paths}}",
       "skippedOnWindows": "修復ではこれらの変更を行いませんでした。WSL 内にあるか、WSL が別のパスとして扱っていたドライブ上にあります: {{paths}}",
       "doneExceptSome": "一部のワークツリーリンクを修復しました",
-      "notRepairedUnreadable": "次の項目を修復できませんでした: {{list}}。Orca がアクセスできないフォルダーは、ドライブを接続するか権限を確認してから、もう一度「修復」を選んでください。",
+      "notRepairedUnreadable": "次の項目を修復できませんでした: {{list}}。Kairo がアクセスできないフォルダーは、ドライブを接続するか権限を確認してから、もう一度「修復」を選んでください。",
       "notRepaired": "次の項目を修復できませんでした: {{list}}。",
       "otherHost": "修復はこのコンピュータ上のプロジェクトでのみ使用できます。このプロジェクトは別のホストにリンクされています。"
     },
@@ -30430,7 +30430,7 @@
       "automationsPendingMany": "{{n}} 件のオートメーションがホスト上で一時的にオフになっています。Kairo はホストに再びオンにするよう要求し続けます。",
       "reset": "移動は停止し、すべて元に戻されました。プロジェクトは以前と同じようにこのコンピュータで動作します。一時停止したターミナルは、開くと再び開始されます。",
       "resetReason": "停止した理由: {{detail}}",
-      "resetHostNotProven": "{{distro}} の Orca サーバーは、このディストリビューションで動作していることを確認できませんでした。Orca を終了して開き直し、設定で {{distro}} ホストに接続してください。ホストに「WSL ホストとして再起動」が表示されたら選択し、もう一度お試しください。",
+      "resetHostNotProven": "{{distro}} の Kairo サーバーは、このディストリビューションで動作していることを確認できませんでした。Kairo を終了して開き直し、設定で {{distro}} ホストに接続してください。ホストに「WSL ホストとして再起動」が表示されたら選択し、もう一度お試しください。",
       "waiting": "移動は {{distro}} ホストに届いた可能性がありますが、ホストが応答しません。応答するまで、これらのプロジェクトはここで読み取り専用のままです。設定でホストに接続してから、このダイアログを再び開いて移動を開始してください。Kairo は先にこの移動を完了するか取り消します。",
       "reloading": "再読み込みしています…",
       "reload": "今すぐ再読み込み",
@@ -30468,30 +30468,30 @@
       "tooLarge": "これらのプロジェクトは保存済み状態が多すぎて、一度に移動できません。一度に移動するプロジェクトを減らしてください。",
       "pauseFailed": "Kairo はこれらのプロジェクトのターミナルを一時停止できなかったため、何も移動されませんでした。一時停止したターミナルは、開くと再び開始されます。もう一度お試しください。",
       "terminalsStillOpen": "プロジェクトのフォルダーでターミナル（{{names}}）がまだ開いているため、何も移動されませんでした。閉じてから、もう一度お試しください。",
-      "unknownTerminalsNamed": "ターミナル（{{names}}）がどのフォルダーにあるか Orca が判断できないため、何も移動されませんでした。閉じてから、もう一度お試しください。",
-      "unknownTerminals": "開いている一部のターミナルがどのフォルダーにあるか Orca が判断できないため、何も移動されませんでした。フローティング、セットアップ、サインイン用のターミナルを閉じてから、もう一度お試しください。",
-      "outsideTerminalsNamed": "ターミナル（{{names}}）がどのフォルダーにあるか Orca が判断できないため、何も移動されませんでした。閉じるか、Orca を再起動して閉じてから、もう一度お試しください。",
-      "outsideTerminals": "開いている一部のターミナルがどのフォルダーにあるか Orca が判断できないため、何も移動されませんでした。Orca を再起動して閉じてから、もう一度お試しください。",
-      "terminalServiceSilent": "Orca のターミナルサービスが応答しなかったため、何も移動されませんでした。1 分後にもう一度お試しください。繰り返し発生する場合は、Orca を再起動してください。",
-      "newerTerminalService": "新しいバージョンの Orca のターミナルがまだ実行中のため、何も移動されませんでした。新規バージョンで開かれたと表示されているターミナルから開き直すか、Orca を更新してから、もう一度お試しください。",
-      "newerTerminalServiceChats": "新しいバージョンの Orca がまだターミナルとチャットを実行しているため、何も移動されませんでした。Orca を更新するか、それらのチャットを終了してから、もう一度お試しください。",
-      "olderTerminalService": "古いバージョンの Orca のターミナルがまだ実行中のため、何も移動されませんでした。Orca を再起動して再接続してから、もう一度お試しください。",
-      "unknownTerminalService": "別のバージョンのターミナルサービスがまだ実行中かどうかを Orca が判断できないため、何も移動されませんでした。1 分後にもう一度お試しください。繰り返し発生する場合は、コンピュータを再起動してください。",
+      "unknownTerminalsNamed": "ターミナル（{{names}}）がどのフォルダーにあるか Kairo が判断できないため、何も移動されませんでした。閉じてから、もう一度お試しください。",
+      "unknownTerminals": "開いている一部のターミナルがどのフォルダーにあるか Kairo が判断できないため、何も移動されませんでした。フローティング、セットアップ、サインイン用のターミナルを閉じてから、もう一度お試しください。",
+      "outsideTerminalsNamed": "ターミナル（{{names}}）がどのフォルダーにあるか Kairo が判断できないため、何も移動されませんでした。閉じるか、Kairo を再起動して閉じてから、もう一度お試しください。",
+      "outsideTerminals": "開いている一部のターミナルがどのフォルダーにあるか Kairo が判断できないため、何も移動されませんでした。Kairo を再起動して閉じてから、もう一度お試しください。",
+      "terminalServiceSilent": "Kairo のターミナルサービスが応答しなかったため、何も移動されませんでした。1 分後にもう一度お試しください。繰り返し発生する場合は、Kairo を再起動してください。",
+      "newerTerminalService": "新しいバージョンの Kairo のターミナルがまだ実行中のため、何も移動されませんでした。新規バージョンで開かれたと表示されているターミナルから開き直すか、Kairo を更新してから、もう一度お試しください。",
+      "newerTerminalServiceChats": "新しいバージョンの Kairo がまだターミナルとチャットを実行しているため、何も移動されませんでした。Kairo を更新するか、それらのチャットを終了してから、もう一度お試しください。",
+      "olderTerminalService": "古いバージョンの Kairo のターミナルがまだ実行中のため、何も移動されませんでした。Kairo を再起動して再接続してから、もう一度お試しください。",
+      "unknownTerminalService": "別のバージョンのターミナルサービスがまだ実行中かどうかを Kairo が判断できないため、何も移動されませんでした。1 分後にもう一度お試しください。繰り返し発生する場合は、コンピュータを再起動してください。",
       "scopeChanged": "移動の準備中にプロジェクトが変更されたため、何も移動されませんでした。プロジェクトを確認して、もう一度お試しください。",
       "cancelled": "移動をキャンセルしました。何も移動されませんでした。",
-      "earlierMoveWaitsForText": "この移動は開始されませんでした。Orca は {{distro}} への以前の移動をまだ完了しておらず、以下のファイルの未保存の変更を待っています。変更を保存するか元に戻してから、もう一度お試しください。ファイルが開いていない場合は、編集した変更ビュー（「すべての変更」など）をもう一度開いてください。Orca を再起動しても以前の移動は完了しますが、これらの変更が失われることがあります。",
+      "earlierMoveWaitsForText": "この移動は開始されませんでした。Kairo は {{distro}} への以前の移動をまだ完了しておらず、以下のファイルの未保存の変更を待っています。変更を保存するか元に戻してから、もう一度お試しください。ファイルが開いていない場合は、編集した変更ビュー（「すべての変更」など）をもう一度開いてください。Kairo を再起動しても以前の移動は完了しますが、これらの変更が失われることがあります。",
       "cancelledAfterPause": "移動をキャンセルしました。何も移動されませんでした。一時停止したターミナルは、開くと再び開始されます。",
       "finishedEarlierMove": "Kairo は先に {{distro}} への以前の移動を完了しました。ウィンドウを再読み込みしてから、この移動をもう一度開始してください。",
       "hostLaunchUnproven": "{{distro}} の Kairo サーバーはこのバージョンの Kairo で動作していますが、これらのプロジェクトを受け入れられないため、更新しても解決しません。SSH ホストなど、WSL ホスト以外から起動された可能性があります。設定で {{distro}} ホストを削除してから、もう一度追加してください。",
       "hostNotWslLaunched": "{{distro}} の Kairo サーバーは WSL ホストとして起動されていないため（通常はこのディストリビューション用の SSH ホストから起動されています）、これらのプロジェクトを受け入れられません。更新しても解決しません。設定の {{distro}} ホストで「WSL ホストとして再起動」を選んでから、もう一度お試しください。",
-      "hostDistroIdUnproven": "{{distro}} の Orca サーバーは、Windows がこのディストリビューションに割り当てた ID なしで起動されたため、これらのプロジェクトを受け入れられません。設定の {{distro}} ホストで「WSL ホストとして再起動」を選んでから、もう一度お試しください。",
+      "hostDistroIdUnproven": "{{distro}} の Kairo サーバーは、Windows がこのディストリビューションに割り当てた ID なしで起動されたため、これらのプロジェクトを受け入れられません。設定の {{distro}} ホストで「WSL ホストとして再起動」を選んでから、もう一度お試しください。",
       "mappedDriveUnverifiable": "一部のプロジェクトが保存されているドライブ文字を Kairo が確認できませんでした。ドライブが接続されていることを確認してから、もう一度お試しください。",
       "nothingMovable": "これらのプロジェクトはいずれも、まだ {{distro}} ホストへ移動できません。それぞれに理由が表示されています。",
-      "unsavedTextNotKept": "以下のファイルの未保存の変更を移動時に保持できないため、何も移動されませんでした。変更を保存するか元に戻してから、もう一度お試しください。ファイルが開いていない場合は、編集した変更ビュー（「すべての変更」など）をもう一度開いてください。Orca を再起動しても移動できるようになりますが、これらの変更が失われることがあります。",
-      "windowNotSaved": "Orca のウィンドウが未保存のテキストを時間内に保存できなかったため、何も移動されませんでした。もう一度お試しください。",
-      "windowNotPaused": "Orca のウィンドウ「{{window}}」を一時停止できなかったため、何も移動されませんでした。もう一度お試しください。繰り返し発生する場合は、先にそのウィンドウを閉じてください。",
-      "distroReplaced": "{{distro}} は、Orca が前回使用した後に置き換え、復元、または再インポートされたため、何も移動されませんでした。現在の状態のまま続行するには、設定で {{distro}} ホストの「ホストへ移動」を選択してください。",
-      "distroUnverified": "Orca は Windows で {{distro}} が同じディストリビューションのままか確認できなかったため、何も移動されませんでした。もう一度お試しください。"
+      "unsavedTextNotKept": "以下のファイルの未保存の変更を移動時に保持できないため、何も移動されませんでした。変更を保存するか元に戻してから、もう一度お試しください。ファイルが開いていない場合は、編集した変更ビュー（「すべての変更」など）をもう一度開いてください。Kairo を再起動しても移動できるようになりますが、これらの変更が失われることがあります。",
+      "windowNotSaved": "Kairo のウィンドウが未保存のテキストを時間内に保存できなかったため、何も移動されませんでした。もう一度お試しください。",
+      "windowNotPaused": "Kairo のウィンドウ「{{window}}」を一時停止できなかったため、何も移動されませんでした。もう一度お試しください。繰り返し発生する場合は、先にそのウィンドウを閉じてください。",
+      "distroReplaced": "{{distro}} は、Kairo が前回使用した後に置き換え、復元、または再インポートされたため、何も移動されませんでした。現在の状態のまま続行するには、設定で {{distro}} ホストの「ホストへ移動」を選択してください。",
+      "distroUnverified": "Kairo は Windows で {{distro}} が同じディストリビューションのままか確認できなかったため、何も移動されませんでした。もう一度お試しください。"
     },
     "step": {
       "preparing": "準備中",
@@ -30504,8 +30504,8 @@
     "blocker": {
       "chatWorking": "チャットが作業中または返答待ちです",
       "chatWorkingNamed": "作業中または返答待ちのチャット: {{names}}",
-      "chatUnverifiable": "Orca は現在チャットを確認できません",
-      "chatUnverifiableNamed": "Orca は現在これらのチャットを確認できません: {{names}}",
+      "chatUnverifiable": "Kairo は現在チャットを確認できません",
+      "chatUnverifiableNamed": "Kairo は現在これらのチャットを確認できません: {{names}}",
       "agentWorkingOne": "Agent が作業中か、回答を待っています",
       "agentWorkingMany": "{{n}} 個の Agent が作業中か、回答を待っています",
       "processRunningOne": "ターミナルでプログラムが実行中です",
@@ -30541,8 +30541,8 @@
       "mappedDriveUnverifiable": "Kairo はドライブ文字の参照先を確認できませんでした。エクスプローラーでドライブを開いて Windows に再接続させてから、「再確認」を選んでください。",
       "hostPathConflict": "このフォルダーは WSL ホスト上の別のプロジェクトで既に使用されているため、このコンピュータに残ります。どちらかを削除してから「再確認」してください。",
       "movePathDuplicate": "今回の移動に含まれる別のプロジェクトが同じフォルダーを使用しているため、このコンピュータに残ります。どちらかを削除してから「再確認」してください。",
-      "savedStateBlocked": "Orca はこのプロジェクトの保存データの一部をまだ移動できないため、このコンピュータに残ります。",
-      "sharedAutomationBlocked": "別のプロジェクトとオートメーションを共有しており、Orca は両方の保存データの一部をまだ移動できないため、両方ともこのコンピュータに残ります。",
+      "savedStateBlocked": "Kairo はこのプロジェクトの保存データの一部をまだ移動できないため、このコンピュータに残ります。",
+      "sharedAutomationBlocked": "別のプロジェクトとオートメーションを共有しており、Kairo は両方の保存データの一部をまだ移動できないため、両方ともこのコンピュータに残ります。",
       "savedStateClash": "保存データが今回の移動に含まれる別のプロジェクトと競合するため、このコンピュータに残ります。",
       "outsideWorkspaceTabsMore": "このディストリビューションからアクセスできないフォルダーに開いているタブがあります（{{paths}} ほか {{more}} 件）。WSL でそれらのドライブをマウントするか、それらのワークスペースのターミナル、ファイル、ブラウザタブを閉じてから「再確認」してください。チャットは開いたままでかまいません。",
       "outsideWorkspaceTabs": "このディストリビューションからアクセスできないフォルダーに開いているタブがあります（{{paths}}）。WSL でそのドライブをマウントするか、そこにあるターミナル、ファイル、ブラウザタブを閉じてから「再確認」してください。チャットは開いたままでかまいません。",
@@ -30553,10 +30553,10 @@
     },
     "orchestrator": {
       "distroReplacedWindowNotSaved": "何も移動されませんでした。すべてのウィンドウで未保存の変更を確認し、各バージョンのコピーを残してから、もう一度「ホストへ移動」を選択してください。",
-      "autoMovedNoticeBlockedNamed_other": "{{count}} 件のプロジェクト（{{names}}）は、保存済みデータの一部を Orca がまだ移動できないため、このコンピューターに残りました。理由は設定で {{distro}} ホストの「プロジェクトを移動」を選択すると確認できます。",
-      "autoMovedNoticeBlocked_other": "{{count}} 件のプロジェクトは、保存済みデータの一部を Orca がまだ移動できないため、このコンピューターに残りました。理由は設定で {{distro}} ホストの「プロジェクトを移動」を選択すると確認できます。",
+      "autoMovedNoticeBlockedNamed_other": "{{count}} 件のプロジェクト（{{names}}）は、保存済みデータの一部を Kairo がまだ移動できないため、このコンピューターに残りました。理由は設定で {{distro}} ホストの「プロジェクトを移動」を選択すると確認できます。",
+      "autoMovedNoticeBlocked_other": "{{count}} 件のプロジェクトは、保存済みデータの一部を Kairo がまだ移動できないため、このコンピューターに残りました。理由は設定で {{distro}} ホストの「プロジェクトを移動」を選択すると確認できます。",
       "autoMovedNoticeUnlisted_other": "ほかに {{count}} 件のプロジェクトもこのコンピューターに残りました。理由は設定で {{distro}} ホストの「プロジェクトを移動」を選択すると確認できます。",
-      "chatNotOpened": "Orca はそのチャットを開けませんでした。再確認して更新してください。",
+      "chatNotOpened": "Kairo はそのチャットを開けませんでした。再確認して更新してください。",
       "showChat": "チャットを表示",
       "showTerminal": "ターミナルを表示",
       "moveAgain": "再度移動",
@@ -30580,7 +30580,7 @@
       "distroReplacedRegistryUnreadable": "Windows の WSL ディストリビューション一覧を読み取れなかったため、何も移動していません。もう一度「ホストへ移動」を選んでください。",
       "distroReplacedMoveRunning": "{{distro}} ホストへの移動がすでに実行中です。完了したら、もう一度「ホストへ移動」を選んでください。",
       "deferred": "{{distro}} ホストへの移動を完了しようとしています。一部のターミナルまたはチャットがまだ使用中です。",
-      "waitingConnectFailed": "Orca が接続できなかったため、{{distro}} ホストへの移動は待機中です。",
+      "waitingConnectFailed": "Kairo が接続できなかったため、{{distro}} ホストへの移動は待機中です。",
       "waitingConnectOnLaunchOff": "「起動時に接続」がオフのため、{{distro}} ホストへの移動は待機中です。続行するには「再確認」を選択してください。",
       "waitingTryFailed": "{{distro}} ホストへの前回の移動はうまくいきませんでした。もう一度試すには「再確認」を選択してください。",
       "stuck": "{{distro}} ホストへの以前の移動がまだ完了していません。",
@@ -30610,8 +30610,8 @@
       },
       "earlierMoveWaitsForText": "{{distro}} ホストへの以前の移動が、未保存の変更を待っています。未保存の変更を保存するか元に戻してください。ファイルが開いていない場合は、編集した変更ビュー（「すべての変更」など）をもう一度開いてください。",
       "unsavedTextNotKept": "一部の未保存の変更を移動時に保持できないため、何も移動されませんでした。未保存の変更を保存するか元に戻してください。ファイルが開いていない場合は、編集した変更ビュー（「すべての変更」など）をもう一度開いてください。",
-      "finishedEarlierMove": "Orca は {{distro}} ホストへの以前の移動を完了しました。残りのプロジェクトを今すぐ移動するには、「再確認」を選択してください。",
-      "distroReplacedOrImported": "{{distro}} は、Orca が前回使用した後に置き換え、復元、または再インポートされました。これが使用したいディストリビューションであれば、「ホストへ移動」を選択するとプロジェクトがそこへ移動します。そうでない場合は、Orca からホストを削除してください。ディストリビューション内のものは削除されません。",
+      "finishedEarlierMove": "Kairo は {{distro}} ホストへの以前の移動を完了しました。残りのプロジェクトを今すぐ移動するには、「再確認」を選択してください。",
+      "distroReplacedOrImported": "{{distro}} は、Kairo が前回使用した後に置き換え、復元、または再インポートされました。これが使用したいディストリビューションであれば、「ホストへ移動」を選択するとプロジェクトがそこへ移動します。そうでない場合は、Kairo からホストを削除してください。ディストリビューション内のものは削除されません。",
       "autoLeftBehindNotice": "一部の {{distro}} プロジェクトはこのコンピューターに残っています。",
       "autoMovedNoticeSkipped_one": "{{count}} 件のプロジェクトは、フォルダーがすでに WSL ホスト上のプロジェクトとして登録されているため、このコンピューターに残りました。不要なコピーを削除してください。このコンピューターのコピーを残す場合は、先に {{distro}} ホスト側のプロジェクトを削除してから、設定でそのホストの「プロジェクトを移動」を使用してください。",
       "autoMovedNoticeSkipped_other": "{{count}} 件のプロジェクトは、フォルダーがすでに WSL ホスト上のプロジェクトとして登録されているため、このコンピューターに残りました。不要なコピーを削除してください。このコンピューターのコピーを残す場合は、先に {{distro}} ホスト側のプロジェクトを削除してから、設定でそのホストの「プロジェクトを移動」を使用してください。",
@@ -30648,10 +30648,10 @@
     },
     "offline": {
       "addOnHost": "{{distro}} ホストに追加…",
-      "workspaceRestart": "WSL ホストはオフです。Orca を再起動すると、このワークスペースを再び Windows から開けます。ファイルはそのまま残ります。",
+      "workspaceRestart": "WSL ホストはオフです。Kairo を再起動すると、このワークスペースを再び Windows から開けます。ファイルはそのまま残ります。",
       "workspaceFinishRemoval": "{{distro}} ホストの削除を完了できませんでした。WSL ホストの設定でもう一度削除すると、このフォルダーをそのホストに追加できます。タブとチャットはこの項目に残ります。",
       "workspaceAddOnHost": "このフォルダーを {{distro}} ホストに追加することもできます。タブとチャットはこの項目に残ります。",
-      "workspaceWsl1": "{{distro}} は WSL 1 を使用しているため、Orca ホストを実行できません。{{command}} で変換すると、このフォルダーをホストに追加できます。タブとチャットはこの項目に残ります。",
+      "workspaceWsl1": "{{distro}} は WSL 1 を使用しているため、Kairo ホストを実行できません。{{command}} で変換すると、このフォルダーをホストに追加できます。タブとチャットはこの項目に残ります。",
       "title": "オフライン: {{distro}} で Windows から開いています",
       "driveTitle": "オフライン: {{distro}} 経由で開いています",
       "why": "Orca は WSL プロジェクトを Windows から開かなくなりました。引き続き使うには、このプロジェクトを {{distro}} ホストに移動するか、Orca から削除してください。ファイルはそのまま残ります。",
@@ -30663,9 +30663,9 @@
       "move": "{{distro}} ホストに移動…",
       "openOnDrive": "{{drivePath}} で開く…",
       "remove": "Orca から削除…",
-      "noLongerOpens": "Orca は WSL プロジェクトを Windows から開かなくなりました。ファイルはそのまま残ります。",
+      "noLongerOpens": "Kairo は WSL プロジェクトを Windows から開かなくなりました。ファイルはそのまま残ります。",
       "finishRemoval": "{{distro}} ホストの削除を完了できませんでした。WSL ホストの設定でもう一度削除してから、このプロジェクトを移動してください。",
-      "refusal": "Windows から開いている {{distro}} のプロジェクトはオフラインです。{{distro}} ホストに移動するか、Orca から削除してください。{{distro}} が WSL 1 の場合は、先に変換してください: {{command}}",
+      "refusal": "Windows から開いている {{distro}} のプロジェクトはオフラインです。{{distro}} ホストに移動するか、Kairo から削除してください。{{distro}} が WSL 1 の場合は、先に変換してください: {{command}}",
       "driveRefusal": "{{distro}} 経由で開いている Windows ドライブ上のプロジェクトはオフラインです。Windows ドライブのパスで開くか、Kairo から削除してください。",
       "driveProjectRefusal": "このワークスペースは {{distro}} 内にあり、Kairo はこれを Windows から開かなくなりました。Kairo から削除する（ファイルは {{distro}} に残ります）か、WSL ターミナルから開いてください。",
       "hostRefusal": "{{distro}} がホストコンピュータ上でオフラインの間、そこにある Kairo はこのワークスペースを開けません。そのコンピュータの Kairo から削除してください。",
@@ -30684,11 +30684,11 @@
       "openSettings": "WSL ホストの設定を開く",
       "driveNoPathWhy": "Kairo は Windows ドライブ上のプロジェクトを WSL 経由で開かなくなりました。このプロジェクトには Kairo が開ける Windows ドライブのパスがありません。Kairo から削除できます。ファイルはそのまま残ります。",
       "folderDriveNoPathWhy": "Kairo は Windows ドライブ上のフォルダーを WSL 経由で開かなくなりました。これらには Kairo が開ける Windows ドライブのパスがありません。これらのフォルダーワークスペースは Kairo から削除できます。ファイルはそのまま残ります。",
-      "wsl1CannotMove": "{{distro}} は WSL 1 を使用しているため、Orca ホストを実行できません。{{command}} で変換してからこのメニューをもう一度開いて、ホストでこのプロジェクトを使う方法を確認するか、Orca から削除してください。",
-      "cannotMoveWhy": "Orca は WSL プロジェクトを Windows から開かなくなりました。このプロジェクトは現在の状態では {{distro}} ホストに移動できません。理由と対処方法を確認するか、Orca から削除してください。ファイルはそのまま残ります。",
+      "wsl1CannotMove": "{{distro}} は WSL 1 を使用しているため、Kairo ホストを実行できません。{{command}} で変換してからこのメニューをもう一度開いて、ホストでこのプロジェクトを使う方法を確認するか、Kairo から削除してください。",
+      "cannotMoveWhy": "Kairo は WSL プロジェクトを Windows から開かなくなりました。このプロジェクトは現在の状態では {{distro}} ホストに移動できません。理由と対処方法を確認するか、Kairo から削除してください。ファイルはそのまま残ります。",
       "triesFailed": "直近の {{distro}} ホストへのプロジェクトの移動はうまくいきませんでした。",
       "moveToDrive": "Windows ドライブに移動…",
-      "workspaceMoveInSettings": "Orca は Windows から WSL 内のフォルダーを開かなくなりました。このワークスペースを引き続き使うには、プロジェクト設定の「プロジェクトのランタイム」で Windows ドライブに移動してください。WSL ターミナルでフォルダーを開くことも、Orca から削除することもできます（ファイルは WSL 内に残ります）。"
+      "workspaceMoveInSettings": "Kairo は Windows から WSL 内のフォルダーを開かなくなりました。このワークスペースを引き続き使うには、プロジェクト設定の「プロジェクトのランタイム」で Windows ドライブに移動してください。WSL ターミナルでフォルダーを開くことも、Kairo から削除することもできます（ファイルは WSL 内に残ります）。"
     },
     "typingLock": {
       "title": "プロジェクトの移動を完了しています…",
@@ -30707,12 +30707,12 @@
       "open": "オープン",
       "later": "後で",
       "hide": "今後表示しない",
-      "handedOver_other": "{{count}} 件の編集は、WSL ホスト上の元のワークスペースに移されました。そこに表示されない場合は、Orca を再起動してください。"
+      "handedOver_other": "{{count}} 件の編集は、WSL ホスト上の元のワークスペースに移されました。そこに表示されない場合は、Kairo を再起動してください。"
     },
     "leftOut": {
       "remove": "このコンピューターから削除",
       "nowOnHost": "このフォルダーは {{distro}} ホスト上のプロジェクトになりました。",
-      "removeFolderConfirm": "このコンピューターの Orca から {{name}} を削除するだけです。ファイルはそのまま残り、グループのアーカイブスクリプトは実行されません。",
+      "removeFolderConfirm": "このコンピューターの Kairo から {{name}} を削除するだけです。ファイルはそのまま残り、グループのアーカイブスクリプトは実行されません。",
       "adding": "追加中…",
       "openChats_one": "このプロジェクトで開いている {{count}} 件のチャットが閉じられます。",
       "openChats_other": "このプロジェクトで開いている {{count}} 件のチャットが閉じられます。",
@@ -30720,10 +30720,10 @@
       "openTerminals_other": "このプロジェクトで開いている {{count}} 個のターミナルが閉じられます。",
       "addConfirm": "同じフォルダーを {{distro}} ホスト上の新しいプロジェクトとして開き、{{distro}} が停止している場合は起動します。チャット、履歴、オートメーションはこのコンピューターに残り、引き継がれません。ここにあるコピーは削除するまで残りますが、ホストへは移動できなくなります。",
       "addFolderConfirm": "同じフォルダーを、ここでのグループの外にある新しいフォルダープロジェクトとして {{distro}} ホスト上で開き、{{distro}} が停止している場合は起動します。チャット、履歴、オートメーションはこのコンピューターに残り、引き継がれません。ここにあるコピーは削除するまで残ります。",
-      "removeFailed": "{{name}} を Orca から削除できませんでした",
-      "removeLeavesHistory": "{{distro}} ホストでは何も変わりません。このコピーのタブとターミナル履歴は Orca から削除され、そのチャットはプロジェクトの下に表示されなくなります。オートメーションは一覧に残りますが、実行されなくなります。これらはいずれもホストには移りません。",
+      "removeFailed": "{{name}} を Kairo から削除できませんでした",
+      "removeLeavesHistory": "{{distro}} ホストでは何も変わりません。このコピーのタブとターミナル履歴は Kairo から削除され、そのチャットはプロジェクトの下に表示されなくなります。オートメーションは一覧に残りますが、実行されなくなります。これらはいずれもホストには移りません。",
       "nowInHostProject": "{{distro}} ホストでは、このフォルダーは {{path}} のプロジェクトで開きます。",
-      "outsideFoldersStay": "{{distro}} の外にあるフォルダーも引き継がれません。Orca はディスク上のそれらのフォルダーに手を加えません。"
+      "outsideFoldersStay": "{{distro}} の外にあるフォルダーも引き継がれません。Kairo はディスク上のそれらのフォルダーに手を加えません。"
     },
     "outside": {
       "worktreeLocation": "{{folder}}（「ワークツリーの場所」の設定）",
@@ -30737,11 +30737,11 @@
       "folderMissing": "一部のタブはこのコンピューターに残ります。このフォルダーが使用できるようになると戻ります。",
       "hostOutdated": "{{distro}} ホストが更新されるまで、一部のタブはこのコンピューターに残ります。",
       "notTaken": "一部のタブはこのコンピューターに残ります。",
-      "textAtNextStart": "このワークスペースの未保存の編集は、次回 Orca を起動したときに開きます。",
+      "textAtNextStart": "このワークスペースの未保存の編集は、次回 Kairo を起動したときに開きます。",
       "outputKept": "このワークスペースのターミナルタブは新しいシェルで開きます。以前の出力はこのコンピューターに残ります。",
       "chatsKept": "このワークスペースのチャットは、サイドバーの「WSL ホストに移動済み」にあります。",
       "close": "閉じる",
-      "hostHasTabs": "このワークスペースには独自のタブがあるため、一部のタブはこのコンピューターに残ります。ターミナルタブとブラウザタブを移すには、ここですべてのタブを閉じてから Orca を再起動してください。"
+      "hostHasTabs": "このワークスペースには独自のタブがあるため、一部のタブはこのコンピューターに残ります。ターミナルタブとブラウザタブを移すには、ここですべてのタブを閉じてから Kairo を再起動してください。"
     }
   },
   "automations": {
@@ -30775,7 +30775,7 @@
       "agentInterrupted": "この実行が完了する前に Agent が中断されました。",
       "watchTimedOut": "完了シグナルがないまま 6 時間が経過したため、Kairo はこの実行の監視を終了しました。",
       "wslDistroStopped": "WSL ディストリビューション {{distro}} が停止しているため、このスケジュール実行ではディストリビューションを起動しませんでした。ディストリビューションを起動するか、「今すぐ実行」を使ってください。稼働中は以降の実行が行われます。",
-      "wslBridgeOffline": "Windows から開いている {{distro}} のプロジェクトはオフラインです。{{distro}} ホストに移動するか、Orca から削除してください。{{distro}} が WSL 1 の場合は、先に変換してください: {{command}}",
+      "wslBridgeOffline": "Windows から開いている {{distro}} のプロジェクトはオフラインです。{{distro}} ホストに移動するか、Kairo から削除してください。{{distro}} が WSL 1 の場合は、先に変換してください: {{command}}",
       "wslBridgeOfflineDrive": "{{distro}} 経由で開いている Windows ドライブ上のプロジェクトはオフラインです。Windows ドライブのパスで開くか、Kairo から削除してください。",
       "projectSetupState": {
         "notSetUp": "選択したオートメーションのホストでは、プロジェクトがセットアップされていません。",
@@ -31239,7 +31239,7 @@
     },
     "boot": {
       "androidGpu": "Android のグラフィックス",
-      "androidGpuDescription": "Orca が起動する Android 仮想デバイスのレンダラーです。「AVD の設定」では、常に各デバイスのグラフィックモードに従います。「自動」も同様ですが、macOS では、モードが自動または未設定のデバイスにホスト GPU を使います。",
+      "androidGpuDescription": "Kairo が起動する Android 仮想デバイスのレンダラーです。「AVD の設定」では、常に各デバイスのグラフィックモードに従います。「自動」も同様ですが、macOS では、モードが自動または未設定のデバイスにホスト GPU を使います。",
       "gpuAuto": "自動",
       "gpuHost": "ホスト GPU",
       "gpuAvd": "AVD の設定",
@@ -31254,8 +31254,8 @@
       "keywordIos": "ios シミュレータ"
     },
     "control": {
-      "updateServer": "この機能を使うには、{{host}} の Orca を更新してください。",
-      "updateOrca": "この機能を使うには、Orca を再起動してください。"
+      "updateServer": "この機能を使うには、{{host}} の Kairo を更新してください。",
+      "updateOrca": "この機能を使うには、Kairo を再起動してください。"
     },
     "actions": {
       "more": "その他の操作",
@@ -31790,7 +31790,7 @@
         "notInstalled": "@{{login}} としてサインインしました。ボットが作業するリポジトリに Kairo アプリをインストールしてください。",
         "removeLastNote": "GitHub でこのボットに質問できなくなり、このボットの GitHub ユーザーの一覧は消去されます。GitHub を元に戻せるのは所有者だけです。",
         "removeNote": "この GitHub 連携を通じてボットに質問できなくなり、該当する GitHub ユーザーは「質問できる人」の一覧から削除されます。Kairo アプリはインストールされたままです。",
-        "removeOrgNote": "{{org}} のユーザーは GitHub でこのボットに質問できなくなり、その組織の GitHub ユーザーの一覧は消去されます。Orca アプリはそこにインストールされたままです。",
+        "removeOrgNote": "{{org}} のユーザーは GitHub でこのボットに質問できなくなり、その組織の GitHub ユーザーの一覧は消去されます。Kairo アプリはそこにインストールされたままです。",
         "removeConfirm": "削除",
         "finishSetup": "セットアップを完了",
         "orgDescription": "{{repos}} · @{{login}} としてサインイン中",
@@ -33512,7 +33512,7 @@
         "handOffExpired": "その引き継ぎは期限切れか、すでに使用されています。もう一度お試しください。",
         "tripExpired": "このサインインの有効期限が切れました。後から開始したサインインに置き換わった可能性があります。もう一度お試しください。",
         "wrongAccount": "このサインインは別の Kairo アカウントから開始されました。現在のアカウントから Slack で再度サインインしてください。",
-        "orcaLimit": "現在、Orca はこの Slack ワークスペースにこれ以上ボットを追加できません。このボットだけを接続することはできます。"
+        "orcaLimit": "現在、Kairo はこの Slack ワークスペースにこれ以上ボットを追加できません。このボットだけを接続することはできます。"
       },
       "howToAsk": "チャンネルで <code>@{{name}}</code> にメンションするか、ダイレクトメッセージを送ってください。",
       "handOff": {
@@ -33592,8 +33592,8 @@
       "setupTitle": "Slack をセットアップ",
       "orca": {
         "only": "{{name}} だけを接続",
-        "already": "{{workspace}} の Slack にはすでに Orca があります。Slack で「許可する」を押すと {{name}} が追加されます。",
-        "waitingDetail": "Slack で完了してください。管理者による Orca の承認が必要な場合は、承認されたらここに戻ってください。",
+        "already": "{{workspace}} の Slack にはすでに Kairo があります。Slack で「許可する」を押すと {{name}} が追加されます。",
+        "waitingDetail": "Slack で完了してください。管理者による Kairo の承認が必要な場合は、承認されたらここに戻ってください。",
         "continue": "Slack で続ける",
         "adding": "{{name}} を Slack に追加中…",
         "ownApproval": "Slack では {{name}} を個別に承認する必要があります。"
@@ -34667,7 +34667,7 @@
       "tidyUpUnreadChats": "前回の整理はチャットを読み取れなかったため、実行されませんでした。",
       "tidyUpNoDraft": "前回の整理は新しい MEMORY.md を返しませんでした。",
       "tidyUpNoOps": "前回の整理の返答は、Kairo が読み取れる変更の一覧ではありませんでした。",
-      "tidyUpAllSkipped": "前回の整理が求めた変更を Orca がすべてスキップしたため、何も変更されていません。({{detail}})",
+      "tidyUpAllSkipped": "前回の整理が求めた変更を Kairo がすべてスキップしたため、何も変更されていません。({{detail}})",
       "tidyUpNotListLines": "前回の整理は実行されませんでした: MEMORY.md にリスト形式でない行がいくつもあり、整理はリスト形式の行しか読みません。",
       "tidyUpMovedOnly": "前回の整理でステータス行を memory/journal/ に移動しましたが、残りの返答は Kairo が使用できませんでした。({{detail}})",
       "tidyUpBadTopic": "前回の整理が Kairo の書き込めないトピックファイルを指定したため、何も変更されていません。",
@@ -35035,10 +35035,10 @@
       "signInFailure": {
         "unsupported": "このアプリにはまだ対応していません。",
         "unavailable": "このアプリに接続できません。アドレスを確認してから、もう一度お試しください。",
-        "privateSignInServer": "このアプリのサインインサーバー（{{origin}}）はプライベートアドレス上にあります。公開アドレス上のアプリでは、Orca はこれをブロックします。",
+        "privateSignInServer": "このアプリのサインインサーバー（{{origin}}）はプライベートアドレス上にあります。公開アドレス上のアプリでは、Kairo はこれをブロックします。",
         "noTool": "このボットにはもうそのツールがありません。",
         "desktopOnly": "{{host}} の Kairo からサインインしてください。",
-        "noKeyring": "このコンピュータにはシステムのキーリングがないため、Orca はここにサインイン情報を保存できません。",
+        "noKeyring": "このコンピュータにはシステムのキーリングがないため、Kairo はここにサインイン情報を保存できません。",
         "denied": "アクセスが許可されませんでした。",
         "expired": "サインインの有効期限が切れました。もう一度お試しください。",
         "couldNotSignIn": "サインインできませんでした。もう一度お試しください。",
@@ -35424,7 +35424,7 @@
         "appAlreadyLinked": "この {{service}} アプリはすでに別のコンピュータで接続されています。そちらで切断するか、別のアプリを使用してください。",
         "manualGeneric": "{{service}} に接続できませんでした。もう一度お試しください。",
         "apiRefused": "{{service}} が接続を拒否しました: {{reason}}",
-        "invalidEndpointSetting": "{{reason}} {{host}} でこの環境変数を修正または削除してから、Orca を再起動してください。",
+        "invalidEndpointSetting": "{{reason}} {{host}} でこの環境変数を修正または削除してから、Kairo を再起動してください。",
         "platformPolicy": "{{service}} がこのアプリをブロックしました（プラットフォームポリシー）。",
         "botFeatureDisabled": "{{service}} Developer Console でこのアプリのボット機能を有効にしてください。",
         "network": "{{service}} に接続できませんでした（ネットワークまたはプロキシ）。"
@@ -35854,7 +35854,7 @@
     "auto": "自動更新",
     "policy": "更新はチームが管理しています",
     "defaultOn": "最新モデルをいち早く利用",
-    "defaultOnBody": "Orca が可能な場合は Agent の更新をインストールし、それ以外は通知します。",
+    "defaultOnBody": "Kairo が可能な場合は Agent の更新をインストールし、それ以外は通知します。",
     "gotIt": "了解",
     "turnOff": "自動更新をオフにする",
     "turnedOff": "自動更新はオフです",
@@ -36257,8 +36257,8 @@
       "selected_one": "{{count}} / {{total}}",
       "selected_other": "{{count}} / {{total}}"
     },
-    "looseFilesAcrossDrives": "ドライブが異なるため、Orca は Git 管理外の一部のファイルをリンクできませんでした。プロジェクトフォルダーで開くか、プロジェクトと同じドライブにワークスペースを作成してください。",
-    "looseFilesUnavailable": "Orca は Git 管理外の一部のファイルをこのワークスペースにリンクできませんでした。プロジェクトフォルダーで開いてください。",
+    "looseFilesAcrossDrives": "ドライブが異なるため、Kairo は Git 管理外の一部のファイルをリンクできませんでした。プロジェクトフォルダーで開くか、プロジェクトと同じドライブにワークスペースを作成してください。",
+    "looseFilesUnavailable": "Kairo は Git 管理外の一部のファイルをこのワークスペースにリンクできませんでした。プロジェクトフォルダーで開いてください。",
     "memberOnOtherFilesystem": "「{{member}}」は {{memberPlace}} にありますが、このワークスペースのフォルダーは {{rootPlace}} にあり、そこではチェックアウトが動作しません。このプロジェクトの設定で {{memberPlace}} 上のワークスペースフォルダーを選択するか、「{{member}}」を除外してから、もう一度お試しください。"
   },
   "orchestration": {
@@ -36375,7 +36375,7 @@
     }
   },
   "installedBundleReplaced": {
-    "reopen": "ウィンドウを開くには Orca を再起動してください。「後で」を選ぶと、Orca はウィンドウを開かずに動作を続けます。",
+    "reopen": "ウィンドウを開くには Kairo を再起動してください。「後で」を選ぶと、Kairo はウィンドウを開かずに動作を続けます。",
     "title": "ディスク上の Kairo が更新されました",
     "message": "実行中にこのコンピューター上の Kairo が更新されました。",
     "detailWithVersions": "バージョン {{installedVersion}} がインストールされていますが、このウィンドウは引き続き {{runningVersion}} を実行しています。Kairo を再起動するまで、一部のパネルやファイルを開けない場合があります。",
@@ -36500,14 +36500,14 @@
     "codexLoginExitedWithoutCode": "Codex のログインは不明なコードで終了しました。",
     "codexAppServerTimedOut": "codex app-server セッションが {{limit}} を超えました",
     "codexNoSignInLink": "Codex はログインリンクを返しませんでした。",
-    "codexLoginWithoutEmail": "Codex のログインは完了しましたが、Orca はアカウントのメールアドレスを特定できませんでした。",
-    "codexCustomProviderPinned": "Orca は、~/.codex/config.toml がカスタムプロバイダー {{provider}} を固定している間は Codex OAuth アカウントを追加できません。このプロバイダーではシステムの既定のアカウントを使い続けるか、OAuth アカウントを追加する前に model_provider を削除するか、\"openai\" に設定してください。Orca は設定を変更していません。",
+    "codexLoginWithoutEmail": "Codex のログインは完了しましたが、Kairo はアカウントのメールアドレスを特定できませんでした。",
+    "codexCustomProviderPinned": "Kairo は、~/.codex/config.toml がカスタムプロバイダー {{provider}} を固定している間は Codex OAuth アカウントを追加できません。このプロバイダーではシステムの既定のアカウントを使い続けるか、OAuth アカウントを追加する前に model_provider を削除するか、\"openai\" に設定してください。Kairo は設定を変更していません。",
     "claudeCommandExited": "Claude コマンドはコード {{code}} で終了しました。",
     "claudeCommandExitedWithoutCode": "Claude コマンドは不明なコードで終了しました。",
     "claudeSignInDenied": "Claude のログインが拒否されました。もう一度お試しください。",
     "claudeSignInTimedOut": "Claude のログインに時間がかかりすぎました。",
     "claudePastedCodeRejected": "Claude はそのコードを受け入れませんでした。ログインをもう一度開始してください。",
-    "claudeLoginWithoutEmail": "Claude のログインは完了しましたが、Orca はアカウントのメールアドレスを特定できませんでした。",
+    "claudeLoginWithoutEmail": "Claude のログインは完了しましたが、Kairo はアカウントのメールアドレスを特定できませんでした。",
     "gitAmInProgress": "コミットする前に、進行中の git am を完了するか中止してください。",
     "noMergeInProgress": "進行中のマージはありません。",
     "rebaseStateChanged": "確認中にリベースの状態が変更されました。",
@@ -36541,7 +36541,7 @@
     "chatCopyAfterRewind": "このチャットを巻き戻した後にメッセージを送信してから、ターミナルで開いてください。",
     "piDialogTooLarge": "Pi が大きすぎるダイアログ、または同時に開けるダイアログの上限を超えるダイアログを要求したため、Kairo がキャンセルしました。",
     "workspacePortInvalidTarget": "プロセスまたはポートが無効です。",
-    "workspacePortCannotStopSelf": "Orca は自身のプロセスを停止できません。",
+    "workspacePortCannotStopSelf": "Kairo は自身のプロセスを停止できません。",
     "workspacePortOwnershipTimeout": "ポートの所有権の確認がタイムアウトしました。再スキャンして再試行してください。",
     "workspacePortNotListening": "このポートはすでに待ち受けを終了しています。",
     "workspacePortLocalOwnedOnly": "ここでは、ワークスペースが所有するローカルプロセスのみ停止できます。",
@@ -36666,22 +36666,22 @@
     "liveStatusFailedTitleCount": "{{n}} 件のAgentのライブステータスをオンにできませんでした",
     "liveStatusFailedBody": "<file>{{agent}} の設定ファイル</file>の構文エラーを修正してから、もう一度お試しください。",
     "liveStatusFailedBodyMany": "<file>設定ファイル</file>の構文エラーを修正してから、もう一度お試しください。",
-    "failedPermission": "Orca には <file>{{agent}} の設定ファイル</file>を変更する権限がありません。",
-    "failedPermissionMany": "Orca には<file>設定ファイル</file>を変更する権限がありません。",
-    "failedRead": "Orca は <file>{{agent}} の設定ファイル</file>を読み取れませんでした。",
-    "failedReadMany": "Orca は<file>設定ファイル</file>を読み取れませんでした。",
+    "failedPermission": "Kairo には <file>{{agent}} の設定ファイル</file>を変更する権限がありません。",
+    "failedPermissionMany": "Kairo には<file>設定ファイル</file>を変更する権限がありません。",
+    "failedRead": "Kairo は <file>{{agent}} の設定ファイル</file>を読み取れませんでした。",
+    "failedReadMany": "Kairo は<file>設定ファイル</file>を読み取れませんでした。",
     "failedDiskFull": "ディスクがいっぱいです。",
     "failedNotFound": "このコンピューターで {{agent}} が見つかりませんでした。",
     "failedVersion": "このバージョンの {{agent}} はライブステータスに対応していません。",
-    "failedSave": "Orca は設定を保存できませんでした。",
+    "failedSave": "Kairo は設定を保存できませんでした。",
     "noticeTitle": "Agent のライブステータスはオンです",
-    "noticeBody": "Agent が作業中か、入力待ちか、完了したかを確認できるように、Orca が CLI フックを設定しました。",
+    "noticeBody": "Agent が作業中か、入力待ちか、完了したかを確認できるように、Kairo が CLI フックを設定しました。",
     "noticeSettingsLink": "設定 › Agent",
     "turnOff": "オフにする",
     "gotIt": "了解"
   },
   "links": {
-    "openRequestFailed": "Orca で開けませんでした。もう一度お試しください。"
+    "openRequestFailed": "Kairo で開けませんでした。もう一度お試しください。"
   },
   "repoClone": {
     "guidance": {
@@ -36700,42 +36700,42 @@
   "wslDriveWorktreeMove": {
     "filesAndMore": "{{names}} ほか {{more}} 件",
     "card": {
-      "text": "このプロジェクトの {{count}} 個のワークスペースは {{distro}} 内にあり、Git for Windows では使用できません。Orca はそれらを Windows ドライブ上に再作成し、このプロジェクトを Git for Windows に切り替えられます。古いフォルダーはディスク上に残り、Orca はその中の何も削除しません。",
+      "text": "このプロジェクトの {{count}} 個のワークスペースは {{distro}} 内にあり、Git for Windows では使用できません。Kairo はそれらを Windows ドライブ上に再作成し、このプロジェクトを Git for Windows に切り替えられます。古いフォルダーはディスク上に残り、Kairo はその中の何も削除しません。",
       "togetherOnly": "すべてをまとめて移動する必要があり、次の項目はまだ移動できません:",
       "move": "Windows に移動…",
       "checkAgain": "再確認",
-      "distroStopped": "{{distro}} が実行されていないため、Orca はこのプロジェクトのワークスペースを確認できません。",
-      "distroUnknown": "{{distro}} が実行されているか判別できないため、Orca はこのプロジェクトのワークスペースを確認しませんでした。",
-      "recordsUnreadable": "Orca はこのリポジトリのワークツリー レコードを読み取れなかったため、何も移動できません。",
-      "text_other": "このプロジェクトの {{count}} 個のワークスペースは {{distro}} 内にあり、Git for Windows では使用できません。Orca はそれらを Windows ドライブ上に再作成し、このプロジェクトを Git for Windows に切り替えられます。古いフォルダーはディスク上に残り、Orca はその中の何も削除しません。",
+      "distroStopped": "{{distro}} が実行されていないため、Kairo はこのプロジェクトのワークスペースを確認できません。",
+      "distroUnknown": "{{distro}} が実行されているか判別できないため、Kairo はこのプロジェクトのワークスペースを確認しませんでした。",
+      "recordsUnreadable": "Kairo はこのリポジトリのワークツリー レコードを読み取れなかったため、何も移動できません。",
+      "text_other": "このプロジェクトの {{count}} 個のワークスペースは {{distro}} 内にあり、Git for Windows では使用できません。Kairo はそれらを Windows ドライブ上に再作成し、このプロジェクトを Git for Windows に切り替えられます。古いフォルダーはディスク上に残り、Kairo はその中の何も削除しません。",
       "notYet": "まだ移動できません:",
-      "gitTooOld": "このプロジェクトには WSL ディストリビューション内にワークスペースがあります。Windows ドライブに移動するには、Orca は Git for Windows 2.33 以降が必要ですが、このコンピューターには {{version}} があります。Git for Windows を更新してから、再確認してください。",
-      "onWindowsGit_other": "このプロジェクトの {{count}} 個のワークスペースは {{distro}} 内にあり、Git for Windows では使用できません。Orca はそれらを Windows ドライブ上に再作成できます。古いフォルダーはディスク上に残り、Orca はその中の何も削除しません。",
+      "gitTooOld": "このプロジェクトには WSL ディストリビューション内にワークスペースがあります。Windows ドライブに移動するには、Kairo は Git for Windows 2.33 以降が必要ですが、このコンピューターには {{version}} があります。Git for Windows を更新してから、再確認してください。",
+      "onWindowsGit_other": "このプロジェクトの {{count}} 個のワークスペースは {{distro}} 内にあり、Git for Windows では使用できません。Kairo はそれらを Windows ドライブ上に再作成できます。古いフォルダーはディスク上に残り、Kairo はその中の何も削除しません。",
       "driveBlocked": "Git for Windows はまだ Windows ドライブ上のこれらのワークスペースを引き継げないため、何も移動できません:",
       "onDrive": "これらのワークスペースはすでに Windows ドライブ上にあります。移動に合わせて Git for Windows に切り替わります: {{paths}}"
     },
-    "failed": "Orca はこれらのワークスペースを移動できませんでした。",
+    "failed": "Kairo はこれらのワークスペースを移動できませんでした。",
     "confirm": {
       "title": "{{count}} 個のワークスペースを Windows に移動しますか？",
-      "what": "Orca はこれらのワークスペースを新しいフォルダーに再作成し、このプロジェクトを Git for Windows に切り替えてから再起動します。",
+      "what": "Kairo はこれらのワークスペースを新しいフォルダーに再作成し、このプロジェクトを Git for Windows に切り替えてから再起動します。",
       "noBranch": "ブランチなし、{{commit}} 時点",
       "from": "移動元: {{path}}",
       "to": "移動先: {{path}}",
       "ignoredFiles": "これらの無視されたファイルはコピーされず、古いフォルダーにのみ存在します:",
       "together": "まとめて移動します。1 つでも再作成できない場合、すべて古いフォルダーに戻り、プロジェクトは WSL の Git のままになります。",
-      "oldFolders": "古いフォルダーは {{distro}} に残り、Orca はその中の何も削除しません。ブランチはその後、新しいフォルダーでのみチェックアウトされます。",
+      "oldFolders": "古いフォルダーは {{distro}} に残り、Kairo はその中の何も削除しません。ブランチはその後、新しいフォルダーでのみチェックアウトされます。",
       "terminals": "これらのワークスペースのターミナルは閉じられ、実行中のものは停止します。タブは新しいフォルダーで再度開きます。",
       "wslGit": "WSL ターミナルの Git は新しいフォルダーを使用できません。",
       "nested": "これらのチェックアウトは古いフォルダー内にあり、そのまま残ります: {{paths}}",
       "closedChats": "{{count}} 個の閉じたチャットは履歴に残りますが、新しいフォルダーでは続けられない場合があります: {{names}}",
-      "chatsUnreadable": "Orca は保存されたすべてのチャットを読み取れませんでした。閉じたチャットは履歴に残りますが、新しいフォルダーでは続けられない場合があります。",
-      "unsettled": "Git が途中で停止しました。Orca は再起動してから移動を完了するか、すべてのワークスペースを元に戻します。",
+      "chatsUnreadable": "Kairo は保存されたすべてのチャットを読み取れませんでした。閉じたチャットは履歴に残りますが、新しいフォルダーでは続けられない場合があります。",
+      "unsettled": "Git が途中で停止しました。Kairo は再起動してから移動を完了するか、すべてのワークスペースを元に戻します。",
       "move": "移動して再起動",
       "moving": "移動中…",
       "restarting": "再起動中…",
       "title_other": "{{count}} 個のワークスペースを Windows に移動しますか？",
       "closedChats_other": "{{count}} 個の閉じたチャットは履歴に残りますが、新しいフォルダーでは続けられない場合があります: {{names}}",
-      "whatOnWindowsGit": "Orca はこれらのワークスペースを新しいフォルダーに再作成してから再起動します。",
+      "whatOnWindowsGit": "Kairo はこれらのワークスペースを新しいフォルダーに再作成してから再起動します。",
       "togetherOnWindowsGit": "まとめて移動します。1 つでも再作成できない場合、すべて古いフォルダーに戻ります。",
       "onDrive": "これらのワークスペースはそのままの場所に残り、Git for Windows に切り替わります: {{paths}}。WSL ターミナルの Git は、プロジェクトと同じドライブにあるものだけで引き続き動作します。"
     },
@@ -36755,37 +36755,37 @@
     "blocker": {
       "uncommittedChanges": "未コミットの変更があります。先にコミットするかスタッシュしてください。",
       "operationInProgress": "{{operation}} が進行中です。先に完了するかキャンセルしてください。",
-      "hiddenChanges": "{{path}} への変更を無視するよう Git に指示されているため、Orca は変更されたか判別できません。",
+      "hiddenChanges": "{{path}} への変更を無視するよう Git に指示されているため、Kairo は変更されたか判別できません。",
       "unsavedCommits": "最新のコミットはどのブランチにもありません。先にブランチを作成してください。",
       "noCommit": "まだコミットがありません。",
       "locked": "git worktree lock でロックされています。先にロックを解除してください。",
       "worktreeInside": "別のワークスペースがそのフォルダー内にあります: {{path}}。",
       "folderMissing": "フォルダーが見つかりません。",
-      "folderUnreadable": "Orca はそのフォルダーを読み取れませんでした。",
+      "folderUnreadable": "Kairo はそのフォルダーを読み取れませんでした。",
       "otherRepo": "そのフォルダーは別のリポジトリに属しています。",
-      "submodules": "Orca がまだ移動できないサブモジュールを使用しています。続行するにはこのワークスペースを削除してください。",
-      "lfs": "Orca がまだ移動できない Git LFS を使用しています。続行するにはこのワークスペースを削除してください。",
-      "contentFilter": "Orca がまだ移動できない Git コンテンツフィルターを使用しています。続行するにはこのワークスペースを削除してください。",
-      "sparseCheckout": "Orca がまだ移動できないスパースチェックアウトを使用しています。続行するにはこのワークスペースを削除してください。",
-      "worktreeConfig": "Orca がまだ移動できない独自の Git 設定があります。続行するにはこのワークスペースを削除してください。",
+      "submodules": "Kairo がまだ移動できないサブモジュールを使用しています。続行するにはこのワークスペースを削除してください。",
+      "lfs": "Kairo がまだ移動できない Git LFS を使用しています。続行するにはこのワークスペースを削除してください。",
+      "contentFilter": "Kairo がまだ移動できない Git コンテンツフィルターを使用しています。続行するにはこのワークスペースを削除してください。",
+      "sparseCheckout": "Kairo がまだ移動できないスパースチェックアウトを使用しています。続行するにはこのワークスペースを削除してください。",
+      "worktreeConfig": "Kairo がまだ移動できない独自の Git 設定があります。続行するにはこのワークスペースを削除してください。",
       "nameNotAllowed": "Windows ではこのファイル名を使用できません: {{path}}。",
       "namesDifferByCase": "Windows は {{first}} と {{second}} の両方を保持できません。大文字と小文字だけが異なります。",
       "symlinks": "Git for Windows はこのコンピューターでシンボリックリンクを作成できません: {{path}}。",
       "executableFile": "{{path}} は実行可能としてマークされています。Windows ではそれを保持できないため、Git は変更されたと表示します。それでも移動するには、このリポジトリで core.fileMode を無効にしてから再確認してください。",
       "pathTooLong": "新しいパスは Windows には長すぎます: {{path}}。",
       "targetNotOnDrive": "このプロジェクトの新しいワークスペースは Windows ドライブには作成されません。先にプロジェクト設定でフォルダーを変更してください。",
-      "noFreeFolder": "Orca は利用可能なフォルダー名を見つけられませんでした。",
-      "checkFailed": "Orca は確認を完了できませんでした。",
-      "checkFailedGit": "Orca は確認を完了できませんでした。Git のメッセージ: {{detail}}"
+      "noFreeFolder": "Kairo は利用可能なフォルダー名を見つけられませんでした。",
+      "checkFailed": "Kairo は確認を完了できませんでした。",
+      "checkFailedGit": "Kairo は確認を完了できませんでした。Git のメッセージ: {{detail}}"
     },
     "closeChatsFirst": "先にこれらのチャットを閉じてください: {{names}}。",
     "untitledChat": "無題のチャット",
     "result": {
       "changed": "確認以降に何かが変更されたため、何も移動されませんでした。",
       "agentOpen": "これらのワークスペースの 1 つで Agent が実行中かスリープ中です。先に閉じてください。",
-      "pauseFailed": "Orca はターミナルを閉じられなかったため、何も移動されませんでした。",
-      "savedDataConflict": "Orca には {{path}} の古いフォルダーと新しいフォルダーで異なる保存データがあるため、何も移動されませんでした。",
-      "movePending": "以前の移動は Orca の再起動時に完了します。",
+      "pauseFailed": "Kairo はターミナルを閉じられなかったため、何も移動されませんでした。",
+      "savedDataConflict": "Kairo には {{path}} の古いフォルダーと新しいフォルダーで異なる保存データがあるため、何も移動されませんでした。",
+      "movePending": "以前の移動は Kairo の再起動時に完了します。",
       "gitTooOld": "この Git for Windows はワークスペースを移動するには古すぎます。2.33 以降に更新してください。",
       "incomplete": "Git は {{path}} を再作成しましたが、ファイルがコミットと異なります。",
       "gitRefused": "Git は {{path}} を再作成できませんでした。Git のメッセージ: {{detail}}",
@@ -36797,17 +36797,17 @@
       "noneMoved": "ワークスペースは移動されませんでした。"
     },
     "left": {
-      "branch": "Orca は移動を取り消しましたが、その間にフォルダーが変更されたため、{{branch}} を {{path}} に戻せませんでした。プロジェクトは WSL の Git のままです。",
-      "noBranch": "Orca はその間にフォルダーが変更されたため、{{path}} の移動を完全には取り消せませんでした。プロジェクトは WSL の Git のままです。",
+      "branch": "Kairo は移動を取り消しましたが、その間にフォルダーが変更されたため、{{branch}} を {{path}} に戻せませんでした。プロジェクトは WSL の Git のままです。",
+      "noBranch": "Kairo はその間にフォルダーが変更されたため、{{path}} の移動を完全には取り消せませんでした。プロジェクトは WSL の Git のままです。",
       "newFolder": "新しいフォルダーはまだあります: {{path}}。削除するには、先に必要なものをコミットするかコピーしてから、Git for Windows で「git worktree remove」を実行してください。",
       "newFolderGone": "{{path}} に新しいフォルダーは残っていません。",
       "switchBack": "古いフォルダーで {{branch}} を引き続き使うには、他のフォルダーが使っていない状態でそこで「git switch {{branch}}」を実行してください。",
-      "branchOnWindowsGit": "Orca は移動を取り消しましたが、その間にフォルダーが変更されたため、{{branch}} を {{path}} に戻せませんでした。",
-      "noBranchOnWindowsGit": "Orca はその間にフォルダーが変更されたため、{{path}} の移動を完全には取り消せませんでした。",
-      "keptNewFolder": "Orca は {{path}} の移動を取り消しましたが、新しいフォルダー内でファイルが追加または変更されたか、使用中だったため、そのフォルダーを残しました。"
+      "branchOnWindowsGit": "Kairo は移動を取り消しましたが、その間にフォルダーが変更されたため、{{branch}} を {{path}} に戻せませんでした。",
+      "noBranchOnWindowsGit": "Kairo はその間にフォルダーが変更されたため、{{path}} の移動を完全には取り消せませんでした。",
+      "keptNewFolder": "Kairo は {{path}} の移動を取り消しましたが、新しいフォルダー内でファイルが追加または変更されたか、使用中だったため、そのフォルダーを残しました。"
     },
     "first": {
-      "distroMissing": "Orca は {{distro}} を見つけられないため、これらのワークスペースを移動できません: {{paths}}。{{distro}} を再び利用可能にしてください。完全になくなった場合は、上の「プロジェクトのランタイム」を Windows に設定してください。",
+      "distroMissing": "Kairo は {{distro}} を見つけられないため、これらのワークスペースを移動できません: {{paths}}。{{distro}} を再び利用可能にしてください。完全になくなった場合は、上の「プロジェクトのランタイム」を Windows に設定してください。",
       "paused": "WSL からのワークスペースの移動は現在一時停止しています。何も変更されていません: {{paths}}",
       "text": "これらのワークスペースは {{distro}} 内にあり、Git for Windows では使用できません: {{paths}}",
       "check": "移動できるか確認"
@@ -36815,8 +36815,8 @@
     "unknown": {
       "folder": "このプロジェクトの新しいワークスペースは WSL 内に作成される設定です。先に「ワークツリーの場所」で Windows ドライブのフォルダーを選択してください。",
       "gitMissing": "Git for Windows がインストールされていません。git-scm.com からインストールしてから、再確認してください。",
-      "recordsUnreadable": "Orca は {{path}} にあるこのリポジトリのワークツリー レコードを読み取れませんでした。フォルダーにアクセスできることを確認してから、再確認してください。",
-      "failed": "Orca はこのプロジェクトに WSL 内のワークスペースがあるか確認できませんでした。"
+      "recordsUnreadable": "Kairo は {{path}} にあるこのリポジトリのワークツリー レコードを読み取れませんでした。フォルダーにアクセスできることを確認してから、再確認してください。",
+      "failed": "Kairo はこのプロジェクトに WSL 内のワークスペースがあるか確認できませんでした。"
     }
   },
   "startPage": {
@@ -36825,7 +36825,7 @@
     "messageContact": "{{name}} にメッセージ",
     "contactAway": "{{name}} は現在チャットできません。",
     "notSaid": "{{name}} に接続できませんでした。もう一度お試しください。",
-    "keptAsDraft": "送信できなかったため、Orca が下書きとして保存しました。",
+    "keptAsDraft": "送信できなかったため、Kairo が下書きとして保存しました。",
     "openTerminal": "ターミナルを開く",
     "openAgent": "{{agent}} を開く",
     "createWorkspace": "ワークスペースを作成",

@@ -24,7 +24,7 @@ type InspectedFile = { contents: string | null; isLink: boolean; isForeign: bool
 function inspectFile(path: string): InspectedFile {
   try {
     const folder = dirname(path)
-    // A linked `-tui` folder holds the user's files, not Orca's.
+    // A linked `-tui` folder holds the user's files, not Kairo's.
     const isLink = [path, ...(folder.endsWith('-tui') ? [folder] : [])].some(
       (entry) => resolveCanonicalPluginWritePath(entry) !== entry
     )
@@ -72,7 +72,7 @@ export function writeOpenCodePluginConfig(options: {
   const inspect = (...names: string[]) => inspectFile(join(...names))
   const flat = inspect(paths.flat)
   if (ownership === 'overlay') {
-    // A link in an overlay mirrors a user entry, never Orca's file.
+    // A link in an overlay mirrors a user entry, never Kairo's file.
     if (flat.isLink || flat.contents !== source) {
       writeOverlayOpenCodePluginAtomically(paths.flat, source)
     }

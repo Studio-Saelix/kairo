@@ -105,7 +105,7 @@ export const FOLDER_WORKSPACE_METHODS = [
     name: 'folderWorkspace.delete',
     permission: 'workspace',
     share: 'not-shared',
-    // A folder row's Delete removes the Orca workspace on its host, as desktop's Remove Workspace does.
+    // A folder row's Delete removes the Kairo workspace on its host, as desktop's Remove Workspace does.
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: FolderWorkspaceDelete,
     handler: async (params, context) => {

@@ -1,4 +1,4 @@
-// `bots.chats.close`: `orca bot chats close`, for one or many of a bot's chats.
+// `bots.chats.close`: `kairo bot chats close`, for one or many of a bot's chats.
 import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
 import { BOT_CHAT_ID_PREFIX, type BotChatCloseOutcome } from '#shared/bots/chats/bot-chat-row'
 import { BotChatsClose } from '#shared/rpc-contract/bots-params'
@@ -10,7 +10,7 @@ import { ensurePersistedStructuredAgentSessionHostUnlessRefused } from '../../..
 import { defineMethod, InvalidArgumentError, notShared, type RpcContext } from '../../../core'
 import { botNamed, namedOrCallerBot } from '../access/caller-bot'
 
-/** Whether the call does the owner's work: their Orca or terminal, or a chat or worker started for them. */
+/** Whether the call does the owner's work: their Kairo or terminal, or a chat or worker started for them. */
 function callsForOwner(context: RpcContext, askingChatId: string | undefined): boolean {
   const { runtime } = context
   const bots = runtime.bots.list()

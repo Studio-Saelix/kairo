@@ -117,7 +117,7 @@ export class SearchLineCache extends Disposable {
     while (line) {
       const nextLine = lineIndex + 1 < bufferLength ? this._terminal.buffer.active.getLine(lineIndex + 1) : undefined;
       const lineWrapsToNext = nextLine ? nextLine.isWrapped : false;
-      // Orca: like selection, omit empty wrap padding after a resize but keep printed spaces.
+      // Kairo: like selection, omit empty wrap padding after a resize but keep printed spaces.
       const string = line.translateToString(lineWrapsToNext || trimRight);
       strings.push(string);
       if (lineWrapsToNext) {

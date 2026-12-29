@@ -85,7 +85,7 @@ export const ORCHESTRATION_INBOX_HANDLERS: Record<string, CommandHandler> = {
     ) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This server ignores --pending-questions. Update Orca on it.'
+        'This server ignores --pending-questions. Update Kairo on it.'
       )
     }
     if (!full) {

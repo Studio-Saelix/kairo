@@ -7,7 +7,7 @@ export function setAgentFullAccessPolicy(blocked: () => boolean): void {
   readBlocked = blocked
 }
 
-/** The team doesn't let agents run without asking. Orca then never starts or keeps one that way. */
+/** The team doesn't let agents run without asking. Kairo then never starts or keeps one that way. */
 export function isAgentFullAccessBlocked(): boolean {
   return readBlocked()
 }

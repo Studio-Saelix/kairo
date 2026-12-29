@@ -60,7 +60,7 @@ function patternReadings(
     ({ selector, bareId }: OmpModelNames): boolean =>
       selector === name || (!namesProvider && bareId === name)
   const readings = [exact(pattern), exact(base)]
-  // OMP picks one fuzzy match by usage Orca can't see, so keep all; `@` names a role or upstream.
+  // OMP picks one fuzzy match by usage Kairo can't see, so keep all; `@` names a role or upstream.
   return /[/@]/.test(base)
     ? readings
     : [...readings, ({ bareId, label }) => bareId.includes(base) || label.includes(base)]

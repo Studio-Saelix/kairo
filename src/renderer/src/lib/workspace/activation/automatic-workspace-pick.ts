@@ -4,7 +4,7 @@ import type { AppState } from '@/store/types'
 import { isWorktreeRetiredByRemoval } from '../../../../../shared/worktree/removal/removal-visibility'
 import type { Worktree } from '../../../../../shared/worktree/types'
 
-/** Whether Orca may select this workspace by itself, which can start a terminal in it: it is listed, not on its way out, and not paused for a move. */
+/** Whether Kairo may select this workspace by itself, which can start a terminal in it: it is listed, not on its way out, and not paused for a move. */
 export function mayBePickedAutomatically(
   state: Pick<AppState, 'deleteStateByWorktreeId'>,
   worktree: Worktree

@@ -91,7 +91,7 @@ export function WslBridgeRemovalNoticeCard({
         {bridgeOffline
           ? t(
               'wslMove.offline.noLongerOpens',
-              'Orca no longer opens WSL projects from Windows. Your files stay where they are.'
+              'Kairo no longer opens WSL projects from Windows. Your files stay where they are.'
             )
           : t(
               'wslMove.removalNotice.why',

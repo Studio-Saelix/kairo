@@ -47,7 +47,7 @@ export async function readSettingsFile(path: string): Promise<SettingsFileRead> 
   }
 }
 
-/** Two Orca processes on one computer can share the file. The lock sits beside the link itself. */
+/** Two Kairo processes on one computer can share the file. The lock sits beside the link itself. */
 export async function withSettingsFileLock<T>(path: string, run: () => Promise<T>): Promise<T> {
   await mkdir(dirname(path), { recursive: true })
   const release = await lock(path, {
@@ -61,7 +61,7 @@ export async function withSettingsFileLock<T>(path: string, run: () => Promise<T
   }
 }
 
-/** Creates the file unless another program just did. Orca's own processes hold the lock. */
+/** Creates the file unless another program just did. Kairo's own processes hold the lock. */
 async function publishNewFile(temp: string, path: string): Promise<boolean> {
   try {
     await link(temp, path)

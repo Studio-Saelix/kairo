@@ -413,11 +413,11 @@ export class WebglRenderer extends Disposable implements IRenderer {
 
     // Render
     // A transparent framebuffer keeps the previous draw, so re-blending translucent
-    // backgrounds accumulated opacity on every redraw and flickered (Orca #6491).
+    // backgrounds accumulated opacity on every redraw and flickered (Kairo #6491).
     // Negative-z Kitty images paint onto .xterm-image-layer-bottom behind the WebGL
     // canvas; clear transparently and skip the full-viewport background rect so they
     // show above the terminal backdrop while explicit cell backgrounds and text stay
-    // on top (Orca #23871).
+    // on top (Kairo #23871).
     const hasBottomImageLayer = !!this._core.screenElement?.firstElementChild?.classList.contains('xterm-image-layer-bottom');
     if (this._terminal.options.allowTransparency || hasBottomImageLayer) {
       // Keep the RGB blend but write source alpha as-is; SRC_ALPHA on alpha
@@ -651,7 +651,7 @@ export class WebglRenderer extends Disposable implements IRenderer {
       this._model.lineLengths[y] = lineLength;
       this._setRowBlinkState(y, rowHasBlinkingCells);
     }
-    // Orca: partial-row refreshes that omit viewportRelativeCursorY previously left _model.cursor
+    // Kairo: partial-row refreshes that omit viewportRelativeCursorY previously left _model.cursor
     // undefined and wiped bar/underline/outline cursor vertices on updateCursor().
     if (
       isCursorVisible &&

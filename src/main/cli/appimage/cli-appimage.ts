@@ -95,7 +95,7 @@ export class CliAppImage {
     const extractedRoot = await ensureAppImageExtractedRoot(this.extraction)
     if (!extractedRoot) {
       throw new Error(
-        `Could not extract the Orca AppImage at ${this.path}. Check that it is executable and that ${this.cacheRootPath} has free space.`
+        `Could not extract the Kairo AppImage at ${this.path}. Check that it is executable and that ${this.cacheRootPath} has free space.`
       )
     }
     return extractedRoot
@@ -115,7 +115,7 @@ export class CliAppImage {
     }
   }
 
-  /** One registration change at a time across Orca processes that share this cache. */
+  /** One registration change at a time across Kairo processes that share this cache. */
   runExclusive<T>(operation: () => Promise<T>): Promise<T> {
     return this.extraction
       ? withAppImageRegistrationLock(this.cacheRootPath, operation, {

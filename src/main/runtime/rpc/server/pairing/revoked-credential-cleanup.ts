@@ -6,7 +6,7 @@ import {
 import { PushUnregisterOutbox } from '../../../push/push-unregister-outbox'
 import type { RelayPairingLink } from './relay-pairing-link'
 
-/** What a removed device leaves in Orca Cloud: queued on disk here until the cloud drops it. */
+/** What a removed device leaves in Kairo Cloud: queued on disk here until the cloud drops it. */
 export class RevokedCredentialCleanup {
   readonly relayRevokes: RelayRevokeOutbox
   readonly pushUnregisters: PushUnregisterOutbox

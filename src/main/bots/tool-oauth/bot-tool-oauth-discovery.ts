@@ -82,7 +82,7 @@ function initialize({ send, url, signal }: SessionRequest, protocolVersion: stri
       params: {
         protocolVersion,
         capabilities: {},
-        clientInfo: { name: 'Orca', version: '1' }
+        clientInfo: { name: 'Kairo', version: '1' }
       }
     })
   })
@@ -94,7 +94,7 @@ async function endSession({ send, url, signal }: SessionRequest, sessionId: stri
     redirect: 'manual',
     credentials: 'omit',
     signal,
-    // No protocol version: an older app may refuse the one Orca asked for.
+    // No protocol version: an older app may refuse the one Kairo asked for.
     headers: { 'mcp-session-id': sessionId }
   })
   await ended.body?.cancel()
@@ -255,15 +255,15 @@ export async function issuerMetadata(
 
 /**
  * Whether the server takes a client ID metadata document (MCP 2025-11-25) from a public client:
- * Orca's names no secret, so the token endpoint must accept `none` (RFC 8414's default is a secret).
+ * Kairo's names no secret, so the token endpoint must accept `none` (RFC 8414's default is a secret).
  */
 export const takesClientMetadataDocument = (metadata: AuthorizationServerMetadata): boolean =>
   metadata.client_id_metadata_document_supported === true &&
   metadata.token_endpoint_auth_methods_supported?.includes('none') === true
 
 /**
- * Whether Orca signs in with its client ID metadata document: only where the server can't register
- * Orca. MCP (2025-11-25) prefers the document, but a server that registers Orca today keeps doing so
+ * Whether Kairo signs in with its client ID metadata document: only where the server can't register
+ * Kairo. MCP (2025-11-25) prefers the document, but a server that registers Kairo today keeps doing so
  * until the document is known to be served.
  */
 export const usesClientMetadataDocument = (metadata: AuthorizationServerMetadata): boolean =>

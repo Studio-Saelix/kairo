@@ -8,7 +8,7 @@ import type { WindowShortcutInput } from '../../../../../shared/keybindings/wind
 
 export type BrowserPageChord = {
   id: KeybindingActionId
-  /** Asks Orca to act on the page the chord was pressed in. */
+  /** Asks Kairo to act on the page the chord was pressed in. */
   send: (
     renderer: Electron.WebContents,
     browserPageId: string,

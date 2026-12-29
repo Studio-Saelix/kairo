@@ -17,7 +17,7 @@ import type { UpdaterSettings } from '../lifecycle/updater-settings'
 import type { InstallHandoff } from './install-handoff'
 import type { RequiredTeamRestart } from './required-team-restart'
 
-/** Stops or refuses for other Orca processes that run from the macOS bundle about to be replaced. */
+/** Stops or refuses for other Kairo processes that run from the macOS bundle about to be replaced. */
 export async function preflightMacInstall(
   updater: {
     settings: UpdaterSettings

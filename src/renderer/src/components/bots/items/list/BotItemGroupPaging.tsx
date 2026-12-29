@@ -10,7 +10,7 @@ import {
 import { shownRowCount } from '../../../../../../shared/list-overflow'
 import { botErrorMessage } from '../../core/bot-presentation'
 
-// Rows shown per group opened with Show more, until Orca restarts: opening an item unmounts the list.
+// Rows shown per group opened with Show more, until Kairo restarts: opening an item unmounts the list.
 const openedGroups = new Map<string, number>()
 
 const previewOf = (memoryKey: string, atLeast: number) => {

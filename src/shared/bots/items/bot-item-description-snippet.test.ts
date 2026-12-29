@@ -4,7 +4,7 @@ import { botItemDescriptionSnippet } from './bot-item-description-snippet'
 describe('botItemDescriptionSnippet', () => {
   it('keeps a triple-backtick code span line while skipping fence delimiters', () => {
     const description = [
-      '```orca serve``` crashes on startup',
+      '```kairo serve``` crashes on startup',
       '```ts',
       'run()',
       '```',
@@ -12,7 +12,7 @@ describe('botItemDescriptionSnippet', () => {
       'ls',
       '~~~'
     ].join('\r\n')
-    expect(botItemDescriptionSnippet(description)).toBe('orca serve crashes on startup run() ls')
+    expect(botItemDescriptionSnippet(description)).toBe('kairo serve crashes on startup run() ls')
   })
 
   it('drops list and heading marks inside blockquotes in the plain preview', () => {

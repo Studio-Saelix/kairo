@@ -101,7 +101,7 @@ describe('WriteBuffer', () => {
         done();
       });
     });
-    // Orca: both sync entry points share a queue with sliced writes.
+    // Kairo: both sync entry points share a queue with sliced writes.
     it('writeSync from a callback preserves the remaining writes and empty barriers', async () => {
       await new Promise<void>(resolve => {
         wb.write('a', () => {

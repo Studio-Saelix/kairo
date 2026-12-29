@@ -1,4 +1,4 @@
-// Unsaved texts kept for a server that went back to an older Orca, once windows save to its session again.
+// Unsaved texts kept for a server that went back to an older Kairo, once windows save to its session again.
 
 import { MAIN_WINDOW_KEY } from '#shared/window-ownership/window-claims'
 import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
@@ -60,7 +60,7 @@ function yieldToSavedSession(
 
 export class TextsSavedToSession {
   private readonly flushing = new Set<string>()
-  /** Per server, the windows that saved to its session since it went back to an older Orca. */
+  /** Per server, the windows that saved to its session since it went back to an older Kairo. */
   private readonly savedBy = new Map<string, ReadonlySet<string>>()
   /** Per server, what other windows saved there: the main window's first save can still replace it. */
   private readonly copies = new Map<string, PersistedServerOverlay['byWindow']>()

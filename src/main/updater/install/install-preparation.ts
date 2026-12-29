@@ -56,7 +56,7 @@ export class InstallPreparation {
         { phase, version: version || null },
         {
           level: 'warn',
-          message: 'Update install deferred while hosting orca serve'
+          message: 'Update install deferred while hosting kairo serve'
         }
       )
     }

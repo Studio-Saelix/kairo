@@ -11,9 +11,9 @@ export const ACCOUNT_SIGN_IN_HOST_COPY = {
   codexLoginExited: 'Codex login exited with code {{code}}.',
   codexLoginExitedWithoutCode: 'Codex login exited with code unknown.',
   codexNoSignInLink: 'Codex did not return a sign-in link.',
-  codexLoginWithoutEmail: 'Codex login completed, but Orca could not resolve the account email.',
+  codexLoginWithoutEmail: 'Codex login completed, but Kairo could not resolve the account email.',
   codexCustomProviderPinned:
-    'Orca cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider {{provider}}. Keep using the system-default account for this provider, or remove model_provider (or set it to "openai") before adding an OAuth account. Orca left your config unchanged.',
+    'Kairo cannot add a Codex OAuth account while ~/.codex/config.toml pins the custom provider {{provider}}. Keep using the system-default account for this provider, or remove model_provider (or set it to "openai") before adding an OAuth account. Kairo left your config unchanged.',
   codexSignInTimedOut: 'Codex sign-in took too long to finish. Please try again.',
   codexSignInClosedEarly: CODEX_SIGN_IN_CLOSED_EARLY_MESSAGE,
   codexSignInFailed: 'Codex sign-in failed. Please try again.',
@@ -23,6 +23,6 @@ export const ACCOUNT_SIGN_IN_HOST_COPY = {
   claudeSignInDenied: 'Claude sign-in was denied. Please try again.',
   claudeSignInTimedOut: 'Claude sign-in took too long to finish.',
   claudePastedCodeRejected: 'Claude did not accept that code. Start the sign-in again.',
-  claudeLoginWithoutEmail: 'Claude login completed, but Orca could not resolve the account email.',
+  claudeLoginWithoutEmail: 'Claude login completed, but Kairo could not resolve the account email.',
   claudeSignInFailed: CLAUDE_SIGN_IN_FAILED_MESSAGE
 } as const

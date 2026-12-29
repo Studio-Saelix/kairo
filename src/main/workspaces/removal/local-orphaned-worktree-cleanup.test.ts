@@ -94,7 +94,7 @@ it('keeps a file written after the checks when Git refuses and its record then v
   const refusal = await gitRemoveError(repo, checkout)
   await rm(record, { recursive: true })
 
-  // Orca's own last check throws without an exit code, before Git is called.
+  // Kairo's own last check throws without an exit code, before Git is called.
   const companionRefusal = new Error('Companion repositories have uncommitted or untracked changes')
   for (const error of [refusal, companionRefusal]) {
     await expect(recoverUnforced(repo, checkout, error)).rejects.toThrow(LEFTOVER_MESSAGE)

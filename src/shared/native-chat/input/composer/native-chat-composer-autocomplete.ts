@@ -368,11 +368,11 @@ export function replaceMentionRange(
   path: string
 ): { draft: string; caret: number; replacedEnd: number } {
   const before = `${draft.slice(0, from)}${mentionLead(draft, from)}${spacedMention(token)}`
-  // Only the name in a bot's `[Bot: Name](id)` or an agent's `@Name (Orca agent id)` is typed.
+  // Only the name in a bot's `[Bot: Name](id)` or an agent's `@Name (Kairo agent id)` is typed.
   const [name] = token
     .trimEnd()
     .replace(/^\[Bot: /, '')
-    .split(/\]\(| \(Orca agent /, 1)
+    .split(/\]\(| \(Kairo agent /, 1)
   const nameEnd = typedNameEnd(draft, from, to, [path, name.replace(/\\([[\]\\])/g, '$1')])
   const replacedEnd = mentionReplaceEnd(draft, nameEnd, token)
   return { draft: before + draft.slice(replacedEnd), caret: before.length, replacedEnd }

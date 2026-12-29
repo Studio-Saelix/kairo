@@ -469,7 +469,7 @@ describe('MouseService multi-window', () => {
 });
 
 describe('MouseService held drag', () => {
-  // Orca: Claude Code answers a press after an idle gap by sending its mouse modes again.
+  // Kairo: Claude Code answers a press after an idle gap by sending its mouse modes again.
   it('should keep reporting a held drag when the app sends its mouse modes again', () => {
     const mouseStateService = new MouseStateService();
     const reports: string[] = [];

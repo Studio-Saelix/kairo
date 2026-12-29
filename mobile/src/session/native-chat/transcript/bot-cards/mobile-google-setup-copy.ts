@@ -115,7 +115,7 @@ export function googleSetupStepNotes(
     case 'branding':
       return [
         t('chat.botCards.google.notes.branding.begin', 'Click <b>Get started</b>'),
-        t('chat.botCards.google.notes.branding.app', 'App name <b>Orca</b>'),
+        t('chat.botCards.google.notes.branding.app', 'App name <b>Kairo</b>'),
         t(
           'chat.botCards.google.notes.branding.emails',
           'Your own email for <b>support</b> and <b>contact</b>'

@@ -49,7 +49,7 @@ export function assertNoPinnedTab(tabs: readonly Pick<EmulatorTabRow, 'pinned'>[
   if (tabs.some((tab) => tab.pinned)) {
     throw new EmulatorError(
       'tab_pinned',
-      'An emulator tab is pinned, so nothing was stopped or closed. Unpin it in Orca first.'
+      'An emulator tab is pinned, so nothing was stopped or closed. Unpin it in Kairo first.'
     )
   }
 }

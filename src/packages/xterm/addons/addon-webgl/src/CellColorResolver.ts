@@ -79,7 +79,7 @@ export class CellColorResolver {
     $colors = this._themeService.colors;
     $variantOffset = 0;
 
-    // Orca: a translucent terminal paints its backdrop once; an explicit background equal to the
+    // Kairo: a translucent terminal paints its backdrop once; an explicit background equal to the
     // default background is that backdrop, not an opaque fill. The buffer keeps the original color.
     if (!(cell.fg & FgFlags.INVERSE) && this._optionService.rawOptions.allowTransparency && isTranslucentDefaultBackground(cell.bg, $colors)) {
       this.result.bg &= ~(Attributes.CM_MASK | Attributes.RGB_MASK);

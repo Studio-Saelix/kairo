@@ -201,7 +201,7 @@ export function resolveQwenCodeSkillsRoot(
   return join(configDir, 'skills')
 }
 
-/** The user's own OPENCODE_CONFIG_DIR, never an inherited Orca overlay. */
+/** The user's own OPENCODE_CONFIG_DIR, never an inherited Kairo overlay. */
 function userOpenCodeConfigDir(env: NodeJS.ProcessEnv): string | null {
   const keys = {
     primary: 'OPENCODE_CONFIG_DIR',

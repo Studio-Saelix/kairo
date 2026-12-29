@@ -10,7 +10,7 @@ export function showWslFoldersNotAddedToast(count: number): void {
     {
       description: translate(
         'sidebar.wslHostOffer.foldersNotAddedWhy',
-        'Add them one at a time. Orca then offers the host for each.'
+        'Add them one at a time. Kairo then offers the host for each.'
       )
     }
   )

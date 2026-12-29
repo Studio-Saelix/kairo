@@ -78,7 +78,7 @@ export function findDetectedCopyRows(
     .filter(isRowOfCopy(state, authority))
 }
 
-/** The rows a copy's notes are read from: a checkout Orca hides is only a detected row. Duplicates share notes, the last winning as in the id index. */
+/** The rows a copy's notes are read from: a checkout Kairo hides is only a detected row. Duplicates share notes, the last winning as in the id index. */
 export function findCopyRows(
   state: DiffCommentSelectorState,
   worktreeId: string,

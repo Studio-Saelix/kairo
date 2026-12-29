@@ -15,7 +15,7 @@ export function mobileNativeChatTurnBars(
   let moved: Map<string, { index: number; above: boolean }> | null = null
   for (const [turnKey, bar] of bars) {
     let index = bar.index + 1
-    // The capsule's note is Orca's, written outside the turn as the message went.
+    // The capsule's note is Kairo's, written outside the turn as the message went.
     while (!bar.above && turnKeys[index] === undefined && carriesContext(rows[index])) {
       index += 1
     }

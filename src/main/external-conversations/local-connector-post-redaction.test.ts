@@ -178,7 +178,7 @@ it('takes a token out of questions, buttons and status lines, and keeps what ans
     { kind: 'prompt', prompt: cleaned, answeredWith: `Use ${GONE}` },
     { kind: 'activity', text: `Reading ${GONE}` }
   ])
-  // What Orca itself shows is read from the same prompt.
+  // What Kairo itself shows is read from the same prompt.
   expect(prompt.question).toContain(TOKEN)
 })
 

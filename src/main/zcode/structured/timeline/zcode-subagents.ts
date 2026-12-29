@@ -347,7 +347,7 @@ export class ZcodeSubagentTracker {
     })
     if (isStopped) {
       if (!wasKnown) {
-        // Publish live first so Orca records the child's metadata before settling it.
+        // Publish live first so Kairo records the child's metadata before settling it.
         this.publishLive(child, at)
       }
       this.markEnded(
@@ -379,7 +379,7 @@ export class ZcodeSubagentTracker {
     }
   }
 
-  /** Fold ZCode's `session/subagents` response into Orca's live/settled child-work evidence. */
+  /** Fold ZCode's `session/subagents` response into Kairo's live/settled child-work evidence. */
   hydrateRoster(result: unknown, at: number): string[] {
     const rec = asRecord(result)
     if (!rec) {
@@ -428,7 +428,7 @@ export class ZcodeSubagentTracker {
         name: readString(entry?.title)
       })
       if (!wasKnown) {
-        // Publish live first so Orca records the child's metadata before settling it.
+        // Publish live first so Kairo records the child's metadata before settling it.
         this.publishLive(child, at)
       }
       this.markEnded(

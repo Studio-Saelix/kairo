@@ -89,7 +89,7 @@ async function offerKey(
   return { accepted, outcome: verdict.rejection?.outcome ?? null }
 }
 
-describe('Orca host key store evidence', () => {
+describe('Kairo host key store evidence', () => {
   it('never replaces a pinned key after the store could not be read', async () => {
     await trustHostKey(PINNED)
 
@@ -206,7 +206,7 @@ describe('non-default port host key negotiation', () => {
     })
   })
 
-  it('negotiates an Orca-stored key on a non-default port when known_hosts has a bare port-22 key of another type', async () => {
+  it('negotiates a Kairo-stored key on a non-default port when known_hosts has a bare port-22 key of another type', async () => {
     await trustHostKey({
       host: '127.0.0.1',
       port: serverPort,
@@ -228,7 +228,7 @@ describe('non-default port host key negotiation', () => {
     })
   })
 
-  it('skips a revoked Orca-stored key type so negotiation selects a trusted alternative', async () => {
+  it('skips a revoked Kairo-stored key type so negotiation selects a trusted alternative', async () => {
     await trustHostKey({
       host: '127.0.0.1',
       port: serverPort,

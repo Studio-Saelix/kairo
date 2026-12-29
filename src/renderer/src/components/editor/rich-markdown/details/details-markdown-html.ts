@@ -92,7 +92,7 @@ export function detailsBodyHtmlToMarkdown(body: string): string {
 }
 
 export function renderDetailsOpeningTag(attrs: Record<string, unknown> | undefined): string {
-  // Linear and GitHub text must not gain Orca's class just because it was edited here.
+  // Linear and GitHub text must not gain Kairo's class just because it was edited here.
   const attributes = attrs?.plain === true ? ['<details'] : ['<details class="orca-details"']
 
   const variant = parseToggleHeadingVariant(attrs?.variant)

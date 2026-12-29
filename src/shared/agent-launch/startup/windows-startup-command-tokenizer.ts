@@ -59,7 +59,7 @@ function readPowerShellEscape(escaped: string, quote: Quote | null, token: OpenT
 
 function readCmdQuoted(value: string, index: number, quote: Quote, token: OpenToken): QuotedRead {
   const char = value[index]
-  // cmd expands %VAR% inside quotes too; ! stays literal, as Orca's cmd quoting assumes delayed expansion is off.
+  // cmd expands %VAR% inside quotes too; ! stays literal, as Kairo's cmd quoting assumes delayed expansion is off.
   token.shellExpands ||= char === '%'
   if (char !== quote) {
     token.text += char

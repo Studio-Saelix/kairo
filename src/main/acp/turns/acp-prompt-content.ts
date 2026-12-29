@@ -123,7 +123,7 @@ async function imageBlock(
   return { block: { type: 'image', mimeType, data: data.toString('base64') }, bytes: data.length }
 }
 
-/** The person's own text, without the context Orca prepended ahead of it. */
+/** The person's own text, without the context Kairo prepended ahead of it. */
 function ownMentionTexts(
   blocks: AgentJournalMessageItem['blocks'],
   prependedContext: AgentSessionPrependedContext | undefined

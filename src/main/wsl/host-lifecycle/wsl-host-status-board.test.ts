@@ -21,7 +21,7 @@ it("tells every window that a person's start is under way, and takes it back whe
   const seen: unknown[] = []
   const board = new WslHostStatusBoard((s) => seen.push([s.state, s.startingForUser === true]))
   board.set(status('distro-stopped'))
-  // Nobody asked for this one: the distro was started outside Orca.
+  // Nobody asked for this one: the distro was started outside Kairo.
   board.set(status('connecting'))
   board.set(status('distro-stopped'))
   const start = board.duringUserStart(ENV, async () => {

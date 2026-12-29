@@ -36,7 +36,7 @@ export type PtyExit = Omit<PtyExitReport, 'cause'> & {
   candidateIncarnationId: PtyIncarnationId | null | undefined
   /** What the host saw. */
   observedCause: TerminalExitCause
-  /** What the exit means: a stop Orca was asked for is a close, whatever the process returned. */
+  /** What the exit means: a stop Kairo was asked for is a close, whatever the process returned. */
   cause: TerminalExitCause
   stopRequested: boolean
   processDeathCertified: boolean
@@ -49,7 +49,7 @@ export type PtyExit = Omit<PtyExitReport, 'cause'> & {
   closedPane: ClosedPaneOfExit | null
 }
 
-/** An exit matched with the stops Orca itself made. */
+/** An exit matched with the stops Kairo itself made. */
 export type ClaimedPtyExit = PtyExit & {
   endedIncarnationId: string | null | undefined
   intentionalStops: readonly TerminalIntentionalStopKind[]

@@ -1,4 +1,4 @@
-/** Upstream code kept in its own style, so merges stay small. Orca's rules skip it. */
+/** Upstream code kept in its own style, so merges stay small. Kairo's rules skip it. */
 export const VENDORED_SOURCE_PREFIXES = [
   'src/packages/xterm/src/',
   'src/packages/xterm/addons/',

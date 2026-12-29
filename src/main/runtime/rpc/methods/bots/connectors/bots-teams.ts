@@ -1,4 +1,4 @@
-// `bots.teams.*`: a bot's Microsoft Teams app in each company, as this host's own Orca account.
+// `bots.teams.*`: a bot's Microsoft Teams app in each company, as this host's own Kairo account.
 import { BOT_SLACK_DESKTOP_ERRORS, type BotSlackResult } from '#shared/connector-bot-slack-contract'
 import { botTeamsCompanies, teamsMembersOf } from '#shared/bot-types'
 import {
@@ -240,7 +240,7 @@ export const BOT_TEAMS_METHODS = [
     handler: ({ botId, companyId, query }, context) =>
       lookUp(context, (client) => client.teamsPeople(botId, companyId, query))
   }),
-  // "It's me": links the person who pressed it in Teams to this Orca's own account.
+  // "It's me": links the person who pressed it in Teams to this Kairo's own account.
   defineMethod({
     name: 'bots.teams.linkMe',
     permission: 'accounts-admin',

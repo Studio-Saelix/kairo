@@ -58,7 +58,7 @@ function relayHostCopy(
       label: () => t('connection.connectionHealth.connectFailed', "Can't connect"),
       detail: t(
         'worktree.hostWorkspaceListStates.checkHost',
-        'Check that your computer is awake and Orca is running'
+        'Check that your computer is awake and Kairo is running'
       )
     },
     // Relay refuses missing, expired and revoked credentials alike; one direct connection refreshes the first two.

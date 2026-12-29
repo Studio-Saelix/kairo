@@ -182,7 +182,7 @@ it.each([
   ['still away', [main], main.id],
   ['back', [main, away], away.id]
 ] as const)(
-  'opens the text once after the notice was dismissed and Orca restarted with the workspace %s',
+  'opens the text once after the notice was dismissed and Kairo restarted with the workspace %s',
   async (_name, worktrees, expected) => {
     open('typed')
     scan([main])

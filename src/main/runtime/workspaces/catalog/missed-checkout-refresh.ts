@@ -17,7 +17,7 @@ import {
 import { createLocalAdminFingerprintVerifier } from './repo-worktree-admin-fingerprint'
 import { runtimePathsEqual } from './runtime-worktree-path-identity'
 
-/** `git worktree add` outside Orca invalidates nothing, so reusable rows can miss a real checkout.
+/** `git worktree add` outside Kairo invalidates nothing, so reusable rows can miss a real checkout.
  * Marks such rows outdated and returns the local worktree id to read again; null when the miss stands. */
 export async function outdateRowsMissingCheckout(args: {
   selector: string
@@ -31,7 +31,7 @@ export async function outdateRowsMissingCheckout(args: {
     return null
   }
   const repo = await findLocalCheckoutOwner(checkout, args.repos)
-  // Listings hide a checkout Orca is still creating, however fresh the rows are.
+  // Listings hide a checkout Kairo is still creating, however fresh the rows are.
   if (!repo || withoutInFlightWorktreeCreates(repo.id, [checkout]).length === 0) {
     return null
   }

@@ -14,7 +14,7 @@ const PANE_IDENTITY_ENV = [
 
 let unansweredPaneCheck: { error: unknown } | null = null
 
-/** Rethrows why Orca never said whose pane this is, so an outage does not read as a missing identity. */
+/** Rethrows why Kairo never said whose pane this is, so an outage does not read as a missing identity. */
 export function throwUnansweredPaneCheck(): void {
   if (unansweredPaneCheck) {
     throw unansweredPaneCheck.error
@@ -22,7 +22,7 @@ export function throwUnansweredPaneCheck(): void {
 }
 
 /** Claude Code's daemon gives every background session the env of the pane that started the daemon
- *  (#59285). Only Orca can tell whether that pane is also where this session came from. */
+ *  (#59285). Only Kairo can tell whether that pane is also where this session came from. */
 export async function dropBorrowedPaneIdentity(
   env: NodeJS.ProcessEnv,
   loadLocalClient: () => Promise<Pick<RuntimeClient, 'call'>>

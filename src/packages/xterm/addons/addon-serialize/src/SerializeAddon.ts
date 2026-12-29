@@ -223,7 +223,7 @@ function attributesEquals(cell1: IBufferCell | IAttributeData, cell2: IBufferCel
     && equalFlags(cell1, cell2);
 }
 
-// Orca: xterm exposes DECSCA on its internal cells but omits it from visual attribute equality.
+// Kairo: xterm exposes DECSCA on its internal cells but omits it from visual attribute equality.
 function isProtected(cell: IBufferCell | IAttributeData): boolean {
   return !!(cell as Partial<IAttributeData>).isProtected?.();
 }
@@ -431,7 +431,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
           // BEFORE any re-set. Upstream's independent per-flag diff could emit
           // "1;22" (bold set, then wiped by dim's clear — \x1b[2mA\x1b[22m\x1b[1mB
           // loses B's bold on round-trip) or a bare "22" that drops a still-set
-          // bold/dim, garbling Orca's hidden-terminal snapshot restores.
+          // bold/dim, garbling Kairo's hidden-terminal snapshot restores.
           const boldChanged = cell.isBold() !== oldCell.isBold();
           const dimChanged = cell.isDim() !== oldCell.isDim();
           if (boldChanged || dimChanged) {
@@ -596,7 +596,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
     }
   }
 
-  // Orca: the character whose printing left the cursor past the last column, if it can be printed again.
+  // Kairo: the character whose printing left the cursor past the last column, if it can be printed again.
   private _loadPendingWrapCell(): IBufferCell | undefined {
     const cols = this._terminal.cols;
     if (this._buffer.cursorX < cols) {
@@ -611,7 +611,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
     return cell?.getChars() && cell.getWidth() > 0 ? cell : undefined;
   }
 
-  // Orca: after reflow the repaint can repair text anywhere between the cursor and the final row.
+  // Kairo: after reflow the repaint can repair text anywhere between the cursor and the final row.
   private _canSkipWrapRepaint(row: number, rowEnd: number): boolean {
     const first = row - this._firstRow;
     if (this._buffer.cursorX !== this._terminal.cols || this._buffer.getLine(row)?.isWrapped !== false ||
@@ -689,7 +689,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
         if (wrapCell) {
           const start = content.length;
           moveRight(realCursorCol - wrapCell.getWidth() - Math.min(this._lastCursorCol, this._terminal.cols - 1));
-          // Orca: only printing in the last column leaves a wrap pending.
+          // Kairo: only printing in the last column leaves a wrap pending.
           const style = this._diffStyle(wrapCell, this._cursorStyle);
           content += style;
           content += this._setOscLink(getOscLinkId(wrapCell)) + wrapCell.getChars() + this._setOscLink(0);
@@ -712,7 +712,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
   }
 
   public serializeStyle(attrs: IAttributeData, from: IBufferCell = this._defaultCell): string {
-    // Orca: an open link masks the SGR underline with a dashed line until the link closes.
+    // Kairo: an open link masks the SGR underline with a dashed line until the link closes.
     if (getOscLinkId(attrs) && attrs.getUnderlineStyle() !== UnderlineStyle.NONE) {
       attrs = attrs.clone();
       attrs.extended.urlId = 0;
@@ -735,7 +735,7 @@ export class SerializeAddon implements ITerminalAddon, ISerializeApi {
     this._terminal = terminal;
   }
 
-  // Orca: replay DECSC with the saved attributes, then return to the live pen.
+  // Kairo: replay DECSC with the saved attributes, then return to the live pen.
   public serializeCursorSave(): string {
     if (!this._terminal) {
       throw new Error('Cannot use addon until it has been loaded');
@@ -876,7 +876,7 @@ export class SerializeAddon implements ITerminalAddon, ISerializeApi {
     if (!options?.excludeAltBuffer) {
       if (this._terminal.buffer.active.type === 'alternate') {
         const alternativeScreenContent = this._serializeBufferByScrollback(this._terminal, this._terminal.buffer.alternate, undefined);
-        // Orca: ?1049h saves the shell pen and fills alt with its background.
+        // Kairo: ?1049h saves the shell pen and fills alt with its background.
         const core = (this._terminal as TerminalWithCursorState)._core;
         const saved = core?.buffers?.normal?.savedCurAttrData;
         const live = core?._inputHandler?._curAttrData;

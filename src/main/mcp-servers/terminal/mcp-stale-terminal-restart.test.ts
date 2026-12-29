@@ -403,7 +403,7 @@ describe('stale MCP terminal counting and restart safety', () => {
     }
   })
 
-  it('leaves a terminal in an unsaved Orca account home running while restarting an external folder as today', async () => {
+  it('leaves a terminal in an unsaved Kairo account home running while restarting an external folder as today', async () => {
     const userData = getAppEnvironment().getPath('userData')
     const unsavedProfileHome = join(userData, 'claude-profiles', 'removed-acct', 'home')
     const externalHome = join(

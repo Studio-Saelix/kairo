@@ -1,4 +1,4 @@
-// #83551: Orca reads the background tasks of each open Claude chat at a restart, and the automation
+// #83551: Kairo reads the background tasks of each open Claude chat at a restart, and the automation
 // results when it hands over a person's message. The journal keeps no table statistics, so without a
 // named index SQLite opened nearly every row of a long chat to find a few.
 import type Database from '../../sqlite/sync-database'

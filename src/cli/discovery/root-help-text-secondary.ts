@@ -49,7 +49,7 @@ export const ROOT_HELP_TEXT_SECONDARY = [
   '  orca repo list [--json]',
   '  orca repo add --path <path> [--kind git|folder] [--json]',
   '  orca repo show --repo <selector> [--json]',
-  '  orca repo set --repo <selector> [--upstream none] [--external-worktree-visibility show|hide|inherit] [--browser-profile <id>|inherit] [--json]',
+  '  kairo repo set --repo <selector> [--upstream none] [--external-worktree-visibility show|hide|inherit] [--browser-profile <id>|inherit] [--json]',
   '  orca repo hide --repo <selector> [--host <host>] [--json]',
   '  orca repo unhide --repo <selector> [--host <host>] [--json]',
   '  orca repo set-base-ref --repo <selector> --ref <ref> [--json]',
@@ -115,5 +115,5 @@ export const ROOT_HELP_TEXT_SECONDARY = [
   '  $ kairo terminal list --worktree path:/Users/me/orca/workspaces/orca/cli-test-1 --json',
   '  $ kairo terminal send --terminal term_123 --text "npm test" --enter',
   '  $ kairo terminal wait --terminal term_123 --for exit --timeout-ms 60000 --json',
-  '  $ orca browser tab create --url https://example.com'
+  '  $ kairo browser tab create --url https://example.com'
 ].join('\n')

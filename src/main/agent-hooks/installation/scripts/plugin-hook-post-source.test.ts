@@ -8,7 +8,7 @@ import { expect, it, onTestFinished } from 'vitest'
 import { getOpenCodePluginSource } from '../../../opencode/status-hooks/plugin-source/status-plugin-module-source'
 
 // fetch() takes HTTP_PROXY even for 127.0.0.1, which loses the status post and hands the proxy the hook token.
-it('sends agent plugin posts straight to Orca when HTTP_PROXY is set', async () => {
+it('sends agent plugin posts straight to Kairo when HTTP_PROXY is set', async () => {
   const received: string[] = []
   const listen = async (name: string): Promise<number> => {
     const server = createServer((request, response) => {
@@ -20,7 +20,7 @@ it('sends agent plugin posts straight to Orca when HTTP_PROXY is set', async () 
     const address = server.address()
     return typeof address === 'object' && address ? address.port : 0
   }
-  const orcaPort = await listen('Orca')
+  const orcaPort = await listen('Kairo')
   const proxyPort = await listen('proxy')
   const dir = mkdtempSync(join(tmpdir(), 'orca-plugin-post-'))
   onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
@@ -46,5 +46,5 @@ it('sends agent plugin posts straight to Orca when HTTP_PROXY is set', async () 
     }
   })
 
-  expect(received).toEqual(['Orca: POST /hook/opencode'])
+  expect(received).toEqual(['Kairo: POST /hook/opencode'])
 })

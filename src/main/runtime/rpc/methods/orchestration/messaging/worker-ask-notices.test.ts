@@ -174,13 +174,13 @@ it("ends a worker's rest on its ask once its coordinator replies further down th
   expect(db.questions.awaitsAnswerToLatestQuestion(dispatch.id)).toBe(false)
 })
 
-it("ends a worker's rest on its ask once Orca tells it to decide", async () => {
+it("ends a worker's rest on its ask once Kairo tells it to decide", async () => {
   const { db, ask, dispatch } = setup()
   await ask('none', false)
   expect(db.questions.awaitsAnswerToLatestQuestion(dispatch.id)).toBe(false)
 })
 
-it("rests a paired worker on its ask through its coordinator's hold, but not Orca's notice", () => {
+it("rests a paired worker on its ask through its coordinator's hold, but not Kairo's notice", () => {
   const harness = createOrchestrationRpcHarness()
   const { db } = harness.setup(false)
   onTestFinished(() => harness.cleanup())

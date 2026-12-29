@@ -192,7 +192,7 @@ function enqueue(
       throw state.failed
     }
     const clearSession = state.needsSessionCleanup
-    // Chromium persists persistAcrossSessions scripts on disk; Orca restores only idle-dropped session scripts.
+    // Chromium persists persistAcrossSessions scripts on disk; Kairo restores only idle-dropped session scripts.
     const restore =
       clearSession || state.restored ? [] : (sessionScripts.get(profileId)?.get(extension.id) ?? [])
     if (!clearSession && restore.length === 0) {

@@ -146,7 +146,7 @@ export async function canCheckoutExistingLocalBranch(
       isPosixAbsolutePath(busy.path)
     if (isLostLinuxWorkspace) {
       throw new Error(
-        `Branch ${branchName} is reserved by a workspace at ${busy.path}, which Orca can't open from here. To continue from its latest commit, select the local branch ${branchName} and create a new branch instead of using the existing one.`
+        `Branch ${branchName} is reserved by a workspace at ${busy.path}, which Kairo can't open from here. To continue from its latest commit, select the local branch ${branchName} and create a new branch instead of using the existing one.`
       )
     }
     throw new Error(

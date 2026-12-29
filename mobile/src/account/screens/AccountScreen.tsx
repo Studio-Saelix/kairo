@@ -84,7 +84,7 @@ export function AccountScreen() {
             ...step,
             problem: t(
               'account.delete.failed',
-              'Couldn’t delete your account. Nothing was changed. Try again, or email help@stably.ai.'
+              'Couldn’t delete your account. Nothing was changed. Try again, or contact your Kairo Cloud administrator.'
             )
           }
     )
@@ -99,7 +99,7 @@ export function AccountScreen() {
         <>
           <ConfirmModal
             visible={askingSignOut}
-            title={t('account.signOut.title', 'Sign out of Orca?')}
+            title={t('account.signOut.title', 'Sign out of Kairo?')}
             message={t(
               'account.signOut.message',
               'Computers you paired with a QR code stay on this phone.'

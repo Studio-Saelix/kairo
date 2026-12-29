@@ -180,7 +180,7 @@ export function apply(ctx) {
     const names = ['read-only', 'workspace-write', 'danger-full-access']
     const sandbox = (session) => ctx.sandboxPolicy.resolve({ session }).mode
     const refuseSwitch = (session, name) => {
-      if (name !== sandbox(session)) throw new Error('Orca sets the permission of this chat. Change it in Orca.')
+      if (name !== sandbox(session)) throw new Error('Kairo sets the permission of this chat. Change it in Kairo.')
     }
     ctx.provide('permissionPresets', {
       names,

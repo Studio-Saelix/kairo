@@ -43,7 +43,7 @@ it('sends no audio when the rule arrives while the key loads or before the retry
     const session = new OpenAiTranscriptionSession(
       () => resolveCloudTranscriptionTarget('openai-gpt-transcribe'),
       undefined,
-      ['Orca']
+      ['Kairo']
     )
     session.feedAudio(new Float32Array(16_000).fill(0.1), 16_000)
     return session.finish()

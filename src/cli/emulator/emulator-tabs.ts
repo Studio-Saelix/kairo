@@ -17,7 +17,7 @@ async function requireTabsSupport(client: RuntimeClient, what: string): Promise<
   if (runtime.reachable && !runtime.capabilities?.includes(EMULATOR_TABS_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      `This Orca host does not support ${what}. Update Orca on it and retry.`
+      `This Kairo host does not support ${what}. Update Kairo on it and retry.`
     )
   }
 }
@@ -82,7 +82,7 @@ export const EMULATOR_TAB_HANDLERS: Record<string, CommandHandler> = {
     if (!tab && !worktree) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Name the tab or its workspace: pass a tab id from `orca emulator tabs --worktree all`, or --worktree.'
+        'Name the tab or its workspace: pass a tab id from `kairo emulator tabs --worktree all`, or --worktree.'
       )
     }
     await requireTabsSupport(client, 'emulator close-tab')

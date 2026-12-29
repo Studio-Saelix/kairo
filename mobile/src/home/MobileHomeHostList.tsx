@@ -80,7 +80,7 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
   // One row needs no fold, and a list with nothing else would hide every computer.
   const folds = away.length > 1 && active.length > 0
   const shown = folds ? active : props.hosts
-  // A computer takes only a pass that is still good, and a new one comes from Orca.
+  // A computer takes only a pass that is still good, and a new one comes from Kairo.
   const waitsForOrca =
     account.problem === 'unreachable' &&
     props.hosts.some((host) => host.openedBy && props.hostStates[host.id] !== 'connected') &&

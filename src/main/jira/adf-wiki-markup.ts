@@ -254,12 +254,12 @@ function isWikiSource(prose: string): boolean {
   )
 }
 
-/** Whether a stored Server/DC body is Markdown, as Orca used to send it. */
+/** Whether a stored Server/DC body is Markdown, as Kairo used to send it. */
 export function isMarkdownSource(text: string): boolean {
   return MARKDOWN_SOURCE.test(text) && !isWikiSource(wikiProse(text))
 }
 
-/** Converts Markdown typed in Orca into the wiki markup Server/DC stores; typed wiki markup is kept. */
+/** Converts Markdown typed in Kairo into the wiki markup Server/DC stores; typed wiki markup is kept. */
 export async function markdownToWikiMarkup(text: string): Promise<string> {
   const prose = wikiProse(text)
   if (

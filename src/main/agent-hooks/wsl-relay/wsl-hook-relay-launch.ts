@@ -54,7 +54,7 @@ function guestRelayDirExpr(version: string): string {
   return `$HOME/${WSL_HOOK_RELAY_DIR}/${version}`
 }
 
-/** Prefer Orca's own runtime (pinned Node or standalone Bun), falling back to system Node >= 18. */
+/** Prefer Kairo's own runtime (pinned Node or standalone Bun), falling back to system Node >= 18. */
 export function buildGuestLaunchScript(version: string): string {
   const dir = guestRelayDirExpr(version)
   return [

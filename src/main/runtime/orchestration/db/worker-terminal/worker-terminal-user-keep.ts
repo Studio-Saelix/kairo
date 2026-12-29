@@ -105,7 +105,7 @@ export function keptOpenStopRefusal(dispatchId: string): OrchestrationError {
 }
 
 export function keptOpenReleaseRefusal(dispatchId: string): string {
-  return `The user chose Keep open for Dispatch ${dispatchId}, so it was not released. worker-release clears that only once Orca can confirm that the worker's process exited and its worktree was deleted.`
+  return `The user chose Keep open for Dispatch ${dispatchId}, so it was not released. worker-release clears that only once Kairo can confirm that the worker's process exited and its worktree was deleted.`
 }
 
 /** Undefined for a pane that is no worker's own; null for a worker nothing closes. */

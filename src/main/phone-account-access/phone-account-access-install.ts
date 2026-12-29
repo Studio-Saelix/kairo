@@ -51,7 +51,7 @@ export async function signOutPhone(
   return result.ok || (result.status === 404 && result.error === 'session_not_found')
 }
 
-/** This host's access for phones signed in to its account; null without Orca Cloud. */
+/** This host's access for phones signed in to its account; null without Kairo Cloud. */
 export function createPhoneAccountAccess(
   runtime: OrcaRuntimeService,
   kind: ConnectorRuntimeKind,

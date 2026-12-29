@@ -212,7 +212,7 @@ export function withRolledBackVersion(
   }
 }
 
-/** Same Orca version and profile format, so the older rollback target and its snapshot stay valid. */
+/** Same Kairo version and profile format, so the older rollback target and its snapshot stay valid. */
 export function withNodeFallbackVersion(
   record: OrcadActivationRecord,
   node: string,

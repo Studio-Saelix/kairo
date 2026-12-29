@@ -147,7 +147,7 @@ describe('a drive saved as a running distro share', () => {
       await classifiedAsUbuntu([letter], { persistent: true })
       await readStorm(2, [letter])
       expect(runProcess).not.toHaveBeenCalled()
-      // Outside Orca: `net use L: /delete`, `net use L: \\wsl.localhost\Debian /persistent:yes`.
+      // Outside Kairo: `net use L: /delete`, `net use L: \\wsl.localhost\Debian /persistent:yes`.
       persistent.set(letter, DEBIAN)
       classifierSays(`${letter}||${DEBIAN}`)
       // Past the second a read of the old value serves.

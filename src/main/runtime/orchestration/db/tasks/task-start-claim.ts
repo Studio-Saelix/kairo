@@ -86,7 +86,7 @@ export function claimTaskForStart(
         db,
         task,
         start.retryOf,
-        `it ran on a different paired server than --on names. See which one with \`orca orchestration worker-show --dispatch ${start.retryOf}\``
+        `it ran on a different paired server than --on names. See which one with \`kairo orchestration worker-show --dispatch ${start.retryOf}\``
       )
     }
     requireRetryableStatus(db, task, start.retryOf, ['failed', 'blocked'])
@@ -228,11 +228,11 @@ function notLatestReason(latestId: string | undefined): string {
 
 function unsettledReason(retryOf: string, workerState: string | null, status: string): string {
   if (workerState === 'succeeded') {
-    return `its worker succeeded, and --retry-of only retries a failed, stopped or abandoned worker. To have it rework its result, send it a follow-up with \`orca orchestration send --to dispatch:${retryOf} --subject "<topic>" --body "<what to change>"\``
+    return `its worker succeeded, and --retry-of only retries a failed, stopped or abandoned worker. To have it rework its result, send it a follow-up with \`kairo orchestration send --to dispatch:${retryOf} --subject "<topic>" --body "<what to change>"\``
   }
   return workerState === null
     ? `that Dispatch is ${status}, and --retry-of only retries a failed one`
-    : `its worker is ${workerState}. Wait for its worker_done or end it with \`orca orchestration worker-stop --dispatch ${retryOf}\`, then retry`
+    : `its worker is ${workerState}. Wait for its worker_done or end it with \`kairo orchestration worker-stop --dispatch ${retryOf}\`, then retry`
 }
 
 function retryRefused(

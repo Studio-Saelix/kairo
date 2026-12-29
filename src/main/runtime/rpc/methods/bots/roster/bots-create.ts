@@ -1,4 +1,4 @@
-// `bots.create`: the owner's New bot, in Orca (desktop or phone). A bot only proposes one
+// `bots.create`: the owner's New bot, in Kairo (desktop or phone). A bot only proposes one
 // (`bots.createOffer`); creating from its card records the new bot against that card.
 import type { Bot } from '../../../../../../shared/bot-types'
 import { BotCreate, type BotCreateParams } from '../../../../../../shared/rpc-contract/bots-params'
@@ -40,10 +40,10 @@ async function createOwnerBot(
 ): Promise<{ bot: Bot }> {
   const { runtime } = context
   runtime.bots.assertEnabled()
-  // A bot proposes new bots (`bot create --offer`); only its owner creates one, in Orca.
+  // A bot proposes new bots (`bot create --offer`); only its owner creates one, in Kairo.
   ownerOnly(
     context,
-    'A bot can’t create a bot. Propose one with `orca bot create --offer`; your owner creates it from the card.'
+    'A bot can’t create a bot. Propose one with `kairo bot create --offer`; your owner creates it from the card.'
   )
   let bot: Bot
   if (fromShare) {

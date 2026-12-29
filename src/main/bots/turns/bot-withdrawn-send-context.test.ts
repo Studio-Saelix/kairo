@@ -30,7 +30,7 @@ it.each([
     NEW_SOUL.trim(),
     'freeze starts Friday',
     'Pipkin',
-    // memory/ is watched only while Orca runs, so a restart takes it as seen.
+    // memory/ is watched only while Kairo runs, so a restart takes it as seen.
     ...(restart ? [] : ['memory/deploys.md'])
   ]
   const withdrawn = await chat.send('withdrawn')

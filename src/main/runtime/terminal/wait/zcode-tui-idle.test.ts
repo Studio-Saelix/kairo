@@ -130,7 +130,7 @@ describe('tui-idle on a launched ZCode (#70200)', () => {
     )
   }
 
-  it('settles after a turn once quiet, even when ZCode retitles the pane after Orca writes `ZCode ready`', async () => {
+  it('settles after a turn once quiet, even when ZCode retitles the pane after Kairo writes `ZCode ready`', async () => {
     const runtime = await launchZCode()
     endTurn(runtime)
     await expect(waitOutcome(runtime, WAIT_MS)).resolves.toBe(true)

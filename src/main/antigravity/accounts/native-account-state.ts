@@ -106,7 +106,7 @@ export function refreshSavedAntigravityLogin(
 }
 
 /** agy refreshed its token in place: the keychain item kept its `cdat`, so it still holds the
- *  login last read, though not that read's token expiry or grant. Orca's own writes and sign-ins
+ *  login last read, though not that read's token expiry or grant. Kairo's own writes and sign-ins
  *  `forget` first; a terminal `agy` sign-in to another account also keeps `cdat`, and is named
  *  as the previous login until agy's login is read again (#60744). */
 export function refreshedInPlaceLogin(

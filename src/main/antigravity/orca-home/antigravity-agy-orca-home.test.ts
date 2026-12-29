@@ -17,7 +17,7 @@ vi.mock('../accounts/native-account-launch', () => ({
   restoreSelectedAntigravityAccount: async () => undefined
 }))
 
-// By default no key is saved in Orca's store.
+// By default no key is saved in Kairo's store.
 const hasSavedKey = vi.hoisted(() => vi.fn(async () => false))
 vi.mock('../chat/antigravity-chat-api-key-store', () => ({ hasAntigravityChatApiKey: hasSavedKey }))
 const { antigravityAgyOrcaAccount } = await import('./antigravity-agy-orca-home')
@@ -35,7 +35,7 @@ function folder(): string {
 }
 
 it.skipIf(process.platform === 'win32')(
-  'replaces a destination symlink and never traverses a symlinked config directory outside Orca home',
+  'replaces a destination symlink and never traverses a symlinked config directory outside Kairo home',
   async () => {
     const home = folder()
     const user = folder()
@@ -67,7 +67,7 @@ it.skipIf(process.platform === 'win32')(
     expect(existsSync(join(home, 'config'))).toBe(false)
     expect(readFileSync(userConfig, 'utf8')).toBe(gateway)
 
-    // A symlinked <orca-home>/antigravity-acp/cache must not delete acp-auth-state.json outside Orca home.
+    // A symlinked <orca-home>/antigravity-acp/cache must not delete acp-auth-state.json outside Kairo home.
     const outsideCache = folder()
     const outsideState = join(outsideCache, 'acp-auth-state.json')
     writeFileSync(outsideState, '{"methodId":"gemini-api-key"}')

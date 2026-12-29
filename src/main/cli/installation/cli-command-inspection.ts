@@ -29,7 +29,7 @@ export function isPackagedLinuxLauncherTarget(
   )
 }
 
-/** Says what is at a command path now: this Orca's command, an older one, or someone else's. */
+/** Says what is at a command path now: this Kairo's command, an older one, or someone else's. */
 export class CliCommandInspection {
   constructor(
     private readonly environment: CliInstallEnvironment,

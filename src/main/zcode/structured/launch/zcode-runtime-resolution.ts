@@ -10,7 +10,7 @@ import { readWindowsDiscoveryPath } from '../../../pty/environment/windows-app-p
 import { asJsonRecord } from '../../app-server/zcode-json-record'
 
 // Safe ZCODE_* env vars preserved when spawning a ZCode app-server child.
-// All other inherited desktop ZCODE_* vars are stripped so a parent ZCode desktop cannot hijack Orca.
+// All other inherited desktop ZCODE_* vars are stripped so a parent ZCode desktop cannot hijack Kairo.
 export const ZCODE_INHERITED_ENV_KEEP: ReadonlySet<string> = new Set([
   'ZCODE_STORAGE_DIR',
   'ZCODE_SESSION_DB_PATH',

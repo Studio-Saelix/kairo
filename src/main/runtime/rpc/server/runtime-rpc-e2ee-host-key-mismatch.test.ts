@@ -218,7 +218,7 @@ it('classifies a rotated host key as host_key_mismatch across direct transports 
 })
 
 // Timeout: two servers, real identity checks and the real 3 s status retry.
-it('returns to the paired server by itself after its guessed tunnel port reached another Orca (#88425)', async () => {
+it('returns to the paired server by itself after its guessed tunnel port reached another Kairo (#88425)', async () => {
   const profile = mkdtempSync(join(tmpdir(), 'orca-guessed-port-'))
   cleanups.push(() => rmSync(profile, { recursive: true, force: true }))
   installProfileAppEnvironment(profile)
@@ -242,7 +242,7 @@ it('returns to the paired server by itself after its guessed tunnel port reached
   const paired = await startServer()
   const other = await startServer()
 
-  // The guessed port drops connections until its identity check gave up, then the other Orca has it.
+  // The guessed port drops connections until its identity check gave up, then the other Kairo has it.
   const guessed = await openGuessedPort(other.port)
   cleanups.push(() => void guessed.server.close())
   const localPort = await reserveFreePort()
@@ -278,7 +278,7 @@ it('returns to the paired server by itself after its guessed tunnel port reached
     await shutdownOrcadManagedTunnels()
   })
 
-  // The status check failed on the other Orca; from here on the port file names the paired one.
+  // The status check failed on the other Kairo; from here on the port file names the paired one.
   await vi.waitFor(
     () => {
       expect(guessed.reachedOther).toBeGreaterThan(0)

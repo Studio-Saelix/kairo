@@ -42,7 +42,7 @@ export function normalizeProjectRuntimePreference(value: unknown): LocalWindowsR
   return { kind: 'inherit-global' }
 }
 
-/** Orca's Git runs on Windows while the project's terminals stay in WSL. */
+/** Kairo's Git runs on Windows while the project's terminals stay in WSL. */
 export function projectRunsWindowsGit(project: {
   localWindowsRuntimePreference?: LocalWindowsRuntimePreference
 }): boolean {

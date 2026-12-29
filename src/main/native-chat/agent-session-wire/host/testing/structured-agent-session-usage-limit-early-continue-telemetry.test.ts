@@ -166,7 +166,7 @@ it('counts early continue sent and refused when the usage reading changes during
   }
 })
 
-it('counts a date-only stop continued early after an Orca reset once as unnamed', async () => {
+it('counts a date-only stop continued early after a Kairo reset once as unnamed', async () => {
   const resetsAt = NOW + 2 * 60 * 60_000
   let clock = NOW
   let redeemedAt: number | undefined

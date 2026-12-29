@@ -115,7 +115,7 @@ export function MobileBotImportDoneCard({
               done.created.some((entry) => entry.kind === 'soul' || entry.kind === 'memory')
                 ? t(
                     'chat.botCards.importDone.soulOnComputer',
-                    'Open the soul and memory in Orca on your computer.'
+                    'Open the soul and memory in Kairo on your computer.'
                   )
                 : null
             ]

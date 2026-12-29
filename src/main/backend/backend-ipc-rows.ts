@@ -91,7 +91,7 @@ export async function registerBackendIpcRows(
   const disposeNotebooks = registerBackendNotebookIpcHandlers(ipcOptions)
   const disposeCatalog = registerBackendCatalogIpcHandlers(ipcOptions)
   // Start stopping notebook kernels beside the final profile save; wait for exit afterward so a
-  // wedged bridge never holds the save and no kernel outlives Orca.
+  // wedged bridge never holds the save and no kernel outlives Kairo.
   registerCleanup(async () => {
     const stoppingNotebooks = disposeNotebooks()
     stoppingNotebooks.catch(() => {})

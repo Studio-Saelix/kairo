@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { readWorktreeRecordsInUse } from './distro-worktree-kept-records'
 import { writeDistroWorktreeMove, type DistroWorktreeMove } from './distro-worktree-move-journal'
 
-const LOCK = 'Orca moved this worktree to a Windows folder; this one is kept.'
+const LOCK = 'Kairo moved this worktree to a Windows folder; this one is kept.'
 let root: string
 let entry: string
 

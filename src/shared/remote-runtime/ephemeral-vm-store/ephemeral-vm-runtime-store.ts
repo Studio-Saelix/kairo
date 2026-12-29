@@ -55,7 +55,7 @@ export class EphemeralVmRuntimeStoreError extends Error {
 export function unreadableRuntimeStoreError(path: string): EphemeralVmRuntimeStoreError {
   return new EphemeralVmRuntimeStoreError(
     'runtime_error',
-    `Could not read Orca ephemeral VM runtimes at ${path}; the file is invalid.`
+    `Could not read Kairo ephemeral VM runtimes at ${path}; the file is invalid.`
   )
 }
 

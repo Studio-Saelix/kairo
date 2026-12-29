@@ -4,7 +4,7 @@ import type { AgentHookEventPayload } from '../../listener-event'
 import type { HookListenerState } from '../../listener-state'
 import { codexMainAgentStatusForPayload, setCodexMainAgentTurnState } from './codex-state'
 
-/** The saved turn lost its process: it was open when Orca relaunched it, or an earlier report said so. */
+/** The saved turn lost its process: it was open when Kairo relaunched it, or an earlier report said so. */
 export function isCutCodexTurn(previous: AgentHookEventPayload): boolean {
   return (
     (previous.relaunched === true && previous.payload.state !== 'done') ||

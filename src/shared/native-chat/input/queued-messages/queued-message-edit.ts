@@ -34,7 +34,7 @@ export type QueuedMessageEditResult =
   | { ok: true; body: AgentJournalMessageItem }
   | { ok: false; reason: 'not-editable' | 'empty' | 'too-large' | 'too-many-blocks' }
 
-export const ORCA_SENDER = 'Orca'
+export const ORCA_SENDER = 'Kairo'
 export const ORCA_SENDS: ReadonlySet<unknown> = new Set([
   'bot-created',
   'card-answer',
@@ -42,7 +42,7 @@ export const ORCA_SENDS: ReadonlySet<unknown> = new Set([
   'automation-run'
 ])
 
-/** What a card shows for a send of Orca's, never its internal text; undefined for any other. */
+/** What a card shows for a send of Kairo's, never its internal text; undefined for any other. */
 export function orcaSendText(body: AgentJournalMessageItem): string | undefined {
   if (!ORCA_SENDS.has(body.origin)) {
     return undefined
@@ -53,7 +53,7 @@ export function orcaSendText(body: AgentJournalMessageItem): string | undefined 
   return (body.origin === 'took-over' && readTookOverNotice(body.tookOver)?.workspace) || ''
 }
 
-/** Clear all takes the person's cards and automation runs, never another agent's or Orca's own. */
+/** Clear all takes the person's cards and automation runs, never another agent's or Kairo's own. */
 export function clearAllTakes(card: { hold: string; from?: unknown; orca?: unknown }): boolean {
   const orcas = card.orca !== undefined && card.orca !== 'automation-run'
   return card.hold !== 'sending' && !card.from && !orcas

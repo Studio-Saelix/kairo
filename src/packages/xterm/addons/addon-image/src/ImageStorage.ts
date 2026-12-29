@@ -631,7 +631,7 @@ export class ImageStorage implements IDisposable {
         if ((e.tileId % tilesPerRow) + 1 >= tilesPerRow) {
           continue;
         }
-        // Orca: reflow may have moved text from the next line into the new tiles.
+        // Kairo: reflow may have moved text from the next line into the new tiles.
         const end = Math.min(metrics.cols, tilesPerRow - (e.tileId % tilesPerRow) + oldCol);
         let hasData = false;
         for (let rightCol = oldCol + 1; rightCol < end; ++rightCol) {
@@ -694,7 +694,7 @@ export class ImageStorage implements IDisposable {
 
   // TODO: Do we need some blob offloading tricks here to avoid early eviction?
   // also see https://stackoverflow.com/questions/28307789/is-there-any-limitation-on-javascript-max-blob-size
-  // Orca: off-screen images go first, then plain age order when that is not enough (#23547).
+  // Kairo: off-screen images go first, then plain age order when that is not enough (#23547).
   private _evictImages(room: number): void {
     let current = this._getStoredPixels();
     if (current + room <= this._pixelLimit) return;

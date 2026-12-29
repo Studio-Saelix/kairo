@@ -19,7 +19,7 @@ const TOOL_BY_DIALOG_NAME: ReadonlyMap<string, string> = new Map([
 ])
 
 /** The tool and input in a report such as `approve Bash: rm -rf build`. Claude folds whitespace, and shows an
- *  input over about 700 characters not at all; Orca cuts the message at 400. */
+ *  input over about 700 characters not at all; Kairo cuts the message at 400. */
 function readDialog({ message = '' }: ProgramStatusFacet): { name?: string; input: string } {
   const [, name, input = ''] = /^approve ([^:]+)(?::(.*))?$/s.exec(message) ?? []
   return { name: name && (TOOL_BY_DIALOG_NAME.get(name) ?? name), input: foldWhitespace(input) }
@@ -62,7 +62,7 @@ export function claudeHookEndsDialog(
   if (payload.state === 'done' || opensTurn === true || hookEventName === 'UserPromptSubmit') {
     return true
   }
-  // The hook's own wait was answered elsewhere, such as from Orca's approval card. A dialog that opened well after
+  // The hook's own wait was answered elsewhere, such as from Kairo's approval card. A dialog that opened well after
   // that wait is the next one.
   return (
     payload.state === 'working' &&

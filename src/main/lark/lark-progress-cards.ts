@@ -198,7 +198,7 @@ export function formatSettledStatusTitle(input: {
 export function buildStatusCard(input: {
   /** None while the turn has said nothing yet. */
   statusText?: string
-  /** Set when Orca wrote `statusText` itself. */
+  /** Set when Kairo wrote `statusText` itself. */
   own?: ConnectorOwnActivity
   isCommand?: boolean
   steps?: readonly LarkCardStep[]

@@ -47,7 +47,7 @@ function buildPersistedGroupsForWorktree(
   worktreeId: string
 ): TabGroup[] {
   const validTabIds = new Set(tabs.map((tab) => tab.id))
-  // Orca Web restores places for tabs its host has not sent yet; a save before then must keep them.
+  // Kairo Web restores places for tabs its host has not sent yet; a save before then must keep them.
   const isGroupTab = (tabId: string): boolean => validTabIds.has(tabId) || isWebClientLocation()
   const tabIdsByGroup = new Map<string, string[]>()
   for (const tab of tabs) {

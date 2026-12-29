@@ -5,7 +5,7 @@ import {
 import { CLI_GLOBAL_VALUE_FLAGS, findCliCommandIndex } from './cli-argument-boundary'
 import { orcaCliDisplayToolInput } from './orca-cli-display-command'
 
-// Kairo's published launcher names only: a bare `kairo` command belongs to Kairo, never to Orca.
+// Kairo's published launcher names only: a bare `kairo` command belongs to Kairo, never to Kairo.
 export const KAIRO_CLI_BASENAME = /^kairo(?:-dev)?(?:\.cmd|\.exe)?$/i
 const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/
 const TIMEOUT_VALUE_FLAG = /^(?:-[sk]|--signal|--kill-after)$/
@@ -65,7 +65,7 @@ function orchestrationInvocations(command: unknown, subcommand: string): string[
     : []
 }
 
-/** A command that blocks on `orca orchestration check --wait` is waiting on worker agents, not monitoring. */
+/** A command that blocks on `kairo orchestration check --wait` is waiting on worker agents, not monitoring. */
 export const runsOrcaOrchestrationWait = (command: unknown): boolean =>
   orchestrationInvocations(command, 'check').some((args) => args.includes('--wait'))
 

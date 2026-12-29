@@ -6,16 +6,16 @@ export const BROWSER_EXTENSION_SPECS: readonly CommandSpec[] = [
     path: ['browser', 'extension', 'list'],
     retiredPaths: [['extension', 'list']],
     summary: 'List installed browser extensions and their enabled state',
-    usage: 'orca browser extension list [--profile <id>] [--json]',
+    usage: 'kairo browser extension list [--profile <id>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'profile'],
-    notes: ['Desktop only. Defaults to the default browser profile on this Orca host.']
+    notes: ['Desktop only. Defaults to the default browser profile on this Kairo host.']
   },
   {
     path: ['browser', 'extension', 'reload'],
     retiredPaths: [['extension', 'reload']],
     summary: 'Reload an installed unpacked browser extension',
     usage:
-      'orca browser extension reload <extension-id> [--json] | orca browser extension reload --path <folder> [--json]',
+      'kairo browser extension reload <extension-id> [--json] | kairo browser extension reload --path <folder> [--json]',
     positionalArgs: ['extension-id'],
     allowedFlags: [...GLOBAL_FLAGS, 'extension-id', 'path'],
     notes: [

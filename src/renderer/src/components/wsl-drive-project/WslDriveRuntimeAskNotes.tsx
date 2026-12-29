@@ -24,12 +24,12 @@ export function WslDriveRuntimeAskNotes({
         {runsWindowsGit
           ? t(
               'wslDriveRuntimeAsk.project.whyMixed',
-              'Orca already runs Git for {{name}} on Windows, but starts its agents and terminals in {{distro}}. Orca is ending support for this mix. Run them on Windows too (recommended), or clone the project into {{distro}} to keep them there. You may need to sign in to your agents again on Windows.',
+              'Kairo already runs Git for {{name}} on Windows, but starts its agents and terminals in {{distro}}. Kairo is ending support for this mix. Run them on Windows too (recommended), or clone the project into {{distro}} to keep them there. You may need to sign in to your agents again on Windows.',
               { name, distro }
             )
           : t(
               'wslDriveRuntimeAsk.project.why',
-              '{{name}} is on a Windows drive but runs in {{distro}}. Orca is ending support for that, so run it on Windows instead (recommended). Agents may need you to sign in again on Windows.',
+              '{{name}} is on a Windows drive but runs in {{distro}}. Kairo is ending support for that, so run it on Windows instead (recommended). Agents may need you to sign in again on Windows.',
               { name, distro }
             )}
       </p>

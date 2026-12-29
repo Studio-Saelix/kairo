@@ -77,7 +77,7 @@ it('says an empty search left Spam and Trash out, and names a draft outside the 
   expect(
     formatGmailRead({ account, ref: 'gmail:thread:t1', subject: 'Hi', messages: [draft] }, 't1')
   ).toContain(
-    '[Orca: gmail:msg:d1 is a draft, not sent: gmail:draft:r-7; revise it with orca gmail draft --draft gmail:draft:r-7 --account ada@acme.dev]\n[Orca: gmail:msg:d1 (content'
+    '[Kairo: gmail:msg:d1 is a draft, not sent: gmail:draft:r-7; revise it with kairo gmail draft --draft gmail:draft:r-7 --account ada@acme.dev]\n[Kairo: gmail:msg:d1 (content'
   )
 })
 
@@ -97,12 +97,12 @@ it('prints flag-like values as --flag=value, so the pasted command does not read
       .split('\n')
       .at(-1)
   expect(nextPage('--json', '--p2')).toBe(
-    "Next page: orca gmail search '--query=--json' '--page=--p2' --account ada@acme.dev"
+    "Next page: kairo gmail search '--query=--json' '--page=--p2' --account ada@acme.dev"
   )
   expect(nextPage('-h', 'p2')).toBe(
-    "Next page: orca gmail search '--query=-h' --page p2 --account ada@acme.dev"
+    "Next page: kairo gmail search '--query=-h' --page p2 --account ada@acme.dev"
   )
   expect(nextPage('-in:chats', 'p2')).toBe(
-    'Next page: orca gmail search -in:chats --page p2 --account ada@acme.dev'
+    'Next page: kairo gmail search -in:chats --page p2 --account ada@acme.dev'
   )
 })

@@ -95,7 +95,7 @@ export async function deployOrcadForHost(input: DeployInput): Promise<RuntimeDep
   }
   // An unanswered check says nothing about the build; the next connect asks again.
   if (!result.startCheckFailed || result.code === 'orcad_candidate_preflight_unanswered') {
-    // The same Orca version already serves on Node, so there is no update to hold back.
+    // The same Kairo version already serves on Node, so there is no update to hold back.
     return active === nodeVersion ? node() : deployed
   }
   console.warn(
@@ -155,7 +155,7 @@ export async function installedFormOfOrcad(
   record: OrcadActivationRecord,
   bundled: string | null
 ): Promise<string | null> {
-  // Partners share an Orca version, so a host on another one needs no further read.
+  // Partners share a Kairo version, so a host on another one needs no further read.
   if (
     !bundled ||
     !record.active ||

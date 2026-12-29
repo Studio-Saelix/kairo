@@ -1,7 +1,7 @@
 export const INTERNAL_COMPILE_CACHE_SENTINEL = 'ORCA_INTERNAL_COMPILE_CACHE'
 
 /**
- * Clears Orca-injected compile-cache env vars after Node's C++ bootstrap has already
+ * Clears Kairo-injected compile-cache env vars after Node's C++ bootstrap has already
  * activated the cache for this process, preventing grandchildren (shells, git, CLIs) from inheriting it.
  */
 export function stripInternalCompileCacheEnv(env: NodeJS.ProcessEnv = process.env): void {

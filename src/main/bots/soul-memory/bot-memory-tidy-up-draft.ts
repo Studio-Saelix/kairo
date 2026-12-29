@@ -49,7 +49,7 @@ export type TidyUpPlan = {
   filed: Set<string>
   /** Keys of the lines a newer one replaced. */
   replaced: Set<string>
-  /** Orca cut new lines from the draft, so the next tidy-up reads its chats again. */
+  /** Kairo cut new lines from the draft, so the next tidy-up reads its chats again. */
   moreToAdd?: boolean
   /** Ops only: keys of lines merged into one, of retired lines with why, and of lines it learned. */
   merged?: Set<string>

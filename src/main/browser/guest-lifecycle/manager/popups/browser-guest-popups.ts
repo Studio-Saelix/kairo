@@ -55,7 +55,7 @@ type BrowserGuestPopupsDeps = {
   guestEvents: Pick<BrowserGuestEventForwarder, 'reportPopup'>
 }
 
-/** Answers what a guest's page opens: an Orca tab, a child window, the system browser or a refusal. */
+/** Answers what a guest's page opens: a Kairo tab, a child window, the system browser or a refusal. */
 export class BrowserGuestPopups {
   // A popup chain shares its root opener quota.
   private readonly tabBudgetByRootGuestId = new Map<number, PageInitiatedTabBudget>()
@@ -170,7 +170,7 @@ export class BrowserGuestPopups {
   }
 
   /**
-   * Answers a new-tab request as an Orca tab; false leaves opener-dependent requests to a child window.
+   * Answers a new-tab request as a Kairo tab; false leaves opener-dependent requests to a child window.
    * Once Chromium has created the child, pass its `childOpener`: only a child without one becomes a tab.
    */
   openNewTabPopup(

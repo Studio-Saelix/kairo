@@ -2,7 +2,7 @@
   "name": "@xterm/headless",
   "version": "6.1.0-beta.338",
   "private": true,
-  "description": "Orca's copy of xterm.js for Node and Bun",
+  "description": "Kairo's copy of xterm.js for Node and Bun",
   "license": "MIT",
   "main": "lib-headless/xterm-headless.js",
   "types": "typings/xterm-headless.d.ts",

@@ -357,7 +357,7 @@ export type PersistedUIState = {
   customPets?: CustomPet[]
   /** Pet overlay size in CSS pixels (square); clamped to [PET_SIZE_MIN, PET_SIZE_MAX] on read. */
   petSize?: number
-  /** Shows the pet in its own always-on-top window instead of inside Orca. */
+  /** Shows the pet in its own always-on-top window instead of inside Kairo. */
   petOutsideWindow?: boolean
   /** Where that window's pet stands (bottom center, screen DIPs). Desktop-only. */
   petWindowAnchor?: { x: number; y: number } | null

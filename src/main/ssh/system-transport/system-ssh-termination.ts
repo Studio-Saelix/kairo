@@ -87,7 +87,7 @@ export function signalSystemSsh(proc: ChildProcess): boolean {
   return proc.kill('SIGTERM')
 }
 
-/** Orca must not exit first: each sweep's ssh is already dead, so nothing else would end its proxy. */
+/** Kairo must not exit first: each sweep's ssh is already dead, so nothing else would end its proxy. */
 export function pendingSystemSshProxySweeps(): Promise<void>[] {
   return [...windowsProxySweeps]
 }

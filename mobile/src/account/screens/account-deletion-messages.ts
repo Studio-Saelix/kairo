@@ -12,7 +12,7 @@ export function deletionBlocker({ teams }: AccountDeletionPreview, t: Translate)
   if (!team) {
     return {
       title: t('account.delete.manualTitle', 'We can’t delete this account automatically'),
-      message: t('account.delete.manualMessage', 'Email help@stably.ai and we’ll delete it.')
+      message: t('account.delete.manualMessage', 'Ask your Kairo Cloud administrator to delete it.')
     }
   }
   const name = team.name ?? t('account.delete.unnamedTeam', 'a team')
@@ -37,7 +37,7 @@ export function deletionBlocker({ teams }: AccountDeletionPreview, t: Translate)
 export function deletionCheckFailed(t: Translate): AccountNotice {
   return {
     title: t('account.delete.failedTitle', 'Couldn’t delete your account'),
-    message: t('account.delete.failedMessage', 'Try again, or email help@stably.ai.')
+    message: t('account.delete.failedMessage', 'Try again, or contact your Kairo Cloud administrator.')
   }
 }
 
@@ -57,7 +57,7 @@ export function deletionDoubt(
   if (result.status === 'started_with_problem') {
     return {
       title: t('account.delete.startedTitle', 'Deletion started, but hit a problem'),
-      message: t('account.delete.startedMessage', 'Email help@stably.ai if you need help.')
+      message: t('account.delete.startedMessage', 'Contact your Kairo Cloud administrator if you need help.')
     }
   }
   return NOTHING_CHANGED.includes(result.errorCode)
@@ -66,7 +66,7 @@ export function deletionDoubt(
         title: t('account.delete.unsureTitle', 'Couldn’t confirm deletion'),
         message: t(
           'account.delete.unsureMessage',
-          'Check your internet connection and try again, or email help@stably.ai.'
+          'Check your internet connection and try again, or contact your Kairo Cloud administrator.'
         )
       }
 }

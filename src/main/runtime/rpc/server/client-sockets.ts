@@ -26,7 +26,7 @@ type ClientSocketsHost = {
   ) => void
 }
 
-/** The encrypted sockets of phones, paired computers and teammates, direct and over Orca Relay. */
+/** The encrypted sockets of phones, paired computers and teammates, direct and over Kairo Relay. */
 export class ClientSockets {
   private wiring: MobileSocketWiring | null = null
   private connectionLog: RuntimeClientConnectionLog | null = null

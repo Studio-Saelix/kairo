@@ -86,7 +86,7 @@ async function installManagedHooksIntoWslRuntimeExclusively(
 
   if (!isAddableHooksFile(config)) {
     console.warn(
-      `[codex-hook-service] ${plan.configPath} has fields Codex rejects, so Orca shows no Codex status in ${plan.wslDistro} until they are removed`
+      `[codex-hook-service] ${plan.configPath} has fields Codex rejects, so Kairo shows no Codex status in ${plan.wslDistro} until they are removed`
     )
   }
 

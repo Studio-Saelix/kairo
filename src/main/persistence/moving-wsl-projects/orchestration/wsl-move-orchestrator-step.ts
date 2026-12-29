@@ -103,7 +103,7 @@ async function settle<T extends WslMovePreview | WslMoveResult>(
 /**
  * Why Kairo's own step stopped short, to check again soon: the user was at the computer (`away`
  * names how present), its re-check could not tell whether the distro runs (`unverified`), or the
- * distro is stopped (`notRunning`): nothing reports a start from outside Orca.
+ * distro is stopped (`notRunning`): nothing reports a start from outside Kairo.
  * `hostFailed`: the host could not be set up or connected; reported, not re-checked.
  * `held`: a timer step that learned nothing (no host up), which leaves any re-check as it was.
  */
@@ -225,7 +225,7 @@ export async function runWslMoveOrchestratorStep(
     record = commit(hostWaitEnded)
   }
   /**
-   * Asked right before an automatic step connects, which may install Orca's server: a timer only
+   * Asked right before an automatic step connects, which may install Kairo's server: a timer only
    * here, so waiting never polls the registry. The user's own step is asked by the driver.
    */
   const isSameDistro = async (): Promise<boolean> => {

@@ -16,7 +16,7 @@ import type { UpdateCheckRun } from './update-check-run'
 import { dailyCheckDelayMs, type UpdateCheckSchedule } from './update-check-schedule'
 import type { UpdateChecks } from './update-checks'
 
-/** What makes Orca check by itself: the daily timer, wake and focus, nudges and policy changes. */
+/** What makes Kairo check by itself: the daily timer, wake and focus, nudges and policy changes. */
 export class UpdateCheckMonitors {
   private nudgeCheckTimer: ReturnType<typeof setTimeout> | null = null
   private nudgeCheckInFlight = false

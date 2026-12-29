@@ -7,7 +7,7 @@ import type { TerminalRecords } from '../../terminal/records/terminal-records-co
 
 type PtyId = string | null | undefined
 
-/** Which agent a pane holds. What Orca launched outranks what was seen in the foreground. */
+/** Which agent a pane holds. What Kairo launched outranks what was seen in the foreground. */
 export class PaneAgentIdentities {
   constructor(private readonly records: Pick<TerminalRecords, 'ptysById'>) {}
 
@@ -21,7 +21,7 @@ export class PaneAgentIdentities {
     return isTuiAgent(agent) ? agent : null
   }
 
-  /** What Orca launched outranks the program in front; a launch command's agent stops counting once its shell is back. */
+  /** What Kairo launched outranks the program in front; a launch command's agent stops counting once its shell is back. */
   inputAgent(ptyId: string): TerminalAgent | null {
     const pty = this.recordOf(ptyId)
     return (

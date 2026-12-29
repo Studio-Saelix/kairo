@@ -32,7 +32,7 @@ const NULL_RASTERIZED_GLYPH: IRasterizedGlyph = {
 
 const TMP_CANVAS_GLYPH_PADDING = 2;
 
-/** Same blocks as Orca's RTL character joiner. The surrogates cover U+10800-10FFF and U+1E800-1EFFF. */
+/** Same blocks as Kairo's RTL character joiner. The surrogates cover U+10800-10FFF and U+1E800-1EFFF. */
 const STARTS_WITH_RTL = /^[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF\uD802\uD803\uD83A\uD83B]/;
 
 const enum Constants {
@@ -135,7 +135,7 @@ export class TextureAtlas implements ITextureAtlas {
     const queue = this._warmUpQueue = new IdleTaskQueue(this._logService);
     for (let i = 33; i < 126; i++) {
       queue.enqueue(() => {
-        // Orca: a canvas outside the document ignores the page's font smoothing and rasterizes
+        // Kairo: a canvas outside the document ignores the page's font smoothing and rasterizes
         // heavier glyphs that stay cached, so leave them to on-demand drawing until connected.
         if (!domContainer?.isConnected) {
           return;
@@ -151,7 +151,7 @@ export class TextureAtlas implements ITextureAtlas {
   private _pageLayoutVersion = 0;
   public get pageLayoutVersion(): number { return this._pageLayoutVersion; }
 
-  // Orca diagnostics: read by terminal-render-desync-weight-probe.ts to tell a real
+  // Kairo diagnostics: read by terminal-render-desync-weight-probe.ts to tell a real
   // bold-collapse from a repaint problem. Canvas silently keeps its previous font when an
   // assignment fails to parse, which rasterizes glyphs at a stale weight.
   public fontProbeMismatchCount = 0;
@@ -587,7 +587,7 @@ export class TextureAtlas implements ITextureAtlas {
   }
 
   /**
-   * Orca diagnostic. Canvas ignores a font assignment it cannot parse and silently keeps the
+   * Kairo diagnostic. Canvas ignores a font assignment it cannot parse and silently keeps the
    * previous value, so a bad family or weight rasterizes every glyph at a stale weight. Record
    * the mismatch rather than correcting it: the goal is to tell that failure apart from a
    * repaint bug when a terminal renders bold-collapsed.

@@ -65,7 +65,7 @@ export async function recordSlack(
           : { slackApps: next, ...(done ? { slackPending: undefined } : {}) }
       }
       if ('pending' in change) {
-        // Its app can be in the record already while Orca still adds the bot.
+        // Its app can be in the record already while Kairo still adds the bot.
         const made = botSlackApps(bot).some((app) => app.teamId === change.pending)
         return made || bot.slackPending === change.pending || change.accountChanged()
           ? null
@@ -97,7 +97,7 @@ export async function recordSlack(
   return error === undefined ? { ok: true, value: undefined } : { ok: false, error }
 }
 
-/** Orca adds a bot in the cloud after its person allowed it, maybe with this app closed and in more
+/** Kairo adds a bot in the cloud after its person allowed it, maybe with this app closed and in more
  *  than one workspace: the first read that shows its apps records them. */
 export async function recordAddedSlack(
   runtime: Pick<OrcaRuntimeService, 'bots'>,

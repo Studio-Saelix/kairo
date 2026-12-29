@@ -68,7 +68,7 @@ async function deleteFromAnsweringHost(host: TempFileHost, params: unknown): Pro
   const options = {
     timeoutMs: 15_000,
     expectedEnvironmentPairingRevision: host.expectedEnvironmentPairingRevision,
-    // Nobody asked for this cleanup: it must never wake a host Orca stopped idle.
+    // Nobody asked for this cleanup: it must never wake a host Kairo stopped idle.
     background: true
   }
   const status = await callRuntimeRpc<RuntimeStatus>(host.target, 'status.get', undefined, options)

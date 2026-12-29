@@ -72,13 +72,13 @@ export function processQueryBinaryCandidates(options: ProcessQueryPathEnv = {}):
     addUnique(candidates, override)
   }
 
-  // Packaged Orca.app, staged Orca Agents.app, and dev Electron.app (Contents/MacOS/).
+  // Packaged Kairo.app, staged Kairo Agents.app, and dev Electron.app (Contents/MacOS/).
   const execDir = dirname(execPath)
   if (execDir.endsWith('/Contents/MacOS')) {
     addUnique(candidates, join(execDir, PROCESS_QUERY_BINARY_NAME))
   }
 
-  // Fork-fallback Orca Helper.app and desktop Bun AOT orca-runtime.
+  // Fork-fallback Kairo Helper.app and desktop Bun AOT orca-runtime.
   if (resourcesPath && isAbsolute(resourcesPath)) {
     addUnique(candidates, resolve(resourcesPath, '..', 'MacOS', PROCESS_QUERY_BINARY_NAME))
   }

@@ -691,7 +691,7 @@ export class EscapeSequenceParser extends Disposable implements IEscapeSequenceP
     // process input string
     for (let i = start; i < length; ++i) {
       code = data[i];
-      // Orca: private CSI always requires normal dispatch, including synchronized updates.
+      // Kairo: private CSI always requires normal dispatch, including synchronized updates.
       if (__HEADLESS_FAST_PATH__ && isFastPathOn && this.currentState === ParserState.GROUND && this.groundRun &&
           (code >= 0x20 || (code === 0x1b && i + 2 < length && (data[i + 1] !== 0x5b || data[i + 2] !== 0x3f)))) {
         const next = this.groundRun(data, i, length);

@@ -6,7 +6,7 @@ import {
 } from './bot-look-around-state'
 import type { BotLookAroundStore } from './bot-look-around-store'
 
-/** Saves a next step from `orca bot suggest` or the run's own tool, under the same checks. */
+/** Saves a next step from `kairo bot suggest` or the run's own tool, under the same checks. */
 export function suggestFromLook(
   store: Pick<BotLookAroundStore, 'botOfLook' | 'update'>,
   sessionId: string,

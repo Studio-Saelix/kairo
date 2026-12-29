@@ -82,9 +82,9 @@ export function SettingsFileSettingView({
               {unreadable
                 ? t(
                     'settings.general.settingsFile.unreadable',
-                    'Orca can’t read this file, so your last settings stay in use.'
+                    'Kairo can’t read this file, so your last settings stay in use.'
                   )
-                : t('settings.general.settingsFile.unwritable', 'Orca can’t save to this file.')}
+                : t('settings.general.settingsFile.unwritable', 'Kairo can’t save to this file.')}
               {status.pendingCount > 0
                 ? ` ${t(
                     'settings.general.settingsFile.pending',

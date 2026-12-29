@@ -13,7 +13,7 @@ import { discordInstallBaseline } from './discord-setup-step'
 const NO_GUILDS: ReadonlySet<string> = new Set()
 
 export type DiscordInstallBaseline = {
-  /** Null until a fresh read, and again once this host's Orca account is another one. */
+  /** Null until a fresh read, and again once this host's Kairo account is another one. */
   read: () => ReadonlySet<string> | null
   /** Servers connected while setup was closed: offered by name, since any agent may have added them. */
   offeredGuildIds: ReadonlySet<string>

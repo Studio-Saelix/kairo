@@ -53,7 +53,7 @@ export function refuseIncompleteRecount(
     return {
       action: 'defer',
       code: ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
-      reason: 'Orca could not verify chat safety immediately before restart. Nothing was stopped.'
+      reason: 'Kairo could not verify chat safety immediately before restart. Nothing was stopped.'
     }
   }
   return typeof first.inProcessSessions === 'number' &&
@@ -161,7 +161,7 @@ export function planOrcadUpdate(input: {
       action: 'defer',
       code: ORCAD_UPDATE_CHATS_UNCOUNTED_CODE,
       reason:
-        'Orca could not verify that chats would survive this restart. Try again when the host is idle.'
+        'Kairo could not verify that chats would survive this restart. Try again when the host is idle.'
     }
   }
   // The census answered and the candidate proved every daemon generation dead: no daemon terminal can be stranded.

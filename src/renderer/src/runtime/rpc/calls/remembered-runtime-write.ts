@@ -22,7 +22,7 @@ function errorCode(error: unknown): unknown {
 }
 
 function errorData(error: unknown): object {
-  // Orca Web's transport errors carry it themselves.
+  // Kairo Web's transport errors carry it themselves.
   const data =
     error instanceof RuntimeRpcCallError
       ? error.response.error.data
@@ -51,7 +51,7 @@ export async function callRememberedRuntimeWrite<TResult>(
   params: object,
   options: RuntimeRpcCallOptions = {}
 ): Promise<TResult> {
-  // In Orca Web, `local` is its paired server.
+  // In Kairo Web, `local` is its paired server.
   if (target.kind === 'local' && !isPairedWebClientWindow()) {
     return callRuntimeRpc<TResult>(target, method, params, options)
   }

@@ -1,4 +1,4 @@
-// The workspaces a move took out of an SSH host whose old catalog an older Orca changed: the server's
+// The workspaces a move took out of an SSH host whose old catalog an older Kairo changed: the server's
 // windows show them, so nothing of their old session may be drawn here.
 import {
   parseExecutionHostId,

@@ -124,7 +124,7 @@ export function nativeChatRowAsDrawn(
 }
 
 /** Hands each fading turn's live line to the slot it stood under: the turn's last, or a later one
- *  that starts no other turn (a card Orca added meanwhile). */
+ *  that starts no other turn (a card Kairo added meanwhile). */
 export function placeNativeChatLeavingLines(
   slots: readonly NativeChatTranscriptSlot[],
   { turns, lines, lineAt }: LeavingTurns

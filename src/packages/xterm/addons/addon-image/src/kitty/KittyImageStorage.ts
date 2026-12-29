@@ -184,7 +184,7 @@ export class KittyImageStorage implements IDisposable {
     this._images.delete(kittyId);
   }
 
-  /** Orca: keep a decoded image for its next placements. Older ones go once all of them exceed the storage limit. */
+  /** Kairo: keep a decoded image for its next placements. Older ones go once all of them exceed the storage limit. */
   public keepBitmap(image: IKittyImageData, bitmap: ImageBitmap): void {
     image.bitmap = bitmap;
     let room = this._storage.getLimit() * 1000000 - bitmap.width * bitmap.height * 4;

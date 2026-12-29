@@ -128,7 +128,7 @@ export function buildPromptCard(input: {
   kind: 'approval' | 'question'
   title: string | LarkCardText
   body: string
-  /** Orca's own line under the body. */
+  /** Kairo's own line under the body. */
   note?: LarkCardText
   options: readonly LarkCardButtonOption[]
 }): LarkCard2 {

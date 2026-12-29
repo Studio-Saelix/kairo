@@ -38,7 +38,7 @@ import type { TuiAgent } from '../catalog/tui-agent'
 // Agent launch settings writes against the stored permission, including the shapes older clients
 // send, which treat the permission flag as part of the Arguments text.
 
-/** Drops the flag Orca recognizes from the agents' Arguments, where it would win over their new choice. */
+/** Drops the flag Kairo recognizes from the agents' Arguments, where it would win over their new choice. */
 function withoutStoredPermissionArgs(
   settings: AgentLaunchSettingsSource,
   agents: readonly TuiAgent[],

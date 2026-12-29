@@ -10,7 +10,7 @@ export function SlackSetupPrepare({
   onClose
 }: {
   update: boolean
-  /** The bot Slack wants approved by itself, though Orca is allowed. */
+  /** The bot Slack wants approved by itself, though Kairo is allowed. */
   ownApproval?: string
   onContinue: () => void
   onClose: () => void

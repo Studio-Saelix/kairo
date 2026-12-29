@@ -70,7 +70,7 @@ export function showBlockingChat({ sessionId, workspaceId }: WslMoveBlockingChat
     void toast(
       translate(
         'wslMove.orchestrator.chatNotOpened',
-        'Orca could not open that chat. Check again to refresh.'
+        'Kairo could not open that chat. Check again to refresh.'
       )
     )
   void openExistingStructuredSession(

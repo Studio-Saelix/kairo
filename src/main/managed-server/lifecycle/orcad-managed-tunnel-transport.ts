@@ -129,7 +129,7 @@ export class OrcadManagedTunnelTransportProvider implements SshPortForwardProvid
       SSH_CREDENTIAL_TIMEOUT_MS
     )
     if ('failure' in outcome) {
-      console.warn(`[ssh] Managed Orca server tunnel could not log in: ${outcome.failure}`)
+      console.warn(`[ssh] Managed Kairo server tunnel could not log in: ${outcome.failure}`)
       throw bridgeError
     }
     // A rebuild tries the silent login first: the answer may have reached an SSH agent.

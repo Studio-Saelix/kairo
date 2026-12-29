@@ -214,7 +214,7 @@ it("tells a teammate's turn who asks, and lists each person only their own items
   expect(owner).not.toContain('not your owner')
 })
 
-// An invited person with no linked Orca account is a guest: not a teammate, and not the owner.
+// An invited person with no linked Kairo account is a guest: not a teammate, and not the owner.
 it.each([
   { who: 'a Feishu/Lark guest', source: 'lark', role: 'member', hearsOwnerChats: false },
   { who: 'a Slack guest', source: 'slack', role: 'member', hearsOwnerChats: false },

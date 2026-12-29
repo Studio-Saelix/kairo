@@ -4,7 +4,7 @@ export type PendingPromptOption = {
   id: string
   label: string
   description?: string
-  /** Set when Orca worded the label, not the agent. For apps this host draws; never sent to the cloud. */
+  /** Set when Kairo worded the label, not the agent. For apps this host draws; never sent to the cloud. */
   own?: NativeChatApprovalOwnOption
 }
 

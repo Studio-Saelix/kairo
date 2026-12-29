@@ -99,7 +99,7 @@ export class StatusHookOwner {
         if (!current()) {
           return
         }
-        // Replayed owners may have died while Orca was down; probe each pane once.
+        // Replayed owners may have died while Kairo was down; probe each pane once.
         this.restoredOwnersChecked = Promise.allSettled(
           [...replayedPaneKeys].map((paneKey) => this.parts.presence.check(paneKey))
         ).then(() => undefined)

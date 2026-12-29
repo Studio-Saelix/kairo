@@ -47,7 +47,7 @@ export const ConnectorBotSlackAppResponse = lazyZodSchema(() =>
 export type ConnectorBotSlackAppResponse = z.infer<typeof ConnectorBotSlackAppResponse>
 
 // The answer to a setup sent with `viaOrca: true`; without a `state`, today's install link. allow:
-// Slack asks about Orca first, then the bot is added with nothing more to press. busy: another bot is
+// Slack asks about Kairo first, then the bot is added with nothing more to press. busy: another bot is
 // being added and this one wasn't started, so ask again shortly. `adminApproval`, only for a setup sent
 // with `adminRequest`: an admin has to approve this bot, and how far that is; one unknown here is as none.
 export const ConnectorBotSlackViaOrcaResponse = lazyZodSchema(() =>
@@ -124,7 +124,7 @@ export const ConnectorBotSlackState = lazyZodSchema(() =>
 export type ConnectorBotSlackState = z.infer<typeof ConnectorBotSlackState>
 
 // GET `?team=`: that workspace's state, or with none the bot's first. `teams` lists every workspace's,
-// from a cloud with `slack.teams`. `viaOrca`: workspaces where Orca is allowed once for all bots, and
+// from a cloud with `slack.teams`. `viaOrca`: workspaces where Kairo is allowed once for all bots, and
 // how far this bot is there; one this desktop can't read is as none.
 export const ConnectorBotSlackStateResponse = lazyZodSchema(() =>
   ConnectorBotSlackState.and(

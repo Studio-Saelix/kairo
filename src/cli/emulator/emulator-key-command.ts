@@ -20,7 +20,7 @@ export const pressEmulatorKey: CommandHandler = async (ctx) => {
   await assertHostCapability(
     ctx,
     EMULATOR_KEY_CAPABILITY,
-    'The Orca running these emulators is too old for `emulator key`. Nothing was sent; update Orca there and try again.'
+    'The Kairo running these emulators is too old for `emulator key`. Nothing was sent; update Kairo there and try again.'
   )
   const target = await getEmulatorCommandTarget(flags, cwd, client)
   const res = await client.call('emulator.key', { key, ...target })

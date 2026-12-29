@@ -99,8 +99,8 @@ it('never submits a draft the user left unsent, however old, and delivers once i
 
 it.each([
   { shown: 'an undimmed suggestion', before: '', after: 'run the tests' },
-  { shown: 'text Orca typed last', before: 'Read your brief', after: '', writer: 'orchestration' },
-  { shown: "Orca's own notice", before: 'You have 1 message.', after: '', writer: 'notice' }
+  { shown: 'text Kairo typed last', before: 'Read your brief', after: '', writer: 'orchestration' },
+  { shown: "Kairo's own notice", before: 'You have 1 message.', after: '', writer: 'notice' }
 ])('still delivers after ten minutes over $shown', async ({ before, after, writer }) => {
   const claude = await claudeWithMail()
   const facts = claude.runtime.terminalRunFacts

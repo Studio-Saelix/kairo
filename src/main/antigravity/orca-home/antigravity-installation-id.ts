@@ -39,7 +39,7 @@ async function copyIfPresent(source: string, target: string): Promise<void> {
 }
 
 /** agy mints an installation_id in every app-data folder lacking one, and Google can block an
- *  account seen on many installs, so each folder Orca runs agy in reuses its home's id. */
+ *  account seen on many installs, so each folder Kairo runs agy in reuses its home's id. */
 export async function shareAntigravityInstallationId(
   homeAppDataDir: string,
   targetAppDataDir: string,

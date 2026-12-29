@@ -24,9 +24,9 @@ const TIMEOUT_RE = /\b(?:etimedout|timed out|timeout)\b/i
 const NET_RE =
   /could not resolve host|network is unreachable|failed to connect|connection refused|connection reset|remote end hung up|unable to access|network error|could not read from remote repository|\b(?:econnrefused|econnreset|enotfound|eai_again|enetunreach|ehostunreach)\b/i
 const REPLACED_RE =
-  /^A different checkout is now at [\s\S]+; Orca left it in place\. Delete it again to remove it\.$/
+  /^A different checkout is now at [\s\S]+; Kairo left it in place\. Delete it again to remove it\.$/
 const UNCONFIRMED_RE =
-  /^Orca cannot confirm the checkout at [\s\S]+, so it left the folder in place\. Inspect the folder before removing it\.$/
+  /^Kairo cannot confirm the checkout at [\s\S]+, so it left the folder in place\. Inspect the folder before removing it\.$/
 
 type GitP = Parameters<typeof track<'git_remote_outcome'>>[1]
 type DelP = Parameters<typeof track<'workspace_delete_outcome'>>[1]

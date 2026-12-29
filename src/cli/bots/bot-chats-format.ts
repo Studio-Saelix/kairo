@@ -49,7 +49,7 @@ export function formatBotChats(
     ...result.chats.map((chat) => formatChat(chat, address, now)),
     [
       "Titles only help match your owner's words; if more than one chat fits, ask them which.",
-      `Read a transcript: orca agent read <id>${serverFlag ? ` ${serverFlag}` : ''}; pass what follows chat:, an Orca ID, not a provider session ID.`,
+      `Read a transcript: kairo agent read <id>${serverFlag ? ` ${serverFlag}` : ''}; pass what follows chat:, a Kairo ID, not a provider session ID.`,
       `Ask one: kairo orchestration send --to ${address} --chat <id> --type question|handoff --subject '<text>'`
     ].join('\n')
   ].join('\n\n')
@@ -57,7 +57,7 @@ export function formatBotChats(
 
 type BotChatsCloseResult = RpcResultByMethod['bots.chats.close']
 
-/** `orca bot chats close` as text: a line for each chat, then how a closed one opens again. */
+/** `kairo bot chats close` as text: a line for each chat, then how a closed one opens again. */
 export function formatBotChatsClose({ bot, chats }: BotChatsCloseResult): string {
   const lines = chats.map((chat) => {
     const title = oneLine(chat.title)
@@ -69,7 +69,7 @@ export function formatBotChatsClose({ bot, chats }: BotChatsCloseResult): string
   return chats.some((chat) => chat.status === 'closed')
     ? [
         ...lines,
-        `Open one again: orca bot chats open <chat-id> --bot=${quotePosixDoubleQuotedUnlessPlain(bot)}`
+        `Open one again: kairo bot chats open <chat-id> --bot=${quotePosixDoubleQuotedUnlessPlain(bot)}`
       ].join('\n')
     : lines.join('\n')
 }

@@ -8,7 +8,7 @@ import { RuntimeClientError } from '../runtime-client-error'
 
 export type ComputerSidecarHealth = {
   markAnswered: () => void
-  /** Without `exit`, Orca stopped the sidecar itself because it failed. */
+  /** Without `exit`, Kairo stopped the sidecar itself because it failed. */
   recordExit: (exit?: HelperExit) => void
   recordFallback: (reason: string, exitCode?: number | null) => void
 }

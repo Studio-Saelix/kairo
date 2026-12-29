@@ -186,7 +186,7 @@ export function McpServerAgentsGroup({
             !problemText && isOn(agent) && isMcpFileAgent(agent) && !agentFiles[agent]
               ? t(
                   'settings.mcpServers.fileAgent.terminalsWait',
-                  'Not in {{agent}} terminals until Orca can edit its MCP file',
+                  'Not in {{agent}} terminals until Kairo can edit its MCP file',
                   { agent: label }
                 )
               : null

@@ -214,7 +214,7 @@ export class ComposioSetup {
               ? `${slug} still connected; the new sign-in didn't finish, so nothing changed`
               : kept === null
                 ? `${slug} not connected; the sign-in didn't finish`
-                : `${slug} sign-in didn't finish; Orca couldn't check whether an earlier one still works`
+                : `${slug} sign-in didn't finish; Kairo couldn't check whether an earlier one still works`
           )
         )
       }

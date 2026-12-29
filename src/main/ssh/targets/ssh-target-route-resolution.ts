@@ -264,7 +264,7 @@ export async function findSshRouteDuplicates(
   return duplicates
 }
 
-// OpenSSH runs a proxy through the user's shell unquoted, Orca's ssh2 path does not; only plain words mean the same in both.
+// OpenSSH runs a proxy through the user's shell unquoted, Kairo's ssh2 path does not; only plain words mean the same in both.
 function proxyIsPlainWords(target: SshTarget, resolved: SshResolvedConfig): boolean {
   const proxy = resolveEffectiveProxy(target, resolved)
   if (!proxy) {

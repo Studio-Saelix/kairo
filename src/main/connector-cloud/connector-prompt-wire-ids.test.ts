@@ -165,11 +165,11 @@ it('passes on what the person typed for a pick-several question, never as listed
   // A list cut off before its end offers no typing, and neither would an agent store a huge answer.
   const cut = await reply('3', 'telegram', ownWords, 'Which tools? '.repeat(115))
   expect(cut.prompt).not.toHaveProperty('byReply')
-  // Nor does a question without words, whose card says to open Orca.
+  // Nor does a question without words, whose card says to open Kairo.
   expect((await reply('x', 'lark', ownWords, ' ', [])).prompt).not.toHaveProperty('byReply')
   expect((await reply('x'.repeat(64 * 1024 + 1), 'lark', ownWords)).sent).toBeUndefined()
 
-  // Slack's replies are read in the cloud, and some agents take only listed picks: answered in Orca.
+  // Slack's replies are read in the cloud, and some agents take only listed picks: answered in Kairo.
   for (const inOrca of [await reply('1, 3', 'slack', ownWords), await reply('1, 3', 'telegram')]) {
     expect(inOrca.prompt).toEqual({
       kind: 'unsupported',

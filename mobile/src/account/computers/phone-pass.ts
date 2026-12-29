@@ -25,7 +25,7 @@ export function showPassOf({ openedBy }: HostProfile): ShowPass | undefined {
   return openedBy ? (send) => showNewestPass(openedBy, send) : undefined
 }
 
-// One timer for every computer, so they share one renewal while Orca can't be reached.
+// One timer for every computer, so they share one renewal while Kairo can't be reached.
 const checks = new Set<() => Promise<void>>()
 let timer: ReturnType<typeof setInterval> | undefined
 

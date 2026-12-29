@@ -67,7 +67,7 @@ export class WslDistroConfirmedStoppedError extends WslDistroNotRunningError {
 export class WslDistroStoppedInSetUpError extends WslDistroConfirmedStoppedError {
   constructor(distro: string) {
     super(distro)
-    this.message = `${distro} stopped while Orca was setting it up. Orca starts it again only when you ask it to.`
+    this.message = `${distro} stopped while Kairo was setting it up. Kairo starts it again only when you ask it to.`
     this.name = 'WslDistroStoppedInSetUpError'
   }
 }

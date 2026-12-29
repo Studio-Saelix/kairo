@@ -44,7 +44,7 @@ export function pendingWslDriveCheckoutGitRouting(
   })()
 }
 
-/** Whether Orca injects `core.checkStat=minimal` here, judged from the routing settled so far. */
+/** Whether Kairo injects `core.checkStat=minimal` here, judged from the routing settled so far. */
 export function runsMinimalStat(
   args: string[],
   worktreePath: string,

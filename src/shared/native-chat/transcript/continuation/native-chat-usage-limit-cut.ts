@@ -18,7 +18,7 @@ import { findInNativeChatTurn, latestNativeChatTurnSinceRequest } from './native
 export const NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE =
   'Continue where you left off. Retry with the same models you were using, including for subagents.'
 
-/** Orca's own continue or a Continue button's: once accepted, only its words tell them from others. */
+/** Kairo's own continue or a Continue button's: once accepted, only its words tell them from others. */
 export const isNativeChatUsageLimitContinue = (body: AgentJournalItemBody): boolean =>
   body.kind === 'message' &&
   body.role === 'user' &&

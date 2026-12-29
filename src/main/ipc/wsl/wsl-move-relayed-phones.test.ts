@@ -1,4 +1,4 @@
-// Orca's own move must not take a project from a phone that only sees it through another computer,
+// Kairo's own move must not take a project from a phone that only sees it through another computer,
 // nor wait forever for a phone that is long gone.
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'

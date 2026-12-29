@@ -44,7 +44,7 @@ export type WslMoveBlockerKind =
 
 export type WslMoveBlockerAction = 'wait' | 'end' | 'skip-project' | 'clear-scrollback'
 
-/** Stands in for the chats when Orca could not read any of them, so it names none to open. */
+/** Stands in for the chats when Kairo could not read any of them, so it names none to open. */
 export const WSL_MOVE_UNREAD_CHATS_ID = 'native-chats'
 
 export type WslMoveBlockingChat = { sessionId: string; workspaceId: string; title: string | null }
@@ -54,7 +54,7 @@ export type WslMoveBlocker = {
   kind: WslMoveBlockerKind
   ids: string[]
   actions: WslMoveBlockerAction[]
-  /** Set when the ids are native chats. A field, not a kind: an older Orca reads the saved list. */
+  /** Set when the ids are native chats. A field, not a kind: an older Kairo reads the saved list. */
   chats?: WslMoveBlockingChat[]
 }
 
@@ -71,7 +71,7 @@ export type WslMoveRefusalCode =
   | 'wsl_move_nothing_new'
   /** Another distro now has the name: only the user's Move to host goes on there. */
   | 'wsl_move_distro_replaced'
-  /** Orca could not read whether it is still the same distro. */
+  /** Kairo could not read whether it is still the same distro. */
   | 'wsl_move_distro_unverified'
   /** The distro has no connected WSL host. */
   | 'wsl_move_host_unavailable'

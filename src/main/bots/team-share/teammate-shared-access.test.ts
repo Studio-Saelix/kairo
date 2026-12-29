@@ -175,7 +175,7 @@ describe('teammate offer answer', () => {
 describe('teammate share removal', () => {
   // A teammate's own workspace in a shared agent's Home lives as long as their share: removing it ends
   // their terminals and pages and drops their list and saved row, and leaves the owner's as they were.
-  // It is main's to end, whatever the owner's window is doing, and a share gone while Orca was off
+  // It is main's to end, whatever the owner's window is doing, and a share gone while Kairo was off
   // ends at startup.
   withTeamSharingOn()
 
@@ -231,7 +231,7 @@ describe('teammate share removal', () => {
     }
   })
 
-  it('ends at startup a teammate’s workspace whose share went while Orca was off, a terminal no run registered too', async () => {
+  it('ends at startup a teammate’s workspace whose share went while Kairo was off, a terminal no run registered too', async () => {
     const r = await rig()
     startTerminalsOnTheHost(r)
     const K = homeKey(r)
@@ -751,7 +751,7 @@ describe('teammate plugins', () => {
   type Rig = Awaited<ReturnType<typeof rig>>
   type Hooks = Awaited<ReturnType<typeof agentHooks>>
 
-  /** A Claude Code PreToolUse post from a terminal's pane, waiting on Orca's answer. */
+  /** A Claude Code PreToolUse post from a terminal's pane, waiting on Kairo's answer. */
   const preToolUse = (r: Rig, hooks: Hooks, terminalTabId: string, session: string) => {
     const [tabId, leafId] = terminalTabId.split('::')
     return postHookEvent(

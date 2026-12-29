@@ -1,8 +1,8 @@
 import { consumeQuotedFence } from '../view/messages/antigravity-orca-context-blocks'
 
-const RECENT_CHATS = '[Orca: your other chats active in the last 48 h, newest first. `'
-const WORKER_WARNING = '[Orca: Worker status is unavailable. Earlier workers may still be running.]'
-const NO_LIVE_WORK = '[Orca: you have no live work now: no open items or running workers.]'
+const RECENT_CHATS = '[Kairo: your other chats active in the last 48 h, newest first. `'
+const WORKER_WARNING = '[Kairo: Worker status is unavailable. Earlier workers may still be running.]'
+const NO_LIVE_WORK = '[Kairo: you have no live work now: no open items or running workers.]'
 
 function isClippedHeader(text: string, header: string): boolean {
   return (
@@ -27,9 +27,9 @@ export function withoutRecentChatsForTitle(text: string, providerTitle = false):
       return text
     }
     const clippedWarning =
-      text.startsWith('[Orca: Worker status') && isClippedHeader(text, WORKER_WARNING)
+      text.startsWith('[Kairo: Worker status') && isClippedHeader(text, WORKER_WARNING)
     const clippedChats =
-      (hasWarning || prompt.startsWith('[Orca: your other chats active')) &&
+      (hasWarning || prompt.startsWith('[Kairo: your other chats active')) &&
       isClippedHeader(prompt, RECENT_CHATS)
     return clippedWarning || clippedChats ? '' : text
   }
@@ -40,7 +40,7 @@ export function withoutRecentChatsForTitle(text: string, providerTitle = false):
   if (request.startsWith(NO_LIVE_WORK)) {
     return request.slice(NO_LIVE_WORK.length).trimStart()
   }
-  return request.startsWith('[Orca: your live work now, from your Items and ')
+  return request.startsWith('[Kairo: your live work now, from your Items and ')
     ? (afterList(request, 'and GitHub.]') ?? request)
     : request
 }

@@ -21,7 +21,7 @@ export type AutomationQueuedCard = {
 }
 
 /** Chats whose current history holds a message by this id, sent or queued. No index leads with it:
- *  callers read this once per run Orca lost track of, never per message. */
+ *  callers read this once per run Kairo lost track of, never per message. */
 export function readMessageChats(db: Database.Database, messageId: string): string[] {
   const current = 'JOIN journal_chat_state c ON c.session_id=r.session_id AND c.epoch=r.epoch'
   return db

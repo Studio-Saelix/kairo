@@ -2,7 +2,7 @@ import type { AntigravityAccountVault } from './native-account-store'
 import { antigravityLoginGrant } from './native-account-usage-schema'
 import type { AntigravityNativeCredential } from '../credentials/native-credential-codec'
 
-// Kept in the vault because an agy process can outlive Orca; the oldest removals drop off.
+// Kept in the vault because an agy process can outlive Kairo; the oldest removals drop off.
 const MAX_REMOVED_LOGIN_GRANTS = 20
 
 export function sanitizeRemovedLoginGrants(raw: unknown): string[] {

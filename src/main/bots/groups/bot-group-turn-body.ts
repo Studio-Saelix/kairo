@@ -21,7 +21,7 @@ export type BotGroupTurnBodyInput = {
   context: string
   /** The live automation run this post is; absent on hand-offs and on a replay after a crash. */
   run?: BotRunFields
-  /** The session's Orca CLI command; the shared default when absent. */
+  /** The session's Kairo CLI command; the shared default when absent. */
   cliCommand?: string
 }
 

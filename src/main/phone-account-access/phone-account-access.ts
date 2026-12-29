@@ -1,4 +1,4 @@
-// This computer, for phones signed in to the same Orca account: it registers with Orca Cloud, and
+// This computer, for phones signed in to the same Kairo account: it registers with Kairo Cloud, and
 // answers a phone that asks to open it with a pairing code only that phone can read.
 import * as z from 'zod'
 import {

@@ -251,7 +251,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     path: ['browser', 'tab', 'current'],
     retiredPaths: [['tab', 'current']],
     summary: 'Show the current browser tab',
-    usage: 'orca browser tab current [--worktree <selector|all>] [--json]',
+    usage: 'kairo browser tab current [--worktree <selector|all>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
@@ -259,7 +259,7 @@ export const BROWSER_BASIC_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget(
     retiredPaths: [['tab', 'switch']],
     summary: 'Switch the active browser tab',
     usage:
-      'orca browser tab switch (--index <n> | --page <id>) [--worktree <selector>] [--focus] [--json]',
+      'kairo browser tab switch (--index <n> | --page <id>) [--worktree <selector>] [--focus] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'index', 'worktree', 'focus']
   },
   {

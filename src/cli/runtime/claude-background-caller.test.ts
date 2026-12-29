@@ -57,7 +57,7 @@ it('keeps the pane identity unless a Claude background session runs outside that
 
 it.each([
   ['another pane started the daemon', async () => ({ conversationCameFromPane: false })],
-  ['an older Orca ignores the question', async () => ({ terminal: { handle: 'term_a' } })],
+  ['an older Kairo ignores the question', async () => ({ terminal: { handle: 'term_a' } })],
   ['the pane is gone', () => Promise.reject(new Error('terminal_not_found'))]
 ])('drops the whole inherited identity when %s', async (_case, reply) => {
   vi.stubEnv('ORCA_TERMINAL_HANDLE', undefined)
@@ -65,9 +65,9 @@ it.each([
   await expect(resolveCaller()).rejects.toMatchObject({ code: 'no_active_sender_terminal' })
 })
 
-it('reports the outage, not a missing identity, when Orca never answered', async () => {
+it('reports the outage, not a missing identity, when Kairo never answered', async () => {
   vi.stubEnv('ORCA_TERMINAL_HANDLE', undefined)
-  const outage = new RuntimeClientError('runtime_unavailable', 'Orca is restarting.', {
+  const outage = new RuntimeClientError('runtime_unavailable', 'Kairo is restarting.', {
     restarting: true
   })
   expect((await identityAfter(JOB, () => Promise.reject(outage))).identity).toEqual({})

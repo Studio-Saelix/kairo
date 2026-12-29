@@ -217,7 +217,7 @@ describe('settings.json', () => {
     expect(fileValues()).toEqual({ 'terminal.fontSize': 12 })
   })
 
-  it('writes a change on the next launch when Orca stopped before saving the file', async () => {
+  it('writes a change on the next launch when Kairo stopped before saving the file', async () => {
     writeFileSync(path, '{"terminal.fontSize": 18}')
     const first = await launch()
     first.store.updateSettings({ terminalFontSize: 22 })
@@ -244,7 +244,7 @@ describe('settings.json', () => {
   })
 })
 
-// The first builds with the file wrote Orca's own keys and values.
+// The first builds with the file wrote Kairo's own keys and values.
 describe('settings.json with old names', () => {
   const oldFile = [
     '{',

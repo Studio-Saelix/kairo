@@ -100,7 +100,7 @@ function sentWords({ db, prefix }: JournalSqlScope, itemId: string): AcpPromptWo
   return body?.kind === 'message' && !body.command ? acpPromptWords(body.blocks) : null
 }
 
-/** What Orca sent into a turn that already ran; the prompt that opened it isn't one. */
+/** What Kairo sent into a turn that already ran; the prompt that opened it isn't one. */
 function readFollowups(scope: JournalSqlScope): JournalAcpHistory['followups'] {
   return scope.db
     .prepare(`SELECT sent.item_id,sent.turn_item_id
@@ -128,7 +128,7 @@ export function readJournalDomainAcpHistory(
   const natives: JournalAcpHistory['natives'] = []
   let scanned = 0
   let last: JournalAcpTurnCursor | null = null
-  // Leaves out status rows: Orca's own notes on a turn (stopped, failed, cut off) are no answer.
+  // Leaves out status rows: Kairo's own notes on a turn (stopped, failed, cut off) are no answer.
   const scoped =
     db.prepare(`SELECT item_id,kind FROM journal_items INDEXED BY journal_items_stop_turn
     WHERE session_id=? AND epoch=? AND hidden=0 AND turn_item_id=?

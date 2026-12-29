@@ -109,7 +109,7 @@ it.each([
   }
 )
 
-it('does not reload Orca Web over unsaved text, which its saved session cannot hold', async () => {
+it('does not reload Kairo Web over unsaved text, which its saved session cannot hold', async () => {
   const disk = stubEditorWindowWithDisk(createFakeEditorDisk({ '/repo/file.ts': 'before' }))
   const reload = vi.fn(() => window.dispatchEvent(new Event(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT)))
   Object.assign(window, { location: { pathname: '/web-index.html', reload } })

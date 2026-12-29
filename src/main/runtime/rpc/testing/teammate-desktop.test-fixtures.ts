@@ -1,4 +1,4 @@
-// One teammate's Orca, as it opens the agents shared with it from the host behind a stand-in cell.
+// One teammate's Kairo, as it opens the agents shared with it from the host behind a stand-in cell.
 import nacl from 'tweetnacl'
 import { SharedHostLinks } from '#shared/remote-runtime/control/shared-host-links'
 import type { AuthenticatedRuntimeChannel } from '#shared/remote-runtime/control/remote-runtime-authenticated-channel'

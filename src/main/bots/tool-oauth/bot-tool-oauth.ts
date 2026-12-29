@@ -42,7 +42,7 @@ export function requireSignInKeyring(): void {
 /** Test seams; production uses Kairo's HTTP client, the system resolver and the clock. */
 export type BotToolOAuthDeps = {
   fetch?: OAuthFetch
-  /** Reads Orca's own client ID metadata document. */
+  /** Reads Kairo's own client ID metadata document. */
   documentFetch?: OAuthFetch
   lookup?: AddressLookup
   now?: () => number
@@ -55,7 +55,7 @@ export const documentFetch = (): OAuthFetch | undefined => deps.documentFetch ??
 export const now = (): number => (deps.now ?? Date.now)()
 
 /**
- * Orca's client ID metadata document (`docs/site/public/docs/oauth/client-metadata.json`), and so
+ * Kairo's client ID metadata document (`docs/site/public/docs/oauth/client-metadata.json`), and so
  * its `client_id` at servers that fetch clients by URL. Never move it: stored sign-ins name it.
  */
 export const ORCA_CLIENT_METADATA_URL = 'https://orca.dev/docs/oauth/client-metadata.json'
@@ -98,7 +98,7 @@ export const extra = (metadata: AuthorizationServerMetadata) => MetadataExtras.p
 export const sameIssuer = (left: string, right: string): boolean => left === right
 
 /**
- * Whether two sign-ins hold one client: the same client id at the same issuer. Orca's client ID
+ * Whether two sign-ins hold one client: the same client id at the same issuer. Kairo's client ID
  * metadata document is one client id at every server.
  */
 export const sameClient = (

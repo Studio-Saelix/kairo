@@ -200,7 +200,7 @@ it('shows an automation run the limit holds alone, through the reset, until its 
   expect(current.dispatch.mock.calls).toHaveLength(before + 1)
 })
 
-it('shows every Orca message the limit holds and never offers a Send all that is refused', async () => {
+it('shows every Kairo message the limit holds and never offers a Send all that is refused', async () => {
   const chat = await relaunchedChat()
   const { current, host, pass } = chat
   const actions = queueActions(chat)
@@ -310,7 +310,7 @@ it('redraws a held run when the limit’s mark comes or goes under an unchanged 
   expect(shown(queue({}))).toEqual(['mine', 'too'])
 })
 
-it('keeps Orca messages a Clear holds out of the cards, also at a limit', async () => {
+it('keeps Kairo messages a Clear holds out of the cards, also at a limit', async () => {
   const chat = await relaunchedChat()
   const { current, fence, host, journal } = chat
   const actions = queueActions(chat)
@@ -362,7 +362,7 @@ it('keeps the other cards of a limited queue as they are when Edit opens and clo
 it.each([
   ['a one-person chat', SESSION],
   ['a group seat', 'bot-group-member-scout']
-])('keeps an Orca message a restart holds out of the cards in %s', async (_name, sessionId) => {
+])('keeps a Kairo message a restart holds out of the cards in %s', async (_name, sessionId) => {
   const current = await createQueuedMessageTestRig({ restartable: true, sessionId })
   onTestFinished(() => current.dispose())
   await current.workingSend()

@@ -208,7 +208,7 @@ const MOVE_ASIDE =
   'Move the folder aside. For a linked checkout, use git worktree move. If it holds the archived branch, switch to a new branch there before restoring.'
 
 function unverifiedCheckout(path: string): Error {
-  return new Error(`Orca could not verify the checkout at ${path}. ${MOVE_ASIDE}`)
+  return new Error(`Kairo could not verify the checkout at ${path}. ${MOVE_ASIDE}`)
 }
 
 const WSL_RESTORE_STAT = "LC_ALL=C TZ=UTC stat -c '%F#%d:%i:%w' --"

@@ -384,7 +384,7 @@ describe('Telegram connector offline E2E', () => {
     await textStep()
     expect(fake.profileText(SCOUT_TOKEN)).toEqual({
       description: 'Ask Maya’s Scout.',
-      short_description: 'An Orca bot'
+      short_description: 'A Kairo bot'
     })
 
     // The same Telegram bot again: its owner may have cleared the text on purpose.
@@ -402,7 +402,7 @@ describe('Telegram connector offline E2E', () => {
     await pair({ short_description: 'Maya’s helper' })
     await textStep()
     expect(fake.profileText(SCOUT_TOKEN)).toEqual({
-      description: 'An Orca bot. It works on its owner’s computer and answers here.',
+      description: 'A Kairo bot. It works on its owner’s computer and answers here.',
       short_description: 'Maya’s helper'
     })
   })

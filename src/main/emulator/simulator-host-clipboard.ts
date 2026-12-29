@@ -170,7 +170,7 @@ async function copyToHost(
     return
   }
   // Rechecked in the queue: the pane, the setting or the host clipboard may have changed meanwhile.
-  // The count after the write is read in the queue too, before any other Orca write can land.
+  // The count after the write is read in the queue too, before any other Kairo write can land.
   await clipboard.write(
     text,
     async () => allowed() && unchanged(await readHostChangeCount()) && allowed(),

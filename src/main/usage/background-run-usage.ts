@@ -2,12 +2,12 @@ import { appendFile, mkdir, open, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { asPlainRecord } from '#shared/validation/plain-record'
 
-// An assistant's background runs save no transcript, so Orca keeps their token counts, never their
+// An assistant's background runs save no transcript, so Kairo keeps their token counts, never their
 // words, in the agent's own transcript format: the usage scan then counts them like any chat's.
 
 type Provider = 'claude' | 'codex'
 
-/** Every Orca process and scan worker has the data folder in its environment. */
+/** Every Kairo process and scan worker has the data folder in its environment. */
 function backgroundRunUsageDir(provider: Provider): string | null {
   const userData = process.env.ORCA_USER_DATA_PATH
   return userData ? join(userData, 'background-run-usage', provider) : null

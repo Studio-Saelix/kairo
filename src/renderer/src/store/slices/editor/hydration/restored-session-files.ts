@@ -100,7 +100,7 @@ export function restoreSavedEditorFiles(
       const id =
         shouldHydrateWithOwnedEditorFileId(worktreeId, file.runtimeEnvironmentId) ||
         restored.fileIds.has(file.filePath) ||
-        // Why: a tab Orca moved to the workspace owning its file names it by its owned id.
+        // Why: a tab Kairo moved to the workspace owning its file names it by its owned id.
         savedTabEntityIds.has(ownedId)
           ? ownedId
           : file.filePath

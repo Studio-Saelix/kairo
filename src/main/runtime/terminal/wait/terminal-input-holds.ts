@@ -24,7 +24,7 @@ export type TerminalInputHoldsHost = {
 
 /** What a terminal shows that typed input would answer: an approval, a dialog or an open subagent. */
 export class TerminalInputHolds {
-  /** Terminals whose worker Orca is stopping: mail typed now would start its next turn. */
+  /** Terminals whose worker Kairo is stopping: mail typed now would start its next turn. */
   private readonly workerStopPtyIds = new Set<string>()
 
   constructor(

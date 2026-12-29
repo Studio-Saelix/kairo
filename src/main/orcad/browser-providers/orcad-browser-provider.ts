@@ -118,7 +118,7 @@ export function installedElectronCandidates(
   }
   if (platform === 'win32') {
     return [
-      ...windowsRegisteredInstallDirectories().map((dir) => joinPath(dir, 'Orca.exe')),
+      ...windowsRegisteredInstallDirectories().map((dir) => joinPath(dir, 'Kairo.exe')),
       ...(environment.LOCALAPPDATA
         ? [joinPath(environment.LOCALAPPDATA, 'Programs', PRODUCT_NAME, `${PRODUCT_NAME}.exe`)]
         : []),

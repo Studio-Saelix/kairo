@@ -176,16 +176,16 @@
       "addErrors": {
         "alreadyAdded": "{{distro}} ist bereits ein Host.",
         "distroStopped": "{{distro}} wurde nach dem Einlesen der Liste gestoppt. Zum Starten „Starten und hinzufügen“ auswählen.",
-        "distroStoppedInSetUp": "{{distro}} wurde gestoppt, während Orca es eingerichtet hat. Füge es erneut hinzu, um es zu starten.",
+        "distroStoppedInSetUp": "{{distro}} wurde gestoppt, während Kairo es eingerichtet hat. Füge es erneut hinzu, um es zu starten.",
         "distroUnverifiable": "WSL hat nicht beantwortet, ob {{distro}} läuft. Aktualisiere die Liste oder füge die Distribution über den Dialog hinzu; sie wird dann bei Bedarf gestartet.",
-        "distroListUnavailable": "Windows hat Orca die Liste der installierten WSL-Distributionen nicht geliefert. Versuche es gleich noch einmal.",
+        "distroListUnavailable": "Windows hat Kairo die Liste der installierten WSL-Distributionen nicht geliefert. Versuche es gleich noch einmal.",
         "wsl1": "{{distro}} läuft unter WSL 1, das Kairo nicht mehr unterstützt. In einem Terminal unter Windows mit folgendem Befehl auf WSL 2 umstellen: {{command}}",
         "notRegistered": "{{distro}} ist keine installierte WSL-Distribution. In einem Terminal unter Windows {{command}} ausführen, um die installierten Distributionen anzuzeigen, oder die Distribution neu installieren und erneut versuchen.",
         "sshManaged": "In {{distro}} läuft bereits der Kairo-Server für „{{server}}“, den dieser Computer über SSH erreicht. Diesen Server zuerst entfernen; der Wechsel zu einem WSL-Host wird noch nicht unterstützt.",
-        "nodeDownload": "Orca konnte Node.js für den Host {{distro}} nicht herunterladen. Prüfe dein Netzwerk oder deinen Proxy oder richte einen Node.js-Spiegelserver ein.",
-        "nodeDownloadMirrorTried": "Orca konnte Node.js für den Host {{distro}} nicht herunterladen, auch nicht über deinen Node.js-Spiegelserver. Prüfe dein Netzwerk oder deinen Proxy und die Spiegelserver-Einstellung.",
+        "nodeDownload": "Kairo konnte Node.js für den Host {{distro}} nicht herunterladen. Prüfe dein Netzwerk oder deinen Proxy oder richte einen Node.js-Spiegelserver ein.",
+        "nodeDownloadMirrorTried": "Kairo konnte Node.js für den Host {{distro}} nicht herunterladen, auch nicht über deinen Node.js-Spiegelserver. Prüfe dein Netzwerk oder deinen Proxy und die Spiegelserver-Einstellung.",
         "diskFull": "{{distro}} hat nicht genug freien Speicherplatz für Orcas Server. Gib Speicherplatz in {{distro}} frei und versuche es erneut.",
-        "nodeDownloadNoMirror": "Orca konnte Node.js für den Host {{distro}} nicht herunterladen. Prüfe dein Netzwerk oder deinen Proxy und versuche es erneut."
+        "nodeDownloadNoMirror": "Kairo konnte Node.js für den Host {{distro}} nicht herunterladen. Prüfe dein Netzwerk oder deinen Proxy und versuche es erneut."
       },
       "statusDetails": {
         "runningListUnavailable": "Windows hat nicht gemeldet, ob die Distribution läuft.",
@@ -198,32 +198,32 @@
         "removalUnrecorded": "Kairo konnte nicht erfassen, was nach dem Entfernen noch läuft: {{detail}}",
         "serverIdentityReset": "Dort läuft ein zurückgesetzter oder neu installierter Server, nicht der, mit dem dieser Computer gekoppelt wurde. Füge den Host erneut hinzu, um diesen Computer mit diesem Server zu koppeln.",
         "runsAsOtherUser": "Läuft als {{user}}. Um {{defaultUser}} zu verwenden, entferne den Host und füge ihn erneut hinzu.",
-        "installLockWait_one": "Orca wartet, bis eine andere Kairo-Installation in dieser Distribution fertig ist. Andernfalls übernimmt Kairo in etwa {{count}} Minute.",
-        "installLockWait_other": "Orca wartet, bis eine andere Kairo-Installation in dieser Distribution fertig ist. Andernfalls übernimmt Kairo in etwa {{count}} Minuten.",
-        "installLockWaitGivesUp_one": "Orca wartet, bis eine andere Kairo-Installation in dieser Distribution fertig ist. Andernfalls hört Kairo in etwa {{count}} Minute auf zu warten.",
-        "installLockWaitGivesUp_other": "Orca wartet, bis eine andere Kairo-Installation in dieser Distribution fertig ist. Andernfalls hört Kairo in etwa {{count}} Minuten auf zu warten.",
+        "installLockWait_one": "Kairo wartet, bis eine andere Kairo-Installation in dieser Distribution fertig ist. Andernfalls übernimmt Kairo in etwa {{count}} Minute.",
+        "installLockWait_other": "Kairo wartet, bis eine andere Kairo-Installation in dieser Distribution fertig ist. Andernfalls übernimmt Kairo in etwa {{count}} Minuten.",
+        "installLockWaitGivesUp_one": "Kairo wartet, bis eine andere Kairo-Installation in dieser Distribution fertig ist. Andernfalls hört Kairo in etwa {{count}} Minute auf zu warten.",
+        "installLockWaitGivesUp_other": "Kairo wartet, bis eine andere Kairo-Installation in dieser Distribution fertig ist. Andernfalls hört Kairo in etwa {{count}} Minuten auf zu warten.",
         "installLockWaitHolderGone": "Die andere Kairo-Installation in dieser Distribution wurde beendet. Kairo übernimmt in wenigen Sekunden.",
-        "downloadingNode": "Node.js wird heruntergeladen, das der Orca-Server benötigt. Bei langsamer Verbindung kann das einige Minuten dauern.",
-        "downloadingNodeSized": "Node.js ({{mb}} MB) wird heruntergeladen, das der Orca-Server benötigt. Bei langsamer Verbindung kann das einige Minuten dauern.",
-        "setAsideServerRunning": "In {{distro}} läuft noch ein Orca-Server (Prozess {{pid}}). Schließe Orca überall sonst, wo es mit {{distro}} verbunden ist. Läuft der Server weiter, beende ihn mit `kill {{pid}}` in {{distro}}. Dadurch werden auch seine offenen Terminals und Agenten beendet. Versuche es dann erneut.",
+        "downloadingNode": "Node.js wird heruntergeladen, das der Kairo-Server benötigt. Bei langsamer Verbindung kann das einige Minuten dauern.",
+        "downloadingNodeSized": "Node.js ({{mb}} MB) wird heruntergeladen, das der Kairo-Server benötigt. Bei langsamer Verbindung kann das einige Minuten dauern.",
+        "setAsideServerRunning": "In {{distro}} läuft noch ein Kairo-Server (Prozess {{pid}}). Schließe Kairo überall sonst, wo es mit {{distro}} verbunden ist. Läuft der Server weiter, beende ihn mit `kill {{pid}}` in {{distro}}. Dadurch werden auch seine offenen Terminals und Agenten beendet. Versuche es dann erneut.",
         "setAsidePortHere": "Ein Programm in {{distro}} verwendet Port {{port}}. Schließe es und versuche es dann erneut.",
         "setAsidePortOtherDistro": "Ein Programm in einer anderen WSL-Distribution verwendet Port {{port}}. Schließe es und versuche es dann erneut.",
         "setAsidePortInUse": "Ein Programm in {{distro}} oder einer anderen WSL-Distribution verwendet Port {{port}}. Schließe es und versuche es dann erneut.",
-        "setAsideHolderUnproven": "Orca kann nicht bestätigen, dass der letzte Server mit diesen Daten beendet wurde. Schließe Orca überall sonst, wo es mit {{distro}} verbunden ist, und versuche es dann erneut.",
-        "setAsideOtherDisk": "Die Orca-Daten für {{distro}} liegen auf einem separaten Datenträger, den möglicherweise eine andere Distribution verwendet. Verschiebe {{folder}} auf den eigenen Datenträger der Distribution und versuche es dann erneut.",
-        "setAsideNoNetworkList": "Orca konnte {{distro}} nicht prüfen: Die Netzwerkverbindungen konnten nicht gelesen werden. Es wurde nichts geändert. Wenn das weiterhin passiert, versuche es in Windows mit `wsl --shutdown` und verbinde dich dann erneut. Das beendet auch alle anderen Distributionen und Docker Desktop.",
-        "setAsideNoProcessList": "Orca konnte {{distro}} nicht prüfen: Die laufenden Programme konnten nicht gelesen werden. Es wurde nichts geändert. Wenn das weiterhin passiert, versuche es in Windows mit `wsl --shutdown` und verbinde dich dann erneut. Das beendet auch alle anderen Distributionen und Docker Desktop.",
-        "setAsideContainer": "Orca konnte {{distro}} nicht prüfen: Orca läuft dort auch in einem Container. Es wurde nichts geändert. Schließe Orca im Container und versuche es dann erneut.",
-        "setAsideUnanswered": "Orca konnte {{distro}} nicht prüfen: Der frühere Server hat keine eindeutige Antwort gegeben. Es wurde nichts geändert. Schließe Orca überall sonst, wo es mit {{distro}} verbunden ist, und versuche es dann erneut. Wenn das weiterhin passiert, führe in Windows `wsl --shutdown` aus und verbinde dich erneut. Das beendet auch alle anderen Distributionen und Docker Desktop.",
-        "setAsideMoveFailed": "Orca konnte {{distro}} nicht prüfen: Die alten Dateien konnten nicht verschoben werden. Es wurde nichts geändert. Stelle sicher, dass der Datenträger weder voll noch schreibgeschützt ist, und versuche es dann erneut.",
-        "setAsideUnfinished": "Orca konnte {{distro}} nicht prüfen: Während der Prüfung hat sich etwas geändert. Es wurde nichts geändert. Versuche es erneut."
+        "setAsideHolderUnproven": "Kairo kann nicht bestätigen, dass der letzte Server mit diesen Daten beendet wurde. Schließe Kairo überall sonst, wo es mit {{distro}} verbunden ist, und versuche es dann erneut.",
+        "setAsideOtherDisk": "Die Kairo-Daten für {{distro}} liegen auf einem separaten Datenträger, den möglicherweise eine andere Distribution verwendet. Verschiebe {{folder}} auf den eigenen Datenträger der Distribution und versuche es dann erneut.",
+        "setAsideNoNetworkList": "Kairo konnte {{distro}} nicht prüfen: Die Netzwerkverbindungen konnten nicht gelesen werden. Es wurde nichts geändert. Wenn das weiterhin passiert, versuche es in Windows mit `wsl --shutdown` und verbinde dich dann erneut. Das beendet auch alle anderen Distributionen und Docker Desktop.",
+        "setAsideNoProcessList": "Kairo konnte {{distro}} nicht prüfen: Die laufenden Programme konnten nicht gelesen werden. Es wurde nichts geändert. Wenn das weiterhin passiert, versuche es in Windows mit `wsl --shutdown` und verbinde dich dann erneut. Das beendet auch alle anderen Distributionen und Docker Desktop.",
+        "setAsideContainer": "Kairo konnte {{distro}} nicht prüfen: Kairo läuft dort auch in einem Container. Es wurde nichts geändert. Schließe Kairo im Container und versuche es dann erneut.",
+        "setAsideUnanswered": "Kairo konnte {{distro}} nicht prüfen: Der frühere Server hat keine eindeutige Antwort gegeben. Es wurde nichts geändert. Schließe Kairo überall sonst, wo es mit {{distro}} verbunden ist, und versuche es dann erneut. Wenn das weiterhin passiert, führe in Windows `wsl --shutdown` aus und verbinde dich erneut. Das beendet auch alle anderen Distributionen und Docker Desktop.",
+        "setAsideMoveFailed": "Kairo konnte {{distro}} nicht prüfen: Die alten Dateien konnten nicht verschoben werden. Es wurde nichts geändert. Stelle sicher, dass der Datenträger weder voll noch schreibgeschützt ist, und versuche es dann erneut.",
+        "setAsideUnfinished": "Kairo konnte {{distro}} nicht prüfen: Während der Prüfung hat sich etwas geändert. Es wurde nichts geändert. Versuche es erneut."
       },
       "setAside": {
         "button": "Alte Serverdateien beiseitelegen…",
         "accessibleLabel": "Alte Serverdateien in {{distro}} beiseitelegen…",
-        "needed": "Orca kann nicht feststellen, ob ein früherer Server in {{distro}} beendet wurde.",
+        "needed": "Kairo kann nicht feststellen, ob ein früherer Server in {{distro}} beendet wurde.",
         "title": "Alte Serverdateien beiseitelegen?",
-        "description": "Orca kann nicht feststellen, ob ein früherer Server in {{distro}} beendet wurde. Falls ja, legt Orca die übrig gebliebenen Dateien dieses Servers beiseite und stellt die Verbindung her. Es wird nichts gelöscht und nichts Laufendes beendet.",
+        "description": "Kairo kann nicht feststellen, ob ein früherer Server in {{distro}} beendet wurde. Falls ja, legt Kairo die übrig gebliebenen Dateien dieses Servers beiseite und stellt die Verbindung her. Es wird nichts gelöscht und nichts Laufendes beendet.",
         "cancel": "Abbrechen",
         "action": "Beiseitelegen und verbinden"
       }
@@ -327,11 +327,11 @@
       "existingAccept": "Auf Host hinzufügen",
       "foldersNotAdded_one": "{{count}} WSL-Ordner wurde nicht hinzugefügt",
       "foldersNotAdded_other": "{{count}} WSL-Ordner wurden nicht hinzugefügt",
-      "foldersNotAddedWhy": "Füge sie einzeln hinzu. Orca bietet dann jeweils den Host an.",
+      "foldersNotAddedWhy": "Füge sie einzeln hinzu. Kairo bietet dann jeweils den Host an.",
       "hostOnlyExistingTitle": "Diesen Ordner auf dem {{distro}}-Host hinzufügen",
-      "hostOnlyExistingWhy": "Orca öffnet WSL-Ordner nicht mehr unter Windows.",
+      "hostOnlyExistingWhy": "Kairo öffnet WSL-Ordner nicht mehr unter Windows.",
       "hostOnlyTitle": "{{distro}} als Host ausführen, um diesen Ordner hinzuzufügen",
-      "hostOnlyWhy": "Orca öffnet WSL-Ordner nicht mehr unter Windows. Auf einem Host laufen Git, Dateien und Terminals unter Linux."
+      "hostOnlyWhy": "Kairo öffnet WSL-Ordner nicht mehr unter Windows. Auf einem Host laufen Git, Dateien und Terminals unter Linux."
     },
     "hiddenProjects": {
       "hidden": "{{name}} ausgeblendet",
@@ -418,7 +418,7 @@
     },
     "botWindow": {
       "offlineNotice": "Host ist offline. Aktionen sind erst nach Wiederverbindung verfügbar.",
-      "hostFullNotice": "Der Computer von {{bot}} hat sein Verbindungslimit erreicht. Orca versucht es weiter.",
+      "hostFullNotice": "Der Computer von {{bot}} hat sein Verbindungslimit erreicht. Kairo versucht es weiter.",
       "offlineBot": "Offline-Bot"
     },
     "tabWindow": {
@@ -479,7 +479,7 @@
       "explanationUpdated": "Kairo überspringt gerätegebundene Google-Cookies. Lösche bei Anmeldeproblemen die Google-Cookies im aktiven Profil und melde dich erneut an. Bei anderen Websites bleibst du angemeldet."
     },
     "loadFailure": {
-      "addressNotConfirmed": "Orca konnte nicht bestätigen, dass der Server diese Adresse geöffnet hat.",
+      "addressNotConfirmed": "Kairo konnte nicht bestätigen, dass der Server diese Adresse geöffnet hat.",
       "connectionNotSecure": "Die Verbindung ist nicht sicher",
       "cantReachHost": "{{value0}} ist nicht erreichbar",
       "cantLoadPage": "Diese Seite kann nicht geladen werden",
@@ -1888,7 +1888,7 @@
       "search": {
         "duration": "Dauer"
       },
-      "runtimeWhere": "Wähle, wo Orca nach Agenten sucht und sie startet."
+      "runtimeWhere": "Wähle, wo Kairo nach Agenten sucht und sie startet."
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "Symbolischer Link",
@@ -1941,8 +1941,8 @@
       "settingsFile": {
         "edit": "Datei bearbeiten",
         "footer": "Übertragbare Einstellungen werden in <path /> gespeichert.",
-        "unreadable": "Orca kann diese Datei nicht lesen. Die bisherigen Einstellungen bleiben aktiv.",
-        "unwritable": "Orca kann nicht in diese Datei schreiben.",
+        "unreadable": "Kairo kann diese Datei nicht lesen. Die bisherigen Einstellungen bleiben aktiv.",
+        "unwritable": "Kairo kann nicht in diese Datei schreiben.",
         "pending": "Hier vorgenommene Änderungen bleiben auf diesem Computer gespeichert.",
         "invalid": "Wegen ungültiger Werte nicht übernommen: {{keys}}",
         "ignored": "Über diese Datei nicht einstellbar: {{keys}}",
@@ -2489,7 +2489,7 @@
         "chatFrom": "{{chat}} · von {{source}}",
         "kept": "Kairo · {{chat}} hat es überschrieben",
         "owner": "Du, in den Einstellungen",
-        "cli": "Über die Orca-CLI",
+        "cli": "Über die Kairo-CLI",
         "bot": "{{chat}} · Vergessen",
         "undo": "Rückgängig gemacht",
         "tidyUp": "Aufräumen · „Rückgängig“ stellt den vorherigen Zustand von MEMORY.md wieder her",
@@ -2678,7 +2678,7 @@
           "urlPlaceholder": "https://example.com/mcp",
           "transport": "Streamable HTTP · localhost bezeichnet den Computer dieses Bots.",
           "headers": "Header",
-          "authHint": "Wenn eine Anmeldung im Browser erforderlich ist, erscheint „Anmelden“, nachdem Orca den Server geprüft hat.",
+          "authHint": "Wenn eine Anmeldung im Browser erforderlich ist, erscheint „Anmelden“, nachdem Kairo den Server geprüft hat.",
           "executable": "Ausführbare Datei",
           "commandPlaceholder": "npx",
           "args": "Argumente",
@@ -2698,7 +2698,7 @@
           "disclosure": "Details bearbeiten",
           "nameTaken": "Ein Werkzeug namens {{name}} existiert bereits. Wähle einen anderen Namen.",
           "useName": "{{name}} verwenden",
-          "commandWarning": "Der Befehl läuft im Home-Ordner dieses Bots auf diesem Computer. Wenn du das Tool hinzufügst oder speicherst, kann Orca den Befehl auch ausführen, um das Tool zu testen. Füge nur Software hinzu, der du vertraust.",
+          "commandWarning": "Der Befehl läuft im Home-Ordner dieses Bots auf diesem Computer. Wenn du das Tool hinzufügst oder speicherst, kann Kairo den Befehl auch ausführen, um das Tool zu testen. Füge nur Software hinzu, der du vertraust.",
           "cancel": "Abbrechen",
           "saving": "Wird gespeichert…",
           "save": "Änderungen speichern",
@@ -2717,7 +2717,7 @@
           "unconfirmed": "Nicht bestätigt",
           "checkAgain": "Erneut prüfen",
           "executionContextOnHost": "{{agent}} · {{host}}",
-          "commandWarningOnHost": "Der Befehl läuft im Home-Ordner dieses Bots auf {{host}}. Wenn du das Tool hinzufügst oder speicherst, kann Orca den Befehl auch ausführen, um das Tool zu testen. Füge nur Software hinzu, der du vertraust.",
+          "commandWarningOnHost": "Der Befehl läuft im Home-Ordner dieses Bots auf {{host}}. Wenn du das Tool hinzufügst oder speicherst, kann Kairo den Befehl auch ausführen, um das Tool zu testen. Füge nur Software hinzu, der du vertraust.",
           "hideValue": "Wert ausblenden",
           "showValue": "Wert anzeigen"
         },
@@ -2963,7 +2963,7 @@
         "restartIdle_other": "{{count}} inaktive Sitzungen neu starten"
       },
       "fileAgent": {
-        "terminalsWait": "In {{agent}}-Terminals erst verfügbar, wenn Orca die MCP-Datei bearbeiten darf",
+        "terminalsWait": "In {{agent}}-Terminals erst verfügbar, wenn Kairo die MCP-Datei bearbeiten darf",
         "title": "Kairo die MCP-Datei von {{agent}} bearbeiten lassen?",
         "line": "Kairo verwaltet seine Server in den Einstellungen von {{agent}} ({{file}}) und lässt deine Einträge unverändert.",
         "allow": "Zulassen"
@@ -3546,7 +3546,7 @@
       },
       "shallowCloneRepack": {
         "title": "Git-Speicher in flachen Klonen aufräumen",
-        "description": "Fasst die Packdateien von Git zusammen, wenn ein Klon mit Teilhistorie zu viele sammelt, damit Git schnell bleibt. Orca macht das bereits für vollständige Klone. Erfordert Git 2.56 oder neuer.",
+        "description": "Fasst die Packdateien von Git zusammen, wenn ein Klon mit Teilhistorie zu viele sammelt, damit Git schnell bleibt. Kairo macht das bereits für vollständige Klone. Erfordert Git 2.56 oder neuer.",
         "kw": {
           "git": "git",
           "repack": "repack",
@@ -3556,8 +3556,8 @@
       },
       "macTerminalHostIdentity": {
         "title": "Lokalen Netzwerkzugriff in Terminals behalten",
-        "description": "Verhindert, dass Terminals auf diesem Mac nach einem Orca-Update oder Absturz den Zugriff auf dein lokales Netzwerk verlieren.",
-        "copy": "Ohne diese Option können Terminals auf diesem Mac den Zugriff auf dein lokales Netzwerk verlieren („No route to host“), nachdem Orca aktualisiert wurde oder der Terminaldienst abgestürzt ist. Das Ein- oder Ausschalten wird erst nach einem Neustart des Terminaldienstes wirksam. Dabei enden laufende Sitzungen; Orca zu beenden reicht nicht aus.",
+        "description": "Verhindert, dass Terminals auf diesem Mac nach einem Kairo-Update oder Absturz den Zugriff auf dein lokales Netzwerk verlieren.",
+        "copy": "Ohne diese Option können Terminals auf diesem Mac den Zugriff auf dein lokales Netzwerk verlieren („No route to host“), nachdem Kairo aktualisiert wurde oder der Terminaldienst abgestürzt ist. Das Ein- oder Ausschalten wird erst nach einem Neustart des Terminaldienstes wirksam. Dabei enden laufende Sitzungen; Kairo zu beenden reicht nicht aus.",
         "restartBanner": "Starte den Terminaldienst neu, um die Änderung anzuwenden. Laufende Sitzungen werden dabei beendet.",
         "restart": "Terminals neu starten",
         "kw": {
@@ -3900,8 +3900,8 @@
           "cleanup": {
             "9d6e531da6": "Der Arbeitsbereich existiert nicht mehr.",
             "changedSinceConfirmation": "Der Arbeitsbereich wurde nach der Bestätigung geändert. Vor dem Entfernen aktualisieren und erneut prüfen.",
-            "hostCollisionUpdateNamedServer": "Dieser Arbeitsbereich ist auf mehreren Hosts unter demselben Pfad vorhanden. Aktualisiere Orca auf {{server}}, um den Arbeitsbereich sicher zu entfernen.",
-            "hostCollisionUpdateServer": "Dieser Arbeitsbereich ist auf mehreren Hosts unter demselben Pfad vorhanden. Aktualisiere Orca auf dem gekoppelten Server, um den Arbeitsbereich sicher zu entfernen.",
+            "hostCollisionUpdateNamedServer": "Dieser Arbeitsbereich ist auf mehreren Hosts unter demselben Pfad vorhanden. Aktualisiere Kairo auf {{server}}, um den Arbeitsbereich sicher zu entfernen.",
+            "hostCollisionUpdateServer": "Dieser Arbeitsbereich ist auf mehreren Hosts unter demselben Pfad vorhanden. Aktualisiere Kairo auf dem gekoppelten Server, um den Arbeitsbereich sicher zu entfernen.",
             "hostCollision": "Fehler: Dieser Arbeitsbereich existiert auf mehreren Hosts unter demselben Pfad",
             "hostUnresolved": "Kairo kann nicht ermitteln, zu welchem Host dieser Arbeitsbereich gehört. Die Projekte aktualisieren und erneut prüfen.",
             "gitStatusUnavailable": "Kairo konnte den Git-Status dieses Arbeitsbereichs nicht prüfen. Erneut versuchen oder den Arbeitsbereich über die Seitenleiste oder Projektliste des jeweiligen Hosts löschen.",
@@ -3938,8 +3938,8 @@
           "localBaseRefRefreshDisableTooltip": "{{value0}} nicht mehr prüfen",
           "localBaseRefClose": "Schließen",
           "localBaseRefShallowTitle": "Lokaler Branch {{value0}} konnte nicht aktualisiert werden",
-          "localBaseRefShallowReason": "Der Verlauf dieses Repos wurde nur teilweise heruntergeladen. Lade den Rest herunter, damit Orca {{value0}} aktuell halten kann.",
-          "localBaseRefShallowDetail": "Der neue Arbeitsbereich ist nicht betroffen. Der Download läuft in einem Terminal und kann bei großen Repos eine Weile dauern. Orca versucht erneut, {{value0}} zu aktualisieren, wenn du das nächste Mal einen Arbeitsbereich erstellst.",
+          "localBaseRefShallowReason": "Der Verlauf dieses Repos wurde nur teilweise heruntergeladen. Lade den Rest herunter, damit Kairo {{value0}} aktuell halten kann.",
+          "localBaseRefShallowDetail": "Der neue Arbeitsbereich ist nicht betroffen. Der Download läuft in einem Terminal und kann bei großen Repos eine Weile dauern. Kairo versucht erneut, {{value0}} zu aktualisieren, wenn du das nächste Mal einen Arbeitsbereich erstellst.",
           "localBaseRefUnshallow": "Herunterladen",
           "localBaseRefUnshallowTooltip": "Führt {{value0}} in einem Terminal aus",
           "localBaseRefUnshallowFailed": "Für diesen Arbeitsbereich konnte kein Terminal geöffnet werden",
@@ -4033,7 +4033,7 @@
           "removeProjectHostUnreachable": "Der Server ist nicht erreichbar. Das Projekt jetzt von diesem Desktop entfernen; Kairo entfernt es vom Server, sobald die Verbindung wiederhergestellt ist.",
           "removeProjectLocallyNow": "Jetzt von diesem Desktop entfernen",
           "removeProjectHostDisconnected": "Der Server ist getrennt. Das Projekt jetzt von diesem Desktop entfernen; Kairo entfernt es vom Server, sobald die Verbindung wiederhergestellt wird.",
-          "actionNotLoaded": "Erneut versuchen. Falls das nicht hilft, Orca neu starten."
+          "actionNotLoaded": "Erneut versuchen. Falls das nicht hilft, Kairo neu starten."
         },
         "settings": {
           "e12dab333b": "Serverwechsel fehlgeschlagen"
@@ -4861,7 +4861,7 @@
           "antigravityNoQuotaReported": "Antigravity-Nutzung ist nicht verfügbar. Die Antigravity CLI hat kein Kontingent gemeldet.",
           "antigravityNoQuotaReportedExit": "Antigravity-Nutzung ist nicht verfügbar. Die Antigravity CLI hat kein Kontingent gemeldet (Exit {{code}}).",
           "antigravitySignedOut": "Antigravity-Nutzung ist nicht verfügbar. Melde dich mit `agy` an, um das Kontingent dieses Kontos anzuzeigen.",
-          "antigravityAccountUnconfirmed": "Antigravity-Nutzung ist nicht verfügbar. Orca konnte nicht bestätigen, zu welchem Konto sie gehört. Nutzung aktualisieren, um es erneut zu versuchen.",
+          "antigravityAccountUnconfirmed": "Antigravity-Nutzung ist nicht verfügbar. Kairo konnte nicht bestätigen, zu welchem Konto sie gehört. Nutzung aktualisieren, um es erneut zu versuchen.",
           "antigravityRefreshCancelled": "Aktualisierung der Antigravity-Nutzung wurde abgebrochen.",
           "antigravityCliTooOld": "Für die Antigravity-Nutzung ist agy {{minVersion}} oder neuer erforderlich (gefunden: {{detectedVersion}}). Aktualisiere die agy CLI, um das Kontingent in der Statusleiste anzuzeigen.",
           "antigravityCliVersionUnreadable": "Antigravity-Nutzung ist nicht verfügbar, weil die Version der agy CLI nicht gelesen werden konnte. Aktualisiere agy auf {{minVersion}} oder neuer.",
@@ -7159,7 +7159,7 @@
             "connectFailed": "SSH-Verbindung fehlgeschlagen",
             "title": "SSH-Verbindung erforderlich",
             "removedTitle": "SSH-Host entfernt",
-            "removedBody": "Der SSH-Host dieses Arbeitsbereichs wurde entfernt. Daher kann keine Verbindung mehr hergestellt werden. Entferne den Arbeitsbereich aus Orca — die Dateien auf dem Host bleiben unverändert.",
+            "removedBody": "Der SSH-Host dieses Arbeitsbereichs wurde entfernt. Daher kann keine Verbindung mehr hergestellt werden. Entferne den Arbeitsbereich aus Kairo — die Dateien auf dem Host bleiben unverändert.",
             "removeWorkspaceButton": "Arbeitsbereich entfernen"
           },
           "TerminalRemoteRuntimeReconnectBanner": {
@@ -7186,7 +7186,7 @@
             "connectionLostBody": "Die Verbindung zum Server wurde unterbrochen. Kairo versucht automatisch, sie wiederherzustellen. Sobald die Verbindung wieder besteht, werden die Terminals fortgesetzt.",
             "reattachingBody": "Kairo stellt die Verbindung dieses Terminals zu {{server}} automatisch wieder her.",
             "serverReplacedTitle": "Auf diesem Host läuft ein anderer Kairo-Server",
-            "serverReplacedBody": "Kairo verbindet sich als ein anderer SSH-Benutzer mit dem Host oder dessen Server wurde neu installiert. Daher kann dieses Terminal nicht durch erneutes Verbinden wiederhergestellt werden. Wähle in den Einstellungen für diesen Server „Vergessen…“ und verbinde dann den SSH-Host, um diesen Computer mit dem dort laufenden Orca-Server zu koppeln.",
+            "serverReplacedBody": "Kairo verbindet sich als ein anderer SSH-Benutzer mit dem Host oder dessen Server wurde neu installiert. Daher kann dieses Terminal nicht durch erneutes Verbinden wiederhergestellt werden. Wähle in den Einstellungen für diesen Server „Vergessen…“ und verbinde dann den SSH-Host, um diesen Computer mit dem dort laufenden Kairo-Server zu koppeln.",
             "serverReplacedButton": "Servereinstellungen öffnen",
             "terminalNotFoundTitle": "Terminal auf {{server}} nicht gefunden",
             "terminalNotFoundBody": "Kairo verbindet es erneut, sobald es wieder verfügbar ist. Erneut verbinden, um es jetzt zu versuchen."
@@ -7543,7 +7543,7 @@
             "1fbc51cc77": "Haustier ausblenden",
             "petFallbackLabel": "Haustier",
             "petHiddenLabel": "{{pet}} ausgeblendet",
-            "showOutsideWindow": "Außerhalb des Orca-Fensters anzeigen",
+            "showOutsideWindow": "Außerhalb des Kairo-Fensters anzeigen",
             "outsideUnavailable": "Unter Wayland nicht verfügbar"
           },
           "PortsStatusSegment": {
@@ -7939,7 +7939,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "Vibe zum Aktualisieren starten",
-                "message": "Starte vibe in einem Terminal auf dem Computer, auf dem Orca läuft. Warte, bis vibe gestartet ist, und rufe die Nutzung erneut ab."
+                "message": "Starte vibe in einem Terminal auf dem Computer, auf dem Kairo läuft. Warte, bis vibe gestartet ist, und rufe die Nutzung erneut ab."
               }
             }
           },
@@ -8047,7 +8047,7 @@
             "open_settings": "Einstellungen öffnen…",
             "server_replaced": "Anderer Server",
             "server_replaced_summary": "Auf diesem Host läuft jetzt ein anderer Kairo-Server als der, mit dem dieser Computer gekoppelt wurde",
-            "server_replaced_explanation": "Kairo verbindet sich als ein anderer SSH-Benutzer mit dem Host oder dessen Server wurde neu installiert. Öffne unter Einstellungen › Entfernte Kairo-Server das Menü ⋯ dieses Servers und wähle „Vergessen…“. Verbinde dann den SSH-Host, um diesen Computer mit dem dort laufenden Orca-Server zu koppeln."
+            "server_replaced_explanation": "Kairo verbindet sich als ein anderer SSH-Benutzer mit dem Host oder dessen Server wurde neu installiert. Öffne unter Einstellungen › Entfernte Kairo-Server das Menü ⋯ dieses Servers und wähle „Vergessen…“. Verbinde dann den SSH-Host, um diesen Computer mit dem dort laufenden Kairo-Server zu koppeln."
           },
           "NativeChatResumeStatusSegment": {
             "resumingProgressLabel": "Agenten werden fortgesetzt: {{value0}}/{{value1}}",
@@ -8960,7 +8960,7 @@
         },
         "managedRemoval": {
           "hostOwns": "Der Host {{distro}} verwaltet diesen Skill jetzt. Entferne ihn dort.",
-          "recordUnreadable": "Orca kann diesen Installationsdatensatz nicht lesen: {{path}}. Schließe das Programm, das ihn verwendet, oder repariere seine Berechtigungen. Wenn das nicht hilft, lösche diese Datei. Orca führt den zugehörigen Skill dann nicht mehr auf, behält aber die Dateien dieses Skills.",
+          "recordUnreadable": "Kairo kann diesen Installationsdatensatz nicht lesen: {{path}}. Schließe das Programm, das ihn verwendet, oder repariere seine Berechtigungen. Wenn das nicht hilft, lösche diese Datei. Kairo führt den zugehörigen Skill dann nicht mehr auf, behält aber die Dateien dieses Skills.",
           "removed": "{{removed}} entfernt.",
           "removedPreserved_one": "{{removed}} entfernt · {{count}} geänderter Skill beibehalten.",
           "removedPreserved_other": "{{removed}} entfernt · {{count}} geänderte Skills beibehalten."
@@ -9856,13 +9856,13 @@
               "0899ebdb28": "Git hat diesen Arbeitsbereich bereits vergessen, aber sein Verzeichnis befindet sich noch auf dem Datenträger. Mit „Löschen erzwingen“ lässt sich das verwaiste Verzeichnis entfernen.",
               "locked": "Dieser Arbeitsbereich ist durch Git gesperrt. Im zugehörigen Repository git worktree unlock <worktree-path> ausführen und das Löschen erneut versuchen.",
               "lockedReason": "Dieser Arbeitsbereich ist durch Git gesperrt. Git meldet: {{value0}}. Im zugehörigen Repository git worktree unlock <worktree-path> ausführen und das Löschen erneut versuchen.",
-              "partialRemoval": "Orca hat dieses Arbeitsverzeichnis verschoben und möglicherweise bereits einige Dateien gelöscht.",
+              "partialRemoval": "Kairo hat dieses Arbeitsverzeichnis verschoben und möglicherweise bereits einige Dateien gelöscht.",
               "unstoppedPty": "Kairo konnte nicht bestätigen, dass alle Terminals in diesem Arbeitsbereich beendet wurden, und hat daher vor dem Löschen von Dateien angehalten. Mit „Löschen erzwingen“ lässt er sich trotzdem entfernen.",
               "unstoppedPtyLive": "In diesem Arbeitsbereich laufen noch Terminals, daher hat Kairo vor dem Löschen von Dateien angehalten. „Löschen erzwingen“ beendet diese und verwirft alle darin enthaltenen, nicht committeten Änderungen.",
               "runningAgentSession": "Kairo konnte nicht bestätigen, dass alle Agentensitzungen in diesem Arbeitsbereich geschlossen wurden, und hat daher vor dem Löschen von Dateien angehalten. Mit „Löschen erzwingen“ lässt er sich trotzdem entfernen.",
               "runningAgentSessionLive": "In diesem Arbeitsbereich laufen noch Agentensitzungen, die Kairo nicht schließen konnte, daher hat Kairo vor dem Löschen von Dateien angehalten. „Löschen erzwingen“ verwirft alle darin enthaltenen Arbeiten.",
               "submodules": "Dieser Arbeitsbereich enthält Submodule, daher löscht Git ihn nur mit „Löschen erzwingen“. Dabei werden auch alle Inhalte dieser Submodule dauerhaft entfernt, die nie gepusht wurden: Commits, lokale Branches und Stashes.",
-              "unchecked": "Orca konnte diesen Arbeitsbereich nicht auf nicht committete Änderungen oder Submodule prüfen. „Löschen erzwingen“ entfernt dauerhaft alles in seinem Ordner, auch nicht committete Änderungen und nie gepushte Arbeit in Submodulen."
+              "unchecked": "Kairo konnte diesen Arbeitsbereich nicht auf nicht committete Änderungen oder Submodule prüfen. „Löschen erzwingen“ entfernt dauerhaft alles in seinem Ordner, auch nicht committete Änderungen und nie gepushte Arbeit in Submodulen."
             },
             "failure": {
               "archive": {
@@ -11945,7 +11945,7 @@
           "repair": "Erneut koppeln…",
           "serverAccessRevoked": "Zugriff widerrufen",
           "pairedTwice": "Derselbe Server wie {{value0}}, zweimal gekoppelt. Einen Eintrag entfernen, damit seine Projekte bearbeitet werden können.",
-          "serverReplaced": "{{value0}} ist nicht der Kairo-Server, mit dem dieser Computer gekoppelt wurde: Kairo verbindet sich als ein anderer SSH-Benutzer mit dem Host oder dessen Server wurde neu installiert. Öffne hier das Menü ⋯ und wähle „Vergessen…“. Verbinde dann den SSH-Host, um diesen Computer mit dem dort laufenden Orca-Server zu koppeln.",
+          "serverReplaced": "{{value0}} ist nicht der Kairo-Server, mit dem dieser Computer gekoppelt wurde: Kairo verbindet sich als ein anderer SSH-Benutzer mit dem Host oder dessen Server wurde neu installiert. Öffne hier das Menü ⋯ und wähle „Vergessen…“. Verbinde dann den SSH-Host, um diesen Computer mit dem dort laufenden Kairo-Server zu koppeln.",
           "6f303a89a3": "Server wechseln",
           "4ae8a4a381": "Server entfernen",
           "removeDefaultServerRowMenuDescription": "Dieser Server ist der Standard-Host für neue Projekte. Ändere den Standard-Host vor dem Entfernen über das ⋯-Menü eines Servers. Bestehende Host-Sitzungen bleiben unverändert.",
@@ -15859,7 +15859,7 @@
             "defaultServerRowMenu": "Nicht abgeschlossen: Dieser Server ist der Standard-Host für neue Projekte. Ändere den Standard-Host vor dem Stoppen über das ⋯-Menü eines Servers.",
             "chatInterrupted": "Das Update könnte „{{title}}“ unterbrechen. Versuche es erneut, wenn der Chat inaktiv ist. Bei älteren Servern muss der Agent eventuell erst beendet sein.",
             "chatsRunning": "Beim Update startet der Server neu. Das könnte einen Chat unterbrechen. Versuche es erneut, wenn die Agenten fertig sind. Ältere Server zählen eventuell auch inaktive Chats mit.",
-            "chatsUncounted": "Orca konnte nicht feststellen, ob ein Neustart einen Chat unterbrechen würde. Versuche das Update erneut, wenn dieser Host inaktiv ist."
+            "chatsUncounted": "Kairo konnte nicht feststellen, ob ein Neustart einen Chat unterbrechen würde. Versuche das Update erneut, wenn dieser Host inaktiv ist."
           },
           "reassurance": "Über SSH verbinden. Nur Kairos Liste der Projekte, Tabs und Terminals wird auf den Host verschoben. Code und Dateien bleiben an ihrem Ort."
         },
@@ -15899,10 +15899,10 @@
           "linkedProjectsNoAutomations": "Auf dem Kairo-Server dieses Hosts gab es {{paths}} bereits. Daher verwendet diese Desktop-App jetzt die Kopie des Servers. Die dortigen Tabs dieser Desktop-App wurden nicht verschoben, und dort von ihr erstellte Worktrees werden als externe Worktrees angezeigt.",
           "automationsLeftDisabled_one": "Der Kairo-Server dieses Hosts hat {{count}} Automatisierung übernommen, konnte sie aber nicht wieder aktivieren. Unter „Automatisierungen“ aktivieren.",
           "automationsLeftDisabled_other": "Der Kairo-Server dieses Hosts hat {{count}} Automatisierungen übernommen, konnte sie aber nicht wieder aktivieren. Unter „Automatisierungen“ aktivieren.",
-          "unsavedEditsAfterRestart": "Deine nicht gespeicherten Änderungen in den verschobenen Projekten erscheinen nach einem Neustart von Orca.",
+          "unsavedEditsAfterRestart": "Deine nicht gespeicherten Änderungen in den verschobenen Projekten erscheinen nach einem Neustart von Kairo.",
           "launchSessionEnded": "Terminals auf diesem Mac haben möglicherweise den Zugriff auf das lokale Netzwerk verloren, weil die SSH-Sitzung beendet wurde, die den Kairo-Server dieses Hosts gestartet hat. Den Kairo-Server neu starten, um den Zugriff wiederherzustellen.",
           "behindRolledBack": "Führt eine ältere Version des Kairo-Servers als diese App aus; das letzte Update wurde zurückgesetzt. Über „Server aktualisieren“ erneut versuchen.",
-          "behindStartFailed": "Führt eine ältere Version des Orca-Servers als diese App aus; die neue konnte zweimal nicht starten. Über „Server aktualisieren“ erneut versuchen.",
+          "behindStartFailed": "Führt eine ältere Version des Kairo-Servers als diese App aus; die neue konnte zweimal nicht starten. Über „Server aktualisieren“ erneut versuchen.",
           "behindNoTemplate": "Führt eine Version des Kairo-Servers aus, die diese App nicht aktualisieren kann; dieser Build enthält keinen Server für diesen Host.",
           "behindMigrating": "Führt den Kairo-Server aus, der nach Abschluss der Projektverschiebung aktualisiert wird.",
           "behindCheckFailed": "Führt den Kairo-Server aus; Kairo konnte nicht prüfen, ob seine Version älter als die dieser App ist.",
@@ -15922,7 +15922,7 @@
           "setupSeeDetails": "Kairo konnte seinen Server auf diesem Host nicht starten. Die Ursache steht in den Details dieses Hosts unter Einstellungen > Remote-Hosts > SSH-Hosts.",
           "linkedProjects": "Der Kairo-Server dieses Hosts hatte bereits {{paths}}, daher verwendet dieser Desktop jetzt die Kopie des Servers. Die Tabs dieses Desktops und {{count}} Automatisierungen dort wurden nicht verschoben, und von ihm dort erstellte Worktrees werden als externe Worktrees angezeigt.",
           "olderTerminals": "{{count}} Terminals, die von einer älteren Kairo-Version gestartet wurden, laufen noch auf diesem Host und beenden sich nicht von selbst. Schließe sie in dieser Kairo-Version oder beende sie auf dem Host und verbinde dich dann erneut.",
-          "runtimeMissingLibrary": "Diesem Host fehlt eine Systembibliothek, die der Orca-Server benötigt, meist libstdc++. Die Bibliothek auf dem Host installieren (Alpine: apk add libstdc++; Debian oder Ubuntu: apt install libstdc++6) und anschließend erneut verbinden."
+          "runtimeMissingLibrary": "Diesem Host fehlt eine Systembibliothek, die der Kairo-Server benötigt, meist libstdc++. Die Bibliothek auf dem Host installieren (Alpine: apk add libstdc++; Debian oder Ubuntu: apt install libstdc++6) und anschließend erneut verbinden."
         },
         "ZcodeCliSetupSection": {
           "title": "GLM mit ZCode verwenden",
@@ -15995,7 +15995,7 @@
           "nothingNew": "Keine neuen Elemente zum Hinzufügen.",
           "notReflected": "In der älteren Version geändert oder entfernt; der Server behält seine eigene Kopie",
           "cancel": "Abbrechen",
-          "pathConflict": "Es wurde nichts verschoben: {{path}} ist auf dem Orca-Server dieses Hosts bereits als anderes Projekt vorhanden. Um das Projekt des Servers zu verwenden, schließe diesen Dialog und wähle im Menü des Hosts „Version des Servers beibehalten…“.",
+          "pathConflict": "Es wurde nichts verschoben: {{path}} ist auf dem Kairo-Server dieses Hosts bereits als anderes Projekt vorhanden. Um das Projekt des Servers zu verwenden, schließe diesen Dialog und wähle im Menü des Hosts „Version des Servers beibehalten…“.",
           "confirm": "Neue Projekte verschieben",
           "kind": {
             "repository": "Repository {{name}}",
@@ -16241,10 +16241,10 @@
           "noServers": "Keine Server",
           "makeLocalDefault": "Neue Projekte auf diesem Computer öffnen",
           "updateArrow": "→ {{version}}",
-          "wslProjectsMoved": "Einige WSL-Projekte lassen sich nur in der Orca-App auf dem betreffenden Computer öffnen",
-          "wslProjectsMovedHelp": "Die Orca-App auf dem betreffenden Computer hat einige Projekte auf einen WSL-Host verschoben, und orca serve kann sie nicht öffnen. Beende orca serve dort und öffne die Orca-App, um sie zu verwenden.",
-          "wslProjectsNeedApp": "Die WSL-Projekte dieses Servers benötigen die Orca-App",
-          "wslProjectsNeedAppHelp": "Dieser Server enthält Projekte in einer WSL-Distribution. WSL-Hosts laufen nur in der Orca-App; verwende daher für diese Projekte die Orca-App auf dem betreffenden Computer als Server statt orca serve.",
+          "wslProjectsMoved": "Einige WSL-Projekte lassen sich nur in der Kairo-App auf dem betreffenden Computer öffnen",
+          "wslProjectsMovedHelp": "Die Kairo-App auf dem betreffenden Computer hat einige Projekte auf einen WSL-Host verschoben, und kairo serve kann sie nicht öffnen. Beende kairo serve dort und öffne die Kairo-App, um sie zu verwenden.",
+          "wslProjectsNeedApp": "Die WSL-Projekte dieses Servers benötigen die Kairo-App",
+          "wslProjectsNeedAppHelp": "Dieser Server enthält Projekte in einer WSL-Distribution. WSL-Hosts laufen nur in der Kairo-App; verwende daher für diese Projekte die Kairo-App auf dem betreffenden Computer als Server statt kairo serve.",
           "sharedLinks_one": "Geteilt · {{count}} Link",
           "sharedLinks_other": "Geteilt · {{count}} Links"
         },
@@ -16877,7 +16877,7 @@
           "replace": "Ersetzen",
           "save": "Speichern",
           "forgetKey": "Schlüssel entfernen",
-          "keyHelp": "Wird nur lesend verwendet: Orca ruft über GET api.deepseek.com/user/balance dein verbleibendes USD- oder CNY-Guthaben ab und zeigt es an.",
+          "keyHelp": "Wird nur lesend verwendet: Kairo ruft über GET api.deepseek.com/user/balance dein verbleibendes USD- oder CNY-Guthaben ab und zeigt es an.",
           "balanceTitle": "Kontoguthaben",
           "balanceDescription": "Aktuelles Prepaid-Guthaben für das verknüpfte DeepSeek-API-Konto.",
           "keyDescription": "Füge einen API-Schlüssel von platform.deepseek.com ein. Lokal gespeichert, wenn vom Betriebssystem unterstützt verschlüsselt, und nur zur Guthabenprüfung an api.deepseek.com gesendet.",
@@ -19089,8 +19089,8 @@
           "defaultDeviceName": "Ein Gerät",
           "pairedTailnetBody": "{{deviceName}} hat sich über Tailnet verbunden.",
           "okay": "Okay",
-          "accountPhoneBody": "{{deviceName}} hat sich über dein Orca-Konto verbunden.",
-          "cliManageBody": "Über die Befehlszeile auf diesem Computer erstellt. Wenn du <code>orca pair</code> nicht ausgeführt hast, wähle „Verwalten“.",
+          "accountPhoneBody": "{{deviceName}} hat sich über dein Kairo-Konto verbunden.",
+          "cliManageBody": "Über die Befehlszeile auf diesem Computer erstellt. Wenn du <code>kairo pair</code> nicht ausgeführt hast, wähle „Verwalten“.",
           "loopbackManageBody": "{{deviceName}} hat sich von diesem Computer aus verbunden. Wenn du das nicht erwartet hast, wähle „Verwalten“.",
           "publicManageBody": "{{deviceName}} hat sich aus einem externen Netzwerk verbunden. Wenn du das nicht erwartet hast, wähle „Verwalten“."
         },
@@ -19100,11 +19100,11 @@
         },
         "phoneRemoval": {
           "title": "{{deviceName}} entfernen?",
-          "description": "Es wird von Orca abgemeldet und kann deine Computer nicht mehr öffnen.",
+          "description": "Es wird von Kairo abgemeldet und kann deine Computer nicht mehr öffnen.",
           "remove": "Entfernen",
           "removedHere": "Von diesem Computer entfernt",
-          "signOutUnsaved": "Orca konnte das Smartphone noch nicht abmelden, daher kann es deine anderen Computer weiterhin öffnen. Orca versucht es weiter, aber nur, bis du Orca beendest.",
-          "stillSignedIn": "Orca konnte das Smartphone noch nicht abmelden, daher kann es deine anderen Computer weiterhin öffnen. Orca versucht es weiter.",
+          "signOutUnsaved": "Kairo konnte das Smartphone noch nicht abmelden, daher kann es deine anderen Computer weiterhin öffnen. Kairo versucht es weiter, aber nur, bis du Kairo beendest.",
+          "stillSignedIn": "Kairo konnte das Smartphone noch nicht abmelden, daher kann es deine anderen Computer weiterhin öffnen. Kairo versucht es weiter.",
           "pairedDescription": "Es kann sich erst wieder verbinden, wenn du es erneut koppelst.",
           "removed": "Smartphone entfernt",
           "notRemoved": "Smartphone konnte nicht entfernt werden"
@@ -23439,7 +23439,7 @@
         "forkedFromUnknown": "Abgezweigt von einem anderen Chat",
         "forkedFromSchedules": "Geplante Aufgaben sind beim ursprünglichen Chat geblieben.",
         "antigravityOutdated": "Deine Antigravity CLI ist älter als 1.5.15. Ein Unteragent im Hintergrund kann beendet werden, wenn dieser Chat inaktiv wird, und ein beendeter Hintergrundbefehl wird möglicherweise erst nach deiner nächsten Nachricht angezeigt. Führe \"agy update\" aus und starte dann einen neuen Chat.",
-        "dshSandboxKept": "Dieser Chat wurde mit aktivierter DeepSeek-Harness-Sandbox gespeichert, daher starten Befehle und Dateiänderungen in der Sandbox. Mit Vollzugriff genehmigt Orca Anfragen zur Ausführung außerhalb der Sandbox automatisch. Für die Arbeit ohne Sandbox einen neuen Chat starten.",
+        "dshSandboxKept": "Dieser Chat wurde mit aktivierter DeepSeek-Harness-Sandbox gespeichert, daher starten Befehle und Dateiänderungen in der Sandbox. Mit Vollzugriff genehmigt Kairo Anfragen zur Ausführung außerhalb der Sandbox automatisch. Für die Arbeit ohne Sandbox einen neuen Chat starten.",
         "antigravityUpdated": "Antigravity CLI wurde aktualisiert. Starte einen neuen Chat, um die neue Version zu verwenden.",
         "orcaStopReboot": "{{machine}} wurde während dieser Antwort neu gestartet.",
         "orcaStopRebootUnnamed": "Der entfernte Server wurde während dieser Antwort neu gestartet.",
@@ -23622,7 +23622,7 @@
         "uploadTooLarge": "{{name}} ist zu groß (max. {{limit}})",
         "uploadMissing": "{{name}} wurde nicht gefunden",
         "uploadUnreadable": "{{name}} konnte nicht gelesen werden",
-        "uploadWslOffline": "{{name}} kann nicht angehängt werden: Orca öffnet das zugehörige Projekt in {{distro}} nicht mehr von Windows aus. Kopiere die Datei zuerst in einen Windows-Ordner.",
+        "uploadWslOffline": "{{name}} kann nicht angehängt werden: Kairo öffnet das zugehörige Projekt in {{distro}} nicht mehr von Windows aus. Kopiere die Datei zuerst in einen Windows-Ordner.",
         "uploadOldHost": "{{host}} kann keine Dateien empfangen. Kairo dort aktualisieren.",
         "uploadMoreNotAttached": "{{count}} weitere Dateien wurden nicht angehängt",
         "mcpSkillConnecting": "Verbindung wird hergestellt… Skills erscheinen, sobald der Server bereit ist.",
@@ -24097,8 +24097,8 @@
         "restoreFilesLabel": "Auch Arbeitsbereichsdateien zurücksetzen",
         "restoreFilesDescription": "Macht sowohl Agenten- als auch manuelle Dateiänderungen seit diesem Durchgang rückgängig.",
         "checkingSnapshot": "Datei-Snapshot wird geprüft…",
-        "folderUnverified": "Orca konnte nicht prüfen, worauf dieses Laufwerk verweist. Es wurde nichts geändert. Erneut versuchen. Falls das Problem weiterhin auftritt, Orca neu starten oder aktualisieren.",
-        "folderChanged": "Orca kann nicht bestätigen, dass dieser Laufwerksbuchstabe noch auf den Ordner verweist, in dem der Snapshot erstellt wurde. Es wurde nichts geändert.",
+        "folderUnverified": "Kairo konnte nicht prüfen, worauf dieses Laufwerk verweist. Es wurde nichts geändert. Erneut versuchen. Falls das Problem weiterhin auftritt, Kairo neu starten oder aktualisieren.",
+        "folderChanged": "Kairo kann nicht bestätigen, dass dieser Laufwerksbuchstabe noch auf den Ordner verweist, in dem der Snapshot erstellt wurde. Es wurde nichts geändert.",
         "checkpointUnavailable": "Der Datei-Snapshot für diese Nachricht ist nicht mehr verfügbar. Es wurde nichts geändert.",
         "workspaceBusy": "Ein anderer Chat ist in diesem Arbeitsbereich aktiv. Stoppe ihn zuerst, um Dateien zurückzusetzen, oder behalte die Dateiänderungen.",
         "gitIndexLocked": "Git ist in diesem Arbeitsbereich beschäftigt (.git/index.lock ist gesperrt). Warte, bis der andere Git-Vorgang abgeschlossen ist, und versuche es erneut.",
@@ -24107,8 +24107,8 @@
         "unavailableWorkspaceBusy": "Ein anderer Chat ist in diesem Arbeitsbereich aktiv. Stoppe ihn zuerst, um Dateien zurückzusetzen.",
         "unavailableCaptureFailed": "Der Datei-Snapshot für diese Nachricht konnte nicht gespeichert werden.",
         "unavailableNoCheckpoint": "Für diese Nachricht wurde kein Datei-Snapshot gespeichert.",
-        "unavailableFolderUnverified": "Orca konnte nicht prüfen, worauf dieses Laufwerk verweist. Erneut versuchen. Falls das Problem weiterhin auftritt, Orca neu starten oder aktualisieren.",
-        "unavailableFolderChanged": "Orca kann nicht bestätigen, dass dieser Laufwerksbuchstabe noch auf den Ordner verweist, in dem der Snapshot erstellt wurde.",
+        "unavailableFolderUnverified": "Kairo konnte nicht prüfen, worauf dieses Laufwerk verweist. Erneut versuchen. Falls das Problem weiterhin auftritt, Kairo neu starten oder aktualisieren.",
+        "unavailableFolderChanged": "Kairo kann nicht bestätigen, dass dieser Laufwerksbuchstabe noch auf den Ordner verweist, in dem der Snapshot erstellt wurde.",
         "unavailableExpired": "Der Datei-Snapshot für diese Nachricht ist nicht mehr verfügbar.",
         "filesRestoreFailedAfterRewind": "Der Chat wurde zurückgesetzt, aber die Arbeitsbereichsdateien konnten nicht wiederhergestellt werden. Dateiänderungen auf dem Datenträger wurden behalten.",
         "filesPartlyRestored": "Der Chat wurde zurückgesetzt, aber die Dateien in {{folder}} wurden möglicherweise nur teilweise wiederhergestellt. Eine Sicherung deiner vorherigen Dateien blieb in {{backupDir}} erhalten.",
@@ -24219,7 +24219,7 @@
         "folderUnavailable": "Dieser Computer kann den Ordner {{value0}} nicht öffnen",
         "orcaBrowserFailed": "{{value0}} konnte nicht im Kairo-Browser geöffnet werden",
         "movedProjectFile": "{{file}} kann hier nicht geöffnet werden: {{project}} wurde nach {{distro}} verschoben. Öffne die Datei dort im Projekt.",
-        "movedProjectUnavailable": "{{project}} wurde nach {{distro}} verschoben, aber Orca kann es dort nicht finden."
+        "movedProjectUnavailable": "{{project}} wurde nach {{distro}} verschoben, aber Kairo kann es dort nicht finden."
       },
       "contextUsage": {
         "label": "Kontext: {{used}} von {{window}} Token, {{percent}} % genutzt",
@@ -24348,7 +24348,7 @@
         "connecting": "Verbindung mit {{distro}} wird hergestellt…",
         "startFailed": "{{distro}} konnte nicht gestartet werden. Prüfe dies unter Einstellungen → Remote-Hosts → Entfernte Kairo-Server.",
         "startFailedTitle": "{{distro}} konnte nicht gestartet werden",
-        "startFailedNext": "Prüfe es unter Einstellungen → Remote-Hosts → Entfernte Orca-Server.",
+        "startFailedNext": "Prüfe es unter Einstellungen → Remote-Hosts → Entfernte Kairo-Server.",
         "unverifiable": "Kairo konnte nicht prüfen, ob {{distro}} läuft",
         "startToSend": "Starte {{distro}}, um zu senden.",
         "startToLoad": "{{distro}} starten, um zu laden",
@@ -24604,7 +24604,7 @@
         "unavailable": "Vorschau nicht verfügbar.",
         "retry": "Erneut versuchen",
         "retryKeyHint": "Vorschau nicht verfügbar. Zum erneuten Versuch {{key}} drücken.",
-        "bareReferencesStopped": "Orca verlinkt Nummern wie #123 nicht mehr",
+        "bareReferencesStopped": "Kairo verlinkt Nummern wie #123 nicht mehr",
         "stopLinkingBareReferences": "Diese Vorschau für Nummern wie #123 nicht mehr anzeigen"
       },
       "webPeek": {
@@ -25651,7 +25651,7 @@
         },
         "scan": {
           "progress": "Arbeitsbereiche werden geprüft ({{value0}}/{{value1}})",
-          "singleError": "Orca konnte {{value0}} nicht prüfen: {{value1}}. Einige Arbeitsbereiche fehlen möglicherweise. Zum erneuten Versuchen aktualisieren.",
+          "singleError": "Kairo konnte {{value0}} nicht prüfen: {{value1}}. Einige Arbeitsbereiche fehlen möglicherweise. Zum erneuten Versuchen aktualisieren.",
           "noWorkspaces": "Keine Arbeitsbereiche gefunden.",
           "fallbackRepository": "ein Repository",
           "gitListFailed": "Git konnte die Worktrees nicht auflisten",
@@ -26620,8 +26620,8 @@
         }
       },
       "hostScope": {
-        "usageDataThisComputer": "Dieser Schalter gilt nur für diesen Computer. Server, die Orca über WSL oder SSH einrichtet, senden selbst keine anonymen Nutzungsdaten. Ein anderer Computer mit der Orca-App hat seinen eigenen Schalter.",
-        "diagnosticsThisComputer": "Die Datei betrifft Orca auf diesem Computer, nicht auf {{host}}.",
+        "usageDataThisComputer": "Dieser Schalter gilt nur für diesen Computer. Server, die Kairo über WSL oder SSH einrichtet, senden selbst keine anonymen Nutzungsdaten. Ein anderer Computer mit der Kairo-App hat seinen eigenen Schalter.",
+        "diagnosticsThisComputer": "Die Datei betrifft Kairo auf diesem Computer, nicht auf {{host}}.",
         "loadFailed": "Die Einstellungen für diesen Host konnten nicht geladen werden.",
         "updateHostToChange": "Aktualisiere Kairo auf {{host}}, um diese Einstellung dort zu ändern.",
         "updateFailed": "Die Einstellung konnte auf {{host}} nicht aktualisiert werden.",
@@ -27494,7 +27494,7 @@
       "missingMember": "{{name}} ist nicht verfügbar",
       "loadingOverview": "Repositorys werden geprüft…",
       "selectRepo": "Repository auswählen",
-      "repoNotLoaded": "Der Checkout dieses Repositorys ist in Orca noch nicht geladen."
+      "repoNotLoaded": "Der Checkout dieses Repositorys ist in Kairo noch nicht geladen."
     },
     "sectionAgentStarted": "In {{value0}} gestartet",
     "actionSaveFailed": "Diese Aktion konnte nicht gespeichert werden. In den Einstellungen erneut speichern.",
@@ -27519,7 +27519,7 @@
     "createReviewFailure": {
       "authRequiredCommand": "{{providerName}} ist nicht authentifiziert. Nächster Schritt: {{command}} in dieser Umgebung ausführen.",
       "authRequiredVariable": "{{providerName}} ist nicht authentifiziert. Nächster Schritt: {{variable}} in dieser Umgebung setzen.",
-      "authRequiredGitea": "Gitea ist nicht authentifiziert. Nächster Schritt: ORCA_GITEA_TOKEN in dieser Umgebung setzen (unter macOS und Linux im Shell-Profil) und Orca neu starten. Unter Einstellungen > Integrationen nur die URL deines Gitea-Servers eingeben (oder ORCA_GITEA_API_BASE_URL setzen).",
+      "authRequiredGitea": "Gitea ist nicht authentifiziert. Nächster Schritt: ORCA_GITEA_TOKEN in dieser Umgebung setzen (unter macOS und Linux im Shell-Profil) und Kairo neu starten. Unter Einstellungen > Integrationen nur die URL deines Gitea-Servers eingeben (oder ORCA_GITEA_API_BASE_URL setzen).",
       "authRequiredBitbucket": "Bitbucket ist nicht authentifiziert. Nächster Schritt: Bitbucket unter Einstellungen > Integrationen verbinden oder ORCA_BITBUCKET_* in dieser Umgebung setzen.",
       "signInHintCommand": "{{command}} in dieser Umgebung ausführen",
       "signInHintVariable": "{{variable}} in dieser Umgebung setzen",
@@ -27825,9 +27825,9 @@
     }
   },
   "rendererRecovery": {
-    "restart": "Orca neu starten",
-    "restartDetail": "Wenn ein weiterer Versuch nicht hilft, starte Orca neu. Dabei werden alle Orca-Fenster geschlossen.",
-    "restartFailed": "Orca konnte nicht neu gestartet werden. Versuche es erneut oder beende Orca und öffne es wieder.",
+    "restart": "Kairo neu starten",
+    "restartDetail": "Wenn ein weiterer Versuch nicht hilft, starte Kairo neu. Dabei werden alle Kairo-Fenster geschlossen.",
+    "restartFailed": "Kairo konnte nicht neu gestartet werden. Versuche es erneut oder beende Kairo und öffne es wieder.",
     "reload": "Neu laden",
     "copyCommands": "Befehle kopieren",
     "quit": "Beenden",
@@ -27995,8 +27995,8 @@
     "noMainSessions": "Keine Hauptsitzungen in dieser Liste",
     "noSubagents": "Keine Unteragenten in dieser Liste",
     "showAllSessions": "Alle Sitzungen anzeigen",
-    "includesOrcaWorkers": "Enthält Orca-Worker",
-    "orcaWorker": "Orca-Worker",
+    "includesOrcaWorkers": "Enthält Kairo-Worker",
+    "orcaWorker": "Kairo-Worker",
     "codexSubagent": "Unteragent",
     "antigravityReferenceDescription": "Setzt die Unterhaltung in einer neuen Antigravity-CLI-Unterhaltung mit diesem Transkript als Referenz fort.",
     "searchHitSourceHost": "Auf {{value0}} gefunden",
@@ -28131,8 +28131,8 @@
       "failed": "Der Bereich konnte nicht in einen neuen Tab verschoben werden.",
       "pending": "Bereich wird verschoben… Die Eingabe ist pausiert.",
       "toTabFailed": "Der Bereich konnte nicht in diesen Tab verschoben werden.",
-      "unconfirmed": "Orca konnte das Verschieben des Bereichs nicht bestätigen. Vor einem erneuten Versuch die Tabs prüfen.",
-      "draftsUnavailable": "Dieser Bereich kann erst verschoben werden, wenn Orca die gespeicherten Chat-Entwürfe geladen hat."
+      "unconfirmed": "Kairo konnte das Verschieben des Bereichs nicht bestätigen. Vor einem erneuten Versuch die Tabs prüfen.",
+      "draftsUnavailable": "Dieser Bereich kann erst verschoben werden, wenn Kairo die gespeicherten Chat-Entwürfe geladen hat."
     },
     "claudeOldTerminalBanner": {
       "title": "Dieses Terminal wurde vor Kairos Update für Claude-Konten geöffnet. Daher verwendet claude hier die Anmeldung von „Systemstandard“.",
@@ -28159,7 +28159,7 @@
     },
     "manualRecoveryBanner": {
       "title": "Dieses Terminal reagiert nicht mehr",
-      "body": "Orca hat es in den letzten Minuten bereits mehrmals erneut verbunden."
+      "body": "Kairo hat es in den letzten Minuten bereits mehrmals erneut verbunden."
     },
     "newerDaemonBanner": {
       "failedTitle": "Dieses Terminal konnte nicht erneut geöffnet werden",
@@ -28251,7 +28251,7 @@
       "newTabRun": "Über die Tab-Leiste wird dieser Befehl immer in einem neuen Terminal ausgeführt."
     },
     "unkeptTerminalsBanner": {
-      "title": "Neue Terminals enden, wenn Orca beendet wird",
+      "title": "Neue Terminals enden, wenn Kairo beendet wird",
       "body": "Der Terminaldienst auf diesem Computer kann sie nicht weiterlaufen lassen. Starte ihn neu, um das zu beheben. Ein Neustart beendet auch deine geöffneten Terminals und Agenten.",
       "restart": "Dienst neu starten",
       "dismiss": "Ausblenden"
@@ -28666,7 +28666,7 @@
     },
     "automaticSwitchReason": {
       "noOtherAccount": "Das Kontingent von {{agent}} ist erschöpft. Du hast nur ein {{agent}}-Konto gespeichert, daher gibt es keines zum Wechseln.",
-      "noOtherCodexAccount": "Das Kontingent von {{agent}} ist erschöpft und es gibt kein anderes gespeichertes {{agent}}-Konto zum Wechseln. Der automatische Wechsel nutzt nur in Orca gespeicherte Konten als Ziel, nicht „Systemstandard“.",
+      "noOtherCodexAccount": "Das Kontingent von {{agent}} ist erschöpft und es gibt kein anderes gespeichertes {{agent}}-Konto zum Wechseln. Der automatische Wechsel nutzt nur in Kairo gespeicherte Konten als Ziel, nicht „Systemstandard“.",
       "allCoolingDown": "Alle gespeicherten {{agent}}-Konten sind erschöpft. Dieser Chat fährt fort, sobald eines zurückgesetzt wird.",
       "allCoolingDownModel": "Alle gespeicherten {{agent}}-Konten haben kein Kontingent mehr für {{model}}. Dieser Chat fährt fort, sobald eines zurückgesetzt wird.",
       "allCoolingDownUnnamedModel": "Alle gespeicherten {{agent}}-Konten haben kein Kontingent mehr für dieses Modell. Dieser Chat fährt fort, sobald eines zurückgesetzt wird.",
@@ -28681,7 +28681,7 @@
     "automaticSwitch": {
       "saveFailed": "Automatischer Kontowechsel konnte nicht gespeichert werden",
       "title": "Konten automatisch wechseln",
-      "codexSystemDefaultNote": "Der automatische Wechsel nutzt nur in Orca gespeicherte Konten als Ziel."
+      "codexSystemDefaultNote": "Der automatische Wechsel nutzt nur in Kairo gespeicherte Konten als Ziel."
     },
     "pause": {
       "pause": "Konto für den automatischen Wechsel pausieren",
@@ -28814,7 +28814,7 @@
     "protectedBranchLabel": "Geschützt",
     "unverifiedBranchLabel": "Standard unbekannt",
     "protectedBranchDescription": "Dieser Branch ist geschützt.",
-    "unverifiedBranchDescription": "Orca konnte den Standard-Branch nicht verifizieren.",
+    "unverifiedBranchDescription": "Kairo konnte den Standard-Branch nicht verifizieren.",
     "preservedBranchDescription": "Git konnte ihn nicht sicher löschen.",
     "detachedCommitsWorkspaceTitle": "Arbeitsbereich gelöscht, Commits gespeichert",
     "detachedCommitsWorktreeTitle": "Worktree gelöscht, Commits gespeichert",
@@ -28907,7 +28907,7 @@
       "lockedNoReason": "Von Git gesperrt. Führe git worktree unlock <worktree-path> aus und versuche es erneut.",
       "reason": {
         "submodulesNoForce": "Dieser Arbeitsbereich enthält Submodule.",
-        "uncheckedNoForce": "Orca konnte diesen Arbeitsbereich nicht auf nicht committete Änderungen oder Submodule prüfen."
+        "uncheckedNoForce": "Kairo konnte diesen Arbeitsbereich nicht auf nicht committete Änderungen oder Submodule prüfen."
       },
       "notCheckedCount": "{{count}} nicht geprüft",
       "notDeletedChildrenChanged": "Arbeitsbereich nicht gelöscht: Seine untergeordneten Arbeitsbereiche haben sich geändert, während dies geöffnet war. Erneut versuchen.",
@@ -28957,10 +28957,10 @@
   "projectViews": {
     "hiddenByRepoScope": "Durch Repository-Filter ausgeblendet: {{count}}",
     "empty": {
-      "unmatchedRepos_one": "{{count}} Element ist ausgeblendet, weil sein Repository nicht zu Orca hinzugefügt wurde oder keinem GitHub-Remote zugeordnet werden konnte.",
-      "unmatchedRepos_other": "{{count}} Elemente sind ausgeblendet, weil ihre Repositorys nicht zu Orca hinzugefügt wurden oder keinem GitHub-Remote zugeordnet werden konnten.",
-      "unselectedRepos_one": "{{count}} Element ist ausgeblendet, weil sein Repository in Orca nicht ausgewählt ist.",
-      "unselectedRepos_other": "{{count}} Elemente sind ausgeblendet, weil ihre Repositorys in Orca nicht ausgewählt sind."
+      "unmatchedRepos_one": "{{count}} Element ist ausgeblendet, weil sein Repository nicht zu Kairo hinzugefügt wurde oder keinem GitHub-Remote zugeordnet werden konnte.",
+      "unmatchedRepos_other": "{{count}} Elemente sind ausgeblendet, weil ihre Repositorys nicht zu Kairo hinzugefügt wurden oder keinem GitHub-Remote zugeordnet werden konnten.",
+      "unselectedRepos_one": "{{count}} Element ist ausgeblendet, weil sein Repository in Kairo nicht ausgewählt ist.",
+      "unselectedRepos_other": "{{count}} Elemente sind ausgeblendet, weil ihre Repositorys in Kairo nicht ausgewählt sind."
     },
     "layout": {
       "board": "Board",
@@ -29512,14 +29512,14 @@
       "blockedOtherRepo": "{{path}} (im Ordner liegt jetzt ein Worktree eines anderen Repositorys)",
       "blockedWindowsGit": "Alle Worktrees müssen reparierbar sein. Bei diesen ist das nicht möglich: {{list}}. Fehlt der Ordner eines Worktrees, führe im Projekt mit Git for Windows git worktree remove --force gefolgt vom Pfad des Worktrees aus. Prüfe in allen anderen Fällen dort die Ausgabe von git worktree list. Wähle dann erneut „Reparieren“.",
       "blockedWslGit": "Alle Worktrees müssen reparierbar sein. Bei diesen ist das nicht möglich: {{list}}. Fehlt der Ordner eines Worktrees, führe im Projekt aus WSL heraus git worktree remove --force gefolgt vom Pfad des Worktrees aus. Prüfe in allen anderen Fällen dort die Ausgabe von git worktree list. Wähle dann erneut „Reparieren“.",
-      "recordsUnreadable": "Orca konnte die Worktree-Einträge dieses Repositorys unter {{path}} nicht lesen. Prüfe, ob der Ordner erreichbar ist, und wähle dann erneut „Reparieren“.",
+      "recordsUnreadable": "Kairo konnte die Worktree-Einträge dieses Repositorys unter {{path}} nicht lesen. Prüfe, ob der Ordner erreichbar ist, und wähle dann erneut „Reparieren“.",
       "partial": "Einige Worktree-Links wurden repariert, diese aber nicht: {{paths}}. Wähle erneut „Reparieren“.",
       "done": "Worktree-Links repariert.",
       "failed": "Kairo konnte diese Worktrees nicht reparieren. Es wurde nichts gelöscht. Prüfe sie mit git worktree list und versuche es erneut.",
       "skipped": "Die Reparatur hat diese unverändert gelassen, weil sie sich in WSL befinden: {{paths}}",
       "skippedOnWindows": "Die Reparatur hat diese unverändert gelassen. Sie liegen in WSL oder auf einem Laufwerk, das WSL unter einem anderen Pfad hatte: {{paths}}",
       "doneExceptSome": "Einige Worktree-Links wurden repariert",
-      "notRepairedUnreadable": "Diese konnten nicht repariert werden: {{list}}. Wenn Orca auf einen Ordner nicht zugreifen kann, verbinde sein Laufwerk oder prüfe seine Berechtigungen und wähle erneut „Reparieren“.",
+      "notRepairedUnreadable": "Diese konnten nicht repariert werden: {{list}}. Wenn Kairo auf einen Ordner nicht zugreifen kann, verbinde sein Laufwerk oder prüfe seine Berechtigungen und wähle erneut „Reparieren“.",
       "notRepaired": "Diese konnten nicht repariert werden: {{list}}.",
       "otherHost": "Die Reparatur funktioniert nur für Projekte auf diesem Computer. Dieses Projekt ist mit einem anderen Host verbunden."
     },
@@ -29569,7 +29569,7 @@
       "automationsPendingMany": "{{n}} Automatisierungen sind auf dem Host vorerst deaktiviert. Kairo fordert den Host weiterhin auf, sie wieder zu aktivieren.",
       "reset": "Der Verschiebevorgang wurde gestoppt und alles wurde wiederhergestellt. Die Projekte funktionieren auf diesem Computer wie zuvor; pausierte Terminals starten beim Öffnen wieder.",
       "resetReason": "Grund für den Abbruch: {{detail}}",
-      "resetHostNotProven": "Der Orca-Server in {{distro}} konnte nicht bestätigen, dass er in dieser Distribution läuft. Beende Orca und öffne es erneut, und verbinde dann den Host {{distro}} in den Einstellungen. Wenn dort „Als WSL-Host neu starten“ angeboten wird, wähle es. Versuche es dann erneut.",
+      "resetHostNotProven": "Der Kairo-Server in {{distro}} konnte nicht bestätigen, dass er in dieser Distribution läuft. Beende Kairo und öffne es erneut, und verbinde dann den Host {{distro}} in den Einstellungen. Wenn dort „Als WSL-Host neu starten“ angeboten wird, wähle es. Versuche es dann erneut.",
       "waiting": "Der Verschiebevorgang hat den {{distro}}-Host möglicherweise erreicht, aber der Host antwortet nicht. Diese Projekte bleiben hier schreibgeschützt, bis der Host wieder antwortet. Den Host in den Einstellungen verbinden, dann diesen Dialog erneut öffnen und einen Verschiebevorgang starten: Kairo schließt zuerst den bisherigen Vorgang ab oder macht ihn rückgängig.",
       "reloading": "Wird neu geladen…",
       "reload": "Jetzt neu laden",
@@ -29607,30 +29607,30 @@
       "tooLarge": "Diese Projekte haben zu viele gespeicherte Zustandsdaten für einen einzelnen Verschiebevorgang. Weniger Projekte auf einmal verschieben.",
       "pauseFailed": "Kairo konnte die Terminals in diesen Projekten nicht pausieren, daher wurde nichts verschoben. Pausierte Terminals starten beim Öffnen wieder. Erneut versuchen.",
       "terminalsStillOpen": "Es wurde nichts verschoben, weil diese Terminals noch in den Ordnern der Projekte geöffnet sind: {{names}}. Schließe sie und versuche es erneut.",
-      "unknownTerminalsNamed": "Es wurde nichts verschoben, weil Orca nicht feststellen kann, in welchem Ordner sich diese Terminals befinden: {{names}}. Schließe sie und versuche es erneut.",
-      "unknownTerminals": "Es wurde nichts verschoben, weil Orca bei einigen geöffneten Terminals nicht feststellen kann, in welchem Ordner sie sich befinden. Schließe alle schwebenden Terminals sowie Einrichtungs- und Anmeldeterminals und versuche es erneut.",
-      "outsideTerminalsNamed": "Es wurde nichts verschoben, weil Orca nicht feststellen kann, in welchem Ordner sich diese Terminals befinden: {{names}}. Schließe sie oder starte Orca neu, um sie zu schließen, und versuche es erneut.",
-      "outsideTerminals": "Es wurde nichts verschoben, weil Orca bei einigen geöffneten Terminals nicht feststellen kann, in welchem Ordner sie sich befinden. Starte Orca neu, um sie zu schließen, und versuche es erneut.",
-      "terminalServiceSilent": "Es wurde nichts verschoben, weil der Terminaldienst von Orca nicht geantwortet hat. Versuche es in einer Minute erneut. Wenn das weiterhin passiert, starte Orca neu.",
-      "newerTerminalService": "Es wurde nichts verschoben, weil noch Terminals aus einer neueren Orca-Version laufen. Öffne sie über ein Terminal, das als in einer neueren Version geöffnet gekennzeichnet ist, erneut oder aktualisiere Orca. Versuche es dann erneut.",
-      "newerTerminalServiceChats": "Es wurde nichts verschoben, weil eine neuere Orca-Version noch Terminals und Chats ausführt. Aktualisiere Orca oder beende diese Chats und versuche es erneut.",
-      "olderTerminalService": "Es wurde nichts verschoben, weil noch Terminals aus einer älteren Orca-Version laufen. Starte Orca neu, um die Verbindung zu ihnen wiederherzustellen, und versuche es erneut.",
-      "unknownTerminalService": "Es wurde nichts verschoben, weil Orca nicht feststellen kann, ob noch eine andere Version seines Terminaldienstes läuft. Versuche es in einer Minute erneut. Wenn das weiterhin passiert, starte deinen Computer neu.",
+      "unknownTerminalsNamed": "Es wurde nichts verschoben, weil Kairo nicht feststellen kann, in welchem Ordner sich diese Terminals befinden: {{names}}. Schließe sie und versuche es erneut.",
+      "unknownTerminals": "Es wurde nichts verschoben, weil Kairo bei einigen geöffneten Terminals nicht feststellen kann, in welchem Ordner sie sich befinden. Schließe alle schwebenden Terminals sowie Einrichtungs- und Anmeldeterminals und versuche es erneut.",
+      "outsideTerminalsNamed": "Es wurde nichts verschoben, weil Kairo nicht feststellen kann, in welchem Ordner sich diese Terminals befinden: {{names}}. Schließe sie oder starte Kairo neu, um sie zu schließen, und versuche es erneut.",
+      "outsideTerminals": "Es wurde nichts verschoben, weil Kairo bei einigen geöffneten Terminals nicht feststellen kann, in welchem Ordner sie sich befinden. Starte Kairo neu, um sie zu schließen, und versuche es erneut.",
+      "terminalServiceSilent": "Es wurde nichts verschoben, weil der Terminaldienst von Kairo nicht geantwortet hat. Versuche es in einer Minute erneut. Wenn das weiterhin passiert, starte Kairo neu.",
+      "newerTerminalService": "Es wurde nichts verschoben, weil noch Terminals aus einer neueren Kairo-Version laufen. Öffne sie über ein Terminal, das als in einer neueren Version geöffnet gekennzeichnet ist, erneut oder aktualisiere Kairo. Versuche es dann erneut.",
+      "newerTerminalServiceChats": "Es wurde nichts verschoben, weil eine neuere Kairo-Version noch Terminals und Chats ausführt. Aktualisiere Kairo oder beende diese Chats und versuche es erneut.",
+      "olderTerminalService": "Es wurde nichts verschoben, weil noch Terminals aus einer älteren Kairo-Version laufen. Starte Kairo neu, um die Verbindung zu ihnen wiederherzustellen, und versuche es erneut.",
+      "unknownTerminalService": "Es wurde nichts verschoben, weil Kairo nicht feststellen kann, ob noch eine andere Version seines Terminaldienstes läuft. Versuche es in einer Minute erneut. Wenn das weiterhin passiert, starte deinen Computer neu.",
       "scopeChanged": "Ein Projekt wurde während der Vorbereitung des Verschiebevorgangs geändert, daher wurde nichts verschoben. Die Projekte prüfen und erneut versuchen.",
       "cancelled": "Verschieben abgebrochen. Es wurde nichts verschoben.",
-      "earlierMoveWaitsForText": "Dieser Verschiebevorgang wurde nicht gestartet. Orca schließt noch einen früheren Verschiebevorgang nach {{distro}} ab und wartet dabei auf nicht gespeicherte Änderungen in den folgenden Dateien. Diese Änderungen speichern oder rückgängig machen und dann erneut versuchen. Wenn eine Datei nicht geöffnet ist, die Änderungsansicht, in der sie bearbeitet wurde (zum Beispiel „Alle Änderungen“), erneut öffnen. Auch ein Neustart von Orca schließt den früheren Verschiebevorgang ab, kann diese Änderungen aber verwerfen.",
+      "earlierMoveWaitsForText": "Dieser Verschiebevorgang wurde nicht gestartet. Kairo schließt noch einen früheren Verschiebevorgang nach {{distro}} ab und wartet dabei auf nicht gespeicherte Änderungen in den folgenden Dateien. Diese Änderungen speichern oder rückgängig machen und dann erneut versuchen. Wenn eine Datei nicht geöffnet ist, die Änderungsansicht, in der sie bearbeitet wurde (zum Beispiel „Alle Änderungen“), erneut öffnen. Auch ein Neustart von Kairo schließt den früheren Verschiebevorgang ab, kann diese Änderungen aber verwerfen.",
       "cancelledAfterPause": "Verschieben abgebrochen. Es wurde nichts verschoben. Pausierte Terminals starten beim Öffnen wieder.",
       "finishedEarlierMove": "Kairo hat zunächst einen früheren Verschiebevorgang nach {{distro}} abgeschlossen. Das Fenster neu laden und dann diesen Verschiebevorgang erneut starten.",
       "hostLaunchUnproven": "Der Kairo-Server in {{distro}} läuft mit dieser Kairo-Version, kann diese Projekte aber nicht übernehmen, daher hilft ein Update nicht. Er wurde möglicherweise außerhalb der WSL-Hosts gestartet, etwa von einem SSH-Host. Entferne den Host {{distro}} in den Einstellungen und füge ihn dann erneut hinzu.",
       "hostNotWslLaunched": "Der Kairo-Server in {{distro}} wurde nicht als WSL-Host gestartet (meist hat ihn ein SSH-Host für diese Distribution gestartet), daher kann er diese Projekte nicht übernehmen. Ein Update hilft nicht. Wähle in den Einstellungen beim Host {{distro}} „Als WSL-Host neu starten“ und versuche es dann erneut.",
-      "hostDistroIdUnproven": "Der Orca-Server in {{distro}} wurde ohne die ID gestartet, die Windows dieser Distribution gibt, daher kann er diese Projekte nicht übernehmen. Wähle in den Einstellungen beim Host {{distro}} „Als WSL-Host neu starten“ und versuche es dann erneut.",
+      "hostDistroIdUnproven": "Der Kairo-Server in {{distro}} wurde ohne die ID gestartet, die Windows dieser Distribution gibt, daher kann er diese Projekte nicht übernehmen. Wähle in den Einstellungen beim Host {{distro}} „Als WSL-Host neu starten“ und versuche es dann erneut.",
       "mappedDriveUnverifiable": "Kairo konnte einen Laufwerksbuchstaben, auf dem einige Projekte gespeichert sind, nicht prüfen. Stelle sicher, dass das Laufwerk verbunden ist, und versuche es dann erneut.",
       "nothingMovable": "Keines dieser Projekte kann bisher auf den Host {{distro}} verschoben werden. Bei jedem steht, warum.",
-      "unsavedTextNotKept": "Es wurde nichts verschoben, weil die nicht gespeicherten Änderungen in den folgenden Dateien beim Verschieben verloren gegangen wären. Diese Änderungen speichern oder rückgängig machen und dann erneut versuchen. Wenn eine Datei nicht geöffnet ist, die Änderungsansicht, in der sie bearbeitet wurde (zum Beispiel „Alle Änderungen“), erneut öffnen. Auch nach einem Neustart von Orca ist das Verschieben wieder möglich, diese Änderungen können dabei aber verworfen werden.",
-      "windowNotSaved": "Es wurde nichts verschoben, weil ein Orca-Fenster seinen nicht gespeicherten Text nicht rechtzeitig sichern konnte. Erneut versuchen.",
-      "windowNotPaused": "Es wurde nichts verschoben, weil Orca sein Fenster „{{window}}“ nicht pausieren konnte. Versuche es erneut. Wenn das weiterhin passiert, schließe zuerst dieses Fenster.",
-      "distroReplaced": "{{distro}} wurde seit der letzten Verwendung durch Orca ersetzt, wiederhergestellt oder erneut importiert, daher wurde nichts verschoben. Um mit dem aktuellen Stand fortzufahren, wähle in den Einstellungen beim Host {{distro}} „Auf Host verschieben“.",
-      "distroUnverified": "Orca konnte mit Windows nicht prüfen, ob {{distro}} noch dieselbe Distribution ist, daher wurde nichts verschoben. Versuche es erneut."
+      "unsavedTextNotKept": "Es wurde nichts verschoben, weil die nicht gespeicherten Änderungen in den folgenden Dateien beim Verschieben verloren gegangen wären. Diese Änderungen speichern oder rückgängig machen und dann erneut versuchen. Wenn eine Datei nicht geöffnet ist, die Änderungsansicht, in der sie bearbeitet wurde (zum Beispiel „Alle Änderungen“), erneut öffnen. Auch nach einem Neustart von Kairo ist das Verschieben wieder möglich, diese Änderungen können dabei aber verworfen werden.",
+      "windowNotSaved": "Es wurde nichts verschoben, weil ein Kairo-Fenster seinen nicht gespeicherten Text nicht rechtzeitig sichern konnte. Erneut versuchen.",
+      "windowNotPaused": "Es wurde nichts verschoben, weil Kairo sein Fenster „{{window}}“ nicht pausieren konnte. Versuche es erneut. Wenn das weiterhin passiert, schließe zuerst dieses Fenster.",
+      "distroReplaced": "{{distro}} wurde seit der letzten Verwendung durch Kairo ersetzt, wiederhergestellt oder erneut importiert, daher wurde nichts verschoben. Um mit dem aktuellen Stand fortzufahren, wähle in den Einstellungen beim Host {{distro}} „Auf Host verschieben“.",
+      "distroUnverified": "Kairo konnte mit Windows nicht prüfen, ob {{distro}} noch dieselbe Distribution ist, daher wurde nichts verschoben. Versuche es erneut."
     },
     "step": {
       "preparing": "Vorbereiten",
@@ -29643,8 +29643,8 @@
     "blocker": {
       "chatWorking": "Ein Chat arbeitet oder wartet auf eine Antwort",
       "chatWorkingNamed": "Chats, die arbeiten oder auf eine Antwort warten: {{names}}",
-      "chatUnverifiable": "Orca kann einen Chat gerade nicht prüfen",
-      "chatUnverifiableNamed": "Orca kann diese Chats gerade nicht prüfen: {{names}}",
+      "chatUnverifiable": "Kairo kann einen Chat gerade nicht prüfen",
+      "chatUnverifiableNamed": "Kairo kann diese Chats gerade nicht prüfen: {{names}}",
       "agentWorkingOne": "Ein Agent arbeitet oder wartet auf eine Antwort",
       "agentWorkingMany": "{{n}} Agenten arbeiten oder warten auf eine Antwort",
       "processRunningOne": "In einem Terminal läuft ein Programm",
@@ -29680,8 +29680,8 @@
       "mappedDriveUnverifiable": "Kairo konnte gerade nicht prüfen, auf welchen Speicherort der Laufwerksbuchstabe verweist. Öffne das Laufwerk im Datei-Explorer, damit Windows es erneut verbindet. Wähle dann „Erneut prüfen“.",
       "hostPathConflict": "Sein Ordner gehört bereits zu einem anderen Projekt auf dem WSL-Host, daher bleibt es auf diesem Computer. Entferne eines davon und wähle dann „Erneut prüfen“.",
       "movePathDuplicate": "Ein anderes Projekt in diesem Verschiebevorgang verwendet denselben Ordner, daher bleibt es auf diesem Computer. Entferne eines davon und wähle dann „Erneut prüfen“.",
-      "savedStateBlocked": "Orca kann einige seiner gespeicherten Daten noch nicht verschieben, daher bleibt es auf diesem Computer.",
-      "sharedAutomationBlocked": "Es teilt eine Automatisierung mit einem anderen Projekt, und Orca kann einige ihrer gespeicherten Daten noch nicht verschieben, daher bleiben beide auf diesem Computer.",
+      "savedStateBlocked": "Kairo kann einige seiner gespeicherten Daten noch nicht verschieben, daher bleibt es auf diesem Computer.",
+      "sharedAutomationBlocked": "Es teilt eine Automatisierung mit einem anderen Projekt, und Kairo kann einige ihrer gespeicherten Daten noch nicht verschieben, daher bleiben beide auf diesem Computer.",
       "savedStateClash": "Seine gespeicherten Daten kollidieren mit einem anderen Projekt in diesem Verschiebevorgang, daher bleibt es auf diesem Computer.",
       "outsideWorkspaceTabsMore": "Es hat offene Tabs in Ordnern, die diese Distribution nicht erreichen kann ({{paths}} und noch {{more}}). Binde ihre Laufwerke in WSL ein oder schließe die Terminals, Dateien und Browser-Tabs in diesen Arbeitsbereichen und wähle dann „Erneut prüfen“. Chats können geöffnet bleiben.",
       "outsideWorkspaceTabs": "Es hat offene Tabs in Ordnern, die diese Distribution nicht erreichen kann ({{paths}}). Binde für jeden Ordner das Laufwerk in WSL ein oder schließe dort die Terminals, Dateien und Browser-Tabs. Wähle dann „Erneut prüfen“. Chats können geöffnet bleiben.",
@@ -29692,13 +29692,13 @@
     },
     "orchestrator": {
       "distroReplacedWindowNotSaved": "Es wurde nichts verschoben. Prüfe in jedem Fenster die nicht gespeicherten Änderungen und bewahre eine Kopie jeder Version auf, bevor du erneut „Auf Host verschieben“ wählst.",
-      "autoMovedNoticeBlockedNamed_one": "{{count}} Projekt ({{names}}) blieb auf diesem Computer, weil Orca einen Teil seiner gespeicherten Daten noch nicht verschieben kann. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
-      "autoMovedNoticeBlockedNamed_other": "{{count}} Projekte ({{names}}) blieben auf diesem Computer, weil Orca einen Teil ihrer gespeicherten Daten noch nicht verschieben kann. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
-      "autoMovedNoticeBlocked_one": "{{count}} Projekt blieb auf diesem Computer, weil Orca einen Teil seiner gespeicherten Daten noch nicht verschieben kann. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
-      "autoMovedNoticeBlocked_other": "{{count}} Projekte blieben auf diesem Computer, weil Orca einen Teil ihrer gespeicherten Daten noch nicht verschieben kann. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
+      "autoMovedNoticeBlockedNamed_one": "{{count}} Projekt ({{names}}) blieb auf diesem Computer, weil Kairo einen Teil seiner gespeicherten Daten noch nicht verschieben kann. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
+      "autoMovedNoticeBlockedNamed_other": "{{count}} Projekte ({{names}}) blieben auf diesem Computer, weil Kairo einen Teil ihrer gespeicherten Daten noch nicht verschieben kann. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
+      "autoMovedNoticeBlocked_one": "{{count}} Projekt blieb auf diesem Computer, weil Kairo einen Teil seiner gespeicherten Daten noch nicht verschieben kann. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
+      "autoMovedNoticeBlocked_other": "{{count}} Projekte blieben auf diesem Computer, weil Kairo einen Teil ihrer gespeicherten Daten noch nicht verschieben kann. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
       "autoMovedNoticeUnlisted_one": "Auch {{count}} weiteres Projekt blieb auf diesem Computer. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
       "autoMovedNoticeUnlisted_other": "Auch {{count}} weitere Projekte blieben auf diesem Computer. Den Grund findest du in den Einstellungen beim {{distro}}-Host unter „Projekte verschieben“.",
-      "chatNotOpened": "Orca konnte diesen Chat nicht öffnen. Prüfe erneut, um zu aktualisieren.",
+      "chatNotOpened": "Kairo konnte diesen Chat nicht öffnen. Prüfe erneut, um zu aktualisieren.",
       "showChat": "Chat anzeigen",
       "showTerminal": "Terminal anzeigen",
       "moveAgain": "Erneut verschieben",
@@ -29722,7 +29722,7 @@
       "distroReplacedRegistryUnreadable": "Die Windows-Liste der WSL-Distributionen konnte nicht gelesen werden, daher wurde nichts verschoben. Wähle erneut „Auf Host verschieben“.",
       "distroReplacedMoveRunning": "Ein Umzug auf den Host von {{distro}} läuft bereits. Wähle „Auf Host verschieben“ erneut, wenn er abgeschlossen ist.",
       "deferred": "Das Verschieben auf den {{distro}}-Host wird abgeschlossen: Einige Terminals oder Chats sind noch beschäftigt.",
-      "waitingConnectFailed": "Das Verschieben auf den {{distro}}-Host wartet, weil Orca keine Verbindung zu ihm herstellen konnte.",
+      "waitingConnectFailed": "Das Verschieben auf den {{distro}}-Host wartet, weil Kairo keine Verbindung zu ihm herstellen konnte.",
       "waitingConnectOnLaunchOff": "Das Verschieben auf den {{distro}}-Host wartet, weil „Beim Start verbinden“ ausgeschaltet ist. Wähle „Erneut prüfen“, um fortzufahren.",
       "waitingTryFailed": "Der letzte Versuch, auf den {{distro}}-Host zu verschieben, hat nicht funktioniert. Wähle „Erneut prüfen“, um es noch einmal zu versuchen.",
       "stuck": "Ein früherer Verschiebevorgang auf den {{distro}}-Host ist noch nicht vollständig abgeschlossen.",
@@ -29752,8 +29752,8 @@
       },
       "earlierMoveWaitsForText": "Ein früherer Verschiebevorgang auf den {{distro}}-Host wartet auf nicht gespeicherte Änderungen. Speichere deine nicht gespeicherten Änderungen oder mache sie rückgängig. Wenn eine Datei nicht geöffnet ist, öffne die Änderungsansicht, in der sie bearbeitet wurde (zum Beispiel „Alle Änderungen“), erneut.",
       "unsavedTextNotKept": "Es wurde nichts verschoben, weil einige nicht gespeicherte Änderungen beim Verschieben verloren gegangen wären. Speichere deine nicht gespeicherten Änderungen oder mache sie rückgängig. Wenn eine Datei nicht geöffnet ist, öffne die Änderungsansicht, in der sie bearbeitet wurde (zum Beispiel „Alle Änderungen“), erneut.",
-      "finishedEarlierMove": "Orca hat ein früheres Verschieben auf den {{distro}}-Host abgeschlossen. Wähle „Erneut prüfen“, um die restlichen Projekte jetzt zu verschieben.",
-      "distroReplacedOrImported": "{{distro}} wurde seit der letzten Verwendung durch Orca ersetzt, wiederhergestellt oder erneut importiert. Wenn es die gewünschte Distribution ist, wähle „Auf Host verschieben“, und deine Projekte laufen dort weiter. Wenn nicht, entferne den Host aus Orca. In der Distribution wird nichts gelöscht.",
+      "finishedEarlierMove": "Kairo hat ein früheres Verschieben auf den {{distro}}-Host abgeschlossen. Wähle „Erneut prüfen“, um die restlichen Projekte jetzt zu verschieben.",
+      "distroReplacedOrImported": "{{distro}} wurde seit der letzten Verwendung durch Kairo ersetzt, wiederhergestellt oder erneut importiert. Wenn es die gewünschte Distribution ist, wähle „Auf Host verschieben“, und deine Projekte laufen dort weiter. Wenn nicht, entferne den Host aus Kairo. In der Distribution wird nichts gelöscht.",
       "autoLeftBehindNotice": "Einige {{distro}}-Projekte bleiben auf diesem Computer.",
       "autoMovedNoticeSkipped_one": "{{count}} Projekt blieb auf diesem Computer, weil sein Ordner bereits ein Projekt auf dem WSL-Host ist. Entferne die Kopie, die du nicht brauchst. Um stattdessen die Kopie auf diesem Computer zu behalten, entferne zuerst das Projekt auf dem {{distro}}-Host und verwende dann „Projekte verschieben“ für diesen Host in den Einstellungen.",
       "autoMovedNoticeSkipped_other": "{{count}} Projekte blieben auf diesem Computer, weil ihr Ordner bereits ein Projekt auf dem WSL-Host ist. Entferne die Kopie, die du nicht brauchst. Um stattdessen die Kopie auf diesem Computer zu behalten, entferne zuerst das Projekt auf dem {{distro}}-Host und verwende dann „Projekte verschieben“ für diesen Host in den Einstellungen.",
@@ -29790,24 +29790,24 @@
     },
     "offline": {
       "addOnHost": "Auf Host {{distro}} hinzufügen…",
-      "workspaceRestart": "WSL-Hosts sind deaktiviert. Starte Orca neu, um diesen Arbeitsbereich wieder von Windows aus zu öffnen. Deine Dateien bleiben, wo sie sind.",
-      "workspaceFinishRemoval": "Orca konnte den Host {{distro}} nicht vollständig entfernen. Entferne ihn in den WSL-Host-Einstellungen erneut, dann kannst du diesen Ordner dort hinzufügen. Seine Tabs und Chats bleiben bei diesem Eintrag.",
+      "workspaceRestart": "WSL-Hosts sind deaktiviert. Starte Kairo neu, um diesen Arbeitsbereich wieder von Windows aus zu öffnen. Deine Dateien bleiben, wo sie sind.",
+      "workspaceFinishRemoval": "Kairo konnte den Host {{distro}} nicht vollständig entfernen. Entferne ihn in den WSL-Host-Einstellungen erneut, dann kannst du diesen Ordner dort hinzufügen. Seine Tabs und Chats bleiben bei diesem Eintrag.",
       "workspaceAddOnHost": "Du kannst diesen Ordner auch auf dem {{distro}}-Host hinzufügen. Seine Tabs und Chats bleiben bei diesem Eintrag.",
-      "workspaceWsl1": "{{distro}} verwendet WSL 1 und kann keinen Orca-Host ausführen. Konvertiere es mit {{command}}, dann kannst du diesen Ordner auf seinem Host hinzufügen. Seine Tabs und Chats bleiben bei diesem Eintrag.",
+      "workspaceWsl1": "{{distro}} verwendet WSL 1 und kann keinen Kairo-Host ausführen. Konvertiere es mit {{command}}, dann kannst du diesen Ordner auf seinem Host hinzufügen. Seine Tabs und Chats bleiben bei diesem Eintrag.",
       "title": "Offline: von Windows aus geöffnet in {{distro}}",
       "driveTitle": "Offline: über {{distro}} geöffnet",
       "why": "Orca öffnet WSL-Projekte nicht mehr von Windows aus. Verschiebe dieses Projekt auf den Host {{distro}}, um es weiter zu nutzen, oder entferne es aus Orca. Deine Dateien bleiben, wo sie sind.",
       "driveWhy": "Kairo öffnet Projekte auf Windows-Laufwerken nicht mehr über WSL. Öffne dieses Projekt unter {{drivePath}}, um es weiter zu nutzen, oder entferne es aus Kairo. Deine Dateien bleiben, wo sie sind.",
-      "folderWhy": "Orca öffnet WSL-Ordner nicht mehr von Windows aus. Verschiebe diese Ordner-Arbeitsbereiche auf den Host {{distro}}, um sie weiter zu nutzen, oder entferne sie aus Orca. Deine Dateien bleiben, wo sie sind.",
+      "folderWhy": "Kairo öffnet WSL-Ordner nicht mehr von Windows aus. Verschiebe diese Ordner-Arbeitsbereiche auf den Host {{distro}}, um sie weiter zu nutzen, oder entferne sie aus Kairo. Deine Dateien bleiben, wo sie sind.",
       "folderDriveWhy": "Kairo öffnet Ordner auf Windows-Laufwerken nicht mehr über WSL. Öffne diese Ordner-Arbeitsbereiche unter {{drivePath}}, um sie weiter zu nutzen, oder entferne sie aus Kairo. Deine Dateien bleiben, wo sie sind.",
       "wsl1": "{{distro}} verwendet WSL 1 und kann keinen Orca-Host ausführen. Konvertiere es mit {{command}} und verschiebe dieses Projekt dann auf seinen Host, oder entferne es aus Orca.",
       "copyCommand": "{{command}} kopieren",
       "move": "Auf Host {{distro}} verschieben…",
       "openOnDrive": "Unter {{drivePath}} öffnen…",
       "remove": "Aus Orca entfernen…",
-      "noLongerOpens": "Orca öffnet WSL-Projekte nicht mehr von Windows aus. Deine Dateien bleiben, wo sie sind.",
-      "finishRemoval": "Orca konnte den Host {{distro}} nicht vollständig entfernen. Entferne ihn in den WSL-Host-Einstellungen erneut und verschiebe dann dieses Projekt.",
-      "refusal": "Von Windows aus geöffnete Projekte in {{distro}} sind offline. Verschiebe sie auf den Host {{distro}} oder entferne sie aus Orca. Falls {{distro}} WSL 1 verwendet, konvertiere es zuerst: {{command}}",
+      "noLongerOpens": "Kairo öffnet WSL-Projekte nicht mehr von Windows aus. Deine Dateien bleiben, wo sie sind.",
+      "finishRemoval": "Kairo konnte den Host {{distro}} nicht vollständig entfernen. Entferne ihn in den WSL-Host-Einstellungen erneut und verschiebe dann dieses Projekt.",
+      "refusal": "Von Windows aus geöffnete Projekte in {{distro}} sind offline. Verschiebe sie auf den Host {{distro}} oder entferne sie aus Kairo. Falls {{distro}} WSL 1 verwendet, konvertiere es zuerst: {{command}}",
       "driveRefusal": "Über {{distro}} geöffnete Projekte auf Windows-Laufwerken sind offline. Öffne sie unter ihrem Windows-Laufwerkspfad oder entferne sie aus Kairo.",
       "driveProjectRefusal": "Dieser Arbeitsbereich liegt in {{distro}}, das Kairo nicht mehr von Windows aus öffnet. Entferne ihn aus Kairo (seine Dateien bleiben in {{distro}}) oder öffne ihn in einem WSL-Terminal.",
       "hostRefusal": "Kairo auf dem Host-Computer kann diesen Arbeitsbereich nicht öffnen, solange {{distro}} dort offline ist. Entferne den Arbeitsbereich dort aus Kairo.",
@@ -29826,11 +29826,11 @@
       "openSettings": "WSL-Host-Einstellungen öffnen",
       "driveNoPathWhy": "Kairo öffnet Projekte auf Windows-Laufwerken nicht mehr über WSL, und dieses hat keinen Windows-Laufwerkspfad, den Kairo öffnen kann. Du kannst es aus Kairo entfernen. Deine Dateien bleiben, wo sie sind.",
       "folderDriveNoPathWhy": "Kairo öffnet Ordner auf Windows-Laufwerken nicht mehr über WSL, und diese haben keinen Windows-Laufwerkspfad, den Kairo öffnen kann. Du kannst diese Ordner-Arbeitsbereiche aus Kairo entfernen. Deine Dateien bleiben, wo sie sind.",
-      "wsl1CannotMove": "{{distro}} verwendet WSL 1 und kann keinen Orca-Host ausführen. Konvertiere es mit {{command}} und öffne dieses Menü dann erneut, um zu sehen, wie du dieses Projekt auf seinem Host nutzen kannst, oder entferne es aus Orca.",
-      "cannotMoveWhy": "Orca öffnet WSL-Projekte nicht mehr von Windows aus, und dieses Projekt kann in seinem jetzigen Zustand nicht auf den Host {{distro}} verschoben werden. Sieh dir an, warum und was du tun kannst, oder entferne es aus Orca. Deine Dateien bleiben, wo sie sind.",
+      "wsl1CannotMove": "{{distro}} verwendet WSL 1 und kann keinen Kairo-Host ausführen. Konvertiere es mit {{command}} und öffne dieses Menü dann erneut, um zu sehen, wie du dieses Projekt auf seinem Host nutzen kannst, oder entferne es aus Kairo.",
+      "cannotMoveWhy": "Kairo öffnet WSL-Projekte nicht mehr von Windows aus, und dieses Projekt kann in seinem jetzigen Zustand nicht auf den Host {{distro}} verschoben werden. Sieh dir an, warum und was du tun kannst, oder entferne es aus Kairo. Deine Dateien bleiben, wo sie sind.",
       "triesFailed": "Die letzten Versuche, Projekte auf den Host {{distro}} zu verschieben, sind fehlgeschlagen.",
       "moveToDrive": "Auf dein Windows-Laufwerk verschieben…",
-      "workspaceMoveInSettings": "Orca öffnet Ordner in WSL nicht mehr von Windows aus. Um diesen Arbeitsbereich weiterzuverwenden, verschiebe ihn in den Projekteinstellungen unter „Projektlaufzeitumgebung“ auf dein Windows-Laufwerk. Du kannst den Ordner auch in einem WSL-Terminal öffnen oder aus Orca entfernen (seine Dateien bleiben in WSL)."
+      "workspaceMoveInSettings": "Kairo öffnet Ordner in WSL nicht mehr von Windows aus. Um diesen Arbeitsbereich weiterzuverwenden, verschiebe ihn in den Projekteinstellungen unter „Projektlaufzeitumgebung“ auf dein Windows-Laufwerk. Du kannst den Ordner auch in einem WSL-Terminal öffnen oder aus Kairo entfernen (seine Dateien bleiben in WSL)."
     },
     "typingLock": {
       "title": "Projektverschiebung wird abgeschlossen…",
@@ -29838,7 +29838,7 @@
       "description": "Nicht gespeicherter Text bleibt erhalten. Gleich kann wieder getippt werden. Terminals und Chats laufen weiter."
     },
     "keptEdits": {
-      "answerNotSaved": "Orca konnte die Auswahl nicht speichern, deshalb bleibt dieser Hinweis. Bitte erneut versuchen.",
+      "answerNotSaved": "Kairo konnte die Auswahl nicht speichern, deshalb bleibt dieser Hinweis. Bitte erneut versuchen.",
       "openFailed": "Einige Änderungen konnten nicht geöffnet werden. Einen Arbeitsbereich öffnen und erneut versuchen.",
       "label": "Ungespeicherte Änderungen von vor dem Verschieben zu WSL",
       "title_one": "{{count}} ungespeicherte Änderung gefunden",
@@ -29849,13 +29849,13 @@
       "open": "Öffnen",
       "later": "Später",
       "hide": "Nicht mehr anzeigen",
-      "handedOver_one": "{{count}} Änderung befindet sich jetzt in ihrem eigenen Arbeitsbereich auf dem WSL-Host. Falls sie dort nicht zu sehen ist, Orca neu starten.",
-      "handedOver_other": "{{count}} Änderungen befinden sich jetzt in ihrem eigenen Arbeitsbereich auf dem WSL-Host. Falls sie dort nicht zu sehen sind, Orca neu starten."
+      "handedOver_one": "{{count}} Änderung befindet sich jetzt in ihrem eigenen Arbeitsbereich auf dem WSL-Host. Falls sie dort nicht zu sehen ist, Kairo neu starten.",
+      "handedOver_other": "{{count}} Änderungen befinden sich jetzt in ihrem eigenen Arbeitsbereich auf dem WSL-Host. Falls sie dort nicht zu sehen sind, Kairo neu starten."
     },
     "leftOut": {
       "remove": "Von diesem Computer entfernen",
       "nowOnHost": "Der Ordner ist jetzt ein Projekt auf dem {{distro}}-Host.",
-      "removeFolderConfirm": "Dadurch wird {{name}} nur aus Orca auf diesem Computer entfernt. Die Dateien bleiben, wo sie sind, und das Archivierungsskript der Gruppe wird nicht ausgeführt.",
+      "removeFolderConfirm": "Dadurch wird {{name}} nur aus Kairo auf diesem Computer entfernt. Die Dateien bleiben, wo sie sind, und das Archivierungsskript der Gruppe wird nicht ausgeführt.",
       "adding": "Wird hinzugefügt…",
       "openChats_one": "{{count}} offener Chat in diesem Projekt wird geschlossen.",
       "openChats_other": "{{count}} offene Chats in diesem Projekt werden geschlossen.",
@@ -29863,10 +29863,10 @@
       "openTerminals_other": "{{count}} offene Terminals in diesem Projekt werden geschlossen.",
       "addConfirm": "Dadurch wird derselbe Ordner als neues Projekt auf dem {{distro}}-Host geöffnet und {{distro}} gestartet, falls es gestoppt ist. Chats, Verlauf und Automatisierungen bleiben auf diesem Computer und werden nicht übernommen. Die Kopie hier bleibt, bis du sie entfernst, kann aber nicht mehr auf den Host verschoben werden.",
       "addFolderConfirm": "Dadurch wird derselbe Ordner als neues Ordnerprojekt auf dem {{distro}}-Host geöffnet, außerhalb seiner Gruppe hier, und {{distro}} gestartet, falls es gestoppt ist. Chats, Verlauf und Automatisierungen bleiben auf diesem Computer und werden nicht übernommen. Die Kopie hier bleibt, bis du sie entfernst.",
-      "removeFailed": "{{name}} konnte nicht aus Orca entfernt werden",
-      "removeLeavesHistory": "Auf dem {{distro}}-Host ändert sich nichts. Die Tabs und der Terminalverlauf dieser Kopie werden aus Orca entfernt, und ihre Chats erscheinen nicht mehr unter einem Projekt. Ihre Automatisierungen bleiben aufgeführt, laufen aber nicht mehr. Nichts davon wird auf den Host übertragen.",
+      "removeFailed": "{{name}} konnte nicht aus Kairo entfernt werden",
+      "removeLeavesHistory": "Auf dem {{distro}}-Host ändert sich nichts. Die Tabs und der Terminalverlauf dieser Kopie werden aus Kairo entfernt, und ihre Chats erscheinen nicht mehr unter einem Projekt. Ihre Automatisierungen bleiben aufgeführt, laufen aber nicht mehr. Nichts davon wird auf den Host übertragen.",
       "nowInHostProject": "Auf dem {{distro}}-Host öffnet sich der Ordner im Projekt unter {{path}}.",
-      "outsideFoldersStay": "Seine Ordner außerhalb von {{distro}} werden ebenfalls nicht übernommen. Orca lässt sie auf dem Datenträger unverändert."
+      "outsideFoldersStay": "Seine Ordner außerhalb von {{distro}} werden ebenfalls nicht übernommen. Kairo lässt sie auf dem Datenträger unverändert."
     },
     "outside": {
       "worktreeLocation": "{{folder}} (seine Einstellung „Worktree-Speicherort“)",
@@ -29880,11 +29880,11 @@
       "folderMissing": "Einige Tabs bleiben auf diesem Computer. Sie kehren zurück, sobald dieser Ordner verfügbar ist.",
       "hostOutdated": "Einige Tabs bleiben auf diesem Computer, bis der {{distro}}-Host aktualisiert ist.",
       "notTaken": "Einige Tabs bleiben auf diesem Computer.",
-      "textAtNextStart": "Nicht gespeicherte Änderungen in diesem Arbeitsbereich werden beim nächsten Start von Orca geöffnet.",
+      "textAtNextStart": "Nicht gespeicherte Änderungen in diesem Arbeitsbereich werden beim nächsten Start von Kairo geöffnet.",
       "outputKept": "Seine Terminal-Tabs werden mit einer neuen Shell geöffnet. Ihre bisherige Ausgabe bleibt auf diesem Computer.",
       "chatsKept": "Seine Chats sind in der Seitenleiste unter „Auf WSL-Hosts verschoben“.",
       "close": "Schließen",
-      "hostHasTabs": "Einige Tabs bleiben auf diesem Computer, weil dieser Arbeitsbereich eigene Tabs hat. Um seine Terminal- und Browser-Tabs zu übernehmen, hier alle Tabs schließen und Orca neu starten."
+      "hostHasTabs": "Einige Tabs bleiben auf diesem Computer, weil dieser Arbeitsbereich eigene Tabs hat. Um seine Terminal- und Browser-Tabs zu übernehmen, hier alle Tabs schließen und Kairo neu starten."
     }
   },
   "onboarding": {
@@ -30392,7 +30392,7 @@
       "gitMissing": "Git for Windows ist nicht installiert. Installiere es von git-scm.com und versuche es dann erneut.",
       "wslWorktrees": "WSL-Git hat diese Arbeitsbereiche erstellt. Git for Windows kann sie nicht lesen: {{paths}}. Wähle „Reparieren“, um sie auf Windows-Pfade umzustellen. Danach kann git in WSL-Terminals sie nicht mehr verwenden, genau wie bei Arbeitsbereichen, die Git for Windows erstellt hat. Alternativ kannst du die Arbeitsbereiche entfernen oder das Projekt weiterhin mit WSL-Git nutzen.",
       "worktreeFolder": "Neue Arbeitsbereiche für dieses Projekt werden innerhalb von WSL angelegt. Wähle zuerst in den Einstellungen dieses Projekts einen Ordner auf einem Windows-Laufwerk.",
-      "worktreeLinksUnreadable": "Orca konnte die Worktree-Einträge dieses Repositorys unter {{path}} nicht lesen, daher wurde es nicht konvertiert. Prüfe, ob der Ordner erreichbar ist, und versuche es dann erneut."
+      "worktreeLinksUnreadable": "Kairo konnte die Worktree-Einträge dieses Repositorys unter {{path}} nicht lesen, daher wurde es nicht konvertiert. Prüfe, ob der Ordner erreichbar ist, und versuche es dann erneut."
     },
     "wslWorktreesOnWindows": "Git for Windows kann diese Arbeitsbereiche nicht lesen, weil WSL-Git sie verknüpft hat: {{paths}}. Wähle „Reparieren“, um sie auf Windows-Pfade umzustellen. Wenn du Git in WSL weiterhin verwendest, funktioniert es in denen auf demselben Laufwerk wie das Projekt, aber nicht in denen auf einem anderen Laufwerk. WSL-Git kann die Worktree-Einträge danach bereinigen.",
     "legacyDescription": "Kairo führt Git für dieses Projekt unter Windows aus, außer Arbeitsbereichsbefehlen, die in {{distro}} laufen. Wähle ein Git für alles; Terminals und Agenten bleiben in {{distro}}.",
@@ -30413,7 +30413,7 @@
     "project": {
       "title": "{{name}} unter Windows ausführen",
       "why": "{{name}} liegt auf einem Windows-Laufwerk, läuft aber in {{distro}}. Orca beendet die Unterstützung dafür, führe es daher stattdessen unter Windows aus (empfohlen). Agenten müssen sich unter Windows eventuell neu anmelden.",
-      "whyMixed": "Orca führt Git für {{name}} bereits unter Windows aus, startet die Agenten und Terminals jedoch in {{distro}}. Orca stellt die Unterstützung für diese Mischung ein. Führe sie auch unter Windows aus (empfohlen) oder klone das Projekt nach {{distro}}, um sie dort zu belassen. Möglicherweise musst du dich bei deinen Agenten unter Windows erneut anmelden.",
+      "whyMixed": "Kairo führt Git für {{name}} bereits unter Windows aus, startet die Agenten und Terminals jedoch in {{distro}}. Kairo stellt die Unterstützung für diese Mischung ein. Führe sie auch unter Windows aus (empfohlen) oder klone das Projekt nach {{distro}}, um sie dort zu belassen. Möglicherweise musst du dich bei deinen Agenten unter Windows erneut anmelden.",
       "ownTerminal": "Du kannst weiterhin selbst ein {{distro}}-Terminal öffnen.",
       "cloneOffer": "Um weiter in {{distro}} zu arbeiten, klone das Repository stattdessen dorthin. Nicht committete Änderungen werden nicht übernommen.",
       "cloneLater": "Um weiter in {{distro}} zu arbeiten, füge es in den Einstellungen als WSL-Host hinzu und klone das Repository dort. Nicht committete Änderungen werden nicht übernommen.",
@@ -30449,7 +30449,7 @@
     "leaveDefault": "WSL kann nicht erneut ausgewählt werden; du kannst Projekte stattdessen auf ihrem WSL-Host hinzufügen. Projekte, die den Standard verwenden, verlassen ebenfalls WSL."
   },
   "wslDriveUnc": {
-    "opensThroughWsl": "Orca öffnet dieses Projekt vorerst wieder über WSL.",
+    "opensThroughWsl": "Kairo öffnet dieses Projekt vorerst wieder über WSL.",
     "chatsBusy": "Einige Chats in diesem Projekt arbeiten noch. Lass sie fertig werden oder stoppe sie und versuche es dann erneut.",
     "label": "Speicherort",
     "description": "Kairo öffnet dieses Projekt über WSL. Öffne es stattdessen unter {{drivePath}}: Git läuft dann unter Windows, was hier deutlich schneller ist, und Terminals und Agenten bleiben in {{distro}}.",
@@ -30523,8 +30523,8 @@
       "appIconImage": "App-Symbolbild"
     },
     "pet": {
-      "openOrca": "Orca öffnen",
-      "moveInside": "Zurück ins Orca-Fenster verschieben",
+      "openOrca": "Kairo öffnen",
+      "moveInside": "Zurück ins Kairo-Fenster verschieben",
       "hide": "Haustier ausblenden"
     }
   },
@@ -30744,7 +30744,7 @@
       "agentInterrupted": "Der Agent wurde unterbrochen, bevor er diese Ausführung abgeschlossen hat.",
       "watchTimedOut": "Kairo hat die Überwachung dieser Ausführung nach 6 Stunden ohne Abschlusssignal beendet.",
       "wslDistroStopped": "Die WSL-Distribution {{distro}} ist gestoppt, daher hat diese geplante Ausführung sie nicht gestartet. Starte die Distribution oder nutze „Jetzt ausführen“; spätere Ausführungen finden statt, solange sie läuft.",
-      "wslBridgeOffline": "Von Windows aus geöffnete Projekte in {{distro}} sind offline. Verschiebe sie auf den Host {{distro}} oder entferne sie aus Orca. Falls {{distro}} WSL 1 verwendet, konvertiere es zuerst: {{command}}",
+      "wslBridgeOffline": "Von Windows aus geöffnete Projekte in {{distro}} sind offline. Verschiebe sie auf den Host {{distro}} oder entferne sie aus Kairo. Falls {{distro}} WSL 1 verwendet, konvertiere es zuerst: {{command}}",
       "wslBridgeOfflineDrive": "Über {{distro}} geöffnete Projekte auf Windows-Laufwerken sind offline. Öffne sie unter ihrem Windows-Laufwerkspfad oder entferne sie aus Kairo.",
       "projectSetupState": {
         "notSetUp": "Das Projekt ist auf dem ausgewählten Automatisierungs-Host nicht eingerichtet.",
@@ -31208,7 +31208,7 @@
     },
     "boot": {
       "androidGpu": "Android-Grafik",
-      "androidGpuDescription": "Renderer für virtuelle Android-Geräte, die Orca startet. „AVD-Einstellung“ folgt immer dem Grafikmodus des jeweiligen Geräts. „Automatisch“ ebenso, außer unter macOS: Dort wird die Host-GPU für Geräte verwendet, deren Modus automatisch oder nicht festgelegt ist.",
+      "androidGpuDescription": "Renderer für virtuelle Android-Geräte, die Kairo startet. „AVD-Einstellung“ folgt immer dem Grafikmodus des jeweiligen Geräts. „Automatisch“ ebenso, außer unter macOS: Dort wird die Host-GPU für Geräte verwendet, deren Modus automatisch oder nicht festgelegt ist.",
       "gpuAuto": "Automatisch",
       "gpuHost": "Host-GPU",
       "gpuAvd": "AVD-Einstellung",
@@ -31223,8 +31223,8 @@
       "keywordIos": "ios-simulator"
     },
     "control": {
-      "updateServer": "Aktualisiere Orca auf {{host}}, um dies zu verwenden.",
-      "updateOrca": "Starte Orca neu, um dies zu verwenden."
+      "updateServer": "Aktualisiere Kairo auf {{host}}, um dies zu verwenden.",
+      "updateOrca": "Starte Kairo neu, um dies zu verwenden."
     },
     "actions": {
       "more": "Weitere Aktionen",
@@ -31597,7 +31597,7 @@
         "notInstalled": "Angemeldet als @{{login}}. Installiere die Kairo-App in den Repositorys, in denen der Bot arbeiten darf.",
         "removeLastNote": "Über GitHub kann niemand dem Bot mehr Anfragen stellen. Seine GitHub-Zugriffsliste wird geleert. Nur der Besitzer kann GitHub wieder hinzufügen.",
         "removeNote": "Über diese GitHub-Verbindung kann niemand dem Bot mehr Anfragen stellen. Die zugehörige Zugriffsliste wird geleert. Die Kairo-App bleibt installiert.",
-        "removeOrgNote": "Personen in {{org}} können dem Bot auf GitHub keine Anfragen mehr stellen. Seine dortige GitHub-Zugriffsliste wird geleert. Die Orca-App bleibt dort installiert.",
+        "removeOrgNote": "Personen in {{org}} können dem Bot auf GitHub keine Anfragen mehr stellen. Seine dortige GitHub-Zugriffsliste wird geleert. Die Kairo-App bleibt dort installiert.",
         "removeConfirm": "Entfernen",
         "finishSetup": "Einrichtung abschließen",
         "orgDescription": "{{repos}} · angemeldet als @{{login}}",
@@ -33214,7 +33214,7 @@
         "handOffExpired": "Diese Übergabe ist abgelaufen oder wurde bereits verwendet. Versuche es erneut.",
         "tripExpired": "Slack wurde nicht abgeschlossen. Möglicherweise hat eine neuere Anmeldung sie ersetzt. Starte erneut.",
         "wrongAccount": "Diese Anmeldung wurde von einem anderen Kairo-Konto aus gestartet. Melde dich von diesem Konto aus erneut bei Slack an.",
-        "orcaLimit": "Orca kann diesem Slack-Workspace gerade keine weiteren Bots hinzufügen. Du kannst trotzdem nur diesen verbinden."
+        "orcaLimit": "Kairo kann diesem Slack-Workspace gerade keine weiteren Bots hinzufügen. Du kannst trotzdem nur diesen verbinden."
       },
       "howToAsk": "Erwähne <code>@{{name}}</code> in einem Kanal oder sende ihm eine Direktnachricht.",
       "handOff": {
@@ -33294,8 +33294,8 @@
       "setupTitle": "Slack einrichten",
       "orca": {
         "only": "Nur {{name}} verbinden",
-        "already": "{{workspace}} hat Orca bereits in Slack. Klicke dort auf „Zulassen“, um {{name}} hinzuzufügen.",
-        "waitingDetail": "Schließe den Vorgang in Slack ab. Wenn ein Admin Orca genehmigen muss, komm danach hierher zurück.",
+        "already": "{{workspace}} hat Kairo bereits in Slack. Klicke dort auf „Zulassen“, um {{name}} hinzuzufügen.",
+        "waitingDetail": "Schließe den Vorgang in Slack ab. Wenn ein Admin Kairo genehmigen muss, komm danach hierher zurück.",
         "continue": "In Slack fortfahren",
         "adding": "{{name}} wird zu Slack hinzugefügt…",
         "ownApproval": "Slack verlangt für {{name}} eine eigene Genehmigung."
@@ -34853,10 +34853,10 @@
       "signInFailure": {
         "unsupported": "Diese App wird noch nicht unterstützt.",
         "unavailable": "Diese App ist nicht erreichbar. Prüfe die Adresse und versuche es dann erneut.",
-        "privateSignInServer": "Der Anmeldeserver dieser App, {{origin}}, hat eine private Adresse. Orca blockiert das bei einer App mit öffentlicher Adresse.",
+        "privateSignInServer": "Der Anmeldeserver dieser App, {{origin}}, hat eine private Adresse. Kairo blockiert das bei einer App mit öffentlicher Adresse.",
         "noTool": "Dieser Bot hat dieses Tool nicht mehr.",
         "desktopOnly": "Melde dich in Kairo auf {{host}} an.",
-        "noKeyring": "Dieser Computer hat keinen System-Schlüsselbund, daher kann Orca hier keine Anmeldung speichern.",
+        "noKeyring": "Dieser Computer hat keinen System-Schlüsselbund, daher kann Kairo hier keine Anmeldung speichern.",
         "denied": "Der Zugriff wurde nicht erlaubt.",
         "expired": "Die Anmeldung ist abgelaufen. Versuche es erneut.",
         "couldNotSignIn": "Anmeldung nicht möglich. Versuche es erneut.",
@@ -35242,7 +35242,7 @@
         "appAlreadyLinked": "Diese {{service}}-App ist bereits auf einem anderen Computer verbunden. Trenne sie dort oder verwende eine separate App.",
         "manualGeneric": "Verbindung zu {{service}} fehlgeschlagen. Versuche es erneut.",
         "apiRefused": "{{service}} hat die Verbindung abgelehnt: {{reason}}",
-        "invalidEndpointSetting": "{{reason}} Korrigiere oder entferne diese Umgebungsvariable auf {{host}} und starte Orca dann neu.",
+        "invalidEndpointSetting": "{{reason}} Korrigiere oder entferne diese Umgebungsvariable auf {{host}} und starte Kairo dann neu.",
         "platformPolicy": "{{service}} hat diese App blockiert (Plattformrichtlinie).",
         "botFeatureDisabled": "Aktiviere die Bot-Funktion für diese App in der {{service}} Developer Console.",
         "network": "{{service}} konnte nicht erreicht werden (Netzwerk oder Proxy)."
@@ -35882,7 +35882,7 @@
     "auto": "Auto-Update",
     "policy": "Dein Team verwaltet Updates",
     "defaultOn": "Die neuesten Modelle früher erhalten",
-    "defaultOnBody": "Orca installiert Agenten-Updates, wo es möglich ist, oder erinnert dich daran.",
+    "defaultOnBody": "Kairo installiert Agenten-Updates, wo es möglich ist, oder erinnert dich daran.",
     "gotIt": "Verstanden",
     "turnOff": "Auto-Update ausschalten",
     "turnedOff": "Auto-Update ist ausgeschaltet",
@@ -36259,7 +36259,7 @@
       "noDeletions": "Keine Arbeitsbereiche wurden gelöscht",
       "notSavedDescription": "Es wurde nichts gelöscht und deine Regeln wurden nicht geändert.",
       "notSavedTitle": "Automatische Bereinigung konnte nicht aktiviert werden",
-      "partialError": "{{summary}}. Deine Regeln sind aktiv und bei der nächsten Ausführung versucht Orca, den Rest zu erledigen.",
+      "partialError": "{{summary}}. Deine Regeln sind aktiv und bei der nächsten Ausführung versucht Kairo, den Rest zu erledigen.",
       "unknownDescription": "Prüfe unter „Einstellungen > Arbeitsbereiche und Eingabe > Bereinigung von Arbeitsbereichen“, was gelöscht wurde.",
       "unknownTitle": "Bereinigung läuft möglicherweise noch"
     }
@@ -36285,8 +36285,8 @@
       "selected_one": "{{count}} von {{total}}",
       "selected_other": "{{count}} von {{total}}"
     },
-    "looseFilesAcrossDrives": "Orca konnte einige Dateien außerhalb von Git nicht laufwerksübergreifend verknüpfen. Öffne sie im Projektordner oder erstelle einen Arbeitsbereich auf demselben Laufwerk wie das Projekt.",
-    "looseFilesUnavailable": "Orca konnte einige Dateien außerhalb von Git nicht mit diesem Arbeitsbereich verknüpfen. Öffne sie im Projektordner.",
+    "looseFilesAcrossDrives": "Kairo konnte einige Dateien außerhalb von Git nicht laufwerksübergreifend verknüpfen. Öffne sie im Projektordner oder erstelle einen Arbeitsbereich auf demselben Laufwerk wie das Projekt.",
+    "looseFilesUnavailable": "Kairo konnte einige Dateien außerhalb von Git nicht mit diesem Arbeitsbereich verknüpfen. Öffne sie im Projektordner.",
     "memberOnOtherFilesystem": "„{{member}}“ liegt auf {{memberPlace}}, aber der Ordner dieses Arbeitsbereichs liegt auf {{rootPlace}}, wo sein Checkout nicht funktionieren würde. Wähle in den Einstellungen dieses Projekts einen Arbeitsbereichsordner auf {{memberPlace}} oder lass „{{member}}“ weg und versuche es dann erneut."
   },
   "orchestration": {
@@ -36403,7 +36403,7 @@
     }
   },
   "installedBundleReplaced": {
-    "reopen": "Starte Orca neu, um ein Fenster zu öffnen. Wenn du „Später“ wählst, läuft Orca ohne Fenster weiter.",
+    "reopen": "Starte Kairo neu, um ein Fenster zu öffnen. Wenn du „Später“ wählst, läuft Kairo ohne Fenster weiter.",
     "title": "Kairo wurde auf der Festplatte aktualisiert",
     "message": "Kairo wurde auf diesem Computer aktualisiert, während es lief.",
     "detailWithVersions": "Version {{installedVersion}} ist jetzt installiert, aber dieses Fenster führt noch {{runningVersion}} aus. Bis Kairo neu gestartet wird, lassen sich manche Bereiche und Dateien möglicherweise nicht öffnen.",
@@ -36528,14 +36528,14 @@
     "codexLoginExitedWithoutCode": "Die Codex-Anmeldung wurde mit unbekanntem Code beendet.",
     "codexAppServerTimedOut": "Die codex app-server-Sitzung hat {{limit}} überschritten.",
     "codexNoSignInLink": "Codex hat keinen Anmeldelink zurückgegeben.",
-    "codexLoginWithoutEmail": "Die Codex-Anmeldung wurde abgeschlossen, aber Orca konnte die E-Mail-Adresse des Kontos nicht ermitteln.",
-    "codexCustomProviderPinned": "Orca kann kein Codex-OAuth-Konto hinzufügen, solange ~/.codex/config.toml den benutzerdefinierten Provider {{provider}} festlegt. Verwende für diesen Provider weiterhin das systemstandardmäßige Konto oder entferne model_provider (oder setze es auf \"openai\"), bevor du ein OAuth-Konto hinzufügst. Orca hat deine Konfiguration unverändert gelassen.",
+    "codexLoginWithoutEmail": "Die Codex-Anmeldung wurde abgeschlossen, aber Kairo konnte die E-Mail-Adresse des Kontos nicht ermitteln.",
+    "codexCustomProviderPinned": "Kairo kann kein Codex-OAuth-Konto hinzufügen, solange ~/.codex/config.toml den benutzerdefinierten Provider {{provider}} festlegt. Verwende für diesen Provider weiterhin das systemstandardmäßige Konto oder entferne model_provider (oder setze es auf \"openai\"), bevor du ein OAuth-Konto hinzufügst. Kairo hat deine Konfiguration unverändert gelassen.",
     "claudeCommandExited": "Der Claude-Befehl wurde mit Code {{code}} beendet.",
     "claudeCommandExitedWithoutCode": "Der Claude-Befehl wurde mit unbekanntem Code beendet.",
     "claudeSignInDenied": "Die Claude-Anmeldung wurde abgelehnt. Versuche es bitte erneut.",
     "claudeSignInTimedOut": "Die Claude-Anmeldung hat zu lange gedauert.",
     "claudePastedCodeRejected": "Claude hat diesen Code nicht akzeptiert. Starte die Anmeldung erneut.",
-    "claudeLoginWithoutEmail": "Die Claude-Anmeldung wurde abgeschlossen, aber Orca konnte die E-Mail-Adresse des Kontos nicht ermitteln.",
+    "claudeLoginWithoutEmail": "Die Claude-Anmeldung wurde abgeschlossen, aber Kairo konnte die E-Mail-Adresse des Kontos nicht ermitteln.",
     "gitAmInProgress": "Schließe das laufende git am ab oder brich es ab, bevor du committest.",
     "noMergeInProgress": "Es läuft kein Merge.",
     "rebaseStateChanged": "Der Rebase-Status hat sich während der Prüfung geändert.",
@@ -36569,7 +36569,7 @@
     "chatCopyAfterRewind": "Sende eine Nachricht, nachdem du diesen Chat zurückgespult hast, und öffne ihn dann in einem Terminal.",
     "piDialogTooLarge": "Pi hat einen Dialog angefordert, der zu groß war oder das Limit für offene Dialoge überschritt, daher hat Kairo ihn abgebrochen.",
     "workspacePortInvalidTarget": "Ungültiger Prozess oder Port.",
-    "workspacePortCannotStopSelf": "Orca kann seinen eigenen Prozess nicht stoppen.",
+    "workspacePortCannotStopSelf": "Kairo kann seinen eigenen Prozess nicht stoppen.",
     "workspacePortOwnershipTimeout": "Bei der Prüfung der Port-Zugehörigkeit ist eine Zeitüberschreitung aufgetreten. Scanne erneut und versuche es noch einmal.",
     "workspacePortNotListening": "An diesem Port lauscht kein Prozess mehr.",
     "workspacePortLocalOwnedOnly": "Hier können nur lokale Prozesse gestoppt werden, die dem Arbeitsbereich gehören.",
@@ -36694,22 +36694,22 @@
     "liveStatusFailedTitleCount": "Live-Status für {{n}} Agenten konnte nicht aktiviert werden",
     "liveStatusFailedBody": "Behebe den Syntaxfehler in der <file>{{agent}}-Einstellungsdatei</file> und versuche es erneut.",
     "liveStatusFailedBodyMany": "Behebe die Syntaxfehler in ihren <file>Einstellungsdateien</file> und versuche es erneut.",
-    "failedPermission": "Orca hat keine Berechtigung, die <file>{{agent}}-Einstellungsdatei</file> zu ändern.",
-    "failedPermissionMany": "Orca hat keine Berechtigung, ihre <file>Einstellungsdateien</file> zu ändern.",
-    "failedRead": "Orca konnte die <file>{{agent}}-Einstellungsdatei</file> nicht lesen.",
-    "failedReadMany": "Orca konnte ihre <file>Einstellungsdateien</file> nicht lesen.",
+    "failedPermission": "Kairo hat keine Berechtigung, die <file>{{agent}}-Einstellungsdatei</file> zu ändern.",
+    "failedPermissionMany": "Kairo hat keine Berechtigung, ihre <file>Einstellungsdateien</file> zu ändern.",
+    "failedRead": "Kairo konnte die <file>{{agent}}-Einstellungsdatei</file> nicht lesen.",
+    "failedReadMany": "Kairo konnte ihre <file>Einstellungsdateien</file> nicht lesen.",
     "failedDiskFull": "Dein Datenträger ist voll.",
-    "failedNotFound": "Orca konnte {{agent}} auf diesem Computer nicht finden.",
+    "failedNotFound": "Kairo konnte {{agent}} auf diesem Computer nicht finden.",
     "failedVersion": "Diese {{agent}}-Version unterstützt den Live-Status nicht.",
-    "failedSave": "Orca konnte deine Einstellungen nicht speichern.",
+    "failedSave": "Kairo konnte deine Einstellungen nicht speichern.",
     "noticeTitle": "Live-Agentenstatus ist aktiviert",
-    "noticeBody": "Orca hat CLI-Hooks eingerichtet, damit du siehst, wann Agenten arbeiten, auf deine Eingabe warten oder fertig sind.",
+    "noticeBody": "Kairo hat CLI-Hooks eingerichtet, damit du siehst, wann Agenten arbeiten, auf deine Eingabe warten oder fertig sind.",
     "noticeSettingsLink": "Einstellungen › Agenten",
     "turnOff": "Deaktivieren",
     "gotIt": "Verstanden"
   },
   "links": {
-    "openRequestFailed": "Orca konnte das nicht öffnen. Erneut versuchen."
+    "openRequestFailed": "Kairo konnte das nicht öffnen. Erneut versuchen."
   },
   "repoClone": {
     "guidance": {
@@ -36728,38 +36728,38 @@
   "wslDriveWorktreeMove": {
     "filesAndMore": "{{names}} und {{more}} weitere",
     "card": {
-      "text": "{{count}} Arbeitsbereiche dieses Projekts befinden sich in {{distro}}, wo Git for Windows sie nicht nutzen kann. Orca kann sie auf deinem Windows-Laufwerk neu erstellen und dieses Projekt auf Git for Windows umstellen. Die alten Ordner bleiben auf der Festplatte; Orca löscht nichts darin.",
+      "text": "{{count}} Arbeitsbereiche dieses Projekts befinden sich in {{distro}}, wo Git for Windows sie nicht nutzen kann. Kairo kann sie auf deinem Windows-Laufwerk neu erstellen und dieses Projekt auf Git for Windows umstellen. Die alten Ordner bleiben auf der Festplatte; Kairo löscht nichts darin.",
       "togetherOnly": "Sie müssen alle gemeinsam verschoben werden, und bei diesen geht das noch nicht:",
       "move": "Auf Windows verschieben…",
       "checkAgain": "Erneut prüfen",
-      "distroStopped": "{{distro}} läuft nicht, daher kann Orca die Arbeitsbereiche dieses Projekts darin nicht prüfen.",
-      "distroUnknown": "Orca kann nicht feststellen, ob {{distro}} läuft, daher wurden die Arbeitsbereiche dieses Projekts darin nicht geprüft.",
-      "recordsUnreadable": "Orca konnte die Worktree-Einträge dieses Repositorys nicht lesen, daher kann nichts verschoben werden.",
-      "text_one": "Ein Arbeitsbereich dieses Projekts befindet sich in {{distro}}, wo Git for Windows ihn nicht nutzen kann. Orca kann ihn auf deinem Windows-Laufwerk neu erstellen und dieses Projekt auf Git for Windows umstellen. Der alte Ordner bleibt auf der Festplatte; Orca löscht nichts darin.",
-      "text_other": "{{count}} Arbeitsbereiche dieses Projekts befinden sich in {{distro}}, wo Git for Windows sie nicht nutzen kann. Orca kann sie auf deinem Windows-Laufwerk neu erstellen und dieses Projekt auf Git for Windows umstellen. Die alten Ordner bleiben auf der Festplatte; Orca löscht nichts darin.",
+      "distroStopped": "{{distro}} läuft nicht, daher kann Kairo die Arbeitsbereiche dieses Projekts darin nicht prüfen.",
+      "distroUnknown": "Kairo kann nicht feststellen, ob {{distro}} läuft, daher wurden die Arbeitsbereiche dieses Projekts darin nicht geprüft.",
+      "recordsUnreadable": "Kairo konnte die Worktree-Einträge dieses Repositorys nicht lesen, daher kann nichts verschoben werden.",
+      "text_one": "Ein Arbeitsbereich dieses Projekts befindet sich in {{distro}}, wo Git for Windows ihn nicht nutzen kann. Kairo kann ihn auf deinem Windows-Laufwerk neu erstellen und dieses Projekt auf Git for Windows umstellen. Der alte Ordner bleibt auf der Festplatte; Kairo löscht nichts darin.",
+      "text_other": "{{count}} Arbeitsbereiche dieses Projekts befinden sich in {{distro}}, wo Git for Windows sie nicht nutzen kann. Kairo kann sie auf deinem Windows-Laufwerk neu erstellen und dieses Projekt auf Git for Windows umstellen. Die alten Ordner bleiben auf der Festplatte; Kairo löscht nichts darin.",
       "notYet": "Er kann noch nicht verschoben werden:",
-      "gitTooOld": "Dieses Projekt hat Arbeitsbereiche in seiner WSL-Distribution. Um sie auf dein Windows-Laufwerk zu verschieben, benötigt Orca Git for Windows 2.33 oder neuer, und dieser Computer hat {{version}}. Aktualisiere Git for Windows und prüfe dann erneut.",
-      "onWindowsGit_one": "Ein Arbeitsbereich dieses Projekts befindet sich in {{distro}}, wo Git for Windows ihn nicht nutzen kann. Orca kann ihn auf deinem Windows-Laufwerk neu erstellen. Der alte Ordner bleibt auf der Festplatte; Orca löscht nichts darin.",
-      "onWindowsGit_other": "{{count}} Arbeitsbereiche dieses Projekts befinden sich in {{distro}}, wo Git for Windows sie nicht nutzen kann. Orca kann sie auf deinem Windows-Laufwerk neu erstellen. Die alten Ordner bleiben auf der Festplatte; Orca löscht nichts darin.",
+      "gitTooOld": "Dieses Projekt hat Arbeitsbereiche in seiner WSL-Distribution. Um sie auf dein Windows-Laufwerk zu verschieben, benötigt Kairo Git for Windows 2.33 oder neuer, und dieser Computer hat {{version}}. Aktualisiere Git for Windows und prüfe dann erneut.",
+      "onWindowsGit_one": "Ein Arbeitsbereich dieses Projekts befindet sich in {{distro}}, wo Git for Windows ihn nicht nutzen kann. Kairo kann ihn auf deinem Windows-Laufwerk neu erstellen. Der alte Ordner bleibt auf der Festplatte; Kairo löscht nichts darin.",
+      "onWindowsGit_other": "{{count}} Arbeitsbereiche dieses Projekts befinden sich in {{distro}}, wo Git for Windows sie nicht nutzen kann. Kairo kann sie auf deinem Windows-Laufwerk neu erstellen. Die alten Ordner bleiben auf der Festplatte; Kairo löscht nichts darin.",
       "driveBlocked": "Git for Windows kann diese Arbeitsbereiche auf deinem Windows-Laufwerk noch nicht übernehmen, daher kann nichts verschoben werden:",
       "onDrive": "Diese Arbeitsbereiche befinden sich bereits auf deinem Windows-Laufwerk. Beim Verschieben werden sie auf Git for Windows umgestellt: {{paths}}"
     },
-    "failed": "Orca konnte diese Arbeitsbereiche nicht verschieben.",
+    "failed": "Kairo konnte diese Arbeitsbereiche nicht verschieben.",
     "confirm": {
       "title": "{{count}} Arbeitsbereiche auf Windows verschieben?",
-      "what": "Orca erstellt diese Arbeitsbereiche in den neuen Ordnern neu, stellt dieses Projekt auf Git for Windows um und startet dann neu.",
+      "what": "Kairo erstellt diese Arbeitsbereiche in den neuen Ordnern neu, stellt dieses Projekt auf Git for Windows um und startet dann neu.",
       "noBranch": "Kein Branch, bei {{commit}}",
       "from": "Von: {{path}}",
       "to": "Nach: {{path}}",
       "ignoredFiles": "Diese ignorierten Dateien werden nicht kopiert und existieren nur im alten Ordner:",
       "together": "Sie werden gemeinsam verschoben: Kann einer nicht neu erstellt werden, kehren alle in ihre alten Ordner zurück und das Projekt bleibt bei WSL-Git.",
-      "oldFolders": "Die alten Ordner bleiben in {{distro}}, und Orca löscht nichts darin. Die Branches sind danach nur noch in den neuen Ordnern ausgecheckt.",
+      "oldFolders": "Die alten Ordner bleiben in {{distro}}, und Kairo löscht nichts darin. Die Branches sind danach nur noch in den neuen Ordnern ausgecheckt.",
       "terminals": "Terminals in diesen Arbeitsbereichen werden geschlossen und alles, was darin läuft, wird beendet. Ihre Tabs öffnen sich in den neuen Ordnern erneut.",
       "wslGit": "Git in WSL-Terminals kann die neuen Ordner nicht nutzen.",
       "nested": "Diese Checkouts befinden sich in einem alten Ordner und bleiben dort: {{paths}}",
       "closedChats": "{{count}} geschlossene Chats bleiben im Verlauf, aber du kannst sie im neuen Ordner möglicherweise nicht fortsetzen: {{names}}",
-      "chatsUnreadable": "Orca konnte nicht alle gespeicherten Chats lesen. Geschlossene Chats bleiben im Verlauf, aber du kannst sie im neuen Ordner möglicherweise nicht fortsetzen.",
-      "unsettled": "Git wurde mittendrin gestoppt. Orca startet neu und schließt dann das Verschieben ab oder bringt alle Arbeitsbereiche an ihren alten Ort zurück.",
+      "chatsUnreadable": "Kairo konnte nicht alle gespeicherten Chats lesen. Geschlossene Chats bleiben im Verlauf, aber du kannst sie im neuen Ordner möglicherweise nicht fortsetzen.",
+      "unsettled": "Git wurde mittendrin gestoppt. Kairo startet neu und schließt dann das Verschieben ab oder bringt alle Arbeitsbereiche an ihren alten Ort zurück.",
       "move": "Verschieben und neu starten",
       "moving": "Wird verschoben…",
       "restarting": "Wird neu gestartet…",
@@ -36767,7 +36767,7 @@
       "title_other": "{{count}} Arbeitsbereiche auf Windows verschieben?",
       "closedChats_one": "Ein geschlossener Chat bleibt im Verlauf, aber du kannst ihn im neuen Ordner möglicherweise nicht fortsetzen: {{names}}",
       "closedChats_other": "{{count}} geschlossene Chats bleiben im Verlauf, aber du kannst sie im neuen Ordner möglicherweise nicht fortsetzen: {{names}}",
-      "whatOnWindowsGit": "Orca erstellt diese Arbeitsbereiche in den neuen Ordnern neu und startet dann neu.",
+      "whatOnWindowsGit": "Kairo erstellt diese Arbeitsbereiche in den neuen Ordnern neu und startet dann neu.",
       "togetherOnWindowsGit": "Sie werden gemeinsam verschoben: Kann einer nicht neu erstellt werden, kehren alle in ihre alten Ordner zurück.",
       "onDrive": "Diese Arbeitsbereiche bleiben, wo sie sind, und werden auf Git for Windows umgestellt: {{paths}}. Git in WSL-Terminals funktioniert nur noch bei denen auf demselben Laufwerk wie das Projekt."
     },
@@ -36775,7 +36775,7 @@
       "copied": "Pfad kopiert",
       "copyFailed": "Der Pfad konnte nicht kopiert werden",
       "moved": "{{count}} Arbeitsbereiche befinden sich jetzt auf deinem Windows-Laufwerk, und dieses Projekt nutzt Git for Windows.",
-      "lineEndingsNotSet": "Orca konnte core.autocrlf im Repository dieses Projekts nicht setzen. Git in WSL-Terminals zeigt deshalb möglicherweise jede Datei als geändert an. Führe dort git config core.autocrlf true aus, um das zu beheben.",
+      "lineEndingsNotSet": "Kairo konnte core.autocrlf im Repository dieses Projekts nicht setzen. Git in WSL-Terminals zeigt deshalb möglicherweise jede Datei als geändert an. Führe dort git config core.autocrlf true aus, um das zu beheben.",
       "oldFolders": "Die alten Ordner befinden sich noch in {{distro}}. Die Branches sind jetzt nur noch in den neuen Ordnern ausgecheckt.",
       "ignoredFilesEnv": "Einige ignorierte Dateien existieren nur in den alten Ordnern. Kopiere die, die du brauchst, zum Beispiel .env.",
       "ignoredFiles": "Einige ignorierte Dateien existieren nur in den alten Ordnern. Kopiere die, die du brauchst.",
@@ -36788,37 +36788,37 @@
     "blocker": {
       "uncommittedChanges": "Hat nicht committete Änderungen. Committe oder stashe sie zuerst.",
       "operationInProgress": "Ein {{operation}} läuft gerade. Schließe ihn zuerst ab oder brich ihn ab.",
-      "hiddenChanges": "Git ist angewiesen, Änderungen an {{path}} zu ignorieren, daher kann Orca nicht erkennen, ob sich etwas geändert hat.",
+      "hiddenChanges": "Git ist angewiesen, Änderungen an {{path}} zu ignorieren, daher kann Kairo nicht erkennen, ob sich etwas geändert hat.",
       "unsavedCommits": "Der letzte Commit ist auf keinem Branch. Erstelle zuerst einen Branch dafür.",
       "noCommit": "Hat noch keinen Commit.",
       "locked": "Mit git worktree lock gesperrt. Entsperre ihn zuerst.",
       "worktreeInside": "Ein anderer Arbeitsbereich befindet sich in seinem Ordner: {{path}}.",
       "folderMissing": "Der Ordner ist weg.",
-      "folderUnreadable": "Orca konnte den Ordner nicht lesen.",
+      "folderUnreadable": "Kairo konnte den Ordner nicht lesen.",
       "otherRepo": "Der Ordner gehört zu einem anderen Repository.",
-      "submodules": "Verwendet Submodule, die Orca noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
-      "lfs": "Verwendet Git LFS, das Orca noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
-      "contentFilter": "Verwendet einen Git-Inhaltsfilter, den Orca noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
-      "sparseCheckout": "Verwendet Sparse-Checkout, den Orca noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
-      "worktreeConfig": "Hat eigene Git-Einstellungen, die Orca noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
+      "submodules": "Verwendet Submodule, die Kairo noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
+      "lfs": "Verwendet Git LFS, das Kairo noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
+      "contentFilter": "Verwendet einen Git-Inhaltsfilter, den Kairo noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
+      "sparseCheckout": "Verwendet Sparse-Checkout, den Kairo noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
+      "worktreeConfig": "Hat eigene Git-Einstellungen, die Kairo noch nicht verschieben kann. Entferne diesen Arbeitsbereich, um fortzufahren.",
       "nameNotAllowed": "Windows erlaubt diesen Dateinamen nicht: {{path}}.",
       "namesDifferByCase": "Windows kann nicht sowohl {{first}} als auch {{second}} beibehalten: Sie unterscheiden sich nur in Groß- und Kleinschreibung.",
       "symlinks": "Git for Windows kann auf diesem Computer keine symbolischen Links erstellen: {{path}}.",
       "executableFile": "{{path}} ist als ausführbar markiert. Windows kann das nicht beibehalten, daher würde Git die Datei als geändert anzeigen. Um sie trotzdem zu verschieben, deaktiviere core.fileMode in diesem Repository und prüfe dann erneut.",
       "pathTooLong": "Der neue Pfad wäre zu lang für Windows: {{path}}.",
       "targetNotOnDrive": "Neue Arbeitsbereiche dieses Projekts werden nicht auf einem Windows-Laufwerk angelegt. Ändere zuerst den Ordner in den Projekteinstellungen.",
-      "noFreeFolder": "Orca hat keinen freien Ordnernamen dafür gefunden.",
-      "checkFailed": "Orca konnte die Prüfung nicht abschließen.",
-      "checkFailedGit": "Orca konnte die Prüfung nicht abschließen. Meldung von Git: {{detail}}"
+      "noFreeFolder": "Kairo hat keinen freien Ordnernamen dafür gefunden.",
+      "checkFailed": "Kairo konnte die Prüfung nicht abschließen.",
+      "checkFailedGit": "Kairo konnte die Prüfung nicht abschließen. Meldung von Git: {{detail}}"
     },
     "closeChatsFirst": "Schließe zuerst diese Chats: {{names}}.",
     "untitledChat": "Unbenannter Chat",
     "result": {
       "changed": "Seit der Prüfung hat sich etwas geändert, daher wurde nichts verschoben.",
       "agentOpen": "Ein Agent läuft oder schläft in einem dieser Arbeitsbereiche. Schließe ihn zuerst.",
-      "pauseFailed": "Orca konnte die Terminals nicht schließen, daher wurde nichts verschoben.",
-      "savedDataConflict": "Orca hat unterschiedliche gespeicherte Daten für den alten und neuen Ordner von {{path}}, daher wurde nichts verschoben.",
-      "movePending": "Ein früheres Verschieben wird abgeschlossen, wenn Orca neu startet.",
+      "pauseFailed": "Kairo konnte die Terminals nicht schließen, daher wurde nichts verschoben.",
+      "savedDataConflict": "Kairo hat unterschiedliche gespeicherte Daten für den alten und neuen Ordner von {{path}}, daher wurde nichts verschoben.",
+      "movePending": "Ein früheres Verschieben wird abgeschlossen, wenn Kairo neu startet.",
       "gitTooOld": "Dieses Git for Windows ist zu alt, um Arbeitsbereiche zu verschieben. Aktualisiere es auf 2.33 oder neuer.",
       "incomplete": "Git hat {{path}} neu erstellt, aber die Dateien weichen vom Commit ab.",
       "gitRefused": "Git konnte {{path}} nicht neu erstellen. Meldung von Git: {{detail}}",
@@ -36830,17 +36830,17 @@
       "noneMoved": "Kein Arbeitsbereich wurde verschoben."
     },
     "left": {
-      "branch": "Orca hat das Verschieben rückgängig gemacht, konnte {{branch}} aber nicht an {{path}} zurückgeben, weil inzwischen ein Ordner geändert wurde. Das Projekt bleibt bei WSL-Git.",
-      "noBranch": "Orca konnte das Verschieben von {{path}} nicht vollständig rückgängig machen, weil inzwischen ein Ordner geändert wurde. Das Projekt bleibt bei WSL-Git.",
+      "branch": "Kairo hat das Verschieben rückgängig gemacht, konnte {{branch}} aber nicht an {{path}} zurückgeben, weil inzwischen ein Ordner geändert wurde. Das Projekt bleibt bei WSL-Git.",
+      "noBranch": "Kairo konnte das Verschieben von {{path}} nicht vollständig rückgängig machen, weil inzwischen ein Ordner geändert wurde. Das Projekt bleibt bei WSL-Git.",
       "newFolder": "Der neue Ordner ist noch vorhanden: {{path}}. Um ihn zu entfernen, committe oder kopiere zuerst, was du brauchst, und führe dann „git worktree remove“ mit Git for Windows aus.",
       "newFolderGone": "Unter {{path}} ist kein neuer Ordner mehr vorhanden.",
       "switchBack": "Um {{branch}} im alten Ordner weiterzuverwenden, führe dort „git switch {{branch}}“ aus, sobald kein anderer Ordner ihn mehr nutzt.",
-      "branchOnWindowsGit": "Orca hat das Verschieben rückgängig gemacht, konnte {{branch}} aber nicht an {{path}} zurückgeben, weil inzwischen ein Ordner geändert wurde.",
-      "noBranchOnWindowsGit": "Orca konnte das Verschieben von {{path}} nicht vollständig rückgängig machen, weil inzwischen ein Ordner geändert wurde.",
-      "keptNewFolder": "Orca hat das Verschieben von {{path}} rückgängig gemacht, den neuen Ordner aber behalten, weil Dateien darin hinzugefügt oder geändert wurden oder in Gebrauch waren."
+      "branchOnWindowsGit": "Kairo hat das Verschieben rückgängig gemacht, konnte {{branch}} aber nicht an {{path}} zurückgeben, weil inzwischen ein Ordner geändert wurde.",
+      "noBranchOnWindowsGit": "Kairo konnte das Verschieben von {{path}} nicht vollständig rückgängig machen, weil inzwischen ein Ordner geändert wurde.",
+      "keptNewFolder": "Kairo hat das Verschieben von {{path}} rückgängig gemacht, den neuen Ordner aber behalten, weil Dateien darin hinzugefügt oder geändert wurden oder in Gebrauch waren."
     },
     "first": {
-      "distroMissing": "Orca kann {{distro}} nicht finden, daher kann es diese Arbeitsbereiche nicht verschieben: {{paths}}. Stelle {{distro}} wieder bereit. Wenn es endgültig weg ist, stelle „Projektlaufzeitumgebung“ oben auf Windows um.",
+      "distroMissing": "Kairo kann {{distro}} nicht finden, daher kann es diese Arbeitsbereiche nicht verschieben: {{paths}}. Stelle {{distro}} wieder bereit. Wenn es endgültig weg ist, stelle „Projektlaufzeitumgebung“ oben auf Windows um.",
       "paused": "Das Verschieben von Arbeitsbereichen aus WSL ist derzeit pausiert. Es wurde nichts geändert: {{paths}}",
       "text": "Diese Arbeitsbereiche befinden sich in {{distro}}, wo Git for Windows sie nicht nutzen kann: {{paths}}",
       "check": "Prüfen, ob sie verschoben werden können"
@@ -36848,8 +36848,8 @@
     "unknown": {
       "folder": "Neue Arbeitsbereiche dieses Projekts sollen in WSL angelegt werden. Wähle zuerst unter „Worktree-Speicherort“ einen Ordner auf einem Windows-Laufwerk.",
       "gitMissing": "Git for Windows ist nicht installiert. Installiere es von git-scm.com und prüfe dann erneut.",
-      "recordsUnreadable": "Orca konnte die Worktree-Einträge dieses Repositorys unter {{path}} nicht lesen. Stelle sicher, dass der Ordner erreichbar ist, und prüfe dann erneut.",
-      "failed": "Orca konnte nicht prüfen, ob dieses Projekt Arbeitsbereiche in WSL hat."
+      "recordsUnreadable": "Kairo konnte die Worktree-Einträge dieses Repositorys unter {{path}} nicht lesen. Stelle sicher, dass der Ordner erreichbar ist, und prüfe dann erneut.",
+      "failed": "Kairo konnte nicht prüfen, ob dieses Projekt Arbeitsbereiche in WSL hat."
     }
   },
   "startPage": {
@@ -36858,7 +36858,7 @@
     "messageContact": "Nachricht an {{name}}",
     "contactAway": "{{name}} kann gerade nicht chatten.",
     "notSaid": "{{name}} konnte nicht erreicht werden. Versuche es erneut.",
-    "keptAsDraft": "Das hat nicht geklappt. Orca hat es als Entwurf behalten.",
+    "keptAsDraft": "Das hat nicht geklappt. Kairo hat es als Entwurf behalten.",
     "openTerminal": "Terminal öffnen",
     "openAgent": "{{agent}} öffnen",
     "createWorkspace": "Arbeitsbereich erstellen",

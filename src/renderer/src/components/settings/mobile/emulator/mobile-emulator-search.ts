@@ -32,7 +32,7 @@ export const getMobileEmulatorSearchEntries = createLocalizedCatalog(() => [
       ['auto.components.settings.mobile.emulator.search.bec7231663', 'ipad'],
       ['auto.components.settings.mobile.emulator.search.7c5a8a2bee', 'xcode'],
       ['auto.components.settings.mobile.emulator.search.84e5706975', 'serve-sim'],
-      ['auto.components.settings.mobile.emulator.search.d4b7833894', 'orca cli'],
+      ['auto.components.settings.mobile.emulator.search.d4b7833894', 'kairo cli'],
       ['auto.components.settings.mobile.emulator.search.9353854ff3', 'kairo emulator'],
       ['auto.components.settings.mobile.emulator.search.ac0a985873', 'emulator skill'],
       ['auto.components.settings.mobile.emulator.search.1ad6fb6230', 'default device'],

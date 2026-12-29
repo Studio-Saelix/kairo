@@ -122,7 +122,7 @@ function isOnOtherHost(
   )
 }
 
-/** Repair on the user's click: the pair rewrite where Orca runs Git for Windows, else Git's own. */
+/** Repair on the user's click: the pair rewrite where Kairo runs Git for Windows, else Git's own. */
 export async function repairWslDriveProjectWorktreesForRuntime(
   deps: ConvertedWorktreeLinkDeps,
   request: WslDriveProjectWorktreeRepairRequest

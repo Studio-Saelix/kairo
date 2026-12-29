@@ -148,7 +148,7 @@ export class RuntimeHostPart implements RuntimeHost {
       : this.inputs.getPairedDeviceName(deviceId)
   }
 
-  /** The Orca account a paired device says it is signed in to; null when it named none. */
+  /** The Kairo account a paired device says it is signed in to; null when it named none. */
   readonly pairedDeviceAccount: PairedDeviceAccountLookup = (...args) =>
     this.inputs.getPairedDeviceAccount(...args)
 

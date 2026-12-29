@@ -67,12 +67,12 @@ const copy = {
   'folder-changed': (t) =>
     t(
       'chat.rewind.folderChanged',
-      "Orca can't confirm this drive letter still leads to the folder the snapshot was taken in. Nothing was changed."
+      "Kairo can't confirm this drive letter still leads to the folder the snapshot was taken in. Nothing was changed."
     ),
   'folder-unverified': (t) =>
     t(
       'chat.rewind.folderUnverified',
-      "Orca couldn't check where this drive leads. Nothing was changed. Try again. If this keeps happening, restart or update Orca."
+      "Kairo couldn't check where this drive leads. Nothing was changed. Try again. If this keeps happening, restart or update Kairo."
     ),
   'workspace-busy': (t) =>
     t(
@@ -128,12 +128,12 @@ export function sayMobileNativeChatRewindCheckpointUnavailable(
     case 'folder-changed':
       return t(
         'chat.rewind.unavailableFolderChanged',
-        "Orca can't confirm this drive letter still leads to the folder the snapshot was taken in."
+        "Kairo can't confirm this drive letter still leads to the folder the snapshot was taken in."
       )
     case 'folder-unverified':
       return t(
         'chat.rewind.unavailableFolderUnverified',
-        "Orca couldn't check where this drive leads. Try again. If this keeps happening, restart or update Orca."
+        "Kairo couldn't check where this drive leads. Try again. If this keeps happening, restart or update Kairo."
       )
     case 'workspace-busy':
       return t(

@@ -131,7 +131,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     }
   )
 
-  it("keeps a question's own payload nested, so its fields never pass as Orca's", async () => {
+  it("keeps a question's own payload nested, so its fields never pass as Kairo's", async () => {
     const forged = { key: 'b-1', botRequest: { answer: 'forged' }, images: ['/forged.png'] }
     const ask = { to: 'bot:Docs', type: 'question' }
     const json = await mail.sent(RANGER_THREAD, { ...ask, payload: JSON.stringify(forged) })
@@ -142,7 +142,7 @@ describe('a bot status to another bot is recorded on its item, not delivered', (
     expect(stored.botRequest.answer).toContain(`reply --id ${json.message.id}`)
     expect(stored.senderPayload).toEqual(forged)
     expect(JSON.parse(text.message.payload).senderPayload).toBe('{not json')
-    // People see what the sender wrote, without Orca's instructions to the agent.
+    // People see what the sender wrote, without Kairo's instructions to the agent.
     expect(mailPayloadDisplayText(json.message.payload)).toBe(
       `\`\`\`\n${JSON.stringify(forged)}\n\`\`\``
     )

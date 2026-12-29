@@ -232,7 +232,7 @@ async function followUp(
     state: () => db.workerDispatches.getWorkerDispatch(dispatch.id)?.state,
     failStart: () =>
       db.workerDispatches.failWorkerStart(dispatch.id, 'agent_readiness', 'its agent exited'),
-    /** Orca restarts here: the next runtime settles the start and tells its coordinator. */
+    /** Kairo restarts here: the next runtime settles the start and tells its coordinator. */
     restart: () => {
       const next = { getRuntimeId: () => 'next-runtime', notifyMessageArrived: () => {} }
       settleRestartCutStart(db, dispatch.id, next)

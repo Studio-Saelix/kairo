@@ -17,7 +17,7 @@ function hasParentTraversalSegment(filePath: string): boolean {
   return filePath.split(/[\\/]/).includes('..')
 }
 
-/** Return the path when a Read may name this chat's own saved conversation: a copy, in Orca's private
+/** Return the path when a Read may name this chat's own saved conversation: a copy, in Kairo's private
  *  folder, of what the chat already holds. Any chat that has one, and its helpers, may read it. */
 export function candidateOwnContextSnapshotPath(
   toolName: string,

@@ -164,7 +164,7 @@ async function removeOnWindows(): Promise<string> {
 describe.skipIf(process.platform === 'win32')(
   'a WSL host takes over a skill installed from Windows',
   () => {
-    it('keeps the folder on a Windows Remove when Orca stopped before dropping its receipt', async () => {
+    it('keeps the folder on a Windows Remove when Kairo stopped before dropping its receipt', async () => {
       await install(windows, 'Ubuntu')
       await handOver(async () => {
         await install(linux)

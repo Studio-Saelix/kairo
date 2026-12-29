@@ -180,7 +180,7 @@ export async function callAgentLaunch(
   ) {
     throw new RuntimeClientError(
       'incompatible_runtime',
-      'This Orca host cannot start OpenCode 2 on a chosen model. Update Orca on the execution host, or omit --model.'
+      'This Kairo host cannot start OpenCode 2 on a chosen model. Update Kairo on the execution host, or omit --model.'
     )
   }
   if (

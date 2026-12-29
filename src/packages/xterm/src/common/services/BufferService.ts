@@ -114,7 +114,7 @@ export class BufferService extends Disposable implements IBufferService {
         }
       }
 
-      // Orca: compact the line that just scrolled off the viewport into scrollback.
+      // Kairo: compact the line that just scrolled off the viewport into scrollback.
       if (!append && buffer.ybase > 0) {
         (buffer.lines.get(buffer.ybase - 1) as BufferLine | undefined)?.compact();
       }

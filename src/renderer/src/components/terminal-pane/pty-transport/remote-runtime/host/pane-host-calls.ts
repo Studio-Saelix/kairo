@@ -50,7 +50,7 @@ export class PaneHostCalls {
     timeoutMs?: number
   ): Promise<TResult> => this.send(method, params, timeoutMs)
 
-  /** Recovery on its own must not start a WSL host Orca stopped idle; only the user's gesture may. */
+  /** Recovery on its own must not start a WSL host Kairo stopped idle; only the user's gesture may. */
   readonly callForRecovery = async <TResult>(
     method: string,
     params?: unknown,

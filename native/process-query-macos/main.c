@@ -2,7 +2,7 @@
  * orca-process-query: minimal out-of-process macOS sysctl/libproc reader.
  *
  * Isolates KERN_PROC / KERN_PROCARGS2 / PROC_PIDVNODEPATHINFO / proc_pidpath
- * from Electron main, Orca Agents daemon, orca-terminal-host, and orca-sidecar
+ * from Electron main, Kairo Agents daemon, orca-terminal-host, and orca-sidecar
  * so a stalled FUSE/NFS mount that pins a kernel syscall in uninterruptible
  * sleep (U state) can never make the host process unkillable (#72050) and
  * decouples macOS process observation from node-pty (#72644).

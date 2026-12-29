@@ -23,7 +23,7 @@ export function discordPlaceOf(asker: ConnectorAsker): string | null {
 export function threadReadCommand(source: ConnectorSource, asker: ConnectorAsker): string | null {
   if (source === 'slack') {
     const thread = slackThreadOf(asker)
-    return thread ? `orca slack read ${thread.thread}` : null
+    return thread ? `kairo slack read ${thread.thread}` : null
   }
   if (source === 'discord') {
     const place = discordPlaceOf(asker)

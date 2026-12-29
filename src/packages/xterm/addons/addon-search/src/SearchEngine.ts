@@ -45,12 +45,12 @@ const enum Constants {
   NON_WORD_CHARACTERS = ' ~!@#$%^&*()+`-=[]{}|\\;:"\',./<>?'
 }
 
-// Orca: İ (U+0130) is the one character whose toLowerCase() is longer (i + U+0307), which moved
+// Kairo: İ (U+0130) is the one character whose toLowerCase() is longer (i + U+0307), which moved
 // every match after it off the buffer columns. Folding it to i keeps the lowercase line as long.
 function toLowerCaseSameLength(text: string): string {
   const lower = text.toLowerCase();
   const folded = lower.length === text.length ? lower : text.replace(/\u0130/g, 'i').toLowerCase();
-  // Orca: the Σ in ΚΟΣ lowercases to ς on its own but σ in ΚΟΣΜΟΣ.
+  // Kairo: the Σ in ΚΟΣ lowercases to ς on its own but σ in ΚΟΣΜΟΣ.
   return folded.includes('\u03c2') ? folded.replace(/\u03c2/g, '\u03c3') : folded;
 }
 
@@ -246,7 +246,7 @@ export class SearchEngine {
       }
     }
     if (!result && prevSelectedPos) {
-      // Orca: wrap through the selection's whole line. Reverse search reads it only at its first row.
+      // Kairo: wrap through the selection's whole line. Reverse search reads it only at its first row.
       while (startRow > 0 && this._terminal.buffer.active.getLine(startRow)?.isWrapped) {
         startRow--;
       }
@@ -328,7 +328,7 @@ export class SearchEngine {
       // holds stale entries at negative indices, so `getLine(-1)` answers with a wrapped line.
       const { startRow, pass } = searchPosition;
       while (searchPosition.startRow > 0 && this._terminal.buffer.active.getLine(searchPosition.startRow)?.isWrapped) {
-        // Orca: this synchronous highlight pass already walked from here to the line start.
+        // Kairo: this synchronous highlight pass already walked from here to the line start.
         if (searchPosition.startRow === pass?.rewindFrom) {
           searchPosition.startCol += (pass.rewindFrom - pass.rewindTo) * this._terminal.cols;
           searchPosition.startRow = pass.rewindTo;
@@ -375,7 +375,7 @@ export class SearchEngine {
       let foundTerm: RegExpExecArray | null;
       if (isReverseSearch) {
         // This loop will get the resultIndex of the _last_ regex match in the range 0..offset
-        // Orca: run over the whole line. A slice makes $ match at the cut and hides what a lookahead reads.
+        // Kairo: run over the whole line. A slice makes $ match at the cut and hides what a lookahead reads.
         while (foundTerm = searchRegex.exec(searchStringLine)) {
           const matchIndex = searchRegex.lastIndex - foundTerm[0].length;
           if (matchIndex >= offset) {
@@ -427,7 +427,7 @@ export class SearchEngine {
         startRowOffset++;
       }
       let endRowOffset = startRowOffset;
-      // Orca: a match ending exactly at a wrap ends before any padding.
+      // Kairo: a match ending exactly at a wrap ends before any padding.
       while (endRowOffset < offsets.length - 1 && resultIndex + term.length > offsets[endRowOffset + 1]) {
         endRowOffset++;
       }
@@ -459,7 +459,7 @@ export class SearchEngine {
       // Adjust the searchIndex to normalize emoji into single chars
       const char = cell.getChars();
       if (char.length > 1) {
-        // Orca: a match covers whole cells; an empty one (e before a combining accent) ends the scan.
+        // Kairo: a match covers whole cells; an empty one (e before a combining accent) ends the scan.
         if (offset - i < char.length) {
           return roundUp ? i + Math.max(cell.getWidth(), 1) : i;
         }
@@ -500,7 +500,7 @@ export class SearchEngine {
         }
       }
     }
-    // Orca: resuming in wrap padding must not skip text on the next row.
+    // Kairo: resuming in wrap padding must not skip text on the next row.
     return Math.min(offset, lineOffsets[rowsBack + 1] ?? offset);
   }
 }

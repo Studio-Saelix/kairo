@@ -286,7 +286,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
 
       function onOpen(): void {
         stopLiveness = startRemoteRuntimeRequestSocketLiveness(ws!, network, () =>
-          failUnavailable('Remote Orca runtime stopped responding; the connection was reset.')
+          failUnavailable('Remote Kairo runtime stopped responding; the connection was reset.')
         )
         ws?.send(handshake.helloText())
       }

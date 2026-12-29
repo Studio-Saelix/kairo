@@ -6,7 +6,7 @@ import type { Translate } from '../i18n/mobile-i18n'
 export function offlineWslProjectText(distro: string, t: Translate): string {
   return t(
     'automations.mobile.wslBridgeOffline',
-    'Projects in {{distro}} opened from Windows are offline. On your computer, move them to the {{distro}} host, or remove them from Orca. If {{distro}} uses WSL 1, convert it there first: {{command}}',
+    'Projects in {{distro}} opened from Windows are offline. On your computer, move them to the {{distro}} host, or remove them from Kairo. If {{distro}} uses WSL 1, convert it there first: {{command}}',
     { distro, command: wslSetVersion2Command(distro) }
   )
 }
@@ -14,7 +14,7 @@ export function offlineWslProjectText(distro: string, t: Translate): string {
 export function offlineWslDriveProjectText(distro: string, t: Translate): string {
   return t(
     'automations.mobile.wslBridgeOfflineDrive',
-    'Windows-drive projects opened through {{distro}} are offline. On your computer, open them at their Windows drive path, or remove them from Orca.',
+    'Windows-drive projects opened through {{distro}} are offline. On your computer, open them at their Windows drive path, or remove them from Kairo.',
     { distro }
   )
 }
@@ -22,7 +22,7 @@ export function offlineWslDriveProjectText(distro: string, t: Translate): string
 export function offlineWslDriveWorkspaceText(distro: string, t: Translate): string {
   return t(
     'session.failure.wslDriveWorkspaceOffline',
-    'This workspace is inside {{distro}}, which Orca no longer opens from Windows. On your computer, remove it from Orca (its files stay in {{distro}}), or open it from a WSL terminal.',
+    'This workspace is inside {{distro}}, which Kairo no longer opens from Windows. On your computer, remove it from Kairo (its files stay in {{distro}}), or open it from a WSL terminal.',
     { distro }
   )
 }

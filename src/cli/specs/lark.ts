@@ -26,7 +26,7 @@ export const LARK_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
       notes: [
         AS_BOT,
         'Lists group chats the bot belongs to and known people; Feishu / Lark does not enumerate 1:1 DM chats, so use a person ref to DM them.',
-        'Pass --workspace with a ref from `orca bot connectors` when the bot has more than one Feishu / Lark app.'
+        'Pass --workspace with a ref from `kairo bot connectors` when the bot has more than one Feishu / Lark app.'
       ]
     },
     read: {
@@ -63,7 +63,7 @@ export const LARK_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
         AS_BOT,
         PLACE,
         TO_PERSON,
-        'Files up to 30 MB (images sent inline up to 10 MB). To attach in the chat that woke you, use `orca bot reply --file`; an attach there is refused.'
+        'Files up to 30 MB (images sent inline up to 10 MB). To attach in the chat that woke you, use `kairo bot reply --file`; an attach there is refused.'
       ]
     },
     react: {

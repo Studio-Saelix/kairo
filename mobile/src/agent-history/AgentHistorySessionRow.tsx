@@ -51,7 +51,7 @@ function SessionRow({
         : t('agentHistory.sessionHistoryList.messages_other', '{{count}} messages', { count })
   const source =
     session.subagentSource === 'orca'
-      ? t('agentHistory.sessionHistoryList.orcaWorker', 'Orca worker')
+      ? t('agentHistory.sessionHistoryList.orcaWorker', 'Kairo worker')
       : session.subagentSource === 'codex'
         ? t('agentHistory.sessionHistoryList.subagent', 'Sub-agent')
         : null

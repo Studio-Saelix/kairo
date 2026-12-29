@@ -308,7 +308,7 @@ it('does not continue the worker for the unanswered notice alone', async () => {
     await finish()
 
     const runMail = `run:${db.dispatches.getDispatchContextById(dispatchId)?.run_id}`
-    // Settled either way: Orca tells the coordinator it did not continue, or a follow-up started.
+    // Settled either way: Kairo tells the coordinator it did not continue, or a follow-up started.
     await vi.waitFor(
       () =>
         expect(
@@ -405,7 +405,7 @@ it.each([
       await answer()
     }
 
-    // Settled either way: Orca keeps the mail and tells the coordinator, or a follow-up started.
+    // Settled either way: Kairo keeps the mail and tells the coordinator, or a follow-up started.
     await vi.waitFor(() =>
       expect(
         getFollowUpDispatch(db, lastDispatchId) ??

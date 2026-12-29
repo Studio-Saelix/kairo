@@ -51,8 +51,8 @@ async function prepareClaim({
   }
 }
 
-/** Whether the owner asked the running turn in their own chat in Orca or a direct message,
- *  whoever else may read it. Each check names what is allowed, so a place Orca can't tell is not. */
+/** Whether the owner asked the running turn in their own chat in Kairo or a direct message,
+ *  whoever else may read it. Each check names what is allowed, so a place Kairo can't tell is not. */
 async function answersOwnerDirectly(
   runtime: TipContext['runtime'],
   { sessionId, actor }: BotItemWriter

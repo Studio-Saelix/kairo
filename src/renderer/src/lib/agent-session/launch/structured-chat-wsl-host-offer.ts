@@ -98,7 +98,7 @@ export function wslHostChatOfferText(
   if (bridgeOffline) {
     return t(
       'wslMove.offline.refusal',
-      'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Orca. If {{distro}} uses WSL 1, convert it first: {{command}}',
+      'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Kairo. If {{distro}} uses WSL 1, convert it first: {{command}}',
       { distro, command: wslSetVersion2Command(distro) }
     )
   }

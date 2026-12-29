@@ -171,7 +171,7 @@ function intakeRefusalNotice(
           : r.kind === 'wsl-offline'
             ? t(
                 'components.native-chat.composer.uploadWslOffline',
-                "Can't attach {{name}}: Orca no longer opens its project in {{distro}} from Windows. Copy the file to a Windows folder first.",
+                "Can't attach {{name}}: Kairo no longer opens its project in {{distro}} from Windows. Copy the file to a Windows folder first.",
                 { name: r.name, distro: r.distro }
               )
             : t('components.native-chat.composer.uploadUnreadable', "Can't read {{name}}", {

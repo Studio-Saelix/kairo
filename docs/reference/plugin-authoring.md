@@ -17,7 +17,7 @@ Scaffold one with `kairo plugin create <dir> --template <name>` (see [Validate](
 | `components`   | `sandboxed-ui`   | A [components](plugin-declarative-ui.md) TSX panel with no build step                              |
 | `worker-panel` | `trusted-worker` | A TSX panel with its own worker and storage ([Panels, workers and data](#panels-workers-and-data)) |
 
-`orca plugin create --help` lists the rest. Add the `$schema` line from the
+`kairo plugin create --help` lists the rest. Add the `$schema` line from the
 [manifest reference](plugin-manifest.md) to your manifest for editor completion.
 
 [stablyai/orca-plugins](https://github.com/stablyai/orca-plugins) has
@@ -230,7 +230,7 @@ A worker does not inherit Kairo's full environment: tokens, shell-rc variables a
 environment, so `git` credential helpers (such as libsecret) and ssh-agent can reach the session
 Kairo started in. `ORCA_USER_DATA_PATH` names the profile Kairo runs from, and on Windows the
 worker also keeps `APPDATA` and `LOCALAPPDATA`, so the `orca` CLI reaches the running app. That CLI's
-folder is first on `PATH`, and in an installed Orca `ORCA_CLI_COMMAND` is its full path.
+folder is first on `PATH`, and in an installed Kairo `ORCA_CLI_COMMAND` is its full path.
 `GIT_TERMINAL_PROMPT=0` is set, so `git` fails instead of asking for a password. TLS trust settings (`NODE_EXTRA_CA_CERTS`, `NODE_USE_SYSTEM_CA`, `SSL_CERT_FILE`,
 `SSL_CERT_DIR`, `GIT_SSL_CAINFO`, `GIT_SSL_CAPATH`, `CURL_CA_BUNDLE`, `REQUESTS_CA_BUNDLE`) pass
 through when Kairo's launch environment sets them.
@@ -414,10 +414,10 @@ Switching tabs unloads the editor's frame at once. To reopen where the person le
 `orca.document.setViewState(view)` (scroll, zoom; never document content) whenever the view changes,
 skipping unchanged views, and start from `orca.document.getViewState()`, which is in once the
 first document is (null on a first open). Don't debounce it: a pending timer dies with the frame.
-Posting every frame of a pan is fine: views do not spend the frame's message budget, and Orca
+Posting every frame of a pan is fine: views do not spend the frame's message budget, and Kairo
 coalesces a burst to its newest view, which is never dropped. It keeps that one per tab and pane, in
 memory while it runs. Values must be JSON of at most 16,384 characters (JavaScript string length,
-not bytes); a longer value or a non-finite number throws, and the view kept before stays. Check `'setViewState' in orca.document` to support older Orca.
+not bytes); a longer value or a non-finite number throws, and the view kept before stays. Check `'setViewState' in orca.document` to support older Kairo.
 
 The lower-level calls, for an editor that does its own sync:
 

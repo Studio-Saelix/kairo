@@ -177,7 +177,7 @@ export class CodexThreadClosings {
   }
 }
 
-/** Whether a stuck shared server Orca still runs closed the thread, so may hold its file. */
+/** Whether a stuck shared server Kairo still runs closed the thread, so may hold its file. */
 export function codexThreadStuckOnOrcaServer(threadId: string): boolean {
   return stuckByThread.has(threadId)
 }

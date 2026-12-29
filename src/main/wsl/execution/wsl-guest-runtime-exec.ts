@@ -10,7 +10,7 @@ const NODE_MIN_VERSION_CHECK = `'process.exit(Number(process.versions.node.split
 export const WSL_GUEST_RUN_SCRIPT_PROBE_NAME = '.run-script-probe.js'
 
 /**
- * POSIX `/bin/sh` lines that exec `$d/<bundleFileName>` using Orca's own runtimes first
+ * POSIX `/bin/sh` lines that exec `$d/<bundleFileName>` using Kairo's own runtimes first
  * (pinned Node, then standalone Bun `orcad`), falling back to system Node >= 18.
  * Caller must define `d` as the bundle directory.
  */

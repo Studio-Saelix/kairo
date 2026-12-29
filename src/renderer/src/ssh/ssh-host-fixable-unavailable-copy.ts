@@ -10,7 +10,7 @@ export function hostFixableUnavailableText(
     case 'runtime_missing_library':
       return t(
         'auto.components.settings.sshHostServer.runtimeMissingLibrary',
-        'This host is missing a system library that Orca’s server needs, usually libstdc++. Install it on the host (Alpine: apk add libstdc++; Debian or Ubuntu: apt install libstdc++6), then connect again.'
+        'This host is missing a system library that Kairo’s server needs, usually libstdc++. Install it on the host (Alpine: apk add libstdc++; Debian or Ubuntu: apt install libstdc++6), then connect again.'
       )
     case 'runtime_noexec':
       return t(

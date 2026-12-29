@@ -129,7 +129,7 @@ it('leaves a dropped connection, and system SSH, which would sign in again, alon
 
 it('does not start a stopped server whose port another process answers, unlike a request', async () => {
   const { rebuild, ensure, startServer, verifyIdentity } = setup()
-  verifyIdentity.mockResolvedValue({ verdict: 'foreign', detail: 'another Orca' })
+  verifyIdentity.mockResolvedValue({ verdict: 'foreign', detail: 'another Kairo' })
   await expect(rebuild()).rejects.toThrow('orcad_identity_mismatch')
   expect(startServer).not.toHaveBeenCalled()
   await expect(ensure()).rejects.toThrow('orcad_identity_mismatch')
@@ -201,9 +201,9 @@ it('reopens a tunnel that closed while the published port was being read', async
   expect(opened).toEqual([6768, 6768])
 })
 
-it('looks again once the port is readable after another Orca answered on the guessed one (#88425)', async () => {
+it('looks again once the port is readable after another Kairo answered on the guessed one (#88425)', async () => {
   const { rebuild, opened, verifyIdentity, readPublishedPort } = setup()
-  verifyIdentity.mockResolvedValueOnce({ verdict: 'foreign', detail: 'another Orca' })
+  verifyIdentity.mockResolvedValueOnce({ verdict: 'foreign', detail: 'another Kairo' })
   await expect(rebuild()).rejects.toThrow('orcad_identity_mismatch')
   await rebuild()
   expect(opened).toEqual([6768])

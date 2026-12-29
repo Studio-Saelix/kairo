@@ -136,7 +136,7 @@ export async function readStructuredAgentSessionMoveBlockingChats(
   return chats.flat()
 }
 
-/** Open chats at their usage limit that Orca continues by itself, which a pause would cancel. */
+/** Open chats at their usage limit that Kairo continues by itself, which a pause would cancel. */
 export async function readStructuredAgentSessionScheduledContinues(
   host: {
     deps: Pick<StructuredAgentSessionHostDeps, 'store'>

@@ -22,7 +22,7 @@ const SYNC_STORAGE_DIRECTORY = 'sync-storage'
 
 const PERSIST_DELAY_MS = 250
 
-/** Chrome's sync limits Orca enforces; the preload exposes them (and the write rates) to extensions. */
+/** Chrome's sync limits Kairo enforces; the preload exposes them (and the write rates) to extensions. */
 export const STORAGE_SYNC_QUOTAS = {
   QUOTA_BYTES: 102_400,
   QUOTA_BYTES_PER_ITEM: 8192,

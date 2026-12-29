@@ -20,11 +20,11 @@ export const TELEGRAM_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
       notes: [
         AS_BOT,
         'Lists only the owner, seen people on Who can ask, and groups it is in with its owner or that are on Who can ask, once it has seen a message there. Telegram does not let bots message anyone who has not messaged the bot first.',
-        'Pass --workspace with a ref from `orca bot connectors` when the bot has more than one Telegram bot.'
+        'Pass --workspace with a ref from `kairo bot connectors` when the bot has more than one Telegram bot.'
       ]
     },
     read: {
-      summary: 'Download a file from a Telegram message Orca listed',
+      summary: 'Download a file from a Telegram message Kairo listed',
       usage: 'orca telegram read <message> --download <file id> [--out <path>] [--json]',
       extraFlags: ['download', 'out'],
       notes: [

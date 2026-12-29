@@ -73,7 +73,7 @@ export function CliHooksOnCard({
         <p className="mt-1.5 leading-[1.45] text-(--notice-description) [overflow-wrap:anywhere]">
           {t(
             'agentHooks.noticeBody',
-            'Orca set up CLI hooks so you can see when agents are working, waiting for your input, or done.'
+            'Kairo set up CLI hooks so you can see when agents are working, waiting for your input, or done.'
           )}
         </p>
         <div className="mt-3.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">

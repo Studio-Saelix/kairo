@@ -60,9 +60,9 @@ type GuestKeyPress = {
   pageChord: () => BrowserPageChord | null
 }
 
-/** Orca actions that only tell the renderer to act. */
+/** Kairo actions that only tell the renderer to act. */
 const ACTION_CHANNELS: Partial<Record<WindowShortcutAction['type'], string>> = {
-  // Why: Orca takes Mod+B over page shortcuts, as it does in terminals and editors.
+  // Why: Kairo takes Mod+B over page shortcuts, as it does in terminals and editors.
   toggleLeftSidebar: 'ui:toggleLeftSidebar',
   toggleRightSidebar: 'ui:toggleRightSidebar',
   toggleWorktreePalette: 'ui:toggleWorktreePalette',
@@ -221,7 +221,7 @@ export function forwardGuestShortcutInput(
   const replaysSidebar = replaysRightSidebar(press)
   const dictates = forwardsDictation(press)
   const opensPlugins = opensPluginsView(press)
-  // Why: replay into the renderer's own shortcut owners so a page answers these chords exactly as the rest of Orca does.
+  // Why: replay into the renderer's own shortcut owners so a page answers these chords exactly as the rest of Kairo does.
   const replaysInRenderer = () =>
     replaysSidebar ||
     opensPlugins ||

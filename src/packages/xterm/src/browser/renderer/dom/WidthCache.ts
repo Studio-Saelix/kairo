@@ -122,7 +122,7 @@ export class WidthCache implements IDisposable {
       return width;
     }
     let key = c;
-    // Orca: NUL keeps a bold space apart from the regular joined text ' B'.
+    // Kairo: NUL keeps a bold space apart from the regular joined text ' B'.
     if (bold) key += '\0B';
     if (italic) key += '\0I';
     let width = this._holey!.get(key);

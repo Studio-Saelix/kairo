@@ -61,7 +61,7 @@ export type HostAttempt = {
   paste: boolean
   /** The page opened in this device's regular browser (paste or local loopback relay). */
   regularBrowser?: boolean
-  /** Set when the page opened in a local Orca browser tab, so a closing dialog can focus it. */
+  /** Set when the page opened in a local Kairo browser tab, so a closing dialog can focus it. */
   openedPage?: BrowserOpenResult
 }
 export const hostAttempts = new Map<string, HostAttempt>()
@@ -73,7 +73,7 @@ export type BotToolHostSignInView = {
   regularBrowser: boolean
   /** The page, while it can be opened again. */
   url: string | null
-  /** Set when the page opened in a local Orca browser tab, so a closing dialog can focus it. */
+  /** Set when the page opened in a local Kairo browser tab, so a closing dialog can focus it. */
   openedPage: BrowserOpenResult | null
 }
 

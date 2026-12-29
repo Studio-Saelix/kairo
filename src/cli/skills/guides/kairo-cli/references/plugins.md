@@ -133,7 +133,7 @@ changes; the running version keeps working until it is approved. `--all` updates
 `--approve` command per plugin still waiting (even if others failed), else 1 listing each update that failed, with each
 plugin's own code in `error.data.failed`; updates that installed stay installed.
 
-`plugin uninstall` deletes the plugin and its saved data in `plugins-data/<plugin-key>` on the Orca host.
+`plugin uninstall` deletes the plugin and its saved data in `plugins-data/<plugin-key>` on the Kairo host.
 The desktop app and servers running Electron also try to clear the plugin’s frame storage
 (localStorage, IndexedDB, cookies and cache).
 Like `plugin catalog rm`, it never needs approval. `plugin catalog add` always

@@ -143,7 +143,7 @@ describe('orchestration mutation recovery', () => {
     expect((result.data as { recovery: object }).recovery).not.toHaveProperty('retryCommand')
   })
 
-  it('does not call a start that never left Orca possibly applied, and keeps its safe rerun', () => {
+  it('does not call a start that never left Kairo possibly applied, and keeps its safe rerun', () => {
     const recover = (
       startSent?: boolean,
       flags?: ReadonlyMap<string, string>,

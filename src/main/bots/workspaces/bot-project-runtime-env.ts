@@ -79,7 +79,7 @@ export function getBotProjectDisabledSkills(
 
 const DISABLE_AUTO_MEMORY_ENV = 'CLAUDE_CODE_DISABLE_AUTO_MEMORY'
 
-/** Resolves a bot session's project envVars, and keeps a Claude bot to Orca's memory unless Claude's
+/** Resolves a bot session's project envVars, and keeps a Claude bot to Kairo's memory unless Claude's
  *  own is in use. Never seals owner secrets into long-lived bot processes. */
 export async function resolveBotSessionEnv(
   bot: Pick<Bot, 'id' | 'projectId' | 'projectSecretGrants' | 'skillProjects'> | null,

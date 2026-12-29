@@ -1,4 +1,4 @@
-/** Where a WSL connect differs once its distro may run Orca's server on Bun; the choice itself is SSH's. */
+/** Where a WSL connect differs once its distro may run Kairo's server on Bun; the choice itself is SSH's. */
 import type { OrcadActivationRecord } from '../../managed-server/activation/orcad-activation-record'
 import { readOrcadActivationRecord } from '../../managed-server/activation/orcad-activation-record-store'
 import type { OrcadSlotOptions } from '../../managed-server/activation/orcad-recovery-slot'
@@ -24,7 +24,7 @@ export type WslOrcadRuntimeChoice = {
   bundled: string
   /** What this connect should leave running. */
   version: string
-  /** Same Orca version on the other runtime: its terminals carry over, so they are no reason to wait. */
+  /** Same Kairo version on the other runtime: its terminals carry over, so they are no reason to wait. */
   switchesRuntime: boolean
   leavesBun?: string
 }
@@ -80,7 +80,7 @@ export async function deployWslOrcadRuntime(
     admitRecord: (record: OrcadActivationRecord, candidate: string): string | null =>
       record.active === bundled
         ? (input.admitRecord?.(record, candidate) ?? null)
-        : 'This host’s server changed while Orca was connecting.'
+        : 'This host’s server changed while Kairo was connecting.'
   }
   try {
     const { result } = await deployOrcadForHost({

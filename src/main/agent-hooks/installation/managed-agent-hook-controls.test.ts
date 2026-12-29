@@ -210,7 +210,7 @@ describe('managed hook selection', () => {
 
   // Any PermissionRequest hook in Claude's settings turns the user's skip variable off.
   it.skipIf(process.platform === 'win32')(
-    "drops only Orca's approval hook while Claude's skip variable is on, and restores it after",
+    "drops only Kairo's approval hook while Claude's skip variable is on, and restores it after",
     async () => {
       const name = 'CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS'
       vi.stubEnv(name, undefined)
@@ -562,7 +562,7 @@ describe('managed hook selection', () => {
     )
   }
 
-  it('removes Orca hooks and keeps user hooks when the settings copy throws with hooks off', async () => {
+  it('removes Kairo hooks and keeps user hooks when the settings copy throws with hooks off', async () => {
     const systemHomePath = join(testHome, '.codex')
     const runtimeHomePath = join(testHome, 'copy-throws-home')
     mkdirSync(systemHomePath, { recursive: true })

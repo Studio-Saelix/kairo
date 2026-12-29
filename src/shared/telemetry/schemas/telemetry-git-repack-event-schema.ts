@@ -6,7 +6,7 @@ const packCount = lazyZodSchema(() =>
   z.enum(['lt_128', '128_511', '512_2047', '2048_8191', 'gte_8192'])
 )
 
-/** Orca trying to combine a repo's many pack files; sent only once a repo has enough packs to need it. */
+/** Kairo trying to combine a repo's many pack files; sent only once a repo has enough packs to need it. */
 export const gitPackRepackSchema = lazyZodSchema(() =>
   z
     .object({
@@ -20,7 +20,7 @@ export const gitPackRepackSchema = lazyZodSchema(() =>
         'probe_timed_out',
         'deferred',
         'failed',
-        // Orca stopped waiting but Git kept going; a `finished_late` event follows if the app stays open.
+        // Kairo stopped waiting but Git kept going; a `finished_late` event follows if the app stays open.
         'still_running'
       ]),
       blocked_by: z

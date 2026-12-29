@@ -168,7 +168,7 @@ export class WslMoveOrchestratorAwayWaits {
   }
 }
 
-/** Why Orca's own move waits, or nothing when it may go ahead. */
+/** Why Kairo's own move waits, or nothing when it may go ahead. */
 export function userPresent(
   ports: Pick<WslMoveOrchestratorPorts, 'presence'>
 ): WslMoveOrchestratorStepEnd {
@@ -176,7 +176,7 @@ export function userPresent(
   return presence === 'away' ? undefined : { away: presence }
 }
 
-/** Whether a step whose host was not readied checks again: only Orca's `own` move waits for a stopped distro. */
+/** Whether a step whose host was not readied checks again: only Kairo's `own` move waits for a stopped distro. */
 export function hostNotReady(
   readiness: WslMoveHostReadiness,
   own: boolean,

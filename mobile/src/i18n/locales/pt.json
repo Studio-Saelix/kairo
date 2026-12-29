@@ -1,46 +1,46 @@
 {
   "account": {
     "delete": {
-      "unsureMessage": "Verifique sua conexão com a Internet e tente novamente ou envie um e-mail para help@stably.ai.",
+      "unsureMessage": "Verifique sua conexão com a Internet e tente novamente ou entre em contato com seu administrador do Kairo Cloud.",
       "confirmEmail": "Digite seu e-mail para confirmar",
-      "title": "Excluir sua conta do Orca?",
+      "title": "Excluir sua conta do Kairo?",
       "message": "Isso exclui permanentemente {{email}} e os dados na nuvem dele. Projetos e arquivos nos seus computadores permanecem.",
       "action": "Excluir conta",
       "manualTitle": "Não conseguimos excluir esta conta automaticamente",
-      "manualMessage": "Envie um e-mail para help@stably.ai e nós a excluiremos.",
+      "manualMessage": "Peça ao seu administrador do Kairo Cloud para excluí-la.",
       "unnamedTeam": "uma equipe",
       "ownerTitle": "Você é o proprietário de {{name}}",
       "ownerMessage": "Torne outra pessoa proprietária e peça que ela remova você, ou exclua a equipe.",
       "memberTitle": "Você está em {{name}}",
       "memberMessage": "Peça a um administrador da equipe para remover você da equipe e depois exclua sua conta.",
       "startedTitle": "A exclusão começou, mas encontrou um problema",
-      "startedMessage": "Envie um e-mail para help@stably.ai se precisar de ajuda.",
+      "startedMessage": "Entre em contato com seu administrador do Kairo Cloud se precisar de ajuda.",
       "unsureTitle": "Não foi possível confirmar a exclusão",
       "failedTitle": "Não foi possível excluir sua conta",
-      "failedMessage": "Tente novamente ou envie um e-mail para help@stably.ai.",
-      "failed": "Não foi possível excluir sua conta. Nada foi alterado. Tente novamente ou envie um e-mail para help@stably.ai."
+      "failedMessage": "Tente novamente ou entre em contato com seu administrador do Kairo Cloud.",
+      "failed": "Não foi possível excluir sua conta. Nada foi alterado. Tente novamente ou entre em contato com seu administrador do Kairo Cloud."
     },
     "title": "Conta",
     "signedInAs": "Conectado como",
     "signIn": {
-      "title": "Entrar no Orca",
+      "title": "Entrar no Kairo",
       "apple": "Continuar com Apple",
       "google": "Continuar com Google",
       "github": "Continuar com GitHub",
       "email": "Continuar com e-mail",
       "company": "Entrar com SSO da empresa",
       "companyRequired": "Sua empresa só permite entrar com SSO.",
-      "unreachable": "Não é possível alcançar o Orca. Verifique sua conexão com a internet.",
+      "unreachable": "Não é possível alcançar o Kairo. Verifique sua conexão com a internet.",
       "failed": "Não foi possível entrar. Tente novamente."
     },
     "noComputer": {
       "message": "Entre lá como {{email}} e ele aparecerá aqui.",
-      "title": "Abra o Orca no\nseu computador",
+      "title": "Abra o Kairo no\nseu computador",
       "scan": "Em vez disso, leia o código QR",
       "waiting": "Aguardando seu computador"
     },
     "signOut": {
-      "title": "Sair do Orca?",
+      "title": "Sair do Kairo?",
       "message": "Os computadores que você pareou com um código QR continuam neste telefone.",
       "action": "Sair"
     },
@@ -48,7 +48,7 @@
       "scan": "Ler código QR",
       "or": "ou",
       "title": "Seus agentes,\nno seu telefone",
-      "message": "Leia o código no Orca do seu computador ou entre."
+      "message": "Leia o código no Kairo do seu computador ou entre."
     },
     "workEmail": {
       "placeholder": "E-mail",
@@ -58,11 +58,11 @@
     "signedOut": {
       "title": "Você saiu da conta",
       "message": "Entre novamente para ver seus computadores.",
-      "line": "Sua conta foi desconectada do Orca.",
+      "line": "Sua conta foi desconectada do Kairo.",
       "signIn": "Entrar"
     },
     "computers": {
-      "unreachable": "Não foi possível acessar o Orca",
+      "unreachable": "Não foi possível acessar o Kairo",
       "unreachableDetail": "Verifique sua conexão com a internet.",
       "tryAgain": "Tentar novamente",
       "companyRule": "Não é possível abrir {{name}}",
@@ -176,7 +176,7 @@
     },
     "sessionHistoryList": {
       "messages_many": "{{count}} mensagens",
-      "orcaWorker": "Worker do Orca",
+      "orcaWorker": "Worker do Kairo",
       "subagent": "Subagente",
       "messages_one": "{{count}} mensagem",
       "messages_other": "{{count}} mensagens",
@@ -591,7 +591,7 @@
       "antigravityUpdated": "Antigravity CLI atualizada. Inicie um novo chat para usar a nova versão.",
       "historyItemTooLarge": "Esta parte do chat era grande demais para ser exibida.",
       "historyRepaired": "Não foi possível carregar parte do histórico deste chat.",
-      "dshSandboxKept": "Este chat foi salvo com o sandbox do DeepSeek Harness ativado, então comandos e alterações de arquivos começam no sandbox. Com Acesso total, o Orca aprova automaticamente solicitações para executar fora dele. Para trabalhar sem o sandbox, inicie um novo chat."
+      "dshSandboxKept": "Este chat foi salvo com o sandbox do DeepSeek Harness ativado, então comandos e alterações de arquivos começam no sandbox. Com Acesso total, o Kairo aprova automaticamente solicitações para executar fora dele. Para trabalhar sem o sandbox, inicie um novo chat."
     },
     "message": {
       "copyMessage": "Copiar mensagem",
@@ -835,7 +835,7 @@
       "waitingFor": "Será enviada quando {{host}} voltar",
       "waiting": "Será enviada quando o computador voltar",
       "behind": "Aguardando — uma mensagem anterior precisa de atenção",
-      "closed": "Não enviada antes de o Orca fechar",
+      "closed": "Não enviada antes de o Kairo fechar",
       "member": "Envie esta mensagem no chat em grupo.",
       "unsent": "Não enviada"
     },
@@ -1282,10 +1282,10 @@
       "checkingSnapshot": "Verificando snapshot de arquivos...",
       "filesRestoreFailedAfterRewind": "O chat foi revertido, mas não foi possível restaurar os arquivos do espaço de trabalho. As alterações nos arquivos em disco foram mantidas.",
       "filesRestorePartialAfterRewind": "O chat foi revertido, mas a restauração e o rollback dos arquivos do espaço de trabalho não foram concluídos corretamente. Um backup dos seus arquivos anteriores foi mantido em disco.",
-      "folderUnverified": "O Orca não conseguiu verificar para onde esta unidade leva. Nada foi alterado. Tente novamente. Se isso continuar acontecendo, reinicie ou atualize o Orca.",
-      "folderChanged": "O Orca não consegue confirmar se esta letra de unidade ainda leva à pasta onde o snapshot foi feito. Nada foi alterado.",
-      "unavailableFolderUnverified": "O Orca não conseguiu verificar para onde esta unidade leva. Tente novamente. Se isso continuar acontecendo, reinicie ou atualize o Orca.",
-      "unavailableFolderChanged": "O Orca não consegue confirmar se esta letra de unidade ainda leva à pasta onde o snapshot foi feito.",
+      "folderUnverified": "O Kairo não conseguiu verificar para onde esta unidade leva. Nada foi alterado. Tente novamente. Se isso continuar acontecendo, reinicie ou atualize o Kairo.",
+      "folderChanged": "O Kairo não consegue confirmar se esta letra de unidade ainda leva à pasta onde o snapshot foi feito. Nada foi alterado.",
+      "unavailableFolderUnverified": "O Kairo não conseguiu verificar para onde esta unidade leva. Tente novamente. Se isso continuar acontecendo, reinicie ou atualize o Kairo.",
+      "unavailableFolderChanged": "O Kairo não consegue confirmar se esta letra de unidade ainda leva à pasta onde o snapshot foi feito.",
       "filesPartlyRestored": "O chat foi revertido, mas os arquivos em {{folder}} podem ter sido restaurados apenas parcialmente. Um backup dos seus arquivos anteriores foi mantido em {{backupDir}}."
     },
     "urlRequest": {
@@ -1398,7 +1398,7 @@
         "copyFailed": "Tentar copiar novamente",
         "named": "Webhook “{{name}}”",
         "urlInSettings": "Nas configurações de {{bot}}, em Webhooks",
-        "urlOnComputer": "Em um computador, copie a URL pelo Orca",
+        "urlOnComputer": "Em um computador, copie a URL pelo Kairo",
         "ready": "{{name}} está pronto",
         "gettingLink": "Obtendo o link…",
         "pasteLink": "Cole o link no serviço que o chama.",
@@ -1420,7 +1420,7 @@
           "guideBrowser": "Me guie no meu navegador",
           "doItNote": "{{bot}} clica por você",
           "guideBrowserHow": "Você clica, com um passo por vez aqui",
-          "guideHereHow": "Você clica, no Orca",
+          "guideHereHow": "Você clica, no Kairo",
           "stays": "Seu login fica no seu computador."
         },
         "progress": {
@@ -1431,7 +1431,7 @@
         "connect": {
           "signIn": "Entrar no Google",
           "finish": "Entre para concluir",
-          "inOrca": "No Orca no seu computador",
+          "inOrca": "No Kairo no seu computador",
           "orOnComputer": "Para usar {{email}}, entre no seu computador.",
           "signedInAs": "Você entrou como {{email}}.",
           "whichAccount": "Qual conta {{bot}} deve usar?"
@@ -1453,7 +1453,7 @@
           "checkAgain": "Verificar novamente",
           "continue": "Continuar",
           "startOver": "Começar de novo",
-          "orOnComputer": "{{action}} no Orca no seu computador"
+          "orOnComputer": "{{action}} no Kairo no seu computador"
         },
         "otherAccount": "Trocar de conta",
         "letMe": "Eu faço este passo",
@@ -1498,7 +1498,7 @@
           },
           "branding": {
             "accept": "Marque <b>I agree</b> e clique em <b>Create</b>",
-            "app": "Nome do app <b>Orca</b>",
+            "app": "Nome do app <b>Kairo</b>",
             "begin": "Clique em <b>Get started</b>",
             "emails": "Seu próprio e-mail para <b>support</b> e <b>contact</b>",
             "isEither": "Público <b>External</b> para Gmail, <b>Internal</b> para trabalho",
@@ -1518,7 +1518,7 @@
           "needsPermission": "Quase lá: permita {{services}}. O Google mostra uma caixa para cada um; marque todas.",
           "apiOff": "{{services}} está desativado no Google Cloud.",
           "adminBlocked": "O administrador do Google da sua empresa bloqueou {{services}}.",
-          "checkFailed": "O Orca não conseguiu verificar {{services}}.",
+          "checkFailed": "O Kairo não conseguiu verificar {{services}}.",
           "pausedHere": "Pausado aqui. Tudo até aqui está salvo."
         },
         "adminRequest": "Marque este app do Google como Confiável no Admin Console (Segurança › Controles de API › Gerenciar acesso de apps de terceiros): {{clientId}}",
@@ -1549,7 +1549,7 @@
       "importDone": {
         "title": "{{name}} foi importado de {{app}}",
         "unchanged": "Nada em {{app}} foi alterado.",
-        "soulOnComputer": "Abra a alma e a memória no Orca do seu computador.",
+        "soulOnComputer": "Abra a alma e a memória no Kairo do seu computador.",
         "pausedTitle": "{{things}} em pausa",
         "pausedWhy": "Ative-as quando o antigo {{name}} estiver desligado.",
         "openAutomations": "Abrir automações",
@@ -1601,12 +1601,12 @@
         "byHandCopyLink": "Toque em <b>Copiar link</b>",
         "byHandPasteUrl": "Nas configurações do Composio, cole-o em <b>Webhooks</b>",
         "byHandFinish": "Volte e toque em <b>Concluído</b>",
-        "eventsUseButtons": "Deixe o Orca configurar",
+        "eventsUseButtons": "Deixe o Kairo configurar",
         "setUpByHand": "Configurar manualmente",
         "yourComputer": "seu computador",
         "keyStopped": "A chave antiga parou de funcionar",
         "fallbackTitle": "Configuração do Composio",
-        "connectKept": "O Composio mantém o login, não o Orca.",
+        "connectKept": "O Composio mantém o login, não o Kairo.",
         "keyForAll": "Para todos os seus bots. Permanece em {{host}}.",
         "stopWaiting": "Parar de esperar",
         "capsule": {
@@ -1626,7 +1626,7 @@
         "notSet": "Nenhum",
         "startsRealRun": "Inicia uma execução real"
       },
-      "finishOnComputer": "Conclua no Orca no seu computador",
+      "finishOnComputer": "Conclua no Kairo no seu computador",
       "tool": {
         "needsSignIn": "{{tool}} precisa de login",
         "signInAgain": "Entre novamente em {{tool}}",
@@ -1634,7 +1634,7 @@
         "finishing": "Concluindo o login em {{tool}}…",
         "cantReach": "Não é possível alcançar {{tool}}",
         "unsupported": "{{tool}} ainda não é compatível",
-        "updateNeeded": "{{tool}} precisa de um Orca mais recente"
+        "updateNeeded": "{{tool}} precisa de um Kairo mais recente"
       },
       "importPlan": {
         "bringAgain": "Traga {{name}} de {{app}} novamente",
@@ -3256,7 +3256,7 @@
       "saveVideoFailed": "Não foi possível salvar o vídeo",
       "videoSaveUnconfirmed": "Não foi possível confirmar se o vídeo foi salvo. Verifique a galeria antes de salvar novamente.",
       "videoTooLarge": "Vídeos maiores que 256 MB não podem ser salvos no celular",
-      "videoHostOutdated": "Atualize o Orca onde este workspace é executado para salvar vídeos"
+      "videoHostOutdated": "Atualize o Kairo onde este workspace é executado para salvar vídeos"
     },
     "filePreviewEditableSource": {
       "editorLabel": "Editor de {{title}}"
@@ -3686,7 +3686,7 @@
       "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "Não foi possível verificar completamente os arquivos ignorados",
       "removeTitle": "Remover Espaço de Trabalho",
-      "removeFolderMessage": "Remover \"{{name}}\" do Orca? A pasta no disco será mantida.",
+      "removeFolderMessage": "Remover \"{{name}}\" do Kairo? A pasta no disco será mantida.",
       "archiveHookOnlyInCheckout": "O script de arquivamento não será executado: ele está no orca.yaml do checkout, mas a raiz do projeto não tem orca.yaml."
     },
     "hostScreenOverlays": {
@@ -3821,8 +3821,8 @@
     },
     "worktreeDelete": {
       "trustArchiveScriptFailed": "Falha ao confiar no script de arquivamento.",
-      "keptUnconfirmed": "Não foi possível verificar com o Git, então o Orca manteve o espaço de trabalho.",
-      "keptListed": "O Git lista um checkout neste caminho, então o Orca manteve o espaço de trabalho."
+      "keptUnconfirmed": "Não foi possível verificar com o Git, então o Kairo manteve o espaço de trabalho.",
+      "keptListed": "O Git lista um checkout neste caminho, então o Kairo manteve o espaço de trabalho."
     }
   },
   "navigation": {
@@ -4373,7 +4373,7 @@
     },
     "aiVaultResumePreparation": {
       "openInChat": "Esta conversa de {{agent}} está aberta em um chat. Atualize o Histórico de Agentes para abri-la.",
-      "ownershipUnknown": "O Orca não conseguiu confirmar quem é o proprietário desta conversa de {{agent}}. Atualize o Histórico de Agentes e tente novamente.",
+      "ownershipUnknown": "O Kairo não conseguiu confirmar quem é o proprietário desta conversa de {{agent}}. Atualize o Histórico de Agentes e tente novamente.",
       "preparationRefused": "O Orca não conseguiu preparar esta conversa do {{agent}}. Inicie um novo chat para continuar.",
       "prepareFailed": "Não foi possível preparar esta sessão legada do Codex. Tente retomar novamente."
     },
@@ -4550,7 +4550,7 @@
       "interactiveAgentNotSignedIn": "Entre na conta de {{agent}} executando `{{loginCommand}}` e usando `{{slashCommand}}` no computador que executa este chat.",
       "launchFolderMissing": "A pasta em que este chat foi executado não existe mais. Restaure-a para continuar este chat.",
       "launchPreparationFailed": "O Orca não conseguiu preparar a inicialização de {{agent}} no computador que executa este chat.",
-      "wslDriveWorkspaceOffline": "Este workspace está dentro de {{distro}}, que o Orca não abre mais pelo Windows. No computador, remova-o do Orca (os arquivos ficam em {{distro}}) ou abra-o em um terminal WSL.",
+      "wslDriveWorkspaceOffline": "Este workspace está dentro de {{distro}}, que o Kairo não abre mais pelo Windows. No computador, remova-o do Kairo (os arquivos ficam em {{distro}}) ou abra-o em um terminal WSL.",
       "managedAccountEnvOverride": "Esta inicialização do Claude define suas próprias variáveis de login da Anthropic. Remova-as para usar uma conta gerenciada do Claude.",
       "managedAccountUnsupported": "Embora uma conta do Claude tenha sido adicionada no WSL, os chats do Claude precisam de uma conta do Claude no Windows.",
       "modelUnavailable": "{{agent}} não conseguiu usar {{detail}}. Selecione outro modelo e envie novamente.",
@@ -4626,7 +4626,7 @@
       "permissionCheckUnavailable": "{{agent}} não conseguiu verificar as permissões de ferramentas. Algumas ações não foram executadas. Você pode continuar neste chat.",
       "antigravityAuthUnreachable": "O Antigravity não conseguiu acessar o Google para verificar seu login.",
       "hostDiskFull": "{{agent}} parou porque o disco do computador que executa este chat estava cheio.",
-      "conversationHeldByOrcaServer": "O próprio servidor Codex do Orca ainda mantém esta conversa. Feche seus outros chats do Codex, aguarde cerca de dois minutos e tente novamente."
+      "conversationHeldByOrcaServer": "O próprio servidor Codex do Kairo ainda mantém esta conversa. Feche seus outros chats do Codex, aguarde cerca de dois minutos e tente novamente."
     },
     "fileReader": {
       "copyReviewNotes": "Copiar notas de revisão",
@@ -5308,7 +5308,7 @@
       "tryAgain": "Tente novamente.",
       "unavailable": "Os chats do {{agent}} não estão disponíveis neste computador.",
       "uncheckable": "O Orca não conseguiu verificar o que está em execução neste terminal. Tente novamente.",
-      "unconfirmed": "O Orca não conseguiu confirmar que o chat foi aberto. Verifique suas abas antes de tentar novamente.",
+      "unconfirmed": "O Kairo não conseguiu confirmar que o chat foi aberto. Verifique suas abas antes de tentar novamente.",
       "workerTaskOpen": "Este terminal ainda tem uma tarefa de worker aberta. Tente novamente quando ela terminar."
     },
     "terminalToolbar": {
@@ -5599,7 +5599,7 @@
         "keptMany": "Manteve {{count}} linhas que outros chats sobrescreveram",
         "keptOne": "Manteve uma linha que outro chat sobrescreveu",
         "owner": "Você, em Configurações",
-        "cli": "Pela CLI do Orca",
+        "cli": "Pela CLI do Kairo",
         "secret": "{{author}} · Não pode ser desfeito: continha um segredo",
         "tidied_one": "Arrumou {{count}} linha",
         "tidied_other": "Arrumou {{count}} linhas",
@@ -6602,7 +6602,7 @@
       "nothingForYou": "Nada atribuído a você"
     },
     "tasksCreateDrawers": {
-      "tasksComputerKeyHint": "Sua chave é armazenada no computador que o Orca usa para Tarefas.",
+      "tasksComputerKeyHint": "Sua chave é armazenada no computador que o Kairo usa para Tarefas.",
       "connect": "Conectar",
       "createWorkspaceIn": "Criar Espaço de Trabalho em",
       "description": "Descrição",
@@ -6800,8 +6800,8 @@
       "savedTitle": "Conta do Jira salva",
       "refreshFailed": "Ainda não foi possível atualizar o Jira.",
       "refreshStillFailed": "Continua não sendo possível atualizar o Jira.",
-      "savedTargetMoved": "O Jira está salvo, mas o Orca agora usa outro computador para Tarefas.",
-      "tasksComputerStorageHint": "Seu token é armazenado no computador que o Orca usa para Tarefas.",
+      "savedTargetMoved": "O Jira está salvo, mas o Kairo agora usa outro computador para Tarefas.",
+      "tasksComputerStorageHint": "Seu token é armazenado no computador que o Kairo usa para Tarefas.",
       "title": "Conectar Jira",
       "siteUrl": "sua-equipe.atlassian.net",
       "email": "E-mail da Atlassian",
@@ -7114,8 +7114,8 @@
   },
   "automations": {
     "mobile": {
-      "wslBridgeOffline": "Os projetos de {{distro}} abertos pelo Windows estão offline. No seu computador, mova-os para o host {{distro}} ou remova-os do Orca. Se {{distro}} usa o WSL 1, converta-a lá primeiro: {{command}}",
-      "wslBridgeOfflineDrive": "Projetos de unidades do Windows abertos pelo {{distro}} estão offline. No seu computador, abra-os no caminho da unidade do Windows, ou remova-os do Orca.",
+      "wslBridgeOffline": "Os projetos de {{distro}} abertos pelo Windows estão offline. No seu computador, mova-os para o host {{distro}} ou remova-os do Kairo. Se {{distro}} usa o WSL 1, converta-a lá primeiro: {{command}}",
+      "wslBridgeOfflineDrive": "Projetos de unidades do Windows abertos pelo {{distro}} estão offline. No seu computador, abra-os no caminho da unidade do Windows, ou remova-os do Kairo.",
       "allAutomations": "Todas as automações",
       "schedule": "Programação",
       "agent": "Agente",
@@ -7532,7 +7532,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "Execute o Vibe para atualizar",
-                "message": "Execute vibe em um terminal no computador em que o Orca está sendo executado. Aguarde a inicialização e consulte o uso novamente."
+                "message": "Execute vibe em um terminal no computador em que o Kairo está sendo executado. Aguarde a inicialização e consulte o uso novamente."
               }
             },
             "copilot": {
@@ -7671,7 +7671,7 @@
           "antigravityNoQuotaReported": "O uso do Antigravity não está disponível. O Antigravity CLI não informou nenhuma cota.",
           "antigravityNoQuotaReportedExit": "O uso do Antigravity não está disponível. O Antigravity CLI não informou nenhuma cota (código {{code}}).",
           "antigravitySignedOut": "O uso do Antigravity não está disponível. Faça login com `agy` para informar a cota desta conta.",
-          "antigravityAccountUnconfirmed": "O uso do Antigravity não está disponível. O Orca não conseguiu confirmar a qual conta ele pertence. Atualize o uso para tentar novamente.",
+          "antigravityAccountUnconfirmed": "O uso do Antigravity não está disponível. O Kairo não conseguiu confirmar a qual conta ele pertence. Atualize o uso para tentar novamente.",
           "antigravityRefreshCancelled": "A atualização de uso do Antigravity foi cancelada.",
           "antigravityCliTooOld": "O uso do Antigravity requer o agy {{minVersion}} ou mais recente (versão encontrada: {{detectedVersion}}). Atualize a agy CLI para mostrar a cota na barra de status.",
           "antigravityCliVersionUnreadable": "O uso do Antigravity não está disponível porque não foi possível ler a versão da agy CLI. Atualize o agy para {{minVersion}} ou mais recente.",
@@ -9291,14 +9291,14 @@
       "signInFailure": {
         "unsupported": "Este app ainda não é compatível.",
         "unavailable": "Não foi possível alcançar este app. Verifique o endereço e tente novamente.",
-        "privateSignInServer": "O servidor de login deste app, {{origin}}, usa um endereço privado. O Orca bloqueia essa conexão quando o app usa um endereço público.",
+        "privateSignInServer": "O servidor de login deste app, {{origin}}, usa um endereço privado. O Kairo bloqueia essa conexão quando o app usa um endereço público.",
         "noTool": "Este bot não tem mais essa ferramenta.",
         "desktopOnly": "Faça login pelo Kairo em {{host}}.",
         "denied": "O acesso não foi permitido.",
         "expired": "O login expirou. Tente novamente.",
         "couldNotSignIn": "Não foi possível fazer login. Tente novamente.",
         "forServer": "{{server}}: {{message}}",
-        "noKeyring": "Este computador não tem chaveiro do sistema, então o Orca não pode salvar um login aqui."
+        "noKeyring": "Este computador não tem chaveiro do sistema, então o Kairo não pode salvar um login aqui."
       },
       "trust": "Adicione apenas software em que você confia.",
       "argument": "Argumento",
@@ -10011,8 +10011,8 @@
         "unknownBot": "O Orca Cloud ainda não viu este bot. Tente novamente em um minuto.",
         "wrongWorkspace": "O app deste bot no Slack está em outro workspace. Remova-o do Slack primeiro.",
         "notInstalled": "Adicione este bot ao Slack primeiro.",
-        "unreachable": "Não é possível acessar o Orca Cloud. Verifique sua conexão e tente novamente.",
-        "orcaLimit": "O Orca não pode adicionar mais bots a este workspace do Slack agora. Você ainda pode conectar apenas este."
+        "unreachable": "Não é possível acessar o Kairo Cloud. Verifique sua conexão e tente novamente.",
+        "orcaLimit": "O Kairo não pode adicionar mais bots a este workspace do Slack agora. Você ainda pode conectar apenas este."
       },
       "setup": {
         "checking": "Verificando o Slack…",
@@ -10097,8 +10097,8 @@
       },
       "orca": {
         "only": "Conectar apenas {{name}}",
-        "already": "{{workspace}} já tem o Orca no Slack. Clique em Permitir no Slack para adicionar {{name}}.",
-        "waitingDetail": "Conclua no Slack. Se um admin precisar aprovar o Orca, volte aqui depois da aprovação.",
+        "already": "{{workspace}} já tem o Kairo no Slack. Clique em Permitir no Slack para adicionar {{name}}.",
+        "waitingDetail": "Conclua no Slack. Se um admin precisar aprovar o Kairo, volte aqui depois da aprovação.",
         "continue": "Continuar no Slack",
         "adding": "Adicionando {{name}} ao Slack…",
         "ownApproval": "O Slack exige uma aprovação separada para {{name}}."
@@ -10250,7 +10250,7 @@
         "removeConfirm": "Remover",
         "finishSetup": "Concluir configuração"
       },
-      "howToAskPlain": "Mencione @Orca {{handle}} em uma issue ou adicione o rótulo bot:{{handle}}.",
+      "howToAskPlain": "Mencione @Kairo {{handle}} em uma issue ou adicione o rótulo bot:{{handle}}.",
       "setup": {
         "isOn": "{{name}} está no Linear",
         "checking": "Verificando o Linear…",
@@ -10312,7 +10312,7 @@
       "connection": {
         "removeLastNote": "As pessoas não podem mais pedir nada a ele no GitHub, e a lista de pessoas do GitHub dele é limpa. Só o proprietário pode trazer o GitHub de volta.",
         "removeNote": "As pessoas não podem mais pedir nada a ele no GitHub, e a lista de pessoas do GitHub dele é limpa. O app Orca continua instalado.",
-        "removeOrgNote": "As pessoas em {{org}} não podem mais pedir nada a ele no GitHub, e a lista de pessoas do GitHub dele lá é limpa. O app Orca continua instalado lá.",
+        "removeOrgNote": "As pessoas em {{org}} não podem mais pedir nada a ele no GitHub, e a lista de pessoas do GitHub dele lá é limpa. O app Kairo continua instalado lá.",
         "removeConfirm": "Remover",
         "finishSetup": "Concluir configuração",
         "refresh": "Atualizar",
@@ -10510,7 +10510,7 @@
     "discord": {
       "whoCanAsk": {
         "search": "Buscar cargos ou pessoas",
-        "emptyHint": "Peça que mencionem @Orca em {{server}} primeiro.",
+        "emptyHint": "Peça que mencionem @Kairo em {{server}} primeiro.",
         "rolesHeading": "Cargos do Discord",
         "peopleIn": "Pessoas vistas em {{server}}",
         "noMatch": "Nenhum cargo ou pessoa corresponde a “{{query}}”"
@@ -10623,11 +10623,11 @@
     "needsSignIn": "Login necessário",
     "unreadableHttp": "Não foi possível ler os dados de login salvos ou a chave salva. Entre novamente ou reinsira os cabeçalhos abaixo.",
     "paste": {
-      "badCommand": "Coloque os próprios valores no comando mcp add: o Orca não consegue preencher $VARIABLES nem outras expressões do shell.",
-      "unsupported": "O Orca não consegue adicionar este servidor como está escrito: ele usa SSE, um cliente OAuth próprio ou um valor lido do ambiente.",
+      "badCommand": "Coloque os próprios valores no comando mcp add: o Kairo não consegue preencher $VARIABLES nem outras expressões do shell.",
+      "unsupported": "O Kairo não consegue adicionar este servidor como está escrito: ele usa SSE, um cliente OAuth próprio ou um valor lido do ambiente.",
       "badAddCommand": "Verifique o comando mcp add: um nome e uma URL ou um comando.",
       "badJson": "Verifique o JSON colado: ele não pode ser analisado.",
-      "none": "O Orca não encontrou nenhum servidor que possa adicionar. Servidores SSE, servidores com cliente OAuth próprio ou filtros de ferramentas e valores lidos do ambiente (${VAR}) não são suportados."
+      "none": "O Kairo não encontrou nenhum servidor que possa adicionar. Servidores SSE, servidores com cliente OAuth próprio ou filtros de ferramentas e valores lidos do ambiente (${VAR}) não são suportados."
     },
     "signIn": "Entrar",
     "projectsOnly": "Somente {{projects}}",
@@ -10798,17 +10798,17 @@
     "codexCliCannotRun": "O Codex CLI foi encontrado, mas não pôde ser executado — talvez o Node.js não esteja no seu PATH.",
     "codexLoginExited": "O login do Codex saiu com o código {{code}}.",
     "codexLoginExitedWithoutCode": "O login do Codex saiu com um código desconhecido.",
-    "codexLoginWithoutEmail": "O login do Codex foi concluído, mas o Orca não conseguiu resolver o email da conta.",
-    "codexCustomProviderPinned": "O Orca não pode adicionar uma conta Codex OAuth enquanto ~/.codex/config.toml fixar o provedor personalizado {{provider}}. Continue usando a conta padrão do sistema para este provedor ou remova model_provider (ou defina-o como \"openai\") antes de adicionar uma conta OAuth. O Orca deixou sua configuração inalterada.",
+    "codexLoginWithoutEmail": "O login do Codex foi concluído, mas o Kairo não conseguiu resolver o email da conta.",
+    "codexCustomProviderPinned": "O Kairo não pode adicionar uma conta Codex OAuth enquanto ~/.codex/config.toml fixar o provedor personalizado {{provider}}. Continue usando a conta padrão do sistema para este provedor ou remova model_provider (ou defina-o como \"openai\") antes de adicionar uma conta OAuth. O Kairo deixou sua configuração inalterada.",
     "codexSignInTimedOut": "O login do Codex demorou demais para ser concluído. Tente novamente.",
     "codexSignInClosedEarly": "O login do Codex não foi concluído",
-    "claudeCliNotFound": "CLI do Claude Code não encontrada. Instale o Claude Code e verifique se `claude` está no seu PATH (reinicie o Orca se você acabou de instalá-lo) e tente novamente.",
+    "claudeCliNotFound": "CLI do Claude Code não encontrada. Instale o Claude Code e verifique se `claude` está no seu PATH (reinicie o Kairo se você acabou de instalá-lo) e tente novamente.",
     "claudeCommandExited": "O comando do Claude saiu com o código {{code}}.",
     "claudeCommandExitedWithoutCode": "O comando do Claude saiu com um código desconhecido.",
     "claudeSignInDenied": "O login do Claude foi recusado. Tente novamente.",
     "claudeSignInTimedOut": "O login do Claude demorou demais para ser concluído.",
     "claudePastedCodeRejected": "O Claude não aceitou esse código. Inicie o login novamente.",
-    "claudeLoginWithoutEmail": "O login do Claude foi concluído, mas o Orca não conseguiu resolver o email da conta.",
+    "claudeLoginWithoutEmail": "O login do Claude foi concluído, mas o Kairo não conseguiu resolver o email da conta.",
     "claudeSignInFailed": "Falha no login do Claude. Tente novamente.",
     "gitAmInProgress": "Conclua ou aborte o git am em andamento antes de fazer commit.",
     "noMergeInProgress": "Não há nenhum merge em andamento.",

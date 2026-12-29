@@ -63,7 +63,7 @@ const RESTING_STATES = new Set<WslHostStatus['state']>(['distro-stopped', 'idle'
 // One launch per service: a second call (a re-registered window) attempts nothing.
 const launched = new WeakSet<WslHostConnector>()
 
-/** The user, or Orca until the user acts, left this host off: no connect nobody asked for. */
+/** The user, or Kairo until the user acts, left this host off: no connect nobody asked for. */
 export function wslHostLeftOff(
   record: WslHostDeploymentRecord,
   status: WslHostStatus | undefined,
@@ -95,7 +95,7 @@ export function wslHostLaunchSkip(
   /** The launch's own connect failed, so a Failed status is its own. */
   retry = false
 ): WslHostLaunchSkip | null {
-  // Turned off in Settings → Remote Orca servers: the row disables Connect, so launch connects nothing.
+  // Turned off in Settings → Remote Kairo servers: the row disables Connect, so launch connects nothing.
   if (!port.deps.isEnabled() || !port.mayWake(record)) {
     return 'gated'
   }

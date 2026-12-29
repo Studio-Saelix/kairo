@@ -417,7 +417,7 @@ export class MuseHookService {
           state: 'error',
           configPath: getMuseConfigPath(),
           managedHooksPresent: true,
-          detail: 'Could not remove Orca managed hooks from all Muse accounts'
+          detail: 'Could not remove Kairo managed hooks from all Muse accounts'
         }
       )
     }

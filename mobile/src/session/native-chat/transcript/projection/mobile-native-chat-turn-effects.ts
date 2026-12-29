@@ -93,7 +93,7 @@ export function mobileNativeChatTurnEffects(
       after = key !== undefined && replyOf.get(key) === index ? index : null
       return
     }
-    // Orca writes some of these just after the turn ends, outside it.
+    // Kairo writes some of these just after the turn ends, outside it.
     const reply = key === undefined ? after : (replyOf.get(key) ?? null)
     if (reply === null) {
       places.delete(index)

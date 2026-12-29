@@ -1,5 +1,5 @@
 // A phone that a computer opened by sign-in, over real encrypted connections and real signatures: how
-// long it stays connected, beside one paired by QR code. Orca Cloud is a stand-in.
+// long it stays connected, beside one paired by QR code. Kairo Cloud is a stand-in.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -348,7 +348,7 @@ describe('a phone opened by sign-in, once connected', () => {
     expect(await qr.status()).toBe('ok')
   })
 
-  it('gets in with a code once, even if Orca Cloud sends the same one again', async () => {
+  it('gets in with a code once, even if Kairo Cloud sends the same one again', async () => {
     const mine = await openPhone()
     await mine.renew(pass())
     const own = { ...code!, deviceToken: Buffer.from(nacl.randomBytes(24)).toString('hex') }
@@ -378,7 +378,7 @@ describe('a phone opened by sign-in, once connected', () => {
     await io(() => terminal.ended)
     expect(terminal.ended).toBe(true)
     expect(rows()).toHaveLength(1)
-    // Its pass still counts and Orca Cloud lists nothing, yet it gets no new code.
+    // Its pass still counts and Kairo Cloud lists nothing, yet it gets no new code.
     asks = [{ ...openAsk(), requestId: 'open-2' }]
     answers = []
     await register()
@@ -459,7 +459,7 @@ describe('a phone opened by sign-in, once connected', () => {
         .list()
         .map((row) => row.accountPhone?.sessionId ?? row.scope)
 
-    /** The accept as Orca Cloud hands it over; answers with the device it made. */
+    /** The accept as Kairo Cloud hands it over; answers with the device it made. */
     const accept = async (asked: object, key = nacl.sign.keyPair()) => {
       let sealed = ''
       const delivery = ShareAcceptDelivery.parse({

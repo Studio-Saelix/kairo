@@ -83,7 +83,7 @@ export class OscLinkService implements IOscLinkService {
     return this._dataByLinkId.get(linkId)?.data;
   }
 
-  // Orca: fullscreen redraws overwrite links without trimming lines. Alt markers die on buffer switch.
+  // Kairo: fullscreen redraws overwrite links without trimming lines. Alt markers die on buffer switch.
   private _discardOverwrittenLinks(): void {
     const { normal, alt } = this._bufferService.buffers;
     const live = new Set([normal.savedCurAttrData.extended.urlId, alt.savedCurAttrData.extended.urlId]);

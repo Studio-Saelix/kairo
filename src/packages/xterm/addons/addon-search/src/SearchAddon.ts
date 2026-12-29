@@ -79,7 +79,7 @@ export class SearchAddon extends Disposable implements ITerminalAddon, ISearchAp
         if (!term || !searchOptions?.decorations) {
           return;
         }
-        // Orca: output must not replace a selection the user made or cleared since the last find.
+        // Kairo: output must not replace a selection the user made or cleared since the last find.
         if (this._selectionChangedByUser || this._selectionShape() !== this._selectionAfterFind) {
           this._refreshHighlights(term, searchOptions);
           return;
@@ -166,7 +166,7 @@ export class SearchAddon extends Disposable implements ITerminalAddon, ISearchAp
 
     const results: ISearchResult[] = [];
     let prevResult: ISearchResult | undefined = undefined;
-    // Orca: reuse a wrapped line across its hits, only for this pass.
+    // Kairo: reuse a wrapped line across its hits, only for this pass.
     const pass = { rewindFrom: 0, rewindTo: 0, text: '' };
     let result = this._engine.find(term, 0, 0, searchOptions, pass);
 

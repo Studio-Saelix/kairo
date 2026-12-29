@@ -50,7 +50,7 @@ type WorktreeTarget = Pick<CliErrorContext, 'worktreeServerFlag' | 'remoteServer
 
 function worktreeListing({ worktreeServerFlag, remoteServer }: WorktreeTarget): string {
   const flag = worktreeServerFlag ?? remoteServer?.flag
-  const command = `\`orca worktree ps${flag ? ` ${flag}` : ''} --json\``
+  const command = `\`kairo worktree ps${flag ? ` ${flag}` : ''} --json\``
   if (flag) {
     return command
   }
@@ -73,7 +73,7 @@ export function worktreeSetSelectorNextSteps(
     return forms.length ? [`Did you mean ${forms.join(', ')} for ${flag}?`] : []
   }
   return [
-    `Orca could not find the worktree selector "${worktree}" or the parent selector "${parent}". The server did not identify which selector failed.`,
+    `Kairo could not find the worktree selector "${worktree}" or the parent selector "${parent}". The server did not identify which selector failed.`,
     ...suggestions('--worktree', worktree),
     ...suggestions('--parent-worktree', parent),
     `Check both selectors with ${listing}.`

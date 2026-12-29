@@ -56,7 +56,7 @@ export function UnkeptTerminalsBanner(): React.JSX.Element | null {
 
   return (
     <TerminalDaemonBannerFrame
-      title={t('terminal.unkeptTerminalsBanner.title', 'New terminals end when Orca quits')}
+      title={t('terminal.unkeptTerminalsBanner.title', 'New terminals end when Kairo quits')}
       body={t(
         'terminal.unkeptTerminalsBanner.body',
         'The terminal service on this computer can’t keep them running. Restart it to fix this. Restarting also ends your open terminals and agents.'

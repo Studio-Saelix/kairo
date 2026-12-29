@@ -91,8 +91,8 @@ export type MobileApi = {
       keyFingerprint?: string
     }[]
   }>
-  /** `stillSignedIn`: a phone signed in to Orca is off this computer, but not signed out yet.
-   *  `signOutUnsaved`: nor could that be saved, so Orca forgets it on quitting. */
+  /** `stillSignedIn`: a phone signed in to Kairo is off this computer, but not signed out yet.
+   *  `signOutUnsaved`: nor could that be saved, so Kairo forgets it on quitting. */
   revokeDevice: (args: { deviceId: string }) => Promise<{
     revoked: boolean
     alreadyRevoked?: boolean

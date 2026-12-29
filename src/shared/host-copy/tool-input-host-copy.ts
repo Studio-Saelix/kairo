@@ -8,13 +8,13 @@ export const TOOL_INPUT_HOST_COPY = {
   toolPasteBadCommand:
     'Use a single start command with balanced quotes, or enter the details manually. Shell expressions are not supported.',
   mcpPasteBadCommand:
-    'Put the values themselves in the mcp add command: Orca can’t fill in $VARIABLES or other shell expressions.',
+    'Put the values themselves in the mcp add command: Kairo can’t fill in $VARIABLES or other shell expressions.',
   mcpPasteUnsupported:
-    'Orca can’t add this server as written: it uses SSE, its own OAuth client, or a value read from the environment.',
+    'Kairo can’t add this server as written: it uses SSE, its own OAuth client, or a value read from the environment.',
   mcpPasteBadAddCommand: 'Check the mcp add command: a name and a URL or command.',
   mcpPasteBadJson: 'Check the pasted JSON: it doesn’t parse.',
   mcpPasteNone:
-    'Orca found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported.',
+    'Kairo found no server it can add. SSE servers, servers with their own OAuth client or tool filters, and values read from the environment (${VAR}) aren’t supported.',
   toolInputInvalid: 'Enter a valid server name and URL or executable.',
   toolInputNamesRepeat: 'Each header or environment name must be unique.',
   toolInputRowInvalid: 'Enter a valid name and value for every row, or remove the row.'

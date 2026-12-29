@@ -49,7 +49,7 @@ const linear = createConnectorHostState<BotLinearView>({
   loading: { status: 'loading' },
   ask: askLinear,
   connector: 'linear',
-  // Done once every workspace a bot takes requests in is linked, and Orca is installed in each.
+  // Done once every workspace a bot takes requests in is linked, and Kairo is installed in each.
   setupOf: (view, hostId) => {
     if (view.status !== 'ready') {
       return view.status === 'off' ? 'done' : 'unfinished'

@@ -15,14 +15,14 @@ export async function assertExactRunningDevice(
   if (!devices.some(({ id, state }) => id === exactId && state === 'booted')) {
     throw new EmulatorError(
       'emulator_device_not_found',
-      'Nothing was typed: --text-stdin needs --device with the exact UDID or serial of a running device. See `orca emulator devices`.'
+      'Nothing was typed: --text-stdin needs --device with the exact UDID or serial of a running device. See `kairo emulator devices`.'
     )
   }
 }
 
 /** Replaces the helper's own words, which could quote the text it was given. */
 export function sensitiveTypingFailure(error: unknown): EmulatorError {
-  // Orca writes this one itself, before the helper types anything.
+  // Kairo writes this one itself, before the helper types anything.
   if (error instanceof EmulatorError && error.code === 'emulator_no_active') {
     return error
   }
@@ -35,13 +35,13 @@ export function sensitiveTypingFailure(error: unknown): EmulatorError {
 export function sensitiveInputBlockedWhileTyping(): EmulatorError {
   return new EmulatorError(
     'emulator_input_blocked',
-    `Xcode's Device Hub took over input while Orca was typing. ${CLEAR_FIELD} Quit Device Hub, then attach the simulator again.`
+    `Xcode's Device Hub took over input while Kairo was typing. ${CLEAR_FIELD} Quit Device Hub, then attach the simulator again.`
   )
 }
 
 export function sensitiveStreamLost(): EmulatorError {
   return new EmulatorError(
     'emulator_no_active',
-    `The live stream closed while Orca was typing. ${CLEAR_FIELD} Run \`orca emulator attach\` first.`
+    `The live stream closed while Kairo was typing. ${CLEAR_FIELD} Run \`kairo emulator attach\` first.`
   )
 }

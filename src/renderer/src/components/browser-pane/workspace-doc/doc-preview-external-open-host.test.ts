@@ -71,7 +71,7 @@ function openAttachment(): void {
 
 beforeEach(() => {
   callHost.mockImplementation(answerAsPairedHost)
-  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Orca' })
+  vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Kairo' })
   vi.stubGlobal('window', {
     api: {
       runtimeEnvironments: { call: callHost },

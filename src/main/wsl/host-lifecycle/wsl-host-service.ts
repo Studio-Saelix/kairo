@@ -268,7 +268,7 @@ export class WslHostService {
     }
     this.parked.delete(record.environmentId)
     // The focused workspace's work is visible even before the window re-reports it.
-    // Switching to it wakes a host Kairo stopped idle (#46567); a workspace Orca opened itself never does.
+    // Switching to it wakes a host Kairo stopped idle (#46567); a workspace Kairo opened itself never does.
     // Refused (stopped, settling, unconfirmed): the published status tells the panes.
     this.ensureForRuntimeCall(record.environmentId, () => true, !automatic).catch(() => {})
   }

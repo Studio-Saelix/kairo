@@ -1,5 +1,5 @@
-// The old SSH session of a host whose projects moved, once an older Orca changed it: windows read only the
-// projects no move took. The server's windows show the moved ones, and get the texts typed in the older Orca,
+// The old SSH session of a host whose projects moved, once an older Kairo changed it: windows read only the
+// projects no move took. The server's windows show the moved ones, and get the texts typed in the older Kairo,
 // also when it changed nothing else.
 import { toSshExecutionHostId } from '#shared/execution-host/execution-host'
 import type { OrcadMigrationSourceCutover } from '#shared/orcad-migration/orcad-migration-source-cutover'
@@ -63,7 +63,7 @@ export async function readyChangedSourceSessions(
   await ready
 }
 
-/** Once a project moved, only an older Orca still opens it in the old session. */
+/** Once a project moved, only an older Kairo still opens it in the old session. */
 function wasOpenedSince(
   store: Store,
   targetId: string,
@@ -94,7 +94,7 @@ async function handOverTextsOfChangedSources(
   try {
     await reconcileManagedOrcadSshTargets(appUserDataPath(), store)
   } catch (error) {
-    console.warn('[ssh] Could not check for hosts an older Orca changed:', error)
+    console.warn('[ssh] Could not check for hosts an older Kairo changed:', error)
   }
   for (const { id, orcadFence } of store.getSshTargets()) {
     try {
@@ -111,7 +111,7 @@ async function handOverTextsOfChangedSources(
       }
     } catch (error) {
       // The texts stay in the old session, so the next start tries again.
-      console.warn('[ssh] Could not hand over the texts an older Orca left:', error)
+      console.warn('[ssh] Could not hand over the texts an older Kairo left:', error)
     }
   }
 }

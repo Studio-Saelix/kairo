@@ -15,7 +15,7 @@ export const BOT_REQUEST_OUTCOME_METHOD = defineMethod({
   handler: ({ messageId, onClient }, context): BotRequestCardReading => {
     // People's paired windows and phones read it as they read that chat; an agent over a device's pairing does not.
     if (context.caller?.kind === 'paired-device' && context.caller.agent) {
-      throw new InvalidArgumentError('Bot requests are read in Orca.')
+      throw new InvalidArgumentError('Bot requests are read in Kairo.')
     }
     const db = context.runtime.getOrchestrationDb()
     // Any window showing the asking chat reads it: what it says is that chat's own mail.

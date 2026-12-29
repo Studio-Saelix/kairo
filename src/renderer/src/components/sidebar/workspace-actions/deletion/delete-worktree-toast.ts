@@ -41,7 +41,7 @@ export function getSubmoduleRemovalRefusalCopy(t: Translate = translate): string
 export function getUncheckedRemovalRefusalCopy(t: Translate = translate): string {
   return t(
     'auto.components.sidebar.delete.worktree.toast.unchecked',
-    "Orca couldn't check this workspace for uncommitted changes or submodules. Force Delete permanently removes everything in its folder, including uncommitted changes and submodule work that was never pushed."
+    "Kairo couldn't check this workspace for uncommitted changes or submodules. Force Delete permanently removes everything in its folder, including uncommitted changes and submodule work that was never pushed."
   )
 }
 

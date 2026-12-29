@@ -125,7 +125,7 @@ async function seedQueue(worktreeId: string, texts: string[], inFlight: unknown[
   )
 }
 
-/** The saved copy of a 'review' send Orca closed on, forgotten here as a restart forgets it. */
+/** The saved copy of a 'review' send Kairo closed on, forgotten here as a restart forgets it. */
 function cutOffMidSend(worktreeId: string, intent: MobileNativeChatSendIntent) {
   const scope = `host\0${worktreeId}\0${TAB}`
   const id = beginMobileNativeChatInFlightSend(

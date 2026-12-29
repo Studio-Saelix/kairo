@@ -318,7 +318,7 @@ export const oldServerManualUpdateFocus = {
     await new Promise((resolve) => setTimeout(resolve, 120))
   }
 }
-/** Windows computers running `orca serve` on a profile with WSL projects. */
+/** Windows computers running `kairo serve` on a profile with WSL projects. */
 export const wslProjectsNeedApp = paneFixture({ activeId: null, saved: windowsServers })
 export const wslProjectsNeedAppNarrow = paneFixture({
   activeId: null,

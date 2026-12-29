@@ -470,7 +470,7 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
       return true;
     };
     if (cmd.unicodePlaceholder === 1) return this._placeVirtual(image, cmd).then(respond);
-    // Orca: a TUI moves its images on every scroll step, so only the first move may wait for a decode.
+    // Kairo: a TUI moves its images on every scroll step, so only the first move may wait for a decode.
     return image.bitmap
       ? respond(this._displayBitmap(image, image.bitmap, cmd))
       : this._decodeAndDisplay(image, cmd, true).then(respond);
@@ -710,7 +710,7 @@ export class KittyGraphicsHandler implements IApcHandler, IResetHandler, IDispos
     if (unchanged && !shared) return source;
 
     const canvas = new OffscreenCanvas(canvasW, canvasH);
-    // Orca: keep placed pixels out of GPU memory, where a GPU process restart would blank them for good.
+    // Kairo: keep placed pixels out of GPU memory, where a GPU process restart would blank them for good.
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) {
       throw new Error('Failed to create placement canvas context');

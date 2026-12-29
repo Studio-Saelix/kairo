@@ -1,4 +1,4 @@
-// A notice from Orca or the host. One with a fix is a card: the chat waits on you. Any other is its
+// A notice from Kairo or the host. One with a fix is a card: the chat waits on you. Any other is its
 // sentence as a line, and only its mark is coloured. Long words clamp to three lines; the whole sentence
 // and the host's own words open in a sheet.
 import { useState } from 'react'

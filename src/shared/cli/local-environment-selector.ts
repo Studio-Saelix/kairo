@@ -1,6 +1,6 @@
 import { normalizeTypedName } from '../text/typed-name-normalization'
 
-/** `--environment local`: the caller's own Orca, even over an ambient ORCA_ENVIRONMENT or pairing code. */
+/** `--environment local`: the caller's own Kairo, even over an ambient ORCA_ENVIRONMENT or pairing code. */
 export const LOCAL_ENVIRONMENT = 'local'
 
 export function isLocalEnvironmentSelector(value: unknown): value is string {

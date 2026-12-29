@@ -28,7 +28,7 @@ import {
 export type MobileQueuedMessageCard = QueuedMessageCard & {
   /** The text, or for a card of images alone, the image's name or their count. */
   line: string
-  /** Orca or an automation, above the line; empty when the line itself says it. */
+  /** Kairo or an automation, above the line; empty when the line itself says it. */
   sender?: string
   needsAttention: boolean
   /** The host marks the queue as held by a usage limit, in place of a pause. */

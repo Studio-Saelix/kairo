@@ -54,7 +54,7 @@ export function isSecondaryAppWindow(): boolean {
   return kind === 'project' || kind === 'bot' || kind === 'workspace' || kind === 'tab'
 }
 
-/** False in Orca Web: a browser tab has no other windows, and the server refuses window moves from it. */
+/** False in Kairo Web: a browser tab has no other windows, and the server refuses window moves from it. */
 export function canMoveBetweenWindows(): boolean {
   return (
     !isPairedWebClientWindow() &&

@@ -284,7 +284,7 @@ export function registerWindowDropHighlightIpc(
     if (!isFullTrustWindowSender(event.sender)) {
       return
     }
-    // An outline is never worth the app: an error here would otherwise quit Orca.
+    // An outline is never worth the app: an error here would otherwise quit Kairo.
     try {
       if (raw === null) {
         coordinator.clearFromSender(event.sender.id)

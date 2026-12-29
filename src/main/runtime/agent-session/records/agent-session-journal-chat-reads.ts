@@ -10,7 +10,7 @@ import type { JournalSqlDatabase } from '../../../native-chat/agent-session-jour
 export class AgentSessionJournalChatReads {
   constructor(private readonly journal: Pick<JournalSqlDatabase, 'readers'>) {}
 
-  /** The chats that hold a message by this id: a send Orca lost track of, found again by its id. */
+  /** The chats that hold a message by this id: a send Kairo lost track of, found again by its id. */
   chatsHoldingMessage = async (messageId: string): Promise<string[]> => {
     const read = await this.journal.readers.database({ kind: 'message-chats', messageId })
     if (read.kind !== 'message-chats') {

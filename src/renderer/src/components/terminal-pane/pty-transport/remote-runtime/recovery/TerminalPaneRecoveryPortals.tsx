@@ -5,7 +5,7 @@ import type { PtyTransport } from '../../pty-transport-types'
 import { useWslHostUnavailableReason } from '../../../../../runtime/hosts/wsl/wsl-host-availability'
 import { useManagedPairingRefusal } from './use-managed-pairing-refused'
 import { CalmRemoteRuntimeReconnectBanner } from './TerminalRemoteRuntimeReconnectBanner'
-// Not lazy: Orca Web would load it from the server that just went down.
+// Not lazy: Kairo Web would load it from the server that just went down.
 import { RemoteServerOutageNotice } from '../../recovery/server-outage/RemoteServerOutageNotice'
 import { useRetryingServerOutage } from '../../recovery/server-outage/remote-server-outage'
 import { useWorkspaceRuntimeEnvironmentId } from '../../../../../lib/workspace/ownership/workspace-runtime-environment'

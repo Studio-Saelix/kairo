@@ -348,7 +348,7 @@ describe.skipIf(process.platform === 'win32')('a worktree in the distro', () => 
       expect(await plan()).toMatchObject({ outcome: 'checked', chats: null })
     })
 
-    it('names other checkouts Orca knows inside a folder', async () => {
+    it('names other checkouts Kairo knows inside a folder', async () => {
       const share = (path: string) => `\\\\wsl.localhost\\Ubuntu${path.replaceAll('/', '\\')}`
       saved.repos = [`${worktree}/vendor/lib`, `${worktree}-2`].map((path) => ({
         ...folder,

@@ -227,7 +227,7 @@ describe('agent MCP config discovery and move', () => {
     expect(cli.detail).toBe('npx acme-mcp --api-key [redacted] --header Authorization: [redacted]')
     expect(plain.detail).toBe('https://mcp.notion.com/mcp')
 
-    // Moving the server still passes the unredacted definition to Orca.
+    // Moving the server still passes the unredacted definition to Kairo.
     const moved: unknown[] = []
     await moveAgentMcpServer(host, remote.key, async (server) => moved.push(server))
     expect(moved).toEqual([{ name: 'remote', url: remoteSecretUrl }])

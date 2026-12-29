@@ -1,5 +1,5 @@
 /**
- * A phone that starts holding Orca's own moves during a run whose bridge is offline: nothing would
+ * A phone that starts holding Kairo's own moves during a run whose bridge is offline: nothing would
  * move the waiting projects, so they come back online for the rest of the run.
  */
 import { wslBridgeOffline } from '../../wsl/host-lifecycle/wsl-bridge-offline'

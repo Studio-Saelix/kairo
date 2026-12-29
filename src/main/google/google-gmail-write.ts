@@ -78,7 +78,7 @@ async function readDraft(api: GoogleApi, id: string, format: 'full' | 'metadata'
   )
   if (!draft) {
     throw new GoogleToolError(
-      `${api.email} has no such draft: it was sent (\`orca gmail search "in:sent"\` shows what went out) or deleted, or it is in another account (--account).`
+      `${api.email} has no such draft: it was sent (\`kairo gmail search "in:sent"\` shows what went out) or deleted, or it is in another account (--account).`
     )
   }
   return draft
@@ -98,7 +98,7 @@ export async function saveGmailDraft(
   const draftId = args.draft === undefined ? undefined : parseDraftRef(args.draft)
   if (draftId && (args.replyTo || args.forward)) {
     throw new GoogleToolError(
-      'A draft keeps what it answers or forwards; pass --draft with only the changes. To answer another message, save a new draft; if you made this one, move it to Trash with `orca gmail trash-draft`.'
+      'A draft keeps what it answers or forwards; pass --draft with only the changes. To answer another message, save a new draft; if you made this one, move it to Trash with `kairo gmail trash-draft`.'
     )
   }
   const existing = draftId ? await readDraft(api, draftId, 'full') : null
@@ -267,7 +267,7 @@ export async function modifyGmail(
   }
   if (names.some((name) => ['trash', 'spam'].includes(labelKey(name)))) {
     throw new GoogleToolError(
-      "Orca doesn't move mail to Spam, or in or out of Trash; archive it, or use Gmail."
+      "Kairo doesn't move mail to Spam, or in or out of Trash; archive it, or use Gmail."
     )
   }
   const adding = new Set(args.add.map(labelKey))

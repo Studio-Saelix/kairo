@@ -273,7 +273,7 @@ it('drops an attempt that hangs once the user connects, and never connects for i
   expect(connect).toHaveBeenCalledTimes(2)
 })
 
-it('wakes a host Orca stopped idle for a workspace switch, never for one Orca opened itself', async () => {
+it('wakes a host Kairo stopped idle for a workspace switch, never for one Kairo opened itself', async () => {
   const { connect, created, distro, environmentId } = await crashedHost()
   noteWslHostIdleStop(environmentId)
   withWslHostIdleStop(distro, null, { state: 'idle', terminals: 'unverifiable' })

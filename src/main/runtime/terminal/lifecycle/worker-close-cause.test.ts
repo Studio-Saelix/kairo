@@ -23,7 +23,7 @@ vi.mock('electron', () => ({
 }))
 
 // The stop mark these tests set by hand is the one killPtyFromRuntimeController makes (ipc/pty/runtime/kill.ts).
-// Only a close someone asked for is operator_close; a stop Orca makes for a fault or cleanup is not.
+// Only a close someone asked for is operator_close; a stop Kairo makes for a fault or cleanup is not.
 afterEach(() => {
   vi.useRealTimers()
   vi.restoreAllMocks()
@@ -113,7 +113,7 @@ it.each(['acknowledged', 'lost reply', 'new user close', 'overlapping user close
 
 it.each([
   { stop: 'closed by someone', replaced: false, reason: 'operator_close', dock: [] },
-  { stop: 'replaced by Orca', replaced: true, reason: null, dock: ['failed'] }
+  { stop: 'replaced by Kairo', replaced: true, reason: null, dock: ['failed'] }
 ])('settles a start whose terminal was $stop', async ({ replaced, reason, dock }) => {
   const db = new OrchestrationDb(':memory:')
   const { runtime } = await createRuntime(db, { launchAgent: 'claude' })

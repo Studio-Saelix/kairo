@@ -130,7 +130,7 @@ lints, typechecks, and builds the site. Do not add `VERCEL_TOKEN`, `VERCEL_ORG_I
 `VERCEL_PROJECT_ID`; a Kairo-owned deployment target needs explicit authorization first.
 
 Before redeploying an older tag, or cutting a stable release from an older
-branch, check that it contains `public/docs/oauth/client-metadata.json`. Orca signs in to some MCP servers with
+branch, check that it contains `public/docs/oauth/client-metadata.json`. Kairo signs in to some MCP servers with
 that address as its identity. A deploy from a tag without the file removes it:
 new sign-ins at those servers fail, and existing ones stop renewing until a
 deploy brings it back.

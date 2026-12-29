@@ -60,7 +60,7 @@ export type BotTurnGiven = BotTurnSkills & {
   receiptAtStart: BotTurnMemorySnapshot | null
   /** The journal read through at the last turn end; null before the first. */
   scannedThrough: number | null
-  /** Where the chat's last turn end before Orca started read through; null: not saved. */
+  /** Where the chat's last turn end before Kairo started read through; null: not saved. */
   resumedAfter: AgentJournalCursor | null
   /** Monotonic counter bumped on launch, handover/plan, and turnEnded entry so stale ends never mark idle. */
   turnEpoch: number
@@ -169,7 +169,7 @@ export function clearedBotTurnFiles(entry: BotTurnGiven): Partial<BotTurnGiven> 
     memoryText: null,
     // An in-flight send can populate even a previously empty list after compaction.
     lists: unknownBotLists(),
-    // Orca's rules are held apart from the files.
+    // Kairo's rules are held apart from the files.
     carried: entry.carried.flatMap(({ id, orcaRules }) => (orcaRules ? [{ id, orcaRules }] : [])),
     idleItems: null,
     personTurns: null,

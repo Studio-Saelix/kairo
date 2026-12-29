@@ -175,7 +175,7 @@ export async function loadedPluginList(): Promise<readonly PluginHostListEntry[]
     })
   })
   if (settled.fetchStatus !== 'ready') {
-    throw new Error('Orca could not read the installed plugins.')
+    throw new Error('Kairo could not read the installed plugins.')
   }
   return settled.plugins
 }

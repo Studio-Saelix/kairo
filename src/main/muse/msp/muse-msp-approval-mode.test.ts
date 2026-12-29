@@ -1,4 +1,4 @@
-// A Muse chat must never run with more access than the person chose in Orca.
+// A Muse chat must never run with more access than the person chose in Kairo.
 
 import { describe, expect, it } from 'vitest'
 import type { AgentChildWorkEvidence } from '#shared/agent-status/child-work/agent-status-child-work-evidence'
@@ -668,7 +668,7 @@ describe('Muse approval mode over real stdio MSP JSON-RPC', () => {
     expect(evidence.filter((e) => e.type === 'ended')).toHaveLength(3)
   })
 
-  it('matches Orca prefixed liveTurnId (mspSessionId namespace) and sends plain MSP turnId on turn/steer', async () => {
+  it('matches Kairo prefixed liveTurnId (mspSessionId namespace) and sends plain MSP turnId on turn/steer', async () => {
     const h = createFakeMuseHarness('controls', {
       permissionMode: 'auto',
       approvalMode: 'promptUnmatched',

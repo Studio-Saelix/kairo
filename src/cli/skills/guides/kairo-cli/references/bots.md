@@ -28,7 +28,7 @@ Open a guide with `KAIRO skills get kairo-cli --reference <name>` only when the 
 When the person asking you in a Slack, Discord, Feishu/Lark, or Telegram group thread directly wants you to leave it (stop following, stop listening, go quiet here, in any words or language):
 
 1. First answer or handle anything else in their message.
-2. Run `ORCA bot reply --leave-thread`. Orca stops waking you in this thread until someone `@`-mentions you there (or replies directly to you on Telegram). It affects only you and only this thread, and Orca posts the confirmation itself.
+2. Run `KAIRO bot reply --leave-thread`. Kairo stops waking you in this thread until someone `@`-mentions you there (or replies directly to you on Telegram). It affects only you and only this thread, and Kairo posts the confirmation itself.
 3. If the confirmation is the only reply left, make your final message only `NO_REPLY`.
 4. If it fails or is refused, tell them plainly that you are still in the thread.
 

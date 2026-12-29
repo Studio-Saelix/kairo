@@ -12,7 +12,7 @@ const windows = process.platform === 'win32'
 const systemRoot = process.env.SystemRoot ?? 'C:\\Windows'
 const PLUGIN_ROOT = '/data/claude-hook-plugin/orca-status-hooks'
 
-describe("the plugin's copy of Orca's Claude hook", () => {
+describe("the plugin's copy of Kairo's Claude hook", () => {
   let root: string
   let home: string
   let script: string
@@ -79,7 +79,7 @@ describe("the plugin's copy of Orca's Claude hook", () => {
     JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command }] }] } })
 
   // Runs the real hook script about 15 times, which is slow on Windows runners.
-  it('reports only while the settings file Claude reads has no Orca hook', async () => {
+  it('reports only while the settings file Claude reads has no Kairo hook', async () => {
     const file = join(home, '.claude', 'settings.json')
     const plugin = { CLAUDE_PLUGIN_ROOT: PLUGIN_ROOT }
     expect(await postsFor(plugin)).toBe(1)

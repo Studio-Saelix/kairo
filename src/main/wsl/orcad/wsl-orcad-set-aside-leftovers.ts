@@ -29,7 +29,7 @@ export class WslSetAsideRefusedError extends Error {
   }
 }
 
-/** Orca couldn't tell whether an earlier server stopped (or a set-aside try said why): offer the button. */
+/** Kairo couldn't tell whether an earlier server stopped (or a set-aside try said why): offer the button. */
 export function offersSetAsideLeftovers(error: unknown): boolean {
   return (
     error instanceof WslSetAsideRefusedError ||

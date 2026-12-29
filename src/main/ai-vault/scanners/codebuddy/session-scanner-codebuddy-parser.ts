@@ -147,7 +147,7 @@ export function finalizeCodebuddySessionParseState(
 ): AiVaultSession | null {
   // Detach previews so later appends cannot mutate a published session.
   const snapshot = cloneCodebuddySessionParseState(state)
-  // Prefer summary, then generated AI title, then an Orca worker task title, then the first user prompt.
+  // Prefer summary, then generated AI title, then a Kairo worker task title, then the first user prompt.
   snapshot.accumulator.fallbackTitle =
     snapshot.aiTitle ?? snapshot.accumulator.fallbackTitle ?? snapshot.firstUserTitle
   return finalizeSession(snapshot.accumulator, platform, options)

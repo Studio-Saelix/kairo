@@ -22,7 +22,7 @@ export function closeWslHostSetAsideDialog(): void {
   useWslHostSetAsideDialogTarget.setState({ host: null })
 }
 
-/** The host failed only because Orca couldn't tell whether an earlier server there has stopped. */
+/** The host failed only because Kairo couldn't tell whether an earlier server there has stopped. */
 export function hasLeftoverServerFiles(status: WslHostStatus | undefined): boolean {
   return (
     status?.state === 'failed' &&

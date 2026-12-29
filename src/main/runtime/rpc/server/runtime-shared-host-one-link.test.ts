@@ -1,5 +1,5 @@
 // Agents shared from one computer, over the real Relay path with a stand-in cell that admits only so
-// many connections: each teammate's Orca holds one link, on which every share still signs in alone.
+// many connections: each teammate's Kairo holds one link, on which every share still signs in alone.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type * as LanesModule from '#shared/remote-runtime/protocol/relay-link-lanes'
 import { SHARED_HOST_ONE_LINK_TEST_SWITCH } from '../../../bots/team-share/shared-host-one-link-switch'

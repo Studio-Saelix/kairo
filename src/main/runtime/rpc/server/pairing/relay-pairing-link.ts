@@ -1,7 +1,7 @@
 import type { RelayRevokeOutboxItem } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { MobileRelayPairingProvider } from '../runtime-rpc-pairing-types'
 
-/** The Orca Relay service this server pairs phones through, while the app has one running. */
+/** The Kairo Relay service this server pairs phones through, while the app has one running. */
 export class RelayPairingLink {
   private service: MobileRelayPairingProvider | null = null
   // Why: lets an automatic mint install a provider whose launch-time construction failed.

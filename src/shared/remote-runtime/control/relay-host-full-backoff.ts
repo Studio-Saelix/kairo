@@ -58,7 +58,7 @@ export class RelayHostFullBackoff {
     this.until = 0
   }
 
-  /** Orca Cloud says it is off: no longer known to be full, yet no reason to dial it sooner. */
+  /** Kairo Cloud says it is off: no longer known to be full, yet no reason to dial it sooner. */
   unlabel(): void {
     this.full = false
     this.keptCredentialRefused = false
@@ -82,8 +82,8 @@ export class RelayHostFullBackoff {
     return new RemoteRuntimeClientError(
       'remote_runtime_unavailable',
       this.full
-        ? 'That computer already has as many connections as it can take. Orca will try again.'
-        : 'Could not connect to that computer. Orca will try again.',
+        ? 'That computer already has as many connections as it can take. Kairo will try again.'
+        : 'Could not connect to that computer. Kairo will try again.',
       { closeCode: MOBILE_RELAY_CLOSE_CODE.LIMIT_EXCEEDED }
     )
   }

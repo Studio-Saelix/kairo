@@ -105,7 +105,7 @@ function publishEdit(
   throw new Error(`${edit.configPath} kept changing while Kairo updated its project trust`)
 }
 
-/** Restores the original bytes, or takes out only Orca's table once another writer edited the file. */
+/** Restores the original bytes, or takes out only Kairo's table once another writer edited the file. */
 function withdrawEdit(edit: ConfigEdit, projectPath: string, ledgerPath: string): void {
   const { configPath, raw, updated } = edit
   if (raw === updated) {

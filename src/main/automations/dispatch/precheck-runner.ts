@@ -145,7 +145,7 @@ function spawnLocalPrecheck(
   startedAt: number,
   env?: Readonly<Record<string, string>>
 ): Promise<AutomationPrecheckResult> {
-  const shutdownError = 'Orca is shutting down.'
+  const shutdownError = 'Kairo is shutting down.'
   if (process.platform !== 'win32' && isHostShuttingDown()) {
     return Promise.resolve(failedPrecheckResult(precheck, startedAt, shutdownError))
   }
@@ -333,7 +333,7 @@ async function runSshPrecheck(
 export async function runAutomationPrecheck(args: {
   precheck: AutomationPrecheck
   target: AutomationPrecheckExecutionTarget
-  /** Extra process env for local prechecks (e.g. bot chat identity for `orca slack`). */
+  /** Extra process env for local prechecks (e.g. bot chat identity for `kairo slack`). */
   env?: Readonly<Record<string, string>>
   signal?: AbortSignal
 }): Promise<AutomationPrecheckResult> {
@@ -343,7 +343,7 @@ export async function runAutomationPrecheck(args: {
   const result = await runLocalPrecheck(args.precheck, args.target, args.env)
   if (process.platform !== 'win32' && isHostShuttingDown()) {
     // Leave the interrupted run for restart recovery instead of recording a precheck skip.
-    throw new AutomationDispatchCancelledError('Orca stopped before this automation could launch.')
+    throw new AutomationDispatchCancelledError('Kairo stopped before this automation could launch.')
   }
   return result
 }

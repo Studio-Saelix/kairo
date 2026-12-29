@@ -108,7 +108,7 @@
       "resumeSession": "恢复智能体对话",
       "continueInCli": "在 CLI 中继续",
       "thisWorkspace": "此工作区",
-      "orcaWorker": "Orca 工作者",
+      "orcaWorker": "Kairo 工作者",
       "subagent": "子智能体"
     },
     "useAgentHistoryState": {
@@ -516,7 +516,7 @@
       "continuedOutsideRewound": "已在此聊天之外继续。上方较早的回复已不在此对话的历史记录中",
       "continuedInNewHome": "已在新的主聊天中继续",
       "antigravityOutdated": "您的 Antigravity CLI 版本低于 1.5.15。当此对话进入空闲状态时，后台子智能体可能会被停止；已完成的后台命令可能要在您发送下一条消息后才会显示。请运行 \"agy update\"，然后开始新的对话。",
-      "dshSandboxKept": "此聊天保存时开启了 DeepSeek Harness 沙盒，因此命令和文件更改会从沙盒中开始。在“完全访问”模式下，Orca 会自动批准在沙盒外运行的请求。如需不使用沙盒工作，请开始新聊天",
+      "dshSandboxKept": "此聊天保存时开启了 DeepSeek Harness 沙盒，因此命令和文件更改会从沙盒中开始。在“完全访问”模式下，Kairo 会自动批准在沙盒外运行的请求。如需不使用沙盒工作，请开始新聊天",
       "antigravityUpdated": "Antigravity CLI 已更新。开始新对话即可使用新版本。",
       "historyItemTooLarge": "聊天的这一部分过大，无法显示",
       "historyRepaired": "此聊天的部分历史记录无法加载"
@@ -762,7 +762,7 @@
       "waitingFor": "{{host}} 恢复连接后发送",
       "waiting": "桌面端恢复连接后发送",
       "behind": "等待中 — 前面的消息需要处理",
-      "closed": "Orca 关闭前未发送",
+      "closed": "Kairo 关闭前未发送",
       "member": "请在群聊中发送这条消息。",
       "unsent": "未发送"
     },
@@ -1172,8 +1172,8 @@
       "outcomeUnknownReturned": "Orca 无法确认对话是否已返回到此消息。你的消息已回到输入框中，Orca 会在发送你的下一条消息前检查对话",
       "timeout": "返回到此消息后聊天未更新。请重新打开以查看最新内容",
       "pending": "请等待对话回溯到更早的消息",
-      "folderUnverified": "Orca 无法确认此驱动器指向何处。未做任何更改。请重试。如果问题仍然存在，请重启或更新 Orca",
-      "folderChanged": "Orca 无法确认此驱动器号是否仍指向创建快照时所在的文件夹。未做任何更改",
+      "folderUnverified": "Kairo 无法确认此驱动器指向何处。未做任何更改。请重试。如果问题仍然存在，请重启或更新 Kairo",
+      "folderChanged": "Kairo 无法确认此驱动器号是否仍指向创建快照时所在的文件夹。未做任何更改",
       "checkpointUnavailable": "此消息的文件快照已失效。未做任何更改。",
       "workspaceBusy": "此工作区内还有其他聊天正在运行。要回退文件，请先停止该聊天；也可以保留文件更改。",
       "gitIndexLocked": "Git 正在此工作区中执行操作（.git/index.lock 已被占用）。请等该操作完成后重试。",
@@ -1182,8 +1182,8 @@
       "unavailableWorkspaceBusy": "此工作区内还有其他聊天正在运行。请先停止该聊天，再回退文件。",
       "unavailableCaptureFailed": "无法保存此消息的文件快照。",
       "unavailableNoCheckpoint": "此消息没有已保存的文件快照。",
-      "unavailableFolderUnverified": "Orca 无法确认此驱动器指向何处。请重试。如果问题仍然存在，请重启或更新 Orca",
-      "unavailableFolderChanged": "Orca 无法确认此驱动器号是否仍指向创建快照时所在的文件夹",
+      "unavailableFolderUnverified": "Kairo 无法确认此驱动器指向何处。请重试。如果问题仍然存在，请重启或更新 Kairo",
+      "unavailableFolderChanged": "Kairo 无法确认此驱动器号是否仍指向创建快照时所在的文件夹",
       "unavailableExpired": "此消息的文件快照已失效。",
       "confirmationBase": "此消息及之后的所有内容都将被丢弃。此消息会回到输入框，你可以编辑后重新发送。",
       "confirmWithFiles": "回退聊天和文件",
@@ -1362,7 +1362,7 @@
         "copyFailed": "重新复制",
         "named": "Webhook “{{name}}”",
         "urlInSettings": "在 {{bot}} 的设置中的“Webhook”下",
-        "urlOnComputer": "请在电脑上的 Orca 中复制其 URL",
+        "urlOnComputer": "请在电脑上的 Kairo 中复制其 URL",
         "ready": "{{name}} 已就绪",
         "gettingLink": "正在获取链接…",
         "pasteLink": "将其链接粘贴到要调用它的服务中",
@@ -1384,7 +1384,7 @@
           "guideBrowser": "在我的浏览器中指导我",
           "doItNote": "由 {{bot}} 替你点击完成",
           "guideBrowserHow": "在这里一步步跟着指引点击操作",
-          "guideHereHow": "你在 Orca 中点击操作",
+          "guideHereHow": "你在 Kairo 中点击操作",
           "stays": "你的登录信息会保留在你的电脑上"
         },
         "progress": {
@@ -1395,7 +1395,7 @@
         "connect": {
           "signIn": "登录 Google",
           "finish": "登录以完成",
-          "inOrca": "在电脑上的 Orca 中操作",
+          "inOrca": "在电脑上的 Kairo 中操作",
           "orOnComputer": "要使用 {{email}}，请在你的电脑上登录",
           "signedInAs": "你已登录为 {{email}}",
           "whichAccount": "{{bot}} 应该使用哪个账户？"
@@ -1417,7 +1417,7 @@
           "checkAgain": "重新检查",
           "continue": "继续",
           "startOver": "重新开始",
-          "orOnComputer": "请在电脑上的 Orca 中{{action}}"
+          "orOnComputer": "请在电脑上的 Kairo 中{{action}}"
         },
         "otherAccount": "切换账号",
         "letMe": "这一步我来做",
@@ -1462,7 +1462,7 @@
           },
           "branding": {
             "accept": "勾选<b>我同意</b>，然后点击<b>创建</b>",
-            "app": "应用名称 <b>Orca</b>",
+            "app": "应用名称 <b>Kairo</b>",
             "begin": "点击<b>开始</b>",
             "emails": "<b>支持</b>和<b>联系信息</b>填写你自己的邮箱",
             "isEither": "受众群体：Gmail 选<b>外部</b>，工作账户选<b>内部</b>",
@@ -1482,7 +1482,7 @@
           "needsPermission": "快完成了：请授权 {{services}}。Google 会为每项服务显示一个复选框，请全部勾选",
           "apiOff": "{{services}} 已在 Google Cloud 中停用",
           "adminBlocked": "你公司的 Google 管理员已阻止 {{services}}",
-          "checkFailed": "Orca 无法检查 {{services}}",
+          "checkFailed": "Kairo 无法检查 {{services}}",
           "pausedHere": "已暂停在这里。目前的进度都已保存"
         },
         "adminRequest": "请在 Google 管理控制台（安全性 › API 控件 › 管理第三方应用访问权限）中将此 Google 应用标记为“可信”：{{clientId}}",
@@ -1513,7 +1513,7 @@
       "importDone": {
         "title": "{{name}} 已从 {{app}} 迁移过来",
         "unchanged": "未对 {{app}} 做任何更改",
-        "soulOnComputer": "请在电脑上的 Orca 中打开灵魂与记忆",
+        "soulOnComputer": "请在电脑上的 Kairo 中打开灵魂与记忆",
         "automations_one": "{{count}} 个自动化",
         "automations_other": "{{count}} 个自动化",
         "pausedTitle": "{{things}} 已暂停",
@@ -1570,12 +1570,12 @@
         "byHandCopyLink": "轻点<b>复制链接</b>",
         "byHandPasteUrl": "在 Composio 设置中，将其粘贴到 <b>Webhooks</b> 下",
         "byHandFinish": "返回此处并轻点<b>完成</b>",
-        "eventsUseButtons": "让 Orca 自动设置",
+        "eventsUseButtons": "让 Kairo 自动设置",
         "setUpByHand": "手动设置",
         "yourComputer": "你的电脑",
         "keyStopped": "旧密钥已失效",
         "fallbackTitle": "Composio 设置",
-        "connectKept": "登录信息由 Composio 保管，而非 Orca",
+        "connectKept": "登录信息由 Composio 保管，而非 Kairo",
         "keyForAll": "供你的所有 bots 共用。仅保存在 {{host}} 上",
         "stopWaiting": "停止等待"
       },
@@ -1596,9 +1596,9 @@
         "finishing": "正在完成 {{tool}} 登录…",
         "cantReach": "无法连接到 {{tool}}",
         "unsupported": "暂不支持 {{tool}}",
-        "updateNeeded": "{{tool}} 需要更新版本的 Orca"
+        "updateNeeded": "{{tool}} 需要更新版本的 Kairo"
       },
-      "finishOnComputer": "请在电脑上的 Orca 中完成",
+      "finishOnComputer": "请在电脑上的 Kairo 中完成",
       "importPlan": {
         "bringAgain": "再次从 {{app}} 迁移 {{name}}",
         "bring": "从 {{app}} 迁移 {{name}}",
@@ -3101,7 +3101,7 @@
       "saveVideoFailed": "无法存储视频",
       "videoSaveUnconfirmed": "无法确认视频是否已存储，请先查看相册再重新存储",
       "videoTooLarge": "大于 256 MB 的视频无法存储到手机",
-      "videoHostOutdated": "请更新运行此工作区的 Orca 以存储视频"
+      "videoHostOutdated": "请更新运行此工作区的 Kairo 以存储视频"
     },
     "filePreviewEditableSource": {
       "editorLabel": "{{title}} 编辑器"
@@ -3658,8 +3658,8 @@
     },
     "worktreeDelete": {
       "trustArchiveScriptFailed": "信任归档脚本失败。",
-      "keptUnconfirmed": "无法通过 Git 确认，因此 Orca 保留了此工作区",
-      "keptListed": "Git 在此路径下列出了一个检出目录，因此 Orca 保留了此工作区"
+      "keptUnconfirmed": "无法通过 Git 确认，因此 Kairo 保留了此工作区",
+      "keptListed": "Git 在此路径下列出了一个检出目录，因此 Kairo 保留了此工作区"
     }
   },
   "navigation": {
@@ -4183,7 +4183,7 @@
     },
     "aiVaultResumePreparation": {
       "openInChat": "此 {{agent}} 会话已在聊天中打开，请刷新智能体历史记录以打开它",
-      "ownershipUnknown": "Orca 无法确认此 {{agent}} 会话的归属，请刷新智能体历史记录并重试",
+      "ownershipUnknown": "Kairo 无法确认此 {{agent}} 会话的归属，请刷新智能体历史记录并重试",
       "preparationRefused": "Orca 无法准备此 {{agent}} 对话。请开启新聊天继续",
       "prepareFailed": "无法准备此旧版 Codex 会话。请重试恢复"
     },
@@ -4358,7 +4358,7 @@
       "interactiveAgentNotSignedIn": "请在运行此聊天的电脑上启动 `{{loginCommand}}` 并使用 `{{slashCommand}}` 登录 {{agent}}",
       "launchFolderMissing": "此聊天运行所在的文件夹已不存在。请恢复该文件夹以继续此聊天",
       "launchPreparationFailed": "Orca 无法在运行此聊天的计算机上准备启动 {{agent}}",
-      "wslDriveWorkspaceOffline": "此工作区位于 {{distro}} 内，Orca 不再从 Windows 打开它。请在电脑上将其从 Orca 中移除（文件保留在 {{distro}} 中），或从 WSL 终端打开。",
+      "wslDriveWorkspaceOffline": "此工作区位于 {{distro}} 内，Kairo 不再从 Windows 打开它。请在电脑上将其从 Kairo 中移除（文件保留在 {{distro}} 中），或从 WSL 终端打开。",
       "managedAccountEnvOverride": "此次 Claude 启动设置了自己的 Anthropic 登录变量。请移除这些变量以使用受管理的 Claude 账户",
       "managedAccountUnsupported": "虽然已在 WSL 中添加 Claude 账户，但 Claude 聊天仍需使用 Windows 中的 Claude 账户",
       "modelUnavailable": "{{agent}} 无法使用 {{detail}}。请选择其他模型并重新发送",
@@ -4430,7 +4430,7 @@
       "mcpServerFailed": "无法连接到 {{server}} MCP 服务器。请重新连接或将其移除。",
       "codexSystemHomeMissing": "启动此聊天时，找不到 Codex 的系统默认文件夹。请在运行此聊天的电脑上打开终端，确保 HOME 与此聊天一致，并使用同一个受支持的 Codex 安装运行 `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server`。等 Codex 创建 ~/.codex 后，停止该命令并重试聊天。",
       "conversationOpenElsewhere": "另一个 Codex 窗口、终端或聊天正在打开此对话。请先在那里关闭后再重试。",
-      "conversationHeldByOrcaServer": "Orca 内置的 Codex 服务器仍占用着此对话。请关闭其他 Codex 聊天，等待约两分钟后重试",
+      "conversationHeldByOrcaServer": "Kairo 内置的 Codex 服务器仍占用着此对话。请关闭其他 Codex 聊天，等待约两分钟后重试",
       "permissionCheckUnavailable": "{{agent}} 无法检查工具权限。部分操作未运行。你可以在此聊天中继续。",
       "antigravityAuthUnreachable": "Antigravity 无法连接到 Google 以验证你的登录状态。"
     },
@@ -5109,7 +5109,7 @@
       "tryAgain": "请重试。",
       "unavailable": "此电脑上无法使用 {{agent}} 聊天。",
       "uncheckable": "Orca 无法检查此终端中正在运行的内容。请重试。",
-      "unconfirmed": "Orca 无法确认聊天已打开。重试前请检查你的标签页。",
+      "unconfirmed": "Kairo 无法确认聊天已打开。重试前请检查你的标签页。",
       "workerTaskOpen": "此终端仍有未完成的工作任务。请在任务结束后重试。"
     },
     "terminalToolbar": {
@@ -5394,7 +5394,7 @@
         "keptMany": "保留了被其他聊天覆盖的 {{count}} 行",
         "keptOne": "保留了被另一个聊天覆盖的一行",
         "owner": "你，在设置中",
-        "cli": "来自 Orca CLI",
+        "cli": "来自 Kairo CLI",
         "secret": "{{author}} · 无法撤销：其中包含机密信息",
         "tidied_other": "整理了 {{count}} 行",
         "tidied_one": "整理了 {{count}} 行",
@@ -6476,7 +6476,7 @@
       "nothingForYou": "没有分配给你的事项"
     },
     "tasksCreateDrawers": {
-      "tasksComputerKeyHint": "你的密钥存储在 Orca 用于任务的电脑上。",
+      "tasksComputerKeyHint": "你的密钥存储在 Kairo 用于任务的电脑上。",
       "connect": "连接",
       "createWorkspaceIn": "选择创建工作区的仓库",
       "description": "描述",
@@ -6567,7 +6567,7 @@
       "refreshFailed": "暂时无法刷新 Jira。",
       "refreshStillFailed": "仍然无法刷新 Jira。",
       "savedTargetMoved": "Jira 已保存，但任务现在使用的是另一台电脑。",
-      "tasksComputerStorageHint": "你的令牌存储在 Orca 用于任务的电脑上。",
+      "tasksComputerStorageHint": "你的令牌存储在 Kairo 用于任务的电脑上。",
       "title": "连接 Jira",
       "siteUrl": "your-team.atlassian.net",
       "email": "Atlassian 邮箱",
@@ -6875,8 +6875,8 @@
   },
   "automations": {
     "mobile": {
-      "wslBridgeOffline": "从 Windows 打开的 {{distro}} 项目已离线。请在电脑上将它们移到 {{distro}} 主机，或从 Orca 中移除。如果 {{distro}} 使用 WSL 1，请先在电脑上转换：{{command}}",
-      "wslBridgeOfflineDrive": "通过 {{distro}} 打开的 Windows 驱动器项目已离线。请在电脑上以其 Windows 驱动器路径打开，或从 Orca 中移除。",
+      "wslBridgeOffline": "从 Windows 打开的 {{distro}} 项目已离线。请在电脑上将它们移到 {{distro}} 主机，或从 Kairo 中移除。如果 {{distro}} 使用 WSL 1，请先在电脑上转换：{{command}}",
+      "wslBridgeOfflineDrive": "通过 {{distro}} 打开的 Windows 驱动器项目已离线。请在电脑上以其 Windows 驱动器路径打开，或从 Kairo 中移除。",
       "allAutomations": "全部自动化",
       "schedule": "日程",
       "agent": "智能体",
@@ -7296,7 +7296,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "运行 Vibe 以刷新",
-                "message": "请在运行 Orca 的计算机上打开终端并运行 vibe，等它启动后再尝试获取用量。"
+                "message": "请在运行 Kairo 的计算机上打开终端并运行 vibe，等它启动后再尝试获取用量。"
               }
             }
           },
@@ -7435,7 +7435,7 @@
           "antigravityNoQuotaReported": "Antigravity 用量不可用。Antigravity CLI 未报告配额。",
           "antigravityNoQuotaReportedExit": "Antigravity 用量不可用。Antigravity CLI 未报告配额（退出码 {{code}}）。",
           "antigravitySignedOut": "Antigravity 用量不可用。请使用 `agy` 登录以报告此账号的配额。",
-          "antigravityAccountUnconfirmed": "Antigravity 用量不可用。Orca 无法确认该用量属于哪个账号。请刷新用量后重试。",
+          "antigravityAccountUnconfirmed": "Antigravity 用量不可用。Kairo 无法确认该用量属于哪个账号。请刷新用量后重试。",
           "antigravityRefreshCancelled": "已取消 Antigravity 用量刷新。",
           "antigravityCliTooOld": "获取 Antigravity 用量需要 agy {{minVersion}} 或更高版本（当前为 {{detectedVersion}}）。请更新 agy CLI，以在状态栏中显示配额。",
           "antigravityCliVersionUnreadable": "无法获取 Antigravity 用量，因为无法读取 agy CLI 版本。请将 agy 更新到 {{minVersion}} 或更高版本。",
@@ -9061,10 +9061,10 @@
       "signInFailure": {
         "unsupported": "暂不支持此应用",
         "unavailable": "无法连接此应用。请检查地址后重试",
-        "privateSignInServer": "此应用的登录服务器 {{origin}} 位于私有地址。对于使用公有地址的应用，Orca 会阻止这种做法",
+        "privateSignInServer": "此应用的登录服务器 {{origin}} 位于私有地址。对于使用公有地址的应用，Kairo 会阻止这种做法",
         "noTool": "这个机器人已经没有那个工具了",
         "desktopOnly": "请在 {{host}} 上的 Kairo 中登录",
-        "noKeyring": "这台电脑没有系统密钥环，因此 Orca 无法在此保存登录信息",
+        "noKeyring": "这台电脑没有系统密钥环，因此 Kairo 无法在此保存登录信息",
         "denied": "未获得访问授权",
         "expired": "登录已过期。请重试",
         "couldNotSignIn": "无法登录。请重试",
@@ -9167,8 +9167,8 @@
         "unknownBot": "Orca Cloud 尚未识别此 bot。请过一分钟后重试",
         "wrongWorkspace": "此 bot 的 Slack 应用位于另一个工作区。请先将其从 Slack 中移除",
         "notInstalled": "请先将此 bot 添加到 Slack",
-        "unreachable": "无法连接到 Orca Cloud。请检查网络连接，然后重试",
-        "orcaLimit": "Orca 目前无法在此 Slack 工作区添加更多机器人。你仍可以仅连接这一个。"
+        "unreachable": "无法连接到 Kairo Cloud。请检查网络连接，然后重试",
+        "orcaLimit": "Kairo 目前无法在此 Slack 工作区添加更多机器人。你仍可以仅连接这一个。"
       },
       "setup": {
         "checking": "正在检查 Slack…",
@@ -9253,8 +9253,8 @@
       },
       "orca": {
         "only": "仅连接 {{name}}",
-        "already": "{{workspace}} 的 Slack 已有 Orca。请在 Slack 中点击“允许”以添加 {{name}}。",
-        "waitingDetail": "请在 Slack 中完成操作。如果需要管理员批准 Orca，请在批准后返回此处。",
+        "already": "{{workspace}} 的 Slack 已有 Kairo。请在 Slack 中点击“允许”以添加 {{name}}。",
+        "waitingDetail": "请在 Slack 中完成操作。如果需要管理员批准 Kairo，请在批准后返回此处。",
         "continue": "在 Slack 中继续",
         "adding": "正在将 {{name}} 添加到 Slack…",
         "ownApproval": "Slack 要求单独批准 {{name}}。"
@@ -9792,7 +9792,7 @@
         "removeConfirm": "移除",
         "finishSetup": "完成设置"
       },
-      "howToAskPlain": "在议题中提及 @Orca {{handle}}，或添加标签 bot:{{handle}}",
+      "howToAskPlain": "在议题中提及 @Kairo {{handle}}，或添加标签 bot:{{handle}}",
       "setup": {
         "isOn": "{{name}} 已接入 Linear",
         "checking": "正在检查 Linear…",
@@ -9854,7 +9854,7 @@
       "connection": {
         "removeLastNote": "大家将无法再在 GitHub 上向它提问，它的 GitHub 人员名单也会被清空。只有所有者能重新添加 GitHub。",
         "removeNote": "大家将无法再在 GitHub 上向它提问，它的 GitHub 人员名单也会被清空。Orca 应用不会被卸载",
-        "removeOrgNote": "{{org}} 中的人将无法再在 GitHub 上向它提问，它在该处的 GitHub 人员名单也会被清空。Orca 应用不会从该处卸载。",
+        "removeOrgNote": "{{org}} 中的人将无法再在 GitHub 上向它提问，它在该处的 GitHub 人员名单也会被清空。Kairo 应用不会从该处卸载。",
         "removeConfirm": "移除",
         "finishSetup": "完成设置",
         "refresh": "刷新",
@@ -10156,7 +10156,7 @@
     "discord": {
       "whoCanAsk": {
         "search": "搜索角色或人员",
-        "emptyHint": "请他们先在 {{server}} 中提及 @Orca。",
+        "emptyHint": "请他们先在 {{server}} 中提及 @Kairo。",
         "rolesHeading": "Discord 身份组",
         "peopleIn": "已在 {{server}} 中见到的用户",
         "noMatch": "未找到与“{{query}}”匹配的身份组或用户"
@@ -10397,11 +10397,11 @@
     "restarted_one": "已重启 {{count}} 个会话",
     "workspacesCount_one": "{{count}} 个工作区",
     "paste": {
-      "badCommand": "请直接在 mcp add 命令里写出值：Orca 无法自动填充 $VARIABLES 或其他 shell 表达式",
-      "unsupported": "这个服务器用了 SSE、自带的 OAuth 客户端，或从环境读取的值，Orca 无法按原样添加",
+      "badCommand": "请直接在 mcp add 命令里写出值：Kairo 无法自动填充 $VARIABLES 或其他 shell 表达式",
+      "unsupported": "这个服务器用了 SSE、自带的 OAuth 客户端，或从环境读取的值，Kairo 无法按原样添加",
       "badAddCommand": "请检查 mcp add 命令：需要写名称，以及 URL 或命令",
       "badJson": "粘贴的 JSON 格式有误，无法解析",
-      "none": "Orca 未找到可添加的服务器。SSE 服务器、自带 OAuth 客户端或工具筛选器的服务器，以及从环境读取的值（${VAR}）都不支持"
+      "none": "Kairo 未找到可添加的服务器。SSE 服务器、自带 OAuth 客户端或工具筛选器的服务器，以及从环境读取的值（${VAR}）都不支持"
     }
   },
   "chats": {
@@ -10523,17 +10523,17 @@
     "codexCliCannotRun": "已找到 Codex CLI，但无法运行 — Node.js 可能不在你的 PATH 中。",
     "codexLoginExited": "Codex 登录已退出，退出代码为 {{code}}。",
     "codexLoginExitedWithoutCode": "Codex 登录已退出，退出代码未知。",
-    "codexLoginWithoutEmail": "Codex 登录已完成，但 Orca 无法解析账户邮箱。",
-    "codexCustomProviderPinned": "~/.codex/config.toml 指定了自定义提供商 {{provider}}，因此 Orca 无法添加 Codex OAuth 账户。请继续为此提供商使用系统默认账户，或在添加 OAuth 账户前移除 model_provider（或将其设为 \"openai\"）。Orca 未更改你的配置。",
+    "codexLoginWithoutEmail": "Codex 登录已完成，但 Kairo 无法解析账户邮箱。",
+    "codexCustomProviderPinned": "~/.codex/config.toml 指定了自定义提供商 {{provider}}，因此 Kairo 无法添加 Codex OAuth 账户。请继续为此提供商使用系统默认账户，或在添加 OAuth 账户前移除 model_provider（或将其设为 \"openai\"）。Kairo 未更改你的配置。",
     "codexSignInTimedOut": "Codex 登录等待超时，请重试",
     "codexSignInClosedEarly": "Codex 登录未完成",
-    "claudeCliNotFound": "找不到 Claude Code CLI。请安装 Claude Code，并确保 `claude` 位于 PATH 中（如果刚刚安装，请重启 Orca），然后重试。",
+    "claudeCliNotFound": "找不到 Claude Code CLI。请安装 Claude Code，并确保 `claude` 位于 PATH 中（如果刚刚安装，请重启 Kairo），然后重试。",
     "claudeCommandExited": "Claude 命令已退出，退出代码为 {{code}}。",
     "claudeCommandExitedWithoutCode": "Claude 命令已退出，退出代码未知。",
     "claudeSignInDenied": "Claude 登录被拒绝。请重试。",
     "claudeSignInTimedOut": "Claude 登录耗时过长，未能完成。",
     "claudePastedCodeRejected": "Claude 未接受该代码。请重新开始登录。",
-    "claudeLoginWithoutEmail": "Claude 登录已完成，但 Orca 无法解析账户邮箱。",
+    "claudeLoginWithoutEmail": "Claude 登录已完成，但 Kairo 无法解析账户邮箱。",
     "claudeSignInFailed": "Claude 登录失败，请重试",
     "gitAmInProgress": "请先完成或中止正在进行的 git am，然后再提交。",
     "noMergeInProgress": "当前没有正在进行的合并。",
@@ -10696,44 +10696,44 @@
   "account": {
     "title": "账户",
     "signIn": {
-      "title": "登录 Orca",
+      "title": "登录 Kairo",
       "apple": "使用 Apple 继续",
       "google": "使用 Google 继续",
       "github": "使用 GitHub 继续",
       "email": "使用邮箱继续",
       "company": "使用公司 SSO 登录",
       "companyRequired": "你的公司仅允许通过 SSO 登录",
-      "unreachable": "无法连接到 Orca。请检查网络连接",
+      "unreachable": "无法连接到 Kairo。请检查网络连接",
       "failed": "无法登录。请重试"
     },
     "delete": {
       "confirmEmail": "输入你的邮箱以确认",
-      "title": "删除你的 Orca 账户？",
+      "title": "删除你的 Kairo 账户？",
       "message": "这将永久删除 {{email}} 及其云端数据。你电脑上的项目和文件会保留",
       "action": "删除账户",
       "manualTitle": "我们无法自动删除此账户",
-      "manualMessage": "请发送邮件至 help@stably.ai，我们会为你删除",
+      "manualMessage": "请联系你的 Kairo Cloud 管理员删除",
       "unnamedTeam": "某个团队",
       "ownerTitle": "你是 {{name}} 的所有者",
       "ownerMessage": "将其他人设为所有者并请其将你移除，或删除该团队",
       "memberTitle": "你是 {{name}} 的成员",
       "memberMessage": "请团队管理员将你移出团队，之后你再删除自己的账户",
       "startedTitle": "删除已开始，但遇到了问题",
-      "startedMessage": "如需帮助，请发送邮件至 help@stably.ai",
+      "startedMessage": "如需帮助，请联系你的 Kairo Cloud 管理员",
       "unsureTitle": "无法确认删除结果",
-      "unsureMessage": "请检查网络连接后重试，或发送邮件至 help@stably.ai",
+      "unsureMessage": "请检查网络连接后重试，或联系你的 Kairo Cloud 管理员",
       "failedTitle": "无法删除你的账户",
-      "failedMessage": "请重试，或发送邮件至 help@stably.ai",
-      "failed": "无法删除你的账户。未做任何更改。请重试，或发送邮件至 help@stably.ai"
+      "failedMessage": "请重试，或联系你的 Kairo Cloud 管理员",
+      "failed": "无法删除你的账户。未做任何更改。请重试，或联系你的 Kairo Cloud 管理员"
     },
     "noComputer": {
       "message": "在电脑上以 {{email}} 登录后，它就会显示在这里",
-      "title": "在你的电脑上\n打开 Orca",
+      "title": "在你的电脑上\n打开 Kairo",
       "scan": "改为扫描二维码",
       "waiting": "正在等待你的电脑"
     },
     "signOut": {
-      "title": "退出 Orca 登录？",
+      "title": "退出 Kairo 登录？",
       "message": "通过二维码配对的电脑会保留在此手机上",
       "action": "退出登录"
     },
@@ -10742,7 +10742,7 @@
       "scan": "扫描二维码",
       "or": "或",
       "title": "你的智能体，\n就在手机上",
-      "message": "扫描电脑上 Orca 中的二维码，或直接登录"
+      "message": "扫描电脑上 Kairo 中的二维码，或直接登录"
     },
     "workEmail": {
       "placeholder": "邮箱",
@@ -10752,11 +10752,11 @@
     "signedOut": {
       "title": "你已退出登录",
       "message": "重新登录即可查看你的电脑。",
-      "line": "你已被退出 Orca。",
+      "line": "你已被退出 Kairo。",
       "signIn": "登录"
     },
     "computers": {
-      "unreachable": "无法连接 Orca",
+      "unreachable": "无法连接 Kairo",
       "unreachableDetail": "请检查网络连接。",
       "tryAgain": "重试",
       "companyRule": "无法打开 {{name}}",

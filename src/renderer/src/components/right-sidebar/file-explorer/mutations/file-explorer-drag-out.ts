@@ -2,7 +2,7 @@ import { filesystemPathToFileUri } from '../../../../../../shared/file-links/fil
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import type { TreeNode } from '@/lib/files/explorer/file-explorer-types'
 
-// Chromium's DownloadURL lets external apps receive the file while Orca targets keep reading the internal MIME types.
+// Chromium's DownloadURL lets external apps receive the file while Kairo targets keep reading the internal MIME types.
 const DOWNLOAD_URL_MIME = 'DownloadURL'
 
 /** The row's operation owner, not the repo's connection, decides whether the file is on this disk. */

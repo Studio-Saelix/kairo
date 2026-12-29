@@ -1,4 +1,4 @@
-// The models Orca's published list adds to Claude's own rows when its CLI can run them but is too old to list them.
+// The models Kairo's published list adds to Claude's own rows when its CLI can run them but is too old to list them.
 
 import type { AgentSessionModelOption } from '#shared/agent-session/options/model-catalog/agent-session-model-option'
 import {
@@ -59,7 +59,7 @@ function withModels(listed: AgentSessionModelOption[], models: PublishedModel[])
   ]
 }
 
-/** Whether Orca's list names the model and this Claude is new enough to run it but older than the first to list it. */
+/** Whether Kairo's list names the model and this Claude is new enough to run it but older than the first to list it. */
 export function isAddedClaudeModel(id: string, version: string | null): boolean {
   const row = knownModelRequirements().models.find((model) => model.id === baseModelId(id))
   return (

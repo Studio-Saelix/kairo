@@ -79,7 +79,7 @@ export function WslDriveWorktreeMoveDialog({
       }
     } catch {
       setStep('review')
-      toast.error(t('wslDriveWorktreeMove.failed', 'Orca could not move these workspaces.'))
+      toast.error(t('wslDriveWorktreeMove.failed', 'Kairo could not move these workspaces.'))
     }
   }
   return (
@@ -96,11 +96,11 @@ export function WslDriveWorktreeMoveDialog({
             {runsWindowsGit
               ? t(
                   'wslDriveWorktreeMove.confirm.whatOnWindowsGit',
-                  'Orca recreates these workspaces in the new folders and then restarts.'
+                  'Kairo recreates these workspaces in the new folders and then restarts.'
                 )
               : t(
                   'wslDriveWorktreeMove.confirm.what',
-                  'Orca recreates these workspaces in the new folders, switches this project to Git for Windows and then restarts.'
+                  'Kairo recreates these workspaces in the new folders, switches this project to Git for Windows and then restarts.'
                 )}
           </DialogDescription>
         </DialogHeader>
@@ -148,7 +148,7 @@ export function WslDriveWorktreeMoveDialog({
           <p>
             {t(
               'wslDriveWorktreeMove.confirm.oldFolders',
-              'The old folders stay in {{distro}}, and Orca deletes nothing in them. The branches are then checked out in the new folders only.',
+              'The old folders stay in {{distro}}, and Kairo deletes nothing in them. The branches are then checked out in the new folders only.',
               { distro }
             )}
           </p>
@@ -200,7 +200,7 @@ export function WslDriveWorktreeMoveDialog({
             <DialogWarning>
               {t(
                 'wslDriveWorktreeMove.confirm.chatsUnreadable',
-                'Orca couldn’t read all saved chats. Closed chats stay in the history, but you may not be able to continue them in the new folder.'
+                'Kairo couldn’t read all saved chats. Closed chats stay in the history, but you may not be able to continue them in the new folder.'
               )}
             </DialogWarning>
           ) : null}
@@ -216,7 +216,7 @@ export function WslDriveWorktreeMoveDialog({
             <p role="alert">
               {t(
                 'wslDriveWorktreeMove.confirm.unsettled',
-                'Git stopped halfway. Orca restarts and then finishes the move or puts all workspaces back.'
+                'Git stopped halfway. Kairo restarts and then finishes the move or puts all workspaces back.'
               )}
             </p>
           ) : null}

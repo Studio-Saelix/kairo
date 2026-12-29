@@ -54,7 +54,7 @@ export const REPO_COMMAND_SPECS: CommandSpec[] = [
     examples: [
       'kairo repo set --repo path:/path/to/repo --external-worktree-visibility show --json',
       'kairo repo set --repo name:acme-web --browser-profile <profileId> --json',
-      'orca repo set --repo id:<repoId> --upstream none --json'
+      'kairo repo set --repo id:<repoId> --upstream none --json'
     ]
   },
   {

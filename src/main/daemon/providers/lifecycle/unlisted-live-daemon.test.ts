@@ -56,7 +56,7 @@ afterEach(async () => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-it('finds an older daemon Orca is not connected to', async () => {
+it('finds an older daemon Kairo is not connected to', async () => {
   await run(OLDER)
   await expect(findUnlistedLiveDaemon(dir)).resolves.toBe('older')
 })

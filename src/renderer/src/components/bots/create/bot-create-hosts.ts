@@ -29,7 +29,7 @@ export type BotCreateHostBlock = 'offline' | 'no-bots' | 'needs-server'
 export type BotCreateHost = {
   hostId: ExecutionHostId
   label: string
-  /** This window's own computer: in Orca Web, its one server. */
+  /** This window's own computer: in Kairo Web, its one server. */
   own?: boolean
   /** Why a bot can't be made there now; absent when it can. */
   blocked?: BotCreateHostBlock
@@ -50,7 +50,7 @@ export type BotCreateHost = {
 
 export type BotCreateHostsInput = Pick<AppState, 'runtimeEnvironments' | 'sshTargetLabels'> & {
   wslHostStatuses?: AppState['wslHostStatuses']
-  /** Orca Web's one server (`getPairedWebClientEnvironmentId`): its "this computer", so listed once. */
+  /** Kairo Web's one server (`getPairedWebClientEnvironmentId`): its "this computer", so listed once. */
   webServerId?: string | null
   /** WSL hosts this dialog started waking (`useBotWslWakes`). */
   waking?: ReadonlySet<string>

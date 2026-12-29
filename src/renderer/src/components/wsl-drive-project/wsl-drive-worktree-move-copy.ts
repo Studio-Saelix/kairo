@@ -28,7 +28,7 @@ export function worktreeMoveBlockerMessage(
     case 'hidden-changes':
       return t(
         'wslDriveWorktreeMove.blocker.hiddenChanges',
-        'Git is told to ignore changes to {{path}}, so Orca can’t tell whether it changed.',
+        'Git is told to ignore changes to {{path}}, so Kairo can’t tell whether it changed.',
         { path: blocker.path }
       )
     case 'unsaved-commits':
@@ -52,7 +52,7 @@ export function worktreeMoveBlockerMessage(
     case 'folder-missing':
       return t('wslDriveWorktreeMove.blocker.folderMissing', 'Its folder is gone.')
     case 'folder-unreadable':
-      return t('wslDriveWorktreeMove.blocker.folderUnreadable', 'Orca couldn’t read its folder.')
+      return t('wslDriveWorktreeMove.blocker.folderUnreadable', 'Kairo couldn’t read its folder.')
     case 'other-repo':
       return t(
         'wslDriveWorktreeMove.blocker.otherRepo',
@@ -61,27 +61,27 @@ export function worktreeMoveBlockerMessage(
     case 'submodules':
       return t(
         'wslDriveWorktreeMove.blocker.submodules',
-        'Uses submodules, which Orca can’t move yet. Remove this workspace to go on.'
+        'Uses submodules, which Kairo can’t move yet. Remove this workspace to go on.'
       )
     case 'lfs':
       return t(
         'wslDriveWorktreeMove.blocker.lfs',
-        'Uses Git LFS, which Orca can’t move yet. Remove this workspace to go on.'
+        'Uses Git LFS, which Kairo can’t move yet. Remove this workspace to go on.'
       )
     case 'content-filter':
       return t(
         'wslDriveWorktreeMove.blocker.contentFilter',
-        'Uses a Git content filter, which Orca can’t move yet. Remove this workspace to go on.'
+        'Uses a Git content filter, which Kairo can’t move yet. Remove this workspace to go on.'
       )
     case 'sparse-checkout':
       return t(
         'wslDriveWorktreeMove.blocker.sparseCheckout',
-        'Uses sparse checkout, which Orca can’t move yet. Remove this workspace to go on.'
+        'Uses sparse checkout, which Kairo can’t move yet. Remove this workspace to go on.'
       )
     case 'worktree-config':
       return t(
         'wslDriveWorktreeMove.blocker.worktreeConfig',
-        'Has its own Git settings, which Orca can’t move yet. Remove this workspace to go on.'
+        'Has its own Git settings, which Kairo can’t move yet. Remove this workspace to go on.'
       )
     case 'name-not-allowed':
       return t(
@@ -121,17 +121,17 @@ export function worktreeMoveBlockerMessage(
     case 'no-free-folder':
       return t(
         'wslDriveWorktreeMove.blocker.noFreeFolder',
-        'Orca found no free folder name for it.'
+        'Kairo found no free folder name for it.'
       )
     case 'check-failed':
       if (blocker.gitMessage) {
         return t(
           'wslDriveWorktreeMove.blocker.checkFailedGit',
-          'Orca couldn’t finish checking it. Git’s message: {{detail}}',
+          'Kairo couldn’t finish checking it. Git’s message: {{detail}}',
           { detail: blocker.gitMessage }
         )
       }
-      return t('wslDriveWorktreeMove.blocker.checkFailed', 'Orca couldn’t finish checking it.')
+      return t('wslDriveWorktreeMove.blocker.checkFailed', 'Kairo couldn’t finish checking it.')
   }
 }
 
@@ -190,14 +190,14 @@ export function worktreeMoveProblem(
       return [
         t(
           'wslDriveWorktreeMove.result.pauseFailed',
-          'Orca couldn’t close the terminals, so nothing was moved.'
+          'Kairo couldn’t close the terminals, so nothing was moved.'
         )
       ]
     case 'saved-data-conflict':
       return [
         t(
           'wslDriveWorktreeMove.result.savedDataConflict',
-          'Orca has different saved data for the old and the new folder of {{path}}, so nothing was moved.',
+          'Kairo has different saved data for the old and the new folder of {{path}}, so nothing was moved.',
           { path: result.detail }
         )
       ]
@@ -215,7 +215,7 @@ export function worktreeMoveProblem(
       ]
     case 'move-pending':
       return [
-        t('wslDriveWorktreeMove.result.movePending', 'An earlier move finishes when Orca restarts.')
+        t('wslDriveWorktreeMove.result.movePending', 'An earlier move finishes when Kairo restarts.')
       ]
     case 'not-moved':
       return result.worktrees.flatMap((row) => {
@@ -269,7 +269,7 @@ export const driveBlockedReason = (
   )
 })
 
-/** Both folders of a workspace whose branch Orca couldn't give back, and how to go on by hand. */
+/** Both folders of a workspace whose branch Kairo couldn't give back, and how to go on by hand. */
 export function leftWorktreeLines(
   { path, targetPath, branch: ref, hasNewFolder, branchIsBack }: LeftDistroWorktree,
   runsWindowsGit: boolean,
@@ -280,7 +280,7 @@ export function leftWorktreeLines(
     branchIsBack
       ? t(
           'wslDriveWorktreeMove.left.keptNewFolder',
-          'Orca took the move of {{path}} back, but kept the new folder because files in it were added, changed or in use.',
+          'Kairo took the move of {{path}} back, but kept the new folder because files in it were added, changed or in use.',
           { path }
         )
       : tookBack(path, branch, runsWindowsGit, t),
@@ -319,24 +319,24 @@ function tookBack(
     return branch
       ? t(
           'wslDriveWorktreeMove.left.branchOnWindowsGit',
-          'Orca took the move back, but couldn’t give {{branch}} back to {{path}} because a folder was changed meanwhile.',
+          'Kairo took the move back, but couldn’t give {{branch}} back to {{path}} because a folder was changed meanwhile.',
           { branch, path }
         )
       : t(
           'wslDriveWorktreeMove.left.noBranchOnWindowsGit',
-          'Orca couldn’t take the move of {{path}} back completely because a folder was changed meanwhile.',
+          'Kairo couldn’t take the move of {{path}} back completely because a folder was changed meanwhile.',
           { path }
         )
   }
   return branch
     ? t(
         'wslDriveWorktreeMove.left.branch',
-        'Orca took the move back, but couldn’t give {{branch}} back to {{path}} because a folder was changed meanwhile. The project stays on WSL Git.',
+        'Kairo took the move back, but couldn’t give {{branch}} back to {{path}} because a folder was changed meanwhile. The project stays on WSL Git.',
         { branch, path }
       )
     : t(
         'wslDriveWorktreeMove.left.noBranch',
-        'Orca couldn’t take the move of {{path}} back completely because a folder was changed meanwhile. The project stays on WSL Git.',
+        'Kairo couldn’t take the move of {{path}} back completely because a folder was changed meanwhile. The project stays on WSL Git.',
         { path }
       )
 }

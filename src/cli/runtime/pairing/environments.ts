@@ -25,7 +25,7 @@ export type EnvironmentAddResult = {
 
 export type EnvironmentRemoveResult = {
   removed: PublicKnownRuntimeEnvironment
-  /** Absent when Orca was not running or is too old to count them. */
+  /** Absent when Kairo was not running or is too old to count them. */
   discardedUnsavedFiles?: number
 }
 

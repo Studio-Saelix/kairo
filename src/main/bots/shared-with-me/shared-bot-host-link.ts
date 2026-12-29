@@ -35,7 +35,7 @@ export type SharedBotHostLink = {
   connect: () => Promise<Settled>
   /** The user wants it now: a wait after Relay's refusal ends, 2 s after that refusal at the earliest. */
   dialHeldNow: () => void
-  /** Orca Cloud's word on the host: off, it no longer reads as at its limit; back on, a held dial goes
+  /** Kairo Cloud's word on the host: off, it no longer reads as at its limit; back on, a held dial goes
    *  out as if the user asked. */
   noteHostOnline: (online: boolean) => void
   /** The dial in flight, or how the link stands now. */

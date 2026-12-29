@@ -342,7 +342,7 @@ export class AgyAccountSelection {
     return () => this.oldLoginsGone.delete(listener)
   }
 
-  /** Whether any live Orca-started agy process is currently tracked for `key`. */
+  /** Whether any live Kairo-started agy process is currently tracked for `key`. */
   readonly hasTrackedProcess = (key: string): boolean => this.tracked.hasTrackedProcess(key)
 
   /** Whether any live Kairo-started agy process is currently tracked on another/unknown account. */

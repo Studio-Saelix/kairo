@@ -58,7 +58,7 @@ export function usePhoneSlackSetup(props: {
   setUp: (teamId: string, press?: SlackAdminPress) => void
   /** Today's way for this bot alone. */
   connectOnly: (teamId: string) => void
-  /** Opens Slack's page of Orca, with a fresh link after the first. */
+  /** Opens Slack's page of Kairo, with a fresh link after the first. */
   continueInSlack: () => void
   /** A workspace none of the host's bots is in: its token first. */
   pasteToken: () => void
@@ -91,7 +91,7 @@ export function usePhoneSlackSetup(props: {
   }
 
   const setUp = useCallback(
-    // `unasked`: Orca goes on by itself, so no page is asked for.
+    // `unasked`: Kairo goes on by itself, so no page is asked for.
     async (teamId: string, { only, unasked, orca, press }: SetUpOptions = {}) => {
       // A cancelled setup sends nothing more.
       if (!client || !alive.current) {

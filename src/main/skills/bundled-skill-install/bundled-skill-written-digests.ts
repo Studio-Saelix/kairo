@@ -45,7 +45,7 @@ export async function recordBundledSkillDigestWritten(
 }
 
 /** SKILL.md bytes this build never shipped, but another Kairo build on this host wrote or `npx skills`
- *  installed from Orca's repository: not a user edit. */
+ *  installed from Kairo's repository: not a user edit. */
 export async function isOtherBuildCopy(
   filesystem: BundledSkillFilesystem,
   destination: { homeDirectory: string },

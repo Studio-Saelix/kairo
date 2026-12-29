@@ -76,8 +76,8 @@ function isTransientHttpStatus(status: number): boolean {
 type ReceiveFailure = 'unreachable' | 'newerSchema' | 'packageInvalid'
 
 const RECEIVE_FAILURE_ENGLISH: Record<ReceiveFailure, string> = {
-  unreachable: "Couldn't reach Orca Cloud. Check your connection and try again.",
-  newerSchema: 'Update Orca to open this shared bot.',
+  unreachable: "Couldn't reach Kairo Cloud. Check your connection and try again.",
+  newerSchema: 'Update Kairo to open this shared bot.',
   packageInvalid: "This shared bot couldn't be opened. Ask the person who shared it for a new link."
 }
 

@@ -10,6 +10,6 @@ export default function PetSurface(): React.JSX.Element | null {
   if (!outside || supported === false) {
     return <PetOverlay />
   }
-  // Drawing nothing until support is known keeps the pet from flashing inside Orca at launch.
+  // Drawing nothing until support is known keeps the pet from flashing inside Kairo at launch.
   return supported ? <PetWindowPublisher /> : null
 }

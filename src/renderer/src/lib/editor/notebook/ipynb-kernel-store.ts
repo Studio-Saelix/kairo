@@ -11,7 +11,7 @@ export type QueuedCell = { key: string; code: string }
 
 /** A cell's latest run. Outputs live here until the open notebook writes them into its document. */
 export type CellRun = LiveOutputs & {
-  /** Unset for Orca's own notices, which execute nothing. */
+  /** Unset for Kairo's own notices, which execute nothing. */
   code?: string
   executionCount: number | null
   startedAt: number

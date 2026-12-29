@@ -19,7 +19,7 @@ afterEach(() => {
   Object.defineProperty(process, 'platform', { value: platform })
 })
 
-it('sees a distro that was started outside Orca just before the run', async () => {
+it('sees a distro that was started outside Kairo just before the run', async () => {
   Object.defineProperty(process, 'platform', { value: 'win32' })
   const state = async () => (await blockedWslDistroForPath('', 'made-up'))?.state ?? 'running'
   expect(await state()).toBe('stopped')

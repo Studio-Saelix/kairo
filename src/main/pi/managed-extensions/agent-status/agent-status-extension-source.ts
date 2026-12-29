@@ -253,7 +253,7 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
     '    metadata,',
     '    ompRuntime,',
     '  }',
-    '  // Typing must not erase a completion that Orca has not received.',
+    '  // Typing must not erase a completion that Kairo has not received.',
     "  if (hookEventName !== 'composer_draft') postQueue.latestPost = postQueue.pendingPost",
     '  drainPosts()',
     '}',

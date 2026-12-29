@@ -103,7 +103,7 @@
       "untitledSession": "未命名的討論串"
     },
     "sessionHistoryList": {
-      "orcaWorker": "Orca 工作者",
+      "orcaWorker": "Kairo 工作者",
       "subagent": "子代理程式",
       "messages_one": "{{count}} 則訊息",
       "messages_other": "{{count}} 則訊息",
@@ -516,7 +516,7 @@
       "continuedOutsideRewound": "已在此聊天外繼續對話。上方較早的回覆已不在此對話的歷史記錄中。",
       "continuedInNewHome": "已在新的主聊天中繼續對話。",
       "antigravityOutdated": "你的 Antigravity CLI 版本低於 1.5.15。當此對話進入閒置狀態時，背景子代理程式可能會被停止；已完成的背景命令可能要在你傳送下一則訊息後才會顯示。請執行「agy update」，然後開始新的對話。",
-      "dshSandboxKept": "此聊天儲存時已開啟 DeepSeek Harness 沙箱，因此命令和檔案變更一開始都會在沙箱中執行。若使用「完整存取權」，Orca 會自動核准在沙箱外執行的請求。若不想使用沙箱，請開始新的聊天。",
+      "dshSandboxKept": "此聊天儲存時已開啟 DeepSeek Harness 沙箱，因此命令和檔案變更一開始都會在沙箱中執行。若使用「完整存取權」，Kairo 會自動核准在沙箱外執行的請求。若不想使用沙箱，請開始新的聊天。",
       "antigravityUpdated": "Antigravity CLI 已更新。開始新對話即可使用新版本。",
       "historyItemTooLarge": "聊天的這一部分過大，無法顯示。",
       "historyRepaired": "此聊天的部分歷史記錄無法載入。"
@@ -762,7 +762,7 @@
       "waitingFor": "{{host}} 恢復連線後傳送",
       "waiting": "電腦恢復連線後傳送",
       "behind": "等待中 — 前面的訊息需要處理",
-      "closed": "Orca 關閉前未傳送",
+      "closed": "Kairo 關閉前未傳送",
       "member": "請在群組聊天中傳送此訊息。",
       "unsent": "未傳送"
     },
@@ -1172,8 +1172,8 @@
       "outcomeUnknownReturned": "Orca 無法確認對話是否已返回到此訊息。你的訊息已回到輸入框中，Orca 會在傳送你的下一則訊息前檢查對話。",
       "timeout": "返回到此訊息後聊天未更新。請重新開啟以檢視最新內容。",
       "pending": "請等待對話回溯到更早的訊息。",
-      "folderUnverified": "Orca 無法檢查此磁碟機指向何處。未做任何變更。請再試一次。若持續發生，請重新啟動或更新 Orca。",
-      "folderChanged": "Orca 無法確認此磁碟機代號是否仍指向建立快照時的資料夾。未做任何變更。",
+      "folderUnverified": "Kairo 無法檢查此磁碟機指向何處。未做任何變更。請再試一次。若持續發生，請重新啟動或更新 Kairo。",
+      "folderChanged": "Kairo 無法確認此磁碟機代號是否仍指向建立快照時的資料夾。未做任何變更。",
       "checkpointUnavailable": "此訊息的檔案快照已無法使用。未做任何變更。",
       "workspaceBusy": "此工作區中仍有另一個聊天在進行。請先停止該聊天再回溯檔案，或保留檔案變更。",
       "gitIndexLocked": "此工作區的 Git 正在使用中（.git/index.lock 已被佔用）。請等待其他 Git 操作完成後再試。",
@@ -1182,8 +1182,8 @@
       "unavailableWorkspaceBusy": "此工作區中仍有另一個聊天在進行。請先停止該聊天再回溯檔案。",
       "unavailableCaptureFailed": "無法儲存此訊息的檔案快照。",
       "unavailableNoCheckpoint": "此訊息未儲存檔案快照。",
-      "unavailableFolderUnverified": "Orca 無法檢查此磁碟機指向何處。請再試一次。若持續發生，請重新啟動或更新 Orca。",
-      "unavailableFolderChanged": "Orca 無法確認此磁碟機代號是否仍指向建立快照時的資料夾。",
+      "unavailableFolderUnverified": "Kairo 無法檢查此磁碟機指向何處。請再試一次。若持續發生，請重新啟動或更新 Kairo。",
+      "unavailableFolderChanged": "Kairo 無法確認此磁碟機代號是否仍指向建立快照時的資料夾。",
       "unavailableExpired": "此訊息的檔案快照已無法使用。",
       "confirmationBase": "捨棄此訊息及其之後的所有內容。此訊息會回到輸入框，以便你編輯並重新傳送。",
       "confirmWithFiles": "回溯聊天與檔案",
@@ -1224,7 +1224,7 @@
         "failed": "失敗",
         "todo": "尚未開始"
       },
-      "finishOnComputer": "請在電腦上的 Orca 中完成",
+      "finishOnComputer": "請在電腦上的 Kairo 中完成",
       "importPlan": {
         "bringAgain": "再次從 {{app}} 匯入 {{name}}",
         "bring": "從 {{app}} 匯入 {{name}}",
@@ -1318,7 +1318,7 @@
         "copyFailed": "重試複製",
         "named": "Webhook「{{name}}」",
         "urlInSettings": "在 {{bot}} 設定的「Webhooks」中",
-        "urlOnComputer": "請在電腦上的 Orca 複製其 URL",
+        "urlOnComputer": "請在電腦上的 Kairo 複製其 URL",
         "ready": "{{name}} 已就緒",
         "gettingLink": "正在取得連結…",
         "pasteLink": "將連結貼到要呼叫它的服務中。",
@@ -1340,7 +1340,7 @@
           "guideBrowser": "在我的瀏覽器中指導我",
           "doItNote": "由 {{bot}} 替你點選完成",
           "stays": "你的登入資訊會保留在你的電腦上。",
-          "guideHereHow": "你在 Orca 中點選操作",
+          "guideHereHow": "你在 Kairo 中點選操作",
           "guideBrowserHow": "在這裡一步步跟著指引點選操作"
         },
         "progress": {
@@ -1350,7 +1350,7 @@
         "continue": "繼續",
         "connect": {
           "signIn": "登入 Google",
-          "inOrca": "在電腦上的 Orca 中操作",
+          "inOrca": "在電腦上的 Kairo 中操作",
           "whichAccount": "{{bot}} 應該使用哪個帳戶？",
           "signedInAs": "你已登入為 {{email}}。",
           "orOnComputer": "若要使用 {{email}}，請在你的電腦上登入。",
@@ -1373,7 +1373,7 @@
           "checkAgain": "重新檢查",
           "continue": "繼續",
           "startOver": "重新開始",
-          "orOnComputer": "請在電腦上的 Orca 中{{action}}"
+          "orOnComputer": "請在電腦上的 Kairo 中{{action}}"
         },
         "otherAccount": "切換帳戶",
         "letMe": "這一步我來做",
@@ -1418,7 +1418,7 @@
           },
           "branding": {
             "begin": "點選<b>開始</b>",
-            "app": "應用程式名稱 <b>Orca</b>",
+            "app": "應用程式名稱 <b>Kairo</b>",
             "emails": "<b>支援</b>與<b>聯絡資訊</b>填寫你自己的電子郵件位址",
             "isExternal": "目標對象：<b>外部</b>",
             "isInternal": "目標對象：<b>內部</b>",
@@ -1438,7 +1438,7 @@
           "needsPermission": "快完成了：請授權 {{services}}。Google 會為每項服務顯示一個核取方塊，請全部勾選。",
           "apiOff": "{{services}} 已在 Google Cloud 中停用。",
           "adminBlocked": "你公司的 Google 管理員已阻止 {{services}}。",
-          "checkFailed": "Orca 無法檢查 {{services}}。",
+          "checkFailed": "Kairo 無法檢查 {{services}}。",
           "pausedHere": "已暫停在這裡。目前的進度都已儲存。"
         },
         "adminRequest": "請在 Google 管理控制台（安全性 › API 控制項 › 管理第三方應用程式存取權限）中將此 Google 應用程式標記為「可信任」：{{clientId}}",
@@ -1469,7 +1469,7 @@
       "importDone": {
         "title": "已從 {{app}} 匯入 {{name}}",
         "unchanged": "{{app}} 中的內容皆未變更。",
-        "soulOnComputer": "請在電腦上的 Orca 中開啟靈魂與記憶。",
+        "soulOnComputer": "請在電腦上的 Kairo 中開啟靈魂與記憶。",
         "automations_one": "{{count}} 個自動化",
         "automations_other": "{{count}} 個自動化",
         "pausedTitle": "{{things}}已暫停",
@@ -1503,7 +1503,7 @@
         "goneDetail": "請在 bot 的「工具」中重新設定。",
         "readyAs": "已以 {{label}} 身分連線。你的應用程式登入資訊由 Composio 保管。",
         "custody": "你的應用程式登入資訊由 Composio 保管。",
-        "browseOnComputer": "在電腦上的 Orca 中，從 bot 的「工具」瀏覽更多應用程式。",
+        "browseOnComputer": "在電腦上的 Kairo 中，從 bot 的「工具」瀏覽更多應用程式。",
         "browse": "瀏覽更多應用程式",
         "setUpFirst": "在 Composio 中設定 {{app}}",
         "notSetUpYet": "尚未設定",
@@ -1526,12 +1526,12 @@
         "byHandCopyLink": "點一下<b>複製連結</b>",
         "byHandPasteUrl": "在 Composio 的 Settings 中，將連結貼到 <b>Webhooks</b> 下方",
         "byHandFinish": "回到這裡，點一下<b>完成</b>",
-        "eventsUseButtons": "讓 Orca 幫你設定",
+        "eventsUseButtons": "讓 Kairo 幫你設定",
         "setUpByHand": "手動設定",
         "yourComputer": "你的電腦",
         "keyStopped": "舊金鑰已失效",
         "fallbackTitle": "Composio 設定",
-        "connectKept": "登入資訊由 Composio 保管，而非 Orca。",
+        "connectKept": "登入資訊由 Composio 保管，而非 Kairo。",
         "keyForAll": "你的所有 bot 共用。儲存在 {{host}} 上。",
         "stopWaiting": "停止等待"
       },
@@ -1552,7 +1552,7 @@
         "finishing": "正在完成 {{tool}} 登入…",
         "cantReach": "無法連線至 {{tool}}",
         "unsupported": "尚不支援 {{tool}}",
-        "updateNeeded": "{{tool}} 需要較新版本的 Orca"
+        "updateNeeded": "{{tool}} 需要較新版本的 Kairo"
       }
     },
     "eventRow": {
@@ -3101,7 +3101,7 @@
       "saveVideoFailed": "無法儲存影片",
       "videoSaveUnconfirmed": "無法確認影片是否已儲存。再次儲存之前，請先查看相簿。",
       "videoTooLarge": "大於 256 MB 的影片無法儲存到手機",
-      "videoHostOutdated": "請更新執行此工作區的 Orca 以儲存影片"
+      "videoHostOutdated": "請更新執行此工作區的 Kairo 以儲存影片"
     },
     "filePreviewEditableSource": {
       "editorLabel": "{{title}} 編輯器"
@@ -3275,10 +3275,10 @@
     },
     "bots": {
       "noBotsTitle": "還沒有 bots",
-      "offOneBody": "若要啟用，請在 {{host}} 上開啟 Orca，前往「設定 › Bots › 啟用 Bots」。",
-      "offServerBody": "若要啟用，請在 {{desktop}} 上開啟 Orca，前往「設定 › Bots › 在 {{host}} 上啟用 Bots」。",
+      "offOneBody": "若要啟用，請在 {{host}} 上開啟 Kairo，前往「設定 › Bots › 啟用 Bots」。",
+      "offServerBody": "若要啟用，請在 {{desktop}} 上開啟 Kairo，前往「設定 › Bots › 在 {{host}} 上啟用 Bots」。",
       "offManyTitle": "你的電腦已關閉 Bots 功能",
-      "offManyBody": "若要啟用，請在每台電腦上開啟 Orca，前往「設定 › Bots › 啟用 Bots」。",
+      "offManyBody": "若要啟用，請在每台電腦上開啟 Kairo，前往「設定 › Bots › 啟用 Bots」。",
       "waits": {
         "questions_other": "{{count}} 個問題",
         "access_other": "{{count}} 個存取要求",
@@ -3290,7 +3290,7 @@
         "items_one": "{{count}} 個項目"
       },
       "pairComputer": "請先配對電腦，才能在這裡查看其 bots。",
-      "needsNewerOrca": "Bots 需要較新版本的 Orca。",
+      "needsNewerOrca": "Bots 需要較新版本的 Kairo。",
       "search": "搜尋 bots",
       "newGroupOn": "在哪台電腦建立新群組",
       "new": "新 bot 或群組",
@@ -3658,8 +3658,8 @@
     },
     "worktreeDelete": {
       "trustArchiveScriptFailed": "無法將封存指令碼設為信任。",
-      "keptUnconfirmed": "無法透過 Git 確認，因此 Orca 保留了此工作區。",
-      "keptListed": "Git 顯示此路徑仍有簽出目錄，因此 Orca 保留了此工作區。"
+      "keptUnconfirmed": "無法透過 Git 確認，因此 Kairo 保留了此工作區。",
+      "keptListed": "Git 顯示此路徑仍有簽出目錄，因此 Kairo 保留了此工作區。"
     }
   },
   "navigation": {
@@ -4183,7 +4183,7 @@
     },
     "aiVaultResumePreparation": {
       "openInChat": "此 {{agent}} 對話已在聊天中開啟。請重新整理代理程式歷史記錄以開啟它。",
-      "ownershipUnknown": "Orca 無法確認此 {{agent}} 對話的歸屬。請重新整理代理程式歷史記錄並重試。",
+      "ownershipUnknown": "Kairo 無法確認此 {{agent}} 對話的歸屬。請重新整理代理程式歷史記錄並重試。",
       "preparationRefused": "Orca 無法準備此 {{agent}} 對話。請開啟新聊天以繼續。",
       "prepareFailed": "無法準備此舊版 Codex 工作階段。請再次嘗試恢復。"
     },
@@ -4347,7 +4347,7 @@
       "emptyMessage": "此訊息為空，因此未傳送。",
       "fullAccessAsRoot": "{{agent}} 以 root 身分執行時不會使用「完整存取權」。請在執行此聊天的電腦上，前往「設定 → 代理程式」為 {{agent}} 選擇其他權限，然後開始新的聊天。",
       "botToolsNeedStatusHooks": "{{agent}} bots 需要代理程式狀態掛鉤：bot 的工具正是透過它們以 bot 身分運作。請在「設定 → 代理程式」中為 {{agent}} 開啟，然後開始新的聊天。",
-      "botToolsGatewayOutdated": "{{agent}} 的閘道仍在執行舊版 Orca 外掛，因此此 bot 的工具無法以 bot 身分運作。請執行 `hermes gateway stop`，然後開始新的聊天。",
+      "botToolsGatewayOutdated": "{{agent}} 的閘道仍在執行舊版 Kairo 外掛，因此此 bot 的工具無法以 bot 身分運作。請執行 `hermes gateway stop`，然後開始新的聊天。",
       "historyInOtherAccount": "此聊天的歷史記錄位於另一個 Claude 帳戶中。請切換回該帳戶以繼續此聊天。",
       "historyTooLarge": "此對話的歷史記錄過大，無法在此恢復。",
       "hostFault": "Orca 遇到問題，因此此操作未完成。",
@@ -4358,7 +4358,7 @@
       "interactiveAgentNotSignedIn": "請在執行此聊天的電腦上啟動 `{{loginCommand}}` 並使用 `{{slashCommand}}` 登入 {{agent}}。",
       "launchFolderMissing": "此聊天執行所在的資料夾已不存在。請恢復該資料夾以繼續此聊天。",
       "launchPreparationFailed": "Orca 無法在執行此聊天的電腦上準備啟動 {{agent}}。",
-      "wslDriveWorkspaceOffline": "此工作區位於 {{distro}} 內，Orca 不再從 Windows 開啟它。請在電腦上將其從 Orca 中移除（檔案保留在 {{distro}} 中），或從 WSL 終端機開啟。",
+      "wslDriveWorkspaceOffline": "此工作區位於 {{distro}} 內，Kairo 不再從 Windows 開啟它。請在電腦上將其從 Kairo 中移除（檔案保留在 {{distro}} 中），或從 WSL 終端機開啟。",
       "managedAccountEnvOverride": "此次 Claude 啟動設定了自己的 Anthropic 登入變數。請移除這些變數以使用受管理的 Claude 帳戶。",
       "managedAccountUnsupported": "只要 WSL 中有新增 Claude 帳戶，Claude 聊天就需要使用 Windows Claude 帳戶。",
       "modelUnavailable": "{{agent}} 無法使用 {{detail}}。請選擇其他模型並重新傳送。",
@@ -4430,7 +4430,7 @@
       "mcpServerFailed": "{{server}} MCP 伺服器連線失敗。請重新連線或將其移除。",
       "codexSystemHomeMissing": "此聊天嘗試啟動時，找不到 Codex 的「系統預設」資料夾。請在執行此聊天的電腦上，開啟與此聊天使用相同 HOME 的終端機，並使用此聊天所用且受支援的 Codex 執行 `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server`。待 Codex 建立 ~/.codex 後，停止該指令，再重試此聊天。",
       "conversationOpenElsewhere": "另一個 Codex 視窗、終端機或聊天已開啟此對話。請先在該處關閉，然後再試一次。",
-      "conversationHeldByOrcaServer": "Orca 自己的 Codex 伺服器仍佔用此對話。請關閉其他 Codex 聊天，等待約兩分鐘後再試一次。",
+      "conversationHeldByOrcaServer": "Kairo 自己的 Codex 伺服器仍佔用此對話。請關閉其他 Codex 聊天，等待約兩分鐘後再試一次。",
       "permissionCheckUnavailable": "{{agent}} 無法檢查工具權限。部分操作未執行。你可以繼續在此聊天中對話。",
       "antigravityAuthUnreachable": "Antigravity 無法連線至 Google 以驗證你的登入狀態。"
     },
@@ -5109,7 +5109,7 @@
       "tryAgain": "請再試一次。",
       "unavailable": "此電腦上無法使用 {{agent}} 聊天。",
       "uncheckable": "Orca 無法檢查此終端機中正在執行的內容。請再試一次。",
-      "unconfirmed": "Orca 無法確認聊天已開啟。再試一次前請檢查你的分頁。",
+      "unconfirmed": "Kairo 無法確認聊天已開啟。再試一次前請檢查你的分頁。",
       "workerTaskOpen": "此終端機仍有未完成的工作者任務。請等該任務結束後再試一次。"
     },
     "terminalToolbar": {
@@ -5396,7 +5396,7 @@
         "keptMany": "保留了其他聊天覆寫的 {{count}} 行",
         "keptOne": "保留了另一個聊天覆寫的一行",
         "owner": "你，在設定中",
-        "cli": "來自 Orca CLI",
+        "cli": "來自 Kairo CLI",
         "secret": "{{author}} · 無法復原：其中包含機密",
         "tidied_other": "已整理 {{count}} 行",
         "tidied_one": "已整理 {{count}} 行",
@@ -6476,7 +6476,7 @@
       "nothingForYou": "沒有指派給你的項目"
     },
     "tasksCreateDrawers": {
-      "tasksComputerKeyHint": "你的金鑰儲存在 Orca 用於任務的電腦上。",
+      "tasksComputerKeyHint": "你的金鑰儲存在 Kairo 用於任務的電腦上。",
       "connect": "連線",
       "createWorkspaceIn": "選擇建立工作區的存放庫",
       "description": "描述",
@@ -6567,7 +6567,7 @@
       "refreshFailed": "暫時無法重新整理 Jira。",
       "refreshStillFailed": "仍然無法重新整理 Jira。",
       "savedTargetMoved": "Jira 已儲存，但任務現在使用的是另一台電腦。",
-      "tasksComputerStorageHint": "你的權杖儲存在 Orca 用於任務的電腦上。",
+      "tasksComputerStorageHint": "你的權杖儲存在 Kairo 用於任務的電腦上。",
       "title": "連線 Jira",
       "siteUrl": "your-team.atlassian.net",
       "email": "Atlassian 電子郵件",
@@ -6875,8 +6875,8 @@
   },
   "automations": {
     "mobile": {
-      "wslBridgeOffline": "從 Windows 開啟的 {{distro}} 專案已離線。請在電腦上將它們移到 {{distro}} 主機，或從 Orca 中移除。如果 {{distro}} 使用 WSL 1，請先在電腦上轉換：{{command}}",
-      "wslBridgeOfflineDrive": "透過 {{distro}} 開啟的 Windows 磁碟機專案已離線。請在電腦上以其 Windows 磁碟機路徑開啟，或從 Orca 中移除。",
+      "wslBridgeOffline": "從 Windows 開啟的 {{distro}} 專案已離線。請在電腦上將它們移到 {{distro}} 主機，或從 Kairo 中移除。如果 {{distro}} 使用 WSL 1，請先在電腦上轉換：{{command}}",
+      "wslBridgeOfflineDrive": "透過 {{distro}} 開啟的 Windows 磁碟機專案已離線。請在電腦上以其 Windows 磁碟機路徑開啟，或從 Kairo 中移除。",
       "allAutomations": "全部自動化",
       "schedule": "排程",
       "agent": "代理程式",
@@ -7072,8 +7072,8 @@
         "unsupported": "所選自動化主機不支援此專案。"
       },
       "wslDistroStopped": "WSL 發行版 {{distro}} 已停止，因此這次排程執行沒有啟動它。請啟動該發行版或使用「立即執行」；它執行期間，之後的排程會照常進行。",
-      "botsOff": "設定中已關閉 Bots，因此 Orca 略過了這次執行。",
-      "botsOffByTeam": "你的團隊已關閉 Bots，因此 Orca 略過了這次執行。",
+      "botsOff": "設定中已關閉 Bots，因此 Kairo 略過了這次執行。",
+      "botsOffByTeam": "你的團隊已關閉 Bots，因此 Kairo 略過了這次執行。",
       "botMissing": "執行這個自動化的 bot 已不存在。",
       "botFolderMissing": "bot 的資料夾已無法使用。",
       "botPaused": "{{bot}} 已暫停，因此 Orca 略過了這次執行。",
@@ -7291,7 +7291,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "執行 Vibe 以重新整理",
-                "message": "請在執行 Orca 的電腦上開啟終端機，執行 vibe 並等待它啟動，然後重新整理用量。"
+                "message": "請在執行 Kairo 的電腦上開啟終端機，執行 vibe 並等待它啟動，然後重新整理用量。"
               }
             },
             "copilot": {
@@ -7435,7 +7435,7 @@
           "antigravityNoQuotaReported": "無法取得 Antigravity 用量。Antigravity CLI 未回報配額。",
           "antigravityNoQuotaReportedExit": "無法取得 Antigravity 用量。Antigravity CLI 未回報配額（結束代碼 {{code}}）。",
           "antigravitySignedOut": "無法取得 Antigravity 用量。請使用 `agy` 登入，以回報這個帳戶的配額。",
-          "antigravityAccountUnconfirmed": "無法取得 Antigravity 用量。Orca 無法確認這份用量屬於哪個帳戶。請重新整理用量後再試一次。",
+          "antigravityAccountUnconfirmed": "無法取得 Antigravity 用量。Kairo 無法確認這份用量屬於哪個帳戶。請重新整理用量後再試一次。",
           "antigravityRefreshCancelled": "已取消重新整理 Antigravity 用量。",
           "antigravityCliTooOld": "Antigravity 用量需要 agy {{minVersion}} 或更新版本（目前為 {{detectedVersion}}）。請更新 agy CLI，以在狀態列中顯示配額。",
           "antigravityCliVersionUnreadable": "無法取得 Antigravity 用量，因為無法讀取 agy CLI 版本。請將 agy 更新至 {{minVersion}} 或更新版本。",
@@ -7771,7 +7771,7 @@
       "remoteMayAnswer": "可能仍會在 {{computer}} 上回答。",
       "remoteShortened": "已縮短。完整回答在 {{computer}} 上。",
       "needsLocalBot": "此群組至少需要一個位於這台電腦上的 bot。",
-      "remoteOnComputer": "請在 {{host}} 上的 Orca 中新增或移除其他電腦上的 bots。",
+      "remoteOnComputer": "請在 {{host}} 上的 Kairo 中新增或移除其他電腦上的 bots。",
       "handoffsPaused": "移交 {{count}} 次後已暫停。回覆即可繼續。",
       "deleteTitle": "要刪除 {{name}} 嗎？",
       "deleteDescription": "其中的 bots 不會被刪除。",
@@ -8293,7 +8293,7 @@
       "offline": "離線",
       "offEnd": "{{host}} 已關閉 Bots 功能。",
       "readFailed": "無法載入 {{host}} 上的 bots。下拉即可重試。",
-      "updateToSee": "請更新 {{host}} 上的 Orca，以檢視其 bots。",
+      "updateToSee": "請更新 {{host}} 上的 Kairo，以檢視其 bots。",
       "showMore": "再顯示 {{count}} 個",
       "showMoreBots_other": "再顯示 {{count}} 個 bot",
       "showMoreBots_one": "再顯示 {{count}} 個 bot",
@@ -9107,10 +9107,10 @@
       "signInFailure": {
         "unsupported": "尚不支援此應用程式。",
         "unavailable": "無法連線到此應用程式。請檢查網址後再試一次。",
-        "privateSignInServer": "此應用程式的登入伺服器 {{origin}} 使用私人位址。應用程式本身使用公開位址時，Orca 會封鎖這種登入方式。",
+        "privateSignInServer": "此應用程式的登入伺服器 {{origin}} 使用私人位址。應用程式本身使用公開位址時，Kairo 會封鎖這種登入方式。",
         "noTool": "這個 bot 已經沒有那個工具了。",
         "desktopOnly": "請在 {{host}} 上的 Kairo 中登入。",
-        "noKeyring": "這台電腦沒有系統鑰匙圈，因此 Orca 無法在此儲存登入資訊。",
+        "noKeyring": "這台電腦沒有系統鑰匙圈，因此 Kairo 無法在此儲存登入資訊。",
         "denied": "未獲准存取。",
         "expired": "登入已逾期。請再試一次。",
         "couldNotSignIn": "無法登入。請再試一次。",
@@ -9210,11 +9210,11 @@
         "slackUnavailable": "Slack 未回應。請重試。",
         "slackRefused": "Slack 拒絕設定該應用程式。",
         "slackRefusedReason": "Slack 拒絕設定該應用程式：{{reason}}",
-        "unknownBot": "Orca Cloud 尚未識別此 bot。請過一分鐘後重試。",
+        "unknownBot": "Kairo Cloud 尚未識別此 bot。請過一分鐘後重試。",
         "wrongWorkspace": "此 bot 的 Slack 應用程式位於另一個工作區。請先將其從 Slack 中移除。",
         "notInstalled": "請先將此 bot 新增到 Slack。",
-        "unreachable": "無法連線到 Orca Cloud。請檢查網路連線，然後重試。",
-        "orcaLimit": "Orca 目前無法在此 Slack 工作區加入更多 bot。你仍可只連接這一個。"
+        "unreachable": "無法連線到 Kairo Cloud。請檢查網路連線，然後重試。",
+        "orcaLimit": "Kairo 目前無法在此 Slack 工作區加入更多 bot。你仍可只連接這一個。"
       },
       "setup": {
         "checking": "正在檢查 Slack…",
@@ -9279,7 +9279,7 @@
         "label": "設定重新整理權杖",
         "paste": "貼上",
         "accessPasted": "這是 Access Token。請複製它旁邊的 Refresh Token。",
-        "kept": "Orca Cloud 會加密儲存此權杖，讓你之後在此工作區新增的 bots 可以重複使用。",
+        "kept": "Kairo Cloud 會加密儲存此權杖，讓你之後在此工作區新增的 bots 可以重複使用。",
         "step2Title": "選擇工作區",
         "step3Title": "貼上 Refresh Token"
       },
@@ -9299,8 +9299,8 @@
       },
       "orca": {
         "only": "只連接 {{name}}",
-        "already": "{{workspace}} 的 Slack 已有 Orca。請在 Slack 中按「允許」以加入 {{name}}。",
-        "waitingDetail": "請在 Slack 中完成設定。如果需要管理員核准 Orca，請在核准後返回此處。",
+        "already": "{{workspace}} 的 Slack 已有 Kairo。請在 Slack 中按「允許」以加入 {{name}}。",
+        "waitingDetail": "請在 Slack 中完成設定。如果需要管理員核准 Kairo，請在核准後返回此處。",
         "continue": "在 Slack 中繼續",
         "adding": "正在將 {{name}} 加入 Slack…",
         "ownApproval": "Slack 要求單獨核准 {{name}}。"
@@ -9824,8 +9824,8 @@
         "prepareAgain": "在此期間，此 bot 已從另一個視窗分享。請重新開啟「分享 bot」。",
         "stopped": "此連結已停用。發布即可產生新連結。",
         "moved": "此連結已在其他地方更新。請重新開啟「分享 bot」檢視。",
-        "unavailable": "Orca Cloud 暫不支援分享 bot。",
-        "avatarRefused": "Orca Cloud 拒絕了此 bot 的頭像。請換一張圖片後重試。",
+        "unavailable": "Kairo Cloud 暫不支援分享 bot。",
+        "avatarRefused": "Kairo Cloud 拒絕了此 bot 的頭像。請換一張圖片後重試。",
         "tooLarge": "此 bot 太大，無法分享。請去掉部分記憶或技能後重試。",
         "unreachable": "無法連線到 Kairo Cloud。請檢查網路連線，然後重試。",
         "newerSchema": "請更新 Kairo 以開啟這個分享的 bot。",
@@ -9983,7 +9983,7 @@
         "removeConfirm": "移除",
         "finishSetup": "完成設定"
       },
-      "howToAskPlain": "在議題中提及 @Orca {{handle}}，或新增標籤 bot:{{handle}}。",
+      "howToAskPlain": "在議題中提及 @Kairo {{handle}}，或新增標籤 bot:{{handle}}。",
       "setup": {
         "isOn": "{{name}} 已在 Linear 上啟用",
         "checking": "正在檢查 Linear…",
@@ -10045,7 +10045,7 @@
       "connection": {
         "removeLastNote": "大家將無法再在 GitHub 上向它提問，它的 GitHub 人員名單也會被清除。只有擁有者能重新加回 GitHub。",
         "removeNote": "大家將無法再在 GitHub 上向它提問，它的 GitHub 人員名單也會被清除。Orca 應用程式不會被解除安裝。",
-        "removeOrgNote": "{{org}} 中的人將無法再在 GitHub 上向它提問，它在該處的 GitHub 人員名單也會被清除。Orca 應用程式不會從該處解除安裝。",
+        "removeOrgNote": "{{org}} 中的人將無法再在 GitHub 上向它提問，它在該處的 GitHub 人員名單也會被清除。Kairo 應用程式不會從該處解除安裝。",
         "removeConfirm": "移除",
         "finishSetup": "完成設定",
         "refresh": "重新整理",
@@ -10158,7 +10158,7 @@
       },
       "disconnect": {
         "title": "要中斷 {{email}} 的連線嗎？",
-        "revokeNote": "bots 將停止在此處使用此帳戶，Google 也會在所有已授權的地方撤銷 Orca 的存取權限。",
+        "revokeNote": "bots 將停止在此處使用此帳戶，Google 也會在所有已授權的地方撤銷 Kairo 的存取權限。",
         "removeOneNote": "bots 將停止在此處使用此帳戶。",
         "removeNote": "bots 將停止在此處使用此帳戶。bot 設定會保留，之後點選「連線 Google」即可重新開啟。",
         "promotes": "{{email}} 將成為預設帳戶。",
@@ -10205,7 +10205,7 @@
       "takesOverList": "接手 {{names}}。它們的代理程式會繼續執行。",
       "runsOn": "執行於",
       "cantReach": "無法連線至 {{host}}。請選擇其他電腦。",
-      "otherAccount": "{{host}} 使用自己的 Orca 帳戶（{{email}}）。其 bots 會以該帳戶的身分發布內容和連線。",
+      "otherAccount": "{{host}} 使用自己的 Kairo 帳戶（{{email}}）。其 bots 會以該帳戶的身分發布內容和連線。",
       "agent": "代理程式",
       "computer": "電腦",
       "computerMessage": "bot 執行的位置。",
@@ -10240,7 +10240,7 @@
     "discord": {
       "whoCanAsk": {
         "search": "搜尋角色或人員",
-        "emptyHint": "請他們先在 {{server}} 中提及 @Orca。",
+        "emptyHint": "請他們先在 {{server}} 中提及 @Kairo。",
         "rolesHeading": "Discord 身分組",
         "peopleIn": "曾在 {{server}} 出現的使用者",
         "noMatch": "找不到符合「{{query}}」的身分組或使用者"
@@ -10408,11 +10408,11 @@
     "restarted_one": "已重新啟動 {{count}} 個工作階段",
     "workspacesCount_one": "{{count}} 個工作區",
     "paste": {
-      "badCommand": "請直接把值寫進 mcp add 命令：Orca 無法填入 $VARIABLES 或其他 shell 運算式。",
-      "unsupported": "Orca 無法照原樣新增此伺服器：它使用 SSE、自己的 OAuth 用戶端，或從環境讀取的值。",
+      "badCommand": "請直接把值寫進 mcp add 命令：Kairo 無法填入 $VARIABLES 或其他 shell 運算式。",
+      "unsupported": "Kairo 無法照原樣新增此伺服器：它使用 SSE、自己的 OAuth 用戶端，或從環境讀取的值。",
       "badAddCommand": "請檢查 mcp add 命令：需要伺服器名稱，以及 URL 或啟動命令。",
       "badJson": "請檢查貼上的 JSON：無法解析。",
-      "none": "Orca 找不到可新增的伺服器。不支援 SSE 伺服器、有自己的 OAuth 用戶端或工具篩選器的伺服器，以及從環境讀取的值（${VAR}）。"
+      "none": "Kairo 找不到可新增的伺服器。不支援 SSE 伺服器、有自己的 OAuth 用戶端或工具篩選器的伺服器，以及從環境讀取的值（${VAR}）。"
     }
   },
   "hostFolders": {
@@ -10523,17 +10523,17 @@
     "codexCliCannotRun": "已找到 Codex CLI，但無法執行：Node.js 可能不在你的 PATH 中。",
     "codexLoginExited": "Codex 登入命令已結束，結束代碼為 {{code}}。",
     "codexLoginExitedWithoutCode": "Codex 登入命令已結束，結束代碼未知。",
-    "codexLoginWithoutEmail": "Codex 登入已完成，但 Orca 無法取得帳戶的電子郵件地址。",
-    "codexCustomProviderPinned": "~/.codex/config.toml 指定了自訂供應商 {{provider}}，因此 Orca 無法新增 Codex OAuth 帳戶。請繼續以系統預設帳戶使用此供應商；若要新增 OAuth 帳戶，請先移除 model_provider（或將其設為 \"openai\"）。Orca 未變更你的設定檔。",
+    "codexLoginWithoutEmail": "Codex 登入已完成，但 Kairo 無法取得帳戶的電子郵件地址。",
+    "codexCustomProviderPinned": "~/.codex/config.toml 指定了自訂供應商 {{provider}}，因此 Kairo 無法新增 Codex OAuth 帳戶。請繼續以系統預設帳戶使用此供應商；若要新增 OAuth 帳戶，請先移除 model_provider（或將其設為 \"openai\"）。Kairo 未變更你的設定檔。",
     "codexSignInTimedOut": "Codex 登入花費太久，未能完成。請再試一次。",
     "codexSignInClosedEarly": "Codex 登入未完成",
-    "claudeCliNotFound": "找不到 Claude Code CLI。請安裝 Claude Code，並確認 `claude` 在你的 PATH 中（若剛安裝完畢，請重新啟動 Orca），然後再試一次。",
+    "claudeCliNotFound": "找不到 Claude Code CLI。請安裝 Claude Code，並確認 `claude` 在你的 PATH 中（若剛安裝完畢，請重新啟動 Kairo），然後再試一次。",
     "claudeCommandExited": "Claude 命令已結束，結束代碼為 {{code}}。",
     "claudeCommandExitedWithoutCode": "Claude 命令已結束，結束代碼未知。",
     "claudeSignInDenied": "Claude 登入遭到拒絕。請再試一次。",
     "claudeSignInTimedOut": "Claude 登入花費太久，未能完成。",
     "claudePastedCodeRejected": "Claude 不接受這個代碼。請重新開始登入。",
-    "claudeLoginWithoutEmail": "Claude 登入已完成，但 Orca 無法取得帳戶的電子郵件地址。",
+    "claudeLoginWithoutEmail": "Claude 登入已完成，但 Kairo 無法取得帳戶的電子郵件地址。",
     "claudeSignInFailed": "Claude 登入失敗。請再試一次。",
     "gitAmInProgress": "請先完成或中止進行中的 git am，再提交。",
     "noMergeInProgress": "沒有進行中的合併。",
@@ -10696,44 +10696,44 @@
   "account": {
     "title": "帳戶",
     "signIn": {
-      "title": "登入 Orca",
+      "title": "登入 Kairo",
       "apple": "使用 Apple 帳戶繼續",
       "google": "使用 Google 帳戶繼續",
       "github": "使用 GitHub 帳戶繼續",
       "email": "使用電子郵件繼續",
       "company": "使用公司 SSO 登入",
       "companyRequired": "你的公司只允許使用 SSO 登入。",
-      "unreachable": "無法連線到 Orca。請檢查網路連線。",
+      "unreachable": "無法連線到 Kairo。請檢查網路連線。",
       "failed": "無法登入。請再試一次。"
     },
     "delete": {
       "confirmEmail": "輸入你的電子郵件地址以確認",
-      "title": "要刪除你的 Orca 帳戶嗎？",
+      "title": "要刪除你的 Kairo 帳戶嗎？",
       "message": "這會永久刪除 {{email}} 這個帳戶及其雲端資料。你電腦上的專案和檔案會保留。",
       "action": "刪除帳戶",
       "manualTitle": "我們無法自動刪除此帳戶",
-      "manualMessage": "請寄信至 help@stably.ai，我們會為你刪除。",
+      "manualMessage": "請聯絡你的 Kairo Cloud 管理員，請其刪除。",
       "unnamedTeam": "某個團隊",
       "ownerTitle": "你是 {{name}} 的擁有者",
       "ownerMessage": "請將其他人設為擁有者，並請對方將你從團隊中移除；或者刪除該團隊。",
       "memberTitle": "你是 {{name}} 的成員",
       "memberMessage": "請團隊管理員將你從團隊中移除，之後再刪除你的帳戶。",
       "startedTitle": "刪除已開始，但發生問題",
-      "startedMessage": "如需協助，請寄信至 help@stably.ai。",
+      "startedMessage": "如需協助，請聯絡你的 Kairo Cloud 管理員。",
       "unsureTitle": "無法確認是否已刪除",
-      "unsureMessage": "請檢查網路連線後再試一次，或寄信至 help@stably.ai。",
+      "unsureMessage": "請檢查網路連線後再試一次，或聯絡你的 Kairo Cloud 管理員。",
       "failedTitle": "無法刪除你的帳戶",
-      "failedMessage": "請再試一次，或寄信至 help@stably.ai。",
-      "failed": "無法刪除你的帳戶。未進行任何變更。請再試一次，或寄信至 help@stably.ai。"
+      "failedMessage": "請再試一次，或聯絡你的 Kairo Cloud 管理員。",
+      "failed": "無法刪除你的帳戶。未進行任何變更。請再試一次，或聯絡你的 Kairo Cloud 管理員。"
     },
     "noComputer": {
       "message": "在電腦上以 {{email}} 登入後，那台電腦就會顯示在這裡。",
-      "title": "在電腦上\n開啟 Orca",
+      "title": "在電腦上\n開啟 Kairo",
       "scan": "改為掃描 QR Code",
       "waiting": "正在等待你的電腦"
     },
     "signOut": {
-      "title": "要登出 Orca 嗎？",
+      "title": "要登出 Kairo 嗎？",
       "message": "透過 QR Code 配對的電腦會保留在這支手機上。",
       "action": "登出"
     },
@@ -10742,7 +10742,7 @@
       "scan": "掃描 QR Code",
       "or": "或",
       "title": "你的代理程式，\n就在你的手機上",
-      "message": "掃描電腦上 Orca 顯示的 QR Code，或直接登入。"
+      "message": "掃描電腦上 Kairo 顯示的 QR Code，或直接登入。"
     },
     "workEmail": {
       "placeholder": "電子郵件",
@@ -10752,11 +10752,11 @@
     "signedOut": {
       "title": "你已登出",
       "message": "重新登入即可查看你的電腦。",
-      "line": "你已被登出 Orca。",
+      "line": "你已被登出 Kairo。",
       "signIn": "登入"
     },
     "computers": {
-      "unreachable": "無法連線到 Orca",
+      "unreachable": "無法連線到 Kairo",
       "unreachableDetail": "請檢查網路連線。",
       "tryAgain": "再試一次",
       "companyRule": "無法開啟 {{name}}",

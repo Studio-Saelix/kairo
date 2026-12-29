@@ -145,7 +145,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
         throw new RuntimeClientError(
           'incompatible_runtime',
-          'This Orca cannot close chats yet. Update Orca and try again.'
+          'This Kairo cannot close chats yet. Update Kairo and try again.'
         )
       }
       throw error

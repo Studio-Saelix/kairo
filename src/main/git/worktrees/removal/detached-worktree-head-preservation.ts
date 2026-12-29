@@ -126,7 +126,7 @@ export async function preserveDetachedHeadBeforeWorktreeRemoval(
   )
   if (unsavedDetachedHead) {
     throw new Error(
-      `Orca couldn't keep its commits on a branch. Save them with: git branch <name> ${unsavedDetachedHead}`
+      `Kairo couldn't keep its commits on a branch. Save them with: git branch <name> ${unsavedDetachedHead}`
     )
   }
 }

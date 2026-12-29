@@ -67,7 +67,7 @@ export type PaneAgents = {
   readonly getAgentStatusTerminalHandleForPaneKey: (paneKey: string) => string | undefined
   readonly agentTransitions: AgentTransitionDetector
 
-  /** Rank launch authority first, then foreground evidence for agents Orca did not launch. */
+  /** Rank launch authority first, then foreground evidence for agents Kairo did not launch. */
   getPaneTerminalAgent(ptyId: string | null | undefined): TerminalAgent | null
   getPaneAgentForTuiIdle(ptyId: string | null | undefined): TuiAgent | null
   readPaneAgentIdentity: PaneAgentStatuses['readIdentity']

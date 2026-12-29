@@ -33,7 +33,7 @@ const enum Constants {
   WRITE_BUFFER_LENGTH_THRESHOLD = 50
 }
 
-// Orca: yield to paint and input without Chromium's nested timeout delay. Share one channel across panes.
+// Kairo: yield to paint and input without Chromium's nested timeout delay. Share one channel across panes.
 class BrowserWriteTimer {
   private static _channel: MessageChannel | undefined;
   private static _pending = new Map<number, () => void>();
@@ -70,7 +70,7 @@ class BrowserWriteTimer {
   }
 }
 
-// Orca: notification failures still owe the caller a parser-completion callback.
+// Kairo: notification failures still owe the caller a parser-completion callback.
 export class WriteNotificationError {
   constructor(public readonly error: unknown) {}
 }
@@ -141,7 +141,7 @@ export class WriteBuffer extends Disposable {
     }
   }
 
-  // Orca: parser events may resize the terminal while this chunk still owns the decode buffer.
+  // Kairo: parser events may resize the terminal while this chunk still owns the decode buffer.
   private _processChunk(startTime: number, sync: boolean, promiseResult?: boolean): boolean {
     const data = this._writeBuffer[this._bufferOffset];
     this._blockSyncDrain = true;

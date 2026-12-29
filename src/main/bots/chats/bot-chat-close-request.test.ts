@@ -50,7 +50,7 @@ const MATE: BotRequestAsker = {
   role: 'member'
 }
 
-describe('orca bot chats close', () => {
+describe('kairo bot chats close', () => {
   let rig: QueuedMessageTestRig | undefined
   let db: OrchestrationDb | undefined
   let itemsStore: BotItemsStore | undefined
@@ -220,7 +220,7 @@ describe('orca bot chats close', () => {
       return answer
     })
     expect(await close([TASK_CHAT])).toEqual([
-      'Orca cannot tell yet whether it is working. Try again.'
+      'Kairo cannot tell yet whether it is working. Try again.'
     ])
     expect(place(TASK_CHAT)).toBe('tab')
   })

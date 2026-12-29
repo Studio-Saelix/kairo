@@ -50,10 +50,10 @@ function followServePopOutWindow(runtime: RuntimeService, change: AppWindowsChan
     return
   }
   if (type === 'registered') {
-    // e.g. `orca open --new-window` after every window closed: nothing else re-arms runtime delivery.
+    // e.g. `kairo open --new-window` after every window closed: nothing else re-arms runtime delivery.
     resumeRuntimeWindowTracking(runtime)
     if (fullAppWindows().length === 1) {
-      // Ownership decides focus once the move commits; dock.show() would activate Orca before that.
+      // Ownership decides focus once the move commits; dock.show() would activate Kairo before that.
       applyServeDesktopWindowActivationPolicy({ warn: console.warn, background: true })
     }
     return

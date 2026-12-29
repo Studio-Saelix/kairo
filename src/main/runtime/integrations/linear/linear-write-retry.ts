@@ -26,7 +26,7 @@ export function linearCreateStyleUnconfirmed(
   const pinned =
     verb === 'create'
       ? [
-          'orca linear create',
+          'kairo linear create',
           `--workspace=${commandToken(workspaceId, 'WORKSPACE_ID')}`,
           `--write-id=${commandToken(writeId, 'WRITE_ID')}`,
           '--title TITLE_HERE',
@@ -39,7 +39,7 @@ export function linearCreateStyleUnconfirmed(
           )
         ].join(' ')
       : [
-          `orca linear ${verb === 'attach' ? 'attach' : 'comment add'}`,
+          `kairo linear ${verb === 'attach' ? 'attach' : 'comment add'}`,
           commandToken(target?.issue.identifier ?? '', 'ISSUE_ID'),
           `--workspace=${commandToken(workspaceId, 'WORKSPACE_ID')}`,
           `--write-id=${commandToken(writeId, 'WRITE_ID')}`,
@@ -62,7 +62,7 @@ export function linearCreateStyleUnconfirmed(
         : ''
   return linearError(
     'linear_write_unconfirmed',
-    'Linear may have applied the write, but Orca could not confirm it.',
+    'Linear may have applied the write, but Kairo could not confirm it.',
     {
       writeId,
       workspaceId,

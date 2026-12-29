@@ -303,8 +303,8 @@ export function createEncryptedAntigravityAccountStore(
             secrets.describeSealing?.().kind === 'os-keychain'
           ) {
             const hint = canRoundTripSyncSecret(secrets)
-              ? 'Orca can decrypt new data. Check that you are using the original Windows account and Orca profile.'
-              : 'Windows also failed a test with new data. Restart Orca under your original Windows account and try again.'
+              ? 'Kairo can decrypt new data. Check that you are using the original Windows account and Kairo profile.'
+              : 'Windows also failed a test with new data. Restart Kairo under your original Windows account and try again.'
             throw new Error(`${message} ${hint} Keep the vault and Local State files intact.`)
           }
           throw new Error(message)

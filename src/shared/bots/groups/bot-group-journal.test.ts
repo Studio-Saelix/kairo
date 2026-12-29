@@ -184,7 +184,7 @@ it('reads a message sent mid-turn from the turn it opened, not the turn it sits 
   expect(botGroupCompletedText(read('mail'))).toBe('The answer.')
 })
 
-it("gives a cut answer the turns Orca's own continue carries it on in", () => {
+it("gives a cut answer the turns Kairo's own continue carries it on in", () => {
   const chain = botGroupTurnChain(['room', 'continue-1', 'continue-2', 'next'])
   const continued = new Set(['continue-1', 'continue-2'])
   const submissions = chain.submissions.map((send) =>

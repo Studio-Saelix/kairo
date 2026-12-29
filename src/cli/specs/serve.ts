@@ -5,7 +5,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['serve'],
     summary: 'Start a Kairo runtime server without opening a desktop window',
-    rootHelp: { section: 'Startup', summary: 'Start a headless Orca runtime server' },
+    rootHelp: { section: 'Startup', summary: 'Start a headless Kairo runtime server' },
     usage:
       'kairo serve [--port <port>] [--bind <ip>] [--pairing-address <host>] [--allow-public | --refuse-public] [--mobile-pairing] [--no-pairing] [--grant-desktop-control] [--project-root <path>] [--recipe-json] [--supervise] [--force] [--reclaim-stale-lock [--data-root <dir>] [--yes]] [--json]',
     allowedFlags: [

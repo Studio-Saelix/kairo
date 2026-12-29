@@ -25,7 +25,7 @@ vi.mock('../../bots/access/write-turn', () => ({
 
 afterEach(() => setMainHttpClient(null))
 
-/** Comments on the current issue; `relinkTo` relinks the worktree once Orca has read that issue. */
+/** Comments on the current issue; `relinkTo` relinks the worktree once Kairo has read that issue. */
 async function commentOnCurrentIssue(linked: string, relinkTo = linked) {
   let linkedLinearIssue = linked
   const commentedOn: string[] = []
@@ -82,7 +82,7 @@ it('writes to the issue it checked when the worktree is relinked in between', as
   })
 })
 
-it('sends the bot to `orca bot reply` on the issue that woke it', async () => {
+it('sends the bot to `kairo bot reply` on the issue that woke it', async () => {
   expect(await commentOnCurrentIssue('ENG-2')).toEqual({
     outcome: 'linear_waking_issue',
     commentedOn: []

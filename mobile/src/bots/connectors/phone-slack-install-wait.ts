@@ -14,7 +14,7 @@ export type PhoneSlackSetupStep =
   | { kind: 'checking' }
   /** Workspaces the host's other bots are in, beside Connect another workspace, as the desktop asks. */
   | { kind: 'pick'; teamIds: readonly string[] }
-  /** `ownApproval`: Orca is allowed there, yet Slack wants this bot approved by itself. */
+  /** `ownApproval`: Kairo is allowed there, yet Slack wants this bot approved by itself. */
   | { kind: 'prepare'; teamId: string; update: boolean; ownApproval?: true }
   /** `teamId`: the workspace whose token lapsed. `unsure`: Slack refused, yet this bot's app was never
    *  made there, so no token may ever have been saved. */

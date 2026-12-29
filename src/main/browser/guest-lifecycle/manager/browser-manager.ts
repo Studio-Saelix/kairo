@@ -59,7 +59,7 @@ export class BrowserManager {
     this.settingsResolver = resolver
   }
 
-  /** Orca's shortcut overrides; extension commands yield to every Orca shortcut. */
+  /** Kairo's shortcut overrides; extension commands yield to every Kairo shortcut. */
   getKeybindingOverrides(): KeybindingOverrides | undefined {
     return this.settingsResolver?.().keybindings
   }

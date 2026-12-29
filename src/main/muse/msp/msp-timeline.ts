@@ -1,4 +1,4 @@
-// Translates MSP session notifications into Orca ProviderTimelineEvents.
+// Translates MSP session notifications into Kairo ProviderTimelineEvents.
 
 import type { AgentSessionTurnRetryKind } from '#shared/agent-session/agent-session-turn-activity-wire'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '#shared/agent-session/journal/agent-session-journal-types'

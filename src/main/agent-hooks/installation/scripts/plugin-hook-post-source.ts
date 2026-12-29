@@ -13,7 +13,7 @@ export function getPluginHookPostSource(): string[] {
     '    };',
     '    signal?.addEventListener("abort", () => fail(signal.reason), { once: true });',
     '    socket.on("error", fail);',
-    '    socket.on("close", () => reject(new Error("Orca closed the connection")));',
+    '    socket.on("close", () => reject(new Error("Kairo closed the connection")));',
     '    let head = "";',
     '    socket.on("data", (chunk) => {',
     '      head += chunk.toString("latin1");',

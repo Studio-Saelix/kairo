@@ -124,7 +124,7 @@ export function DesktopPairingNotificationCard({
               )
             : t(
                 'auto.components.mobile.DesktopPairingNotificationToast.cliManageBody',
-                'Created from the command line on this computer. If you did not run <code>orca pair</code>, choose Manage.'
+                'Created from the command line on this computer. If you did not run <code>kairo pair</code>, choose Manage.'
               )
         }
         components={{
@@ -136,7 +136,7 @@ export function DesktopPairingNotificationCard({
     ) : viaAccount ? (
       t(
         'auto.components.mobile.DesktopPairingNotificationToast.accountPhoneBody',
-        '{{deviceName}} connected using your Orca account.',
+        '{{deviceName}} connected using your Kairo account.',
         { deviceName }
       )
     ) : notification.source === 'loopback' ? (

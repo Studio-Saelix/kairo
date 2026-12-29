@@ -3,7 +3,7 @@ import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePetAgentBaseAnimation } from '../use-pet-agent-base-animation'
 
-/** Keeps the pet's own window showing what this Orca window knows; unmounting takes the pet down. */
+/** Keeps the pet's own window showing what this Kairo window knows; unmounting takes the pet down. */
 export function PetWindowPublisher(): null {
   const petId = useAppStoreKey('petId')
   const customPet = useAppStoreKey(

@@ -146,7 +146,7 @@ it.each(['ssh:box', 'local'] as const)(
 )
 
 it.each(['ssh:box', 'local'] as const)(
-  'drops the texts of a workspace of %s that was removed in Orca, whenever a scan leaves it out',
+  'drops the texts of a workspace of %s that was removed in Kairo, whenever a scan leaves it out',
   (hostId) => {
     openStore(hostId)
     scanLeavesOut()
@@ -314,7 +314,7 @@ it('keeps the waiting copy until its new file is saved with the same text', () =
   expect(canForget(row)).toBe(false)
 })
 
-it('keeps the texts of a workspace added again after its removal in Orca', () => {
+it('keeps the texts of a workspace added again after its removal in Kairo', () => {
   openStore('local')
   removeWorktreeMetaRow(store, AWAY, 'local')
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the purge reads only the ids of a scan's rows

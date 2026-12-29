@@ -140,7 +140,7 @@ export type ConversationEventsDeps = {
   promptsAudience: () => boolean
   /** The ended turn's owner posts to its Slack thread, taken once; null when none posted. */
   mirrorTurn?: (sessionId: string) => SlackMirrorTurn | null
-  /** Whom a chat's conversation acts for, as Orca recorded it. */
+  /** Whom a chat's conversation acts for, as Kairo recorded it. */
   actsForOf?: (sessionId: string) => ConnectorActsFor | undefined
   replyFill?: () => ConversationReplyFill | null
   enqueueLocalTurnReply?: (

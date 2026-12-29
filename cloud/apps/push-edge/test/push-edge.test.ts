@@ -110,7 +110,7 @@ it(
     await host.send([target], 4, { ...secret, notificationId: 'agent:secret-4' })
     await edge.kill()
     const stored = edge.stored()
-    expect(stored).toContain('New reply. Open Orca to view.')
+    expect(stored).toContain('New reply. Open Kairo to view.')
     expect(stored).not.toContain('secret')
     // The hash the provider gets, which anyone can compute from a guess at the ID.
     const collapseId = (seq: number) =>
@@ -134,7 +134,7 @@ it(
     expect(got(target).sort()).toEqual([2, 4])
     expect(got(dismissed)).toEqual([5])
     for (const { sent, seq, collapseId: got } of after.filter((alert) => alert.kind === 'alert')) {
-      expect(sent).toContain('New reply. Open Orca to view.')
+      expect(sent).toContain('New reply. Open Kairo to view.')
       expect(sent).not.toContain('secret')
       // The same as before the restart, so a repeat replaces the alert on the phone.
       expect(got).toBe(collapseId(seq))

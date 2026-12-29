@@ -1,4 +1,4 @@
-// Pure mapping helpers translating MSP approvals and userInput questions to Orca journal shapes.
+// Pure mapping helpers translating MSP approvals and userInput questions to Kairo journal shapes.
 
 import type {
   AgentJournalPromptIntent,

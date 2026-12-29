@@ -17,14 +17,14 @@ type UnrunSends =
   | { kind: 'hold'; cause: 'hostRestarted' | 'chatClosed' }
 
 export type StructuredAgentSessionChildExitVerdict = {
-  /** Orca asked for this end, and not because something had failed. */
+  /** Kairo asked for this end, and not because something had failed. */
   expected: boolean
   duringStartup: boolean
   /** The exit was not seen from the agent itself, so it may still run. */
   outcomeLost: boolean
   /** It ended unasked or its connection dropped; a handoff to its daemon at quit alone does not count. */
   disconnected: boolean
-  /** Orca evicted an agent it had confirmed idle. */
+  /** Kairo evicted an agent it had confirmed idle. */
   evictedAtRest: boolean
   /** What ended the agent, for the log and the lease. */
   failure: SubmissionRejectionFact | undefined

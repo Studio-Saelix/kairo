@@ -207,7 +207,7 @@ export function MobileBotWebhookCard({
               ? t('chat.botCards.webhook.urlInSettings', 'In {{bot}}’s settings, under Webhooks', {
                   bot: hookBot.name
                 })
-              : t('chat.botCards.webhook.urlOnComputer', 'Copy its URL from Orca on a computer')
+              : t('chat.botCards.webhook.urlOnComputer', 'Copy its URL from Kairo on a computer')
           }
           fontScale={fontScale}
         />

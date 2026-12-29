@@ -153,7 +153,7 @@ export async function findGroupWriteRisk(paths: string[]): Promise<Risk> {
   return risk && `${paths.join(', ')}: ${risk}`
 }
 
-/** Makes Orca's own cache directory private, unless another user may already have changed it. */
+/** Makes Kairo's own cache directory private, unless another user may already have changed it. */
 export async function tightenGroupWritableCache(
   cachePath: string,
   groupWritableParents: string[] = []

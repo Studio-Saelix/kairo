@@ -7,7 +7,7 @@ import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
 import type { UpdateFeed } from '../releases/update-feed'
 
-/** Whether a download installs when Orca quits normally, or waits for a restart someone asked for. */
+/** Whether a download installs when Kairo quits normally, or waits for a restart someone asked for. */
 export class QuitTimeInstall {
   private supported = false
   private hasFinishedDownload = false
@@ -56,7 +56,7 @@ export class QuitTimeInstall {
 
   acceptsDownload(version: string, obsolete: boolean): boolean {
     const { feed, teamRules } = this.updater
-    // electron-updater installs its last finished download on quit, even one Orca turns down here.
+    // electron-updater installs its last finished download on quit, even one Kairo turns down here.
     this.hasFinishedDownload = true
     // MacUpdater reads this flag after it emits update-downloaded, before handing the ZIP to Squirrel.
     if (feed.loadedUpdater && teamRules.defersMacStaging()) {
@@ -91,7 +91,7 @@ export class QuitTimeInstall {
       teamRules.allows(version)
   }
 
-  /** Tells `orca open` not to start Orca again under the installer that runs once this process exits. */
+  /** Tells `kairo open` not to start Kairo again under the installer that runs once this process exits. */
   async recordInstallOnQuit(): Promise<void> {
     const installsOnQuit =
       this.supported &&

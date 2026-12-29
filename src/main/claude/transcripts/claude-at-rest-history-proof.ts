@@ -308,7 +308,7 @@ export async function proveClaudeExternalHistoryAdvance(
     if (saved) {
       return false
     }
-    // Only decoded prompts can adopt an older Orca submission whose acknowledgement was lost.
+    // Only decoded prompts can adopt an older Kairo submission whose acknowledgement was lost.
     if (hiddenPeer) {
       return true
     }

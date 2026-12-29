@@ -88,7 +88,7 @@ export async function reportAdoptedDaemonRuntimes(
       // The macOS launchd helper is named after its bundle instead.
       const isJit =
         commandLine.includes(DAEMON_JIT_RUNTIME_NAME) ||
-        (isBun && commandLine.includes('Orca Agents.app/'))
+        (isBun && commandLine.includes('Kairo Agents.app/'))
       const helper: BunAotHelper = {
         child_role: 'daemon',
         daemon_kind: 'terminal',

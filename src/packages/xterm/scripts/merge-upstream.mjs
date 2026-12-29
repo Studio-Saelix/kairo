@@ -8,7 +8,7 @@ import { findReleases, newestRelease, updateVersions } from './upstream-releases
 const [requested, ...rest] = process.argv.slice(2)
 if (rest.length > 0 || (requested && !/^[0-9a-f]{40}$/.test(requested))) {
   console.error(`Usage: pnpm xterm merge-upstream [<full commit>]
-Merges upstream's newest npm release, or <commit>, into Orca's copy. \`pnpm xterm upstream\` previews it.`)
+Merges upstream's newest npm release, or <commit>, into Kairo's copy. \`pnpm xterm upstream\` previews it.`)
   process.exit(1)
 }
 

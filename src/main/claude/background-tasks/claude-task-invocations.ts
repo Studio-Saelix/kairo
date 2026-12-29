@@ -21,7 +21,7 @@ export type ClaudeTaskInvocation = {
   subagent?: boolean
   monitor: boolean
   ended?: { status: string; toolUseId?: string }
-  /** Someone stopped it from Orca. */
+  /** Someone stopped it from Kairo. */
   stopRequested?: true
   /** A confirmed wake can reopen a run after its launcher was notified. */
   notified?: string | true

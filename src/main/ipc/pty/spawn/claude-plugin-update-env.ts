@@ -17,7 +17,7 @@ const COMMAND_SETS_OWN_ENVIRONMENT =
   /\b(?:DISABLE_AUTOUPDATER|DISABLE_UPDATES|CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC|FORCE_AUTOUPDATE_PLUGINS|CLAUDE_CONFIG_DIR)\b|--settings(?:=|\s+)(?!['"]?\{)/i
 
 /**
- * Orca's DISABLE_AUTOUPDATER keeps Claude's update screen away but also stops its plugin updates,
+ * Kairo's DISABLE_AUTOUPDATER keeps Claude's update screen away but also stops its plugin updates,
  * which show no screen. Turn those back on, unless the user or their company chose otherwise.
  */
 export async function keepClaudePluginUpdates(
@@ -29,7 +29,7 @@ export async function keepClaudePluginUpdates(
   projectEnv: Readonly<Record<string, string>>,
   shell: AgentStartupShell
 ): Promise<void> {
-  // The saved launch config holds the user's own variables, never Orca's updater override.
+  // The saved launch config holds the user's own variables, never Kairo's updater override.
   const userEnv = input.args.launchConfig?.agentEnv
   if (
     env?.DISABLE_AUTOUPDATER !== '1' ||

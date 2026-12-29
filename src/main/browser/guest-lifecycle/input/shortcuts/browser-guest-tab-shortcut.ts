@@ -69,7 +69,7 @@ const RIGHT_SIDEBAR_PANEL_ACTIONS: readonly KeybindingActionId[] = [
   'sidebar.ports.toggle'
 ]
 
-/** A guest without browser chrome has no panels of its own, so non-text chords open Orca's. */
+/** A guest without browser chrome has no panels of its own, so non-text chords open Kairo's. */
 export function matchesGuestRightSidebarPanelShortcut(
   input: WindowShortcutInput & TextShortcutInput,
   platform: NodeJS.Platform,

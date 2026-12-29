@@ -112,10 +112,10 @@ and retry.
 - The pane and the CLI share one stream and one helper, so closing the pane can stop the
   stream.
 - Leave each device as you found it. Before `attach`, note the device's `state` in
-  `ORCA emulator devices --json`. When you are done, run `shutdown` if it was `shutdown`, because
+  `KAIRO emulator devices --json`. When you are done, run `shutdown` if it was `shutdown`, because
   `attach` booted it for you, and `kill` if it was already `booted`: someone else may be using it.
 - Do not end with `kill` on a device you booted. Kairo loses track of it, so closing the pane or
-  quitting Orca no longer shuts it down and it keeps using memory.
+  quitting Kairo no longer shuts it down and it keeps using memory.
 - The iOS backend drives private simulator APIs, so an Xcode update can change its behavior.
 - Xcode's Device Hub, or another automation tool, can take over a simulator's touch and keyboard
   input. `tap`, `type`, `key`, and `gesture` then fail with `emulator_input_blocked`. Quit Device Hub,
@@ -128,25 +128,25 @@ and retry.
 
 ## Typing a password
 
-`pass show test-app/login | ORCA emulator type --text-stdin --device <udid> --json` types a password.
-Orca keeps the text out of process arguments, its own output and logs, and the clipboard.
+`pass show test-app/login | KAIRO emulator type --text-stdin --device <udid> --json` types a password.
+Kairo keeps the text out of process arguments, its own output and logs, and the clipboard.
 Screenshots, `ax` and live viewers still show whatever the field shows, and the app receives the
 text. Pipe it from a password manager or a file only you can read. A shell command that contains the
-password, or an environment variable that holds it, can expose it before Orca reads it.
+password, or an environment variable that holds it, can expose it before Kairo reads it.
 
 - `--device` must be the exact UDID of a booted simulator, not a name.
 - Only US keyboard characters are accepted. Other text, or a simulator whose hardware keyboard is not
   U.S., fails with `emulator_unsupported` and nothing is typed.
 - One trailing newline is dropped; submit with
-  `ORCA emulator key Enter --device <udid>`.
+  `KAIRO emulator key Enter --device <udid>`.
 - If typing fails partway, the error says part of the text may have been entered. Clear the field
   before you try again.
 
 Check the route with harmless text first. Success means the keys were sent, not that a field took
 them:
 
-1. Find a plain text field with `ORCA emulator ax --device <udid> --json` and tap its center.
-2. `printf 'smoke-test' | ORCA emulator type --text-stdin --device <udid> --json`.
+1. Find a plain text field with `KAIRO emulator ax --device <udid> --json` and tap its center.
+2. `printf 'smoke-test' | KAIRO emulator type --text-stdin --device <udid> --json`.
 3. Run `ax` again and check that the field's `value` is `smoke-test`.
 4. Only then focus the password field and pipe the password.
 

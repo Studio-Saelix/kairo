@@ -44,7 +44,7 @@ export type WslDriveRuntimeAskProject = {
   hasWslFolder: boolean
   /** Another distro one of its workspaces runs in, by its `\\wsl.localhost` path; null when none. */
   otherDistro: string | null
-  /** Orca's Git already runs on Windows; only its terminals and agents are in WSL. */
+  /** Kairo's Git already runs on Windows; only its terminals and agents are in WSL. */
   runsWindowsGit: boolean
 }
 

@@ -47,7 +47,7 @@ type RemoteDispatchMailboxLookup = {
   remoteAuthority: Pick<RemoteAttachmentAuthorityStore, 'isRemoteAttachmentProcessCurrent'>
 }
 
-/** Dispatches of another Orca attached to this terminal's process; they have no local Dispatch row. */
+/** Dispatches of another Kairo attached to this terminal's process; they have no local Dispatch row. */
 export function liveRemoteDispatchMailboxes(
   db: RemoteDispatchMailboxLookup,
   terminal: DispatchMailboxTerminal,

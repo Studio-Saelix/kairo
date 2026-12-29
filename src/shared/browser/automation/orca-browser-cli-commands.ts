@@ -109,7 +109,7 @@ export const ORCA_BROWSER_CLI_COMMAND_KEYS = {
   ]
 } as const satisfies Record<string, readonly string[]>
 
-// Why full paths: root commands such as `orca tab move` share a first word with browser ones.
+// Why full paths: root commands such as `kairo tab move` share a first word with browser ones.
 const BROWSER_COMMAND_PATHS: readonly (readonly string[])[] = [
   // Alias of `browser identity get`; the keys above only list commands that have a handler.
   ['browser', 'identity', 'show'],
@@ -127,7 +127,7 @@ const VALUE_FLAGS = [...CLI_GLOBAL_VALUE_FLAGS, 'page']
 
 export type OrcaBrowserCommand = {
   pageId: string | null
-  /** The command names another Orca, so activity on this one is not its own. */
+  /** The command names another Kairo, so activity on this one is not its own. */
   selectsOtherHost: boolean
 }
 

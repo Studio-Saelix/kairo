@@ -15,10 +15,10 @@ function failedLine(failure: BotToolSignInFailure): string {
   if (failure === 'expired') {
     return translate(
       'bots.toolOauth.callback.expired',
-      'This sign-in expired. Start again in Orca.'
+      'This sign-in expired. Start again in Kairo.'
     )
   }
-  return translate('auth.callback.returnAndTryAgain', 'Return to Orca and try again.')
+  return translate('auth.callback.returnAndTryAgain', 'Return to Kairo and try again.')
 }
 
 /** The page's second part, after the exchange: "Signed in" only once the tokens are stored. */
@@ -35,7 +35,7 @@ export function botToolSignInOutcomePage(failure: BotToolSignInFailure | null): 
         heading: translate('bots.toolApp.signedIn', 'Signed in'),
         line: translate(
           'auth.callback.closeTabReturnOrca',
-          'You can close this tab and return to Orca.'
+          'You can close this tab and return to Kairo.'
         )
       })
 }

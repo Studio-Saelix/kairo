@@ -190,11 +190,11 @@ describe('a dropped loopback connect to an earlier server', () => {
     ['an empty table', (host) => (host.files['/proc/net/tcp'] = '')],
     ['no IPv4 table', (host) => delete host.files['/proc/net/tcp']],
     [
-      'an Orca process in another network namespace',
+      'a Kairo process in another network namespace',
       (host) => (host.links['/proc/50/ns/net'] = 'net:[2]')
     ],
     [
-      'an Orca process whose network namespace is unreadable',
+      'a Kairo process whose network namespace is unreadable',
       (host) => delete host.links['/proc/50/ns/net']
     ],
     ['hidden processes', (host) => delete host.uids['/proc/1']],

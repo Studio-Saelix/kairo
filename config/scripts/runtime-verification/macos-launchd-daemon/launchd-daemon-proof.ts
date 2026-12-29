@@ -1,4 +1,4 @@
-// Runs inside a self-signed Orca.app stand-in and drives the real launcher; see run-launchd-daemon-proof.mjs.
+// Runs inside a self-signed Kairo.app stand-in and drives the real launcher; see run-launchd-daemon-proof.mjs.
 import { getLastMacDaemonForkReason } from '../../../../src/main/daemon/executable-host/macos/macos-daemon-fork-reason'
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

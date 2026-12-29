@@ -147,7 +147,7 @@ async function runNativeDelete(
   if (!program) {
     return { code: null, output: '', timedOut: false, spawnError: 'OpenCode CLI not found.' }
   }
-  // Orca's copy must not leave its background service running from the release folder.
+  // Kairo's copy must not leave its background service running from the release folder.
   const privateServer = standalone || (agent === 'opencode' && (await isManagedOpenCode(program)))
   signal?.throwIfAborted()
   const childEnv = buildNativeDeleteEnv(process.env, env, clearInheritedEnv)

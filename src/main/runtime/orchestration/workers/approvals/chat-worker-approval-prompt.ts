@@ -51,7 +51,7 @@ export function chatApprovalCloseOutcome(
   return recordedOutcome(prompt, resolution?.state === 'resolved' ? 'worker-chat' : 'unknown')
 }
 
-/** The outcome of Orca's own answer from before `appStartedAt`, whose closing line a restart cut off;
+/** The outcome of Kairo's own answer from before `appStartedAt`, whose closing line a restart cut off;
  *  null for a later answer, which still writes its own. */
 export function interruptedOrcaAnswerOutcome(
   prompt: ChatWorkerPrompt | null,

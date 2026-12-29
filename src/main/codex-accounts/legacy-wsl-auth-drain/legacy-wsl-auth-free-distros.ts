@@ -146,7 +146,7 @@ export async function dropLegacyWslAuthProof(
 export type UnprovenLegacyAuthDistros = {
   /** Installed user distros without a proof. */
   unproven: number
-  /** Of those, the ones where Orca looked and something is left; null while that can't be read. */
+  /** Of those, the ones where Kairo looked and something is left; null while that can't be read. */
   left: number | null
 }
 

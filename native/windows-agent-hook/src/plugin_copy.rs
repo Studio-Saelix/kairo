@@ -1,4 +1,4 @@
-//! Lets the hook copy that Orca's Claude plugin runs leave an event to the copy in settings.json.
+//! Lets the hook copy that Kairo's Claude plugin runs leave an event to the copy in settings.json.
 //! Same rule as src/main/claude/hooks/claude-hook-plugin-guard.ts.
 
 use std::path::{Path, PathBuf};
@@ -32,7 +32,7 @@ fn has_orca_hook(settings: &str) -> bool {
                 .is_some()
         })
         || settings.match_indices(ENCODED_HOOK).any(|(at, _)| {
-            // `${SYSTEMROOT-}/System32` is a branch of Orca's statusLine, not a hook.
+            // `${SYSTEMROOT-}/System32` is a branch of Kairo's statusLine, not a hook.
             settings[..at]
                 .rsplit('}')
                 .next()

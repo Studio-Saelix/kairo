@@ -2,35 +2,35 @@
   "account": {
     "title": "アカウント",
     "signIn": {
-      "title": "Orca にサインイン",
+      "title": "Kairo にサインイン",
       "apple": "Apple で続行",
       "google": "Google で続行",
       "github": "GitHub で続行",
       "email": "メールで続行",
       "company": "会社の SSO でサインイン",
       "companyRequired": "会社では SSO でのサインインのみ許可されています。",
-      "unreachable": "Orca に接続できません。インターネット接続を確認してください。",
+      "unreachable": "Kairo に接続できません。インターネット接続を確認してください。",
       "failed": "サインインできませんでした。もう一度お試しください。"
     },
     "delete": {
       "confirmEmail": "確認のためメールアドレスを入力してください",
-      "title": "Orca アカウントを削除しますか？",
+      "title": "Kairo アカウントを削除しますか？",
       "message": "{{email}} とそのクラウドデータを完全に削除します。コンピュータ上のプロジェクトとファイルはそのまま残ります。",
       "action": "アカウントを削除",
       "manualTitle": "このアカウントは自動では削除できません",
-      "manualMessage": "help@stably.ai にメールをお送りいただければ、こちらで削除します。",
+      "manualMessage": "Kairo Cloud の管理者に削除を依頼してください。",
       "unnamedTeam": "チーム",
       "ownerTitle": "{{name}} のオーナーです",
       "ownerMessage": "他のメンバーにオーナー権限を移譲して自分を外してもらうか、チームを削除してください。",
       "memberTitle": "{{name}} に所属しています",
       "memberMessage": "チームの管理者にチームから外してもらってから、アカウントを削除してください。",
       "startedTitle": "削除を開始しましたが、問題が発生しました",
-      "startedMessage": "サポートが必要な場合は help@stably.ai にメールをお送りください。",
+      "startedMessage": "サポートが必要な場合は Kairo Cloud の管理者にお問い合わせください。",
       "unsureTitle": "削除を確認できませんでした",
-      "unsureMessage": "インターネット接続を確認してもう一度お試しいただくか、help@stably.ai にメールをお送りください。",
+      "unsureMessage": "インターネット接続を確認してもう一度お試しいただくか、Kairo Cloud の管理者にお問い合わせください。",
       "failedTitle": "アカウントを削除できませんでした",
-      "failedMessage": "もう一度お試しいただくか、help@stably.ai にメールをお送りください。",
-      "failed": "アカウントを削除できませんでした。変更は行われていません。もう一度お試しいただくか、help@stably.ai にメールをお送りください。"
+      "failedMessage": "もう一度お試しいただくか、Kairo Cloud の管理者にお問い合わせください。",
+      "failed": "アカウントを削除できませんでした。変更は行われていません。もう一度お試しいただくか、Kairo Cloud の管理者にお問い合わせください。"
     },
     "noComputer": {
       "message": "コンピュータで {{email}} としてサインインすると、ここに表示されます。",
@@ -39,7 +39,7 @@
       "waiting": "コンピュータを待っています"
     },
     "signOut": {
-      "title": "Orca からサインアウトしますか？",
+      "title": "Kairo からサインアウトしますか？",
       "message": "QR コードでペアリングしたコンピュータは、このスマートフォンに残ります。",
       "action": "サインアウト"
     },
@@ -48,7 +48,7 @@
       "scan": "QR コードをスキャン",
       "or": "または",
       "title": "Agent を\nスマートフォンで",
-      "message": "コンピュータの Orca に表示されたコードをスキャンするか、サインインしてください。"
+      "message": "コンピュータの Kairo に表示されたコードをスキャンするか、サインインしてください。"
     },
     "workEmail": {
       "placeholder": "メールアドレス",
@@ -58,11 +58,11 @@
     "signedOut": {
       "title": "サインアウトしています",
       "message": "もう一度サインインすると、コンピュータが表示されます。",
-      "line": "Orcaからサインアウトされました。",
+      "line": "Kairoからサインアウトされました。",
       "signIn": "サインイン"
     },
     "computers": {
-      "unreachable": "Orcaに接続できません",
+      "unreachable": "Kairoに接続できません",
       "unreachableDetail": "インターネット接続を確認してください。",
       "tryAgain": "もう一度試す",
       "companyRule": "{{name}}を開けません",
@@ -149,7 +149,7 @@
       "loading": "Agent スレッドを読み込み中…",
       "showAllAgents": "すべての Agent を表示",
       "showAllSessions": "すべてのスレッドタイプを表示",
-      "needsNewerOrca": "Agent 履歴を使用するには Orca の更新が必要です。",
+      "needsNewerOrca": "Agent 履歴を使用するには Kairo の更新が必要です。",
       "missingResumeId": "このスレッドには再開用の ID がありません。",
       "noSearchResults": "検索に一致するスレッドはありません。",
       "noSessions": "Agent スレッドはありません",
@@ -174,7 +174,7 @@
       "untitledSession": "無題のスレッド"
     },
     "sessionHistoryList": {
-      "orcaWorker": "Orca ワーカー",
+      "orcaWorker": "Kairo ワーカー",
       "subagent": "サブ Agent",
       "messages_one": "{{count}} 件のメッセージ",
       "messages_other": "{{count}} 件のメッセージ",
@@ -242,7 +242,7 @@
       "stepProgress": "{{total}} ステップ中 {{step}} ステップ目"
     },
     "notifications": {
-      "description": "アプリを閉じていても Agent の通知を受け取れます。Orca のプッシュサービスと Apple または Google を通じて配信されます。"
+      "description": "アプリを閉じていても Agent の通知を受け取れます。Kairo のプッシュサービスと Apple または Google を通じて配信されます。"
     },
     "pair": {
       "backToHome": "ホームに戻る",
@@ -586,7 +586,7 @@
       "continuedOutsideRewound": "このチャットの外で続けられました。上の以前の返信は、この会話の履歴にはもうありません。",
       "continuedInNewHome": "新しいホームチャットで続けられました。",
       "antigravityOutdated": "Antigravity CLI が 1.5.15 より古いため、このチャットがアイドル状態になるとバックグラウンドのサブ Agentが停止される可能性があり、終了したバックグラウンドコマンドは次のメッセージを送るまで表示されないことがあります。\"agy update\" を実行してから、新規チャットを開始してください。",
-      "dshSandboxKept": "このチャットは DeepSeek Harness のサンドボックスがオンの状態で保存されたため、コマンドとファイルの変更はサンドボックス内で開始されます。フルアクセスでは、サンドボックス外で実行するリクエストを Orca が自動的に承認します。サンドボックスなしで作業するには、新規チャットを開始してください。",
+      "dshSandboxKept": "このチャットは DeepSeek Harness のサンドボックスがオンの状態で保存されたため、コマンドとファイルの変更はサンドボックス内で開始されます。フルアクセスでは、サンドボックス外で実行するリクエストを Kairo が自動的に承認します。サンドボックスなしで作業するには、新規チャットを開始してください。",
       "antigravityUpdated": "Antigravity CLI を更新しました。新しいバージョンを使うには新規チャットを開始してください。",
       "historyItemTooLarge": "チャットのこの部分は大きすぎるため表示できません。",
       "historyRepaired": "このチャットの履歴の一部を読み込めませんでした。"
@@ -832,7 +832,7 @@
       "waitingFor": "{{host}} に再接続すると送信されます",
       "waiting": "デスクトップに再接続すると送信されます",
       "behind": "待機中 — 前のメッセージに対応が必要です",
-      "closed": "Orca が閉じる前に送信されませんでした",
+      "closed": "Kairo が閉じる前に送信されませんでした",
       "member": "このメッセージはグループチャットで送信してください。",
       "unsent": "未送信"
     },
@@ -1242,8 +1242,8 @@
       "outcomeUnknownReturned": "Orca は会話がこのメッセージに戻ったかどうかを確認できませんでした。メッセージは入力欄に戻っており、次のメッセージが送信される前に Orca が会話を確認します。",
       "timeout": "このメッセージに戻った後、チャットが更新されませんでした。最新の内容を確認するには、開き直してください。",
       "pending": "会話が以前のメッセージに戻るまでお待ちください。",
-      "folderUnverified": "Orca はこのドライブの参照先を確認できませんでした。何も変更されていません。もう一度お試しください。繰り返し発生する場合は、Orca を再起動するか更新してください。",
-      "folderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Orca は確認できません。何も変更されていません。",
+      "folderUnverified": "Kairo はこのドライブの参照先を確認できませんでした。何も変更されていません。もう一度お試しください。繰り返し発生する場合は、Kairo を再起動するか更新してください。",
+      "folderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Kairo は確認できません。何も変更されていません。",
       "checkpointUnavailable": "このメッセージのファイルスナップショットは利用できなくなっています。変更は行われていません。",
       "workspaceBusy": "このワークスペースで別のチャットが実行中です。ファイルを巻き戻すには先に停止してください。停止しない場合は、ファイル変更を保持してください。",
       "gitIndexLocked": "このワークスペースで Git が使用中です（.git/index.lock がロックされています）。他の Git 操作が完了してから、もう一度お試しください。",
@@ -1252,8 +1252,8 @@
       "unavailableWorkspaceBusy": "このワークスペースで別のチャットが実行中です。ファイルを巻き戻すには先に停止してください。",
       "unavailableCaptureFailed": "このメッセージのファイルスナップショットを保存できませんでした。",
       "unavailableNoCheckpoint": "このメッセージのファイルスナップショットは保存されていません。",
-      "unavailableFolderUnverified": "Orca はこのドライブの参照先を確認できませんでした。もう一度お試しください。繰り返し発生する場合は、Orca を再起動するか更新してください。",
-      "unavailableFolderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Orca は確認できません。",
+      "unavailableFolderUnverified": "Kairo はこのドライブの参照先を確認できませんでした。もう一度お試しください。繰り返し発生する場合は、Kairo を再起動するか更新してください。",
+      "unavailableFolderChanged": "このドライブ文字がスナップショットを作成したフォルダーを今も指しているかどうか、Kairo は確認できません。",
       "unavailableExpired": "このメッセージのファイルスナップショットは利用できなくなっています。",
       "confirmationBase": "このメッセージとそれ以降のやり取りを破棄します。メッセージは入力欄に戻るため、編集して再送信できます。",
       "confirmWithFiles": "チャットとファイルを巻き戻す",
@@ -1374,7 +1374,7 @@
         "copyFailed": "コピーを再試行",
         "named": "Webhook「{{name}}」",
         "urlInSettings": "{{bot}} の設定の Webhooks にあります",
-        "urlOnComputer": "URL はコンピュータ上の Orca からコピーしてください",
+        "urlOnComputer": "URL はコンピュータ上の Kairo からコピーしてください",
         "ready": "{{name}} の準備ができました",
         "gettingLink": "リンクを取得中…",
         "pasteLink": "この Webhook を呼び出すサービスに、リンクを貼り付けてください。",
@@ -1396,7 +1396,7 @@
           "guideBrowser": "ブラウザで案内してもらう",
           "doItNote": "{{bot}} が操作します",
           "guideBrowserHow": "ここで1つずつ手順を見ながら操作します",
-          "guideHereHow": "Orca であなたが操作します",
+          "guideHereHow": "Kairo であなたが操作します",
           "stays": "サインイン情報はコンピュータに残ります。"
         },
         "progress": {
@@ -1407,7 +1407,7 @@
         "connect": {
           "signIn": "Google にサインイン",
           "finish": "サインインして完了",
-          "inOrca": "コンピュータの Orca で操作",
+          "inOrca": "コンピュータの Kairo で操作",
           "orOnComputer": "{{email}} を使うには、コンピュータでサインインしてください。",
           "signedInAs": "{{email}} としてサインインしました。",
           "whichAccount": "{{bot}} でどのアカウントを使いますか？"
@@ -1429,7 +1429,7 @@
           "checkAgain": "再確認",
           "continue": "続行",
           "startOver": "最初からやり直す",
-          "orOnComputer": "コンピュータの Orca で「{{action}}」を実行してください"
+          "orOnComputer": "コンピュータの Kairo で「{{action}}」を実行してください"
         },
         "otherAccount": "アカウントを切り替え",
         "letMe": "これは自分でやる",
@@ -1474,7 +1474,7 @@
           },
           "branding": {
             "accept": "<b>同意します</b>にチェックを入れ、<b>作成</b>をクリック",
-            "app": "アプリ名 <b>Orca</b>",
+            "app": "アプリ名 <b>Kairo</b>",
             "begin": "<b>スタートガイド</b>をクリック",
             "emails": "<b>サポート</b>と<b>連絡先</b>に自分のメールアドレスを入力",
             "isEither": "対象は Gmail なら<b>外部</b>、仕事用なら<b>内部</b>",
@@ -1494,7 +1494,7 @@
           "needsPermission": "あと少しです: {{services}} を許可してください。Google はサービスごとにチェックボックスを表示するので、すべてにチェックを入れてください。",
           "apiOff": "Google Cloud で {{services}} がオフになっています。",
           "adminBlocked": "会社の Google 管理者が {{services}} をブロックしています。",
-          "checkFailed": "Orca は {{services}} を確認できませんでした。",
+          "checkFailed": "Kairo は {{services}} を確認できませんでした。",
           "pausedHere": "ここで一時停止しています。ここまでの内容は保存されています。"
         },
         "adminRequest": "管理コンソール（セキュリティ › API の制御 › サードパーティ製アプリのアクセスを管理）で、この Google アプリを「信頼できる」に設定してください: {{clientId}}",
@@ -1525,7 +1525,7 @@
       "importDone": {
         "title": "{{name}} を {{app}} からインポートしました",
         "unchanged": "{{app}} では何も変更されていません。",
-        "soulOnComputer": "ソウルとメモリーはコンピュータの Orca で開いてください。",
+        "soulOnComputer": "ソウルとメモリーはコンピュータの Kairo で開いてください。",
         "automations_other": "{{count}} 件のオートメーション",
         "pausedTitle": "{{things}}を一時停止中",
         "pausedWhy": "古い {{name}} をオフにしてから、オンにしてください。",
@@ -1581,12 +1581,12 @@
         "byHandCopyLink": "<b>リンクをコピー</b>をタップしてください",
         "byHandPasteUrl": "Composio の設定で、<b>Webhooks</b> に貼り付けてください",
         "byHandFinish": "戻って<b>完了</b>をタップしてください",
-        "eventsUseButtons": "Orca に設定してもらう",
+        "eventsUseButtons": "Kairo に設定してもらう",
         "setUpByHand": "手動で設定",
         "yourComputer": "お使いのコンピュータ",
         "keyStopped": "以前のキーは使えなくなりました",
         "fallbackTitle": "Composio のセットアップ",
-        "connectKept": "サインイン情報は Orca ではなく Composio が保管します。",
+        "connectKept": "サインイン情報は Kairo ではなく Composio が保管します。",
         "keyForAll": "すべてのボットで使います。{{host}} に保存されます。",
         "stopWaiting": "待機をやめる"
       },
@@ -1607,9 +1607,9 @@
         "finishing": "{{tool}} へのサインインを完了しています…",
         "cantReach": "{{tool}} に接続できません",
         "unsupported": "{{tool}} はまだサポートされていません",
-        "updateNeeded": "{{tool}} を使うには新しい Orca が必要です"
+        "updateNeeded": "{{tool}} を使うには新しい Kairo が必要です"
       },
-      "finishOnComputer": "コンピュータの Orca で完了してください",
+      "finishOnComputer": "コンピュータの Kairo で完了してください",
       "importPlan": {
         "bringAgain": "{{app}} から {{name}} を再度取り込む",
         "bring": "{{app}} から {{name}} を取り込む",
@@ -2979,7 +2979,7 @@
   },
   "dictation": {
     "setup": {
-      "alreadyActive": "コンピュータまたは別のスマートフォンで、すでに音声入力を使用中です。複数のデバイスから同時に音声入力するには、コンピュータの Orca をアップデートしてください。",
+      "alreadyActive": "コンピュータまたは別のスマートフォンで、すでに音声入力を使用中です。複数のデバイスから同時に音声入力するには、コンピュータの Kairo をアップデートしてください。",
       "cloudModelNeedsKey": "OpenAI キーが必要",
       "openAiCompatibleLabel": "OpenAI 互換",
       "inUseNeedsUpdate": "別のデバイスで、すでに音声入力を使用中です。両方のデバイスで音声入力するには、{{update}}。",
@@ -2989,7 +2989,7 @@
       "loadFailed": "音声モデルの読み込みに失敗しました。",
       "modelBusy": "別のデバイスが異なる音声モデルで音声入力中です。終わってから、もう一度お試しください。",
       "repairRequired": "音声入力を使用するには、このスマートフォンをコンピュータと再度ペアリングしてください。",
-      "serverUpdateRequired": "音声入力を使用するには、このサーバーの Orca を更新してください。",
+      "serverUpdateRequired": "音声入力を使用するには、このサーバーの Kairo を更新してください。",
       "sessionLimit": "このコンピュータで音声入力中のデバイスが多すぎます。いずれかが終わってから、もう一度お試しください。",
       "sessionLost": "音声入力中にコンピュータとの接続が切れました。再試行してください。",
       "updateFailed": "音声入力設定の更新に失敗しました。",
@@ -3169,7 +3169,7 @@
       "saveVideoFailed": "動画を保存できませんでした",
       "videoSaveUnconfirmed": "動画が保存されたか確認できませんでした。もう一度保存する前に、ギャラリーを確認してください。",
       "videoTooLarge": "256 MB を超える動画はスマートフォンに保存できません",
-      "videoHostOutdated": "動画を保存するには、このワークスペースを実行している Orca を更新してください"
+      "videoHostOutdated": "動画を保存するには、このワークスペースを実行している Kairo を更新してください"
     },
     "filePreviewEditableSource": {
       "editorLabel": "{{title}} のエディター"
@@ -3301,7 +3301,7 @@
       "removeComputerFailed": "コンピュータを削除できませんでした",
       "removeComputerTitle": "コンピュータを削除",
       "removeComputerMessage": "「{{name}}」を削除しますか？後で再度ペアリングできます。",
-      "sameNetworkOnly": "同じ Wi-Fi または Tailscale でのみ接続できます。どこからでも接続するには、コンピュータで Orca にサインインしてから、もう一度ペアリングしてください。"
+      "sameNetworkOnly": "同じ Wi-Fi または Tailscale でのみ接続できます。どこからでも接続するには、コンピュータで Kairo にサインインしてから、もう一度ペアリングしてください。"
     },
     "bottomBar": {
       "newWorkspace": "新規ワークスペース"
@@ -3338,7 +3338,7 @@
       "updatedAgo": "{{time}}前に更新",
       "updatedJustNow": "たった今更新",
       "pairComputer": "Agent アカウントの使用状況を表示するには、コンピュータとペアリングしてください。",
-      "addAccountsOnComputer": "コンピュータの Orca で「設定」→「AI プロバイダーアカウント」を開き、アカウントを追加してください。",
+      "addAccountsOnComputer": "コンピュータの Kairo で「設定」→「AI プロバイダーアカウント」を開き、アカウントを追加してください。",
       "openComputerAccountsHint": "このコンピュータのアカウントを開きます"
     },
     "bots": {
@@ -3597,8 +3597,8 @@
     },
     "hostScreenOverlays": {
       "deleteConfirmMessage": "「{{name}}」（{{branch}}）を削除しますか？",
-      "deleteDestroysEnvironment": "Orca がこのワークスペース用に作成した環境「{{environment}}」も、コミットされていない変更や実行中のターミナルごと破棄されます。",
-      "deleteKeepsEnvironment": "Orca がこのワークスペース用に作成した環境「{{environment}}」は動作し続けます。レシピに破棄ステップがありません。",
+      "deleteDestroysEnvironment": "Kairo がこのワークスペース用に作成した環境「{{environment}}」も、コミットされていない変更や実行中のターミナルごと破棄されます。",
+      "deleteKeepsEnvironment": "Kairo がこのワークスペース用に作成した環境「{{environment}}」は動作し続けます。レシピに破棄ステップがありません。",
       "pin": "ピン留め",
       "removeHost": "ホストを削除",
       "removeHostMessage": "「{{name}}」を削除しますか？後で再度ペアリングできます。",
@@ -3726,8 +3726,8 @@
     },
     "worktreeDelete": {
       "trustArchiveScriptFailed": "アーカイブスクリプトの信頼設定に失敗しました。",
-      "keptUnconfirmed": "Git で確認できなかったため、Orca はワークスペースを保持しました。",
-      "keptListed": "Git にこのパスのチェックアウトが登録されているため、Orca はワークスペースを保持しました。"
+      "keptUnconfirmed": "Git で確認できなかったため、Kairo はワークスペースを保持しました。",
+      "keptListed": "Git にこのパスのチェックアウトが登録されているため、Kairo はワークスペースを保持しました。"
     }
   },
   "navigation": {
@@ -4251,7 +4251,7 @@
     },
     "aiVaultResumePreparation": {
       "openInChat": "この {{agent}} の会話はチャットで開かれています。開くには Agent 履歴を更新してください。",
-      "ownershipUnknown": "Orca はこの {{agent}} の会話の所有者を確認できませんでした。Agent 履歴を更新して、再試行してください。",
+      "ownershipUnknown": "Kairo はこの {{agent}} の会話の所有者を確認できませんでした。Agent 履歴を更新して、再試行してください。",
       "preparationRefused": "Orca はこの {{agent}} の会話を準備できませんでした。続けるには新しいチャットを開始してください。",
       "prepareFailed": "この旧形式の Codex セッションを準備できませんでした。再開を再試行してください。"
     },
@@ -4426,7 +4426,7 @@
       "interactiveAgentNotSignedIn": "このチャットを実行しているコンピューターで `{{loginCommand}}` を起動し、`{{slashCommand}}` を使って {{agent}} にサインインしてください。",
       "launchFolderMissing": "このチャットが実行されていたフォルダーは存在しなくなりました。このチャットを続けるには、フォルダーを復元してください。",
       "launchPreparationFailed": "Orca は、このチャットを実行しているコンピューターで {{agent}} の起動を準備できませんでした。",
-      "wslDriveWorkspaceOffline": "このワークスペースは {{distro}} 内にあり、Orca はこれを Windows から開かなくなりました。コンピューターで Orca から削除する（ファイルは {{distro}} に残ります）か、WSL ターミナルから開いてください。",
+      "wslDriveWorkspaceOffline": "このワークスペースは {{distro}} 内にあり、Kairo はこれを Windows から開かなくなりました。コンピューターで Kairo から削除する（ファイルは {{distro}} に残ります）か、WSL ターミナルから開いてください。",
       "managedAccountEnvOverride": "この Claude の起動では独自の Anthropic サインイン変数が設定されています。管理対象の Claude アカウントを使用するには、それらを削除してください。",
       "managedAccountUnsupported": "WSL に Claude アカウントが追加されていますが、Claude チャットには Windows の Claude アカウントが必要です。",
       "modelUnavailable": "{{agent}} は {{detail}} を使用できませんでした。別のモデルを選択して、もう一度送信してください。",
@@ -4498,7 +4498,7 @@
       "mcpServerFailed": "MCP サーバー「{{server}}」に接続できませんでした。再接続するか削除してください。",
       "codexSystemHomeMissing": "このチャットを開始しようとしたときに Codex の「システムのデフォルト」フォルダーが見つかりませんでした。このチャットを実行しているコンピューターで、同じ HOME を持つターミナルを開き、対応している同じ Codex インストールで `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` を実行してください。Codex が ~/.codex を作成したら、そのコマンドを停止してチャットを再試行してください。",
       "conversationOpenElsewhere": "別の Codex ウィンドウ、ターミナル、またはチャットでこの会話が開かれています。そちらを閉じてから、もう一度お試しください。",
-      "conversationHeldByOrcaServer": "Orca 自身の Codex サーバーでこの会話がまだ開かれています。他の Codex チャットを閉じて 2 分ほど待ってから、もう一度お試しください。",
+      "conversationHeldByOrcaServer": "Kairo 自身の Codex サーバーでこの会話がまだ開かれています。他の Codex チャットを閉じて 2 分ほど待ってから、もう一度お試しください。",
       "permissionCheckUnavailable": "{{agent}} はツール権限を確認できませんでした。一部の操作は実行されませんでした。このチャットで続行できます。",
       "antigravityAuthUnreachable": "Antigravity が Google に接続できなかったため、サインインを確認できませんでした。"
     },
@@ -5176,7 +5176,7 @@
       "tryAgain": "再試行してください。",
       "unavailable": "このコンピューターでは {{agent}} のチャットを利用できません。",
       "uncheckable": "このターミナルで何が実行中か Orca が確認できませんでした。再試行してください。",
-      "unconfirmed": "チャットが開いたことを Orca が確認できませんでした。再試行する前にタブを確認してください。",
+      "unconfirmed": "チャットが開いたことを Kairo が確認できませんでした。再試行する前にタブを確認してください。",
       "workerTaskOpen": "このターミナルには実行中のワーカータスクが残っています。タスクが終了してからもう一度お試しください。"
     },
     "terminalToolbar": {
@@ -5368,7 +5368,7 @@
       "osDisabled": "システム設定で通知がオフになっています。通知を許可して、もう一度お試しください。",
       "noToken": "この端末ではプッシュトークンを利用できません。",
       "registrationPending": "このデスクトップではプッシュ登録がまだ完了していません。しばらくしてからもう一度お試しください。",
-      "liveFallbackScheduled": "{{reason}} ローカルテストを予約しました。通知を確認してください。Orca が実行中で接続されている間は、リアルタイムの通知を受信できます。",
+      "liveFallbackScheduled": "{{reason}} ローカルテストを予約しました。通知を確認してください。Kairo が実行中で接続されている間は、リアルタイムの通知を受信できます。",
       "needsNewerOrca": "プッシュ通知には新しいバージョンが必要です。"
     },
     "notificationSettingsScreen": {
@@ -5463,7 +5463,7 @@
         "keptMany": "他のチャットが上書きした {{count}} 行を残しました",
         "keptOne": "別のチャットが上書きした 1 行を残しました",
         "owner": "あなた(設定から)",
-        "cli": "Orca CLI から",
+        "cli": "Kairo CLI から",
         "secret": "{{author}} · 元に戻せません: シークレットが含まれていました",
         "tidied_other": "{{count}} 行を整理しました",
         "tidied_one": "{{count}} 行を整理しました",
@@ -6543,7 +6543,7 @@
       "nothingForYou": "あなたに割り当てられたものはありません"
     },
     "tasksCreateDrawers": {
-      "tasksComputerKeyHint": "キーは、Orca がタスクに使用するコンピューターに保存されます。",
+      "tasksComputerKeyHint": "キーは、Kairo がタスクに使用するコンピューターに保存されます。",
       "connect": "接続",
       "createWorkspaceIn": "ワークスペースの作成先リポジトリ",
       "description": "説明",
@@ -6634,14 +6634,14 @@
       "refreshFailed": "まだ Jira を更新できませんでした。",
       "refreshStillFailed": "再試行しても Jira を更新できませんでした。",
       "savedTargetMoved": "Jira は保存されていますが、タスクは現在別のコンピューターを使用しています。",
-      "tasksComputerStorageHint": "トークンは、Orca がタスクに使用するコンピューターに保存されます。",
+      "tasksComputerStorageHint": "トークンは、Kairo がタスクに使用するコンピューターに保存されます。",
       "title": "Jira に接続",
       "siteUrl": "your-team.atlassian.net",
       "email": "Atlassian のメールアドレス",
       "apiToken": "API トークン",
       "createToken": "API トークンを作成",
       "failed": "接続に失敗しました",
-      "serverNeedsUpdate": "このサーバーは先に Orca の更新が必要です。代わりに Orca デスクトップで Jira に接続してください。",
+      "serverNeedsUpdate": "このサーバーは先に Kairo の更新が必要です。代わりに Kairo デスクトップで Jira に接続してください。",
       "updateHost": "モバイルで Jira を閲覧するには、このホストの Kairo を更新してください。"
     },
     "github": {
@@ -6942,8 +6942,8 @@
   },
   "automations": {
     "mobile": {
-      "wslBridgeOffline": "Windows から開いている {{distro}} のプロジェクトはオフラインです。コンピュータで {{distro}} ホストに移動するか、Orca から削除してください。{{distro}} が WSL 1 の場合は、先にコンピュータで変換してください: {{command}}",
-      "wslBridgeOfflineDrive": "{{distro}} 経由で開いている Windows ドライブ上のプロジェクトはオフラインです。コンピュータで Windows ドライブのパスから開くか、Orca から削除してください。",
+      "wslBridgeOffline": "Windows から開いている {{distro}} のプロジェクトはオフラインです。コンピュータで {{distro}} ホストに移動するか、Kairo から削除してください。{{distro}} が WSL 1 の場合は、先にコンピュータで変換してください: {{command}}",
+      "wslBridgeOfflineDrive": "{{distro}} 経由で開いている Windows ドライブ上のプロジェクトはオフラインです。コンピュータで Windows ドライブのパスから開くか、Kairo から削除してください。",
       "allAutomations": "すべての自動化",
       "schedule": "スケジュール",
       "project": "プロジェクト",
@@ -7363,7 +7363,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "Vibe を実行して更新",
-                "message": "Orca が動作しているコンピューターのターミナルで vibe を実行してください。起動してから、使用状況を再度取得してください。"
+                "message": "Kairo が動作しているコンピューターのターミナルで vibe を実行してください。起動してから、使用状況を再度取得してください。"
               }
             }
           },
@@ -7502,7 +7502,7 @@
           "antigravityNoQuotaReported": "Antigravity の使用量を取得できません。Antigravity CLI からクォータが報告されませんでした。",
           "antigravityNoQuotaReportedExit": "Antigravity の使用量を取得できません。Antigravity CLI からクォータが報告されませんでした（終了コード {{code}}）。",
           "antigravitySignedOut": "Antigravity の使用量を取得できません。このアカウントのクォータを取得するには `agy` でサインインしてください。",
-          "antigravityAccountUnconfirmed": "Antigravity の使用量を取得できません。どのアカウントの使用量かを Orca が確認できませんでした。使用量を更新してもう一度お試しください。",
+          "antigravityAccountUnconfirmed": "Antigravity の使用量を取得できません。どのアカウントの使用量かを Kairo が確認できませんでした。使用量を更新してもう一度お試しください。",
           "antigravityRefreshCancelled": "Antigravity 使用量の更新がキャンセルされました。",
           "antigravityCliTooOld": "Antigravity の使用量を取得するには agy {{minVersion}} 以降が必要です（検出: {{detectedVersion}}）。ステータスバーにクォータを表示するには、agy CLI を更新してください。",
           "antigravityCliVersionUnreadable": "agy CLI のバージョンを読み取れなかったため、Antigravity の使用量を取得できません。agy を {{minVersion}} 以降に更新してください。",
@@ -7669,7 +7669,7 @@
       "whoCanAsk": "質問できる人",
       "deleteBot": "ボットを削除…",
       "accountChecking": "確認中…",
-      "signedOut": "Orca からサインアウト済み",
+      "signedOut": "Kairo からサインアウト済み",
       "orcaAccount": "Orca アカウント",
       "folder": "フォルダー",
       "copyPath": "パスをコピー",
@@ -8787,7 +8787,7 @@
         "sender": "送信元",
         "modeGenerate": "Orca が作成",
         "modePaste": "送信元のものを貼り付け",
-        "generateNote": "このシークレットは Orca が作成します。次に {{sender}} にコピーしてください。",
+        "generateNote": "このシークレットは Kairo が作成します。次に {{sender}} にコピーしてください。",
         "paste": "{{sender}} のシークレット",
         "save": "保存",
         "saved": "署名シークレットを保存しました",
@@ -9086,10 +9086,10 @@
       "signInFailure": {
         "unsupported": "このアプリにはまだ対応していません。",
         "unavailable": "このアプリに接続できません。アドレスを確認してから、もう一度お試しください。",
-        "privateSignInServer": "このアプリのサインインサーバー（{{origin}}）はプライベートアドレス上にあります。公開アドレス上のアプリでは、Orca はこれをブロックします。",
+        "privateSignInServer": "このアプリのサインインサーバー（{{origin}}）はプライベートアドレス上にあります。公開アドレス上のアプリでは、Kairo はこれをブロックします。",
         "noTool": "このボットにはそのツールがなくなりました。",
         "desktopOnly": "{{host}} の Kairo からサインインしてください。",
-        "noKeyring": "このコンピュータにはシステムのキーリングがないため、Orca はここにサインイン情報を保存できません。",
+        "noKeyring": "このコンピュータにはシステムのキーリングがないため、Kairo はここにサインイン情報を保存できません。",
         "denied": "アクセスが許可されませんでした。",
         "expired": "サインインの有効期限が切れました。もう一度お試しください。",
         "couldNotSignIn": "サインインできませんでした。もう一度お試しください。",
@@ -9299,7 +9299,7 @@
       "tidyUpUnreadChats": "前回の整理はチャットを読み取れなかったため、実行されませんでした。",
       "tidyUpNoDraft": "前回の整理は新しい MEMORY.md を返しませんでした。",
       "tidyUpNoOps": "前回の整理の返答は、Kairo が読み取れる変更の一覧ではありませんでした。",
-      "tidyUpAllSkipped": "前回の整理が求めた変更を Orca がすべてスキップしたため、何も変更されていません。({{detail}})",
+      "tidyUpAllSkipped": "前回の整理が求めた変更を Kairo がすべてスキップしたため、何も変更されていません。({{detail}})",
       "tidyUpNotListLines": "前回の整理は実行されませんでした: MEMORY.md にリスト形式でない行がいくつもあり、整理はリスト形式の行しか読みません。",
       "tidyUpMovedOnly": "前回の整理でステータス行を memory/journal/ に移動しましたが、残りの返答は Kairo が使用できませんでした。({{detail}})",
       "tidyUpBadTopic": "前回の整理が Kairo の書き込めないトピックファイルを指定したため、何も変更されていません。",
@@ -9800,8 +9800,8 @@
         "unknownBot": "Orca Cloud はまだこのボットを認識していません。1 分ほどしてから、もう一度お試しください。",
         "wrongWorkspace": "このボットの Slack アプリは別のワークスペースにあります。先に Slack から削除してください。",
         "notInstalled": "先にこのボットを Slack に追加してください。",
-        "unreachable": "Orca Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
-        "orcaLimit": "現在、Orca はこの Slack ワークスペースにこれ以上ボットを追加できません。このボットだけを接続することはできます。"
+        "unreachable": "Kairo Cloud に接続できませんでした。接続を確認して、もう一度お試しください。",
+        "orcaLimit": "現在、Kairo はこの Slack ワークスペースにこれ以上ボットを追加できません。このボットだけを接続することはできます。"
       },
       "setup": {
         "checking": "Slack を確認中…",
@@ -9886,8 +9886,8 @@
       },
       "orca": {
         "only": "{{name}} だけを接続",
-        "already": "{{workspace}} の Slack にはすでに Orca があります。Slack で「許可する」を押すと {{name}} が追加されます。",
-        "waitingDetail": "Slack で完了してください。管理者による Orca の承認が必要な場合は、承認されたらここに戻ってください。",
+        "already": "{{workspace}} の Slack にはすでに Kairo があります。Slack で「許可する」を押すと {{name}} が追加されます。",
+        "waitingDetail": "Slack で完了してください。管理者による Kairo の承認が必要な場合は、承認されたらここに戻ってください。",
         "continue": "Slack で続ける",
         "adding": "{{name}} を Slack に追加中…",
         "ownApproval": "Slack では {{name}} を個別に承認する必要があります。"
@@ -10037,7 +10037,7 @@
         "removeConfirm": "削除",
         "finishSetup": "セットアップを完了"
       },
-      "howToAskPlain": "Issue で @Orca {{handle}} をメンションするか、ラベル bot:{{handle}} を追加してください。",
+      "howToAskPlain": "Issue で @Kairo {{handle}} をメンションするか、ラベル bot:{{handle}} を追加してください。",
       "setup": {
         "isOn": "{{name}} は Linear に参加しています",
         "checking": "Linear を確認中…",
@@ -10099,7 +10099,7 @@
       "connection": {
         "removeLastNote": "GitHub でこのボットに質問できなくなり、このボットの GitHub ユーザーの一覧は消去されます。GitHub を元に戻せるのは所有者だけです。",
         "removeNote": "GitHub でこのボットに質問できなくなり、このボットの GitHub ユーザーの一覧は消去されます。Orca アプリはインストールされたままです。",
-        "removeOrgNote": "{{org}} のユーザーは GitHub でこのボットに質問できなくなり、その組織の GitHub ユーザーの一覧は消去されます。Orca アプリはそこにインストールされたままです。",
+        "removeOrgNote": "{{org}} のユーザーは GitHub でこのボットに質問できなくなり、その組織の GitHub ユーザーの一覧は消去されます。Kairo アプリはそこにインストールされたままです。",
         "removeConfirm": "削除",
         "finishSetup": "セットアップを完了",
         "refresh": "更新",
@@ -10295,7 +10295,7 @@
     "discord": {
       "whoCanAsk": {
         "search": "ロールまたはユーザーを検索",
-        "emptyHint": "先に{{server}}で@Orcaをメンションしてもらってください。",
+        "emptyHint": "先に{{server}}で@Kairoをメンションしてもらってください。",
         "rolesHeading": "Discord ロール",
         "peopleIn": "{{server}} で確認済みのユーザー",
         "noMatch": "「{{query}}」に一致するロールやユーザーが見つかりません"
@@ -10398,11 +10398,11 @@
     "needsSignIn": "サインインが必要",
     "unreadableHttp": "保存済みの認証情報やキーを読み取れません。再度サインインするか、下の欄でヘッダーを再入力してください。",
     "paste": {
-      "badCommand": "mcp add コマンドには値そのものを入力してください。Orca は $VARIABLES などのシェル式を展開できません。",
-      "unsupported": "このサーバーは SSE、独自の OAuth クライアント、または環境から読み取る値を使用しているため、Orca はこのままでは追加できません。",
+      "badCommand": "mcp add コマンドには値そのものを入力してください。Kairo は $VARIABLES などのシェル式を展開できません。",
+      "unsupported": "このサーバーは SSE、独自の OAuth クライアント、または環境から読み取る値を使用しているため、Kairo はこのままでは追加できません。",
       "badAddCommand": "mcp add コマンドを確認してください。名前と、URL またはコマンドが必要です。",
       "badJson": "貼り付けた JSON を確認してください。解析できません。",
-      "none": "Orca は追加できるサーバーを見つけられませんでした。SSE サーバー、独自の OAuth クライアントやツールフィルターを持つサーバー、環境から読み取る値（${VAR}）には対応していません。"
+      "none": "Kairo は追加できるサーバーを見つけられませんでした。SSE サーバー、独自の OAuth クライアントやツールフィルターを持つサーバー、環境から読み取る値（${VAR}）には対応していません。"
     },
     "signIn": "サインイン",
     "projectsOnly": "{{projects}} のみ",
@@ -10578,17 +10578,17 @@
     "codexCliCannotRun": "Codex CLI は見つかりましたが実行できませんでした — Node.js が PATH にない可能性があります。",
     "codexLoginExited": "Codex のログインはコード {{code}} で終了しました。",
     "codexLoginExitedWithoutCode": "Codex のログインは不明なコードで終了しました。",
-    "codexLoginWithoutEmail": "Codex のログインは完了しましたが、Orca はアカウントのメールアドレスを特定できませんでした。",
-    "codexCustomProviderPinned": "Orca は、~/.codex/config.toml がカスタムプロバイダー {{provider}} を固定している間は Codex OAuth アカウントを追加できません。このプロバイダーではシステムの既定のアカウントを使い続けるか、OAuth アカウントを追加する前に model_provider を削除するか、\"openai\" に設定してください。Orca は設定を変更していません。",
+    "codexLoginWithoutEmail": "Codex のログインは完了しましたが、Kairo はアカウントのメールアドレスを特定できませんでした。",
+    "codexCustomProviderPinned": "Kairo は、~/.codex/config.toml がカスタムプロバイダー {{provider}} を固定している間は Codex OAuth アカウントを追加できません。このプロバイダーではシステムの既定のアカウントを使い続けるか、OAuth アカウントを追加する前に model_provider を削除するか、\"openai\" に設定してください。Kairo は設定を変更していません。",
     "codexSignInTimedOut": "Codex へのサインインに時間がかかりすぎました。もう一度お試しください。",
     "codexSignInClosedEarly": "Codex へのサインインが完了しませんでした",
-    "claudeCliNotFound": "Claude Code CLI が見つかりません。Claude Code をインストールし、`claude` が PATH に含まれていることを確認してから（インストール直後の場合は Orca を再起動してください）、もう一度お試しください。",
+    "claudeCliNotFound": "Claude Code CLI が見つかりません。Claude Code をインストールし、`claude` が PATH に含まれていることを確認してから（インストール直後の場合は Kairo を再起動してください）、もう一度お試しください。",
     "claudeCommandExited": "Claude コマンドはコード {{code}} で終了しました。",
     "claudeCommandExitedWithoutCode": "Claude コマンドは不明なコードで終了しました。",
     "claudeSignInDenied": "Claude のログインが拒否されました。もう一度お試しください。",
     "claudeSignInTimedOut": "Claude のログインに時間がかかりすぎました。",
     "claudePastedCodeRejected": "Claude はそのコードを受け入れませんでした。ログインをもう一度開始してください。",
-    "claudeLoginWithoutEmail": "Claude のログインは完了しましたが、Orca はアカウントのメールアドレスを特定できませんでした。",
+    "claudeLoginWithoutEmail": "Claude のログインは完了しましたが、Kairo はアカウントのメールアドレスを特定できませんでした。",
     "claudeSignInFailed": "Claude へのサインインに失敗しました。もう一度お試しください。",
     "gitAmInProgress": "コミットする前に、進行中の git am を完了または中止してください。",
     "noMergeInProgress": "進行中のマージはありません。",

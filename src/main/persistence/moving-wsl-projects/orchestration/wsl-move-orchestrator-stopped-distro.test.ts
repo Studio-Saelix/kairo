@@ -1,4 +1,4 @@
-// Nothing tells Orca that a stopped distro was started from outside: its own move keeps checking.
+// Nothing tells Kairo that a stopped distro was started from outside: its own move keeps checking.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { stateOf } from './wsl-move-orchestrator.test-support'
 import { stage2Harness, type Stage2Harness } from './wsl-move-orchestrator-stage2.test-support'

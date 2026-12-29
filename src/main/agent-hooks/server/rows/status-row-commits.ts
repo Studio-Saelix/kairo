@@ -56,7 +56,7 @@ export class StatusRowCommits {
   }
 
   /** A Codex question, or a wait over one, keeps its row identical across hooks, so their arrival renews its freshness.
-   *  Orca's own restatements, polls and replays are no evidence that the agent still runs. */
+   *  Kairo's own restatements, polls and replays are no evidence that the agent still runs. */
   commitApplied(before: Row, row: EnrichedAgentHookEventPayload, fromAgentHook: boolean): void {
     if (
       this.commit(before, row) ||

@@ -23,7 +23,7 @@ export function accountSettingsItem(
       }
     : {
         id: 'account',
-        label: t('account.signIn.title', 'Sign in to Orca'),
+        label: t('account.signIn.title', 'Sign in to Kairo'),
         icon: UserRound,
         onPress: () => push('/sign-in')
       }

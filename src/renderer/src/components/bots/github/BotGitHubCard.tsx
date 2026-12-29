@@ -101,7 +101,7 @@ export function BotGitHubCard({
         installation && asked.partial
           ? t(
               'bots.github.connection.removeOrgNote',
-              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The Orca app stays installed there.',
+              'People in {{org}} can no longer ask it on GitHub, and its GitHub people there are cleared. The Kairo app stays installed there.',
               { org: installation.accountLogin }
             )
           : teammate

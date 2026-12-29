@@ -28,7 +28,7 @@ export async function resolveLinearLabelsForIssue(
         : `Multiple labels exactly matched "${input}".`,
       {
         labels: labels.map((label) => ({ id: label.id, name: label.name })),
-        nextSteps: ['Run `orca linear team labels --team <key-or-id> --json` and retry by id.']
+        nextSteps: ['Run `kairo linear team labels --team <key-or-id> --json` and retry by id.']
       }
     )
   })

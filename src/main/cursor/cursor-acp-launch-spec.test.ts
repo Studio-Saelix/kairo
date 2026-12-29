@@ -13,7 +13,7 @@ function setPlatform(platform: NodeJS.Platform): void {
 
 afterEach(() => setPlatform(originalPlatform))
 
-// Both the resolved shell environment and Orca's own process carry the markers.
+// Both the resolved shell environment and Kairo's own process carry the markers.
 async function cursorChildEnv(
   platform: NodeJS.Platform,
   shell: string,

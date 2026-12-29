@@ -18,7 +18,7 @@ export function parseMissingForkBranchRef(stderr: string): string | null {
 // Git reports one missing ref per fetch; bound the repair loop.
 const MAX_STALE_REFSPEC_REPAIR_ATTEMPTS = 20
 
-/** Retry without a literal refspec whose source Git reports missing; only Orca-created remotes are repaired in config. */
+/** Retry without a literal refspec whose source Git reports missing; only Kairo-created remotes are repaired in config. */
 export async function fetchForkRemoteWithStaleRefspecRepair(
   execGit: GitExecFn,
   repoPath: string,

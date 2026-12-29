@@ -56,7 +56,7 @@ function grant(scratch, appPath) {
   sh('sudo /usr/bin/killall tccd || true; sleep 2')
 }
 
-/** Every Orca row, which is what System Settings lists. */
+/** Every Kairo row, which is what System Settings lists. */
 const privacyRows = () =>
   [SYSTEM_DB, USER_DB].flatMap((db) =>
     sql(
@@ -129,7 +129,7 @@ function createObserver({ scratch, proof, sources }) {
     probe,
     join(import.meta.dirname, 'macos-privacy-probe.swift')
   ])
-  const installed = join(scratch, 'installed', 'Orca.app')
+  const installed = join(scratch, 'installed', 'Kairo.app')
   mkdirSync(join(scratch, 'installed'))
   // Running the two source apps may have registered them; only the installed one should count.
   for (const source of sources) {
@@ -213,7 +213,7 @@ function loggedIdentities({ askers, privacyLog }) {
 export async function repeatFirstPrivacyChecks({ scratch, proof, next }) {
   const observe = createObserver({ scratch, proof, sources: [next] })
   const results = []
-  // `new` forgets every Orca decision first; `known` is an app that has asked before.
+  // `new` forgets every Kairo decision first; `known` is an app that has asked before.
   for (const history of ['new', 'known']) {
     if (history === 'known') {
       await observe('known-setup', next, 'privacy-node')

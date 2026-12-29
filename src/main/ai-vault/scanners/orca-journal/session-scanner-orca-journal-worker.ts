@@ -181,7 +181,7 @@ export class OrcaJournalSqliteWorkerClient {
       signal
     )
     if (response.kind !== 'orcaJournalHoldsChats') {
-      throw new Error('Unexpected Orca journal chats response.')
+      throw new Error('Unexpected Kairo journal chats response.')
     }
     return response.value
   }

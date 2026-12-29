@@ -373,7 +373,7 @@ export async function inspectFinderCleanupRoot(
       throw differentCheckoutAtPathError(targetPath)
     }
     throw new FinderCleanupIdentityRefusal(
-      `Orca could not verify the original checkout folder at ${targetPath}. Inspect the folder and move any replacement aside before retrying cleanup.`
+      `Kairo could not verify the original checkout folder at ${targetPath}. Inspect the folder and move any replacement aside before retrying cleanup.`
     )
   }
   return root

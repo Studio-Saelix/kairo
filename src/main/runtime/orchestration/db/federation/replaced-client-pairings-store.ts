@@ -1,4 +1,4 @@
-// Which pairing each paired computer re-paired to, as it told this Orca; kept across restarts, so
+// Which pairing each paired computer re-paired to, as it told this Kairo; kept across restarts, so
 // mail on an older pairing's conversation is never queued where nothing pulls it.
 import type { OrchestrationDb } from '../orchestration-db'
 

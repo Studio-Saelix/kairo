@@ -188,7 +188,7 @@ function createRunHarness(provider: 'claude' | 'codex' | 'acp' = 'claude') {
       frame(bgToolUse(`a-${id}-1`, `toolu_${id}`, 'Bash', { command: id, run_in_background: true }))
       frame(taskStarted(`bash_${id}`, `toolu_${id}`, 'local_bash'))
     },
-    /** Orca restarts while the agent keeps running: only the journal survives. */
+    /** Kairo restarts while the agent keeps running: only the journal survives. */
     restartOrca: async (openTaskIds: string[]) => {
       await statusFeed.drainChildWork(sessionId)
       statusFeed.forget(sessionId)
@@ -352,7 +352,7 @@ describe('automation runs with late Claude background work', () => {
     expect(await endedPromise).toMatchObject({ outcome: 'failure' })
   })
 
-  it('holds for its own command when Orca restarts before the journal has the start', async () => {
+  it('holds for its own command when Kairo restarts before the journal has the start', async () => {
     const h = createRunHarness()
     await h.restartOrca(['bash_own'])
 
@@ -624,7 +624,7 @@ describe('automation runs with late Claude background work', () => {
   )
 
   it.each([{ restarted: false }, { restarted: true }, { restarted: 'during its report' }])(
-    'waits for its own work, not the work a joined message started (Orca restarted: $restarted)',
+    'waits for its own work, not the work a joined message started (Kairo restarted: $restarted)',
     async ({ restarted }) => {
       vi.useFakeTimers()
       const h = createRunHarness()
@@ -662,7 +662,7 @@ describe('automation runs with late Claude background work', () => {
   )
 
   it.each([{ restarted: '' }, { restarted: 'just before' }, { restarted: 'just after' }])(
-    "does not post a report that a joined message's work joined (Orca restarted: $restarted)",
+    "does not post a report that a joined message's work joined (Kairo restarted: $restarted)",
     async ({ restarted }) => {
       vi.useFakeTimers()
       const h = createRunHarness()
@@ -825,7 +825,7 @@ describe('automation runs with late Claude background work', () => {
   })
 
   it.each([{ restarted: false }, { restarted: true }])(
-    'keeps a joined turn failure at the wait cap while other work goes on (Orca restarted: $restarted)',
+    'keeps a joined turn failure at the wait cap while other work goes on (Kairo restarted: $restarted)',
     async ({ restarted }) => {
       vi.useFakeTimers()
       let awake = 0

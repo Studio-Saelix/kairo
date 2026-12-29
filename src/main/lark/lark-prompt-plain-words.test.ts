@@ -96,8 +96,8 @@ describe('what an agent or a tool wrote on a Feishu/Lark prompt', () => {
       expect(fallback).not.toMatch(SPECIAL)
       expect(visible(fallback)).toBe(
         prompt.kind === 'approval'
-          ? `Approve ${prompt.tool}: please approve or deny in Orca.`
-          : `${words}: please answer in Orca.`
+          ? `Approve ${prompt.tool}: please approve or deny in Kairo.`
+          : `${words}: please answer in Kairo.`
       )
     }
   })

@@ -176,7 +176,7 @@ export function isManagedPowerShellScript(
         sm?.[1].toLowerCase() === WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME
       )
     }
-    // Only pane-guarded Orca commands pass an argument, so an unguarded one is user-written.
+    // Only pane-guarded Kairo commands pass an argument, so an unguarded one is user-written.
     const ok = guarded
       ? sm !== null && deps.scriptNames.has(sm[1])
       : arg === undefined && deps.isManagedScriptPathValue(p1, deps.scriptNames)

@@ -152,7 +152,7 @@ export class MessageInboxStore extends OrchestrationStore {
       }
 
       const originalBody = message.body ? `\n\nOriginal body:\n${message.body}` : ''
-      const body = `Orca rejected this ${message.type}: ${reason}${originalBody}`
+      const body = `Kairo rejected this ${message.type}: ${reason}${originalBody}`
       const payload = addLifecycleRejectionMarker(message.payload, code, reason)
       // Keep rejected lifecycle signals auditable but non-actionable on read paths.
       this.db

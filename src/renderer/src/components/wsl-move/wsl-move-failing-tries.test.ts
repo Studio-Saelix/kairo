@@ -28,7 +28,7 @@ const ownMove = (
   updatedAt: 0
 })
 
-describe("a move Orca started that doesn't work", () => {
+describe("a move Kairo started that doesn't work", () => {
   it.each([
     ['a hiccup', ownMove({ retries: 2 })],
     ['one try that paused terminals', ownMove({}, 1)],
@@ -82,7 +82,7 @@ describe("a move Orca started that doesn't work", () => {
       userAsked: true
     }
     const connected = { ...host, connection: 'connected' } as const
-    expect(wslMoveOrchestratorLine(record, undefined, connected)?.text).toMatch(/^Orca finished/)
+    expect(wslMoveOrchestratorLine(record, undefined, connected)?.text).toMatch(/^Kairo finished/)
     const nothingLeft = { ...connected, hasMovableProjects: false }
     expect(wslMoveOrchestratorLine(record, undefined, nothingLeft)).toBeNull()
   })

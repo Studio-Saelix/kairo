@@ -99,7 +99,7 @@ function refreshFailureReason(result: LocalBaseRefRefreshResult): string {
   if (result.shallowHistory) {
     return translate(
       'auto.store.slices.worktrees.localBaseRefShallowReason',
-      "Only part of this repo's history was downloaded. Download the rest so Orca can keep {{value0}} up to date.",
+      "Only part of this repo's history was downloaded. Download the rest so Kairo can keep {{value0}} up to date.",
       { value0: result.localBranch }
     )
   }
@@ -135,7 +135,7 @@ function ShallowHistoryDetails({
       <p className="mt-1 text-popover-foreground/80 [overflow-wrap:anywhere]">
         {t(
           'auto.store.slices.worktrees.localBaseRefShallowDetail',
-          "Your new workspace isn't affected. The download runs in a terminal and can take a while for large repos. Orca will try updating {{value0}} again the next time you create a workspace.",
+          "Your new workspace isn't affected. The download runs in a terminal and can take a while for large repos. Kairo will try updating {{value0}} again the next time you create a workspace.",
           { value0: result.localBranch }
         )}
       </p>

@@ -15,7 +15,7 @@ export const CONNECTOR_CLOUD_TEAMS_FEATURE = 'teams'
 
 // POST `${bots}/<bot id>/teams/setup`: Microsoft's sign-in, which starts the assistant's app in that
 // person's company, goes on after a stop, or hands a declined one in again. It ends as a connect trip
-// does, and only its redeem (`${teams}/connect/redeem`) by the same Orca account makes anything.
+// does, and only its redeem (`${teams}/connect/redeem`) by the same Kairo account makes anything.
 export const ConnectorBotTeamsSetupRequestSchema = z
   .object(ConnectStartFields)
   .refine(loopbackIsWhole, LOOPBACK_NOT_WHOLE)
@@ -26,8 +26,8 @@ export const ConnectorBotTeamsSetupResponseSchema = z.object({
   allowUrl: z.string().url().optional()
 })
 
-// - consent: the company's Microsoft admin has to allow Orca, once for all assistants.
-// - allowed: the admin has allowed Orca; setting up again goes on, as handing in needs a sign-in.
+// - consent: the company's Microsoft admin has to allow Kairo, once for all assistants.
+// - allowed: the admin has allowed Kairo; setting up again goes on, as handing in needs a sign-in.
 // - making: the app is being made and handed in.
 // - review: handed in; a Teams admin has to publish it.
 // - upload: the company takes no handed-in apps; a Teams admin has to upload its file.
@@ -35,7 +35,7 @@ export const ConnectorBotTeamsSetupResponseSchema = z.object({
 // - installed: it is in at least one.
 // - declined: an admin declined it or removed the request. Never sent; kept for the Orcas that read it.
 // - blocked: an admin blocked or removed it after it was published.
-// - broken: its identity in the company is gone or no longer trusts Orca; setting up again fixes it.
+// - broken: its identity in the company is gone or no longer trusts Kairo; setting up again fixes it.
 // - failed: Microsoft didn't answer while it was made; setting up again goes on from there.
 // - unknown: a newer cloud's state. Never sent; it keeps the company from reading as not connected.
 export const CONNECTOR_BOT_TEAMS_STATES = [

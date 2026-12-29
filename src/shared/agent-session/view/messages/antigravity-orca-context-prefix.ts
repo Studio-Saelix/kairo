@@ -164,7 +164,7 @@ export function isAntigravityOrcaContextPrefix(text: string, end = text.length):
 
 /**
  * True when `text.slice(0, end)` consists of recognized Kairo context blocks, allowing an unbounded
- * Orca-only opener note (untagged first-run rules or took-over notice) at the tail for reconcile matching.
+ * Kairo-only opener note (untagged first-run rules or took-over notice) at the tail for reconcile matching.
  */
 export function isAntigravityReconcileContextPrefix(text: string, end = text.length): boolean {
   return matchesOrcaContextPrefix(text, end, true)

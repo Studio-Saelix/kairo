@@ -61,7 +61,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   hosts += 1
   host = `ssh-${hosts}`
-  // The older Orca added `unmoved` after `moved` went to the server.
+  // The older Kairo added `unmoved` after `moved` went to the server.
   listedHere = [here('moved', '/home/u/moved'), here('unmoved', '/home/u/unmoved')]
   answers.server = async () => ({ repos: [project('moved', '/home/u/moved/')] })
   Object.assign(window, {

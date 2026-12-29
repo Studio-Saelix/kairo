@@ -63,7 +63,7 @@ function useRemoteBranchSearch(
                 err,
                 translate(
                   'sourceControl.branchPicker.discoveryFailed',
-                  "Orca couldn't find remote branches. You can still switch local branches or create a branch."
+                  "Kairo couldn't find remote branches. You can still switch local branches or create a branch."
                 )
               )
             })

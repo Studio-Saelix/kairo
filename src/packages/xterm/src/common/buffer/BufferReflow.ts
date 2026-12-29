@@ -127,7 +127,7 @@ export function reflowLargerCreateNewLayout(lines: CircularList<IBufferLine>, to
       lines.onDeleteEmitter.fire({
         index: i - countRemovedSoFar,
         amount: countToRemove,
-        reflow: true // Orca
+        reflow: true // Kairo
       });
 
       i += countToRemove - 1;

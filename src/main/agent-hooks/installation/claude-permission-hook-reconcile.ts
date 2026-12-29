@@ -14,7 +14,7 @@ type SettingsStore = {
   ) => () => void
 }
 
-/** Drops or restores Orca's PermissionRequest hook when the user adds or removes the variable it disables. */
+/** Drops or restores Kairo's PermissionRequest hook when the user adds or removes the variable it disables. */
 export function watchClaudePermissionHookSettings(
   store: SettingsStore,
   isQuitting: () => boolean

@@ -23,7 +23,7 @@ export class DaemonPtyDaemonRespawn {
     private readonly respawnFn: DaemonPtyAdapterOptions['respawn'] | null
   ) {}
 
-  /** False for a daemon kept from an older Orca. */
+  /** False for a daemon kept from an older Kairo. */
   get canRespawn(): boolean {
     return Boolean(this.respawnFn)
   }

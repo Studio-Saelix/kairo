@@ -88,7 +88,7 @@ export function botLaunchOptionsMatch(
 }
 
 export type ReusableBotChatOptions = BotNewChatOptions & {
-  /** Whether Orca itself lowered this chat's refused Auto to Ask. */
+  /** Whether Kairo itself lowered this chat's refused Auto to Ask. */
   fellBackToAsk: (chatId: string) => boolean
 }
 

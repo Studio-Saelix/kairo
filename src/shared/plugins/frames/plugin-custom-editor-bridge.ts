@@ -22,7 +22,7 @@ export const CUSTOM_EDITOR_FLUSH_TIMEOUT_MS = 1_000
 /** Longest JSON text of a view, in UTF-16 code units (`string.length`), not bytes. The shell and the
  *  host both apply it, so neither keeps what the other drops. */
 export const CUSTOM_EDITOR_VIEW_STATE_MAX_CHARS = 16 * 1024
-/** Editors post every view change; past this rate Orca coalesces to the newest and drops the rest. */
+/** Editors post every view change; past this rate Kairo coalesces to the newest and drops the rest. */
 export const CUSTOM_EDITOR_VIEW_STATE_RATE_LIMIT = { maxMessages: 20, perMs: 1_000 }
 
 /** `bytes` is an ArrayBuffer, never base64; an edit replaces the whole document. */

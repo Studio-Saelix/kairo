@@ -8,7 +8,7 @@ import type { HookListenerState } from '../../listener-state'
 import { record, type JsonRecord } from '../codex/codex-rollout-jsonl-format'
 
 export type MuseLiveEffort = {
-  /** `null` once Muse may run a level Orca cannot name. */
+  /** `null` once Muse may run a level Kairo cannot name. */
   value?: string | null
   /** This Muse logs the effort it runs; one that has never fetched its feature flags does not. */
   isLogged?: boolean

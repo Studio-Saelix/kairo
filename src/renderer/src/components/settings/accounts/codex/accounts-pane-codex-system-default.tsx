@@ -92,7 +92,7 @@ export function renderCodexSystemDefaultButton(
               <div>
                 {t(
                   'accounts.automaticSwitch.codexSystemDefaultNote',
-                  'Automatic switching only moves to accounts saved in Orca.'
+                  'Automatic switching only moves to accounts saved in Kairo.'
                 )}
               </div>
             )}

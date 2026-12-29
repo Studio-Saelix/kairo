@@ -24,7 +24,7 @@ export function requestAskersOf(
     : turn.askers
 }
 
-/** Whom a turn the owner typed acts for: its conversation's people, less a stale someone Orca couldn't
+/** Whom a turn the owner typed acts for: its conversation's people, less a stale someone Kairo couldn't
  *  name. Beside anyone else that one stays, or the request would read as a teammate's alone. */
 export function ownerTypedActsFor(
   conversation: readonly BotRequestAsker[]

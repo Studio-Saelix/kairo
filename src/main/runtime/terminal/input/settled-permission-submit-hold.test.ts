@@ -19,8 +19,8 @@ const composer = (rows: string[]): string =>
 const HELD_BRIEF = composer([ORCA_DISPATCH_PROMPT_LEAD_LINE, '[Pasted text #1 +4 lines]'])
 const HELD_PASTE = composer(['[Pasted text #1 +4 lines]'])
 const HELD_POINTER = composer([
-  'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from',
-  'Orca by running `orca orchestration brief --dispatch ctx_1`, then follow it.'
+  'You are a worker started by Kairo, the multi-agent IDE you are running in. Get your task from',
+  'Kairo by running `kairo orchestration brief --dispatch ctx_1`, then follow it.'
 ])
 const UNKNOWN_MENU =
   '\x1b[2J\x1b[HPick how to go on with this session.\r\n\u276f 1. Yes\r\n  2. No\r\n'

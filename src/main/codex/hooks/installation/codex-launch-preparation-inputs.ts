@@ -24,7 +24,7 @@ export type CodexLaunchPreparationInputs = {
   paths: Map<string, string>
 }
 
-/** What the pass reads: only an install depends on Orca's hook script. */
+/** What the pass reads: only an install depends on Kairo's hook script. */
 type CodexLaunchPreparationScope = 'install' | 'refresh' | 'mirror'
 
 /** Unknown inputs only prevent reuse; preparation retains its existing error/retry behavior. */

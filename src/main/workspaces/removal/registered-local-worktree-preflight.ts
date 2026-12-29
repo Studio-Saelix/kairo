@@ -304,7 +304,7 @@ export async function prepareRegisteredLocalWorktreeRemoval(args: {
               throw new CheckoutIdentityRefusal(
                 error instanceof Error && 'code' in error && error.code === 1
                   ? `Git still has staged changes for ${canonicalWorktreePath}. If you moved it, run git worktree repair in the new folder. If you deleted it, recover your work from ${adminDir}, then run git worktree remove for the original path from the main checkout.`
-                  : `Orca could not check the Git index in ${adminDir}. Inspect the index and retry.`
+                  : `Kairo could not check the Git index in ${adminDir}. Inspect the index and retry.`
               )
             })
           }

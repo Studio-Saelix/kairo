@@ -4,7 +4,7 @@ import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { botRulesBlock, botRulesSections, botSessionPreamble } from '../turns/bot-preamble'
 
 const SLACK_IDENTITY_LINE =
-  "- Slack is always you, the bot: `orca slack` (`find [--search '<words>' --workspace <name>]|read|post|react|edit`; correct a post with `slack edit <ref>`, never a second post; ask your owner if a place or workspace is ambiguous)."
+  "- Slack is always you, the bot: `kairo slack` (`find [--search '<words>' --workspace <name>]|read|post|react|edit`; correct a post with `slack edit <ref>`, never a second post; ask your owner if a place or workspace is ambiguous)."
 
 describe('per-bot chat app rules outside the shared preamble cache', () => {
   it('never leaks one bot’s connected chat apps through the shared rules cache', async () => {

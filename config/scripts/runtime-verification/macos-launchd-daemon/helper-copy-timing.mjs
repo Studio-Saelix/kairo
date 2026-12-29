@@ -13,7 +13,7 @@ export function timeHelperCopies(helpers, scratch) {
     for (const [runtime, source] of Object.entries(helpers)) {
       const directory = join(scratch, `copy-timing-${runtime}-${round}`)
       mkdirSync(directory)
-      const copy = join(directory, 'Orca Agents.app')
+      const copy = join(directory, 'Kairo Agents.app')
       console.log(
         `[copy-timing] ${runtime} round=${round} sourceDetails=${timed('/usr/bin/codesign', ['-dvvv', source])} clone=${timed('/bin/cp', ['-cR', source, copy])} verify=${timed('/usr/bin/codesign', ['--verify', '--strict', copy])} verifyAgain=${timed('/usr/bin/codesign', ['--verify', '--strict', copy])}`
       )

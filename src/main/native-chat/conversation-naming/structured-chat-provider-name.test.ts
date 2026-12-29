@@ -58,7 +58,7 @@ const recentChats = botRecentChatsSection(
   now
 )!.text
 
-describe('provider titles made of Orca context', () => {
+describe('provider titles made of Kairo context', () => {
   it.each([
     ['recent chats', recentChats],
     ['rules update', formatBotRulesUpdate({ block: '## Tools', name: 'Ada' })]
@@ -77,5 +77,5 @@ it('discards a clipped recent-chats title so history can use the wire prompt', (
   const clipped = `${recentChats.slice(0, 48)}…`
   expect(normalizeTitleText(clipped)).toBeNull()
   expect(extractContentText([{ text: recentChats }, { text: 'Fix login' }])).toBe('Fix login')
-  expect(normalizeTitleText('[Orca: bug] Fix login')).toBe('[Orca: bug] Fix login')
+  expect(normalizeTitleText('[Kairo: bug] Fix login')).toBe('[Kairo: bug] Fix login')
 })

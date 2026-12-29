@@ -32,7 +32,7 @@ export function WslDriveLinksOnWindows({
     try {
       setLinked(await readWslLinkedWorktrees(projectId))
     } catch {
-      toast.error(t('wslDriveProject.checkFailed', 'Orca could not check this project.'))
+      toast.error(t('wslDriveProject.checkFailed', 'Kairo could not check this project.'))
     }
   }
   const blockers = withoutWorktrees(linked, looksInDistro(projectId))

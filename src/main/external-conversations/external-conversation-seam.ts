@@ -298,7 +298,7 @@ export class ExternalConversationSeam {
       this.events?.linked(linked, this.deps.actsForOf?.(chat.sessionId))
       this.deps.onLinked?.()
     } else if (kept) {
-      // One an automation began, or an older Orca, may learn only now that it is in a Teams channel.
+      // One an automation began, or an older Kairo, may learn only now that it is in a Teams channel.
       const known = (asker && this.deps.slackMirror?.()?.opened(kept, asker, false)) || kept
       this.events?.delivered(known.link)
     }

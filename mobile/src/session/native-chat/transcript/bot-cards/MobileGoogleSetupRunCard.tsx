@@ -86,7 +86,7 @@ export function MobileGoogleSetupRunCard({
   const stuck = useMobileGoogleSetupBlocker(scope, 'blocker' in face ? face.blocker : null, signIn)
   const send = (which: GoogleSetupCard, values: string[]) => (): void =>
     void answer(which, values).then((took) => took && setChanging(null))
-  const onComputer = t('chat.botCards.google.connect.inOrca', 'In Orca on your computer')
+  const onComputer = t('chat.botCards.google.connect.inOrca', 'In Kairo on your computer')
   const settingUp = t('chat.botCards.google.progress.heading', 'Setting up Google')
 
   const view = googleSetupProgressView(run, blocker, true)

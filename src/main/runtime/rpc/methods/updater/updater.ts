@@ -16,7 +16,7 @@ export const UPDATER_METHODS = [
     name: 'updater.getStatus',
     permission: 'workspace',
     share: 'not-shared',
-    // Phones gate their Orca update sheet on updater.mobile.v1.
+    // Phones gate their Kairo update sheet on updater.mobile.v1.
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime }) => getRemoteServerUpdaterSnapshot(runtime.getRuntimeId())

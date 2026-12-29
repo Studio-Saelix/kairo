@@ -10,7 +10,7 @@ import type { AgentBrowserCleanupOptions } from './session-lifecycle/agent-brows
 type PageScope = [worktreeId?: string, browserPageId?: string]
 type TabPick = [webContentsId: number, worktreeId?: string]
 
-/** Runs agents' browser commands on Orca's pages through the agent-browser helper. */
+/** Runs agents' browser commands on Kairo's pages through the agent-browser helper. */
 export class AgentBrowserBridge {
   private readonly parts: Parts
 

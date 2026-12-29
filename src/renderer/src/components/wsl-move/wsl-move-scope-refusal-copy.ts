@@ -55,12 +55,12 @@ export function wslMoveScopeRefusalReason(
     case 'saved-state-blocked':
       return t(
         'wslMove.scopeRefused.savedStateBlocked',
-        'Orca can’t move some of its saved data yet, so it stays on this computer.'
+        'Kairo can’t move some of its saved data yet, so it stays on this computer.'
       )
     case 'shared-automation-blocked':
       return t(
         'wslMove.scopeRefused.sharedAutomationBlocked',
-        'It shares an automation with another project, and Orca can’t move some of their saved data yet, so they stay on this computer.'
+        'It shares an automation with another project, and Kairo can’t move some of their saved data yet, so they stay on this computer.'
       )
     case 'saved-state-clash':
       return t(

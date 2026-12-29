@@ -66,7 +66,7 @@ let onPolicyAdopted: (() => void) | null = null
 let reportTrip: typeof trackBunAotRuntimeAutoDisabled | null = null
 const unreportedTrips: Parameters<typeof trackBunAotRuntimeAutoDisabled>[] = []
 
-/** Null in `orca serve`, where the JIT daemon is untested, so it is neither downloaded nor started. */
+/** Null in `kairo serve`, where the JIT daemon is untested, so it is neither downloaded nor started. */
 export function daemonJitHelper(): BunAotStagedHelper | null {
   return process.argv.includes('--serve') ? null : (DAEMON_JIT_HELPERS[process.platform] ?? null)
 }

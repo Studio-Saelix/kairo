@@ -105,7 +105,7 @@ export function BotToolDetailsFields({
           <p hidden={!forBot} className="text-xs text-muted-foreground">
             {t(
               'settings.bots.tools.details.authHint',
-              'If browser sign-in is required, “Sign in” appears after Orca checks the server.'
+              'If browser sign-in is required, “Sign in” appears after Kairo checks the server.'
             )}
           </p>
         </>

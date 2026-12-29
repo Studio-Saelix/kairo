@@ -235,7 +235,7 @@ export class UpdaterSetup {
 
     const autoUpdater = feed.autoUpdater()
     configureMacShipItScheduling()
-    // Start automatic downloads after Orca publishes the offer and finishes release checks.
+    // Start automatic downloads after Kairo publishes the offer and finishes release checks.
     autoUpdater.autoDownload = false
     if (feed.source === 'release') {
       autoUpdater.allowDowngrade = false

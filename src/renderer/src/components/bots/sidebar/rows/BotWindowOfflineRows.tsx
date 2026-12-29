@@ -40,7 +40,7 @@ export function BotWindowOfflineStrip({
           : down === 'full'
             ? t(
                 'sidebar.botWindow.hostFullNotice',
-                '{{bot}}’s computer has reached its connection limit. Orca will keep trying.',
+                '{{bot}}’s computer has reached its connection limit. Kairo will keep trying.',
                 { bot: botName }
               )
             : t(

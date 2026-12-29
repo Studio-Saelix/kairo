@@ -43,7 +43,7 @@ export type TerminalLaunches = {
     agent: TuiAgent | undefined
   ) => AgentLaunchRuntime
   readonly mobileTerminalCommands: RuntimeMobileTerminalCommands
-  /** Main's word on the Orca launch running in this pane now; the one check every saved note passes. */
+  /** Main's word on the Kairo launch running in this pane now; the one check every saved note passes. */
   readonly getLaunchStatementForPaneKey: PaneLaunchConfigOf
 
   expectAgentTab(worktreeId: string): void

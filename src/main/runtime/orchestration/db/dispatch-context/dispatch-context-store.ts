@@ -184,7 +184,7 @@ export class DispatchStore extends OrchestrationStore {
     return row
   }
 
-  /** The newest Dispatches a chat created, by the Orca session id it is addressed by. */
+  /** The newest Dispatches a chat created, by the Kairo session id it is addressed by. */
   listDispatchIdsCreatedBySession(orcaSessionId: string, limit: number): string[] {
     const rows = this.db
       .prepare(

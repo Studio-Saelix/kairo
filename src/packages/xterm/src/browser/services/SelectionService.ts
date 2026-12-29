@@ -139,7 +139,7 @@ export class SelectionService extends Disposable implements ISelectionService {
     this._mouseMoveListener = event => this._handleMouseMove(event as MouseEvent);
     this._mouseUpListener = event => this._handleMouseUp(event as MouseEvent);
     this._coreService.onUserInput(isMouseReport => {
-      // Orca: mouse reports keep a selection the user made, but not a word picked by right-click.
+      // Kairo: mouse reports keep a selection the user made, but not a word picked by right-click.
       if (this.hasSelection && (!isMouseReport || this._model.isRightClickWord)) {
         this.clearSelection();
       }
@@ -216,7 +216,7 @@ export class SelectionService extends Disposable implements ISelectionService {
       return '';
     }
 
-    // Orca: image cells copy as spaces, not as their coordinate characters.
+    // Kairo: image cells copy as spaces, not as their coordinate characters.
     const buffer = withKittyCellsAsSpaces(this._bufferService.buffer);
     const result: string[] = [];
 

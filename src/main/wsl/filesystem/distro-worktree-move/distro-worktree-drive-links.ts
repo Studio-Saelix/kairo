@@ -1,6 +1,6 @@
 /**
  * The worktrees WSL Git made on the project's Windows drive. The move that brings the project to Git
- * for Windows points them at it too: repaired on their own before it, Orca's WSL Git would lose them.
+ * for Windows points them at it too: repaired on their own before it, Kairo's WSL Git would lose them.
  */
 import { isFolderRepo } from '#shared/repository/repo-kind'
 import {

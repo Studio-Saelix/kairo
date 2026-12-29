@@ -8,7 +8,7 @@ import { ERROR_TOAST_DURATION, type RepoSlice } from './repo-state'
 
 // The browser's reason names an internal script file, so it only goes to the console.
 const nextStep = (): string =>
-  translate('auto.store.slices.repos.actionNotLoaded', 'Try again. If that fails, restart Orca.')
+  translate('auto.store.slices.repos.actionNotLoaded', 'Try again. If that fails, restart Kairo.')
 
 function toastActionFailure(title: string): void {
   toast.error(title, { description: nextStep(), duration: ERROR_TOAST_DURATION })

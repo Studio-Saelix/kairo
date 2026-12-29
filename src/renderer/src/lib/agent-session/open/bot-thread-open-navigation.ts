@@ -79,7 +79,7 @@ export async function withBotThreadOpenNavigation(
   const unsubscribe = useAppStore.subscribe((state) => {
     const previous = seen
     seen = state
-    // Orca chose this workspace while the window loads; the user went nowhere.
+    // Kairo chose this workspace while the window loads; the user went nowhere.
     if (options?.ignoreAutomaticSelection && isAutomaticWorkspaceOpen()) {
       return
     }

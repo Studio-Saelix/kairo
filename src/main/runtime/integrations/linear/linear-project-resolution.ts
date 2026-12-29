@@ -63,7 +63,7 @@ export async function resolveLinearCreateProject(
           name: project.name,
           teams: project.teams
         })),
-        nextSteps: ['Run `orca linear project list --query <name> --json` and retry by id.']
+        nextSteps: ['Run `kairo linear project list --query <name> --json` and retry by id.']
       }
     )
   }
@@ -82,7 +82,7 @@ export async function resolveLinearCreateProject(
       name: project.name,
       teams: project.teams
     })),
-    nextSteps: ['Run `orca linear project list --query <name> --json` and retry by id.']
+    nextSteps: ['Run `kairo linear project list --query <name> --json` and retry by id.']
   })
 }
 

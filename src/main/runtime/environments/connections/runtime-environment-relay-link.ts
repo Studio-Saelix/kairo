@@ -238,7 +238,7 @@ export function clearRelayDialHolds(environmentId?: string): void {
   clearRelayHostOfflineHolds(environmentId)
 }
 
-/** Orca Cloud says the host is online: no stale host-offline hold delays its dial. A host that was
+/** Kairo Cloud says the host is online: no stale host-offline hold delays its dial. A host that was
  *  full is no emptier for being online, so that wait stands. */
 export function clearRelayHostOfflineHolds(environmentId?: string): void {
   // A machine's relayed-WSL-host socket dials on a memory of its own; a Connect lifts its hold too.

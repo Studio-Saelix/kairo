@@ -44,7 +44,7 @@ export function ensureLinuxTerminalOrcaCliShimDir(
     : (resolveAppImageRuntimeIdentity({ resourcesPath })?.appImagePath ?? null)
   const hasUnverifiedAppImage =
     !hasExplicitAppImagePath && !appImagePath && hasAppImagePathEnvironment()
-  // apt/dnf upgrade deb/rpm files in place while Orca runs, so an inherited APPIMAGE must not pin them.
+  // apt/dnf upgrade deb/rpm files in place while Kairo runs, so an inherited APPIMAGE must not pin them.
   const packageType =
     hasUnverifiedAppImage && resourcesPath
       ? readPayloadMarker(

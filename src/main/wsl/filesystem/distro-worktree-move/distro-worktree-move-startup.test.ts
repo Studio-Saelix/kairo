@@ -240,7 +240,7 @@ it('lets saved state follow the branch, hides the old folder and frees the proje
   )
   const { workspaceSession, worktreeMeta: meta, repos } = saved()
   expect(workspaceSession.tabsByWorktree[newId]).toMatchObject([{ startupCwd: `${TARGET}\\src` }])
-  // Not in the journal's list: only Orca knew of the worktree inside.
+  // Not in the journal's list: only Kairo knew of the worktree inside.
   expect(Object.keys(meta).toSorted()).toEqual([newId, innerId].toSorted())
   expect(workspaceSession.openFilesByWorktree?.[innerId]?.[0]?.filePath).toBe(
     `${OLD_SHARE}\\inner\\a.ts`

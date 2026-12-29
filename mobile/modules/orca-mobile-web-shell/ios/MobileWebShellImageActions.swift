@@ -14,7 +14,7 @@ func presentImageShareSheet(url: URL, from presenter: UIViewController) {
   presenter.present(controller, animated: true)
 }
 
-/// Adds an image or video to Photos with add-only access, which never shows the user's library to Orca.
+/// Adds an image or video to Photos with add-only access, which never shows the user's library to Kairo.
 func saveImageToPhotoLibrary(url: URL, mime: String, promise: Promise) {
   let type: PHAssetResourceType = mime.hasPrefix("video/") ? .video : .photo
   PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in

@@ -56,7 +56,7 @@ Write above it who needs it and when it can be deleted, in one of these forms:
   // COMPAT(<name>): old profiles store this field as text; revisit 2027-06-30.
 "remove once <anything else>" passes too, but pnpm compat:removable can only judge the two forms above.
 Each part of one piece of work can use the same <name>; only one of its tags needs a condition.
-If a file with "legacy" in its name is not about older versions of Orca, name it after what it does.
+If a file with "legacy" in its name is not about older versions of Kairo, name it after what it does.
 See "Code for older versions" in docs/ARCHITECTURE.md.`)
   return 1
 }

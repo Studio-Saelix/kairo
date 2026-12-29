@@ -178,7 +178,7 @@ export function mailRoot(
   return operationRoot(groups, groupId, member, mail.id, operationId)
 }
 
-/** The member session whose reply this mail is, or null for Orca's own notice about a request. */
+/** The member session whose reply this mail is, or null for Kairo's own notice about a request. */
 export function mailAnswererSession(
   groups: BotGroupRuntime,
   mail: Pick<MessageRow, 'thread_id' | 'reply_to' | 'payload'>,

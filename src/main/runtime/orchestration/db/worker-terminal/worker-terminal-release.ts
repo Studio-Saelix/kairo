@@ -52,7 +52,7 @@ type ProvenExitedWorkerTerminalRelease = DeadWorkerTerminalRelease & {
   }
   /** Only an explicit release that proved the worktree removed may settle a user-kept row. */
   allowUserKept?: boolean
-  /** The terminal's own exit was observed: records the end of one Orca never owned, and closes nothing. */
+  /** The terminal's own exit was observed: records the end of one Kairo never owned, and closes nothing. */
   allowExternal?: boolean
   /** Called only when the owner itself settles and has no archive yet. */
   output: (resource: WorkerTerminalResourceRow) => DeadWorkerTerminalOutput

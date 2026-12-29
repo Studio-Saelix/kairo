@@ -74,7 +74,7 @@ pub(crate) fn take_responsibility_for_terminals() {
     if responsible <= 0 || responsible == own {
         return;
     }
-    // A different identity would be a new app to macOS, without Orca's permissions.
+    // A different identity would be a new app to macOS, without Kairo's permissions.
     let identity = signed_identity(own);
     if identity.is_none() || identity != signed_identity(responsible) {
         return;

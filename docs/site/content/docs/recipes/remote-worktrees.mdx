@@ -3,7 +3,7 @@ title: Work on a remote machine over SSH
 description: Run git worktrees and AI coding agents on a remote dev box, GPU host, or cloud sandbox over SSH while editing and reviewing locally in Orca.
 ---
 
-Run coding agents on a remote dev box, GPU host, or cloud sandbox over SSH while keeping Orca's editor, diff viewer, and browser on your laptop. Orca supports both remote Git repositories (with remote git worktrees) and plain remote folders (without Git). To compare all four compute modes, see [Ways to run Orca](/docs/ways-to-run).
+Run coding agents on a remote dev box, GPU host, or cloud sandbox over SSH while keeping Kairo's editor, diff viewer, and browser on your laptop. Kairo supports both remote Git repositories (with remote git worktrees) and plain remote folders (without Git). To compare all four compute modes, see [Ways to run Kairo](/docs/ways-to-run).
 
 ## Setup
 
@@ -15,7 +15,7 @@ Run coding agents on a remote dev box, GPU host, or cloud sandbox over SSH while
 
 ## Run (Git repositories)
 
-1. Create a worktree and select your SSH target under **Run on**. Orca runs `git worktree add` on the remote host.
+1. Create a worktree and select your SSH target under **Run on**. Kairo runs `git worktree add` on the remote host.
 1. Launch an agent — it runs on the remote machine, not your laptop.
 1. Edit files inline — Orca streams saves to the remote filesystem.
 1. Review the diff, commit, and push from your laptop as usual.
@@ -24,13 +24,13 @@ Run coding agents on a remote dev box, GPU host, or cloud sandbox over SSH while
 
 1. Open the remote folder workspace you added in Setup (no git worktree is created).
 1. Launch an agent in that workspace — it runs on the remote machine against the remote folder.
-1. Browse and edit remote files inline; Orca streams saves to the remote filesystem. Git diff, commit, and push actions apply only to Git repositories.
+1. Browse and edit remote files inline; Kairo streams saves to the remote filesystem. Git diff, commit, and push actions apply only to Git repositories.
 
 ## Disconnects
 
-If your laptop sleeps or Wi-Fi drops, agents keep running on the remote host's managed Orca server. When you reconnect, Orca re-attaches your terminals with scrollback intact.
+If your laptop sleeps or Wi-Fi drops, agents keep running on the remote host's managed Kairo server. When you reconnect, Kairo re-attaches your terminals with scrollback intact.
 
 ## Next steps
 
 - [SSH worktrees](/docs/ssh) — port forwarding, FIDO2/Kerberos auth, managed server updates, and Windows SSH hosts.
-- [Remote Orca Servers](/docs/remote-servers) — when the remote machine itself should own the full Orca runtime for desktop, mobile, and automations.
+- [Remote Kairo Servers](/docs/remote-servers) — when the remote machine itself should own the full Kairo runtime for desktop, mobile, and automations.

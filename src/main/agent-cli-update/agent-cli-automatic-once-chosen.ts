@@ -1,4 +1,4 @@
-// Finds listed updates Orca would install itself once the user chooses the default-on Auto-update.
+// Finds listed updates Kairo would install itself once the user chooses the default-on Auto-update.
 
 import type { AgentCliUpdate } from '#shared/agent-launch/installation/agent-cli-update'
 import { agentCliUpdateSettingsForMode } from '#shared/updater/agent-cli-update-mode'

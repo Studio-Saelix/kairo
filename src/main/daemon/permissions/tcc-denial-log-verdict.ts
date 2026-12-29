@@ -129,7 +129,7 @@ export function parseTccLogVerdict(
   const namesHelper = (message: string): boolean =>
     pidPattern.test(message) ||
     (!ANY_PID_PATTERN.test(message) && pathNeedles.some((needle) => message.includes(needle)))
-  // Folder denies start "System Policy:"; TCC.db denies are Orca's own Full Disk Access test.
+  // Folder denies start "System Policy:"; TCC.db denies are Kairo's own Full Disk Access test.
   const kernelDenyPattern = new RegExp(
     `(?:Sandbox|System Policy): [^\\n]*?\\(${subject.helperPid}\\) (?:System Policy: )?deny\\((?!.*/com\\.apple\\.TCC/TCC\\.db)`
   )

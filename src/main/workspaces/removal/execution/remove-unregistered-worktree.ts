@@ -124,7 +124,7 @@ export async function removeUnregisteredWorktree(
       // Any companions listed by now belong to a replacement checkout.
       return forgetRemovedWorktree(removal, 'checkout-missing')
     }
-    // Persisted metadata proves an already-missing path was Orca-owned; cleanup needs no force.
+    // Persisted metadata proves an already-missing path was Kairo-owned; cleanup needs no force.
     await cleanupStoredWorktreeCompanions(context.store, args.worktreeId, worktreePath, {
       discardSubmoduleWork: args.allowUnverifiedPtyStop,
       force: args.force,
@@ -168,7 +168,7 @@ async function isCheckoutRootAbsent(removal: UnregisteredRemoval): Promise<boole
   return (await readCheckoutRootState(worktreePath, localWorktreeGitOptions)).kind === 'absent'
 }
 
-/** Null unless Orca made this directory and it is proven to be nobody's worktree now. */
+/** Null unless Kairo made this directory and it is proven to be nobody's worktree now. */
 async function proveOrphanedCheckout(
   removal: UnregisteredRemoval
 ): Promise<ProvenOrphanCheckoutGuard | null> {
@@ -246,7 +246,7 @@ async function stopWorktreePtys({ context, args }: UnregisteredRemoval): Promise
   })
 }
 
-/** Drops what Orca still holds about a worktree whose directory is gone. */
+/** Drops what Kairo still holds about a worktree whose directory is gone. */
 async function forgetRemovedWorktree(
   removal: UnregisteredRemoval,
   archiveHookSkipReason: 'not-attempted' | 'checkout-missing'

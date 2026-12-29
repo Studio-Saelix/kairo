@@ -18,7 +18,7 @@ import { hookIdOfRule, webhookActorId } from '../../shared/connector-webhook-con
 
 type CloudRule = AutomationCloudEventTrigger | AutomationWebhookTrigger
 
-/** `account`: the Orca account whose cloud delivered it. */
+/** `account`: the Kairo account whose cloud delivered it. */
 export type TriggerDelivery = Extract<ConnectorDelivery, { kind: 'trigger' }> & { account?: string }
 
 // Names are only for showing a rule here; the cloud matches by refs and ids.

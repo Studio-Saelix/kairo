@@ -47,7 +47,7 @@ export function managedUpdateLine(
         tone: 'warning',
         text: t(
           'auto.components.settings.sshHostServer.behindStartFailed',
-          'Runs an older version of Orca’s server than this app; the new one failed to start twice. Use Update server to try again.'
+          'Runs an older version of Kairo’s server than this app; the new one failed to start twice. Use Update server to try again.'
         ),
         ...withDetail(update.detail)
       }

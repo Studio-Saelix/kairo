@@ -63,7 +63,7 @@ export type CodexTrustEntry = CodexHookPosition & {
   enabled?: boolean
 }
 
-/** A hook whose hash Orca can't compute, written only with one Codex recorded. */
+/** A hook whose hash Kairo can't compute, written only with one Codex recorded. */
 type CodexRecordedTrustEntry = CodexHookPosition & {
   command?: undefined
   trustedHash: string

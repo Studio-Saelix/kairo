@@ -204,7 +204,7 @@ it.each([
   }
 )
 
-it("keeps what the user saved around Orca's text, and the mode the file had", async () => {
+it("keeps what the user saved around Kairo's text, and the mode the file had", async () => {
   const path = join(dir, 'AGENTS.md')
   const place = async () => {
     await writeFile(path, 'Mine')

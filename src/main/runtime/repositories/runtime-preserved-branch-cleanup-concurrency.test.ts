@@ -25,7 +25,7 @@ it('keeps the replacement ref when an earlier confirmation is queued for update-
   const run = (args: string[]) => execute(args, { cwd: path })
   try {
     await run(['init', '-q', '-b', 'main'])
-    const author = ['-c', 'user.name=Orca', '-c', 'user.email=test@example.invalid']
+    const author = ['-c', 'user.name=Kairo', '-c', 'user.email=test@example.invalid']
     await run([...author, 'commit', '--allow-empty', '-qm', 'seed'])
     await run(['branch', 'feature'])
     const head = (await run(['rev-parse', 'feature'])).stdout.trim()

@@ -296,7 +296,7 @@ describe('structured agent session message sender', () => {
             : { recorded: false }
         }
       }
-      throw new Error('Remote Orca runtime closed the connection')
+      throw new Error('Remote Kairo runtime closed the connection')
     })
     const paired = { target: { kind: 'environment', environmentId } } as const
     const first = send('first lost', paired)

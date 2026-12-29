@@ -117,7 +117,7 @@ export class PtyOutputIngestionPart implements PtyOutputIngestion {
     }
   }
 
-  /** A title or bell Orca made up. It never reaches the escape scanner, which may hold half of a real title. */
+  /** A title or bell Kairo made up. It never reaches the escape scanner, which may hold half of a real title. */
   ingestSyntheticTitleFrame(ptyId: string, data: string): void {
     const entry = this.titleTrackers.getOrCreate(ptyId)
     entry.applyingChunk = true

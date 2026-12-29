@@ -30,7 +30,7 @@ it('lets Zed inherit the configured SSH port unless the manual port is explicit'
     ok: true,
     url: 'ssh://alice@192.0.2.10:22/srv/app'
   })
-  // Orca looks up the alias's port, Zed the address's.
+  // Kairo looks up the alias's port, Zed the address's.
   expect(resolveZedSshUrl({ ...target, configHost: 'dev-box' }, '/srv/app')).toEqual({
     ok: true,
     url: 'ssh://alice@192.0.2.10:22/srv/app'
@@ -83,7 +83,7 @@ describe.skipIf(process.platform === 'win32')('manual SSH host off port 22 in VS
     expect(
       await open(`${DEV_BOX}  User alice\n  ProxyCommand ${proxyCommand}\n`, { proxyCommand })
     ).toEqual(OPENED)
-    // The key Orca offers may differ; only the route decides.
+    // The key Kairo offers may differ; only the route decides.
     expect(
       await open(`${DEV_BOX}  User alice\n  IdentityFile /keys/a\n  IdentitiesOnly yes\n`, {
         identityFile: '/keys/b',
@@ -108,13 +108,13 @@ describe.skipIf(process.platform === 'win32')('manual SSH host off port 22 in VS
       REFUSED
     )
     expect(await open(`${DEV_BOX}  User alice\n`, { jumpHost: 'hop' })).toEqual(REFUSED)
-    // Orca's ssh2 connection runs these differently from the editor's OpenSSH.
+    // Kairo's ssh2 connection runs these differently from the editor's OpenSSH.
     for (const proxyCommand of ['relay %n', 'relay 100%%', 'relay "to %h"', 'relay $NET%h']) {
       expect(
         await open(`${DEV_BOX}  User alice\n  ProxyCommand ${proxyCommand}\n`, { proxyCommand })
       ).toEqual(REFUSED)
     }
-    // OpenSSH's shell expands the `*`, Orca's ssh2 connection does not; some ssh builds reject a backslash here.
+    // OpenSSH's shell expands the `*`, Kairo's ssh2 connection does not; some ssh builds reject a backslash here.
     const username = 'svc*'
     const shellUser = `${DEV_BOX}  User ${username}\n`
     expect(
@@ -152,7 +152,7 @@ describe.skipIf(process.platform === 'win32')('manual SSH host off port 22 in VS
     expect(await open(`${DEV_BOX}  User alice\n`, unedited)).toEqual(OPENED)
     expect(await open(proxied, unedited)).toEqual(OPENED)
     expect(await open(proxied, { ...unedited, jumpHost: 'hop' })).toEqual(OPENED)
-    // Behind a proxy Orca dials the Host itself, so its new HostName wins over the saved address.
+    // Behind a proxy Kairo dials the Host itself, so its new HostName wins over the saved address.
     const moved = 'Host dev-box\n  HostName 192.0.2.11\n  User alice\nHost *\n  ProxyJump hop\n'
     expect(await open(moved, unedited)).toEqual(OPENED)
     expect(await open(moved, { ...unedited, hostPinned: true })).toEqual(address)
@@ -166,7 +166,7 @@ describe.skipIf(process.platform === 'win32')('manual SSH host off port 22 in VS
     expect(await open(oldKey, { ...unedited, identityFile: '/keys/new' })).toEqual(address)
   })
 
-  it('refuses when Orca uses an ssh override the editor does not', async () => {
+  it('refuses when Kairo uses an ssh override the editor does not', async () => {
     vi.stubEnv('ORCA_SYSTEM_SSH_PATH', join(home, 'ssh'))
     expect(await open(`${DEV_BOX}  User alice\n`)).toEqual(REFUSED)
   })

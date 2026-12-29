@@ -75,7 +75,7 @@ async function restart(): Promise<void> {
   await launch()
 }
 
-/** To an older Orca, with a tab that cannot be handed back. */
+/** To an older Kairo, with a tab that cannot be handed back. */
 const downgrade = (): void => {
   settle([
     {
@@ -215,7 +215,7 @@ it('keeps a new text in a workspace removed here and made anew while disconnecte
   expect(storedTexts()).toEqual(['new'])
 })
 
-describe('on a server that went back to an older Orca, whose tabs could not be handed back', () => {
+describe('on a server that went back to an older Kairo, whose tabs could not be handed back', () => {
   const saveToSession = (...drafts: ReturnType<typeof draft>[]): void => {
     saved = {
       ...saved,
@@ -319,7 +319,7 @@ describe('on a server that went back to an older Orca, whose tabs could not be h
     expect(storedTexts()).toEqual([])
   })
 
-  it('keeps the texts typed since when the restarted Orca disconnects before it reached the server', async () => {
+  it('keeps the texts typed since when the restarted Kairo disconnects before it reached the server', async () => {
     downgrade()
     await saveFromWindow('main', draft('typed since'), draft('other file', '/ws/b.txt'))
     await restart()
@@ -447,7 +447,7 @@ describe('on a server that went back to an older Orca, whose tabs could not be h
   })
 })
 
-describe('on a server that went back to an older Orca while the file with its texts was unreadable', () => {
+describe('on a server that went back to an older Kairo while the file with its texts was unreadable', () => {
   const file = (): string => join(profileDir, REMOTE_SERVER_DESKTOP_OVERLAY_FILE_NAME)
   /** Reading a folder fails with another error than a missing file, on every platform. */
   const lock = (): void => {
@@ -505,7 +505,7 @@ describe('on a server that went back to an older Orca while the file with its te
   const typed = 'typed since'
   describe.each(['handed back', 'kept in their file'])('with its tabs %s', (tabs) => {
     it.each([
-      ['is read while Orca runs', [unlock, readAgain], []],
+      ['is read while Kairo runs', [unlock, readAgain], []],
       ['is read only at quit', [unlock], []],
       ['is read after typing went on', [() => save(draft(typed)), unlock, readAgain], [typed]],
       ['is read before typing went on', [unlock, readAgain, () => save(draft(typed))], [typed]],
@@ -651,7 +651,7 @@ it.each([
   expect(storedTexts()).toEqual(['kept'])
 })
 
-it('gives the text back once when Orca was closed while disconnected', async () => {
+it('gives the text back once when Kairo was closed while disconnected', async () => {
   layouts.partitions.applyDesktopOverlayPatch(ENV, 'main', { draftsSet: draft('typed') })
   connection(1).dispose()
   await restart()

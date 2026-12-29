@@ -97,7 +97,7 @@ export function wslMoveHostFailureProps(refusal: WslMoveRefusal): Pick<Props, 'h
     : {}
 }
 
-/** Why Orca could not prepare a move, from the refusal's code; `none` when it carries none. */
+/** Why Kairo could not prepare a move, from the refusal's code; `none` when it carries none. */
 export function wslMoveRefusalReason(refusal: WslMoveRefusal): Props['reset_reason'] {
   return refusal.errorCode ? wslMoveResetReason(refusal.errorCode, refusal.errorCode) : 'none'
 }

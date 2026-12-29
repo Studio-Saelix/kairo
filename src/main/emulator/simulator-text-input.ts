@@ -48,14 +48,14 @@ function runPasteboard(
   })
 }
 
-// Texts Orca pasted that the guest may still hold, kept as keyed hashes so a short secret cannot be guessed back.
+// Texts Kairo pasted that the guest may still hold, kept as keyed hashes so a short secret cannot be guessed back.
 const MAX_STAGED_TEXTS = 4
 const stagedTextHashesByDevice = new Map<string, string[]>()
 // Past the cap the oldest staged text may still be on the guest, so nothing syncs until a paste is confirmed.
 const untrackedDevices = new Set<string>()
 // Devices whose last paste was read back, so no earlier copy can still reach the guest.
 const confirmedDevices = new Set<string>()
-// Bumped as each paste starts, so a read that overlaps any paste is treated as Orca's.
+// Bumped as each paste starts, so a read that overlaps any paste is treated as Kairo's.
 const stagingGenerationByDevice = new Map<string, number>()
 
 const STAGED_TEXT_KEY = randomBytes(32)
@@ -79,7 +79,7 @@ function setStagedTextHashes(udid: string, hashes: string[]): void {
   }
 }
 
-/** Call before reading the pasteboard; the check is true for text Orca staged to paste, not a person's copy. */
+/** Call before reading the pasteboard; the check is true for text Kairo staged to paste, not a person's copy. */
 export function orcaStagedSimulatorTextCheck(udid: string): (text: string) => boolean {
   const stagedAtRead = stagedTextHashes(udid)
   const untrackedAtRead = untrackedDevices.has(udid)

@@ -65,7 +65,7 @@ export class CursorBlinkStateManager extends Disposable {
     const idleAt = win.performance.now() + RendererConstants.CURSOR_BLINK_IDLE_TIMEOUT;
     let idleTimeout: number | undefined;
     const interval = win.setInterval(() => {
-      // Orca: typing often restarts the interval before the idle timer is needed.
+      // Kairo: typing often restarts the interval before the idle timer is needed.
       if (idleTimeout === undefined) {
         const remaining = idleAt - win.performance.now();
         if (remaining <= 0) {

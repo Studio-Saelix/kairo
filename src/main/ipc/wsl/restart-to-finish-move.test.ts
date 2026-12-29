@@ -84,7 +84,7 @@ it('gives the other windows back when one has to ask about its files', async () 
   expect(electron.quit).toHaveBeenCalledOnce()
 })
 
-it('tells surviving terminals that Orca comes back before it quits', async () => {
+it('tells surviving terminals that Kairo comes back before it quits', async () => {
   let written = (): void => {}
   electron.announce.mockReturnValue(new Promise<void>((resolve) => (written = resolve)))
   const main = openWindow()

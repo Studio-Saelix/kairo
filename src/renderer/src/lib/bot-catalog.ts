@@ -292,7 +292,7 @@ export async function createBot(
     params,
     options
   )
-  // Why: "this computer" in Orca Web is its one server, and that server lists the bot.
+  // Why: "this computer" in Kairo Web is its one server, and that server lists the bot.
   const serverId =
     hostId === LOCAL_EXECUTION_HOST_ID
       ? getPairedWebClientEnvironmentId(useAppStore.getState())

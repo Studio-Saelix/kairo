@@ -70,7 +70,7 @@ const discord = createConnectorHostState<BotDiscordView>({
   loading: { status: 'loading' },
   ask: askDiscord,
   connector: 'discord',
-  // Done once linked, with Orca in every server a bot answers in.
+  // Done once linked, with Kairo in every server a bot answers in.
   setupOf: (view, hostId) => {
     if (view.status !== 'ready') {
       return view.status === 'off' ? 'done' : 'unfinished'

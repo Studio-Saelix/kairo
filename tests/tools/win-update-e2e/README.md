@@ -69,14 +69,14 @@ protect a developer's machine; a clean CI/VM is unaffected by them:
 
 - **Pre-existing app process → hard refusal.** If an Orca _app_ process (not a
   daemon) is already running from any folder, the run aborts and prints the
-  offending PIDs, in isolated mode too. The uninstaller force-kills every `Orca.exe`
+  offending PIDs, in isolated mode too. The uninstaller force-kills every `Kairo.exe`
   and `orca-terminal-daemon.exe` of the current user by name, not by folder
   (`customUnInstall` in `config/nsis/orca-installer-hooks.nsh`).
 - **Pre-existing terminal daemon → hard refusal when teardown will uninstall.** A
   daemon running as one of those two names would be killed with its terminals. With
   `--keep-install` or `--allow-existing-install` over an existing install (default
   mode only), teardown does not uninstall, so this is only a warning.
-- **These checks run once, at the start.** Do not start another Orca on the same
+- **These checks run once, at the start.** Do not start another Kairo on the same
   account during a run: teardown would kill it.
 - **Pre-existing install → refusal unless `--allow-existing-install`.** If an
   Kairo install already exists under `%LOCALAPPDATA%\Programs`, the run refuses,
@@ -116,7 +116,7 @@ override for the install _directory_ (`node_modules/app-builder-lib/templates/ns
 path must be absolute and **spaces-free** (validated by `validateInstallDir`). The
 installer's kill-sweep only matches processes under its own `$INSTDIR`, but the
 uninstall of the registered install described above still reaches that install, and
-the teardown uninstall kills Orca processes by name (see [Safety](#safety)).
+the teardown uninstall kills Kairo processes by name (see [Safety](#safety)).
 
 **Why registry/shortcut backup-restore exists.** `/D` relocates _files only_.
 Regardless of `/D`, the installer writes `InstallLocation` + the uninstall entry to

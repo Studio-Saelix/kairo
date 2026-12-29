@@ -50,13 +50,13 @@ function readAs(
 describe('bots.request.outcome', () => {
   it('refuses an agent over a paired device', () => {
     const agent = { kind: 'paired-device', deviceId: 'desktop_b', agent: true } as const
-    expect(() => readAs(agent)).toThrow('Bot requests are read in Orca.')
+    expect(() => readAs(agent)).toThrow('Bot requests are read in Kairo.')
     expect(() =>
       BOT_REQUEST_OUTCOME_METHOD.handler(
         { messageId: 'msg_1', onClient: true },
         contextFor(dbFor(null), agent)
       )
-    ).toThrow('Bot requests are read in Orca.')
+    ).toThrow('Bot requests are read in Kairo.')
   })
 
   it('marks delivered only once the request is admitted with its mail stored, not while pending or reserved', () => {

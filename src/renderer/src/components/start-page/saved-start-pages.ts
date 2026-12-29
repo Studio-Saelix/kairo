@@ -58,7 +58,7 @@ function writeEntry(name: string, page: StartPageState): void {
   try {
     localStorage.setItem(name, JSON.stringify({ ...page.draft, openedAt: page.openedAt }))
   } catch (error) {
-    console.warn('[start-page] a draft could not be saved; it lasts until Orca quits', error)
+    console.warn('[start-page] a draft could not be saved; it lasts until Kairo quits', error)
   }
 }
 

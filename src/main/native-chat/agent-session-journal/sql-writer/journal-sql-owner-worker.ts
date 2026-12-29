@@ -233,7 +233,7 @@ export function rejectPendingJournalSqlRequests(
   pending.clear()
 }
 
-/** Proven corruption or a newer Orca's schema stays kept; other pre-ready reopen failures release. */
+/** Proven corruption or a newer Kairo's schema stays kept; other pre-ready reopen failures release. */
 export function isPermanentJournalOpenFailure(error: unknown): boolean {
   const refusal = journalOpenRefusal(error)
   return (

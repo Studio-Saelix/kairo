@@ -30,7 +30,7 @@ async function untilServerAnswers(): Promise<void> {
   pendingReturn = null
 }
 
-/** Orca Web gets its page and chunks from the server. If that is down, waits for it and returns
+/** Kairo Web gets its page and chunks from the server. If that is down, waits for it and returns
  *  'returned'; 'slow' means it was up but took long to answer, so an import may have failed for that. */
 export async function waitForWebServer(): Promise<'up' | 'slow' | 'returned'> {
   if (!isWebClientLocation()) {

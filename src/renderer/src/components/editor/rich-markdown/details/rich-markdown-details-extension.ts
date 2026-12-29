@@ -216,7 +216,7 @@ const OrcaDetails = Details.extend({
           return parsed ? { 'data-orca-toggle': parsed } : {}
         }
       },
-      // The source tag had no Orca class; the HTML attribute carries that through copy and paste.
+      // The source tag had no Kairo class; the HTML attribute carries that through copy and paste.
       plain: {
         default: false,
         parseHTML: (element) => element.hasAttribute('data-orca-plain'),

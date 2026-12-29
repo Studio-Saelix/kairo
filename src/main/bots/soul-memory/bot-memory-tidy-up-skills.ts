@@ -21,7 +21,7 @@ export function ownSkillsText(skills: readonly BotOwnSkillText[]): string {
     })
     texts.push(...(left > 0 ? [`(${left} more skills are not shown.)`] : []))
   }
-  // A mark on every line, so text posing as Orca's label or a chat still reads as the skill's.
+  // A mark on every line, so text posing as Kairo's label or a chat still reads as the skill's.
   const lines = texts.join('\n\n').replace(/\r\n?/g, '\n')
   return lines && lines.replace(/^/gm, '| ')
 }

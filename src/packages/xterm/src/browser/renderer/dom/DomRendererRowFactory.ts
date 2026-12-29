@@ -181,7 +181,7 @@ export class DomRendererRowFactory {
       });
 
       // get chars to render for this cell
-      // Orca: concealed text and Kitty image cells draw as a space, so measure a space.
+      // Kairo: concealed text and Kitty image cells draw as a space, so measure a space.
       let chars = cell.isInvisible() ? WHITESPACE_CELL_CHAR : cell.getChars() || WHITESPACE_CELL_CHAR;
       if (chars === ' ' && (cell.isUnderline() || cell.isOverline())) {
         chars = '\xa0';
@@ -362,7 +362,7 @@ export class DomRendererRowFactory {
         bgColorMode = temp2;
       }
 
-      // Orca: a translucent terminal paints its backdrop once; an explicit background equal to the
+      // Kairo: a translucent terminal paints its backdrop once; an explicit background equal to the
       // default background is that backdrop, not an opaque fill. The buffer keeps the original color.
       if (!isInverse && this._optionsService.rawOptions.allowTransparency && isTranslucentDefaultBackground(bgColorMode, bg, colors)) {
         bg = 0;

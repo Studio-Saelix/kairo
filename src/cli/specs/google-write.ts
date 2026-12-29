@@ -61,7 +61,7 @@ export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['gmail', 'trash-draft'],
     summary: 'Move a draft to Trash',
-    usage: 'orca gmail trash-draft <gmail:draft:…> [--account <email>] [--json]',
+    usage: 'kairo gmail trash-draft <gmail:draft:…> [--account <email>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'ref', 'account'],
     positionalArgs: ['ref'],
     destructive: true,
@@ -69,7 +69,7 @@ export const GOOGLE_WRITE_COMMAND_SPECS: CommandSpec[] = [
       AS_OWNER,
       'Only for a draft the person wants gone, or one you made that a new one replaces. Gmail keeps it in Trash for 30 days; Move to Inbox there brings it back.'
     ],
-    examples: ['orca gmail trash-draft gmail:draft:r-123']
+    examples: ['kairo gmail trash-draft gmail:draft:r-123']
   },
   {
     path: ['gmail', 'archive'],

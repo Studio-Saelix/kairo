@@ -36,7 +36,7 @@ export type TerminalAgentTranscriptSource = {
   authority: number
 }
 
-/** Finds terminal agents by their Orca id: where one runs, its transcript, and a pane's own id. */
+/** Finds terminal agents by their Kairo id: where one runs, its transcript, and a pane's own id. */
 export class TerminalAgentDirectory {
   constructor(
     private readonly parts: {
@@ -66,7 +66,7 @@ export class TerminalAgentDirectory {
     const places: { paneKey: string; worktreeId?: string }[] = []
     for (const place of this.parts.agents.placesOf(id)) {
       // Canonical rows are never hydrated; a legacy row counts only once this runtime observed it,
-      // since a saved status (even Done) cannot prove its process survived Orca being closed.
+      // since a saved status (even Done) cannot prove its process survived Kairo being closed.
       // A sleeping row needs no such proof: it claims only a finished agent in a placed pane.
       const subject = place.canonical
         ? this.parts.canonicalStatus.subjectsByPane.get(place.paneKey)?.get(place.key)
@@ -97,7 +97,7 @@ export class TerminalAgentDirectory {
     return this.parts.agents.isTerminalIdentity(id)
   }
 
-  /** Orca ids this host linked to a provider's own session id; unavailable when this identity
+  /** Kairo ids this host linked to a provider's own session id; unavailable when this identity
    *  file can't answer that by index; undefined when the store cannot answer now. */
   async idsOfProviderSession(
     providerSessionId: string

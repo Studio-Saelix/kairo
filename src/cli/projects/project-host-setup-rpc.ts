@@ -106,7 +106,7 @@ export async function assertCliCanSetUpFolder(
     ) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'Running setup again can disable automatic Git detection for this folder. Update the Orca server to 1.4.317 or later and try again.'
+        'Running setup again can disable automatic Git detection for this folder. Update the Kairo server to 1.4.317 or later and try again.'
       )
     }
   }

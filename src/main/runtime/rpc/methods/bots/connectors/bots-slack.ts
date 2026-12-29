@@ -56,7 +56,7 @@ async function setUpSlackApp(
   expectedAccountId?: string
 ) {
   const { runtime } = context
-  // The owner's approval of Orca adds bots only for the owner: a teammate gets the bot's own link.
+  // The owner's approval of Kairo adds bots only for the owner: a teammate gets the bot's own link.
   const mayUseOrca = viaOrca === true && botShareScopeOf(context) === null
   const cloud = runtime.getConnectorCloud()
   const accountChanged = { ok: false as const, error: CONNECT_ACCOUNT_CHANGED }

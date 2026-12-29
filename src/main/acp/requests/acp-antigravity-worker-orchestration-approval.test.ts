@@ -117,7 +117,7 @@ describe('isAllowedAntigravityWorkerOrchestrationCommand', () => {
       'kairo orchestration task-update --from term_1 --note "Running checks (2/3)"',
       'kairo orchestration check --terminal term_1 --unread --json',
       'kairo orchestration check --dispatch disp_1 --terminal term_1',
-      'orca orchestration brief --dispatch disp_1',
+      'kairo orchestration brief --dispatch disp_1',
       '"/Applications/Kairo.app/Contents/Resources/bin/kairo" orchestration send --type worker_done --subject "Done" --body "Mentioned --pairing-code and --file in summary text" --task-id t1 --dispatch-id d1 --outcome succeeded'
     ]) {
       expect(await check(cmd, darwin), cmd).toBe(true)

@@ -1,8 +1,8 @@
 import type { PushNotification } from '@orca-cloud/push-contract/send-messages'
 
 const GENERAL_BODIES = {
-  finished: 'New reply. Open Orca to view.',
-  'needs-input': 'An agent needs your attention. Open Orca to view.'
+  finished: 'New reply. Open Kairo to view.',
+  'needs-input': 'An agent needs your attention. Open Kairo to view.'
 }
 
 // What may be saved of an alert. The host's text can quote a chat, and its IDs name folders,
@@ -17,7 +17,7 @@ export function savedNotification(notification: PushNotification): PushNotificat
     ...(sound !== undefined && { sound }),
     ...(kind && { kind }),
     agentState,
-    title: 'Orca',
-    body: agentState ? GENERAL_BODIES[agentState] : 'New notification. Open Orca to view.'
+    title: 'Kairo',
+    body: agentState ? GENERAL_BODIES[agentState] : 'New notification. Open Kairo to view.'
   }
 }

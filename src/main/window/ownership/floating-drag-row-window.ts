@@ -65,7 +65,7 @@ type FloatingRow = {
 let row: FloatingRow | null = null
 const shownListeners = createListenerSet()
 
-/** A drag picture may fail; Orca may not. Every way into this file runs in here, because an error would quit the app. */
+/** A drag picture may fail; Kairo may not. Every way into this file runs in here, because an error would quit the app. */
 function safely<T>(step: string, action: () => T): T | undefined {
   try {
     return action()
@@ -169,7 +169,7 @@ function openResponse(opener: WebContents): WindowOpenHandlerResponse | null {
       skipTaskbar: true,
       // Without this macOS pushes the window below the menu bar.
       enableLargerThanScreen: true,
-      // A panel already joins every space; setVisibleOnAllWorkspaces would also hide Orca's Dock icon.
+      // A panel already joins every space; setVisibleOnAllWorkspaces would also hide Kairo's Dock icon.
       type: 'panel',
       hiddenInMissionControl: true,
       webPreferences: { preload: undefined, webviewTag: false, zoomMode: 'isolated' }

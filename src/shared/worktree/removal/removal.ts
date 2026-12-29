@@ -28,7 +28,7 @@ export function unconfirmedCheckoutAtPathError(worktreePath: string): Error {
 }
 
 export const PARTIAL_WORKTREE_REMOVAL_WARNING =
-  'Orca moved this checkout aside and may already have deleted some files.'
+  'Kairo moved this checkout aside and may already have deleted some files.'
 export const LOCKED_WORKTREE_REMOVAL_PREFIX = 'Worktree is locked by Git.'
 const GIT_WORKTREE_LOCK_MESSAGE = 'cannot remove a locked working tree'
 
@@ -128,7 +128,7 @@ export const SUBMODULE_DIRTY_REMOVAL_DETAIL =
   'Worktree has uncommitted or untracked changes, and it contains submodules.'
 
 export const UNCHECKED_REMOVAL_PREFIX =
-  'Orca could not check this workspace for uncommitted changes or submodules, so it deleted nothing.'
+  'Kairo could not check this workspace for uncommitted changes or submodules, so it deleted nothing.'
 
 // Quotes Git's submodule rule because older clients offer Force Delete only for that text.
 export const UNCHECKED_REMOVAL_REFUSAL = `${UNCHECKED_REMOVAL_PREFIX} Force deletes everything in its folder, including uncommitted changes and submodule work that was never pushed. If it has submodules, Git needs force too (working trees containing submodules cannot be moved or removed).`

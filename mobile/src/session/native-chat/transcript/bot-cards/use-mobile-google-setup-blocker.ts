@@ -111,7 +111,7 @@ export function useMobileGoogleSetupBlocker(
       copiedFor === blocker.kind
         ? t('chat.botCards.google.copied', 'Copied. Send it to your Google admin.')
         : elsewhere
-          ? t('chat.botCards.google.action.orOnComputer', '{{action}} in Orca on your computer', {
+          ? t('chat.botCards.google.action.orOnComputer', '{{action}} in Kairo on your computer', {
               action: googleSetupActionText(t, locale, elsewhere)
             })
           : null,

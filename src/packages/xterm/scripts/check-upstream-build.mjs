@@ -14,7 +14,7 @@ import { buildBundles } from './build-bundles.mjs'
 import { checkOutUpstream, PACKAGE_DIR, readUpstream } from './upstream-checkout.mjs'
 import { BUNDLE_FILES } from './xterm-bundles.mjs'
 
-/** The published bundles end with a link to source maps that Orca does not build. */
+/** The published bundles end with a link to source maps that Kairo does not build. */
 function withoutSourceMapLink(source) {
   return source.replace(/\r?\n\/\/# sourceMappingURL=[^\r\n]+(\r?\n)?$/, (_, end = '') => end)
 }
@@ -50,7 +50,7 @@ async function downloadPublished(directory, { name, version }) {
 }
 
 /**
- * Builds untouched upstream source with Orca's tools and compares it with what upstream published.
+ * Builds untouched upstream source with Kairo's tools and compares it with what upstream published.
  * A TypeScript, webpack, terser or esbuild update that changes the bundles fails here.
  */
 async function checkUpstreamBuild(work) {
@@ -81,7 +81,7 @@ async function checkUpstreamBuild(work) {
   }
   if (different.length > 0) {
     throw new Error(
-      `Orca's tools no longer reproduce xterm's published bundles:\n  ${different.join('\n  ')}`
+      `Kairo's tools no longer reproduce xterm's published bundles:\n  ${different.join('\n  ')}`
     )
   }
   console.log(

@@ -15,7 +15,7 @@ export function isBotGroupLimitRow({ body }: AgentJournalRenderItem): boolean {
 /** Whether the limit gave no time it ends at. */
 export type BotGroupLimitTurn = { turnItemId: string; resetUnknown: boolean }
 
-/** The member turn a usage limit ended, until Orca carries its answer on. */
+/** The member turn a usage limit ended, until Kairo carries its answer on. */
 export function botGroupLimitTurn(
   items: readonly AgentJournalRenderItem[]
 ): BotGroupLimitTurn | null {

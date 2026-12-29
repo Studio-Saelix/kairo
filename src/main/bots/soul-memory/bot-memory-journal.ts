@@ -23,7 +23,7 @@ export type JournalItem = Pick<BotItem, 'number' | 'title' | 'status' | 'links'>
 
 const ASKER_SOURCE_NAMES: Record<BotRequestPerson['source'], string> = {
   ...CONNECTOR_SOURCE_NAMES,
-  orca: 'Orca'
+  orca: 'Kairo'
 }
 
 /** The label a close for someone other than the owner carries, so the journal never reads as the

@@ -39,7 +39,7 @@ export const HOST_COPY = {
   noMergeInProgress: 'There is no merge in progress.',
   rebaseStateChanged: 'Rebase state changed while checking.',
   workspacePortInvalidTarget: 'Invalid process or port.',
-  workspacePortCannotStopSelf: 'Orca cannot stop its own process.',
+  workspacePortCannotStopSelf: 'Kairo cannot stop its own process.',
   workspacePortOwnershipTimeout: 'Port ownership verification timed out. Rescan and try again.',
   workspacePortNotListening: 'The port is no longer listening.',
   workspacePortLocalOwnedOnly: 'Only workspace-owned local processes can be stopped here.',
@@ -70,7 +70,7 @@ export type GitHostCopyCode = Extract<
   'gitAmInProgress' | 'noMergeInProgress' | 'rebaseStateChanged'
 >
 
-/** Orca's own refusals to stop a workspace port; the OS's message never carries a code. */
+/** Kairo's own refusals to stop a workspace port; the OS's message never carries a code. */
 export type WorkspacePortHostCopyCode = Extract<HostCopyCode, `workspacePort${string}`>
 
 /** A commit or merge result: `error` stays English for older readers and logs. */

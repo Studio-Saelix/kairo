@@ -38,6 +38,6 @@ export async function answerByTyping<C extends { promptId: string }>(input: {
     }
     return accepted
   }
-  await input.say("Couldn't confirm your answer. Check the question in Orca.")
+  await input.say("Couldn't confirm your answer. Check the question in Kairo.")
   return true
 }

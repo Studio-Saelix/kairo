@@ -1,5 +1,5 @@
 // A pane on another computer's WSL host, through main's real idle gate: only the user starts a host
-// Orca stopped idle, and a Reconnect the host refuses says why instead of retrying.
+// Kairo stopped idle, and a Reconnect the host refuses says why instead of retrying.
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest'
 import { toRemoteRuntimePtyId } from '../../../src/shared/remote-runtime/remote-runtime-pty-id'
 import {

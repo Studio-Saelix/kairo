@@ -144,7 +144,7 @@ export async function findTrackedPushTargetRemoteUrl(
   return presentRefs.length ? targetUrl : null
 }
 
-// Only Orca-owned remotes may drop existing fetch rules or change tag handling.
+// Only Kairo-owned remotes may drop existing fetch rules or change tag handling.
 export async function trackReusedForkBranch(
   execGit: GitRemoteExec,
   repoPath: string,

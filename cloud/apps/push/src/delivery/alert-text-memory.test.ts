@@ -33,7 +33,7 @@ const TABLES = [
   'push_event_recipients',
   'push_delivery_batches'
 ]
-const GENERAL = { title: 'Orca', body: 'New reply. Open Orca to view.' }
+const GENERAL = { title: 'Kairo', body: 'New reply. Open Kairo to view.' }
 
 const alert = (seq: number, overrides: Partial<PushNotification> = {}): PushNotification => ({
   ...notification(seq),

@@ -176,16 +176,16 @@
       "addErrors": {
         "alreadyAdded": "{{distro}} 已是主機。",
         "distroStopped": "讀取清單後，{{distro}} 已停止。選擇「啟動並新增」以啟動它。",
-        "distroStoppedInSetUp": "{{distro}} 在 Orca 設定期間停止了。再次新增即可啟動它。",
+        "distroStoppedInSetUp": "{{distro}} 在 Kairo 設定期間停止了。再次新增即可啟動它。",
         "distroUnverifiable": "WSL 沒有回應 {{distro}} 是否正在執行。請重新整理清單，或從對話框新增，系統會視需要啟動它。",
-        "distroListUnavailable": "Windows 沒有向 Orca 提供已安裝的 WSL 發行版清單。請稍後再試。",
+        "distroListUnavailable": "Windows 沒有向 Kairo 提供已安裝的 WSL 發行版清單。請稍後再試。",
         "wsl1": "{{distro}} 使用 WSL 1，Kairo 已不再支援。請在 Windows 終端機中使用以下命令將其轉換為 WSL 2：{{command}}",
         "notRegistered": "{{distro}} 不是已安裝的 WSL 發行版。請在 Windows 終端機中執行 {{command}} 查看已安裝的發行版，或重新安裝它後再試一次。",
         "sshManaged": "{{distro}} 已在為「{{server}}」執行 Kairo 伺服器，此電腦透過 SSH 存取該伺服器。請先移除該伺服器；目前尚不支援將其移轉為 WSL 主機。",
-        "nodeDownload": "Orca 無法為 {{distro}} 主機下載 Node.js。請檢查網路或代理，或設定 Node.js 下載鏡像站。",
-        "nodeDownloadMirrorTried": "Orca 無法為 {{distro}} 主機下載 Node.js，使用你設定的 Node.js 下載鏡像站也同樣失敗。請檢查網路或代理以及鏡像站設定。",
-        "diskFull": "{{distro}} 沒有足夠的可用磁碟空間供 Orca 伺服器使用。請釋放 {{distro}} 中的空間，然後重試。",
-        "nodeDownloadNoMirror": "Orca 無法為 {{distro}} 主機下載 Node.js。請檢查網路或代理，然後重試。"
+        "nodeDownload": "Kairo 無法為 {{distro}} 主機下載 Node.js。請檢查網路或代理，或設定 Node.js 下載鏡像站。",
+        "nodeDownloadMirrorTried": "Kairo 無法為 {{distro}} 主機下載 Node.js，使用你設定的 Node.js 下載鏡像站也同樣失敗。請檢查網路或代理以及鏡像站設定。",
+        "diskFull": "{{distro}} 沒有足夠的可用磁碟空間供 Kairo 伺服器使用。請釋放 {{distro}} 中的空間，然後重試。",
+        "nodeDownloadNoMirror": "Kairo 無法為 {{distro}} 主機下載 Node.js。請檢查網路或代理，然後重試。"
       },
       "statusDetails": {
         "runningListUnavailable": "Windows 未回報此發行版是否正在執行。",
@@ -203,27 +203,27 @@
         "restartGaveUp_one": "嘗試 {{count}} 次後仍無法重新啟動 {{distro}} 中的 Kairo 伺服器",
         "installLockWait_one": "正在等待此發行版中的另一個 Kairo 安裝完成。若未完成，Kairo 將在約 {{count}} 分鐘後接手。",
         "installLockWaitGivesUp_one": "正在等待此發行版中的另一個 Kairo 安裝完成。若未完成，Kairo 將在約 {{count}} 分鐘後停止等待。",
-        "downloadingNode": "正在下載 Orca 伺服器所需的 Node.js。網路較慢時可能需要幾分鐘。",
-        "downloadingNodeSized": "正在下載 Orca 伺服器所需的 Node.js（{{mb}} MB）。網路較慢時可能需要幾分鐘。",
-        "setAsideServerRunning": "{{distro}} 中仍有一個 Orca 伺服器在執行（行程 {{pid}}）。請關閉其他所有連線到 {{distro}} 的 Orca。如果伺服器仍在執行，請在 {{distro}} 中使用 `kill {{pid}}` 將其停止。這也會結束其開啟的終端機和代理程式。然後再試一次。",
+        "downloadingNode": "正在下載 Kairo 伺服器所需的 Node.js。網路較慢時可能需要幾分鐘。",
+        "downloadingNodeSized": "正在下載 Kairo 伺服器所需的 Node.js（{{mb}} MB）。網路較慢時可能需要幾分鐘。",
+        "setAsideServerRunning": "{{distro}} 中仍有一個 Kairo 伺服器在執行（行程 {{pid}}）。請關閉其他所有連線到 {{distro}} 的 Kairo。如果伺服器仍在執行，請在 {{distro}} 中使用 `kill {{pid}}` 將其停止。這也會結束其開啟的終端機和代理程式。然後再試一次。",
         "setAsidePortHere": "{{distro}} 中的某個程式正在使用連接埠 {{port}}。請將其關閉，然後再試一次。",
         "setAsidePortOtherDistro": "另一個 WSL 發行版中的某個程式正在使用連接埠 {{port}}。請將其關閉，然後再試一次。",
         "setAsidePortInUse": "{{distro}} 或另一個 WSL 發行版中的某個程式正在使用連接埠 {{port}}。請將其關閉，然後再試一次。",
-        "setAsideHolderUnproven": "Orca 無法確認上一個使用此資料的伺服器已停止。請關閉其他所有連線到 {{distro}} 的 Orca，然後再試一次。",
-        "setAsideOtherDisk": "{{distro}} 的 Orca 資料位於另一個發行版可能正在使用的獨立磁碟上。請將 {{folder}} 移到該發行版自己的磁碟，然後再試一次。",
-        "setAsideNoNetworkList": "Orca 無法檢查 {{distro}}：無法讀取其網路連線。未變更任何內容。如果問題仍然存在，請嘗試在 Windows 中執行 `wsl --shutdown`，然後重新連線。這也會停止所有其他發行版和 Docker Desktop。",
-        "setAsideNoProcessList": "Orca 無法檢查 {{distro}}：無法讀取其執行中的程式。未變更任何內容。如果問題仍然存在，請嘗試在 Windows 中執行 `wsl --shutdown`，然後重新連線。這也會停止所有其他發行版和 Docker Desktop。",
-        "setAsideContainer": "Orca 無法檢查 {{distro}}：Orca 也在其中的容器裡執行。未變更任何內容。請在容器中將其關閉，然後再試一次。",
-        "setAsideUnanswered": "Orca 無法檢查 {{distro}}：先前的伺服器沒有給出明確的回應。未變更任何內容。請在其他所有連線到 {{distro}} 的位置關閉 Orca，然後再試一次。如果問題仍然存在，請在 Windows 中執行 `wsl --shutdown`，然後重新連線。這也會停止所有其他發行版和 Docker Desktop。",
-        "setAsideMoveFailed": "Orca 無法檢查 {{distro}}：無法移動舊檔案。未變更任何內容。請確認其磁碟未滿且不是唯讀，然後再試一次。",
-        "setAsideUnfinished": "Orca 無法檢查 {{distro}}：檢查期間發生了變化。未變更任何內容。請再試一次。"
+        "setAsideHolderUnproven": "Kairo 無法確認上一個使用此資料的伺服器已停止。請關閉其他所有連線到 {{distro}} 的 Kairo，然後再試一次。",
+        "setAsideOtherDisk": "{{distro}} 的 Kairo 資料位於另一個發行版可能正在使用的獨立磁碟上。請將 {{folder}} 移到該發行版自己的磁碟，然後再試一次。",
+        "setAsideNoNetworkList": "Kairo 無法檢查 {{distro}}：無法讀取其網路連線。未變更任何內容。如果問題仍然存在，請嘗試在 Windows 中執行 `wsl --shutdown`，然後重新連線。這也會停止所有其他發行版和 Docker Desktop。",
+        "setAsideNoProcessList": "Kairo 無法檢查 {{distro}}：無法讀取其執行中的程式。未變更任何內容。如果問題仍然存在，請嘗試在 Windows 中執行 `wsl --shutdown`，然後重新連線。這也會停止所有其他發行版和 Docker Desktop。",
+        "setAsideContainer": "Kairo 無法檢查 {{distro}}：Kairo 也在其中的容器裡執行。未變更任何內容。請在容器中將其關閉，然後再試一次。",
+        "setAsideUnanswered": "Kairo 無法檢查 {{distro}}：先前的伺服器沒有給出明確的回應。未變更任何內容。請在其他所有連線到 {{distro}} 的位置關閉 Kairo，然後再試一次。如果問題仍然存在，請在 Windows 中執行 `wsl --shutdown`，然後重新連線。這也會停止所有其他發行版和 Docker Desktop。",
+        "setAsideMoveFailed": "Kairo 無法檢查 {{distro}}：無法移動舊檔案。未變更任何內容。請確認其磁碟未滿且不是唯讀，然後再試一次。",
+        "setAsideUnfinished": "Kairo 無法檢查 {{distro}}：檢查期間發生了變化。未變更任何內容。請再試一次。"
       },
       "setAside": {
         "button": "將舊伺服器檔案移到一旁…",
         "accessibleLabel": "將 {{distro}} 中的舊伺服器檔案移到一旁…",
-        "needed": "Orca 無法確定 {{distro}} 中先前的伺服器是否已停止。",
+        "needed": "Kairo 無法確定 {{distro}} 中先前的伺服器是否已停止。",
         "title": "將舊伺服器檔案移到一旁？",
-        "description": "Orca 無法確定 {{distro}} 中先前的伺服器是否已停止。如果已停止，Orca 會將該伺服器遺留的檔案移到一旁並連線。不會刪除任何內容，也不會停止任何執行中的項目。",
+        "description": "Kairo 無法確定 {{distro}} 中先前的伺服器是否已停止。如果已停止，Kairo 會將該伺服器遺留的檔案移到一旁並連線。不會刪除任何內容，也不會停止任何執行中的項目。",
         "cancel": "取消",
         "action": "移到一旁並連線"
       }
@@ -326,11 +326,11 @@
       "existingWhy": "{{distro}} 已作為主機執行，因此 Git、檔案和終端機將在 Linux 中原生執行，而不是透過 Windows 檔案共用。",
       "existingAccept": "新增到主機",
       "foldersNotAdded_other": "未新增 {{count}} 個 WSL 資料夾",
-      "foldersNotAddedWhy": "請逐一新增它們。Orca 接著會為每個資料夾提供主機。",
+      "foldersNotAddedWhy": "請逐一新增它們。Kairo 接著會為每個資料夾提供主機。",
       "hostOnlyExistingTitle": "在 {{distro}} 主機上新增此資料夾",
-      "hostOnlyExistingWhy": "Orca 不再從 Windows 開啟 WSL 資料夾。",
+      "hostOnlyExistingWhy": "Kairo 不再從 Windows 開啟 WSL 資料夾。",
       "hostOnlyTitle": "將 {{distro}} 作為主機執行以新增此資料夾",
-      "hostOnlyWhy": "Orca 不再從 Windows 開啟 WSL 資料夾。在主機上，Git、檔案與終端機會在 Linux 中執行。"
+      "hostOnlyWhy": "Kairo 不再從 Windows 開啟 WSL 資料夾。在主機上，Git、檔案與終端機會在 Linux 中執行。"
     },
     "hiddenProjects": {
       "hidden": "已隱藏 {{name}}",
@@ -414,7 +414,7 @@
     },
     "botWindow": {
       "offlineNotice": "主機已離線。重新連線前無法執行操作。",
-      "hostFullNotice": "{{bot}} 的電腦已達到連線上限。Orca 會繼續嘗試連線。",
+      "hostFullNotice": "{{bot}} 的電腦已達到連線上限。Kairo 會繼續嘗試連線。",
       "offlineBot": "離線 bot"
     },
     "agentMarkStack": {
@@ -478,7 +478,7 @@
       "explanationUpdated": "Kairo 會略過與裝置綁定的 Google Cookie。若登入有問題，請清除目前設定檔中的 Google Cookie，再重新登入。其他網站會保持登入狀態。"
     },
     "loadFailure": {
-      "addressNotConfirmed": "Orca 無法確認伺服器是否已開啟此位址。",
+      "addressNotConfirmed": "Kairo 無法確認伺服器是否已開啟此位址。",
       "connectionNotSecure": "連線不安全",
       "cantReachHost": "無法存取 {{value0}}",
       "cantLoadPage": "無法載入此頁面",
@@ -1887,7 +1887,7 @@
       "search": {
         "duration": "持續時間"
       },
-      "runtimeWhere": "選擇 Orca 要在哪裡尋找並啟動代理程式。"
+      "runtimeWhere": "選擇 Kairo 要在哪裡尋找並啟動代理程式。"
     },
     "followSymlinkedDirectoriesKeywords": {
       "symlink": "符號連結",
@@ -2136,7 +2136,7 @@
         "chatFrom": "{{chat}} · 來自 {{source}}",
         "kept": "Kairo · {{chat}} 已覆寫",
         "owner": "你，在設定中",
-        "cli": "來自 Orca CLI",
+        "cli": "來自 Kairo CLI",
         "bot": "忘記 · 來自 {{chat}}",
         "undo": "復原",
         "tidyUp": "整理 · 復原會還原它對 MEMORY.md 的所有變更",
@@ -2319,7 +2319,7 @@
           "urlPlaceholder": "https://example.com/mcp",
           "transport": "Streamable HTTP · localhost 指的是這個 bot 所在的電腦。",
           "headers": "標頭",
-          "authHint": "如果需要透過瀏覽器登入，Orca 檢查伺服器後會顯示「登入」按鈕。",
+          "authHint": "如果需要透過瀏覽器登入，Kairo 檢查伺服器後會顯示「登入」按鈕。",
           "executable": "執行檔",
           "commandPlaceholder": "npx",
           "args": "引數",
@@ -2339,7 +2339,7 @@
           "disclosure": "編輯詳細資料",
           "nameTaken": "名為 {{name}} 的工具已存在。請換一個名稱。",
           "useName": "使用 {{name}}",
-          "commandWarning": "此命令會在這台電腦上這個 bot 的主資料夾中執行。新增或儲存工具時，Orca 也可能會執行它，確認工具能否正常運作。請只新增你信任的軟體。",
+          "commandWarning": "此命令會在這台電腦上這個 bot 的主資料夾中執行。新增或儲存工具時，Kairo 也可能會執行它，確認工具能否正常運作。請只新增你信任的軟體。",
           "cancel": "取消",
           "saving": "儲存中…",
           "save": "儲存變更",
@@ -2358,7 +2358,7 @@
           "unconfirmed": "未確認",
           "checkAgain": "重新檢查",
           "executionContextOnHost": "{{agent}} · {{host}}",
-          "commandWarningOnHost": "此命令會在 {{host}} 上這個 bot 的主資料夾中執行。新增或儲存工具時，Orca 也可能會執行它，確認工具能否正常運作。請只新增你信任的軟體。",
+          "commandWarningOnHost": "此命令會在 {{host}} 上這個 bot 的主資料夾中執行。新增或儲存工具時，Kairo 也可能會執行它，確認工具能否正常運作。請只新增你信任的軟體。",
           "hideValue": "隱藏值",
           "showValue": "顯示值"
         },
@@ -2764,7 +2764,7 @@
         "restartIdle_one": "重新啟動 {{count}} 個閒置工作階段"
       },
       "fileAgent": {
-        "terminalsWait": "尚無法在 {{agent}} 終端機中使用，需允許 Orca 編輯其 MCP 檔案",
+        "terminalsWait": "尚無法在 {{agent}} 終端機中使用，需允許 Kairo 編輯其 MCP 檔案",
         "title": "要讓 Kairo 編輯 {{agent}} 的 MCP 檔案嗎？",
         "line": "Kairo 會在 {{agent}} 的設定（{{file}}）中管理其伺服器，並保留你的項目。",
         "allow": "允許"
@@ -2927,8 +2927,8 @@
       "settingsFile": {
         "edit": "編輯檔案",
         "footer": "可攜式偏好設定儲存在 <path />。",
-        "unreadable": "Orca 無法讀取此檔案，因此會繼續使用先前的設定。",
-        "unwritable": "Orca 無法將變更儲存到此檔案。",
+        "unreadable": "Kairo 無法讀取此檔案，因此會繼續使用先前的設定。",
+        "unwritable": "Kairo 無法將變更儲存到此檔案。",
         "pending": "你在這裡所做的變更會儲存在這台電腦上。",
         "invalid": "下列設定的值無效，因此未套用：{{keys}}",
         "ignored": "無法透過此檔案指定下列設定：{{keys}}",
@@ -3545,7 +3545,7 @@
       },
       "shallowCloneRepack": {
         "title": "整理淺層複製中的 Git 儲存空間",
-        "description": "當只含部分歷史記錄的複製累積過多 Git pack 檔案時將其合併，讓 Git 維持快速。Orca 已對完整複製執行此操作。需要 Git 2.56 或更新版本。",
+        "description": "當只含部分歷史記錄的複製累積過多 Git pack 檔案時將其合併，讓 Git 維持快速。Kairo 已對完整複製執行此操作。需要 Git 2.56 或更新版本。",
         "kw": {
           "git": "git",
           "repack": "repack",
@@ -3555,8 +3555,8 @@
       },
       "macTerminalHostIdentity": {
         "title": "保持終端機的區域網路存取",
-        "description": "防止 Orca 更新或當機後，這部 Mac 上的終端機無法存取區域網路。",
-        "copy": "關閉此設定時，Orca 更新或終端機服務當機後，這部 Mac 上的終端機可能無法存取區域網路（「No route to host」）。開啟或關閉後，需要重新啟動終端機服務才會生效。重新啟動會結束執行中的工作階段；僅結束 Orca 並不夠。",
+        "description": "防止 Kairo 更新或當機後，這部 Mac 上的終端機無法存取區域網路。",
+        "copy": "關閉此設定時，Kairo 更新或終端機服務當機後，這部 Mac 上的終端機可能無法存取區域網路（「No route to host」）。開啟或關閉後，需要重新啟動終端機服務才會生效。重新啟動會結束執行中的工作階段；僅結束 Kairo 並不夠。",
         "restartBanner": "重新啟動終端機服務以套用變更。這會結束執行中的工作階段。",
         "restart": "重新啟動終端機",
         "kw": {
@@ -3905,8 +3905,8 @@
             "gitStatusUnavailableOlderPeer": "Kairo 無法判斷此次 Git 狀態檢查失敗所對應的主機。請更新已連線且版本較舊的對等端，或從對應主機的側邊欄或專案清單中刪除此工作區。",
             "forceNeedsApproval": "在強制刪除該工作區之前，請檢查並確認該工作區。",
             "agentStartedSinceConfirmation": "此工作區有代理程式正在執行。請再次嘗試刪除工作區，以確認是否停止代理程式。",
-            "hostCollisionUpdateNamedServer": "此工作區存在於多台主機的相同路徑上。請更新 {{server}} 上的 Orca，才能安全移除此工作區。",
-            "hostCollisionUpdateServer": "此工作區存在於多台主機的相同路徑上。請更新已配對伺服器上的 Orca，才能安全移除此工作區。"
+            "hostCollisionUpdateNamedServer": "此工作區存在於多台主機的相同路徑上。請更新 {{server}} 上的 Kairo，才能安全移除此工作區。",
+            "hostCollisionUpdateServer": "此工作區存在於多台主機的相同路徑上。請更新已配對伺服器上的 Kairo，才能安全移除此工作區。"
           }
         },
         "worktrees": {
@@ -3937,8 +3937,8 @@
           "localBaseRefRefreshDisableTooltip": "停止檢查 {{value0}}",
           "localBaseRefClose": "關閉",
           "localBaseRefShallowTitle": "無法更新本機 {{value0}}",
-          "localBaseRefShallowReason": "此存放庫的歷史記錄只下載了一部分。下載其餘部分後，Orca 就能讓 {{value0}} 保持最新。",
-          "localBaseRefShallowDetail": "新工作區不受影響。下載會在終端機中執行，大型存放庫可能需要一些時間。下次建立工作區時，Orca 會再次嘗試更新 {{value0}}。",
+          "localBaseRefShallowReason": "此存放庫的歷史記錄只下載了一部分。下載其餘部分後，Kairo 就能讓 {{value0}} 保持最新。",
+          "localBaseRefShallowDetail": "新工作區不受影響。下載會在終端機中執行，大型存放庫可能需要一些時間。下次建立工作區時，Kairo 會再次嘗試更新 {{value0}}。",
           "localBaseRefUnshallow": "下載",
           "localBaseRefUnshallowTooltip": "在終端機中執行 {{value0}}",
           "localBaseRefUnshallowFailed": "無法為此工作區開啟終端機",
@@ -4032,7 +4032,7 @@
           "removeProjectHostUnreachable": "無法連線至此專案的伺服器。可立即從這台電腦移除，Kairo 會在伺服器重新連線後將專案從伺服器移除。",
           "removeProjectLocallyNow": "立即從這台電腦移除",
           "removeProjectHostDisconnected": "此專案的伺服器已中斷連線。可立即從這台電腦移除，重新連線後 Kairo 會將專案從伺服器移除。",
-          "actionNotLoaded": "請再試一次。如果仍然失敗，請重新啟動 Orca。"
+          "actionNotLoaded": "請再試一次。如果仍然失敗，請重新啟動 Kairo。"
         },
         "settings": {
           "e12dab333b": "切換伺服器失敗"
@@ -4860,7 +4860,7 @@
           "antigravityNoQuotaReported": "無法取得 Antigravity 用量。Antigravity CLI 未回報配額。",
           "antigravityNoQuotaReportedExit": "無法取得 Antigravity 用量。Antigravity CLI 未回報配額（結束代碼 {{code}}）。",
           "antigravitySignedOut": "無法取得 Antigravity 用量。請使用 `agy` 登入，以回報這個帳戶的配額。",
-          "antigravityAccountUnconfirmed": "無法取得 Antigravity 用量。Orca 無法確認這份用量屬於哪個帳戶。請重新整理用量後再試一次。",
+          "antigravityAccountUnconfirmed": "無法取得 Antigravity 用量。Kairo 無法確認這份用量屬於哪個帳戶。請重新整理用量後再試一次。",
           "antigravityRefreshCancelled": "已取消重新整理 Antigravity 用量。",
           "antigravityCliTooOld": "Antigravity 用量需要 agy {{minVersion}} 或更新版本（目前為 {{detectedVersion}}）。請更新 agy CLI，以在狀態列中顯示配額。",
           "antigravityCliVersionUnreadable": "無法取得 Antigravity 用量，因為無法讀取 agy CLI 版本。請將 agy 更新至 {{minVersion}} 或更新版本。",
@@ -7494,7 +7494,7 @@
           "nativeChatCliFork": {
             "cannotOpenInCli": "無法在 CLI 中開啟此工作階段。",
             "queuedPromptsTitle": "佇列中的提示詞不會移至終端機",
-            "queuedPromptsDescription_one": "此聊天的佇列中有 {{count}} 則提示詞。終端機工作階段無法帶走 Orca 的提示詞佇列，這則提示詞會留在聊天中，之後仍可能在聊天中執行。",
+            "queuedPromptsDescription_one": "此聊天的佇列中有 {{count}} 則提示詞。終端機工作階段無法帶走 Kairo 的提示詞佇列，這則提示詞會留在聊天中，之後仍可能在聊天中執行。",
             "queuedPromptsDescription_other": "此聊天的佇列中有 {{count}} 則提示詞。終端機工作階段無法帶走 Kairo 的提示詞佇列，這些提示詞會留在聊天中，之後仍可能在聊天中執行。",
             "queuedPromptsUnknownDescription": "Kairo 無法確認此聊天的佇列中是否有提示詞。終端機工作階段無法帶走 Kairo 的提示詞佇列，佇列中的提示詞會留在聊天中，之後仍可能在聊天中執行。"
           },
@@ -7542,7 +7542,7 @@
             "1fbc51cc77": "隱藏寵物",
             "petFallbackLabel": "寵物",
             "petHiddenLabel": "{{pet}} 已隱藏",
-            "showOutsideWindow": "顯示在 Orca 視窗外",
+            "showOutsideWindow": "顯示在 Kairo 視窗外",
             "outsideUnavailable": "Wayland 不支援"
           },
           "PortsStatusSegment": {
@@ -7938,7 +7938,7 @@
             "mistralVibe": {
               "refresh": {
                 "label": "執行 Vibe 以重新整理",
-                "message": "請在執行 Orca 的電腦上開啟終端機，執行 vibe 並等待它啟動，然後重新整理用量。"
+                "message": "請在執行 Kairo 的電腦上開啟終端機，執行 vibe 並等待它啟動，然後重新整理用量。"
               }
             }
           },
@@ -8959,7 +8959,7 @@
         },
         "managedRemoval": {
           "hostOwns": "此技能現由 {{distro}} 主機管理。請在該主機上移除。",
-          "recordUnreadable": "Orca 無法讀取此安裝記錄：{{path}}。請關閉正在使用此檔案的程式，或修復檔案權限。如果仍無法解決，請刪除上述路徑的檔案。之後 Orca 就不會再列出此檔案所屬的技能，但會保留該技能的檔案。",
+          "recordUnreadable": "Kairo 無法讀取此安裝記錄：{{path}}。請關閉正在使用此檔案的程式，或修復檔案權限。如果仍無法解決，請刪除上述路徑的檔案。之後 Kairo 就不會再列出此檔案所屬的技能，但會保留該技能的檔案。",
           "removed": "已移除 {{removed}} 個。",
           "removedPreserved_other": "已移除 {{removed}} 個 · 已保留 {{count}} 個已修改的技能。",
           "removedPreserved_one": "已移除 {{removed}} 個 · 已保留 {{count}} 個已修改的技能。"
@@ -9855,13 +9855,13 @@
               "0899ebdb28": "Git 已經忘記了這個工作區，但它的目錄仍然在磁碟上。使用強制刪除來刪除孤立目錄。",
               "locked": "此工作區被 Git 鎖定。請在其存放庫中執行 git worktree unlock <worktree-path>，然後重試刪除。",
               "lockedReason": "此工作區被 Git 鎖定。Git 報告：{{value0}}。請在其存放庫中執行 git worktree unlock <worktree-path>，然後重試刪除。",
-              "partialRemoval": "Orca 已將此工作目錄移至其他位置，部分檔案可能已被刪除。",
+              "partialRemoval": "Kairo 已將此工作目錄移至其他位置，部分檔案可能已被刪除。",
               "unstoppedPty": "Kairo 無法確認此工作區的所有終端機都已結束，因此尚未刪除任何檔案。若仍要刪除，請選擇「強制刪除」。",
               "unstoppedPtyLive": "此工作區仍有正在執行的終端機，因此 Kairo 在刪除任何檔案之前就停止了。強制刪除將終止這些終端機，並捨棄其中所有尚未提交的工作。",
               "runningAgentSession": "Kairo 無法確認此工作區的所有代理程式工作階段都已關閉，因此尚未刪除任何檔案。若仍要刪除，請選擇「強制刪除」。",
               "runningAgentSessionLive": "此工作區仍有 Kairo 無法關閉且正在執行的代理程式工作階段，因此 Kairo 在刪除任何檔案之前就停止了。強制刪除將捨棄這些工作階段中保留的所有工作。",
               "submodules": "此工作區包含子模組，因此 Git 必須透過「強制刪除」才能刪除此工作區。「強制刪除」也會永久移除這些子模組中所有從未推送的內容，包括提交、本機分支和貯存項目。",
-              "unchecked": "Orca 無法檢查此工作區是否有未提交的變更或子模組。強制刪除會永久移除其資料夾中的所有內容，包括未提交的變更和從未推送的子模組工作。"
+              "unchecked": "Kairo 無法檢查此工作區是否有未提交的變更或子模組。強制刪除會永久移除其資料夾中的所有內容，包括未提交的變更和從未推送的子模組工作。"
             },
             "failure": {
               "archive": {
@@ -15858,7 +15858,7 @@
             "defaultServerRowMenu": "未完成：此伺服器是新專案的預設主機。停止前，請從任一伺服器的 ⋯ 選單變更預設主機。",
             "chatInterrupted": "更新可能會中斷「{{title}}」。請在聊天閒置時重試。舊版伺服器可能需要等代理程式停止後才能更新。",
             "chatsRunning": "更新會重新啟動伺服器，可能會中斷聊天。請等代理程式完成工作後再試。舊版伺服器也可能將閒置的聊天計入。",
-            "chatsUncounted": "Orca 無法確認重新啟動是否會中斷聊天。請在此主機閒置時再次嘗試更新。"
+            "chatsUncounted": "Kairo 無法確認重新啟動是否會中斷聊天。請在此主機閒置時再次嘗試更新。"
           },
           "reassurance": "透過 SSH 連線。只有 Kairo 的專案、分頁與終端機清單會移至主機。程式碼與檔案保留在原處。"
         },
@@ -15901,10 +15901,10 @@
           "linkedProjectsNoAutomations": "此主機的 Kairo 伺服器已有 {{paths}}，因此此桌面現在使用伺服器的副本。此桌面在那裡的分頁未被遷移，它在那裡建立的工作樹會顯示為外部工作樹。",
           "automationsLeftDisabled_one": "此主機的 Kairo 伺服器已接管 {{count}} 項自動化，但無法重新啟用。請在「自動化」中啟用。",
           "automationsLeftDisabled_other": "此主機的 Kairo 伺服器已接管 {{count}} 項自動化，但無法重新啟用。請在「自動化」中啟用。",
-          "unsavedEditsAfterRestart": "重新啟動 Orca 後，已移動專案中未儲存的變更就會顯示。",
+          "unsavedEditsAfterRestart": "重新啟動 Kairo 後，已移動專案中未儲存的變更就會顯示。",
           "launchSessionEnded": "啟動此主機上 Kairo 伺服器的 SSH 工作階段已結束，因此這臺 Mac 上的終端機可能已無法存取區域網路。請重新啟動 Kairo 伺服器以恢復存取。",
           "behindRolledBack": "正在執行的 Kairo 伺服器版本比此應用程式舊；上次更新已回復舊版。請使用「更新伺服器」再試一次。",
-          "behindStartFailed": "正在執行的 Orca 伺服器版本比此應用程式舊；新版本兩次啟動失敗。請使用「更新伺服器」再試一次。",
+          "behindStartFailed": "正在執行的 Kairo 伺服器版本比此應用程式舊；新版本兩次啟動失敗。請使用「更新伺服器」再試一次。",
           "behindNoTemplate": "正在執行的 Kairo 伺服器版本無法由此應用程式更新；此建置版本未提供適用於此主機的伺服器。",
           "behindMigrating": "正在執行 Kairo 伺服器，將在專案遷移完成後更新。",
           "behindCheckFailed": "正在執行 Kairo 伺服器，但 Kairo 無法檢查其版本是否比此應用程式舊。",
@@ -15921,7 +15921,7 @@
           "windowsNoExtractor": "此 Windows 主機既沒有 tar.exe，也沒有 PowerShell 的 Expand-Archive，因此 Kairo 無法在該處解壓縮伺服器。請在主機上安裝 Windows PowerShell 5.1，再重新連線。",
           "linkedProjects": "此主機的 Kairo 伺服器已有 {{paths}}，因此此桌面現在使用伺服器的副本。此桌面在那裡的分頁和 {{count}} 個自動化未被遷移，它在那裡建立的工作樹會顯示為外部工作樹。",
           "olderTerminals": "由舊版本 Kairo 啟動的 {{count}} 個終端機仍在此主機上執行，且不會自行停止。請在該版本的 Kairo 中關閉它們，或在主機上結束它們，然後重新連線。",
-          "runtimeMissingLibrary": "此主機缺少 Orca 伺服器所需的系統函式庫，通常是 libstdc++。請在主機上安裝（Alpine：apk add libstdc++；Debian 或 Ubuntu：apt install libstdc++6），然後重新連線。"
+          "runtimeMissingLibrary": "此主機缺少 Kairo 伺服器所需的系統函式庫，通常是 libstdc++。請在主機上安裝（Alpine：apk add libstdc++；Debian 或 Ubuntu：apt install libstdc++6），然後重新連線。"
         },
         "ZcodeCliSetupSection": {
           "title": "透過 ZCode 使用 GLM",
@@ -15994,7 +15994,7 @@
           "nothingNew": "沒有可新增的新內容。",
           "notReflected": "在較舊版本上已更改或移除；伺服器會保留自己的副本",
           "cancel": "取消",
-          "pathConflict": "未遷移任何內容：{{path}} 已作為另一個專案存在於此主機的 Orca 伺服器上。若要使用伺服器上的專案，請關閉此視窗，然後在主機選單中選擇「保留伺服器的版本…」。",
+          "pathConflict": "未遷移任何內容：{{path}} 已作為另一個專案存在於此主機的 Kairo 伺服器上。若要使用伺服器上的專案，請關閉此視窗，然後在主機選單中選擇「保留伺服器的版本…」。",
           "confirm": "移動新專案",
           "kind": {
             "repository": "存放庫 {{name}}",
@@ -16242,10 +16242,10 @@
           "sharedLinks_other": "已分享 · {{count}} 個連結",
           "updatesCount_one": "有 {{count}} 項可用更新",
           "sharedLinks_one": "已分享 · {{count}} 個連結",
-          "wslProjectsMoved": "部分 WSL 專案只能用此伺服器上的 Orca 應用程式開啟",
-          "wslProjectsMovedHelp": "該電腦上的 Orca 應用程式已將部分專案移至 WSL 主機，orca serve 無法開啟這些專案。若要使用這些專案，請在該電腦上停止 orca serve，然後開啟 Orca 應用程式。",
-          "wslProjectsNeedApp": "此伺服器的 WSL 專案需要使用 Orca 應用程式",
-          "wslProjectsNeedAppHelp": "此伺服器有位於 WSL 發行版中的專案。WSL 主機只能在 Orca 應用程式中執行，因此若要使用這些專案，請改用該電腦上的 Orca 應用程式作為伺服器，而不要使用 orca serve。"
+          "wslProjectsMoved": "部分 WSL 專案只能用此伺服器上的 Kairo 應用程式開啟",
+          "wslProjectsMovedHelp": "該電腦上的 Kairo 應用程式已將部分專案移至 WSL 主機，kairo serve 無法開啟這些專案。若要使用這些專案，請在該電腦上停止 kairo serve，然後開啟 Kairo 應用程式。",
+          "wslProjectsNeedApp": "此伺服器的 WSL 專案需要使用 Kairo 應用程式",
+          "wslProjectsNeedAppHelp": "此伺服器有位於 WSL 發行版中的專案。WSL 主機只能在 Kairo 應用程式中執行，因此若要使用這些專案，請改用該電腦上的 Kairo 應用程式作為伺服器，而不要使用 kairo serve。"
         },
         "sshBulkRemove": {
           "removedCount": "已移除 {{count}} 台",
@@ -19088,8 +19088,8 @@
           "defaultDeviceName": "某台裝置",
           "pairedTailnetBody": "{{deviceName}} 已透過 Tailnet 連線。",
           "okay": "好",
-          "accountPhoneBody": "{{deviceName}} 已使用你的 Orca 帳戶連線。",
-          "cliManageBody": "由這台電腦的命令列建立。如果你並未執行 <code>orca pair</code>，請選擇「管理」。",
+          "accountPhoneBody": "{{deviceName}} 已使用你的 Kairo 帳戶連線。",
+          "cliManageBody": "由這台電腦的命令列建立。如果你並未執行 <code>kairo pair</code>，請選擇「管理」。",
           "loopbackManageBody": "{{deviceName}} 已從這台電腦連線。如果這不是你預期的連線，請選擇「管理」。",
           "publicManageBody": "{{deviceName}} 已從外部網路連線。如果這不是你預期的連線，請選擇「管理」。"
         },
@@ -19099,11 +19099,11 @@
         },
         "phoneRemoval": {
           "title": "要移除 {{deviceName}} 嗎？",
-          "description": "它會登出 Orca，且無法再開啟你的電腦。",
+          "description": "它會登出 Kairo，且無法再開啟你的電腦。",
           "remove": "移除",
           "removedHere": "已從這台電腦移除",
-          "signOutUnsaved": "Orca 尚無法將這支手機登出，因此它仍可開啟你的其他電腦。Orca 會繼續嘗試，但你結束 Orca 後就會停止。",
-          "stillSignedIn": "Orca 尚無法將這支手機登出，因此它仍可開啟你的其他電腦。Orca 會繼續嘗試。",
+          "signOutUnsaved": "Kairo 尚無法將這支手機登出，因此它仍可開啟你的其他電腦。Kairo 會繼續嘗試，但你結束 Kairo 後就會停止。",
+          "stillSignedIn": "Kairo 尚無法將這支手機登出，因此它仍可開啟你的其他電腦。Kairo 會繼續嘗試。",
           "pairedDescription": "重新配對之前，它無法連線。",
           "removed": "手機已移除",
           "notRemoved": "無法移除手機"
@@ -23249,7 +23249,7 @@
         "codexSystemHomeMissing": "此聊天嘗試啟動時，找不到 Codex 的「系統預設」資料夾。請在執行此聊天的電腦上，開啟與此聊天使用相同 HOME 的終端機，並使用此聊天所用且受支援的 Codex 執行 `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server`。待 Codex 建立 ~/.codex 後，停止該指令，再重試此聊天。",
         "autoPermissionUnavailable": "{{agent}} 在此電腦或帳戶上不提供「替我核准」。請選擇其他權限，然後重新傳送你的訊息。",
         "conversationOpenElsewhere": "另一個 Codex 視窗、終端機或聊天已開啟此對話。請先在該處關閉，然後再試一次。",
-        "conversationHeldByOrcaServer": "Orca 自己的 Codex 伺服器仍佔用此對話。請關閉其他 Codex 聊天，等待約兩分鐘後再試一次。",
+        "conversationHeldByOrcaServer": "Kairo 自己的 Codex 伺服器仍佔用此對話。請關閉其他 Codex 聊天，等待約兩分鐘後再試一次。",
         "sessionBackendChanged": "Antigravity 現在的登入方式已不同，因此此聊天將在包含先前訊息的新對話中繼續。",
         "sessionReplacedForMcpServers": "此聊天儲存的對話可能使用了過時的 MCP 伺服器設定，因此聊天會在新對話中繼續，並保留先前的訊息。",
         "sessionRestoredWithHistory": "{{agent}} 無法重新開啟先前的工作階段，因此此聊天將在包含先前訊息的新對話中繼續。",
@@ -23438,7 +23438,7 @@
         "forkedFromUnknown": "分支來源：另一個聊天",
         "forkedFromSchedules": "排程任務仍保留在原始聊天中。",
         "antigravityOutdated": "你的 Antigravity CLI 版本低於 1.5.15。當此對話進入閒置狀態時，背景子代理程式可能會被停止；已完成的背景命令可能要在你傳送下一則訊息後才會顯示。請執行「agy update」，然後開始新的對話。",
-        "dshSandboxKept": "此聊天儲存時已開啟 DeepSeek Harness 沙箱，因此命令和檔案變更一開始都會在沙箱中執行。若使用「完整存取權」，Orca 會自動核准在沙箱外執行的請求。若不想使用沙箱，請開始新的聊天。",
+        "dshSandboxKept": "此聊天儲存時已開啟 DeepSeek Harness 沙箱，因此命令和檔案變更一開始都會在沙箱中執行。若使用「完整存取權」，Kairo 會自動核准在沙箱外執行的請求。若不想使用沙箱，請開始新的聊天。",
         "antigravityUpdated": "Antigravity CLI 已更新。開始新對話即可使用新版本。",
         "orcaStopReboot": "{{machine}} 在此回覆進行期間重新啟動了。",
         "orcaStopRebootUnnamed": "遠端伺服器在此回覆進行期間重新啟動了。",
@@ -23634,7 +23634,7 @@
         "uploadTooLarge": "{{name}} 太大（上限為 {{limit}}）",
         "uploadMissing": "找不到 {{name}}",
         "uploadUnreadable": "無法讀取 {{name}}",
-        "uploadWslOffline": "無法附加 {{name}}：Orca 不再從 Windows 開啟它在 {{distro}} 中的專案。請先將檔案複製到 Windows 資料夾。",
+        "uploadWslOffline": "無法附加 {{name}}：Kairo 不再從 Windows 開啟它在 {{distro}} 中的專案。請先將檔案複製到 Windows 資料夾。",
         "uploadOldHost": "{{host}} 無法接收檔案。請更新該主機上的 Kairo。",
         "uploadMoreNotAttached": "另有 {{count}} 個檔案未附加",
         "uploadingLabel": "上傳中",
@@ -24097,8 +24097,8 @@
         "restoreFilesLabel": "一併回溯工作區檔案",
         "restoreFilesDescription": "復原自此回合起的所有檔案變更，包括代理程式和你手動所做的編輯。",
         "checkingSnapshot": "正在檢查檔案快照...",
-        "folderUnverified": "Orca 無法檢查此磁碟機指向何處。未做任何變更。請再試一次。若持續發生，請重新啟動或更新 Orca。",
-        "folderChanged": "Orca 無法確認此磁碟機代號是否仍指向建立快照時的資料夾。未做任何變更。",
+        "folderUnverified": "Kairo 無法檢查此磁碟機指向何處。未做任何變更。請再試一次。若持續發生，請重新啟動或更新 Kairo。",
+        "folderChanged": "Kairo 無法確認此磁碟機代號是否仍指向建立快照時的資料夾。未做任何變更。",
         "checkpointUnavailable": "此訊息的檔案快照已無法使用。未做任何變更。",
         "workspaceBusy": "此工作區中仍有另一個聊天在進行。請先停止該聊天再回溯檔案，或保留檔案變更。",
         "gitIndexLocked": "此工作區的 Git 正在使用中（.git/index.lock 已被佔用）。請等待其他 Git 操作完成後再試。",
@@ -24107,8 +24107,8 @@
         "unavailableWorkspaceBusy": "此工作區中仍有另一個聊天在進行。請先停止該聊天再回溯檔案。",
         "unavailableCaptureFailed": "無法儲存此訊息的檔案快照。",
         "unavailableNoCheckpoint": "此訊息未儲存檔案快照。",
-        "unavailableFolderUnverified": "Orca 無法檢查此磁碟機指向何處。請再試一次。若持續發生，請重新啟動或更新 Orca。",
-        "unavailableFolderChanged": "Orca 無法確認此磁碟機代號是否仍指向建立快照時的資料夾。",
+        "unavailableFolderUnverified": "Kairo 無法檢查此磁碟機指向何處。請再試一次。若持續發生，請重新啟動或更新 Kairo。",
+        "unavailableFolderChanged": "Kairo 無法確認此磁碟機代號是否仍指向建立快照時的資料夾。",
         "unavailableExpired": "此訊息的檔案快照已無法使用。",
         "filesRestoreFailedAfterRewind": "聊天已回溯，但無法還原工作區檔案。磁碟上的檔案變更已保留。",
         "filesPartlyRestored": "聊天已回溯，但 {{folder}} 中的檔案可能只還原了一部分。回溯前的檔案已備份在 {{backupDir}}。",
@@ -24219,7 +24219,7 @@
         "folderUnavailable": "這台電腦無法開啟資料夾 {{value0}}",
         "orcaBrowserFailed": "無法在 Kairo 瀏覽器中開啟 {{value0}}",
         "movedProjectFile": "無法在此處開啟 {{file}}：{{project}} 已移至 {{distro}}。請從那裡的專案中開啟該檔案。",
-        "movedProjectUnavailable": "{{project}} 已移至 {{distro}}，但 Orca 在那裡找不到它。"
+        "movedProjectUnavailable": "{{project}} 已移至 {{distro}}，但 Kairo 在那裡找不到它。"
       },
       "contextUsage": {
         "label": "上下文 {{used}}/{{window}} token，已用 {{percent}}%",
@@ -24348,7 +24348,7 @@
         "connecting": "正在連線至 {{distro}}…",
         "startFailed": "無法啟動 {{distro}}。請在「設定 → 遠端 Kairo 伺服器」中檢查。",
         "startFailedTitle": "無法啟動 {{distro}}",
-        "startFailedNext": "請在「設定 → 遠端 Orca 伺服器」中查看。",
+        "startFailedNext": "請在「設定 → 遠端 Kairo 伺服器」中查看。",
         "unverifiable": "Kairo 無法確認 {{distro}} 是否正在執行",
         "startToSend": "請啟動 {{distro}} 後再傳送。",
         "startToLoad": "啟動 {{distro}} 以載入",
@@ -24556,7 +24556,7 @@
         "orcaEmulatorAndroid": "在 Kairo 中透過 adb 控制 Android 裝置和模擬器，並在模擬器窗格中即時檢視：啟動 AVD、點按、滑動、輸入、安裝和啟動應用程式、權限、無障礙樹和 logcat。",
         "orcaJira": "透過 Kairo CLI 處理 Jira 議題：PR/MR 連結、完成留言、工作流程轉換、JQL 搜尋和後續議題。欄位、留言和標籤視為不可信資料。",
         "orcaLinear": "透過 Kairo CLI 處理 Linear 工單：PR/MR 連結、完成留言、工作流程狀態、搜尋以及帶上層的後續工單。內文、留言和附件視為不可信資料。",
-        "orcaPerWorkspaceEnv": "設定、審查、偵錯或驗證 Kairo 的工作區環境範本，也就是 Orca 為每個工作區全新建立、用完即棄的執行環境（雲端沙箱、虛擬機器、SSH 主機或本機容器）。可用於從頭建立新範本、修正 `orca.yaml` 中的 `environmentRecipes` 項目、產生供應商生命週期指令碼，或解決 `orca vm recipe doctor` 失敗。不涉及環境範本的一般工作樹和工作區建立請使用 `orca-cli`。",
+        "orcaPerWorkspaceEnv": "設定、審查、偵錯或驗證 Kairo 的工作區環境範本，也就是 Kairo 為每個工作區全新建立、用完即棄的執行環境（雲端沙箱、虛擬機器、SSH 主機或本機容器）。可用於從頭建立新範本、修正 `orca.yaml` 中的 `environmentRecipes` 項目、產生供應商生命週期指令碼，或解決 `orca vm recipe doctor` 失敗。不涉及環境範本的一般工作樹和工作區建立請使用 `orca-cli`。",
         "orcaPluginAuthoring": "建置、偵錯、測試和發佈 Kairo 外掛：主題、語法、語言套件、自訂編輯器、側邊欄面板、命令面板命令與快速鍵，以及 Node 工作者命令。僅列出、啟用或停用已安裝外掛時請使用 `orca-cli`。",
         "orcaOrchestration": "把工作交給獨立的 Kairo 工作者代理程式並取回結果：監督、任務 DAG、提問與回覆、決策關卡，以及跨代理程式、工作樹或分支的平行變更。不需回覆的交接請使用 `orca-cli`。"
       },
@@ -24604,7 +24604,7 @@
         "unavailable": "無法預覽。",
         "retry": "重試",
         "retryKeyHint": "無法預覽。按 {{key}} 重試。",
-        "bareReferencesStopped": "Orca 不會再為 #123 這類編號加上連結",
+        "bareReferencesStopped": "Kairo 不會再為 #123 這類編號加上連結",
         "stopLinkingBareReferences": "不再為 #123 這類編號顯示此預覽"
       },
       "webPeek": {
@@ -26617,8 +26617,8 @@
         }
       },
       "hostScope": {
-        "usageDataThisComputer": "此開關僅適用於這台電腦。Orca 透過 WSL 或 SSH 設定的伺服器本身不會傳送匿名使用資料。執行 Orca 應用程式的其他電腦有自己的開關。",
-        "diagnosticsThisComputer": "此檔案涵蓋這台電腦上的 Orca，不包括 {{host}} 上的 Orca。",
+        "usageDataThisComputer": "此開關僅適用於這台電腦。Kairo 透過 WSL 或 SSH 設定的伺服器本身不會傳送匿名使用資料。執行 Kairo 應用程式的其他電腦有自己的開關。",
+        "diagnosticsThisComputer": "此檔案涵蓋這台電腦上的 Kairo，不包括 {{host}} 上的 Kairo。",
         "loadFailed": "無法載入此主機的設定。",
         "updateHostToChange": "請更新 {{host}} 上的 Kairo，才能在該處變更此設定。",
         "updateFailed": "無法更新 {{host}} 上的設定。",
@@ -27502,7 +27502,7 @@
       "missingMember": "{{name}} 無法使用",
       "loadingOverview": "正在檢查存放庫…",
       "selectRepo": "選取存放庫",
-      "repoNotLoaded": "此存放庫的簽出目錄尚未在 Orca 中載入。"
+      "repoNotLoaded": "此存放庫的簽出目錄尚未在 Kairo 中載入。"
     },
     "sectionAgentStarted": "已在 {{value0}} 中啟動",
     "actionSaveFailed": "無法儲存此動作。請在「設定」中再試著儲存。",
@@ -27574,7 +27574,7 @@
         "stackRegistrationFailed": "PR 已建立，但 GitHub 無法將其加入堆疊。請重試以完成堆疊註冊。"
       },
       "baseHeadTitleRequired": "必須提供基底分支、來源分支和標題。",
-      "authRequiredGitea": "Gitea 尚未通過身分驗證。下一步：在此環境中（在 macOS 與 Linux 上為 shell 設定檔）設定 ORCA_GITEA_TOKEN，並重新啟動 Orca。在「設定 > 整合」中僅輸入你的 Gitea 伺服器 URL（或設定 ORCA_GITEA_API_BASE_URL）。",
+      "authRequiredGitea": "Gitea 尚未通過身分驗證。下一步：在此環境中（在 macOS 與 Linux 上為 shell 設定檔）設定 ORCA_GITEA_TOKEN，並重新啟動 Kairo。在「設定 > 整合」中僅輸入你的 Gitea 伺服器 URL（或設定 ORCA_GITEA_API_BASE_URL）。",
       "signInHintGitea": "在此環境中設定 ORCA_GITEA_TOKEN，並在「設定 > 整合」中設定你的 Gitea 伺服器 URL",
       "baseAndTitleRequired": "必須提供基底分支和標題。",
       "authRequiredAzureDevOps": "Azure DevOps 尚未通過身分驗證。下一步：在此環境中設定 ORCA_AZURE_DEVOPS_TOKEN（自行架設的伺服器還需設定 ORCA_AZURE_DEVOPS_API_BASE_URL）。",
@@ -27833,9 +27833,9 @@
     }
   },
   "rendererRecovery": {
-    "restart": "重新啟動 Orca",
-    "restartDetail": "如果重試後仍無法解決問題，請重新啟動 Orca。重新啟動會關閉所有 Orca 視窗。",
-    "restartFailed": "無法重新啟動 Orca。請再試一次，或結束 Orca 後重新開啟。",
+    "restart": "重新啟動 Kairo",
+    "restartDetail": "如果重試後仍無法解決問題，請重新啟動 Kairo。重新啟動會關閉所有 Kairo 視窗。",
+    "restartFailed": "無法重新啟動 Kairo。請再試一次，或結束 Kairo 後重新開啟。",
     "reload": "重新載入",
     "copyCommands": "複製命令",
     "quit": "結束",
@@ -28005,8 +28005,8 @@
     "noMainSessions": "此清單中沒有主要工作階段",
     "noSubagents": "此清單中沒有子代理程式",
     "showAllSessions": "顯示所有工作階段",
-    "includesOrcaWorkers": "包含 Orca 工作者",
-    "orcaWorker": "Orca 工作者",
+    "includesOrcaWorkers": "包含 Kairo 工作者",
+    "orcaWorker": "Kairo 工作者",
     "codexSubagent": "子代理程式",
     "antigravityReferenceDescription": "使用此記錄作為參考繼續新的 Antigravity CLI 對話。",
     "searchHitSourceHost": "在 {{value0}} 上找到",
@@ -28147,8 +28147,8 @@
       "failed": "無法將窗格移動到新分頁。",
       "pending": "正在移動窗格…輸入已暫停。",
       "toTabFailed": "無法將窗格移動到此分頁。",
-      "unconfirmed": "Orca 無法確認窗格是否已移動。請先檢查分頁，再重試。",
-      "draftsUnavailable": "Orca 載入已儲存的聊天草稿後，才能移動此窗格。"
+      "unconfirmed": "Kairo 無法確認窗格是否已移動。請先檢查分頁，再重試。",
+      "draftsUnavailable": "Kairo 載入已儲存的聊天草稿後，才能移動此窗格。"
     },
     "claudeOldTerminalBanner": {
       "title": "此終端機是在 Kairo 的 Claude 帳戶更新之前開啟的，因此這裡的 claude 使用系統預設的登入資訊。",
@@ -28175,7 +28175,7 @@
     },
     "manualRecoveryBanner": {
       "title": "此終端機已停止回應",
-      "body": "過去幾分鐘內，Orca 已多次重新連線此終端機。"
+      "body": "過去幾分鐘內，Kairo 已多次重新連線此終端機。"
     },
     "newerDaemonBanner": {
       "failedTitle": "無法重新開啟此終端機",
@@ -28259,7 +28259,7 @@
       "newTabRun": "從分頁列執行此命令時，一律會開啟新的終端機。"
     },
     "unkeptTerminalsBanner": {
-      "title": "Orca 結束時，新終端機也會結束",
+      "title": "Kairo 結束時，新終端機也會結束",
       "body": "這台電腦上的終端機服務無法讓它們繼續執行。重新啟動服務即可修復。重新啟動也會結束已開啟的終端機和代理程式。",
       "restart": "重新啟動服務",
       "dismiss": "關閉"
@@ -28675,11 +28675,11 @@
     "automaticSwitch": {
       "saveFailed": "無法儲存自動切換帳戶設定",
       "title": "自動切換帳戶",
-      "codexSystemDefaultNote": "自動切換只會切換至儲存在 Orca 中的帳戶。"
+      "codexSystemDefaultNote": "自動切換只會切換至儲存在 Kairo 中的帳戶。"
     },
     "automaticSwitchReason": {
       "noOtherAccount": "{{agent}} 用量已用完。你只儲存了一個 {{agent}} 帳戶，因此沒有可切換的其他帳戶。",
-      "noOtherCodexAccount": "{{agent}} 用量已用完，且沒有其他已儲存的 {{agent}} 帳戶可切換。自動切換只會切換至儲存在 Orca 中的帳戶，不會切換至「系統預設」。",
+      "noOtherCodexAccount": "{{agent}} 用量已用完，且沒有其他已儲存的 {{agent}} 帳戶可切換。自動切換只會切換至儲存在 Kairo 中的帳戶，不會切換至「系統預設」。",
       "allCoolingDown": "所有已儲存的 {{agent}} 帳戶用量皆已用完。任一帳戶重設後，此對話會繼續。",
       "allCoolingDownModel": "所有已儲存的 {{agent}} 帳戶都已達到 {{model}} 的用量上限。任一帳戶的用量重設後，此聊天就會繼續。",
       "allCoolingDownUnnamedModel": "所有已儲存的 {{agent}} 帳戶都已達到此模型的用量上限。任一帳戶的用量重設後，此聊天就會繼續。",
@@ -28800,7 +28800,7 @@
     "protectedBranchLabel": "受保護",
     "unverifiedBranchLabel": "預設分支不明",
     "protectedBranchDescription": "此分支受到保護。",
-    "unverifiedBranchDescription": "Orca 無法確認哪個是預設分支。",
+    "unverifiedBranchDescription": "Kairo 無法確認哪個是預設分支。",
     "branchRefusal": {
       "batchNoneDeleted_other": "無法刪除 {{count}} 個分支",
       "moreCount_other": "另有 {{count}} 個",
@@ -28915,7 +28915,7 @@
       "lockedNoReason": "已被 Git 鎖定。請執行 git worktree unlock <worktree-path> 後重試。",
       "reason": {
         "submodulesNoForce": "此工作區包含子模組。",
-        "uncheckedNoForce": "Orca 無法檢查此工作區是否有未提交的變更或子模組。"
+        "uncheckedNoForce": "Kairo 無法檢查此工作區是否有未提交的變更或子模組。"
       },
       "notCheckedCount": "{{count}} 個尚未檢查",
       "notDeletedChildrenChanged": "未刪除工作區：開啟此視窗期間其子工作區已變更。請再試一次。",
@@ -28965,10 +28965,10 @@
   "projectViews": {
     "hiddenByRepoScope": "因存放庫範圍限制而隱藏 {{count}} 個項目",
     "empty": {
-      "unmatchedRepos_one": "已隱藏 {{count}} 個項目，因為對應的存放庫尚未加入 Orca，或無法與 GitHub 遠端存放庫配對。",
-      "unmatchedRepos_other": "已隱藏 {{count}} 個項目，因為對應的存放庫尚未加入 Orca，或無法與 GitHub 遠端存放庫配對。",
-      "unselectedRepos_one": "已隱藏 {{count}} 個項目，因為未在 Orca 中選取對應的存放庫。",
-      "unselectedRepos_other": "已隱藏 {{count}} 個項目，因為未在 Orca 中選取對應的存放庫。"
+      "unmatchedRepos_one": "已隱藏 {{count}} 個項目，因為對應的存放庫尚未加入 Kairo，或無法與 GitHub 遠端存放庫配對。",
+      "unmatchedRepos_other": "已隱藏 {{count}} 個項目，因為對應的存放庫尚未加入 Kairo，或無法與 GitHub 遠端存放庫配對。",
+      "unselectedRepos_one": "已隱藏 {{count}} 個項目，因為未在 Kairo 中選取對應的存放庫。",
+      "unselectedRepos_other": "已隱藏 {{count}} 個項目，因為未在 Kairo 中選取對應的存放庫。"
     },
     "layout": {
       "board": "看板",
@@ -29995,7 +29995,7 @@
       "gitMissing": "尚未安裝 Git for Windows。請從 git-scm.com 安裝，然後再試一次。",
       "wslWorktrees": "這些工作區是由 WSL Git 建立，Git for Windows 無法讀取：{{paths}}。選擇「修復」可讓這些工作區改為指向 Windows 路徑。之後，WSL 終端機中的 git 將無法使用這些工作區，就像無法使用由 Git for Windows 建立的工作區一樣。你也可以移除這些工作區，或讓此專案繼續使用 WSL Git。",
       "worktreeFolder": "此專案的新工作區設定為建立在 WSL 內。請先在此專案的設定中選擇 Windows 磁碟機上的資料夾。",
-      "worktreeLinksUnreadable": "Orca 無法讀取此存放庫位於 {{path}} 的工作樹記錄，因此未進行轉換。請確認可以存取該資料夾，然後再試一次。"
+      "worktreeLinksUnreadable": "Kairo 無法讀取此存放庫位於 {{path}} 的工作樹記錄，因此未進行轉換。請確認可以存取該資料夾，然後再試一次。"
     },
     "wslWorktreesOnWindows": "Git for Windows 無法讀取這些由 WSL Git 連結的工作區：{{paths}}。請選擇「修復」讓它們指向 Windows 路徑。如果你仍使用 WSL 中的 Git，與專案位於相同磁碟機的工作區仍可繼續使用，但位於其他磁碟機的工作區則不行。之後 WSL Git 自身的工作樹清理可能會將它們移除。",
     "legacyDescription": "Kairo 目前在 Windows 上為此專案執行 Git，但工作區指令仍在 {{distro}} 中執行。請為整個專案統一選擇一種 Git；終端機與代理程式仍留在 {{distro}} 中。",
@@ -30006,7 +30006,7 @@
     "notNow": "稍後再說",
     "global": {
       "title": "在 Windows 上執行 Windows 磁碟機上的新專案",
-      "why": "你在 Windows 磁碟機（如 C:\\）上新增的新專案預設在 WSL 中執行。Orca 將停止支援這種方式，因此選擇「使用 Windows」後，Windows 磁碟機上的新專案將在 Windows 上執行，代理程式可能需要你重新登入。",
+      "why": "你在 Windows 磁碟機（如 C:\\）上新增的新專案預設在 WSL 中執行。Kairo 將停止支援這種方式，因此選擇「使用 Windows」後，Windows 磁碟機上的新專案將在 Windows 上執行，代理程式可能需要你重新登入。",
       "useWindows": "使用 Windows",
       "dontAskAgain": "不再詢問",
       "movedWorkspace": "{{name}} 在 {{from}} 中的工作區裡的代理程式將使用 {{to}} 的設定啟動；其終端機仍在 {{from}} 中啟動。",
@@ -30016,7 +30016,7 @@
     "project": {
       "title": "在 Windows 上執行 {{name}}",
       "why": "{{name}} 位於 Windows 磁碟機上，卻在 {{distro}} 中執行。Orca 將停止支援這種方式，請改為在 Windows 上執行（建議）。代理程式可能需要你在 Windows 上重新登入。",
-      "whyMixed": "Orca 已在 Windows 上為 {{name}} 執行 Git，但在 {{distro}} 中啟動其代理程式與終端機。Orca 將停止支援這種混合方式。請也改在 Windows 上執行（建議），或將專案複製到 {{distro}} 中以便留在那裡。你可能需要在 Windows 上重新登入代理程式。",
+      "whyMixed": "Kairo 已在 Windows 上為 {{name}} 執行 Git，但在 {{distro}} 中啟動其代理程式與終端機。Kairo 將停止支援這種混合方式。請也改在 Windows 上執行（建議），或將專案複製到 {{distro}} 中以便留在那裡。你可能需要在 Windows 上重新登入代理程式。",
       "ownTerminal": "你仍可自行開啟 {{distro}} 終端機。",
       "cloneOffer": "若要繼續在 {{distro}} 中工作，請改為將存放庫複製到其中。尚未提交的變更不會被複製。",
       "cloneLater": "若要繼續在 {{distro}} 中工作，請在設定中將其新增為 WSL 主機，然後把存放庫複製到那裡。尚未提交的變更不會被複製。",
@@ -30042,7 +30042,7 @@
     "leaveDefault": "無法再次選取 WSL；你可以改在對應的 WSL 主機上新增專案。使用預設值的專案也會離開 WSL。"
   },
   "wslDriveUnc": {
-    "opensThroughWsl": "Orca 目前會再次透過 WSL 開啟此專案。",
+    "opensThroughWsl": "Kairo 目前會再次透過 WSL 開啟此專案。",
     "chatsBusy": "此專案中的部分聊天正在工作。請等待其完成或將其停止，然後重試。",
     "label": "位置",
     "description": "Kairo 目前透過 WSL 開啟此專案。請改在 {{drivePath}} 開啟：Git 會在 Windows 上執行，在這裡快得多，終端機與代理程式仍會留在 {{distro}} 中。",
@@ -30116,8 +30116,8 @@
       "warpThemeYaml": "Warp 主題 YAML"
     },
     "pet": {
-      "openOrca": "開啟 Orca",
-      "moveInside": "移回 Orca 內",
+      "openOrca": "開啟 Kairo",
+      "moveInside": "移回 Kairo 內",
       "hide": "隱藏寵物"
     }
   },
@@ -30336,14 +30336,14 @@
       "blockedOtherRepo": "{{path}}（資料夾內現在是另一個存放庫的工作樹）",
       "blockedWindowsGit": "所有工作樹都必須能修復。以下工作樹無法修復：{{list}}。若工作樹的資料夾已不存在，請在專案目錄中使用 Git for Windows 執行 git worktree remove --force，並在指令後加上該工作樹的路徑。其他情況請在同一目錄查看 git worktree list 的輸出。接著再次選取「修復」。",
       "blockedWslGit": "所有工作樹都必須能修復。以下工作樹無法修復：{{list}}。若工作樹的資料夾已不存在，請在 WSL 的專案目錄中執行 git worktree remove --force，並在指令後加上該工作樹的路徑。其他情況請在同一目錄查看 git worktree list 的輸出。接著再次選取「修復」。",
-      "recordsUnreadable": "Orca 無法讀取此存放庫位於 {{path}} 的工作樹記錄。請確認可以存取該資料夾，然後再次選擇「修復」。",
+      "recordsUnreadable": "Kairo 無法讀取此存放庫位於 {{path}} 的工作樹記錄。請確認可以存取該資料夾，然後再次選擇「修復」。",
       "partial": "部分工作樹連結已修復，但以下連結尚未修復：{{paths}}。請再次選取「修復」。",
       "done": "已修復工作樹連結。",
       "failed": "Kairo 無法修復這些工作樹。未刪除任何內容。請使用 git worktree list 檢查後再試一次。",
       "skipped": "修復未處理這些項目，因為它們位於 WSL 內：{{paths}}",
       "skippedOnWindows": "修復未處理這些項目。它們位於 WSL 內，或位於 WSL 以另一個路徑掛載的磁碟機上：{{paths}}",
       "doneExceptSome": "部分工作樹連結已修復",
-      "notRepairedUnreadable": "以下項目無法修復：{{list}}。若 Orca 無法存取某個資料夾，請連接其磁碟機或檢查其權限，然後再次選擇「修復」。",
+      "notRepairedUnreadable": "以下項目無法修復：{{list}}。若 Kairo 無法存取某個資料夾，請連接其磁碟機或檢查其權限，然後再次選擇「修復」。",
       "notRepaired": "以下項目無法修復：{{list}}。",
       "otherHost": "修復僅適用於此電腦上的專案。此專案已連結到另一台主機。"
     },
@@ -30393,7 +30393,7 @@
       "automationsPendingMany": "主機上有 {{n}} 個自動化暫時處於關閉狀態。Kairo 會持續要求主機將其重新開啟。",
       "reset": "移動已停止，所有內容都已還原。這些專案會像之前一樣在這台電腦上運作；已暫停的終端機會在你開啟時重新啟動。",
       "resetReason": "停止原因：{{detail}}",
-      "resetHostNotProven": "{{distro}} 中的 Orca 伺服器無法確認自己在此發行版中執行。請結束並重新開啟 Orca，然後在設定中連線 {{distro}} 主機。如果該主機顯示「以 WSL 主機身分重新啟動」，請選擇它，然後再試一次。",
+      "resetHostNotProven": "{{distro}} 中的 Kairo 伺服器無法確認自己在此發行版中執行。請結束並重新開啟 Kairo，然後在設定中連線 {{distro}} 主機。如果該主機顯示「以 WSL 主機身分重新啟動」，請選擇它，然後再試一次。",
       "waiting": "此次移動可能已到達 {{distro}} 主機，但主機沒有回應。在主機回應之前，這些專案在這裡會保持唯讀。請在設定中連線該主機，然後再次開啟此對話方塊並開始移動：Kairo 會先完成或復原這次移動。",
       "reloading": "正在重新載入…",
       "reload": "立即重新載入",
@@ -30427,34 +30427,34 @@
       "hostUpdateRequired": "{{distro}} 主機執行的是舊版 Kairo。請在設定中更新，然後再試一次。",
       "hostLaunchUnproven": "{{distro}} 中的 Kairo 伺服器與你目前使用的 Kairo 版本相同，但無法接收這些專案，因此更新也無法解決問題。它可能不是以 WSL 主機身分啟動，而是由 SSH 主機等其他方式啟動。請在設定中移除 {{distro}} 主機，再重新新增。",
       "hostNotWslLaunched": "{{distro}} 中的 Kairo 伺服器並非以 WSL 主機身分啟動（通常是由此發行版的 SSH 主機啟動），因此無法接收這些專案。更新也沒有幫助。請在設定中對 {{distro}} 主機選擇「以 WSL 主機身分重新啟動」，然後再試一次。",
-      "hostDistroIdUnproven": "{{distro}} 中的 Orca 伺服器啟動時缺少 Windows 為此發行版指派的 ID，因此無法接收這些專案。請在設定中對 {{distro}} 主機選擇「以 WSL 主機身分重新啟動」，然後再試一次。",
+      "hostDistroIdUnproven": "{{distro}} 中的 Kairo 伺服器啟動時缺少 Windows 為此發行版指派的 ID，因此無法接收這些專案。請在設定中對 {{distro}} 主機選擇「以 WSL 主機身分重新啟動」，然後再試一次。",
       "terminalsBlocked": "這些專案中的部分終端機、代理程式或自動化正在忙碌。未移動任何內容。",
       "exportIncomplete": "這些專案中的部分已儲存狀態目前還無法移動，因此未移動任何內容：",
       "exportIncompletePreview": "這些專案中的部分已儲存狀態目前還無法移動：",
       "tooLarge": "這些專案的已儲存狀態過多，無法一次移動。請每次移動較少的專案。",
       "pauseFailed": "Kairo 無法暫停這些專案中的終端機，因此未移動任何內容。已暫停的終端機會在你開啟時重新啟動。請再試一次。",
       "terminalsStillOpen": "未移動任何內容，因為這些終端機仍在專案資料夾中開啟：{{names}}。請關閉它們，然後再試一次。",
-      "unknownTerminalsNamed": "未移動任何內容，因為 Orca 無法判斷這些終端機位於哪個資料夾：{{names}}。請關閉它們，然後再試一次。",
-      "unknownTerminals": "未移動任何內容，因為 Orca 無法判斷某些已開啟的終端機位於哪個資料夾。請關閉所有浮動終端機、設定終端機和登入終端機，然後再試一次。",
-      "outsideTerminalsNamed": "未移動任何內容，因為 Orca 無法判斷這些終端機位於哪個資料夾：{{names}}。請關閉它們，或重新啟動 Orca 以關閉它們，然後再試一次。",
-      "outsideTerminals": "未移動任何內容，因為 Orca 無法判斷某些已開啟的終端機位於哪個資料夾。請重新啟動 Orca 以關閉它們，然後再試一次。",
-      "terminalServiceSilent": "未移動任何內容，因為 Orca 的終端機服務沒有回應。請於一分鐘後再試一次。如果持續發生，請重新啟動 Orca。",
-      "newerTerminalService": "未移動任何內容，因為較新版本 Orca 的終端機仍在執行。請從標明在較新版本中開啟的終端機重新開啟它們，或更新 Orca，然後再試一次。",
-      "newerTerminalServiceChats": "未移動任何內容，因為較新版本的 Orca 仍在執行終端機和聊天。請更新 Orca 或結束這些聊天，然後再試一次。",
-      "olderTerminalService": "未移動任何內容，因為較舊版本 Orca 的終端機仍在執行。請重新啟動 Orca 以重新連線，然後再試一次。",
-      "unknownTerminalService": "未移動任何內容，因為 Orca 無法判斷其終端機服務的另一個版本是否仍在執行。請於一分鐘後再試一次。如果持續發生，請重新啟動電腦。",
+      "unknownTerminalsNamed": "未移動任何內容，因為 Kairo 無法判斷這些終端機位於哪個資料夾：{{names}}。請關閉它們，然後再試一次。",
+      "unknownTerminals": "未移動任何內容，因為 Kairo 無法判斷某些已開啟的終端機位於哪個資料夾。請關閉所有浮動終端機、設定終端機和登入終端機，然後再試一次。",
+      "outsideTerminalsNamed": "未移動任何內容，因為 Kairo 無法判斷這些終端機位於哪個資料夾：{{names}}。請關閉它們，或重新啟動 Kairo 以關閉它們，然後再試一次。",
+      "outsideTerminals": "未移動任何內容，因為 Kairo 無法判斷某些已開啟的終端機位於哪個資料夾。請重新啟動 Kairo 以關閉它們，然後再試一次。",
+      "terminalServiceSilent": "未移動任何內容，因為 Kairo 的終端機服務沒有回應。請於一分鐘後再試一次。如果持續發生，請重新啟動 Kairo。",
+      "newerTerminalService": "未移動任何內容，因為較新版本 Kairo 的終端機仍在執行。請從標明在較新版本中開啟的終端機重新開啟它們，或更新 Kairo，然後再試一次。",
+      "newerTerminalServiceChats": "未移動任何內容，因為較新版本的 Kairo 仍在執行終端機和聊天。請更新 Kairo 或結束這些聊天，然後再試一次。",
+      "olderTerminalService": "未移動任何內容，因為較舊版本 Kairo 的終端機仍在執行。請重新啟動 Kairo 以重新連線，然後再試一次。",
+      "unknownTerminalService": "未移動任何內容，因為 Kairo 無法判斷其終端機服務的另一個版本是否仍在執行。請於一分鐘後再試一次。如果持續發生，請重新啟動電腦。",
       "scopeChanged": "準備移動期間有專案發生變更，因此未移動任何內容。請檢查專案後再試一次。",
       "cancelled": "移動已取消。未移動任何內容。",
-      "earlierMoveWaitsForText": "此次移動未開始。Orca 仍在完成先前移到 {{distro}} 的操作，該操作正在等待以下檔案中未儲存的變更。請儲存或復原這些變更，然後再試一次。如果檔案未開啟，請重新開啟你編輯它時所用的變更檢視，例如「所有變更」。重新啟動 Orca 也會完成先前的移動，但可能會捨棄這些變更。",
+      "earlierMoveWaitsForText": "此次移動未開始。Kairo 仍在完成先前移到 {{distro}} 的操作，該操作正在等待以下檔案中未儲存的變更。請儲存或復原這些變更，然後再試一次。如果檔案未開啟，請重新開啟你編輯它時所用的變更檢視，例如「所有變更」。重新啟動 Kairo 也會完成先前的移動，但可能會捨棄這些變更。",
       "cancelledAfterPause": "移動已取消。未移動任何內容。已暫停的終端機會在你開啟時重新啟動。",
       "finishedEarlierMove": "Kairo 先完成了先前一次移至 {{distro}} 的操作。請重新載入視窗，然後重新開始此次移動。",
       "mappedDriveUnverifiable": "Kairo 無法檢查部分專案所在的磁碟機代號。請確認該磁碟機已連線，然後再試一次。",
       "nothingMovable": "這些專案目前都還無法移至 {{distro}} 主機。每個專案都會說明原因。",
-      "unsavedTextNotKept": "未移動任何內容，因為移動無法保留以下檔案中未儲存的變更。請儲存或復原這些變更，然後再試一次。如果檔案未開啟，請重新開啟你編輯它時所用的變更檢視，例如「所有變更」。重新啟動 Orca 後也可以移動，但可能會捨棄這些變更。",
-      "windowNotSaved": "未移動任何內容，因為有 Orca 視窗未能及時儲存其未儲存的文字。請再試一次。",
-      "windowNotPaused": "未移動任何內容，因為 Orca 無法暫停其視窗「{{window}}」。請再試一次。如果問題持續發生，請先關閉該視窗。",
-      "distroReplaced": "自 Orca 上次使用以來，{{distro}} 已被取代、還原或重新匯入，因此未移動任何內容。若要以其目前狀態繼續，請在設定中對 {{distro}} 主機選擇「移到主機」。",
-      "distroUnverified": "Orca 無法透過 Windows 確認 {{distro}} 是否仍是同一個發行版，因此未移動任何內容。請再試一次。"
+      "unsavedTextNotKept": "未移動任何內容，因為移動無法保留以下檔案中未儲存的變更。請儲存或復原這些變更，然後再試一次。如果檔案未開啟，請重新開啟你編輯它時所用的變更檢視，例如「所有變更」。重新啟動 Kairo 後也可以移動，但可能會捨棄這些變更。",
+      "windowNotSaved": "未移動任何內容，因為有 Kairo 視窗未能及時儲存其未儲存的文字。請再試一次。",
+      "windowNotPaused": "未移動任何內容，因為 Kairo 無法暫停其視窗「{{window}}」。請再試一次。如果問題持續發生，請先關閉該視窗。",
+      "distroReplaced": "自 Kairo 上次使用以來，{{distro}} 已被取代、還原或重新匯入，因此未移動任何內容。若要以其目前狀態繼續，請在設定中對 {{distro}} 主機選擇「移到主機」。",
+      "distroUnverified": "Kairo 無法透過 Windows 確認 {{distro}} 是否仍是同一個發行版，因此未移動任何內容。請再試一次。"
     },
     "step": {
       "preparing": "準備中",
@@ -30467,8 +30467,8 @@
     "blocker": {
       "chatWorking": "有聊天正在工作或等待回答",
       "chatWorkingNamed": "正在工作或等待回答的聊天：{{names}}",
-      "chatUnverifiable": "Orca 目前無法檢查某個聊天",
-      "chatUnverifiableNamed": "Orca 目前無法檢查這些聊天：{{names}}",
+      "chatUnverifiable": "Kairo 目前無法檢查某個聊天",
+      "chatUnverifiableNamed": "Kairo 目前無法檢查這些聊天：{{names}}",
       "agentWorkingOne": "有一個代理程式正在工作或等待回覆",
       "agentWorkingMany": "有 {{n}} 個代理程式正在工作或等待回覆",
       "processRunningOne": "有一個終端機正在執行程式",
@@ -30504,8 +30504,8 @@
       "mappedDriveUnverifiable": "Kairo 剛才無法確認此專案的磁碟機代號指向何處。請在 File Explorer 中開啟該磁碟機，讓 Windows 重新連線，再選擇「重新檢查」。",
       "hostPathConflict": "其資料夾在 WSL 主機上已是另一個專案，因此會留在這台電腦上。請移除其中一個，再選擇「重新檢查」。",
       "movePathDuplicate": "此移動中的另一個專案使用了同一個資料夾，因此會留在這台電腦上。請移除其中一個，再選擇「重新檢查」。",
-      "savedStateBlocked": "Orca 目前還無法移動其部分已儲存的資料，因此它會留在這台電腦上。",
-      "sharedAutomationBlocked": "它與另一個專案共用自動化，而 Orca 目前還無法移動這些專案的部分已儲存資料，因此它們會留在這台電腦上。",
+      "savedStateBlocked": "Kairo 目前還無法移動其部分已儲存的資料，因此它會留在這台電腦上。",
+      "sharedAutomationBlocked": "它與另一個專案共用自動化，而 Kairo 目前還無法移動這些專案的部分已儲存資料，因此它們會留在這台電腦上。",
       "savedStateClash": "其已儲存的資料與此移動中的另一個專案衝突，因此會留在這台電腦上。",
       "outsideWorkspaceTabsMore": "它有開啟中的分頁位於此發行版無法存取的資料夾（{{paths}}，以及另外 {{more}} 個）。請在 WSL 中掛載這些資料夾所在的磁碟機，或關閉這些工作區中的終端機、檔案和瀏覽器分頁，再選擇「重新檢查」。聊天可以保持開啟。",
       "outsideWorkspaceTabs": "它有開啟中的分頁位於此發行版無法存取的資料夾（{{paths}}）。請逐一處理這些資料夾：在 WSL 中掛載它所在的磁碟機，或關閉其中的終端機、檔案和瀏覽器分頁，再選擇「重新檢查」。聊天可以保持開啟。",
@@ -30515,7 +30515,7 @@
       "title": "重新載入以完成移動"
     },
     "orchestrator": {
-      "chatNotOpened": "Orca 無法開啟該聊天。請重新檢查以重新整理。",
+      "chatNotOpened": "Kairo 無法開啟該聊天。請重新檢查以重新整理。",
       "showChat": "顯示聊天",
       "showTerminal": "顯示終端機",
       "moveAgain": "再次移動",
@@ -30539,7 +30539,7 @@
       "distroReplacedRegistryUnreadable": "無法讀取 Windows 的 WSL 發行版清單，因此未移動任何內容。請再次選擇「移到主機」。",
       "distroReplacedMoveRunning": "移至 {{distro}} 主機的作業已在進行中。完成後請再次選擇「移到主機」。",
       "deferred": "正在完成移至 {{distro}} 主機的操作：部分終端機或聊天仍在忙碌。",
-      "waitingConnectFailed": "由於 Orca 無法連線，移至 {{distro}} 主機的操作正在等待。",
+      "waitingConnectFailed": "由於 Kairo 無法連線，移至 {{distro}} 主機的操作正在等待。",
       "waitingConnectOnLaunchOff": "由於「啟動時連線」已關閉，移至 {{distro}} 主機的操作正在等待。選擇「重新檢查」以繼續。",
       "waitingTryFailed": "上次移至 {{distro}} 主機的嘗試沒有成功。選擇「重新檢查」以再試一次。",
       "stuck": "先前一次移至 {{distro}} 主機的操作尚未完全結束。",
@@ -30563,10 +30563,10 @@
       "autoMovedNoticeOk": "確定",
       "autoStoppedNotice": "Kairo 已停止自動移動你的 {{distro}} 專案。",
       "autoStoppedNoticeDetail": "請在「設定」中檢查 {{distro}} 主機，然後選擇「重新檢查」。",
-      "autoMovedNoticeBlockedNamed_one": "{{count}} 個專案留在此電腦上，因為 Orca 目前還無法移動其部分已儲存的資料：{{names}}。原因請見設定中 {{distro}} 主機的「移動專案」。",
-      "autoMovedNoticeBlockedNamed_other": "{{count}} 個專案留在此電腦上，因為 Orca 目前還無法移動其部分已儲存的資料：{{names}}。原因請見設定中 {{distro}} 主機的「移動專案」。",
-      "autoMovedNoticeBlocked_one": "{{count}} 個專案留在此電腦上，因為 Orca 目前還無法移動其部分已儲存的資料。原因請見設定中 {{distro}} 主機的「移動專案」。",
-      "autoMovedNoticeBlocked_other": "{{count}} 個專案留在此電腦上，因為 Orca 目前還無法移動其部分已儲存的資料。原因請見設定中 {{distro}} 主機的「移動專案」。",
+      "autoMovedNoticeBlockedNamed_one": "{{count}} 個專案留在此電腦上，因為 Kairo 目前還無法移動其部分已儲存的資料：{{names}}。原因請見設定中 {{distro}} 主機的「移動專案」。",
+      "autoMovedNoticeBlockedNamed_other": "{{count}} 個專案留在此電腦上，因為 Kairo 目前還無法移動其部分已儲存的資料：{{names}}。原因請見設定中 {{distro}} 主機的「移動專案」。",
+      "autoMovedNoticeBlocked_one": "{{count}} 個專案留在此電腦上，因為 Kairo 目前還無法移動其部分已儲存的資料。原因請見設定中 {{distro}} 主機的「移動專案」。",
+      "autoMovedNoticeBlocked_other": "{{count}} 個專案留在此電腦上，因為 Kairo 目前還無法移動其部分已儲存的資料。原因請見設定中 {{distro}} 主機的「移動專案」。",
       "autoMovedNoticeUnlisted_one": "另有 {{count}} 個專案也留在此電腦上。原因請見設定中 {{distro}} 主機的「移動專案」。",
       "autoMovedNoticeUnlisted_other": "另有 {{count}} 個專案也留在此電腦上。原因請見設定中 {{distro}} 主機的「移動專案」。",
       "pausedStep": {
@@ -30575,8 +30575,8 @@
       },
       "earlierMoveWaitsForText": "先前移至 {{distro}} 主機的操作正在等待未儲存的變更。請儲存或復原你未儲存的變更。如果檔案未開啟，請重新開啟你編輯它時所用的變更檢視，例如「所有變更」。",
       "unsavedTextNotKept": "未移動任何內容，因為移動無法保留部分未儲存的變更。請儲存或復原你未儲存的變更。如果檔案未開啟，請重新開啟你編輯它時所用的變更檢視，例如「所有變更」。",
-      "finishedEarlierMove": "Orca 已完成先前移至 {{distro}} 主機的作業。選擇「重新檢查」即可立即移動其餘專案。",
-      "distroReplacedOrImported": "自 Orca 上次使用以來，{{distro}} 已被取代、還原或重新匯入。如果這就是你要使用的發行版，請選擇「移到主機」，你的專案會在那裡繼續。如果不是，請從 Orca 中移除該主機。發行版中的內容不會被刪除。",
+      "finishedEarlierMove": "Kairo 已完成先前移至 {{distro}} 主機的作業。選擇「重新檢查」即可立即移動其餘專案。",
+      "distroReplacedOrImported": "自 Kairo 上次使用以來，{{distro}} 已被取代、還原或重新匯入。如果這就是你要使用的發行版，請選擇「移到主機」，你的專案會在那裡繼續。如果不是，請從 Kairo 中移除該主機。發行版中的內容不會被刪除。",
       "autoLeftBehindNotice": "部分 {{distro}} 專案留在此電腦上。",
       "autoMovedNoticeSkipped_one": "{{count}} 個專案留在此電腦上，因為其資料夾已是 WSL 主機上的專案。請移除不需要的副本。若要改為保留此電腦上的副本，請先在 {{distro}} 主機上移除該專案，然後在設定中對該主機使用「移動專案」。",
       "autoMovedNoticeSkipped_other": "{{count}} 個專案留在此電腦上，因為其資料夾已是 WSL 主機上的專案。請移除不需要的副本。若要改為保留此電腦上的副本，請先在 {{distro}} 主機上移除該專案，然後在設定中對該主機使用「移動專案」。",
@@ -30614,10 +30614,10 @@
     },
     "offline": {
       "addOnHost": "新增到 {{distro}} 主機…",
-      "workspaceRestart": "WSL 主機已關閉。重新啟動 Orca 即可再次從 Windows 開啟此工作區。你的檔案會保留在原處。",
-      "workspaceFinishRemoval": "Orca 未能完成移除 {{distro}} 主機。請在 WSL 主機設定中再次移除，之後即可在該主機上新增此資料夾。其分頁和聊天會保留在此項目中。",
+      "workspaceRestart": "WSL 主機已關閉。重新啟動 Kairo 即可再次從 Windows 開啟此工作區。你的檔案會保留在原處。",
+      "workspaceFinishRemoval": "Kairo 未能完成移除 {{distro}} 主機。請在 WSL 主機設定中再次移除，之後即可在該主機上新增此資料夾。其分頁和聊天會保留在此項目中。",
       "workspaceAddOnHost": "你也可以在 {{distro}} 主機上新增此資料夾。其分頁和聊天會保留在此項目中。",
-      "workspaceWsl1": "{{distro}} 使用 WSL 1，無法執行 Orca 主機。用 {{command}} 轉換後，即可在其主機上新增此資料夾。其分頁和聊天會保留在此項目中。",
+      "workspaceWsl1": "{{distro}} 使用 WSL 1，無法執行 Kairo 主機。用 {{command}} 轉換後，即可在其主機上新增此資料夾。其分頁和聊天會保留在此項目中。",
       "title": "離線：在 {{distro}} 中從 Windows 開啟",
       "driveTitle": "離線：透過 {{distro}} 開啟",
       "why": "Orca 不再從 Windows 開啟 WSL 專案。若要繼續使用，請將此專案移到 {{distro}} 主機，或將其從 Orca 中移除。你的檔案會保留在原處。",
@@ -30629,9 +30629,9 @@
       "move": "移到 {{distro}} 主機…",
       "openOnDrive": "在 {{drivePath}} 開啟…",
       "remove": "從 Orca 中移除…",
-      "noLongerOpens": "Orca 不再從 Windows 開啟 WSL 專案。你的檔案會保留在原處。",
-      "finishRemoval": "Orca 未能完成移除 {{distro}} 主機。請在 WSL 主機設定中再次移除，然後移動此專案。",
-      "refusal": "從 Windows 開啟的 {{distro}} 專案已離線。請將它們移到 {{distro}} 主機，或從 Orca 中移除。如果 {{distro}} 使用 WSL 1，請先轉換：{{command}}",
+      "noLongerOpens": "Kairo 不再從 Windows 開啟 WSL 專案。你的檔案會保留在原處。",
+      "finishRemoval": "Kairo 未能完成移除 {{distro}} 主機。請在 WSL 主機設定中再次移除，然後移動此專案。",
+      "refusal": "從 Windows 開啟的 {{distro}} 專案已離線。請將它們移到 {{distro}} 主機，或從 Kairo 中移除。如果 {{distro}} 使用 WSL 1，請先轉換：{{command}}",
       "driveRefusal": "透過 {{distro}} 開啟的 Windows 磁碟機專案已離線。請在其 Windows 磁碟機路徑開啟，或從 Kairo 中移除。",
       "driveProjectRefusal": "此工作區位於 {{distro}} 內，Kairo 不再從 Windows 開啟它。請將其從 Kairo 中移除（檔案保留在 {{distro}} 中），或從 WSL 終端機開啟。",
       "hostRefusal": "{{distro}} 在主機電腦上離線時，該處的 Kairo 無法開啟此工作區。請在那台電腦上將其從 Kairo 中移除。",
@@ -30650,11 +30650,11 @@
       "openSettings": "開啟 WSL 主機設定",
       "driveNoPathWhy": "Kairo 不再透過 WSL 開啟 Windows 磁碟機上的專案，而此專案沒有 Kairo 可以開啟的 Windows 磁碟機路徑。你可以將其從 Kairo 中移除。你的檔案會保留在原處。",
       "folderDriveNoPathWhy": "Kairo 不再透過 WSL 開啟 Windows 磁碟機上的資料夾，而這些資料夾沒有 Kairo 可以開啟的 Windows 磁碟機路徑。你可以從 Kairo 中移除這些資料夾工作區。你的檔案會保留在原處。",
-      "wsl1CannotMove": "{{distro}} 使用 WSL 1，無法執行 Orca 主機。請先用 {{command}} 轉換，然後再次開啟此選單，查看如何在其主機上使用此專案，或將其從 Orca 中移除。",
-      "cannotMoveWhy": "Orca 不再從 Windows 開啟 WSL 專案，而此專案目前無法移到 {{distro}} 主機。請查看原因和可行的做法，或將其從 Orca 中移除。你的檔案會保留在原處。",
+      "wsl1CannotMove": "{{distro}} 使用 WSL 1，無法執行 Kairo 主機。請先用 {{command}} 轉換，然後再次開啟此選單，查看如何在其主機上使用此專案，或將其從 Kairo 中移除。",
+      "cannotMoveWhy": "Kairo 不再從 Windows 開啟 WSL 專案，而此專案目前無法移到 {{distro}} 主機。請查看原因和可行的做法，或將其從 Kairo 中移除。你的檔案會保留在原處。",
       "triesFailed": "最近幾次將專案移到 {{distro}} 主機的嘗試均未成功。",
       "moveToDrive": "移至你的 Windows 磁碟機…",
-      "workspaceMoveInSettings": "Orca 不再從 Windows 開啟 WSL 內的資料夾。若要繼續使用此工作區，請在專案設定的「專案執行環境」中，將它移至你的 Windows 磁碟機。你也可以在 WSL 終端機中開啟該資料夾，或將它從 Orca 中移除（其檔案會留在 WSL）。"
+      "workspaceMoveInSettings": "Kairo 不再從 Windows 開啟 WSL 內的資料夾。若要繼續使用此工作區，請在專案設定的「專案執行環境」中，將它移至你的 Windows 磁碟機。你也可以在 WSL 終端機中開啟該資料夾，或將它從 Kairo 中移除（其檔案會留在 WSL）。"
     },
     "typingLock": {
       "title": "正在完成專案移動…",
@@ -30662,7 +30662,7 @@
       "description": "未儲存的文字會保留。稍後即可繼續輸入。終端機和聊天會繼續執行。"
     },
     "keptEdits": {
-      "answerNotSaved": "Orca 無法儲存你的選擇，因此此通知會保留。請再試一次。",
+      "answerNotSaved": "Kairo 無法儲存你的選擇，因此此通知會保留。請再試一次。",
       "openFailed": "部分編輯無法開啟。請先開啟工作區，再試一次。",
       "label": "移至 WSL 之前未儲存的編輯",
       "title_one": "找到 {{count}} 處未儲存的編輯",
@@ -30673,13 +30673,13 @@
       "open": "開啟",
       "later": "稍後",
       "hide": "不再顯示",
-      "handedOver_one": "{{count}} 處編輯現已位於 WSL 主機上其所屬的工作區中。如果在那裡看不到，請重新啟動 Orca。",
-      "handedOver_other": "{{count}} 處編輯現已位於 WSL 主機上其所屬的工作區中。如果在那裡看不到，請重新啟動 Orca。"
+      "handedOver_one": "{{count}} 處編輯現已位於 WSL 主機上其所屬的工作區中。如果在那裡看不到，請重新啟動 Kairo。",
+      "handedOver_other": "{{count}} 處編輯現已位於 WSL 主機上其所屬的工作區中。如果在那裡看不到，請重新啟動 Kairo。"
     },
     "leftOut": {
       "remove": "從這台電腦移除",
       "nowOnHost": "其資料夾現在已是 {{distro}} 主機上的專案。",
-      "removeFolderConfirm": "這只會從這台電腦上的 Orca 移除 {{name}}。其檔案會保留在原處，所屬群組的封存指令碼也不會執行。",
+      "removeFolderConfirm": "這只會從這台電腦上的 Kairo 移除 {{name}}。其檔案會保留在原處，所屬群組的封存指令碼也不會執行。",
       "adding": "正在新增…",
       "openChats_one": "此專案中開啟的 {{count}} 個聊天將會關閉。",
       "openChats_other": "此專案中開啟的 {{count}} 個聊天將會關閉。",
@@ -30687,10 +30687,10 @@
       "openTerminals_other": "此專案中開啟的 {{count}} 個終端機將會關閉。",
       "addConfirm": "這會在 {{distro}} 主機上將同一個資料夾開啟為新專案；如果 {{distro}} 已停止，也會啟動它。其聊天、歷史記錄和自動化會留在這台電腦上，不會一併帶過去。這裡的副本會一直保留到你將其移除，但無法再移動到該主機。",
       "addFolderConfirm": "這會在 {{distro}} 主機上將同一個資料夾開啟為新的資料夾專案，不放入它在這裡所屬的群組；如果 {{distro}} 已停止，也會啟動它。其聊天、歷史記錄和自動化會留在這台電腦上，不會一併帶過去。這裡的副本會一直保留到你將其移除。",
-      "removeFailed": "無法從 Orca 移除 {{name}}",
-      "removeLeavesHistory": "{{distro}} 主機上不會有任何變化。此副本的分頁和終端機歷史記錄會從 Orca 移除，其聊天也不再顯示在任何專案下。其自動化仍會列出，但會停止執行。這些都不會轉移到主機上。",
+      "removeFailed": "無法從 Kairo 移除 {{name}}",
+      "removeLeavesHistory": "{{distro}} 主機上不會有任何變化。此副本的分頁和終端機歷史記錄會從 Kairo 移除，其聊天也不再顯示在任何專案下。其自動化仍會列出，但會停止執行。這些都不會轉移到主機上。",
       "nowInHostProject": "在 {{distro}} 主機上，其資料夾會在位於 {{path}} 的專案中開啟。",
-      "outsideFoldersStay": "其位於 {{distro}} 之外的資料夾也不會一併帶過去。Orca 不會變更磁碟上的這些資料夾。"
+      "outsideFoldersStay": "其位於 {{distro}} 之外的資料夾也不會一併帶過去。Kairo 不會變更磁碟上的這些資料夾。"
     },
     "outside": {
       "worktreeLocation": "{{folder}}（其「工作樹位置」設定）",
@@ -30704,11 +30704,11 @@
       "folderMissing": "部分分頁會留在這台電腦上。此資料夾可用時，它們就會回來。",
       "hostOutdated": "在 {{distro}} 主機更新之前，部分分頁會留在這台電腦上。",
       "notTaken": "部分分頁會留在這台電腦上。",
-      "textAtNextStart": "此工作區中未儲存的編輯內容會在下次啟動 Orca 時開啟。",
+      "textAtNextStart": "此工作區中未儲存的編輯內容會在下次啟動 Kairo 時開啟。",
       "outputKept": "其終端機分頁會以新的 shell 開啟。先前的輸出會留在這台電腦上。",
       "chatsKept": "其聊天位於側邊欄的「已移至 WSL 主機」下。",
       "close": "關閉",
-      "hostHasTabs": "部分分頁會留在這台電腦上，因為此工作區已有自己的分頁。若要將其終端機和瀏覽器分頁帶過來，請關閉這裡的所有分頁，然後重新啟動 Orca。"
+      "hostHasTabs": "部分分頁會留在這台電腦上，因為此工作區已有自己的分頁。若要將其終端機和瀏覽器分頁帶過來，請關閉這裡的所有分頁，然後重新啟動 Kairo。"
     }
   },
   "automations": {
@@ -30743,7 +30743,7 @@
       "agentInterrupted": "代理程式在完成此次執行前被中斷。",
       "watchTimedOut": "6 小時內未收到完成訊號，Kairo 已停止監看此次執行。",
       "wslDistroStopped": "WSL 發行版 {{distro}} 已停止，因此這次排程執行沒有啟動它。請啟動該發行版或使用「立即執行」；它執行期間，之後的排程會照常進行。",
-      "wslBridgeOffline": "從 Windows 開啟的 {{distro}} 專案已離線。請將它們移到 {{distro}} 主機，或從 Orca 中移除。如果 {{distro}} 使用 WSL 1，請先轉換：{{command}}",
+      "wslBridgeOffline": "從 Windows 開啟的 {{distro}} 專案已離線。請將它們移到 {{distro}} 主機，或從 Kairo 中移除。如果 {{distro}} 使用 WSL 1，請先轉換：{{command}}",
       "wslBridgeOfflineDrive": "透過 {{distro}} 開啟的 Windows 磁碟機專案已離線。請在其 Windows 磁碟機路徑開啟，或從 Kairo 中移除。",
       "projectSetupState": {
         "notSetUp": "專案尚未在所選自動化主機上完成設定。",
@@ -31206,7 +31206,7 @@
     },
     "boot": {
       "androidGpu": "Android 圖形",
-      "androidGpuDescription": "Orca 啟動的 Android 虛擬裝置所用的轉譯器。「AVD 設定」一律依照各裝置本身的圖形模式。「自動」也是如此，但在 macOS 上，若裝置的模式為自動或未設定，則使用主機 GPU。",
+      "androidGpuDescription": "Kairo 啟動的 Android 虛擬裝置所用的轉譯器。「AVD 設定」一律依照各裝置本身的圖形模式。「自動」也是如此，但在 macOS 上，若裝置的模式為自動或未設定，則使用主機 GPU。",
       "gpuAuto": "自動",
       "gpuHost": "主機 GPU",
       "gpuAvd": "AVD 設定",
@@ -31221,8 +31221,8 @@
       "keywordIos": "ios 模擬器"
     },
     "control": {
-      "updateServer": "請更新 {{host}} 上的 Orca 以使用此功能。",
-      "updateOrca": "請重新啟動 Orca 以使用此功能。"
+      "updateServer": "請更新 {{host}} 上的 Kairo 以使用此功能。",
+      "updateOrca": "請重新啟動 Kairo 以使用此功能。"
     },
     "actions": {
       "more": "更多操作",
@@ -31659,7 +31659,7 @@
         "notInstalled": "已登入為 @{{login}}。請將 Kairo 應用程式安裝到它可以工作的存放庫上。",
         "removeLastNote": "大家將無法再在 GitHub 上向它提問，它的 GitHub 人員名單也會被清除。只有擁有者能重新加回 GitHub。",
         "removeNote": "大家將無法再在 GitHub 上向它提問，它的 GitHub 人員名單也會被清除。Kairo 應用程式不會被解除安裝。",
-        "removeOrgNote": "{{org}} 中的人將無法再在 GitHub 上向它提問，它在該處的 GitHub 人員名單也會被清除。Orca 應用程式不會從該處解除安裝。",
+        "removeOrgNote": "{{org}} 中的人將無法再在 GitHub 上向它提問，它在該處的 GitHub 人員名單也會被清除。Kairo 應用程式不會從該處解除安裝。",
         "removeConfirm": "移除",
         "finishSetup": "完成設定",
         "orgDescription": "{{repos}} · 已登入為 @{{login}}",
@@ -33276,7 +33276,7 @@
         "handOffExpired": "該交接已過期或已被使用。請重試。",
         "tripExpired": "Slack 未完成連線。可能有較新的登入取代了此次流程。請重新開始。",
         "wrongAccount": "這次登入是從另一個 Kairo 帳戶發起的。請在目前的 Kairo 帳戶中，再次使用 Slack 登入。",
-        "orcaLimit": "Orca 目前無法在此 Slack 工作區加入更多 bot。你仍可只連接這一個。"
+        "orcaLimit": "Kairo 目前無法在此 Slack 工作區加入更多 bot。你仍可只連接這一個。"
       },
       "howToAsk": "在頻道中提及 <code>@{{name}}</code>，或直接傳送私訊給它。",
       "handOff": {
@@ -33356,8 +33356,8 @@
       "setupTitle": "設定 Slack",
       "orca": {
         "only": "只連接 {{name}}",
-        "already": "{{workspace}} 的 Slack 已有 Orca。請在 Slack 中按「允許」以加入 {{name}}。",
-        "waitingDetail": "請在 Slack 中完成設定。如果需要管理員核准 Orca，請在核准後返回此處。",
+        "already": "{{workspace}} 的 Slack 已有 Kairo。請在 Slack 中按「允許」以加入 {{name}}。",
+        "waitingDetail": "請在 Slack 中完成設定。如果需要管理員核准 Kairo，請在核准後返回此處。",
         "continue": "在 Slack 中繼續",
         "adding": "正在將 {{name}} 加入 Slack…",
         "ownApproval": "Slack 要求單獨核准 {{name}}。"
@@ -34834,10 +34834,10 @@
       "signInFailure": {
         "unsupported": "尚不支援此應用程式。",
         "unavailable": "無法連線到此應用程式。請檢查網址後再試一次。",
-        "privateSignInServer": "此應用程式的登入伺服器 {{origin}} 使用私人位址。應用程式本身使用公開位址時，Orca 會封鎖這種登入方式。",
+        "privateSignInServer": "此應用程式的登入伺服器 {{origin}} 使用私人位址。應用程式本身使用公開位址時，Kairo 會封鎖這種登入方式。",
         "noTool": "這個 bot 已經沒有那個工具了。",
         "desktopOnly": "請在 {{host}} 上的 Kairo 中登入。",
-        "noKeyring": "這台電腦沒有系統鑰匙圈，因此 Orca 無法在此儲存登入資訊。",
+        "noKeyring": "這台電腦沒有系統鑰匙圈，因此 Kairo 無法在此儲存登入資訊。",
         "denied": "未獲准存取。",
         "expired": "登入已逾期。請再試一次。",
         "couldNotSignIn": "無法登入。請再試一次。",
@@ -35283,7 +35283,7 @@
         "appAlreadyLinked": "此 {{service}} 應用程式已在另一台電腦上連線。請先在該處中斷連線，或使用個別的應用程式。",
         "manualGeneric": "無法連線至 {{service}}。請再試一次。",
         "apiRefused": "{{service}} 拒絕了連線：{{reason}}",
-        "invalidEndpointSetting": "{{reason}} 請在 {{host}} 上修正或移除此環境變數，然後重新啟動 Orca。",
+        "invalidEndpointSetting": "{{reason}} 請在 {{host}} 上修正或移除此環境變數，然後重新啟動 Kairo。",
         "platformPolicy": "{{service}} 已封鎖此應用程式（平台政策）。",
         "botFeatureDisabled": "請在 {{service}} 開發者後台為此應用程式開啟機器人功能。",
         "network": "無法連線至 {{service}}（網路或代理）。"
@@ -35890,7 +35890,7 @@
     "auto": "自動更新",
     "policy": "更新由團隊管理",
     "defaultOn": "更快用上最新模型",
-    "defaultOnBody": "Orca 會在可行時安裝代理程式更新，否則會提醒你。",
+    "defaultOnBody": "Kairo 會在可行時安裝代理程式更新，否則會提醒你。",
     "gotIt": "知道了",
     "turnOff": "關閉自動更新",
     "turnedOff": "自動更新已關閉",
@@ -36370,8 +36370,8 @@
       "selected_one": "{{count}} / {{total}}",
       "selected_other": "{{count}} / {{total}}"
     },
-    "looseFilesAcrossDrives": "由於磁碟機不同，Orca 無法為部分未受 Git 管理的檔案建立連結。請在專案資料夾中開啟這些檔案，或在專案所在的磁碟機上建立工作區。",
-    "looseFilesUnavailable": "Orca 無法在此工作區中為部分未受 Git 管理的檔案建立連結。請在專案資料夾中開啟這些檔案。",
+    "looseFilesAcrossDrives": "由於磁碟機不同，Kairo 無法為部分未受 Git 管理的檔案建立連結。請在專案資料夾中開啟這些檔案，或在專案所在的磁碟機上建立工作區。",
+    "looseFilesUnavailable": "Kairo 無法在此工作區中為部分未受 Git 管理的檔案建立連結。請在專案資料夾中開啟這些檔案。",
     "memberOnOtherFilesystem": "「{{member}}」位於 {{memberPlace}}，但此工作區的資料夾位於 {{rootPlace}}，其簽出目錄在那裡無法正常運作。請在此專案的設定中選擇 {{memberPlace}} 上的工作區資料夾，或不包含「{{member}}」，然後再試一次。"
   },
   "orchestration": {
@@ -36478,7 +36478,7 @@
     "title": "PR"
   },
   "installedBundleReplaced": {
-    "reopen": "請重新啟動 Orca 以開啟視窗。如果選擇「稍後」，Orca 將繼續執行，但不會開啟視窗。",
+    "reopen": "請重新啟動 Kairo 以開啟視窗。如果選擇「稍後」，Kairo 將繼續執行，但不會開啟視窗。",
     "title": "磁碟上的 Kairo 已更新",
     "message": "Kairo 在執行期間已於此電腦上更新。",
     "detailWithVersions": "目前已安裝版本 {{installedVersion}}，但此視窗仍在執行 {{runningVersion}}。在重新啟動 Kairo 之前，部分面板和檔案可能無法開啟。",
@@ -36536,14 +36536,14 @@
     "codexLoginExitedWithoutCode": "Codex 登入命令已結束，結束代碼未知。",
     "codexAppServerTimedOut": "Codex app-server 工作階段超過時限：{{limit}}",
     "codexNoSignInLink": "Codex 未傳回登入連結。",
-    "codexLoginWithoutEmail": "Codex 登入已完成，但 Orca 無法取得帳戶的電子郵件地址。",
-    "codexCustomProviderPinned": "~/.codex/config.toml 指定了自訂供應商 {{provider}}，因此 Orca 無法新增 Codex OAuth 帳戶。請繼續以系統預設帳戶使用此供應商；若要新增 OAuth 帳戶，請先移除 model_provider（或將其設為 \"openai\"）。Orca 未變更你的設定檔。",
+    "codexLoginWithoutEmail": "Codex 登入已完成，但 Kairo 無法取得帳戶的電子郵件地址。",
+    "codexCustomProviderPinned": "~/.codex/config.toml 指定了自訂供應商 {{provider}}，因此 Kairo 無法新增 Codex OAuth 帳戶。請繼續以系統預設帳戶使用此供應商；若要新增 OAuth 帳戶，請先移除 model_provider（或將其設為 \"openai\"）。Kairo 未變更你的設定檔。",
     "claudeCommandExited": "Claude 命令已結束，結束代碼為 {{code}}。",
     "claudeCommandExitedWithoutCode": "Claude 命令已結束，結束代碼未知。",
     "claudeSignInDenied": "Claude 登入遭到拒絕。請再試一次。",
     "claudeSignInTimedOut": "Claude 登入花費太久，未能完成。",
     "claudePastedCodeRejected": "Claude 不接受這個代碼。請重新開始登入。",
-    "claudeLoginWithoutEmail": "Claude 登入已完成，但 Orca 無法取得帳戶的電子郵件地址。",
+    "claudeLoginWithoutEmail": "Claude 登入已完成，但 Kairo 無法取得帳戶的電子郵件地址。",
     "gitAmInProgress": "請先完成或中止進行中的 git am，再提交。",
     "noMergeInProgress": "沒有進行中的合併。",
     "rebaseStateChanged": "檢查期間重定基底狀態已變更。",
@@ -36577,7 +36577,7 @@
     "chatCopyAfterRewind": "回溯此聊天後，請先傳送一則訊息，再於終端機中開啟副本。",
     "piDialogTooLarge": "Pi 要求的對話方塊過大，或超過可同時開啟的對話方塊上限，因此 Kairo 已將其取消。",
     "workspacePortInvalidTarget": "行程或連接埠無效。",
-    "workspacePortCannotStopSelf": "Orca 無法停止自己的行程。",
+    "workspacePortCannotStopSelf": "Kairo 無法停止自己的行程。",
     "workspacePortOwnershipTimeout": "驗證連接埠歸屬逾時。請重新掃描後再試一次。",
     "workspacePortNotListening": "此連接埠已停止監聽。",
     "workspacePortLocalOwnedOnly": "這裡只能停止屬於工作區的本機行程。",
@@ -36702,22 +36702,22 @@
     "liveStatusFailedTitleCount": "無法為 {{n}} 個代理程式開啟即時狀態",
     "liveStatusFailedBody": "請修正 <file>{{agent}} 設定檔</file>中的語法錯誤，然後再試一次。",
     "liveStatusFailedBodyMany": "請修正其<file>設定檔</file>中的語法錯誤，然後再試一次。",
-    "failedPermission": "Orca 沒有權限變更 <file>{{agent}} 設定檔</file>。",
-    "failedPermissionMany": "Orca 沒有權限變更其<file>設定檔</file>。",
-    "failedRead": "Orca 無法讀取 <file>{{agent}} 設定檔</file>。",
-    "failedReadMany": "Orca 無法讀取其<file>設定檔</file>。",
+    "failedPermission": "Kairo 沒有權限變更 <file>{{agent}} 設定檔</file>。",
+    "failedPermissionMany": "Kairo 沒有權限變更其<file>設定檔</file>。",
+    "failedRead": "Kairo 無法讀取 <file>{{agent}} 設定檔</file>。",
+    "failedReadMany": "Kairo 無法讀取其<file>設定檔</file>。",
     "failedDiskFull": "你的磁碟已滿。",
-    "failedNotFound": "Orca 在這台電腦上找不到 {{agent}}。",
+    "failedNotFound": "Kairo 在這台電腦上找不到 {{agent}}。",
     "failedVersion": "此版本的 {{agent}} 不支援即時狀態。",
-    "failedSave": "Orca 無法儲存你的設定。",
+    "failedSave": "Kairo 無法儲存你的設定。",
     "noticeTitle": "代理程式即時狀態已開啟",
-    "noticeBody": "Orca 已設定 CLI 掛鉤，讓你查看代理程式何時正在工作、等待你的輸入或已完成。",
+    "noticeBody": "Kairo 已設定 CLI 掛鉤，讓你查看代理程式何時正在工作、等待你的輸入或已完成。",
     "noticeSettingsLink": "設定 › 代理程式",
     "turnOff": "關閉",
     "gotIt": "知道了"
   },
   "links": {
-    "openRequestFailed": "Orca 無法開啟該項目。請再試一次。"
+    "openRequestFailed": "Kairo 無法開啟該項目。請再試一次。"
   },
   "repoClone": {
     "guidance": {
@@ -36736,42 +36736,42 @@
   "wslDriveWorktreeMove": {
     "filesAndMore": "{{names}} 以及另外 {{more}} 個",
     "card": {
-      "text": "此專案有 {{count}} 個工作區位於 {{distro}} 中，Git for Windows 無法在那裡使用它們。Orca 可以在你的 Windows 磁碟機上重新建立它們，並將此專案切換到 Git for Windows。舊資料夾會留在磁碟上；Orca 不會刪除其中的任何內容。",
+      "text": "此專案有 {{count}} 個工作區位於 {{distro}} 中，Git for Windows 無法在那裡使用它們。Kairo 可以在你的 Windows 磁碟機上重新建立它們，並將此專案切換到 Git for Windows。舊資料夾會留在磁碟上；Kairo 不會刪除其中的任何內容。",
       "togetherOnly": "它們必須一起移動，而下列工作區尚無法移動：",
       "move": "移至 Windows…",
       "checkAgain": "重新檢查",
-      "distroStopped": "{{distro}} 未執行，因此 Orca 無法檢查此專案在其內的工作區。",
-      "distroUnknown": "Orca 無法判斷 {{distro}} 是否正在執行，因此未檢查此專案在其內的工作區。",
-      "recordsUnreadable": "Orca 無法讀取此存放庫的工作樹記錄，因此無法移動任何項目。",
-      "text_other": "此專案有 {{count}} 個工作區位於 {{distro}} 中，Git for Windows 無法在那裡使用它們。Orca 可以在你的 Windows 磁碟機上重新建立它們，並將此專案切換到 Git for Windows。舊資料夾會留在磁碟上；Orca 不會刪除其中的任何內容。",
+      "distroStopped": "{{distro}} 未執行，因此 Kairo 無法檢查此專案在其內的工作區。",
+      "distroUnknown": "Kairo 無法判斷 {{distro}} 是否正在執行，因此未檢查此專案在其內的工作區。",
+      "recordsUnreadable": "Kairo 無法讀取此存放庫的工作樹記錄，因此無法移動任何項目。",
+      "text_other": "此專案有 {{count}} 個工作區位於 {{distro}} 中，Git for Windows 無法在那裡使用它們。Kairo 可以在你的 Windows 磁碟機上重新建立它們，並將此專案切換到 Git for Windows。舊資料夾會留在磁碟上；Kairo 不會刪除其中的任何內容。",
       "notYet": "尚無法移動：",
-      "gitTooOld": "此專案在 WSL 發行版中有工作區。若要將它們移到你的 Windows 磁碟機，Orca 需要 Git for Windows 2.33 或更新版本，而這台電腦目前為 {{version}}。請更新 Git for Windows，然後重新檢查。",
-      "onWindowsGit_other": "此專案有 {{count}} 個工作區位於 {{distro}} 中，Git for Windows 無法在那裡使用它們。Orca 可以在你的 Windows 磁碟機上重新建立它們。舊資料夾會留在磁碟上；Orca 不會刪除其中的任何內容。",
+      "gitTooOld": "此專案在 WSL 發行版中有工作區。若要將它們移到你的 Windows 磁碟機，Kairo 需要 Git for Windows 2.33 或更新版本，而這台電腦目前為 {{version}}。請更新 Git for Windows，然後重新檢查。",
+      "onWindowsGit_other": "此專案有 {{count}} 個工作區位於 {{distro}} 中，Git for Windows 無法在那裡使用它們。Kairo 可以在你的 Windows 磁碟機上重新建立它們。舊資料夾會留在磁碟上；Kairo 不會刪除其中的任何內容。",
       "driveBlocked": "Git for Windows 尚無法接管你 Windows 磁碟機上的這些工作區，因此無法移動任何項目：",
       "onDrive": "這些工作區已經位於你的 Windows 磁碟機上。移動時會切換到 Git for Windows：{{paths}}"
     },
-    "failed": "Orca 無法移動這些工作區。",
+    "failed": "Kairo 無法移動這些工作區。",
     "confirm": {
       "title": "要將 {{count}} 個工作區移至 Windows 嗎？",
-      "what": "Orca 會在新資料夾中重新建立這些工作區、將此專案切換到 Git for Windows，然後重新啟動。",
+      "what": "Kairo 會在新資料夾中重新建立這些工作區、將此專案切換到 Git for Windows，然後重新啟動。",
       "noBranch": "沒有分支，位於 {{commit}}",
       "from": "從：{{path}}",
       "to": "到：{{path}}",
       "ignoredFiles": "這些被忽略的檔案不會被複製，只存在於舊資料夾中：",
       "together": "它們會一起移動：如果其中一個無法重新建立，全部都會回到原本的資料夾，且專案會留在 WSL Git。",
-      "oldFolders": "舊資料夾會留在 {{distro}} 中，Orca 不會刪除其中的任何內容。接著只會在新資料夾中簽出這些分支。",
+      "oldFolders": "舊資料夾會留在 {{distro}} 中，Kairo 不會刪除其中的任何內容。接著只會在新資料夾中簽出這些分支。",
       "terminals": "這些工作區中的終端機會關閉，其中正在執行的任何項目都會停止。它們的分頁會在新資料夾中重新開啟。",
       "wslGit": "WSL 終端機中的 Git 無法使用新資料夾。",
       "nested": "這些簽出目錄位於舊資料夾內，並會留在那裡：{{paths}}",
       "closedChats": "{{count}} 個已關閉的聊天會保留在歷史記錄中，但你可能無法在新資料夾中繼續它們：{{names}}",
-      "chatsUnreadable": "Orca 無法讀取所有已儲存的聊天。已關閉的聊天會保留在歷史記錄中，但你可能無法在新資料夾中繼續它們。",
-      "unsettled": "Git 在中途停止。Orca 會重新啟動，接著完成移動或將所有工作區放回原位。",
+      "chatsUnreadable": "Kairo 無法讀取所有已儲存的聊天。已關閉的聊天會保留在歷史記錄中，但你可能無法在新資料夾中繼續它們。",
+      "unsettled": "Git 在中途停止。Kairo 會重新啟動，接著完成移動或將所有工作區放回原位。",
       "move": "移動並重新啟動",
       "moving": "正在移動…",
       "restarting": "正在重新啟動…",
       "title_other": "要將 {{count}} 個工作區移至 Windows 嗎？",
       "closedChats_other": "{{count}} 個已關閉的聊天會保留在歷史記錄中，但你可能無法在新資料夾中繼續它們：{{names}}",
-      "whatOnWindowsGit": "Orca 會在新資料夾中重新建立這些工作區，然後重新啟動。",
+      "whatOnWindowsGit": "Kairo 會在新資料夾中重新建立這些工作區，然後重新啟動。",
       "togetherOnWindowsGit": "它們會一起移動：如果其中一個無法重新建立，全部都會回到原本的資料夾。",
       "onDrive": "這些工作區會留在原位並切換到 Git for Windows：{{paths}}。WSL 終端機中的 Git 只會在與專案位於相同磁碟機的工作區中繼續運作。"
     },
@@ -36779,7 +36779,7 @@
       "copied": "已複製路徑",
       "copyFailed": "無法複製路徑",
       "moved": "{{count}} 個工作區現在位於你的 Windows 磁碟機上，且此專案使用 Git for Windows。",
-      "lineEndingsNotSet": "Orca 無法在此專案的存放庫中設定 core.autocrlf，因此 WSL 終端機中的 Git 可能會將所有檔案顯示為已變更。若要修正，請在該存放庫中執行 git config core.autocrlf true。",
+      "lineEndingsNotSet": "Kairo 無法在此專案的存放庫中設定 core.autocrlf，因此 WSL 終端機中的 Git 可能會將所有檔案顯示為已變更。若要修正，請在該存放庫中執行 git config core.autocrlf true。",
       "oldFolders": "舊資料夾仍在 {{distro}} 中。現在只會在新資料夾中簽出這些分支。",
       "ignoredFilesEnv": "部分被忽略的檔案只存在於舊資料夾中。請複製你需要的檔案，例如 .env。",
       "ignoredFiles": "部分被忽略的檔案只存在於舊資料夾中。請複製你需要的檔案。",
@@ -36791,37 +36791,37 @@
     "blocker": {
       "uncommittedChanges": "尚有未提交的變更。請先提交或貯存。",
       "operationInProgress": "正在進行 {{operation}}。請先完成或取消。",
-      "hiddenChanges": "Git 已設定為忽略對 {{path}} 的變更，因此 Orca 無法判斷它是否已變更。",
+      "hiddenChanges": "Git 已設定為忽略對 {{path}} 的變更，因此 Kairo 無法判斷它是否已變更。",
       "unsavedCommits": "其最新提交不在任何分支上。請先為它建立分支。",
       "noCommit": "尚無提交。",
       "locked": "已使用 git worktree lock 鎖定。請先解除鎖定。",
       "worktreeInside": "另一個工作區位於其資料夾內：{{path}}。",
       "folderMissing": "其資料夾已不存在。",
-      "folderUnreadable": "Orca 無法讀取其資料夾。",
+      "folderUnreadable": "Kairo 無法讀取其資料夾。",
       "otherRepo": "其資料夾屬於另一個存放庫。",
-      "submodules": "使用子模組，Orca 目前無法移動。請移除此工作區以繼續。",
-      "lfs": "使用 Git LFS，Orca 目前無法移動。請移除此工作區以繼續。",
-      "contentFilter": "使用 Git 內容篩選器，Orca 目前無法移動。請移除此工作區以繼續。",
-      "sparseCheckout": "使用稀疏簽出，Orca 目前無法移動。請移除此工作區以繼續。",
-      "worktreeConfig": "擁有自己的 Git 設定，Orca 目前無法移動。請移除此工作區以繼續。",
+      "submodules": "使用子模組，Kairo 目前無法移動。請移除此工作區以繼續。",
+      "lfs": "使用 Git LFS，Kairo 目前無法移動。請移除此工作區以繼續。",
+      "contentFilter": "使用 Git 內容篩選器，Kairo 目前無法移動。請移除此工作區以繼續。",
+      "sparseCheckout": "使用稀疏簽出，Kairo 目前無法移動。請移除此工作區以繼續。",
+      "worktreeConfig": "擁有自己的 Git 設定，Kairo 目前無法移動。請移除此工作區以繼續。",
       "nameNotAllowed": "Windows 不允許此檔案名稱：{{path}}。",
       "namesDifferByCase": "Windows 無法同時保留 {{first}} 和 {{second}}：兩者只有大小寫不同。",
       "symlinks": "Git for Windows 無法在這台電腦上建立符號連結：{{path}}。",
       "executableFile": "{{path}} 被標記為可執行檔。Windows 無法保留此屬性，因此 Git 會將其顯示為已變更。若仍要移動，請關閉此存放庫的 core.fileMode，然後重新檢查。",
       "pathTooLong": "新路徑對 Windows 來說太長：{{path}}。",
       "targetNotOnDrive": "此專案的新工作區不會建立於 Windows 磁碟機上。請先在專案設定中變更資料夾。",
-      "noFreeFolder": "Orca 找不到可用的資料夾名稱。",
-      "checkFailed": "Orca 無法完成檢查。",
-      "checkFailedGit": "Orca 無法完成檢查。Git 訊息：{{detail}}"
+      "noFreeFolder": "Kairo 找不到可用的資料夾名稱。",
+      "checkFailed": "Kairo 無法完成檢查。",
+      "checkFailedGit": "Kairo 無法完成檢查。Git 訊息：{{detail}}"
     },
     "closeChatsFirst": "請先關閉這些聊天：{{names}}。",
     "untitledChat": "未命名聊天",
     "result": {
       "changed": "檢查後有項目變更，因此未移動任何內容。",
       "agentOpen": "這些工作區中有一個代理程式正在執行或休眠。請先關閉它。",
-      "pauseFailed": "Orca 無法關閉終端機，因此未移動任何內容。",
-      "savedDataConflict": "Orca 為 {{path}} 的新舊資料夾儲存了不同的資料，因此未移動任何內容。",
-      "movePending": "先前的移動會在 Orca 重新啟動時完成。",
+      "pauseFailed": "Kairo 無法關閉終端機，因此未移動任何內容。",
+      "savedDataConflict": "Kairo 為 {{path}} 的新舊資料夾儲存了不同的資料，因此未移動任何內容。",
+      "movePending": "先前的移動會在 Kairo 重新啟動時完成。",
       "gitTooOld": "此 Git for Windows 版本太舊，無法移動工作區。請更新至 2.33 或更新版本。",
       "incomplete": "Git 已重新建立 {{path}}，但其檔案與提交不同。",
       "gitRefused": "Git 無法重新建立 {{path}}。Git 訊息：{{detail}}",
@@ -36833,17 +36833,17 @@
       "noneMoved": "未移動任何工作區。"
     },
     "left": {
-      "branch": "Orca 已撤銷移動，但因為有資料夾在此期間被變更，無法將 {{branch}} 還原到 {{path}}。專案會留在 WSL Git。",
-      "noBranch": "因為有資料夾在此期間被變更，Orca 無法完整撤銷 {{path}} 的移動。專案會留在 WSL Git。",
+      "branch": "Kairo 已撤銷移動，但因為有資料夾在此期間被變更，無法將 {{branch}} 還原到 {{path}}。專案會留在 WSL Git。",
+      "noBranch": "因為有資料夾在此期間被變更，Kairo 無法完整撤銷 {{path}} 的移動。專案會留在 WSL Git。",
       "newFolder": "新資料夾仍在：{{path}}。若要移除它，請先在其中提交或複製你需要的內容，然後使用 Git for Windows 執行「git worktree remove」。",
       "newFolderGone": "{{path}} 已沒有留存的新資料夾。",
       "switchBack": "若要在舊資料夾中繼續使用 {{branch}}，請在沒有其他資料夾使用它時，於該處執行「git switch {{branch}}」。",
-      "branchOnWindowsGit": "Orca 已撤銷移動，但因為有資料夾在此期間被變更，無法將 {{branch}} 還原到 {{path}}。",
-      "noBranchOnWindowsGit": "因為有資料夾在此期間被變更，Orca 無法完整撤銷 {{path}} 的移動。",
-      "keptNewFolder": "Orca 已撤銷 {{path}} 的移動，但保留了新資料夾，因為其中的檔案已被新增、修改或正在使用。"
+      "branchOnWindowsGit": "Kairo 已撤銷移動，但因為有資料夾在此期間被變更，無法將 {{branch}} 還原到 {{path}}。",
+      "noBranchOnWindowsGit": "因為有資料夾在此期間被變更，Kairo 無法完整撤銷 {{path}} 的移動。",
+      "keptNewFolder": "Kairo 已撤銷 {{path}} 的移動，但保留了新資料夾，因為其中的檔案已被新增、修改或正在使用。"
     },
     "first": {
-      "distroMissing": "Orca 找不到 {{distro}}，因此無法移動這些工作區：{{paths}}。請讓 {{distro}} 再次可用。如果它已永久移除，請在上方將「專案執行環境」設為 Windows。",
+      "distroMissing": "Kairo 找不到 {{distro}}，因此無法移動這些工作區：{{paths}}。請讓 {{distro}} 再次可用。如果它已永久移除，請在上方將「專案執行環境」設為 Windows。",
       "paused": "目前暫停將工作區移出 WSL。未變更任何內容：{{paths}}",
       "text": "這些工作區位於 {{distro}} 中，Git for Windows 無法在那裡使用它們：{{paths}}",
       "check": "檢查是否可以移動"
@@ -36851,8 +36851,8 @@
     "unknown": {
       "folder": "此專案的新工作區設定為建立在 WSL 內。請先在「工作樹位置」下選擇 Windows 磁碟機上的資料夾。",
       "gitMissing": "尚未安裝 Git for Windows。請從 git-scm.com 安裝，然後重新檢查。",
-      "recordsUnreadable": "Orca 無法讀取此存放庫位於 {{path}} 的工作樹記錄。請確認可以存取該資料夾，然後重新檢查。",
-      "failed": "Orca 無法檢查此專案是否有位於 WSL 內的工作區。"
+      "recordsUnreadable": "Kairo 無法讀取此存放庫位於 {{path}} 的工作樹記錄。請確認可以存取該資料夾，然後重新檢查。",
+      "failed": "Kairo 無法檢查此專案是否有位於 WSL 內的工作區。"
     }
   },
   "startPage": {
@@ -36861,7 +36861,7 @@
     "messageContact": "傳訊息給 {{name}}",
     "contactAway": "{{name}} 目前無法聊天。",
     "notSaid": "無法連線到 {{name}}，請再試一次。",
-    "keptAsDraft": "未能送出，Orca 已將它保留為草稿。",
+    "keptAsDraft": "未能送出，Kairo 已將它保留為草稿。",
     "openTerminal": "開啟終端機",
     "openAgent": "開啟 {{agent}}",
     "createWorkspace": "建立工作區",

@@ -24,7 +24,7 @@ import { scanAiVaultSessions } from '../../session-scanner'
 import { archivedClaudeJournalSessions } from './session-scanner-claude-archive'
 import { claudeProjectBuckets } from './claude-project-dir-encoding'
 
-describe('Claude archives with an Orca journal row', () => {
+describe('Claude archives with a Kairo journal row', () => {
   let root: string
   beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'orca-claude-archive-journal-'))

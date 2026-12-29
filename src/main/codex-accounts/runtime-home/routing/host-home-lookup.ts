@@ -28,7 +28,7 @@ export class HostHomeLookup {
       this.selection.isSystemDefaultRealHomeSelected() ||
       this.selection.getSelfContainedAccount()
     ) {
-      // Include real-home history even when nested Orca inherits a managed CODEX_HOME.
+      // Include real-home history even when nested Kairo inherits a managed CODEX_HOME.
       homes.push(getSystemCodexHomePath())
     }
     for (const perAccountHome of this.selection.getAccountHomes()) {

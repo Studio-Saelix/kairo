@@ -71,12 +71,12 @@ export async function mergeUpstreamFiles({ ours, base, theirs, paths, write = tr
         }
         report.removed.push(file)
       } else {
-        report.conflicts.push(`${file}: upstream deleted it, Orca changed it`)
+        report.conflicts.push(`${file}: upstream deleted it, Kairo changed it`)
       }
       continue
     }
     if (mine === null && before !== null) {
-      report.conflicts.push(`${file}: Orca deleted it, upstream changed it`)
+      report.conflicts.push(`${file}: Kairo deleted it, upstream changed it`)
       continue
     }
     if (mine !== null && before === null) {

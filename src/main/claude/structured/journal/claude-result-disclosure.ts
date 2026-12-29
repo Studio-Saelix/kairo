@@ -40,7 +40,7 @@ function claudeResultShowsTurnWork(message: Record<string, unknown>): boolean {
   )
 }
 
-/** Shows what no other row did: a failure, or a result kind Orca does not know. */
+/** Shows what no other row did: a failure, or a result kind Kairo does not know. */
 export function discloseClaudeResult(
   {
     assistantFailures,

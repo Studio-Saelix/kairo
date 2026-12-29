@@ -252,7 +252,7 @@ const READ_TOOLS: ReadonlySet<string> = new Set([
   'ToolSearch'
 ])
 
-/** Orca's own in-session server, whose one tool saves a suggestion without a shell. */
+/** Kairo's own in-session server, whose one tool saves a suggestion without a shell. */
 export const LOOK_AROUND_SUGGEST_SERVER = 'orca-suggestions'
 export const LOOK_AROUND_SUGGEST_TOOL = `mcp__${LOOK_AROUND_SUGGEST_SERVER}__suggest`
 

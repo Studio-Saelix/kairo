@@ -50,7 +50,7 @@ export async function presentRendererRecoveryPrompt(
     if (diagnosis) {
       buttons.push(translateMain('rendererRecovery.copyCommands', 'Copy Commands'))
     } else if (restart) {
-      buttons.push(translateMain('rendererRecovery.restart', 'Restart Orca'))
+      buttons.push(translateMain('rendererRecovery.restart', 'Restart Kairo'))
     }
     buttons.push(translateMain('rendererRecovery.quit', 'Quit'))
     const content = launchFailed
@@ -138,11 +138,11 @@ function describeLaunchFailure(
       restart === 'failed'
         ? translateMain(
             'rendererRecovery.restartFailed',
-            'Orca could not restart. Try again or quit and reopen Orca.'
+            'Kairo could not restart. Try again or quit and reopen Kairo.'
           )
         : translateMain(
             'rendererRecovery.restartDetail',
-            'If trying again does not help, restart Orca. Restarting closes all Orca windows.'
+            'If trying again does not help, restart Kairo. Restarting closes all Kairo windows.'
           )
     return { message, detail: `${retried}\n\n${advice}` }
   }

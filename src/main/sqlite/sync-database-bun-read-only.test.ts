@@ -129,7 +129,7 @@ console.log(
 )
 `
 
-// On macOS the plain Bun CLI loads Apple's SQLite, which Orca's programs never use.
+// On macOS the plain Bun CLI loads Apple's SQLite, which Kairo's programs never use.
 it.skipIf(!bun || process.platform === 'darwin')(
   'keeps Bun read-only connections truly read-only, TEMP tables included',
   () => {

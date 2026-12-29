@@ -25,7 +25,7 @@ export type WslMoveLineHost = {
   connectOnLaunch: boolean
   /** Why it is not connected, in the user's language; null when the row already says it. */
   failure?: string | null
-  /** A move would still take a project: without one, Orca's own failed tries concern nobody. */
+  /** A move would still take a project: without one, Kairo's own failed tries concern nobody. */
   hasMovableProjects?: boolean
 }
 
@@ -92,7 +92,7 @@ export function wslMoveOrchestratorLine(
       kind: 'distro-replaced',
       text: t(
         'wslMove.orchestrator.distroReplacedOrImported',
-        '{{distro}} was replaced, restored or imported again since Orca last used it. If it is the distro you want, choose Move to host and your projects go on there. If not, remove the host from Kairo. Nothing in the distro is deleted.',
+        '{{distro}} was replaced, restored or imported again since Kairo last used it. If it is the distro you want, choose Move to host and your projects go on there. If not, remove the host from Kairo. Nothing in the distro is deleted.',
         { distro: record.distro }
       )
     }
@@ -190,7 +190,7 @@ function waitingLine(
           kind: 'waiting',
           text: t(
             'wslMove.orchestrator.finishedEarlierMove',
-            'Orca finished an earlier move to the {{distro}} host. Choose Check again to move the remaining projects now.',
+            'Kairo finished an earlier move to the {{distro}} host. Choose Check again to move the remaining projects now.',
             { distro }
           )
         }
@@ -213,7 +213,7 @@ function waitingLine(
         connectFailed && record.userAsked
           ? t(
               'wslMove.orchestrator.waitingConnectFailed',
-              "Your move to the {{distro}} host is waiting because Orca couldn't connect to it.",
+              "Your move to the {{distro}} host is waiting because Kairo couldn't connect to it.",
               { distro }
             )
           : t(

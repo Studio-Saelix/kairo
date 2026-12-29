@@ -124,7 +124,7 @@ function describeUsageLimitNextStep(
       ? `the limit resets at ${at(limit.resetsAt)}`
       : 'the agent gave no reset time'
   const status = limit?.mayContinue
-    ? `Its terminal or account is not ready yet, so Orca could not switch it now (${reset}). If automatic switching has an account with usage left, the worker may continue by itself later. Check on it before giving the task to another agent.`
+    ? `Its terminal or account is not ready yet, so Kairo could not switch it now (${reset}). If automatic switching has an account with usage left, the worker may continue by itself later. Check on it before giving the task to another agent.`
     : `Kairo has not scheduled a continue for this worker (${reset}).`
   return [`${status} To move the task, ${move}, or wait until the limit resets.`]
 }
@@ -155,7 +155,7 @@ export function describeStop(stop: WorkerTurnStop, context: StopContext): string
   }
   const { task, dispatchId } = context
   if (stop.reason === 'interrupted') {
-    return `Worker ${stop.from}'s last turn was stopped before it finished, and Orca has not seen it continue. It has not sent worker_done for task ${task}. The Dispatch is still open and its chat is kept. Check the worker, then send it a message to continue or stop it.`
+    return `Worker ${stop.from}'s last turn was stopped before it finished, and Kairo has not seen it continue. It has not sent worker_done for task ${task}. The Dispatch is still open and its chat is kept. Check the worker, then send it a message to continue or stop it.`
   }
   if (stop.reason === 'background-wait') {
     return describeBackgroundWait(stop, context)
@@ -183,7 +183,7 @@ export function describeStop(stop: WorkerTurnStop, context: StopContext): string
               : stop.startEvidence?.continuePrompt
                 ? stop.startEvidence.withheld
                   ? `Your worker's continue prompt may not have been submitted; check it. Kairo resumed worker ${stop.from} on task ${task} after a restart and typed its continue prompt, but did not press Enter: the prompt may still be waiting.`
-                  : `Orca resumed worker ${stop.from} on task ${task} after an account change but could not confirm that work continued.`
+                  : `Kairo resumed worker ${stop.from} on task ${task} after an account change but could not confirm that work continued.`
                 : `Your worker's brief may not have been submitted; check it. Kairo typed task ${task} into worker ${stop.from}, but never saw its turn start: the brief may still be waiting in its prompt.`
           : stop.reason === 'needs-input'
             ? stop.approval

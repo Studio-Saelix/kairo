@@ -1,4 +1,4 @@
-// Muse's terminal: `-c mcp_servers.<name>=<json>` injects Orca's servers for one run without
+// Muse's terminal: `-c mcp_servers.<name>=<json>` injects Kairo's servers for one run without
 // editing `~/.config/muse/settings.json`. Secret leaves (headers, env) use whole-value `${VAR}`
 // placeholders so tokens and env values stay in the spawn environment and off argv.
 import type { BotToolServer } from '#shared/bot-tools'
@@ -134,7 +134,7 @@ export const muse: TerminalMcpAdapter = {
       launch,
       executable,
       { help: '--config <KEY=VALUE>' },
-      'Update Muse to use Orca’s servers in its terminal'
+      'Update Muse to use Kairo’s servers in its terminal'
     )
     if (refused) {
       return refused

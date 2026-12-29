@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import type { WslDriveProjectBlocker } from '#shared/wsl-move/wsl-drive-project-types'
 import { wslDriveProjectBlockerMessage } from './wsl-drive-project-copy'
 
-/** Why Orca can't say yet which workspaces are inside WSL, and what the user can do about it. */
+/** Why Kairo can't say yet which workspaces are inside WSL, and what the user can do about it. */
 export function WslDriveLinksUnknown({
   blockers,
   isChecking,
@@ -31,7 +31,7 @@ export function WslDriveLinksUnknown({
       case 'worktree-links-unreadable':
         return t(
           'wslDriveWorktreeMove.unknown.recordsUnreadable',
-          'Orca couldn’t read this repository’s worktree records at {{path}}. Make sure the folder is reachable, then check again.',
+          'Kairo couldn’t read this repository’s worktree records at {{path}}. Make sure the folder is reachable, then check again.',
           { path: blocker.path }
         )
       case 'not-windows-drive':
@@ -43,7 +43,7 @@ export function WslDriveLinksUnknown({
   }) ?? [
     t(
       'wslDriveWorktreeMove.unknown.failed',
-      'Orca couldn’t check whether this project has workspaces inside WSL.'
+      'Kairo couldn’t check whether this project has workspaces inside WSL.'
     )
   ]
   return (

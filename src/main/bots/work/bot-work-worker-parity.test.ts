@@ -197,7 +197,7 @@ it.each(['local', 'env-1'] as const)(
         'orca',
         { codeWork: 'self', questions: 'needs-you' }
       )
-    expect(note('working')).toContain('orca orchestration send --to dispatch:d-open')
+    expect(note('working')).toContain('kairo orchestration send --to dispatch:d-open')
     expect(note('completed')).not.toContain('orchestration send')
   }
 )

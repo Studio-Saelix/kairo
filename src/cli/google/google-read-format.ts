@@ -190,8 +190,8 @@ export function formatGmailRead(view: GmailReadView, ref: string, serverFlag?: s
     const draft = message.draft
       ? [
           message.draftRef
-            ? `[Orca: ${unsent}: ${message.draftRef}; revise it with ${resolveInvokedCliCommand()} gmail draft --draft ${message.draftRef}${accountFlag(view.account, serverFlag)}]`
-            : `[Orca: ${unsent}]`
+            ? `[Kairo: ${unsent}: ${message.draftRef}; revise it with ${resolveInvokedCliCommand()} gmail draft --draft ${message.draftRef}${accountFlag(view.account, serverFlag)}]`
+            : `[Kairo: ${unsent}]`
         ]
       : []
     return [

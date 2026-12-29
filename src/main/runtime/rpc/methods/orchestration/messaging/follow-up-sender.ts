@@ -55,7 +55,7 @@ export function oldestMailSender(
 }
 
 // Only the recorded answer and replies after it passed the consumer check; a plain reply from `run:`
-// (or Orca's own unanswered-question notice, always before the answer) carries no proof its writer coordinates the Run.
+// (or Kairo's own unanswered-question notice, always before the answer) carries no proof its writer coordinates the Run.
 function dispatchAnsweredByRun(db: OrchestrationDb, message: UnreadMail): string | undefined {
   if (message.from_handle !== `run:${message.run_id}` || !message.reply_to) {
     return undefined
@@ -67,7 +67,7 @@ function dispatchAnsweredByRun(db: OrchestrationDb, message: UnreadMail): string
   return answer && message.sequence >= answer.sequence ? question?.dispatch_id : undefined
 }
 
-/** The sender continues as itself: a session as its session, a paired Orca as the coordinator of its Run. */
+/** The sender continues as itself: a session as its session, a paired Kairo as the coordinator of its Run. */
 function senderCaller(
   db: OrchestrationDb,
   message: UnreadMail

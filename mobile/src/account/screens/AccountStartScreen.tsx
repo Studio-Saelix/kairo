@@ -49,7 +49,7 @@ export function AccountStartScreen() {
           <View style={styles.foot}>
             <AccountButton
               tone="primary"
-              label={t('account.signIn.title', 'Sign in to Orca')}
+              label={t('account.signIn.title', 'Sign in to Kairo')}
               onPress={() => router.push('/sign-in')}
             />
             <SheetSecondaryButton
@@ -68,7 +68,7 @@ export function AccountStartScreen() {
             />
             <Text style={styles.or}>{t('account.start.or', 'or')}</Text>
             <AccountButton
-              label={t('account.signIn.title', 'Sign in to Orca')}
+              label={t('account.signIn.title', 'Sign in to Kairo')}
               onPress={() => router.push('/sign-in')}
             />
           </>
@@ -88,7 +88,7 @@ export function AccountStartScreen() {
       <Text style={[text.message, text.centred, styles.message]}>
         {signedOut
           ? t('account.signedOut.message', 'Sign in again to see your computers.')
-          : t('account.start.message', 'Scan the code in Orca on your computer, or sign in.')}
+          : t('account.start.message', 'Scan the code in Kairo on your computer, or sign in.')}
       </Text>
       {/* Large text needs the room more than a centred logo. */}
       {largeText ? null : <View style={styles.headerBalance} />}

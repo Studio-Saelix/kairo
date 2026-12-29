@@ -111,7 +111,7 @@ afterEach(async () => {
 })
 
 describe('first-work branch rename against fetched remote branches', () => {
-  it("skips a name a teammate already pushed, so Orca's first push succeeds", async () => {
+  it("skips a name a teammate already pushed, so Kairo's first push succeeds", async () => {
     const repo = await setUp()
     await repo.teammatePublishes('fix-login-redirect')
 

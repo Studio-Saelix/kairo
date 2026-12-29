@@ -29,7 +29,7 @@ export function roleMailboxesOf(db: OrchestrationDb, party: OrchestrationPartyId
     party.address,
     party.paneKey ?? undefined
   )
-  // A Dispatch from a paired Orca has no local row, only an active remote attachment.
+  // A Dispatch from a paired Kairo has no local row, only an active remote attachment.
   const dispatchId =
     local?.id ??
     (party.paneKey

@@ -80,7 +80,7 @@ export function readWslMoveUntakenProjects(
   }
 }
 
-/** Its own folder is on a Windows drive: no move ever takes it, and Orca's own reports nothing for it. */
+/** Its own folder is on a Windows drive: no move ever takes it, and Kairo's own reports nothing for it. */
 function isDriveProject(
   state: WslMoveScopeState,
   { kind, id, reason }: WslMoveScope['refused'][number],

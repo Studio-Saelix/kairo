@@ -108,7 +108,7 @@ describe('reuseSavedCloneTarget', () => {
         LOCAL_EXECUTION_HOST_ID
       )
     await expect(decide(project, remoteUrl)).resolves.toBe(project)
-    await expect(decide(saved(path), otherPort)).rejects.toThrow('already an Orca project')
+    await expect(decide(saved(path), otherPort)).rejects.toThrow('already a Kairo project')
     await expect(check(remoteUrl)).resolves.toMatchObject({ status: 'free' })
     await expect(check(otherPort)).resolves.toMatchObject({
       status: 'taken',

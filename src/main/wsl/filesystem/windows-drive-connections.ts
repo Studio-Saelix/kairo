@@ -7,7 +7,7 @@ const TIMEOUT_MS = 2_000
 /**
  * `local`: a disk or folder of this computer. `absent`: this logon has nothing at the letter.
  * `unnamed`: Windows can't name what is there. `unanswered`: it didn't say in time; ask again.
- * `unavailable`: Orca can't ask it at all in this session.
+ * `unavailable`: Kairo can't ask it at all in this session.
  */
 export type WindowsDriveConnection =
   | { share: string }

@@ -243,7 +243,7 @@ describe('Headless API Tests', function (): void {
       deepStrictEqual(calls, ['\x1b[0n']);
     });
 
-    // Orca: resize flushes writes, including from a parser event.
+    // Kairo: resize flushes writes, including from a parser event.
     it('keeps a large decode buffer private through a resize and a nested terminal write', async () => {
       const other = new Terminal({ allowProposedApi: true });
       try {

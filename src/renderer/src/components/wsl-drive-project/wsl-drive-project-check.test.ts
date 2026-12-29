@@ -41,7 +41,7 @@ it('keeps only the workspaces on a drive for Repair while the distro is stopped'
   })
 })
 
-// Repaired on its own, a workspace is lost to the WSL Git that Orca still runs there.
+// Repaired on its own, a workspace is lost to the WSL Git that Kairo still runs there.
 it('never offers Repair on WSL Git beside workspaces that have to move', async () => {
   const stopped = { outcome: 'distro-stopped', distro: 'Ubuntu' } as const
   expect(await look([made('/mnt/c/one', '/home/dev/two')], stopped, false)).toMatchObject({

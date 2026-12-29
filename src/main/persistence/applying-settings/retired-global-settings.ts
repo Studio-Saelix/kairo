@@ -18,7 +18,7 @@ export type RetiredGlobalSettings = {
   pluginFullAccessEnabled?: unknown
   // Extensions left Experimental and default on; browserExtensionsEnabled replaces this.
   experimentalBrowserExtensions?: unknown
-  // Orca no longer keeps its own agy, so its kill switch has nothing to turn off.
+  // Kairo no longer keeps its own agy, so its kill switch has nothing to turn off.
   antigravityManagedAgyEnabled?: unknown
   // Antigravity usage is enabled by default via the standard status-bar toggle again.
   antigravityUsageEnabled?: unknown

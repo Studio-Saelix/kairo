@@ -1,6 +1,6 @@
 import { SHARE_BY_BOT } from '#shared/bots/sharing/bot-share-rpc-methods'
 // `bots.googleSetup.importHostKey`: the owner's Import file for an agent on this host, from another
-// computer. The key its Orca browser saved here is imported here, or listed for the owner to pick;
+// computer. The key its Kairo browser saved here is imported here, or listed for the owner to pick;
 // older clients never call it.
 import { GoogleSetupImportHostKey } from '#shared/rpc-contract/google-setup-params'
 import { importGoogleSetupKeySavedHere } from '../../../../../google/google-setup-saved-key'
@@ -18,7 +18,7 @@ export const GOOGLE_SETUP_SAVED_KEY_METHODS = [
     params: GoogleSetupImportHostKey,
     handler: async ({ botId, file, runId }, context) => {
       if (isAgentRpcCaller(context.caller)) {
-        throw new InvalidArgumentError('Only your owner imports the key, in Orca.')
+        throw new InvalidArgumentError('Only your owner imports the key, in Kairo.')
       }
       whose({ botId }, context)
       const expected = await requireGoogleSetupRun(context, botId, runId)

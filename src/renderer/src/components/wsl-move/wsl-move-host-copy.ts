@@ -23,7 +23,7 @@ export function wslMoveHostUpdateRequiredMessage(
   if (detail === WSL_MOVE_HOST_DISTRO_ID_UNPROVEN_DETAIL) {
     return t(
       'wslMove.refusal.hostDistroIdUnproven',
-      "The Orca server in {{distro}} started without the ID Windows gives this distro, so it can't take these projects. Choose Restart as WSL host on the {{distro}} host in Settings, then try again.",
+      "The Kairo server in {{distro}} started without the ID Windows gives this distro, so it can't take these projects. Choose Restart as WSL host on the {{distro}} host in Settings, then try again.",
       { distro }
     )
   }
@@ -50,7 +50,7 @@ export function wslMoveResetReason(
   return detail.includes(ORCAD_MIGRATION_SOURCE_NOT_THIS_HOST)
     ? t(
         'wslMove.result.resetHostNotProven',
-        "The Orca server in {{distro}} couldn't confirm that it runs in this distro. Quit and reopen Orca, then connect the {{distro}} host in Settings. If the host offers Restart as WSL host, choose it. Then try again.",
+        "The Kairo server in {{distro}} couldn't confirm that it runs in this distro. Quit and reopen Kairo, then connect the {{distro}} host in Settings. If the host offers Restart as WSL host, choose it. Then try again.",
         { distro }
       )
     : t('wslMove.result.resetReason', 'Why it stopped: {{detail}}', { detail })

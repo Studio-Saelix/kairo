@@ -54,7 +54,7 @@ export function registerPetWindowHandlers(
   nativeSettings: NativeSettingsProjection,
   ipc: IpcHandleRegistrar
 ): void {
-  // Every full Orca window publishes; the pet lives as long as any of them does.
+  // Every full Kairo window publishes; the pet lives as long as any of them does.
   const published = new Map<WebContents, PetWindowPresentation>()
   const watched = new WeakSet<WebContents>()
   // By id, so a read that arrives after a pet switch still gets the pet it asked for.
@@ -64,7 +64,7 @@ export function registerPetWindowHandlers(
     const main = mainWindowWebContents()
     return main && published.has(main) ? main : ([...published.keys()].at(-1) ?? null)
   }
-  /** Every action takes the pet off the desktop now, not once each Orca window has caught up. */
+  /** Every action takes the pet off the desktop now, not once each Kairo window has caught up. */
   const dismiss = (action: PetWindowAction): void => {
     const target = publisher()
     published.clear()
@@ -97,7 +97,7 @@ export function registerPetWindowHandlers(
       reconcile()
     }
   }
-  // Quitting closes the pet before Orca's own windows can cancel the quit.
+  // Quitting closes the pet before Kairo's own windows can cancel the quit.
   quitAttemptCoordinator.registerParticipant({ onQuitAttemptAborted: reconcile })
 
   ipc.handle('petWindow:isSupported', () => isPetWindowSupported())
@@ -153,7 +153,7 @@ export function registerPetWindowHandlers(
     }
     Menu.buildFromTemplate([
       {
-        label: translateMain('native.pet.openOrca', 'Open Orca'),
+        label: translateMain('native.pet.openOrca', 'Open Kairo'),
         click: () => {
           const target = publisher()
           const orca = target && windowOfSender(target)?.window
@@ -164,7 +164,7 @@ export function registerPetWindowHandlers(
       },
       { type: 'separator' },
       {
-        label: translateMain('native.pet.moveInside', 'Move back into Orca'),
+        label: translateMain('native.pet.moveInside', 'Move back into Kairo'),
         click: () => dismiss('move-inside')
       },
       {

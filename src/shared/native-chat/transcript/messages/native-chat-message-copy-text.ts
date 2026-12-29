@@ -8,7 +8,7 @@ import { withoutNativeChatVisualDirectiveLines } from '../../visuals/native-chat
 /** What a message's Copy action copies: its words, less any agent visual lines. */
 export function nativeChatMessageCopyText(
   message: Pick<NativeChatMessage, 'role' | 'blocks'>,
-  /** Orca's lines in the reader's words; without them, the stored text. */
+  /** Kairo's lines in the reader's words; without them, the stored text. */
   labels: { stopped?: string; nothingToReport?: string } = {}
 ): string {
   const { markdown } = deriveNativeChatRowContent(

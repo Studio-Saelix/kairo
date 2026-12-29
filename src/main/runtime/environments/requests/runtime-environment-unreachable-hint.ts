@@ -6,7 +6,7 @@ import { classifyRuntimeEnvironmentHost } from '#shared/remote-runtime/host-cata
 import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { isRuntimeRelayEndpoint } from '#shared/remote-runtime/pairing/runtime-relay-endpoint'
 
-const WSL_CONNECT_PLACE = 'Settings → Remote Orca Servers'
+const WSL_CONNECT_PLACE = 'Settings → Remote Kairo Servers'
 
 export function withRuntimeUnreachableHint(
   environment: Pick<KnownRuntimeEnvironment, 'orcadDeployment' | 'sshAccess'>,
@@ -27,7 +27,7 @@ export function withRuntimeUnreachableHint(
       // WSL is reached locally through wsl.exe; a Tailscale hint cannot help.
       // A message that already says where to connect needs no second advice.
       return REMOTE_RUNTIME_UNREACHABLE_RE.test(message) && !message.includes(WSL_CONNECT_PLACE)
-        ? `${message} The Orca server in the WSL distro ${host.deployment.distro} isn’t answering; connect it again in ${WSL_CONNECT_PLACE} → WSL hosts.`
+        ? `${message} The Kairo server in the WSL distro ${host.deployment.distro} isn’t answering; connect it again in ${WSL_CONNECT_PLACE} → WSL hosts.`
         : message
   }
 }

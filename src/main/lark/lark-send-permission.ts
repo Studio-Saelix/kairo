@@ -68,7 +68,7 @@ export const isLarkPermanentSendFailure = (error: unknown): boolean =>
   hasLarkRefusalCode(error) &&
   (isLarkSendPermissionError(error) || PERMANENT_SEND_CODES.has(error.code))
 
-/** A refusal likely to last until someone changes a setting, or one Orca doesn't know. */
+/** A refusal likely to last until someone changes a setting, or one Kairo doesn't know. */
 export const isLarkLastingRefusal = (error: unknown): boolean =>
   hasLarkRefusalCode(error) && !PASSING_SEND_CODES.has(error.code)
 

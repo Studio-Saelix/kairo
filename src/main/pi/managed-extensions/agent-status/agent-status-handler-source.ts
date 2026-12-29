@@ -168,7 +168,7 @@ export function getPiAgentStatusHandlerSourceLines(kind: PiAgentKind, managed = 
     'export default function (pi): void {',
     ...(kind === 'pi'
       ? [
-          // Plain Pi exits at factory entry; Orca native chat has no pane key and still needs the child roster.
+          // Plain Pi exits at factory entry; Kairo native chat has no pane key and still needs the child roster.
           '  const rosterOnly = !process.env.ORCA_PANE_KEY',
           '  if (rosterOnly && !(process.env.ORCA_STRUCTURED_SESSION && !isOmpRuntime())) return',
           '  const post: typeof enqueueStatusPost = rosterOnly ? () => {} : enqueueStatusPost'

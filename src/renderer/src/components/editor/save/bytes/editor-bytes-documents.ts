@@ -96,7 +96,7 @@ async function sha256InSlices(bytes: Uint8Array): Promise<Uint8Array> {
 }
 
 export async function sha256Hex(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  // Why the fallback: a page on plain HTTP, such as Orca Web on a LAN address, has no crypto.subtle.
+  // Why the fallback: a page on plain HTTP, such as Kairo Web on a LAN address, has no crypto.subtle.
   const digest = crypto.subtle
     ? new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
     : await sha256InSlices(bytes)

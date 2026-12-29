@@ -127,7 +127,7 @@ it('never says nothing was changed when it could not check, as an earlier try ma
   account.check = async () => refused
   await openAccount()
   await act(async () => shown.rows.get('Delete account')?.())
-  expect(sheet()?.notice?.message).toBe('Try again, or email help@stably.ai.')
+  expect(sheet()?.notice?.message).toBe('Try again, or contact your Kairo Cloud administrator.')
 
   account.check = async () => ({ status: 'failed', error: 'no_answer' })
   await act(async () => shown.rows.get('Delete account')?.())

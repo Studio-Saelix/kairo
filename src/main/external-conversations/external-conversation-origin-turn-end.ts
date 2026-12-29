@@ -24,7 +24,7 @@ import {
   stampedRequests
 } from './external-conversation-turn-opener'
 
-/** Whether one person Orca can name asked everything these messages ask, carried ones included. */
+/** Whether one person Kairo can name asked everything these messages ask, carried ones included. */
 function askedByOnePerson(openers: readonly (AgentJournalRenderItem | null | undefined)[]) {
   const people = openers.flatMap((opener) => {
     const { asker, carriedAskers = [] } = opener?.body.kind === 'message' ? opener.body : {}

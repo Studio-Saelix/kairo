@@ -1,4 +1,4 @@
-# Orca architecture
+# Kairo architecture
 
 A map of the processes, what each one owns, and where new code goes. For setup, see [`development.md`](./development.md); for words such as pane, leaf, handle and host, the [glossary](./GLOSSARY.md); for a check that failed, [the list of ratchets](../config/scripts/static-analysis/README.md).
 
@@ -28,7 +28,7 @@ flowchart TB
     rdaemon[Terminal daemon<br/>+ PTY host]
   end
 
-  relay[Orca Relay<br/>cloud/]
+  relay[Kairo Relay<br/>cloud/]
   guest[WSL guest scripts]
 
   renderer --- preload
@@ -55,7 +55,7 @@ flowchart TB
 | Backend                        | A supervised child process. By default it only computes usage statistics. An opt-in switch (`ORCA_DESKTOP_CORE_OWNER=backend`) moves the whole desktop runtime here; main then forwards to it and terminal traffic uses the MessagePort.                 | [`src/main/backend/backend-entry.ts`](../src/main/backend/backend-entry.ts), supervised by [`src/main/backend-desktop/`](../src/main/backend-desktop) |
 | Terminal daemon                | Terminal sessions, scrollback and screen state. It is detached, so terminals survive an app restart. Read its [`AGENTS.md`](../src/main/daemon/AGENTS.md) before touching the socket path.                                                               | [`src/main/daemon/daemon-entry.ts`](../src/main/daemon/daemon-entry.ts)                                                                               |
 | `orca-terminal-host`           | PTY handles and their child processes, nothing else. Where `node-pty` is bundled, it is the fallback.                                                                                                                                                    | [`native/orca-terminal-host/`](../native/orca-terminal-host/README.md)                                                                                |
-| `orcad`                        | The same runtime without Electron. `orca serve` runs it by default, except in the packaged macOS app, which normally [stays on Electron](../src/cli/runtime/serve/startup/serve-orcad-launch.ts); Orca also installs it on SSH hosts and in WSL distros. | [`src/main/orcad/launcher.cjs`](../src/main/orcad/launcher.cjs), then [`main.ts`](../src/main/orcad/main.ts)                                          |
+| `orcad`                        | The same runtime without Electron. `kairo serve` runs it by default, except in the packaged macOS app, which normally [stays on Electron](../src/cli/runtime/serve/startup/serve-orcad-launch.ts); Kairo also installs it on SSH hosts and in WSL distros. | [`src/main/orcad/launcher.cjs`](../src/main/orcad/launcher.cjs), then [`main.ts`](../src/main/orcad/main.ts)                                          |
 | Preload                        | The typed `window.api` bridge. No product logic.                                                                                                                                                                                                         | [`src/preload/index.ts`](../src/preload/index.ts)                                                                                                     |
 | Renderer                       | The React UI and its store. The web client is the same UI with `window.api` [reimplemented over the runtime connection](../src/renderer/src/web/web-preload-api.ts).                                                                                     | [`src/renderer/src/main.tsx`](../src/renderer/src/main.tsx)                                                                                           |
 | CLI                            | Parses arguments, calls the runtime, prints the result.                                                                                                                                                                                                  | [`src/cli/index.ts`](../src/cli/index.ts)                                                                                                             |
@@ -85,7 +85,7 @@ Every subprocess should start through [`@orca/process-host`](../src/packages/pro
 | A runtime call from the UI                                       | [`callRuntimeRpc`](../src/renderer/src/runtime/rpc/calls/runtime-rpc-call.ts), with the local or a remote runtime as its target.                                                                                                                                                                                                                                                                                                                                                         |
 | Types and pure logic used by more than one process               | [`src/shared/`](../src/shared). Import it as `#shared/<path>`, not `../../../shared/<path>`, from the rest of `src/` except `src/packages/`. JSON and images stay relative.                                                                                                                                                                                                                                                                                                              |
 | Installing, updating or connecting to a remote server            | [`src/main/managed-server/`](../src/main/managed-server) for `orcad` itself, [`src/main/ssh/`](../src/main/ssh) for SSH, [`src/main/wsl/`](../src/main/wsl) for WSL                                                                                                                                                                                                                                                                                                                      |
-| Calls, streams and status with other Orca servers                | [`src/main/runtime/environments/`](../src/main/runtime/environments)                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Calls, streams and status with other Kairo servers                | [`src/main/runtime/environments/`](../src/main/runtime/environments)                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | CPU-heavy or blocking work in the desktop app                    | A worker, with an entry in [`main-build-entry-points.ts`](../config/build-plugins/main-build-entry-points.ts)                                                                                                                                                                                                                                                                                                                                                                            |
 
 ### Naming a component file
@@ -189,7 +189,7 @@ The `*-eval/` folders in `src/cli/` are not commands. They score how well real a
 
 ## One feature, end to end
 
-`orca terminal send --terminal <handle> --text "npm test" --enter`, sent to a shell on this computer:
+`kairo terminal send --terminal <handle> --text "npm test" --enter`, sent to a shell on this computer:
 
 1. **CLI.** [`handler-group-manifest.ts`](../src/cli/dispatch/handler-group-manifest.ts) maps `terminal send` to [`terminal-send.ts`](../src/cli/terminals/terminal-send.ts), which calls the RPC method `terminal.send`.
 2. **Transport.** [`local-runtime-send.ts`](../src/cli/runtime/connection/local-runtime-send.ts) finds the running runtime from its metadata file, and [`transport.ts`](../src/cli/runtime/connection/transport.ts) writes the request to its Unix socket or named pipe.

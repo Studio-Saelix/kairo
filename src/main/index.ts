@@ -88,7 +88,7 @@ import { ELECTRON_EMITTER_MAX_LISTENERS_PER_EVENT } from './window/electron-emit
 
 // Before anything spawns, so no daemon, PTY or agent inherits it outside e2e.
 dropE2eSpawnLogOutsideE2e()
-// `orca serve` over Windows SSH inherits sshd's fd state, which hangs Git's ssh.exe.
+// `kairo serve` over Windows SSH inherits sshd's fd state, which hangs Git's ssh.exe.
 removeWin32OpenSshPosixFdStateEnv(process.env)
 // A fatal OOM must crash with a report, never spin on its own trap.
 installFatalSignalListenerGuard()
@@ -134,7 +134,7 @@ function requestDesktopActivation(
     sendToMainWindow('ui:openPluginInstallLink', link)
   })
   state.osOpenedDocuments.capture(argv, publishOsOpenedDocuments)
-  // Only an explicit `orca open` may show a tray-closed window from an automated launch.
+  // Only an explicit `kairo open` may show a tray-closed window from an automated launch.
   if (launchKind === 'background' && !argvRequestsBackgroundOpen(argv)) {
     return
   }
@@ -189,7 +189,7 @@ const handleMacAppActivation = createMacAppActivationHandler({
   requestActivation: () => requestDesktopActivation([], 'activate')
 })
 
-// Early, while the process that launched Orca may still run.
+// Early, while the process that launched Kairo may still run.
 holdWindowsParentProcess()
 // Before anything spawns: no child may inherit Kairo's std handles.
 clearWindowsStdHandleInheritance()

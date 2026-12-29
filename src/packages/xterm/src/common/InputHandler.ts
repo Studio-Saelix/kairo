@@ -506,7 +506,7 @@ export class InputHandler extends Disposable implements IInputHandler {
         }
       }
     } catch (error) {
-      // Orca: the queue drops this chunk, so the next write must not resume either parser stack.
+      // Kairo: the queue drops this chunk, so the next write must not resume either parser stack.
       this._parseStack.paused = false;
       if (typeof data === 'string') {
         this._stringDecoder.clear();
@@ -517,7 +517,7 @@ export class InputHandler extends Disposable implements IInputHandler {
       this._parser.reset(true);
     }
 
-    // Orca: a paused handler still owns the decoded chunk until its final continuation.
+    // Kairo: a paused handler still owns the decoded chunk until its final continuation.
     if (__HEADLESS_FAST_PATH__) {
       this._parseBuffer = releaseParseBuffer(this._parseBuffer);
     }
@@ -635,7 +635,7 @@ export class InputHandler extends Disposable implements IInputHandler {
           if (this._activeBuffer.y === this._activeBuffer.scrollBottom + 1) {
             this._activeBuffer.y--;
             this._bufferService.scroll(this._eraseAttrData(), true);
-            // Orca: a scroll listener can reset the buffer, modes and attributes mid-run.
+            // Kairo: a scroll listener can reset the buffer, modes and attributes mid-run.
             if (curAttr !== this._curAttrData) {
               this._parser.precedingJoinState = 0;
               return pos;
@@ -663,7 +663,7 @@ export class InputHandler extends Disposable implements IInputHandler {
           while (oldCol < cols && oldCol < oldRow.length) {
             oldRow.setCellFromCodepoint(oldCol++, 0, 1, curAttr);
           }
-          // Orca: a scroll listener may have resized the terminal.
+          // Kairo: a scroll listener may have resized the terminal.
           cols = this._bufferService.cols;
         } else {
           this._activeBuffer.x = cols - 1;
@@ -715,7 +715,7 @@ export class InputHandler extends Disposable implements IInputHandler {
       // write current char to buffer and advance cursor
       bufferRow.setCellFromCodepoint(this._activeBuffer.x++, code, chWidth, curAttr);
 
-      // Orca: after a normal ASCII cell, the rest of the run has the same width and join state.
+      // Kairo: after a normal ASCII cell, the rest of the run has the same width and join state.
       if (batchAscii && chWidth === 1 && code >= 0x20 && code <= 0x7e && pos + 1 < end && bufferRow instanceof BufferLine) {
         const x = this._activeBuffer.x;
         const stop = Math.min(end, pos + 1 + cols - x);
@@ -2119,7 +2119,7 @@ export class InputHandler extends Disposable implements IInputHandler {
           this._coreService.decPrivateModes.bracketedPasteMode = true;
           break;
         case 2026: // synchronized output (https://github.com/contour-terminal/vt-extensions/blob/master/synchronized-output.md)
-          this._onWillSynchronizeOutput.fire(); // Orca: lets a finished frame paint before this one holds it back
+          this._onWillSynchronizeOutput.fire(); // Kairo: lets a finished frame paint before this one holds it back
           this._coreService.decPrivateModes.synchronizedOutput = true;
           break;
         case 2031: // color scheme updates (https://contour-terminal.org/vt-extensions/color-palette-update-notifications/)
@@ -2372,7 +2372,7 @@ export class InputHandler extends Disposable implements IInputHandler {
           const partial = !__HEADLESS_FAST_PATH__ && this._coreService.decPrivateModes.synchronizedOutput &&
             this._activeBuffer === this._bufferService.buffers.alt;
           this._coreService.decPrivateModes.synchronizedOutput = false;
-          // Orca: the renderer merges this chunk's dirty rows with all earlier chunks in the frame.
+          // Kairo: the renderer merges this chunk's dirty rows with all earlier chunks in the frame.
           this._onRequestRefreshRows.fire(partial
             ? { start: this._dirtyRowTracker.start, end: this._dirtyRowTracker.end }
             : undefined);
@@ -2523,7 +2523,7 @@ export class InputHandler extends Disposable implements IInputHandler {
       accu[advance + cSpace] = params.params[pos + advance];
       if (params.hasSubParams(pos + advance)) {
         const subparams = params.getSubParams(pos + advance)!;
-        // Orca: `48:2:r:g:b` has no color space field; `48:2::r:g` has an empty one and lacks blue.
+        // Kairo: `48:2:r:g:b` has no color space field; `48:2::r:g` has an empty one and lacks blue.
         const omitsColorSpace = subparams.length + advance === 4 && subparams[1 - advance] !== -1;
         let i = 0;
         do {
@@ -3116,7 +3116,7 @@ export class InputHandler extends Disposable implements IInputHandler {
     this._activeBuffer.y = Math.max(this._activeBuffer.savedY - this._activeBuffer.ybase, 0);
     this._curAttrData.fg = this._activeBuffer.savedCurAttrData.fg;
     this._curAttrData.bg = this._activeBuffer.savedCurAttrData.bg;
-    // Orca: restore the underline too. A link stays only if it was open when the cursor was saved.
+    // Kairo: restore the underline too. A link stays only if it was open when the cursor was saved.
     const linkId = this._curAttrData.extended.urlId;
     let extended = this._activeBuffer.savedCurAttrData.extended;
     if (extended.urlId !== linkId) {
@@ -3638,7 +3638,7 @@ export class InputHandler extends Disposable implements IInputHandler {
     return f(`P0$r`);
   }
 
-  // Orca: upstream always reports `0`, so programs that read a color back think it was not applied.
+  // Kairo: upstream always reports `0`, so programs that read a color back think it was not applied.
   private _sgrReport(): string {
     const attr = this._curAttrData;
     // An open link reports its own dashed underline; read the style the program set.

@@ -67,7 +67,7 @@ function fileFailure(err: unknown): TelegramFileFailure {
   if (!(err instanceof TelegramApiError)) {
     return { failed }
   }
-  // A limit Orca itself applied carries no code, so a code marks Telegram's own answer.
+  // A limit Kairo itself applied carries no code, so a code marks Telegram's own answer.
   const code = err.errorCode === undefined ? '' : `${err.errorCode} `
   return { failed, failedDetail: `${code}${err.description}` }
 }

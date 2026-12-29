@@ -18,6 +18,6 @@ export function replyCaller(): ReplyCaller {
   throwUnansweredPaneCheck()
   throw new RuntimeClientError(
     'invalid_argument',
-    'Run this from an agent a Slack, GitHub or Linear message woke; this is not an Orca agent pane or chat.'
+    'Run this from an agent a Slack, GitHub or Linear message woke; this is not a Kairo agent pane or chat.'
   )
 }

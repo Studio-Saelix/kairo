@@ -24,12 +24,12 @@ type ProjectRows = {
   >[]
 }
 
-/** True for `orca serve` on a Windows computer the user runs the app on; not a server Orca manages. */
+/** True for `kairo serve` on a Windows computer the user runs the app on; not a server Kairo manages. */
 export function isUserServeOnWindows(): boolean {
   return process.platform === 'win32' && !process.env[ORCAD_MANAGED_ACTIVATION_ROOT_ENV]
 }
 
-/** What `orca serve` can't do for this profile's WSL projects. Reads saved rows only, never a distro. */
+/** What `kairo serve` can't do for this profile's WSL projects. Reads saved rows only, never a distro. */
 export function serveWslProjectsDegradation(store: ProjectRows | null): RuntimeDegradation | null {
   if (!store || !isUserServeOnWindows()) {
     return null

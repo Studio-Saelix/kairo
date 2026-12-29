@@ -34,7 +34,7 @@ export class AcpTurnMessages {
   private readonly planSnapshots = new Map<string, number>()
   /** Turns an earlier app began: its saved messages hold the first ordinals, so these never reuse them. */
   private readonly carried = new Map<string, string>()
-  /** Rows of agent-started messages Orca cut off by inference: `cut` is final, so a later chunk
+  /** Rows of agent-started messages Kairo cut off by inference: `cut` is final, so a later chunk
    *  needs the next one. Outlives the turn, which ownership forgets once another closes. */
   private readonly interrupted = new BoundedMap<string, 'cut' | 'streaming'>({ maxEntries: 256 })
   /** The numbered message the last keyed update ended, until taken. */

@@ -25,7 +25,7 @@ export const tapEmulatorLabel: CommandHandler = async (ctx) => {
   await assertHostCapability(
     ctx,
     EMULATOR_AX_FRAME_TAP_CAPABILITY,
-    'The Orca running these emulators is too old for `emulator tap --label`. Nothing was sent; update Orca there and try again.'
+    'The Kairo running these emulators is too old for `emulator tap --label`. Nothing was sent; update Kairo there and try again.'
   )
   const target = await getEmulatorCommandTarget(flags, cwd, client)
   // A screen transition can interrupt AX. Only repeat the read, never the tap.
@@ -44,7 +44,7 @@ export const waitForEmulatorLabel: CommandHandler = async (ctx) => {
   await assertHostCapability(
     ctx,
     EMULATOR_AX_FRAME_TAP_CAPABILITY,
-    'The Orca running these emulators is too old for `emulator wait`. Nothing was sent; update Orca there and try again.'
+    'The Kairo running these emulators is too old for `emulator wait`. Nothing was sent; update Kairo there and try again.'
   )
   const target = await getEmulatorCommandTarget(flags, cwd, client)
   const readTree = (readTimeoutMs: number) =>

@@ -89,7 +89,7 @@ export function rebuildMissingSettingsFile(
   return { governed: [...PORTABLE_SETTING_KEYS], pending }
 }
 
-/** Records settings Orca changed. `values` is null when the file could not be read. */
+/** Records settings Kairo changed. `values` is null when the file could not be read. */
 export function recordPendingSettings(
   state: SettingsFileState,
   previous: GlobalSettings,

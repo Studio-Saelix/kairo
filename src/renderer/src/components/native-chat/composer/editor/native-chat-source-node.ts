@@ -91,7 +91,7 @@ export const NativeChatSource = Node.create<object, SourceStorage>({
   renderText: ({ node }) => node.attrs.token,
   renderHTML: ({ node }) => ['span', { 'data-native-chat-source': '' }, node.attrs.token],
   onTransaction({ editor, transaction }) {
-    // Only the user's own edit unlinks; a draft Orca loads or clears does not.
+    // Only the user's own edit unlinks; a draft Kairo loads or clears does not.
     if (
       transaction.docChanged &&
       !transaction.getMeta('preventUpdate') &&

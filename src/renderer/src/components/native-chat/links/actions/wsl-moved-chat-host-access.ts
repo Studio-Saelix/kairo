@@ -43,7 +43,7 @@ export function reportUnresolvedChatFileLink(
       : new Error(
           translate(
             'components.native-chat.fileLinks.movedProjectUnavailable',
-            "{{project}} was moved to {{distro}}, but Orca can't find it there.",
+            "{{project}} was moved to {{distro}}, but Kairo can't find it there.",
             { project: wslMove.projectName, distro: wslMove.distro }
           )
         ),

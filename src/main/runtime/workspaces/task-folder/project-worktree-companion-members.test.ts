@@ -212,7 +212,7 @@ describe('materializeCompanionMembersForWorktree', () => {
         branchName: 'feat/x',
         refreshRemoteBase: true
       })
-      // Git's own refusal, not Orca's earlier check.
+      // Git's own refusal, not Kairo's earlier check.
     ).rejects.toThrow(/a branch named 'feat\/x' already exists/)
 
     expect(git(webPath, 'branch', '--list', '--format=%(refname:short)', 'feat/x')).toBe('feat/x')

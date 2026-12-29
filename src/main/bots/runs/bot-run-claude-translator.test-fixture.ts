@@ -2,7 +2,7 @@ import { createClaudeJournalTranslator } from '../../claude/structured/journal/c
 import { readJournalDomainClaudeIdentities } from '../../native-chat/agent-session-journal/provider-history/journal-sql-claude-identities'
 import type { openRunJournal } from './bot-run-background-work.test-fixture'
 
-/** A translator that knows only what the journal has saved, as after Orca restarts. */
+/** A translator that knows only what the journal has saved, as after Kairo restarts. */
 export function openRunTranslator(
   { db, epoch, writeItem }: ReturnType<typeof openRunJournal>,
   sessionId: string

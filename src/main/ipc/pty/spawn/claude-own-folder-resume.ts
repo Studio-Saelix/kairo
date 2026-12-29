@@ -90,7 +90,7 @@ function namesFolder(named: string | undefined, folder: string): boolean {
   return !!named && claudeConfigFolderKey(resolve(named)) === claudeConfigFolderKey(resolve(folder))
 }
 
-/** Neither a home's default folder, which signs in differently once named, nor an Orca account's. */
+/** Neither a home's default folder, which signs in differently once named, nor a Kairo account's. */
 async function isUsersOwnFolder(
   configDir: string,
   paneHome: string | undefined,

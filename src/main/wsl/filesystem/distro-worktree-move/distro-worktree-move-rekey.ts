@@ -87,7 +87,7 @@ export function rekeyDistroWorktrees(
   }
 }
 
-/** The old folder stays on disk, so it is remembered as removed from Orca. */
+/** The old folder stays on disk, so it is remembered as removed from Kairo. */
 function rekeyDistroWorktree(
   saved: PersistedState,
   distro: string,

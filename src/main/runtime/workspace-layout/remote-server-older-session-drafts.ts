@@ -1,4 +1,4 @@
-// Texts an older Orca left in the old SSH session of a moved project, handed to the server's windows once.
+// Texts an older Kairo left in the old SSH session of a moved project, handed to the server's windows once.
 
 import { createHash } from 'node:crypto'
 import { pureClientDraftTabKey } from '#shared/workspace-session/pure-client-desktop-overlay'
@@ -74,7 +74,7 @@ export function newOlderSessionDrafts(
     worktreeId,
     foldRepeatedEditorFiles(
       unsavedDraftFiles(files).filter((text) => {
-        // Before a window settled, only the server's saved session held a moved text, and an older Orca empties that.
+        // Before a window settled, only the server's saved session held a moved text, and an older Kairo empties that.
         if (
           handled.has(offeredId(text)) ||
           (entry.draftsInitialized &&

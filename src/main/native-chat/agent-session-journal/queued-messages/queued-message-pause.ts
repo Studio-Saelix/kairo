@@ -26,13 +26,13 @@ export type DerivedQueuePause = {
   messageIds?: readonly string[]
   /** Other agents' mail and Task briefs run as the next turn: no usage-limited request waits on automatic continue. */
   orchestrationRuns?: true
-  /** A restart lost the conversation: only what a person typed in Orca waits for them. */
+  /** A restart lost the conversation: only what a person typed in Kairo waits for them. */
   lostConversation?: true
   /** The failed turn itself stopped at a usage limit. */
   usageLimit?: true
   /** That limit's quota came back with nobody continuing, so the host let mail and Tasks past it. */
   released?: true
-  /** In a group nobody resumes a bot: everything waits only while Orca is about to carry a cut
+  /** In a group nobody resumes a bot: everything waits only while Kairo is about to carry a cut
    *  answer on, new posts included, and goes on past any other pause. */
   room?: 'waits' | 'goes-on'
 }
@@ -106,7 +106,7 @@ export type QueuePauseFacts = {
   /** Whether the failed turn's usage limit holds other agents' mail for automatic continue: a request
    *  turn's own limit, or a command turn that hit a usage limit only while the chat's cut stands. */
   limitAwaitsContinue?: boolean
-  /** Orca will still continue at a known time, or its continue is on its way; one that could not
+  /** Kairo will still continue at a known time, or its continue is on its way; one that could not
    *  start ends this. Read only for a group's seat. */
   limitCarriesOn?: boolean
   /** The chat is a bot's seat in a group. */
@@ -148,7 +148,7 @@ export function createQueuePauseContext(
     pauses.push({ reason: 'cleared', since: { epoch, sequence: cleared.sequence } })
   }
   const sequence = journalQueueReopenBoundary(epoch, marks, input.reopenFloor)
-  // What a close holds without the restart, after which Orca may yet carry an answer on.
+  // What a close holds without the restart, after which Kairo may yet carry an answer on.
   const unrestarted = { ...marks, restartReleasedSequence: Infinity }
   const closed = journalQueueReopenBoundary(epoch, unrestarted, input.reopenFloor)
   if (sequence > 0) {
@@ -169,7 +169,7 @@ export function createQueuePauseContext(
 const roomPause = (input: QueuePauseFacts, waits: boolean): Pick<DerivedQueuePause, 'room'> =>
   input.roomSeat ? { room: waits ? 'waits' : 'goes-on' } : {}
 
-/** A group's new post joins the end of what already waits for Orca to carry an answer on. */
+/** A group's new post joins the end of what already waits for Kairo to carry an answer on. */
 export function roomPostWaits(context: QueuePauseContext): boolean {
   const post = { state: 'waiting', holdReason: null, queuedAt: null }
   return context.pauses.some(

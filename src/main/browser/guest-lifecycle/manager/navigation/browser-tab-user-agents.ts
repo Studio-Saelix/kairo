@@ -22,7 +22,7 @@ import { setBrowserGuestPageUserAgentDemand } from '../../../identity/requests/b
 import { teamsRequestUserAgent } from '../../../identity/browser-site-user-agent'
 import { errorMessage } from '#shared/errors/error-message'
 
-/** The user agent each tab presents: a site's pinned one, a mobile preset's, or Orca's own. */
+/** The user agent each tab presents: a site's pinned one, a mobile preset's, or Kairo's own. */
 export class BrowserTabUserAgents {
   // Track pending and confirmed CDP identities without treating failed writes as installed.
   private readonly overrideStateByGuestId = new Map<number, CdpUserAgentOverrideState>()

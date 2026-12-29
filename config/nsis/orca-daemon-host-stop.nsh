@@ -1,7 +1,7 @@
 ; Stops every process whose image is under $LOCALAPPDATA\Orca\daemon-host-profiles: the terminal daemon
 ; on Bun (orca-runtime-<hash>.exe) and the terminal hosts, whose exit ends their shells. The path is
 ; per user, so another user's processes never match. It is shared by all of this user's installs, like
-; the Orca.exe name that stops their Node daemons. Only for a real uninstall: updates keep terminals.
+; the Kairo.exe name that stops their Node daemons. Only for a real uninstall: updates keep terminals.
 ; Best effort: a process it cannot open is skipped, and it gives up after ORCA_DAEMON_HOST_STOP_PASSES.
 ; Call with SetShellVarContext current, or $LOCALAPPDATA is C:\ProgramData.
 !define ORCA_DAEMON_HOST_STOP_PASSES 30

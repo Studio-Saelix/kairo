@@ -70,7 +70,7 @@ export async function buildReadableBlobDiffResult(
   // Changes mode (compareAgainstHead) shows the editor's own text, so it still needs the HEAD side.
   if (modified.failed && !compareAgainstHead) {
     throw new Error(
-      `Could not read ${filePath}. Another program may be using it, or Orca may lack permission.`
+      `Could not read ${filePath}. Another program may be using it, or Kairo may lack permission.`
     )
   }
   if (!result.largeDiffRenderLimit && modified.diskBaseline) {

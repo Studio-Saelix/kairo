@@ -59,7 +59,7 @@ function isPathUnder(childPath, parentDir) {
 }
 
 // Return baseline/warnings/existingInstall and write visible-window snapshot.
-// Require no running Orca app, no daemon teardown would kill, and explicit consent to overwrite an existing install (scoped to installDir in isolated mode).
+// Require no running Kairo app, no daemon teardown would kill, and explicit consent to overwrite an existing install (scoped to installDir in isolated mode).
 export function preflight({
   baselinePath,
   allowExistingInstall = false,
@@ -93,13 +93,13 @@ export function preflight({
     }
   }
 
-  // Path never matters: a real uninstall ends Orca by image name, wherever it runs from.
+  // Path never matters: a real uninstall ends Kairo by image name, wherever it runs from.
   const appProcesses = findAppProcesses()
   if (appProcesses.length > 0) {
     const listing = appProcesses.map((p) => `  pid ${p.pid}: ${p.commandLine}`).join('\n')
     throw new Error(
       `Refusing to run: ${appProcesses.length} Kairo app process(es) are already running that ` +
-        `this harness did not start. The test build's uninstaller force-kills every Orca.exe of ` +
+        `this harness did not start. The test build's uninstaller force-kills every Kairo.exe of ` +
         `this user. Close them first:\n${listing}`
     )
   }
@@ -141,7 +141,7 @@ export function preflight({
   if (uninstallerKills.length > 0) {
     const listing = uninstallerKills.map((d) => `  pid ${d.pid}: ${d.commandLine}`).join('\n')
     throw new Error(
-      `Refusing to run: ${uninstallerKills.length} Orca terminal daemon(s) are already running ` +
+      `Refusing to run: ${uninstallerKills.length} Kairo terminal daemon(s) are already running ` +
         `that this harness did not start. Teardown uninstalls the test build, and its uninstaller ` +
         `force-kills them and their terminals. Stop them first, or run on a CI runner or VM:\n${listing}`
     )

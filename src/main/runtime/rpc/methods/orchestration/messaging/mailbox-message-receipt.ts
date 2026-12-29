@@ -109,7 +109,7 @@ export function finishedDispatchReceipt(
 ) {
   return {
     ...deliveryReceipt({ mailbox, batch: undefined, acknowledged: undefined, format }),
-    next: `Dispatch ${mailbox.dispatchId} is finished, so check no longer reads its mail. To see mail left there, run your Orca CLI's \`orchestration inbox --terminal dispatch:${mailbox.dispatchId}\`. Run check without --dispatch for your other mail.`
+    next: `Dispatch ${mailbox.dispatchId} is finished, so check no longer reads its mail. To see mail left there, run your Kairo CLI's \`orchestration inbox --terminal dispatch:${mailbox.dispatchId}\`. Run check without --dispatch for your other mail.`
   }
 }
 

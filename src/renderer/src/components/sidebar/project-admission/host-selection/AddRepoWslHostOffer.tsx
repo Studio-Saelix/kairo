@@ -104,7 +104,7 @@ export function AddRepoWslHostOffer({
         {addOnNewHost
           ? t(
               'sidebar.wslHostOffer.hostOnlyWhy',
-              'Orca no longer opens WSL folders from Windows. On a host, Git, files and terminals run in Linux.'
+              'Kairo no longer opens WSL folders from Windows. On a host, Git, files and terminals run in Linux.'
             )
           : t(
               'sidebar.wslHostOffer.why',

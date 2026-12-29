@@ -14,7 +14,7 @@ export type ConnectorTurnActivityStep = {
   status: 'pending' | 'in_progress' | 'completed'
 }
 
-/** A line Orca wrote itself, not the agent: which one, and the file or tool it names. */
+/** A line Kairo wrote itself, not the agent: which one, and the file or tool it names. */
 export type ConnectorOwnActivity = {
   line:
     | 'Searching'
@@ -37,7 +37,7 @@ export type ConnectorTurnActivity = {
   text?: string
   /** `text` is the agent's words for a command. For apps this host draws; never sent to the cloud. */
   command?: true
-  /** Set when `text` is Orca's own line. For apps this host draws; never sent to the cloud. */
+  /** Set when `text` is Kairo's own line. For apps this host draws; never sent to the cloud. */
   own?: ConnectorOwnActivity
   steps?: ConnectorTurnActivityStep[]
 }

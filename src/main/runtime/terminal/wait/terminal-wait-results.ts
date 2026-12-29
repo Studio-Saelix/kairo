@@ -16,7 +16,7 @@ type ReadonlyTerminalStateRecord = {
   lastExitUnasked?: boolean
 }
 
-/** The exit cause a readiness wait reports: a stop Orca made unasked names none. */
+/** The exit cause a readiness wait reports: a stop Kairo made unasked names none. */
 function readinessExitCause(
   pty: ReadonlyTerminalStateRecord
 ): TerminalExitCause | null | undefined {

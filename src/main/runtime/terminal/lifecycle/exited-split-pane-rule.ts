@@ -18,9 +18,9 @@ export type ExitedSplitPaneFacts = {
   freshSpawn: boolean
   /** A person, or a client or agent acting for one, drove the process. */
   clientInputSeen: boolean
-  /** Orca itself drove the process: a dispatched prompt, mail or a relayed message. */
+  /** Kairo itself drove the process: a dispatched prompt, mail or a relayed message. */
   orchestrationInputSeen: boolean
-  /** Orca was asked to stop the process, so its exit code is no failure. */
+  /** Kairo was asked to stop the process, so its exit code is no failure. */
   stopRequested: boolean
   outputSeen: boolean
   /** A client's view of the pane was showing when it ended. */

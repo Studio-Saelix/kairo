@@ -278,8 +278,8 @@ export function readOwnerShowRows(
       throw new BotItemError(
         'not_found',
         numeric
-          ? `No item ${trimmed} on this computer. \`orca bot item list --all\` lists them.`
-          : `Item ${trimmed} was never made: a request named it, but making it failed. If it is still wanted, add it with \`orca bot item add\`.`
+          ? `No item ${trimmed} on this computer. \`kairo bot item list --all\` lists them.`
+          : `Item ${trimmed} was never made: a request named it, but making it failed. If it is still wanted, add it with \`kairo bot item add\`.`
       )
     }
     if (query.botId !== undefined && record.ownerBotId !== query.botId) {

@@ -32,7 +32,7 @@ export function registerMacKeyboardLayoutChangeNotifications(): () => void {
       }
     }
   }
-  // Input-source notifications are system-wide. Leave renderers invalidated until Orca needs the layout.
+  // Input-source notifications are system-wide. Leave renderers invalidated until Kairo needs the layout.
   let pendingRefresh: number | null = null
   const refreshOnFocus = (): void => {
     if (pendingRefresh === null || disposed) {

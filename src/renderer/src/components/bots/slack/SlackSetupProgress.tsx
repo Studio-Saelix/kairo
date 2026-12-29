@@ -11,7 +11,7 @@ export function SlackSetupProgress({
   hostName
 }: {
   checking: boolean
-  /** The bot Orca is adding by itself. */
+  /** The bot Kairo is adding by itself. */
   adding?: string
   handOff: boolean
   email: string | null

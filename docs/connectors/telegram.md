@@ -13,7 +13,7 @@ Connect any Kairo bot to its own Telegram bot using one-tap setup (Telegram Mana
 ## Using Your Bot in Telegram
 
 - **Direct messages**: Message `@<bot_username>` directly to start or continue a conversation.
-- **Private chat topics**: If you connected your bot before Orca v1.4.313, your messages stay in one chat unless the bot owner turned topics on. Reconnecting the same Telegram bot leaves its topic setting unchanged. If you create a new bot, or remove the bot from Orca and connect it again, Orca asks Telegram to enable topics. The bot owner can turn topics on or off in `@BotFather`.
+- **Private chat topics**: If you connected your bot before Kairo v1.4.313, your messages stay in one chat unless the bot owner turned topics on. Reconnecting the same Telegram bot leaves its topic setting unchanged. If you create a new bot, or remove the bot from Kairo and connect it again, Kairo asks Telegram to enable topics. The bot owner can turn topics on or off in `@BotFather`.
 - **Groups**: Add `@<bot_username>` to a group and mention it (`@<bot_username> ...`). Reply to any message in that reply chain to continue without mentioning it again.
 - **Albums**: Several pictures or files sent at once are one request. The bot waits about a second for the last one, then attaches the first 4 files and lists the others for the bot to download when needed.
 - **Forwarded messages**: Forward a message to have it handled. The bot reads all of it and starts, as somebody else's words, with the name of who wrote it when Telegram gives one: a forwarded text never answers a question or approves anything. Write what to do with it as your own message. In a group, a mention inside a forwarded text doesn't count as mentioning the bot.
@@ -51,7 +51,7 @@ orca telegram post telegram:7001:-1009001 'The build is green.'
 ```
 
 - Only the claimed owner, seen people on **Who can ask**, and groups that both the bot and its owner are in are reachable, once the bot has seen a message there; anyone else is refused. The owner must be in the group because anyone on Telegram can add a bot to a group of their own. A group the owner put on **Who can ask** is reachable without the owner in it; the bot still has to be. A post to a group takes the ref that `find` prints, not the group's name. `find` checks at most 50 groups, those on **Who can ask** first, then the newest. Posting to a group lets nobody there ask the bot. Telegram does not allow bots to start conversations with users who have not messaged the bot first.
-- Posting to a printed message ref replies under that message. To answer the conversation that woke the bot, use `orca bot reply`.
+- Posting to a printed message ref replies under that message. To answer the conversation that woke the bot, use `kairo bot reply`.
 
 ## Troubleshooting
 

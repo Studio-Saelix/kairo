@@ -138,7 +138,7 @@ async function listProjectsForMemberSelection(client: RuntimeClient): Promise<Pr
     if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'This Orca server does not support Multi-Repo Project member selection yet. Update Orca on the server and try again.'
+        'This Kairo server does not support Multi-Repo Project member selection yet. Update Kairo on the server and try again.'
       )
     }
     throw error

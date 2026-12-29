@@ -35,7 +35,7 @@ export function localizeWorktreeRemovalWarning(error: string, t: Translate = tra
   }
   const warning = t(
     'auto.components.sidebar.delete.worktree.toast.partialRemoval',
-    'Orca moved this checkout aside and may already have deleted some files.'
+    'Kairo moved this checkout aside and may already have deleted some files.'
   )
   return warning + error.slice(PARTIAL_WORKTREE_REMOVAL_WARNING.length)
 }

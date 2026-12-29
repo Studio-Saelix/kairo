@@ -23,7 +23,7 @@ import {
 
 /**
  * `rollout_in` / `rollout_out`: a percent rollout that does or doesn't reach this install.
- * `phone_hold`: it does, but a phone holds Orca's own moves.
+ * `phone_hold`: it does, but a phone holds Kairo's own moves.
  * `setup_hold`: it does, but the WSL host of a distro with bridge projects can't be set up.
  */
 export type WslBridgeOfflineState =

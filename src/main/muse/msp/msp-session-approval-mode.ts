@@ -1,4 +1,4 @@
-// Owns the approval mode one live Muse session runs: what Muse reports, and what Orca sets.
+// Owns the approval mode one live Muse session runs: what Muse reports, and what Kairo sets.
 
 import type { AgentChatPermissionChoice } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import {

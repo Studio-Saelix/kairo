@@ -104,7 +104,7 @@ function owesStartFailure(
   if (!expected) {
     return true
   }
-  // Of the closes Orca asks for, only a host Stop reports a failure.
+  // Of the closes Kairo asks for, only a host Stop reports a failure.
   return reportedFailure !== undefined && unfinishedWork.hadUnsettledSubmissions
 }
 

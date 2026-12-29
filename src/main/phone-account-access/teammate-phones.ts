@@ -5,7 +5,7 @@ import type { AccountPhone } from '../runtime/rpc/server/pairing/device-entry'
 import type { PhonePass, PhonePassVerifier } from './phone-pass-verifier'
 
 export class TeammatePhones {
-  // As Orca Cloud last listed them, apart from the owner's, so neither can crowd the other out.
+  // As Kairo Cloud last listed them, apart from the owner's, so neither can crowd the other out.
   private ended: readonly string[] = []
   private problem: string | null = null
 

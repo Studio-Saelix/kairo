@@ -53,7 +53,7 @@ export class InterruptedWorktreeRemovals {
       (record) => interruptedLocalWorktreeRemovalJob(record, this.jobHost(store), 'startup'),
       (record) => interruptedRemovalStoppedDistro(store, record)
     )
-    // A teammate's own workspace whose share went while Orca was off ends now, as its removal would.
+    // A teammate's own workspace whose share went while Kairo was off ends now, as its removal would.
     void this.host.endUnsharedTeammateWorkspaces({ inventory: true }).catch((error: unknown) => {
       console.warn("[team-share] could not end a removed teammate's workspaces", error)
     })

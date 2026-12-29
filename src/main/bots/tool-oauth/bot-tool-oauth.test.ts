@@ -407,7 +407,7 @@ describe('the session an address check opens', () => {
       { protocolVersion: '2025-11-25', capabilities: {}, serverInfo: { name: 'a', version: '1' } },
       'none'
     ],
-    ['an answer Orca cannot use', {}, 'unavailable']
+    ['an answer Kairo cannot use', {}, 'unavailable']
   ] as const
 
   it.each(answers)('is ended on the server: %s', async (_name, result, kind) => {
@@ -434,7 +434,7 @@ describe('the session an address check opens', () => {
   })
 
   it('is left alone when the server gives every client the same id', async () => {
-    // A bot has used the server since before Orca first checks its address.
+    // A bot has used the server since before Kairo first checks its address.
     const open = new Set(['shared'])
     const methods: string[] = []
     const fetch = async (url: string | URL, init?: RequestInit) => {

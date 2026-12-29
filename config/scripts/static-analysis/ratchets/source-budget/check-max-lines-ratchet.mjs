@@ -97,7 +97,7 @@ const RATCHET = {
   collect: collectCurrentSuppressions,
   fix: [
     'An `inline` entry added an eslint/oxlint-disable max-lines comment; a `mobile-config` entry',
-    'added a per-file max-lines bump in mobile/.oxlintrc.json. Orca caps file size (500',
+    'added a per-file max-lines bump in mobile/.oxlintrc.json. Kairo caps file size (500',
     'lines, 600 .mjs, 800 test — non-blank, non-comment lines).',
     'Fix it: move one concept into its own file — do NOT suppress the rule.'
   ]

@@ -219,7 +219,7 @@ export async function prepareOffscreenPagePointerInput(
     invalidateWheelRouteCache(webContents)
   }
   const captured = capturingRoute(webContents, params)
-  // A desktop tab's clicks reached a briefly busy frame before Orca routed them, so wait it out too.
+  // A desktop tab's clicks reached a briefly busy frame before Kairo routed them, so wait it out too.
   const wait: ProbeWait =
     webContents.isOffscreen?.() === false && type !== 'mouseWheel' ? 'long' : 'short'
   const send = endWithFrameSession(webContents, sendCommand)

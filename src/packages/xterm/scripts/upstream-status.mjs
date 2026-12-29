@@ -12,8 +12,8 @@ import {
 import { newestRelease } from './upstream-releases.mjs'
 
 const USAGE = `Usage: pnpm xterm upstream [--diff] [<commit>]
-Compares Orca's xterm with upstream's newest npm release, or with <commit>. Changes nothing.
-  --diff  print Orca's own changes as a patch`
+Compares Kairo's xterm with upstream's newest npm release, or with <commit>. Changes nothing.
+  --diff  print Kairo's own changes as a patch`
 
 const args = process.argv.slice(2)
 const showDiff = args.includes('--diff')
@@ -53,7 +53,7 @@ try {
   } else {
     const release = requested ? { commit: requested } : await newestRelease()
     const to = release.commit
-    console.log(`Orca's copy is based on ${from}`)
+    console.log(`Kairo's copy is based on ${from}`)
     console.log(`Comparing with ${to}${release.version ? `, released as ${release.version}` : ''}`)
     const { base, theirs } = await checkOutUpstream(work, repository, { base: from, theirs: to })
     if (to === from) {
@@ -80,7 +80,7 @@ try {
         return `+${added} -${removed}\t${file}`
       })
     )
-    print(`${changes.length} files Orca changes:`, changes)
+    print(`${changes.length} files Kairo changes:`, changes)
   }
 } catch (error) {
   console.error(error.message)

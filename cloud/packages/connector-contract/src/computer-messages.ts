@@ -4,7 +4,7 @@ import { PhonePassSchema } from './phone-pass.js'
 import { ShareIdSchema, SharePublicKeySchema } from './share-messages.js'
 import { ConnectorHelloWakeOfferSchema } from './wake-messages.js'
 
-// A person's own computers, for a phone signed in to the same Orca account. Each signed-in computer
+// A person's own computers, for a phone signed in to the same Kairo account. Each signed-in computer
 // registers here, apart from its hello, so one with no bots is listed too. The phone asks to open one;
 // the computer answers with the pairing code its QR shows, sealed to a key only that phone holds.
 // No request names an account or a sign-in: the cloud reads both from the caller's token, and stamps

@@ -102,6 +102,6 @@ it("stops a forced deletion when Git can't read the checkout, and offers Force D
     false
   ).then(() => 'went on to delete', String)
 
-  expect(message).toMatch(/^Error: Orca could not check .*deleted nothing\. .*not a git repository/)
+  expect(message).toMatch(/^Error: Kairo could not check .*deleted nothing\. .*not a git repository/)
   expect(classifyWorktreeForceDeleteReason(message.slice('Error: '.length))).toBe('submodules')
 })

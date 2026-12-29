@@ -59,7 +59,7 @@ export const BOT_CONNECTION_SET = defineMethod({
   callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   params: BotConnectionSet,
   handler: async ({ botId, ...change }, context) => {
-    ownerOnly(context, 'Only a person changes where a bot is connected, in Orca.')
+    ownerOnly(context, 'Only a person changes where a bot is connected, in Kairo.')
     const { runtime } = context
     const gitHub = change.source === 'github' ? runtime.connectorGitHubInstallations : null
     await gitHub?.firstAnswer(GITHUB_ANSWER_WAIT_MS)

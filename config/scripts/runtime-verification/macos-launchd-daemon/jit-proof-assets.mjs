@@ -65,7 +65,7 @@ export async function buildProofAssets({
   }
   /** A bundle with a valid signature, optionally with a different sealed Info.plist. */
   const build = async (name, runtime, info = {}) => {
-    const bundle = join(work, name, 'Orca Agents.app')
+    const bundle = join(work, name, 'Kairo Agents.app')
     await jitHost.buildMacDaemonJitHost({
       nodeHelper,
       runtimePath: runtime,
@@ -122,7 +122,7 @@ export async function buildProofAssets({
   appendFileSync(escaped, 'escaped')
   packEntry('absolute-path', [escaped])
   rmSync(escaped)
-  run('/bin/ln', ['-s', dirname(ranMarker), join(evil, 'Orca Agents.app')])
-  packEntry('symlink', ['Orca Agents.app'])
+  run('/bin/ln', ['-s', dirname(ranMarker), join(evil, 'Kairo Agents.app')])
+  packEntry('symlink', ['Kairo Agents.app'])
   return { assets, jitHelper }
 }

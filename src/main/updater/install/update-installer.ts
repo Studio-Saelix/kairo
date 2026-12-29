@@ -199,7 +199,7 @@ export class UpdateInstaller {
             requiredRestart.sendInstallFailure({
               state: 'error',
               message:
-                'macOS has not finished preparing the update. Orca keeps serving and installs it once ready; restart the Orca service if it never does.',
+                'macOS has not finished preparing the update. Kairo keeps serving and installs it once ready; restart the Kairo service if it never does.',
               ...(pendingVersion ? { version: pendingVersion } : {}),
               retryable: false
             })

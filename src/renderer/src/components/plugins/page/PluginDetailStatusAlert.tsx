@@ -14,7 +14,7 @@ export function PluginDetailStatusAlert({
 }: {
   model: ReturnType<typeof usePluginPageModel>
   controls: ReturnType<typeof installedPluginControls> | null
-  /** The listed release needs a newer Orca than this one. */
+  /** The listed release needs a newer Kairo than this one. */
   tooNew: boolean
   orcaVersion: string | null
 }): React.JSX.Element | null {
@@ -58,7 +58,7 @@ export function PluginDetailStatusAlert({
         tone="destructive"
         title={t(
           'auto.components.settings.PluginDetailPage.invalidTitle',
-          'Orca can’t load this plugin'
+          'Kairo can’t load this plugin'
         )}
         body={typeof controls.description === 'string' ? controls.description : ''}
       />
@@ -103,14 +103,14 @@ export function PluginDetailStatusAlert({
         tone="warning"
         title={t(
           'auto.components.settings.PluginDetailPage.needsOrcaTitle',
-          'Needs Orca {{value0}} or later',
+          'Needs Kairo {{value0}} or later',
           {
             value0: entry.minimumOrca ?? ''
           }
         )}
         body={t(
           'auto.components.settings.PluginDetailPage.needsOrcaBody',
-          'You have Orca {{value0}}.',
+          'You have Kairo {{value0}}.',
           {
             value0: orcaVersion ?? ''
           }

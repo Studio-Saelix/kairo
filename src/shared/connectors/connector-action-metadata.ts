@@ -23,8 +23,8 @@ export const CONNECTOR_POST_METHOD_NAMES = [
   'connector.postOwner'
 ] as const
 
-// The most files one `orca bot reply` posts with its words.
+// The most files one `kairo bot reply` posts with its words.
 export const CONNECTOR_REPLY_MAX_FILES = 10
-// The most buttons one `orca bot reply` offers, and the longest label each takes (Slack's own cap).
+// The most buttons one `kairo bot reply` offers, and the longest label each takes (Slack's own cap).
 export const CONNECTOR_REPLY_MAX_CHOICES = 10
 export const CONNECTOR_REPLY_CHOICE_MAX_CHARS = 75

@@ -72,7 +72,7 @@ export const PLUGIN_INSTALL_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'plugin'],
     positionalArgs: ['plugin'],
     notes: [
-      'Deletes plugins-data/<plugin-key> on the Orca host, along with the plugin files, approval and theme choices. The desktop app and servers running Electron also try to clear the plugin’s frame storage (localStorage, IndexedDB, cookies and cache). Never needs approval. Bundled plugins can only be disabled; development folders use `kairo plugin dev unload`.'
+      'Deletes plugins-data/<plugin-key> on the Kairo host, along with the plugin files, approval and theme choices. The desktop app and servers running Electron also try to clear the plugin’s frame storage (localStorage, IndexedDB, cookies and cache). Never needs approval. Bundled plugins can only be disabled; development folders use `kairo plugin dev unload`.'
     ],
     examples: ['kairo plugin uninstall acme.notes-panel']
   },

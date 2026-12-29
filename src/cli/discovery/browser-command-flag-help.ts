@@ -1,12 +1,12 @@
 export const BROWSER_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'browser cookie import': {
-    from: '--from <family>        Source browser id or name from `orca browser cookie sources` (e.g. chrome)',
+    from: '--from <family>        Source browser id or name from `kairo browser cookie sources` (e.g. chrome)',
     'browser-profile':
-      '--browser-profile <dir> Source browser profile directory from `orca browser cookie sources` (e.g. Default)',
+      '--browser-profile <dir> Source browser profile directory from `kairo browser cookie sources` (e.g. Default)',
     domain: '--domain <site>        Site domain to import cookies for; repeat for up to 10 sites'
   },
   'browser cookie refresh': {
-    'include-changed': '--include-changed      Also refresh sites whose cookies changed in Orca'
+    'include-changed': '--include-changed      Also refresh sites whose cookies changed in Kairo'
   },
   'browser snapshot': {
     interactive:

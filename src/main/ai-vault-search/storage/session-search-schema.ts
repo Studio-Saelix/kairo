@@ -157,19 +157,19 @@ const FILES_REPAIR_SQL =
     'claude_harness_title_files_version',
     `sessions.agent = 'claude' AND sessions.title LIKE '<%'`
   ) +
-  // Handed-off sessions titled with the opening of Orca's hand-off prompt.
+  // Handed-off sessions titled with the opening of Kairo's hand-off prompt.
   sessionFilesRepairSql(
     'handed_off_title_files_version',
-    `sessions.title LIKE 'Continue work from the prior Orca session%'`
+    `sessions.title LIKE 'Continue work from the prior Kairo session%'`
   ) +
   sessionFilesRepairSql(
     'next_message_title_files_version',
     `sessions.title LIKE 'The saved chat history below provides context%'`
   ) +
-  // Bot chats titled with the recent-chats list or worker warning Orca puts before the request.
+  // Bot chats titled with the recent-chats list or worker warning Kairo puts before the request.
   sessionFilesRepairSql(
     'recent_chats_title_files_version',
-    `sessions.title LIKE '[Orca: your other chats active%' OR sessions.title LIKE '[Orca: Worker status%'`
+    `sessions.title LIKE '[Kairo: your other chats active%' OR sessions.title LIKE '[Kairo: Worker status%'`
   ) +
   // Claude titles opening with editor context, and Codex titles holding a `!` command's record.
   sessionFilesRepairSql(

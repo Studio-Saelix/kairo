@@ -27,7 +27,7 @@ export type DecodedAntigravityStep = {
   boundedText: string
   /** Bounded unstripped raw text when stripping shrunk a >16 KiB user prompt, preserving pre-fix imported rows. */
   rawBoundedText?: string
-  /** True when leading Orca context blocks were stripped from this user step. */
+  /** True when leading Kairo context blocks were stripped from this user step. */
   contextStripped?: true
   altFullText?: string
   observedAt?: number
@@ -67,7 +67,7 @@ export type AntigravityJournalTurn = {
   userItemId: string | null
   userTextDigest: string | null
   userTextLength: number
-  /** The prompt as agy records its leading slash commands, when that differs from what Orca sent. */
+  /** The prompt as agy records its leading slash commands, when that differs from what Kairo sent. */
   agyRecordedPrompt: { digest: string; length: number } | null
   userTextEmpty: boolean
   hasNonText: boolean

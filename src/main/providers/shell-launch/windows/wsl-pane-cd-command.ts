@@ -71,7 +71,7 @@ orca_open() { cd "$1$2" 2>/dev/null || return 1; orca_on_drive "$1" || { orca_ot
 { orca_drive=$(wslpath -u '${upper}:\\' 2>/dev/null) && case "$orca_drive" in /*) ;; *) false ;; esac && orca_open "\${orca_drive%/}" ${quotePosixShell(tail)}; } ||
 orca_open /mnt/${letter} ${quotePosixShell(tail)} || {
   if [ -n "$orca_other" ]; then
-    printf '%s\\n' "Orca did not open $orca_other: in this WSL distro it is not the folder on your Windows drive ${upper}:. Starting in your home folder." >&2
+    printf '%s\\n' "Kairo did not open $orca_other: in this WSL distro it is not the folder on your Windows drive ${upper}:. Starting in your home folder." >&2
   else
     echo "Kairo could not open the project folder in this WSL distro; starting in your home folder." >&2
   fi

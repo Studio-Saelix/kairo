@@ -28,7 +28,7 @@ export type WslHostAddRequest = {
   distro: string
   startIfStopped?: boolean
   setAsideLeftovers?: boolean
-  /** Orca's own Add: a distro that stopped since the list was read is never started again. */
+  /** Kairo's own Add: a distro that stopped since the list was read is never started again. */
   noBoot?: true
 }
 

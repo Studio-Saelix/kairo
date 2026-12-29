@@ -21,7 +21,7 @@ vi.mock('../google/setup-cards/google-setup-run-store', () => ({
   startImportedGoogleSetupInChat: async () => {}
 }))
 
-// No Google app on the host: Connect Google asks Orca hosted or Self hosted.
+// No Google app on the host: Connect Google asks Kairo hosted or Self hosted.
 const noApp: GoogleHostView = {
   status: 'ready',
   google: { client: null, accounts: [], defaultAccount: null, bots: [] }

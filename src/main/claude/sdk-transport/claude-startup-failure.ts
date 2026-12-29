@@ -19,7 +19,7 @@ export function claudeStartupErrorClass(error: Error): string | undefined {
 /** The SDK's tag reports whether Claude's process ended unanswered; every other tag is its answer.
  *  A launch the host could not run for want of resources is left to the shared rule. */
 export const claudeStartupAnswer: AgentSessionStartAnswer = (error) => {
-  // The SDK tags Orca's own refusal as a process error, though no agent ran to answer.
+  // The SDK tags Kairo's own refusal as a process error, though no agent ran to answer.
   if (error instanceof ProviderRelayFrontMovedError) {
     return 'never'
   }

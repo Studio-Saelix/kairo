@@ -31,7 +31,7 @@ function scrollsInside(event: WheelEvent): boolean {
 }
 
 /**
- * Chromium applies a webview's pinch zoom to the window around it, so Orca enlarges the webview element
+ * Chromium applies a webview's pinch zoom to the window around it, so Kairo enlarges the webview element
  * instead: this picks the view, the element draws it. Inert until the element enables it.
  */
 export function installBrowserGuestPinchZoom(

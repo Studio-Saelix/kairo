@@ -26,7 +26,7 @@ describe('mergeUpstreamFiles', () => {
 
   afterEach(() => rmSync(root, { recursive: true, force: true }))
 
-  it('keeps Orca edits, takes upstream edits, and reports what needs a person', async () => {
+  it('keeps Kairo edits, takes upstream edits, and reports what needs a person', async () => {
     const base = LINES.join('\n')
     write('base', {
       'src/both.ts': base,
@@ -78,8 +78,8 @@ describe('mergeUpstreamFiles', () => {
       removed: ['src/gone.ts'],
       conflicts: [
         'src/clash.ts: 1 overlapping edits',
-        'src/gone-but-edited.ts: upstream deleted it, Orca changed it',
-        'src/pruned.ts: Orca deleted it, upstream changed it'
+        'src/gone-but-edited.ts: upstream deleted it, Kairo changed it',
+        'src/pruned.ts: Kairo deleted it, upstream changed it'
       ]
     })
   })

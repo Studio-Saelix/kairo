@@ -7,7 +7,7 @@ export const CLAUDE_HOOK_PLUGIN_NAME = 'kairo-status-hooks'
 const ORCA_ENCODED_HOOK_LEAD = 'JABQAHIAbwBnAHIAZQBzAHMAUAByAGUAZgBlAHIAZQBuAGMAZQA9'
 
 /** Matches any Kairo-managed hook command in a settings file: script paths with either separator (JSON-escaped), the native .exe, encoded PowerShell.
- * Orca's statusLine must not match: it shares the script folder, and its command embeds an encoded branch run from `${SYSTEMROOT-}/System32`. */
+ * Kairo's statusLine must not match: it shares the script folder, and its command embeds an encoded branch run from `${SYSTEMROOT-}/System32`. */
 export const CLAUDE_MANAGED_HOOK_COMMAND_PATTERN = String.raw`\.kairo.{1,2}agent-hooks.{1,2}claude-hook\.|[\\/](?:Kairo|kairo)[\\/][^"\r\n]*kairo-agent-hook\.exe|[^}]/System32/[^}]*-EncodedCommand ${ORCA_ENCODED_HOOK_LEAD}`
 
 /** The same rule for findstr, which has no alternation or `{1,2}`. */

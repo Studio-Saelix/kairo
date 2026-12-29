@@ -56,7 +56,7 @@ export async function managedGenerationBinary(
 }
 
 /** What the generation spawn should run, found before it so the spawn never walks PATH on the main
- *  thread; null when the agent CLI is not installed. An override never runs Orca's copy. */
+ *  thread; null when the agent CLI is not installed. An override never runs Kairo's copy. */
 export async function resolveGenerationBinary(input: {
   agentId: string
   agentCommandOverride?: string

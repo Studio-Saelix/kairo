@@ -75,7 +75,7 @@ export type EmulatorBackend = {
     options?: { helperPid?: number; includeOrphaned?: boolean }
   ): Promise<void>
   shutdownDevice(deviceId: string, options?: EmulatorShutdownOptions): Promise<void>
-  /** Powers off what Orca booted without a window, whether or not a session still streams it. */
+  /** Powers off what Kairo booted without a window, whether or not a session still streams it. */
   shutdownDevicesBootedByOrca?(): Promise<void>
   isSessionReusable(info: EmulatorSessionInfo): Promise<boolean>
 

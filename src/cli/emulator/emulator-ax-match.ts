@@ -92,7 +92,7 @@ export function requireSingleAxMatch(tree: unknown, label: string): AxMatch {
     }
     throw new RuntimeClientError(
       'emulator_element_not_found',
-      `No element on screen is labelled "${label}". Run \`orca emulator ax\` to see the labels, or scroll to it first.`
+      `No element on screen is labelled "${label}". Run \`kairo emulator ax\` to see the labels, or scroll to it first.`
     )
   }
   if (matches.length > 1) {

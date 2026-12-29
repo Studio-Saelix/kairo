@@ -116,7 +116,7 @@ export function getBoundedAffinity<V>(map: Map<string, V>, key: string): V | und
 }
 
 export const DESKTOP_BROWSER_BRIDGE_AMBIGUOUS_MESSAGE =
-  'More than one Orca desktop is sharing its browser with this host, and this browser command is not associated with a specific desktop. Run it from an Orca terminal or chat after sending input on the intended desktop, or leave browser sharing enabled on only one desktop, then retry.'
+  'More than one Kairo desktop is sharing its browser with this host, and this browser command is not associated with a specific desktop. Run it from a Kairo terminal or chat after sending input on the intended desktop, or leave browser sharing enabled on only one desktop, then retry.'
 
 export type DesktopBrowserBridgeAttachmentPeer = {
   peerKey: string

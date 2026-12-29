@@ -35,22 +35,22 @@ function resolveBundledRuntime(directory) {
     return null
   }
   if (target === null) {
-    throw new Error('The bundled Orca runtime target is missing')
+    throw new Error('The bundled Kairo runtime target is missing')
   }
   if (executableSha256 === null) {
-    throw new Error('The bundled Orca runtime reference is missing')
+    throw new Error('The bundled Kairo runtime reference is missing')
   }
   if (!Object.hasOwn(BUILD.runtimes, target)) {
-    throw new Error(`The bundled Orca runtime target is invalid: ${target}`)
+    throw new Error(`The bundled Kairo runtime target is invalid: ${target}`)
   }
   const pinned = BUILD.runtimes[target]
   if (executableSha256 !== pinned.sha256) {
-    throw new Error(`The bundled Orca runtime reference does not name Node ${BUILD.nodeVersion}`)
+    throw new Error(`The bundled Kairo runtime reference does not name Node ${BUILD.nodeVersion}`)
   }
   const runtime = path.join(directory, ...pinned.path)
   if (!fs.existsSync(runtime)) {
     throw new Error(
-      `The bundled Orca runtime is missing: ${runtime}\nUpdate or reinstall the Orca server on this machine to restore it.`
+      `The bundled Kairo runtime is missing: ${runtime}\nUpdate or reinstall the Kairo server on this machine to restore it.`
     )
   }
   return runtime
@@ -118,14 +118,14 @@ function handOff(runtime, entry) {
 function loadBoot(directory) {
   if (Number(process.versions.node.split('.')[0]) < BUILD.minimumNodeMajor) {
     throw new Error(
-      `The Orca server cannot use Node.js ${process.versions.node}. Use Node.js ${BUILD.nodeVersion}.`
+      `The Kairo server cannot use Node.js ${process.versions.node}. Use Node.js ${BUILD.nodeVersion}.`
     )
   }
   const boot = path.join(directory, BUILD.boot.filename)
   if (
     crypto.createHash('sha256').update(fs.readFileSync(boot)).digest('hex') !== BUILD.boot.sha256
   ) {
-    throw new Error('The Orca server does not match its launcher')
+    throw new Error('The Kairo server does not match its launcher')
   }
   require(boot)
 }

@@ -6,7 +6,7 @@ import { recordUpdaterLifecycle } from './updater-lifecycle-diagnostics'
 
 /** Written by config/nsis/orca-process-check.nsh when a silent install gives up. */
 function updateBlockedMarkerPath(): string {
-  return join(windowsLocalAppDataRoot(homedir()), 'Orca', 'update-blocked.txt')
+  return join(windowsLocalAppDataRoot(homedir()), 'Kairo', 'update-blocked.txt')
 }
 
 /** Reports once that a silent install gave up blocked, then clears its marker. */

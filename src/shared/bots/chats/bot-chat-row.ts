@@ -28,7 +28,7 @@ export type BotChatRow = {
 /** Why one of a bot's chats takes no mail, from the delivery check's own refusal. */
 export type BotChatUnreachable = 'ended' | 'other-host' | 'unverifiable'
 
-/** What `orca bot chats close` did with one chat; `reason` says in words why it stayed open. */
+/** What `kairo bot chats close` did with one chat; `reason` says in words why it stayed open. */
 export type BotChatCloseOutcome = { chatId: string; title: string | null } & (
   | { status: 'closed' | 'already-closed' }
   | { status: 'refused'; reason: string }

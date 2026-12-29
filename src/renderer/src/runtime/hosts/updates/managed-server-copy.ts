@@ -253,7 +253,7 @@ export function managedServerOutcomeLabel(
   if (code === ORCAD_UPDATE_CHATS_UNCOUNTED_CODE) {
     return t(
       'auto.components.settings.managedServers.outcome.chatsUncounted',
-      'Orca couldn’t tell whether a restart would interrupt a chat. Try updating again when this host is idle.'
+      'Kairo couldn’t tell whether a restart would interrupt a chat. Try updating again when this host is idle.'
     )
   }
   if (result.verdict === 'live' || LIVE_TERMINAL_CODES.has(code)) {

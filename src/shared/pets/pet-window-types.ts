@@ -3,7 +3,7 @@ import type { CustomPet } from './pet-types'
 export const PET_AGENT_BASE_ANIMATIONS = ['idle', 'running', 'waiting', 'review'] as const
 export type PetAgentBaseAnimation = (typeof PET_AGENT_BASE_ANIMATIONS)[number]
 
-/** Everything the pet's own window draws; an Orca window publishes it whenever it changes. */
+/** Everything the pet's own window draws; a Kairo window publishes it whenever it changes. */
 export type PetWindowPresentation = {
   petId: string
   customPet: CustomPet | null
@@ -11,7 +11,7 @@ export type PetWindowPresentation = {
   baseAnimation: PetAgentBaseAnimation
 }
 
-/** Asked from the pet's own window, applied by the Orca window that owns the pet preferences. */
+/** Asked from the pet's own window, applied by the Kairo window that owns the pet preferences. */
 export type PetWindowAction = 'move-inside' | 'hide'
 
 /** Space kept above the sprite so its bob is never clipped by the window edge. */

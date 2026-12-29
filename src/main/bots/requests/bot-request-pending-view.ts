@@ -54,5 +54,5 @@ export function botRequestHeldText(
   request: { id: string; subject: string }
 ): string {
   const bot = record.toBotName
-  return `${bot}'s chat is waiting for its owner to approve or answer something, so ${bot} hasn't finished ${namedRequest(record, request)} yet. ${bot} continues once they respond there, and Orca tells you if it ends without answering, so don't redo it. If it can't wait, decide without it and tell ${bot} so it doesn't also do it.`
+  return `${bot}'s chat is waiting for its owner to approve or answer something, so ${bot} hasn't finished ${namedRequest(record, request)} yet. ${bot} continues once they respond there, and Kairo tells you if it ends without answering, so don't redo it. If it can't wait, decide without it and tell ${bot} so it doesn't also do it.`
 }

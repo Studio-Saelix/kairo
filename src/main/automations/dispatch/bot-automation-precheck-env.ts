@@ -13,7 +13,7 @@ export type BotPrecheckHomeOf = (
 
 type PrecheckBot = Pick<Bot, 'chatSessionId' | 'shares' | 'shareViewer' | 'folderWorkspaceId'>
 
-/** The bot chat a local precheck runs as, so `orca slack` / `orca bot …` resolve without --bot. */
+/** The bot chat a local precheck runs as, so `kairo slack` / `kairo bot …` resolve without --bot. */
 export function botAutomationPrecheckEnv(
   bot: PrecheckBot,
   target: Pick<AutomationBotTarget, 'chat' | 'home'>,

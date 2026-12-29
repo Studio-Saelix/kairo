@@ -21,7 +21,7 @@ const {
 /** Signed proof of which helper this is: the app and the Node helper share its identifier and team. */
 const RUNTIME_INFO_KEY = 'OrcaAgentsRuntime'
 const RUNTIME_KIND = 'bun-jit'
-const APP_NAME = 'Orca'
+const APP_NAME = 'Kairo'
 
 function macHelperPaths(bundle) {
   const contents = join(bundle, 'Contents')

@@ -1,5 +1,5 @@
 // Changes only a person makes, or asks an agent for in chat. This keeps an agent from making them
-// unasked; it is no wall against a program that goes out of its way, as a shell outside Orca is trusted.
+// unasked; it is no wall against a program that goes out of its way, as a shell outside Kairo is trusted.
 import type { Bot } from '#shared/bot-types'
 import { botShareJoined } from '#shared/bots/sharing/bot-team-shares'
 import type { BotActingTurn } from '../../../../../bots/access/bot-request-asker'
@@ -13,7 +13,7 @@ import { readBotWriteTurn } from './write-turn'
 
 type SharedBot = Pick<Bot, 'shares'> | null
 
-/** Whether people typed the whole turn in Orca, each the owner or, for `shared`, a teammate who joined it. */
+/** Whether people typed the whole turn in Kairo, each the owner or, for `shared`, a teammate who joined it. */
 export function turnAskedByOwner(
   turn: Pick<BotActingTurn, 'typedByPerson' | 'askedBy'>,
   shared: SharedBot
@@ -33,7 +33,7 @@ export function turnAskedByOwner(
   )
 }
 
-/** Passes a person's Orca, the owner's terminal with no agent in it, and an agent's own chat while
+/** Passes a person's Kairo, the owner's terminal with no agent in it, and an agent's own chat while
  *  `turnAskedByOwner`. */
 export async function ownersRequestOnly(
   context: RpcContext,
@@ -68,7 +68,7 @@ async function askedInChat(
   return asking !== null && turnAskedByOwner(asking.turn, shared)
 }
 
-/** A terminal in Orca names itself, so a worker's or any agent's is told from the owner's shell. */
+/** A terminal in Kairo names itself, so a worker's or any agent's is told from the owner's shell. */
 async function fromOwnersTerminal(context: RpcContext): Promise<boolean> {
   const { runtime, caller, pairedDeviceId, plugin } = context
   const evidence = context.orchestrationCompatibilityEvidence ?? {}
@@ -77,7 +77,7 @@ async function fromOwnersTerminal(context: RpcContext): Promise<boolean> {
     pairedDeviceId !== undefined ||
     plugin !== undefined ||
     botShareScopeOf(context) ||
-    // An agent Orca started holds one before Orca sees it run.
+    // An agent Kairo started holds one before Kairo sees it run.
     evidence.launchToken
   ) {
     return false

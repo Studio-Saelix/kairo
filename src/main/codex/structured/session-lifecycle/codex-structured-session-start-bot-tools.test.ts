@@ -149,7 +149,7 @@ describe('a native chat Codex start with a bot’s tools', () => {
     expect(start.setPrimaryThreadId).not.toHaveBeenCalled()
   })
 
-  // Without them, a bot loses Orca's rules for good at the reopened chat's next compaction.
+  // Without them, a bot loses Kairo's rules for good at the reopened chat's next compaction.
   it('gives a reopened thread its instructions, which Codex does not save', async () => {
     const server = codexAppServer({})
     await openCodexThread(

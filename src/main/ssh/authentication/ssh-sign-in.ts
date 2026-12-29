@@ -82,7 +82,7 @@ export class SshSignIn {
     }
   }
 
-  /** The user is answering a prompt, Orca's or the agent's, or answered one this connection's own retry has yet to use. */
+  /** The user is answering a prompt, Kairo's or the agent's, or answered one this connection's own retry has yet to use. */
   isAwaitingCredential(status: SshConnectionStatus): boolean {
     if (this.openPrompts > 0) {
       return true

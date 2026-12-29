@@ -11,9 +11,9 @@ export type BrowserExtensionActiveTabsSync = {
 }
 
 /**
- * Patches `sender.tab.active` (plus `highlighted`/`selected`) from Orca's authoritative tab model
+ * Patches `sender.tab.active` (plus `highlighted`/`selected`) from Kairo's authoritative tab model
  * on `runtime.onMessage`, `runtime.onMessageExternal`, `runtime.onConnect`, and
- * `runtime.onConnectExternal`. Installed after `installContentScriptRelayFilter` so Orca's relayed
+ * `runtime.onConnectExternal`. Installed after `installContentScriptRelayFilter` so Kairo's relayed
  * messages never pass through here. Self-contained for `contextBridge.executeInMainWorld`.
  */
 export function installBrowserExtensionSenderTabActive(

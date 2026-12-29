@@ -25,7 +25,7 @@ export function readWslMoveUserAction(
     return { ignored, startsMove: false, newHost: null }
   }
   const isOffered = state.kind === 'distro-replaced'
-  // Orca's own check can't start the distro, so a Retry during it takes over from it.
+  // Kairo's own check can't start the distro, so a Retry during it takes over from it.
   const isUnderWay = busyWith === 'user' || (busyWith !== undefined && state.kind === 'moving')
   return {
     ignored: isUnderWay || (action === 'move-to-new-host' && !isOffered),

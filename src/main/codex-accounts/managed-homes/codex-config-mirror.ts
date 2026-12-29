@@ -158,7 +158,7 @@ export class CodexConfigMirror {
     await Promise.all(pending)
   }
 
-  /** Asks WSL now: after a stop outside Orca the last list still names the distro for a while, and
+  /** Asks WSL now: after a stop outside Kairo the last list still names the distro for a while, and
    *  the ownership check's read of a home would start it again. */
   private async syncRunningWslHomes(
     distro: string,

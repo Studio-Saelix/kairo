@@ -56,7 +56,7 @@ export type WslHostStatus = {
   detailParams?: WslHostCopyParams
   /** An app update the running server waits to take (e.g. live terminals); Update/Force retry it. */
   deferredUpdate?: WslHostDeferredUpdate | null
-  /** Failed because Orca couldn't tell whether an earlier server stopped: offer to set its files aside. */
+  /** Failed because Kairo couldn't tell whether an earlier server stopped: offer to set its files aside. */
   leftoverServerFiles?: boolean
   /** A Remove that could not prove the server stopped; `detail` says why. Remove retries it. */
   removalPending?: boolean

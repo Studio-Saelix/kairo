@@ -4,7 +4,7 @@ import { AgentPromptLifecycles } from './agent-prompt-lifecycles'
 import type { TerminalInputDeps } from './terminal-input-contract'
 import { UnsentComposerText } from './unsent-composer-text'
 
-/** What keeps Orca from typing into a terminal: a question on screen, someone's unsent text, a hold. */
+/** What keeps Kairo from typing into a terminal: a question on screen, someone's unsent text, a hold. */
 export function createTerminalInputGuards({
   records,
   output,

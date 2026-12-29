@@ -197,7 +197,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       userDataPath,
       getRequiredStringFlag(flags, 'environment')
     )
-    // Before the removal, after which the running Orca deletes them.
+    // Before the removal, after which the running Kairo deletes them.
     const unsaved = await countServerUnsavedFiles(client, id)
     const removed = redactRuntimeEnvironment(await removeEnvironment(userDataPath, id))
     printResult(

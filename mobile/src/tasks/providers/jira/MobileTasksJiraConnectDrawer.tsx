@@ -214,7 +214,7 @@ function MobileTasksJiraConnectDrawer({ model }: { model: JiraConnectDrawerModel
         <SettingsNote>
           {t(
             'tasks.jiraConnect.tasksComputerStorageHint',
-            'Your token is stored on the computer Orca uses for Tasks.'
+            'Your token is stored on the computer Kairo uses for Tasks.'
           )}
         </SettingsNote>
       )}

@@ -411,11 +411,11 @@ fn admit_and_load_coordinates(
         return None;
     }
     let pane_key = identity_value(PANE_KEY, agent.restores_scrubbed_identity, &lookup);
-    // Why (#11549): outside an Orca pane exit before opening any endpoint file or reading stdin.
+    // Why (#11549): outside a Kairo pane exit before opening any endpoint file or reading stdin.
     if pane_key.is_empty() {
         return None;
     }
-    // Why: refresh the listener coordinates for terminals that survived an Orca restart.
+    // Why: refresh the listener coordinates for terminals that survived a Kairo restart.
     let endpoint = read_endpoint();
     let coordinate = |key: &str| endpoint_value(&endpoint, key).unwrap_or_else(|| lookup(key));
     let port = coordinate("ORCA_AGENT_HOOK_PORT");
@@ -708,7 +708,7 @@ mod tests {
                 "set ORCA_AGENT_HOOK_PORT=9999\r\nset ORCA_AGENT_HOOK_TOKEN=fresh\r\n".into()
             });
             assert!(result.is_none());
-            assert!(!opened.get(), "endpoint file opened outside Orca for {}", current.source);
+            assert!(!opened.get(), "endpoint file opened outside Kairo for {}", current.source);
         }
 
         // Scrub-safe alias alone must be rejected without opening endpoint for antigravity,

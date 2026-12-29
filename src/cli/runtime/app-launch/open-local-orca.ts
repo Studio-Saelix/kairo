@@ -46,7 +46,7 @@ export async function openLocalOrca(
         }
         requested = true
       } else if (quittingPid !== null && !isProcessRunning(quittingPid)) {
-        // A quitting Orca's instance lock refuses the first launch, so launch once more after it exits.
+        // A quitting Kairo's instance lock refuses the first launch, so launch once more after it exits.
         if (
           down &&
           readProvenProfileLockHolder(userDataPath) === null &&
@@ -88,7 +88,7 @@ async function getStatusForOpen(
   }
 }
 
-/** Launching then would run Orca inside the folder its installer is replacing. */
+/** Launching then would run Kairo inside the folder its installer is replacing. */
 async function installsUpdateOnExit(userDataPath: string, pid: number): Promise<boolean> {
   try {
     return (await readFile(getQuitInstallMarkerPath(userDataPath), 'utf8')) === String(pid)

@@ -64,7 +64,7 @@ export function assertMemberSelectionSupported(
     'incompatible_runtime',
     retry
       ? 'This host cannot replay a create with --member. The earlier create may have succeeded. Check worktree ps on the original host and keep the same --retry-request ID.'
-      : 'Update Orca on the execution host before using --member. This host cannot confirm repository selection.',
+      : 'Update Kairo on the execution host before using --member. This host cannot confirm repository selection.',
     {
       ...refusal,
       ...(retry ? { ...retry, worktreeCreateOutcome: 'unknown' } : { effectsApplied: false })

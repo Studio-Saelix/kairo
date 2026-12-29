@@ -16,7 +16,7 @@ export function isBranchNameValid(name: string): boolean {
     ) &&
     !name.includes('..') &&
     !name.includes('@{') &&
-    // Why: Orca trims branch names it reads; check each part, as a remote target has a prefix.
+    // Why: Kairo trims branch names it reads; check each part, as a remote target has a prefix.
     !name
       .split('/')
       .some(

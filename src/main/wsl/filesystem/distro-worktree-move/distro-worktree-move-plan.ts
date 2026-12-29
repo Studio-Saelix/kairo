@@ -59,7 +59,7 @@ export type DistroWorktreeMovePlanDeps = Pick<
     readWorktreeRecords?: (commonDir: string) => ReturnType<typeof readWorktreeLinks>
     /** Where the project puts a new Windows worktree of this name. */
     newWorktreePath: (repo: Repo, name: string) => string
-    /** Whether something is there, or Orca still owns the path. */
+    /** Whether something is there, or Kairo still owns the path. */
     isTaken: (repo: Repo, path: string) => Promise<boolean>
   }
 
@@ -89,7 +89,7 @@ export type DistroWorktreeChecks =
 
 export async function planDistroWorktreeMoves(
   deps: DistroWorktreeMovePlanDeps & {
-    /** Every chat Orca saved on this computer, by the workspace it ran in. */
+    /** Every chat Kairo saved on this computer, by the workspace it ran in. */
     listChats: () => Promise<
       readonly { sessionId: string; workspaceId: string; name: string | null }[]
     >

@@ -29,7 +29,7 @@ If asked, quote the settings line or report unknown. Never infer effort from num
 `KAIRO` stands for the executable you used to run `skills get`; type it in its
 place and use it for every command.
 
-Open a bundled reference with `ORCA skills get orchestration --reference <name>`.
+Open a bundled reference with `KAIRO skills get orchestration --reference <name>`.
 Reference names are CLI selectors, not installed files.
 
 Single-quote `--body`, `--subject`, `--question` and `--note` to keep backticks and `$()` literal. In fish, double literal backslashes first. Write an apostrophe as `'\''` in Bash, zsh or fish. In PowerShell double each apostrophe, including curly ones (`'I''m ready'` or `'I’’m ready'`). In cmd.exe use double quotes for simple values, as in `--subject "Blocked" --body "Need access"`, `--question "Which host?"` or `--note "In progress"`. For embedded quotes or trailing backslashes in Windows PowerShell 5.1 or cmd.exe, or `%` or `!` in cmd.exe, put the text in a file and pass `--body-file <path>` or `--note-file <path>`. Keep subjects and questions simple.
@@ -49,9 +49,9 @@ Run's Tasks and workers (`run-create`, `task-create`, `task-list`,
 `--on <server>` instead.
 
 For one Task's latest Dispatch, run
-`ORCA orchestration dispatch-show --environment local --task <task_id>`; for
+`KAIRO orchestration dispatch-show --environment local --task <task_id>`; for
 every Task's ID and status in a Run, including undispatched ones, run
-`ORCA orchestration task-list --environment local --run <run_id>`.
+`KAIRO orchestration task-list --environment local --run <run_id>`.
 
 `<agent>` is a Kairo agent id: one the user named, else the agent you are
 running as when the worker shares your execution host. Otherwise, such as a

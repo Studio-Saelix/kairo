@@ -54,7 +54,7 @@ async function loadRuntimeClientClass(): Promise<typeof RuntimeClient> {
   return (await import('./runtime/client.js')).RuntimeClient
 }
 
-/** This host's own Orca, whichever server the command names. */
+/** This host's own Kairo, whichever server the command names. */
 async function loadLocalRuntimeClient(): Promise<RuntimeClient> {
   return new (await loadRuntimeClientClass())(undefined, undefined, null, null)
 }

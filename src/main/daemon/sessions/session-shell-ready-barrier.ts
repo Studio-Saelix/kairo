@@ -90,7 +90,7 @@ export class SessionShellReadyBarrier {
       this.readyTimer = setTimeout(() => {
         this.onShellReadyTimeout()
       }, deps.shellReadyTimeoutMs ?? SHELL_READY_TIMEOUT_MS)
-      // Kiro's relay replaces the wrapped shell, so its inner shell never prints Orca's marker.
+      // Kiro's relay replaces the wrapped shell, so its inner shell never prints Kairo's marker.
       this.kiroRelayPromptProbe = createShellPromptReadinessProbe({
         slavePath: deps.subprocess.slavePath,
         shellPath: deps.subprocess.shellPath,

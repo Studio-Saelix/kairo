@@ -67,7 +67,7 @@ export class ReadOnlyProbeHomes {
       if (hasRecordedLegacySharedCodexPane()) {
         this.deps.mirrorUpkeep.refreshLoginForRetainedPanes()
       }
-      // Pin the native home so nested Orca cannot inherit a managed-home OAuth conflict (#5370).
+      // Pin the native home so nested Kairo cannot inherit a managed-home OAuth conflict (#5370).
       return {
         kind: 'ready',
         codexHomePath: getSystemCodexHomePath(),

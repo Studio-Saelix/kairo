@@ -47,7 +47,7 @@ export function SessionMetadata({
   const agent = agentLabel(session.agent)
   const role =
     session.subagentSource === 'orca'
-      ? t('aiVault.orcaWorker', 'Orca worker')
+      ? t('aiVault.orcaWorker', 'Kairo worker')
       : session.subagentSource || session.subagent
         ? t('aiVault.codexSubagent', 'Sub-agent')
         : null

@@ -1,7 +1,7 @@
 ; Assisted installer pages: folder choice on a manual install, unattended on an update.
 ; electron-builder's own page (allowToChangeInstallationDirectory) accepts any folder whose path
 ; contains "orca", and updates/uninstalls RMDir /r the install folder. So a folder that holds
-; anything other than an Orca install gets an "Orca" subfolder instead.
+; anything other than a Kairo install gets an "Kairo" subfolder instead.
 
 !ifndef BUILD_UNINSTALLER
   ; MAX_PATH less the longest packaged file (179 characters in v1.4.321).
@@ -50,7 +50,7 @@
 !macroend
 
 !macro ORCA_INSTALL_DIRECTORY_FUNCTIONS
-  ; $orcaIsOrcaDir = "1" if $orcaTargetDir is missing, empty, or holds only an Orca install.
+  ; $orcaIsOrcaDir = "1" if $orcaTargetDir is missing, empty, or holds only a Kairo install.
   ; Sync the names with windows-update-install-directory.ts.
   Function orcaInspectTargetDir
     Push $0
@@ -133,7 +133,7 @@
   FunctionEnd
 
   ; Sets $orcaTargetDirProblem, "" if usable: the old install is removed before the new files are
-  ; extracted, so finding a problem later would leave no Orca at all.
+  ; extracted, so finding a problem later would leave no Kairo at all.
   Function orcaProbeTargetDir
     Push $0
     Push $1
@@ -194,7 +194,7 @@
       MessageBox MB_OK|MB_ICONEXCLAMATION "$orcaTargetDirProblem Choose another one.$\r$\n$\r$\n$orcaTargetDir"
       Abort
     ${endIf}
-    ; On a move the old uninstaller closes a running Orca without asking, so ask here.
+    ; On a move the old uninstaller closes a running Kairo without asking, so ask here.
     ${if} $orcaPreviousInstallDir != ""
     ${andIf} $orcaPreviousInstallDir != $orcaTargetDir
       StrCpy $0 "$orcaPreviousInstallDir\${APP_EXECUTABLE_FILENAME}"
@@ -247,7 +247,7 @@
     ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "$1"
   FunctionEnd
 
-  ; An update relaunches Orca by itself instead of waiting for a click on Finish.
+  ; An update relaunches Kairo by itself instead of waiting for a click on Finish.
   Function orcaFinishPre
     ${if} ${isUpdated}
       HideWindow

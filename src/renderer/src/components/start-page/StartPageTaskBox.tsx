@@ -7,7 +7,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { closeStartPage } from './start-page-focus'
 import { getNativeChatAgentProfile } from '#shared/native-chat/input/commands/native-chat-agent-profiles'
 
-/** The page's task: Orca's own chat box, so nothing moves once the chat opens. */
+/** The page's task: Kairo's own chat box, so nothing moves once the chat opens. */
 export function StartPageTaskBox({
   disabled,
   draftScopeKey,

@@ -74,7 +74,7 @@ async function onNewEnoughHost<T>(write: Promise<T>): Promise<T> {
     ) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-        'The host running this bot is on an older Orca build that does not support this setting yet. Update Orca on that host and try again.'
+        'The host running this bot is on an older Kairo build that does not support this setting yet. Update Kairo on that host and try again.'
       )
     }
     throw error

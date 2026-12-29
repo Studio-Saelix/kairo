@@ -192,7 +192,7 @@ export class RenderService extends Disposable implements IRenderService {
   }
 
   /**
-   * Orca: call before a synchronized frame opens. A render still queued by then covers output from
+   * Kairo: call before a synchronized frame opens. A render still queued by then covers output from
    * before that frame, and would be held back if its animation frame ran while the new one is open.
    */
   public flushQueuedRender(): void {

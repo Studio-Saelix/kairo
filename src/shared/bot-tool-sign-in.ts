@@ -34,13 +34,13 @@ export type BotToolSignInFailure =
   | 'issuer-mismatch'
   | 'refused'
   | 'superseded'
-  /** The computer has no system keyring, so Orca can't keep the tokens a sign-in would return. */
+  /** The computer has no system keyring, so Kairo can't keep the tokens a sign-in would return. */
   | 'no-keyring'
   /** Started from a phone or the web: v1 signs in only from Kairo on the bot's computer. */
   | 'desktop-only'
 
 /**
- * How a sign-in failed. `privateOrigin`: with `unavailable`, the sign-in server Orca refused because
+ * How a sign-in failed. `privateOrigin`: with `unavailable`, the sign-in server Kairo refused because
  * it is on a private address while the app is public; a client that predates it reads `code` alone.
  */
 export type BotToolSignInFailed = { code: BotToolSignInFailure; privateOrigin?: string }
@@ -85,7 +85,7 @@ export function botToolSignInFailureWords(
       return privateOrigin
         ? t(
             'bots.tools.signInFailure.privateSignInServer',
-            'This app’s sign-in server, {{origin}}, is on a private address. Orca blocks that for an app on a public address.',
+            'This app’s sign-in server, {{origin}}, is on a private address. Kairo blocks that for an app on a public address.',
             { origin: privateOrigin }
           )
         : t(
@@ -97,7 +97,7 @@ export function botToolSignInFailureWords(
     case 'no-keyring':
       return t(
         'bots.tools.signInFailure.noKeyring',
-        'This computer has no system keyring, so Orca can’t save a sign-in here.'
+        'This computer has no system keyring, so Kairo can’t save a sign-in here.'
       )
     case 'desktop-only':
       return t('bots.tools.signInFailure.desktopOnly', 'Sign in from Kairo on {{host}}.', { host })

@@ -48,7 +48,7 @@ function launchDesktopInstance(args: readonly string[], executablePath: string |
 }
 
 function isAutomatedLaunch(env: Readonly<Record<string, string | undefined>>): boolean {
-  // Users also run `orca serve` with ORCA_BACKGROUND_LAUNCH=1; it hands off only user opens.
+  // Users also run `kairo serve` with ORCA_BACKGROUND_LAUNCH=1; it hands off only user opens.
   return (
     (env.ORCA_BACKGROUND_LAUNCH === '1' && isOrcadSidecarLaunch(env)) ||
     Object.keys(env).some((key) => key.startsWith('ORCA_E2E_') && Boolean(env[key]))

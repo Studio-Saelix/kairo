@@ -4,7 +4,7 @@ import {
   CLAUDE_MANAGED_HOOK_FINDSTR_PATTERNS
 } from '#shared/agent-hook-listener/providers/claude/claude-hook-plugin'
 
-// Claude reloads settings.json while it runs but keeps its plugins, so once Orca's hooks are back there
+// Claude reloads settings.json while it runs but keeps its plugins, so once Kairo's hooks are back there
 // both copies fire. Only the plugin's copy gets CLAUDE_PLUGIN_ROOT, and it leaves the event to the other.
 // native/windows-agent-hook/src/plugin_copy.rs is the same rule for the .exe hook.
 

@@ -18,7 +18,7 @@ import { buildWindowsForwarder } from './launchers/cli-dev-launcher'
 import { resolveCliLauncherPath } from './launchers/cli-launcher-path'
 import { removeLinuxBareOrcaDispatcher } from './launchers/linux-bare-orca-dispatcher'
 
-/** Registers the terminal command for this Orca, reports its state, and removes it. */
+/** Registers the terminal command for this Kairo, reports its state, and removes it. */
 export class CliInstaller {
   private readonly environment: CliInstallEnvironment
   private readonly appImage: CliAppImage

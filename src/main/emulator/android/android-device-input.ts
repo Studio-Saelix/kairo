@@ -76,7 +76,7 @@ export class AndroidDeviceInput {
         }
         throw new EmulatorError(
           'emulator_no_active',
-          'Text from --text-stdin needs a live stream, because adb would put it in process arguments. Run `orca emulator attach` first.'
+          'Text from --text-stdin needs a live stream, because adb would put it in process arguments. Run `kairo emulator attach` first.'
         )
       }
     )

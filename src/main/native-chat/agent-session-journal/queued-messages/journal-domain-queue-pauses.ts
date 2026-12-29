@@ -258,7 +258,7 @@ export function journalFailureHoldsMail(
   ).pauses.some(failureHoldsMail)
 }
 
-/** Whether a group seat's new post waits behind an answer Orca is about to carry on. */
+/** Whether a group seat's new post waits behind an answer Kairo is about to carry on. */
 export function journalRoomPostWaits(
   db: Database.Database,
   target: Target,

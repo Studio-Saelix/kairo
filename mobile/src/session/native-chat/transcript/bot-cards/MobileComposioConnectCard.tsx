@@ -219,7 +219,7 @@ export function MobileComposioConnectCard({
                 onPress: () => openExternalLink(pending.url)
               },
               {
-                // Orca stops waiting; the page already open in the browser is Composio's.
+                // Kairo stops waiting; the page already open in the browser is Composio's.
                 label: t('chat.botCards.composio.stopWaiting', 'Stop waiting'),
                 pending: busy,
                 onPress: cancel

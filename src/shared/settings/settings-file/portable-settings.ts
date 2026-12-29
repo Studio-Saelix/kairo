@@ -29,14 +29,14 @@ type PortableSetting = {
   check: ValueCheck
   words?: FileWords
 }
-/** Where the file says a value differently from the rest of Orca. */
+/** Where the file says a value differently from the rest of Kairo. */
 type FileWords = { toFile: (value: unknown) => unknown; fromFile: (value: unknown) => unknown }
 
 const invert = (value: unknown): unknown => (typeof value === 'boolean' ? !value : value)
 /** For a `skip…` setting: in the file, true always means the behavior is on. */
 const INVERTED: FileWords = { toFile: invert, fromFile: invert }
 
-/** Pairs of Orca's value and the file's word for it. Other values are the same in both. */
+/** Pairs of Kairo's value and the file's word for it. Other values are the same in both. */
 function words(...pairs: readonly (readonly [string | null, string])[]): FileWords {
   return {
     toFile: (value) => pairs.find(([own]) => own === value)?.[1] ?? value,
@@ -45,7 +45,7 @@ function words(...pairs: readonly (readonly [string | null, string])[]): FileWor
       if (pair) {
         return pair[0]
       }
-      // Orca's own word is not one the file accepts; an object fails every check.
+      // Kairo's own word is not one the file accepts; an object fails every check.
       return pairs.some(([own]) => own === value) ? { unusable: value } : value
     }
   }
@@ -66,11 +66,11 @@ const setting = (name: string, check: ValueCheck, fileWords?: FileWords): Portab
  * - make true mean the behavior is on, and end with the unit when a number is unclear without it;
  * - add it to docs/site/content/docs/settings.mdx.
  *
- * A key missing from the file means Orca's default, so do not list a setting that:
+ * A key missing from the file means Kairo's default, so do not list a setting that:
  * - names a path, command, environment variable, account, permission or secret (dotfiles are public,
  *   and whoever controls the file must not be able to run code);
  * - starts differently for new and existing profiles (NEW_PROFILE_COHORT_SEEDS);
- * - Orca itself changes (such as a last-used choice), or that changes a setting not listed here.
+ * - Kairo itself changes (such as a last-used choice), or that changes a setting not listed here.
  */
 const PORTABLE_SETTINGS = {
   // Appearance

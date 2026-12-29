@@ -137,7 +137,7 @@ function unboundCallerError(
         ? undefined
         : {
             effectsApplied: false,
-            recoveryCommand: `orca orchestration run-use --id ${explicit.id}`
+            recoveryCommand: `kairo orchestration run-use --id ${explicit.id}`
           }
     )
   }

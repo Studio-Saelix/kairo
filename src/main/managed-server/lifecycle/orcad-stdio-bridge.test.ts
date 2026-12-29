@@ -381,7 +381,7 @@ describe.runIf(POSIX)('a bridge whose shared login ended', () => {
         socket.write('ping')
       })
     if (sharesElsewhere) {
-      // The user's own terminal logged in at the watched path; Orca's commands use another one.
+      // The user's own terminal logged in at the watched path; Kairo's commands use another one.
       writeFileSync(controlSocket, '')
     }
     if (usedBefore) {

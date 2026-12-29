@@ -19,7 +19,7 @@ import type { IEvent } from '../../common/Event';
 const CONSTRUCTOR_ONLY_OPTIONS = ['cols', 'rows'];
 
 export class Terminal extends Disposable implements ITerminalApi {
-  // Orca: see "Fast path" in the package README.
+  // Kairo: see "Fast path" in the package README.
   public static setFastPath(on: boolean): void {
     setFastPath(on);
   }

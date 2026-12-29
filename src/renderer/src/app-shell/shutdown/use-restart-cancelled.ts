@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent } from 'react'
 import { ORCA_RENDERER_UNLOAD_PREVENTED_EVENT } from '#shared/app-lifecycle/shutdown/renderer-shutdown-events'
 import { onWindowCloseCancelled } from './window-close-request-coordinator'
 
-/** While `isRestarting`: the user, or a save that failed, kept Orca open. */
+/** While `isRestarting`: the user, or a save that failed, kept Kairo open. */
 export function useRestartCancelled(isRestarting: boolean, onCancelled: () => void): void {
   const handleCancelled = useEffectEvent(onCancelled)
   useEffect(() => {

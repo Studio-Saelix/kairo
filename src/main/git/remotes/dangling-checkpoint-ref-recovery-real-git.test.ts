@@ -21,7 +21,7 @@ const git = (cwd: string, ...args: string[]): string =>
     stdio: ['ignore', 'pipe', 'pipe']
   }).trim()
 
-describe('recovering from dangling Orca checkpoint refs (real Git)', () => {
+describe('recovering from dangling Kairo checkpoint refs (real Git)', () => {
   let root = ''
   let remote = ''
   let work = ''
@@ -37,7 +37,7 @@ describe('recovering from dangling Orca checkpoint refs (real Git)', () => {
 
     execFileSync('git', ['init', '-q', '--bare', '-b', 'main', remote])
     execFileSync('git', ['init', '-q', '-b', 'main', work])
-    git(work, 'config', 'user.name', 'Orca Test')
+    git(work, 'config', 'user.name', 'Kairo Test')
     git(work, 'config', 'user.email', 'orca@example.invalid')
     writeFileSync(join(work, 'file.txt'), 'base\n')
     git(work, 'add', 'file.txt')

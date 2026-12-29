@@ -15,7 +15,7 @@ import type { OwnAgentCli } from './agent-cli-own-install'
 const NODE_VERSION_TTL_MS = 60_000
 const nodeVersions = new Map<string, AgentCliCachedLookup<string>>()
 
-/** The Node beside the command, as npm's shims and Orca's launches prefer, else PATH's. */
+/** The Node beside the command, as npm's shims and Kairo's launches prefer, else PATH's. */
 async function nodeVersionFor({ program, env }: OwnAgentCli): Promise<string | null> {
   const pathEnv = [dirname(program), readWindowsDiscoveryPath(env)].filter(Boolean).join(delimiter)
   const node = await resolveCliCommandAsync('node', { pathEnv, installDirAllowed: () => false })

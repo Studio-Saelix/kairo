@@ -1,4 +1,4 @@
-// This desktop's own Orca account creates a paired computer's bot's app, from a one-time code.
+// This desktop's own Kairo account creates a paired computer's bot's app, from a one-time code.
 import { botSlackCalls } from '@/lib/bot-connector-host-calls'
 import { refreshBotSlack } from '@/lib/bot-slack-state'
 import type { Bot } from '../../../../../shared/bot-types'
@@ -16,7 +16,7 @@ export async function handOffSlackApp(
 ): Promise<ConnectorBotSlackAppResponse | BotSlackSetupStep> {
   const host = botSlackCalls(bot.hostId)
   const code = await host.handOff({ botId: bot.id, teamId })
-  // Spent by this desktop's own Orca account, from this window only.
+  // Spent by this desktop's own Kairo account, from this window only.
   // A rejected bridge call is a plain failure, so the spinner always ends.
   const app = code.ok
     ? await window.api.slackHandOff

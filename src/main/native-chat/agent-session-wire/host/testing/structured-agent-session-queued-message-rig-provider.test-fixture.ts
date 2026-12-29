@@ -314,7 +314,7 @@ export type RigSendOptions = {
   /** With internal: a host send of a person's words, as a bot room delivers one. */
   personsMessage?: true
   from?: AgentMessageSource
-  /** With internal: what Orca writes on a message it delivers, such as a connector's. */
+  /** With internal: what Kairo writes on a message it delivers, such as a connector's. */
   origin?: AgentJournalMessageItem['origin']
   carried?: Readonly<Record<string, string>>
   optionsAgent?: 'claude' | 'codex'

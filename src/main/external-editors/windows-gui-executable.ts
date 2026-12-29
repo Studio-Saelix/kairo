@@ -43,7 +43,7 @@ export async function showWindowsGuiExecutableWindow(
     platform !== 'win32' ||
     launchSpec.kind !== 'executable' ||
     !launchSpec.hideWindowsConsole ||
-    // Why: plain spawn would run an unresolved bare name from Orca's current folder.
+    // Why: plain spawn would run an unresolved bare name from Kairo's current folder.
     !win32.isAbsolute(launchSpec.spawnCmd) ||
     !(await isWindowsGuiExecutable(launchSpec.spawnCmd))
   ) {

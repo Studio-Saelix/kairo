@@ -103,7 +103,7 @@ export function botToolSignInBrowserChoices(
   if (!owned && hostId === LOCAL_EXECUTION_HOST_ID && windowsDesktop && agent !== 'codex') {
     return undefined
   }
-  // The paired web client has no Orca browser and always signs in via the regular browser.
+  // The paired web client has no Kairo browser and always signs in via the regular browser.
   if (owned && pairedWebClient) {
     return ['regular']
   }
@@ -186,7 +186,7 @@ export function useBotToolSignInAction(
     : undefined
   const { line } = botToolSignInWords(face, t, tool.name, hostName)
   // On a single-browser paste row (web/phone), the page opens again beside its paste field; keep
-  // the picker when the user can switch to another browser (e.g. paired Orca browser).
+  // the picker when the user can switch to another browser (e.g. paired Kairo browser).
   const hideForPaste = face === 'waiting' && hostedUrl !== null && (choices?.length ?? 0) <= 1
   return {
     face,

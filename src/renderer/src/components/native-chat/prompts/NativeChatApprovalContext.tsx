@@ -33,7 +33,7 @@ export function NativeChatApprovalContext({
   approval: ChatApproval
   countdown: string | undefined
   neededPath: string | null
-  /** The subject comes from a newer Orca, so only the card's cancel answers it. */
+  /** The subject comes from a newer Kairo, so only the card's cancel answers it. */
   newerSubject: boolean
   quiet: boolean
   /** Has the space to set its parts apart. */
@@ -102,7 +102,7 @@ export function NativeChatApprovalContext({
         <p data-native-chat-approval-needs-newer-orca="true" className="break-words">
           {t(
             'components.native-chat.approval.needsNewerOrca',
-            'This request needs a newer version of Orca.'
+            'This request needs a newer version of Kairo.'
           )}
         </p>
       ) : null}

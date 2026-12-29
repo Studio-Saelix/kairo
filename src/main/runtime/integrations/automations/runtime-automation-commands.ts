@@ -315,7 +315,7 @@ export class RuntimeAutomationCommands {
     return this.host.controller.list()
   }
 
-  /** This host's webhooks; null in `orca serve` and in builds without cloud auth. */
+  /** This host's webhooks; null in `kairo serve` and in builds without cloud auth. */
   getWebhooks(): WebhookHostService | null {
     return this.webhooks
   }

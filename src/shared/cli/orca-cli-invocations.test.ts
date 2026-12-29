@@ -4,19 +4,19 @@ import { parseOrcaBrowserCommand } from '../browser/automation/orca-browser-cli-
 
 describe('orcaCliInvocations and runsOrcaOrchestrationWait', () => {
   it('keeps shell redirections (2>&1, &>) inside the same command segment and excludes redirection operands', () => {
-    expect(runsOrcaOrchestrationWait('orca orchestration check 2>&1 --wait')).toBe(true)
-    expect(runsOrcaOrchestrationWait('orca orchestration check &>out.log --wait')).toBe(true)
-    expect(runsOrcaOrchestrationWait('orca orchestration check >"out.log" --wait')).toBe(true)
+    expect(runsOrcaOrchestrationWait('kairo orchestration check 2>&1 --wait')).toBe(true)
+    expect(runsOrcaOrchestrationWait('kairo orchestration check &>out.log --wait')).toBe(true)
+    expect(runsOrcaOrchestrationWait('kairo orchestration check >"out.log" --wait')).toBe(true)
     expect(runsOrcaOrchestrationWait('orca >out".log" orchestration check --wait')).toBe(true)
-    expect(runsOrcaOrchestrationWait('orca orchestration check &> --wait')).toBe(false)
-    expect(runsOrcaOrchestrationWait('orca orchestration check > --wait')).toBe(false)
-    expect(runsOrcaOrchestrationWait('orca orchestration check 2>&1 | tee log.txt --wait')).toBe(
+    expect(runsOrcaOrchestrationWait('kairo orchestration check &> --wait')).toBe(false)
+    expect(runsOrcaOrchestrationWait('kairo orchestration check > --wait')).toBe(false)
+    expect(runsOrcaOrchestrationWait('kairo orchestration check 2>&1 | tee log.txt --wait')).toBe(
       false
     )
-    expect(runsOrcaOrchestrationWait('orca orchestration check --wait 2>&1 | tee log.txt')).toBe(
+    expect(runsOrcaOrchestrationWait('kairo orchestration check --wait 2>&1 | tee log.txt')).toBe(
       true
     )
-    expect(parseOrcaBrowserCommand('orca browser click 2>&1 --page p1')?.pageId).toBe('p1')
+    expect(parseOrcaBrowserCommand('kairo browser click 2>&1 --page p1')?.pageId).toBe('p1')
   })
 
   it('preserves quoted and escaped redirection-like arguments', () => {
@@ -37,15 +37,15 @@ describe('orcaCliInvocations and runsOrcaOrchestrationWait', () => {
   })
 
   it('respects backslash-escaped quotes, backslashes, and escaped redirection characters', () => {
-    expect(runsOrcaOrchestrationWait('echo "say \\" ; orca orchestration check --wait"')).toBe(
+    expect(runsOrcaOrchestrationWait('echo "say \\" ; kairo orchestration check --wait"')).toBe(
       false
     )
-    expect(runsOrcaOrchestrationWait('echo "dir\\\\" && orca orchestration check --wait')).toBe(
+    expect(runsOrcaOrchestrationWait('echo "dir\\\\" && kairo orchestration check --wait')).toBe(
       true
     )
-    expect(runsOrcaOrchestrationWait("echo 'dir\\' && orca orchestration check --wait")).toBe(true)
-    expect(runsOrcaOrchestrationWait('echo foo\\;orca orchestration check --wait')).toBe(false)
-    expect(runsOrcaOrchestrationWait('echo \\>& orca orchestration check --wait')).toBe(true)
+    expect(runsOrcaOrchestrationWait("echo 'dir\\' && kairo orchestration check --wait")).toBe(true)
+    expect(runsOrcaOrchestrationWait('echo foo\\;kairo orchestration check --wait')).toBe(false)
+    expect(runsOrcaOrchestrationWait('echo \\>& kairo orchestration check --wait')).toBe(true)
   })
 
   it('preserves Windows executable paths without corrupting backslashes', () => {
