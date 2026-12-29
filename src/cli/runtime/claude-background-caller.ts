@@ -4,7 +4,7 @@ import type { RuntimeClient } from './client'
 import { isPaneRemintUnavailableError } from './connection/client-error-code'
 
 const PANE_IDENTITY_ENV = [
-  'ORCA_TERMINAL_HANDLE',
+  'KAIRO_TERMINAL_HANDLE',
   'ORCA_PANE_KEY',
   'ORCA_AGENT_PANE',
   'ORCA_TAB_ID',

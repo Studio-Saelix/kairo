@@ -7,7 +7,7 @@ import { RuntimeClientError } from './connection/types'
 afterEach(() => vi.unstubAllEnvs())
 
 const PANE_IDENTITY = {
-  ORCA_TERMINAL_HANDLE: 'term_a',
+  KAIRO_TERMINAL_HANDLE: 'term_a',
   ORCA_PANE_KEY: 'tab-a:leaf-a',
   ORCA_AGENT_PANE: 'tab-a:leaf-a',
   ORCA_TAB_ID: 'tab-a',
@@ -60,13 +60,13 @@ it.each([
   ['an older Kairo ignores the question', async () => ({ terminal: { handle: 'term_a' } })],
   ['the pane is gone', () => Promise.reject(new Error('terminal_not_found'))]
 ])('drops the whole inherited identity when %s', async (_case, reply) => {
-  vi.stubEnv('ORCA_TERMINAL_HANDLE', undefined)
+  vi.stubEnv('KAIRO_TERMINAL_HANDLE', undefined)
   expect((await identityAfter(JOB, reply)).identity).toEqual({})
   await expect(resolveCaller()).rejects.toMatchObject({ code: 'no_active_sender_terminal' })
 })
 
 it('reports the outage, not a missing identity, when Kairo never answered', async () => {
-  vi.stubEnv('ORCA_TERMINAL_HANDLE', undefined)
+  vi.stubEnv('KAIRO_TERMINAL_HANDLE', undefined)
   const outage = new RuntimeClientError('runtime_unavailable', 'Kairo is restarting.', {
     restarting: true
   })

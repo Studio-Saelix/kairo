@@ -4,7 +4,7 @@ import { ORCHESTRATION_HANDLERS } from '../orchestration-handlers'
 
 beforeEach(() => {
   for (const name of [
-    'ORCA_TERMINAL_HANDLE',
+    'KAIRO_TERMINAL_HANDLE',
     'ORCA_AGENT_SESSION_ID',
     'ORCA_STRUCTURED_SESSION',
     'CODEX_THREAD_ID'

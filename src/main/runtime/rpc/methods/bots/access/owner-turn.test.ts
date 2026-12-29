@@ -245,7 +245,7 @@ describe('who may change it from outside a chat', () => {
       'an agent whose commands lose every name with TOKEN in it',
       {
         orchestrationCompatibilityEvidence: readOrchestrationCompatibilityEvidence({
-          ORCA_TERMINAL_HANDLE: 'term-shell',
+          KAIRO_TERMINAL_HANDLE: 'term-shell',
           ORCA_AGENT_LAUNCH: 'token'
         })
       }

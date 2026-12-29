@@ -48,7 +48,7 @@ export async function getAttachSplitParam(flags: Flags, client: RuntimeClient) {
     return {}
   }
   await requireTabsSupport(client, '--split')
-  const caller = client.isRemote ? undefined : process.env.ORCA_TERMINAL_HANDLE?.trim()
+  const caller = client.isRemote ? undefined : process.env.KAIRO_TERMINAL_HANDLE?.trim()
   const terminal = named
     ? { terminal: await resolveTerminalReference(client, named) }
     : caller
