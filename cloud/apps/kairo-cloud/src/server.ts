@@ -28,7 +28,8 @@ export type AppDeps = {
   skills?: Hono
   // The console (/admin) is mounted when identity is configured. It answers only on the identity
   // host, like every non-/a surface.
-  console?: Hono
+  // oxlint-disable-next-line typescript/no-explicit-any -- SAFETY: console routes carry their own session Variables environment and are mounted behind createApp.
+  console?: Hono<any>
   // Both public origins, when artifact pages exist. Every non-probe request must name one of them:
   // /a/* answers only on the artifact origin and everything else only on the identity origin.
   hosts?: Readonly<{ identity: string; artifacts: string; trustedProxyHops: number }>
