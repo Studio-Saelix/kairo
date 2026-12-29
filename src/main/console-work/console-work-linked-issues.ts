@@ -191,6 +191,7 @@ function githubState(read: { state: string; stateReason?: string }): ConsoleIssu
       return { name: 'Closed as not planned', type: 'canceled' }
     case 'duplicate':
       return { name: 'Closed as a duplicate', type: 'canceled' }
+    case undefined:
     default:
       return CLOSED
   }
