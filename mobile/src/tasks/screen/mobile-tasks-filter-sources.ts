@@ -1,10 +1,10 @@
-import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
+import type { MobileTaskProvider } from '../mobile-task-providers'
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
 import { PROVIDER_LABELS } from '../task-list/mobile-task-view-options'
 import type { TaskBoard } from './mobile-tasks-filter-selection'
 
 /** Sources the computer's Tasks settings show that still need connecting. */
-export function connectableTaskSources(model: ConnectionPresentationModel): TaskProvider[] {
+export function connectableTaskSources(model: ConnectionPresentationModel): MobileTaskProvider[] {
   const { connectedSources, gitlabMissing, visibleProviders } = model
   return [
     ...visibleProviders.filter((source) => !connectedSources.includes(source)),

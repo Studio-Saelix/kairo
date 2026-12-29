@@ -1,5 +1,5 @@
 import type { ConnectionPresentationModel } from '../screen-state/use-mobile-tasks-connection-presentation'
-import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
+import type { MobileTaskProvider } from '../mobile-task-providers'
 import { translate } from '../../i18n/mobile-i18n'
 import { linearWorkspaceSelect } from '../screen-state/mobile-task-runtime-operations'
 import {
@@ -50,7 +50,7 @@ export function openTaskBoard(model: TaskFilterModel, board: TaskBoard): void {
 }
 
 /** Turns a source on or off; the last one on stays. */
-export function toggleTaskSource(model: TaskFilterModel, source: TaskProvider): void {
+export function toggleTaskSource(model: TaskFilterModel, source: MobileTaskProvider): void {
   const { connectedSources, hiddenSources, setHiddenSources, shownSources } = model
   const shown = shownSources.includes(source)
     ? shownSources.filter((candidate) => candidate !== source)

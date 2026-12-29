@@ -5,7 +5,7 @@ import {
   type PersistedHostQueryKey
 } from '../../query/host-query-persistence'
 import { getTaskPresetQuery } from '../../../../src/shared/work-items/task-preset-query'
-import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
+import type { MobileTaskProvider } from '../mobile-task-providers'
 import type { JiraIssueFilter } from '../../../../src/shared/jira/jira-types'
 import type { GitLabFilter, GitLabView } from '../mobile-tasks-view-state-types'
 import type { TaskListReadInput } from './task-list-read'
@@ -21,7 +21,7 @@ export type TaskSection = 'review' | 'mine' | 'assigned'
 
 /** One read behind a tab: a source, and what to ask it for. */
 export type TaskStream = {
-  provider: TaskProvider
+  provider: MobileTaskProvider
   /** The For you section its rows go in; GitLab to-dos pick theirs by row. */
   section?: TaskSection
   params: HostQueryParams
@@ -36,7 +36,7 @@ export type TaskStream = {
 type StreamInput = {
   tab: TasksTab
   state: TaskState
-  sources: readonly TaskProvider[]
+  sources: readonly MobileTaskProvider[]
   searchText: string
   repoKey: string
   /** The checkout whose account's to-dos to read; null for the first. */

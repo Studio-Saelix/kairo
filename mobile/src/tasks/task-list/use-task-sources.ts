@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
+import type { MobileTaskProvider } from '../mobile-task-providers'
 import type { ProviderLoadActionsModel } from './use-mobile-tasks-provider-load-actions'
 
 /** The sources the computer has connected, and those of them turned on in the filter sheet. */
@@ -21,7 +21,7 @@ export function useTaskSources({
       ),
     [jiraConnection.connected, linearConnected, visibleProviders]
   )
-  const shownSources = useMemo((): readonly TaskProvider[] => {
+  const shownSources = useMemo((): readonly MobileTaskProvider[] => {
     const shown = connectedSources.filter((provider) => !hiddenSources?.includes(provider))
     // A source turned off here and later the only one connected still shows.
     return shown.length > 0 ? shown : connectedSources

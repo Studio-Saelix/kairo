@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../../src/shared/github/repositories/repository-identity'
 import { getGitRemoteProviderIdentity } from '../../../../src/shared/project/host-setup/project-host-setup-projection'
-import type { TaskProvider } from '../../../../src/shared/work-items/task-providers'
+import type { MobileTaskProvider } from '../mobile-task-providers'
 import { getTaskRepoProjectKey } from '../../../../src/shared/work-items/task-repo-selection'
 import { githubPrRepoSlugSchema } from '../../source-control/review/github-operations/github-pr-read-reply-schema'
 import { isMobileMethodUnavailableError } from '../../transport/rpc/mobile-method-unavailable'
@@ -202,7 +202,7 @@ type ProbeState = { client: RpcClient | null; entries: Record<string, ProbeEntry
 export function useCreateRepoGitHubSources(args: {
   visible: boolean
   client: RpcClient | null
-  createSource: TaskProvider
+  createSource: MobileTaskProvider
   selectedCreateRepo: RepoSummary | null
   selectedCreateGitHubSources: GitHubRepoSources | undefined
   selectedHostedRepos: readonly RepoSummary[]

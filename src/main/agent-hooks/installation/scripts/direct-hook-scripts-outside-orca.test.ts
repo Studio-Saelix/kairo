@@ -562,7 +562,7 @@ describe('direct hook scripts outside Kairo', () => {
     expectOrderedSubstrings(
       codexWin,
       'if not "%CODEX_THREAD_ID%"=="" exit /b 0',
-      '"%~dp0post\\orca-agent-hook.exe" post codex 6000 >nul 2>nul',
+      '"%~dp0post\\kairo-agent-hook.exe" post codex 6000 >nul 2>nul',
       'codex windows nested codex guard before helper'
     )
     expectOrderedSubstrings(
@@ -573,7 +573,7 @@ describe('direct hook scripts outside Kairo', () => {
     )
     expectOrderedSubstrings(
       codexWin,
-      '"%~dp0post\\orca-agent-hook.exe" post codex 6000 >nul 2>nul',
+      '"%~dp0post\\kairo-agent-hook.exe" post codex 6000 >nul 2>nul',
       'if defined ORCA_AGENT_HOOK_ENDPOINT if exist "%ORCA_AGENT_HOOK_ENDPOINT%" call "%%ORCA_AGENT_HOOK_ENDPOINT%%" 2>nul',
       'codex windows helper before endpoint load'
     )
@@ -593,12 +593,12 @@ describe('direct hook scripts outside Kairo', () => {
     expectOrderedSubstrings(
       script,
       'call :sourceEndpointByPort',
-      '"%~dp0post\\orca-agent-hook.exe" post command-code 6000 >nul 2>nul',
+      '"%~dp0post\\kairo-agent-hook.exe" post command-code 6000 >nul 2>nul',
       'command-code recovery before helper'
     )
     expectOrderedSubstrings(
       script,
-      '"%~dp0post\\orca-agent-hook.exe" post command-code 6000 >nul 2>nul',
+      '"%~dp0post\\kairo-agent-hook.exe" post command-code 6000 >nul 2>nul',
       'if "%ORCA_AGENT_HOOK_TOKEN%"=="" exit /b 0',
       'command-code helper before fallback token guard'
     )

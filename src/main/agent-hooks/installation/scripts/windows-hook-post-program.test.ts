@@ -218,8 +218,10 @@ describe('Windows hook post program placement', () => {
     const { targetPath, restore } = withBundledWindowsPostProgram(Buffer.from('candidate-v1'))
     mkdirSync(dirname(dirname(targetPath)), { recursive: true })
     let probes = 0
-    runProcessOverride = async () => {
-      probes += 1
+    runProcessOverride = async (options) => {
+      if (options.args?.[0] === 'post') {
+        probes += 1
+      }
       return processOut({ code: 17 })
     }
     try {

@@ -39,6 +39,7 @@ it('sends agent plugin posts straight to Kairo when HTTP_PROXY is set', async ()
       HTTP_PROXY: `http://127.0.0.1:${proxyPort}`,
       // Bun always follows HTTP_PROXY; Node does with this.
       NODE_USE_ENV_PROXY: '1',
+      KAIRO_AGENT_HOOK: '1',
       ORCA_PANE_KEY: 'tab:pane',
       ORCA_AGENT_HOOK_ENDPOINT: '',
       ORCA_AGENT_HOOK_PORT: String(orcaPort),
