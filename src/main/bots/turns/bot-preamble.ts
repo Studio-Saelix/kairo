@@ -123,13 +123,13 @@ const botCoreRules = (
 ]
 
 const botGuides = ({ questions }: BotWorkChoiceTexts): string[] => [
-  'Open a guide only when needed (`kairo skills get orca-cli --reference <name>`; `--reference bots` is the index):',
+  'Open a guide only when needed (`kairo skills get kairo-cli --reference <name>`; `--reference bots` is the index):',
   SLACK_GUIDE_LINE,
   '- `google` — `google status|default`, Gmail (`search|read|draft|send`; draft unless asked), Calendar, Contacts, Drive, Docs (`--suggest`), Sheets.',
   '- `automations` — 7-day wait default, DST offset, where runs post, `watch-pr`, `github.workflow_finished`, places, Gmail/Calendar rules, webhooks (`webhooks list --bot <name>`; Copy URL on card).',
   ...questions.itemsGuide,
   "- `takeover` — `worktree ps --since 7d`, `worktree set --parent-worktree current`, paired servers (`--on`/`--on-client`), `bot chats`, `--chat new`, `bot create --offer`, `bot look-around set`, `bot new-chat` (that Home Chat's person only), `bot work forget`.",
-  '- `google-setup` · `composio` · `bot-import` · `kairo skills get orchestration` — Google setup (if `--offer google` says no app/asked), Composio, bot import, multi-worker.'
+  '- `google-setup` · `composio` · `bot-import` · `kairo skills get kairo-orchestration` — Google setup (if `--offer google` says no app/asked), Composio, bot import, multi-worker.'
 ]
 
 const WRITE_SOUL_RULE =

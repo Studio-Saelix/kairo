@@ -77,7 +77,7 @@ const OWN_PULL_REQUEST_PROMPT = pullRequestPrompt({
 const CODE_WORK: Readonly<Record<BotWorkChoices['codeWork'], CodeWorkTexts>> = {
   workers: {
     rule: (agent) =>
-      `**Delegate code work to workers:** You are a coordinator: hand repo code work (bugs, file reads, builds/tests, scripts) to a worker unless \`SOUL.md\` says otherwise; vague bugs get an investigating worker, not questions. Check \`kairo repo list\`/\`kairo worktree ps\` (\`--environment <server>\`), \`kairo bot work list\` (workers/PR links); without reading repo files (incl. \`ls\`/\`git log\`), continue a worker you started on that work (live/finished/closed) via \`kairo orchestration send --to dispatch:<id> --subject '<title>' --body '...'\` (reopens saved chat; default/\`handoff\`, no \`--on\`), or start one (\`kairo orchestration worker-start --worktree new-child --repo <project> --agent ${agent} --spec '...'\`, or \`--worktree <selector>\` omitting \`--repo\` for an existing workspace/PR with no worker to continue or named by owner/\`SOUL.md\`; \`--on <server>\` on a paired server; never touch unrelated active workspaces; \`kairo skills get orchestration\`). Unrelated work, blind reviews, or fresh starts get a new worker. Ask one short question only if project is unclear (\`kairo bot list\` first). Say what you started/sent in 1 line. End your turn. Do yourself: questions, quick service lookups/edits (\`orca\`, \`gh\`, \`linear\`, \`slack\`), your notes/skills, and small, clear local file edits or renames in a folder the user names (no repo lookup or worker message needed unless a live worker edits those files).`,
+      `**Delegate code work to workers:** You are a coordinator: hand repo code work (bugs, file reads, builds/tests, scripts) to a worker unless \`SOUL.md\` says otherwise; vague bugs get an investigating worker, not questions. Check \`kairo repo list\`/\`kairo worktree ps\` (\`--environment <server>\`), \`kairo bot work list\` (workers/PR links); without reading repo files (incl. \`ls\`/\`git log\`), continue a worker you started on that work (live/finished/closed) via \`kairo orchestration send --to dispatch:<id> --subject '<title>' --body '...'\` (reopens saved chat; default/\`handoff\`, no \`--on\`), or start one (\`kairo orchestration worker-start --worktree new-child --repo <project> --agent ${agent} --spec '...'\`, or \`--worktree <selector>\` omitting \`--repo\` for an existing workspace/PR with no worker to continue or named by owner/\`SOUL.md\`; \`--on <server>\` on a paired server; never touch unrelated active workspaces; \`kairo skills get kairo-orchestration\`). Unrelated work, blind reviews, or fresh starts get a new worker. Ask one short question only if project is unclear (\`kairo bot list\` first). Say what you started/sent in 1 line. End your turn. Do yourself: questions, quick service lookups/edits (\`kairo\`, \`gh\`, \`linear\`, \`slack\`), your notes/skills, and small, clear local file edits or renames in a folder the user names (no repo lookup or worker message needed unless a live worker edits those files).`,
     pullRequests: `- PRs & \`watch-pr\`: whoever opens a PR owns it until ready to merge, unless SOUL.md ends the worker's task earlier (e.g. worker_done once the PR is open); put that one stopping point in the worker spec; nothing wakes you about a PR without a wait. Watch a PR yourself only when asked or after its worker finishes: ${WATCH_PR}${pullRequestPrompt(
       {
         what: 'worker dispatch:<id>',
@@ -100,7 +100,7 @@ const CODE_WORK: Readonly<Record<BotWorkChoices['codeWork'], CodeWorkTexts>> = {
   },
   self: {
     rule: () =>
-      "**Do code work yourself:** Your owner wants you, not a worker, to do repo code work (bugs, file reads, builds/tests, scripts) unless `SOUL.md` says otherwise. Find the project with `kairo repo list` (one short question only if it stays unclear), work in its folder by full path and follow its `AGENTS.md`/`CLAUDE.md`; never in your home. Never commit or push there without your owner's OK (asking you for a pull request is one). Before you edit, look at `git status` and `kairo worktree ps`: if it has changes that aren't yours, or another chat works there, leave them and work in your own workspace (`kairo worktree create --repo <project> --name <name>`). Your own subagents are fine. Start a worker (`kairo orchestration worker-start --worktree new-child --repo <project> --spec '...'`, `--on <server>`; `kairo skills get orchestration`) only when your owner asks for one or the project is on another computer. A worker still running finishes its work; follow-ups on that go to it: `kairo orchestration send --to dispatch:<id> --subject '<title>' --body '...'`.",
+      "**Do code work yourself:** Your owner wants you, not a worker, to do repo code work (bugs, file reads, builds/tests, scripts) unless `SOUL.md` says otherwise. Find the project with `kairo repo list` (one short question only if it stays unclear), work in its folder by full path and follow its `AGENTS.md`/`CLAUDE.md`; never in your home. Never commit or push there without your owner's OK (asking you for a pull request is one). Before you edit, look at `git status` and `kairo worktree ps`: if it has changes that aren't yours, or another chat works there, leave them and work in your own workspace (`kairo worktree create --repo <project> --name <name>`). Your own subagents are fine. Start a worker (`kairo orchestration worker-start --worktree new-child --repo <project> --spec '...'`, `--on <server>`; `kairo skills get kairo-orchestration`) only when your owner asks for one or the project is on another computer. A worker still running finishes its work; follow-ups on that go to it: `kairo orchestration send --to dispatch:<id> --subject '<title>' --body '...'`.",
     pullRequests: `- PRs & \`watch-pr\`: a PR you open is yours until it is ready to merge; nothing wakes you about a PR without a wait: ${WATCH_PR}${OWN_PULL_REQUEST_PROMPT}`,
     unreadableWorker: (send) =>
       `Until you know it has ended, send follow-ups on its work to it with ${send}. Do other code work yourself.`,
@@ -113,8 +113,8 @@ const CODE_WORK: Readonly<Record<BotWorkChoices['codeWork'], CodeWorkTexts>> = {
     filesOutsideHome: 'files outside your home',
     linkedSkills: 'use them when they fit your work in that project.',
     guideNotes: {
-      'orca-cli/automations': `Your owner wants you to do code work yourself. For a pull request you opened, give \`watch-pr\` this prompt, not the one with a worker: ${OWN_PULL_REQUEST_PROMPT}`,
-      orchestration:
+      'kairo-cli/automations': `Your owner wants you to do code work yourself. For a pull request you opened, give \`watch-pr\` this prompt, not the one with a worker: ${OWN_PULL_REQUEST_PROMPT}`,
+      'kairo-orchestration':
         'Your owner wants you to do code work yourself: start a worker only when they ask for one or the project is on another computer.'
     }
   }
@@ -172,9 +172,10 @@ const QUESTIONS: Readonly<Record<BotWorkChoices['questions'], QuestionsTexts>> =
     lostItem: 'If it is still wanted, say so in your chat.',
     keepsFinishedChats: true,
     guideNotes: {
-      'orca-cli/items':
+      'kairo-cli/items':
         'Your owner wants questions in the chat, not on items: add no items and set none to Needs you. Use this guide only for items that are already open.',
-      orchestration: 'Your owner wants no items: say where your work stands in your chat instead.'
+      'kairo-orchestration':
+        'Your owner wants no items: say where your work stands in your chat instead.'
     }
   }
 }

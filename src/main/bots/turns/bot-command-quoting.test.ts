@@ -89,7 +89,7 @@ describe('commands shown to a bot', () => {
     const told = [
       ...generatedBotHomeFiles(makeTestBot()).map((file) => file.text),
       botRulesBlock('claude', { name: 'Scout', slack: null, choices }),
-      questions.unanswered('orca'),
+      questions.unanswered('kairo'),
       ...Object.values({ ...codeWork.guideNotes, ...questions.guideNotes }),
       WAKING_PLACE_REFUSAL,
       botRosterCommands({ questions }),
@@ -122,7 +122,7 @@ it.each(['claude', 'codex', 'antigravity'] as const)(
       home: JSON.stringify(generatedBotHomeFiles(makeTestBot({ agent }))),
       rules: botRulesBlock(agent, { name: 'Scout', slack: null, choices }),
       roster: botRosterCommands({ questions }),
-      unanswered: questions.unanswered('orca'),
+      unanswered: questions.unanswered('kairo'),
       idleItem: botIdleItemsNote(new Map(), 'chat', [idle], (id) => id, null, questions.askOwner)!
         .text,
       itemAnswered: botItemChangeMail([{ event, item }], { questions })!.body,
@@ -144,7 +144,7 @@ it.each(['claude', 'codex', 'antigravity'] as const)(
     expect(named.filter(([, commands]) => commands)).toEqual([
       ['rules', ['worker-start']], // when the owner asks, or for a project on another computer
       ['idleItem', ['worker-start']], // links an agent that already runs
-      ['orca-cli/takeover', ['worker-start', 'worker-start']] // says itself for whom it is
+      ['kairo-cli/takeover', ['worker-start', 'worker-start']] // says itself for whom it is
     ])
   }
 )
