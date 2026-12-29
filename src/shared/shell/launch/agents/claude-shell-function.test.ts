@@ -215,7 +215,7 @@ describe('getPosixClaudeShellFunction', () => {
 })
 
 describe('Kairo hooks in the default Claude home', () => {
-  const orcaHook = { type: 'command', command: '/h/.orca/agent-hooks/claude-hook.sh' }
+  const kairoHook = { type: 'command', command: '/h/.kairo/agent-hooks/kairo-claude-hook.sh' }
 
   it.skipIf(process.platform === 'win32').each([
     { shell: 'bash', path: bashPath, fn: getPosixClaudeShellFunction() },
@@ -252,7 +252,7 @@ describe('Kairo hooks in the default Claude home', () => {
         }).stdout.trim()
 
       for (const profilePointer of ['', pointer]) {
-        writeFileSync(settings, JSON.stringify({ hooks: { Stop: [{ hooks: [orcaHook] }] } }))
+        writeFileSync(settings, JSON.stringify({ hooks: { Stop: [{ hooks: [kairoHook] }] } }))
         expect(pluginDirs(profilePointer)).toBe('none')
         writeFileSync(settings, '{}')
         expect(pluginDirs(profilePointer)).toBe(plugin)

@@ -19,7 +19,7 @@ vi.mock('node:os', async (original) => ({
   homedir: homedirMock
 }))
 
-// The keys and command event names of every orca.json written before native keys.
+// The keys and command event names of every kairo.json written before native keys.
 const LEGACY_EVENTS =
   'SessionStart SessionEnd UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure subagentStart SubagentStop PreCompact Stop ErrorOccurred PermissionRequest Notification'.split(
     ' '
@@ -66,7 +66,7 @@ function expectNativeHooks(configPath: string): void {
 }
 
 it('moves managed hooks to native keys once, keeps user hooks, and removes only its own', () => {
-  const configPath = join(home, '.copilot', 'hooks', 'orca.json')
+  const configPath = join(home, '.copilot', 'hooks', 'kairo.json')
   writeLegacyConfig(configPath, (event) =>
     getManagedHookDefinition(getManagedCommand(getManagedScriptPath(), event))
   )
@@ -115,7 +115,7 @@ it('emits Windows backslash commands on plain SystemRoot and keeps slash output 
       vi.stubEnv('SystemRoot', unsafeRoot)
       const slashRoot = unsafeRoot.replaceAll('\\', '/')
       expect(getManagedCommand(plainPath, 'PreToolUse')).toBe(
-        `${slashRoot}/System32/cmd.exe /d /c C:/Users/dev/.orca/agent-hooks/copilot-hook.cmd PreToolUse`
+        `${slashRoot}/System32/cmd.exe /d /c C:/Users/dev/.kairo/agent-hooks/kairo-copilot-hook.cmd PreToolUse`
       )
       expect(getManagedCommand(fallbackPaths[0], 'PreToolUse')).toBe(
         wrapWindowsHookCommand(fallbackPaths[0], { ORCA_COPILOT_HOOK_EVENT: 'PreToolUse' })

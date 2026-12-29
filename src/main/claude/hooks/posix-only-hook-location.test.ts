@@ -25,7 +25,10 @@ describe.skipIf(process.platform === 'win32')('Claude hook command on POSIX-only
 
   async function installedStopCommands(claudeDir: string): Promise<string[]> {
     const olderForms = [false, true].map((posixExecDrain) =>
-      wrapRuntimeHomeHookCommand('claude-hook', { neutralJsonWhenMissing: true, posixExecDrain })
+      wrapRuntimeHomeHookCommand('kairo-claude-hook', {
+        neutralJsonWhenMissing: true,
+        posixExecDrain
+      })
     )
     const commands = ['/usr/local/bin/mine.sh', ...olderForms]
     writeFileSync(
@@ -51,7 +54,7 @@ describe.skipIf(process.platform === 'win32')('Claude hook command on POSIX-only
     expect([mine, extra]).toEqual(['/usr/local/bin/mine.sh', []])
     expect(command).not.toMatch(/OSTYPE|powershell|\.cmd/)
 
-    const script = join(home, '.orca', 'agent-hooks', 'claude-hook.sh')
+    const script = join(home, '.kairo', 'agent-hooks', 'kairo-claude-hook.sh')
     writeFileSync(script, 'printf "ran:"; cat', { mode: 0o755 })
     const run = (env: Record<string, string>): string =>
       spawnSync('/bin/sh', ['-c', command], { env, input: 'payload', encoding: 'utf8' }).stdout
@@ -71,7 +74,7 @@ describe.skipIf(process.platform === 'win32')('Claude hook command on POSIX-only
   })
 
   it('treats a local link onto a Windows drive and an unresolvable folder as reachable', async () => {
-    const script = join(home, '.orca', 'agent-hooks', 'claude-hook.sh')
+    const script = join(home, '.kairo', 'agent-hooks', 'kairo-claude-hook.sh')
     const config = join(home, '.claude', 'settings.json')
     expect(await isPosixOnlyHook('claude', config, script)).toBe(false)
 
