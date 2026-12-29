@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.9.0](https://github.com/Studio-Saelix/kairo/compare/v0.8.0...v0.9.0) (2026-12-29)
+
+
+### Features
+
+* **kairo-cloud:** act on bots and automations from the console, in the agreed design ([#107](https://github.com/Studio-Saelix/kairo/issues/107)) ([093916c](https://github.com/Studio-Saelix/kairo/commit/093916ca63156702eeafeba316ef6b0e23b35ddd))
+* **kairo-cloud:** follow a bot's chat live from the console ([#108](https://github.com/Studio-Saelix/kairo/issues/108)) ([dae34ad](https://github.com/Studio-Saelix/kairo/commit/dae34adeb257d60c03f12db5b4f0866bcffec25f))
+* **kairo-cloud:** give each account a team, and let servers ask to join ([#105](https://github.com/Studio-Saelix/kairo/issues/105)) ([bdd1f4b](https://github.com/Studio-Saelix/kairo/commit/bdd1f4b10e75cbb1e35d18d03c43a6dc14b3c568))
+* **kairo-cloud:** preview what a bot's chat names ([#110](https://github.com/Studio-Saelix/kairo/issues/110)) ([4ffb92a](https://github.com/Studio-Saelix/kairo/commit/4ffb92ace445b10f1e4c95a5bff2a4a1683a791e))
+
 ## [0.8.0](https://github.com/Studio-Saelix/kairo/compare/v0.7.0...v0.8.0) (2026-12-27)
 
 
