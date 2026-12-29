@@ -183,7 +183,7 @@ If the CLI, a phone or another computer could want it too, add an RPC method ins
 2. Write the handler in the domain's folder, such as [`src/cli/bots/`](../src/cli/bots).
 3. Add the command's key to its handler group. Many domains keep their groups in their own file, such as [`bot-handler-groups.ts`](../src/cli/bots/bot-handler-groups.ts); the rest are listed in [`handler-group-manifest.ts`](../src/cli/dispatch/handler-group-manifest.ts), which joins them all. A test fails if a spec has no group.
 4. If people should find it from `orca --help`, give the spec a `rootHelp` section; a whole family of commands gets one row in [`root-help.ts`](../src/cli/discovery/root-help.ts). `orca <command> --help` comes from the spec.
-5. If agents should use it, describe it in the matching guide in [`src/cli/skills/guides/`](../src/cli/skills/guides), then run `pnpm generate:bundled-skill-guides`. `orca-cli.md` has a size limit, so put rare jobs in [`orca-cli/references/`](../src/cli/skills/guides/orca-cli/references).
+5. If agents should use it, describe it in the matching guide in [`src/cli/skills/guides/`](../src/cli/skills/guides), then run `pnpm generate:bundled-skill-guides`. `kairo-cli.md` has a size limit, so put rare jobs in [`kairo-cli/references/`](../src/cli/skills/guides/kairo-cli/references).
 
 The `*-eval/` folders in `src/cli/` are not commands. They score how well real agents use the CLI (`pnpm eval:bot-automations`, `pnpm eval:bot-orchestration`) and are left out of the CLI build.
 
