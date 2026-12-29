@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { MiotsuIssue } from '../../shared/miotsu/miotsu-issue-types'
-import { HANDLER_COMMAND_KEYS, dispatch } from '../dispatch/dispatch'
+import { dispatch } from '../dispatch/dispatch'
+import { HANDLER_GROUPS } from '../dispatch/handler-group-manifest'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { MIOTSU_COMMAND_SPECS } from '../specs/miotsu'
+
+const HANDLER_COMMAND_KEYS = new Set(HANDLER_GROUPS.flatMap((group) => [...group.keys]))
 
 const CONNECTION = {
   installationId: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',

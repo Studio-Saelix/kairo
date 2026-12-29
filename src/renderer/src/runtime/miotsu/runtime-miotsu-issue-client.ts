@@ -17,6 +17,7 @@ import type {
   MiotsuPullRequestUnlinkResult
 } from '../../../../shared/miotsu/miotsu-write-types'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../rpc/calls/runtime-rpc-result'
@@ -33,7 +34,7 @@ export type MiotsuSelection = Readonly<{
 /** The renderer never speaks HTTP or handles a token; every call is one runtime RPC. */
 async function callMiotsuRpc<TResult extends { ok: boolean }>(
   target: RuntimeClientTarget,
-  method: string,
+  method: RpcMethodName,
   params: unknown,
   timeoutMs: number
 ): Promise<TResult> {

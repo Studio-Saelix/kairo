@@ -89,7 +89,6 @@ export function useMobileTasksRouteAndItemState() {
   const [visibleProviders, setVisibleProviders] = useState<MobileTaskProvider[]>(() =>
     toMobileTaskProviders(normalizeVisibleTaskProviders(undefined))
   )
-  )
   const [linearConnected, setLinearConnected] = useState(false)
   const [jiraConnection, setJiraConnection] = useMobileJiraConnectionState(client, connState)
   const jiraStatusRequestIdRef = useRef(0)

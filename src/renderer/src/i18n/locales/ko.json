@@ -2028,9 +2028,6 @@
       "hostReadFailed": "{{host}}에서 스킬 게시 설정을 불러올 수 없습니다.",
       "hostUnsupported": "{{host}}에서 스킬을 공유하려면 최신 Orca가 필요합니다. {{host}}의 Orca를 업데이트하세요."
     },
-    "orcaAccount": {
-      "optional": "(선택 사항)"
-    },
     "linkedAccounts": {
       "description": "공유받은 봇이 각 서비스에서 사용자를 인식할 수 있게 합니다.",
       "unlink": "연결 해제",
@@ -12474,7 +12471,7 @@
               "1ad6fb6230": "기본 기기",
               "ac0a985873": "에뮬레이터 스킬",
               "9353854ff3": "kairo emulator",
-              "d4b7833894": "orca cli",
+              "d4b7833894": "kairo cli",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "Xcode",
               "bec7231663": "아이패드",
@@ -36040,7 +36037,6 @@
     "toolsLabel": "앱 도구",
     "workspaces": "워크스페이스",
     "more": "더 보기",
-    "resources": "리소스",
     "customize": "사용자 지정",
     "pageRegion": "페이지",
     "activity": "활동",

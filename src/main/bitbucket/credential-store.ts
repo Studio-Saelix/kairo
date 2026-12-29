@@ -1,7 +1,6 @@
 import { inCredentialFileOrder, credentialFileExists } from '../credentials/credential-file-io'
 import { readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { applicationHomePath } from '../../shared/app-lifecycle/identity/application-home'
 import {
   CredentialDecryptionError,
   credentialFileHasContent,

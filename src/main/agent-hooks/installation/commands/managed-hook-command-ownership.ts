@@ -24,7 +24,6 @@ import {
   POSIX_HOOK_STDIN_DRAIN_COMMAND,
   WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD
 } from '../scripts/hook-stdin-contract'
-import { escapeRegex } from '#shared/text/regex-escaping'
 
 const COPILOT_EVENT_SET: ReadonlySet<string> = new Set(COPILOT_EVENTS)
 const STRICT_KAIRO_NATIVE_EXE = new RegExp(

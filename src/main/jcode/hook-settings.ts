@@ -1,7 +1,6 @@
 // Honor JCODE_HOME so hooks land in the config jcode actually reads.
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { kairoAgentHookFileName } from '../../shared/app-lifecycle/identity/application-home'
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 
 const JCODE_SCRIPT_BASE = 'jcode-hook'

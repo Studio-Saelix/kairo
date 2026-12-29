@@ -3206,9 +3206,6 @@
       "hostReadFailed": "{{host}} üzerindeki beceri yayımlama ayarları yüklenemedi.",
       "hostUnsupported": "{{host}} üzerinde beceri paylaşmak için daha yeni bir Kairo gerekiyor. {{host}} üzerinde Kairo’yı güncelleyin."
     },
-    "orcaAccount": {
-      "optional": "(isteğe bağlı)"
-    },
     "linkedAccounts": {
       "description": "Sizinle paylaşılan botların her hizmette sizi tanımasını sağlar.",
       "unlink": "Bağlantıyı kes",
@@ -13711,7 +13708,7 @@
               "1ad6fb6230": "varsayılan cihaz",
               "ac0a985873": "emülatör becerisi",
               "9353854ff3": "orca emülatörü",
-              "d4b7833894": "orca cli",
+              "d4b7833894": "kairo cli",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "xcode",
               "bec7231663": "ipad",
@@ -35788,7 +35785,6 @@
     "toolsLabel": "Uygulama araçları",
     "workspaces": "Çalışma Alanları",
     "more": "Daha fazla",
-    "resources": "Kaynaklar",
     "customize": "Özelleştir",
     "pageRegion": "Sayfa",
     "activity": "Etkinlik",

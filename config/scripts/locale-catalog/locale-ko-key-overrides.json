@@ -2511,7 +2511,7 @@
     "ko": "런타임"
   },
   "auto.components.settings.mobile.emulator.search.d4b7833894": {
-    "ko": "orca cli"
+    "ko": "kairo cli"
   },
   "auto.components.settings.mobile.emulator.search.ea1f51b980": {
     "ko": "Xcode, simctl, serve-sim 및 에뮬레이터 기기가 준비되었는지 확인하세요."

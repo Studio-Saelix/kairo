@@ -14,7 +14,7 @@ describe('skill package download origins', () => {
   it('allows the configured Kairo origin and rejects another host', async () => {
     globalThis.__KAIRO_CLOUD_BUILD__ = { configured: true, apiUrl: KAIRO_ORIGIN }
     vi.resetModules()
-    const { skillPackageDownloadOrigins } = await import('./skill-client-mediated-transfer')
+    const { skillPackageDownloadOrigins } = await import('./skill-package-download-origins')
     const allowedOrigins = skillPackageDownloadOrigins(false, true)
 
     expect(allowedOrigins).toContain(KAIRO_ORIGIN)

@@ -152,6 +152,7 @@ it("reports a pane's own Codex but not one started by its shell command", async 
       windowsVerbatimArguments: windows,
       env: {
         ...(windows ? { SystemRoot: systemRoot } : { PATH: '/usr/bin:/bin' }),
+        KAIRO_AGENT_HOOK: '1',
         ORCA_TEST_HOOK: script,
         ORCA_AGENT_HOOK_PORT: String(address.port),
         ORCA_AGENT_HOOK_TOKEN: 'fixture-token',

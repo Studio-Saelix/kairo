@@ -8,7 +8,6 @@ import {
   stageCredentialFile
 } from './credential-file-io'
 import { join } from 'node:path'
-import { applicationHomePath } from '../../shared/app-lifecycle/identity/application-home'
 import { isUnreadableError } from '../../shared/secure-storage/secure-file'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
 import { fileStatSignature } from '../filesystem/file-stat-signature'

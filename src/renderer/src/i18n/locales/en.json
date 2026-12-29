@@ -3199,9 +3199,6 @@
         "browserBlockGuidanceMany": "End the browser processes (PIDs {{pids}}), then retry. Their servers keep running."
       }
     },
-    "orcaAccount": {
-      "optional": "(optional)"
-    },
     "linkedAccounts": {
       "unlink": "Unlink",
       "linkAccount": "Link account",
@@ -13829,7 +13826,7 @@
               "1ad6fb6230": "default device",
               "ac0a985873": "emulator skill",
               "9353854ff3": "kairo emulator",
-              "d4b7833894": "orca cli",
+              "d4b7833894": "kairo cli",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "xcode",
               "bec7231663": "ipad",
@@ -17070,7 +17067,8 @@
         },
         "orcaAccount": {
           "signInAgain": "Sign in again",
-          "signIn": "Sign in to Kairo"
+          "signIn": "Sign in to Kairo",
+          "title": "Kairo Account"
         }
       },
       "right": {
@@ -36225,7 +36223,6 @@
     "toolsLabel": "App tools",
     "workspaces": "Workspaces",
     "more": "More",
-    "resources": "Resources",
     "customize": "Customize",
     "pageRegion": "Page",
     "activity": "Activity",

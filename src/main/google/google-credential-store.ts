@@ -4,7 +4,6 @@ import { inCredentialFileOrder, credentialFileExists } from '../credentials/cred
 // a paired phone or an SSH target.
 import { mkdir, readFile, readdir, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { applicationHomePath } from '../../shared/app-lifecycle/identity/application-home'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import {

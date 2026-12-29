@@ -2050,9 +2050,6 @@
       "hostReadFailed": "{{host}} からスキル公開設定を読み込めませんでした。",
       "hostUnsupported": "{{host}} でスキルを共有するには、新しい Kairo が必要です。{{host}} の Kairo を更新してください。"
     },
-    "orcaAccount": {
-      "optional": "（任意）"
-    },
     "linkedAccounts": {
       "description": "共有されたボットが、各サービス上であなたを識別できるようになります。",
       "unlink": "連携を解除",
@@ -12511,7 +12508,7 @@
               "1ad6fb6230": "デフォルトのデバイス",
               "ac0a985873": "エミュレータスキル",
               "9353854ff3": "kairo emulator",
-              "d4b7833894": "orca cli",
+              "d4b7833894": "kairo cli",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "xcode",
               "bec7231663": "iPad",
@@ -36011,7 +36008,6 @@
     "toolsLabel": "アプリのツール",
     "workspaces": "ワークスペース",
     "more": "その他",
-    "resources": "リソース",
     "customize": "カスタマイズ",
     "pageRegion": "ページ",
     "activity": "アクティビティ",

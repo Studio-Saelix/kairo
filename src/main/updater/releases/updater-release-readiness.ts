@@ -180,7 +180,7 @@ async function getReleaseAssetReadiness(
   const isGitHubReleaseAsset =
     forceManualRedirect ||
     isRelativeAsset ||
-    /^https:\/\/github\.com\/Studio-Saelix\/kairo\/releases\/download\//i.test(assetName)
+    assetName.startsWith(`${KAIRO_RELEASES_DOWNLOAD_BASE}/`)
   const pathname = isRelativeAsset ? manifestAssetPathname(assetName) : assetName
   const assetUrl = isRelativeAsset
     ? getReleaseAssetUrl(tag, pathname.split('/').findLast(Boolean) ?? pathname)

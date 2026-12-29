@@ -96,7 +96,6 @@ export async function setupMainOwnedWorkspace(
       getWorkspaceSession: () => current,
       getWorkspaceSessionHostIds: () => ['local'],
       getAllWorkspaceSessionPartitionIds: () => ['local'],
-      getAllWorkspaceSessionPartitionIds: () => ['local'],
       onWorkspaceSessionWritten: (listener: (hostId: string | null) => void) => {
         written.add(listener)
         return () => written.delete(listener)

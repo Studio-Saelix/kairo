@@ -24,7 +24,7 @@ export async function settleAlreadySettledWorker(
     return settled
   }
   try {
-    const close = await runtime.closeTerminal(resource.terminal_handle)
+    const close = await runtime.parts.tabClose.closeTerminal(resource.terminal_handle)
     if (close.ptyKilled) {
       return {
         dispatchId,

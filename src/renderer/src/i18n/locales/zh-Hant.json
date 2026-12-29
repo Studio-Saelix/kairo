@@ -3205,9 +3205,6 @@
       "hostReadFailed": "無法從 {{host}} 載入技能發布設定。",
       "hostUnsupported": "{{host}} 需要較新版本的 Kairo 才能分享技能。請更新 {{host}} 上的 Kairo。"
     },
-    "orcaAccount": {
-      "optional": "（選用）"
-    },
     "linkedAccounts": {
       "description": "讓其他人分享給你的 bots 能在各項服務上辨識你的身分。",
       "unlink": "取消連結",
@@ -36005,7 +36002,6 @@
     "toolsLabel": "應用程式工具",
     "workspaces": "工作區",
     "more": "更多",
-    "resources": "資源",
     "customize": "自訂",
     "pageRegion": "頁面",
     "activity": "活動",

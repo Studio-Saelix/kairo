@@ -365,6 +365,6 @@ fn post_skips_stdin_without_token_and_reports_bounded_cutoff() {
     let reqs = server.join();
     assert_eq!(reqs.len(), 1);
     assert!(reqs[0].starts_with("POST /hook-late HTTP/1.1\r\n"));
-    assert!(reqs[0].contains("X-Orca-Agent-Hook-Token: secret\r\n"));
+    assert!(reqs[0].contains("X-Kairo-Agent-Hook-Token: secret\r\n"));
     assert!(reqs[0].ends_with("\r\n\r\nagent=codex&stage=input"));
 }

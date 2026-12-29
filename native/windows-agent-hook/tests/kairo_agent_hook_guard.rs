@@ -125,6 +125,6 @@ fn permits_a_valid_kairo_session_and_preserves_the_wire_contract() {
 
     assert!(child.wait().expect("wait hook").success());
     assert!(request.starts_with("POST /hook/claude HTTP/1.1\r\n"));
-    assert!(request.contains(&format!("X-Orca-Agent-Hook-Token: {TOKEN}\r\n")));
+    assert!(request.contains(&format!("X-Kairo-Agent-Hook-Token: {TOKEN}\r\n")));
     assert!(request.contains("paneKey=guard-pane"));
 }

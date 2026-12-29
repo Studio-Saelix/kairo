@@ -94,57 +94,6 @@ describe('agent hook token auth and argv isolation', () => {
       rmSync(workDir, { recursive: true, force: true })
     })
 
-    describe('Claude VS Code entrypoint guard', () => {
-      it('skips VS Code hook delivery and spooling while CLI hooks still report', async () => {
-        const endpoint = join(workDir, 'endpoint.env')
-        const script = join(workDir, 'claude.sh')
-        writeFileSync(
-          script,
-          getClaudeScript('posix', {
-            decidesPreToolUse: true,
-            skipExternalClaudeHooks: true
-          })
-        )
-        expect(
-          writeEndpointFile(workDir, endpoint, {
-            port,
-            token: SECRET_TOKEN,
-            env: 'fixture',
-            version: '1'
-          })
-        ).toBe(true)
-
-        const launch = async (entrypoint: string) => {
-          const result = await runProcess({
-            program: '/bin/sh',
-            args: [script],
-            env: {
-              PATH: '/usr/bin:/bin',
-              HOME: workDir,
-              ORCA_PANE_KEY: PANE_KEY,
-              ORCA_AGENT_HOOK_ENDPOINT: endpoint,
-              CLAUDE_CODE_ENTRYPOINT: entrypoint
-            },
-            input: '{"hook_event_name":"Stop"}',
-            timeoutMs: 5000
-          })
-          expect(result).toMatchObject({ code: 0, stdout: '{}\n', timedOut: false })
-        }
-
-        await launch('claude-vscode')
-        expect(received).toHaveLength(0)
-        await launch('cli')
-        expect(received.map(({ url }) => url)).toEqual(['/hook/claude'])
-
-        writeFileSync(endpoint, '')
-        await launch('claude-vscode')
-        const spool = join(workDir, 'spool')
-        expect(existsSync(spool)).toBe(false)
-        await launch('cli')
-        expect(existsSync(spool)).toBe(true)
-      })
-    })
-
     it('keeps hook and launch tokens off curl argv across all POSIX scripts and fallbacks', async () => {
       const endpointDir = join(workDir, 'Application Support', 'kairo', 'agent-hooks')
       const endpointFile = join(endpointDir, 'endpoint.env')
@@ -509,7 +458,7 @@ describe('agent hook token auth and argv isolation', () => {
           throw new Error(`Expected received hook request for ${testCase.name}`)
         }
         expect(req.url).toBe(testCase.pathname)
-        expect(req.headers['x-orca-agent-hook-token']).toBe(SECRET_TOKEN)
+        expect(req.headers['x-kairo-agent-hook-token']).toBe(SECRET_TOKEN)
         expect(String(req.headers['content-type'] ?? '')).toContain(
           'application/x-www-form-urlencoded'
         )

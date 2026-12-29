@@ -3206,9 +3206,6 @@
       "hostReadFailed": "Einstellungen zum Veröffentlichen von Skills konnten nicht von {{host}} geladen werden.",
       "hostUnsupported": "{{host}} braucht eine neuere Kairo-Version, um Skills zu teilen. Aktualisiere Kairo auf {{host}}."
     },
-    "orcaAccount": {
-      "optional": "(optional)"
-    },
     "linkedAccounts": {
       "description": "Damit mit dir geteilte Bots dich auf jedem Dienst erkennen.",
       "unlink": "Verknüpfung aufheben",
@@ -35997,7 +35994,6 @@
     "toolsLabel": "App-Werkzeuge",
     "workspaces": "Arbeitsbereiche",
     "more": "Mehr",
-    "resources": "Ressourcen",
     "customize": "Anpassen",
     "pageRegion": "Seite",
     "activity": "Aktivität",

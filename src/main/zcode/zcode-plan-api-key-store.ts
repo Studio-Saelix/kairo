@@ -7,7 +7,6 @@ import {
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { applicationHomePath } from '../../shared/app-lifecycle/identity/application-home'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'
 import { orcaUserDir } from '../credentials/orca-user-directory'
 

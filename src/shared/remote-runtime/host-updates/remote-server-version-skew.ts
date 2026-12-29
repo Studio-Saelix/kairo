@@ -31,7 +31,7 @@ export function restingRemoteServerVersion(entry: {
   ) {
     return { phase: 'manual', targetVersion: null }
   }
-  const skew = compareAppVersions(currentVersion, clientVersion)
+  const skew = compareKairoAppVersions(currentVersion, clientVersion)
   return {
     phase: skew < 0 ? 'manual' : 'current',
     // A newer server is not heading to this app's version; offering it would read as a downgrade.

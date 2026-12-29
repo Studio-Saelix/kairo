@@ -198,7 +198,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
     const nodeExe = await resolveWindowsNodeExecutable()
     const script = join(root, 'codex-hook.cmd')
     const helperDir = join(root, 'post')
-    const helperPath = join(helperDir, 'orca-agent-hook.exe')
+    const helperPath = join(helperDir, 'kairo-agent-hook.exe')
     mkdirSync(helperDir, { recursive: true })
     writeFileSync(script, getCodexManagedScript())
     copyFileSync(nodeExe, helperPath)
@@ -227,7 +227,7 @@ describe.skipIf(process.platform !== 'win32')('Windows batch hook delivery', () 
         '      headers: {',
         "        'Content-Type': 'application/x-www-form-urlencoded',",
         "        'Content-Length': Buffer.byteLength(form),",
-        "        'X-Orca-Agent-Hook-Token': process.env.ORCA_AGENT_HOOK_TOKEN || ''",
+        "        'X-Kairo-Agent-Hook-Token': process.env.ORCA_AGENT_HOOK_TOKEN || ''",
         '      }',
         '    },',
         '    (res) => {',

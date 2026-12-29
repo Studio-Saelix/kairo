@@ -4300,9 +4300,6 @@
       "hostReadFailed": "Não foi possível carregar as configurações de publicação de skills de {{host}}.",
       "hostUnsupported": "{{host}} precisa de uma versão mais recente do Kairo para compartilhar skills. Atualize o Kairo em {{host}}."
     },
-    "orcaAccount": {
-      "optional": "(opcional)"
-    },
     "linkedAccounts": {
       "description": "Permite que os bots compartilhados com você saibam que é você em cada serviço.",
       "unlink": "Desvincular",
@@ -8224,7 +8221,7 @@
               "1ad6fb6230": "dispositivo padrão",
               "ac0a985873": "skill de emulador",
               "9353854ff3": "emulador orca",
-              "d4b7833894": "cli do orca",
+              "d4b7833894": "kairo cli",
               "84e5706975": "serve-sim",
               "7c5a8a2bee": "xcode",
               "bec7231663": "ipad",
@@ -36693,7 +36690,6 @@
     "toolsLabel": "Ferramentas do app",
     "workspaces": "Espaços de Trabalho",
     "more": "Mais",
-    "resources": "Recursos",
     "customize": "Personalizar",
     "pageRegion": "Página",
     "activity": "Atividade",

@@ -10,7 +10,7 @@ import { getRemoteManagedEventCommand, getWindowsManagedLifecycleHook } from './
 
 const windows = process.platform === 'win32'
 const systemRoot = process.env.SystemRoot ?? 'C:\\Windows'
-const PLUGIN_ROOT = '/data/claude-hook-plugin/orca-status-hooks'
+const PLUGIN_ROOT = '/data/claude-hook-plugin/kairo-status-hooks'
 
 describe("the plugin's copy of Kairo's Claude hook", () => {
   let root: string
@@ -61,6 +61,7 @@ describe("the plugin's copy of Kairo's Claude hook", () => {
         TEMP: root,
         TMP: root,
         ORCA_TEST_HOOK: script,
+        KAIRO_AGENT_HOOK: '1',
         ORCA_AGENT_HOOK_PORT: String(port),
         ORCA_AGENT_HOOK_TOKEN: 'fixture-token',
         ORCA_PANE_KEY: 'fixture-pane',
@@ -84,13 +85,13 @@ describe("the plugin's copy of Kairo's Claude hook", () => {
     const plugin = { CLAUDE_PLUGIN_ROOT: PLUGIN_ROOT }
     expect(await postsFor(plugin)).toBe(1)
 
-    const folder = 'C:\\Users\\u\\.orca\\agent-hooks'
+    const folder = 'C:\\Users\\u\\.kairo\\agent-hooks'
     for (const command of [
-      getRemoteManagedEventCommand('Stop', '/home/u/.orca/agent-hooks/claude-hook.sh'),
-      `${folder}\\claude-hook.cmd`,
-      `${folder}\\claude-hook.cmd`.replaceAll('\\', '/'),
-      `${folder}\\orca-agent-hook.exe`,
-      getWindowsManagedLifecycleHook('C:\\Zoë & Co\\.orca\\agent-hooks\\claude-hook.cmd').command
+      getRemoteManagedEventCommand('Stop', '/home/u/.kairo/agent-hooks/kairo-claude-hook.sh'),
+      `${folder}\\kairo-claude-hook.cmd`,
+      `${folder}\\kairo-claude-hook.cmd`.replaceAll('\\', '/'),
+      `${folder}\\kairo-agent-hook.exe`,
+      getWindowsManagedLifecycleHook('C:\\Zoë & Co\\.kairo\\agent-hooks\\kairo-claude-hook.cmd').command
     ]) {
       writeFileSync(file, settings(command))
       expect(await postsFor(plugin), command).toBe(0)
@@ -102,7 +103,7 @@ describe("the plugin's copy of Kairo's Claude hook", () => {
     expect(await postsFor({ ...plugin, CLAUDE_CONFIG_DIR: custom })).toBe(1)
     expect(await postsFor({ ...plugin, CLAUDE_CONFIG_DIR: join(home, '.claude') })).toBe(0)
 
-    for (const command of ['/usr/local/bin/claude-hook.sh', `${folder}\\claude-statusline.cmd`]) {
+    for (const command of ['/usr/local/bin/claude-hook.sh', `${folder}\\kairo-claude-statusline.cmd`]) {
       writeFileSync(file, settings(command))
       expect(await postsFor(plugin), command).toBe(1)
     }

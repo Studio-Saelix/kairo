@@ -117,7 +117,7 @@ describe('/hook-late', () => {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': token
+          'X-Kairo-Agent-Hook-Token': token
         },
         body
       })
@@ -142,7 +142,7 @@ describe('/hook-late', () => {
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
+          'X-Kairo-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         },
         body
       })

@@ -5,7 +5,6 @@ import {
 } from '../credentials/credential-file-io'
 import { mkdir, readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { applicationHomePath } from '../../shared/app-lifecycle/identity/application-home'
 import { writeEncryptedCredential } from '../credentials/integration-credential-file'
 import { readCredentialFileProtection } from '../credentials/credential-file-protection'
 import type { SecretAtRestProtection } from '../../shared/secure-storage/secret-at-rest-protection'

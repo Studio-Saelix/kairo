@@ -31,7 +31,7 @@ export class TaskStatusStore extends OrchestrationStore {
           return undefined
         }
         if (status === 'dispatched' || status === 'ready') {
-          assertObjectiveTaskAdmissible(this, id, 'start')
+          assertObjectiveTaskAdmissible({ db: this.db }, id, 'start')
         }
         const localActive = this.db
           .prepare(

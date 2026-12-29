@@ -2098,9 +2098,6 @@
       "hostReadFailed": "No se pudo cargar la configuración de publicación de habilidades desde {{host}}.",
       "hostUnsupported": "{{host}} necesita una versión más reciente de Kairo para compartir habilidades. Actualiza Kairo en {{host}}."
     },
-    "orcaAccount": {
-      "optional": "(opcional)"
-    },
     "linkedAccounts": {
       "description": "Permite que los bots compartidos contigo sepan que eres tú en cada servicio.",
       "unlink": "Desvincular",
@@ -36683,7 +36680,6 @@
     "toolsLabel": "Herramientas de la app",
     "workspaces": "Espacios de trabajo",
     "more": "Más",
-    "resources": "Recursos",
     "customize": "Personalizar",
     "pageRegion": "Página",
     "activity": "Actividad",

@@ -20,6 +20,8 @@ export async function prepareOrcadManagedStop(
   holdTerminalAdmission: () => void = holdOrcadTerminalAdmissionUntilExit,
   signal?: AbortSignal
 ): Promise<void> {
+  // Shutting down from here, before the drain, so nothing gated on it starts during retirement.
+  markHostShuttingDown()
   // Fence spawns before potentially slow daemon retirement.
   holdTerminalAdmission()
   // Stop dispatch before census so new runs cannot race shutdown.

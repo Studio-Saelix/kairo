@@ -29,8 +29,6 @@ export function useTaskPageSourceDisplay(
   const {
     taskSourceHostAvailability,
     accountBackedTaskSourceHostId,
-    taskSourceHostAvailability,
-    accountBackedTaskSourceHostId,
     accountBackedTaskSourceHostAvailability
   } = groups.sourceHosts
   const { miotsuConnection } = groups.miotsuScope

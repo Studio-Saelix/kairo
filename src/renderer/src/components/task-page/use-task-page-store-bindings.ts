@@ -1,259 +1,116 @@
-import { recomputeOn } from '@/lib/recompute-on'
-import type { TaskPageGroups } from './task-page-groups'
+import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useRepoMap } from '@/store/repos/use-repository-catalog'
+import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
+import { localPreflightContextKey } from '@/runtime/hosts/preflight/local-preflight-context-key'
+import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
+import {
+  getProviderRuntimeContextKey,
+  isEnvironmentRuntimeContextKey
+} from '@/runtime/hosts/observations/provider-runtime-context'
+import { useRef } from 'react'
+import { getScreenSubmitShortcutLabel } from '@/lib/keyboard/screen-submit-shortcut'
+import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { appStoreActions } from '@/store/actions'
-import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
-import {
-  getTaskEligibleRepos,
-  normalizeTaskRepoSelection,
-  getInitialTaskRepoSelection,
-  getTaskProjectPickerGroups
-} from '../../../../shared/work-items/task-repo-selection'
-import { areStringSetsEqual } from '@/components/task-page/task-page-string-set-equality'
-import { buildSelectedReposKey } from '@/components/task-page/task-page-work-item-pagination'
-import {
-  normalizeVisibleTaskProviders,
-  restoreAvailableDefaultTaskProvider,
-  resolveVisibleTaskProvider,
-  type TaskProvider
-} from '../../../../shared/work-items/task-providers'
-import {
-  getSourceOptions,
-  getGitHubModeButtons,
-  getLinearModeOptions,
-  getJiraPresets,
-  getGitLabIssueFilters,
-  getGitLabMRFilters,
-  getLinearViewOptions,
-  getLinearGroupOptions,
-  getLinearOrderOptions,
-  getLinearDisplayProperties
-} from '@/components/task-page/task-page-localized-options'
-import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
-import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-source-context'
-import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
-import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
-import { useMiotsuTaskConnection } from './miotsu/use-miotsu-task-connection'
 
-const readLocalizedOptions = () => ({
-  sourceOptions: getSourceOptions(),
-  githubModeButtons: getGitHubModeButtons(),
-  linearModeOptions: getLinearModeOptions(),
-  jiraPresets: getJiraPresets(),
-  gitLabIssueFilters: getGitLabIssueFilters(),
-  gitLabMRFilters: getGitLabMRFilters(),
-  linearViewOptions: getLinearViewOptions(),
-  linearGroupOptions: getLinearGroupOptions(),
-  linearOrderOptions: getLinearOrderOptions(),
-  linearDisplayPropertyOptions: getLinearDisplayProperties()
-})
-
-export function useTaskPageRepoSelection(
-  groups: Pick<TaskPageGroups, 'taskPage' | 'repoCatalog' | 'providerStatus'>
-) {
-  const { languageRevision, settings, pageData } = groups.taskPage
-  const { repos } = groups.repoCatalog
-  const {
-    linearStatus,
-    preflightStatus,
-    jiraStatus,
-    preflightStatusCurrent,
-    linearConnected,
-    miotsuConnections,
-    miotsuStatusChecked,
-    miotsuStatusContextKey,
-    checkMiotsuConnection,
-    providerRuntimeContextKey
-  } = groups.providerStatus
-  const { updateSettings } = appStoreActions
-  const eligibleRepos = useMemo(() => getTaskEligibleRepos(repos), [repos])
-
-  const resolvedInitialSelection = useMemo<ReadonlySet<string>>(
-    () =>
-      getInitialTaskRepoSelection(
-        eligibleRepos,
-        pageData.preselectedRepoId,
-        settings?.defaultRepoSelection
-      ),
-    [eligibleRepos, pageData.preselectedRepoId, settings?.defaultRepoSelection]
+export function useTaskPageStoreBindings() {
+  const languageRevision = useUiLanguageRevision()
+  const settings = useAppStoreKey('settings')
+  const persistedUIReady = useAppStoreKey('persistedUIReady')
+  const taskResumeState = useAppStoreKey('taskResumeState')
+  const pageData = useAppStoreKey('taskPageData')
+  const activeModal = useAppStoreKey('activeModal')
+  const repos = useAppStoreKey('repos')
+  const sshConnectionStates = useAppStoreKey('sshConnectionStates')
+  const sshTargetLabels = useAppStoreKey('sshTargetLabels')
+  const runtimeEnvironments = useAppStoreKey('runtimeEnvironments')
+  const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
+  const repoMap = useRepoMap()
+  const allWorktrees = useAllWorktrees()
+  // Eviction alone cannot restart fetch because its dependencies exclude workItemsCache.
+  const workItemsInvalidationNonce = useAppStoreKey('workItemsInvalidationNonce')
+  const linearStatus = useAppStoreKey('linearStatus')
+  const linearStatusChecked = useAppStoreKey('linearStatusChecked')
+  const linearStatusContextKey = useAppStoreKey('linearStatusContextKey')
+  const preflightStatus = useAppStoreKey('preflightStatus')
+  const preflightStatusChecked = useAppStoreKey('preflightStatusChecked')
+  const preflightStatusContextKey = useAppStoreKey('preflightStatusContextKey')
+  const preflightStatusLoading = useAppStoreKey('preflightStatusLoading')
+  const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
+  const expectedPreflightContextKey = useAppStore((s) =>
+    localPreflightContextKey(getLocalPreflightContext(s))
   )
-  const [repoSelection, setRepoSelection] = useState<ReadonlySet<string>>(resolvedInitialSelection)
-  const taskPickerGroups = useMemo(
-    () => getTaskProjectPickerGroups(eligibleRepos, repoSelection),
-    [eligibleRepos, repoSelection]
-  )
-  const taskPickerRepos = useMemo(
-    () => taskPickerGroups.map((group) => group.repo),
-    [taskPickerGroups]
-  )
-
-  // Prune removed repos while preserving sticky-all and unchanged Set identity to avoid fetch churn.
-  const prevTaskPickerCountRef = useRef(taskPickerRepos.length)
-  useEffect(() => {
-    const prevCount = prevTaskPickerCountRef.current
-    prevTaskPickerCountRef.current = taskPickerRepos.length
-    const eligibleIds = new Set(eligibleRepos.map((r) => r.id))
-    const wasAll = repoSelection.size === prevCount && prevCount > 0
-    const pruned = new Set<string>()
-    for (const id of repoSelection) {
-      if (eligibleIds.has(id)) {
-        pruned.add(id)
-      }
-    }
-    if (wasAll) {
-      const allNow = new Set(taskPickerRepos.map((repo) => repo.id))
-      if (!areStringSetsEqual(allNow, repoSelection)) {
-        setRepoSelection(allNow)
-      }
-      return
-    }
-    if (pruned.size === 0 && eligibleIds.size === 0) {
-      return
-    }
-    const normalized = normalizeTaskRepoSelection(eligibleRepos, pruned)
-    if (!areStringSetsEqual(normalized, repoSelection)) {
-      setRepoSelection(normalized)
-    }
-  }, [eligibleRepos, repoSelection, taskPickerRepos])
-  const selectedRepos = useMemo(
-    () => eligibleRepos.filter((r) => repoSelection.has(r.id)),
-    [eligibleRepos, repoSelection]
-  )
-
-  // Reuse this provider-independent key while GitLab supplies no projectRef; adding one requires GitLab provider identity in the key.
-  const repoSelectionKey = useMemo(
-    () => buildSelectedReposKey(selectedRepos, (r) => getTaskPageRepoSourceContext(r, 'github')),
-    [selectedRepos]
-  )
-
-  const primaryRepo = selectedRepos[0] ?? null
-  const linearWorkspaces = linearStatus.workspaces ?? []
-  const selectedLinearWorkspaceId =
-    linearStatus.selectedWorkspaceId ??
-    linearStatus.activeWorkspaceId ??
-    linearWorkspaces[0]?.id ??
-    null
-  const selectedLinearWorkspace =
-    selectedLinearWorkspaceId && selectedLinearWorkspaceId !== 'all'
-      ? (linearWorkspaces.find((workspace) => workspace.id === selectedLinearWorkspaceId) ?? null)
-      : null
-  const jiraSites = useMemo(() => jiraStatus.sites ?? [], [jiraStatus.sites])
-  const selectedJiraSiteId =
-    jiraStatus.selectedSiteId ?? jiraStatus.activeSiteId ?? jiraSites[0]?.id ?? null
-  const selectedJiraSite =
-    selectedJiraSiteId && selectedJiraSiteId !== 'all'
-      ? (jiraSites.find((site) => site.id === selectedJiraSiteId) ?? null)
-      : null
-  const miotsuEnvironmentId = providerRuntimeContextKey.startsWith('runtime:')
-    ? providerRuntimeContextKey.slice('runtime:'.length).split('#')[0]
-    : null
-  const miotsuTarget = useMemo(
-    () => runtimeTargetForOwnerEnvironment(miotsuEnvironmentId),
-    [miotsuEnvironmentId]
-  )
-  const miotsuContextKey = miotsuTarget ? miotsuTargetKey(miotsuTarget) : null
-  const miotsuStatusCurrent =
-    miotsuTarget !== null && miotsuStatusChecked && miotsuStatusContextKey === miotsuContextKey
-  // A revoked token keeps the chip; more than one verified account is a choice, not a silent find.
-  const { miotsuTaskConnections, miotsuConnection, miotsuConnected, selectMiotsuConnection } =
-    useMiotsuTaskConnection(miotsuConnections, miotsuStatusCurrent)
-  useEffect(() => {
-    if (miotsuTarget) {
-      void checkMiotsuConnection(miotsuTarget)
-    }
-  }, [checkMiotsuConnection, miotsuTarget])
-  const preferredVisibleTaskProviders = useMemo(
-    () => normalizeVisibleTaskProviders(settings?.visibleTaskProviders),
-    [settings?.visibleTaskProviders]
-  )
-  const defaultTaskSource = settings?.defaultTaskSource ?? 'github'
-  const visibleTaskProviders = useMemo(
-    () =>
-      restoreAvailableDefaultTaskProvider(
-        preferredVisibleTaskProviders,
-        {
-          gitlabInstalled: preflightStatusCurrent && preflightStatus?.glab?.installed === true,
-          linearConnected: linearConnected === true,
-          miotsuConnected
-        },
-        defaultTaskSource
-      ),
-    [
-      defaultTaskSource,
-      linearConnected,
-      miotsuConnected,
-      preferredVisibleTaskProviders,
-      preflightStatusCurrent,
-      preflightStatus?.glab?.installed
-    ]
-  )
-  const localizedOptions = recomputeOn([languageRevision], readLocalizedOptions)
-  const { sourceOptions } = localizedOptions
-  const visibleSourceOptions = useMemo(
-    () => sourceOptions.filter((source) => visibleTaskProviders.includes(source.id)),
-    [sourceOptions, visibleTaskProviders]
-  )
-  const hideTaskSource = useCallback(
-    (provider: TaskProvider, label: string) => {
-      const visibleWithoutProvider = preferredVisibleTaskProviders.filter(
-        (visibleProvider) => visibleProvider !== provider
-      )
-      // Empty provider lists mean all, so hiding one source must leave another selected.
-      const nextVisibleTaskProviders: TaskProvider[] =
-        visibleWithoutProvider.length > 0 ? visibleWithoutProvider : ['github']
-      const nextDefaultTaskSource = resolveVisibleTaskProvider(
-        defaultTaskSource,
-        nextVisibleTaskProviders
-      )
-      void updateSettings({
-        visibleTaskProviders: nextVisibleTaskProviders,
-        defaultTaskSource: nextDefaultTaskSource
-      }).catch(() => {
-        toast.error(
-          translate('auto.components.TaskPage.e9139db03f', 'Failed to hide {{value0}}.', {
-            value0: label
-          })
-        )
-      })
-    },
-    [defaultTaskSource, preferredVisibleTaskProviders, updateSettings]
-  )
-
+  const jiraStatus = useAppStoreKey('jiraStatus')
+  const jiraStatusChecked = useAppStoreKey('jiraStatusChecked')
+  const jiraStatusContextKey = useAppStoreKey('jiraStatusContextKey')
+  const miotsuConnections = useAppStoreKey('miotsuConnections')
+  const miotsuStatusError = useAppStoreKey('miotsuStatusError')
+  const miotsuStatusChecked = useAppStoreKey('miotsuStatusChecked')
+  const miotsuStatusContextKey = useAppStoreKey('miotsuStatusContextKey')
+  const checkMiotsuConnection = appStoreActions.checkMiotsuConnection
+  const verifyMiotsuConnection = appStoreActions.verifyMiotsuConnection
+  const providerRuntimeContextKey = getProviderRuntimeContextKey(settings)
+  const providerRuntimeContextKeyRef = useRef(providerRuntimeContextKey)
+  // Submit handlers must fence against the current provider context immediately.
+  // react-doctor-disable-next-line react-doctor/no-ref-current-in-render
+  providerRuntimeContextKeyRef.current = providerRuntimeContextKey
+  const linearStatusCurrent = linearStatusContextKey === providerRuntimeContextKey
+  const jiraStatusCurrent = jiraStatusContextKey === providerRuntimeContextKey
+  const preflightStatusCurrent = preflightStatusContextKey === expectedPreflightContextKey
+  // Why: the shared preflight follows the focused host; only a local one answers for desktop-owned repos.
+  const preflightDescribesDesktop = !isEnvironmentRuntimeContextKey(expectedPreflightContextKey)
+  const linearStatusReady = linearStatusCurrent && linearStatusChecked
+  const jiraStatusReady = jiraStatusCurrent && jiraStatusChecked
+  const linearConnected = linearStatusCurrent && linearStatus.connected
+  const jiraConnected = jiraStatusCurrent && jiraStatus.connected
+  const submitShortcutLabel = getScreenSubmitShortcutLabel()
   return {
-    repoScope: {
-      eligibleRepos,
-      resolvedInitialSelection,
-      repoSelection,
-      setRepoSelection,
-      taskPickerGroups,
-      taskPickerRepos,
-      selectedRepos,
-      repoSelectionKey,
-      primaryRepo
+    taskPage: {
+      languageRevision,
+      settings,
+      persistedUIReady,
+      taskResumeState,
+      pageData,
+      activeModal,
+      submitShortcutLabel
     },
-    accountScope: {
-      linearWorkspaces,
-      selectedLinearWorkspaceId,
-      selectedLinearWorkspace,
-      jiraSites,
-      selectedJiraSiteId,
-      selectedJiraSite
+    repoCatalog: {
+      repos,
+      sshConnectionStates,
+      sshTargetLabels,
+      runtimeEnvironments,
+      runtimeStatusByEnvironmentId,
+      repoMap,
+      allWorktrees,
+      folderWorkspaces,
+      workItemsInvalidationNonce
     },
-    listOptions: {
-      defaultTaskSource,
-      visibleTaskProviders,
-      ...localizedOptions,
-      visibleSourceOptions,
-      hideTaskSource
-    },
-    miotsuScope: {
-      miotsuTarget,
-      miotsuContextKey,
-      miotsuStatusCurrent,
-      miotsuTaskConnections,
-      miotsuConnection,
-      miotsuConnected,
-      selectMiotsuConnection
+    providerStatus: {
+      linearStatus,
+      linearStatusContextKey,
+      preflightStatus,
+      preflightStatusChecked,
+      preflightStatusLoading,
+      expectedPreflightContextKey,
+      jiraStatus,
+      jiraStatusContextKey,
+      miotsuConnections,
+      miotsuStatusError,
+      miotsuStatusChecked,
+      miotsuStatusContextKey,
+      checkMiotsuConnection,
+      verifyMiotsuConnection,
+      providerRuntimeContextKey,
+      providerRuntimeContextKeyRef,
+      jiraStatusCurrent,
+      preflightStatusCurrent,
+      preflightDescribesDesktop,
+      linearStatusReady,
+      jiraStatusReady,
+      linearConnected,
+      jiraConnected
     }
   }
 }

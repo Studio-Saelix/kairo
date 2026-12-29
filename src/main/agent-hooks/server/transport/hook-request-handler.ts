@@ -69,7 +69,7 @@ export class HookRequestHandler {
       respond(res, 404)
       return
     }
-    if (!this.parts.run.acceptsToken(req.headers['x-orca-agent-hook-token'])) {
+    if (!this.parts.run.acceptsToken(req.headers['x-kairo-agent-hook-token'])) {
       respond(res, 403)
       return
     }

@@ -25,8 +25,7 @@ describe('Kairo workspace defaults', () => {
   it('preserves an explicit directory override', () => {
     expect(
       getDefaultCreateProjectParent({
-        workspaceDir: '/data/worktrees',
-        hostSettingOverrides: {}
+        workspaceDir: '/data/worktrees'
       })
     ).toBe('/data/worktrees')
     expect(
@@ -42,7 +41,7 @@ describe('Kairo workspace defaults', () => {
       getDefaultWorkspaceDir(homedir()),
       getHistoricalDefaultWorkspaceDir(homedir())
     ]) {
-      expect(getDefaultCreateProjectParent({ workspaceDir, hostSettingOverrides: {} })).toBe(
+      expect(getDefaultCreateProjectParent({ workspaceDir })).toBe(
         join(homedir(), 'kairo', 'projects')
       )
     }
