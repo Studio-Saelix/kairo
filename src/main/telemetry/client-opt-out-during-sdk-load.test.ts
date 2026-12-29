@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { gunzipSync } from 'node:zlib'
 import { getDefaultSettings } from '../../shared/orca-profiles/constants'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '../../shared/observability/application-observability-policy'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { Store } from '../persistence/loading-store/store'
 import type * as LinuxPlatformPropsModule from './linux-platform-props'
@@ -101,105 +102,114 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('sends nothing tracked after an opt-out that is still waiting for the SDK to load', async () => {
-  const { initTelemetry, isTelemetryEnabled, setOptIn, shutdownTelemetry, track } =
-    await import('./client')
-  const store = makeStore()
-  initTelemetry(store, () => {})
-  expect(track('app_opened', {})).toBe(true)
+it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+  'sends nothing tracked after an opt-out that is still waiting for the SDK to load',
+  async () => {
+    const { initTelemetry, isTelemetryEnabled, setOptIn, shutdownTelemetry, track } =
+      await import('./client')
+    const store = makeStore()
+    initTelemetry(store, () => {})
+    expect(track('app_opened', {})).toBe(true)
 
-  const optOut = setOptIn('settings', false)
-  expect(isTelemetryEnabled()).toBe(false)
-  expect(track('telemetry_opted_in', { via: 'settings' })).toBe(false)
-  mocks.sdkLoad.resolve()
-  await optOut
-  expect(store.getSettings().telemetry?.optedIn).toBe(false)
+    const optOut = setOptIn('settings', false)
+    expect(isTelemetryEnabled()).toBe(false)
+    expect(track('telemetry_opted_in', { via: 'settings' })).toBe(false)
+    mocks.sdkLoad.resolve()
+    await optOut
+    expect(store.getSettings().telemetry?.optedIn).toBe(false)
 
-  await setOptIn('settings', true)
-  const { readLinuxAppOpenedProps } = await import('./linux-platform-props')
-  await readLinuxAppOpenedProps()
-  await Promise.resolve()
-  expect(isTelemetryEnabled()).toBe(true)
-  await shutdownTelemetry()
-  expect(sentEvents.slice(0, 2)).toEqual(['app_opened', 'telemetry_opted_out'])
-  expect(new Set(sentEvents.slice(2))).toEqual(new Set(['app_opened', 'telemetry_opted_in']))
-  expect(sentEvents).toHaveLength(4)
-})
+    await setOptIn('settings', true)
+    const { readLinuxAppOpenedProps } = await import('./linux-platform-props')
+    await readLinuxAppOpenedProps()
+    await Promise.resolve()
+    expect(isTelemetryEnabled()).toBe(true)
+    await shutdownTelemetry()
+    expect(sentEvents.slice(0, 2)).toEqual(['app_opened', 'telemetry_opted_out'])
+    expect(new Set(sentEvents.slice(2))).toEqual(new Set(['app_opened', 'telemetry_opted_in']))
+    expect(sentEvents).toHaveLength(4)
+  }
+)
 
-it('flushes pending Linux app_opened and picker accepts before shutdown without letting a late read run after shutdown', async () => {
-  Object.defineProperty(process, 'platform', { value: 'linux' })
-  mocks.sdkLoad.resolve()
-  const delayedRead = Promise.withResolvers<LinuxAppOpenedProps>()
-  mocks.linuxPropsRead = delayedRead.promise
+it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+  'flushes pending Linux app_opened and picker accepts before shutdown without letting a late read run after shutdown',
+  async () => {
+    Object.defineProperty(process, 'platform', { value: 'linux' })
+    mocks.sdkLoad.resolve()
+    const delayedRead = Promise.withResolvers<LinuxAppOpenedProps>()
+    mocks.linuxPropsRead = delayedRead.promise
 
-  const store = makeStore({
-    sharingWasOff: false,
-    pickerAccepts: { day: PRIOR_UTC_DAY, counts: [['codex', 'skill', 3]] }
-  })
-  const { initTelemetry, shutdownTelemetry, trackAppOpenedOnce } = await import('./client')
+    const store = makeStore({
+      sharingWasOff: false,
+      pickerAccepts: { day: PRIOR_UTC_DAY, counts: [['codex', 'skill', 3]] }
+    })
+    const { initTelemetry, shutdownTelemetry, trackAppOpenedOnce } = await import('./client')
 
-  initTelemetry(store, () => {})
-  trackAppOpenedOnce()
-  expect(sentEvents).toEqual([])
-  expect(store.getSettings().telemetry?.pickerAccepts?.counts).toEqual([['codex', 'skill', 3]])
+    initTelemetry(store, () => {})
+    trackAppOpenedOnce()
+    expect(sentEvents).toEqual([])
+    expect(store.getSettings().telemetry?.pickerAccepts?.counts).toEqual([['codex', 'skill', 3]])
 
-  await shutdownTelemetry()
-  expect(sentEvents).toEqual(['app_opened', 'native_chat_picker_accepts_daily'])
-  expect(store.getSettings().telemetry?.pickerAccepts?.counts).toEqual([])
+    await shutdownTelemetry()
+    expect(sentEvents).toEqual(['app_opened', 'native_chat_picker_accepts_daily'])
+    expect(store.getSettings().telemetry?.pickerAccepts?.counts).toEqual([])
 
-  // Seed fresh unsent counts after shutdown to prove the late callback cannot clear or emit them.
-  store.updateSettings({
-    telemetry: {
-      ...store.getSettings().telemetry!,
-      pickerAccepts: { day: PRIOR_UTC_DAY, counts: [['claude-code', 'command', 2]] }
-    }
-  })
-  delayedRead.resolve({
-    linux_package_type: 'deb',
-    linux_distro_id: 'ubuntu',
-    linux_repo_configured: false
-  })
-  await delayedRead.promise
-  await Promise.resolve()
-  await Promise.resolve()
+    // Seed fresh unsent counts after shutdown to prove the late callback cannot clear or emit them.
+    store.updateSettings({
+      telemetry: {
+        ...store.getSettings().telemetry!,
+        pickerAccepts: { day: PRIOR_UTC_DAY, counts: [['claude-code', 'command', 2]] }
+      }
+    })
+    delayedRead.resolve({
+      linux_package_type: 'deb',
+      linux_distro_id: 'ubuntu',
+      linux_repo_configured: false
+    })
+    await delayedRead.promise
+    await Promise.resolve()
+    await Promise.resolve()
 
-  expect(sentEvents).toEqual(['app_opened', 'native_chat_picker_accepts_daily'])
-  expect(store.getSettings().telemetry?.pickerAccepts).toEqual({
-    day: PRIOR_UTC_DAY,
-    counts: [['claude-code', 'command', 2]]
-  })
-})
+    expect(sentEvents).toEqual(['app_opened', 'native_chat_picker_accepts_daily'])
+    expect(store.getSettings().telemetry?.pickerAccepts).toEqual({
+      day: PRIOR_UTC_DAY,
+      counts: [['claude-code', 'command', 2]]
+    })
+  }
+)
 
-it('blocks pending Linux app_opened on shutdown and preserves unsent picker counts after opt-out', async () => {
-  Object.defineProperty(process, 'platform', { value: 'linux' })
-  mocks.sdkLoad.resolve()
-  const delayedRead = Promise.withResolvers<LinuxAppOpenedProps>()
-  mocks.linuxPropsRead = delayedRead.promise
+it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+  'blocks pending Linux app_opened on shutdown and preserves unsent picker counts after opt-out',
+  async () => {
+    Object.defineProperty(process, 'platform', { value: 'linux' })
+    mocks.sdkLoad.resolve()
+    const delayedRead = Promise.withResolvers<LinuxAppOpenedProps>()
+    mocks.linuxPropsRead = delayedRead.promise
 
-  const store = makeStore({
-    sharingWasOff: false,
-    pickerAccepts: { day: PRIOR_UTC_DAY, counts: [['codex', 'skill', 3]] }
-  })
-  const { initTelemetry, setOptIn, shutdownTelemetry, trackAppOpenedOnce } =
-    await import('./client')
+    const store = makeStore({
+      sharingWasOff: false,
+      pickerAccepts: { day: PRIOR_UTC_DAY, counts: [['codex', 'skill', 3]] }
+    })
+    const { initTelemetry, setOptIn, shutdownTelemetry, trackAppOpenedOnce } =
+      await import('./client')
 
-  initTelemetry(store, () => {})
-  trackAppOpenedOnce()
-  await setOptIn('settings', false)
-  await shutdownTelemetry()
+    initTelemetry(store, () => {})
+    trackAppOpenedOnce()
+    await setOptIn('settings', false)
+    await shutdownTelemetry()
 
-  delayedRead.resolve({
-    linux_package_type: 'deb',
-    linux_distro_id: 'ubuntu',
-    linux_repo_configured: false
-  })
-  await delayedRead.promise
-  await Promise.resolve()
-  await Promise.resolve()
+    delayedRead.resolve({
+      linux_package_type: 'deb',
+      linux_distro_id: 'ubuntu',
+      linux_repo_configured: false
+    })
+    await delayedRead.promise
+    await Promise.resolve()
+    await Promise.resolve()
 
-  expect(sentEvents).toEqual(['telemetry_opted_out'])
-  expect(store.getSettings().telemetry?.pickerAccepts).toEqual({
-    day: PRIOR_UTC_DAY,
-    counts: [['codex', 'skill', 3]]
-  })
-})
+    expect(sentEvents).toEqual(['telemetry_opted_out'])
+    expect(store.getSettings().telemetry?.pickerAccepts).toEqual({
+      day: PRIOR_UTC_DAY,
+      counts: [['codex', 'skill', 3]]
+    })
+  }
+)

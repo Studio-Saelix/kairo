@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '../../shared/observability/application-observability-policy'
 import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import * as S from '#shared/telemetry/schemas/telemetry-bot-outcome-schemas'
@@ -191,7 +192,7 @@ beforeEach(() => {
   resetEventSamplingForSession()
 })
 afterEach(async () => (await shutdownTelemetry(), vi.unstubAllEnvs(), vi.restoreAllMocks()))
-describe('bot outcome telemetry invariants', () => {
+describe.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)('bot outcome telemetry invariants', () => {
   it('enforces schemas, IPC spoofing block, opt-out, app_opened flags, and session caps', async () => {
     const mcA = { result: 'partial', candidates: 3, removed: 1, kept: 0, failed: 2 }
     const mcB = { reason: 'multiple', keep_reason: undefined, recheck_failed_count: 1 }

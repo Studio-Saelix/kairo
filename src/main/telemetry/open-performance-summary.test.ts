@@ -3,6 +3,7 @@ import { gunzipSync } from 'node:zlib'
 import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { Store } from '../persistence/loading-store/store'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '../../shared/observability/application-observability-policy'
 import { isHealthSampled } from './event-sampling'
 
 type SentEvent = { event: string; properties: Record<string, unknown> }
@@ -110,93 +111,99 @@ afterEach(() => {
 })
 
 describe('open_performance_summary', () => {
-  it('sends counts exactly once across a UTC day change and a quit, keeping chat_first per app run', async () => {
-    const { initTelemetry, shutdownTelemetry } = await import('./client')
-    const { recordOpenPerformanceCount } = await import('./open-performance-summary')
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'sends counts exactly once across a UTC day change and a quit, keeping chat_first per app run',
+    async () => {
+      const { initTelemetry, shutdownTelemetry } = await import('./client')
+      const { recordOpenPerformanceCount } = await import('./open-performance-summary')
 
-    vi.setSystemTime(new Date('2026-12-24T23:59:00Z'))
-    initTelemetry(makeStore(SAMPLED_ID), () => {})
+      vi.setSystemTime(new Date('2026-12-24T23:59:00Z'))
+      initTelemetry(makeStore(SAMPLED_ID), () => {})
 
-    expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_300ms' })).toBe(true)
-    expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_100ms' })).toBe(true)
-    expect(recordOpenPerformanceCount({ kind: 'chat_failed', reason: 'unreadable' })).toBe(true)
-    expect(
-      recordOpenPerformanceCount({
-        kind: 'workspace',
-        first: true,
-        band: 'lt_100ms',
-        workspaceCountBucket: '1_5'
-      })
-    ).toBe(true)
-    expect(
-      recordOpenPerformanceCount({
-        kind: 'workspace',
-        first: false,
-        band: 'lt_100ms',
-        workspaceCountBucket: '6_20'
-      })
-    ).toBe(true)
-    expect(recordOpenPerformanceCount({ kind: 'workspace_failed', reason: 'path_blocked' })).toBe(
-      true
-    )
-    expect(recordOpenPerformanceCount({ kind: 'host_folders', band: 'lt_1s' })).toBe(true)
-    expect(recordOpenPerformanceCount({ kind: 'host_folders_failed', reason: 'unreachable' })).toBe(
-      true
-    )
-    expect(recordOpenPerformanceCount({ kind: 'host_folders', band: 'lt_100ms' })).toBe(false)
-    expect(recordOpenPerformanceCount({ kind: 'chat', band: 'not_a_band' })).toBe(false)
+      expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_300ms' })).toBe(true)
+      expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_100ms' })).toBe(true)
+      expect(recordOpenPerformanceCount({ kind: 'chat_failed', reason: 'unreadable' })).toBe(true)
+      expect(
+        recordOpenPerformanceCount({
+          kind: 'workspace',
+          first: true,
+          band: 'lt_100ms',
+          workspaceCountBucket: '1_5'
+        })
+      ).toBe(true)
+      expect(
+        recordOpenPerformanceCount({
+          kind: 'workspace',
+          first: false,
+          band: 'lt_100ms',
+          workspaceCountBucket: '6_20'
+        })
+      ).toBe(true)
+      expect(recordOpenPerformanceCount({ kind: 'workspace_failed', reason: 'path_blocked' })).toBe(
+        true
+      )
+      expect(recordOpenPerformanceCount({ kind: 'host_folders', band: 'lt_1s' })).toBe(true)
+      expect(
+        recordOpenPerformanceCount({ kind: 'host_folders_failed', reason: 'unreachable' })
+      ).toBe(true)
+      expect(recordOpenPerformanceCount({ kind: 'host_folders', band: 'lt_100ms' })).toBe(false)
+      expect(recordOpenPerformanceCount({ kind: 'chat', band: 'not_a_band' })).toBe(false)
 
-    vi.setSystemTime(new Date('2026-12-25T00:01:00Z'))
-    expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_100ms' })).toBe(true)
+      vi.setSystemTime(new Date('2026-12-25T00:01:00Z'))
+      expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_100ms' })).toBe(true)
 
-    await shutdownTelemetry()
-    await shutdownTelemetry()
+      await shutdownTelemetry()
+      await shutdownTelemetry()
 
-    expect(summaryRows()).toEqual([
-      {
-        usage_day: '2026-12-24',
-        sample_rate: 0.05,
-        workspace_count_bucket: '6_20',
-        chat_first_lt_300ms: 1,
-        chat_later_lt_100ms: 1,
-        chat_failed_unreadable: 1,
-        workspace_first_lt_100ms: 1,
-        workspace_repeat_lt_100ms: 1,
-        workspace_failed_path_blocked: 1,
-        host_folders_lt_1s: 1,
-        host_folders_failed_unreachable: 1
-      },
-      {
-        usage_day: '2026-12-25',
-        sample_rate: 0.05,
-        workspace_count_bucket: '6_20',
-        chat_later_lt_100ms: 1
-      }
-    ])
-  })
+      expect(summaryRows()).toEqual([
+        {
+          usage_day: '2026-12-24',
+          sample_rate: 0.05,
+          workspace_count_bucket: '6_20',
+          chat_first_lt_300ms: 1,
+          chat_later_lt_100ms: 1,
+          chat_failed_unreadable: 1,
+          workspace_first_lt_100ms: 1,
+          workspace_repeat_lt_100ms: 1,
+          workspace_failed_path_blocked: 1,
+          host_folders_lt_1s: 1,
+          host_folders_failed_unreachable: 1
+        },
+        {
+          usage_day: '2026-12-25',
+          sample_rate: 0.05,
+          workspace_count_bucket: '6_20',
+          chat_later_lt_100ms: 1
+        }
+      ])
+    }
+  )
 
-  it('sends nothing after an opt-out and ignores unsampled installs', async () => {
-    const { initTelemetry, setOptIn, shutdownTelemetry } = await import('./client')
-    const { recordOpenPerformanceCount } = await import('./open-performance-summary')
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'sends nothing after an opt-out and ignores unsampled installs',
+    async () => {
+      const { initTelemetry, setOptIn, shutdownTelemetry } = await import('./client')
+      const { recordOpenPerformanceCount } = await import('./open-performance-summary')
 
-    vi.setSystemTime(new Date('2026-12-24T12:00:00Z'))
-    initTelemetry(makeStore(SAMPLED_ID), () => {})
-    expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_100ms' })).toBe(true)
-    await setOptIn('settings', false)
-    // Opting right back in (without another IPC write) must not resurrect counts cleared by opt-out.
-    await setOptIn('settings', true)
-    await shutdownTelemetry()
-    expect(summaryRows()).toEqual([])
+      vi.setSystemTime(new Date('2026-12-24T12:00:00Z'))
+      initTelemetry(makeStore(SAMPLED_ID), () => {})
+      expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_100ms' })).toBe(true)
+      await setOptIn('settings', false)
+      // Opting right back in (without another IPC write) must not resurrect counts cleared by opt-out.
+      await setOptIn('settings', true)
+      await shutdownTelemetry()
+      expect(summaryRows()).toEqual([])
 
-    initTelemetry(makeStore(SAMPLED_ID), () => {})
-    await setOptIn('settings', false)
-    expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_300ms' })).toBe(false)
-    await shutdownTelemetry()
-    expect(summaryRows()).toEqual([])
+      initTelemetry(makeStore(SAMPLED_ID), () => {})
+      await setOptIn('settings', false)
+      expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_300ms' })).toBe(false)
+      await shutdownTelemetry()
+      expect(summaryRows()).toEqual([])
 
-    initTelemetry(makeStore(UNSAMPLED_ID), () => {})
-    expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_100ms' })).toBe(false)
-    await shutdownTelemetry()
-    expect(summaryRows()).toEqual([])
-  })
+      initTelemetry(makeStore(UNSAMPLED_ID), () => {})
+      expect(recordOpenPerformanceCount({ kind: 'chat', band: 'lt_100ms' })).toBe(false)
+      await shutdownTelemetry()
+      expect(summaryRows()).toEqual([])
+    }
+  )
 })

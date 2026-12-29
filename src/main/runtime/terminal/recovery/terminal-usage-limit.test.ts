@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE as CONTINUE_PROMPT } from '#shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import { getDefaultSettings } from '#shared/orca-profiles/constants'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '#shared/observability/application-observability-policy'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { AgentPaneChange } from '../../../agent-hooks/observations/agent-transition-detector'
 import { GOOD_PANE, PANE } from '../../../agent-hooks/server/testing/server.test-fixtures'
@@ -337,10 +338,11 @@ describe('TerminalUsageLimit', () => {
         if (early) {
           await withTelemetryCapture(true, async () => {
             await observeLimitThenMove(row, h.trigger, (change) => stops.observe(change))
-            expect(capturedTelemetry.map((e) => e.event)).toEqual([
-              'automatic_account_switch_limit_reached',
-              'automatic_account_switch_attempt'
-            ])
+            expect(capturedTelemetry.map((e) => e.event)).toEqual(
+              APPLICATION_TELEMETRY_CONFIGURED
+                ? ['automatic_account_switch_limit_reached', 'automatic_account_switch_attempt']
+                : []
+            )
             expect(reports().map(({ payload }) => JSON.parse(payload ?? '{}').failureKind)).toEqual(
               ['usageLimitReached']
             )
@@ -494,7 +496,7 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
           await g.stopAuth(PANE, message)
           expect(g.moves).toEqual(refused ? ['1:acc-b'] : ['1:acc-b', '1:acc-c'])
           expect(events().filter((e) => e.properties.reason === 'request_refused')).toHaveLength(
-            refused ? 1 : 0
+            APPLICATION_TELEMETRY_CONFIGURED && refused ? 1 : 0
           )
         } finally {
           g.cleanup()
@@ -525,15 +527,19 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
         await g.stopAuth(PANE, REFUSED_ORG)
         expect(g.moves).toEqual(['1:acc-b', '1:acc-c'])
         const failed = events().filter((e) => e.properties.result === 'failed_other')
-        expect(failed).toHaveLength(1)
-        expect(failed[0]!.properties).toMatchObject({
-          provider: 'claude',
-          surface: 'terminal',
-          hop: 1,
-          result: 'failed_other',
-          reason: 'request_refused'
-        })
-        expect(failed[0]!.properties.recover_ms_bucket).toBeUndefined()
+        if (APPLICATION_TELEMETRY_CONFIGURED) {
+          expect(failed).toHaveLength(1)
+          expect(failed[0]!.properties).toMatchObject({
+            provider: 'claude',
+            surface: 'terminal',
+            hop: 1,
+            result: 'failed_other',
+            reason: 'request_refused'
+          })
+          expect(failed[0]!.properties.recover_ms_bucket).toBeUndefined()
+        } else {
+          expect(failed).toHaveLength(0)
+        }
       } finally {
         g.cleanup()
       }
@@ -618,21 +624,25 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
           expect(g.host()).toBe('acc-b')
           expect(g.moves).toEqual(['1:acc-b'])
           const failed = events().filter((e) => e.properties.result === 'failed_other')
-          expect(failed).toHaveLength(1)
-          const { provider, surface, hop, result, reason } = failed[0]!.properties
-          const props = { provider, surface, hop, result, reason }
-          expect(props).toEqual({
-            provider: 'claude',
-            surface: 'terminal',
-            hop: 0,
-            result: 'failed_other',
-            reason: expectedReason
-          })
-          expect(validate('automatic_account_switch_continued', props).ok).toBe(true)
-          expect(validate('automatic_account_switch_continued', { ...props, message }).ok).toBe(
-            false
-          )
-          expect(failed[0]!.properties.recover_ms_bucket).toBeUndefined()
+          if (APPLICATION_TELEMETRY_CONFIGURED) {
+            expect(failed).toHaveLength(1)
+            const { provider, surface, hop, result, reason } = failed[0]!.properties
+            const props = { provider, surface, hop, result, reason }
+            expect(props).toEqual({
+              provider: 'claude',
+              surface: 'terminal',
+              hop: 0,
+              result: 'failed_other',
+              reason: expectedReason
+            })
+            expect(validate('automatic_account_switch_continued', props).ok).toBe(true)
+            expect(validate('automatic_account_switch_continued', { ...props, message }).ok).toBe(
+              false
+            )
+            expect(failed[0]!.properties.recover_ms_bucket).toBeUndefined()
+          } else {
+            expect(failed).toHaveLength(0)
+          }
           if (db) {
             const mailbox = db.runDeliveries.getUnreadRunMailbox(runId, 20, ['escalation'])
             expect(mailbox).toHaveLength(1)
@@ -696,7 +706,9 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
         await g.stopAuth(GOOD_PANE, LOGIN_EXPIRED)
         expect(g.moves).toEqual(['1:acc-b', '2:acc-b'])
         expect(g.switches).toEqual([{ paneKey: PANE, onward: false, hop: 0 }])
-        expect(events().filter((e) => e.properties.result === 'failed_other')).toHaveLength(1)
+        expect(events().filter((e) => e.properties.result === 'failed_other')).toHaveLength(
+          APPLICATION_TELEMETRY_CONFIGURED ? 1 : 0
+        )
       } finally {
         g.cleanup()
       }

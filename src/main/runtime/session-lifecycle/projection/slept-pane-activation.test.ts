@@ -3,6 +3,7 @@ import type {
   AgentProviderSessionMetadata,
   SleepingAgentSessionRecord
 } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '../../../../shared/observability/application-observability-policy'
 import type { WorkspaceSleepNotice } from '../../../../shared/workspace/lifecycle/workspace-sleep'
 import { paneAgentIdentity } from '../../../agent-hooks/server/panes/pane-agent-identity'
 import { Store } from '../../../persistence/loading-store/store'
@@ -203,7 +204,7 @@ describe('releasing a chat worker by sleeping its workspace', () => {
   })
 })
 
-describe('terminal_agent_wake_outcome telemetry', () => {
+describe.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)('terminal_agent_wake_outcome telemetry', () => {
   const wakeEvents = () =>
     capturedTelemetry.filter((entry) => entry.event === 'terminal_agent_wake_outcome')
 

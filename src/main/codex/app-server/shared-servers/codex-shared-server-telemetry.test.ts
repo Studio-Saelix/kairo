@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '../../../../shared/observability/application-observability-policy'
 import { clearHostQuitPending } from '../../../host/host-shutdown-state'
 import { Store } from '../../../persistence/loading-store/store'
 import { installProviderRelayRoute } from '../../../provider-relay/app-provider-relays'
@@ -72,131 +73,137 @@ describe('shared Codex server isolation and telemetry', () => {
     expect(servers).toHaveLength(2)
   })
 
-  it('still reports an unexpected stop when the matching server start is sampled out', async () => {
-    for (const envVar of [
-      'DO_NOT_TRACK',
-      'ORCA_TELEMETRY_DISABLED',
-      'CI',
-      'GITHUB_ACTIONS',
-      'GITLAB_CI',
-      'CIRCLECI',
-      'TRAVIS',
-      'BUILDKITE',
-      'JENKINS_URL',
-      'TEAMCITY_VERSION'
-    ]) {
-      vi.stubEnv(envVar, '')
-    }
-    const store = new Store({
-      serializedState: JSON.stringify({
-        settings: {
-          telemetry: {
-            installId: '11111111-1111-4111-8111-111111111111',
-            optedIn: true,
-            existedBeforeTelemetryRelease: false,
-            sharingWasOff: false
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'still reports an unexpected stop when the matching server start is sampled out',
+    async () => {
+      for (const envVar of [
+        'DO_NOT_TRACK',
+        'ORCA_TELEMETRY_DISABLED',
+        'CI',
+        'GITHUB_ACTIONS',
+        'GITLAB_CI',
+        'CIRCLECI',
+        'TRAVIS',
+        'BUILDKITE',
+        'JENKINS_URL',
+        'TEAMCITY_VERSION'
+      ]) {
+        vi.stubEnv(envVar, '')
+      }
+      const store = new Store({
+        serializedState: JSON.stringify({
+          settings: {
+            telemetry: {
+              installId: '11111111-1111-4111-8111-111111111111',
+              optedIn: true,
+              existedBeforeTelemetryRelease: false,
+              sharingWasOff: false
+            }
           }
-        }
+        })
       })
-    })
-    let startClient: (() => void) | undefined
-    initTelemetry(store, (fn) => {
-      startClient = fn
-      return () => {}
-    })
-    startClient?.()
-    registerCodexServerTelemetry()
+      let startClient: (() => void) | undefined
+      initTelemetry(store, (fn) => {
+        startClient = fn
+        return () => {}
+      })
+      startClient?.()
+      registerCodexServerTelemetry()
 
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
-    const { servers, pool } = fakeCodex()
-    await pool.open(launch('/home/sampled-out/.codex'), chat().handlers, {
-      sessionId: 'sampled-out',
-      skillRoots: []
-    })
-    servers[0]!.crash()
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+      const { servers, pool } = fakeCodex()
+      await pool.open(launch('/home/sampled-out/.codex'), chat().handlers, {
+        sessionId: 'sampled-out',
+        skillRoots: []
+      })
+      servers[0]!.crash()
 
-    await vi.waitFor(() =>
+      await vi.waitFor(() =>
+        expect(
+          capturedTelemetry.filter((entry) => entry.event === 'codex_shared_server_problem')
+        ).toHaveLength(1)
+      )
       expect(
-        capturedTelemetry.filter((entry) => entry.event === 'codex_shared_server_problem')
-      ).toHaveLength(1)
-    )
-    expect(
-      capturedTelemetry.filter((entry) => entry.event === 'codex_server_started')
-    ).toHaveLength(0)
-    expect(
-      capturedTelemetry.find((entry) => entry.event === 'codex_shared_server_problem')?.properties
-    ).toMatchObject({ reason: 'crashed', stage: 'running', mode: 'shared' })
+        capturedTelemetry.filter((entry) => entry.event === 'codex_server_started')
+      ).toHaveLength(0)
+      expect(
+        capturedTelemetry.find((entry) => entry.event === 'codex_shared_server_problem')?.properties
+      ).toMatchObject({ reason: 'crashed', stage: 'running', mode: 'shared' })
 
-    random.mockReturnValue(0.005)
-    await pool.open(launch('/home/sampled-in/.codex'), chat().handlers, {
-      sessionId: 'sampled-in',
-      skillRoots: []
-    })
-    expect(
-      capturedTelemetry.filter((entry) => entry.event === 'codex_server_started')
-    ).toHaveLength(1)
-    expect(
-      capturedTelemetry.find((entry) => entry.event === 'codex_server_started')?.properties
-    ).toMatchObject({ mode: 'shared', relayed: false, sample_rate: 0.01 })
-  })
-
-  it('notes a sampled-out Codex server launch once recording is enabled instead of retrying', async () => {
-    for (const envVar of [
-      'DO_NOT_TRACK',
-      'ORCA_TELEMETRY_DISABLED',
-      'CI',
-      'GITHUB_ACTIONS',
-      'GITLAB_CI',
-      'CIRCLECI',
-      'TRAVIS',
-      'BUILDKITE',
-      'JENKINS_URL',
-      'TEAMCITY_VERSION'
-    ]) {
-      vi.stubEnv(envVar, '')
-    }
-    const store = new Store({
-      serializedState: JSON.stringify({
-        settings: {
-          telemetry: {
-            installId: '11111111-1111-4111-8111-111111111111',
-            optedIn: false,
-            existedBeforeTelemetryRelease: false,
-            sharingWasOff: true
-          }
-        }
+      random.mockReturnValue(0.005)
+      await pool.open(launch('/home/sampled-in/.codex'), chat().handlers, {
+        sessionId: 'sampled-in',
+        skillRoots: []
       })
-    })
-    let startClient: (() => void) | undefined
-    initTelemetry(store, (fn) => {
-      startClient = fn
-      return () => {}
-    })
-    startClient?.()
-    registerCodexServerTelemetry()
+      expect(
+        capturedTelemetry.filter((entry) => entry.event === 'codex_server_started')
+      ).toHaveLength(1)
+      expect(
+        capturedTelemetry.find((entry) => entry.event === 'codex_server_started')?.properties
+      ).toMatchObject({ mode: 'shared', relayed: false, sample_rate: 0.01 })
+    }
+  )
 
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0.05)
-    reportCodexServerLaunch('fallback', 'uncontained')
-    expect(
-      capturedTelemetry.filter((entry) => entry.event === 'codex_server_launched')
-    ).toHaveLength(0)
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'notes a sampled-out Codex server launch once recording is enabled instead of retrying',
+    async () => {
+      for (const envVar of [
+        'DO_NOT_TRACK',
+        'ORCA_TELEMETRY_DISABLED',
+        'CI',
+        'GITHUB_ACTIONS',
+        'GITLAB_CI',
+        'CIRCLECI',
+        'TRAVIS',
+        'BUILDKITE',
+        'JENKINS_URL',
+        'TEAMCITY_VERSION'
+      ]) {
+        vi.stubEnv(envVar, '')
+      }
+      const store = new Store({
+        serializedState: JSON.stringify({
+          settings: {
+            telemetry: {
+              installId: '11111111-1111-4111-8111-111111111111',
+              optedIn: false,
+              existedBeforeTelemetryRelease: false,
+              sharingWasOff: true
+            }
+          }
+        })
+      })
+      let startClient: (() => void) | undefined
+      initTelemetry(store, (fn) => {
+        startClient = fn
+        return () => {}
+      })
+      startClient?.()
+      registerCodexServerTelemetry()
 
-    await setOptIn('settings', true)
-    random.mockReturnValue(0.5)
-    reportCodexServerLaunch('shared')
-    random.mockReturnValue(0.05)
-    reportCodexServerLaunch('shared')
-    expect(
-      capturedTelemetry.filter((entry) => entry.event === 'codex_server_launched')
-    ).toHaveLength(0)
+      const random = vi.spyOn(Math, 'random').mockReturnValue(0.05)
+      reportCodexServerLaunch('fallback', 'uncontained')
+      expect(
+        capturedTelemetry.filter((entry) => entry.event === 'codex_server_launched')
+      ).toHaveLength(0)
 
-    reportCodexServerLaunch('fallback', 'uncontained')
-    const launched = capturedTelemetry.filter((entry) => entry.event === 'codex_server_launched')
-    expect(launched).toHaveLength(1)
-    expect(launched[0]?.properties).toMatchObject({
-      mode: 'fallback',
-      reason: 'uncontained',
-      sample_rate: 0.1
-    })
-  })
+      await setOptIn('settings', true)
+      random.mockReturnValue(0.5)
+      reportCodexServerLaunch('shared')
+      random.mockReturnValue(0.05)
+      reportCodexServerLaunch('shared')
+      expect(
+        capturedTelemetry.filter((entry) => entry.event === 'codex_server_launched')
+      ).toHaveLength(0)
+
+      reportCodexServerLaunch('fallback', 'uncontained')
+      const launched = capturedTelemetry.filter((entry) => entry.event === 'codex_server_launched')
+      expect(launched).toHaveLength(1)
+      expect(launched[0]?.properties).toMatchObject({
+        mode: 'fallback',
+        reason: 'uncontained',
+        sample_rate: 0.1
+      })
+    }
+  )
 })

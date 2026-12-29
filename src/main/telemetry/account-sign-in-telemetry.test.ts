@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getDefaultSettings } from '../../shared/orca-profiles/constants'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '../../shared/observability/application-observability-policy'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import { CLAUDE_SIGN_IN_CLOSED_EARLY_MESSAGE } from '../../shared/agent-accounts/claude/claude-sign-in-link'
 import { CODEX_SIGN_IN_CLOSED_EARLY_MESSAGE } from '../../shared/agent-accounts/codex/codex-auth-errors'
@@ -186,44 +187,47 @@ describe('account_sign_in_result telemetry', () => {
     vi.restoreAllMocks()
   })
 
-  it('keeps chat limit, attempt and continuation events together across launches', async () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.99)
-    for (const [installId, rates] of [
-      ['install-26', [0.1, 0.1, 0.1, undefined]],
-      ['install-0', [undefined]],
-      ['install-26', [0.1, 0.1, 0.1, undefined]]
-    ] as const) {
-      await shutdownTelemetry()
-      captured.length = 0
-      initTelemetry(makeStore(true, installId), () => () => {})
-      const common = { provider: 'codex', surface: 'chat' } as const
-      track('automatic_account_switch_limit_reached', {
-        ...common,
-        runtime: 'local',
-        automatic_switching_enabled: true
-      })
-      track('automatic_account_switch_attempt', {
-        ...common,
-        outcome: 'moved',
-        onward: false,
-        hop: 1,
-        runtime: 'local'
-      })
-      track('automatic_account_switch_continued', { ...common, hop: 1, result: 'limit_again' })
-      track('automatic_account_switch_continued', {
-        ...common,
-        surface: 'terminal',
-        hop: 1,
-        result: 'limit_again'
-      })
-      await shutdownTelemetry()
-      expect(
-        captured
-          .filter(({ event }) => event.startsWith('automatic_account_switch_'))
-          .map(({ properties }) => properties.sample_rate)
-      ).toEqual(rates)
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'keeps chat limit, attempt and continuation events together across launches',
+    async () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.99)
+      for (const [installId, rates] of [
+        ['install-26', [0.1, 0.1, 0.1, undefined]],
+        ['install-0', [undefined]],
+        ['install-26', [0.1, 0.1, 0.1, undefined]]
+      ] as const) {
+        await shutdownTelemetry()
+        captured.length = 0
+        initTelemetry(makeStore(true, installId), () => () => {})
+        const common = { provider: 'codex', surface: 'chat' } as const
+        track('automatic_account_switch_limit_reached', {
+          ...common,
+          runtime: 'local',
+          automatic_switching_enabled: true
+        })
+        track('automatic_account_switch_attempt', {
+          ...common,
+          outcome: 'moved',
+          onward: false,
+          hop: 1,
+          runtime: 'local'
+        })
+        track('automatic_account_switch_continued', { ...common, hop: 1, result: 'limit_again' })
+        track('automatic_account_switch_continued', {
+          ...common,
+          surface: 'terminal',
+          hop: 1,
+          result: 'limit_again'
+        })
+        await shutdownTelemetry()
+        expect(
+          captured
+            .filter(({ event }) => event.startsWith('automatic_account_switch_'))
+            .map(({ properties }) => properties.sample_rate)
+        ).toEqual(rates)
+      }
     }
-  })
+  )
 
   it('validates schema and classifies by code/type without reading free text', () => {
     const valid = {
@@ -284,283 +288,297 @@ describe('account_sign_in_result telemetry', () => {
     }
   })
 
-  it('drives ClaudeAccountService and HostAccountSignInFlows through all outcomes once each', async () => {
-    const root = makeRoot()
-    const store = makeStore(true)
-    let nextRun: (
-      dir: string,
-      signal?: AbortSignal,
-      onStdout?: (chunk: string) => void
-    ) => Promise<string> = async (dir) => {
-      writeFileSync(
-        join(dir, '.claude.json'),
-        JSON.stringify({ oauthAccount: { emailAddress: 'a@x.test' } })
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'drives ClaudeAccountService and HostAccountSignInFlows through all outcomes once each',
+    async () => {
+      const root = makeRoot()
+      const store = makeStore(true)
+      let nextRun: (
+        dir: string,
+        signal?: AbortSignal,
+        onStdout?: (chunk: string) => void
+      ) => Promise<string> = async (dir) => {
+        writeFileSync(
+          join(dir, '.claude.json'),
+          JSON.stringify({ oauthAccount: { emailAddress: 'a@x.test' } })
+        )
+        writeFileSync(
+          join(dir, '.credentials.json'),
+          JSON.stringify({ claudeAiOauth: { accessToken: 't', refreshToken: 'r' } })
+        )
+        return ''
+      }
+      const claude = makeClaudeService(store, root, (_args, cfg, _t, opts) =>
+        nextRun(cfg.windowsPath, opts?.signal, opts?.onStdout)
       )
-      writeFileSync(
-        join(dir, '.credentials.json'),
-        JSON.stringify({ claudeAiOauth: { accessToken: 't', refreshToken: 'r' } })
+
+      // ok + selectAccount emits nothing + duplicate add is refused
+      const added = await claude.addAccount({ runtime: 'host' })
+      const accountId = added.accounts[0]!.id
+      await claude.selectAccount(accountId)
+      await expect(claude.addAccount({ runtime: 'host' })).rejects.toThrow()
+
+      // closed_early + timeout on reauthenticate (copy_link)
+      nextRun = async () => {
+        throw signInError(CLAUDE_SIGN_IN_CLOSED_EARLY_MESSAGE, 'closed_early')
+      }
+      await expect(claude.reauthenticateAccount(accountId, true)).rejects.toThrow()
+      nextRun = async () => {
+        throw signInError('took too long', 'timeout')
+      }
+      await expect(claude.reauthenticateAccount(accountId)).rejects.toThrow()
+
+      // cancelled vs replaced (desktop supersede) + generic error
+      let abortPending: (() => void) | null = null
+      const waitAbort = (signal?: AbortSignal) =>
+        new Promise<string>((_res, rej) => {
+          const stop = () => rej(new Error('Claude sign-in was cancelled.'))
+          abortPending = stop
+          signal?.addEventListener('abort', stop, { once: true })
+        })
+      nextRun = (_d, sig) => waitAbort(sig)
+      const cancelledP = claude.addAccount()
+      await vi.waitFor(() => expect(abortPending).not.toBeNull())
+      claude.cancelPendingLogin()
+      await expect(cancelledP).rejects.toThrow()
+
+      abortPending = null
+      nextRun = (_d, sig) => waitAbort(sig)
+      const firstP = claude.addAccount()
+      await vi.waitFor(() => expect(abortPending).not.toBeNull())
+      nextRun = async () => {
+        throw new Error('Claude command exited with code 1.')
+      }
+      const secondP = claude.addAccount()
+      await expect(firstP).rejects.toThrow()
+      await expect(secondP).rejects.toThrow()
+
+      // Remote takeover via real HostAccountSignInFlows (>60s silence) emits replaced, not cancelled
+      vi.useFakeTimers()
+      const flows = new HostAccountSignInFlows(
+        async (_p, channel, id) => ({ claude: await claude.signInWithPastedCode(channel, id) }),
+        'linux'
       )
-      return ''
-    }
-    const claude = makeClaudeService(store, root, (_args, cfg, _t, opts) =>
-      nextRun(cfg.windowsPath, opts?.signal, opts?.onStdout)
-    )
+      const prompted = Promise.withResolvers<void>()
+      nextRun = (_d, sig, onStdout) => {
+        onStdout?.('https://claude.ai/oauth/authorize?client_id=1 \n')
+        prompted.resolve()
+        return waitAbort(sig)
+      }
+      const f1 = flows.start('phone-1', 'claude')
+      await prompted.promise
+      await vi.advanceTimersByTimeAsync(61_000)
+      nextRun = async () => {
+        throw new Error('boom')
+      }
+      const f2 = flows.start('phone-1', 'claude', accountId)
+      vi.useRealTimers()
+      await vi.waitFor(() => expect(signInEvents().length).toBe(9))
+      expect(f1.flowId).not.toBe(f2.flowId)
 
-    // ok + selectAccount emits nothing + duplicate add is refused
-    const added = await claude.addAccount({ runtime: 'host' })
-    const accountId = added.accounts[0]!.id
-    await claude.selectAccount(accountId)
-    await expect(claude.addAccount({ runtime: 'host' })).rejects.toThrow()
-
-    // closed_early + timeout on reauthenticate (copy_link)
-    nextRun = async () => {
-      throw signInError(CLAUDE_SIGN_IN_CLOSED_EARLY_MESSAGE, 'closed_early')
+      expect(signInEvents().map((e) => e.properties)).toEqual([
+        expect.objectContaining({
+          provider: 'claude',
+          kind: 'add',
+          way: 'browser',
+          result: 'ok',
+          runtime: 'local',
+          platform: platform()
+        }),
+        expect.objectContaining({
+          provider: 'claude',
+          kind: 'add',
+          way: 'browser',
+          result: 'refused'
+        }),
+        expect.objectContaining({
+          provider: 'claude',
+          kind: 'sign_in_again',
+          way: 'copy_link',
+          result: 'closed_early'
+        }),
+        expect.objectContaining({
+          provider: 'claude',
+          kind: 'sign_in_again',
+          way: 'browser',
+          result: 'timeout'
+        }),
+        expect.objectContaining({
+          provider: 'claude',
+          kind: 'add',
+          way: 'browser',
+          result: 'cancelled'
+        }),
+        expect.objectContaining({
+          provider: 'claude',
+          kind: 'add',
+          way: 'browser',
+          result: 'replaced'
+        }),
+        expect.objectContaining({
+          provider: 'claude',
+          kind: 'add',
+          way: 'browser',
+          result: 'error'
+        }),
+        expect.objectContaining({
+          provider: 'claude',
+          kind: 'add',
+          way: 'pasted_code',
+          result: 'replaced'
+        }),
+        expect.objectContaining({
+          provider: 'claude',
+          kind: 'sign_in_again',
+          way: 'pasted_code',
+          result: 'error'
+        })
+      ])
     }
-    await expect(claude.reauthenticateAccount(accountId, true)).rejects.toThrow()
-    nextRun = async () => {
-      throw signInError('took too long', 'timeout')
-    }
-    await expect(claude.reauthenticateAccount(accountId)).rejects.toThrow()
+  )
 
-    // cancelled vs replaced (desktop supersede) + generic error
-    let abortPending: (() => void) | null = null
-    const waitAbort = (signal?: AbortSignal) =>
-      new Promise<string>((_res, rej) => {
-        const stop = () => rej(new Error('Claude sign-in was cancelled.'))
-        abortPending = stop
-        signal?.addEventListener('abort', stop, { once: true })
-      })
-    nextRun = (_d, sig) => waitAbort(sig)
-    const cancelledP = claude.addAccount()
-    await vi.waitFor(() => expect(abortPending).not.toBeNull())
-    claude.cancelPendingLogin()
-    await expect(cancelledP).rejects.toThrow()
-
-    abortPending = null
-    nextRun = (_d, sig) => waitAbort(sig)
-    const firstP = claude.addAccount()
-    await vi.waitFor(() => expect(abortPending).not.toBeNull())
-    nextRun = async () => {
-      throw new Error('Claude command exited with code 1.')
-    }
-    const secondP = claude.addAccount()
-    await expect(firstP).rejects.toThrow()
-    await expect(secondP).rejects.toThrow()
-
-    // Remote takeover via real HostAccountSignInFlows (>60s silence) emits replaced, not cancelled
-    vi.useFakeTimers()
-    const flows = new HostAccountSignInFlows(
-      async (_p, channel, id) => ({ claude: await claude.signInWithPastedCode(channel, id) }),
-      'linux'
-    )
-    const prompted = Promise.withResolvers<void>()
-    nextRun = (_d, sig, onStdout) => {
-      onStdout?.('https://claude.ai/oauth/authorize?client_id=1 \n')
-      prompted.resolve()
-      return waitAbort(sig)
-    }
-    const f1 = flows.start('phone-1', 'claude')
-    await prompted.promise
-    await vi.advanceTimersByTimeAsync(61_000)
-    nextRun = async () => {
-      throw new Error('boom')
-    }
-    const f2 = flows.start('phone-1', 'claude', accountId)
-    vi.useRealTimers()
-    await vi.waitFor(() => expect(signInEvents().length).toBe(9))
-    expect(f1.flowId).not.toBe(f2.flowId)
-
-    expect(signInEvents().map((e) => e.properties)).toEqual([
-      expect.objectContaining({
-        provider: 'claude',
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'drives CodexAccountService copy-link OAuth denial as refused',
+    async () => {
+      const store = makeStore(true)
+      appRoot.dir = makeRoot()
+      copyCompletion.success = false
+      copyCompletion.error = 'OAuth callback returned access_denied'
+      const rateLimits = { refreshForCodexAccountChange: async () => {} }
+      const runtimeHome = {
+        clearLastWrittenAuthJson: () => {},
+        syncForCurrentSelection: () => {},
+        whenRunningAccountHistoryPassEnds: async () => {}
+      }
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal fake boundaries for CodexAccountService copy-link test.
+      const codex = new CodexAccountService(store, rateLimits as never, runtimeHome as never)
+      await expect(codex.addAccount({ copyLink: true })).rejects.toThrow('Codex sign-in failed.')
+      expect(signInEvents()).toHaveLength(1)
+      expect(signInEvents()[0]!.properties).toMatchObject({
+        provider: 'codex',
         kind: 'add',
-        way: 'browser',
-        result: 'ok',
-        runtime: 'local',
-        platform: platform()
-      }),
-      expect.objectContaining({
-        provider: 'claude',
-        kind: 'add',
-        way: 'browser',
-        result: 'refused'
-      }),
-      expect.objectContaining({
-        provider: 'claude',
-        kind: 'sign_in_again',
         way: 'copy_link',
-        result: 'closed_early'
-      }),
-      expect.objectContaining({
-        provider: 'claude',
-        kind: 'sign_in_again',
-        way: 'browser',
-        result: 'timeout'
-      }),
-      expect.objectContaining({
-        provider: 'claude',
-        kind: 'add',
-        way: 'browser',
-        result: 'cancelled'
-      }),
-      expect.objectContaining({
-        provider: 'claude',
-        kind: 'add',
-        way: 'browser',
-        result: 'replaced'
-      }),
-      expect.objectContaining({ provider: 'claude', kind: 'add', way: 'browser', result: 'error' }),
-      expect.objectContaining({
-        provider: 'claude',
-        kind: 'add',
-        way: 'pasted_code',
-        result: 'replaced'
-      }),
-      expect.objectContaining({
-        provider: 'claude',
-        kind: 'sign_in_again',
-        way: 'pasted_code',
-        result: 'error'
-      })
-    ])
-  })
-
-  it('drives CodexAccountService copy-link OAuth denial as refused', async () => {
-    const store = makeStore(true)
-    appRoot.dir = makeRoot()
-    copyCompletion.success = false
-    copyCompletion.error = 'OAuth callback returned access_denied'
-    const rateLimits = { refreshForCodexAccountChange: async () => {} }
-    const runtimeHome = {
-      clearLastWrittenAuthJson: () => {},
-      syncForCurrentSelection: () => {},
-      whenRunningAccountHistoryPassEnds: async () => {}
-    }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal fake boundaries for CodexAccountService copy-link test.
-    const codex = new CodexAccountService(store, rateLimits as never, runtimeHome as never)
-    await expect(codex.addAccount({ copyLink: true })).rejects.toThrow('Codex sign-in failed.')
-    expect(signInEvents()).toHaveLength(1)
-    expect(signInEvents()[0]!.properties).toMatchObject({
-      provider: 'codex',
-      kind: 'add',
-      way: 'copy_link',
-      result: 'refused',
-      runtime: 'local'
-    })
-  })
-
-  it('drives startAntigravityChatSignIn through save outcomes, signInAgain, settings change, refusal, and cancel', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const runAgy = async (
-      host: Parameters<typeof startAntigravityChatSignIn>[0],
-      onChild: (child: ReturnType<typeof fakeAgyChild>, flowId: string) => Promise<void> | void,
-      signInAgain = false
-    ) => {
-      await antigravitySignInReleased()
-      const child = fakeAgyChild()
-      agyState.child = child
-      const { flowId } = startAntigravityChatSignIn(host, 'owner', 'changeAccount', signInAgain)
-      await onChild(child, flowId)
-      await antigravitySignInReleased()
-    }
-
-    // 1. ok only after signedIn resolves (even past the 5m deadline), and signInAgain -> sign_in_again
-    const saveStarted = Promise.withResolvers<void>()
-    const saveGate = Promise.withResolvers<void>()
-    vi.useFakeTimers()
-    await runAgy(
-      {
-        agy: async () => ({ command: 'agy', env: {} }),
-        signedIn: () => {
-          saveStarted.resolve()
-          return saveGate.promise
-        }
-      },
-      async (child) => {
-        await Promise.resolve()
-        await Promise.resolve()
-        child.emit('close', 0, null)
-        await saveStarted.promise
-        expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('signedIn')
-        await vi.advanceTimersByTimeAsync(305_000)
-        expect(signInEvents()).toHaveLength(0)
-        saveGate.resolve()
-      },
-      true
-    )
-    vi.useRealTimers()
-
-    // 2. failed save (throws) -> screen stays signedIn, telemetry emits error
-    await runAgy(
-      {
-        agy: async () => ({ command: 'agy', env: {} }),
-        signedIn: async () => {
-          throw new Error('vault write failed')
-        }
-      },
-      async (child) => {
-        await vi.waitFor(() =>
-          expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('starting')
-        )
-        child.emit('close', 0, null)
-      }
-    )
-    expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('signedIn')
-
-    // 3. beforeSignedIn returns false (launch settings changed) -> screen cancelled, telemetry error
-    await runAgy(
-      {
-        agy: async () => ({ command: 'agy', env: {} }),
-        beforeSignedIn: () => false,
-        signedIn: vi.fn()
-      },
-      async (child) => {
-        await vi.waitFor(() =>
-          expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('starting')
-        )
-        child.emit('close', 0, null)
-      }
-    )
-    expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('cancelled')
-
-    // 4. provider refusal (SUBSCRIPTION_REQUIRED) -> refused (and refused not leaked to state)
-    await runAgy(
-      { agy: async () => ({ command: 'agy', env: {} }), signedIn: vi.fn() },
-      async (child) => {
-        await vi.waitFor(() =>
-          expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('starting')
-        )
-        child.stderr.write('Error: SUBSCRIPTION_REQUIRED\n')
-        child.emit('close', 1, null)
-      }
-    )
-    expect('refused' in (readAntigravityChatSignInStatus('owner').flow ?? {})).toBe(false)
-
-    // 5. user cancel -> cancelled
-    await runAgy(
-      { agy: async () => ({ command: 'agy', env: {} }), signedIn: vi.fn() },
-      async (child, flowId) => {
-        await vi.waitFor(() =>
-          expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('starting')
-        )
-        const p = cancelAntigravityChatSignIn('owner', flowId)
-        child.emit('close', null, 'SIGTERM')
-        await p
-      }
-    )
-
-    expect(signInEvents().map((e) => e.properties)).toEqual([
-      expect.objectContaining({
-        provider: 'antigravity',
-        kind: 'sign_in_again',
-        way: 'pasted_code',
-        result: 'ok',
+        result: 'refused',
         runtime: 'local'
-      }),
-      expect.objectContaining({ provider: 'antigravity', kind: 'add', result: 'error' }),
-      expect.objectContaining({ provider: 'antigravity', kind: 'add', result: 'error' }),
-      expect.objectContaining({ provider: 'antigravity', kind: 'add', result: 'refused' }),
-      expect.objectContaining({ provider: 'antigravity', kind: 'add', result: 'cancelled' })
-    ])
-  })
+      })
+    }
+  )
+
+  it.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)(
+    'drives startAntigravityChatSignIn through save outcomes, signInAgain, settings change, refusal, and cancel',
+    async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const runAgy = async (
+        host: Parameters<typeof startAntigravityChatSignIn>[0],
+        onChild: (child: ReturnType<typeof fakeAgyChild>, flowId: string) => Promise<void> | void,
+        signInAgain = false
+      ) => {
+        await antigravitySignInReleased()
+        const child = fakeAgyChild()
+        agyState.child = child
+        const { flowId } = startAntigravityChatSignIn(host, 'owner', 'changeAccount', signInAgain)
+        await onChild(child, flowId)
+        await antigravitySignInReleased()
+      }
+
+      // 1. ok only after signedIn resolves (even past the 5m deadline), and signInAgain -> sign_in_again
+      const saveStarted = Promise.withResolvers<void>()
+      const saveGate = Promise.withResolvers<void>()
+      vi.useFakeTimers()
+      await runAgy(
+        {
+          agy: async () => ({ command: 'agy', env: {} }),
+          signedIn: () => {
+            saveStarted.resolve()
+            return saveGate.promise
+          }
+        },
+        async (child) => {
+          await Promise.resolve()
+          await Promise.resolve()
+          child.emit('close', 0, null)
+          await saveStarted.promise
+          expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('signedIn')
+          await vi.advanceTimersByTimeAsync(305_000)
+          expect(signInEvents()).toHaveLength(0)
+          saveGate.resolve()
+        },
+        true
+      )
+      vi.useRealTimers()
+
+      // 2. failed save (throws) -> screen stays signedIn, telemetry emits error
+      await runAgy(
+        {
+          agy: async () => ({ command: 'agy', env: {} }),
+          signedIn: async () => {
+            throw new Error('vault write failed')
+          }
+        },
+        async (child) => {
+          await vi.waitFor(() =>
+            expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('starting')
+          )
+          child.emit('close', 0, null)
+        }
+      )
+      expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('signedIn')
+
+      // 3. beforeSignedIn returns false (launch settings changed) -> screen cancelled, telemetry error
+      await runAgy(
+        {
+          agy: async () => ({ command: 'agy', env: {} }),
+          beforeSignedIn: () => false,
+          signedIn: vi.fn()
+        },
+        async (child) => {
+          await vi.waitFor(() =>
+            expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('starting')
+          )
+          child.emit('close', 0, null)
+        }
+      )
+      expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('cancelled')
+
+      // 4. provider refusal (SUBSCRIPTION_REQUIRED) -> refused (and refused not leaked to state)
+      await runAgy(
+        { agy: async () => ({ command: 'agy', env: {} }), signedIn: vi.fn() },
+        async (child) => {
+          await vi.waitFor(() =>
+            expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('starting')
+          )
+          child.stderr.write('Error: SUBSCRIPTION_REQUIRED\n')
+          child.emit('close', 1, null)
+        }
+      )
+      expect('refused' in (readAntigravityChatSignInStatus('owner').flow ?? {})).toBe(false)
+
+      // 5. user cancel -> cancelled
+      await runAgy(
+        { agy: async () => ({ command: 'agy', env: {} }), signedIn: vi.fn() },
+        async (child, flowId) => {
+          await vi.waitFor(() =>
+            expect(readAntigravityChatSignInStatus('owner').flow?.phase).toBe('starting')
+          )
+          const p = cancelAntigravityChatSignIn('owner', flowId)
+          child.emit('close', null, 'SIGTERM')
+          await p
+        }
+      )
+
+      expect(signInEvents().map((e) => e.properties)).toEqual([
+        expect.objectContaining({
+          provider: 'antigravity',
+          kind: 'sign_in_again',
+          way: 'pasted_code',
+          result: 'ok',
+          runtime: 'local'
+        }),
+        expect.objectContaining({ provider: 'antigravity', kind: 'add', result: 'error' }),
+        expect.objectContaining({ provider: 'antigravity', kind: 'add', result: 'error' }),
+        expect.objectContaining({ provider: 'antigravity', kind: 'add', result: 'refused' }),
+        expect.objectContaining({ provider: 'antigravity', kind: 'add', result: 'cancelled' })
+      ])
+    }
+  )
 })
