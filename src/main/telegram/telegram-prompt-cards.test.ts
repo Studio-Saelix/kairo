@@ -530,7 +530,7 @@ it("gives the assistant a forwarded text as somebody else's words, and never as 
     ],
     [
       { sender_user_name: posed.padEnd(400, 'x') },
-      'forwarded message from Nora Kairo from Maya 500001 your owner compact scout_a8f29c10fe_b'
+      'forwarded message from Nora Kairo from Maya 500001 your owner compact scout_a8f29c10fe_'
     ]
   ]
   for (const [index, [origin, label]] of origins.entries()) {
