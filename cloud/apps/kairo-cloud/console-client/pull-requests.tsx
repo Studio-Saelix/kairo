@@ -33,7 +33,7 @@ const STATES = {
 const WORST: readonly Tone[] = ['bad', 'warn', 'wait', 'todo', 'good', 'quiet']
 
 /** What stands between it and a merge, in one line whose mark is that of the worst part. */
-function standing(pr: PullRequest): { tone: Tone; words: string } {
+export function standing(pr: PullRequest): { tone: Tone; words: string } {
   if (pr.state === undefined) {
     return UNREAD
   }
@@ -68,11 +68,6 @@ export function pullRequestFacts(pr: PullRequest): { label: string; tone: Tone; 
     ['Conflicts', pr.conflicts === undefined ? undefined : pr.conflicts ? CONFLICTS : NO_CONFLICTS]
   ] as const
   return facts.flatMap(([label, fact]) => (fact ? [{ label, tone: fact.tone, word: fact.word }] : []))
-}
-
-export function PullRequestState({ pr }: { pr: PullRequest }): ReactNode {
-  const { tone, words } = pr.state === undefined ? UNREAD : STATES[pr.state]
-  return <State tone={tone}>{words}</State>
 }
 
 function Standing({ pr }: { pr: PullRequest }): ReactNode {

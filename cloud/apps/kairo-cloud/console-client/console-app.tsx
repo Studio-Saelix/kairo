@@ -45,6 +45,7 @@ import './console.css'
 import './console-pages.css'
 import './console-side.css'
 import './console-chat.css'
+import './console-preview.css'
 
 const SIDEBAR_KEY = 'kairo-cloud-sidebar'
 const SIDE_KEY = 'kairo-cloud-side'

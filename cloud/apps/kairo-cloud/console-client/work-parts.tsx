@@ -1,28 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { useConsole, type WorkEntry } from './console-data.js'
-import { Glyph, Icon, State } from './console-icons.js'
+import { Glyph, Icon } from './console-icons.js'
 import { agentName, ago, count, formatClock, formatExact, formatSpan, spelled } from './console-text.js'
 import { mention } from './entity-mention.js'
-import { asOf, blockerOf, botName, hostWord, stamp, tasksOf, workState } from './work-data.js'
+import { blockerOf, botName, hostWord, stamp, tasksOf, workState } from './work-data.js'
 import { MachineName } from './cloud-parts.js'
 import { STAGES, currentStage } from './work-stages.js'
 import { leadOf, leadState, sinceChange, waitersOf } from './work-story.js'
-
-export function WorkState({ entry }: { entry: WorkEntry }): ReactNode {
-  const { data } = useConsole()
-  const { tone, word } = workState(data, entry)
-  return <State tone={tone}>{word}</State>
-}
-
-export function WorkTime({ entry }: { entry: WorkEntry }): ReactNode {
-  const { data } = useConsole()
-  const at = stamp(entry.closedAt ?? entry.changedAt)
-  return (
-    <time dateTime={at} title={formatExact(at)}>
-      {asOf(data, entry)}
-    </time>
-  )
-}
 
 /** When a host read something elsewhere, as part of a sentence. */
 export function When({ at }: { at: number }): ReactNode {

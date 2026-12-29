@@ -1,6 +1,5 @@
 import { hostLabel, machineLabel, type Bot, type ConsoleData, type WorkEntry, type WorkRow } from './console-data.js'
 import type { Tone } from './console-icons.js'
-import { ago, formatWhen } from './console-text.js'
 
 const STATES: Readonly<Record<WorkEntry['state'], { tone: Tone; now: string; lastKnown?: string }>> = {
   needs_you: { tone: 'warn', now: 'Needs you', lastKnown: 'Had a question' },
@@ -128,15 +127,6 @@ export function ownerLabel(data: ConsoleData, entry: WorkEntry): string {
 
 export function stamp(time: number): string {
   return new Date(time).toISOString()
-}
-
-/** Every fact here carries its time; one from a host that went quiet says so first. */
-export function asOf(data: ConsoleData, entry: WorkEntry): string {
-  const { isFresh, reportedAt } = hostWord(data, entry.machineId)
-  if (isClosed(entry) || isFresh || reportedAt === null) {
-    return formatWhen(stamp(entry.closedAt ?? entry.changedAt))
-  }
-  return `Last known ${ago(reportedAt)}`
 }
 
 export function leftOutNotes(data: ConsoleData): string[] {
