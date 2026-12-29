@@ -32,11 +32,11 @@ describe.skipIf(process.platform !== 'linux')('running AppImage copy cache permi
     const base = mkdtempSync('/tmp/orca-running-copy-')
     tempDirs.push(base)
     const cacheHome = join(base, '.cache')
-    const cacheRoot = join(cacheHome, 'orca', 'appimage')
+    const cacheRoot = join(cacheHome, 'kairo', 'appimage')
     const root = join(cacheRoot, NAMESPACE_KEY, GENERATION_KEY)
     mkdirSync(root, { recursive: true })
     chmodSync(cacheHome, cacheHomeMode)
-    for (const dir of [join(cacheHome, 'orca'), cacheRoot, join(cacheRoot, NAMESPACE_KEY), root]) {
+    for (const dir of [join(cacheHome, 'kairo'), cacheRoot, join(cacheRoot, NAMESPACE_KEY), root]) {
       chmodSync(dir, 0o775)
     }
     return { base, root, cacheHome, cacheRoot }

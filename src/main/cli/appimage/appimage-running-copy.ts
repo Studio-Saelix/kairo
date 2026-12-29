@@ -7,6 +7,7 @@ import { findGroupWriteRisk, tightenGroupWritableCache } from './appimage-group-
 import { withAppImageRegistrationLock } from './appimage-registration-lock'
 import { leaseAppImageGenerationForCurrentProcess } from './appimage-generation-lease'
 import { setRunningAppImageGenerationRoot } from './appimage-running-generation'
+import { LINUX_CLI_COMMAND_NAME } from '../packaged-assets/bundled-cli-launcher-path'
 
 export const APPIMAGE_COPY_DAEMON_WAIT_MS = 8_000
 
@@ -92,7 +93,7 @@ async function register(root: string, extraction?: Promise<boolean>): Promise<st
       return undefined
     }
     const lease = await leaseAppImageGenerationForCurrentProcess({
-      execPath: join(dir, 'orca-ide')
+      execPath: join(dir, LINUX_CLI_COMMAND_NAME)
     })
     return lease ? dir : undefined
   })
