@@ -10,7 +10,7 @@ import { useConsole, type WorkEntry } from './console-data.js'
 import { Glyph, Icon, State, type Tone } from './console-icons.js'
 import { count, formatSpan } from './console-text.js'
 import { Monogram, Orb } from './pictures.js'
-import { botsOf, openWorkOf, type BotView } from './work-data.js'
+import { botsOf, openWorkOf, toolOf, type BotView } from './work-data.js'
 import { Helpers } from './work-parts.js'
 import { leadState, sinceChange } from './work-story.js'
 
@@ -158,7 +158,7 @@ export function ChatCrew({
         {now?.issue !== undefined && (
           <p className="chips crew-got">
             <span className="chip" title={now.issue.title}>
-              1 Miotsu issue
+              1 {toolOf(now.issue)} issue
             </span>
           </p>
         )}

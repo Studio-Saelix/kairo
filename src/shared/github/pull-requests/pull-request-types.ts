@@ -102,6 +102,8 @@ export type IssueInfo = {
   labelColors?: Record<string, string>
   /** Full markdown body when fetched through the single-issue endpoint. */
   description?: string
+  /** Why it was closed, as GitHub's REST API says it: completed, not_planned or duplicate. */
+  stateReason?: string
 }
 
 export type GitHubViewer = {

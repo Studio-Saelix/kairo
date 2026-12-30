@@ -17,9 +17,12 @@ import {
   findWork,
   hostWord,
   isClosed,
+  openIn,
   openWorkOf,
+  shortKey,
   stamp,
-  tasksOf
+  tasksOf,
+  toolOf
 } from './work-data.js'
 import { StageAndSpan, Story } from './work-parts.js'
 import { currentStage, lastStage } from './work-stages.js'
@@ -55,7 +58,7 @@ export const ENTITY_KINDS: Readonly<
   host: { label: 'Host', icon: 'hosts' },
   bot: { label: 'Bot', icon: 'bots' },
   work: { label: 'Work', icon: 'board' },
-  issue: { label: 'Miotsu issue', icon: 'list' },
+  issue: { label: 'Issue', icon: 'list' },
   'pull-request': { label: 'Pull request', icon: 'pullRequest' }
 }
 
@@ -142,7 +145,7 @@ function workSummary(data: ConsoleData, entry: WorkEntry): EntitySummary {
             entity: { kind: 'issue', machineId, id },
             label: issue.title ?? 'Not read yet',
             tone: 'todo',
-            word: issue.key
+            word: shortKey(issue.key)
           }
         ]
   )
@@ -151,7 +154,7 @@ function workSummary(data: ConsoleData, entry: WorkEntry): EntitySummary {
       entity: { kind: 'pull-request', machineId, id, url: pr.url },
       label: pr.title ?? pr.ref,
       tone: standing(pr).tone,
-      word: `#${pr.ref.split('#').at(-1)}`
+      word: shortKey(pr.ref)
     }))
   )
   return {
@@ -205,7 +208,9 @@ function issueSummary(data: ConsoleData, entry: WorkEntry): EntitySummary | null
   const { key, title, url, state, readAt } = issue
   const host = freshnessOf(data, entry.machineId)
   const lead = botOn(data, entry)
+  const tool = toolOf(issue)
   return {
+    kind: `${tool} issue`,
     title: title ?? key,
     state: {
       tone: state?.type === undefined ? 'todo' : ISSUE_TONES[state.type],
@@ -216,12 +221,12 @@ function issueSummary(data: ConsoleData, entry: WorkEntry): EntitySummary | null
       ['Project', projectOf(data, entry) ?? UNREPORTED]
     ],
     related: [relatedWork(data, topOf(data, entry), 'Worked on here'), lead ?? NOBODY],
-    ...(url === undefined ? {} : { open: { label: 'Open in Miotsu', href: url } }),
+    ...(url === undefined ? {} : { open: { label: openIn(tool), href: url } }),
     freshness:
       host.tone === 'good' && readAt !== undefined
         ? {
             tone: 'good',
-            text: `Miotsu, read by ${machineLabel(data, entry.machineId)} ${ago(stamp(readAt))}`
+            text: `${tool}, read by ${machineLabel(data, entry.machineId)} ${ago(stamp(readAt))}`
           }
         : host
   }

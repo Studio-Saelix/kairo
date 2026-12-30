@@ -68,7 +68,7 @@ function Projects({ work }: { work: readonly WorkEntry[] }): ReactNode {
   const { project, setProject } = useView()
   const names = projectsOf(data)
   if (names.length === 0) {
-    return <Empty>A project shows up here once a bot works on one of its Miotsu issues.</Empty>
+    return <Empty>A project shows up here once a bot works on one of its issues.</Empty>
   }
   return (
     <div className="projects">

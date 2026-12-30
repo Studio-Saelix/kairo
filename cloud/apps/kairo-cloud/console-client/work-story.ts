@@ -31,13 +31,16 @@ export function leadOf(data: ConsoleData, entry: WorkEntry): WorkEntry {
   return lead ?? entry
 }
 
-/** The Miotsu project it is in: by name where its computer says one, or by its issue's key. */
+/** The project it is in: by name where its computer says one, or by its issue's key. */
 export function projectOf(data: ConsoleData, entry: WorkEntry): string | undefined {
   const issues = [entry, ...tasksOf(data, entry)].flatMap(({ issue }) =>
     issue === undefined ? [] : [issue]
   )
+  const [first] = issues
+  // KAI-42 is in KAI, and studio/app#42 in studio/app.
   return (
-    issues.find(({ project }) => project !== undefined)?.project ?? issues[0]?.key.split('-')[0]
+    issues.find(({ project }) => project !== undefined)?.project ??
+    (first?.key.split(/#|-\d+$/)[0] || undefined)
   )
 }
 

@@ -15,7 +15,9 @@ export function installConsoleWork(
     | 'getWorktreeMeta'
     | 'getGitHubCache'
     | 'getBots'
+    | 'getRepo'
     | 'getRepos'
+    | 'getProjects'
     | 'getSettings'
     | 'onSettingsChanged'
   > &

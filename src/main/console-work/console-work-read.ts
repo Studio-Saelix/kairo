@@ -6,7 +6,6 @@ import {
   isBotItemSnoozed
 } from '../../shared/bots/items/bot-items'
 import { BoundedMap } from '../../shared/collections/bounded-map'
-import { getWorkspaceAttachments } from '../../shared/workspace-attachments/workspace-attachments'
 import { getMiotsuIssueService } from '../miotsu/issues/miotsu-issue-service'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
@@ -18,7 +17,9 @@ import {
   type WorkBotState,
   type WorkItemRecord
 } from '../../../cloud/packages/connector-contract/src/work-messages'
-import { ConsoleIssues, type ConsoleIssueRef } from './console-work-issues'
+import { ConsoleIssues, type ConsoleIssueLink } from './console-work-issues'
+import { linkedIssueOf, linkedIssueSource } from './console-work-linked-issues'
+import { ConsoleMiotsuIssues } from './console-work-miotsu-issues'
 import { readConsoleDispatch, readConsoleObjectives } from './console-work-orchestration'
 import { consolePullRequests, type ConsolePullRequests } from './console-work-pull-requests'
 import {
@@ -31,26 +32,32 @@ import {
 const OPEN_ITEMS_MAX = 200
 const DISPATCH_FACTS_MAX = 2_000
 
-type Dispatch = ConsoleDispatchFacts & { issueRef: ConsoleIssueRef | null }
-const NO_ISSUE = { issue: null, issueRef: null }
+type Dispatch = ConsoleDispatchFacts & { issueLink: ConsoleIssueLink | null }
 
 type ReadRuntime = Pick<
   OrcaRuntimeService,
-  'bots' | 'botItems' | 'botChatTreeIndex' | 'getAgentStatusSnapshotFn' | 'getOrchestrationDb'
+  | 'bots'
+  | 'botItems'
+  | 'botChatTreeIndex'
+  | 'getAgentStatusSnapshotFn'
+  | 'getOrchestrationDb'
+  | 'getRepoIssue'
+  | 'linearGetIssue'
+  | 'jiraLookupIssueSummary'
 >
 
 export function consoleWorkReader(
   runtime: ReadRuntime,
-  store: Pick<RuntimeStore, 'getWorktreeMeta' | 'getGitHubCache'>,
+  store: Pick<RuntimeStore, 'getWorktreeMeta' | 'getGitHubCache'> &
+    Parameters<typeof linkedIssueSource>[1],
   changed: () => void
 ): () => Promise<(WorkBotRecord | WorkItemRecord)[]> {
-  const issues = new ConsoleIssues(
-    {
-      getIssue: (args) => getMiotsuIssueService().getIssue(args),
-      getProject: (args) => getMiotsuIssueService().getProject(args)
-    },
-    changed
-  )
+  const issues = new ConsoleIssues(changed)
+  const miotsu = new ConsoleMiotsuIssues({
+    getIssue: (args) => getMiotsuIssueService().getIssue(args),
+    getProject: (args) => getMiotsuIssueService().getProject(args)
+  })
+  const source = linkedIssueSource(runtime, store, (ref) => miotsu.linkOf(ref))
   // Neither a Dispatch's title nor its issue changes over its life; how the issue stands does.
   const dispatches = new BoundedMap<string, Dispatch>({ maxEntries: DISPATCH_FACTS_MAX })
   const dispatchOf = (dispatchId: string): Dispatch | undefined => {
@@ -62,9 +69,11 @@ export function consoleWorkReader(
     if (!row) {
       return undefined
     }
+    const found = row.worktreeId ? linkedIssueOf(store, source, row.worktreeId) : null
     const dispatch = {
       title: row.title,
-      ...(row.worktreeId ? miotsuIssueOf(store, row.worktreeId) : NO_ISSUE)
+      issue: found?.issue ?? null,
+      issueLink: found?.link ?? null
     }
     // A worker gets its worktree after it starts, so only a placed one is kept.
     if (row.worktreeId) {
@@ -77,7 +86,7 @@ export function consoleWorkReader(
     closedAt: number | null
   ): ConsoleDispatchFacts | undefined => {
     const dispatch = dispatchOf(dispatchId)
-    const read = dispatch?.issueRef ? issues.read(dispatch.issueRef, closedAt) : null
+    const read = dispatch?.issueLink ? issues.read(dispatch.issueLink, closedAt) : null
     return dispatch && { title: dispatch.title, issue: read ?? dispatch.issue }
   }
 
@@ -150,7 +159,8 @@ export function consoleWorkReader(
         ...consoleObjectiveRecords(
           objective,
           tasks,
-          (task) => (task.issueRef ? issues.read(task.issueRef, task.completedAt) : null),
+          (task) =>
+            task.issueRef ? issues.read(miotsu.linkOf(task.issueRef), task.completedAt) : null,
           pullRequest
         )
       )
@@ -184,36 +194,4 @@ function agentActivityByBot(
     }
   }
   return byBot
-}
-
-function miotsuIssueOf(
-  store: Pick<RuntimeStore, 'getWorktreeMeta'>,
-  worktreeId: string
-): Pick<Dispatch, 'issue' | 'issueRef'> {
-  const meta = store.getWorktreeMeta(worktreeId)
-  const attached = meta
-    ? getWorkspaceAttachments(meta).find(
-        (entry) => entry.provider === 'miotsu' && entry.type === 'issue'
-      )
-    : undefined
-  const key = attached?.miotsuIdentifier ?? attached?.identifier
-  if (!attached || !key) {
-    return NO_ISSUE
-  }
-  const { miotsuInstallationId, miotsuApiOrigin, miotsuIssueId } = attached
-  return {
-    issue: {
-      key,
-      ...(attached.title ? { title: attached.title.slice(0, WORK_LIMITS.title) } : {}),
-      ...(attached.url ? { url: attached.url } : {})
-    },
-    issueRef:
-      miotsuInstallationId && miotsuApiOrigin && miotsuIssueId
-        ? {
-            installationId: miotsuInstallationId,
-            apiOrigin: miotsuApiOrigin,
-            issue: miotsuIssueId
-          }
-        : null
-  }
 }

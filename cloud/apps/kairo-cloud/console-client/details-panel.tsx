@@ -59,11 +59,16 @@ function HostDetails({
 }): ReactNode {
   const { data } = useConsole()
   const queue = data.deliveries.body?.machines.find((entry) => entry.machineId === host.machineId)
+  const tools =
+    data.work.body?.hosts.find((entry) => entry.machineId === host.machineId)?.tools ?? null
   return (
     <>
       <Facts>
         <Fact label="System">{platformName(host.platform)}</Fact>
         {host.orcaVersion !== null && <Fact label="Kairo version">{host.orcaVersion}</Fact>}
+        {tools !== null && (
+          <Fact label="Project tools">{tools.map(({ name }) => name).join(', ') || 'None'}</Fact>
+        )}
         {host.ownerName !== null && <Fact label="Owner">{host.ownerName}</Fact>}
         <Fact label="Last asked">
           <Moment at={host.lastHeardAt} />

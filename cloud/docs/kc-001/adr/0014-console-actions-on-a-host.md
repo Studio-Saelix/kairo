@@ -15,7 +15,7 @@ Hosts already collect deliveries from the cloud, and the contract already carrie
    | Group                    | Actions                                                                                                                                                                           | Step                     |
    | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
    | Bots and automations     | Open a chat, message, answer, stop, go back, send or remove a waiting message; pause a bot and change its settings; pause, resume, run, stop, create, edit and delete automations | 3 and 4                  |
-   | Pull requests and issues | Create, link, comment, mark ready, ask for a review, rerun checks, merge; create, move and comment on Miotsu issues                                                               | 3a                       |
+   | Pull requests and issues | Create, link, comment, mark ready, ask for a review, rerun checks, merge; create, move and comment on issues in every project tool that allows it                                 | 3a                       |
    | Files and commits        | Read and edit files, stage, discard, commit, push, change branch; create, sleep and remove workspaces                                                                             | 4a                       |
    | Terminal and browser     | Terminal, Kairo's browser, agent accounts                                                                                                                                         | 4b, after its own record |
 
@@ -29,7 +29,7 @@ Hosts already collect deliveries from the cloud, and the contract already carrie
 7. **Protection by effect:**
    - A confirmation: run an automation, create a pull request, push.
    - A fresh authenticator code: merge, delete, discard changes, restore files, sign in an agent, open a terminal, and any approval that can't be undone. A question with no mark counts as one that can't be undone. A push needs no code, because branch protection on GitHub still applies.
-8. **Pull requests go through the host's own GitHub sign-in,** and issues through its Miotsu connection. The cloud's GitHub App stays read only and the cloud holds no Miotsu key.
+8. **Pull requests go through the host's own GitHub sign-in,** and issues through its own sign-in to each project tool. The cloud's GitHub App stays read only and the cloud holds no key of a project tool.
 9. **Cutting it off:** turning a switch off, or revoking the host, drops everything still waiting in it. Signing out or disabling the account ends the browser's part.
 10. **An open chat is a read, not a connection.** A page that shows a chat asks its host for it through the same queue. The host then sends the chat, and each change to it, for as long as the cloud answers that a page still has it open. It stops when none has, when its switch goes off, or after a minute without an answer. The cloud holds a change only while it passes it on.
 11. **Going back names the chat's version and the message to go back to.** The host refuses while the bot works, or when the chat has moved on. Files stay as they are unless the person asks for them too: then the page lists what changes, and a fresh authenticator code is needed.

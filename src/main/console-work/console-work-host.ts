@@ -9,6 +9,7 @@ import {
 } from '../../shared/execution-host/execution-host'
 import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { consoleToolsReader } from './console-work-tools'
 
 export type ConsoleHost = NonNullable<WorkReport['host']>
 
@@ -19,7 +20,8 @@ export function consoleHostReader(
     getSettings: () => { consoleBotActionsEnabled?: boolean }
     getRepos: () => readonly Parameters<typeof getRepoExecutionHostId>[0][]
   },
-  userDataPath: string
+  userDataPath: string,
+  tools = consoleToolsReader()
 ): () => Promise<ConsoleHost | null> {
   /** False only for a computer paired to a server with no bot or project of its own. */
   const runsWork = async (): Promise<boolean> =>
@@ -34,7 +36,8 @@ export function consoleHostReader(
       ? {
           name,
           runsWork: await runsWork().catch(() => true),
-          takesActions: store.getSettings().consoleBotActionsEnabled === true
+          takesActions: store.getSettings().consoleBotActionsEnabled === true,
+          tools: await tools()
         }
       : null
   }

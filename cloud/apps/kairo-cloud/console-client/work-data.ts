@@ -134,9 +134,22 @@ export function botName(data: ConsoleData, machineId: string, botId: string): st
     : data.bots.body?.bots.find((bot) => bot.machineId === machineId && bot.botId === botId)?.name
 }
 
+/** The project tool it lives in. A Kairo too old to name one knows only Miotsu. */
+export const toolOf = ({ tool }: { tool?: WorkEntry['tool'] }): string => tool?.name ?? 'Miotsu'
+
+// GitHub and GitLab hold more than issues, and things are on them, not in them.
+const isCodeHost = (tool: string): boolean => /^Git(Hub|Lab)$/.test(tool)
+export const openIn = (tool: string): string => `Open ${isCodeHost(tool) ? 'on' : 'in'} ${tool}`
+export const issuesIn = (tool: string): string =>
+  isCodeHost(tool) ? `Issues on ${tool}` : `In ${tool}`
+
+/** studio/app#42 without its repository, where there is little room, as beside a title. */
+export const shortKey = (key: string): string =>
+  key.includes('#') ? `#${key.split('#').at(-1)}` : key
+
 export function ownerLabel(data: ConsoleData, entry: WorkEntry): string {
   if (entry.botId === undefined) {
-    return entry.kind === 'task' ? 'Step of an objective' : 'Miotsu objective'
+    return entry.kind === 'task' ? 'Step of an objective' : `${toolOf(entry)} objective`
   }
   return botName(data, entry.machineId, entry.botId) ?? 'A bot'
 }

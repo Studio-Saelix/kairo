@@ -180,6 +180,44 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
     expect(JSON.stringify(byId.get('c'))).not.toContain('later')
   })
 
+  it('shows issues of several project tools together, and those of a host that names no tool', async () => {
+    const linear = { key: 'ENG-4', tool: { id: 'linear', name: 'Linear' }, project: 'Website' }
+    const github = {
+      key: 'studio/app#12',
+      tool: { id: 'github', name: 'GitHub' },
+      project: 'studio/app'
+    }
+    // A tool this cloud was never told about.
+    const newer = { key: 'CEN-1', tool: { id: 'central', name: 'Central' } }
+    const older = { key: 'KAI-9' }
+    const issues = { a: linear, b: github, c: newer, d: older }
+    await report({
+      epoch: randomUUID(),
+      seq: 0,
+      records: Object.entries(issues).map(([id, issue]) => item(id, { issue }))
+    })
+    const rows = await listWork(db, key, account)
+    expect(
+      Object.fromEntries(rows.map((row) => [row.id, 'issue' in row ? row.issue : null]))
+    ).toEqual(issues)
+  })
+
+  it('keeps the other project tools of a host that drops one', async () => {
+    const tools = [
+      { id: 'linear', name: 'Linear', allows: ['create', 'move', 'comment'] },
+      { id: 'miotsu', name: 'Miotsu', allows: ['comment', 'something-new'] }
+    ]
+    const host = { name: 'Studio', runsWork: true }
+    const epoch = randomUUID()
+    const seen = async () => (await listReportingHosts(db, account))[0]?.tools
+    await report({ epoch, seq: 0, host: { ...host, tools } })
+    expect(await seen()).toEqual(tools)
+    await report({ epoch, seq: 1, host: { ...host, tools: tools.slice(0, 1) } })
+    expect(await seen()).toEqual(tools.slice(0, 1))
+    await report({ epoch, seq: 2, host })
+    expect(await seen()).toBeNull()
+  })
+
   it('drops everything a revoked host reported and takes nothing more from it', async () => {
     const epoch = randomUUID()
     await report({ epoch, seq: 0, records: [item('a')] })
